@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/banyin_door_bottom",
+    "top": "jaymoskingdoms:block/starlight/banyin_door_top"
+  }
+}

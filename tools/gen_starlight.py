@@ -78,7 +78,8 @@ BLOCKS = {
     "dusted_brick_wall": ("self", "pickaxe", ["block/walls", "item/walls"]),
 }
 # The Starlight's woods: wood -> its sapling. Each has the full set below (lunar's logs, planks, leaves and sapling are above).
-WOODS = {"lunar": "lunar_sapling", "northland": "northland_sapling", "scarlet": "scarlet_sapling", "torreya": "torreya_sapling"}
+WOODS = {"lunar": "lunar_sapling", "northland": "northland_sapling", "scarlet": "scarlet_sapling", "torreya": "torreya_sapling",
+         "banyin": "banyin_sapling"}
 LOGS = ["block/logs", "block/logs_that_burn", "item/logs", "item/logs_that_burn"]
 for _w in WOODS:
     BLOCKS.setdefault(_w + "_log", ("self", "axe", list(LOGS)))
@@ -199,6 +200,42 @@ for _p in ("torreya_sapling", "amaramber_grass"):
     POTTED.append(_p)
     BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
     NO_ITEM.add("potted_" + _p)
+# ---- the Dark Swamp (part 8) --------------------------------------------------------------------------------------
+_DIRT = ["block/dirt", "item/dirt"]
+BLOCKS.update({
+    "banyin_roots": ("self", "upstream", []),
+    "muddy_banyin_roots": ("self", "upstream", list(_DIRT)),
+    "nightfall_mud": ("self", "upstream", _DIRT + ["block/overrides_mushroom_light_requirement"]),
+    "glowing_nightfall_mud": ("self", "upstream", list(_DIRT)),
+    "packed_nightfall_mud": ("self", "upstream", []),
+    "fantasy_grass_block": (("silk", "nightfall_mud"), "shovel", ["block/grass_blocks", "item/grass_blocks", "block/animals_spawnable_on",
+                                                                 "block/overrides_mushroom_light_requirement"] + _DIRT),
+    "fantasy_grass_carpet": ("self", "upstream", []),
+    "glowing_mushroom": ("self", None, []),
+    "glowing_mushroom_block": (("mushroom_block", "glowing_mushroom"), "axe", []),
+    "glowing_mushroom_stem": ("silk_only", "axe", []),
+    "moonlight_lily_pad": ("self", None, []),
+    "starlit_lily_pad": ("self", None, []),
+    "moonlight_duckweed": ("self", None, []),
+    "pungency_fruit_vines": (("crop", "pungency_fruit", "pungency_fruit_seeds"), None, ["block/crops"]),
+})
+NO_ITEM.add("pungency_fruit_vines")
+for _b in ("nightfall_mud_bricks", "nightfall_mud_brick_slab", "nightfall_mud_brick_stairs", "nightfall_mud_brick_wall"):
+    BLOCKS[_b] = ("slab" if _b.endswith("_slab") else "self", "upstream", [])
+for _stone in ("nightfall_mud", "packed_nightfall_mud"):
+    ORES[_stone + "_deepsilver_ore"] = ("raw_deepsilver", None)
+    ORES[_stone + "_malarite_ore"] = ("malarite", (1, 2))
+    for _ore in ("_deepsilver_ore", "_malarite_ore"):
+        BLOCKS[_stone + _ore] = (("ore",) + ORES[_stone + _ore], "upstream", [])
+for _p in ("fantabud", "green_fantabud", "fantafern", "green_fantafern", "fantagrass", "green_fantagrass"):
+    BLOCKS[_p] = ("shears", None, list(_GRASS))
+BLOCKS["nightfan_bush"] = ("tall_shears", None, list(_GRASS))
+for _p in ("swamp_rose", "nightfan"):
+    BLOCKS[_p] = ("self", None, list(_FLOWER))
+for _p in ("banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fantafern", "glowing_mushroom"):
+    POTTED.append(_p)
+    BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
+    NO_ITEM.add("potted_" + _p)
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -213,12 +250,12 @@ OWN_TAGS = {
     "item/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
     "block/starlight/base_stone": BASE_STONE,
 }
-for _w in ("northland", "scarlet", "torreya"):
+for _w in ("northland", "scarlet", "torreya", "banyin"):
     for _kind in ("block", "item"):
         OWN_TAGS["%s/starlight/%s_logs" % (_kind, _w)] = [_w + "_log", _w + "_wood", "stripped_%s_log" % _w, "stripped_%s_wood" % _w]
 # the grass block's inventory colour (upstream's default grass colour, 0x4F4893, as an opaque ARGB int)
 GRASS_COLOUR = 0x4F4893
-TINTED = {"nightfall_grass_block"}
+TINTED = {"nightfall_grass_block", "banyin_leaves", "moonlight_lily_pad", "starlit_lily_pad", "moonlight_duckweed"}
 
 # ---- the items ---------------------------------------------------------------------------------------------------
 # plain items (not blocks): id -> their item model is upstream's models/item/<id>.json
@@ -226,7 +263,9 @@ ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard", "lun
          # the ores' yields (materials: the tools and armour made of them are Powers')
          "starcore", "raw_deepsilver", "deepsilver_ingot", "deepsilver_nugget", "malarite", "saltpeter_powder", "glacite_shard",
          # the desert's
-         "red_starlight_crystal_shard", "lunaris_cactus_fruit", "lunaris_cactus_gel"]
+         "red_starlight_crystal_shard", "lunaris_cactus_fruit", "lunaris_cactus_gel",
+         # the swamp's
+         "pungency_fruit", "pungency_fruit_seeds", "pungency_stew"]
 # items drawn one way in the hand and another in the inventory: id -> inventory model
 HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 
@@ -240,7 +279,7 @@ RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat", "campfire")
 # and every upstream recipe that makes or is made from these, if all it needs is ported (so their gear, Powers', is left out)
 RECIPE_LENIENT = ("grimstone", "voidstone", "nebulaite", "eternal_ice", "haze_ice", "reinforced_ice", "starcore", "deepsilver",
                   "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_", "lunaris_cactus", "crystal_moss",
-                  "starlight_crystal_lantern", "torreya_tile")
+                  "starlight_crystal_lantern", "torreya_tile", "nightfall_mud")
 
 
 def up(*parts):
@@ -493,6 +532,24 @@ def loot(name, kind):
                                                                        {"type": "minecraft:survives_explosion"}]},
                   "entries": [{"type": "minecraft:item", "name": me if fruit == "false" else k("lunaris_cactus_fruit")}], "rolls": 1}
                  for fruit in ("false", "true")]
+    elif kind[0] == "mushroom_block":
+        # as vanilla's huge mushroom blocks: itself with silk touch, else now and then one or two small mushrooms (vanilla's
+        # -6 to 2, never below none: two in nine)
+        pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "condition": {"type": "minecraft:random_chance", "chance": 0.22222222},
+             "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}},
+                          {"type": "minecraft:explosion_decay"}], "name": k(kind[1])}]}], "rolls": 1}]
+    elif kind[0] == "crop":
+        # as vanilla's beetroots: the fruit when ripe, else seeds; and more seeds when ripe
+        ripe = {"type": "minecraft:match_block", "blocks": me, "state": {"age": "7"}}
+        pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": ripe, "name": k(kind[1])}, {"type": "minecraft:item", "name": k(kind[2])}]}], "rolls": 1},
+            {"condition": ripe, "entries": [{"type": "minecraft:item", "modifier": {
+                "type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count",
+                "parameters": {"extra": 3, "probability": 0.5714286}}, "name": k(kind[2])}], "rolls": 1}]
+        write(path, {"type": "minecraft:block", "modifier": {"type": "minecraft:explosion_decay"}, "pools": pools, "random_sequence": seq})
+        return
     else:
         raise SystemExit("unknown loot " + repr(kind))
     write(path, {"type": "minecraft:block", "pools": pools, "random_sequence": seq})
@@ -584,6 +641,8 @@ def recipes():
     every = list(dict.fromkeys(every))
     lenient = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".json") and any(x in f for x in RECIPE_LENIENT)
                      and f[:-5] not in every)
+    # and every one of upstream's shapeless recipes (dyes from its flowers, and the like) whose parts are all ported
+    lenient += sorted("shapeless/" + f[:-5] for f in os.listdir(os.path.join(folder, "shapeless")) if f.endswith(".json"))
     for r in every + lenient:
         try:
             recipe(r)
@@ -652,6 +711,8 @@ PORTED = {
                           "starlight/plains_vegetation"],
     "torreya_forest": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/torreya_forest_vegetation",
                        "starlight/torreya_forest"],
+    "dark_swamp": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/swamp_forest", "starlight/swamp_vegetation",
+                   "starlight/water_surface_plant", "starlight/underground_swamp_vegetation"],
     "crystallized_desert": ["starlight/desert_vegetation", "starlight/dead_lunar_tree", "starlight/lunaris_cactus",
                             "starlight/crystal_caves_vegetation", "starlight/red_crystal_moss_patch",
                             "starlight/red_crystal_moss_patch_ceiling", "starlight/blue_crystal_moss_patch",
@@ -674,13 +735,16 @@ OWN_FEATURES = {
     "permafrost_peaks": {7: ["glacite", "ashen_snow"]},
     "glimmer_scrubland": {2: ["lush_monolith"]},
     "crystallized_desert": {2: ["starlight_crystal_surface"], 7: ["starlight_crystal"]},
+    # the swamp's pools, and its malarite and glowing mud (upstream's hot springs come with springstone, its fallen logs with
+    # the other fallen logs)
+    "dark_swamp": {1: ["swamp_water"], 6: ["upper_malarite_ore", "lower_malarite_ore", "glowing_nightfall_mud_ore"]},
 }
 STEPS = {"raw_generation": 0, "lakes": 1, "local_modifications": 2, "underground_ores": 6, "underground_decoration": 7,
          "vegetal_decoration": 9, "top_layer_modification": 10}
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
 STAND_IN = {
-    "dark_swamp": "umbral_plains", "lucent_mycelium_isle": "umbral_plains",
+    "lucent_mycelium_isle": "umbral_plains",
     "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
     "solaris_isles": "starlit_sea", "starlit_sky": "starlit_sea",
 }
@@ -887,12 +951,15 @@ def dimension():
                 when(biome_is(*seas), block("dusted_gravel")),
                 when("minecraft:not_underwater", seq(
                     when(biome_is(*sandy), block("twilight_sand")),
+                    when(biome_is("dark_swamp"), block("fantasy_grass_block")),
                     block("nightfall_grass_block"))),
                 when(biome_is(*sandy), block("twilight_sand")),
+                when(biome_is("dark_swamp"), block("nightfall_mud")),
                 block("nightfall_dirt"))),
             when("minecraft:under_floor", seq(
                 when(biome_is(*sandy), block("twilight_sand")),
                 when(biome_is(*seas), block("dusted_gravel")),
+                when(biome_is("dark_swamp"), block("nightfall_mud")),
                 block("nightfall_dirt"))),
             # the desert's sand lies on twilight sandstone
             when("minecraft:very_deep_under_floor", when(biome_is("crystallized_desert"), block("twilight_sandstone")))))),
@@ -901,6 +968,14 @@ def dimension():
             when({"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone", "true_at_and_below": {"absolute": 0},
                   "false_at_and_above": {"absolute": 8}}, block("haze_ice")),
             block("eternal_ice"))),
+        # the swamp's ground is mud down to about y 36, and packed mud to about y 26, as upstream
+        when(biome_is("dark_swamp"), seq(
+            when({"type": "minecraft:not", "invert": {"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone",
+                                                      "true_at_and_below": {"absolute": 32}, "false_at_and_above": {"absolute": 40}}},
+                 block("nightfall_mud")),
+            when({"type": "minecraft:not", "invert": {"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone",
+                                                      "true_at_and_below": {"absolute": 22}, "false_at_and_above": {"absolute": 30}}},
+                 block("packed_nightfall_mud")))),
         # voidstone below y 0, blended over 8 blocks as upstream
         when({"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone", "true_at_and_below": {"absolute": 0},
               "false_at_and_above": {"absolute": 8}}, block("voidstone"))))
@@ -1057,6 +1132,24 @@ def trees():
     # those are ported it is a tall straight trunk under a long pine crown of torreya leaves
     tree("torreya", straight(26, 2, 8), pine(14, 18, 1), "torreya_leaves", "torreya_log")
     write(os.path.join(wg, "feature", "starlight", "torreya_forest.json"), pick("starlight/torreya"))
+    # upstream's banyins branch out from their trunk (a giant trunk for the huge one) under round crowns, with roots at their
+    # foot and fantagrass hanging from their leaves; until those are ported they are vanilla shapes of banyin wood
+    blob = lambda r, h: {"type": "minecraft:blob_foliage_placer", "height": h, "offset": 0, "radius": r}
+    tree("banyin", straight(6, 2, 4), blob(3, 3), "banyin_leaves", "banyin_log")
+    tree("banyin_huge", {"type": "minecraft:giant_trunk_placer", "base_height": 7, "height_rand_a": 2, "height_rand_b": 4}, blob(4, 4),
+         "banyin_leaves", "banyin_log")
+    # upstream's huge glowing mushroom has its own wide cap; here vanilla's red mushroom shape in glowing mushroom blocks
+    faces = lambda up, down: {"down": down, "east": "true", "north": "true", "south": "true", "up": up, "west": "true"}
+    write(os.path.join(wg, "feature", "starlight", "huge_glowing_mushroom.json"), {
+        "type": "minecraft:huge_red_mushroom", "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:dirt"},
+        "cap_provider": {"id": k("glowing_mushroom_block"), "properties": faces("true", "false")},
+        "stem_provider": {"id": k("glowing_mushroom_stem"), "properties": faces("false", "false")}, "foliage_radius": 3})
+    # the swamp's: banyins, big and small, and now and then a huge glowing mushroom, as upstream
+    write(os.path.join(wg, "feature", "starlight", "swamp_forest.json"), {
+        "type": "minecraft:random_selector", "default": {"feature": k("starlight/banyin"), "placement": [sapling]},
+        "features": [{"chance": 0.6, "feature": {"feature": k("starlight/banyin"), "placement": [sapling]}},
+                     {"chance": 0.3, "feature": {"feature": k("starlight/banyin_huge"), "placement": [sapling]}},
+                     {"chance": 0.1, "feature": {"feature": k("starlight/huge_glowing_mushroom"), "placement": []}}]})
     # the scrubland's lunar trees in all three colours, small and big, as upstream: groves of small ones where a broad noise
     # is high, stretches of big ones elsewhere
     write(os.path.join(wg, "feature", "starlight", "lunar_colored_small.json"),
@@ -1083,6 +1176,7 @@ def trees():
     placed["permafrost_forest_trees"] = ("starlight/permafrost_forest_trees", [count((4, 4), (6, 1))] + on_ground)
     placed["torreya_forest"] = ("starlight/torreya_forest", [count((8, 9), (9, 1))] + on_ground)
     placed["scrubland_forest"] = ("starlight/scrubland_forest", [count((1, 9), (6, 1))] + on_ground)
+    placed["swamp_forest"] = ("starlight/swamp_forest", [count((4, 9), (5, 1))] + on_ground)
     write(os.path.join(wg, "feature", "starlight", "permafrost_forest_trees.json"),
           pick("starlight/northland", ("starlight/northland", 0.25)))
     for name, (feature, placement) in placed.items():
@@ -1139,11 +1233,16 @@ UPSTREAM_FEATURES.update({"stone_spike": "stone_spike", "ice_spike": "ice_spike"
 UPSTREAM_FEATURES.update({f: f for f in ("desert_vegetation", "dead_lunar_tree", "lunaris_cactus", "crystal_caves_vegetation",
                                          "red_crystal_moss_patch", "blue_crystal_moss_patch", "starlight_crystal", "lush_monolith")})
 UPSTREAM_FEATURES["torreya_forest_vegetation"] = "torreya_forest_vegetation"
+# (part 8: the swamp's)
+UPSTREAM_FEATURES.update({"upper_malarite_ore": "malarite_ore", "lower_malarite_ore": "malarite_ore",
+                          "glowing_nightfall_mud_ore": "glowing_nightfall_mud_ore"})
+UPSTREAM_FEATURES.update({f: f for f in ("swamp_vegetation", "water_surface_plant", "underground_swamp_vegetation", "swamp_water")})
 UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_patch", "blue_crystal_moss_patch_ceiling": "blue_crystal_moss_patch",
                           "starlight_crystal_surface": "starlight_crystal"})
 # upstream's own feature types and what they are here (those with no settings)
 OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow",
-             "eternal_starlight:dead_lunar_tree": "starlight/dead_lunar_tree", "eternal_starlight:starlight_crystal": "starlight/starlight_crystal"}
+             "eternal_starlight:dead_lunar_tree": "starlight/dead_lunar_tree", "eternal_starlight:starlight_crystal": "starlight/starlight_crystal",
+             "eternal_starlight:swamp_water": "starlight/swamp_water"}
 # upstream's tags and what they are here
 TAG_NAMES = {"eternal_starlight:base_stone_starlight": k("starlight/base_stone")}
 

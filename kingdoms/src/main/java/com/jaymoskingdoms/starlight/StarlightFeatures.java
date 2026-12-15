@@ -12,10 +12,12 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
@@ -46,6 +49,7 @@ import org.joml.Vector3f;
  * <li>{@code starlight/noise_choice} ({@link NoiseChoice}): one feature or another by a broad noise (the scrubland's
  * groves).</li>
  * <li>{@code starlight/pillar} ({@link Pillar}): the monoliths of the scrubland and the mushroom isles.</li>
+ * <li>{@code starlight/swamp_water} ({@link SwampWater}): the Dark Swamp's pools, sunk one block into its ground.</li>
  * </ul>
  */
 public final class StarlightFeatures {
@@ -61,6 +65,63 @@ public final class StarlightFeatures {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/block_patch"), BlockPatch.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/noise_choice"), NoiseChoice.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/pillar"), Pillar.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/swamp_water"), SwampWater.CODEC);
+	}
+
+	/**
+	 * Upstream's swamp water: across the chunk, wherever a broad noise is high, the top block of the Dark Swamp's ground turns to
+	 * water if it is earth (or water already) on all four sides and below, with air above; so the swamp is dotted with shallow
+	 * pools and channels.
+	 */
+	public record SwampWater() implements Feature {
+		public static final MapCodec<SwampWater> CODEC = MapCodec.unit(SwampWater::new);
+		static final ResourceKey<Biome> DARK_SWAMP = ResourceKey.create(Registries.BIOME,
+			JaymosKingdoms.id("dark_swamp"));
+		/** The noise's scale (blocks to one unit) and the level over which there is water, as upstream. */
+		static final double SCALE = 20.0D, LEVEL = -0.1D;
+		private static volatile long seed;
+		private static volatile SimplexNoise noise;
+
+		@Override
+		public MapCodec<SwampWater> codec() {
+			return CODEC;
+		}
+
+		private static SimplexNoise noise(long worldSeed) {
+			SimplexNoise n = noise;
+			if (n == null || seed != worldSeed) {
+				n = new SimplexNoise(new LegacyRandomSource(worldSeed));
+				noise = n;
+				seed = worldSeed;
+			}
+			return n;
+		}
+
+		private static boolean earthOrWater(BlockState state) {
+			return state.is(BlockTags.DIRT) || state.is(Blocks.WATER);
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			SimplexNoise n = noise(level.getSeed());
+			int x0 = origin.getX() & ~15, z0 = origin.getZ() & ~15;
+			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+			for (int x = x0; x < x0 + 16; x++) {
+				for (int z = z0; z < z0 + 16; z++) {
+					if (n.get(x / SCALE, z / SCALE) <= LEVEL) {
+						continue;
+					}
+					pos.set(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+					if (level.getBlockState(pos.above()).isAir() && level.getBlockState(pos).is(BlockTags.DIRT)
+						&& earthOrWater(level.getBlockState(pos.below())) && earthOrWater(level.getBlockState(pos.east()))
+						&& earthOrWater(level.getBlockState(pos.west())) && earthOrWater(level.getBlockState(pos.north()))
+						&& earthOrWater(level.getBlockState(pos.south())) && level.getBiome(pos).is(DARK_SWAMP)) {
+						level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+				}
+			}
+			return true;
+		}
 	}
 
 	/** Sets a block where there is air or something that gives way (grass, snow), or the Starlight's own stone. */

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/starlight/banyin_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/starlight/banyin_planks"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/starlight/banyin_slab_top"
+    }
+  }
+}

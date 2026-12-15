@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 /**
  * Nightfall grass: the Starlight's grass. Like vanilla grass it spreads onto nightfall dirt in light, turns back to dirt
  * when something solid covers it, and shows snow on its sides under a snow layer. Its colour is the biome's grass colour
- * ({@code StarlightClient}).
+ * ({@code StarlightClient}). The swamp's fantasy grass is the same on nightfall mud.
  */
 public class NightfallGrassBlock extends Block {
 	// ---- tuning (vanilla grass's numbers) ----
@@ -27,9 +27,16 @@ public class NightfallGrassBlock extends Block {
 	public static final int SPREAD_TRIES = 4;
 
 	public static final BooleanProperty SNOWY = BooleanProperty.create("snowy");
+	/** The ground it grows on, and turns back to. */
+	private final Block dirt;
 
 	public NightfallGrassBlock(BlockBehaviour.Properties properties) {
+		this(Starlight.NIGHTFALL_DIRT, properties);
+	}
+
+	public NightfallGrassBlock(Block dirt, BlockBehaviour.Properties properties) {
 		super(properties);
+		this.dirt = dirt;
 		this.registerDefaultState(this.stateDefinition.any().setValue(SNOWY, false));
 	}
 
@@ -62,7 +69,7 @@ public class NightfallGrassBlock extends Block {
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (smothered(level, pos)) {
-			level.setBlockAndUpdate(pos, Starlight.NIGHTFALL_DIRT.defaultBlockState());
+			level.setBlockAndUpdate(pos, this.dirt.defaultBlockState());
 			return;
 		}
 		if (level.getMaxLocalRawBrightness(pos.above()) < SPREAD_LIGHT) {
@@ -70,7 +77,7 @@ public class NightfallGrassBlock extends Block {
 		}
 		for (int i = 0; i < SPREAD_TRIES; i++) {
 			BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
-			if (level.getBlockState(target).is(Starlight.NIGHTFALL_DIRT) && !smothered(level, target)
+			if (level.getBlockState(target).is(this.dirt) && !smothered(level, target)
 				&& level.getMaxLocalRawBrightness(target.above()) >= SPREAD_LIGHT) {
 				level.setBlockAndUpdate(target, this.defaultBlockState().setValue(SNOWY, snowy(level.getBlockState(target.above()))));
 			}
