@@ -41,8 +41,11 @@ public final class PullApartJei implements IModPlugin {
 		List<SimpleCategory.Recipe> recipes = new ArrayList<>();
 		for (Map.Entry<Item, PullApart.Parts> entry : PullApart.table().entrySet()) {
 			PullApart.Parts parts = entry.getValue();
+			List<Component> recipeNotes = entry.getKey() == Items.COBWEB
+				? List.of(notes.getFirst(), Component.translatable("jei.jaymospowers.pull_apart.cobweb"))
+				: notes;
 			recipes.add(new SimpleCategory.Recipe(List.of(List.of(new ItemStack(entry.getKey()))),
-				parts.preview(), notes));
+				parts.preview(), recipeNotes));
 		}
 		SimpleCategory.addRecipes(registration, PULL_APART, recipes);
 	}
