@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 12:21). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 12:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3466 The Within: switch strings in the editor, and bare hands always on the rack (Powers, 2026-12-15)
 - [ ] #3465 combat mode blows land again (Powers, 2026-12-15)
 - [ ] #3464 the Within: edit any string, nothing to learn first (Powers, 2026-12-15)
 - [ ] #3463 Musket balls stack to 16 and load from anywhere on you (Powers, 2026-12-15)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3366 A launcher motion for every kind of weapon (Powers, 2026-12-13)
 - [ ] #3365 The launcher is Shift + attack, buffered (Powers, Kingdoms, 2026-12-13)
 - [ ] #3364 The Champion's Graves: Old Champion's Remains and the Frenzied Shade (from Soulslike Weaponry) (Kingdoms, 2026-12-13)
-- [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
-- …and 1426 older ones.
+- …and 1427 older ones.
 
 ## Health
 
