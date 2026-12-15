@@ -109,6 +109,8 @@ public final class MenuTabs {
 	private static final List<Map.Entry<Supplier<Component>, Runnable>> CHARACTER_LINKS = new ArrayList<>();
 	/** Extra pins for the Map page: a name (its colour the pin's) and a place in the world you stand in. */
 	private static final List<Supplier<List<Map.Entry<Component, BlockPos>>>> PINS = new ArrayList<>();
+	/** Why the Map page is empty just now (Kingdoms' Cast Out road), or null when it isn't. */
+	private static final List<Supplier<@Nullable Component>> BLANKS = new ArrayList<>();
 	/** Buttons beside Knockout at the foot of the Character page (see {@link #characterButton}). */
 	private static final List<CharacterButton> CHARACTER_BUTTONS = new ArrayList<>();
 	/** The Settings page's rows, in the order they were added (see {@link #setting}). */
@@ -280,6 +282,29 @@ public final class MenuTabs {
 	/** Adds pins to the Map page. Called by reflection from Kingdoms. */
 	public static void pins(Supplier<List<Map.Entry<Component, BlockPos>>> pins) {
 		PINS.add(pins);
+	}
+
+	/**
+	 * Lets Kingdoms empty the Map page (its Cast Out road, Andy 2026-12-14: "add both"): {@code why} gives the line shown in
+	 * place of the waypoints while the map is empty, and null the rest of the time. Called by reflection from Kingdoms.
+	 */
+	public static void blankMap(Supplier<@Nullable Component> why) {
+		BLANKS.add(why);
+	}
+
+	/** Why the Map page is empty just now, or null when it shows the land. */
+	static @Nullable Component mapBlank() {
+		for (Supplier<@Nullable Component> why : BLANKS) {
+			try {
+				Component got = why.get();
+				if (got != null) {
+					return got;
+				}
+			} catch (RuntimeException | LinkageError e) {
+				// a changed Kingdoms: show the map
+			}
+		}
+		return null;
 	}
 
 	static List<Component[]> characterRows(String panel) {

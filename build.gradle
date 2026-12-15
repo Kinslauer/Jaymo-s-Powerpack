@@ -85,7 +85,6 @@ def packMods = [
 	// leaves out too (client/mixin/beezz here and in Kingdoms).
 	[dep: "curse.maven:beezz-craft-extended-1817202:9721844", cf: [1817202, 9721844]],
 	[dep: "maven.modrinth:mezzconfig:GKiA7PV4", cf: [1689768, 9048674]],
-	[dep: "maven.modrinth:xaeros-minimap:eUEhnw8G", cf: [263420, 9265879]],
 	[dep: "maven.modrinth:sodium:bAZQdGpg", cf: [394468, 8888037]],
 	[dep: "maven.modrinth:ok-zoomer:3UXOK2JF", cf: [354047, 8899781]],
 	// Moog's Voyager Structures (MIT): new structures in world generation, and its library (LGPL-3.0)
@@ -920,9 +919,9 @@ def packModsNoCf = [
 	// own. Needs Collective. Client and server. 26.3.0-4.0-fabric+forge+neo for 26.3.
 	[dep: "maven.modrinth:passive-shield:ih2WFeUv", cf: null],
 	// --- Sensible MC picks: map and HUD ---
-	// Xaero's World Map (all rights reserved, thexaero; shipped unchanged): the full-screen world map beside Xaero's
-	// Minimap. Client and server. fabric-26.3-1.47.2 for 26.3.
-	[dep: "maven.modrinth:xaeros-world-map:VM8lNSSM", cf: null],
+	// (Xaero's Minimap and Xaero's World Map left, 2026-12-14. Andy: "remove xaeros, we will use our map for now and no in
+	// game minimap till antique atlas or embers". The character menu's Map page and the journal's map page are the map
+	// now. Their hooks in Powers and Kingdoms stay, and only run if someone installs Xaero's themselves.)
 	// AppleSkin (Unlicense, squeek502): shows saturation and what a food restores. Client and server. 3.0.10+mc26.3 for
 	// 26.3.
 	[dep: "maven.modrinth:appleskin:PHjDtQay", cf: null],
@@ -1206,8 +1205,9 @@ def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-",
 // VO: Better Dogs and Dasik Library (its wolves stopped the server, see the pack list); Tectonic (its trial ended: Andy,
 // 2026-11-25, it broke the caves and the climate map); Peterwolf's Forest Fire (Andy, 2026-11-30: none of it was used,
 // and it got in the way of the title screen); Turbo for Distant Horizons (2026-12-01: its far land from the world's noise
-// came out as flat sheets and walls)
-def removedIdsFromProfile = ["tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
+// came out as flat sheets and walls); Xaero's Minimap and Xaero's World Map (2026-12-14, Andy: "remove xaeros", until a
+// 26.3 build of Antique Atlas or Ember's Atlas)
+def removedIdsFromProfile = ["xaerominimap", "xaeroworldmap", "tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
 	"grassiergrass", "punchy", "punchy_moves", "punchy_expressions", "ragdollified", "ragdollifiedreactions",
 	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire", "dhturbo"]
 // a jar's fabric.mod.json (null if it isn't a Fabric mod): the profile's CurseForge file names differ from the pack's

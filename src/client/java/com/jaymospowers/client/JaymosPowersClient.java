@@ -85,6 +85,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.zfighter.DemonRealmClient.init();
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.FlourishHud.init();
+		com.jaymospowers.client.menu.MinimapHud.init();
 		com.jaymospowers.client.hud.BirdCallHud.init();
 		ExpressionBuild.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();

@@ -10,7 +10,9 @@ import net.minecraft.network.chat.Component;
 /**
  * The Cast Out road wakes you with an empty map (the NewRoads plan; Andy, 2026-11-12: "fix it"): while your own kind are
  * still turning you away ({@link StoryHard#castOutActive}, the first days), Xaero's Minimap shows nothing, no waypoint is
- * drawn in the world or on the map, and Xaero's World Map won't open. You learn the land again. Nothing without Xaero.
+ * drawn in the world or on the map, and Xaero's World Map won't open. You learn the land again. Our own maps go bare too
+ * (Andy, 2026-12-14, with Xaero's out of the pack: "add both"): the journal's map page ({@link JournalScreen}) and the
+ * character menu's Map page (Jaymo's Powers' {@code MenuTabs.blankMap}, from {@link MenuCompat}).
  */
 public final class CastOutMap {
 	private CastOutMap() {

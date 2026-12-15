@@ -14,6 +14,7 @@
   "journal.jaymoskingdoms.legend.decree": "King's decree",
   "journal.jaymoskingdoms.legend.ready": "Ready to turn in",
   "journal.jaymoskingdoms.legend.settlement": "Settlement",
+  "journal.jaymoskingdoms.legend.realm": "Realm (its holder's colour)",
   "journal.jaymoskingdoms.kind.kingdom": "Kingdom",
   "journal.jaymoskingdoms.kind.fiefdom": "Fiefdom",
   "journal.jaymoskingdoms.kind.village": "Village",
@@ -71,5 +72,6 @@
   "journal.jaymoskingdoms.captain.sworn": "Sworn foe: %s",
   "journal.jaymoskingdoms.captain.captain": "Captain: %s",
   "journal.jaymoskingdoms.captain.sworn.objective": "He killed you. He won't stop.",
-  "journal.jaymoskingdoms.captain.objective": "Learn more, or end him."
+  "journal.jaymoskingdoms.captain.objective": "Learn more, or end him.",
+  "journal.jaymoskingdoms.realm_held": "Held by %s"
 }
