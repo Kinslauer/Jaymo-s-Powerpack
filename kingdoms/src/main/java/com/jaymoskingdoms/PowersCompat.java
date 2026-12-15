@@ -2741,6 +2741,36 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code ZFighterDemonHome.trial(ServerPlayer, int, boolean)}. */
+	private static java.lang.invoke.@Nullable MethodHandle demonTrial;
+	private static boolean lookedForDemonTrial;
+
+	/**
+	 * One of the demon master's trials (Kingdoms' {@code demontrials}) was won or lost by {@code player}: rung {@code rung}
+	 * of his ladder. Powers' Z Fighter story has him teach them for a win (in his hall) and speak to them after a fall.
+	 * Nothing without Powers.
+	 */
+	public static void demonTrial(net.minecraft.server.level.ServerPlayer player, int rung, boolean won) {
+		if (!lookedForDemonTrial) {
+			lookedForDemonTrial = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					demonTrial = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterDemonHome"),
+						"trial", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' ZFighterDemonHome.trial (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (demonTrial != null) {
+				demonTrial.invoke(player, rung, won);
+			}
+		} catch (Throwable t) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers' ZFighterDemonHome.trial failed", t);
+		}
+	}
+
 	/** (0.7.594) Powers' {@code Fainting}: out(Entity), thirst(Player), bringRound(ServerPlayer). */
 	private static java.lang.invoke.@Nullable MethodHandle faintOut, faintThirst, faintWake;
 	private static boolean lookedForFaint;
