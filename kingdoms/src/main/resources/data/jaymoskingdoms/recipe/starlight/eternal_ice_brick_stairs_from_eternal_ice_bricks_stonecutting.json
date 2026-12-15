@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:eternal_ice_bricks",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:eternal_ice_brick_stairs"
+  }
+}

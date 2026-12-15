@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": "jaymoskingdoms:cobbled_grimstone",
+  "experience": 1.0,
+  "cookingtime": 200,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:grimstone"
+  }
+}

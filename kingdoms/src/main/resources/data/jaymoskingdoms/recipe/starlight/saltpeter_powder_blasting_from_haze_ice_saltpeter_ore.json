@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:haze_ice_saltpeter_ore",
+  "experience": 1.0,
+  "cookingtime": 150,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:saltpeter_powder"
+  }
+}

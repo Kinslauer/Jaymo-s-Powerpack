@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/starlight/grimstone_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/starlight/grimstone"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/starlight/grimstone_slab_top"
+    }
+  }
+}

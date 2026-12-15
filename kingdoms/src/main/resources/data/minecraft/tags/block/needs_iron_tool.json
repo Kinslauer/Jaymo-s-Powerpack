@@ -8,6 +8,16 @@
     "jaymoskingdoms:deepslate_verglas_ore",
     "jaymoskingdoms:moonstone_ore",
     "jaymoskingdoms:deepslate_moonstone_ore",
-    "jaymoskingdoms:verglas_ore"
+    "jaymoskingdoms:verglas_ore",
+    "jaymoskingdoms:deepsilver_block",
+    "jaymoskingdoms:deepsilver_grate",
+    "jaymoskingdoms:deepsilver_bars",
+    "jaymoskingdoms:malarite_block",
+    "jaymoskingdoms:grimstone_redstone_ore",
+    "jaymoskingdoms:voidstone_redstone_ore",
+    "jaymoskingdoms:eternal_ice_redstone_ore",
+    "jaymoskingdoms:haze_ice_redstone_ore",
+    "jaymoskingdoms:grimstone_malarite_ore",
+    "jaymoskingdoms:voidstone_malarite_ore"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/polished_grimstone",
+    "side": "jaymoskingdoms:block/starlight/polished_grimstone",
+    "top": "jaymoskingdoms:block/starlight/polished_grimstone"
+  }
+}
