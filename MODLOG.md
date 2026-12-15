@@ -15569,3 +15569,8 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Reloading**: the musket, the bayonet muskets and the flintlock pistol load Musket Rounds (WeaponMod's bullet, which Kingdoms hands out) as well as Musket Balls, from any slot on you (hotbar, inventory, off hand), without crafting them first. The ammo count on the gun HUD counts them too. What's used up is the Musket Round itself, so they still work for Kingdoms (NPC pistols, the Gunsmith).
 - Classes: `armory/TaczFlintlocks` (`asTaczAmmo`, `resized`, `splitOverstacked`, the Musket Round's stack size), `armory/TaczGuns` (`AMMO_STACK`, stack size on our ammo), new mixins on TaCZ's ammo search `mixin/tacz/TaczBulletAmmoMixin`, `TaczScriptBulletAmmoMixin`, client `TaczBulletAmmoClientMixin` (HUD), `TaczBulletAmmoAnimMixin`. Recipe outputs and `tools/gen_tacz_flintlocks.py` carry the stack size.
 - Built; not played. The TaCZ mixins are checked against TaCZ: Refabricated 0.8.5's bytecode (method names and calls), not in game.
+
+## 0.34.78 (2026-12-15): combat mode blows land again (#3465)
+
+- **Combat mode hits land again**: with combat mode on, no blow of your string hurt anyone (Andy, 2026-12-15: "I CANT ATTACK ANYONE?"). On the tick a blow lands, Combo Clash puts its swing back to none; Reason's string engine (`combat.strings.StringEngine`) ticked after it, read every blow as cut short and landed none. The engine's tick now runs in its own phase (`jaymospowers:string_landing`), after `ComboClashCompat.EARLY` and before Combo Clash's end of tick.
+- Built; not played.
