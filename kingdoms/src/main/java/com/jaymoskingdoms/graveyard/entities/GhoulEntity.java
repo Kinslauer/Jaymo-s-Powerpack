@@ -43,11 +43,9 @@ import com.jaymoskingdoms.graveyard.init.TGAdvancements;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.jaymoskingdoms.graveyard.entities.animation.AnimationClock;
 import com.jaymoskingdoms.graveyard.entities.animation.AnimationPreview;
 import com.jaymoskingdoms.graveyard.entities.animation.AnimationTable;
 import com.mojang.serialization.Codec;
-import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
@@ -84,8 +82,7 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
     private UUID chaseTargetId;
     private int ticksWithoutTarget;
     private int nextChaseSoundAge;
-    private int lastAttackAnimTimer;
-    private final RawAnimation ATTACK_ANIMATION = RawAnimation.begin().thenPlayAndHold("animation.ghoul.attack");
+    private final RawAnimation ATTACK_ANIMATION = RawAnimation.begin().thenPlay("animation.ghoul.attack");
     private final RawAnimation SPAWN_ANIMATION = RawAnimation.begin().thenPlayAndHold("animation.ghoul.spawn");
     protected static final int ANIMATION_IDLE = 0;
     protected static final int ANIMATION_WALK = 1;
@@ -95,13 +92,18 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
     protected static final int ANIMATION_MELEE = 5;
     protected static final int ANIMATION_SPAWN = 6;
 
+    private static final int ANIMATION_DIG = 7;
+    private int digTicks;
+    private static final int SPAWN_ANIMATION_DURATION = 92;
+    // Start 2.5 seconds into the rise, skipping the deep part when resurfacing from a chase.
+    private static final int RESURFACE_TICKS = SPAWN_ANIMATION_DURATION - 50;
+
     private static final float RUN_START_LIMB_SWING = 0.55F;
     private static final float RUN_STOP_LIMB_SWING = 0.3F;
 
     public final int ATTACK_ANIMATION_DURATION = 22;
     public static final int ATTACK_ANIM_SYNC_TICKS = 22 + AnimationTable.TRANSITION_TICKS;
     public final int RAGE_ANIMATION_DURATION = 64 + AnimationTable.TRANSITION_TICKS;
-    private static final int SPAWN_ANIMATION_DURATION = 92;
     private static final int CHASE_SOUND_COOLDOWN_TICKS = 200;
     private static final int CHASE_END_TICKS = 20;
     private static final Identifier BIPED_SPEED_ID = Graveyard.id("biped_speed_id");
@@ -159,6 +161,23 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
 
     public void setAnimationState(int state) {
         this.entityData.set(ANIMATION, state);
+    }
+
+    public float digWeight(float partialTick) {
+        if (getAnimationState() != ANIMATION_DIG || isDying()) {
+            return 0.0F;
+        }
+        float t = Math.min(1.0F, (digTicks + partialTick) / AnimationTable.TRANSITION_TICKS);
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    public void beginBurrow() {
+        setAnimationState(ANIMATION_DIG);
+    }
+
+    public void emergeFromBurrow() {
+        setAnimationState(ANIMATION_SPAWN);
+        setSpawnTimer(RESURFACE_TICKS);
     }
 
     public int getAttackAnimTimer() {
@@ -237,6 +256,9 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
 
         if (this.getAttackAnimTimer() == ATTACK_ANIM_SYNC_TICKS) {
             setAnimationState(ANIMATION_MELEE);
+            // Trigger every wind-up, including consecutive swings with no idle frame between them.
+            // The synced timer still selects the clip for clients that start tracking mid-swing.
+            triggerAnim("controller", "attack");
 
             if (getRageAnimTimer() <= 0) {
                 setRageAnimTimer(RAGE_ANIMATION_COOLDOWN);
@@ -303,7 +325,10 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
 
     @Override
     public void tick() {
-        if (getSpawnTimer() > 0 && level() != null) {
+        if (level().isClientSide()) {
+            digTicks = getAnimationState() == ANIMATION_DIG ? Math.min(digTicks + 1, AnimationTable.TRANSITION_TICKS) : 0;
+        }
+        if (getSpawnTimer() > 0 && level().isClientSide()) {
             RandomSource random = this.getRandom();
             BlockState blockState = this.getBlockStateOn();
 
@@ -327,25 +352,6 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
         }
 
         super.tick();
-
-        if (this.level().isClientSide()) {
-            restartAttackClipOnRearm();
-        }
-    }
-
-    // The controller does not restart a running clip.
-    private void restartAttackClipOnRearm() {
-        int timer = this.getAttackAnimTimer();
-
-        if (timer > this.lastAttackAnimTimer + 1) {
-            AnimationController<?> controller = this.getAnimatableInstanceCache().getManagerForId(this.getId()).getAnimationControllers().get("controller");
-
-            if (controller != null) {
-                AnimationClock.restart(controller);
-            }
-        }
-
-        this.lastAttackAnimTimer = timer;
     }
 
     @Override
@@ -395,13 +401,16 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
                 .when(this::isDying, DEATH_ANIMATION)
                 .when(() -> getSpawnTimer() > 0, SPAWN_ANIMATION)
                 .startAt(SPAWN_ANIMATION, ghoul -> ghoul.getSpawnTimer() > 0 && AnimationPreview.forcedAnimation(ghoul) == null ? Math.max(0, SPAWN_ANIMATION_DURATION - ghoul.getSpawnTimer()) : 0)
+                // The burrow moves the body down. Paddle with the claws even with navigation disabled.
+                .when(() -> getAnimationState() == ANIMATION_DIG, RUN_CRAWL_ANIMATION)
                 .when(this::isRaging, RAGE_ANIMATION)
                 .when(() -> getAttackAnimTimer() > 0, ATTACK_ANIMATION)
                 .when(state -> isRunning(state) && this.entityData.get(RUN_CRAWLING), RUN_CRAWL_ANIMATION)
                 .when(this::isRunning, RUN_BIPED_ANIMATION)
                 .when(state -> AnimationTable.isMoving(state) || this.entityData.get(NAVIGATING), WALK_ANIMATION)
                 .otherwise(IDLE_ANIMATION)
-                .build("controller", getSpawnTimer() > 0 ? 0 : AnimationTable.TRANSITION_TICKS));
+                .build("controller", getSpawnTimer() > 0 ? 0 : AnimationTable.TRANSITION_TICKS)
+                .triggerableAnim("attack", ATTACK_ANIMATION));
     }
 
     private boolean isDying() {

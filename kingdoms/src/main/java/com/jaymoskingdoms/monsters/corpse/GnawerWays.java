@@ -3,6 +3,7 @@ package com.jaymoskingdoms.monsters.corpse;
 import com.jaymoskingdoms.FindAWay;
 import com.jaymoskingdoms.GapJumps;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.graveyard.entities.GhoulEntity;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -220,6 +221,9 @@ public final class GnawerWays {
 			|| now < COOLING.getOrDefault(mob, 0L)) {
 			return false;
 		}
+		if (mob instanceof GhoulEntity ghoul && (ghoul.getSpawnTimer() > 0 || ghoul.getAttackAnimTimer() > 0 || ghoul.isRaging())) {
+			return false;
+		}
 		double across = Math.hypot(target.getX() - mob.getX(), target.getZ() - mob.getZ());
 		if (across < LEAST_ACROSS || across > MOST_ACROSS || Math.abs(target.getY() - mob.getY()) > MOST_RISE
 			|| !level.getBlockState(mob.blockPosition().below()).is(BURROWABLE)) {
@@ -233,6 +237,9 @@ public final class GnawerWays {
 			return false;
 		}
 		mob.getNavigation().stop();
+		if (mob instanceof GhoulEntity ghoul) {
+			ghoul.beginBurrow();
+		}
 		mob.addTag(BURROWED_TAG);
 		mob.setNoAi(true);
 		mob.setPermanentlyInvulnerable(true);
@@ -351,6 +358,9 @@ public final class GnawerWays {
 			up = CorpseEaters.groundNear(level, BlockPos.containing(mob.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mob.getBlockX(), mob.getBlockZ()), mob.getZ()));
 		}
 		free(mob);
+		if (mob instanceof GhoulEntity ghoul) {
+			ghoul.emergeFromBurrow();
+		}
 		if (up != null) {
 			mob.teleportTo(up.getX() + 0.5, up.getY(), up.getZ() + 0.5);
 		}

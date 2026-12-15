@@ -8,6 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import com.geckolib.constant.dataticket.DataTicket;
 
 public final class GraveyardDataTickets {
+    public static final DataTicket<Float> GHOUL_DIG_WEIGHT = DataTicket.create("graveyard_ghoul_dig_weight", Float.class);
     public static final DataTicket<Byte> GHOUL_VARIANT = DataTicket.create("graveyard_ghoul_variant", Byte.class);
     public static final DataTicket<Byte> GHOULING_VARIANT = DataTicket.create("graveyard_ghouling_variant", Byte.class);
     public static final DataTicket<Boolean> GHOULING_HAS_COFFIN = DataTicket.create("graveyard_ghouling_has_coffin", Boolean.class);
