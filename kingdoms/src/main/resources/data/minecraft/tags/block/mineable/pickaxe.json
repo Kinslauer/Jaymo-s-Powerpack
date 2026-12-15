@@ -201,6 +201,10 @@
     "jaymoskingdoms:red_starlight_crystal_cluster",
     "jaymoskingdoms:blooming_red_starlight_crystal_cluster",
     "jaymoskingdoms:blue_starlight_crystal_cluster",
-    "jaymoskingdoms:blooming_blue_starlight_crystal_cluster"
+    "jaymoskingdoms:blooming_blue_starlight_crystal_cluster",
+    "jaymoskingdoms:torreya_tiles",
+    "jaymoskingdoms:torreya_tile_slab",
+    "jaymoskingdoms:torreya_tile_stairs",
+    "jaymoskingdoms:torreya_tile_wall"
   ]
 }

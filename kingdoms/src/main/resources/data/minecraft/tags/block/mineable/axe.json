@@ -151,6 +151,19 @@
     "graveyard:poplar_coffin",
     "jaymoskingdoms:dead_lunar_log",
     "jaymoskingdoms:red_crystallized_lunar_log",
-    "jaymoskingdoms:blue_crystallized_lunar_log"
+    "jaymoskingdoms:blue_crystallized_lunar_log",
+    "jaymoskingdoms:torreya_log",
+    "jaymoskingdoms:torreya_wood",
+    "jaymoskingdoms:stripped_torreya_log",
+    "jaymoskingdoms:stripped_torreya_wood",
+    "jaymoskingdoms:torreya_planks",
+    "jaymoskingdoms:torreya_stairs",
+    "jaymoskingdoms:torreya_slab",
+    "jaymoskingdoms:torreya_fence",
+    "jaymoskingdoms:torreya_fence_gate",
+    "jaymoskingdoms:torreya_door",
+    "jaymoskingdoms:torreya_trapdoor",
+    "jaymoskingdoms:torreya_button",
+    "jaymoskingdoms:torreya_pressure_plate"
   ]
 }

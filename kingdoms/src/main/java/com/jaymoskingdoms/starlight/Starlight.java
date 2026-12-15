@@ -86,7 +86,8 @@ import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
  * <li>Its biomes so far: the Starlight Forest, the Dense Forest of coloured lunar trees, the Umbral Plains, the Starlit Sea,
  * the grim and warm shores, the Starlight Taiga of northland pines and the Scarlet Forest, laid out on upstream's climate
  * map, each at its own height.</li>
- * <li>Its woods: lunar, northland and scarlet, each with the full set of wooden blocks.</li>
+ * <li>Its woods: lunar, northland, scarlet and torreya, each with the full set of wooden blocks; and the Torreya Forest of
+ * tall torreya trees over glowing amaramber grass and gloomcandle roots.</li>
  * <li>Its ground plants: grasses, bushes and flowers, many of them glowing, and the moonlight bush that bears lunar berries.</li>
  * <li>Its stone families (grimstone, voidstone, nebulaite, eternal and haze ice) and ores (starcore, deepsilver, malarite,
  * saltpeter, redstone, glacite), and the permafrost: the Permafrost Forest, the Permafrost Peaks and the Icy Sea, on eternal
@@ -113,7 +114,8 @@ public final class Starlight {
 	/** Grimstone and voidstone, the ground some hardy plants take. */
 	public static final TagKey<Block> BASE_STONE = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/base_stone"));
 	/** The lunar tree a sapling grows (written by the gen script). */
-	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet");
+	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet"),
+		TORREYA_TREE = tree("torreya");
 	/** Ticks a wooden button stays pressed, and how hard doors and trapdoors are, as vanilla's oak. */
 	static final int BUTTON_TICKS = 30;
 	static final float DOOR_HARDNESS = 3.0F;
@@ -124,6 +126,7 @@ public final class Starlight {
 	public static Block CYAN_LUNAR_LEAVES, PURPLE_LUNAR_LEAVES;
 	public static Block NORTHLAND_LOG, NORTHLAND_PLANKS, NORTHLAND_LEAVES, NORTHLAND_SAPLING;
 	public static Block SCARLET_LOG, SCARLET_PLANKS, SCARLET_LEAVES, SCARLET_SAPLING;
+	public static Block TORREYA_LOG, TORREYA_PLANKS, TORREYA_LEAVES, TORREYA_SAPLING;
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
 	public static Block DUSTED_GRAVEL, MOSSY_DUSTED_GRAVEL, GLOWING_MOSSY_DUSTED_GRAVEL, DUSTED_BRICKS;
 	public static Block GLOWING_GRIMSTONE, GLOWING_VOIDSTONE, NEBULAITE, ETERNAL_ICE, THIN_ETERNAL_ICE, HAZE_ICE, ASHEN_SNOW, GLACITE;
@@ -160,6 +163,8 @@ public final class Starlight {
 	/** The desert's: dimslag's falling dust, how hard the dead lunar logs are, the crystals' light and how hard they are, the
 	 * crystal clusters' size (height and inset, in pixels), the glimmerfly bush's light and the cactus fruit and gel as food,
 	 * all as upstream. */
+	/** The torreya undergrowth's outline height (amaramber grass) and light (gloomcandle root), as upstream. */
+	static final int AMARAMBER_HEIGHT = 12, GLOOMCANDLE_LIGHT = 10;
 	static final int DIMSLAG_DUST = 0x514C5D, DESERT_BUSH_HEIGHT = 10, CRYSTAL_GRASS_HEIGHT = 8;
 	static final float DEAD_LOG_HARDNESS = 4.0F, CRYSTAL_HARDNESS = 1.5F, CLUSTER_HEIGHT = 5.0F, CLUSTER_INSET = 3.0F, MOSS_HARDNESS = 0.1F;
 	static final int CRYSTAL_LIGHT = 10, LANTERN_LIGHT = 15, GLIMMERFLY_LIGHT = 10;
@@ -208,6 +213,18 @@ public final class Starlight {
 		SCARLET_PLANKS = planks("scarlet", MapColor.COLOR_RED);
 		SCARLET_LEAVES = leaves("scarlet_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_RED);
 		SCARLET_SAPLING = sapling("scarlet_sapling", SCARLET_TREE, null, MapColor.COLOR_RED);
+		// the Torreya Forest's tall dark trees with red crowns, and its glowing undergrowth
+		TORREYA_LOG = woodSet("torreya", MapColor.COLOR_BLACK, MapColor.COLOR_BLACK);
+		TORREYA_PLANKS = planks("torreya", MapColor.COLOR_BLACK);
+		TORREYA_LEAVES = leaves("torreya_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_RED);
+		TORREYA_SAPLING = sapling("torreya_sapling", TORREYA_TREE, null, MapColor.COLOR_RED);
+		stoneSet("torreya_tiles", "torreya_tile", copy(Blocks.STONE_BRICKS, MapColor.COLOR_BLACK));
+		block("amaramber_grass", p -> new SturdyPlantBlock(AMARAMBER_HEIGHT, p), BlockBehaviour.Properties.ofFullCopy(Blocks.FERN)
+			.mapColor(MapColor.COLOR_ORANGE).lightLevel(state -> FULL_LIGHT), NATURE);
+		block("amaramber_grass_bush", p -> new SturdyPlantBlock(AMARAMBER_HEIGHT, p), BlockBehaviour.Properties.ofFullCopy(Blocks.FERN)
+			.mapColor(MapColor.COLOR_ORANGE).lightLevel(state -> FULL_LIGHT), NATURE);
+		block("gloomcandle_root", p -> new StarlightPlantBlock(BUSH_HEIGHT, false, p), BlockBehaviour.Properties.ofFullCopy(Blocks.NETHER_SPROUTS)
+			.mapColor(MapColor.COLOR_LIGHT_GREEN).lightLevel(state -> GLOOMCANDLE_LIGHT), NATURE);
 
 		// the shores' sand and its sandstone, the seas' gravel and its bricks
 		TWILIGHT_SAND = block("twilight_sand", p -> new SandBlock(new ColorRGBA(TWILIGHT_SAND_DUST), p), copy(Blocks.SAND, MapColor.COLOR_PURPLE), NATURE);
@@ -265,7 +282,7 @@ public final class Starlight {
 		for (String potted : List.of("crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "gladespike",
 			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
 			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling", "dead_lunar_bush", "desert_amethysia",
-			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur")) {
+			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur", "torreya_sapling", "amaramber_grass")) {
 			Block plant = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id(potted));
 			Registry.register(BuiltInRegistries.BLOCK, key("potted_" + potted), new FlowerPotBlock(plant,
 				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).setId(key("potted_" + potted))));
