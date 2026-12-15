@@ -36,6 +36,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
@@ -327,7 +328,7 @@ public final class Shades {
 			}
 			Vec3 push = flat(sp.position().subtract(s.position()));
 			sp.push(push.x * 0.8, 0.35, push.z * 0.8);
-			sp.hurtMarked = true;
+			sp.needsSync = true;
 			sound(sp, SoundEvents.ENDERMAN_SCREAM, s.position(), 1.0F, 0.5F);
 			sp.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, false, false, true));
 			s.leave();
@@ -422,7 +423,7 @@ public final class Shades {
 			double r = BOLT_NEAR + random.nextDouble() * (BOLT_FAR - BOLT_NEAR);
 			double x = centre.x + Math.cos(a) * r, z = centre.z + Math.sin(a) * r;
 			later(sp, level.getServer().overworld().getGameTime() + i * 5L, s -> {
-				LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(s.level(), EntitySpawnReason.EVENT);
+				LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(s.level(), EntitySpawnReason.EVENT);
 				if (bolt != null) {
 					bolt.snapTo(x, centre.y, z, 0.0F, 0.0F);
 					bolt.setVisualOnly(true);
