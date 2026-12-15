@@ -1,0 +1,6 @@
+# a patron's shade haunts those whose karma and favour go bad
+- **The shade** (Andy: "this should be a smaller patron instead, like how the large one comes if you get low enough rep"): a person-sized patron, the colossus's faceless pale body with its patron's marks (the Truth's bare for one sworn to nobody). Only the one it haunts can see it. It stands at the edge of sight and watches; look at it and it's gone. Walk up to it without looking and it's real: it strikes you once (never to death) or it runs.
+- **The haunting** (Andy: "no more shrine to activate, it should revolve around your karma, and patronage. the worse it gets the more effects you see"): its stage comes from your hidden karma (blood and malice against light) and your patron (commandments broken, favour under the first tier). Stage 1: the shade watches, a blink of darkness and a cave sound. 2: footsteps come up behind you, or a door nearby opens. 3: a blink of blindness and the leaves round you are gone for good. 4: lightning falls round the shade, and a visit brings two of these. 5: three. Under stage 4 it only comes in the dark.
+- At most one visit a day. A prayer at any shrine, or an offering at your patron's, quiets it for a day.
+- `colossus/PatronShade`, `colossus/Shades`, client `champions/ShadeRenderer`; hooks in `Colossi.offered` and `Shrine.pray`.
+- Built; not played.
