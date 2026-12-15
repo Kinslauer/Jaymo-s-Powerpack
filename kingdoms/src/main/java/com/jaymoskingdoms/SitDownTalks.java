@@ -364,7 +364,7 @@ final class SitDownTalks {
 
 	/** Free to sit down and talk: grown, about nothing else, not resting from the last talk. */
 	private static boolean fit(Villager v, long t, long now) {
-		return v.isAlive() && !v.isBaby() && Routines.free(v, t) && !Routines.busy(v) && !MEMBERS.containsKey(v.getUUID()) && !KitchenHands.busy(v)
+		return v.isAlive() && !v.isBaby() && !v.isPassenger() && Routines.free(v, t) && !Routines.busy(v) && !MEMBERS.containsKey(v.getUUID()) && !KitchenHands.busy(v)
 			&& !Meals.eating(v) && RESTING.getOrDefault(v.getUUID(), 0L) < now && !busy(v);
 	}
 

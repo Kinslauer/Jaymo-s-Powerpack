@@ -337,7 +337,7 @@ final class Neighbours {
 			}
 			int room = room(f.id(), free);
 			if (room >= 2) {
-				room -= passing(level, f, all, t, now);
+				room -= passing(level, f, all, t, now, room);
 			}
 			if (room < 2 || random.nextFloat() >= MEET_CHANCE) {
 				continue;
@@ -365,9 +365,9 @@ final class Neighbours {
 	/**
 	 * (t1) Two of realm {@code f}'s folk who know each other cross paths (one of them, at least, on the move; neither late, nor
 	 * at work, nor already talking): more often than not they stop for a short word ({@link Kind#PASS}), two or three lines,
-	 * and go on their way. How many began.
+	 * and go on their way, while there's {@code room} for more talking. How many began.
 	 */
-	private static int passing(ServerLevel level, Faction f, List<Villager> all, long t, long now) {
+	private static int passing(ServerLevel level, Faction f, List<Villager> all, long t, long now, int room) {
 		RandomSource random = level.getRandom();
 		List<Villager> about = new ArrayList<>();
 		for (Villager v : all) {
@@ -377,7 +377,7 @@ final class Neighbours {
 			}
 		}
 		int began = 0;
-		for (int i = 0; i < about.size(); i++) {
+		for (int i = 0; i < about.size() && began + 2 <= room; i++) {
 			Villager a = about.get(i);
 			if (MEETING.containsKey(a.getUUID())) {
 				continue;

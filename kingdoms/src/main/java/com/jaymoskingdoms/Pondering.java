@@ -150,6 +150,27 @@ public final class Pondering {
 		}
 	}
 
+	/**
+	 * (w3, {@link GuardBeats}) A guard come to a stop on their beat scans about now, if nothing's wrong; true if they do (or
+	 * already are).
+	 */
+	static boolean scanNow(ServerLevel level, Mob mob) {
+		State s = STATES.get(mob);
+		long now = level.getGameTime();
+		if (s != null && now < s.until) {
+			return true;
+		}
+		if (!NpcPace.humanoid(mob) || !calm(mob) || Frights.dangerNear(mob, Frights.THREAT)) {
+			return false;
+		}
+		if (s == null) {
+			s = new State();
+			STATES.put(mob, s);
+		}
+		start(level, mob, s, now);
+		return true;
+	}
+
 	/** Thinking it over: stood, the move acted out, the head where the move puts it. */
 	private static void start(ServerLevel level, Mob mob, State s, long now) {
 		RandomSource random = mob.getRandom();

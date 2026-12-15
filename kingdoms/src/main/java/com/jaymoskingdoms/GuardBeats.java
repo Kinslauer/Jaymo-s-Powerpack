@@ -52,8 +52,8 @@ final class GuardBeats {
 	static final int ASK_EVERY = 40, GIVE_UP = 600;
 	/** A town's stops and posts are looked for again after this long (ticks); doors are sought this far round the bell. */
 	static final int LOOK_AGAIN = 6000, DOORS = 20, EDGE = 28;
-	/** One guard in this many stands at a post. */
-	static final int STANDS_ONE_IN = 3;
+	/** One guard in this many stands at a post; one with none free looks again this often (ticks). */
+	static final int STANDS_ONE_IN = 3, POST_AGAIN = 200;
 
 	/** A town's beat and its posts (where to stand, and the way out it faces). */
 	private record Town(List<BlockPos> beat, List<Post> posts, List<Post> wall, long at) {
@@ -64,7 +64,7 @@ final class GuardBeats {
 
 	private static final class Walk {
 		int stop = -1;
-		long since, standUntil = -1L, nextAsk;
+		long since, standUntil = -1L, nextAsk, postTried = Long.MIN_VALUE;
 		@Nullable Post post;
 	}
 
@@ -115,8 +115,9 @@ final class GuardBeats {
 			// (stood scanning about at a stop: Pondering has them)
 			return true;
 		}
-		if (walk.post == null) {
-			walk.post = post(guard, town, now);
+		if (walk.post == null && now - walk.postTried >= POST_AGAIN) {
+			walk.postTried = now;
+			walk.post = post(level, guard, town, now);
 			if (walk.post != null) {
 				walk.since = 0L;
 			}
@@ -145,12 +146,15 @@ final class GuardBeats {
 	}
 
 	/** The post {@code guard} takes: an archer's spot on the wall, or one in three a gate or a door; null to walk the beat. */
-	private static @Nullable Post post(PathfinderMob guard, Town town, long now) {
+	private static @Nullable Post post(ServerLevel level, PathfinderMob guard, Town town, long now) {
 		List<Post> from = archer(guard) ? town.wall()
 			: Math.floorMod(guard.getUUID().getMostSignificantBits(), STANDS_ONE_IN) == 0 ? town.posts() : List.of();
 		for (Post p : from) {
 			Holder by = HELD.get(p.at());
-			if (by == null || by.who().equals(guard.getUUID()) || now - by.seen() > HELD_FOR) {
+			// (a wall archer posted there already keeps it: WallArchers)
+			boolean manned = !Workers.near(level, new AABB(p.at()).inflate(2.0), w -> w.isAlive() && w.mob() != guard
+				&& (w.role() == Folk.ARCHER || w.role() == Folk.GUARD && (by == null || !by.who().equals(w.mob().getUUID())))).isEmpty();
+			if ((by == null || by.who().equals(guard.getUUID()) || now - by.seen() > HELD_FOR) && !manned) {
 				HELD.put(p.at(), new Holder(guard.getUUID(), now));
 				return p;
 			}
@@ -212,8 +216,9 @@ final class GuardBeats {
 			return true;
 		}
 		if (guard.position().distanceToSqr(at) <= THERE * THERE) {
-			// (there: Pondering's scan comes as they stop; a stand of their own, if it didn't)
+			// (there: a stand and a look about, Pondering's scan; a plain stand if they can't just now)
 			guard.getNavigation().stop();
+			Pondering.scanNow(level, guard);
 			walk.standUntil = now + STAND + guard.getRandom().nextInt(STAND_MORE);
 			return true;
 		}
