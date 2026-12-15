@@ -15574,3 +15574,11 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 
 - **Combat mode hits land again**: with combat mode on, no blow of your string hurt anyone (Andy, 2026-12-15: "I CANT ATTACK ANYONE?"). On the tick a blow lands, Combo Clash puts its swing back to none; Reason's string engine (`combat.strings.StringEngine`) ticked after it, read every blow as cut short and landed none. The engine's tick now runs in its own phase (`jaymospowers:string_landing`), after `ComboClashCompat.EARLY` and before Combo Clash's end of tick.
 - Built; not played.
+
+## 0.34.79 (2026-12-15): the Within: edit any string, nothing to learn first (#3464)
+
+- **Edit freely in the Within**: the weapon rack now hangs every weapon you've held this life (and the one in your hand), with or without Kingdoms' Weapon Forms, and the string editor offers all of a weapon's attacks, the extra Fiery and Hellish Quart swings included, learnt or not. What you set there is thrown in your string. (Andy, 2026-12-15: a sword in hand and no moves to choose.)
+- The Strings & Styles tab no longer marks weapons as locked or hides unlearnt swings.
+- `combat.Learning` still counts moves seen and stopped (the ring on screen), but no longer gates string picks; `Learning.knowsAttack` is gone.
+- Boxing styles and their punches still need the style learnt to show on the rack.
+- Built; not played.
