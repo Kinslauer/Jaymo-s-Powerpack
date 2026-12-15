@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-14 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-14 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3443 Ghoul burrowing, melee swings and dismemberment (Kingdoms, 2026-12-15)
 - [ ] #3439 debug log: which layer draws what on the creator figure, and its pictures (Kingdoms, 2026-12-15)
 - [ ] #3434 Xaero's Minimap and World Map leave the pack, our own maps take over (Powers, Kingdoms, 2026-12-15)
 - [ ] #3433 the Within: learning moves by seeing and stopping them (Powers, Kingdoms, Kitchen, 2026-12-14)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3354 Steam tinkers sell brass implants; the Tinkerer's notebook builds them (Kingdoms, 2026-12-13)
 - [ ] #3353 Smiths fit brass implants for coin; Steady Nerves perk (Kingdoms, 2026-12-13)
 - [ ] #3352 Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (Kingdoms, 2026-12-13)
-- [ ] #3351 Skeletons inside humanoid bodies, shown through flesh chunks, stumps and severed parts (Powers, Kingdoms, Kitchen, 2026-12-13)
-- …and 1473 older ones.
+- …and 1474 older ones.
 
 ## Health
 
