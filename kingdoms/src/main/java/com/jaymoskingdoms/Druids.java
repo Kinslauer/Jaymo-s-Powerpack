@@ -381,7 +381,7 @@ public final class Druids {
 	}
 
 	/** A shape's strengths, put on for a moment more (so they lapse by themselves). */
-	private static void buffs(ServerPlayer player, String form) {
+	static void buffs(LivingEntity player, String form) {
 		boolean wet = player.isInWater();
 		switch (form) {
 			case WOLF -> {
@@ -411,8 +411,8 @@ public final class Druids {
 				}
 			}
 			default -> {
-				if (BeastForms.isMob(form)) {
-					BeastForms.buffs(player, form);
+				if (player instanceof ServerPlayer druid && BeastForms.isMob(form)) {
+					BeastForms.buffs(druid, form);
 				} else {
 					WildShapes.buffs(player, form);
 				}
@@ -475,6 +475,7 @@ public final class Druids {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			WoodWalk.tick(player);
 			if (!(player.level() instanceof ServerLevel level)) {
 				continue;
 			}
