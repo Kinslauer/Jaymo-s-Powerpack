@@ -429,7 +429,9 @@ public final class ComboClashClient {
 		boolean roused = !LockOnClient.guardLowered() && player.level().getGameTime() < rousedUntil;
 		// a lock on someone who means to fight (a monster, or anyone set on a fight) puts it on; a lock on someone to talk to
 		// leaves it as the player has it, the social lock's dot (LockOnClient#soft)
-		boolean want = fit && (playerOn || roused || ChronoFlow.on(player) || LockOnClient.fightLock());
+		// (Andy, 2026-12-15) a training spar puts it on for the session (CombatStance.SPAR), whatever the lock
+		boolean want = fit && (playerOn || roused || ChronoFlow.on(player) || LockOnClient.fightLock()
+			|| com.jaymospowers.combat.CombatStance.sparPartner(player) >= 0);
 		if (want != mode) {
 			try {
 				combatMode.setBoolean(null, want);

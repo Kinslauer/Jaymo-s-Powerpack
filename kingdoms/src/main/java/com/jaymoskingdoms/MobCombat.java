@@ -79,6 +79,15 @@ public final class MobCombat {
 	/** The blow lands no sooner than this into the swing (ticks). */
 	static final int MIN_UPSWING_TICKS = 4;
 	/**
+	 * Andy (2026-12-15), sparring a guard: "it was completely unreadable ... i only blocked one attack and it was by luck". A
+	 * blow now comes on a line picked as it starts and shows it (Powers' guard stances: the star at that height, an up arrow, a
+	 * down arrow or a straight line), at anyone ("everyone fighting period, it should all be one combat system. with
+	 * directional readable attacks"), and a blow at a player winds up at least this long (ticks) so that shape stands solid
+	 * for it, as a monster's does (Powers' {@code AttackTells.SHAPE_SOLID}, 0.8 s, his 2026-12-11 pick). A red one's star and
+	 * shape come out this long before it lands.
+	 */
+	static final int LINE_SOLID = 16;
+	/**
 	 * Andy: "the barbarian that approached seemed unable to hit them himself". A spider small enough to squash
 	 * ({@link com.jaymoskingdoms.wild.SpiderSquash#squashable}) skitters a block or two in a slow swing's wind-up and was
 	 * out of reach when the blow fell, every time. At one the blow comes down at once ({@link #MIN_UPSWING_TICKS}), and
@@ -223,6 +232,8 @@ public final class MobCombat {
 		long feintAt = -1, lastFeint = -1000;
 		/** (Hellish Quart picks) The side the last feint stepped to (1 left, -1 right, 0 none): the next swing steps in on the other. */
 		int feintStep;
+		/** The line this swing's blow comes on (Powers' guard stances, picked as it starts), or {@link Integer#MIN_VALUE} for none. */
+		int line = Integer.MIN_VALUE;
 	}
 
 	private static final Map<Mob, Swing> SWINGS = new WeakHashMap<>();
@@ -403,7 +414,11 @@ public final class MobCombat {
 		if (red && !small(target)) {
 			length = redLength(length, move.upswing(), mob);
 		}
+		int natural = length;
+		length = lined(length, move.upswing(), target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * move.upswing()));
+		// (a swing stretched for its line keeps its own recovery: only the wind-up is longer)
+		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * move.upswing())));
 		swing.target = target;
 		swing.move = move;
 		swing.plain = false;
@@ -418,7 +433,7 @@ public final class MobCombat {
 		redTell(level, mob, target, red, swing, now);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
-		swing.endsAt = now + length;
+		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		swing.combo++;
 		// Fiery Combat owns the shared slowdown when Powers is present; otherwise the move's own modifier remains.
@@ -509,7 +524,10 @@ public final class MobCombat {
 		if (red && !small(target)) {
 			length = redLength(length, PLAIN_UPSWING, mob);
 		}
+		int natural = length;
+		length = lined(length, PLAIN_UPSWING, target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * PLAIN_UPSWING));
+		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * PLAIN_UPSWING)));
 		// ((st-dodge) two blades go hand after hand: the off hand's turn is the game's off-arm swing)
 		boolean offHand = DualBlades.offNext(mob);
 		swing.target = target;
@@ -521,7 +539,7 @@ public final class MobCombat {
 		redTell(level, mob, target, red, swing, now);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
-		swing.endsAt = now + length;
+		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		PowersCompat.fieryGrounded(mob, length);
 		String animation = mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
@@ -615,14 +633,41 @@ public final class MobCombat {
 	 * {@link #RED_LEAD_MOST} ticks before its blow (the tick shows it), or now if the blow is that close already.
 	 */
 	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
-		int lead = red ? RED_LEAD_LEAST + mob.getRandom().nextInt(RED_LEAD_MOST - RED_LEAD_LEAST + 1) : 0;
+		// (Andy, 2026-12-15) the blow's line is picked now and kept till it lands, so what it shows is true
+		swing.line = lines(target) ? PowersCompat.lineFor(mob, target, swing.hitAt + 2) : Integer.MIN_VALUE;
+		int lead = !red ? 0 : swing.line != Integer.MIN_VALUE && target instanceof Player ? LINE_SOLID : RED_LEAD_LEAST + mob.getRandom().nextInt(RED_LEAD_MOST - RED_LEAD_LEAST + 1);
 		if (red && swing.hitAt - now > lead) {
 			swing.tellAt = swing.hitAt - lead;
 			return;
 		}
 		swing.tellAt = -1;
-		tell(level, mob, red, (int) (swing.hitAt - now));
-		PowersCompat.tellIncoming(mob, target, (int) (swing.hitAt - now), red);
+		tellSwing(level, mob, target, red, swing, (int) (swing.hitAt - now));
+	}
+
+	/** A swing's tell, {@code ticks} before it lands: on its line where it has one (the star, the shape, the cue), else the glint and the cue. */
+	private static void tellSwing(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, int ticks) {
+		if (swing.line != Integer.MIN_VALUE && PowersCompat.tellLine(level, mob, target, swing.line, red, ticks)) {
+			return;
+		}
+		tell(level, mob, red, ticks);
+		PowersCompat.tellIncoming(mob, target, ticks, red);
+	}
+
+	/** Whether a blow at {@code target} comes on a shown line: anyone but a small thing underfoot, with Jaymo's Powers there to show it. */
+	private static boolean lines(LivingEntity target) {
+		return !small(target) && PowersCompat.blowLines();
+	}
+
+	/** A swing at {@code target} of {@code length} ticks, stretched at a player so its wind-up ({@code share} of it) is {@link #LINE_SOLID} at least. */
+	static int lined(int length, double share, LivingEntity target) {
+		if (!(target instanceof Player) || !lines(target)) {
+			return length;
+		}
+		double at = Math.max(share, 0.1);
+		if (Math.round(length * at) >= LINE_SOLID) {
+			return length;
+		}
+		return Math.max(length, Math.min(RED_MAX_SWING, (int) Math.ceil(LINE_SOLID / at)));
 	}
 
 	/** (0.7.267) The glint as a swing begins, at the weapon hand, for the usual wind-up. */
@@ -849,8 +894,7 @@ public final class MobCombat {
 				// a red swing's charge comes out: its star and cue, just before the blow
 				swing.tellAt = -1;
 				if (swing.hitAt > now && swing.target != null && swing.target.isAlive()) {
-					tell(level, mob, true, (int) (swing.hitAt - now));
-					PowersCompat.tellIncoming(mob, swing.target, (int) (swing.hitAt - now), true);
+					tellSwing(level, mob, swing.target, true, swing, (int) (swing.hitAt - now));
 				}
 			}
 			if (swing.feintAt >= 0 && swing.hitAt >= 0 && now >= swing.feintAt) {
@@ -901,6 +945,9 @@ public final class MobCombat {
 	/** {@code mob}'s swing is drawn back unlanded ({@link #FEINT_CHANCE}), and the next comes at once, quicker. */
 	private static void feint(Mob mob, Swing swing, long now) {
 		PowersCompat.fieryGroundedEnd(mob);
+		// (its star and line's shape go with it: the next swing shows its own)
+		PowersCompat.untell(mob);
+		swing.line = Integer.MIN_VALUE;
 		swing.hitAt = -1;
 		swing.feintAt = -1;
 		swing.lastFeint = now;

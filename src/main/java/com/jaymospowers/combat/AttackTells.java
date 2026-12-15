@@ -312,24 +312,19 @@ public final class AttackTells {
 			: press ? (atPlayer ? SHAPE_SOLID : Math.round(WINDUP * PRESS_WINDUP)) : atPlayer ? LINED_WINDUP : WINDUP;
 		long hitAt = now + windup;
 		long tellAt = heavy ? hitAt - (atPlayer ? SHAPE_SOLID : redLead(mob)) : -1L;
-		if (atPlayer) {
-			// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch
-			// while the shape still gathers (a red one doesn't feint: its line shows only as it comes out)
-			int line = GuardStances.pick(mob, living);
-			boolean feint = quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob) && !GuardStances.held(mob)
-				&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
-			if (!heavy) {
-				glint(level, lineAt(mob, line), false, windup, mob);
-				shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob);
-			}
-			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
-				feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
-		} else {
-			if (!heavy) {
-				tell(level, mob, false, windup);
-			}
-			PENDING.put(mob, new Pending(living, hitAt, heavy, GuardStances.MID, -1L, GuardStances.MID, tellAt));
+		// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch while
+		// the shape still gathers (a red one doesn't feint: its line shows only as it comes out). Andy (2026-12-15): "everyone
+		// fighting period, it should all be one combat system. with directional readable attacks": a blow at anyone shows its
+		// line, so a fight you watch reads as one you're in; only the feints and the longer wind-ups are for blows at a player
+		int line = GuardStances.pick(mob, living);
+		boolean feint = atPlayer && quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob) && !GuardStances.held(mob)
+			&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
+		if (!heavy) {
+			glint(level, lineAt(mob, line), false, windup, mob);
+			shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob);
 		}
+		PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
+			feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
 		if (!heavy) {
 			IncomingBlows.aimed(mob, living, windup, false);
 		}
@@ -439,13 +434,28 @@ public final class AttackTells {
 	/**
 	 * A blow's tell on {@code line} from {@code body} at {@code target}, landing in {@code windup} ticks: the glint where the
 	 * line is, its shape, and the cue on {@code target}'s crosshair. For a body that isn't a mob (a Within training dummy),
-	 * which has no wind-up of its own; the caller lands the blow and says its line ({@link GuardStances#aim}).
+	 * which has no wind-up of its own, and for Kingdoms' fighters, whose wind-up is their own ({@link #lineFor}); the caller
+	 * lands the blow and says its line ({@link GuardStances#aim}).
 	 */
 	public static void tellLine(ServerLevel level, LivingEntity body, LivingEntity target, int line, boolean heavy, int windup) {
 		Vec3 at = lineAt(body, line);
 		glint(level, at, heavy, windup, body);
 		shape(level, at, line, heavy ? HEAVY_TELL_COLOR : TELL_COLOR, windup, body);
 		IncomingBlows.aimed(body, target, windup, heavy);
+	}
+
+	/**
+	 * Andy (2026-12-15), sparring a guard: "it was completely unreadable ... i only blocked one attack and it was by luck".
+	 * Kingdoms' fighters swing through their own {@code MobCombat}, and their blows glinted with no line: the line was rolled
+	 * as each landed ({@link GuardStances#line}), more often than not on the one the stance left open. Now a fighter's swing
+	 * at a player picks its line as it starts ({@link GuardStances#pick}) and keeps it till {@code landsAt} (game time), so
+	 * the line {@link #tellLine} shows for it is the line it lands on. Public for Kingdoms (its {@code PowersCompat}, by
+	 * reflection), which shows it with {@link #tellLine}. Returns the line.
+	 */
+	public static int lineFor(Mob mob, LivingEntity target, long landsAt) {
+		int line = GuardStances.pick(mob, target);
+		GuardStances.aim(mob, line, landsAt);
+		return line;
 	}
 
 	/** A yellow tell (a blow that can't be blocked) at {@code mob}, the star held through {@code windup} ticks (0: {@link #WINDUP}). */
