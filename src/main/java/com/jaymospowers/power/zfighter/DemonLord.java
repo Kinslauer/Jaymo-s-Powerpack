@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -59,9 +60,21 @@ import org.jspecify.annotations.Nullable;
  * staggers him ({@link #STUN_TICKS}: no moves, and he takes {@link #STUNNED_TAKEN} as much).</li>
  * <li><b>Illusions:</b> he breaks into smoke and {@link #CLONES} copies stand round the floor with him among them. A copy struck
  * bursts and burns its striker; only he trails embers at his feet. Striking him ends them all.</li>
- * <li><b>Second phase</b> (half health): wings, and he takes to the air, hovering over the floor, his moves come sooner
- * ({@link #COOLDOWN_P2}), and he calls the falling fire down on his foes ({@link ZFighterDemonThrone#meteor}).</li>
  * </ul>
+ * His stages (Andy's picks, 2026-12-15; {@link DemonLordPhases}), each shown on the staged boss bar:
+ * <ul>
+ * <li><b>Three quarters:</b> everyone near is blinded ({@link #DECOY_BLIND}) and copies of the players, in their own skins and
+ * gear, stand round the floor ({@link #DECOYS_EACH} each, at most {@link #DECOYS_MOST}); he hides among them, unseen but for
+ * the embers at his feet. A struck copy bursts and burns its striker; striking him, or {@link #DECOY_TICKS}, ends it.</li>
+ * <li><b>Half:</b> {@link #GUARDS} guards stand round the floor, each joined to him by a trail of souls; while any stands
+ * no blow reaches him.</li>
+ * <li><b>A quarter:</b> wings: he rises {@link #HIGH} over the floor, out of reach, while {@link #RIDERS} riders on bone horses
+ * knock the players about. When they're down (or after {@link #HIGH_MOST}) he comes down to fight on the wing, low, his moves
+ * sooner ({@link #COOLDOWN_P2}), calling the falling fire down on his foes ({@link ZFighterDemonThrone#meteor}).</li>
+ * <li><b>The fake win:</b> the first time he'd fall, the bar goes and he lies there ({@link #FALL_TICKS}), then rises
+ * {@link #RISEN_SCALE} times his size with {@link #RISEN_HEALTH} of his health, for the last stage.</li>
+ * </ul>
+ * No blow takes him past a stage's mark before that stage has begun.
  * He is a person: he goes down, not dies (the Downed system takes him, as every humanoid). Downed, he sinks into the floor
  * after {@link #SINK_TICKS} and his throne stands empty for a day; whoever hurt him has beaten him ({@link ZFighterDemonThrone#BEATEN}).
  * (Z Fighter beat sheet V5) Words first: before he rises he offers the Cinder Pact, and from the floor he offers half of it
@@ -94,9 +107,21 @@ public class DemonLord extends Monster {
 	static final double HOVER = 3.5;
 	static final int METEOR_COOLDOWN = 90;
 	static final int SINK_TICKS = 200;
+	/** Where each stage begins (share of his health): the decoys, the guards, the riders. */
+	static final float[] STAGE_AT = {0.75F, 0.5F, 0.25F};
+	static final int OPENING = 0, DECOYED = 1, GUARDED = 2, RIDDEN = 3, RISEN = 4;
+	static final int DECOY_TICKS = 240, DECOY_BLIND = 60, DECOYS_EACH = 2, DECOYS_MOST = 8;
+	static final int GUARDS = 4, TRAIL_EVERY = 3;
+	static final double GUARD_RING = 8.0;
+	static final int RIDERS = 3, HIGH_MOST = 900, KNOCK_EVERY = 10;
+	static final double HIGH = 9.0, RIDER_RING = 11.0, KNOCK_REACH = 2.2, KNOCK = 1.4;
+	static final float KNOCK_DAMAGE = 3.0F;
+	static final int FALL_TICKS = 100;
+	static final double RISEN_SCALE = 2.5;
+	static final float RISEN_HEALTH = 0.4F;
 	static final int SOUL = 0x4FE0D0, HELLFIRE = 0xFF4A1A, BRUISE = 0x5A1030;
 
-	static final int IDLE = 0, FIGHT = 1, CHAIN = 2, NOVA = 3, ILLUSION = 4, STUN = 5;
+	static final int IDLE = 0, FIGHT = 1, CHAIN = 2, NOVA = 3, ILLUSION = 4, STUN = 5, DECOYS = 6, ALOFT = 7, FALLEN = 8;
 
 	private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(DemonLord.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> DATA_WINGED = SynchedEntityData.defineId(DemonLord.class, EntityDataSerializers.BOOLEAN);
@@ -113,6 +138,11 @@ public class DemonLord extends Monster {
 	private final List<UUID> copies = new ArrayList<>();
 	private int downTicks;
 	private boolean beaten;
+	/** Which stage he's in ({@link #OPENING} to {@link #RISEN}). */
+	private int stage;
+	/** The stage his bar last showed (-1: none yet), so a new one is announced once. */
+	private int shownStage = -1;
+	private final List<UUID> decoys = new ArrayList<>(), guards = new ArrayList<>(), riders = new ArrayList<>(), horses = new ArrayList<>();
 
 	public DemonLord(EntityType<? extends DemonLord> type, Level level) {
 		super(type, level);
@@ -191,6 +221,10 @@ public class DemonLord extends Monster {
 			copyTick(level);
 			return;
 		}
+		if (state() == FALLEN) {
+			fallen(level);
+			return;
+		}
 		if (Downed.isDowned(this)) {
 			down(level);
 			return;
@@ -208,10 +242,13 @@ public class DemonLord extends Monster {
 			this.teleportTo(level, home.x, home.y, home.z, Relative.ROTATION, getYRot(), getXRot(), false);
 			MagicFx.blast(level, home.add(0.0, 1.0, 0.0), 1.2F, BRUISE);
 		}
-		if (getHealth() <= getMaxHealth() * 0.5F && !winged()) {
-			takeWing(level);
+		if (state() == FIGHT && this.stage < RISEN - 1 && getHealth() <= getMaxHealth() * STAGE_AT[this.stage]) {
+			nextStage(level, target);
 		}
-		if (winged()) {
+		if (!this.guards.isEmpty()) {
+			guardTick(level);
+		}
+		if (winged() && state() != ALOFT) {
 			hover(level, target);
 		}
 		this.chainIn--;
@@ -223,6 +260,8 @@ public class DemonLord extends Monster {
 			case CHAIN -> chainTick(level);
 			case NOVA -> novaTick(level);
 			case ILLUSION -> illusionTick(level);
+			case DECOYS -> decoyTick(level);
+			case ALOFT -> aloft(level, target);
 			case STUN -> {
 				getNavigation().stop();
 				if (this.stateTicks >= STUN_TICKS) {
@@ -491,7 +530,266 @@ public class DemonLord extends Monster {
 		return Vec3.atBottomCenterOf(pos);
 	}
 
-	// ---- phase two ----------------------------------------------------------------------------------------------------
+	// ---- the stages ---------------------------------------------------------------------------------------------------
+
+	/** Whether a blow that would fell him only seems to (he hasn't risen yet). */
+	boolean feigns() {
+		return this.stage < RISEN || state() == FALLEN;
+	}
+
+	/** On to the next stage. */
+	private void nextStage(ServerLevel level, @Nullable LivingEntity target) {
+		this.stage++;
+		switch (this.stage) {
+			case DECOYED -> decoys(level);
+			case GUARDED -> callGuards(level, target);
+			case RIDDEN -> {
+				takeWing(level);
+				callRiders(level, target);
+			}
+			default -> {
+			}
+		}
+	}
+
+	private List<ServerPlayer> foes(ServerLevel level) {
+		return level.getEntitiesOfClass(ServerPlayer.class, new AABB(blockPosition()).inflate(BOSS_SEEN), p -> p.isAlive() && !p.isSpectator());
+	}
+
+	private Vec3 floor() {
+		return this.throne != null ? this.throne : position();
+	}
+
+	/** (Three quarters) Everyone blinded, and copies of them round the floor with him hidden among them. */
+	private void decoys(ServerLevel level) {
+		List<ServerPlayer> foes = foes(level);
+		if (foes.isEmpty()) {
+			return;
+		}
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, SoundSource.HOSTILE, 2.0F, 0.6F);
+		for (ServerPlayer foe : foes) {
+			foe.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, DECOY_BLIND, 0, false, false));
+		}
+		int count = Math.min(DECOYS_MOST, foes.size() * DECOYS_EACH);
+		int mine = getRandom().nextInt(count + 1);
+		float start = getRandom().nextFloat() * Mth.TWO_PI;
+		Vec3 centre = floor();
+		MagicFx.blast(level, position().add(0.0, 1.0, 0.0), 1.6F, BRUISE);
+		for (int i = 0, made = 0; i <= count; i++) {
+			float angle = start + i * Mth.TWO_PI / (count + 1);
+			Vec3 at = ground(level, centre.add(Math.cos(angle) * ILLUSION_RING, 0.0, Math.sin(angle) * ILLUSION_RING));
+			float yaw = (float)(Mth.atan2(centre.z - at.z, centre.x - at.x) * Mth.RAD_TO_DEG) - 90.0F;
+			if (i == mine) {
+				this.teleportTo(level, at.x, at.y, at.z, java.util.Set.<Relative>of(), yaw, getXRot(), false);
+				continue;
+			}
+			var copy = DemonLordPhases.decoy(level, foes.get(made++ % foes.size()), at, yaw);
+			if (copy != null) {
+				this.decoys.add(copy.getUUID());
+			}
+		}
+		addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, DECOY_TICKS + 20, 0, false, false));
+		setState(DECOYS);
+	}
+
+	private void decoyTick(ServerLevel level) {
+		// the tell: only he trails embers
+		if (this.stateTicks % 6 == 0) {
+			MagicFx.burst(level, getX(), getY() + 0.05, getZ(), HELLFIRE, 0.25F, 3, 0.25, 0.02, 0.25);
+		}
+		if (this.stateTicks % 5 == 0) {
+			// the copies watch the nearest of the living
+			for (UUID id : this.decoys) {
+				if (level.getEntity(id) instanceof LivingEntity copy) {
+					Player near = level.getNearestPlayer(copy, 24.0);
+					if (near != null) {
+						float yaw = (float)(Mth.atan2(near.getZ() - copy.getZ(), near.getX() - copy.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+						copy.setYRot(yaw);
+						copy.setYHeadRot(yaw);
+						copy.setYBodyRot(yaw);
+					}
+				}
+			}
+		}
+		if (this.stateTicks >= DECOY_TICKS) {
+			endDecoys(level);
+		}
+	}
+
+	private void endDecoys(ServerLevel level) {
+		DemonLordPhases.clear(level, this.decoys);
+		removeEffect(MobEffects.INVISIBILITY);
+		if (state() == DECOYS) {
+			setState(FIGHT);
+		}
+	}
+
+	/** (Half) Guards round the floor, each joined to him; he can't be hurt while any stands. */
+	private void callGuards(ServerLevel level, @Nullable LivingEntity target) {
+		Vec3 centre = floor();
+		float start = getRandom().nextFloat() * Mth.TWO_PI;
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_SKELETON_AMBIENT, SoundSource.HOSTILE, 2.0F, 0.5F);
+		for (int i = 0; i < GUARDS; i++) {
+			float angle = start + i * Mth.TWO_PI / GUARDS;
+			Vec3 at = ground(level, centre.add(Math.cos(angle) * GUARD_RING, 0.0, Math.sin(angle) * GUARD_RING));
+			var guard = DemonLordPhases.guard(level, at, target);
+			if (guard != null) {
+				this.guards.add(guard.getUUID());
+				MagicFx.pool(level, at.add(0.0, 0.05, 0.0), 1.2F, SOUL, 30);
+			}
+		}
+	}
+
+	/** The guards' trails to him, and the ward's breaking when the last falls. */
+	private void guardTick(ServerLevel level) {
+		if (!DemonLordPhases.prune(level, this.guards)) {
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
+			MagicFx.blast(level, position().add(0.0, 1.2, 0.0), 2.5F, SOUL, 14);
+			return;
+		}
+		if (this.tickCount % TRAIL_EVERY == 0) {
+			Vec3 chest = position().add(0.0, getBbHeight() * 0.6, 0.0);
+			for (UUID id : this.guards) {
+				if (level.getEntity(id) instanceof LivingEntity guard) {
+					MagicFx.stroke(level, guard.position().add(0.0, guard.getBbHeight() * 0.6, 0.0), chest, 0.1F, SOUL);
+				}
+			}
+		}
+	}
+
+	/** (A quarter) Riders on bone horses, while he keeps out of reach. */
+	private void callRiders(ServerLevel level, @Nullable LivingEntity target) {
+		Vec3 centre = floor();
+		float start = getRandom().nextFloat() * Mth.TWO_PI;
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.SKELETON_HORSE_AMBIENT, SoundSource.HOSTILE, 2.0F, 0.5F);
+		for (int i = 0; i < RIDERS; i++) {
+			float angle = start + i * Mth.TWO_PI / RIDERS;
+			Vec3 at = ground(level, centre.add(Math.cos(angle) * RIDER_RING, 0.0, Math.sin(angle) * RIDER_RING));
+			var rider = DemonLordPhases.rider(level, at, target, this.horses);
+			if (rider != null) {
+				this.riders.add(rider.getUUID());
+				MagicFx.blast(level, at.add(0.0, 1.0, 0.0), 1.4F, HELLFIRE);
+			}
+		}
+		setState(ALOFT);
+	}
+
+	/** Out of reach over the floor while the riders ride; down when they're done (or he tires of it). */
+	private void aloft(ServerLevel level, @Nullable LivingEntity target) {
+		getNavigation().stop();
+		setNoGravity(true);
+		Vec3 centre = this.throne != null ? this.throne : ground(level, position());
+		double want = centre.y + HIGH - getY();
+		Vec3 home = centre.subtract(position()).multiply(1.0, 0.0, 1.0);
+		Vec3 move = getDeltaMovement().multiply(0.7, 0.5, 0.7).add(0.0, Mth.clamp(want, -0.4, 0.4) * 0.15, 0.0);
+		if (home.lengthSqr() > 4.0) {
+			move = move.add(home.normalize().scale(0.04));
+		}
+		setDeltaMovement(move);
+		if (target != null) {
+			getLookControl().setLookAt(target);
+		}
+		if (this.tickCount % 14 == 0) {
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 0.8F, 0.5F);
+		}
+		if (this.stateTicks % KNOCK_EVERY == 0) {
+			knockAbout(level);
+		}
+		if (!DemonLordPhases.prune(level, this.riders) || this.stateTicks >= HIGH_MOST) {
+			DemonLordPhases.clear(level, this.riders);
+			DemonLordPhases.clear(level, this.horses);
+			this.meteorIn = METEOR_COOLDOWN / 2;
+			setState(FIGHT);
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2.0F, 0.5F);
+		}
+	}
+
+	/** A horse ridden into a player throws them. */
+	private void knockAbout(ServerLevel level) {
+		DemonLordPhases.prune(level, this.horses);
+		for (UUID id : this.horses) {
+			if (!(level.getEntity(id) instanceof LivingEntity horse) || !horse.isVehicle()) {
+				continue;
+			}
+			Entity rider = horse.getFirstPassenger();
+			for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, horse.getBoundingBox().inflate(KNOCK_REACH),
+				p -> p.isAlive() && !p.isSpectator() && !p.isCreative())) {
+				DamageSource source = rider instanceof LivingEntity mob ? damageSources().mobAttack(mob) : damageSources().mobAttack(this);
+				player.hurtServer(level, source, KNOCK_DAMAGE);
+				player.knockback(KNOCK, horse.getX() - player.getX(), horse.getZ() - player.getZ(), source, KNOCK_DAMAGE);
+				player.setDeltaMovement(player.getDeltaMovement().add(0.0, 0.35, 0.0));
+				player.hurtMarked = true;
+				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0F, 0.7F);
+			}
+		}
+	}
+
+	/** Struck while out of reach or warded: the blow glances off. */
+	private boolean untouchable(ServerLevel level, DamageSource source) {
+		if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
+		if (state() == ALOFT || state() == FALLEN) {
+			return true;
+		}
+		return !this.guards.isEmpty() && DemonLordPhases.prune(level, this.guards);
+	}
+
+	/** (The fake win) He falls: everything he called up goes, the bar goes, and he lies there a while. */
+	void fall(ServerLevel level) {
+		setHealth(1.0F);
+		if (state() == FALLEN) {
+			return;
+		}
+		this.chained = null;
+		endIllusions(level);
+		endDecoys(level);
+		DemonLordPhases.clear(level, this.guards);
+		DemonLordPhases.clear(level, this.riders);
+		DemonLordPhases.clear(level, this.horses);
+		setNoGravity(false);
+		if (this.bar != null) {
+			this.bar.removeAllPlayers();
+		}
+		setTarget(null);
+		setState(FALLEN);
+		Downed.knockOut(level, this, FALL_TICKS + 40, true, "message.jaymospowers.downed.knocked_out");
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_DEATH, SoundSource.HOSTILE, 0.7F, 0.6F);
+	}
+
+	private void fallen(ServerLevel level) {
+		getNavigation().stop();
+		this.stateTicks++;
+		if (this.stateTicks % 10 == 0) {
+			MagicFx.burst(level, getX(), getY() + 0.2, getZ(), HELLFIRE, 0.3F, 4, 0.4, 0.02, 0.4);
+		}
+		if (this.stateTicks == FALL_TICKS - 30) {
+			MagicFx.sigil(level, position().add(0.0, 0.05, 0.0), 3.0F, HELLFIRE, 30);
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 2.0F, 0.4F);
+		}
+		if (this.stateTicks < FALL_TICKS) {
+			return;
+		}
+		// he rises, huge
+		Downed.undo(level, this);
+		AttributeInstance scale = getAttribute(Attributes.SCALE);
+		if (scale != null) {
+			scale.setBaseValue(RISEN_SCALE);
+		}
+		setHealth(getMaxHealth() * RISEN_HEALTH);
+		this.stage = RISEN;
+		setState(FIGHT);
+		MagicFx.blast(level, position().add(0.0, 2.0, 0.0), 5.0F, HELLFIRE, 20);
+		MagicFx.ring(level, position().add(0.0, 0.1, 0.0), null, 10.0F, BRUISE, 24);
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 2.0F, 0.4F);
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.0F, 0.6F);
+		Player near = level.getNearestPlayer(this, BOSS_SEEN);
+		if (near != null && !near.isCreative() && !near.isSpectator()) {
+			setTarget(near);
+		}
+	}
+
+	// ---- on the wing --------------------------------------------------------------------------------------------------
 
 	private void takeWing(ServerLevel level) {
 		this.entityData.set(DATA_WINGED, true);
@@ -514,7 +812,7 @@ public class DemonLord extends Monster {
 		}
 		setNoGravity(true);
 		Vec3 floor = ground(level, position());
-		boolean striking = target != null && horizontalDistance(target) < 2.5;
+		boolean striking = target != null && horizontalDistance(target) < 2.5 * getScale();
 		double want = (striking ? target.getY() : floor.y + HOVER) - getY();
 		Vec3 move = getDeltaMovement().multiply(0.8, 0.5, 0.8).add(0.0, Mth.clamp(want, -0.4, 0.4) * 0.15, 0.0);
 		if (target != null && state() == FIGHT) {
@@ -540,6 +838,10 @@ public class DemonLord extends Monster {
 		if (this.downTicks == 0) {
 			setNoGravity(false);
 			endIllusions(level);
+			endDecoys(level);
+			DemonLordPhases.clear(level, this.guards);
+			DemonLordPhases.clear(level, this.riders);
+			DemonLordPhases.clear(level, this.horses);
 			this.chained = null;
 			if (this.bar != null) {
 				this.bar.removeAllPlayers();
@@ -587,14 +889,22 @@ public class DemonLord extends Monster {
 			this.bar = new ServerBossEvent(getUUID(), getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 		}
 		this.bar.setProgress(getHealth() / getMaxHealth());
+		int parts = this.stage < RISEN ? DemonLordPhases.PARTS : 0;
+		boolean changed = this.stage != this.shownStage;
+		boolean announce = changed && this.shownStage >= 0;
 		for (ServerPlayer player : level.players()) {
 			boolean near = player.distanceToSqr(this) <= BOSS_SEEN * BOSS_SEEN;
 			if (near && !this.bar.getPlayers().contains(player)) {
 				this.bar.addPlayer(player);
+				// (Kingdoms' staged bar: his gems and the stage he's in)
+				DemonLordPhases.show(player, this, this.stage, parts, announce);
 			} else if (!near && this.bar.getPlayers().contains(player)) {
 				this.bar.removePlayer(player);
+			} else if (near && changed) {
+				DemonLordPhases.show(player, this, this.stage, parts, announce);
 			}
 		}
+		this.shownStage = this.stage;
 	}
 
 	// ---- being struck -------------------------------------------------------------------------------------------------
@@ -616,11 +926,27 @@ public class DemonLord extends Monster {
 		if (attacker instanceof LivingEntity striker && !awake()) {
 			wake(level, striker);
 		}
+		if (untouchable(level, source)) {
+			// warded by his guards, out of reach on the wing, or lying fallen
+			if (state() != FALLEN) {
+				MagicFx.blast(level, source.getSourcePosition() != null ? source.getSourcePosition() : position().add(0.0, 1.2, 0.0), 0.6F, SOUL);
+				level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 1.0F, 0.6F);
+			}
+			return false;
+		}
 		if (state() == ILLUSION && attacker != null) {
 			// found: every copy bursts
 			endIllusions(level);
 		}
+		if (state() == DECOYS && attacker != null) {
+			// found among the copies
+			endDecoys(level);
+		}
 		float taken = state() == STUN ? damage * STUNNED_TAKEN : damage;
+		if (this.stage < STAGE_AT.length && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			// no blow takes him past a stage's mark before that stage has begun
+			taken = Math.min(taken, Math.max(0.0F, getHealth() - getMaxHealth() * STAGE_AT[this.stage]));
+		}
 		float before = getHealth();
 		boolean hurt = super.hurtServer(level, source, taken);
 		if (hurt) {
@@ -639,6 +965,10 @@ public class DemonLord extends Monster {
 		}
 		if (this.level() instanceof ServerLevel level && !copy()) {
 			endIllusions(level);
+			DemonLordPhases.clear(level, this.decoys);
+			DemonLordPhases.clear(level, this.guards);
+			DemonLordPhases.clear(level, this.riders);
+			DemonLordPhases.clear(level, this.horses);
 		}
 		super.remove(reason);
 	}
@@ -664,6 +994,7 @@ public class DemonLord extends Monster {
 		output.putBoolean("demon_copy", copy());
 		output.putBoolean("demon_winged", winged());
 		output.putInt("demon_state", state() == IDLE ? IDLE : FIGHT);
+		output.putInt("demon_stage", state() == FALLEN ? RISEN - 1 : this.stage);
 		if (this.throne != null) {
 			output.putDouble("throne_x", this.throne.x);
 			output.putDouble("throne_y", this.throne.y);
@@ -679,6 +1010,7 @@ public class DemonLord extends Monster {
 		this.entityData.set(DATA_COPY, input.getBooleanOr("demon_copy", false));
 		this.entityData.set(DATA_WINGED, input.getBooleanOr("demon_winged", false));
 		this.entityData.set(DATA_STATE, input.getIntOr("demon_state", IDLE));
+		this.stage = Mth.clamp(input.getIntOr("demon_stage", OPENING), OPENING, RISEN);
 		if (input.getDoubleOr("throne_y", Double.NaN) == input.getDoubleOr("throne_y", 0.0)) {
 			this.throne = new Vec3(input.getDoubleOr("throne_x", 0.0), input.getDoubleOr("throne_y", 0.0), input.getDoubleOr("throne_z", 0.0));
 		}
