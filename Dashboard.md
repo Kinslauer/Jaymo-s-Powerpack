@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 13:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3476 wind bar: hunger holds back less, and the bar says what holds it back (Powers, 2026-12-15)
+- [ ] #3475 the interact key's gold outline leaves your fight alone (Powers, Kingdoms, Kitchen, 2026-12-15)
 - [ ] #3473 NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (Kingdoms, 2026-12-15)
 - [ ] #3472 the long and hanging guards wait a second on their line (Kitchen, 2026-12-15)
 - [ ] #3471 the long and hanging guards wait a second on their line (Powers, 2026-12-15)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3379 nanite suit and Rig - call each piece on by itself, standing, moving or falling (Powers, 2026-12-13)
 - [ ] #3378 power controls readout, top left, for every power (Powers, 2026-12-13)
 - [ ] #3376 limb thrusters - a new host's scout swarm can fly on its hands and feet (Powers, 2026-12-13)
-- [ ] #3372 ] wheel: Tab goes on to a Magic ring (Powers, Kingdoms, 2026-12-13)
-- [ ] #3371 interact key and the lift hold - body menu on the key, Shift + hold lifts everything (Powers, Kingdoms, Kitchen, 2026-12-13)
-- …and 1434 older ones.
+- …and 1436 older ones.
 
 ## Health
 
