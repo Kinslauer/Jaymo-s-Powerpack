@@ -95,6 +95,12 @@ final class WorkScenes {
 	static final int STRIKE_EVERY = 10;
 	/** Any other trade: a stroke of its tool every so often (the least, and up to so much more). */
 	static final int STROKE_MIN = 25, STROKE_MORE = 40;
+	/**
+	 * (t2) Andy's pace picks (2026-12-15): "Seen working at their trade's place (the swing and the sound at the forge, the field,
+	 * the water, the counter), moving between its spots with purpose, not wandering round it". At each of its places this long
+	 * and a bit (ticks); the most places, and how far from the workstation they're sought.
+	 */
+	static final int STATION_MIN = 160, STATION_MORE = 160, STATIONS_MOST = 3, STATION_REACH = 5;
 	/** The cook, in ticks: cutting at the counter, cooking at the stove, setting the dish out, and a rest. */
 	static final int PREP_TICKS = 120, COOK_TICKS = 200, SERVE_TICKS = 30, COOK_REST = 80;
 	/** (Wok & Bowl) A toss of the wok every so many ticks (the least, and up to so much more); the steamer's lid lifted this long before the dish is done. */
@@ -157,6 +163,14 @@ final class WorkScenes {
 		@Nullable BlockPos board, mat, pan, tap;
 		boolean sushi, tossing, poured;
 		Item serving = Items.COOKED_BEEF;
+		/**
+		 * (t2) The places at their trade's place they go between (the workstation first), the one they're at, and when they move
+		 * on; and whether it's only the place kept (nothing to work on just now: no goods, no work sound).
+		 */
+		List<BlockPos> stations = List.of();
+		int station;
+		long leaveAt = -1L;
+		boolean tending;
 
 		Scene(int phase, BlockPos at, BlockPos stand, long now) {
 			this.phase = phase;
@@ -347,9 +361,29 @@ final class WorkScenes {
 			}
 			return;
 		}
-		// (nothing to work on, nothing to show: TownWork)
-		if (!TownWork.working(level, v, trade, site)) {
+		// (nothing to work on: no goods and no work sound, but (t2) the place kept, going between its spots, rather than
+		// wandering round it: TownWork)
+		boolean working = TownWork.working(level, v, trade, site);
+		if (!working) {
+			if (s != null && !s.tending) {
+				drop(v);
+				s = null;
+			}
+			if (s == null) {
+				s = new Scene(TRADE, site, v.blockPosition(), now);
+				s.arrived = now;
+				s.next = now + STROKE_MIN + v.getRandom().nextInt(STROKE_MORE);
+				s.tending = true;
+				s.stations = stations(level, trade, site);
+				SCENES.put(v.getUUID(), s);
+			}
+			s.touched = now;
+			stroke(level, v, s, now);
 			return;
+		}
+		if (s != null && s.tending) {
+			drop(v);
+			s = null;
 		}
 		if (trade.is(VillagerProfession.BUTCHER)) {
 			// the meat cut up on the block, smoked, and set out
@@ -392,23 +426,79 @@ final class WorkScenes {
 		Scene s = new Scene(TRADE, site, v.blockPosition(), now);
 		s.arrived = now;
 		s.next = now + STROKE_MIN + v.getRandom().nextInt(STROKE_MORE);
+		s.stations = stations(level, trade, site);
 		return s;
+	}
+
+	/**
+	 * (t2) The places of {@code trade}'s work about {@code site}, the workstation first: a farmer's field, a fisher's water, a
+	 * smith's furnace and anvil, anyone's chests, barrels and work blocks there; a few, picked at random.
+	 */
+	private static List<BlockPos> stations(ServerLevel level, Holder<VillagerProfession> trade, BlockPos site) {
+		java.util.function.Predicate<BlockState> test;
+		if (trade.is(VillagerProfession.FARMER)) {
+			test = st -> st.is(Blocks.FARMLAND) || st.is(Blocks.COMPOSTER) || st.is(Blocks.HAY_BLOCK);
+		} else if (trade.is(VillagerProfession.FISHERMAN)) {
+			test = st -> st.getFluidState().is(net.minecraft.tags.FluidTags.WATER) && st.getFluidState().isSource() || st.is(Blocks.BARREL);
+		} else {
+			test = st -> st.is(Blocks.CHEST) || st.is(Blocks.BARREL) || st.is(Blocks.CRAFTING_TABLE) || st.is(Blocks.FURNACE) || st.is(Blocks.SMOKER)
+				|| st.is(Blocks.BLAST_FURNACE) || st.is(BlockTags.ANVIL) || st.is(Blocks.LECTERN) || st.is(Blocks.BOOKSHELF) || st.is(Blocks.CARTOGRAPHY_TABLE)
+				|| st.is(Blocks.FLETCHING_TABLE) || st.is(Blocks.SMITHING_TABLE) || st.is(Blocks.GRINDSTONE) || st.is(Blocks.LOOM) || st.is(Blocks.STONECUTTER)
+				|| st.is(Blocks.CAULDRON) || st.is(Blocks.WATER_CAULDRON) || st.is(Blocks.BREWING_STAND);
+		}
+		List<BlockPos> found = new ArrayList<>();
+		BlockPos min = site.offset(-STATION_REACH, -2, -STATION_REACH), max = site.offset(STATION_REACH, 2, STATION_REACH);
+		if (Loaded.made(level, min, max)) {
+			for (BlockPos p : BlockPos.betweenClosed(min, max)) {
+				if (!p.equals(site) && test.test(level.getBlockState(p)) && (!trade.is(VillagerProfession.FISHERMAN)
+					|| level.getBlockState(p).is(Blocks.BARREL) || level.getBlockState(p.above()).isAir())) {
+					found.add(p.immutable());
+				}
+			}
+		}
+		java.util.Collections.shuffle(found, new java.util.Random(level.getRandom().nextLong()));
+		List<BlockPos> out = new ArrayList<>(List.of(site));
+		for (BlockPos p : found) {
+			if (out.size() >= STATIONS_MOST) {
+				break;
+			}
+			if (out.stream().allMatch(o -> o.distSqr(p) >= 4)) {
+				out.add(p);
+			}
+		}
+		return out;
 	}
 
 	// ---- any trade ---------------------------------------------------------------------------------------------------
 
-	/** Their tool worked at the workstation: a stroke now and then, the trade's own sound with every few. */
+	/**
+	 * Their tool worked at the workstation: a stroke now and then, the trade's own sound with every few. (t2) A while at each
+	 * of its places, then on to the next with purpose; only keeping the place (nothing to work on), slower and quiet.
+	 */
 	private static void stroke(ServerLevel level, Villager v, Scene s, long now) {
+		RandomSource random = v.getRandom();
+		if (s.stations.size() > 1 && s.leaveAt >= 0 && now >= s.leaveAt) {
+			s.station = (s.station + 1) % s.stations.size();
+			s.at = s.stations.get(s.station);
+			s.stand = stand(level, s.at, v);
+			s.leaveAt = -1L;
+			next(level, v, s, TRADE, now);
+		}
+		if (!arrive(v, s, now)) {
+			return;
+		}
+		if (s.leaveAt < 0) {
+			s.leaveAt = now + STATION_MIN + random.nextInt(STATION_MORE);
+		}
 		Vec3 at = Vec3.atCenterOf(s.at);
 		// (at it, not on the way: the walk to the workplace ended a block short and was begun again for ever)
 		v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		v.getNavigation().stop();
 		v.getLookControl().setLookAt(at.x, at.y, at.z);
 		if (now >= s.next) {
-			RandomSource random = v.getRandom();
-			s.next = now + STROKE_MIN + random.nextInt(STROKE_MORE);
+			s.next = now + (STROKE_MIN + random.nextInt(STROKE_MORE)) * (s.tending ? 2 : 1);
 			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-			if (random.nextInt(3) == 0) {
+			if (!s.tending && random.nextInt(3) == 0) {
 				v.playWorkSound();
 			}
 		}

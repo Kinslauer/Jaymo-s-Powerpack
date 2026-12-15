@@ -179,7 +179,7 @@ final class Homes {
 	 * loaded. A PoiManager search over a chunk not loaded reads its sections from disk and waits for them on the server
 	 * thread, which with the worldgen threads busy waited past the watchdog.
 	 */
-	private static Stream<PoiRecord> loadedHomes(ServerLevel level, BlockPos centre, int radius, PoiManager.Occupancy occupancy) {
+	static Stream<PoiRecord> loadedHomes(ServerLevel level, BlockPos centre, int radius, PoiManager.Occupancy occupancy) {
 		PoiManager pois = level.getPoiManager();
 		double most = (double)radius * radius;
 		int minX = (centre.getX() - radius) >> 4, maxX = (centre.getX() + radius) >> 4;

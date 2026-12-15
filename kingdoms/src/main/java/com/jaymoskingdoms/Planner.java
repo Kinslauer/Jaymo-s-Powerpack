@@ -257,6 +257,10 @@ public final class Planner {
 			// (0.7.490) a haven's works by its blood and its size ({@link HavenGrowth})
 			if (size >= e.minPopulation() && works.count(e.id()) < HavenGrowth.max(server, f, e.id(), Focus.max(server, f, e.id(), e.max())) && seen.add(e.id())) {
 				out.add(e);
+			} else if (e.id().equals("house") && HomelessNights.shortOf(f.id()) > 0 && seen.add(e.id())) {
+				// ((w5) Andy's note, 2026-12-15: "there NEEDS to be enough beds for the inhabitants, more homes should be built
+				// if necessary": while its people outnumber its beds, another house past the growth order's count, first)
+				out.add(0, e);
 			}
 		}
 		// (0.5.27) a tavern only for a wealthy kingdom with room to spare: nothing else of its own is still to build
