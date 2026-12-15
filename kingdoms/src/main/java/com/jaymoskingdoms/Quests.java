@@ -697,6 +697,8 @@ public final class Quests {
 		}
 		// (its kind is known now to the companions who saw it through: docs/Pawn-Plan.md row B3)
 		Remarks.questDone(player, q);
+		// (what was brought for why they fell: the hungry eat it, the thirsty drink it: CauseErrands)
+		CauseErrands.handedIn(giver, q);
 		// (Awakening pick) any quest done gives a Powers trial's swap back
 		PowersCompat.questDone(player);
 		// (0.7.0) a priest's hunt: the rite, there and then
