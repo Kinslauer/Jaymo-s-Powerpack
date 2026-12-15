@@ -1,14 +1,19 @@
 package com.jaymoskingdoms;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 import org.popcraft.chunky.ChunkyProvider;
 import org.popcraft.chunky.api.ChunkyAPI;
@@ -21,6 +26,12 @@ import org.popcraft.chunky.api.ChunkyAPI;
  * isn't loaded yet), every running Chunky task is paused, so the workers make that player's land first. Once nobody has
  * waited for {@link #RESUME_AFTER_TICKS}, the tasks this class paused carry on. A task someone paused by hand is left
  * alone.</li>
+ * <li><b>Every world pre-generates itself.</b> Once per world, {@link #START_AFTER_TICKS} after the server is up, a
+ * square of {@link #RADIUS} blocks round the overworld's spawn is started (Andy, 2026-12-15, picking "Yes, and give way
+ * to players": the Deck's logs showed no world since 2026-11-26 had any land made ahead, so a ship on new sea met a
+ * hard edge of land still being made). {@link #MARKER} in the world folder says it was started, so a restart carries on
+ * the saved task (Powers' ChunkyCompat continues it) instead of starting again. It runs while people play; the pause
+ * above gives way to them.</li>
  * <li><b>Flat memory.</b> While a task runs, the world is saved with a flush every {@link #FLUSH_EVERY_TICKS}, as
  * {@code save-all flush} does. Calcite's benchmark found Fabric with Chunky put off unloading chunks while its ticks
  * were behind, its heap growing past 14 GB in under 7 minutes, and a flush every 2 minutes held it at 3 to 4.5 GB for
@@ -40,6 +51,19 @@ public final class PregenPacing {
 	/** How often (ticks) the world is saved with a flush while a task runs: Calcite's 2 minutes. */
 	static final int FLUSH_EVERY_TICKS = 20 * 120;
 
+	/** Half-width (blocks) of the square made ahead round a new world's spawn. */
+	static final int RADIUS = 3000;
+	/**
+	 * Ticks after start-up before a world's pre-generation is started: after the worlds settle, and before Powers'
+	 * ChunkyCompat continues saved tasks (a minute in), so a task file left by an older world of the same name is
+	 * replaced, not carried on.
+	 */
+	static final int START_AFTER_TICKS = 30 * 20;
+	/** File in the world folder that says this world's pre-generation was started. */
+	static final String MARKER = "jaymoskingdoms-pregen.txt";
+
+	/** Whether this run has looked at starting the world's pre-generation yet. */
+	private static boolean startLooked;
 	/** The worlds whose tasks this class paused, with the tick each was paused at. */
 	private static final Map<String, Integer> PAUSED = new HashMap<>();
 	private static int lastWait = Integer.MIN_VALUE / 2;
@@ -54,6 +78,7 @@ public final class PregenPacing {
 		}
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			PAUSED.clear();
+			startLooked = false;
 			lastWait = Integer.MIN_VALUE / 2;
 			lastFlush = server.getTickCount();
 		});
@@ -67,6 +92,10 @@ public final class PregenPacing {
 		}
 		if (!Api.ready()) {
 			return;
+		}
+		if (!startLooked && now >= START_AFTER_TICKS) {
+			startLooked = true;
+			startOnce(server);
 		}
 		boolean waiting = anyoneWaiting(server);
 		if (waiting) {
@@ -105,14 +134,48 @@ public final class PregenPacing {
 		}
 	}
 
-	/** Whether any player has a chunk near them that isn't loaded yet. */
+	/** Starts the overworld's pre-generation round its spawn, unless this world has had it started already. */
+	private static void startOnce(MinecraftServer server) {
+		Path marker = server.getWorldPath(LevelResource.ROOT).resolve(MARKER);
+		if (Files.exists(marker)) {
+			return;
+		}
+		ServerLevel overworld = server.overworld();
+		String world = overworld.dimension().identifier().toString();
+		BlockPos spawn = overworld.getRespawnData().pos();
+		boolean started;
+		if (Api.running(world)) {
+			// (someone already started one by hand: that one stands)
+			started = true;
+			JaymosKingdoms.LOGGER.info("Chunky is already making {}; not starting another", world);
+		} else {
+			started = Api.start(world, spawn.getX() + 0.5, spawn.getZ() + 0.5, RADIUS);
+			if (started) {
+				JaymosKingdoms.LOGGER.info("Started Chunky in {}: {} blocks round spawn {}", world, RADIUS, spawn.toShortString());
+			} else {
+				JaymosKingdoms.LOGGER.warn("Chunky wouldn't start in {}; trying again next start-up", world);
+			}
+		}
+		if (started) {
+			try {
+				Files.writeString(marker, "Chunky was started here: " + RADIUS + " blocks round " + spawn.toShortString() + "\n");
+			} catch (IOException e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't write {}", marker, e);
+			}
+		}
+	}
+
+	/**
+	 * Whether any player has a chunk near them that isn't loaded yet. Asked with getChunkNow, not hasChunk: hasChunk is
+	 * already true for a chunk that has its ticket but is still being made, which is exactly the land a player waits on.
+	 */
 	private static boolean anyoneWaiting(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerLevel level = player.level();
 			ChunkPos at = player.chunkPosition();
 			for (int dx = -WAIT_RADIUS; dx <= WAIT_RADIUS; dx++) {
 				for (int dz = -WAIT_RADIUS; dz <= WAIT_RADIUS; dz++) {
-					if (!level.getChunkSource().hasChunk(at.x() + dx, at.z() + dz)) {
+					if (level.getChunkSource().getChunkNow(at.x() + dx, at.z() + dz) == null) {
 						return true;
 					}
 				}
@@ -142,6 +205,12 @@ public final class PregenPacing {
 		static boolean running(String world) {
 			ChunkyAPI api = api();
 			return api != null && api.isRunning(world);
+		}
+
+		/** Starts a square task of {@code radius} blocks round the centre, made region by region from the middle out. */
+		static boolean start(String world, double x, double z, double radius) {
+			ChunkyAPI api = api();
+			return api != null && api.startTask(world, "square", x, z, radius, radius, "region");
 		}
 
 		static boolean pause(String world) {

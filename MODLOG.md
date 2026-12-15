@@ -15590,3 +15590,22 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Switch in the header**: `<` and `>` arrows beside "Your string: ..." step through everything on your rack (bare hands, then each weapon) without going back to the rack; the server reopens the editor on it (`WithinEditor.SWITCH`). The pegs still work.
 - Classes: `core.within.WithinRack` (kinds, viewHands, hands), `core.within.WithinEditor` (mayView, SWITCH), `client.combat.WithinEditorScreen`.
 - The figure doesn't act out punches (there are no punch clips for it to play, as before). Built in CI; not played.
+
+## 0.34.81 (2026-12-15): the Within: the editor's figure swings smoothly, weapon in hand (#3467)
+
+- **Smooth demo swing**: the figure in the Within's string editor moved in tick steps (the inventory figure is drawn a whole tick ahead, which set Player Animation Library's clock to whole ticks) and jumped back to the clip's first frame on every replay and every new move. It now runs on the frame's real clock, eases into each swing from wherever the last one left the arms, and replays once the blow is through instead of on a fixed 1.3 s timer. (Andy, 2026-12-15: "the character swing demo is glitching and not smooth".)
+- **Weapon in hand**: the figure holds the weapon whose string you're editing, in the hand the move swings (a left-side move's other hand). Only that drawing of you holds it; your real hands and the stance clips are untouched. Fist strings stay bare-handed. (Andy, 2026-12-15: "the demo should also show you with the weapon".)
+- Built; not played.
+
+## 0.34.82 (2026-12-15): the long and hanging guards point at the foe (#3468)
+
+- **Long guard**: raised, every weapon that holds it (all but fists and claws) now stands with the arms out straight before the face and the point at the foe's face (Langort). Pole weapons keep the back hand at the hip and run the point out at the face; a shield stays up with the point past it. (Andy, 2026-12-15: "THE HANGING AND LONG GUARD ARE NOT ANIMATED CORRECTLY the point should be extended toward the opponent".)
+- **Hanging guard**: swords, rapiers, greatswords, a sword pair, the katana's Iai and Kendo, and sword and shield now raise the hand by the right temple with the point hanging down and forward at the foe's face (Hengen, the Ochs, Capo Ferro's prima).
+- Why it was wrong: the stance clips only had high, middle and low guards, so `FieryCombatClient` stood the long guard in the middle guard's clip and the hanging guard in the high guard's, blade across or down. New `_guard_long` and `_guard_hanging` clips (tools/gen_weapon_stances.py `GUARD_FORMS`), picked when the form is held and the stance has one; any other stance keeps the form's line as before. Kingdoms' fighters don't take these forms, so it gets none of the new clips.
+- Built; not played.
+
+## 0.34.83 (2026-12-15): Chunky keeps going while you play; Block Runner no longer freezes the server at the edge of new land (#3470)
+
+- **Pre-generation while you play**: Chunky's task is no longer paused whenever anyone is on. Andy picked "Yes, and give way to players" (2026-12-15) after the Deck's logs showed a ship on new sea meeting a hard edge of land still being made: paused the old way, land was only made while the server sat empty. Kingdoms' PregenPacing now pauses it only while a player waits on land to load. `ChunkyCompat` still continues saved tasks a minute after start-up (only when none is running then) and keeps its stall watchdog.
+- **Block Runner**: its path-speed check looks at the block under you each time you step onto a new block, on the server thread; at the edge of land still being made it waited for that chunk (a 3 s server freeze on the Deck, 2026-12-15 12:25). `BlockRunnerLoadedOnlyMixin` skips Block Runner's check while that chunk isn't loaded; the next step checks again.
+- Built; not played.
