@@ -135,6 +135,11 @@ public final class TalkFirst {
 	 * first on the wheel while it waits on you, so it's answered in the talk as on the hail wheel.
 	 */
 	static final String ANSWER = LOCAL + "answer.";
+	/**
+	 * (Andy's pick b1, 2026-12-15) A conversation of theirs left unfinished ({@link TalkThreadsClient}): a slice of its own on
+	 * the first ring, "Matter", that takes it up again.
+	 */
+	static final String MATTER = LOCAL + "matter";
 	/** Most spokes on a ring past the first (the first is kept to the reply, Quests, the topics and Take your leave). */
 	public static final int PER_RING = 8;
 	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
@@ -195,6 +200,9 @@ public final class TalkFirst {
 		}
 		if (spoke.equals(LOCAL + QUESTS)) {
 			return TreeWheel.QUESTS;
+		}
+		if (spoke.equals(MATTER)) {
+			return TreeWheel.MATTER;
 		}
 		if (spoke.equals(Conversations.GOODBYE)) {
 			return TreeWheel.LEAVE;
@@ -455,6 +463,11 @@ public final class TalkFirst {
 			return out;
 		}
 		if (stranger(v) && !questioned) {
+			// (Andy 2026-12-15) one you've not been introduced to can still have something to say to you first (thanks for
+			// getting them up): its answers stand on the stranger's ring too
+			for (int option : AskHails.answers(v.getId())) {
+				out.add(ANSWER + option);
+			}
 			if (asksBusiness(v)) {
 				// (Andy, 2026-12-09: "this conversation went nowhere") a suspicious one asked your business before your name:
 				// the wheel answers that (another introduction only got the question again)
@@ -535,6 +548,9 @@ public final class TalkFirst {
 				} else if (in.size() > 1) {
 					out.add(TREE + tree);
 				}
+			}
+			if (TalkThreadsClient.pending(v.getId())) {
+				out.add(MATTER);
 			}
 			if (questsUp(v)) {
 				out.add(LOCAL + QUESTS);
@@ -714,6 +730,9 @@ public final class TalkFirst {
 		if (spoke.startsWith(HAIL)) {
 			return Component.translatable("hail.jaymoskingdoms.act." + spoke.substring(HAIL.length()));
 		}
+		if (spoke.equals(MATTER)) {
+			return Component.translatable("gui.jaymoskingdoms.talk.matter");
+		}
 		if (spoke.startsWith(ANSWER) && screen != null) {
 			return AskHails.label(((McaInteractScreenAccessor) screen).jaymoskingdoms$villager().asEntity().getId(), answerIndex(spoke));
 		}
@@ -794,6 +813,12 @@ public final class TalkFirst {
 			}
 			return;
 		}
+		if (spoke.equals(MATTER)) {
+			// (Andy's pick b1) back to what was left unfinished: they put it to you again, its answers first on Reply
+			DialogueCinematic.mine(Component.translatable("gui.jaymoskingdoms.talk.matter.i_say"));
+			TalkThreadsClient.resume(v.getId());
+			return;
+		}
 		if (spoke.startsWith(ANSWER)) {
 			// (Andy 2026-12-09) an answer to their question or offer: what you say for it (never the words on it: SaidLines),
 			// then the server does what it does and they answer in the box
@@ -851,7 +876,7 @@ public final class TalkFirst {
 		if (spoke.equals(LOCAL + QUESTS)) {
 			return label(spoke);
 		}
-		if (introduction(spoke)) {
+		if (introduction(spoke) || spoke.equals(MATTER)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.word." + spoke.substring(LOCAL.length()));
 		}
 		String topic = spoke.startsWith(TOPIC) ? spoke.substring(TOPIC.length()) : topicOf(spoke);

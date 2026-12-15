@@ -270,6 +270,7 @@ final class TalkScreen extends Screen {
 			DialogueCinematic.cue(Minecraft.getInstance(), this.ask.entityId(), Speaker.PLAYER);
 		}
 		ClientPlayNetworking.send(new TalkNet.Answer(this.ask.entityId(), option));
+		AskHails.answeredInBox(this.ask.entityId());
 		super.onClose();
 	}
 
