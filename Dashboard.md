@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 15:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3485 Server crash when an NPC spoke near a player without a nickname (Kingdoms, 2026-12-15)
+- [ ] #3484 Master of the Abyss: three warned attacks (Powers, 2026-12-15)
 - [ ] #3482 Master of the Abyss: four stages, shown on a staged bar (Powers, 2026-12-15)
 - [ ] #3481 staged boss bars take any number of stages (Kingdoms, 2026-12-15)
 - [ ] #3480 a patron's shade haunts those whose karma and favour go bad (Kingdoms, 2026-12-15)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3392 blood that lands, for Kitchen without Powers (Vanilla+) (Kitchen, 2026-12-14)
 - [ ] #3391 chains hang and read like Connectible Chains (Powers, Kingdoms, 2026-12-14)
 - [ ] #3390 Weather Glass in the pack - rain, frost and breath on windows (Powers, 2026-12-14)
-- [ ] #3389 Gravity: Lift's controls now mention the mouse wheel (Powers, 2026-12-14)
-- [ ] #3385 guard stances: every stance is a line, side chevrons and block feedback on the incoming-blow cues (Powers, Kitchen, 2026-12-13)
-- …and 1443 older ones.
+- …and 1445 older ones.
 
 ## Health
 
