@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 05:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 05:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,11 +22,13 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3445 the Within: Reason's own string engine, and the Footings stance (Powers, 2026-12-15)
 - [ ] #3443 Ghoul burrowing, melee swings and dismemberment (Kingdoms, 2026-12-15)
+- [ ] #3442 the Within: weapon rack and string editor (Powers, 2026-12-15)
 - [ ] #3440 The Within: training dummies (Powers, Kingdoms, 2026-12-15)
 - [ ] #3439 debug log: which layer draws what on the creator figure, and its pictures (Kingdoms, 2026-12-15)
 - [ ] #3434 Xaero's Minimap and World Map leave the pack, our own maps take over (Powers, Kingdoms, 2026-12-15)
 - [ ] #3425 No grey box on the right leg of anyone with 3D hair (Kingdoms, 2026-12-15)
 - [ ] #3420 Hose read as cloth on the leg, not a white box (Kingdoms, 2026-12-15)
+- [ ] #3373 Launchers for every power and fighting style (Powers, 2026-12-15)
 - [ ] #3433 the Within: learning moves by seeing and stopping them (Powers, Kingdoms, Kitchen, 2026-12-14)
 - [ ] #3432 the Within: move data and on-hit effects for string blows (Powers, 2026-12-14)
 - [ ] #3431 stance abilities on guard + attack (Powers, 2026-12-14)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3360 Reincarnate goes black, then into the light (Powers, 2026-12-13)
 - [ ] #3359 A Fire Sorcerer's element reads Fire, not Fire Bolt (Kingdoms, 2026-12-13)
 - [ ] #3358 A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (Kingdoms, 2026-12-13)
-- [ ] #3357 Tie hair reads Untie hair while your hair is tied (Powers, Kingdoms, Kitchen, 2026-12-13)
-- [ ] #3356 Gas lamps in the steam towns (Kingdoms, 2026-12-13)
-- …and 1419 older ones.
+- …and 1421 older ones.
 
 ## Health
 
