@@ -185,7 +185,7 @@ public final class GuardForms {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			Integer held = player.getAttached(HELD);
 			if (held != null && (!player.isAlive() || player.isSpectator() || Downed.isDowned(player) || GuardStances.form(player) != held
-				|| Guard.raised(player) || player.isSprinting() || player.swinging || !CombatStance.on(player))) {
+				|| Guard.raised(player) || player.isSprinting() || player.isSwinging() || !CombatStance.on(player))) {
 				// (stepped off the form or put the weapon away, raised the guard again, sprinting, swinging, out of combat mode)
 				player.removeAttached(HELD);
 			}
