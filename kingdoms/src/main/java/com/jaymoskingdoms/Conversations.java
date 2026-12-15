@@ -130,6 +130,9 @@ public final class Conversations {
 		final int patience;
 		int picks;
 		long lastPick;
+		// A change in trust has to last into another exchange before it changes how they speak.
+		@Nullable Boolean cold;
+		int changedAt = -1;
 		/** Set once the talk is to end after the reply on screen; null while it goes on. */
 		@Nullable End ending;
 		/** Set aside for another screen (Family Tree, one of our talk screens); gone back to the wheel, menu not yet open. */
@@ -370,6 +373,24 @@ public final class Conversations {
 	/** {@code player} is in a talk with {@code villager} just now (the wheel's topics say {@link Hails} acts to them too). */
 	public static boolean talking(ServerPlayer player, Entity villager) {
 		return of(player, villager) != null;
+	}
+
+	/** Keep a single tone through a reply, including its follow-up lines. Reading never advances a change. */
+	static boolean coldReply(ServerPlayer player, LivingEntity who, boolean cold) {
+		Talk talk = of(player, who);
+		if (talk == null) {
+			return cold;
+		}
+		if (talk.cold == null || talk.cold == cold) {
+			talk.cold = cold;
+			talk.changedAt = -1;
+		} else if (talk.changedAt < 0) {
+			talk.changedAt = talk.picks;
+		} else if (talk.picks > talk.changedAt) {
+			talk.cold = cold;
+			talk.changedAt = -1;
+		}
+		return talk.cold;
 	}
 
 	/** What {@code player} asked of {@code villager} ends the talk by its nature (an audience, a duel, a spar). */

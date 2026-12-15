@@ -1115,7 +1115,7 @@ public final class Handshakes {
 			COME_NEXT.put(id, now + COME_FIRST);
 			return;
 		}
-		if (now < next || COMERS.containsKey(id) || GREETINGS.containsKey(id) || shaking(id) || !can(player) || player.isPassenger()
+		if (now < next || Conversations.busy(player) || Menus.asking(player) || COMERS.containsKey(id) || GREETINGS.containsKey(id) || shaking(id) || !can(player) || player.isPassenger()
 			|| player.containerMenu != player.inventoryMenu || Identities.masked(player) || Approaches.engaged(id) || Approaches.fighting(player)
 			|| Approaches.night(level) || level.getRandom().nextFloat() > COME_CHANCE) {
 			return;
@@ -1152,6 +1152,7 @@ public final class Handshakes {
 	/** (0.7.337) How keen {@code v} is to come over and introduce themselves to {@code player} (0: they won't). */
 	private static int comeWeight(ServerLevel level, ServerPlayer player, Villager v, long today, boolean known) {
 		if (!McaCompat.isMca(v) || v.isBaby() || v.isTrading() || McaCompat.panicking(v) || busy(v) || !Approaches.free(v)
+			|| Conversations.busy(v) || SceneMood.held(v)
 			|| known && Promises.dueToday(player, v) == null || !known && (Introductions.knows(player, v) || greetedBy(player, v)) || Rulers.is(v) || Recollections.refuses(v, player) || Outlaws.is(v) || ZFighterFolk.is(v)
 			|| Introductions.wary(player, v)) {
 			// ((0.7.397) looters, bandits and raiders never come over to introduce themselves; (0.7.405) nor Z Fighter characters;
@@ -1203,6 +1204,7 @@ public final class Handshakes {
 			Villager v = c.villager;
 			ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
 			if (p == null || !can(p) || !v.isAlive() || v.isRemoved() || p.level() != v.level() || v.isSleeping() || v.getTarget() != null
+				|| !c.offering && (Conversations.busy(p) || Menus.asking(p) || Conversations.busy(v) || SceneMood.held(v) || Trespass.watching(v))
 				|| McaCompat.panicking(v) || now > c.until || p.distanceTo(v) > (c.offering ? COME_LEAVE : COME_GIVE_UP)) {
 				it.remove();
 				leave(p, c);

@@ -494,6 +494,9 @@ public final class Quests {
 		Component note = views.isEmpty() ? Component.translatable(giver instanceof Folk ? "quest.jaymoskingdoms.nothing.king" : "quest.jaymoskingdoms.nothing")
 			: Component.empty();
 		// (they stand and hear the player out, rather than walking off mid-talk)
+		if (!views.isEmpty()) {
+			Trespass.receive(player, giver);
+		}
 		HELD.put(giver, new Hold(player, level.getServer().getTickCount() + HOLD_TICKS));
 		send(player, new QuestNet.Open(giver.getId(), name, views, note));
 	}
@@ -509,6 +512,11 @@ public final class Quests {
 	/** Whether {@code giver} is standing still for a player reading their screen. */
 	static boolean listening(LivingEntity giver) {
 		return HELD.containsKey(giver);
+	}
+
+	static boolean listeningTo(LivingEntity giver, ServerPlayer player) {
+		Hold hold = HELD.get(giver);
+		return hold != null && hold.player() == player;
 	}
 
 	private static void send(ServerPlayer player, QuestNet.Open open) {

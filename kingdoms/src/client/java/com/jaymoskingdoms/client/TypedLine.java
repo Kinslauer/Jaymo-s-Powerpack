@@ -156,10 +156,15 @@ public final class TypedLine {
 			if (left <= 0) {
 				break;
 			}
-			int[] room = { left };
-			FormattedCharSequence part = sink -> row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
+			// Measuring, shadow and ink may each visit the same sequence. Each pass gets the same prefix.
+			int length = count(row);
+			int visible = left;
+			FormattedCharSequence part = visible >= length ? row : sink -> {
+				int[] room = { visible };
+				return row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
+			};
 			TalkLook.text(g, font, part, x0 + PAD, y, TalkLook.TEXT);
-			left -= count(row);
+			left -= length;
 			y += rowHeight;
 		}
 		if (prompt) {

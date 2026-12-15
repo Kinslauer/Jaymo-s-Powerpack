@@ -601,7 +601,7 @@ public final class Approaches {
 		// (0.7.337) not while a villager's coming over to introduce themselves (Handshakes)
 		// (nor while someone has drawn them aside for a private word: PrivateWords)
 		if (ACTIVE.containsKey(id) || PrivateWords.busy(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
-			|| (!forced && player.containerMenu != player.inventoryMenu) || unreachable(player)) {
+			|| (!forced && (player.containerMenu != player.inventoryMenu || Conversations.busy(player) || Menus.asking(player))) || unreachable(player)) {
 			return false;
 		}
 		if (!forced && Emergencies.near(level, player.position())) {
@@ -625,7 +625,7 @@ public final class Approaches {
 		Faction bestFaction = null;
 		int bestTopic = -1, total = 0;
 		for (Mob mob : near) {
-			if (!free(mob) || (!forced && met(mob, player, now)) || !mob.hasLineOfSight(player)) {
+			if (!free(mob) || (!forced && (Conversations.busy(mob) || SceneMood.held(mob) || met(mob, player, now))) || !mob.hasLineOfSight(player)) {
 				continue;
 			}
 

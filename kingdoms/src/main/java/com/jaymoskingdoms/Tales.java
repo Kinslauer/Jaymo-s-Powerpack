@@ -2463,6 +2463,7 @@ public final class Tales {
 			}
 		}));
 		Tale tale = Tale.get(run.tale);
+		Trespass.receive(player, giver);
 		Menus.ask(player, giver, Component.translatable("tale.jaymoskingdoms.howgoes", Component.literal(tale == null ? "" : tale.title())), choices);
 	}
 
