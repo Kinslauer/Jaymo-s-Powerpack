@@ -218,7 +218,12 @@ public final class Speech {
 		if (speaker instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player) {
 			return true;
 		}
-		if (names(words, java.util.Set.of(player.getName().getString(), player.getDisplayName().getString(), Identities.shownName(player).getString()))) {
+		// A player's name, display name and shown name are often the same, and Set.of throws on repeats.
+		java.util.Set<String> theirs = new java.util.HashSet<>();
+		theirs.add(player.getName().getString());
+		theirs.add(player.getDisplayName().getString());
+		theirs.add(Identities.shownName(player).getString());
+		if (names(words, theirs)) {
 			return true;
 		}
 		double near = player.distanceTo(speaker);
