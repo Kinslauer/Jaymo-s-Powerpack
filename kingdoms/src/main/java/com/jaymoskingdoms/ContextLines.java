@@ -33,7 +33,7 @@ public final class ContextLines {
 		Object[] source = {JaymosKingdoms.id("context").toString(), lines};
 		FabricLoader.getInstance().getObjectShare().whenAvailable(SHARE,
 			(key, adder) -> ((java.util.function.Consumer<Object[]>) adder).accept(source));
-		// (Andy, 2026-12-15, sparring a guard) Kitchen's interact key never outlines someone busy fighting you
+		// (Andy, 2026-12-15, sparring a guard) Kitchen's interact key leaves someone busy fighting you alone: no outline, no prompt
 		FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:interact_fighting",
 			(java.util.function.Predicate<Entity>) e -> "fight".equals(ContextBusy.why(e.getId())) && ContextBusy.YOU.equals(ContextBusy.foe(e.getId())));
 	}

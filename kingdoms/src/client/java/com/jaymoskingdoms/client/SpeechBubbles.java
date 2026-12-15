@@ -28,6 +28,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -94,8 +95,29 @@ public final class SpeechBubbles {
 	 * box of that talk's colour: its rim the colour, its fill a dark shade of it, the words white.
 	 */
 	static final float TINT_FILL = 0.42F;
-	/** A row's panel ({@link Bubble#panels}): none, or the panel of words to you; else the RGB of the talk's tint. */
-	static final int NO_PANEL = -1, TO_YOU_PANEL = -2;
+	/**
+	 * A row's panel ({@link Bubble#panels}): none, the panel of words to you, or of words muttered at you; else the RGB of
+	 * the talk's tint.
+	 */
+	static final int NO_PANEL = -1, TO_YOU_PANEL = -2, MUTTER_PANEL = -3;
+
+	/**
+	 * Andy, 2026-12-15: "there were way too many lines from the characters on screen, if they are saying or muttering
+	 * something toward you, that is when you should see it, either bold or faint respectively, but always outlined or
+	 * colored specifically. like we have with conversations between two npcs now." Over a character's head now show only:
+	 * words said to you ({@link Speech#TO_YOU}: bold, in their solid box, its rim in the line's colour), words muttered at
+	 * you ({@link Speech#MUTTER}: faint and italic, in a see-through box with a grey rim, no tail), a talk between people
+	 * ({@link Speech#CHAT}: its tinted box, as before), and shouts called to whoever hears ({@link Earshot#shout}: as words
+	 * to you). Anything else said aloud, or to someone else, shows only as dots ({@link #shows}); a player's words always show.
+	 */
+	static final float MUTTER_ALPHA = 0.55F;
+	/** A muttered line's box: its fill (black, this opacity 0-255, times the words' fade) and its rim (RGB). */
+	static final int MUTTER_FILL_ALPHA = 0x60, MUTTER_RIM = 0x8A8F98;
+	/**
+	 * Andy, 2026-12-15 (three lines stacked over one guard in a spar): one line over a head at a time. A new one takes the
+	 * last one's place, which fades out over this long (milliseconds).
+	 */
+	static final long REPLACED_FADE_MS = 250;
 
 	/**
 	 * Andy's pick list, 2026-12-06: a villager's speech bubble covered the coordinates. Words that would sit over HUD text
@@ -125,22 +147,61 @@ public final class SpeechBubbles {
 		final long shownAt, until;
 		final boolean toYou;
 		final int tint;
+		/** Who it's for ({@link Speech#TO_YOU} and the rest); a shout counts as said to you. */
+		final int manner;
+		/** How long its last stretch fades (ms): {@link #FADE_MS}, or {@link #REPLACED_FADE_MS} once a new line took its place. */
+		final long fade;
 		boolean heard;
 
 		Line(String said, Component text, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint, boolean heard) {
+			this(said, text, rows, color, shownAt, until, toYou, tint, heard, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD);
+		}
+
+		Line(String said, Component text, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint, boolean heard,
+			int manner) {
 			this.said = said;
 			this.text = text;
 			this.rows = rows;
 			this.color = color;
 			this.shownAt = shownAt;
 			this.until = until;
-			this.toYou = toYou;
+			this.toYou = toYou || manner == Speech.TO_YOU;
 			this.tint = tint;
-			this.heard = heard || toYou;
+			this.manner = this.toYou ? Speech.TO_YOU : manner;
+			this.heard = heard || this.toYou;
+			this.fade = FADE_MS;
+		}
+
+		private Line(Line line, long until, long fade) {
+			this.said = line.said;
+			this.text = line.text;
+			this.rows = line.rows;
+			this.color = line.color;
+			this.shownAt = line.shownAt;
+			this.until = until;
+			this.toYou = line.toYou;
+			this.tint = line.tint;
+			this.manner = line.manner;
+			this.heard = line.heard;
+			this.fade = fade;
+		}
+
+		Line until(long until) {
+			return new Line(this, until, this.fade);
+		}
+
+		/** A new line took its place: it fades out over {@link #REPLACED_FADE_MS} from now. */
+		Line replaced(long now) {
+			return new Line(this, Math.min(this.until, now + REPLACED_FADE_MS), REPLACED_FADE_MS);
 		}
 
 		int panel() {
-			return this.toYou ? TO_YOU_PANEL : this.tint >= 0 ? this.tint : NO_PANEL;
+			return this.toYou ? TO_YOU_PANEL : this.manner == Speech.MUTTER ? MUTTER_PANEL : this.tint >= 0 ? this.tint : NO_PANEL;
+		}
+
+		/** The box's rim: a line to you in its own colour (plain white talk keeps the warm brown), a talk's tint, a mutter's grey. */
+		int rim() {
+			return this.toYou ? (this.color & 0xFFFFFF) == Speech.WHITE ? PANEL_RIM : this.color & 0xFFFFFF : this.manner == Speech.MUTTER ? MUTTER_RIM : this.tint;
 		}
 	}
 
@@ -164,7 +225,8 @@ public final class SpeechBubbles {
 	}
 
 	/** What a speaker shows this frame, taken off the entity for the renderer; each row's panel ({@link Line#panel}). */
-	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Integer> panels, Vec3 attachment, long exclaimAge, float fade) {
+	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Integer> panels, List<Integer> rims, Vec3 attachment, long exclaimAge,
+		float fade) {
 	}
 
 	private static final Map<Integer, Deque<Line>> SAID = new HashMap<>();
@@ -207,7 +269,7 @@ public final class SpeechBubbles {
 	}
 
 	static void register() {
-		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color(), payload.toYou(), payload.tint()));
+		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color(), payload.manner(), payload.tint()));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> prune());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SAID.clear();
@@ -228,7 +290,7 @@ public final class SpeechBubbles {
 		if (entity == null || mc.player == null || entity.distanceToSqr(mc.player) > MAX_DISTANCE * MAX_DISTANCE) {
 			return false;
 		}
-		add(entity.getId(), text, Speech.WHITE);
+		add(entity.getId(), text, Speech.WHITE, true);
 		// (MCA's villagers' lines come to you alone: Reply answers them, Andy's pick b1; and they're made out wherever you
 		// stand, as words to you are)
 		toYou(entity.getId(), text);
@@ -248,6 +310,12 @@ public final class SpeechBubbles {
 	}
 
 	static void add(int entityId, Component text, int color, boolean toYou, int tint) {
+		add(entityId, text, color, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD, tint);
+	}
+
+	/** {@code entityId} says {@code text}, for this player as {@code manner} says ({@link Speech#TO_YOU} and the rest). */
+	static void add(int entityId, Component text, int color, int manner, int tint) {
+		boolean toYou = manner == Speech.TO_YOU;
 		// (an illager's line, as far as you know their tongue)
 		text = IllagerWords.resolve(text);
 		heard(entityId, text);
@@ -262,7 +330,27 @@ public final class SpeechBubbles {
 			toYou(entityId, text);
 			lasts = Math.min(TO_YOU_MAX_MS, (long)(lasts * TO_YOU_LONGER));
 		}
-		put(entityId, text, color, toYou, lasts, tint);
+		Minecraft mc = Minecraft.getInstance();
+		Entity speaker = mc.level == null ? null : mc.level.getEntity(entityId);
+		if (!toYou && manner != Speech.MUTTER && manner != Speech.CHAT && !(speaker instanceof Player) && Earshot.shout(text.getString())) {
+			// (a shout, called to whoever hears it: as words to you)
+			manner = Speech.TO_YOU;
+			toYou = true;
+		}
+		// (said aloud to no one in particular, or to someone else: only ever dots, so Beg pardon can ask, {@link #shows})
+		put(entityId, text, color, toYou, lasts, tint, manner);
+	}
+
+	/**
+	 * (Andy, 2026-12-15) Whether a line {@code speaker} said, for this player as {@code manner}, shows as words: a player's
+	 * always do; else only words to you, muttered at you, a talk between people, or a shout. Anything else (said aloud to no
+	 * one in particular, or to someone else) only ever shows as dots, near or far, so Beg pardon can still ask for it.
+	 */
+	static boolean shows(@Nullable Entity speaker, int manner, String said) {
+		if (speaker instanceof Player) {
+			return true;
+		}
+		return manner == Speech.TO_YOU || manner == Speech.MUTTER || manner == Speech.CHAT || Earshot.shout(said);
 	}
 
 	/**
@@ -383,13 +471,17 @@ public final class SpeechBubbles {
 		long by = Util.getMillis() + SETTLE_MS;
 		List<Line> kept = new ArrayList<>();
 		for (Line line : lines) {
-			kept.add(line.toYou && line.until > by ? new Line(line.said, line.text, line.rows, line.color, line.shownAt, by, true, line.tint, true) : line);
+			kept.add(line.toYou && line.until > by ? line.until(by) : line);
 		}
 		lines.clear();
 		lines.addAll(kept);
 	}
 
 	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint) {
+		put(entityId, text, color, toYou, lasts, tint, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD);
+	}
+
+	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint, int manner) {
 		Font font = Minecraft.getInstance().font;
 		long now = Util.getMillis();
 		Deque<Line> lines = SAID.computeIfAbsent(entityId, id -> new ArrayDeque<>());
@@ -403,14 +495,45 @@ public final class SpeechBubbles {
 					return;
 				}
 				it.remove();
-				lines.addLast(new Line(said, old.text, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint, old.heard));
+				lines.addLast(new Line(said, old.text, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint, old.heard,
+					old.toYou || toYou ? Speech.TO_YOU : old.manner));
 				return;
 			}
 		}
-		lines.addLast(new Line(said, text, font.split(text, WRAP_WIDTH), color, now, now + lasts, toYou, tint, false));
+		Minecraft mc = Minecraft.getInstance();
+		Entity speaker = mc.level == null ? null : mc.level.getEntity(entityId);
+		if (!shows(speaker, manner, said)) {
+			// (only dots: they don't push out words still showing over the same head; Beg pardon can ask for them still)
+			for (Line old : lines) {
+				if (old.heard && shows(speaker, old.manner, old.said) && old.until - FADE_MS > now) {
+					MISSED.put(entityId, new Missed(text, color, now));
+					return;
+				}
+			}
+		}
+		// (Andy, 2026-12-15) one line at a time: the last one fades out quickly as this one takes its place
+		List<Line> kept = new ArrayList<>();
+		for (Line old : lines) {
+			kept.add(old.until > now + REPLACED_FADE_MS ? old.replaced(now) : old);
+		}
+		lines.clear();
+		lines.addAll(kept);
+		lines.addLast(new Line(said, text, font.split(styled(text, toYou ? Speech.TO_YOU : manner), WRAP_WIDTH), color, now, now + lasts, toYou, tint, false,
+			manner));
 		while (lines.size() > MAX_LINES) {
 			lines.removeFirst();
 		}
+	}
+
+	/** Words said to you are bold; muttered ones italic (and drawn faint, {@link #MUTTER_ALPHA}). */
+	private static Component styled(Component text, int manner) {
+		if (manner == Speech.TO_YOU) {
+			return Component.empty().append(text).withStyle(style -> style.withBold(true));
+		}
+		if (manner == Speech.MUTTER) {
+			return Component.empty().append(text).withStyle(style -> style.withItalic(true));
+		}
+		return text;
 	}
 
 	/** The words still showing over {@code entityId}'s head, newest last, with their colours (the player's own head is not drawn in first person, so a small HUD repeats it). */
@@ -493,18 +616,21 @@ public final class SpeechBubbles {
 		List<FormattedCharSequence> rows = new ArrayList<>();
 		List<Integer> colors = new ArrayList<>();
 		List<Integer> panels = new ArrayList<>();
+		List<Integer> rims = new ArrayList<>();
 		// (Dege, 2026-12-13) a speaker's overheard lines you can't make out show as one row of dots
 		boolean lastMuffled = false;
 		for (Line line : lines) {
-			float alpha = Math.clamp((line.until - now) / (float)FADE_MS, 0.0F, 1.0F) * Math.clamp((now - line.shownAt) / 150.0F, 0.0F, 1.0F);
+			float alpha = Math.clamp((line.until - now) / (float)line.fade, 0.0F, 1.0F) * Math.clamp((now - line.shownAt) / 150.0F, 0.0F, 1.0F)
+				* (line.manner == Speech.MUTTER ? MUTTER_ALPHA : 1.0F);
 			if (alpha <= 0.02F) {
 				continue;
 			}
-			if (!line.heard && Earshot.makesOut(entity, line.said)) {
+			boolean dots = !shows(entity, line.manner, line.said);
+			if (!line.heard && !dots && Earshot.makesOut(entity, line.said)) {
 				line.heard = true;
 				MISSED.remove(entity.getId());
 			}
-			if (!line.heard) {
+			if (!line.heard || dots) {
 				int panel = line.panel();
 				int color = ARGB.color(alpha, line.color);
 				if (lastMuffled && panels.getLast() == panel) {
@@ -516,6 +642,7 @@ public final class SpeechBubbles {
 					rows.add(MUFFLED_ROW);
 					colors.add(color);
 					panels.add(panel);
+					rims.add(line.rim());
 				}
 				lastMuffled = true;
 				Missed m = MISSED.get(entity.getId());
@@ -529,12 +656,14 @@ public final class SpeechBubbles {
 				rows.add(row);
 				colors.add(ARGB.color(alpha, line.color));
 				panels.add(line.panel());
+				rims.add(line.rim());
 			}
 		}
 		while (rows.size() > MAX_ROWS) {
 			rows.removeFirst();
 			colors.removeFirst();
 			panels.removeFirst();
+			rims.removeFirst();
 		}
 		Vec3 at = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
 		if (at == null) {
@@ -551,7 +680,7 @@ public final class SpeechBubbles {
 				colors.set(i, ARGB.color((int)(ARGB.alpha(color) * fade), color));
 			}
 		}
-		state.setData(KEY, new Bubble(rows, colors, panels, at, exclaimAge, fade));
+		state.setData(KEY, new Bubble(rows, colors, panels, rims, at, exclaimAge, fade));
 	}
 
 	/** Eases {@code entityId}'s words toward faded (over the HUD) or full, and answers how much of them shows now. */
@@ -718,9 +847,10 @@ public final class SpeechBubbles {
 			}
 			float x0 = -wide / 2.0F - PANEL_PAD_X, x1 = wide / 2.0F + PANEL_PAD_X;
 			float y0 = (start - n + 1) * row - PANEL_PAD_Y, y1 = (end - 1 - n + 1) * row + font.lineHeight - 1 + PANEL_PAD_Y;
-			boolean tail = end == n;
-			int fill = ARGB.color(alpha, panel == TO_YOU_PANEL ? TO_YOU_BACKGROUND : ARGB.scaleRGB(panel, TINT_FILL));
-			int rim = ARGB.color(alpha, panel == TO_YOU_PANEL ? PANEL_RIM : panel);
+			boolean tail = end == n && panel != MUTTER_PANEL;
+			int fill = panel == MUTTER_PANEL ? ARGB.color(alpha * MUTTER_FILL_ALPHA / 255, 0)
+				: ARGB.color(alpha, panel == TO_YOU_PANEL ? TO_YOU_BACKGROUND : ARGB.scaleRGB(panel, TINT_FILL));
+			int rim = ARGB.color(alpha, bubble.rims().get(end - 1));
 			collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, buffer) -> {
 				// the rim: the panel a pixel bigger, corners cut, behind the fill
 				rect(pose, buffer, x0 - 1, y0, x1 + 1, y1, -0.1F, rim);
