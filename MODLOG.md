@@ -15562,3 +15562,10 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 
 - **Go within** now shows on the ] wheel for anyone who meditates; a monk or fist teacher no longer has to tell you about the Within first. Sitting to meditate still needs the Meditation perk (Survival tree). (`core.within.Within.taught`)
 - Built; not played.
+
+## 0.34.77 (2026-12-15): Musket balls stack to 16 and load from anywhere on you (#3463)
+
+- **Stacking**: every musket ball stacks to 16: our TaCZ Musket Balls (were 32, and the ones crafted from a Musket Round didn't stack at all, one per slot) and WeaponMod's Musket Round. Shot and the musketoon's balls crafted at a grid now stack too (24 and 8, as their TaCZ index says). Old single Musket Balls get their stack size when you carry them (or they lie on the ground); a stack bigger than 16 in your inventory splits, the rest handed back.
+- **Reloading**: the musket, the bayonet muskets and the flintlock pistol load Musket Rounds (WeaponMod's bullet, which Kingdoms hands out) as well as Musket Balls, from any slot on you (hotbar, inventory, off hand), without crafting them first. The ammo count on the gun HUD counts them too. What's used up is the Musket Round itself, so they still work for Kingdoms (NPC pistols, the Gunsmith).
+- Classes: `armory/TaczFlintlocks` (`asTaczAmmo`, `resized`, `splitOverstacked`, the Musket Round's stack size), `armory/TaczGuns` (`AMMO_STACK`, stack size on our ammo), new mixins on TaCZ's ammo search `mixin/tacz/TaczBulletAmmoMixin`, `TaczScriptBulletAmmoMixin`, client `TaczBulletAmmoClientMixin` (HUD), `TaczBulletAmmoAnimMixin`. Recipe outputs and `tools/gen_tacz_flintlocks.py` carry the stack size.
+- Built; not played. The TaCZ mixins are checked against TaCZ: Refabricated 0.8.5's bytecode (method names and calls), not in game.
