@@ -348,7 +348,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
-		if (now - swing.endsAt > COMBO_RESET_TICKS) {
+		// (a training partner repeating one attack: the same move each time, TrainingPartners)
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
 		Move move = pick(mob, moves, swing.combo);
@@ -356,7 +358,7 @@ public final class MobCombat {
 		if (gap(mob, target) > reach * START_REACH_SHARE || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		start(level, mob, target, moves, move, red(mob, moves, move), swing, now, offHand);
+		start(level, mob, target, moves, move, !repeating && red(mob, moves, move), swing, now, offHand);
 		// (ml-crit) a heavy weapon's blow may be timed to fall from a jump
 		Blows.plan(mob, target, swing.hitAt, now);
 	}
@@ -491,7 +493,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
-		if (now - swing.endsAt > COMBO_RESET_TICKS) {
+		// (a training partner repeating one attack: the same blow each time, never red, TrainingPartners)
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
 		// (0.7.577) only at a foe in reach and sight, as a Better Combat swing starts (attackTick): MCA's melee task asks
@@ -500,7 +504,7 @@ public final class MobCombat {
 		if (gap(mob, target) > BASE_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		boolean red = (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
+		boolean red = !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
 		int length = swingTicks(mob);
 		if (red && !small(target)) {
 			length = redLength(length, PLAIN_UPSWING, mob);
