@@ -30,6 +30,20 @@ public class GhoulRenderer<R extends LivingEntityRenderState> extends GeoEntityR
         BoneReturn.apply(renderPassInfo, boneSnapshots);
     }
 
+    @Override
+    public void addRenderData(GhoulEntity ghoul, Void relatedObject, R state, float partialTick) {
+        state.addGeckolibData(GraveyardDataTickets.GHOUL_DIG_WEIGHT, ghoul.digWeight(partialTick));
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots snapshots) {
+        float weight = pass.renderState().getOrDefaultGeckolibData(GraveyardDataTickets.GHOUL_DIG_WEIGHT, 0.0F);
+        if (weight > 0.0F) {
+            // Tip the crawl into the soil so the claws lead the descent.
+            snapshots.ifPresent("ghoul", root -> root.setRotX(root.getRotX() - 0.6F * weight));
+        }
+    }
+
     // stops the vanilla death animation
     @Override
     protected float getDeathMaxRotation(GeoRenderState renderState) {
