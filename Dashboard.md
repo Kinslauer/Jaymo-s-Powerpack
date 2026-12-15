@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 13:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 13:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3472 the long and hanging guards wait a second on their line (Kitchen, 2026-12-15)
+- [ ] #3471 the long and hanging guards wait a second on their line (Powers, 2026-12-15)
 - [ ] #3470 Chunky keeps going while you play; Block Runner no longer freezes the server at the edge of new land (Powers, Kingdoms, 2026-12-15)
 - [ ] #3469 the long and hanging guards point at the foe (Kitchen, 2026-12-15)
 - [ ] #3468 the long and hanging guards point at the foe (Powers, 2026-12-15)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3372 ] wheel: Tab goes on to a Magic ring (Powers, Kingdoms, 2026-12-13)
 - [ ] #3371 interact key and the lift hold - body menu on the key, Shift + hold lifts everything (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3370 grab logging in the grapple - [grab] powers: lines for a mob that vanishes from your hands (Powers, Kitchen, 2026-12-13)
-- [ ] #3369 lighter plants - Interactive Foliage on Low, off in low-end mode (Powers, 2026-12-13)
-- [ ] #3368 ] wheel: the game tells you how to get the wheel back (Powers, 2026-12-13)
-- …and 1431 older ones.
+- …and 1433 older ones.
 
 ## Health
 
