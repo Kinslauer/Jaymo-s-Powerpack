@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-15 12:53
+updated: 2026-12-15 13:07
 ---
 # Open PRs
 
-18 open, as of 2026-12-15 12:53. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-15 13:07. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3446](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3446) Kingdoms: Eternal Starlight part 5, stone families, ice, ores and the permafrost
@@ -79,19 +79,4 @@ Andy merges only on "merge", one at a time.
 ## [#3460](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3460) Vanilla+: window to rebind or unbind keys that clash
 - **Branch:** `claude/vanillaplus-key-clash-window` · **Updated:** 2026-12-15 (today)
 - **Checks:** ❌ failing: Build Kitchen, Build Powers, Change notes, libs jars, item models
-- **Agent:** no agent note
-
-## [#3467](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3467) The Within: smooth editor demo swing, weapon in hand
-- **Branch:** `within-demo-smooth` · **Updated:** 2026-12-15 (today)
-- **Checks:** ✅ 6 passed
-- **Agent:** no agent note
-
-## [#3468](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3468) Long and hanging guards point at the foe
-- **Branch:** `guard-forms-point` · **Updated:** 2026-12-15 (today)
-- **Checks:** ⏳ 2 of 6 running
-- **Agent:** no agent note
-
-## [#3469](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3469) Vanilla+: long and hanging guards point at the foe
-- **Branch:** `kitchen-guard-forms-point` · **Updated:** 2026-12-15 (today)
-- **Checks:** ⏳ 2 of 6 running
 - **Agent:** no agent note
