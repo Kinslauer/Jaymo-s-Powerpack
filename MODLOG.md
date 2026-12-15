@@ -15501,3 +15501,12 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - Evade a hit in the first two ticks of a dodge to hear a rush of air. Strike that attacker within 12 ticks for a 15% damage bonus on one melee hit (Dodge, Guard).
 - Fighters slump as their posture weakens and move more smoothly between walking, guarding and recovery (StaggerPose, FieryAnimations).
 - Built locally. Camera framing, audio balance and timing still need in-game testing.
+
+## 0.34.70 (2026-12-15): Xaero's Minimap and World Map leave the pack, our own maps take over (#3434)
+
+- **Maps**: Xaero's Minimap and Xaero's World Map are out of the pack (Andy: "remove xaeros, we will use our map for now and no in game minimap till antique atlas or embers"). The map is the character menu's Map page (MapScreen) and the journal's map page (Kingdoms' own map). The "Full map" and "World map" buttons that opened Xaero's World Map no longer show.
+- **Minimap for creative and the eyepiece**: a small north-up map in the top-left corner (MinimapHud), only in creative mode or with the brass eyepiece implant fitted (Andy: "Can it be enabled for creative and tech users after implants?", then "Yes, eyepiece"). You in the middle, the Map page's waypoints on it, held to its edge when further off. It's the first row of the top-left rail, so the badges stack under it.
+- **Map page**: lists each realm's seat with its holder, in the holder's colour (from Kingdoms). Kingdoms' Cast Out road can now empty it (MenuTabs.blankMap): a bare map with no waypoints and no you, and the "You don't know these lands yet" line beside it. The minimap hides then too.
+- **Profiles**: the next build moves both Xaero jars out of your CurseForge profile (removedIdsFromProfile), so an old install doesn't keep them. The Deck server's mod list loses Xaero's World Map too.
+- **Left in place**: the Xaero hooks in Powers (the Aether band mixins) and Kingdoms are all optional and stay dormant; they only run if someone installs Xaero's themselves. Xaero waypoints players made and its saved world map are no longer used.
+- Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: the minimap's look and size, the realm pins and the Cast Out blank are all unseen.
