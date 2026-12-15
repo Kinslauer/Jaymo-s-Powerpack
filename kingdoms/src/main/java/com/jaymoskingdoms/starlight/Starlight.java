@@ -493,7 +493,7 @@ public final class Starlight {
 	}
 
 	private static BlockBehaviour.Properties moss(MapColor color, SoundType sound, int light) {
-		return BlockBehaviour.Properties.of().mapColor(color).strength(MOSS_HARDNESS).sound(sound).pushReaction(PushReaction.DESTROY)
+		return BlockBehaviour.Properties.of().mapColor(color).strength(MOSS_HARDNESS).sound(sound).pushReaction(PushReaction.POPPED)
 			.lightLevel(state -> light);
 	}
 
