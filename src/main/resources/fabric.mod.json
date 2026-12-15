@@ -53,6 +53,7 @@
 		{ "config": "jaymospowers.respawnrecap.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.pins.client.mixins.json", "environment": "client" },
 		"jaymospowers.tacz.mixins.json",
+		"jaymospowers.blockrunner.mixins.json",
 		{ "config": "jaymospowers.tacz.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.ldl.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.weaponmaster.client.mixins.json", "environment": "client" },
