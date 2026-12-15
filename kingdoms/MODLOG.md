@@ -25588,3 +25588,11 @@ Built in CI; not played.
   None repeats on the same day, and a lost thing comes up only every few days.
 - **Old talks go on** (`TalkOn`): 28 of the authored one-step talks now carry on where your reply leaves the door open (asking about home, their craft, a story, grief). They say a little more, and you can ask them to go on (3 ways of asking) or leave it there (3 ways). The rest stay one step, and open topics stay as they were.
 - Built; not played.
+
+## 0.20.89 (2026-12-15): Grove keepers and Wood Walk (#3496)
+
+Old druids tend saplings, heal injured animals and patrol as foxes. In a fight they take treant or bear form, bind foes with ivy, harden their skin and call Moonbeam on undead. GroveKeeper also wakes keepers in existing worlds.
+
+Druids can learn Wood Walk at level 12 after the green arts. Start holding Wild while sprinting and release after half a second. Walk through natural terrain as far as you like. The ground mends behind you. Hold Wild again in the open to stop. WoodWalk saves the original blocks with each chunk.
+
+Movement and repair were checked in simulation. NPC behavior, rendering and multiplayer restoration still need in-game testing.
