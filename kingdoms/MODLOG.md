@@ -25542,3 +25542,9 @@ Built in CI; not played.
 - **Staged boss bars for other bosses**: the staged bar (name, notches, trail of lost health, stage gems, stage banner) can now show up to eight stage gems and notch the bar into equal parts, and other mods' bosses can use it (`BossStages.show`, called by Jaymo's Powers' Demon Lord by reflection). Kingdoms' own staged bosses look as before: three gems, notches at two thirds and one third. The stage banner counts past III.
 - `bosses/BossStages` (Stage payload gains a shape), client `bosses/StagedBossBars`.
 - Built; not played.
+
+## 0.20.84 (2026-12-15): Server crash when an NPC spoke near a player without a nickname (#3485)
+
+- Fixed a server crash ("duplicate element" in Speech.towardYou): checking whether spoken words name a player built a
+  Set.of from the player's name, display name and shown name, and Set.of throws when two of them are the same, which
+  is true for most players. The names now go into a plain set. Built; not played.
