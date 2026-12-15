@@ -188,6 +188,9 @@ public final class StringEngine {
 	private StringEngine() {
 	}
 
+	/** The phase of the server's end of tick the engine's blows land in: after {@link ComboClashCompat#EARLY}, before Combo Clash's. */
+	static final net.minecraft.resources.Identifier LANDING = JaymosPowers.id("string_landing");
+
 	/**
 	 * Whether the engine runs Reason's strings: Combo Clash, whose combat mode it goes by, is installed and its state can be
 	 * reached ({@link ComboClashCompat#engineReady}; if that's lost, Combo Clash's own strings take over again).
@@ -204,8 +207,13 @@ public final class StringEngine {
 		running = true;
 		PayloadTypeRegistry.serverboundPlay().register(Blow.TYPE, Blow.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Blow.TYPE, (payload, ctx) -> clicked(ctx.player(), payload.target(), payload.jump()));
-		// (in the default phase, after ComboClashCompat's early one, which holds a heavy wound up before this looks at its landing)
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
+		// After ComboClashCompat's early phase (which holds a heavy wound up before this looks at its landing) and before
+		// Combo Clash's own end of tick, in the default phase. Andy (2026-12-15, combat mode on): "I CANT ATTACK ANYONE?".
+		// On the tick a blow lands Combo Clash's tickAction puts the action back to NONE; run after it, this read every blow
+		// as cut short (blowStart no longer its start) and none ever landed.
+		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(ComboClashCompat.EARLY, LANDING);
+		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(LANDING, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		ServerTickEvents.END_SERVER_TICK.register(LANDING, server -> {
 			if (STATES.isEmpty()) {
 				return;
 			}

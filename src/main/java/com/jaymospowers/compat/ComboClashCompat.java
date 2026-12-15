@@ -2025,7 +2025,8 @@ public final class ComboClashCompat {
 		}
 	}
 
-	private static final net.minecraft.resources.Identifier EARLY = JaymosPowers.id("before_combo_clash");
+	/** A phase of the server's end of tick that runs before Combo Clash's own (which is in the default phase). */
+	public static final net.minecraft.resources.Identifier EARLY = JaymosPowers.id("before_combo_clash");
 
 	/** A dash Combo Clash has only just started on {@code player}: cut short. */
 	/** Ends Combo Clash's dash under way on {@code state} ({@code player}'s), so a dash attack's carry takes over. */
