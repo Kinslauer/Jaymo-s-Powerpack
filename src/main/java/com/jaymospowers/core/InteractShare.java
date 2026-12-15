@@ -60,8 +60,14 @@ public final class InteractShare {
 			}
 			return BodyMenu.body(entity) && BodyMenu.openMenu(server, entity);
 		};
-		BiFunction<Player, BlockPos, String> blockLabel = (player, pos) -> player.isShiftKeyDown() && oven(player.level().getBlockState(pos))
-			? "interact.jaymospowers.open_door" : null;
+		BiFunction<Player, BlockPos, String> blockLabel = (player, pos) -> {
+			BlockState state = player.level().getBlockState(pos);
+			// Kitchen performs the same empty-hand use as a right click after checking reach and protection.
+			if (state.getBlock() instanceof com.jaymospowers.ground.LooseStonesBlock.Flint) {
+				return "interact.jaymoskitchen.pick_up";
+			}
+			return player.isShiftKeyDown() && oven(state) ? "interact.jaymospowers.open_door" : null;
+		};
 		BiPredicate<Player, BlockPos> blockAct = (player, pos) -> {
 			if (!(player instanceof ServerPlayer server) || !player.isShiftKeyDown()) {
 				return false;
