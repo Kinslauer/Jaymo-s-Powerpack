@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 15:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 16:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3487 Within editor - moving figures, loop arrows, short text (Powers, 2026-12-15)
+- [ ] #3486 revives never feed a person raw meat (Powers, Kingdoms, 2026-12-15)
 - [ ] #3485 Server crash when an NPC spoke near a player without a nickname (Kingdoms, 2026-12-15)
 - [ ] #3484 Master of the Abyss: three warned attacks (Powers, 2026-12-15)
 - [ ] #3483 pocket rooms: the haunting's worst (Kingdoms, 2026-12-15)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3398 one pair of hands on your MCA body while you swing in combat mode (Powers, 2026-12-14)
 - [ ] #3397 sword twirl re-keyed in Blockbench (Powers, 2026-12-14)
 - [ ] #3396 Bones stay inside the body; raised shields held square before the face (Powers, Kingdoms, Kitchen, 2026-12-14)
-- [ ] #3392 blood that lands, for Kitchen without Powers (Vanilla+) (Kitchen, 2026-12-14)
-- [ ] #3391 chains hang and read like Connectible Chains (Powers, Kingdoms, 2026-12-14)
-- …and 1446 older ones.
+- …and 1448 older ones.
 
 ## Health
 
