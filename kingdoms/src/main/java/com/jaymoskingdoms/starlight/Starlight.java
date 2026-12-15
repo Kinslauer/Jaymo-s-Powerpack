@@ -141,6 +141,10 @@ public final class Starlight {
 	public static Block MOONLIGHT_LILY_PAD, STARLIT_LILY_PAD, MOONLIGHT_DUCKWEED, GLOWING_MUSHROOM, SHINING_MUSHROOM, PUNGENCY_FRUIT_VINES;
 	public static Block CAVE_MOSS, CAVE_MOSS_PLANT, BERRIES_VINES, BERRIES_VINES_PLANT, TORREYA_VINES, TORREYA_VINES_PLANT, HANGING_FANTAGRASS,
 		HANGING_FANTAGRASS_PLANT;
+	public static Block BOULDERSHROOM_BLOCK, BOULDERSHROOM_STEM, BOULDERSHROOM_ROOTS, BOULDERSHROOM_ROOTS_PLANT;
+	/** Springstone's hardness, and the bouldershroom stew's food (upstream's stew also makes one sticky, an effect of Powers'). */
+	static final float SPRINGSTONE_HARDNESS = 3.0F, BOULDERSHROOM_STEW_SATURATION = 0.6F;
+	static final int BOULDERSHROOM_STEW_NUTRITION = 6;
 	/** The cave moss's glow, and how fast the hanging plants grow (upstream's: the moss and fantagrass slowly, the torreya vines faster). */
 	static final int CAVE_MOSS_LIGHT = 7;
 	static final double SLOW_GROWTH = 0.02, TORREYA_VINE_GROWTH = 0.1;
@@ -267,6 +271,7 @@ public final class Starlight {
 		desert();
 		swamp();
 		caves();
+		springs();
 
 		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
 		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
@@ -309,7 +314,7 @@ public final class Starlight {
 			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
 			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling", "dead_lunar_bush", "desert_amethysia",
 			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur", "torreya_sapling", "amaramber_grass",
-			"banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fantafern", "glowing_mushroom", "shining_mushroom")) {
+			"banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fantafern", "glowing_mushroom", "shining_mushroom", "bouldershroom")) {
 			Block plant = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id(potted));
 			Registry.register(BuiltInRegistries.BLOCK, key("potted_" + potted), new FlowerPotBlock(plant,
 				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).setId(key("potted_" + potted))));
@@ -628,6 +633,17 @@ public final class Starlight {
 		TORREYA_VINES_PLANT = bare("torreya_vines_plant", p -> new HangingPlantBlock.TopBody(HangingPlantBlock.THIN, true, () -> TORREYA_VINES, p),
 			copy(Blocks.CAVE_VINES_PLANT, MapColor.COLOR_BLACK).lightLevel(state -> 0));
 
+		// the bouldershrooms of the caves' walls, which bone meal may grow huge, with their roots
+		block("bouldershroom", BouldershroomBlock::new, copy(Blocks.RED_MUSHROOM, MapColor.COLOR_PINK), NATURE);
+		BOULDERSHROOM_BLOCK = block("bouldershroom_block", HugeMushroomBlock::new, copy(Blocks.RED_MUSHROOM_BLOCK, MapColor.COLOR_PINK), NATURE);
+		BOULDERSHROOM_STEM = block("bouldershroom_stem", HugeMushroomBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MUSHROOM_STEM), NATURE);
+		BOULDERSHROOM_ROOTS = block("bouldershroom_roots", p -> new HangingPlantBlock.Head(HangingPlantBlock.WIDE, SLOW_GROWTH, false,
+			() -> BOULDERSHROOM_ROOTS_PLANT, p), roots().randomTicks(), NATURE);
+		BOULDERSHROOM_ROOTS_PLANT = bare("bouldershroom_roots_plant", p -> new HangingPlantBlock.Body(HangingPlantBlock.WIDE, false,
+			() -> BOULDERSHROOM_ROOTS, p), roots());
+		item("bouldershroom_stew", p -> new Item(p.stacksTo(1).food(new FoodProperties.Builder().nutrition(BOULDERSHROOM_STEW_NUTRITION)
+			.saturationModifier(BOULDERSHROOM_STEW_SATURATION).build()).usingConvertsTo(Items.BOWL)), NATURE);
+
 		// the lunar reeds grow on sand too
 		block("lunar_reed", p -> new DoublePlantBlock(p) {
 			@Override
@@ -635,6 +651,31 @@ public final class Starlight {
 				return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.SAND);
 			}
 		}, copy(Blocks.LARGE_FERN, MapColor.COLOR_BLUE).lightLevel(state -> FULL_LIGHT), NATURE, DoubleHighBlockItem::new);
+	}
+
+	/** The bouldershroom's roots (which drop nothing, as upstream). */
+	private static BlockBehaviour.Properties roots() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).noCollision().instabreak().sound(SoundType.GRASS)
+			.pushReaction(PushReaction.POPPED).noLootTable();
+	}
+
+	/**
+	 * The hot springs' stone: springstone with its bricks, polished and chiseled stone, and thermal springstone (with its
+	 * bricks), which smelts to an ingot (its gear is Powers').
+	 */
+	private static void springs() {
+		BlockBehaviour.Properties stone = copy(Blocks.STONE, MapColor.COLOR_BROWN).strength(SPRINGSTONE_HARDNESS, SPRINGSTONE_HARDNESS);
+		BlockBehaviour.Properties bricks = copy(Blocks.STONE_BRICKS, MapColor.COLOR_BROWN).strength(SPRINGSTONE_HARDNESS, SPRINGSTONE_HARDNESS);
+		stoneSet("springstone", "springstone", stone);
+		stoneSet("springstone_bricks", "springstone_brick", bricks);
+		stoneSet("polished_springstone", "polished_springstone", copy(Blocks.STONE_BRICKS, MapColor.COLOR_BROWN)
+			.strength(SPRINGSTONE_HARDNESS, SPRINGSTONE_HARDNESS));
+		block("chiseled_springstone", Block::new, copy(Blocks.STONE_BRICKS, MapColor.COLOR_BROWN)
+			.strength(SPRINGSTONE_HARDNESS, SPRINGSTONE_HARDNESS), BUILDING);
+		stoneSet("thermal_springstone", "thermal_springstone", copy(Blocks.DIAMOND_ORE, MapColor.COLOR_BROWN));
+		stoneSet("thermal_springstone_bricks", "thermal_springstone_brick", copy(Blocks.STONE_BRICKS, MapColor.COLOR_BROWN)
+			.strength(SPRINGSTONE_HARDNESS, SPRINGSTONE_HARDNESS));
+		item("thermal_springstone_ingot", Item::new, BUILDING);
 	}
 
 	/** A block with no item of its own. */

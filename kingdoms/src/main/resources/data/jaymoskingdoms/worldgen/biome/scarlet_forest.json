@@ -33,7 +33,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "jaymoskingdoms:starlight/hot_spring"
+    ],
     [],
     [],
     [],
@@ -61,6 +63,7 @@
       "jaymoskingdoms:starlight/cave_moss",
       "jaymoskingdoms:starlight/cave_moss_vein",
       "jaymoskingdoms:starlight/cave_moss_patch",
+      "jaymoskingdoms:starlight/bouldershroom",
       "minecraft:patch_pumpkin",
       "jaymoskingdoms:starlight/scarlet_forest_vegetation",
       "jaymoskingdoms:starlight/scarlet_forest_trees"

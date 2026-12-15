@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/springstone_bricks",
+    "side": "jaymoskingdoms:block/starlight/springstone_bricks",
+    "top": "jaymoskingdoms:block/starlight/springstone_bricks"
+  }
+}

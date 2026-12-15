@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/starlight/thermal_springstone_brick_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/starlight/thermal_springstone_bricks"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/starlight/thermal_springstone_brick_slab_top"
+    }
+  }
+}

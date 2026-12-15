@@ -21,6 +21,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,6 +51,7 @@ import org.joml.Vector3f;
  * groves).</li>
  * <li>{@code starlight/pillar} ({@link Pillar}): the monoliths of the scrubland and the mushroom isles.</li>
  * <li>{@code starlight/swamp_water} ({@link SwampWater}): the Dark Swamp's pools, sunk one block into its ground.</li>
+ * <li>{@code starlight/bouldershroom} ({@link Bouldershroom}): a huge bouldershroom grown out from a cave's rock.</li>
  * </ul>
  */
 public final class StarlightFeatures {
@@ -66,6 +68,7 @@ public final class StarlightFeatures {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/noise_choice"), NoiseChoice.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/pillar"), Pillar.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/swamp_water"), SwampWater.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/bouldershroom"), Bouldershroom.CODEC);
 	}
 
 	/**
@@ -121,6 +124,32 @@ public final class StarlightFeatures {
 				}
 			}
 			return true;
+		}
+	}
+
+	/**
+	 * Upstream's bouldershroom feature: where the spot is open and a face of rock (not a huge mushroom) borders it, a huge
+	 * bouldershroom grows out from one such face, picked at random.
+	 */
+	public record Bouldershroom() implements Feature {
+		public static final MapCodec<Bouldershroom> CODEC = MapCodec.unit(Bouldershroom::new);
+
+		@Override
+		public MapCodec<Bouldershroom> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			List<Direction> faces = new ArrayList<>();
+			for (Direction d : Direction.values()) {
+				BlockPos on = origin.relative(d.getOpposite());
+				BlockState onState = level.getBlockState(on);
+				if (onState.isFaceSturdy(level, on, d) && !(onState.getBlock() instanceof HugeMushroomBlock)) {
+					faces.add(d);
+				}
+			}
+			return !faces.isEmpty() && BouldershroomBlock.grow(level, random, origin, faces.get(random.nextInt(faces.size())));
 		}
 	}
 
