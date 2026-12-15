@@ -108,7 +108,7 @@ public final class SpeechBubbles {
 	 * words said to you ({@link Speech#TO_YOU}: bold, in their solid box, its rim in the line's colour), words muttered at
 	 * you ({@link Speech#MUTTER}: faint and italic, in a see-through box with a grey rim, no tail), a talk between people
 	 * ({@link Speech#CHAT}: its tinted box, as before), and shouts called to whoever hears ({@link Earshot#shout}: as words
-	 * to you). Anything else said aloud, or to someone else, isn't drawn ({@link #shows}); a player's words always are.
+	 * to you). Anything else said aloud, or to someone else, shows only as dots ({@link #shows}); a player's words always show.
 	 */
 	static final float MUTTER_ALPHA = 0.55F;
 	/** A muttered line's box: its fill (black, this opacity 0-255, times the words' fade) and its rim (RGB). */
@@ -332,21 +332,19 @@ public final class SpeechBubbles {
 		}
 		Minecraft mc = Minecraft.getInstance();
 		Entity speaker = mc.level == null ? null : mc.level.getEntity(entityId);
-		if (!shows(speaker, manner, text.getString())) {
-			// (said aloud to no one in particular, or to someone else: not drawn, Andy 2026-12-15; Confront still knows it)
-			return;
-		}
-		if (!toYou && manner != Speech.MUTTER && manner != Speech.CHAT && !(speaker instanceof Player)) {
+		if (!toYou && manner != Speech.MUTTER && manner != Speech.CHAT && !(speaker instanceof Player) && Earshot.shout(text.getString())) {
 			// (a shout, called to whoever hears it: as words to you)
 			manner = Speech.TO_YOU;
 			toYou = true;
 		}
+		// (said aloud to no one in particular, or to someone else: only ever dots, so Beg pardon can ask, {@link #shows})
 		put(entityId, text, color, toYou, lasts, tint, manner);
 	}
 
 	/**
-	 * (Andy, 2026-12-15) Whether a line {@code speaker} said, for this player as {@code manner}, is drawn: a player's words
-	 * always are; else only words to you, muttered at you, a talk between people, or a shout.
+	 * (Andy, 2026-12-15) Whether a line {@code speaker} said, for this player as {@code manner}, shows as words: a player's
+	 * always do; else only words to you, muttered at you, a talk between people, or a shout. Anything else (said aloud to no
+	 * one in particular, or to someone else) only ever shows as dots, near or far, so Beg pardon can still ask for it.
 	 */
 	static boolean shows(@Nullable Entity speaker, int manner, String said) {
 		if (speaker instanceof Player) {
@@ -502,6 +500,17 @@ public final class SpeechBubbles {
 				return;
 			}
 		}
+		Minecraft mc = Minecraft.getInstance();
+		Entity speaker = mc.level == null ? null : mc.level.getEntity(entityId);
+		if (!shows(speaker, manner, said)) {
+			// (only dots: they don't push out words still showing over the same head; Beg pardon can ask for them still)
+			for (Line old : lines) {
+				if (old.heard && shows(speaker, old.manner, old.said) && old.until - FADE_MS > now) {
+					MISSED.put(entityId, new Missed(text, color, now));
+					return;
+				}
+			}
+		}
 		// (Andy, 2026-12-15) one line at a time: the last one fades out quickly as this one takes its place
 		List<Line> kept = new ArrayList<>();
 		for (Line old : lines) {
@@ -616,11 +625,12 @@ public final class SpeechBubbles {
 			if (alpha <= 0.02F) {
 				continue;
 			}
-			if (!line.heard && Earshot.makesOut(entity, line.said)) {
+			boolean dots = !shows(entity, line.manner, line.said);
+			if (!line.heard && !dots && Earshot.makesOut(entity, line.said)) {
 				line.heard = true;
 				MISSED.remove(entity.getId());
 			}
-			if (!line.heard) {
+			if (!line.heard || dots) {
 				int panel = line.panel();
 				int color = ARGB.color(alpha, line.color);
 				if (lastMuffled && panels.getLast() == panel) {
