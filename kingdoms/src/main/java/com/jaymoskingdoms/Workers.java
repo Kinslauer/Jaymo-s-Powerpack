@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
@@ -94,6 +95,16 @@ public final class Workers {
 	 * someone, or idle).
 	 */
 	public static boolean step(ServerLevel level, Worker w) {
+		boolean working = workInsteadOfBrain(level, w);
+		// Take the swing before MCA can forget a player assigned by the hunt, escort or party.
+		// Leave scripted fights and movement that replace the brain in charge of their own blows.
+		if (!working && McaCompat.LOADED && Comrades.target(w.mob()) instanceof ServerPlayer player) {
+			McaBridge.tryMelee(level, w.mob(), player);
+		}
+		return working;
+	}
+
+	private static boolean workInsteadOfBrain(ServerLevel level, Worker w) {
 		PathfinderMob mob = w.mob();
 		if (mob.entityTags().contains(Thralls.RISEN_TAG) && Thralls.isThrall(mob)) {
 			// risen as itself by the Reaper: its master's fight, in place of whatever it did in life
