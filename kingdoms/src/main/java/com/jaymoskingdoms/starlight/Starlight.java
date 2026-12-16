@@ -122,6 +122,8 @@ public final class Starlight {
 	public static final TagKey<Block> PORTAL_FRAME = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/portal_frame_blocks"));
 	/** Grimstone and voidstone, the ground some hardy plants take. */
 	public static final TagKey<Block> BASE_STONE = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/base_stone"));
+	/** What lights stellagmite (written by the gen script). */
+	public static final TagKey<Item> STELLAGMITE_IGNITERS = TagKey.create(Registries.ITEM, JaymosKingdoms.id("starlight/stellagmite_igniters"));
 	/** The lunar tree a sapling grows (written by the gen script). */
 	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet"),
 		TORREYA_TREE = tree("torreya"), BANYIN_TREE = tree("banyin"), BANYIN_HUGE_TREE = tree("banyin_huge"),
@@ -145,6 +147,8 @@ public final class Starlight {
 	/** Springstone's hardness, and the bouldershroom stew's food (upstream's stew also makes one sticky, an effect of Powers'). */
 	static final float SPRINGSTONE_HARDNESS = 3.0F, BOULDERSHROOM_STEW_SATURATION = 0.6F;
 	static final int BOULDERSHROOM_STEW_NUTRITION = 6;
+	/** Molten stellagmite's glow, as upstream. */
+	static final int MOLTEN_LIGHT = 12;
 	/** The cave moss's glow, and how fast the hanging plants grow (upstream's: the moss and fantagrass slowly, the torreya vines faster). */
 	static final int CAVE_MOSS_LIGHT = 7;
 	static final double SLOW_GROWTH = 0.02, TORREYA_VINE_GROWTH = 0.1;
@@ -272,6 +276,7 @@ public final class Starlight {
 		swamp();
 		caves();
 		springs();
+		stellagmite();
 
 		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
 		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
@@ -676,6 +681,26 @@ public final class Starlight {
 		stoneSet("thermal_springstone_bricks", "thermal_springstone_brick", copy(Blocks.STONE_BRICKS, MapColor.COLOR_BROWN)
 			.strength(SPRINGSTONE_HARDNESS, SPRINGSTONE_HARDNESS));
 		item("thermal_springstone_ingot", Item::new, BUILDING);
+	}
+
+	/**
+	 * Stellagmite, the caves' pale spires, with its slab, stairs and wall, each paired with its molten kind; and polished
+	 * stellagmite with its own.
+	 */
+	private static void stellagmite() {
+		for (String molten : List.of("", "molten_")) {
+			BlockBehaviour.Properties look = copy(Blocks.STONE, MapColor.TERRACOTTA_WHITE).lightLevel(state -> molten.isEmpty() ? 0 : MOLTEN_LIGHT);
+			Block base = block(molten + "stellagmite", StellagmiteBlock::new, look, NATURE);
+			block(molten + "stellagmite_slab", StellagmiteBlock.Slab::new, BlockBehaviour.Properties.ofFullCopy(base), BUILDING);
+			block(molten + "stellagmite_stairs", p -> new StellagmiteBlock.Stairs(base.defaultBlockState(), p), BlockBehaviour.Properties.ofFullCopy(base),
+				BUILDING);
+			block(molten + "stellagmite_wall", StellagmiteBlock.Wall::new, BlockBehaviour.Properties.ofFullCopy(base).forceSolidOn(), BUILDING);
+		}
+		for (String shape : List.of("", "_slab", "_stairs", "_wall")) {
+			StellagmiteBlock.pair(BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id("stellagmite" + shape)),
+				BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id("molten_stellagmite" + shape)));
+		}
+		stoneSet("polished_stellagmite", "polished_stellagmite", copy(Blocks.STONE, MapColor.TERRACOTTA_WHITE));
 	}
 
 	/** A block with no item of its own. */

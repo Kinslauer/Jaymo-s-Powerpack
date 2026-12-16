@@ -233,6 +233,18 @@
     "jaymoskingdoms:thermal_springstone_brick_slab",
     "jaymoskingdoms:thermal_springstone_brick_stairs",
     "jaymoskingdoms:thermal_springstone_brick_wall",
-    "jaymoskingdoms:chiseled_springstone"
+    "jaymoskingdoms:chiseled_springstone",
+    "jaymoskingdoms:stellagmite",
+    "jaymoskingdoms:stellagmite_slab",
+    "jaymoskingdoms:stellagmite_stairs",
+    "jaymoskingdoms:stellagmite_wall",
+    "jaymoskingdoms:molten_stellagmite",
+    "jaymoskingdoms:molten_stellagmite_slab",
+    "jaymoskingdoms:molten_stellagmite_stairs",
+    "jaymoskingdoms:molten_stellagmite_wall",
+    "jaymoskingdoms:polished_stellagmite",
+    "jaymoskingdoms:polished_stellagmite_slab",
+    "jaymoskingdoms:polished_stellagmite_stairs",
+    "jaymoskingdoms:polished_stellagmite_wall"
   ]
 }

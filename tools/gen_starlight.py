@@ -279,6 +279,10 @@ for _base, _prefix in (("springstone", "springstone"), ("springstone_bricks", "s
     for _b in (_base, _prefix + "_slab", _prefix + "_stairs", _prefix + "_wall"):
         BLOCKS[_b] = ("slab" if _b.endswith("_slab") else "self", "upstream", [])
 BLOCKS["chiseled_springstone"] = ("self", "upstream", [])
+# ---- stellagmite, and the fallen logs (part 12) ------------------------------------------------------------------
+for _kind in ("stellagmite", "molten_stellagmite", "polished_stellagmite"):
+    for _b in (_kind, _kind + "_slab", _kind + "_stairs", _kind + "_wall"):
+        BLOCKS[_b] = ("slab" if _b.endswith("_slab") else "self", "upstream", [])
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -292,6 +296,9 @@ OWN_TAGS = {
     "block/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
     "item/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
     "block/starlight/base_stone": BASE_STONE,
+    # what lights stellagmite, as upstream (its saltpeter matchbox isn't ported)
+    "item/starlight/stellagmite_igniters": ["minecraft:flint_and_steel", "minecraft:fire_charge", "minecraft:blaze_rod", "minecraft:blaze_powder",
+                                            "thermal_springstone_ingot"],
 }
 for _w in ("northland", "scarlet", "torreya", "banyin"):
     for _kind in ("block", "item"):
@@ -324,7 +331,7 @@ RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat", "campfire")
 # and every upstream recipe that makes or is made from these, if all it needs is ported (so their gear, Powers', is left out)
 RECIPE_LENIENT = ("grimstone", "voidstone", "nebulaite", "eternal_ice", "haze_ice", "reinforced_ice", "starcore", "deepsilver",
                   "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_", "lunaris_cactus", "crystal_moss",
-                  "starlight_crystal_lantern", "torreya_tile", "nightfall_mud", "springstone", "bouldershroom")
+                  "starlight_crystal_lantern", "torreya_tile", "nightfall_mud", "springstone", "bouldershroom", "stellagmite")
 
 
 def up(*parts):
@@ -1321,11 +1328,14 @@ UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_pa
 CAVE_FEATURES = ("waterside_vegetation", "cave_moss", "cave_moss_vein", "cave_moss_patch", "cave_vine", "hanging_fantagrass")
 # (part 11: the hot springs and the huge bouldershrooms, likewise)
 CAVE_FEATURES += ("hot_spring", "bouldershroom")
+# (part 12: the stellagmites, and the fallen logs of the forests and the swamp)
+CAVE_FEATURES += ("stellagmite", "fallen_lunar_log", "fallen_northland_log", "fallen_scarlet_log", "fallen_banyin_log")
 UPSTREAM_FEATURES.update({f: f for f in CAVE_FEATURES})
 # upstream's own feature types and what they are here (those with no settings)
 OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow",
              "eternal_starlight:dead_lunar_tree": "starlight/dead_lunar_tree", "eternal_starlight:starlight_crystal": "starlight/starlight_crystal",
-             "eternal_starlight:swamp_water": "starlight/swamp_water", "eternal_starlight:bouldershroom": "starlight/bouldershroom"}
+             "eternal_starlight:swamp_water": "starlight/swamp_water", "eternal_starlight:bouldershroom": "starlight/bouldershroom",
+             "eternal_starlight:stellagmite": "starlight/stellagmite"}
 # upstream's tags and what they are here
 TAG_NAMES = {"eternal_starlight:base_stone_starlight": k("starlight/base_stone")}
 
@@ -1463,6 +1473,16 @@ def feature(c):
         return {"type": c["type"], "allowed_placement": predicate(cfg["allowed_placement"]), "direction": cfg["direction"],
                 "prioritize_tip": cfg["prioritize_tip"],
                 "layers": [{"height": l["height"], "provider": state_provider(l["provider"])} for l in cfg["layers"]]}, []
+    if c["type"] == "eternal_starlight:fallen_log":
+        # upstream's fallen log is a backport of vanilla's fallen tree; its "log top" decorator is vanilla's attached to logs
+        def decorator(d):
+            if d["type"] == "eternal_starlight:log_top":
+                return {"type": "minecraft:attached_to_logs", "block_provider": state_provider(d["decoration"]),
+                        "directions": d["directions"], "probability": d["probability"]}
+            return d
+        return {"type": "minecraft:fallen_tree", "trunk_provider": state_provider(cfg["trunk_provider"]), "log_length": cfg["log_length"],
+                "stump_decorators": [decorator(d) for d in cfg["stump_decorators"]],
+                "log_decorators": [decorator(d) for d in cfg["log_decorators"]]}, []
     if c["type"] == "eternal_starlight:lake":
         # upstream's lake is vanilla's, with its rim's stone picked block by block; vanilla's picks it once a lake
         return {"type": "minecraft:lake", "barrier": state_provider(cfg["barrier"]), "fluid": state_provider(cfg["fluid"]),

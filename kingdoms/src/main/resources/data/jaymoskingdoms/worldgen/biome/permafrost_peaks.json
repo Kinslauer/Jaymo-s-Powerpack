@@ -32,7 +32,9 @@
     "foliage_color": "#4f4893"
   },
   "features": [
-    [],
+    [
+      "jaymoskingdoms:starlight/fallen_northland_log"
+    ],
     [
       "jaymoskingdoms:starlight/hot_spring"
     ],
@@ -57,6 +59,7 @@
       "jaymoskingdoms:starlight/lower_starcore_ore"
     ],
     [
+      "jaymoskingdoms:starlight/stellagmite",
       "jaymoskingdoms:starlight/glacite",
       "jaymoskingdoms:starlight/ashen_snow"
     ],

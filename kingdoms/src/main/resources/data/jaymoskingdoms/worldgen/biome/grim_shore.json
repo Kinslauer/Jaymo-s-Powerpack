@@ -58,7 +58,9 @@
       "jaymoskingdoms:starlight/upper_starcore_ore",
       "jaymoskingdoms:starlight/lower_starcore_ore"
     ],
-    [],
+    [
+      "jaymoskingdoms:starlight/stellagmite"
+    ],
     [],
     [
       "jaymoskingdoms:starlight/waterside_vegetation",

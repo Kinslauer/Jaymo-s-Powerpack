@@ -52,6 +52,7 @@ import org.joml.Vector3f;
  * <li>{@code starlight/pillar} ({@link Pillar}): the monoliths of the scrubland and the mushroom isles.</li>
  * <li>{@code starlight/swamp_water} ({@link SwampWater}): the Dark Swamp's pools, sunk one block into its ground.</li>
  * <li>{@code starlight/bouldershroom} ({@link Bouldershroom}): a huge bouldershroom grown out from a cave's rock.</li>
+ * <li>{@code starlight/stellagmite} ({@link Stellagmite}): a leaning spire of stellagmite, molten at its heart.</li>
  * </ul>
  */
 public final class StarlightFeatures {
@@ -69,6 +70,7 @@ public final class StarlightFeatures {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/pillar"), Pillar.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/swamp_water"), SwampWater.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/bouldershroom"), Bouldershroom.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/stellagmite"), Stellagmite.CODEC);
 	}
 
 	/**
@@ -150,6 +152,58 @@ public final class StarlightFeatures {
 				}
 			}
 			return !faces.isEmpty() && BouldershroomBlock.grow(level, random, origin, faces.get(random.nextInt(faces.size())));
+		}
+	}
+
+	/**
+	 * Upstream's stellagmite: a cone 1.5 to 2.5 blocks wide at its foot and 10 to 13 tall, leaning up to 20 degrees at any
+	 * heading, of stellagmite over air, plants and the Starlight's stone; molten stellagmite at its core (and now and then
+	 * elsewhere).
+	 */
+	public record Stellagmite() implements Feature {
+		public static final MapCodec<Stellagmite> CODEC = MapCodec.unit(Stellagmite::new);
+		/** The cone's size, lean, how deep its molten core runs (of 1, foot's edge to tip) and how often molten shows elsewhere. */
+		static final float RADIUS = 1.5F, HEIGHT = 10.0F, HEIGHT_SPREAD = 3.0F, CORE = 0.8F, SPECKS = 0.15F;
+		static final int LEAN = 20, HEADINGS = 360;
+
+		@Override
+		public MapCodec<Stellagmite> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			float radius = RADIUS + random.nextFloat(), height = HEIGHT + random.nextFloat() * HEIGHT_SPREAD;
+			Quaternionf turn = new Quaternionf().rotateX((random.nextInt(2 * LEAN) - LEAN) * Mth.DEG_TO_RAD)
+				.rotateY(random.nextInt(HEADINGS) * Mth.DEG_TO_RAD);
+			Block cool = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id("stellagmite"));
+			Block molten = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id("molten_stellagmite"));
+			int reach = Mth.ceil(Math.max(radius, height));
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			for (int x = -reach; x <= reach; x++) {
+				for (int y = -reach; y <= reach; y++) {
+					for (int z = -reach; z <= reach; z++) {
+						Vector3f p = new Vector3f(x, y, z).rotate(turn);
+						if (p.y < 0 || p.y > height) {
+							continue;
+						}
+						float across = Mth.sqrt(p.x * p.x + p.z * p.z);
+						if (across > radius * (1.0F - p.y / height)) {
+							continue;
+						}
+						// upstream's value: 0 at the foot's centre, 1 at the cone's skin
+						float value = (radius / height * p.y + across) / radius;
+						if (value >= 1.0F) {
+							continue;
+						}
+						at.setWithOffset(origin, x, y, z);
+						if (!level.isOutsideBuildHeight(at)) {
+							setIfFree(level, at, (value <= CORE || random.nextFloat() <= SPECKS ? molten : cool).defaultBlockState(), true);
+						}
+					}
+				}
+			}
+			return true;
 		}
 	}
 
