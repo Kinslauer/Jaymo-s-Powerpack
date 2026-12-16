@@ -406,6 +406,8 @@ public final class Carry {
 		double throwShare = 1.0;
 		/** A heave out of a drag ({@link Let#HEAVE}): the speed it goes with (b/t). */
 		Vec3 heaveSpeed = Vec3.ZERO;
+		/** (Andy 2026-12-16) A child snatched with the F grab ({@link #snatch}): over the shoulder, never thrown, dropped when you're hit. */
+		boolean snatched;
 
 		Entry(UUID carrier, Entity carried, int hold, boolean flying, Vec3 at, boolean gravityOnly, boolean windOnly) {
 			this.carrier = carrier;
@@ -442,6 +444,8 @@ public final class Carry {
 	 * can't jump out of your arms: they fight the ropes instead.
 	 */
 	public static final List<java.util.function.Predicate<Entity>> BOUND_CHECKS = new ArrayList<>();
+	/** (Andy 2026-12-16) Told of every child snatched with the F grab ({@link #snatch}): Kingdoms' cry and crime. */
+	public static final List<BiConsumer<ServerPlayer, Entity>> SNATCHED_LISTENERS = new ArrayList<>();
 
 	/**
 	 * Andy (2026-11-29, a hogtied player lifted): "you should be able to cut them out, it should activate as soon as you lift
@@ -597,6 +601,12 @@ public final class Carry {
 		UseBlockCallback.EVENT.register(Carry::onUseBlock);
 		UseItemCallback.EVENT.register((player, level, hand) -> isCarried(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !isCarried(player));
+		// (Andy 2026-12-16) hit while carrying off a child: they wriggle free
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof ServerPlayer carrier && taken > 0.0F && !blocked) {
+				snatchHit(carrier);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Carry::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> clear());
 		CarryBlock.init();
@@ -1530,6 +1540,48 @@ public final class Carry {
 	 * hand as a fish is ({@link #PART}'s hand, {@link TailHold}).
 	 */
 	static void pickUp(ServerPlayer carrier, Entity target, boolean byTail) {
+		pickUp(carrier, target, byTail, false);
+	}
+
+	/**
+	 * (Andy 2026-12-16: "you should be able to grab children too, and the animation should be different and how you see enemy
+	 * kingdoms or illagers kidnap children") A child villager taken with the F grab ({@code Seize}): slung over your shoulder
+	 * ({@link #FIREMAN}), kicking and beating at your back ({@code CarryPose}). Only carried: no throw; set down with a held
+	 * right-click on the ground as any person is; a blow that lands on you makes you let go ({@link #snatchHit}), and the
+	 * child gets away. Kingdoms hears of it through {@link #SNATCHED_LISTENERS} (the cry, the crime). False if it can't be.
+	 */
+	public static boolean snatch(ServerPlayer carrier, LivingEntity child) {
+		if (!child.isAlive() || !child.isBaby() || !isVillager(child) || isCarried(child) || isCarrying(carrier) || isCarried(carrier)
+			|| child.isPassenger() || child.isVehicle() || tooBig(child)) {
+			return false;
+		}
+		pickUp(carrier, child, false, true);
+		for (BiConsumer<ServerPlayer, Entity> listener : SNATCHED_LISTENERS) {
+			try {
+				listener.accept(carrier, child);
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.warn("A snatched listener failed for {}", child, e);
+			}
+		}
+		return true;
+	}
+
+	/** Whether {@code entity} is a child snatched with the F grab and carried off now ({@link #snatch}). */
+	public static boolean snatched(Entity entity) {
+		Player carrier = carrierOf(entity);
+		Entry entry = carrier == null ? null : CARRIES.get(carrier.getUUID());
+		return entry != null && entry.snatched && entry.carried == entity;
+	}
+
+	/** (Andy 2026-12-16, "only if you're hit") A blow lands on {@code carrier}: a child they snatched wriggles free and runs. */
+	private static void snatchHit(ServerPlayer carrier) {
+		Entry entry = CARRIES.get(carrier.getUUID());
+		if (entry != null && entry.snatched) {
+			end(carrier, entry, Let.ESCAPE);
+		}
+	}
+
+	private static void pickUp(ServerPlayer carrier, Entity target, boolean byTail, boolean snatched) {
 		boolean flying = flying(carrier);
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
@@ -1538,13 +1590,14 @@ public final class Carry {
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
 		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
 		// from the right hand, as a head or a limb does
-		int hold = part || byTail ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		int hold = snatched ? FIREMAN : part || byTail ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
-		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
+		boolean outside = !snatched && !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
 			outside && windCarries(carrier, target));
 		entry.webOnly = outside && !windCarries(carrier, target) && webCarries(carrier, target);
 		entry.since = carrier.level().getGameTime();
+		entry.snatched = snatched;
 		CARRIES.put(carrier.getUUID(), entry);
 		carrier.setAttached(CARRYING, new Carrying(target.getId(), hold));
 		target.setAttached(CARRIED_BY, carrier.getId());
@@ -1589,6 +1642,10 @@ public final class Carry {
 	private static void release(ServerPlayer carrier, boolean toss) {
 		Entry entry = CARRIES.get(carrier.getUUID());
 		if (entry == null) {
+			return;
+		}
+		if (toss && entry.snatched) {
+			// (Andy 2026-12-16) a snatched child is only carried: never thrown
 			return;
 		}
 		if (toss && entry.hold != DRAG) {

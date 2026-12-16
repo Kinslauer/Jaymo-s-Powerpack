@@ -4407,6 +4407,53 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- a flier's own flight: Powers' core/brawl Brawl.canFly / flyOver ----------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle brawlCanFly, brawlFlyOver;
+	private static boolean lookedForFlight;
+
+	private static void lookForFlight() {
+		if (lookedForFlight) {
+			return;
+		}
+		lookedForFlight = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		var lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			Class<?> brawl = Class.forName("com.jaymospowers.core.brawl.Brawl");
+			Class<?> mob = net.minecraft.world.entity.Mob.class;
+			brawlCanFly = lookup.findStatic(brawl, "canFly", java.lang.invoke.MethodType.methodType(boolean.class, mob));
+			brawlFlyOver = lookup.findStatic(brawl, "flyOver",
+				java.lang.invoke.MethodType.methodType(boolean.class, mob, net.minecraft.world.phys.Vec3.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			brawlCanFly = null;
+			brawlFlyOver = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Brawl.flyOver (older Powers?)", e);
+		}
+	}
+
+	/** Whether {@code mob} flies by its own power (a gifted villager whose power flies); false without Powers. */
+	public static boolean canFly(net.minecraft.world.entity.Mob mob) {
+		lookForFlight();
+		try {
+			return brawlCanFly != null && (boolean)brawlCanFly.invoke(mob);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	/** {@code mob} flies to {@code spot} and hovers there for {@code hold} ticks (Powers' Brawl.flyOver); false if it can't. */
+	public static boolean flyOver(net.minecraft.world.entity.Mob mob, net.minecraft.world.phys.Vec3 spot, int hold) {
+		lookForFlight();
+		try {
+			return brawlFlyOver != null && (boolean)brawlFlyOver.invoke(mob, spot, hold);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
 	// ---- (0.7.218) gifted villagers: Powers' core/gifted (a villager's power and its moves) ------------------------------
 
 	/** How a gifted villager fights (Powers' {@code Gifted.BOLD}...). */

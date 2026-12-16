@@ -1782,6 +1782,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SmelteryWork.register();
 		BellRunner.register();
 		KidnapRaids.register();
+		ChildSnatching.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)
 		Handshakes.registerGreetings();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

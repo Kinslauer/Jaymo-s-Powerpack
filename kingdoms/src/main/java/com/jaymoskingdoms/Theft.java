@@ -182,7 +182,9 @@ public final class Theft {
 		 * Something slipped into a downed or tied person's pockets where its people see (Andy's pick x4, 2026-12-16): cried out
 		 * like a theft, and finding it on them clears nobody ({@link StolenGoods#seenPlanted}).
 		 */
-		PLANTING(Weight.MEDIUM, "planting");
+		PLANTING(Weight.MEDIUM, "planting"),
+		/** A child carried off over a player's shoulder where its people hear it cry ({@link ChildSnatching}, Andy 2026-12-16). */
+		KIDNAP(Weight.HEAVY, "kidnap");
 
 		final Weight weight;
 		final String cry;

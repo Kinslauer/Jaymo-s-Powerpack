@@ -165,6 +165,8 @@ public final class Brawl {
 		long groundedSince = -1L;
 		@Nullable LivingEntity foe;
 		@Nullable Entity goal;
+		/** A place to fly to (and hover at) instead of {@link #goal}: {@link #flyOver}. */
+		@Nullable Vec3 spot;
 		long travelUntil;
 		boolean engaged;
 		long drivenUntil;
@@ -294,8 +296,54 @@ public final class Brawl {
 			mob.syncVelocity = true;
 		}
 		s.goal = target;
+		s.spot = null;
 		s.travelUntil = now + TRAVEL_HOLD;
 		return false;
+	}
+
+	/**
+	 * Flies {@code mob} to {@code spot} (a point in the air, kept as given: no cruise rise) and hovers there, for
+	 * {@code hold} ticks from this call; call it again before then to go on (a new spot, or the same). Then it lands, as
+	 * {@link #flyTo}'s trips do. For a flier sweeping an area from above (a search). False if it can't take off just now
+	 * (in water, riding, or fighting in the air already).
+	 */
+	public static boolean flyOver(Mob mob, Vec3 spot, int hold) {
+		if (!(mob.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		State s = STATES.get(mob);
+		long now = level.getGameTime();
+		if (s == null) {
+			s = new State();
+			if (mob instanceof PathfinderMob p && Gifted.of(p) != null) {
+				s.profile = Profile.gifted(0.0F, p);
+			}
+			STATES.put(mob, s);
+		}
+		if (s.mode == Mode.COMBAT) {
+			return false;
+		}
+		s.seen = now;
+		if (s.mode != Mode.TRAVEL) {
+			if (mob.isInWater() || mob.isPassenger()) {
+				return false;
+			}
+			s.mode = Mode.TRAVEL;
+			s.last = null;
+			mob.setNoGravity(true);
+			mob.getNavigation().stop();
+			mob.setDeltaMovement(mob.getDeltaMovement().add(0.0, TRAVEL_CLIMB, 0.0));
+			mob.syncVelocity = true;
+		}
+		s.goal = null;
+		s.spot = spot;
+		s.travelUntil = now + hold;
+		return true;
+	}
+
+	/** Whether {@code mob} can fly by its own power, fighting or not: a gifted villager whose power flies. */
+	public static boolean canFly(Mob mob) {
+		return mob instanceof PathfinderMob p && Gifted.of(p) != null && Profile.gifted(0.0F, p).flies();
 	}
 
 	/** Whether the brain has {@code mob} in the air just now. */
@@ -461,6 +509,7 @@ public final class Brawl {
 		boolean wasFlying = s.mode != Mode.NONE;
 		s.mode = Mode.NONE;
 		s.goal = null;
+		s.spot = null;
 		s.last = null;
 		s.groundedSince = -1L;
 		if (wasFlying) {
@@ -604,7 +653,19 @@ public final class Brawl {
 		Vec3 want;
 		double speed;
 		double cap;
-		if (s.mode == Mode.TRAVEL) {
+		if (s.mode == Mode.TRAVEL && s.spot != null) {
+			if (now > s.travelUntil) {
+				land(mob, s);
+				return;
+			}
+			Vec3 to = s.spot.subtract(at);
+			double distance = to.length();
+			// (there: hover, with a little bob)
+			want = distance <= ARRIVE ? new Vec3(0.0, Math.sin(now * 0.1) * ORBIT_BOB, 0.0) : to;
+			speed = Math.min(TRAVEL_SPEED, 0.12 + distance * 0.03);
+			cap = TRAVEL_CLIMB;
+			face(mob, to);
+		} else if (s.mode == Mode.TRAVEL) {
 			Entity goal = s.goal;
 			if (goal == null || !goal.isAlive() || goal.isRemoved() || goal.level() != mob.level() || now > s.travelUntil) {
 				land(mob, s);
