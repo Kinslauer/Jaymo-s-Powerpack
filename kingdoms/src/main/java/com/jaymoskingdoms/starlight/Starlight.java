@@ -122,7 +122,7 @@ public final class Starlight {
 	/** The lunar tree a sapling grows (written by the gen script). */
 	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet"),
 		TORREYA_TREE = tree("torreya"), BANYIN_TREE = tree("banyin"), BANYIN_HUGE_TREE = tree("banyin_huge"),
-		HUGE_GLOWING_MUSHROOM = tree("huge_glowing_mushroom");
+		HUGE_GLOWING_MUSHROOM = tree("huge_glowing_mushroom"), HUGE_SHINING_MUSHROOM = tree("huge_shining_mushroom");
 	/** Ticks a wooden button stays pressed, and how hard doors and trapdoors are, as vanilla's oak. */
 	static final int BUTTON_TICKS = 30;
 	static final float DOOR_HARDNESS = 3.0F;
@@ -135,7 +135,7 @@ public final class Starlight {
 	public static Block SCARLET_LOG, SCARLET_PLANKS, SCARLET_LEAVES, SCARLET_SAPLING;
 	public static Block TORREYA_LOG, TORREYA_PLANKS, TORREYA_LEAVES, TORREYA_SAPLING;
 	public static Block BANYIN_LOG, BANYIN_PLANKS, BANYIN_LEAVES, BANYIN_SAPLING, NIGHTFALL_MUD, PACKED_NIGHTFALL_MUD, FANTASY_GRASS_BLOCK;
-	public static Block MOONLIGHT_LILY_PAD, STARLIT_LILY_PAD, MOONLIGHT_DUCKWEED, GLOWING_MUSHROOM, PUNGENCY_FRUIT_VINES;
+	public static Block MOONLIGHT_LILY_PAD, STARLIT_LILY_PAD, MOONLIGHT_DUCKWEED, GLOWING_MUSHROOM, SHINING_MUSHROOM, PUNGENCY_FRUIT_VINES;
 	/** The swamp's crop: pungency fruit, its seeds and the stew made of it. */
 	public static Item PUNGENCY_FRUIT, PUNGENCY_FRUIT_SEEDS, PUNGENCY_STEW;
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
@@ -300,7 +300,7 @@ public final class Starlight {
 			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
 			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling", "dead_lunar_bush", "desert_amethysia",
 			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur", "torreya_sapling", "amaramber_grass",
-			"banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fantafern", "glowing_mushroom")) {
+			"banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fantafern", "glowing_mushroom", "shining_mushroom")) {
 			Block plant = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id(potted));
 			Registry.register(BuiltInRegistries.BLOCK, key("potted_" + potted), new FlowerPotBlock(plant,
 				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).setId(key("potted_" + potted))));
@@ -566,6 +566,12 @@ public final class Starlight {
 		block("glowing_mushroom_block", HugeMushroomBlock::new, copy(Blocks.RED_MUSHROOM_BLOCK, MapColor.COLOR_BLUE).lightLevel(state -> FULL_LIGHT),
 			NATURE);
 		block("glowing_mushroom_stem", HugeMushroomBlock::new, copy(Blocks.MUSHROOM_STEM, MapColor.COLOR_BLUE), NATURE);
+		// the Lucent Mycelium Isle's red shining mushrooms, which grow huge with bone meal too
+		SHINING_MUSHROOM = block("shining_mushroom", p -> new MushroomBlock(HUGE_SHINING_MUSHROOM, p) {
+		}, copy(Blocks.RED_MUSHROOM, MapColor.TERRACOTTA_RED).lightLevel(state -> FULL_LIGHT), NATURE);
+		block("shining_mushroom_block", HugeMushroomBlock::new, copy(Blocks.RED_MUSHROOM_BLOCK, MapColor.TERRACOTTA_RED)
+			.lightLevel(state -> FULL_LIGHT), NATURE);
+		block("shining_mushroom_stem", HugeMushroomBlock::new, copy(Blocks.MUSHROOM_STEM, MapColor.TERRACOTTA_RED), NATURE);
 
 		MOONLIGHT_LILY_PAD = block("moonlight_lily_pad", StarlightLilyPadBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LILY_PAD), NATURE,
 			PlaceOnWaterBlockItem::new);

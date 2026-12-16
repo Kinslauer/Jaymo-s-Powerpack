@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:glowing_mushroom",
+        "weight": 20
+      },
+      {
+        "data": "jaymoskingdoms:shining_mushroom",
+        "weight": 20
+      },
+      {
+        "data": "minecraft:brown_mushroom",
+        "weight": 9
+      },
+      {
+        "data": "minecraft:red_mushroom",
+        "weight": 9
+      },
+      {
+        "data": "jaymoskingdoms:mauve_fern",
+        "weight": 7
+      },
+      {
+        "data": "jaymoskingdoms:conebloom",
+        "weight": 5
+      },
+      {
+        "data": "jaymoskingdoms:gladespike",
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:tall_gladespike",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

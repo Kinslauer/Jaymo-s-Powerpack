@@ -236,6 +236,15 @@ for _p in ("banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fanta
     POTTED.append(_p)
     BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
     NO_ITEM.add("potted_" + _p)
+# ---- the Lucent Mycelium Isle (part 9) ----------------------------------------------------------------------------
+BLOCKS.update({
+    "shining_mushroom": ("self", None, []),
+    "shining_mushroom_block": (("mushroom_block", "shining_mushroom"), "axe", []),
+    "shining_mushroom_stem": ("silk_only", "axe", []),
+    "potted_shining_mushroom": (("pot", "shining_mushroom"), None, ["block/flower_pots"]),
+})
+POTTED.append("shining_mushroom")
+NO_ITEM.add("potted_shining_mushroom")
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -711,6 +720,8 @@ PORTED = {
                           "starlight/plains_vegetation"],
     "torreya_forest": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/torreya_forest_vegetation",
                        "starlight/torreya_forest"],
+    "lucent_mycelium_isle": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/mushroom_forest",
+                             "starlight/mushroom_vegetation"],
     "dark_swamp": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/swamp_forest", "starlight/swamp_vegetation",
                    "starlight/water_surface_plant", "starlight/underground_swamp_vegetation"],
     "crystallized_desert": ["starlight/desert_vegetation", "starlight/dead_lunar_tree", "starlight/lunaris_cactus",
@@ -734,6 +745,7 @@ OWN_FEATURES = {
     "starlight_permafrost_forest": {7: ["glacite", "ashen_snow"]},
     "permafrost_peaks": {7: ["glacite", "ashen_snow"]},
     "glimmer_scrubland": {2: ["lush_monolith"]},
+    "lucent_mycelium_isle": {2: ["monolith"]},
     "crystallized_desert": {2: ["starlight_crystal_surface"], 7: ["starlight_crystal"]},
     # the swamp's pools, and its malarite and glowing mud (upstream's hot springs come with springstone, its fallen logs with
     # the other fallen logs)
@@ -744,7 +756,6 @@ STEPS = {"raw_generation": 0, "lakes": 1, "local_modifications": 2, "underground
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
 STAND_IN = {
-    "lucent_mycelium_isle": "umbral_plains",
     "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
     "solaris_isles": "starlit_sea", "starlit_sky": "starlit_sea",
 }
@@ -1105,9 +1116,14 @@ def trees():
         return {"type": "minecraft:random_selector", "default": {"feature": k(default), "placement": [sapling]},
                 "features": [{"chance": c, "feature": {"feature": k(f), "placement": [sapling]}} for f, c in chances]}
     write(os.path.join(wg, "feature", "starlight", "starlight_forest_trees.json"), pick("starlight/lunar", ("starlight/lunar_huge", 0.85)))
-    # the dense forest's trees wear coloured leaves (upstream mixes in huge glowing mushrooms, which come with the mushrooms)
-    write(os.path.join(wg, "feature", "starlight", "dense_forest_trees.json"),
+    # the dense forest's trees wear coloured leaves, with now and then a huge glowing or (rarely) shining mushroom among them,
+    # as upstream
+    write(os.path.join(wg, "feature", "starlight", "dense_forest_lunar.json"),
           pick("starlight/lunar", ("starlight/lunar_cyan", 0.4), ("starlight/lunar_purple", 0.5)))
+    write(os.path.join(wg, "feature", "starlight", "dense_forest_trees.json"), {
+        "type": "minecraft:random_selector", "default": {"feature": k("starlight/dense_forest_lunar"), "placement": []},
+        "features": [{"chance": 0.1, "feature": {"feature": k("starlight/huge_glowing_mushroom"), "placement": []}},
+                     {"chance": 0.01, "feature": {"feature": k("starlight/huge_shining_mushroom"), "placement": []}}]})
 
     def tree(name, trunk, foliage, leaves_id, log_id):
         write(os.path.join(wg, "feature", "starlight", name + ".json"), {
@@ -1144,6 +1160,16 @@ def trees():
         "type": "minecraft:huge_red_mushroom", "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:dirt"},
         "cap_provider": {"id": k("glowing_mushroom_block"), "properties": faces("true", "false")},
         "stem_provider": {"id": k("glowing_mushroom_stem"), "properties": faces("false", "false")}, "foliage_radius": 3})
+    # upstream's huge shining mushroom has its own cap; here vanilla's flat brown mushroom shape in shining mushroom blocks
+    write(os.path.join(wg, "feature", "starlight", "huge_shining_mushroom.json"), {
+        "type": "minecraft:huge_brown_mushroom", "can_place_on": {"type": "minecraft:matching_block_tag", "tag": "minecraft:dirt"},
+        "cap_provider": {"id": k("shining_mushroom_block"), "properties": faces("true", "false")},
+        "stem_provider": {"id": k("shining_mushroom_stem"), "properties": faces("false", "false")}, "foliage_radius": 3})
+    # the mushroom isle's: huge glowing and shining mushrooms, as upstream
+    write(os.path.join(wg, "feature", "starlight", "mushroom_forest.json"), {
+        "type": "minecraft:random_selector", "default": {"feature": k("starlight/huge_glowing_mushroom"), "placement": []},
+        "features": [{"chance": 0.6, "feature": {"feature": k("starlight/huge_glowing_mushroom"), "placement": []}},
+                     {"chance": 0.4, "feature": {"feature": k("starlight/huge_shining_mushroom"), "placement": []}}]})
     # the swamp's: banyins, big and small, and now and then a huge glowing mushroom, as upstream
     write(os.path.join(wg, "feature", "starlight", "swamp_forest.json"), {
         "type": "minecraft:random_selector", "default": {"feature": k("starlight/banyin"), "placement": [sapling]},
@@ -1177,6 +1203,7 @@ def trees():
     placed["torreya_forest"] = ("starlight/torreya_forest", [count((8, 9), (9, 1))] + on_ground)
     placed["scrubland_forest"] = ("starlight/scrubland_forest", [count((1, 9), (6, 1))] + on_ground)
     placed["swamp_forest"] = ("starlight/swamp_forest", [count((4, 9), (5, 1))] + on_ground)
+    placed["mushroom_forest"] = ("starlight/mushroom_forest", [count((1, 19), (4, 1))] + on_ground)
     write(os.path.join(wg, "feature", "starlight", "permafrost_forest_trees.json"),
           pick("starlight/northland", ("starlight/northland", 0.25)))
     for name, (feature, placement) in placed.items():
@@ -1237,6 +1264,8 @@ UPSTREAM_FEATURES["torreya_forest_vegetation"] = "torreya_forest_vegetation"
 UPSTREAM_FEATURES.update({"upper_malarite_ore": "malarite_ore", "lower_malarite_ore": "malarite_ore",
                           "glowing_nightfall_mud_ore": "glowing_nightfall_mud_ore"})
 UPSTREAM_FEATURES.update({f: f for f in ("swamp_vegetation", "water_surface_plant", "underground_swamp_vegetation", "swamp_water")})
+# (part 9: the mushroom isle's)
+UPSTREAM_FEATURES.update({f: f for f in ("mushroom_vegetation", "monolith")})
 UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_patch", "blue_crystal_moss_patch_ceiling": "blue_crystal_moss_patch",
                           "starlight_crystal_surface": "starlight_crystal"})
 # upstream's own feature types and what they are here (those with no settings)

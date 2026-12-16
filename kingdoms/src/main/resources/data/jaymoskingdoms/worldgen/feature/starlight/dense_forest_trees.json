@@ -1,46 +1,22 @@
 {
   "type": "minecraft:random_selector",
   "default": {
-    "feature": "jaymoskingdoms:starlight/lunar",
-    "placement": [
-      {
-        "type": "minecraft:block_predicate_filter",
-        "predicate": {
-          "type": "minecraft:would_survive",
-          "state": "jaymoskingdoms:lunar_sapling"
-        }
-      }
-    ]
+    "feature": "jaymoskingdoms:starlight/dense_forest_lunar",
+    "placement": []
   },
   "features": [
     {
-      "chance": 0.4,
+      "chance": 0.1,
       "feature": {
-        "feature": "jaymoskingdoms:starlight/lunar_cyan",
-        "placement": [
-          {
-            "type": "minecraft:block_predicate_filter",
-            "predicate": {
-              "type": "minecraft:would_survive",
-              "state": "jaymoskingdoms:lunar_sapling"
-            }
-          }
-        ]
+        "feature": "jaymoskingdoms:starlight/huge_glowing_mushroom",
+        "placement": []
       }
     },
     {
-      "chance": 0.5,
+      "chance": 0.01,
       "feature": {
-        "feature": "jaymoskingdoms:starlight/lunar_purple",
-        "placement": [
-          {
-            "type": "minecraft:block_predicate_filter",
-            "predicate": {
-              "type": "minecraft:would_survive",
-              "state": "jaymoskingdoms:lunar_sapling"
-            }
-          }
-        ]
+        "feature": "jaymoskingdoms:starlight/huge_shining_mushroom",
+        "placement": []
       }
     }
   ]
