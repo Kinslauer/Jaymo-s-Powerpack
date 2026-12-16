@@ -56,8 +56,11 @@ final class KeyConflicts {
 	 * off B, where our keys already sit (unbound, Controls can set it again).
 	 * v20: Andy (2026-12-11): "F outside combat mode should always swap hands". Vanilla's swap-hands, unbound by v15, goes
 	 * back on F beside the guard key; {@code GuardKeyClient} spends its presses in combat mode, where F is the guard's.
+	 * v21: Andy (2026-12-16) put the new Wheel pick key ({@code MeditateClient}) on Left Ctrl and chose that the moves
+	 * reading the sprint key work while you're running instead ({@code Running}). The game's sprint comes off Left Ctrl
+	 * on to Right Ctrl, so toggle sprint still has a key; a double tap of W sprints as ever.
 	 */
-	private static final String MARKER = "jaymospowers-keys-v20";
+	private static final String MARKER = "jaymospowers-keys-v21";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -94,7 +97,8 @@ final class KeyConflicts {
 		Map.entry("key.jaymospowers.web_clap", new Move("key.keyboard.f6", "key.keyboard.unknown")),
 		Map.entry("key.scholar.import_book", new Move("key.keyboard.f6", "key.keyboard.unknown")),
 		Map.entry("key.jaymospowers.toolbelt", new Move("key.keyboard.caps.lock", "key.keyboard.tab")),
-		Map.entry("key.playerlist", new Move("key.keyboard.tab", "key.keyboard.unknown")));
+		Map.entry("key.playerlist", new Move("key.keyboard.tab", "key.keyboard.unknown")),
+		Map.entry("key.sprint", new Move("key.keyboard.left.control", "key.keyboard.right.control")));
 
 	/**
 	 * Bump to set JEI's hover keys again. v1 (0.11.15): showRecipe had come unbound in Andy's profile. v2 (0.11.31):

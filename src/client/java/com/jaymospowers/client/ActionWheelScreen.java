@@ -716,7 +716,7 @@ public final class ActionWheelScreen extends Screen {
 			Component what = line == null ? Component.empty() : line.text();
 			String say = ReadyMove.unbound() ? "key.unbound" : ReadyMove.readied() == slot - KEY_BASE ? "key.readied" : "key.desc";
 			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what,
-				MeditateClient.sitKey().getTranslatedKeyMessage());
+				MeditateClient.pickKey().getTranslatedKeyMessage());
 		}
 		String desc = slot == COMBAT && FightingClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
@@ -1009,13 +1009,8 @@ public final class ActionWheelScreen extends Screen {
 		if (keySlot(slot)) {
 			// (Andy, 2026-12-08: "ready it for a key") the Use readied move key works as this key from now on
 			ReadyMove.ready(slot - KEY_BASE);
-			Component name = slotName(player, slot);
-			Component bracket = MeditateClient.sitKey().getTranslatedKeyMessage();
-			// (Andy, 2026-12-13) ] works it now, holds and Sneak too ({@link MeditateClient}); Sneak + double ] for the wheel
-			player.sendOverlayMessage(ReadyMove.unbound()
-				? Component.translatable("message.jaymospowers.ready_move.unbound", name, bracket)
-				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName(), bracket));
-			MeditateClient.picked();
+			// (Andy, 2026-12-16) the Wheel pick key works it now, holds and Sneak too ({@link MeditateClient}): say so
+			told(player, slot);
 			// (Andy, 2026-12-10: a tap "should always get you the last action") a tap of ] uses this move too
 			if (slot != last()) {
 				last = slot;
@@ -1033,12 +1028,20 @@ public final class ActionWheelScreen extends Screen {
 		// a menu: ] opens it again next time, till a right click in it steps back out
 		setLastMenu(MENUS.contains(slot) ? slot : -1);
 		use(player, slot);
-		if (slot == CLASS_ABILITY && armed(player) == ARMED_CLASS) {
-			// (Andy, 2026-12-13: "have the game tell you to double tap to go back") how ] works now, and the way back
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ready_move.unbound", slotName(player, slot),
-				MeditateClient.sitKey().getTranslatedKeyMessage()));
-			MeditateClient.picked();
+		if (slot != EXEC_VIEW && !meditationSlot(slot)) {
+			told(player, slot);
 		}
+	}
+
+	/**
+	 * (Andy, 2026-12-16: "Yes, one line") Where a pick went: the Wheel pick key works it from now on ("Left Control: Sit").
+	 * Unbound, it says so and where to bind it.
+	 */
+	private void told(LocalPlayer player, int slot) {
+		KeyMapping pick = MeditateClient.pickKey();
+		player.sendOverlayMessage(pick.isUnbound()
+			? Component.translatable("message.jaymospowers.wheel_pick.unbound", slotName(player, slot))
+			: Component.translatable("message.jaymospowers.wheel_pick.on", pick.getTranslatedKeyMessage(), slotName(player, slot)));
 	}
 
 	@Override
@@ -1648,7 +1651,8 @@ public final class ActionWheelScreen extends Screen {
 			UiStyle.lineCentred(graphics, font, slotName(player, shown), cx, cy - 4, 2 * DEAD_ZONE + 20, ink(UiStyle.TEXT));
 		}
 		Component name = shown < 0 ? head : slotName(player, shown);
-		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint")
+		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint",
+				MeditateClient.pickKey().getTranslatedKeyMessage())
 			: slotText(player, shown);
 		Draught shownBrew = shown >= 0 ? draughtOf(shown) : null;
 		info(graphics, cx, cy + outer + 4, name, text, shownBrew != null && harms(player, shownBrew) ? HARM_RED : accent);

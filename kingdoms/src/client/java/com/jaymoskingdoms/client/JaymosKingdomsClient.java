@@ -429,6 +429,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// a click on the Sun (dazzling before Optics)
 		com.jaymoskingdoms.client.astronomy.SunMoonClient.register();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DarkNights::tick);
+		// (Andy, 2026-12-16) mounts and flight gallop on a double tap of W too: sprint is off Left Ctrl
+		Running.init();
 		// 0.7.5: bed rest and the timelapse night (the bed's darkness, the Sleep button)
 		RestClient.register();
 		CuddleClient.register();

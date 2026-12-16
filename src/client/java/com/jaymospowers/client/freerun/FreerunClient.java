@@ -973,7 +973,7 @@ public final class FreerunClient {
 		end(player);
 		cooldown = Slide.COOLDOWN;
 		// (Sneak broke the sprint: with the sprint key still down, the run goes on)
-		if (Minecraft.getInstance().options.keySprint.isDown() && player.input.keyPresses.forward()) {
+		if (com.jaymospowers.client.Running.held(Minecraft.getInstance()) && player.input.keyPresses.forward()) {
 			player.setSprinting(true);
 		}
 	}

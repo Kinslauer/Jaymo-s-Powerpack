@@ -50,7 +50,7 @@ final class MythicMountsClient {
 		if (surgeWait > 0) {
 			surgeWait--;
 		}
-		sprintWas = minecraft.options.keySprint.isDown();
+		sprintWas = com.jaymoskingdoms.client.Running.held(minecraft);
 		RandomSource random = level.getRandom();
 		for (AbstractHorse horse : level.getEntitiesOfClass(AbstractHorse.class, player.getBoundingBox().inflate(FLAME_RANGE),
 			h -> MythicMounts.is(h, Breed.NIGHTMARE))) {
@@ -72,7 +72,7 @@ final class MythicMountsClient {
 		}
 		double x = motion.x, z = motion.z;
 		// a pegasus's Wind Surge: sprint pressed in the air bursts it forward along the rider's look
-		boolean sprint = minecraft.options.keySprint.isDown();
+		boolean sprint = com.jaymoskingdoms.client.Running.held(minecraft);
 		if (horse instanceof com.jaymoskingdoms.equestrian.Pegasus && sprint && !sprintWas && !horse.onGround() && surging <= 0 && surgeWait <= 0
 			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymoskingdoms.equestrian.Pegasi.Surge.TYPE)) {
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymoskingdoms.equestrian.Pegasi.Surge());

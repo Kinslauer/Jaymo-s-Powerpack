@@ -63,6 +63,18 @@ public final class TakedownsClient {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping(KEY_NAME, InputConstants.UNKNOWN.getValue(), JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(TakedownsClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("takedowns_window"), TakedownsClient::draw);
+		// (Andy, 2026-12-16) while the hint names ], a press of it, tap or hold, opens the window (or closes it, as its own
+		// key does); not from the wheel, so the wheel's last pick and a tap of ] afterwards stay as they were
+		com.jaymospowers.client.WheelPrompts.register(minecraft -> {
+			if (key != null && !key.isUnbound()) {
+				return false;
+			}
+			if (showing()) {
+				close();
+				return true;
+			}
+			return open(minecraft, false);
+		});
 	}
 
 	/** Whether there is someone to take down just now (the ] wheel's slot, the hint line). */
