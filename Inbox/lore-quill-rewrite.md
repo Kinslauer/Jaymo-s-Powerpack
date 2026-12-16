@@ -5,7 +5,7 @@ from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
 claimed_by: 
 pr:
-blocked_reason: Waiting on Andy: lore_story.py runs on NVIDIA Nemotron, whose key is refused, and Quill's agent only does PR text passes. Blocked so the dispatcher stops firing Quill at it.
+blocked_reason: Not for Quill's agent: hermes/scripts/lore_story.py writes the pieces on Nemotron (restarted 2026-12-16 with a new NVIDIA key). Claude stitches Lore-story.md when all 96 are done.
 ---
 
 # Lore as a story: Quill retells the canon, one small piece per run
