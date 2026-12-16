@@ -1,5 +1,0 @@
-# demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick
-- **Where you wake** (`ZFighterStarts`): with Kingdoms, "Raised by a demon master" now starts in the Decaying Kingdom's hall nearest spawn (Andy: "the start in the nether with the demon master should be at the decaying kingdom"). Without one in reach, the Forbidden Castle's throne hall and then the demon village, as before.
-- **Gear**: iron helmet, chestplate, leggings and boots, a shield, 12 bread, 4 linen bandages, 3 healing potions, and the fire resistance potion. No gold, no diamond.
-- **His first words** (`ZFighterDemonHome.landedForTrials`): he sends you down the stair in the hall's floor to his trials (three lines for each way he raised you), and it goes in your journal under his name. Then he has you pick your weapon on his talk screen: the iron longsword, the iron war axe or the iron spear. Closed without picking, it stays on his talk screen ("Ask for your weapon") till you do; without the talk screen he hands you the longsword.
-- Built; not played.

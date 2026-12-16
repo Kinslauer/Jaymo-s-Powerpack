@@ -1,5 +1,0 @@
-# key clash window - rebind or unbind when a new move shares a key
-- **Key clash window**: when something you just gained (a power key unlocking, a suit, a heritage or class key) works on a key something else you use already sits on, a window opens at a calm moment (not hurt, not fighting, no screen open). Each move on that key has Rebind (press the new key; a key in use is named first, press it again to take it anyway) and Unbind; Keep both never asks about that pair again; Later or Esc puts it off. Once a session, a few seconds after joining a world, clashes you already have are offered.
-- Only keys that work for you now count: your power's keys once they answer, another power's never, suits and riding keys only while worn or riding, situational keys (leave limbo, skip cutscene, pod autopilot, gun laser, swallowed) never. Planned shares never ask: F guard with swap hands and Combo Clash, dodge with Combo Clash's dash, JEI keys. Other mods vouch for their keys through the object share `jaymospowers:key_live` / `jaymospowers:key_planned`.
-- `KeyClashes`, `KeyClashScreen`; keep-both pairs in `config/jaymospowers-key-clashes-keep.txt`.
-- Built in CI; not played.

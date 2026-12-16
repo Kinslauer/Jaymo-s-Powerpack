@@ -25866,3 +25866,17 @@ Kingdoms built and both tales passed validation. No in-game test.
 - **Fallen logs**: lunar, northland, scarlet and banyin logs lie fallen in their forests and the swamp, some with a stump hung with vines and mushrooms (or fantasy grass) growing on top.
 - From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`.
 - Built by the PR checks only; not played.
+
+## 0.21.17 (2026-12-16): the demon master takes the Decaying Kingdom's hall (#3449)
+
+- When Powers' demon master start puts his student in a Decaying Kingdom's hall, his trial chambers are dug under it (`NetherTrials.begin`) and the kingdom's own sleeping Decaying King is gone from that hall (now, and when its chunks load later), so he doesn't wake beside a new player. The Decaying King is still one of the master's trials.
+- Built; not played.
+
+## 0.21.18 (2026-12-16): the demon master's trials: his ladder of champions (#3451)
+
+- **The ladder** (`demontrials.TrialFights`, `TrialChampions`), easiest first: the Old Champion's Remains, the Returning Knight, the Corrupted Champion, the Day Stalker and the Night Prowler together, the Decaying King, the Monarch of Chaos, the Nether Gauntlet, the Fallen Icon. Step into your next trial's arena and its gate shuts behind you; three seconds on, the champion comes up at the far end, called up as its own altar, orb or arena does it, with its own moves.
+- **Won**: its own drops, both gates open and the next chamber is dug, a toast ("Down the Stair"; "His Equal" for the last), and a ring of souls in the arena's middle for two minutes that takes you up to his hall, where he gives you his lesson for it (Powers).
+- **Fallen** (dying or going down in the fight): only the fight is lost. You wake in his hall with everything at half health, and that champion won't rise for you again till nightfall (or a day on, if the days don't turn).
+- **Leaving** the arena, the Nether or the game calls the fight off, with no harm done; the trials wait.
+- **The stair**: going down it again after a win, the dark carries you from its foot to the door of your next trial, so the chain is never walked twice.
+- Built; not played.
