@@ -544,7 +544,7 @@ public final class Hanging {
 			for (BiConsumer<Player, Entity> listener : player != null ? ON_DONE : List.<BiConsumer<Player, Entity>>of()) {
 				listener.accept(player, corpse);
 			}
-			corpse.discard();
+			CharredBones.butchered(level, corpse);
 			return;
 		}
 		int pieces = (corpse.piecesLeft() + cutsLeft - 1) / cutsLeft;

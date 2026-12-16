@@ -49,6 +49,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.State> {
 	public static class State extends EntityRenderState {
+		AnimalFrame frame, inside;
+		float frameYaw, frameScale;
+		int frameTint;
 		@Nullable EntityRenderState body;
 		@Nullable EntityRenderer<?, ?> bodyRenderer;
 		/** Being carried: drawn lying on its back across the carrier's arms instead of fallen over. */
@@ -207,6 +210,10 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		state.body = null;
 		state.bodyRenderer = null;
 		state.player = false;
+		AnimalFrame.extract(corpse, state);
+		if (state.frame != null) {
+			return;
+		}
 		// (only as it lies: one hung, pinned upright, held or dragged would be squashed along its length)
 		state.burnShrink = corpse.carrier() != null || corpse.dragger() != null || corpse.pinned() >= 0 || corpse.onHook() || corpse.isPassenger()
 			|| corpse.slungOn() != null || corpse.isTumbling() || Wear.flag(corpse.wear(), Wear.STRUNG_BIT) ? 0.0F : corpse.burnShrink();
@@ -543,7 +550,13 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		bodyState.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
 		CorpseDressing.body(corpse, bodyState);
 		ClosedEyes.mark(bodyState);
-		Dressed.mark(bodyState, corpse.dressed() | paint(corpse));
+		int dressing = corpse.dressed() | paint(corpse);
+		if ((dressing & CorpseEntity.DRESSED_GUTTED) != 0 && !StreamerSafe.on() && body instanceof LivingEntity mob
+				&& renderer instanceof LivingEntityRenderer<?, ?, ?>) {
+			AnimalFrame.inside(state, mob);
+			dressing |= Dressed.OPEN_RIBS;
+		}
+		Dressed.mark(bodyState, dressing);
 		bodyState.setData(com.jaymoskitchen.client.archery.StuckArrowsLayer.KEY, arrows(corpse));
 		// (0.5.40) whatever the ragdoll doesn't drive (a vulture's wings and neck, a modded mob's legs) hangs loose
 		pose.loosen(com.jaymoskitchen.client.ragdoll.LooseParts.motion(corpse), state.age, !corpse.isTumbling(),
@@ -652,6 +665,10 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 	@Override
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		super.submit(state, poseStack, collector, camera);
+		if (state.frame != null) {
+			state.frame.submit(state, poseStack, collector);
+			return;
+		}
 		if (state.body == null && !state.player) {
 			return;
 		}
@@ -700,6 +717,9 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			CorpseDressing.submit(state.avatar, model, poseStack, collector, state.lightCoords);
 		} else if (state.bodyRenderer != null) {
 			submitBody(state.bodyRenderer, state.body, poseStack, collector, camera);
+			if (state.inside != null) {
+				state.inside.submitInside(state, poseStack, collector);
+			}
 		}
 		poseStack.popPose();
 	}
