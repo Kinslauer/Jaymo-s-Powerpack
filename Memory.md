@@ -1281,3 +1281,8 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 nanite-suit-2-skin: Status changed from blocked to open.
 - 2026-12-16 nanite-suit-2-skin: Task remains on skin details like stiffening and collar mask.
 - 2026-12-16 nanite-suit-2-skin: No other specific facts were added to the note.
+- 2026-12-16 nanite-suit-2-skin: Reserved for Codex by Andy.
+- 2026-12-16 nanite-suit-2-skin: Wait for 1a and 1b to merge, then implement the PR 2 section of [[NaniteSuit-Plan]].
+- 2026-12-16 nanite-suit-2-skin: Both merged and work started.
+- 2026-12-16 nanite-suit-2-skin: STATUS changed from open to claimed.
+- 2026-12-16 nanite-suit-2-skin: No other facts were added to the report.
