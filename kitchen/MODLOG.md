@@ -4736,3 +4736,10 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Mail breathes** (more mail than plate worn): a warm body cools back a quarter faster and sweats 85% of the water. **Leather sheds rain**: a leather chest piece or jack on top soaks you at half the pace in rain.
 - One tip card the first time steel chills you (BodyHeat.STEEL_TOLD, once per character).
 - Built; not played.
+
+## 0.9.32 (2026-12-16): plow tills with a Tinkers mattock (#3522)
+
+- A Tinkers mattock (what stone and wooden hoes are now, with Jaymo's Powers) on the plow tills as the hoe its head is like:
+  a wooden head as a wooden hoe, any other as a stone one.
+- Class: horse/CartEntity.
+- Built; not played.

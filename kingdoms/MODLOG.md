@@ -25746,3 +25746,18 @@ Kingdoms built and both tales passed validation. No in-game test.
   by `Arsenal` from `Arm.values()` while `Arm`'s own weapons were still being built through `Arsenal`'s helpers; it now
   lives in `Arm` (`Arm.FAMILY_OF`) and fills after the weapons are set, so the classes load in any order.
 - Built; loading checked in a bare JVM (old code reproduces the crash, new code loads in every order); not played.
+
+## 0.21.5 (2026-12-16): settlements make, store and know Tinkers stone tools (#3522)
+
+- With Jaymo's Powers, a stone or wooden tool is always its Tinkers tool (see Powers' note). Kingdoms now makes and knows
+  them (`Crude`): the stores count, take and keep them, so a smith's forged stone tools go into the stores as Tinkers ones
+  and folk fetch them; workers, diggers and errand-runners know their tool in hand and don't swap it every tick; a mattock
+  counts as both the shovel and the hoe.
+- Guards' stone blades, Arsenal's stone and wooden picks, monster gear, life-story starts, Haven wares, the mine's trader,
+  the captive camp's blunt hatchet, barracks and shop racks, the Lists' standing spear, the old bones' blade, the cube's
+  finds and Homesteads' wants all use the Tinkers ones. Goblins bind theirs with vine, barbarians, orcs and pirates with
+  leather.
+- The barbarian camp-dress check, the wooden-weapon commandment and Nightfall's wooden sword know the Tinkers ones.
+- Story figures, lore films, life-story icons, skill icons and thought bubbles show the Tinkers ones.
+- Without Powers everything is as before.
+- Built; not played.
