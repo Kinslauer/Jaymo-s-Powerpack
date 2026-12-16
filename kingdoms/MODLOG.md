@@ -25669,3 +25669,9 @@ Kingdoms built and both tales passed validation. No in-game test.
 - Kitchen's loot screen lets players put things back on a body; `KitchenCompat.registerCorpseHarness` hands it the harness rule (a piece goes back only in its own place, `Harness.slotOf`), registered from `Harness.register`.
 - Slipping into pockets (Andy's pick: "You can slip things into a downed or tied person's pockets too"): on the search screen of someone downed or hogtied, what you put in a pocket that's turned up (dragged, or shift-clicked from your inventory, which now goes only into searched pockets) stays there through their next roll (`NpcPockets.SLIPPED`), drops with them when they die, and taking it back out isn't a theft; it goes in with a soft sound. Added onto a stack of theirs, it becomes theirs. The belt takes only a weapon (melee, bow or gun), one at a time (`Sidearms.beltable`).
 - Built; not played.
+
+## 0.20.97 (2026-12-16): Life Story previews and clearer skill paths (#3508)
+
+- LifeStoryScreen and PickerLayout show quick lines under choices and the full story beside your character. The stat preview matches the bonus you receive.
+- SkillScreen, SkillWeb and ClassTreeTab use SkillRoutes to guide links around other skills on a grid.
+- Built locally. GUI scales and first-open performance have not been tested in game.
