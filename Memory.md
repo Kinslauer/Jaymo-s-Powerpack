@@ -1251,3 +1251,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 lore-quill-rewrite: Task is blocked pending a working model for lore_story.py.
 - 2026-12-16 lore-quill-rewrite: Quill runs on PR text passes instead of every five minutes.
 - 2026-12-16 lore-quill-rewrite: The model selection remains Andy's personal pick.
+- 2026-12-16 lore-quill-rewrite: New NVIDIA key works for the background process.
+- 2026-12-16 lore-quill-rewrite: Piece 009 was written and lore_story.py is running.
+- 2026-12-16 lore-quill-rewrite: Task remains blocked so the agent stays idle.
