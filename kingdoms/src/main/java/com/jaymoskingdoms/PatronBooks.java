@@ -88,7 +88,15 @@ public final class PatronBooks {
 		Map.entry("jaymoskingdoms:chests/smugglers_cache", find(0.12F, Patron.ASH_WHISPERER)),
 		Map.entry("jaymoskingdoms:chests/sunken_palace", find(0.15F, Patron.DEEP_MOTHER)),
 		Map.entry("jaymoskingdoms:chests/vent_forge", find(0.12F, Patron.ANVIL_FATHER)),
-		Map.entry("jaymoskingdoms:chests/hollow_oak", find(0.10F, Patron.GREEN_HUNTSMAN)));
+		Map.entry("jaymoskingdoms:chests/hollow_oak", find(0.10F, Patron.GREEN_HUNTSMAN)),
+		// the deep towns (The Ancient Towns, deeptowns/DeepTowns): the first delvers kept the Anvil-Father's books, and their dead the Warden's
+		Map.entry("the_ancients:structures/deepslate_town/chests/library_chest", find(0.30F, Patron.ANVIL_FATHER, Patron.LANTERN_WARDEN)),
+		Map.entry("the_ancients:structures/deepslate_town/chests/graveyard_chest", find(0.15F, Patron.LANTERN_WARDEN)),
+		Map.entry("the_ancients:structures/deepslate_town/chests/treasure_chest", find(0.15F, Patron.ANVIL_FATHER)),
+		Map.entry("the_ancients:structures/dripstone_town/chests/library_chest", find(0.25F, Patron.ANVIL_FATHER)),
+		Map.entry("the_ancients:structures/dripstone_town/chests/treasure_chest", find(0.12F, Patron.ANVIL_FATHER)),
+		Map.entry("the_ancients:structures/lush_town/chests/grave_chest", find(0.15F, Patron.LANTERN_WARDEN)),
+		Map.entry("the_ancients:structures/lush_town/chests/treasure_chest", find(0.12F, Patron.ANVIL_FATHER, Patron.GREEN_HUNTSMAN)));
 	/** The old age's chests ({@code chests/old_age/<people>_house} and {@code _tomb}). */
 	static final String OLD_AGE = "jaymoskingdoms:chests/old_age/";
 

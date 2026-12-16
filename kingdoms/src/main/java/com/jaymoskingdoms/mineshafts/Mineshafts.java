@@ -18,7 +18,8 @@ import org.jspecify.annotations.Nullable;
  * (medieval picks: Mineshafts) Moog's Mineshafts Reimagined's shafts (mod id {@value #MOD}, shipped unchanged) tied into
  * our world, through this compat class: settlements near one send miners into it ({@link ShaftMiners}), its chests and
  * barrels carry our goods ({@link ShaftLoot}), quakes bring its unshored ceilings down ({@link ShaftCollapse}), and its
- * dark keeps its own dwellers by depth and land ({@link ShaftDwellers}). The shafts are the structures in
+ * dark keeps its own dwellers by depth and land ({@link ShaftDwellers}), and its own villagers are its miners or, in a held
+ * shaft, captives, with now and then a prisoner in its cells ({@link ShaftFolk}). The shafts are the structures in
  * {@code #jaymoskingdoms:old_shafts}: its shafts where it is loaded (optional entries), and the game's own mineshafts,
  * which it replaces (so without it the game's own are worked, shored and haunted the same way).
  * <p>
@@ -43,6 +44,7 @@ public final class Mineshafts {
 		ShaftMiners.register();
 		ShaftDwellers.register();
 		HeldMines.register();
+		ShaftFolk.register();
 		JaymosKingdoms.LOGGER.debug("shaft attachments: {} {}", ShaftMiners.POST, ShaftMiners.MANNED);
 	}
 

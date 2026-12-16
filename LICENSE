@@ -70,6 +70,8 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   kingdoms/src/main/resources/licenses/frontier-armaments-MIT.txt).
 - "Combo Clash" by HanHoYoung (all rights reserved): the modpack includes its unmodified jar, which its licence allows
   in a free modpack that credits it. Nothing of it is copied into our mods; they only talk to it while it is installed.
+- "The Ancient Towns" by Shinnyx (all rights reserved): the modpack includes its unmodified jar, which its page allows
+  in any modpack, with credit. Nothing of it is copied into our mods; Jaymo's Kingdoms only reads its towns and loot.
 - Every other mod, resource pack and shader the modpack downloads or ships (including the MCA jar and ports/trmt),
   under its own licence. The modpack zip lists most of them for CurseForge to download, and does not relicense them.
 

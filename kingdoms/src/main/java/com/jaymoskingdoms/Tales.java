@@ -894,11 +894,16 @@ public final class Tales {
 		return true;
 	}
 
+	/** Whether {@code e} is one of a tale's people, set out by it ({@link TaleCast}). */
+	public static boolean inCast(Entity e) {
+		return TaleCast.cast(e) != null;
+	}
+
 	/**
 	 * ({@link KeepingCells}) {@code player} found {@code giver}, the one a tale told by finding them ({@code "by": "found"}) is
 	 * about: it starts, with them as its giver. False if it isn't for this player (running or done already, or barred).
 	 */
-	static boolean found(ServerLevel level, ServerPlayer player, String taleId, LivingEntity giver) {
+	public static boolean found(ServerLevel level, ServerPlayer player, String taleId, LivingEntity giver) {
 		Tale tale = Tale.get(taleId);
 		if (tale == null || !tale.by().equals("found") || !fits(player, tale)) {
 			return false;

@@ -42,6 +42,11 @@ public enum People {
 		this.shield2 = shield2;
 	}
 
+	/** Jaymo's Powers' item id of its first arms (the ruler's and first guard's). */
+	public String arms() {
+		return this.weapon;
+	}
+
 	public static People byId(int ordinal) {
 		return ordinal >= 0 && ordinal < values().length ? values()[ordinal] : SUNSTEP;
 	}

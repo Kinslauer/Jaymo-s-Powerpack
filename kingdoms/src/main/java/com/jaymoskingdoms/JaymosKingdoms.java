@@ -949,6 +949,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.oldage.OldAge.register();
 		// medieval picks: the mineshafts (Moog's Mineshafts Reimagined's, and the game's) worked, looted, shaken and haunted
 		com.jaymoskingdoms.mineshafts.Mineshafts.register();
+		com.jaymoskingdoms.deeptowns.DeepTowns.register();
 		// GTNH patch 6: marked monsters (and captains' marked traits), and MCA's turned villagers who remember their trade (and their attachments)
 		MarkedMonsters.register();
 		// CC0 picks (MobGear): a datapack's mobgear/<mob> loot table dresses that mob as it spawns

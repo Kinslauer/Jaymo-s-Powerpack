@@ -13,9 +13,10 @@ import org.jspecify.annotations.Nullable;
  * A treasure rumour that points at a real place: the nearest buried treasure, or failing that a ruin, within
  * {@link #SEARCH_CHUNKS} chunks of the teller. What is said is vague on purpose (a direction and a distance rounded to
  * {@link #ROUND} blocks). Told by a drunk's whisper ({@link Carousing}) and by folk who pass on news ({@link StartPerks});
- * now and then it's the nearest illager hold ({@link IllagerHolds#hint}) or cairn ({@link Cairns#hint}) instead.
+ * now and then it's the nearest illager hold ({@link IllagerHolds#hint}) or cairn ({@link Cairns#hint}) instead, and a
+ * miner's is the old streets they broke into, a deep town ({@code deeptowns/DeepTowns#hint}).
  */
-final class Rumours {
+public final class Rumours {
 	/**
 	 * How far the nearest place is looked for (rings of the structure's spacing, as findNearestMapStructure counts: 40
 	 * meant thousands of chunks made on the server thread, and a tavern night asked up to a dozen times), and the
@@ -63,7 +64,7 @@ final class Rumours {
 	}
 
 	/** What is said of {@code at} from {@code from}: where, roughly. */
-	static Component words(Vec3 from, BlockPos at) {
+	public static Component words(Vec3 from, BlockPos at) {
 		double far = Math.sqrt(at.distToCenterSqr(from));
 		long rounded = Math.max(ROUND, Math.round(far / ROUND) * ROUND);
 		return Component.translatable("rumour.jaymoskingdoms.where", rounded, Directions.heading(from, Vec3.atCenterOf(at)));
@@ -95,6 +96,12 @@ final class Rumours {
 		Component named = IllagerHolds.hint(level, teller, hold);
 		if (named != null) {
 			Speech.tell(level, teller, player, named, Speech.GOLD);
+			return hold[0];
+		}
+		// (Andy's pick t7) a miner talks of the old streets they broke into, down where a deep town lies
+		Component deep = com.jaymoskingdoms.deeptowns.DeepTowns.hint(level, teller, hold);
+		if (deep != null) {
+			Speech.tell(level, teller, player, deep, Speech.GOLD);
 			return hold[0];
 		}
 		// (village mods 6) now and then, the nearest cairn and what folk leave under it
