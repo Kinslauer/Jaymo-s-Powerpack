@@ -1,0 +1,8 @@
+{
+  "names": ["Corin", "Aldric", "Bram"],
+  "body": "villager",
+  "job": "farmer",
+  "female": false,
+  "beliefs": ["honour"],
+  "about": "The brother who stayed and worked the land alone. Says he isn't asking when he is. Tales: the_brother_who_stayed, the_barley_cut, the_ox_at_the_fair; turns up at the_lists."
+}

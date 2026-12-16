@@ -1,0 +1,9 @@
+{
+  "names": ["Wren", "Tern", "Merle"],
+  "born": ["Linnet Ashdown", "Rosamund Ashdown", "Cecily Ashdown"],
+  "body": "villager",
+  "job": "fisherman",
+  "female": true,
+  "beliefs": ["mercy"],
+  "about": "The bride who walked off her own wedding road and went to sea under a name she chose. Tales: the_bride_road (by the name she was given), the_name_she_left, the_grey_hens_last_run."
+}

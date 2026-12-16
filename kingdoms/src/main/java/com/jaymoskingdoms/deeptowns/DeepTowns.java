@@ -184,7 +184,50 @@ public final class DeepTowns {
 		return map;
 	}
 
-	/** The nearest deep town to {@code from} that isn't {@code here} (the keeper's own), or null. */
+	/**
+	 * The nearest deep town to {@code from} (its start chunk, at no particular height), or null: of one kind only when
+	 * {@code kind} names one ("deepslate", "dripstone", "lush"), else any.
+	 */
+	public static @Nullable BlockPos nearest(ServerLevel level, BlockPos from, @Nullable String kind) {
+		if (!LOADED) {
+			return null;
+		}
+		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		var towns = registry.get(TOWNS);
+		if (towns.isEmpty()) {
+			return null;
+		}
+		net.minecraft.core.HolderSet<Structure> wanted = towns.get();
+		if (kind != null && !kind.isEmpty()) {
+			var one = registry.get(Identifier.fromNamespaceAndPath(NAMESPACE, kind + "_town"));
+			if (one.isEmpty()) {
+				return null;
+			}
+			wanted = net.minecraft.core.HolderSet.direct(one.get());
+		}
+		var found = Scout.find(level, wanted, from, MAP_RINGS, chunk -> false);
+		return found == null ? null : found.getFirst();
+	}
+
+	/**
+	 * Open floor inside the deep town whose start chunk is at {@code at} (a tale's place), down in its streets rather than
+	 * on the ground over it: in its middle piece if there's room, else any. Null while its chunks aren't loaded or it has none.
+	 */
+	public static @Nullable BlockPos floorAt(ServerLevel level, BlockPos at) {
+		if (!LOADED) {
+			return null;
+		}
+		Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		for (StructureStart start : Loaded.startsForStructure(level, at.getX() >> 4, at.getZ() >> 4, s -> registry.wrapAsHolder(s).is(TOWNS))) {
+			BlockPos spot = DeepTownDwellers.floorIn(level, start);
+			if (spot != null) {
+				return spot;
+			}
+		}
+		return null;
+	}
+
+		/** The nearest deep town to {@code from} that isn't {@code here} (the keeper's own), or null. */
 	private static @Nullable BlockPos next(ServerLevel level, BlockPos from, StructureStart here) {
 		var towns = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(TOWNS);
 		if (towns.isEmpty()) {

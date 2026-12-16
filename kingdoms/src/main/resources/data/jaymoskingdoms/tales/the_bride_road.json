@@ -4,7 +4,7 @@
   "start": { "by": "giver", "weight": 1 },
   "roll": { "hand": ["bride", "suitor", "kin"] },
   "cast": {
-    "bride": { "name": ["Linnet Ashdown", "Rosamund Ashdown", "Cecily Ashdown"], "body": "villager", "job": "none", "female": true, "at": "yard" },
+    "bride": { "character": "wren", "as": "born", "body": "villager", "job": "none", "female": true, "at": "yard" },
     "groom": { "name": ["Godfrey Pell", "Walter Pell", "Ambrose Pell"], "body": "villager", "job": "farmer", "female": false, "at": "mill" },
     "stepson": { "name": ["Rafe Pell", "Simon Pell", "Hugh Pell"], "body": "villager", "job": "farmer", "female": false },
     "suitor": { "name": ["Colm Wade", "Jack Thorley", "Dickon Reeve"], "body": "villager", "job": "farmer", "female": false },
