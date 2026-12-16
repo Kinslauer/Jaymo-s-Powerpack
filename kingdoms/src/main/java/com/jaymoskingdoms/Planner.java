@@ -256,6 +256,10 @@ public final class Planner {
 				// a great hall only for a wealthy kingdom (Dege: "they gotta flaunt it somehow")
 				continue;
 			}
+			if (e.id().equals(SmelteryWork.CAMP_FORGE) && (!TownSmelteries.available() || !Camps.BARBARIAN.equals(Camps.kind(server, f.id())))) {
+				// (Andy's smeltery pick w2) a rough smeltery only in a barbarian camp (Grim's or a plain one), with Powers in
+				continue;
+			}
 			if (e.id().equals(Banks.ID) && !Banks.mayBuild(server, f)) {
 				// a bank only where there's the trade for it: a market, and wealth or the Coin creed
 				continue;
