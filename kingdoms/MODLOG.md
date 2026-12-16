@@ -25808,3 +25808,37 @@ Kingdoms built and both tales passed validation. No in-game test.
 - **Blocks**: crystallized sand, dimslag (a gravel that now and then gives a deepsilver nugget) in every biome's ground, starlight crystal blocks, clusters and lanterns, red starlight crystal shards, crystal moss blocks and carpets, crystalfleur vines.
 - From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightFeatures` (dead lunar tree, starlight crystal, block patch, noise choice, pillar), `LunarisCactusBlock`, `DesertFlowerBlock`, `StoneTallPlantBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The desert flowers' stew gives poison until Powers has upstream's Crystal Infection.
 - Built by the PR checks only; not played.
+
+## 0.21.10 (2026-12-16): Eternal Starlight, part 7: the Torreya Forest (#3452)
+
+- **Torreya Forest**: now in its own place on the Starlight's map. Tall dark torreya trees with long red crowns, over glowing amaramber grass, gloomcandle roots, mauve ferns, withered starlight flowers and tall grass.
+- **Torreya wood**: logs, wood, stripped kinds, planks and the full set of wooden blocks, leaves and saplings (they grow a torreya), and torreya tiles with their slab, stairs and wall; potted torreya saplings and amaramber grass.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.SturdyPlantBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The torreya's own branching shape and its glowing vines, and the torreya campfire, come later.
+- Built by the PR checks only; not played.
+
+## 0.21.11 (2026-12-16): Eternal Starlight, part 8: the Dark Swamp (#3453)
+
+- **Dark Swamp**: now in its own place on the Starlight's map. Purple fantasy grass over nightfall mud dotted with shallow pools, banyin trees big and small and now and then a huge glowing mushroom, glowing fantaferns and fantagrass, swamp roses, nightfans, vividstalks and whisperblooms, pungency fruit vines, and moonlight lily pads, starlit lily pads and duckweed on the water. Malarite and glowing nightfall mud lie in its ground.
+- **Banyin wood**: logs, wood, stripped kinds, planks and the full set of wooden blocks, leaves, saplings (four in a square grow a huge banyin), banyin roots and muddy banyin roots.
+- **Nightfall mud**: mud, glowing mud, packed mud and mud bricks with their slab, stairs and wall; deepsilver and malarite ores in mud and packed mud.
+- **Plants**: the swamp's grasses, ferns, buds and flowers, the tall nightfan bush, glowing mushrooms (bone meal grows a huge one), lily pads (bone meal opens a starlit lily pad's glowing flower) and pungency fruit vines, planted from their seeds; pungency fruit and stew are food that may make you queasy. Fantasy grass carpet. Dyes from the Starlight's flowers (all parts so far).
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightLilyPadBlock`, `starlight.PungencyVinesBlock` and the swamp's pools in `starlight.StarlightFeatures`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The banyin's own branching shape with its roots and hanging fantagrass, the swamp's hot springs and fallen logs come later.
+- Built by the PR checks only; not played.
+
+## 0.21.12 (2026-12-16): Eternal Starlight, part 9: the Lucent Mycelium Isle (#3454)
+
+- **Lucent Mycelium Isle**: now in its own place on the Starlight's map. Huge glowing and shining mushrooms over beds of small ones, mauve ferns, conebloom and gladespike, with grimstone monoliths rising here and there.
+- **Shining mushrooms**: red, glowing mushrooms that bone meal grows huge, with their huge mushroom blocks and stems; potted shining mushrooms.
+- **Starlight Dense Forest**: now and then a huge glowing mushroom (rarely a shining one) grows among its trees, as upstream.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. The huge mushrooms take vanilla's shapes until upstream's own caps are ported.
+- Built by the PR checks only; not played.
+
+## 0.21.13 (2026-12-16): Eternal Starlight, part 10: cave moss, vines and reeds (#3455)
+
+- **Cave moss**: glowing moss hangs from cave ceilings all over the Starlight and grows longer, with mossy veins on the grimstone and voidstone walls and patches of cave moss block (and its carpet) on the floor. Shears take it.
+- **Lunar berry vines**: in the forests', plains', taiga's and scrubland's caves, vines that bear glowing lunar berries. Pick them by hand; lunar berries now plant the vines too.
+- **Hanging fantagrass**: hangs from the Dark Swamp's cave ceilings and from banyin leaves.
+- **Torreya vines**: glowing vines that hang from torreya leaves and grow down; climbable, as all these are.
+- **Lunar reeds**: tall glowing reeds by the water, on grass or sand.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. The vines on the trees start short and grow; upstream hangs them full length. Cave moss blocks don't spread with bone meal yet.
+- Built by the PR checks only; not played.
