@@ -15834,3 +15834,21 @@ Needs the Kingdoms side ("Kingdoms: more skills on the skill bar") to show them,
 Classes: BarKeys (new, the list Kingdoms reads), BarKeysClient (new, works the keys), ReadyMove.bar, StanceWheelScreen.wear, ActionWheelScreen.keyLines (now package-wide).
 
 Built in CI; not played.
+
+## 0.35.12 (2026-12-16): Soulslike materials - Sovereign Souls, moonstone tools, Moonstone Compass, Blood Vial (#3519)
+
+- **Materials** from Marium's Soulslike Weaponry, in their own creative tab (Soulslike Arms): the eight Sovereign Souls (the bosses' souls; the purple one drops where the Ender Dragon dies), Moonstone, Verglas and the Verglas Block, Soul Ingot, Demon Heart (eaten: Strength and Nausea), Molten Demon Heart, Demonite Chunk, Crimson Ingot, Withered Demon Heart (smelts into a netherite ingot), Heartstone, Essence of Eventide, Essence of Luminescence, Starforge Shard, Iron Skull, Infused Quicksilver Bullet, Glass Vial, Blood Vial (heals 2.5 hearts, gives the vial back) and the Recipe Page. Their lore lines show on the tooltip.
+- **Moonstone tools**: pickaxe, axe, shovel and hoe (diamond-tier, 1721 uses, repaired with moonstone or verglas).
+- **Moonstone Compass**: use it to point at the nearest Champion's Graves (in the Nether, the Decaying Kingdom); it says how far.
+- **Kingdoms' bosses drop them** (with Kingdoms): each boss its Sovereign Soul, the Fallen Icon moonstone and an Essence of Luminescence, the Returning Knight a Heartstone and a Soul Ingot, the Decaying King a Withered Demon Heart, the Monarch of Chaos a netherite upgrade template and the Recipe Page, the Frenzied Shade an Essence of Eventide; Remnants and Rime Giants drop soul ingots, Withered Demons demon hearts. An Essence of Eventide summons the Fallen Icon at the Old Moon Altar; a Demonite Chunk or Withered Demon Heart the Decaying King at the pedestal.
+- **Recipes**: soul ingots (lost souls and iron), moonstone tools and compass, Starforge Shard, Iron Skull, Glass Vials, moonstone and verglas blocks, and (with Kingdoms) the Old Moon Altar, Crimson Obsidian and lost souls smelted from soul sand.
+- Classes: `soulslike/Soulslike`, `SoulsLore`, `MoonstoneCompass`, `BloodVial`; files from `tools/gen_soulslike_powers.py` (CC0, licence in `licenses/soulslike-weaponry/`).
+- Built; not played.
+
+## 0.35.13 (2026-12-16): Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (#3520)
+
+- **Bluemoon Shortsword** (moonstone): each swing looses a small blade of moonlight (4 mana, every 6 seconds). **Lunar Shortsword** (a Bluemoon Shortsword and a Sovereign Soul at the smithing table): the same, every 13 ticks, for 3 mana.
+- **Bluemoon Greatsword** (moonstone): strikes gather essence; once it holds 8 its blade brightens, and holding a swing and letting go looses a great blade of moonlight (8 mana), spending the essence. **Lunar Greatsword** (Bluemoon Greatsword and a Sovereign Soul; the Fallen Icon drops one): the great blade with no essence needed (10 mana). **Pure Moonlight Greatsword** (a Lunar sword and an Essence of Luminescence): three great blades (20 mana).
+- Every blade costs Kingdoms mana like a spell; with too little (or without Kingdoms) none flies, and the sword still cuts. Better Combat swings: sword combo for the shortswords, claymore for the greatswords.
+- Classes: `soulslike/SoulsArms`, `MoonlightSword`, `Essence`, `SoulsMagic`; mixins `SoulsSwingMixin`, `SoulsPunchMixin`.
+- Built; not played.
