@@ -704,7 +704,10 @@ public final class RigOcto {
 			return;
 		}
 		take(player, target);
-		if (target instanceof ServerPlayer wearer && !backCarried(target)) com.jaymospowers.power.nanite.server.SuitSkin.grab(wearer);
+		if (target instanceof ServerPlayer wearer && !backCarried(target) && com.jaymospowers.power.nanite.server.SuitSkin.grab(wearer)) {
+			// (pick c3) the claws that tore the plate off carry its nanites: they pair
+			RigOctoChip.pair(player, wearer);
+		}
 		if (backCarried(target)) {
 			ON_BACK.add(player.getUUID());
 			RigMind.say(player, "octo_back", 1.0F);

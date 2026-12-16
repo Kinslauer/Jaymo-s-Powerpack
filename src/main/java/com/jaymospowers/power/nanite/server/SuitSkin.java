@@ -88,11 +88,14 @@ public final class SuitSkin {
 		return stiff ? damage * 0.75F : damage;
 	}
 
-	public static void grab(ServerPlayer player) {
-		if (!SuitEnchants.on(player)) return;
+	/** A heavy grip tears a plate off; true if one came off (Octo arms that did it are paired, pick c3). */
+	public static boolean grab(ServerPlayer player) {
+		if (!SuitEnchants.on(player)) return false;
 		int plates = SuitRules.built(player);
+		int before = skin(player) & 31;
 		// A grip takes the torso first and the nearest remaining plate otherwise.
 		player.getAttachedOrCreate(REPAIRS).tear(player, (plates & 2) != 0 ? 2 : Integer.lowestOneBit(plates));
+		return before == 0 && (skin(player) & 31) != 0;
 	}
 
 	private void tear(ServerPlayer player, int bit) {
