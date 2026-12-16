@@ -102,6 +102,8 @@ public class SeveredPart extends Entity {
 	static float pinNextYaw;
 
 	private int age;
+	/** Whose body it came off (their id) and their name: what a head taken into the pack is named for, and proves whose it is. */
+	private String bodyId = "", bodyName = "";
 	/** (0.19.62) A head taken off a carcass on Jaymo's Kitchen's meat hook: kept, it never goes. */
 	private boolean trophy;
 	/** Client side: how far it has turned over (degrees), this tick and last, and about which way it spins. */
@@ -208,6 +210,8 @@ public class SeveredPart extends Entity {
 		if (grime != null) {
 			severed.setAttached(com.jaymospowers.core.wet.ArmourGrime.BODY, grime);
 		}
+		severed.bodyId = body.getStringUUID();
+		severed.bodyName = body.getName().getString();
 		if (body instanceof ServerPlayer player) {
 			severed.entityData.set(OWNER, player.getUUID().toString());
 			severed.entityData.set(LOOK, "{id:\"minecraft:player\",Name:\"" + player.getGameProfile().name() + "\"}");
@@ -426,6 +430,89 @@ public class SeveredPart extends Entity {
 
 	public String look() {
 		return this.entityData.get(LOOK);
+	}
+
+	// ---- into the pack -------------------------------------------------------------------------------------------------
+
+	/** A head item's look rides in its profile under this property (drawn by the client's {@code McaPlayerHeads}). */
+	public static final String LOOK_PROPERTY = "jaymospowers_look";
+	/** On a head item: whose head it is (their id), for whoever wants proof of a death (Jaymo's Kingdoms' hits). */
+	public static final String HEAD_OF = "head_of";
+	/** Heads that come into the pack as the game's own skull. */
+	private static final java.util.Map<String, net.minecraft.world.item.Item> SKULLS = java.util.Map.of(
+		"minecraft:zombie", net.minecraft.world.item.Items.ZOMBIE_HEAD,
+		"minecraft:skeleton", net.minecraft.world.item.Items.SKELETON_SKULL,
+		"minecraft:wither_skeleton", net.minecraft.world.item.Items.WITHER_SKELETON_SKULL,
+		"minecraft:creeper", net.minecraft.world.item.Items.CREEPER_HEAD,
+		"minecraft:piglin", net.minecraft.world.item.Items.PIGLIN_HEAD,
+		"minecraft:piglin_brute", net.minecraft.world.item.Items.PIGLIN_HEAD,
+		"minecraft:ender_dragon", net.minecraft.world.item.Items.DRAGON_HEAD);
+	/** Folk drawn with a person's head, whose heads come into the pack drawn as they were (MCA's villagers are all of {@code mca:}). */
+	private static final Set<String> PEOPLE = Set.of("minecraft:villager", "minecraft:wandering_trader", "minecraft:pillager",
+		"minecraft:vindicator", "minecraft:evoker", "minecraft:illusioner", "minecraft:witch", "jaymoskingdoms:folk");
+
+	/** The kind of body it came off ("minecraft:villager"), from its look; "" if that can't be told. */
+	private String bodyTypeId() {
+		EntityType<?> type = bodyType();
+		return type == null ? "" : EntityType.getKey(type).toString();
+	}
+
+	/**
+	 * (Andy, 2026-12-16: "decapitated heads should be inventory items like player and mob heads are in vanilla") This head
+	 * as an item: a player's as their own player head; a zombie's, a skeleton's, a creeper's, a piglin's, a dragon's as the
+	 * game's own; a person's (a villager, MCA's, an illager, a witch, Kingdoms' folk) as a head drawn as they were. Named
+	 * for whose it was, and marked whose ({@link #HEAD_OF}). Null for a limb, one nailed up, or a beast's (they stay a
+	 * thing on the ground to carry).
+	 */
+	public net.minecraft.world.item.@org.jspecify.annotations.Nullable ItemStack asItem(ServerLevel level) {
+		if (part() != Dismember.HEAD || pinned()) {
+			return null;
+		}
+		String type = bodyTypeId();
+		String owner = this.entityData.get(OWNER);
+		net.minecraft.world.item.ItemStack stack;
+		if (!owner.isEmpty()) {
+			UUID id;
+			try {
+				id = UUID.fromString(owner);
+			} catch (IllegalArgumentException e) {
+				return null;
+			}
+			ServerPlayer online = level.getServer().getPlayerList().getPlayer(id);
+			stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+			stack.set(net.minecraft.core.component.DataComponents.PROFILE, online != null
+				? net.minecraft.world.item.component.ResolvableProfile.createResolved(online.getGameProfile())
+				: net.minecraft.world.item.component.ResolvableProfile.createUnresolved(id));
+			if (this.bodyId.isEmpty()) {
+				this.bodyId = owner;
+			}
+		} else if (SKULLS.containsKey(type)) {
+			stack = new net.minecraft.world.item.ItemStack(SKULLS.get(type));
+		} else if (PEOPLE.contains(type) || type.startsWith("mca:")) {
+			UUID id;
+			try {
+				id = this.bodyId.isEmpty() ? UUID.randomUUID() : UUID.fromString(this.bodyId);
+			} catch (IllegalArgumentException e) {
+				id = UUID.randomUUID();
+			}
+			com.mojang.authlib.properties.PropertyMap properties = new com.mojang.authlib.properties.PropertyMap(
+				com.google.common.collect.ImmutableMultimap.of(LOOK_PROPERTY, new com.mojang.authlib.properties.Property(LOOK_PROPERTY, look())));
+			stack = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+			// (a made-up name: the item's own name says whose it is)
+			stack.set(net.minecraft.core.component.DataComponents.PROFILE,
+				net.minecraft.world.item.component.ResolvableProfile.createResolved(new com.mojang.authlib.GameProfile(id, "Severed", properties)));
+		} else {
+			return null;
+		}
+		if (!this.bodyName.isEmpty()) {
+			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+				net.minecraft.network.chat.Component.translatable("item.jaymospowers.severed_head", this.bodyName).withStyle(style -> style.withItalic(false)));
+		}
+		if (!this.bodyId.isEmpty()) {
+			String of = this.bodyId;
+			net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(HEAD_OF, of));
+		}
+		return stack;
 	}
 
 	/**
@@ -841,6 +928,8 @@ public class SeveredPart extends Entity {
 		this.entityData.set(PART, input.getIntOr("Part", Dismember.HEAD));
 		this.entityData.set(HEIGHT, input.getFloatOr("BodyHeight", 1.8F));
 		this.age = input.getIntOr("Age", 0);
+		this.bodyId = input.getStringOr("Body", "");
+		this.bodyName = input.getStringOr("BodyName", "");
 		this.trophy = input.getBooleanOr("Trophy", false);
 		this.blood = input.getIntOr("Blood", 0x7A0000);
 		this.seared = input.getBooleanOr("Seared", false);
@@ -858,6 +947,10 @@ public class SeveredPart extends Entity {
 		output.putInt("Part", part());
 		output.putFloat("BodyHeight", bodyHeight());
 		output.putInt("Age", this.age);
+		if (!this.bodyId.isEmpty()) {
+			output.putString("Body", this.bodyId);
+			output.putString("BodyName", this.bodyName);
+		}
 		output.putInt("Blood", this.blood);
 		if (this.seared) {
 			output.putBoolean("Seared", true);

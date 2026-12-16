@@ -18,7 +18,7 @@ abstract class McaHeadItemMixin {
 		at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$mcaHead(PlayerSkinRenderCache.@Nullable RenderInfo argument, PoseStack poseStack, SubmitNodeCollector collector,
 		int light, int overlay, boolean foil, int outline, CallbackInfo ci) {
-		if (argument != null && McaPlayerHeads.submit(argument.gameProfile().id(), poseStack, collector, light, outline)) {
+		if (argument != null && McaPlayerHeads.submit(McaPlayerHeads.id(argument.gameProfile()), poseStack, collector, light, outline)) {
 			ci.cancel();
 		}
 	}
