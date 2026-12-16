@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 20:04). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 20:05). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -14,11 +14,11 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · codex-nanite-air · open
 
 
 ## Being built
 
-- [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · ☁️ Cloud · claimed
 
 
