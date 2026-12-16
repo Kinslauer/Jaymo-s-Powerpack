@@ -61,7 +61,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 					com.jaymospowers.client.power.nanite.look.ScanPulse.start(context.client());
 				}
 			} else if (payload.what() == NanoPayloads.TockOrder.TEACH) {
-				for (PowerGuide.Power power : PowerGuide.powers()) {
+				for (PowerGuide.Power power : PowerGuide.everyPower()) {
 					if (power.bit() == payload.arg()) {
 						com.jaymospowers.client.hud.TipCard.show(net.minecraft.network.chat.Component.translatable("tock.jaymosnanites.teach.title", power.name()),
 							net.minecraft.network.chat.Component.translatable("tock.jaymosnanites.teach").append(" ").append(power.how()));
@@ -70,7 +70,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 				}
 			} else if (payload.what() == NanoPayloads.TockOrder.OPENED) {
 				// (Andy's nanite pick B5) a power opened while Tock sleeps (a Swarm who hasn't met the Tinkerer): the card alone
-				for (PowerGuide.Power power : PowerGuide.powers()) {
+				for (PowerGuide.Power power : PowerGuide.everyPower()) {
 					if (power.bit() == payload.arg()) {
 						com.jaymospowers.client.hud.TipCard.show(net.minecraft.network.chat.Component.literal(power.name()),
 							net.minecraft.network.chat.Component.literal(power.how()));
@@ -185,6 +185,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.GrabStrand::draw);
 		// the legs form's tail of cubes (and its changes), out in the world so it shows whoever draws the body, first person too
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.NaniteTail::draw);
+		// the four legs out of your back (Andy's nanite suit picks, 2026-12-16): hanging, the tug, and their look
+		BackLegsClient.register();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.BackLegsLook::draw);
 		// a decoy's cubes flying back, out in the world (they show from anywhere, first person too)
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.DecoyStream::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.SeedLook::draw);

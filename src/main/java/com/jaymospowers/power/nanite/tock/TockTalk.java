@@ -63,6 +63,19 @@ public final class TockTalk {
 			}
 			TockMind.say(player, "talk.bridge");
 			NanoServer.act(player, NanoPayloads.Action.BRIDGE);
+		} else if (line.equals("all out") || line.equals("legs all out") || line.equals("go all out")) {
+			// (Andy's nanite suit pick x5) the legs' all-out, said to Tock: it answers with its chime (its words wait on Andy's OK)
+			if (!can(state, NanoFeatures.FOUR_LEGS) || !com.jaymospowers.power.nanite.form.BackLegs.out(player)) {
+				return unknownIf(player, addressed);
+			}
+			com.jaymospowers.power.nanite.server.BackLegsServer.setAllOut(player, true);
+			TockMind.chime(player);
+		} else if (line.equals("stand down") || line.equals("legs stand down") || line.equals("ease off")) {
+			if (!com.jaymospowers.power.nanite.form.BackLegs.allOut(player)) {
+				return unknownIf(player, addressed);
+			}
+			com.jaymospowers.power.nanite.server.BackLegsServer.setAllOut(player, false);
+			TockMind.chime(player);
 		} else if (line.equals("report") || line.equals("status") || line.startsWith("energy")) {
 			// with a Rig Mind in you too, Tock answers "report"; "mind report" still reaches the Mind
 			TockMind.say(player, "talk.report", Math.round(EnergyRules.energy(player) / EnergyRules.MAX * 100.0F));

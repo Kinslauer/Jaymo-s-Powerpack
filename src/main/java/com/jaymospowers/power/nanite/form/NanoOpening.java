@@ -19,12 +19,16 @@ import net.minecraft.world.entity.player.Player;
  * level 10, one from 20). Tock says when one opens and shows how it works ({@link NanoPayloads.TockOrder#OPENED}). Anyone in
  * creative has them all. A power that isn't open yet can't be switched on (see {@code NanoServer.toggle}).
  * Opening every one is "mastering" them: it wakes the Swarm heritage in a Tinkerer (Kingdoms) and lets you upload your stack.
+ * <p>Two never open by days of use ({@link #CRISIS}, Andy's nanite suit picks x9 and f1): the four back legs burst out by
+ * themselves the first time you're in real danger, and the six-leg rise the second, bigger time ({@link #openByCrisis}).
  */
 public final class NanoOpening {
 	/** What a new host starts with; and the switches that aren't powers of their own (always open). */
 	public static final int STARTER = NanoFeatures.SWARM | NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT
 		| NanoFeatures.LEGS | NanoFeatures.PUNCH;
 	public static final int ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME;
+	/** The powers only a crisis opens (never {@link #ORDER}'s days of use). */
+	public static final int CRISIS = NanoFeatures.FOUR_LEGS | NanoFeatures.SIX_LEGS;
 	/** The rest, in the order they open (the barrage first, where the wall climber was: Andy's pick u1). */
 	public static final int[] ORDER = {NanoFeatures.BARRAGE, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.BRIDGE,
 		NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
@@ -115,6 +119,22 @@ public final class NanoOpening {
 		player.setAttached(Minerals.STORE, Minerals.MOST);
 		NanoAttachments.setEnergy(player, EnergyRules.MAX);
 		return state.withFeatures(NanoFeatures.ALL);
+	}
+
+	/**
+	 * A crisis opened {@code bit} ({@link #CRISIS}): it's {@code player}'s from now on, switched on, and Tock shows it as it
+	 * shows any power that opens. False if it was open already.
+	 */
+	public static boolean openByCrisis(final ServerPlayer player, final int bit) {
+		final int opened = player.getAttachedOrElse(OPENED, STARTER | ALWAYS) | STARTER;
+		if ((opened & bit) == bit) {
+			return false;
+		}
+		player.setAttached(OPENED, opened | bit);
+		final NanoState state = NanoAttachments.get(player);
+		com.jaymospowers.power.nanite.server.NanoServer.setForm(player, state.withFeatures(state.features() | bit));
+		com.jaymospowers.power.nanite.tock.TockMind.opened(player, bit);
+		return true;
 	}
 
 	/** Opens the next power in {@link #ORDER} for {@code player}, switches it on, and has Tock show them; false if all are open. */

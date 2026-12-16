@@ -794,7 +794,10 @@ public final class KitchenCompat {
 				|| player.getAttached(com.jaymospowers.power.gravity.GravityPower.LIFTED) != null
 				|| player.getAttached(WebPower.HELD) != null || player.getAttached(WebPower.HITCH) != null
 				// (0.15.54) a Wind user who takes to the air (catching a fall, or R from the ground past mastery 2)
-				|| com.jaymospowers.power.wind.WindFall.holdsUp(player);
+				|| com.jaymospowers.power.wind.WindFall.holdsUp(player)
+				// (Andy's nanite suit pick x9) a nanite host knocked down in a fight the first time: the four legs burst out and
+				// hold them up
+				|| com.jaymospowers.power.nanite.server.BackLegsServer.catchKnockDown(player);
 			Class.forName("com.jaymoskitchen.ragdoll.LivingRagdolls").getMethod("addVeto", java.util.function.Predicate.class)
 				.invoke(null, held);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
@@ -1195,6 +1198,35 @@ public final class KitchenCompat {
 			return Boolean.TRUE.equals(getUpRising.invoke(null, entity));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method getUpHurry;
+	private static boolean hurryLooked;
+
+	/**
+	 * Hurries {@code body}'s rise off the ground ({@code GetUp.hurry}: half the time), as Shift does while down; nothing
+	 * without a Kitchen that has it, or when it isn't getting up.
+	 */
+	public static void hurryRise(net.minecraft.world.entity.LivingEntity body) {
+		if (!LOADED) {
+			return;
+		}
+		if (!hurryLooked) {
+			hurryLooked = true;
+			try {
+				getUpHurry = Class.forName("com.jaymoskitchen.ragdoll.GetUp").getMethod("hurry", net.minecraft.world.entity.LivingEntity.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				getUpHurry = null;
+			}
+		}
+		if (getUpHurry == null) {
+			return;
+		}
+		try {
+			getUpHurry.invoke(null, body);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// (an older Kitchen: the rise takes its own time)
 		}
 	}
 

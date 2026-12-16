@@ -482,6 +482,13 @@ public final class NanoServer {
 					}
 				}
 			}
+			// (Andy's nanite suit picks x1, x5, x7, r2) the four back legs
+			case NanoPayloads.Action.BACK_LEGS -> BackLegsServer.toggle(player);
+			case NanoPayloads.Action.ALL_OUT -> BackLegsServer.toggleAllOut(player);
+			case NanoPayloads.Action.TUG -> BackLegsServer.tug(player);
+			case NanoPayloads.Action.UNTUG -> BackLegsServer.untug(player);
+			case NanoPayloads.Action.HANG -> BackLegsServer.hang(player, true);
+			case NanoPayloads.Action.UNHANG -> BackLegsServer.hang(player, false);
 			case NanoPayloads.Action.LEGS -> {
 				// (Andy's pick l1) the legs form: your lower half pours into nanites, and back
 				if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.LEGS) && !player.isPassenger()) {
@@ -639,7 +646,7 @@ public final class NanoServer {
 	 * they climb it. Needs energy to start ({@code asked}: the player asked for it, so say why it can't).
 	 */
 	private static void rise(final ServerPlayer player, final NanoState state, final boolean asked) {
-		if (state.form() != NanoForm.LEGS || !state.feature(NanoFeatures.LEGS) || !ClimbRules.canHold(player)) {
+		if (state.form() != NanoForm.LEGS || !state.feature(NanoFeatures.LEGS) || !ClimbRules.canHold(player) || !canRise(player, state)) {
 			return;
 		}
 		if (!affords(player, EnergyRules.ARMS * 2.0F)) {
@@ -653,10 +660,18 @@ public final class NanoServer {
 		setForm(player, state.withForm(NanoForm.RISEN));
 	}
 
+	/**
+	 * Whether {@code player} may rise onto the six legs: (Andy's nanite suit pick f1) only once a second, bigger crisis has
+	 * opened them ({@link NanoFeatures#SIX_LEGS}).
+	 */
+	public static boolean canRise(final ServerPlayer player, final NanoState state) {
+		return state.feature(NanoFeatures.SIX_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.SIX_LEGS);
+	}
+
 	/** Pulled all the way there: up against a wall your nanite legs rise and take hold of it; anywhere else you're just you again. */
 	private static NanoState arrive(final ServerPlayer player, final NanoState state) {
 		final GrappleHold hold = state.grapple().orElse(null);
-		if (hold != null && GrappleRules.wall(player.level(), hold) && state.feature(NanoFeatures.LEGS) && ClimbRules.canHold(player)
+		if (hold != null && GrappleRules.wall(player.level(), hold) && state.feature(NanoFeatures.LEGS) && canRise(player, state) && ClimbRules.canHold(player)
 			&& ClimbRules.wall(player) != null) {
 			return state.withForm(NanoForm.RISEN);
 		}
@@ -1003,7 +1018,7 @@ public final class NanoServer {
 		if (form == NanoForm.GLIDER) {
 			counters.flightY[counters.flightCount++ % counters.flightY.length] = player.getY();
 			// gliding into a tall wall while pushing toward it: the legs pour out, catch hold of it and climb (glide, grab, climb in one go)
-			if (player.getLastClientInput().forward() && state.feature(NanoFeatures.LEGS) && (counters.gestures & Gestures.CLIMB) != 0
+			if (player.getLastClientInput().forward() && state.feature(NanoFeatures.LEGS) && canRise(player, state) && (counters.gestures & Gestures.CLIMB) != 0
 				&& !player.isPassenger() && !player.isInWater() && FormRules.roomToStandUp(player)) {
 				final ClimbRules.Wall wall = ClimbRules.wall(player);
 				if (wall != null && ClimbRules.facing(player, wall) > CLIMB_FACING && ClimbRules.tallWall(player, wall)) {
@@ -1911,6 +1926,9 @@ public final class NanoServer {
 			return; // no room for that shape here: stay as you are
 		}
 		NanoAttachments.set(player, next);
+		if (current.form() != next.form()) {
+			BackLegsServer.formChanged(player, next.form()); // (the four back legs go in out of the legs form)
+		}
 		if (!current.mob().equals(next.mob())) {
 			MobCopyRules.forget(player); // a new copy (or none): every mob is fooled again
 		}

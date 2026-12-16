@@ -1,6 +1,7 @@
 package com.jaymospowers.test;
 
 import com.jaymospowers.core.LedgePull;
+import com.jaymospowers.power.nanite.form.BackLegs;
 import com.jaymospowers.power.nanite.form.EnergyRules;
 import com.jaymospowers.power.nanite.form.HeldRules;
 import com.jaymospowers.power.nanite.form.Minerals;
@@ -16,6 +17,7 @@ import com.jaymospowers.power.nanite.form.SuitColors;
 import com.jaymospowers.power.nanite.gadget.Gadgets;
 import com.jaymospowers.power.nanite.gadget.GlowNanitesBlock;
 import com.jaymospowers.power.nanite.gadget.Trackers;
+import com.jaymospowers.power.nanite.server.BackLegsServer;
 import com.jaymospowers.power.nanite.server.NanoNpcs;
 import com.jaymospowers.power.nanite.server.NanoPunch;
 import com.jaymospowers.power.nanite.server.NanoServer;
@@ -383,6 +385,95 @@ public final class NaniteTests {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
 			}
 		}
+	}
+
+	// ---------------------------------------------------------------- the four back legs (nanite suit picks, 2026-12-16)
+
+	/** A host on two legs in the legs form, joined (a crisis tells the player's game), every power but the legs a crisis opens. */
+	private static ServerPlayer legsHost(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		NanoAttachments.set(player, NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true)));
+		player.setAttached(NanoOpening.OPENED, NanoFeatures.ALL & ~NanoOpening.CRISIS);
+		NanoAttachments.set(player, NanoAttachments.get(player).withFeatures(NanoFeatures.ALL & ~NanoOpening.CRISIS).withForm(NanoForm.LEGS));
+		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		return player;
+	}
+
+	@GameTest
+	public void theBackLegsOpenOnlyInACrisis(final GameTestHelper helper) {
+		for (int bit : NanoOpening.ORDER) {
+			check(helper, (bit & NanoOpening.CRISIS) == 0, "no crisis leg opens by days of use");
+		}
+		check(helper, (NanoOpening.STARTER & NanoOpening.CRISIS) == 0, "nor from the start");
+		final ServerPlayer player = legsHost(helper);
+		check(helper, !NanoOpening.open(player, NanoFeatures.FOUR_LEGS), "a host doesn't have the four yet");
+		check(helper, !NanoServer.canRise(player, NanoAttachments.get(player)), "nor can rise on six");
+		check(helper, !BackLegs.four(player), "so none are out");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aCrisisOpensTheFourAndABiggerOneTheSixADayLater(final GameTestHelper helper) {
+		final ServerPlayer player = legsHost(helper);
+		check(helper, BackLegsServer.crisis(player, NanoFeatures.FOUR_LEGS, BackLegsServer.Rescue.HOLD), "the first crisis bursts the four out");
+		check(helper, NanoOpening.open(player, NanoFeatures.FOUR_LEGS), "the four are yours now");
+		check(helper, BackLegs.four(player) && BackLegs.count(player) == 4, "and out of your back");
+		check(helper, !BackLegsServer.crisis(player, NanoFeatures.FOUR_LEGS, BackLegsServer.Rescue.HOLD), "it happens once");
+		check(helper, !BackLegsServer.crisis(player, NanoFeatures.SIX_LEGS, BackLegsServer.Rescue.HOLD), "the six wait for a bigger crisis later");
+		player.setAttached(BackLegsServer.FIRST_CRISIS, player.level().getGameTime() - 24001L);
+		check(helper, BackLegsServer.crisis(player, NanoFeatures.SIX_LEGS, BackLegsServer.Rescue.HOLD), "a day on, the second crisis opens the six");
+		check(helper, NanoServer.canRise(player, NanoAttachments.get(player)), "and you can rise on them");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theLegsHoldAgainstAShoveForEnergy(final GameTestHelper helper) {
+		final ServerPlayer player = legsHost(helper);
+		BackLegsServer.crisis(player, NanoFeatures.FOUR_LEGS, BackLegsServer.Rescue.HOLD);
+		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		player.setDeltaMovement(Vec3.ZERO);
+		player.knockback(1.0, 1.0, 0.0, player.damageSources().generic(), 1.0F);
+		check(helper, player.getDeltaMovement().horizontalDistanceSqr() < 1.0E-6, "the knockback is held (%s)", player.getDeltaMovement());
+		check(helper, NanoAttachments.energy(player) <= EnergyRules.MAX - BackLegs.BRACE_COST + 1.0E-3F, "the hold cost energy");
+		player.removeAttached(BackLegs.OUT);
+		player.knockback(1.0, 1.0, 0.0, player.damageSources().generic(), 1.0F);
+		check(helper, player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-3, "with the legs in, it takes you");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theLegsStrikeFoesNeverVillagers(final GameTestHelper helper) {
+		final ServerPlayer player = legsHost(helper);
+		final Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(5, 1, 3));
+		zombie.setNoAi(true);
+		final net.minecraft.world.entity.npc.villager.Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 3));
+		villager.setNoAi(true);
+		final Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(3, 1, 5));
+		pig.setNoAi(true);
+		check(helper, BackLegsServer.mayStrike(player, zombie), "a monster is fair game");
+		check(helper, !BackLegsServer.mayStrike(player, villager), "a villager never is");
+		check(helper, !BackLegsServer.mayStrike(player, pig), "nor a pig you aren't fighting");
+		check(helper, !BackLegsServer.mayStrike(player, player), "nor you");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void burstLegsCrawlBackForEnergy(final GameTestHelper helper) {
+		final ServerPlayer player = legsHost(helper);
+		BackLegsServer.crisis(player, NanoFeatures.FOUR_LEGS, BackLegsServer.Rescue.HOLD);
+		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		BackLegsServer.scatter(player);
+		check(helper, BackLegs.scattered(player) && !BackLegs.out(player), "burst apart, they're not out");
+		// (the cubes are back almost at once here, so the test needn't wait the twenty seconds)
+		player.setAttached(BackLegs.SCATTERED, player.level().getGameTime() + 1L);
+		helper.runAfterDelay(25, () -> {
+			check(helper, !BackLegs.scattered(player), "they crawled back");
+			check(helper, NanoAttachments.energy(player) <= EnergyRules.MAX - BackLegs.RETURN_COST + 1.0E-3F, "pouring them back in cost energy");
+			helper.succeed();
+		});
 	}
 
 	// ---------------------------------------------------------------- the suit's colours
