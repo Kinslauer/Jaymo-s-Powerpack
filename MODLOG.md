@@ -16059,3 +16059,11 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Reentry burn:** sealed and fully suited, atmospheric reentry is taken by the suit with no flames on you, glowing plates, and 2 energy a second (`SpaceFlight`).
 - **Emergency seal on air blackout:** blacking out from no air (drowning, thin air, smoke) with nanites absorbed pours helmet and chest on by themselves and brings you round after 3 seconds instead of a full faint (once per 10 minutes).
 - **Seal sounds:** soft hiss when sealing, the world slightly muffled while sealed, and your own breathing when running or underwater.
+
+## 0.35.34 (2026-12-16): The Nanite Chamber, the pod, and Tock's rescues (#3552)
+
+- **The Nanite Chamber**: the Mad Tinkerer can build you a Nanite Chamber at his bench, once you've seen nanites at work. With an empty hand on it, your swarm pours out of you into the glass and rests there; the chamber glows while it holds a swarm, and you can't break it in survival while it's full. Feed it redstone (or redstone blocks) to charge it. With an empty hand again, the swarm pours back into you, the charge tops up your mineral store and your energy is full. The swarm keeps everything it had opened, so a swarm left home is still yours after you lose a life.
+- **The pod**: from anywhere in the same world, open the nanite wheel's Pod page and call the pod. The chamber empties, and the swarm flies to you as a sealed pod trailing smoke and sparks. It docks on you, crumbles to dust and pours in. Aim at a friend (another player, or a villager who trusts you) and send it to them instead: it pours a helmet and chest piece onto them that seal them in (no drowning) and catch their falls. The suit stays on them until you call it back; then it flies back to you and whatever they wore comes back on.
+- **Take me home**: with Tock awake and your thrusters working, say "take me home" and Tock flies you to your bed or respawn point. Steer to take over.
+- **Tock seals you in**: if you black out from drowning, a fall or being crushed in a wall, Tock pours a helmet and chest piece over you and fills your air.
+- **The Mad Tinkerer's first offer is a test**: the first time you ask about Tock he offers it with "Take it" or "Not yet". Turn it down and three days later the swarm finds you by itself, pouring in from above with Tock awake.

@@ -26059,3 +26059,7 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 ## 0.21.42 (2026-12-16): Fire smoke respects a sealed nanite suit (#3551)
 
 - Wearing a sealed nanite suit (helmet + chest with air left) keeps fire smoke sickness out (`SmokeSickness`, `PowersCompat`) while drawing on the suit's 3-minute air store.
+
+## 0.21.43 (2026-12-16): The Nanite Chamber at the Tinkerer's bench (#3552)
+
+- The Mad Tinkerer's bench can build a **Nanite Chamber** (6 iron ingots, 3 glass, 4 amethyst shards, a redstone block) once you've seen nanites at work.
