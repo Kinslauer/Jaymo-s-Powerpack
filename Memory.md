@@ -1321,3 +1321,5 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 nanite-suit-3-seal-air: Lore details are in the PR body for Andy.
 - 2026-12-16 nanite-suit-3-seal-air: PR 3551 implements sealing, a 3-minute air store, deep space, reentry burn, and air-blackout rescue.
 - 2026-12-16 nanite-suit-3-seal-air: It exposes the SuitSeal.chamberNear hook for PR 4's NaniteChamber.near(player) logic.
+- 2026-12-16 nanite-suit-4-backunit-pod-chamber: The status changed from claimed to in-review.
+- 2026-12-16 nanite-suit-4-backunit-pod-chamber: No other facts were added to the note.
