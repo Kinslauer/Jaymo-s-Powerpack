@@ -18,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -142,7 +141,7 @@ public final class HolyArms {
 	static void spellblade(ServerPlayer player, ItemStack stack, LivingEntity target) {
 		if (player.level() instanceof ServerLevel level && target.isAlive()) {
 			float magic = SoulsLevel.scaled(stack, 2.0F, 0.5F) * (target instanceof Player ? 0.5F : 1.0F);
-			target.invulnerableTime = 0;
+			target.setInvulnerableTime(0);
 			target.hurtServer(level, level.damageSources().indirectMagic(player, player), magic);
 		}
 	}
@@ -185,7 +184,7 @@ public final class HolyArms {
 				MARKS.remove(mark);
 				float taken = mark.health() - target.getHealth();
 				if (taken > 0.0F) {
-					target.invulnerableTime = 0;
+					target.setInvulnerableTime(0);
 					target.hurtServer(level, level.damageSources().indirectMagic(mark.by(), mark.by()), taken * mark.share());
 					level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 12, 0.3, 0.4,
 						0.3, 0.02);
@@ -264,7 +263,7 @@ public final class HolyArms {
 
 	/** Dragon's Scourge: three more (+2 a level) on dragons. */
 	static float dragonsScourge(ServerPlayer player, ItemStack stack, LivingEntity target) {
-		return target.getType() == EntityType.ENDER_DRAGON ? SoulsLevel.scaled(stack, 3.0F, 2.0F) : 0.0F;
+		return target.getType() == net.minecraft.world.entity.EntityTypes.ENDER_DRAGON ? SoulsLevel.scaled(stack, 3.0F, 2.0F) : 0.0F;
 	}
 
 	/**
