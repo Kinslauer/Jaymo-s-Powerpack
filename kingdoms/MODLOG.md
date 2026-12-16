@@ -26055,3 +26055,7 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 
 - Hold out a worn piece while crouching. A Sorcerer can use Imbue on it through Spellcraft. A town Librarian or Court Wizard near an enchanting table can enchant it for one local coin through EnchanterOrders.
 - Built. The two-player exchange and town service still need playtesting.
+
+## 0.21.42 (2026-12-16): Fire smoke respects a sealed nanite suit (#3551)
+
+- Wearing a sealed nanite suit (helmet + chest with air left) keeps fire smoke sickness out (`SmokeSickness`, `PowersCompat`) while drawing on the suit's 3-minute air store.

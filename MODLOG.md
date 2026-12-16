@@ -16051,3 +16051,11 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 
 - **Pairing**: when your nanites get onto someone's Rig or Octo Core arms, they take it over for 20 seconds. That happens when a nanite dart lands, when their Octo arms tear a piece off your suit, or when they pick up your loose cubes. Their arms (or the suit's gauntlets) stop answering them and strike them instead, and their Rig keys do nothing. Iron golems and other machine golems your nanites touch shut down for 10 seconds, standing still with their fists down. That covers a dart, a back leg's strike, or the barrage.
 - **The Octo Core's control chip**: every Octo Core carries a control chip. A heavy lightning strike or a big electric hit can, rarely, set it crackling. Stow the arms quickly and it settles; leave them out and it burns. A burnt chip's arms come out by themselves and strike whoever is nearest, friend or foe, and won't answer you. Refit the Core at a Rig Forge to fit a new chip. The Core's tooltip says when the chip is burnt.
+
+## 0.35.33 (2026-12-16): Nanite suit seal and air store (#3551)
+
+- **Sealed suit (helmet + chest):** wearing both the nanite helmet and chestplate seals out water, high-sky and airless-world thin air, thick smoke, lingering poison clouds, and deep space vacuum from a separate 3-minute air store (`SuitSeal`).
+- **Air store:** drains while sealed in hazardous or airless environments and shows a thin HUD bar while draining (`SuitSealClient`). Refills in any world's open air or beside a Nanite Chamber.
+- **Reentry burn:** sealed and fully suited, atmospheric reentry is taken by the suit with no flames on you, glowing plates, and 2 energy a second (`SpaceFlight`).
+- **Emergency seal on air blackout:** blacking out from no air (drowning, thin air, smoke) with nanites absorbed pours helmet and chest on by themselves and brings you round after 3 seconds instead of a full faint (once per 10 minutes).
+- **Seal sounds:** soft hiss when sealing, the world slightly muffled while sealed, and your own breathing when running or underwater.
