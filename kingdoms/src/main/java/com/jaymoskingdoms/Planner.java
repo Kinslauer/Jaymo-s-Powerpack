@@ -267,6 +267,10 @@ public final class Planner {
 			// (0.7.490) a haven's works by its blood and its size ({@link HavenGrowth})
 			if (size >= e.minPopulation() && works.count(e.id()) < HavenGrowth.max(server, f, e.id(), Focus.max(server, f, e.id(), e.max())) && seen.add(e.id())) {
 				out.add(e);
+			} else if (e.id().equals("house") && HomelessNights.shortOf(f.id()) > 0 && seen.add(e.id())) {
+				// ((w5) Andy's note, 2026-12-15: "there NEEDS to be enough beds for the inhabitants, more homes should be built
+				// if necessary": while its people outnumber its beds, another house past the growth order's count, first)
+				out.add(0, e);
 			}
 		}
 		// (0.5.27) a tavern only for a wealthy kingdom with room to spare: nothing else of its own is still to build
@@ -977,7 +981,12 @@ public final class Planner {
 				if (!com.jaymoskingdoms.Loaded.made(level, probe)) {
 					break;
 				}
-				int y = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe).getY() - 1;
+				BlockPos probeTop = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe);
+				// (only the land itself makes a canyon wall: a house, a town wall or a tree trunk is no cliff)
+				if (!Storehouse.ground(level.getBlockState(probeTop.below()))) {
+					continue;
+				}
+				int y = probeTop.getY() - 1;
 				if (y - floor >= CANYON_WALL) {
 					highSides++;
 					break;
@@ -991,8 +1000,10 @@ public final class Planner {
 	}
 
 	/**
-	 * Whether a builder can walk from {@code from} to {@code to} along the surface without hitting a sheer ravine drop
-	 * or cliff face steeper than {@link Ledges#SAFE_DROP} (unless a road/bridge crosses it).
+	 * Whether a builder can walk from {@code from} to {@code to} along the land without meeting a sheer ravine drop or
+	 * cliff face steeper than {@link Ledges#SAFE_DROP} a sample (unless a road or bridge crosses it). Only the land itself
+	 * is read: a column topped by a building, a wall, a tree trunk or water is passed over, and the next piece of open
+	 * ground is measured against the last one seen, a sample's worth of drop allowed for each sample between them.
 	 */
 	static boolean walkableApproach(ServerLevel level, BlockPos from, BlockPos to) {
 		double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
@@ -1001,21 +1012,32 @@ public final class Planner {
 			return true;
 		}
 		int steps = (int)Math.ceil(dist / APPROACH_STEP);
-		int prevY = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(from.getX(), 0, from.getZ())).getY() - 1;
-		for (int s = 1; s <= steps; s++) {
+		int prevY = Integer.MIN_VALUE;
+		int since = 0;
+		for (int s = 0; s <= steps; s++) {
 			double t = (double)s / steps;
 			BlockPos col = new BlockPos((int)Math.round(from.getX() + dx * t), 0, (int)Math.round(from.getZ() + dz * t));
 			if (!com.jaymoskingdoms.Loaded.made(level, col)) {
 				return false;
 			}
+			since++;
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col);
 			int y = top.getY() - 1;
 			BlockState surface = level.getBlockState(top.below());
-			boolean onRoad = road(surface, null);
-			if (!onRoad && Math.abs(y - prevY) > Ledges.SAFE_DROP) {
+			if (road(surface, null)) {
+				// (a road or bridge is a way across, whatever the land does under it)
+				prevY = y;
+				since = 0;
+				continue;
+			}
+			if (!level.getFluidState(top.below()).isEmpty() || !Storehouse.ground(surface)) {
+				continue;
+			}
+			if (prevY != Integer.MIN_VALUE && Math.abs(y - prevY) > Ledges.SAFE_DROP * since) {
 				return false;
 			}
 			prevY = y;
+			since = 0;
 		}
 		return true;
 	}

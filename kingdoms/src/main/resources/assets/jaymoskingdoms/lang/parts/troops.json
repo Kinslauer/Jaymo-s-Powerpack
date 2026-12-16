@@ -21,7 +21,7 @@
 	"gui.jaymoskingdoms.formation.9": "Break ranks",
 	"gui.jaymoskingdoms.formation.9.desc": "They fall out and simply follow you.",
 	"gui.jaymoskingdoms.formation.12": "Auto / Manual",
-	"gui.jaymoskingdoms.formation.12.desc": "Switch between autonomous battle tactics (flank square, counter-charge, reform) and strict orders only.",
+	"gui.jaymoskingdoms.formation.12.desc": "Off at first: they only do as told. On, they form a square when flanked, charge a foe they outnumber, and fall back into ranks after.",
 	"gui.jaymoskingdoms.followers.ranked": "%s, %s",
 	"gui.jaymoskingdoms.rank.militia": "militia",
 	"gui.jaymoskingdoms.rank.soldier": "soldier",

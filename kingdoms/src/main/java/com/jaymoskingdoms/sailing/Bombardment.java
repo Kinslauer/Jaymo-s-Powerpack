@@ -178,12 +178,13 @@ public final class Bombardment {
 		if (state.isAir() || state.getBlock() instanceof LiquidBlock || !allowed(level, struck, state)) {
 			return false;
 		}
-		if (timberOnly && !timber(state) && !soft(level, struck, state)) {
+		// (loose ground and growth is no wall: a ball landing in a field scuffs it as before, it doesn't bore into it)
+		if (soft(level, struck, state) || timberOnly && !timber(state)) {
 			return false;
 		}
 		float res = state.getBlock().getExplosionResistance();
 		float hard = Math.max(0.2F, state.getDestroySpeed(level, struck));
-		float cost = soft(level, struck, state) ? 1.5F : Math.max(2.5F, res * 1.35F + hard * 0.8F);
+		float cost = Math.max(2.5F, res * 1.35F + hard * 0.8F);
 		Vec3 dir = travelDir.lengthSqr() > 1.0E-4 ? travelDir.normalize() : new Vec3(1.0, 0.0, 0.0);
 		// entry-face spall particles even if the block stops the ball
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),

@@ -105,8 +105,11 @@ public final class Formations {
 		final List<Villager> members = new ArrayList<>();
 		/** Holding a place ({@link #anchor}, facing {@link #yaw}), else following. */
 		boolean held, charging;
-		/** Autonomous combat mode: dynamically forms square if flanked, counter-charges weak foes, and reforms. */
-		boolean autonomous = true;
+		/**
+		 * Autonomous combat mode: forms square if flanked, counter-charges weak foes, and reforms. Off until the player
+		 * turns it on ({@link #AUTO_TOGGLE}): by orders alone a line holds and lets the foe come to it.
+		 */
+		boolean autonomous;
 		boolean autoSquared;
 		long calmSince;
 		Vec3 anchor = Vec3.ZERO;

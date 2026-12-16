@@ -211,7 +211,11 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			return;
 		}
 		if (hit.getType() != HitResult.Type.MISS) {
+			// (0.7.490) it scuffs the soil where it lands (a field gun's ball is no shell: loose ground and growth only),
+			// but never on its own side's land or in a standing faction's buildings: a wall gun keeps its streets whole
 			net.minecraft.core.BlockPos struck = ((BlockHitResult) hit).getBlockPos();
+			// (Andy: "nothing should be safe": a siege train's field gun spares only its own realm's land, the besieged's buildings break)
+			// (a player's hand gun spares nothing; a guard's spares what a wall gun does)
 			boolean canBreak = !(gunner instanceof Worker w) || (SiegeTrain.crew(gunner) ? !ownLand(level, w, struck) : !ownGround(level, w, struck));
 			if (canBreak && !this.mortar && this.energy > 0.0F && this.pierced < MAX_PIERCE) {
 				ShotKind kind = this.kind();
@@ -296,6 +300,8 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
 			e -> e != gunner && e.isAlive() && !e.isSpectator())) {
 			double d = victim == direct ? 0.0 : victim.getBoundingBox().getCenter().distanceTo(at);
+			// (a field gun at a siege hurts the besieged realm's fighters too: SiegeTrain)
+			// (a player's ball spares nobody but those in creative)
 			boolean harms = gunner instanceof net.minecraft.world.entity.player.Player
 				? !(victim instanceof net.minecraft.world.entity.player.Player p && p.isCreative())
 				: Javelins.harms(gunner, victim) || gunner instanceof PathfinderMob crew && SiegeTrain.crew(crew) && SiegeTrain.harms(crew, victim);

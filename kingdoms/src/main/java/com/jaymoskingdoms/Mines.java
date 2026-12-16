@@ -294,7 +294,7 @@ public final class Mines {
 				return pit;
 			}
 		}
-		return ring(level, seat, f.type().isRealm() ? SITE_MIN_REALM : SITE_MIN, SITE_MAX, SITE_STEP, taken);
+		return ring(level, seat, f.type().isRealm() ? SITE_MIN_REALM : SITE_MIN, SITE_MAX, SITE_STEP, taken, true);
 	}
 
 	/**
@@ -302,11 +302,15 @@ public final class Mines {
 	 * cliff face within {@link #SEAM_SITE} of it, else open ground for a shaft; or null.
 	 */
 	static @Nullable Mine siteNear(ServerLevel level, BlockPos seam) {
-		return ring(level, seam, 0, SEAM_SITE, 1, taken(level.getServer()));
+		return ring(level, seam, 0, SEAM_SITE, 1, taken(level.getServer()), false);
 	}
 
-	/** The nearest rock or cliff face round {@code centre} ({@code least} to {@code max} out, every {@code step}), else the nearest open ground fit for a shaft; or null. */
-	private static @Nullable Mine ring(ServerLevel level, BlockPos centre, int least, int max, int step, List<int[]> taken) {
+	/**
+	 * The nearest rock or cliff face round {@code centre} ({@code least} to {@code max} out, every {@code step}), else the
+	 * nearest open ground fit for a shaft; or null. {@code fromSeat}: {@code centre} is the settlement's seat, so the mouth
+	 * must be on its ground level and walkable from it (a prospector's seam lies where it lies, often deep in the rock).
+	 */
+	private static @Nullable Mine ring(ServerLevel level, BlockPos centre, int least, int max, int step, List<int[]> taken, boolean fromSeat) {
 		Mine shaft = null;
 		double shaftD = Double.MAX_VALUE;
 		Mine cliff = null;
@@ -323,8 +327,8 @@ public final class Mines {
 				}
 				BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 				// keep the mine mouth on reachable ground level (the shaft itself goes down, never starting inside a ravine)
-				if (at.getY() < centre.getY() - Planner.MAX_BELOW_SEAT || at.getY() > centre.getY() + Planner.MAX_ABOVE_SEAT
-					|| !Planner.walkableApproach(level, centre, at)) {
+				if (fromSeat && (at.getY() < centre.getY() - Planner.MAX_BELOW_SEAT || at.getY() > centre.getY() + Planner.MAX_ABOVE_SEAT
+					|| !Planner.walkableApproach(level, centre, at))) {
 					continue;
 				}
 				BlockState ground = level.getBlockState(at.below());

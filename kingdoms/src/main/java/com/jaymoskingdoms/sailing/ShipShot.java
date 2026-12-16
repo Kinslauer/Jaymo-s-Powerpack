@@ -163,6 +163,7 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 			return;
 		}
 		if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
+			// it smashes into what it hits: no mercy
 			// kinetic wall-breach for solid shot hitting shore walls: punches through and scatters debris on both sides
 			if (this.energy > 0.0F && this.pierced < MAX_PIERCE) {
 				float[] rem = new float[1];
@@ -180,6 +181,8 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 					return;
 				}
 			}
+			// (0.7.490) the crater is centred on the block it struck: a hit on an east or south face lies on the
+			// block's edge, and containing() would find the air in front of it
 			this.burst(level, gunner, hit.getLocation(), null, true, blockHit.getBlockPos());
 			return;
 		}
