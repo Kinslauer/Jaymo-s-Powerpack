@@ -18,7 +18,7 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]] · ☁️ Cloud · #3542 · claimed
 
 
 ## In review
