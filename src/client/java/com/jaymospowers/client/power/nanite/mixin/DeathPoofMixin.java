@@ -16,6 +16,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(LivingEntity.class)
 public abstract class DeathPoofMixin {
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void nanotech$tagCubes(CallbackInfo ci) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (self.tickCount % 8 != 0 || !self.level().isClientSide()) return;
+		Long until = self.getAttached(com.jaymospowers.power.nanite.form.NanoAttachments.DART_MARK);
+		if (until == null || until <= self.level().getGameTime() || !NanoSettings.enabled) return;
+		if (com.jaymospowers.client.LowEndMode.on() && self.tickCount % 24 != 0) return;
+		self.level().addParticle(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM,
+			net.minecraft.world.item.Items.AMETHYST_SHARD), self.getX(), self.getY(0.75), self.getZ(), 0, 0.01, 0);
+	}
+
 	@Inject(method = "makePoofParticles", at = @At("HEAD"), cancellable = true)
 	private void nanotech$nanitesDriftOff(final CallbackInfo ci) {
 		final LivingEntity self = (LivingEntity) (Object) this;

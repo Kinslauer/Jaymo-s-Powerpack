@@ -108,7 +108,7 @@ public final class GuardKey {
 	 * ({@code BareGuard}) is left to hands with nothing that blocks.
 	 */
 	public static boolean guards(Player player) {
-		return guardHand(player) != null;
+		return guardHand(player) != null || com.jaymospowers.power.nanite.server.SuitSkin.canGuard(player);
 	}
 
 	/**

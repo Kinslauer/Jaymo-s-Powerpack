@@ -77,7 +77,7 @@ public final class SuitRules {
 	 * the pieces called on (see {@link NanoAttachments#suitPieces}, every piece unless called on one by one).
 	 */
 	public static int built(final LivingEntity entity) {
-		final int called = NanoAttachments.suitPieces(entity);
+		final int called = NanoAttachments.available(entity);
 		int bits = 0;
 		for (EquipmentSlot slot : SLOTS) {
 			if ((called & bit(slot)) != 0 && !covered(entity, slot)) {
@@ -104,13 +104,15 @@ public final class SuitRules {
 	}
 
 	public static double armor(final LivingEntity entity, final boolean fair) {
-		final int called = NanoAttachments.suitPieces(entity);
+		final int called = NanoAttachments.available(entity);
 		double total = 0.0;
 		for (EquipmentSlot slot : SLOTS) {
 			if ((called & bit(slot)) != 0 && !covered(entity, slot)) {
-				total += pieceArmor(slot, fair);
+				double armor = pieceArmor(slot, fair);
+				if ((NanoAttachments.skin(entity) & (bit(slot) << 5)) != 0) armor = Math.max(0, armor - 2);
+				total += armor;
 			}
 		}
-		return total;
+		return (NanoAttachments.skin(entity) & 1024) != 0 ? total * 0.75 : total;
 	}
 }

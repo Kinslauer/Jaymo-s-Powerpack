@@ -55,7 +55,13 @@ public class ThrownTrackerDart extends ThrowableItemProjectile {
 	protected void onHitEntity(final EntityHitResult hit) {
 		super.onHitEntity(hit);
 		if (this.level() instanceof ServerLevel level && hit.getEntity() instanceof LivingEntity target && this.getOwner() instanceof Player owner) {
-			Trackers.tag(level, target, owner, Trackers.TIMED);
+			if (this.getItem().is(net.minecraft.world.item.Items.AMETHYST_SHARD)) {
+				if (target.hurtServer(level, damageSources().thrown(this, owner), 2)) {
+					target.setAttached(com.jaymospowers.power.nanite.form.NanoAttachments.DART_MARK, level.getGameTime() + 1200L);
+				}
+			} else {
+				Trackers.tag(level, target, owner, Trackers.TIMED);
+			}
 		}
 		this.discard();
 	}

@@ -85,7 +85,8 @@ public final class PowerGuide {
 	/** Every power, the ones a crisis opens too (for Tock's card on a power that has just opened). */
 	public static List<Power> everyPower() {
 		final float second = 20.0F;
-		final String wallKey = key(NanoInput.WALL_KEY);
+		var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+		final String wallKey = guard == null ? "F" : key(guard);
 		final String emoteKey = key(NanoInput.EMOTE_KEY);
 		final String suitKey = key(NanoInput.SUIT_KEY);
 		final String decoyKey = key(NanoInput.DECOY_KEY);
@@ -166,9 +167,9 @@ public final class PowerGuide {
 				"Your arm shoots out as a strand of cubes, grabs on and reels you in (up to 32 blocks). At a ledge you're pulled up over"
 					+ " the edge. Jump or crouch lets go.",
 				Txt.s("power.grapple.cost", "%s energy a shot.", amount(com.jaymospowers.power.nanite.form.EnergyRules.GRAPPLE))),
-			power(NanoFeatures.WALL, "wall", "Shield wall", NanoInput.WALL_KEY.isUnbound() ? wheel() : Txt.s("power.wall.how", "hold %s", wallKey),
-				"Your body spreads into a 3 by 2 wall in front of you that stops arrows, mobs and players. Let go to pull it back.",
-				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.WALL_START, com.jaymospowers.power.nanite.form.EnergyRules.WALL * second))),
+			power(NanoFeatures.WALL, "wall", "Arm shield", Txt.s("power.wall.how", "hold %s", wallKey),
+				Txt.s("power.wall.more", "Suit up with empty hands. Guard grows a forearm shield. Use fires a tagging dart. Crouch to use the grapple instead."),
+				Txt.s("power.wall.cost", "2 energy per block, 5 per dart.")),
 			power(NanoFeatures.BRIDGE, "bridge", "Bridge", NanoInput.BRIDGE_KEY.isUnbound() ? Txt.s("power.bridge.how", "crouch at an edge and keep pushing forward")
 				: Txt.s("power.bridge.how_key", "crouch at an edge and keep pushing forward, or press %s", bridgeKey),
 				Txt.s("power.bridge.more", "Your body stretches out the way you look as a bridge anyone can walk on, up to %s"
@@ -190,6 +191,7 @@ public final class PowerGuide {
 					+ " switch which one is on.",
 					NanoInput.SUIT_KEY.isUnbound() ? Txt.s("power.suit.same_again", "The same again") : Txt.s("power.suit.key_again", "%s again", suitKey),
 					NanoInput.SUIT_KEY.isUnbound() ? Txt.s("power.suit.same_key", "the same key") : suitKey)
+					+ Txt.s("power.suit.skin", " Hard hits dent plates. Minerals feed repairs. To offer a worn piece, crouch with empty hands and press its key. Keep crouching for a Sorcerer to Imbue it, or use a town Librarian or Court Wizard by a table for one coin.")
 					+ Txt.s("power.suit.colors", " Pick its colors on the powers screen, under Suit colors."),
 				"", Txt.s("power.suit.cost", "the armor is only as strong as gold, and your air lasts twice as long instead of forever.")),
 			power(NanoFeatures.SAY, "say", "Say it big", NanoInput.EMOTE_KEY.isUnbound() ? "/nano say GG" : Txt.s("power.say.how_key", "/nano say GG, or press %s", emoteKey),
@@ -205,7 +207,7 @@ public final class PowerGuide {
 					+ " from, the harder it hits. No fall damage.",
 				Txt.s("power.landing.cost", "soaking the fall takes energy, like a soft landing.")),
 			power(NanoFeatures.KINETIC, "kinetic", "Kinetic charge", Txt.s("power.kinetic.how", "take hits, then crouch and punch"),
-				"Hits you take charge your cubes, in any form, and so do shots that hit your shield wall (they glow violet as it fills)."
+				"Hits you take charge your cubes, in any form, and so do shots that hit your arm shield (they glow violet as it fills)."
 					+ " Crouch and punch to let it all out as a blast in front of you, on the ground, on thrusters or gliding. The more you"
 					+ " stored, the farther and harder it hits.", null),
 			power(NanoFeatures.DECOY, "decoy", "Decoy", press(NanoInput.DECOY_KEY),

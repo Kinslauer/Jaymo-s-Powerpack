@@ -71,6 +71,17 @@ public final class EnchanterOrders {
 		});
 	}
 
+	/** A held-out suit piece, paid for in the town's currency at a working table. */
+	public static boolean suitOrder(ServerPlayer player, Villager v) {
+		if (!(v.level() instanceof ServerLevel level) || player.level() != level || player.distanceToSqr(v) > 16
+			|| busy(v) || v.isBaby() || (!v.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)
+			&& v.getVillagerData().profession().value() != Professions.WIZARD)) return false;
+		Faction town = TownWork.realm(level, v.blockPosition());
+		BlockPos table = findEnchantingTable(level, v.blockPosition());
+		return town != null && table != null && table.closerThan(v.blockPosition(), 4)
+			&& com.jaymoskingdoms.money.Money.chargeCoin(player, Currencies.of(level.getServer(), town), 1);
+	}
+
 	static boolean busy(Villager v) {
 		return ORDERS.containsKey(v.getUUID());
 	}

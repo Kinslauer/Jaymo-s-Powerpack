@@ -128,6 +128,13 @@ public final class SuitRenderer {
 		private int bit;
 
 		/** How far this cube (camera space) has changed: 0 not yet, 1 done (by its own piece, when pieces are called one by one). */
+		float maskProgress(float y) {
+			float height = Math.clamp(-y / 8, 0, 1);
+			boolean on = (pose.pieces() & 1) != 0;
+			float flow = smooth((pose.since()[0] - (on ? height : 1 - height) * 0.35F) / FLIP_TIME);
+			return on ? flow : 1 - flow;
+		}
+
 		float progress(final float wx, final float wy, final float wz) {
 			final SuitLook.Pose pose = this.pose.piece(this.bit);
 			float done;
@@ -219,6 +226,7 @@ public final class SuitRenderer {
 		}
 		final Frame skin = new Frame(pose, Set.of(player.hat, player.jacket, player.leftSleeve, player.rightSleeve, player.leftPants, player.rightPants),
 			player.head, Set.of(player.rightArm, player.leftArm), false, false, texture);
+		skin.model = player;
 		skin.hat = player.hat;
 		skin.pants = Set.of(player.leftPants, player.rightPants);
 		skin.colors = colors(data);
@@ -237,6 +245,7 @@ public final class SuitRenderer {
 		}
 		final Frame frame = new Frame(pose, Set.of(model.leftSleeve, model.rightSleeve), null, Set.of(), true, false, skin);
 		final net.minecraft.client.player.LocalPlayer self = net.minecraft.client.Minecraft.getInstance().player;
+		frame.model = model;
 		frame.colors = self != null ? com.jaymospowers.power.nanite.form.SuitColors.of(self) : 0;
 		return frame;
 	}
@@ -277,7 +286,7 @@ public final class SuitRenderer {
 			return 1.0F;
 		}
 		// swells a little as the change reaches it, then flips over to a plate
-		final float p = frame.progress(wx, wy, wz);
+		final float p = role == MASK ? frame.maskProgress(y) : frame.progress(wx, wy, wz);
 		return p >= 0.5F ? 0.0F : 1.0F + 0.35F * Mth.sin(p * Mth.PI);
 	}
 
@@ -301,6 +310,46 @@ public final class SuitRenderer {
 		platePart(part, poseStack, buffer, light, overlay, frame, detail, tiled);
 	}
 
+	private static final ModelPart.Cube TILE = new ModelPart.Cube(0, 0, -0.5F, -0.5F, -0.5F, 1, 1, 1,
+		0, 0, 0, false, 8, 8, java.util.EnumSet.allOf(net.minecraft.core.Direction.class));
+
+	private static void tile(PoseStack stack, VertexConsumer out, int light, int overlay, int color,
+		float x, float y, float z, float width, float height, float depth) {
+		stack.pushPose();
+		stack.translate(x / 16, y / 16, z / 16);
+		stack.scale(width, height, depth);
+		TILE.compile(stack.last(), out, light, overlay, color);
+		stack.popPose();
+	}
+
+	private static void fittings(ModelPart part, PoseStack stack, VertexConsumer out, int light, int overlay, Frame frame) {
+		if (frame.armor || frame.model == null || !frame.pose.on()) return;
+		int rim = plate(frame.colors, GAUNTLET_EDGE, 1);
+		if (part == frame.model.body && (frame.pose.pieces() & 1) == 0) {
+			float h = Math.min(1, frame.pose.since()[0] * 4);
+			if (h > 0) {
+				tile(stack, out, light, overlay, rim, 0, 0, -2.5F, 7, h, 1);
+				tile(stack, out, light, overlay, rim, 0, 0, 2.5F, 7, h, 1);
+				for (int x = -3; x <= 3; x += 6) tile(stack, out, light, overlay, rim, x, 0, 0, 1, h, 4);
+			}
+		}
+		float progress = frame.pose.shield();
+		if (progress <= 0 || part != (frame.pose.right() ? frame.model.rightArm : frame.model.leftArm)) return;
+		int side = frame.pose.right() ? -1 : 1;
+		int base = plate(frame.colors, GAUNTLET_BASE, 0.7F);
+		// Two streams race up and down the forearm, then join into a solid faceted face.
+		int rows = com.jaymospowers.client.LowEndMode.on() ? 2 : 4;
+		for (int row = 0; row < rows; row++) {
+			float t = (row + 0.5F) / rows;
+			float fill = Math.clamp(progress * 2 - t, 0, 1);
+			if (fill <= 0) continue;
+			for (int sign = -1; sign <= 1; sign += 2) {
+				tile(stack, out, light, overlay, row == rows - 1 ? rim : base,
+					side * (1 + 3 * fill), 6 + sign * t * 7 * fill, 0, 1.5F * fill, 7F / rows * fill, (11 - 4 * t * t) * fill);
+			}
+		}
+	}
+
 	private static void platePart(
 		final ModelPart part, final PoseStack poseStack, final VertexConsumer buffer, final int light, final int overlay,
 		final Frame frame, final VoxelLevels.Detail detail, final boolean tiled
@@ -313,6 +362,7 @@ public final class SuitRenderer {
 		final Map<String, ModelPart> children = access.nanotech$getChildren();
 		poseStack.pushPose();
 		part.translateAndRotate(poseStack);
+		fittings(part, poseStack, buffer, light, overlay, frame);
 		final int role = frame.role(part);
 		if (!part.skipDraw && (role == MASK || role == GAUNTLET || role == WHOLE)) {
 			for (ModelPart.Cube cube : cubes) {
@@ -362,7 +412,7 @@ public final class SuitRenderer {
 			final float wx = xx * cx + yx * cy + zx * cz + tx;
 			final float wy = xy * cx + yy * cy + zy * cz + ty;
 			final float wz = xz * cx + yz * cy + zz * cz + tz;
-			final float p = frame.progress(wx, wy, wz);
+			final float p = role == MASK ? frame.maskProgress(cy) : frame.progress(wx, wy, wz);
 			if (p < 0.5F) {
 				continue;
 			}
@@ -507,7 +557,7 @@ public final class SuitRenderer {
 			final float wx = xx * cx + yx * cy + zx * cz + tx;
 			final float wy = xy * cx + yy * cy + zy * cz + ty;
 			final float wz = xz * cx + yz * cy + zz * cz + tz;
-			final float p = frame.progress(wx, wy, wz);
+			final float p = role == MASK ? frame.maskProgress(cy) : frame.progress(wx, wy, wz);
 			if (p <= 0.0F) {
 				continue;
 			}

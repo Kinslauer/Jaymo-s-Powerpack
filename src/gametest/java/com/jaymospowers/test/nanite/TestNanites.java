@@ -17,7 +17,7 @@ final class TestNanites {
 	 */
 	static void asTheOriginal(final ClientGameTestContext context, final TestServerContext server) {
 		context.runOnClient(client -> {
-			bind(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_Z);
+
 			bind(com.jaymospowers.client.power.nanite.NanoInput.EMOTE_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_Y);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.SCAN_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_K);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.SUIT_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_N);

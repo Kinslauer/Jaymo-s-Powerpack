@@ -225,4 +225,22 @@ public abstract class LivingEntityMixin {
 		return (Object) this instanceof ServerPlayer player && ThrustRules.flying(player) && ThrustRules.limbs(NanoAttachments.get(player))
 			? damage * ThrustRules.LIMBS_HURT : damage;
 	}
+	@ModifyReturnValue(method = "getItemBlockingWith", at = @At("RETURN"))
+	private ItemStack nanotech$shield(ItemStack stack) {
+		if (stack == null && (Object) this instanceof net.minecraft.world.entity.player.Player player
+			&& com.jaymospowers.power.nanite.server.SuitSkin.blocking(player)) {
+			return new ItemStack(net.minecraft.world.item.Items.SHIELD);
+		}
+		return stack;
+	}
+
+	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "hurtServer",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
+	private float nanotech$payBlock(float blocked, net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float damage) {
+		if (blocked > 0 && (Object) this instanceof ServerPlayer player
+			&& com.jaymospowers.power.nanite.server.SuitSkin.blocking(player)) {
+			com.jaymospowers.power.nanite.server.NanoServer.shieldHit(player, source, blocked);
+		}
+		return blocked;
+	}
 }

@@ -993,7 +993,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 	 */
 	private static void wall(final ClientGameTestContext context, final TestServerContext server) {
 		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player ->
-			NanoServer.setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN))));
+			NanoServer.setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN).withSuited(true))));
 		server.runCommand("effect clear @a");
 		server.runCommand("kill @e[type=minecraft:arrow]");
 		for (int z = 0; z <= 16; z += 4) {
@@ -1006,7 +1006,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("setblock " + WALL_X + " " + (GROUND + 1) + " 14 minecraft:dispenser[facing=north]"
 			+ "{Items:[{Slot:0b,id:\"minecraft:arrow\",count:64}]}");
 		server.runCommand("fill " + WALL_X + " " + GROUND + " 14 " + WALL_X + " " + GROUND + " 15 minecraft:stone_bricks");
-		context.getInput().holdKey(options -> com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().holdKey(options -> com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(6);
 		context.runOnClient(client -> System.out.printf("[nanotech-test] wall key held: form=%s%n", NanoAttachments.get(client.player).form()));
 		server.runOnServer(s -> {
@@ -1041,7 +1041,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 				server.runCommand("setblock " + WALL_X + " " + (GROUND + 1) + " 15 minecraft:air");
 			}
 			if (frame == 70) {
-				context.getInput().releaseKey(options -> com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+				context.getInput().releaseKey(options -> com.jaymospowers.client.combat.GuardKeyClient.key());
 			}
 			final int f = frame;
 			context.runOnClient(client -> {
@@ -3585,13 +3585,13 @@ public class ActionScreenshots implements FabricClientGameTest {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
-		context.getInput().holdKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		for (int frame = 5; frame < 14; frame++) {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
 		logBody(server, "decoy out, shield wall up");
-		context.getInput().releaseKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		for (int frame = 14; frame < 22; frame++) {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
@@ -5840,7 +5840,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("tp @a " + x + " " + GROUND + " -4.5 0 0");
 		server.runCommand("summon minecraft:husk " + x + " " + GROUND + " -0.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"gallery\"]}");
 		context.waitTicks(10);
-		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.WALL)));
+		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.SUIT)));
 		aim(x + 3.8, GROUND + 1.9, -0.6, x, GROUND + 1.1, -2.6);
 		still(context, "06-shield-wall");
 		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.UNWALL)));
@@ -6023,7 +6023,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		setEnergy(server, 100.0F);
 		context.waitTicks(5);
-		context.getInput().holdKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(21);
 		line.accept(String.format("holding the wall a second: form %s, energy %.1f (100 - 1 - 0.25)", formNow(server), energyNow(server)));
 		setEnergy(server, 0.03F);
@@ -6037,7 +6037,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 			}
 			return count;
 		})));
-		context.getInput().releaseKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(10);
 
 		// a mob copy: 2, then 1 every 20 seconds; out of energy you change back

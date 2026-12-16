@@ -54,15 +54,6 @@ public class NaniteBlock extends Block {
 		return 1.0F;
 	}
 
-	/** A shot that hits a shield wall soaks into its owner's kinetic charge. */
-	@Override
-	protected void onProjectileHit(final Level level, final BlockState state, final net.minecraft.world.phys.BlockHitResult hit,
-		final net.minecraft.world.entity.projectile.Projectile projectile) {
-		if (level instanceof ServerLevel server) {
-			NanoServer.wallShot(server, hit.getBlockPos(), projectile);
-		}
-	}
-
 	@Override
 	protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
 		level.scheduleTick(pos, this, CHECK);
