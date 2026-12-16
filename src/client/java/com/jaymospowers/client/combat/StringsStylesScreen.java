@@ -334,7 +334,10 @@ public final class StringsStylesScreen extends Screen {
 			graphics.text(this.font, Component.translatable(key, place + 1), x, ry + 4, PowerScreen.COLOR_TEXT);
 			int pick = picks.get(place), index = pool.indexOf(pick);
 			Component label;
-			if (index < 0) {
+			if (index < 0 && com.jaymospowers.combat.strings.AbilityPlaces.isAbility(pick)) {
+				// (abilities in strings) set at the Within's rack, named there
+				label = Component.translatable("screen.jaymospowers.strings.ability_place");
+			} else if (index < 0) {
 				label = style != null ? Component.translatable("screen.jaymospowers.strings.default_as", punchName(style.own(place)))
 					: Component.translatable("screen.jaymospowers.string_pick.default");
 			} else {

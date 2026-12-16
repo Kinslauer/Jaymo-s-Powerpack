@@ -52,7 +52,7 @@ public final class Takedowns {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> asked(ctx.player(), payload.target()));
+		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.links(ctx.player(), true, () -> asked(ctx.player(), payload.target())));
 	}
 
 	/** Whether {@code player} has a takedown to ask for just now (either side; the server decides what it is). */

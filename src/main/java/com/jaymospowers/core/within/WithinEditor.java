@@ -4,6 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.StanceAbility;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.moves.MoveData;
+import com.jaymospowers.combat.strings.AbilityPlaces;
+import com.jaymospowers.combat.strings.AbilityStarts;
 import com.jaymospowers.combat.tail.TailMove;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.core.finisher.ExecutionPicks;
@@ -78,17 +80,27 @@ public final class WithinEditor {
 	 * the string's moves the move data knows, by pick. {@code foes}: who an opponent can be ({@link WithinFoes#roster}: the
 	 * grey figure first, "", then each kind seen fighting), and {@code armed}, beside each, whether it holds weapons.
 	 */
-	public record Open(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed) implements CustomPacketPayload {
+	public record Open(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed, List<AbilityRow> abilities)
+		implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosPowers.id("within_editor_open"));
 		public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Open::kind,
 			ByteBufCodecs.<ByteBuf, Integer, String, Map<Integer, String>>map(HashMap::new, ByteBufCodecs.VAR_INT, ByteBufCodecs.STRING_UTF8),
 			Open::footings, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Open::foes, ByteBufCodecs.BOOL.apply(ByteBufCodecs.list()), Open::armed,
-			Open::new);
+			AbilityRow.CODEC.apply(ByteBufCodecs.list()), Open::abilities, Open::new);
 
 		@Override
 		public Type<Open> type() {
 			return TYPE;
 		}
+	}
+
+	/**
+	 * One of {@code player}'s abilities, or a whole string's move, the editor lists for a string's places and footings:
+	 * its pick ({@link AbilityPlaces#pick}), its name, and the lang key of how to unlock it ("" when it can go in now).
+	 */
+	public record AbilityRow(int pick, String name, String lock) {
+		public static final StreamCodec<ByteBuf, AbilityRow> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, AbilityRow::pick,
+			ByteBufCodecs.STRING_UTF8, AbilityRow::name, ByteBufCodecs.STRING_UTF8, AbilityRow::lock, AbilityRow::new);
 	}
 
 	/**
@@ -140,7 +152,26 @@ public final class WithinEditor {
 		for (String who : foes) {
 			armed.add(WithinFoes.armed(who));
 		}
-		ServerPlayNetworking.send(player, new Open(kind, footings, foes, armed));
+		ServerPlayNetworking.send(player, new Open(kind, footings, foes, armed, abilities(player, kind)));
+	}
+
+	/** The abilities and whole strings' moves {@code player} has to put in the string kept as {@code kind} (s4: locked ones too). */
+	static List<AbilityRow> abilities(ServerPlayer player, String kind) {
+		List<AbilityRow> out = new ArrayList<>();
+		if (kind.isEmpty() || !StringPicks.keeps(player, kind)) {
+			return out;
+		}
+		for (AbilityStarts.Entry entry : AbilityStarts.owned(player)) {
+			if (!entry.placeable()) {
+				continue;
+			}
+			MoveData.Move move = entry.move();
+			AbilityStarts.Lock lock = AbilityStarts.lock(player, entry);
+			out.add(new AbilityRow(AbilityPlaces.pick(entry.group, entry.id), move != null ? move.name() : entry.id,
+				lock == null ? "" : "screen.jaymospowers.within.ability.locked." + lock.name().toLowerCase(java.util.Locale.ROOT)));
+		}
+		out.sort(java.util.Comparator.comparing(AbilityRow::name));
+		return out;
 	}
 
 	// ---- what's kept ----------------------------------------------------------------------------------------------------

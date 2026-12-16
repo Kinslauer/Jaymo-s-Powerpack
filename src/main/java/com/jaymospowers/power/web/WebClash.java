@@ -36,7 +36,8 @@ public final class WebClash {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			State state = STATES.get(player.getUUID());
-			if (!WebStrength.fistsOn(player) || !player.getMainHandItem().isEmpty()) {
+			// (a string's place may hold one of Webbed Fists' blows: it's thrown with the fists' mode off too)
+			if (!WebStrength.fistsOn(player) && !com.jaymospowers.combat.strings.AbilityPlaces.forcing(this) || !player.getMainHandItem().isEmpty()) {
 				if (state != null) {
 					state.blow = 0;
 				}

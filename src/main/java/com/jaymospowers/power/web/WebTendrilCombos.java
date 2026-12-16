@@ -151,8 +151,8 @@ public final class WebTendrilCombos {
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Attack.TYPE, Attack.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Release.TYPE, Release.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Attack.TYPE, (payload, ctx) -> attack(ctx.player(), payload.target()));
-		ServerPlayNetworking.registerGlobalReceiver(Release.TYPE, (payload, ctx) -> release(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Attack.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), true, () -> attack(ctx.player(), payload.target())));
+		ServerPlayNetworking.registerGlobalReceiver(Release.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), false, () -> release(ctx.player())));
 	}
 
 	/** The attack key let go: a barrage stops. */

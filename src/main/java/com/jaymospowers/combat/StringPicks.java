@@ -266,6 +266,16 @@ public final class StringPicks {
 	 * next move of the footing they stand in, as Reason's string engine starts the blow ({@code combat.strings.StringEngine#footingPick});
 	 * else the string's own pick there.
 	 */
+	/**
+	 * (Abilities in strings) The raw pick of the {@code blow}th blow (from 1) of the string {@code player} fights just now:
+	 * whatever is set there, even an ability's ({@code combat.strings.AbilityPlaces}). Blows past the fourth's place throw
+	 * the third place's.
+	 */
+	public static int pickFor(Player player, int blow, boolean finisher) {
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		return pickAt(player, activeKind(player), place);
+	}
+
 	private static int pickAt(Player player, String kind, int place) {
 		Integer footing = com.jaymospowers.combat.strings.StringEngine.footingPick(player);
 		return footing != null ? footing : picks(player, kind).get(place);
@@ -285,14 +295,22 @@ public final class StringPicks {
 	 * ({@code combat.strings.Footings}).
 	 */
 	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
+		if (com.jaymospowers.combat.strings.AbilityPlaces.isAbility(attack)) {
+			// (abilities in strings) one of their own abilities, or a whole string's move, in any string they keep
+			return keeps(player, kind) && com.jaymospowers.combat.strings.AbilityPlaces.mayPick(player, attack);
+		}
 		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
 		if (tail != null) {
 			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
-			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
-				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
-				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
+			return keeps(player, kind) && com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
 		}
 		return attack >= DEFAULT && allowed(player, kind, attack);
+	}
+
+	/** Whether {@code kind} is a string {@code player} keeps (tail moves and abilities can go in any of them). */
+	public static boolean keeps(Player player, String kind) {
+		return kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+			|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem()));
 	}
 
 	private static void put(ServerPlayer player, String kind, int place, int attack) {

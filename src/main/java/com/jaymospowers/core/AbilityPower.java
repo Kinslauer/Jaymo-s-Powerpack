@@ -115,6 +115,8 @@ public final class AbilityPower {
 			return damage;
 		}
 		double s = share(actor, "damage") + com.jaymospowers.relics.Relics.focus(actor);
+		// (abilities in strings, s1) an ability thrown from a string's finisher hits harder
+		damage *= com.jaymospowers.combat.strings.AbilityPlaces.harm(actor);
 		return s <= 0.0 ? damage : (float)(damage * (1.0 + s));
 	}
 

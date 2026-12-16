@@ -890,6 +890,7 @@ public final class WindPower implements Power {
 			return;
 		}
 		if (!gust) {
+			com.jaymospowers.combat.strings.AbilityLinks.went(player);
 			s.cooldowns[ability.ordinal()] = WindCold.cooldown(player, flourished(player, ability.cooldown));
 		}
 		ServerLevel level = player.level();
@@ -954,6 +955,7 @@ public final class WindPower implements Power {
 				if (stormbound && WindModes.thunderPower(level) > 0.0F) {
 					// Stormbound in the rain has no breath to give: B calls the lightning down instead (under a clear sky
 					// it's the Tempest's breath again)
+					com.jaymospowers.combat.strings.AbilityLinks.went(player);
 					s.cooldowns[ability.ordinal()] = WindModes.callLightning(player, f, WindModes.abilityScale(player))
 						? WindCold.cooldown(player, CALL_LIGHTNING_COOLDOWN) : 20;
 					break;

@@ -93,9 +93,9 @@ public final class WebSlam {
 
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Slam.TYPE, Slam.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Slam.TYPE, (payload, ctx) -> onSlam(ctx.player(), payload.phase()));
+		ServerPlayNetworking.registerGlobalReceiver(Slam.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), payload.phase() == 1, () -> onSlam(ctx.player(), payload.phase())));
 		PayloadTypeRegistry.serverboundPlay().register(Dive.TYPE, Dive.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Dive.TYPE, (payload, ctx) -> onDive(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Dive.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), true, () -> onDive(ctx.player())));
 	}
 
 	/** Checked against the server's own record of the fall: far enough, fast enough, and only just landed. */

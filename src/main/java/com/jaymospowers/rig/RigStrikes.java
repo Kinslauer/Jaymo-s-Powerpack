@@ -132,7 +132,9 @@ public final class RigStrikes {
 			|| !(victim.level() instanceof ServerLevel level) || !Rig.wearsAny(player)) {
 			return;
 		}
-		if (source.getDirectEntity() == player && !source.is(DamageTypeTags.IS_PROJECTILE) && player.getMainHandItem().isEmpty()
+		// (a string's place may hold a powered punch: its blow lands as one, whatever's in hand)
+		if (source.getDirectEntity() == player && !source.is(DamageTypeTags.IS_PROJECTILE)
+			&& (player.getMainHandItem().isEmpty() || com.jaymospowers.combat.strings.AbilityPlaces.powered(player))
 			&& Rig.wears(player, Rig.Piece.ARMS) && RigMoves.get(player) == null) {
 			punch(level, player, victim);
 		}

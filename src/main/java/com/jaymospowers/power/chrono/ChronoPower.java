@@ -507,7 +507,7 @@ public final class ChronoPower implements Power {
 	}
 
 	/** Whether Overclock is running for {@code player} (server side). */
-	static boolean overclocked(ServerPlayer player) {
+	public static boolean overclocked(ServerPlayer player) {
 		ChronoState state = STATES.get(player.getUUID());
 		return state != null && state.overclockLeft > 0;
 	}
@@ -685,6 +685,7 @@ public final class ChronoPower implements Power {
 
 	/** An ability's cooldown: shorter for the Timeless (ascended), and Rewind's and Stasis's shorter with the Flourish meter. */
 	private static int cooldown(ServerPlayer player, int ability) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		double base = Fate.isAscended(player) ? COOLDOWNS[ability] / TIMELESS_COOLDOWN_RATE : COOLDOWNS[ability];
 		if (ability == REWIND || ability == STASIS) {
 			base *= 2.0F - flourishScale(player);

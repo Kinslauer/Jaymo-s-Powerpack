@@ -71,7 +71,7 @@ public final class RaceMoves {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, context) -> hold(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> hold(context.player())));
 		// an Emberborn's Kindle, a blow of the string, and Backdraft's hold (power.ember)
 		com.jaymospowers.power.ember.EmberKindle.init();
 		// (0.15.151) and what an Emberborn becomes when the fire wins

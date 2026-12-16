@@ -7,6 +7,7 @@ import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.combat.SeenFighting;
 import com.jaymospowers.combat.StanceAbility;
 import com.jaymospowers.combat.StringPicks;
+import com.jaymospowers.combat.strings.AbilityPlaces;
 import com.jaymospowers.combat.tail.TailMove;
 import com.jaymospowers.combat.tail.TailMoves;
 import com.jaymospowers.compat.BetterCombatClash;
@@ -89,8 +90,17 @@ public final class WithinEditorScreen extends Screen {
 
 	enum Page { STRING, FOOTINGS, STANCE, EXECUTIONS }
 
-	/** One move that can go in the string: its pick, its name, and its clip (null: none to play). */
-	record Option(int pick, Component name, @Nullable String clip) {
+	/** A move not unlocked yet, greyed in the list. */
+	private static final int LOCKED_INK = 0xFF55555F;
+
+	/**
+	 * One move that can go in the string: its pick, its name, its clip (null: none to play), and how to unlock it (null:
+	 * it can go in now; an ability not unlocked yet shows greyed, not to be picked).
+	 */
+	record Option(int pick, Component name, @Nullable String clip, @Nullable Component lock) {
+		Option(int pick, Component name, @Nullable String clip) {
+			this(pick, name, clip, null);
+		}
 	}
 
 	/** One blow the middle figure throws: its clip (null: none to play) and whether it's mirrored. */
@@ -104,7 +114,8 @@ public final class WithinEditorScreen extends Screen {
 	/** Opens on the server's word ({@link WithinEditor.Open}). */
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(WithinEditor.Open.TYPE,
-			(payload, context) -> context.client().gui.setScreen(new WithinEditorScreen(payload.kind(), payload.footings(), payload.foes(), payload.armed())));
+			(payload, context) -> context.client().gui.setScreen(new WithinEditorScreen(payload.kind(), payload.footings(), payload.foes(), payload.armed(),
+				payload.abilities())));
 	}
 
 	private static Page page = Page.STRING;
@@ -113,6 +124,8 @@ public final class WithinEditorScreen extends Screen {
 	/** Who an opponent can be (the grey figure first, ""), and whether each holds weapons, as the server sent them. */
 	private final List<String> foes;
 	private final List<Boolean> armed;
+	/** The abilities and whole strings' moves the string can take, as the server sent them (locked ones too). */
+	private final List<WithinEditor.AbilityRow> abilities;
 	private final List<Hit> hits = new ArrayList<>();
 	/** The blow picked on the compass (0 to 3), the footing picked on the Footings page. */
 	private int slot;
@@ -128,11 +141,12 @@ public final class WithinEditorScreen extends Screen {
 	/** Whether this string is only to look at this frame: a boxing style not learnt yet. */
 	private boolean locked;
 
-	WithinEditorScreen(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed) {
+	WithinEditorScreen(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed, List<WithinEditor.AbilityRow> abilities) {
 		super(Component.translatable("screen.jaymospowers.within.editor"));
 		this.kind = kind;
 		this.footings = Map.copyOf(footings);
 		this.foes = List.copyOf(foes);
+		this.abilities = List.copyOf(abilities);
 		this.armed = List.copyOf(armed);
 	}
 
@@ -249,6 +263,11 @@ public final class WithinEditorScreen extends Screen {
 		for (TailMove move : TailMoves.pickable(player)) {
 			out.add(new Option(move.pick(), Component.translatable("screen.jaymospowers.strings.tail_move",
 				Component.translatable("tail.jaymospowers.move." + move.key())), move.clip == null ? null : JaymosPowers.MOD_ID + ":" + move.clip));
+		}
+		// (abilities in strings) your abilities and whole strings' moves, one to a place; the locked ones greyed with how to unlock them
+		for (WithinEditor.AbilityRow row : this.abilities) {
+			out.add(new Option(row.pick(), Component.translatable("screen.jaymospowers.within.ability", row.name()), null,
+				row.lock().isEmpty() ? null : Component.translatable(row.lock())));
 		}
 		return out;
 	}
@@ -741,12 +760,21 @@ public final class WithinEditorScreen extends Screen {
 		this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, total - lh));
 		graphics.enableScissor(x + 1, ly, x + w - 1, ly + lh);
 		int ry = ly - this.scroll;
+		@Nullable Option lockedOver = null;
 		for (int i = 0; i < options.size(); i++, ry += LIST_ROW) {
 			Option option = options.get(i);
 			boolean over = UiStyle.over(mouseX, mouseY, x + 2, ry, w - 6, LIST_ROW - 1) && mouseY >= ly && mouseY < ly + lh;
-			graphics.fill(x + 2, ry, x + w - 4, ry + LIST_ROW - 1, over ? UiStyle.ROW_HOVER : i % 2 == 0 ? UiStyle.ROW : UiStyle.ROW_ALT);
-			UiStyle.line(graphics, this.font, option.name(), x + 5, ry + 2, w - 12, option.clip() != null ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_DIM);
+			graphics.fill(x + 2, ry, x + w - 4, ry + LIST_ROW - 1, over && option.lock() == null ? UiStyle.ROW_HOVER : i % 2 == 0 ? UiStyle.ROW : UiStyle.ROW_ALT);
+			UiStyle.line(graphics, this.font, option.name(), x + 5, ry + 2, w - 12, option.lock() != null ? LOCKED_INK
+				: option.clip() != null || option.pick() >= AbilityPlaces.BASE ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_DIM);
 			if (ry + LIST_ROW > ly && ry < ly + lh) {
+				if (option.lock() != null) {
+					// greyed: not to be picked yet, its hover box says how to unlock it
+					if (over) {
+						lockedOver = option;
+					}
+					continue;
+				}
 				int top = Math.max(ry, ly), bottom = Math.min(ry + LIST_ROW - 1, ly + lh);
 				int pick = option.pick();
 				this.hits.add(new Hit(x + 2, top, w - 6, bottom - top, () -> put.accept(pick), null));
@@ -757,6 +785,9 @@ public final class WithinEditorScreen extends Screen {
 		}
 		graphics.disableScissor();
 		UiStyle.scrollbar(graphics, x + w - 3, ly, lh, lh, total, this.scroll);
+		if (lockedOver != null && lockedOver.lock() != null) {
+			UiStyle.hoverLocked(graphics, this.font, lockedOver.name(), null, lockedOver.lock(), mouseX, mouseY);
+		}
 	}
 
 	// ---- the Footings page -------------------------------------------------------------------------------------------------

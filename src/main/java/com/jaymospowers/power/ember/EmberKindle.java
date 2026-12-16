@@ -319,6 +319,27 @@ public final class EmberKindle {
 			&& (player.getAbilities().instabuild || player.getFoodData().getFoodLevel() > MIN_FOOD);
 	}
 
+	/**
+	 * (Abilities in strings) The palm's gathered heat loosed from a string's place: as lobbed shells ({@code shells}), else a
+	 * fireball. Only at full heat; true if it went.
+	 */
+	public static boolean loose(ServerPlayer player, boolean shells) {
+		Live live = LIVE.get(player.getUUID());
+		if (live == null || live.heat < 1.0F || !usable(player)) {
+			return false;
+		}
+		if (shells) {
+			EmberShells.lob(player, palm(player));
+		} else if (EmberFireball.throwFrom(player, palm(player))) {
+			EmberHeat.cast(player);
+		} else {
+			return false;
+		}
+		live.heat = 0.0F;
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
+		return true;
+	}
+
 	/** The flame goes out; let go at full heat ({@code release}), the heat is thrown as a fireball. */
 	private static void stop(ServerPlayer player, Live live, boolean release) {
 		live.on = false;

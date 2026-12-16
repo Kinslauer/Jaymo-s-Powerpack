@@ -141,7 +141,7 @@ public final class CombatArts {
 
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Use.TYPE, Use.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> use(context.player(), payload.sneaking()));
+		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> gate(context.player(), () -> use(context.player(), payload.sneaking())));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(CombatArts::landed);
 		ServerTickEvents.END_SERVER_TICK.register(CombatArts::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -433,28 +433,92 @@ public final class CombatArts {
 			sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.combat_art.none").withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		go(level, sp, cry && (sneaking || !charge));
+	}
+
+	/** War Cry or Charge, if it's ready: true if it went. */
+	private static boolean go(ServerLevel level, ServerPlayer sp, boolean cry) {
 		long now = level.getGameTime();
-		if (cry && (sneaking || !charge)) {
+		if (cry) {
 			if (ready(sp, WAR_CRY_READY, now, "war_cry")) {
 				warCry(level, sp);
-				WAR_CRY_READY.put(sp.getUUID(), now + WAR_CRY_COOLDOWN);
+				WAR_CRY_READY.put(sp.getUUID(), now + linked(sp, WAR_CRY_COOLDOWN));
+				return true;
 			}
-		} else if (ready(sp, CHARGE_READY, now, "charge")) {
-			if (sp.isPassenger() || sp.isFallFlying()) {
-				return;
-			}
-			Vec3 look = sp.getLookAngle().multiply(1.0, 0.0, 1.0);
-			if (look.lengthSqr() < 1.0E-4) {
-				return;
-			}
-			look = look.normalize();
-			sp.setDeltaMovement(look.x * CHARGE_SPEED, CHARGE_LIFT, look.z * CHARGE_SPEED);
-			sp.needsSync = true;
-			sp.causeFoodExhaustion(CHARGE_HUNGER);
-			CHARGING.put(sp.getUUID(), CHARGE_TICKS);
-			CHARGE_READY.put(sp.getUUID(), now + CHARGE_COOLDOWN);
-			level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+			return false;
 		}
+		if (!ready(sp, CHARGE_READY, now, "charge") || sp.isPassenger() || sp.isFallFlying()) {
+			return false;
+		}
+		Vec3 look = sp.getLookAngle().multiply(1.0, 0.0, 1.0);
+		if (look.lengthSqr() < 1.0E-4) {
+			return false;
+		}
+		look = look.normalize();
+		sp.setDeltaMovement(look.x * CHARGE_SPEED, CHARGE_LIFT, look.z * CHARGE_SPEED);
+		sp.needsSync = true;
+		sp.causeFoodExhaustion(CHARGE_HUNGER);
+		CHARGING.put(sp.getUUID(), CHARGE_TICKS);
+		CHARGE_READY.put(sp.getUUID(), now + linked(sp, CHARGE_COOLDOWN));
+		level.playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.6F);
+		return true;
+	}
+
+	/** Whether {@code sp} has learnt War Cry ({@code cry}) or Charge: Powers' string editor asks, by reflection. */
+	public static boolean knows(ServerPlayer sp, boolean cry) {
+		return Skills.rank(sp, cry ? Skills.Perk.WAR_CRY : Skills.Perk.CHARGE) > 0;
+	}
+
+	/** Powers' strings throw an art from a string's place (by reflection): true if it went. */
+	public static boolean art(ServerPlayer sp, boolean cry) {
+		if (!(sp.level() instanceof ServerLevel level) || sp.isSpectator() || !sp.isAlive() || !knows(sp, cry)) {
+			return false;
+		}
+		return go(level, sp, cry);
+	}
+
+	private static java.lang.reflect.Method linksGate, linksCooldown;
+	private static boolean linksLooked;
+
+	private static void lookLinks() {
+		if (linksLooked) {
+			return;
+		}
+		linksLooked = true;
+		try {
+			Class<?> links = Class.forName("com.jaymospowers.combat.strings.AbilityLinks");
+			linksGate = links.getMethod("links", ServerPlayer.class, boolean.class, Runnable.class);
+			linksCooldown = links.getMethod("cooldown", ServerPlayer.class, int.class);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// Powers without its strings: the arts go straight away, as before
+		}
+	}
+
+	/** The Y key through Powers' string gate: linked off a blow's recovery, or after it, never through it. */
+	private static void gate(ServerPlayer sp, Runnable run) {
+		lookLinks();
+		if (linksGate != null) {
+			try {
+				linksGate.invoke(null, sp, true, run);
+				return;
+			} catch (ReflectiveOperationException e) {
+				linksGate = null;
+			}
+		}
+		run.run();
+	}
+
+	/** An art's cooldown, told to Powers' strings (so a linked art is marked gone). */
+	private static int linked(ServerPlayer sp, int ticks) {
+		lookLinks();
+		if (linksCooldown != null) {
+			try {
+				return (int) linksCooldown.invoke(null, sp, ticks);
+			} catch (ReflectiveOperationException e) {
+				linksCooldown = null;
+			}
+		}
+		return ticks;
 	}
 
 	/** Whether {@code player}'s art is ready; if not, says how long it has to go. */

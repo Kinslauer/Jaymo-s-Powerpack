@@ -153,7 +153,7 @@ public final class HeritageMoves {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Charge.TYPE, Charge.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> hold(context.player(), payload.on()));
+		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), payload.on(), () -> hold(context.player(), payload.on())));
 		ServerTickEvents.END_SERVER_TICK.register(HeritageMoves::serverTick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LIVE.clear();
