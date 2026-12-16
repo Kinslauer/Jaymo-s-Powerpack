@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 05:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -38,6 +38,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3499 Cold hits for Kingdoms' resistance and weakness (Powers, Kingdoms, 2026-12-16)
 - [ ] #3498 pack: Mineshafts Reimagined 1.2.1, Structure Lib 4.1.1, The Ancient Towns (Powers, Kingdoms, 2026-12-16)
 - [ ] #3497 The Within: opening the weapon rack no longer crashes the game (Powers, 2026-12-16)
+- [ ] #3450 Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (Kingdoms, 2026-12-16)
+- [ ] #3446 Eternal Starlight, part 5: stone, ice and ores, and the permafrost (Kingdoms, 2026-12-16)
 - [ ] #3491 the rest of the first talk wave: lost things, town trouble, festivals, wants, news; old talks go on (Kingdoms, 2026-12-15)
 - [ ] #3490 folk faint from their own causes; what got them down becomes a quest (Kingdoms, 2026-12-15)
 - [ ] #3489 held long and hanging guard (Vanilla+) (Kitchen, 2026-12-15)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3375 Shift + attack launcher, with a launcher swing per weapon (Kitchen, 2026-12-15)
 - [ ] #3373 Launchers for every power and fighting style (Powers, 2026-12-15)
 - [ ] #3433 the Within: learning moves by seeing and stopping them (Powers, Kingdoms, Kitchen, 2026-12-14)
-- [ ] #3432 the Within: move data and on-hit effects for string blows (Powers, 2026-12-14)
-- [ ] #3431 stance abilities on guard + attack (Powers, 2026-12-14)
-- …and 1450 older ones.
+- …and 1452 older ones.
 
 ## Health
 
