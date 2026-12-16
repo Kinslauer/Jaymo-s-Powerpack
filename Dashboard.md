@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 17:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 17:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3560 Orc camps, goblin villages, barbarian camps and pirate coves in world gen (Kingdoms, 2026-12-16)
 - [ ] #3558 understated hit-line cue round the lock mark (Powers, Kitchen, 2026-12-16)
+- [ ] #3557 Wheel pick key; ] goes straight to a prompted wheel option (Takedowns) (Powers, Kingdoms, 2026-12-16)
 - [ ] #3556 key clash window - Keep all, Next clash / Skip all (Powers, Kitchen, 2026-12-16)
 - [ ] #3555 life story - gender halves, question pages one answer at a time (Kingdoms, 2026-12-16)
 - [ ] #3554 "Raised by another people" start raises its camp when none stands (Kingdoms, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3487 Within editor - moving figures, loop arrows, short text (Powers, 2026-12-15)
 - [ ] #3486 revives never feed a person raw meat (Powers, Kingdoms, 2026-12-15)
 - [ ] #3485 Server crash when an NPC spoke near a player without a nickname (Kingdoms, 2026-12-15)
-- [ ] #3484 Master of the Abyss: three warned attacks (Powers, 2026-12-15)
-- …and 1485 older ones.
+- …and 1486 older ones.
 
 ## Health
 
