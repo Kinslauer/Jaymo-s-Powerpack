@@ -30,6 +30,7 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 public final class FlowingFluidsPreset implements PreLaunchEntrypoint {
 	/** Bump to write the main settings again. */
 	private static final String MARKER = "jaymospowers-flowing-fluids-preset-v2";
+	private static final String GLOBAL_OVERRIDE = "jaymospowers-flowing-fluids-preset-v3";
 	/** How far from a player water keeps moving (blocks). */
 	public static final int REACH = 32;
 
@@ -49,10 +50,21 @@ public final class FlowingFluidsPreset implements PreLaunchEntrypoint {
 				Files.writeString(dir.resolve("flowing_fluids_launch.json"), gson.toJson(launch));
 			}
 			Path marker = dir.resolve(MARKER);
+			Path file = dir.resolve("flowing_fluids.json");
+			// Undo only the pack's former global override. Keep the owner's other settings.
+			Path previous = dir.resolve(GLOBAL_OVERRIDE);
+			if (Files.exists(previous) && Files.exists(file)) {
+				JsonObject saved = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+				if (saved.has("waterLogFlowModeV2") && "IGNORE".equals(saved.get("waterLogFlowModeV2").getAsString())) {
+					saved.remove("waterLogFlowModeV2");
+					Files.writeString(file, gson.toJson(saved));
+				}
+				Files.move(previous, marker, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				return;
+			}
 			if (Files.exists(marker)) {
 				return;
 			}
-			Path file = dir.resolve("flowing_fluids.json");
 			JsonObject config = read(file);
 			config.addProperty("encloseAllFluidOnWorldGen", false);
 			config.addProperty("farmlandDrainWaterChance", 0.0F);
