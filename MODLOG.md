@@ -15704,3 +15704,11 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Veteran mobs** won't swing into a held form facing them, or into the moment after a parry when every blow is turned: they circle for an opening, or answer the held form with a red blow.
 - Classes: GuardForms (HELD attachment, lowered, release, facing), Guard (heldParried, countering), AttackTells, IncomingBlows, client FieryCombatClient, StanceMotion, ParryPose.
 - Built; not played.
+
+## 0.34.96 (2026-12-16): The Within: opening the weapon rack no longer crashes the game (#3497)
+
+- Fixed a game crash ("Tried to access entity ID before ID assignment") when the rack's string editor drew its copy of
+  you: the copy is made only for the screen and had no entity id, and Cube Animals' glow check asks every drawn entity
+  for one. Each copy now gets its own negative id, as the other screen figures do.
+- `WithinFigures` (`Figure` takes an id, `FIRST_ID`).
+- Built; not played.
