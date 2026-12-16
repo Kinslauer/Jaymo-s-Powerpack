@@ -21,6 +21,7 @@ import com.jaymospowers.power.nanite.server.BackLegsServer;
 import com.jaymospowers.power.nanite.server.NanoNpcs;
 import com.jaymospowers.power.nanite.server.NanoPunch;
 import com.jaymospowers.power.nanite.server.NanoServer;
+import com.jaymospowers.power.nanite.server.SuitSeal;
 import com.jaymospowers.power.nanite.server.SuitSkin;
 import com.jaymospowers.power.nanite.form.SuitRules;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -69,6 +70,7 @@ public final class NaniteTests {
 	@GameTest
 	public void tornSkinReturnsAndAnEmptySuitBorrowsTheHelmet(final GameTestHelper helper) {
 		ServerPlayer player = host(helper);
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(BlockPos.ZERO)));
 		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
 		NanoAttachments.setEnergy(player, 0);
 		SuitSkin.grab(player);
@@ -105,6 +107,97 @@ public final class NaniteTests {
 		check(helper, SuitRules.built(player) == 14, "a missing helmet cannot seal the collar");
 		check(helper, SuitSkin.location(0.9) == 1 && SuitSkin.location(0.6) == 2
 			&& SuitSkin.location(0.3) == 4 && SuitSkin.location(0.1) == 8, "hit regions match the pieces");
+		helper.succeed();
+	}
+
+	@GameTest
+	@SuppressWarnings("removal")
+	public void sealRequiresHelmetAndChestAndBlocksPoisonClouds(final GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(BlockPos.ZERO)));
+		NanoAttachments.set(player, NanoState.DEFAULT.withAbsorbed(true).withFeatures(NanoFeatures.ALL).withForm(NanoForm.HUMAN).withSuited(true));
+		try {
+			NanoAttachments.setSuitPieces(player, 1); // helmet only
+			check(helper, !SuitSeal.sealed(player), "helmet alone does not seal the suit");
+			NanoAttachments.setSuitPieces(player, 2); // chest only
+			check(helper, !SuitSeal.sealed(player), "chest alone does not seal the suit");
+			NanoAttachments.setSuitPieces(player, 3); // helmet + chest
+			check(helper, SuitSeal.sealed(player) && SuitSeal.protectsAir(player), "helmet and chest together seal the suit");
+			var cloud = new net.minecraft.world.entity.AreaEffectCloud(helper.getLevel(), player.getX(), player.getY(), player.getZ());
+			boolean applied = player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 60), cloud);
+			check(helper, !applied && !player.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "sealed suit blocks lingering poison clouds");
+			SuitSeal.setAir(player, 0);
+			check(helper, !SuitSeal.protectsAir(player), "empty air store stops protecting");
+			boolean appliedDry = player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 60), cloud);
+			check(helper, appliedDry && player.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "poison cloud gets through once the air store is empty");
+		} finally {
+			NanoAttachments.set(player, NanoState.DEFAULT);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void airStoreDrainsInHazardAndRefillsInOpenAirAndChamber(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setSuitPieces(player, 3);
+		SuitSeal.setAir(player, SuitSeal.AIR_MAX);
+		SuitSeal.markHazard(player);
+		for (int i = 0; i < 20; i++) {
+			SuitSeal.tick(player);
+		}
+		check(helper, SuitSeal.air(player) == SuitSeal.AIR_MAX - 20 && SuitSeal.isDraining(player), "air store drains 1 tick per tick in a hazard");
+		// Near a Nanite Chamber refills even while marked in a hazard.
+		var prev = SuitSeal.chamberNear;
+		try {
+			SuitSeal.chamberNear = p -> p == player;
+			SuitSeal.tick(player);
+			check(helper, SuitSeal.air(player) == SuitSeal.AIR_MAX - 20 + SuitSeal.REFILL_CHAMBER && !SuitSeal.isDraining(player),
+				"Nanite Chamber refills the air store");
+		} finally {
+			SuitSeal.chamberNear = prev;
+		}
+		// Open air refills when not in a hazard.
+		SuitSeal.forget(player.getUUID());
+		SuitSeal.setAir(player, 100);
+		SuitSeal.tick(player);
+		check(helper, SuitSeal.air(player) == 100 + SuitSeal.REFILL_OPEN && !SuitSeal.isDraining(player), "open air refills the air store");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void reentryTakesFullSealedSuitAndTwoEnergyPerSecond(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setEnergy(player, 10.0F);
+		NanoAttachments.setSuitPieces(player, 3); // helmet + chest only, not full suit
+		check(helper, !SuitSeal.takeReentry(player), "partial suit cannot absorb reentry burn");
+		NanoAttachments.setSuitPieces(player, NanoAttachments.SUIT_ALL);
+		player.setRemainingFireTicks(80);
+		check(helper, SuitSeal.takeReentry(player), "full sealed suit absorbs reentry burn");
+		check(helper, NanoAttachments.energy(player) == 8.0F, "reentry burn spends 2 energy a second");
+		check(helper, player.getRemainingFireTicks() == 0, "reentry burn leaves no flames on the wearer");
+		check(helper, SuitSeal.reentryGlow(player) > 0.0F, "reentry burn makes the suit plates glow");
+		NanoAttachments.setEnergy(player, 1.0F);
+		check(helper, !SuitSeal.takeReentry(player), "reentry fails with less than 2 energy");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void airBlackoutPoursHelmetAndChestWithTenMinuteCooldown(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(false));
+		NanoAttachments.setSuitPieces(player, 0);
+		player.setHealth(1.0F);
+		check(helper, SuitSeal.emergencyRevive(player, true), "air blackout with nanites triggers emergency seal");
+		check(helper, SuitSeal.sealed(player), "helmet and chest pour on by themselves");
+		check(helper, player.getHealth() >= 4.0F, "emergency rescue saves from lethal suffocation");
+		long since = com.jaymospowers.core.wounds.Fainting.since(player);
+		long remaining = (com.jaymospowers.core.wounds.Fainting.SWOON + com.jaymospowers.core.wounds.Fainting.OUT) - since;
+		check(helper, com.jaymospowers.core.wounds.Fainting.out(player) && remaining == SuitSeal.REVIVE_OUT_TICKS,
+			"wearer comes to after 3 seconds instead of the full faint");
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(false));
+		check(helper, !SuitSeal.emergencyRevive(player, true), "emergency rescue is limited to once per 10 minutes");
 		helper.succeed();
 	}
 
