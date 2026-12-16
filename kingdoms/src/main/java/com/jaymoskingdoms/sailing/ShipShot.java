@@ -67,6 +67,8 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 	/** Kinetic wall-breach energy remaining when hitting shore masonry/timber, and blocks pierced so far. */
 	private float energy;
 	private int pierced;
+	/** Blocks of loose ground it may bore through on landing (-1: not yet landed on any), and how many it has. */
+	private int bore = -1, bored;
 	static final int MAX_PIERCE = 4;
 	static final double PIERCE_DRAG = 0.84;
 
@@ -166,10 +168,20 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 			// it smashes into what it hits: no mercy
 			// kinetic wall-breach for solid shot hitting shore walls: punches through and scatters debris on both sides
 			if (this.energy > 0.0F && this.pierced < MAX_PIERCE) {
+				// (soil: this ball bores 1 to 4 blocks into it, at random, then scuffs it)
+				net.minecraft.world.level.block.state.BlockState hitState = level.getBlockState(blockHit.getBlockPos());
+				boolean loose = Bombardment.looseGround(level, blockHit.getBlockPos(), hitState);
+				if (loose && this.bore < 0) {
+					this.bore = Bombardment.boreDepth(level.getRandom());
+				}
+				boolean mayBore = loose && this.bored < this.bore;
 				float[] rem = new float[1];
 				if (Bombardment.breach(level, blockHit.getBlockPos(), move, this.energy, gunner != null ? gunner : this,
-					kind == ShotKind.HEAVY, kind == ShotKind.STONE, rem)) {
+					kind == ShotKind.HEAVY, kind == ShotKind.STONE, mayBore, rem)) {
 					this.pierced++;
+					if (loose) {
+						this.bored++;
+					}
 					this.energy = rem[0];
 					if (this.energy > 1.5F && this.pierced < MAX_PIERCE) {
 						Vec3 dir = move.normalize();

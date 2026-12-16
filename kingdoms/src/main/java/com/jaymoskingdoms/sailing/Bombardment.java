@@ -159,6 +159,16 @@ public final class Bombardment {
 		});
 	}
 
+	/** Loose ground and growth ({@link #soft}): where a solid ball bores in at most {@link #boreDepth} blocks. */
+	public static boolean looseGround(Level level, BlockPos pos, BlockState state) {
+		return soft(level, pos, state);
+	}
+
+	/** How many blocks of loose ground a solid ball bores through when it lands: 1 to 4, at random (Andy 2026-12-16: "up to 4 blocks, randomly"). */
+	public static int boreDepth(net.minecraft.util.RandomSource random) {
+		return 1 + random.nextInt(4);
+	}
+
 	/**
 	 * Kinetic cannonball wall-breach: punches through {@code struck} along {@code travelDir} if {@code energy} beats
 	 * the block's resistance, throwing tumbling {@link com.jaymoskingdoms.ThrownBlock} debris back off the entry face
@@ -166,7 +176,7 @@ public final class Bombardment {
 	 * Writes leftover kinetic energy to {@code remainingOut[0]} (> 0 means the ball penetrated and keeps flying).
 	 */
 	public static boolean breach(ServerLevel level, BlockPos struck, Vec3 travelDir, float energy, Entity by, boolean heavy, boolean timberOnly,
-		float[] remainingOut) {
+		boolean bore, float[] remainingOut) {
 		remainingOut[0] = 0.0F;
 		if (energy <= 0.0F || !(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			return false;
@@ -178,13 +188,14 @@ public final class Bombardment {
 		if (state.isAir() || state.getBlock() instanceof LiquidBlock || !allowed(level, struck, state)) {
 			return false;
 		}
-		// (loose ground and growth is no wall: a ball landing in a field scuffs it as before, it doesn't bore into it)
-		if (soft(level, struck, state) || timberOnly && !timber(state)) {
+		// (loose ground and growth: a ball bores in only as deep as its shot's {@link #boreDepth} lets it, then scuffs the ground)
+		boolean loose = soft(level, struck, state);
+		if (loose ? !bore : timberOnly && !timber(state)) {
 			return false;
 		}
 		float res = state.getBlock().getExplosionResistance();
 		float hard = Math.max(0.2F, state.getDestroySpeed(level, struck));
-		float cost = Math.max(2.5F, res * 1.35F + hard * 0.8F);
+		float cost = loose ? 1.5F : Math.max(2.5F, res * 1.35F + hard * 0.8F);
 		Vec3 dir = travelDir.lengthSqr() > 1.0E-4 ? travelDir.normalize() : new Vec3(1.0, 0.0, 0.0);
 		// entry-face spall particles even if the block stops the ball
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),

@@ -82,6 +82,8 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	/** Kinetic penetration energy remaining (0 = burst on first block) and blocks punched through so far. */
 	private float energy;
 	private int pierced;
+	/** Blocks of loose ground it may bore through on landing (-1: not yet landed on any), and how many it has. */
+	private int bore = -1, bored;
 
 	public Cannonball(EntityType<? extends Cannonball> type, Level level) {
 		super(type, level);
@@ -219,10 +221,20 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			boolean canBreak = !(gunner instanceof Worker w) || (SiegeTrain.crew(gunner) ? !ownLand(level, w, struck) : !ownGround(level, w, struck));
 			if (canBreak && !this.mortar && this.energy > 0.0F && this.pierced < MAX_PIERCE) {
 				ShotKind kind = this.kind();
+				// (soil: this ball bores 1 to 4 blocks into it, at random, then scuffs it)
+				net.minecraft.world.level.block.state.BlockState hitState = level.getBlockState(struck);
+				boolean loose = com.jaymoskingdoms.sailing.Bombardment.looseGround(level, struck, hitState);
+				if (loose && this.bore < 0) {
+					this.bore = com.jaymoskingdoms.sailing.Bombardment.boreDepth(level.getRandom());
+				}
+				boolean mayBore = loose && this.bored < this.bore;
 				float[] rem = new float[1];
 				if (com.jaymoskingdoms.sailing.Bombardment.breach(level, struck, move, this.energy, gunner,
-					kind == ShotKind.HEAVY, kind == ShotKind.STONE, rem)) {
+					kind == ShotKind.HEAVY, kind == ShotKind.STONE, mayBore, rem)) {
 					this.pierced++;
+					if (loose) {
+						this.bored++;
+					}
 					this.energy = rem[0];
 					if (this.energy > 1.5F && this.pierced < MAX_PIERCE) {
 						// punched cleanly through: hurt anyone caught in the breach, slow slightly, and fly out the far side
