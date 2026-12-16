@@ -26044,3 +26044,9 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 
 - A head you carry in your pack proves a hit, as Jaymo's Powers' head items do (by `head_of`, or the head's profile id). This still holds after it's been set down as a block and picked up again.
 - Built; not played.
+
+## 0.21.40 (2026-12-16): Combat arts link off your blows and go in your strings (#3549)
+
+- Charge and War Cry (Y) go through Powers' string gate: pressed in a blow's recovery they link off it (the string keeps its place); pressed during its wind-up they take it back. Both can also be set in a string's place in the Within's editor once their perk is taken (greyed till then).
+- The Within shadow's string goes on past a place where it threw its caller's power move.
+- Built; not played.

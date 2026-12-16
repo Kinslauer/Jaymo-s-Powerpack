@@ -9,8 +9,8 @@ Start here, then [[Dashboard]]. Agents: read this note, then [[How agents use th
 
 | Mod | Version | File |
 |---|---|---|
-| Jaymo's Powers (and the pack) | **0.35.28** | `gradle.properties` |
-| Jaymo's Kingdoms | **0.21.39** | `kingdoms/gradle.properties` |
+| Jaymo's Powers (and the pack) | **0.35.29** | `gradle.properties` |
+| Jaymo's Kingdoms | **0.21.40** | `kingdoms/gradle.properties` |
 | Jaymo's Kitchen | **0.9.34** | `kitchen/gradle.properties` |
 
 Minecraft 26.3, Fabric, JDK 25. The Release workflow keeps this table, the versions and the MODLOGs up to date after
