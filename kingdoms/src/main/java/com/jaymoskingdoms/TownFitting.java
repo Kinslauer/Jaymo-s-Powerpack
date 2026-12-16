@@ -243,6 +243,8 @@ public final class TownFitting {
 		final Map<BlockPos, String> smokers = new LinkedHashMap<>(), furnaces = new LinkedHashMap<>(), stands = new LinkedHashMap<>(),
 			cauldrons = new LinkedHashMap<>(), composters = new LinkedHashMap<>(), beds = new LinkedHashMap<>();
 		final Set<String> names = new HashSet<>();
+		/** Whether it has a shrine already, and an herbalist's table. */
+		boolean shrine, table;
 		/** The loaded pieces' boxes, by name. */
 		final Map<String, List<BoundingBox>> boxes = new LinkedHashMap<>();
 	}
@@ -274,8 +276,11 @@ public final class TownFitting {
 		if (cook(level, found)) {
 			housed.add("cook");
 		}
-		if (cleric(level, found)) {
+		if (cleric(level, found) || found.shrine) {
 			housed.add("cleric");
+		}
+		if (found.table) {
+			housed.add("herbalist");
 		}
 		if (healer(level, found)) {
 			housed.add("healer");
@@ -316,6 +321,14 @@ public final class TownFitting {
 		if (water && !fishery) {
 			halls.add(hall(level, start, JobHalls.fishery(kit), "fishery", wood));
 		}
+		// (Andy's pick h4: every trade a town keeps, TownTrades, has its place) the herbalist's stall, and a wayside shrine
+		// for a cleric where the town has no temple, brewing stand or shrine at all
+		if (!housed.contains("herbalist")) {
+			halls.add(hall(level, start, JobHalls.herbalistStall(kit), "herbalist", wood));
+		}
+		if (!housed.contains("cleric") && Healing.SHRINE != null) {
+			halls.add(hall(level, start, wayside(kit), "shrine", wood));
+		}
 		OliveLands.grove(level, middle);
 		JaymosKingdoms.LOGGER.info("Fitted the town at {} in {} ms: housed {}; halls {}", middle, (System.nanoTime() - began) / 1_000_000L, housed,
 			halls);
@@ -334,6 +347,8 @@ public final class TownFitting {
 			if (into != null) {
 				into.putIfAbsent(p.immutable(), name);
 			}
+			found.shrine |= Healing.SHRINE != null && state.is(Healing.SHRINE);
+			found.table |= Herbalists.TABLE != null && state.is(Herbalists.TABLE);
 		}
 	}
 
@@ -737,6 +752,25 @@ public final class TownFitting {
 			}
 		}
 		return what + " (no ground for it)";
+	}
+
+	/** A wayside shrine (3 x 3): a stone step, four posts of the land's wood under a slab roof, the shrine in the middle. */
+	static Blueprint wayside(Buildings.Kit k) {
+		Buildings.Sketch s = new Buildings.Sketch("wayside_shrine", 3, 3, 4);
+		for (int x = 0; x < 3; x++) {
+			for (int z = 0; z < 3; z++) {
+				s.set(x, 0, z, k.land.floor());
+				s.set(x, 3, z, k.land.woodSlab());
+			}
+		}
+		for (int x : new int[] {0, 2}) {
+			for (int z : new int[] {0, 2}) {
+				s.set(x, 1, z, k.land.fence());
+				s.set(x, 2, z, k.land.fence());
+			}
+		}
+		s.set(1, 1, 1, Healing.SHRINE.defaultBlockState());
+		return s.done();
 	}
 
 	/**
