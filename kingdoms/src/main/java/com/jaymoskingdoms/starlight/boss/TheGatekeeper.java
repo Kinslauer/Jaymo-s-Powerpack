@@ -108,7 +108,6 @@ public class TheGatekeeper extends StarlightBoss {
 	public TheGatekeeper(EntityType<? extends TheGatekeeper> type, Level level) {
 		super(type, level, BossEvent.BossBarColor.WHITE);
 		this.setActivated(false);
-		this.noCulling = true;
 	}
 
 	private static TagKey<Item> tag(String path) {

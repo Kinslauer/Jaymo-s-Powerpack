@@ -15,7 +15,7 @@
       "entries": [
         {
           "type": "minecraft:tag",
-          "name": "jaymoskingdoms:boss_drops/gatekeeper",
+          "items": "#jaymoskingdoms:boss_drops/gatekeeper",
           "expand": true
         }
       ],

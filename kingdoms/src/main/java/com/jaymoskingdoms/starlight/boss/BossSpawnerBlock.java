@@ -79,7 +79,7 @@ public class BossSpawnerBlock extends BaseEntityBlock {
 			BlockPos pos = this.getBlockPos();
 			boolean near = false;
 			for (Player player : level.players()) {
-				if (!player.isSpectator() && !player.isCreative() && player.distanceToSqr(pos.getCenter()) <= RANGE * RANGE
+				if (!player.isSpectator() && !player.isCreative() && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= RANGE * RANGE
 					&& WorldTiers.open(player, block.tier)) {
 					near = true;
 					break;

@@ -101,7 +101,7 @@ def loot():
     up = gs.read(gs.up("generated", "resources", "data", OLD, "loot_table", "bosses", "the_gatekeeper.json"))
     pools = [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "%s:orb_of_prophecy" % NS}]}]
     tag, chance = POWERS_DROPS["the_gatekeeper"]
-    pools.append({"rolls": 1, "entries": [{"type": "minecraft:tag", "name": "%s:%s" % (NS, tag), "expand": True}],
+    pools.append({"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:%s" % (NS, tag), "expand": True}],
                   "conditions": [{"condition": "minecraft:random_chance", "chance": chance}]})
     for p in up["pools"]:
         entries = [e for e in p["entries"] if e.get("name", "").startswith("minecraft:")]

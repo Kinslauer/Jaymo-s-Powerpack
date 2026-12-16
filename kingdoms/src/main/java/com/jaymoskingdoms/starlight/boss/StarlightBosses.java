@@ -48,7 +48,7 @@ public final class StarlightBosses {
 	private static BossSpawnerBlock spawner(String name, Supplier<EntityType<? extends Mob>> boss, WorldTiers.Tier tier) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id(name));
 		BlockBehaviour.Properties props = BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable()
-			.noOcclusion().sound(SoundType.METAL).pushReaction(PushReaction.BLOCK).setId(key);
+			.noOcclusion().sound(SoundType.METAL).pushReaction(PushReaction.IMMOVEABLE).setId(key);
 		return Registry.register(BuiltInRegistries.BLOCK, key, new BossSpawnerBlock(props, boss, tier));
 	}
 
