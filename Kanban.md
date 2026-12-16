@@ -18,8 +18,8 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/nanite-suit-1a-legs|nanite-suit-1a-legs]] · ☁️ Cloud · claimed
 - [ ] [[Inbox/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/nanite-suit-1a-legs|nanite-suit-1a-legs]] · ☁️ Cloud · #3540 · claimed
 
 
 ## In review
