@@ -71,6 +71,11 @@ public final class UnboundKeyAsk {
 		}
 	}
 
+	/** {@code mapping} was just unbound on purpose ({@link KeyClashScreen}): don't ask for a key for it this session. */
+	static void asked(KeyMapping mapping) {
+		ASKED.add(mapping.getName());
+	}
+
 	/** Never ask about {@code mapping} again. */
 	static void neverAsk(KeyMapping mapping) {
 		Set<String> names = never();
