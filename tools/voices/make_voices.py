@@ -158,7 +158,8 @@ STORY_END = "story.jaymoskingdoms.summary.end"
 # (Kingdoms 0.7.352) Voices.INTRO_LINES
 INTRO_LINES = ["story.jaymoskingdoms.gender.title",
                "gui.jaymoskingdoms.story.skip.ask", "gui.jaymoskingdoms.story.skip.desc"] \
-    + ["gui.jaymoskingdoms.story.hold.title"]
+    + ["gui.jaymoskingdoms.story.hold.title"] \
+    + ["story.jaymoskingdoms.intro.reborn"]
 
 
 def realm_free(text):

@@ -46,7 +46,9 @@ public final class Voices {
 	public static final List<String> INTRO_LINES = List.of(
 		"story.jaymoskingdoms.gender.title",
 		"gui.jaymoskingdoms.story.skip.ask", "gui.jaymoskingdoms.story.skip.desc",
-		"gui.jaymoskingdoms.story.hold.title");
+		"gui.jaymoskingdoms.story.hold.title",
+		// Andy (2026-12-16): the narrator reads a first rebirth's typed intro once it's out (StoryIntro)
+		"story.jaymoskingdoms.intro.reborn");
 
 	/** How loud a spirit is: it speaks at its keeper's shoulder. */
 	static final float SPIRIT_VOLUME = 1.0F;

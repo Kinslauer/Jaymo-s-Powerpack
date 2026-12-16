@@ -262,6 +262,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HeritageScreen.register();
 		LifeStoryScreen.register();
 		StoryHoldScreen.register();
+		// "Who are you?" typed on black on a first join and a first rebirth, before the story
+		StoryIntroScreen.register();
 		SignInScreen.register();
 		// 0.7.238: black over the world from the story until MCA's creator
 		StoryCurtain.register();
