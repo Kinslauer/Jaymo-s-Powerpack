@@ -102,10 +102,14 @@ final class Grudges {
 			return;
 		}
 		Villager hater = random.nextBoolean() ? a : b, enemy = hater == a ? b : a;
-		Faction f = Factions.get(level.getServer(), faction);
-		if (f != null) {
-			offer(level, hater, enemy, f, random.nextFloat() < BEAT_SHARE, false);
+		long day = Quests.day(level);
+		if (hater.isBaby() || BREWED.getOrDefault(hater.getUUID(), -1L) >= day) {
+			return;
 		}
+		// (Andy's pick k11) it comes up in talk now: a hint, then a beating, a lure, or (in the right temper) a death (Hits)
+		BREWED.put(hater.getUUID(), day);
+		Hits.brewed(hater, enemy);
+		Neighbours.say(level, hater, "grudge", Speech.YELLOW, enemy);
 	}
 
 	/** {@code hater} wants {@code enemy} dealt with: a quest on offer (gold mark), and a mutter for anyone near. False if not now. */
@@ -150,7 +154,7 @@ final class Grudges {
 		}
 		for (Quest q : Quests.log(player)) {
 			Quest.Objective o = q.objective();
-			if (q.kind() != Quest.GRUDGE || q.counted() || !o.other().map(v.getUUID()::equals).orElse(false)) {
+			if (q.kind() != Quest.GRUDGE || Hits.is(q) || q.counted() || !o.other().map(v.getUUID()::equals).orElse(false)) {
 				continue;
 			}
 			if (o.pos().isPresent() && !died) {
@@ -192,7 +196,7 @@ final class Grudges {
 			}
 			for (Quest q : Quests.log(p)) {
 				Quest.Objective o = q.objective();
-				if (q.kind() != Quest.GRUDGE || q.counted() || o.pos().isEmpty() || o.other().isEmpty() || LURED.containsKey(o.other().get())) {
+				if (q.kind() != Quest.GRUDGE || Hits.is(q) || q.counted() || o.pos().isEmpty() || o.other().isEmpty() || LURED.containsKey(o.other().get())) {
 					continue;
 				}
 				if (level.getEntity(o.other().get()) instanceof Villager enemy && enemy.isAlive() && drawn(enemy, p) && !enemy.isSleeping()

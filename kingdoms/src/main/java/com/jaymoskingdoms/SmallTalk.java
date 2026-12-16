@@ -51,7 +51,14 @@ public final class SmallTalk {
 	 * caller has the talk's main menu up.
 	 */
 	static boolean open(ServerPlayer player, Villager v, java.util.function.Consumer<Component> first) {
-		if (v.isBaby() || TalkThreads.of(v, player) != null || !Languages.understands(player, v) || v.getRandom().nextFloat() >= CHANCE) {
+		if (v.isBaby() || TalkThreads.of(v, player) != null || !Languages.understands(player, v)) {
+			return false;
+		}
+		if (Hits.open(player, v, first)) {
+			// (Andy's picks k3, k8: a grievance hinted at, or one you know a hit on senses it; their own rarity, not small talk's)
+			return true;
+		}
+		if (v.getRandom().nextFloat() >= CHANCE) {
 			return false;
 		}
 		if (SharedHistory.canThank(player, v) || Menus.askedBy(player, v) || Quests.matter(player, v) || Introductions.wary(player, v)) {

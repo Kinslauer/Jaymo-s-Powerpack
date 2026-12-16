@@ -371,7 +371,7 @@ final class GuardSearches {
 	}
 
 	/** The nearest of realm {@code realm}'s guards within {@code range} of {@code near} free to search, not {@code near} itself; or null. */
-	private static @Nullable PathfinderMob guard(ServerLevel level, int realm, Entity near, double range) {
+	static @Nullable PathfinderMob guard(ServerLevel level, int realm, Entity near, double range) {
 		PathfinderMob best = null;
 		double bestD = Double.MAX_VALUE;
 		for (Worker w : Workers.near(level, near.getBoundingBox().inflate(range), g -> g.isAlive() && g.factionId() == realm

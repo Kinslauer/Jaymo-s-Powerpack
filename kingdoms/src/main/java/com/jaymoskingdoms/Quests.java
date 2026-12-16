@@ -263,6 +263,8 @@ public final class Quests {
 			case Quest.FETCH -> find(player, q.id()) >= 0;
 			case Quest.BREAK_IN, Quest.STUD -> Stables.questHorse(player, q) != null;
 			case Quest.LEAD -> led(player, q.objective().target()).size() >= q.objective().count();
+			// (a hit: dead, and the proof on you or the word out: Hits)
+			case Quest.GRUDGE -> Hits.is(q) ? Hits.ready(player, q) : !Tales.ofTale(q) && q.counted();
 			// (a tale's step is never brought back: the tale moves on by itself)
 			default -> !Tales.ofTale(q) && q.counted();
 		};
@@ -650,6 +652,10 @@ public final class Quests {
 		if (q == null || !q.giver().uuid().equals(giver.getUUID()) || !ready(player, q) || QuestJobs.undone(level, player, q)) {
 			return;
 		}
+		if (Hits.stiffs(level, player, giver, q)) {
+			// (a greedy one who asked for a death may say they never asked you anything: Hits)
+			return;
+		}
 		if (q.kind() == Quest.LEAD && giver instanceof Mob buyer && ErrandScenes.lookOver(level, player, buyer, q, () -> {
 			// (the beasts looked over: paid, if they're still here on the lead)
 			Quest again = quest(player, id);
@@ -674,6 +680,13 @@ public final class Quests {
 		}
 	}
 
+	/** (From {@link Hits}) A hit handed in after its asker was made to pay up. */
+	static void handInHit(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, Quest q) {
+		if (ready(player, q)) {
+			complete(level, player, giver, f, q);
+		}
+	}
+
 	/** {@code q} handed in and paid: to {@code giver}, or (null) at a board with nobody to thank you. */
 	private static void complete(ServerLevel level, ServerPlayer player, @Nullable LivingEntity giver, Faction f, Quest q) {
 		if (giver != null) {
@@ -686,6 +699,9 @@ public final class Quests {
 		if (q.kind() == Quest.GATHER) {
 			take(player, item(q.objective().target()), q.objective().count(), minGrade(q.objective().target()));
 			TownTroubles.handedIn(level, f, q); // (0.7.530) food and timber brought for a trouble go into the town's stores
+		} else if (Hits.is(q)) {
+			// (the keepsake or the head handed over: Hits)
+			Hits.handIn(player, q);
 		} else if (q.kind() == Quest.FETCH) {
 			int slot = find(player, q.id());
 			if (slot >= 0) {
@@ -740,6 +756,9 @@ public final class Quests {
 		if (PairedWork.dark(q)) {
 			// (Andy's pick D9: the dark half of paired work is no good deed)
 			Karma.malice(player, PairedWork.MALICE, "quiet_work");
+		} else if (Hits.is(q)) {
+			// (paid for a death: the death itself darkened you already)
+			Karma.malice(player, Hits.MALICE / 2, "hit_paid");
 		} else {
 			Karma.light(player, Karma.QUEST, "quest");
 		}
@@ -756,8 +775,8 @@ public final class Quests {
 			KingdomEvents.standing(level.getServer(), player, f, member.standing() + r.standing());
 		}
 		if (giver != null) {
-			Speech.tell(level, giver, player, Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.thanks.king" : "quest.jaymoskingdoms.said.thanks"),
-				Speech.GOLD);
+			Speech.tell(level, giver, player, Hits.is(q) ? Hits.paidLine(giver, q)
+				: Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.thanks.king" : "quest.jaymoskingdoms.said.thanks"), Speech.GOLD);
 			// (0.7.109) and they remember it
 			Recollections.remember(giver, player, Recollections.Kind.QUEST_DONE, title(q));
 			// (what they do with it, there in front of you: ErrandScenes)
@@ -1696,7 +1715,7 @@ public final class Quests {
 			case Quest.HUNT -> Component.translatable("quest.jaymoskingdoms.objective.hunt", beastName(o.target()), x(q), z(q));
 			case Quest.SURVIVE -> Component.translatable(o.spawned() ? "quest.jaymoskingdoms.objective.surviving" : "quest.jaymoskingdoms.objective.survive",
 				beastName(o.target()), x(q), z(q));
-			case Quest.GRUDGE -> o.pos().isPresent()
+			case Quest.GRUDGE -> Hits.is(q) ? Hits.objective(q) : o.pos().isPresent()
 				? Component.translatable(o.spawned() ? "quest.jaymoskingdoms.objective.grudge_luring" : "quest.jaymoskingdoms.objective.grudge_lure",
 					o.otherName(), q.giver().name(), x(q), z(q))
 				: Component.translatable("quest.jaymoskingdoms.objective.grudge_beat", o.otherName(), o.progress(), o.count());

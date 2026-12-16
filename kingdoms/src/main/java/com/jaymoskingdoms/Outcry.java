@@ -98,6 +98,8 @@ public final class Outcry {
 	static void mugged(LivingEntity victim, LivingEntity crook) {
 		if (victim instanceof Villager v) {
 			note(v, "mugged", new Object[] {crook.getDisplayName()}, crook.getUUID(), Rank.CRIME);
+			// (and they'd see the crook paid back: Hits)
+			Hits.wronged(v, crook);
 		}
 	}
 

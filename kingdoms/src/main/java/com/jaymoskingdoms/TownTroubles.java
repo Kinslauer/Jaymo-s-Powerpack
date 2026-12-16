@@ -412,6 +412,20 @@ public final class TownTroubles {
 	}
 
 	/** The nearest standing neighbour of {@code f} that is its rival or at war with it, or null. */
+	/** The rival town {@code faction} is in a feud with, or null (Andy's pick k2: {@link Hits}). */
+	static @Nullable Faction rival(MinecraftServer server, int faction) {
+		Trouble t = all(Factions.level(server)).get(key(faction, FEUD));
+		if (t == null) {
+			return null;
+		}
+		try {
+			Faction other = Factions.get(server, Integer.parseInt(t.data()));
+			return other == null || other.fallen() ? null : other;
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
 	private static @Nullable Faction feudWith(MinecraftServer server, Faction f) {
 		Faction best = null;
 		double bestD = FEUD_RANGE * FEUD_RANGE;
