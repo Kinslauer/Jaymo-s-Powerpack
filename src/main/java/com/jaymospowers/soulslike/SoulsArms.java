@@ -37,6 +37,7 @@ public final class SoulsArms {
 			SoulsLevel.melee(sword);
 		}
 		BossArms.init();
+		DarkArms.init();
 		// a kill with a Soulslike weapon in hand: its kill moves
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player

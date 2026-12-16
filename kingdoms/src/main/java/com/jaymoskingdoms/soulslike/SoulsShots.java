@@ -1,9 +1,20 @@
 package com.jaymoskingdoms.soulslike;
 
+import com.jaymoskingdoms.Thralls;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The magic Powers' Soulslike arms loose (their moonlight swords' blades), made of the bosses' own: one door for Powers,
@@ -60,5 +71,44 @@ public final class SoulsShots {
 		FlamePillar pillar = FlamePillar.of(level, player, damage, radius, warmup);
 		pillar.snapTo(x, y, z, 0.0F, 0.0F);
 		return level.addFreshEntity(pillar);
+	}
+
+	/**
+	 * (Powers' Soul Reaper and Nightfall) one of the old mod's soul summons, raised at {@code x, y, z} as {@code player}'s
+	 * thrall for {@code life} ticks: "familiar_ghost", "forlorn", "soulmass" or "remnant", with {@code bonusHealth} more
+	 * health and {@code bonusAttack} more attack. The summon, or null if none rose.
+	 */
+	public static @Nullable Entity summon(ServerPlayer player, String kind, double x, double y, double z, float bonusHealth, float bonusAttack,
+		int life) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return null;
+		}
+		EntityType<? extends Mob> type = switch (kind) {
+			case "familiar_ghost" -> Souls.SOUL_REAPER_GHOST;
+			case "forlorn" -> Souls.FORLORN;
+			case "soulmass" -> Souls.SOULMASS;
+			case "remnant" -> Souls.REMNANT;
+			default -> null;
+		};
+		if (type == null) {
+			return null;
+		}
+		Mob mob = Thralls.raise(level, type, new Vec3(x, y, z), -1, player.getUUID(), true, life, null);
+		if (mob == null) {
+			return null;
+		}
+		// (a soul needs no thrall's rag on its head)
+		mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+		boost(mob, Attributes.MAX_HEALTH, bonusHealth);
+		boost(mob, Attributes.ATTACK_DAMAGE, bonusAttack);
+		mob.setHealth(mob.getMaxHealth());
+		return mob;
+	}
+
+	private static void boost(Mob mob, Holder<Attribute> attribute, float by) {
+		AttributeInstance instance = mob.getAttribute(attribute);
+		if (instance != null && by > 0.0F) {
+			instance.setBaseValue(instance.getBaseValue() + by);
+		}
 	}
 }

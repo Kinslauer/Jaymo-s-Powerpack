@@ -55,7 +55,12 @@ GEO = {
     "ruinblade": ("darkin_blade", "darkin_blade_textures", "heartbeat", NS + ":item/crimson_ingot"),
     "daybringer": ("dawnbreaker", "dawnbreaker_texture", "", "minecraft:item/golden_sword"),
     "empowered_daybringer": ("empowered_dawnbreaker", "empowered_dawnbreaker", "", NS + ":item/sovereign_soul_day_stalker"),
+    "soul_reaper": ("soul_reaper", "soul_reaper", "low_souls", NS + ":item/soul_ingot"),
+    "forlorn_scythe": ("forlorn_scythe", "forlorn_scythe", "", "minecraft:item/netherite_scrap"),
+    "nightfall": ("nightfall", "nightfall", "idle", "minecraft:block/iron_block"),
 }
+# the night bosses' flat weapons (soulslike/DarkArms): ours -> theirs (the Draugr's night look is its own)
+FLAT = {"withered_whimstaff": "withered_wabbajack", "draugr": "draugr"}
 # their GeckoLib item renderer drew the model half a block in (GeoItemRenderer), which the item model's transformation does here
 GEO_OFFSET = [1, 0, 0, 0.5, 0, 1, 0, 0.51, 0, 0, 1, 0.5, 0, 0, 0, 1]
 # the Kingdoms skill bar's spells for the Soulslike weapons' keys (soulslike/SoulsBar): move, name, what it does
@@ -69,10 +74,11 @@ NAMES = {"sovereign_soul_red": "Sovereign Soul", "sovereign_soul_dark": "Soverei
          "sovereign_soul_day_stalker": "Sovereign Soul", "sovereign_soul_night_prowler": "Sovereign Soul",
          "heartstone": "Heartstone", "starforge_shard": "Starforge Shard", "moonstone_compass": "Moonstone Compass",
          "verglas_block": "Verglas Block", "lunar_shortsword": "Lunar Shortsword", "lunar_greatsword": "Lunar Greatsword",
-         "ruinblade": "Ruinblade", "daybringer": "Daybringer", "empowered_daybringer": "Empowered Daybringer"}
+         "ruinblade": "Ruinblade", "daybringer": "Daybringer", "empowered_daybringer": "Empowered Daybringer",
+         "withered_whimstaff": "Withered Whimstaff"}
 # words in their lore that name things we renamed
 RENAMED_WORDS = (("Empowered Dawnbreaker", "Empowered Daybringer"), ("Dawnbreaker", "Daybringer"),
-                 ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
+                 ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Withered Wabbajack", "Withered Whimstaff"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
                  ("Twinkling Titanite", "Starforge Shard"))
 # lang lines that are ours, not theirs
 OWN_LINES = {
@@ -110,6 +116,29 @@ OWN_LINES = {
     "tooltip.jaymospowers.soulslike.veil_of_fire.1": "Ability key: holy fire bursts from you (%s mana)",
     "tooltip.jaymospowers.soulslike.veil_of_fire.2": "Then a veil of fire burns everything at arm's reach",
     "tooltip.jaymospowers.soulslike.veil_of_fire.3": "It lasts longer and burns hotter with each upgrade level",
+    "tooltip.jaymospowers.soulslike.souls": "Souls: %s",
+    "tooltip.jaymospowers.soulslike.soul_harvest": "Soul Harvest",
+    "tooltip.jaymospowers.soulslike.soul_harvest.1": "Each kill gathers a soul; a boss gives fifty",
+    "tooltip.jaymospowers.soulslike.soul_release": "Soul Release",
+    "tooltip.jaymospowers.soulslike.soul_release.1": "Use: spend souls to raise the strongest soul you can afford, as your ally (3, 10 or 30 souls)",
+    "tooltip.jaymospowers.soulslike.soul_release.2": "Sneak to raise the one below; the more souls held, the stronger it rises",
+    "tooltip.jaymospowers.soulslike.soul_gather": "Soul Gathering",
+    "tooltip.jaymospowers.soulslike.soul_gather.1": "Ability key: your summons nearby return, and their souls with them",
+    "tooltip.jaymospowers.soulslike.soul_release_wither": "Withering Release",
+    "tooltip.jaymospowers.soulslike.soul_release_wither.1": "Use: a soul flies as a wither skull (1 soul, %s mana)",
+    "tooltip.jaymospowers.soulslike.soul_release_wither.2": "Every third is charged",
+    "tooltip.jaymospowers.soulslike.soul_release_wither.3": "The next one sets the last one off, if it still flies",
+    "tooltip.jaymospowers.soulslike.obliterate": "Obliterate",
+    "tooltip.jaymospowers.soulslike.obliterate.1": "Hold, then let go: the hammer falls ahead of you, hurling up all it strikes",
+    "tooltip.jaymospowers.soulslike.unbreakable": "Unbreakable",
+    "tooltip.jaymospowers.soulslike.unbreakable.1": "Ability key: Absorption III and Resistance for ten seconds",
+    "tooltip.jaymospowers.soulslike.remnants": "Remnants",
+    "tooltip.jaymospowers.soulslike.remnants.1": "An undead you slay may rise again as a Remnant fighting for you",
+    "tooltip.jaymospowers.soulslike.whimsy": "Whimsy",
+    "tooltip.jaymospowers.soulslike.whimsy.1": "Use: looses something at random, from an arrow to a charged wither skull (%s mana)",
+    "tooltip.jaymospowers.soulslike.whimsy.2": "Luck, and each upgrade level, tip it toward the better",
+    "tooltip.jaymospowers.soulslike.draugr": "Night Wakes It",
+    "tooltip.jaymospowers.soulslike.draugr.1": "At night under the sky it strikes for ten more",
 }
 
 
@@ -202,7 +231,7 @@ def lang(a):
         with open(path, encoding="utf-8") as f:
             ours = json.load(f)
     pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")] + list(WEAPONS) + [
-        (g[0], o) for o, g in GEO.items()]
+        (g[0], o) for o, g in GEO.items()] + [(t, o) for o, t in FLAT.items()]
     for t, o in pairs:
         ours["item.%s.%s" % (NS, o)] = NAMES.get(o) or rename(theirs["item.%s.%s" % (OLD, t)])
         n = 1
@@ -248,15 +277,16 @@ SOULS = ("red", "dark", "void", "rose", "purple", "white", "day_stalker", "night
 # what each Kingdoms boss drops of ours (their EntityRegistry.registerBossDrops; their weapons and armour come with those PRs)
 BOSS_DROPS = {
     "decaying_king": ("sovereign_soul_red", "withered_demon_heart", "ruinblade"),
-    "chaos_monarch": ("sovereign_soul_void", "minecraft:netherite_upgrade_smithing_template", "recipe_page"),
+    "chaos_monarch": ("sovereign_soul_void", "minecraft:netherite_upgrade_smithing_template", "recipe_page", "withered_whimstaff"),
     "day_stalker": ("sovereign_soul_day_stalker", "daybringer"),
     "fallen_icon": ("sovereign_soul_white", "essence_of_luminescence", "moonstone", "lunar_greatsword"),
-    "night_prowler": ("sovereign_soul_night_prowler",),
-    "returning_knight": ("sovereign_soul_rose", "heartstone", "soul_ingot"),
+    "night_prowler": ("sovereign_soul_night_prowler", "soul_reaper", "forlorn_scythe"),
+    "returning_knight": ("sovereign_soul_rose", "heartstone", "soul_ingot", "nightfall"),
+    "old_champion": ("draugr",),
     "frenzied_shade": ("sovereign_soul_dark", "essence_of_eventide"),
 }
 MOB_DROPS = {"rime_giant": ("soul_ingot",), "remnant": ("soul_ingot",), "withered_demon": ("demon_heart",)}
-SUMMONS = {"fallen_icon": ("essence_of_eventide",), "decaying_king": ("demonite_chunk", "withered_demon_heart")}
+SUMMONS = {"fallen_icon": ("essence_of_eventide",), "decaying_king": ("demonite_chunk", "withered_demon_heart"), "old_champion": ("draugr",)}
 
 
 def ids(names):
@@ -376,21 +406,47 @@ def geo_weapons(a):
         if animation:
             model["animation"] = animation
         write(os.path.join(ASSETS, "items", ours + ".json"), {"model": model})
+    for ours, theirs in FLAT.items():
+        if ours == "draugr":
+            for look, skin in (("draugr", "draugr_normal"), ("draugr_night", "draugr_night")):
+                icon(a, skin, look)
+                write(os.path.join(ASSETS, "models", "item", look + ".json"), {"parent": "minecraft:item/handheld",
+                                                                             "textures": {"layer0": "%s:item/%s" % (NS, look)}})
+            write(os.path.join(ASSETS, "items", "draugr.json"), {"model": {
+                "type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":draugr_night",
+                "on_true": {"type": "minecraft:model", "model": NS + ":item/draugr_night"},
+                "on_false": {"type": "minecraft:model", "model": NS + ":item/draugr"}}})
+        else:
+            model3d(a, theirs, ours)
+            write(os.path.join(ASSETS, "items", ours + ".json"), {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, ours)}})
     s = NS + ":sovereign_souls"
+    lost = "jaymoskingdoms:lost_soul"
+    shaped("soul_reaper", ("ii", "S/", "/ "), {"/": "#c:rods/wooden", "S": "#" + s, "i": NS + ":soul_ingot"}, NS + ":soul_reaper",
+           category="equipment")
+    shaped("forlorn_scythe", ("ii", "S/", "/ "), {"/": "#c:rods/wooden", "S": "#" + s, "i": "minecraft:netherite_scrap"},
+           NS + ":forlorn_scythe", category="equipment")
+    shaped("nightfall", ("YYY", "XSX", " # "), {"#": NS + ":soul_ingot", "S": "#" + s, "X": lost, "Y": "minecraft:iron_block"},
+           NS + ":nightfall", category="equipment", needs=(lost,))
+    shaped("withered_whimstaff", ("X", "#", "#"), {"#": NS + ":crimson_ingot", "X": "minecraft:wither_skeleton_skull"},
+           NS + ":withered_whimstaff", category="equipment")
+    recipe("draugr", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+                      "base": "minecraft:iron_sword", "addition": NS + ":essence_of_eventide", "result": {"id": NS + ":draugr"}}, ())
+    write(os.path.join(DATA, NS, "tags", "item", "lost_soul_tool_materials.json"), {"values": [kingdoms("lost_soul")]})
+    write(os.path.join(DATA, NS, "tags", "item", "iron_block_tool_materials.json"), {"values": ["minecraft:iron_block"]})
     recipe("daybringer", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
                           "base": "minecraft:golden_sword", "addition": "#" + s, "result": {"id": NS + ":daybringer"}}, ())
     recipe("empowered_daybringer", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
                                     "base": NS + ":daybringer", "addition": NS + ":sovereign_soul_day_stalker",
                                     "result": {"id": NS + ":empowered_daybringer"}}, ())
     vt = os.path.join(DATA, "minecraft", "tags", "item")
-    tag(os.path.join(vt, "swords.json"), ours_ids(*GEO))
+    tag(os.path.join(vt, "swords.json"), ours_ids(*(list(GEO) + list(FLAT))))
     write(os.path.join(DATA, NS, "tags", "item", "crimson_tool_materials.json"), {"values": ours_ids("crimson_ingot")})
 
 
 def upgrades():
     """Each upgradable weapon's smithing: a Netherite Upgrade template, the weapon and a Starforge Shard give it back one
     level up (SoulsSmithingMixin sets the level)."""
-    for ours in [o for _, o in WEAPONS] + list(GEO):
+    for ours in [o for _, o in WEAPONS] + list(GEO) + list(FLAT):
         write(os.path.join(DATA, NS, "recipe", "soulslike", "upgrade", ours + ".json"), {
             "type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
             "base": NS + ":" + ours, "addition": NS + ":starforge_shard", "result": {"id": NS + ":" + ours}})

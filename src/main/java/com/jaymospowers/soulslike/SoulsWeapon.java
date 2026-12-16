@@ -66,7 +66,7 @@ public class SoulsWeapon extends Item {
 	public static final class Moves {
 		@Nullable Hold hold;
 		ItemUseAnimation pose = ItemUseAnimation.SPEAR;
-		@Nullable Ability ability;
+		@Nullable Ability ability, use;
 		@Nullable Supplier<Item> trick;
 		final List<Hit> hits = new ArrayList<>();
 		final List<Kill> kills = new ArrayList<>();
@@ -81,6 +81,12 @@ public class SoulsWeapon extends Item {
 
 		public Moves pose(ItemUseAnimation pose) {
 			this.pose = pose;
+			return this;
+		}
+
+		/** A use (right click) that goes at once, as a shot. */
+		public Moves use(Ability use) {
+			this.use = use;
 			return this;
 		}
 
@@ -149,6 +155,13 @@ public class SoulsWeapon extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (this.moves.use != null) {
+			ItemStack stack = player.getItemInHand(hand);
+			if (!(player instanceof ServerPlayer server)) {
+				return InteractionResult.SUCCESS;
+			}
+			return !server.getCooldowns().isOnCooldown(stack) && this.moves.use.cast(server, stack) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+		}
 		if (this.moves.hold == null) {
 			return super.use(level, player, hand);
 		}
@@ -215,6 +228,9 @@ public class SoulsWeapon extends Item {
 		int level = SoulsLevel.of(stack);
 		if (level > 0) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.upgrade", level, SoulsLevel.MAX).withStyle(ChatFormatting.AQUA));
+		}
+		if (SoulHarvest.SOULS != null && stack.has(SoulHarvest.SOULS)) {
+			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.souls", SoulHarvest.of(stack)).withStyle(ChatFormatting.DARK_AQUA));
 		}
 		for (Tip tip : this.moves.tips) {
 			builder.accept(Component.translatable(tip.key(), tip.args()).withStyle(tip.colour()));

@@ -17,7 +17,7 @@ public final class SoulsMagic {
 	/** Kingdoms' intent for a shot that harms (its {@code Mana.HARM}). */
 	private static final int HARM = 0;
 
-	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar;
+	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar, summon;
 	private static boolean looked;
 
 	private SoulsMagic() {
@@ -44,6 +44,13 @@ public final class SoulsMagic {
 					MethodType.methodType(boolean.class, ServerPlayer.class, double.class, double.class, double.class, float.class, float.class, int.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				flamePillar = null;
+			}
+			try {
+				summon = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "summon",
+					MethodType.methodType(net.minecraft.world.entity.Entity.class, ServerPlayer.class, String.class, double.class, double.class,
+						double.class, float.class, float.class, int.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				summon = null;
 			}
 		}
 		return pay != null && canPay != null && shoot != null;
@@ -94,6 +101,22 @@ public final class SoulsMagic {
 			return (boolean) flamePillar.invoke(player, x, y, z, damage, radius, warmup);
 		} catch (Throwable t) {
 			return false;
+		}
+	}
+
+	/**
+	 * Raises Kingdoms' soul summon {@code kind} ("familiar_ghost", "forlorn", "soulmass", "remnant") at {@code x, y, z} as
+	 * {@code player}'s ally for {@code life} ticks, stronger by the bonuses; the summon, or null.
+	 */
+	public static net.minecraft.world.entity.@Nullable Entity summon(ServerPlayer player, String kind, double x, double y, double z, float bonusHealth,
+		float bonusAttack, int life) {
+		if (!look() || summon == null) {
+			return null;
+		}
+		try {
+			return (net.minecraft.world.entity.Entity) summon.invoke(player, kind, x, y, z, bonusHealth, bonusAttack, life);
+		} catch (Throwable t) {
+			return null;
 		}
 	}
 }
