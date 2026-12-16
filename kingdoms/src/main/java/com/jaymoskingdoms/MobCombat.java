@@ -234,6 +234,8 @@ public final class MobCombat {
 		int feintStep;
 		/** The line this swing's blow comes on (Powers' guard stances, picked as it starts), or {@link Integer#MIN_VALUE} for none. */
 		int line = Integer.MIN_VALUE;
+		/** How far a plain blow reaches (blocks): a flail's further ({@link #flailBlow}). */
+		double reach = BASE_REACH;
 	}
 
 	private static final Map<Mob, Swing> SWINGS = new WeakHashMap<>();
@@ -289,7 +291,8 @@ public final class MobCombat {
 		if (mob instanceof Folk folk && (!folk.combatant() || folk.role() == Folk.ARCHER)) {
 			return false;
 		}
-		return BetterCombatBridge.moves(mob.getMainHandItem()) != null;
+		// ((Andy 2026-12-16, w11) and a flail, which Better Combat need not know: its own blow, flailBlow)
+		return BetterCombatBridge.moves(mob.getMainHandItem()) != null || Arsenal.flail(mob.getMainHandItem());
 	}
 
 	/**
@@ -335,6 +338,10 @@ public final class MobCombat {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
 		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
+			return;
+		}
+		if (Arsenal.flail(mob.getMainHandItem())) {
+			flailBlow(level, mob, target);
 			return;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -533,6 +540,7 @@ public final class MobCombat {
 		swing.target = target;
 		swing.move = null;
 		swing.plain = true;
+		swing.reach = BASE_REACH;
 		swing.red = red;
 		swing.offHand = offHand;
 		swing.hitAt = now + Math.min(upswing, length - 1);
@@ -558,6 +566,71 @@ public final class MobCombat {
 		mob.setAggressive(true);
 	}
 
+	/** (w11) A flail's whirl is this share of its blow, the slam the rest; at least this long (ticks); it reaches this far (blocks). */
+	static final double FLAIL_UPSWING = 0.6, FLAIL_REACH = 3.6;
+	static final int FLAIL_LEAST = 24;
+	/** The flail comes down on its one foe as Better Combat's one-handed slam. */
+	static final String SLAM = "bettercombat:one_handed_slam";
+
+	/**
+	 * Andy (2026-12-16, pick w11: "it should be a single target attack"): a fighter with Balkon's flail whirls it overhead and brings it
+	 * down on its one foe, as a player's flail is whirled and let fall ({@code Lash}) but plain: one target, no sweep. The whirl is the
+	 * wind-up ({@link #FLAIL_UPSWING} of a blow {@link #FLAIL_LEAST} ticks at least), always on the high line (Powers' guard
+	 * stances: an overhead blow, guarded high), its star and the incoming cue for the one it's at as any blow's; Powers draws the chain
+	 * and ball whirling and falling ({@link PowersCompat#npcFlail}). A heavy one now and then is red, as any blow.
+	 */
+	static void flailBlow(ServerLevel level, Mob mob, LivingEntity target) {
+		long now = level.getGameTime();
+		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
+		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
+			return;
+		}
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (gap(mob, target) > FLAIL_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
+			return;
+		}
+		boolean red = !repeating && mob.getRandom().nextFloat() < redChance(mob);
+		int length = Math.max(FLAIL_LEAST, swingTicks(mob));
+		if (red && !small(target)) {
+			length = redLength(length, FLAIL_UPSWING, mob);
+		}
+		int natural = length;
+		length = lined(length, FLAIL_UPSWING, target);
+		int upswing = Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * FLAIL_UPSWING));
+		int recovery = natural - Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * FLAIL_UPSWING));
+		swing.target = target;
+		swing.move = null;
+		swing.plain = true;
+		swing.reach = FLAIL_REACH;
+		swing.red = red;
+		swing.offHand = false;
+		swing.hitAt = now + Math.min(upswing, length - 1);
+		// (overhead, always: the line is the weapon's, not picked)
+		swing.line = lines(target) && PowersCompat.aimLine(mob, FLAIL_LINE, swing.hitAt + 2) ? FLAIL_LINE : Integer.MIN_VALUE;
+		tellLead(level, mob, target, red, swing, now);
+		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
+		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
+		swing.lastSwing = now;
+		swing.combo++;
+		PowersCompat.fieryGrounded(mob, length);
+		PowersCompat.npcFlail(mob, now, swing.hitAt, target.getId());
+		MobSwing packet = new MobSwing(mob.getId(), SLAM, length, (float) FLAIL_UPSWING);
+		boolean animated = false;
+		for (ServerPlayer player : PlayerLookup.tracking(mob)) {
+			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
+				ServerPlayNetworking.send(player, packet);
+				animated = true;
+			}
+		}
+		if (!animated) {
+			mob.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+		mob.setAggressive(true);
+	}
+
+	/** Powers' high line (its guard stances' {@code HIGH}): a flail's blow always comes from overhead. */
+	static final int FLAIL_LINE = 1;
+
 	/** (0.7.283) A plain blow too heavy to parry. */
 	static boolean plainHeavy(Mob mob) {
 		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
@@ -565,7 +638,7 @@ public final class MobCombat {
 	}
 
 	/** (0.7.283) The plain blow lands on its one target, if it's still in reach and sight; a miss is heard. */
-	private static void plainStrike(ServerLevel level, Mob mob, @Nullable LivingEntity target, boolean heavy, boolean offHand) {
+	private static void plainStrike(ServerLevel level, Mob mob, @Nullable LivingEntity target, boolean heavy, boolean offHand, double reach) {
 		Blows.blown(mob);
 		// ((st-dodge) the blow is this hand's: an off hand's strikes with its own blade, DualBlades)
 		DualBlades.swung(mob, offHand);
@@ -574,7 +647,7 @@ public final class MobCombat {
 			target = null;
 		}
 		if (target == null || !target.isAlive() || target.level() != level
-			|| gap(mob, target) > BASE_REACH + 0.25 + slack(target) && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
+			|| gap(mob, target) > reach + 0.25 + slack(target) && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, mob.getSoundSource(), 0.6F, 0.8F);
 			return;
 		}
@@ -635,6 +708,11 @@ public final class MobCombat {
 	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
 		// (Andy, 2026-12-15) the blow's line is picked now and kept till it lands, so what it shows is true
 		swing.line = lines(target) ? PowersCompat.lineFor(mob, target, swing.hitAt + 2) : Integer.MIN_VALUE;
+		tellLead(level, mob, target, red, swing, now);
+	}
+
+	/** A swing's tell on the line it already has ({@link Swing#line}): now, or (a red one) held back till just before its blow. */
+	private static void tellLead(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
 		int lead = !red ? 0 : swing.line != Integer.MIN_VALUE && target instanceof Player ? LINE_SOLID : RED_LEAD_LEAST + mob.getRandom().nextInt(RED_LEAD_MOST - RED_LEAD_LEAST + 1);
 		if (red && swing.hitAt - now > lead) {
 			swing.tellAt = swing.hitAt - lead;
@@ -886,7 +964,7 @@ public final class MobCombat {
 				// lands all the same, so both can fall
 				if (!mob.isRemoved() && swing.hitAt >= now && swing.hitAt - now <= AFTERBLOW_TICKS
 					&& swing.target != null && swing.target.isAlive()) {
-					plainStrike(level, mob, swing.target, swing.red, swing.offHand);
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach);
 				}
 				continue;
 			}
@@ -903,7 +981,7 @@ public final class MobCombat {
 			if (swing.hitAt >= 0 && now >= swing.hitAt) {
 				swing.hitAt = -1;
 				if (swing.plain) {
-					plainStrike(level, mob, swing.target, swing.red, swing.offHand);
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach);
 				} else if (swing.move != null && !(swing.offHand ? mob.getOffhandItem() : mob.getMainHandItem()).isEmpty()) {
 					strike(level, mob, swing.move, swing.target, swing.red, swing.offHand);
 				}

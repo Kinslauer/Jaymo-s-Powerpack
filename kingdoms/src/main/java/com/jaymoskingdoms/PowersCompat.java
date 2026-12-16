@@ -1590,6 +1590,90 @@ public final class PowersCompat {
 		}
 	}
 
+	private static boolean lookedForThrown, lookedForAim, lookedForFlail;
+	private static java.lang.invoke.@Nullable MethodHandle thrownNew, aimLine, npcFlail;
+
+	/**
+	 * (Andy 2026-12-16, w2) A weapon thrown by {@code thrower} as Powers throws one ({@code armory/ThrownWeapon}: it flies the
+	 * item itself, spinning or point first, hits for its own thrown damage and lies where it lands), not yet shot nor added to
+	 * the world; null without Powers.
+	 */
+	public static net.minecraft.world.entity.projectile.@Nullable Projectile thrownWeapon(net.minecraft.server.level.ServerLevel level,
+		LivingEntity thrower, net.minecraft.world.item.ItemStack stack) {
+		if (!lookedForThrown) {
+			lookedForThrown = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> thrown = Class.forName("com.jaymospowers.armory.ThrownWeapon");
+					thrownNew = java.lang.invoke.MethodHandles.publicLookup().findConstructor(thrown, java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.world.level.Level.class, LivingEntity.class, net.minecraft.world.item.ItemStack.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' thrown weapon", e);
+				}
+			}
+		}
+		if (thrownNew == null) {
+			return null;
+		}
+		try {
+			return (net.minecraft.world.entity.projectile.Projectile) thrownNew.invoke(level, thrower, stack.copyWithCount(1));
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/**
+	 * (w11) {@code mob}'s blow comes on {@code line} (Powers' guard stances: -1 low, 0 middle, 1 high) until {@code landsAt}, as
+	 * {@link #lineFor} sets it but on a line the weapon decides (a flail's always overhead). False without Powers.
+	 */
+	public static boolean aimLine(LivingEntity mob, int line, long landsAt) {
+		if (!lookedForAim) {
+			lookedForAim = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					aimLine = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.GuardStances"), "aim",
+						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class, long.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' guard stance aim", e);
+				}
+			}
+		}
+		if (aimLine == null) {
+			return false;
+		}
+		try {
+			aimLine.invoke(mob, line, landsAt);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/**
+	 * (w11) {@code mob} whirls its flail from {@code from} and brings it down on {@code target} at {@code hitAt} (game times):
+	 * Powers draws the chain and ball ({@code armory/NpcFlail}). Nothing without Powers.
+	 */
+	public static void npcFlail(Mob mob, long from, long hitAt, int target) {
+		if (!lookedForFlail) {
+			lookedForFlail = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					npcFlail = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.armory.NpcFlail"), "swing",
+						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, long.class, long.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' NPC flail", e);
+				}
+			}
+		}
+		if (npcFlail != null) {
+			try {
+				npcFlail.invoke(mob, from, hitAt, target);
+			} catch (Throwable ignored) {
+				// only the look of it is lost
+			}
+		}
+	}
+
 	/** Whether Jaymo's Powers shows the lines of blows (its guard stances): {@link #lineFor} and {@link #tellLine} work. */
 	public static boolean blowLines() {
 		lookForLines();

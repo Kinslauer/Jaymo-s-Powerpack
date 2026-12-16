@@ -438,6 +438,8 @@ public final class Lash {
 	}
 
 	static void init() {
+		// (an NPC's flail, whirled and brought down by Kingdoms' fighters: NpcFlail)
+		NpcFlail.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Aim.TYPE, Aim.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Aim.TYPE, (payload, ctx) -> {
 			Aim aim = payload;

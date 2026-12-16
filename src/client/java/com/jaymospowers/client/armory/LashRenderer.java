@@ -481,6 +481,7 @@ public final class LashRenderer {
 		double time = level.getGameTime() + partialTick;
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		droppedHafts(context, level, camera, partialTick);
+		npcFlails(context, level, camera, partialTick);
 		for (Player player : level.players()) {
 			Rope rope = ROPES.get(player);
 			if (rope == null || player.isRemoved() || player.position().distanceToSqr(camera) > RANGE * RANGE) {
@@ -553,6 +554,67 @@ public final class LashRenderer {
 			}
 			chain(context, line, light);
 			axeHead(context, level, line[CHAIN_POINTS - 1], to.subtract(from), light[CHAIN_POINTS - 1]);
+		}
+	}
+
+	/** (w11) An NPC's flail: the whirl's circle over its head (blocks, at its size), how fast it goes round (radians a tick), the chain's reach. */
+	private static final double NPC_WHIRL = 1.0, NPC_WHIRL_UP = 0.3, NPC_SPIN = 0.8, NPC_CHAIN = 2.4;
+	/** The whirl opens out over this many ticks; the ball comes down over this many. */
+	private static final double NPC_OPEN_TICKS = 4.0, NPC_FALL_TICKS = 2.0;
+
+	/**
+	 * (Andy 2026-12-16, w11) A Kingdoms fighter's flail blow ({@link com.jaymospowers.armory.NpcFlail}): the ball whirls round over
+	 * its raised hand through the wind-up, then comes down on its foe and lies there a moment. No physics: the path is set by the
+	 * blow's times, as the server's blow is.
+	 */
+	private static void npcFlails(LevelRenderContext context, ClientLevel level, Vec3 camera, float partialTick) {
+		double time = level.getGameTime() + partialTick;
+		for (net.minecraft.world.entity.Entity entity : level.entitiesForRendering()) {
+			if (!(entity instanceof LivingEntity mob) || entity instanceof Player || !Lash.isBallFlail(mob.getMainHandItem())
+				|| mob.position().distanceToSqr(camera) > RANGE * RANGE) {
+				continue;
+			}
+			com.jaymospowers.armory.NpcFlail.Swing swing = com.jaymospowers.armory.NpcFlail.shown(mob, level.getGameTime());
+			if (swing == null) {
+				continue;
+			}
+			double scale = mob.getScale();
+			float yaw = Mth.lerp(partialTick, mob.yBodyRotO, mob.yBodyRot) * Mth.DEG_TO_RAD;
+			Vec3 forward = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+			Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw)).scale(mob.getMainArm() == HumanoidArm.RIGHT ? 1.0 : -1.0);
+			Vec3 eye = mob.getEyePosition(partialTick);
+			double t = time - swing.from();
+			Vec3 hand, head;
+			double turn;
+			if (time < swing.hitAt()) {
+				// the whirl: the hand up over the head, the ball round it
+				hand = eye.add(0.0, 0.45 * scale, 0.0).add(right.scale(0.25 * scale)).add(forward.scale(0.1 * scale));
+				double a = t * NPC_SPIN, r = NPC_WHIRL * scale * Math.min(1.0, t / NPC_OPEN_TICKS);
+				head = hand.add(0.0, NPC_WHIRL_UP * scale, 0.0).add(forward.scale(Math.cos(a) * r)).add(right.scale(Math.sin(a) * r));
+				turn = a;
+			} else {
+				// the slam: the hand forward and down, the ball from over the head onto the foe (as far as the chain goes)
+				hand = eye.add(forward.scale(0.55 * scale)).add(right.scale(0.25 * scale)).add(0.0, -0.35 * scale, 0.0);
+				net.minecraft.world.entity.Entity target = level.getEntity(swing.target());
+				Vec3 aim = target != null ? target.getPosition(partialTick).add(0.0, target.getBbHeight() * 0.6, 0.0)
+					: hand.add(forward.scale(2.2 * scale)).add(0.0, -1.2 * scale, 0.0);
+				Vec3 reach = aim.subtract(hand);
+				if (reach.length() > NPC_CHAIN * scale) {
+					aim = hand.add(reach.normalize().scale(NPC_CHAIN * scale));
+				}
+				double s = Math.min(1.0, (time - swing.hitAt()) / NPC_FALL_TICKS);
+				head = hand.add(0.0, NPC_WHIRL * scale, 0.0).lerp(aim, s * s);
+				turn = 0.0;
+			}
+			Vec3[] line = ChainStrips.hang(hand, head, Math.max(hand.distanceTo(head), 0.05) * 1.02, CHAIN_POINTS);
+			int[] light = new int[line.length];
+			for (int i = 0; i < line.length; i++) {
+				light[i] = lightAt(level, line[i]);
+				line[i] = line[i].subtract(camera);
+			}
+			chain(context, line, light);
+			Vec3 last = line[line.length - 1], before = line[line.length - 2];
+			ball(context, last, last.subtract(before), turn, material(mob.getMainHandItem()), light[line.length - 1]);
 		}
 	}
 
@@ -795,7 +857,11 @@ public final class LashRenderer {
 
 	/** The ball's material, by the flail's tier (Balkon's ids: flail.wood, flail.iron, ...): that block's texture. */
 	private static Identifier material(Player player) {
-		String path = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).getPath();
+		return material(player.getMainHandItem());
+	}
+
+	private static Identifier material(ItemStack flail) {
+		String path = BuiltInRegistries.ITEM.getKey(flail.getItem()).getPath();
 		String block = path.endsWith("wood") ? "oak_planks" : path.endsWith("stone") ? "cobblestone" : path.endsWith("copper") ? "copper_block"
 			: path.endsWith("gold") ? "gold_block" : path.endsWith("diamond") ? "diamond_block" : path.endsWith("netherite") ? "netherite_block"
 			: "iron_block";

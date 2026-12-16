@@ -178,10 +178,13 @@ public final class Sidearms {
 		return true;
 	}
 
-	/** One of the sidearms given ({@link #IRON}, {@link #STONE}, {@link #FLINT}): the only blades put back on an empty belt. */
+	/** One of the sidearms given ({@link Arsenal#sidearm}, {@link #IRON}, {@link #STONE}, {@link #FLINT}): the only blades put back on an empty belt. */
 	static boolean sidearm(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return false;
+		}
+		if (Arsenal.sidearm(stack)) {
+			return true;
 		}
 		String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 		for (String[] kit : new String[][] {IRON, STONE, FLINT}) {
@@ -241,10 +244,17 @@ public final class Sidearms {
 		return mob instanceof Villager v && v.getInventory().hasAnyMatching(what);
 	}
 
-	/** The sidearm {@code mob} is given: flint for a camp's raider or a pirate, iron for one in metal, else stone. */
+	/** The sidearm {@code mob} is given: flint for a camp's raider or a pirate, iron for one in metal, else stone (a pillager its axe). */
 	static ItemStack issue(Mob mob) {
 		boolean camp = Barbarians.isCampVillager(mob) || mob instanceof Worker w && Pirates.isPirate(w.role())
 			|| mob instanceof Folk f && f.role() != Folk.GUARD && f.role() != Folk.ARCHER;
+		if (!(mob instanceof Pillager)) {
+			// (Andy 2026-12-16, j2, w10) one of the short weapons from the catalogue: dagger, knife, hatchet, machete, saber, cudgel
+			ItemStack own = Arsenal.sidearm(mob, camp ? Arsenal.Metal.FLINT : metal(mob) ? Arsenal.Metal.IRON : Arsenal.Metal.STONE);
+			if (!own.isEmpty()) {
+				return own;
+			}
+		}
 		String[] kit = mob instanceof Pillager ? PILLAGER : gunner(mob) ? (metal(mob) && !camp ? GUNNER_IRON : GUNNER_STONE)
 			: camp ? FLINT : metal(mob) ? IRON : STONE;
 		for (String id : kit) {

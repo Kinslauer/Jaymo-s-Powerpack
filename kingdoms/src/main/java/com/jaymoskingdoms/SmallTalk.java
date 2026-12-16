@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +23,9 @@ import org.jspecify.annotations.Nullable;
  * (at most once a day with you) they start on what's really going on round them: the festival today, the weather, their
  * work or having none, or what they're short of (hunger, thirst, nothing to do). Two exchanges, worded by their temper, each
  * answer moving how they feel about you a little, and one that gives them a bite of your food when they're hungry.
+ * <p>
+ * (Andy 2026-12-16, picks w3 and w7) One carrying a named find tells how they came by it, first of anything but a festival; one
+ * armed off their job's favourites may talk about the odd weapon they carry ({@link Arsenal}).
  */
 public final class SmallTalk {
 	public static final String KIND = "small_talk";
@@ -99,6 +103,15 @@ public final class SmallTalk {
 		topics.add(level.isThundering() ? "storm" : level.isRaining() && level.isRainingAt(v.blockPosition().above(2)) ? "rain" : "fair");
 		boolean jobless = v.getVillagerData().profession().is(VillagerProfession.NONE) || v.getVillagerData().profession().is(VillagerProfession.NITWIT);
 		topics.add(jobless ? "idle" : "work");
+		// (Andy 2026-12-16, w3: "they will tell you how they came across it if they have a weapon of that magnitude") a named find in
+		// hand is the first thing they'll bring up after a festival; (w7: "this can be something they comment on") a weapon off
+		// their job's favourites is one more thing to talk about (Arsenal)
+		if (!topics.getFirst().equals("festival") && Arsenal.namedFind(v.getMainHandItem())) {
+			return "blade_tale";
+		}
+		if (Arsenal.offJob(v)) {
+			topics.add("odd_arm");
+		}
 		// (the freshest first: a festival, then what they're short of, else the sky or their day)
 		if (topics.getFirst().equals("festival") || need != null) {
 			return topics.getFirst();
@@ -115,11 +128,15 @@ public final class SmallTalk {
 			}
 			String tone = SharedHistory.toneNoGreed(t.who).key();
 			Component name = Recollections.nameTo(player, t.who);
-			Component words = Component.translatable(KEY + about + "." + tone + "." + t.who.getRandom().nextInt(LINES), name);
+			// (the weapon in hand, for the two weapon topics: a named find's own tale is told by which it is)
+			Component weapon = t.who.getMainHandItem().getHoverName();
+			Component words = about.equals("blade_tale")
+				? Component.translatable(KEY + about + "." + BuiltInRegistries.ITEM.getKey(t.who.getMainHandItem().getItem()).getPath() + "." + tone, name, weapon)
+				: Component.translatable(KEY + about + "." + tone + "." + t.who.getRandom().nextInt(LINES), name, weapon);
 			List<TalkThreads.Answer> answers = new ArrayList<>();
 			answers.add(TalkThreads.Answer.of(KEY + about + ".a.warm", x -> {
 				Bearings.move(x.who, player, 0, 0, 1);
-				x.end(Component.translatable(KEY + about + ".warm." + tone + "." + x.who.getRandom().nextInt(LINES), name));
+				x.end(Component.translatable(KEY + about + ".warm." + tone + "." + x.who.getRandom().nextInt(LINES), name, weapon));
 			}));
 			if (about.equals("hunger") && food(player) >= 0) {
 				// (b11) given, not said: a bite of yours goes to them
@@ -143,7 +160,7 @@ public final class SmallTalk {
 				}));
 			}
 			answers.add(TalkThreads.Answer.of(KEY + about + ".a.plain", x ->
-				x.end(Component.translatable(KEY + about + ".plain." + tone + "." + x.who.getRandom().nextInt(LINES), name))));
+				x.end(Component.translatable(KEY + about + ".plain." + tone + "." + x.who.getRandom().nextInt(LINES), name, weapon))));
 			return new TalkThreads.Step(words, List.of(), answers);
 		}
 
