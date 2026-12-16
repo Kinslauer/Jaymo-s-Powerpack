@@ -234,7 +234,9 @@ public final class Hails {
 		 * block, and enough ({@link TrainingPartners}). Last again.
 		 */
 		TRAIN_SPAR(Topic.TRAIN), TRAIN_HARDER(Topic.TRAIN), TRAIN_LIGHTER(Topic.TRAIN), TRAIN_REPEAT(Topic.TRAIN), TRAIN_BLOCK(Topic.TRAIN),
-		TRAIN_STOP(Topic.TRAIN);
+		TRAIN_STOP(Topic.TRAIN),
+		/** (Andy's guard-search picks g1, g2) pointing someone out to a guard, to have their pockets searched for stolen goods ({@link GuardSearches}). Last again. */
+		CALL_GUARD(Topic.MEAN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -519,7 +521,9 @@ public final class Hails {
 			// (a guard or a monk trains with you, and mid-session hears how: TrainingPartners)
 			| TrainingPartners.offered(player, who)
 			// (what you overheard of them, and a shove to answer: Overhearing)
-			| Overhearing.more(player, who);
+			| Overhearing.more(player, who)
+			// (a guard near to set on them, to search their pockets for stolen goods: GuardSearches)
+			| (GuardSearches.offered(player, who) ? Act.CALL_GUARD.hiBit() : 0L);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -1125,6 +1129,7 @@ public final class Hails {
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
+			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
