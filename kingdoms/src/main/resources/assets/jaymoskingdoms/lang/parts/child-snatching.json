@@ -5,5 +5,15 @@
   "bust.jaymoskingdoms.crime.kidnap": "carrying off a child",
   "bounty.jaymoskingdoms.crime.kidnap": "carrying off a child",
   "recall.jaymoskingdoms.crime.kidnap": "carrying off one of our children",
-  "work.jaymoskingdoms.crime.kidnap": "carrying off a child"
+  "work.jaymoskingdoms.crime.kidnap": "carrying off a child",
+  "speech.jaymoskingdoms.missing_child.noticed.0": "Where's %s? Has anyone seen them?",
+  "speech.jaymoskingdoms.missing_child.noticed.1": "%s is gone! Someone help me look!",
+  "speech.jaymoskingdoms.missing_child.call.0": "%s! Where are you?",
+  "speech.jaymoskingdoms.missing_child.call.1": "%s! Answer me, little one!",
+  "speech.jaymoskingdoms.missing_child.found.0": "There you are, %s! Home with you, now.",
+  "speech.jaymoskingdoms.missing_child.found.1": "%s! Oh, thank goodness. Come, we're going home.",
+  "speech.jaymoskingdoms.missing_child.found_home.0": "%s's home! Call off the search!",
+  "speech.jaymoskingdoms.missing_child.found_home.1": "Oh, %s, you scared us half to death.",
+  "speech.jaymoskingdoms.missing_child.give_up.0": "We've looked everywhere. %s is gone.",
+  "speech.jaymoskingdoms.missing_child.give_up.1": "Not a trace of %s... Someone took them, I know it."
 }
