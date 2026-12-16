@@ -189,6 +189,26 @@ public final class KitchenCompat {
 		}
 	}
 
+	/**
+	 * Andy (2026-12-16): "you should be able to put items back into corpse inventories". Kitchen's {@code CorpseHarness.setFits}:
+	 * a body's harness takes a piece back only in its own place ({@link Harness#slotOf}; a body's places are in
+	 * {@link Harness.Slot} order). Without that Kitchen, nothing.
+	 */
+	static void registerCorpseHarness() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return;
+		}
+		try {
+			java.util.function.BiPredicate<Integer, net.minecraft.world.item.ItemStack> fits = (place, stack) -> {
+				Harness.Slot slot = Harness.slotOf(stack);
+				return slot != null && slot.ordinal() == place;
+			};
+			Class.forName("com.jaymoskitchen.corpse.CorpseHarness").getMethod("setFits", java.util.function.BiPredicate.class).invoke(null, fits);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for harness to go back on bodies (needs CorpseHarness.setFits): {}", e.toString());
+		}
+	}
+
 	/** (0.7.353) Might points to a point of hauling brawn. */
 	static final int MIGHT_PER_BRAWN = 3;
 

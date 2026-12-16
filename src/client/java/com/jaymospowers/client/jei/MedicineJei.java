@@ -77,7 +77,7 @@ public final class MedicineJei implements IModPlugin {
 		add(recipes, MedicineItems.GARLIC_POULTICE, note("garlic.1"), note("garlic.2", Herbal.GARLIC_WARD_TICKS / 1200), note("use_part"));
 		add(recipes, MedicineItems.CLEAN_RAG, note("clean_rag.1"), note("clean_rag.2", num(Treatment.RAG_HEAL)), note("use_part"));
 		add(recipes, MedicineItems.HEALERS_SATCHEL, note("satchel.1", Satchel.CAPACITY), note("satchel.2", Math.round(Satchel.SHORTEN * 100.0F)),
-			note("satchel.3"));
+			note("satchel.3"), note("satchel.4"));
 		add(recipes, MedicineItems.BONE_BROTH, note("broth.1", num(Herbal.BROTH_HEAL)), note("broth.2", Herbal.BROTH_COOL_TICKS / 1200), note("drink"));
 		add(recipes, MedicineItems.CHAMOMILE_TEA, note("chamomile.1", Herbal.CALM_SLEEP_MULTIPLIER), note("chamomile.2"), note("drink"));
 		add(recipes, MedicineItems.POSSET, note("posset.1"), note("posset.2", num(Herbal.POSSET_HEAL)), note("drink"));

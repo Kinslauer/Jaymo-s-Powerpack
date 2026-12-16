@@ -1026,7 +1026,7 @@ public final class Guard {
 				victim.needsSync = true;
 			}
 		} else {
-			com.jaymospowers.core.wounds.Bleeding.open(victim, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+			com.jaymospowers.core.wounds.Bleeding.openStruck(victim, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 		}
 	}
 

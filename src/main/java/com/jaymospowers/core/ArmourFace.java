@@ -109,7 +109,7 @@ public final class ArmourFace {
 	}
 
 	/** Whether a blow skipped {@code victim}'s helmet this tick or the last (what {@link Dismember#armourGuard} asks). */
-	static boolean skipped(LivingEntity victim) {
+	public static boolean skipped(LivingEntity victim) {
 		Long at = SKIPPED.get(victim);
 		return at != null && victim.level().getGameTime() - at <= 1L;
 	}

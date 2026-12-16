@@ -182,7 +182,7 @@ public final class MoveEffects {
 			Disarms.handBlow(target, level.damageSources().playerAttack(player), damage);
 		}
 		if (move.lands("bleed") && ready(target, "bleed", now)) {
-			Bleeding.open(target, BodyPart.BODY, false);
+			Bleeding.openStruck(target, BodyPart.BODY, false);
 		}
 		if (move.lands("limb") && ready(target, "limb", now)) {
 			BodyPart limb = limb(target, level.getRandom().nextInt(4));

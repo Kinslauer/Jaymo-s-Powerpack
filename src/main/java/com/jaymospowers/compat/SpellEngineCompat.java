@@ -103,7 +103,7 @@ public final class SpellEngineCompat {
 			if (leg == null) {
 				return false;
 			}
-			com.jaymospowers.core.wounds.Bleeding.open(body, leg, true);
+			com.jaymospowers.core.wounds.Bleeding.openStruck(body, leg, true);
 			return true;
 		}
 

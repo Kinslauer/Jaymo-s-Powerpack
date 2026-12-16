@@ -3723,6 +3723,15 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/** A player put something on it in the loot screen: heard as going in a pocket or on the body (never robbing it). */
+	void lootGiven(boolean gear) {
+		if (level() instanceof ServerLevel level) {
+			rummaged();
+			play(level, gear ? SoundEvents.ARMOR_EQUIP_GENERIC.value() : SoundEvents.BUNDLE_INSERT, 0.9F);
+		}
+		syncTap();
+	}
+
 	/** The last one looking has closed the loot screen: what's left stays on it. */
 	void lootClosed(CorpseLoot closed) {
 		if (looting == closed) {
