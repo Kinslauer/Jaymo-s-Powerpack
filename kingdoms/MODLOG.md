@@ -26087,3 +26087,8 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - **Raised by another people** (s1): the start wakes at the nearest world-gen camp of their people not yet built (built for them behind the loading screen), else the raised camp from the last fix. That fix's distance and land checks now also hold in a stacked (One Dimension) world.
 - Classes: `WildCamps` (new), `RaisedCamps`, `JaymosKingdoms`.
 - Built; not played.
+
+## 0.21.47 (2026-12-16): Mounts and dragons gallop on a double tap of W (#3557)
+
+- Sprint is off Left Ctrl now (Powers gave it to the new Wheel pick key), so horse gallops, mythic mounts, thrall rides and dragon flight boosts work whenever you're running: the sprint key held (Right Ctrl now, or wherever you bind it), sprinting, or W held after a double tap. New `client/Running`.
+- Built and compiled; not played.

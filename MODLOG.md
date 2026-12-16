@@ -16086,3 +16086,13 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Incoming blows on your lock**: the five dots that closed in and gathered into a big chevron are gone. A low blow now shows as a thin semicircle under the lock's dot, a high blow as the same over it, and a middle blow (or one whose line isn't known yet) as a short line through it. Same colours as before (white, gold in the perfect-parry window, red heavy, yellow unblockable). It fades in and brightens as the blow comes, blinks when a second blow is close behind, and when the blow meets your guard it flashes steel, gold, white or red and fades (no ring burst, no breaking apart).
 - The edge glow, its chevrons and the Web/Chrono lightning for attackers you aren't locked onto are unchanged.
 - `IncomingBlowsClient.nearMark` replaces `aroundMark`. Compiles; not played.
+
+## 0.35.38 (2026-12-16): Wheel pick key; ] goes straight to a prompted wheel option (Takedowns) (#3557)
+
+- **Wheel pick key** (new, Controls: "Wheel pick", first key Left Ctrl): works whatever you picked last on the ] wheel, in combat or out. A power move from the Powers ring or the Class ability is held down as its own key while Wheel pick is held, so taps, holds, charges and Sneak all work; anything else (Sit at first) goes on the press, like a tap of ].
+- **] is the wheel's key again**: tap = your last pick (a picked power move as a tap of its key), hold = the wheel. ] no longer works a picked ability as its key, and Sneak + double ] is gone.
+- **Where a pick went**: picking on the wheel says it in one line ("Left Control: Sit"); unbound, it says to bind Wheel pick in Controls. Replaces the Sneak + double ] reminders. Wheel hints and the Class ability's text name the new key.
+- **Prompted ]**: while the "]: Takedowns" hint is up (the Takedowns window's own key unbound), any press of ] or Wheel pick, tap or hold, opens the Takedowns window straight away, and a second press closes it. No wheel, no last pick, and a picked power move gives way too. The window opened this way doesn't change the wheel: your last pick and the slice it opens on stay the same.
+- **Sprint off Left Ctrl**: once per install the game's sprint key moves from Left Ctrl to Right Ctrl (KeyConflicts v21); a double tap of W sprints as ever. Surge, faster climbing, freerun runs, ladder speed, the Rig's flight boost and the shield moves that read sprint now work whenever you're running (new `client/Running`: sprint key held, sprinting, or W held after a double tap).
+- New `client/WheelPrompts`: any later prompt that names ] for a wheel option registers there. `MeditateClient` rewritten (Wheel pick key, ] tap/hold only); `ActionWheelScreen#told`.
+- Built and compiled; not played.
