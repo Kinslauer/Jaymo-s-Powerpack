@@ -482,12 +482,18 @@ public final class Hits {
 			return -1;
 		}
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-			CustomData data = player.getInventory().getItem(i).get(DataComponents.CUSTOM_DATA);
+			ItemStack stack = player.getInventory().getItem(i);
+			CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 			if (data != null) {
 				var tag = data.copyTag();
 				if (of.equals(tag.getStringOr(KEEPSAKE_OF, "")) || of.equals(tag.getStringOr(HEAD_OF, ""))) {
 					return i;
 				}
+			}
+			// (a head drawn as they looked keeps whose it is in its profile, set down as a block and taken up again too)
+			var profile = stack.get(DataComponents.PROFILE);
+			if (profile != null && of.equals(String.valueOf(profile.partialProfile().id()))) {
+				return i;
 			}
 		}
 		return -1;
