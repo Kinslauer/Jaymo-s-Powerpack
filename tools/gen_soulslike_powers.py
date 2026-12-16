@@ -41,12 +41,18 @@ MATERIALS = (
     ("moonstone_shovel", "moonstone_shovel", "handheld"), ("moonstone_pickaxe", "moonstone_pickaxe", "handheld"),
     ("moonstone_axe", "moonstone_axe", "handheld"), ("moonstone_hoe", "moonstone_hoe", "handheld"),
 )
+# the weapons: (their id, ours). Their Blockbench models are copied, their skins go under textures/item/soulslike/.
+WEAPONS = (("bluemoon_shortsword", "bluemoon_shortsword"), ("bluemoon_greatsword", "bluemoon_greatsword"),
+           ("moonlight_shortsword", "lunar_shortsword"), ("moonlight_greatsword", "lunar_greatsword"),
+           ("pure_moonlight_greatsword", "pure_moonlight_greatsword"))
+# a weapon's look once it's full of essence (the jaymospowers:soul_charged component): ours, their model for it
+CHARGED = {"bluemoon_greatsword": "bluemoon_greatsword_charged"}
 # their names as Andy renamed them (NAMES, Dec 15) or as we call them; the rest keep theirs
 NAMES = {"sovereign_soul_red": "Sovereign Soul", "sovereign_soul_dark": "Sovereign Soul", "sovereign_soul_void": "Sovereign Soul",
          "sovereign_soul_rose": "Sovereign Soul", "sovereign_soul_purple": "Sovereign Soul", "sovereign_soul_white": "Sovereign Soul",
          "sovereign_soul_day_stalker": "Sovereign Soul", "sovereign_soul_night_prowler": "Sovereign Soul",
          "heartstone": "Heartstone", "starforge_shard": "Starforge Shard", "moonstone_compass": "Moonstone Compass",
-         "verglas_block": "Verglas Block"}
+         "verglas_block": "Verglas Block", "lunar_shortsword": "Lunar Shortsword", "lunar_greatsword": "Lunar Greatsword"}
 # words in their lore that name things we renamed
 RENAMED_WORDS = (("Arkenstone", "Heartstone"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
                  ("Twinkling Titanite", "Starforge Shard"))
@@ -57,6 +63,9 @@ OWN_LINES = {
     "message.jaymospowers.moonstone_compass.found": "The needle settles: %s blocks away",
     "message.jaymospowers.moonstone_compass.none": "The needle wavers: nothing it seeks lies near",
     "tooltip.jaymospowers.blood_vial.hint": "Drink to heal; the empty vial is kept",
+    "tooltip.jaymospowers.soulslike.moonlight_swing": "Swing: looses a small blade of moonlight (%s mana)",
+    "tooltip.jaymospowers.soulslike.moonlight_charge": "Hold, then let go: looses %s great blade(s) of moonlight (%s mana)",
+    "tooltip.jaymospowers.soulslike.essence": "Essence: %s of %s (strike to gather it; the great blade needs it full)",
 }
 
 
@@ -148,7 +157,7 @@ def lang(a):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             ours = json.load(f)
-    pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")]
+    pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")] + list(WEAPONS)
     for t, o in pairs:
         ours["item.%s.%s" % (NS, o)] = NAMES.get(o) or rename(theirs["item.%s.%s" % (OLD, t)])
         n = 1
@@ -181,7 +190,7 @@ def tag(path, add):
         f.write(text)
 
 
-def ours(*ids):
+def ours_ids(*ids):
     return ["%s:%s" % (NS, i) for i in ids]
 
 
@@ -196,7 +205,7 @@ BOSS_DROPS = {
     "decaying_king": ("sovereign_soul_red", "withered_demon_heart"),
     "chaos_monarch": ("sovereign_soul_void", "minecraft:netherite_upgrade_smithing_template", "recipe_page"),
     "day_stalker": ("sovereign_soul_day_stalker",),
-    "fallen_icon": ("sovereign_soul_white", "essence_of_luminescence", "moonstone"),
+    "fallen_icon": ("sovereign_soul_white", "essence_of_luminescence", "moonstone", "lunar_greatsword"),
     "night_prowler": ("sovereign_soul_night_prowler",),
     "returning_knight": ("sovereign_soul_rose", "heartstone", "soul_ingot"),
     "frenzied_shade": ("sovereign_soul_dark", "essence_of_eventide"),
@@ -263,19 +272,58 @@ def recipes():
     shapeless("crimson_obsidian", [NS + ":crimson_ingot", "minecraft:obsidian"], crimson, needs=(crimson,))
 
 
+def model3d(a, theirs, ours):
+    """Copies their Blockbench model `theirs` as ours, its skins under textures/item/soulslike/ (cut to 32 shades)."""
+    with open(os.path.join(a, "models", "item", theirs + ".json"), encoding="utf-8") as f:
+        model = json.load(f)
+    for k in ("credit", "overrides", "groups"):
+        model.pop(k, None)
+    textures = {}
+    for key, ref in model.get("textures", {}).items():
+        name = ref.split("/")[-1]
+        textures[key] = "%s:item/soulslike/%s" % (NS, name)
+        if not os.path.exists(os.path.join(ASSETS, "textures", "item", "soulslike", name + ".png")):
+            icon(a, name, os.path.join("soulslike", name))
+    model["textures"] = textures
+    write(os.path.join(ASSETS, "models", "item", ours + ".json"), model)
+
+
+def weapons(a):
+    for theirs, ours in WEAPONS:
+        model3d(a, theirs, ours)
+        plain = {"type": "minecraft:model", "model": "%s:item/%s" % (NS, ours)}
+        if ours in CHARGED:
+            model3d(a, CHARGED[ours], ours + "_charged")
+            plain = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":soul_charged",
+                     "on_true": {"type": "minecraft:model", "model": "%s:item/%s_charged" % (NS, ours)}, "on_false": plain}
+        write(os.path.join(ASSETS, "items", ours + ".json"), {"model": plain})
+    m = NS + ":moonstone"
+    shaped("bluemoon_shortsword", (" # ", " # ", " X "), {"#": m, "X": "#c:rods/wooden"}, NS + ":bluemoon_shortsword", category="equipment")
+    shaped("bluemoon_greatsword", (" # ", "###", "#X#"), {"#": m, "X": "#c:rods/wooden"}, NS + ":bluemoon_greatsword", category="equipment")
+    for base, result in (("bluemoon_shortsword", "lunar_shortsword"), ("bluemoon_greatsword", "lunar_greatsword")):
+        recipe(result, {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+                        "base": NS + ":" + base, "addition": "#%s:sovereign_souls" % NS, "result": {"id": NS + ":" + result}}, ())
+    write(os.path.join(DATA, NS, "tags", "item", "upgradable_moonlight_swords.json"), {"values": ours_ids("lunar_greatsword", "lunar_shortsword")})
+    recipe("pure_moonlight_greatsword", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+                                         "base": "#%s:upgradable_moonlight_swords" % NS, "addition": NS + ":essence_of_luminescence",
+                                         "result": {"id": NS + ":pure_moonlight_greatsword"}}, ())
+    vt = os.path.join(DATA, "minecraft", "tags", "item")
+    tag(os.path.join(vt, "swords.json"), ours_ids(*(o for _, o in WEAPONS)))
+
+
 def data():
     t = os.path.join(DATA, NS, "tags")
-    write(os.path.join(t, "item", "moonstone_tool_materials.json"), {"values": ours("moonstone", "verglas")})
-    write(os.path.join(t, "item", "sovereign_souls.json"), {"values": ours(*("sovereign_soul_" + s for s in SOULS))})
-    write(os.path.join(t, "item", "demon_hearts.json"), {"values": ours("demon_heart")})
+    write(os.path.join(t, "item", "moonstone_tool_materials.json"), {"values": ours_ids("moonstone", "verglas")})
+    write(os.path.join(t, "item", "sovereign_souls.json"), {"values": ours_ids(*("sovereign_soul_" + s for s in SOULS))})
+    write(os.path.join(t, "item", "demon_hearts.json"), {"values": ours_ids("demon_heart")})
     # the Moonstone Compass seeks the old mod's boss places: the Champion's Graves, or in the Nether the Decaying Kingdom
     write(os.path.join(t, "worldgen", "structure", "moonstone_compass", "overworld.json"), {"values": [kingdoms("champions_graves")]})
     write(os.path.join(t, "worldgen", "structure", "moonstone_compass", "nether.json"), {"values": [kingdoms("decaying_kingdom")]})
     vt = os.path.join(DATA, "minecraft", "tags")
     for tool in ("pickaxe", "axe", "shovel", "hoe"):
-        tag(os.path.join(vt, "item", tool + "s.json"), ours("moonstone_" + tool))
-    tag(os.path.join(vt, "block", "mineable", "pickaxe.json"), ours("verglas_block"))
-    tag(os.path.join(vt, "block", "needs_iron_tool.json"), ours("verglas_block"))
+        tag(os.path.join(vt, "item", tool + "s.json"), ours_ids("moonstone_" + tool))
+    tag(os.path.join(vt, "block", "mineable", "pickaxe.json"), ours_ids("verglas_block"))
+    tag(os.path.join(vt, "block", "needs_iron_tool.json"), ours_ids("verglas_block"))
     # Kingdoms' bosses and monsters drop what their tags hold, and its altars take what their summons tags hold
     k = os.path.join(DATA, "jaymoskingdoms", "tags", "item")
     for boss, drops in BOSS_DROPS.items():
@@ -295,6 +343,7 @@ def main(argv):
     materials(a)
     lang(a)
     data()
+    weapons(a)
     print("wrote Soulslike Weaponry's Powers files")
     return 0
 

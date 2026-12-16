@@ -88,6 +88,7 @@ public final class SoulsClient {
 		EntityRenderers.register(Souls.FRENZIED_SHADE, ShadeRenderer::new);
 		EntityRenderers.register(Souls.MOONLIGHT, ctx -> new MoonlightRenderer(ctx, "moonlight"));
 		EntityRenderers.register(Souls.MOONLIGHT_WAVE, ctx -> new MoonlightRenderer(ctx, "moonlight_wave"));
+		EntityRenderers.register(Souls.MOONLIGHT_SMALL, ctx -> new MoonlightRenderer(ctx, "moonlight_small"));
 		EntityRenderers.register(Souls.RETURNING_KNIGHT, ctx -> new InhabitantRenderer<ReturningKnight>(ctx, "returning_knight", 1.0F, 1.5F, null));
 		EntityRenderers.register(Souls.REMNANT, ctx -> new BodyRenderer<Remnant>(ctx, "remnant", true));
 		EntityRenderers.register(Souls.DARK_SORCERER, ctx -> new BodyRenderer<DarkSorcerer>(ctx, "dark_sorcerer", false));

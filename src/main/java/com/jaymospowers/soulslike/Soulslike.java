@@ -117,6 +117,7 @@ public final class Soulslike {
 		GLASS_VIAL = item("glass_vial", Item::new, Function.identity());
 		BLOOD_VIAL = item("blood_vial", BloodVial::new, p -> p.stacksTo(VIAL_STACK));
 		RECIPE_PAGE = item("recipe_page", SoulsLore::new, p -> p.rarity(Rarity.UNCOMMON).fireResistant());
+		SoulsArms.init();
 
 		ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, JaymosPowers.id("soulslike"));
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, tab, FabricCreativeModeTab.builder()
