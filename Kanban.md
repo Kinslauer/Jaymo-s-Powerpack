@@ -19,6 +19,7 @@ kanban-plugin: board
 ## Being built
 
 - [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · ☁️ Cloud · claimed
+- [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · ☁️ Cloud · claimed
 
 
 ## In review
@@ -31,7 +32,6 @@ kanban-plugin: board
 
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · for any · blocked
 
 
 ## Done
