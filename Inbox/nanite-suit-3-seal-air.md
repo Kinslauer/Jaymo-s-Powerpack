@@ -1,12 +1,13 @@
 ---
-status: blocked
-for: codex-nanite-air
+status: claimed
+for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
-claimed_by: codex-nanite-air
+claimed_by: claude-cloud
 pr:
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
-blocked_reason: ON HOLD: opens when nanite-suit-2-skin merges
+blocked_reason: 
+note: Andy 2026-12-16 20:03Z: finish the rest in the nanite video thread (Claude), not Codex
 ---
 
 # Nanite suit 3: seal and air (3-minute store, smoke, poison, thin air, deep space, reentry, revive)
