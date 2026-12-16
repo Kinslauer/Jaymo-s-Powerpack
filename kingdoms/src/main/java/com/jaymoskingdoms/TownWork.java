@@ -464,7 +464,8 @@ final class TownWork {
 			note(m.in(), m.out());
 			for (int left = m.m() * times; left > 0;) {
 				int n = Math.min(left, m.out().getDefaultMaxStackSize());
-				put(stores, new ItemStack(m.out(), n));
+				// (a stone tool goes in as Jaymo's Powers' Tinkers one, Crude)
+				put(stores, Crude.crude(m.out()) ? Crude.stack(m.out()) : new ItemStack(m.out(), n));
 				left -= n;
 			}
 			return true;

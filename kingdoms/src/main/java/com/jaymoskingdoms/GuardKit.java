@@ -1373,7 +1373,7 @@ public final class GuardKit {
 			return own;
 		}
 		Item[] stone = {Items.STONE_SWORD, Items.STONE_SPEAR, Items.STONE_AXE};
-		return new ItemStack(stone[kind(given)]);
+		return Crude.stack(stone[kind(given)]);
 	}
 
 	/** Whether {@code c}'s guard is one of the levy who carry a scythe: militia of a village or a realm that isn't iron-rich, {@link #LEVY_SCYTHE} of them. */

@@ -244,7 +244,13 @@ public final class Arsenal {
 
 	/** The family {@code stack} belongs to, or null if it isn't one of the catalogue's. */
 	public static @Nullable Arm armOf(ItemStack stack) {
-		return stack.isEmpty() ? null : Arm.FAMILY_OF.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+		return stack.isEmpty() ? null : Arm.FAMILY_OF.get(BuiltInRegistries.ITEM.getKey(game(stack)).toString());
+	}
+
+	/** {@code stack}'s item, or for a Tinkers tool that's a stone or wooden one now, the game's one it stands for ({@link Crude}). */
+	private static Item game(ItemStack stack) {
+		Item crude = Crude.vanilla(stack);
+		return crude != null ? crude : stack.getItem();
 	}
 
 	/** The metal of a catalogue weapon (steel by its mark), or null. */
@@ -256,7 +262,7 @@ public final class Arsenal {
 		if (SteelRealms.steelBlade(stack)) {
 			return Metal.STEEL;
 		}
-		String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+		String id = BuiltInRegistries.ITEM.getKey(game(stack)).toString();
 		for (Map.Entry<Metal, String> e : arm.ids.entrySet()) {
 			if (e.getValue().equals(id)) {
 				return e.getKey();
@@ -629,7 +635,8 @@ public final class Arsenal {
 			return ItemStack.EMPTY;
 		}
 		Item item = BuiltInRegistries.ITEM.getOptional(key).orElse(null);
-		return item == null ? ItemStack.EMPTY : new ItemStack(item);
+		// (a stone or wooden one is Jaymo's Powers' Tinkers one, Crude)
+		return item == null ? ItemStack.EMPTY : Crude.stack(item);
 	}
 
 	/** A number fixed by who {@code mob} is and {@code salt}. */

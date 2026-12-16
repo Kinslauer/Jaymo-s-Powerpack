@@ -67,7 +67,7 @@ public class OldBonesBlock extends Block {
 			return InteractionResult.PASS;
 		}
 		if (level instanceof ServerLevel server) {
-			ItemStack blade = new ItemStack(this == CorpseEaters.FALLEN_WARRIOR ? Items.IRON_SWORD : Items.STONE_SWORD);
+			ItemStack blade = com.jaymoskingdoms.Crude.stack(this == CorpseEaters.FALLEN_WARRIOR ? Items.IRON_SWORD : Items.STONE_SWORD);
 			float worn = WORN_LEAST + server.getRandom().nextFloat() * (WORN_MOST - WORN_LEAST);
 			blade.setDamageValue((int) (blade.getMaxDamage() * worn));
 			if (!player.getInventory().add(blade)) {

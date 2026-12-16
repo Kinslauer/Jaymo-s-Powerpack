@@ -49,6 +49,10 @@ public class WeaponPartItem extends Item {
 			return null;
 		}
 		Item item = part.kind.in(metal(head));
+		if (item != null && CrudeTools.vanilla(item)) {
+			// (the knapped spear tip goes together into the Tinkers javelin, not the game's stone spear)
+			return CrudeTools.make(item, null);
+		}
 		return item == null ? null : new ItemStack(item, part.kind.count());
 	}
 

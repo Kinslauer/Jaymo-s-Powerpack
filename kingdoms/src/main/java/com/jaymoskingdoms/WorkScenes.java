@@ -1096,7 +1096,7 @@ final class WorkScenes {
 	private static void hold(Villager v, Scene s, EquipmentSlot slot, @Nullable Item item) {
 		boolean main = slot == EquipmentSlot.MAINHAND;
 		Item had = main ? s.main : s.off;
-		if (had != null && v.getItemBySlot(slot).is(had)) {
+		if (had != null && Crude.is(v.getItemBySlot(slot), had)) {
 			v.setItemSlot(slot, ItemStack.EMPTY);
 		}
 		Item put = null;
