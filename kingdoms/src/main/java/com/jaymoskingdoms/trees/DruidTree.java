@@ -9,6 +9,7 @@ import com.jaymoskingdoms.GreenArts;
 import com.jaymoskingdoms.SizeArts;
 import com.jaymoskingdoms.Spores;
 import com.jaymoskingdoms.WildShapes;
+import com.jaymoskingdoms.WoodWalk;
 import java.util.List;
 import java.util.Set;
 
@@ -44,6 +45,7 @@ final class DruidTree {
 		// tree doesn't hold far more than a Druid can buy
 		ClassTrees.add(GreenArts.GREEN, druid, 1, 1, 3, 1, 0, List.of(), List.of());
 		ClassTrees.add(GreenArts.BLOOM, druid, 1, 1, 8, 3, 0, List.of(GreenArts.GREEN), List.of());
+		ClassTrees.add(WoodWalk.KEY, druid, 1, 1, 12, 5, 0, List.of(GreenArts.GREEN), List.of());
 		ClassTrees.add(SizeArts.SIZES, druid, 3, 1, 5, 2, 4, List.of(), List.of());
 		ClassTrees.add(SizeArts.RAY, druid, 1, 1, 12, 4, 4, List.of(SizeArts.SIZES), List.of());
 	}

@@ -659,6 +659,7 @@ public final class GravityPower implements Power {
 	}
 
 	private static void cool(ServerPlayer player, int ability, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		player.setAttached(COOLDOWNS, cooldowns(player).with(ability, player.level().getGameTime() + ticks));
 	}
 
@@ -1902,6 +1903,11 @@ public final class GravityPower implements Power {
 		player.level().playSound(null, at.x, at.y, at.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.5F, 1.8F);
 		// it goes off in a swelling bubble that shoves the ground up around it
 		GravityShockwave.start(player.level(), at, player);
+	}
+
+	/** (Abilities in strings) Whether Lift holds a living creature just now (B then yanks or slams it). */
+	public static boolean lifting(ServerPlayer player) {
+		return liftedCreature(player, state(player)) != null;
 	}
 
 	/** What Lift holds, if it's a living creature (not a chunk, an item, a cart or a corpse), or null. */

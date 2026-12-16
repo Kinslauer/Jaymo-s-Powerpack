@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "jaymoskingdoms:block/starlight/muddy_banyin_roots_top",
+    "side": "jaymoskingdoms:block/starlight/muddy_banyin_roots_side"
+  }
+}

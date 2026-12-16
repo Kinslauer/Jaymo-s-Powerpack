@@ -90,6 +90,7 @@ public final class ArtKeys {
 		SoulArts.register();
 		ClawArts.register();
 		GreenArts.register();
+		WoodWalk.register();
 		VineArts.register();
 		SizeArts.register();
 		SunArts.register();
@@ -118,8 +119,13 @@ public final class ArtKeys {
 				// (a vampire's claw moves are on the skill bar: nothing answers here)
 			}
 			case WILD -> {
-				if (Druids.shaped(player) || SizeArts.size(player) != SizeArts.NATURAL) {
+				if (gesture == Gesture.HOLD && WoodWalk.active(player)) {
+					WoodWalk.cast(player);
+				} else if (Druids.shaped(player) || SizeArts.size(player) != SizeArts.NATURAL) {
 					SizeArts.key(player, gesture);
+				} else if (gesture == Gesture.HOLD && press.sprint && Classes.is(player, Classes.PlayerClass.DRUID)
+					&& (player.isCreative() || WildShapes.has(player, WoodWalk.KEY))) {
+					WoodWalk.cast(player);
 				} else {
 					GreenArts.key(player, gesture);
 				}

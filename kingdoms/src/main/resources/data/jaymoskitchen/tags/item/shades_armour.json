@@ -1,0 +1,37 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:surcoat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:torn_surcoat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tabard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:giornea",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kaftan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:monks_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:torn_cloak",
+			"required": false
+		}
+	]
+}

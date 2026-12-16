@@ -1,0 +1,7 @@
+{
+  "parent": "jaymospowers:item/bluemoon_greatsword",
+  "textures": {
+    "0": "jaymospowers:item/soulslike/bluemoon_greatsword_charged",
+    "particle": "jaymospowers:item/soulslike/bluemoon_greatsword_charged"
+  }
+}

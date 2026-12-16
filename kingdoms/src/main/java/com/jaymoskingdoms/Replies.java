@@ -214,7 +214,7 @@ public final class Replies {
 
 	/** How {@code who} words it to {@code player}: cold to one they're wary of or dislike, else by their personality. */
 	static String tone(ServerPlayer player, LivingEntity who) {
-		return cold(player, who) ? "cold" : RefusalHints.tone(who);
+		return Conversations.coldReply(player, who, cold(player, who)) ? "cold" : RefusalHints.tone(who);
 	}
 
 	private static boolean cold(ServerPlayer player, LivingEntity who) {

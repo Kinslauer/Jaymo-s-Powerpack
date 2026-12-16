@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ii",
+    "S/",
+    "/ "
+  ],
+  "key": {
+    "/": "#c:rods/wooden",
+    "S": "#jaymospowers:sovereign_souls",
+    "i": "jaymospowers:soul_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:soul_reaper",
+    "count": 1
+  }
+}

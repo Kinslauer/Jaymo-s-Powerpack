@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "items": "#jaymoskingdoms:boss_drops/returning_knight",
+          "expand": false
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:entities/returning_knight"
+}

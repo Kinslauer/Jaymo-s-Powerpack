@@ -17,5 +17,7 @@ abstract class ArmedAvatarRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$armedState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		ArmedPose.extract(entity, state, partialTicks);
+		// the Within editor's figure holds the weapon it demonstrates
+		com.jaymospowers.client.combat.WithinFigure.extract(entity, state);
 	}
 }

@@ -53,7 +53,7 @@ import net.minecraft.world.phys.Vec3;
  * Andy: "expand on emberborn, with a left click hold ability, and synergies merging smoke power into fire somehow".
  * Andy (2026-11-29): "frostborn's starter beam should instead be the heritage unlock ... not it's own left click ability
  * anymore. same with emberborn, it should instead work into their combo rotation". Every Emberborn has it
- * from the start (Andy, 2026-11-30: "Free for Emberborn"), as a bare-handed blow of Combo Clash's string ({@code compat.BloodClash}, {@link #blow}): as the blow lands, flame gushes from the palm in a short cone ({@link #START_REACH}
+ * from the start (Andy, 2026-11-30: "Free for Emberborn"), as a bare-handed blow of the string ({@code compat.BloodClash}, {@link #blow}): as the blow lands, flame gushes from the palm in a short cone ({@link #START_REACH}
  * blocks, reaching {@link #FULL_REACH} over the first second). What it touches is set alight ({@link Flames}) and
  * takes a little fire damage every half second; it lights campfires, candles and TNT and melts snow and ice it meets.
  * (0.15.65, was never a block fire) Every {@link #FIRE_EVERY} ticks it starts a fire where it plays (on the block it
@@ -239,7 +239,7 @@ public final class EmberKindle {
 
 	/**
 	 * The flame gushes as one blow of {@code player}'s string, for {@code ticks}. It burns at
-	 * once, before the blow itself lands (Combo Clash's blow ignores the wait between hits; the flame doesn't).
+	 * once, before the blow itself lands (the string's blow ignores the wait between hits; the flame doesn't).
 	 */
 	public static void blow(ServerPlayer player, int ticks) {
 		if (!usable(player)) {
@@ -317,6 +317,27 @@ public final class EmberKindle {
 		return ember(player) && player.isAlive() && !player.isSpectator() && player.getMainHandItem().isEmpty()
 			&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)
 			&& (player.getAbilities().instabuild || player.getFoodData().getFoodLevel() > MIN_FOOD);
+	}
+
+	/**
+	 * (Abilities in strings) The palm's gathered heat loosed from a string's place: as lobbed shells ({@code shells}), else a
+	 * fireball. Only at full heat; true if it went.
+	 */
+	public static boolean loose(ServerPlayer player, boolean shells) {
+		Live live = LIVE.get(player.getUUID());
+		if (live == null || live.heat < 1.0F || !usable(player)) {
+			return false;
+		}
+		if (shells) {
+			EmberShells.lob(player, palm(player));
+		} else if (EmberFireball.throwFrom(player, palm(player))) {
+			EmberHeat.cast(player);
+		} else {
+			return false;
+		}
+		live.heat = 0.0F;
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
+		return true;
 	}
 
 	/** The flame goes out; let go at full heat ({@code release}), the heat is thrown as a fireball. */

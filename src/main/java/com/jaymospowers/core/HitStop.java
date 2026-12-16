@@ -36,8 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * question 5), so a plain sword's blow lands with a beat too.</li>
  * <li>Anything else asks for it with {@link #hit} (the Rig's punches and its dash).</li>
  * </ul>
- * One hold per blow (docs/LookAndFeel-Plan.md f3): a blow Combo Clash lands (combat mode) is held by Combo Clash alone,
- * so nothing here.
+ * One hold per blow (docs/LookAndFeel-Plan.md f3): a blow of the string (combat mode) is held by the string's own feel
+ * ({@code combat.Fighting#clashFeel}), so nothing here.
  * A struck player keeps their own movement (it is theirs to run); they still see the hold.
  */
 public final class HitStop {
@@ -85,7 +85,7 @@ public final class HitStop {
 	private static void afterDamage(LivingEntity victim, DamageSource source, float base, float taken, boolean blocked) {
 		if (blocked || taken <= 0.0F || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
 			|| !(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker || attacker == victim
-			|| com.jaymospowers.compat.ComboClashCompat.landingOn(victim)) {
+			|| com.jaymospowers.combat.Fighting.landingOn(victim)) {
 			return;
 		}
 		boolean heavy = taken >= HEAVY_DAMAGE && attacker.getAttributeValue(Attributes.ATTACK_SPEED) <= HEAVY_SPEED;
@@ -106,6 +106,11 @@ public final class HitStop {
 		for (ServerPlayer player : PlayerLookup.around(level, target.position(), RANGE)) {
 			ServerPlayNetworking.send(player, stop);
 		}
+	}
+
+	/** Lets {@code target} go at once, its held knockback dropped (a ragdoll thrown limp would stop in the air). */
+	public static void release(LivingEntity target) {
+		HELD.remove(target);
 	}
 
 	/** End of each tick: held mobs stay put (whatever knockback came this tick is kept for them), and are let go on time. */

@@ -1,0 +1,196 @@
+{
+  "title": "The Last Posset",
+  "arc": "The Herbwife",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_fever_house:broke",
+      "alive:sib_yarrow",
+      "since:the_fever_house>=6"
+    ],
+    "letter": {
+      "from": "{char:sib_yarrow}",
+      "seal": "Tied with yarrow again, the stalks fresh",
+      "hand": "The sharp small hand, larger than before, as if she were angry with the pen",
+      "days": [2, 4],
+      "lines": [
+        "The examiner is sick. The one who wrote my name down for the water. His own physician has bled him white and he's worse, and he has sent a boy to ask for me.",
+        "I've been sitting with the letter all morning. I know what I'm going to do. I want somebody to walk me there so I can't change my mind halfway.",
+        "Come to my door."
+      ]
+    }
+  },
+  "cast": {
+    "herbwife": {
+      "character": "sib_yarrow",
+      "body": "villager",
+      "job": "farmer",
+      "female": true,
+      "at": "door"
+    },
+    "examiner": {
+      "name": ["Examiner Thorne", "Examiner Gaunt", "Examiner Pryor"],
+      "body": "villager",
+      "job": "cleric",
+      "female": false,
+      "at": "sickroom"
+    }
+  },
+  "places": {
+    "door": {
+      "at": "near",
+      "from": "home",
+      "dist": [20, 50],
+      "name": "the herbwife's door"
+    },
+    "sickroom": {
+      "at": "town",
+      "name": "the examiner's house"
+    }
+  },
+  "first": "to_door",
+  "steps": {
+    "to_door": {
+      "do": "go",
+      "to": "door",
+      "goal": "Go to {place:door}",
+      "journal": "The examiner who wrote {char:sib_yarrow} down for the water is sick and has asked for her. She wants someone to walk her there so she can't turn back.",
+      "then": "door"
+    },
+    "door": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": [
+        "I've packed the bag twice and unpacked it once. That's where I am.",
+        "He wrote my name on a paper for the pond. I could let him lie. Nobody would blame me. Half of them would cheer."
+      ],
+      "replies": [
+        {
+          "say": "Go. You'd go for anyone.",
+          "i_say": "You'd go for anyone. Go for him.",
+          "then": "walk",
+          "journal": "I told {char:sib_yarrow} to go to the examiner. She picked up the bag."
+        },
+        {
+          "say": "Let him lie. He earned it.",
+          "i_say": "Let him lie. He'd have drowned you.",
+          "against": ["mercy"],
+          "then": "walk_alone",
+          "journal": "I told {char:sib_yarrow} to let the examiner lie. She picked up the bag anyway and went past me."
+        }
+      ]
+    },
+    "walk_alone": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": "He would have. I'm not him. That's the whole of it. Walk with me or don't.",
+      "replies": [
+        {
+          "say": "I'll walk with you.",
+          "i_say": "All right. I'll walk with you.",
+          "then": "walk"
+        }
+      ]
+    },
+    "walk": {
+      "do": "escort",
+      "who": "herbwife",
+      "to": "sickroom",
+      "goal": "Walk {char:sib_yarrow} to {place:sickroom}",
+      "then": "sickroom"
+    },
+    "sickroom": {
+      "do": "talk",
+      "who": "examiner",
+      "goal": "Speak with {examiner}",
+      "say": [
+        "{shake}You came.{/shake} I didn't think. I didn't think you would.",
+        "I've thought about that paper every night since. I want it said that I was sorry for it. Before. While I can."
+      ],
+      "replies": [
+        {
+          "say": "She's here to help you.",
+          "i_say": "She's not here to hear that. She's here to help you. Let her.",
+          "then": "dosing"
+        }
+      ]
+    },
+    "dosing": {
+      "do": "wait",
+      "days": [2, 3],
+      "wake": "letter",
+      "letter": {
+        "from": "{char:sib_yarrow}",
+        "lines": [
+          "He'll live. He cried on the second night and asked me to forgive him. I told him I'd think about it when he could stand up.",
+          "He stood up this morning. I'm still thinking. Come and fetch me, I'm tired and I'd like to be walked home."
+        ]
+      },
+      "then": "fetch"
+    },
+    "fetch": {
+      "do": "go",
+      "to": "sickroom",
+      "goal": "Fetch {char:sib_yarrow} from {place:sickroom}",
+      "then": {"?fits:sib_yarrow": "ask", "?": "goodbye"}
+    },
+    "ask": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": [
+        "Forty years at one hearth. They came for it once, and they'd come again the next time a well goes bad. I'm tired of waiting for the next time.",
+        "You go about. People get cut, and catch fevers, and eat the wrong mushroom. You could use somebody who knows what to do about it, and doesn't mind saying so."
+      ],
+      "replies": [
+        {
+          "say": "Come with me.",
+          "i_say": "Come with me. Bring the bag.",
+          "then": "end:walks_with_you"
+        },
+        {
+          "say": "Your hearth needs you.",
+          "i_say": "This town needs you more than I do, whatever they say.",
+          "then": "end:home"
+        }
+      ]
+    },
+    "goodbye": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": "Home, then. There'll be somebody at my door with a cough by morning. There always is.",
+      "replies": [
+        {
+          "say": "There always will be.",
+          "i_say": "There always will be. Good night.",
+          "then": "end:home"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "walks_with_you": {
+      "karma": {"light": 3},
+      "text": "I walked {char:sib_yarrow} to the sick examiner who had written her name down for the water, and she brought him through. Then she packed her bag for good and came with me.",
+      "joins": {"?fits:sib_yarrow": "herbwife", "?": ""},
+      "reward": {"coins": 4, "reputation": 4},
+      "marks": ["sib_examiner_saved", "sib_joined"],
+      "town": [
+        "The herbwife's gone off travelling, at her age. Left her receipt book with the examiner, of all people. He's copying it out."
+      ]
+    },
+    "home": {
+      "karma": {"light": 3},
+      "text": "I walked {char:sib_yarrow} to the sick examiner who had written her name down for the water, and she brought him through. Then I walked her home.",
+      "reward": {"coins": 4, "items": ["minecraft:honey_bottle*2"], "reputation": 4},
+      "marks": ["sib_examiner_saved"],
+      "town": [
+        "The examiner goes to the herbwife's door every market day now with a basket. She never thanks him. He never stops."
+      ]
+    }
+  }
+}

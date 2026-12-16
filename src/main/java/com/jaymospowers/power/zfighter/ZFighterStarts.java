@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.backpack.Backpack;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.wounds.MedicineItems;
 import com.jaymospowers.power.zfighter.breath.Breath;
@@ -135,6 +136,16 @@ public final class ZFighterStarts {
 	static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> FORBIDDEN_CASTLE = ResourceKey.create(Registries.STRUCTURE,
 		net.minecraft.resources.Identifier.fromNamespaceAndPath("incendium", "forbidden_castle"));
 	/**
+	 * (Andy 2026-12-15: "the start in the nether with the demon master should be at the decaying kingdom") Kingdoms'
+	 * Decaying Kingdom (its one piece is the hall): how many rings of its spacing round spawn are looked at (its spacing is
+	 * 60 chunks) and the Nether height its biome is read at (its fixed start height).
+	 */
+	static final int KINGDOM_RINGS = 3, KINGDOM_Y = 33;
+	static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> DECAYING_KINGDOM = ResourceKey.create(Registries.STRUCTURE,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "decaying_kingdom"));
+	/** The trials start's gear: bread, bandages and healing potions. */
+	static final int TRIAL_BREAD = 12, TRIAL_BANDAGES = 4, TRIAL_HEALING = 3;
+	/**
 	 * (Tiv: every player's start their own) A Verdant village someone else started in is looked past this many times, each
 	 * from this much further off (blocks); a demon hall someone else started in, for a new one this far off (blocks, each try).
 	 */
@@ -227,6 +238,25 @@ public final class ZFighterStarts {
 		player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
 	}
 
+	/**
+	 * (Andy 2026-12-15) The demon master's trials start: "adequate gear", iron and no better. Iron armour, a shield, bread,
+	 * bandages and three healing potions; the weapon they pick from him ({@code ZFighterDemonHome.offerWeapon}).
+	 */
+	private static void trialGear(ServerPlayer player) {
+		wear(player, new ItemStack(Items.IRON_HELMET), EquipmentSlot.HEAD);
+		wear(player, new ItemStack(Items.IRON_CHESTPLATE), EquipmentSlot.CHEST);
+		wear(player, new ItemStack(Items.IRON_LEGGINGS), EquipmentSlot.LEGS);
+		wear(player, new ItemStack(Items.IRON_BOOTS), EquipmentSlot.FEET);
+		wear(player, new ItemStack(Items.SHIELD), EquipmentSlot.OFFHAND);
+		give(player, new ItemStack(Items.BREAD, TRIAL_BREAD));
+		if (MedicineItems.LINEN_BANDAGE != null) {
+			give(player, new ItemStack(MedicineItems.LINEN_BANDAGE, TRIAL_BANDAGES));
+		}
+		for (int i = 0; i < TRIAL_HEALING; i++) {
+			give(player, PotionContents.createItemStack(Items.POTION, Potions.HEALING));
+		}
+	}
+
 	/** Puts {@code stack} on in {@code slot} if that slot is free; into the pack if not. */
 	private static void wear(ServerPlayer player, ItemStack stack, EquipmentSlot slot) {
 		if (player.getItemBySlot(slot).isEmpty()) {
@@ -306,7 +336,7 @@ public final class ZFighterStarts {
 		// (wave 6, q5) the wreck and its crater come with the fall, in the opening once they begin (ZFighterMoonStart); they lie
 		// at the crater's edge, on the far side from the fall
 		put(player, moon, ZFighterMoonStart.landed(player, moon, spot, random));
-		give(player, new ItemStack(Items.STONE_PICKAXE));
+		give(player, com.jaymospowers.tinkering.CrudeTools.make(Items.STONE_PICKAXE, player));
 		give(player, new ItemStack(Items.TORCH, MOON_TORCHES));
 		give(player, podLog());
 		// (q7) and a lantern to read the log by
@@ -472,7 +502,7 @@ public final class ZFighterStarts {
 		// (wave 6, q14) the compass is given at her door, in the opening once they begin (ZFighterVerdantStart)
 		ZFighterVerdantStart.landed(player, BlockPos.containing(gate));
 		give(player, new ItemStack(Items.WHEAT_SEEDS, VERDANT_SEEDS));
-		give(player, new ItemStack(Items.WOODEN_HOE));
+		give(player, com.jaymospowers.tinkering.CrudeTools.make(Items.WOODEN_HOE, player));
 		if (MedicineItems.LINEN_BANDAGE != null) {
 			give(player, new ItemStack(MedicineItems.LINEN_BANDAGE, VERDANT_BANDAGES));
 		}
@@ -500,7 +530,7 @@ public final class ZFighterStarts {
 		put(player, rustfall, feet);
 		// (wave 6, q19) the hunt begins as the escape's opening ends, once they begin (ZFighterRustfallStart)
 		ZFighterRustfallStart.landed(player, feet.north(2), pad);
-		give(player, new ItemStack(Items.STONE_PICKAXE));
+		give(player, com.jaymospowers.tinkering.CrudeTools.make(Items.STONE_PICKAXE, player));
 		give(player, compass(dest.level(), pad));
 		return true;
 	}
@@ -681,6 +711,25 @@ public final class ZFighterStarts {
 		// you start in its throne hall, beside him. Without one near, the demon hall as before.
 		// (Andy 2026-12-13, a new Emberborn woke in a demon village: "this start also needs to be in the specified structure")
 		// looked for from the Gloam, or from under spawn without one, and every castle in reach tried before the village
+		// (Andy 2026-12-15) with Kingdoms, his hall is the Decaying Kingdom's, under it his trials: the student starts there,
+		// armed and armoured, and his first words send them down
+		BlockPos kingdom = hallIn(nether, DECAYING_KINGDOM, "decaying_kingdom/hall", from, KINGDOM_RINGS, KINGDOM_Y, free);
+		if (kingdom != null) {
+			JaymosPowers.LOGGER.info("Demon master start for {}: the Decaying Kingdom's hall at {}", player.getGameProfile().name(), kingdom);
+			ZFighterDemonRealm.keepPost(nether, kingdom);
+			put(player, nether, kingdom);
+			player.setAttached(WARD, true);
+			ZFighterDemonBeats.raised(player, kingdom);
+			// his trials dug under the hall (and the kingdom's own sleeping king gone from it: the hall is his now)
+			Object stair = KingdomsCompat.call("demontrials.NetherTrials", "begin", new Class<?>[] {ServerPlayer.class, BlockPos.class}, null, player, kingdom);
+			ZFighterDemonRealm.master(nether, kingdom);
+			ZFighterDemonHome.landedForTrials(player, kingdom, stair instanceof BlockPos at ? at : null);
+			trialGear(player);
+			ItemStack potion = new ItemStack(Items.POTION);
+			potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));
+			give(player, potion);
+			return true;
+		}
 		BlockPos hall = throneHall(nether, near, free);
 		if (hall != null) {
 			JaymosPowers.LOGGER.info("Demon master start for {}: the Forbidden Castle's throne hall at {}", player.getGameProfile().name(), hall);
@@ -740,25 +789,34 @@ public final class ZFighterStarts {
 	 * by prediction ({@code Scout}); only the chunks of those tried are made.
 	 */
 	private static @Nullable BlockPos throneHall(ServerLevel nether, BlockPos from, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
+		return hallIn(nether, FORBIDDEN_CASTLE, "throne_room", from, CASTLE_RINGS, CASTLE_Y, free);
+	}
+
+	/**
+	 * As {@link #throneHall}, in the nearest {@code key} structure with a piece whose template's name holds {@code piece}
+	 * (looked for in {@code rings} rings of its spacing, its biome read at {@code biomeY}).
+	 */
+	private static @Nullable BlockPos hallIn(ServerLevel nether, ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> key, String piece,
+		BlockPos from, int rings, int biomeY, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
 		Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.level.levelgen.structure.Structure>> castle =
-			nether.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(FORBIDDEN_CASTLE);
+			nether.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(key);
 		if (castle.isEmpty()) {
-			JaymosPowers.LOGGER.warn("Demon master start: no Forbidden Castle (Incendium) in this world");
+			JaymosPowers.LOGGER.warn("Demon master start: no {} in this world", key);
 			return null;
 		}
 		java.util.Set<BlockPos> tried = new java.util.HashSet<>();
 		for (int i = 0; i < CASTLE_TRIES; i++) {
 			long started = System.nanoTime();
 			com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> found =
-				com.jaymospowers.core.Scout.find(nether, Level.NETHER, net.minecraft.core.HolderSet.direct(castle.get()), from, CASTLE_RINGS, CASTLE_Y,
+				com.jaymospowers.core.Scout.find(nether, Level.NETHER, net.minecraft.core.HolderSet.direct(castle.get()), from, rings, biomeY,
 					at -> !tried.contains(at) && free.test(nether, at));
-			JaymosPowers.LOGGER.info("Demon master start: castle search from {} took {} ms, found {}", from, (System.nanoTime() - started) / 1_000_000L,
-				found == null ? "nothing" : found.getFirst());
+			JaymosPowers.LOGGER.info("Demon master start: {} search from {} took {} ms, found {}", key, from,
+				(System.nanoTime() - started) / 1_000_000L, found == null ? "nothing" : found.getFirst());
 			if (found == null) {
 				return null;
 			}
 			tried.add(found.getFirst());
-			BlockPos hall = throneHallOf(nether, castle.get().value(), found.getFirst(), free);
+			BlockPos hall = throneHallOf(nether, castle.get().value(), found.getFirst(), piece, free);
 			if (hall != null) {
 				return hall;
 			}
@@ -768,7 +826,7 @@ public final class ZFighterStarts {
 
 	/** In the castle that starts at {@code castleAt}: where to stand in its throne hall, as {@link #throneHall}; null if nowhere. */
 	private static @Nullable BlockPos throneHallOf(ServerLevel nether, net.minecraft.world.level.levelgen.structure.Structure castle, BlockPos castleAt,
-		java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
+		String hallPiece, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
 		net.minecraft.world.level.ChunkPos chunk = net.minecraft.world.level.ChunkPos.containing(castleAt);
 		net.minecraft.world.level.levelgen.structure.StructureStart start = nether.getChunk(chunk.x(), chunk.z(),
 			net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(castle);
@@ -779,7 +837,7 @@ public final class ZFighterStarts {
 		for (net.minecraft.world.level.levelgen.structure.StructurePiece piece : start.getPieces()) {
 			// a jigsaw piece's element names its template: Single[Left[incendium:castle/rooms/2x2/throne_room]]
 			if (!(piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pool)
-				|| !pool.getElement().toString().contains("throne_room")) {
+				|| !pool.getElement().toString().contains(hallPiece)) {
 				continue;
 			}
 			net.minecraft.world.level.levelgen.structure.BoundingBox box = piece.getBoundingBox();

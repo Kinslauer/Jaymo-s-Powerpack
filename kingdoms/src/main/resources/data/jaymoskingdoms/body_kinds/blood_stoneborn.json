@@ -1,0 +1,11 @@
+{
+  "members": [
+    "heritage:stoneborn"
+  ],
+  "takes": {
+    "slashing": 0.85,
+    "piercing": 0.9,
+    "bludgeoning": 1.15
+  },
+  "chips": "minecraft:stone"
+}

@@ -122,6 +122,14 @@ public final class Tales {
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
 	static final String BACK = "~back:", DEAD = "~dead:", HEARD_SAID = "~heard_said";
+	/**
+	 * Run var: the story map so far (Andy's pick e1), each part played as {@code label US choice US ways}, the parts apart
+	 * by RS. A choice that starts with {@code #} is a word of the journal's own ({@code journal.jaymoskingdoms.map.chose.*}).
+	 */
+	static final String MAP = "~map";
+	static final char MAP_PART = '\u001e', MAP_FIELD = '\u001f';
+	/** The most parts a tale's map keeps. */
+	static final int MAP_MAX = 40;
 
 	// ================================================================================================================
 	// What's kept
@@ -193,14 +201,15 @@ public final class Tales {
 	}
 
 	/** A tale that's over, as the Stories page tells it: its name, how it ended, what was written along the way. */
-	record Told(String tale, String title, String ending, List<String> notes, boolean failed, long day) {
+	record Told(String tale, String title, String ending, List<String> notes, boolean failed, long day, String map) {
 		static final Codec<Told> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("tale").forGetter(Told::tale),
 				Codec.STRING.fieldOf("title").forGetter(Told::title),
 				Codec.STRING.optionalFieldOf("ending", "").forGetter(Told::ending),
 				Codec.STRING.listOf().optionalFieldOf("notes", List.of()).forGetter(Told::notes),
 				Codec.BOOL.optionalFieldOf("failed", false).forGetter(Told::failed),
-				Codec.LONG.optionalFieldOf("day", 0L).forGetter(Told::day))
+				Codec.LONG.optionalFieldOf("day", 0L).forGetter(Told::day),
+				Codec.STRING.optionalFieldOf("map", "").forGetter(Told::map))
 			.apply(i, Told::new));
 	}
 
@@ -473,6 +482,14 @@ public final class Tales {
 			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
+		} else if (c.startsWith("fits:")) {
+			// (Andy's pick c5) you never went against what this one of the recurring cast believes
+			v = Characters.fits(player, c.substring(5));
+		} else if (c.startsWith("alive:")) {
+			v = !Characters.dead(player.level().getServer(), c.substring(6));
+		} else if (c.startsWith("knows:")) {
+			// (one of the recurring cast has been met in some tale: "met:" is a role met in this one, TaleWays)
+			v = Characters.met(player, c.substring(6));
 		} else if (c.startsWith("done:")) {
 			String[] parts = c.split(":");
 			String ended = s == null || parts.length < 2 ? null : s.done.get(parts[1]);
@@ -517,8 +534,24 @@ public final class Tales {
 	}
 
 	private static Component fill(ServerPlayer player, Run run, @Nullable Tale tale, String name) {
+		if (name.equals("shake") || name.equals("/shake") || name.equals("sway") || name.equals("/sway") || name.startsWith("item:")) {
+			// (Andy's pick d2) a talk mark, left for the talk box to read (client TalkMarks)
+			return Component.literal("{" + name + "}");
+		}
 		if (name.equals("player")) {
 			return Post.nameOf(player);
+		}
+		if (name.startsWith("char:")) {
+			// (one of the recurring cast by name, in a tale they aren't set out in: char:<id>, .born and .first after it)
+			String rest = name.substring(5);
+			int dot = rest.indexOf('.');
+			return Component.literal(Characters.name(player.level().getServer(), dot < 0 ? rest : rest.substring(0, dot), dot < 0 ? "" : rest.substring(dot + 1)));
+		}
+		if (name.endsWith(".first") && tale != null) {
+			// (a role's first name: "Tam" of "Tam Rudd")
+			String whole = fill(player, run, tale, name.substring(0, name.length() - 6)).getString();
+			int space = whole.indexOf(' ');
+			return Component.literal(space > 0 ? whole.substring(0, space) : whole);
 		}
 		if (name.equals("giver")) {
 			return Component.literal(run.giverName);
@@ -631,6 +664,8 @@ public final class Tales {
 				Vec3 on = other == null ? null : Roads.ahead(level, Vec3.atCenterOf(from), other.seat(), dist);
 				at = on == null ? null : BlockPos.containing(on);
 			}
+			// (Andy's picks: the deep town nearest, for the Stoneborn delver's tales; the wild if there's none near)
+			case "deep_town" -> at = com.jaymoskingdoms.deeptowns.DeepTowns.nearest(level, from, Tale.string(p, "kind", ""));
 			// (where one of the sky's sleepers lies, and the settlement nearest it)
 			case "monolith" -> at = com.jaymoskingdoms.remnants.Monoliths.nearestFoot(level, from);
 			case "monolith_town" -> {
@@ -715,6 +750,8 @@ public final class Tales {
 		BlockPos stand;
 		if (kind.equals("home") || kind.equals("town") || kind.equals("other_town") || kind.equals("tavern")) {
 			stand = Construction.standable(level, at, 4);
+		} else if (kind.equals("deep_town") && (stand = com.jaymoskingdoms.deeptowns.DeepTowns.floorAt(level, at)) != null) {
+			// (down in the town's streets, not on the ground over it)
 		} else {
 			stand = null;
 			RandomSource random = level.getRandom();
@@ -782,6 +819,10 @@ public final class Tales {
 					return false;
 				}
 			}
+		}
+		if (!Characters.free(player, tale)) {
+			// (one of its recurring cast is dead, or gone off with someone else)
+			return false;
 		}
 		for (String need : Tale.strings(tale.start().get("needs"))) {
 			if (!holds(player, null, need)) {
@@ -894,11 +935,16 @@ public final class Tales {
 		return true;
 	}
 
+	/** Whether {@code e} is one of a tale's people, set out by it ({@link TaleCast}). */
+	public static boolean inCast(Entity e) {
+		return TaleCast.cast(e) != null;
+	}
+
 	/**
 	 * ({@link KeepingCells}) {@code player} found {@code giver}, the one a tale told by finding them ({@code "by": "found"}) is
 	 * about: it starts, with them as its giver. False if it isn't for this player (running or done already, or barred).
 	 */
-	static boolean found(ServerLevel level, ServerPlayer player, String taleId, LivingEntity giver) {
+	public static boolean found(ServerLevel level, ServerPlayer player, String taleId, LivingEntity giver) {
 		Tale tale = Tale.get(taleId);
 		if (tale == null || !tale.by().equals("found") || !fits(player, tale)) {
 			return false;
@@ -1012,6 +1058,12 @@ public final class Tales {
 		vars.put("~day", Long.toString(day(level)));
 		Map<String, String> names = new HashMap<>();
 		for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "cast").entrySet()) {
+			String character = e.getValue().isJsonObject() ? Tale.string(e.getValue().getAsJsonObject(), "character", "") : "";
+			if (!character.isEmpty()) {
+				// (one of the recurring cast: the name this world gave them, Characters)
+				names.put(e.getKey(), Characters.name(level.getServer(), character, Tale.string(e.getValue().getAsJsonObject(), "as", "")));
+				continue;
+			}
 			List<String> choices = e.getValue().isJsonObject() ? Tale.strings(e.getValue().getAsJsonObject().get("name")) : List.of();
 			if (!choices.isEmpty()) {
 				names.put(e.getKey(), choices.get(random.nextInt(choices.size())));
@@ -1404,10 +1456,14 @@ public final class Tales {
 			JaymosKingdoms.LOGGER.warn("Tale {}: step {} leads nowhere", run.tale, run.step);
 			return;
 		}
+		String chose = left == null ? "" : chose(player, run, left, then);
 		for (ServerPlayer p : sharers(player, run)) {
 			Run theirs = p == player ? run : run(p, run.instance);
 			if (theirs == null) {
 				continue;
+			}
+			if (left != null) {
+				mapped(p, theirs, left, chose);
 			}
 			if (from != null && left != null && p.level() instanceof ServerLevel here) {
 				TaleScenes.left(here, p, theirs, from, left);
@@ -1421,6 +1477,91 @@ public final class Tales {
 			}
 			Quests.sync(p, true);
 		}
+	}
+
+	// ---- the story map (Andy's pick e1) -------------------------------------------------------------------------------------
+
+	/** What was chosen to leave {@code step} by {@code then}: the reply's words, or kill or mercy; empty where nothing was chosen. */
+	private static String chose(ServerPlayer player, Run run, JsonObject step, @Nullable JsonElement then) {
+		JsonObject reply = PICKED.get(player.getUUID());
+		if (reply != null) {
+			String say = Tale.string(reply, "say", "");
+			return say.isEmpty() ? "" : text(player, run, say).getString();
+		}
+		if (Tale.string(step, "do", "").equals("foe") && step.has("spared")) {
+			return then == step.get("spared") ? "#spared" : "#slain";
+		}
+		if (then != null && (then == step.get("failed") || then == step.get("late"))) {
+			return "#missed";
+		}
+		return "";
+	}
+
+	/** How many ways out of {@code step} a choice of the player's can take (its replies' and kill or mercy's); 2 or more is a fork. */
+	static int ways(JsonObject step) {
+		Set<String> to = new HashSet<>();
+		for (JsonObject reply : Tale.objects(step.get("replies"))) {
+			leaves(reply.has("then") ? reply.get("then") : step.get("then"), to);
+		}
+		if (Tale.string(step, "do", "").equals("foe") && step.has("spared")) {
+			leaves(step.get("slain"), to);
+			leaves(step.get("spared"), to);
+		}
+		return to.size();
+	}
+
+	private static void leaves(@Nullable JsonElement e, Set<String> out) {
+		if (e == null) {
+			return;
+		}
+		if (e.isJsonPrimitive()) {
+			out.add(e.getAsString());
+		} else if (e.isJsonObject()) {
+			for (JsonElement arm : e.getAsJsonObject().asMap().values()) {
+				leaves(arm, out);
+			}
+		} else if (e.isJsonArray()) {
+			e.getAsJsonArray().forEach(x -> leaves(x, out));
+		}
+	}
+
+	/** {@code step} is being left: a part on {@code run}'s map, unless it was a quiet one with nothing to show and no fork. */
+	private static void mapped(ServerPlayer player, Run run, JsonObject step, String chose) {
+		int ways = ways(step);
+		MutableComponent goal = Tale.flag(step, "hidden") ? null : words(player, run, step, "goal");
+		if (goal == null && ways < 2 && chose.isEmpty()) {
+			return;
+		}
+		String label = goal == null ? "" : goal.getString();
+		String part = clean(label) + MAP_FIELD + clean(chose) + MAP_FIELD + ways;
+		String was = run.vars.getOrDefault(MAP, "");
+		List<String> parts = new ArrayList<>(was.isEmpty() ? List.of() : List.of(was.split(String.valueOf(MAP_PART))));
+		parts.add(part);
+		while (parts.size() > MAP_MAX) {
+			parts.removeFirst();
+		}
+		run.vars.put(MAP, String.join(String.valueOf(MAP_PART), parts));
+	}
+
+	private static String clean(String s) {
+		return s.replace(MAP_PART, ' ').replace(MAP_FIELD, ' ');
+	}
+
+	/** A map as the journal shows it, from what {@link #mapped} kept. */
+	static List<MapPart> map(String kept) {
+		List<MapPart> out = new ArrayList<>();
+		if (kept.isEmpty()) {
+			return out;
+		}
+		for (String part : kept.split(String.valueOf(MAP_PART))) {
+			String[] f = part.split(String.valueOf(MAP_FIELD), -1);
+			if (f.length < 3) {
+				continue;
+			}
+			Component chose = f[1].startsWith("#") ? Component.translatable("journal.jaymoskingdoms.map.chose." + f[1].substring(1)) : Component.literal(f[1]);
+			out.add(new MapPart(Component.literal(f[0]), chose, parse(f[2], 1)));
+		}
+		return out;
 	}
 
 	/** The open step is finished: its line goes in the journal, its mark is set, its wages paid, its quest taken down. */
@@ -1524,6 +1665,8 @@ public final class Tales {
 	/** The tale is the player's now: the asker's offer is gone, and the party's members near are in it too. */
 	private static void take(ServerLevel level, ServerPlayer player, Run run, Tale tale) {
 		run.taken = true;
+		// (one of the recurring cast who goes with you has a word about it)
+		Characters.remark(player, "took");
 		LivingEntity giver = entity(level, run.giverId());
 		if (giver != null && tale.by().equals("giver")) {
 			Quests.withdraw(giver, QUEST);
@@ -2332,6 +2475,10 @@ public final class Tales {
 		Mob own = tale != null && tale.by().equals("companion") && entity(level, run.giverId()) instanceof Mob m ? m : null;
 		for (ServerPlayer p : sharers(player, run)) {
 			Convictions.affronted(p, against, p == player ? own : null);
+			if (tale != null) {
+				// (and the recurring cast in it remember who went against what they believe: Characters#fits)
+				Characters.affronted(p, tale, against);
+			}
 		}
 	}
 
@@ -2463,6 +2610,7 @@ public final class Tales {
 			}
 		}));
 		Tale tale = Tale.get(run.tale);
+		Trespass.receive(player, giver);
 		Menus.ask(player, giver, Component.translatable("tale.jaymoskingdoms.howgoes", Component.literal(tale == null ? "" : tale.title())), choices);
 	}
 
@@ -3088,6 +3236,8 @@ public final class Tales {
 				}
 				Suppers.ended(level, player, giver, tale.title(), failed, guests);
 			}
+			// (Andy's pick d4) and a word with you about it when you're next near: how it went, and your answer
+			TaleDone.ended(player, giver, tale.title(), failed, run.vars);
 			// (how it ended is the asker's to tell: who was let go)
 			String spared = run.vars.get("~spared");
 			if (spared != null) {
@@ -3103,7 +3253,16 @@ public final class Tales {
 			Overheard.townTalk(player, run.faction, town, failed);
 		}
 		// who comes back, and who stays
-		String joins = Tale.string(ending, "joins", "");
+		// (Andy's pick c5: one of the recurring cast joins only if the choices fit what they believe, a switch on fits:<id>)
+		String joins = Tale.pickString(ending, "joins", facts, "");
+		// (Andy's pick c6: an ending can kill one of the recurring cast for good, once the tale is closed)
+		List<String> kills = new ArrayList<>();
+		for (String role : Tale.strings(Tale.pick(ending.get("kills"), facts))) {
+			String character = Characters.of(tale).get(role);
+			if (character != null) {
+				kills.add(character);
+			}
+		}
 		// (the choices made say who comes back and how; the ending says it where they didn't; nobody comes back from the dead)
 		Map<String, JsonObject> backs = new java.util.LinkedHashMap<>();
 		for (Map.Entry<String, String> e : run.vars.entrySet()) {
@@ -3147,6 +3306,30 @@ public final class Tales {
 			player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.complete", Component.literal(tale.title())).withStyle(ChatFormatting.GOLD));
 		}
 		close(player, run, id, text == null ? "" : text.getString(), failed, failed ? QuestPast.FAILED : QuestPast.DONE);
+		for (String character : kills) {
+			Characters.kill(level, character);
+		}
+	}
+
+	/**
+	 * ({@link Characters}) {@code character} of the recurring cast is dead: every tale still open that has them in it closes
+	 * for everyone on, unfinished, and nobody is blamed for walking out on it.
+	 */
+	static void castGone(MinecraftServer server, String character, String body) {
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			State s = stateOrNull(p);
+			if (s == null) {
+				continue;
+			}
+			for (Run run : List.copyOf(s.runs)) {
+				Tale tale = Tale.get(run.tale);
+				// (not the one they died in: that tale goes on to its own ending)
+				if (tale != null && Characters.of(tale).containsValue(character) && !run.cast.containsValue(body)) {
+					close(p, run, "", Component.translatable("tale.jaymoskingdoms.cast_gone", Characters.name(server, character, "")).getString(), true,
+						QuestPast.FAILED);
+				}
+			}
+		}
 	}
 
 	/** {@code run} is over, however it went: off the log, onto the Stories and Past pages, and its people go their ways. */
@@ -3165,12 +3348,14 @@ public final class Tales {
 		}
 		Quests.drop(player, run.quest());
 		if (run.taken) {
+			Characters.remark(player, failed ? "badly" : "done");
 			Tale tale = Tale.get(run.tale);
 			String title = tale == null ? run.tale : tale.listed();
 			if (!ending.isEmpty()) {
 				s.done.put(run.tale, ending);
 			}
-			s.told.add(0, new Told(run.tale, title, text, List.copyOf(run.notes), failed, player.level() instanceof ServerLevel level ? day(level) : 0L));
+			s.told.add(0, new Told(run.tale, title, text, List.copyOf(run.notes), failed, player.level() instanceof ServerLevel level ? day(level) : 0L,
+				run.vars.getOrDefault(MAP, "")));
 			while (s.told.size() > TOLD_MAX) {
 				s.told.remove(s.told.size() - 1);
 			}
@@ -3185,7 +3370,14 @@ public final class Tales {
 	// ---- the Stories page ------------------------------------------------------------------------------------------------------
 
 	/** A tale as the journal's Stories page shows it: {@code state} 0 under way, 1 ended, 2 ended badly; {@code now} what's open (or how it ended). */
-	public record Story(Component title, int state, Component now, List<Component> lines) {
+	public record Story(Component title, int state, Component now, List<Component> lines, List<MapPart> map) {
+	}
+
+	/**
+	 * A part of a tale's map (Andy's pick e1): what was done ({@code label}, empty for a talk with no goal), what you chose
+	 * there (empty where nothing was), and how many ways a choice could have gone (2 or more: a fork; the others stay unnamed).
+	 */
+	public record MapPart(Component label, Component chose, int ways) {
 	}
 
 	/** {@code player}'s tales for the journal: the ones under way first, then the ones told, newest first. */
@@ -3211,14 +3403,14 @@ public final class Tales {
 			for (String note : run.notes) {
 				lines.add(Component.literal(note));
 			}
-			out.add(new Story(Component.literal(tale.listed()), 0, now, lines));
+			out.add(new Story(Component.literal(tale.listed()), 0, now, lines, map(run.vars.getOrDefault(MAP, ""))));
 		}
 		for (Told told : s.told) {
 			List<Component> lines = new ArrayList<>();
 			for (String note : told.notes()) {
 				lines.add(Component.literal(note));
 			}
-			out.add(new Story(Component.literal(told.title()), told.failed() ? 2 : 1, Component.literal(told.ending()), lines));
+			out.add(new Story(Component.literal(told.title()), told.failed() ? 2 : 1, Component.literal(told.ending()), lines, map(told.map())));
 		}
 		return out;
 	}

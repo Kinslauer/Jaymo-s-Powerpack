@@ -69,10 +69,15 @@ public final class Moonbeam {
 	static boolean cast(ServerLevel level, ServerPlayer caster, float power) {
 		Vec3 at = NewSpells.aim(level, caster, NewSpells.AIM_REACH);
 		int ticks = Math.round(TICKS * power);
-		Fields.Field field = Fields.add(Fields.Kind.MOONBEAM, level, at, RADIUS, 0.0, ticks, caster.getUUID(), null);
+		Fields.Field field = shine(level, caster, at, ticks);
 		Concentration.hold(caster, "moonbeam", ticks, field::end);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.7F);
 		return true;
+	}
+
+	static Fields.Field shine(ServerLevel level, LivingEntity caster, Vec3 at, int ticks) {
+		Fields.Field field = Fields.add(Fields.Kind.MOONBEAM, level, at, RADIUS, 0.0, ticks, caster.getUUID(), null);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 1.7F);
+		return field;
 	}
 
 	/** One tick of a moonbeam: the shapechangers in it are shown, the dead in it burn. */
@@ -81,19 +86,25 @@ public final class Moonbeam {
 			return;
 		}
 		ServerLevel level = f.level;
-		ServerPlayer caster = level.getServer().getPlayerList().getPlayer(f.owner);
-		if (caster == null) {
+		ServerPlayer player = level.getServer().getPlayerList().getPlayer(f.owner);
+		LivingEntity caster;
+		if (player != null) {
+			caster = player;
+		} else if (level.getEntity(f.owner) instanceof Villager keeper && Groves.is(keeper)
+			&& keeper.isAlive() && !Downed.isDowned(keeper)) {
+			caster = keeper;
+		} else {
 			return;
 		}
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(f.at, f.at).inflate(f.radius + 1.0, 4.0, f.radius + 1.0),
 			x -> Fields.body(x) && x != caster && f.contains(x.position()))) {
 			for (Reveal r : REVEALS) {
-				if (r.reveal(level, e, caster, now + LINGER)) {
+				if (player != null && r.reveal(level, e, player, now + LINGER)) {
 					level.sendParticles(Fx.mote(f.kind.colour, 0.8F), e.getX(), e.getY(1.0), e.getZ(), 3, 0.3, 0.5, 0.3, 0.02);
 					break;
 				}
 			}
-			if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD)) {
+			if (e.is(net.minecraft.tags.EntityTypeTags.UNDEAD) && (player != null || GroveKeeper.foe(caster, e))) {
 				e.hurtServer(level, level.damageSources().indirectMagic(caster, caster), BURN);
 			}
 		}

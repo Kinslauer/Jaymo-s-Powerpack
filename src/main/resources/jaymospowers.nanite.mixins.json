@@ -23,7 +23,9 @@
 		"PistonSeedMixin",
 		"BlockStateSlipMixin",
 		"ChameleonVisibilityMixin",
-		"MendingMixin"
+		"MendingMixin",
+		"BackLegsBraceMixin",
+		"BackLegsCurrentMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

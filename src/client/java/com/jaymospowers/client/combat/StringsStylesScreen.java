@@ -94,7 +94,7 @@ public final class StringsStylesScreen extends Screen {
 			return true;
 		}
 		for (Boxing.Style style : Boxing.Style.values()) {
-			if (Boxing.level(player, style) > 0) {
+			if (Boxing.known(player, style)) {
 				return true;
 			}
 		}
@@ -125,7 +125,7 @@ public final class StringsStylesScreen extends Screen {
 		for (Boxing.Style style : Boxing.Style.values()) {
 			out.add(new Entry(Kind.FISTS, StringPicks.fistKind(style),
 				Component.translatable("screen.jaymospowers.strings.fists", Component.translatable("boxing.jaymospowers.style." + style.id)),
-				new ItemStack(Items.LEATHER), Boxing.level(player, style) > 0 ? null : Component.translatable("screen.jaymospowers.strings.locked.fists")));
+				new ItemStack(Items.LEATHER), Boxing.known(player, style) ? null : Component.translatable("screen.jaymospowers.strings.locked.fists")));
 		}
 		if (Powers.has(player, ZFighterPower.INSTANCE)) {
 			out.add(new Entry(Kind.ZFIGHTER, StringPicks.ZFIGHTER, Component.translatable("screen.jaymospowers.strings.zfighter"),
@@ -334,7 +334,10 @@ public final class StringsStylesScreen extends Screen {
 			graphics.text(this.font, Component.translatable(key, place + 1), x, ry + 4, PowerScreen.COLOR_TEXT);
 			int pick = picks.get(place), index = pool.indexOf(pick);
 			Component label;
-			if (index < 0) {
+			if (index < 0 && com.jaymospowers.combat.strings.AbilityPlaces.isAbility(pick)) {
+				// (abilities in strings) set at the Within's rack, named there
+				label = Component.translatable("screen.jaymospowers.strings.ability_place");
+			} else if (index < 0) {
 				label = style != null ? Component.translatable("screen.jaymospowers.strings.default_as", punchName(style.own(place)))
 					: Component.translatable("screen.jaymospowers.string_pick.default");
 			} else {
@@ -552,7 +555,8 @@ public final class StringsStylesScreen extends Screen {
 		Boxing.Style now = Boxing.style(player);
 		for (Boxing.Style style : Boxing.Style.values()) {
 			int level = Boxing.level(player, style);
-			boolean learnt = level > 0, in = style == now;
+			// (in creative every style is open as if learnt, its level untouched)
+			boolean learnt = Boxing.known(player, style), in = style == now;
 			Component name = Component.translatable("boxing.jaymospowers.style." + style.id);
 			boolean hover = UiStyle.over(mouseX, mouseY, x, y, NAME_W, BUTTON_H);
 			UiStyle.button(graphics, this.font, x, y, NAME_W, BUTTON_H, name, in ? UiStyle.GOOD : UiStyle.ACCENT, hover && learnt, learnt);
@@ -564,7 +568,8 @@ public final class StringsStylesScreen extends Screen {
 					}
 				}, null));
 			}
-			Component side = learnt ? Component.translatable("screen.jaymospowers.strings.level", level, Boxing.MAX_LEVEL)
+			Component side = level > 0 ? Component.translatable("screen.jaymospowers.strings.level", level, Boxing.MAX_LEVEL)
+				: learnt ? Component.translatable("screen.jaymospowers.strings.creative_open")
 				: Component.translatable("screen.jaymospowers.strings.not_learnt");
 			UiStyle.line(graphics, this.font, side, x + NAME_W + 8, y + 4, w - NAME_W - 8, learnt ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_DIM);
 			Component under = in ? Component.translatable("screen.jaymospowers.strings.boxing_in")

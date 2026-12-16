@@ -50,7 +50,7 @@ public final class SmokeSmother {
 	 */
 	static final double REEL = 0.09, REEL_MOST = 0.5, REEL_STOP = 2.0;
 	/** Smother's choking: through armour, drowning's hurt sound. */
-	static final ResourceKey<DamageType> CHOKE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("smoke_choke"));
+	public static final ResourceKey<DamageType> CHOKE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosPowers.id("smoke_choke"));
 
 	private record Hold(int target, long from) {
 	}

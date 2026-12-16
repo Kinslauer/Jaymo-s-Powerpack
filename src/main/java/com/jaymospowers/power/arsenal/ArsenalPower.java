@@ -600,7 +600,8 @@ public final class ArsenalPower implements Power {
 			int idx = random.nextInt(RUMMAGE_JUNK.length + (stoneRock != null ? 1 : 0));
 			item = idx < RUMMAGE_JUNK.length ? RUMMAGE_JUNK[idx] : stoneRock.asItem();
 		}
-		List<ItemStack> stacks = new java.util.ArrayList<>(List.of(new ItemStack(item)));
+		// (a stone or wooden one is the Tinkers tool it always is now, CrudeTools)
+		List<ItemStack> stacks = new java.util.ArrayList<>(List.of(com.jaymospowers.tinkering.CrudeTools.make(item, player)));
 		PENDING.put(player.getUUID(), new Pending(now, stacks, RUMMAGE_LIFE));
 		player.setAttached(ArsenalReach.REACH, new ArsenalReach.Reach(now, stacks.getFirst().copy()));
 		Vec3 rift = ArsenalReach.portalCenter(player, 1.0F);

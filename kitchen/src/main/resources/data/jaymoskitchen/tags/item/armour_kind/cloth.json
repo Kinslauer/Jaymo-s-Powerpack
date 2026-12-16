@@ -1,0 +1,61 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "fantasy_armor:wandering_wizard_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:wandering_wizard_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:wandering_wizard_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:wandering_wizard_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:robe_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:robe_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:robe_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:robe_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:divine_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:divine_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:divine_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:divine_boots",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:novelty_hat",
+      "required": false
+    },
+    {
+      "id": "alexscaves:hood_of_darkness",
+      "required": false
+    }
+  ]
+}

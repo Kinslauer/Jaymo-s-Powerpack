@@ -105,6 +105,9 @@ final class SmokeChoke {
 		if (living instanceof Player player && (player.isCreative() || player.isSpectator())) {
 			return true;
 		}
+		if (com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(living)) {
+			return true;
+		}
 		return living instanceof OwnableEntity pet && owner.getUUID().equals(pet.getOwnerReference() == null ? null : pet.getOwnerReference().getUUID());
 	}
 

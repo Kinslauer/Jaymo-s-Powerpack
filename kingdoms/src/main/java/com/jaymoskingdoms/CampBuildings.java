@@ -58,6 +58,8 @@ final class CampBuildings {
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry("camp_watch_post", CampBuildings::watchPost, MAX_WATCH_POSTS, 0));
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry("camp_palisade", CampBuildings::palisade, MAX_PALISADE, 0));
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry("camp_pen", CampBuildings::pen, MAX_PENS, 0));
+		// (Andy's smeltery pick w2) a rough smeltery in the camp's own stone, once it's grown (Planner keeps it to barbarian camps)
+		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry(SmelteryWork.CAMP_FORGE, SmelteryWork::campForge, 1, SmelteryWork.CAMP_FORGE_FROM));
 	}
 
 	// ---- materials -----------------------------------------------------------------------------------------------

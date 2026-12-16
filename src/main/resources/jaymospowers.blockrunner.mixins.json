@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.blockrunner",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BlockRunnerLoadedOnlyMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

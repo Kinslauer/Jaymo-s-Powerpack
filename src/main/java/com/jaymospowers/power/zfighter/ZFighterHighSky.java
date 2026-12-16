@@ -151,7 +151,8 @@ public final class ZFighterHighSky {
 			}
 		}
 		// (0.20.99, Andy) the Sky Mask lets anyone without ki to breathe on breathe up here too
-		if (com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)) {
+		if (com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)
+			|| com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)) {
 			CHOKING.remove(id);
 			return;
 		}

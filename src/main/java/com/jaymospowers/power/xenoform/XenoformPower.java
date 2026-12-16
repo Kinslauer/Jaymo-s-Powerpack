@@ -679,6 +679,12 @@ public final class XenoformPower implements Power {
 		return Powers.has(player, INSTANCE);
 	}
 
+	/** (Abilities in strings) The id of the alien {@code player} is just now, or null as themselves. */
+	public static @Nullable String formId(ServerPlayer player) {
+		XenoForm form = live(player).form;
+		return form == null ? null : form.id;
+	}
+
 	static Live live(ServerPlayer player) {
 		return LIVES.computeIfAbsent(player.getUUID(), id -> {
 			Live live = new Live();
@@ -1938,6 +1944,7 @@ public final class XenoformPower implements Power {
 
 	/** (0.19.85) Takes {@code amount} off a form's time as a move's own price (Fuse's Self-Destruct), charged or not. Never in creative. */
 	public static void spend(ServerPlayer player, Live live, int amount) {
+		amount = com.jaymospowers.combat.strings.AbilityLinks.cost(player, amount); // a linked ability costs less
 		if (live.form == null || amount <= 0 || player.isCreative()) {
 			return;
 		}

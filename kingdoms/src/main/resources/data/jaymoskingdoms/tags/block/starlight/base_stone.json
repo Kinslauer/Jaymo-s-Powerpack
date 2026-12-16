@@ -1,6 +1,10 @@
 {
   "values": [
+    "minecraft:stone",
+    "minecraft:deepslate",
     "jaymoskingdoms:grimstone",
-    "jaymoskingdoms:voidstone"
+    "jaymoskingdoms:voidstone",
+    "jaymoskingdoms:eternal_ice",
+    "jaymoskingdoms:haze_ice"
   ]
 }

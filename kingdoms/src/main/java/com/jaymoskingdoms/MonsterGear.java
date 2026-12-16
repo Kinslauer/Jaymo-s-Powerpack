@@ -211,7 +211,7 @@ public final class MonsterGear {
 
 	private static ItemStack weapon(ServerLevel level, Mob mob, int grade) {
 		List<ItemStack> choices = table(level, mob, grade, "weapon");
-		return choices.isEmpty() ? new ItemStack(FALLBACK[grade]) : choices.get(0);
+		return choices.isEmpty() ? Crude.stack(FALLBACK[grade]) : choices.get(0);
 	}
 
 	/** Rare pieces are now and then enchanted, legendary ones always (as a monster's spawn gear can be). */

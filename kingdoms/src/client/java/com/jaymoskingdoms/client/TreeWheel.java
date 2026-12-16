@@ -30,7 +30,9 @@ import org.jspecify.annotations.Nullable;
 public final class TreeWheel {
 	/** The trees' colours, as the ] wheel's slices: Reply sky blue, Ask gold, Relations green, Favours violet, Quests yellow, a pet's rose. */
 	public static final int REPLY = 0xFF6CB8E8, ASK = 0xFFD8A040, RELATIONS = 0xFF7CC46A, FAVOURS = 0xFFB38CFF, QUESTS = 0xFFFFD24A,
-		PET = 0xFFE89AC0, LEAVE = 0xFFD86A4A, PLAIN = 0xFFB8B8B8;
+		PET = 0xFFE89AC0, LEAVE = 0xFFD86A4A, PLAIN = 0xFFB8B8B8,
+		/** (Andy's pick b1) A conversation left unfinished: its own slice. */
+		MATTER = 0xFF5FD0C0;
 	/** What {@link #pointed} gives for the hub, and for nothing. */
 	public static final int HUB = -2, NONE = -1;
 	/** A label's padding and height, and the widest one, at the end of an arm (GUI pixels). */

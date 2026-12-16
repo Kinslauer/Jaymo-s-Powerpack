@@ -50,6 +50,12 @@ import org.jspecify.annotations.Nullable;
  * <li><b>blunt</b>: one heavy overhead that wears the foe's poise (red, as the stomp);</li>
  * <li><b>axe</b>: a sweep across the front arc, as the blade's.</li>
  * </ul>
+ * (Andy's pick m4, 2026-12-16: "they should also use any of the various moves so you can learn them for your moveset")
+ * Not only a school's guards: every fighting person from trained up ({@code FightSkill#TRAINED}: soldiers, knights,
+ * raiders, sellswords, leaders...) uses the forms of its weapon's family, schooled or not ({@link #familyOf}), an
+ * unschooled one {@link #UNSCHOOLED_PERCENT} per cent as often; a fist fighter its stomp. Each is taught by watching
+ * and stopping it as a guard's is ({@code Watching}).
+ * <p>
  * These are simple versions written for mobs, not the player forms' own code. Every move is shown first (a glint at the weapon
  * and a pause of {@link #WIND_UP} ticks, the stomp's and the smash's red), so it can be dodged. A move only ever strikes the guard's target
  * and monsters near it (never villagers, folk or other players), is capped at {@link #MAX_DAMAGE}, and is dropped if the fight
@@ -66,6 +72,8 @@ public final class SchooledGuards {
 	static final float CHANCE = 0.5F;
 	/** How often a weapon of another family than the school's is used, per cent. */
 	static final int OFF_STYLE_PERCENT = 40;
+	/** How often a fighter of no school uses its weapon family's forms, per cent of a schooled guard's. */
+	static final int UNSCHOOLED_PERCENT = 60;
 	/** The foe's distance (blocks, eye to its box) a move starts at. */
 	static final double MIN_RANGE = 1.0, MAX_RANGE = 5.5;
 	/** Ticks from the glint to the blow. */
@@ -180,7 +188,7 @@ public final class SchooledGuards {
 				continue;
 			}
 			for (PathfinderMob mob : level.getEntitiesOfClass(PathfinderMob.class, player.getBoundingBox().inflate(SCAN),
-				m -> m.isAlive() && m.getTarget() != null && Downed.isGuard(m))) {
+				m -> m.isAlive() && m.getTarget() != null && (Downed.isGuard(m) || trained(m)))) {
 				if (seen.add(mob.getUUID())) {
 					consider(level, mob);
 				}
@@ -201,6 +209,11 @@ public final class SchooledGuards {
 		}
 		School school = schoolOf(level, mob);
 		if (school == null) {
+			// (pick m4) a fighter of no school, from trained up: its weapon's family's forms, less often
+			Family family = trained(mob) ? familyOf(mob.getMainHandItem()) : null;
+			if (family != null && level.getRandom().nextInt(100) < UNSCHOOLED_PERCENT) {
+				start(level, mob, target, family, false);
+			}
 			return;
 		}
 		Family family = familyFor(mob, school);
@@ -208,6 +221,25 @@ public final class SchooledGuards {
 			return;
 		}
 		start(level, mob, target, family, false);
+	}
+
+	/** (pick m4) Whether {@code mob} is a fighting person from trained up: it uses its weapon family's forms, school or none. */
+	static boolean trained(Mob mob) {
+		return com.jaymoskingdoms.FightStances.person(mob) && com.jaymoskingdoms.FightSkill.atLeast(mob, com.jaymoskingdoms.FightSkill.TRAINED);
+	}
+
+	/** The narrowest families first: a dagger is a knife before a blade, a flanged mace blunt. */
+	private static final Family[] NARROW_FIRST = {Family.KNIFE, Family.CLAW, Family.SCYTHE, Family.BLUNT, Family.AXE, Family.SPEAR,
+		Family.BLADE, Family.FIST};
+
+	/** The family {@code held} belongs to (an empty hand: the fist), or null for none (a bow, a tool). */
+	static @Nullable Family familyOf(net.minecraft.world.item.ItemStack held) {
+		for (Family f : NARROW_FIRST) {
+			if (f.holds(held)) {
+				return f;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -218,10 +250,10 @@ public final class SchooledGuards {
 	public static boolean showForm(ServerLevel level, PathfinderMob mob, LivingEntity target, boolean duel) {
 		long now = level.getGameTime();
 		School school = schoolOf(level, mob);
-		if (school == null || READY.getOrDefault(mob, 0L) > now) {
+		if (school == null && !trained(mob) || READY.getOrDefault(mob, 0L) > now) {
 			return false;
 		}
-		Family family = familyFor(mob, school);
+		Family family = school == null ? familyOf(mob.getMainHandItem()) : familyFor(mob, school);
 		if (family == null) {
 			return false;
 		}

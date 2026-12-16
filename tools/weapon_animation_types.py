@@ -61,6 +61,22 @@ TYPES = {
     **{P + s: SWORD for s in ("durandal", "laevateinn", "caladbolg", "gram", "hrunting")},
     # the tinkered throwing axe (its kin already have theirs)
     P + "tinker_throwing_axe": HATCHET,
+    # Soulslike Weaponry's moonstone axe (soulslike/Soulslike)
+    P + "moonstone_axe": AXE,
+    # its moonlight swords (soulslike/SoulsArms)
+    P + "bluemoon_shortsword": SWORD, P + "lunar_shortsword": SWORD,
+    **{P + s: CLAYMORE for s in ("bluemoon_greatsword", "lunar_greatsword", "pure_moonlight_greatsword")},
+    # (the bosses' Soulslike weapons: soulslike/BossArms)
+    P + "ruinblade": CLAYMORE, P + "daybringer": SWORD, P + "empowered_daybringer": CLAYMORE,
+    P + "soul_reaper": "bettercombat:scythe", P + "forlorn_scythe": "bettercombat:scythe", P + "nightfall": HAMMER,
+    P + "withered_whimstaff": STAFF, P + "draugr": SWORD,
+    P + "bloodletter": SWORD, P + "wraithbane": AXE, P + "glimmerfang": SWORD, P + "hallowed_moon_sword": SWORD,
+    P + "hallowed_moon_greatsword": CLAYMORE, P + "sealing_sword": AXE, P + "heap_of_raw_iron": CLAYMORE,
+    P + "chapel_hammer": HAMMER, P + "silver_sword": SWORD, P + "beastwardens_blade": CLAYMORE, P + "furyblade": AXE,
+    P + "duskedge": CLAYMORE, P + "mistveil": "bettercombat:katana", P + "excalibur": SWORD,
+    P + "translucent_sword": SWORD, P + "translucent_glaive": "bettercombat:glaive", P + "translucent_double_greatsword": "bettercombat:twin_blade",
+    P + "hellforge_blade": SWORD, P + "dragonbane": "bettercombat:katana", P + "featherlight": CLAYMORE, P + "skofnung": "bettercombat:coral_blade",
+    P + "razor_of_ruin": DAGGER, P + "spinning_bonesaw": SWORD, P + "bloodlust": "bettercombat:katana", P + "sword_of_the_nightlord": CLAYMORE,
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk

@@ -237,7 +237,7 @@ public final class RigNet {
 		PayloadTypeRegistry.clientboundPlay().register(Scan.TYPE, Scan.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Bleeders.TYPE, Bleeders.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Takeover.TYPE, Takeover.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> RigActives.use(context.player(), payload.action()));
+		ServerPlayNetworking.registerGlobalReceiver(Use.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> RigActives.use(context.player(), payload.action())));
 		ServerPlayNetworking.registerGlobalReceiver(Lock.TYPE, (payload, context) -> RigActives.lock(context.player(), payload.entity()));
 		ServerPlayNetworking.registerGlobalReceiver(Volley.TYPE, (payload, context) -> RigActives.volley(context.player(), payload.targets()));
 	}

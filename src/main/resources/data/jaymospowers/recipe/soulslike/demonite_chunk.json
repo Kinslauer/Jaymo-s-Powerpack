@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymospowers:molten_demon_heart",
+    "jaymospowers:molten_demon_heart",
+    "jaymospowers:molten_demon_heart",
+    "jaymospowers:molten_demon_heart"
+  ],
+  "result": {
+    "id": "jaymospowers:demonite_chunk",
+    "count": 1
+  }
+}

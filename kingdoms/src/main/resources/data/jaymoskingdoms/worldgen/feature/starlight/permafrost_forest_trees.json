@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "jaymoskingdoms:starlight/northland",
+    "placement": [
+      {
+        "type": "minecraft:block_predicate_filter",
+        "predicate": {
+          "type": "minecraft:would_survive",
+          "state": "jaymoskingdoms:lunar_sapling"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "chance": 0.25,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/northland",
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:would_survive",
+              "state": "jaymoskingdoms:lunar_sapling"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

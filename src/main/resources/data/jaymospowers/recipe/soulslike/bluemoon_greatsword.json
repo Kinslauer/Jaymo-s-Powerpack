@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " # ",
+    "###",
+    "#X#"
+  ],
+  "key": {
+    "#": "jaymospowers:moonstone",
+    "X": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "jaymospowers:bluemoon_greatsword",
+    "count": 1
+  }
+}

@@ -104,6 +104,24 @@ public final class AskHails {
 		SpeechBubbles.asked(payload.entityId(), payload.words(), Speech.WHITE);
 		// (a talk on with them already: all their lines go in its box, to be clicked through)
 		DialogueCinematic.saidAll(payload.entityId(), payload.lines());
+		Minecraft minecraft = Minecraft.getInstance();
+		if (payload.entityId() == boxedId && Util.getMillis() - boxedAt <= GOES_ON_MS && minecraft.gui.screen() == null) {
+			// (Andy 2026-12-15) the next step of a conversation you're answering in the talk box: it goes on there, as you're
+			// in it (the box still never opens on a question by itself)
+			boxedId = -1;
+			TalkScreen.open(payload);
+		}
+	}
+
+	/** Who you last answered in the talk box, and when (ms): their next question within {@link #GOES_ON_MS} carries on in it. */
+	private static int boxedId = -1;
+	private static long boxedAt;
+	static final long GOES_ON_MS = 4_000;
+
+	/** You answered {@code entityId}'s question in the talk box. */
+	static void answeredInBox(int entityId) {
+		boxedId = entityId;
+		boxedAt = Util.getMillis();
 	}
 
 	/**

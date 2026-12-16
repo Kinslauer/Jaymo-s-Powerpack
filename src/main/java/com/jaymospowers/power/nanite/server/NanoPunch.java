@@ -319,6 +319,9 @@ public final class NanoPunch {
 			}
 			target.setInvulnerableTime(0);
 			target.hurtServer(level, source, damage);
+			if (body instanceof Player) {
+				NanitePairing.golem(target); // (pick c3) a golem the nanite fists touch shuts down
+			}
 			if (last) {
 				// thrown: away along the punches and up
 				target.push(look.x * PunchRules.THROW, PunchRules.THROW_UP, look.z * PunchRules.THROW);

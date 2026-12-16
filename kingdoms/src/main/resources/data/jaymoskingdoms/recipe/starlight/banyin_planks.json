@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "#jaymoskingdoms:starlight/banyin_logs"
+  ],
+  "result": {
+    "count": 4,
+    "id": "jaymoskingdoms:banyin_planks"
+  }
+}

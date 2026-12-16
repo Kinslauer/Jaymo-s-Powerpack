@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "lunaris_cactus_gel",
+  "ingredients": [
+    "jaymoskingdoms:lunaris_cactus_gel_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "jaymoskingdoms:lunaris_cactus_gel"
+  }
+}

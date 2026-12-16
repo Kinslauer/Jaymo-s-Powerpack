@@ -160,6 +160,31 @@ public final class CryoFlashFreeze {
 		return false;
 	}
 
+	/** The blocks of ice of {@code target}'s shell (empty if it isn't in one), so a burst can blow them apart. */
+	public static List<BlockPos> iceOf(LivingEntity target) {
+		for (Shell shell : SHELLS) {
+			if (shell.target == target) {
+				return List.copyOf(shell.ice);
+			}
+		}
+		return List.of();
+	}
+
+	/**
+	 * {@code target} bursts out of its shell now (an Emberborn's vent, {@code RunningHot}): the ice breaks away with its shards
+	 * and glass, but it is no Shatter: nobody is hurt by it and the cuffs take no one. False if it isn't in one.
+	 */
+	public static boolean breakOut(LivingEntity target) {
+		for (Shell shell : SHELLS) {
+			if (shell.target == target) {
+				SHELLS.remove(shell);
+				burstFx(shell.level, shell, target.getBoundingBox().getCenter());
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Held still, too numb to strike, frozen through. */
 	private static void freeze(ServerPlayer by, LivingEntity target, int road) {
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 9, false, false), by);

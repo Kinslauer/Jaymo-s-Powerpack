@@ -255,6 +255,7 @@ public abstract class AvatarRendererMixin {
 		}
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_GLINT, glint);
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_FLASH, com.jaymospowers.client.power.nanite.look.SoakLook.flash(player, partialTicks));
+		((FabricRenderState) state).setData(CloudRegistry.SUIT_HEAT, com.jaymospowers.power.nanite.server.SuitSeal.reentryGlow(player));
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_COLORS, com.jaymospowers.power.nanite.form.SuitColors.of(player));
 		// on thrusters: lean into the flight (the game's own flying tilt, only as far as the lean has got), legs still
 		final com.jaymospowers.client.power.nanite.look.ThrustLook.Pose thrust = com.jaymospowers.client.power.nanite.look.ThrustLook.update(player, partialTicks);

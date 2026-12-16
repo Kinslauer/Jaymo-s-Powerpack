@@ -1,9 +1,8 @@
 package com.jaymospowers.client.combat;
 
-import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.combat.CombatStance;
 import com.jaymospowers.combat.WeaponThrow;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -34,7 +33,7 @@ public final class WeaponThrowClient {
 	}
 
 	public static void init() {
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, WeaponThrowClient::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, WeaponThrowClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> reset());
 	}
 
@@ -64,7 +63,7 @@ public final class WeaponThrowClient {
 			&& CombatStance.on(player)
 			&& !player.isShiftKeyDown()
 			&& !player.isUsingItem()
-			&& !ComboClashCompat.cantFight(player)
+			&& !Fighting.cantFight(player)
 			&& WeaponThrow.throwable(player.getMainHandItem());
 
 		if (!eligible) {

@@ -49,6 +49,22 @@ public final class TalkPose {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TALKING.clear());
 	}
 
+	/**
+	 * (Andy's pick d3) {@code entity} acts out {@code emote} here, as if the server had said so: the talk box's speaker nods,
+	 * lifts the head on a question, looks down on a "...", breathes while waiting. Not over one already playing unless {@code over}.
+	 */
+	public static void play(Entity entity, Chats.Emote emote, boolean over) {
+		if (over || !TALKING.containsKey(entity.getId())) {
+			TALKING.put(entity.getId(), new float[] {emote.ordinal(), entity.tickCount});
+		}
+	}
+
+	/** Whether {@code entity} is acting something out just now. */
+	public static boolean busy(Entity entity) {
+		float[] talk = TALKING.get(entity.getId());
+		return talk != null && entity.tickCount - talk[1] < Chats.Emote.values()[(int) talk[0]].ticks;
+	}
+
 	private static float @org.jspecify.annotations.Nullable [] now(Entity entity, float partialTicks) {
 		float[] talk = TALKING.get(entity.getId());
 		if (talk == null) {
@@ -228,6 +244,15 @@ public final class TalkPose {
 				set(lead, -1.35F + sway, 0.5F * side, 0.0F, w);
 				set(other, -1.35F - sway, -0.5F * side, 0.0F, w);
 				m.head.xRot += 0.3F * w;
+			}
+			// ---- the talk box's heads (Andy's pick d3)
+			case LIFT -> m.head.xRot -= 0.3F * w;
+			case LOOK_DOWN -> m.head.xRot += 0.45F * w;
+			case BREATHE -> {
+				float rise = (Mth.sin(age * 0.105F) + 1.0F) * 0.5F;
+				m.head.xRot -= rise * 0.05F * w;
+				set(lead, -rise * 0.04F, 0.0F, (0.04F + rise * 0.03F) * side, w);
+				set(other, -rise * 0.04F, 0.0F, -(0.04F + rise * 0.03F) * side, w);
 			}
 		}
 	}

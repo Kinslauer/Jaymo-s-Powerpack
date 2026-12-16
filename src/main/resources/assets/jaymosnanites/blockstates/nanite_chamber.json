@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "jaymosnanites:block/nanite_chamber"
+    },
+    "full=true": {
+      "model": "jaymosnanites:block/nanite_chamber_full"
+    }
+  }
+}

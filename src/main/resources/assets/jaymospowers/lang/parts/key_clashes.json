@@ -1,0 +1,16 @@
+{
+  "screen.jaymospowers.key_clash": "One key, two moves",
+  "screen.jaymospowers.key_clash.many": "One key, %s moves",
+  "screen.jaymospowers.key_clash.body": "%s now does more than one thing for you. Rebind or unbind one of them, or keep both.",
+  "screen.jaymospowers.key_clash.body_many": "%s now does more than one thing for you. Rebind or unbind some of them, or keep them all.",
+  "screen.jaymospowers.key_clash.press": "Press the new key or mouse button for %s. Esc to cancel.",
+  "screen.jaymospowers.key_clash.taken": "%1$s is already used by %2$s. Press it again to use it anyway, or press another key.",
+  "screen.jaymospowers.key_clash.rebind": "Rebind",
+  "screen.jaymospowers.key_clash.waiting": "Press a key",
+  "screen.jaymospowers.key_clash.unbind": "Unbind",
+  "screen.jaymospowers.key_clash.keep": "Keep both",
+  "screen.jaymospowers.key_clash.keep_all": "Keep all",
+  "screen.jaymospowers.key_clash.later": "Later",
+  "screen.jaymospowers.key_clash.next": "Next clash",
+  "screen.jaymospowers.key_clash.skip_all": "Skip all"
+}

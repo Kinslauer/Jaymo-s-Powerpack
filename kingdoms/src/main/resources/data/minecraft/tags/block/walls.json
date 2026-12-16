@@ -2,6 +2,30 @@
   "values": [
     "jaymoskingdoms:twilight_sandstone_wall",
     "jaymoskingdoms:cut_twilight_sandstone_wall",
-    "jaymoskingdoms:dusted_brick_wall"
+    "jaymoskingdoms:dusted_brick_wall",
+    "jaymoskingdoms:grimstone_wall",
+    "jaymoskingdoms:cobbled_grimstone_wall",
+    "jaymoskingdoms:voidstone_wall",
+    "jaymoskingdoms:cobbled_voidstone_wall",
+    "jaymoskingdoms:grimstone_brick_wall",
+    "jaymoskingdoms:polished_grimstone_wall",
+    "jaymoskingdoms:grimstone_tile_wall",
+    "jaymoskingdoms:polished_grimstone_tile_wall",
+    "jaymoskingdoms:voidstone_brick_wall",
+    "jaymoskingdoms:polished_voidstone_wall",
+    "jaymoskingdoms:voidstone_tile_wall",
+    "jaymoskingdoms:nebulaite_brick_wall",
+    "jaymoskingdoms:eternal_ice_brick_wall",
+    "jaymoskingdoms:haze_ice_brick_wall",
+    "jaymoskingdoms:torreya_tile_wall",
+    "jaymoskingdoms:nightfall_mud_brick_wall",
+    "jaymoskingdoms:springstone_wall",
+    "jaymoskingdoms:springstone_brick_wall",
+    "jaymoskingdoms:polished_springstone_wall",
+    "jaymoskingdoms:thermal_springstone_wall",
+    "jaymoskingdoms:thermal_springstone_brick_wall",
+    "jaymoskingdoms:stellagmite_wall",
+    "jaymoskingdoms:molten_stellagmite_wall",
+    "jaymoskingdoms:polished_stellagmite_wall"
   ]
 }

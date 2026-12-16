@@ -150,6 +150,26 @@ public final class ZFighterDemonHome {
 	public static final AttachmentType<Story> STORY = AttachmentRegistry.create(JaymosPowers.id("zfighter_demon_home"),
 		builder -> builder.persistent(Story.CODEC).copyOnDeath());
 
+	/**
+	 * (Andy 2026-12-15) Raised in the Decaying Kingdom's hall, with his trials under it (Kingdoms' {@code NetherTrials}):
+	 * the top of the stair down, whether they've picked their weapon from him, how many of his trials they've won, and
+	 * how many of his lessons for those he has given.
+	 */
+	public record Trials(BlockPos stair, boolean armed, int won, int taught) {
+		static final Codec<Trials> CODEC = RecordCodecBuilder.create(i -> i.group(
+			BlockPos.CODEC.fieldOf("stair").forGetter(Trials::stair),
+			Codec.BOOL.optionalFieldOf("armed", false).forGetter(Trials::armed),
+			Codec.INT.optionalFieldOf("won", 0).forGetter(Trials::won),
+			Codec.INT.optionalFieldOf("taught", 0).forGetter(Trials::taught)).apply(i, Trials::new));
+
+		Trials armed(boolean to) {
+			return new Trials(stair, to, won, taught);
+		}
+	}
+
+	public static final AttachmentType<Trials> TRIALS = AttachmentRegistry.create(JaymosPowers.id("zfighter_demon_trials"),
+		builder -> builder.persistent(Trials.CODEC).copyOnDeath());
+
 	/** Someone walked along by the film: from, to, and the ticks it starts and ends (server ticks). */
 	private record Move(LivingEntity who, Vec3 from, Vec3 to, long start, long end) {
 	}
@@ -192,6 +212,8 @@ public final class ZFighterDemonHome {
 	private static final Map<UUID, Visit> VISITS = new HashMap<>();
 	private static final Map<UUID, Siege> SIEGES = new HashMap<>();
 	private static final Set<UUID> MEN = new HashSet<>();
+	/** When each student last had a trial's lesson from him (server ticks), so two owed come one after the other. */
+	private static final Map<UUID, Long> TAUGHT_AT = new HashMap<>();
 	private static long now;
 
 	private ZFighterDemonHome() {
@@ -211,6 +233,7 @@ public final class ZFighterDemonHome {
 			VISITS.clear();
 			SIEGES.clear();
 			MEN.clear();
+			TAUGHT_AT.clear();
 		});
 	}
 
@@ -223,6 +246,163 @@ public final class ZFighterDemonHome {
 	static void landed(ServerPlayer player, BlockPos village, boolean castle) {
 		player.setAttached(STORY, new Story(village.immutable(), castle, "", lean(player), RAISED, -1L, -1L, -1L, 0, List.of()));
 		ZFighterOpenings.afterBegin(player, () -> farewell(player));
+	}
+
+	/**
+	 * (From {@link ZFighterStarts}, Andy 2026-12-15) {@code player} was raised in the Decaying Kingdom's hall at
+	 * {@code hall}, his trials under it down the stair at {@code stair} (null without Kingdoms' trials). Once they begin,
+	 * his first words send them down, and he has them pick their weapon.
+	 */
+	static void landedForTrials(ServerPlayer player, BlockPos hall, @Nullable BlockPos stair) {
+		player.setAttached(STORY, new Story(hall.immutable(), true, "", lean(player), RAISED, -1L, -1L, -1L, 0, List.of()));
+		player.setAttached(TRIALS, new Trials((stair != null ? stair : hall).immutable(), false, 0, 0));
+		ZFighterOpenings.afterBegin(player, () -> sendDown(player));
+	}
+
+	/** His first words: down to his trials. Then the weapon. */
+	private static void sendDown(ServerPlayer player) {
+		Story s = player.getAttached(STORY);
+		Trials t = player.getAttached(TRIALS);
+		if (s == null || t == null || player.isRemoved() || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		ZFighterDemonRealm.master(level, s.village());
+		LivingEntity master = ZFighterDemonBeats.master(level, s.village());
+		if (master == null) {
+			armBy(player, null, WEAPONS[0]);
+			return;
+		}
+		player.setAttached(STORY, new Story(s.village(), s.castle(), master.getName().getString(), s.lean(), s.stage(), s.left(), s.summons(),
+			s.deadline(), s.lost(), s.portal()));
+		KingdomsCompat.call("Introductions", "learn", new Class<?>[] {ServerPlayer.class, Entity.class}, null, player, master);
+		Component line = Component.translatable(L + "trials." + s.lean() + "." + player.getRandom().nextInt(FAREWELLS));
+		here(player, master, () -> {
+			ZFighterDemonBeats.say(master, line, ZFighterDemonBeats.MASTER_COLOR, ZFighterDemonBeats.SAY_RANGE);
+			note(player, master.getDisplayName(), s.village(), Component.translatable(L + "journal.trials", line));
+			ZFighterSagaBeats.later(WEAPON_AFTER, () -> offerWeapon(player, master));
+		});
+	}
+
+	/** The weapons he offers (Andy: a longsword, an axe or a spear), and how long after his first words he offers them (ticks). */
+	static final String[] WEAPONS = {"longsword", "axe", "spear"};
+	static final int WEAPON_AFTER = 60;
+
+	/** He has them pick their weapon, on his talk screen (without one, he hands them the longsword). */
+	static void offerWeapon(ServerPlayer player, LivingEntity master) {
+		Trials t = player.getAttached(TRIALS);
+		if (t == null || t.armed() || player.isRemoved() || !master.isAlive()) {
+			return;
+		}
+		if (!ZFighterNpcs.canAsk()) {
+			armBy(player, master, WEAPONS[0]);
+			return;
+		}
+		ZFighterNpcs.ask(player, master, Component.translatable("talk.jaymospowers.demon_master.weapon"), weaponOptions(player, master));
+	}
+
+	private static List<ZFighterNpcs.Option> weaponOptions(ServerPlayer player, LivingEntity master) {
+		List<ZFighterNpcs.Option> options = new ArrayList<>();
+		for (String kind : WEAPONS) {
+			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.demon_master.weapon." + kind, true, () -> armBy(player, master, kind)));
+		}
+		return options;
+	}
+
+	/**
+	 * On his talk screen, for one raised for his trials: their weapon, till they've picked it. (From
+	 * {@code ZFighterDemonRealm.talk}.)
+	 */
+	static List<ZFighterNpcs.Option> trialOptions(ServerPlayer player, LivingEntity master) {
+		Trials t = player.getAttached(TRIALS);
+		if (t == null || t.armed()) {
+			return List.of();
+		}
+		return List.of(ZFighterNpcs.Option.of("talk.jaymospowers.demon_master.weapon_ask", true, () -> offerWeapon(player, master)));
+	}
+
+	/** They picked {@code kind}: it's theirs (iron, as the rest of their gear), with a word from him. */
+	private static void armBy(ServerPlayer player, @Nullable LivingEntity master, String kind) {
+		Trials t = player.getAttached(TRIALS);
+		if (t == null || t.armed()) {
+			return;
+		}
+		player.setAttached(TRIALS, t.armed(true));
+		ItemStack weapon = new ItemStack(weapon(kind));
+		player.getInventory().placeItemBackInInventory(weapon, net.minecraft.util.Prediction.SERVER_ONLY);
+		if (master != null) {
+			ZFighterDemonBeats.say(master, Component.translatable(L + "weapon." + kind), ZFighterDemonBeats.MASTER_COLOR, ZFighterDemonBeats.SAY_RANGE);
+		}
+	}
+
+	/** Powers' iron longsword and war axe, the iron spear; a plain iron sword or axe if the armory's are missing. */
+	private static net.minecraft.world.item.Item weapon(String kind) {
+		net.minecraft.world.item.Item item = switch (kind) {
+			case "axe" -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(JaymosPowers.id("iron_war_axe"));
+			case "spear" -> Items.IRON_SPEAR;
+			default -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(JaymosPowers.id("iron_longsword"));
+		};
+		if (item == null || item == Items.AIR) {
+			return "axe".equals(kind) ? Items.IRON_AXE : Items.IRON_SWORD;
+		}
+		return item;
+	}
+
+	/** His ladder's rungs (Kingdoms' trials), each trial's lesson (Training Points: a dark lesson's), and the gap between two owed lessons (ticks). */
+	static final int TRIAL_RUNGS = 8, TRIAL_TP = ZFighterMasters.LESSON_TP + ZFighterDemonRealm.LESSON_BONUS_TP, LESSON_GAP = 200;
+	/** Fallen in one of his trials: his words after, lines to pick from. */
+	static final int FELL_LINES = 3;
+
+	/**
+	 * (From Kingdoms' {@code demontrials.TrialFights}, Andy 2026-12-15) {@code player} won ({@code won}) or fell in rung
+	 * {@code rung} of his trials. A win: his lesson for it waits for them in his hall. A fall: they wake beside him, and he
+	 * has a word for it.
+	 */
+	public static void trial(ServerPlayer player, int rung, boolean won) {
+		Trials t = player.getAttached(TRIALS);
+		if (t == null) {
+			t = new Trials(player.blockPosition().immutable(), true, 0, 0);
+		}
+		if (won) {
+			player.setAttached(TRIALS, new Trials(t.stair(), t.armed(), Math.max(t.won(), rung + 1), t.taught()));
+			return;
+		}
+		Story s = player.getAttached(STORY);
+		if (s == null || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		LivingEntity master = ZFighterDemonBeats.master(level, s.village());
+		if (master != null && master.distanceTo(player) < ZFighterDemonBeats.SAY_RANGE) {
+			Component line = Component.translatable(L + "fell." + player.getRandom().nextInt(FELL_LINES));
+			later(player, master, 30, () -> ZFighterDemonBeats.say(master, line, ZFighterDemonBeats.MASTER_COLOR, ZFighterDemonBeats.SAY_RANGE));
+		}
+	}
+
+	/**
+	 * His lesson for the next trial they've won and he hasn't taught for: a word on the champion, and a dark lesson's
+	 * Training Points. For the last, the start's own ending: he calls them his equal, with one last lesson.
+	 */
+	private static void trialLesson(ServerPlayer player, LivingEntity master, Story s, Trials t) {
+		int rung = t.taught();
+		player.setAttached(TRIALS, new Trials(t.stair(), t.armed(), t.won(), rung + 1));
+		if (rung + 1 >= TRIAL_RUNGS) {
+			lastLesson(player, master, s, L + "journal.equal_trials");
+			return;
+		}
+		if (master instanceof Mob mob) {
+			mob.getNavigation().stop();
+			mob.getLookControl().setLookAt(player);
+		}
+		Component line = Component.translatable(L + "trial_lesson." + rung);
+		ZFighterDemonBeats.say(master, line, ZFighterDemonBeats.MASTER_COLOR, ZFighterDemonBeats.SAY_RANGE);
+		later(player, master, 50, () -> {
+			ServerLevel level = player.level();
+			if (com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE)) {
+				ZFighterTraining.grant(player, TRIAL_TP);
+			}
+			MagicFx.sigil(level, player.position().add(0.0, 0.05, 0.0), 1.2F, ZFighterDemonBeats.MASTER_COLOR, 60);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.4F, 1.8F);
+			note(player, master.getDisplayName(), s.village(), Component.translatable(L + "journal.trial_lesson", line));
+		});
 	}
 
 	/** How they were raised: their Karma's leaning if it has one; else the way the master raised them, fixed by who they are. */
@@ -409,6 +589,11 @@ public final class ZFighterDemonHome {
 
 	/** No clear way (or a cramped hall): his words where they stand, the camera beside the two of them. */
 	private static void here(ServerPlayer player, LivingEntity master, Component line, Story s) {
+		here(player, master, () -> speak(player, master, line, s));
+	}
+
+	/** As {@link #here(ServerPlayer, LivingEntity, Component, Story)}, with {@code says} for his words. */
+	private static void here(ServerPlayer player, LivingEntity master, Runnable says) {
 		Vec3 you = player.position(), him = master.position();
 		Vec3 midPoint = you.add(him).scale(0.5);
 		Vec3 across = him.subtract(you).horizontal();
@@ -418,11 +603,11 @@ public final class ZFighterDemonHome {
 		List<ZFighterOpenings.Cut> cuts = List.of(ZFighterOpenings.follow(cam, cam.add(side.scale(-0.5)), master, him.add(0.0, 1.6, 0.0), LINE_TICKS));
 		int total = ZFighterOpenings.play(player, cuts, BACK_TICKS, ZFighterOpenings.yaw(you, him), 0.0F);
 		if (total == 0) {
-			speak(player, master, line, s);
+			says.run();
 			return;
 		}
 		face(master, ZFighterOpenings.yaw(him, you));
-		later(player, master, 14, () -> speak(player, master, line, s));
+		later(player, master, 14, says);
 	}
 
 	/** He says it, and it goes in their journal under his name. */
@@ -516,6 +701,15 @@ public final class ZFighterDemonHome {
 			// a portal left open by a restart: closed
 			close(player.level().getServer(), s.portal());
 			s = s.portal(List.of());
+		}
+		Trials t = player.getAttached(TRIALS);
+		if (t != null && t.taught() < t.won() && realm == Level.NETHER && player.level() instanceof ServerLevel nether) {
+			Long last = TAUGHT_AT.get(player.getUUID());
+			LivingEntity master = last != null && now - last < LESSON_GAP ? null : ZFighterDemonBeats.master(nether, s.village());
+			if (master != null && master.distanceTo(player) < LESSON_NEAR && master.hasLineOfSight(player)) {
+				TAUGHT_AT.put(player.getUUID(), now);
+				trialLesson(player, master, s, t);
+			}
 		}
 		switch (s.stage()) {
 			case RAISED -> {
@@ -901,6 +1095,11 @@ public final class ZFighterDemonHome {
 
 	/** The last lesson, and his word that they're his equal. */
 	private static void lastLesson(ServerPlayer player, LivingEntity master, Story s) {
+		lastLesson(player, master, s, L + "journal.equal");
+	}
+
+	/** As {@link #lastLesson(ServerPlayer, LivingEntity, Story)}, with {@code journal} the line it leaves in their journal. */
+	private static void lastLesson(ServerPlayer player, LivingEntity master, Story s, String journal) {
 		ServerLevel level = player.level();
 		if (master instanceof Mob mob) {
 			mob.getNavigation().stop();
@@ -917,7 +1116,7 @@ public final class ZFighterDemonHome {
 			}
 			MagicFx.sigil(level, player.position().add(0.0, 0.05, 0.0), 1.6F, ZFighterDemonBeats.MASTER_COLOR, 80);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.5F, 1.6F);
-			note(player, master.getDisplayName(), s.village(), Component.translatable(L + "journal.equal"));
+			note(player, master.getDisplayName(), s.village(), Component.translatable(journal));
 		});
 		ZFighterSagaBeats.later(130, () -> {
 			if (!player.isRemoved() && master.isAlive()) {
@@ -973,11 +1172,14 @@ public final class ZFighterDemonHome {
 		if (s == null || ZFighterDemonRealm.masterSpot(s.village()).distanceToSqr(master.position()) > 64.0) {
 			return null;
 		}
+		Trials t = player.getAttached(TRIALS);
+		boolean trialsDone = t != null && t.taught() >= TRIAL_RUNGS;
 		return switch (s.stage()) {
 			case EQUAL -> "talk.jaymospowers.demon_master.greet_equal";
 			case COLD -> "talk.jaymospowers.demon_master.greet_cold";
 			case FOUGHT -> "talk.jaymospowers.demon_master.greet_fell";
-			default -> null;
+			// (Andy 2026-12-15) won every trial: his equal, though the siege may still come
+			default -> trialsDone ? "talk.jaymospowers.demon_master.greet_equal" : null;
 		};
 	}
 }

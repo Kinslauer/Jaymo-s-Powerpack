@@ -158,6 +158,7 @@ public final class Corpses {
 
 	public static void register() {
 		CorpseSearch.register();
+		CharredBones.register();
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_TAP,
 			(java.util.function.ToIntFunction<net.minecraft.world.entity.Entity>) e -> e instanceof CorpseEntity corpse ? corpse.tapDoes() : CorpseEntity.TAP_LOOT);
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_HAND_SIZED,
@@ -468,16 +469,6 @@ public final class Corpses {
 	/** As above, {@code lastHurt} the damage of the blow that killed it (how hard it was struck down). */
 	public static void spawnCorpse(LivingEntity mob, List<ItemStack> loot, float lastHurt) {
 		if (!(mob.level() instanceof ServerLevel level)) {
-			return;
-		}
-		if (mob.entityTags().contains(CharredBones.VAPORIZED_TAG)) {
-			// vaporized all through (Jaymo's Powers): its flesh is gone, its charred skeleton falls where it stood, what it had beside it
-			for (ItemStack stack : loot) {
-				if (!stack.isEmpty()) {
-					level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, mob.getX(), mob.getY() + 0.3, mob.getZ(), stack));
-				}
-			}
-			CharredBones.lay(level, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot, mob.getDimensions(Pose.STANDING).height());
 			return;
 		}
 		CorpseEntity corpse = new CorpseEntity(CORPSE, level);

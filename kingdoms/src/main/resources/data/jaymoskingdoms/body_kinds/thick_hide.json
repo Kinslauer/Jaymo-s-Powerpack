@@ -1,0 +1,21 @@
+{
+  "members": [
+    "jaymoskingdoms:grizzly",
+    "jaymoskingdoms:wild_boar",
+    "jaymoskingdoms:moose",
+    "jaymoskingdoms:muskox",
+    "jaymoskingdoms:minotaur",
+    "jaymoskingdoms:hall_minotaur",
+    "jaymoskingdoms:war_elephant",
+    "jaymoskingdoms:great_goat",
+    "jaymoskingdoms:rust_beast",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "minecraft:ravager",
+    "minecraft:polar_bear"
+  ],
+  "takes": {
+    "slashing": 0.85,
+    "piercing": 1.1
+  }
+}

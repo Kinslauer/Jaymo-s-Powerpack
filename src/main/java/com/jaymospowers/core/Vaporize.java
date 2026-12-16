@@ -110,7 +110,7 @@ public final class Vaporize {
 			zone = null;
 			striking = null;
 		});
-		com.jaymospowers.power.web.KitchenCompat.noCorpseWhere(entity -> entity.entityTags().contains(TAG));
+		com.jaymospowers.power.web.KitchenCompat.noCorpseWhere(entity -> !(entity instanceof Mob) && entity.entityTags().contains(TAG));
 	}
 
 	/** Where a blow burns: everything within {@code radius} of the line {@code from} to {@code to} (a point: a ball). */

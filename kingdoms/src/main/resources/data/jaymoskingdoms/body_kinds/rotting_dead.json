@@ -1,0 +1,23 @@
+{
+  "members": [
+    "#minecraft:zombies",
+    "jaymoskingdoms:draugr",
+    "jaymoskingdoms:bloated_dead",
+    "jaymoskingdoms:bloated_dead_spined",
+    "jaymoskingdoms:unburied",
+    "jaymoskingdoms:shambler",
+    "jaymoskingdoms:revenant",
+    "jaymoskingdoms:zombie_knight",
+    "jaymoskingdoms:zombified_hornkin",
+    "jaymoskingdoms:zombified_imp",
+    "jaymoskingdoms:risen_orc",
+    "jaymoskingdoms:river_wretch",
+    "jaymoskingdoms:deep_wretch"
+  ],
+  "takes": {
+    "slashing": 1.15,
+    "bludgeoning": 0.85,
+    "fire": 1.2
+  },
+  "chips": "minecraft:mud"
+}

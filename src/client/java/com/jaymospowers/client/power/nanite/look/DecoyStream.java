@@ -40,6 +40,8 @@ public final class DecoyStream {
 		final double fromY;
 		final double fromZ;
 		final boolean torn;
+		/** (the Nanite Chamber) the other way: out of the body into the spot, which is where they stay */
+		final boolean into;
 		final float startSeconds;
 		/** Per cube: where it starts (off the middle), where it lands on the body (off the feet), the burst, delay, time, curl. */
 		final float[] start = new float[CUBES * 3];
@@ -52,13 +54,14 @@ public final class DecoyStream {
 		double lastY;
 		double lastZ;
 
-		Flight(final int ownerId, final double fromX, final double fromY, final double fromZ, final boolean torn, final float startSeconds,
-			final double distance, final Random random) {
+		Flight(final int ownerId, final double fromX, final double fromY, final double fromZ, final boolean torn, final boolean into,
+			final float startSeconds, final double distance, final Random random) {
 			this.ownerId = ownerId;
 			this.fromX = fromX;
 			this.fromY = fromY;
 			this.fromZ = fromZ;
 			this.torn = torn;
+			this.into = into;
 			this.startSeconds = startSeconds;
 			final float main = flight(distance);
 			for (int i = 0; i < CUBES; i++) {
@@ -85,13 +88,21 @@ public final class DecoyStream {
 
 	/** A decoy came back: its cubes set off from where it was (world position, about its middle). */
 	public static void start(final int ownerId, final float x, final float y, final float z, final boolean torn) {
+		start(ownerId, x, y, z, torn, false);
+	}
+
+	/**
+	 * A swarm spilling between a body and a spot (Andy's nanite suit pick v1, the Nanite Chamber): {@code into} the spot, out of
+	 * the body, or out of the spot into the body, the same ribbon as a decoy's homecoming.
+	 */
+	public static void start(final int ownerId, final float x, final float y, final float z, final boolean torn, final boolean into) {
 		final Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.level == null) {
 			return;
 		}
 		final Entity owner = minecraft.level.getEntity(ownerId);
 		final double distance = owner != null ? Math.sqrt(owner.distanceToSqr(x, y, z)) : 10.0;
-		final Flight flight = new Flight(ownerId, x, y, z, torn, secondsNow(), distance, RANDOM);
+		final Flight flight = new Flight(ownerId, x, y, z, torn, into, secondsNow(), distance, RANDOM);
 		if (owner != null) {
 			flight.lastX = owner.getX();
 			flight.lastY = owner.getY();
@@ -173,12 +184,18 @@ public final class DecoyStream {
 				final float home = smooth(k * 1.15F - 0.1F);
 				final float out = Mth.sin(Mth.clamp(k * 1.6F, 0.0F, 1.0F) * Mth.PI) * (flight.torn ? 1.0F : 0.6F);
 				final float curl = Mth.sin(k * Mth.PI) * flight.curl[i] * (float) Math.min(2.5, across * 0.12);
-				final double sx = flight.fromX + flight.start[i * 3];
-				final double sy = flight.fromY + flight.start[i * 3 + 1];
-				final double sz = flight.fromZ + flight.start[i * 3 + 2];
-				final double ex = flight.lastX + flight.land[i * 3] * size;
-				final double ey = flight.lastY + flight.land[i * 3 + 1] * size * (ownView ? 0.65F : 1.0F);
-				final double ez = flight.lastZ + flight.land[i * 3 + 2] * size;
+				final double spotX = flight.fromX + flight.start[i * 3] * (flight.into ? 0.4F : 1.0F);
+				final double spotY = flight.fromY + flight.start[i * 3 + 1] * (flight.into ? 0.2F : 1.0F);
+				final double spotZ = flight.fromZ + flight.start[i * 3 + 2] * (flight.into ? 0.4F : 1.0F);
+				final double bodyX = flight.lastX + flight.land[i * 3] * size;
+				final double bodyY = flight.lastY + flight.land[i * 3 + 1] * size * (ownView ? 0.65F : 1.0F);
+				final double bodyZ = flight.lastZ + flight.land[i * 3 + 2] * size;
+				final double sx = flight.into ? bodyX : spotX;
+				final double sy = flight.into ? bodyY : spotY;
+				final double sz = flight.into ? bodyZ : spotZ;
+				final double ex = flight.into ? spotX : bodyX;
+				final double ey = flight.into ? spotY : bodyY;
+				final double ez = flight.into ? spotZ : bodyZ;
 				final double x = sx + (ex - sx) * home + flight.burst[i * 3] * out + sideX * curl;
 				final double y = sy + (ey - sy) * home + flight.burst[i * 3 + 1] * out + Mth.sin(k * Mth.PI) * 0.6;
 				final double z = sz + (ez - sz) * home + flight.burst[i * 3 + 2] * out + sideZ * curl;

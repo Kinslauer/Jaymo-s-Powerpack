@@ -14,8 +14,6 @@ import java.util.Optional;
  * up, so without the mods the old gear stays.
  */
 public final class RpgKit {
-	/** A veteran guard's chance of a glaive, and of a double axe, instead of a sword or spear. */
-	static final float VETERAN_GLAIVE = 0.3F, VETERAN_DOUBLE_AXE = 0.15F;
 	/** A realm archer's chance of the Archers' tunic, and of its hood. */
 	static final float ARCHER_TUNIC = 0.5F, ARCHER_HOOD = 0.4F;
 	/** A slain court wizard's chance of dropping a wand of their school. */

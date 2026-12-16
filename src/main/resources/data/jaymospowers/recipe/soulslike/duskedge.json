@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " XX",
+    "#YX",
+    "/# "
+  ],
+  "key": {
+    "#": "jaymospowers:soul_ingot",
+    "/": "#c:rods/wooden",
+    "X": "jaymospowers:moonstone",
+    "Y": "jaymospowers:sovereign_soul_night_prowler"
+  },
+  "result": {
+    "id": "jaymospowers:duskedge",
+    "count": 1
+  }
+}

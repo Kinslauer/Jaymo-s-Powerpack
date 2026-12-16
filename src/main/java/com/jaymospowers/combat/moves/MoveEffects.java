@@ -6,7 +6,7 @@ import com.jaymospowers.combat.Stagger;
 import com.jaymospowers.combat.Tempo;
 import com.jaymospowers.combat.Vulnerable;
 import com.jaymospowers.combat.WallBang;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.core.ArmourFace;
 import com.jaymospowers.core.wounds.Bleeding;
 import com.jaymospowers.core.wounds.BodyPart;
@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Within's on-hit effects (Andy, 2026-12-14: "on-hit effects are built into each move"): a blow of Combo Clash's
+ * The Within's on-hit effects (Andy, 2026-12-14: "on-hit effects are built into each move"): a blow of the
  * string lands with the effects of the move its set threw ({@link MoveData#thrown}), each one the pack's own where it has
  * one. A move's {@code own} effects are left out: its code lands them already.
  *
@@ -95,7 +95,7 @@ public final class MoveEffects {
 		});
 	}
 
-	/** From {@code ComboClashCompat}, as a blow of {@code player}'s string is about to hurt {@code target}: what it was doing. */
+	/** From {@code Fighting}, as a blow of {@code player}'s string is about to hurt {@code target}: what it was doing. */
 	public static void aimed(ServerPlayer player, LivingEntity target) {
 		MoveData.Thrown thrown = MoveData.current(player);
 		if (thrown != null && target != player && (thrown.move.has("stopping") || thrown.move.lands("spoil"))) {
@@ -103,7 +103,7 @@ public final class MoveEffects {
 		}
 	}
 
-	/** From {@code ComboClashCompat}: a blow of {@code player}'s string, {@code damage} hard, landed on {@code target}. */
+	/** From {@code Fighting}: a blow of {@code player}'s string, {@code damage} hard, landed on {@code target}. */
 	public static void landed(ServerPlayer player, LivingEntity target, float damage) {
 		MoveData.Thrown thrown = MoveData.current(player);
 		Integer caught = CAUGHT.remove(target);
@@ -115,7 +115,7 @@ public final class MoveEffects {
 			return;
 		}
 		MoveData.Move move = thrown.move;
-		boolean heavy = move.heavy() || ComboClashCompat.held(player);
+		boolean heavy = move.heavy() || Fighting.held(player);
 		long now = level.getGameTime();
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
@@ -126,7 +126,7 @@ public final class MoveEffects {
 			Bash.interrupt(player, target, caught, false);
 			// (and it's stopped where it stands, coming on no further)
 			Vec3 dir = away;
-			ComboClashCompat.knock(target, v -> {
+			Fighting.knock(target, v -> {
 				double toward = -(v.x * dir.x + v.z * dir.z);
 				return toward > 0.0 ? new Vec3(v.x + dir.x * toward, v.y, v.z + dir.z * toward) : v;
 			});
@@ -149,7 +149,7 @@ public final class MoveEffects {
 			if (target instanceof Mob mob) {
 				Tempo.spoil(mob);
 			} else if (target instanceof ServerPlayer foe) {
-				ComboClashCompat.daze(foe, Tempo.FLINCH_ATTACK);
+				Fighting.daze(foe, Tempo.FLINCH_ATTACK);
 			}
 		}
 		if (move.lands("guard") && ready(target, "guard", now)) {
@@ -158,19 +158,19 @@ public final class MoveEffects {
 		if (move.lands("chip") && guarding(target)) {
 			LATER.add(new Later(player, target, damage * CHIP_SHARE, true, now + 1));
 		}
-		if (move.lands("launch") && Stagger.staggerable(target) && !ComboClashCompat.steady(target) && ready(target, "launch", now)) {
+		if (move.lands("launch") && Stagger.staggerable(target) && !Fighting.steady(target) && ready(target, "launch", now)) {
 			double up = heavy ? LAUNCH_HEAVY : LAUNCH;
-			ComboClashCompat.knock(target, v -> new Vec3(v.x, Math.max(v.y, up), v.z));
+			Fighting.knock(target, v -> new Vec3(v.x, Math.max(v.y, up), v.z));
 		}
 		if (move.lands("drive")) {
 			double push = heavy ? DRIVE_HEAVY : move.quick() ? DRIVE_QUICK : DRIVE_MEDIUM;
 			Vec3 pushed = away.scale(push);
-			ComboClashCompat.knock(target, v -> new Vec3(v.x + pushed.x, v.y, v.z + pushed.z));
+			Fighting.knock(target, v -> new Vec3(v.x + pushed.x, v.y, v.z + pushed.z));
 			WallBang.knocked(target, player);
 		}
 		if (move.lands("hook")) {
 			Vec3 pulled = away.scale(-HOOK);
-			ComboClashCompat.knock(target, v -> new Vec3(pulled.x, v.y, pulled.z));
+			Fighting.knock(target, v -> new Vec3(pulled.x, v.y, pulled.z));
 		}
 		if (move.lands("floor") && ready(target, "floor", now) && !Bash.knockDown(target, FLOOR_TICKS)) {
 			Stagger.heavy(level, target, player, 0);
@@ -182,7 +182,7 @@ public final class MoveEffects {
 			Disarms.handBlow(target, level.damageSources().playerAttack(player), damage);
 		}
 		if (move.lands("bleed") && ready(target, "bleed", now)) {
-			Bleeding.open(target, BodyPart.BODY, false);
+			Bleeding.openStruck(target, BodyPart.BODY, false);
 		}
 		if (move.lands("limb") && ready(target, "limb", now)) {
 			BodyPart limb = limb(target, level.getRandom().nextInt(4));
@@ -211,7 +211,7 @@ public final class MoveEffects {
 		// (execute: Killing Cleave's, kept as data for it)
 	}
 
-	/** Whether {@code target} has a guard up: a shield, a weapon's guard, Combo Clash's block. */
+	/** Whether {@code target} has a guard up: a shield, a weapon's guard, bare hands' block. */
 	private static boolean guarding(LivingEntity target) {
 		if (com.jaymospowers.combat.Shields.raised(target)) {
 			return true;
@@ -219,7 +219,7 @@ public final class MoveEffects {
 		if (target instanceof Player player && com.jaymospowers.combat.Guard.raised(player)) {
 			return true;
 		}
-		return target instanceof ServerPlayer player && ComboClashCompat.blocking(player);
+		return target instanceof ServerPlayer player && Fighting.blocking(player);
 	}
 
 	/** One of {@code target}'s limbs, starting from {@code from} (arms then legs), that its body has; null if none. */

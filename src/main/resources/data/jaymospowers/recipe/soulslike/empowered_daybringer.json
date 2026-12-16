@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "jaymospowers:daybringer",
+  "addition": "jaymospowers:sovereign_soul_day_stalker",
+  "result": {
+    "id": "jaymospowers:empowered_daybringer"
+  }
+}

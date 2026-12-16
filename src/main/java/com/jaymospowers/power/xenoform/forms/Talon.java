@@ -279,9 +279,9 @@ public final class Talon extends XenoForm {
 		double fell = Mth.clamp(d.peak - prey.getY(), 0.0, FELL_CAP);
 		prey.setInvulnerableTime(0);
 		prey.hurtServer(level, player.damageSources().playerAttack(player), TAKEDOWN_BASE + TAKEDOWN_PER_BLOCK * (float)fell);
-		Bleeding.open(prey, BodyPart.BODY, true);
+		Bleeding.openStruck(prey, BodyPart.BODY, true);
 		if (fell >= DEEP_CUT_FELL) {
-			Bleeding.open(prey, BodyPart.HEAD, true);
+			Bleeding.openStruck(prey, BodyPart.HEAD, true);
 		}
 		live.hurt = true;
 		Vec3 at = prey.getBoundingBox().getCenter();
@@ -319,7 +319,7 @@ public final class Talon extends XenoForm {
 				float damage = Math.min(CRASH_CAP, CRASH_DAMAGE + CRASH_PER_BLOCK * (float)Math.max(0.0, from - e.getY()));
 				e.setInvulnerableTime(0);
 				e.hurtServer(level, player.damageSources().playerAttack(player), damage);
-				Bleeding.open(e, BodyPart.BODY, true);
+				Bleeding.openStruck(e, BodyPart.BODY, true);
 				DarktideStatus.stun(e, CRASH_STUN);
 				level.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.1, e.getZ(), 12, 0.4, 0.1, 0.4, 0.05);
 				sound(player, SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 1.4F);

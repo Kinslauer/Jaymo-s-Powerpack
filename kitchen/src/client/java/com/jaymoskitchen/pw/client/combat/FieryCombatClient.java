@@ -126,7 +126,9 @@ public final class FieryCombatClient {
 			Clip swing = swing(player);
 			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging();
 			// (2026-12-12) when a blow starts and ends, for the stance's windup and recovery (StanceMotion)
-			StanceMotion.attacking(player, swinging, weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null);
+			String inStance = weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null;
+			// (2026-12-15) a blow thrown from a long or hanging guard held lowered starts from the pose (Andy's pick)
+			StanceMotion.attacking(player, swinging, inStance, inStance != null && com.jaymoskitchen.pw.combat.GuardForms.held(player) ? heldForm(player, inStance) : null);
 			if (swing != null) {
 				return swing;
 			}
@@ -140,14 +142,15 @@ public final class FieryCombatClient {
 		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity) && !raised) {
 			return null;
 		}
-		boolean guard = guarding(entity) || raised;
+		// (2026-12-15) a long or hanging guard held after the guard came down keeps its pose (GuardForms.HELD)
+		boolean guard = guarding(entity) || raised || com.jaymoskitchen.pw.combat.GuardForms.held(entity);
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
 		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
 		String stance = stance(entity, weapon);
 		if (shield != null) {
 			// (2026-12-12) a shield on the off arm: the weapon's shield stance, raised to block (tools/gen_weapon_stances.py)
 			StanceMotion.moved(entity);
-			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + (heldInFront(entity.getOffhandItem()) ? "" : line(entity)) : "_pose");
+			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + (heldInFront(entity.getOffhandItem()) ? "" : line(entity, shield)) : "_pose");
 			return new Clip("jaymoskitchen:" + held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
 		}
 		if (!guard && StanceMotion.recovering(entity, stance) != null) {
@@ -155,7 +158,7 @@ public final class FieryCombatClient {
 			StanceMotion.moved(entity);
 			return new Clip("jaymoskitchen:fiery_" + stance + "_recover", "recover", StanceMotion.ended(entity), 1.0F, 0, left);
 		}
-		String name = "fiery_" + stance + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity) : "_pose");
+		String name = "fiery_" + stance + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity, stance) : "_pose");
 		if (!moving && !guard) {
 			// standing at rest, once stepped in: the stance's breathing loop
 			name = StanceMotion.settled(entity, stance, name);
@@ -234,6 +237,35 @@ public final class FieryCombatClient {
 		int line = com.jaymoskitchen.pw.combat.GuardStances.stance(entity);
 		return line == com.jaymoskitchen.pw.combat.GuardStances.HIGH ? "_high" : line == com.jaymoskitchen.pw.combat.GuardStances.LOW ? "_low" : "";
 	}
+
+	/**
+	 * (2026-12-15) {@link #line}, or the guard's form when {@code stance} has a clip for it: {@code _long} (the point out at
+	 * the foe's face) or {@code _hanging} (the hand high, the point down at the face). Before, both stood in the middle and
+	 * high guards' clips, the blade across or down (Andy: "THE HANGING AND LONG GUARD ARE NOT ANIMATED CORRECTLY the point
+	 * should be extended toward the opponent"). A stance with no such clip keeps the form's line.
+	 */
+	static String line(LivingEntity entity, String stance) {
+		int form = com.jaymoskitchen.pw.combat.GuardStances.form(entity);
+		if (form == com.jaymoskitchen.pw.combat.GuardStances.LONG && LONG_CLIPS.contains(stance)) {
+			return "_long";
+		}
+		if (form == com.jaymoskitchen.pw.combat.GuardStances.HANGING && HANGING_CLIPS.contains(stance)) {
+			return "_hanging";
+		}
+		return line(entity);
+	}
+
+	/** The held form's standing guard clip for {@code stance} ({@code fiery_<stance>_base_guard_long} or {@code _hanging}), or null without one. */
+	static @Nullable String heldForm(LivingEntity entity, String stance) {
+		String form = line(entity, stance);
+		return form.equals("_long") || form.equals("_hanging") ? "fiery_" + stance + "_base_guard" + form : null;
+	}
+
+	/** The stances with {@code _guard_long} and {@code _guard_hanging} clips (tools/gen_weapon_stances.py GUARD_FORMS; no katanas here). */
+	private static final java.util.Set<String> LONG_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dagger", "axe",
+		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "dagger_shield", "sword_shield", "axe_shield",
+		"mace_shield", "pole_one_shield");
+	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "sword_shield");
 
 	/**
 	 * Andy (2026-12-14): "the default vanilla, and any other tower shields should just be held in front, they still clip

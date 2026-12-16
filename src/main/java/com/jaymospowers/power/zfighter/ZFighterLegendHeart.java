@@ -111,6 +111,11 @@ final class ZFighterLegendHeart {
 	}
 
 	/** In a legendary form, and not the Great Ape. */
+	/** (Abilities in strings) Whether {@code player}'s legendary heart moves are on the keys just now. */
+	public static boolean active(ServerPlayer player) {
+		return active(player, ZFighterPower.live(player));
+	}
+
 	static boolean active(ServerPlayer player, ZFighterPower.Live live) {
 		return ZFighterLegendary.legend(live.form) && !ZFighterLineage.ape(player);
 	}
@@ -128,6 +133,7 @@ final class ZFighterLegendHeart {
 
 	/** Takes what the dial pours in (at least {@code least}); 0 if there isn't the least. */
 	static float spend(ServerPlayer player, float least) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		Heart heart = heart(player);
 		if (player.getAbilities().instabuild) {
 			return Math.max(least, FULL * DIAL[heart.dial]);

@@ -1,0 +1,8 @@
+{
+  "members": [
+    "heritage:deepborn"
+  ],
+  "takes": {
+    "bludgeoning": 0.85
+  }
+}

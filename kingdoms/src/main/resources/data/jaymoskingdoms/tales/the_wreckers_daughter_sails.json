@@ -1,0 +1,177 @@
+{
+  "title": "The Wrecker's Daughter Sails",
+  "arc": "The Wrecker's Daughter",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_drowned_mans_ring:returned",
+      "alive:wreckers_daughter",
+      "since:the_drowned_mans_ring>=6"
+    ],
+    "letter": {
+      "from": "{char:wreckers_daughter}",
+      "seal": "Sealed with tar, in a hurry, the thumbprint smeared",
+      "hand": "The round quick hand, running downhill",
+      "days": [1, 3],
+      "lines": [
+        "He found my list. He knows where the ring went, and the brooch, and the little silver whistle. He's saying I've put a rope round his neck with my own hands.",
+        "I'm going. There's a boat at the next town's quay that takes hands and doesn't ask. I'll go along the cliff path at first light the day after tomorrow.",
+        "He'll come after me. I don't want to be alone on the path when he does."
+      ]
+    }
+  },
+  "cast": {
+    "daughter": {
+      "character": "wreckers_daughter",
+      "body": "villager",
+      "job": "fisherman",
+      "female": true,
+      "at": "cove"
+    },
+    "father": {
+      "name": ["Old Corran", "Black Penhale", "Treloar the elder"],
+      "body": "fighter",
+      "female": false,
+      "at": "path",
+      "health": 60,
+      "damage": 6,
+      "armor": 4,
+      "hand": "minecraft:iron_axe",
+      "chest": "minecraft:leather_chestplate",
+      "men": 1
+    }
+  },
+  "places": {
+    "cove": {
+      "at": "wild",
+      "from": "home",
+      "dist": [120, 220],
+      "name": "the little cove under the point"
+    },
+    "path": {
+      "at": "near",
+      "from": "cove",
+      "dist": [60, 110],
+      "name": "the cliff path"
+    },
+    "quay": {
+      "at": "other_town",
+      "name": "the quay"
+    }
+  },
+  "first": "to_cove",
+  "steps": {
+    "to_cove": {
+      "do": "go",
+      "to": "cove",
+      "goal": "Meet {daughter} at {place:cove}",
+      "clock": {"first_light": 3},
+      "within": "first_light",
+      "until": "before she sets out alone",
+      "late": "end:alone",
+      "journal": "The wrecker knows his daughter has been sending his wreck goods home. {daughter} is leaving on a boat from the next town's quay, and he will come after her.",
+      "then": "set_out"
+    },
+    "set_out": {
+      "do": "talk",
+      "who": "daughter",
+      "goal": "Speak with {daughter}",
+      "say": "Everything I own's in this bag, and half of it's the list. Come on. If we're quick we'll be past the path before he's out of his bed.",
+      "replies": [
+        {
+          "say": "Go. I'm behind you.",
+          "i_say": "Go on. I'm right behind you.",
+          "then": "to_path"
+        }
+      ]
+    },
+    "to_path": {
+      "do": "escort",
+      "who": "daughter",
+      "to": "path",
+      "goal": "Get {daughter} along {place:path}",
+      "then": "father"
+    },
+    "father": {
+      "do": "foe",
+      "who": "father",
+      "goal": "Get {daughter} past her father",
+      "taunt": "Get home. Get home, girl. And you. You're the one who put the lamp out. I should have had you on the rocks with the rest.",
+      "plea": "Don't. Don't, in front of her. I'm down. I'm down. Let her see that and go.",
+      "mercy": "Go home, old man. Leave the lamp dark.",
+      "thanks": "She was all I had that wasn't off a wreck.",
+      "slain": "to_quay",
+      "spared": "to_quay"
+    },
+    "to_quay": {
+      "do": "escort",
+      "who": "daughter",
+      "to": "quay",
+      "goal": "See {daughter} to {place:quay}",
+      "then": {"?fits:wreckers_daughter": "ask", "?": "goodbye"}
+    },
+    "ask": {
+      "do": "talk",
+      "who": "daughter",
+      "goal": "Speak with {daughter}",
+      "say": [
+        "That's the boat. Look at her. They'd take me as a hand and I'd never see the headland again.",
+        "Or. I've been thinking. You go where you like, and you've never once asked me to be anything but what I am. I can swim like a seal and gut a fish in the dark. Would you have me along instead?"
+      ],
+      "replies": [
+        {
+          "say": "Come with me.",
+          "i_say": "Leave the boat. Come with me.",
+          "then": "end:walks_with_you"
+        },
+        {
+          "say": "Take the boat. Go far.",
+          "i_say": "Take the boat. Go as far as she sails.",
+          "then": "end:sailed"
+        }
+      ]
+    },
+    "goodbye": {
+      "do": "talk",
+      "who": "daughter",
+      "goal": "Speak with {daughter}",
+      "say": "That's the boat. I'll send word from wherever she puts in. I'll finish the list, too. Every name in it.",
+      "replies": [
+        {
+          "say": "Fair winds.",
+          "i_say": "Fair winds, and finish the list.",
+          "then": "end:sailed"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "walks_with_you": {
+      "karma": {"light": 3},
+      "text": "I got {daughter} past her father on the cliff path and down to {place:quay}. She left the boat and came with me instead.",
+      "joins": {"?fits:wreckers_daughter": "daughter", "?": ""},
+      "reward": {"coins": 5, "reputation": 4},
+      "marks": ["wreck_daughter_free", "wreck_daughter_joined"],
+      "town": [
+        "The wrecker's girl got away. Somebody walked her down the cliff path. Never went home again."
+      ]
+    },
+    "sailed": {
+      "karma": {"light": 3},
+      "text": "I got {daughter} past her father on the cliff path and down to {place:quay}. She sailed with the morning tide.",
+      "reward": {"coins": 5, "items": ["minecraft:nautilus_shell"], "reputation": 4},
+      "marks": ["wreck_daughter_free"],
+      "town": [
+        "The wrecker's girl shipped out on a coaster. Her father sits on the headland and watches the sea, with no lamp."
+      ]
+    },
+    "alone": {
+      "text": "I was too late to the cove. {daughter} had gone along the cliff path alone.",
+      "marks": ["wreck_daughter_alone"],
+      "town": [
+        "The old wrecker came back off the cliff path with his girl over his shoulder. She's not been seen out since."
+      ]
+    }
+  }
+}

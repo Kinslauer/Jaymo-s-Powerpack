@@ -28,6 +28,10 @@ import net.minecraft.util.Mth;
  * button shows its state in the box at the bottom. Picking one sends only the part ({@link Treatment.Treat}); the server
  * checks it again and runs the treatment (hold still). (0.15.18) Also opened from the inventory's {@link BodyButton}, to
  * look over your own wounds: Escape goes back to the inventory.
+ * <p>
+ * Opened with a healer's satchel in hand ({@link Treatment.Kit}), what it holds is in a row along the foot: each part
+ * uses the satchel's best for it, or a kind clicked in the row (clicked again, back to the best). A whole-body remedy or
+ * a drink in the row is used by clicking it.
  */
 public class BodyScreen extends Screen {
 	private static final int MAX_W = 360;
@@ -69,6 +73,10 @@ public class BodyScreen extends Screen {
 	private final Treatment.OpenBody body;
 	/** Opened from the inventory: Escape goes back to it. */
 	private final boolean back;
+	/** The satchel's row: a slot's size and step, and the kind clicked in it (-1: the best for each part). */
+	private static final int KIT_SLOT = 18, KIT_STEP = 20;
+	private int picked = -1;
+	private final List<Button> partButtons = new ArrayList<>();
 
 	public BodyScreen(Treatment.OpenBody body, boolean back) {
 		super(body.look() ? Component.translatable("screen.jaymospowers.wounds.look") : Component.translatable("screen.jaymospowers.wounds.body", body.name()));
@@ -92,11 +100,61 @@ public class BodyScreen extends Screen {
 	/** Whether the medicine in hand helps any part (when looking without medicine, none). */
 	private boolean treating() {
 		for (int i = 0; i < count(); i++) {
-			if ((state(i) & Treatment.HELPS) != 0) {
+			if (helpsPart(i)) {
+				return true;
+			}
+		}
+		for (int k = 0; k < kitSize(); k++) {
+			if ((kitHelps(k) & Treatment.Kit.USABLE) != 0) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	private int kitSize() {
+		return this.body.kit().size();
+	}
+
+	private int kitHelps(int k) {
+		return this.body.kit().helps().get(k);
+	}
+
+	private net.minecraft.world.item.ItemStack kitStack(int k) {
+		return new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(this.body.kit().items().get(k)),
+			Math.max(1, this.body.kit().counts().get(k)));
+	}
+
+	/** The satchel kind part {@code i} would be treated with now: the one picked in the row, else its best; -1 if none helps. */
+	private int kitFor(int i) {
+		if (this.picked >= 0) {
+			int helps = kitHelps(this.picked);
+			return (helps & Treatment.Kit.WHOLE) == 0 && (helps & 1 << i) != 0 ? this.picked : -1;
+		}
+		List<Integer> best = this.body.kit().best();
+		return i < best.size() ? best.get(i) : -1;
+	}
+
+	/** Whether part {@code i} can be treated from here: by the medicine in hand, or by the satchel's row. */
+	private boolean helpsPart(int i) {
+		return kitSize() > 0 ? kitFor(i) >= 0 : (state(i) & Treatment.HELPS) != 0;
+	}
+
+	private int kitPerRow() {
+		return Math.max(1, (panelW() - 16) / KIT_STEP);
+	}
+
+	/** The satchel's row's height (0 without one). */
+	private int kitH() {
+		return kitSize() == 0 ? 0 : ((kitSize() + kitPerRow() - 1) / kitPerRow()) * KIT_STEP + 14;
+	}
+
+	private int kitX(int k) {
+		return left() + 8 + (k % kitPerRow()) * KIT_STEP;
+	}
+
+	private int kitY(int k) {
+		return top() + UiStyle.HEADER + bodyH() + 12 + (k / kitPerRow()) * KIT_STEP;
 	}
 
 	@Override
@@ -130,7 +188,7 @@ public class BodyScreen extends Screen {
 	}
 
 	private int panelH() {
-		return UiStyle.HEADER + bodyH() + 6;
+		return UiStyle.HEADER + bodyH() + 6 + kitH();
 	}
 
 	private int left() {
@@ -221,14 +279,17 @@ public class BodyScreen extends Screen {
 	@Override
 	protected void init() {
 		int bw = buttonW();
+		this.partButtons.clear();
 		for (int i = 0; i < count(); i++) {
 			int index = i;
 			Button button = addRenderableWidget(new PartButton(buttonX(), rowY(i) + 1, bw, 16, narration(i), b -> {
-				ClientPlayNetworking.send(new Treatment.Treat(this.body.entity(), this.body.parts().get(index)));
+				int kit = kitSize() > 0 && this.picked >= 0 ? this.body.kit().items().get(this.picked) : -1;
+				ClientPlayNetworking.send(new Treatment.Treat(this.body.entity(), this.body.parts().get(index), kit));
 				// to the game, where the treatment's bar shows
 				this.minecraft.gui.setScreen(null);
 			}));
-			button.active = (state(i) & Treatment.HELPS) != 0;
+			button.active = helpsPart(i);
+			this.partButtons.add(button);
 		}
 		// (Andy's Visceral pick) the colour-blind colours, under the panel
 		addRenderableWidget(FlatButton.builder(colourBlindLabel(), b -> {
@@ -244,6 +305,31 @@ public class BodyScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
+	}
+
+	/** A click in the satchel's row: a part remedy is picked (again: back to the best), a whole-body one or a drink used. */
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		int mx = (int)event.x(), my = (int)event.y();
+		for (int k = 0; k < kitSize(); k++) {
+			if (!UiStyle.over(mx, my, kitX(k), kitY(k), KIT_SLOT, KIT_SLOT)) {
+				continue;
+			}
+			int helps = kitHelps(k);
+			if ((helps & Treatment.Kit.WHOLE) != 0) {
+				if ((helps & Treatment.Kit.USABLE) != 0) {
+					ClientPlayNetworking.send(new Treatment.Treat(this.body.entity(), -1, this.body.kit().items().get(k)));
+					this.minecraft.gui.setScreen(null);
+				}
+				return true;
+			}
+			this.picked = this.picked == k ? -1 : k;
+			for (int i = 0; i < this.partButtons.size(); i++) {
+				this.partButtons.get(i).active = helpsPart(i);
+			}
+			return true;
+		}
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	@Override
@@ -307,12 +393,33 @@ public class BodyScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// the satchel's row: what it holds, the one picked ringed
+		int kitHovered = -1;
+		if (kitSize() > 0) {
+			Component label = this.picked >= 0 ? kitStack(this.picked).getHoverName() : Component.translatable("screen.jaymospowers.wounds.satchel_best");
+			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.wounds.satchel_row", label), x + 8, kitY(0) - 11, w - 16, UiStyle.DIM);
+			for (int k = 0; k < kitSize(); k++) {
+				int kx = kitX(k), ky = kitY(k);
+				if (k == this.picked) {
+					graphics.fill(kx - 2, ky - 2, kx + KIT_SLOT, ky + KIT_SLOT, ACCENT);
+				}
+				UiStyle.itemWell(graphics, this.font, kitStack(k), kx, ky);
+				int helps = kitHelps(k);
+				if ((helps & Treatment.Kit.WHOLE) != 0 && (helps & Treatment.Kit.USABLE) == 0) {
+					// (nothing it can do for them now)
+					graphics.fill(kx, ky, kx + 16, ky + 16, 0x90000000);
+				}
+				if (UiStyle.over(mouseX, mouseY, kx, ky, KIT_SLOT, KIT_SLOT)) {
+					kitHovered = k;
+				}
+			}
+		}
 		// part name, scaling heart bar, and injury icons on each button (over the widgets)
 		for (int i = 0; i < count(); i++) {
 			int state = state(i);
 			int bx = buttonX();
 			int by = rowY(i) + 1;
-			boolean active = (state & Treatment.HELPS) != 0;
+			boolean active = helpsPart(i);
 			int nameColour = active || this.body.look() ? UiStyle.TEXT : UiStyle.DIM;
 			UiStyle.line(graphics, this.font, part(i).displayName(), bx + 5, by + 4, NAME_W, nameColour);
 			int shown = 0;
@@ -346,10 +453,17 @@ public class BodyScreen extends Screen {
 			if (!st.getString().isEmpty()) {
 				lines.add(st);
 			}
-			if ((state(hovered) & Treatment.HELPS) == 0 && treating()) {
+			if (!helpsPart(hovered) && treating()) {
 				lines.add(Component.translatable("screen.jaymospowers.wounds.state.cannot"));
+			} else if (kitSize() > 0 && kitFor(hovered) >= 0) {
+				lines.add(Component.translatable("screen.jaymospowers.wounds.satchel_uses", kitStack(kitFor(hovered)).getHoverName()));
 			}
 			UiStyle.hover(graphics, this.font, part(hovered).displayName(), lines, mouseX, mouseY);
+		} else if (kitHovered >= 0) {
+			int helps = kitHelps(kitHovered);
+			String how = (helps & Treatment.Kit.WHOLE) != 0 ? (helps & Treatment.Kit.USABLE) != 0 ? "satchel_use_whole" : "satchel_whole_not_now"
+				: kitHovered == this.picked ? "satchel_unpick" : "satchel_pick";
+			UiStyle.hover(graphics, this.font, kitStack(kitHovered).getHoverName(), Component.translatable("screen.jaymospowers.wounds." + how), mouseX, mouseY);
 		} else if (UiStyle.over(mouseX, mouseY, x, y, w, UiStyle.HEADER)) {
 			UiStyle.hover(graphics, this.font, this.title,
 				Component.translatable(treating() || !this.body.look() ? "screen.jaymospowers.wounds.help" : "screen.jaymospowers.wounds.look_help"), mouseX, mouseY);

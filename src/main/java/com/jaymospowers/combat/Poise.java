@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Fiery Combat by fieryabyss: armour-backed poise, ported with permission (licenses/fiery-combat). One meter answers ordinary
- * melee, Combo Clash and a parry.
+ * melee, the string and a parry.
  * <p>
  * (2026-12-09) It is now the posture bar. Andy: "there should be a sekiro like posture bar that you can break to put them in
  * that mode", and on his pick page (db picks/andy, page "Posture Bar Questions"): this meter, made visible; it fills from
@@ -112,13 +112,13 @@ public final class Poise {
 		return bar != null && bar.brokeAt == body.level().getGameTime();
 	}
 
-	/** Whether this attacker already spent poise on this body this tick (Combo Clash asks before AFTER_DAMAGE). */
+	/** Whether this attacker already spent poise on this body this tick (the fight asks before AFTER_DAMAGE). */
 	public static boolean handledNow(LivingEntity target, LivingEntity attacker) {
 		Bar bar = BARS.get(target);
 		return bar != null && bar.last == target.level().getGameTime() && attacker.getUUID().equals(bar.lastBy);
 	}
 
-	/** Whether this blow would leave poise standing, without spending it (Combo Clash asks before its flinch). */
+	/** Whether this blow would leave poise standing, without spending it (the fight asks before its flinch). */
 	public static boolean wouldAbsorb(LivingEntity target, LivingEntity attacker) {
 		return remaining(target) > impact(attacker);
 	}
@@ -191,7 +191,7 @@ public final class Poise {
 		breakNow(level, target, parrier, bar, PARRY_BREAK_TICKS);
 	}
 
-	/** (2026-12-09) Combo Clash's guard gauge ran out on {@code body}: folded into this bar, it breaks it. */
+	/** (2026-12-09) the old guard gauge ran out on {@code body}: folded into this bar, it breaks it. */
 	public static void guardBroken(LivingEntity body, @Nullable LivingEntity by) {
 		if (!(body.level() instanceof ServerLevel level) || !body.isAlive()) {
 			return;

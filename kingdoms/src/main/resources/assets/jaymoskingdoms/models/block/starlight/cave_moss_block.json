@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/starlight/tinted_cube_all",
+  "textures": {
+    "all": "jaymoskingdoms:block/starlight/cave_moss_block"
+  }
+}

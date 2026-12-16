@@ -614,6 +614,8 @@ public final class LifeStory {
 		static {
 			BORN.answers.addAll(List.of(
 				Answer.born(Heritage.Kind.HEARTLANDER, "plains"),
+				// (Andy 2026-12-16) Earthling straight after Hearthlander, wherever the birthplaces are listed
+				Answer.born(Heritage.Kind.EARTHLING, "scholars"),
 				Answer.born(Heritage.Kind.STONEBORN, "mountain"),
 				Answer.born(Heritage.Kind.TIDEBORN, "coast"),
 				Answer.born(Heritage.Kind.SYLVAN, "forest"),
@@ -622,7 +624,6 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.FROSTBORN, "north"),
 				Answer.born(Heritage.Kind.NIGHTBORN, "moors"),
 				Answer.born(Heritage.Kind.WARRIORBORN, "warband"),
-				Answer.born(Heritage.Kind.EARTHLING, "scholars"),
 				Answer.born(Heritage.Kind.DAWNBORN, "temple"),
 				// (0.7.262, Andy's NOEA picks) the new bloods: a workshop's vats, a travelling fair ((0.7.320) the Divine-born's
 				// hilltop shrine is gone: that blood is earned now, by dying again in the afterlife)
@@ -1893,6 +1894,16 @@ public final class LifeStory {
 			// its piglin rivals) is made first, behind the loading screen
 			ServerLevel nether = Stacked.level(server, net.minecraft.world.level.Level.NETHER);
 			StoryGround.aheadIn(player, nether, netherAhead(server, departure.wanted().origin), HORNKIN_LAND, () -> go.accept(road0));
+		} else if (road0 == Start.GREENSKIN && campRaised(RaisedPeoples.of(player)) && noCampFree(server, player, departure.wanted().origin)) {
+			// (Andy 2026-12-16) no camp of their people stands free (camps rise in play, so a new world has none): one is
+			// raised for them (RaisedCamps), its land made first behind the loading screen; no site found, looked for elsewhere
+			ServerLevel overworld = server.overworld();
+			BlockPos site = RaisedCamps.plan(overworld, player, RaisedCamps.kind(RaisedPeoples.of(player)), departure.wanted().origin);
+			if (site == null) {
+				departure.elsewhere(server, road0);
+			} else {
+				StoryGround.aheadIn(player, overworld, site, RaisedCamps.LAND, () -> go.accept(road0));
+			}
 		} else if (road0 == Start.VILLAGE || road0 == Start.SHIPWRECK || road0 == Start.HAVEN) {
 			// (Deck crash 2026-11-13 07:43) the land where the start will most likely put them is made first, in the
 			// background, while they wait behind the loading screen; making it as the start ran held the server thread
@@ -1905,6 +1916,28 @@ public final class LifeStory {
 		} else {
 			go.accept(road0);
 		}
+	}
+
+	/** Whether {@code people}'s start wakes by a camp that is raised for it when none stands (not the Hornkin's fort, nor the illagers' outposts). */
+	private static boolean campRaised(RaisedPeoples.@Nullable People people) {
+		return people != RaisedPeoples.People.HORNKIN && people != RaisedPeoples.People.ILLAGER;
+	}
+
+	/** (Andy 2026-12-16) Whether no camp {@code player}'s people would raise them in ({@link #arrive}'s) stands free in the world. */
+	private static boolean noCampFree(MinecraftServer server, ServerPlayer player, BlockPos origin) {
+		ServerLevel level = server.overworld();
+		RaisedPeoples.People people = RaisedPeoples.of(player);
+		if (people == RaisedPeoples.People.SCALEBANE) {
+			return sellswordCamp(server, origin, f -> freePlace(level, f.seat())) == null;
+		}
+		return GreenskinLife.home(server, origin, f -> greenskinKind(server, people).test(f) && freePlace(level, f.seat())) == null;
+	}
+
+	/** The camps that may raise {@code people}: an orc camp for a half-orc or a born orc, a goblin village for the goblins', any for none. */
+	private static java.util.function.Predicate<Faction> greenskinKind(MinecraftServer server, RaisedPeoples.@Nullable People people) {
+		return people == null ? f -> true
+			: people == RaisedPeoples.People.HALF_ORC || people == RaisedPeoples.People.ORC ? f -> Camps.orc(server, f.id())
+			: f -> Camps.goblin(server, f.id());
 	}
 
 	/**
@@ -2042,6 +2075,7 @@ public final class LifeStory {
 		}
 		JaymosKingdoms.LOGGER.info("{} skipped the wait for their start ({}); setting out in the wild", player.getName().getString(), pending.start());
 		StoryGround.drop(player);
+		RaisedCamps.forget(player);
 		Departure skipped = pending.departure().skip(pending.start());
 		PENDING.put(id, new Pending(skipped, Start.WILD, pending.since()));
 		DEPARTED.add(id);
@@ -2716,6 +2750,10 @@ public final class LifeStory {
 				} else if (people == RaisedPeoples.People.SCALEBANE) {
 					// just outside a camp that keeps scalebane sellswords (a barbarian camp, an orc camp or a goblin village)
 					Faction camp = sellswordCamp(server, spawn, f -> freePlace(level, f.seat()));
+					if (camp == null) {
+						// (Andy 2026-12-16) none standing: the camp raised for them as they set out (RaisedCamps)
+						camp = RaisedCamps.raise(level, player, Camps.BARBARIAN);
+					}
 					if (camp != null) {
 						place = camp.seat();
 						to = spot(level, mate, camp.seat(), RaisedPeoples.SELLSWORD_WAKE_MIN, RaisedPeoples.SELLSWORD_WAKE_MAX, random);
@@ -2727,10 +2765,13 @@ public final class LifeStory {
 					// (0.7.443) just outside the orc camp or goblin village that raised you (GreenskinLife): (Andy 2026-12-11) the
 					// one the page picked, an orc camp for a half-orc or a born orc, a goblin village for the goblins'
 					// (Tiv) one nobody else was raised in; with every one taken, the wild
-					java.util.function.Predicate<Faction> kind = people == null ? f -> true
-						: people == RaisedPeoples.People.HALF_ORC || people == RaisedPeoples.People.ORC ? f -> Camps.orc(server, f.id())
-						: f -> Camps.goblin(server, f.id());
+					java.util.function.Predicate<Faction> kind = greenskinKind(server, people);
 					Faction camp = GreenskinLife.home(server, spawn, f -> kind.test(f) && freePlace(level, f.seat()));
+					if (camp == null) {
+						// (Andy 2026-12-16) none standing (camps rise in play, so a new world has none): the camp raised for
+						// them as they set out (RaisedCamps)
+						camp = RaisedCamps.raise(level, player, RaisedCamps.kind(people));
+					}
 					if (camp != null) {
 						place = camp.seat();
 						to = spot(level, mate, camp.seat(), GreenskinLife.WAKE_MIN, GreenskinLife.WAKE_MAX, random);
@@ -3577,7 +3618,7 @@ public final class LifeStory {
 			if (people == RaisedPeoples.People.HORNKIN) {
 				// (Andy 2026-12-11) what the war fort gave you: hide, an axe, a little gold, and fire's draught for the sickness above
 				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
-				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, Crude.stack(Items.STONE_AXE));
 				give(player, new ItemStack(Items.GOLD_NUGGET, HORNKIN_GOLD));
 				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
 				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
@@ -3585,7 +3626,7 @@ public final class LifeStory {
 				// a crossbow and its bolts, a hatchet, the camp's bread
 				give(player, new ItemStack(Items.CROSSBOW));
 				give(player, new ItemStack(Items.ARROW, ILLAGER_BOLTS));
-				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, Crude.stack(Items.STONE_AXE));
 				give(player, new ItemStack(Items.BREAD, 3));
 			} else if (people == RaisedPeoples.People.SCALEBANE) {
 				// the sellswords' bow, a quiver, and hide on your back
@@ -3597,7 +3638,7 @@ public final class LifeStory {
 				// (0.7.443) what the camp gave you: hide on your back, a stone axe, and a goblin's mask (theirs know you by it); a born
 				// orc's face is their own
 				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
-				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, Crude.stack(Items.STONE_AXE));
 				give(player, new ItemStack(Items.ROTTEN_FLESH, 3));
 				if (!GreenskinLife.halfOrc(player) && people != RaisedPeoples.People.ORC && Disguise.MASK != null) {
 					give(player, new ItemStack(Disguise.MASK));
@@ -4258,12 +4299,12 @@ public final class LifeStory {
 		}
 		return switch (kind) {
 			case TIDEBORN -> List.of(new ItemStack(Items.FISHING_ROD), new ItemStack(Items.COOKED_COD, 4));
-			case STONEBORN -> List.of(new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
-			case WARRIORBORN -> List.of(new ItemStack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
+			case STONEBORN -> List.of(Crude.stack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
+			case WARRIORBORN -> List.of(Crude.stack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
 			case SYLVAN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
-			case BEASTFOLK -> List.of(new ItemStack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
+			case BEASTFOLK -> List.of(Crude.stack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
 			case EMBERBORN -> List.of(new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.BAKED_POTATO, 4));
-			case FROSTBORN -> List.of(new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));
+			case FROSTBORN -> List.of(Crude.stack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));
 			case RUBBERFOLK -> List.of(new ItemStack(Items.SHEARS), new ItemStack(Items.MELON_SLICE, 6));
 			default -> List.of(new ItemStack(Items.BREAD, 3));
 		};

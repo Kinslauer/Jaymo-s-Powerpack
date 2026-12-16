@@ -18,7 +18,7 @@ import net.minecraft.world.phys.HitResult;
  * punch, and asked again every {@link #AGAIN} ticks while it finds nothing; still held once a long punch has landed, the
  * barrage starts and runs while you hold (up to its length). Where a plain left hold is something else's (combat mode's heavy
  * blow, another power's hold) it's Sneak + left hold, as the Verdant punch is. Crouch + punch with kinetic charge stored is the
- * kinetic blast's, as before.
+ * kinetic blast's, as before. With the four back legs out, a hold on a foe in their reach is their tug ({@link BackLegsClient}).
  */
 public final class PunchClient {
 	/** Held this long, it's a long punch (ticks), and while held it's asked again this often if nothing landed. */
@@ -95,12 +95,16 @@ public final class PunchClient {
 		if (com.jaymospowers.client.power.zfighter.RaceHoldClient.keeps(minecraft, player)) {
 			return false;
 		}
+		// (Andy's nanite suit pick x7) with the back legs out, a hold on a foe in their reach is their tug, not the long punch
+		if (BackLegsClient.aimed(minecraft, player) != null) {
+			return false;
+		}
 		return player.isShiftKeyDown() || !secondary(player);
 	}
 
 	/** A plain left hold is something else's for {@code player}: combat mode's heavy blow, or another power's left hold. */
 	static boolean secondary(final Player player) {
-		return com.jaymospowers.client.compat.ComboClashClient.active() || com.jaymospowers.core.Powers.of(player) != null;
+		return com.jaymospowers.client.combat.FightingClient.active() || com.jaymospowers.core.Powers.of(player) != null;
 	}
 
 	/** Whether your long punch or barrage has the left hold right now (other left holds stand aside). */

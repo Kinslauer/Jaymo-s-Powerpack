@@ -80,7 +80,7 @@ public final class GravityFallKick {
 		RUNS.put(player.getUUID(), new Run(foe.getId(), level.getGameTime() + MOST_TICKS));
 		READY_AT.put(player.getUUID(), level.getGameTime() + COOLDOWN);
 		player.setAttached(KICKING, true);
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.8F, 0.6F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.3F, 2.0F);
 		level.sendParticles(MagicFx.VOID, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.3, 0.5, 0.3, 0.1);

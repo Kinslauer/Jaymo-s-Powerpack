@@ -117,6 +117,8 @@ public final class IncomingBlows {
 	 * weapon's reach (0 or less: the player's own). Told to every player it's aimed at.
 	 */
 	public static void swing(ServerPlayer attacker, int upswing, double range) {
+		// (a blow thrown ends a long or hanging guard held lowered: Andy's pick, "you settle into your normal stance")
+		GuardForms.release(attacker);
 		if (!(attacker.level() instanceof ServerLevel level) || attacker.isSpectator() || !attacker.isAlive()) {
 			return;
 		}

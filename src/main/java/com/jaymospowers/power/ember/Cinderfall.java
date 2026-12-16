@@ -48,7 +48,7 @@ public final class Cinderfall {
 	public static void init() {
 		FireRain.init();
 		PayloadTypeRegistry.serverboundPlay().register(Cast.TYPE, Cast.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (payload, context) -> cast(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Cast.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> cast(context.player())));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> READY.clear());
 	}
 

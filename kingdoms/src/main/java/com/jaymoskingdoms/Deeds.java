@@ -501,6 +501,9 @@ public final class Deeds {
 
 	/** Someone who remembers what {@code player} did here calls out to them as they pass. */
 	private static void greet(ServerLevel level, ServerPlayer player, long now) {
+		if (Conversations.busy(player) || Menus.asking(player)) {
+			return;
+		}
 		Long last = GREETED.get(player.getUUID());
 		if (last != null && now - last < GREET_GAP || level.getRandom().nextFloat() >= GREET_CHANCE) {
 			return;
@@ -511,7 +514,8 @@ public final class Deeds {
 		}
 		List<LivingEntity> near = new ArrayList<>();
 		for (LivingEntity e : witnesses(level, player, null)) {
-			if (e.distanceTo(player) <= GREET_RANGE && !(e instanceof Mob m && m.getTarget() != null)) {
+			if (e.distanceTo(player) <= GREET_RANGE && !(e instanceof Mob m && m.getTarget() != null)
+				&& !Conversations.busy(e) && !SceneMood.held(e) && !Trespass.watching(e) && !Quests.listening(e)) {
 				near.add(e);
 			}
 		}

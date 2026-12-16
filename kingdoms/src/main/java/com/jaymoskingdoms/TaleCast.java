@@ -355,17 +355,7 @@ final class TaleCast {
 		if (mob == null) {
 			return null;
 		}
-		if (!kind.equals("villager")) {
-			attribute(mob, Attributes.MAX_HEALTH, Tale.decimal(body, "health", HEALTH) * (man ? MEN_SHARE : 1.0));
-			mob.setHealth(mob.getMaxHealth());
-			attribute(mob, Attributes.ATTACK_DAMAGE, Tale.decimal(body, "damage", DAMAGE));
-			attribute(mob, Attributes.ARMOR, Tale.decimal(body, "armor", ARMOR));
-		}
-		gear(mob, EquipmentSlot.MAINHAND, Tale.string(body, "hand", ""));
-		if (!man) {
-			gear(mob, EquipmentSlot.HEAD, Tale.string(body, "head", ""));
-		}
-		gear(mob, EquipmentSlot.CHEST, Tale.string(body, "chest", ""));
+		outfit(mob, body, kind, man);
 		mob.setPersistenceRequired();
 		mob.setCanPickUpLoot(false);
 		mob.setPermanentlyInvulnerable(true);
@@ -377,6 +367,38 @@ final class TaleCast {
 		}
 		LOADED.add(mob);
 		return mob;
+	}
+
+	/** {@code mob}'s strength and gear as {@code body} (of kind {@code kind}) says. */
+	private static void outfit(Mob mob, JsonObject body, String kind, boolean man) {
+		if (!kind.equals("villager")) {
+			attribute(mob, Attributes.MAX_HEALTH, Tale.decimal(body, "health", HEALTH) * (man ? MEN_SHARE : 1.0));
+			mob.setHealth(mob.getMaxHealth());
+			attribute(mob, Attributes.ATTACK_DAMAGE, Tale.decimal(body, "damage", DAMAGE));
+			attribute(mob, Attributes.ARMOR, Tale.decimal(body, "armor", ARMOR));
+		}
+		gear(mob, EquipmentSlot.MAINHAND, Tale.string(body, "hand", ""));
+		if (!man) {
+			gear(mob, EquipmentSlot.HEAD, Tale.string(body, "head", ""));
+		}
+		gear(mob, EquipmentSlot.CHEST, Tale.string(body, "chest", ""));
+	}
+
+	/**
+	 * ({@link Characters}) One of the recurring cast, brought as they are, is {@code role} of {@code instance} at {@code at}:
+	 * dressed for the part, kept there like the tale's own people, and out in the open if they'd gone home.
+	 */
+	static void enlist(ServerLevel level, Mob mob, String instance, String role, JsonObject body, BlockPos at) {
+		back(mob);
+		forgetFrom(mob);
+		mob.setNoAi(false);
+		String kind = Tale.string(body, "body", "villager");
+		outfit(mob, body, kind, false);
+		mob.setPersistenceRequired();
+		mob.setCanPickUpLoot(false);
+		mob.setPermanentlyInvulnerable(true);
+		mob.setAttached(CAST, new Cast(instance, role, at.asLong(), false, false, false, 0L));
+		LOADED.add(mob);
 	}
 
 	private static @Nullable Mob find(ServerLevel level, @Nullable String id) {
@@ -397,7 +419,10 @@ final class TaleCast {
 
 	private static @Nullable Mob setOut(ServerLevel level, ServerPlayer player, Tales.Run run, String role, JsonObject body, BlockPos ground) {
 		BlockPos at = Construction.standable(level, ground.offset(level.getRandom().nextInt(5) - 2, 0, level.getRandom().nextInt(5) - 2), 3);
-		Mob mob = spawn(level, run.instance, role, body, run.names.getOrDefault(role, ""), at, false);
+		String character = Tale.string(body, "character", "");
+		// (one of the recurring cast: the one person, brought: Characters)
+		Mob mob = character.isEmpty() ? spawn(level, run.instance, role, body, run.names.getOrDefault(role, ""), at, false)
+			: Characters.appear(level, player, run.instance, role, body, character, at);
 		if (mob == null) {
 			return null;
 		}
@@ -1051,6 +1076,7 @@ final class TaleCast {
 	}
 
 	private static void joined(Mob mob, ServerPlayer player) {
+		Characters.joined(mob, player);
 		mob.removeAttached(CAST);
 		LOADED.remove(mob);
 		mob.setPermanentlyInvulnerable(false);
@@ -1140,8 +1166,16 @@ final class TaleCast {
 			return true;
 		}
 		boolean revenge = back.as().equals("revenge");
-		Mob mob = spawn(level, "visit:" + player.getUUID(), "back", body, back.name(), at, false);
+		String character = Tale.string(body, "character", "");
+		// (one of the recurring cast, a foe let go: the one person comes, not someone with their name)
+		Mob mob = character.isEmpty() ? spawn(level, "visit:" + player.getUUID(), "back", body, back.name(), at, false)
+			: Characters.appear(level, player, "visit:" + player.getUUID(), "back", body, character, at);
 		if (mob == null) {
+			if (!character.isEmpty()) {
+				// (dead since, or gone with somebody: they don't come)
+				Tales.state(player).returns.remove(back);
+				return true;
+			}
 			return false;
 		}
 		int tick = level.getServer().getTickCount();
@@ -1405,6 +1439,7 @@ final class TaleCast {
 	/** {@code who} stands and faces {@code player} while they talk. */
 	static void hold(LivingEntity who, ServerPlayer player) {
 		if (who instanceof Mob mob && player.level().getServer() != null) {
+			Trespass.receive(player, mob);
 			HELD.put(mob, new Hold(player, player.level().getServer().getTickCount() + HOLD_TICKS));
 		}
 	}
@@ -1492,6 +1527,9 @@ final class TaleCast {
 				// (their tale's done: they walk off while watched, and are gone once nobody's looking)
 				if (away(mob) || now - c.since() > LEAVE_TICKS || level.getNearestPlayer(mob, LEAVE_UNSEEN) == null) {
 					LOADED.remove(mob);
+					// (one of the recurring cast: their body is kept for their next tale)
+					mob.removeAttached(CAST);
+					Characters.keep(level, mob);
 					McaCompat.vanish(mob);
 				}
 				continue;

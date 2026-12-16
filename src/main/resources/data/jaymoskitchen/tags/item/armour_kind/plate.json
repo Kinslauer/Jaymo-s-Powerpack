@@ -1,0 +1,141 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymospowers:null_iron_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:rig_helm",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:rig_core",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:rig_arms",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:rig_thrusters",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:sealed_helm",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:void_crown",
+			"required": false
+		}
+	]
+}

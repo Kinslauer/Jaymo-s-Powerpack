@@ -691,6 +691,23 @@ public class CorpseEntity extends Entity {
 		return taken;
 	}
 
+	/**
+	 * Jaymo's Kingdoms' guards looking a body over for stolen goods (Andy, 2026-12-16: "finding it on a dead enemy or npc
+	 * absolves you"): takes out of its pockets everything {@code test} likes, any body at all, and gives it back (empty if
+	 * nothing, or while someone has its loot screen open).
+	 */
+	public List<ItemStack> takeWhere(java.util.function.Predicate<ItemStack> test) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || looting != null) {
+			return new ArrayList<>();
+		}
+		List<ItemStack> taken = takeLoot(test);
+		if (!taken.isEmpty()) {
+			rummaged();
+			play(level, SoundEvents.BUNDLE_REMOVE_ONE, 0.7F);
+		}
+		return taken;
+	}
+
 	/** (0.5.9) A body that can be robbed at all: not an animal's, a fish's, a player's or a machine's. */
 	private boolean robbable() {
 		return kind != CorpseKind.ANIMAL && kind != CorpseKind.FISH && kind != CorpseKind.PLAYER && !isPlayerCorpse() && !isMachine() && !isFish();
@@ -1495,7 +1512,7 @@ public class CorpseEntity extends Entity {
 		}
 		List<ItemStack> cuts = butcheredDrops();
 		play(level, SoundEvents.SLIME_SQUISH, 0.7F);
-		discard();
+		CharredBones.butchered(level, this);
 		return cuts;
 	}
 
@@ -2568,7 +2585,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public boolean rises() {
 		// (a skeleton that has come apart stays down: Andy's pick, 2026-12-12)
-		return !ashen() && !CharredBones.is(this) && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
+		return !ashen() && !Wear.flag(wear(), Wear.FRAME_BIT) && !CharredBones.is(this) && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
 	}
 
 	/**
@@ -2627,6 +2644,12 @@ public class CorpseEntity extends Entity {
 		if (ashen()) {
 			if (level() instanceof ServerLevel level) {
 				scatterAshes(level, player.getKnownMovement());
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (Wear.flag(wear(), Wear.FRAME_BIT) && !CharredBones.is(this)) {
+			if (level() instanceof ServerLevel level) {
+				CharredBones.collect(level, this, player);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -3723,6 +3746,15 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/** A player put something on it in the loot screen: heard as going in a pocket or on the body (never robbing it). */
+	void lootGiven(boolean gear) {
+		if (level() instanceof ServerLevel level) {
+			rummaged();
+			play(level, gear ? SoundEvents.ARMOR_EQUIP_GENERIC.value() : SoundEvents.BUNDLE_INSERT, 0.9F);
+		}
+		syncTap();
+	}
+
 	/** The last one looking has closed the loot screen: what's left stays on it. */
 	void lootClosed(CorpseLoot closed) {
 		if (looting == closed) {
@@ -4438,7 +4470,7 @@ public class CorpseEntity extends Entity {
 			butchering(player, 0);
 			return InteractionResult.SUCCESS_SERVER;
 		}
-		// bare: a few bones, and the rest is left to the crows
+		// bare: a few bones, and the frame is left lying (CharredBones#butchered)
 		spawnAtLocation(level, new ItemStack(Items.BONE, 1 + random.nextInt(CARCASS_BONES)), 0.3F);
 		EntityType<?> source = sourceType();
 		if (source != null && source.builtInRegistryHolder().is(Corpses.GIANT_CARCASSES)) {
@@ -4447,7 +4479,7 @@ public class CorpseEntity extends Entity {
 		level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 20, 0.4, 0.2, 0.4, 0.2);
 		play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.cut_up"));
-		discard();
+		CharredBones.butchered(level, this);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
@@ -4633,7 +4665,7 @@ public class CorpseEntity extends Entity {
 		dropLoot(level);
 		level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 20, 0.4, 0.2, 0.4, 0.2);
 		play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
-		discard();
+		CharredBones.butchered(level, this);
 	}
 
 	/** What butchering on a block adds to the loot: a little extra meat, and the block-only extras ({@link ButcheringBonus}). */

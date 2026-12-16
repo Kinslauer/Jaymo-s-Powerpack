@@ -105,7 +105,8 @@ public final class ParryPose {
 		if (!entity.isAlive()) {
 			return null;
 		}
-		boolean up = entity.isUsingItem() && Guard.weaponGuard(entity.getUseItem());
+		// (a long or hanging guard held lowered is drawn as up: GuardForms.HELD)
+		boolean up = entity.isUsingItem() && Guard.weaponGuard(entity.getUseItem()) || com.jaymoskitchen.pw.combat.GuardForms.held(entity);
 		Armed.Met met = entity.getAttached(Armed.MET);
 		float since = met == null ? -1.0F : entity.level().getGameTime() - met.time() + partialTicks;
 		boolean lately = since >= 0.0F && since < HOLD_TICKS;
@@ -113,7 +114,7 @@ public final class ParryPose {
 			return null;
 		}
 		boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
-		if (up && entity.getUsedItemHand() == InteractionHand.OFF_HAND) {
+		if (up && entity.isUsingItem() && entity.getUsedItemHand() == InteractionHand.OFF_HAND) {
 			right = !right;
 		}
 		return new Parry(entity.getId(), right, lately ? met.line() : -1, lately ? since : -1.0F, lately && met.parried(), Armed.dual(entity),

@@ -156,7 +156,7 @@ public final class WindKick {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (payload, ctx) -> kick(ctx.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), true, () -> kick(ctx.player())));
 		ServerTickEvents.END_SERVER_TICK.register(WindKick::tick);
 	}
 

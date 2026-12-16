@@ -1,0 +1,21 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymospowers:beast_pelt_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_boots",
+			"required": false
+		}
+	]
+}

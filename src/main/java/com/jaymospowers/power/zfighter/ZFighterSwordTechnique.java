@@ -160,13 +160,13 @@ public final class ZFighterSwordTechnique {
 		ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
 	}
 
-	// ---- in Combo Clash's string ----
+	// ---- in the string ----
 
 	/**
-	 * Andy (2026-11-29): Sword Technique goes into Combo Clash's 4-hit string. A Z Fighter who has learned it, with a sword
+	 * Andy (2026-11-29): Sword Technique goes into the 4-hit string. A Z Fighter who has learned it, with a sword
 	 * or spear in hand, throws each blow of the string as one of its cuts: a ki-lit slash and a thrust of the blade arm,
 	 * the fourth ending in the technique's ki burst round the foe ({@link #STRING_BURST_KI} ki; with too little, a plain
-	 * cut). A held blow (red) has ki behind it, as his fists' do ({@code ZFighterCombo#HELD_KI}). Combo Clash keeps the
+	 * cut). A held blow (red) has ki behind it, as his fists' do ({@code ZFighterCombo#HELD_KI}). the string keeps the
 	 * timing, reach and damage, and its soft finisher throw; the burst's damage and push are the technique's own, a share
 	 * of its full burst ({@link #STRING_BURST_SHARE}). The G technique itself is unchanged.
 	 */
@@ -174,7 +174,7 @@ public final class ZFighterSwordTechnique {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			if (!clashes(player)) {
-				return com.jaymospowers.compat.ComboClashCompat.NOT_OURS;
+				return com.jaymospowers.combat.Fighting.NOT_OURS;
 			}
 			UUID id = player.getUUID();
 			CLASH_KI.remove(id);
@@ -192,7 +192,7 @@ public final class ZFighterSwordTechnique {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F,
 				blow.fourth() ? 1.2F : 1.6F);
 			ZFighterHands.thrust(player, ZFighterHands.hand(player, true), ZFighterHands.JAB);
-			return blow.outOfDash() && player.onGround() ? com.jaymospowers.compat.ComboClashCompat.LUNGE : com.jaymospowers.compat.ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? com.jaymospowers.combat.Fighting.LUNGE : com.jaymospowers.combat.Fighting.THROWN;
 		}
 
 		@Override
@@ -238,7 +238,7 @@ public final class ZFighterSwordTechnique {
 				near.hurtServer(level, ZFighterKi.source(player), burst * scale);
 				ZFighterKi.push(near, away.lengthSqr() < 1.0E-6 ? LockOn.aim(player) : away.normalize(), 0.6 * scale, 0.2);
 			}
-			// the foe the blow struck takes the burst too, Combo Clash's throw carrying it
+			// the foe the blow struck takes the burst too, the string's throw carrying it
 			target.setInvulnerableTime(0);
 			target.hurtServer(level, ZFighterKi.source(player), burst);
 			com.jaymospowers.core.Shakes.send(player, 0.4F, at);

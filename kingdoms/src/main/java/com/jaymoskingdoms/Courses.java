@@ -291,7 +291,9 @@ public final class Courses {
 			return false;
 		}
 		return Routines.busy(v) || Meals.eating(v) || Outings.busy(v) || WaterChores.busy(v) || Hunters.busy(v) || Neighbours.meeting(v)
-			|| MillHands.busy(v) || MillHorses.leading(v) || Bakers.busy(v);
+			|| MillHands.busy(v) || MillHorses.leading(v) || Bakers.busy(v)
+			// ((t2) at work going between the spots of their trade's place, and (w2) at the bell: not MCA's stroll round it)
+			|| WorkScenes.working(v) || SitDownTalks.busy(v);
 	}
 
 	/** ({@code BrainMixin}) {@code body}'s brain begins (or ends, null) its tick. */

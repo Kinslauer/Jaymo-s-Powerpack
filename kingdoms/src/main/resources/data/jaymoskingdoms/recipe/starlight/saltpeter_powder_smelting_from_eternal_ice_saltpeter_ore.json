@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:eternal_ice_saltpeter_ore",
+  "experience": 1.0,
+  "cookingtime": 300,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:saltpeter_powder"
+  }
+}

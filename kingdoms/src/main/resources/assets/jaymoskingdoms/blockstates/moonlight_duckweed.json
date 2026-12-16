@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_duckweed"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_duckweed",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_duckweed",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_duckweed",
+        "y": 90
+      }
+    ]
+  }
+}

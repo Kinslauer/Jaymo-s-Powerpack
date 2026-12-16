@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "jaymoskingdoms:block/starlight/voidstone_redstone_ore_off"
+    },
+    "lit=true": {
+      "model": "jaymoskingdoms:block/starlight/voidstone_redstone_ore"
+    }
+  }
+}

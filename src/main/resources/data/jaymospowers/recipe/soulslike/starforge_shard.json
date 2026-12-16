@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " #V",
+    "#S#",
+    "V# "
+  ],
+  "key": {
+    "#": "jaymospowers:moonstone",
+    "S": "#jaymospowers:sovereign_souls",
+    "V": "jaymospowers:verglas"
+  },
+  "result": {
+    "id": "jaymospowers:starforge_shard",
+    "count": 1
+  }
+}

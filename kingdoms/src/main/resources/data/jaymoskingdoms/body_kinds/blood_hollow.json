@@ -1,0 +1,9 @@
+{
+  "members": [
+    "heritage:hollow"
+  ],
+  "takes": {
+    "piercing": 0.85,
+    "bludgeoning": 1.1
+  }
+}

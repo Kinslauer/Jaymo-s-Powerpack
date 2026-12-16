@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "#",
+    "X"
+  ],
+  "key": {
+    "#": "jaymospowers:verglas",
+    "X": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "jaymospowers:glimmerfang",
+    "count": 1
+  }
+}

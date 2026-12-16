@@ -364,7 +364,7 @@ public final class Approaches {
 		return at != null && now - at < SUSPECT_TICKS;
 	}
 
-	private static void clearSuspicion(ServerPlayer player, int faction) {
+	static void clearSuspicion(ServerPlayer player, int faction) {
 		Map<Integer, Long> mine = SUSPECTS.get(Identities.suspectId(player, faction));
 		if (mine != null) {
 			mine.remove(faction);
@@ -601,7 +601,7 @@ public final class Approaches {
 		// (0.7.337) not while a villager's coming over to introduce themselves (Handshakes)
 		// (nor while someone has drawn them aside for a private word: PrivateWords)
 		if (ACTIVE.containsKey(id) || PrivateWords.busy(id) || Handshakes.awaited(player) || !player.isAlive() || player.isSpectator() || player.isSleeping() || fighting(player)
-			|| (!forced && player.containerMenu != player.inventoryMenu) || unreachable(player)) {
+			|| (!forced && (player.containerMenu != player.inventoryMenu || Conversations.busy(player) || Menus.asking(player))) || unreachable(player)) {
 			return false;
 		}
 		if (!forced && Emergencies.near(level, player.position())) {
@@ -625,7 +625,7 @@ public final class Approaches {
 		Faction bestFaction = null;
 		int bestTopic = -1, total = 0;
 		for (Mob mob : near) {
-			if (!free(mob) || (!forced && met(mob, player, now)) || !mob.hasLineOfSight(player)) {
+			if (!free(mob) || (!forced && (Conversations.busy(mob) || SceneMood.held(mob) || met(mob, player, now))) || !mob.hasLineOfSight(player)) {
 				continue;
 			}
 
@@ -1598,8 +1598,13 @@ public final class Approaches {
 				a.mob.setTarget(player);
 			}
 		} else if (option == 1) {
-			// (| not ||: marked goods are taken back whether or not they were suspected)
-			if (suspected(player, f.id(), now) | StolenGoods.confiscate(level, player, f) > 0) {
+			// (Andy's picks p2-p4: past a fine, a find costs the cells or banishment, by what it's worth)
+			StolenGoods.Haul haul = StolenGoods.haul(player, f);
+			boolean sus = suspected(player, f.id(), now);
+			if (StolenGoods.confiscate(level, player, f) > 0 && StolenGoods.punish(level, player, f, a.mob, haul)) {
+				clearSuspicion(player, f.id());
+				Reputation.change(player, f, SEARCH_FOUND_REP);
+			} else if (sus || haul.any()) {
 				// (0.7.490) in the town's coin first, then emeralds
 				int fine = Currencies.fine(level.getServer(), player, f, FINE);
 				toTreasury(level, f, fine);
@@ -1630,6 +1635,43 @@ public final class Approaches {
 		return !Commandments.truth(a.mob);
 	}
 
+	/** A guard's search of {@code player}'s pack, allowed (or forced, for a haul no bribe covers): what turns up, and what it costs. */
+	private static void searchPack(ServerLevel level, Approach a, ServerPlayer player, Faction f, int tv, String temper, String k, long now) {
+		// (0.7.535) the Ash Whisperer's tenth: a pack opened to a guard
+		Commandments.act(player, "searched");
+		// (Andy's picks p2-p4: past a fine, a find costs the cells or banishment, by what it's worth; marked goods are taken
+		// back whether or not they were suspected)
+		StolenGoods.Haul haul = StolenGoods.haul(player, f);
+		boolean sus = suspected(player, f.id(), now);
+		if (StolenGoods.confiscate(level, player, f) > 0 && StolenGoods.punish(level, player, f, a.mob, haul)) {
+			clearSuspicion(player, f.id());
+			Reputation.change(player, f, SEARCH_FOUND_REP);
+		} else if (sus || haul.any()) {
+			// (what was taken turns up: what carries the realm's mark goes back, with a fine)
+			// (0.7.490) in the town's coin first, then emeralds
+			int fine = Currencies.fine(level.getServer(), player, f, FINE);
+			toTreasury(level, f, fine);
+			clearSuspicion(player, f.id());
+			Reputation.change(player, f, SEARCH_FOUND_REP);
+			reply(level, a, k + "found." + temper, Speech.RED, Currencies.asked(level.getServer(), f, fine));
+			if (fine > 0) {
+				// (Andy's noble tyrant, q30) a fine paid under his law
+				NobleTyrants.finePaid(player, f);
+			}
+			if (fine < FINE && (tv == TYRANT || tv == PARANOID)) {
+				// (and they can't pay it)
+				Theft.arrest(player, level, f, ARREST_TICKS);
+			}
+		} else {
+			Reputation.change(player, f, SEARCH_CLEAN_REP[tv]);
+			if (tv == TYRANT && canPay(player, a, 1)) {
+				// (a fee for the trouble of searching you, a coin's worth)
+				toTreasury(level, f, Currencies.fine(level.getServer(), player, f, 1));
+			}
+			reply(level, a, k + "clean." + temper, Speech.WHITE);
+		}
+	}
+
 	/** The player answered a guard's search, toll, bout or loyalty test: what comes of it depends on the king. */
 	private static void guardsBusiness(ServerLevel level, Approach a, ServerPlayer player, Faction f, int option) {
 		int tv = a.variant;
@@ -1640,33 +1682,7 @@ public final class Approaches {
 		switch (a.topic) {
 			case SEARCH -> {
 				if (option == 0) {
-					// (0.7.535) the Ash Whisperer's tenth: a pack opened to a guard
-					Commandments.act(player, "searched");
-					// (| not ||: marked goods are taken back whether or not they were suspected)
-					if (suspected(player, f.id(), now) | StolenGoods.confiscate(level, player, f) > 0) {
-						// (what was taken turns up: what carries the realm's mark goes back, with a fine)
-						// (0.7.490) in the town's coin first, then emeralds
-						int fine = Currencies.fine(level.getServer(), player, f, FINE);
-						toTreasury(level, f, fine);
-						clearSuspicion(player, f.id());
-						Reputation.change(player, f, SEARCH_FOUND_REP);
-						reply(level, a, k + "found." + temper, Speech.RED, Currencies.asked(level.getServer(), f, fine));
-						if (fine > 0) {
-							// (Andy's noble tyrant, q30) a fine paid under his law
-							NobleTyrants.finePaid(player, f);
-						}
-						if (fine < FINE && (tv == TYRANT || tv == PARANOID)) {
-							// (and they can't pay it)
-							Theft.arrest(player, level, f, ARREST_TICKS);
-						}
-					} else {
-						Reputation.change(player, f, SEARCH_CLEAN_REP[tv]);
-						if (tv == TYRANT && canPay(player, a, 1)) {
-							// (a fee for the trouble of searching you, a coin's worth)
-							toTreasury(level, f, Currencies.fine(level.getServer(), player, f, 1));
-						}
-						reply(level, a, k + "clean." + temper, Speech.WHITE);
-					}
+					searchPack(level, a, player, f, tv, temper, k, now);
 				} else if (option == 1) {
 					Reputation.change(player, f, SEARCH_REFUSE_REP[tv]);
 					reply(level, a, k + "refuse." + temper, tv == TYRANT || tv == PARANOID || tv == WARLORD || tv == PURIST ? Speech.RED : Speech.WHITE);
@@ -1677,11 +1693,17 @@ public final class Approaches {
 						Purists.shoulder(level, a.mob, player);
 					}
 				} else if (bribe(player, a) && (tv == TYRANT || tv == REVELER || tv == PLAIN || tv == PURIST_KIN)) {
-					// (a bribe they'll take: whatever you carry, they never saw it)
-					// (0.7.498) in the town's coin, then bits
-					Currencies.fine(level.getServer(), player, f, a.price);
-					clearSuspicion(player, f.id());
-					reply(level, a, k + "bribe." + temper, Speech.WHITE);
+					if (StolenGoods.banishable(level, player, f)) {
+						// (Andy's pick p6) a haul worth banishment: no coin covers that, and he looks anyway
+						tell(level, a, Component.translatable("stolen.jaymoskingdoms.verdict.bribe_big." + random.nextInt(StolenGoods.LINES)), Speech.RED);
+						searchPack(level, a, player, f, tv, temper, k, now);
+					} else {
+						// (a bribe they'll take: whatever you carry, they never saw it)
+						// (0.7.498) in the town's coin, then bits
+						Currencies.fine(level.getServer(), player, f, a.price);
+						clearSuspicion(player, f.id());
+						reply(level, a, k + "bribe." + temper, Speech.WHITE);
+					}
 				} else if (Commandments.truth(a.mob)) {
 					// (0.7.535) the Truth's guard won't lie for coin, whatever his king is like
 					Reputation.change(player, f, BRIBE_REFUSED_REP);

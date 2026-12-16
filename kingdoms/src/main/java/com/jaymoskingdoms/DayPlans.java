@@ -382,7 +382,7 @@ public final class DayPlans {
 	public static void roads(@Nullable Mob mob, Node[] next, int count) {
 		if (!(mob instanceof Villager v) || v.isBaby() || !(v.level() instanceof ServerLevel level) || v.getTarget() != null
 			|| Comrades.target(v) != null || Emergencies.hurrying(v) || Frights.scared(v.getUUID()) || Frights.afraid(v.getUUID())
-			|| McaCompat.panicking(v) || NpcStamina.late(v)) {
+			|| McaCompat.panicking(v) || NpcStamina.late(v, NpcStamina.LATE_FROM)) {
 			return;
 		}
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();

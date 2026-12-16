@@ -38,9 +38,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class CharacterScreen extends Screen {
 	/** The most the page is wide, the figure box's width and least height, the header's height, a gap, a list row's height. */
-	static final int MAX_W = 460, FIG_W = 132, FIG_MIN_H = 196, HEADER_H = 26, GAP = 4, ROW = 11;
+	static final int MAX_W = 760, FIG_W = 220, FIG_MIN_H = 148, HEADER_H = 20, GAP = 4, ROW = 11;
 	/** A worn-gear well's size and step down the box's sides, and the room the name lines take under the figure. */
-	static final int VITAL_ROW = 28, WELL = 18, WELL_STEP = 22, NAMES_H = 46;
+	static final int VITAL_ROW = 28, WELL = 18, WELL_STEP = 22;
 	static final int GOLD_EDGE = 0xFFB89B3F, EDGE_DIM = 0x90B89B3F, POWER = 0xFF4FC3A8;
 	static final int HEALTH = 0xFFC84040, HUNGER = 0xFFB8863C, STAMINA = 0xFFE08A30, ARMOUR = 0xFF8FA3B8, XP = 0xFF80D060, MASTERY = 0xFF6AA8FF,
 		BLOWS = 0xFF6AA8FF;
@@ -69,7 +69,8 @@ public class CharacterScreen extends Screen {
 	 * and cutting the scroll itself down then threw the player back to the top (Andy: "the panel up to top falls out
 	 * often").
 	 */
-	private int scroll, maxScroll;
+	private int scroll, maxScroll, section, tabsHeight;
+	private static final String[] SECTIONS = {"overview", "attributes", "resistances", "record"};
 	/** A line of links' height, and the gap between two links. */
 	static final int LINK_ROW = 12, LINK_GAP = 10;
 	/** The links of the Record panel as last drawn: where each is, and what it opens. */
@@ -105,7 +106,20 @@ public class CharacterScreen extends Screen {
 		if (this.minecraft.getConnection() != null) {
 			this.minecraft.getConnection().send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.REQUEST_STATS));
 		}
-		int w = 96;
+		int columns = pageW() < 280 ? 2 : 4;
+		this.tabsHeight = 18 * (SECTIONS.length / columns);
+		for (int i = 0; i < SECTIONS.length; i++) {
+			int index = i, col = i % columns;
+			int x = left() + col * pageW() / columns;
+			int width = left() + (col + 1) * pageW() / columns - x - 2;
+			addRenderableWidget(com.jaymospowers.client.ui.FlatButton.builder(t(SECTIONS[i]), b -> {
+				this.section = index;
+				this.scroll = 0;
+				this.linkAt.clear();
+				this.linkOpens.clear();
+			}).bounds(x, top() + HEADER_H + i / columns * 18, width, 16).build());
+		}
+		int w = Math.min(96, (pageW() + 4) / (MenuTabs.characterButtons().size() + 1) - 4);
 		int bx = left() + pageW() - w;
 		int by = this.height - 6 - 6 - 16;
 		var toggle = com.jaymospowers.client.ui.FlatButton.builder(
@@ -274,8 +288,22 @@ public class CharacterScreen extends Screen {
 		return rows;
 	}
 
-	private static int listHeight(List<Row> rows) {
-		return 20 + rows.size() * ROW + 4;
+	private int rowHeight(Row r, int width) {
+		int room = width - 16;
+		int value = r.value() == null ? 0 : this.font.width(r.value()) + 6;
+		int lines = this.font.split(r.label(), Math.max(1, room - (value > room / 2 ? 0 : value))).size();
+		if (value > room / 2) {
+			lines += this.font.split(r.value(), room).size();
+		}
+		return Math.max(1, lines) * ROW + (r.share() >= 0 ? 5 : 1);
+	}
+
+	private int listHeight(List<Row> rows, int width) {
+		int height = 24;
+		for (Row r : rows) {
+			height += rowHeight(r, width);
+		}
+		return height;
 	}
 
 	@Override
@@ -307,37 +335,37 @@ public class CharacterScreen extends Screen {
 		graphics.fill(x + 6, y, x + 30, y + 1, accent);
 	}
 
-	/** A titled list in a box; returns its height. */
-	private int list(GuiGraphicsExtractor graphics, int x, int y, int w, Component title, int accent, List<Row> rows) {
-		return list(graphics, x, y, w, title, accent, rows, 0);
-	}
-
 	/** A titled list in a box, {@code extra} more room under its title (for lines of links); returns its height. */
 	private int list(GuiGraphicsExtractor graphics, int x, int y, int w, Component title, int accent, List<Row> rows, int extra) {
-		int h = listHeight(rows) + extra;
+		int h = listHeight(rows, w) + extra;
 		box(graphics, x, y, w, h, accent);
 		int inner = w - 16;
 		UiStyle.line(graphics, this.font, title, x + 8, y + 6, inner, PowerScreen.COLOR_TEXT);
 		int ry = y + 20 + extra;
-		int w8 = w - 16;
 		for (Row r : rows) {
+			int height = rowHeight(r, w);
 			if (r.tip() != null) {
-				point(this.mouseX, this.mouseY, x + 4, ry, w - 8, ROW, r.label(), r.tip());
+				point(this.mouseX, this.mouseY, x + 4, ry, w - 8, height, r.label(), r.tip());
 			}
-			if (r.value() == null) {
-				UiStyle.line(graphics, this.font, r.label(), x + 8, ry + 1, w8, r.color());
-			} else if (r.share() >= 0.0F) {
-				int labelW = Math.min(this.font.width(r.label()), w8 * 2 / 5);
-				UiStyle.line(graphics, this.font, r.label(), x + 8, ry + 1, labelW, PowerScreen.COLOR_DIM);
-				int valueW = this.font.width("100%");
-				UiStyle.lineRight(graphics, this.font, r.value(), x + 8 + w8 * 3 / 5, ry + 1, valueW, PowerScreen.COLOR_DIM);
-				UiStyle.bar(graphics, x + 8 + w8 * 3 / 5 + 4, ry + 4, w8 * 2 / 5 - 4, 3, Mth.clamp(r.share(), 0.0F, 1.0F), r.color());
-			} else {
-				int labelW = Math.min(this.font.width(r.label()), w8 / 2);
-				UiStyle.line(graphics, this.font, r.label(), x + 8, ry + 1, labelW, PowerScreen.COLOR_DIM);
-				UiStyle.lineRight(graphics, this.font, r.value(), x + 8 + w8, ry + 1, w8 - labelW - 6, r.color());
+			int value = r.value() == null ? 0 : this.font.width(r.value()) + 6;
+			boolean stacked = value > inner / 2;
+			int ty = ry + 1;
+			for (var line : this.font.split(r.label(), Math.max(1, inner - (stacked ? 0 : value)))) {
+				graphics.text(this.font, line, x + 8, ty, r.value() == null ? r.color() : PowerScreen.COLOR_DIM);
+				ty += ROW;
 			}
-			ry += ROW;
+			if (stacked) {
+				for (var line : this.font.split(r.value(), inner)) {
+					graphics.text(this.font, line, x + 8, ty, r.color());
+					ty += ROW;
+				}
+			} else if (r.value() != null) {
+				graphics.text(this.font, r.value(), x + w - 8 - value + 6, ry + 1, r.color());
+			}
+			if (r.share() >= 0) {
+				UiStyle.bar(graphics, x + 8, ry + height - 5, inner, 3, Mth.clamp(r.share(), 0.0F, 1.0F), r.color());
+			}
+			ry += height;
 		}
 		return h;
 	}
@@ -354,14 +382,14 @@ public class CharacterScreen extends Screen {
 	}
 
 	/** A bar with its label and numbers over it; {@code tip}, if any, is its hover box's text. */
-	private void meter(GuiGraphicsExtractor graphics, int x, int y, int w, Component label, Component value, float share, int color, @Nullable Component tip) {
+	private void meter(GuiGraphicsExtractor graphics, int left, int top, int w, int cols, int slot, Component label, Component value, float share, int color, @Nullable Component tip) {
+		int x = left + slot % cols * (w + 8), y = top + slot / cols * VITAL_ROW;
 		if (tip != null) {
 			point(this.mouseX, this.mouseY, x - 2, y - 2, w + 4, VITAL_ROW - 4, label, value, tip);
 		}
-		int valueW = Math.min(this.font.width(value), w / 2);
-		UiStyle.line(graphics, this.font, label, x, y, w - valueW - 4, PowerScreen.COLOR_DIM);
-		UiStyle.lineRight(graphics, this.font, value, x + w, y, valueW, PowerScreen.COLOR_TEXT);
-		UiStyle.bar(graphics, x, y + 11, w, 3, Mth.clamp(share, 0.0F, 1.0F), color);
+		UiStyle.line(graphics, this.font, label, x, y, w, PowerScreen.COLOR_DIM);
+		UiStyle.line(graphics, this.font, value, x, y + 10, w, PowerScreen.COLOR_TEXT);
+		UiStyle.bar(graphics, x, y + 20, w, 3, Mth.clamp(share, 0.0F, 1.0F), color);
 	}
 
 	/** A round soft patch of {@code color} ({@code 0xRRGGBB}) made of rings that fade out, centred on {@code cx, cy}. */
@@ -420,32 +448,46 @@ public class CharacterScreen extends Screen {
 		int xpNeeded = player.getXpNeededForNextLevel();
 		Component xp = t("xp", Mth.floor(player.experienceProgress * xpNeeded), xpNeeded);
 		int xpW = this.font.width(xp);
-		StringBuilder line = new StringBuilder(level.getString());
-		for (Component c : who) {
-			line.append("  ·  ").append(c.getString());
-		}
-		UiStyle.line(graphics, this.font, Component.literal(line.toString()), x, y, pw - xpW - 8, PowerScreen.COLOR_GOLD);
+		UiStyle.line(graphics, this.font, level, x, y, pw - xpW - 8, PowerScreen.COLOR_GOLD);
 		UiStyle.lineRight(graphics, this.font, xp, x + pw, y, xpW, PowerScreen.COLOR_DIM);
 		UiStyle.bar(graphics, x, y + 12, pw, 3, share(player.experienceProgress, 1.0F), PowerScreen.COLOR_GOLD);
 		this.viewTop = y - 2;
 		this.viewBottom = y + 16;
 		point(mouseX, mouseY, x, y - 2, pw, 18, level, tip("experience", xpNeeded - Mth.floor(player.experienceProgress * xpNeeded)));
 		// the body scrolls under the header, leaving room for the footer toggle
-		int bodyTop = y + HEADER_H + GAP, bodyBottom = bottom - 20, view = Math.max(1, bodyBottom - bodyTop);
+		int columns = pw < 280 ? 2 : 4;
+		int tabX = x + this.section % columns * pw / columns, tabY = y + HEADER_H + this.section / columns * 18 + 16;
+		graphics.fill(tabX, tabY, tabX + pw / columns - 2, tabY + 1, PowerScreen.COLOR_GOLD);
+		int bodyTop = y + HEADER_H + this.tabsHeight + GAP, bodyBottom = bottom - 20, view = Math.max(1, bodyBottom - bodyTop);
 		this.viewTop = bodyTop;
 		this.viewBottom = bodyBottom;
-		int figW = Math.min(FIG_W, pw / 2), figH = Math.max(FIG_MIN_H, view);
+		int figW = Math.clamp(pw / 3, 80, FIG_W);
+		List<Component> identity = new ArrayList<>();
+		identity.add(player.getDisplayName());
+		identity.addAll(who);
+		int namesH = 6;
+		for (Component name : identity) {
+			namesH += this.font.split(name, figW - 12).size() * ROW;
+		}
+		int figH = Math.max(Math.max(FIG_MIN_H, namesH + 100), view);
 		int rx = x + figW + GAP * 2, rw = pw - figW - GAP * 2;
-		boolean pair = rw >= 250;
-		List<Row> attributes = attributes(player), resistances = resistances(player), record = record(player);
-		List<Object[]> reserves = reserves(player);
-		int powerH = 48, vitalsH = 6 + VITAL_ROW * Mth.ceil((5 + reserves.size()) / 3.0F);
-		int pairH = pair ? Math.max(listHeight(attributes), listHeight(resistances)) : listHeight(attributes) + GAP + listHeight(resistances);
+		List<Row> details = switch (this.section) {
+			case 1 -> attributes(player);
+			case 2 -> resistances(player);
+			case 3 -> record(player);
+			default -> List.of();
+		};
+		List<Object[]> reserves = this.section == 0 ? reserves(player) : List.of();
+		int cols = Math.clamp((rw - 8) / 78, 1, 3);
+		int powerH = 58, vitalsH = 8 + VITAL_ROW * ((5 + reserves.size() + cols - 1) / cols);
 		// links of other mods' pages (Kingdoms' papers, Reincarnate): right of the Record's title when they all fit there,
 		// otherwise on lines of their own under it (four of them ran back over the title and out of the box)
 		List<Component> linkLabels = new ArrayList<>();
 		List<Runnable> linkRuns = new ArrayList<>();
 		for (var link : MenuTabs.characterLinks()) {
+			if (this.section != 3) {
+				break;
+			}
 			try {
 				Component label = link.getKey().get();
 				if (label != null) {
@@ -475,15 +517,15 @@ public class CharacterScreen extends Screen {
 			}
 		}
 		int linkExtra = linkLines * LINK_ROW;
-		int rightH = powerH + GAP + vitalsH + GAP + pairH + GAP + listHeight(record) + linkExtra;
+		int rightH = this.section == 0 ? powerH + GAP + vitalsH : listHeight(details, rw) + linkExtra;
 		int total = Math.max(figH, rightH);
 		this.maxScroll = Math.max(0, total - view);
 		int scroll = Math.min(this.scroll, this.maxScroll);
 		graphics.enableScissor(x - 4, bodyTop, x + pw + 4, bodyBottom);
-		int by = bodyTop - scroll;
+		int by = bodyTop - Math.min(scroll, figH - view);
 		// you
 		box(graphics, x, by, figW, figH, PowerScreen.COLOR_GOLD);
-		int cx = x + figW / 2, areaTop = by + 8, areaBottom = by + figH - NAMES_H - 6;
+		int cx = x + figW / 2, areaTop = by + 8, areaBottom = by + figH - namesH - 6;
 		int figTop = areaTop, figBottom = areaBottom;
 		for (int i = 0; i < 4; i++) {
 			EquipmentSlot slot = new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}[i];
@@ -503,69 +545,61 @@ public class CharacterScreen extends Screen {
 		if (innerR - innerL >= 24) {
 			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, innerL, figTop, innerR, figBottom, size, 0.0625F, mouseX, mouseY, player);
 		}
-		int ny = by + figH - NAMES_H;
-		UiStyle.lineCentred(graphics, this.font, player.getDisplayName(), cx, ny, figW - 8, PowerScreen.COLOR_TEXT);
-		for (int i = 0; i < Math.min(3, who.size()); i++) {
-			UiStyle.lineCentred(graphics, this.font, who.get(i), cx, ny + 12 + i * 11, figW - 8, i == 0 ? PowerScreen.COLOR_DIM : PowerScreen.COLOR_GOLD);
-		}
-		// power
-		int ry = by;
-		box(graphics, rx, ry, rw, powerH, POWER);
-		Power power = Powers.of(player);
-		Component powerName = power == null ? t("no_power") : power.name();
-		point(mouseX, mouseY, rx, ry, rw, powerH, power == null ? t("no_power") : power.name(), power == null ? tip("no_power") : power.description(),
-			power == null || player.isCreative() ? null : tip("mastery"));
-		UiStyle.line(graphics, this.font, t("power", powerName), rx + 8, ry + 6, rw - 16, power == null ? PowerScreen.COLOR_DIM : POWER);
-		if (power != null) {
-			Component fate = Component.translatable(Fate.isAscended(player)
-				? Fate.isCorrupted(player) ? "screen.jaymospowers.badge.ascended_corrupted" : "screen.jaymospowers.badge.ascended"
-				: Fate.isCorrupted(player) ? "screen.jaymospowers.badge.corrupted" : "screen.jaymospowers.badge.mortal");
-			if (!player.isCreative()) {
-				Component mastery = Component.translatable("screen.jaymospowers.mastery.count", Mastery.unlocked(player), Mastery.ALL);
-				int mw = Math.min(this.font.width(mastery), rw / 2);
-				UiStyle.lineRight(graphics, this.font, mastery, rx + rw - 8, ry + 6, mw, PowerScreen.COLOR_DIM);
-				float progress = Mastery.progress(player);
-				UiStyle.bar(graphics, rx + 8, ry + 20, rw - 16, 4, progress >= 0.0F ? progress : share(Mastery.unlocked(player), Mastery.ALL), MASTERY);
+		int ny = by + figH - namesH;
+		for (int i = 0; i < identity.size(); i++) {
+			for (var name : this.font.split(identity.get(i), figW - 12)) {
+				graphics.centeredText(this.font, name, cx, ny, i == 0 ? PowerScreen.COLOR_TEXT : PowerScreen.COLOR_GOLD);
+				ny += ROW;
 			}
-			UiStyle.line(graphics, this.font, t("fate", fate), rx + 8, ry + 30, rw - 16, PowerScreen.COLOR_DIM);
 		}
-		ry += powerH + GAP;
-		// vitals
-		box(graphics, rx, ry, rw, vitalsH, HEALTH);
-		int colW = (rw - 16 - 2 * 8) / 3;
-		Feathers.View stamina = Feathers.view(player);
-		meter(graphics, rx + 8, ry + 6, colW, t("health"), of(Mth.ceil(player.getHealth()), Mth.ceil(player.getMaxHealth())),
-			share(player.getHealth(), player.getMaxHealth()), HEALTH, tip("health"));
-		meter(graphics, rx + 8 + colW + 8, ry + 6, colW, t("hunger"), of(player.getFoodData().getFoodLevel(), 20),
-			share(player.getFoodData().getFoodLevel(), 20.0F), HUNGER, tip("hunger"));
-		meter(graphics, rx + 8 + 2 * (colW + 8), ry + 6, colW, t("stamina"), of(stamina.feathers(), stamina.cap()),
-			share(stamina.feathers(), stamina.cap()), STAMINA, tip("stamina"));
-		meter(graphics, rx + 8, ry + 34, colW, t("armour"), num(player.getArmorValue()), share(player.getArmorValue(), 20.0F), ARMOUR,
-			tip("armour"));
-		meter(graphics, rx + 8 + colW + 8, ry + 34, colW, t("experience"), t("level", player.experienceLevel), player.experienceProgress, XP,
-			tip("experience", xpNeeded - Mth.floor(player.experienceProgress * xpNeeded)));
-		// the reserves a power or magic keeps (ki, mana), after the rest
-		for (int i = 0; i < reserves.size(); i++) {
-			Object[] r = reserves.get(i);
-			int slot = 5 + i;
-			meter(graphics, rx + 8 + slot % 3 * (colW + 8), ry + 6 + slot / 3 * VITAL_ROW, colW, (Component)r[0], (Component)r[1], (Float)r[2], (Integer)r[3],
-				r.length >= 5 && r[4] instanceof Component tip ? tip : null);
-		}
-		ry += vitalsH + GAP;
-		// attributes and resistances, side by side when there is room
-		if (pair) {
-			int half = (rw - GAP) / 2;
-			list(graphics, rx, ry, half, t("attributes"), POWER, attributes);
-			list(graphics, rx + half + GAP, ry, rw - half - GAP, t("resistances"), BLOWS, resistances);
+		int ry = bodyTop - scroll;
+		this.linkAt.clear();
+		this.linkOpens.clear();
+		if (this.section == 0) {
+			box(graphics, rx, ry, rw, powerH, POWER);
+			Power power = Powers.of(player);
+			Component powerName = power == null ? t("no_power") : power.name();
+			point(mouseX, mouseY, rx, ry, rw, powerH, power == null ? t("no_power") : power.name(), power == null ? tip("no_power") : power.description(),
+				power == null || player.isCreative() ? null : tip("mastery"));
+			UiStyle.line(graphics, this.font, t("power", powerName), rx + 8, ry + 6, rw - 16, power == null ? PowerScreen.COLOR_DIM : POWER);
+			if (power != null) {
+				Component fate = Component.translatable(Fate.isAscended(player)
+					? Fate.isCorrupted(player) ? "screen.jaymospowers.badge.ascended_corrupted" : "screen.jaymospowers.badge.ascended"
+					: Fate.isCorrupted(player) ? "screen.jaymospowers.badge.corrupted" : "screen.jaymospowers.badge.mortal");
+				if (!player.isCreative()) {
+					Component mastery = Component.translatable("screen.jaymospowers.mastery.count", Mastery.unlocked(player), Mastery.ALL);
+					int mw = rw - 16;
+					UiStyle.lineRight(graphics, this.font, mastery, rx + rw - 8, ry + 18, mw, PowerScreen.COLOR_DIM);
+					float progress = Mastery.progress(player);
+					UiStyle.bar(graphics, rx + 8, ry + 30, rw - 16, 4, progress >= 0.0F ? progress : share(Mastery.unlocked(player), Mastery.ALL), MASTERY);
+				}
+				UiStyle.line(graphics, this.font, t("fate", fate), rx + 8, ry + 40, rw - 16, PowerScreen.COLOR_DIM);
+			}
+			ry += powerH + GAP;
+			// vitals
+			box(graphics, rx, ry, rw, vitalsH, HEALTH);
+			int colW = (rw - 8) / cols - 8;
+			Feathers.View stamina = Feathers.view(player);
+			meter(graphics, rx + 8, ry + 6, colW, cols, 0, t("health"), of(Mth.ceil(player.getHealth()), Mth.ceil(player.getMaxHealth())),
+				share(player.getHealth(), player.getMaxHealth()), HEALTH, tip("health"));
+			meter(graphics, rx + 8, ry + 6, colW, cols, 1, t("hunger"), of(player.getFoodData().getFoodLevel(), 20),
+				share(player.getFoodData().getFoodLevel(), 20.0F), HUNGER, tip("hunger"));
+			meter(graphics, rx + 8, ry + 6, colW, cols, 2, t("stamina"), of(stamina.feathers(), stamina.cap()),
+				share(stamina.feathers(), stamina.cap()), STAMINA, tip("stamina"));
+			meter(graphics, rx + 8, ry + 6, colW, cols, 3, t("armour"), num(player.getArmorValue()), share(player.getArmorValue(), 20.0F), ARMOUR,
+				tip("armour"));
+			meter(graphics, rx + 8, ry + 6, colW, cols, 4, t("experience"), t("level", player.experienceLevel), player.experienceProgress, XP,
+				tip("experience", xpNeeded - Mth.floor(player.experienceProgress * xpNeeded)));
+			// the reserves a power or magic keeps (ki, mana), after the rest
+			for (int i = 0; i < reserves.size(); i++) {
+				Object[] r = reserves.get(i);
+				int slot = 5 + i;
+				meter(graphics, rx + 8, ry + 6, colW, cols, slot, (Component)r[0], (Component)r[1], (Float)r[2], (Integer)r[3],
+					r.length >= 5 && r[4] instanceof Component tip ? tip : null);
+			}
 		} else {
-			ry += list(graphics, rx, ry, rw, t("attributes"), POWER, attributes) + GAP;
-			list(graphics, rx, ry, rw, t("resistances"), BLOWS, resistances);
-			ry -= listHeight(attributes) + GAP;
+			list(graphics, rx, ry, rw, t(SECTIONS[this.section]), this.section == 1 ? POWER : this.section == 2 ? BLOWS : PowerScreen.COLOR_GOLD, details, linkExtra);
 		}
-		ry += pairH + GAP;
-		list(graphics, rx, ry, rw, t("record"), PowerScreen.COLOR_GOLD, record, linkExtra);
-		linkAt.clear();
-		linkOpens.clear();
 		if (beside) {
 			// right to left from the box's right edge, the first link rightmost (as they have always sat)
 			int lx = rx + rw - 8;

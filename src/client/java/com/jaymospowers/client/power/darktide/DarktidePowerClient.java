@@ -42,7 +42,7 @@ public final class DarktidePowerClient implements PowerClient {
 	private static int surfHoldTicks;
 	private static boolean surfSent;
 
-	/** Whether Darktide is currently charging its hold-LMB strong attack (yields Combo Clash). */
+	/** Whether Darktide is currently charging its hold-LMB strong attack (the string stands aside). */
 	public static boolean holdingStrong() {
 		return strongSent;
 	}

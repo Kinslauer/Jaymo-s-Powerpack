@@ -1,0 +1,19 @@
+{
+  "members": [
+    "minecraft:stray",
+    "minecraft:polar_bear",
+    "jaymoskingdoms:frost_giant",
+    "jaymoskingdoms:arctic_giant",
+    "jaymoskingdoms:snow_giant",
+    "jaymoskingdoms:rime_giant",
+    "jaymoskingdoms:rime_spectre",
+    "jaymoskingdoms:snow_widow",
+    "jaymoskingdoms:snow_monkey",
+    "jaymoskingdoms:frost_titan",
+    "jaymoskingdoms:boreas_dragon"
+  ],
+  "takes": {
+    "cold": 0.75,
+    "fire": 1.2
+  }
+}

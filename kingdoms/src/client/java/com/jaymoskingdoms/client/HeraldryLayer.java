@@ -187,7 +187,7 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 			} else {
 				// a hood or an over-garment, cut to go over a helm and plate, drawn close over what is on (HarnessFit)
 				HarnessFit.Fit fit = null;
-				if ((slot == Harness.Slot.OVER || slot == Harness.Slot.HOOD) && !HATS.contains(piece.name())) {
+				if ((slot == Harness.Slot.WAIST || slot == Harness.Slot.MAIL || slot == Harness.Slot.OVER || slot == Harness.Slot.HOOD) && !HATS.contains(piece.name())) {
 					Worn worn = worn(piece.model());
 					fit = worn == null ? null : shell.fit(worn.bounds);
 					if (fit != null) {
@@ -305,7 +305,7 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		return MODEL_BANDS.computeIfAbsent(model, name -> {
 			BbModel bb;
 			try {
-				bb = MODELS.computeIfAbsent(name, n -> BbModel.load(JaymosKingdoms.MOD_ID, n));
+				bb = MODELS.computeIfAbsent(name, HarnessFit::load);
 			} catch (IllegalStateException e) {
 				MISSING.add(name);
 				return null;
@@ -409,8 +409,8 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 			return null;
 		}
 		try {
-			return this.worn.computeIfAbsent(model, name -> new Worn(MODELS.computeIfAbsent(name, n -> BbModel.load(JaymosKingdoms.MOD_ID, n)),
-				this::getParentModel, name));
+			return this.worn.computeIfAbsent(model, name -> new Worn(MODELS.computeIfAbsent(name, HarnessFit::load),
+				this::getParentModel, name, 0));
 		} catch (IllegalStateException e) {
 			MISSING.add(model);
 			JaymosKingdoms.LOGGER.warn("Heraldry piece model {} is missing; it isn't drawn", model, e);
@@ -426,6 +426,15 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		// (a crown over a helm is drawn with the crown's own armour-layer sheet)
 		Identifier at = TEXTURES.computeIfAbsent(texture, name -> JaymosKingdoms.id(name.startsWith("equipment/") ? "textures/entity/" + name + ".png"
 			: "textures/entity/bb/" + name + ".png"));
+		if (McaCompat.LOADED && piece.chestCuts != null) {
+			int cut = McaHarnessFit.chestCut(state);
+			if (cut > 0) {
+				if (piece.chestCuts[cut - 1] == null) {
+					piece.chestCuts[cut - 1] = new Worn(MODELS.get(model), this::getParentModel, model, cut);
+				}
+				piece = piece.chestCuts[cut - 1];
+			}
+		}
 		collector.submitModel(piece, state, poseStack, RenderTypes.armorCutoutNoCull(at), lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
 	}
 
@@ -442,8 +451,12 @@ public final class HeraldryLayer<S extends HumanoidRenderState> extends RenderLa
 		/** The cloth on the body cut off to move with the arms and legs ({@link HarnessDrape}); null for a piece with none. */
 		private final HarnessDrape.@Nullable Parts drape;
 
-		Worn(BbModel model, Supplier<HumanoidModel<?>> wearer, String name) {
-			this(model, HarnessDrape.cut(model, "armorBody"), wearer, name);
+		private Worn @Nullable [] chestCuts;
+
+		Worn(BbModel model, Supplier<HumanoidModel<?>> wearer, String name, int cut) {
+			this(model, HarnessDrape.cut(model, "armorBody", cut), wearer, name);
+			float[] torso = this.bounds.get("body");
+			this.chestCuts = cut == 0 && torso != null && torso[2] < 7.0F && torso[4] < -2.0F ? new Worn[6] : null;
 		}
 
 		private Worn(BbModel model, HarnessDrape.@Nullable Cut cut, Supplier<HumanoidModel<?>> wearer, String name) {

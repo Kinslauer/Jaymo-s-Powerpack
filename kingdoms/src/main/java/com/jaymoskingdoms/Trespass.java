@@ -68,6 +68,12 @@ final class Trespass {
 
 	private static final Map<UUID, Excused> EXCUSED = new HashMap<>();
 
+	/** A quest host receives the player at home. Keep this separate from an answer to a trespass warning. */
+	private record Visit(UUID host, GlobalPos home, long until) {
+	}
+
+	private static final Map<UUID, Visit> VISITS = new HashMap<>();
+
 	private Trespass() {
 	}
 
@@ -76,10 +82,12 @@ final class Trespass {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WATCHES.clear();
 			EXCUSED.clear();
+			VISITS.clear();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> server.execute(() -> {
 			WATCHES.remove(handler.player.getUUID());
 			EXCUSED.remove(handler.player.getUUID());
+			VISITS.remove(handler.player.getUUID());
 		}));
 	}
 
@@ -104,7 +112,56 @@ final class Trespass {
 		}
 	}
 
+	/** Only a server-issued quest conversation grants leave, and only at the giver's own home. */
+	static void receive(ServerPlayer player, Entity giver) {
+		SceneMood.hold(giver);
+		if (!(giver instanceof Villager host) || player.level() != host.level() || host.distanceTo(player) > Menus.REACH) {
+			return;
+		}
+		GlobalPos home = McaCompat.home(host).orElse(null);
+		if (home == null || !atHome(home, host) || !atHome(home, player)) {
+			return;
+		}
+		UUID id = player.getUUID();
+		VISITS.put(id, new Visit(host.getUUID(), home, player.level().getGameTime() + OpenTopics.GOING_TICKS));
+		Watch old = WATCHES.remove(id);
+		if (old != null) {
+			OpenTopics.close(old.owner, player, OpenTopics.Kind.TRESPASS);
+		}
+	}
+
+	private static boolean atHome(GlobalPos home, Entity who) {
+		BlockPos bed = home.pos();
+		double dx = bed.getX() + 0.5 - who.getX(), dz = bed.getZ() + 0.5 - who.getZ();
+		return home.dimension().equals(who.level().dimension()) && dx * dx + dz * dz <= HOUSE_RANGE * HOUSE_RANGE
+			&& Math.abs(bed.getY() - who.getY()) <= HOUSE_HEIGHT;
+	}
+
+	private static boolean visiting(ServerLevel level, ServerPlayer player, long now) {
+		UUID id = player.getUUID();
+		Visit visit = VISITS.get(id);
+		if (visit == null) {
+			return false;
+		}
+		if (atHome(visit.home(), player)) {
+			// Reading costs no goodwill. Leave time to walk out after the last answer, even in a shared house.
+			if (level.getEntity(visit.host()) instanceof Villager host && host.isAlive() && host.distanceTo(player) <= Menus.REACH
+				&& (Conversations.talking(player, host) || Menus.askedBy(player, host) || Quests.listeningTo(host, player))) {
+				VISITS.put(id, new Visit(visit.host(), visit.home(), now + OpenTopics.GOING_TICKS));
+				return true;
+			}
+			if (now <= visit.until()) {
+				return true;
+			}
+		}
+		VISITS.remove(id);
+		return false;
+	}
+
 	private static void step(ServerLevel level, ServerPlayer player, long now) {
+		if (visiting(level, player, now)) {
+			return;
+		}
 		Watch w = WATCHES.get(player.getUUID());
 		Faction f = player.isSpectator() || player.isCreative() ? null : Theft.lawAt(level, player.blockPosition());
 		Villager seen = f == null || Theft.exempt(player, f) || Reputation.get(player, f.id()) >= FRIEND_REP ? null : owner(level, player, w);
@@ -127,6 +184,10 @@ final class Trespass {
 			}
 			return;
 		}
+		// A warning is a question too. Wait for the answer before escalating it.
+		if (Conversations.talking(player, seen) || Menus.askedBy(player, seen)) {
+			return;
+		}
 		if (w == null || w.owner != seen) {
 			w = new Watch(seen);
 			WATCHES.put(player.getUUID(), w);
@@ -144,10 +205,12 @@ final class Trespass {
 		owner.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
 		if (w.level >= NOTICE && w.stage < 1) {
 			w.stage = 1;
+			SceneMood.hold(owner);
 			owner.getNavigation().stop();
 			owner.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.8F, 0.9F);
 			say(level, owner, "notice", player);
+			return;
 		}
 		if (w.level >= WARN && w.stage < 2) {
 			w.stage = 2;
@@ -155,6 +218,7 @@ final class Trespass {
 			say(level, owner, "warn", player);
 			McaCompat.hearts(owner, player, WARN_HEARTS);
 			Approaches.suspect(player, f.id(), now);
+			return;
 		}
 		if (w.stage >= 2) {
 			// (comes over to see you out)
@@ -188,12 +252,7 @@ final class Trespass {
 				continue;
 			}
 			GlobalPos home = McaCompat.home(v).orElse(null);
-			if (home == null || home.dimension() != level.dimension()) {
-				continue;
-			}
-			BlockPos bed = home.pos();
-			double dx = bed.getX() + 0.5 - player.getX(), dz = bed.getZ() + 0.5 - player.getZ();
-			if (dx * dx + dz * dz > HOUSE_RANGE * HOUSE_RANGE || Math.abs(bed.getY() - player.getY()) > HOUSE_HEIGHT) {
+			if (home == null || !atHome(home, player)) {
 				continue;
 			}
 			if (McaCompat.isMca(v) && McaCompat.heartsOf(v, player) >= FRIEND_HEARTS || Lodging.welcome(player, v) || FarmhandHome.familyOf(v, player)) {
@@ -201,10 +260,8 @@ final class Trespass {
 				// (a friend, a spouse, family: welcome, and so is anyone they're with)
 				return null;
 			}
-			if (was != null && was.owner == v) {
-				return v;
-			}
-			if (best == null) {
+			// Still check the other residents for a welcome before settling on the previous watcher.
+			if (best == null || was != null && was.owner == v) {
 				best = v;
 			}
 		}

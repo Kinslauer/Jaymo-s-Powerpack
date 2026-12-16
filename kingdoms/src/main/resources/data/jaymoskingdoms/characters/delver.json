@@ -1,0 +1,9 @@
+{
+  "names": ["Orla Gravell", "Maud Slate", "Ysolde Marl"],
+  "body": "villager",
+  "job": "mason",
+  "female": true,
+  "heritage": "stoneborn",
+  "beliefs": ["faith", "courage"],
+  "about": "A Stoneborn delver looking for the towns the Anvil-Father's first delvers built under the land. Tales: the_shaft_head_stranger, the_rune_in_the_dripstone, the_deepslate_door."
+}

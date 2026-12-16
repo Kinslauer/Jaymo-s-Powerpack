@@ -4,14 +4,19 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.wounds.Downed;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -35,6 +40,15 @@ import org.jspecify.annotations.Nullable;
  * stands as the high guard does, and its parry window against a blow at the head is longer still
  * ({@link #HANGING_PARRY}).</li>
  * </ul>
+ * <p>
+ * Andy (2026-12-15): "hanging and long guard should stay posed after you drop your guard, allowing you to defend a single
+ * attack from that position, and also throw attacks from there as well". Let the guard down in a form and the form is
+ * held ({@link #HELD}): the body keeps the pose, the long guard keeps its point stop, and the first blow from the front
+ * that would land is parried and ends it ({@code Guard#heldParried}; a red blow, a yellow one or a gunshot still gets
+ * through). It ends too on stepping off the form, raising the guard again, sprinting, a dodge, putting the weapon away,
+ * leaving combat mode, or throwing a blow; a blow thrown from it starts from the pose. A veteran won't walk into it
+ * ({@link #facing}): it circles for an opening, or answers it with a red blow ({@code AttackTells}).
+ * <p>
  * Everywhere else the forms stand on their lines ({@link GuardStances#lineOf}): the long guard the middle, the hanging
  * guard the high, so mobs, swings and powers read them as those.
  */
@@ -49,16 +63,29 @@ public final class GuardForms {
 	public static final int POINT_AGAIN = 20;
 	/** Ticks the hanging guard's parry window grows by against a blow at the head, past the high guard's own. */
 	public static final int HANGING_PARRY = 2;
+	/** A veteran facing a held form ({@link #facing}): the share of its blows it throws red anyway, and how it circles instead. */
+	public static final float TRAP_RED = 0.35F, TRAP_BACK = 0.25F, TRAP_CIRCLE = 0.55F;
+	/** How far round from straight ahead (degrees) a held form still meets a blow, or faces a foe ({@link #facing}). */
+	public static final double HELD_ANGLE = 75.0;
 	// ================================================================================================================
 
 	private static final Identifier LONG_REACH_ID = JaymosPowers.id("long_guard_reach");
 	private static final Map<LivingEntity, Long> STOPPED = new WeakHashMap<>();
+
+	/**
+	 * On a player whose raised guard came down in the long or hanging guard: that form, held lowered until something ends it
+	 * ({@link #tick}, {@link #release}). Synced to everyone, so all see the pose.
+	 */
+	public static final AttachmentType<Integer> HELD = AttachmentRegistry.create(JaymosPowers.id("guard_form_held"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	private GuardForms() {
 	}
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(GuardForms::tick);
+		// (a dodge, a roll or a flip ends a held form)
+		com.jaymospowers.stamina.Dodge.onDodge((player, direction) -> release(player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STOPPED.clear());
 	}
 
@@ -73,6 +100,43 @@ public final class GuardForms {
 			case GuardStances.HANGING -> kind == WeaponKind.SWORD || kind == WeaponKind.RAPIER || kind == WeaponKind.GREATSWORD;
 			default -> true;
 		};
+	}
+
+	/** Whether {@code entity} holds a guard form lowered ({@link #HELD}), the form still the one in hand; both sides. */
+	public static boolean held(@Nullable Entity entity) {
+		Integer form = entity == null ? null : entity.getAttached(HELD);
+		return form != null && GuardStances.form(entity) == form;
+	}
+
+	/** {@code player}'s raised guard just came down ({@code Guard}): a form in hand stays held ({@link #HELD}). */
+	static void lowered(ServerPlayer player) {
+		int form = GuardStances.form(player);
+		if ((form == GuardStances.LONG || form == GuardStances.HANGING) && player.isAlive() && !player.isSpectator()
+			&& !Downed.isDowned(player) && CombatStance.on(player) && !player.isSprinting()) {
+			player.setAttached(HELD, form);
+		}
+	}
+
+	/** {@code player}'s held form ends: a blow thrown from it, a dodge, the blow it parried. */
+	public static void release(Player player) {
+		if (player.getAttached(HELD) != null) {
+			player.removeAttached(HELD);
+		}
+	}
+
+	/** Whether {@code foe} stands where {@code player}'s held form meets it: in front, within {@link #HELD_ANGLE}. */
+	public static boolean facing(ServerPlayer player, LivingEntity foe) {
+		return held(player) && ahead(player, foe.position());
+	}
+
+	/** Whether {@code from} lies in front of {@code player}, within {@link #HELD_ANGLE} of where they look (level only). */
+	public static boolean ahead(Player player, Vec3 from) {
+		Vec3 to = from.subtract(player.position()).multiply(1.0, 0.0, 1.0);
+		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+		if (to.lengthSqr() < 1.0E-4 || look.lengthSqr() < 1.0E-4) {
+			return true;
+		}
+		return to.normalize().dot(look.normalize()) >= Math.cos(Math.toRadians(HELD_ANGLE));
 	}
 
 	/** Whether {@code source}'s blow is a thrust: a thrusting weapon's (a dagger, a rapier, a spear), or a polearm's lunge. */
@@ -119,9 +183,16 @@ public final class GuardForms {
 
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			Integer held = player.getAttached(HELD);
+			if (held != null && (!player.isAlive() || player.isSpectator() || Downed.isDowned(player) || GuardStances.form(player) != held
+				|| Guard.raised(player) || player.isSprinting() || player.isSwinging() || !CombatStance.on(player))) {
+				// (stepped off the form or put the weapon away, raised the guard again, sprinting, swinging, out of combat mode)
+				player.removeAttached(HELD);
+			}
 			boolean longGuard = player.isAlive() && GuardStances.form(player) == GuardStances.LONG;
 			reach(player, longGuard && thrusts(player));
-			if (longGuard && Guard.raised(player) && !Downed.isDowned(player) && !player.isSpectator()) {
+			// (the point stop works in a held long guard too: Andy's pick)
+			if (longGuard && (Guard.raised(player) || held(player)) && !Downed.isDowned(player) && !player.isSpectator()) {
 				pointStop(player.level(), player);
 			}
 		}

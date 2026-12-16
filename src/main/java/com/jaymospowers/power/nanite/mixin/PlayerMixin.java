@@ -273,4 +273,9 @@ public abstract class PlayerMixin {
 			cir.setReturnValue(false);
 		}
 	}
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "actuallyHurt", at = @At("HEAD"), argsOnly = true)
+	private float nanotech$stiffen(float damage, net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float original) {
+		return (Object) this instanceof ServerPlayer player
+			? com.jaymospowers.power.nanite.server.SuitSkin.hit(player, source, damage) : damage;
+	}
 }

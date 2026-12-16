@@ -160,7 +160,7 @@ public final class Blight extends XenoForm {
 				part = plan.part(i);
 			}
 		}
-		com.jaymospowers.core.wounds.Bleeding.open(target, part, true);
+		com.jaymospowers.core.wounds.Bleeding.openStruck(target, part, true);
 	}
 
 	/** Grass, leaves, flowers and crops round {@code at} rot away (where the game lets mobs grief). */

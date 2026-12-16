@@ -90,7 +90,7 @@ final class SkillScreen extends Screen {
 	 * much a scroll notch zooms and a node's half size at zoom 1.
 	 */
 	static final int WEB_BAR = 22, WEB_HEADER = MenuCompat.STRIP + WEB_BAR, WEB_FOOTER = 22;
-	static final double ZOOM_MIN = 0.1, ZOOM_MAX = 2.4, ZOOM_STEP = 1.15, NODE = 9.0;
+	static final double ZOOM_MIN = 0.035, ZOOM_MAX = 2.4, ZOOM_STEP = 1.15, NODE = 9.0;
 	/** The zoom the web opens at and goes to for a picked perk; a perk picked below {@link #FOCUS_ZOOM} is brought up to it. */
 	static final double OPEN_ZOOM = 1.0, FOCUS_ZOOM = 0.8;
 	/** A node shows its picture from this half size up; perks' names and the gates' names show from these zooms up. */
@@ -826,6 +826,9 @@ final class SkillScreen extends Screen {
 	/** A name on a dark plate, centred on {@code x} with its top at {@code y}, drawn at {@code scale}. */
 	private void plate(GuiGraphicsExtractor graphics, Component name, int x, int y, float scale, int color) {
 		int tw = this.font.width(name);
+		if (scale < 1F && tw * scale + 6 > SkillWeb.CELL_W * zoom) {
+			return;
+		}
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(x, y);
 		graphics.pose().scale(scale, scale);
@@ -834,32 +837,41 @@ final class SkillScreen extends Screen {
 		graphics.pose().popMatrix();
 	}
 
-	/** The web: rings, borders, the ties between perks, the perks with their pictures, the crests and the branches' names. */
+	private void route(GuiGraphicsExtractor g, SkillWeb.Spot from, SkillWeb.Spot to, int width, int color, boolean bridge) {
+		double x = sx(from), y = sy(from);
+		List<SkillRoutes.Point> points = SkillWeb.route(from, to);
+		for (int i = 1; i < points.size(); i++) {
+			SkillRoutes.Point p = points.get(i);
+			double nx = centerX() + p.x() * SkillWeb.CELL_W * zoom / SkillRoutes.STEP;
+			double ny = centerY() + p.y() * SkillWeb.CELL_H * zoom / SkillRoutes.STEP;
+			if (Math.max(x, nx) >= 0 && Math.min(x, nx) <= this.width && Math.max(y, ny) >= 0 && Math.min(y, ny) <= this.height) {
+				if (bridge) {
+					dashed(g, x, y, nx, ny, width, color);
+				} else {
+					int lo = width / 2, hi = width - lo;
+					g.fill((int)Math.round(Math.min(x, nx)) - lo, (int)Math.round(Math.min(y, ny)) - lo,
+						(int)Math.round(Math.max(x, nx)) + hi, (int)Math.round(Math.max(y, ny)) + hi, color);
+				}
+			}
+			x = nx;
+			y = ny;
+		}
+	}
+
+	/** Draw links beneath the nodes and names. */
 	private void web(GuiGraphicsExtractor graphics, Skills.Progress shown, int mouseX, int mouseY, Skills.@Nullable Perk hovered) {
 		sky(graphics);
 		int left = railL(), right = this.width - railR(), top = WEB_HEADER, bottom = this.height - WEB_FOOTER;
 		graphics.enableScissor(left, top, right, bottom);
 		double cx = centerX(), cy = centerY();
-		// the rings
-		for (int ring = 0; ring < SkillWeb.RINGS; ring++) {
-			double r = (SkillWeb.R0 + ring * SkillWeb.STEP) * zoom;
-			int dots = (int)Math.max(24, 2 * Math.PI * r / 6.0);
-			for (int i = 0; i < dots; i++) {
-				double a = 2 * Math.PI * i / dots;
-				int x = (int)Math.round(cx + r * Math.cos(a)), y = (int)Math.round(cy + r * Math.sin(a));
-				if (x >= left && x < right && y >= top && y < bottom) {
-					graphics.fill(x, y, x + 1, y + 1, COLOR_RING);
+		// Marks sit between the cells, so the only continuous lines are actual dependencies.
+		double dx = SkillWeb.CELL_W * zoom, dy = SkillWeb.CELL_H * zoom;
+		if (dy >= 18) {
+			for (double x = cx + (Math.ceil((left - cx) / dx - 0.5) + 0.5) * dx; x < right; x += dx) {
+				for (double y = cy + (Math.ceil((top - cy) / dy - 0.5) + 0.5) * dy; y < bottom; y += dy) {
+					graphics.fill((int)x, (int)y, (int)x + 1, (int)y + 1, COLOR_RING);
 				}
 			}
-		}
-		// the borders between pillars
-		double outer = (SkillWeb.R0 + (SkillWeb.RINGS - 0.5) * SkillWeb.STEP) * zoom, inner = (SkillWeb.CREST_R + 24) * zoom;
-		for (Skills.Pillar p : Skills.Pillar.values()) {
-			if (!p.web()) {
-				continue;
-			}
-			double a = Math.toRadians(SkillWeb.from(p));
-			segment(graphics, cx + inner * Math.cos(a), cy + inner * Math.sin(a), cx + outer * Math.cos(a), cy + outer * Math.sin(a), 1, COLOR_BORDER);
 		}
 		// the path lit: to the perk pointed at, or else to the one picked
 		Skills.Perk lead = hovered != null ? hovered : selected;
@@ -871,14 +883,14 @@ final class SkillScreen extends Screen {
 			if (crest == null) {
 				continue;
 			}
-			segment(graphics, cx, cy, sx(crest), sy(crest), thick, Ui.GOLD);
+			route(graphics, SkillWeb.HUB, crest, thick, Ui.GOLD, false);
 		}
 		for (java.util.Map.Entry<SkillWeb.Branch, SkillWeb.Spot> e : SkillWeb.GATES.entrySet()) {
 			if (hiddenBranch(e.getKey())) {
 				continue;
 			}
 			SkillWeb.Spot crest = SkillWeb.CRESTS.get(e.getKey().pillar);
-			segment(graphics, sx(crest), sy(crest), sx(e.getValue()), sy(e.getValue()), thick, accent(e.getKey().pillar));
+			route(graphics, crest, e.getValue(), thick, accent(e.getKey().pillar), false);
 		}
 		// the ties: from what a perk needs to it (a root from its branch's gate)
 		for (Skills.Perk perk : Skills.Perk.values()) {
@@ -892,7 +904,7 @@ final class SkillScreen extends Screen {
 				SkillWeb.Spot gate = SkillWeb.GATES.get(SkillWeb.BRANCHES.get(perk));
 				if (gate != null && perk.requires.isEmpty()) {
 					int color = path.contains(perk) ? COLOR_PATH : learnt ? Ui.GOLD : darker(accent, 0.8F);
-					segment(graphics, sx(gate), sy(gate), sx(to), sy(to), learnt || path.contains(perk) ? thick : Math.max(1, thick - 1), color);
+					route(graphics, gate, to, learnt || path.contains(perk) ? thick : Math.max(1, thick - 1), color, false);
 				}
 			}
 			for (Skills.Perk need : perk.requires) {
@@ -903,11 +915,7 @@ final class SkillScreen extends Screen {
 				boolean have = shown.rank(need) > 0, lit = path.contains(perk) && path.contains(need);
 				int color = lit ? COLOR_PATH : have && learnt ? Ui.GOLD : have ? darker(accent, 0.8F) : COLOR_LOCKED_RIM;
 				int w = lit || have ? thick : Math.max(1, thick - 1);
-				if (perk.bridge()) {
-					dashed(graphics, sx(from), sy(from), sx(to), sy(to), w, color);
-				} else {
-					segment(graphics, sx(from), sy(from), sx(to), sy(to), w, color);
-				}
+				route(graphics, from, to, w, color, perk.bridge());
 			}
 		}
 		// the perks
@@ -959,7 +967,7 @@ final class SkillScreen extends Screen {
 			}
 			// names, once zoomed in far enough to have room for them
 			boolean marked = perk == hovered || perk == selected;
-			if (zoom >= NAMES_FROM || marked) {
+			if (marked || zoom >= NAMES_FROM && this.font.width(Component.translatable("skill.jaymoskingdoms.perk." + perk.key())) * 0.75 + 6 <= SkillWeb.CELL_W * zoom) {
 				plate(graphics, Component.translatable("skill.jaymoskingdoms.perk." + perk.key()), x, y + h + (pips ? 8 : 5), marked ? 1.0F : 0.75F,
 					rank > 0 || marked ? Ui.TEXT : open ? Ui.DIM : Ui.HINT);
 			}
@@ -1001,7 +1009,9 @@ final class SkillScreen extends Screen {
 			}
 			Component name = Component.translatable("gui.jaymoskingdoms.skills.branch." + label.key());
 			int tw = this.font.width(name), x = (int)Math.round(sx(label.at())), y = (int)Math.round(sy(label.at()));
-			graphics.text(this.font, name, x - tw / 2, y - 4, accent(label.pillar()));
+			if (tw + 6 <= SkillWeb.CELL_W * zoom) {
+				plate(graphics, name, x, y - 4, 1.0F, accent(label.pillar()));
+			}
 		}
 		graphics.disableScissor();
 	}

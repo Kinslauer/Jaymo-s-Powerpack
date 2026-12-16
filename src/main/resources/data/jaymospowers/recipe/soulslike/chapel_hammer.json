@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "###",
+    "###",
+    " X "
+  ],
+  "key": {
+    "#": "minecraft:stone",
+    "X": "minecraft:iron_sword"
+  },
+  "result": {
+    "id": "jaymospowers:chapel_hammer",
+    "count": 1
+  }
+}

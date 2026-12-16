@@ -940,6 +940,10 @@ public final class Carry {
 				|| !(target instanceof SeveredPart) && liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
 				// let go too soon, stood up, or they slipped away: (0.21.39) the bar stays where it got to, for the next hold
 				it.remove();
+				if (target instanceof SeveredPart head && lift.last - lift.start <= STOW_TAP_TICKS && stow(player, head)) {
+					// (Andy, 2026-12-16) a sneak tap on a head, not a hold: into the pack, as a head item
+					continue;
+				}
 				HoldProgress.set(player.getUUID(), liftJob(target), (int) Math.min(liftTicks(target) - 1, lift.last - lift.start));
 				continue;
 			}
@@ -953,6 +957,30 @@ public final class Carry {
 			// (Andy's picks, 2026-12-13) a short bar fills while the lift is held (people keep their longer hold)
 			HudBar.hold(player, LIFT_BAR, held / (float) liftTicks(target), HudBar.GOLD, null, true);
 		}
+	}
+
+	/** (Andy, 2026-12-16) A sneak + right-click on a lying head held no longer than this (ticks) is a tap: it goes into the pack. */
+	static final int STOW_TAP_TICKS = 3;
+
+	/**
+	 * (Andy, 2026-12-16: "decapitated heads should be inventory items like player and mob heads are in vanilla") {@code head}
+	 * tucked into {@code player}'s pack as a head item ({@link SeveredPart#asItem}); false if it can't be (a limb, a beast's,
+	 * one nailed up).
+	 */
+	static boolean stow(ServerPlayer player, SeveredPart head) {
+		if (!(player.level() instanceof ServerLevel level) || isCarried(head) || head.isRemoved()) {
+			return false;
+		}
+		net.minecraft.world.item.ItemStack item = head.asItem(level);
+		if (item == null) {
+			return false;
+		}
+		if (!player.getInventory().add(item)) {
+			player.drop(item, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		level.playSound(null, head.getX(), head.getY(), head.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 0.8F);
+		head.discard();
+		return true;
 	}
 
 	/**

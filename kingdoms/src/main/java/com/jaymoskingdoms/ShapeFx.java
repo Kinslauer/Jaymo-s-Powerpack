@@ -50,8 +50,11 @@ final class ShapeFx {
 	}
 
 	/** Winding vines round {@code player} (in: closing over them as a shape is taken; out: falling away as it's shed). */
-	static void vines(ServerPlayer player, boolean in) {
-		VINES.add(new Vines(player.level(), player.getUUID(), new int[] {VINE_TICKS}, in));
+	static void vines(net.minecraft.world.entity.LivingEntity player, boolean in) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		VINES.add(new Vines(level, player.getUUID(), new int[] {VINE_TICKS}, in));
 	}
 
 	/**
@@ -71,7 +74,7 @@ final class ShapeFx {
 	private static void tick(MinecraftServer server) {
 		if (!VINES.isEmpty()) {
 			VINES.removeIf(v -> {
-				ServerPlayer p = server.getPlayerList().getPlayer(v.who);
+				var p = v.level.getEntity(v.who);
 				if (p == null || p.level() != v.level) {
 					return true;
 				}

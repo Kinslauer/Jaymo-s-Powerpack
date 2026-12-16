@@ -93,6 +93,8 @@ public final class Voices {
 	private static final Map<String, Holder<SoundEvent>> SOUNDS = new HashMap<>();
 	/** {@code <voice>.<line>} -> its sound (villager voices with clips only). */
 	private static final Map<String, Holder<SoundEvent>> VILLAGERS = new HashMap<>();
+	/** (Andy's pick d1) each villager voice's murmur, a few soft syllables cut from its own lines ({@code kingdoms/tools/gen_murmur.py}). */
+	private static final Map<String, Holder<SoundEvent>> MURMURS = new HashMap<>();
 	/** (0.7.348) {@code <tongue>.<male|female>.<line>} -> its sound. */
 	private static final Map<String, Holder<SoundEvent>> TONGUES = new HashMap<>();
 
@@ -200,6 +202,12 @@ public final class Voices {
 				VILLAGERS.put(voice + "." + line, Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id)));
 			}
 		}
+		for (String voice : concat(VILLAGER_MEN, VILLAGER_WOMEN)) {
+			if (Voices.class.getResource("/assets/jaymoskingdoms/sounds/voice/murmur/" + voice + "_1.ogg") != null) {
+				Identifier id = JaymosKingdoms.id("voice.murmur." + voice);
+				MURMURS.put(voice, Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id)));
+			}
+		}
 		PayloadTypeRegistry.clientboundPlay().register(Spoken.TYPE, Spoken.CODEC);
 	}
 
@@ -214,6 +222,15 @@ public final class Voices {
 		List<String> voices = female ? VILLAGER_WOMEN : VILLAGER_MEN;
 		String voice = voices.get(Math.floorMod(villager.getMostSignificantBits() ^ villager.getLeastSignificantBits(), voices.size()));
 		return VILLAGERS.get(voice + "." + line);
+	}
+
+	/**
+	 * (Andy's pick d1) The murmur of the voice that is {@code speaker}'s own (as {@link #villager} picks it), heard while
+	 * their words type out in a talk box; null if it has none.
+	 */
+	public static @Nullable Holder<SoundEvent> murmur(java.util.UUID speaker, boolean female) {
+		List<String> voices = female ? VILLAGER_WOMEN : VILLAGER_MEN;
+		return MURMURS.get(voices.get(Math.floorMod(speaker.getMostSignificantBits() ^ speaker.getLeastSignificantBits(), voices.size())));
 	}
 
 	/** (0.7.490) Whether the narrator's clip for {@code path} ({@code voice.narrator.<rest>}) is in the jar. */

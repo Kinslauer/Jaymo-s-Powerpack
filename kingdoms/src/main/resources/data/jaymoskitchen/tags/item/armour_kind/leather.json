@@ -1,0 +1,273 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:leather_jack",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:leather_tassets",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:leather_cuisses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:leather_lamellar_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:riding_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hide_armor",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:warlord_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:warlord_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:warlord_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:warlord_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_elite_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_elite_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_elite_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_elite_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primalist_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primalist_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primalist_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primalist_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scoundrel_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scoundrel_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scoundrel_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scoundrel_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_blue_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_blue_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_blue_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_blue_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_purple_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_purple_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_purple_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sanguine_purple_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:riveted_hide_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:riveted_hide_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:riveted_hide_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:riveted_hide_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:foxshade_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bounty_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bounty_longcoat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bounty_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bounty_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bowman_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hunters_coat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rabbit_hide_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rabbit_hide_headscarf",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mycoleather_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mycoleather_tunic",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mycoleather_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mycoleather_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_journeyman_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_journeyman_jerkin",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_journeyman_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_journeyman_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_adept_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_adept_jerkin",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_adept_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_adept_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_master_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_master_jerkin",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_master_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:redthorn_master_boots",
+			"required": false
+		}
+	]
+}

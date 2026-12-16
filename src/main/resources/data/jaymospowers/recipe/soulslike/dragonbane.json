@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " XX",
+    "SO ",
+    "/  "
+  ],
+  "key": {
+    "/": "jaymospowers:soul_ingot",
+    "O": "#jaymospowers:sovereign_souls",
+    "S": "minecraft:gold_ingot",
+    "X": "minecraft:netherite_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:dragonbane",
+    "count": 1
+  }
+}

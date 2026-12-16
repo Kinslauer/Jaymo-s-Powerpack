@@ -214,6 +214,17 @@ public final class GreenArts {
 		}
 	}
 
+	static void ivy(ServerLevel level, LivingEntity caster, LivingEntity seen) {
+		// (a boss may tear free at once: the ivy shows, and slows it, but doesn't hold it)
+		if (!Legendary.shrugs(seen)) {
+			ROOTS.removeIf(r -> r.target == seen);
+			ROOTS.add(new Root(seen, seen.position(), level.getGameTime() + IVY_TICKS));
+		}
+		seen.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, IVY_TICKS, IVY_SLOW), caster);
+		Fx.sigil(level, seen.position().add(0.0, 0.05, 0.0), seen.getBbWidth() + 0.8F, LEAF, IVY_TICKS);
+		level.playSound(null, seen.getX(), seen.getY(), seen.getZ(), SoundEvents.VINE_PLACE, SoundSource.PLAYERS, 1.2F, 0.7F);
+	}
+
 	/**
 	 * Plants the patch's sunflowers about {@code at}, where sunflowers can stand: in the wild or on land the Druid rules, never
 	 * on another realm's. Grass and the like they stand in comes back when they wither.
@@ -278,14 +289,7 @@ public final class GreenArts {
 		}
 		if (seen != null) {
 			if (!ArtKeys.cooling(player, "green_ivy", IVY_COOLDOWN)) {
-				// (a boss may tear free at once: the ivy shows, and slows it, but doesn't hold it)
-				if (!Legendary.shrugs(seen)) {
-					ROOTS.removeIf(r -> r.target == seen);
-					ROOTS.add(new Root(seen, seen.position(), level.getGameTime() + IVY_TICKS));
-				}
-				seen.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, IVY_TICKS, IVY_SLOW), player);
-				Fx.sigil(level, seen.position().add(0.0, 0.05, 0.0), seen.getBbWidth() + 0.8F, LEAF, IVY_TICKS);
-				level.playSound(null, seen.getX(), seen.getY(), seen.getZ(), SoundEvents.VINE_PLACE, SoundSource.PLAYERS, 1.2F, 0.7F);
+				ivy(level, player, seen);
 			}
 			return;
 		}

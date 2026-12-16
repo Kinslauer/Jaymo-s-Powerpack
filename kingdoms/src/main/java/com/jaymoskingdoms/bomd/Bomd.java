@@ -44,6 +44,7 @@ public final class Bomd {
 		Lich.register();
 		EndArena.register();
 		NetherArena.register();
+		VoidCavern.register();
 	}
 
 	/** A blow from {@code by} that a shield doesn't stop. */

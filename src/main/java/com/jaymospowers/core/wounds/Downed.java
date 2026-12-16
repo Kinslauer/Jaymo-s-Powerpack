@@ -62,6 +62,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -354,6 +355,16 @@ public final class Downed {
 	 * reflection) so the villager remembers who got them up, and says so.
 	 */
 	public static final List<BiConsumer<ServerPlayer, LivingEntity>> BROUGHT_ROUND_LISTENERS = new ArrayList<>();
+	/**
+	 * Told of every player who goes down from a blow, a fall, drowning or the like (the {@code DamageSource} that felled them):
+	 * the nanites' Tock seals its host in when they black out (Andy's nanite suit pick a4).
+	 */
+	public static final List<BiConsumer<ServerPlayer, DamageSource>> WENT_DOWN_LISTENERS = new ArrayList<>();
+	/**
+	 * Andy (2026-12-15, pick f1: the revive fed a vegetarian his raw beef): what a downed one won't be fed. Kingdoms adds its
+	 * own (MCA's vegetarians and meat).
+	 */
+	public static final List<java.util.function.BiPredicate<LivingEntity, ItemStack>> REFUSES_FOOD = new ArrayList<>();
 
 	/**
 	 * Uses on a body that another mod takes for its own, so no drag, revive or body menu starts from them: Kingdoms adds the
@@ -1088,6 +1099,11 @@ public final class Downed {
 			if (source != null && !keepHealth) {
 				// a lethal blow downed them: the Stubborn perk's fast-mending window
 				Stubborn.downed(player, level);
+			}
+			if (source != null) {
+				for (BiConsumer<ServerPlayer, DamageSource> listener : WENT_DOWN_LISTENERS) {
+					listener.accept(player, source);
+				}
 			}
 		}
 		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_BIG_FALL, SoundSource.NEUTRAL, 0.9F, 0.8F);
@@ -2140,6 +2156,10 @@ public final class Downed {
 			HoldProgress.forget(player.getUUID(), job);
 			boolean bare = riderHorse(player, body);
 			int slot = bare ? -1 : cost(player, body);
+			if (!bare && slot < 0 && person(body)) {
+				// (Andy's pick f1) a person you carry nothing for that they'd eat is got up all the same, unfed
+				bare = true;
+			}
 			if (!bare && slot < 0) {
 				player.sendOverlayMessage(Component.translatable(tamed(body) ? "message.jaymospowers.downed.no_treat" : "message.jaymospowers.downed.no_food",
 					body.getDisplayName()).withStyle(ChatFormatting.GRAY));
@@ -2154,7 +2174,9 @@ public final class Downed {
 					continue;
 				}
 				Component eaten;
-				if (bare) {
+				if (bare && !riderHorse(player, body)) {
+					eaten = Component.translatable("message.jaymospowers.downed.unfed");
+				} else if (bare) {
 					eaten = Component.translatable("message.jaymospowers.downed.rider_hands");
 				} else {
 					ItemStack stack = player.getInventory().getItem(slot);
@@ -2212,15 +2234,36 @@ public final class Downed {
 				return -1;
 			}
 		}
-		return food(player);
+		return food(player, body);
 	}
 
-	/** (0.7.93) The inventory slot of the least filling thing {@code player} has to eat (the first of equals), or -1. */
-	private static int food(Player player) {
+	/** Someone (a player, or one of the folk) rather than an animal or a monster: fed only what a person would eat. */
+	private static boolean person(LivingEntity body) {
+		return body instanceof Player || body instanceof net.minecraft.world.entity.npc.Npc
+			|| body instanceof net.minecraft.world.entity.npc.villager.AbstractVillager;
+	}
+
+	/** Raw meat or fish, or what's spoiled: no one is fed that to get them up (Andy's pick f1). */
+	private static boolean raw(ItemStack stack) {
+		return stack.is(Items.BEEF) || stack.is(Items.PORKCHOP) || stack.is(Items.CHICKEN) || stack.is(Items.MUTTON) || stack.is(Items.RABBIT)
+			|| stack.is(Items.COD) || stack.is(Items.SALMON) || stack.is(Items.TROPICAL_FISH) || stack.is(Items.PUFFERFISH)
+			|| stack.is(Items.ROTTEN_FLESH) || stack.is(Items.SPIDER_EYE) || stack.is(Items.POISONOUS_POTATO);
+	}
+
+	/**
+	 * (0.7.93) The inventory slot of the least filling thing {@code player} has to eat (the first of equals), or -1. A person
+	 * is never fed raw meat, nor what they won't eat ({@link #REFUSES_FOOD}).
+	 */
+	private static int food(Player player, LivingEntity body) {
+		boolean person = person(body);
 		int best = -1;
 		FoodProperties least = null;
 		for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-			FoodProperties food = player.getInventory().getItem(slot).get(DataComponents.FOOD);
+			ItemStack stack = player.getInventory().getItem(slot);
+			FoodProperties food = stack.get(DataComponents.FOOD);
+			if (food != null && person && (raw(stack) || REFUSES_FOOD.stream().anyMatch(r -> r.test(body, stack)))) {
+				continue;
+			}
 			if (food != null && (least == null || food.nutrition() < least.nutrition()
 				|| food.nutrition() == least.nutrition() && food.saturation() < least.saturation())) {
 				best = slot;

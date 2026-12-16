@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.jspecify.annotations.Nullable;
@@ -187,6 +188,33 @@ public final class PowersCompat {
 		}
 		try {
 			return (boolean)anyGas.invokeExact(level);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
+	private static boolean lookedForNaniteSealed;
+
+	/** Whether {@code entity} wears a sealed nanite suit with air left (keeps fire smoke out and drains the store). */
+	public static boolean naniteSealed(net.minecraft.world.entity.LivingEntity entity) {
+		if (!lookedForNaniteSealed) {
+			lookedForNaniteSealed = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> type = Class.forName("com.jaymospowers.power.nanite.server.SuitSeal");
+					naniteSealed = java.lang.invoke.MethodHandles.publicLookup().findStatic(type, "protectSmoke",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' nanite suit seal isn't there (older Powers?)", e);
+				}
+			}
+		}
+		if (naniteSealed == null) {
+			return false;
+		}
+		try {
+			return (boolean)naniteSealed.invokeExact(entity);
 		} catch (Throwable e) {
 			return false;
 		}
@@ -1563,6 +1591,169 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle lineFor, tellLine, untell;
+	private static boolean lookedForLines;
+
+	private static void lookForLines() {
+		if (lookedForLines) {
+			return;
+		}
+		lookedForLines = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> tells = Class.forName("com.jaymospowers.combat.AttackTells");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			lineFor = lookup.findStatic(tells, "lineFor", java.lang.invoke.MethodType.methodType(int.class, Mob.class, LivingEntity.class, long.class));
+			tellLine = lookup.findStatic(tells, "tellLine", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class,
+				LivingEntity.class, LivingEntity.class, int.class, boolean.class, int.class));
+			untell = lookup.findStatic(tells, "cancel", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			lineFor = null;
+			tellLine = null;
+			untell = null;
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' blow lines", e);
+		}
+	}
+
+	private static boolean lookedForThrown, lookedForAim, lookedForFlail;
+	private static java.lang.invoke.@Nullable MethodHandle thrownNew, aimLine, npcFlail;
+
+	/**
+	 * (Andy 2026-12-16, w2) A weapon thrown by {@code thrower} as Powers throws one ({@code armory/ThrownWeapon}: it flies the
+	 * item itself, spinning or point first, hits for its own thrown damage and lies where it lands), not yet shot nor added to
+	 * the world; null without Powers.
+	 */
+	public static net.minecraft.world.entity.projectile.@Nullable Projectile thrownWeapon(net.minecraft.server.level.ServerLevel level,
+		LivingEntity thrower, net.minecraft.world.item.ItemStack stack) {
+		if (!lookedForThrown) {
+			lookedForThrown = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> thrown = Class.forName("com.jaymospowers.armory.ThrownWeapon");
+					thrownNew = java.lang.invoke.MethodHandles.publicLookup().findConstructor(thrown, java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.world.level.Level.class, LivingEntity.class, net.minecraft.world.item.ItemStack.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' thrown weapon", e);
+				}
+			}
+		}
+		if (thrownNew == null) {
+			return null;
+		}
+		try {
+			return (net.minecraft.world.entity.projectile.Projectile) thrownNew.invoke(level, thrower, stack.copyWithCount(1));
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/**
+	 * (w11) {@code mob}'s blow comes on {@code line} (Powers' guard stances: -1 low, 0 middle, 1 high) until {@code landsAt}, as
+	 * {@link #lineFor} sets it but on a line the weapon decides (a flail's always overhead). False without Powers.
+	 */
+	public static boolean aimLine(LivingEntity mob, int line, long landsAt) {
+		if (!lookedForAim) {
+			lookedForAim = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					aimLine = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.GuardStances"), "aim",
+						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class, long.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' guard stance aim", e);
+				}
+			}
+		}
+		if (aimLine == null) {
+			return false;
+		}
+		try {
+			aimLine.invoke(mob, line, landsAt);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/**
+	 * (w11) {@code mob} whirls its flail from {@code from} and brings it down on {@code target} at {@code hitAt} (game times):
+	 * Powers draws the chain and ball ({@code armory/NpcFlail}). Nothing without Powers.
+	 */
+	public static void npcFlail(Mob mob, long from, long hitAt, int target) {
+		if (!lookedForFlail) {
+			lookedForFlail = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					npcFlail = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.armory.NpcFlail"), "swing",
+						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, long.class, long.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' NPC flail", e);
+				}
+			}
+		}
+		if (npcFlail != null) {
+			try {
+				npcFlail.invoke(mob, from, hitAt, target);
+			} catch (Throwable ignored) {
+				// only the look of it is lost
+			}
+		}
+	}
+
+	/** Whether Jaymo's Powers shows the lines of blows (its guard stances): {@link #lineFor} and {@link #tellLine} work. */
+	public static boolean blowLines() {
+		lookForLines();
+		return lineFor != null && tellLine != null;
+	}
+
+	/**
+	 * (Andy, 2026-12-15: a sparring guard's blows were unreadable) The line {@code mob}'s blow at {@code target} comes on,
+	 * picked now and held till {@code landsAt} (game time), as Powers' guard stances read it (Powers' {@code AttackTells.lineFor});
+	 * {@link Integer#MIN_VALUE} without Powers.
+	 */
+	public static int lineFor(Mob mob, LivingEntity target, long landsAt) {
+		lookForLines();
+		if (lineFor == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int)lineFor.invoke(mob, target, landsAt);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/**
+	 * A blow's tell on its {@code line} (Powers' {@code AttackTells.tellLine}): the star at the line's height, the line's
+	 * shape (up arrow, down arrow, straight line), and the incoming cue on {@code target}'s crosshair, landing in {@code windup}
+	 * ticks. False without Powers.
+	 */
+	public static boolean tellLine(net.minecraft.server.level.ServerLevel level, LivingEntity mob, LivingEntity target, int line, boolean heavy, int windup) {
+		lookForLines();
+		if (tellLine == null) {
+			return false;
+		}
+		try {
+			tellLine.invoke(level, mob, target, line, heavy, windup);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A blow drawn back unlanded: its star and shape go at once (Powers' {@code AttackTells.cancel}). */
+	public static void untell(LivingEntity mob) {
+		lookForLines();
+		if (untell != null) {
+			try {
+				untell.invoke(mob);
+			} catch (Throwable ignored) {
+				// only the star lingers
+			}
+		}
+	}
+
 	/** Powers' {@code MountClimb.begin(Player, Entity)}. */
 	private static java.lang.invoke.@Nullable MethodHandle climbOn;
 	private static boolean lookedForClimb;
@@ -2738,6 +2929,36 @@ public final class PowersCompat {
 				downedGetUp.invoke(level, entity);
 			}
 		} catch (Throwable ignored) {
+		}
+	}
+
+	/** Powers' {@code ZFighterDemonHome.trial(ServerPlayer, int, boolean)}. */
+	private static java.lang.invoke.@Nullable MethodHandle demonTrial;
+	private static boolean lookedForDemonTrial;
+
+	/**
+	 * One of the demon master's trials (Kingdoms' {@code demontrials}) was won or lost by {@code player}: rung {@code rung}
+	 * of his ladder. Powers' Z Fighter story has him teach them for a win (in his hall) and speak to them after a fall.
+	 * Nothing without Powers.
+	 */
+	public static void demonTrial(net.minecraft.server.level.ServerPlayer player, int rung, boolean won) {
+		if (!lookedForDemonTrial) {
+			lookedForDemonTrial = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					demonTrial = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterDemonHome"),
+						"trial", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' ZFighterDemonHome.trial (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (demonTrial != null) {
+				demonTrial.invoke(player, rung, won);
+			}
+		} catch (Throwable t) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers' ZFighterDemonHome.trial failed", t);
 		}
 	}
 
@@ -3977,6 +4198,56 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- resistance and weakness: Powers' cold hits and its weapons' blows (DamageKinds) ----------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle coldHit, blowNames;
+	private static boolean lookedForBodyKinds;
+
+	private static void lookForBodyKinds() {
+		if (lookedForBodyKinds) {
+			return;
+		}
+		lookedForBodyKinds = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		var lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.combat.ColdHits"), "cold",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.damagesource.DamageSource.class));
+			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "blowNames",
+				java.lang.invoke.MethodType.methodType(String[].class, net.minecraft.world.item.ItemStack.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' cold hits or weapon blows (older Powers?)", e);
+		}
+	}
+
+	/** Whether Powers counts {@code source}'s hit on {@code victim} as cold (its frost powers, a frost beam); false without Powers. */
+	public static boolean coldHit(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {
+		lookForBodyKinds();
+		if (coldHit == null) {
+			return false;
+		}
+		try {
+			return (boolean)coldHit.invoke(victim, source);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** The blows Powers says {@code stack} strikes ("cut", "thrust", "blunt"; an axe both cuts and crushes), empty without Powers or for no weapon it knows. */
+	public static String[] blowNames(net.minecraft.world.item.ItemStack stack) {
+		lookForBodyKinds();
+		if (blowNames == null || stack.isEmpty()) {
+			return new String[0];
+		}
+		try {
+			return (String[])blowNames.invoke(stack);
+		} catch (Throwable e) {
+			return new String[0];
+		}
+	}
+
 	/** (0.7.422) Powers' {@code Fractures.blunt(ItemStack)}. */
 	private static java.lang.invoke.@Nullable MethodHandle blunt;
 	private static boolean lookedForBlunt;
@@ -4868,6 +5139,20 @@ public final class PowersCompat {
 		}
 	}
 
+	/** (Andy's pick f1) Adds {@code refuses} to Powers' {@code Downed.REFUSES_FOOD}: what a downed one won't be fed to get them up. */
+	@SuppressWarnings("unchecked")
+	static void refusesFood(java.util.function.BiPredicate<net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack> refuses) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.wounds.Downed").getField("REFUSES_FOOD").get(null);
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack>>)list).add(refuses);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.REFUSES_FOOD (older Powers?)", e);
+		}
+	}
+
 	/**
 	 * (0.7.509) Adds {@code bonus} to Powers' {@code Forging.ZONE_BONUS}: how much wider the Smithing Anvil's perfect zone is for
 	 * this smith (the Anvil-Father's True Strike). Nothing happens without Powers (or an older one).
@@ -5464,6 +5749,34 @@ public final class PowersCompat {
 			return castMove != null && (boolean)castMove.invoke(player, move);
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/** Powers' {@code combat.BarKeys.keys}: its keys that can go on the skill bar (picks page "Rebind and takedowns windows"). */
+	private static java.lang.invoke.@Nullable MethodHandle barKeys;
+	private static boolean lookedForBarKeys;
+
+	/**
+	 * Powers' keys {@code player} could put on the skill bar now (a power key as {@code power_r}, the Takedowns window as
+	 * {@code takedowns}, a saved stance as {@code stance_1}); none without Powers, or with an older one.
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<String> barKeys(net.minecraft.world.entity.player.Player player) {
+		if (!lookedForBarKeys) {
+			lookedForBarKeys = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					barKeys = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.BarKeys"), "keys",
+						java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.entity.player.Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no keys for the skill bar (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return barKeys == null ? java.util.List.of() : (java.util.List<String>)barKeys.invoke(player);
+		} catch (Throwable e) {
+			return java.util.List.of();
 		}
 	}
 
@@ -7114,7 +7427,7 @@ public final class PowersCompat {
 				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
 			reflexBlock = lookup.findStatic(Class.forName("com.jaymospowers.combat.ReflexBlock"), "show",
 				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, boolean.class));
-			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.compat.ComboClashCompat"), "landingOn",
+			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.combat.Fighting"), "landingOn",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no poise to share (older Powers?)", e);
@@ -7173,7 +7486,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Whether a Combo Clash blow is landing on {@code entity} right now (Powers' hidden poise decides its flinch). */
+	/** Whether a blow of the string is landing on {@code entity} right now (Powers' hidden poise decides its flinch). */
 	public static boolean clashLanding(LivingEntity entity) {
 		lookForCuts();
 		if (clashLanding == null) {
@@ -8562,6 +8875,40 @@ public final class PowersCompat {
 			learning.getField("ownSchool").set(null, ownSchool);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't hand Jaymo's Powers' move learning its teachers (older Powers?)", e);
+		}
+	}
+
+	// ---- (Andy, 2026-12-16, pick m1) the swings offered after a weapon's own: Powers' BetterCombatClash.extraSwings ------------
+
+	private static java.lang.invoke.@Nullable MethodHandle extraSwings;
+	private static boolean lookedForExtraSwings;
+
+	/**
+	 * The swings Powers offers after {@code stack}'s own Better Combat attacks (Fiery's, the Hellish Quart cuts), in order:
+	 * each its animation's id and its blow's share of the clip. Empty without Powers or for a weapon it gives none.
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<java.util.Map.Entry<String, Float>> extraSwings(net.minecraft.world.item.ItemStack stack) {
+		if (!lookedForExtraSwings) {
+			lookedForExtraSwings = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					extraSwings = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.compat.BetterCombatClash"),
+						"extraSwings", java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.item.ItemStack.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' extra swings (older Powers?)", e);
+				}
+			}
+		}
+		if (extraSwings == null || stack.isEmpty()) {
+			return java.util.List.of();
+		}
+		try {
+			return (java.util.List<java.util.Map.Entry<String, Float>>) extraSwings.invoke(stack);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' extra swings failed: {}", e.toString());
+			extraSwings = null;
+			return java.util.List.of();
 		}
 	}
 }

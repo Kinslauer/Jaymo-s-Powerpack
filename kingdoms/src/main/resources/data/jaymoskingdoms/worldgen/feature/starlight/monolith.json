@@ -1,0 +1,18 @@
+{
+  "type": "jaymoskingdoms:starlight/pillar",
+  "block": "jaymoskingdoms:grimstone",
+  "rare_block": "jaymoskingdoms:glowing_grimstone",
+  "rare_odds": 9,
+  "height": [
+    15,
+    25
+  ],
+  "radius": [
+    3,
+    5
+  ],
+  "lean": [
+    15,
+    30
+  ]
+}

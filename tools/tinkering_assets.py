@@ -1143,3 +1143,6 @@ if __name__ == "__main__":
     # the pike, from Mercenaries and Artificers' CC0 sprite in Tinkers' colours (after the swords it takes them from)
     import gen_tinker_pike
     gen_tinker_pike.main()
+    # the lashing drawn on crude mattocks, swords and javelins (after the pickaxe's bindings it moves into place)
+    import gen_crude_lashing
+    gen_crude_lashing.main()

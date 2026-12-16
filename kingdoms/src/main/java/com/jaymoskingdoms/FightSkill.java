@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link #MASTER}: leaders, captains, assassins, elite guards and veterans of 12 or more days
  * ({@link WeaponForms#experienced}). Some masters of a realm's army carry a pair, and masters may switch grip.</li>
  * </ul>
- * Combo length, parries and feints grow step by step ({@link #comboLength}, {@link #parryChance}, {@link #feintChance}).
+ * Swings, parries and feints grow step by step ({@link #handful}, {@link #parryChance}, {@link #feintChance}).
  * Synced to everyone (the client's stances read it), not saved: it is judged again as the person fights.
  */
 public final class FightSkill {
@@ -34,8 +34,6 @@ public final class FightSkill {
 
 	/** Judged again every this many ticks while it fights (its rank, its days, what it holds can change). */
 	static final int LOOK_EVERY = 100;
-	/** Combo length at each step (blows before it starts again; 0 for the weapon's whole combo). */
-	private static final int[] COMBO = {2, 3, 0, 0};
 	/** The chance at each step to read a blow caught with the guard down and snap the parry ({@link MobParry}). */
 	private static final float[] PARRY = {0.05F, 0.12F, 0.25F, 0.35F};
 	/** The chance at each step to feint a swing at a player ({@link MobCombat}). */
@@ -121,9 +119,25 @@ public final class FightSkill {
 		return Learners.steps(e.getAttachedOrElse(Learners.WINS, 0));
 	}
 
-	/** How many blows of its weapon's combo {@code mob} knows (0: the whole combo). */
-	static int comboLength(Mob mob) {
-		return COMBO[of(mob)];
+	/** (Andy's pick m1, 2026-12-16) The share of its weapon's whole pool of swings a veteran keeps in its handful. */
+	static final float VETERAN_SHARE = 0.75F;
+	/** The fewest swings a veteran keeps. */
+	static final int VETERAN_LEAST = 4;
+
+	/**
+	 * (Andy's pick m1, 2026-12-16) How many of the {@code pool} swings of its weapon (its own attacks and the swings offered
+	 * after them) {@code mob} throws: two green, three or four trained (the same always, by who it is), most of them a
+	 * veteran, every one a master.
+	 */
+	static int handful(Mob mob, int pool) {
+		int step = of(mob);
+		int length = switch (step) {
+			case GREEN -> 2;
+			case TRAINED -> 3 + Math.floorMod(mob.getUUID().hashCode(), 2);
+			case VETERAN -> Math.max(VETERAN_LEAST, (int) Math.ceil(pool * VETERAN_SHARE));
+			default -> pool;
+		};
+		return Math.min(pool, length);
 	}
 
 	/** (MobParry) its chance to snap a parry with its guard down. */

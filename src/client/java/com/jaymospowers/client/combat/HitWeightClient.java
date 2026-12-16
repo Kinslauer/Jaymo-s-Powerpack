@@ -6,7 +6,7 @@ import com.jaymospowers.client.sound.MusicFilter;
 import com.jaymospowers.combat.HeavyHold;
 import com.jaymospowers.combat.HitWeight;
 import com.jaymospowers.client.MotionSettings;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
@@ -214,7 +214,7 @@ public final class HitWeightClient {
 	}
 
 	static float swingTilt(float age, float release, int left) {
-		float load = ease((Math.min(age, release) - ComboClashCompat.HOLD_TICKS) / 8.0F);
+		float load = ease((Math.min(age, release) - Fighting.HOLD_TICKS) / 8.0F);
 		float since = age - release;
 		if (since <= 0.0F) {
 			return -0.65F * load;

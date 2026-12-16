@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jaymospowers.compat.ClashMoveSet;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -45,9 +45,9 @@ public final class SpringBlades {
 		public int swing(ServerPlayer player, Blow blow) {
 			if (!out(player)) {
 				MOVE.remove(player.getUUID());
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
-			int move = blow.fourth() ? 3 : Math.floorMod(ComboClashCompat.blowNumber(player) - 1, 3);
+			int move = blow.fourth() ? 3 : Math.floorMod(Fighting.blowNumber(player) - 1, 3);
 			MOVE.put(player.getUUID(), move);
 			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", 11 + move);
 			boolean right = player.getMainArm() == HumanoidArm.RIGHT;
@@ -60,7 +60,7 @@ public final class SpringBlades {
 			com.jaymospowers.compat.BetterCombatClash.play(player, animation, blow.impact(), REACH);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS,
 				0.6F, move == 3 ? 0.8F : 1.3F + player.getRandom().nextFloat() * 0.2F);
-			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
 		@Override
@@ -85,7 +85,7 @@ public final class SpringBlades {
 			}
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.5F);
 			if (move == 3) {
-				com.jaymospowers.core.wounds.Bleeding.open(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+				com.jaymospowers.core.wounds.Bleeding.openStruck(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 				Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() > 1.0E-4) {
 					Vec3 dir = away.normalize();

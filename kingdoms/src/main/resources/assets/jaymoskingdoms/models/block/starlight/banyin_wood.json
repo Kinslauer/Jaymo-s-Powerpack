@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "jaymoskingdoms:block/starlight/banyin_log",
+    "side": "jaymoskingdoms:block/starlight/banyin_log"
+  }
+}

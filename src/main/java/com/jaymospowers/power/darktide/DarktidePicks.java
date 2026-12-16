@@ -230,7 +230,7 @@ final class DarktidePicks {
 		LivingEntity target = DarktideMoves.pick(player, JAB_REACH);
 		if (target != null) {
 			DarktideMoves.hit(player, target, JAB_DAMAGE + DarktideMoves.weapon(player) * 0.25F);
-			Bleeding.open(target, BodyPart.BODY, false);
+			Bleeding.openStruck(target, BodyPart.BODY, false);
 			DarktideLooks.spray(level, target.getBoundingBox().getCenter(), 0.8F);
 		}
 		player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);

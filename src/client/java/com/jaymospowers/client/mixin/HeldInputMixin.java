@@ -1,7 +1,7 @@
 package com.jaymospowers.client.mixin;
 
 import com.jaymospowers.client.HeldInput;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -25,7 +25,7 @@ abstract class HeldInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldClick(CallbackInfoReturnable<Boolean> cir) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (HeldInput.locksAttack(minecraft) || ComboClashClient.active()
+		if (HeldInput.locksAttack(minecraft) || FightingClient.active()
 			&& minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
 			cir.setReturnValue(false);
 		}
@@ -34,7 +34,7 @@ abstract class HeldInputMixin {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldAttack(boolean down, CallbackInfo ci) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (HeldInput.locksAttack(minecraft) || ComboClashClient.active()) {
+		if (HeldInput.locksAttack(minecraft) || FightingClient.active()) {
 			// Entering combat also aborts a dig started before the switch.
 			if (minecraft.gameMode != null && minecraft.gameMode.isDestroying()) {
 				minecraft.gameMode.stopDestroyBlock();
@@ -45,13 +45,13 @@ abstract class HeldInputMixin {
 
 	/**
 	 * With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either. While a heavy
-	 * is held ({@code ComboClashClient#attackHeld}) the arm is the blow's: right click places, opens, eats and talks to
+	 * is held ({@code FightingClient#attackHeld}) the arm is the blow's: right click places, opens, eats and talks to
 	 * nothing till it's let go. An off arm implant's click ({@code ArmToolsClient}) uses nothing either.
 	 */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$kickUse(CallbackInfo ci) {
 		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)
-			|| ComboClashClient.attackHeld()
+			|| FightingClient.attackHeld()
 			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse((Minecraft)(Object)this)) {
 			ci.cancel();
 		}

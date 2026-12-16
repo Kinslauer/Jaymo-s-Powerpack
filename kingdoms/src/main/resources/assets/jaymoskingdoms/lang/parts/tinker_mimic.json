@@ -142,5 +142,8 @@
   "tooltip.jaymoskingdoms.mimic.medical": "Swallowed, it clears poison, wither and every other harmful effect, and heals you.",
   "mimic.jaymoskingdoms.mending": "Mending Nanites",
   "mimic.jaymoskingdoms.mending.seen": "Nanites at work",
-  "tooltip.jaymoskingdoms.mimic.mending": "Hold something worn in your other hand and hold right-click: the nanites knit it back together."
+  "tooltip.jaymoskingdoms.mimic.mending": "Hold something worn in your other hand and hold right-click: the nanites knit it back together.",
+  "mimic.jaymoskingdoms.chamber": "Nanite Chamber",
+  "mimic.jaymoskingdoms.chamber.seen": "Nanites at work",
+  "tooltip.jaymoskingdoms.mimic.chamber": "Pour your swarm in with an empty hand to leave it at home, safe through anything; feed it redstone to charge it, and call it to you by pod."
 }

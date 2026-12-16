@@ -244,7 +244,7 @@ public final class PowerWheel extends Screen {
 	/** A pick named {@code name}, made again by a tap of ]: as it is now (it may not work right now, and says why). */
 	private static void repeat(final String name) {
 		final LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || !NanoAttachments.get(player).absorbed()) {
+		if (player == null) {
 			return;
 		}
 		for (Tab page : tabsFor(player)) {
@@ -626,6 +626,13 @@ public final class PowerWheel extends Screen {
 	/** The wheel's pages: your powers, then the suit's enchantments, a page for each part of you that has some. */
 	static List<Tab> tabsFor(final LocalPlayer player) {
 		final List<Tab> tabs = new ArrayList<>();
+		final List<Slot> pod = podSlots(player);
+		if (!pod.isEmpty()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.pod", "Pod"), pod, null));
+		}
+		if (!NanoAttachments.get(player).absorbed()) {
+			return tabs; // (the swarm resting out of you: the pod page alone)
+		}
 		final List<Slot> powers = slotsFor(player);
 		if (!powers.isEmpty()) {
 			tabs.add(new Tab(Txt.s("wheel.tab.powers", "Powers"), powers, null));
@@ -643,6 +650,38 @@ public final class PowerWheel extends Screen {
 			}
 		}
 		return tabs;
+	}
+
+	/**
+	 * The pod page, while your swarm rests out of you (Andy's nanite suit picks a1, f9): call it from its chamber to you, send it to
+	 * the friend you're aiming at (it pours a sealed helmet and chest on them), or call it back off them.
+	 */
+	static List<Slot> podSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		if (NanoAttachments.get(player).absorbed()) {
+			return slots;
+		}
+		final int where = com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player);
+		final ItemStack pod = icon(com.jaymospowers.power.nanite.chamber.Chambers.POD);
+		switch (where) {
+			case com.jaymospowers.power.nanite.chamber.NaniteChamber.HOME -> {
+				slots.add(new Slot(Txt.s("wheel.pod_call", "Call the pod"),
+					Txt.s("wheel.pod_call.does", "Your swarm launches from its chamber in a pod, flies to you and docks on your back."), null, pod,
+					() -> act(NanoPayloads.Action.POD_CALL)));
+				slots.add(new Slot(Txt.s("wheel.pod_send", "Send it to them"),
+					Txt.s("wheel.pod_send.does", "Aim at a friend (a player, or a villager who trusts you): the pod pours a sealed helmet and chest on them that catch their falls, until you call it back."),
+					null, icon(Items.IRON_HELMET), () -> act(NanoPayloads.Action.POD_SEND)));
+			}
+			case com.jaymospowers.power.nanite.chamber.NaniteChamber.LENT -> slots.add(new Slot(Txt.s("wheel.pod_recall", "Call it back"),
+				Txt.s("wheel.pod_recall.does", "The suit pours off your friend and flies back to you."), null, pod,
+				() -> act(NanoPayloads.Action.POD_RECALL)));
+			case com.jaymospowers.power.nanite.chamber.NaniteChamber.FLYING -> slots.add(new Slot(Txt.s("wheel.pod_flying", "The pod is flying"),
+				Txt.s("wheel.pod_flying.does", "Your swarm is in the air."), Txt.s("wheel.pod_flying.why", "It's on its way"), pod, () -> {
+				}));
+			default -> {
+			}
+		}
+		return slots;
 	}
 
 	/** The suit page: each piece called on or off by itself (SuitCall), standing, moving or falling. */
@@ -780,8 +819,6 @@ public final class PowerWheel extends Screen {
 				() -> act(NanoPayloads.Action.UNMOB)).quick(Txt.s("wheel.double_tap_away", "double-tap %s looking away", crouch)));
 			case BLOCK -> slots.add(new Slot(Txt.s("wheel.change_back", "Change back"), Txt.s("wheel.back_into_own_body", "Back into your own body."), null, icon(Items.PLAYER_HEAD),
 				() -> act(NanoPayloads.Action.UNDISGUISE)).quick(Txt.s("wheel.double_tap", "double-tap %s", crouch)));
-			case WALL -> slots.add(new Slot(Txt.s("wheel.pull_wall_in", "Pull the wall in"), Txt.s("wheel.back_into_body", "Back into your body."), null, icon(Items.SHIELD),
-				() -> act(NanoPayloads.Action.UNWALL)).quick(Txt.s("wheel.let_go_of", "let go of %s", key(NanoInput.WALL_KEY))));
 			case GRAPPLE -> slots.add(new Slot(Txt.s("wheel.let_go", "Let go"), Txt.s("wheel.let_go_grapple", "Let go of the grapple arm's hold."), null, icon(Items.LEAD),
 				() -> act(NanoPayloads.Action.UNGRAPPLE)).quick(Txt.s("wheel.or", "%s or %s", jump, crouch)));
 			default -> {
@@ -799,7 +836,7 @@ public final class PowerWheel extends Screen {
 			// (Andy's picks l1-l4) the legs form: free to stay in, and from it the six legs rise
 			if (state.feature(NanoFeatures.LEGS)) {
 				slots.add(new Slot(Txt.s("wheel.legs", "Nanite legs"), Txt.s("wheel.legs.does",
-					"Your lower half pours into nanites: quiet steps and no fall damage. From there, rise up onto six legs."), riding ? busy : null,
+					"Your lower half pours into nanites: quiet steps and no fall damage. From there, your other legs come out."), riding ? busy : null,
 					icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.LEGS)).quick(press(NanoInput.LEGS_KEY)));
 			}
 		}
@@ -851,13 +888,34 @@ public final class PowerWheel extends Screen {
 			}
 		}
 		if (form == NanoForm.HUMAN && state.feature(NanoFeatures.WALL)) {
-			slots.add(priced(player, new Slot(Txt.s("wheel.wall", "Shield wall"), Txt.s("wheel.wall.does", "Spread out into a wall in front of you. Pick it again (or press %s) to pull it in.",
-				NanoInput.WALL_KEY.getTranslatedKeyMessage().getString()),
-				busy != null ? busy : player.isFallFlying() || !grounded ? Txt.s("wheel.wall.why_not", "Stand on the ground") : null, icon(Items.SHIELD), () -> act(NanoPayloads.Action.WALL))
-				.quick(Txt.s("wheel.hold", "hold %s", key(NanoInput.WALL_KEY))), com.jaymospowers.power.nanite.form.EnergyRules.WALL_START, com.jaymospowers.power.nanite.form.EnergyRules.WALL * 20.0F));
+			var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+			slots.add(new Slot(Txt.s("wheel.wall", "Arm shield"), Txt.s("wheel.wall.does", "Suit up and hold guard with both hands empty. Each block costs 2 energy."),
+				busy, icon(Items.SHIELD), () -> { if (!state.suited()) act(NanoPayloads.Action.SUIT); })
+				.quick(Txt.s("wheel.hold", "hold %s", guard == null ? "F" : key(guard))));
 		}
-		// (Andy's picks r1, r2) in the legs form: rise up onto the six legs (two blocks up, walls and ceilings), or settle back down
-		if (form == NanoForm.LEGS && state.feature(NanoFeatures.LEGS)) {
+		// (Andy's nanite suit picks x1, c1) the four legs out of your back, a step of the legs form; from your own body too
+		final boolean fourOpen = state.feature(NanoFeatures.FOUR_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.FOUR_LEGS);
+		if (fourOpen && (form == NanoForm.HUMAN || form == NanoForm.LEGS)) {
+			final boolean fourOut = com.jaymospowers.power.nanite.form.BackLegs.four(player);
+			final boolean scattered = com.jaymospowers.power.nanite.form.BackLegs.scattered(player);
+			slots.add(new Slot(fourOut ? Txt.s("wheel.back_legs_in", "Four legs in") : Txt.s("wheel.back_legs", "Four legs out"),
+				fourOut ? Txt.s("wheel.back_legs_in.does", "The four legs run back into your back.")
+					: Txt.s("wheel.back_legs.does", "Four pointed legs pour out of your back: they brace you, fight beside you, catch you and hold you on walls."),
+				scattered ? Txt.s("wheel.back_legs.scattered", "Still crawling back to you") : riding ? busy : null,
+				icon(Items.POINTED_DRIPSTONE), () -> act(NanoPayloads.Action.BACK_LEGS)).quick(press(NanoInput.BACK_LEGS_KEY)));
+		}
+		// (pick x5) the all-out switch, with the legs out (the four, or up on the six)
+		if (com.jaymospowers.power.nanite.form.BackLegs.out(player)) {
+			final boolean on = com.jaymospowers.power.nanite.form.BackLegs.allOut(player);
+			slots.add(new Slot(on ? Txt.s("wheel.all_out_off", "Legs: stand down") : Txt.s("wheel.all_out", "Legs: all out"),
+				on ? Txt.s("wheel.all_out_off.does", "The legs stop picking their own foes.")
+					: Txt.s("wheel.all_out.does", "Each leg picks its own hostile in reach and strikes it twice a second. Drains energy fast."),
+				null, icon(Items.NETHERITE_SWORD), () -> act(NanoPayloads.Action.ALL_OUT)).quick(Txt.s("wheel.all_out.tock", "or tell Tock \"all out\"")));
+		}
+		// (Andy's picks r1, r2) in the legs form: rise up onto the six legs (two blocks up, walls and ceilings), or settle back down;
+		// (nanite suit pick f1) once a second crisis has opened them
+		if (form == NanoForm.LEGS && state.feature(NanoFeatures.LEGS) && state.feature(NanoFeatures.SIX_LEGS)
+			&& com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.SIX_LEGS)) {
 			slots.add(priced(player, new Slot(Txt.s("wheel.rise", "Rise up"), Txt.s("wheel.rise.does",
 				"Six legs lift you two blocks up and walk you anywhere: up walls, along ceilings, over gaps. Sneak to get lower."), riding ? busy : null,
 				icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.RISE))

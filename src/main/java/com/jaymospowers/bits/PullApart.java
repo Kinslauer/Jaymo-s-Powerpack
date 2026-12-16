@@ -108,6 +108,7 @@ public final class PullApart {
 	public static Map<Item, Parts> table() {
 		if (table == null) {
 			Map<Item, Parts> t = new LinkedHashMap<>();
+			put(t, "minecraft:cobweb", Items.STRING, 1);
 			for (String colour : COLOURS) {
 				put(t, "minecraft:" + colour + "_wool", Items.STRING, 4);
 			}
@@ -184,6 +185,12 @@ public final class PullApart {
 		slot.setChanged();
 		sound(player, taken);
 		int left = taken.getCount() * parts.count();
+		if (taken.is(Items.COBWEB)) {
+			// Each web gives its guaranteed string plus zero to three more.
+			for (int i = 0; i < taken.getCount(); i++) {
+				left += player.getRandom().nextInt(4);
+			}
+		}
 		int most = parts.stack(1).getMaxStackSize();
 		// the whole stack pulled: the first handful of parts goes where it lay
 		if (!slot.hasItem() && slot.mayPlace(parts.stack(1))) {

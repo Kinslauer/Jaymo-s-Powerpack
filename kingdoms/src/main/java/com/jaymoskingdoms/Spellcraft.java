@@ -559,6 +559,34 @@ public final class Spellcraft {
 	 * (twice that with Lingering Imbue; the off hand's blade too with Twin Imbue). With Elemental Burst, held on a blade
 	 * already burning, the imbue ends early in a blast round you ({@link Sigils#burst}).
 	 */
+	public static void suitStrike(ServerPlayer wearer, LivingEntity foe, String element) {
+		if (wearer.level() instanceof ServerLevel level) strike(level, wearer, foe, element, false);
+	}
+
+	private static boolean imbueSuit(ServerPlayer caster, ServerLevel level, String element) {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) return false;
+		for (ServerPlayer wearer : level.players()) {
+			if (wearer == caster || !wearer.isShiftKeyDown() || wearer.distanceToSqr(caster) > 16
+				|| !caster.hasLineOfSight(wearer) || caster.getLookAngle().dot(wearer.getBoundingBox().getCenter()
+					.subtract(caster.getEyePosition()).normalize()) < 0.94) continue;
+			try {
+				var method = Class.forName("com.jaymospowers.power.nanite.server.SuitWork")
+					.getMethod("imbue", ServerPlayer.class, String.class, boolean.class);
+				if (!Boolean.TRUE.equals(method.invoke(null, wearer, element, false))) continue;
+				if (!ClassTrees.check(caster, Sigils.IMBUE) || caster.getCooldowns().isOnCooldown(Arcana.WIZARD_STAFF.getDefaultInstance())
+					|| !pay(caster, element, "imbue")) return true;
+				method.invoke(null, wearer, element, true);
+				caster.getCooldowns().addCooldown(Arcana.WIZARD_STAFF.getDefaultInstance(), Paths.imbueCooldown(caster, IMBUE_COOLDOWN));
+				Casting.gesture(caster, Casting.Gesture.SWEEP, Absorption.colour(element));
+				afterCast(caster, level, element);
+				return true;
+			} catch (ReflectiveOperationException | LinkageError unavailable) {
+				return false;
+			}
+		}
+		return false;
+	}
+
 	static void holdImbue(ServerPlayer player) {
 		String element = element(player);
 		if (element.isEmpty() || element.equals("death") || element.equals("restoration") || !(player.level() instanceof ServerLevel level)) {
@@ -569,6 +597,7 @@ public final class Spellcraft {
 			return;
 		}
 		ItemStack held = player.getMainHandItem();
+		if (imbueSuit(player, level, element)) return;
 		// an element staff or wand of their own element takes the imbue as a blade does (ElementStaves)
 		if (!blade(held) && !ElementStaves.focus(player, held)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.imbue.no_blade"));

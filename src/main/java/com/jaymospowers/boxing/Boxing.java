@@ -190,7 +190,7 @@ public final class Boxing {
 		}
 
 		/**
-		 * The punches this style throws in Combo Clash's string, its finisher among them: what its string can be set to
+		 * The punches this style throws in the string, its finisher among them: what its string can be set to
 		 * ({@code combat.StringPicks#fistPicked}; Andy, 2026-12-10: "only the punches your style already throws").
 		 */
 		public java.util.List<Punch> pool() {
@@ -270,7 +270,7 @@ public final class Boxing {
 		long landAt;
 		BoxingEvades.@Nullable Strong strong;
 		boolean windGassed;
-		/** The strong attack a punch of Combo Clash's string carries, until it lands ({@link Boxing#clashThrow}). */
+		/** The strong attack a punch of the string carries, until it lands ({@link Boxing#clashThrow}). */
 		BoxingEvades.@Nullable Strong clashStrong;
 	}
 
@@ -344,11 +344,15 @@ public final class Boxing {
 
 	// ---- who knows what ----------------------------------------------------------------------------------------------
 
-	/** The style {@code player} boxes in, or null. */
+	/**
+	 * The style {@code player} boxes in, or null: none taken up, or one they only had while in creative ({@link #known})
+	 * and don't know now.
+	 */
 	public static @Nullable Style style(Player player) {
 		Integer stored = player.getAttached(STYLE);
 		int index = stored == null ? 0 : stored;
-		return index >= 1 && index <= Style.values().length ? Style.values()[index - 1] : null;
+		Style style = index >= 1 && index <= Style.values().length ? Style.values()[index - 1] : null;
+		return style != null && known(player, style) ? style : null;
 	}
 
 	/** {@code player}'s level in {@code style}: 0 if not learned, else 1 to {@link #MAX_LEVEL}. */
@@ -358,6 +362,15 @@ public final class Boxing {
 		return Mth.clamp(packed >> style.ordinal() * 4 & 0xF, 0, MAX_LEVEL);
 	}
 
+	/**
+	 * Whether {@code player} may box in {@code style} and set its string: learnt, or in creative, where every style is
+	 * open as if learnt (Andy, 2026-12-15: "Yes, unlock in creative", as costume patterns are). Creative changes no level:
+	 * a style only open there fights at level 1's pace, and leaving creative leaves what was learnt as it was. Both sides.
+	 */
+	public static boolean known(Player player, Style style) {
+		return level(player, style) > 0 || player.isCreative();
+	}
+
 	/** Whether {@code player} has {@code style} at {@link #MAX_LEVEL}. */
 	public static boolean mastered(Player player, Style style) {
 		return level(player, style) >= MAX_LEVEL;
@@ -365,15 +378,16 @@ public final class Boxing {
 
 	/**
 	 * The punches {@code player} may set {@code style}'s string to: the style's own ({@link Style#pool}), and once it is
-	 * mastered, every punch of every style they know (Andy, 2026-12-10). Both sides (levels are told to their owner).
+	 * mastered, every punch of every style they know (Andy, 2026-12-10). In creative every style counts as known and
+	 * mastered, so every punch is open ({@link #known}). Both sides (levels are told to their owner).
 	 */
 	public static java.util.List<Punch> pickable(Player player, Style style) {
-		if (!mastered(player, style)) {
+		if (!mastered(player, style) && !player.isCreative()) {
 			return style.pool();
 		}
 		java.util.List<Punch> all = new java.util.ArrayList<>(style.pool());
 		for (Style other : Style.values()) {
-			if (other != style && level(player, other) > 0) {
+			if (other != style && known(player, other)) {
 				for (Punch punch : other.pool()) {
 					if (!all.contains(punch)) {
 						all.add(punch);
@@ -408,9 +422,9 @@ public final class Boxing {
 		return true;
 	}
 
-	/** Makes {@code style} (null: none) the one {@code player} boxes in; false if they haven't learned it. */
+	/** Makes {@code style} (null: none) the one {@code player} boxes in; false if they don't know it ({@link #known}). */
 	public static boolean use(ServerPlayer player, @Nullable Style style) {
-		if (style != null && level(player, style) <= 0) {
+		if (style != null && !known(player, style)) {
 			return false;
 		}
 		player.setAttached(STYLE, style == null ? 0 : style.ordinal() + 1);
@@ -438,16 +452,16 @@ public final class Boxing {
 		}
 	}
 
-	/** Whether {@code player} is boxing right now: a learned style, and their fists up ({@link #fists}). */
+	/** Whether {@code player} is boxing right now: a style they know ({@link #known}), and their fists up ({@link #fists}). */
 	public static boolean boxing(Player player) {
 		Style style = style(player);
-		return style != null && level(player, style) > 0 && !player.isSpectator() && fists(player);
+		return style != null && known(player, style) && !player.isSpectator() && fists(player);
 	}
 
 	/**
 	 * Whether {@code player}'s main hand boxes (both sides). Andy (2026-12-09): "change this so fist gear is no longer
 	 * required for styles". Fist gear always does (it keeps its own extras: a cestus's damage, the bracers' block, its
-	 * wear, its look). A bare fist does in combat mode ({@code combat/CombatStance}: always, without Combo Clash), where the
+	 * wear, its look). A bare fist does in combat mode ({@code combat/CombatStance}), where the
 	 * stance was only ever shown, so an empty hand outside a fight digs, opens, places and freeruns as it always has. A Z
 	 * Fighter's bare hands stay his own art (his combos, guard and counters); with fist gear he boxes like anyone. Anything
 	 * else in hand (a blade, a tool, a block) never boxes.
@@ -730,11 +744,11 @@ public final class Boxing {
 		}
 	}
 
-	// ---- in Combo Clash's string --------------------------------------------------------------------------------------
+	// ---- in the string --------------------------------------------------------------------------------------
 
 	/**
-	 * Andy (2026-11-29): Boxing's three styles go into Combo Clash's 4-hit string ({@link BoxingClash}). Its timing, reach
-	 * and wind-up are Combo Clash's; the style picks the punch. The first three blows step through the style's own string
+	 * Andy (2026-11-29): Boxing's three styles go into the 4-hit string ({@link BoxingClash}). Its timing, reach
+	 * and wind-up are the string's; the style picks the punch. The first three blows step through the style's own string
 	 * (the Arrow Slit's jab, lead hook, cross; the Long Guard's jab, jab, cross; the Bastion's right jab), picking up where
 	 * the last left off (a pause of {@link #STRING_RESET} starts it again), and the fourth is the style's finisher
 	 * ({@link #clashFinisher}). A strong attack an evade earned still comes first. Each punch costs its stamina, gassed is
@@ -748,13 +762,13 @@ public final class Boxing {
 		if (now - state.lastPunch > STRING_RESET) {
 			state.step = 0;
 		}
-		// whatever its own rhythm had waiting is dropped: Combo Clash's string throws the punches now
+		// whatever its own rhythm had waiting is dropped: the string throws the punches now
 		state.queued = -1;
 		state.winding = -1;
 		boolean gassed = gassed(boxer);
 		BoxingEvades.Strong strong = gassed ? null : BoxingEvades.takeStrong(boxer, now);
 		// (the punch picked for this place of the style's string, on the menu's Fists page: combat.StringPicks)
-		Punch picked = strong != null ? null : com.jaymospowers.combat.StringPicks.fistPicked(boxer, style, com.jaymospowers.compat.ComboClashCompat.blowNumber(boxer), fourth);
+		Punch picked = strong != null ? null : com.jaymospowers.combat.StringPicks.fistPicked(boxer, style, com.jaymospowers.combat.Fighting.blowNumber(boxer), fourth);
 		Punch punch = strong != null ? strong.punch() : picked != null ? picked : fourth ? clashFinisher(style) : style.punch(state.step);
 		if (strong == null && !fourth) {
 			state.step++;
@@ -777,15 +791,15 @@ public final class Boxing {
 		return punch;
 	}
 
-	/** A style's last blow of Combo Clash's string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross. */
+	/** A style's last blow of the string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross. */
 	static Punch clashFinisher(@Nullable Style style) {
 		return style == Style.ARROW_SLIT ? Punch.UPPERCUT : style == Style.LONG_GUARD ? Punch.STRAIGHT : Punch.CROSS;
 	}
 
-	/** A boxer's fourth blow of Combo Clash's string hits this much harder than a plain punch (a strong attack keeps its own). */
+	/** A boxer's fourth blow of the string hits this much harder than a plain punch (a strong attack keeps its own). */
 	static final float CLASH_FINISHER_SHARE = 1.5F;
 
-	/** The damage of {@code boxer}'s punch thrown in Combo Clash's string ({@link #clashThrow}): Boxing's, not Combo Clash's. */
+	/** The damage of {@code boxer}'s punch thrown in the string ({@link #clashThrow}): Boxing's, not the plain blow's. */
 	static float clashDamage(ServerPlayer boxer, boolean fourth) {
 		State state = STATES.get(boxer.getUUID());
 		BoxingEvades.Strong strong = state == null ? null : state.clashStrong;
@@ -797,7 +811,7 @@ public final class Boxing {
 		return damage;
 	}
 
-	/** {@code boxer}'s punch in Combo Clash's string landed on {@code target}: what a landed punch earns follows it. */
+	/** {@code boxer}'s punch in the string landed on {@code target}: what a landed punch earns follows it. */
 	static void clashLanded(ServerPlayer boxer, LivingEntity target) {
 		State state = STATES.get(boxer.getUUID());
 		if (state == null) {

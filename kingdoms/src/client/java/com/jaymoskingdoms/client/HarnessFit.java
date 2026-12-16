@@ -1,5 +1,13 @@
 package com.jaymoskingdoms.client;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.jaymoskingdoms.Harness;
+import com.jaymoskingdoms.HeraldryArmour;
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.client.bb.BbModel;
 import java.util.Map;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -25,13 +33,66 @@ import org.jspecify.annotations.Nullable;
  */
 final class HarnessFit {
 	/**
-	 * How far past its bone the bare body reaches in each direction (pixels): the head with its hat layer (0.5); the body and
-	 * legs with the mail sheet under the harness (0.5), or without it MCA's clothes (0.3125) and the shirt and hose under the
+	 * How far past its bone the bare body reaches in each direction (pixels): the torso with the mail sheet
+	 * under the harness (0.5), or without it MCA's clothes (0.3125) and the shirt and hose under the
 	 * harness ({@link McaUnderArmour}, 0.4).
 	 */
 	static final float BARE = 0.5F, BARE_UNMAILED = 0.4F;
 	/** How far a fitted hood stands off what is under it (pixels), and an over-garment or a skirt. */
-	static final float HEAD_GAP = 0.2F, BODY_GAP = 0.25F;
+	static final float HEAD_GAP = 0.1F, BODY_GAP = 0.1F;
+
+	/** Rigid pieces have raised trim, toes and knee cops. Squeezing the entire bounding box to the
+	 * skin would bury the plate under that trim. Compress only the relief outside the clothing,
+	 * once per model, so the drape, damage overlay and outer layers all see the same surface. */
+	static BbModel load(String name) {
+		HeraldryArmour.Piece piece = HeraldryArmour.PIECES.get(name.startsWith("heraldry_") ? name.substring("heraldry_".length()) : name);
+		if (piece == null) {
+			return BbModel.load(JaymosKingdoms.MOD_ID, name);
+		}
+		Harness.Slot slot = piece.slot();
+		if (slot != null && slot != Harness.Slot.MAIL && slot != Harness.Slot.HOSE && slot != Harness.Slot.PADDING
+			&& slot != Harness.Slot.THIGHS && slot != Harness.Slot.SHINS && slot != Harness.Slot.WAIST) {
+			return BbModel.load(JaymosKingdoms.MOD_ID, name);
+		}
+		return BbModel.load(JaymosKingdoms.MOD_ID, name, HarnessFit::closeFit);
+	}
+
+	private static void closeFit(JsonArray bones) {
+		for (JsonElement element : bones) {
+			JsonObject bone = element.getAsJsonObject();
+			String name = bone.get("name").getAsString();
+			boolean body = name.equals("armorBody");
+			boolean head = name.equals("armorHead");
+			boolean boot = name.equals("armorRightBoot") || name.equals("armorLeftBoot");
+			if (!body && !head && !boot && !name.equals("armorRightLeg") && !name.equals("armorLeftLeg")) {
+				continue;
+			}
+			for (JsonElement face : bone.getAsJsonArray("quads")) {
+				JsonArray quad = face.getAsJsonArray();
+				for (int i = 0; i < 20; i += 5) {
+					// The inner side of a boot or trouser was cut narrower than MCA's trouser layer.
+					if (!head && !body) {
+						float x = quad.get(i).getAsFloat();
+						if (Math.abs(x) >= 2.0F && Math.abs(x) < 2.4F) {
+							quad.set(i, new JsonPrimitive(Math.copySign(2.32F + (Math.abs(x) - 2.0F) * 0.2F, x)));
+						}
+					}
+					// Leave movable visors and their parent in the same frame along Z.
+					pullIn(quad, i, head ? 4.1F : body ? 4.4F : 2.32F, 0.32F);
+					if (!head) {
+						pullIn(quad, i + 2, body ? 2.4F : 2.32F, boot ? 0.45F : 0.32F);
+					}
+				}
+			}
+		}
+	}
+
+	private static void pullIn(JsonArray quad, int index, float surface, float relief) {
+		float v = quad.get(index).getAsFloat();
+		if (Math.abs(v) > surface) {
+			quad.set(index, new JsonPrimitive(Math.copySign(surface + relief * (Math.abs(v) - surface), v)));
+		}
+	}
 	/** How much of the cloak's resting swing back the cape keeps when the cloak is fitted close (it hung 7 degrees out, for plate). */
 	static final float CAPE_TILT = 0.4F;
 
@@ -93,7 +154,8 @@ final class HarnessFit {
 		Shell(boolean head, boolean chest, boolean legs, boolean feet, boolean mail) {
 			for (Zone zone : Zone.values()) {
 				float[] box = zone.bone.clone();
-				float bare = zone == Zone.HEAD || mail ? BARE : BARE_UNMAILED;
+				// Hair is suppressed under a hood. Only the face layer needs clearance.
+				float bare = zone == Zone.HEAD ? 0.12F : (zone == Zone.BODY && mail ? BARE : BARE_UNMAILED);
 				for (int i = 0; i < 6; i++) {
 					box[i] += i % 2 == 0 ? -bare : bare;
 				}
@@ -142,7 +204,9 @@ final class HarnessFit {
 				return null;
 			}
 			float[] x = squeeze(box[0], box[1], under[0] - BODY_GAP, under[1] + BODY_GAP);
-			float[] z = squeeze(box[4], box[5], under[4] - BODY_GAP, under[5] + BODY_GAP);
+			// The front and back panels have thickness. Keep their inner faces clear as well.
+			float gap = zone == Zone.BODY ? 0.28F : BODY_GAP;
+			float[] z = squeeze(box[4], box[5], under[4] - gap, under[5] + gap);
 			return x == null && z == null ? null : new float[] {x == null ? 1.0F : x[0], x == null ? 0.0F : x[1], z == null ? 1.0F : z[0], z == null ? 0.0F : z[1]};
 		}
 

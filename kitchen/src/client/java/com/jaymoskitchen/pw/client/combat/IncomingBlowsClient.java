@@ -58,7 +58,7 @@ import org.joml.Vector3fc;
  * A low blow is a thin semicircle under the mark, a high blow the same over it, a middle blow (or one whose line isn't
  * known yet) a short line through it. It fades in and brightens as the blow comes, in the cue's colour; a second blow
  * close behind blinks it; once the blow meets your guard it flashes steel, gold, white or red and fades (no rings, no
- * breaking apart). The chevrons below are the edge cue's only.</li>
+ * breaking apart). The shapes below are the edge cue's only.</li>
  * <li>Every other blow (anyone else's, or your lock's while the mark is off the screen): at the screen's edge. A foe on
  * the screen shows on the edge it's toward from the middle; one off the screen (or right in the middle) shows round it
  * like a compass, as the crosshair's dots were (top: in front of you, bottom: behind, the sides: left and right).</li>
@@ -70,14 +70,13 @@ import org.joml.Vector3fc;
  * a danger sense ({@link #sense}: Powers sets it for Web and Chrono), it opens with a white flash and lightning crackles
  * in from that edge ({@link #bolts}), much stronger.
  * <p>
- * Andy (2026-12-13): "Attack indicators from the left or right should show a chevron in their respective direction, we
- * also need feedback on a succesful block on the indicators". A middle blow, the one that comes from the side, forms a
- * chevron pointing to the side it comes from as you see it ({@link #weaponSide}: {@link #LEFT} or {@link #RIGHT}),
- * where it was a flat line; a player's swing forms the chevron of the line it's aimed at ({@link IncomingBlows.Incoming#line})
- * as it comes. When the blow meets your guard ({@link IncomingBlows.Met}) the cue shows how it went for
- * {@link #MET_TICKS}: blocked, its chevron flashes steel blue with a ring bursting out of it; parried, gold, a perfect
- * parry white with a second, gold ring; past the guard (your stance on another line, or knocked aside), red, and the
- * chevron breaks apart. At the screen's edge the glow flashes the same colour.
+ * Andy (2026-12-13): "we also need feedback on a succesful block on the indicators". (The left and right chevrons he asked
+ * for then are gone: 2026-12-16, "the left and right attack chevrons need to go. return it to straight line, in the
+ * middle of where the up and down chevrons would appear". A middle blow forms the straight line {@link #ACROSS}.) A
+ * player's swing forms the shape of the line it's aimed at ({@link IncomingBlows.Incoming#line}) as it comes. When the
+ * blow meets your guard ({@link IncomingBlows.Met}) the cue shows how it went for {@link #MET_TICKS}: blocked, its shape
+ * flashes steel blue with a ring bursting out of it; parried, gold, a perfect parry white with a second, gold ring; past
+ * the guard (your stance on another line, or knocked aside), red, and the shape breaks apart. At the screen's edge the glow flashes the same colour.
  */
 public final class IncomingBlowsClient {
 	/**
@@ -124,9 +123,8 @@ public final class IncomingBlowsClient {
 	 */
 	private static final float[][] UP = {{-2.0F, 1.0F}, {-1.0F, 0.0F}, {0.0F, -1.0F}, {1.0F, 0.0F}, {2.0F, 1.0F}};
 	private static final float[][] DOWN = {{-2.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 0.0F}, {2.0F, -1.0F}};
-	/** A chevron pointing left and one pointing right, for a middle blow from that side (Andy, 2026-12-13). */
-	private static final float[][] LEFT = {{1.0F, -2.0F}, {0.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 2.0F}};
-	private static final float[][] RIGHT = {{-1.0F, -2.0F}, {0.0F, -1.0F}, {1.0F, 0.0F}, {0.0F, 1.0F}, {-1.0F, 2.0F}};
+	/** A straight line across, for a middle blow (Andy, 2026-12-16: "return it to straight line"). */
+	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
 	/** The mark round the lock, as pixel offsets from it ({x, y} pairs, y down): its line and its dark edge. */
 	private static final int[][] LOW_ARC = arc(true), LOW_ARC_EDGE = edgeOf(LOW_ARC);
 	private static final int[][] HIGH_ARC = arc(false), HIGH_ARC_EDGE = edgeOf(HIGH_ARC);
@@ -349,9 +347,7 @@ public final class IncomingBlowsClient {
 				// met: the shape stands whole
 				form = 1.0F;
 			}
-			// a middle blow comes from the side: its chevron points to the side it comes from
-			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN
-				: weaponSide(attacker, partial) > 0 ? RIGHT : LEFT;
+			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
 			if (marked && locked.getId() == cue.attacker()) {
 				// a line not known yet shows as the middle one
 				int near = form < 0.0F ? GuardStances.MID : line;
@@ -393,7 +389,7 @@ public final class IncomingBlowsClient {
 		float t = Mth.clamp(since / MET_TICKS, 0.0F, 1.0F);
 		float out = 1.0F - (1.0F - t) * (1.0F - t);
 		if (result == IncomingBlows.PAST) {
-			// the chevron breaks: its dots thrown out from its middle and falling
+			// the shape breaks: its dots thrown out from its middle and falling
 			for (int i = 0; i < DOTS; i++) {
 				float dx = xs[i] - cx, dy = ys[i] - cy;
 				float length = Mth.sqrt(dx * dx + dy * dy);

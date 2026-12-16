@@ -623,8 +623,9 @@ public final class HeraldryWear {
 		}
 		if (slot == EquipmentSlot.CHEST) {
 			harness(mob, f, finish);
-			// (and he takes up the realm's war arm)
-			ItemStack arm = plate(server, f, EquipmentSlot.MAINHAND, "");
+			// (and he takes up the realm's war arm; one kitted by his settlement carries what his kit gives, GuardKit: the war arm
+			// when his pick from the catalogue is a polearm, Arsenal)
+			ItemStack arm = GuardKit.serves(mob) != null ? ItemStack.EMPTY : plate(server, f, EquipmentSlot.MAINHAND, "");
 			if (!arm.isEmpty()) {
 				mob.setItemSlot(EquipmentSlot.MAINHAND, arm);
 			}

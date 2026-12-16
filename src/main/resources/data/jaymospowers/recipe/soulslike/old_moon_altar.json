@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "jaymoskingdoms:old_moon_altar"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " # ",
+    "DOD",
+    "OOO"
+  ],
+  "key": {
+    "#": "jaymospowers:iron_skull",
+    "D": "jaymospowers:moonstone",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "jaymoskingdoms:old_moon_altar",
+    "count": 1
+  }
+}

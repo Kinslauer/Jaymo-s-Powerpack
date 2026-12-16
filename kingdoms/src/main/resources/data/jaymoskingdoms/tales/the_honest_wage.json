@@ -1,0 +1,179 @@
+{
+  "title": "The Honest Wage",
+  "arc": "The Axe-Man",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_hill_camp_debt:stood",
+      "alive:raider",
+      "since:the_hill_camp_debt>=6"
+    ],
+    "letter": {
+      "from": "{char:raider}",
+      "seal": "Sealed with candle wax and a thumbprint, the thumb pressed hard",
+      "hand": "The same big leaning letters, fewer of them backwards",
+      "days": [2, 4],
+      "lines": [
+        "There's a carter's master in the next town hiring guards for the wool wagons. Honest coin, so they tell me. I wouldn't know.",
+        "He wants somebody to speak for whoever he takes on. Nobody has ever spoken for me except to a reeve.",
+        "I'll be at his yard. If you don't come I'll understand it."
+      ]
+    }
+  },
+  "cast": {
+    "raider": {
+      "character": "raider",
+      "body": "fighter",
+      "female": false,
+      "at": "yard",
+      "hand": "minecraft:stone_axe",
+      "chest": "minecraft:leather_chestplate"
+    },
+    "master": {
+      "name": ["Master Haigh", "Mistress Dacre", "Master Elwin"],
+      "body": "villager",
+      "job": "farmer",
+      "at": "yard"
+    }
+  },
+  "places": {
+    "yard": {
+      "at": "other_town",
+      "name": "the carters' yard"
+    }
+  },
+  "first": "to_yard",
+  "steps": {
+    "to_yard": {
+      "do": "go",
+      "to": "yard",
+      "goal": "Meet {char:raider} at {place:yard}",
+      "journal": "{char:raider} wants honest work guarding the wool wagons, and the carters' master wants someone to speak for him.",
+      "then": "master"
+    },
+    "master": {
+      "do": "talk",
+      "who": "master",
+      "goal": "Speak for {char:raider} to {master}",
+      "say": [
+        "You're the one who speaks for this fellow? He's got a hill-camp look about him. I've lost two wagons to men with that look.",
+        "Tell me straight. What was he, before he came to my yard?"
+      ],
+      "replies": [
+        {
+          "say": "He was a hill raider. He isn't now.",
+          "i_say": "He took coin to waylay a bride on the road. I beat him and let him go. He's stood by me since. He isn't what he was.",
+          "then": "truth",
+          "journal": "I told {master} the truth about {char:raider}: the bride road, and after."
+        },
+        {
+          "say": "He's always been a guard.",
+          "i_say": "He's guarded wagons all his life. Never lost one.",
+          "then": "lie",
+          "journal": "I told {master} that {char:raider} had always been a guard."
+        }
+      ]
+    },
+    "truth": {
+      "do": "talk",
+      "who": "master",
+      "goal": "Speak with {master}",
+      "say": "Well. That's not what I wanted to hear, and it's the first thing anybody's told me straight in a month. A man who knows how the hill camps work is worth two who don't. He can ride the next run. If he loses me a wagon, I'll know where to send the bill.",
+      "replies": [
+        {
+          "say": "He won't.",
+          "i_say": "He won't lose you one.",
+          "then": "first_run"
+        }
+      ]
+    },
+    "lie": {
+      "do": "talk",
+      "who": "master",
+      "goal": "Speak with {master}",
+      "say": "Is that so. Then he'll know the wool road. He can ride the next run, and we'll see.",
+      "replies": [
+        {
+          "say": "You'll see.",
+          "i_say": "You'll see he's good.",
+          "then": "first_run"
+        }
+      ]
+    },
+    "first_run": {
+      "do": "wait",
+      "days": [2, 3],
+      "wake": "letter",
+      "letter": {
+        "from": "{char:raider}",
+        "lines": [
+          "Three days on the wool road. Two hill men watched us from the ridge and I waved at them, and they knew me, and they went home.",
+          "He paid me. Six coins in my hand and nobody hurt for them. It weighs different. I can't tell you how. Come to the yard, I want to stand you a drink with it."
+        ]
+      },
+      "then": "back"
+    },
+    "back": {
+      "do": "go",
+      "to": "yard",
+      "goal": "Go back to {place:yard}",
+      "then": {"?fits:raider&mark:raider_stood": "ask", "?": "goodbye"}
+    },
+    "ask": {
+      "do": "talk",
+      "who": "raider",
+      "goal": "Speak with {char:raider}",
+      "say": [
+        "The master says there's a run every month and I can have them all. That's good. That's a living.",
+        "But I'd sooner owe the man who got me it than a wool merchant. If you've roads to walk, I'll walk them. You'd not have to pay me. Well. Not much."
+      ],
+      "replies": [
+        {
+          "say": "Come with me.",
+          "i_say": "Come with me, then. Bring the axe.",
+          "then": "end:walks_with_you"
+        },
+        {
+          "say": "Keep the wool runs.",
+          "i_say": "Keep the wool runs. It's a good living. You earned it.",
+          "then": "end:guard"
+        }
+      ]
+    },
+    "goodbye": {
+      "do": "talk",
+      "who": "raider",
+      "goal": "Speak with {char:raider}",
+      "say": "A run a month, and a bed over the stables. Never thought I'd want a bed over a stable. Here. The drink's on me. Honest coin.",
+      "replies": [
+        {
+          "say": "Your health.",
+          "i_say": "To honest coin.",
+          "then": "end:guard"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "walks_with_you": {
+      "karma": {"light": 2},
+      "text": "I spoke for {char:raider} at {place:yard} and he rode his first honest run with the wool wagons. Then he asked to walk my roads instead.",
+      "joins": {"?fits:raider": "raider", "?": ""},
+      "reward": {"coins": 4, "reputation": 3},
+      "marks": ["raider_honest", "raider_joined"],
+      "town": [
+        "That big hill man's going about with somebody now. Pays for his ale. Counts his change, mind, but he pays."
+      ]
+    },
+    "guard": {
+      "karma": {"light": 2},
+      "text": "I spoke for {char:raider} at {place:yard}. He guards the wool wagons now, for honest coin.",
+      "reward": {"coins": 4, "items": ["minecraft:white_wool*4"], "reputation": 3},
+      "marks": ["raider_honest"],
+      "town": [
+        "The wool wagons have a new guard. Big fellow, hill look about him. Not a wagon lost since."
+      ]
+    }
+  }
+}

@@ -249,7 +249,8 @@ public final class Callouts {
 			int colour = against ? Speech.RED : Speech.GOLD;
 			Component heard = Languages.heard(p, speaker, words);
 			if (ServerPlayNetworking.canSend(p, Speech.Said.TYPE)) {
-				ServerPlayNetworking.send(p, new Speech.Said(speaker.getId(), heard, colour));
+				// (a cry at the side you're on is at you; the rest is a call to their own)
+				ServerPlayNetworking.send(p, new Speech.Said(speaker.getId(), heard, colour, against ? Speech.TO_YOU : Speech.ALOUD, Speech.NO_TINT));
 			}
 		}
 	}

@@ -1,0 +1,8 @@
+{
+  "names": ["Sib Yarrow", "Jennet Yarrow", "Ales Yarrow"],
+  "body": "villager",
+  "job": "farmer",
+  "female": true,
+  "beliefs": ["mercy", "honour"],
+  "about": "A herbwife put to the ducking stool for a fouled well, plain-spoken and never wrong about a cough. Tales: the_ducking_stool, the_fever_house, the_last_posset."
+}

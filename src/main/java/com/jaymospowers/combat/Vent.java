@@ -1,7 +1,6 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.compat.ComboClashCompat;
 import com.jaymospowers.core.wounds.Tripped;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
@@ -27,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The evasive vents (Andy, 2026-12-08, of Deepwoken's vent: "ours is the evasive, it should work the same way"). The
- * evasive is Combo Clash's: a full evasive meter (it fills as you're hit), spent by a dodge while you're held. When it
+ * evasive is the fight's (combat.Fighting): a full evasive meter (it fills as you're hit), spent by a dodge while you're held. When it
  * goes, it bursts out of you:
  * <ul>
  * <li>Everyone within {@link #RADIUS} blocks is thrown away from you ({@link #SHOVE}) and takes {@link #DAMAGE} as one of
@@ -36,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
  * stuck, as a vent that meets no one does: no guard, no dodge, no blow and hardly a step for {@link #MISS_STUN} ticks.</li>
  * <li>It gets you up off your back ({@link Tripped#clear}) and out of a flinch.</li>
  * </ul>
- * Besides Combo Clash's own ways to it (its dash key while it has you stunned, Time Flow's stun), our dodge key does it
+ * Besides the fight's own ways to it (Alt while you're stunned, Time Flow's stun), our dodge key does it
  * while a blow has you flinching or knocked flat ({@link Ask}, from {@code DodgeClient}). Not while your guard is broken,
  * nor while someone has you in a finisher's hold.
  */
@@ -60,7 +59,7 @@ public final class Vent {
 		}
 	}
 
-	/** Vents owed next tick (after Combo Clash's own evasive has run), by player, and when they were asked. */
+	/** Vents owed next tick (after the evasive has run), by player, and when they were asked. */
 	private static final Map<UUID, Long> SOON = new HashMap<>();
 	/** The one venting just now, so a parry of it can be told apart. */
 	private static ServerPlayer venting;
@@ -90,21 +89,21 @@ public final class Vent {
 		return Tempo.dodgeLocked(player) && struck != null && player.level().getGameTime() - struck <= ASK_WINDOW;
 	}
 
-	/** Combo Clash's evasive is going for {@code player} (its meter spent by it): the vent follows next tick. */
+	/** the evasive is going for {@code player} (its meter spent by it): the vent follows next tick. */
 	public static void soon(ServerPlayer player) {
 		SOON.put(player.getUUID(), player.level().getGameTime());
 	}
 
 	/** Our dodge key, held: a vent if the meter is full. */
 	private static void ask(ServerPlayer player) {
-		if (!held(player) || !ventable(player) || !ComboClashCompat.spendEvasive(player)) {
+		if (!held(player) || !ventable(player) || !Fighting.spendEvasive(player)) {
 			return;
 		}
 		burst(player);
 	}
 
 	private static boolean ventable(ServerPlayer player) {
-		return player.isAlive() && !player.isSpectator() && !ComboClashCompat.cantFight(player) && !PassiveBlocks.isBroken(player)
+		return player.isAlive() && !player.isSpectator() && !Fighting.cantFight(player) && !PassiveBlocks.isBroken(player)
 			&& !com.jaymospowers.core.finisher.ExecutionLock.locked(player);
 	}
 
@@ -144,7 +143,7 @@ public final class Vent {
 		try {
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
 				e -> e != player && e.isAlive() && !e.isSpectator() && e.distanceToSqr(player) <= RADIUS * RADIUS && !e.isAlliedTo(player))) {
-				boolean guarded = near instanceof Player other && (Guard.raised(other) || other instanceof ServerPlayer sp && ComboClashCompat.blocking(sp));
+				boolean guarded = near instanceof Player other && (Guard.raised(other) || other instanceof ServerPlayer sp && Fighting.blocking(sp));
 				near.setInvulnerableTime(0);
 				boolean hit = near.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE);
 				if (!hit || guarded) {
@@ -170,7 +169,7 @@ public final class Vent {
 
 	/** A vent that met no one, or was parried: stuck in place a moment, as after any whiff. */
 	private static void stuck(ServerPlayer player) {
-		ComboClashCompat.stun(player, MISS_STUN);
+		Fighting.stun(player, MISS_STUN);
 		Tempo.lockGuard(player, MISS_STUN, false);
 		Tempo.lockDodge(player, MISS_STUN);
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MISS_STUN, 4, false, false));

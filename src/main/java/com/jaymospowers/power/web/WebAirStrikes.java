@@ -94,7 +94,7 @@ public final class WebAirStrikes {
 
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Strike.TYPE, Strike.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, ctx) -> strike(ctx.player(), payload.kind()));
+		ServerPlayNetworking.registerGlobalReceiver(Strike.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), true, () -> strike(ctx.player(), payload.kind())));
 	}
 
 	private static Live live(ServerPlayer player) {

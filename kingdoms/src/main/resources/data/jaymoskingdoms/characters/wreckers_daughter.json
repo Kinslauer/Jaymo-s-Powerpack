@@ -1,0 +1,9 @@
+{
+  "names": ["Ness Corran", "Kerra Penhale", "Morwen Treloar"],
+  "body": "villager",
+  "job": "fisherman",
+  "female": true,
+  "heritage": "tideborn",
+  "beliefs": ["mercy", "courage"],
+  "about": "A Tideborn girl whose father hangs false lights on the headland to bring ships onto the rocks. Tales: the_false_lights, the_drowned_mans_ring, the_wreckers_daughter_sails."
+}

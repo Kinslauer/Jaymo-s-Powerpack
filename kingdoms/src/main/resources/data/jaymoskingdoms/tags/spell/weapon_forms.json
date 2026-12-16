@@ -163,6 +163,23 @@
     "jaymoskingdoms:sorc_earth_spike_line",
     "jaymoskingdoms:sorc_big_spike",
     "jaymoskingdoms:sorc_vine_grapple",
-    "jaymoskingdoms:sorc_vine_hook"
+    "jaymoskingdoms:sorc_vine_hook",
+    "jaymoskingdoms:move_souls_ability",
+    "jaymoskingdoms:move_souls_switch",
+    "jaymoskingdoms:key_power_r",
+    "jaymoskingdoms:key_power_g",
+    "jaymoskingdoms:key_power_v",
+    "jaymoskingdoms:key_power_b",
+    "jaymoskingdoms:key_power_z",
+    "jaymoskingdoms:key_power_c",
+    "jaymoskingdoms:key_power_x",
+    "jaymoskingdoms:key_takedowns",
+    "jaymoskingdoms:key_stance_1",
+    "jaymoskingdoms:key_stance_2",
+    "jaymoskingdoms:key_stance_3",
+    "jaymoskingdoms:key_stance_4",
+    "jaymoskingdoms:key_class",
+    "jaymoskingdoms:key_second_class",
+    "jaymoskingdoms:key_heritage"
   ]
 }

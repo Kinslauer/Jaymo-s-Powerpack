@@ -4,11 +4,11 @@
   "start": { "by": "giver", "weight": 1 },
   "roll": { "hand": ["bride", "suitor", "kin"] },
   "cast": {
-    "bride": { "name": ["Linnet Ashdown", "Rosamund Ashdown", "Cecily Ashdown"], "body": "villager", "job": "none", "female": true, "at": "yard" },
+    "bride": { "character": "wren", "as": "born", "body": "villager", "job": "none", "female": true, "at": "yard" },
     "groom": { "name": ["Godfrey Pell", "Walter Pell", "Ambrose Pell"], "body": "villager", "job": "farmer", "female": false, "at": "mill" },
     "stepson": { "name": ["Rafe Pell", "Simon Pell", "Hugh Pell"], "body": "villager", "job": "farmer", "female": false },
     "suitor": { "name": ["Colm Wade", "Jack Thorley", "Dickon Reeve"], "body": "villager", "job": "farmer", "female": false },
-    "raider": { "name": ["Gil Harrow", "Ned Skaith", "Hob Varley"], "body": "fighter", "female": false, "at": "milestone", "health": 50, "damage": 6, "armor": 6, "hand": "minecraft:stone_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
+    "raider": { "character": "raider", "body": "fighter", "female": false, "at": "milestone", "health": 50, "damage": 6, "armor": 6, "hand": "minecraft:stone_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
   },
   "signs": {"wedding": {"kind": "bunting", "at": "yard"}},
   "places": {

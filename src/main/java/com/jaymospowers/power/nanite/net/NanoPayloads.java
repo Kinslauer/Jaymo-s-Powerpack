@@ -94,6 +94,17 @@ public final class NanoPayloads {
 		public static final int BARRAGE = 33;
 		/** Let go: the barrage stops. */
 		public static final int UNBARRAGE = 34;
+		/** (Andy's nanite suit pick x1) put the four legs out of your back, or draw them in (from your own body: into the legs form with them out). */
+		public static final int BACK_LEGS = 35;
+		/** (pick x5) the legs' all-out switch, on or off. */
+		public static final int ALL_OUT = 36;
+		/** (pick x7) holding attack on the foe in the legs' reach that your crosshair is on: the legs take hold and pull. */
+		public static final int TUG = 37;
+		/** Let go of the attack key: the legs let go of their tug. */
+		public static final int UNTUG = 38;
+		/** (pick r2) your game has you hanging on the legs on a wall or under a ceiling, or not any more. */
+		public static final int HANG = 39;
+		public static final int UNHANG = 40;
 		/** Call the suit's helmet on or off by itself (SuitCall); chest, legs and boots follow. */
 		public static final int SUIT_HELMET = 70;
 		public static final int SUIT_CHEST = 71;
@@ -102,6 +113,11 @@ public final class NanoPayloads {
 		/** The gloves by themselves, and the flight set (just the boots and gloves, for flying and thrusting). */
 		public static final int SUIT_GLOVES = 74;
 		public static final int SUIT_FLIGHT = 75;
+		public static final int DART = 76;
+		/** (Andy's nanite suit picks a1, f9) the pod: your swarm called out of its chamber to you, sent to the friend you aim at, called back. */
+		public static final int POD_CALL = 77;
+		public static final int POD_SEND = 78;
+		public static final int POD_RECALL = 79;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -371,7 +387,53 @@ public final class NanoPayloads {
 		}
 	}
 
+	/**
+	 * World to players: a player's back legs did something worth drawing ({@link #STRIKE} a blow at {@code target},
+	 * {@link #BRACE} a hold against a push, {@link #BURST} burst apart into loose cubes, {@link #TUG} a pull at {@code target},
+	 * {@link #CRISIS} burst out by themselves to save them); {@code leg} is which leg (0 to 5).
+	 */
+	public record LegFx(int playerId, int kind, int leg, int target) implements CustomPacketPayload {
+		public static final int STRIKE = 0, BRACE = 1, BURST = 2, TUG = 3, CRISIS = 4;
+		public static final Type<LegFx> TYPE = new Type<>(id("leg_fx"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, LegFx> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, LegFx::playerId,
+			ByteBufCodecs.VAR_INT, LegFx::kind,
+			ByteBufCodecs.VAR_INT, LegFx::leg,
+			ByteBufCodecs.VAR_INT, LegFx::target,
+			LegFx::new
+		);
+
+		@Override
+		public Type<LegFx> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: a swarm streaming between a body ({@code entityId}) and a Nanite Chamber's spot (or a pod): into it
+	 * ({@code into}, out of the body), or out of it into the body (Andy's nanite suit pick v1: "an animation of nanites spilling
+	 * into/out of the chamber").
+	 */
+	public record Spill(int entityId, float x, float y, float z, boolean into) implements CustomPacketPayload {
+		public static final Type<Spill> TYPE = new Type<>(id("spill"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Spill> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Spill::entityId,
+			ByteBufCodecs.FLOAT, Spill::x,
+			ByteBufCodecs.FLOAT, Spill::y,
+			ByteBufCodecs.FLOAT, Spill::z,
+			ByteBufCodecs.BOOL, Spill::into,
+			Spill::new
+		);
+
+		@Override
+		public Type<Spill> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(Spill.TYPE, Spill.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(LegFx.TYPE, LegFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TockOrder.TYPE, TockOrder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Splat.TYPE, Splat.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Grab.TYPE, Grab.CODEC);

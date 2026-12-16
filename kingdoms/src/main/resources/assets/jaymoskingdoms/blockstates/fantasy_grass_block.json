@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "snowy=false": [
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block",
+        "y": 90
+      }
+    ],
+    "snowy=true": [
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/fantasy_grass_block",
+        "y": 90
+      }
+    ]
+  }
+}

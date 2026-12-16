@@ -800,7 +800,7 @@ final class Courts {
 	private static void drillYard(StagedScenes.B b) {
 		b.log(-1, 0, -2, Blocks.HAY_BLOCK, Direction.Axis.Y).put(-1, 1, -2, Blocks.TARGET);
 		b.log(1, 0, -2, Blocks.HAY_BLOCK, Direction.Axis.Y).put(1, 1, -2, Blocks.TARGET);
-		stand(b, 0, 0, Items.LEATHER_HELMET, new ItemStack(Items.STONE_SPEAR));
+		stand(b, 0, 0, Items.LEATHER_HELMET, Crude.stack(Items.STONE_SPEAR));
 	}
 
 	private static void surrendered(StagedScenes.B b) {

@@ -225,4 +225,35 @@ public abstract class LivingEntityMixin {
 		return (Object) this instanceof ServerPlayer player && ThrustRules.flying(player) && ThrustRules.limbs(NanoAttachments.get(player))
 			? damage * ThrustRules.LIMBS_HURT : damage;
 	}
+	@ModifyReturnValue(method = "getItemBlockingWith", at = @At("RETURN"))
+	private ItemStack nanotech$shield(ItemStack stack) {
+		if (stack == null && (Object) this instanceof net.minecraft.world.entity.player.Player player
+			&& com.jaymospowers.power.nanite.server.SuitSkin.blocking(player)) {
+			return new ItemStack(net.minecraft.world.item.Items.SHIELD);
+		}
+		return stack;
+	}
+
+	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "hurtServer",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
+	private float nanotech$payBlock(float blocked, net.minecraft.server.level.ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float damage) {
+		if (blocked > 0 && (Object) this instanceof ServerPlayer player
+			&& com.jaymospowers.power.nanite.server.SuitSkin.blocking(player)) {
+			com.jaymospowers.power.nanite.server.NanoServer.shieldHit(player, source, blocked);
+		}
+		return blocked;
+	}
+
+	/** A sealed nanite suit (helmet + chest, with air left) keeps lingering poison clouds out. */
+	@Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
+	private void nanotech$sealedPoisonCloud(final net.minecraft.world.effect.MobEffectInstance effect,
+		final net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity source, final CallbackInfoReturnable<Boolean> cir) {
+		if (source instanceof net.minecraft.world.entity.AreaEffectCloud
+			&& effect.is(net.minecraft.world.effect.MobEffects.POISON)
+			&& (Object) this instanceof ServerPlayer player
+			&& com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)) {
+			com.jaymospowers.power.nanite.server.SuitSeal.markHazard(player);
+			cir.setReturnValue(false);
+		}
+	}
 }

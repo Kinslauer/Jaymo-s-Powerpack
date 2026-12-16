@@ -41,7 +41,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * <p>
  * Andy (2026-12-12): "executions should be activated by pressing shift m1 in combat, this way you dont get accidental ones".
  * In a fight ({@link #inCombat}) an execution wants sneak with the press, as it did before 2026-11-20; a click at someone
- * down without it is a blow like any other (Combo Clash's string, a Z Fighter's combo). Out of a fight a press on someone
+ * down without it is a blow like any other (the string, a Z Fighter's combo). Out of a fight a press on someone
  * down still does it, sneaking or not.
  */
 public final class FinisherClient {
@@ -183,7 +183,7 @@ public final class FinisherClient {
 	}
 
 	/**
-	 * Whether you're in a fight just now, so an execution wants sneak with the press: combat mode on (Combo Clash's, as
+	 * Whether you're in a fight just now, so an execution wants sneak with the press: combat mode on (ours, as
 	 * {@link CombatStance#MODE} has it), or a mob within {@link #FIGHT_RANGE} blocks fighting ({@link CombatStance#fighting})
 	 * that isn't itself down or someone's pet. With the last foe down and combat mode off, a plain press executes again.
 	 */

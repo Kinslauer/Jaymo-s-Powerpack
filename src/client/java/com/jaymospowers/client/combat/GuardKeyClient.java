@@ -1,7 +1,6 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.client.JaymosPowersClient;
-import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.combat.GuardKey;
 import com.jaymospowers.combat.Tempo;
 import com.jaymospowers.core.Powers;
@@ -33,11 +32,11 @@ import org.jspecify.annotations.Nullable;
  * The powers' own guards and counters read it too, in place of right click ({@link #down}, {@link #pressed}): Chrono's
  * Time Flow counter, Spider-Sense's counter and the webbed fists' web shield, the Z Fighter's bare-handed guard (sneak
  * for the Full Counter), the Darktide guard. While one of them has it ({@link #powerOwns}) no weapon comes up, and Combo
- * Clash's own block (also on F) stands aside ({@code ComboClashClient}). In Combo Clash's combat mode its block is F's
+ * Clash's own block (also on F) stands aside ({@code FightingClient}). In combat mode its block is F's
  * only for hands with nothing that blocks; a shield or a guarding weapon is ours in every mode ({@link GuardKey#guards}),
  * so the body raises what it holds, and the sparks, the parry and the shield moves work on it.
  * <p>
- * With Combo Clash, all of this waits for its combat mode; out of it F is vanilla's swap-hands and nothing else
+ * All of this waits for combat mode; out of it F is vanilla's swap-hands and nothing else
  * ({@link #live}, {@link #noSwap}).
  */
 public final class GuardKeyClient {
@@ -52,7 +51,7 @@ public final class GuardKeyClient {
 
 	public static void init() {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.guard", InputConstants.KEY_F, JaymosPowersClient.CATEGORY));
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, minecraft -> {
+		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, minecraft -> {
 			presses = 0;
 			KeyMapping k = key;
 			while (k != null && k.consumeClick()) {
@@ -77,30 +76,29 @@ public final class GuardKeyClient {
 	/**
 	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-11-30): "f swap should not fire when in combat mode
 	 * across the board": in combat mode always, whatever is held and whatever key it's on. Andy (2026-12-11): "F outside
-	 * combat mode should always swap hands": out of it, it always swaps. Without Combo Clash there's no combat mode to
-	 * switch and the guard key always acts ({@link #live}), so a press is held back only where swap-hands is on the guard's
+	 * combat mode should always swap hands": out of it, it always swaps. A press is held back only where swap-hands is on the guard's
 	 * key and something answers it (a shield or guarding weapon in hand, a power's own guard or counter, a Kingdoms spirit).
 	 */
 	private static boolean noSwap(@Nullable LocalPlayer player, @Nullable KeyMapping guard, KeyMapping swap) {
 		if (player == null) {
 			return false;
 		}
-		if (ComboClashClient.present()) {
-			return ComboClashClient.active();
+		if (FightingClient.present()) {
+			return FightingClient.active();
 		}
 		return guard != null && !guard.isUnbound() && swap.same(guard)
 			&& (GuardKey.guards(player) || powerOwns(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player));
 	}
 
 	/**
-	 * Whether the guard key acts at all just now: only in combat mode (always, without Combo Clash, whose mode it is). Andy
+	 * Whether the guard key acts at all just now: only in combat mode . Andy
 	 * (2026-12-11): "F outside combat mode should always swap hands". So out of combat mode nothing answers F but swap-hands:
 	 * the guard, parry, feint, shaky block, bash, kick, grab and shield bang, the powers' own guards and counters
 	 * ({@link #powerOwns}: Chrono's, Spider-Sense's and the web shield, the Z Fighter's, the Arsenal's, the Darktide guard)
 	 * and a Kingdoms spirit's guard all wait for combat mode.
 	 */
 	private static boolean live(@Nullable LocalPlayer player) {
-		return player != null && (ComboClashClient.active() || !ComboClashClient.present());
+		return player != null && (FightingClient.active() || !FightingClient.present());
 	}
 
 	/** The key's mapping (hints name its binding), or null before {@link #init}. */
@@ -151,7 +149,7 @@ public final class GuardKeyClient {
 			return;
 		}
 		boolean panic = pressed() && !powerOwns(player) && Tempo.panicking(player, Tempo.SHAKY_WINDOW);
-		if (pressed() && !panic && Tempo.guardLocked(player) && ComboClashClient.active() && !powerOwns(player)
+		if (pressed() && !panic && Tempo.guardLocked(player) && FightingClient.active() && !powerOwns(player)
 			&& ClientPlayNetworking.canSend(Tempo.Feint.TYPE)) {
 			// (mid wind-up, F is the feint: the swing is drawn back and the guard comes up; the server says whether it may)
 			ClientPlayNetworking.send(new Tempo.Feint());
@@ -167,7 +165,7 @@ public final class GuardKeyClient {
 		// (Andy, 2026-12-14: "defense needs to be more responsive") F held through a swing or a flinch raises the guard the
 		// moment it's free, with no parry window (combat.GuardKey); it used to wait for F to be let go and pressed again
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
-		boolean held = (down() && (!ComboClashClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
+		boolean held = (down() && (!FightingClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player))
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)

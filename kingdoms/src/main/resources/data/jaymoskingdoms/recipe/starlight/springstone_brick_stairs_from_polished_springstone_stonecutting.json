@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:polished_springstone",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:springstone_brick_stairs"
+  }
+}

@@ -259,7 +259,7 @@ public final class NamedGear {
 		if (f != null) {
 			ItemStack piece = find(player, owner.uuid());
 			if (!piece.isEmpty()) {
-				StolenGoods.mark(level, piece, f);
+				StolenGoods.mark(level, piece, f, player, true);
 			}
 			Theft.commit(player, level, f, Theft.Crime.TAKE, null, true, List.of(v));
 		}

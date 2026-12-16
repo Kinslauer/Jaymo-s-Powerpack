@@ -118,7 +118,7 @@ public final class ArsenalCannons {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
+		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), payload.down(), () -> {
 			ServerPlayer player = ctx.player();
 			if (Powers.has(player, ArsenalPower.INSTANCE) && player.isAlive() && !player.isSpectator()) {
 				if (payload.down() && ArsenalBlinks.special(player)) {
@@ -127,7 +127,7 @@ public final class ArsenalCannons {
 				}
 				key(player, payload.down());
 			}
-		});
+		}));
 	}
 
 	/** Whether X does anything yet: once B is (both sides). */
