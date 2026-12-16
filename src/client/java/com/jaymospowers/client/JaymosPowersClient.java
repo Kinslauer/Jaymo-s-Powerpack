@@ -169,6 +169,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// the execution camera's cuts round an execution (yours, or one done to you)
 		com.jaymospowers.client.finisher.ExecutionCamera.register();
 		com.jaymospowers.client.finisher.FinisherClient.register();
+		// the Takedowns window (the ] wheel's Utility slice and its own key): left lethal, right non-lethal
+		com.jaymospowers.client.finisher.TakedownsClient.register();
 		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
 		com.jaymospowers.client.hud.HudBars.register();
