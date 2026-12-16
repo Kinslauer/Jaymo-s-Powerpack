@@ -35,7 +35,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * after you two at a time, like a spider's. A strike (x4, x5) flicks a leg's point into its foe and back; a tug (x7) holds two
  * points on the foe's hands, trembling; a hold against a shove (x3) spreads and digs the feet in, the light flaring down the
  * legs. Hanging on a wall or under a ceiling (r2) the four feet hold the face. Past their toughness they burst into loose cubes
- * (x8), which then crawl back over the ground to you while they're gone.
+ * (x8), which then tumble edge over edge back over the ground to you while they're gone (r1); a torn suit plate (s7) comes back
+ * the same way.
  * <p>
  * Out in the world's own pass (as {@link NaniteTail}), so it shows whoever draws your body; in first person the cubes right at
  * your eye are left out. Costs per player in view: about 4 x 30 beam cubes, 4 x 36 stream cubes only while pouring; half the
@@ -162,6 +163,9 @@ public final class BackLegsLook {
 			final boolean mine = firstPerson && player == minecraft.player;
 			if (step(player, partial, now, eye, mine, solids, glows)) {
 				seen.add(player.getId());
+			}
+			if (!player.isInvisible() && !player.isSpectator()) {
+				loose(player, partial, now, new Sink(eye, mine, minecraft.getEntityRenderDispatcher().getPackedLightCoords(player, partial), solids, glows));
 			}
 		}
 		LEGS.keySet().removeIf(id -> !seen.contains(id));
@@ -630,7 +634,10 @@ public final class BackLegsLook {
 		}
 	}
 
-	/** While burst apart: the loose cubes crawl back over the ground to you, closer as they near the end of their way back. */
+	/**
+	 * While burst apart: the loose cubes come back over the ground to you (Andy's nanite suit pick r1), each tumbling edge over
+	 * edge from its own spot round you, closer as they near the end of their way back.
+	 */
 	private static void crawl(final Player player, final Legs legs, final float partial, final float now, final int plates, final Sink sink) {
 		final Long back = player.getAttached(BackLegs.SCATTERED);
 		if (back == null) {
@@ -640,23 +647,91 @@ public final class BackLegsLook {
 		final Vec3 at = player.getPosition(partial);
 		final float px = PX * player.getScale();
 		final float[] axes = new float[9];
+		final double[] spot = new double[3];
 		final int seed = player.getId() * 59;
 		final int count = com.jaymospowers.client.LowEndMode.on() ? CRAWL_CUBES / 2 : CRAWL_CUBES;
 		for (int c = 0; c < count; c++) {
 			final int h = NanoCubes.hash(seed, c, 9, 1);
-			// each from its own spot round you, creeping in with a little wriggle
-			final float angle = rnd(h, 0) * Mth.TWO_PI + 0.15F * Mth.sin(now * (2.0F + rnd(h, 1) * 3.0F) + c);
-			final float dist = (0.6F + 3.2F * rnd(h, 2)) * Math.max(0.08F, left);
-			final double x = at.x + Mth.cos(angle) * dist, z = at.z + Mth.sin(angle) * dist;
+			final float angle = rnd(h, 0) * Mth.TWO_PI;
+			final float far = 0.6F + 3.2F * rnd(h, 2);
+			final float cos = Mth.cos(angle), sin = Mth.sin(angle);
+			final float half = px * 0.4F * (0.6F + 0.6F * rnd(h, 3));
+			final float rolled = far * (1.0F - Math.max(0.08F, left));
+			final double x = at.x + cos * (far - rolled), z = at.z + sin * (far - rolled);
 			final double y = ground(player, x, at.y + 0.6, z);
 			if (y < at.y - 3.0) {
 				continue;
 			}
-			final float half = px * 0.4F * (0.6F + 0.6F * rnd(h, 3));
-			final org.joml.Quaternionf turn = new org.joml.Quaternionf().rotationY(angle + now * 2.0F);
-			axes(turn, half, axes);
-			sink.cube(x, y + half, z, axes, NanoCubes.shade(plates, h));
+			tumble(at.x + cos * far, y, at.z + sin * far, -cos, -sin, rolled, half, spot, axes);
+			sink.cube(spot[0], spot[1], spot[2], axes, NanoCubes.shade(plates, h));
 		}
+	}
+
+	/** How many cubes a torn plate (SuitSkin) comes back as, and how far they spread round its way (blocks). */
+	private static final int LOOSE_CUBES = 22;
+	private static final float LOOSE_SPREAD = 0.35F;
+
+	/**
+	 * A torn plate on its way back to you (Andy's nanite suit picks s7 and r1): its cubes tumble edge over edge over the
+	 * ground from where it came off, in a loose knot, and reach you as it closes back over you.
+	 */
+	private static void loose(final Player player, final float partial, final float now, final Sink sink) {
+		final com.jaymospowers.power.nanite.form.NanoAttachments.Loose loose = player.getAttached(com.jaymospowers.power.nanite.form.NanoAttachments.LOOSE);
+		if (loose == null) {
+			return;
+		}
+		final float done = Mth.clamp((player.level().getGameTime() + partial - loose.start())
+			/ com.jaymospowers.power.nanite.form.NanoAttachments.LOOSE_TICKS, 0.0F, 1.0F);
+		final Vec3 at = player.getPosition(partial);
+		final double wx = at.x - loose.x(), wz = at.z - loose.z();
+		final double way = Math.sqrt(wx * wx + wz * wz);
+		if (way < 1.0E-3) {
+			return;
+		}
+		final float dx = (float) (wx / way), dz = (float) (wz / way);
+		final int plates = SuitColors.plateTint(SuitColors.plates(SuitColors.of(player)));
+		final float px = PX * player.getScale();
+		final float[] axes = new float[9];
+		final double[] spot = new double[3];
+		final int seed = player.getId() * 61 + (int) loose.start();
+		final int count = com.jaymospowers.client.LowEndMode.on() ? LOOSE_CUBES / 2 : LOOSE_CUBES;
+		for (int c = 0; c < count; c++) {
+			final int h = NanoCubes.hash(seed, c, 7, 3);
+			// each from its own place in the knot (across the way and along it), the stragglers a little behind
+			final float across = (rnd(h, 0) - 0.5F) * 2.0F * LOOSE_SPREAD * (1.0F - done);
+			final float behind = rnd(h, 1) * LOOSE_SPREAD * (1.0F - done);
+			final float half = px * 0.45F * (0.7F + 0.6F * rnd(h, 2));
+			final float rolled = (float) Math.max(0.0, way * done - behind);
+			final double sx = loose.x() - dz * across, sz = loose.z() + dx * across;
+			final double y = ground(player, sx + dx * rolled, Math.max(loose.y(), at.y) + 0.6, sz + dz * rolled);
+			if (y < at.y - 3.0) {
+				continue;
+			}
+			tumble(sx, y, sz, dx, dz, rolled, half, spot, axes);
+			sink.cube(spot[0], spot[1], spot[2], axes, NanoCubes.shade(plates, h));
+		}
+	}
+
+	/**
+	 * (Andy's nanite suit pick r1) A cube of half size {@code half} tumbled edge over edge along the ground, {@code rolled}
+	 * blocks from ({@code x}, {@code z}) along ({@code dx}, {@code dz}) (flat, length 1), on ground at {@code y}: each roll
+	 * tips it over its leading bottom edge, a quarter turn, so it rises and drops as it goes. Its centre into {@code at}, its
+	 * axes into {@code axes}.
+	 */
+	static void tumble(final double x, final double y, final double z, final float dx, final float dz, final float rolled, final float half,
+		final double[] at, final float[] axes) {
+		final float edge = half * 2.0F;
+		final float rolls = rolled / edge;
+		final int done = Mth.floor(rolls);
+		final float tip = (rolls - done) * Mth.HALF_PI;
+		// the centre swings round the leading edge: from behind it, up over it, to the far side a whole edge on
+		final float along = done * edge + half - half * Mth.cos(tip) + half * Mth.sin(tip);
+		final float up = half * Mth.cos(tip) + half * Mth.sin(tip);
+		at[0] = x + dx * along;
+		at[1] = y + up;
+		at[2] = z + dz * along;
+		final org.joml.Quaternionf turn = new org.joml.Quaternionf().rotationY((float) Math.atan2(dx, dz)).rotateX(tip);
+		axes(turn, half, axes);
 	}
 
 	/** A colour three quarters as bright (a joint between plates). */

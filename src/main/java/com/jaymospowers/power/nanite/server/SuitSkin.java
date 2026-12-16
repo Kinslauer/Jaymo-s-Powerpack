@@ -102,7 +102,9 @@ public final class SuitSkin {
 		if (bit == 0 || (skin(player) & 31) != 0) return;
 		player.setAttached(SKIN, (skin(player) & ~(bit << 5)) | bit);
 		loose = player.position().add(player.getLookAngle().scale(1.8));
-		remaining = 200;
+		remaining = LOOSE_TICKS;
+		// (pick r1) everyone sees the plate's cubes tumble back to you
+		player.setAttached(LOOSE, new Loose(loose.x, loose.y, loose.z, player.level().getGameTime()));
 		if (!EnergyRules.affords(player, 5)) player.setAttached(SKIN, (skin(player) & ~31) | THIN | 1);
 	}
 
@@ -115,6 +117,7 @@ public final class SuitSkin {
 		if (loose == null) return;
 		if (--remaining <= 0 || loose.distanceToSqr(player.position()) > 4096) {
 			loose = null;
+			player.removeAttached(LOOSE);
 			player.setAttached(SKIN, skin(player) & ~(31 | THIN));
 			return;
 		}
@@ -128,6 +131,7 @@ public final class SuitSkin {
 				// (pick c3) a Rig wearer who picks up your loose nanites has them in their Rig: it pairs
 				if (other instanceof ServerPlayer wearer) com.jaymospowers.rig.RigOctoChip.pair(wearer, player);
 				loose = null;
+				player.removeAttached(LOOSE);
 				return;
 			}
 		}

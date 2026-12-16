@@ -75,8 +75,10 @@ public final class NaniteTests {
 		NanoAttachments.setEnergy(player, 0);
 		SuitSkin.grab(player);
 		check(helper, SuitRules.built(player) == 14, "remaining plates spread out and give up the helmet");
+		check(helper, player.getAttached(NanoAttachments.LOOSE) != null, "everyone is told where the torn plate's cubes tumble back from");
 		for (int tick = 0; tick < 200; tick++) SuitSkin.tick(player);
 		check(helper, SuitRules.built(player) == 15, "loose swarm rejoins within ten seconds");
+		check(helper, player.getAttached(NanoAttachments.LOOSE) == null, "and they're back");
 		NanoAttachments.setEnergy(player, 10);
 		SuitSkin.grab(player);
 		check(helper, SuitRules.built(player) == 13, "the grip takes one torso plate");

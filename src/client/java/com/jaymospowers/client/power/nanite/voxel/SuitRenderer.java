@@ -30,8 +30,9 @@ import org.jspecify.annotations.Nullable;
  * open: a mask over your face (a dark faceplate with two glowing eye slits) and gauntlets from the elbows
  * down. Your skin's outer layers (hat, jacket, sleeves, trouser legs) fold away under it all.
  *
- * Going on, it ripples out from the chest: the nanite pieces grow into place a cube at a time, with a flash
- * of light, and the face and forearms flip over into plates. Coming off, it lets go the same way.
+ * Going on, it ripples out from the back unit between the shoulders (Andy's nanite suit pick a3, {@link
+ * com.jaymospowers.client.power.nanite.look.BackUnitLook}): the nanite pieces grow into place a cube at a time, with a flash
+ * of light, and the face and forearms flip over into plates. Coming off, it lets go the same way, back into the unit.
  *
  * Three kinds of drawing, each told apart by {@link Frame}:
  *  - the skin: the normal cube pass leaves out the cubes that are mask or gauntlet now ({@link #active} tells
@@ -43,7 +44,7 @@ public final class SuitRenderer {
 	private SuitRenderer() {
 	}
 
-	/** How fast the change runs out from the chest (blocks a second), and how long each cube takes to change. */
+	/** How fast the change runs out from the back unit (blocks a second), and how long each cube takes to change. */
 	private static final float RIPPLE_SPEED = 1.7F;
 	private static final float FLIP_TIME = 0.2F;
 	/** First person (just your arm): the whole arm changes over this long. */
@@ -92,9 +93,9 @@ public final class SuitRenderer {
 		float heat;
 		/** The suit's colors (SuitColors, packed): the plates' and the lights'. */
 		int colors;
-		private float chestX;
-		private float chestY;
-		private float chestZ;
+		private float fromX;
+		private float fromY;
+		private float fromZ;
 		/** Model blocks per camera-space unit, as a normal-sized player in the world (1 there). */
 		private float perBlock = 1.0F;
 
@@ -110,15 +111,17 @@ public final class SuitRenderer {
 		}
 
 		/**
-		 * Where the chest is (camera space), from the model's own placement: the ripple starts there. Also how big the
+		 * Where the back unit is (camera space), from the model's own placement: the ripple starts there. Also how big the
 		 * model is drawn, so the ripple takes the same time on a player in the world as on the one in your inventory
 		 * screen (drawn many times bigger, which used to leave its nanite armor waiting for a ripple that never came).
 		 */
 		void place(final PoseStack.Pose root) {
-			final Vector3f chest = root.pose().transformPosition(0.0F, 4.0F / 16.0F, -2.0F / 16.0F, new Vector3f());
-			this.chestX = chest.x;
-			this.chestY = chest.y;
-			this.chestZ = chest.z;
+			final Vector3f from = root.pose().transformPosition(com.jaymospowers.client.power.nanite.look.BackUnitLook.RIPPLE_X / 16.0F,
+				com.jaymospowers.client.power.nanite.look.BackUnitLook.RIPPLE_Y / 16.0F, com.jaymospowers.client.power.nanite.look.BackUnitLook.RIPPLE_Z / 16.0F,
+				new Vector3f());
+			this.fromX = from.x;
+			this.fromY = from.y;
+			this.fromZ = from.z;
 			final float size = root.pose().transformDirection(0.0F, 1.0F, 0.0F, new Vector3f()).length();
 			this.perBlock = size > 1.0E-4F ? 0.9375F / size : 1.0F;
 		}
@@ -143,9 +146,9 @@ public final class SuitRenderer {
 			if (this.uniform) {
 				done = smooth(pose.seconds() / ARM_TIME);
 			} else {
-				final float dx = wx - this.chestX;
-				final float dy = wy - this.chestY;
-				final float dz = wz - this.chestZ;
+				final float dx = wx - this.fromX;
+				final float dy = wy - this.fromY;
+				final float dz = wz - this.fromZ;
 				final float arrive = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * this.perBlock / RIPPLE_SPEED;
 				done = smooth((pose.seconds() - arrive) / FLIP_TIME);
 			}

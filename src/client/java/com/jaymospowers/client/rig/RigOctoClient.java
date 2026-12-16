@@ -271,6 +271,12 @@ public final class RigOctoClient {
 	private record Anchor(long start, Vec3 at) {
 	}
 
+	/**
+	 * (Andy's nanite suit pick f5) Out of a Reactor Implant's back unit, how far through the unfold each plate has slid all
+	 * the way out: the strut by {@code SLIDE_STRUT}, the forearm from {@code SLIDE_FORE_FROM} over {@code SLIDE_FORE}, the claw
+	 * from {@code SLIDE_CLAW_FROM} to the end.
+	 */
+	private static final float SLIDE_STRUT = 0.45F, SLIDE_FORE_FROM = 0.3F, SLIDE_FORE = 0.4F, SLIDE_CLAW_FROM = 0.65F;
 	private static ModelPart root, tank, panels;
 	/** The lower panels' side run: how far it drops (pixels) from the ribs to the lower mount, over the body's depth, and its length and slope. */
 	private static final float PANEL_DROP = 4.5F, PANEL_DEPTH = 5.0F, PANEL_SIDE = (float)Math.sqrt(PANEL_DROP * PANEL_DROP + PANEL_DEPTH * PANEL_DEPTH),
@@ -325,8 +331,11 @@ public final class RigOctoClient {
 			PartPose.offset(0.0F, 2.5F, 2.5F));
 		slung.addOrReplaceChild("valve", CubeListBuilder.create().texOffs(44, 10).addBox(-0.5F, -1.0F, 1.0F, 1.0F, 1.0F, 1.0F, none), PartPose.ZERO);
 		// a Reactor Implant's (or a hidden Octo Core's) four thin panels from the reactor round to the back mounts (Andy): the
-		// upper pair up the chest, over the shoulders and down the back; the lower pair out along the ribs and round the sides
-		PartDefinition panels = back.addOrReplaceChild("panels", CubeListBuilder.create(), PartPose.ZERO);
+		// upper pair up the chest, over the shoulders and down the back; the lower pair out along the ribs and round the sides.
+		// They meet in a small gunmetal back unit down the spine with a seam in the Core's light colour (Andy's nanite suit
+		// picks a3 and f5: the nanites' own back unit, BackUnitLook), the arms sliding out of it
+		PartDefinition panels = back.addOrReplaceChild("panels", CubeListBuilder.create()
+			.texOffs(32, 22).addBox(-2.5F, 1.0F, 2.0F, 5.0F, 9.0F, 1.0F, none), PartPose.ZERO);
 		for (int side = -1; side <= 1; side += 2) {
 			String name = side < 0 ? "right" : "left";
 			panels.addOrReplaceChild("upper_" + name, CubeListBuilder.create()
@@ -1379,9 +1388,28 @@ public final class RigOctoClient {
 			// short of full length the whole arm draws into its mount (folded, down to nothing); past it the rods slide out of each strut
 			float size = Mth.clamp(upperReach, 0.0F, 1.0F);
 			arm.visible = size > 0.02F;
-			arm.xScale = size;
-			arm.yScale = size;
-			arm.zScale = size;
+			if (panelled && !nanoLegs) {
+				// (Andy's nanite suit pick f5) out of a Reactor Implant's back unit the arm unfolds as the nanite legs pour out, but
+				// as plates sliding out: the strut first, then the forearm out of it, the claw last
+				float strut = Math.max(1.0E-3F, Mth.clamp(size / SLIDE_STRUT, 0.0F, 1.0F));
+				float forearm = Math.max(1.0E-3F, Mth.clamp((size - SLIDE_FORE_FROM) / SLIDE_FORE, 0.0F, 1.0F));
+				float claw = Mth.clamp((size - SLIDE_CLAW_FROM) / (1.0F - SLIDE_CLAW_FROM), 0.0F, 1.0F);
+				arm.xScale = 1.0F;
+				arm.yScale = 1.0F;
+				arm.zScale = strut;
+				FORE_PART[i].visible = forearm > 0.02F;
+				FORE_PART[i].zScale = forearm / strut;
+				CLAW[i].visible = claw > 0.02F;
+				CLAW[i].zScale = Math.max(1.0E-3F, claw) / forearm;
+			} else {
+				arm.xScale = size;
+				arm.yScale = size;
+				arm.zScale = size;
+				FORE_PART[i].visible = true;
+				FORE_PART[i].zScale = 1.0F;
+				CLAW[i].visible = true;
+				CLAW[i].zScale = 1.0F;
+			}
 			float upper = Math.max(1.0F, upperReach), fore = Math.max(1.0F, foreReach);
 			UPPER_RODS[i].zScale = upper;
 			FORE_PART[i].z = UPPER + UPPER_ROD * (upper - 1.0F);
