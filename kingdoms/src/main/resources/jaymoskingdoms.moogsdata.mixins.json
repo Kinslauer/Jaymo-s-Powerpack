@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.moogsdata",
 	"plugin": "com.jaymoskingdoms.mixin.moogsdata.MoogsDataMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["LegacyDataEveryPackMixin"],
+	"mixins": ["LegacyDataEveryPackMixin", "CarverGuardNoRegionMixin"],
 	"injectors": { "defaultRequire": 0 }
 }

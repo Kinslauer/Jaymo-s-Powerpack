@@ -7,7 +7,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-/** Applies the Structure Lib mixin only when Moog's Structure Lib is loaded (its target doesn't exist otherwise). */
+/** Applies the Structure Lib mixins only when Moog's Structure Lib is loaded (their targets don't exist otherwise). */
 public final class MoogsDataMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public void onLoad(String mixinPackage) {
