@@ -25842,3 +25842,27 @@ Kingdoms built and both tales passed validation. No in-game test.
 - **Lunar reeds**: tall glowing reeds by the water, on grass or sand.
 - From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. The vines on the trees start short and grow; upstream hangs them full length. Cave moss blocks don't spread with bone meal yet.
 - Built by the PR checks only; not played.
+
+## 0.21.14 (2026-12-16): demon master's trial chambers (dug under his hall) (#3447)
+
+- **The chambers** (`demontrials.TrialHalls`, `NetherTrials`): only for the demon master's trials, never worldgen. A stair goes down 22 blocks from his hall's floor to a chain of units, one per rung of his ladder, walled in two blocks of blackstone brick against the lava sea. Each unit: a way in, a waiting room with two trial spawners on crimson nylium and a vault and an ominous vault by the far door, a pass with the arena's crimson obsidian gate, and an arena (29 by 29, 14 high, four pillars) whose far gate stays shut till its champion falls. Only the first unit is dug at first; each next one when the one before is won.
+- **Trial spawners** (`TrialMobs`): Nether mobs and the ported dead by rung, with breezes: wither skeletons and blazes first, then Remnants, Withered Demons, Forlorn, Dark Sorcerers, piglin brutes, and a Soulmass at the last. They eject trial keys (ominous keys when ominous) and food, arrows, healing potions and now and then an ominous bottle.
+- **Vaults**: coin (copper bits, realm silver, gold dinars from the ominous vault), lost souls, moonstone, crimson obsidian, infused blackstone, iron and healing potions. The ominous vault also rolls a rare weapon from the item tag `jaymoskingdoms:demon_trials/ominous_weapons`, empty until Powers has the ported weapons (it gives nothing till then).
+- Nothing calls this yet: the start and the ladder come in the next two changes.
+- Built; not played.
+
+## 0.21.15 (2026-12-16): Eternal Starlight, part 11: bouldershrooms and hot springs (#3456)
+
+- **Bouldershrooms**: small pink mushrooms on the Starlight's cave walls, floors and ceilings; bone meal may grow one into a huge bouldershroom, a winding stem turning up into a broad domed cap hung with roots. Huge ones grow in the caves too. Bouldershroom stew from a bouldershroom, a glowing mushroom and a bowl; potted bouldershrooms.
+- **Hot springs**: pools of water rimmed with springstone (now and then thermal springstone) across the Starlight's land.
+- **Springstone**: with its slabs, stairs and walls, bricks, polished and chiseled springstone; thermal springstone and its bricks, which smelts into a thermal springstone ingot.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. A hot spring's rim is all one stone here, and thermal springstone doesn't yet send up bubbles; the stew's stickiness and the thermal springstone gear are for later.
+- Built by the PR checks only; not played.
+
+## 0.21.16 (2026-12-16): Eternal Starlight, part 12: stellagmite and fallen logs (#3457)
+
+- **Stellagmites**: pale leaning spires rise from the Starlight's cave floors, glowing molten at their core.
+- **Stellagmite**: with its slab, stairs and wall, and polished stellagmite with its own. Stellagmite turns molten (glowing, and hot to stand on) beside lava or when lit with flint and steel, a fire charge, a blaze rod or powder or a thermal springstone ingot; water cools it again.
+- **Fallen logs**: lunar, northland, scarlet and banyin logs lie fallen in their forests and the swamp, some with a stump hung with vines and mushrooms (or fantasy grass) growing on top.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`.
+- Built by the PR checks only; not played.
