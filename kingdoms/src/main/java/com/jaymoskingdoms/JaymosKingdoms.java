@@ -92,6 +92,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("horde attachment: {}", Hordes.HORDES);
 		LOGGER.debug("illager attachment: {}", Illagers.TAG);
 		Camps.register();
+		// (Andy 2026-12-16) orc camps, goblin villages, barbarian camps and pirate coves placed by the seed
+		WildCamps.register();
 		// 0.7.148: outlaws spared by the barbarian camps
 		Barbarians.register();
 		// 0.5.27: goblin villages' masks, and passing for a goblin in one
