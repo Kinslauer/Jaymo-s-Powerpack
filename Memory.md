@@ -1286,3 +1286,11 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 nanite-suit-2-skin: Both merged and work started.
 - 2026-12-16 nanite-suit-2-skin: STATUS changed from open to claimed.
 - 2026-12-16 nanite-suit-2-skin: No other facts were added to the report.
+- 2026-12-16 nanite-suit-3-seal-air: Reserved by Andy for Codex.
+- 2026-12-16 nanite-suit-3-seal-air: Start the PR 3 section of [[NaniteSuit-Plan]] once #3547 merges.
+- 2026-12-16 nanite-suit-2-skin: Both prerequisites merged to add reactive skin, collar, arm shield, tear, recovery, wrist marks, and enchanting.
+- 2026-12-16 nanite-suit-2-skin: Powers and Kingdoms built with all 44 GameTests passing after the Tock rebase.
+- 2026-12-16 nanite-suit-2-skin: Client visuals, low-end performance, and two-player enchanting need a play check.
+- 2026-12-16 nanite-suit-2-skin: PR 3547 covers the skin rows for the Nanite suit.
+- 2026-12-16 nanite-suit-2-skin: Guard and mask visuals need verification in the game.
+- 2026-12-16 nanite-suit-2-skin: PR 3 remains on hold until the merge is complete.
