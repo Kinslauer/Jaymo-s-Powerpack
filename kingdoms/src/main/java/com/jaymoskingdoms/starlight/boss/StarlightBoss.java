@@ -110,7 +110,7 @@ public abstract class StarlightBoss extends Monster {
 
 	/** Where it first stood. */
 	public Vec3 home() {
-		return this.home == Long.MIN_VALUE ? this.position() : BlockPos.of(this.home).getBottomCenter();
+		return this.home == Long.MIN_VALUE ? this.position() : Vec3.atBottomCenterOf(BlockPos.of(this.home));
 	}
 
 	@Override

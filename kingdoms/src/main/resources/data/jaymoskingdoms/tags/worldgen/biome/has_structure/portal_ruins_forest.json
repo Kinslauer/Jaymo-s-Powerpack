@@ -1,5 +1,9 @@
 {
   "values": [
-    "#c:is_forest"
+    "#minecraft:is_forest",
+    {
+      "id": "#c:is_forest",
+      "required": false
+    }
   ]
 }

@@ -107,6 +107,7 @@ public class TheGatekeeper extends StarlightBoss {
 
 	public TheGatekeeper(EntityType<? extends TheGatekeeper> type, Level level) {
 		super(type, level, BossEvent.BossBarColor.WHITE);
+		this.setActivated(false);
 		this.noCulling = true;
 	}
 
@@ -364,7 +365,7 @@ public class TheGatekeeper extends StarlightBoss {
 			z += p.getZ();
 		}
 		Vec3 mean = new Vec3(x / this.recent.size(), y / this.recent.size(), z / this.recent.size());
-		return this.recent.stream().allMatch(p -> p.getBottomCenter().distanceTo(mean) < 5.0);
+		return this.recent.stream().allMatch(p -> Vec3.atBottomCenterOf(p).distanceTo(mean) < 5.0);
 	}
 
 	@Override
@@ -376,7 +377,7 @@ public class TheGatekeeper extends StarlightBoss {
 			// leaning on his wall, facing out
 			this.setYRot(standing.toYRot());
 			this.yBodyRot = standing.toYRot();
-			this.yHeadRot = Mth.rotateIfNecessary(this.yHeadRot, this.yBodyRot, 50.0F);
+			this.yHeadRot = this.yBodyRot + Mth.clamp(Mth.wrapDegrees(this.yHeadRot - this.yBodyRot), -50.0F, 50.0F);
 		}
 		if (this.level().isClientSide()) {
 			if (this.activated()) {
@@ -432,7 +433,7 @@ public class TheGatekeeper extends StarlightBoss {
 			}
 		}
 		AABB full = super.getDefaultDimensions(this.getPose()).makeBoundingBox(this.position());
-		return found >= 0 && this.level().noBlockCollision(this, full) ? found : -1;
+		return found >= 0 && this.level().noCollision(this, full) ? found : -1;
 	}
 
 	@Override

@@ -30,10 +30,10 @@ SPAWNERS = ["the_gatekeeper_spawner"]
 SOUNDS = {"the_gatekeeper_parry": ("mob/the_gatekeeper/parry", "subtitles.entity.%s.the_gatekeeper.parry" % OLD)}
 # the portal ruins: kind -> (biome tag values, salt)
 RUINS = {
-    "common": (["#c:is_plains", "#c:is_savanna"], 958853901, True),
-    "forest": (["#c:is_forest"], 789224182, True),
-    "desert": (["#c:is_desert", "#c:is_badlands"], 525823926, True),
-    "jungle": (["#c:is_jungle"], 391037419, False),
+    "common": (["minecraft:plains", "minecraft:sunflower_plains", "#minecraft:is_savanna", "#c:is_plains", "#c:is_savanna"], 958853901, True),
+    "forest": (["#minecraft:is_forest", "#c:is_forest"], 789224182, True),
+    "desert": (["minecraft:desert", "#minecraft:is_badlands", "#c:is_desert", "#c:is_badlands"], 525823926, True),
+    "jungle": (["#minecraft:is_jungle", "#c:is_jungle"], 391037419, False),
     "cold": (["minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:windswept_hills",
               "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest", "minecraft:snowy_plains", "minecraft:ice_spikes",
               "minecraft:grove", "minecraft:snowy_slopes", "minecraft:jagged_peaks", "minecraft:frozen_peaks", "minecraft:snowy_taiga"],
@@ -172,7 +172,7 @@ def ruins():
         gs.write(os.path.join(DATA, "worldgen", "structure_set", name + ".json"), {
             "structures": [{"structure": "%s:%s" % (NS, name), "weight": 1}],
             "placement": {"type": "minecraft:random_spread", "spacing": 36, "separation": 30, "salt": salt}})
-        gs.write(os.path.join(DATA, "tags", "worldgen", "biome", "has_structure", name + ".json"), {"values": biomes})
+        gs.write(os.path.join(DATA, "tags", "worldgen", "biome", "has_structure", name + ".json"), {"values": [{"id": b, "required": False} if b.startswith("#c:") else b for b in biomes]})
 
 
 def lang():

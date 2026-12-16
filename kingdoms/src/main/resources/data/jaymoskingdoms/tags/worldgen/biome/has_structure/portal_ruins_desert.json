@@ -1,6 +1,14 @@
 {
   "values": [
-    "#c:is_desert",
-    "#c:is_badlands"
+    "minecraft:desert",
+    "#minecraft:is_badlands",
+    {
+      "id": "#c:is_desert",
+      "required": false
+    },
+    {
+      "id": "#c:is_badlands",
+      "required": false
+    }
   ]
 }
