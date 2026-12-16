@@ -205,6 +205,10 @@ public final class Illagers {
 		mob.setCanPickUpLoot(false);
 		mob.setHomeTo(home, radius);
 		mob.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(SIGHT + 4.0);
+		if (role == VINDICATOR) {
+			// (Andy 2026-12-16, j10) an axeman's from the catalogue: axe, sword, glaive, halberd, war scythe
+			Arsenal.give(mob, Arsenal.Job.VINDICATOR, Arsenal.Metal.IRON);
+		}
 		if (role == WARLORD) {
 			outfitWarlord(level, mob, camp);
 			if (reaped) {
@@ -254,7 +258,10 @@ public final class Illagers {
 	/** The warlord: a big vindicator with a diamond axe, the ominous banner on his head (it drops when he dies), a boss bar. */
 	private static void outfitWarlord(ServerLevel level, Mob mob, Faction camp) {
 		strengthen(mob);
-		mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		// (j10, w3) from the catalogue, or now and then a named find he'll tell of
+		if (!Arsenal.giveNamedFind(mob)) {
+			Arsenal.give(mob, Arsenal.Job.VINDICATOR, Arsenal.Metal.IRON);
+		}
 		mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 		mob.setItemSlot(EquipmentSlot.HEAD, Raid.getOminousBannerInstance(level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
 		mob.setDropChance(EquipmentSlot.HEAD, LOAD_DROP);

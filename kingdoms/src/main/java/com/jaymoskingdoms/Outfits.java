@@ -50,10 +50,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Outfits {
 	/** Bumped when the looks change enough that folk already in the world should be dressed again. */
-	public static final int VERSION = 4;
+	public static final int VERSION = 5;
 
-	/** A guard's chance of a spear instead of a sword (jungle realms: {@link #JUNGLE_SPEAR_CHANCE}). */
-	static final float GUARD_SPEAR_CHANCE = 0.3F, JUNGLE_SPEAR_CHANCE = 0.7F;
+	/** A jungle realm's guard's chance of the spear; the rest are armed from the catalogue ({@link Arsenal}). */
+	static final float JUNGLE_SPEAR_CHANCE = 0.7F;
 	/** A guard's chance of the other helmet of his realm's harness (some variety within a rank). */
 	static final float GUARD_HELM_SWAP_CHANCE = 0.2F;
 	/**
@@ -245,6 +245,11 @@ public final class Outfits {
 					instead = roll < BRONZE_SHARE ? copper : roll < BRONZE_SHARE + MAIL_SHARE ? IRON_TO_MAIL.get(worn.getItem()) : IRON_TO_LEATHER.get(worn.getItem());
 				}
 				folk.setItemSlot(slot, worn.transmuteCopy(instead));
+			} else if (slot.getType() == EquipmentSlot.Type.HAND && Arsenal.metalOf(worn) == Arsenal.Metal.IRON) {
+				// (a weapon from the catalogue: its copper, bronze or stone kin, Arsenal)
+				Arsenal.Arm arm = Arsenal.armOf(worn);
+				ItemStack poorer = Arsenal.stack(arm, Arsenal.comesIn(arm, Arsenal.Metal.COPPER) ? Arsenal.Metal.COPPER : Arsenal.Metal.BRONZE);
+				folk.setItemSlot(slot, poorer.isEmpty() || Arsenal.metalOf(poorer) == Arsenal.Metal.IRON ? new ItemStack(Items.COPPER_SWORD) : poorer);
 			} else if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(worn.getItem()).getPath().startsWith("iron_")
 				&& slot == EquipmentSlot.MAINHAND) {
 				// another mod's iron weapon (a rapier, a glaive): a copper sword instead
@@ -270,7 +275,8 @@ public final class Outfits {
 	 * Powers' {@code RapierItem}: it lunges), when Powers is there.
 	 */
 	private static void fencer(Folk folk, RandomSource random) {
-		if (!(folk.role() == Folk.LORD || folk.role() == Folk.GUARD && random.nextFloat() < GUARD_RAPIER_CHANCE)) {
+		// (a lord's blade is the catalogue's now: lord())
+		if (!(folk.role() == Folk.GUARD && random.nextFloat() < GUARD_RAPIER_CHANCE)) {
 			return;
 		}
 		ItemStack sword = folk.getMainHandItem();
@@ -353,20 +359,15 @@ public final class Outfits {
 			// some of the Blossom land's guards in folded lamellar instead, where Fantasy Armor is loaded
 			FantasyArmorCompat.dress(folk, FantasyArmorCompat.FOLDED);
 		}
-		float spear = climate == Climate.JUNGLE ? JUNGLE_SPEAR_CHANCE : GUARD_SPEAR_CHANCE;
-		folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(random.nextFloat() < spear ? Items.IRON_SPEAR : Items.IRON_SWORD));
 		folk.setItemSlot(EquipmentSlot.OFFHAND, shield(folk, arms, false));
-		if (rank >= 1.0F - GUARD_VETERAN_SHARE) {
-			// (0.7.520) a veteran may carry a Rogues & Warriors polearm: a glaive (and his shield), or a double axe in both hands
-			float pick = random.nextFloat();
-			if (pick < RpgKit.VETERAN_GLAIVE) {
-				RpgKit.item("rogues:iron_glaive").ifPresent(g -> folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(g)));
-			} else if (pick < RpgKit.VETERAN_GLAIVE + RpgKit.VETERAN_DOUBLE_AXE) {
-				RpgKit.item("rogues:iron_double_axe").ifPresent(a -> {
-					folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(a));
-					folk.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-				});
-			}
+		// (Andy 2026-12-16, j1) the catalogue by rank: a recruit the levy's, a footman a soldier's, a veteran a knight's or a
+		// veteran's, leaning to the armour just put on (Arsenal); the jungle's guards still mostly carry the spear
+		Arsenal.Job job = rank < GUARD_RECRUIT_SHARE ? Arsenal.Job.MILITIA : rank >= 1.0F - GUARD_VETERAN_SHARE
+			? (Math.floorMod(Arsenal.hash(folk, 7), 2L) == 0 ? Arsenal.Job.KNIGHT : Arsenal.Job.VETERAN) : Arsenal.Job.SOLDIER;
+		if (climate == Climate.JUNGLE && random.nextFloat() < JUNGLE_SPEAR_CHANCE) {
+			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
+		} else {
+			Arsenal.give(folk, job, Arsenal.Metal.IRON);
 		}
 	}
 
@@ -415,8 +416,15 @@ public final class Outfits {
 			case DESERT, BADLANDS, SAVANNA -> trimmed(folk, Items.GOLDEN_BOOTS, arms.pattern(), gem);
 			default -> trimmed(folk, Items.NETHERITE_BOOTS, arms.pattern(), TrimMaterials.GOLD);
 		});
-		folk.setItemSlot(EquipmentSlot.MAINHAND, glint(new ItemStack(Items.NETHERITE_SWORD)));
 		folk.setItemSlot(EquipmentSlot.OFFHAND, shield(folk, arms, true));
+		// (Andy 2026-12-16, j6, w3, w5) a ruler's blade from the catalogue in steel, glinting (netherite is the Nether's peoples'),
+		// or now and then a named find he'll tell of
+		if (!Arsenal.giveNamedFind(folk)) {
+			ItemStack blade = Arsenal.give(folk, Arsenal.Job.RULER, Arsenal.Metal.STEEL);
+			if (!blade.isEmpty()) {
+				folk.setItemSlot(EquipmentSlot.MAINHAND, glint(folk.getMainHandItem().copy()));
+			}
+		}
 	}
 
 	private static void lord(Folk folk, Heraldry arms, Climate climate) {
@@ -431,6 +439,10 @@ public final class Outfits {
 		folk.setItemSlot(EquipmentSlot.LEGS, trimmed(folk, Items.IRON_LEGGINGS, arms.pattern(), arms.material()));
 		folk.setItemSlot(EquipmentSlot.FEET, trimmed(folk, Items.IRON_BOOTS, arms.pattern(), arms.material()));
 		folk.setItemSlot(EquipmentSlot.OFFHAND, shield(folk, arms, false));
+		// (j6, w3) a lord's blade from the catalogue in iron, or now and then a named find he'll tell of
+		if (!Arsenal.giveNamedFind(folk)) {
+			Arsenal.give(folk, Arsenal.Job.RULER, Arsenal.Metal.IRON);
+		}
 	}
 
 	private static void builder(Folk folk, Heraldry arms, Climate climate) {

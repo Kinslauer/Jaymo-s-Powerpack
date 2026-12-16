@@ -54,8 +54,8 @@ public final class Goblins {
 	static void init() {
 		Folk.defineRole(new Folk.Role(GOBLIN, "goblin", true, false, null, (folk, faction) -> {
 			base(folk, GOBLIN_HEALTH, GOBLIN_DAMAGE, GOBLIN_SPEED, SCALE);
-			Item[] weapons = {Items.WOODEN_SWORD, Items.STONE_SWORD, Items.STONE_SWORD, Items.STONE_AXE, Items.IRON_SWORD, Items.WOODEN_AXE};
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapons[folk.getRandom().nextInt(weapons.length)]));
+			// (Andy 2026-12-16, j9) a goblin's from the catalogue: knives, hatchets, cudgels, sickles, skewers; wood, flint or stone mostly
+			Arsenal.give(folk, Arsenal.Job.GOBLIN, Arsenal.goblinMetal(folk));
 			ShieldBearers.arm(folk, ShieldBearers.GOBLIN, null);
 			folk.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, folk.getRandom().nextBoolean() ? RAG : HIDE));
 			if (folk.getRandom().nextInt(CAP_ONE_IN) == 0) {

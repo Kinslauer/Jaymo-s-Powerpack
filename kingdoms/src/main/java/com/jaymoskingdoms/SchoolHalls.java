@@ -114,6 +114,12 @@ final class SchoolHalls {
 		PathfinderMob master = McaBridge.master(level, Vec3.atBottomCenterOf(at), level.getRandom().nextFloat() * 360.0F,
 			List.of(Schools.MASTER_TAG, Schools.SCHOOL_TAG_PREFIX + school.key(), tag));
 		ItemStack weapon = master == null ? ItemStack.EMPTY : Schools.masterWeapon(school);
+		if (master != null) {
+			// (Andy 2026-12-16, w3, j14) now and then a named find the master tells of; else the other schools' masters a steel
+			// weapon of their own family too (the fist school's fight bare)
+			ItemStack find = Arsenal.namedFindFor(master);
+			weapon = !find.isEmpty() ? find : weapon.isEmpty() ? Arsenal.schoolWeapon(master, school) : weapon;
+		}
 		if (!weapon.isEmpty()) {
 			// (Andy, 2026-12-01) the blunt school's master carries a warhammer, the axe school's a war axe
 			McaBridge.arm(master, EquipmentSlot.MAINHAND, weapon);

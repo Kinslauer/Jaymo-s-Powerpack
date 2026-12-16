@@ -89,7 +89,7 @@ public final class DualBlades {
 
 	/**
 	 * A dodger with a blade in each hand, neither two-handed (and no shield in the off hand); or (FightSkill) a master of a
-	 * realm's army so armed ({@link Ranks}: some of them carry a pair).
+	 * realm's army so armed ({@link Ranks}: some of them carry a pair); or one armed with a pair ({@link Arsenal#PAIR_TAG}).
 	 */
 	static boolean dual(Mob mob) {
 		ItemStack off = mob.getOffhandItem();
@@ -97,7 +97,8 @@ public final class DualBlades {
 			return false;
 		}
 		ItemStack main = mob.getMainHandItem();
-		return blade(main) && !Blows.twoHanded(main) && (NpcDodge.dodger(mob) || BandStyles.realmSoldier(mob) && FightSkill.atLeast(mob, FightSkill.MASTER));
+		return blade(main) && !Blows.twoHanded(main) && (NpcDodge.dodger(mob) || BandStyles.realmSoldier(mob) && FightSkill.atLeast(mob, FightSkill.MASTER)
+			|| Arsenal.paired(mob));
 	}
 
 	/** A blade to fight with: a weapon, or an assassin's hidden blade. */
@@ -341,7 +342,8 @@ public final class DualBlades {
 		ItemStack main = mob.getMainHandItem();
 		if (mob.getOffhandItem().isEmpty() && blade(main) && !Blows.twoHanded(main) && (assassin || mob.getRandom().nextFloat() < BANDIT_TWO_BLADES)) {
 			// (an assassin's hidden blade has its fellow at the other wrist)
-			mob.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(HiddenBlade.is(main) ? HiddenBlade.ITEM : OFF_BLADE));
+			// ((Andy 2026-12-16, w9) two of a short blade: an assassin's two daggers, a pair of knives)
+			mob.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(HiddenBlade.is(main) ? HiddenBlade.ITEM : Arsenal.sidearm(main) ? main.getItem() : OFF_BLADE));
 			mob.setDropChance(EquipmentSlot.OFFHAND, mob.getDropChances().byEquipment(EquipmentSlot.MAINHAND));
 		}
 		if (watched) {
