@@ -276,7 +276,7 @@ public final class TrollHolds {
 		return null;
 	}
 
-	/** {@code at} is open for a hold: loaded, entity-ticking, unwatched, outside every realm's land, apart from other holds. */
+	/** {@code at} is open for a hold: loaded, entity-ticking, unwatched, outside every realm's land, not over a deep town, apart from other holds. */
 	private static boolean free(ServerLevel level, BlockPos at) {
 		MinecraftServer server = level.getServer();
 		if (!Loaded.made(level, at.offset(-6, 0, -6), at.offset(6, 0, 6)) || !level.isPositionEntityTicking(at) || Raids.playerNear(level, at, HIDE_RANGE)) {
@@ -287,7 +287,8 @@ public final class TrollHolds {
 				return false;
 			}
 		}
-		if (Factions.at(server, level, at) != null) {
+		if (Factions.at(server, level, at) != null || com.jaymoskingdoms.deeptowns.DeepTowns.over(level, at)) {
+			// (nor over a deep town: Andy's pick t4 keeps the first delvers' towns out from under the troll caves)
 			return false;
 		}
 		for (long held : level.getAttachedOrElse(HOLDS, List.<Long>of())) {

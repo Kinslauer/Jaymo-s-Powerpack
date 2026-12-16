@@ -1,0 +1,213 @@
+{
+  "title": "The Lock-Up Below",
+  "start": {
+    "by": "found",
+    "weight": 1
+  },
+  "cast": {
+    "jumper": {
+      "name": [
+        "Dunstan Coll",
+        "Wat Harrow",
+        "Osric Penn",
+        "Hob Tamsett"
+      ],
+      "body": "fighter",
+      "female": false,
+      "at": "jumpers",
+      "health": 45,
+      "damage": 5,
+      "armor": 4,
+      "hand": "minecraft:iron_pickaxe",
+      "head": "minecraft:leather_helmet",
+      "men": 2
+    }
+  },
+  "places": {
+    "town": {
+      "at": "other_town",
+      "name": "the nearest town"
+    },
+    "jumpers": {
+      "at": "road",
+      "from": "home",
+      "dist": [
+        140,
+        260
+      ],
+      "name": "the claim-jumpers' fire"
+    }
+  },
+  "first": "cell",
+  "steps": {
+    "cell": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Get {giver} out of the cell and hear them out",
+      "say": [
+        "You're not one of them. Good. The lever by the door. Pull it. It's the only way that door opens.",
+        "I'm {giver}. I worked this seam with my own two hands. {jumper} and his lot came down with a writ that was never worth the wax, took my tallies and the ore I'd stacked, and shut me in here.",
+        "They'll sell my ore as theirs in {place:town}. If I get there and stand before the reeve first, the seam is mine again."
+      ],
+      "journal": "In a mineshaft's lock-up I found {giver}, a miner shut in a cell by claim-jumpers who took their tallies and their ore.",
+      "replies": [
+        {
+          "say": "Walk with me to town.",
+          "i_say": "Come on, then. I'll walk you up to {place:town}.",
+          "they_say": "Up and out. I'd almost forgotten which way that was.",
+          "then": "walk"
+        },
+        {
+          "say": "I'll go after the jumpers.",
+          "i_say": "Keep your head down. I'll go and see {jumper} about those tallies.",
+          "they_say": "Mind his pick. He swings it better than he digs with it.",
+          "then": "jumpers"
+        },
+        {
+          "say": "Find your own way out.",
+          "i_say": "The door's open. You can manage the rest yourself.",
+          "then": "end:left"
+        }
+      ]
+    },
+    "walk": {
+      "do": "escort",
+      "who": "giver",
+      "to": "town",
+      "goal": "Walk {giver} up out of the shaft to {place:town}",
+      "journal": "I walked {giver} up out of the dark and all the way to {place:town}.",
+      "failed": "end:lost",
+      "then": "sworn"
+    },
+    "sworn": {
+      "do": "talk",
+      "who": "giver",
+      "goal": "Hear what the reeve said to {giver}",
+      "say": [
+        "The reeve heard me out. My tallies are gone, but my name is in the town's book against that seam now, and {jumper}'s isn't.",
+        "Give me a few days to set it working again. I won't forget who pulled that lever."
+      ],
+      "journal": "The reeve of {place:town} wrote {giver}'s name against the seam.",
+      "then": "settling"
+    },
+    "settling": {
+      "do": "wait",
+      "days": [
+        2,
+        4
+      ],
+      "wake": "letter",
+      "goal": "Let {giver} get the seam working again",
+      "letter": {
+        "from": "{giver}, at the seam",
+        "lines": [
+          "The seam's working again. {jumper} came by once with his writ and went away again when the reeve's man showed him the book.",
+          "There's something for you with this. It isn't much. It's honest ore, though, which is more than they ever sold."
+        ]
+      },
+      "journal": "Word came from {giver}: the seam is theirs and working again.",
+      "then": "end:sworn"
+    },
+    "jumpers": {
+      "do": "foe",
+      "who": "jumper",
+      "goal": "Find {jumper} at {place:jumpers} and take back the tallies",
+      "taunt": "This seam's ours by writ. Go back down whatever hole you crawled out of.",
+      "plea": "Take them! Take the tallies. The writ was never worth anything anyway.",
+      "mercy": "Go, and don't come near that seam again.",
+      "thanks": "I won't. You have my word, for what that's worth to you.",
+      "slain": "word_slain",
+      "spared": "word_spared"
+    },
+    "word_spared": {
+      "do": "wait",
+      "days": [
+        2,
+        4
+      ],
+      "wake": "letter",
+      "goal": "Wait for word from {giver}",
+      "letter": {
+        "from": "{giver}, at the seam",
+        "lines": [
+          "My tallies came back to me, and {jumper} is gone from these parts with nothing but his boots. I hear you let him walk.",
+          "I'd have done worse. I'm glad it was you went and not me."
+        ]
+      },
+      "journal": "{giver} has the tallies back. {jumper} left the country alive.",
+      "then": "end:spared"
+    },
+    "word_slain": {
+      "do": "wait",
+      "days": [
+        2,
+        4
+      ],
+      "wake": "letter",
+      "goal": "Wait for word from {giver}",
+      "letter": {
+        "from": "{giver}, at the seam",
+        "lines": [
+          "My tallies came back to me. They found {jumper} by the road, and nobody's asking who.",
+          "I'll not pretend I'm sorry. The seam is mine again."
+        ]
+      },
+      "journal": "{giver} has the tallies back. {jumper} is dead.",
+      "then": "end:slain"
+    }
+  },
+  "endings": {
+    "sworn": {
+      "karma": {
+        "light": 2
+      },
+      "text": "I let {giver} out of a lock-up down a mineshaft and walked them to the reeve. The seam is theirs again, by the book.",
+      "reward": {
+        "coins": 14,
+        "items": [
+          "minecraft:raw_iron*4"
+        ]
+      },
+      "later": [
+        {
+          "days": [
+            20,
+            30
+          ],
+          "town": [
+            "There's a miner out past the hills swears by {player}. Got them out of a cell, they say, and walked them to the reeve.",
+            "{giver}'s seam is turning out good ore again, I hear."
+          ]
+        }
+      ]
+    },
+    "spared": {
+      "karma": {
+        "light": 4
+      },
+      "text": "I went after the claim-jumpers who shut {giver} in a cell and took back the tallies. {jumper} begged, and I let him go.",
+      "reward": {
+        "coins": 12,
+        "items": [
+          "minecraft:raw_iron*4"
+        ]
+      }
+    },
+    "slain": {
+      "text": "I went after the claim-jumpers who shut {giver} in a cell and took back the tallies. {jumper} didn't walk away from it.",
+      "reward": {
+        "coins": 12,
+        "items": [
+          "minecraft:raw_iron*4"
+        ]
+      }
+    },
+    "left": {
+      "text": "I opened the cell {giver} was shut in and left them to find their own way out of the dark."
+    },
+    "lost": {
+      "failed": true,
+      "text": "I tried to walk {giver} up out of the shaft, and they never reached {place:town}."
+    }
+  }
+}
