@@ -169,10 +169,11 @@ abstract class LivingEntityMixin implements CorpseCapture {
 		}
 		if (Corpses.leavesCorpse(self)) {
 			List<ItemStack> loot = jaymoskitchen$loot == null ? List.of() : jaymoskitchen$loot;
-			if (com.jaymoskitchen.corpse.CharredBones.killedByHeat(self)) {
+			if (com.jaymoskitchen.corpse.CharredBones.vaporized(self)) {
+				// vaporized (Jaymo's Powers): no corpse, what it had falls loose, and its charred skeleton is left
 				jaymoskitchen$dropLoose(self);
 				com.jaymoskitchen.corpse.CharredBones.fromDeath((ServerLevel) self.level(), self);
-				// Let the vaporization animation finish on the dying mob.
+				// its trunk burned away: the unmaking plays out on the dying body, and the skeleton comes after
 				if (self.entityTags().contains(com.jaymoskitchen.corpse.CharredBones.VAPOR)) {
 					return;
 				}

@@ -158,6 +158,7 @@ public final class Corpses {
 
 	public static void register() {
 		CorpseSearch.register();
+		CharredBones.register();
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_TAP,
 			(java.util.function.ToIntFunction<net.minecraft.world.entity.Entity>) e -> e instanceof CorpseEntity corpse ? corpse.tapDoes() : CorpseEntity.TAP_LOOT);
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_HAND_SIZED,

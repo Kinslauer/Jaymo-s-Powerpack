@@ -42,7 +42,11 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 			return;
 		}
 		var kind = Skeletons.ANIMALS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
-		String name = kind != null ? kind.model() : Corpses.isBird(type) ? "chicken" : "wolf";
+		if (kind == null) {
+			// only the animals with a skeleton model leave a frame (CharredBones#hasSkeleton)
+			return;
+		}
+		String name = kind.model();
 		boolean headless = (corpse.missing() & CorpseEntity.PART_HEAD) != 0;
 		state.frame = model(name, headless);
 		float scale = corpse.clientBody(0) instanceof LivingEntity mob ? mob.getScale() : 1.0F;

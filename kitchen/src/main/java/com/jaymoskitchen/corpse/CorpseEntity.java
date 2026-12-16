@@ -4470,6 +4470,12 @@ public class CorpseEntity extends Entity {
 			butchering(player, 0);
 			return InteractionResult.SUCCESS_SERVER;
 		}
+		// bare: a few bones, and the frame is left lying (CharredBones#butchered)
+		spawnAtLocation(level, new ItemStack(Items.BONE, 1 + random.nextInt(CARCASS_BONES)), 0.3F);
+		EntityType<?> source = sourceType();
+		if (source != null && source.builtInRegistryHolder().is(Corpses.GIANT_CARCASSES)) {
+			spawnAtLocation(level, new ItemStack(Items.BONE, 2 + random.nextInt(GIANT_BONES)), 0.3F);
+		}
 		level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 20, 0.4, 0.2, 0.4, 0.2);
 		play(level, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.cut_up"));

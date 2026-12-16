@@ -12,14 +12,15 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The extras that only come from butchering properly, on a butcher block: hides, feathers and the
+ * The extras that only come from butchering properly, on a butcher block: hides, bones, feathers and the
  * occasional rare find. Chopping an animal up on the ground gets none of this.
  */
 final class ButcheringBonus {
 	private record Extra(Item item, int min, int max, float chance) {
 	}
 
-	private static final List<Extra> HIDE = List.of(new Extra(Items.LEATHER, 1, 3, 0.7F));
+	private static final List<Extra> BONES = List.of(new Extra(Items.BONE, 1, 2, 0.4F));
+	private static final List<Extra> HIDE = List.of(new Extra(Items.LEATHER, 1, 3, 0.7F), new Extra(Items.BONE, 1, 2, 0.4F));
 
 	private static final Map<EntityType<?>, List<Extra>> EXTRAS = Map.ofEntries(
 		Map.entry(EntityTypes.COW, HIDE),
@@ -29,11 +30,11 @@ final class ButcheringBonus {
 		Map.entry(EntityTypes.MULE, HIDE),
 		Map.entry(EntityTypes.LLAMA, HIDE),
 		Map.entry(EntityTypes.CAMEL, HIDE),
-		Map.entry(EntityTypes.GOAT, List.of(new Extra(Items.LEATHER, 1, 1, 0.4F))),
+		Map.entry(EntityTypes.GOAT, List.of(new Extra(Items.LEATHER, 1, 1, 0.4F), new Extra(Items.BONE, 1, 2, 0.4F))),
 		// (leather picks) a pig's or a sheep's hide as often as not
-		Map.entry(EntityTypes.SHEEP, List.of(new Extra(Items.STRING, 1, 2, 0.25F),
+		Map.entry(EntityTypes.SHEEP, List.of(new Extra(Items.BONE, 1, 2, 0.4F), new Extra(Items.STRING, 1, 2, 0.25F),
 			new Extra(Items.LEATHER, 1, 1, 0.5F))),
-		Map.entry(EntityTypes.PIG, List.of(new Extra(Items.LEATHER, 1, 1, 0.5F))),
+		Map.entry(EntityTypes.PIG, List.of(new Extra(Items.BONE, 1, 2, 0.4F), new Extra(Items.LEATHER, 1, 1, 0.5F))),
 		Map.entry(EntityTypes.CHICKEN, List.of(new Extra(Items.FEATHER, 1, 3, 0.7F), new Extra(Items.EGG, 1, 1, 0.15F))),
 		Map.entry(EntityTypes.RABBIT, List.of(new Extra(Items.RABBIT_HIDE, 1, 1, 0.6F), new Extra(Items.RABBIT_FOOT, 1, 1, 0.2F))));
 
@@ -81,7 +82,7 @@ final class ButcheringBonus {
 	/** Rolls the extras for butchering this kind of animal on a block. */
 	static List<ItemStack> roll(@Nullable EntityType<?> type, RandomSource random) {
 		List<ItemStack> drops = new ArrayList<>();
-		for (Extra extra : type == null ? List.<Extra>of() : EXTRAS.getOrDefault(type, List.of())) {
+		for (Extra extra : type == null ? BONES : EXTRAS.getOrDefault(type, BONES)) {
 			if (random.nextFloat() < extra.chance()) {
 				// (0.5.27) leather comes off as a hide, to be tanned (Hides)
 				drops.add(com.jaymoskitchen.tanning.HideOrigin.stamp(com.jaymoskitchen.tanning.Hides.hideFor(
