@@ -16014,3 +16014,12 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 
 - **Tock speaks aloud**: the Mad Tinkerer's nanite AI now says its lines in its own voice (a British text-to-speech voice, set apart from the Rig's Mind), heard only by its host, as the Rig's Mind does. 29 lines are voiced: warnings, energy, hints, the cushion catch, teaching, chat answers, levels, meeting a Mind, bench remarks and its waking line. Lines with a number in them (the energy report) stay text with the chime. Tock and a Mind in the same wearer never talk over each other.
 - **Tock and the back legs**: say "all out" to Tock and it answers "All legs loose. Stay behind them."; "stand down" gets "Standing down. They're sulking." The first time the legs strike beside you with Tock awake, it tells you once: "I'll point the legs. You keep swinging."
+
+## 0.35.28 (2026-12-16): Severed heads go into your pack as head items (#3545)
+
+- A sneak + quick tap of right-click on a severed head lying on the ground tucks it into your pack. Sneak + hold still lifts it with the bar, and a plain right-click still grabs it by the hair.
+- A player's head becomes their own player head. A zombie's, skeleton's, wither skeleton's, creeper's, piglin's or dragon's becomes the game's own skull. A person's head (a villager, MCA's villagers, an illager, a witch, Kingdoms' folk) becomes a head drawn the way they looked, in the hand, on a shelf or frame, set down as a block, or worn. Each is named for whose it was.
+- The item remembers whose head it is (`head_of`, and the profile's id), so it proves a death to anyone who asked for one. A keepsake can be lied with, but a head can't be faked.
+- Beasts' heads and limbs stay things on the ground to carry, and a head nailed to a wall stays up.
+- Classes: `SeveredPart.asItem`, `Carry.stow` (a tap in `Carry.lifts`), and `McaPlayerHeads` (the look rides in the head's profile, under the property `jaymospowers_look`).
+- Built; not played.
