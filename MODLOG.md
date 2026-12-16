@@ -15779,3 +15779,7 @@ Built; not played.
 - Not changed: the nanite empty-hand tools (never an item anyone holds), the Armory's own stone weapons (stone cudgel,
   rapier and the like). The mattock, sword and javelin have no binding texture layer, so their binding doesn't show.
 - Built; not played.
+
+## 0.35.6 (2026-12-16): Smeltery calls for town smiths (#3528)
+
+- Added the calls Kingdoms' town smiths use at a smeltery: light it, set a piece to melt, open the faucet, take the cast, and what a lot of metal pours into.
