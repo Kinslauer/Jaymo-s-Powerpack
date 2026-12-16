@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 12:56). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 18:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -19,12 +19,13 @@ Nothing stuck.
 
 ## On the board
 
-6 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3540 nanite suit - four legs out of your back (Powers, 2026-12-16)
 - [ ] #3538 The Within's Shadowbox calls an opponent to fight you (Powers, Kingdoms, 2026-12-16)
 - [ ] #3537 Vaporized creatures leave their bones with Jaymo's Kitchen (Powers, Kitchen, 2026-12-16)
 - [ ] #3531 Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (Powers, Kingdoms, 2026-12-16)
@@ -84,8 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3476 wind bar: hunger holds back less, and the bar says what holds it back (Powers, 2026-12-15)
 - [ ] #3475 the interact key's gold outline leaves your fight alone (Powers, Kingdoms, Kitchen, 2026-12-15)
 - [ ] #3474 creative opens every boxing style in the Within (Powers, 2026-12-15)
-- [ ] #3473 NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (Kingdoms, 2026-12-15)
-- …and 1474 older ones.
+- …and 1475 older ones.
 
 ## Health
 
