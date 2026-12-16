@@ -447,7 +447,7 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	/** The power's keys that do something yet, named as the powers screen's key guide has them (one line each). */
-	private static List<KeyGuide.Line> keyLines(Player player) {
+	static List<KeyGuide.Line> keyLines(Player player) {
 		List<KeyGuide.Line> out = new ArrayList<>();
 		Power power = Powers.of(player);
 		if (power != null) {
