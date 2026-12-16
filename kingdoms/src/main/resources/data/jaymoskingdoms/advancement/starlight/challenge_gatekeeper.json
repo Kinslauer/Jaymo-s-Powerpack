@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "id": "jaymoskingdoms:orb_of_prophecy"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.starlight.challenge_gatekeeper.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.starlight.challenge_gatekeeper.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

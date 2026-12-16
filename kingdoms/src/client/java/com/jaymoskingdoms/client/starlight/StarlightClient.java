@@ -35,5 +35,6 @@ public final class StarlightClient {
 				return BiomeColors.getAverageFoliageColor(level, pos);
 			}
 		}), Starlight.BANYIN_LEAVES);
+		StarlightBossesClient.register();
 	}
 }
