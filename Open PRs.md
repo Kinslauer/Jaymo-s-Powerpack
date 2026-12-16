@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-16 01:15
+updated: 2026-12-16 01:37
 ---
 # Open PRs
 
-15 open, as of 2026-12-16 01:15. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+16 open, as of 2026-12-16 01:37. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3446](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3446) Kingdoms: Eternal Starlight part 5, stone families, ice, ores and the permafrost
@@ -79,4 +79,9 @@ Andy merges only on "merge", one at a time.
 ## [#3460](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3460) Vanilla+: window to rebind or unbind keys that clash
 - **Branch:** `claude/vanillaplus-key-clash-window` · **Updated:** 2026-12-15 (today)
 - **Checks:** ❌ failing: Build Kitchen, Build Powers, Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#3506](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3506) Armour turns blade cuts, heal from the satchel, put things back on bodies
+- **Branch:** `claude/project-thread-an238y` · **Updated:** 2026-12-16 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
