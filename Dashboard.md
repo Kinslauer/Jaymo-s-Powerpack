@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 15:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 16:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3553 The nanite back unit, the Reactor Implant's unfold, and tumbling cubes (Powers, 2026-12-16)
 - [ ] #3549 Abilities link off your blows and go in your strings (Powers, Kingdoms, 2026-12-16)
 - [ ] #3545 Severed heads go into your pack as head items (Powers, Kingdoms, 2026-12-16)
 - [ ] #3544 Combo Clash out: combat mode, the string, dashes, stuns, evasive and bare block are our own (Powers, Kingdoms, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3481 staged boss bars take any number of stages (Kingdoms, 2026-12-15)
 - [ ] #3480 a patron's shade haunts those whose karma and favour go bad (Kingdoms, 2026-12-15)
 - [ ] #3479 readable fights - blow lines everywhere, spar combat mode, Emberborn ice burst, lock dot by mode (Powers, Kingdoms, 2026-12-15)
-- [ ] #3478 ] wheel: a "Press Tab" sign atop the wheel (Powers, Kingdoms, 2026-12-15)
-- …and 1479 older ones.
+- …and 1480 older ones.
 
 ## Health
 
