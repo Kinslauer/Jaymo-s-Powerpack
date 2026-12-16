@@ -329,8 +329,8 @@ public final class Powers {
 		// no power at all: the four keys are the moves anyone has
 		if (power == null) {
 			if (down) {
-				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a Combo Clash string gives way
-				com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a string gives way
+				com.jaymospowers.combat.Fighting.giveWay(player);
 			}
 			com.jaymospowers.mortal.MortalKit.key(player, key, down);
 		}
@@ -358,8 +358,8 @@ public final class Powers {
 			com.jaymospowers.stamina.Feathers.act(player, 0);
 		}
 		if (down && power != null) {
-			// a power's move cuts a Combo Clash string short, so it plays clean
-			com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+			// a power's move cuts a string short, so it plays clean
+			com.jaymospowers.combat.Fighting.giveWay(player);
 		}
 		if (power != null && player.isAlive() && !player.isSpectator()) {
 			// a broken one throws the aim off

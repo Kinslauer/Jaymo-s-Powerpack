@@ -14,12 +14,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A Better Combat swing the server threw as a blow of Combo Clash's string ({@link BetterCombatClash}), played on your
+ * A Better Combat swing the server threw as a blow of the string ({@link BetterCombatClash}), played on your
  * own player: Better Combat draws it in first and third person like its own swings (its packet to everyone else skips the
  * swinger). Only touches Better Combat when it and Player Animation Library are loaded.
  */
 public final class BetterCombatClashClient {
-	/** Whether Better Combat, Player Animation Library and Combo Clash are all loaded (swings can be played). */
+	/** Whether Better Combat and Player Animation Library are loaded (swings can be played). */
 	private static boolean ready;
 
 	private BetterCombatClashClient() {
@@ -72,8 +72,7 @@ public final class BetterCombatClashClient {
 	}
 
 	public static void init() {
-		if (!FabricLoader.getInstance().isModLoaded("bettercombat") || !FabricLoader.getInstance().isModLoaded("player_animation_library")
-			|| !FabricLoader.getInstance().isModLoaded(com.jaymospowers.compat.ComboClashCompat.MOD_ID)) {
+		if (!FabricLoader.getInstance().isModLoaded("bettercombat") || !FabricLoader.getInstance().isModLoaded("player_animation_library")) {
 			return;
 		}
 		ready = true;
@@ -87,5 +86,12 @@ public final class BetterCombatClashClient {
 				com.jaymospowers.client.combat.HeavyHoldClient.onSwingStart(context.player());
 			}
 		});
+	}
+
+	/** Stops the Better Combat swing being drawn on {@code player} at once (a dodge cuts the blow: {@code FightingClient#cutForDodge}). */
+	public static void stop(net.minecraft.world.entity.player.Player player) {
+		if (ready && player instanceof PlayerAttackAnimatable animatable) {
+			animatable.stopAttackAnimation(0.0F);
+		}
 	}
 }

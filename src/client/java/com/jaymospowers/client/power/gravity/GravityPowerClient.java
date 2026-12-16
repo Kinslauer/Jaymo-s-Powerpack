@@ -75,7 +75,7 @@ public final class GravityPowerClient implements PowerClient {
 		// left click while Lift holds something: choke, then slam (sneak: tear its metal out; a creature in reach under
 		// the crosshair, not yet choked, takes a plain blow instead); a chunk is pocketed, a
 		// dropped item or a body drawn in. Andy wanted push and throw on right click, so the two clicks swapped.
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			Integer grip = player.getAttached(GravityPower.GRIP);
 			if (clicks <= 0 || grip == null || !Powers.has(player, GravityPower.INSTANCE)) {
 				return false;
@@ -109,7 +109,7 @@ public final class GravityPowerClient implements PowerClient {
 
 	/**
 	 * Power parity 4, the juggle: whether a left click now is a plain blow on the creature Lift holds (in arm's reach under
-	 * the crosshair, not choked, not sneaking) rather than Lift's choke or slam. Combo Clash strings it as any blow.
+	 * the crosshair, not choked, not sneaking) rather than Lift's choke or slam. strings it as any blow.
 	 */
 	public static boolean juggleBlow(net.minecraft.client.Minecraft minecraft, LocalPlayer player) {
 		Integer grip = player.getAttached(GravityPower.GRIP);

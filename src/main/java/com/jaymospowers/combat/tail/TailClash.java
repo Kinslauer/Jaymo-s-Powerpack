@@ -5,7 +5,7 @@ import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.Vulnerable;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.compat.ClashMoveSet;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.core.HitStop;
 import com.jaymospowers.core.wounds.Bleeding;
 import com.jaymospowers.core.wounds.BodyPart;
@@ -46,7 +46,7 @@ public final class TailClash {
 	static final float HELD_SHARE = 1.4F, STAB_STANDING = 0.6F, STAB_FLOORED = 1.8F;
 	/** What each tail past the first adds to a sweep or lash. */
 	static final float EXTRA_TAIL = 0.35F;
-	/** The ring the low sweep catches round you (blocks), and the lash's reach past Combo Clash's own. */
+	/** The ring the low sweep catches round you (blocks), and the lash's reach past the string's own. */
 	static final double SWEEP_RING = 2.6, LASH_REACH = 5.0, LASH_PAST = 3.0;
 	/** How hard the lash drives them back, the braced kick launches them (along, up), the coil pulls, the throw flings (along, up). */
 	static final double LASH_PUSH = 0.7, BRACE_ALONG = 0.8, BRACE_UP = 0.55, COIL_PULL = 0.55, THROW_ALONG = 1.1, THROW_UP = 0.65;
@@ -67,17 +67,17 @@ public final class TailClash {
 	public static final ClashMoveSet SET = new ClashMoveSet() {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
-			TailMove move = StringPicks.tailPicked(player, ComboClashCompat.blowNumber(player), blow.fourth());
+			TailMove move = StringPicks.tailPicked(player, Fighting.blowNumber(player), blow.fourth());
 			if (move == null) {
 				STRIKES.remove(player.getUUID());
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
 			int bits = TailFighters.tail(player);
 			STRIKES.put(player.getUUID(), new Strike(move, bits));
 			BetterCombatClash.play(player, JaymosPowers.MOD_ID + ":" + move.clip, blow.impact(), TailFighters.reach(bits));
 			TailStrike.start(player, move, blow.drawTicks(), player.getRandom().nextBoolean());
 			whoosh(player, bits);
-			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
 		@Override
@@ -93,7 +93,7 @@ public final class TailClash {
 				return;
 			}
 			if (strike.move == TailMove.SWEEP) {
-				// the ring: everyone round you but the one in front (Combo Clash's own hit has them)
+				// the ring: everyone round you but the one in front (the string's own hit has them)
 				Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 				for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SWEEP_RING, 0.5, SWEEP_RING),
 					e -> foe(player, e))) {
@@ -153,7 +153,7 @@ public final class TailClash {
 		return e != player && e.isAlive() && !e.isSpectator() && !e.isAlliedTo(player) && !(e instanceof Player p && (p.isCreative() || !player.canHarmPlayer(p)));
 	}
 
-	/** A tail blow struck outside Combo Clash's own hit (the sweep's ring, the lash's reach). */
+	/** A tail blow struck outside the string's own hit (the sweep's ring, the lash's reach). */
 	private static void hurt(ServerPlayer player, LivingEntity foe, Strike strike, boolean held) {
 		if (foe.hurtServer((ServerLevel)player.level(), player.damageSources().playerAttack(player), hit(strike.move, strike.bits, foe) * (held ? HELD_SHARE : 1.0F))) {
 			struck(player, foe, strike.move, strike.bits);

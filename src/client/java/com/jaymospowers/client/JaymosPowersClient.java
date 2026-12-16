@@ -241,7 +241,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.LashRenderer.init();
 		// (0.17.98) the warhammer smash swings down from overhead
 		com.jaymospowers.client.armory.HammerSlamClient.init();
-		// a Better Combat swing thrown as a blow of Combo Clash's string, on your own player
+		// a Better Combat swing thrown as a blow of the string, on your own player
 		com.jaymospowers.client.compat.BetterCombatClashClient.init();
 		// (the Within) the string editor, opened at the realm's weapon rack
 		com.jaymospowers.client.combat.WithinEditorScreen.register();
@@ -344,7 +344,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		UltimateCinematic.init();
 		com.jaymospowers.client.sound.SceneMusic.register();
 		com.jaymospowers.client.compat.FreecamCompat.init();
-		com.jaymospowers.client.compat.ComboClashClient.init();
+		com.jaymospowers.client.combat.FightingClient.init();
 		com.jaymospowers.client.combat.HeavyHoldClient.init();
 		FrontCamera.init();
 		AimCrosshair.init();

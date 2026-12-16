@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The launcher's own motion (Andy, 2026-12-12: "so there is an animated unique launcher attack per weapon or power"; the
  * picks, 2026-12-13: every weapon kind, every power bare-handed and the fighting styles get their own, and a power's
- * comes with its element on the lift). As Shift + attack starts the launcher's blow ({@code ComboClashCompat#Launch}),
+ * comes with its element on the lift). As Shift + attack starts the launcher's blow ({@code Fighting#Launch}),
  * the motion for what's in hand is played in place of the string's next blow: {@code player_animations/launcher_<name>.json}
  * ({@code tools/launcher_clips.py}), drawn through Better Combat for everyone and for the swinger. The Great Ape is drawn
  * by his own model, so his is a pose of it ({@code ApeMoves#LAUNCH}). Which one, in the order the string asks its move
@@ -64,7 +64,7 @@ public final class Launchers {
 
 	/**
 	 * Whether {@link #play} has something to play for {@code player} just now. Asked before the blow under way is taken off
-	 * its move set ({@code ComboClashCompat#launchAsked}), so it isn't taken off for nothing.
+	 * its move set ({@code Fighting#launchAsked}), so it isn't taken off for nothing.
 	 */
 	public static boolean ready(ServerPlayer player) {
 		String clip = clip(player);
@@ -137,7 +137,7 @@ public final class Launchers {
 		Map.entry("zfighter", new Element(ParticleTypes.ELECTRIC_SPARK, 22, 0.3, ParticleTypes.CRIT, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.9F)));
 
 	/**
-	 * {@code player}'s launcher landed on {@code target} ({@code ComboClashCompat#landed}): a power's launcher puts its
+	 * {@code player}'s launcher landed on {@code target} ({@code Fighting#landed}): a power's launcher puts its
 	 * element on the lift, a burst on the foe and a trail rising from its feet. Weapons, fists and styles bring none.
 	 */
 	public static void landed(ServerPlayer player, LivingEntity target) {

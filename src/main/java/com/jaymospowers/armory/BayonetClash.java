@@ -2,7 +2,7 @@ package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.ClashMoveSet;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The bayonet musket's string when it's empty (Andy, 2026-12-09: "adapt it to the combat mode strings when empty and
- * locked"). With one of our bayonet muskets in hand, unloaded, in combat mode with a lock-on, each blow of Combo Clash's
+ * locked"). With one of our bayonet muskets in hand, unloaded, in combat mode with a lock-on, each blow of the
  * 4-hit string is a move of the musket and its blade: a thrust, a butt-stroke across the head that dazes, a second
  * thrust, and for the fourth the run-through, a deep lunge that opens a bleeding wound and throws the foe back. The blow
  * strikes for its blade's metal ({@link #HIT}: WeaponMod's own knife damage), times the move's share ({@link #SHARE}).
@@ -66,9 +66,9 @@ public final class BayonetClash {
 			ItemStack held = player.getMainHandItem();
 			if (!empty(held) || com.jaymospowers.core.LockOn.target(player) == null) {
 				MOVE.remove(player.getUUID());
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
-			int move = blow.fourth() ? 3 : Math.floorMod(ComboClashCompat.blowNumber(player) - 1, 3);
+			int move = blow.fourth() ? 3 : Math.floorMod(Fighting.blowNumber(player) - 1, 3);
 			MOVE.put(player.getUUID(), move);
 			com.jaymospowers.combat.moves.MoveData.thrown(player, "bayonet_musket", move);
 			String gun = TaczGuns.gunId(held);
@@ -89,7 +89,7 @@ public final class BayonetClash {
 					com.jaymospowers.compat.BetterCombatClash.play(player, "bettercombat:two_handed_stab_right", blow.impact(), REACH);
 				}
 			}
-			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
 		@Override

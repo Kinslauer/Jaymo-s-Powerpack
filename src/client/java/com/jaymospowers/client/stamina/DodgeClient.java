@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * once, and the server is told. One press: let go before {@link Dodge#ROLL_HOLD_TICKS} it's the dash; held, the dash goes on
  * into the roll (once, till you're back upright); still held as the roll comes onto its feet you go on down into prone. A
  * press in a dodge's last {@link #BUFFER} ticks of cooldown is kept and goes as it ends, so dashes run into each other.
- * <p>It's the same in Combo Clash's combat mode: on the ground its own dash no longer answers ({@code ClientCombatMixin}); in the
+ * <p>It's the same in combat mode: on the ground its own dash no longer answers ({@code ClientCombatMixin}); in the
  * air it still does (the air combo's cancel), and stunned, its evasive.
  * <p>In the air the key is the air's, as it was: a dive over water, the shield vault, the flip, a trick, the dive over land, and
  * the landing roll. Jump just after a backward dash throws the backflip ({@link #tickBackflip}, {@code AcrobaticsClient}).
@@ -171,10 +171,12 @@ public final class DodgeClient {
 			wanted = false;
 			landingRoll = 0;
 		}
-		boolean clash = com.jaymospowers.client.compat.ComboClashClient.active();
+		boolean clash = com.jaymospowers.client.combat.FightingClient.active();
 		if (wanted && com.jaymospowers.power.chrono.ChronoFlow.stunned(player)) {
-			// in a Time Flow stun Alt is the evasive and nothing else (in combat mode Combo Clash's own dash key asks for it)
-			if (!clash && ClientPlayNetworking.canSend(com.jaymospowers.power.chrono.ChronoFlow.Escape.TYPE)) {
+			// in a Time Flow stun Alt is the evasive and nothing else (in combat mode it goes as the fight's dash, which escapes it)
+			if (clash && ClientPlayNetworking.canSend(com.jaymospowers.combat.Fighting.Dash.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymospowers.combat.Fighting.Dash(fightWay(player)));
+			} else if (!clash && ClientPlayNetworking.canSend(com.jaymospowers.power.chrono.ChronoFlow.Escape.TYPE)) {
 				ClientPlayNetworking.send(new com.jaymospowers.power.chrono.ChronoFlow.Escape());
 			}
 			wanted = false;
@@ -186,11 +188,11 @@ public final class DodgeClient {
 			landingRoll = 0;
 		}
 		if (wanted && clash && landingSoon(player)) {
-			// in combat mode too, a fall about to land is the landing roll's (its air dash stands aside: ClientCombatMixin)
+			// in combat mode too, a fall about to land is the landing roll's (the air dash stands aside)
 			wanted = false;
 			landingRoll = LandingRoll.EARLY_TICKS;
 		}
-		if (wanted && com.jaymospowers.combat.Vent.held(player) && !com.jaymospowers.client.compat.ComboClashClient.stunned()
+		if (wanted && com.jaymospowers.combat.Vent.held(player) && !com.jaymospowers.client.combat.FightingClient.stunned()
 			&& ClientPlayNetworking.canSend(com.jaymospowers.combat.Vent.Ask.TYPE)) {
 			// (Andy, 2026-12-08) flinching from a blow or knocked flat: the dodge is the evasive's vent (combat.Vent;
 			// the server spends a full evasive meter on it, or nothing happens)
@@ -203,8 +205,12 @@ public final class DodgeClient {
 			wanted = false;
 			landingRoll = 0;
 		}
-		if (wanted && (clash && !player.onGround() || com.jaymospowers.client.compat.ComboClashClient.stunned())) {
-			// Combo Clash's: its dash in the air (the air combo's cancel), or stunned, its evasive
+		if (wanted && (clash && !player.onGround() || com.jaymospowers.client.combat.FightingClient.stunned())) {
+			// combat mode's: the air dash (the air combo's cancel), or stunned, the evasive (combat.Fighting), the way the
+			// movement keys say
+			if (ClientPlayNetworking.canSend(com.jaymospowers.combat.Fighting.Dash.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymospowers.combat.Fighting.Dash(fightWay(player)));
+			}
 			wanted = false;
 			landingRoll = 0;
 		}
@@ -495,12 +501,12 @@ public final class DodgeClient {
 	}
 
 	/**
-	 * Andy (2026-11-30): the landing roll in combat mode, where Alt in the air is Combo Clash's air dash. A fall that would hurt
+	 * Andy (2026-11-30): the landing roll in combat mode, where Alt in the air is the fight's air dash. A fall that would hurt
 	 * ({@link #HARD_FALL}), close enough to the ground to roll out of, and no foe of an air combo up beside us: Alt is the roll.
 	 */
 	public static boolean landingSoon(LocalPlayer player) {
 		return !player.onGround() && player.getDeltaMovement().y < 0.0 && player.fallDistance > HARD_FALL && !player.isInWater() && !player.isPassenger()
-			&& !player.getAbilities().flying && !player.isFallFlying() && !com.jaymospowers.client.compat.ComboClashClient.stunned()
+			&& !player.getAbilities().flying && !player.isFallFlying() && !com.jaymospowers.client.combat.FightingClient.stunned()
 			&& com.jaymospowers.client.freerun.moves.AcrobaticsClient.ticksToGround(player) <= LandingRoll.EARLY_TICKS
 			&& player.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(COMBO_NEAR),
 				e -> e != player && Boolean.TRUE.equals(e.getAttached(com.jaymospowers.mortal.AirCombo.STEPPABLE))).isEmpty();
@@ -568,14 +574,26 @@ public final class DodgeClient {
 			rolled = true;
 		}
 		// a swing under way is cut here and now, not when the server's word of it comes back: the dash is drawn clean
-		com.jaymospowers.client.compat.ComboClashClient.cutForDodge(player);
+		com.jaymospowers.client.combat.FightingClient.cutForDodge(player);
 		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 		// a backward dash: Jump soon after it throws the backflip (tickBackflip)
 		backDashAt = !landing && dir.x * facing.x + dir.z * facing.z < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
-		boolean clash = com.jaymospowers.client.compat.ComboClashClient.active();
+		boolean clash = com.jaymospowers.client.combat.FightingClient.active();
 		look = Dodge.look(player, !landing, clash, dir.x * facing.x + dir.z * facing.z);
 		if (ClientPlayNetworking.canSend(Dodge.Start.TYPE)) {
 			ClientPlayNetworking.send(new Dodge.Start((float)dir.x, (float)dir.z, !landing, clash));
 		}
+	}
+
+	/** The way combat mode's dash goes by the movement keys held ({@code Fighting.FRONT} and the rest): sideways first, then back. */
+	private static int fightWay(net.minecraft.client.player.LocalPlayer player) {
+		net.minecraft.world.phys.Vec2 move = player.input.getMoveVector();
+		if (move.x > 0.1F) {
+			return com.jaymospowers.combat.Fighting.LEFT;
+		}
+		if (move.x < -0.1F) {
+			return com.jaymospowers.combat.Fighting.RIGHT;
+		}
+		return move.y < -0.1F ? com.jaymospowers.combat.Fighting.BACK : com.jaymospowers.combat.Fighting.FRONT;
 	}
 }

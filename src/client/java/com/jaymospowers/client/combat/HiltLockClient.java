@@ -1,6 +1,5 @@
 package com.jaymospowers.client.combat;
 
-import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.combat.HiltLock;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -17,9 +16,9 @@ public final class HiltLockClient {
 	}
 
 	public static void init() {
-		ClientPreAttackCallback.EVENT.register(ComboClashClient.BEFORE_CLASH,
+		ClientPreAttackCallback.EVENT.register(FightingClient.BEFORE_CLASH,
 			(minecraft, player, clicks) -> HiltLock.locked(player));
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, HiltLockClient::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, HiltLockClient::tick);
 	}
 
 	private static void tick(Minecraft minecraft) {

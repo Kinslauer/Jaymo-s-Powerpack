@@ -149,6 +149,13 @@ public final class CoreMotionPal {
 				return core(flip, "flip", pose.start(), pose.ticks(), false);
 			}
 		}
+		// combat mode's dashes and the evasive (combat.Fighting: the air dash, the forward dodge, the hop out of a stun;
+		// tools/gen_fight_motions.py), picked as each starts
+		com.jaymospowers.combat.Fighting.Dashed dashed = player.getAttached(com.jaymospowers.combat.Fighting.DASHED);
+		if (dashed != null && now - dashed.start() <= com.jaymospowers.combat.Fighting.dashShown(dashed.way())) {
+			return new Move(JaymosPowers.id(com.jaymospowers.combat.Fighting.dashClip(dashed.way())), "fight_dash", dashed.start(),
+				com.jaymospowers.combat.Fighting.dashShown(dashed.way()), false);
+		}
 		// the acrobatic's dash (Dodge#LOOK_LEGENDS): the Legends Core's evade the way it goes, over the dash as it's drawn
 		Dodge.Rolling dodge = EvadePose.legends(player);
 		if (dodge != null) {

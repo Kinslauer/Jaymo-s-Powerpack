@@ -2,7 +2,7 @@ package com.jaymospowers.power.cryo;
 
 import com.jaymospowers.combat.HitStreak;
 import com.jaymospowers.combat.Stagger;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.wounds.BodyPlan;
@@ -34,7 +34,7 @@ public final class CryoShatter {
 	static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || victim == player
-				|| !Powers.has(player, CryoPower.INSTANCE) || !CryoFlashFreeze.jailed(victim) || !ComboClashCompat.finishing(player)) {
+				|| !Powers.has(player, CryoPower.INSTANCE) || !CryoFlashFreeze.jailed(victim) || !Fighting.finishing(player)) {
 				return;
 			}
 			CryoFlashFreeze.shatterBy(player, victim, damage(player));

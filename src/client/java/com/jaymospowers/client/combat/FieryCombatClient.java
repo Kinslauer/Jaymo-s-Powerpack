@@ -126,7 +126,7 @@ public final class FieryCombatClient {
 				return null;
 			}
 			if (player instanceof net.minecraft.client.player.AbstractClientPlayer avatar) {
-				String motion = com.jaymospowers.client.compat.ComboClashClient.motion(avatar);
+				String motion = com.jaymospowers.client.combat.FightingClient.motion(avatar);
 				if (motion != null && !motion.equals("run") && !motion.equals("jump") && !motion.equals("fall")) {
 					return null;
 				}

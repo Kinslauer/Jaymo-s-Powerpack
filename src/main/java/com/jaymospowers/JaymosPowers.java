@@ -395,8 +395,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.aether.halcyon.HalcyonRegistry.init();
 		// Alex's Caves: its Magnetic Caves in the Aether's magnetic stone (needs the Aether's blocks)
 		com.jaymospowers.compat.AlexsCavesCompat.init();
-		// Combo Clash (shipped unchanged): no M1 strings for someone downed, carried, fainting, tied or crippled
-		com.jaymospowers.compat.ComboClashCompat.init();
+		// our own fight (combat mode, the string, dashes, stuns): no blows for someone downed, carried, fainting, tied or crippled
+		com.jaymospowers.combat.Fighting.init();
 		// (0.19.87) jewellery: the lapidary wheel, the jeweller's bench, forged frames and gem baubles
 		com.jaymospowers.jewellery.Jewellery.init();
 		// (0.17.115) the 26.4 snapshots' ice: Freezing and its potion, ice balls, the Frostbite, icicles and the ice blocks
@@ -466,7 +466,7 @@ public class JaymosPowers implements ModInitializer {
 			"boxing.PressurePoints", "core.FreefallDive", "mortal.AirCombo", "core.wounds.LastHold", "mutation.ConjoinedTwins", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
 			"implant.ImplantMoves", "core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn",
 			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.TailHold", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.Vaporize", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.Meditate", "core.within.Within", "core.within.WithinEditor", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.WoundHold", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.finisher.Finishers", "core.finisher.ExecutionPicks", "core.finisher.ExecutionLock", "core.finisher.Prompts", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "combat.CombatStance", "combat.GuardStances", "combat.HeavyHold", "combat.Tempo", "combat.Flourish", "combat.Stagger", "combat.Bash", "combat.Seize", "combat.Guard", "combat.FieryCombat", "combat.Grounded", "combat.Vulnerable", "combat.BeastMoments", "combat.Grip", "combat.StringPicks", "combat.strings.Footings", "combat.tail.TailMoves", "combat.tail.TailStrike", "combat.PassiveBlocks", "combat.ReflexBlock", "combat.HitStreak", "combat.Armed", "combat.BladeStyle", "armory.Twinblade", "armory.TwinBatons",
-			"combat.StanceAbility",
+			"combat.StanceAbility", "combat.Fighting",
 			"combat.Learning",
 			"combat.SeenFighting",
 			"core.within.WithinDummies", "core.within.WithinFoes",

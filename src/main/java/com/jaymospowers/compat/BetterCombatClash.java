@@ -1,5 +1,6 @@
 package com.jaymospowers.compat;
 
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.JaymosPowers;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
@@ -16,13 +17,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Better Combat's weapon swings in Combo Clash's 4-hit string (Andy, 2026-11-29). With a weapon Better Combat knows in
+ * Better Combat's weapon swings in the 4-hit string (Andy, 2026-11-29). With a weapon Better Combat knows in
  * hand (and none of our own weapon sets taking it first: the katana forms, Sword Technique), each blow of the string is
  * one of that weapon's own Better Combat attacks, drawn by Better Combat in first and third person: the first three step
  * through its attacks (all but the finisher, when it has more than one), and the fourth is the finisher, its heaviest: its
  * last attack, or for one of our combos with attacks added after it, the one before those ({@code Bc#finisher}). Each swing
- * peaks as Combo Clash's blow lands, and the one it's aimed at is warned as for any swing ({@code IncomingBlows}). The
- * attack's damage share applies to Combo Clash's damage. A work tool swings this way only while locked on, as it does
+ * peaks as the string's blow lands, and the one it's aimed at is warned as for any swing ({@code IncomingBlows}). The
+ * attack's damage share applies to the string's damage. A work tool swings this way only while locked on, as it does
  * Better Combat's own way ({@code RegionSwings#tool}).
  * <p>
  * Better Combat's clients play its swing packet for everyone but the swinger themselves (who plays their own swing as
@@ -56,16 +57,16 @@ public final class BetterCombatClash {
 		public int swing(ServerPlayer player, Blow blow) {
 			ItemStack held = player.getMainHandItem();
 			if (held.isEmpty() || com.jaymospowers.combat.RegionSwings.tool(held) && !com.jaymospowers.combat.RegionSwings.lockedOn(player)) {
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
 			Double share = Bc.swing(player, held, blow);
 			if (share == null) {
 				SHARE.remove(player.getUUID());
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
 			// (Hellish Quart picks) the manner fought in lands harder or lighter (combat.Manners)
 			SHARE.put(player.getUUID(), share * com.jaymospowers.combat.Manners.damage(player));
-			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
 		@Override
@@ -126,8 +127,8 @@ public final class BetterCombatClash {
 			: extras == FIERY_GAUNTLET ? "fiery_gauntlet" : "";
 	}
 
-	/** Only with Better Combat loaded ({@code ComboClashCompat}). */
-	static void init() {
+	/** Only with Better Combat loaded ({@code Fighting}). */
+	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Swing.TYPE, Swing.CODEC);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SHARE.remove(handler.player.getUUID()));
 	}
@@ -280,7 +281,7 @@ public final class BetterCombatClash {
 				return (double) (technique.equals("fiery_offhand_cut") ? share * com.jaymospowers.combat.DualWield.offShare(player) : share);
 			}
 			// (Hellish Quart picks) the foe inside arm's length: a knee, an elbow, a pommel strike in turn (com.jaymospowers.combat.CloseBlows)
-			com.jaymospowers.combat.CloseBlows.Move close = com.jaymospowers.combat.CloseBlows.take(player, ComboClashCompat.blowNumber(player),
+			com.jaymospowers.combat.CloseBlows.Move close = com.jaymospowers.combat.CloseBlows.take(player, Fighting.blowNumber(player),
 				blow.fourth(), blow.outOfDash());
 			if (close != null) {
 				int impact = Math.max(1, blow.impact());
@@ -322,10 +323,10 @@ public final class BetterCombatClash {
 			net.bettercombat.api.WeaponAttributes.Attack attack;
 			// (Weapon Forms: the attack picked for this place of the string, com.jaymospowers.combat.StringPicks)
 			java.util.List<Fiery> extras = fiery(held);
-			Integer picked = com.jaymospowers.combat.StringPicks.picked(player, held, ComboClashCompat.blowNumber(player), blow.fourth(),
+			Integer picked = com.jaymospowers.combat.StringPicks.picked(player, held, Fighting.blowNumber(player), blow.fourth(),
 				attacks.length + extras.size());
 			if (picked != null && picked >= attacks.length) {
-				// one of Fiery's swings, at its own pace: its blow comes through as Combo Clash's lands
+				// one of Fiery's swings, at its own pace: its blow comes through as the string's lands
 				Fiery extra = extras.get(picked - attacks.length);
 				int impact = Math.max(1, blow.impact());
 				com.jaymospowers.combat.Learning.swung(player, JaymosPowers.MOD_ID + ":" + extra.clip(), blow.fourth(), impact, extra.peak());

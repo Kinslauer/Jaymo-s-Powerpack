@@ -21,6 +21,7 @@ test is a no). `--redo` remakes that voice's existing clips too (one narrator vo
     python google_voices.py --keys=story.jaymoskingdoms.faith.   # only lines whose key starts with this
     python google_voices.py --villagers        # MCA villagers' spoken words, one Google voice per villager
     python google_voices.py --rig              # the Rig's Mind, one Google voice per personality
+    python google_voices.py --tock             # Tock, the Mad Tinkerer's nanite AI, in its own voice
 
 Free each month: 1 million characters on Chirp 3 HD voices, 4 million on WaveNet (all the narrator's lines are ~30,000).
 """
@@ -74,6 +75,12 @@ VILLAGER_LINES = {
 # The Rig's Mind: one voice per personality (RigVoice). Lines with a number or a name in them (%s) stay text.
 RIG = {"loyal": "en-US-Chirp3-HD-Fenrir", "dry": "en-US-Chirp3-HD-Algieba", "grim": "en-US-Chirp3-HD-Orus"}
 RIG_PREFIX = "rig.jaymospowers.mind."
+# Tock (TockMind): one voice, a British one, set apart from the Mind's American three. Its host's lines (tock.jaymosnanites.*
+# with no %s; the bench scenes it plays with the Mad Tinkerer stay text, as his side has no voice) and its waking line.
+TOCK = "en-GB-Chirp3-HD-Schedar"
+TOCK_PREFIX = "tock.jaymosnanites."
+TOCK_SKIP = ("scene.", "road.", "echo.", "prefix", "name", "teach.title")
+TOCK_EXTRA = {"message.jaymosnanites.tock.wake": "wake"}
 
 
 def synthesize(key, voice, text):
@@ -203,6 +210,44 @@ def rig(key, redo):
     save_sounds(mv.POWERS, entries)
 
 
+def tock_lines(powers):
+    """Tock's voiced lines: (line, text without its quotes and "Tock: ")."""
+    out = []
+    for k in sorted(powers):
+        text = powers[k]
+        if k in TOCK_EXTRA:
+            line = TOCK_EXTRA[k]
+        elif k.startswith(TOCK_PREFIX) and not k[len(TOCK_PREFIX):].startswith(TOCK_SKIP):
+            line = k[len(TOCK_PREFIX):]
+        else:
+            continue
+        if "%" in text:
+            continue
+        text = text.split(": ", 1)[1] if text.startswith("Tock: ") else text
+        out.append((line, text.replace('"', "").strip()))
+    return out
+
+
+def tock(key, redo):
+    """Tock's lines in its voice: Powers' sounds/voice/tock/<line, . as _>.ogg, listed as voice.tock.<line> (RigVoice)."""
+    _, powers = mv.load_lang()
+    done, entries = made(), {}
+    for line, text in tock_lines(powers):
+        file = f"voice/tock/{line.replace('.', '_')}"
+        path = os.path.join(mv.POWERS, "sounds", file + ".ogg")
+        if redo or not os.path.exists(path):
+            if key is None:
+                print("  would make", file, "|", text)
+            else:
+                write_ogg(path, *synthesize(key, TOCK, text))
+                done[f"voice.tock.{line}"] = TOCK
+                print("wrote", path)
+        entries[f"voice.tock.{line}"] = [file]
+    if key is not None:
+        remember(done)
+        save_sounds(mv.POWERS, entries)
+
+
 def main():
     args = sys.argv[1:]
     opt = {a.split("=", 1)[0]: a.split("=", 1)[1] for a in args if a.startswith("--") and "=" in a}
@@ -212,13 +257,18 @@ def main():
             sys.exit(f"Set {KEY_ENV} first.")
         audition(key)
         return
-    if "--villagers" in args or "--rig" in args:
+    if "--tock" in args and "--dry-run" in args:
+        tock(None, "--redo" in args)
+        return
+    if "--villagers" in args or "--rig" in args or "--tock" in args:
         if not key:
             sys.exit(f"Set {KEY_ENV} first.")
         if "--villagers" in args:
             villagers(key, "--redo" in args)
         if "--rig" in args:
             rig(key, "--redo" in args)
+        if "--tock" in args:
+            tock(key, "--redo" in args)
         return
     lang, powers = mv.load_lang()
     all_lines = mv.lines(lang, powers)

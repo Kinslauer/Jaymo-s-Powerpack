@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -136,7 +136,7 @@ public final class LockOnClient {
 	 * Andy (2026-12-08, busy-fighting picks): "Combat key lowers your guard". Locked on one of the people who is fighting
 	 * you, turning combat mode off (its key, or the ] wheel's slot) lowers your guard to them: the lock is the social one
 	 * again, so the hails wheel shows (Kingdoms offers only Stand down, Apologise and an offer then). By entity id, -1 for
-	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code ComboClashClient}).
+	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code FightingClient}).
 	 */
 	public static int guardDown = -1;
 	/** The social lock's dot outline for the one locked (Kingdoms: by how tense they are with you), 0 for the plain one. */
@@ -193,7 +193,7 @@ public final class LockOnClient {
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymospowers:interact_fighting",
 			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e.getId() == heldId());
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymospowers:interact_combat_mode",
-			(java.util.function.BooleanSupplier) ComboClashClient::active);
+			(java.util.function.BooleanSupplier) FightingClient::active);
 		ClientTickEvents.START_CLIENT_TICK.register(LockOnClient::input);
 		ClientTickEvents.END_CLIENT_TICK.register(LockOnClient::ease);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("lock_on_marker"), LockOnClient::marker);
@@ -227,7 +227,7 @@ public final class LockOnClient {
 	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
 	 */
 	public static void lockOnto(LivingEntity living) {
-		if (ComboClashClient.off() || !living.isAlive()) {
+		if (FightingClient.off() || !living.isAlive()) {
 			return;
 		}
 		lock(living);
@@ -252,9 +252,9 @@ public final class LockOnClient {
 		return target(Minecraft.getInstance());
 	}
 
-	/** Whether the lock held is the social one: out of combat mode (only with Combo Clash; without it every lock is a fight's). */
+	/** Whether the lock held is the social one: out of combat mode. */
 	public static boolean soft() {
-		return locked >= 0 && ComboClashClient.off();
+		return locked >= 0 && FightingClient.off();
 	}
 
 	/** The id of the one held by the social lock, or -1 (Kingdoms reads it). */
@@ -268,8 +268,8 @@ public final class LockOnClient {
 	}
 
 	/**
-	 * Whether the lock is on someone it takes a fight to face: a monster, or anyone set on a fight just now. Combo Clash's
-	 * combat mode goes on for it ({@code ComboClashClient}).
+	 * Whether the lock is on someone it takes a fight to face: a monster, or anyone set on a fight just now. Combat
+	 * mode goes on for it ({@code FightingClient}).
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());

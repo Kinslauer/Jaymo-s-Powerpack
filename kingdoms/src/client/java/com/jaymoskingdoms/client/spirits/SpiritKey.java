@@ -39,7 +39,7 @@ public final class SpiritKey {
 	 * when it's reached); this many to send the spirit away (b4: a second and a half, longer than before).
 	 */
 	static final int STANCE_TICKS = 10, DISMISS_TICKS = 30;
-	/** The empty hand's jab and coated swings go before Jaymo's Powers' own left clicks (its fists, Combo Clash). */
+	/** The empty hand's jab and coated swings go before Jaymo's Powers' own left clicks (its fists, the string). */
 	static final net.minecraft.resources.Identifier JAB_PHASE = JaymosKingdoms.id("spirit_jab");
 	static final net.minecraft.resources.Identifier POWERS_FIRST = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "before_combo_clash");
 	/**

@@ -947,6 +947,18 @@ public final class Guard {
 		PARRIED.invoker().parried(player, attacker, perfect);
 	}
 
+	/**
+	 * Raised bare fists beaten down for want of feathers ({@code BareGuard}): the same short stagger as a broken weapon guard,
+	 * with nothing in hand to disable.
+	 */
+	public static void breakBare(ServerPlayer player) {
+		stagger(player, BREAK_STAGGER);
+		Vulnerable.down(player, BREAK_STAGGER);
+		FieryCombat.event(player, "stunned", BREAK_STAGGER);
+		PassiveBlocks.broken(player, Math.round(BREAK_SECONDS * 20.0F));
+		player.level().sendParticles(ParticleTypes.CRIT, player.getX(), player.getEyeY() - 0.3, player.getZ(), 8, 0.3, 0.2, 0.3, 0.2);
+	}
+
 	private static void guardBreak(ServerPlayer player, ItemStack guard) {
 		BlocksAttacks blocks = guard.get(DataComponents.BLOCKS_ATTACKS);
 		if (blocks != null) {

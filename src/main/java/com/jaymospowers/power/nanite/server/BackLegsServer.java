@@ -382,6 +382,7 @@ public final class BackLegsServer {
 		final int count = BackLegs.count(player);
 		legs.strikes.add(new long[] {now + BackLegs.STRIKE_AFTER - sooner, target.getId(), legs.nextLeg++ % count});
 		legs.strikes.add(new long[] {now + BackLegs.SECOND_AFTER - sooner, target.getId(), legs.nextLeg++ % count});
+		com.jaymospowers.power.nanite.tock.TockMind.guidingLegs(player);
 	}
 
 	private static void strikes(final ServerPlayer player, final Legs legs, final long now) {

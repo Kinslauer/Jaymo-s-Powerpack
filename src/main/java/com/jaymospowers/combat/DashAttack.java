@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Dash attacks (stylish combat patch 3, docs/StylishCombat-Plan.md): a blow thrown straight out of a forward dash (Combo
- * Clash's lunge, {@code ComboClashCompat#lunge}: attack within a moment of an Alt dash, on the ground) carries you into the
+ * Clash's lunge, {@code Fighting#lunge}: attack within a moment of an Alt dash, on the ground) carries you into the
  * foe in front, by the weapon's kind ({@link WeaponKind}):
  * <ul>
  * <li><b>Thrust</b> (daggers, rapiers, spears, polearms): the longest carry, stopping just short of the foe; a spear or
@@ -125,7 +125,7 @@ public final class DashAttack {
 	}
 
 	/**
-	 * Whether {@code player}'s next blow carries on an Ebb thrust chain (asked once per blow, as Combo Clash starts it): it
+	 * Whether {@code player}'s next blow carries on an Ebb thrust chain (asked once per blow, as the string starts it): it
 	 * then counts as thrown out of a dash.
 	 */
 	public static boolean chained(ServerPlayer player) {
@@ -139,7 +139,7 @@ public final class DashAttack {
 		return CARRIES.containsKey(player.getUUID());
 	}
 
-	/** Combo Clash started a lunge on {@code player} (a blow out of a forward dash): carry them into it. */
+	/** The string started a lunge on {@code player} (a blow out of a forward dash): carry them into it. */
 	public static void lunge(ServerPlayer player) {
 		if (!(player.level() instanceof ServerLevel level) || !player.isAlive()) {
 			return;

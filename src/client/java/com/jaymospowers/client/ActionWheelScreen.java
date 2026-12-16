@@ -3,7 +3,7 @@ package com.jaymospowers.client;
 import com.jaymospowers.alchemy.hunter.Draught;
 import com.jaymospowers.alchemy.hunter.QuickDraughts;
 import com.jaymospowers.api.Power;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.client.power.arsenal.ArsenalPlacesScreen;
 import com.jaymospowers.client.power.zfighter.ZFighterScouterModesClient;
 import com.jaymospowers.core.Emotes;
@@ -405,7 +405,7 @@ public final class ActionWheelScreen extends Screen {
 			case FOLD_ARMS -> FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_HAS) instanceof java.util.function.Predicate<?> has
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
-			case COMBAT -> ComboClashClient.present();
+			case COMBAT -> FightingClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case STANCES -> com.jaymospowers.client.combat.StringsStylesScreen.available(player);
 			case TOOLBELT -> player instanceof net.minecraft.client.player.LocalPlayer;
@@ -716,7 +716,7 @@ public final class ActionWheelScreen extends Screen {
 			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what,
 				MeditateClient.sitKey().getTranslatedKeyMessage());
 		}
-		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
+		String desc = slot == COMBAT && FightingClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
 			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
@@ -1152,7 +1152,7 @@ public final class ActionWheelScreen extends Screen {
 		}
 		switch (slot) {
 			// (Andy, 2026-12-07) combat mode on and off, off Tab
-			case COMBAT -> ComboClashClient.toggle();
+			case COMBAT -> FightingClient.toggle();
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
 			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them

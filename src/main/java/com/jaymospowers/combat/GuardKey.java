@@ -32,7 +32,7 @@ import net.minecraft.world.item.ItemUseAnimation;
  * Right click still does everything else a blocking item does on it (a warhammer's smash, Sora's Dagger's Flurry, a
  * knife's sneaking throw, a lance's couch, the off hand's turn). A guard that comes up any other way than from F (an
  * item's own use putting it up while its move cools down, say) is let down again on both sides ({@link #held}).
- * In Combo Clash's combat mode F is its block only when nothing in hand blocks; a shield or a guarding weapon is always
+ * In combat mode F is its block only when nothing in hand blocks; a shield or a guarding weapon is always
  * ours ({@link #guards}), with the shield bang, bash and shield moves on a shield.
  */
 public final class GuardKey {
@@ -104,8 +104,8 @@ public final class GuardKey {
 
 	/**
 	 * Whether F raises anything in {@code player}'s hands ({@link #guardHand}), a shield or a weapon. Andy (2026-11-29):
-	 * "blocking doesnt seem to adapt to what is held", so in Combo Clash's mode too F raises what's held; its own block is
-	 * left to hands with nothing that blocks.
+	 * "blocking doesnt seem to adapt to what is held", so in combat mode too F raises what's held; bare hands' block
+	 * ({@code BareGuard}) is left to hands with nothing that blocks.
 	 */
 	public static boolean guards(Player player) {
 		return guardHand(player) != null;

@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * here is applied to the field of view the camera's projection is built from ({@code ZoomFovMixin}): it eases in over {@link #EASE_TICKS} to
  * {@link #ZOOM} times and out again the same way, and the mouse turns slower by the same amount while it's on
  * ({@code ZoomMouseMixin}), as OK Zoomer's did. OK Zoomer's own key (unbound by {@code KeyConflicts}) is left alone.
- * Combo Clash's dash, on the same Left Alt, stays still for the zoom ({@link #ownsAlt}).
+ * the fight's dash, on the same Left Alt, stays still for the zoom ({@link #ownsAlt}).
  * <p>Andy, 2026-12-01: "can you make the spyglass a bauble? that way when you zoom you get the spyglass instead?" A
  * spyglass worn as a bauble (amulet or charm slot) turns the zoom into the spyglass's own view ({@link #spyglass}): the
  * spyglass's {@link #SPYGLASS_ZOOM} times, quick to come up, its sounds, and the game's own spyglass overlay, hidden
@@ -86,7 +86,7 @@ public final class SneakZoom {
 
 	/**
 	 * Alt is the zoom's just now, not a dash or a roll: Sneak is held with it, a fishing line is out, or the view is zoomed
-	 * in already ({@link #zoomed}) (Combo Clash's dash, on the same key, holds off then; {@code ClientCombatMixin}).
+	 * in already ({@link #zoomed}) (the fight's dash, on the same key, holds off then; {@code ClientCombatMixin}).
 	 */
 	public static boolean ownsAlt() {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -97,7 +97,7 @@ public final class SneakZoom {
 	/**
 	 * (Andy, 2026-12-01: "dash should not fire when zoomed") Any zoom is on, or still easing out: our Shift + Alt zoom, a
 	 * spyglass to the eye, a gun aimed down its sights or scope (TaCZ), the scouter's scan lens, or OK Zoomer's or Camera
-	 * Utils' zoom on (OK Zoomer's toggle too). No dash, roll or dive comes of Alt then ({@code DodgeClient}, and Combo Clash's dash through
+	 * Utils' zoom on (OK Zoomer's toggle too). No dash, roll or dive comes of Alt then ({@code DodgeClient}, and the fight's dash through
 	 * {@link #ownsAlt}).
 	 */
 	public static boolean zoomed(LocalPlayer player) {

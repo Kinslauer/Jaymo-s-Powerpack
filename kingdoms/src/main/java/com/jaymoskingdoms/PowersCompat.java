@@ -7400,7 +7400,7 @@ public final class PowersCompat {
 				java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class));
 			reflexBlock = lookup.findStatic(Class.forName("com.jaymospowers.combat.ReflexBlock"), "show",
 				java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, boolean.class));
-			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.compat.ComboClashCompat"), "landingOn",
+			clashLanding = lookup.findStatic(Class.forName("com.jaymospowers.combat.Fighting"), "landingOn",
 				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no poise to share (older Powers?)", e);
@@ -7459,7 +7459,7 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Whether a Combo Clash blow is landing on {@code entity} right now (Powers' hidden poise decides its flinch). */
+	/** Whether a blow of the string is landing on {@code entity} right now (Powers' hidden poise decides its flinch). */
 	public static boolean clashLanding(LivingEntity entity) {
 		lookForCuts();
 		if (clashLanding == null) {

@@ -4781,5 +4781,208 @@
 				"name": "jaymospowers:kiai/breath"
 			}
 		]
+	},
+	"voice.tock.wake": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/wake"
+			}
+		]
+	},
+	"voice.tock.bench.build": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/bench_build"
+			}
+		]
+	},
+	"voice.tock.bench.study": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/bench_study"
+			}
+		]
+	},
+	"voice.tock.caught": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/caught"
+			}
+		]
+	},
+	"voice.tock.energy.ate": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/energy_ate"
+			}
+		]
+	},
+	"voice.tock.energy.low": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/energy_low"
+			}
+		]
+	},
+	"voice.tock.energy.out": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/energy_out"
+			}
+		]
+	},
+	"voice.tock.hint.bars": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/hint_bars"
+			}
+		]
+	},
+	"voice.tock.hint.drop": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/hint_drop"
+			}
+		]
+	},
+	"voice.tock.hint.gap": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/hint_gap"
+			}
+		]
+	},
+	"voice.tock.hint.wall": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/hint_wall"
+			}
+		]
+	},
+	"voice.tock.legs.guide": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/legs_guide"
+			}
+		]
+	},
+	"voice.tock.level.2": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/level_2"
+			}
+		]
+	},
+	"voice.tock.level.3": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/level_3"
+			}
+		]
+	},
+	"voice.tock.level.4": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/level_4"
+			}
+		]
+	},
+	"voice.tock.meet_rig": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/meet_rig"
+			}
+		]
+	},
+	"voice.tock.talk.all_out": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/talk_all_out"
+			}
+		]
+	},
+	"voice.tock.talk.bridge": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/talk_bridge"
+			}
+		]
+	},
+	"voice.tock.talk.scan": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/talk_scan"
+			}
+		]
+	},
+	"voice.tock.talk.stand_down": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/talk_stand_down"
+			}
+		]
+	},
+	"voice.tock.talk.suit": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/talk_suit"
+			}
+		]
+	},
+	"voice.tock.talk.unknown": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/talk_unknown"
+			}
+		]
+	},
+	"voice.tock.teach": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/teach"
+			}
+		]
+	},
+	"voice.tock.warn.behind": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/warn_behind"
+			}
+		]
+	},
+	"voice.tock.warn.explosion": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/warn_explosion"
+			}
+		]
+	},
+	"voice.tock.warn.lava": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/warn_lava"
+			}
+		]
+	},
+	"voice.tock.warn.low_health": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/warn_low_health"
+			}
+		]
+	},
+	"voice.tock.warn.projectile": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/warn_projectile"
+			}
+		]
+	},
+	"voice.tock.warn.void": {
+		"sounds": [
+			{
+				"name": "jaymospowers:voice/tock/warn_void"
+			}
+		]
 	}
 }

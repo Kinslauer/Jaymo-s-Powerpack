@@ -67,10 +67,10 @@ public final class ChronoFlowClient {
 
 	static void init() {
 		// stunned by a Chrono: the attack key does nothing (the server holds it to that)
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH,
+		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH,
 			(minecraft, player, clicks) -> ChronoFlow.stunned(player));
 		// (the takedown and the blink are on the skill bar only: Shift + attack is the launcher, combat/Takedowns)
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> clicks > 0 && ChronoFlow.on(player)
+		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> clicks > 0 && ChronoFlow.on(player)
 			&& strike(minecraft, player));
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			view(minecraft);
@@ -178,21 +178,21 @@ public final class ChronoFlowClient {
 	}
 
 	/**
-	 * Andy (2026-11-28): Combo Clash's combat mode is "what chrono drops into when he uses time flow". With it on, a
-	 * foe within this reach (blocks, along the ground) takes Combo Clash's string; one further off, the flow carries you
+	 * Andy (2026-11-28): combat mode is "what chrono drops into when he uses time flow". With it on, a
+	 * foe within this reach (blocks, along the ground) takes the string; one further off, the flow carries you
 	 * to it for its blow as ever.
 	 */
 	static final double CLASH_REACH = 3.0;
 
 	/**
 	 * Whether the attack key is Time Flow's own just now (both its click and its hold): a blow, counter or barrage still
-	 * playing, or a foe past {@link #CLASH_REACH} to carry you to. Combo Clash's string stands aside for it ({@code ComboClashClient}).
+	 * playing, or a foe past {@link #CLASH_REACH} to carry you to. the string stands aside for it ({@code FightingClient}).
 	 */
 	public static boolean ownsAttack(LocalPlayer player) {
 		if (!ChronoFlow.on(player) || player.isShiftKeyDown()) {
 			return false;
 		}
-		if (player.level().getGameTime() < busyUntil || counter != null || barrage != null || !com.jaymospowers.client.compat.ComboClashClient.active()) {
+		if (player.level().getGameTime() < busyUntil || counter != null || barrage != null || !com.jaymospowers.client.combat.FightingClient.active()) {
 			return true;
 		}
 		LivingEntity target = pick(player);
@@ -302,8 +302,8 @@ public final class ChronoFlowClient {
 		}
 		Vec3 to = target.position().subtract(player.position());
 		double distance = to.horizontalDistance();
-		if (distance <= CLASH_REACH && com.jaymospowers.client.compat.ComboClashClient.active()) {
-			// close in, in Combo Clash's combat mode: the blow is its string's
+		if (distance <= CLASH_REACH && com.jaymospowers.client.combat.FightingClient.active()) {
+			// close in, in combat mode: the blow is its string's
 			return false;
 		}
 		int style = ChronoFlow.styleFor(distance, closeBlows);

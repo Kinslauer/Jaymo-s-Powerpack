@@ -14,7 +14,7 @@
     "spoil"
    ],
    "id": "Combo Clash held blow",
-   "source": "src/main/java/com/jaymospowers/compat/ComboClashCompat.java",
+   "source": "src/main/java/com/jaymospowers/compat/Fighting.java",
    "own": [
     "stagger",
     "spoil"

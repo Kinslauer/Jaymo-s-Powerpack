@@ -1,7 +1,7 @@
 {
  "title": "Power move sets in the string",
  "kind": "melee",
- "about": "Each takes the string ahead of weapons when its condition holds (ComboClashCompat.addSets order: Ape, Blood, Chrono, Web, Spring blades, Boxing, Z Fighter, Katana, Sword Technique, Bayonet, Better Combat). Not pickable on the Strings page today.",
+ "about": "Each takes the string ahead of weapons when its condition holds (Fighting.addSets order: Ape, Blood, Chrono, Web, Spring blades, Boxing, Z Fighter, Katana, Sword Technique, Bayonet, Better Combat). Not pickable on the Strings page today.",
  "moves": [
   {
    "name": "Great Ape arm swipe (left/right in turn)",

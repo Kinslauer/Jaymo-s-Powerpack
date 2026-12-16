@@ -26,7 +26,7 @@ public final class JadeOnHails implements IWailaPlugin {
 	private static @Nullable Accessor<?> panelFor(IWailaClientRegistration registration, @Nullable Accessor<?> accessor) {
 		LivingEntity seen = accessor instanceof EntityAccessor entity && entity.getEntity() instanceof LivingEntity living
 			&& living.isAlive() ? living : null;
-		LivingEntity hailed = ComboClashClient.active() ? null : hailed();
+		LivingEntity hailed = com.jaymospowers.client.combat.FightingClient.active() ? null : hailed();
 		if (hailed != null) {
 			if (seen == hailed) {
 				return accessor;

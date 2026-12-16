@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * Andy (2026-11-29): "frostborn's starter beam should instead be the heritage unlock, and even when unlocked it should work
  * into combos, not it's own left click ability anymore". So Blood Awakening unlocks it ({@code TreeLocks#bloodMove}) and it
- * only goes off as a blow of Combo Clash's string ({@code compat.BloodClash}): a short burst as the blow lands, a longer one
+ * only goes off as a blow of the string ({@code compat.BloodClash}): a short burst as the blow lands, a longer one
  * for a held blow. The left hold is the ice prison alone.
  * <p>
  * (0.21.30) Andy: vampires "should also get an eye laser that blasts for a second but otherwise functions exactly like
@@ -430,7 +430,7 @@ public final class FrostBeam {
 		level.playSound(null, end.x, end.y, end.z, gaze ? SoundEvents.PLAYER_HURT_ON_FIRE : SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 0.8F, 1.4F);
 		level.sendParticles(gaze ? GAZE_DUST : ParticleTypes.SNOWFLAKE, end.x, end.y, end.z, 12, 0.15, 0.15, 0.15, 0.05);
 		if (!gaze) {
-			// it's a blow of a string: the blow before it doesn't shield them from it (as Combo Clash's own blows do)
+			// it's a blow of a string: the blow before it doesn't shield them from it (as the string's own blows do)
 			target.setInvulnerableTime(0);
 			target.damageCooldownTime = 0;
 		}

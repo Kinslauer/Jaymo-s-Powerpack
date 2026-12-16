@@ -1,7 +1,7 @@
 package com.jaymospowers.power.chrono;
 
 import com.jaymospowers.compat.ClashMoveSet;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
 import java.util.HashMap;
@@ -23,18 +23,18 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Chrono's overclocked flurry ({@link ChronoFlurry}) in Combo Clash's 4-hit string (Andy, 2026-11-29). Overclocked, with
+ * Chrono's overclocked flurry ({@link ChronoFlurry}) in the 4-hit string (Andy, 2026-11-29). Overclocked, with
  * fists (an empty hand or fist gear) and not in Time Flow, each blow of the string is a flurry blow: the first three
  * quick jabs from alternating fists, the fourth the uppercut, which throws the foe limp when it's held. A jab pins its foe where it stands
- * (Combo Clash's own little shove is mostly taken back), and while time is slowed it poses and disarms as the flurry's
- * own blows do ({@link ChronoBlitz}). Combo Clash keeps the timing, reach and damage, and its soft finisher throw.
+ * (the string's own little shove is mostly taken back), and while time is slowed it poses and disarms as the flurry's
+ * own blows do ({@link ChronoBlitz}). the string keeps the timing, reach and damage, and its soft finisher throw.
  * <p>
  * A held blow (red) is the flurry let loose: through its longer wind-up the fists rain in, a jab every
  * {@link ChronoFlurry#JAB_EVERY} ticks at the flurry's own damage, before the blow itself lands. The held flurry of its
  * own (the attack held while overclocked) stands aside in combat mode ({@code ChronoFlurryClient}): the string is it.
  */
 public final class ChronoClash {
-	/** A jab keeps this much of the shove Combo Clash gives its foe (the flurry pins them). */
+	/** A jab keeps this much of the shove the string gives its foe (the flurry pins them). */
 	static final double PIN = 0.2;
 
 	private static final class State {
@@ -53,7 +53,7 @@ public final class ChronoClash {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			if (!able(player)) {
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
 			State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
 			ServerLevel level = player.level();
@@ -73,7 +73,7 @@ public final class ChronoClash {
 					.add(across.lengthSqr() < 1.0E-6 ? Vec3.ZERO : across.normalize().scale(0.2 * state.side));
 				MagicFx.stroke(level, fist, fist.add(look.scale(0.6)), 0.25F, ChronoFlurry.STROKE_COLOR);
 			}
-			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
 		@Override
@@ -113,7 +113,7 @@ public final class ChronoClash {
 				ChronoBlitz.struck(player, target, false);
 			}
 			if (state.fourth) {
-				if (ComboClashCompat.held(player)) {
+				if (Fighting.held(player)) {
 					// (Andy, 2026-11-29: the 4th blow throws no one, heavies do) thrown limp only by a held uppercut
 					ChronoFlow.reel(target, ChronoFlow.FLUNG, 0);
 				}
@@ -125,7 +125,7 @@ public final class ChronoClash {
 				return;
 			}
 			// held in the moment: the jabs pin them where they stand
-			ComboClashCompat.knock(target, v -> new Vec3(v.x * PIN, Math.min(v.y, 0.1), v.z * PIN));
+			Fighting.knock(target, v -> new Vec3(v.x * PIN, Math.min(v.y, 0.1), v.z * PIN));
 			ChronoFx.particles(level, player, ParticleTypes.CRIT, at.x, at.y, at.z, 2, 0.2, 0.25, 0.2, 0.2);
 			com.jaymospowers.core.Shakes.send(player, ChronoFlurry.SHAKE);
 		}
@@ -157,7 +157,7 @@ public final class ChronoClash {
 				continue;
 			}
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			if (player == null || !able(player) || !ComboClashCompat.ownedBy(player, SET)) {
+			if (player == null || !able(player) || !Fighting.ownedBy(player, SET)) {
 				state.jabsUntil = -1;
 				continue;
 			}

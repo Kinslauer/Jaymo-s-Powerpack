@@ -64,7 +64,7 @@ public final class CryoSlideKick {
 		CryoPower.cooldown(player, CryoState.SHARDS, COOLDOWN);
 		LIVE.put(player.getUUID(), new Live(foe.getId(), level.getGameTime() + MOST_TICKS));
 		CryoMoves.begin(player, CryoMoves.KICK);
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		// the lane freezes out to the foe at once
 		Vec3 from = player.position();
 		Vec3 to = foe.position();
