@@ -336,7 +336,7 @@ public final class AttackTells {
 				&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
 			if (!heavy) {
 				glint(level, lineAt(mob, line), false, windup, mob);
-				shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob);
+				shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob, living);
 			}
 			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
 				feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
@@ -472,18 +472,19 @@ public final class AttackTells {
 	/**
 	 * The line's shape beside the star at {@code at}: {@link #SHAPE_MOTES} motes that gather into a straight line (the
 	 * middle), an up arrow (high) or a down arrow (low), solid for the last {@link #SHAPE_SOLID} ticks of a {@code windup}
-	 * of this many ticks (one no longer than that comes solid). Riding {@code owner}, sent to each player in range.
+	 * of this many ticks (one no longer than that comes solid). Riding {@code owner}. Andy (2026-12-16): "the attack
+	 * indicator chevrons should only show for the enemies attacking you, i shouldnt be able to see it on anyone in the
+	 * distance": only the player the blow is at ({@code target}) is sent it; a blow at anyone else shows only its star.
 	 */
-	private static void shape(ServerLevel level, Vec3 at, int line, int color, int windup, @Nullable LivingEntity owner) {
+	private static void shape(ServerLevel level, Vec3 at, int line, int color, int windup, @Nullable LivingEntity owner,
+		@Nullable LivingEntity target) {
+		if (!(target instanceof ServerPlayer player) || player.level() != level || player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
+			return;
+		}
 		int follow = owner == null ? -1 : owner.getId();
 		int solid = Math.min(SHAPE_SOLID, windup);
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
-				continue;
-			}
-			for (int i = 0; i < SHAPE_MOTES; i++) {
-				level.sendParticles(player, new Shape(color, line, i, windup, solid, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			}
+		for (int i = 0; i < SHAPE_MOTES; i++) {
+			level.sendParticles(player, new Shape(color, line, i, windup, solid, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 
@@ -592,7 +593,7 @@ public final class AttackTells {
 				if (pending.target() instanceof net.minecraft.world.entity.player.Player) {
 					Vec3 at = lineAt(mob, pending.line());
 					glint(level, at, true, left, mob);
-					shape(level, at, pending.line(), HEAVY_TELL_COLOR, left, mob);
+					shape(level, at, pending.line(), HEAVY_TELL_COLOR, left, mob, pending.target());
 				} else {
 					tell(level, mob, true, left);
 				}
@@ -607,7 +608,8 @@ public final class AttackTells {
 				PENDING.put(mob, turned);
 				Vec3 at = lineAt(mob, turned.line());
 				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now), mob);
-				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob);
+				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob,
+					turned.target());
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
 				// (Hellish Quart picks) and it steps aside, then in on the other side as the real blow comes (StepBlows)
 				StepBlows.npcFeint(mob, turned.target(), turned.hitAt());
