@@ -25738,3 +25738,11 @@ Kingdoms built and both tales passed validation. No in-game test.
   Powers, Kingdoms, Kitchen, Nanites and about seventeen other mods (Homesteads, Repurposed Structures, CTOV, Country
   Roads, Bear Minimum, Hearthstead, Seaworthy Boats...) load as they did before 4.1. Skipped without Structure Lib.
 - Built; the Deck server start is the in-game check.
+
+## 0.21.4 (2026-12-16): game starts again - weapon catalogue no longer crashes a world on join (#3521)
+
+- **Crash fixed**: joining a world could crash the server ("Exception in server tick loop", ExceptionInInitializerError in
+  `Arsenal$Arm`) when a guard was dressed before anyone else had been armed. The weapon catalogue's item-id table was built
+  by `Arsenal` from `Arm.values()` while `Arm`'s own weapons were still being built through `Arsenal`'s helpers; it now
+  lives in `Arm` (`Arm.FAMILY_OF`) and fills after the weapons are set, so the classes load in any order.
+- Built; loading checked in a bare JVM (old code reproduces the crash, new code loads in every order); not played.
