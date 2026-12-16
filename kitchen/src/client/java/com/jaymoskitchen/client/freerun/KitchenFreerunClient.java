@@ -12,6 +12,7 @@ public final class KitchenFreerunClient {
 			return;
 		}
 		com.jaymoskitchen.pw.client.stamina.DodgeClient.init();
+		com.jaymoskitchen.pw.client.KeyClashes.register();
 		com.jaymoskitchen.pw.client.MountClimbPose.init();
 		com.jaymoskitchen.pw.client.SeatSteps.init();
 		com.jaymoskitchen.pw.client.CrawlTaps.init();
