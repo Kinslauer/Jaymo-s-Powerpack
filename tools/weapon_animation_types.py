@@ -70,6 +70,8 @@ TYPES = {
     P + "ruinblade": CLAYMORE, P + "daybringer": SWORD, P + "empowered_daybringer": CLAYMORE,
     P + "soul_reaper": "bettercombat:scythe", P + "forlorn_scythe": "bettercombat:scythe", P + "nightfall": HAMMER,
     P + "withered_whimstaff": STAFF, P + "draugr": SWORD,
+    P + "bloodletter": SWORD, P + "wraithbane": AXE, P + "glimmerfang": SWORD, P + "hallowed_moon_sword": SWORD,
+    P + "hallowed_moon_greatsword": CLAYMORE, P + "sealing_sword": AXE, P + "heap_of_raw_iron": CLAYMORE,
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk

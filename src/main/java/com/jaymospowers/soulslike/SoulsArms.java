@@ -38,6 +38,7 @@ public final class SoulsArms {
 		}
 		BossArms.init();
 		DarkArms.init();
+		HolyArms.init();
 		// a kill with a Soulslike weapon in hand: its kill moves
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
@@ -72,6 +73,8 @@ public final class SoulsArms {
 		net.minecraft.world.item.ItemStack stack = player.getMainHandItem();
 		if (stack.getItem() instanceof MoonlightSword sword) {
 			sword.swung(player, stack);
+		} else if (stack.getItem() instanceof SoulsWeapon weapon) {
+			weapon.swung(player, stack);
 		}
 	}
 }

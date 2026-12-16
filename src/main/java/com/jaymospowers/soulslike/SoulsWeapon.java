@@ -66,7 +66,7 @@ public class SoulsWeapon extends Item {
 	public static final class Moves {
 		@Nullable Hold hold;
 		ItemUseAnimation pose = ItemUseAnimation.SPEAR;
-		@Nullable Ability ability, use;
+		@Nullable Ability ability, use, swing;
 		@Nullable Supplier<Item> trick;
 		final List<Hit> hits = new ArrayList<>();
 		final List<Kill> kills = new ArrayList<>();
@@ -81,6 +81,12 @@ public class SoulsWeapon extends Item {
 
 		public Moves pose(ItemUseAnimation pose) {
 			this.pose = pose;
+			return this;
+		}
+
+		/** What a swing does (at something or at the air), as a sword beam. */
+		public Moves swing(Ability swing) {
+			this.swing = swing;
 			return this;
 		}
 
@@ -146,6 +152,13 @@ public class SoulsWeapon extends Item {
 
 	public @Nullable Item trick() {
 		return this.moves.trick == null ? null : this.moves.trick.get();
+	}
+
+	/** A swing with it in the main hand. */
+	void swung(ServerPlayer player, ItemStack stack) {
+		if (this.moves.swing != null && !player.getCooldowns().isOnCooldown(stack)) {
+			this.moves.swing.cast(player, stack);
+		}
 	}
 
 	/** The ability from the skill bar, if it's ready. */

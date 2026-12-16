@@ -58,9 +58,16 @@ GEO = {
     "soul_reaper": ("soul_reaper", "soul_reaper", "low_souls", NS + ":item/soul_ingot"),
     "forlorn_scythe": ("forlorn_scythe", "forlorn_scythe", "", "minecraft:item/netherite_scrap"),
     "nightfall": ("nightfall", "nightfall", "idle", "minecraft:block/iron_block"),
+    "bloodletter": ("bloodthirster", "bloodthirster_textures", "", NS + ":item/crimson_ingot"),
 }
 # the night bosses' flat weapons (soulslike/DarkArms): ours -> theirs (the Draugr's night look is its own)
 FLAT = {"withered_whimstaff": "withered_wabbajack", "draugr": "draugr"}
+# the blades of blood, light and moon (soulslike/HolyArms) drawn flat or in Blockbench: ours -> their model, the component
+# that switches the look ("" for none) and their model for that look
+LOOKS = {"wraithbane": ("lich_bane", "", ""), "glimmerfang": ("sting", "souls_lit", "sting_active"),
+         "hallowed_moon_sword": ("holy_moonlight_sword", "soul_charged", "holy_moonlight_sword_charged"),
+         "hallowed_moon_greatsword": ("holy_moonlight_greatsword", "soul_charged", "holy_moonlight_greatsword_charged"),
+         "sealing_sword": ("master_sword", "souls_lit", "master_sword_prime"), "heap_of_raw_iron": ("guts_sword", "", "")}
 # their GeckoLib item renderer drew the model half a block in (GeoItemRenderer), which the item model's transformation does here
 GEO_OFFSET = [1, 0, 0, 0.5, 0, 1, 0, 0.51, 0, 0, 1, 0.5, 0, 0, 0, 1]
 # the Kingdoms skill bar's spells for the Soulslike weapons' keys (soulslike/SoulsBar): move, name, what it does
@@ -75,10 +82,14 @@ NAMES = {"sovereign_soul_red": "Sovereign Soul", "sovereign_soul_dark": "Soverei
          "heartstone": "Heartstone", "starforge_shard": "Starforge Shard", "moonstone_compass": "Moonstone Compass",
          "verglas_block": "Verglas Block", "lunar_shortsword": "Lunar Shortsword", "lunar_greatsword": "Lunar Greatsword",
          "ruinblade": "Ruinblade", "daybringer": "Daybringer", "empowered_daybringer": "Empowered Daybringer",
-         "withered_whimstaff": "Withered Whimstaff"}
+         "withered_whimstaff": "Withered Whimstaff", "bloodletter": "Bloodletter", "wraithbane": "Wraithbane",
+         "glimmerfang": "Glimmerfang", "hallowed_moon_sword": "Hallowed Moon Sword", "hallowed_moon_greatsword": "Hallowed Moon Greatsword",
+         "sealing_sword": "Sealing Sword", "heap_of_raw_iron": "Heap of Raw Iron"}
 # words in their lore that name things we renamed
 RENAMED_WORDS = (("Empowered Dawnbreaker", "Empowered Daybringer"), ("Dawnbreaker", "Daybringer"),
-                 ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Withered Wabbajack", "Withered Whimstaff"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
+                 ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Withered Wabbajack", "Withered Whimstaff"),
+                 ("Bloodthirster", "Bloodletter"), ("Lich Bane", "Wraithbane"), ("Holy Moonlight Greatsword", "Hallowed Moon Greatsword"),
+                 ("Holy Moonlight Sword", "Hallowed Moon Sword"), ("Master Sword", "Sealing Sword"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
                  ("Twinkling Titanite", "Starforge Shard"))
 # lang lines that are ours, not theirs
 OWN_LINES = {
@@ -139,6 +150,33 @@ OWN_LINES = {
     "tooltip.jaymospowers.soulslike.whimsy.2": "Luck, and each upgrade level, tip it toward the better",
     "tooltip.jaymospowers.soulslike.draugr": "Night Wakes It",
     "tooltip.jaymospowers.soulslike.draugr.1": "At night under the sky it strikes for ten more",
+    "tooltip.jaymospowers.soulslike.life_steal": "Life Steal",
+    "tooltip.jaymospowers.soulslike.life_steal.1": "A strike heals you, every few seconds",
+    "tooltip.jaymospowers.soulslike.overheal": "Overheal",
+    "tooltip.jaymospowers.soulslike.overheal.1": "At full health that strike shields you with Absorption instead",
+    "tooltip.jaymospowers.soulslike.spellblade": "Spellblade",
+    "tooltip.jaymospowers.soulslike.spellblade.1": "Each strike adds magic damage (half on players)",
+    "tooltip.jaymospowers.soulslike.echo": "Echo",
+    "tooltip.jaymospowers.soulslike.echo.1": "A strike marks the foe; when the mark fades, part of all it took meanwhile strikes it again",
+    "tooltip.jaymospowers.soulslike.echo.2": "Once every few seconds",
+    "tooltip.jaymospowers.soulslike.spiders_bane": "Bane of Spiders",
+    "tooltip.jaymospowers.soulslike.spiders_bane.1": "Strikes harder on spiders, bees and other arthropods",
+    "tooltip.jaymospowers.soulslike.luminate": "Luminate",
+    "tooltip.jaymospowers.soulslike.luminate.1": "The blade glows blue when monsters are within sixteen blocks",
+    "tooltip.jaymospowers.soulslike.righteous": "Righteous",
+    "tooltip.jaymospowers.soulslike.righteous.1": "Strikes harder on the undead",
+    "tooltip.jaymospowers.soulslike.moon_essence": "Moon Essence",
+    "tooltip.jaymospowers.soulslike.moon_essence.1": "Strikes gather essence; the fuller the blade, the harder it strikes (up to two more)",
+    "tooltip.jaymospowers.soulslike.moonfall": "Moonfall",
+    "tooltip.jaymospowers.soulslike.moonfall.1": "Hold, then let go, once full of essence: moonlight crashes down ahead (%s mana)",
+    "tooltip.jaymospowers.soulslike.moonfall.2": "Pillars of moonlight erupt in a line beyond it; the essence is spent",
+    "tooltip.jaymospowers.soulslike.skyward_strikes": "Skyward Strikes",
+    "tooltip.jaymospowers.soulslike.skyward_strikes.1": "At full health, each swing looses a blade of moonlight (%s mana each)",
+    "tooltip.jaymospowers.soulslike.skyward_strikes.2": "More blades with upgrade levels; at the top level even when hurt",
+    "tooltip.jaymospowers.soulslike.dragons_scourge": "Dragon's Scourge",
+    "tooltip.jaymospowers.soulslike.dragons_scourge.1": "Strikes harder on the Ender Dragon",
+    "tooltip.jaymospowers.soulslike.rage": "Rage",
+    "tooltip.jaymospowers.soulslike.rage.1": "Ability key: Strength for ten seconds",
 }
 
 
@@ -231,7 +269,7 @@ def lang(a):
         with open(path, encoding="utf-8") as f:
             ours = json.load(f)
     pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")] + list(WEAPONS) + [
-        (g[0], o) for o, g in GEO.items()] + [(t, o) for o, t in FLAT.items()]
+        (g[0], o) for o, g in GEO.items()] + [(t, o) for o, t in FLAT.items()] + [(g[0], o) for o, g in LOOKS.items()]
     for t, o in pairs:
         ours["item.%s.%s" % (NS, o)] = NAMES.get(o) or rename(theirs["item.%s.%s" % (OLD, t)])
         n = 1
@@ -347,10 +385,13 @@ def recipes():
     shapeless("crimson_obsidian", [NS + ":crimson_ingot", "minecraft:obsidian"], crimson, needs=(crimson,))
 
 
-def model3d(a, theirs, ours):
-    """Copies their Blockbench model `theirs` as ours, its skins under textures/item/soulslike/ (cut to 32 shades)."""
+def model3d(a, theirs, ours, parent=None):
+    """Copies their Blockbench model `theirs` as ours, its skins under textures/item/soulslike/ (cut to 32 shades); a model
+    built on another of theirs is built on `parent` instead."""
     with open(os.path.join(a, "models", "item", theirs + ".json"), encoding="utf-8") as f:
         model = json.load(f)
+    if model.get("parent", "").startswith(OLD + ":"):
+        model["parent"] = parent
     for k in ("credit", "overrides", "groups"):
         model.pop(k, None)
     textures = {}
@@ -368,7 +409,7 @@ def weapons(a):
         model3d(a, theirs, ours)
         plain = {"type": "minecraft:model", "model": "%s:item/%s" % (NS, ours)}
         if ours in CHARGED:
-            model3d(a, CHARGED[ours], ours + "_charged")
+            model3d(a, CHARGED[ours], ours + "_charged", NS + ":item/" + ours)
             plain = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":soul_charged",
                      "on_true": {"type": "minecraft:model", "model": "%s:item/%s_charged" % (NS, ours)}, "on_false": plain}
         write(os.path.join(ASSETS, "items", ours + ".json"), {"model": plain})
@@ -443,10 +484,35 @@ def geo_weapons(a):
     write(os.path.join(DATA, NS, "tags", "item", "crimson_tool_materials.json"), {"values": ours_ids("crimson_ingot")})
 
 
+def looks(a):
+    """The blades of blood, light and moon: their models (and lit or charged looks), recipes and tags."""
+    for ours, (theirs, component, lit) in LOOKS.items():
+        model3d(a, theirs, ours)
+        plain = {"type": "minecraft:model", "model": "%s:item/%s" % (NS, ours)}
+        if component:
+            model3d(a, lit, ours + "_lit", NS + ":item/" + ours)
+            plain = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":" + component,
+                     "on_true": {"type": "minecraft:model", "model": "%s:item/%s_lit" % (NS, ours)}, "on_false": plain}
+        write(os.path.join(ASSETS, "items", ours + ".json"), {"model": plain})
+    s = "#%s:sovereign_souls" % NS
+    rods = "#c:rods/wooden"
+    shaped("bloodletter", ("iSi", "iSi", " / "), {"/": rods, "S": NS + ":crimson_ingot", "i": "minecraft:iron_ingot"}, NS + ":bloodletter",
+           category="equipment")
+    shaped("wraithbane", ("  /", " gS", "Fg "), {"/": "minecraft:blaze_rod", "F": "minecraft:copper_ingot", "S": s, "g": "minecraft:diamond"},
+           NS + ":wraithbane", category="equipment")
+    shaped("glimmerfang", ("#", "#", "X"), {"#": NS + ":verglas", "X": rods}, NS + ":glimmerfang", category="equipment")
+    shaped("heap_of_raw_iron", (" # ", "###", "#X#"), {"#": "minecraft:iron_block", "X": rods}, NS + ":heap_of_raw_iron", category="equipment")
+    for base, result in ((NS + ":bloodletter", "ruinblade"), (NS + ":glimmerfang", "hallowed_moon_sword"), ("minecraft:diamond_sword", "sealing_sword")):
+        recipe(result, {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+                        "base": base, "addition": s, "result": {"id": NS + ":" + result}}, ())
+    vt = os.path.join(DATA, "minecraft", "tags", "item")
+    tag(os.path.join(vt, "swords.json"), ours_ids(*LOOKS))
+
+
 def upgrades():
     """Each upgradable weapon's smithing: a Netherite Upgrade template, the weapon and a Starforge Shard give it back one
     level up (SoulsSmithingMixin sets the level)."""
-    for ours in [o for _, o in WEAPONS] + list(GEO) + list(FLAT):
+    for ours in [o for _, o in WEAPONS] + list(GEO) + list(FLAT) + list(LOOKS):
         write(os.path.join(DATA, NS, "recipe", "soulslike", "upgrade", ours + ".json"), {
             "type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
             "base": NS + ":" + ours, "addition": NS + ":starforge_shard", "result": {"id": NS + ":" + ours}})
@@ -526,6 +592,7 @@ def main(argv):
     data()
     weapons(a)
     geo_weapons(a)
+    looks(a)
     upgrades()
     bar_moves()
     print("wrote Soulslike Weaponry's Powers files")

@@ -74,6 +74,19 @@ public final class SoulsShots {
 	}
 
 	/**
+	 * (Powers' Hallowed Moon Greatsword's Moonfall) a pillar of moonlight of the Fallen Icon's, risen at {@code x, y, z} by
+	 * {@code player} after {@code warmup} ticks; it spares {@code player} and their allies. Whether it rose.
+	 */
+	public static boolean moonPillar(ServerPlayer player, double x, double y, double z, float damage, float radius, int warmup) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		MoonlightPillar pillar = MoonlightPillar.of(level, player, damage, radius, warmup);
+		pillar.snapTo(x, y, z, 0.0F, 0.0F);
+		return level.addFreshEntity(pillar);
+	}
+
+	/**
 	 * (Powers' Soul Reaper and Nightfall) one of the old mod's soul summons, raised at {@code x, y, z} as {@code player}'s
 	 * thrall for {@code life} ticks: "familiar_ghost", "forlorn", "soulmass" or "remnant", with {@code bonusHealth} more
 	 * health and {@code bonusAttack} more attack. The summon, or null if none rose.

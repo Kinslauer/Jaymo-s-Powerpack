@@ -17,7 +17,7 @@ public final class SoulsMagic {
 	/** Kingdoms' intent for a shot that harms (its {@code Mana.HARM}). */
 	private static final int HARM = 0;
 
-	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar, summon;
+	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar, moonPillar, summon;
 	private static boolean looked;
 
 	private SoulsMagic() {
@@ -44,6 +44,12 @@ public final class SoulsMagic {
 					MethodType.methodType(boolean.class, ServerPlayer.class, double.class, double.class, double.class, float.class, float.class, int.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				flamePillar = null;
+			}
+			try {
+				moonPillar = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "moonPillar",
+					MethodType.methodType(boolean.class, ServerPlayer.class, double.class, double.class, double.class, float.class, float.class, int.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				moonPillar = null;
 			}
 			try {
 				summon = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "summon",
@@ -117,6 +123,18 @@ public final class SoulsMagic {
 			return (net.minecraft.world.entity.Entity) summon.invoke(player, kind, x, y, z, bonusHealth, bonusAttack, life);
 		} catch (Throwable t) {
 			return null;
+		}
+	}
+
+	/** Raises Kingdoms' Fallen Icon moonlight pillar at {@code x, y, z} for {@code player} (paid for already); whether it rose. */
+	public static boolean moonPillar(ServerPlayer player, double x, double y, double z, float damage, float radius, int warmup) {
+		if (!look() || moonPillar == null) {
+			return false;
+		}
+		try {
+			return (boolean) moonPillar.invoke(player, x, y, z, damage, radius, warmup);
+		} catch (Throwable t) {
+			return false;
 		}
 	}
 }
