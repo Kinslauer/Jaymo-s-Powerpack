@@ -15995,3 +15995,31 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Mending**: at a Rig Forge, Rig Salvage in hand while wearing a worn Octo Core mends the worst arm whole (Fallen Rig Scrap mends 15), before it feeds the Forge; refitting the Core at the Forge mends every arm; an iron ingot used in hand mends 8 off the worst arm, one a second. The Mad Tinkerer also mends every arm for coin: a new talk option shows when your worn Core has worn arms, priced per worn arm (3 silver in the coin of the place, or 1 emerald without Kingdoms; `Fitting.charge`).
 - Classes: rig/RigOctoArms (WEAR component on the Core, HANGING attachment, Hold payload), mixins RigOctoBraceMixin, RigOctoCurrentMixin; client rig/RigOctoArmsClient, mixin RigOctoMotionMixin, RigOctoClient.limp, RigOctoWalk broken claws; RigOcto.armsFor/armsBroken/release, WebTendrils.machine/letGoAll, RigForgeBlock mending, RigItem tooltip, Rig.hovering.
 - Built, 3 new game tests (39 pass); not played.
+
+## 0.35.26 (2026-12-16): Combo Clash out: combat mode, the string, dashes, stuns, evasive and bare block are our own (#3544)
+
+- Andy (2026-12-16, "Finish the two things missing", picks c1-c6 and x1): Combo Clash is no longer in the pack. Everything it still did is ours now, by the same rules and numbers, none of it copied (it was all rights reserved):
+  - **Combat mode** is our own switch (`client/combat/FightingClient`): the grave key (new "Combat Mode (on / off)" key, Powers category), the ] wheel slot, a hit or a hostile in sight, a fight lock-on, Time Flow and a spar put it on, exactly as before.
+  - **The string's state** (blow under way, landing, next ready, string clock, held heavies, feints, ripostes, launcher, lunges, flinches) lives in `combat/Fighting` instead of Combo Clash's state by reflection. Reason's string engine (`StringEngine`) throws every blow; a blow no move set takes is a plain blow with Vanilla+'s motions (Fiery Combat's gauntlet swings bare-handed, its sword swings with anything else).
+  - **Dashes** (pick c3): on the ground Alt is our dodge as before; in the air it's the short air dash (3 ticks, about 2.3 blocks), once a jump, the way the keys say; 30-tick cooldown, 12 inside a string. Forward dash, side/back dashes and the evasive have new clips of our own (`tools/gen_fight_motions.py`, `fight_dash_*`, `fight_evasive`), drawn by `CoreMotionPal`.
+  - **Stun and evasive** (pick c4): stunned you can't move, jump, strike or use; Alt then is the evasive, on its own meter (full in 20 s, +8 per blow taken), a hop back with 12 ticks untouchable; it still vents (`Vent`). Mobs stunned stand still. Meter and dash cooldown show as two thin lines under the crosshair while filling.
+  - **Bare hands' block** (pick c2): `combat/BareGuard`, Vanilla+'s bare guard ported: F with nothing that blocks raises both fists; a blow from ahead is stopped for feathers (as a weapon guard costs), the first 4 ticks are our full parry (`Guard.parried`, riposte, Fiery opening); out of feathers the guard breaks and the blow lands. Slow walk and no jump with fists up. Shields and weapons stay on our guard.
+  - **Hit feel** (pick c5): the hit-stop and camera kick are `core/HitStop` (now also backed off on armour), stars thrown server-side through `OwnSparks` (your own crits stay out of your eyes), sounds as the engine already played them.
+  - No fall damage in a fight, dropped blows from a stunned attacker, hotbar kept during a blow, slow walk while held to a blow: kept.
+- Dropped with Combo Clash: its shoulder camera (Shoulder Surfing covers it) and its little body jiggle on the struck (our flinch and twitch show instead).
+- Gone: `compat/ComboClashCompat`, `client/compat/ComboClashClient`, both comboclash mixin configs (10 mixins), the jar from `build.gradle`. Callers renamed to `combat.Fighting` / `client.combat.FightingClient`.
+- Built; not played.
+
+## 0.35.27 (2026-12-16): Tock speaks aloud, and answers the back legs (#3546)
+
+- **Tock speaks aloud**: the Mad Tinkerer's nanite AI now says its lines in its own voice (a British text-to-speech voice, set apart from the Rig's Mind), heard only by its host, as the Rig's Mind does. 29 lines are voiced: warnings, energy, hints, the cushion catch, teaching, chat answers, levels, meeting a Mind, bench remarks and its waking line. Lines with a number in them (the energy report) stay text with the chime. Tock and a Mind in the same wearer never talk over each other.
+- **Tock and the back legs**: say "all out" to Tock and it answers "All legs loose. Stay behind them."; "stand down" gets "Standing down. They're sulking." The first time the legs strike beside you with Tock awake, it tells you once: "I'll point the legs. You keep swinging."
+
+## 0.35.28 (2026-12-16): Severed heads go into your pack as head items (#3545)
+
+- A sneak + quick tap of right-click on a severed head lying on the ground tucks it into your pack. Sneak + hold still lifts it with the bar, and a plain right-click still grabs it by the hair.
+- A player's head becomes their own player head. A zombie's, skeleton's, wither skeleton's, creeper's, piglin's or dragon's becomes the game's own skull. A person's head (a villager, MCA's villagers, an illager, a witch, Kingdoms' folk) becomes a head drawn the way they looked, in the hand, on a shelf or frame, set down as a block, or worn. Each is named for whose it was.
+- The item remembers whose head it is (`head_of`, and the profile's id), so it proves a death to anyone who asked for one. A keepsake can be lied with, but a head can't be faked.
+- Beasts' heads and limbs stay things on the ground to carry, and a head nailed to a wall stays up.
+- Classes: `SeveredPart.asItem`, `Carry.stow` (a tap in `Carry.lifts`), and `McaPlayerHeads` (the look rides in the head's profile, under the property `jaymospowers_look`).
+- Built; not played.

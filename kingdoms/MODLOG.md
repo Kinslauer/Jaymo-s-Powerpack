@@ -26034,3 +26034,13 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - Talk to the target and warn them. Some plead. Some pay you more to let them go and give you something of theirs to lie with. Some say the hirer is lying, and you can ask the hirer to find out. Some go to the guard themselves, and some run for good.
 - Once you know about a hit, hail the hirer and call a guard on them for plotting a murder. If the guard believes you, they're arrested.
 - The old grudges between neighbours now come up this way too, and offer a beating, a lure or (in the right temper) a death.
+
+## 0.21.38 (2026-12-16): Combat arts and shared poise reach Powers' own fight, not Combo Clash (#3544)
+
+- `CombatArts.comboClashGiveWay` now cuts the blow through Powers' `combat.Fighting.giveWay`; `PowersCompat`'s landing check reflects `combat.Fighting.landingOn`. Comments updated.
+- Built; not played.
+
+## 0.21.39 (2026-12-16): A hit's proof: a severed head counts, set down and taken up again too (#3545)
+
+- A head you carry in your pack proves a hit, as Jaymo's Powers' head items do (by `head_of`, or the head's profile id). This still holds after it's been set down as a block and picked up again.
+- Built; not played.

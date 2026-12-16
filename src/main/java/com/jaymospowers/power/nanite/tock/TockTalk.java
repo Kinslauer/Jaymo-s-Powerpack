@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Talking to Tock in chat (Andy's nanite pick A6, lines T5 approved 2026-12-09). A line its host says that is one of its commands
  * (or starts with "tock") is caught before anyone hears it, and Tock answers on the action bar: "scan" (a scan pulse), "suit up",
- * "bridge me over", "report" (energy). Heard before the Rig Mind's talk, since Tock takes the lead when both are in you. A line
+ * "bridge me over", "all out" and "stand down" (the back legs), "report" (energy). Heard before the Rig Mind's talk, since Tock takes the lead when both are in you. A line
  * that isn't for it is said aloud as ever.
  */
 public final class TockTalk {
@@ -64,18 +64,18 @@ public final class TockTalk {
 			TockMind.say(player, "talk.bridge");
 			NanoServer.act(player, NanoPayloads.Action.BRIDGE);
 		} else if (line.equals("all out") || line.equals("legs all out") || line.equals("go all out")) {
-			// (Andy's nanite suit pick x5) the legs' all-out, said to Tock: it answers with its chime (its words wait on Andy's OK)
+			// (Andy's nanite suit pick x5) the legs' all-out, said to Tock
 			if (!can(state, NanoFeatures.FOUR_LEGS) || !com.jaymospowers.power.nanite.form.BackLegs.out(player)) {
 				return unknownIf(player, addressed);
 			}
 			com.jaymospowers.power.nanite.server.BackLegsServer.setAllOut(player, true);
-			TockMind.chime(player);
+			TockMind.say(player, "talk.all_out");
 		} else if (line.equals("stand down") || line.equals("legs stand down") || line.equals("ease off")) {
 			if (!com.jaymospowers.power.nanite.form.BackLegs.allOut(player)) {
 				return unknownIf(player, addressed);
 			}
 			com.jaymospowers.power.nanite.server.BackLegsServer.setAllOut(player, false);
-			TockMind.chime(player);
+			TockMind.say(player, "talk.stand_down");
 		} else if (line.equals("report") || line.equals("status") || line.startsWith("energy")) {
 			// with a Rig Mind in you too, Tock answers "report"; "mind report" still reaches the Mind
 			TockMind.say(player, "talk.report", Math.round(EnergyRules.energy(player) / EnergyRules.MAX * 100.0F));
