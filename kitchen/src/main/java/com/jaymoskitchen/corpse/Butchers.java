@@ -698,12 +698,12 @@ public final class Butchers {
 								cuts.add(drop.copyWithCount(scaled(drop.getCount(), job.skill(), butcher)));
 							}
 						}
-						discardBody(level, job);
+						finishBody(level, job);
 						store(level, butcher, job.spot(), cuts);
 						endTownJob(butcher);
 						return;
 					}
-					discardBody(level, job);
+					finishBody(level, job);
 					job = new Job(job.owner(), job.cuts(), job.skill(), BACK, job.spot(), 0, Optional.empty());
 				}
 			}
@@ -1002,6 +1002,12 @@ public final class Butchers {
 			stacks.add(cut.create());
 		}
 		return stacks;
+	}
+
+	private static void finishBody(ServerLevel level, Job job) {
+		if (job.body().map(level::getEntity).orElse(null) instanceof CorpseEntity body) {
+			CharredBones.butchered(level, body);
+		}
 	}
 
 	private static void discardBody(ServerLevel level, Job job) {

@@ -44,6 +44,7 @@ public final class Dressed {
 
 	/** Where a body's weathering ({@link Wear#PAINT_MASK}) sits in the dressed number. */
 	public static final int WEAR_SHIFT = 12;
+	static final int OPEN_RIBS = 1 << 5;
 	/** Rot's darkest, bare bone, charcoal and ice, the colours a weathered body is painted toward. */
 	private static final int ROT = 0x4A4228, BONE = 0xE6DFCB, CHARCOAL = 0x1A1512, ICE = 0xD2EEFF;
 	/** Lava's scorch: how far toward charcoal (its darker ring round each face, nearly all the way), and one ember-dark fleck in this many pixels. */
@@ -123,7 +124,7 @@ public final class Dressed {
 		if (model == null) {
 			// no trunk to find: no cut or ribs
 		} else if ((dressed & CorpseEntity.DRESSED_GUTTED) != 0) {
-			ribs(painted, trunkFaces(model.root()));
+			ribs(painted, trunkFaces(model.root()), (dressed & OPEN_RIBS) != 0);
 		} else if ((dressed >> CorpseEntity.DRESSED_CUT_SHIFT & CorpseEntity.DRESSED_CUT_MASK) != 0) {
 			cut(painted, trunkFaces(model.root()), dressed >> CorpseEntity.DRESSED_CUT_SHIFT & CorpseEntity.DRESSED_CUT_MASK);
 		}
@@ -255,7 +256,7 @@ public final class Dressed {
 		}
 	}
 
-	private static void ribs(NativeImage image, List<float[]> faces) {
+	private static void ribs(NativeImage image, List<float[]> faces, boolean open) {
 		List<int[]> rects = new ArrayList<>();
 		int smallest = Integer.MAX_VALUE;
 		for (float[] face : faces) {
@@ -277,6 +278,10 @@ public final class Dressed {
 					}
 					boolean edge = x == rect[0] || x == rect[2] - 1 || y == rect[1] || y == rect[3] - 1;
 					int along = wide ? x - rect[0] : y - rect[1];
+					if (open && !end && !edge && along * 4 < (wide ? rect[2] - rect[0] : rect[3] - rect[1]) * 3) {
+						image.setPixel(x, y, 0);
+						continue;
+					}
 					int colour = !end && !edge && along % RIB_EVERY == 1 ? RIB : HOLLOW + (hash(x, y, 3) % 5 * 4 << 16);
 					// the insides slump out along the lower side of the opening
 					boolean low = (wide ? y - rect[1] : x - rect[0]) * 5 >= (wide ? rect[3] - rect[1] : rect[2] - rect[0]) * 3;

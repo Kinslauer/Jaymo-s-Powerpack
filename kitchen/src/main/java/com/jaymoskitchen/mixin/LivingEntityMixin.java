@@ -169,7 +169,14 @@ abstract class LivingEntityMixin implements CorpseCapture {
 		}
 		if (Corpses.leavesCorpse(self)) {
 			List<ItemStack> loot = jaymoskitchen$loot == null ? List.of() : jaymoskitchen$loot;
-			if (Gibs.blownApart(self, lastHurt)) {
+			if (com.jaymoskitchen.corpse.CharredBones.killedByHeat(self)) {
+				jaymoskitchen$dropLoose(self);
+				com.jaymoskitchen.corpse.CharredBones.fromDeath((ServerLevel) self.level(), self);
+				// Let the vaporization animation finish on the dying mob.
+				if (self.entityTags().contains(com.jaymoskitchen.corpse.CharredBones.VAPOR)) {
+					return;
+				}
+			} else if (Gibs.blownApart(self, lastHurt)) {
 				// (0.5.21) killed by a blast (a creeper by any): blown apart, no body
 				Gibs.blowApart(self, lastHurt, loot);
 			} else if (SpiderCrush.crushed(self)) {

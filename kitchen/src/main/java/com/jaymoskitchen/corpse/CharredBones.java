@@ -1,6 +1,10 @@
 package com.jaymoskitchen.corpse;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.butchery.Skeletons;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import com.jaymoskitchen.ragdoll.RagdollBody;
 import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.jaymoskitchen.ragdoll.RagdollShapes;
@@ -27,13 +31,8 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Dege (2026-12-13): "when bodies burn out, their charred skeleton should remain, after the shrunken ashes are kicked away
- * ... the ash piles and full skeleton will sell the effect, and you can right click the charred bones for a chance at
- * charcoal, bones, or ash." A person's body (anything built like one: {@link #PEOPLE}, players and the walking dead, not a
- * skeleton, which leaves its bones in the ash as before) that has burned out leaves, once its ashes are scattered
- * ({@code CorpseEntity#scatterAshes}), its whole skeleton lying where it lay: a skeleton's body ({@link CorpseKind#SKELETON})
- * as tall as the one that burned, charred black ({@link Wear#CHAR}), marked {@link #TAG}.
- * <p>
+ * Fire and full vaporization leave a blackened skeleton. Butchering exposes the unburned frame instead.
+ * Both use the corpse lifetime and interaction range. Animals retain their look for their species and size.
  * Charred bones never get up, never catch fire again and have nothing to search. Each right click picks a piece out of them
  * ({@link #pick}): charcoal ({@link #CHARCOAL}), a bone ({@link #BONE}) or a pinch of ash (the rest), until
  * {@link #PIECES} (a big body's more) are taken and the last of them crumbles away. Jaymo's Powers' vaporizing leaves
@@ -63,29 +62,56 @@ public final class CharredBones {
 		return corpse.entityTags().contains(TAG);
 	}
 
-	/** Whether a body of {@code kind}, of {@code type}, leaves its charred skeleton when it burns out. */
-	static boolean leaves(CorpseKind kind, @Nullable EntityType<?> type) {
-		if (kind == CorpseKind.PLAYER) {
-			return true;
-		}
-		return (kind == CorpseKind.ZOMBIE || kind == CorpseKind.OTHER) && type != null && type.builtInRegistryHolder().is(PEOPLE);
+	public static final String VAPOR = "jaymospowers_vaporized";
+
+	public static boolean killedByHeat(LivingEntity mob) {
+		var source = mob.getLastDamageSource();
+		return mob.entityTags().contains(VAPOR) || mob.entityTags().contains(VAPORIZED_TAG)
+			|| source != null && (source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE) || mob.isOnFire() && source.getEntity() != null)
+				&& !Corpses.isMachine(mob.getType()) && !mob.isInLava();
 	}
 
-	/**
-	 * The ashes of {@code burned} (a burned-out body, as they're scattered) leave its skeleton lying where it lay, as tall
-	 * as it was, its head the way its head was.
-	 */
+	public static void fromDeath(ServerLevel level, LivingEntity mob) {
+		if (!Corpses.isMachine(mob.getType())) {
+			lay(level, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot, mob.getDimensions(Pose.STANDING).height(),
+				mob.getType(), Corpses.look(mob), true, 0);
+		}
+	}
+
 	static void leave(ServerLevel level, CorpseEntity burned) {
-		if (is(burned) || burned.isInLava() || !leaves(burned.kind(), burned.sourceType())) {
+		if (!is(burned) && !burned.isInLava()) {
+			remains(level, burned, true);
+		}
+	}
+
+	static void butchered(ServerLevel level, CorpseEntity body) {
+		if (!body.isRemoved()) {
+			remains(level, body, false);
+			body.discard();
+		}
+	}
+
+	private static void remains(ServerLevel level, CorpseEntity body, boolean charred) {
+		EntityType<?> type = body.isPlayerCorpse() ? EntityTypes.PLAYER : body.sourceType();
+		if (type != null && !Corpses.isMachine(type)) {
+			lay(level, body.getX(), body.getY(), body.getZ(), body.getYRot(),
+				type.getDimensions().height() * lookScale(body.look()), type, body.look(), charred, body.missing());
+		}
+	}
+
+	private static void lay(ServerLevel level, double x, double y, double z, float yaw, float height,
+			EntityType<?> type, String look, boolean charred, int missing) {
+		var dimensions = type.getDimensions();
+		boolean animal = !type.builtInRegistryHolder().is(PEOPLE) && !type.builtInRegistryHolder().is(Corpses.SKELETON_CORPSES)
+			&& RagdollShapes.of(type, dimensions.width(), dimensions.height()) != RagdollRig.Shape.HUMANOID;
+		if (animal) {
+			CorpseEntity frame = new CorpseEntity(Corpses.CORPSE, level);
+			frame.snapTo(x, y, z, yaw, 0.0F);
+			frame.setUp(look, CorpseKind.SKELETON, List.of(), 0);
+			frame.setMissing(missing);
+			finish(level, frame, charred);
 			return;
 		}
-		EntityType<?> type = burned.sourceType();
-		float height = type == null ? 1.8F : type.getDimensions().height();
-		lay(level, burned.getX(), burned.getY(), burned.getZ(), burned.getYRot(), height * lookScale(burned.look()));
-	}
-
-	/** Lays a charred skeleton {@code height} blocks tall at {@code x}, {@code y}, {@code z}, its head toward {@code yaw}. */
-	public static void lay(ServerLevel level, double x, double y, double z, float yaw, float height) {
 		Skeleton skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.TRIGGERED);
 		if (skeleton == null) {
 			return;
@@ -99,12 +125,36 @@ public final class CharredBones {
 		CorpseEntity bones = new CorpseEntity(Corpses.CORPSE, level);
 		bones.snapTo(x, y, z, yaw, 0.0F);
 		bones.setUp(Corpses.look(skeleton), CorpseKind.SKELETON, List.of(), 0);
-		bones.setWear(Wear.with(0, Wear.CHAR, Wear.LEVELS));
-		bones.addTag(TAG);
 		RandomSource random = level.getRandom();
 		RagdollRig rig = RagdollShapes.rig(EntityTypes.SKELETON, 0.6F * scale, SKELETON_HEIGHT * scale);
 		bones.startRagdoll(RagdollBody.lying(rig, x, y, z, yaw, random.nextBoolean(), random.nextLong()));
+		bones.setMissing(missing);
+		finish(level, bones, charred);
+	}
+
+	private static void finish(ServerLevel level, CorpseEntity bones, boolean charred) {
+		bones.setWear(Wear.withFlag(charred ? Wear.with(0, Wear.CHAR, Wear.LEVELS) : 0, Wear.FRAME_BIT, true));
+		if (charred) {
+			bones.addTag(TAG);
+		}
 		level.addFreshEntity(bones);
+	}
+
+	static void collect(ServerLevel level, CorpseEntity frame, Player player) {
+		if (frame.isRemoved()) {
+			return;
+		}
+		var type = frame.sourceType();
+		var id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		ItemStack stack = id != null && Skeletons.ANIMALS.containsKey(id) ? Skeletons.frame(id)
+			: new ItemStack(Items.BONE, 1 + level.getRandom().nextInt(CorpseEntity.CARCASS_BONES));
+		if (stack.is(Items.BONE) && type != null && type.builtInRegistryHolder().is(Corpses.GIANT_CARCASSES)) {
+			stack.grow(2 + level.getRandom().nextInt(CorpseEntity.GIANT_BONES));
+		}
+		if (!player.getInventory().add(stack)) {
+			frame.spawnAtLocation(level, stack, 0.3F);
+		}
+		frame.discard();
 	}
 
 	/** The scale a body's look was drawn at ({@code minecraft:scale}'s base, kept in the look), 1 if none. */

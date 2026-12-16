@@ -57,8 +57,6 @@ public final class Hanging {
 	public static final double DRAG_TO_HOOK = 3.0;
 	/** A click this close to a hook's middle (blocks) counts as on it: the beam it hangs from, the ceiling behind it. */
 	static final double HOOK_SLACK = 1.25;
-	/** Bones left over after the last cut (at least one, up to this many more). */
-	static final int BONES_MORE = 2;
 	/** Skinned on the hook: this many more of each skin (a clean, whole one), and leather scraps (at least one, up to this many more). */
 	static final int PRIME_EXTRA = 1, SCRAPS_MORE = 1;
 	/** Knife strokes to take a skin off: a small body (a chicken, a rabbit) one fewer, a big carcass this many more, a poor knife (flint, bone) this many more. */
@@ -528,7 +526,6 @@ public final class Hanging {
 			for (ItemStack stack : corpse.takeHotbar()) {
 				drop.accept(stack);
 			}
-			drop.accept(new ItemStack(Items.BONE, 1 + level.getRandom().nextInt(BONES_MORE + 1)));
 			if (!corpse.oneHanded() && com.jaymoskitchen.tanning.Tanning.ANIMAL_FAT != null) {
 				// the fat cut away along the way (for tallow, and the tanner)
 				drop.accept(new ItemStack(com.jaymoskitchen.tanning.Tanning.ANIMAL_FAT, 1 + level.getRandom().nextInt(FAT_MORE + 1)));
@@ -544,7 +541,7 @@ public final class Hanging {
 			for (BiConsumer<Player, Entity> listener : player != null ? ON_DONE : List.<BiConsumer<Player, Entity>>of()) {
 				listener.accept(player, corpse);
 			}
-			corpse.discard();
+			CharredBones.butchered(level, corpse);
 			return;
 		}
 		int pieces = (corpse.piecesLeft() + cutsLeft - 1) / cutsLeft;

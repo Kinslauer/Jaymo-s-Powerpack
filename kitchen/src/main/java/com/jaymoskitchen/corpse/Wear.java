@@ -13,6 +13,7 @@ public final class Wear {
 		STRUNG_BIT = 18, SINK = 19;
 	/** A blaze's or a breeze's rods fell free as it died ({@link RodFall}): it's drawn without them. After the sink's seven bits. */
 	public static final int RODS_GONE_BIT = 26;
+	public static final int FRAME_BIT = 27;
 	/** The painted stages' bits together (char, dark, bare, grey, frozen): what changes a body's skin. */
 	public static final int PAINT_MASK = (1 << 13) - 1;
 	/** Steps a fading body goes through before it is gone (a part at a time), and a full sink (percent). */
