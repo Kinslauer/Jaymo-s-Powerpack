@@ -40,6 +40,16 @@ public final class Planner {
 	public static final int PROJECTS_AT_ONCE = 1;
 	/** How far the ground under a site may rise or fall from its floor. */
 	static final int LEVEL_TOLERANCE = 2;
+	/** Ground-level band relative to the settlement's seat: surface buildings stay on ground level (cellars and mines go deeper). */
+	static final int MAX_BELOW_SEAT = 6, MAX_ABOVE_SEAT = 10;
+	/** Score weight per block of elevation difference from the settlement seat. */
+	static final double ELEVATION_WEIGHT = 1.5;
+	/** Ravine avoidance: perimeter ring distance, steep drop threshold, immediate chasm drop, and max allowed perimeter drops. */
+	static final int RAVINE_RING = 3, RAVINE_DROP = 4, CHASM_DROP = 6, RAVINE_MAX_DROPS = 3;
+	/** Canyon-floor rejection: scan distance outside the footprint, wall height above floor, and how many compass directions make a ravine. */
+	static final int CANYON_SCAN = 8, CANYON_WALL = 8, CANYON_SIDES = 3;
+	/** Sample spacing (blocks) when checking whether builders can walk from the seat to a site without crossing a cliff or ravine. */
+	static final int APPROACH_STEP = 2;
 	/** Untouched ground kept round a site (it must be natural too), and the gap kept to other buildings. */
 	static final int MARGIN = 1, GAP = 2;
 	/** Open air needed above a site's tallest part. */
@@ -720,6 +730,7 @@ public final class Planner {
 					}
 					int floor = footing.floor();
 					double score = ringIndex * RING_WEIGHT + road(level, palette, corner.atY(floor), size[0], size[1])
+						+ Math.abs(floor - f.seat().getY()) * ELEVATION_WEIGHT
 						+ (footing.ruins() ? RUINS_PENALTY : 0.0) + (downwind ? upwind(f.seat(), center) * DOWNWIND_WEIGHT : 0.0);
 					if (best == null || score < best.score()) {
 						best = new Placing(corner.atY(floor), rotation, score, footing.ruins());
@@ -863,6 +874,11 @@ public final class Planner {
 		}
 		inside.sort(Integer::compare);
 		int floor = inside.get(inside.size() / 2);
+		// keep surface builds on the settlement's ground level (only cellars and mineshafts go deep)
+		int seatY = f.seat().getY();
+		if (floor < seatY - MAX_BELOW_SEAT || floor > seatY + MAX_ABOVE_SEAT) {
+			return null;
+		}
 		for (int g : inside) {
 			if (Math.abs(g - floor) > LEVEL_TOLERANCE) {
 				return null;
@@ -872,6 +888,10 @@ public final class Planner {
 			if (g > floor || floor - g > LEVEL_TOLERANCE) {
 				return null;
 			}
+		}
+		if (nearRavine(level, x0, z0, x1, z1, floor, shore != null)
+			|| !walkableApproach(level, f.seat(), new BlockPos((x0 + x1) / 2, floor, (z0 + z1) / 2))) {
+			return null;
 		}
 		// open air above (no trees, nothing built): plants, snow and air only; or an old structure's blocks to tear down
 		n = 0;
@@ -915,6 +935,111 @@ public final class Planner {
 			}
 		}
 		return new Footing(floor, ruins);
+	}
+
+	/**
+	 * Whether the footprint sits inside a ravine/chasm or perched on a steep drop-off that NPCs cannot safely descend
+	 * or climb out of: checks the surrounding rim for sheer drops and scans eight compass lines for enclosing canyon walls.
+	 */
+	static boolean nearRavine(ServerLevel level, int x0, int z0, int x1, int z1, int floor, boolean allowWater) {
+		int steepDrops = 0;
+		for (int x = x0 - RAVINE_RING; x <= x1 + RAVINE_RING; x++) {
+			for (int z = z0 - RAVINE_RING; z <= z1 + RAVINE_RING; z++) {
+				if (x >= x0 && x <= x1 && z >= z0 && z <= z1) {
+					continue;
+				}
+				boolean immediate = x >= x0 - MARGIN && x <= x1 + MARGIN && z >= z0 - MARGIN && z <= z1 + MARGIN;
+				// sample every other block on the outer ring to keep checks cheap
+				if (!immediate && ((x - x0) & 1) != 0 && ((z - z0) & 1) != 0) {
+					continue;
+				}
+				BlockPos col = new BlockPos(x, 0, z);
+				if (!com.jaymoskingdoms.Loaded.made(level, col)) {
+					continue;
+				}
+				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col);
+				if (allowWater && !level.getFluidState(top.below()).isEmpty()) {
+					continue;
+				}
+				int drop = floor - (top.getY() - 1);
+				if (immediate && drop > CHASM_DROP) {
+					return true;
+				}
+				if (drop > RAVINE_DROP && ++steepDrops > RAVINE_MAX_DROPS) {
+					return true;
+				}
+			}
+		}
+		// canyon-floor check: if steep walls enclose the site on 3+ sides, it is down inside a ravine or sinkhole
+		int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+		int halfW = Math.max(1, (x1 - x0) / 2) + 1, halfD = Math.max(1, (z1 - z0) / 2) + 1;
+		int highSides = 0;
+		int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+		for (int[] dir : dirs) {
+			for (int step = 2; step <= CANYON_SCAN; step += 2) {
+				BlockPos probe = new BlockPos(cx + dir[0] * (halfW + step), 0, cz + dir[1] * (halfD + step));
+				if (!com.jaymoskingdoms.Loaded.made(level, probe)) {
+					break;
+				}
+				BlockPos probeTop = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe);
+				// (only the land itself makes a canyon wall: a house, a town wall or a tree trunk is no cliff)
+				if (!Storehouse.ground(level.getBlockState(probeTop.below()))) {
+					continue;
+				}
+				int y = probeTop.getY() - 1;
+				if (y - floor >= CANYON_WALL) {
+					highSides++;
+					break;
+				}
+			}
+			if (highSides >= CANYON_SIDES) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Whether a builder can walk from {@code from} to {@code to} along the land without meeting a sheer ravine drop or
+	 * cliff face steeper than {@link Ledges#SAFE_DROP} a sample (unless a road or bridge crosses it). Only the land itself
+	 * is read: a column topped by a building, a wall, a tree trunk or water is passed over, and the next piece of open
+	 * ground is measured against the last one seen, a sample's worth of drop allowed for each sample between them.
+	 */
+	static boolean walkableApproach(ServerLevel level, BlockPos from, BlockPos to) {
+		double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
+		double dist = Math.hypot(dx, dz);
+		if (dist < APPROACH_STEP * 2.0) {
+			return true;
+		}
+		int steps = (int)Math.ceil(dist / APPROACH_STEP);
+		int prevY = Integer.MIN_VALUE;
+		int since = 0;
+		for (int s = 0; s <= steps; s++) {
+			double t = (double)s / steps;
+			BlockPos col = new BlockPos((int)Math.round(from.getX() + dx * t), 0, (int)Math.round(from.getZ() + dz * t));
+			if (!com.jaymoskingdoms.Loaded.made(level, col)) {
+				return false;
+			}
+			since++;
+			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col);
+			int y = top.getY() - 1;
+			BlockState surface = level.getBlockState(top.below());
+			if (road(surface, null)) {
+				// (a road or bridge is a way across, whatever the land does under it)
+				prevY = y;
+				since = 0;
+				continue;
+			}
+			if (!level.getFluidState(top.below()).isEmpty() || !Storehouse.ground(surface)) {
+				continue;
+			}
+			if (prevY != Integer.MIN_VALUE && Math.abs(y - prevY) > Ledges.SAFE_DROP * since) {
+				return false;
+			}
+			prevY = y;
+			since = 0;
+		}
+		return true;
 	}
 
 	/** (0.7.490) Which row of a {@code depth}-deep blueprint, turned by {@code rotation}, the footprint's column at {@code (x, z)} is. */
