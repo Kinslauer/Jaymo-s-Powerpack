@@ -88,6 +88,8 @@ public final class SuitRenderer {
 		int glint;
 		/** Just soaked an enchanted book in: the whole suit flashes violet (0 to 1). */
 		float flash;
+		/** Atmospheric reentry heat on the suit's plates (0 to 1). */
+		float heat;
 		/** The suit's colors (SuitColors, packed): the plates' and the lights'. */
 		int colors;
 		private float chestX;
@@ -221,6 +223,8 @@ public final class SuitRenderer {
 			armor.glint = glint != null ? glint : 0;
 			final Float flash = data.getData(CloudRegistry.SUIT_FLASH);
 			armor.flash = flash != null ? flash : 0.0F;
+			final Float heat = data.getData(CloudRegistry.SUIT_HEAT);
+			armor.heat = heat != null ? heat : 0.0F;
 			armor.colors = colors(data);
 			return armor;
 		}
@@ -229,6 +233,8 @@ public final class SuitRenderer {
 		skin.model = player;
 		skin.hat = player.hat;
 		skin.pants = Set.of(player.leftPants, player.rightPants);
+		final Float heat = data.getData(CloudRegistry.SUIT_HEAT);
+		skin.heat = heat != null ? heat : 0.0F;
 		skin.colors = colors(data);
 		return skin;
 	}
@@ -616,6 +622,17 @@ public final class SuitRenderer {
 					}
 				}
 			}
+			int glowRgb = lightRgb;
+			if (frame.heat > 0.0F && p > 0.5F) {
+				// Atmospheric reentry: the suit's plates glow hot orange-amber as they absorb the burn.
+				final float heatGlow = (role == ARMOR ? 0.68F : 0.52F) * frame.heat * p;
+				if (heatGlow > strength) {
+					strength = heatGlow;
+					hot = Math.max(hot, 0.32F * frame.heat);
+					violet = 0.0F;
+					glowRgb = 0xFF6A1E;
+				}
+			}
 			if (strength < 0.02F) {
 				continue;
 			}
@@ -626,7 +643,7 @@ public final class SuitRenderer {
 			axes[0] = xx * hx; axes[1] = xy * hx; axes[2] = xz * hx;
 			axes[3] = yx * hy; axes[4] = yy * hy; axes[5] = yz * hy;
 			axes[6] = zx * hz; axes[7] = zy * hz; axes[8] = zz * hz;
-			Glow.box(buffer, wx, wy, wz, axes, Glow.color(strength, hot, violet, lightRgb));
+			Glow.box(buffer, wx, wy, wz, axes, Glow.color(strength, hot, violet, glowRgb));
 		}
 	}
 

@@ -610,7 +610,8 @@ public final class SpaceFlight {
 			}
 			return;
 		}
-		if (com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)) {
+		if (com.jaymospowers.baubles.Baubles.wearing(player, com.jaymospowers.baubles.Baubles.SKY_MASK)
+			|| com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)) {
 			return;
 		}
 		if (TOLD_AIR.add(id)) {
@@ -695,18 +696,27 @@ public final class SpaceFlight {
 		}
 		ServerLevel level = player.level();
 		if (now < reentry.next) {
-			level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.4, player.getZ(), 3, 0.4, 0.3, 0.4, 0.04);
+			if (com.jaymospowers.power.nanite.server.SuitSeal.reentryGlow(player) <= 0.0F) {
+				level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.4, player.getZ(), 3, 0.4, 0.3, 0.4, 0.04);
+			}
 			return;
 		}
 		reentry.next = now + 20;
-		boolean shelled = player.isCreative() || kiPays(player, KI_SHELL);
+		boolean kiShelled = player.isCreative() || kiPays(player, KI_SHELL);
+		boolean suitShelled = !kiShelled && com.jaymospowers.power.nanite.server.SuitSeal.takeReentry(player);
+		boolean shelled = kiShelled || suitShelled;
 		ServerPlayNetworking.send(player, new Heat(shelled));
 		Entity body = player.getRootVehicle();
 		if (shelled) {
-			level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.6, 0.8, 0.6, 0.02);
-			if (!reentry.told) {
+			if (kiShelled) {
+				level.sendParticles(MagicFx.LIGHT, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.6, 0.8, 0.6, 0.02);
+				if (!reentry.told) {
+					reentry.told = true;
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.ki_shell").withStyle(ChatFormatting.AQUA));
+				}
+			} else {
+				// Sealed full nanite suit absorbs reentry heat with glowing plates and no flames on the wearer.
 				reentry.told = true;
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flight.ki_shell").withStyle(ChatFormatting.AQUA));
 			}
 			return;
 		}

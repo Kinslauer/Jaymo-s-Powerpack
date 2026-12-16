@@ -193,6 +193,33 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle naniteSealed;
+	private static boolean lookedForNaniteSealed;
+
+	/** Whether {@code entity} wears a sealed nanite suit with air left (keeps fire smoke out and drains the store). */
+	public static boolean naniteSealed(net.minecraft.world.entity.LivingEntity entity) {
+		if (!lookedForNaniteSealed) {
+			lookedForNaniteSealed = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> type = Class.forName("com.jaymospowers.power.nanite.server.SuitSeal");
+					naniteSealed = java.lang.invoke.MethodHandles.publicLookup().findStatic(type, "protectSmoke",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers' nanite suit seal isn't there (older Powers?)", e);
+				}
+			}
+		}
+		if (naniteSealed == null) {
+			return false;
+		}
+		try {
+			return (boolean)naniteSealed.invokeExact(entity);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/**
 	 * Whether {@code mob} is partway up a wall just now (Jaymo's Powers' {@code NpcClimb}: the pull-up, the jump and catch, the
 	 * climb up a wall's face), going straight up with its path waiting; false without Powers.

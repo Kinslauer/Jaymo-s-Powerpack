@@ -192,8 +192,9 @@ public final class PowerGuide {
 					NanoInput.SUIT_KEY.isUnbound() ? Txt.s("power.suit.same_again", "The same again") : Txt.s("power.suit.key_again", "%s again", suitKey),
 					NanoInput.SUIT_KEY.isUnbound() ? Txt.s("power.suit.same_key", "the same key") : suitKey)
 					+ Txt.s("power.suit.skin", " Hard hits dent plates. Minerals feed repairs. To offer a worn piece, crouch with empty hands and press its key. Keep crouching for a Sorcerer to Imbue it, or use a town Librarian or Court Wizard by a table for one coin.")
+					+ Txt.s("power.suit.seal", " Helmet and chest together seal out water, thin air, fire smoke, lingering poison clouds and deep space from a 3-minute air store that refills in open air. Fully suited and sealed, the suit takes reentry burn for 2 energy a second. Blacking out from no air pours helmet and chest on and brings you round in 3 seconds (once every 10 minutes).")
 					+ Txt.s("power.suit.colors", " Pick its colors on the powers screen, under Suit colors."),
-				"", Txt.s("power.suit.cost", "the armor is only as strong as gold, and your air lasts twice as long instead of forever.")),
+				"", Txt.s("power.suit.cost", "the armor is only as strong as gold, the sealed air store holds 3 minutes, and reentry takes 2 energy a second.")),
 			power(NanoFeatures.SAY, "say", "Say it big", NanoInput.EMOTE_KEY.isUnbound() ? "/nano say GG" : Txt.s("power.say.how_key", "/nano say GG, or press %s", emoteKey),
 				Txt.s("power.say.more", "Your body spells it out in giant letters above you for a few seconds (<3 makes a heart). %smoving ends it early.",
 					NanoInput.EMOTE_KEY.isUnbound() ? "" : Txt.s("power.say.repeat", "%s repeats the last one; ", emoteKey)), "", null),

@@ -243,4 +243,17 @@ public abstract class LivingEntityMixin {
 		}
 		return blocked;
 	}
+
+	/** A sealed nanite suit (helmet + chest, with air left) keeps lingering poison clouds out. */
+	@Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
+	private void nanotech$sealedPoisonCloud(final net.minecraft.world.effect.MobEffectInstance effect,
+		final net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity source, final CallbackInfoReturnable<Boolean> cir) {
+		if (source instanceof net.minecraft.world.entity.AreaEffectCloud
+			&& effect.is(net.minecraft.world.effect.MobEffects.POISON)
+			&& (Object) this instanceof ServerPlayer player
+			&& com.jaymospowers.power.nanite.server.SuitSeal.protectsAir(player)) {
+			com.jaymospowers.power.nanite.server.SuitSeal.markHazard(player);
+			cir.setReturnValue(false);
+		}
+	}
 }
