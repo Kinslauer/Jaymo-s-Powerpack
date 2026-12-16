@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "items": "#jaymoskingdoms:boss_drops/chaos_monarch",
+          "expand": false
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:entities/chaos_monarch"
+}

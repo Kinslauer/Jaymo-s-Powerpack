@@ -42,6 +42,10 @@ public final class FormsClient {
 		ClientPlayNetworking.registerGlobalReceiver(Forms.OpenBelt.TYPE, (payload, context) -> context.client().gui.setScreen(new BeltScreen()));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosKingdoms.id("forms_chain"), FormsClient::chain);
 		ClientTickEvents.END_CLIENT_TICK.register(FormsClient::holdAttack);
+		if (SpellList.LOADED) {
+			// keys put on the skill bar, worked as their own keys (picks page "Rebind and takedowns windows")
+			BarKeyDrive.register();
+		}
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			chainLinks = 0;
 			if (SpellList.LOADED) {

@@ -8743,5 +8743,11 @@
 		"sounds": [
 			"jaymoskingdoms:starlight/the_gatekeeper_parry"
 		]
+	},
+	"moonlight_small": {
+		"subtitle": "subtitles.jaymoskingdoms.moonlight_small",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonlight_small"
+		]
 	}
 }

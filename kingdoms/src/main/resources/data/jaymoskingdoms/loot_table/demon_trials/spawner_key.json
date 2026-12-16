@@ -1,0 +1,16 @@
+{
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:trial_key",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:demon_trials/spawner_key"
+}

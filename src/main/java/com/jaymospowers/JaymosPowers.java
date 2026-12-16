@@ -270,6 +270,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.power.ember.Cinderfall.init();
 		// weapons from the Stone Age to the pirates (after Age of Weapons), not a power
 		com.jaymospowers.armory.Armory.init();
+		// Soulslike Weaponry's arms, armour and spoils (its bosses and places are Kingdoms')
+		com.jaymospowers.soulslike.Soulslike.init();
 		com.jaymospowers.armory.hunters.HuntersGear.init();
 		com.jaymospowers.armory.TaczGuns.init();
 		com.jaymospowers.armory.TaczFlintlocks.init();

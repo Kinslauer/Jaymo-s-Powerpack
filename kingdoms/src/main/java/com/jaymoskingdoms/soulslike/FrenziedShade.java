@@ -238,6 +238,12 @@ public class FrenziedShade extends SoulsBoss implements GeoEntity {
 		}
 	}
 
+	/** Its copies drop none of its spoils (its Sovereign Soul and Essence of Eventide, #jaymoskingdoms:boss_drops/frenzied_shade). */
+	@Override
+	protected boolean shouldDropLoot(ServerLevel level) {
+		return !this.copy && super.shouldDropLoot(level);
+	}
+
 	/** Whether its head is inside a solid block. */
 	boolean inWall() {
 		return this.isInWall();

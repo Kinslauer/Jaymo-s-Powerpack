@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "jaymospowers:bluemoon_shortsword",
+  "addition": "#jaymospowers:sovereign_souls",
+  "result": {
+    "id": "jaymospowers:lunar_shortsword"
+  }
+}

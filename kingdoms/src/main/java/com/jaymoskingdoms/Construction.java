@@ -1056,6 +1056,8 @@ public final class Construction {
 		}
 		// (a wing's racks are stocked as its host's are)
 		Displays.built(level, f, Wings.ID.equals(p.entry()) ? Wings.hostEntry(p.variant()) : p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
+		// (its trade's blocks ours, as a town's houses are: a butcher's smoker the butcher block and its hooks, TownFitting)
+		TownFitting.built(level, Wings.ID.equals(p.entry()) ? Wings.hostEntry(p.variant()) : p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
 		Watermills.built(level, f, p.entry(), l, p.rotation());
 	}
 

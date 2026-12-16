@@ -90,6 +90,11 @@ public final class SmithRecycling {
 			if (f == null || !Storage.loaded(level, f)) {
 				return false;
 			}
+			BlockPos smeltery = TownSmelteries.near(level, site, TownSmelteries.NEAR);
+			if (smeltery != null && TownSmelteries.Reach.formed(level, smeltery)) {
+				// (Andy's smeltery pick j1) the melting is done at the town's smeltery now (SmelteryWork)
+				return false;
+			}
 			BlockPos furnace = findFurnace(level, site);
 			if (furnace == null) {
 				return false;
@@ -157,7 +162,7 @@ public final class SmithRecycling {
 	}
 
 	/** Withdraws one worn-out or surplus iron/bronze tool or armour piece from {@code f}'s storage. */
-	private static ItemStack takeRecyclable(ServerLevel level, Faction f) {
+	static ItemStack takeRecyclable(ServerLevel level, Faction f) {
 		Map<Item, Integer> counts = new HashMap<>();
 		for (Container c : Storage.containers(level, f)) {
 			for (int i = 0; i < c.getContainerSize(); i++) {

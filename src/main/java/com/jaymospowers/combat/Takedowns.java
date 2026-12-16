@@ -124,6 +124,34 @@ public final class Takedowns {
 		return com.jaymospowers.power.web.WebBarMoves.cast(player, move, target);
 	}
 
+	/**
+	 * Whether {@code player}'s power has a takedown for the Takedowns window's non-lethal half (picks page "Rebind and
+	 * takedowns windows"), either side: bare-handed, in Time Flow with combo enough for the blink, or with Web.
+	 */
+	public static boolean powerTakedown(Player player) {
+		if (!player.getMainHandItem().isEmpty() || player.isSpectator()) {
+			return false;
+		}
+		if (ChronoFlow.on(player)) {
+			return player.getAttachedOrElse(ChronoFlow.COMBO, 0) >= CHRONO_MIN;
+		}
+		return Powers.has(player, WebPower.INSTANCE);
+	}
+
+	/**
+	 * The power's takedown on {@code target}, picked in the Takedowns window: Chrono's frozen-time beatdown, or the blink to
+	 * them if that can't go (too far, too little combo); Web's wrap-and-slam or string-up. False if none went.
+	 */
+	public static boolean powerTakedown(ServerPlayer player, LivingEntity target) {
+		if (!powerTakedown(player) || target == player || !target.isAlive() || target.distanceTo(player) > ASK_RANGE + 2.0) {
+			return false;
+		}
+		if (ChronoFlow.on(player)) {
+			return ChronoTakedowns.takedown(player, target) || ChronoTakedowns.blinkAt(player, target);
+		}
+		return WebTakedowns.takedown(player, target);
+	}
+
 	private static @org.jspecify.annotations.Nullable LivingEntity lookedAt(ServerPlayer player, double range) {
 		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
 		net.minecraft.world.phys.Vec3 look = player.getViewVector(1.0F);

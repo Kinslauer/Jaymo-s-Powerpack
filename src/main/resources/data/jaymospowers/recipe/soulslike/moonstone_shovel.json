@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#",
+    "i",
+    "/"
+  ],
+  "key": {
+    "#": "jaymospowers:moonstone",
+    "i": "jaymospowers:verglas",
+    "/": "minecraft:stick"
+  },
+  "result": {
+    "id": "jaymospowers:moonstone_shovel",
+    "count": 1
+  }
+}

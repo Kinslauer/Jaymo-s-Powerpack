@@ -527,6 +527,17 @@ public final class FinisherPose {
 			rest(0, 0), at(held, 6), turned(held, 13, 4), turned(held, 15, -6),
 			at(twisted, 17), at(twisted, 21),
 			k(25, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 0), rest(30, 0)});
+		// The Takedowns window's knockouts (picks page "Rebind and takedowns windows"): held till they go limp, nobody killed
+		// Choked Out: the choke hold from behind, held through their struggle (it pulls side to side), then let down with them
+		KEYS.put(Finishers.Kind.KO_CHOKE, new Key[] {
+			rest(0, 0), at(choke, 6), turned(choke, 12, -5), turned(choke, 18, 7), turned(choke, 25, -5), turned(choke, 32, 6),
+			turned(choke, 39, -3), at(choke, 46),
+			k(52, 0.3F, 28, 0, -1.0F, 0.4F, 0.05F, -1.2F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(56, 0)});
+		// Smothered: leant over one lying there, a hand pressed over mouth and nose, held while they fight it, till they're still
+		KEYS.put(Finishers.Kind.KO_SMOTHER, new Key[] {
+			rest(0, 0), at(held, 6), turned(held, 11, 4), turned(held, 14, -5), turned(held, 20, 4), turned(held, 26, -4),
+			turned(held, 32, 2), at(held, 38),
+			k(42, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 0), rest(46, 0)});
 	}
 
 	/**

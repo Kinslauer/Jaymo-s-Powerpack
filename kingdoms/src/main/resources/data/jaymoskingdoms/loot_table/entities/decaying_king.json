@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "items": "#jaymoskingdoms:boss_drops/decaying_king",
+          "expand": false
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:entities/decaying_king"
+}

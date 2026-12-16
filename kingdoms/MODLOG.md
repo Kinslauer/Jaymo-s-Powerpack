@@ -25761,3 +25761,122 @@ Kingdoms built and both tales passed validation. No in-game test.
 - Story figures, lore films, life-story icons, skill icons and thought bubbles show the Tinkers ones.
 - Without Powers everything is as before.
 - Built; not played.
+
+## 0.21.6 (2026-12-16): meat hooks and job blocks in every kind of village (#3525)
+
+- **Every village is fitted now**, not only Epic's towns: ChoiceTheorem's, Dungeons and Taverns' (birch, dappled, jungle,
+  swamp), Towns and Towers' and any other mod's village the game counts as one, Hearthstead's villages, Tidal Towns' rafts
+  and the trade cities get the same swap the first time a player comes near: the butcher's smoker becomes the butcher
+  block with meat hooks, other smokers and furnaces become stoves, the temple's brewing stand the shrine, a bed an
+  infirmary cot with a mortar, the tanner's cauldron filled with a drying rack, a trough in the pen, a chopping block.
+  Halls go up for the trades a village has no house for, as Epic towns' did; a trade city and a raft get no halls.
+- **Buildings the builders finish are fitted the same way** (ours, ChoiceTheorem's, Dungeons and Taverns', pattern books'),
+  so a butcher's shop the builders put up gets its butcher block and hooks instead of a plain smoker; only the building's
+  own trade is fitted (a tavern's smoker is a stove). The Blossom villages' butcher halls too.
+- **Hook post**: a butcher block with no beam near it to hang a hook from gets a short post of the land's wood with an arm
+  beside it, the hook hanging from the arm. Hooks already there are counted, so none are doubled.
+- **Every trade a town keeps has its place**: a town with no herbalist's table gets the herbalist's stall at its edge, and
+  one with no temple, brewing stand or shrine gets a wayside shrine for its cleric.
+- Bakeries keep their smokers and furnaces (bakers bake in those, not a stove); a tannery hall with its own drying rack
+  isn't given a second one.
+- Classes: TownFitting (Kind, built, hookPost, wayside), Construction, BlossomVillages.
+- Built; not played.
+
+## 0.21.7 (2026-12-16): Town smelteries beside every smithy (#3528)
+
+- Every settlement with a smith now has a Tinkers smeltery: a lean-to annex against the smithy's side wall, on levelled ground with the path joined up. Our own smithy has it drawn into its plan; other mods' smithies (Epic, ChoiceTheorem, Dungeons and Taverns, Hearthstead) get one built on clear flat ground next to them when the town is first visited or the builders finish it, and any other place a town smith works gets one the first time the smith is seen at work with none near.
+- A village's is 3 by 3 inside and 2 high; a town's or a realm's seat's 3 by 3 and 3 high with seared glass windows; a capital's 5 by 5 and 3 high with an alloyer beside it.
+- It comes with its controller, a drain and faucet over a casting table with an ingot cast, a casting basin and a cauldron of lava. The pour-offs are laid out one of four ways from town to town.
+- Roofed wherever it rains or snows; in dry lands it stands open with a grate of chains and iron bars over the top. A short chimney smokes at the back. Old towns' have a few cracked bricks.
+- Smiths melt the town's worn and spare iron and bronze gear there, light it with lava when it's cold, open the faucet and carry the ingots to the stores. Steel realms alloy steel in it. Masons grout cracked bricks.
+- Ask a smith on the hail wheel to hire the smeltery (cheaper the better the town thinks of you) until you walk off; a hired one needs no Smelter trade. Or have them smelt what you hold out and come back for the ingots. Using it unhired counts as using the town's work block.
+- Barbarian camps (Grim's and plain ones) put up a rough smeltery in their own stone once they've grown: a melter over a campfire with a faucet and casting table.
+
+## 0.21.8 (2026-12-16): Eternal Starlight, part 5: stone, ice and ores, and the permafrost (#3446)
+
+- **Permafrost**: the Permafrost Forest and the Permafrost Peaks (cold northland woods and heights, under pale skies) and the Icy Sea now have their own places on the Starlight's map. Their ground is eternal ice down to the deep, haze ice below; their caves hold shafts of glacite and drifts of ashen snow; the icy sea grows great spikes of thin eternal ice.
+- **Stone**: grimstone and voidstone now come in slabs, stairs and walls, bricks, polished stone and tiles (with cracked kinds), chiseled and glowing stone; nebulaite and its bricks; eternal ice and haze ice with their bricks and lanterns, reinforced ice and its pane, and ashen snow layers. Stone spikes rise in the Starlight Forest and on the grim shore.
+- **Ores**: starcore, deepsilver, saltpeter and redstone in grimstone, voidstone and both ices; malarite in grimstone and voidstone; glacite. They give starcore, raw deepsilver, saltpeter powder, malarite and glacite shards; smelt and pack them into blocks with upstream's recipes. A starcore block drinks up lava near it and turns blazing (water puts it out); break a blazing one open with a pickaxe for a starcore light.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightFeatures` (spike, glacite, ashen snow), `StarcoreBlock`, `IceLanternBlock`, `AshenSnowBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. Tools and armour of these metals are for Powers; upstream's starlit diamond is left out (the pack keeps diamond gear off).
+- Built by the PR checks only; not played.
+
+## 0.21.9 (2026-12-16): Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (#3450)
+
+- **Crystallized Desert**: a desert of twilight sand over twilight sandstone, now in its own place on the Starlight's map. Red and blue starlight crystal spires rise from it, ringed with crystal clusters, crystalfleurs and crystal moss; dead lunar trees stand bare, some of their logs crystallized; desert amethysias, sunset thornbloom, amethysia grass and dead lunar bushes grow on the sand. Its caves glitter with crystal roots, crystallized grass, the tall twilvewyrm herb and stellafly and glimmerfly bushes, over patches of red and blue crystal moss.
+- **Lunaris cactus**: grows like a cactus and pricks the same; a stalk three tall grows a fruit on top. Eat the fruit (it may make you glow, or sick), cook it into gel and pack the gel into a bouncy gel block, or carve it in place with shears into a carved fruit or a fruit lantern.
+- **Glimmer Scrubland**: groves of small lunar trees in all three colours, with stretches of big ones between, tall grass, and leaning monoliths of grimstone.
+- **Blocks**: crystallized sand, dimslag (a gravel that now and then gives a deepsilver nugget) in every biome's ground, starlight crystal blocks, clusters and lanterns, red starlight crystal shards, crystal moss blocks and carpets, crystalfleur vines.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightFeatures` (dead lunar tree, starlight crystal, block patch, noise choice, pillar), `LunarisCactusBlock`, `DesertFlowerBlock`, `StoneTallPlantBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The desert flowers' stew gives poison until Powers has upstream's Crystal Infection.
+- Built by the PR checks only; not played.
+
+## 0.21.10 (2026-12-16): Eternal Starlight, part 7: the Torreya Forest (#3452)
+
+- **Torreya Forest**: now in its own place on the Starlight's map. Tall dark torreya trees with long red crowns, over glowing amaramber grass, gloomcandle roots, mauve ferns, withered starlight flowers and tall grass.
+- **Torreya wood**: logs, wood, stripped kinds, planks and the full set of wooden blocks, leaves and saplings (they grow a torreya), and torreya tiles with their slab, stairs and wall; potted torreya saplings and amaramber grass.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.SturdyPlantBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The torreya's own branching shape and its glowing vines, and the torreya campfire, come later.
+- Built by the PR checks only; not played.
+
+## 0.21.11 (2026-12-16): Eternal Starlight, part 8: the Dark Swamp (#3453)
+
+- **Dark Swamp**: now in its own place on the Starlight's map. Purple fantasy grass over nightfall mud dotted with shallow pools, banyin trees big and small and now and then a huge glowing mushroom, glowing fantaferns and fantagrass, swamp roses, nightfans, vividstalks and whisperblooms, pungency fruit vines, and moonlight lily pads, starlit lily pads and duckweed on the water. Malarite and glowing nightfall mud lie in its ground.
+- **Banyin wood**: logs, wood, stripped kinds, planks and the full set of wooden blocks, leaves, saplings (four in a square grow a huge banyin), banyin roots and muddy banyin roots.
+- **Nightfall mud**: mud, glowing mud, packed mud and mud bricks with their slab, stairs and wall; deepsilver and malarite ores in mud and packed mud.
+- **Plants**: the swamp's grasses, ferns, buds and flowers, the tall nightfan bush, glowing mushrooms (bone meal grows a huge one), lily pads (bone meal opens a starlit lily pad's glowing flower) and pungency fruit vines, planted from their seeds; pungency fruit and stew are food that may make you queasy. Fantasy grass carpet. Dyes from the Starlight's flowers (all parts so far).
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightLilyPadBlock`, `starlight.PungencyVinesBlock` and the swamp's pools in `starlight.StarlightFeatures`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The banyin's own branching shape with its roots and hanging fantagrass, the swamp's hot springs and fallen logs come later.
+- Built by the PR checks only; not played.
+
+## 0.21.12 (2026-12-16): Eternal Starlight, part 9: the Lucent Mycelium Isle (#3454)
+
+- **Lucent Mycelium Isle**: now in its own place on the Starlight's map. Huge glowing and shining mushrooms over beds of small ones, mauve ferns, conebloom and gladespike, with grimstone monoliths rising here and there.
+- **Shining mushrooms**: red, glowing mushrooms that bone meal grows huge, with their huge mushroom blocks and stems; potted shining mushrooms.
+- **Starlight Dense Forest**: now and then a huge glowing mushroom (rarely a shining one) grows among its trees, as upstream.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. The huge mushrooms take vanilla's shapes until upstream's own caps are ported.
+- Built by the PR checks only; not played.
+
+## 0.21.13 (2026-12-16): Eternal Starlight, part 10: cave moss, vines and reeds (#3455)
+
+- **Cave moss**: glowing moss hangs from cave ceilings all over the Starlight and grows longer, with mossy veins on the grimstone and voidstone walls and patches of cave moss block (and its carpet) on the floor. Shears take it.
+- **Lunar berry vines**: in the forests', plains', taiga's and scrubland's caves, vines that bear glowing lunar berries. Pick them by hand; lunar berries now plant the vines too.
+- **Hanging fantagrass**: hangs from the Dark Swamp's cave ceilings and from banyin leaves.
+- **Torreya vines**: glowing vines that hang from torreya leaves and grow down; climbable, as all these are.
+- **Lunar reeds**: tall glowing reeds by the water, on grass or sand.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. The vines on the trees start short and grow; upstream hangs them full length. Cave moss blocks don't spread with bone meal yet.
+- Built by the PR checks only; not played.
+
+## 0.21.14 (2026-12-16): demon master's trial chambers (dug under his hall) (#3447)
+
+- **The chambers** (`demontrials.TrialHalls`, `NetherTrials`): only for the demon master's trials, never worldgen. A stair goes down 22 blocks from his hall's floor to a chain of units, one per rung of his ladder, walled in two blocks of blackstone brick against the lava sea. Each unit: a way in, a waiting room with two trial spawners on crimson nylium and a vault and an ominous vault by the far door, a pass with the arena's crimson obsidian gate, and an arena (29 by 29, 14 high, four pillars) whose far gate stays shut till its champion falls. Only the first unit is dug at first; each next one when the one before is won.
+- **Trial spawners** (`TrialMobs`): Nether mobs and the ported dead by rung, with breezes: wither skeletons and blazes first, then Remnants, Withered Demons, Forlorn, Dark Sorcerers, piglin brutes, and a Soulmass at the last. They eject trial keys (ominous keys when ominous) and food, arrows, healing potions and now and then an ominous bottle.
+- **Vaults**: coin (copper bits, realm silver, gold dinars from the ominous vault), lost souls, moonstone, crimson obsidian, infused blackstone, iron and healing potions. The ominous vault also rolls a rare weapon from the item tag `jaymoskingdoms:demon_trials/ominous_weapons`, empty until Powers has the ported weapons (it gives nothing till then).
+- Nothing calls this yet: the start and the ladder come in the next two changes.
+- Built; not played.
+
+## 0.21.15 (2026-12-16): Eternal Starlight, part 11: bouldershrooms and hot springs (#3456)
+
+- **Bouldershrooms**: small pink mushrooms on the Starlight's cave walls, floors and ceilings; bone meal may grow one into a huge bouldershroom, a winding stem turning up into a broad domed cap hung with roots. Huge ones grow in the caves too. Bouldershroom stew from a bouldershroom, a glowing mushroom and a bowl; potted bouldershrooms.
+- **Hot springs**: pools of water rimmed with springstone (now and then thermal springstone) across the Starlight's land.
+- **Springstone**: with its slabs, stairs and walls, bricks, polished and chiseled springstone; thermal springstone and its bricks, which smelts into a thermal springstone ingot.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`. A hot spring's rim is all one stone here, and thermal springstone doesn't yet send up bubbles; the stew's stickiness and the thermal springstone gear are for later.
+- Built by the PR checks only; not played.
+
+## 0.21.16 (2026-12-16): Eternal Starlight, part 12: stellagmite and fallen logs (#3457)
+
+- **Stellagmites**: pale leaning spires rise from the Starlight's cave floors, glowing molten at their core.
+- **Stellagmite**: with its slab, stairs and wall, and polished stellagmite with its own. Stellagmite turns molten (glowing, and hot to stand on) beside lava or when lit with flint and steel, a fire charge, a blaze rod or powder or a thermal springstone ingot; water cools it again.
+- **Fallen logs**: lunar, northland, scarlet and banyin logs lie fallen in their forests and the swamp, some with a stump hung with vines and mushrooms (or fantasy grass) growing on top.
+- From Eternal Starlight by LeoMinecraftModding (MIT): blocks and worldgen from `tools/gen_starlight.py`.
+- Built by the PR checks only; not played.
+
+## 0.21.17 (2026-12-16): the demon master takes the Decaying Kingdom's hall (#3449)
+
+- When Powers' demon master start puts his student in a Decaying Kingdom's hall, his trial chambers are dug under it (`NetherTrials.begin`) and the kingdom's own sleeping Decaying King is gone from that hall (now, and when its chunks load later), so he doesn't wake beside a new player. The Decaying King is still one of the master's trials.
+- Built; not played.
+
+## 0.21.18 (2026-12-16): the demon master's trials: his ladder of champions (#3451)
+
+- **The ladder** (`demontrials.TrialFights`, `TrialChampions`), easiest first: the Old Champion's Remains, the Returning Knight, the Corrupted Champion, the Day Stalker and the Night Prowler together, the Decaying King, the Monarch of Chaos, the Nether Gauntlet, the Fallen Icon. Step into your next trial's arena and its gate shuts behind you; three seconds on, the champion comes up at the far end, called up as its own altar, orb or arena does it, with its own moves.
+- **Won**: its own drops, both gates open and the next chamber is dug, a toast ("Down the Stair"; "His Equal" for the last), and a ring of souls in the arena's middle for two minutes that takes you up to his hall, where he gives you his lesson for it (Powers).
+- **Fallen** (dying or going down in the fight): only the fight is lost. You wake in his hall with everything at half health, and that champion won't rise for you again till nightfall (or a day on, if the days don't turn).
+- **Leaving** the arena, the Nether or the game calls the fight off, with no harm done; the trials wait.
+- **The stair**: going down it again after a win, the dark carries you from its foot to the door of your next trial, so the chain is never walked twice.
+- Built; not played.
