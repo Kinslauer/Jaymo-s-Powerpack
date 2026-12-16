@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 19:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3497 The Within: opening the weapon rack no longer crashes the game (Powers, 2026-12-16)
 - [ ] #3491 the rest of the first talk wave: lost things, town trouble, festivals, wants, news; old talks go on (Kingdoms, 2026-12-15)
 - [ ] #3490 folk faint from their own causes; what got them down becomes a quest (Kingdoms, 2026-12-15)
 - [ ] #3489 held long and hanging guard (Vanilla+) (Kitchen, 2026-12-15)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3403 dash and roll: the looks Andy picked back (Powers, Kitchen, 2026-12-14)
 - [ ] #3402 Hearthstead ruins sit in the ground, not on a raised slab (Kingdoms, 2026-12-14)
 - [ ] #3401 Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (Powers, Kitchen, 2026-12-14)
-- [ ] #3400 armour washes in water like rags; sneak + use to put it on (Powers, 2026-12-14)
-- …and 1452 older ones.
+- …and 1453 older ones.
 
 ## Health
 
