@@ -659,6 +659,7 @@ public final class GravityPower implements Power {
 	}
 
 	private static void cool(ServerPlayer player, int ability, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		player.setAttached(COOLDOWNS, cooldowns(player).with(ability, player.level().getGameTime() + ticks));
 	}
 

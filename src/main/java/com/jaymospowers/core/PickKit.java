@@ -37,6 +37,7 @@ public final class PickKit {
 	}
 
 	public static void spend(String table, ServerPlayer player, int slot, int cooldown) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		TABLES.computeIfAbsent(table, k -> new HashMap<>()).computeIfAbsent(player.getUUID(), k -> new long[16])[slot] = player.level().getGameTime() + cooldown;
 	}
 

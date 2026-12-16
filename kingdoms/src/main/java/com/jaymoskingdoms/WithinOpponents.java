@@ -121,6 +121,13 @@ public final class WithinOpponents {
 		AT.remove(mob);
 	}
 
+	/** (Powers) {@code mob} threw one of its caller's power moves in its string's place: the string goes on to its next. */
+	public static void skip(Mob mob) {
+		if (SCRIPTS.containsKey(mob)) {
+			AT.put(mob, AT.getOrDefault(mob, 0) + 1);
+		}
+	}
+
 	/** (Powers) {@code mob} fights its own way again. */
 	public static void unscript(Mob mob) {
 		SCRIPTS.remove(mob);

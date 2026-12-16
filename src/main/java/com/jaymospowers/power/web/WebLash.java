@@ -53,6 +53,7 @@ public final class WebLash {
 
 	/** Starts {@code slot}'s cooldown, {@code ticks} long. */
 	static void cool(ServerPlayer player, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		WebSymbioteState.Cooldowns cooldowns = player.getAttached(WebSymbiote.COOLDOWNS);
 		if (cooldowns == null) {
 			cooldowns = WebSymbioteState.Cooldowns.NONE;
@@ -62,6 +63,7 @@ public final class WebLash {
 
 	/** Takes {@code cost} satiety off (not in creative); false, with its complaint, if it has too little. */
 	static boolean pay(ServerPlayer player, int cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		WebSymbioteState state = WebSymbiote.state(player);
 		if (player.isCreative()) {
 			return true;

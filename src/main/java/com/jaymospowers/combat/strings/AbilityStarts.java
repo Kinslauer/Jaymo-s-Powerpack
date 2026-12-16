@@ -252,6 +252,26 @@ public final class AbilityStarts {
 		if (!entry.when.test(player) || !entry.has.test(player) || lock(player, entry) != null) {
 			return -1;
 		}
+		boolean was = starting;
+		starting = true;
+		try {
+			return go(player, entry);
+		} finally {
+			starting = was;
+		}
+	}
+
+	/**
+	 * Whether a string's place is starting an ability just now: the string isn't cut short by it ({@code Fighting#giveWay}),
+	 * since the ability is the place's blow.
+	 */
+	public static boolean starting() {
+		return starting;
+	}
+
+	private static boolean starting;
+
+	private static int go(ServerPlayer player, Entry entry) {
 		switch (entry.channel) {
 			case DIRECT -> {
 				Predicate<ServerPlayer> direct = entry.direct;

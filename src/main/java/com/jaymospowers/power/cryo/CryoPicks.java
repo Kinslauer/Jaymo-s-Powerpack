@@ -133,6 +133,7 @@ public final class CryoPicks {
 	}
 
 	private static void cooldown(ServerPlayer player, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new long[3])[slot] = player.level().getGameTime() + ticks;
 	}
 

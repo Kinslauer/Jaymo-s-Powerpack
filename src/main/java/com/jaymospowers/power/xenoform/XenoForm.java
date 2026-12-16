@@ -241,6 +241,7 @@ public abstract class XenoForm {
 
 	/** Starts {@code slot}'s cooldown, and counts the use toward mastery. */
 	protected static void cooldown(ServerPlayer player, XenoformPower.Live live, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		if (live.ultimate && live.ult == null) {
 			// (0.18.93) the fallback Ultimate's stronger kit: every move comes back sooner (an evolved Ultimate sets its own)
 			ticks = Math.max(1, Math.round(ticks * XenoformPower.ULT_COOLDOWN));

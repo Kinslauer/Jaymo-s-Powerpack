@@ -1125,6 +1125,10 @@ public final class Fighting {
 	 * plays clean: any power key, a combat art, the air combo's launcher, pull-up and enemy step.
 	 */
 	public static void giveWay(ServerPlayer player) {
+		if (com.jaymospowers.combat.strings.AbilityStarts.starting()) {
+			// (abilities in strings) the ability is this place's blow: the string goes on
+			return;
+		}
 		Grounded.end(player);
 		State state = peek(player);
 		if (state != null && state.swinging) {

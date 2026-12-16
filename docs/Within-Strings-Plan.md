@@ -85,6 +85,11 @@ per weapon (and per boxing style, the Z Fighter's hands, each power's set).
 3. Speed-driven timing from the move data; ducking, hopping and sidestep.
 4. The Footings stance and its sync.
 5. Turn the engine on, take Combo Clash and its mixins out.
+6. Abilities in strings (Andy 2026-12-16 picks): `combat/strings/AbilityLinks` gates every ability input against the
+   blow (wind-up takes the blow back, recovery links for a quarter less, Andy's "none" abilities wait for the blow to
+   end); `AbilityStarts` is the table of how each ability is pressed; `AbilityPlaces` throws one set at a string's place
+   or footing (the weapon's own blow when it can't go; a quarter harder on the finisher). The Within shadow uses the
+   caller's power through its gifted folk's kit (`core/gifted/GiftKit`).
 
 ## Not checked
 

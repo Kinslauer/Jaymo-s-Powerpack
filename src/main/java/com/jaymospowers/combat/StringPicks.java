@@ -297,18 +297,20 @@ public final class StringPicks {
 	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
 		if (com.jaymospowers.combat.strings.AbilityPlaces.isAbility(attack)) {
 			// (abilities in strings) one of their own abilities, or a whole string's move, in any string they keep
-			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
-				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
-				&& com.jaymospowers.combat.strings.AbilityPlaces.mayPick(player, attack);
+			return keeps(player, kind) && com.jaymospowers.combat.strings.AbilityPlaces.mayPick(player, attack);
 		}
 		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
 		if (tail != null) {
 			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
-			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
-				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
-				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
+			return keeps(player, kind) && com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
 		}
 		return attack >= DEFAULT && allowed(player, kind, attack);
+	}
+
+	/** Whether {@code kind} is a string {@code player} keeps (tail moves and abilities can go in any of them). */
+	public static boolean keeps(Player player, String kind) {
+		return kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+			|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem()));
 	}
 
 	private static void put(ServerPlayer player, String kind, int place, int attack) {

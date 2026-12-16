@@ -166,5 +166,9 @@
   "message.jaymospowers.within.foe.none": "That one can't be drawn out here.",
   "message.jaymospowers.within.foe.beaten": "Beaten. Try your execution on it before it fades.",
   "message.jaymospowers.within.foe.spent": "Spent. The bout's over, and your strength comes back.",
-  "message.jaymospowers.within.dummy.word.beaten": "Beaten"
+  "message.jaymospowers.within.dummy.word.beaten": "Beaten",
+  "screen.jaymospowers.within.ability": "Ability: %s",
+  "screen.jaymospowers.within.ability.locked.key": "Unlock this ability on your power's tree first.",
+  "screen.jaymospowers.within.ability.locked.technique": "Learn this technique first, from a master or by training it.",
+  "screen.jaymospowers.within.ability.locked.perk": "Take this art's perk in your skill tree first."
 }

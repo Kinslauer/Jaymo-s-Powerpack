@@ -2013,6 +2013,7 @@ public final class ZFighterPower implements Power {
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		// (J4) a master's tricks take a little off the technique's own
 		set(player, state(player).withCooldown(slot, player.level().getGameTime(), ZFighterTricks.cooldown(player, slot, ZFighterStyles.cooldown(player, ticks))));
 	}
@@ -2050,6 +2051,7 @@ public final class ZFighterPower implements Power {
 
 	/** Spends {@code cost} ki if he has it (Rage pays for everything); otherwise says so and spends nothing. */
 	static boolean spend(ServerPlayer player, Live live, float cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		if (player.isCreative() || live.raging()) {
 			return true;
 		}

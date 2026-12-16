@@ -195,6 +195,7 @@ public final class WebFury {
 
 	/** Spends {@code amount} fury (the crowned onslaught's price); false, and nothing spent, if there is less. */
 	static boolean spend(ServerPlayer player, int amount) {
+		amount = com.jaymospowers.combat.strings.AbilityLinks.cost(player, amount); // a linked ability costs less
 		int have = fury(player);
 		if (have < amount) {
 			return false;

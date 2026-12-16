@@ -1944,6 +1944,7 @@ public final class XenoformPower implements Power {
 
 	/** (0.19.85) Takes {@code amount} off a form's time as a move's own price (Fuse's Self-Destruct), charged or not. Never in creative. */
 	public static void spend(ServerPlayer player, Live live, int amount) {
+		amount = com.jaymospowers.combat.strings.AbilityLinks.cost(player, amount); // a linked ability costs less
 		if (live.form == null || amount <= 0 || player.isCreative()) {
 			return;
 		}

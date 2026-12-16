@@ -133,6 +133,7 @@ final class ZFighterLegendHeart {
 
 	/** Takes what the dial pours in (at least {@code least}); 0 if there isn't the least. */
 	static float spend(ServerPlayer player, float least) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		Heart heart = heart(player);
 		if (player.getAbilities().instabuild) {
 			return Math.max(least, FULL * DIAL[heart.dial]);

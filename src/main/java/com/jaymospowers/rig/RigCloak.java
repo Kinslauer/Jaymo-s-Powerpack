@@ -60,13 +60,13 @@ public final class RigCloak {
     }
 
     static void init() {
-        ServerPlayNetworking.registerGlobalReceiver(CloakPacket.TYPE, (payload, context) -> {
+        ServerPlayNetworking.registerGlobalReceiver(CloakPacket.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), payload.cloak(), () -> {
             if (payload.cloak()) {
                 start(context.player());
             } else {
                 stop(context.player());
             }
-        });
+        }));
     }
 
     /** Client → server: toggle the cloak. */

@@ -78,7 +78,8 @@ public final class AbilityLinks {
 		press(player, down, () -> false, run);
 	}
 
-	private static void press(ServerPlayer player, boolean down, BooleanSupplier never, Runnable run) {
+	/** The gate with its own "can't link, waits for the blow" test. */
+	public static void press(ServerPlayer player, boolean down, BooleanSupplier never, Runnable run) {
 		ArrayDeque<Held> waiting = WAITING.get(player.getUUID());
 		boolean isNever = down && never.getAsBoolean();
 		if (waiting != null && !waiting.isEmpty()) {
