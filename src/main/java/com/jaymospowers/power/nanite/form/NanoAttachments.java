@@ -145,6 +145,9 @@ public final class NanoAttachments {
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "skin"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.INT)
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Integer> OFFERED = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "offered_piece"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	public static final AttachmentType<Long> GUARD_START = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "guard_start"),
 		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));

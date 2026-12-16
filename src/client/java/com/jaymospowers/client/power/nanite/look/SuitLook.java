@@ -25,11 +25,11 @@ public final class SuitLook {
 	 * Suited ({@code on}), and seconds since that last changed; {@code pieces} the pieces called on (SuitRules.bit, 0 with
 	 * the suit off), and seconds since each piece last changed (helmet, chest, legs, boots, gloves).
 	 */
-	public record Pose(boolean on, float seconds, int pieces, float[] since, float shield, boolean right) {
+	public record Pose(boolean on, float seconds, int pieces, float[] since, float shield, boolean right, int offer) {
 		public static final Pose OFF = new Pose(false, 1000.0F);
 
 		public Pose(final boolean on, final float seconds) {
-			this(on, seconds, on ? NanoAttachments.SUIT_ALL : 0, new float[] {seconds, seconds, seconds, seconds, seconds}, 0, false);
+			this(on, seconds, on ? NanoAttachments.SUIT_ALL : 0, new float[] {seconds, seconds, seconds, seconds, seconds}, 0, false, 0);
 		}
 
 		/** Anything to draw: suited, or the suit (or a piece of it) still coming off. */
@@ -62,7 +62,7 @@ public final class SuitLook {
 			if (bit == 0 || index >= PIECES) {
 				return this;
 			}
-			return new Pose((this.pieces & bit) != 0, this.since[index], this.pieces, this.since, shield, right);
+			return new Pose((this.pieces & bit) != 0, this.since[index], this.pieces, this.since, shield, right, offer);
 		}
 	}
 
@@ -126,6 +126,6 @@ public final class SuitLook {
 		Long guard = player.getAttached(NanoAttachments.GUARD_START);
 		float shield = guard == null ? 0 : Math.clamp((player.level().getGameTime() - guard + 1) / 6.0F, 0, 1);
 		return new Pose(state.on, (now - state.changedNanos) / 1.0E9F, pieces, since, shield,
-			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT, player.getAttachedOrElse(NanoAttachments.OFFERED, 0));
 	}
 }

@@ -51,7 +51,8 @@ public final class NaniteTests {
 		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
 		NanoAttachments.setEnergy(player, 10);
 		double intact = SuitRules.armor(player, true);
-		float taken = SuitSkin.hit(player, player.damageSources().generic(), 8);
+		check(helper, SuitSkin.hit(player, player.damageSources().generic(), 8) == 8, "armor-bypassing hits leave plates alone");
+		float taken = SuitSkin.hit(player, player.damageSources().cactus(), 8);
 		check(helper, taken == 6 && NanoAttachments.energy(player) == 9, "skin stiffens for one quarter of the hit");
 		check(helper, SuitRules.armor(player, true) == intact - 2, "the struck plate dents");
 		for (int i = 0; i < 59; i++) SuitSkin.tick(player);
@@ -62,6 +63,37 @@ public final class NaniteTests {
 		NanoAttachments.setEnergy(player, 2);
 		SuitSkin.tick(player);
 		check(helper, SuitRules.armor(player, true) == intact && NanoAttachments.energy(player) == 0, "refilling pays for the repair");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tornSkinReturnsAndAnEmptySuitBorrowsTheHelmet(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setEnergy(player, 0);
+		SuitSkin.grab(player);
+		check(helper, SuitRules.built(player) == 14, "remaining plates spread out and give up the helmet");
+		for (int tick = 0; tick < 200; tick++) SuitSkin.tick(player);
+		check(helper, SuitRules.built(player) == 15, "loose swarm rejoins within ten seconds");
+		NanoAttachments.setEnergy(player, 10);
+		SuitSkin.grab(player);
+		check(helper, SuitRules.built(player) == 13, "the grip takes one torso plate");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void wristDartChecksHandsAndEnergyOnTheServer(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setEnergy(player, 10);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+		NanoServer.act(player, com.jaymospowers.power.nanite.net.NanoPayloads.Action.DART);
+		check(helper, NanoAttachments.energy(player) == 10 && !SuitSkin.canGuard(player), "a held item leaves the wrist idle");
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		NanoServer.act(player, com.jaymospowers.power.nanite.net.NanoPayloads.Action.DART);
+		check(helper, NanoAttachments.energy(player) == 5, "one shot costs five energy");
+		NanoServer.act(player, com.jaymospowers.power.nanite.net.NanoPayloads.Action.DART);
+		check(helper, NanoAttachments.energy(player) == 5, "repeated packets cannot fire again immediately");
 		helper.succeed();
 	}
 

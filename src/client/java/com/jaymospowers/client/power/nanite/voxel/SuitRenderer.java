@@ -333,6 +333,12 @@ public final class SuitRenderer {
 				for (int x = -3; x <= 3; x += 6) tile(stack, out, light, overlay, rim, x, 0, 0, 1, h, 4);
 			}
 		}
+		if (frame.pose.offer() != 0 && part == (frame.pose.right() ? frame.model.leftArm : frame.model.rightArm)) {
+			float x = frame.pose.right() ? 1 : -1;
+			float width = frame.pose.offer() == 2 ? 5 : 3;
+			tile(stack, out, light, overlay, rim, x, 11, -2, width, 3, 1);
+			tile(stack, out, light, overlay, visorColor(frame.colors), x, 11, -2.6F, width - 1, 1, 0.5F);
+		}
 		float progress = frame.pose.shield();
 		if (progress <= 0 || part != (frame.pose.right() ? frame.model.rightArm : frame.model.leftArm)) return;
 		int side = frame.pose.right() ? -1 : 1;

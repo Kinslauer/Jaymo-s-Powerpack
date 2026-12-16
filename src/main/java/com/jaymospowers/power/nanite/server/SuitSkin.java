@@ -1,7 +1,6 @@
 package com.jaymospowers.power.nanite.server;
 
 import com.jaymospowers.combat.GuardKey;
-import com.jaymospowers.combat.Seize;
 import com.jaymospowers.power.nanite.form.*;
 import com.jaymospowers.power.nanite.gadget.ThrownTrackerDart;
 import com.jaymospowers.rig.Rig;
@@ -24,11 +23,9 @@ import static com.jaymospowers.power.nanite.form.NanoAttachments.*;
 public final class SuitSkin {
 	private static final int THIN = 1024;
 	private final int[] mend = new int[5];
-	int offer;
 	private int nextShot;
 	private Vec3 loose;
 	private int remaining;
-	private boolean grabbed;
 
 	public static boolean ready(Player player) {
 		NanoState state = NanoAttachments.get(player);
@@ -87,6 +84,13 @@ public final class SuitSkin {
 		return stiff ? damage * 0.75F : damage;
 	}
 
+	public static void grab(ServerPlayer player) {
+		if (!SuitEnchants.on(player)) return;
+		int plates = SuitRules.built(player);
+		// A grip takes the torso first and the nearest remaining plate otherwise.
+		player.getAttachedOrCreate(REPAIRS).tear(player, (plates & 2) != 0 ? 2 : Integer.lowestOneBit(plates));
+	}
+
 	private void tear(ServerPlayer player, int bit) {
 		if (bit == 0 || (skin(player) & 31) != 0) return;
 		player.setAttached(SKIN, (skin(player) & ~(bit << 5)) | bit);
@@ -125,13 +129,10 @@ public final class SuitSkin {
 		if (suited && guard(player)) {
 			if (player.getAttached(GUARD_START) == null) player.setAttached(GUARD_START, player.level().getGameTime());
 		} else if (player.getAttached(GUARD_START) != null) player.removeAttached(GUARD_START);
-		var work = player.getAttached(REPAIRS);
-		if (work != null && (!suited || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty())) work.offer = 0;
+		if (player.getAttached(OFFERED) != null && (!suited || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()))
+			player.removeAttached(OFFERED);
 		if (!suited && skin(player) == 0) return;
 		SuitSkin repairs = player.getAttachedOrCreate(REPAIRS);
-		boolean held = suited && Seize.held(player);
-		if (held && !repairs.grabbed) repairs.tear(player, Integer.lowestOneBit(SuitRules.built(player)));
-		repairs.grabbed = held;
 		repairs.crawl(player);
 		int before = skin(player);
 		if (before == 0) return;

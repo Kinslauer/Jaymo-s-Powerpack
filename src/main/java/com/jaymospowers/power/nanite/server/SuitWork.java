@@ -27,14 +27,14 @@ public final class SuitWork {
 
 	static boolean offer(ServerPlayer player, int bit) {
 		if (Integer.bitCount(bit) != 1 || (worn(player) & bit) == 0 || !player.getMainHandItem().isEmpty()) return false;
-		player.getAttachedOrCreate(NanoAttachments.REPAIRS).offer = bit;
+		player.setAttached(NanoAttachments.OFFERED, bit);
 		player.sendOverlayMessage(SuitCall.name(bit));
 		return true;
 	}
 
 	private static int offered(ServerPlayer player) {
-		var repairs = player.getAttached(NanoAttachments.REPAIRS);
-		return repairs == null || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() ? 0 : repairs.offer & worn(player);
+		Integer offer = player.getAttached(NanoAttachments.OFFERED);
+		return offer == null || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() ? 0 : offer & worn(player);
 	}
 
 	/** Called by the Sorcerer Imbue after its normal unlock, cooldown and mana checks. */
@@ -46,7 +46,7 @@ public final class SuitWork {
 			Map<Integer, String> next = old == null ? new HashMap<>() : new HashMap<>(old);
 			next.put(bit, element);
 			wearer.setAttached(NanoAttachments.ELEMENTS, Map.copyOf(next));
-			wearer.getAttachedOrCreate(NanoAttachments.REPAIRS).offer = 0;
+			wearer.removeAttached(NanoAttachments.OFFERED);
 			wearer.sendOverlayMessage(SuitCall.name(bit).copy().append(" + ").append(element));
 		}
 		return true;
@@ -92,7 +92,7 @@ public final class SuitWork {
 			if (!Boolean.TRUE.equals(KingdomsCompat.call("EnchanterOrders", "suitOrder",
 				new Class<?>[]{ServerPlayer.class, Villager.class}, false, wearer, villager))) return InteractionResult.PASS;
 			SuitEnchants.soak(wearer, from, List.of());
-			wearer.getAttachedOrCreate(NanoAttachments.REPAIRS).offer = 0;
+			wearer.removeAttached(NanoAttachments.OFFERED);
 			wearer.sendOverlayMessage(net.minecraft.world.item.enchantment.Enchantment.getFullname(enchant, rank));
 			return InteractionResult.SUCCESS;
 		});

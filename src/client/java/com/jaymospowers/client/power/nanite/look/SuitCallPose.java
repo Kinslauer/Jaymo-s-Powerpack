@@ -55,6 +55,11 @@ public final class SuitCallPose {
 			return;
 		}
 		var suit = living.getData(com.jaymospowers.client.power.nanite.cloud.CloudRegistry.SUIT);
+		if (suit != null && suit.offer() != 0) {
+			var hand = suit.right() ? player.leftArm : player.rightArm;
+			hand.xRot = -1.35F;
+			hand.yRot = suit.right() ? 0.2F : -0.2F;
+		}
 		if (suit != null && suit.shield() > 0) {
 			var arm = suit.right() ? player.rightArm : player.leftArm;
 			arm.xRot += (-1.4F - arm.xRot) * suit.shield();
