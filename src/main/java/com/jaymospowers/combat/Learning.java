@@ -54,8 +54,9 @@ import org.jspecify.annotations.Nullable;
  * body plays for it ("swing:jaymospowers:fiery_sword_attack_1"), so the same cut seen from an NPC or a player, with any
  * weapon, is the same move. A weapon's own Better Combat attacks (the ones its default string throws) are known from the
  * start; the swings added after them for string picks (Fiery Combat's and the Hellish Quart cuts,
- * {@code compat.BetterCombatClash}) are counted toward here too, but no longer gate the picks: anything can be set in the
- * Within and is thrown (Andy, 2026-12-15). A Kingdoms
+ * {@code compat.BetterCombatClash}) are learnt here, and go in a string only once learnt ({@link StringPicks#open}: Andy's
+ * pick m3, 2026-12-16, walking back part of his 2026-12-15 ruling now that every fighter throws them; Kingdoms' fighters
+ * tell each one as they start it, {@link #thrown}). A Kingdoms
  * weapon form ("form:cleave") and a boxing style ("box:bastion") learnt by watching (Kingdoms' {@code Watching}) come
  * through here too, taught by whoever registered a {@link #teacher} for them.
  * <p>

@@ -151,6 +151,23 @@ public final class BetterCombatClash {
 	}
 
 	/**
+	 * The swings offered after {@code stack}'s own attacks ({@link #attacks} past {@link #own}), each its animation's id and
+	 * its blow's share of the clip: for Kingdoms' fighters, who throw them too and so teach them (Andy, 2026-12-16: "they
+	 * should also use any of the various moves so you can learn them for your moveset"). Empty without Better Combat, or
+	 * for a weapon it doesn't know. Either side.
+	 */
+	public static java.util.List<java.util.Map.Entry<String, Float>> extraSwings(ItemStack stack) {
+		if (attacks(stack).isEmpty()) {
+			return java.util.List.of();
+		}
+		java.util.List<java.util.Map.Entry<String, Float>> out = new java.util.ArrayList<>();
+		for (Fiery extra : fiery(stack)) {
+			out.add(java.util.Map.entry(JaymosPowers.MOD_ID + ":" + extra.clip(), extra.length() <= 0.0F ? 0.4F : extra.peak() / extra.length()));
+		}
+		return out;
+	}
+
+	/**
 	 * Plays Better Combat's {@code animation} (two-handed) on {@code player} as a blow landing in {@code impact} ticks, for
 	 * everyone watching and for the swinger themselves (whose client may leave it out where its own first-person draw
 	 * stands in: {@code client.compat.BetterCombatClashClient}). For our own sets whose weapon Better Combat doesn't know,

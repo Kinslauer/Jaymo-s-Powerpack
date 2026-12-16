@@ -30,8 +30,11 @@ import org.jspecify.annotations.Nullable;
  * first three blows step through them and the fourth is the finisher, the heaviest. A pick is an attack's place in the
  * weapon's list, so attacks added to a weapon go on the end of it. Each of the {@link #BLOWS} places can be set to any
  * of the weapon's attacks, from the Within's string editor ({@code core.within.WithinEditor}; the character menu's
- * Strings and Styles tab only shows them, Andy's picks for the Within, 2026-12-14), with nothing to learn first (Andy,
- * 2026-12-15: "you should always be able to edit if you are in the within"). Picks are kept per kind of
+ * Strings and Styles tab only shows them, Andy's picks for the Within, 2026-12-14), with no Weapon Forms needed (Andy,
+ * 2026-12-15: "you should always be able to edit if you are in the within"). The weapon's own attacks are always
+ * yours; a swing offered after them (Fiery's, the Hellish Quart cuts) goes in once you've learnt it by seeing it land
+ * and stopping it ({@link Learning}; Andy's pick m3, 2026-12-16, now that every fighter throws them: {@link #open}).
+ * Picks are kept per kind of
  * weapon (Better Combat's category: every sword shares one string, every axe another), and a place left on "default"
  * throws what it did before. Blows past the fourth's place (a Z
  * Fighter's longer string) throw the third place's pick.
@@ -169,13 +172,27 @@ public final class StringPicks {
 
 	/**
 	 * The attack {@code player} picked for the {@code blow}th blow of their string with {@code stack} (counting from 1),
-	 * or null for the default string's: nothing picked there, or a pick past the weapon's attacks. (Andy, 2026-12-15: whatever
-	 * was set in the Within is thrown, with no Weapon Forms or learnt swing needed first.)
+	 * or null for the default string's: nothing picked there, a pick past the weapon's attacks, or a swing not learnt yet
+	 * ({@link #open}). (Andy, 2026-12-15: no Weapon Forms needed first.)
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
 		int pick = pickAt(player, kind(stack), place);
-		return pick >= 0 && pick < attacks ? pick : null;
+		return pick >= 0 && pick < attacks && open(player, stack, pick) ? pick : null;
+	}
+
+	/**
+	 * Whether {@code player} may put {@code stack}'s {@code attack}th attack ({@code BetterCombatClash#attacks}) in a string
+	 * and throw it (Andy's pick m3, 2026-12-16: "a weapon's own attacks are always yours, any other swing goes in your
+	 * string in the Within only once learnt"): one of the weapon's own, always; a swing offered after them once learnt
+	 * ({@link Learning#knows}), or in creative. Either side (the learnt swings are synced to their owner).
+	 */
+	public static boolean open(Player player, ItemStack stack, int attack) {
+		if (attack < 0 || attack < BetterCombatClash.own(stack) || player.isCreative()) {
+			return true;
+		}
+		List<String> attacks = BetterCombatClash.attacks(stack);
+		return attack < attacks.size() && Learning.knows(player, Learning.SWING + attacks.get(attack));
 	}
 
 	/**
@@ -317,11 +334,11 @@ public final class StringPicks {
 			return style != null && com.jaymospowers.boxing.Boxing.known(player, style)
 				&& (attack == DEFAULT || attack < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[attack]));
 		}
-		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within, no more requirement of having
-		// learned before") any of a weapon's attacks, Weapon Forms or not, learnt or not
+		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within") any of a weapon's own attacks,
+		// Weapon Forms or not; (pick m3, 2026-12-16) a swing offered after them once it's learnt
 		ItemStack main = player.getMainHandItem();
 		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
 		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
-		return attacks > 0 && attack < attacks;
+		return attacks > 0 && attack < attacks && open(player, sample, attack);
 	}
 }
