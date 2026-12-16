@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:weighted",
+  "entries": [
+    {
+      "data": "jaymoskingdoms:hanging_fantagrass_plant",
+      "weight": 1
+    }
+  ]
+}
