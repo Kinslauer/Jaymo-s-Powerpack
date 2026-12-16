@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/starlight/torreya_tile_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/starlight/torreya_tiles"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/starlight/torreya_tile_slab_top"
+    }
+  }
+}

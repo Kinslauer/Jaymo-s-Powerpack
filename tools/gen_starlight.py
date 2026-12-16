@@ -78,7 +78,7 @@ BLOCKS = {
     "dusted_brick_wall": ("self", "pickaxe", ["block/walls", "item/walls"]),
 }
 # The Starlight's woods: wood -> its sapling. Each has the full set below (lunar's logs, planks, leaves and sapling are above).
-WOODS = {"lunar": "lunar_sapling", "northland": "northland_sapling", "scarlet": "scarlet_sapling"}
+WOODS = {"lunar": "lunar_sapling", "northland": "northland_sapling", "scarlet": "scarlet_sapling", "torreya": "torreya_sapling"}
 LOGS = ["block/logs", "block/logs_that_burn", "item/logs", "item/logs_that_burn"]
 for _w in WOODS:
     BLOCKS.setdefault(_w + "_log", ("self", "axe", list(LOGS)))
@@ -189,6 +189,16 @@ for _p in ("dead_lunar_bush", "desert_amethysia", "withered_desert_amethysia", "
     POTTED.append(_p)
     BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
     NO_ITEM.add("potted_" + _p)
+# ---- the Torreya Forest (part 7) ----------------------------------------------------------------------------------
+for _b in ("torreya_tiles", "torreya_tile_slab", "torreya_tile_stairs", "torreya_tile_wall"):
+    BLOCKS[_b] = ("slab" if _b.endswith("_slab") else "self", "upstream", [])
+for _p in ("amaramber_grass", "amaramber_grass_bush"):
+    BLOCKS[_p] = ("self", None, list(_GRASS))
+BLOCKS["gloomcandle_root"] = ("shears", None, list(_GRASS))
+for _p in ("torreya_sapling", "amaramber_grass"):
+    POTTED.append(_p)
+    BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
+    NO_ITEM.add("potted_" + _p)
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -203,7 +213,7 @@ OWN_TAGS = {
     "item/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
     "block/starlight/base_stone": BASE_STONE,
 }
-for _w in ("northland", "scarlet"):
+for _w in ("northland", "scarlet", "torreya"):
     for _kind in ("block", "item"):
         OWN_TAGS["%s/starlight/%s_logs" % (_kind, _w)] = [_w + "_log", _w + "_wood", "stripped_%s_log" % _w, "stripped_%s_wood" % _w]
 # the grass block's inventory colour (upstream's default grass colour, 0x4F4893, as an opaque ARGB int)
@@ -226,11 +236,11 @@ RECIPES = ["orb_of_prophecy", "lunar_planks", "lunar_wood", "stripped_lunar_wood
 RECIPE_PREFIXES = ("twilight_sandstone", "cut_twilight_sandstone", "chiseled_twilight_sandstone", "dusted_brick")
 # and each wood's set (not its signs, boats, bird aviaries or lunar mosaic and mats, which aren't ported yet)
 RECIPE_PREFIXES += tuple(w + "_" for w in WOODS) + tuple("stripped_%s_" % w for w in WOODS)
-RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat")
+RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat", "campfire")
 # and every upstream recipe that makes or is made from these, if all it needs is ported (so their gear, Powers', is left out)
 RECIPE_LENIENT = ("grimstone", "voidstone", "nebulaite", "eternal_ice", "haze_ice", "reinforced_ice", "starcore", "deepsilver",
                   "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_", "lunaris_cactus", "crystal_moss",
-                  "starlight_crystal_lantern")
+                  "starlight_crystal_lantern", "torreya_tile")
 
 
 def up(*parts):
@@ -640,6 +650,8 @@ PORTED = {
     "icy_sea": ["starlight/ice_spike"],
     "glimmer_scrubland": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/scrubland_forest",
                           "starlight/plains_vegetation"],
+    "torreya_forest": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/torreya_forest_vegetation",
+                       "starlight/torreya_forest"],
     "crystallized_desert": ["starlight/desert_vegetation", "starlight/dead_lunar_tree", "starlight/lunaris_cactus",
                             "starlight/crystal_caves_vegetation", "starlight/red_crystal_moss_patch",
                             "starlight/red_crystal_moss_patch_ceiling", "starlight/blue_crystal_moss_patch",
@@ -668,7 +680,7 @@ STEPS = {"raw_generation": 0, "lakes": 1, "local_modifications": 2, "underground
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
 STAND_IN = {
-    "dark_swamp": "umbral_plains", "lucent_mycelium_isle": "umbral_plains", "torreya_forest": "starlight_forest",
+    "dark_swamp": "umbral_plains", "lucent_mycelium_isle": "umbral_plains",
     "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
     "solaris_isles": "starlit_sea", "starlit_sky": "starlit_sea",
 }
@@ -1041,6 +1053,10 @@ def trees():
     write(os.path.join(wg, "feature", "starlight", "taiga_forest_trees.json"),
           pick("starlight/northland", ("starlight/northland_thin", 0.25), ("starlight/northland_tall", 0.25)))
     write(os.path.join(wg, "feature", "starlight", "scarlet_forest_trees.json"), pick("starlight/scarlet"))
+    # upstream's torreya grows a 32-block trunk with layers of branches and its own crown, hung with glowing vines; until
+    # those are ported it is a tall straight trunk under a long pine crown of torreya leaves
+    tree("torreya", straight(26, 2, 8), pine(14, 18, 1), "torreya_leaves", "torreya_log")
+    write(os.path.join(wg, "feature", "starlight", "torreya_forest.json"), pick("starlight/torreya"))
     # the scrubland's lunar trees in all three colours, small and big, as upstream: groves of small ones where a broad noise
     # is high, stretches of big ones elsewhere
     write(os.path.join(wg, "feature", "starlight", "lunar_colored_small.json"),
@@ -1065,6 +1081,7 @@ def trees():
                                 + on_ground),
     }
     placed["permafrost_forest_trees"] = ("starlight/permafrost_forest_trees", [count((4, 4), (6, 1))] + on_ground)
+    placed["torreya_forest"] = ("starlight/torreya_forest", [count((8, 9), (9, 1))] + on_ground)
     placed["scrubland_forest"] = ("starlight/scrubland_forest", [count((1, 9), (6, 1))] + on_ground)
     write(os.path.join(wg, "feature", "starlight", "permafrost_forest_trees.json"),
           pick("starlight/northland", ("starlight/northland", 0.25)))
@@ -1121,6 +1138,7 @@ UPSTREAM_FEATURES.update({"stone_spike": "stone_spike", "ice_spike": "ice_spike"
 # (part 6: the desert's, the crystal caves' and the scrubland's)
 UPSTREAM_FEATURES.update({f: f for f in ("desert_vegetation", "dead_lunar_tree", "lunaris_cactus", "crystal_caves_vegetation",
                                          "red_crystal_moss_patch", "blue_crystal_moss_patch", "starlight_crystal", "lush_monolith")})
+UPSTREAM_FEATURES["torreya_forest_vegetation"] = "torreya_forest_vegetation"
 UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_patch", "blue_crystal_moss_patch_ceiling": "blue_crystal_moss_patch",
                           "starlight_crystal_surface": "starlight_crystal"})
 # upstream's own feature types and what they are here (those with no settings)

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:torreya_tiles",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:torreya_tile_stairs"
+  }
+}
