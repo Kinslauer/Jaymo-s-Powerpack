@@ -29,6 +29,7 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -61,6 +62,15 @@ import org.jspecify.annotations.Nullable;
  * <li>the farmer keeps the composter, and the animal pen gets Kitchen's feeding trough;</li>
  * <li>the woodcutters: Powers' chopping block outside a house.</li>
  * </ul>
+ * Not only Epic's towns (Andy, 2026-12-16: "add the meat hook, because i never see those, and any other jobs that dont
+ * show"): every village the game counts as one ({@link Seats#village}: ChoiceTheorem's, Dungeons and Taverns', Towns and
+ * Towers', any other mod's, Tidal Towns' rafts), Hearthstead's villages and the trade cities are fitted the same way the
+ * first time a player comes near ({@link Kind}); a trade city and a raft get their blocks swapped but no halls (a city's
+ * walls hold its trades, a raft has no land). Every building the builders finish is fitted the same way too
+ * ({@link #built}), so a ChoiceTheorem or Dungeons and Taverns butcher's shop the builders put up gets its butcher block
+ * and hooks; a butcher block with no beam near it to hang a hook from gets a short post with an arm beside it
+ * ({@link #hookPost}).
+ * <p>
  * A block of a mod that isn't loaded leaves the game's in place. A trade the town has no house for (no smoker, no bed, no
  * cauldron, no fishery by its water, no kitchen) gets a job hall ({@link JobHalls}) at the town's edge, its front to the
  * town; miners and woodcutters work the mine and tree farm a realm's builders make. {@link TownTrades} keeps the people.
@@ -92,6 +102,7 @@ public final class TownFitting {
 	private static final String[] TANNER = {"tann", "leather"};
 	private static final String[] TEMPLE = {"temple", "church", "chapel", "cleric", "shrine"};
 	private static final String[] HEALER = {"infirm", "hospital", "healer", "apothecar"};
+	private static final String[] BAKER = {"bake", "bread", "oven"};
 	private static final String[] FISHER = {"fisher", "fishing", "dock", "pier", "harbo"};
 
 	/** The towns fitted, by their start chunk (packed), in the Overworld. */
@@ -104,7 +115,16 @@ public final class TownFitting {
 	private static @Nullable Set<Long> fitted;
 	private static @Nullable Pending pending;
 
-	private record Pending(long key, StructureStart start, long since, long found) {
+	private record Pending(long key, StructureStart start, long since, long found, Kind kind) {
+	}
+
+	/** What a fitted place is: an Epic town, another mod's village, a trade city or a raft (no halls for those two). */
+	enum Kind {
+		EPIC, VILLAGE, CITY, RAFT;
+
+		boolean halls() {
+			return this == EPIC || this == VILLAGE;
+		}
 	}
 
 	private TownFitting() {
@@ -143,7 +163,7 @@ public final class TownFitting {
 		if (TownWakes.behind(server) && level.getGameTime() - p.found() < HOLD_MOST) {
 			// (no land is asked for or fitted while the server is behind, for at most HOLD_MOST ticks; the wait for the land
 			// starts again with at least half of it left, since the land may have unloaded while no ticket held it)
-			pending = new Pending(p.key(), p.start(), Math.max(p.since() + EVERY, level.getGameTime() - WAIT_TICKS / 2), p.found());
+			pending = new Pending(p.key(), p.start(), Math.max(p.since() + EVERY, level.getGameTime() - WAIT_TICKS / 2), p.found(), p.kind());
 			return;
 		}
 		BoundingBox box = p.start().getBoundingBox();
@@ -160,7 +180,7 @@ public final class TownFitting {
 		pending = null;
 		done.add(p.key());
 		level.setAttached(FITTED, List.copyOf(done));
-		fit(level, p.start());
+		fit(level, p.start(), p.kind());
 	}
 
 	private static Set<Long> fitted(ServerLevel level) {
@@ -170,7 +190,7 @@ public final class TownFitting {
 		return fitted;
 	}
 
-	/** An Epic town at {@code pos} (by its chunk's references) not yet fitted, or null. */
+	/** A town at {@code pos} (by its chunk's references, any {@link Kind}) not yet fitted, or null. */
 	private static @Nullable Pending unfitted(ServerLevel level, BlockPos pos, Set<Long> done) {
 		int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
 		if (level.getChunkSource().getChunkNow(cx, cz) == null) {
@@ -180,7 +200,8 @@ public final class TownFitting {
 		ChunkAccess chunk = level.getChunk(cx, cz);
 		for (Map.Entry<Structure, it.unimi.dsi.fastutil.longs.LongSet> e : chunk.getAllReferences().entrySet()) {
 			Identifier id = registry.getKey(e.getKey());
-			if (id == null || !id.toString().startsWith("minecraft:village_")) {
+			Kind kind = id == null ? null : kind(registry.wrapAsHolder(e.getKey()));
+			if (kind == null) {
 				continue;
 			}
 			for (long ref : e.getValue()) {
@@ -194,11 +215,25 @@ public final class TownFitting {
 				StructureStart start = level.getChunk(from.x(), from.z()).getStartForStructure(e.getKey());
 				if (start != null && start.isValid() && EpicTowns.surface(level, start)) {
 					JaymosKingdoms.LOGGER.info("Fitting the trades of the {} at {}", id, start.getBoundingBox().getCenter());
-					return new Pending(ref, start, level.getGameTime(), level.getGameTime());
+					return new Pending(ref, start, level.getGameTime(), level.getGameTime(), kind);
 				}
 			}
 		}
 		return null;
+	}
+
+	/** What {@code s} is to the fitting, or null if it isn't a town at all. */
+	static @Nullable Kind kind(Holder<Structure> s) {
+		if (Seats.epic(s)) {
+			return Kind.EPIC;
+		}
+		if (s.is(TradeCities.TAG)) {
+			return Kind.CITY;
+		}
+		if (TidalTowns.is(s)) {
+			return Kind.RAFT;
+		}
+		return Seats.village(s) || HearthVillages.is(s) ? Kind.VILLAGE : null;
 	}
 
 	// ---- fitting a town ---------------------------------------------------------------------------------------------
@@ -208,12 +243,17 @@ public final class TownFitting {
 		final Map<BlockPos, String> smokers = new LinkedHashMap<>(), furnaces = new LinkedHashMap<>(), stands = new LinkedHashMap<>(),
 			cauldrons = new LinkedHashMap<>(), composters = new LinkedHashMap<>(), beds = new LinkedHashMap<>();
 		final Set<String> names = new HashSet<>();
+		/** Whether it has a shrine already, and an herbalist's table. */
+		boolean shrine, table;
 		/** The loaded pieces' boxes, by name. */
 		final Map<String, List<BoundingBox>> boxes = new LinkedHashMap<>();
 	}
 
-	/** Swaps the job blocks in {@code start}'s houses for ours and builds a hall for any trade it has no house for. */
-	static void fit(ServerLevel level, StructureStart start) {
+	/**
+	 * Swaps the job blocks in {@code start}'s houses for ours and builds a hall for any trade it has no house for (not in a
+	 * trade city or on a raft: {@link Kind#halls}).
+	 */
+	static void fit(ServerLevel level, StructureStart start, Kind kind) {
 		long began = System.nanoTime();
 		keepTrades(level, start);
 		Found found = new Found();
@@ -224,18 +264,7 @@ public final class TownFitting {
 			if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
 				continue;
 			}
-			found.boxes.computeIfAbsent(name, n -> new ArrayList<>()).add(box);
-			for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-				BlockState state = level.getBlockState(p);
-				Map<BlockPos, String> into = state.is(Blocks.SMOKER) ? found.smokers : state.is(Blocks.FURNACE) ? found.furnaces
-					: state.is(Blocks.BREWING_STAND) ? found.stands : state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON) ? found.cauldrons
-					: state.is(Blocks.COMPOSTER) ? found.composters
-					: state.getBlock() instanceof BedBlock && !(state.getBlock() instanceof InfirmaryCot) && state.getValue(BedBlock.PART) == BedPart.HEAD
-						? found.beds : null;
-				if (into != null) {
-					into.putIfAbsent(p.immutable(), name);
-				}
-			}
+			scan(level, box, name, found);
 		}
 		BlockPos middle = start.getBoundingBox().getCenter();
 		Palette land = Palette.at(level, middle);
@@ -247,8 +276,11 @@ public final class TownFitting {
 		if (cook(level, found)) {
 			housed.add("cook");
 		}
-		if (cleric(level, found)) {
+		if (cleric(level, found) || found.shrine) {
 			housed.add("cleric");
+		}
+		if (found.table) {
+			housed.add("herbalist");
 		}
 		if (healer(level, found)) {
 			housed.add("healer");
@@ -270,6 +302,10 @@ public final class TownFitting {
 		}
 		Buildings.Kit kit = Buildings.Kit.wild(land, start.getChunkPos().pack());
 		List<String> halls = new ArrayList<>();
+		if (!kind.halls()) {
+			JaymosKingdoms.LOGGER.info("Fitted the {} at {} in {} ms: housed {}", kind, middle, (System.nanoTime() - began) / 1_000_000L, housed);
+			return;
+		}
 		if (!housed.contains("butcher")) {
 			halls.add(hall(level, start, JobHalls.butcher(kit), "butcher", wood));
 		}
@@ -285,9 +321,75 @@ public final class TownFitting {
 		if (water && !fishery) {
 			halls.add(hall(level, start, JobHalls.fishery(kit), "fishery", wood));
 		}
+		// (Andy's pick h4: every trade a town keeps, TownTrades, has its place) the herbalist's stall, and a wayside shrine
+		// for a cleric where the town has no temple, brewing stand or shrine at all
+		if (!housed.contains("herbalist")) {
+			halls.add(hall(level, start, JobHalls.herbalistStall(kit), "herbalist", wood));
+		}
+		if (!housed.contains("cleric") && Healing.SHRINE != null) {
+			halls.add(hall(level, start, wayside(kit), "shrine", wood));
+		}
 		OliveLands.grove(level, middle);
 		JaymosKingdoms.LOGGER.info("Fitted the town at {} in {} ms: housed {}; halls {}", middle, (System.nanoTime() - began) / 1_000_000L, housed,
 			halls);
+	}
+
+	/** Notes where the trades' blocks stand in {@code box} (a piece or a building called {@code name}). */
+	private static void scan(ServerLevel level, BoundingBox box, String name, Found found) {
+		found.boxes.computeIfAbsent(name, n -> new ArrayList<>()).add(box);
+		for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			BlockState state = level.getBlockState(p);
+			Map<BlockPos, String> into = state.is(Blocks.SMOKER) ? found.smokers : state.is(Blocks.FURNACE) ? found.furnaces
+				: state.is(Blocks.BREWING_STAND) ? found.stands : state.is(Blocks.CAULDRON) || state.is(Blocks.WATER_CAULDRON) ? found.cauldrons
+				: state.is(Blocks.COMPOSTER) ? found.composters
+				: state.getBlock() instanceof BedBlock && !(state.getBlock() instanceof InfirmaryCot) && state.getValue(BedBlock.PART) == BedPart.HEAD
+					? found.beds : null;
+			if (into != null) {
+				into.putIfAbsent(p.immutable(), name);
+			}
+			found.shrine |= Healing.SHRINE != null && state.is(Healing.SHRINE);
+			found.table |= Herbalists.TABLE != null && state.is(Herbalists.TABLE);
+		}
+	}
+
+	/**
+	 * A building the builders have just finished between {@code min} and {@code max} (of any design: ours, ChoiceTheorem's,
+	 * Dungeons and Taverns', a pattern book's) gets its trade's blocks as a town's houses do: a butcher's smoker the butcher
+	 * block and its hooks, a temple's brewing stand the shrine, an infirmary's bed a cot (if it has none) with a mortar, a
+	 * tannery's cauldron filled with a rack beside it, and any other smoker or furnace (not a smithy's) a stove. Only the
+	 * building's own trade is fitted: a smoker in a tavern is a stove, never a butcher's.
+	 */
+	static void built(ServerLevel level, String entry, BlockPos min, BlockPos max) {
+		BoundingBox box = BoundingBox.fromCorners(min, max);
+		if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+			return;
+		}
+		Found found = new Found();
+		scan(level, box, entry, found);
+		String wood = wood(Palette.at(level, box.getCenter()));
+		if (any(entry, BUTCHER)) {
+			butcher(level, found, wood);
+		}
+		if (any(entry, TEMPLE)) {
+			cleric(level, found);
+		}
+		if (any(entry, HEALER) && !has(level, box, InfirmaryCot.class)) {
+			healer(level, found);
+		}
+		if (any(entry, TANNER)) {
+			tanner(level, found);
+		}
+		cook(level, found);
+	}
+
+	/** Whether any block in {@code box} is a {@code kind}. */
+	private static boolean has(ServerLevel level, BoundingBox box, Class<?> kind) {
+		for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			if (kind.isInstance(level.getBlockState(p).getBlock())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -324,7 +426,7 @@ public final class TownFitting {
 			BlockPos spot = indoors(level, shop);
 			if (spot != null) {
 				level.setBlock(spot, block, Block.UPDATE_CLIENTS);
-				hooks(level, spot);
+				hooks(level, spot, wood);
 				housed = true;
 			}
 		}
@@ -336,7 +438,7 @@ public final class TownFitting {
 			housed = true;
 			if (block != null) {
 				level.setBlock(p, facing(block, level.getBlockState(p)), Block.UPDATE_CLIENTS);
-				hooks(level, p);
+				hooks(level, p, wood);
 			}
 		}
 		return housed;
@@ -348,13 +450,22 @@ public final class TownFitting {
 		return block != null ? block : JobHalls.byId("jaymoskitchen:butcher_block");
 	}
 
-	/** Up to {@link #HOOKS} meat hooks near {@code p}, each under something solid with room under it to stand. */
-	private static void hooks(ServerLevel level, BlockPos p) {
+	/**
+	 * Up to {@link #HOOKS} meat hooks near {@code p} (the ones already there counted), each under something solid with room
+	 * under it to stand; with nothing near to hang one from, a short post with an arm beside {@code p} ({@link #hookPost}).
+	 */
+	private static void hooks(ServerLevel level, BlockPos p, String wood) {
 		BlockState hook = JobHalls.byId("jaymoskitchen:meat_hook");
 		if (hook == null) {
 			return;
 		}
 		int hung = 0;
+		for (BlockPos q : BlockPos.betweenClosed(p.offset(-HOOK_REACH, -1, -HOOK_REACH), p.offset(HOOK_REACH, 3, HOOK_REACH))) {
+			if (level.getBlockState(q).is(hook.getBlock())) {
+				hung++;
+			}
+		}
+		int had = hung;
 		for (BlockPos q : nearest(p.offset(-HOOK_REACH, 1, -HOOK_REACH), p.offset(HOOK_REACH, 3, HOOK_REACH), p)) {
 			if (hung >= HOOKS) {
 				return;
@@ -364,6 +475,42 @@ public final class TownFitting {
 				hung++;
 			}
 		}
+		if (hung == 0 && had == 0) {
+			hookPost(level, p, hook, wood);
+		}
+	}
+
+	/**
+	 * A short post of the land's wood beside {@code p} with an arm out from its top, and a hook hung from the arm (Andy's
+	 * pick h3: "if there's no beam, put a short post with an arm beside the butcher block", as a camp's hook posts,
+	 * {@link MeatHooks}, but low enough for indoors: three blocks of room). False if there's nowhere beside it.
+	 */
+	static boolean hookPost(ServerLevel level, BlockPos p, BlockState hook, String wood) {
+		BlockState post = JobHalls.byId("minecraft:" + wood + "_fence");
+		if (post == null || !(post.getBlock() instanceof FenceBlock)) {
+			post = Blocks.SPRUCE_FENCE.defaultBlockState();
+		}
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockPos foot = p.relative(side);
+			if (!standable(level, foot) || !level.getBlockState(foot.above(2)).isAir()) {
+				continue;
+			}
+			for (Direction out : Direction.Plane.HORIZONTAL) {
+				BlockPos arm = foot.relative(out);
+				if (arm.equals(p) || !standable(level, arm) || !level.getBlockState(arm.above(2)).isAir()) {
+					continue;
+				}
+				level.setBlock(foot, post, Block.UPDATE_CLIENTS);
+				level.setBlock(foot.above(), post, Block.UPDATE_CLIENTS);
+				level.setBlock(foot.above(2), post.setValue(FenceBlock.PROPERTY_BY_DIRECTION.get(out), true), Block.UPDATE_CLIENTS);
+				level.setBlock(arm.above(2), post.setValue(FenceBlock.PROPERTY_BY_DIRECTION.get(out.getOpposite()), true), Block.UPDATE_CLIENTS);
+				if (hook.canSurvive(level, arm.above())) {
+					level.setBlock(arm.above(), hook, Block.UPDATE_CLIENTS);
+				}
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -402,13 +549,21 @@ public final class TownFitting {
 		return housed;
 	}
 
-	/** Every other smoker, and every furnace that isn't a smithy's, becomes Kitchen's stove. */
+	/**
+	 * Every other smoker, and every furnace that isn't a smithy's, becomes Kitchen's stove; a bakery's stay its ovens
+	 * ({@link Bakers} bakes in a smoker or furnace, never a stove).
+	 */
 	private static boolean cook(ServerLevel level, Found found) {
 		BlockState stove = JobHalls.byId("jaymoskitchen:stove");
 		boolean any = false;
-		Map<BlockPos, String> hot = new LinkedHashMap<>(found.smokers);
+		Map<BlockPos, String> hot = new LinkedHashMap<>();
+		found.smokers.forEach((p, name) -> {
+			if (!any(name, BAKER)) {
+				hot.put(p, name);
+			}
+		});
 		found.furnaces.forEach((p, name) -> {
-			if (!any(name, SMITH)) {
+			if (!any(name, SMITH) && !any(name, BAKER)) {
 				hot.put(p, name);
 			}
 		});
@@ -481,7 +636,8 @@ public final class TownFitting {
 		BlockState rack = JobHalls.byId("jaymoskitchen:drying_rack");
 		for (BlockPos p : theirs) {
 			level.setBlock(p, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3), Block.UPDATE_CLIENTS);
-			BlockPos spot = rack == null ? null : beside(level, p);
+			// (none if it has one by it already: a hall built with its own)
+			BlockPos spot = rack == null || near(level, p, rack.getBlock(), 2) ? null : beside(level, p);
 			if (spot != null) {
 				level.setBlock(spot, rack, Block.UPDATE_CLIENTS);
 			}
@@ -598,6 +754,25 @@ public final class TownFitting {
 		return what + " (no ground for it)";
 	}
 
+	/** A wayside shrine (3 x 3): a stone step, four posts of the land's wood under a slab roof, the shrine in the middle. */
+	static Blueprint wayside(Buildings.Kit k) {
+		Buildings.Sketch s = new Buildings.Sketch("wayside_shrine", 3, 3, 4);
+		for (int x = 0; x < 3; x++) {
+			for (int z = 0; z < 3; z++) {
+				s.set(x, 0, z, k.land.floor());
+				s.set(x, 3, z, k.land.woodSlab());
+			}
+		}
+		for (int x : new int[] {0, 2}) {
+			for (int z : new int[] {0, 2}) {
+				s.set(x, 1, z, k.land.fence());
+				s.set(x, 2, z, k.land.fence());
+			}
+		}
+		s.set(1, 1, 1, Healing.SHRINE.defaultBlockState());
+		return s.done();
+	}
+
 	/**
 	 * A hall's own job blocks made ours as the town's are: a butcher's shop's smoker the butcher block, any other smoker
 	 * or furnace a stove, a mortar by an infirmary's first cot (its brewing stand stays, so its cots treat you).
@@ -611,7 +786,7 @@ public final class TownFitting {
 			BlockState state = level.getBlockState(pos);
 			if (state.is(Blocks.SMOKER) && what.equals("butcher") && block != null) {
 				level.setBlock(pos, facing(block, state), Block.UPDATE_CLIENTS);
-				hooks(level, pos);
+				hooks(level, pos, wood);
 			} else if ((state.is(Blocks.SMOKER) || state.is(Blocks.FURNACE)) && stove != null) {
 				level.setBlock(pos, facing(stove, state), Block.UPDATE_CLIENTS);
 			} else if (mortar != null && state.getBlock() instanceof InfirmaryCot && state.getValue(BedBlock.PART) == BedPart.HEAD) {
@@ -734,7 +909,17 @@ public final class TownFitting {
 		return false;
 	}
 
-	/** An open spot beside {@code pos} (the same height, solid underfoot), or null. */
+	/** Whether a {@code block} stands within {@code reach} of {@code p}. */
+	private static boolean near(ServerLevel level, BlockPos p, Block block, int reach) {
+		for (BlockPos q : BlockPos.betweenClosed(p.offset(-reach, -1, -reach), p.offset(reach, 1, reach))) {
+			if (level.getBlockState(q).is(block)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+		/** An open spot beside {@code pos} (the same height, solid underfoot), or null. */
 	private static @Nullable BlockPos beside(ServerLevel level, BlockPos pos) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			BlockPos q = pos.relative(d);
