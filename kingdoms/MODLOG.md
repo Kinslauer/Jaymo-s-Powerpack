@@ -25726,3 +25726,15 @@ Kingdoms built and both tales passed validation. No in-game test.
 - **Brawlers box** (m4): a fighting person with an empty hand boxes in its people's style (the pit's: Emberborn Arrow Slit, Stoneborn Long Guard, Earthlings Bastion), down that style's string, drawn with Powers' boxing poses; its punches teach the style.
 - **Combat Arts and finishers** (m5, `NpcArts`): veterans and masters now and then roar a War Cry, Charge with a red glint and wind-up first, and Shield Throw (it flies at their foe and back to their hand); every fourth blow they land in a chain is Earthsplitter (heavy weapons) or Rend (blades), a master's every eighth a Bladestorm. They only touch the fighter's foes, never in a friendly spar. You still learn them from the Strength tree.
 - Built; not played. The street boxer's punches (Powers' boxing poses on a fighter outside the pit) and the NPC shield throw are worked out, not seen.
+
+## 0.21.3 (2026-12-16): Old-format data loads again: the server starts, loot tables back (#3515)
+
+- **The server starts again.** Moog's Structure Lib 4.1.1 (#3498) only rewrites 1.21-shaped data into 26.3's shape
+  for packs whose mod depends on it; 3.4.2 did it for every pack. Integrated Villages' swamp and oasis processor lists
+  and Luki's Grand Capitals' outpost and swamp hut then failed to parse and the Deck server refused to start.
+- The two ports now ship 26.3-shaped data (`ports/legacy_26_3.py`, the same rewrite, run by both `build_port.py`
+  scripts: 176 files). Integrated Villages' mangrove stilts were quietly empty too (its pillar list fell back to none).
+- `mixin/moogsdata/LegacyDataEveryPackMixin` hands every pack to Structure Lib's rewrite again, so the loot tables of
+  Powers, Kingdoms, Kitchen, Nanites and about seventeen other mods (Homesteads, Repurposed Structures, CTOV, Country
+  Roads, Bear Minimum, Hearthstead, Seaworthy Boats...) load as they did before 4.1. Skipped without Structure Lib.
+- Built; the Deck server start is the in-game check.
