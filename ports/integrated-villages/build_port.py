@@ -25,6 +25,9 @@ import nbtlib
 from nbtlib import Compound, List, String
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+import legacy_26_3  # noqa: E402
+
 VERSION = '1.4.0+jaymo.26.3'
 VANILLA_BLOCKS = set((ROOT / 'vanilla_blocks_26.3.txt').read_text().split())
 VANILLA_ITEMS = set((ROOT / 'vanilla_items_26.3.txt').read_text().split())
@@ -903,6 +906,9 @@ def main():
         put('pack.mcmeta', {'pack': {'description': "Integrated Villages - Jaymo pack port", 'min_format': [121, 0],
                                      'max_format': [121, 0]}})
     check()
+    # 26.3's shape for block states, spawn overrides and loot: Structure Lib 4.1 no longer rewrites them on the fly
+    upgraded = legacy_26_3.upgrade_files(out)
+    print(f'Upgraded {len(upgraded)} files to 26.3 data shape')
     target = ROOT / f'build/integrated_villages-{VERSION}.jar'
     target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as jar:
