@@ -570,6 +570,25 @@ public final class ZFighterTraining {
 		return ZFighterCreator.custom(index) ? ZFighterCreator.made(player, index) != null : of(player).knows(index);
 	}
 
+	/**
+	 * (Abilities in strings, the Within) Puts learned technique {@code index} on its key for a string's place that throws it,
+	 * without the click: what was there is handed back to put back after ({@link #giveBack}), or null if it isn't learned.
+	 */
+	public static @org.jspecify.annotations.Nullable Data lend(ServerPlayer player, int index) {
+		Data data = of(player);
+		if (index < 0 || index >= TECHNIQUES || index == SPIRIT_BOMB || index == TELEPORT || !data.knows(index)) {
+			return null;
+		}
+		player.setAttached(DATA, charged(index) ? data.withCharged(index) : data.withQuick(index));
+		return data;
+	}
+
+	/** Puts back what was on the keys before {@link #lend}, keeping anything learned since. */
+	public static void giveBack(ServerPlayer player, Data was) {
+		Data now = of(player);
+		player.setAttached(DATA, now.withQuick(was.quick()).withCharged(was.charged()));
+	}
+
 	/** Puts a learned technique on its key: G for the quick ones, V for the charged ones. */
 	static void equipTechnique(ServerPlayer player, int index) {
 		if (index == TELEPORT) {

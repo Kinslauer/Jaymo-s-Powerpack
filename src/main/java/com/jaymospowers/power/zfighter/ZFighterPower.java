@@ -1980,6 +1980,11 @@ public final class ZFighterPower implements Power {
 		return color;
 	}
 
+	/** (Abilities in strings) Whether {@code player}'s legendary heart moves are on the keys just now. */
+	public static boolean legendHeart(ServerPlayer player) {
+		return ZFighterLegendHeart.active(player);
+	}
+
 	static Live live(ServerPlayer player) {
 		return LIVE.computeIfAbsent(player.getUUID(), id -> new Live());
 	}

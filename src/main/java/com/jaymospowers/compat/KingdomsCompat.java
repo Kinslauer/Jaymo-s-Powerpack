@@ -13,6 +13,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class KingdomsCompat {
 	private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
+
+	/** Whether Kingdoms is in the pack. */
+	public static boolean loaded() {
+		return LOADED;
+	}
 	private static Method boss;
 	private static boolean looked;
 	private static Method blessing;

@@ -22,7 +22,8 @@ public final class PowerEvents {
 			PowerKey key = PowerKey.byIndex(payload.key());
 			// (0.14.1) a downed player's powers are out of reach (a key let go still goes through), bar any the power keeps live
 			if (key != null && !(payload.down() && Downed.isDowned(ctx.player()) && !usableDowned(ctx.player(), key))) {
-				Powers.key(ctx.player(), key, payload.down());
+				// (abilities in strings) met with the blow under way: a wind-up taken back, a link off the recovery, or a wait
+				com.jaymospowers.combat.strings.AbilityLinks.key(ctx.player(), key, payload.down(), () -> Powers.key(ctx.player(), key, payload.down()));
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(PowerPayloads.ModeKey.TYPE,
@@ -32,13 +33,14 @@ public final class PowerEvents {
 					return;
 				}
 				if (!(payload.down() && Downed.isDowned(ctx.player()))) {
-					Powers.mode(ctx.player(), payload.down());
+					com.jaymospowers.combat.strings.AbilityLinks.links(ctx.player(), payload.down(), () -> Powers.mode(ctx.player(), payload.down()));
 				}
 			});
 		ServerPlayNetworking.registerGlobalReceiver(PowerPayloads.UltimateKey.TYPE,
 			(payload, ctx) -> {
 				if (!(payload.down() && Downed.isDowned(ctx.player()))) {
-					Powers.ultimate(ctx.player(), payload.down());
+					// (abilities in strings, r1) an ultimate never links off a blow: pressed while one is out, it goes when it's done
+					com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), payload.down(), () -> Powers.ultimate(ctx.player(), payload.down()));
 				}
 			});
 		ServerPlayNetworking.registerGlobalReceiver(PowerPayloads.ChooseAffinity.TYPE,

@@ -343,6 +343,10 @@ public final class Fighting {
 		});
 		// (the Within) Reason's strings run on our own engine
 		com.jaymospowers.combat.strings.StringEngine.init();
+		// (abilities in strings: their keys met with the blow, their places, and how each is thrown)
+		com.jaymospowers.combat.strings.AbilityLinks.init();
+		com.jaymospowers.combat.strings.AbilityPlaces.init();
+		com.jaymospowers.combat.strings.AbilityStarts.init();
 	}
 
 	/**
@@ -1303,6 +1307,8 @@ public final class Fighting {
 
 	/** Our move sets, in the order they're asked ({@link #SETS}). */
 	private static void addSets() {
+		// (abilities in strings) an ability, or a whole string's move, set in the blow's place goes first
+		addSet(com.jaymospowers.combat.strings.AbilityPlaces.SET);
 		// (Andy's tail fighting picks) a tail move placed in a string is thrown whatever the hands hold
 		addSet(com.jaymospowers.combat.tail.TailClash.SET);
 		addSet(com.jaymospowers.power.zfighter.ApeClash.SET);

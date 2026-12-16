@@ -679,6 +679,12 @@ public final class XenoformPower implements Power {
 		return Powers.has(player, INSTANCE);
 	}
 
+	/** (Abilities in strings) The id of the alien {@code player} is just now, or null as themselves. */
+	public static @Nullable String formId(ServerPlayer player) {
+		XenoForm form = live(player).form;
+		return form == null ? null : form.id;
+	}
+
 	static Live live(ServerPlayer player) {
 		return LIVES.computeIfAbsent(player.getUUID(), id -> {
 			Live live = new Live();

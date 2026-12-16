@@ -1904,6 +1904,11 @@ public final class GravityPower implements Power {
 		GravityShockwave.start(player.level(), at, player);
 	}
 
+	/** (Abilities in strings) Whether Lift holds a living creature just now (B then yanks or slams it). */
+	public static boolean lifting(ServerPlayer player) {
+		return liftedCreature(player, state(player)) != null;
+	}
+
 	/** What Lift holds, if it's a living creature (not a chunk, an item, a cart or a corpse), or null. */
 	private static @Nullable LivingEntity liftedCreature(ServerPlayer player, State state) {
 		if (state.liftTarget < 0) {

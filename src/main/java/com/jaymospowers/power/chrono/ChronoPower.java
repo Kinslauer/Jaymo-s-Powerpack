@@ -507,7 +507,7 @@ public final class ChronoPower implements Power {
 	}
 
 	/** Whether Overclock is running for {@code player} (server side). */
-	static boolean overclocked(ServerPlayer player) {
+	public static boolean overclocked(ServerPlayer player) {
 		ChronoState state = STATES.get(player.getUUID());
 		return state != null && state.overclockLeft > 0;
 	}

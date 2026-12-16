@@ -49,7 +49,7 @@ public final class SmokeStep {
 	private SmokeStep() {
 	}
 
-	static void step(ServerPlayer player) {
+	public static void step(ServerPlayer player) {
 		if (!Powers.has(player, SmokePower.INSTANCE) || !player.isAlive() || player.isSpectator() || SmokeVapour.wholly(player)) {
 			return;
 		}

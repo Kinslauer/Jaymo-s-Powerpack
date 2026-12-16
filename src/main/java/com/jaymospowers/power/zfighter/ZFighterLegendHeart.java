@@ -111,6 +111,11 @@ final class ZFighterLegendHeart {
 	}
 
 	/** In a legendary form, and not the Great Ape. */
+	/** (Abilities in strings) Whether {@code player}'s legendary heart moves are on the keys just now. */
+	public static boolean active(ServerPlayer player) {
+		return active(player, ZFighterPower.live(player));
+	}
+
 	static boolean active(ServerPlayer player, ZFighterPower.Live live) {
 		return ZFighterLegendary.legend(live.form) && !ZFighterLineage.ape(player);
 	}
