@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 02:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 02:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3510 Guards search people and bodies for stolen goods; bigger finds mean the cells or banishment; framing clears you (Kingdoms, Kitchen, 2026-12-16)
+- [ ] #3509 ground-level building, tactical formations, and kinetic cannon breaches (Kingdoms, 2026-12-16)
 - [ ] #3508 Character menu sections (Powers, Kingdoms, 2026-12-16)
 - [ ] #3506 Armour turns blade cuts; heal straight out of the healer's satchel (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3502 Recurring cast: four more, and foes who come back (Kingdoms, 2026-12-16)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3426 tail fighting - nine tail moves for every tailed fighter, the tail graft (Powers, Kingdoms, 2026-12-14)
 - [ ] #3424 bullet jump - spend the air jump to shoot off the ground (Powers, Kingdoms, 2026-12-14)
 - [ ] #3419 wings on standing 5x5 buildings (Kingdoms, 2026-12-14)
-- [ ] #3418 Raised by a demon master: the castle start found, a view of the Nether at the end, scene lines keep their mood (Powers, Kingdoms, 2026-12-14)
-- [ ] #3417 interact outline over a downed body - fits the body lying down (Powers, Kitchen, 2026-12-14)
-- …and 1441 older ones.
+- …and 1443 older ones.
 
 ## Health
 
