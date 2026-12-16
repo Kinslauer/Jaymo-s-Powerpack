@@ -280,6 +280,7 @@ public final class MobCombat {
 		}
 		JaymosKingdoms.LOGGER.info("Better Combat is here: humanoid mobs fight with its weapon moves");
 		ServerTickEvents.END_SERVER_TICK.register(MobCombat::tick);
+		StreetBoxers.register();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(MobCombat::allowDamage);
 	}
 
@@ -371,12 +372,13 @@ public final class MobCombat {
 		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
-		Move move = pick(mob, moves, swing.combo);
+		ItemStack weapon = offHand ? mob.getOffhandItem() : mob.getMainHandItem();
+		Move move = pick(mob, moves, weapon, swing.combo);
 		double reach = moves.reach() * move.reachScale();
 		if (gap(mob, target) > reach * START_REACH_SHARE || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		start(level, mob, target, moves, move, !repeating && red(mob, moves, move), swing, now, offHand);
+		start(level, mob, target, moves, move, !repeating && red(mob, moves, weapon, move), swing, now, offHand);
 		// (ml-crit) a heavy weapon's blow may be timed to fall from a jump
 		Blows.plan(mob, target, swing.hitAt, now);
 	}
@@ -438,6 +440,11 @@ public final class MobCombat {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
 		redTell(level, mob, target, red, swing, now);
+		// (Andy's pick m1, 2026-12-16) a swing a player learns tells Powers' ledger as it starts, so seeing it land, blocking
+		// it and stopping it count toward it (Learning)
+		if (offered(offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation())) {
+			PowersCompat.learnThrown(mob, "swing:" + move.animation(), (int) (swing.hitAt - now));
+		}
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
@@ -480,9 +487,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return false;
 		}
-		Move heaviest = pick(mob, moves, 0);
+		Move heaviest = pick(mob, moves, mob.getMainHandItem(), 0);
 		for (int i = 1; i < moves.attacks().size(); i++) {
-			Move other = pick(mob, moves, i);
+			Move other = pick(mob, moves, mob.getMainHandItem(), i);
 			if (other.damage() > heaviest.damage()) {
 				heaviest = other;
 			}
@@ -552,6 +559,12 @@ public final class MobCombat {
 		PowersCompat.fieryGrounded(mob, length);
 		String animation = mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
+		if (!offHand && StreetBoxers.boxes(mob)) {
+			// (Andy's pick m4, 2026-12-16) bare-handed, a person boxes in its style: Powers' boxing poses draw the punch
+			StreetBoxers.punch(mob, (int) (swing.hitAt - now));
+			mob.setAggressive(true);
+			return;
+		}
 		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) PLAIN_UPSWING);
 		boolean animated = false;
 		for (ServerPlayer player : offHand ? List.<ServerPlayer>of() : PlayerLookup.tracking(mob)) {
@@ -655,7 +668,10 @@ public final class MobCombat {
 			mob.addTag(UNPARRYABLE_TAG);
 		}
 		try {
-			mob.doHurtTarget(level, target);
+			// (Andy's pick m4) a boxer's punch landing is seen by everyone watching, toward its style
+			if (mob.doHurtTarget(level, target) && !offHand && StreetBoxers.boxing(mob)) {
+				StreetBoxers.landed(level, mob, target);
+			}
 		} finally {
 			if (heavy) {
 				mob.removeTag(UNPARRYABLE_TAG);
@@ -673,9 +689,9 @@ public final class MobCombat {
 	 * throws only now and then, always is; a two-handed weapon's swing (every one heavy), or a heavy move with nothing
 	 * plainer to swap for, only by the roll. A band reading a parrier ({@link FoeLore}) rolls on any swing, more often.
 	 */
-	static boolean red(Mob mob, Moves moves, Move move) {
+	static boolean red(Mob mob, Moves moves, ItemStack weapon, Move move) {
 		boolean heavy = heavy(moves, move);
-		if (heavy && !moves.twoHanded() && usable(mob, moves).stream().anyMatch(other -> !heavy(moves, other))) {
+		if (heavy && !moves.twoHanded() && usable(mob, moves, weapon).stream().anyMatch(other -> !heavy(moves, other))) {
 			return true;
 		}
 		return (heavy || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
@@ -855,8 +871,8 @@ public final class MobCombat {
 	}
 
 	/** The attack the combo is on, skipping those whose conditions this mob doesn't meet. */
-	private static Move pick(Mob mob, Moves moves, int combo) {
-		List<Move> usable = usable(mob, moves);
+	private static Move pick(Mob mob, Moves moves, ItemStack weapon, int combo) {
+		List<Move> usable = usable(mob, moves, weapon);
 		Move move = usable.get(Math.floorMod(combo, usable.size()));
 		if (!moves.twoHanded() && heavy(moves, move) && mob.getRandom().nextFloat() >= HEAVY_PICK_CHANCE) {
 			// (enemy damage balance, Andy: basic attacks most of the time, the heavy ones only now and then) a heavy move in
@@ -870,8 +886,11 @@ public final class MobCombat {
 		return move;
 	}
 
-	/** The moves of {@code moves} this mob can throw: those whose conditions it meets, and only the basic ones if it's green. */
-	private static List<Move> usable(Mob mob, Moves moves) {
+	/**
+	 * The moves of {@code moves} ({@code weapon}'s) this mob can throw: those whose conditions it meets; a person's own
+	 * handful of the weapon's whole pool ({@link #handful}); only the basic ones for a green monster.
+	 */
+	private static List<Move> usable(Mob mob, Moves moves, ItemStack weapon) {
 		List<Move> usable = new ArrayList<>();
 		boolean shield = !mob.getOffhandItem().isEmpty() && mob.getOffhandItem().has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
 		boolean emptyOffhand = mob.getOffhandItem().isEmpty();
@@ -883,17 +902,111 @@ public final class MobCombat {
 		if (usable.isEmpty()) {
 			usable = moves.attacks();
 		}
-		// (0.7.30) only the experienced know the whole combo; (FightSkill) a person's step sets how much of it: two blows green,
-		// three trained, the whole combo from veteran up
+		// (0.7.30) only the experienced know the whole combo; (Andy's picks m1-m2, 2026-12-16) a person throws its own handful
+		// of the weapon's whole pool, the swings offered after its own attacks too, as many as its step allows
 		if (FightStances.person(mob)) {
-			int length = FightSkill.comboLength(mob);
-			if (length > 0) {
-				usable = WeaponForms.basic(usable, Move::animation, length);
-			}
+			usable = handful(mob, usable, weapon);
 		} else if (!WeaponForms.experienced(mob)) {
 			usable = WeaponForms.basic(usable, Move::animation);
 		}
 		return usable;
+	}
+
+	/** A person's handful, kept: the weapon it was picked for, the pool's size and its step then, and the places kept. */
+	private record Handful(net.minecraft.world.item.Item weapon, int pool, int step, int[] kept) {
+	}
+
+	private static final Map<Mob, Handful> HANDFULS = new WeakHashMap<>();
+
+	/**
+	 * (Andy's picks m1-m2, 2026-12-16: "they should also use any of the various moves so you can learn them for your
+	 * moveset") {@code mob}'s own handful of {@code weapon}'s whole pool: its own attacks it can throw ({@code own}) and the
+	 * swings Powers offers after them ({@link #extras}), as many as its step allows ({@link FightSkill#handful}), picked
+	 * once by who it is and the weapon and kept, so different fighters throw (and teach) different swings and a master
+	 * all of them. The weapon's opening attack is always in it; a fighter of a school holding its school's weapon picks the
+	 * offered swings first (the school's moves, {@code Learning}'s). In the weapon's own order.
+	 */
+	private static List<Move> handful(Mob mob, List<Move> own, ItemStack weapon) {
+		List<Move> pool = new ArrayList<>(own);
+		pool.addAll(extras(own, weapon));
+		int length = FightSkill.handful(mob, pool.size());
+		if (length >= pool.size() || pool.isEmpty()) {
+			return pool;
+		}
+		int step = FightSkill.of(mob);
+		Handful kept = HANDFULS.get(mob);
+		if (kept == null || kept.weapon() != weapon.getItem() || kept.pool() != pool.size() || kept.step() != step) {
+			List<Integer> order = new ArrayList<>();
+			for (int i = 1; i < pool.size(); i++) {
+				order.add(i);
+			}
+			long seed = mob.getUUID().getMostSignificantBits() * 31L ^ mob.getUUID().getLeastSignificantBits()
+				^ BuiltInRegistries.ITEM.getKey(weapon.getItem()).hashCode();
+			java.util.Collections.shuffle(order, new java.util.Random(seed));
+			if (schoolWeapon(mob, weapon)) {
+				// (a school's fighter favours its school's swings: the offered ones first, shuffled among themselves)
+				int ownSize = own.size();
+				order.sort(java.util.Comparator.comparingInt(i -> i >= ownSize ? 0 : 1));
+			}
+			int[] places = new int[length];
+			places[0] = 0;
+			for (int i = 1; i < length; i++) {
+				places[i] = order.get(i - 1);
+			}
+			java.util.Arrays.sort(places);
+			kept = new Handful(weapon.getItem(), pool.size(), step, places);
+			HANDFULS.put(mob, kept);
+		}
+		List<Move> out = new ArrayList<>(kept.kept().length);
+		for (int place : kept.kept()) {
+			out.add(pool.get(place));
+		}
+		return out;
+	}
+
+	/** Whether {@code mob} fights for a fighting school (a master, or posted in its land) and {@code weapon} is that school's. */
+	private static boolean schoolWeapon(Mob mob, ItemStack weapon) {
+		if (!(mob.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		com.jaymoskingdoms.forms.Schools.School school = com.jaymoskingdoms.forms.SchooledGuards.schoolOf(level, mob);
+		return school != null && school.family().holds(weapon);
+	}
+
+	/**
+	 * The swings Powers offers after {@code weapon}'s own attacks, as moves: each struck like the weapon's own attack whose
+	 * blow falls nearest the same share of its swing (its hitbox, arc, damage, reach and sound), playing its own clip.
+	 */
+	private static List<Move> extras(List<Move> own, ItemStack weapon) {
+		if (own.isEmpty()) {
+			return List.of();
+		}
+		List<Move> out = new ArrayList<>();
+		for (Map.Entry<String, Float> extra : PowersCompat.extraSwings(weapon)) {
+			double share = Mth.clamp(extra.getValue(), 0.1F, 0.9F);
+			Move like = own.get(0);
+			for (Move other : own) {
+				if (Math.abs(other.upswing() - share) < Math.abs(like.upswing() - share)) {
+					like = other;
+				}
+			}
+			out.add(new Move(like.shape(), like.angle(), like.damage(), like.reachScale(), share, like.movement(), extra.getKey(),
+				like.sound(), like.volume(), like.pitch(), like.pitchSpread(), false, false));
+		}
+		return out;
+	}
+
+	/** Whether {@code animation} is one of the swings Powers offers after {@code weapon}'s own attacks: one a player learns. */
+	static boolean offered(ItemStack weapon, @Nullable String animation) {
+		if (animation == null) {
+			return false;
+		}
+		for (Map.Entry<String, Float> extra : PowersCompat.extraSwings(weapon)) {
+			if (extra.getKey().equals(animation)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** A swing's length (ticks): the weapon's attack speed, slowed for mobs. */

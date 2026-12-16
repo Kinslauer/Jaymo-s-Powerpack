@@ -8792,4 +8792,38 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.warn("Couldn't hand Jaymo's Powers' move learning its teachers (older Powers?)", e);
 		}
 	}
+
+	// ---- (Andy, 2026-12-16, pick m1) the swings offered after a weapon's own: Powers' BetterCombatClash.extraSwings ------------
+
+	private static java.lang.invoke.@Nullable MethodHandle extraSwings;
+	private static boolean lookedForExtraSwings;
+
+	/**
+	 * The swings Powers offers after {@code stack}'s own Better Combat attacks (Fiery's, the Hellish Quart cuts), in order:
+	 * each its animation's id and its blow's share of the clip. Empty without Powers or for a weapon it gives none.
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<java.util.Map.Entry<String, Float>> extraSwings(net.minecraft.world.item.ItemStack stack) {
+		if (!lookedForExtraSwings) {
+			lookedForExtraSwings = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					extraSwings = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.compat.BetterCombatClash"),
+						"extraSwings", java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.item.ItemStack.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' extra swings (older Powers?)", e);
+				}
+			}
+		}
+		if (extraSwings == null || stack.isEmpty()) {
+			return java.util.List.of();
+		}
+		try {
+			return (java.util.List<java.util.Map.Entry<String, Float>>) extraSwings.invoke(stack);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' extra swings failed: {}", e.toString());
+			extraSwings = null;
+			return java.util.List.of();
+		}
+	}
 }

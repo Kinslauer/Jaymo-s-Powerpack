@@ -210,7 +210,10 @@ public final class WithinEditorScreen extends Screen {
 		return this.kind.startsWith("#fists/") ? Boxing.Style.byId(this.kind.substring(this.kind.indexOf('/') + 1)) : null;
 	}
 
-	/** Every move {@code player} may put in this string, as the server checks them: all of a weapon's attacks. */
+	/**
+	 * Every move {@code player} may put in this string, as the server checks them: a weapon's own attacks, and the swings
+	 * after them they've learnt ({@link StringPicks#open}).
+	 */
 	private List<Option> options(LocalPlayer player) {
 		List<Option> out = new ArrayList<>();
 		if (this.kind.isEmpty()) {
@@ -229,7 +232,9 @@ public final class WithinEditorScreen extends Screen {
 			ItemStack sample = sample(player);
 			List<String> attacks = BetterCombatClash.attacks(sample);
 			for (int i = 0; i < attacks.size(); i++) {
-				out.add(new Option(i, StringsStylesScreen.attackName(attacks.get(i), i), attacks.get(i)));
+				if (StringPicks.open(player, sample, i)) {
+					out.add(new Option(i, StringsStylesScreen.attackName(attacks.get(i), i), attacks.get(i)));
+				}
 			}
 		}
 		for (TailMove move : TailMoves.pickable(player)) {
