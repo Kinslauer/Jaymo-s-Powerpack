@@ -72,6 +72,8 @@ TYPES = {
     P + "withered_whimstaff": STAFF, P + "draugr": SWORD,
     P + "bloodletter": SWORD, P + "wraithbane": AXE, P + "glimmerfang": SWORD, P + "hallowed_moon_sword": SWORD,
     P + "hallowed_moon_greatsword": CLAYMORE, P + "sealing_sword": AXE, P + "heap_of_raw_iron": CLAYMORE,
+    P + "chapel_hammer": HAMMER, P + "silver_sword": SWORD, P + "beastwardens_blade": CLAYMORE, P + "furyblade": AXE,
+    P + "duskedge": CLAYMORE, P + "mistveil": "bettercombat:katana", P + "excalibur": SWORD,
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk

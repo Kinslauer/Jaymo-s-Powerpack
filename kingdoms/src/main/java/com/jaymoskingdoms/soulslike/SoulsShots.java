@@ -87,6 +87,31 @@ public final class SoulsShots {
 	}
 
 	/**
+	 * (Powers' Mistveil) a moonveil wave from {@code player}'s eyes where they look, of {@code damage}, lasting {@code life}
+	 * ticks; {@code vertical} stands it on its edge. Whether it flew.
+	 */
+	public static boolean moonveil(ServerPlayer player, float damage, int life, boolean vertical) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Moonveil wave = Moonveil.of(level, player, player.getLookAngle(), 1.0, damage, life).sparks(vertical ? 10 : 15, 40);
+		if (vertical) {
+			wave.roll(90.0F);
+		}
+		return level.addFreshEntity(wave);
+	}
+
+	/** (Powers' Duskedge) a Night's Edge blade rising at {@code x, y, z} for {@code player} after {@code warmup} ticks. */
+	public static boolean nightsEdge(ServerPlayer player, double x, double y, double z, float damage, int warmup) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		NightsEdge edge = NightsEdge.of(level, player, damage, warmup);
+		edge.snapTo(x, y, z, player.getYRot(), 0.0F);
+		return level.addFreshEntity(edge);
+	}
+
+	/**
 	 * (Powers' Soul Reaper and Nightfall) one of the old mod's soul summons, raised at {@code x, y, z} as {@code player}'s
 	 * thrall for {@code life} ticks: "familiar_ghost", "forlorn", "soulmass" or "remnant", with {@code bonusHealth} more
 	 * health and {@code bonusAttack} more attack. The summon, or null if none rose.

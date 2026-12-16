@@ -17,7 +17,7 @@ public final class SoulsMagic {
 	/** Kingdoms' intent for a shot that harms (its {@code Mana.HARM}). */
 	private static final int HARM = 0;
 
-	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar, moonPillar, summon;
+	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar, moonPillar, summon, moonveil, nightsEdge;
 	private static boolean looked;
 
 	private SoulsMagic() {
@@ -50,6 +50,18 @@ public final class SoulsMagic {
 					MethodType.methodType(boolean.class, ServerPlayer.class, double.class, double.class, double.class, float.class, float.class, int.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				moonPillar = null;
+			}
+			try {
+				moonveil = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "moonveil",
+					MethodType.methodType(boolean.class, ServerPlayer.class, float.class, int.class, boolean.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				moonveil = null;
+			}
+			try {
+				nightsEdge = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "nightsEdge",
+					MethodType.methodType(boolean.class, ServerPlayer.class, double.class, double.class, double.class, float.class, int.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				nightsEdge = null;
 			}
 			try {
 				summon = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "summon",
@@ -133,6 +145,30 @@ public final class SoulsMagic {
 		}
 		try {
 			return (boolean) moonPillar.invoke(player, x, y, z, damage, radius, warmup);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	/** Looses Kingdoms' moonveil wave for {@code player} (paid for already); whether it flew. */
+	public static boolean moonveil(ServerPlayer player, float damage, int life, boolean vertical) {
+		if (!look() || moonveil == null) {
+			return false;
+		}
+		try {
+			return (boolean) moonveil.invoke(player, damage, life, vertical);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	/** Raises Kingdoms' Night's Edge blade at {@code x, y, z} for {@code player} (paid for already); whether it rose. */
+	public static boolean nightsEdge(ServerPlayer player, double x, double y, double z, float damage, int warmup) {
+		if (!look() || nightsEdge == null) {
+			return false;
+		}
+		try {
+			return (boolean) nightsEdge.invoke(player, x, y, z, damage, warmup);
 		} catch (Throwable t) {
 			return false;
 		}

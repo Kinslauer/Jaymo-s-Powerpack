@@ -53,6 +53,11 @@ public class SoulsWeapon extends Item {
 		float bonus(ServerPlayer player, ItemStack stack, LivingEntity target);
 	}
 
+	/** Damage its holder takes with it in hand, as it lets it through. */
+	public interface Guard {
+		float guard(ServerPlayer player, ItemStack stack, net.minecraft.world.damagesource.DamageSource source, float damage);
+	}
+
 	/** Each tick it's carried ({@code held}: in the main hand). */
 	public interface Tick {
 		void tick(ServerPlayer player, ItemStack stack, boolean held);
@@ -68,6 +73,8 @@ public class SoulsWeapon extends Item {
 		ItemUseAnimation pose = ItemUseAnimation.SPEAR;
 		@Nullable Ability ability, use, swing;
 		@Nullable Supplier<Item> trick;
+		@Nullable Guard guard;
+		boolean trickBack;
 		final List<Hit> hits = new ArrayList<>();
 		final List<Kill> kills = new ArrayList<>();
 		final List<Bonus> bonuses = new ArrayList<>();
@@ -103,6 +110,18 @@ public class SoulsWeapon extends Item {
 
 		public Moves trick(Supplier<Item> other) {
 			this.trick = other;
+			return this;
+		}
+
+		/** A trick form reached from several weapons (the Silver Sword): it switches back to the one it came from. */
+		public Moves trickBack(Supplier<Item> otherwise) {
+			this.trick = otherwise;
+			this.trickBack = true;
+			return this;
+		}
+
+		public Moves guard(Guard guard) {
+			this.guard = guard;
 			return this;
 		}
 
@@ -150,8 +169,34 @@ public class SoulsWeapon extends Item {
 		return this.moves.ability != null;
 	}
 
-	public @Nullable Item trick() {
+	/** The form a trick weapon switches to: for a form that switches back, the weapon it came from if that's known. */
+	public @Nullable Item trick(ItemStack stack) {
+		if (this.moves.trickBack && TRICK_FROM != null && stack.has(TRICK_FROM)) {
+			Item from = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(stack.get(TRICK_FROM));
+			if (from instanceof SoulsWeapon) {
+				return from;
+			}
+		}
 		return this.moves.trick == null ? null : this.moves.trick.get();
+	}
+
+	/** Whether this form switches back to where it came from. */
+	boolean switchesBack() {
+		return this.moves.trickBack;
+	}
+
+	/** Which weapon a trick form that switches back came from. */
+	public static net.minecraft.core.component.@Nullable DataComponentType<net.minecraft.resources.Identifier> TRICK_FROM;
+
+	static void init() {
+		TRICK_FROM = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE,
+			com.jaymospowers.JaymosPowers.id("souls_trick_from"), net.minecraft.core.component.DataComponentType.<net.minecraft.resources.Identifier>builder()
+				.persistent(net.minecraft.resources.Identifier.CODEC).networkSynchronized(net.minecraft.resources.Identifier.STREAM_CODEC).build());
+	}
+
+	/** What its guard lets through of {@code damage}. */
+	float guard(ServerPlayer player, ItemStack stack, net.minecraft.world.damagesource.DamageSource source, float damage) {
+		return this.moves.guard == null ? damage : this.moves.guard.guard(player, stack, source, damage);
 	}
 
 	/** A swing with it in the main hand. */
@@ -252,7 +297,7 @@ public class SoulsWeapon extends Item {
 			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.ability_key").withStyle(ChatFormatting.DARK_AQUA));
 		}
 		if (this.moves.trick != null) {
-			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.trick_key", this.moves.trick.get().getDefaultInstance().getHoverName())
+			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.trick_key", java.util.Objects.requireNonNull(this.trick(stack)).getDefaultInstance().getHoverName())
 				.withStyle(ChatFormatting.DARK_AQUA));
 		}
 		SoulsLore.lore(this, builder);

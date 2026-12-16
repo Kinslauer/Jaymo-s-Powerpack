@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " ##",
+    "#O ",
+    "X  "
+  ],
+  "key": {
+    "#": "jaymospowers:moonstone",
+    "O": "#jaymospowers:sovereign_souls",
+    "X": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:mistveil",
+    "count": 1
+  }
+}

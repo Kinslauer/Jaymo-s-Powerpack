@@ -25,6 +25,7 @@ public final class SoulsArms {
 	static void init() {
 		Essence.init();
 		SoulsLevel.init();
+		SoulsWeapon.init();
 		// the moonlight swords: the Bluemoon pair is made of moonstone, a Sovereign Soul makes them the Lunar pair, and an
 		// Essence of Luminescence a Lunar one the Pure Moonlight Greatsword
 		BLUEMOON_SHORTSWORD = moonlight("bluemoon_shortsword", Rarity.RARE, false, 7, 1.6F, new MoonlightSword.Swing(3.0F, 1.5F, 120, 4.0F), null);
@@ -39,6 +40,7 @@ public final class SoulsArms {
 		BossArms.init();
 		DarkArms.init();
 		HolyArms.init();
+		KnightArms.init();
 		// a kill with a Soulslike weapon in hand: its kill moves
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
@@ -52,7 +54,16 @@ public final class SoulsArms {
 	public static float hurt(net.minecraft.world.entity.LivingEntity victim, net.minecraft.world.damagesource.DamageSource source, float damage) {
 		if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && source.getDirectEntity() == player
 			&& player.getMainHandItem().getItem() instanceof SoulsWeapon weapon) {
-			return damage + weapon.bonus(player, player.getMainHandItem(), victim);
+			damage += weapon.bonus(player, player.getMainHandItem(), victim);
+		}
+		damage = KnightArms.blighted(victim, damage);
+		if (victim instanceof net.minecraft.server.level.ServerPlayer holder) {
+			for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+				net.minecraft.world.item.ItemStack held = holder.getItemInHand(hand);
+				if (held.getItem() instanceof SoulsWeapon weapon) {
+					damage = weapon.guard(holder, held, source, damage);
+				}
+			}
 		}
 		return damage;
 	}

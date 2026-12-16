@@ -68,6 +68,11 @@ LOOKS = {"wraithbane": ("lich_bane", "", ""), "glimmerfang": ("sting", "souls_li
          "hallowed_moon_sword": ("holy_moonlight_sword", "soul_charged", "holy_moonlight_sword_charged"),
          "hallowed_moon_greatsword": ("holy_moonlight_greatsword", "soul_charged", "holy_moonlight_greatsword_charged"),
          "sealing_sword": ("master_sword", "souls_lit", "master_sword_prime"), "heap_of_raw_iron": ("guts_sword", "", "")}
+# the knightly arms (soulslike/KnightArms), flat or in Blockbench, made by their own recipes: ours -> theirs
+KNIGHTS = {"chapel_hammer": "kirkhammer", "silver_sword": "silver_sword", "beastwardens_blade": "holy_greatsword", "furyblade": "rageblade",
+           "duskedge": "nights_edge_item", "mistveil": "moonveil", "excalibur": "excalibur"}
+# weapons that make their foes bleed (Powers' wounds: jaymospowers:rending)
+RENDING = ("mistveil",)
 # their GeckoLib item renderer drew the model half a block in (GeoItemRenderer), which the item model's transformation does here
 GEO_OFFSET = [1, 0, 0, 0.5, 0, 1, 0, 0.51, 0, 0, 1, 0.5, 0, 0, 0, 1]
 # the Kingdoms skill bar's spells for the Soulslike weapons' keys (soulslike/SoulsBar): move, name, what it does
@@ -84,12 +89,14 @@ NAMES = {"sovereign_soul_red": "Sovereign Soul", "sovereign_soul_dark": "Soverei
          "ruinblade": "Ruinblade", "daybringer": "Daybringer", "empowered_daybringer": "Empowered Daybringer",
          "withered_whimstaff": "Withered Whimstaff", "bloodletter": "Bloodletter", "wraithbane": "Wraithbane",
          "glimmerfang": "Glimmerfang", "hallowed_moon_sword": "Hallowed Moon Sword", "hallowed_moon_greatsword": "Hallowed Moon Greatsword",
-         "sealing_sword": "Sealing Sword", "heap_of_raw_iron": "Heap of Raw Iron"}
+         "sealing_sword": "Sealing Sword", "heap_of_raw_iron": "Heap of Raw Iron", "chapel_hammer": "Chapel Hammer",
+         "beastwardens_blade": "Beastwarden's Blade", "furyblade": "Furyblade", "duskedge": "Duskedge", "mistveil": "Mistveil"}
 # words in their lore that name things we renamed
 RENAMED_WORDS = (("Empowered Dawnbreaker", "Empowered Daybringer"), ("Dawnbreaker", "Daybringer"),
                  ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Withered Wabbajack", "Withered Whimstaff"),
                  ("Bloodthirster", "Bloodletter"), ("Lich Bane", "Wraithbane"), ("Holy Moonlight Greatsword", "Hallowed Moon Greatsword"),
-                 ("Holy Moonlight Sword", "Hallowed Moon Sword"), ("Master Sword", "Sealing Sword"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
+                 ("Holy Moonlight Sword", "Hallowed Moon Sword"), ("Master Sword", "Sealing Sword"), ("Kirkhammer", "Chapel Hammer"),
+                 ("Ludwig's Holy Blade", "Beastwarden's Blade"), ("Guinsoo's Rageblade", "Furyblade"), ("Night's Edge", "Duskedge"), ("Moonveil", "Mistveil"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
                  ("Twinkling Titanite", "Starforge Shard"))
 # lang lines that are ours, not theirs
 OWN_LINES = {
@@ -177,6 +184,28 @@ OWN_LINES = {
     "tooltip.jaymospowers.soulslike.dragons_scourge.1": "Strikes harder on the Ender Dragon",
     "tooltip.jaymospowers.soulslike.rage": "Rage",
     "tooltip.jaymospowers.soulslike.rage.1": "Ability key: Strength for ten seconds",
+    "tooltip.jaymospowers.soulslike.fury": "Fury",
+    "tooltip.jaymospowers.soulslike.fury.1": "Each strike quickens you a step more (Haste), up to Haste IV",
+    "tooltip.jaymospowers.soulslike.soul_of_cinder": "Soul of Cinder",
+    "tooltip.jaymospowers.soulslike.soul_of_cinder.1": "In hand while you burn, it strengthens you",
+    "tooltip.jaymospowers.soulslike.tainted_edge": "Tainted Edge",
+    "tooltip.jaymospowers.soulslike.tainted_edge.1": "Each strike blights the foe deeper: their armour shields them less",
+    "tooltip.jaymospowers.soulslike.tainted_edge.2": "Blighted deep enough, a player's armour decays",
+    "tooltip.jaymospowers.soulslike.edge_of_night": "Edge of Night",
+    "tooltip.jaymospowers.soulslike.edge_of_night.1": "Hold, then let go: blades of night rise in a line ahead (%s mana)",
+    "tooltip.jaymospowers.soulslike.edge_of_night.2": "Ability key: a ring of them rises round you instead",
+    "tooltip.jaymospowers.soulslike.bleed": "Bleed",
+    "tooltip.jaymospowers.soulslike.bleed.1": "Its cuts bleed",
+    "tooltip.jaymospowers.soulslike.moonveil": "Moonveil",
+    "tooltip.jaymospowers.soulslike.moonveil.1": "Hold, then let go: a wave of moonlight flies flat ahead (%s mana)",
+    "tooltip.jaymospowers.soulslike.moonveil.2": "Sneak as you let go: a tall wave that flies further and strikes harder",
+    "tooltip.jaymospowers.soulslike.life_guard": "Life Guard",
+    "tooltip.jaymospowers.soulslike.life_guard.1": "In hand, it takes part of each blow on itself, in wear",
+    "tooltip.jaymospowers.soulslike.life_guard.2": "A blow that would kill you may be thrown back in a burst instead",
+    "tooltip.jaymospowers.soulslike.sonic_boom": "Sonic Boom",
+    "tooltip.jaymospowers.soulslike.sonic_boom.1": "Hold, then let go: a warden's boom strikes your foe or the nearest one (%s mana)",
+    "tooltip.jaymospowers.soulslike.lightbringer": "Lightbringer",
+    "tooltip.jaymospowers.soulslike.lightbringer.1": "In hand, darkness and blindness fall away, and you are quickened and strengthened",
 }
 
 
@@ -269,7 +298,8 @@ def lang(a):
         with open(path, encoding="utf-8") as f:
             ours = json.load(f)
     pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")] + list(WEAPONS) + [
-        (g[0], o) for o, g in GEO.items()] + [(t, o) for o, t in FLAT.items()] + [(g[0], o) for o, g in LOOKS.items()]
+        (g[0], o) for o, g in GEO.items()] + [(t, o) for o, t in FLAT.items()] + [(g[0], o) for o, g in LOOKS.items()] + [
+        (t, o) for o, t in KNIGHTS.items()]
     for t, o in pairs:
         ours["item.%s.%s" % (NS, o)] = NAMES.get(o) or rename(theirs["item.%s.%s" % (OLD, t)])
         n = 1
@@ -288,7 +318,12 @@ def tag(path, add):
         return
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    have = json.loads(text)["values"]
+    data = json.loads(text)
+    have = data["values"]
+    if not have:
+        data["values"] = list(add)
+        write(path, data)
+        return
     for v in add:
         if v in have:
             continue
@@ -509,10 +544,54 @@ def looks(a):
     tag(os.path.join(vt, "swords.json"), ours_ids(*LOOKS))
 
 
+def their_ids():
+    """Their item ids -> ours, for their own recipes."""
+    out = {t: o for t, o, _ in MATERIALS}
+    out.update({t: o for t, o in WEAPONS})
+    for group in (GEO, LOOKS):
+        out.update({g[0]: o for o, g in group.items()})
+    for group in (FLAT, KNIGHTS):
+        out.update({t: o for o, t in group.items()})
+    out.update({"lord_soul_" + s: "sovereign_soul_" + s for s in SOULS})
+    return out
+
+
+def their_recipe(a, theirs, ours):
+    """Their crafting recipe for `theirs`, made ours: their items and the lord_soul tag renamed (an id we lack fails)."""
+    path = os.path.join(a, "..", "..", "..", "generated", "data", OLD, "recipe", theirs + ".json")
+    with open(path, encoding="utf-8") as f:
+        r = json.load(f)
+    names = their_ids()
+
+    def ingredient(i):
+        if "tag" in i:
+            return "#%s:sovereign_souls" % NS if i["tag"] == OLD + ":lord_soul" else "#" + i["tag"]
+        ns, name = i["item"].split(":")
+        return i["item"] if ns != OLD else NS + ":" + names[name]
+    if r["type"] == "minecraft:crafting_shaped":
+        shaped(ours, r["pattern"], {k: ingredient(v) for k, v in r["key"].items()}, NS + ":" + ours, category=r.get("category", "misc"))
+    else:
+        recipe(ours, {"type": r["type"], "template": ingredient(r["template"]), "base": ingredient(r["base"]),
+                      "addition": ingredient(r["addition"]), "result": {"id": NS + ":" + ours}}, ())
+
+
+def knights(a):
+    """The knightly arms: their models, their recipes (the Silver Sword is only a trick form), tags."""
+    for ours, theirs in KNIGHTS.items():
+        model3d(a, theirs, ours)
+        write(os.path.join(ASSETS, "items", ours + ".json"), {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, ours)}})
+        if ours != "silver_sword":
+            their_recipe(a, theirs, ours)
+    write(os.path.join(DATA, NS, "tags", "item", "echo_shard_tool_materials.json"), {"values": ["minecraft:echo_shard"]})
+    vt = os.path.join(DATA, "minecraft", "tags", "item")
+    tag(os.path.join(vt, "swords.json"), ours_ids(*KNIGHTS))
+    tag(os.path.join(DATA, NS, "tags", "item", "rending.json"), ours_ids(*RENDING))
+
+
 def upgrades():
     """Each upgradable weapon's smithing: a Netherite Upgrade template, the weapon and a Starforge Shard give it back one
     level up (SoulsSmithingMixin sets the level)."""
-    for ours in [o for _, o in WEAPONS] + list(GEO) + list(FLAT) + list(LOOKS):
+    for ours in [o for _, o in WEAPONS] + list(GEO) + list(FLAT) + list(LOOKS) + list(KNIGHTS):
         write(os.path.join(DATA, NS, "recipe", "soulslike", "upgrade", ours + ".json"), {
             "type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
             "base": NS + ":" + ours, "addition": NS + ":starforge_shard", "result": {"id": NS + ":" + ours}})
@@ -593,6 +672,7 @@ def main(argv):
     weapons(a)
     geo_weapons(a)
     looks(a)
+    knights(a)
     upgrades()
     bar_moves()
     print("wrote Soulslike Weaponry's Powers files")

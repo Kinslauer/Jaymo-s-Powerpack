@@ -34,7 +34,7 @@ public final class SoulsBar {
 		if (weapon.hasAbility()) {
 			out.add(ABILITY);
 		}
-		if (weapon.trick() != null) {
+		if (weapon.trick(player.getMainHandItem()) != null) {
 			out.add(SWITCH);
 		}
 		return out;
@@ -53,11 +53,16 @@ public final class SoulsBar {
 		if (ABILITY.equals(move)) {
 			return weapon.ability(player, stack);
 		}
-		Item other = weapon.trick();
+		Item other = weapon.trick(stack);
 		if (!SWITCH.equals(move) || other == null) {
 			return false;
 		}
 		ItemStack switched = stack.transmuteCopy(other, stack.getCount());
+		if (other instanceof SoulsWeapon form && form.switchesBack() && !weapon.switchesBack()) {
+			switched.set(SoulsWeapon.TRICK_FROM, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()));
+		} else {
+			switched.remove(SoulsWeapon.TRICK_FROM);
+		}
 		Grades.bake(switched);
 		player.setItemInHand(InteractionHand.MAIN_HAND, switched);
 		player.getCooldowns().addCooldown(switched, SWITCH_COOLDOWN);
