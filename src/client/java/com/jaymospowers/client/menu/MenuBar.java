@@ -86,7 +86,7 @@ final class MenuBar {
 				natural += font.width(groupName(group)) + 2 * PAD + 10;
 			}
 		}
-		// on a narrow screen the plates shrink (and their names are cut) to stay left of the look button
+		// Share narrow bars proportionally. Drop the arrows before shrinking the lettering.
 		int room = buttonX - 8 - GAP * Math.max(0, groups.size() - 1);
 		float fit = natural > room ? Math.max(0, room) / (float)natural : 1.0F;
 		for (String group : groups) {
@@ -121,6 +121,7 @@ final class MenuBar {
 				for (MenuTabs.Tab t : tabs) {
 					w = Math.max(w, font.width(t.label()) + 16 + 20);
 				}
+				w = Math.min(w, screen.width - 4);
 				int rows = Math.max(1, Math.min(tabs.size(), (screen.height - MenuTabs.BAR_H - 8) / ROW));
 				return new Drop(Math.max(2, Math.min(p.x(), screen.width - w - 2)), MenuTabs.BAR_H, w, rows * ROW + 4, rows, tabs);
 			}
@@ -239,6 +240,20 @@ final class MenuBar {
 		}
 	}
 
+	private static void caption(GuiGraphicsExtractor g, Font font, Component label, int x, int y, int room, int color) {
+		int width = font.width(label);
+		if (width <= room) {
+			g.text(font, label, x, y, color);
+			return;
+		}
+		float scale = Math.max(1, room) / (float)width;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y + 4 * (1 - scale));
+		g.pose().scale(scale, scale);
+		g.text(font, label, 0, 0, color);
+		g.pose().popMatrix();
+	}
+
 	private static void drawBar(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, MenuTabs.Tab page) {
 		Font font = Minecraft.getInstance().font;
 		Bar bar = bar(screen, page);
@@ -250,12 +265,19 @@ final class MenuBar {
 		for (Plate p : bar.plates()) {
 			boolean picked = p.group().equals(pageGroup), hot = p.group().equals(open);
 			int y = MenuTabs.STRIP_Y, h = MenuTabs.STRIP_H;
-			graphics.fill(p.x(), y, p.x() + p.w(), y + h, picked || hot ? GOLD_EDGE : PowerScreen.COLOR_LIGHT);
-			graphics.fill(p.x() + 1, y + 1, p.x() + p.w() - 1, y + h - 1, hot ? PowerScreen.COLOR_WELL_LIGHT : picked ? PowerScreen.COLOR_BODY : PowerScreen.COLOR_TAB);
-			int color = picked ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT;
-			int pad = p.w() >= font.width(groupName(p.group())) + 2 * PAD + 10 ? PAD : 3;
-			UiStyle.line(graphics, font, groupName(p.group()), p.x() + pad, y + (h - 8) / 2, p.w() - 2 * pad - 8, color);
-			triangle(graphics, p.x() + p.w() - pad - 5, y + (h - 3) / 2, color);
+			int color = picked || hot ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT;
+			if (picked || hot) {
+				graphics.fill(p.x(), y, p.x() + p.w(), y + h, hot ? 0xFF48321C : 0xFF342517);
+				graphics.fill(p.x(), y + h - 2, p.x() + p.w(), y + h, GOLD_EDGE);
+			}
+			Component label = groupName(p.group());
+			boolean arrow = p.w() >= font.width(label) + 2 * PAD + 10;
+			int room = p.w() - (arrow ? 10 : 0) - 4;
+			int x = p.x() + 2 + Math.max(0, room - font.width(label)) / 2;
+			caption(graphics, font, label, x, y + (h - 8) / 2, room, color);
+			if (arrow) {
+				triangle(graphics, p.x() + p.w() - PAD - 5, y + (h - 3) / 2, color);
+			}
 		}
 		if (bar.nameX() >= 0) {
 			graphics.text(font, page.label(), bar.nameX() + GAP, MenuTabs.STRIP_Y + (MenuTabs.STRIP_H - 8) / 2, PowerScreen.COLOR_DIM, false);
@@ -299,7 +321,7 @@ final class MenuBar {
 						graphics.fill(d.x() + 4, ry + 1, d.x() + 20, ry + 17, 0xB0141418);
 					}
 				}
-				UiStyle.line(graphics, font, t.label(), d.x() + 24, ry + (ROW - 8) / 2, d.w() - 30,
+				caption(graphics, font, t.label(), d.x() + 24, ry + (ROW - 8) / 2, d.w() - 30,
 					lock != null ? LOCKED : here ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT);
 				if (hover && lock != null && !lock.getString().isEmpty()) {
 					tip = lock;
@@ -383,7 +405,7 @@ final class MenuBar {
 					} else if (hover && lock == null) {
 						graphics.fill(2, y, w - 5, y + SIDE_ROW, PowerScreen.COLOR_WELL_LIGHT);
 					}
-					UiStyle.line(graphics, font, e.tab().label(), 10, y + 2, w - 20,
+					caption(graphics, font, e.tab().label(), 10, y + 2, w - 20,
 						lock != null ? LOCKED : here ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT);
 					if (hover && lock != null && !lock.getString().isEmpty()) {
 						tip = lock;
