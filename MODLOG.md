@@ -15852,3 +15852,11 @@ Built in CI; not played.
 - Every blade costs Kingdoms mana like a spell; with too little (or without Kingdoms) none flies, and the sword still cuts. Better Combat swings: sword combo for the shortswords, claymore for the greatswords.
 - Classes: `soulslike/SoulsArms`, `MoonlightSword`, `Essence`, `SoulsMagic`; mixins `SoulsSwingMixin`, `SoulsPunchMixin`.
 - Built; not played.
+
+## 0.35.14 (2026-12-16): Crude mattocks, swords and javelins show their lashing (#3532)
+
+- A stone, flint or wooden mattock, sword or javelin now shows a lashing where its head meets its handle (the sword's
+  over its guard), drawn like the pickaxe's binding: string, vine or leather.
+- Whoever made it decides what it's bound with: goblins' tools are lashed with vine, barbarians' and orcs' with leather,
+  everyone else's (and one you make at the Tool Station) with string.
+- Metal and bone ones look as they did.
