@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 18:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 18:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -7,7 +7,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-16 02:23 2026-12-16 2:25 AM Claude: new NVIDIA key works; piece 009 written; lore_story.py running in the background for the rest (log hermes/logs/lore…
-- [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · see the note
 - [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · see the note
 - [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · see the note
 - [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · see the note
@@ -19,12 +18,13 @@ Nothing stuck.
 
 ## On the board
 
-6 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+7 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3542 Octo Core - arms work as legs, and can break (Powers, 2026-12-16)
 - [ ] #3540 nanite suit - four legs out of your back (Powers, 2026-12-16)
 - [ ] #3538 The Within's Shadowbox calls an opponent to fight you (Powers, Kingdoms, 2026-12-16)
 - [ ] #3537 Vaporized creatures leave their bones with Jaymo's Kitchen (Powers, Kitchen, 2026-12-16)
@@ -84,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3477 interact key leaves fights alone (Powers, Kingdoms, Kitchen, 2026-12-15)
 - [ ] #3476 wind bar: hunger holds back less, and the bar says what holds it back (Powers, 2026-12-15)
 - [ ] #3475 the interact key's gold outline leaves your fight alone (Powers, Kingdoms, Kitchen, 2026-12-15)
-- [ ] #3474 creative opens every boxing style in the Within (Powers, 2026-12-15)
-- …and 1475 older ones.
+- …and 1476 older ones.
 
 ## Health
 
