@@ -38,6 +38,8 @@ public final class SkillBar {
 	private static final Set<String> SEEN = new LinkedHashSet<>();
 	/** What Spell Engine offers right now, before it is arranged. */
 	private static List<String> now = List.of();
+	/** The bar as it shows now, arranged: its skills in their places. */
+	private static List<String> bar = List.of();
 
 	private SkillBar() {
 	}
@@ -45,13 +47,37 @@ public final class SkillBar {
 	static void reset() {
 		SEEN.clear();
 		now = List.of();
+		bar = List.of();
 	}
 
 	/** Spell Engine's skills as the player arranged them (its bar is filled from this). */
 	public static List<SpellCast.Option> arrange(LocalPlayer player, List<SpellCast.Option> options) {
-		now = options.stream().map(o -> o.id().toString()).toList();
+		// (a key on the bar that isn't the player's yet, such as a power move not unlocked, isn't offered)
+		List<SpellCast.Option> offered = options.stream().filter(o -> BarKeyDrive.offered(player, Identifier.tryParse(o.id().toString()))).toList();
+		now = offered.stream().map(o -> o.id().toString()).toList();
 		SEEN.addAll(now);
-		return BarLoadout.of(player).shown(options, o -> o.id().toString());
+		List<SpellCast.Option> shown = BarLoadout.of(player).shown(offered, o -> o.id().toString());
+		bar = shown.stream().map(o -> o.id().toString()).toList();
+		return shown;
+	}
+
+	/** The bar as it shows now (skill ids, in their places). */
+	static List<String> bar() {
+		return bar;
+	}
+
+	/** What fires the bar's place {@code slot} (counted from 0), as the Skill Bar page shows it, or null for none. */
+	static @Nullable KeyMapping keyAt(LocalPlayer player, int slot) {
+		List<WrappedKeybinding> keys = Keybindings.Wrapped.all();
+		if (slot < 0 || slot >= keys.size()) {
+			return null;
+		}
+		Options options = Minecraft.getInstance().options;
+		if (slot == 0 && useKey() && SpellHotbar.expectedUseStack(player) == null) {
+			return options.keyUse;
+		}
+		WrappedKeybinding.Unwrapped bound = keys.get(slot).get(options);
+		return bound == null ? null : bound.keyBinding();
 	}
 
 	/** Every skill to arrange, in the player's order: the bar's, the belt's forms, and what it has offered or they arranged. */
@@ -82,7 +108,7 @@ public final class SkillBar {
 			if (spell == null) {
 				continue;
 			}
-			boolean hidden = loadout.hidden().contains(id), on = !hidden && now.contains(id);
+			boolean hidden = loadout.hides(id), on = !hidden && now.contains(id);
 			KeyMapping key = null;
 			boolean use = false;
 			if (on && slot < keys.size()) {
