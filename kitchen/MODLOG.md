@@ -4770,3 +4770,10 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Incoming blows on your lock**: the five dots that closed in and gathered into a big chevron are gone. A low blow now shows as a thin semicircle under the lock's dot, a high blow as the same over it, and a middle blow (or one whose line isn't known yet) as a short line through it. Same colours as before (white, gold in the perfect-parry window, red heavy, yellow unblockable). It fades in and brightens as the blow comes, blinks when a second blow is close behind, and when the blow meets your guard it flashes steel, gold, white or red and fades (no ring burst, no breaking apart).
 - The edge glow, its chevrons and the Web/Chrono lightning for attackers you aren't locked onto are unchanged.
 - `IncomingBlowsClient.nearMark` replaces `aroundMark`. Compiles; not played.
+
+## 0.9.37 (2026-12-16): Screen motion - Vanilla+ copies (#3561)
+
+- The key clash window slides in and flashes when it hands over to the next clash, counts the run ("Clash 2 of 4"), names mark keys and unnamed key groups readably (as in Reason).
+- Cooking: each new step (the dish picked, the fire, the result) slides in under the header; the wait for the server doesn't.
+- Vanilla+ alone has no Settings page: `/screenmotion on|off` turns it on or off there (with Reason, the Settings switch does).
+- Built and compiled; not played.

@@ -26102,3 +26102,12 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - **Every village with children**: snatching and the search work in any world and any settlement. Where no lawful realm holds the town (barbarian, orc and goblin camps, havens and towns in other worlds, unclaimed villages), there's no crime to report: the fighters near whoever heard or saw it (guards, archers, armed folk, golems within 32 blocks) turn on you instead, and the search is made by the fighters and parents living there.
 - **Searching from the sky**: every searcher who can fly takes to the air. Gifted villagers whose power flies sweep a ring half again as wide, 12 blocks up, hovering over each spot; NPC vampires fly as bats to each spot at night when their bat form is ready (on foot otherwise). From the air they spot the child from 32 blocks instead of 16. (`ChildSnatching`, `Vampires.searchFlight`)
 - Built; not played.
+
+## 0.21.49 (2026-12-16): Screen motion - pages, steps and talk lines move in (#3561)
+
+- **Life story**: Next slides the new page in from the right, Back from the left. Framed pages slide under their heading; the full-screen list and gender pages slide whole; the carousels' own slides follow the Screen motion switch.
+- **MCA's creator and editor**: a new page (the start-up creator's steps, the editor's tabs) slides in by the pages' order; the backdrop stays (`McaPageSlideMixin`). A page rebuilt in place doesn't.
+- **Books**: every written book (lore books, tales) slides its page in when turned (`BookPageSlideMixin` on the game's book screen); so do the horse handbook, the lore codex (and a newly picked book) and the astronomer's journal.
+- **Talk lines**: a new line's box rises a few pixels into place as its words fade in, in every talk box (villagers, Z Fighter folk, illagers, story scenes; `TypedLine`).
+- Off with Settings > Screen motion (`client/ui/ScreenMotion`, Kingdoms' copy).
+- Built and compiled; not played.
