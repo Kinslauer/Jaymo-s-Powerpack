@@ -4721,3 +4721,8 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 
 - `CorpseEntity.takeWhere(Predicate)`: takes out of a body's pockets what the test likes, with a rummage and a soft pocket sound (nothing while someone has its loot screen open). Jaymo's Kingdoms calls it by reflection when a guard looks a body over for stolen goods.
 - Built; not played.
+
+## 0.9.30 (2026-12-16): Blow lines only for blows at you; the middle line is straight again (#3511)
+
+- Vanilla+ copy of the Powers change: a blow's line shape is sent only to the player it's at (`AttackTells.shape`), and a middle blow shows a straight line again, in the world and on the incoming-blow cue (across the lock mark, midway between the up and down chevrons), with no left and right chevrons.
+- Built; not played.

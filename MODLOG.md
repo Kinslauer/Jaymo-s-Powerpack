@@ -15736,3 +15736,9 @@ Built; not played.
 - CharacterScreen keeps your character beside four sections on H. Choose Overview, Attributes, Resistances or Record to see the details. Labels wrap and vital meters adjust to the available width.
 - MenuBar fits group labels into narrower windows.
 - Built locally. The layout has not been tested in game.
+
+## 0.35.1 (2026-12-16): Blow lines only for blows at you; the middle line is straight again (#3511)
+
+- **Only yours**: a blow's line shape (the chevron or line beside its star) is now sent only to the player the blow is at, so fights in the distance show their stars but no shapes (`AttackTells.shape` takes the target). Andy (2026-12-16): "i shouldnt be able to see it on anyone in the distance".
+- **No side chevrons**: a middle blow shows a straight line across again, in the world beside the star (`TellShapeParticle`, its side chevron gone) and on the incoming-blow cue (`IncomingBlowsClient.ACROSS`, LEFT/RIGHT gone). Round the lock mark, the line forms across the mark itself, midway between where the up and down chevrons show; its arc still closes in from the weapon's side. At the screen's edge it sits where the chevrons do.
+- Built; not played.
