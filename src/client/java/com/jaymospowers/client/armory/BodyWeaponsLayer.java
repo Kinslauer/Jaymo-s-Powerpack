@@ -63,13 +63,29 @@ public final class BodyWeaponsLayer {
 		{0.0F, 10.5F, 2.8F, 90.0F, 90.0F, 90.0F, 0.7F, 0.0F, 1.0F},      // BACK_TOOL: across the small of the back
 		{-2.0F, -0.5F, 3.4F, 90.0F, 90.0F, -30.0F, 0.9F, 0.0F, 1.0F},    // TWIN_OUTER: the silver blade, hilt up over the right shoulder, point to the left hip
 		{-5.0F, 1.2F, 2.8F, 90.0F, 90.0F, -24.0F, 0.9F, 0.0F, 1.0F},     // TWIN_INNER: the second blade, beside it toward the shoulder, under it
+		{-2.0F, -0.5F, 3.2F, 90.0F, 90.0F, -30.0F, 0.9F, 0.0F, 1.0F},    // BACK_BLADE_RIGHT: greatsword along the back, hilt up over the right shoulder
+		{2.0F, -0.5F, 2.8F, 90.0F, 90.0F, 30.0F, 0.9F, 0.0F, 1.0F},      // BACK_BLADE_LEFT: second greatsword along the back, hilt up over the left shoulder
 	};
+	/** Opposite the silver harness, with a second greatsword parallel to the first. */
+	static final float[] CROSS_LEFT = {2.0F, -0.5F, 4.6F, 90.0F, 90.0F, 30.0F, 0.9F, 0.0F, 1.0F};
+	static final float[] CROSS_OUTER = {5.0F, 1.2F, 4.6F, 90.0F, 90.0F, 24.0F, 0.9F, 0.0F, 1.0F};
+
+	static float[] placement(int home, boolean crossed) {
+		if (crossed && home == Home.BACK_BLADE_RIGHT.ordinal()) {
+			return CROSS_LEFT;
+		}
+		if (crossed && home == Home.BACK_BLADE_LEFT.ordinal()) {
+			return CROSS_OUTER;
+		}
+		return HOMES[home];
+	}
+
 	/** How much further out (pixels) over a chestplate or leggings, over a costume's suit, and (back) over a backpack. */
 	static final float OVER_ARMOUR = 1.2F, OVER_COSTUME = 0.5F, OVER_BACKPACK = 5.0F;
 	// ================================================================================================================
 
 	/** One player's homes this frame: each home's item, ready to draw (null where empty). */
-	record Shown(@Nullable ItemStackRenderState[] items) {
+	record Shown(@Nullable ItemStackRenderState[] items, boolean crossed) {
 	}
 
 	static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "jaymospowers:body_weapons");
@@ -119,6 +135,9 @@ public final class BodyWeaponsLayer {
 			return;
 		}
 		ItemStackRenderState[] items = new ItemStackRenderState[Math.min(homes.size(), HOMES.length)];
+		boolean crossed = homes.size() > Home.BACK_BLADE_LEFT.ordinal()
+			&& (!homes.get(Home.TWIN_OUTER.ordinal()).isEmpty() || !homes.get(Home.TWIN_INNER.ordinal()).isEmpty())
+			&& (!homes.get(Home.BACK_BLADE_RIGHT.ordinal()).isEmpty() || !homes.get(Home.BACK_BLADE_LEFT.ordinal()).isEmpty());
 		boolean any = false;
 		for (int i = 0; i < items.length; i++) {
 			ItemStack stack = homes.get(i);
@@ -126,18 +145,18 @@ public final class BodyWeaponsLayer {
 				continue;
 			}
 			ItemStackRenderState item = new ItemStackRenderState();
-			Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, context(i), entity);
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, context(i, crossed), entity);
 			if (!item.isEmpty()) {
 				items[i] = item;
 				any = true;
 			}
 		}
-		state.setData(KEY, any ? new Shown(items) : null);
+		state.setData(KEY, any ? new Shown(items, crossed) : null);
 	}
 
 	/** The hand a home's item is drawn in: the left hand's model for homes on the body's left (+x). */
-	private static ItemDisplayContext context(int home) {
-		return HOMES[home][0] > 0.0F ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+	private static ItemDisplayContext context(int home, boolean crossed) {
+		return placement(home, crossed)[0] > 0.0F ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -163,11 +182,14 @@ public final class BodyWeaponsLayer {
 				if (item == null) {
 					continue;
 				}
-				float[] h = HOMES[i];
+				float[] h = placement(i, shown.crossed());
 				boolean low = h[1] >= 9.0F;
 				boolean armour = low ? !state.legsEquipment.isEmpty() || !state.chestEquipment.isEmpty() : !state.chestEquipment.isEmpty();
 				float out = (armour ? OVER_ARMOUR : 0.0F) + (costume ? OVER_COSTUME : 0.0F) + (h[8] > 0.0F && backpack ? OVER_BACKPACK : 0.0F);
 				poseStack.pushPose();
+				if (shown.crossed() && i == Home.BACK_SHIELD.ordinal()) {
+					out += 2.2F;
+				}
 				poseStack.translate((h[0] + h[7] * out) / 16.0F, h[1] / 16.0F, (h[2] + h[8] * out) / 16.0F);
 				// on a back and chest broadened by Might (Jaymo's Kingdoms), a weapon keeps its own shape
 				strongBack(state, poseStack);

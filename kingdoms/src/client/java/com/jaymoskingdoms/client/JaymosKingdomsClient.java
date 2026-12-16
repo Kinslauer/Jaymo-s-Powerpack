@@ -448,6 +448,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		CapeLayer.register();
 		// (fighting AI patch 7) a bandit's or assassin's shield, or put-away blade, on the back
 		BackGearLayer.register();
+		GolemLiveryLayer.register();
 		HeraldryClient.register();
 		// (Andy, 2026-10-29) the Mad Tinkerer's sanguine outfit (an MCA villager's)
 		TinkererOutfit.register();

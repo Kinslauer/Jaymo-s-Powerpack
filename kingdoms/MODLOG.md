@@ -25657,3 +25657,9 @@ Four more people are now the same person in every tale of a world: Sib Yarrow th
 - Each of them has three tales, and the last one can end with them joining you if your choices fit what they believe. Each has their own lines as a companion.
 
 Built; not played.
+
+## 0.20.95 (2026-12-16): Companion hints and tale dialogue (#3504)
+
+The Companions page explains orders and gear more clearly. The journal uses shorter labels for choices. Villagers have revised replies after a tale, at festivals and after a rescue. The Cordon and The Ducking Stool also have revised dialogue.
+
+Kingdoms built and both tales passed validation. No in-game test.
