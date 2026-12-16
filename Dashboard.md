@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 17:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 17:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -23,6 +23,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3556 key clash window - Keep all, Next clash / Skip all (Powers, Kitchen, 2026-12-16)
 - [ ] #3555 life story - gender halves, question pages one answer at a time (Kingdoms, 2026-12-16)
+- [ ] #3554 "Raised by another people" start raises its camp when none stands (Kingdoms, 2026-12-16)
 - [ ] #3553 The nanite back unit, the Reactor Implant's unfold, and tumbling cubes (Powers, 2026-12-16)
 - [ ] #3549 Abilities link off your blows and go in your strings (Powers, Kingdoms, 2026-12-16)
 - [ ] #3545 Severed heads go into your pack as head items (Powers, Kingdoms, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3484 Master of the Abyss: three warned attacks (Powers, 2026-12-15)
 - [ ] #3483 pocket rooms: the haunting's worst (Kingdoms, 2026-12-15)
 - [ ] #3482 Master of the Abyss: four stages, shown on a staged bar (Powers, 2026-12-15)
-- [ ] #3481 staged boss bars take any number of stages (Kingdoms, 2026-12-15)
-- …and 1482 older ones.
+- …and 1483 older ones.
 
 ## Health
 
