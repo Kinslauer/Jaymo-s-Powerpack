@@ -16039,3 +16039,10 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 ## 0.35.30 (2026-12-16): Tock's combat voice (#3548)
 
 - **Tock sounds different in a fight**: while you're in combat mode, Tock speaks in a layered, lower voice: its own voice blended in under a copy a little higher and two lower ones, each wobbling at its own rate, with a slow sweep across the lot. Every line has two takes that wobble differently, so it doesn't sound quite the same twice. Out of combat mode it speaks as before.
+
+## 0.35.31 (2026-12-16): Nanite suit skin and forearm guard (#3547)
+
+- With empty hands, hold guard to grow a shield or use to fire a tagging dart. The shield replaces the wall. The bridge stays. The mask folds into a collar.
+- SuitSkin stiffens plates on impact. Heavy hits dent them and grabs can tear one loose. Recover scattered cubes or eat minerals to power repairs.
+- Crouch and press a worn piece's key to offer it for enchanting through SuitWork.
+- Built and passed 44 GameTests. Client visuals and multiplayer enchanting still need playtesting.
