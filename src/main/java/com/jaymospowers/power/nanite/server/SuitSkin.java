@@ -76,6 +76,10 @@ public final class SuitSkin {
 			if (direct instanceof LivingEntity beast && (beast.getBbWidth() >= 1.4F
 				|| beast instanceof Player attacker && RigOcto.out(attacker))) {
 				skin.tear(player, bit);
+				// (pick c3) Octo arms that tore a piece off carry its nanites: they pair
+				if (beast instanceof ServerPlayer octo && RigOcto.out(octo)) {
+					com.jaymospowers.rig.RigOctoChip.pair(octo, player);
+				}
 			} else {
 				skin.mend[Integer.numberOfTrailingZeros(bit)] = 60;
 				player.setAttached(SKIN, skin(player) | (bit << 5));
@@ -84,11 +88,14 @@ public final class SuitSkin {
 		return stiff ? damage * 0.75F : damage;
 	}
 
-	public static void grab(ServerPlayer player) {
-		if (!SuitEnchants.on(player)) return;
+	/** A heavy grip tears a plate off; true if one came off (Octo arms that did it are paired, pick c3). */
+	public static boolean grab(ServerPlayer player) {
+		if (!SuitEnchants.on(player)) return false;
 		int plates = SuitRules.built(player);
+		int before = skin(player) & 31;
 		// A grip takes the torso first and the nearest remaining plate otherwise.
 		player.getAttachedOrCreate(REPAIRS).tear(player, (plates & 2) != 0 ? 2 : Integer.lowestOneBit(plates));
+		return before == 0 && (skin(player) & 31) != 0;
 	}
 
 	private void tear(ServerPlayer player, int bit) {
@@ -118,6 +125,8 @@ public final class SuitSkin {
 			if (other != player && !other.isSpectator() && other.distanceToSqr(loose) < 1.5
 				&& (NanoAttachments.get(other).absorbed() || Rig.wearsAny(other))) {
 				if (!other.addItem(new ItemStack(com.jaymospowers.power.nanite.item.NanoItems.MENDING_NANITES))) continue;
+				// (pick c3) a Rig wearer who picks up your loose nanites has them in their Rig: it pairs
+				if (other instanceof ServerPlayer wearer) com.jaymospowers.rig.RigOctoChip.pair(wearer, player);
 				loose = null;
 				return;
 			}

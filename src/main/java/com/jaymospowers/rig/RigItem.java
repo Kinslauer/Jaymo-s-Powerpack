@@ -94,6 +94,10 @@ public class RigItem extends Item {
 				builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.wear", broken, worn).withStyle(broken > 0 ? ChatFormatting.RED : ChatFormatting.GOLD));
 				builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.mend").withStyle(ChatFormatting.DARK_GRAY));
 			}
+			if (RigOctoChip.burnt(stack)) {
+				// (pick c4) its control chip burnt out: a Rig Forge refit fits a new one
+				builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.chip_burnt").withStyle(ChatFormatting.RED));
+			}
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.menu").withStyle(ChatFormatting.DARK_AQUA));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.work").withStyle(ChatFormatting.DARK_AQUA));
 			ItemStack plate = RigOctoPlate.plate(stack);

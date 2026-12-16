@@ -633,4 +633,46 @@ public final class NaniteTests {
 		check(helper, player.getAttachedOrElse(com.jaymospowers.power.nanite.tock.TockMind.GUIDED_LEGS, false), "it has said it guides the legs");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void octoChipCracklesRarelyThenBurnsUntilRefit(final GameTestHelper helper) {
+		final ServerPlayer player = octoWearer(helper);
+		com.jaymospowers.rig.RigOctoChip.forget(player.getUUID());
+		final var bolt = player.damageSources().lightningBolt();
+		check(helper, com.jaymospowers.rig.RigOctoChip.electric(bolt), "lightning is electric");
+		check(helper, !com.jaymospowers.rig.RigOctoChip.electric(player.damageSources().generic()), "a plain hit isn't");
+		check(helper, !com.jaymospowers.rig.RigOctoChip.struck(player, player.damageSources().generic(), 20.0F, 0.0F), "a plain hit never burns it");
+		check(helper, !com.jaymospowers.rig.RigOctoChip.struck(player, bolt, 5.0F, 0.9F), "most strikes leave it alone (rare)");
+		check(helper, com.jaymospowers.rig.RigOctoChip.struck(player, bolt, 5.0F, 0.0F), "an unlucky strike starts it crackling");
+		check(helper, com.jaymospowers.rig.RigOctoChip.crackling(player), "crackling first");
+		check(helper, !com.jaymospowers.rig.RigOctoChip.disobeys(player), "the arms still answer while it crackles");
+		com.jaymospowers.rig.RigOctoChip.burn(player);
+		check(helper, com.jaymospowers.rig.RigOctoChip.burnt(player), "then it burns");
+		check(helper, com.jaymospowers.rig.RigOctoChip.disobeys(player), "and the arms won't answer");
+		com.jaymospowers.rig.RigOctoChip.fit(com.jaymospowers.rig.Rig.core(player));
+		check(helper, !com.jaymospowers.rig.RigOctoChip.disobeys(player), "a new chip from the Forge and they answer again");
+		com.jaymospowers.rig.RigOctoChip.forget(player.getUUID());
+		helper.succeed();
+	}
+
+	@GameTest
+	public void nanitesPairARigAndShutAGolemDown(final GameTestHelper helper) {
+		final ServerPlayer wearer = octoWearer(helper);
+		final ServerPlayer owner = host(helper);
+		final ServerPlayer bare = survivor(helper);
+		com.jaymospowers.rig.RigOctoChip.forget(wearer.getUUID());
+		check(helper, !com.jaymospowers.rig.RigOctoChip.pair(bare, owner), "no Rig, nothing to pair");
+		check(helper, com.jaymospowers.rig.RigOctoChip.pair(wearer, owner), "nanites onto Octo arms pair them");
+		check(helper, com.jaymospowers.rig.RigOctoChip.paired(wearer) && com.jaymospowers.rig.RigOctoChip.disobeys(wearer),
+			"for a while they won't answer their wearer");
+		check(helper, !com.jaymospowers.rig.RigOctoChip.pair(owner, owner), "never your own");
+		com.jaymospowers.rig.RigOctoChip.forget(wearer.getUUID());
+		final net.minecraft.world.entity.animal.golem.IronGolem golem = helper.spawn(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, 1, 1, 1);
+		check(helper, com.jaymospowers.power.nanite.server.NanitePairing.golem(golem), "an iron golem shuts down");
+		check(helper, com.jaymospowers.power.nanite.server.NanitePairing.shutDown(golem), "and stays shut down");
+		check(helper, golem.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "standing still");
+		final var snow = helper.spawn(net.minecraft.world.entity.EntityTypes.SNOW_GOLEM, 2, 1, 1);
+		check(helper, !com.jaymospowers.power.nanite.server.NanitePairing.golem(snow), "a snow golem isn't a machine");
+		helper.succeed();
+	}
 }

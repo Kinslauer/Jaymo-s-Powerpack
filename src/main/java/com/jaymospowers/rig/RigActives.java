@@ -288,6 +288,11 @@ public final class RigActives {
 	RigMind.report(player);
 	return;
 		}
+		if (RigOctoChip.disobeys(player)) {
+			// (Andy's nanite suit picks c3, c4) a burnt chip, or someone's nanites in it: the Rig won't answer
+			RigOctoChip.refuse(player);
+			return;
+		}
 		State state = state(player);
 		if (action == RigNet.SCAN) {
 	// the Helm's eyes and the Core's Mind are enough
