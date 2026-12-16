@@ -487,6 +487,9 @@ public final class Tales {
 			v = Characters.fits(player, c.substring(5));
 		} else if (c.startsWith("alive:")) {
 			v = !Characters.dead(player.level().getServer(), c.substring(6));
+		} else if (c.startsWith("knows:")) {
+			// (one of the recurring cast has been met in some tale: "met:" is a role met in this one, TaleWays)
+			v = Characters.met(player, c.substring(6));
 		} else if (c.startsWith("done:")) {
 			String[] parts = c.split(":");
 			String ended = s == null || parts.length < 2 ? null : s.done.get(parts[1]);

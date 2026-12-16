@@ -1,0 +1,194 @@
+{
+  "title": "The Fever House",
+  "arc": "The Herbwife",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_ducking_stool",
+      "!done:the_ducking_stool:refused",
+      "!done:the_ducking_stool:slander",
+      "knows:sib_yarrow",
+      "alive:sib_yarrow",
+      "since:the_ducking_stool>=6"
+    ],
+    "letter": {
+      "from": "{char:sib_yarrow}",
+      "seal": "No seal. Tied with a twist of dried yarrow",
+      "hand": "A sharp small hand, the words pressed close as if paper cost money",
+      "days": [
+        2,
+        4
+      ],
+      "lines": [
+        "There's a sweating fever in the next town, in the long house by the tannery. Eleven abed. Their healer has shut the door on them and gone to his sister's.",
+        "I'm going in. I'll need honey, a good deal of it, and somebody to carry water who isn't afraid of a cough.",
+        "You took up my business at the pond when nobody else would. You'll do."
+      ]
+    }
+  },
+  "cast": {
+    "herbwife": {
+      "character": "sib_yarrow",
+      "body": "villager",
+      "job": "farmer",
+      "female": true,
+      "at": "fever_house"
+    }
+  },
+  "places": {
+    "fever_house": {
+      "at": "other_town",
+      "name": "the long house by the tannery"
+    }
+  },
+  "first": "to_house",
+  "steps": {
+    "to_house": {
+      "do": "go",
+      "to": "fever_house",
+      "goal": "Join {char:sib_yarrow} at {place:fever_house}",
+      "journal": "A sweating fever has eleven abed in the next town and their healer has run. {char:sib_yarrow} is going in, and asked me to bring honey and carry water.",
+      "then": "inside",
+      "clock": {
+        "fever": 4
+      },
+      "within": "fever",
+      "until": "while the fever still has them",
+      "late": "end:missed"
+    },
+    "inside": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": [
+        "Good, you're here. Don't stand in the doorway, you'll let the sick air sit. In or out.",
+        "It's the well again. It's always the well. Theirs is under the tannery's drain, the fools. I need honey for the throats, three jars at least. Then you carry clean water from the spring above the town, and I do the rest."
+      ],
+      "replies": [
+        {
+          "say": "I'll fetch the honey.",
+          "i_say": "I'll fetch honey. Three jars.",
+          "then": "honey",
+          "journal": "The fever is the well again: the long house's well lies under the tannery drain. {char:sib_yarrow} needs three jars of honey for the throats."
+        },
+        {
+          "say": "Is it catching?",
+          "i_say": "Is it catching? Should I be in here?",
+          "then": "catching"
+        }
+      ]
+    },
+    "catching": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": "Not from them. From the water. Don't drink from that well and you'll live to be as old and disagreeable as me. Now. Honey.",
+      "replies": [
+        {
+          "say": "Honey. Right.",
+          "i_say": "Honey. I'm going.",
+          "then": "honey"
+        }
+      ]
+    },
+    "honey": {
+      "do": "bring",
+      "who": "herbwife",
+      "item": "minecraft:honey_bottle",
+      "count": 3,
+      "goal": "Bring {char:sib_yarrow} three bottles of honey",
+      "say": "That'll do. Now get out from under my feet and come back when they've turned. Two days. Three. You'll know.",
+      "then": "nursing",
+      "within": "fever",
+      "until": "while the fever still has them",
+      "late": "end:missed"
+    },
+    "nursing": {
+      "do": "wait",
+      "days": [
+        2,
+        3
+      ],
+      "wake": "letter",
+      "letter": {
+        "from": "{char:sib_yarrow}",
+        "lines": [
+          "Ten turned. One didn't. An old carter, and he'd have gone this winter anyway, which is the kind of thing I say so as not to say other things.",
+          "Their healer's come back from his sister's and wants to know what I put in them. Come and watch me tell him."
+        ]
+      },
+      "then": "back"
+    },
+    "back": {
+      "do": "go",
+      "to": "fever_house",
+      "goal": "Go back to {place:fever_house}",
+      "then": "after"
+    },
+    "after": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": [
+        "I told him honey, and clean water, and not to run off. He didn't like the third.",
+        "You did well. You carried water and didn't faint and didn't ask me what I was doing every five minutes. That's rarer than you'd think."
+      ],
+      "replies": [
+        {
+          "say": "You saved ten people.",
+          "i_say": "You saved ten people. They should know your name.",
+          "then": "end:broke"
+        },
+        {
+          "say": "They should pay you for it.",
+          "i_say": "They should pay you. Ten lives is worth a purse.",
+          "then": "pay"
+        }
+      ]
+    },
+    "pay": {
+      "do": "talk",
+      "who": "herbwife",
+      "goal": "Speak with {char:sib_yarrow}",
+      "say": "They're tanners with a fever. They've nothing. I'll take a ham at Feast time from whoever can spare one, and a new cover on their well, and that's the fee.",
+      "replies": [
+        {
+          "say": "A ham and a well cover.",
+          "i_say": "A ham and a well cover. That's cheap.",
+          "then": "end:broke"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "broke": {
+      "karma": {
+        "light": 3
+      },
+      "text": "I carried water and honey for {char:sib_yarrow} at {place:fever_house}. The fever broke for ten of the eleven.",
+      "reward": {
+        "coins": 4,
+        "items": [
+          "minecraft:honey_bottle*2"
+        ],
+        "reputation": 4
+      },
+      "marks": [
+        "sib_fever_broke"
+      ],
+      "town": [
+        "That herbwife went into the fever house when their own healer ran. Ten of them up and walking."
+      ]
+    },
+    "missed": {
+      "text": "I came too late to be any use at the fever house. {char:sib_yarrow} nursed them alone, and lost three.",
+      "marks": [
+        "sib_fever_missed"
+      ],
+      "town": [
+        "The herbwife nursed the fever house on her own. Three buried. She's not said a word to anybody since."
+      ]
+    }
+  }
+}

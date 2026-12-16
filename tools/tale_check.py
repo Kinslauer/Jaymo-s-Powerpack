@@ -175,8 +175,8 @@ def check_condition(c, where, cond, tale):
     body = cond[1:] if cond.startswith("!") else cond
     if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:"):
         return
-    if body.startswith("fits:") or body.startswith("alive:"):
-        # one of the recurring cast (Characters): you never went against what they believe; they're alive
+    if body.startswith("fits:") or body.startswith("alive:") or body.startswith("knows:"):
+        # one of the recurring cast (Characters): you never went against what they believe; they're alive; you've met them (in any tale)
         if body.split(":", 1)[1] not in CHARACTERS:
             c.err(where, f"'{body}': no character file data/jaymoskingdoms/characters/{body.split(':', 1)[1]}.json")
         return

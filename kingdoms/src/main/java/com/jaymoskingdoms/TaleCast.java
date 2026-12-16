@@ -1166,8 +1166,16 @@ final class TaleCast {
 			return true;
 		}
 		boolean revenge = back.as().equals("revenge");
-		Mob mob = spawn(level, "visit:" + player.getUUID(), "back", body, back.name(), at, false);
+		String character = Tale.string(body, "character", "");
+		// (one of the recurring cast, a foe let go: the one person comes, not someone with their name)
+		Mob mob = character.isEmpty() ? spawn(level, "visit:" + player.getUUID(), "back", body, back.name(), at, false)
+			: Characters.appear(level, player, "visit:" + player.getUUID(), "back", body, character, at);
 		if (mob == null) {
+			if (!character.isEmpty()) {
+				// (dead since, or gone with somebody: they don't come)
+				Tales.state(player).returns.remove(back);
+				return true;
+			}
 			return false;
 		}
 		int tick = level.getServer().getTickCount();
