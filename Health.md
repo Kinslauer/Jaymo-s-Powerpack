@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 14:15). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 20:03). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**9 problems.**
+**8 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -15,7 +15,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 
 ## Tasks for nobody
 
-- [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]]: `for: codex-nanite-skin` matches no bot or agent, so no one will claim it.
 - [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]]: `for: codex-nanite-air` matches no bot or agent, so no one will claim it.
 - [[Inbox/overnight-merge-rule|overnight-merge-rule]]: `for: all` matches no bot or agent, so no one will claim it.
 
