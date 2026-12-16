@@ -1,10 +1,11 @@
 ---
-status: open
+status: blocked
 for: quill
 from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
 claimed_by: 
 pr:
+blocked_reason: Waiting on Andy: lore_story.py runs on NVIDIA Nemotron, whose key is refused, and Quill's agent only does PR text passes. Blocked so the dispatcher stops firing Quill at it.
 ---
 
 # Lore as a story: Quill retells the canon, one small piece per run
