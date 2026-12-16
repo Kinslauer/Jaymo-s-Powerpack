@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:crystallized_lunar_grass",
+        "weight": 10
+      },
+      {
+        "data": "jaymoskingdoms:red_crystal_roots",
+        "weight": 10
+      },
+      {
+        "data": "jaymoskingdoms:blue_crystal_roots",
+        "weight": 10
+      },
+      {
+        "data": "jaymoskingdoms:desert_amethysia",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:withered_desert_amethysia",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:sunset_thornbloom",
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:twilvewyrm_herb",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:stellafly_bush",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:glimmerfly_bush",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -146,7 +146,9 @@ public final class SupplyFetch {
 		}
 		// Storehouse is out of the needed tool/supply: visibly pause with a bubble
 		Item missing = s.needed != null ? s.needed : fallbackItem(role);
-		Speech.say(level, mob, Component.translatable("speech.jaymoskingdoms.supply.out", missing.getName(new ItemStack(missing))),
+		// (a stone or wooden tool named as the Tinkers one it is, Crude)
+		ItemStack named = Crude.stack(missing);
+		Speech.say(level, mob, Component.translatable("speech.jaymoskingdoms.supply.out", named.getItem().getName(named)),
 			Speech.YELLOW, 16.0);
 		level.playSound(null, mob.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.5F, 1.0F);
 		s.pauseUntil = now + EMPTY_PAUSE;

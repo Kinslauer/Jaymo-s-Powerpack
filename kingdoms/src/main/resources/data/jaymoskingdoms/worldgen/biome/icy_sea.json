@@ -1,0 +1,73 @@
+{
+  "attributes": {
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [
+            {
+              "type": "minecraft:bat",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 2
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#4f4893",
+    "minecraft:visual/sky_color": "#565889",
+    "minecraft:visual/water_fog_color": "#121223"
+  },
+  "carvers": [],
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#5e6998",
+    "grass_color": "#4f4893",
+    "foliage_color": "#4f4893"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "jaymoskingdoms:starlight/stone_ore",
+      "jaymoskingdoms:starlight/deepslate_ore",
+      "jaymoskingdoms:starlight/nightfall_dirt_ore",
+      "jaymoskingdoms:starlight/dimslag_ore",
+      "jaymoskingdoms:starlight/glowing_grimstone_ore",
+      "jaymoskingdoms:starlight/glowing_voidstone_ore",
+      "jaymoskingdoms:starlight/upper_deepsilver_ore",
+      "jaymoskingdoms:starlight/lower_deepsilver_ore",
+      "jaymoskingdoms:starlight/upper_redstone_ore",
+      "jaymoskingdoms:starlight/lower_redstone_ore",
+      "jaymoskingdoms:starlight/upper_saltpeter_ore",
+      "jaymoskingdoms:starlight/lower_saltpeter_ore",
+      "jaymoskingdoms:starlight/upper_starcore_ore",
+      "jaymoskingdoms:starlight/lower_starcore_ore",
+      "jaymoskingdoms:starlight/sand_ore"
+    ],
+    [],
+    [],
+    [
+      "jaymoskingdoms:starlight/cave_moss",
+      "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/cave_moss_patch",
+      "jaymoskingdoms:starlight/bouldershroom",
+      "jaymoskingdoms:starlight/ice_spike"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": true,
+  "temperature": -0.3
+}

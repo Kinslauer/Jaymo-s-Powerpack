@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "jaymoskingdoms:eternal_ice",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " I ",
+    "ITI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:eternal_ice_lantern"
+  }
+}

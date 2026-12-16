@@ -201,9 +201,7 @@ public final class SteelRealms {
 	/** A steel realm's smith's batch ({@link Jobs}): iron and coal into steel (see the class note). True if one was made. */
 	static boolean smelt(ServerLevel level, Faction f, Villager smith) {
 		Item steel = ingot();
-		if (steel == null || !steel(level.getServer(), f) || Storage.count(level, f, s -> s.is(Armory.STEEL_INGOTS)) >= STEEL_KEEP
-			|| Storage.count(level, f, Items.IRON_INGOT) < IRON_KEEP + IRON_PER_STEEL
-			|| Storage.count(level, f, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL)) == 0) {
+		if (steel == null || !ready(level, f)) {
 			return false;
 		}
 		Storage.take(level, f, Items.IRON_INGOT, IRON_PER_STEEL);
@@ -215,6 +213,16 @@ public final class SteelRealms {
 		level.playSound(null, smith.blockPosition(), net.minecraft.sounds.SoundEvents.BLASTFURNACE_FIRE_CRACKLE, net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 0.9F);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, smith.getX(), smith.getY() + 1.0, smith.getZ(), 3, 0.3, 0.1, 0.3, 0.0);
 		return true;
+	}
+
+	/**
+	 * Whether {@code f}'s smiths would make steel now: a steel realm's, short of steel, with the iron to spare and a coal
+	 * (also asked by {@link SmelteryWork}, where it's alloyed in the town's smeltery in sight of anyone near).
+	 */
+	static boolean ready(ServerLevel level, Faction f) {
+		return ingot() != null && steel(level.getServer(), f) && Storage.count(level, f, s -> s.is(Armory.STEEL_INGOTS)) < STEEL_KEEP
+			&& Storage.count(level, f, Items.IRON_INGOT) >= IRON_KEEP + IRON_PER_STEEL
+			&& Storage.count(level, f, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL)) > 0;
 	}
 
 	/** {@code iron}, an iron blade, made a steel one: named so, lasting longer and hitting a little harder. */

@@ -125,6 +125,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		modeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.mode", InputConstants.KEY_Z, CATEGORY));
 		// (Andy, 2026-12-08) a power key picked on the ] wheel's Powers ring, used from one key of the player's own (unbound at first)
 		ReadyMove.init();
+		// power keys, the Takedowns window and saved stances on Kingdoms' skill bar (picks page "Rebind and takedowns windows")
+		BarKeysClient.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.BlockCluster.TYPE, BlockClusterRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SeveredPart.TYPE, SeveredPartRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rough.HotAirBalloon.TYPE,
@@ -169,6 +171,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// the execution camera's cuts round an execution (yours, or one done to you)
 		com.jaymospowers.client.finisher.ExecutionCamera.register();
 		com.jaymospowers.client.finisher.FinisherClient.register();
+		// the Takedowns window (the ] wheel's Utility slice and its own key): left lethal, right non-lethal
+		com.jaymospowers.client.finisher.TakedownsClient.register();
 		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
 		com.jaymospowers.client.hud.HudBars.register();
@@ -317,6 +321,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.pets.WetCoats.init();
 		ClientTickEvents.END_CLIENT_TICK.register(JaymosPowersClient::tick);
 		UnboundKeyAsk.register();
+		KeyClashes.register();
 		ClientTickEvents.END_CLIENT_TICK.register(SeasonAura::tick);
 		// the affinity choice waits until no other screen is open
 		ClientPlayNetworking.registerGlobalReceiver(PowerPayloads.OpenAffinity.TYPE, (payload, context) -> affinityPending = true);

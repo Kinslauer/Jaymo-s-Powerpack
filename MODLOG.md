@@ -15759,3 +15759,48 @@ Built; not played.
 - Andy's pick m3 (2026-12-16), now that every fighter throws them: a weapon's own attacks are always yours; a swing offered after them (Fiery's, the Hellish Quart cuts) goes in your string in the Within only once learnt by seeing it land and stopping it (`StringPicks.open`; creative has them all). This walks back part of the 2026-12-15 ruling; editing in the Within still needs no Weapon Forms. A pick of one not learnt yet throws the default blow there.
 - `BetterCombatClash.extraSwings` tells Kingdoms' fighters which swings those are, so they throw them and teach them.
 - Built; not played.
+
+## 0.35.5 (2026-12-16): stone and wooden tools are always Tinkers tools (#3522)
+
+- **No more of the game's stone or wooden tools**: wherever one turns up it becomes the Tinkers tool of its kind, with a
+  stone (or, for a wooden one, a wooden) head, a wooden handle and a string binding. Pickaxe stays a pickaxe, axe becomes the
+  hand axe, shovel and hoe both become the mattock, sword the sword, spear the javelin.
+- Where: anything put in a living thing's hands or armour slots (mobs, villagers, guards, armour stands), loot tables (chests,
+  drops, fishing), villagers' and traders' offers, items on the ground, and every 20 ticks a player's inventory, the stack on
+  their cursor and any container they have open. Creative players are left alone, so the game's ones can still be taken from
+  the creative tab for testing. JEI no longer lists the game's ones (their recipes were already off).
+- The head is granite or diorite where the ground under whoever carries it is, blackstone on blackstone or basalt. Goblins
+  bind theirs with vine; barbarians', orcs' and pirates' are bound with leather (from Jaymo's Kingdoms), and so are the tools
+  in goblin and barbarian loot.
+- Enchantments, a name, marks other mods put on it and how worn it was all come along.
+- The knapped stone spear tip now goes together into a Tinkers javelin, not the game's stone spear.
+- Arsenal's Rummage and the Z Fighter starts hand out the Tinkers ones.
+- Classes: tinkering/CrudeTools, tinkering/mixin/CrudeToolSlotMixin, client/jei/CrudeToolsJei, WeaponPartItem.
+- Not changed: the nanite empty-hand tools (never an item anyone holds), the Armory's own stone weapons (stone cudgel,
+  rapier and the like). The mattock, sword and javelin have no binding texture layer, so their binding doesn't show.
+- Built; not played.
+
+## 0.35.6 (2026-12-16): Smeltery calls for town smiths (#3528)
+
+- Added the calls Kingdoms' town smiths use at a smeltery: light it, set a piece to melt, open the faucet, take the cast, and what a lot of metal pours into.
+
+## 0.35.7 (2026-12-16): demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick (#3449)
+
+- **Where you wake** (`ZFighterStarts`): with Kingdoms, "Raised by a demon master" now starts in the Decaying Kingdom's hall nearest spawn (Andy: "the start in the nether with the demon master should be at the decaying kingdom"). Without one in reach, the Forbidden Castle's throne hall and then the demon village, as before.
+- **Gear**: iron helmet, chestplate, leggings and boots, a shield, 12 bread, 4 linen bandages, 3 healing potions, and the fire resistance potion. No gold, no diamond.
+- **His first words** (`ZFighterDemonHome.landedForTrials`): he sends you down the stair in the hall's floor to his trials (three lines for each way he raised you), and it goes in your journal under his name. Then he has you pick your weapon on his talk screen: the iron longsword, the iron war axe or the iron spear. Closed without picking, it stays on his talk screen ("Ask for your weapon") till you do; without the talk screen he hands you the longsword.
+- Built; not played.
+
+## 0.35.8 (2026-12-16): the demon master's lessons for his trials, and his equal at the end (#3451)
+
+- **A lesson for each trial won** (`ZFighterDemonHome.trial`, `trialLesson`): back in his hall, near him, he has a word on the champion you beat and gives a dark lesson's Training Points (175), without its price. Two owed come one after the other.
+- **A fall**: you wake beside him and he has a word for it.
+- **The last trial**: the start's own ending: he calls you his equal, with one last lesson (525 Training Points), greets you as his equal from then on, and the summons and the siege can still come later.
+- Built; not played.
+
+## 0.35.9 (2026-12-16): key clash window - rebind or unbind when a new move shares a key (#3458)
+
+- **Key clash window**: when something you just gained (a power key unlocking, a suit, a heritage or class key) works on a key something else you use already sits on, a window opens at a calm moment (not hurt, not fighting, no screen open). Each move on that key has Rebind (press the new key; a key in use is named first, press it again to take it anyway) and Unbind; Keep both never asks about that pair again; Later or Esc puts it off. Once a session, a few seconds after joining a world, clashes you already have are offered.
+- Only keys that work for you now count: your power's keys once they answer, another power's never, suits and riding keys only while worn or riding, situational keys (leave limbo, skip cutscene, pod autopilot, gun laser, swallowed) never. Planned shares never ask: F guard with swap hands and Combo Clash, dodge with Combo Clash's dash, JEI keys. Other mods vouch for their keys through the object share `jaymospowers:key_live` / `jaymospowers:key_planned`.
+- `KeyClashes`, `KeyClashScreen`; keep-both pairs in `config/jaymospowers-key-clashes-keep.txt`.
+- Built in CI; not played.

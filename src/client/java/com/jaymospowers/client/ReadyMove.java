@@ -45,6 +45,8 @@ final class ReadyMove {
 	static final int TAP_TICKS = 2;
 	/** The slot ] itself works ({@link #drive}) while it's held down, or -1. */
 	private static int driveSlot = -1;
+	/** The slot a skill bar key works ({@link #bar}) while it's held down, or -1. */
+	private static int barSlot = -1;
 
 	private ReadyMove() {
 	}
@@ -135,6 +137,19 @@ final class ReadyMove {
 		driveSlot = down && slot >= 0 && slot < SLOTS.length ? slot : -1;
 	}
 
+	/**
+	 * (picks page "Rebind and takedowns windows") A power key put on the RPG skill bar, its bar key held down as the power
+	 * key's own ({@link BarKeysClient}): while {@code down}, slot {@code slot}'s key counts as held, so a tap, a hold, a
+	 * charge and Sneak work as on the key. Called again with false when the bar key is let go.
+	 */
+	static void bar(int slot, boolean down) {
+		if (down && slot >= 0 && slot < SLOTS.length) {
+			barSlot = slot;
+		} else if (barSlot == slot || slot < 0) {
+			barSlot = -1;
+		}
+	}
+
 	private static void tick(Minecraft minecraft) {
 		if (key == null) {
 			return;
@@ -145,8 +160,10 @@ final class ReadyMove {
 		}
 		// a tap of ] works the slot it picked, ] held works its pick; else this key works the readied one
 		boolean driving = !tapping && driveSlot >= 0;
-		int slot = tapping ? tapSlot : driving ? driveSlot : readied();
-		boolean pressed = tapping || driving || key.isDown();
+		// (then a skill bar key's, then this key's readied one)
+		boolean barring = !tapping && !driving && barSlot >= 0;
+		int slot = tapping ? tapSlot : driving ? driveSlot : barring ? barSlot : readied();
+		boolean pressed = tapping || driving || barring || key.isDown();
 		// a Flame Avatar's move: this key is it, pressed and let go
 		int avatar = slot >= AVATAR && slot < CINDERFALL ? slot - AVATAR : -1;
 		// an Emberborn's Cinderfall: one call on each press (the server checks the heat and the wait)

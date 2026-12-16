@@ -170,6 +170,7 @@ public final class Tinkering {
 			PARTS.put(part, item(part.id, p -> new ToolPartItem(p, part), Function.identity()));
 		}
 		WeaponParts.register();
+		CrudeTools.register();
 		com.jaymospowers.tinkering.ranged.BoxCrossbow.init();
 		PikeBrace.init();
 		for (ToolType type : ToolType.values()) {

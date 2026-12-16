@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/eternal_ice_bricks",
+    "side": "jaymoskingdoms:block/starlight/eternal_ice_bricks",
+    "top": "jaymoskingdoms:block/starlight/eternal_ice_bricks"
+  }
+}

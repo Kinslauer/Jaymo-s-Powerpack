@@ -347,6 +347,10 @@ final class WorkScenes {
 		if (EnchanterOrders.step(level, v, site, now)) {
 			return;
 		}
+		// (Andy's smeltery picks j1, j2, j4) a round at the town's smeltery, or its cracks grouted by the mason
+		if ((SmelteryWork.busy(v) || TownWork.nothingToDo(v)) && (SmelteryWork.step(level, v, site, now) || SmelteryWork.grout(level, v, site, now))) {
+			return;
+		}
 		if ((SmithRecycling.busy(v) || TownWork.nothingToDo(v)) && SmithRecycling.step(level, v, site, now)) {
 			return;
 		}
@@ -1096,7 +1100,7 @@ final class WorkScenes {
 	private static void hold(Villager v, Scene s, EquipmentSlot slot, @Nullable Item item) {
 		boolean main = slot == EquipmentSlot.MAINHAND;
 		Item had = main ? s.main : s.off;
-		if (had != null && v.getItemBySlot(slot).is(had)) {
+		if (had != null && Crude.is(v.getItemBySlot(slot), had)) {
 			v.setItemSlot(slot, ItemStack.EMPTY);
 		}
 		Item put = null;

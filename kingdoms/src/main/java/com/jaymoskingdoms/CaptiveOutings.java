@@ -467,7 +467,7 @@ final class CaptiveOutings {
 
 	/** A blunt hatchet: a stone axe with {@link #HATCHET_USES} left in it. */
 	private static ItemStack hatchet() {
-		ItemStack axe = new ItemStack(Items.STONE_AXE);
+		ItemStack axe = Crude.stack(Items.STONE_AXE);
 		axe.setDamageValue(Math.max(0, axe.getMaxDamage() - HATCHET_USES));
 		axe.set(DataComponents.ITEM_NAME, Component.translatable("item.jaymoskingdoms.blunt_hatchet"));
 		return axe;

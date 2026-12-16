@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "jaymoskingdoms:block/starlight/starlit_lily_pad_flower"
+  }
+}

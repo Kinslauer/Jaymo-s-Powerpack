@@ -29,8 +29,8 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": "minecraft:tool/can_shear",
-          "name": "jaymoskingdoms:glintgrass"
+          "name": "jaymoskingdoms:glintgrass",
+          "condition": "minecraft:tool/can_shear"
         }
       ],
       "rolls": 1
@@ -63,8 +63,8 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "condition": "minecraft:tool/can_shear",
-          "name": "jaymoskingdoms:glintgrass"
+          "name": "jaymoskingdoms:glintgrass",
+          "condition": "minecraft:tool/can_shear"
         }
       ],
       "rolls": 1

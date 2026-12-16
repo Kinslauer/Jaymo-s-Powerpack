@@ -248,7 +248,7 @@ public final class ShaftFolk {
 		if (random.nextInt(3) == 0) {
 			sell(offers, 4, new ItemStack(Items.RAW_GOLD, 2));
 		}
-		sell(offers, 2, new ItemStack(Items.STONE_PICKAXE));
+		sell(offers, 2, com.jaymoskingdoms.Crude.stack(Items.STONE_PICKAXE));
 		sell(offers, 7, new ItemStack(Items.IRON_PICKAXE));
 		sell(offers, 5, new ItemStack(Items.IRON_SHOVEL));
 		ItemStack tool = Spoils.powers(ShaftLoot.TOOLS_IDS.get(random.nextInt(ShaftLoot.TOOLS_IDS.size())));

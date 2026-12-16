@@ -101,7 +101,7 @@ public final class VictimPose {
 		return switch (kind) {
 			case S_BLADE -> ExecutionReact.Blow.STAB;
 			case S_BLUNT -> ExecutionReact.Blow.CRUSH;
-			case S_SNAP -> ExecutionReact.Blow.CHOKE;
+			case S_SNAP, KO_CHOKE -> ExecutionReact.Blow.CHOKE;
 			default -> switch (kind.strike) {
 				case CUT -> ExecutionReact.Blow.CUT;
 				case STAB, PIERCE -> ExecutionReact.Blow.STAB;

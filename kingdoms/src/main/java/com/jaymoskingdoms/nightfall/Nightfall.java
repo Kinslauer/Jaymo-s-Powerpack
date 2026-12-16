@@ -225,7 +225,7 @@ public final class Nightfall {
 			return false;
 		}
 		ItemStack weapon = attacker.getMainHandItem();
-		return weapon.is(Items.WOODEN_SWORD) || weapon.is(ItemTags.SWORDS) && BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().contains("wood");
+		return com.jaymoskingdoms.Crude.is(weapon, Items.WOODEN_SWORD) || weapon.is(ItemTags.SWORDS) && BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().contains("wood");
 	}
 
 	/** By night (or not a natural spawn), in the Overworld's time. */

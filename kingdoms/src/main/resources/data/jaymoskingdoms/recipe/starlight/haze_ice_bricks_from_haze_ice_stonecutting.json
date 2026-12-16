@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:haze_ice",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:haze_ice_bricks"
+  }
+}

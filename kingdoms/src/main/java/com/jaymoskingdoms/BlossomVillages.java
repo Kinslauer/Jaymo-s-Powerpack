@@ -626,8 +626,11 @@ public final class BlossomVillages {
 		for (Blueprint.Placement p : blueprint.blocks()) {
 			level.setBlock(placer.at(p.offset()), placer.turn(p.state()), Block.UPDATE_ALL);
 		}
+		BlockPos a = placer.at(0, 0, 0), b = placer.at(blueprint.width() - 1, blueprint.height() - 1, blueprint.depth() - 1);
+		// (its trade's blocks ours, as a builder-built hall's are: the butcher's smoker the butcher block and its hooks)
+		TownFitting.built(level, spot.id(), new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ())),
+			new BlockPos(Math.max(a.getX(), b.getX()), Math.max(a.getY(), b.getY()), Math.max(a.getZ(), b.getZ())));
 		if (built != null) {
-			BlockPos a = placer.at(0, 0, 0), b = placer.at(blueprint.width() - 1, blueprint.height() - 1, blueprint.depth() - 1);
 			built.add(new Works.Built(spot.id(), new BlockPos(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ())),
 				new BlockPos(Math.max(a.getX(), b.getX()), b.getY(), Math.max(a.getZ(), b.getZ()))));
 		}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:voidstone_bricks",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:voidstone_tile_stairs"
+  }
+}

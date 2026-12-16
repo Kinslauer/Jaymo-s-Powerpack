@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "jaymoskingdoms:lunaris_cactus_fruit",
+  "experience": 0.35,
+  "cookingtime": 100,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:lunaris_cactus_gel"
+  }
+}

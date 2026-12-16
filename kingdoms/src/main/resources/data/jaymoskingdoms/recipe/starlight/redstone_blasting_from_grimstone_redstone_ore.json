@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "blocks",
+  "ingredient": "jaymoskingdoms:grimstone_redstone_ore",
+  "experience": 1.0,
+  "cookingtime": 100,
+  "result": {
+    "count": 1,
+    "id": "minecraft:redstone"
+  }
+}

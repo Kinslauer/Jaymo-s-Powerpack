@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/starlight/stellagmite_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/starlight/stellagmite"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/starlight/stellagmite_slab_top"
+    }
+  }
+}

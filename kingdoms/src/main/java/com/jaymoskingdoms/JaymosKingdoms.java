@@ -388,6 +388,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a town's herbalist: the table, the tonics (Herbalists)
 		Herbalists.register();
 		ToolGrades.register();
+		Crude.register();
 		SteelRealms.register();
 		// 0.7.84: villagers shut in somewhere with no way out turn up on open ground
 		ShutIn.register();
@@ -1428,6 +1429,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
 		com.jaymoskingdoms.soulslike.Souls.register();
 		com.jaymoskingdoms.bomd.Bomd.register();
+		// the demon master's trial chambers under his hall (Powers' "Raised by a demon master" start)
+		com.jaymoskingdoms.demontrials.NetherTrials.register();
 		// Eternal Starlight's dimension: its stone, soil and lunar wood, the Starlight Forest, and the portal and orb that lead there
 		com.jaymoskingdoms.starlight.Starlight.register();
 		// The Graveyard (GPL-3.0, by finallion), folded in: its graveyards, crypts and haunted places, its undead and the
@@ -1771,6 +1774,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		MageLights.register();
 		EnchanterOrders.register();
 		SmithRecycling.register();
+		// (Andy's smeltery picks) town smelteries beside the smithies, and the smiths and masons at them
+		TownSmelteries.register();
+		SmelteryWork.register();
 		BellRunner.register();
 		KidnapRaids.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)

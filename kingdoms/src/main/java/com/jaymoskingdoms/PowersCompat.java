@@ -2905,6 +2905,36 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code ZFighterDemonHome.trial(ServerPlayer, int, boolean)}. */
+	private static java.lang.invoke.@Nullable MethodHandle demonTrial;
+	private static boolean lookedForDemonTrial;
+
+	/**
+	 * One of the demon master's trials (Kingdoms' {@code demontrials}) was won or lost by {@code player}: rung {@code rung}
+	 * of his ladder. Powers' Z Fighter story has him teach them for a win (in his hall) and speak to them after a fall.
+	 * Nothing without Powers.
+	 */
+	public static void demonTrial(net.minecraft.server.level.ServerPlayer player, int rung, boolean won) {
+		if (!lookedForDemonTrial) {
+			lookedForDemonTrial = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					demonTrial = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.zfighter.ZFighterDemonHome"),
+						"trial", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class, boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' ZFighterDemonHome.trial (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			if (demonTrial != null) {
+				demonTrial.invoke(player, rung, won);
+			}
+		} catch (Throwable t) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Powers' ZFighterDemonHome.trial failed", t);
+		}
+	}
+
 	/** (0.7.594) Powers' {@code Fainting}: out(Entity), thirst(Player), bringRound(ServerPlayer). */
 	private static java.lang.invoke.@Nullable MethodHandle faintOut, faintThirst, faintWake;
 	private static boolean lookedForFaint;
@@ -5692,6 +5722,34 @@ public final class PowersCompat {
 			return castMove != null && (boolean)castMove.invoke(player, move);
 		} catch (Throwable e) {
 			return false;
+		}
+	}
+
+	/** Powers' {@code combat.BarKeys.keys}: its keys that can go on the skill bar (picks page "Rebind and takedowns windows"). */
+	private static java.lang.invoke.@Nullable MethodHandle barKeys;
+	private static boolean lookedForBarKeys;
+
+	/**
+	 * Powers' keys {@code player} could put on the skill bar now (a power key as {@code power_r}, the Takedowns window as
+	 * {@code takedowns}, a saved stance as {@code stance_1}); none without Powers, or with an older one.
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<String> barKeys(net.minecraft.world.entity.player.Player player) {
+		if (!lookedForBarKeys) {
+			lookedForBarKeys = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					barKeys = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.BarKeys"), "keys",
+						java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.world.entity.player.Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Powers has no keys for the skill bar (older Powers?)", e);
+				}
+			}
+		}
+		try {
+			return barKeys == null ? java.util.List.of() : (java.util.List<String>)barKeys.invoke(player);
+		} catch (Throwable e) {
+			return java.util.List.of();
 		}
 	}
 

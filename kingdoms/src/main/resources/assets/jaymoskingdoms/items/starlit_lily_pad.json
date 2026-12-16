@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jaymoskingdoms:item/starlight/starlit_lily_pad",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -11581293
+      }
+    ]
+  }
+}

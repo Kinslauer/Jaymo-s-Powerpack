@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "jaymoskingdoms:block/starlight/voidstone_tiles"
+  }
+}

@@ -1,0 +1,12 @@
+{
+	"key.jaymospowers.takedowns": "Takedowns window",
+	"screen.jaymospowers.action_wheel.takedowns": "Takedowns",
+	"screen.jaymospowers.action_wheel.takedowns.desc": "Someone is in reach to take down. Turn your view left for Lethal or right for Non-lethal.",
+	"hud.jaymospowers.takedowns.title": "Takedowns",
+	"hud.jaymospowers.takedowns.lethal": "Lethal",
+	"hud.jaymospowers.takedowns.non_lethal": "Non-lethal",
+	"hud.jaymospowers.takedowns.turn": "Turn your view left or right to pick",
+	"jaymospowers.context.takedowns": "Takedowns",
+	"message.jaymospowers.finisher.ko_choke": "Choke-out: %s",
+	"message.jaymospowers.finisher.ko_smother": "Choke-out: %s"
+}

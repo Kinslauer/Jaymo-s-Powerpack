@@ -2,6 +2,11 @@
   "replace": false,
   "values": [
     "jaymoskingdoms:bog_iron_ore",
-    "jaymoskingdoms:red_ironstone"
+    "jaymoskingdoms:red_ironstone",
+    "jaymoskingdoms:grimstone_deepsilver_ore",
+    "jaymoskingdoms:voidstone_deepsilver_ore",
+    "jaymoskingdoms:eternal_ice_deepsilver_ore",
+    "jaymoskingdoms:haze_ice_deepsilver_ore",
+    "jaymoskingdoms:packed_nightfall_mud_deepsilver_ore"
   ]
 }

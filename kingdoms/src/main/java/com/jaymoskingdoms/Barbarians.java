@@ -275,7 +275,7 @@ public final class Barbarians {
 		return (e.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE) || e.getItemBySlot(EquipmentSlot.CHEST).is(MohkneeGear.PIECES.get(ArmorType.CHESTPLATE)))
 			&& (e.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS) || e.getItemBySlot(EquipmentSlot.LEGS).is(MohkneeGear.PIECES.get(ArmorType.LEGGINGS)))
 			&& (head.isEmpty() || head.is(Items.LEATHER_HELMET) || head.is(MohkneeGear.PIECES.get(ArmorType.HELMET))) && (feet.isEmpty() || feet.is(Items.LEATHER_BOOTS))
-			&& (hand.is(Items.STONE_AXE) || hand.is(Items.STONE_SWORD) || hand.is(Items.STONE_SPEAR));
+			&& (Crude.is(hand, Items.STONE_AXE) || Crude.is(hand, Items.STONE_SWORD) || Crude.is(hand, Items.STONE_SPEAR));
 	}
 
 	static boolean exposed(ServerPlayer player, int camp) {

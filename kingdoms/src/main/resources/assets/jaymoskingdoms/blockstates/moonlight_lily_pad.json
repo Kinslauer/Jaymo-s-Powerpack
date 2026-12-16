@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_lily_pad"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_lily_pad",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_lily_pad",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/moonlight_lily_pad",
+        "y": 90
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymoskingdoms:bouldershroom",
+    "jaymoskingdoms:glowing_mushroom",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:bouldershroom_stew"
+  }
+}
