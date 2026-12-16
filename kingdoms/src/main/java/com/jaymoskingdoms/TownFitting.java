@@ -300,6 +300,10 @@ public final class TownFitting {
 		if (fishery) {
 			housed.add("fisher");
 		}
+		// (Andy's smeltery pick w1) a smeltery beside the town's smithy, if it has one (an old town's: a few bricks cracked)
+		if (kind != Kind.RAFT && smeltery(level, start, found)) {
+			housed.add("smeltery");
+		}
 		Buildings.Kit kit = Buildings.Kit.wild(land, start.getChunkPos().pack());
 		List<String> halls = new ArrayList<>();
 		if (!kind.halls()) {
@@ -380,6 +384,40 @@ public final class TownFitting {
 			tanner(level, found);
 		}
 		cook(level, found);
+		// (Andy's smeltery picks w1, w2) a smithy's smeltery: ours has it drawn in, another's gets one beside it; a camp's
+		// rough one its cast
+		if (entry.equals(SmelteryWork.CAMP_FORGE)) {
+			TownSmelteries.settle(level, box);
+		} else if (any(entry, SMITH)) {
+			TownSmelteries.built(level, TownWork.realm(level, box.getCenter()), box);
+		}
+	}
+
+	/** A smeltery raised beside the first of the town's smithies that has a forge, unless one stands near it already. */
+	private static boolean smeltery(ServerLevel level, StructureStart start, Found found) {
+		if (!TownSmelteries.available()) {
+			return false;
+		}
+		List<BoundingBox> pieces = new ArrayList<>(start.getPieces().stream().map(StructurePiece::getBoundingBox).toList());
+		for (Map.Entry<String, List<BoundingBox>> e : found.boxes.entrySet()) {
+			if (!any(e.getKey(), SMITH)) {
+				continue;
+			}
+			for (BoundingBox box : e.getValue()) {
+				BlockPos forge = TownSmelteries.forge(level, box);
+				if (forge == null) {
+					continue;
+				}
+				if (TownSmelteries.near(level, forge, TownSmelteries.NEAR) != null) {
+					return true;
+				}
+				Faction owner = TownWork.realm(level, forge);
+				if (TownSmelteries.raise(level, forge, TownSmelteries.size(level.getServer(), owner), pieces, true)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Whether any block in {@code box} is a {@code kind}. */

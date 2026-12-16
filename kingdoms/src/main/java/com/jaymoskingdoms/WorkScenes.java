@@ -347,6 +347,10 @@ final class WorkScenes {
 		if (EnchanterOrders.step(level, v, site, now)) {
 			return;
 		}
+		// (Andy's smeltery picks j1, j2, j4) a round at the town's smeltery, or its cracks grouted by the mason
+		if ((SmelteryWork.busy(v) || TownWork.nothingToDo(v)) && (SmelteryWork.step(level, v, site, now) || SmelteryWork.grout(level, v, site, now))) {
+			return;
+		}
 		if ((SmithRecycling.busy(v) || TownWork.nothingToDo(v)) && SmithRecycling.step(level, v, site, now)) {
 			return;
 		}

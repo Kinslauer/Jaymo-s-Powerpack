@@ -202,6 +202,15 @@ public class SmelteryEntity extends BlockEntity implements Container, MoltenHold
 		}
 	}
 
+	/** Pours {@code amount} of {@code molten} straight into its pool (as much as there's room for); how much went in. */
+	public int tipIn(Molten molten, int amount) {
+		int in = tank.fill(molten, amount, false);
+		if (in > 0) {
+			dirty = true;
+		}
+		return in;
+	}
+
 	/** A lava bucket in the fuel slot goes in if there's room, and the empty bucket comes out. */
 	private void takeFuel() {
 		ItemStack in = items.get(FUEL_SLOT);

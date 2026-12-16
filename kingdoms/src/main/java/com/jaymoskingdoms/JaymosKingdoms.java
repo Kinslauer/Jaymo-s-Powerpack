@@ -1772,6 +1772,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		MageLights.register();
 		EnchanterOrders.register();
 		SmithRecycling.register();
+		// (Andy's smeltery picks) town smelteries beside the smithies, and the smiths and masons at them
+		TownSmelteries.register();
+		SmelteryWork.register();
 		BellRunner.register();
 		KidnapRaids.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)

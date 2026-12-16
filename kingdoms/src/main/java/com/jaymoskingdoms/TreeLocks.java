@@ -172,6 +172,10 @@ public final class TreeLocks {
 			if (lock == null || has(player, lock)) {
 				return InteractionResult.PASS;
 			}
+			if (lock == Lock.SMELTER && TownSmelteries.hired(player, hit.getBlockPos())) {
+				// (Andy's smeltery pick u2) a town smeltery hired from its smith needs no Smelter trade
+				return InteractionResult.PASS;
+			}
 			refuse(player, lock);
 			return InteractionResult.FAIL;
 		});
