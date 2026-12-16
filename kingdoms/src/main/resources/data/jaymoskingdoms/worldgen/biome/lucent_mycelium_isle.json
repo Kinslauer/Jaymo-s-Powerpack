@@ -59,6 +59,10 @@
     [],
     [],
     [
+      "jaymoskingdoms:starlight/waterside_vegetation",
+      "jaymoskingdoms:starlight/cave_moss",
+      "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/cave_moss_patch",
       "minecraft:patch_tall_grass",
       "minecraft:patch_grass_savanna",
       "jaymoskingdoms:starlight/mushroom_forest",

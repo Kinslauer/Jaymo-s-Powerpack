@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "top=false": {
+      "model": "jaymoskingdoms:block/starlight/torreya_vines_plant"
+    },
+    "top=true": {
+      "model": "jaymoskingdoms:block/starlight/torreya_vines_plant_top"
+    }
+  }
+}

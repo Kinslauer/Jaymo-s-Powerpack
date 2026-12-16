@@ -57,6 +57,10 @@
     [],
     [],
     [
+      "jaymoskingdoms:starlight/waterside_vegetation",
+      "jaymoskingdoms:starlight/cave_moss",
+      "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/cave_moss_patch",
       "minecraft:patch_pumpkin",
       "jaymoskingdoms:starlight/scarlet_forest_vegetation",
       "jaymoskingdoms:starlight/scarlet_forest_trees"

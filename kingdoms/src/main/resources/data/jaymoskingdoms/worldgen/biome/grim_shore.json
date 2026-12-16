@@ -58,7 +58,11 @@
     ],
     [],
     [],
-    [],
+    [
+      "jaymoskingdoms:starlight/waterside_vegetation",
+      "jaymoskingdoms:starlight/cave_moss",
+      "jaymoskingdoms:starlight/cave_moss_vein"
+    ],
     [
       "minecraft:freeze_top_layer"
     ]
