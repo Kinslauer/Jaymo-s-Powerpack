@@ -251,7 +251,7 @@
   "talk_thread.jaymoskingdoms.rescue.town.trouble.plague": "There's sickness going round %2$s. The healers need help.",
   "talk_thread.jaymoskingdoms.rescue.town.trouble.wounds": "A lot of folk in %2$s are hurt. If you know bandaging, you're needed.",
   "talk_thread.jaymoskingdoms.rescue.town.trouble.drought": "No rain for days in %2$s. The wells are getting low.",
-  "talk_thread.jaymoskingdoms.rescue.town.trouble.feud": "There's bad blood between families in %2$s. Someone should talk sense into them.",
+  "talk_thread.jaymoskingdoms.rescue.town.trouble.feud": "%2$s is feuding with %3$s. Someone should talk sense into them before it's blood.",
   "talk_thread.jaymoskingdoms.rescue.town.board.0": "Check the board in %2$s. There's always someone wanting help.",
   "talk_thread.jaymoskingdoms.rescue.town.board.1": "If you want something to do, the tavern in %2$s hears everything.",
   "talk_thread.jaymoskingdoms.rescue.town.board.2": "Folk in %2$s always need hands. Ask about.",

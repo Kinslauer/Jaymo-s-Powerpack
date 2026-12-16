@@ -114,8 +114,15 @@ final class Grudges {
 		if (!forced && (hater.isBaby() || Quests.offering(hater) || BREWED.getOrDefault(hater.getUUID(), -1L) >= day)) {
 			return false;
 		}
-		RandomSource random = level.getRandom();
 		BREWED.put(hater.getUUID(), day);
+		Quests.offerNow(level, hater, make(level, hater, enemy, f, beating));
+		Neighbours.say(level, hater, "grudge", Speech.YELLOW, enemy);
+		return true;
+	}
+
+	/** {@code hater}'s grudge quest against {@code enemy}: a beating, or a lure to a quiet spot. */
+	static Quest make(ServerLevel level, Villager hater, Villager enemy, Faction f, boolean beating) {
+		RandomSource random = level.getRandom();
 		String job = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(hater.getVillagerData().profession().value()).getPath();
 		Quest.Giver who = new Quest.Giver(hater.getUUID(), hater.getName().getString(), f.id(), false, job);
 		Optional<BlockPos> spot = beating ? Optional.empty() : Optional.of(spot(level, f.seat(), random));
@@ -123,9 +130,7 @@ final class Grudges {
 			f.name(), false);
 		Quest.Reward r = new Quest.Reward(EMERALDS + random.nextInt(EMERALDS_MORE), List.of(), Optional.empty(), Optional.empty(), HEARTS, 0, 0);
 		String template = "grudge." + (beating ? "beat" : "lure") + "." + random.nextInt(STORIES);
-		Quests.offerNow(level, hater, new Quest(UUID.randomUUID().toString(), Quest.GRUDGE, template, who, o, r, 0L));
-		Neighbours.say(level, hater, "grudge", Speech.YELLOW, enemy);
-		return true;
+		return new Quest(UUID.randomUUID().toString(), Quest.GRUDGE, template, who, o, r, 0L);
 	}
 
 	/** Somewhere quiet on the outskirts, out from {@code seat}. */

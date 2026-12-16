@@ -56,8 +56,15 @@ public final class QuestClient {
 	/** Givers of the player's quests → whether one's ready. */
 	private static final Map<UUID, Boolean> GIVERS = new HashMap<>();
 
-	private record Mark(FormattedCharSequence symbol, int color, Vec3 attachment) {
+	/** {@code glow}: 0, or how bright the glow round a mark you were sent to is just now (0 to 1, pulsing). */
+	private record Mark(FormattedCharSequence symbol, int color, Vec3 attachment, float glow) {
 	}
+
+	/** (Andy's pick t2) Those you were sent to in talk: their mark glows until this game time. */
+	private static final Map<UUID, Long> POINTED = new HashMap<>();
+	/** A glowing mark is this much bigger at the top of its pulse; its halo shows through walls. */
+	static final float GLOW_GROW = 0.35F;
+	static final int HALO = 0x80FFE27A;
 
 	static final RenderStateDataKey<Mark> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:quest_mark");
 
@@ -74,7 +81,13 @@ public final class QuestClient {
 				GIVERS.merge(t.giver(), t.ready(), Boolean::logicalOr);
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(QuestNet.Point.TYPE, (payload, context) -> {
+			if (context.client().level != null) {
+				POINTED.put(payload.who(), context.client().level.getGameTime() + payload.ticks());
+			}
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			POINTED.clear();
 			log = List.of();
 			pinned = "";
 			GIVERS.clear();
@@ -125,7 +138,17 @@ public final class QuestClient {
 		if (at == null) {
 			at = new Vec3(0.0, entity.getBbHeight(), 0.0);
 		}
-		state.setData(KEY, new Mark(Component.literal(symbol).withStyle(ChatFormatting.BOLD).getVisualOrderText(), color, at));
+		float glow = 0.0F;
+		Long until = POINTED.get(entity.getUUID());
+		if (until != null) {
+			long now = entity.level().getGameTime();
+			if (now >= until) {
+				POINTED.remove(entity.getUUID());
+			} else {
+				glow = 0.5F + 0.5F * (float)Math.sin((now + partialTicks) * 0.2F);
+			}
+		}
+		state.setData(KEY, new Mark(Component.literal(symbol).withStyle(ChatFormatting.BOLD).getVisualOrderText(), color, at, glow));
 	}
 
 	public static void submit(EntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
@@ -140,8 +163,16 @@ public final class QuestClient {
 		double foot = bubble == null ? MARK_LIFT : BUBBLE_LIFT + bubble.rows().size() * BUBBLE_LINE;
 		poseStack.translate(mark.attachment().x, mark.attachment().y + foot + font.lineHeight * MARK_SCALE, mark.attachment().z);
 		poseStack.rotate(camera.orientation);
-		poseStack.scale(MARK_SCALE, -MARK_SCALE, MARK_SCALE);
+		float scale = MARK_SCALE * (1.0F + GLOW_GROW * mark.glow());
+		poseStack.scale(scale, -scale, scale);
 		float x = -font.width(mark.symbol()) / 2.0F;
+		if (mark.glow() > 0.0F) {
+			// (a mark you were sent to: a soft halo behind it, seen through walls, so you can find them)
+			poseStack.pushPose();
+			poseStack.scale(1.6F, 1.6F, 1.6F);
+			collector.submitText(poseStack, -font.width(mark.symbol()) / 2.0F, -1.5F, mark.symbol(), false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, HALO, 0, 0);
+			poseStack.popPose();
+		}
 		collector.submitText(poseStack, x, 0.0F, mark.symbol(), true, Font.DisplayMode.NORMAL, 0xF000F0, mark.color(), 0, 0);
 		poseStack.popPose();
 	}
