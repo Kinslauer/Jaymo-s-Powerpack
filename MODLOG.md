@@ -15804,3 +15804,33 @@ Built; not played.
 - Only keys that work for you now count: your power's keys once they answer, another power's never, suits and riding keys only while worn or riding, situational keys (leave limbo, skip cutscene, pod autopilot, gun laser, swallowed) never. Planned shares never ask: F guard with swap hands and Combo Clash, dodge with Combo Clash's dash, JEI keys. Other mods vouch for their keys through the object share `jaymospowers:key_live` / `jaymospowers:key_planned`.
 - `KeyClashes`, `KeyClashScreen`; keep-both pairs in `config/jaymospowers-key-clashes-keep.txt`.
 - Built in CI; not played.
+
+## 0.35.10 (2026-12-16): Powers: Takedowns window (#3516)
+
+Stealth kills and non-lethal takedowns get their own window, so they no longer need a key of their own.
+
+- When someone you can take down is in reach, the ] wheel's Utility ring shows a Takedowns slice, and the hint line under the crosshair shows "Takedowns (Lethal / Non-lethal)" in red and blue with the ] key.
+- Picking it opens a small window under the crosshair. Turn your view left for Lethal (red) or right for Non-lethal (blue). After a pick from the wheel, a quick tap of ] repeats the same side.
+- The window also has its own key, "Takedowns window", which starts unbound.
+- Lethal: the stealth kill with what's in your hand (Tools of the Trade weapons use their own move, bare hands use Silent Snap), or the execution on someone downed.
+- Non-lethal: Quiet Word's choke hold if you have the perk. Otherwise a new choke-out that everyone has: from behind (or over a sleeper) you choke them until they go out cold, with the sleep Zs, like a non-lethal blunt hit. On someone downed it leaves them out cold instead of dead. Choke-outs work on mobs, not on other players and not on bosses.
+- Chrono and Web takedowns show in the Non-lethal half when your power has one, up to 24 blocks away, and they stay on their own keys too.
+- Shift + held attack still works as before.
+
+Classes: Finishers (KO_CHOKE and KO_SMOTHER kinds, the Takedown payload, lethalTakedown, quietTakedown, knockoutable), Knockout.chokedOut, Takedowns.powerTakedown, TakedownsClient (new), ActionWheelScreen (TAKEDOWNS slot), ContextHints (the red and blue line), FinisherPose and VictimPose (the choke-out poses).
+
+Built in CI; not played.
+
+## 0.35.11 (2026-12-16): Powers: power keys, Takedowns window and stances for the skill bar (#3518)
+
+Powers now offers its keys to Jaymo's Kingdoms' skill bar, so they can go on the bar beside spells and forms.
+
+- Every power move you've unlocked (R, G, V, B, Z, C and X, as the ] Powers ring shows them), the Takedowns window, and each saved stance can be put on the skill bar from the Skill Bar page. They start hidden there; you add the ones you want.
+- A power move on the bar works as its own key does: a tap, a hold, a charge and Sneak combos all work. The move's own key keeps working too.
+- The Takedowns window on the bar opens the window (or closes it). A stance on the bar puts that stance on.
+
+Needs the Kingdoms side ("Kingdoms: more skills on the skill bar") to show them, and the Takedowns window PR for the window entry.
+
+Classes: BarKeys (new, the list Kingdoms reads), BarKeysClient (new, works the keys), ReadyMove.bar, StanceWheelScreen.wear, ActionWheelScreen.keyLines (now package-wide).
+
+Built in CI; not played.
