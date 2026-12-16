@@ -111,6 +111,10 @@ final class CrierGrudges {
 			return;
 		}
 		angry.getLookControl().setLookAt(crier, 30.0F, 30.0F);
+		if (kin) {
+			// (a grievance against the crier, for one who'd ask for his death: Hits)
+			Hits.sentenced(angry, crier);
+		}
 		say(level, angry, kin ? "kin" : "soft", Speech.RED);
 		float roll = random.nextFloat();
 		float attack = kin ? KIN_ATTACK : SOFT_ATTACK;

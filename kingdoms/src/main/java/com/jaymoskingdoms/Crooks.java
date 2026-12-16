@@ -662,6 +662,8 @@ public final class Crooks {
 		List<LivingEntity> seen = witnesses(level, crook, mark);
 		if (level.getRandom().nextFloat() < VICTIM_NOTICES) {
 			seen.add(0, mark);
+			// (they felt the hand: they'd see the crook paid back, Hits)
+			Hits.wronged(mark, crook);
 		}
 		if (!seen.isEmpty()) {
 			caught(level, crook, f, seen.get(0), "thief", NOTE_STEAL);

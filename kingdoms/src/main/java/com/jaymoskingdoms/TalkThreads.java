@@ -234,6 +234,7 @@ public final class TalkThreads {
 		RescueTalk.register();
 		SmallTalk.register();
 		TaleDone.register();
+		Hits.register();
 		LifeTalks.register();
 		TalkOn.register();
 	}
