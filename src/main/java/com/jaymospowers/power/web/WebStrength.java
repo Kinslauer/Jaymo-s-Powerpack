@@ -468,7 +468,7 @@ public final class WebStrength {
 		if (plan == null || plan.size() == 0) {
 			return;
 		}
-		com.jaymospowers.core.wounds.Bleeding.open(target, plan.part(target.getRandom().nextInt(plan.size())), false);
+		com.jaymospowers.core.wounds.Bleeding.openStruck(target, plan.part(target.getRandom().nextInt(plan.size())), false);
 	}
 
 	/** Each tick of the fists' cocoons: dark ones tighten and choke; light ones bind a foe who has gone down. */

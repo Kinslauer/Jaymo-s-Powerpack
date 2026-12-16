@@ -227,11 +227,11 @@ public final class Prowl extends XenoForm {
 
 	/** The cut opens the body; every {@link #DEEPEN_EVERY} cuts another part of it opens too. */
 	private static void deepen(LivingEntity target, int cuts) {
-		Bleeding.open(target, BodyPart.BODY, true);
+		Bleeding.openStruck(target, BodyPart.BODY, true);
 		if (cuts % DEEPEN_EVERY == 0) {
 			BodyPlan plan = Wounds.plan(target);
 			if (plan != null && plan.size() > 1) {
-				Bleeding.open(target, plan.part(target.getRandom().nextInt(plan.size())), true);
+				Bleeding.openStruck(target, plan.part(target.getRandom().nextInt(plan.size())), true);
 			}
 		}
 	}
@@ -258,7 +258,7 @@ public final class Prowl extends XenoForm {
 					prey.setInvulnerableTime(0);
 					prey.hurtServer(level, player.damageSources().playerAttack(player), SKEWER_DAMAGE + SKEWER_PER_CUT * claws.cuts);
 					claws.cuts += SKEWER_CUTS;
-					Bleeding.open(prey, BodyPart.BODY, true);
+					Bleeding.openStruck(prey, BodyPart.BODY, true);
 					deepen(prey, claws.cuts);
 					BloodTrail.bleed(level, prey, BladeBlood.color(prey), 3, prey.getBbWidth() * 0.4, 0.7F, 6);
 					live.hurt = true;
@@ -379,7 +379,7 @@ public final class Prowl extends XenoForm {
 					return;
 				}
 				target.hurtServer(level, player.damageSources().playerAttack(player), RAKE_DAMAGE);
-				Bleeding.open(target, BodyPart.BODY, true);
+				Bleeding.openStruck(target, BodyPart.BODY, true);
 				level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 1, 0.0, 0.0, 0.0,
 					0.0);
 				live.hurt = true;

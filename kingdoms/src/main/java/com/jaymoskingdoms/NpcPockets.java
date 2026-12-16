@@ -40,7 +40,8 @@ import com.mojang.serialization.Codec;
  * ({@link Sidearms#BELT}: the sidearm, or the bow or gun slung there) and their pockets, and your inventory below. Its slots
  * read and write the body's own belt and pockets, so two people looking see the same and nothing is taken twice. Where a
  * realm's law holds, taking from them is a theft anyone watching sees ({@link Theft.Crime#PICKPOCKET}), and what is taken is
- * marked stolen.</li>
+ * marked stolen. What you slip into a pocket ({@link #SLIPPED}) is kept through their next roll and dropped when they die,
+ * and taking it back out isn't a theft; the belt takes only a weapon.</li>
  * <li><b>Dying</b> ({@link #died}, as their gear drops): the belt and the pockets drop with it, so they're on the body's loot
  * screen (Jaymo's Kitchen's corpses).</li>
  * <li>A pickpocket's lift ({@code Pickpocket}) comes out of these same pockets.</li>
@@ -53,6 +54,12 @@ public final class NpcPockets {
 	/** When their pockets were last rolled (game time). */
 	static final AttachmentType<Long> ROLLED = AttachmentRegistry.create(JaymosKingdoms.id("npc_pockets_rolled"),
 		builder -> builder.persistent(Codec.LONG));
+	/**
+	 * Which pockets hold something a player slipped in (bit n = pocket n): kept through a new roll, and taking it back out
+	 * isn't a theft. Andy's pick (2026-12-16): "You can slip things into a downed or tied person's pockets too".
+	 */
+	static final AttachmentType<Integer> SLIPPED = AttachmentRegistry.create(JaymosKingdoms.id("npc_pockets_slipped"),
+		builder -> builder.persistent(Codec.INT));
 	/** On one whose house key has been given (it's never given twice). */
 	static final String KEY_TAG = "jaymoskingdoms.house_key";
 
@@ -143,7 +150,23 @@ public final class NpcPockets {
 		long now = level.getGameTime();
 		Long rolled = mob.getAttached(ROLLED);
 		if (pockets == null || rolled == null || now - rolled >= RESTOCK_TICKS && !Downed.isDowned(mob)) {
+			// (what a player slipped in stays where it was through the roll, and is no part of it)
+			int slipped = mob.getAttachedOrElse(SLIPPED, 0);
+			ItemStack[] kept = new ItemStack[SLOTS];
+			if (slipped != 0 && pockets != null) {
+				List<ItemStack> without = new ArrayList<>(pockets);
+				for (int i = 0; i < without.size() && i < SLOTS; i++) {
+					if ((slipped & 1 << i) != 0) {
+						kept[i] = without.get(i);
+						without.set(i, ItemStack.EMPTY);
+					}
+				}
+				mob.setAttached(POCKETS, Collections.unmodifiableList(without));
+			}
 			pockets = fill(level, mob);
+			if (slipped != 0) {
+				pockets = slippedBack(mob, pockets, kept);
+			}
 			mob.setAttached(POCKETS, pockets);
 			mob.setAttached(ROLLED, now);
 			showPurse(mob);
@@ -151,7 +174,7 @@ public final class NpcPockets {
 		return pockets;
 	}
 
-	/** Sets pocket {@code slot} of {@code mob}'s. */
+	/** Sets pocket {@code slot} of {@code mob}'s (emptied, it no longer holds anything slipped in). */
 	static void set(Mob mob, int slot, ItemStack stack) {
 		List<ItemStack> pockets = new ArrayList<>(mob.getAttachedOrElse(POCKETS, List.of()));
 		while (pockets.size() < SLOTS) {
@@ -159,7 +182,68 @@ public final class NpcPockets {
 		}
 		pockets.set(slot, stack);
 		mob.setAttached(POCKETS, Collections.unmodifiableList(pockets));
+		if (stack.isEmpty()) {
+			slip(mob, slot, false);
+		}
 		showPurse(mob);
+	}
+
+	/** Whether pocket {@code slot} of {@code mob}'s holds something a player slipped in. */
+	static boolean slipped(Mob mob, int slot) {
+		return slot >= 0 && slot < SLOTS && (mob.getAttachedOrElse(SLIPPED, 0) & 1 << slot) != 0;
+	}
+
+	/** Marks pocket {@code slot} of {@code mob}'s as holding something slipped in, or not. */
+	static void slip(Mob mob, int slot, boolean in) {
+		if (slot < 0 || slot >= SLOTS) {
+			return;
+		}
+		int was = mob.getAttachedOrElse(SLIPPED, 0);
+		int now = in ? was | 1 << slot : was & ~(1 << slot);
+		if (now == was) {
+			return;
+		}
+		if (now == 0) {
+			mob.removeAttached(SLIPPED);
+		} else {
+			mob.setAttached(SLIPPED, now);
+		}
+	}
+
+	/**
+	 * A new roll with what was slipped in put back in its own pockets ({@code kept}, by pocket): whatever the roll put in one
+	 * of those moves to an empty pocket, or isn't carried after all.
+	 */
+	private static List<ItemStack> slippedBack(Mob mob, List<ItemStack> rolled, ItemStack[] kept) {
+		List<ItemStack> out = new ArrayList<>(rolled);
+		while (out.size() < SLOTS) {
+			out.add(ItemStack.EMPTY);
+		}
+		int mask = 0;
+		List<ItemStack> moved = new ArrayList<>();
+		for (int i = 0; i < SLOTS; i++) {
+			if (kept[i] != null && !kept[i].isEmpty()) {
+				if (!out.get(i).isEmpty()) {
+					moved.add(out.get(i));
+				}
+				out.set(i, kept[i]);
+				mask |= 1 << i;
+			}
+		}
+		for (ItemStack stack : moved) {
+			for (int i = 0; i < SLOTS; i++) {
+				if ((mask & 1 << i) == 0 && out.get(i).isEmpty()) {
+					out.set(i, stack);
+					break;
+				}
+			}
+		}
+		if (mask == 0) {
+			mob.removeAttached(SLIPPED);
+		} else {
+			mob.setAttached(SLIPPED, mask);
+		}
+		return Collections.unmodifiableList(out);
 	}
 
 	// ---- the purse at the hip ----------------------------------------------------------------------------------------------
@@ -497,17 +581,44 @@ public final class NpcPockets {
 			}
 			ItemStack left = stack.copy();
 			ItemStack taken = left.split(count);
+			boolean own = ownIn(slot);
 			setItem(slot, left);
-			taken(taken);
+			if (!own) {
+				taken(taken);
+			}
 			return taken;
 		}
 
 		@Override
 		public ItemStack removeItemNoUpdate(int slot) {
 			ItemStack stack = getItem(slot).copy();
+			boolean own = ownIn(slot);
 			setItem(slot, ItemStack.EMPTY);
-			taken(stack);
+			if (!own) {
+				taken(stack);
+			}
 			return stack;
+		}
+
+		/** Whether pocket slot {@code slot} (1 on) holds something a player slipped in: taking it back out isn't a theft. */
+		private boolean ownIn(int slot) {
+			return slot >= 1 && slipped(this.body, slot - 1);
+		}
+
+		/**
+		 * {@code player} slipped something into pocket slot {@code slot} (1 on) that held nothing of theirs: it stays through
+		 * their next roll, and a soft sound, quieter than the search, says it went in. Andy's pick (2026-12-16), with his note
+		 * on the corpses' one: "this can work for framing someone or even just offloading items you dont need".
+		 */
+		void slipIn(int slot, boolean onTheirs) {
+			if (slot < 1 || slot > SLOTS) {
+				return;
+			}
+			if (!onTheirs) {
+				slip(this.body, slot - 1, true);
+			}
+			BodySearch.sound(this.level, this.body, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.minecraft.sounds.SoundEvents.BUNDLE_INSERT),
+				0.35F, 1.1F + this.level.getRandom().nextFloat() * 0.2F, BodySearch.reach(this.player, this.player.isShiftKeyDown()) * 0.5);
 		}
 
 		/** Something was taken off them: where a realm's law holds, marked stolen, and seen by anyone watching (once a screen). */

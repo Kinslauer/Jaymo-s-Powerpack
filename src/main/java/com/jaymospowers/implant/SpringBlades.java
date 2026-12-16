@@ -85,7 +85,7 @@ public final class SpringBlades {
 			}
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.5F);
 			if (move == 3) {
-				com.jaymospowers.core.wounds.Bleeding.open(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+				com.jaymospowers.core.wounds.Bleeding.openStruck(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 				Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() > 1.0E-4) {
 					Vec3 dir = away.normalize();

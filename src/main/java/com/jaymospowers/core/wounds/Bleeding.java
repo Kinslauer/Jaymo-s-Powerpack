@@ -479,11 +479,15 @@ public final class Bleeding {
 	 * Whether the armour over {@code part} of {@code victim} turns this blow's cut: any worn piece there (padding, mail,
 	 * plate, and the harness layers under them) that the blow doesn't get through ({@code combat.Blows#cover}: the same
 	 * crunch and armour-piercing slash the blow shows). A thrust finds the gaps in mail and plate, an axe's weight bites
-	 * through plate, a sword's cut parts padding but not mail or plate. Claws ({@code claws}) meet it as a cut. A blow on
-	 * the face under an open helmet, and a broken piece, cover nothing.
+	 * through plate, a sword's cut parts padding but not mail or plate. Claws ({@code claws}) are stopped by any armour
+	 * ({@link #covered}). A blow on the face under an open helmet, and a broken piece, cover nothing.
 	 */
 	private static boolean armourTurns(LivingEntity victim, BodyPart part, @Nullable ItemStack weapon, boolean claws) {
-		com.jaymospowers.combat.WeaponKind kind = claws || weapon == null ? com.jaymospowers.combat.WeaponKind.CLAW
+		if (claws) {
+			// (Andy's pick: any armour stops claws, padding too)
+			return covered(victim, part);
+		}
+		com.jaymospowers.combat.WeaponKind kind = weapon == null ? com.jaymospowers.combat.WeaponKind.CLAW
 			: com.jaymospowers.combat.WeaponKind.of(weapon);
 		if (kind == null) {
 			// (a blade we know no kind of, or a sharpened tool: it cuts)
@@ -491,6 +495,27 @@ public final class Bleeding {
 		}
 		boolean bare = part == BodyPart.HEAD && com.jaymospowers.core.ArmourFace.skipped(victim);
 		return !com.jaymospowers.combat.Blows.cover(victim, part, bare, kind).through();
+	}
+
+	/**
+	 * Whether any worn armour lies over {@code part} of {@code victim} (padding, mail or plate, a harness layer included; a
+	 * broken piece, or the face under an open helmet a blow just skipped, is bare).
+	 */
+	public static boolean covered(LivingEntity victim, BodyPart part) {
+		boolean bare = part == BodyPart.HEAD && com.jaymospowers.core.ArmourFace.skipped(victim);
+		return com.jaymospowers.combat.Blows.cover(victim, part, bare, com.jaymospowers.combat.WeaponKind.CLAW).outer()
+			!= com.jaymospowers.core.ArmourKind.NONE;
+	}
+
+	/**
+	 * A cut a power or a special move opens on {@code part} by itself (Xenoform's claws, a calculated strike, a bayonet's
+	 * thrust, caltrops underfoot): Andy's pick (2026-12-16), "armour stops those too", so none opens where any armour
+	 * lies over the part ({@link #covered}). Shots keep their own rules and call {@link #open}.
+	 */
+	public static void openStruck(LivingEntity entity, BodyPart part, boolean dirty) {
+		if (!covered(entity, part)) {
+			open(entity, part, dirty);
+		}
 	}
 
 	/** Whether mail or plate lies over {@code part} of {@code victim} (points that tear slide off it). */

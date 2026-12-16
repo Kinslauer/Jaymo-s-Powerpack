@@ -127,6 +127,11 @@ public final class Sidearms {
 		}
 	}
 
+	/** What can be slipped onto someone's belt from their search screen: a melee weapon, or a bow or a gun. */
+	static boolean beltable(ItemStack stack) {
+		return Rearm.isMelee(stack) || ranged(stack);
+	}
+
 	/** A bow, a crossbow or a gun (an early gun, a musket, a musketoon). */
 	static boolean ranged(ItemStack stack) {
 		return !stack.isEmpty() && (stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem || gun(stack));

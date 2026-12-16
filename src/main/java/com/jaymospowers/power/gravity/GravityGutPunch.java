@@ -161,7 +161,7 @@ final class GravityGutPunch {
 		target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, SLOW_TICKS, 0), owner);
 		// its insides turned over
 		if (bleeds(target)) {
-			Bleeding.open(target, BodyPart.BODY, false);
+			Bleeding.openStruck(target, BodyPart.BODY, false);
 			INNER.removeIf(i -> i.target().equals(target.getUUID()));
 			INNER.add(new Inner(level.dimension(), target.getUUID(), owner.getUUID(), level.getGameTime() + INNER_BLEED_TICKS));
 			level.sendParticles(BLOOD, target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ(), 14, 0.25, 0.25, 0.25, 0.0);

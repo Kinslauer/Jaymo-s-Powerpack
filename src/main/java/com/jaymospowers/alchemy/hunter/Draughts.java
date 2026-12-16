@@ -261,7 +261,7 @@ public final class Draughts {
 		attacker.hurtServer(level, level.damageSources().thorns(hit), THORNS[tier - 1]);
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, attacker.getX(), attacker.getY() + attacker.getBbHeight() * 0.5, attacker.getZ(), 4, 0.2, 0.2, 0.2, 0.1);
 		if (tier >= 3) {
-			Bleeding.open(attacker, BodyPart.BODY, false);
+			Bleeding.openStruck(attacker, BodyPart.BODY, false);
 		}
 	}
 

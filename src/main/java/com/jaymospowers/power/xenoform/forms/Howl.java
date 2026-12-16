@@ -150,7 +150,7 @@ public final class Howl extends XenoForm {
 					return;
 				}
 				target.hurtServer(level, player.damageSources().playerAttack(player), JAW_DAMAGE);
-				Bleeding.open(target, BodyPart.BODY, true);
+				Bleeding.openStruck(target, BodyPart.BODY, true);
 				live.latched = target.getId();
 				live.latchTicks = JAW_TICKS;
 				live.hurt = true;

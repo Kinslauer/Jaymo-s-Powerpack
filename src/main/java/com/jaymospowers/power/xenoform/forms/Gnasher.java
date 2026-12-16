@@ -92,7 +92,7 @@ public final class Gnasher extends XenoForm {
 					return;
 				}
 				target.hurtServer(level, player.damageSources().playerAttack(player), CLAMP_DAMAGE);
-				Bleeding.open(target, BodyPart.BODY, true);
+				Bleeding.openStruck(target, BodyPart.BODY, true);
 				live.latched = target.getId();
 				live.latchTicks = CLAMP_TICKS;
 				live.hurt = true;
@@ -207,7 +207,7 @@ public final class Gnasher extends XenoForm {
 			if (live.rolls % ROLL_EVERY == 0) {
 				held.setInvulnerableTime(0);
 				held.hurtServer(level, player.damageSources().playerAttack(player), ROLL_DAMAGE);
-				Bleeding.open(held, BodyPart.BODY, true);
+				Bleeding.openStruck(held, BodyPart.BODY, true);
 				live.hurt = true;
 			}
 			if (live.rolls == 0) {
