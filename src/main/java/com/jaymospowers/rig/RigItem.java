@@ -81,6 +81,19 @@ public class RigItem extends Item {
 			int grade = RigOcto.grade(stack);
 			builder.accept(grade >= RigOcto.SIX_ARMS_GRADE ? Component.translatable("tooltip.jaymospowers.rig.octo.six_arms").withStyle(ChatFormatting.AQUA)
 				: Component.translatable("tooltip.jaymospowers.rig.octo.grade", RigOcto.SIX_ARMS_GRADE).withStyle(ChatFormatting.DARK_GRAY));
+			// (Andy's nanite suit pick f4) the arms' wear: how many are worn or broken, and how they're mended
+			int arms = grade >= RigOcto.SIX_ARMS_GRADE ? RigOcto.MAX_ARMS : 4, worn = 0, broken = 0;
+			for (int i = 0; i < arms; i++) {
+				if (RigOctoArms.broken(stack, i)) {
+					broken++;
+				} else if (RigOctoArms.wear(stack, i) > 0) {
+					worn++;
+				}
+			}
+			if (broken > 0 || worn > 0) {
+				builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.wear", broken, worn).withStyle(broken > 0 ? ChatFormatting.RED : ChatFormatting.GOLD));
+				builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.mend").withStyle(ChatFormatting.DARK_GRAY));
+			}
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.menu").withStyle(ChatFormatting.DARK_AQUA));
 			builder.accept(Component.translatable("tooltip.jaymospowers.rig.octo.work").withStyle(ChatFormatting.DARK_AQUA));
 			ItemStack plate = RigOctoPlate.plate(stack);

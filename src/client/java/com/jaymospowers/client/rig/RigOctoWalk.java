@@ -242,7 +242,8 @@ final class RigOctoWalk {
 				}
 			}
 			// out of charge, the arms that have let go hang free (the upper pair first)
-			out[i] = busyUpper && i < 2 || i < slipped ? null : tip;
+			// (Andy's nanite suit pick f4) and a broken one holds nothing
+			out[i] = busyUpper && i < 2 || i < slipped || com.jaymospowers.rig.RigOctoArms.broken(player, i) ? null : tip;
 		}
 		return out;
 	}

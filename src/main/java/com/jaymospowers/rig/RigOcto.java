@@ -264,6 +264,7 @@ public final class RigOcto {
 			return InteractionResult.PASS;
 		});
 		RigOctoWork.init();
+		RigOctoArms.init();
 		RigOctoCable.init();
 		RigOctoTank.init();
 		RigOctoWield.init();
@@ -405,7 +406,8 @@ public final class RigOcto {
 
 	/** How many of the arms have let go on the arm walk for want of charge, 0 to 3 (both sides; the upper pair goes first). */
 	public static int slipped(Player player) {
-		return walking(player) ? (bits(player) & SLIP_MASK) >> SLIP_SHIFT : 0;
+		// (Andy's nanite suit pick f4) a broken arm holds nothing either
+		return walking(player) ? Math.min(3, Math.max((bits(player) & SLIP_MASK) >> SLIP_SHIFT, RigOctoArms.brokenCount(player))) : 0;
 	}
 
 	/** Held up off the ground on the walking arms (server: no kick for floating, no fall to take). */
@@ -551,6 +553,11 @@ public final class RigOcto {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.arms_in").withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (!armsFor(player, action)) {
+			// (Andy's nanite suit pick f4) a broken arm hangs limp and does nothing until it's mended
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.arms_broken").withStyle(ChatFormatting.RED));
+			return;
+		}
 		switch (action) {
 			case GRAB -> grabOrHurl(player);
 			case SKEWER -> {
@@ -577,6 +584,34 @@ public final class RigOcto {
 			default -> {
 			}
 		}
+	}
+
+	/**
+	 * Whether enough of {@code player}'s arms work for {@code action} (pick f4): the grab, the anchor and the combo need an
+	 * upper claw, the skewer and the vault a lower one, the pinwheel, the watch and the walk two arms, the rest any arm.
+	 */
+	static boolean armsFor(ServerPlayer player, int action) {
+		return switch (action) {
+			case GRAB, ANCHOR, COMBO -> RigOctoArms.upperWorks(player);
+			case SKEWER, VAULT -> RigOctoArms.lowerWorks(player);
+			case PINWHEEL -> RigOctoArms.working(player) >= 2;
+			// (switching them off always works)
+			case WATCH -> RigOctoArms.working(player) >= 2 || watching(player);
+			case WALK -> RigOctoArms.working(player) >= 2 || walking(player);
+			default -> RigOctoArms.working(player) >= 1;
+		};
+	}
+
+	/** Every arm broken (pick f4): the watch and the walk stop, and whatever the arms held is let go. */
+	static void armsBroken(ServerPlayer player) {
+		setBits(player, bits(player) & ~(WATCHING | WALKING | SLIP_MASK));
+		release(player);
+	}
+
+	/** Whatever the arms hold is let go (dropped, not thrown). */
+	static void release(ServerPlayer player) {
+		letGo(player, true);
+		com.jaymospowers.power.web.WebTendrils.letGoAll(player);
 	}
 
 	static boolean pay(ServerPlayer player, int cost) {
@@ -1096,7 +1131,7 @@ public final class RigOcto {
 
 	/** After a full-strength blow with the arms out: the next arm in the chain follows it (lance, crescent, clamp, launch). */
 	static void flurry(ServerPlayer player, LivingEntity target) {
-		if (!out(player) || !target.isAlive() || player.isSpectator() || held(player) != null || gripping(player)) {
+		if (!out(player) || !target.isAlive() || player.isSpectator() || held(player) != null || gripping(player) || RigOctoArms.working(player) == 0) {
 			return;
 		}
 		if (!Rig.spend(player, FLURRY_COST)) {
@@ -1262,6 +1297,11 @@ public final class RigOcto {
 	// ---- the watch --------------------------------------------------------------------------------------------------------
 
 	private static void tickWatch(ServerPlayer player, long now) {
+		if (RigOctoArms.working(player) < 2) {
+			// (pick f4) not enough arms left whole to fight on their own
+			setBits(player, bits(player) & ~WATCHING);
+			return;
+		}
 		if (!player.isCreative() && Rig.power(player) < WATCH_LOW) {
 			setBits(player, bits(player) & ~WATCHING);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.watch_low").withStyle(ChatFormatting.GRAY));

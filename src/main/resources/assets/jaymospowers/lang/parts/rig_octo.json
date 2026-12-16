@@ -80,5 +80,11 @@
   "gui.jaymospowers.steam_harness_hold.steam": "Steam %s%%",
   "message.jaymospowers.steam_harness.on": "Harness arms out",
   "message.jaymospowers.steam_harness.off": "Harness arms folded",
-  "message.jaymospowers.steam_harness.no_steam": "The harness is out of steam: stoke its firebox"
+  "message.jaymospowers.steam_harness.no_steam": "The harness is out of steam: stoke its firebox",
+  "message.jaymospowers.rig_octo.arm_broken": "An arm snaps and hangs limp (%s still work)",
+  "message.jaymospowers.rig_octo.arm_mended": "An arm mended (%s work)",
+  "message.jaymospowers.rig_octo.arms_whole": "Every arm whole again",
+  "message.jaymospowers.rig_octo.arms_broken": "Not enough arms work for that: mend them first",
+  "tooltip.jaymospowers.rig.octo.wear": "Arms: %s broken, %s worn",
+  "tooltip.jaymospowers.rig.octo.mend": "Mend them at a Rig Forge with Rig Salvage, with iron ingots in hand (use), or at a Tinkerer for coin"
 }
