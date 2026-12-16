@@ -26071,3 +26071,10 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - **Earthling** comes straight after Hearthlander in the birthplaces (`LifeStory.Question.BORN`), and the skip-the-story creator's heritage card steps through the bloods in the birthplaces' order too. Stored stories keep their answers by key, so existing players are unaffected.
 - The road's own carousel, the realm cards and the peoples'/bloods' pages are unchanged.
 - Compiled; not played.
+
+## 0.21.45 (2026-12-16): "Raised by another people" start raises its camp when none stands (#3554)
+
+- **Why it hung**: orc camps, goblin villages and barbarian camps only rise in play (near a kingdom a player walks by), so a new world has none. The half-orc, born orc, goblin-raised, born goblin and Scalebound starts only looked at camps already standing, found nothing and looked again every 3 seconds for ever ("found no place: none in reach of ..." on the Deck, 2026-12-16).
+- **Now**: with no free camp of the right kind standing, a site is read from the seed in that camp's own country (orc country for the orcs, goblin country for the goblins, any dry land for the Scalebound's sellsword camp), 150-300 blocks from the kingdom nearest where they set out (Andy's pick), else the nearest such country to that point, on near-flat dry ground clear of every settlement and camp. Its land is made behind the loading screen, then the camp is founded as they arrive (built, manned and stocked like any camp, gate toward the kingdom) and they wake just outside it as before. Ground that won't take the camp is marked and another site is tried from the next point.
+- Classes: `RaisedCamps` (new), `LifeStory` (prepare/arrive), `OrcCamps.country`, `GoblinVillages.country`.
+- Built; not played.
