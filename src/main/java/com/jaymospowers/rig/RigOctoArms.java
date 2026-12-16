@@ -83,6 +83,8 @@ public final class RigOctoArms {
 	public static final int HANG_COST = 1;
 	/** Mending: an iron ingot's worth, how soon the next (ticks); a Fallen Rig Scrap's worth at the Forge. */
 	public static final int IRON_MENDS = 8, IRON_EVERY = 20, SCRAP_MENDS = 15;
+	/** The Mad Tinkerer's fee to mend, for each worn arm: Kingdoms' silver in the coin of the place, or emeralds without Kingdoms. */
+	public static final int TINKER_SILVER = 3, TINKER_EMERALDS = 1;
 	/** How many working arms a hold or a caught fall takes. */
 	static final int TO_HOLD = 2;
 
@@ -280,10 +282,7 @@ public final class RigOctoArms {
 		}
 	}
 
-	/**
-	 * (Kingdoms' Tinkerer, for coin) Every arm of {@code player}'s worn Octo Core whole again; false if none was worn.
-	 * Called by reflection.
-	 */
+	/** (the Mad Tinkerer, for coin) Every arm of {@code player}'s worn Octo Core whole again; false if none was worn. */
 	public static boolean mendAll(final ServerPlayer player) {
 		if (!anyWorn(player)) {
 			return false;
@@ -293,7 +292,7 @@ public final class RigOctoArms {
 		return true;
 	}
 
-	/** How many arms of {@code player}'s worn Octo Core are worn (for a Tinkerer's price; by reflection). */
+	/** How many arms of {@code player}'s worn Octo Core are worn (the Mad Tinkerer charges for each). */
 	public static int wornArms(final Player player) {
 		if (!RigOcto.wears(player)) {
 			return 0;
