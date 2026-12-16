@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:dead_lunar_bush",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:desert_amethysia",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:withered_desert_amethysia",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:sunset_thornbloom",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:amethysia_grass",
+        "weight": 30
+      },
+      {
+        "data": "jaymoskingdoms:mauve_fern",
+        "weight": 27
+      }
+    ]
+  }
+}

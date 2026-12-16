@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "jaymoskingdoms:block/starlight/crystallized_lunar_grass"
+  }
+}

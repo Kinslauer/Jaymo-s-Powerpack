@@ -148,6 +148,9 @@
     "graveyard:bamboo_coffin",
     "graveyard:cherry_coffin",
     "graveyard:pale_oak_coffin",
-    "graveyard:poplar_coffin"
+    "graveyard:poplar_coffin",
+    "jaymoskingdoms:dead_lunar_log",
+    "jaymoskingdoms:red_crystallized_lunar_log",
+    "jaymoskingdoms:blue_crystallized_lunar_log"
   ]
 }

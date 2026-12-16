@@ -10,15 +10,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -33,6 +40,12 @@ import org.joml.Vector3f;
  * cave's air to the rock across it, as upstream.</li>
  * <li>{@code starlight/ashen_snow} ({@link AshenSnow}): drifts of ashen snow, one to four layers deep, on the cave floors
  * under the permafrost.</li>
+ * <li>{@code starlight/dead_lunar_tree} ({@link DeadLunarTree}) and {@code starlight/starlight_crystal}
+ * ({@link StarlightCrystal}): the Crystallized Desert's bare trees and crystal spires.</li>
+ * <li>{@code starlight/block_patch} ({@link BlockPatch}): the crystal caves' patches of crystal moss.</li>
+ * <li>{@code starlight/noise_choice} ({@link NoiseChoice}): one feature or another by a broad noise (the scrubland's
+ * groves).</li>
+ * <li>{@code starlight/pillar} ({@link Pillar}): the monoliths of the scrubland and the mushroom isles.</li>
  * </ul>
  */
 public final class StarlightFeatures {
@@ -43,6 +56,11 @@ public final class StarlightFeatures {
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/spike"), Spike.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/glacite"), Glacite.CODEC);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/ashen_snow"), AshenSnow.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/dead_lunar_tree"), DeadLunarTree.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/starlight_crystal"), StarlightCrystal.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/block_patch"), BlockPatch.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/noise_choice"), NoiseChoice.CODEC);
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKingdoms.id("starlight/pillar"), Pillar.CODEC);
 	}
 
 	/** Sets a block where there is air or something that gives way (grass, snow), or the Starlight's own stone. */
@@ -93,15 +111,12 @@ public final class StarlightFeatures {
 					new Quaternionf().rotateX(lean * Mth.DEG_TO_RAD).rotateY(heading * Mth.DEG_TO_RAD)));
 			}
 			cones.add(new Cone(between(random, this.radius), between(random, this.height), null));
-			int reach = 0;
-			for (Cone cone : cones) {
-				reach = Math.max(reach, Math.max(cone.radius, cone.height));
-			}
+			int reach = Cone.reach(cones);
 			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 			for (int x = -reach; x <= reach; x++) {
 				for (int y = -reach; y <= reach; y++) {
 					for (int z = -reach; z <= reach; z++) {
-						if (!inAny(cones, x, y, z)) {
+						if (!Cone.inAny(cones, x, y, z)) {
 							continue;
 						}
 						at.setWithOffset(origin, x, y, z);
@@ -115,29 +130,38 @@ public final class StarlightFeatures {
 			}
 			return true;
 		}
+	}
 
-		private static boolean inAny(List<Cone> cones, int x, int y, int z) {
+	/** A cone standing on its foot at the origin ({@code radius} wide there, {@code height} tall), turned by {@code turn} (or upright). */
+	record Cone(float radius, float height, Quaternionf turn) {
+		boolean holds(float x, float y, float z) {
+			Vector3f p = new Vector3f(x, y, z);
+			if (this.turn != null) {
+				p.rotate(this.turn);
+			}
+			if (p.y < 0 || p.y > this.height) {
+				return false;
+			}
+			float across = Mth.sqrt(p.x * p.x + p.z * p.z);
+			return across <= this.radius * (1.0F - p.y / this.height);
+		}
+
+		/** How far from the origin any of {@code cones} reaches, in whole blocks. */
+		static int reach(List<Cone> cones) {
+			float reach = 0;
+			for (Cone cone : cones) {
+				reach = Math.max(reach, Math.max(cone.radius, cone.height));
+			}
+			return Mth.ceil(reach);
+		}
+
+		static boolean inAny(List<Cone> cones, int x, int y, int z) {
 			for (Cone cone : cones) {
 				if (cone.holds(x, y, z)) {
 					return true;
 				}
 			}
 			return false;
-		}
-
-		/** A cone standing on its foot at the origin, turned by {@code turn} (or upright). */
-		private record Cone(int radius, int height, Quaternionf turn) {
-			boolean holds(float x, float y, float z) {
-				Vector3f p = new Vector3f(x, y, z);
-				if (this.turn != null) {
-					p.rotate(this.turn);
-				}
-				if (p.y < 0 || p.y > this.height) {
-					return false;
-				}
-				float across = Mth.sqrt(p.x * p.x + p.z * p.z);
-				return across <= this.radius * (1.0F - p.y / this.height);
-			}
 		}
 	}
 
@@ -249,6 +273,310 @@ public final class StarlightFeatures {
 				}
 			}
 			return true;
+		}
+	}
+
+	/**
+	 * Upstream's dead lunar tree, the Crystallized Desert's bare tree: a leaning trunk 10 to 14 tall with a ring of three to
+	 * five branches climbing out from its top and another from three quarters up, all of dead lunar log with now and then a
+	 * red or blue crystallized one. It stands only where every block of it is free (air or water).
+	 */
+	public record DeadLunarTree() implements Feature {
+		public static final MapCodec<DeadLunarTree> CODEC = MapCodec.unit(DeadLunarTree::new);
+		static final int LEAN = 2, TRUNK_MIN = 10, TRUNK_MAX = 14, BRANCHES_MIN = 3, BRANCHES_MAX = 5, BRANCH_MIN = 5, BRANCH_MAX = 7;
+		/** How steeply a branch climbs, in degrees; the odds of a crystallized log (one each of red and blue in this many). */
+		static final float BRANCH_PITCH = 40.0F;
+		static final int CRYSTAL_ODDS = 12;
+		static final float BRANCH_AT = 0.75F;
+
+		@Override
+		public MapCodec<DeadLunarTree> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			List<BlockPos> logs = new ArrayList<>();
+			BlockPos top = origin.offset(random.nextInt(LEAN * 2 + 1) - LEAN, TRUNK_MIN + random.nextInt(TRUNK_MAX - TRUNK_MIN + 1),
+				random.nextInt(LEAN * 2 + 1) - LEAN);
+			line(origin, top, logs);
+			branches(top, random, logs);
+			branches(BlockPos.containing(Vec3.atLowerCornerOf(origin).lerp(Vec3.atLowerCornerOf(top), BRANCH_AT)), random, logs);
+			for (BlockPos at : logs) {
+				BlockState there = level.getBlockState(at);
+				if (level.isOutsideBuildHeight(at) || !there.isAir() && !there.is(Blocks.WATER)) {
+					return false;
+				}
+			}
+			for (BlockPos at : logs) {
+				int roll = random.nextInt(CRYSTAL_ODDS);
+				Block log = roll == 0 ? Starlight.RED_CRYSTALLIZED_LUNAR_LOG : roll == 1 ? Starlight.BLUE_CRYSTALLIZED_LUNAR_LOG : Starlight.DEAD_LUNAR_LOG;
+				level.setBlock(at, log.defaultBlockState(), Block.UPDATE_CLIENTS);
+			}
+			return true;
+		}
+
+		private static void branches(BlockPos from, RandomSource random, List<BlockPos> logs) {
+			int count = BRANCHES_MIN + random.nextInt(BRANCHES_MAX - BRANCHES_MIN + 1);
+			int length = BRANCH_MIN + random.nextInt(BRANCH_MAX - BRANCH_MIN + 1);
+			float pitch = BRANCH_PITCH * Mth.DEG_TO_RAD;
+			for (int i = 0; i < count; i++) {
+				float yaw = 360.0F / count * i * Mth.DEG_TO_RAD;
+				BlockPos end = from.offset(Math.round(length * Mth.cos(pitch) * Mth.cos(yaw)), Math.round(length * Mth.sin(pitch)),
+					Math.round(length * Mth.cos(pitch) * Mth.sin(yaw)));
+				line(from, end, logs);
+			}
+		}
+	}
+
+	/** The blocks on a straight line from {@code a} to {@code b} (both kept), one a step. */
+	static void line(BlockPos a, BlockPos b, List<BlockPos> into) {
+		int steps = Math.max(Math.abs(b.getX() - a.getX()), Math.max(Math.abs(b.getY() - a.getY()), Math.abs(b.getZ() - a.getZ())));
+		for (int i = 0; i <= steps; i++) {
+			float t = steps == 0 ? 0.0F : (float) i / steps;
+			BlockPos at = new BlockPos(Math.round(Mth.lerp(t, a.getX(), b.getX())), Math.round(Mth.lerp(t, a.getY(), b.getY())),
+				Math.round(Mth.lerp(t, a.getZ(), b.getZ())));
+			if (!into.contains(at)) {
+				into.add(at);
+			}
+		}
+	}
+
+	/**
+	 * Upstream's starlight crystal: a spire of red or blue starlight crystal (one tall cone, with three to six leaning ones
+	 * about its foot), then all around it crystal clusters (some blooming) grown on its faces, now and then a crystalfleur
+	 * vine, clusters and crystalfleurs on the ground, and crystal moss carpet on bare stone.
+	 */
+	public record StarlightCrystal() implements Feature {
+		public static final MapCodec<StarlightCrystal> CODEC = MapCodec.unit(StarlightCrystal::new);
+		static final int MINOR_MIN = 3, MINOR_MAX = 6, LEAN_MIN = 40, LEAN_MAX = 60;
+		static final float MINOR_RADIUS = 1.5F, MINOR_HEIGHT = 10.0F, MINOR_HEIGHT_SPREAD = 3.0F, RADIUS = 2.0F, HEIGHT = 16.0F, HEIGHT_SPREAD = 5.0F;
+		/** The ring decorated around the spire (radius and height), and the odds of each decoration, as upstream. */
+		static final int RING = 5, RING_HEIGHT = 4, CLUSTER_ODDS = 4, VINE_ODDS = 10, BLOOMING_ODDS = 3, FLOWER_ODDS = 12;
+
+		@Override
+		public MapCodec<StarlightCrystal> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			boolean red = random.nextBoolean();
+			Block crystal = red ? Starlight.RED_STARLIGHT_CRYSTAL_BLOCK : Starlight.BLUE_STARLIGHT_CRYSTAL_BLOCK;
+			Block carpet = red ? Starlight.RED_CRYSTAL_MOSS_CARPET : Starlight.BLUE_CRYSTAL_MOSS_CARPET;
+			Block cluster = red ? Starlight.RED_STARLIGHT_CRYSTAL_CLUSTER : Starlight.BLUE_STARLIGHT_CRYSTAL_CLUSTER;
+			Block blooming = red ? Starlight.BLOOMING_RED_STARLIGHT_CRYSTAL_CLUSTER : Starlight.BLOOMING_BLUE_STARLIGHT_CRYSTAL_CLUSTER;
+			Block vine = red ? Starlight.RED_CRYSTALFLEUR_VINE : Starlight.BLUE_CRYSTALFLEUR_VINE;
+			List<Cone> cones = new ArrayList<>();
+			int minors = MINOR_MIN + random.nextInt(MINOR_MAX - MINOR_MIN + 1);
+			if (minors == 4 && random.nextBoolean()) {
+				minors = 3;
+			}
+			for (int i = 0; i < minors; i++) {
+				float lean = LEAN_MIN + random.nextInt(LEAN_MAX - LEAN_MIN);
+				cones.add(new Cone(MINOR_RADIUS + random.nextFloat(), MINOR_HEIGHT + random.nextFloat() * MINOR_HEIGHT_SPREAD,
+					new Quaternionf().rotateY(360.0F / minors * i * Mth.DEG_TO_RAD).rotateX(lean * Mth.DEG_TO_RAD)));
+			}
+			cones.add(new Cone(RADIUS + random.nextFloat(), HEIGHT + random.nextFloat() * HEIGHT_SPREAD, null));
+			int reach = Cone.reach(cones);
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			for (int x = -reach; x <= reach; x++) {
+				for (int y = -reach; y <= reach; y++) {
+					for (int z = -reach; z <= reach; z++) {
+						at.setWithOffset(origin, x, y, z);
+						if (Cone.inAny(cones, x, y, z) && !level.isOutsideBuildHeight(at)) {
+							setIfFree(level, at, crystal.defaultBlockState(), false);
+						}
+					}
+				}
+			}
+			for (int x = -RING; x <= RING; x++) {
+				for (int y = -RING_HEIGHT; y <= RING_HEIGHT; y++) {
+					for (int z = -RING; z <= RING; z++) {
+						at.setWithOffset(origin, x, y, z);
+						if (x * x + z * z >= RING * RING || level.isOutsideBuildHeight(at)) {
+							continue;
+						}
+						if (!random.nextBoolean()) {
+							if (level.getBlockState(at.below()).is(Starlight.BASE_STONE)) {
+								setIfEmpty(level, at, carpet.defaultBlockState());
+							}
+							continue;
+						}
+						if (random.nextInt(CLUSTER_ODDS) != 0) {
+							continue;
+						}
+						List<Direction> onCrystal = new ArrayList<>();
+						for (Direction side : Direction.values()) {
+							if (level.getBlockState(at.relative(side)).is(crystal)) {
+								onCrystal.add(side);
+							}
+						}
+						if (!onCrystal.isEmpty()) {
+							if (random.nextInt(VINE_ODDS) == 0) {
+								BlockState vines = vine.defaultBlockState();
+								boolean any = false;
+								for (Direction side : Direction.values()) {
+									boolean face = onCrystal.contains(side) && random.nextBoolean();
+									vines = vines.setValue(MultifaceBlock.getFaceProperty(side), face);
+									any |= face;
+								}
+								if (any) {
+									setIfEmpty(level, at, vines);
+								}
+							} else {
+								Direction facing = onCrystal.get(random.nextInt(onCrystal.size())).getOpposite();
+								setIfEmpty(level, at, (random.nextInt(BLOOMING_ODDS) == 0 ? blooming : cluster).defaultBlockState()
+									.setValue(AmethystClusterBlock.FACING, facing));
+							}
+						}
+						if (level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+							Block flower = random.nextBoolean() ? Starlight.RED_CRYSTALFLEUR : Starlight.BLUE_CRYSTALFLEUR;
+							if (random.nextInt(FLOWER_ODDS) == 0 && flower.defaultBlockState().canSurvive(level, at)) {
+								setIfEmpty(level, at, flower.defaultBlockState());
+							} else {
+								boolean redOne = random.nextBoolean();
+								boolean bloom = random.nextInt(BLOOMING_ODDS) == 0;
+								Block ground = redOne ? (bloom ? Starlight.BLOOMING_RED_STARLIGHT_CRYSTAL_CLUSTER : Starlight.RED_STARLIGHT_CRYSTAL_CLUSTER)
+									: (bloom ? Starlight.BLOOMING_BLUE_STARLIGHT_CRYSTAL_CLUSTER : Starlight.BLUE_STARLIGHT_CRYSTAL_CLUSTER);
+								setIfEmpty(level, at, ground.defaultBlockState());
+							}
+						}
+					}
+				}
+			}
+			return true;
+		}
+	}
+
+	/** Sets a block where there is only air. */
+	static void setIfEmpty(WorldGenLevel level, BlockPos pos, BlockState state) {
+		if (level.getBlockState(pos).isAir()) {
+			level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/**
+	 * Upstream's block patch: a rough ball of {@code block}, {@code size} blocks out (squashed to about half as tall), laid over
+	 * whatever is in {@code replaceable} (the crystal moss patches of the crystal caves, on floors and ceilings).
+	 */
+	public record BlockPatch(Block block, TagKey<Block> replaceable, List<Integer> size) implements Feature {
+		public static final MapCodec<BlockPatch> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(BlockPatch::block),
+			TagKey.codec(Registries.BLOCK).fieldOf("replaceable").forGetter(BlockPatch::replaceable),
+			Codec.INT.listOf().fieldOf("size").forGetter(BlockPatch::size)).apply(i, BlockPatch::new));
+		static final float SQUASH = 1.8F;
+
+		@Override
+		public MapCodec<BlockPatch> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			int size = between(random, this.size);
+			int tall = (int) (size / SQUASH);
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			for (int x = -size; x <= size; x++) {
+				for (int y = -tall; y <= tall; y++) {
+					for (int z = -size; z <= size; z++) {
+						float rx = size + random.nextInt(3) - 1, ry = size + random.nextInt(3) - 1, rz = size + random.nextInt(3) - 1;
+						if (x * x / (rx * rx) + y * y / (ry * ry) + z * z / (rz * rz) > 1.0F) {
+							continue;
+						}
+						at.setWithOffset(origin, x, y, z);
+						if (!level.isOutsideBuildHeight(at) && level.getBlockState(at).is(this.replaceable)) {
+							level.setBlock(at, this.block.defaultBlockState(), Block.UPDATE_CLIENTS);
+						}
+					}
+				}
+			}
+			return true;
+		}
+	}
+
+	/**
+	 * Upstream's noise selector: places {@code feature_true} where a broad, slow noise over the ground is above
+	 * {@code noise_level}, else {@code feature_false} (the Glimmer Scrubland's groves of small trees and stretches of big ones).
+	 */
+	public record NoiseChoice(double noiseScale, double noiseLevel, ResourceKey<Feature> featureTrue, ResourceKey<Feature> featureFalse)
+		implements Feature {
+		public static final MapCodec<NoiseChoice> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			Codec.DOUBLE.fieldOf("noise_scale").forGetter(NoiseChoice::noiseScale),
+			Codec.DOUBLE.fieldOf("noise_level").forGetter(NoiseChoice::noiseLevel),
+			ResourceKey.codec(Registries.FEATURE).fieldOf("feature_true").forGetter(NoiseChoice::featureTrue),
+			ResourceKey.codec(Registries.FEATURE).fieldOf("feature_false").forGetter(NoiseChoice::featureFalse)).apply(i, NoiseChoice::new));
+		private static final SimplexNoise NOISE = new SimplexNoise(new LegacyRandomSource(0x57A7L));
+
+		@Override
+		public MapCodec<NoiseChoice> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			double value = NOISE.get(origin.getX() * this.noiseScale, origin.getZ() * this.noiseScale);
+			ResourceKey<Feature> chosen = value > this.noiseLevel ? this.featureTrue : this.featureFalse;
+			return level.registryAccess().lookupOrThrow(Registries.FEATURE).get(chosen)
+				.map(holder -> holder.value().place(level, generator, random, origin)).orElse(false);
+		}
+	}
+
+	/**
+	 * Upstream's pillar: a monolith, a round column {@code radius} wide and {@code height} tall leaning {@code lean} degrees at
+	 * any heading, of {@code block} with {@code rare_block} now and then (one in {@code rare_odds}), rough with a few blocks
+	 * standing out of its sides.
+	 */
+	public record Pillar(Block block, Block rareBlock, int rareOdds, List<Integer> height, List<Integer> radius, List<Integer> lean)
+		implements Feature {
+		public static final MapCodec<Pillar> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter(Pillar::block),
+			BuiltInRegistries.BLOCK.byNameCodec().optionalFieldOf("rare_block", Blocks.AIR).forGetter(Pillar::rareBlock),
+			Codec.INT.optionalFieldOf("rare_odds", 0).forGetter(Pillar::rareOdds),
+			Codec.INT.listOf().fieldOf("height").forGetter(Pillar::height),
+			Codec.INT.listOf().fieldOf("radius").forGetter(Pillar::radius),
+			Codec.INT.listOf().fieldOf("lean").forGetter(Pillar::lean)).apply(i, Pillar::new));
+		/** How often a block stands out of a side, as upstream. */
+		static final float ROUGH = 0.05F;
+
+		@Override
+		public MapCodec<Pillar> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+			int height = between(random, this.height), radius = between(random, this.radius);
+			Quaternionf turn = new Quaternionf().rotateY(random.nextFloat() * 360.0F * Mth.DEG_TO_RAD)
+				.rotateX(between(random, this.lean) * Mth.DEG_TO_RAD);
+			int reach = Math.max(height, radius);
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			for (int x = -reach; x <= reach; x++) {
+				for (int y = -reach; y <= reach; y++) {
+					for (int z = -reach; z <= reach; z++) {
+						Vector3f p = new Vector3f(x, y, z).rotate(turn);
+						if (p.y < 0 || p.y > height || p.x * p.x + p.z * p.z > radius * radius) {
+							continue;
+						}
+						at.setWithOffset(origin, x, y, z);
+						if (level.isOutsideBuildHeight(at)) {
+							continue;
+						}
+						setIfEmpty(level, at, pick(random));
+						for (Direction side : Direction.values()) {
+							if (random.nextFloat() < ROUGH && !level.isOutsideBuildHeight(at.relative(side))) {
+								setIfEmpty(level, at.relative(side), pick(random));
+							}
+						}
+					}
+				}
+			}
+			return true;
+		}
+
+		private BlockState pick(RandomSource random) {
+			boolean rare = this.rareOdds > 0 && this.rareBlock != Blocks.AIR && random.nextInt(this.rareOdds) == 0;
+			return (rare ? this.rareBlock : this.block).defaultBlockState();
 		}
 	}
 }

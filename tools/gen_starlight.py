@@ -153,6 +153,42 @@ for _stone in ("grimstone", "voidstone"):
     ORES[_stone + "_malarite_ore"] = ("malarite", (3, 4))
 for _b, (_drop, _count) in ORES.items():
     BLOCKS[_b] = (("ore", _drop, _count), "upstream", [])
+# ---- the Crystallized Desert, its crystal caves and the Glimmer Scrubland (part 6) --------------------------------
+BLOCKS.update({
+    "crystallized_sand": ("self", "upstream", []),
+    "dimslag": (("gravel", "dimslag", "deepsilver_nugget", [0.15, 0.25, 0.5, 1.0]), "upstream", []),
+    "red_starlight_crystal_block": ("self", "upstream", []),
+    "blue_starlight_crystal_block": ("self", "upstream", []),
+    "red_starlight_crystal_lantern": ("self", "upstream", []),
+    "blue_starlight_crystal_lantern": ("self", "upstream", []),
+    "red_crystal_moss_block": ("self", "upstream", []),
+    "blue_crystal_moss_block": ("self", "upstream", []),
+    "red_crystal_moss_carpet": ("self", "upstream", []),
+    "blue_crystal_moss_carpet": ("self", "upstream", []),
+    "red_crystalfleur_vine": ("faces", None, ["block/replaceable"]),
+    "blue_crystalfleur_vine": ("faces", None, ["block/replaceable"]),
+    "lunaris_cactus": ("cactus", None, []),
+    "lunaris_cactus_gel_block": ("self", "upstream", []),
+    "carved_lunaris_cactus_fruit": ("self", "upstream", []),
+    "lunaris_cactus_fruit_lantern": ("self", "upstream", []),
+})
+for _b in ("dead_lunar_log", "red_crystallized_lunar_log", "blue_crystallized_lunar_log"):
+    BLOCKS[_b] = ("self", "axe", list(LOGS))
+for _c in ("red", "blue"):
+    for _b in (_c + "_starlight_crystal_cluster", "blooming_%s_starlight_crystal_cluster" % _c):
+        BLOCKS[_b] = (("cluster", _c + "_starlight_crystal_shard"), "upstream", [])
+for _p in ("red_crystalfleur", "blue_crystalfleur", "desert_amethysia", "withered_desert_amethysia", "sunset_thornbloom"):
+    BLOCKS[_p] = ("self", None, list(_FLOWER) if "amethysia" in _p or "crystalfleur" in _p else ["block/sword_efficient"])
+for _p in ("red_crystal_roots", "blue_crystal_roots"):
+    BLOCKS[_p] = ("self", None, list(_GRASS))
+for _p in ("dead_lunar_bush", "amethysia_grass", "crystallized_lunar_grass"):
+    BLOCKS[_p] = ("shears", None, list(_GRASS))
+for _p in ("twilvewyrm_herb", "stellafly_bush", "glimmerfly_bush"):
+    BLOCKS[_p] = ("tall_self", None, list(_GRASS))
+for _p in ("dead_lunar_bush", "desert_amethysia", "withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur"):
+    POTTED.append(_p)
+    BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
+    NO_ITEM.add("potted_" + _p)
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -178,7 +214,9 @@ TINTED = {"nightfall_grass_block"}
 # plain items (not blocks): id -> their item model is upstream's models/item/<id>.json
 ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard", "lunar_berries",
          # the ores' yields (materials: the tools and armour made of them are Powers')
-         "starcore", "raw_deepsilver", "deepsilver_ingot", "deepsilver_nugget", "malarite", "saltpeter_powder", "glacite_shard"]
+         "starcore", "raw_deepsilver", "deepsilver_ingot", "deepsilver_nugget", "malarite", "saltpeter_powder", "glacite_shard",
+         # the desert's
+         "red_starlight_crystal_shard", "lunaris_cactus_fruit", "lunaris_cactus_gel"]
 # items drawn one way in the hand and another in the inventory: id -> inventory model
 HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 
@@ -191,7 +229,8 @@ RECIPE_PREFIXES += tuple(w + "_" for w in WOODS) + tuple("stripped_%s_" % w for 
 RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat")
 # and every upstream recipe that makes or is made from these, if all it needs is ported (so their gear, Powers', is left out)
 RECIPE_LENIENT = ("grimstone", "voidstone", "nebulaite", "eternal_ice", "haze_ice", "reinforced_ice", "starcore", "deepsilver",
-                  "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_")
+                  "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_", "lunaris_cactus", "crystal_moss",
+                  "starlight_crystal_lantern")
 
 
 def up(*parts):
@@ -379,24 +418,31 @@ def loot(name, kind):
             {"type": "minecraft:explosion_decay"}], "name": me}], "rolls": 1}]
     elif kind == "shears":
         pools = [{"condition": "minecraft:tool/can_shear", "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]
-    elif kind == "tall_shears":
-        # as vanilla's large fern: one drop, from whichever half is broken while the other stands
+    elif kind in ("tall_shears", "tall_self"):
+        # as vanilla's large fern (or, without shears, a tall flower): one drop, from whichever half is broken while the
+        # other stands
         def half(this, other, dy):
+            entry = {"type": "minecraft:item", "name": me}
+            if kind == "tall_shears":
+                entry["condition"] = "minecraft:tool/can_shear"
             return {"condition": {"type": "minecraft:all_of", "terms": [
                 {"type": "minecraft:match_block", "blocks": me, "state": {"half": this}},
                 {"type": "minecraft:location_check", "offsetY": dy, "predicate": {"block": {"blocks": me, "state": {"half": other}}}}]},
-                "entries": [{"type": "minecraft:item", "condition": "minecraft:tool/can_shear", "name": me}], "rolls": 1}
+                "entries": [entry], "rolls": 1}
         pools = [half("lower", "upper", 1), half("upper", "lower", -1)]
     elif kind[0] == "pot":
         pools = [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": item}], "rolls": 1}
                  for item in ("minecraft:flower_pot", "%s:%s" % (NS, kind[1]))]
     elif kind[0] == "gravel":
-        # as vanilla gravel: itself with silk touch, else now and then a dusted shard (always with Fortune III)
+        # as vanilla gravel: itself with silk touch, else now and then a dusted shard (always with Fortune III); dimslag
+        # gives a deepsilver nugget instead, at its own odds
+        shard = kind[2] if len(kind) > 2 else "dusted_shard"
+        chances = kind[3] if len(kind) > 3 else [0.1, 0.14285715, 0.25, 1.0]
         pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
             {"type": "minecraft:alternatives", "children": [
-                {"type": "minecraft:item", "condition": {"type": "minecraft:table_bonus", "chances": [0.1, 0.14285715, 0.25, 1.0],
-                                                         "enchantment": "minecraft:fortune"}, "name": k("dusted_shard")},
+                {"type": "minecraft:item", "condition": {"type": "minecraft:table_bonus", "chances": chances,
+                                                         "enchantment": "minecraft:fortune"}, "name": k(shard)},
                 {"type": "minecraft:item", "name": "%s:%s" % (NS, kind[1])}], "condition": {"type": "minecraft:survives_explosion"}}]}],
             "rolls": 1}]
     elif kind == "silk_only":
@@ -415,6 +461,28 @@ def loot(name, kind):
         pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
             {"type": "minecraft:item", "modifier": mods, "name": drop}]}], "rolls": 1}]
+    elif kind[0] == "cluster":
+        # as vanilla's amethyst cluster: itself with silk touch, four shards to a pickaxe (more with fortune), else two
+        pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "condition": {"type": "minecraft:match_tool", "predicate": {"items": "#minecraft:pickaxes"}},
+             "modifier": [{"type": "minecraft:set_count", "count": 4},
+                          {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}],
+             "name": k(kind[1])},
+            {"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 2}, {"type": "minecraft:explosion_decay"}],
+             "name": k(kind[1])}]}], "rolls": 1}]
+    elif kind == "faces":
+        # as vanilla's glow lichen: one for each face it covers, to shears
+        pools = [{"entries": [{"type": "minecraft:item", "condition": "minecraft:tool/can_shear", "modifier": [
+            {"type": "minecraft:set_count", "add": True, "condition": {"type": "minecraft:match_block", "blocks": me, "state": {face: "true"}},
+             "count": 1} for face in ("down", "up", "north", "south", "west", "east")] + [
+            {"type": "minecraft:set_count", "add": True, "count": -1}, {"type": "minecraft:explosion_decay"}], "name": me}], "rolls": 1}]
+    elif kind == "cactus":
+        # the stalk drops itself; a fruit drops the fruit, as upstream
+        pools = [{"condition": {"type": "minecraft:all_of", "terms": [{"type": "minecraft:match_block", "blocks": me, "state": {"fruit": fruit}},
+                                                                       {"type": "minecraft:survives_explosion"}]},
+                  "entries": [{"type": "minecraft:item", "name": me if fruit == "false" else k("lunaris_cactus_fruit")}], "rolls": 1}
+                 for fruit in ("false", "true")]
     else:
         raise SystemExit("unknown loot " + repr(kind))
     write(path, {"type": "minecraft:block", "pools": pools, "random_sequence": seq})
@@ -570,6 +638,12 @@ PORTED = {
     "starlight_permafrost_forest": ["starlight/permafrost_forest_trees", "starlight/permafrost_forest_vegetation"],
     "permafrost_peaks": ["starlight/permafrost_forest_trees", "starlight/permafrost_forest_vegetation"],
     "icy_sea": ["starlight/ice_spike"],
+    "glimmer_scrubland": ["minecraft:patch_tall_grass", "minecraft:patch_grass_savanna", "starlight/scrubland_forest",
+                          "starlight/plains_vegetation"],
+    "crystallized_desert": ["starlight/desert_vegetation", "starlight/dead_lunar_tree", "starlight/lunaris_cactus",
+                            "starlight/crystal_caves_vegetation", "starlight/red_crystal_moss_patch",
+                            "starlight/red_crystal_moss_patch_ceiling", "starlight/blue_crystal_moss_patch",
+                            "starlight/blue_crystal_moss_patch_ceiling"],
 }
 # the seas (the rest is land): their floors are gravel, with sand in it
 SEAS = ("starlit_sea", "icy_sea", "spiral_kelp_forest", "lush_shallow_sea")
@@ -577,7 +651,7 @@ PERMAFROST = ("starlight_permafrost_forest", "permafrost_peaks")
 # upstream's features in every biome (its base land and sea features, those ported so far): step -> placed features, as
 # upstream (its fallen logs, cave moss and vines, bouldershrooms, stellagmites, voidstone spikes, hot springs and the
 # swamp's malarite come with the blocks they're made of)
-ORE_FEATURES = ["stone_ore", "deepslate_ore", "nightfall_dirt_ore", "glowing_grimstone_ore", "glowing_voidstone_ore",
+ORE_FEATURES = ["stone_ore", "deepslate_ore", "nightfall_dirt_ore", "dimslag_ore", "glowing_grimstone_ore", "glowing_voidstone_ore",
                 "upper_deepsilver_ore", "lower_deepsilver_ore", "upper_redstone_ore", "lower_redstone_ore", "upper_saltpeter_ore",
                 "lower_saltpeter_ore", "upper_starcore_ore", "lower_starcore_ore"]
 # and each biome's own: biome -> step -> placed features (upstream's names)
@@ -586,14 +660,15 @@ OWN_FEATURES = {
     "grim_shore": {2: ["stone_spike"]},
     "starlight_permafrost_forest": {7: ["glacite", "ashen_snow"]},
     "permafrost_peaks": {7: ["glacite", "ashen_snow"]},
+    "glimmer_scrubland": {2: ["lush_monolith"]},
+    "crystallized_desert": {2: ["starlight_crystal_surface"], 7: ["starlight_crystal"]},
 }
 STEPS = {"raw_generation": 0, "lakes": 1, "local_modifications": 2, "underground_ores": 6, "underground_decoration": 7,
          "vegetal_decoration": 9, "top_layer_modification": 10}
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
 STAND_IN = {
-    "glimmer_scrubland": "umbral_plains", "dark_swamp": "umbral_plains",
-    "crystallized_desert": "warm_shore", "lucent_mycelium_isle": "umbral_plains", "torreya_forest": "starlight_forest",
+    "dark_swamp": "umbral_plains", "lucent_mycelium_isle": "umbral_plains", "torreya_forest": "starlight_forest",
     "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
     "solaris_isles": "starlit_sea", "starlit_sky": "starlit_sea",
 }
@@ -790,7 +865,7 @@ def dimension():
 
     def seq(*rules):
         return {"type": "minecraft:sequence", "sequence": list(rules)}
-    seas, sandy = SEAS, ("warm_shore",)
+    seas, sandy = SEAS, ("warm_shore", "crystallized_desert")
     # upstream's surface rule, for the biomes ported so far: grass on dirt, sand on the warm shore, gravel under the seas,
     # bare grimstone on the grim shore, voidstone at the bottom
     write(os.path.join(wg, "material_rule", "starlight.json"), seq(
@@ -806,7 +881,9 @@ def dimension():
             when("minecraft:under_floor", seq(
                 when(biome_is(*sandy), block("twilight_sand")),
                 when(biome_is(*seas), block("dusted_gravel")),
-                block("nightfall_dirt")))))),
+                block("nightfall_dirt"))),
+            # the desert's sand lies on twilight sandstone
+            when("minecraft:very_deep_under_floor", when(biome_is("crystallized_desert"), block("twilight_sandstone")))))),
         # the permafrost is eternal ice down to y 0 and haze ice below, as upstream
         when(biome_is(*PERMAFROST), seq(
             when({"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone", "true_at_and_below": {"absolute": 0},
@@ -928,6 +1005,13 @@ def trees():
             "minimum_size": {"type": "minecraft:two_layers_feature_size"},
             "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 0},
             "trunk_provider": log})
+        write(os.path.join(wg, "feature", "starlight", "lunar_%s_huge.json" % colour), {
+            "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": [],
+            "foliage_placer": {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2},
+            "foliage_provider": dict(leaves, id=k(colour + "_lunar_leaves")), "ignore_vines": True,
+            "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0},
+            "trunk_placer": {"type": "minecraft:fancy_trunk_placer", "base_height": 10, "height_rand_a": 6, "height_rand_b": 0},
+            "trunk_provider": log})
     sapling = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": k("lunar_sapling")}}
 
     def pick(default, *chances):
@@ -957,6 +1041,15 @@ def trees():
     write(os.path.join(wg, "feature", "starlight", "taiga_forest_trees.json"),
           pick("starlight/northland", ("starlight/northland_thin", 0.25), ("starlight/northland_tall", 0.25)))
     write(os.path.join(wg, "feature", "starlight", "scarlet_forest_trees.json"), pick("starlight/scarlet"))
+    # the scrubland's lunar trees in all three colours, small and big, as upstream: groves of small ones where a broad noise
+    # is high, stretches of big ones elsewhere
+    write(os.path.join(wg, "feature", "starlight", "lunar_colored_small.json"),
+          pick("starlight/lunar", ("starlight/lunar_cyan", 0.25), ("starlight/lunar_purple", 0.25)))
+    write(os.path.join(wg, "feature", "starlight", "lunar_colored_huge.json"),
+          pick("starlight/lunar_huge", ("starlight/lunar_cyan_huge", 0.25), ("starlight/lunar_purple_huge", 0.25)))
+    write(os.path.join(wg, "feature", "starlight", "scrubland_forest.json"), {
+        "type": k("starlight/noise_choice"), "noise_scale": 0.01, "noise_level": -0.4,
+        "feature_true": k("starlight/lunar_colored_small"), "feature_false": k("starlight/lunar_colored_huge")})
 
     def count(*weights):
         return {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
@@ -972,6 +1065,7 @@ def trees():
                                 + on_ground),
     }
     placed["permafrost_forest_trees"] = ("starlight/permafrost_forest_trees", [count((4, 4), (6, 1))] + on_ground)
+    placed["scrubland_forest"] = ("starlight/scrubland_forest", [count((1, 9), (6, 1))] + on_ground)
     write(os.path.join(wg, "feature", "starlight", "permafrost_forest_trees.json"),
           pick("starlight/northland", ("starlight/northland", 0.25)))
     for name, (feature, placement) in placed.items():
@@ -1024,8 +1118,14 @@ def vegetation(wg):
 # upstream's features taken as they are (vanilla ores, or our ports of its own shapes): name -> its configured feature's name
 UPSTREAM_FEATURES = {f: f.replace("upper_", "").replace("lower_", "") for f in ORE_FEATURES + ["sand_ore"]}
 UPSTREAM_FEATURES.update({"stone_spike": "stone_spike", "ice_spike": "ice_spike", "glacite": "glacite", "ashen_snow": "ashen_snow"})
-# upstream's own feature types and what they are here
-OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow"}
+# (part 6: the desert's, the crystal caves' and the scrubland's)
+UPSTREAM_FEATURES.update({f: f for f in ("desert_vegetation", "dead_lunar_tree", "lunaris_cactus", "crystal_caves_vegetation",
+                                         "red_crystal_moss_patch", "blue_crystal_moss_patch", "starlight_crystal", "lush_monolith")})
+UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_patch", "blue_crystal_moss_patch_ceiling": "blue_crystal_moss_patch",
+                          "starlight_crystal_surface": "starlight_crystal"})
+# upstream's own feature types and what they are here (those with no settings)
+OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow",
+             "eternal_starlight:dead_lunar_tree": "starlight/dead_lunar_tree", "eternal_starlight:starlight_crystal": "starlight/starlight_crystal"}
 # upstream's tags and what they are here
 TAG_NAMES = {"eternal_starlight:base_stone_starlight": k("starlight/base_stone")}
 
@@ -1086,12 +1186,86 @@ def upstream_features(wg):
         elif c["type"] == "eternal_starlight:spike":
             conf = spike(c["config"])
         else:
-            conf = {"type": k(OWN_TYPES[c["type"]])}
+            conf, extra = feature(c)
         write(os.path.join(wg, "feature", "starlight", conf_name + ".json"), conf)
         p = read(os.path.join(root, "placed_feature", placed_name + ".json"))
-        placement = [x for x in p["placement"] if not x["type"].startswith(OLD + ":")]
+        placement = placements(p["placement"])
+        if c["type"] == "minecraft:random_patch":
+            placement += extra
         write(os.path.join(wg, "placed_feature", "starlight", placed_name + ".json"),
               {"feature": k("starlight/" + conf_name), "placement": placement})
+
+
+def state_provider(prov):
+    """An upstream block state provider as 26.3 writes it (a bare state, or weighted states with the unported left out)."""
+    if prov["type"] == "minecraft:simple_state_provider":
+        return block_state(prov["state"])
+    if prov["type"] == "minecraft:weighted_state_provider":
+        entries = [{"data": block_state(e["data"]), "weight": e["weight"]} for e in prov["entries"]]
+        return {"type": "minecraft:weighted", "entries": [e for e in entries if e["data"] is not None]}
+    raise SystemExit("unknown state provider " + prov["type"])
+
+
+def predicate(pr):
+    """An upstream block predicate as 26.3 writes it."""
+    out = dict(pr)
+    if pr["type"] == "minecraft:matching_blocks":
+        out["blocks"] = ported_block(pr["blocks"]) if isinstance(pr["blocks"], str) else [ported_block(b) for b in pr["blocks"]]
+    elif pr["type"] == "minecraft:would_survive":
+        out["state"] = block_state(pr["state"])
+    elif pr["type"] in ("minecraft:all_of", "minecraft:any_of"):
+        out["predicates"] = [predicate(x) for x in pr["predicates"]]
+    return out
+
+
+def placements(mods):
+    """Upstream's placement modifiers as 26.3 writes them; its own (structure and height checks) are dropped."""
+    out = []
+    for m in mods:
+        if m["type"].startswith(OLD + ":"):
+            continue
+        if m["type"] == "minecraft:random_offset":
+            m = {"type": "minecraft:offset", "x": m["xz_spread"], "y": m["y_spread"], "z": m["xz_spread"]}
+        elif m["type"] == "minecraft:block_predicate_filter":
+            m = dict(m, predicate=predicate(m["predicate"]))
+        elif m["type"] == "minecraft:environment_scan":
+            m = dict(m, allowed_search_condition=predicate(m["allowed_search_condition"]), target_condition=predicate(m["target_condition"]))
+        out.append(m)
+    return out
+
+
+def feature(c):
+    """An upstream configured feature as 26.3 writes it, and (for a patch) the placement that scatters it, as upstream's
+    tries and spread."""
+    cfg = c.get("config", {})
+    if c["type"] == "minecraft:random_patch":
+        inner, _ = feature(cfg["feature"]["feature"])
+        spread = lambda n: {"type": "minecraft:trapezoid", "max": n, "min": -n, "plateau": 0}
+        extra = [{"type": "minecraft:count", "count": cfg["tries"]},
+                 {"type": "minecraft:offset", "x": spread(cfg["xz_spread"]), "y": spread(cfg["y_spread"]), "z": spread(cfg["xz_spread"])}]
+        return inner, extra + placements(cfg["feature"]["placement"])
+    if c["type"] == "minecraft:simple_block":
+        return {"type": c["type"], "to_place": state_provider(cfg["to_place"])}, []
+    if c["type"] == "minecraft:block_column":
+        return {"type": c["type"], "allowed_placement": predicate(cfg["allowed_placement"]), "direction": cfg["direction"],
+                "prioritize_tip": cfg["prioritize_tip"],
+                "layers": [{"height": l["height"], "provider": state_provider(l["provider"])} for l in cfg["layers"]]}, []
+    rng = lambda v: [v["min_inclusive"], v["max_inclusive"]] if isinstance(v, dict) else [v, v]
+    if c["type"] == "eternal_starlight:block_patch":
+        return {"type": k("starlight/block_patch"), "block": ported_block(cfg["place_state"]["state"]["Name"]),
+                "replaceable": cfg["replaceable"].lstrip("#"), "size": rng(cfg["size"])}, []
+    if c["type"] == "eternal_starlight:pillar":
+        # (upstream's lush monolith also hangs cave vines and moss on its sides, which come with the caves)
+        out = {"type": k("starlight/pillar")}
+        prov = cfg["pillar"]
+        entries = sorted(prov["entries"], key=lambda e: -e["weight"])
+        out["block"] = ported_block(entries[0]["data"]["Name"])
+        out["rare_block"] = ported_block(entries[1]["data"]["Name"])
+        out["rare_odds"] = sum(e["weight"] for e in entries) // entries[1]["weight"]
+        for ours_key, theirs_key in (("height", "height"), ("radius", "radius"), ("lean", "rotation")):
+            out[ours_key] = rng(cfg[theirs_key])
+        return out, []
+    return {"type": k(OWN_TYPES[c["type"]])}, []
 
 
 def biomes():
