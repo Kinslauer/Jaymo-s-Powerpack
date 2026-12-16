@@ -25911,3 +25911,13 @@ Built in CI; not played.
 - **Key clash window** (Jaymo's Powers): Kingdoms tells it which of its keys work for you now, so it only asks about a real clash. Class keys with a class, night dash and pound with a night gift, werewolf shift for a werewolf, frost prison with a heritage, ash rot for the Ash Whisperer's follower, dragon keys riding one, trick and free rein on a horse. Plan layers, medallion marks, thrall wake and captive strike never count. Lean (Sneak with Q or E) is a planned share with drop and inventory.
 - `KeyLive`.
 - Built in CI; not played.
+
+## 0.21.23 (2026-12-16): Eternal Starlight, part 13: the Gatekeeper and the portal ruins (#3524)
+
+- **Portal ruins**: small ruined gates of chiseled voidstone stand in the Overworld's plains and savannas, forests, deserts and badlands, jungles and cold lands, from the first world tier on.
+- **The Gatekeeper**: waits in each ruin, sitting or leaning on its wall. Talk to him: challenge him, trade with him (once he's let you pass), or send him off for good.
+- **His trial**: a fight with one player and all his moves (sword, greatsword and hammer swings, a leap and slam, a dash, a long greatsword combo, one and three bow shots, a ring of fireballs, a blink, eating a golden carrot when hurt). Between moves he parries every blow; strike while he attacks. Beat him and he lets you pass, pays out an Orb of Prophecy and some coal, iron and gold, and goes back to his post, ready for a rematch. Having slain the Ender Dragon lets you pass too.
+- His trades are in emeralds: chiseled voidstone and Orbs of Prophecy.
+- A boss of the pack: boss bar, posture, intro.
+- From Eternal Starlight by LeoMinecraftModding (MIT): code rewritten, model and animations from `tools/port_starlight_models.py`, assets from `tools/gen_starlight_bosses.py`.
+- Built by the PR checks only; not played.
