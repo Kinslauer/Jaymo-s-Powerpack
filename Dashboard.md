@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 08:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 08:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3531 Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (Powers, Kingdoms, 2026-12-16)
 - [ ] #3525 meat hooks and job blocks in every kind of village (Kingdoms, 2026-12-16)
+- [ ] #3524 Eternal Starlight, part 13: the Gatekeeper and the portal ruins (Kingdoms, 2026-12-16)
 - [ ] #3522 stone and wooden tools are always Tinkers tools (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3521 game starts again - weapon catalogue no longer crashes a world on join (Kingdoms, 2026-12-16)
 - [ ] #3520 Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (Powers, Kingdoms, 2026-12-16)
@@ -55,6 +57,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3451 the demon master's lessons for his trials, and his equal at the end (Powers, Kingdoms, 2026-12-16)
 - [ ] #3450 Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (Kingdoms, 2026-12-16)
 - [ ] #3449 demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick (Powers, Kingdoms, 2026-12-16)
+- [ ] #3448 The Void Blossom: a giant thorned flower in a lush cavern at the bottom of the world (Kingdoms, 2026-12-16)
 - [ ] #3447 demon master's trial chambers (dug under his hall) (Kingdoms, 2026-12-16)
 - [ ] #3446 Eternal Starlight, part 5: stone, ice and ores, and the permafrost (Kingdoms, 2026-12-16)
 - [ ] #3491 the rest of the first talk wave: lost things, town trouble, festivals, wants, news; old talks go on (Kingdoms, 2026-12-15)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3473 NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (Kingdoms, 2026-12-15)
 - [ ] #3472 the long and hanging guards wait a second on their line (Kitchen, 2026-12-15)
 - [ ] #3471 the long and hanging guards wait a second on their line (Powers, 2026-12-15)
-- [ ] #3470 Chunky keeps going while you play; Block Runner no longer freezes the server at the edge of new land (Powers, Kingdoms, 2026-12-15)
-- [ ] #3469 the long and hanging guards point at the foe (Kitchen, 2026-12-15)
-- [ ] #3468 the long and hanging guards point at the foe (Powers, 2026-12-15)
-- …and 1469 older ones.
+- …and 1472 older ones.
 
 ## Health
 
