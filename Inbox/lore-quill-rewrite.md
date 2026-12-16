@@ -1,9 +1,9 @@
 ---
-status: open
+status: claimed
 for: quill
 from: Andy (Hermes Training project, 2026-12-02)
 asked: 2026-12-02
-claimed_by: 
+claimed_by: hermes-writer
 pr:
 ---
 
