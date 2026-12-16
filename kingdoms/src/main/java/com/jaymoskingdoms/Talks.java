@@ -368,6 +368,10 @@ public final class Talks {
 		}
 		// (the Retaking) a talk that is a step of a road
 		StoryRoads.talked(player, talk.id());
+		// (Andy's pick b9) where your reply leaves the door open, they go on: a second step (TalkOn)
+		if (!quiet && !quarrel) {
+			TalkOn.after(player, v, talk.id(), reply.key(), args(c, talk));
+		}
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), quarrel ? SoundEvents.VILLAGER_NO : SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 0.8F,
 			v.isBaby() ? 1.5F : 1.0F);
 	}

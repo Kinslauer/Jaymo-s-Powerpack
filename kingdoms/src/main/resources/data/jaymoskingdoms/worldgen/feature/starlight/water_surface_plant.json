@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:moonlight_duckweed",
+        "weight": 18
+      },
+      {
+        "data": "jaymoskingdoms:moonlight_lily_pad",
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:starlit_lily_pad",
+          "properties": {
+            "lit": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:starlit_lily_pad",
+          "properties": {
+            "lit": "true"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

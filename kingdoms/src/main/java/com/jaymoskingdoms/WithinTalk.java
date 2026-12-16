@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Teachers</b>: those who have gone within themselves. The monastery's monks, its prior and the recluses
  * ({@link IllagerSites}), and the fist teachers ({@link BoxingTeachers}: the Fist school's master, the elders and veteran
  * guards of the boxing peoples, and a pit fighter just after his bout). To one of them a hail offers "What is the Within?"
- * ({@link Hails.Act#ASK_WITHIN}) until you know it; asked, they tell you how, and from then on Go within shows on the ]
- * wheel while you meditate.</li>
+ * ({@link Hails.Act#ASK_WITHIN}); asked, they tell you how, and after that that you know it. Since 2026-12-15 nobody has to
+ * ask first: Powers shows Go within on the ] wheel for anyone who meditates.</li>
  * <li><b>Everyone else</b> doesn't hold with it. Someone nearby who sees you sit down and go still for it mutters that
  * it's nonsense ({@link #mutter}), at most once a day each.</li>
  * </ul>
@@ -104,9 +104,12 @@ public final class WithinTalk {
 		return BoxingTeachers.teaches(who) != null;
 	}
 
-	/** Whether a hail to {@code who} offers "What is the Within?": a teacher, to one who doesn't know it yet. */
+	/**
+	 * Whether a hail to {@code who} offers "What is the Within?": any teacher who isn't against you (Andy, 2026-12-15: you
+	 * can still ask, though everyone may go within). The first time they tell you how; after that, that you know it.
+	 */
 	static boolean offered(ServerPlayer player, LivingEntity who) {
-		return who instanceof Mob mob && present() && teacher(who) && !Hails.foe(mob, player) && !knows(player);
+		return who instanceof Mob mob && present() && teacher(who) && !Hails.foe(mob, player);
 	}
 
 	/** {@code player} asked {@code mob} about the Within: a teacher tells them how; anyone else calls it nonsense. */

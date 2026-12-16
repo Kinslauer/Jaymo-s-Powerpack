@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:polished_grimstone",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:polished_grimstone_tile_stairs"
+  }
+}

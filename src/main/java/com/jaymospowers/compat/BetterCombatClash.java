@@ -13,6 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Better Combat's weapon swings in Combo Clash's 4-hit string (Andy, 2026-11-29). With a weapon Better Combat knows in
@@ -150,6 +151,23 @@ public final class BetterCombatClash {
 	}
 
 	/**
+	 * The swings offered after {@code stack}'s own attacks ({@link #attacks} past {@link #own}), each its animation's id and
+	 * its blow's share of the clip: for Kingdoms' fighters, who throw them too and so teach them (Andy, 2026-12-16: "they
+	 * should also use any of the various moves so you can learn them for your moveset"). Empty without Better Combat, or
+	 * for a weapon it doesn't know. Either side.
+	 */
+	public static java.util.List<java.util.Map.Entry<String, Float>> extraSwings(ItemStack stack) {
+		if (attacks(stack).isEmpty()) {
+			return java.util.List.of();
+		}
+		java.util.List<java.util.Map.Entry<String, Float>> out = new java.util.ArrayList<>();
+		for (Fiery extra : fiery(stack)) {
+			out.add(java.util.Map.entry(JaymosPowers.MOD_ID + ":" + extra.clip(), extra.length() <= 0.0F ? 0.4F : extra.peak() / extra.length()));
+		}
+		return out;
+	}
+
+	/**
 	 * Plays Better Combat's {@code animation} (two-handed) on {@code player} as a blow landing in {@code impact} ticks, for
 	 * everyone watching and for the swinger themselves (whose client may leave it out where its own first-person draw
 	 * stands in: {@code client.compat.BetterCombatClashClient}). For our own sets whose weapon Better Combat doesn't know,
@@ -174,6 +192,38 @@ public final class BetterCombatClash {
 		int at = Math.max(1, impact);
 		Bc.send(player, animation, true, false, at / upswing, upswing, at, range < 0.0 ? BetterCombatWeapons.reach(player, player.getMainHandItem()) : range);
 		return true;
+	}
+
+	/**
+	 * (the Within) Plays {@code animation} on {@code player} as a swing at nothing, its peak {@code impact} ticks in: in the
+	 * main hand, or {@code mirrored} (Better Combat's off-hand play, the clip turned left for right). Nobody is warned of a
+	 * blow and nothing is struck: the realm's shadowboxing ({@code core.within.WithinEditor}). False without Better Combat.
+	 */
+	public static boolean shadow(ServerPlayer player, String animation, boolean mirrored, int impact) {
+		if (!BetterCombatWeapons.LOADED || animation.isEmpty()) {
+			return false;
+		}
+		Bc.shadow(player, animation, mirrored, Math.max(1, impact));
+		return true;
+	}
+
+	/**
+	 * (the Within) The move data of {@code stack}'s {@code index}th attack ({@link #attacks}): the weapon's own attacks by
+	 * their group's fingerprint ({@code MoveData#betterCombat}), Fiery's swings after them by their own group. Null where
+	 * Andy's settings don't know it. Server (the move data is the server's).
+	 */
+	public static com.jaymospowers.combat.moves.MoveData.@Nullable Move move(ItemStack stack, int index) {
+		java.util.List<String> all = attacks(stack);
+		int own = own(stack);
+		if (index < 0 || index >= all.size()) {
+			return null;
+		}
+		if (index < own) {
+			String group = com.jaymospowers.combat.moves.MoveData.betterCombat(all.subList(0, own));
+			return group == null ? null : com.jaymospowers.combat.moves.MoveData.move(group, index);
+		}
+		String group = fieryGroup(fiery(stack));
+		return group.isEmpty() ? null : com.jaymospowers.combat.moves.MoveData.move(group, index - own);
 	}
 
 	/** Better Combat's own classes, only ever loaded when it is. */
@@ -340,6 +390,22 @@ public final class BetterCombatClash {
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
 				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing, offHand));
+			}
+		}
+
+		static void shadow(ServerPlayer player, String animation, boolean mirrored, int impact) {
+			float upswing = 1.0F / 2.0F;
+			float length = impact / upswing;
+			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
+				mirrored ? net.bettercombat.logic.AnimatedHand.OFF_HAND : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation, length, upswing,
+				0.0F, impact, net.bettercombat.network.Packets.SwingParticles.EMPTY);
+			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
+					net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(viewer, packet);
+				}
+			}
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, false, length, upswing, mirrored));
 			}
 		}
 

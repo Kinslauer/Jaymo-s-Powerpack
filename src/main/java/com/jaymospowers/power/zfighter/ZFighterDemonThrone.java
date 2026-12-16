@@ -119,6 +119,7 @@ public final class ZFighterDemonThrone {
 				.build(key));
 		FabricDefaultAttributeRegistry.register(LORD, DemonLord.createAttributes());
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterDemonThrone::tick);
+		DemonLordPhases.init();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FALLING.clear());
 	}
 

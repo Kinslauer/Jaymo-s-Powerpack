@@ -976,7 +976,8 @@ final class IllagerSites {
 			mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(head));
 		}
 		mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
-		mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(masked ? Items.IRON_SWORD : Items.IRON_AXE));
+		// (Andy 2026-12-16, j11) a bandit's from the thieves' list, a smuggler's from the pirates'
+		Arsenal.give(mob, masked ? Arsenal.Job.ASSASSIN : Arsenal.Job.PIRATE, Arsenal.Metal.IRON);
 		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.MAINHAND}) {
 			mob.setDropChance(slot, 0.0F);
 		}

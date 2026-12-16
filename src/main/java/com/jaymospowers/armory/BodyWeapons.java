@@ -61,7 +61,9 @@ public final class BodyWeapons {
 	public enum Home {
 		HIP_LEFT, HIP_RIGHT, CHEST_LEFT, CHEST_RIGHT, SASH_LEFT, SASH_RIGHT, BACK_LEFT, BACK_RIGHT, BACK_SHIELD, BACK_TOOL,
 		/** The twin harness: the silver blade, and the blade beside it. */
-		TWIN_OUTER, TWIN_INNER
+		TWIN_OUTER, TWIN_INNER,
+		/** Greatswords carried diagonally along the back, hilt over the shoulder so they don't clip or drag at the hip. */
+		BACK_BLADE_RIGHT, BACK_BLADE_LEFT
 	}
 
 	/** In {@link #homes}: the back slot's item, and no item. */
@@ -74,6 +76,7 @@ public final class BodyWeapons {
 		SHIELD(Home.BACK_SHIELD),
 		AXE(Home.BACK_TOOL, Home.HIP_LEFT, Home.HIP_RIGHT),
 		TOOL(Home.BACK_TOOL),
+		GREATSWORD(Home.BACK_BLADE_RIGHT, Home.BACK_BLADE_LEFT),
 		BLADE(Home.HIP_LEFT, Home.HIP_RIGHT, Home.BACK_LEFT, Home.BACK_RIGHT);
 
 		final Home[] homes;
@@ -419,6 +422,9 @@ public final class BodyWeapons {
 		}
 		if (stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)) {
 			return Kind.TOOL;
+		}
+		if (com.jaymospowers.combat.WeaponKind.of(stack) == com.jaymospowers.combat.WeaponKind.GREATSWORD) {
+			return Kind.GREATSWORD;
 		}
 		if (stack.is(ItemTags.SWORDS) || stack.getItem() instanceof MaceItem || stack.has(DataComponents.WEAPON)) {
 			return Kind.BLADE;

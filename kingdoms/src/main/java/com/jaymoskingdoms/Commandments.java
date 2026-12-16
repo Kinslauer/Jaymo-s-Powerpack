@@ -512,7 +512,7 @@ public final class Commandments {
 		}
 		if (source.getDirectEntity() == sp) {
 			ItemStack hand = sp.getMainHandItem();
-			if (hand.is(Items.WOODEN_SWORD) || hand.is(Items.WOODEN_AXE) || BuiltInRegistries.ITEM.getKey(hand.getItem()).getPath().startsWith("wooden_")
+			if (Crude.is(hand, Items.WOODEN_SWORD) || Crude.is(hand, Items.WOODEN_AXE) || Crude.is(hand, Items.WOODEN_SPEAR) || BuiltInRegistries.ITEM.getKey(hand.getItem()).getPath().startsWith("wooden_")
 				&& hand.has(DataComponents.WEAPON)) {
 				act(sp, "wooden_weapon");
 			}

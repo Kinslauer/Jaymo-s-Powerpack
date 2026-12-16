@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "jaymoskingdoms:lost_soul"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XIX",
+    "IYI",
+    "XIX"
+  ],
+  "key": {
+    "X": "minecraft:iron_ingot",
+    "I": "minecraft:bone",
+    "Y": "jaymoskingdoms:lost_soul"
+  },
+  "result": {
+    "id": "jaymospowers:iron_skull",
+    "count": 1
+  }
+}

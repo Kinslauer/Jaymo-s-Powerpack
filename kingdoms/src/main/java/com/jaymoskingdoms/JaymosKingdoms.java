@@ -388,6 +388,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a town's herbalist: the table, the tonics (Herbalists)
 		Herbalists.register();
 		ToolGrades.register();
+		Crude.register();
 		SteelRealms.register();
 		// 0.7.84: villagers shut in somewhere with no way out turn up on open ground
 		ShutIn.register();
@@ -575,6 +576,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (where things came from, stolen marks, heirlooms, the strongbox)
 		Provenance.register();
 		StolenGoods.register();
+		Banishments.register();
+		GuardSearches.register();
 		// works of art: the painter and their studio, works on rich walls, lifting them, selling them (and their attachments)
 		Artworks.register();
 		Easel.register();
@@ -949,6 +952,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.oldage.OldAge.register();
 		// medieval picks: the mineshafts (Moog's Mineshafts Reimagined's, and the game's) worked, looted, shaken and haunted
 		com.jaymoskingdoms.mineshafts.Mineshafts.register();
+		com.jaymoskingdoms.deeptowns.DeepTowns.register();
 		// GTNH patch 6: marked monsters (and captains' marked traits), and MCA's turned villagers who remember their trade (and their attachments)
 		MarkedMonsters.register();
 		// CC0 picks (MobGear): a datapack's mobgear/<mob> loot table dresses that mob as it spawns
@@ -1134,15 +1138,21 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.BoxingTeachers.register();
 		// (Andy's Within picks) monks and fist teachers teach the Within; others mutter about it
 		com.jaymoskingdoms.WithinTalk.register();
+		// (Andy's Within picks) a guard or a monk trains with you, by hail
+		com.jaymoskingdoms.TrainingPartners.register();
 		com.jaymoskingdoms.forms.WizardTrials.register();
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
 		LOGGER.debug("duel days attachment: {}", com.jaymoskingdoms.forms.Duels.DAYS);
 		com.jaymoskingdoms.forms.SchooledGuards.register();
+		// (Andy's pick m5, 2026-12-16) veterans and masters use the Combat Arts and finishers now and then
+		NpcArts.register();
 		com.jaymoskingdoms.forms.Duels.register();
 		com.jaymoskingdoms.forms.Styles.register();
 		Levelled.register();
 		Followers.register();
+		CompanionRoster.register();
+		Characters.register();
 		// village mods patch 9: your own company
 		Company.register();
 		// the shared fighting brain, friend and foe (docs/Pawn-Plan.md)
@@ -1232,6 +1242,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.498) emeralds or coin: asked, and said unasked
 		MoneyTalk.register();
 		Rescues.register();
+		// (Andy 2026-12-15) conversations on their mind, and why the downed went down
+		DownCauses.register();
+		TalkThreads.register();
+		CauseErrands.register();
+		Swoons.register();
 		// (0.7.594) villagers come to a player passed out from hunger or thirst
 		FaintWakers.register();
 		// 0.7.186: every humanoid's own temperament (and its attachment)
@@ -1298,6 +1313,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tag.register();
 		Families.register();
 		Routines.register();
+		BellTime.register();
+		GuardBeats.register();
+		HomelessNights.register();
 		// (Andy's Homesteads picks, 2026-12-10) farmstead households get a day of their own, and go to market
 		Steadings.register();
 		SteadingTrips.register();
@@ -1411,6 +1429,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
 		com.jaymoskingdoms.soulslike.Souls.register();
 		com.jaymoskingdoms.bomd.Bomd.register();
+		// the demon master's trial chambers under his hall (Powers' "Raised by a demon master" start)
+		com.jaymoskingdoms.demontrials.NetherTrials.register();
 		// Eternal Starlight's dimension: its stone, soil and lunar wood, the Starlight Forest, and the portal and orb that lead there
 		com.jaymoskingdoms.starlight.Starlight.register();
 		// The Graveyard (GPL-3.0, by finallion), folded in: its graveyards, crypts and haunted places, its undead and the
@@ -1590,6 +1610,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TraderRafts.register();
 		TidalTowns.register();
 		Anglers.register();
+		GolemLivery.register();
 		PillagerShips.register();
 		SeaPassers.register();
 		SeaTrade.register();
@@ -1753,6 +1774,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		MageLights.register();
 		EnchanterOrders.register();
 		SmithRecycling.register();
+		// (Andy's smeltery picks) town smelteries beside the smithies, and the smiths and masons at them
+		TownSmelteries.register();
+		SmelteryWork.register();
 		BellRunner.register();
 		KidnapRaids.register();
 		// (0.7.289) a villager's first meeting with you is a handshake (last, so every other use of a villager goes first)

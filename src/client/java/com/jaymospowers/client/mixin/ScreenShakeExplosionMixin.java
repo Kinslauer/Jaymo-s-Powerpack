@@ -25,7 +25,8 @@ abstract class ScreenShakeExplosionMixin {
 	@Inject(method = "handleExplosion", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
 		target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V"))
 	private void jaymospowers$debris(ClientboundExplodePacket packet, CallbackInfo ci) {
-		BlastFx.explosion(packet.center(), packet.radius(), packet.blockCount());
+		BlastFx.explosion(packet.center(), packet.radius(), packet.blockCount(),
+			packet.explosionSound().value() == net.minecraft.sounds.SoundEvents.GLASS_BREAK);
 	}
 
 	@Inject(method = "handleExplosion", at = @At("TAIL"))

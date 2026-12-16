@@ -329,7 +329,7 @@ public final class SecondDefence {
 		}
 		orc.setBaby(false);
 		// what they were buried with: old iron, mostly rust now
-		ItemStack[] arms = {new ItemStack(Items.IRON_AXE), new ItemStack(Items.STONE_AXE), new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY};
+		ItemStack[] arms = {new ItemStack(Items.IRON_AXE), Crude.stack(Items.STONE_AXE, orc), new ItemStack(Items.IRON_SWORD), ItemStack.EMPTY};
 		orc.setItemSlot(EquipmentSlot.MAINHAND, arms[random.nextInt(arms.length)]);
 		if (random.nextInt(3) == 0) {
 			orc.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));

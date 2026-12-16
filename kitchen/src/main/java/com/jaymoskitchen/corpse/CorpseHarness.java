@@ -20,12 +20,28 @@ import org.jspecify.annotations.Nullable;
  * {@code AttachmentSerializingImpl.serializeAttachmentData}, checked in the fabric-data-attachment-api-v1 jar) holding one
  * entry per attachment, keyed by its id. Kingdoms' harness is that entry, a list of {@code ItemStack.OPTIONAL_CODEC} stacks.
  */
-final class CorpseHarness {
+public final class CorpseHarness {
 	static final String KEY = "jaymoskingdoms:harness";
+	/**
+	 * Whether a piece may be put back on a body in the harness place at an index (Andy, 2026-12-16: "you should be able to
+	 * put items back into corpse inventories"): a piece goes back only in its own place. Jaymo's Kingdoms hands its rule
+	 * over at start ({@link #setFits}); without it nothing goes back on as harness.
+	 */
+	private static java.util.function.BiPredicate<Integer, ItemStack> fits = (place, stack) -> false;
 	/** Fabric's key for the mob's persistent attachments in its saved data. */
 	static final String ATTACHMENTS = "fabric:attachments";
 
 	private CorpseHarness() {
+	}
+
+	/** Jaymo's Kingdoms' rule for which piece goes back in which place of a body's harness (by reflection, at its start). */
+	public static void setFits(java.util.function.BiPredicate<Integer, ItemStack> rule) {
+		fits = rule;
+	}
+
+	/** Whether {@code stack} may go back on a body in harness place {@code place}. */
+	static boolean fits(int place, ItemStack stack) {
+		return !stack.isEmpty() && fits.test(place, stack);
 	}
 
 	/** The look's attachments compound if it holds a harness list, or null. */

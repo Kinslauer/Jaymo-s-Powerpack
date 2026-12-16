@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "jaymoskingdoms:torreya_planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:torreya_button"
+  }
+}

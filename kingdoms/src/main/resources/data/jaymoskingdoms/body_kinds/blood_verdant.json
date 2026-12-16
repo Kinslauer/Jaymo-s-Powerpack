@@ -1,0 +1,10 @@
+{
+  "members": [
+    "heritage:verdant",
+    "heritage:sylvan"
+  ],
+  "takes": {
+    "fire": 1.15,
+    "piercing": 0.9
+  }
+}

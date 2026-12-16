@@ -671,7 +671,34 @@ public final class DialogueCinematic {
 			lineFull = null;
 			lineLeft = 0;
 		}
-		LINE.set(text, Minecraft.getInstance().font, BOX_WIDTH - BOX_PAD * 2);
+		Minecraft minecraft = Minecraft.getInstance();
+		Entity them = own || minecraft.level == null ? null : minecraft.level.getEntity(villager);
+		// (their murmur under their words, and their head with them: Andy's picks d1, d3)
+		LINE.voice(them);
+		LINE.set(text, minecraft.font, BOX_WIDTH - BOX_PAD * 2);
+		if (them != null) {
+			headFor(them, text.getString());
+		}
+	}
+
+	/**
+	 * (Andy's pick d3) {@code them}'s head as they say {@code words}: a nod for a yes, the head lifted on a question, the
+	 * eyes down on a "...". Anything else, the gestures the server sends.
+	 */
+	static void headFor(Entity them, String words) {
+		String low = words.strip().toLowerCase(java.util.Locale.ROOT);
+		com.jaymoskingdoms.Chats.Emote emote = null;
+		if (low.contains("...") || low.contains("\u2026")) {
+			emote = com.jaymoskingdoms.Chats.Emote.LOOK_DOWN;
+		} else if (low.endsWith("?")) {
+			emote = com.jaymoskingdoms.Chats.Emote.LIFT;
+		} else if (low.startsWith("yes") || low.startsWith("aye") || low.startsWith("agreed") || low.startsWith("of course") || low.startsWith("done")
+			|| low.startsWith("very well") || low.startsWith("good") || low.startsWith("right") || low.startsWith("that's right") || low.startsWith("true")) {
+			emote = com.jaymoskingdoms.Chats.Emote.NOD;
+		}
+		if (emote != null) {
+			TalkPose.play(them, emote, true);
+		}
 	}
 
 	private static void showPart(Part part) {
@@ -797,6 +824,13 @@ public final class DialogueCinematic {
 		ticks++;
 		barsO = bars;
 		LINE.tick();
+		if (running && minecraft.level != null && ticks % 20 == 0 && answersUp() && !LINE.waiting()) {
+			// (d3) waiting on your answer, they breathe
+			Entity waiting = minecraft.level.getEntity(villager);
+			if (waiting != null && !TalkPose.busy(waiting)) {
+				TalkPose.play(waiting, com.jaymoskingdoms.Chats.Emote.BREATHE, false);
+			}
+		}
 		boolean yoursUp = lineMine && LINE.waiting();
 		if (pending != null && ticks >= holdUntil && !yoursUp) {
 			speaker = pending;

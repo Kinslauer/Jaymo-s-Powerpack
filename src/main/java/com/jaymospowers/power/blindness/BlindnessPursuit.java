@@ -66,7 +66,7 @@ public final class BlindnessPursuit {
 		MARKS.put(player.getUUID(), new Mark(victim.getId(), level.getGameTime() + MARK_TICKS));
 		BodyPlan plan = Wounds.plan(victim);
 		if (plan != null) {
-			Bleeding.open(victim, plan.resolve(BodyPart.BODY), false);
+			Bleeding.openStruck(victim, plan.resolve(BodyPart.BODY), false);
 		}
 	}
 

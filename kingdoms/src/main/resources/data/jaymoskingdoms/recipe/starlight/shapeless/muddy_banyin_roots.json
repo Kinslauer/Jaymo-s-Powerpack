@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymoskingdoms:banyin_roots",
+    "jaymoskingdoms:nightfall_mud"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:muddy_banyin_roots"
+  }
+}

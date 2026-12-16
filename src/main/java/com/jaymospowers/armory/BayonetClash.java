@@ -119,7 +119,7 @@ public final class BayonetClash {
 				com.jaymospowers.combat.Tempo.daze(target, BUTT_DAZE);
 				knock(target, away, BUTT_KNOCK);
 			} else if (move == 3) {
-				com.jaymospowers.core.wounds.Bleeding.open(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+				com.jaymospowers.core.wounds.Bleeding.openStruck(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 				knock(target, away, RUN_KNOCK);
 			}
 		}

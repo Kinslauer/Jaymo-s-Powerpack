@@ -49,7 +49,7 @@ public final class StagedBossBars {
 	/** How fast the trail of lost health catches up (share of the gap a second). */
 	static final float TRAIL_SPEED = 1.6F;
 
-	private record Info(String boss, int stage, int color, long changedAt) {
+	private record Info(String boss, int stage, int color, long changedAt, int shape) {
 	}
 
 	private static final Map<UUID, Info> BARS = new HashMap<>();
@@ -91,7 +91,7 @@ public final class StagedBossBars {
 		long now = Util.getMillis();
 		Info old = BARS.get(m.bar());
 		boolean changed = m.announce() || old != null && old.stage() != m.stage();
-		BARS.put(m.bar(), new Info(m.boss(), m.stage(), m.color(), changed ? now : old == null ? Long.MIN_VALUE / 2 : old.changedAt()));
+		BARS.put(m.bar(), new Info(m.boss(), m.stage(), m.color(), changed ? now : old == null ? Long.MIN_VALUE / 2 : old.changedAt(), m.shape()));
 		if (m.announce()) {
 			bannerBoss = Component.translatable(entityKey(m.boss()));
 			bannerStage = Component.translatable(stageKey(m.boss(), m.stage()));
@@ -197,21 +197,27 @@ public final class StagedBossBars {
 			graphics.fill(x, y, x + filled, y + BAR_H, color);
 			graphics.fill(x, y, x + filled, y + 1, 0x50FFFFFF);
 		}
-		for (float t : StagedBoss.STAGES) {
-			int nx = x + Math.round(BAR_W * t);
-			graphics.fill(nx - 1, y - 2, nx + 1, y + BAR_H + 2, 0xFF000000);
-			graphics.fill(nx, y - 2, nx + 1, y + BAR_H + 2, HudStyle.GOLD);
+		int parts = BossStages.parts(info.shape());
+		if (parts <= 0) {
+			for (float t : StagedBoss.STAGES) {
+				notch(graphics, x + Math.round(BAR_W * t), y);
+			}
+		} else {
+			for (int k = 1; k < parts; k++) {
+				notch(graphics, x + Math.round(BAR_W * k / (float)parts), y);
+			}
 		}
 		if (flash > 0.0F) {
 			graphics.fill(x, y, x + BAR_W, y + BAR_H, (int)(flash * 220) << 24 | 0xFFFFFF);
 		}
 
-		// three stage gems and the stage's name
+		// the stage gems (three for a staged boss) and the stage's name
+		int gems = BossStages.gems(info.shape());
 		Component stageName = info.stage() == 0 ? null : Component.translatable(stageKey(info.boss(), info.stage()));
 		int textW = stageName == null ? 0 : font.width(stageName) + 6;
-		int rowW = 3 * GEM + 2 * GEM_GAP + textW;
+		int rowW = gems * GEM + (gems - 1) * GEM_GAP + textW;
 		int rx = graphics.guiWidth() / 2 - rowW / 2, ry = y + BAR_H + 4;
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < gems; i++) {
 			int gx = rx + i * (GEM + GEM_GAP);
 			if (i > info.stage()) {
 				HudStyle.plate(graphics, gx, ry, GEM, GEM, HudStyle.LOCKED, HudStyle.LOCKED_RIM);
@@ -222,14 +228,21 @@ public final class StagedBossBars {
 			graphics.fill(gx + 1, ry + 1, gx + 3, ry + 3, 0xA0FFFFFF);
 		}
 		if (stageName != null) {
-			graphics.text(font, stageName, rx + 3 * GEM + 2 * GEM_GAP + 6, ry - 1, HudStyle.DIM, true);
+			graphics.text(font, stageName, rx + gems * GEM + (gems - 1) * GEM_GAP + 6, ry - 1, HudStyle.DIM, true);
 		}
+	}
+
+	/** A gold notch across the bar at {@code nx}. */
+	private static void notch(GuiGraphicsExtractor graphics, int nx, int y) {
+		graphics.fill(nx - 1, y - 2, nx + 1, y + BAR_H + 2, 0xFF000000);
+		graphics.fill(nx, y - 2, nx + 1, y + BAR_H + 2, HudStyle.GOLD);
 	}
 
 	// ---- the stage banner -------------------------------------------------------------------------------------------
 
 	private static String roman(int n) {
-		return n == 1 ? "I" : n == 2 ? "II" : "III";
+		String[] all = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII"};
+		return all[Math.clamp(n - 1, 0, all.length - 1)];
 	}
 
 	private static void banner(GuiGraphicsExtractor graphics, DeltaTracker delta) {

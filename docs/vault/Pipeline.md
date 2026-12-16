@@ -155,3 +155,9 @@ model, previews it and fixes it, and exports the GeckoLib files). One-time setup
 **Skills and models.** Give the builders the repo skills they need (Git, shell, file editing, Python, Gradle/Java)
 and turn off anything that posts outside (social, email). The fixer works from precise review notes, so a cheaper
 model is fine there. The builders are where a stronger model pays off.
+
+## Tale drafts (overnight)
+
+New tales written from a brief by a Hermes bot, offline: `tools/tale_draft.py` and [docs/Tale-Drafting.md](../Tale-Drafting.md).
+The task is an ordinary Inbox task (`tale-<slug>`). The PR holds only `docs/tale-drafts/<slug>/`. Quill and review
+work as usual. Andy approves any new names (`tale_draft.py approve`, only on his word) before `ship` moves it into the game.

@@ -1,0 +1,86 @@
+{
+  "attributes": {
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [
+            {
+              "type": "minecraft:bat",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "weight": 2
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#7f6882",
+    "minecraft:visual/sky_color": "#7f6882",
+    "minecraft:visual/water_fog_color": "#121223"
+  },
+  "carvers": [],
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#5e6998",
+    "grass_color": "#7f6882",
+    "foliage_color": "#7f6882"
+  },
+  "features": [
+    [],
+    [
+      "jaymoskingdoms:starlight/hot_spring"
+    ],
+    [
+      "jaymoskingdoms:starlight/starlight_crystal_surface"
+    ],
+    [],
+    [],
+    [],
+    [
+      "jaymoskingdoms:starlight/stone_ore",
+      "jaymoskingdoms:starlight/deepslate_ore",
+      "jaymoskingdoms:starlight/nightfall_dirt_ore",
+      "jaymoskingdoms:starlight/dimslag_ore",
+      "jaymoskingdoms:starlight/glowing_grimstone_ore",
+      "jaymoskingdoms:starlight/glowing_voidstone_ore",
+      "jaymoskingdoms:starlight/upper_deepsilver_ore",
+      "jaymoskingdoms:starlight/lower_deepsilver_ore",
+      "jaymoskingdoms:starlight/upper_redstone_ore",
+      "jaymoskingdoms:starlight/lower_redstone_ore",
+      "jaymoskingdoms:starlight/upper_saltpeter_ore",
+      "jaymoskingdoms:starlight/lower_saltpeter_ore",
+      "jaymoskingdoms:starlight/upper_starcore_ore",
+      "jaymoskingdoms:starlight/lower_starcore_ore"
+    ],
+    [
+      "jaymoskingdoms:starlight/stellagmite",
+      "jaymoskingdoms:starlight/starlight_crystal"
+    ],
+    [],
+    [
+      "jaymoskingdoms:starlight/waterside_vegetation",
+      "jaymoskingdoms:starlight/cave_moss",
+      "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/bouldershroom",
+      "jaymoskingdoms:starlight/desert_vegetation",
+      "jaymoskingdoms:starlight/dead_lunar_tree",
+      "jaymoskingdoms:starlight/lunaris_cactus",
+      "jaymoskingdoms:starlight/crystal_caves_vegetation",
+      "jaymoskingdoms:starlight/red_crystal_moss_patch",
+      "jaymoskingdoms:starlight/red_crystal_moss_patch_ceiling",
+      "jaymoskingdoms:starlight/blue_crystal_moss_patch",
+      "jaymoskingdoms:starlight/blue_crystal_moss_patch_ceiling"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ],
+  "has_precipitation": false,
+  "temperature": 2.0
+}

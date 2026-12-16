@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/polished_voidstone",
+    "side": "jaymoskingdoms:block/starlight/polished_voidstone",
+    "top": "jaymoskingdoms:block/starlight/polished_voidstone"
+  }
+}

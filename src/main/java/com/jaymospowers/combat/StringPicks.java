@@ -3,7 +3,6 @@ package com.jaymospowers.combat;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.compat.BetterCombatWeapons;
-import com.jaymospowers.compat.KingdomsCompat;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -29,11 +28,15 @@ import org.jspecify.annotations.Nullable;
  * something like the five arts belt. before unlocking, you do the default 4 hit string"). Combo Clash's 4-hit string
  * with a weapon Better Combat knows throws that weapon's own attacks ({@code compat.BetterCombatClash}): by default the
  * first three blows step through them and the fourth is the finisher, the heaviest. A pick is an attack's place in the
- * weapon's list, so attacks added to a weapon go on the end of it. Once Kingdoms' Weapon Forms is learnt
- * ({@link KingdomsCompat#knowsForms}), each of the {@link #BLOWS} places can be set to any of the weapon's attacks, from
- * the character menu's Strings and Styles tab ({@code client.combat.StringsStylesScreen}). Picks are kept per kind of
+ * weapon's list, so attacks added to a weapon go on the end of it. Each of the {@link #BLOWS} places can be set to any
+ * of the weapon's attacks, from the Within's string editor ({@code core.within.WithinEditor}; the character menu's
+ * Strings and Styles tab only shows them, Andy's picks for the Within, 2026-12-14), with no Weapon Forms needed (Andy,
+ * 2026-12-15: "you should always be able to edit if you are in the within"). The weapon's own attacks are always
+ * yours; a swing offered after them (Fiery's, the Hellish Quart cuts) goes in once you've learnt it by seeing it land
+ * and stopping it ({@link Learning}; Andy's pick m3, 2026-12-16, now that every fighter throws them: {@link #open}).
+ * Picks are kept per kind of
  * weapon (Better Combat's category: every sword shares one string, every axe another), and a place left on "default"
- * throws what it did before. Without Weapon Forms the picks are kept but not used. Blows past the fourth's place (a Z
+ * throws what it did before. Blows past the fourth's place (a Z
  * Fighter's longer string) throw the third place's pick.
  * <p>
  * (Andy, 2026-12-10: "there doesnt seem to be a way to acess fist strigns or styles") Every kind of weapon held this life
@@ -96,7 +99,12 @@ public final class StringPicks {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> set(ctx.player(), payload.kind(), payload.place(), payload.attack()));
+		// (the Within) strings are set only in the Within, at its rack (core.within.WithinEditor)
+		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> {
+			if (com.jaymospowers.core.within.Within.inside(ctx.player())) {
+				set(ctx.player(), payload.kind(), payload.place(), payload.attack());
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % HELD_EVERY == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -136,9 +144,9 @@ public final class StringPicks {
 		return FISTS + style.id;
 	}
 
-	/** Whether {@code player} may pick their string just now: Weapon Forms learnt, and a weapon in hand with Better Combat attacks. */
+	/** Whether {@code player} may pick their string just now: a weapon in hand with Better Combat attacks. */
 	public static boolean canPick(Player player) {
-		return KingdomsCompat.knowsForms(player) && !BetterCombatClash.attacks(player.getMainHandItem()).isEmpty();
+		return !BetterCombatClash.attacks(player.getMainHandItem()).isEmpty();
 	}
 
 	/** The kind of weapon picks are kept for: Better Combat's category, else the item's id. */
@@ -164,29 +172,40 @@ public final class StringPicks {
 
 	/**
 	 * The attack {@code player} picked for the {@code blow}th blow of their string with {@code stack} (counting from 1),
-	 * or null for the default string's: no Weapon Forms, nothing picked there, a pick past the weapon's attacks, or a swing
-	 * not learnt yet ({@link Learning}: the weapon's own are known from the start).
+	 * or null for the default string's: nothing picked there, a pick past the weapon's attacks, or a swing not learnt yet
+	 * ({@link #open}). (Andy, 2026-12-15: no Weapon Forms needed first.)
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
-		if (!KingdomsCompat.knowsForms(player)) {
-			return null;
-		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
-		int pick = picks(player, stack).get(place);
-		// (the Within) a swing that isn't the weapon's own is thrown only once it's learnt (Learning)
-		return pick >= 0 && pick < attacks && Learning.knowsAttack(player, stack, pick) ? pick : null;
+		int pick = pickAt(player, kind(stack), place);
+		return pick >= 0 && pick < attacks && open(player, stack, pick) ? pick : null;
+	}
+
+	/**
+	 * Whether {@code player} may put {@code stack}'s {@code attack}th attack ({@code BetterCombatClash#attacks}) in a string
+	 * and throw it (Andy's pick m3, 2026-12-16: "a weapon's own attacks are always yours, any other swing goes in your
+	 * string in the Within only once learnt"): one of the weapon's own, always; a swing offered after them once learnt
+	 * ({@link Learning#knows}), or in creative. Either side (the learnt swings are synced to their owner).
+	 */
+	public static boolean open(Player player, ItemStack stack, int attack) {
+		if (attack < 0 || attack < BetterCombatClash.own(stack) || player.isCreative()) {
+			return true;
+		}
+		List<String> attacks = BetterCombatClash.attacks(stack);
+		return attack < attacks.size() && Learning.knows(player, Learning.SWING + attacks.get(attack));
 	}
 
 	/**
 	 * The punch {@code player} picked for the {@code blow}th blow (from 1) of {@code style}'s string, or null for the
-	 * style's own: not learnt, nothing picked there, or a punch the style can't throw ({@code Boxing#pickable}).
+	 * style's own: not known ({@code Boxing#known}: learnt, or in creative), nothing picked there, or a punch the style
+	 * can't throw ({@code Boxing#pickable}).
 	 */
 	public static com.jaymospowers.boxing.Boxing.@Nullable Punch fistPicked(Player player, com.jaymospowers.boxing.Boxing.Style style, int blow, boolean finisher) {
-		if (com.jaymospowers.boxing.Boxing.level(player, style) <= 0) {
+		if (!com.jaymospowers.boxing.Boxing.known(player, style)) {
 			return null;
 		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
-		int pick = picks(player, fistKind(style)).get(place);
+		int pick = pickAt(player, fistKind(style), place);
 		com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
 		return pick >= 0 && pick < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[pick]) ? punches[pick] : null;
 	}
@@ -200,7 +219,7 @@ public final class StringPicks {
 		if (!finisher && (blow < 1 || blow > FINISHER)) {
 			return null;
 		}
-		int pick = picks(player, ZFIGHTER).get(finisher ? FINISHER : blow - 1);
+		int pick = pickAt(player, ZFIGHTER, finisher ? FINISHER : blow - 1);
 		for (int move : pool) {
 			if (move == pick) {
 				return pick;
@@ -235,28 +254,45 @@ public final class StringPicks {
 	 */
 	public static com.jaymospowers.combat.tail.@Nullable TailMove tailPicked(Player player, int blow, boolean finisher) {
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
-		com.jaymospowers.combat.tail.TailMove move = com.jaymospowers.combat.tail.TailMove.ofPick(picks(player, activeKind(player)).get(place));
+		com.jaymospowers.combat.tail.TailMove move = com.jaymospowers.combat.tail.TailMove.ofPick(pickAt(player, activeKind(player), place));
 		if (move == null || !move.blow() || !com.jaymospowers.combat.tail.TailMoves.knows(player, move)) {
 			return null;
 		}
 		return com.jaymospowers.combat.tail.TailFighters.can(com.jaymospowers.combat.tail.TailFighters.tail(player), move) ? move : null;
 	}
 
+	/**
+	 * The pick {@code player}'s blow at {@code place} of the string kept as {@code kind} throws: in the Footings stance, the
+	 * next move of the footing they stand in, as Reason's string engine starts the blow ({@code combat.strings.StringEngine#footingPick});
+	 * else the string's own pick there.
+	 */
+	private static int pickAt(Player player, String kind, int place) {
+		Integer footing = com.jaymospowers.combat.strings.StringEngine.footingPick(player);
+		return footing != null ? footing : picks(player, kind).get(place);
+	}
+
 	private static void set(ServerPlayer player, String kind, int place, int attack) {
-		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
-		if (tail != null) {
-			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
-			if (place >= 0 && place < BLOWS && (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
-				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
-				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail)) {
-				put(player, kind, place, attack);
-			}
-			return;
-		}
-		if (place < 0 || place >= BLOWS || attack < DEFAULT || !allowed(player, kind, attack)) {
+		if (place < 0 || place >= BLOWS || !mayPick(player, kind, attack)) {
 			return;
 		}
 		put(player, kind, place, attack);
+	}
+
+	/**
+	 * Whether {@code player} may put {@code attack} in the string kept as {@code kind} ({@link #DEFAULT} where the string
+	 * is theirs to pick): a tail move in any string a tailed fighter keeps, once they know their tail can throw it; else
+	 * an attack, punch or move of that string they've learnt. Also checks the Footings stance's moves
+	 * ({@code combat.strings.Footings}).
+	 */
+	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
+		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
+		if (tail != null) {
+			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
+			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
+				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
+		}
+		return attack >= DEFAULT && allowed(player, kind, attack);
 	}
 
 	private static void put(ServerPlayer player, String kind, int place, int attack) {
@@ -294,15 +330,15 @@ public final class StringPicks {
 		if (kind.startsWith(FISTS)) {
 			com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.Style.byId(kind.substring(FISTS.length()));
 			com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
-			return style != null && com.jaymospowers.boxing.Boxing.level(player, style) > 0
+			// (a style they know: learnt, or any style in creative)
+			return style != null && com.jaymospowers.boxing.Boxing.known(player, style)
 				&& (attack == DEFAULT || attack < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[attack]));
 		}
-		if (!KingdomsCompat.knowsForms(player)) {
-			return false;
-		}
+		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within") any of a weapon's own attacks,
+		// Weapon Forms or not; (pick m3, 2026-12-16) a swing offered after them once it's learnt
 		ItemStack main = player.getMainHandItem();
 		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
 		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
-		return attacks > 0 && attack < attacks && Learning.knowsAttack(player, sample, attack);
+		return attacks > 0 && attack < attacks && open(player, sample, attack);
 	}
 }

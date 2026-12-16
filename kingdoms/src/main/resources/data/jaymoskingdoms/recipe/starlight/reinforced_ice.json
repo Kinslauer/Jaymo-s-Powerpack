@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "#c:gems/glacite",
+    "I": "minecraft:ice"
+  },
+  "pattern": [
+    "GIG",
+    "III",
+    "GIG"
+  ],
+  "result": {
+    "count": 8,
+    "id": "jaymoskingdoms:reinforced_ice"
+  }
+}

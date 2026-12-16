@@ -301,8 +301,23 @@ public final class AttackTells {
 			mob.getMoveControl().strafe(-BACK_OFF_PACE, 0.0F);
 			return false;
 		}
+		// (2026-12-15) Andy: "Experienced mobs stop attacking into your traps and counters". A veteran won't swing into a long or
+		// hanging guard held lowered and facing it (GuardForms.HELD: it parries the first blow), nor into the moment after a
+		// parry when every blow is turned (Guard.countering): it circles for an opening, or answers the held guard with a red
+		// blow, which no held guard turns
+		boolean trapRed = false;
+		if (veteran && living instanceof net.minecraft.server.level.ServerPlayer defender) {
+			boolean trap = GuardForms.facing(defender, mob);
+			if (trap) {
+				trapRed = mob.getRandom().nextFloat() < GuardForms.TRAP_RED;
+			}
+			if (Guard.countering(defender) || trap && !trapRed) {
+				mob.getMoveControl().strafe(-GuardForms.TRAP_BACK, (mob.getId() & 1) == 0 ? GuardForms.TRAP_CIRCLE : -GuardForms.TRAP_CIRCLE);
+				return false;
+			}
+		}
 		boolean press = veteran && Poise.fill(living) >= PRESS_AT;
-		boolean heavy = quick <= 0 && (red(mob) || press && mob.getRandom().nextFloat() < PRESS_RED);
+		boolean heavy = quick <= 0 && (red(mob) || trapRed || press && mob.getRandom().nextFloat() < PRESS_RED);
 		long now = level.getGameTime();
 		// a red blow is charged: a rolled wind-up, its star (and line) only shown its lead before it lands, in the tick. At a
 		// player every blow gives its shape the full SHAPE_SOLID ticks solid: a plain one gathers first, the rest come solid
@@ -312,24 +327,20 @@ public final class AttackTells {
 			: press ? (atPlayer ? SHAPE_SOLID : Math.round(WINDUP * PRESS_WINDUP)) : atPlayer ? LINED_WINDUP : WINDUP;
 		long hitAt = now + windup;
 		long tellAt = heavy ? hitAt - (atPlayer ? SHAPE_SOLID : redLead(mob)) : -1L;
-		if (atPlayer) {
-			// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch
-			// while the shape still gathers (a red one doesn't feint: its line shows only as it comes out)
-			int line = GuardStances.pick(mob, living);
-			boolean feint = quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob)
-				&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
-			if (!heavy) {
-				glint(level, lineAt(mob, line), false, windup, mob);
-				shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob);
-			}
-			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
-				feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
-		} else {
-			if (!heavy) {
-				tell(level, mob, false, windup);
-			}
-			PENDING.put(mob, new Pending(living, hitAt, heavy, GuardStances.MID, -1L, GuardStances.MID, tellAt));
+		// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch while
+		// the shape still gathers (a red one doesn't feint: its line shows only as it comes out). Andy (2026-12-15): "everyone
+		// fighting period, it should all be one combat system. with directional readable attacks": a blow at anyone comes on
+		// its line (its star at that height); only the player it's at sees its shape (Andy, 2026-12-16), and only the feints
+		// and the longer wind-ups are for blows at a player
+		int line = GuardStances.pick(mob, living);
+		boolean feint = atPlayer && quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob) && !GuardStances.held(mob)
+			&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
+		if (!heavy) {
+			glint(level, lineAt(mob, line), false, windup, mob);
+			shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob, living);
 		}
+		PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
+			feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
 		if (!heavy) {
 			IncomingBlows.aimed(mob, living, windup, false);
 		}
@@ -436,6 +447,33 @@ public final class AttackTells {
 		glint(level, tellAt(mob), heavy, windup, mob);
 	}
 
+	/**
+	 * A blow's tell on {@code line} from {@code body} at {@code target}, landing in {@code windup} ticks: the glint where the
+	 * line is, its shape, and the cue on {@code target}'s crosshair. For a body that isn't a mob (a Within training dummy),
+	 * which has no wind-up of its own, and for Kingdoms' fighters, whose wind-up is their own ({@link #lineFor}); the caller
+	 * lands the blow and says its line ({@link GuardStances#aim}).
+	 */
+	public static void tellLine(ServerLevel level, LivingEntity body, LivingEntity target, int line, boolean heavy, int windup) {
+		Vec3 at = lineAt(body, line);
+		glint(level, at, heavy, windup, body);
+		shape(level, at, line, heavy ? HEAVY_TELL_COLOR : TELL_COLOR, windup, body, target);
+		IncomingBlows.aimed(body, target, windup, heavy);
+	}
+
+	/**
+	 * Andy (2026-12-15), sparring a guard: "it was completely unreadable ... i only blocked one attack and it was by luck".
+	 * Kingdoms' fighters swing through their own {@code MobCombat}, and their blows glinted with no line: the line was rolled
+	 * as each landed ({@link GuardStances#line}), more often than not on the one the stance left open. Now a fighter's swing
+	 * at a player picks its line as it starts ({@link GuardStances#pick}) and keeps it till {@code landsAt} (game time), so
+	 * the line {@link #tellLine} shows for it is the line it lands on. Public for Kingdoms (its {@code PowersCompat}, by
+	 * reflection), which shows it with {@link #tellLine}. Returns the line.
+	 */
+	public static int lineFor(Mob mob, LivingEntity target, long landsAt) {
+		int line = GuardStances.pick(mob, target);
+		GuardStances.aim(mob, line, landsAt);
+		return line;
+	}
+
 	/** A yellow tell (a blow that can't be blocked) at {@code mob}, the star held through {@code windup} ticks (0: {@link #WINDUP}). */
 	public static void tellYellow(ServerLevel level, LivingEntity mob, int windup) {
 		yellow(level, tellAt(mob), windup, mob);
@@ -456,18 +494,19 @@ public final class AttackTells {
 	/**
 	 * The line's shape beside the star at {@code at}: {@link #SHAPE_MOTES} motes that gather into a straight line (the
 	 * middle), an up arrow (high) or a down arrow (low), solid for the last {@link #SHAPE_SOLID} ticks of a {@code windup}
-	 * of this many ticks (one no longer than that comes solid). Riding {@code owner}, sent to each player in range.
+	 * of this many ticks (one no longer than that comes solid). Riding {@code owner}. Andy (2026-12-16): "the attack
+	 * indicator chevrons should only show for the enemies attacking you, i shouldnt be able to see it on anyone in the
+	 * distance": only the player the blow is at ({@code target}) is sent it; a blow at anyone else shows only its star.
 	 */
-	private static void shape(ServerLevel level, Vec3 at, int line, int color, int windup, @Nullable LivingEntity owner) {
+	private static void shape(ServerLevel level, Vec3 at, int line, int color, int windup, @Nullable LivingEntity owner,
+		@Nullable LivingEntity target) {
+		if (!(target instanceof ServerPlayer player) || player.level() != level || player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
+			return;
+		}
 		int follow = owner == null ? -1 : owner.getId();
 		int solid = Math.min(SHAPE_SOLID, windup);
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
-				continue;
-			}
-			for (int i = 0; i < SHAPE_MOTES; i++) {
-				level.sendParticles(player, new Shape(color, line, i, windup, solid, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-			}
+		for (int i = 0; i < SHAPE_MOTES; i++) {
+			level.sendParticles(player, new Shape(color, line, i, windup, solid, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 
@@ -577,7 +616,7 @@ public final class AttackTells {
 				if (pending.target() instanceof net.minecraft.world.entity.player.Player) {
 					Vec3 at = lineAt(mob, pending.line());
 					glint(level, at, true, left, mob);
-					shape(level, at, pending.line(), HEAVY_TELL_COLOR, left, mob);
+					shape(level, at, pending.line(), HEAVY_TELL_COLOR, left, mob, pending.target());
 				} else {
 					tell(level, mob, true, left);
 				}
@@ -592,7 +631,8 @@ public final class AttackTells {
 				PENDING.put(mob, turned);
 				Vec3 at = lineAt(mob, turned.line());
 				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now), mob);
-				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob);
+				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob,
+					turned.target());
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
 				// (Hellish Quart picks) and it steps aside, then in on the other side as the real blow comes (StepBlows)
 				StepBlows.npcFeint(mob, turned.target(), turned.hitAt());

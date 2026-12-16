@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "the_ancients:deepslate_town", "required": false},
+    {"id": "the_ancients:dripstone_town", "required": false},
+    {"id": "the_ancients:lush_town", "required": false}
+  ]
+}

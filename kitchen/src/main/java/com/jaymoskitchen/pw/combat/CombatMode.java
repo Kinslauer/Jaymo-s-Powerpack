@@ -57,8 +57,12 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Held blows:</b> the key still down {@link HeavyHold#CATCH} ticks in, the blow waits wound up (up to
  * {@link #CHARGE_MOST}), and let go it's a heavy: red, unblockable and unparryable, it staggers the foe and pushes it
  * back by the player's Might; it throws it back as a ragdoll ({@link #HEAVY_ALONG}) only when it interrupts the foe's own
- * heavy or catches it getting up ({@link HeavyBlows}). With Jump held as well it's the launcher, up into the air
- * ({@link #LAUNCH_UP}).</li>
+ * heavy or catches it getting up ({@link HeavyBlows}).</li>
+ * <li><b>The launcher:</b> Shift and a click within the client's buffer of each other (0.3 s, either order; Andy,
+ * 2026-12-12: "change the launcher to a buffered crouch (shift) + attack, like deepwoken does it, so there is an animated
+ * unique launcher attack per weapon") throw the blow as the launcher ({@link Launch}): yellow, its weapon's own swing
+ * ({@link StringMoves#launcher}), up into the air ({@link #LAUNCH_UP}, {@code AirCombo}), and the string starts over
+ * after it. It can't be held into a heavy.</li>
  * <li><b>Cancels:</b> a dodge ends a swing (the string keeps its place) and clears the wait before the next blow; one
  * forward makes the next blow a lunge (yellow, through a plain block). A wound-up heavy is carried through a dodge and
  * goes as it stops ({@link #dodged}). Jump in a blow's recovery clears the wait too ({@link #jumpCancel}).</li>
@@ -278,14 +282,27 @@ public final class CombatMode {
 		}
 	}
 
-	/** Client to server: the attack key went down or up in combat mode, and whether Jump is held with it (the launcher). */
-	public record Held(boolean down, boolean jump) implements CustomPacketPayload {
+	/** Client to server: the attack key went down or up in combat mode. */
+	public record Held(boolean down) implements CustomPacketPayload {
 		public static final Type<Held> TYPE = new Type<>(JaymosPowers.id("string_held"));
-		public static final StreamCodec<ByteBuf, Held> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Held::down,
-			ByteBufCodecs.BOOL, Held::jump, Held::new);
+		public static final StreamCodec<ByteBuf, Held> CODEC = ByteBufCodecs.BOOL.map(Held::new, Held::down);
 
 		@Override
 		public Type<Held> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Client to server: Shift and a click went together on the ground in combat mode (the client's buffer): the blow they
+	 * throw is the launcher, and a blow under way that hasn't landed yet turns into it ({@link #launchAsked}).
+	 */
+	public record Launch() implements CustomPacketPayload {
+		public static final Type<Launch> TYPE = new Type<>(JaymosPowers.id("string_launch"));
+		public static final StreamCodec<ByteBuf, Launch> CODEC = StreamCodec.unit(new Launch());
+
+		@Override
+		public Type<Launch> type() {
 			return TYPE;
 		}
 	}
@@ -345,7 +362,14 @@ public final class CombatMode {
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
-	private static final Set<UUID> HELD_DOWN = new HashSet<>(), HELD_JUMP = new HashSet<>();
+	private static final Set<UUID> HELD_DOWN = new HashSet<>();
+	/** When each player last asked for the launcher with no blow to turn into it yet (game time): their next blow is it. */
+	private static final Map<UUID, Long> LAUNCH_ASKED = new HashMap<>();
+	/**
+	 * How long an ask waits for its blow to start (ticks): the click comes in right behind it, or waits its turn
+	 * ({@link #BUFFER}).
+	 */
+	static final int LAUNCH_ASK_WAIT = 4 + BUFFER;
 	/** When each player last dodged forward (for the lunge). */
 	private static final Map<UUID, Long> DASHED_FORWARD = new HashMap<>();
 	/** Until when (game time) each foe thrown back can't be thrown back again. */
@@ -378,6 +402,7 @@ public final class CombatMode {
 		});
 		PayloadTypeRegistry.serverboundPlay().register(Blow.TYPE, Blow.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Held.TYPE, Held.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Launch.TYPE, Launch.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Blow.TYPE, (payload, ctx) -> clicked(ctx.player(), payload.target()));
 		ServerPlayNetworking.registerGlobalReceiver(Held.TYPE, (payload, ctx) -> {
 			UUID id = ctx.player().getUUID();
@@ -386,12 +411,8 @@ public final class CombatMode {
 			} else {
 				HELD_DOWN.remove(id);
 			}
-			if (payload.down() && payload.jump()) {
-				HELD_JUMP.add(id);
-			} else {
-				HELD_JUMP.remove(id);
-			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Launch.TYPE, (payload, ctx) -> launchAsked(ctx.player()));
 		com.jaymoskitchen.pw.stamina.Dodge.onDodge((player, dir) -> {
 			Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 			dodged(player, dir.dot(facing) > -com.jaymoskitchen.pw.stamina.Dodge.BACKWARD_COS);
@@ -413,7 +434,7 @@ public final class CombatMode {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STATES.clear();
 			HELD_DOWN.clear();
-			HELD_JUMP.clear();
+			LAUNCH_ASKED.clear();
 			DASHED_FORWARD.clear();
 			STEADY.clear();
 		});
@@ -422,7 +443,7 @@ public final class CombatMode {
 	private static void forget(UUID id) {
 		STATES.remove(id);
 		HELD_DOWN.remove(id);
-		HELD_JUMP.remove(id);
+		LAUNCH_ASKED.remove(id);
 		DASHED_FORWARD.remove(id);
 	}
 
@@ -475,9 +496,11 @@ public final class CombatMode {
 		boolean going = now - state.lastBlowAt <= STRING_TICKS && state.index >= 0;
 		int index = going ? (state.index + 1) % family.blows() : 0;
 		state.blows = going ? state.blows + 1 : 1;
+		Long asked = LAUNCH_ASKED.remove(player.getUUID());
+		boolean launch = asked != null && now - asked <= LAUNCH_ASK_WAIT && mayLaunch(player);
 		Long dashed = DASHED_FORWARD.remove(player.getUUID());
 		// (Hellish Quart picks) or a blow straight out of a dodge back: the leap-back thrust (Footwork)
-		boolean lunge = dashed != null && now - dashed <= DASH_BLOW_TICKS || DashAttack.chained(player) || Footwork.backThrust(player);
+		boolean lunge = !launch && (dashed != null && now - dashed <= DASH_BLOW_TICKS || DashAttack.chained(player) || Footwork.backThrust(player));
 		// (the place's own swing, or the one picked for it: StringPicks)
 		int shownIndex = lunge ? Shown.SPRINT : StringPicks.swing(player, family, index);
 		if (!lunge && shownIndex == index && index < family.blows() - 1 && family.blows() > 1 && Manners.drunk(player)) {
@@ -487,11 +510,14 @@ public final class CombatMode {
 		float share = 1.0F;
 		boolean off = false;
 		// (2026-12-12) out of a bind, after a guard turned the blow before: the manuals' answer for the weapon (Bind)
-		StringMoves technique = lunge ? null : techniqueFor(player);
+		StringMoves technique = lunge || launch ? null : techniqueFor(player);
 		// (Hellish Quart picks) the foe inside arm's length: a knee, an elbow, a pommel strike in turn (CloseBlows)
-		CloseBlows.Move close = technique != null ? null : CloseBlows.take(player, state.blows, index == family.blows() - 1, lunge);
+		CloseBlows.Move close = technique != null || launch ? null : CloseBlows.take(player, state.blows, index == family.blows() - 1, lunge);
 		StringMoves picked = StringMoves.of(shownIndex);
-		if (technique != null) {
+		if (launch) {
+			// its weapon's own launcher swing (bare hands: the fist's); anything else in hand throws its family's own
+			shownIndex = launcherSwing(player, shownIndex);
+		} else if (technique != null) {
 			shownIndex = technique.code();
 			share = Bind.BONUS * (technique == StringMoves.OFFHAND_CUT ? DualWield.offShare(player) : 1.0F);
 		} else if (close != null) {
@@ -524,6 +550,7 @@ public final class CombatMode {
 			impact = HeavyHold.CATCH + 1;
 		}
 		Swing swing = new Swing(now, family, shownIndex, lunge, riposte, target, impact, gap);
+		swing.launch = launch;
 		// (Hellish Quart picks) the manner fought in lands harder or lighter (Manners)
 		swing.share = share * Manners.damage(player);
 		state.swing = swing;
@@ -546,7 +573,51 @@ public final class CombatMode {
 		if (lunge) {
 			AttackTells.tellYellow(player.level(), player, impact);
 			DashAttack.lunge(player);
+		} else if (launch) {
+			// (unblockable but parryable, as a lunge: land)
+			AttackTells.tellYellow(player.level(), player, impact);
 		}
+	}
+
+	// ---- the launcher ----
+
+	/** Whether {@code player} may throw the launcher just now: on their feet on the ground, in combat mode, and its wait since the last one done. */
+	private static boolean mayLaunch(ServerPlayer player) {
+		return player.onGround() && !player.isPassenger() && !player.isSpectator() && !cantFight(player) && CombatStance.on(player)
+			&& com.jaymoskitchen.pw.mortal.AirCombo.launcherReady(player);
+	}
+
+	/** The swing {@code player}'s launcher throws: their weapon's own ({@link StringMoves#launcher}), or {@code otherwise}. */
+	private static int launcherSwing(ServerPlayer player, int otherwise) {
+		ItemStack main = player.getMainHandItem();
+		WeaponKind kind = WeaponKind.of(main);
+		return main.isEmpty() || kind != null ? StringMoves.launcher(kind).code() : otherwise;
+	}
+
+	/**
+	 * Shift and a click went together ({@link Launch}): a blow under way that hasn't landed (or been held) turns into the
+	 * launcher; otherwise the next blow is it, if it starts within {@link #LAUNCH_ASK_WAIT}.
+	 */
+	private static void launchAsked(ServerPlayer player) {
+		if (!mayLaunch(player)) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		State state = STATES.get(player.getUUID());
+		Swing swing = state == null ? null : state.swing;
+		// (a click waiting its turn is the one the ask is for)
+		if (swing != null && !swing.landed && !swing.launch && !swing.held && !swing.lunge && state.bufferedAt < 0L
+			&& now - swing.start < swing.impact) {
+			swing.launch = true;
+			Shown shown = player.getAttached(SWING);
+			if (shown != null && shown.start() == swing.start) {
+				int index = launcherSwing(player, shown.index());
+				player.setAttached(SWING, new Shown(shown.start(), shown.family(), index, shown.impact(), false));
+			}
+			AttackTells.tellYellow(player.level(), player, Math.max(1, (int) (swing.impact - (now - swing.start))));
+			return;
+		}
+		LAUNCH_ASKED.put(player.getUUID(), now);
 	}
 
 	private static void tick(ServerPlayer player) {
@@ -607,7 +678,8 @@ public final class CombatMode {
 	 * dodge comes to a stop.
 	 */
 	private static void held(ServerPlayer player, State state, Swing swing, long now, long age) {
-		boolean down = HELD_DOWN.contains(player.getUUID());
+		// (the launcher is never held into a heavy)
+		boolean down = HELD_DOWN.contains(player.getUUID()) && !swing.launch;
 		if (!swing.charging) {
 			if (!swing.let && down && age >= HeavyHold.CATCH && age < swing.impact) {
 				swing.charging = true;
@@ -623,9 +695,6 @@ public final class CombatMode {
 		if (!swing.held && down && age >= HOLD_TICKS) {
 			// no star yet: it shows only as the blow comes out
 			swing.held = true;
-		}
-		if (down) {
-			swing.launch = HELD_JUMP.contains(player.getUUID());
 		}
 		boolean dashing = swing.dashedAt >= 0L && !stopping(player, swing.dashedAt);
 		if (!dashing && (!down || now - swing.chargedAt >= CHARGE_MOST)) {
@@ -721,12 +790,16 @@ public final class CombatMode {
 	private static void land(ServerPlayer player, State state, Swing swing) {
 		swing.landed = true;
 		swingArm(player, swing);
+		if (swing.launch) {
+			// (the string starts over after the launcher)
+			state.index = -1;
+		}
 		LivingEntity target = target(player, swing.target);
 		if (target == null) {
 			recover(player, state, swing, false);
 			return;
 		}
-		boolean tagBlock = (swing.held || swing.lunge) && player.addTag(Guard.UNBLOCKABLE_TAG);
+		boolean tagBlock = (swing.held || swing.lunge || swing.launch) && player.addTag(Guard.UNBLOCKABLE_TAG);
 		boolean tagParry = swing.held && player.addTag(Guard.UNPARRYABLE_TAG);
 		hitBy = player;
 		hitOn = target;
@@ -861,7 +934,7 @@ public final class CombatMode {
 	/**
 	 * The blow landed on {@code target}: a plain one only nudges it (the next reaches it still); a held one staggers it and
 	 * pushes it back by the player's Might, or, interrupting its own heavy or catching it getting up, throws it back as a
-	 * ragdoll ({@link #HEAVY_ALONG}, {@link HeavyBlows}); held with Jump held too, it's launched up instead ({@link #LAUNCH_UP}).
+	 * ragdoll ({@link #HEAVY_ALONG}, {@link HeavyBlows}); the launcher throws it up instead ({@link #LAUNCH_UP}).
 	 */
 	private static void landed(ServerPlayer player, LivingEntity target, Swing swing) {
 		if (com.jaymoskitchen.pw.mortal.AirCombo.owns(target)) {
@@ -874,7 +947,7 @@ public final class CombatMode {
 		// (a heavy that interrupts the foe's own heavy, or catches it getting up, floors it even if it was thrown lately)
 		boolean floors = swing.held && !swing.launch && hitFloors;
 		boolean steady = steady(target) && !floors;
-		if (swing.held && swing.launch) {
+		if (swing.launch) {
 			// the air combo takes it from here (the juggle, the slam, the enemy step); too big or too soon, it's only thrown up
 			Vec3 launched = com.jaymoskitchen.pw.mortal.AirCombo.launcher(player, target);
 			Vec3 up = launched != null ? launched : new Vec3(away.x * LAUNCH_ALONG, LAUNCH_UP, away.z * LAUNCH_ALONG);
@@ -955,10 +1028,10 @@ public final class CombatMode {
 		return swing != null && swing.held;
 	}
 
-	/** Whether {@code player}'s blow under way is a held one thrown with Jump held: the launcher. */
+	/** Whether {@code player}'s blow under way is the launcher (Shift with the click). */
 	public static boolean launching(ServerPlayer player) {
 		Swing swing = swing(player);
-		return swing != null && swing.held && swing.launch;
+		return swing != null && swing.launch;
 	}
 
 	/** Whether {@code player}'s blow under way is a lunge (out of a forward dodge). */

@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 7,
+  "targets": [
+    {
+      "state": {
+        "id": "jaymoskingdoms:grimstone_redstone_ore",
+        "properties": {
+          "lit": "false"
+        }
+      },
+      "target": {
+        "block": "jaymoskingdoms:grimstone",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": {
+        "id": "jaymoskingdoms:voidstone_redstone_ore",
+        "properties": {
+          "lit": "false"
+        }
+      },
+      "target": {
+        "block": "jaymoskingdoms:voidstone",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "jaymoskingdoms:eternal_ice_redstone_ore",
+      "target": {
+        "block": "jaymoskingdoms:eternal_ice",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "jaymoskingdoms:haze_ice_redstone_ore",
+      "target": {
+        "block": "jaymoskingdoms:haze_ice",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

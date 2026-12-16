@@ -92,8 +92,6 @@ public final class Orcs {
 			base(folk, GRUNT_HEALTH, GRUNT_DAMAGE, GRUNT_SPEED);
 			folk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(GRUNT_KNOCKBACK_RESIST);
 			RandomSource random = folk.getRandom();
-			Item[] weapons = {Items.IRON_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.IRON_SWORD, Items.STONE_SWORD, Items.IRON_AXE};
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapons[random.nextInt(weapons.length)]));
 			ShieldBearers.arm(folk, ShieldBearers.ORC_GRUNT, random.nextBoolean() ? net.minecraft.world.item.DyeColor.BLACK : net.minecraft.world.item.DyeColor.RED);
 			folk.setItemSlot(EquipmentSlot.CHEST, random.nextInt(MAIL_ONE_IN) == 0 ? new ItemStack(Items.CHAINMAIL_CHESTPLATE)
 				: dyed(Items.LEATHER_CHESTPLATE, random.nextBoolean() ? BLACK_HIDE : BLOOD_HIDE));
@@ -101,6 +99,8 @@ public final class Orcs {
 			if (random.nextInt(HELM_ONE_IN) == 0) {
 				folk.setItemSlot(EquipmentSlot.HEAD, random.nextBoolean() ? new ItemStack(Items.IRON_HELMET) : dyed(Items.LEATHER_HELMET, BLACK_HIDE));
 			}
+			// (Andy 2026-12-16, j9) a grunt's from the catalogue: cleavers, war axes, flanged maces, warhammers; stone or iron
+			Arsenal.give(folk, Arsenal.Job.ORC, Arsenal.campMetal(folk));
 			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.orc_grunt_of", faction.name()));
 		}));
 		Folk.defineRole(new Folk.Role(RANGER, "orc_ranger", true, false, null, (folk, faction) -> {
@@ -298,7 +298,12 @@ public final class Orcs {
 		mob.getAttribute(Attributes.SCALE).setBaseValue(chief ? WARCHIEF_SCALE : 1.0);
 		mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(chief ? WARCHIEF_KNOCKBACK_RESIST : GRUNT_KNOCKBACK_RESIST);
 		mob.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(chief ? WARCHIEF_TOUGHNESS : 0.0);
-		mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(chief ? Items.MACE : Items.IRON_AXE));
+		if (chief) {
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.MACE));
+		} else {
+			// (j9) a grunt's from the catalogue
+			Arsenal.give(mob, Arsenal.Job.ORC, Arsenal.Metal.IRON);
+		}
 		mob.setItemSlot(EquipmentSlot.HEAD, chief ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
 		mob.setItemSlot(EquipmentSlot.CHEST, chief ? new ItemStack(Items.CHAINMAIL_CHESTPLATE) : dyed(Items.LEATHER_CHESTPLATE, BLACK_HIDE));
 		mob.setItemSlot(EquipmentSlot.FEET, chief ? new ItemStack(Items.IRON_BOOTS) : ItemStack.EMPTY);

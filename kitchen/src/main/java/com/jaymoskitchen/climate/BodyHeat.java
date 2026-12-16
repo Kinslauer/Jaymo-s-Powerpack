@@ -75,8 +75,9 @@ import net.minecraft.world.phys.Vec3;
  * screen over and slows you ({@link #FREEZING}). Chilly you shiver lightly, freezing hard, and ten seconds into a hard
  * shiver frostbite starts, quicker the deeper the cold ({@link Shivering}). Heat: you sweat water away
  * ({@link #WARM}, {@link Thirst}), overheating tires you ({@link #OVERHEATING}), and heatstroke slows your steps and hurts
- * ({@link #HEATSTROKE}). Wool and leather keep cold off ({@link WinterCold#WARM_CLOTHING}) but are stuffy in the heat;
- * {@link #COOL_CLOTHING} keeps the sun off, and metal armour bakes in it. Clean water cools you.
+ * ({@link #HEATSTROKE}). Wool and leather keep cold off ({@link WinterCold#WARM_CLOTHING}); wool, fur and padding are stuffy
+ * in the heat, leather and plain cloth breathe; {@link #COOL_CLOTHING} keeps the sun off. Plate and mail bite in the cold
+ * unless padding is worn under them, plate holds heat in, and both bake in the sun ({@link ArmourKinds}). Clean water cools you.
  */
 public final class BodyHeat {
 	public static final float MIN = -100.0F, MAX = 100.0F;
@@ -171,8 +172,10 @@ public final class BodyHeat {
 	 */
 	static final float TEMPERED_LOW = CHILLY, TEMPERED_HIGH = WARM, TEMPERED_PULL = 10.0F;
 	private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-	/** Metal in the sun: this much per point of armour. */
+	/** Metal in the sun: this much per point of plate armour (mail and plates in cloth half; {@link ArmourKinds}). */
 	static final float ARMOUR_IN_SUN = 0.6F;
+	/** The bite of steel this strong (in body heat) is enough to tell a player of it, once a character ({@link #STEEL_TOLD}). */
+	static final float TELL_BITE = 2.0F;
 	/** A stew or soup still fresh in your stomach (eaten in the last {@code HOT_MEAL_TICKS}). */
 	static final float HOT_MEAL = 12.0F;
 	static final int HOT_MEAL_TICKS = 3 * 60 * 20;
@@ -243,6 +246,13 @@ public final class BodyHeat {
 	 */
 	public static final AttachmentType<Integer> CLEMENCY = AttachmentRegistry.create(JaymosKitchen.id("clemency"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
+
+	/**
+	 * Told once that steel drinks your warmth (the first time plate or mail chilled you), kept through death; a brand-new
+	 * character ({@link #newCharacter}) is told again.
+	 */
+	public static final AttachmentType<Boolean> STEEL_TOLD = AttachmentRegistry.create(JaymosKitchen.id("steel_told"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
 	/** Synced to you for the HUD; back to comfortable when you die. */
 	public static final AttachmentType<Heat> HEAT = AttachmentRegistry.create(JaymosKitchen.id("body_heat"),
@@ -359,6 +369,7 @@ public final class BodyHeat {
 	 */
 	public static void newCharacter(ServerPlayer player) {
 		player.removeAttached(CLEMENCY);
+		player.removeAttached(STEEL_TOLD);
 		if (Warmth.CLEMENCY_EFFECT != null) {
 			player.removeEffect(Warmth.CLEMENCY_EFFECT);
 		}
@@ -456,6 +467,7 @@ public final class BodyHeat {
 		BARE.remove(id);
 		Shivering.forget(id);
 		Warmth.forget(id);
+		ArmourKinds.forget(id);
 	}
 
 	/** A cooling drink or the like. */
@@ -477,14 +489,16 @@ public final class BodyHeat {
 	/** Thirst's speed for how hot you are. */
 	static float thirstFactor(Player player) {
 		float body = body(player);
+		float sweat = ArmourKinds.last(player).mailBreathes() ? ArmourKinds.MAIL_SWEAT : 1.0F;
 		if (body >= HEATSTROKE) {
-			return STROKE_THIRST;
+			return STROKE_THIRST * sweat;
 		}
 		if (body >= OVERHEATING) {
-			return HOT_THIRST;
+			return HOT_THIRST * sweat;
 		}
 		if (body >= WARM) {
-			return WARM_THIRST;
+			// mail breathes: you sweat a little less away in it
+			return WARM_THIRST * sweat;
 		}
 		return body <= CHILLY ? COLD_THIRST : 1.0F;
 	}
@@ -528,7 +542,11 @@ public final class BodyHeat {
 		float body = heat.body();
 		float drift = player.isInWater() ? WATER_DRIFT : DRIFT;
 		if (ambient < body && body <= 0.0F) {
-			drift *= Math.max(0.2F, 1.0F - WARM_SLOWS * warmPieces(player));
+			drift *= Math.max(0.2F, 1.0F - WARM_SLOWS * warmPieces(player, ArmourKinds.last(player)));
+		}
+		if (ambient < body && body > 0.0F && ArmourKinds.last(player).mailBreathes()) {
+			// mail lets the heat out: a warm body cools back quicker in it
+			drift *= ArmourKinds.MAIL_COOLS;
 		}
 		if (ambient < body && huddled(player)) {
 			// two in a bed keep each other warm
@@ -734,9 +752,16 @@ public final class BodyHeat {
 		air = Warmth.room(player, air);
 
 		BARE.put(player.getUUID(), Mth.clamp(air, MIN - 10.0F, MAX + 10.0F));
+		float bare = air;
+		float weather = 0.0F;
+		for (ToDoubleFunction<ServerPlayer> source : WEATHER) {
+			weather += (float) source.applyAsDouble(player);
+		}
 
-		// what you wear
-		float warm = warmPieces(player);
+		// what you wear: what it's made of (steel's bite, the heat it holds, what breathes), then how warm it is
+		ArmourKinds.Dress dress = ArmourKinds.dress(player);
+		ArmourKinds.remember(player, dress);
+		float warm = warmPieces(player, dress);
 		float cool = pieces(player, COOL_CLOTHING) + Warmth.lined(player, false) + com.jaymoskitchen.tanning.HideTraits.coolPieces(player)
 			+ trims(player, TrimMaterials.QUARTZ) + worn(COOL_WORN, player);
 		// held in a hand: a lit torch or lantern against the cold, ice or a snowball against the heat; riding a warm beast
@@ -744,20 +769,32 @@ public final class BodyHeat {
 		boolean heldCool = player.getMainHandItem().is(COOLS_IN_HAND) || player.getOffhandItem().is(COOLS_IN_HAND);
 		if (air < 0.0F) {
 			air = Math.min(0.0F, air + warm * WARM_PIECE + (heldWarm ? HELD_WARM : 0.0F) + (warmMount(player) ? MOUNT_WARMTH : 0.0F));
+			// plate and mail drink warmth, harder the colder it is (the weather's chill too) and wet through; padding under them stops it
+			float bite = dress.bite() * ArmourKinds.BITE_PER_POINT * ArmourKinds.biteScale(bare + weather)
+				* (Wetness.soaked(player) ? ArmourKinds.WET_BITE : 1.0F);
+			air -= bite;
+			if (bite >= TELL_BITE && !player.getAttachedOrElse(STEEL_TOLD, false)) {
+				player.setAttached(STEEL_TOLD, true);
+				player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.body_heat.steel_bites").withStyle(ChatFormatting.AQUA));
+			}
 		} else {
-			air += warm * STUFFY_PIECE - cool * COOL_PIECE - (heldCool ? HELD_COOL : 0.0F);
+			// wool, fur and padding are stuffy; leather and plain cloth breathe
+			air += Math.max(0.0F, warm - dress.breathable() - (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F)) * STUFFY_PIECE - cool * COOL_PIECE - (heldCool ? HELD_COOL : 0.0F);
 			if (!spring) air -= chill(player);
+			if (bare > 0.0F) {
+				// plate holds the heat in, shade or sun
+				air += dress.trap() * ArmourKinds.TRAP_PER_POINT;
+			}
 			if (sky && !shaded && level.isBrightOutside() && land > 0.0F) {
-				air += metalArmour(player) * ARMOUR_IN_SUN;
+				// and bakes in the sun (mail half); a surcoat or cloak over it keeps half the sun off the metal
+				air += dress.bake() * ARMOUR_IN_SUN * (dress.shaded() ? ArmourKinds.SHADED_BAKE : 1.0F);
 			}
 		}
 		if (hotMeal(player)) {
 			air += HOT_MEAL;
 		}
 		air += Warmth.drinkPush(player);
-		for (ToDoubleFunction<ServerPlayer> weather : WEATHER) {
-			air += (float) weather.applyAsDouble(player);
-		}
+		air += weather;
 		// (0.5.28) Comfort, from a hot bowl of something, keeps the cold off like Frostborn blood
 		if (WinterCold.coldProof(player) || player.hasEffect(com.jaymoskitchen.delight.Delight.COMFORT)) {
 			air = Math.max(air, -PROOF);
@@ -892,34 +929,17 @@ public final class BodyHeat {
 		return false;
 	}
 
-	/**
-	 * The armour points worn that bake in the sun: all but what the warm and cool clothes give (leather, wool and robes
-	 * don't heat up like metal does; leather's stuffiness is counted already).
-	 */
-	static float metalArmour(Player player) {
-		float cloth = 0.0F;
-		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-			ItemStack piece = player.getItemBySlot(slot);
-			if (piece.is(WinterCold.WARM_CLOTHING) || piece.is(COOL_CLOTHING)) {
-				float[] armour = {0.0F};
-				piece.forEachModifier(slot, (attribute, modifier) -> {
-					if (attribute.value() == Attributes.ARMOR.value() && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
-						armour[0] += (float) modifier.amount();
-					}
-				});
-				cloth += armour[0];
-			}
-		}
-		return Math.max(0.0F, player.getArmorValue() - cloth);
-	}
-
 	/** Jaymo's Powers' studded leather (optional: an unknown tag matches nothing): all four pieces worn count as one warm piece. */
 	static final TagKey<Item> STUDDED = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("jaymospowers", "studded_armor"));
 
-	/** Warm clothes worn, warm linings sewn into what's worn ({@link Lining}), and llama leather (half a piece each). */
-	static float warmPieces(Player player) {
+	/**
+	 * Warm clothes worn, warm linings sewn into what's worn ({@link Lining}), llama leather (half a piece each), and three
+	 * layers on the body trapping air between them ({@link ArmourKinds#LAYERED}).
+	 */
+	static float warmPieces(Player player, ArmourKinds.Dress dress) {
 		float warm = pieces(player, WinterCold.WARM_CLOTHING) + Warmth.lined(player, true) + com.jaymoskitchen.tanning.HideTraits.warmPieces(player)
-			+ (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F) + trims(player, TrimMaterials.COPPER) + worn(WARM_WORN, player);
+			+ (pieces(player, STUDDED) == 4 ? 1.0F : 0.0F) + trims(player, TrimMaterials.COPPER) + worn(WARM_WORN, player)
+			+ (dress.layered() ? ArmourKinds.LAYERED : 0.0F);
 		if (Wetness.soaked(player)) {
 			// wet wool still keeps you warm; soaked leather, linings and the rest keep half
 			int wool = woolPieces(player);

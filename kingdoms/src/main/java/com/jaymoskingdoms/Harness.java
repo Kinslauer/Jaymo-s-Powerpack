@@ -143,6 +143,8 @@ public final class Harness {
 	}
 
 	static void register() {
+		// a body's harness takes its own pieces back (Kitchen's loot screen)
+		KitchenCompat.registerCorpseHarness();
 		MENU = Registry.register(BuiltInRegistries.MENU, JaymosKingdoms.id("harness"), new MenuType<>(HarnessMenu::new, FeatureFlags.VANILLA_SET));
 		LOOT_MENU = Registry.register(BuiltInRegistries.MENU, JaymosKingdoms.id("downed_harness"), new ExtendedMenuType<>(DownedHarnessMenu::new, ByteBufCodecs.VAR_INT));
 		PayloadTypeRegistry.serverboundPlay().register(Open.TYPE, Open.CODEC);

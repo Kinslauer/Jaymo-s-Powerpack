@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "fruit=false": {
+      "model": "jaymoskingdoms:block/starlight/lunaris_cactus"
+    },
+    "fruit=true": {
+      "model": "jaymoskingdoms:block/starlight/lunaris_cactus_fruit"
+    }
+  }
+}

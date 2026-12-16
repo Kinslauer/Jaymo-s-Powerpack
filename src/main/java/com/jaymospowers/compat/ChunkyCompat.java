@@ -13,10 +13,15 @@ import org.popcraft.chunky.ChunkyProvider;
 import org.popcraft.chunky.api.ChunkyAPI;
 
 /**
- * Chunky (pre-generation, only on the server) waits while anyone plays. Andy, after the Steam Deck's server ran out of
- * memory with a 2,500-block pre-generation running while he explored a new world (crash 2026-11-13 18:22): "pause Chunky
- * whenever a player is on". It uses Chunky's API: its task is paused when the first player is on, and continued once
- * nobody is.
+ * Keeps Chunky's pre-generation (only on the server) going. Chunky doesn't carry a task on after a restart, so a minute
+ * after start-up each world's saved task is continued, and a watchdog (below) kicks a task that stops making chunks.
+ * <p>
+ * It no longer pauses while anyone plays. That was Andy's rule from 2026-11-13 ("pause Chunky whenever a player is on",
+ * after the Deck's 5 GB server ran out of memory with a pre-generation running while he explored). Andy, 2026-12-15,
+ * picked "Yes, and give way to players" instead: every new world pre-generates by itself and keeps going while people
+ * play, and Kingdoms' PregenPacing pauses it only while a player is waiting on land to load, and saves with a flush
+ * every 2 minutes while it runs to keep memory flat (the server now has 8 GB). Paused the old way, a world's land was
+ * only ever made while the server sat empty, so nothing was made ahead of a new world's first trips.
  * <p>
  * A pause only asks the task to stop; on the Steam Deck it can take 20 seconds or more to drain, and a continue sent
  * before that does nothing ({@code isRunning} still true). So every continue waits until {@code isRunning} is false.
@@ -39,9 +44,9 @@ public final class ChunkyCompat {
 	/** Ticks a kick's pause is waited on before that attempt is dropped. */
 	static final int DRAIN_LIMIT_TICKS = 3 * 60 * 20;
 
-	/** Whether the server had players on at the last look (null: not looked yet since it started). */
-	private static Boolean busy;
-	/** A continue is wanted as soon as the task has drained (start-up, or the last player left). */
+	/** Whether this run has passed {@link #START_WAIT} yet. */
+	private static boolean started;
+	/** A continue is wanted as soon as the task has drained (start-up). */
 	private static boolean continueDue;
 	/** Progress events seen, counted by Chunky's thread. */
 	private static final AtomicLong progressEvents = new AtomicLong();
@@ -62,7 +67,7 @@ public final class ChunkyCompat {
 		}
 		ServerTickEvents.END_SERVER_TICK.register(ChunkyCompat::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			busy = null;
+			started = false;
 			continueDue = false;
 			seenEvents = 0;
 			progressEvents.set(0);
@@ -79,7 +84,6 @@ public final class ChunkyCompat {
 			return;
 		}
 		Api.listen();
-		boolean now = !server.getPlayerList().getPlayers().isEmpty();
 		List<String> worlds = new ArrayList<>();
 		for (ServerLevel level : server.getAllLevels()) {
 			worlds.add(level.dimension().identifier().toString());
@@ -96,32 +100,18 @@ public final class ChunkyCompat {
 			lastProgressTick = ticks;
 		}
 
-		if (busy == null) {
-			if (now) {
-				busy = true;
-				log("A player is on", "pause", Api.pause(worlds));
-			} else if (ticks >= START_WAIT) {
-				busy = false;
-				continueDue = true;
+		if (!started) {
+			if (ticks < START_WAIT) {
+				return;
 			}
-		} else if (busy != null && busy != now) {
-			busy = now;
-			kickPausedAt = -1;
-			if (now) {
-				continueDue = false;
-				kicks = 0;
-				log("A player is on", "pause", Api.pause(worlds));
-			} else {
-				continueDue = true;
-			}
-		}
-
-		if (busy == null || busy) {
-			return;
+			started = true;
+			// (a task already running then was just started by Kingdoms' PregenPacing for a new world: nothing to continue,
+			// and a continue left waiting would undo PregenPacing's pause later)
+			continueDue = !running;
 		}
 		if (continueDue && !running) {
 			continueDue = false;
-			log("Nobody is on", "continue", Api.resume(worlds));
+			log("Server up", "continue", Api.resume(worlds));
 			lastProgressTick = ticks;
 		} else if (kickPausedAt >= 0) {
 			// (the watchdog's pause is still draining: the continue waits for it)

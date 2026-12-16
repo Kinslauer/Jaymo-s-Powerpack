@@ -121,7 +121,7 @@ public final class Stench {
 			}
 			ServerLevel level = player.level();
 			List<Villager> near = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(REMARK_RANGE),
-				v -> v.isAlive() && !v.isBaby() && !v.isSleeping() && v.hasLineOfSight(player) && calm(v, player));
+				v -> v.isAlive() && !v.isBaby() && !v.isSleeping() && v.hasLineOfSight(player) && calm(v, player) && !TalkThreads.holdsRemarks(v, player));
 			if (near.isEmpty()) {
 				continue;
 			}
@@ -163,7 +163,7 @@ public final class Stench {
 		}
 		List<Mob> near = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(REMARK_RANGE),
 			m -> (m instanceof Villager || m instanceof Npc) && m.isAlive() && !m.isBaby() && !m.isSleeping() && m.hasLineOfSight(player)
-				&& !Conversations.busy(m)
+				&& !Conversations.busy(m) && !TalkThreads.holdsRemarks(m, player)
 				&& calm(m, player) && now - said.getOrDefault(pair(m.getUUID(), who), Long.MIN_VALUE / 2) >= cooldown);
 		if (near.isEmpty()) {
 			return false;

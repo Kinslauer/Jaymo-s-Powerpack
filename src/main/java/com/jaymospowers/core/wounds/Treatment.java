@@ -155,7 +155,13 @@ public final class Treatment {
 		 * A windlass (Andy, 2026-12-06, the heavy bleed's other cure): a strip of linen round a limb, twisted tight with a
 		 * stick. Stops any bleeding on an arm, leg, foot or wing at once, however heavy, a stump's too. Not the head or body.
 		 */
-		WINDLASS(40, true);
+		WINDLASS(40, true),
+		/**
+		 * A drink or sickbed food drunk straight from a healer's satchel (Andy, 2026-12-16: "medical items should be usable
+		 * out of the satchel directly"): willow-bark tea, poppy syrup, bone broth, chamomile tea, a posset. On yourself only,
+		 * as long as drinking it takes.
+		 */
+		DRINK(32, false);
 
 		public final int ticks;
 		public final boolean part;
@@ -187,8 +193,13 @@ public final class Treatment {
 	 * {@code states} ({@link #BROKEN}...), and {@code plan} ({@link BodyPlan#ordinal()}). (0.15.18) {@code look}: opened
 	 * from the inventory to look, not with medicine.
 	 */
-	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> points, List<Float> caps, List<Integer> states, boolean look)
-		implements CustomPacketPayload {
+	public record OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> points, List<Float> caps, List<Integer> states, boolean look,
+		Kit kit) implements CustomPacketPayload {
+		/** Opened without a satchel: no row of the satchel's medicine. */
+		public OpenBody(int entity, String name, int plan, List<Integer> parts, List<Float> points, List<Float> caps, List<Integer> states, boolean look) {
+			this(entity, name, plan, parts, points, caps, states, look, Kit.NONE);
+		}
+
 		public static final Type<OpenBody> TYPE = new Type<>(JaymosPowers.id("wounds_open_body"));
 		private static final StreamCodec<ByteBuf, List<Integer>> INT_LIST = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list());
 		private static final StreamCodec<ByteBuf, List<Float>> FLOAT_LIST = ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list());
@@ -202,6 +213,10 @@ public final class Treatment {
 				FLOAT_LIST.encode(buf, p.caps);
 				INT_LIST.encode(buf, p.states);
 				ByteBufCodecs.BOOL.encode(buf, p.look);
+				INT_LIST.encode(buf, p.kit.items());
+				INT_LIST.encode(buf, p.kit.counts());
+				INT_LIST.encode(buf, p.kit.helps());
+				INT_LIST.encode(buf, p.kit.best());
 			},
 			buf -> new OpenBody(
 				ByteBufCodecs.VAR_INT.decode(buf),
@@ -211,7 +226,8 @@ public final class Treatment {
 				FLOAT_LIST.decode(buf),
 				FLOAT_LIST.decode(buf),
 				INT_LIST.decode(buf),
-				ByteBufCodecs.BOOL.decode(buf)));
+				ByteBufCodecs.BOOL.decode(buf),
+				new Kit(INT_LIST.decode(buf), INT_LIST.decode(buf), INT_LIST.decode(buf), INT_LIST.decode(buf))));
 
 		@Override
 		public Type<OpenBody> type() {
@@ -219,12 +235,33 @@ public final class Treatment {
 		}
 	}
 
-	/** (0.14.4) Client → server: treat {@code part} (ordinal) of {@code entity} with the medicine in hand. */
-	public record Treat(int entity, int part) implements CustomPacketPayload {
+	/**
+	 * The healer's satchel's medicine on the body screen, one entry a kind it holds: each kind's item (its registry id),
+	 * how many it holds, what it can help ({@link #helps}: a bit per part, by its place on the screen, or {@link #WHOLE}
+	 * for one used on the whole body and {@link #USABLE} when it can be now), and for each part on the screen the entry its
+	 * best pick would use ({@code best}, -1: nothing it holds helps). All empty when the screen isn't opened with a satchel.
+	 */
+	public record Kit(List<Integer> items, List<Integer> counts, List<Integer> helps, List<Integer> best) {
+		public static final Kit NONE = new Kit(List.of(), List.of(), List.of(), List.of());
+		/** In {@link #helps}: used on the whole body (or drunk), not on a part; and usable on this body now. */
+		public static final int WHOLE = 1 << 29, USABLE = 1 << 30;
+
+		public int size() {
+			return Math.min(Math.min(items.size(), counts.size()), helps.size());
+		}
+	}
+
+	/**
+	 * (0.14.4) Client → server: treat {@code part} (ordinal) of {@code entity} with the medicine in hand. With a healer's
+	 * satchel in hand, {@code kit} names the item in it to use (its registry id; -1: its best pick), and {@code part} -1
+	 * uses a whole-body remedy or a drink on the whole body.
+	 */
+	public record Treat(int entity, int part, int kit) implements CustomPacketPayload {
 		public static final Type<Treat> TYPE = new Type<>(JaymosPowers.id("wounds_treat"));
 		public static final StreamCodec<ByteBuf, Treat> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Treat::entity,
 			ByteBufCodecs.VAR_INT, Treat::part,
+			ByteBufCodecs.VAR_INT, Treat::kit,
 			Treat::new);
 
 		@Override
@@ -266,6 +303,8 @@ public final class Treatment {
 		boolean begun, over;
 		/** (0.21.39) Whether its bar has been carried on from the last hold at the same job ({@link HoldProgress}). */
 		boolean resumed;
+		/** The medicine drawn from the healer's satchel in {@link #hand} ({@link Satchel}), or null: the medicine in hand itself. */
+		net.minecraft.world.item.@Nullable Item kit;
 
 		Session(LivingEntity target, @Nullable BodyPart part, Remedy remedy, InteractionHand hand, Vec3 from, boolean sneak, int need,
 			boolean hold, long now) {
@@ -300,7 +339,7 @@ public final class Treatment {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(OpenBody.TYPE, OpenBody.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Treat.TYPE, Treat.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Treat.TYPE, (payload, ctx) -> picked(ctx.player(), payload.entity(), payload.part()));
+		ServerPlayNetworking.registerGlobalReceiver(Treat.TYPE, (payload, ctx) -> picked(ctx.player(), payload.entity(), payload.part(), payload.kit()));
 		PayloadTypeRegistry.serverboundPlay().register(LookBody.TYPE, LookBody.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LookBody.TYPE, (payload, ctx) -> look(ctx.player()));
 		UseEntityCallback.EVENT.addPhaseOrdering(Downed.FIRST, PHASE);
@@ -364,6 +403,10 @@ public final class Treatment {
 	 * honey and a red-hot blade are only medicine with sneak, so a plain hold with them is a finisher's ({@code Finishers}).
 	 */
 	public static boolean treatsOnPlainUse(ItemStack stack, Level level) {
+		if (stack.getItem() instanceof Satchel.SatchelItem) {
+			// (a healer's satchel is used as the medicine in it)
+			return true;
+		}
 		Remedy remedy = remedy(stack, level);
 		return remedy != null && !(remedy.part && !remedy.screen());
 	}
@@ -448,6 +491,7 @@ public final class Treatment {
 			case SALTS -> body != healer && Downed.isDowned(body);
 			case LEECHES -> BodyPlan.of(body) != null;
 			case POPPY -> body != healer && BodyPlan.of(body) != null;
+			case DRINK -> body == healer;
 			default -> false;
 		};
 	}
@@ -558,7 +602,11 @@ public final class Treatment {
 		if (!player.isShiftKeyDown() || !(entity instanceof LivingEntity body)) {
 			return false;
 		}
-		Remedy remedy = remedy(player.getItemInHand(hand), player.level());
+		ItemStack held = player.getItemInHand(hand);
+		if (held.getItem() instanceof Satchel.SatchelItem) {
+			return satchelPick(player, body, held) != null;
+		}
+		Remedy remedy = remedy(held, player.level());
 		if (remedy == null) {
 			return false;
 		}
@@ -603,7 +651,11 @@ public final class Treatment {
 		if (Downed.isDowned(player) || player.isSpectator() || !(entity instanceof LivingEntity body) || BodyPlan.of(body) == null) {
 			return InteractionResult.PASS;
 		}
-		Remedy remedy = remedy(player.getItemInHand(hand), world);
+		ItemStack held = player.getItemInHand(hand);
+		if (held.getItem() instanceof Satchel.SatchelItem) {
+			return satchelOnEntity(player, world, hand, body, held);
+		}
+		Remedy remedy = remedy(held, world);
 		// (0.17.93) an ingot is only medicine to an android (an iron golem's repair, or a trade, goes on as ever)
 		if (remedy == null || remedy == Remedy.METAL && !machine(body)) {
 			return InteractionResult.PASS;
@@ -638,7 +690,9 @@ public final class Treatment {
 
 	/** (0.15.99) Use let go on someone before it was a hold: the body screen for our kit, else how it's done. */
 	private static void tapped(ServerPlayer player, Session s) {
-		if (s.remedy.screen()) {
+		if (s.kit != null) {
+			open(player, s.target, null, false, s.hand);
+		} else if (s.remedy.screen()) {
 			open(player, s.target, s.remedy, false);
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.hold_to_treat", Component.translatable(s.remedy.key()),
@@ -649,7 +703,7 @@ public final class Treatment {
 	/** (0.15.99) A hold on someone, held past a tap: settle what it treats and begin. False if there's nothing it can do. */
 	private static boolean begin(ServerPlayer player, Session s) {
 		LivingEntity body = s.target;
-		if (s.remedy.part) {
+		if (s.remedy.part && !(s.kit != null && s.part != null && helps(s.remedy, body, s.part))) {
 			s.part = worst(s.remedy, body);
 		}
 		if (s.remedy.part ? s.part == null : !helpsBody(s.remedy, player, body)) {
@@ -658,7 +712,7 @@ public final class Treatment {
 			return false;
 		}
 		s.begun = true;
-		announce(player, body, s.part, s.remedy);
+		announce(player, body, s.part, s.remedy, s.kit);
 		return true;
 	}
 
@@ -721,12 +775,23 @@ public final class Treatment {
 				break;
 			}
 		}
-		open(player, player, held, true);
+		// (no medicine for a part in hand, but a healer's satchel: what it holds, in its row)
+		open(player, player, held, true, held == null ? satchelHand(player) : null);
 	}
 
 	/** The body screen, for {@code body}, with what {@code remedy} (if any) could help marked. */
 	private static void open(ServerPlayer player, LivingEntity body, @Nullable Remedy remedy, boolean look) {
+		open(player, body, remedy, look, null);
+	}
+
+	/** {@link #open}; with {@code satchel}, the hand holding a healer's satchel, its medicine in a row along the foot. */
+	private static void open(ServerPlayer player, LivingEntity body, @Nullable Remedy remedy, boolean look, @Nullable InteractionHand satchel) {
 		BodyPlan plan = BodyPlan.of(body);
+		if (satchel != null && (plan == null || !ServerPlayNetworking.canSend(player, OpenBody.TYPE))) {
+			// (no screen to show: the satchel's best for the worst, as sneak + use)
+			startSatchelWorst(player, body, satchel, false);
+			return;
+		}
 		if (plan == null || !ServerPlayNetworking.canSend(player, OpenBody.TYPE)) {
 			if (remedy == null) {
 				return;
@@ -755,12 +820,14 @@ public final class Treatment {
 			state |= Bleeding.dressed(body, part) ? BANDAGED : 0;
 			state |= Breaks.missing(body, part) ? MISSING : 0;
 			state |= remedy != null && helps(remedy, body, part) ? HELPS : 0;
+			state |= satchel != null && satchelBest(player, body, part, player.getItemInHand(satchel)) != null ? HELPS : 0;
 			parts.add(part.ordinal());
 			points.add(Wounds.points(body, part));
 			caps.add(Wounds.cap(body, plan, i));
 			states.add(state);
 		}
-		ServerPlayNetworking.send(player, new OpenBody(body.getId(), body.getDisplayName().getString(), plan.ordinal(), parts, points, caps, states, look));
+		Kit kit = satchel == null ? Kit.NONE : kit(player, body, plan, player.getItemInHand(satchel));
+		ServerPlayNetworking.send(player, new OpenBody(body.getId(), body.getDisplayName().getString(), plan.ordinal(), parts, points, caps, states, look, kit));
 	}
 
 	/** The hand holding {@code remedy} (the main hand first). */
@@ -774,12 +841,20 @@ public final class Treatment {
 	}
 
 	/** A part picked on the body screen ({@link Treat}): checked again here, then treated. */
-	private static void picked(ServerPlayer player, int id, int ordinal) {
-		if (ordinal < 0 || ordinal >= BodyPart.values().length || Downed.isDowned(player) || !player.isAlive()) {
+	private static void picked(ServerPlayer player, int id, int ordinal, int kit) {
+		if (ordinal < -1 || ordinal >= BodyPart.values().length || Downed.isDowned(player) || !player.isAlive()) {
 			return;
 		}
 		Entity entity = player.level().getEntity(id);
 		if (!(entity instanceof LivingEntity body) || !body.isAlive() || body != player && !player.isWithinEntityInteractionRange(body, REACH_SLACK)) {
+			return;
+		}
+		InteractionHand satchel = satchelHand(player);
+		if (satchel != null && (kit >= 0 || ordinal < 0 || remedyHand(player) == null)) {
+			pickedFromSatchel(player, body, ordinal < 0 ? null : BodyPart.values()[ordinal], kit, satchel);
+			return;
+		}
+		if (ordinal < 0) {
 			return;
 		}
 		BodyPart part = BodyPart.values()[ordinal];
@@ -798,28 +873,321 @@ public final class Treatment {
 	}
 
 	private static void start(ServerPlayer player, LivingEntity body, @Nullable BodyPart part, Remedy remedy, InteractionHand hand, boolean sneak) {
+		start(player, body, part, remedy, hand, sneak, null);
+	}
+
+	/** {@link #start}, with {@code kit} drawn from the healer's satchel in {@code hand} (null: the medicine in hand). */
+	private static void start(ServerPlayer player, LivingEntity body, @Nullable BodyPart part, Remedy remedy, InteractionHand hand, boolean sneak,
+		net.minecraft.world.item.@Nullable Item kit) {
 		Session old = SESSIONS.get(player.getUUID());
-		if (old != null && old.target == body && old.part == part && old.remedy == remedy) {
+		if (old != null && old.target == body && old.part == part && old.remedy == remedy && old.kit == kit) {
 			// (already at it: use repeats while held)
 			return;
 		}
-		SESSIONS.put(player.getUUID(), new Session(body, part, remedy, hand, player.position(), sneak, Satchel.shorten(player, MedicineSkill.ticks(player, remedy.ticks)), false,
-			player.level().getGameTime()));
-		announce(player, body, part, remedy);
+		Session s = new Session(body, part, remedy, hand, player.position(), sneak, need(player, remedy), false, player.level().getGameTime());
+		s.kit = kit;
+		SESSIONS.put(player.getUUID(), s);
+		announce(player, body, part, remedy, kit);
+	}
+
+	/** How long {@code remedy} takes {@code player}: their skill, a quarter less with a satchel carried; a drink as long as drinking takes. */
+	private static int need(Player player, Remedy remedy) {
+		return remedy == Remedy.DRINK ? remedy.ticks : Satchel.shorten(player, MedicineSkill.ticks(player, remedy.ticks));
 	}
 
 	private static void announce(ServerPlayer player, LivingEntity body, @Nullable BodyPart part, Remedy remedy) {
+		announce(player, body, part, remedy, null);
+	}
+
+	/** What a treatment is done with, in words: the remedy, or a drink from the satchel by its own name. */
+	private static Component what(Remedy remedy, net.minecraft.world.item.@Nullable Item kit) {
+		return remedy == Remedy.DRINK && kit != null ? new ItemStack(kit).getHoverName() : Component.translatable(remedy.key());
+	}
+
+	private static void announce(ServerPlayer player, LivingEntity body, @Nullable BodyPart part, Remedy remedy, net.minecraft.world.item.@Nullable Item kit) {
 		Component what = part == null ? body.getDisplayName() : part.displayName();
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.treating", Component.translatable(remedy.key()), what)
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.treating", what(remedy, kit), what)
 			.withStyle(ChatFormatting.GRAY));
 		if (body instanceof ServerPlayer patient && patient != player) {
 			patient.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.treated_by", player.getDisplayName(),
-				Component.translatable(remedy.key())).withStyle(ChatFormatting.GRAY));
+				what(remedy, kit)).withStyle(ChatFormatting.GRAY));
 		}
 	}
 
 	private static void stopped(ServerPlayer player, Session s) {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.treat_stopped").withStyle(ChatFormatting.GRAY));
+	}
+
+	// ---- the healer's satchel ----------------------------------------------------------------------------------------------
+	/*
+	 * Andy (2026-12-16): "medical items should be usable out of the satchel directly, so you can just use that and heal
+	 * directly out of it, instead of pulling items out like a bundle". The satchel in hand is used as medicine: in the air
+	 * for your own body, on someone for theirs, sneak for the worst wound, held on someone to kneel and treat. It picks
+	 * what it holds that's best for a part ({@link #satchelBest}); the body screen shows what it holds in a row to pick
+	 * another by hand, and its drinks are drunk from there.
+	 */
+
+	/** What to try first for each kind of hurt, best first: a heavy bleed, a cut, festering or dirt, a break, a burn, a plain hurt. */
+	private static final List<java.util.function.Supplier<net.minecraft.world.item.Item>> FOR_HEAVY = List.of(() -> MedicineItems.WINDLASS,
+		() -> MedicineItems.NEEDLE_AND_THREAD, () -> MedicineItems.LINEN_BANDAGE, () -> MedicineItems.YARROW_POWDER, () -> MedicineItems.CLEAN_RAG,
+		() -> MedicineItems.GRASS_BANDAGE, () -> MedicineItems.RAG);
+	private static final List<java.util.function.Supplier<net.minecraft.world.item.Item>> FOR_CUT = List.of(() -> MedicineItems.LINEN_BANDAGE,
+		() -> MedicineItems.YARROW_POWDER, () -> MedicineItems.CLEAN_RAG, () -> MedicineItems.GRASS_BANDAGE, () -> MedicineItems.RAG,
+		() -> MedicineItems.NEEDLE_AND_THREAD, () -> MedicineItems.WINDLASS);
+	private static final List<java.util.function.Supplier<net.minecraft.world.item.Item>> FOR_DIRT = List.of(() -> MedicineItems.GARLIC_POULTICE);
+	private static final List<java.util.function.Supplier<net.minecraft.world.item.Item>> FOR_BREAK = List.of(() -> MedicineItems.SPLINT,
+		() -> MedicineItems.KNITBONE_POULTICE);
+	private static final List<java.util.function.Supplier<net.minecraft.world.item.Item>> FOR_BURN = List.of(() -> MedicineItems.BURN_SALVE);
+	private static final List<java.util.function.Supplier<net.minecraft.world.item.Item>> FOR_HURT = List.of(() -> MedicineItems.LINEN_BANDAGE,
+		() -> MedicineItems.CLEAN_RAG, () -> MedicineItems.GRASS_BANDAGE, () -> MedicineItems.RAG);
+
+	/** A pick out of the satchel: the item, the remedy it is, and the part (null: the whole body). */
+	record SatchelPick(net.minecraft.world.item.Item item, Remedy remedy, @Nullable BodyPart part) {
+	}
+
+	/** The hand holding a healer's satchel (the main hand first), or null. */
+	static @Nullable InteractionHand satchelHand(Player player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			if (player.getItemInHand(hand).getItem() instanceof Satchel.SatchelItem) {
+				return hand;
+			}
+		}
+		return null;
+	}
+
+	/** The hand holding medicine with a body screen of its own (the main hand first), or null. */
+	private static @Nullable InteractionHand remedyHand(Player player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			Remedy remedy = remedy(player.getItemInHand(hand), player.level());
+			if (remedy != null && remedy.screen()) {
+				return hand;
+			}
+		}
+		return null;
+	}
+
+	/** The remedy {@code item} from a satchel is on {@code body} given by {@code healer}: a drink is drunk by the healer alone. */
+	static @Nullable Remedy satchelRemedy(net.minecraft.world.item.Item item, Player healer, LivingEntity body) {
+		if (item instanceof MedicineItems.MedicineItem medicine) {
+			return medicine.remedy();
+		}
+		if (item == MedicineItems.POPPY_SYRUP && body != healer) {
+			return Remedy.POPPY;
+		}
+		if (item instanceof MedicineItems.DrinkItem || item instanceof MedicineItems.SickbedItem) {
+			return body == healer ? Remedy.DRINK : null;
+		}
+		return null;
+	}
+
+	/** The best of what {@code satchel} holds for {@code part} of {@code body}, or null if nothing in it helps that part. */
+	static @Nullable SatchelPick satchelBest(Player healer, LivingEntity body, BodyPart part, ItemStack satchel) {
+		List<net.minecraft.world.item.Item> held = Satchel.kinds(satchel);
+		if (held.isEmpty() || BodyPlan.of(body) == null || BodyPlan.of(body).index(part) < 0) {
+			return null;
+		}
+		int bit = Breaks.bit(part);
+		boolean bleeding = (Bleeding.bleeding(body) & bit) != 0;
+		List<List<java.util.function.Supplier<net.minecraft.world.item.Item>>> order = new ArrayList<>();
+		if (bleeding && Bleeding.heavy(body, part) > 0) {
+			order.add(FOR_HEAVY);
+		}
+		if (bleeding) {
+			order.add(FOR_CUT);
+		}
+		if (((Bleeding.festering(body) | Bleeding.dirty(body)) & bit) != 0) {
+			order.add(FOR_DIRT);
+		}
+		if ((Breaks.broken(body) & bit) != 0) {
+			order.add(FOR_BREAK);
+		}
+		if (Herbal.salvable(body, part)) {
+			order.add(FOR_BURN);
+		}
+		order.add(FOR_HURT);
+		for (List<java.util.function.Supplier<net.minecraft.world.item.Item>> list : order) {
+			for (java.util.function.Supplier<net.minecraft.world.item.Item> want : list) {
+				net.minecraft.world.item.Item item = want.get();
+				if (!held.contains(item)) {
+					continue;
+				}
+				Remedy remedy = satchelRemedy(item, healer, body);
+				if (remedy != null && remedy.part && helps(remedy, body, part)) {
+					return new SatchelPick(item, remedy, part);
+				}
+			}
+		}
+		// (anything else it holds that helps the part, in the order it holds them)
+		for (net.minecraft.world.item.Item item : held) {
+			Remedy remedy = satchelRemedy(item, healer, body);
+			if (remedy != null && remedy.part && helps(remedy, body, part)) {
+				return new SatchelPick(item, remedy, part);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The satchel's pick for {@code body}'s worst wound: the worst part it can help (a stump, a heavy bleed, festering, a cut,
+	 * then the least whole, as {@link #worst}) and its best for it; with nothing for a part, smelling salts for someone
+	 * downed. Null if nothing it holds helps.
+	 */
+	static @Nullable SatchelPick satchelPick(Player healer, LivingEntity body, ItemStack satchel) {
+		BodyPlan plan = BodyPlan.of(body);
+		if (plan == null) {
+			return null;
+		}
+		SatchelPick best = null;
+		float bestScore = Float.MAX_VALUE;
+		int stumps = Bleeding.stumps(body);
+		for (int i = 0; i < plan.size(); i++) {
+			BodyPart part = plan.part(i);
+			SatchelPick pick = satchelBest(healer, body, part, satchel);
+			if (pick == null) {
+				continue;
+			}
+			int bit = Breaks.bit(part);
+			float score = Wounds.fraction(body, part);
+			if ((stumps & bit) != 0) {
+				score -= 30.0F;
+			} else if (Bleeding.heavy(body, part) > 0 && (Bleeding.bleeding(body) & bit) != 0) {
+				score -= 25.0F;
+			} else if ((Bleeding.festering(body) & bit) != 0) {
+				score -= 20.0F;
+			} else if ((Bleeding.bleeding(body) & bit) != 0) {
+				score -= 10.0F;
+			} else if ((Breaks.broken(body) & bit) != 0) {
+				score -= 5.0F;
+			}
+			if (score < bestScore) {
+				bestScore = score;
+				best = pick;
+			}
+		}
+		if (best == null && Satchel.countOf(satchel, MedicineItems.SMELLING_SALTS) > 0 && helpsBody(Remedy.SALTS, healer, body)) {
+			best = new SatchelPick(MedicineItems.SMELLING_SALTS, Remedy.SALTS, null);
+		}
+		return best;
+	}
+
+	/** The satchel's row for the body screen ({@link Kit}). */
+	private static Kit kit(Player healer, LivingEntity body, BodyPlan plan, ItemStack satchel) {
+		List<net.minecraft.world.item.Item> held = Satchel.kinds(satchel);
+		List<Integer> items = new ArrayList<>(), counts = new ArrayList<>(), helps = new ArrayList<>(), best = new ArrayList<>();
+		for (net.minecraft.world.item.Item item : held) {
+			Remedy remedy = satchelRemedy(item, healer, body);
+			int mask = 0;
+			if (remedy != null && remedy.part) {
+				for (int i = 0; i < plan.size(); i++) {
+					if (helps(remedy, body, plan.part(i))) {
+						mask |= 1 << i;
+					}
+				}
+			} else {
+				// (on the whole body, or drunk; a drink offered someone else does nothing)
+				mask |= Kit.WHOLE;
+				if (remedy != null && helpsBody(remedy, healer, body)) {
+					mask |= Kit.USABLE;
+				}
+			}
+			items.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(item));
+			counts.add(Satchel.countOf(satchel, item));
+			helps.add(mask);
+		}
+		for (int i = 0; i < plan.size(); i++) {
+			SatchelPick pick = satchelBest(healer, body, plan.part(i), satchel);
+			best.add(pick == null ? -1 : held.indexOf(pick.item()));
+		}
+		return new Kit(items, counts, helps, best);
+	}
+
+	/** The healer's satchel used in the air ({@link Satchel.SatchelItem}): your own body screen with its row, or sneak: your worst wound. */
+	static void useSatchelOnSelf(ServerPlayer player, InteractionHand hand) {
+		if (Downed.isDowned(player)) {
+			return;
+		}
+		if (player.isShiftKeyDown()) {
+			startSatchelWorst(player, player, hand, true);
+		} else {
+			open(player, player, null, false, hand);
+		}
+	}
+
+	private static void startSatchelWorst(ServerPlayer player, LivingEntity body, InteractionHand hand, boolean sneak) {
+		SatchelPick pick = satchelPick(player, body, player.getItemInHand(hand));
+		if (pick == null) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.satchel_nothing", body.getDisplayName())
+				.withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		start(player, body, pick.part(), pick.remedy(), hand, sneak, pick.item());
+	}
+
+	/** The healer's satchel used on someone: as medicine is, its pick for their worst wound held, the body screen on a tap. */
+	private static InteractionResult satchelOnEntity(Player player, Level world, InteractionHand hand, LivingEntity body, ItemStack satchel) {
+		if (hand == InteractionHand.OFF_HAND && !player.getMainHandItem().isEmpty()) {
+			// (one carried in the off hand treats others only with nothing in the main: talking, trading and fighting go on)
+			return InteractionResult.PASS;
+		}
+		if (world.isClientSide() || !(player instanceof ServerPlayer server)) {
+			return InteractionResult.SUCCESS;
+		}
+		boolean sneak = player.isShiftKeyDown();
+		SatchelPick pick = satchelPick(server, body, satchel);
+		if (Downed.isDowned(body) && sneak && pick == null) {
+			// (nothing it can do for them: a revive needs the hold anyway)
+			return InteractionResult.PASS;
+		}
+		long now = world.getGameTime();
+		Session old = SESSIONS.get(server.getUUID());
+		if (old != null && !old.hold && old.target == body) {
+			// (already at a part picked on the body screen)
+			return InteractionResult.SUCCESS;
+		}
+		if (old != null && old.hold && old.target == body && old.hand == hand && old.kit != null) {
+			// still holding use on them (the client repeats it while held)
+			old.held = now;
+			return InteractionResult.SUCCESS;
+		}
+		if (pick == null) {
+			// nothing in it helps them: the body screen, to see what's wrong
+			open(server, body, null, false, hand);
+			return InteractionResult.SUCCESS;
+		}
+		Session s = new Session(body, pick.part(), pick.remedy(), hand, server.position(), sneak, need(server, pick.remedy()), true, now);
+		s.kit = pick.item();
+		SESSIONS.put(server.getUUID(), s);
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Something picked on the body screen opened with a satchel: {@code kit} (a registry id, -1: its best) on {@code part} (null: the whole body). */
+	private static void pickedFromSatchel(ServerPlayer player, LivingEntity body, @Nullable BodyPart part, int kit, InteractionHand hand) {
+		ItemStack satchel = player.getItemInHand(hand);
+		net.minecraft.world.item.Item item = kit < 0 ? null : net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(kit);
+		if (item != null && Satchel.countOf(satchel, item) <= 0) {
+			return;
+		}
+		if (part == null) {
+			Remedy remedy = item == null ? null : satchelRemedy(item, player, body);
+			if (remedy == null || remedy.part || !helpsBody(remedy, player, body)) {
+				return;
+			}
+			start(player, body, null, remedy, hand, false, item);
+			return;
+		}
+		SatchelPick pick;
+		if (item == null) {
+			pick = satchelBest(player, body, part, satchel);
+		} else {
+			Remedy remedy = satchelRemedy(item, player, body);
+			pick = remedy != null && remedy.part && helps(remedy, body, part) ? new SatchelPick(item, remedy, part) : null;
+		}
+		if (pick == null) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.satchel_cannot", part.displayName())
+				.withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		start(player, body, part, pick.remedy(), hand, false, pick.item());
 	}
 
 	// ---- the channel ------------------------------------------------------------------------------------------------------
@@ -871,7 +1239,7 @@ public final class Treatment {
 			}
 			ItemStack stack = player.getItemInHand(s.hand);
 			boolean spoiled = !body.isAlive() || body.isRemoved() || body.level() != level
-				|| remedy(stack, level) != s.remedy
+				|| !(s.kit != null ? stack.getItem() instanceof Satchel.SatchelItem && Satchel.countOf(stack, s.kit) > 0 : remedy(stack, level) == s.remedy)
 				|| player.position().distanceTo(s.from) > MOVE_LIMIT
 				|| body != player && (body.position().distanceTo(s.targetFrom) > MOVE_LIMIT || !player.isWithinEntityInteractionRange(body, REACH_SLACK))
 				|| s.sneak && !player.isShiftKeyDown()
@@ -893,13 +1261,13 @@ public final class Treatment {
 			Tending.keep(player, body);
 			if (s.ticks % WORK_TICKS == 0) {
 				player.swing(s.hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.5F,
-					0.8F + level.getRandom().nextFloat() * 0.4F);
+				level.playSound(null, body.getX(), body.getY(), body.getZ(), s.remedy == Remedy.DRINK ? SoundEvents.GENERIC_DRINK.value() : SoundEvents.WOOL_PLACE,
+					SoundSource.PLAYERS, 0.5F, 0.8F + level.getRandom().nextFloat() * 0.4F);
 			}
 			if (s.ticks < s.need) {
 				if (s.ticks % 2 == 0) {
 					HudBar.hold(player, "treating", s.ticks / (float) s.need, HudBar.GREY,
-						Component.translatable("bar.jaymospowers.treating", Component.translatable(s.remedy.key())), true);
+						Component.translatable("bar.jaymospowers.treating", what(s.remedy, s.kit)), true);
 				}
 				continue;
 			}
@@ -910,7 +1278,21 @@ public final class Treatment {
 				SESSIONS.remove(id);
 			}
 			HoldProgress.forget(id, job(s));
-			apply(level, player, s, stack);
+			if (s.kit == null) {
+				apply(level, player, s, stack);
+				continue;
+			}
+			// out of the satchel: one of what it holds is used, and what's left of it goes back in
+			ItemStack drawn = Satchel.first(stack, s.kit);
+			if (drawn.isEmpty()) {
+				stopped(player, s);
+				continue;
+			}
+			try {
+				apply(level, player, s, drawn);
+			} finally {
+				Satchel.putBack(stack, s.kit, drawn);
+			}
 		}
 	}
 
@@ -1058,8 +1440,24 @@ public final class Treatment {
 				player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_BOTTLE), Prediction.SERVER_ONLY);
 				Pain.poppy(level, body);
 			}
+			case DRINK -> {
+				// drunk as from the hand: its effects, the food in it, and its bowl or bottle back
+				net.minecraft.world.item.component.UseRemainder rest = stack.get(DataComponents.USE_REMAINDER);
+				Component drunk = stack.getHoverName();
+				ItemStack one = stack.copyWithCount(1);
+				stack.consume(1, player);
+				one.finishUsingItem(level, player);
+				if (rest != null) {
+					player.getInventory().placeItemBackInInventory(rest.convertInto().create(), Prediction.SERVER_ONLY);
+				}
+				done = Component.translatable("message.jaymospowers.wounds.treated.drink", drunk);
+			}
 		}
 		player.sendOverlayMessage(done.copy().withStyle(ChatFormatting.GREEN));
+		if (s.remedy == Remedy.DRINK) {
+			// (a drink is no one tended)
+			return;
+		}
 		// (0.19.24) the stack in hand ran out: the next of it comes from a healer's satchel
 		if (player.getItemInHand(s.hand).isEmpty()) {
 			Satchel.refill(player, s.hand, used);

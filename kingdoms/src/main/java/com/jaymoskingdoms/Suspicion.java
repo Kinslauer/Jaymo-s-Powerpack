@@ -124,7 +124,7 @@ public final class Suspicion {
 		Map<UUID, Mark> marks = new HashMap<>(who.getAttachedOrElse(MARKS, Map.of()));
 		UUID key = Recollections.key(player, who);
 		Mark old = marks.get(key);
-		String name = kind.equals(VAMPIRE) && NightCloaks.up(player) ? NightCloaks.name().getString() : Recollections.nameTo(player, who).getString();
+		String name = kind.equals(VAMPIRE) && NightCloaks.up(player) ? NightCloaks.name().getString() : Recollections.knownAs(player, who).getString();
 		if (old == null || old.now(now) <= 0 || !old.kind().equals(kind)) {
 			marks.put(key, new Mark(name, kind, Math.min(MAX, add), now, now));
 		} else if (now - old.added() >= ADD_GAP) {

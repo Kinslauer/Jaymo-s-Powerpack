@@ -2,6 +2,7 @@
   "jei.jaymospowers.pull_apart": "Pull Apart",
   "jei.jaymospowers.pull_apart.how": "Click the small iron pick under the crafting grid in your inventory, then hold a click on it until its slot fills to pull one apart (with Shift, the whole stack). Or hold Ctrl + right-click on it.",
   "jei.jaymospowers.pull_apart.back": "The crafting grid puts the parts back together.",
+  "jei.jaymospowers.pull_apart.cobweb": "Each cobweb gives 1 to 4 string at random.",
   "button.jaymospowers.pull_apart": "Deconstruct",
   "button.jaymospowers.pull_apart.hover": "Deconstruct mode: hold a click on a thing to take it apart into what it was made of (wool into string, a crafted tool into its materials...).",
   "button.jaymospowers.pull_apart.hover_on": "Deconstruct mode is on. Click to turn it off.",

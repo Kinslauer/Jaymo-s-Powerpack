@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 20,
+  "targets": [
+    {
+      "state": "jaymoskingdoms:grimstone_saltpeter_ore",
+      "target": {
+        "block": "jaymoskingdoms:grimstone",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "jaymoskingdoms:voidstone_saltpeter_ore",
+      "target": {
+        "block": "jaymoskingdoms:voidstone",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "jaymoskingdoms:eternal_ice_saltpeter_ore",
+      "target": {
+        "block": "jaymoskingdoms:eternal_ice",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "jaymoskingdoms:haze_ice_saltpeter_ore",
+      "target": {
+        "block": "jaymoskingdoms:haze_ice",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

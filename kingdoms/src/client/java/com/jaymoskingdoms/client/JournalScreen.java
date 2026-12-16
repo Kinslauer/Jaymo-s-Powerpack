@@ -92,6 +92,11 @@ final class JournalScreen extends Screen {
 	private int[] tabWidths = new int[TABS.length];
 	/** Stories: the tale picked, the one its text was last wrapped for, that text, and how far it's scrolled (lines). */
 	private int story, storyWrapped = -1, textScroll;
+	/** (Andy's pick e1) The picked tale's page shows its map instead of its notes; the map's first row shown. */
+	private boolean storyMap;
+	private int mapScroll;
+	private List<MapRow> mapRows = List.of();
+	private int mapBuilt = -1;
 	private List<StoryLine> storyText = List.of();
 	/** Past: each entry's text, wrapped. */
 	private List<List<FormattedCharSequence>> pastText = List.of();
@@ -100,6 +105,15 @@ final class JournalScreen extends Screen {
 	private List<FormattedCharSequence> crumbText = List.of();
 
 	/** One line of a tale's page: a note's first line has a mark before it. */
+	/** A row of a tale's map: a part done, a fork (with how many ways), what you chose there, where it stands now, a part to come, the end. */
+	private record MapRow(int kind, Component text, int ways) {
+		static final int PART = 0, FORK = 1, CHOSE = 2, NOW = 3, NEXT = 4, END = 5;
+
+		boolean node() {
+			return kind != CHOSE;
+		}
+	}
+
 	private record StoryLine(FormattedCharSequence text, int color, boolean note, boolean first) {
 	}
 	/** The drawn map (ARGB per cell, row by row), its centre when drawn and the zoom and cell count it was drawn at. */
@@ -244,6 +258,7 @@ final class JournalScreen extends Screen {
 	protected void init() {
 		layTabs();
 		storyWrapped = -1;
+		mapBuilt = -1;
 		pastText = new ArrayList<>();
 		for (QuestPast.Entry e : book.past()) {
 			pastText.add(e.text().getString().isEmpty() ? List.of() : this.font.split(e.text(), panelW() - 26));
@@ -303,6 +318,10 @@ final class JournalScreen extends Screen {
 			if (scrollY != 0 && xaeroWidth() <= 0) {
 				zoom(scrollY > 0 ? -1 : 1);
 			}
+			return true;
+		}
+		if (page == STORIES && x >= storyTextX() && storyMap) {
+			mapScroll = Mth.clamp(mapScroll - (int)Math.signum(scrollY), 0, Math.max(0, mapRows.size() - storyTextRows()));
 			return true;
 		}
 		if (page == STORIES && x >= storyTextX()) {
@@ -375,6 +394,13 @@ final class JournalScreen extends Screen {
 			int index = storyAt(mouseX, mouseY);
 			if (index >= 0) {
 				story = index;
+				click();
+				return true;
+			}
+			int toggle = storyToggleAt(mouseX, mouseY);
+			if (toggle >= 0 && (toggle == 1) != storyMap) {
+				storyMap = toggle == 1;
+				mapScroll = 0;
 				click();
 				return true;
 			}
@@ -811,6 +837,12 @@ final class JournalScreen extends Screen {
 		Ui.line(graphics, this.font, Component.translatable("journal.jaymoskingdoms.story.state." + Mth.clamp(shown.state(), 0, 2)), px + 5, top + 14, pw - 10,
 			storyColor(shown));
 		Ui.rule(graphics, px + 4, px + pw - 4, top + STORY_HEAD - 5);
+		storyToggles(graphics, mouseX, mouseY);
+		if (storyMap) {
+			storyMap(graphics, shown, px, top, pw);
+			Ui.scrollbar(graphics, x + w - 4, top + STORY_HEAD, storyTextRows() * Ui.LINE, storyTextRows(), mapRows.size(), mapScroll);
+			return;
+		}
 		if (storyWrapped != story) {
 			storyText = wrap(shown, pw - 10);
 			storyWrapped = story;
@@ -827,6 +859,138 @@ final class JournalScreen extends Screen {
 			graphics.text(this.font, line.text(), px + (line.note() ? 11 : 5), ly, line.color());
 		}
 		Ui.scrollbar(graphics, x + w - 4, top + STORY_HEAD, view * Ui.LINE, view, storyText.size(), textScroll);
+	}
+
+	// ---- a tale's map (Andy's pick e1) -------------------------------------------------------------------------------------
+
+	static final int MAP_SPINE = 14, MAP_TEXT = 24;
+	static final int COLOR_SPINE = 0xFF7A6A48, COLOR_STUB = 0x667A6A48, COLOR_FORK = 0xFFFFD54A;
+
+	/** The Notes and Map chips at the page's top right: their boxes, {x, y, w, h} each. */
+	private int[][] storyToggleBoxes() {
+		int x = left(), w = panelW(), top = top() + BODY_Y;
+		int right = x + w - 10;
+		int mapW = this.font.width(Component.translatable("journal.jaymoskingdoms.map.tab")) + 8;
+		int notesW = this.font.width(Component.translatable("journal.jaymoskingdoms.map.notes")) + 8;
+		return new int[][] {{right - mapW - 2 - notesW, top + 3, notesW, 11}, {right - mapW, top + 3, mapW, 11}};
+	}
+
+	private int storyToggleAt(int mouseX, int mouseY) {
+		if (book.stories().isEmpty()) {
+			return -1;
+		}
+		int[][] boxes = storyToggleBoxes();
+		for (int i = 0; i < boxes.length; i++) {
+			if (Ui.over(mouseX, mouseY, boxes[i][0], boxes[i][1], boxes[i][2], boxes[i][3])) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private void storyToggles(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int[][] boxes = storyToggleBoxes();
+		String[] keys = {"journal.jaymoskingdoms.map.notes", "journal.jaymoskingdoms.map.tab"};
+		for (int i = 0; i < boxes.length; i++) {
+			int[] b = boxes[i];
+			boolean on = (i == 1) == storyMap, hover = Ui.over(mouseX, mouseY, b[0], b[1], b[2], b[3]);
+			graphics.fill(b[0], b[1], b[0] + b[2], b[1] + b[3], on ? Ui.ROW_PICKED : hover ? Ui.ROW_HOVER : Ui.CHIP);
+			graphics.text(this.font, Component.translatable(keys[i]), b[0] + 4, b[1] + 2, on ? COLOR_GOLD : COLOR_DIM);
+		}
+	}
+
+	/** {@code s}'s map as rows: each part played, the choice made at each fork, then where it stands and a "?" (or how it ended). */
+	private static List<MapRow> mapRows(Tales.Story s) {
+		List<MapRow> rows = new ArrayList<>();
+		for (Tales.MapPart part : s.map()) {
+			boolean fork = part.ways() >= 2;
+			Component label = part.label().getString().isEmpty() ? Component.translatable("journal.jaymoskingdoms.map.talk") : part.label();
+			rows.add(new MapRow(fork ? MapRow.FORK : MapRow.PART, label, part.ways()));
+			if (!part.chose().getString().isEmpty()) {
+				rows.add(new MapRow(MapRow.CHOSE, Component.translatable("journal.jaymoskingdoms.map.you_chose", part.chose()), 0));
+			}
+		}
+		if (s.state() == 0) {
+			rows.add(new MapRow(MapRow.NOW, s.now(), 0));
+			rows.add(new MapRow(MapRow.NEXT, Component.translatable("journal.jaymoskingdoms.map.next"), 0));
+		} else {
+			rows.add(new MapRow(MapRow.END, Component.translatable("journal.jaymoskingdoms.map.end." + Mth.clamp(s.state(), 1, 2)), 0));
+		}
+		return rows;
+	}
+
+	/**
+	 * The picked tale as a branching line: a dot for each part played, a brighter knot where it forked with the way you
+	 * took written under it and short unnamed spurs for the ways you didn't, a ring where it stands now, then a "?" for
+	 * what's still to come, or its end. Roads not taken are never named.
+	 */
+	private void storyMap(GuiGraphicsExtractor graphics, Tales.Story shown, int px, int top, int pw) {
+		if (mapBuilt != story) {
+			mapRows = mapRows(shown);
+			mapBuilt = story;
+			mapScroll = 0;
+		}
+		int view = storyTextRows();
+		mapScroll = Mth.clamp(mapScroll, 0, Math.max(0, mapRows.size() - view));
+		int spine = px + MAP_SPINE, textX = px + MAP_TEXT, textW = pw - MAP_TEXT - 8;
+		int y0 = top + STORY_HEAD;
+		// the line itself, from the first node shown to the last, dotted where it runs on into what's to come
+		int first = -1, last = -1;
+		for (int i = mapScroll; i < Math.min(mapRows.size(), mapScroll + view); i++) {
+			if (mapRows.get(i).node()) {
+				first = first < 0 ? i : first;
+				last = i;
+			}
+		}
+		if (first >= 0) {
+			int from = mapScroll > 0 ? y0 : y0 + (first - mapScroll) * Ui.LINE + 4;
+			int to = y0 + (last - mapScroll) * Ui.LINE + 4;
+			if (last + 1 < mapRows.size() && mapScroll + view < mapRows.size()) {
+				to = y0 + view * Ui.LINE;
+			}
+			for (int y = from; y < to; y++) {
+				boolean ahead = mapRows.get(Math.min(mapRows.size() - 1, mapScroll + (y - y0) / Ui.LINE)).kind() == MapRow.NEXT;
+				if (!ahead || y % 3 != 0) {
+					graphics.fill(spine, y, spine + 1, y + 1, ahead ? COLOR_STUB : COLOR_SPINE);
+				}
+			}
+		}
+		for (int i = mapScroll; i < Math.min(mapRows.size(), mapScroll + view); i++) {
+			MapRow row = mapRows.get(i);
+			int ly = y0 + (i - mapScroll) * Ui.LINE;
+			int colour = COLOR_TEXT;
+			switch (row.kind()) {
+				case MapRow.PART -> graphics.fill(spine - 2, ly + 2, spine + 3, ly + 7, COLOR_GOLD);
+				case MapRow.FORK -> {
+					// the knot, and a short spur for each way not taken, unnamed
+					graphics.fill(spine - 3, ly + 1, spine + 4, ly + 8, COLOR_FORK);
+					graphics.fill(spine - 2, ly + 2, spine + 3, ly + 7, COLOR_SPINE);
+					graphics.fill(spine - 1, ly + 3, spine + 2, ly + 6, COLOR_FORK);
+					for (int k = 0; k < Math.min(3, row.ways() - 1); k++) {
+						int sy = ly + 3 + k * 2;
+						graphics.fill(spine - 10, sy, spine - 4, sy + 1, COLOR_STUB);
+					}
+				}
+				case MapRow.CHOSE -> colour = COLOR_DIM;
+				case MapRow.NOW -> {
+					graphics.fill(spine - 3, ly + 1, spine + 4, ly + 8, COLOR_TEXT);
+					graphics.fill(spine - 2, ly + 2, spine + 3, ly + 7, Ui.PANEL);
+					colour = COLOR_GOLD;
+				}
+				case MapRow.NEXT -> {
+					graphics.text(this.font, "?", spine - 2, ly, COLOR_DIM);
+					colour = COLOR_DIM;
+				}
+				case MapRow.END -> {
+					int c = storyColor(shown);
+					graphics.fill(spine - 3, ly + 1, spine + 4, ly + 8, c);
+					colour = c;
+				}
+				default -> {
+				}
+			}
+			Ui.line(graphics, this.font, row.text(), row.kind() == MapRow.CHOSE ? textX + 6 : textX, ly, textW - (row.kind() == MapRow.CHOSE ? 6 : 0), colour);
+		}
 	}
 
 	// ---- past ------------------------------------------------------------------------------------------------------------

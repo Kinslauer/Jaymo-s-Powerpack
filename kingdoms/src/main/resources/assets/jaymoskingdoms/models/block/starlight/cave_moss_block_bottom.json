@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/starlight/template_down_spreading_plant",
+  "textures": {
+    "cube": "jaymoskingdoms:block/starlight/cave_moss_block",
+    "lower": "jaymoskingdoms:block/starlight/cave_moss_block_lower"
+  }
+}

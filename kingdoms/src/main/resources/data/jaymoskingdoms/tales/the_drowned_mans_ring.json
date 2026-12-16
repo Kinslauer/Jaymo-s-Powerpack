@@ -1,0 +1,203 @@
+{
+  "title": "The Drowned Man's Ring",
+  "arc": "The Wrecker's Daughter",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_false_lights:kept_dark",
+      "alive:wreckers_daughter",
+      "since:the_false_lights>=5"
+    ],
+    "letter": {
+      "from": "{char:wreckers_daughter}",
+      "seal": "Sealed with a dab of tar",
+      "hand": "A quick round hand, the letters leaning into the wind",
+      "days": [
+        2,
+        4
+      ],
+      "lines": [
+        "I found a box under my father's floor. Things off the wrecks. Most of it I'll throw back where it came from.",
+        "There's a ring in it with a name cut inside and the name of a town, the next one along. A man had that on his hand when he came onto our rocks.",
+        "I can't take it to his people. I'd have to tell them how I came by it. Will you meet me at the cove? I'll give it you there."
+      ]
+    }
+  },
+  "cast": {
+    "daughter": {
+      "character": "wreckers_daughter",
+      "body": "villager",
+      "job": "fisherman",
+      "female": true,
+      "at": "cove"
+    },
+    "widow": {
+      "name": [
+        "Tamsin Rowse",
+        "Elowen Rowse",
+        "Jenefer Rowse"
+      ],
+      "body": "villager",
+      "job": "none",
+      "female": true,
+      "at": "house"
+    }
+  },
+  "places": {
+    "cove": {
+      "at": "wild",
+      "from": "home",
+      "dist": [
+        120,
+        220
+      ],
+      "name": "the little cove under the point"
+    },
+    "house": {
+      "at": "other_town",
+      "name": "the Rowse house"
+    }
+  },
+  "first": "to_cove",
+  "steps": {
+    "to_cove": {
+      "do": "go",
+      "to": "cove",
+      "goal": "Meet {daughter} at {place:cove}",
+      "journal": "{daughter} found a drowned sailor's ring among her father's wreck goods, with his name and town cut inside. She can't face his people herself.",
+      "then": "ring"
+    },
+    "ring": {
+      "do": "talk",
+      "who": "daughter",
+      "goal": "Speak with {daughter}",
+      "give": [
+        {
+          "item": "minecraft:gold_nugget",
+          "count": 1,
+          "name": "A drowned man's ring",
+          "lore": [
+            "Thin gold, worn smooth.",
+            "Rowse, cut inside, and the name of a town."
+          ]
+        }
+      ],
+      "say": [
+        "Here. Rowse, it says inside, and the town. It's thin. He'd worn it a long time.",
+        "I keep thinking about what to tell her. That the sea took him. That's true. It's not the whole of it."
+      ],
+      "replies": [
+        {
+          "say": "I'll take it to her.",
+          "i_say": "I'll take it to his widow.",
+          "then": "to_house"
+        },
+        {
+          "say": "Sell it. She'll never know.",
+          "i_say": "Gold's gold. Sell it, and nobody need know anything.",
+          "against": [
+            "mercy"
+          ],
+          "then": "end:sold",
+          "journal": "I told {daughter} to sell the drowned man's ring. She closed her hand round it and walked into the sea up to her knees and stood there."
+        }
+      ]
+    },
+    "to_house": {
+      "do": "go",
+      "to": "house",
+      "goal": "Take the ring to {place:house}",
+      "then": "widow"
+    },
+    "widow": {
+      "do": "talk",
+      "who": "widow",
+      "goal": "Give the ring to {widow}",
+      "say": [
+        "That's his. That's his. I'd know it in the dark. Where... no. Wait. Let me sit.",
+        "They said the sea. Was it the sea?"
+      ],
+      "replies": [
+        {
+          "say": "It was the sea.",
+          "i_say": "It was the sea. His ship came onto the rocks under the headland in a storm.",
+          "then": "kind",
+          "journal": "I gave the ring to {widow} and told her the sea took him. It is true, as far as it goes."
+        },
+        {
+          "say": "There was a false light.",
+          "i_say": "There was a false light on the headland. Somebody brought them in. It's out now, for good.",
+          "then": "true",
+          "journal": "I gave the ring to {widow} and told her about the false light. I did not say whose."
+        }
+      ]
+    },
+    "kind": {
+      "do": "talk",
+      "who": "widow",
+      "goal": "Speak with {widow}",
+      "say": "The sea. Well. You can't hate the sea. You can't do anything to it at all. Thank you for bringing him home. This much of him.",
+      "replies": [
+        {
+          "say": "I'm sorry.",
+          "i_say": "I'm sorry for him.",
+          "then": "after"
+        }
+      ]
+    },
+    "true": {
+      "do": "talk",
+      "who": "widow",
+      "goal": "Speak with {widow}",
+      "say": "A light. Somebody did it. Somebody. And it's out, you say. I'd like to hate them and I've not got the strength. Whoever found this and sent it back, tell them... tell them it was a kindness. Tell them I said.",
+      "replies": [
+        {
+          "say": "I'll tell them.",
+          "i_say": "I'll tell them you said so.",
+          "then": "after"
+        }
+      ]
+    },
+    "after": {
+      "do": "wait",
+      "days": [
+        1,
+        3
+      ],
+      "wake": "letter",
+      "letter": {
+        "from": "{daughter}",
+        "lines": [
+          "I went to the town and stood at the end of her street. I saw her in the doorway with her hand at her throat, like she was holding something on a string.",
+          "There are eleven more things in that box with names in them. I'm going to do them all. I've started a list."
+        ]
+      },
+      "then": "end:returned"
+    }
+  },
+  "endings": {
+    "returned": {
+      "karma": {
+        "light": 2
+      },
+      "text": "I took the drowned sailor's ring from {daughter} back to his widow at {place:house}. {daughter} means to send home every named thing in her father's box.",
+      "reward": {
+        "coins": 3,
+        "reputation": 3
+      },
+      "marks": [
+        "wreck_ring_home"
+      ],
+      "town": [
+        "The Rowse widow's wearing her man's ring on a string. Somebody brought it back. Nobody'll say who."
+      ]
+    },
+    "sold": {
+      "text": "I told {daughter} to sell the drowned sailor's ring. She would not, and she would not give it me either.",
+      "marks": [
+        "wreck_ring_sold_said"
+      ]
+    }
+  }
+}

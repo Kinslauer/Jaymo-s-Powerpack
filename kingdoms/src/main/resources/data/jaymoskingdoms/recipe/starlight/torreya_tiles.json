@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "I": "#c:ingots/amaramber",
+    "L": "#jaymoskingdoms:starlight/torreya_logs"
+  },
+  "pattern": [
+    "IL",
+    "LI"
+  ],
+  "result": {
+    "count": 32,
+    "id": "jaymoskingdoms:torreya_tiles"
+  }
+}

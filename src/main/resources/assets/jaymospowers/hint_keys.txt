@@ -133,6 +133,7 @@ message.jaymoskingdoms.werewolf.unmastered
 message.jaymoskingdoms.whale_cut_in
 message.jaymoskingdoms.whistle_shy
 message.jaymoskingdoms.working.lacking
+message.jaymoskitchen.body_heat.steel_bites
 message.jaymoskitchen.cart.grabbed
 message.jaymoskitchen.cask.empty
 message.jaymoskitchen.cask.need_bottle

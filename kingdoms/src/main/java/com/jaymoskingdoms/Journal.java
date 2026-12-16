@@ -118,6 +118,12 @@ public final class Journal {
 				for (Component line : s.lines()) {
 					ComponentSerialization.STREAM_CODEC.encode(buf, line);
 				}
+				buf.writeVarInt(s.map().size());
+				for (Tales.MapPart m : s.map()) {
+					ComponentSerialization.STREAM_CODEC.encode(buf, m.label());
+					ComponentSerialization.STREAM_CODEC.encode(buf, m.chose());
+					buf.writeVarInt(m.ways());
+				}
 			}
 			buf.writeVarInt(past.size());
 			for (QuestPast.Entry p : past) {
@@ -158,7 +164,12 @@ public final class Journal {
 				for (int j = 0; j < count; j++) {
 					lines.add(ComponentSerialization.STREAM_CODEC.decode(buf));
 				}
-				stories.add(new Tales.Story(title, state, now, lines));
+				int parts = buf.readVarInt();
+				List<Tales.MapPart> map = new ArrayList<>();
+				for (int j = 0; j < parts; j++) {
+					map.add(new Tales.MapPart(ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readVarInt()));
+				}
+				stories.add(new Tales.Story(title, state, now, lines, map));
 			}
 			n = buf.readVarInt();
 			List<QuestPast.Entry> past = new ArrayList<>();

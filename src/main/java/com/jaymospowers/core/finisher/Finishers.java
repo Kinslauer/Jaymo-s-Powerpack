@@ -15,6 +15,7 @@ import com.jaymospowers.power.darktide.DarktideStatus;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -463,7 +464,13 @@ public final class Finishers {
 		/** Hammered Flat, a club's or anything blunt: brought down on the chest, heaved up again, and down on the head. */
 		K_BLUNT(38, new int[] {12, 25}, Strike.CRUSH),
 		/** Beaten Down, bare hands: dropped to a knee over them, two hammer fists, and both fists together on the last. */
-		K_FIST(38, new int[] {9, 15, 26}, Strike.CRUSH);
+		K_FIST(38, new int[] {9, 15, 26}, Strike.CRUSH),
+		// ---- the Takedowns window's knockouts (picks page "Rebind and takedowns windows"): non-lethal, and they're left out
+		// cold where they drop, sleeping it off. Kept last so no other kind's number moves -------------------------------
+		/** Choked Out: an arm hooked round the throat from behind, the other hand over the mouth, held through the struggle till they go limp. */
+		KO_CHOKE(56, new int[] {18, 32, 46}, Strike.SILENT),
+		/** Smothered: one lying there (asleep or down), a hand pressed over mouth and nose, the other on their chest, held till they're still. */
+		KO_SMOTHER(46, new int[] {14, 26, 38}, Strike.SILENT);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -545,6 +552,16 @@ public final class Finishers {
 		/** One of the Killing Cleave's kills ({@link KillingCleave}): played on the foe the cleave has just laid out. */
 		public boolean cleave() {
 			return this.name().startsWith("K_");
+		}
+
+		/** One of the takedowns' knockouts: nobody dies of it; on its last beat they're out cold ({@link com.jaymospowers.core.wounds.Knockout#chokedOut}). */
+		public boolean knockout() {
+			return this.name().startsWith("KO_");
+		}
+
+		/** Played leant over one lying where they are, at their head: a stealth kill on a sleeper, or the smothering knockout. */
+		public boolean overBody() {
+			return sleeper() || this == KO_SMOTHER;
 		}
 
 		public static Kind of(int ordinal) {
@@ -683,6 +700,22 @@ public final class Finishers {
 		}
 	}
 
+	/**
+	 * Client → server: the Takedowns window's pick for the body (entity id): {@code lethal} (turned left: the stealth kill or
+	 * the execution) or not (turned right: a knockout, Quiet Word's hold, or the power's takedown). Picks page "Rebind and
+	 * takedowns windows".
+	 */
+	public record Takedown(int target, boolean lethal) implements CustomPacketPayload {
+		public static final Type<Takedown> TYPE = new Type<>(JaymosPowers.id("takedown_pick"));
+		public static final StreamCodec<ByteBuf, Takedown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Takedown::target, ByteBufCodecs.BOOL,
+			Takedown::lethal, Takedown::new);
+
+		@Override
+		public Type<Takedown> type() {
+			return TYPE;
+		}
+	}
+
 	private static final boolean KINGDOMS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 	private static final java.lang.reflect.@Nullable Method KINGDOMS_RANK;
 	/** Kingdoms' {@code Commandments.forbids(Player, String)}: a patron's law that forbids an act (synced, so both sides). */
@@ -786,6 +819,9 @@ public final class Finishers {
 		PayloadTypeRegistry.clientboundPlay().register(Choose.TYPE, Choose.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> picked(ctx.player(), payload.target(), payload.question()));
+		// the Takedowns window: lethal or not, on whoever it was opened on
+		PayloadTypeRegistry.serverboundPlay().register(Takedown.TYPE, Takedown.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Takedown.TYPE, (payload, ctx) -> takedown(ctx.player(), payload.target(), payload.lethal()));
 		PlayerQuestioning.register();
 		// (busy: a use still held from before does nothing to them either)
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -1039,7 +1075,7 @@ public final class Finishers {
 	/** How far {@code kind} reaches from what it aims at (blocks): where its executioner stands. */
 	public static float reach(Kind kind) {
 		// (the choke hold is close behind them, as a stealth kill is)
-		return kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() || kind == Kind.Q_CHOKE ? STEALTH_REACH
+		return kind.drop() ? DROP_REACH : kind.overBody() ? SLEEPER_REACH : kind.stealth() || kind == Kind.Q_CHOKE ? STEALTH_REACH
 			: kind.standing() ? STANDING_REACH : REACH;
 	}
 
@@ -1047,7 +1083,7 @@ public final class Finishers {
 	public static Vec3 aimedAt(LivingEntity body, Kind kind) {
 		boolean head = kind == Kind.FIST || kind == Kind.ROCK || kind == Kind.Q_BLADE || kind == Kind.STOMP || kind == Kind.HEAD_SMASH
 			|| kind == Kind.Q_GRIP || kind == Kind.FUTURE_SHOT || kind == Kind.FUTURE_BURST || kind == Kind.FUTURE_AUTO
-			|| kind == Kind.FUTURE_WILD || kind.sleeper();
+			|| kind == Kind.FUTURE_WILD || kind.overBody();
 		return head ? headAt(body) : body.position();
 	}
 
@@ -1096,7 +1132,7 @@ public final class Finishers {
 		if (off < 1.0E-3) {
 			from = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
 		}
-		if (kind == Kind.Q_CHOKE) {
+		if (kind == Kind.Q_CHOKE || kind == Kind.KO_CHOKE) {
 			// (2026-12-13) the choke hold is taken from straight behind them, pressed against their back (the side you came
 			// from could leave you stood off at their shoulder, a step away)
 			from = Vec3.directionFromRotation(0.0F, body.yBodyRot).reverse();
@@ -1604,30 +1640,38 @@ public final class Finishers {
 	}
 
 	/**
-	 * Which standing finisher {@code player}'s hand makes, at random from its pool: a blade's (Through the Guard,
-	 * Collarbone, Back and Across, Knee and Hilt), anything else that finishes (Brought Down, Knee and Hilt), bare hands
-	 * (Knee and Hilt). Null if nothing in hand finishes anyone (a torch, a loaf).
+	 * Which standing finisher {@code player}'s hand makes: the one they picked for this kind of weapon in the Within
+	 * ({@link ExecutionPicks}), else one at random from its pool ({@link #standingPool}). Null if nothing in hand finishes
+	 * anyone (a torch, a loaf).
 	 */
 	static @Nullable Kind standingKind(ServerLevel level, Player player) {
 		ItemStack stack = player.getMainHandItem();
-		if (stack.isEmpty()) {
-			return Kind.B_KNEE;
-		}
-		Kind move = move(player, stack);
-		if (move == null) {
+		List<Kind> pool = standingPool(stack);
+		if (pool.isEmpty()) {
 			return null;
 		}
-		var random = level.getRandom();
-		return switch (kind(stack)) {
-			case SWORD, GREATSWORD, DAGGER, AXE, SPEAR, POLEARM -> switch (random.nextInt(4)) {
-				case 0 -> Kind.B_THRUST;
-				case 1 -> Kind.B_CLEAVE;
-				case 2 -> Kind.B_CROSS;
-				default -> Kind.B_KNEE;
-			};
-			case BLUNT, STAFF, FLAIL -> random.nextBoolean() ? Kind.B_SKULL : Kind.B_KNEE;
-			default -> sword(stack) || stack.is(ItemTags.AXES) ? (random.nextBoolean() ? Kind.B_CLEAVE : Kind.B_THRUST)
-				: Kind.B_KNEE;
+		Kind picked = ExecutionPicks.picked(player, ExecutionPicks.BROKEN, stack);
+		return picked != null && pool.contains(picked) ? picked : pool.get(level.getRandom().nextInt(pool.size()));
+	}
+
+	/**
+	 * The standing finishers a hand holding {@code stack} can make: a blade's (Through the Guard, Collarbone, Back and
+	 * Across, Knee and Hilt), anything blunt's (Brought Down, Knee and Hilt), another sword or axe's (Collarbone, Through
+	 * the Guard), bare hands' and anything else that finishes (Knee and Hilt). Empty if nothing in hand finishes anyone.
+	 * Either side (the Within's editor lists them).
+	 */
+	public static List<Kind> standingPool(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return List.of(Kind.B_KNEE);
+		}
+		Kind kind = kind(stack);
+		if (kind == Kind.FIST && !stack.isDamageableItem()) {
+			return List.of();
+		}
+		return switch (kind) {
+			case SWORD, GREATSWORD, DAGGER, AXE, SPEAR, POLEARM -> List.of(Kind.B_THRUST, Kind.B_CLEAVE, Kind.B_CROSS, Kind.B_KNEE);
+			case BLUNT, STAFF, FLAIL -> List.of(Kind.B_SKULL, Kind.B_KNEE);
+			default -> sword(stack) || stack.is(ItemTags.AXES) ? List.of(Kind.B_CLEAVE, Kind.B_THRUST) : List.of(Kind.B_KNEE);
 		};
 	}
 
@@ -1799,8 +1843,16 @@ public final class Finishers {
 	 */
 	public static Kind cleaveKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
+		Kind own = cleaveKind(stack, stack.isEmpty() && com.jaymospowers.implant.SpringBlades.out(player));
+		// (the Within) the kill picked for this kind of weapon in its editor, where there's a choice (ExecutionPicks)
+		Kind picked = ExecutionPicks.picked(player, ExecutionPicks.CLEAVE, stack);
+		return picked != null && ExecutionPicks.cleaveOptions(own).contains(picked) ? picked : own;
+	}
+
+	/** The Killing Cleave's own kill for a hand holding {@code stack} ({@code bladesOut}: bare, with spring blades out). Either side. */
+	public static Kind cleaveKind(ItemStack stack, boolean bladesOut) {
 		if (stack.isEmpty()) {
-			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.K_BLADE : Kind.K_FIST;
+			return bladesOut ? Kind.K_BLADE : Kind.K_FIST;
 		}
 		if (com.jaymospowers.boxing.BoxingGear.isGear(stack)) {
 			return Kind.K_FIST;
@@ -1876,6 +1928,98 @@ public final class Finishers {
 		return entity instanceof LivingEntity body && body.isAlive() && !helpless(body) && !targeted(body) && !Carry.isCarried(body)
 			&& com.jaymospowers.combat.HitStreak.ready(player) && com.jaymospowers.combat.HitStreak.droppable(body)
 			&& !player.getMainHandItem().isEmpty() && weaponsUnlocked(player);
+	}
+
+	// ---- the Takedowns window (picks page "Rebind and takedowns windows") -----------------------------------------------
+
+	/**
+	 * Whether the Takedowns window has a lethal takedown for {@code entity} close by (either side; the client's guess at
+	 * {@link #unaware} is looser, the server decides): the execution on one down in front of you, with something that
+	 * finishes them, or the stealth kill on one who hasn't seen you (with what's in hand, or the weapon's own).
+	 */
+	public static boolean lethalTakedown(Player player, Entity entity) {
+		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive() || !player.isWithinEntityInteractionRange(body, SLACK)) {
+			return false;
+		}
+		if (finishable(player, body)) {
+			ItemStack stack = player.getMainHandItem();
+			return stack.isEmpty() ? !com.jaymospowers.core.wounds.Malfunction.is(body) : move(player, stack) != null;
+		}
+		return stealthKillable(player, body) && unaware(player, body);
+	}
+
+	/**
+	 * Whether the Takedowns window has a close non-lethal takedown for {@code entity}: one down in front of you put out cold,
+	 * Quiet Word's choke hold, or the choke-out (smothered, if they lie asleep) on one who hasn't seen you. The power's own
+	 * takedowns, further off, are {@code combat.Takedowns#powerTakedown}'s.
+	 */
+	public static boolean quietTakedown(Player player, Entity entity) {
+		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive() || !player.isWithinEntityInteractionRange(body, SLACK)) {
+			return false;
+		}
+		if (finishable(player, body)) {
+			return !(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body);
+		}
+		return unaware(player, body) && (canChoke(player, body) || knockoutable(player, body));
+	}
+
+	/**
+	 * Whether {@code entity} could be choked out cold from where {@code player} stands: as {@link #stealthKillable}, but
+	 * with nothing in hand needed (everyone's), and only a mob a blow could knock out ({@code Knockout#chokeable}).
+	 */
+	public static boolean knockoutable(Player player, Entity entity) {
+		if (!(entity instanceof Mob body) || !com.jaymospowers.core.wounds.Knockout.chokeable(body) || helpless(body) || targeted(body)
+			|| Carry.isCarried(body) || body.isPassenger() || com.jaymospowers.core.wounds.Mortality.boss(body)
+			|| body instanceof TamableAnimal tame && tame.isTame()
+			|| !(body instanceof net.minecraft.world.entity.monster.Enemy || Carry.isVillager(body) || DarktideStatus.humanoid(body))) {
+			return false;
+		}
+		int rank = Mth.clamp(perkRank(player, BIGGER_GAME), 0, STEALTH_HEALTH.length - 1);
+		if (!player.isCreative() && (body.getMaxHealth() > STEALTH_HEALTH[rank] || body.getBbHeight() > STEALTH_HEIGHT[rank]
+			|| body.getBbWidth() > STEALTH_WIDTH[rank])) {
+			return false;
+		}
+		return asleep(body) || behind(player, body);
+	}
+
+	/** The Takedowns window's pick, on the server: what it asked for if it's still there to do, else nothing. */
+	private static void takedown(ServerPlayer player, int id, boolean lethal) {
+		if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || Downed.isDowned(player) || busy(player) || player.isSpectator()
+			|| !(level.getEntity(id) instanceof LivingEntity body) || body == player || !body.isAlive()) {
+			return;
+		}
+		HOLDING.remove(player.getUUID());
+		if (lethal) {
+			if (!lethalTakedown(player, body)) {
+				return;
+			}
+			if (finishable(player, body)) {
+				kill(level, player, body);
+				return;
+			}
+			Kind kind = stealthKind(player);
+			if (kind == null) {
+				return;
+			}
+			if (asleep(body)) {
+				kind = kind.asleep();
+			}
+			// (one on their feet: the weapon's own, with Tools of the Trade)
+			Kind own = kind.sleeper() ? null : StealthMoves.move(player, level.getRandom());
+			begin(level, player, body, own != null ? own : kind);
+			return;
+		}
+		if (quietTakedown(player, body)) {
+			if (finishable(player, body)) {
+				begin(level, player, body, Kind.KO_SMOTHER);
+			} else if (canChoke(player, body)) {
+				begin(level, player, body, Kind.Q_CHOKE);
+			} else {
+				begin(level, player, body, asleep(body) ? Kind.KO_SMOTHER : Kind.KO_CHOKE);
+			}
+			return;
+		}
+		com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
 	}
 
 	/** (0.18.97) {@code body} hasn't noticed {@code player}: not after them, and not hurt by them lately. */
@@ -1976,7 +2120,7 @@ public final class Finishers {
 		TARGETED.put(body.getUUID(), player.getUUID());
 		// both held in till the killing blow: moved off your spot, or thrown off by them, and they're spared
 		// (a sleeper never wakes in time to throw you off)
-		ExecutionLock.lock(player, body, kind.questioning() || kind.sleeper() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
+		ExecutionLock.lock(player, body, kind.questioning() || kind.overBody() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
 		Prompts.begin(player, body, kind);
 		player.stopUsingItem();
 		player.setSprinting(false);
@@ -2119,7 +2263,7 @@ public final class Finishers {
 				}
 				continue;
 			}
-			if (kind == Kind.Q_CHOKE && present) {
+			if ((kind == Kind.Q_CHOKE || kind == Kind.KO_CHOKE) && present) {
 				// (2026-12-13) held from behind, they face the way you do: nobody turns round in a choke hold to look at you
 				faceAway(body, player);
 			}
@@ -2134,7 +2278,11 @@ public final class Finishers {
 			for (int beat : kind.beats) {
 				if (t == beat && present) {
 					// (a death that waits, kind#settle: the blow lands now, and they die once they've slumped or jerked)
-					blow(level, player, body, kind, beat == kind.kill() && !spared && kind.settle() == 0);
+					blow(level, player, body, kind, beat == kind.kill() && !spared && kind.settle() == 0 && !kind.knockout());
+					if (kind.knockout() && beat == kind.kill() && !spared) {
+						// (a takedown's knockout: they go limp, out cold, and sleep it off where they drop)
+						com.jaymospowers.core.wounds.Knockout.chokedOut(level, body, player.position());
+					}
 				}
 			}
 			if (kind.settle() > 0 && t == kind.dies() && present && !spared) {
@@ -2242,6 +2390,9 @@ public final class Finishers {
 				} else if (kind == Kind.S_BLADE || kind == Kind.SL_BLADE) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.3F, pitch * 0.8F);
 					BladeBlood.splash(body, 5.0F);
+				} else if (kind.knockout()) {
+					// (the struggle in the hold: muffled, heard only close by)
+					level.playSound(null, x, y, z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.35F, 0.7F + random.nextFloat() * 0.1F);
 				} else if (kind == Kind.S_BLUNT || kind == Kind.SL_BLUNT) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.35F, pitch * 0.7F);
 					BladeBlood.blunt(body, 4.0F);
@@ -2421,7 +2572,7 @@ public final class Finishers {
 		return switch (kind) {
 			case BOW -> SoundEvents.ARROW_SHOOT;
 			case CROSSBOW -> SoundEvents.CROSSBOW_LOADING_END.value();
-			case FIST, S_SNAP, SL_SNAP, S_CLAWS, S_KNUCKLES, S_BARRED -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+			case FIST, S_SNAP, SL_SNAP, S_CLAWS, S_KNUCKLES, S_BARRED, KO_CHOKE, KO_SMOTHER -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case S_GARROTTE -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
 			case S_BOLT -> SoundEvents.CROSSBOW_LOADING_END.value();
 			case BLUNT, STAFF, SLAM, FLAIL, SMASH, K_BLUNT -> SoundEvents.ARMOR_EQUIP_CHAIN.value();

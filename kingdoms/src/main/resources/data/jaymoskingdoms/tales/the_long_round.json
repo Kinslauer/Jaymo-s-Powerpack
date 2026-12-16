@@ -1,0 +1,243 @@
+{
+  "title": "The Long Round",
+  "arc": "The Black Candle",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:nobody_sent_you",
+      "alive:tam_rudd",
+      "!done:nobody_sent_you:refused",
+      "!done:nobody_sent_you:gone",
+      "since:nobody_sent_you>=6"
+    ],
+    "letter": {
+      "from": "{char:tam_rudd}, by the hand of the miller's girl",
+      "seal": "Sealed with a thumb of candle wax, white",
+      "hand": "Addressed in a child's round hand, the words spelled the way they sound",
+      "days": [2, 4],
+      "lines": [
+        "This is {char:tam_rudd.first} talking and the miller's girl writing it. She says I am to say so.",
+        "The lord has put a post on the far road, over the hill to the next town, and wants a runner on it. Two days out, two days back. Nobody has walked it with a bag in forty years. I said I would.",
+        "I have never been past the milestone. Not once in eleven years. I would sooner not walk it the first time on my own. You know why.",
+        "I start from the ford the morning after you get this. If you are there, you are there."
+      ]
+    }
+  },
+  "cast": {
+    "runner": {
+      "character": "tam_rudd",
+      "body": "villager",
+      "job": "none",
+      "female": false,
+      "at": {"?mark:long_round_out": "post", "?": "ford"}
+    },
+    "cutpurse": {
+      "name": ["Dick Hassop", "Nan Crewe", "Lew Starling"],
+      "body": "fighter",
+      "at": "hollow",
+      "health": 40,
+      "damage": 5,
+      "armor": 4,
+      "hand": "minecraft:iron_sword",
+      "chest": "minecraft:leather_chestplate",
+      "men": 1
+    },
+    "postmaster": {
+      "name": ["Master Gedney", "Mistress Awdry", "Master Pell"],
+      "body": "villager",
+      "job": "librarian",
+      "at": "post"
+    }
+  },
+  "places": {
+    "ford": {
+      "at": "near",
+      "from": "home",
+      "dist": [40, 80],
+      "name": "the ford"
+    },
+    "hollow": {
+      "at": "road",
+      "from": "ford",
+      "dist": [120, 200],
+      "name": "the hollow on the far road"
+    },
+    "post": {
+      "at": "other_town",
+      "from": "hollow",
+      "name": "the new post"
+    }
+  },
+  "first": "to_ford",
+  "steps": {
+    "to_ford": {
+      "do": "go",
+      "to": "ford",
+      "goal": "Meet {char:tam_rudd} at {place:ford}",
+      "clock": {"start": 2},
+      "within": "start",
+      "until": "before he sets off alone",
+      "late": "end:alone",
+      "then": "ford"
+    },
+    "ford": {
+      "do": "talk",
+      "who": "runner",
+      "goal": "Speak with {char:tam_rudd.first} at {place:ford}",
+      "say": [
+        "There. I said to the bag, if they come they come. The bag doesn't answer, but it's been a good listener these eleven years.",
+        "It's the same rules out there as here. You don't read what you carry. You don't ask. You don't wait on the step. Only the road's longer, and I don't know the doors.",
+        "And I'll tell you something I've told nobody. I'm frightened of it. Not of what's on it. Of how far it goes."
+      ],
+      "replies": [
+        {
+          "say": "Then we walk it together.",
+          "i_say": "Then we'll walk it together. Lead on.",
+          "then": "walk",
+          "mark": "long_round_out",
+          "journal": "{char:tam_rudd} has been given the far road over the hill, the first runner on it in forty years. He has never been past the milestone. I said I would walk it with him."
+        },
+        {
+          "say": "You've a bag and two legs. You'll manage.",
+          "i_say": "You've got your bag and your legs. You'll manage fine without me.",
+          "then": "end:alone"
+        }
+      ]
+    },
+    "walk": {
+      "do": "escort",
+      "who": "runner",
+      "to": "hollow",
+      "goal": "Walk the far road with {char:tam_rudd} as far as {place:hollow}",
+      "then": "ambush"
+    },
+    "ambush": {
+      "do": "foe",
+      "who": "cutpurse",
+      "goal": "Deal with {cutpurse} in {place:hollow}",
+      "taunt": "That's a fat bag for a thin man. Set it down and walk on.",
+      "plea": "All right! All right. It's yours. I never touched a seal.",
+      "mercy": "Go on, then. And don't let me see you on this road.",
+      "thanks": "I'll not forget whose road it is.",
+      "slain": "after_dead",
+      "spared": "after_spared"
+    },
+    "after_spared": {
+      "do": "talk",
+      "who": "runner",
+      "goal": "Speak with {char:tam_rudd.first}",
+      "say": [
+        "Good. Good. My hands are going, look. I've never had anybody try for the bag before. On the valley round they know me.",
+        "There's the purse that one dropped. That's not mine and it's not yours. There's a reeve at the post. That's whose it is."
+      ],
+      "replies": [
+        {
+          "say": "We hand it to the reeve.",
+          "i_say": "Right. It goes to the reeve, every coin.",
+          "then": "to_post",
+          "journal": "A cutpurse tried for {char:tam_rudd}'s bag in the hollow. I let them go. {char:tam_rudd.first} wants the purse they dropped handed in at the post, and so do I."
+        },
+        {
+          "say": "Nobody saw it fall. We keep it.",
+          "i_say": "Nobody saw it drop. It's ours now.",
+          "then": "to_post",
+          "against": ["law"],
+          "mark": "long_round_kept_purse",
+          "journal": "A cutpurse tried for {char:tam_rudd}'s bag in the hollow. I let them go, and kept the purse they dropped. {char:tam_rudd.first} would not look at it."
+        }
+      ]
+    },
+    "after_dead": {
+      "do": "talk",
+      "who": "runner",
+      "goal": "Speak with {char:tam_rudd.first}",
+      "say": [
+        "They're dead. On my road. The first time it's been walked in forty years and there's a body in the hollow.",
+        "I'll say it at the post, word for word, the way it happened. That's the only way I know how to say anything."
+      ],
+      "journal": "A cutpurse tried for {char:tam_rudd}'s bag in the hollow, and died of it. {char:tam_rudd.first} will tell it at the post as it happened.",
+      "then": "to_post"
+    },
+    "to_post": {
+      "do": "escort",
+      "who": "runner",
+      "to": "post",
+      "goal": "Bring {char:tam_rudd} on to {place:post}",
+      "then": "postmaster"
+    },
+    "postmaster": {
+      "do": "talk",
+      "who": "postmaster",
+      "goal": "Speak with {postmaster} at {place:post}",
+      "say": [
+        "The valley runner, on my step, on the day. I had a wager with the reeve that you'd never come. He'll be pleased and I'll be poorer.",
+        "Bag in, bag out. There's a whole hill of doors past this town that haven't had a letter they didn't walk for themselves since my mother's day."
+      ],
+      "journal": "{char:tam_rudd} reached the new post on the day, with every seal whole.",
+      "then": "at_post"
+    },
+    "at_post": {
+      "do": "talk",
+      "who": "runner",
+      "goal": "Speak with {char:tam_rudd.first} at {place:post}",
+      "say": [
+        "That's the far road done. I thought there'd be an edge to it. There isn't. There's just more doors.",
+        "Eleven years I've walked a circle. I've only just seen it was one."
+      ],
+      "then": {"?fits:tam_rudd&!mark:long_round_kept_purse": "ask_to_walk", "?": "end:back_to_round"}
+    },
+    "ask_to_walk": {
+      "do": "talk",
+      "who": "runner",
+      "goal": "Hear {char:tam_rudd.first} out",
+      "say": [
+        "I'll say this once, the way I say a letter. The valley can have a new runner. The miller's girl knows every door and she can read besides.",
+        "You go further than any round I know of. You don't read what isn't yours and you don't change a word of what's said. I've watched. If you'll have a man who can't read and won't stop whistling, I'd walk your round instead."
+      ],
+      "replies": [
+        {
+          "say": "Walk with me.",
+          "i_say": "Come on, then. My road could do with a runner.",
+          "then": "end:walks_with_you",
+          "journal": "{char:tam_rudd} gave the valley round to the miller's girl and asked to walk with me instead. I said yes."
+        },
+        {
+          "say": "The valley needs its runner.",
+          "i_say": "The valley needs you more than I do. Go home.",
+          "then": "end:back_to_round"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "walks_with_you": {
+      "karma": {"light": 4},
+      "text": "I walked the far road with {char:tam_rudd} and he did not go back. He walks with me now. He still says every letter over at the door, and he still will not read one.",
+      "joins": {"?fits:tam_rudd": "runner", "?": ""},
+      "reward": {"coins": 6, "reputation": 4},
+      "marks": ["long_round_joined"],
+      "town": [
+        "The miller's girl has the valley bag now. Says she learned every door off {char:tam_rudd.first}, and she whistles it the same.",
+        "{char:tam_rudd} walked off over the hill with that stranger and kept going. Eleven years, and never once past the milestone."
+      ]
+    },
+    "back_to_round": {
+      "karma": {"light": 2},
+      "text": "I walked the far road with {char:tam_rudd} as far as the new post. He went home to the valley round, whistling, with a second round to keep.",
+      "reward": {"coins": 6, "reputation": 3},
+      "marks": ["long_round_walked"],
+      "town": [
+        "{char:tam_rudd} has two rounds now, the valley and the far road. You hear him on the hill before dawn.",
+        "The new post gets its letters on the day. Nobody over the hill can believe it."
+      ]
+    },
+    "alone": {
+      "text": "{char:tam_rudd} walked the far road on his own. He got there. He says it was further than it looked.",
+      "marks": ["long_round_alone"],
+      "town": [
+        "{char:tam_rudd.first} went over the hill on his own with the far road bag. Came back two days late with a cut lip and every seal whole."
+      ]
+    }
+  }
+}

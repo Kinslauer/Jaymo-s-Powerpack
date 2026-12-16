@@ -8377,5 +8377,371 @@
 		"sounds": [
 			"jaymoskingdoms:bomd/brimstone"
 		]
+	},
+	"voice.murmur.charon": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.iapetus": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/iapetus_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/iapetus_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/iapetus_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/iapetus_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.wavenet_d": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.neural2_d": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_d_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_d_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_d_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_d_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.neural2_j": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_j_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_j_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_j_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/neural2_j_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.studio_q": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/studio_q_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/studio_q_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/studio_q_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/studio_q_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.algenib": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.algenib_old": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_old_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_old_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_old_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/algenib_old_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.sadaltager_old": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/sadaltager_old_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/sadaltager_old_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/sadaltager_old_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/sadaltager_old_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.enceladus_old": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/enceladus_old_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/enceladus_old_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/enceladus_old_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/enceladus_old_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.charon_old": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_old_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_old_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_old_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/charon_old_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.wavenet_d_old": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_old_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_old_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_old_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/wavenet_d_old_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.kore": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/kore_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/kore_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/kore_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/kore_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.leda": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/leda_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/leda_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/leda_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/leda_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.despina": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/despina_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/despina_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/despina_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/despina_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.sulafat": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/sulafat_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/sulafat_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/sulafat_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/sulafat_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.gacrux": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/gacrux_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/gacrux_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/gacrux_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/gacrux_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"voice.murmur.vindemiatrix": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/murmur/vindemiatrix_1",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/vindemiatrix_2",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/vindemiatrix_3",
+				"volume": 0.5
+			},
+			{
+				"name": "jaymoskingdoms:voice/murmur/vindemiatrix_4",
+				"volume": 0.5
+			}
+		]
+	},
+	"moonlight_small": {
+		"subtitle": "subtitles.jaymoskingdoms.moonlight_small",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonlight_small"
+		]
 	}
 }

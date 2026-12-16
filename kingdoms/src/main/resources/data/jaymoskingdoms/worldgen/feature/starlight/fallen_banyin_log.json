@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:fallen_tree",
+  "trunk_provider": {
+    "id": "jaymoskingdoms:banyin_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "log_length": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 7,
+    "min_inclusive": 4
+  },
+  "stump_decorators": [
+    {
+      "type": "minecraft:trunk_vine"
+    }
+  ],
+  "log_decorators": [
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": "jaymoskingdoms:fantasy_grass_carpet",
+            "weight": 2
+          },
+          {
+            "data": "jaymoskingdoms:glowing_mushroom",
+            "weight": 2
+          },
+          {
+            "data": "jaymoskingdoms:shining_mushroom",
+            "weight": 1
+          }
+        ]
+      },
+      "directions": [
+        "up"
+      ],
+      "probability": 0.1
+    }
+  ]
+}

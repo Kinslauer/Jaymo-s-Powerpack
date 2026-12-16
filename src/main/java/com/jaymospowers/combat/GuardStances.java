@@ -92,8 +92,10 @@ public final class GuardStances {
 	private record Aimed(int line, long until) {
 	}
 
-	/** The line each mob's coming blow is on, while it lasts. */
-	private static final Map<Mob, Aimed> AIMED = new WeakHashMap<>();
+	/** The line each mob's coming blow is on, while it lasts (a Within training dummy's too, which isn't a mob). */
+	private static final Map<LivingEntity, Aimed> AIMED = new WeakHashMap<>();
+	/** Mobs held to one line for every blow ({@link #hold}): a Kingdoms training partner repeating an attack. */
+	private static final Map<Mob, Integer> HELD = new WeakHashMap<>();
 
 	private GuardStances() {
 	}
@@ -205,11 +207,22 @@ public final class GuardStances {
 			aim(mob, line, mob.level().getGameTime() + PICK_HOLD);
 			return line;
 		}
+		if (by instanceof LivingEntity body && direct == by) {
+			// (a body that isn't a mob, a Within training dummy: the line it showed for its blow)
+			Integer aimed = aimed(body);
+			if (aimed != null) {
+				return aimed;
+			}
+		}
 		return MID;
 	}
 
 	/** A line for {@code mob}'s next blow at {@code target}: the line its stance leaves open, most often. */
 	public static int pick(Mob mob, LivingEntity target) {
+		Integer held = HELD.get(mob);
+		if (held != null) {
+			return held;
+		}
 		if (mob.getMainHandItem().isEmpty() && BodyPlan.of(mob) == BodyPlan.QUADRUPED) {
 			return LOW;
 		}
@@ -239,18 +252,36 @@ public final class GuardStances {
 			|| mob.getAttributes().hasAttribute(Attributes.MAX_HEALTH) && mob.getMaxHealth() >= VETERAN_HEALTH);
 	}
 
+	/**
+	 * Every blow of {@code mob}'s comes on {@code line} till {@link #release}, and it doesn't feint: a training partner
+	 * repeating one attack for you to practise stopping. Public for Kingdoms ({@code TrainingPartners}, by reflection).
+	 */
+	public static void hold(Mob mob, int line) {
+		HELD.put(mob, Mth.clamp(line, LOW, HIGH));
+	}
+
+	/** {@code mob}'s blows pick their lines again ({@link #hold}). Public for Kingdoms. */
+	public static void release(Mob mob) {
+		HELD.remove(mob);
+	}
+
+	/** Whether {@code mob} is held to one line ({@link #hold}). */
+	public static boolean held(Mob mob) {
+		return HELD.containsKey(mob);
+	}
+
 	/** {@code mob}'s coming blow is on {@code line} until {@code until} (game time). */
-	public static void aim(Mob mob, int line, long until) {
+	public static void aim(LivingEntity mob, int line, long until) {
 		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
 	}
 
 	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */
-	public static void landed(Mob mob) {
+	public static void landed(LivingEntity mob) {
 		AIMED.remove(mob);
 	}
 
 	/** The line {@code mob}'s blow is on just now, or null. */
-	public static @Nullable Integer aimed(Mob mob) {
+	public static @Nullable Integer aimed(LivingEntity mob) {
 		Aimed aimed = AIMED.get(mob);
 		if (aimed == null) {
 			return null;

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "###",
+    "#C#",
+    "###"
+  ],
+  "key": {
+    "#": "jaymospowers:moonstone",
+    "C": "minecraft:compass"
+  },
+  "result": {
+    "id": "jaymospowers:moonstone_compass",
+    "count": 1
+  }
+}

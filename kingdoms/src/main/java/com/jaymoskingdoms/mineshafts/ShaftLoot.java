@@ -19,7 +19,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * supply barrels and treasure, and its shared common, uncommon and rare tables): a few of our coins (copper bits, now and
  * then the realm's silver), ore pebbles (Jaymo's Powers' crushed ore, raw ore without it), a smith's tools (Powers'
  * tongs and smithing hammer), a pattern scroll (a Powers blueprint of a common shape) and, rarely, an old relic
- * ({@code Relics}). A treasure chest is likelier to hold the last two.
+ * ({@code Relics}). A treasure chest is likelier to hold the last two. Its own maps to other shafts (Mineshafts
+ * Reimagined 1.2's treasure and miner chests) are taken out of every one of its tables (Andy's pick m2, 2026-12-16); the
+ * Nether shafts' ancient debris stays, a rare find down there (m3).
  */
 public final class ShaftLoot {
 	// ---- tuning ----
@@ -43,7 +45,12 @@ public final class ShaftLoot {
 		}
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			ResourceKey<LootTable> key = table.unwrapKey().orElse(null);
-			if (key == null || !key.identifier().getNamespace().equals(Mineshafts.MOD) || !key.identifier().getPath().contains("mineshaft")) {
+			if (key == null || !key.identifier().getNamespace().equals(Mineshafts.MOD)) {
+				return;
+			}
+			// (Andy's pick m2: no maps from one shaft to the next in its chests; its blank maps go with them)
+			drops.removeIf(stack -> stack.is(Items.FILLED_MAP) || stack.is(Items.MAP));
+			if (!key.identifier().getPath().contains("mineshaft")) {
 				return;
 			}
 			String path = key.identifier().getPath();

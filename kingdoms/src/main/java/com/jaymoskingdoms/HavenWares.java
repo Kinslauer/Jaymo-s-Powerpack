@@ -227,7 +227,7 @@ public final class HavenWares {
 	}
 
 	private static ItemStack tool(ServerLevel level, Item kind, String blood) {
-		ItemStack tool = made(new ItemStack(kind), blood, kind == Items.STONE_AXE ? "stone_axe" : "stone_pick");
+		ItemStack tool = made(Crude.stack(kind), blood, kind == Items.STONE_AXE ? "stone_axe" : "stone_pick");
 		Relics.enchantment(level, Enchantments.EFFICIENCY).ifPresent(h -> tool.enchant(h, TOOL_EFFICIENCY));
 		Relics.enchantment(level, Enchantments.UNBREAKING).ifPresent(h -> tool.enchant(h, TOOL_UNBREAKING));
 		return tool;

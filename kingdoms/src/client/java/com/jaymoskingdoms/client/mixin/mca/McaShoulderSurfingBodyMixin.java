@@ -1,30 +1,22 @@
 package com.jaymoskingdoms.client.mixin.mca;
 
-import net.conczin.mca.client.render.VillagerStateHolder;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.world.entity.EntityTypes;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * (0.7.178) Andy: "the default skins are still being drawn underneath the MCA villager". MCA hides a villager-bodied
- * player's own Minecraft body by having LivingEntityRenderer.getRenderType give no render type. Shoulder Surfing
- * Reloaded gives AvatarRenderer its own getRenderType, which, while it fades the player in front of its camera (close
- * over the shoulder, as Time Flow holds the view), returns a see-through one of the player's Minecraft skin without
- * asking the renderer above it, so that body was drawn under MCA's again and poked out of it. Applied after Shoulder
- * Surfing's (priority), only when its method is there: an MCA body still gives none.
- */
-@Mixin(value = AvatarRenderer.class, priority = 1500)
+/** Suppress the base player pass after camera mods choose their render type, even while MCA data is arriving.
+ * MCA draws the body in layers. Keep those layers and the separate equipment submissions. */
+@Mixin(LivingEntityRenderer.class)
 abstract class McaShoulderSurfingBodyMixin {
-	@Inject(method = "getRenderType(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;ZZZ)Lnet/minecraft/client/renderer/rendertype/RenderType;",
-		at = @At("RETURN"), cancellable = true, require = 0)
-	private void jaymoskingdoms$noBodyUnderMca(LivingEntityRenderState state, boolean bodyVisible, boolean translucent, boolean glowing,
-		CallbackInfoReturnable<RenderType> cir) {
-		if (state instanceof VillagerStateHolder holder && holder.mca$isVillagerRendererActive()) {
-			cir.setReturnValue(null);
-		}
+	@ModifyExpressionValue(
+		method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getRenderType(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;ZZZ)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
+	private @Nullable RenderType jaymoskingdoms$noBodyUnderMca(@Nullable RenderType type, LivingEntityRenderState state) {
+		return state.entityType == EntityTypes.PLAYER ? null : type;
 	}
 }

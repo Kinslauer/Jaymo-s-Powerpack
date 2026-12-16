@@ -691,6 +691,23 @@ public class CorpseEntity extends Entity {
 		return taken;
 	}
 
+	/**
+	 * Jaymo's Kingdoms' guards looking a body over for stolen goods (Andy, 2026-12-16: "finding it on a dead enemy or npc
+	 * absolves you"): takes out of its pockets everything {@code test} likes, any body at all, and gives it back (empty if
+	 * nothing, or while someone has its loot screen open).
+	 */
+	public List<ItemStack> takeWhere(java.util.function.Predicate<ItemStack> test) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || looting != null) {
+			return new ArrayList<>();
+		}
+		List<ItemStack> taken = takeLoot(test);
+		if (!taken.isEmpty()) {
+			rummaged();
+			play(level, SoundEvents.BUNDLE_REMOVE_ONE, 0.7F);
+		}
+		return taken;
+	}
+
 	/** (0.5.9) A body that can be robbed at all: not an animal's, a fish's, a player's or a machine's. */
 	private boolean robbable() {
 		return kind != CorpseKind.ANIMAL && kind != CorpseKind.FISH && kind != CorpseKind.PLAYER && !isPlayerCorpse() && !isMachine() && !isFish();
@@ -3721,6 +3738,15 @@ public class CorpseEntity extends Entity {
 			// (taking a player's things off their body isn't robbing the dead, as it never was)
 			robbed(player);
 		}
+	}
+
+	/** A player put something on it in the loot screen: heard as going in a pocket or on the body (never robbing it). */
+	void lootGiven(boolean gear) {
+		if (level() instanceof ServerLevel level) {
+			rummaged();
+			play(level, gear ? SoundEvents.ARMOR_EQUIP_GENERIC.value() : SoundEvents.BUNDLE_INSERT, 0.9F);
+		}
+		syncTap();
 	}
 
 	/** The last one looking has closed the loot screen: what's left stays on it. */

@@ -1,0 +1,23 @@
+{
+  "members": [
+    "jaymoskingdoms:ogre",
+    "jaymoskingdoms:cave_ogre",
+    "jaymoskingdoms:armoured_ogre",
+    "jaymoskingdoms:fire_ogre",
+    "jaymoskingdoms:bogre",
+    "jaymoskingdoms:ogre_king",
+    "jaymoskingdoms:frost_giant",
+    "jaymoskingdoms:arctic_giant",
+    "jaymoskingdoms:highfield_giant",
+    "jaymoskingdoms:snow_giant",
+    "jaymoskingdoms:rime_giant",
+    "jaymoskingdoms:irradiated_giant",
+    "jaymoskingdoms:magnetic_giant",
+    "jaymoskingdoms:cyclops",
+    "jaymoskingdoms:troll"
+  ],
+  "takes": {
+    "bludgeoning": 0.8,
+    "piercing": 1.15
+  }
+}

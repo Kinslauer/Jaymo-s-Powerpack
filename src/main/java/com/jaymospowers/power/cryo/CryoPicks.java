@@ -354,7 +354,7 @@ public final class CryoPicks {
 			struck.hurtServer(level, shot.owner.damageSources().playerAttack(shot.owner), VOLLEY_DAMAGE * CryoPower.strength(shot.owner));
 			struck.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, VOLLEY_SLOW, 0), shot.owner);
 			CryoFrostbite.bite(struck, shot.owner, 1);
-			Bleeding.open(struck, BodyPart.BODY, false);
+			Bleeding.openStruck(struck, BodyPart.BODY, false);
 		}
 		return true;
 	}

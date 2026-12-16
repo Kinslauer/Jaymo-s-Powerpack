@@ -749,10 +749,16 @@ final class Buildings {
 
 	/**
 	 * A smithy (9 x 7): stone (or plank) walls open to the front, a blast furnace, smithing table, anvil and grindstone,
-	 * a smoking chimney at either end, a flat or a gabled roof.
+	 * a smoking chimney at either end, a flat or a gabled roof. (Andy's smeltery picks w1, p1) Its smeltery stands in a
+	 * lean-to against its right wall, the size of the settlement's ({@link TownSmelteries#draw}), when Powers is in.
 	 */
 	static Blueprint smithy(Kit k) {
-		Sketch s = new Sketch("smithy", 9, 7, 12);
+		TownSmelteries.Size size = k.smeltery;
+		boolean smeltery = TownSmelteries.available();
+		Sketch s = new Sketch("smithy", smeltery ? 9 + size.width() : 9, smeltery ? Math.max(7, size.depth()) : 7, 12);
+		if (smeltery) {
+			TownSmelteries.draw(s, 9, size, k.p, !k.dry, k.salt, false, k.salt);
+		}
 		Palette p = k.p;
 		boolean wooden = k.chance(0.3);
 		boolean flat = k.classic || k.chance(0.4);
@@ -1569,6 +1575,8 @@ final class Buildings {
 		String haven = "";
 		/** the fungal wood (a glow-wood's id) this Sylvan house is built from, or "" for plain timber ({@link GlowWoodHavens}) */
 		String fungus = "";
+		/** (Andy's smeltery pick w3) how big the smithy's smeltery is: by the settlement it's built for ({@link TownSmelteries#size}) */
+		TownSmelteries.Size smeltery = TownSmelteries.Size.TOWN;
 		final int salt;
 		private final List<String> colours;
 		private final RandomSource r;
@@ -1662,11 +1670,14 @@ final class Buildings {
 			boolean village = faction.type() == FactionType.VILLAGE;
 			String colour = faction.styleColor(level.getServer()).getName();
 			if (materials == 0L) {
-				return new Kit(land, village, woodOf(land), colour);
+				Kit plain = new Kit(land, village, woodOf(land), colour);
+				plain.smeltery = TownSmelteries.size(level.getServer(), faction);
+				return plain;
 			}
 			Kit kit = of(level, faction, land, village, colour, materials, details);
 			kit.haven = Havens.of(level.getServer(), faction);
 			kit.fungus = GlowWoodHavens.houseWood(faction, materials);
+			kit.smeltery = TownSmelteries.size(level.getServer(), faction);
 			return kit;
 		}
 

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:voidstone",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:polished_voidstone"
+  }
+}

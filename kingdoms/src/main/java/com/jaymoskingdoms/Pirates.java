@@ -106,8 +106,11 @@ public final class Pirates {
 			base(folk, CAPTAIN_HEALTH, CAPTAIN_DAMAGE, CAPTAIN_SPEED);
 			folk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(CAPTAIN_KNOCKBACK_RESIST);
 			folk.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(2.0);
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+			// (Andy 2026-12-16, j7, w3) a captain's from the catalogue, or now and then a named find he'll tell of
 			folk.setItemSlot(EquipmentSlot.OFFHAND, pistol());
+			if (!Arsenal.giveNamedFind(folk)) {
+				Arsenal.give(folk, Arsenal.Job.PIRATE, Arsenal.Metal.IRON);
+			}
 			// a pirate captain's coat is mailed leather throughout
 			folk.setItemSlot(EquipmentSlot.HEAD, LightLeather.piece(LightLeather.MAILED, EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, BLACK_CLOTH)));
 			folk.setItemSlot(EquipmentSlot.CHEST, LightLeather.piece(LightLeather.MAILED, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, CAPTAIN_COAT)));
@@ -124,8 +127,8 @@ public final class Pirates {
 		Folk.defineRole(new Folk.Role(DECKHAND, "pirate_deckhand", true, false, null, (folk, faction) -> {
 			base(folk, DECKHAND_HEALTH, DECKHAND_DAMAGE, 0.31);
 			RandomSource random = folk.getRandom();
-			Item[] weapons = {Items.IRON_SWORD, Items.IRON_SWORD, Items.STONE_SWORD, Items.IRON_AXE, Items.STONE_AXE};
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapons[random.nextInt(weapons.length)]));
+			// (j7) a boarder's from the catalogue: saber, machete, cleaver, knife, hatchet
+			Arsenal.give(folk, Arsenal.Job.PIRATE, Arsenal.campMetal(folk));
 			// (0.7.267) every sailor carries a flintlock at his side
 			folk.setItemSlot(EquipmentSlot.OFFHAND, pistol());
 			if (random.nextInt(3) > 0) {
@@ -145,7 +148,7 @@ public final class Pirates {
 		}));
 		Folk.defineRole(new Folk.Role(BOMBARDIER, "pirate_bombardier", true, false, null, (folk, faction) -> {
 			base(folk, BOMBARDIER_HEALTH, BOMBARDIER_DAMAGE, 0.3);
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+			Arsenal.give(folk, Arsenal.Job.PIRATE, Arsenal.Metal.IRON);
 			folk.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Dynamite.stick()));
 			folk.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, folk.getRandom().nextBoolean() ? RED_CLOTH : BLACK_CLOTH));
 			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.pirate_bombardier_of", faction.name()));
@@ -157,11 +160,12 @@ public final class Pirates {
 		}));
 		Folk.defineRole(new Folk.Role(SEA_CAPTAIN, "sea_captain", true, false, null, (folk, faction) -> {
 			base(folk, SEA_CAPTAIN_HEALTH, SEA_CAPTAIN_DAMAGE, 0.3);
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
 			folk.setItemSlot(EquipmentSlot.HEAD, LightLeather.piece(LightLeather.MAILED, EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, COAT)));
 			folk.setItemSlot(EquipmentSlot.CHEST, LightLeather.piece(LightLeather.MAILED, EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, COAT)));
 			folk.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, SHIRT));
 			folk.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, BLACK_CLOTH));
+			// (j7) a ship's captain's from the catalogue (a saber and a knife now and then: his off hand is free)
+			Arsenal.give(folk, Arsenal.Job.PIRATE, Arsenal.Metal.IRON);
 			folk.setCustomName(Component.translatable("entity.jaymoskingdoms.sea_captain_of", faction.name()));
 		}));
 	}

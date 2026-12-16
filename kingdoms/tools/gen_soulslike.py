@@ -46,8 +46,10 @@ FIRE = (("holy_moonlight_pillar", "flame_pillar", "flame_pillar"), ("molten_meta
 SKINS = (("remnant_merged", "remnant"), ("dark_sorcerer_merged", "dark_sorcerer"), ("soul_reaper_ghost", "soul_reaper_ghost"))
 # skins laid over one another into one (the old mod drew its armour layers over the body): (their skins, bottom first; ours)
 LAYERED = ((("dark_sorcerer", "forlorn_inner", "forlorn_outer"), "forlorn"),)
-# the moonlight blades' models (both wear the big blade's skin, and have no animations)
-MOONLIGHT = (("moonlight_projectile_big", "moonlight"), ("vertical_moonlight_projectile", "moonlight_wave"))
+# the moonlight blades' models (the big and the upright wear the big blade's skin; none has animations): (theirs, its skin, ours)
+MOONLIGHT = (("moonlight_projectile_big", "moonlight_projectile_big", "moonlight"),
+             ("vertical_moonlight_projectile", "moonlight_projectile_big", "moonlight_wave"),
+             ("moonlight_projectile", "moonlight_projectile", "moonlight_small"))
 # the sunlight blades: (their model, their skin, ours)
 SUNLIGHT = (("moonlight_projectile", "sunlight_projectile_small", "sunlight"), ("moonlight_projectile_big", "sunlight_projectile_big", "sunlight_big"),
             ("vertical_moonlight_projectile", "sunlight_projectile_big", "sunlight_wave"))
@@ -62,7 +64,7 @@ SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "
           ("decaying_king_death", "decaying_king_death"), ("dawnbreaker_sound", "dawnbreaker"), ("demon_idle", "withered_demon_idle"),
           ("demon_walk", "withered_demon_walk"), ("demon_damage", "withered_demon_hurt"), ("demon_death", "withered_demon_death"),
           ("sword_hit_shield", "sword_hit_shield"), ("posture_break", "posture_break"), ("spawn_undead", "nightfall_spawn"),
-          ("moonlight_big", "moonlight_big"), ("night_shade_idle", "frenzied_shade_idle"), ("night_shade_damage", "frenzied_shade_hurt"),
+          ("moonlight_big", "moonlight_big"), ("moonlight_small", "moonlight_small"), ("night_shade_idle", "frenzied_shade_idle"), ("night_shade_damage", "frenzied_shade_hurt"),
           ("night_shade_death", "frenzied_shade_death"), ("death_screams", "returning_knight_idle"), ("knight_hit", "returning_knight_hurt"),
           ("knight_death", "returning_knight_death"), ("knight_swipe", "returning_knight_swipe"), ("shield", "returning_knight_unbreakable"),
           ("nightfall_bonk", "nightfall_bonk"), ("day_stalker_chaos_storm", "day_stalker_chaos_storm"),
@@ -131,9 +133,9 @@ def art(theirs):
     copy(os.path.join(a, "geo", "cannonball.geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", "shadow_orb.geo.json"))
     copy(os.path.join(a, "textures", "entity", "shadow_orb.png"), os.path.join(ASSETS, "textures", "entity", "shadow_orb.png"))
     write(os.path.join(ASSETS, "geckolib", "animations", "entity", "shadow_orb.animation.json"), {"format_version": "1.8.0", "animations": {}})
-    for old, new in MOONLIGHT:
+    for old, skin, new in MOONLIGHT:
         copy(os.path.join(a, "geo", old + ".geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", new + ".geo.json"))
-        copy(os.path.join(a, "textures", "entity", "moonlight_projectile_big.png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
+        copy(os.path.join(a, "textures", "entity", skin + ".png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
         write(os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"), {"format_version": "1.8.0", "animations": {}})
     for old, skin, new in SUNLIGHT:
         copy(os.path.join(a, "geo", old + ".geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", new + ".geo.json"))
@@ -259,18 +261,43 @@ def blocks():
     drops()
 
 
-# bosses whose drops are all Powers' (weapons, Lord Souls, essences): each drops what's in #jaymoskingdoms:boss_drops/<boss>, empty
-# until Powers fills it (the Fallen Icon's: the Moonlight Greatsword, the white Lord Soul, Essence of Luminescence, two Moonstone)
-DROPS = ("fallen_icon",)
+# bosses whose drops are all Powers' (weapons, Sovereign Souls, essences): each drops one of everything in
+# #jaymoskingdoms:boss_drops/<boss>, which Powers fills (Powers' data/jaymoskingdoms/tags/item/boss_drops/; the old mod's
+# BOSS_DROPS: the Fallen Icon's Lunar Greatsword, white Sovereign Soul, Essence of Luminescence and Moonstone, and so on)
+DROPS = ("fallen_icon", "decaying_king", "chaos_monarch", "day_stalker", "old_champion", "night_prowler", "returning_knight",
+         "frenzied_shade")
+# (a Frenzied Shade's four copies drop none of it: FrenziedShade.shouldDropLoot)
 
 
 def drops():
     for boss in DROPS:
         write(os.path.join(DATA, NS, "tags", "item", "boss_drops", boss + ".json"), {"values": []})
+        pool = {"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:boss_drops/%s" % (NS, boss), "expand": False}]}
         write(os.path.join(DATA, NS, "loot_table", "entities", boss + ".json"), {
+            "type": "minecraft:entity", "pools": [pool], "random_sequence": "%s:entities/%s" % (NS, boss)})
+    # monsters that drop a Powers thing now and then when a player kills them (0 or 1, one more a level of looting), as
+    # the old mod's datagen had it: what in #jaymoskingdoms:mob_drops/<monster> (the Remnant's soul ingot, the Withered
+    # Demon's heart)
+    for mob in MOB_CHANCE:
+        write(os.path.join(DATA, NS, "tags", "item", "mob_drops", mob + ".json"), {"values": []})
+        write(os.path.join(DATA, NS, "loot_table", "entities", mob + ".json"), {
             "type": "minecraft:entity",
-            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:boss_drops/%s" % (NS, boss), "expand": False}]}],
-            "random_sequence": "%s:entities/%s" % (NS, boss)})
+            "pools": [{"rolls": 1, "bonus_rolls": 0, "conditions": [{"condition": "minecraft:killed_by_player"}],
+                       "entries": [{"type": "minecraft:tag", "items": "#%s:mob_drops/%s" % (NS, mob), "expand": False, "functions": [
+                           {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}},
+                           {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                            "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}],
+            "random_sequence": "%s:entities/%s" % (NS, mob)})
+    # the moonstone and verglas ores drop Powers' moonstone and verglas (fortune adds more); with Silk Touch, themselves
+    for ore, metal in ORE_METALS.items():
+        write(os.path.join(DATA, NS, "loot_table", "blocks", ore + ".json"), {
+            "type": "minecraft:block",
+            "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "name": "%s:%s" % (NS, ore), "conditions": [{"condition": "minecraft:tool/can_silk_touch"}]},
+                {"type": "minecraft:item", "name": metal, "functions": [
+                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"function": "minecraft:explosion_decay"}]}]}]}],
+            "random_sequence": "%s:blocks/%s" % (NS, ore)})
     # monsters' drops as the old mod's datagen made them, what's Powers' (the Rime Giant's soul ingots) in
     # #jaymoskingdoms:mob_drops/<monster>, empty until Powers fills it
     for mob, pools in MOB_LOOT.items():
@@ -298,6 +325,11 @@ def drops():
 # monsters' own drops (item, least, most rolls), and the monsters with Powers' drops too (the Rime Giant's 1 to 3 soul ingots)
 MOB_LOOT = {"rime_giant": [("minecraft:ice", 1, 4)], "rime_spectre": [("minecraft:blue_ice", 1, 4)]}
 MOB_POWERS = ("rime_giant",)
+# monsters with a Powers drop now and then (see drops())
+MOB_CHANCE = ("remnant", "withered_demon")
+# the ores and the Powers metal each drops
+ORE_METALS = {"moonstone_ore": "jaymospowers:moonstone", "deepslate_moonstone_ore": "jaymospowers:moonstone",
+              "verglas_ore": "jaymospowers:verglas", "deepslate_verglas_ore": "jaymospowers:verglas"}
 
 
 def entry(name, weight, least=None, most=None, enchant=False):

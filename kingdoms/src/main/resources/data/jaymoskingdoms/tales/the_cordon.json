@@ -864,7 +864,7 @@
       "who": "sister",
       "say": [
         "Oh. Oh, it burns. It's like swallowing a coal.",
-        "Look at that. Look at my hand. It's going. You can see it going.",
+        "Look at my hand. {shake}The grey's fading. Look!{/shake} I can see the pink coming back.",
         "Tell them at home the cow was worth it. Now go and look {healer} in the eye for me, because I can't."
       ],
       "then": "healer_plan"

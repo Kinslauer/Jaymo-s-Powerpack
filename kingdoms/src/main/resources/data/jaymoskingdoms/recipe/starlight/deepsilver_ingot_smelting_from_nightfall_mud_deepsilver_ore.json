@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:nightfall_mud_deepsilver_ore",
+  "experience": 1.0,
+  "cookingtime": 200,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:deepsilver_ingot"
+  }
+}

@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
  * What a body has on it, as the loot screen ({@link CorpseLootMenu}) sees it, on the server: its gear (worn and held,
  * {@link #GEAR} slots, written back onto the body on every change so it's drawn without what's been taken) and its
  * pockets (the first {@link #POCKETS} stacks of its loot, read from the body's own list, so two people looking at once
- * see the same thing and nothing is taken twice). Only taken from, never put into. One per body while anyone's looking.
+ * see the same thing and nothing is taken twice). One per body while anyone's looking.
  * <p>
  * A player's body carries everything they had ({@link CorpseEntity#inventory}, laid out as their own inventory): its
  * armour and off hand in the gear slots, the rest in {@link #PLAYER_POCKETS} pockets (main inventory, then the hotbar),
@@ -20,6 +20,11 @@ import net.minecraft.world.item.ItemStack;
  * body's look like its gear, so a take is written back at once: it is drawn without it, and nothing is taken twice.
  * After the harness come the pieces of the Frostborn's work or a smith's limbs it wore ({@link CorpseFitted}: a scouter, a
  * made arm), one slot each; one taken is marked on the look the same way.
+ * <p>
+ * Andy (2026-12-16): "you should be able to put items back into corpse inventories". Anything goes in a pocket (a
+ * player's body: its inventory grid), armour back on in its own slot (drawn on the body, as taking it off is), anything
+ * in a mob's hands or a player's off hand, and a harness piece in its own place ({@link CorpseHarness#fits}). What a
+ * player's body was left wearing by other mods, and the Frostborn's fitted pieces, stay take only ({@link #canPlaceItem}).
  */
 final class CorpseLoot implements Container {
 	static final int GEAR = 7, POCKETS = 12, PLAYER_POCKETS = 36, SIZE = GEAR + PLAYER_POCKETS + CorpseEntity.EXTRA_SLOTS;
@@ -131,8 +136,14 @@ final class CorpseLoot implements Container {
 		} else {
 			List<ItemStack> pockets = corpse.pockets();
 			int i = slot - GEAR;
-			if (i < pockets.size() && i < POCKETS) {
-				pockets.set(i, stack);
+			if (i < POCKETS) {
+				// (a pocket past the last one filled: the list grows to it; the empty ones are dropped when the screen closes)
+				while (pockets.size() <= i && !stack.isEmpty()) {
+					pockets.add(ItemStack.EMPTY);
+				}
+				if (i < pockets.size()) {
+					pockets.set(i, stack);
+				}
 			}
 		}
 		setChanged();
@@ -184,9 +195,40 @@ final class CorpseLoot implements Container {
 			&& player.distanceToSqr(corpse) <= REACH * REACH;
 	}
 
+	/** The armour slot each gear slot is, in {@link CorpseEntity#GEAR} order (null: a hand, which takes anything). */
+	private static final net.minecraft.world.entity.@org.jspecify.annotations.Nullable EquipmentSlot[] GEAR_WORN = {
+		net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS,
+		net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.BODY, null, null};
+
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return false;
+		return takes(corpse.isPlayerCorpse(), harness.length, slot, stack);
+	}
+
+	/**
+	 * Whether a body takes {@code stack} in {@code slot} (both sides: the screen asks it of what it was told): a player's
+	 * body ({@code player}) or a mob's with {@code harnessPlaces} places of harness.
+	 */
+	static boolean takes(boolean player, int harnessPlaces, int slot, ItemStack stack) {
+		if (slot < 0 || slot >= SIZE || stack.isEmpty()) {
+			return false;
+		}
+		if (slot < GEAR) {
+			net.minecraft.world.entity.EquipmentSlot worn = GEAR_WORN[slot];
+			if (worn == null) {
+				// a hand (a player's main hand is its hotbar row, so not shown)
+				return true;
+			}
+			net.minecraft.world.item.equipment.Equippable equippable = stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+			return equippable != null && equippable.slot() == worn;
+		}
+		if (slot < HARNESS) {
+			// a pocket (a mob's body has only the first few)
+			return player || slot - GEAR < POCKETS;
+		}
+		// a mob's harness, in its own place; not the fitted pieces, nor what other mods left on a player's body
+		int i = slot - HARNESS;
+		return !player && i < harnessPlaces && CorpseHarness.fits(i, stack);
 	}
 
 	@Override

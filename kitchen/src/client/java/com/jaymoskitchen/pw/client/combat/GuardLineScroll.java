@@ -14,11 +14,22 @@ import net.minecraft.sounds.SoundEvents;
  * hand that guards (or a power's own guard on the key: the Z Fighter's arms, the Darktide guard, Time Flow's counter, the
  * web shield; Andy, 2026-12-01: "they should too"), a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
  * stance's then, not the hotbar's or the lock-on's. Without the key the wheel works as it always has. The stance shows
- * over the hotbar as it changes, and on the guard itself.
+ * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
+ * second on that line first ({@link #FORM_AFTER_TICKS}).
  */
 public final class GuardLineScroll {
 	/** The wheel turned so far toward the next notch (a trackpad scrolls in small bits). */
 	private static double wheel;
+	/**
+	 * Andy (2026-12-15): "there should be a buffer like the prone drop, so players arent always entering long and hanging
+	 * guard". Ticks on the low line before a notch down takes the guard into the long guard, and on the high line before a
+	 * notch up takes it into the hanging guard (as the knee holds a second before prone, {@code StanceScroll}); notches
+	 * sooner are dropped, so a fast scroll stops on the line.
+	 */
+	static final int FORM_AFTER_TICKS = 20;
+	/** The stance last stepped to here, and the game time it was stepped to ({@link Long#MIN_VALUE}: long enough ago). */
+	private static int onStance = GuardStances.MID;
+	private static long onSince = Long.MIN_VALUE;
 
 	private GuardLineScroll() {
 	}
@@ -41,7 +52,20 @@ public final class GuardLineScroll {
 		// (Hellish Quart picks) past the low line the long guard, past the high line the hanging guard, if the weapon holds them
 		int from = GuardStances.form(player);
 		int to = GuardStances.stepped(player, from, step);
+		long now = player.level().getGameTime();
+		if (from != onStance) {
+			// (put there some other way, or before this session: it has had its time)
+			onStance = from;
+			onSince = Long.MIN_VALUE;
+		}
+		if ((to == GuardStances.LONG || to == GuardStances.HANGING) && onSince != Long.MIN_VALUE && now >= onSince
+			&& now - onSince < FORM_AFTER_TICKS) {
+			// (not on the low or high line long enough yet: the notch is dropped)
+			to = from;
+		}
 		if (to != from) {
+			onStance = to;
+			onSince = now;
 			// told the server, and set here at once so the guard and the swings follow without waiting for the sync
 			ClientPlayNetworking.send(new GuardStances.Step(to));
 			GuardStances.set(player, to);

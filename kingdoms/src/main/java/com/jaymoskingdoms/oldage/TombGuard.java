@@ -98,11 +98,20 @@ public class TombGuard extends Monster {
 		this.setHomeTo(at, TERRITORY);
 		this.setPersistenceRequired();
 		if (people == People.PILLARED) {
-			this.setItemSlot(EquipmentSlot.MAINHAND, OldRuler.arm(second ? "bronze_leaf_spear" : "bronze_legion_sword", Items.IRON_SWORD));
+			// (Andy 2026-12-16, j13) the second guard's leaf spear; the first a legion sword, a bronze longsword or a bronze claymore
+			// (two hands on that: no shield), by who they are
+			net.minecraft.world.item.ItemStack blade = net.minecraft.world.item.ItemStack.EMPTY;
+			if (!second) {
+				com.jaymoskingdoms.Arsenal.Arm[] bronze = {com.jaymoskingdoms.Arsenal.Arm.LEGION_SWORD, com.jaymoskingdoms.Arsenal.Arm.LONGSWORD,
+					com.jaymoskingdoms.Arsenal.Arm.CLAYMORE};
+				blade = com.jaymoskingdoms.Arsenal.stack(bronze[Math.floorMod(this.getUUID().hashCode(), bronze.length)], com.jaymoskingdoms.Arsenal.Metal.BRONZE);
+			}
+			this.setItemSlot(EquipmentSlot.MAINHAND, blade.isEmpty() ? OldRuler.arm(second ? "bronze_leaf_spear" : "bronze_legion_sword", Items.IRON_SWORD) : blade);
 			net.minecraft.world.item.ItemStack bronzeShield = rallied
 				? OldAge.paintedBronzeShield(this.registryAccess(), "legion_chevron", net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW)
 				: OldAge.randomPillaredShield(this.registryAccess(), this.getRandom());
-			this.setItemSlot(EquipmentSlot.OFFHAND, bronzeShield.isEmpty() ? OldRuler.arm(second ? people.shield2 : people.shield, Items.SHIELD) : bronzeShield);
+			this.setItemSlot(EquipmentSlot.OFFHAND, com.jaymoskingdoms.Arsenal.twoHanded(this.getMainHandItem()) ? net.minecraft.world.item.ItemStack.EMPTY
+				: bronzeShield.isEmpty() ? OldRuler.arm(second ? people.shield2 : people.shield, Items.SHIELD) : bronzeShield);
 			OldRuler.dress(this, rallied ? "heavy_bronze" : "crested_bronze", ARMS_DROP);
 		} else {
 			String weapon = second ? people.weapon2 : people.weapon, shield = second ? people.shield2 : people.shield;

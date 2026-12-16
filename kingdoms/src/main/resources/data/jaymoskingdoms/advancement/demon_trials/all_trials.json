@@ -1,0 +1,28 @@
+{
+  "parent": "jaymoskingdoms:demon_trials/first_trial",
+  "display": {
+    "icon": {
+      "id": "jaymoskingdoms:crimson_obsidian"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.demon_trials.all_trials.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.demon_trials.all_trials.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

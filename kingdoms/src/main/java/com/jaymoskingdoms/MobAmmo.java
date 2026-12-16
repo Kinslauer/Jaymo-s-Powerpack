@@ -410,14 +410,14 @@ public final class MobAmmo {
 	}
 
 	/**
-	 * Whether a stack is {@code kind}: arrows are any arrow, javelins any javelin, trident or rock; shot and balls are
+	 * Whether a stack is {@code kind}: arrows are any arrow, javelins any javelin, trident, rock or thrown weapon (Arsenal#thrown); shot and balls are
 	 * gunpowder ({@link #perItem}).
 	 */
 	static boolean is(ItemStack stack, Kind kind) {
 		return switch (kind) {
 			case ARROWS -> stack.is(ItemTags.ARROWS);
 			case JAVELINS -> stack.is(Items.TRIDENT) || stack.is(Items.COBBLESTONE)
-				|| BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("javelin");
+				|| BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("javelin") || Arsenal.thrownWeapon(stack);
 			case BOOMERANGS -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("boomerang");
 			case POTIONS -> stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
 			case ROCKS -> stack.is(Items.COBBLESTONE) || stack.is(Items.MOSSY_COBBLESTONE) || stack.is(Items.COBBLED_DEEPSLATE)

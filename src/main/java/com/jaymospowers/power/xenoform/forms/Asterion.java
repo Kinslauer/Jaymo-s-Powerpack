@@ -438,7 +438,7 @@ public final class Asterion extends XenoForm {
 			carried.hurtServer(level, player.damageSources().playerAttack(player), RUN_THROUGH_DAMAGE + IMPACT_RAMP * s.blocks);
 			if (carried.isAlive()) {
 				Wounds.hurtPart(carried, BodyPart.BODY, RUN_THROUGH_TORSO, player);
-				Bleeding.open(carried, BodyPart.BODY, true);
+				Bleeding.openStruck(carried, BodyPart.BODY, true);
 				DarktideStatus.stun(carried, RUN_THROUGH_STUN);
 			}
 			carried.setDeltaMovement(Vec3.ZERO);
@@ -639,7 +639,7 @@ public final class Asterion extends XenoForm {
 		}
 		ServerLevel level = player.level();
 		target.hurtServer(level, player.damageSources().playerAttack(player), GORE_DAMAGE);
-		Bleeding.open(target, BodyPart.BODY, true);
+		Bleeding.openStruck(target, BodyPart.BODY, true);
 		Vec3 away = target.position().subtract(player.position()).horizontal();
 		away = away.lengthSqr() < 1.0E-4 ? player.getLookAngle().horizontal() : away.normalize();
 		fling(target, away.scale(GORE_OUT).add(0.0, GORE_UP, 0.0));

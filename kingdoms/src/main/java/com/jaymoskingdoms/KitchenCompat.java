@@ -189,6 +189,26 @@ public final class KitchenCompat {
 		}
 	}
 
+	/**
+	 * Andy (2026-12-16): "you should be able to put items back into corpse inventories". Kitchen's {@code CorpseHarness.setFits}:
+	 * a body's harness takes a piece back only in its own place ({@link Harness#slotOf}; a body's places are in
+	 * {@link Harness.Slot} order). Without that Kitchen, nothing.
+	 */
+	static void registerCorpseHarness() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return;
+		}
+		try {
+			java.util.function.BiPredicate<Integer, net.minecraft.world.item.ItemStack> fits = (place, stack) -> {
+				Harness.Slot slot = Harness.slotOf(stack);
+				return slot != null && slot.ordinal() == place;
+			};
+			Class.forName("com.jaymoskitchen.corpse.CorpseHarness").getMethod("setFits", java.util.function.BiPredicate.class).invoke(null, fits);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for harness to go back on bodies (needs CorpseHarness.setFits): {}", e.toString());
+		}
+	}
+
 	/** (0.7.353) Might points to a point of hauling brawn. */
 	static final int MIGHT_PER_BRAWN = 3;
 
@@ -391,6 +411,17 @@ public final class KitchenCompat {
 			addWorn.invoke(null, false, (java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player>) HarnessWarmth::cool);
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for harness warmth: {}", e.toString());
+		}
+		// (Andy's armour-warmth picks) which part of the body each harness place covers and its layer, for steel's bite in the
+		// cold and the air trapped between layers; plate lined with fur or quilting doesn't bite
+		try {
+			Class<?> kinds = Class.forName("com.jaymoskitchen.climate.ArmourKinds");
+			kinds.getMethod("addLayers", java.util.function.Function.class)
+				.invoke(null, (java.util.function.Function<net.minecraft.world.entity.player.Player, java.util.List<Object[]>>) HarnessWarmth::layers);
+			kinds.getMethod("addKindOf", java.util.function.Function.class)
+				.invoke(null, (java.util.function.Function<net.minecraft.world.item.ItemStack, String>) HarnessWarmth::kindOf);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for what armour is made of: {}", e.toString());
 		}
 		// a rickshaw's hood and a carriage's roof keep the sun off the rider; a wind dragon is no warm-blooded mount
 		try {
@@ -992,6 +1023,29 @@ public final class KitchenCompat {
 	@SuppressWarnings("unchecked")
 	static java.util.List<net.minecraft.world.item.ItemStack> robBy(Entity corpse, Entity robber) {
 		return call(ROB_BY, corpse, robber) instanceof java.util.List<?> list ? (java.util.List<net.minecraft.world.item.ItemStack>)list : java.util.List.of();
+	}
+
+	/** Kitchen's {@code CorpseEntity.takeWhere}, looked up the first time a guard looks a body over (null with an older Kitchen). */
+	private static @Nullable Method takeWhere;
+	private static boolean takeWhereLooked;
+
+	/**
+	 * (Andy's guard-search picks b1, b2) A guard looks {@code corpse} over: everything in its pockets {@code test} likes is
+	 * taken out and given back (empty if nothing, someone has its loot screen open, or Kitchen is too old).
+	 */
+	@SuppressWarnings("unchecked")
+	static java.util.List<net.minecraft.world.item.ItemStack> takeWhere(Entity corpse, java.util.function.Predicate<net.minecraft.world.item.ItemStack> test) {
+		if (!takeWhereLooked) {
+			takeWhereLooked = true;
+			if (CORPSE != null) {
+				try {
+					takeWhere = CORPSE.getMethod("takeWhere", java.util.function.Predicate.class);
+				} catch (ReflectiveOperationException e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for guards to look bodies over for stolen goods: {}", e.toString());
+				}
+			}
+		}
+		return call(takeWhere, corpse, test) instanceof java.util.List<?> list ? (java.util.List<net.minecraft.world.item.ItemStack>)list : java.util.List.of();
 	}
 
 	/** (0.7.132) The dead mob's saved data (a fresh copy), or null. */

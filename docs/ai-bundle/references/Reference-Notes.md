@@ -476,3 +476,7 @@ All Otectus unless noted; none have a Fabric 26.3 build, so ideas only. Checklis
 - Raiiiden (Zarra Studios). All rights reserved ("code requestable"): ship unchanged, never copy. Fabric 26.3 file 9305152 (0.1.5).
 - Needs Zarith (1720181, Fabric 26.3 file 9284445, Jolt via jolt-jni natives). Jolt rigid-body trees: tip, roll, snap, float, walkable.
 - Fells on PlayerBlockBreakEvents.BEFORE (default phase); public FellingHandler.fellFrom(ServerLevel, BlockPos, Player, Vec3). Kingdoms FelledCompat calls it (PR #1071).
+
+## Hundred Years Warfare (CurseForge / Modrinth `hundred-years-warfare`), checked 2026-12-16
+- By ydmsama. All Rights Reserved (no public source; Fabric/Forge/NeoForge 1.20.1 & 1.21.1, 0.8.1r-fix1). Never copy code or art.
+- Ideas taken for Kingdoms: ground-level settlement discipline with ravine/chasm/walkable-approach rejection (only cellars and mineshafts go deep: `Planner`, `Mines`), autonomous vs manual formation tactics (flank square, archer kiting, ranged shield wall, cavalry cohesion, anchor markers: `Formations`, `FollowersScreen`), and kinetic cannonball wall penetration with bilateral entry/exit tumbling debris scatter (`Bombardment.breach`, `Cannonball`, `ShipShot`).

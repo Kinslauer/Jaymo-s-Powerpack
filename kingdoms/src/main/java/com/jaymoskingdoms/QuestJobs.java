@@ -716,6 +716,10 @@ public final class QuestJobs {
 		}
 		int stars = stars(player, q);
 		List<Mob> alive = foes(level, at, q.id());
+		if (o.other().isPresent() && level.getEntity(o.other().get()) instanceof LivingEntity asker) {
+			// (Andy's pick d5) the one who asked hangs back and hides while the waves come
+			AskerShelter.keep(level, asker, at, alive);
+		}
 		int wave = WAVES.getOrDefault(q.id(), -(tick - WAVE_REST));
 		if (wave < 0) {
 			// between waves (or picked up again after a restart): the next comes once the last are dead and the rest is over

@@ -1,0 +1,203 @@
+{
+  "title": "The Grey Hen's Last Run",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_name_she_left",
+      "alive:wren",
+      "!done:the_name_she_left:refused",
+      "!done:the_name_she_left:unseen",
+      "since:the_name_she_left>=6"
+    ],
+    "letter": {
+      "from": "{char:wren}, of the Grey Hen",
+      "seal": "Sealed with a smear of tar, smelling of the quay",
+      "hand": "Addressed in a small, upright hand that was taught well",
+      "days": [3, 6],
+      "lines": [
+        "The Grey Hen is to be broken up for her timber. Our master owes a man in the town a debt he can't pay, and the man would rather have the boat than the money.",
+        "She has one run left in her, the salt run up the coast, and if she makes it the debt is paid and she's ours again. The man knows it. He has hired hands to see she never casts off.",
+        "I am the only one aboard who'll stand on the quay and say no to them. I would be glad not to stand there alone.",
+        "Come to the quay. Ask for me by the name I gave you."
+      ]
+    }
+  },
+  "cast": {
+    "wren": {
+      "character": "wren",
+      "body": "villager",
+      "job": "fisherman",
+      "female": true,
+      "at": "quay"
+    },
+    "creditor": {
+      "name": ["Ansel Brake", "Hester Vane", "Giles Morrant"],
+      "body": "fighter",
+      "at": "quay",
+      "health": 50,
+      "damage": 6,
+      "armor": 6,
+      "hand": "minecraft:iron_sword",
+      "chest": "minecraft:chainmail_chestplate",
+      "men": 2
+    },
+    "master": {
+      "name": ["Old Haskett", "Old Mab Tull", "Old Jory Penn"],
+      "body": "villager",
+      "job": "fisherman",
+      "at": "quay"
+    }
+  },
+  "places": {
+    "quay": {
+      "at": "other_town",
+      "name": "the quay"
+    }
+  },
+  "first": "to_quay",
+  "steps": {
+    "to_quay": {
+      "do": "go",
+      "to": "quay",
+      "goal": "Go down to {place:quay}",
+      "clock": {"tide": 3},
+      "within": "tide",
+      "until": "before the tide she needs",
+      "late": "end:broken_up",
+      "then": "wren"
+    },
+    "wren": {
+      "do": "talk",
+      "who": "wren",
+      "within": "tide",
+      "until": "before the tide she needs",
+      "late": "end:broken_up",
+      "say": [
+        "You came. I told the master you would. He said nobody comes twice for a girl who ran off her own wedding.",
+        "{creditor} is on the quay with two hands, and they mean to stand at the mooring till the tide's gone. If she misses it, she's firewood by Friday.",
+        "I'll not have anyone killed over a boat. But I'll not let them have her either."
+      ],
+      "replies": [
+        {
+          "say": "Then I'll stand with you.",
+          "i_say": "Then I'll stand on the quay with you.",
+          "then": "creditor",
+          "journal": "The Grey Hen has one run left to pay her master's debt, and {creditor} has hired hands to keep her tied up till the tide's gone. {char:wren} asked me to stand with her on the quay."
+        },
+        {
+          "say": "Let her go. She's only a boat.",
+          "i_say": "Let them have her. She's only a boat.",
+          "then": "end:broken_up"
+        }
+      ]
+    },
+    "creditor": {
+      "do": "foe",
+      "who": "creditor",
+      "goal": "Clear {creditor} and their hands off the mooring",
+      "within": "tide",
+      "until": "before the tide she needs",
+      "late": "end:broken_up",
+      "taunt": "The Hen's mine at the turn of the tide. Stand off, or go in the water.",
+      "plea": "Stop! Stop. Take your tide. I'll sign the debt off. Only stop.",
+      "mercy": "Sign it, then. Now, where everyone can see.",
+      "thanks": "You'll have my name on the paper. Don't come back to this town expecting anything else of mine.",
+      "slain": "after_dead",
+      "spared": "after_spared"
+    },
+    "after_spared": {
+      "do": "talk",
+      "who": "wren",
+      "goal": "Speak with {char:wren}",
+      "say": [
+        "Signed. On the bollard, with the whole quay watching. The debt's off and nobody's in the water. That is the best day's work I've seen on this coast.",
+        "Cast off! Mind the bow line. We've a tide to catch."
+      ],
+      "journal": "{creditor} yielded on the quay and signed the debt off against the Grey Hen. Nobody died. She caught her tide.",
+      "then": "after"
+    },
+    "after_dead": {
+      "do": "talk",
+      "who": "wren",
+      "goal": "Speak with {char:wren}",
+      "say": [
+        "They're dead. For a boat. I asked you. I said I'd not have anyone killed for her.",
+        "She'll make her tide. I'll sail her. I'll not thank you for it."
+      ],
+      "journal": "{creditor} died on the quay. The Grey Hen caught her tide. {char:wren} would not thank me.",
+      "then": "end:sailed_sour"
+    },
+    "after": {
+      "do": "talk",
+      "who": "master",
+      "goal": "Speak with the Hen's master, {master}",
+      "say": [
+        "Forty years I've had her, and I've never once been so near to losing her as this morning. She'll pay her way now, and then some.",
+        "And that one. I said nobody comes twice. I was wrong. I'm often wrong. Ask her."
+      ],
+      "then": {"?fits:wren": "ask_to_sail", "?": "end:sailed"}
+    },
+    "ask_to_sail": {
+      "do": "talk",
+      "who": "wren",
+      "goal": "Hear {char:wren} out",
+      "say": [
+        "The Hen's safe. The master has his nephew for a mate, and a cook who can tie a knot. She doesn't need me the way she did.",
+        "I ran from one road because somebody else chose it. I'd choose this one. Yours. If you'll have somebody who'd sooner not see anyone killed, and who'll tell you so to your face."
+      ],
+      "replies": [
+        {
+          "say": "Come with me.",
+          "i_say": "Come with me. I'd be glad of you.",
+          "then": "end:goes_with_you",
+          "journal": "{char:wren} left the Grey Hen in her master's hands and chose to walk my road. I said yes."
+        },
+        {
+          "say": "The sea suits you.",
+          "i_say": "Stay with the Hen. The sea suits you.",
+          "then": "end:sailed"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "goes_with_you": {
+      "karma": {"light": 4},
+      "text": "I stood on the quay with {char:wren} and nobody died, and the Grey Hen caught her tide. Then {char:wren} chose my road. She walks with me now.",
+      "joins": {"?fits:wren": "wren", "?": ""},
+      "reward": {"coins": 6, "items": ["minecraft:cod*6"], "reputation": 4},
+      "marks": ["hen_sailed", "hen_joined"],
+      "town": [
+        "The Grey Hen made her salt run and paid her debt. And that girl off her, {char:wren}, went ashore with the stranger and stayed ashore.",
+        "{creditor} signed the Hen's debt off on the bollard in front of everybody. Nobody died. You don't see that often on this quay."
+      ]
+    },
+    "sailed": {
+      "karma": {"light": 3},
+      "text": "I stood on the quay with {char:wren} and nobody died, and the Grey Hen caught her tide. She sails the coast still.",
+      "reward": {"coins": 6, "items": ["minecraft:cod*6"], "reputation": 3},
+      "marks": ["hen_sailed"],
+      "town": [
+        "The Grey Hen made her salt run and paid her debt. {char:wren}'s still aboard her, by all accounts. Sings in the rigging."
+      ]
+    },
+    "sailed_sour": {
+      "karma": {"blood": 4},
+      "text": "The Grey Hen caught her tide over {creditor}'s body. {char:wren} sails her, and would not thank me.",
+      "reward": {"coins": 3},
+      "marks": ["hen_sailed_sour"],
+      "town": [
+        "A man died on the quay over the Grey Hen. She sailed on the tide all the same. The girl aboard her won't speak of it."
+      ]
+    },
+    "broken_up": {
+      "text": "The Grey Hen missed her tide and went to the breakers for her timber. {char:wren} went ashore with nothing.",
+      "failed": true,
+      "marks": ["hen_broken"],
+      "town": [
+        "They broke the Grey Hen up for firewood. Forty years on this coast. Her girl stood on the quay and watched every plank of it."
+      ]
+    }
+  }
+}

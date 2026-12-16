@@ -29,7 +29,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * so the string loops; held blows throw the foe instead ({@code ComboClashCompat#landed});
  * a dash ends a swing under way and clears the wait before the next blow, and its cooldown is ours
  * ({@link ComboClashCompat#beforeDash}, {@link ComboClashCompat#dashCooldown}, {@link ComboClashCompat#afterDash}); and a
- * blow one of our move sets throws plays our move, not its motion ({@link ComboClashCompat#ownSwing}).
+ * blow one of our move sets throws plays our move, not its motion ({@link ComboClashCompat#ownSwing}). With Reason's own
+ * engine running the strings ({@code combat.strings.StringEngine}) it starts and lands no blow of a player's string:
+ * the start hooks here then go unused, and its landing stands aside ({@code jaymospowers$heldLands}).
  * Combo Clash is "Combo Clash" by HanHoYoung, shipped unmodified; nothing of it is copied. Without it this applies to nothing.
  */
 @Pseudo
@@ -117,16 +119,26 @@ abstract class CombatManagerMixin {
 		return null;
 	}
 
-	/** A held blow or a lunge of ours goes through blocks as it lands ({@link ComboClashCompat#beforeHit})... */
-	@Inject(method = M1_HIT, at = @At("HEAD"))
+	/**
+	 * Its landing of a string's blow stands aside while Reason's own engine throws the strings
+	 * ({@code combat.strings.StringEngine}, which lands its blows itself). Otherwise a held blow or a lunge of ours goes
+	 * through blocks as it lands ({@link ComboClashCompat#beforeHit})...
+	 */
+	@Inject(method = M1_HIT, at = @At("HEAD"), cancellable = true)
 	private static void jaymospowers$heldLands(ServerPlayer player, @Coerce Object state, CallbackInfo ci) {
+		if (com.jaymospowers.combat.strings.StringEngine.on()) {
+			ci.cancel();
+			return;
+		}
 		ComboClashCompat.beforeHit(player);
 	}
 
 	/** ...and the blocks go back up after. */
 	@Inject(method = M1_HIT, at = @At("RETURN"))
 	private static void jaymospowers$heldLanded(ServerPlayer player, @Coerce Object state, CallbackInfo ci) {
-		ComboClashCompat.afterHit(player);
+		if (!com.jaymospowers.combat.strings.StringEngine.on()) {
+			ComboClashCompat.afterHit(player);
+		}
 	}
 
 	private static final String HIT = "hit(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/LivingEntity;Lcom/comboclash/combat/HitSpec;Lnet/minecraft/world/phys/Vec3;)Z";

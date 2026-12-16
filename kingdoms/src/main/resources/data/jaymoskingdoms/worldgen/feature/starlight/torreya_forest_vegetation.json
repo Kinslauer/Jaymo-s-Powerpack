@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:withered_starlight_flower",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:mauve_fern",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:amaramber_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:amaramber_grass_bush",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:gloomcandle_root",
+        "weight": 1
+      }
+    ]
+  }
+}

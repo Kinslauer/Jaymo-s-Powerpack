@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/polished_grimstone_tiles",
+    "side": "jaymoskingdoms:block/starlight/polished_grimstone_tiles",
+    "top": "jaymoskingdoms:block/starlight/polished_grimstone_tiles"
+  }
+}

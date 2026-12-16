@@ -165,7 +165,9 @@ final class HeldBack {
 		if (f == null) {
 			return false;
 		}
-		return Theft.outlaw(player, f.id()) || Reputation.get(player, f.id()) <= Reputation.HOSTILE || Wars.enemy(player, f);
+		// (banished from it and back: StolenGoods, Banishments)
+		return Theft.outlaw(player, f.id()) || Reputation.get(player, f.id()) <= Reputation.HOSTILE || Wars.enemy(player, f)
+			|| Banishments.banished(player, f.id());
 	}
 
 	// ---- taken in ----------------------------------------------------------------------------------------------------
@@ -305,6 +307,8 @@ final class HeldBack {
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 1.0F, 0.7F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.held_back.jailed", f.name(), JAIL_TICKS / 1200L)
 			.withStyle(ChatFormatting.GOLD));
+		// (Andy's pick p1: every time you're taken in, your pack is gone through for stolen goods, which can make it longer)
+		StolenGoods.takenIn(level, player, f, guard);
 		return cell;
 	}
 

@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/starlight/cross_crop",
+  "textures": {
+    "cross": "jaymoskingdoms:block/starlight/pungency_fruit_vines_stage3"
+  }
+}

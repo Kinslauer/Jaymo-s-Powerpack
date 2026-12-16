@@ -67,6 +67,8 @@ public final class ContextHints {
 	 * blue for a takedown, instead of white. Lines without one (other mods' too) stay as they were.
 	 */
 	public static final String TONE = ":", KILL = "kill", TAKEDOWN = "takedown";
+	/** The Takedowns window's tone: both ways, its lethal side in red and its non-lethal side in blue. */
+	public static final String BOTH = "both";
 	/** The kill's red and the takedown's blue. */
 	private static final int KILL_COLOUR = 0xFF5050, TAKEDOWN_COLOUR = 0x5AA8FF;
 
@@ -117,6 +119,13 @@ public final class ContextHints {
 				now = new ArrayList<>();
 				now.add(line(TAP, prompt, INTERACT_KEY));
 				now.addAll(lines.size() >= MAX_LINES ? lines.subList(0, MAX_LINES - 1) : lines);
+			}
+			if (!com.jaymospowers.client.finisher.TakedownsClient.showing() && com.jaymospowers.client.finisher.TakedownsClient.available(minecraft)) {
+				// (picks page "Rebind and takedowns windows") someone to take down in reach: the window, in red and blue
+				List<String[]> with = new ArrayList<>();
+				with.add(line(TAP + TONE + BOTH, "jaymospowers.context.takedowns", com.jaymospowers.client.finisher.TakedownsClient.keyName()));
+				with.addAll(now.size() >= MAX_LINES ? now.subList(0, MAX_LINES - 1) : now);
+				now = with;
 			}
 		}
 		StringBuilder sig = new StringBuilder();
@@ -295,7 +304,16 @@ public final class ContextHints {
 			}
 			out.append(Component.keybind(line[i]).withColor(gold));
 		}
-		return out.append(Component.literal(": ").withColor(dim)).append(Component.translatable(line[1]).withColor(colour(line)));
+		out.append(Component.literal(": ").withColor(dim)).append(Component.translatable(line[1]).withColor(colour(line)));
+		if (BOTH.equals(tone(line))) {
+			// (its two sides, in their colours)
+			out.append(Component.literal(" (").withColor(dim))
+				.append(Component.translatable("hud.jaymospowers.takedowns.lethal").withColor(KILL_COLOUR))
+				.append(Component.literal(" / ").withColor(dim))
+				.append(Component.translatable("hud.jaymospowers.takedowns.non_lethal").withColor(TAKEDOWN_COLOUR))
+				.append(Component.literal(")").withColor(dim));
+		}
+		return out;
 	}
 
 	/** How the line's keys are worked ({@link #TAP} or {@link #HOLD}), its tone left off. */
@@ -304,11 +322,15 @@ public final class ContextHints {
 		return at < 0 ? line[0] : line[0].substring(0, at);
 	}
 
+	/** The line's tone ({@link #KILL}, {@link #TAKEDOWN}, {@link #BOTH}), or "" for none. */
+	private static String tone(String[] line) {
+		int at = line[0].indexOf(TONE);
+		return at < 0 ? "" : line[0].substring(at + TONE.length());
+	}
+
 	/** What the line does is drawn in: red for a kill, blue for a takedown, else white. */
 	private static int colour(String[] line) {
-		int at = line[0].indexOf(TONE);
-		String tone = at < 0 ? "" : line[0].substring(at + TONE.length());
-		return switch (tone) {
+		return switch (tone(line)) {
 			case KILL -> KILL_COLOUR;
 			case TAKEDOWN -> TAKEDOWN_COLOUR;
 			default -> HudStyle.TEXT & 0xFFFFFF;

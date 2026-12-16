@@ -40,6 +40,12 @@ import net.minecraft.world.phys.Vec3;
  * ({@link #WEAR_HOT}, more at the top). Armour is only worn to one point of durability short of broken, never deleted.</li>
  * <li>Double-tap sneak while at least {@link #VENT_MIN} hot: a vent spends the heat as a burst of fire and steam round you
  * (scaled by how much was spent).</li>
+ * <li>Held in ice (a Frostbind prison, a Flash Freeze shell, or the Freezing chill), the same double-tap bursts out at any heat
+ * (Andy, 2026-12-15: "emberborn getting frozen should be able to burst out with an ability"; his picks: "it should blow the
+ * ice apart with our explosion physics", "scales higher with more damage over 30 heat"): the ice is blown apart, its chunks
+ * flung, tumbling and bouncing as a blast's debris does ({@code client.blast.BlastFx}), with a blast's shake, and the chill
+ * goes; the heat spent rings out as the vent's fire, hitting harder for every point over {@link #VENT_MIN} (twice as hard
+ * at a full gauge); with no heat it only throws the ice off. Then {@link #BREAK_COOLDOWN} before the next.</li>
  * <li>At the top you scald (a little self damage every {@link #SCALD_EVERY} ticks, never to death) and every blow sets
  * the target alight; after {@link #MELT_TICKS} at the top the heat bursts: a blast that empties the gauge and leaves you
  * weakened and slowed for {@link #WEAK_TICKS}.</li>
@@ -64,6 +70,10 @@ public final class RunningHot {
 	static final int VENT_MIN = 30, DOUBLE_TAP = 8, VENT_BURN = 4, VENT_COOLDOWN = 60;
 	static final double VENT_RADIUS = 5.0;
 	static final float VENT_DAMAGE = 8.0F, VENT_LEFT = 0.15F;
+	/** Ticks after bursting out of ice before it can be done again (20 s). */
+	static final int BREAK_COOLDOWN = 400;
+	/** How big a blast the ice bursts as, for its debris and shake (blocks). */
+	static final float SHATTER_RADIUS = 2.5F;
 	/** At the top: self damage every this many ticks (and the health it will not go under), ticks before it bursts. */
 	static final int SCALD_EVERY = 20, MELT_TICKS = 120;
 	static final float SCALD_DAMAGE = 1.0F, SCALD_SPARE = 4.0F;
@@ -80,7 +90,7 @@ public final class RunningHot {
 
 	private static final class Live {
 		float heat;
-		long lastFight, lastEdge = -100, ventReady;
+		long lastFight, lastEdge = -100, ventReady, breakReady;
 		boolean sneak;
 		int top;
 		int shown;
@@ -186,8 +196,12 @@ public final class RunningHot {
 		long now = level.getGameTime();
 		boolean sneak = player.isShiftKeyDown();
 		if (sneak && !live.sneak) {
-			if (now - live.lastEdge <= DOUBLE_TAP && live.heat >= VENT_MIN && now >= live.ventReady) {
-				vent(player, live, now);
+			if (now - live.lastEdge <= DOUBLE_TAP) {
+				if (now >= live.breakReady && iced(player)) {
+					breakOut(player, live, now);
+				} else if (live.heat >= VENT_MIN && now >= live.ventReady) {
+					vent(player, live, now);
+				}
 			}
 			live.lastEdge = now;
 		}
@@ -229,8 +243,79 @@ public final class RunningHot {
 		}
 	}
 
+	/** Whether {@code player} is held in ice: a Frostbind prison (Kingdoms), a Flash Freeze shell, or the Freezing chill. */
+	static boolean iced(ServerPlayer player) {
+		return com.jaymospowers.power.cryo.CryoFlashFreeze.jailed(player)
+			|| com.jaymospowers.frost.Freezing.FREEZING != null && player.hasEffect(com.jaymospowers.frost.Freezing.FREEZING)
+			|| Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("FrostPrison", "jailed", new Class<?>[] {LivingEntity.class}, false, player));
+	}
+
+	/**
+	 * Bursting out of ice: the prison or shell breaks away, the Freezing chill and the hold's numbness go, and the heat there is
+	 * goes out as the vent (its ring scaled by the heat, as ever). With none, the ice is only thrown off in a gust of steam.
+	 */
+	private static void breakOut(ServerPlayer player, Live live, long now) {
+		ServerLevel level = player.level();
+		java.util.Set<net.minecraft.core.BlockPos> ice = new java.util.HashSet<>(com.jaymospowers.power.cryo.CryoFlashFreeze.iceOf(player));
+		if (com.jaymospowers.compat.KingdomsCompat.call("FrostPrison", "iceOf", new Class<?>[] {LivingEntity.class}, null, player)
+			instanceof java.util.List<?> prison) {
+			for (Object pos : prison) {
+				if (pos instanceof net.minecraft.core.BlockPos block) {
+					ice.add(block);
+				}
+			}
+		}
+		if (!ice.isEmpty()) {
+			// blown apart: only the blast's packet goes out (its debris, shake and sound on every client near), not a blast
+			// on the server, which would also fell trees, ring ears, break commandments and so on; the ice itself goes
+			// below. It sounds as breaking glass, which tells the blast's look to skip its flash and ringing ears. It goes
+			// out before the ice is taken, so the clients still see what the chunks are made of.
+			Vec3 c = player.getBoundingBox().getCenter();
+			level.getChunkSource().sendToTrackingPlayersAndSelf(player, new net.minecraft.network.protocol.game.ClientboundExplodePacket(c,
+				SHATTER_RADIUS, ice.size(), java.util.Optional.empty(), ParticleTypes.CLOUD,
+				net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.GLASS_BREAK),
+				net.minecraft.util.random.WeightedList.of(), true));
+		}
+		com.jaymospowers.power.cryo.CryoFlashFreeze.breakOut(player);
+		com.jaymospowers.compat.KingdomsCompat.call("FrostPrison", "breakOut", new Class<?>[] {LivingEntity.class}, false, player);
+		if (com.jaymospowers.frost.Freezing.FREEZING != null) {
+			player.removeEffect(com.jaymospowers.frost.Freezing.FREEZING);
+		}
+		// the hold's own numbness (slowness X, fatigue V, weakness V), not any other slowing the player had
+		thaw(player, MobEffects.SLOWNESS, 9);
+		thaw(player, MobEffects.MINING_FATIGUE, 4);
+		thaw(player, MobEffects.WEAKNESS, 4);
+		player.setTicksFrozen(0);
+		live.breakReady = now + BREAK_COOLDOWN;
+		Vec3 at = player.getBoundingBox().getCenter();
+		level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.PACKED_ICE.defaultBlockState()),
+			at.x, at.y, at.z, 30, 0.6, 0.8, 0.6, 0.15);
+		if (ice.isEmpty()) {
+			// (the blast's packet plays the glass for a hold of ice; a chill alone cracks off its rime here)
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.2F, 0.8F);
+		}
+		if (live.heat > 0.5F) {
+			vent(player, live, now, 1.0F + Math.max(0.0F, live.heat - VENT_MIN) / (MAX - VENT_MIN));
+		} else {
+			level.sendParticles(MagicFx.miasma(STEAM, 1.4F), at.x, at.y, at.z, 20, 0.6, 0.6, 0.6, 0.04);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.2F, 0.8F);
+		}
+	}
+
+	private static void thaw(ServerPlayer player, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect, int amplifier) {
+		MobEffectInstance held = player.getEffect(effect);
+		if (held != null && held.getAmplifier() >= amplifier) {
+			player.removeEffect(effect);
+		}
+	}
+
 	/** The vent: the heat goes out as fire and steam. */
 	private static void vent(ServerPlayer player, Live live, long now) {
+		vent(player, live, now, 1.0F);
+	}
+
+	/** The vent, its damage times {@code boost} (bursting out of ice hits harder the hotter you were). */
+	private static void vent(ServerPlayer player, Live live, long now, float boost) {
 		ServerLevel level = player.level();
 		float share = live.heat / MAX;
 		live.heat *= VENT_LEFT;
@@ -247,7 +332,7 @@ public final class RunningHot {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.4F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach), e -> FireKit.foe(player, e))) {
-			FireKit.hurt(player, living, VENT_DAMAGE * share);
+			FireKit.hurt(player, living, VENT_DAMAGE * share * boost);
 			Flames.touch(level, living, VENT_BURN, player);
 		}
 	}
