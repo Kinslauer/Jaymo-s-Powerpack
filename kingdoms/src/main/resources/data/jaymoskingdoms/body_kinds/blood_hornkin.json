@@ -1,0 +1,8 @@
+{
+  "members": [
+    "heritage:hornkin"
+  ],
+  "takes": {
+    "bludgeoning": 0.9
+  }
+}

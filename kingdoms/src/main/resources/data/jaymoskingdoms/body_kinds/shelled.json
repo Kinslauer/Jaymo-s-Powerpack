@@ -1,0 +1,22 @@
+{
+  "members": [
+    "#minecraft:arthropod",
+    "jaymoskingdoms:tarantula",
+    "jaymoskingdoms:nether_scorpion",
+    "jaymoskingdoms:barrow_beetle",
+    "jaymoskingdoms:bombardier_beetle",
+    "jaymoskingdoms:crystal_beetle",
+    "jaymoskingdoms:beetle_queen",
+    "jaymoskingdoms:snow_widow",
+    "jaymoskingdoms:roach",
+    "jaymoskingdoms:deep_skitter",
+    "minecraft:turtle",
+    "minecraft:armadillo"
+  ],
+  "takes": {
+    "slashing": 0.85,
+    "bludgeoning": 1.2,
+    "cold": 1.2
+  },
+  "chips": "minecraft:brown_terracotta"
+}

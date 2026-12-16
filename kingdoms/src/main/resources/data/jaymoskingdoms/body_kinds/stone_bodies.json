@@ -1,0 +1,20 @@
+{
+  "members": [
+    "jaymoskingdoms:earth_golem",
+    "jaymoskingdoms:obsidilith",
+    "jaymoskingdoms:rune_colossus",
+    "jaymoskingdoms:patron_colossus",
+    "jaymoskingdoms:throne_colossus",
+    "jaymoskingdoms:sentinel_construct",
+    "jaymoskingdoms:skulk_golem",
+    "jaymoskingdoms:big_golem",
+    "jaymoskingdoms:mud_golem"
+  ],
+  "takes": {
+    "slashing": 0.75,
+    "piercing": 0.8,
+    "bludgeoning": 1.25,
+    "fire": 0.85
+  },
+  "chips": "minecraft:cobblestone"
+}

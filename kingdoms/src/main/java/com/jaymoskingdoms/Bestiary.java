@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -75,6 +76,18 @@ public final class Bestiary extends Item {
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)).copyOnDeath());
 	/** At most this many learned pages are kept. */
 	static final int LEARNED_MOST = 24;
+
+	/**
+	 * On a player: what their own blows have shown them of a kind of creature's body (Andy's pick w3, after Resistance &amp;
+	 * Weakness), by entity type id: two bits a kind of harm ({@link DamageKinds.Kind}, by its order), the first for "takes it
+	 * badly", the second for "takes it well". Saved, kept through death.
+	 */
+	static final AttachmentType<Map<String, Integer>> BODY = AttachmentRegistry.create(JaymosKingdoms.id("bestiary_body"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
+	/** At most this many creatures' bodies are kept. */
+	static final int BODY_MOST = 64;
+	/** Blows landed so far, by player, then by "type|kind|weak", till they are learned (not saved: a few more blows next time). */
+	private static final Map<ServerPlayer, Map<String, Integer>> BODY_HITS = new java.util.WeakHashMap<>();
 	/** Between two things learned of one kind, as kept. */
 	static final String NOTE_GAP = "\n\n";
 
@@ -235,6 +248,48 @@ public final class Bestiary extends Item {
 	}
 
 	/**
+	 * ({@link DamageKinds#dealt}) {@code player}'s blow of {@code kind} on {@code victim} went badly or well for it ({@code weak}):
+	 * after {@link DamageKinds#LEARN_HITS} such blows on that kind of creature it is written in the bestiary, quietly. Only
+	 * creatures, not people (a villager, a player): what a blood takes is learned by fighting them, not written down.
+	 */
+	static void bodyHit(ServerPlayer player, LivingEntity victim, DamageKinds.Kind kind, boolean weak) {
+		if (victim instanceof Player || victim instanceof net.minecraft.world.entity.npc.villager.AbstractVillager || victim instanceof Folk) {
+			return;
+		}
+		String id = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
+		int bit = 1 << (kind.ordinal() * 2 + (weak ? 0 : 1));
+		Map<String, Integer> was = player.getAttachedOrElse(BODY, Map.of());
+		int known = was.getOrDefault(id, 0);
+		if ((known & bit) != 0 || !was.containsKey(id) && was.size() >= BODY_MOST) {
+			return;
+		}
+		Map<String, Integer> hits = BODY_HITS.computeIfAbsent(player, p -> new HashMap<>());
+		String key = id + "|" + kind.key() + "|" + weak;
+		int n = hits.merge(key, 1, Integer::sum);
+		if (n < DamageKinds.LEARN_HITS) {
+			return;
+		}
+		hits.remove(key);
+		Map<String, Integer> now = new HashMap<>(was);
+		now.put(id, known | bit);
+		player.setAttached(BODY, Map.copyOf(now));
+	}
+
+	/** What {@code player}'s blows have shown of the body of {@code id}: a line a thing learned, by lang key. */
+	static List<Component> bodyLines(Player player, String id) {
+		int known = player.getAttachedOrElse(BODY, Map.<String, Integer>of()).getOrDefault(id, 0);
+		List<Component> lines = new ArrayList<>();
+		for (DamageKinds.Kind kind : DamageKinds.Kind.values()) {
+			for (int weak = 0; weak < 2; weak++) {
+				if ((known & 1 << (kind.ordinal() * 2 + weak)) != 0) {
+					lines.add(Component.translatable("bestiary.jaymoskingdoms.body." + kind.key() + (weak == 0 ? ".weak" : ".strong")));
+				}
+			}
+		}
+		return lines;
+	}
+
+	/**
 	 * ({@link TaleWays#learnt}, {@link TaleWays#prepared}) A tale taught {@code player} this of the kind of beast called
 	 * {@code name}: it has pages of its own from now on, a note to a page. Written in the book quietly: it's found there.
 	 */
@@ -284,6 +339,18 @@ public final class Bestiary extends Item {
 			pages.add(Filterable.passThrough(page));
 		}
 		pages(notes, pages);
+		// (what their own blows have shown of bodies: a page a creature)
+		for (String id : new java.util.TreeSet<>(player.getAttachedOrElse(BODY, Map.of()).keySet())) {
+			List<Component> lines = bodyLines(player, id);
+			if (lines.isEmpty()) {
+				continue;
+			}
+			MutableComponent page = Component.empty().append(typeName(id).copy().withStyle(ChatFormatting.BOLD)).append("\n");
+			for (Component line : lines) {
+				page.append("\n").append(line.copy().withStyle(ChatFormatting.DARK_GREEN));
+			}
+			pages.add(Filterable.passThrough(page));
+		}
 		// (what tales have taught of other beasts: a page for each thing learned, under the kind's name)
 		for (Map.Entry<String, String> e : new java.util.TreeMap<>(player.getAttachedOrElse(LEARNED, Map.of())).entrySet()) {
 			for (String note : e.getValue().split(NOTE_GAP)) {
@@ -316,7 +383,20 @@ public final class Bestiary extends Item {
 				}
 				Component name = VAMPIRE.equals(id) ? Component.translatable("bestiary.jaymoskingdoms.vampire")
 					: BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse(id)).map(EntityType::getDescription).orElse(Component.literal(id));
-				out.add(beast("beast:" + MEMBER + id, name, "bestiary.jaymoskingdoms.kind." + kind + ".", known, FEARED));
+				out.add(withBody(player, id, beast("beast:" + MEMBER + id, name, "bestiary.jaymoskingdoms.kind." + kind + ".", known, FEARED)));
+			}
+		}
+		// (bodies struck that have no page of their own above)
+		java.util.Set<String> paged = new java.util.HashSet<>();
+		for (Crumbs.Note note : out) {
+			if (note.key().startsWith("beast:" + MEMBER)) {
+				paged.add(note.key().substring(("beast:" + MEMBER).length()));
+			}
+		}
+		for (String id : new java.util.TreeSet<>(player.getAttachedOrElse(BODY, Map.of()).keySet())) {
+			List<Component> lines = bodyLines(player, id);
+			if (!paged.contains(id) && !lines.isEmpty()) {
+				out.add(new Crumbs.Note(Crumbs.BESTIARY, "beast:body:" + id, typeName(id), colour(lines), 1L, java.util.Optional.empty()));
 			}
 		}
 		for (Map.Entry<String, String> e : new java.util.TreeMap<>(player.getAttachedOrElse(LEARNED, Map.of())).entrySet()) {
@@ -330,6 +410,32 @@ public final class Bestiary extends Item {
 			out.add(new Crumbs.Note(Crumbs.BESTIARY, "beast:learned:" + e.getKey(), Component.literal(e.getKey()), List.copyOf(lines), 1L, java.util.Optional.empty()));
 		}
 		return out;
+	}
+
+	/** {@code note} with what {@code player}'s blows have shown of {@code id}'s body under it. */
+	private static Crumbs.Note withBody(ServerPlayer player, String id, Crumbs.Note note) {
+		List<Component> body = bodyLines(player, id);
+		if (body.isEmpty()) {
+			return note;
+		}
+		List<Component> lines = new ArrayList<>(note.lines());
+		lines.add(Component.empty());
+		lines.addAll(colour(body));
+		return new Crumbs.Note(note.tab(), note.key(), note.name(), List.copyOf(lines), note.day(), note.pos());
+	}
+
+	private static List<Component> colour(List<Component> lines) {
+		List<Component> out = new ArrayList<>(lines.size());
+		for (Component line : lines) {
+			out.add(line.copy().withStyle(ChatFormatting.GREEN));
+		}
+		return List.copyOf(out);
+	}
+
+	/** The name of the entity type {@code id}. */
+	private static Component typeName(String id) {
+		net.minecraft.resources.Identifier key = net.minecraft.resources.Identifier.tryParse(id);
+		return key == null ? Component.literal(id) : BuiltInRegistries.ENTITY_TYPE.getOptional(key).map(EntityType::getDescription).orElse(Component.literal(id));
 	}
 
 	/** One beast's note: its hint, how it fights once slain, what it fears once {@code told}. */

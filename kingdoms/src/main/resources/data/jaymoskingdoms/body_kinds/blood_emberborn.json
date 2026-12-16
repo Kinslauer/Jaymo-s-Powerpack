@@ -1,0 +1,8 @@
+{
+  "members": [
+    "heritage:emberborn"
+  ],
+  "takes": {
+    "cold": 1.2
+  }
+}

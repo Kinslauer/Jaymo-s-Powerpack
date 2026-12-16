@@ -1,0 +1,9 @@
+{
+  "members": [
+    "heritage:tideborn"
+  ],
+  "takes": {
+    "cold": 0.9,
+    "fire": 0.9
+  }
+}
