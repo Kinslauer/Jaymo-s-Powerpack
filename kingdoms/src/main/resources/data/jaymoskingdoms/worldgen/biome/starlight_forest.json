@@ -33,7 +33,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "jaymoskingdoms:starlight/hot_spring"
+    ],
     [
       "jaymoskingdoms:starlight/stone_spike"
     ],
@@ -63,6 +65,7 @@
       "jaymoskingdoms:starlight/cave_moss",
       "jaymoskingdoms:starlight/cave_moss_vein",
       "jaymoskingdoms:starlight/cave_moss_patch",
+      "jaymoskingdoms:starlight/bouldershroom",
       "jaymoskingdoms:starlight/cave_vine",
       "jaymoskingdoms:starlight/starlight_forest_trees",
       "jaymoskingdoms:starlight/forest_vegetation"

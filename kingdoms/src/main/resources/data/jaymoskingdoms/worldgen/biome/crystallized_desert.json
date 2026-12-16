@@ -33,7 +33,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "jaymoskingdoms:starlight/hot_spring"
+    ],
     [
       "jaymoskingdoms:starlight/starlight_crystal_surface"
     ],
@@ -64,6 +66,7 @@
       "jaymoskingdoms:starlight/waterside_vegetation",
       "jaymoskingdoms:starlight/cave_moss",
       "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/bouldershroom",
       "jaymoskingdoms:starlight/desert_vegetation",
       "jaymoskingdoms:starlight/dead_lunar_tree",
       "jaymoskingdoms:starlight/lunaris_cactus",

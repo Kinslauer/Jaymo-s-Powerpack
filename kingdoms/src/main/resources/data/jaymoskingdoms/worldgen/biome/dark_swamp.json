@@ -34,6 +34,7 @@
   "features": [
     [],
     [
+      "jaymoskingdoms:starlight/hot_spring",
       "jaymoskingdoms:starlight/swamp_water"
     ],
     [],
@@ -66,6 +67,7 @@
       "jaymoskingdoms:starlight/cave_moss",
       "jaymoskingdoms:starlight/cave_moss_vein",
       "jaymoskingdoms:starlight/cave_moss_patch",
+      "jaymoskingdoms:starlight/bouldershroom",
       "jaymoskingdoms:starlight/hanging_fantagrass",
       "minecraft:patch_tall_grass",
       "minecraft:patch_grass_savanna",

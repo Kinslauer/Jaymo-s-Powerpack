@@ -33,7 +33,9 @@
   },
   "features": [
     [],
-    [],
+    [
+      "jaymoskingdoms:starlight/hot_spring"
+    ],
     [
       "jaymoskingdoms:starlight/stone_spike"
     ],
@@ -61,7 +63,8 @@
     [
       "jaymoskingdoms:starlight/waterside_vegetation",
       "jaymoskingdoms:starlight/cave_moss",
-      "jaymoskingdoms:starlight/cave_moss_vein"
+      "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/bouldershroom"
     ],
     [
       "minecraft:freeze_top_layer"

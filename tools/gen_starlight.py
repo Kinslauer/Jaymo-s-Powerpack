@@ -262,6 +262,23 @@ BLOCKS.update({
     "lunar_reed": ("tall_shears", None, list(_GRASS)),
 })
 NO_ITEM |= {"cave_moss_plant", "cave_moss_vein", "berries_vines", "berries_vines_plant", "hanging_fantagrass_plant", "torreya_vines_plant"}
+# ---- the bouldershrooms, and the hot springs' stone (part 11) -----------------------------------------------------
+BLOCKS.update({
+    "bouldershroom": ("self", None, []),
+    "bouldershroom_block": (("mushroom_block", "bouldershroom"), "axe", []),
+    "bouldershroom_stem": ("silk_only", "axe", []),
+    "bouldershroom_roots": ("none", None, []),
+    "bouldershroom_roots_plant": ("none", None, []),
+    "potted_bouldershroom": (("pot", "bouldershroom"), None, ["block/flower_pots"]),
+})
+POTTED.append("bouldershroom")
+NO_ITEM |= {"bouldershroom_roots_plant", "potted_bouldershroom"}
+for _base, _prefix in (("springstone", "springstone"), ("springstone_bricks", "springstone_brick"),
+                       ("polished_springstone", "polished_springstone"), ("thermal_springstone", "thermal_springstone"),
+                       ("thermal_springstone_bricks", "thermal_springstone_brick")):
+    for _b in (_base, _prefix + "_slab", _prefix + "_stairs", _prefix + "_wall"):
+        BLOCKS[_b] = ("slab" if _b.endswith("_slab") else "self", "upstream", [])
+BLOCKS["chiseled_springstone"] = ("self", "upstream", [])
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -291,7 +308,9 @@ ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard", "lun
          # the desert's
          "red_starlight_crystal_shard", "lunaris_cactus_fruit", "lunaris_cactus_gel",
          # the swamp's
-         "pungency_fruit", "pungency_fruit_seeds", "pungency_stew"]
+         "pungency_fruit", "pungency_fruit_seeds", "pungency_stew",
+         # the caves' and the hot springs'
+         "bouldershroom_stew", "thermal_springstone_ingot"]
 # items drawn one way in the hand and another in the inventory: id -> inventory model
 HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 
@@ -305,7 +324,7 @@ RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat", "campfire")
 # and every upstream recipe that makes or is made from these, if all it needs is ported (so their gear, Powers', is left out)
 RECIPE_LENIENT = ("grimstone", "voidstone", "nebulaite", "eternal_ice", "haze_ice", "reinforced_ice", "starcore", "deepsilver",
                   "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_", "lunaris_cactus", "crystal_moss",
-                  "starlight_crystal_lantern", "torreya_tile", "nightfall_mud")
+                  "starlight_crystal_lantern", "torreya_tile", "nightfall_mud", "springstone", "bouldershroom")
 
 
 def up(*parts):
@@ -760,8 +779,7 @@ PORTED = {
 SEAS = ("starlit_sea", "icy_sea", "spiral_kelp_forest", "lush_shallow_sea")
 PERMAFROST = ("starlight_permafrost_forest", "permafrost_peaks")
 # upstream's features in every biome (its base land and sea features, those ported so far): step -> placed features, as
-# upstream (its fallen logs, bouldershrooms, stellagmites, voidstone spikes, hot springs and the
-# swamp's malarite come with the blocks they're made of)
+# upstream (its fallen logs, stellagmites and voidstone spikes come with the blocks they're made of)
 ORE_FEATURES = ["stone_ore", "deepslate_ore", "nightfall_dirt_ore", "dimslag_ore", "glowing_grimstone_ore", "glowing_voidstone_ore",
                 "upper_deepsilver_ore", "lower_deepsilver_ore", "upper_redstone_ore", "lower_redstone_ore", "upper_saltpeter_ore",
                 "lower_saltpeter_ore", "upper_starcore_ore", "lower_starcore_ore"]
@@ -1301,11 +1319,13 @@ UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_pa
                           "starlight_crystal_surface": "starlight_crystal"})
 # (part 10: what hangs in the caves, and the reeds by the water; each biome takes those upstream gives it)
 CAVE_FEATURES = ("waterside_vegetation", "cave_moss", "cave_moss_vein", "cave_moss_patch", "cave_vine", "hanging_fantagrass")
+# (part 11: the hot springs and the huge bouldershrooms, likewise)
+CAVE_FEATURES += ("hot_spring", "bouldershroom")
 UPSTREAM_FEATURES.update({f: f for f in CAVE_FEATURES})
 # upstream's own feature types and what they are here (those with no settings)
 OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow",
              "eternal_starlight:dead_lunar_tree": "starlight/dead_lunar_tree", "eternal_starlight:starlight_crystal": "starlight/starlight_crystal",
-             "eternal_starlight:swamp_water": "starlight/swamp_water"}
+             "eternal_starlight:swamp_water": "starlight/swamp_water", "eternal_starlight:bouldershroom": "starlight/bouldershroom"}
 # upstream's tags and what they are here
 TAG_NAMES = {"eternal_starlight:base_stone_starlight": k("starlight/base_stone")}
 
@@ -1443,6 +1463,14 @@ def feature(c):
         return {"type": c["type"], "allowed_placement": predicate(cfg["allowed_placement"]), "direction": cfg["direction"],
                 "prioritize_tip": cfg["prioritize_tip"],
                 "layers": [{"height": l["height"], "provider": state_provider(l["provider"])} for l in cfg["layers"]]}, []
+    if c["type"] == "eternal_starlight:lake":
+        # upstream's lake is vanilla's, with its rim's stone picked block by block; vanilla's picks it once a lake
+        return {"type": "minecraft:lake", "barrier": state_provider(cfg["barrier"]), "fluid": state_provider(cfg["fluid"]),
+                "can_place_feature": {"type": "minecraft:true"},
+                "can_replace_with_air_or_fluid": {"type": "minecraft:not", "predicate": {
+                    "type": "minecraft:matching_block_tag", "tag": "minecraft:features_cannot_replace"}},
+                "can_replace_with_barrier": {"type": "minecraft:not", "predicate": {
+                    "type": "minecraft:matching_block_tag", "tag": "minecraft:features_cannot_replace"}}}, []
     if c["type"] == "minecraft:multiface_growth":
         return dict(cfg, type=c["type"], block=ported_block(cfg["block"]), can_be_placed_on=[
             b for b in (ported_block(x) for x in cfg["can_be_placed_on"]) if b is not None]), []
@@ -1484,8 +1512,11 @@ def biomes():
         features[6] = [k("starlight/" + f) for f in ORE_FEATURES + (["sand_ore"] if name in SEAS else [])]
         for step, own in OWN_FEATURES.get(name, {}).items():
             features[step] += [k("starlight/" + f) for f in own]
-        theirs_veg = [f.split(":")[1] for f in theirs_biome["features"][9]]
-        features[9] = [k("starlight/" + f) for f in theirs_veg if f in CAVE_FEATURES] + [f if ":" in f else k(f) for f in vegetation]
+        features[9] = [f if ":" in f else k(f) for f in vegetation]
+        # upstream's own features in this biome that are ported, at their steps and before the rest
+        for step, theirs_step in enumerate(theirs_biome["features"]):
+            here = [k("starlight/" + f.split(":")[1]) for f in theirs_step if f.split(":")[1] in CAVE_FEATURES]
+            features[step] = here + features[step]
         features[10] = ["minecraft:freeze_top_layer"]
         write(os.path.join(wg, "biome", name + ".json"), {
             "attributes": {
