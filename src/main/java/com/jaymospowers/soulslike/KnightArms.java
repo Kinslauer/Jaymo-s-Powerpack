@@ -217,7 +217,7 @@ public final class KnightArms {
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
 				e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
 				near.hurtServer(level, level.damageSources().explosion(player, player), 10.0F + 3.0F * lvl);
-				near.knockback(1.0F + 0.2F * lvl, player.getX() - near.getX(), player.getZ() - near.getZ());
+				shove(near, player, 1.0 + 0.2 * lvl);
 			}
 			level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 1.0, player.getZ(), 80, 1.0, 1.0, 1.0, 0.1);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -277,6 +277,14 @@ public final class KnightArms {
 		player.getCooldowns().addCooldown(stack, player.isCreative() ? 10 : Math.max(40, 100 - 8 * lvl));
 		stack.hurtAndBreak(1, player, SoulsWeapon.slot(player, stack));
 		return true;
+	}
+
+	/** Throws {@code target} back from {@code from} by {@code strength}, as a knockback would. */
+	static void shove(LivingEntity target, LivingEntity from, double strength) {
+		Vec3 away = new Vec3(target.getX() - from.getX(), 0.0, target.getZ() - from.getZ());
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(strength * 0.5);
+		target.push(away.x, Math.min(0.4, 0.1 + strength * 0.2), away.z);
+		target.needsSync = true;
 	}
 
 	/** Lightbringer: in hand, darkness and blindness don't hold you; shaking one off brings Night Vision, Speed and Strength. */
