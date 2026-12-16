@@ -1248,3 +1248,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-15 start-deck-crash-watchdog-2026-12-08: Done line added at 8:28 AM with no GAVE UP.
 - 2026-12-16 lore-quill-rewrite: Status changed from open to claimed.
 - 2026-12-16 lore-quill-rewrite: No other facts were added to the note.
+- 2026-12-16 lore-quill-rewrite: Task is blocked pending a working model for lore_story.py.
+- 2026-12-16 lore-quill-rewrite: Quill runs on PR text passes instead of every five minutes.
+- 2026-12-16 lore-quill-rewrite: The model selection remains Andy's personal pick.
