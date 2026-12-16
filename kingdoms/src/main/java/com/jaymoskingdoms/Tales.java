@@ -482,6 +482,11 @@ public final class Tales {
 			v = run != null && TaleRumours.heard(player, run.tale);
 		} else if (c.startsWith("mark:")) {
 			v = s != null && s.marks.contains(c.substring(5));
+		} else if (c.startsWith("fits:")) {
+			// (Andy's pick c5) you never went against what this one of the recurring cast believes
+			v = Characters.fits(player, c.substring(5));
+		} else if (c.startsWith("alive:")) {
+			v = !Characters.dead(player.level().getServer(), c.substring(6));
 		} else if (c.startsWith("done:")) {
 			String[] parts = c.split(":");
 			String ended = s == null || parts.length < 2 ? null : s.done.get(parts[1]);
@@ -532,6 +537,18 @@ public final class Tales {
 		}
 		if (name.equals("player")) {
 			return Post.nameOf(player);
+		}
+		if (name.startsWith("char:")) {
+			// (one of the recurring cast by name, in a tale they aren't set out in: char:<id>, .born and .first after it)
+			String rest = name.substring(5);
+			int dot = rest.indexOf('.');
+			return Component.literal(Characters.name(player.level().getServer(), dot < 0 ? rest : rest.substring(0, dot), dot < 0 ? "" : rest.substring(dot + 1)));
+		}
+		if (name.endsWith(".first") && tale != null) {
+			// (a role's first name: "Tam" of "Tam Rudd")
+			String whole = fill(player, run, tale, name.substring(0, name.length() - 6)).getString();
+			int space = whole.indexOf(' ');
+			return Component.literal(space > 0 ? whole.substring(0, space) : whole);
 		}
 		if (name.equals("giver")) {
 			return Component.literal(run.giverName);
@@ -644,6 +661,8 @@ public final class Tales {
 				Vec3 on = other == null ? null : Roads.ahead(level, Vec3.atCenterOf(from), other.seat(), dist);
 				at = on == null ? null : BlockPos.containing(on);
 			}
+			// (Andy's picks: the deep town nearest, for the Stoneborn delver's tales; the wild if there's none near)
+			case "deep_town" -> at = com.jaymoskingdoms.deeptowns.DeepTowns.nearest(level, from, Tale.string(p, "kind", ""));
 			// (where one of the sky's sleepers lies, and the settlement nearest it)
 			case "monolith" -> at = com.jaymoskingdoms.remnants.Monoliths.nearestFoot(level, from);
 			case "monolith_town" -> {
@@ -728,6 +747,8 @@ public final class Tales {
 		BlockPos stand;
 		if (kind.equals("home") || kind.equals("town") || kind.equals("other_town") || kind.equals("tavern")) {
 			stand = Construction.standable(level, at, 4);
+		} else if (kind.equals("deep_town") && (stand = com.jaymoskingdoms.deeptowns.DeepTowns.floorAt(level, at)) != null) {
+			// (down in the town's streets, not on the ground over it)
 		} else {
 			stand = null;
 			RandomSource random = level.getRandom();
@@ -795,6 +816,10 @@ public final class Tales {
 					return false;
 				}
 			}
+		}
+		if (!Characters.free(player, tale)) {
+			// (one of its recurring cast is dead, or gone off with someone else)
+			return false;
 		}
 		for (String need : Tale.strings(tale.start().get("needs"))) {
 			if (!holds(player, null, need)) {
@@ -1030,6 +1055,12 @@ public final class Tales {
 		vars.put("~day", Long.toString(day(level)));
 		Map<String, String> names = new HashMap<>();
 		for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "cast").entrySet()) {
+			String character = e.getValue().isJsonObject() ? Tale.string(e.getValue().getAsJsonObject(), "character", "") : "";
+			if (!character.isEmpty()) {
+				// (one of the recurring cast: the name this world gave them, Characters)
+				names.put(e.getKey(), Characters.name(level.getServer(), character, Tale.string(e.getValue().getAsJsonObject(), "as", "")));
+				continue;
+			}
 			List<String> choices = e.getValue().isJsonObject() ? Tale.strings(e.getValue().getAsJsonObject().get("name")) : List.of();
 			if (!choices.isEmpty()) {
 				names.put(e.getKey(), choices.get(random.nextInt(choices.size())));
@@ -1631,6 +1662,8 @@ public final class Tales {
 	/** The tale is the player's now: the asker's offer is gone, and the party's members near are in it too. */
 	private static void take(ServerLevel level, ServerPlayer player, Run run, Tale tale) {
 		run.taken = true;
+		// (one of the recurring cast who goes with you has a word about it)
+		Characters.remark(player, "took");
 		LivingEntity giver = entity(level, run.giverId());
 		if (giver != null && tale.by().equals("giver")) {
 			Quests.withdraw(giver, QUEST);
@@ -2439,6 +2472,10 @@ public final class Tales {
 		Mob own = tale != null && tale.by().equals("companion") && entity(level, run.giverId()) instanceof Mob m ? m : null;
 		for (ServerPlayer p : sharers(player, run)) {
 			Convictions.affronted(p, against, p == player ? own : null);
+			if (tale != null) {
+				// (and the recurring cast in it remember who went against what they believe: Characters#fits)
+				Characters.affronted(p, tale, against);
+			}
 		}
 	}
 
@@ -3213,7 +3250,16 @@ public final class Tales {
 			Overheard.townTalk(player, run.faction, town, failed);
 		}
 		// who comes back, and who stays
-		String joins = Tale.string(ending, "joins", "");
+		// (Andy's pick c5: one of the recurring cast joins only if the choices fit what they believe, a switch on fits:<id>)
+		String joins = Tale.pickString(ending, "joins", facts, "");
+		// (Andy's pick c6: an ending can kill one of the recurring cast for good, once the tale is closed)
+		List<String> kills = new ArrayList<>();
+		for (String role : Tale.strings(Tale.pick(ending.get("kills"), facts))) {
+			String character = Characters.of(tale).get(role);
+			if (character != null) {
+				kills.add(character);
+			}
+		}
 		// (the choices made say who comes back and how; the ending says it where they didn't; nobody comes back from the dead)
 		Map<String, JsonObject> backs = new java.util.LinkedHashMap<>();
 		for (Map.Entry<String, String> e : run.vars.entrySet()) {
@@ -3257,6 +3303,30 @@ public final class Tales {
 			player.sendSystemMessage(Component.translatable("quest.jaymoskingdoms.complete", Component.literal(tale.title())).withStyle(ChatFormatting.GOLD));
 		}
 		close(player, run, id, text == null ? "" : text.getString(), failed, failed ? QuestPast.FAILED : QuestPast.DONE);
+		for (String character : kills) {
+			Characters.kill(level, character);
+		}
+	}
+
+	/**
+	 * ({@link Characters}) {@code character} of the recurring cast is dead: every tale still open that has them in it closes
+	 * for everyone on, unfinished, and nobody is blamed for walking out on it.
+	 */
+	static void castGone(MinecraftServer server, String character, String body) {
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			State s = stateOrNull(p);
+			if (s == null) {
+				continue;
+			}
+			for (Run run : List.copyOf(s.runs)) {
+				Tale tale = Tale.get(run.tale);
+				// (not the one they died in: that tale goes on to its own ending)
+				if (tale != null && Characters.of(tale).containsValue(character) && !run.cast.containsValue(body)) {
+					close(p, run, "", Component.translatable("tale.jaymoskingdoms.cast_gone", Characters.name(server, character, "")).getString(), true,
+						QuestPast.FAILED);
+				}
+			}
+		}
 	}
 
 	/** {@code run} is over, however it went: off the log, onto the Stories and Past pages, and its people go their ways. */
@@ -3275,6 +3345,7 @@ public final class Tales {
 		}
 		Quests.drop(player, run.quest());
 		if (run.taken) {
+			Characters.remark(player, failed ? "badly" : "done");
 			Tale tale = Tale.get(run.tale);
 			String title = tale == null ? run.tale : tale.listed();
 			if (!ending.isEmpty()) {

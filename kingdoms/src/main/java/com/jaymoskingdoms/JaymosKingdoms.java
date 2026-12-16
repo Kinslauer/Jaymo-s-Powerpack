@@ -1147,6 +1147,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Levelled.register();
 		Followers.register();
 		CompanionRoster.register();
+		Characters.register();
 		// village mods patch 9: your own company
 		Company.register();
 		// the shared fighting brain, friend and foe (docs/Pawn-Plan.md)

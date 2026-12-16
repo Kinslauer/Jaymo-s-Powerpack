@@ -8,7 +8,7 @@
       "hand": "Addressed in a small, upright hand that was taught well",
       "days": [8, 14],
       "lines": [
-        "You knew me by another name. Aboard the Grey Hen I am Wren, and I would be glad if you used it.",
+        "You knew me by another name. Aboard the Grey Hen I am {char:wren}, and I would be glad if you used it.",
         "My father has gone into the hills to look for me. An old man with one good knee, a stick and a loaf. That was eleven days ago and he has not come down.",
         "I cannot go up there. You know why better than anyone living. I am ashore for a few nights with the charcoal burners, who ask no questions of anyone with black hands.",
         "Come if you can. I have nobody else I can ask without first explaining who I am."
@@ -17,12 +17,12 @@
   },
   "roll": { "fate": ["lame", "taken", "done"] },
   "cast": {
-    "wren": { "name": ["Wren"], "body": "villager", "job": "fisherman", "female": true, "at": "clearing" },
+    "wren": { "character": "wren", "body": "villager", "job": "fisherman", "female": true, "at": "clearing" },
     "seeker": { "name": ["Hal Ashdown", "Ned Ashdown", "Col Ashdown"], "body": "villager", "job": "shepherd", "female": false, "at": { "?mark:wren_party_down": "path_down", "?mark:wren_party_east": "ridge", "?": "hut" }, "hours": "day" },
     "seeker_man": { "name": ["Dunstan Pike", "Wat Kell", "Odo Marsh"], "body": "villager", "job": "none", "female": false, "at": { "?mark:wren_party_down": "path_down", "?mark:wren_party_east": "ridge", "?": "hut" }, "hours": "day" },
     "father": { "name": ["Edric Ashdown"], "body": "villager", "job": "farmer", "female": false, "at": "gully", "if": "fate=lame" },
     "father_held": { "name": ["Edric Ashdown"], "body": "villager", "job": "farmer", "female": false, "at": "cut", "if": "fate=taken" },
-    "chief": { "name": ["Marrow Jack", "Bess Calder", "Tam Rudd"], "body": "fighter", "at": "cut", "if": "fate=taken",
+    "chief": { "name": ["Marrow Jack", "Bess Calder", "Ned Garrow"], "body": "fighter", "at": "cut", "if": "fate=taken",
       "health": 55, "damage": 6, "armor": 6, "hand": "minecraft:iron_axe", "chest": "minecraft:leather_chestplate", "men": 2 }
   },
   "places": {
@@ -37,16 +37,16 @@
   "first": "to_clearing",
   "steps": {
     "to_clearing": { "do": "go",
-      "scene_near": {"at": "clearing", "range": 20, "do": [{"op": "hold", "who": "wren", "item": "minecraft:charcoal", "ticks": 600}, {"op": "work", "who": "wren", "every": 25, "ticks": 600}, {"op": "particles", "kind": "smoke", "at": "clearing", "count": 12}]}, "to": "clearing", "goal": "Find Wren at {place:clearing}", "then": "ask" },
+      "scene_near": {"at": "clearing", "range": 20, "do": [{"op": "hold", "who": "wren", "item": "minecraft:charcoal", "ticks": 600}, {"op": "work", "who": "wren", "every": 25, "ticks": 600}, {"op": "particles", "kind": "smoke", "at": "clearing", "count": 12}]}, "to": "clearing", "goal": "Find {char:wren} at {place:clearing}", "then": "ask" },
     "ask": {
-      "do": "talk", "who": "wren", "goal": "Speak with Wren",
+      "do": "talk", "who": "wren", "goal": "Speak with {char:wren}",
       "say": {
         "?mark:caught:road_took_her": "You came. I was not sure the letter would find you, or that you would know the hand.\nThe searchers found my trail on the coast road, so the whole valley knows now that the road never took me. He cut a stick and went up into the hills to fetch me back and put it right, as if I were a strayed ewe.\nIf I go after him I am fetched. If I do not, he is up there alone with one good knee.",
         "?mark:bride_road_lie": "You came. I was not sure the letter would find you, or that you would know the hand.\nHe never believed the road took me. He sat through the mourning and the miller's ham and then he cut a stick and went up to look for a body, because he could not find the lie and he could not swallow it either.\nHalf the valley has stopped searching. He has not. And I cannot walk into those hills and be found alive by the wrong man.",
         "?": "You came. I was not sure the letter would find you, or that you would know the hand.\nYou told them the truth of it, and they have held it against him ever since. So he cut a stick and went up into the hills to fetch me back and put it right, as if I were a strayed ewe.\nIf I go after him I am fetched. If I do not, he is up there alone with one good knee."
       },
       "replies": [
-        { "say": "I'll find him. Where would he go?", "i_say": "I'll find him. Where's he likely to go?", "then": "ask_where", "journal": "Wren, who had another name when I walked her down the bride road, asked me to find her father in the hills." },
+        { "say": "I'll find him. Where would he go?", "i_say": "I'll find him. Where's he likely to go?", "then": "ask_where", "journal": "{char:wren}, who had another name when I walked her down the bride road, asked me to find her father in the hills." },
         { "say": "The hills are wide. What can you pay?", "i_say": "The hills go on forever. What are you paying?", "then": "ask_pay" },
         { "say": "I let you go once. That was the end of my part in it.", "i_say": "I let you go once. My part ended there.", "then": "end:refused" }
       ]
@@ -57,7 +57,7 @@
       "give": [{ "item": "minecraft:cod", "count": 4, "name": "Salt cod, wrapped", "lore": ["A deckhand's wages, the part that keeps."] }],
       "pay": 6,
       "replies": [
-        { "say": "That will do. Where would he go?", "i_say": "That'll do. Where would he go?", "then": "ask_where", "journal": "Wren paid me half in advance, in fish money, to find her father in the hills." },
+        { "say": "That will do. Where would he go?", "i_say": "That'll do. Where would he go?", "then": "ask_where", "journal": "{char:wren} paid me half in advance, in fish money, to find her father in the hills." },
         { "say": "Keep it. I'm not going up there.", "i_say": "Keep your money. I'm not going up there.", "then": "end:refused" }
       ]
     },
@@ -73,7 +73,7 @@
         "{seeker} taught me to whistle. He would know me by my walk across a field. If he hears there is a deckhand at the burners' who keeps her hood up, he will come and look, and he will not need to look twice.",
         "Go up after dark if you can, and have the hut to yourself. If they see you, you came from nowhere, and you never saw me."
       ],
-      "journal": "Wren's cousin {seeker} is still searching the hill with a man of the miller's. They keep the shepherds' hut by day and go down at dusk. If they learn where she is, she is found.",
+      "journal": "{char:wren}'s cousin {seeker} is still searching the hill with a man of the miller's. They keep the shepherds' hut by day and go down at dusk. If they learn where she is, she is found.",
       "then": "to_hut"
     },
     "to_hut": { "do": "go", "to": "hut", "goal": "Go up to {place:hut}", "then": "search_hut" },
@@ -101,9 +101,9 @@
         ]
       },
       "replies": [
-        { "say": "I'm after the same old man. A friend of his sent me. That's all there is to it.", "i_say": "I'm looking for the same old man. A friend of his sent me, nothing more.", "then": "seekers_careful", "mark": "wren_passed_search", "journal": "I met Wren's cousin {seeker} and the miller's man at the hut. They took me for one more searcher and let me by.", "try": {"how": "persuade", "odds": 1, "helps": ["dress:plain"], "hurts": ["dress:armoured", "dress:bloodied"], "fail": "seekers_pressed", "refuse": "A friend of his. He has a wife and he has creditors. He has not got friends who hire."} },
-        { "say": "You're on the wrong hill. I saw an old man's fire on the east ridge yesterday.", "i_say": "You're on the wrong hill. I saw an old man's fire up on the east ridge yesterday.", "then": "seekers_wrong", "mark": "wren_sent_wrong", "journal": "I sent Wren's cousin and the miller's man off to the east ridge, after a fire that was never there.", "returns": {"who": "seeker_man", "days": [7, 12], "as": "warning", "say": "You'll remember me. The miller's man, off the hill. We walked the east ridge three days on your word. No fire, no ash, not a turned stone. {seeker} says you were mistaken. I say anyone who sends two searchers off a hill wants the hill to themselves. I've told the miller so. Mind how you go in our valley."} },
-        { "say": "His daughter sent me. She is alive.", "i_say": "His daughter sent me. She's alive.", "then": "seekers_truth", "mark": "wren_found", "journal": "I told Wren's cousin {seeker} that she is alive." }
+        { "say": "I'm after the same old man. A friend of his sent me. That's all there is to it.", "i_say": "I'm looking for the same old man. A friend of his sent me, nothing more.", "then": "seekers_careful", "mark": "wren_passed_search", "journal": "I met {char:wren}'s cousin {seeker} and the miller's man at the hut. They took me for one more searcher and let me by.", "try": {"how": "persuade", "odds": 1, "helps": ["dress:plain"], "hurts": ["dress:armoured", "dress:bloodied"], "fail": "seekers_pressed", "refuse": "A friend of his. He has a wife and he has creditors. He has not got friends who hire."} },
+        { "say": "You're on the wrong hill. I saw an old man's fire on the east ridge yesterday.", "i_say": "You're on the wrong hill. I saw an old man's fire up on the east ridge yesterday.", "then": "seekers_wrong", "mark": "wren_sent_wrong", "journal": "I sent {char:wren}'s cousin and the miller's man off to the east ridge, after a fire that was never there.", "returns": {"who": "seeker_man", "days": [7, 12], "as": "warning", "say": "You'll remember me. The miller's man, off the hill. We walked the east ridge three days on your word. No fire, no ash, not a turned stone. {seeker} says you were mistaken. I say anyone who sends two searchers off a hill wants the hill to themselves. I've told the miller so. Mind how you go in our valley."} },
+        { "say": "His daughter sent me. She is alive.", "i_say": "His daughter sent me. She's alive.", "then": "seekers_truth", "mark": "wren_found", "journal": "I told {char:wren}'s cousin {seeker} that she is alive." }
       ]
     },
     "seekers_pressed": {
@@ -113,9 +113,9 @@
         "I'll ask it plain, then. Who is at the burners'?"
       ],
       "replies": [
-        { "say": "Nobody but burners. Go and count them.", "i_say": "There's nobody there but burners. Go and count them.", "then": "seekers_lied", "mark": "wren_lied_search", "journal": "Wren's cousin {seeker} asked me straight who was lodging at the burners'. I told him nobody but burners.", "lie": {"name": "wren_nobody_there", "days": [5, 9], "unless": "mark:wren_cairn", "town": ["A shepherd from over the hills was at the charcoal burners', looking at their beds. He counted one more than there were burners.", "Some stranger swore there was nobody at the burners' but burners. Somebody had slept there who smelt of fish."], "returns": {"who": "seeker", "as": "warning", "say": "Don't trouble to stand. I went down to the burners' myself, after. One bed still warm, a smell of fish, and a billet of wood with a wren cut in the end of it, the way I used to cut them for her. So I know what I know. I've said nothing at home, and I may go on saying nothing. But you looked me in the face on that hill and lied, and I wanted you to know that I know that as well."}} },
-        { "say": "You're on the wrong hill. I saw an old man's fire on the east ridge yesterday.", "i_say": "You're on the wrong hill. I saw an old man's fire up on the east ridge yesterday.", "then": "seekers_wrong", "mark": "wren_sent_wrong", "journal": "I sent Wren's cousin and the miller's man off to the east ridge, after a fire that was never there.", "returns": {"who": "seeker_man", "days": [7, 12], "as": "warning", "say": "You'll remember me. The miller's man, off the hill. We walked the east ridge three days on your word. No fire, no ash, not a turned stone. {seeker} says you were mistaken. I say anyone who sends two searchers off a hill wants the hill to themselves. I've told the miller so. Mind how you go in our valley."} },
-        { "say": "His daughter sent me. She is alive.", "i_say": "His daughter sent me. She's alive.", "then": "seekers_truth", "mark": "wren_found", "journal": "I told Wren's cousin {seeker} that she is alive." }
+        { "say": "Nobody but burners. Go and count them.", "i_say": "There's nobody there but burners. Go and count them.", "then": "seekers_lied", "mark": "wren_lied_search", "journal": "{char:wren}'s cousin {seeker} asked me straight who was lodging at the burners'. I told him nobody but burners.", "lie": {"name": "wren_nobody_there", "days": [5, 9], "unless": "mark:wren_cairn", "town": ["A shepherd from over the hills was at the charcoal burners', looking at their beds. He counted one more than there were burners.", "Some stranger swore there was nobody at the burners' but burners. Somebody had slept there who smelt of fish."], "returns": {"who": "seeker", "as": "warning", "say": "Don't trouble to stand. I went down to the burners' myself, after. One bed still warm, a smell of fish, and a billet of wood with a wren cut in the end of it, the way I used to cut them for her. So I know what I know. I've said nothing at home, and I may go on saying nothing. But you looked me in the face on that hill and lied, and I wanted you to know that I know that as well."}} },
+        { "say": "You're on the wrong hill. I saw an old man's fire on the east ridge yesterday.", "i_say": "You're on the wrong hill. I saw an old man's fire up on the east ridge yesterday.", "then": "seekers_wrong", "mark": "wren_sent_wrong", "journal": "I sent {char:wren}'s cousin and the miller's man off to the east ridge, after a fire that was never there.", "returns": {"who": "seeker_man", "days": [7, 12], "as": "warning", "say": "You'll remember me. The miller's man, off the hill. We walked the east ridge three days on your word. No fire, no ash, not a turned stone. {seeker} says you were mistaken. I say anyone who sends two searchers off a hill wants the hill to themselves. I've told the miller so. Mind how you go in our valley."} },
+        { "say": "His daughter sent me. She is alive.", "i_say": "His daughter sent me. She's alive.", "then": "seekers_truth", "mark": "wren_found", "journal": "I told {char:wren}'s cousin {seeker} that she is alive." }
       ]
     },
     "seekers_careful": {
@@ -148,30 +148,30 @@
       "then": "found_out"
     },
     "found_out": {
-      "do": "talk", "who": "wren", "goal": "Speak with Wren",
+      "do": "talk", "who": "wren", "goal": "Speak with {char:wren}",
       "say": [
         "{seeker} was here before you. He stood at the edge of the stacks and said my old name, the whole of it, the way my mother says it. I had a billet of wood in my hand. I put it down.",
         "The miller's man has gone down the valley at a run, so by tomorrow night every door in it knows. {seeker} has gone back up for my father, with whoever he can raise. He said they know that hill, and that you had done enough.",
         "You told them. I asked you for one thing besides the finding."
       ],
       "replies": [
-        { "say": "He asked me about his own kin. I would not lie to him.", "i_say": "He asked me about his own family. I wasn't going to lie to him.", "then": {"?fate=lame": "wait_found_lame", "?fate=taken": "wait_found_taken", "?": "wait_found_done"}, "journal": "Wren's cousin reached her before I did. I told her I would not lie to a man asking after his own kin." },
-        { "say": "It was a mistake. I am sorry for it.", "i_say": "It was a mistake. I'm sorry.", "then": {"?fate=lame": "wait_found_lame", "?fate=taken": "wait_found_taken", "?": "wait_found_done"}, "journal": "Wren's cousin reached her before I did. I told her I was sorry." }
+        { "say": "He asked me about his own kin. I would not lie to him.", "i_say": "He asked me about his own family. I wasn't going to lie to him.", "then": {"?fate=lame": "wait_found_lame", "?fate=taken": "wait_found_taken", "?": "wait_found_done"}, "journal": "{char:wren}'s cousin reached her before I did. I told her I would not lie to a man asking after his own kin." },
+        { "say": "It was a mistake. I am sorry for it.", "i_say": "It was a mistake. I'm sorry.", "then": {"?fate=lame": "wait_found_lame", "?fate=taken": "wait_found_taken", "?": "wait_found_done"}, "journal": "{char:wren}'s cousin reached her before I did. I told her I was sorry." }
       ]
     },
     "wait_found_lame": {
       "do": "wait", "days": [4, 7], "wake": "letter",
-      "letter": {"from": "Wren", "lines": ["{seeker} found him in the gully below the hut with his leg gone under him, and carried him down on his back. They brought him past the stacks so that he could see me. He did not make a speech. He asked whether I was eating.", "I am to be fetched home on Thursday. I shall not be here on Wednesday. The Grey Hen sails on the tide, and her master does not ask.", "So I have run twice, and this time they all know it, and he must live among them knowing it. I do not thank you. I think you meant no harm, and I have learned what that is worth."]},
+      "letter": {"from": "{char:wren}", "lines": ["{seeker} found him in the gully below the hut with his leg gone under him, and carried him down on his back. They brought him past the stacks so that he could see me. He did not make a speech. He asked whether I was eating.", "I am to be fetched home on Thursday. I shall not be here on Wednesday. The Grey Hen sails on the tide, and her master does not ask.", "So I have run twice, and this time they all know it, and he must live among them knowing it. I do not thank you. I think you meant no harm, and I have learned what that is worth."]},
       "then": "end:found"
     },
     "wait_found_taken": {
       "do": "wait", "days": [4, 7], "wake": "letter",
-      "letter": {"from": "Wren", "lines": ["Once there was a living girl to shame them, eight went up from the valley who would not go for a dead one. They took my father out of the old quarry cut without a blow struck. Outlaws do not haggle with eight.", "So he is home and whole, and that is as much your doing as anyone's. I am to be fetched home on Thursday. I shall not be here on Wednesday. The Grey Hen sails on the tide, and her master does not ask.", "He will have to live among them now, the father of the one who ran twice. I do not thank you. I think you meant no harm, and I have learned what that is worth."]},
+      "letter": {"from": "{char:wren}", "lines": ["Once there was a living girl to shame them, eight went up from the valley who would not go for a dead one. They took my father out of the old quarry cut without a blow struck. Outlaws do not haggle with eight.", "So he is home and whole, and that is as much your doing as anyone's. I am to be fetched home on Thursday. I shall not be here on Wednesday. The Grey Hen sails on the tide, and her master does not ask.", "He will have to live among them now, the father of the one who ran twice. I do not thank you. I think you meant no harm, and I have learned what that is worth."]},
       "then": "end:found"
     },
     "wait_found_done": {
       "do": "wait", "days": [4, 7], "wake": "letter",
-      "letter": {"from": "Wren", "lines": ["{seeker} found him on the saddle above the hut, sitting against a cairn he had been building, with his face to the water. Two nights dead. They carried him down and put him in the burying ground at home, facing the mill. He hated that mill.", "They let me stand at the back, in a borrowed hood. Nobody spoke to me, and nobody stopped me at the gate after. Perhaps that is all the fetching there will be.", "{seeker} gave me a letter that was in his coat. It stops in the middle of a line. I do not thank you, and I do not blame you. If you had kept my secret, he would be sitting up there yet."]},
+      "letter": {"from": "{char:wren}", "lines": ["{seeker} found him on the saddle above the hut, sitting against a cairn he had been building, with his face to the water. Two nights dead. They carried him down and put him in the burying ground at home, facing the mill. He hated that mill.", "They let me stand at the back, in a borrowed hood. Nobody spoke to me, and nobody stopped me at the gate after. Perhaps that is all the fetching there will be.", "{seeker} gave me a letter that was in his coat. It stops in the middle of a line. I do not thank you, and I do not blame you. If you had kept my secret, he would be sitting up there yet."]},
       "then": "end:found"
     },
 
@@ -236,16 +236,16 @@
     "escort_held": { "do": "escort", "who": "father_held", "to": "clearing", "goal": "Bring {father_held} down to {place:clearing}", "journal": "I brought him down off the hill. He did not stop once.", "then": "reunion" },
     "reunion": {
       "do": "talk",
-      "scene_talk": [{"op": "film", "from": "player", "up": 3.0, "side": 3.0, "at": "wren", "ticks": 160}], "who": "wren", "goal": "Speak with Wren",
+      "scene_talk": [{"op": "film", "from": "player", "up": 3.0, "side": 3.0, "at": "wren", "ticks": 160}], "who": "wren", "goal": "Speak with {char:wren}",
       "say": "You brought him here.\nI asked you to find him. I did not ask... Look at him. He has not said anything. He has just sat down on the ground.\nHe is going to ask me to come home. And I am going to say no, and he is going to have walked up a hill and broken himself for a no.",
       "replies": [
-        { "say": "He didn't climb a hill to fetch you. He climbed it to see you. Let him.", "i_say": "He didn't come up here to fetch you. He came to see you. Let him.", "then": "wait_reunited", "journal": "I told Wren her father had not come to fetch her, only to see her. They sat by the burners' fire until it was ash." },
-        { "say": "Then say it kindly, and say it now, while he is too tired to argue.", "i_say": "Then say it gently, and say it now, while he's too tired to argue.", "then": "wait_parted", "journal": "Wren told her father no, kindly, by the burners' fire. He nodded for a long time." }
+        { "say": "He didn't climb a hill to fetch you. He climbed it to see you. Let him.", "i_say": "He didn't come up here to fetch you. He came to see you. Let him.", "then": "wait_reunited", "journal": "I told {char:wren} her father had not come to fetch her, only to see her. They sat by the burners' fire until it was ash." },
+        { "say": "Then say it kindly, and say it now, while he is too tired to argue.", "i_say": "Then say it gently, and say it now, while he's too tired to argue.", "then": "wait_parted", "journal": "{char:wren} told her father no, kindly, by the burners' fire. He nodded for a long time." }
       ]
     },
     "wait_reunited": {
       "do": "wait", "days": [5, 8], "wake": "letter",
-      "letter": { "from": "Wren", "lines": [
+      "letter": { "from": "{char:wren}", "lines": [
         "He did not ask me to come home. He asked what a smack was, and whether the swell was hard on the knees, and whether a man who could count lambs could count fish.",
         "He is mending nets on the shingle now, badly, and telling the Tideborn how sheep are better. They have given him a name I will not write down. He answers to it.",
         "At home they think the hills took him as the road took me. I do not know what kind of family vanishes twice. Ours, it seems. Thank you for not minding your own business."
@@ -254,7 +254,7 @@
     },
     "wait_parted": {
       "do": "wait", "days": [5, 8], "wake": "letter",
-      "letter": { "from": "Wren", "lines": [
+      "letter": { "from": "{char:wren}", "lines": [
         "He went home on a burner's cart with his leg out in front of him like a flagpole.",
         "He has told nobody. I know, because the search has not started again and nobody has spat at the Grey Hen. He is carrying it by himself, the way I asked him to.",
         "I thought it would feel like winning. He left me his stick. Nine notches and a half. I have hung it over my berth, and I do not know yet whether that was right."
@@ -272,18 +272,18 @@
       "say": "No. Well. I've a fair idea who'd send a stranger and not come themselves, and it's not my wife.\nKeep it, then. I'll go down. I've had my fill of hills.",
       "then": "escort_home_held"
     },
-    "escort_home": { "do": "escort", "who": "father", "to": "clearing", "goal": "Bring {father} down as far as the burners' carts", "journal": "I brought him down as far as the charcoal burners, who had a cart going his way. Wren watched from the trees and did not come out.", "then": "tell_wren" },
-    "escort_home_held": { "do": "escort", "who": "father_held", "to": "clearing", "goal": "Bring {father_held} down as far as the burners' carts", "journal": "I brought him down as far as the charcoal burners, who had a cart going his way. Wren watched from the trees and did not come out.", "then": "tell_wren" },
+    "escort_home": { "do": "escort", "who": "father", "to": "clearing", "goal": "Bring {father} down as far as the burners' carts", "journal": "I brought him down as far as the charcoal burners, who had a cart going his way. {char:wren} watched from the trees and did not come out.", "then": "tell_wren" },
+    "escort_home_held": { "do": "escort", "who": "father_held", "to": "clearing", "goal": "Bring {father_held} down as far as the burners' carts", "journal": "I brought him down as far as the charcoal burners, who had a cart going his way. {char:wren} watched from the trees and did not come out.", "then": "tell_wren" },
     "tell_wren": {
-      "do": "talk", "who": "wren", "goal": "Speak with Wren",
+      "do": "talk", "who": "wren", "goal": "Speak with {char:wren}",
       "say": "I saw him. I was behind the stacks. He looked straight at the trees when the cart pulled off, and he took his hat off. To the trees.\nYou didn't tell him. Did you tell him?",
       "replies": [
-        { "say": "No. But he knows who sends strangers.", "i_say": "He doesn't. But he knows who'd send strangers.", "then": "wait_unsaid", "journal": "I told Wren I had said nothing, and that her father had guessed anyway." }
+        { "say": "No. But he knows who sends strangers.", "i_say": "He doesn't. But he knows who'd send strangers.", "then": "wait_unsaid", "journal": "I told {char:wren} I had said nothing, and that her father had guessed anyway." }
       ]
     },
     "wait_unsaid": {
       "do": "wait", "days": [6, 10], "wake": "letter",
-      "letter": { "from": "Wren", "lines": [
+      "letter": { "from": "{char:wren}", "lines": [
         "A carter brought a parcel to the Grey Hen, for 'the deckhand who mends'. No name on it. A loaf, gone hard, and a pair of knitted stockings in my size.",
         "He cannot write much and he did not try. There was only a tally stick in with it, cut with one notch.",
         "I think that is one for the day he knew. I have cut one beside it. I do not know who we think is counting."
@@ -301,18 +301,18 @@
       "then": "tell_dead"
     },
     "tell_dead": {
-      "do": "talk", "who": "wren", "goal": "Bring Wren the news",
+      "do": "talk", "who": "wren", "goal": "Bring {char:wren} the news",
       "give": [{ "item": "minecraft:paper", "count": 1, "name": "An old man's letter, not finished", "lore": ["'To my girl, wherever the road has her.'"] }],
       "say": "You are walking like someone carrying something. Put it down. Say it.\n...\nFacing the water. He always said the sea was a waste of good grazing.\nGive me the letter. No. Wait. Where is he? Is he just sitting up there?",
       "replies": [
-        { "say": "He is. Come up and finish his cairn. I'll watch the track.", "i_say": "He is. Come up and finish his cairn. I'll keep an eye on the track.", "then": "escort_wren", "journal": "I told Wren her father was dead on the saddle, and offered to take her up to him." },
-        { "say": "Stay hidden. I'll see him under the stones myself.", "i_say": "Stay out of sight. I'll lay him under the stones myself.", "then": "bury_alone", "journal": "I told Wren her father was dead on the saddle, and that I would bury him so she need not be seen." }
+        { "say": "He is. Come up and finish his cairn. I'll watch the track.", "i_say": "He is. Come up and finish his cairn. I'll keep an eye on the track.", "then": "escort_wren", "journal": "I told {char:wren} her father was dead on the saddle, and offered to take her up to him." },
+        { "say": "Stay hidden. I'll see him under the stones myself.", "i_say": "Stay out of sight. I'll lay him under the stones myself.", "then": "bury_alone", "journal": "I told {char:wren} her father was dead on the saddle, and that I would bury him so she need not be seen." }
       ]
     },
-    "escort_wren": { "do": "escort", "who": "wren", "to": "cairn", "goal": "Take Wren up to the cairn", "then": "build_together" },
+    "escort_wren": { "do": "escort", "who": "wren", "to": "cairn", "goal": "Take {char:wren} up to the cairn", "then": "build_together" },
     "build_together": {
       "do": "build",
-      "scene_done": [{"op": "item", "item": "minecraft:gray_carpet", "name": "Wren's Grey Hood", "at": "cairn", "delay": 40}, {"op": "glimpse", "at": "cairn", "ticks": 50, "delay": 45}],
+      "scene_done": [{"op": "item", "item": "minecraft:gray_carpet", "name": "{char:wren}'s Grey Hood", "at": "cairn", "delay": 40}, {"op": "glimpse", "at": "cairn", "ticks": 50, "delay": 45}],
       "scene": [{"op": "walk", "who": "wren", "to": "cairn", "speed": 0.5}, {"op": "hold", "who": "wren", "item": "minecraft:cobblestone", "ticks": 2400, "delay": 60}, {"op": "work", "who": "wren", "every": 30, "ticks": 2400, "delay": 80}], "at": "cairn", "blocks": "minecraft:cobblestone", "count": 8, "goal": "Finish the cairn with her",
       "journal": "We finished his cairn, she and I. She set his hat on top herself, and the stone on the brim.",
       "then": "wait_cairn"
@@ -324,7 +324,7 @@
     },
     "wait_cairn": {
       "do": "wait", "days": [4, 7], "wake": "letter",
-      "letter": { "from": "Wren", "lines": [
+      "letter": { "from": "{char:wren}", "lines": [
         "Somebody saw a woman on the saddle. It is all over the valley that the Ashdown girl's ghost came to bury her father, and the search is finished for good, because nobody hunts a ghost.",
         "I have been called worse. It is the first thing that town ever said about me that I mean to keep.",
         "You can see the cairn from the deck on a clear day, if you know where to look. He was right about the water."
@@ -333,7 +333,7 @@
     },
     "wait_unseen": {
       "do": "wait", "days": [4, 7], "wake": "letter",
-      "letter": { "from": "Wren", "lines": [
+      "letter": { "from": "{char:wren}", "lines": [
         "I read his letter on the deck, at night, where nobody could see my face.",
         "'I only want'. I have finished that line for him forty ways and I like none of them.",
         "You kept me hidden, as I asked the first time and never had to ask the second. I can see the saddle from the water. I have not been up. I will tell you if I ever go."
@@ -345,34 +345,34 @@
     "refused": { "text": "I had let her go once. I left it at that, and left her father to the hills.", "failed": true },
     "reunited": {
       "karma": {"light": 4},
-      "text": "Wren's father lives on the shingle by the Grey Hen now, mending nets badly. Their town thinks the hills took him, as the road took her.",
+      "text": "{char:wren}'s father lives on the shingle by the Grey Hen now, mending nets badly. Their town thinks the hills took him, as the road took her.",
       "reward": { "coins": 8, "items": ["minecraft:cod*8", "minecraft:nautilus_shell*1"] }, "marks": ["wren_reunited"],
-      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "Wren", "lines": ["My cousin came down to the shingle. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and followed the smell of fish from there.", "He saw my father before he saw me, mending a net and arguing with it. He sat down on a bollard for a long time. Then he went home. He left a whistle on the mooring post, cut out of ash, the kind he used to make me.", "So there are three who know now, and one of them still lives in that valley. That was nearer than I like. I am not blaming you. I am telling you how near."]}}],
+      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "{char:wren}", "lines": ["My cousin came down to the shingle. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and followed the smell of fish from there.", "He saw my father before he saw me, mending a net and arguing with it. He sat down on a bollard for a long time. Then he went home. He left a whistle on the mooring post, cut out of ash, the kind he used to make me.", "So there are three who know now, and one of them still lives in that valley. That was nearer than I like. I am not blaming you. I am telling you how near."]}}],
       "returns": { "who": "father", "days": [10, 16], "as": "thanks", "say": "I am told you are the one to thank for the knee, the daughter, and the smell of fish I shall never now be rid of. I count two of those to your credit. Here. Stockings. I knit now. Do not laugh.", "gift": ["minecraft:leather_boots*1", "minecraft:bread*4"] }
     },
     "parted": {
       "karma": {"light": 2},
-      "text": "Wren told her father no, and he carried it home without a word to anyone. She kept his stick.",
+      "text": "{char:wren} told her father no, and he carried it home without a word to anyone. She kept his stick.",
       "reward": { "coins": 8, "items": ["minecraft:cod*8"] }, "marks": ["wren_parted"],
-      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "Wren", "lines": ["My cousin came down to the shingle and stood an hour looking at the boats. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and found a berth still warm.", "He did not come aboard. He left a whistle on the mooring post, cut out of ash, the kind he used to make me. So he knows, and he has chosen to go home and not know.", "That was nearer than I like. I am not blaming you. I am telling you how near."]}}]
+      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "{char:wren}", "lines": ["My cousin came down to the shingle and stood an hour looking at the boats. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and found a berth still warm.", "He did not come aboard. He left a whistle on the mooring post, cut out of ash, the kind he used to make me. So he knows, and he has chosen to go home and not know.", "That was nearer than I like. I am not blaming you. I am telling you how near."]}}]
     },
     "unsaid": {
       "karma": {"light": 2},
       "text": "I never told him, and he knew anyway. He sends her stockings with no name on the parcel. Neither of them has said a word.",
       "reward": { "coins": 6, "items": ["minecraft:cod*6"] }, "marks": ["wren_unsaid"],
-      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "Wren", "lines": ["My cousin came down to the shingle and stood an hour looking at the boats. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and found a berth still warm.", "He did not come aboard. He left a whistle on the mooring post, cut out of ash, the kind he used to make me. So he knows, and he has chosen to go home and not know.", "That was nearer than I like. I am not blaming you. I am telling you how near."]}}]
+      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "{char:wren}", "lines": ["My cousin came down to the shingle and stood an hour looking at the boats. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and found a berth still warm.", "He did not come aboard. He left a whistle on the mooring post, cut out of ash, the kind he used to make me. So he knows, and he has chosen to go home and not know.", "That was nearer than I like. I am not blaming you. I am telling you how near."]}}]
     },
     "cairn": {
       "karma": {"light": 2},
-      "text": "Wren buried her father herself, on the saddle facing the water. The valley says a ghost did it, and has stopped looking for her.",
+      "text": "{char:wren} buried her father herself, on the saddle facing the water. The valley says a ghost did it, and has stopped looking for her.",
       "reward": { "coins": 6, "items": ["minecraft:cod*6", "minecraft:nautilus_shell*1"] }, "marks": ["wren_cairn"]
     },
     "found": {
       "karma": {"malice": 3},
       "text": {
-        "?fate=lame": "I told Wren's cousin she was alive, and he found her. He carried her father down off the hill on his back. The whole valley knows now, and she went back to sea a day ahead of being fetched.",
-        "?fate=taken": "I told Wren's cousin she was alive, and he found her. With a living girl to shame them, the valley went up and took her father back from the outlaws. She went back to sea a day ahead of being fetched.",
-        "?": "I told Wren's cousin she was alive, and he found her. He found her father too, dead on the saddle, and carried him home to be buried. She stood at the back, and nobody stopped her at the gate."
+        "?fate=lame": "I told {char:wren}'s cousin she was alive, and he found her. He carried her father down off the hill on his back. The whole valley knows now, and she went back to sea a day ahead of being fetched.",
+        "?fate=taken": "I told {char:wren}'s cousin she was alive, and he found her. With a living girl to shame them, the valley went up and took her father back from the outlaws. She went back to sea a day ahead of being fetched.",
+        "?": "I told {char:wren}'s cousin she was alive, and he found her. He found her father too, dead on the saddle, and carried him home to be buried. She stood at the back, and nobody stopped her at the gate."
       },
       "reward": {"coins": 4, "items": ["minecraft:cod*4"]},
       "marks": ["wren_found"],
@@ -380,9 +380,9 @@
     },
     "unseen": {
       "karma": {"light": 4},
-      "text": "I buried Wren's father alone so she would not be seen. She has his last letter, which stops in the middle of a line.",
+      "text": "I buried {char:wren}'s father alone so she would not be seen. She has his last letter, which stops in the middle of a line.",
       "reward": { "coins": 6, "items": ["minecraft:cod*6"] }, "marks": ["wren_unseen"],
-      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "Wren", "lines": ["My cousin came down to the shingle and stood an hour looking at the boats. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and found a berth still warm.", "He did not come aboard. He left a whistle on the mooring post, cut out of ash, the kind he used to make me. So he knows, and he has chosen to go home and not know.", "That was nearer than I like. I am not blaming you. I am telling you how near."]}}]
+      "later": [{"days": [14, 24], "still": "mark:caught:wren_nobody_there", "letter": {"from": "{char:wren}", "lines": ["My cousin came down to the shingle and stood an hour looking at the boats. Somebody had told him there was nobody at the burners' but burners, and he had gone to see for himself, and found a berth still warm.", "He did not come aboard. He left a whistle on the mooring post, cut out of ash, the kind he used to make me. So he knows, and he has chosen to go home and not know.", "That was nearer than I like. I am not blaming you. I am telling you how near."]}}]
     }
   }
 }

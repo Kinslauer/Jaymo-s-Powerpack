@@ -187,6 +187,23 @@ public final class DeepTownDwellers {
 		return best;
 	}
 
+	/** Open floor in {@code start}'s pieces whose ground is made, the first (middle) piece first; null if none. */
+	static @Nullable BlockPos floorIn(ServerLevel level, StructureStart start) {
+		RandomSource random = level.getRandom();
+		List<StructurePiece> pieces = start.getPieces();
+		for (int i = 0; i < pieces.size() && i < 8; i++) {
+			BoundingBox box = (i == 0 ? pieces.get(0) : pieces.get(random.nextInt(pieces.size()))).getBoundingBox();
+			if (!Loaded.made(level, new BlockPos(box.minX(), 0, box.minZ()), new BlockPos(box.maxX(), 0, box.maxZ()))) {
+				continue;
+			}
+			BlockPos spot = floor(level, box, random);
+			if (spot != null) {
+				return spot;
+			}
+		}
+		return null;
+	}
+
 	/** A random open floor inside {@code box} (feet and head clear, footing under), or null. */
 	private static @Nullable BlockPos floor(ServerLevel level, BoundingBox box, RandomSource random) {
 		for (int tries = 0; tries < 24; tries++) {
