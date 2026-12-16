@@ -7,7 +7,6 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 **Questions for you:**
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-16 02:23 2026-12-16 2:25 AM Claude: new NVIDIA key works; piece 009 written; lore_story.py running in the background for the rest (log hermes/logs/lore…
-- [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · see the note
 - [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · see the note
 - [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · see the note
 - [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · see the note
@@ -19,7 +18,7 @@ Nothing stuck.
 
 ## On the board
 
-6 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+7 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
