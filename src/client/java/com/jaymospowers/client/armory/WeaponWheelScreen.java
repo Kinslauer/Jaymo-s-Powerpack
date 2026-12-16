@@ -165,7 +165,7 @@ public final class WeaponWheelScreen extends Screen {
 			return;
 		}
 		for (Slice slice : Slice.values()) {
-			if (slice.kind == kind) {
+			if (slice.kind == kind || slice == Slice.BLADE && kind == BodyWeapons.Kind.GREATSWORD) {
 				entries.get(slice.ordinal()).add(new Entry(source, index, stack.copy()));
 			}
 		}

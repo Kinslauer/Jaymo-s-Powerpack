@@ -109,10 +109,15 @@ final class HarnessDrape {
 						if (chestCut == 0) {
 							keep.add(hip[0]);
 						} else {
-							// Split long panels so their chest can stand out while the hem returns to the hip.
-							for (float[] face : split(hip[0], 1, 7.0F)) {
-								if (face != null) {
-									keep.add(taper(face, chestCut));
+							// Split long panels at the upper chest and waist so the collar stays flush and the chest gently eases back to the hip.
+							for (float[] upper : split(hip[0], 1, 3.0F)) {
+								if (upper == null) {
+									continue;
+								}
+								for (float[] face : split(upper, 1, 7.0F)) {
+									if (face != null) {
+										keep.add(taper(face, chestCut));
+									}
 								}
 							}
 						}
@@ -145,13 +150,16 @@ final class HarnessDrape {
 		return new Cut(cut, new Parts(r, l, f, b, slack(front, -1.0F), slack(back, 1.0F)));
 	}
 
-	/** Never mutate the shared source quads. At the hip both halves meet at their original Z. */
+	/** Never mutate the shared source quads. Collar and hip stay at their original Z; the chest eases gently forward. */
 	private static float[] taper(float[] face, int cut) {
 		float[] fitted = face.clone();
 		for (int i = 0; i < 20; i += 5) {
-			float fraction = Mth.clamp((HIP - face[i + 1]) / (HIP - 7.0F), 0.0F, 1.0F);
+			float y = face[i + 1];
+			float upper = Mth.clamp((y - 0.5F) / 2.5F, 0.0F, 1.0F);
+			float lower = Mth.clamp((HIP - y) / (HIP - 7.0F), 0.0F, 1.0F);
+			float fraction = Math.min(upper, lower);
 			if (face[i + 2] < 0.0F) {
-				fitted[i + 2] += (face[i + 2] - 2.0F) * (cut * 0.1F) * fraction;
+				fitted[i + 2] -= (cut * 0.25F) * fraction;
 			}
 		}
 		return fitted;
