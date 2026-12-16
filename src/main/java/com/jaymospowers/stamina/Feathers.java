@@ -42,7 +42,7 @@ import net.minecraft.world.level.biome.Biome;
  * as you are not actively casting or swinging. this way players dont run out of stamina every fight"), with the same pauses,
  * and Endurance makes it faster still (Jaymo's Kingdoms' {@code Stats.fightRegen}: half as fast again at 100; "in combat regen
  * speed is scaled with endurance stat"). Only while you're <b>acting</b> in a fight ({@link #acting}) does it stop: a swing
- * from its start until {@link #ACT_AFTER} after it (Better Combat's, a Combo Clash blow, a fist, a kick, shove or bash, a heavy
+ * from its start until {@link #ACT_AFTER} after it (Better Combat's, a blow of the string, a fist, a kick, shove or bash, a heavy
  * or a bash held charged the whole time it's held), a power's key held or pressed, a spell being cast or channelled. A guard
  * held, a power left running and blows taken don't stop it. Cold (snowy ground, freezing) halves it; hunger doesn't slow it
  * (Andy, 2026-12-15: "the held-back part is enough"). A long enough sleep refills everything.</li>
@@ -310,12 +310,12 @@ public final class Feathers {
 
 	/**
 	 * Whether {@code player} is swinging or casting just now, by what's under way: a blow's own clock ({@code combat.Grounded}:
-	 * Better Combat's swings, Combo Clash's blows), a Combo Clash heavy held or a bash held charged, a power's key held down or
+	 * Better Combat's swings, the string's blows), a string's heavy held or a bash held charged, a power's key held down or
 	 * its ultimate held charged, a Spell Engine spell cast or channelled.
 	 */
 	private static boolean acting(ServerPlayer player) {
 		return com.jaymospowers.combat.Grounded.underway(player)
-			|| com.jaymospowers.compat.ComboClashCompat.windingUp(player)
+			|| com.jaymospowers.combat.Fighting.windingUp(player)
 			|| com.jaymospowers.combat.Bash.charging(player)
 			|| com.jaymospowers.core.Powers.of(player) != null && com.jaymospowers.core.PowerInput.anyDown(player)
 			|| com.jaymospowers.core.UltimateHold.charging(player)

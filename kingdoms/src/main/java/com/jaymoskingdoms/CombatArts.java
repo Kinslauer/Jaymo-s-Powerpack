@@ -389,23 +389,18 @@ public final class CombatArts {
 	// ---- active skills ---------------------------------------------------------------------------------------------
 
 	/** The {@code Y} key: Charge, or War Cry (sneaking, or when it's the only one known). */
-	/** Combo Clash's {@code ComboAPI.giveWay}, by reflection (null: not installed, or not found). */
+	/** Powers' {@code Fighting.giveWay}, by reflection (null: not found). */
 	private static java.lang.reflect.@org.jspecify.annotations.Nullable Method giveWay;
 	private static boolean giveWayLooked;
 
-	/**
-	 * A Combo Clash string under way for {@code sp} (the shipped "Combo Clash" by HanHoYoung) gives way at once, so a move
-	 * made now plays clean. Nothing without Combo Clash.
-	 */
+	/** A string's blow under way for {@code sp} (Powers' fight, {@code combat.Fighting}) gives way at once, so a move made now plays clean. */
 	public static void comboClashGiveWay(ServerPlayer sp) {
 		if (!giveWayLooked) {
 			giveWayLooked = true;
-			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("comboclash")) {
-				try {
-					giveWay = Class.forName("com.comboclash.api.ComboAPI").getMethod("giveWay", ServerPlayer.class);
-				} catch (ReflectiveOperationException | LinkageError e) {
-					JaymosKingdoms.LOGGER.warn("Couldn't reach Combo Clash's giveWay; combat arts won't cut its strings short", e);
-				}
+			try {
+				giveWay = Class.forName("com.jaymospowers.combat.Fighting").getMethod("giveWay", ServerPlayer.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't reach Powers' giveWay; combat arts won't cut strings short", e);
 			}
 		}
 		if (giveWay == null) {
@@ -422,7 +417,7 @@ public final class CombatArts {
 		if (!(sp.level() instanceof ServerLevel level) || sp.isSpectator() || !sp.isAlive()) {
 			return;
 		}
-		// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a combat art cuts a Combo Clash string short
+		// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a combat art cuts a string short
 		comboClashGiveWay(sp);
 		// (0.7.550) a spear out pinning a foe: the tap tugs it back (its forms are on the skill bar, so there's no stance to tap in)
 		if (com.jaymoskingdoms.forms.Forms.tug(sp)) {

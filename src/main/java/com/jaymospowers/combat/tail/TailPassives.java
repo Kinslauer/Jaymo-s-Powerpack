@@ -2,7 +2,7 @@ package com.jaymospowers.combat.tail;
 
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.Vulnerable;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.core.wounds.Tripped;
 import com.jaymospowers.power.darktide.DarktideStatus;
 import java.util.ArrayList;
@@ -120,9 +120,9 @@ public final class TailPassives {
 		return damage * GUARD_TAKES;
 	}
 
-	/** Whether {@code player} is guarding: a shield or a weapon's guard up, or Combo Clash's block. */
+	/** Whether {@code player} is guarding: a shield or a weapon's guard up, or bare hands' block. */
 	private static boolean guarding(Player player) {
-		return Guard.raised(player) || player instanceof ServerPlayer server && ComboClashCompat.blocking(server);
+		return Guard.raised(player) || player instanceof ServerPlayer server && Fighting.blocking(server);
 	}
 
 	// ---- balance and spring ---------------------------------------------------------------------------------------------

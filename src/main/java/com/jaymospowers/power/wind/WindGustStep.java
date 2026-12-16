@@ -93,7 +93,7 @@ public final class WindGustStep {
 		}
 		player.resetFallDistance();
 		USED.put(player.getUUID(), used + 1);
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.6F, 1.3F);
 		return true;
 	}

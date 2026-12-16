@@ -1,6 +1,5 @@
 package com.jaymospowers.client.combat;
 
-import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.client.finisher.FinisherClient;
 import com.jaymospowers.client.hud.HudBars;
 import com.jaymospowers.combat.Bash;
@@ -22,15 +21,15 @@ import net.minecraft.client.player.LocalPlayer;
  * back and letting go is the grab ({@link Seize.Ready}; Andy, 2026-12-08: "it should be the shove unless you hold for more
  * than .5s you can hold as long as you want and it fires on release"; the stance ability took the shove's place). Sneaking at the press, held past
  * {@link Bash#CHARGE_MIN} ticks it's the charged bash instead, and letting go bashes. Either way the guard comes down
- * ({@link #charging}: {@code GuardKeyClient} lets the raise go, Combo Clash's block stands aside). Once a press starts
+ * ({@link #charging}: {@code GuardKeyClient} lets the raise go, bare hands' block stands aside). Once a press starts
  * it's the bash's till the key is let go, F or no F.</li>
  * <li>right click is the kick.</li>
  * </ul>
  * In the Arsenal's Close stance the server makes the tap a throw and right click a blade spin or a relic's art
  * ({@code ArsenalClose}); the keys are read the same here, the tap's lunge is left out when it throws, and the guard stays
  * down while the blade spins ({@link #guardDown}).
- * The presses are taken before vanilla's (and Combo Clash's) tick reads them, so no swing, block hit or right click goes
- * with them; {@code HeldInput} and {@code ComboClashClient#yieldsAttack} keep the held key off every other swing, and
+ * The presses are taken before vanilla's (and the string's) tick reads them, so no swing, block hit or right click goes
+ * with them; {@code HeldInput} and {@code FightingClient#yieldsAttack} keep the held key off every other swing, and
  * {@code HeldInputMixin} keeps right click held from using anything. A raised shield keeps its own clicks
  * ({@link ShieldBangClient}), and a power that owns F keeps it ({@link GuardKeyClient#powerOwns}).
  */
@@ -49,7 +48,7 @@ public final class BashClient {
 	}
 
 	public static void init() {
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, BashClient::take);
+		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, BashClient::take);
 		ClientTickEvents.END_CLIENT_TICK.register(BashClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			holding = false;

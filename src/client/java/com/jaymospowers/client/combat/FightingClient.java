@@ -1,0 +1,542 @@
+package com.jaymospowers.client.combat;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.armory.Lash;
+import com.jaymospowers.client.JaymosPowersClient;
+import com.jaymospowers.client.LockOnClient;
+import com.jaymospowers.client.dino.DinoClient;
+import com.jaymospowers.client.finisher.FinisherClient;
+import com.jaymospowers.client.power.chrono.ChronoFlowClient;
+import com.jaymospowers.client.power.web.WebSymbioteClient;
+import com.jaymospowers.client.power.zfighter.ApeSmashClient;
+import com.jaymospowers.client.power.zfighter.RaceHoldClient;
+import com.jaymospowers.client.power.zfighter.ZFighterPowerClient;
+import com.jaymospowers.combat.CombatStance;
+import com.jaymospowers.combat.Fighting;
+import com.jaymospowers.combat.Guard;
+import com.jaymospowers.combat.GuardKey;
+import com.jaymospowers.core.Ledge;
+import com.jaymospowers.power.chrono.ChronoFlow;
+import com.jaymospowers.power.gravity.GravityPower;
+import com.jaymospowers.power.wind.WindStaffSurge;
+import com.jaymospowers.power.zfighter.ZFighterGrab;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Combat mode on this side: our own switch now (Andy, 2026-12-16: "combat mode keeps the same rules and key, now our own
+ * switch"; it was Combo Clash's flag until it came out, {@link Fighting}).
+ * <p>
+ * Andy (2026-11-28): "the "combat mode" should be standard, and what chrono drops into when he uses time flow". Andy
+ * (2026-12-01) turned that round: "now combat mode should be off by default. you can turn it on with the key, toolbelt, or
+ * hostile lock on". So it's off when you join; its key (the grave key, {@link #KEY}) turns it on and off for the rest of
+ * the session, and so does the ] wheel's Combat Mode slot ({@link #toggle}). Picking a weapon from the toolbelt or the
+ * weapon wheel no longer turns it on (Andy, 2026-12-07: Tab "constantly switches and the input gets lost"); a hit or a
+ * hostile in sight puts it on for a while instead ({@link #rouse}). Chrono's Time Flow puts it on whatever that key said,
+ * and when the flow ends it goes back to the player's choice. Andy (2026-11-29): "combat mode should be enabled whenever
+ * you lock on, if it wasnt already. and it should turn back off after the lock on if you had it disabled": a lock-on puts
+ * it on the same way ({@link LockOnClient#fightLock}). Andy (2026-12-01): "outside of combat mode, the lock on is a single
+ * small dot": only a lock on a monster, or on someone already set on a fight, puts it on ({@link LockOnClient#soft}). A
+ * training spar puts it on too. Anyone who can't fight just now ({@link Fighting#cantFight}) is out of it until they can.
+ * <p>
+ * While it's on, the string, the dash and bare hands' block are the fight, and the rest of ours steps around them:
+ * <ul>
+ * <li>A click is the string's next blow ({@code combat.strings.StringEngine}), and vanilla's own attack doesn't go; the
+ * attack key is still ours (and vanilla's) where the string has nothing to do ({@link #yieldsAttack}): in the air (the air
+ * combo's juggle, slam and enemy step), at someone downed or helpless, unaware, chokeable or worn down for a quick kill
+ * ({@link FinisherClient#aimingAtHelpless}), a flail or whip, an item in use or a guard up, riding a dinosaur, a gravity
+ * grip, a ledge, the symbiote's hold, and the powers' own held moves. Our own attack callbacks run first
+ * ({@link #BEFORE_CLASH}).</li>
+ * <li>F with nothing in hand that blocks is bare hands' block ({@code combat.BareGuard}), unless a power has the key for
+ * its guard or counter ({@link GuardKeyClient#powerOwns}) or a bash or kick has the guard down.</li>
+ * <li>Alt on the ground is our dodge; in the air, the air dash once a jump; stunned, the evasive ({@code DodgeClient}
+ * sends {@link Fighting.Dash}).</li>
+ * <li>Stunned, you can't move, jump, strike or use anything; with bare fists up you walk slowly and can't jump; held to a
+ * blow or a dash you walk slowly, and the hotbar keeps its slot ({@code FightInputMixin}).</li>
+ * </ul>
+ * Under the crosshair, the evasive's meter and the dash's cooldown, while either is filling ({@link #hud}).
+ */
+public final class FightingClient {
+	/** A phase of the client's tick and attack events that runs before the fight's own (which is in the default phase). */
+	public static final Identifier BEFORE_CLASH = JaymosPowers.id("before_fight");
+
+	static {
+		ClientTickEvents.START_CLIENT_TICK.addPhaseOrdering(BEFORE_CLASH, Event.DEFAULT_PHASE);
+		ClientPreAttackCallback.EVENT.addPhaseOrdering(BEFORE_CLASH, Event.DEFAULT_PHASE);
+	}
+
+	/** Combat mode's key: the grave key (`, left of 1), where it always was. */
+	public static @Nullable KeyMapping KEY;
+
+	/**
+	 * Off the ground this many ticks (or flying), the attack key is vanilla's and our air combo's (Andy, 2026-11-28: "i like
+	 * everything about except the air combos ... along with or enemy step for air combat"); a hop over a step stays the string's.
+	 */
+	private static final int AIR_TICKS = 3;
+	private static int airTicks;
+	/** Combat mode now, and whether the player wants it on (its key, the ] wheel). */
+	private static boolean on, playerOn;
+	/** {@link #yieldsAttack}, worked out once a tick. */
+	private static long yieldTick = Long.MIN_VALUE;
+	private static boolean yieldCached;
+	/** Whether the server was last told bare hands' block is asked for. */
+	private static boolean blockSent;
+	/** The hotbar slot held to a blow, and until when (game time) a click holds it. */
+	private static int keptSlot = -1;
+	private static long clickHold = Long.MIN_VALUE;
+	/** After a click, the hotbar slot is kept this long besides the blow itself (ticks). */
+	private static final int CLICK_HOLD = 4;
+
+	private FightingClient() {
+	}
+
+	public static void init() {
+		KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.combat_mode", InputConstants.KEY_GRAVE,
+			JaymosPowersClient.CATEGORY));
+		ClientTickEvents.START_CLIENT_TICK.register(BEFORE_CLASH, minecraft -> {
+			shiftTick(minecraft);
+			syncHeld(minecraft, active());
+			if (stunned()) {
+				// (stunned: no blow, no right click, nothing kept for later)
+				while (minecraft.options.keyUse.consumeClick()) {
+					// spent
+				}
+			}
+		});
+		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clicks) -> {
+			// the launcher's ask goes first, so the blow the click starts is the launcher from its first tick
+			if (clicks > 0) {
+				launcherClick(minecraft, player);
+			}
+			// Held(true) before the blow, so the server knows the key is down on its first tick
+			syncHeld(minecraft, active());
+			if (clicks > 0) {
+				stringBlow(minecraft);
+			}
+			// (busy-fighting picks) a swing raises a lowered guard: combat mode is back on for the lock
+			LockOnClient.guardDown = -1;
+			return false;
+		});
+		// in combat mode a click is the string's, not vanilla's attack (where it's ours, it goes on: yieldsAttack)
+		ClientPreAttackCallback.EVENT.register((minecraft, player, clicks) -> {
+			if (!active() || yieldsAttack()) {
+				return false;
+			}
+			if (clicks > 0) {
+				clickHold = player.level().getGameTime() + CLICK_HOLD;
+			}
+			return true;
+		});
+		ClientTickEvents.END_CLIENT_TICK.register(FightingClient::tick);
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
+			on = false;
+			// off till the player puts it on
+			playerOn = false;
+			rousedUntil = 0L;
+			calmUntil = 0L;
+			lastHurtTime = 0;
+			heldSent = false;
+			stanceSent = false;
+			blockSent = false;
+			shiftWas = false;
+			shiftPressedAt = Long.MIN_VALUE;
+			clickedAt = Long.MIN_VALUE;
+			launchAskedAt = Long.MIN_VALUE;
+			keptSlot = -1;
+		});
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("fight_meters"), FightingClient::hud);
+	}
+
+	/** Whether combat mode is on for us. */
+	public static boolean active() {
+		return on;
+	}
+
+	/**
+	 * The player's own switch (Andy, 2026-12-07: "it should no longer fire on tab ... Can it be on a button in the gesture
+	 * wheel or a free button"): the ] wheel's Combat Mode slot, and the key. Turning it off also ends a spell it was put on
+	 * for by a hit or a hostile in sight ({@link #rouse}).
+	 */
+	public static void toggle() {
+		boolean want = !(playerOn || active());
+		playerOn = want;
+		if (!want) {
+			calm();
+			// (busy-fighting picks) locked on one of the people fighting you: your guard goes down to them, to talk
+			LockOnClient.lowerGuard();
+		} else {
+			LockOnClient.guardDown = -1;
+		}
+	}
+
+	/** Turned off by hand: a spell it was put on for ends, and a hostile merely in sight doesn't put it back on for a while. */
+	private static void calm() {
+		rousedUntil = 0L;
+		Minecraft minecraft = Minecraft.getInstance();
+		calmUntil = minecraft.level == null ? 0L : minecraft.level.getGameTime() + ROUSE_TICKS;
+	}
+
+	/** Whether combat mode can be switched (always: it's ours). */
+	public static boolean present() {
+		return true;
+	}
+
+	/**
+	 * Andy (2026-12-07): it should "auto activate if you are hit or targeting a hostile". Struck by something living, or
+	 * looking at a hostile within {@link #ROUSE_SIGHT} blocks in plain view, it goes on for {@link #ROUSE_TICKS}, kept going
+	 * while the fight does, then back to the player's choice.
+	 */
+	private static void rouse(LocalPlayer player) {
+		long now = player.level().getGameTime();
+		if (LockOnClient.guardLowered()) {
+			// (busy-fighting picks) guard lowered to talk: nothing rouses it until it's raised again
+			rousedUntil = 0L;
+			lastHurtTime = player.hurtTime;
+			return;
+		}
+		boolean hit = player.hurtTime > lastHurtTime && player.getLastDamageSource() != null
+			&& player.getLastDamageSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity by && by != player;
+		lastHurtTime = player.hurtTime;
+		if (hit || now >= calmUntil && (now + player.getId()) % ROUSE_EVERY == 0 && aimingAtHostile(player)) {
+			rousedUntil = now + ROUSE_TICKS;
+		}
+	}
+
+	/** Whether {@code player} looks straight at a hostile (a monster, or a mob set on a fight) within sight, nothing between. */
+	private static boolean aimingAtHostile(LocalPlayer player) {
+		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+		net.minecraft.world.phys.Vec3 reach = player.getLookAngle().scale(ROUSE_SIGHT);
+		net.minecraft.world.phys.Vec3 end = eye.add(reach);
+		BlockHitResult wall = player.level().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		if (wall.getType() != HitResult.Type.MISS) {
+			end = wall.getLocation();
+		}
+		net.minecraft.world.phys.EntityHitResult seen = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player, eye, end,
+			player.getBoundingBox().expandTowards(reach).inflate(1.0), e -> e instanceof Mob mob && mob.isAlive() && (mob instanceof Enemy || mob.isAggressive()),
+			eye.distanceToSqr(end));
+		return seen != null;
+	}
+
+	/** How long (ticks) a hit or a hostile in sight keeps combat mode on, how far it looks (blocks), and how often (ticks). */
+	private static final int ROUSE_TICKS = 200, ROUSE_EVERY = 4;
+	private static final double ROUSE_SIGHT = 16.0;
+	/** Until when (game time) a hit or a hostile in sight has it on, and the hurt time last tick (a rise is a new hit). */
+	private static long rousedUntil, calmUntil;
+	private static int lastHurtTime;
+
+	/** Whether combat mode is off for us (the lock is then the social one, {@code LockOnClient#soft}). */
+	public static boolean off() {
+		return !active();
+	}
+
+	/** What the server last said of our fight ({@link Fighting.Shown}), or null. */
+	private static Fighting.@Nullable Shown shown() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player == null ? null : player.getAttached(Fighting.SHOWN);
+	}
+
+	/** Whether we're stunned in combat mode: Alt is the evasive then, not our dodge. */
+	public static boolean stunned() {
+		Minecraft minecraft = Minecraft.getInstance();
+		Fighting.Shown shown = shown();
+		return active() && shown != null && minecraft.level != null && minecraft.level.getGameTime() < shown.stunUntil();
+	}
+
+	/** Whether we're held to a blow or a dash just now (slowed, the hotbar kept). */
+	public static boolean locked() {
+		Minecraft minecraft = Minecraft.getInstance();
+		Fighting.Shown shown = shown();
+		return active() && shown != null && minecraft.level != null && minecraft.level.getGameTime() < shown.lockUntil();
+	}
+
+	/** Whether bare hands' block is asked for just now (slowed, no jump). */
+	public static boolean blocking() {
+		return blockSent;
+	}
+
+	/** Whether a dash or the evasive is being shown on the player drawn as {@code state}. */
+	public static boolean moving(AvatarRenderState state) {
+		return moving(state, false);
+	}
+
+	public static boolean moving(AvatarRenderState state, boolean allowRun) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return minecraft.level != null && minecraft.level.getEntity(state.id) instanceof AbstractClientPlayer player && motion(player) != null;
+	}
+
+	/**
+	 * The fight's own motion being shown on {@code player} (a dash's or the evasive's clip, {@code fight_dash_front} and the
+	 * rest; drawn by {@code CoreMotionPal}), or null for none. The string's blows are drawn as Better Combat's swings.
+	 */
+	public static @Nullable String motion(AbstractClientPlayer player) {
+		Fighting.Dashed dashed = player.getAttached(Fighting.DASHED);
+		if (dashed == null || player.level().getGameTime() - dashed.start() > Fighting.dashShown(dashed.way())) {
+			return null;
+		}
+		return Fighting.dashClip(dashed.way());
+	}
+
+	/** Whether a dash (not the evasive) is being shown on {@code player}. */
+	public static boolean dashing(AbstractClientPlayer player) {
+		Fighting.Dashed dashed = player.getAttached(Fighting.DASHED);
+		return dashed != null && dashed.way() != Fighting.EVASIVE && player.level().getGameTime() - dashed.start() <= Fighting.dashShown(dashed.way());
+	}
+
+	/**
+	 * Our own dodge is starting on {@code player} (Andy, 2026-12-03: "the cancel should actually cancel the previous
+	 * animation and clearly play the dash"): the blow being drawn stops here and now, as the server cuts it a moment later
+	 * ({@code Fighting#dodged}), so the dash is drawn clean from its first frame. A heavy still held is carried through the
+	 * dodge and is left.
+	 */
+	public static void cutForDodge(AbstractClientPlayer player) {
+		com.jaymospowers.combat.HeavyHold.Hold heavy = player.getAttached(com.jaymospowers.combat.HeavyHold.HOLD);
+		if (!active() || heavy != null && heavy.released() < 0L) {
+			return;
+		}
+		com.jaymospowers.client.compat.BetterCombatClashClient.stop(player);
+	}
+
+	/** Whether bare hands' block stands aside just now: a power's guard or counter, something in hand that blocks, a bash. */
+	public static boolean blockYields() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player == null || !active() || GuardKeyClient.powerOwns(player) || GuardKey.guards(player) || BashClient.guardDown();
+	}
+
+	/**
+	 * Whether the attack key is ours (or vanilla's) just now rather than the string's: its click goes on to vanilla and our
+	 * own callbacks, and holding it sends nothing. See the class note for the list.
+	 */
+	public static boolean yieldsAttack() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.level == null) {
+			return false;
+		}
+		long now = minecraft.level.getGameTime();
+		if (now != yieldTick) {
+			yieldTick = now;
+			yieldCached = yields(minecraft, player);
+		}
+		return yieldCached;
+	}
+
+	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
+		ItemStack main = player.getMainHandItem();
+		// (Shift held is the launcher's here, not a reason to step aside: launcherClick)
+		return airTicks >= AIR_TICKS || player.getAbilities().flying || FinisherClient.aimingAtHelpless(minecraft)
+			|| Lash.isFlail(main) || Lash.isWhip(main) || SpearCouch.spear(main) || player.isUsingItem() || Guard.raised(player)
+			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null && !com.jaymospowers.client.power.gravity.GravityPowerClient.juggleBlow(minecraft, player) || Ledge.onLedge(player)
+			|| WebSymbioteClient.inputLocked()
+			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
+			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
+			|| BashClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft) || com.jaymospowers.client.TailHoldClient.active(minecraft)
+			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong()
+			|| com.jaymospowers.client.armory.BayonetClient.ownsAttack(player);
+	}
+
+	private static void tick(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null) {
+			return;
+		}
+		airTicks = player.onGround() || player.isInWater() || player.isPassenger() || player.onClimbable() ? 0 : airTicks + 1;
+		while (KEY != null && KEY.consumeClick()) {
+			if (minecraft.gui.screen() == null) {
+				toggle();
+			}
+		}
+		if (LockOnClient.guardDown >= 0 && !LockOnClient.guardLowered()) {
+			// the lock let go of them, or moved on: the guard is up again
+			LockOnClient.guardDown = -1;
+		}
+		boolean fit = !player.isSpectator() && !Fighting.cantFight(player);
+		rouse(player);
+		// (busy-fighting picks) your guard lowered to talk: their blows don't put it back up, only your swing, the key, or a new lock
+		boolean roused = !LockOnClient.guardLowered() && player.level().getGameTime() < rousedUntil;
+		// a lock on someone who means to fight puts it on; a lock on someone to talk to leaves it as the player has it
+		// (Andy, 2026-12-15) a training spar puts it on for the session (CombatStance.SPAR), whatever the lock
+		on = fit && (playerOn || roused || ChronoFlow.on(player) || LockOnClient.fightLock() || CombatStance.sparPartner(player) >= 0);
+		if (on != stanceSent && ClientPlayNetworking.canSend(CombatStance.Mode.TYPE)) {
+			stanceSent = on;
+			ClientPlayNetworking.send(new CombatStance.Mode(on));
+		}
+		syncHeld(minecraft, on);
+		// bare hands' block: F held, nothing in hand that blocks, nothing else taking the key
+		boolean block = on && GuardKey.localHeld && minecraft.gui.screen() == null && player.getMainHandItem().isEmpty() && !blockYields();
+		if (block != blockSent && ClientPlayNetworking.canSend(Fighting.Block.TYPE)) {
+			blockSent = block;
+			ClientPlayNetworking.send(new Fighting.Block(block));
+		}
+		// the hotbar keeps its slot through a blow, and a moment after a click
+		long now = player.level().getGameTime();
+		int slot = player.getInventory().getSelectedSlot();
+		if (on && (locked() || now < clickHold)) {
+			if (keptSlot < 0) {
+				keptSlot = slot;
+			} else if (slot != keptSlot) {
+				player.getInventory().setSelectedSlot(keptSlot);
+			}
+		} else {
+			keptSlot = -1;
+		}
+	}
+
+	private static void syncHeld(Minecraft minecraft, boolean want) {
+		if (minecraft.player == null) {
+			return;
+		}
+		// the attack key held in combat mode makes a blow a held one (Fighting.Held)
+		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
+		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
+		if (down != heldSent && ClientPlayNetworking.canSend(Fighting.Held.TYPE)) {
+			heldSent = down;
+			ClientPlayNetworking.send(new Fighting.Held(down));
+		}
+	}
+
+	/**
+	 * A click that is the string's: the next blow, for Reason's string engine ({@code combat.strings.StringEngine}). At what's
+	 * aimed at, with Jump held or not. Sent after the launcher's ask, so the blow it starts can be the launcher.
+	 */
+	private static void stringBlow(Minecraft minecraft) {
+		if (minecraft.player == null || !active() || minecraft.gui.screen() != null || yieldsAttack() || stunned()
+			|| !ClientPlayNetworking.canSend(com.jaymospowers.combat.strings.StringEngine.Blow.TYPE)) {
+			return;
+		}
+		int target = minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().getId()
+			: com.jaymospowers.combat.strings.StringEngine.NO_TARGET;
+		ClientPlayNetworking.send(new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown()));
+	}
+
+	/** Whether this client is currently holding LMB in combat mode for a charged heavy. */
+	public static boolean attackHeld() {
+		return heldSent;
+	}
+
+	/** Whether the server was last told the attack key is held. */
+	private static boolean heldSent;
+	/** Whether the server was last told combat mode is on ({@code CombatStance}). */
+	private static boolean stanceSent;
+
+	/**
+	 * The launcher's buffer (Andy, 2026-12-12: "change the launcher to a buffered crouch (shift) + attack, like deepwoken
+	 * does it"; the picks, 2026-12-13): in combat mode, on the ground, Shift and a click within this many ticks of each
+	 * other (0.3 s), in either order, throw the launcher. Shift held down counts the whole time it's held.
+	 */
+	public static final int LAUNCHER_WINDOW = 6;
+	/** Shift as it was last tick, and when it last went down (game time). */
+	private static boolean shiftWas;
+	private static long shiftPressedAt = Long.MIN_VALUE;
+	/** When a click last went to the string on the ground (game time), and when the launcher was last asked for. */
+	private static long clickedAt = Long.MIN_VALUE, launchAskedAt = Long.MIN_VALUE;
+
+	/**
+	 * Whether Shift is the launcher's just now: in combat mode, on the ground (not hopping), nothing else in front, and Shift
+	 * held or pressed within {@link #LAUNCHER_WINDOW}. A finisher, a stealth kill, a choke or a quick kill on the one in the
+	 * crosshair comes first (they're in {@link #yields}).
+	 */
+	private static boolean launcherShift(Minecraft minecraft, LocalPlayer player, long now) {
+		return active() && minecraft.gui.screen() == null && airTicks == 0 && player.onGround() && !player.isPassenger()
+			&& (minecraft.options.keyShift.isDown() || now - shiftPressedAt <= LAUNCHER_WINDOW) && !yieldsAttack();
+	}
+
+	/** A click: with Shift the launcher's, it's asked for; otherwise it's kept for a Shift just after. */
+	private static void launcherClick(Minecraft minecraft, LocalPlayer player) {
+		if (minecraft.level == null || !active()) {
+			return;
+		}
+		long now = minecraft.level.getGameTime();
+		if (launcherShift(minecraft, player, now)) {
+			askLauncher(now);
+		} else if (player.onGround() && !yieldsAttack()) {
+			clickedAt = now;
+		}
+	}
+
+	/** Every tick: Shift going down just after a click on the ground turns that blow into the launcher, if it hasn't landed yet. */
+	private static void shiftTick(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.level == null) {
+			return;
+		}
+		boolean shift = minecraft.options.keyShift.isDown() && minecraft.gui.screen() == null;
+		long now = minecraft.level.getGameTime();
+		if (shift && !shiftWas) {
+			shiftPressedAt = now;
+			if (now - clickedAt <= LAUNCHER_WINDOW && clickedAt > launchAskedAt && launcherShift(minecraft, player, now)) {
+				askLauncher(now);
+			}
+		}
+		shiftWas = shift;
+	}
+
+	private static void askLauncher(long now) {
+		launchAskedAt = now;
+		clickedAt = Long.MIN_VALUE;
+		if (ClientPlayNetworking.canSend(Fighting.Launch.TYPE)) {
+			ClientPlayNetworking.send(new Fighting.Launch());
+		}
+	}
+
+	// ---- the meters under the crosshair ----
+
+	/** The meters' size (gui pixels) and how far under the crosshair. */
+	static final int METER_WIDTH = 24, METER_HEIGHT = 1, METER_BELOW = 10;
+	static final int BACK = 0x101010, EVASIVE = 0xE8E2D0, EVASIVE_FULL = 0xF2C14E, DASH = 0x9CC7E8;
+
+	/**
+	 * In combat mode, under the crosshair: the evasive's meter while it fills (gold once full, for a moment, then gone), and
+	 * the dash's cooldown while it runs. Nothing when both are ready, so the screen stays clear.
+	 */
+	private static void hud(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft minecraft = Minecraft.getInstance();
+		Fighting.Shown shown = shown();
+		if (minecraft.player == null || minecraft.level == null || shown == null || !active()) {
+			return;
+		}
+		long now = minecraft.level.getGameTime();
+		int x = graphics.guiWidth() / 2 - METER_WIDTH / 2;
+		int y = graphics.guiHeight() / 2 + METER_BELOW;
+		float evasive = Mth.clamp(shown.evasive() / Fighting.EVASIVE_FULL, 0.0F, 1.0F);
+		if (evasive < 1.0F || stunned()) {
+			meter(graphics, x, y, evasive, evasive >= 1.0F ? EVASIVE_FULL : EVASIVE);
+			y += METER_HEIGHT + 2;
+		}
+		if (now < shown.dashReady()) {
+			float left = Mth.clamp((shown.dashReady() - now) / (float) Fighting.DASH_COOLDOWN, 0.0F, 1.0F);
+			meter(graphics, x, y, 1.0F - left, DASH);
+		}
+	}
+
+	private static void meter(GuiGraphicsExtractor graphics, int x, int y, float fill, int colour) {
+		graphics.fill(x - 1, y - 1, x + METER_WIDTH + 1, y + METER_HEIGHT + 1, 0xA0000000 | BACK);
+		int filled = Math.round(METER_WIDTH * fill);
+		if (filled > 0) {
+			graphics.fill(x, y, x + filled, y + METER_HEIGHT, 0xFF000000 | colour);
+		}
+	}
+}

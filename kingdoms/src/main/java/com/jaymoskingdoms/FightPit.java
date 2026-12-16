@@ -1021,7 +1021,7 @@ public final class FightPit {
 		}
 		int step = bout.step[i]++;
 		return switch (bout.style[i]) {
-			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its Combo Clash finisher)
+			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its finisher)
 			case ARROW_SLIT -> new int[] {JAB, LEAD_HOOK, CROSS, UPPERCUT}[step % 4];
 			// jab, jab, cross, and the long straight
 			case LONG_GUARD -> new int[] {JAB, JAB, CROSS, STRAIGHT}[step % 4];

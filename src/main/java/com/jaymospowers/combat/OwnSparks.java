@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * every {@code hurtServer} in {@link #as}), the stars it throws (ours: a blow at its sweet spot, armour bitten through,
  * a named weapon's) go to everyone near but that player ({@code OwnSparksLevelMixin}). Vanilla's crit stars go to
  * watchers only ({@code ServerPlayerOwnSparksMixin}); the ones the attacker's own client makes aren't made
- * ({@code LocalPlayerOwnSparksMixin}), and nor are Combo Clash's (its client {@code HitFx}).
+ * ({@code LocalPlayerOwnSparksMixin}), and nor are the fight's own ({@code Fighting#clashFeel} throws them as yours).
  * <p>
  * What stays for the attacker: the clash and metal sparks, the sweep, the white hit flash, hit-stop, blood and bone
  * chips, the crit flash and punch ({@link CritCue}), wood splinters, dust, and every sound.

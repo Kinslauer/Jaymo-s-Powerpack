@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * keep vanilla's villager out of the sweep (struck only when the crosshair is on them), but MCA's villagers are other
  * entity types, so a cut at a foe caught the villager beside it, and MCA's guards answered for it (Andy, 2026-12-03: "i
  * did NOT hit him"). Every villager, MCA's and the wandering trader too, is swept as vanilla's is: hit when aimed at, or
- * when locked on, never as a bystander. The Combo Clash string's side of it is {@code combat.StrayBlows}.
+ * when locked on, never as a bystander. The string's side of it is {@code combat.StrayBlows}.
  */
 @Mixin(value = TargetHelper.class, remap = false)
 abstract class VillagerSweepMixin {

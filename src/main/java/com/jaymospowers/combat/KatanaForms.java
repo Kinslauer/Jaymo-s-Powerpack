@@ -68,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  * parry the next blow is kaeshi-do when moving sideways, suriage-men otherwise.</li>
  * </ul>
  * Each swing (a miss too) starts its clip, so the clip leads the hit; the hit then adds that cut's launch, spike, push or
- * extra damage. Targeting and item wear stay with combat. In Combo Clash's string ({@link #CLASH_SET}) the same cuts are its
+ * extra damage. Targeting and item wear stay with combat. In the string ({@link #CLASH_SET}) the same cuts are its
  * blows. A charged draw (held, then let go, for {@link #DRAW_COST} Feathers) makes the next Iai swing a draw slash:
  * {@link #DRAW_REACH} more reach and {@link #DRAW_DAMAGE} times the hit again on top.
  */
@@ -438,7 +438,7 @@ public final class KatanaForms {
 	 * spent on one.
 	 */
 	public static void swung(ServerPlayer player) {
-		if (player.getAttached(STANCE) == null || com.jaymospowers.compat.ComboClashCompat.ownedBy(player, CLASH_SET)) {
+		if (player.getAttached(STANCE) == null || com.jaymospowers.combat.Fighting.ownedBy(player, CLASH_SET)) {
 			return;
 		}
 		Long used = USED.get(player.getUUID());
@@ -677,12 +677,12 @@ public final class KatanaForms {
 		}
 		long now = player.level().getGameTime();
 		if (stance.kendo && KOTE.equals(stance.strike) && !stance.koteSpent && now - stance.cutAt <= 12) {
-			// kote: a blow to the hand, in Combo Clash's string too
+			// kote: a blow to the hand, in the string too
 			stance.koteSpent = true;
 			Disarms.handBlow(victim, source, taken);
 		}
-		if (com.jaymospowers.compat.ComboClashCompat.ownedBy(player, CLASH_SET)) {
-			// (a cut of Combo Clash's string does the rest its own way: CLASH_SET)
+		if (com.jaymospowers.combat.Fighting.ownedBy(player, CLASH_SET)) {
+			// (a cut of the string does the rest its own way: CLASH_SET)
 			return;
 		}
 		if (stance.cutAt < now - 2 || stance.spent) {
@@ -823,23 +823,23 @@ public final class KatanaForms {
 			|| player.getLastHurtMob() == e;
 	}
 
-	// ---- in Combo Clash's string ----
+	// ---- in the string ----
 
 	/**
-	 * Andy (2026-11-29): the katana forms go into Combo Clash's 4-hit string. With a katana in hand and the forms known
+	 * Andy (2026-11-29): the katana forms go into the 4-hit string. With a katana in hand and the forms known
 	 * ({@link #ready}), each blow of the string is one of the stance's cuts, its clip leading the hit as ever. Iai: the
 	 * first three step through the first two draws, the fourth is the finishing cut, or the launcher with jump held (Combo
 	 * Clash's uppercut, our launcher, lifts the foe), and a blow out of a forward dash is the dash slash (a lunge). A charged
 	 * draw still makes the next blow the draw slash ({@link #DRAW_DAMAGE} again on top), a held blow (red) is drawn as one
 	 * too, and a blow out of the scabbard lands {@link #SHEATH_DAMAGE} harder. Kendo: aimed or unaimed strikes, tsuki the
-	 * fourth, a perfect parry's counter, each with its stride. Combo Clash keeps the timing, reach and damage, and its soft
+	 * fourth, a perfect parry's counter, each with its stride. the string keeps the timing, reach and damage, and its soft
 	 * finisher throw.
 	 */
 	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			if (!ready(player)) {
-				return com.jaymospowers.compat.ComboClashCompat.NOT_OURS;
+				return com.jaymospowers.combat.Fighting.NOT_OURS;
 			}
 			long now = player.level().getGameTime();
 			Stance stance = player.getAttached(STANCE);
@@ -860,7 +860,7 @@ public final class KatanaForms {
 				play(player, name, blow.drawTicks());
 				com.jaymospowers.combat.moves.MoveData.thrownId(player, "katana_kendo", "katana_form." + name);
 				stride(player, name.equals(TSUKI) ? PASS : STAMP);
-				return com.jaymospowers.compat.ComboClashCompat.THROWN;
+				return com.jaymospowers.combat.Fighting.THROWN;
 			}
 			boolean draw = stance != null && now < stance.drawUntil;
 			if (draw) {
@@ -890,7 +890,7 @@ public final class KatanaForms {
 			play(player, name, blow.drawTicks());
 			// (the Within: the cut by its form, combat.moves.MoveData)
 			com.jaymospowers.combat.moves.MoveData.thrownId(player, "katana_iai", "katana_form." + name);
-			return lunge ? com.jaymospowers.compat.ComboClashCompat.LUNGE : com.jaymospowers.compat.ComboClashCompat.THROWN;
+			return lunge ? com.jaymospowers.combat.Fighting.LUNGE : com.jaymospowers.combat.Fighting.THROWN;
 		}
 
 		@Override

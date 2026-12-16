@@ -63,8 +63,8 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>The loop:</b> no blow shoves: each stuns ({@link #STUN_TICKS}, refreshed each blow: a mob's AI and movement
  * stop, a player's movement keys go dead and no attack of theirs starts or lands), round and round; only counters and the barrage's last punch throw. Andy
  * (2026-11-30): "time flow should infinite loop as well"; players "have an evasive meter ... thats how players can break
- * combos". Each blow fills the struck player's meter (Combo Clash's), and the dodge key with it full breaks the stun
- * ({@link #escape}). Without Combo Clash there's no meter, so for a player every {@link #SET_SIZE}th blow still throws.</li>
+ * combos". Each blow fills the struck player's meter (the fight's), and the dodge key with it full breaks the stun
+ * ({@link #escape}).</li>
  * <li><b>Counter variants:</b> against a single attacker the counter is one of six longer moves: {@link #CIRCLE} (round to its back, then the blow), {@link #SLIP} (sidestep, then a body blow),
  * {@link #DEFLECT} (one of {@link #DEFLECTS} arm parries, the attacker staggers, then the riposte), {@link #VAULT}
  * (over its head, then a hammer fist from behind), {@link #SWEEP} (drop and spin, its legs swept, then a rising palm
@@ -138,9 +138,9 @@ public final class ChronoFlow {
 	static final double LOCK_CONE = 0.55;
 	/** A countered attacker is staggered: Slowness and Weakness this long. */
 	static final int STAGGER_TICKS = 40;
-	/** Out of a stun by the evasive, no Time Flow blow or stun touches you for this long (ticks; Combo Clash's own safe ticks). */
+	/** Out of a stun by the evasive, no Time Flow blow or stun touches you for this long (ticks; the evasive's own safe ticks). */
 	static final int ESCAPE_TICKS = 12;
-	/** Each blow stuns for this long (refreshed each blow); a player with no evasive meter (no Combo Clash) is thrown by every {@code SET_SIZE}th. */
+	/** Each blow stuns for this long (refreshed each blow); the struck player's evasive meter fills. */
 	public static final int STUN_TICKS = 15, SET_SIZE = 4;
 	static final double FINISHER_PUSH = 1.3;
 	/**
@@ -312,7 +312,7 @@ public final class ChronoFlow {
 		}
 	}
 
-	/** Client → server: the dodge key in a Time Flow stun with Combo Clash's combat mode off (in it, its own dash key asks). */
+	/** Client → server: the dodge key in a Time Flow stun with combat mode off (in it, its own dash key asks). */
 	public record Escape() implements CustomPacketPayload {
 		public static final Type<Escape> TYPE = new Type<>(JaymosPowers.id("chrono_escape"));
 		public static final StreamCodec<ByteBuf, Escape> CODEC = StreamCodec.unit(new Escape());
@@ -450,8 +450,8 @@ public final class ChronoFlow {
 	 * fight (out cold, bound).
 	 */
 	public static void escape(ServerPlayer player) {
-		if (!stunned(player) || !player.isAlive() || com.jaymospowers.compat.ComboClashCompat.cantFight(player)
-			|| !com.jaymospowers.compat.ComboClashCompat.evasive(player)) {
+		if (!stunned(player) || !player.isAlive() || com.jaymospowers.combat.Fighting.cantFight(player)
+			|| !com.jaymospowers.combat.Fighting.evasive(player)) {
 			return;
 		}
 		ESCAPED.put(player.getUUID(), player.level().getGameTime() + ESCAPE_TICKS);
@@ -469,7 +469,7 @@ public final class ChronoFlow {
 
 	/**
 	 * Andy (2026-11-30), on what the close camera goes on: "Last killing blow". A foe killed by your own blow in Time Flow
-	 * (Combo Clash's string close in too) while no one else's blow is held off you.
+	 * (the string close in too) while no one else's blow is held off you.
 	 */
 	private static void killed(LivingEntity victim, DamageSource source) {
 		if (!(attackOf(source) instanceof ServerPlayer player) || player == victim || !on(player)
@@ -745,7 +745,7 @@ public final class ChronoFlow {
 		float weapon = Math.max(0.0F, (float)player.getAttributeValue(Attributes.ATTACK_DAMAGE) - 1.0F) * WEAPON_SHARE;
 		float damage = (DAMAGE[style] + weapon) * (1.0F + bonus);
 		// every blow stuns and only a counter's answer throws (with no evasive meter to break out by, so does a player's fourth)
-		boolean finisher = target instanceof ServerPlayer && !com.jaymospowers.compat.ComboClashCompat.hasEvasive()
+		boolean finisher = target instanceof ServerPlayer && !com.jaymospowers.combat.Fighting.hasEvasive()
 			&& (fighter.combo + 1) % SET_SIZE == 0;
 		boolean pushes = finisher || style == COUNTER;
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -804,10 +804,10 @@ public final class ChronoFlow {
 		}
 	}
 
-	/** A Time Flow blow landed on {@code target}: a player's evasive meter fills, as any blow of Combo Clash's fills it. */
+	/** A Time Flow blow landed on {@code target}: a player's evasive meter fills, as any blow of the string fills it. */
 	private static void fillEvasive(LivingEntity target) {
 		if (target instanceof ServerPlayer struck) {
-			com.jaymospowers.compat.ComboClashCompat.fillEvasive(struck);
+			com.jaymospowers.combat.Fighting.fillEvasive(struck);
 		}
 	}
 

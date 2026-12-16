@@ -62,7 +62,8 @@ public final class HitStopClient {
 		if (player.getId() == stop.attacker() || player.getId() == stop.target()) {
 			Entity other = player.level().getEntity(player.getId() == stop.attacker() ? stop.target() : stop.attacker());
 			Vec3 from = other == null ? null : other.getBoundingBox().getCenter();
-			ScreenShake.add(SHAKE_PER_TICK * stop.ticks(), stop.ticks() + 3, from);
+			// (less again for a blow the armour turned: HitShareClient, Andy's Visceral pick "the camera kick backs off on armour")
+			ScreenShake.add(SHAKE_PER_TICK * stop.ticks() * com.jaymospowers.client.combat.HitShareClient.kick(stop.target()), stop.ticks() + 3, from);
 		}
 	}
 

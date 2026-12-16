@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The dodge, from the ground up (Andy, 2026-11-30, with a clip of the way he wants it): one system for every way and every
- * mode, in place of our dash and rolls and of Combo Clash's dashes on the ground (see {@code docs/dodge.md}).
+ * mode, in place of our dash and rolls and of the fight's dashes on the ground (see {@code docs/dodge.md}).
  * <ul>
  * <li><b>A tap is a dash</b> ({@link #DASH}): a low skid the way you hold, any way, as many as you have stamina for, one every
  * {@link #COOLDOWN} ticks.</li>
@@ -55,7 +55,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>A backward dash and then Jump is the backflip ({@link #chainOnBackDash}).</li>
  * </ul>
  * For {@link #EVADE_TICKS} of a dash and {@link #EVADE_ROLL_TICKS} of a roll a melee blow or a projectile misses you. A dash ends
- * a swing under way, Combo Clash's string keeping its place ({@code ComboClashCompat#dodged}).
+ * a swing under way, the string keeping its place ({@code Fighting#dodged}).
  * <p>Movement is the client's: it goes at once and tells the server ({@link Start}, {@link Extend}); the server checks the
  * rules, spends, opens the evasion, and tells the powers ({@link #onDodge}). {@link #ROLLING} is synced, so everyone sees it
  * ({@code EvadePose}). While it rolls the body is a block high at most ({@link #rollingLow}), so a roll goes under a low gap.
@@ -109,7 +109,7 @@ public final class Dodge {
 
 	/**
 	 * Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): a dash, or a landing roll.
-	 * {@code clash}: Combo Clash's combat mode is on for them ({@link #look}).
+	 * {@code clash}: combat mode is on for them ({@link #look}).
 	 */
 	public record Start(float x, float z, boolean dash, boolean clash) implements CustomPacketPayload {
 		public static final Type<Start> TYPE = new Type<>(JaymosPowers.id("dodge"));
@@ -175,7 +175,7 @@ public final class Dodge {
 
 	/**
 	 * How a dodge {@code player} starts is drawn ({@link #LOOK_OURS} and the rest; both sides): {@code dash}, a dash and not a
-	 * landing; {@code clash}, Combo Clash's combat mode on; {@code along}, the cosine of its way off where they face.
+	 * landing; {@code clash}, combat mode on; {@code along}, the cosine of its way off where they face.
 	 */
 	public static int look(Player player, boolean dash, boolean clash, double along) {
 		if (!dash || spiritCarries(player) || Boolean.TRUE.equals(player.getAttached(STRETCHY))) {
@@ -217,7 +217,7 @@ public final class Dodge {
 	 * forward dash in its combat mode, or the Legends Mod Core's evades ({@code CoreMotionPal}). A roll and a flip are always our own.
 	 */
 	public static final int LOOK_OURS = 0, LOOK_CLASH = 1, LOOK_LEGENDS = 2;
-	/** Combo Clash's dash is its forward one: a dash this near straight ahead (cosine off where they face). */
+	/** the fight's dash is its forward one: a dash this near straight ahead (cosine off where they face). */
 	public static final double CLASH_COS = 0.5;
 	/** The powers whose holders' dashes are the Legends evades. */
 	public static final java.util.Set<String> ACROBATIC_POWERS = java.util.Set.of("web", "wind");
@@ -453,7 +453,7 @@ public final class Dodge {
 		Long last = LAST.get(player.getUUID());
 		// the client checked the ground as it went; by now the server may already have it in the air
 		if (last != null && now - last < gap(player) - COOLDOWN_SLACK || !(Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player))
-			|| Crawl.crawling(player) || com.jaymospowers.compat.ComboClashCompat.clashStunned(player)
+			|| Crawl.crawling(player) || com.jaymospowers.combat.Fighting.clashStunned(player)
 			|| com.jaymospowers.combat.Tempo.dodgeLocked(player) && !quickFeet.test(player)) {
 			// (never from prone, nor out of a stun: that's the evasive's; nor out of a flinch or a miss's recovery, Tempo)
 			return;
@@ -480,8 +480,8 @@ public final class Dodge {
 		int kind = start.dash() || spiritCarries(player) ? DASH : ROLL;
 		int look = look(player, start.dash(), start.clash(), dir.dot(facing));
 		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, kind, look));
-		com.jaymospowers.compat.ComboClashCompat.dodged(player, dir.dot(facing) > -BACKWARD_COS);
-		if (look == LOOK_CLASH && !com.jaymospowers.compat.ComboClashCompat.clashDash(player)) {
+		com.jaymospowers.combat.Fighting.dodged(player, dir.dot(facing) > -BACKWARD_COS);
+		if (look == LOOK_CLASH && !com.jaymospowers.combat.Fighting.clashDash(player)) {
 			// (its motion couldn't be played: drawn as our own)
 			player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, kind, LOOK_OURS));
 		}

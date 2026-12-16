@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Picking the blows of your string (Andy, 2026-12-08: "weapon forms should let you pick the attacks in your string,
- * something like the five arts belt. before unlocking, you do the default 4 hit string"). Combo Clash's 4-hit string
+ * something like the five arts belt. before unlocking, you do the default 4 hit string"). the 4-hit string
  * with a weapon Better Combat knows throws that weapon's own attacks ({@code compat.BetterCombatClash}): by default the
  * first three blows step through them and the fourth is the finisher, the heaviest. A pick is an attack's place in the
  * weapon's list, so attacks added to a weapon go on the end of it. Each of the {@link #BLOWS} places can be set to any

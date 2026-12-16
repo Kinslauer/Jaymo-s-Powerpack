@@ -156,7 +156,7 @@ public final class WebZipStrike {
 			com.jaymospowers.combat.Stagger.stagger(level, foe, player, player.position(), 1.0F, 0);
 		}
 		// off the foe's chest, back and up so you stay airborne for a jump cancel
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		player.resetFallDistance();
 		ServerPlayNetworking.send(player, new WebNet.Nudge(away.scale(-REBOUND).add(0.0, 0.42, 0.0)));
 		Vec3 at = foe.getBoundingBox().getCenter();

@@ -4,7 +4,7 @@ import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.armory.Toolbelt;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.client.UiStyle;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.compat.ToolBeltCompat;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
@@ -33,8 +33,8 @@ import net.minecraft.world.item.ItemStack;
  * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
  * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause. Darktide's forms and an Arsenal's
  * stances share the key ({@link #modeFor}).
- * <p>It no longer touches Combo Clash's combat mode (Andy, 2026-12-07: on Tab it "constantly switches and the input gets
- * lost"); that is the ] wheel's and its own key's now ({@link ComboClashClient#toggle}). The key was Caps Lock (tapped),
+ * <p>It no longer touches combat mode (Andy, 2026-12-07: on Tab it "constantly switches and the input gets
+ * lost"); that is the ] wheel's and its own key's now ({@link FightingClient#toggle}). The key was Caps Lock (tapped),
  * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
  * ({@code KeyConflicts}), as does the Traveler Tool Belt's own menu key.
  */

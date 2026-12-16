@@ -49,7 +49,7 @@ public final class DinoClient {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Dino.id("dino_status"), DinoHud::extract);
 		ClientTickEvents.END_CLIENT_TICK.register(client -> keys());
 		// a rider's attack goes to the dinosaur, not a swing of their own arm
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			if (riddenDino() == null) {
 				return false;
 			}

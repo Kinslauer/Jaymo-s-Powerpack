@@ -2,7 +2,6 @@ package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.ThrownWeapon;
-import com.jaymospowers.compat.ComboClashCompat;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.TreeLocks;
 import io.netty.buffer.ByteBuf;
@@ -84,7 +83,7 @@ public final class WeaponThrow {
 	 * mode, nothing throwable in hand). Whoever calls it says whether it may come back.
 	 */
 	public static @org.jspecify.annotations.Nullable ThrownWeapon hurl(ServerPlayer player, float rawCharge) {
-		if (player.isSpectator() || ComboClashCompat.cantFight(player) || !CombatStance.on(player)) {
+		if (player.isSpectator() || Fighting.cantFight(player) || !CombatStance.on(player)) {
 			return null;
 		}
 		ItemStack main = player.getMainHandItem();

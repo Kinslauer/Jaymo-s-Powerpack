@@ -51,7 +51,7 @@ public final class Grounded {
 
 	/**
 	 * As {@link #begin(LivingEntity, int)}; {@code whoosh} false leaves the swing's whoosh to the caller (the string's held
-	 * blows whoosh as they're let go, not as they start: {@code ComboClashCompat#swingArm}).
+	 * blows whoosh as they're let go, not as they start: {@code Fighting#swingArm}).
 	 */
 	public static void begin(LivingEntity body, int ticks, boolean whoosh) {
 		if (body.level().isClientSide()) {

@@ -152,13 +152,13 @@ public final class DarktidePose {
 		if (!(state instanceof LivingEntityRenderState living) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
-		// Never fight Player Animation Library's first-person swing pass, and yield plain guard poses while Combo Clash is swinging.
+		// Never fight Player Animation Library's first-person swing pass, and yield plain guard poses while the fight's dash is drawn.
 		boolean fpPass = com.jaymospowers.client.power.wind.CombatAnimCompat.firstPersonPass(living);
 		Pose pose = living.getData(KEY);
 		if (pose != null && !fpPass) {
 			boolean clashSwinging = pose.kind == 0
 				&& living instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState avatar
-				&& com.jaymospowers.client.compat.ComboClashClient.moving(avatar);
+				&& com.jaymospowers.client.combat.FightingClient.moving(avatar);
 			if (!clashSwinging) {
 				Integer line = living.getData(LINE);
 				applyPose(h, pose, line == null ? 0 : line);

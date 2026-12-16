@@ -219,7 +219,7 @@ public final class ApeMoves {
 
 	/**
 	 * The swipe's sweep from the {@code left} arm (or the right) across his front: everyone in the arc is struck and flung
-	 * across it. {@code skipWithin} (blocks, to their edge; below 0 none): those this close are left alone, for Combo Clash's
+	 * across it. {@code skipWithin} (blocks, to their edge; below 0 none): those this close are left alone, for the string's
 	 * own blow to strike ({@code ApeClash}).
 	 */
 	static void swipeArc(ServerPlayer player, ZFighterPower.Live live, boolean left, double skipWithin) {

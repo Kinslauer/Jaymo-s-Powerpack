@@ -429,7 +429,7 @@ public final class WebStrength {
 			return;
 		}
 		Stuck old = STUCK.get(target.getUUID());
-		// in Combo Clash's string, the blow it threw says which of the five this is (WebClash)
+		// in the string, the blow it threw says which of the five this is (WebClash)
 		int thrown = WebClash.blowOn(player, target);
 		if (thrown < 0) {
 			return;
@@ -511,7 +511,7 @@ public final class WebStrength {
 		}
 	}
 
-	/** A blow of Webbed Fists in Combo Clash's string landed on {@code target} without the hit event seeing it (WebClash). */
+	/** A blow of Webbed Fists in the string landed on {@code target} without the hit event seeing it (WebClash). */
 	static void clashHit(ServerPlayer player, LivingEntity target) {
 		stickyHit(player, target);
 	}

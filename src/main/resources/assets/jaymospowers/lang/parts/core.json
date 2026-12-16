@@ -40,6 +40,7 @@
 	"message.jaymospowers.unlocked": "New ability",
 	"key.jaymospowers.meditate": "Shadowbox (hold, stand still)",
 	"key.jaymospowers.crawl": "Crawl (go prone / get up)",
+	"key.jaymospowers.combat_mode": "Combat Mode (on / off)",
 	"message.jaymospowers.meditate.locked": "Learn Meditation in the Survival tree (K) first.",
 	"message.jaymospowers.meditate.sit": "To sit and meditate, press the Sit key (]), or stand still, sneak and look down for a few seconds.",
 	"key.jaymospowers.sit": "Sit / action wheel (tap: the last pick, Sit at first; hold: the wheel; in midair: change how you fall)",
