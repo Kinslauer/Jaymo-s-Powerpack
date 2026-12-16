@@ -1894,6 +1894,16 @@ public final class LifeStory {
 			// its piglin rivals) is made first, behind the loading screen
 			ServerLevel nether = Stacked.level(server, net.minecraft.world.level.Level.NETHER);
 			StoryGround.aheadIn(player, nether, netherAhead(server, departure.wanted().origin), HORNKIN_LAND, () -> go.accept(road0));
+		} else if (road0 == Start.GREENSKIN && campRaised(RaisedPeoples.of(player)) && noCampFree(server, player, departure.wanted().origin)) {
+			// (Andy 2026-12-16) no camp of their people stands free (camps rise in play, so a new world has none): one is
+			// raised for them (RaisedCamps), its land made first behind the loading screen; no site found, looked for elsewhere
+			ServerLevel overworld = server.overworld();
+			BlockPos site = RaisedCamps.plan(overworld, player, RaisedCamps.kind(RaisedPeoples.of(player)), departure.wanted().origin);
+			if (site == null) {
+				departure.elsewhere(server, road0);
+			} else {
+				StoryGround.aheadIn(player, overworld, site, RaisedCamps.LAND, () -> go.accept(road0));
+			}
 		} else if (road0 == Start.VILLAGE || road0 == Start.SHIPWRECK || road0 == Start.HAVEN) {
 			// (Deck crash 2026-11-13 07:43) the land where the start will most likely put them is made first, in the
 			// background, while they wait behind the loading screen; making it as the start ran held the server thread
@@ -1906,6 +1916,28 @@ public final class LifeStory {
 		} else {
 			go.accept(road0);
 		}
+	}
+
+	/** Whether {@code people}'s start wakes by a camp that is raised for it when none stands (not the Hornkin's fort, nor the illagers' outposts). */
+	private static boolean campRaised(RaisedPeoples.@Nullable People people) {
+		return people != RaisedPeoples.People.HORNKIN && people != RaisedPeoples.People.ILLAGER;
+	}
+
+	/** (Andy 2026-12-16) Whether no camp {@code player}'s people would raise them in ({@link #arrive}'s) stands free in the world. */
+	private static boolean noCampFree(MinecraftServer server, ServerPlayer player, BlockPos origin) {
+		ServerLevel level = server.overworld();
+		RaisedPeoples.People people = RaisedPeoples.of(player);
+		if (people == RaisedPeoples.People.SCALEBANE) {
+			return sellswordCamp(server, origin, f -> freePlace(level, f.seat())) == null;
+		}
+		return GreenskinLife.home(server, origin, f -> greenskinKind(server, people).test(f) && freePlace(level, f.seat())) == null;
+	}
+
+	/** The camps that may raise {@code people}: an orc camp for a half-orc or a born orc, a goblin village for the goblins', any for none. */
+	private static java.util.function.Predicate<Faction> greenskinKind(MinecraftServer server, RaisedPeoples.@Nullable People people) {
+		return people == null ? f -> true
+			: people == RaisedPeoples.People.HALF_ORC || people == RaisedPeoples.People.ORC ? f -> Camps.orc(server, f.id())
+			: f -> Camps.goblin(server, f.id());
 	}
 
 	/**
@@ -2043,6 +2075,7 @@ public final class LifeStory {
 		}
 		JaymosKingdoms.LOGGER.info("{} skipped the wait for their start ({}); setting out in the wild", player.getName().getString(), pending.start());
 		StoryGround.drop(player);
+		RaisedCamps.forget(player);
 		Departure skipped = pending.departure().skip(pending.start());
 		PENDING.put(id, new Pending(skipped, Start.WILD, pending.since()));
 		DEPARTED.add(id);
@@ -2717,6 +2750,10 @@ public final class LifeStory {
 				} else if (people == RaisedPeoples.People.SCALEBANE) {
 					// just outside a camp that keeps scalebane sellswords (a barbarian camp, an orc camp or a goblin village)
 					Faction camp = sellswordCamp(server, spawn, f -> freePlace(level, f.seat()));
+					if (camp == null) {
+						// (Andy 2026-12-16) none standing: the camp raised for them as they set out (RaisedCamps)
+						camp = RaisedCamps.raise(level, player, Camps.BARBARIAN);
+					}
 					if (camp != null) {
 						place = camp.seat();
 						to = spot(level, mate, camp.seat(), RaisedPeoples.SELLSWORD_WAKE_MIN, RaisedPeoples.SELLSWORD_WAKE_MAX, random);
@@ -2728,10 +2765,13 @@ public final class LifeStory {
 					// (0.7.443) just outside the orc camp or goblin village that raised you (GreenskinLife): (Andy 2026-12-11) the
 					// one the page picked, an orc camp for a half-orc or a born orc, a goblin village for the goblins'
 					// (Tiv) one nobody else was raised in; with every one taken, the wild
-					java.util.function.Predicate<Faction> kind = people == null ? f -> true
-						: people == RaisedPeoples.People.HALF_ORC || people == RaisedPeoples.People.ORC ? f -> Camps.orc(server, f.id())
-						: f -> Camps.goblin(server, f.id());
+					java.util.function.Predicate<Faction> kind = greenskinKind(server, people);
 					Faction camp = GreenskinLife.home(server, spawn, f -> kind.test(f) && freePlace(level, f.seat()));
+					if (camp == null) {
+						// (Andy 2026-12-16) none standing (camps rise in play, so a new world has none): the camp raised for
+						// them as they set out (RaisedCamps)
+						camp = RaisedCamps.raise(level, player, RaisedCamps.kind(people));
+					}
 					if (camp != null) {
 						place = camp.seat();
 						to = spot(level, mate, camp.seat(), GreenskinLife.WAKE_MIN, GreenskinLife.WAKE_MAX, random);

@@ -72,7 +72,11 @@ final class OrcCamps {
 
 	/** Orc country: savanna, badlands, taiga, dark forest, hills, plains and snowy plains (not jungles, swamps, deserts or the sea). */
 	static boolean land(ServerLevel level, BlockPos at) {
-		Holder<Biome> biome = level.getBiome(at);
+		return country(level.getBiome(at));
+	}
+
+	/** Whether {@code biome} is orc country ({@link #land}): also read from the seed, for land not made yet. */
+	static boolean country(Holder<Biome> biome) {
 		return biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_HILL)
 			|| biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PLAINS) || biome.is(Biomes.SNOWY_PLAINS) || biome.is(Biomes.MEADOW);
 	}
