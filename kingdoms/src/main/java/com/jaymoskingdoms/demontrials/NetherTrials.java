@@ -81,6 +81,7 @@ public final class NetherTrials {
 
 	public static void register() {
 		// (the attachments register themselves when this class loads)
+		TrialFights.register();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			// the kingdom's king, loaded with the hall's chunks after he took it: the hall is the master's now
 			if (entity instanceof DecayingKing && !entity.entityTags().contains(TRIAL_TAG)) {
