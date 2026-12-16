@@ -25791,3 +25791,20 @@ Kingdoms built and both tales passed validation. No in-game test.
 - Smiths melt the town's worn and spare iron and bronze gear there, light it with lava when it's cold, open the faucet and carry the ingots to the stores. Steel realms alloy steel in it. Masons grout cracked bricks.
 - Ask a smith on the hail wheel to hire the smeltery (cheaper the better the town thinks of you) until you walk off; a hired one needs no Smelter trade. Or have them smelt what you hold out and come back for the ingots. Using it unhired counts as using the town's work block.
 - Barbarian camps (Grim's and plain ones) put up a rough smeltery in their own stone once they've grown: a melter over a campfire with a faucet and casting table.
+
+## 0.21.8 (2026-12-16): Eternal Starlight, part 5: stone, ice and ores, and the permafrost (#3446)
+
+- **Permafrost**: the Permafrost Forest and the Permafrost Peaks (cold northland woods and heights, under pale skies) and the Icy Sea now have their own places on the Starlight's map. Their ground is eternal ice down to the deep, haze ice below; their caves hold shafts of glacite and drifts of ashen snow; the icy sea grows great spikes of thin eternal ice.
+- **Stone**: grimstone and voidstone now come in slabs, stairs and walls, bricks, polished stone and tiles (with cracked kinds), chiseled and glowing stone; nebulaite and its bricks; eternal ice and haze ice with their bricks and lanterns, reinforced ice and its pane, and ashen snow layers. Stone spikes rise in the Starlight Forest and on the grim shore.
+- **Ores**: starcore, deepsilver, saltpeter and redstone in grimstone, voidstone and both ices; malarite in grimstone and voidstone; glacite. They give starcore, raw deepsilver, saltpeter powder, malarite and glacite shards; smelt and pack them into blocks with upstream's recipes. A starcore block drinks up lava near it and turns blazing (water puts it out); break a blazing one open with a pickaxe for a starcore light.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightFeatures` (spike, glacite, ashen snow), `StarcoreBlock`, `IceLanternBlock`, `AshenSnowBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. Tools and armour of these metals are for Powers; upstream's starlit diamond is left out (the pack keeps diamond gear off).
+- Built by the PR checks only; not played.
+
+## 0.21.9 (2026-12-16): Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (#3450)
+
+- **Crystallized Desert**: a desert of twilight sand over twilight sandstone, now in its own place on the Starlight's map. Red and blue starlight crystal spires rise from it, ringed with crystal clusters, crystalfleurs and crystal moss; dead lunar trees stand bare, some of their logs crystallized; desert amethysias, sunset thornbloom, amethysia grass and dead lunar bushes grow on the sand. Its caves glitter with crystal roots, crystallized grass, the tall twilvewyrm herb and stellafly and glimmerfly bushes, over patches of red and blue crystal moss.
+- **Lunaris cactus**: grows like a cactus and pricks the same; a stalk three tall grows a fruit on top. Eat the fruit (it may make you glow, or sick), cook it into gel and pack the gel into a bouncy gel block, or carve it in place with shears into a carved fruit or a fruit lantern.
+- **Glimmer Scrubland**: groves of small lunar trees in all three colours, with stretches of big ones between, tall grass, and leaning monoliths of grimstone.
+- **Blocks**: crystallized sand, dimslag (a gravel that now and then gives a deepsilver nugget) in every biome's ground, starlight crystal blocks, clusters and lanterns, red starlight crystal shards, crystal moss blocks and carpets, crystalfleur vines.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightFeatures` (dead lunar tree, starlight crystal, block patch, noise choice, pillar), `LunarisCactusBlock`, `DesertFlowerBlock`, `StoneTallPlantBlock`; blocks, recipes and worldgen from `tools/gen_starlight.py`. The desert flowers' stew gives poison until Powers has upstream's Crystal Infection.
+- Built by the PR checks only; not played.
