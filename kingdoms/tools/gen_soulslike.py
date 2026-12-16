@@ -293,10 +293,11 @@ def drops():
         write(os.path.join(DATA, NS, "loot_table", "blocks", ore + ".json"), {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
-                {"type": "minecraft:item", "name": "%s:%s" % (NS, ore), "conditions": [{"condition": "minecraft:tool/can_silk_touch"}]},
-                {"type": "minecraft:item", "name": metal, "functions": [
-                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
-                    {"function": "minecraft:explosion_decay"}]}]}]}],
+                # 26.3's shape, as vanilla's diamond_ore: "condition" names the silk-touch predicate, "modifier" the functions
+                {"type": "minecraft:item", "name": "%s:%s" % (NS, ore), "condition": "minecraft:tool/can_silk_touch"},
+                {"type": "minecraft:item", "name": metal, "modifier": [
+                    {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"type": "minecraft:explosion_decay"}]}]}]}],
             "random_sequence": "%s:blocks/%s" % (NS, ore)})
     # monsters' drops as the old mod's datagen made them, what's Powers' (the Rime Giant's soul ingots) in
     # #jaymoskingdoms:mob_drops/<monster>, empty until Powers fills it
