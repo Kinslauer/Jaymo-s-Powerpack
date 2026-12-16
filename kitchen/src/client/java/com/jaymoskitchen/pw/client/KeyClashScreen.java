@@ -30,6 +30,8 @@ final class KeyClashScreen extends Screen {
 	/** A key pressed for {@link #capturing} that something else uses, and what uses it. */
 	private InputConstants.@Nullable Key taken;
 	private List<KeyMapping> takenBy = List.of();
+	/** Later was clicked: the bottom row asks next clash or skip all (Andy, 2026-12-16). */
+	private boolean later;
 
 	KeyClashScreen(String key, List<KeyMapping> sharing) {
 		super(Component.translatable("screen.jaymoskitchen.key_clash"));
@@ -39,6 +41,11 @@ final class KeyClashScreen extends Screen {
 
 	private Component keyName() {
 		return InputConstants.getKey(this.key).getDisplayName();
+	}
+
+	/** "One key, two moves", or the count when more share it. */
+	private Component heading() {
+		return this.sharing.size() > 2 ? Component.translatable("screen.jaymoskitchen.key_clash.many", this.sharing.size()) : this.title;
 	}
 
 	private int panelH() {
@@ -59,7 +66,7 @@ final class KeyClashScreen extends Screen {
 
 	@Override
 	protected void init() {
-		Component body = this.capturing < 0 ? Component.translatable("screen.jaymoskitchen.key_clash.body", keyName())
+		Component body = this.capturing < 0 ? Component.translatable(this.sharing.size() > 2 ? "screen.jaymoskitchen.key_clash.body_many" : "screen.jaymoskitchen.key_clash.body", keyName())
 			: this.taken != null ? Component.translatable("screen.jaymoskitchen.key_clash.taken", this.taken.getDisplayName(), names(this.takenBy))
 			: Component.translatable("screen.jaymoskitchen.key_clash.press", Component.translatable(this.sharing.get(this.capturing).getName()));
 		this.lines = this.font.split(body, W - PAD * 2);
@@ -80,12 +87,30 @@ final class KeyClashScreen extends Screen {
 		}
 		int bottom = top() + panelH() - PAD - UiStyle.BUTTON_H;
 		int half = (W - PAD * 3) / 2;
-		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymoskitchen.key_clash.keep"), b -> {
+		if (this.later) {
+			// Later: open the next clash now, or skip every clash still waiting
+			addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymoskitchen.key_clash.next"), b -> onClose())
+				.bounds(x + PAD, bottom, half, UiStyle.BUTTON_H).build());
+			addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymoskitchen.key_clash.skip_all"), b -> {
+				KeyClashes.skipAll();
+				onClose();
+			}).bounds(x + PAD * 2 + half, bottom, half, UiStyle.BUTTON_H).build());
+			return;
+		}
+		addRenderableWidget(FlatButton.builder(Component.translatable(this.sharing.size() > 2 ? "screen.jaymoskitchen.key_clash.keep_all"
+			: "screen.jaymoskitchen.key_clash.keep"), b -> {
 			KeyClashes.keepBoth(this.sharing);
 			onClose();
 		}).bounds(x + PAD, bottom, half, UiStyle.BUTTON_H).build());
-		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymoskitchen.key_clash.later"), b -> onClose())
-			.bounds(x + PAD * 2 + half, bottom, half, UiStyle.BUTTON_H).build());
+		addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymoskitchen.key_clash.later"), b -> {
+			// nothing else waiting: Later just closes
+			if (this.minecraft.player == null || KeyClashes.waiting(this.minecraft, this.minecraft.player) == 0) {
+				onClose();
+				return;
+			}
+			this.later = true;
+			rebuildWidgets();
+		}).bounds(x + PAD * 2 + half, bottom, half, UiStyle.BUTTON_H).build());
 	}
 
 	private static Component names(List<KeyMapping> mappings) {
@@ -163,7 +188,7 @@ final class KeyClashScreen extends Screen {
 		int x = left();
 		int y = top();
 		UiStyle.panel(graphics, x, y, W, panelH(), ACCENT);
-		UiStyle.header(graphics, this.font, x, y, W, null, this.title, keyName(), ACCENT, 0);
+		UiStyle.header(graphics, this.font, x, y, W, null, heading(), keyName(), ACCENT, 0);
 		int ty = y + UiStyle.HEADER;
 		for (FormattedCharSequence line : this.lines) {
 			graphics.text(this.font, line, x + PAD, ty, this.taken != null ? UiStyle.BAD : UiStyle.TEXT);

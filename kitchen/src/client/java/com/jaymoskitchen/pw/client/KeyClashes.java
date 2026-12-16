@@ -244,6 +244,22 @@ public final class KeyClashes {
 		return a.compareTo(b) < 0 ? a + "|" + b : b + "|" + a;
 	}
 
+	/** How many clashes still wait their turn after the one open now. */
+	static int waiting(Minecraft minecraft, Player player) {
+		int n = 0;
+		for (String key : QUEUE) {
+			if (clashing(minecraft, player, key).size() > 1) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** Skip every clash still waiting (Later, then Skip all); they're offered again next time you join a world. */
+	static void skipAll() {
+		QUEUE.clear();
+	}
+
 	/** Keep every share among {@code mappings}: never ask about these pairs again. */
 	static void keepBoth(List<KeyMapping> mappings) {
 		Set<String> pairs = keep();
