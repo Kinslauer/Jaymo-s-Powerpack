@@ -1,0 +1,9 @@
+{
+  "message.jaymoskingdoms.theft.cry.kidnap.0": "They've taken a child! Stop them!",
+  "message.jaymoskingdoms.theft.cry.kidnap.1": "Guards! Someone's carrying off a little one!",
+  "crime.jaymoskingdoms.kidnap": "carrying off a child",
+  "bust.jaymoskingdoms.crime.kidnap": "carrying off a child",
+  "bounty.jaymoskingdoms.crime.kidnap": "carrying off a child",
+  "recall.jaymoskingdoms.crime.kidnap": "carrying off one of our children",
+  "work.jaymoskingdoms.crime.kidnap": "carrying off a child"
+}

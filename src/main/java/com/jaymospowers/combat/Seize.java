@@ -81,7 +81,7 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Anything bigger than a person wants brawn ({@link #strongEnough}). Any player you could hurt can be taken: they hang limp
  * with no control and mash sneak to break free ({@link #STRUGGLE_PRESSES}), and so can any grown villager (Andy,
- * 2026-12-16: MCA folk, guards, camp folk; not children). Pets, bosses and anything you could lift
+ * 2026-12-16: MCA folk, guards, camp folk; a child is slung over the shoulder instead, {@link Carry#snatch}). Pets, bosses and anything you could lift
  * ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
  * after you is grabbed bare-handed only, so feeding and the like still work. When it ends a {@link #LOCKED_TICKS} (3 s)
  * window follows in which you can't grab again ({@link #MISS_LOCK} after grabbing air).
@@ -385,6 +385,12 @@ public final class Seize {
 			return;
 		}
 		LivingEntity best = target(holder);
+		LivingEntity child = child(holder);
+		if (child != null && (best == null || holder.distanceToSqr(child) <= holder.distanceToSqr(best)) && Carry.snatch(holder, child)) {
+			// (Andy 2026-12-16) a child is slung over the shoulder and carried off, as raiders do, never grappled
+			sweep(holder);
+			return;
+		}
 		if (best != null && !strongEnough(holder, best)) {
 			Long noted = NOTED.get(id);
 			if (noted == null || now < noted || now - noted >= 40) {
@@ -438,6 +444,23 @@ public final class Seize {
 		double bestDist = Double.MAX_VALUE;
 		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
 			if (!canSeize(holder, foe)) {
+				continue;
+			}
+			double d = holder.distanceToSqr(foe);
+			if (d < bestDist) {
+				bestDist = d;
+				best = foe;
+			}
+		}
+		return best;
+	}
+
+	/** The nearest child villager in reach in front of {@code holder}, for {@link Carry#snatch}; null if none. */
+	private static @Nullable LivingEntity child(ServerPlayer holder) {
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
+			if (!foe.isBaby() || !Carry.isVillager(foe) || !foe.isAlive() || Carry.isCarried(foe) || !inRange(holder, foe) || !holder.hasLineOfSight(foe)) {
 				continue;
 			}
 			double d = holder.distanceToSqr(foe);

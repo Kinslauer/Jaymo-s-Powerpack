@@ -1,3 +1,4 @@
-# born orcs and goblins wear their green
+# born orcs and goblins wear their green, carrying off a child is a crime when heard
 - **Skin**: a player born an orc or a goblin (the "Of another blood" / "Raised by another people" roads, the monster-born) now wears their brood's own green on their whole skin, picked from their character like an NPC orc's (on their figure in the creator too). Before, only their tusks and marks were tinted and the skin under them stayed the human tone. Half-orcs keep their slider tone. (`McaVerdantSkinMixin`, `Greenskins.skin`)
+- **Kidnapping**: a child a player snatches (Powers' F grab) cries "Help! They've got me!". If any of the town's grown folk, villagers or golems are within 16 blocks to hear it (no need to see), it's the new heavy crime `KIDNAP`: the cry goes up, the realm thinks much less of you and its guards come after you. Nobody near: nothing happens. (`ChildSnatching`, `Theft.Crime.KIDNAP`)
 - Built; not played.
