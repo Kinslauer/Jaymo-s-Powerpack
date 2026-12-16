@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 22:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3502 Recurring cast: four more, and foes who come back (Kingdoms, 2026-12-16)
 - [ ] #3501 Recurring cast: the same people come back (Kingdoms, 2026-12-16)
 - [ ] #3500 How talks feel, the story map and your companions (Kingdoms, 2026-12-16)
 - [ ] #3499 Cold hits for Kingdoms' resistance and weakness (Powers, Kingdoms, 2026-12-16)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3417 interact outline over a downed body - fits the body lying down (Powers, Kitchen, 2026-12-14)
 - [ ] #3416 Bosses of Mass Destruction groundwork: the shared boss body, timed moves and sounds (Kingdoms, 2026-12-14)
 - [ ] #3415 Eternal Starlight, part 1: the Starlight dimension and its portal (Kingdoms, 2026-12-14)
-- [ ] #3412 The Returning Knight, his Remnants and Dark Sorcerers (from Soulslike Weaponry) (Kingdoms, 2026-12-14)
-- …and 1457 older ones.
+- …and 1458 older ones.
 
 ## Health
 
