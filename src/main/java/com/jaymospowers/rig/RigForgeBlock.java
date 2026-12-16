@@ -139,7 +139,8 @@ public class RigForgeBlock extends Block implements EntityBlock {
 			// a chestplate built into the worn Octo Core, or taken back out
 			return;
 		}
-		if (held.getItem() instanceof RigItem && (held.isDamaged() || RigTiers.of(held) < forge.tier() || RigOctoArms.anyWorn(held))) {
+		if (held.getItem() instanceof RigItem && (held.isDamaged() || RigTiers.of(held) < forge.tier() || RigOctoArms.anyWorn(held)
+			|| RigOctoChip.burnt(held))) {
 			if (!player.isCreative() && points(player) + forge.fed() < REFIT_POINTS) {
 				player.sendSystemMessage(Component.translatable("message.jaymospowers.rig_forge.refit_missing", REFIT_POINTS).withStyle(ChatFormatting.RED));
 				return;
@@ -149,6 +150,7 @@ public class RigForgeBlock extends Block implements EntityBlock {
 			}
 			held.setDamageValue(0);
 			RigOctoArms.mendAll(held); // (an Octo Core's arms come out whole too)
+			RigOctoChip.fit(held); // (and with a new control chip, pick c4)
 			// a piece of a lower tier comes out at the Forge's
 			if (RigTiers.of(held) < forge.tier()) {
 				RigTiers.stamp(held, forge.tier());

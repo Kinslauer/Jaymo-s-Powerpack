@@ -428,6 +428,7 @@ public final class BackLegsServer {
 	private static void strike(final ServerPlayer player, final LivingEntity target, final int leg) {
 		target.setInvulnerableTime(0);
 		target.hurtServer(player.level(), player.damageSources().playerAttack(player), BackLegs.STRIKE_DAMAGE);
+		NanitePairing.golem(target); // (pick c3) a golem the legs touch shuts down
 		fx(player, NanoPayloads.LegFx.STRIKE, leg, target.getId());
 		player.level().playSound(null, target.getX(), target.getY(0.6), target.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8F,
 			0.7F + player.getRandom().nextFloat() * 0.2F);

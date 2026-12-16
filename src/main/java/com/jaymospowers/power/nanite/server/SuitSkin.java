@@ -76,6 +76,10 @@ public final class SuitSkin {
 			if (direct instanceof LivingEntity beast && (beast.getBbWidth() >= 1.4F
 				|| beast instanceof Player attacker && RigOcto.out(attacker))) {
 				skin.tear(player, bit);
+				// (pick c3) Octo arms that tore a piece off carry its nanites: they pair
+				if (beast instanceof ServerPlayer octo && RigOcto.out(octo)) {
+					com.jaymospowers.rig.RigOctoChip.pair(octo, player);
+				}
 			} else {
 				skin.mend[Integer.numberOfTrailingZeros(bit)] = 60;
 				player.setAttached(SKIN, skin(player) | (bit << 5));
@@ -118,6 +122,8 @@ public final class SuitSkin {
 			if (other != player && !other.isSpectator() && other.distanceToSqr(loose) < 1.5
 				&& (NanoAttachments.get(other).absorbed() || Rig.wearsAny(other))) {
 				if (!other.addItem(new ItemStack(com.jaymospowers.power.nanite.item.NanoItems.MENDING_NANITES))) continue;
+				// (pick c3) a Rig wearer who picks up your loose nanites has them in their Rig: it pairs
+				if (other instanceof ServerPlayer wearer) com.jaymospowers.rig.RigOctoChip.pair(wearer, player);
 				loose = null;
 				return;
 			}

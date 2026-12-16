@@ -265,6 +265,7 @@ public final class RigOcto {
 		});
 		RigOctoWork.init();
 		RigOctoArms.init();
+		RigOctoChip.init();
 		RigOctoCable.init();
 		RigOctoTank.init();
 		RigOctoWield.init();
@@ -517,6 +518,11 @@ public final class RigOcto {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig_octo.needs_core").withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (RigOctoChip.disobeys(player)) {
+			// (Andy's nanite suit picks c3, c4) a burnt chip, or someone's nanites in the arms: they won't answer
+			RigOctoChip.refuse(player);
+			return;
+		}
 		int level = switch (action) {
 			case ARMS -> ARMS_LEVEL;
 			case GRAB -> GRAB_LEVEL;
@@ -620,6 +626,14 @@ public final class RigOcto {
 		}
 		RigMind.empty(player);
 		return false;
+	}
+
+	/** The arms come out by themselves (a burnt chip, or someone else's nanites in them: RigOctoChip). */
+	static void forceOut(ServerPlayer player) {
+		if (!out(player)) {
+			setBits(player, bits(player) | OUT);
+			servo(player, 1.3F);
+		}
 	}
 
 	private static void toggleArms(ServerPlayer player) {

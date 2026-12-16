@@ -58,6 +58,10 @@ public class ThrownTrackerDart extends ThrowableItemProjectile {
 			if (this.getItem().is(net.minecraft.world.item.Items.AMETHYST_SHARD)) {
 				if (target.hurtServer(level, damageSources().thrown(this, owner), 2)) {
 					target.setAttached(com.jaymospowers.power.nanite.form.NanoAttachments.DART_MARK, level.getGameTime() + 1200L);
+					// (pick c3) the dart's nanites pair a Rig or Octo arms, or shut a golem down
+					if (owner instanceof net.minecraft.server.level.ServerPlayer host) {
+						com.jaymospowers.power.nanite.server.NanitePairing.touched(host, target);
+					}
 				}
 			} else {
 				Trackers.tag(level, target, owner, Trackers.TIMED);

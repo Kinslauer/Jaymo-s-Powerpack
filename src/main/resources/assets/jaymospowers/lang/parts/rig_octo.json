@@ -92,5 +92,11 @@
   "message.jaymospowers.rig_octo.arms_whole": "Every arm whole again",
   "message.jaymospowers.rig_octo.arms_broken": "Not enough arms work for that: mend them first",
   "tooltip.jaymospowers.rig.octo.wear": "Arms: %s broken, %s worn",
-  "tooltip.jaymospowers.rig.octo.mend": "Mend them at a Rig Forge with Rig Salvage, with iron ingots in hand (use), or by the Mad Tinkerer for coin"
+  "tooltip.jaymospowers.rig.octo.mend": "Mend them at a Rig Forge with Rig Salvage, with iron ingots in hand (use), or by the Mad Tinkerer for coin",
+  "message.jaymospowers.rig_octo.chip_crackle": "The Octo Core's control chip is crackling: stow the arms!",
+  "message.jaymospowers.rig_octo.chip_settled": "The control chip settles",
+  "message.jaymospowers.rig_octo.chip_burnt": "The control chip burnt out: the arms won't answer you. Refit the Core at a Rig Forge",
+  "tooltip.jaymospowers.rig.octo.chip_burnt": "Control chip burnt out: refit it at a Rig Forge for a new one",
+  "message.jaymospowers.rig.paired": "Nanites in your Rig: it won't answer you",
+  "message.jaymospowers.rig.paired_by": "Your nanites have %s's Rig"
 }
