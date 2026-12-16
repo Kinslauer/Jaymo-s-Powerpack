@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 14:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 14:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3549 Abilities link off your blows and go in your strings (Powers, Kingdoms, 2026-12-16)
 - [ ] #3545 Severed heads go into your pack as head items (Powers, Kingdoms, 2026-12-16)
 - [ ] #3544 Combo Clash out: combat mode, the string, dashes, stuns, evasive and bare block are our own (Powers, Kingdoms, 2026-12-16)
 - [ ] #3542 Octo Core - arms work as legs, and can break (Powers, 2026-12-16)
@@ -83,8 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3480 a patron's shade haunts those whose karma and favour go bad (Kingdoms, 2026-12-15)
 - [ ] #3479 readable fights - blow lines everywhere, spar combat mode, Emberborn ice burst, lock dot by mode (Powers, Kingdoms, 2026-12-15)
 - [ ] #3478 ] wheel: a "Press Tab" sign atop the wheel (Powers, Kingdoms, 2026-12-15)
-- [ ] #3477 interact key leaves fights alone (Powers, Kingdoms, Kitchen, 2026-12-15)
-- …and 1478 older ones.
+- …and 1479 older ones.
 
 ## Health
 
