@@ -15860,3 +15860,63 @@ Built in CI; not played.
 - Whoever made it decides what it's bound with: goblins' tools are lashed with vine, barbarians' and orcs' with leather,
   everyone else's (and one you make at the Tool Station) with string.
 - Metal and bone ones look as they did.
+
+## 0.35.15 (2026-12-16): Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (#3531)
+
+- **Weapon keys**: a Soulslike weapon's ability and a trick weapon's form switch sit on Kingdoms' skill bar (Soulslike Ability, Switch Form), on keys you bind there. No commands.
+- **Upgrades**: at a smithing table, a Netherite Upgrade template and a Starforge Shard raise a Soulslike weapon one level, up to 5. Each level adds 1 damage and a little speed, and makes its moves stronger. The moonlight swords upgrade too.
+- **Ruinblade** (the Decaying King drops it): ultra heavy (11 damage, a shield it strikes stays down 5 s). Hold and let go: Sword Leap, a leap whose landing blasts the ground, wider and harder the further you fall, with no fall damage; let go early, the blast at once. Omnivamp: strikes heal 4, every 2.5 s.
+- **Daybringer** (the Day Stalker drops it; or a golden sword and a Sovereign Soul): strikes set foes alight and build holy wrath in the undead; an undead slain with it may burst, burning and striking the undead around.
+- **Empowered Daybringer** (a Daybringer and the Day Stalker's Sovereign Soul): the same, harder. Hold and let go: Chaos Storm, the Day Stalker's flame pillars rise all round you (25 mana). Ability key: Veil of Fire, holy fire bursts from you and a veil of fire burns everything at arm's reach for 10 s (20 mana).
+- The three are drawn in 3D with their old animations (GeckoLib, item model type `jaymospowers:souls_geo`).
+- Classes: `soulslike/SoulsWeapon`, `SoulsBar`, `SoulsLevel`, `SoulsFall`, `BossArms`; mixins `SoulsSmithingMixin`, `SoulsFallMixin`, `SoulsHurtMixin`; client `soulslike/SoulsGeoModel`.
+- Built; not played.
+
+## 0.35.16 (2026-12-16): Soulslike night boss weapons - Soul Reaper, Forlorn Scythe, Nightfall, Withered Whimstaff, Draugr (#3531)
+
+- **Soul Reaper** (the Night Prowler drops it; or soul ingots, a Sovereign Soul and sticks): kills gather souls (a boss fifty). Use: spend 3, 10 or 30 souls to raise a Familiar Ghost, a Forlorn or a Soulmass as your ally (sneak for the one below), stronger the more souls you hold. Ability key: your summons nearby come back, with their souls.
+- **Forlorn Scythe** (the Night Prowler drops it; or netherite scrap, a Sovereign Soul and sticks): kills gather souls. Use: a wither skull flies for a soul and 5 mana, every third charged; the next sets the last one off.
+- **Nightfall** (the Returning Knight drops it): ultra heavy. Hold and let go: Obliterate, the hammer falls three blocks ahead for 18 and hurls them up. Ability key: Unbreakable (Absorption III and Resistance, 10 s). An undead it slays may rise as a Remnant fighting for you.
+- **Withered Whimstaff** (the Monarch of Chaos drops it; or a wither skeleton skull and crimson ingots): each use (6 mana) looses something at random, from an arrow to a charged wither skull; luck and upgrades tip it better.
+- **Draugr** (the Old Champion drops it; an iron sword and an Essence of Eventide at the smithing table; it also raises the Old Champion at the Old Moon Altar): 1 damage by day, 10 more at night under the sky, and its blade wakes to show it.
+- All upgrade with a Starforge Shard. The Soul Reaper, Forlorn Scythe and Nightfall are drawn in 3D with their old animations.
+- Classes: `soulslike/DarkArms`, `SoulHarvest`.
+- Built; not played.
+
+## 0.35.17 (2026-12-16): Soulslike blades of blood, light and moon (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Bloodletter (crimson ingots and iron): strikes heal you every few seconds, or shield you with Absorption at full health. A Netherite Upgrade and a Sovereign Soul now make it into the Ruinblade.
+  - Wraithbane: extra magic damage on each strike, sets foes alight, and an Echo that strikes a marked foe again for part of what it took.
+  - Glimmerfang (verglas): strikes harder on arthropods and glows blue while monsters are within 16 blocks.
+  - Hallowed Moon Sword and Hallowed Moon Greatsword: one trick weapon (the skill bar's Switch Form key). Both strike harder on the undead and gather essence; the sword grows stronger with it, and the greatsword's held Moonfall (20 mana, full essence) crashes moonlight ahead and raises a line of moonlight pillars.
+  - Sealing Sword: strikes harder on the undead; at full health each swing looses blades of moonlight (4 mana each).
+  - Heap of Raw Iron: an ultra heavy iron slab, harder on the Ender Dragon, with a Rage on the ability key (Strength).
+- The Bluemoon Greatsword's charged look now builds on our own model.
+
+## 0.35.18 (2026-12-16): Soulslike knightly arms (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Chapel Hammer and Beastwarden's Blade: trick weapons that both switch (the skill bar's Switch Form key) to the Silver Sword, which switches back to the one it came from. The hammer is ultra heavy; the blade and the Silver Sword strike harder on the undead.
+  - Furyblade: each strike quickens you a step more (Haste, up to IV); held while you burn, it strengthens you.
+  - Duskedge: strikes blight foes so their armour shields them less (a player's armour decays when deep enough); hold and let go for a line of Night's Edge blades, or the ability key for a ring of them (15 mana).
+  - Mistveil: its cuts bleed; hold and let go for a flat wave of moonlight, or sneak for a tall one (8 mana).
+  - Excalibur (echo shards): in hand it takes part of each blow in wear and may throw back a killing blow in a burst; hold and let go for a warden's sonic boom at your foe (10 mana); darkness and blindness fall away from you.
+
+## 0.35.19 (2026-12-16): Soulslike relic arms (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Translucent Sword, Translucent Glaive and Translucent Double Greatsword (lost souls): use one to make it fade from sight, or come back.
+  - Hellforge Blade: its first strike after a rest hits for 21 more, then it rests 15 seconds (far less in the Nether).
+  - Dragonbane: strikes leap as lightning to nearby foes, and hit the Ender Dragon far harder.
+  - Featherlight: as heavy in a foe's guard as a greatsword, but swings like a sword.
+  - Skofnung: foes it strikes can't heal for a while; honed with Skofnung's Stone, its next sixteen strikes hit harder and bleed.
+  - Skofnung's Stone: hones Skofnung in your other hand, or else cleanses you of harmful effects.
+
+## 0.35.20 (2026-12-16): Soulslike cruel arms (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Razor of Ruin: a strike may cut for the health a foe has already lost, and rarely slays outright (never a boss or a player).
+  - Spinning Bonesaw: hold to spin the blade, cutting everything ahead and making it bleed.
+  - Bloodlust: its cuts bleed; the ability key cuts you for Strength II.
+  - Sword of the Nightlord: extra magic damage, and each strike lays a random affliction (bleeding, poison, chain lightning, withering, frost, fire, crippling, armour decay or blight); harder on a foe already afflicted.

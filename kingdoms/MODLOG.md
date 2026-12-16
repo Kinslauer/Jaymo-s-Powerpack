@@ -25921,3 +25921,32 @@ Built in CI; not played.
 - A boss of the pack: boss bar, posture, intro.
 - From Eternal Starlight by LeoMinecraftModding (MIT): code rewritten, model and animations from `tools/port_starlight_models.py`, assets from `tools/gen_starlight_bosses.py`.
 - Built by the PR checks only; not played.
+
+## 0.21.24 (2026-12-16): Skill bar keys and flame pillars for Powers' Soulslike weapons (#3531)
+
+- Two skill bar spells for Powers' Soulslike weapons: Soulslike Ability (the held weapon's own ability) and Switch Form (a trick weapon's other form).
+- The Decaying King now drops the Ruinblade and the Day Stalker the Daybringer (with Powers).
+- `soulslike/SoulsShots.flamePillar`: the Day Stalker's flame pillar, raised by a player (the Empowered Daybringer's Chaos Storm). A flame pillar no longer burns the one who raised it.
+- Built; not played.
+
+## 0.21.25 (2026-12-16): Soul summons for Powers' Soulslike weapons (#3531)
+
+- `soulslike/SoulsShots.summon`: a Familiar Ghost, Forlorn, Soulmass or Remnant raised as a player's ally (a thrall), for Powers' Soul Reaper and Nightfall.
+- With Powers: the Night Prowler drops the Soul Reaper and Forlorn Scythe, the Returning Knight Nightfall, the Monarch of Chaos the Withered Whimstaff, and the Old Champion the Draugr, which also raises the Old Champion at the Old Moon Altar.
+- Built; not played.
+
+## 0.21.26 (2026-12-16): Soulslike blades of blood, light and moon (#3531)
+
+- The Fallen Icon's pillars of moonlight can now be raised by Powers' Hallowed Moon Greatsword (its Moonfall), sparing its wielder.
+
+## 0.21.27 (2026-12-16): Soulslike knightly arms (#3531)
+
+- Powers' Duskedge raises the Night Prowler's Night's Edge blades, and Mistveil looses the Fallen Icon's moonveil waves; both spare their wielder.
+
+## 0.21.28 (2026-12-16): Soulslike relic arms (#3531)
+
+- The Translucent weapons are made from Kingdoms' Lost Souls (their recipes load only with Kingdoms).
+
+## 0.21.29 (2026-12-16): Soulslike cruel arms (#3531)
+
+- No Kingdoms changes beyond the stacked Soulslike port: Powers' new Soulslike weapons only.
