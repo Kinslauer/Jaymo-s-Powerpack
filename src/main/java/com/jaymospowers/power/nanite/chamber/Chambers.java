@@ -83,6 +83,8 @@ public final class Chambers {
 		NaniteChamber.init();
 		NanitePod.init();
 		LentSuit.init();
+		// (Andy's nanite suit pick l2) a sealed suit's air store refills beside a chamber too
+		com.jaymospowers.power.nanite.server.SuitSeal.chamberNear = NaniteChamber::near;
 		net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
 			.register(output -> output.accept(CHAMBER));
 	}

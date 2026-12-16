@@ -792,6 +792,7 @@ public final class NaniteTests {
 		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) == com.jaymospowers.power.nanite.chamber.NaniteChamber.HOME,
 			"their game knows it's home");
 		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.near(player), "near() sees the chamber beside them");
+		check(helper, com.jaymospowers.power.nanite.server.SuitSeal.chamberNear.test(player), "a sealed suit's air refills here");
 		// a new life: every nanite mark on them gone
 		player.removeAttached(NanoOpening.OPENED);
 		player.removeAttached(NanoAttachments.STATE);
