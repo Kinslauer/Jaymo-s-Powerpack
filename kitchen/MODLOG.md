@@ -4710,3 +4710,9 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Veteran mobs** won't swing into a held form facing them, or into the moment after a parry when every blow is turned: they circle for an opening, or answer the held form with a red blow.
 - Classes: GuardForms (HELD attachment, lowered, release, facing), Guard (heldParried, countering), AttackTells, IncomingBlows, client FieryCombatClient, StanceMotion, ParryPose.
 - Built; not played.
+
+## 0.9.28 (2026-12-16): Put things back on a body from its loot screen (#3506)
+
+- Andy: "you should be able to put items back into corpse inventories". The loot screen takes things now: any pocket takes anything (a player's body: its whole inventory grid), armour goes back on in its own slot and the body is drawn wearing it, anything goes in a mob's hands or a player's body's off hand, and a Kingdoms harness piece goes back in its own place. Shift-click from your inventory puts armour or harness on when its slot is free, the rest in the first pocket (filling a stack of the same first). Only slots that have turned up in a search take things; the Frostborn's fitted pieces and what other mods left on a player's body stay take only. Putting things in plays a pocket or armour sound and never counts as robbing the dead.
+- `CorpseLoot.takes`/`canPlaceItem`, pockets grow to the slot used; `CorpseLootMenu.putOn`, `Taken.mayPlace`; `CorpseEntity.lootGiven`; `CorpseHarness.setFits` (public, for Kingdoms).
+- Built; not played.
