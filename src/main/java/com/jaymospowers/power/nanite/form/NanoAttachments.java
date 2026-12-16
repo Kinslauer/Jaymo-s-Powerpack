@@ -157,6 +157,23 @@ public final class NanoAttachments {
 	public static final AttachmentType<com.jaymospowers.power.nanite.server.SuitSkin> REPAIRS = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "repairs"), builder -> builder.initializer(com.jaymospowers.power.nanite.server.SuitSkin::new));
 
+	/**
+	 * (Andy's nanite suit pick r1) A torn plate's cubes on their way back to you: where they came off and the game time they
+	 * started back ({@link #LOOSE_TICKS} to reach you). Synced so everyone sees them tumble back over the ground.
+	 */
+	public record Loose(double x, double y, double z, long start) {
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Loose> STREAM =
+			net.minecraft.network.codec.StreamCodec.composite(
+				net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Loose::x, net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Loose::y,
+				net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Loose::z, net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Loose::start, Loose::new);
+	}
+
+	/** How long (ticks) a torn plate takes to come back to you. */
+	public static final int LOOSE_TICKS = 200;
+	public static final AttachmentType<Loose> LOOSE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "loose_plate"),
+		builder -> builder.syncWith(Loose.STREAM, AttachmentSyncPredicate.all()));
+
 	public static final AttachmentType<java.util.Map<Integer, String>> ELEMENTS = AttachmentRegistry.create(
 		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_elements"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(

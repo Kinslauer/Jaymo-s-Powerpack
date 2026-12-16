@@ -9,14 +9,14 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Whether each player you can see is suited up, and how long since it changed (the plating ripples
- * out from the chest when it goes on, and lets go the same way when it comes off). Each piece (helmet, chest, legs,
+ * out from the back unit between the shoulders when it goes on, and lets go the same way when it comes off). Each piece (helmet, chest, legs,
  * boots) keeps its own time too, for the pieces called on one at a time (SuitCall).
  */
 public final class SuitLook {
 	private SuitLook() {
 	}
 
-	/** How long (seconds) the ripple takes to run from the chest to the toes and fingertips, and then settle. */
+	/** How long (seconds) the ripple takes to run from the back unit to the toes and fingertips, and then settle. */
 	public static final float CHANGE_TIME = 1.0F;
 	/** The pieces: helmet, chest, legs, boots and gloves (bits 1 to 16). */
 	static final int PIECES = 5;
