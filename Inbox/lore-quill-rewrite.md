@@ -29,3 +29,4 @@ blocked_reason: Waiting on Andy: lore_story.py runs on NVIDIA Nemotron, whose ke
 - 2026-12-02 4:10 PM Andy: run on Nemotron, smallest working amount. Claude cut Lore.md into 96 pieces; one piece per run.
 - 2026-12-02 16:28 2026-12-02 4:40 PM Claude: Quill's agent run on Nemotron claimed the task but wrote nothing (its cron prompt is a PR text pass). Now hermes/scripts/lore_story.py asks Nemotron Lightning for one piece at a time and writes Lore-story/chapters/NNN.md; it stitches Lore-story.md when all 96 are done. Quill is stopped so its agent doesn't claim this again.
 - 2026-12-04 07:44 claude's claim had no sign of work for 30 min: handed back as open.
+- 2026-12-16 02:00 2026-12-16 Claude: Quill is back on for PR text passes. This task is blocked so Quill isn't fired at it every 5 min; it needs a working model for lore_story.py (Andy's pick).
