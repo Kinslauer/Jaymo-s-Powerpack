@@ -182,6 +182,7 @@ public final class NanoServer {
 
 	public static void init() {
 		SuitWork.init();
+		SuitSeal.init();
 		ServerTickEvents.END_SERVER_TICK.register(NanoServer::tick);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player instanceof ServerPlayer serverPlayer) {
@@ -210,6 +211,7 @@ public final class NanoServer {
 			}
 			SizePower.forget(newPlayer);
 			SuitEnchanting.forget(newPlayer);
+			SuitSeal.reset(newPlayer);
 			setForm(newPlayer, NanoAttachments.get(newPlayer).withForm(NanoForm.HUMAN).withSuited(false).withMimic(java.util.Optional.empty()));
 		});
 		ServerPlayerEvents.LEAVE.register(player -> {
@@ -217,6 +219,7 @@ public final class NanoServer {
 			DecoyPower.end(player.level().getServer(), player.getUUID(), DecoyPower.Ending.GONE);
 			SizePower.forget(player);
 			SuitEnchanting.forget(player);
+			SuitSeal.forget(player.getUUID());
 			COUNTERS.remove(player.getUUID());
 		});
 
@@ -876,6 +879,7 @@ public final class NanoServer {
 
 	private static void tickPlayer(final ServerPlayer player) {
 		SuitSkin.tick(player);
+		SuitSeal.tick(player);
 		NanoState state = NanoAttachments.get(player);
 		final Counters counters = counters(player);
 		final NanoForm form = state.form();
@@ -1797,15 +1801,12 @@ public final class NanoServer {
 		modifier(player, Attributes.ARMOR, SUIT_ARMOR, suit ? com.jaymospowers.power.nanite.form.SuitRules.armor(player, fair) : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		modifier(player, Attributes.ARMOR_TOUGHNESS, SUIT_TOUGHNESS, 0.0, AttributeModifier.Operation.ADD_VALUE);
 		final MobEffectInstance sight = player.getEffect(MobEffects.NIGHT_VISION);
-		// the sealed air and the night vision are the helmet's: only while the helmet is called on
+		// Helmet + chest sealed with air left in the store keeps underwater air full; night vision stays with the helmet.
 		final boolean helm = suit && (com.jaymospowers.power.nanite.form.SuitRules.built(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD)) != 0;
+		if (SuitSeal.protectsAir(player) && player.isEyeInFluid(FluidTags.WATER)) {
+			player.setAirSupply(player.getMaxAirSupply());
+		}
 		if (helm) {
-			if (!fair) {
-				player.setAirSupply(player.getMaxAirSupply());
-			} else if (player.isEyeInFluid(FluidTags.WATER) && (player.tickCount & 1) == 0 && player.getAirSupply() > 0
-				&& player.getAirSupply() < player.getMaxAirSupply()) {
-				player.setAirSupply(player.getAirSupply() + 1); // the helmet holds back half of each breath
-			}
 			if (sight == null || sight.getDuration() < SUIT_SIGHT - 100 && sight.isAmbient()) {
 				player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, SUIT_SIGHT, 0, true, false, true));
 			}

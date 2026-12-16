@@ -163,6 +163,31 @@ public final class NanoAttachments {
 			com.mojang.serialization.Codec.STRING.xmap(Integer::valueOf, Object::toString),
 			com.mojang.serialization.Codec.STRING)).copyOnDeath());
 
+	/** Separate air store for the sealed suit (ticks, 0 to SuitSeal.AIR_MAX). Full again after dying. */
+	public static final AttachmentType<Integer> AIR = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_air"),
+		builder -> builder
+			.initializer(() -> com.jaymospowers.power.nanite.server.SuitSeal.AIR_MAX)
+			.persistent(com.mojang.serialization.Codec.INT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/** Whether the sealed suit's air store is actively draining (drives the thin HUD bar). */
+	public static final AttachmentType<Boolean> AIR_DRAINING = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_air_draining"),
+		builder -> builder
+			.initializer(() -> false)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
+	/** Game time until which the suit's plates glow hot from atmospheric reentry. Synced to everyone. */
+	public static final AttachmentType<Long> REENTRY_GLOW = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "reentry_glow"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+
+	/** Server-only cooldown: game time until the auto-seal air-blackout rescue may fire again. */
+	public static final AttachmentType<Long> AIR_REVIVE_AT = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "air_revive_at"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.LONG));
+
 	public static int skin(net.minecraft.world.entity.Entity entity) {
 		Integer skin = entity.getAttached(SKIN);
 		return skin == null ? 0 : skin;

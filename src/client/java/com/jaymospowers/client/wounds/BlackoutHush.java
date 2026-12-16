@@ -40,7 +40,11 @@ public final class BlackoutHush {
 		Identifier.withDefaultNamespace("entity.player.breath"), Identifier.withDefaultNamespace("entity.zombie_villager.converted"),
 		Identifier.withDefaultNamespace("entity.zombie_villager.cure"),
 		// (Jaymo's Kingdoms: the footfalls of a march, carried off out cold over a captor's shoulder)
-		Identifier.withDefaultNamespace("entity.camel.step"));
+		Identifier.withDefaultNamespace("entity.camel.step"),
+		// Inside-helmet breathing stays clear over the sealed suit's world muffle.
+		com.jaymospowers.JaymosPowers.id("helm.breath"));
+	/** How much a sealed nanite suit muffles the world (helmet + chest on). */
+	static final float SEAL_HUSH = 0.28F;
 
 	/**
 	 * (the Mad Tinkerer's operation, Z Fighter beat sheet D4) How quiet the world goes on his table ({@link #muffle}), and
@@ -121,6 +125,9 @@ public final class BlackoutHush {
 		}
 		if (player.isAlive()) {
 			dark = Math.max(dark, FaintHud.shut(player, 0.0F));
+			if (com.jaymospowers.power.nanite.server.SuitSeal.sealed(player)) {
+				dark = Math.max(dark, SEAL_HUSH);
+			}
 		}
 		if (muffled > 0) {
 			dark = Math.max(dark, TABLE_HUSH);

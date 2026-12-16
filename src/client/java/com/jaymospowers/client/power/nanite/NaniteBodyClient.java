@@ -96,6 +96,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.Dust.clear();
 			com.jaymospowers.client.power.nanite.look.GrabLook.clear();
 			com.jaymospowers.client.power.nanite.look.SoakLook.clear();
+			com.jaymospowers.client.power.nanite.look.SuitSealClient.clear();
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
@@ -160,6 +161,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			}));
 		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
+		com.jaymospowers.client.power.nanite.look.SuitSealClient.init();
 		com.jaymospowers.client.power.nanite.look.ControlHints.register();
 		// what the nanites item is for, on its tooltip
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, tooltipContext, flag, lines) -> {

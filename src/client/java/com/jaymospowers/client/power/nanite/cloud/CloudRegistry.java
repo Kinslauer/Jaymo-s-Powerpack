@@ -40,6 +40,8 @@ public final class CloudRegistry {
 	public static final RenderStateDataKey<Integer> SUIT_COLORS = RenderStateDataKey.create(() -> "jaymosnanites suit colors");
 	/** Just soaked an enchanted book in: how bright the suit's violet flash is (0 to 1). */
 	public static final RenderStateDataKey<Float> SUIT_FLASH = RenderStateDataKey.create(() -> "jaymosnanites suit flash");
+	/** Atmospheric reentry heat on the suit's plates (0 to 1). */
+	public static final RenderStateDataKey<Float> SUIT_HEAT = RenderStateDataKey.create(() -> "jaymosnanites suit heat");
 	/** A change of skin running down (or up) the body, after copying someone's skin or going back to your own. */
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.MimicLook.Sweep> MIMIC = RenderStateDataKey.create(() -> "jaymosnanites mimic");
 	/** Flying on thrusters: how hard the jets burn and how far the body leans into the flight. */
