@@ -30,6 +30,20 @@
         "block": "jaymoskingdoms:haze_ice",
         "predicate_type": "minecraft:block_match"
       }
+    },
+    {
+      "state": "jaymoskingdoms:nightfall_mud_deepsilver_ore",
+      "target": {
+        "block": "jaymoskingdoms:nightfall_mud",
+        "predicate_type": "minecraft:block_match"
+      }
+    },
+    {
+      "state": "jaymoskingdoms:packed_nightfall_mud_deepsilver_ore",
+      "target": {
+        "block": "jaymoskingdoms:packed_nightfall_mud",
+        "predicate_type": "minecraft:block_match"
+      }
     }
   ]
 }

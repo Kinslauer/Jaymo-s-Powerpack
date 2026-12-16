@@ -70,6 +70,12 @@ import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.GlowLichenBlock;
 import net.minecraft.world.level.block.SlimeBlock;
+import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.MangroveRootsBlock;
+import net.minecraft.world.level.block.MudBlock;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -115,7 +121,8 @@ public final class Starlight {
 	public static final TagKey<Block> BASE_STONE = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/base_stone"));
 	/** The lunar tree a sapling grows (written by the gen script). */
 	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet"),
-		TORREYA_TREE = tree("torreya");
+		TORREYA_TREE = tree("torreya"), BANYIN_TREE = tree("banyin"), BANYIN_HUGE_TREE = tree("banyin_huge"),
+		HUGE_GLOWING_MUSHROOM = tree("huge_glowing_mushroom");
 	/** Ticks a wooden button stays pressed, and how hard doors and trapdoors are, as vanilla's oak. */
 	static final int BUTTON_TICKS = 30;
 	static final float DOOR_HARDNESS = 3.0F;
@@ -127,6 +134,10 @@ public final class Starlight {
 	public static Block NORTHLAND_LOG, NORTHLAND_PLANKS, NORTHLAND_LEAVES, NORTHLAND_SAPLING;
 	public static Block SCARLET_LOG, SCARLET_PLANKS, SCARLET_LEAVES, SCARLET_SAPLING;
 	public static Block TORREYA_LOG, TORREYA_PLANKS, TORREYA_LEAVES, TORREYA_SAPLING;
+	public static Block BANYIN_LOG, BANYIN_PLANKS, BANYIN_LEAVES, BANYIN_SAPLING, NIGHTFALL_MUD, PACKED_NIGHTFALL_MUD, FANTASY_GRASS_BLOCK;
+	public static Block MOONLIGHT_LILY_PAD, STARLIT_LILY_PAD, MOONLIGHT_DUCKWEED, GLOWING_MUSHROOM, PUNGENCY_FRUIT_VINES;
+	/** The swamp's crop: pungency fruit, its seeds and the stew made of it. */
+	public static Item PUNGENCY_FRUIT, PUNGENCY_FRUIT_SEEDS, PUNGENCY_STEW;
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
 	public static Block DUSTED_GRAVEL, MOSSY_DUSTED_GRAVEL, GLOWING_MOSSY_DUSTED_GRAVEL, DUSTED_BRICKS;
 	public static Block GLOWING_GRIMSTONE, GLOWING_VOIDSTONE, NEBULAITE, ETERNAL_ICE, THIN_ETERNAL_ICE, HAZE_ICE, ASHEN_SNOW, GLACITE;
@@ -172,6 +183,11 @@ public final class Starlight {
 	static final float FRUIT_SATURATION = 0.1F, FRUIT_EFFECT_CHANCE = 0.8F;
 	/** How long a desert flower's suspicious stew lasts, in seconds (the crystalfleurs' and the amethysias'), as upstream. */
 	static final float CRYSTALFLEUR_STEW = 10.0F, AMETHYSIA_STEW = 4.0F;
+	/** The swamp's: the deepsilver and malarite ores' hardness in mud and in packed mud, the glowing plants' light, and the
+	 * pungency fruit and stew as food (each may make the eater queasy), all as upstream. */
+	static final float MUD_ORE_HARDNESS = 3.0F, PACKED_MUD_ORE_HARDNESS = 4.0F;
+	static final int PUNGENCY_NUTRITION = 4, PUNGENCY_STEW_NUTRITION = 6, PUNGENCY_NAUSEA_TICKS = 120;
+	static final float PUNGENCY_SATURATION = 0.6F, PUNGENCY_NAUSEA_CHANCE = 0.8F;
 
 	private static final List<Item> BUILDING = new ArrayList<>(), NATURE = new ArrayList<>();
 	/** What an axe strips each log and wood to. */
@@ -241,6 +257,7 @@ public final class Starlight {
 		stones();
 		ores();
 		desert();
+		swamp();
 
 		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
 		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
@@ -282,7 +299,8 @@ public final class Starlight {
 		for (String potted : List.of("crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "gladespike",
 			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
 			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling", "dead_lunar_bush", "desert_amethysia",
-			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur", "torreya_sapling", "amaramber_grass")) {
+			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur", "torreya_sapling", "amaramber_grass",
+			"banyin_sapling", "nightfan", "swamp_rose", "fantafern", "green_fantafern", "glowing_mushroom")) {
 			Block plant = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id(potted));
 			Registry.register(BuiltInRegistries.BLOCK, key("potted_" + potted), new FlowerPotBlock(plant,
 				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).setId(key("potted_" + potted))));
@@ -502,6 +520,74 @@ public final class Starlight {
 			.build())), NATURE);
 		LUNARIS_CACTUS_GEL = item("lunaris_cactus_gel", p -> new Item(p.food(new FoodProperties.Builder().nutrition(GEL_NUTRITION)
 			.saturationModifier(FRUIT_SATURATION).alwaysEdible().build())), NATURE);
+	}
+
+	/**
+	 * The Dark Swamp: banyin wood with its roots, nightfall mud (glowing, packed and in bricks) with its deepsilver and malarite
+	 * ores, fantasy grass, the swamp's plants and glowing mushrooms, its floating lily pads and duckweed, and pungency fruit.
+	 */
+	private static void swamp() {
+		BANYIN_LOG = woodSet("banyin", MapColor.COLOR_BROWN, MapColor.COLOR_BROWN);
+		BANYIN_PLANKS = planks("banyin", MapColor.COLOR_BROWN);
+		BANYIN_LEAVES = leaves("banyin_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_PURPLE);
+		BANYIN_SAPLING = sapling("banyin_sapling", BANYIN_TREE, BANYIN_HUGE_TREE, MapColor.COLOR_PURPLE);
+		block("banyin_roots", p -> new MangroveRootsBlock(p) {
+		}, BlockBehaviour.Properties.ofFullCopy(Blocks.MANGROVE_ROOTS), NATURE);
+		block("muddy_banyin_roots", RotatedPillarBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MUDDY_MANGROVE_ROOTS), NATURE);
+
+		NIGHTFALL_MUD = block("nightfall_mud", MudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MUD), NATURE);
+		block("glowing_nightfall_mud", MudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MUD).lightLevel(state -> FULL_LIGHT), NATURE);
+		PACKED_NIGHTFALL_MUD = block("packed_nightfall_mud", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_MUD), BUILDING);
+		stoneSet("nightfall_mud_bricks", "nightfall_mud_brick", BlockBehaviour.Properties.ofFullCopy(Blocks.MUD_BRICKS));
+		block("nightfall_mud_deepsilver_ore", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.MUD).strength(MUD_ORE_HARDNESS)
+			.requiresCorrectToolForDrops(), NATURE);
+		block("packed_nightfall_mud_deepsilver_ore", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.PACKED_MUD)
+			.strength(PACKED_MUD_ORE_HARDNESS).requiresCorrectToolForDrops(), NATURE);
+		block("nightfall_mud_malarite_ore", p -> new DropExperienceBlock(UniformInt.of(0, 2), p), BlockBehaviour.Properties.ofFullCopy(Blocks.MUD)
+			.strength(MUD_ORE_HARDNESS).requiresCorrectToolForDrops(), NATURE);
+		block("packed_nightfall_mud_malarite_ore", p -> new DropExperienceBlock(UniformInt.of(0, 2), p), BlockBehaviour.Properties
+			.ofFullCopy(Blocks.PACKED_MUD).strength(PACKED_MUD_ORE_HARDNESS).requiresCorrectToolForDrops(), NATURE);
+
+		FANTASY_GRASS_BLOCK = block("fantasy_grass_block", p -> new NightfallGrassBlock(NIGHTFALL_MUD, p), BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_PURPLE).strength(0.6F).sound(SoundType.GRASS).randomTicks(), NATURE);
+		block("fantasy_grass_carpet", CarpetBlock::new, copy(Blocks.MOSS_CARPET, MapColor.COLOR_PURPLE), NATURE);
+
+		plant("fantabud", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_PURPLE, 0);
+		plant("green_fantabud", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_GREEN, 0);
+		plant("fantafern", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_PURPLE, FULL_LIGHT);
+		plant("green_fantafern", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_GREEN, 0);
+		plant("fantagrass", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_PURPLE, FULL_LIGHT);
+		plant("green_fantagrass", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_GREEN, 0);
+		flower("swamp_rose", MobEffects.POISON, MapColor.COLOR_GREEN, 0);
+		flower("nightfan", MobEffects.SLOW_FALLING, MapColor.COLOR_PURPLE, 0);
+		tall("nightfan_bush", MapColor.COLOR_PURPLE, 0);
+		GLOWING_MUSHROOM = block("glowing_mushroom", p -> new MushroomBlock(HUGE_GLOWING_MUSHROOM, p) {
+		}, copy(Blocks.RED_MUSHROOM, MapColor.COLOR_BLUE).lightLevel(state -> FULL_LIGHT), NATURE);
+		block("glowing_mushroom_block", HugeMushroomBlock::new, copy(Blocks.RED_MUSHROOM_BLOCK, MapColor.COLOR_BLUE).lightLevel(state -> FULL_LIGHT),
+			NATURE);
+		block("glowing_mushroom_stem", HugeMushroomBlock::new, copy(Blocks.MUSHROOM_STEM, MapColor.COLOR_BLUE), NATURE);
+
+		MOONLIGHT_LILY_PAD = block("moonlight_lily_pad", StarlightLilyPadBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LILY_PAD), NATURE,
+			PlaceOnWaterBlockItem::new);
+		STARLIT_LILY_PAD = block("starlit_lily_pad", StarlightLilyPadBlock.Starlit::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LILY_PAD)
+			.lightLevel(state -> state.getValue(StarlightLilyPadBlock.Starlit.LIT) ? FULL_LIGHT : 0), NATURE, PlaceOnWaterBlockItem::new);
+		MOONLIGHT_DUCKWEED = block("moonlight_duckweed", StarlightLilyPadBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LILY_PAD)
+			.noCollision(), NATURE, PlaceOnWaterBlockItem::new);
+
+		// (upstream's silver pungency fruit, its tools and its smithing template are Powers')
+		PUNGENCY_FRUIT_VINES = Registry.register(BuiltInRegistries.BLOCK, key("pungency_fruit_vines"), new PungencyVinesBlock(
+			BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS).mapColor(MapColor.COLOR_PURPLE).setId(key("pungency_fruit_vines"))));
+		PUNGENCY_FRUIT_SEEDS = item("pungency_fruit_seeds", p -> new BlockItem(PUNGENCY_FRUIT_VINES, p.useItemDescriptionPrefix()), NATURE);
+		PUNGENCY_FRUIT = item("pungency_fruit", p -> new Item(p.food(new FoodProperties.Builder().nutrition(PUNGENCY_NUTRITION)
+			.saturationModifier(PUNGENCY_SATURATION).build(), queasy())), NATURE);
+		PUNGENCY_STEW = item("pungency_stew", p -> new Item(p.stacksTo(1).food(new FoodProperties.Builder().nutrition(PUNGENCY_STEW_NUTRITION)
+			.saturationModifier(PUNGENCY_SATURATION).build(), queasy()).usingConvertsTo(Items.BOWL)), NATURE);
+	}
+
+	/** Eating pungency fruit may make one queasy (nausea for 6 seconds), as upstream. */
+	private static net.minecraft.world.item.component.Consumable queasy() {
+		return Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(
+			List.of(new MobEffectInstance(MobEffects.NAUSEA, PUNGENCY_NAUSEA_TICKS, 0)), PUNGENCY_NAUSEA_CHANCE)).build();
 	}
 
 	private static BlockBehaviour.Properties crystal(MapColor color, int light) {

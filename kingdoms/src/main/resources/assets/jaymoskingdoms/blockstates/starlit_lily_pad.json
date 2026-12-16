@@ -1,0 +1,31 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "jaymoskingdoms:block/starlight/starlit_lily_pad_flower"
+      },
+      "when": {
+        "lit": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "jaymoskingdoms:block/starlight/starlit_lily_pad"
+        },
+        {
+          "model": "jaymoskingdoms:block/starlight/starlit_lily_pad",
+          "y": 270
+        },
+        {
+          "model": "jaymoskingdoms:block/starlight/starlit_lily_pad",
+          "y": 180
+        },
+        {
+          "model": "jaymoskingdoms:block/starlight/starlit_lily_pad",
+          "y": 90
+        }
+      ]
+    }
+  ]
+}

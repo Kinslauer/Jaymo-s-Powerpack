@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "jaymoskingdoms:block/starlight/nightfan_bush_bottom"
+    },
+    "half=upper": {
+      "model": "jaymoskingdoms:block/starlight/nightfan_bush_top"
+    }
+  }
+}

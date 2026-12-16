@@ -1,0 +1,54 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "jaymoskingdoms:starlight/banyin",
+    "placement": [
+      {
+        "type": "minecraft:block_predicate_filter",
+        "predicate": {
+          "type": "minecraft:would_survive",
+          "state": "jaymoskingdoms:lunar_sapling"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "chance": 0.6,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/banyin",
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:would_survive",
+              "state": "jaymoskingdoms:lunar_sapling"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "chance": 0.3,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/banyin_huge",
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:would_survive",
+              "state": "jaymoskingdoms:lunar_sapling"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "chance": 0.1,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/huge_glowing_mushroom",
+        "placement": []
+      }
+    }
+  ]
+}

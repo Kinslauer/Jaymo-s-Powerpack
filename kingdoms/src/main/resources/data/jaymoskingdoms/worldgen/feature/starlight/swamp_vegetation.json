@@ -1,0 +1,61 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:fantabud",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:green_fantabud",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:fantafern",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:green_fantafern",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:fantagrass",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:green_fantagrass",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:vividstalk",
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:pungency_fruit_vines",
+          "properties": {
+            "age": "7"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:swamp_rose",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:nightfan",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:whisperbloom",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:starlight_flower",
+        "weight": 1
+      }
+    ]
+  }
+}

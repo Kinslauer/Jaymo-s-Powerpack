@@ -164,6 +164,22 @@
     "jaymoskingdoms:torreya_door",
     "jaymoskingdoms:torreya_trapdoor",
     "jaymoskingdoms:torreya_button",
-    "jaymoskingdoms:torreya_pressure_plate"
+    "jaymoskingdoms:torreya_pressure_plate",
+    "jaymoskingdoms:banyin_log",
+    "jaymoskingdoms:banyin_wood",
+    "jaymoskingdoms:stripped_banyin_log",
+    "jaymoskingdoms:stripped_banyin_wood",
+    "jaymoskingdoms:banyin_planks",
+    "jaymoskingdoms:banyin_stairs",
+    "jaymoskingdoms:banyin_slab",
+    "jaymoskingdoms:banyin_fence",
+    "jaymoskingdoms:banyin_fence_gate",
+    "jaymoskingdoms:banyin_door",
+    "jaymoskingdoms:banyin_trapdoor",
+    "jaymoskingdoms:banyin_button",
+    "jaymoskingdoms:banyin_pressure_plate",
+    "jaymoskingdoms:banyin_roots",
+    "jaymoskingdoms:glowing_mushroom_block",
+    "jaymoskingdoms:glowing_mushroom_stem"
   ]
 }

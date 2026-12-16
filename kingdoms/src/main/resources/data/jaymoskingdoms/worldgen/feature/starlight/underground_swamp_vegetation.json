@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:fantabud",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:green_fantabud",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:fantafern",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:green_fantafern",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:fantagrass",
+        "weight": 3
+      },
+      {
+        "data": "jaymoskingdoms:green_fantagrass",
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:pungency_fruit_vines",
+          "properties": {
+            "age": "0"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:pungency_fruit_vines",
+          "properties": {
+            "age": "2"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}
