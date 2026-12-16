@@ -303,7 +303,7 @@ public final class MobCombat {
 	 */
 	static boolean humanoid(Mob mob) {
 		return mob instanceof Folk || mob instanceof Zombie || mob instanceof AbstractIllager || mob instanceof AbstractSkeleton
-			|| mob instanceof AbstractPiglin || McaCompat.isMca(mob);
+			|| mob instanceof AbstractPiglin || McaCompat.isMca(mob) || WithinOpponents.figure(mob);
 	}
 
 	/**
@@ -391,7 +391,9 @@ public final class MobCombat {
 		int length = swingTicks(mob);
 		// (FightSkill) a fighter who knows its weapon answers a bind with the manuals' technique (Powers' Bind), drawn
 		// whole-body and landing a little harder: trained and up, half the time
-		String technique = !red && FightSkill.atLeast(mob, FightSkill.TRAINED) && mob.getRandom().nextFloat() < BIND_SHARE
+		// (a Within opponent throwing your string throws its swings as set: no technique in their place)
+		boolean scripted = WithinOpponents.scripted(mob);
+		String technique = !red && !scripted && FightSkill.atLeast(mob, FightSkill.TRAINED) && mob.getRandom().nextFloat() < BIND_SHARE
 			? PowersCompat.bindTechnique(mob) : null;
 		if (technique != null) {
 			move = new Move(move.shape(), move.angle(), move.damage() * PowersCompat.bindBonus(), move.reachScale(), BIND_UPSWING,
@@ -436,7 +438,8 @@ public final class MobCombat {
 		swing.hitAt = now + Math.min(upswing, length - 1);
 		swing.feintAt = -1;
 		if (!red && target instanceof Player && swing.hitAt - now > FEINT_LEAD + 1 && now - swing.lastFeint > FEINT_GAP
-			&& mob.getRandom().nextFloat() < (FightStances.person(mob) ? FightSkill.feintChance(mob) : WeaponForms.experienced(mob) ? FEINT_CHANCE : 0.0F)) {
+			&& mob.getRandom().nextFloat() < (FightStances.person(mob) || WithinOpponents.figure(mob) ? FightSkill.feintChance(mob)
+				: WeaponForms.experienced(mob) ? FEINT_CHANCE : 0.0F)) {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
 		redTell(level, mob, target, red, swing, now);
@@ -455,9 +458,11 @@ public final class MobCombat {
 		if (!PowersCompat.fieryGrounded(mob, length) && speed != null && move.movement() < 1.0) {
 			speed.addOrUpdateTransientModifier(new AttributeModifier(SWING_SLOW, move.movement() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
+		// (the Within's opponent: the left version of a swing you set is thrown mirrored, WithinOpponents)
+		boolean mirrored = scripted && WithinOpponents.thrown(mob);
 		// watchers see the swing: Better Combat's animation where their client can play it, vanilla's arm swing otherwise
 		if (move.animation() != null) {
-			MobSwing packet = new MobSwing(mob.getId(), move.animation(), length, (float) move.upswing(), offHand);
+			MobSwing packet = new MobSwing(mob.getId(), move.animation(), length, (float) move.upswing(), offHand || mirrored);
 			for (ServerPlayer player : PlayerLookup.tracking(mob)) {
 				if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
 					ServerPlayNetworking.send(player, packet);
@@ -872,6 +877,15 @@ public final class MobCombat {
 
 	/** The attack the combo is on, skipping those whose conditions this mob doesn't meet. */
 	private static Move pick(Mob mob, Moves moves, ItemStack weapon, int combo) {
+		if (WithinOpponents.scripted(mob)) {
+			// (the Within's opponent throwing a string you set: its swing, from the weapon's moves and those offered after them)
+			List<Move> pool = new ArrayList<>(moves.attacks());
+			pool.addAll(extras(moves.attacks(), weapon));
+			Move scripted = WithinOpponents.move(mob, pool);
+			if (scripted != null) {
+				return scripted;
+			}
+		}
 		List<Move> usable = usable(mob, moves, weapon);
 		Move move = usable.get(Math.floorMod(combo, usable.size()));
 		if (!moves.twoHanded() && heavy(moves, move) && mob.getRandom().nextFloat() >= HEAVY_PICK_CHANCE) {
@@ -1285,6 +1299,12 @@ public final class MobCombat {
 	public static boolean swinging(Mob mob) {
 		Swing swing = SWINGS.get(mob);
 		return swing != null && mob.level().getGameTime() < swing.endsAt;
+	}
+
+	/** ({@link WithinOpponents}) When {@code mob}'s blow falls (game time; -1 none coming) and when its swing is over; null with none kept. */
+	static long @Nullable [] swingTimes(Mob mob) {
+		Swing swing = SWINGS.get(mob);
+		return swing == null ? null : new long[] {swing.hitAt, swing.endsAt};
 	}
 
 	/**

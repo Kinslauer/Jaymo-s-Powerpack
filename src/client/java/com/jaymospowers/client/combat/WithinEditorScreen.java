@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.client.PowerScreen;
 import com.jaymospowers.client.UiStyle;
+import com.jaymospowers.combat.SeenFighting;
 import com.jaymospowers.combat.StanceAbility;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.tail.TailMove;
@@ -14,6 +15,7 @@ import com.jaymospowers.core.finisher.Finishers;
 import com.jaymospowers.core.within.FootingsLink;
 import com.jaymospowers.core.within.Within;
 import com.jaymospowers.core.within.WithinEditor;
+import com.jaymospowers.core.within.WithinFoes;
 import com.jaymospowers.core.within.WithinRack;
 import com.jaymospowers.power.zfighter.ZFighterCombo;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -53,7 +55,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Footings</b>: the Footings stance's four footings round your figure, each with its own short list of moves, each
  * move a small figure like the String page's boxes and, under it, where it leaves you (marked clean when that footing has
  * moves to go on with). The middle throws the picked footing's moves in turn. Step to a footing without a blow from its
- * box. Until the string engine connects the stance ({@link FootingsLink}) the page says so.</li>
+ * box. The string engine connects the stance as it starts ({@link FootingsLink}); were it missing, the page would say so.</li>
  * <li><b>Stance</b>: your one stance ability ({@link StanceAbility}).</li>
  * <li><b>Executions</b>: for this weapon's kind, the finisher when a guard breaks and the Killing Cleave's kill
  * ({@link ExecutionPicks}), where there's more than one to choose from.</li>
@@ -61,7 +63,9 @@ import org.jspecify.annotations.Nullable;
  * Arrows beside the title step to the next string on the rack (bare hands and each weapon), the server opening it afresh
  * ({@link WithinEditor#SWITCH}; Andy's picks, 2026-12-15), and the wraps open even with no bare-handed way of fighting
  * learnt: a boxing style not learnt yet shows its punches and default string, only to look at, until it's learnt.
- * Shadowbox plays the string (or the footings' path) in the realm ({@link WithinEditor#SHADOWBOX}). The server keeps every
+ * Shadowbox calls an opponent up in the realm to fight you ({@link WithinEditor#SHADOWBOX}, {@link WithinFoes}; Andy,
+ * 2026-12-16), from the Footings page fought in the Footings stance; the three small pickers beside it set, for this
+ * string, who it is, how it fights and how hard (left click the next, right click the one before). The server keeps every
  * pick and refuses them outside the Within; this shows them as it last said, and closes if you leave.
  */
 public final class WithinEditorScreen extends Screen {
@@ -100,12 +104,15 @@ public final class WithinEditorScreen extends Screen {
 	/** Opens on the server's word ({@link WithinEditor.Open}). */
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(WithinEditor.Open.TYPE,
-			(payload, context) -> context.client().gui.setScreen(new WithinEditorScreen(payload.kind(), payload.footings())));
+			(payload, context) -> context.client().gui.setScreen(new WithinEditorScreen(payload.kind(), payload.footings(), payload.foes(), payload.armed())));
 	}
 
 	private static Page page = Page.STRING;
 	private String kind;
 	private final Map<Integer, String> footings;
+	/** Who an opponent can be (the grey figure first, ""), and whether each holds weapons, as the server sent them. */
+	private final List<String> foes;
+	private final List<Boolean> armed;
 	private final List<Hit> hits = new ArrayList<>();
 	/** The blow picked on the compass (0 to 3), the footing picked on the Footings page. */
 	private int slot;
@@ -121,10 +128,12 @@ public final class WithinEditorScreen extends Screen {
 	/** Whether this string is only to look at this frame: a boxing style not learnt yet. */
 	private boolean locked;
 
-	WithinEditorScreen(String kind, Map<Integer, String> footings) {
+	WithinEditorScreen(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed) {
 		super(Component.translatable("screen.jaymospowers.within.editor"));
 		this.kind = kind;
 		this.footings = Map.copyOf(footings);
+		this.foes = List.copyOf(foes);
+		this.armed = List.copyOf(armed);
 	}
 
 	@Override
@@ -351,6 +360,46 @@ public final class WithinEditorScreen extends Screen {
 		graphics.fill(x + w - 1, y, x + w, y + h, UiStyle.GOLD);
 	}
 
+	/**
+	 * The three pickers beside Shadowbox, for this string ({@link WithinFoes#PICKS}): who the opponent is, how it fights (your
+	 * string and the default one only for those that hold weapons) and how hard. Left click the next, right click the one
+	 * before; the name in full in each one's hover box. Returns where the next thing on the row goes.
+	 */
+	private int pickers(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int whoW, int howW, int hardW, int mouseX, int mouseY) {
+		WithinFoes.Pick pick = WithinFoes.pick(player, this.kind);
+		int count = Math.max(1, this.foes.size());
+		int whoAt = Math.max(0, this.foes.indexOf(pick.who()));
+		boolean armed = whoAt >= this.armed.size() || this.armed.get(whoAt);
+		Component who = whoAt == 0 || whoAt >= this.foes.size() ? Component.translatable("screen.jaymospowers.within.foe.grey")
+			: SeenFighting.name(this.foes.get(whoAt));
+		picker(graphics, x, y, whoW, who, "who", mouseX, mouseY,
+			() -> send(WithinEditor.FOE, this.kind, 0, (whoAt + 1) % count, List.of()),
+			() -> send(WithinEditor.FOE, this.kind, 0, (whoAt + count - 1) % count, List.of()));
+		x += whoW + 3;
+		int first = armed ? WithinFoes.YOURS : WithinFoes.OWN, modes = WithinFoes.MODES - first;
+		int how = Mth.clamp(pick.how(), first, WithinFoes.MODES - 1);
+		picker(graphics, x, y, howW, Component.translatable("screen.jaymospowers.within.foe.how." + how), "how", mouseX, mouseY,
+			() -> send(WithinEditor.FOE, this.kind, 1, first + (how - first + 1) % modes, List.of()),
+			() -> send(WithinEditor.FOE, this.kind, 1, first + (how - first + modes - 1) % modes, List.of()));
+		x += howW + 3;
+		int hard = Mth.clamp(pick.hard(), WithinFoes.LIGHT, WithinFoes.HARD);
+		picker(graphics, x, y, hardW, Component.translatable("screen.jaymospowers.within.foe.hard." + hard), "hard", mouseX, mouseY,
+			() -> send(WithinEditor.FOE, this.kind, 2, (hard + 1) % WithinFoes.LEVELS, List.of()),
+			() -> send(WithinEditor.FOE, this.kind, 2, (hard + WithinFoes.LEVELS - 1) % WithinFoes.LEVELS, List.of()));
+		return x + hardW + 3;
+	}
+
+	/** One picker: a small button showing what's picked; its hover box names the picker and what's picked in full. */
+	private void picker(GuiGraphicsExtractor graphics, int x, int y, int w, Component shown, String which, int mouseX, int mouseY, Runnable next,
+		Runnable back) {
+		boolean over = UiStyle.over(mouseX, mouseY, x, y, w, 14);
+		UiStyle.button(graphics, this.font, x, y, w, 14, shown, UiStyle.ACCENT, over, true);
+		this.hits.add(new Hit(x, y, w, 14, next, back));
+		if (over) {
+			UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.foe." + which + "_tip", shown), mouseX, mouseY);
+		}
+	}
+
 	/** A small "?" button whose hover box (T pins it) holds a page's help. */
 	private void help(GuiGraphicsExtractor graphics, Component text, int x, int y, int mouseX, int mouseY) {
 		boolean over = UiStyle.over(mouseX, mouseY, x, y, 14, 14);
@@ -555,7 +604,8 @@ public final class WithinEditorScreen extends Screen {
 			send(WithinEditor.SHADOWBOX, this.kind, WithinEditor.LOOP, 0, List.of());
 			onClose();
 		}, null));
-		help(graphics, Component.translatable("screen.jaymospowers.within.hint.string"), x + sw + 4, sy, mouseX, mouseY);
+		int px = pickers(graphics, player, x + sw + 4, sy, 104, 92, 56, mouseX, mouseY);
+		help(graphics, Component.translatable("screen.jaymospowers.within.hint.string"), px + 1, sy, mouseX, mouseY);
 	}
 
 	/** One blow's box: its number, its version button, and its figure; its move's name, footing change and link in its hover box. */
@@ -769,7 +819,8 @@ public final class WithinEditorScreen extends Screen {
 			send(WithinEditor.SHADOWBOX, this.kind, WithinEditor.FOOTINGS, 0, List.of());
 			onClose();
 		}, null));
-		help(graphics, Component.translatable("screen.jaymospowers.within.hint.footings"), sx + sw + 4, sy, mouseX, mouseY);
+		int px = pickers(graphics, player, sx + sw + 4, sy, 80, 64, 44, mouseX, mouseY);
+		help(graphics, Component.translatable("screen.jaymospowers.within.hint.footings"), px + 1, sy, mouseX, mouseY);
 	}
 
 	/**

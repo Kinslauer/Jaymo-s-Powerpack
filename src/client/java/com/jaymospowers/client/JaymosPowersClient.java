@@ -245,6 +245,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.compat.BetterCombatClashClient.init();
 		// (the Within) the string editor, opened at the realm's weapon rack
 		com.jaymospowers.client.combat.WithinEditorScreen.register();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.within.WithinFoes.SHADOW,
+			com.jaymospowers.client.combat.WithinShadowRenderer::new);
 		// (0.18.75) the Fang Gauntlets worn on the hands
 		com.jaymospowers.client.armory.FangGauntletsClient.init();
 		// once per install: move other mods' (and vanilla's) defaults off the power keys

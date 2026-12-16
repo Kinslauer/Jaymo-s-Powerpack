@@ -8,8 +8,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the Within's editor needs of the Footings stance (Andy's picks, 2026-12-14: four footings, each move ends in one
  * and the next starts from it), which the new string engine keeps. The editor reads and writes it only through this, so
- * it builds without the engine; the engine hands over its side with {@link #connect}. Until then the editor's Footings
- * page says the stance is still to come.
+ * it builds without the engine; the engine hands over its side with {@link #connect} as it starts
+ * ({@code combat.strings.Footings#init}). Were it ever missing, the editor's Footings page would say the stance is still to come.
  * <p>
  * A footing is a number, in this order (the engine's own): {@link #LEFT_SQUARE}, {@link #LEFT_TURNED},
  * {@link #RIGHT_SQUARE}, {@link #RIGHT_TURNED}. A move's footing change (the move data's {@code footing}: same, switch,

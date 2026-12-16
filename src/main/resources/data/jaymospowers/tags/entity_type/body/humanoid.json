@@ -2,6 +2,7 @@
 	"replace": false,
 	"values": [
 		"#jaymospowers:humanoid",
+		"jaymospowers:within_shadow",
 		"#minecraft:zombies",
 		"#minecraft:skeletons",
 		{
