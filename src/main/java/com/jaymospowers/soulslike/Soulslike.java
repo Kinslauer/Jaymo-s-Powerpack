@@ -92,7 +92,7 @@ public final class Soulslike {
 		VERGLAS = item("verglas", Item::new, Function.identity());
 		VERGLAS_BLOCK = block("verglas_block", TransparentBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
 			.strength(5.0F, 6.0F).sound(SoundType.AMETHYST).noOcclusion().requiresCorrectToolForDrops()
-			.isValidSpawn(Blocks::never).isRedstoneConductor(Blocks::never).isSuffocating(Blocks::never).isViewBlocking(Blocks::never));
+			.isValidSpawn(Blocks::never).isRedstoneConductor(Blocks::never).isSuffocating(Blocks::never).isViewBlocking((state, level, pos, box) -> false));
 		SOUL_INGOT = item("soul_ingot", Item::new, Function.identity());
 		DEMON_HEART = item("demon_heart", SoulsLore::new, p -> p.food(
 			new FoodProperties.Builder().nutrition(DEMON_HEART_FOOD).saturationModifier(DEMON_HEART_SATURATION).alwaysEdible().build(),
