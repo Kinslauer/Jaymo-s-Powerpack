@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 21:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 21:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3500 How talks feel, the story map and your companions (Kingdoms, 2026-12-16)
 - [ ] #3499 Cold hits for Kingdoms' resistance and weakness (Powers, Kingdoms, 2026-12-16)
 - [ ] #3498 pack: Mineshafts Reimagined 1.2.1, Structure Lib 4.1.1, The Ancient Towns (Powers, Kingdoms, 2026-12-16)
 - [ ] #3497 The Within: opening the weapon rack no longer crashes the game (Powers, 2026-12-16)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3415 Eternal Starlight, part 1: the Starlight dimension and its portal (Kingdoms, 2026-12-14)
 - [ ] #3412 The Returning Knight, his Remnants and Dark Sorcerers (from Soulslike Weaponry) (Kingdoms, 2026-12-14)
 - [ ] #3405 The Graveyard folded into Kingdoms (Kingdoms, 2026-12-14)
-- [ ] #3403 dash and roll: the looks Andy picked back (Powers, Kitchen, 2026-12-14)
-- …and 1455 older ones.
+- …and 1456 older ones.
 
 ## Health
 
