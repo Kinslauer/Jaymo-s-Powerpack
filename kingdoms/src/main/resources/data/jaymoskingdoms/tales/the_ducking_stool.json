@@ -416,7 +416,7 @@
     "shepherd_owns": {
       "do": "talk",
       "who": "shepherd",
-      "say": "She was dead already. The ewe. I never killed a beast to do it. I only wanted them to stop going to her door. I wanted them to look at her the way I look at her. I never thought anyone would drink it once it stank. I never thought of the child. I have thought of nothing else since.",
+      "say": "She was dead already. The ewe. I never killed a beast to do it. I only wanted them to stop going to her door. I wanted them to look at her the way I look at her. I never thought anyone would drink it once it stank. {shake}I never thought of the child.{/shake} I have thought of nothing else since.",
       "mark": "duck_owned",
       "journal": "{shepherd} owned it. He put a dead ewe down the low well so the town would turn on {herbwife}, and never thought anyone would drink.",
       "then": "choose",

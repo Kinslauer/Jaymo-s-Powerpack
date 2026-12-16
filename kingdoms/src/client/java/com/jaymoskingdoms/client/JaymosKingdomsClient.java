@@ -210,6 +210,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// a caster's hands at their work
 		CastPose.register();
 		TalkPose.register();
+		TalkMarks.register();
 		// a horde's dead: how they move (HordeKinds)
 		HordePoses.register();
 		// (0.7.290) a Rubber-folk swallowing: the rubber over the foe, the swell after
@@ -233,6 +234,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		QuestClient.register();
 		// (0.7.264, Andy's NOEA picks) the party list on the HUD
 		PartyClient.register();
+		CompanionsScreen.register();
 		// 0.5.50: the traveller's journal on M
 		JournalClient.register();
 		AimPageClient.register();

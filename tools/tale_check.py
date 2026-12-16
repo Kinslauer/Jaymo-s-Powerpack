@@ -255,6 +255,13 @@ def check_text(c, where, value, tale, extra=()):
             for name in PLACEHOLDER.findall(t):
                 if name in ("player", "giver", "town", "named") or name in extra:
                     continue
+                if name in ("shake", "/shake", "sway", "/sway"):
+                    # talk marks: words that tremble or bob in the talk box (client TalkMarks)
+                    continue
+                if name.startswith("item:"):
+                    if ":" not in name[5:]:
+                        c.err(where, f"{{{name}}}: an item mark needs namespace:id")
+                    continue
                 if name in tale.get("cast", {}) or name in tale.get("roll", {}):
                     continue
                 if name.startswith("coins:"):

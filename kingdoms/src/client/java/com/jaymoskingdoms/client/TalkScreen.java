@@ -111,6 +111,8 @@ final class TalkScreen extends Screen {
 				DialogueCinematic.start(Minecraft.getInstance(), this.ask.entityId());
 				DialogueCinematic.saidAll(this.ask.entityId(), this.ask.lines());
 			} else {
+				// (their murmur under their words, Andy's pick d1)
+				this.line.voice(this.minecraft == null || this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.ask.entityId()));
 				this.line.set(this.ask.words(), this.font, IllagerTalkScreen.BOX_WIDTH - IllagerTalkScreen.BOX_PAD * 2);
 				this.rest.addAll(this.ask.more());
 			}

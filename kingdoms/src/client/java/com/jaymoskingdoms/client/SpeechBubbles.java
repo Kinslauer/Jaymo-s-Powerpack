@@ -325,6 +325,8 @@ public final class SpeechBubbles {
 		if (DialogueCinematic.said(entityId, text)) {
 			return;
 		}
+		// (a bubble reads plain: a line's feeling marks are the talk box's, TalkMarks)
+		text = TalkMarks.plain(text);
 		long lasts = Math.min(MAX_MS, BASE_MS + PER_CHAR_MS * text.getString().length());
 		if (toYou) {
 			toYou(entityId, text);

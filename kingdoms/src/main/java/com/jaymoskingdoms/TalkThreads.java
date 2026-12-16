@@ -233,6 +233,7 @@ public final class TalkThreads {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> OPEN.clear());
 		RescueTalk.register();
 		SmallTalk.register();
+		TaleDone.register();
 		LifeTalks.register();
 		TalkOn.register();
 	}
