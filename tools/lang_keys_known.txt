@@ -1,3 +1,6 @@
 # Strings tools/check_lang_keys.py reads as lang keys that need no line, one per line, with why after a #.
 # Older gaps go here too until their line is written; take a key off when you write it.
+key.jaymoskitchen.guard|key.swapOffhand  # Vanilla+ KeyClashes.PLANNED: a pair of key names that share a key on purpose, not a lang key
+key.jaymoskitchen.guard|key.comboclash.*  # Vanilla+ KeyClashes.PLANNED: a pair of key names that share a key on purpose, not a lang key
+key.jaymoskitchen.dodge|key.comboclash.dash  # Vanilla+ KeyClashes.PLANNED: a pair of key names that share a key on purpose, not a lang key
 story.jaymoskingdoms.summary.end  # Voices.STORY_END: a narrator voice clip's id (sounds.json voice.narrator.summary.end), not a lang key

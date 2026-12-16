@@ -72,7 +72,7 @@ public final class KeyClashes {
 	private KeyClashes() {
 	}
 
-	static void register() {
+	public static void register() {
 		FabricLoader.getInstance().getObjectShare().putIfAbsent(SHARE_LIVE, new ConcurrentHashMap<String, Predicate<Player>>());
 		FabricLoader.getInstance().getObjectShare().putIfAbsent(SHARE_PLANNED, ConcurrentHashMap.<String>newKeySet());
 		ClientTickEvents.END_CLIENT_TICK.register(KeyClashes::tick);
