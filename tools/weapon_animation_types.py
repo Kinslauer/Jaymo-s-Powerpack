@@ -66,6 +66,8 @@ TYPES = {
     # its moonlight swords (soulslike/SoulsArms)
     P + "bluemoon_shortsword": SWORD, P + "lunar_shortsword": SWORD,
     **{P + s: CLAYMORE for s in ("bluemoon_greatsword", "lunar_greatsword", "pure_moonlight_greatsword")},
+    # (the bosses' Soulslike weapons: soulslike/BossArms)
+    P + "ruinblade": CLAYMORE, P + "daybringer": SWORD, P + "empowered_daybringer": CLAYMORE,
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk

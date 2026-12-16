@@ -5,7 +5,9 @@ Marium's Soulslike Weaponry by MariumBacchus is CC0 (see src/main/resources/lice
 checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the item
 icons (cut to the Reason look's 32 shades, their shimmer frames kept) and writes their item definitions and models, the
 blocks' textures, models and loot, and the lang lines (their names as Andy renamed them, Dec 15, their lore lines with
-the same names) into lang/parts/soulslike.json. Rerunning gives the same files.
+the same names) into lang/parts/soulslike.json. The weapons the old mod drew with GeckoLib keep their models, animations
+and skins (item model type jaymospowers:souls_geo); each weapon gets its upgrade recipe (a Starforge Shard), and the
+Kingdoms skill bar gets the spells for the weapons' keys (soulslike/SoulsBar). Rerunning gives the same files.
 
     python3 -I tools/gen_soulslike_powers.py <Soulslike-Weaponry checkout>
 """
@@ -47,14 +49,30 @@ WEAPONS = (("bluemoon_shortsword", "bluemoon_shortsword"), ("bluemoon_greatsword
            ("pure_moonlight_greatsword", "pure_moonlight_greatsword"))
 # a weapon's look once it's full of essence (the jaymospowers:soul_charged component): ours, their model for it
 CHARGED = {"bluemoon_greatsword": "bluemoon_greatsword_charged"}
+# the weapons drawn with GeckoLib (item model type jaymospowers:souls_geo): ours -> their name, their texture, the
+# animation it loops ("" for none), the particle its breaking shows; each is upgradable at the smithing table
+GEO = {
+    "ruinblade": ("darkin_blade", "darkin_blade_textures", "heartbeat", NS + ":item/crimson_ingot"),
+    "daybringer": ("dawnbreaker", "dawnbreaker_texture", "", "minecraft:item/golden_sword"),
+    "empowered_daybringer": ("empowered_dawnbreaker", "empowered_dawnbreaker", "", NS + ":item/sovereign_soul_day_stalker"),
+}
+# their GeckoLib item renderer drew the model half a block in (GeoItemRenderer), which the item model's transformation does here
+GEO_OFFSET = [1, 0, 0, 0.5, 0, 1, 0, 0.51, 0, 0, 1, 0.5, 0, 0, 0, 1]
+# the Kingdoms skill bar's spells for the Soulslike weapons' keys (soulslike/SoulsBar): move, name, what it does
+BAR_MOVES = (("souls_ability", "Soulslike Ability", "Your held Soulslike weapon's own ability, such as the Empowered Daybringer's Veil of Fire."),
+             ("souls_switch", "Switch Form", "A Soulslike trick weapon in your hand switches to its other form."))
+
+
 # their names as Andy renamed them (NAMES, Dec 15) or as we call them; the rest keep theirs
 NAMES = {"sovereign_soul_red": "Sovereign Soul", "sovereign_soul_dark": "Sovereign Soul", "sovereign_soul_void": "Sovereign Soul",
          "sovereign_soul_rose": "Sovereign Soul", "sovereign_soul_purple": "Sovereign Soul", "sovereign_soul_white": "Sovereign Soul",
          "sovereign_soul_day_stalker": "Sovereign Soul", "sovereign_soul_night_prowler": "Sovereign Soul",
          "heartstone": "Heartstone", "starforge_shard": "Starforge Shard", "moonstone_compass": "Moonstone Compass",
-         "verglas_block": "Verglas Block", "lunar_shortsword": "Lunar Shortsword", "lunar_greatsword": "Lunar Greatsword"}
+         "verglas_block": "Verglas Block", "lunar_shortsword": "Lunar Shortsword", "lunar_greatsword": "Lunar Greatsword",
+         "ruinblade": "Ruinblade", "daybringer": "Daybringer", "empowered_daybringer": "Empowered Daybringer"}
 # words in their lore that name things we renamed
-RENAMED_WORDS = (("Arkenstone", "Heartstone"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
+RENAMED_WORDS = (("Empowered Dawnbreaker", "Empowered Daybringer"), ("Dawnbreaker", "Daybringer"),
+                 ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
                  ("Twinkling Titanite", "Starforge Shard"))
 # lang lines that are ours, not theirs
 OWN_LINES = {
@@ -66,6 +84,32 @@ OWN_LINES = {
     "tooltip.jaymospowers.soulslike.moonlight_swing": "Swing: looses a small blade of moonlight (%s mana)",
     "tooltip.jaymospowers.soulslike.moonlight_charge": "Hold, then let go: looses %s great blade(s) of moonlight (%s mana)",
     "tooltip.jaymospowers.soulslike.essence": "Essence: %s of %s (strike to gather it; the great blade needs it full)",
+    # (the shared pieces: SoulsWeapon, SoulsLevel, SoulsBar)
+    "tooltip.jaymospowers.soulslike.upgrade": "Upgrade level %s of %s",
+    "tooltip.jaymospowers.soulslike.ability_key": "Its ability: the skill bar's Soulslike Ability key",
+    "tooltip.jaymospowers.soulslike.trick_key": "The skill bar's Switch Form key makes it the %s",
+    "tooltip.jaymospowers.soulslike.ultra_heavy": "Ultra Heavy",
+    "tooltip.jaymospowers.soulslike.ultra_heavy.1": "Breaks posture hard, and a shield it strikes stays down for 5 seconds",
+    "tooltip.jaymospowers.soulslike.ultra_heavy.2": "A strike while under Strength quickens you (Haste II)",
+    "tooltip.jaymospowers.soulslike.sword_leap": "Sword Leap",
+    "tooltip.jaymospowers.soulslike.sword_leap.1": "Hold, then let go: leap forward, and your landing blasts the ground",
+    "tooltip.jaymospowers.soulslike.sword_leap.2": "The further you fall, the wider and harder the blast; the fall itself spares you",
+    "tooltip.jaymospowers.soulslike.sword_leap.3": "Let go early: the blast at once, where you stand",
+    "tooltip.jaymospowers.soulslike.omnivamp": "Omnivamp",
+    "tooltip.jaymospowers.soulslike.omnivamp.1": "Your strikes heal you, every few seconds",
+    "tooltip.jaymospowers.soulslike.blazing_blade": "Blazing Blade",
+    "tooltip.jaymospowers.soulslike.blazing_blade.1": "Strikes set foes alight",
+    "tooltip.jaymospowers.soulslike.blazing_blade.2": "They burn longer with each upgrade level",
+    "tooltip.jaymospowers.soulslike.retribution": "Meridia's Retribution",
+    "tooltip.jaymospowers.soulslike.retribution.1": "Each strike on the undead builds up holy wrath in them",
+    "tooltip.jaymospowers.soulslike.retribution.2": "An undead slain with it may burst, burning and striking the undead around",
+    "tooltip.jaymospowers.soulslike.chaos_storm": "Chaos Storm",
+    "tooltip.jaymospowers.soulslike.chaos_storm.1": "Hold, then let go: pillars of flame rise all around you (%s mana)",
+    "tooltip.jaymospowers.soulslike.chaos_storm.2": "You are kept from burning a while",
+    "tooltip.jaymospowers.soulslike.veil_of_fire": "Veil of Fire",
+    "tooltip.jaymospowers.soulslike.veil_of_fire.1": "Ability key: holy fire bursts from you (%s mana)",
+    "tooltip.jaymospowers.soulslike.veil_of_fire.2": "Then a veil of fire burns everything at arm's reach",
+    "tooltip.jaymospowers.soulslike.veil_of_fire.3": "It lasts longer and burns hotter with each upgrade level",
 }
 
 
@@ -157,7 +201,8 @@ def lang(a):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             ours = json.load(f)
-    pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")] + list(WEAPONS)
+    pairs = [(t, o) for t, o, _ in MATERIALS] + [("blood_vial", "blood_vial"), ("boss_compass", "moonstone_compass")] + list(WEAPONS) + [
+        (g[0], o) for o, g in GEO.items()]
     for t, o in pairs:
         ours["item.%s.%s" % (NS, o)] = NAMES.get(o) or rename(theirs["item.%s.%s" % (OLD, t)])
         n = 1
@@ -202,9 +247,9 @@ def kingdoms(i):
 SOULS = ("red", "dark", "void", "rose", "purple", "white", "day_stalker", "night_prowler")
 # what each Kingdoms boss drops of ours (their EntityRegistry.registerBossDrops; their weapons and armour come with those PRs)
 BOSS_DROPS = {
-    "decaying_king": ("sovereign_soul_red", "withered_demon_heart"),
+    "decaying_king": ("sovereign_soul_red", "withered_demon_heart", "ruinblade"),
     "chaos_monarch": ("sovereign_soul_void", "minecraft:netherite_upgrade_smithing_template", "recipe_page"),
-    "day_stalker": ("sovereign_soul_day_stalker",),
+    "day_stalker": ("sovereign_soul_day_stalker", "daybringer"),
     "fallen_icon": ("sovereign_soul_white", "essence_of_luminescence", "moonstone", "lunar_greatsword"),
     "night_prowler": ("sovereign_soul_night_prowler",),
     "returning_knight": ("sovereign_soul_rose", "heartstone", "soul_ingot"),
@@ -311,6 +356,86 @@ def weapons(a):
     tag(os.path.join(vt, "swords.json"), ours_ids(*(o for _, o in WEAPONS)))
 
 
+def geo_weapons(a):
+    """The GeckoLib weapons: their model, animations and skin under geckolib/ and textures/entity/ as souls_<ours>, a base
+    model with their placements in each view, and the item definition that draws them (souls_geo)."""
+    for ours, (theirs, skin, animation, particle) in GEO.items():
+        geckolib = os.path.join(ASSETS, "geckolib")
+        copy(os.path.join(a, "geo", theirs + ".geo.json"), os.path.join(geckolib, "models", "entity", "souls_" + ours + ".geo.json"))
+        anim = os.path.join(a, "animations", theirs + ".animation.json")
+        if os.path.exists(anim):
+            copy(anim, os.path.join(geckolib, "animations", "entity", "souls_" + ours + ".animation.json"))
+        else:
+            write(os.path.join(geckolib, "animations", "entity", "souls_" + ours + ".animation.json"), {"format_version": "1.8.0", "animations": {}})
+        copy(os.path.join(a, "textures", "item", skin + ".png"), os.path.join(ASSETS, "textures", "entity", "souls_" + ours + ".png"))
+        with open(os.path.join(a, "models", "item", theirs + ".json"), encoding="utf-8") as f:
+            display = json.load(f)["display"]
+        write(os.path.join(ASSETS, "models", "item", ours + ".json"), {"gui_light": "front", "textures": {"particle": particle},
+                                                                      "display": display})
+        model = {"type": NS + ":souls_geo", "geo": ours, "base": "%s:item/%s" % (NS, ours), "transformation": GEO_OFFSET}
+        if animation:
+            model["animation"] = animation
+        write(os.path.join(ASSETS, "items", ours + ".json"), {"model": model})
+    s = NS + ":sovereign_souls"
+    recipe("daybringer", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+                          "base": "minecraft:golden_sword", "addition": "#" + s, "result": {"id": NS + ":daybringer"}}, ())
+    recipe("empowered_daybringer", {"type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+                                    "base": NS + ":daybringer", "addition": NS + ":sovereign_soul_day_stalker",
+                                    "result": {"id": NS + ":empowered_daybringer"}}, ())
+    vt = os.path.join(DATA, "minecraft", "tags", "item")
+    tag(os.path.join(vt, "swords.json"), ours_ids(*GEO))
+    write(os.path.join(DATA, NS, "tags", "item", "crimson_tool_materials.json"), {"values": ours_ids("crimson_ingot")})
+
+
+def upgrades():
+    """Each upgradable weapon's smithing: a Netherite Upgrade template, the weapon and a Starforge Shard give it back one
+    level up (SoulsSmithingMixin sets the level)."""
+    for ours in [o for _, o in WEAPONS] + list(GEO):
+        write(os.path.join(DATA, NS, "recipe", "soulslike", "upgrade", ours + ".json"), {
+            "type": "minecraft:smithing_transform", "template": "minecraft:netherite_upgrade_smithing_template",
+            "base": NS + ":" + ours, "addition": NS + ":starforge_shard", "result": {"id": NS + ":" + ours}})
+
+
+def bar_icon(move):
+    """A 16x16 skill bar icon: a blade in a frame, glowing (the ability) or between two turning arrows (the switch)."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 15, 15], fill=(28, 22, 34, 255), outline=(150, 120, 70, 255))
+    if move == "souls_ability":
+        for r, c in ((6, (120, 60, 30, 255)), (4, (220, 130, 40, 255))):
+            d.ellipse([8 - r, 8 - r, 8 + r, 8 + r], outline=c)
+        d.line([4, 12, 11, 3], fill=(235, 235, 245, 255))
+        d.line([5, 12, 12, 3], fill=(170, 170, 190, 255))
+        d.line([3, 10, 6, 13], fill=(200, 160, 60, 255))
+    else:
+        d.line([3, 11, 9, 5], fill=(235, 235, 245, 255))
+        d.line([7, 12, 13, 6], fill=(170, 170, 190, 255))
+        d.line([3, 4, 8, 4], fill=(120, 200, 230, 255))
+        d.polygon([(8, 2), (10, 4), (8, 6)], fill=(120, 200, 230, 255))
+        d.line([8, 13, 13, 13], fill=(120, 200, 230, 255))
+        d.polygon([(8, 11), (6, 13), (8, 15)], fill=(120, 200, 230, 255))
+    return im
+
+
+def bar_moves():
+    """The skill bar's spells for the Soulslike keys, in Kingdoms: spell, icon, name and its place on the bar."""
+    k = os.path.join(HERE, "..", "kingdoms", "src", "main", "resources")
+    parts = os.path.join(k, "assets", "jaymoskingdoms", "lang", "parts", "soulslike_moves.json")
+    lines = {}
+    for move, name, what in BAR_MOVES:
+        write(os.path.join(k, "data", "jaymoskingdoms", "spell", "move_" + move + ".json"), {
+            "school": "spell_power:physical_melee", "range": 0.0, "tier": 1, "group": "power_moves", "type": "ACTIVE",
+            "active": {"cast": {"duration": 0.0}}, "target": {"type": "NONE"},
+            "deliver": {"type": "CUSTOM", "custom": {"handler": "jaymoskingdoms:power_move"}},
+            "cost": {"exhaust": 0.0, "cooldown": {"duration": 0.5}}})
+        bar_icon(move).save(os.path.join(k, "assets", "jaymoskingdoms", "textures", "spell", "move_" + move + ".png"))
+        lines["spell.jaymoskingdoms.move_%s.name" % move] = name
+        lines["spell.jaymoskingdoms.move_%s.description" % move] = what
+    write(parts, lines)
+    tag(os.path.join(k, "data", "jaymoskingdoms", "tags", "spell", "weapon_forms.json"), ["jaymoskingdoms:move_" + m for m, _, _ in BAR_MOVES])
+
+
 def data():
     t = os.path.join(DATA, NS, "tags")
     write(os.path.join(t, "item", "moonstone_tool_materials.json"), {"values": ours_ids("moonstone", "verglas")})
@@ -344,6 +469,9 @@ def main(argv):
     lang(a)
     data()
     weapons(a)
+    geo_weapons(a)
+    upgrades()
+    bar_moves()
     print("wrote Soulslike Weaponry's Powers files")
     return 0
 

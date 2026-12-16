@@ -80,11 +80,14 @@ public final class Takedowns {
 		java.util.List<String> base = baseMoves(player);
 		// (the implants that aren't an arm's, with anything in hand: implant.ImplantMoves)
 		java.util.List<String> implants = com.jaymospowers.implant.ImplantMoves.moves(player);
-		if (implants.isEmpty()) {
+		// (and the held Soulslike weapon's ability and form switch: soulslike.SoulsBar)
+		java.util.List<String> souls = com.jaymospowers.soulslike.SoulsBar.moves(player);
+		if (implants.isEmpty() && souls.isEmpty()) {
 			return base;
 		}
 		java.util.List<String> out = new java.util.ArrayList<>(base);
 		out.addAll(implants);
+		out.addAll(souls);
 		return out;
 	}
 
@@ -109,6 +112,9 @@ public final class Takedowns {
 		}
 		if (com.jaymospowers.implant.ImplantMoves.owns(move)) {
 			return com.jaymospowers.implant.ImplantMoves.cast(player, move, com.jaymospowers.core.LockOn.target(player));
+		}
+		if (com.jaymospowers.soulslike.SoulsBar.owns(move)) {
+			return com.jaymospowers.soulslike.SoulsBar.cast(player, move);
 		}
 		LivingEntity target = com.jaymospowers.core.LockOn.target(player);
 		if (target == null) {

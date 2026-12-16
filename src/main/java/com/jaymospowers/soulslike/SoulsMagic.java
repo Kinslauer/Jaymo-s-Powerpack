@@ -17,7 +17,7 @@ public final class SoulsMagic {
 	/** Kingdoms' intent for a shot that harms (its {@code Mana.HARM}). */
 	private static final int HARM = 0;
 
-	private static @Nullable MethodHandle pay, canPay, shoot;
+	private static @Nullable MethodHandle pay, canPay, shoot, flamePillar;
 	private static boolean looked;
 
 	private SoulsMagic() {
@@ -38,6 +38,12 @@ public final class SoulsMagic {
 					MethodType.methodType(boolean.class, ServerPlayer.class, String.class, float.class, float.class, float.class));
 			} catch (ReflectiveOperationException | LinkageError e) {
 				pay = canPay = shoot = null;
+			}
+			try {
+				flamePillar = lookup.findStatic(Class.forName("com.jaymoskingdoms.soulslike.SoulsShots"), "flamePillar",
+					MethodType.methodType(boolean.class, ServerPlayer.class, double.class, double.class, double.class, float.class, float.class, int.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				flamePillar = null;
 			}
 		}
 		return pay != null && canPay != null && shoot != null;
@@ -74,6 +80,18 @@ public final class SoulsMagic {
 		}
 		try {
 			return (boolean) shoot.invoke(player, shot, damage, yawOffset, speed);
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	/** Raises Kingdoms' Day Stalker flame pillar at {@code x, y, z} for {@code player} (paid for already); whether it rose. */
+	public static boolean flamePillar(ServerPlayer player, double x, double y, double z, float damage, float radius, int warmup) {
+		if (!look() || flamePillar == null) {
+			return false;
+		}
+		try {
+			return (boolean) flamePillar.invoke(player, x, y, z, damage, radius, warmup);
 		} catch (Throwable t) {
 			return false;
 		}

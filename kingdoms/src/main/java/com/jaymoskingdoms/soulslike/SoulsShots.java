@@ -47,4 +47,18 @@ public final class SoulsShots {
 			: Souls.MOONLIGHT_BIG, SoundSource.PLAYERS, 1.0F, 1.0F);
 		return true;
 	}
+
+	/**
+	 * (Powers' Empowered Daybringer's Chaos Storm) a flame pillar of the Day Stalker's, raised from the ground at
+	 * {@code x, y, z} by {@code player} after {@code warmup} ticks: it burns everything there but {@code player} and their
+	 * allies. Whether it rose.
+	 */
+	public static boolean flamePillar(ServerPlayer player, double x, double y, double z, float damage, float radius, int warmup) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		FlamePillar pillar = FlamePillar.of(level, player, damage, radius, warmup);
+		pillar.snapTo(x, y, z, 0.0F, 0.0F);
+		return level.addFreshEntity(pillar);
+	}
 }
