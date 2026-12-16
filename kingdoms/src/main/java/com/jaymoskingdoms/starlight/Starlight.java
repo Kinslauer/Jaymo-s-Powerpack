@@ -12,7 +12,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -620,7 +619,7 @@ public final class Starlight {
 			copy(Blocks.CAVE_VINES, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT), NATURE);
 		CAVE_MOSS_PLANT = bare("cave_moss_plant", p -> new HangingPlantBlock.Body(HangingPlantBlock.WIDE, false, () -> CAVE_MOSS, p),
 			copy(Blocks.CAVE_VINES_PLANT, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT));
-		bare("cave_moss_vein", MultifaceBlock::new, copy(Blocks.GLOW_LICHEN, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT));
+		bare("cave_moss_vein", GlowLichenBlock::new, copy(Blocks.GLOW_LICHEN, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT));
 		block("cave_moss_block", CaveMossBlock::new, copy(Blocks.MOSS_BLOCK, MapColor.PLANT).strength(0.1F), NATURE);
 		block("cave_moss_carpet", CaveMossBlock.Carpet::new, copy(Blocks.MOSS_CARPET, MapColor.PLANT).strength(0.1F), NATURE);
 
