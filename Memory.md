@@ -1251,3 +1251,23 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 lore-quill-rewrite: Task is blocked pending a working model for lore_story.py.
 - 2026-12-16 lore-quill-rewrite: Quill runs on PR text passes instead of every five minutes.
 - 2026-12-16 lore-quill-rewrite: The model selection remains Andy's personal pick.
+- 2026-12-16 lore-quill-rewrite: New NVIDIA key works for the background process.
+- 2026-12-16 lore-quill-rewrite: Piece 009 was written and lore_story.py is running.
+- 2026-12-16 lore-quill-rewrite: Task remains blocked so the agent stays idle.
+- 2026-12-16 nanite-suit-1a-legs: Nanite suit 1a PR 1a was claimed for four back legs.
+- 2026-12-16 nanite-suit-1a-legs: Rows in the Live Picklist file were built exactly as written.
+- 2026-12-16 nanite-suit-1a-legs: Each row represents Andy's saved answer without silent cuts.
+- 2026-12-16 nanite-suit-1b-octo-arms: Nanite suit 1b PR is claimed and built from Andy's saved answers in the Live/Picklists folder.
+- 2026-12-16 nanite-suit-1b-octo-arms: The scope covers every row under the Octo Core arms section without any silent cuts.
+- 2026-12-16 nanite-suit-1b-octo-arms: The build follows standing rules for every PR before merging after the 1a completion.
+- 2026-12-16 nanite-suit-2-skin: The PR is new but blocked because it needs PR 1a and 1b merged.
+- 2026-12-16 nanite-suit-2-skin: Rows for the skin are in the Live/Picklists/NaniteSuit-Plan.md file under PR 2.
+- 2026-12-16 nanite-suit-2-skin: Each row must be built exactly as written without any silent cuts.
+- 2026-12-16 nanite-suit-3-seal-air: Nanite suit 3 PR 3 is new but blocked.
+- 2026-12-16 nanite-suit-3-seal-air: It needs two merges before proceeding.
+- 2026-12-16 nanite-suit-3-seal-air: Rows in the Picklists file are Andy's saved answers.
+- 2026-12-16 nanite-suit-4-backunit-pod-chamber: The PR covers the back unit, pod, and Nanite Chamber rows from the Picklists file.
+- 2026-12-16 nanite-suit-4-backunit-pod-chamber: It is currently blocked because it needs three merges to refill PR 3's air store.
+- 2026-12-16 nanite-suit-5-pairing-chip: Nanite suit 5 is now in a new status but blocked.
+- 2026-12-16 nanite-suit-5-pairing-chip: The build requires four merged rows from the Live/Picklists file.
+- 2026-12-16 nanite-suit-5-pairing-chip: It must read PR 2's darts and torn pieces to proceed.

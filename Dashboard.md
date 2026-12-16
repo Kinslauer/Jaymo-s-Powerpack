@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 02:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 17:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,7 +6,11 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-16 02:00 2026-12-16 Claude: Quill is back on for PR text passes. This task is blocked so Quill isn't fired at it every 5 min; it needs a working model …
+- [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-16 02:23 2026-12-16 2:25 AM Claude: new NVIDIA key works; piece 009 written; lore_story.py running in the background for the rest (log hermes/logs/lore…
+- [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · see the note
+- [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · see the note
+- [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · see the note
+- [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · see the note
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
@@ -15,12 +19,30 @@ Nothing stuck.
 
 ## On the board
 
-6 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+6 waiting for a bot, 2 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3538 The Within's Shadowbox calls an opponent to fight you (Powers, Kingdoms, 2026-12-16)
+- [ ] #3537 Vaporized creatures leave their bones with Jaymo's Kitchen (Powers, Kitchen, 2026-12-16)
+- [ ] #3531 Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (Powers, Kingdoms, 2026-12-16)
+- [ ] #3525 meat hooks and job blocks in every kind of village (Kingdoms, 2026-12-16)
+- [ ] #3524 Eternal Starlight, part 13: the Gatekeeper and the portal ruins (Kingdoms, 2026-12-16)
+- [ ] #3522 stone and wooden tools are always Tinkers tools (Powers, Kingdoms, Kitchen, 2026-12-16)
+- [ ] #3521 game starts again - weapon catalogue no longer crashes a world on join (Kingdoms, 2026-12-16)
+- [ ] #3520 Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (Powers, Kingdoms, 2026-12-16)
+- [ ] #3519 Soulslike materials - Sovereign Souls, moonstone tools, Moonstone Compass, Blood Vial (Powers, Kingdoms, 2026-12-16)
+- [ ] #3518 Powers: power keys, Takedowns window and stances for the skill bar (Powers, 2026-12-16)
+- [ ] #3517 Kingdoms: more skills on the skill bar (Kingdoms, 2026-12-16)
+- [ ] #3516 Powers: Takedowns window (Powers, 2026-12-16)
+- [ ] #3514 Offered swings are learnt again (Powers, Kingdoms, 2026-12-16)
+- [ ] #3513 NPC flails whirl and slam (Powers, Kingdoms, 2026-12-16)
+- [ ] #3512 armour kinds for body heat (Powers, Kingdoms, Kitchen, 2026-12-16)
+- [ ] #3511 Blow lines only for blows at you; the middle line is straight again (Powers, Kitchen, 2026-12-16)
+- [ ] #3510 Guards search people and bodies for stolen goods; bigger finds mean the cells or banishment; framing clears you (Kingdoms, Kitchen, 2026-12-16)
+- [ ] #3509 ground-level building, tactical formations, and kinetic cannon breaches (Kingdoms, 2026-12-16)
 - [ ] #3508 Character menu sections (Powers, Kingdoms, 2026-12-16)
 - [ ] #3506 Armour turns blade cuts; heal straight out of the healer's satchel (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3502 Recurring cast: four more, and foes who come back (Kingdoms, 2026-12-16)
@@ -29,6 +51,21 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3499 Cold hits for Kingdoms' resistance and weakness (Powers, Kingdoms, 2026-12-16)
 - [ ] #3498 pack: Mineshafts Reimagined 1.2.1, Structure Lib 4.1.1, The Ancient Towns (Powers, Kingdoms, 2026-12-16)
 - [ ] #3497 The Within: opening the weapon rack no longer crashes the game (Powers, 2026-12-16)
+- [ ] #3460 key clash window - rebind or unbind keys that clash (Vanilla+) (Kitchen, 2026-12-16)
+- [ ] #3459 key clash window - Kingdoms says which of its keys work for you (Kingdoms, 2026-12-16)
+- [ ] #3458 key clash window - rebind or unbind when a new move shares a key (Powers, 2026-12-16)
+- [ ] #3457 Eternal Starlight, part 12: stellagmite and fallen logs (Kingdoms, 2026-12-16)
+- [ ] #3456 Eternal Starlight, part 11: bouldershrooms and hot springs (Kingdoms, 2026-12-16)
+- [ ] #3455 Eternal Starlight, part 10: cave moss, vines and reeds (Kingdoms, 2026-12-16)
+- [ ] #3454 Eternal Starlight, part 9: the Lucent Mycelium Isle (Kingdoms, 2026-12-16)
+- [ ] #3453 Eternal Starlight, part 8: the Dark Swamp (Kingdoms, 2026-12-16)
+- [ ] #3452 Eternal Starlight, part 7: the Torreya Forest (Kingdoms, 2026-12-16)
+- [ ] #3451 the demon master's lessons for his trials, and his equal at the end (Powers, Kingdoms, 2026-12-16)
+- [ ] #3450 Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (Kingdoms, 2026-12-16)
+- [ ] #3449 demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick (Powers, Kingdoms, 2026-12-16)
+- [ ] #3448 The Void Blossom: a giant thorned flower in a lush cavern at the bottom of the world (Kingdoms, 2026-12-16)
+- [ ] #3447 demon master's trial chambers (dug under his hall) (Kingdoms, 2026-12-16)
+- [ ] #3446 Eternal Starlight, part 5: stone, ice and ores, and the permafrost (Kingdoms, 2026-12-16)
 - [ ] #3491 the rest of the first talk wave: lost things, town trouble, festivals, wants, news; old talks go on (Kingdoms, 2026-12-15)
 - [ ] #3490 folk faint from their own causes; what got them down becomes a quest (Kingdoms, 2026-12-15)
 - [ ] #3489 held long and hanging guard (Vanilla+) (Kitchen, 2026-12-15)
@@ -48,40 +85,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3475 the interact key's gold outline leaves your fight alone (Powers, Kingdoms, Kitchen, 2026-12-15)
 - [ ] #3474 creative opens every boxing style in the Within (Powers, 2026-12-15)
 - [ ] #3473 NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (Kingdoms, 2026-12-15)
-- [ ] #3472 the long and hanging guards wait a second on their line (Kitchen, 2026-12-15)
-- [ ] #3471 the long and hanging guards wait a second on their line (Powers, 2026-12-15)
-- [ ] #3470 Chunky keeps going while you play; Block Runner no longer freezes the server at the edge of new land (Powers, Kingdoms, 2026-12-15)
-- [ ] #3469 the long and hanging guards point at the foe (Kitchen, 2026-12-15)
-- [ ] #3468 the long and hanging guards point at the foe (Powers, 2026-12-15)
-- [ ] #3467 the Within: the editor's figure swings smoothly, weapon in hand (Powers, 2026-12-15)
-- [ ] #3466 The Within: switch strings in the editor, and bare hands always on the rack (Powers, 2026-12-15)
-- [ ] #3465 combat mode blows land again (Powers, 2026-12-15)
-- [ ] #3464 the Within: edit any string, nothing to learn first (Powers, 2026-12-15)
-- [ ] #3463 Musket balls stack to 16 and load from anywhere on you (Powers, 2026-12-15)
-- [ ] #3461 The Within: no teacher needed (Powers, Kingdoms, 2026-12-15)
-- [ ] #3445 the Within: Reason's own string engine, and the Footings stance (Powers, 2026-12-15)
-- [ ] #3443 Ghoul burrowing, melee swings and dismemberment (Kingdoms, 2026-12-15)
-- [ ] #3442 the Within: weapon rack and string editor (Powers, 2026-12-15)
-- [ ] #3440 The Within: training dummies (Powers, Kingdoms, 2026-12-15)
-- [ ] #3439 debug log: which layer draws what on the creator figure, and its pictures (Kingdoms, 2026-12-15)
-- [ ] #3434 Xaero's Minimap and World Map leave the pack, our own maps take over (Powers, Kingdoms, 2026-12-15)
-- [ ] #3425 No grey box on the right leg of anyone with 3D hair (Kingdoms, 2026-12-15)
-- [ ] #3420 Hose read as cloth on the leg, not a white box (Kingdoms, 2026-12-15)
-- [ ] #3375 Shift + attack launcher, with a launcher swing per weapon (Kitchen, 2026-12-15)
-- [ ] #3373 Launchers for every power and fighting style (Powers, 2026-12-15)
-- [ ] #3433 the Within: learning moves by seeing and stopping them (Powers, Kingdoms, Kitchen, 2026-12-14)
-- [ ] #3432 the Within: move data and on-hit effects for string blows (Powers, 2026-12-14)
-- [ ] #3431 stance abilities on guard + attack (Powers, 2026-12-14)
-- [ ] #3430 the Killing Cleave - a heavy that executes what it kills (Powers, Kingdoms, 2026-12-14)
-- [ ] #3429 the Within - the Time Chamber becomes a private realm you reach by meditating (Powers, Kingdoms, 2026-12-14)
-- [ ] #3428 debug log of what is drawn on the creator figure (Kingdoms, 2026-12-14)
-- [ ] #3427 spiders hide in bushes and leaves by day (Powers, Kingdoms, 2026-12-14)
-- [ ] #3426 tail fighting - nine tail moves for every tailed fighter, the tail graft (Powers, Kingdoms, 2026-12-14)
-- [ ] #3424 bullet jump - spend the air jump to shoot off the ground (Powers, Kingdoms, 2026-12-14)
-- [ ] #3419 wings on standing 5x5 buildings (Kingdoms, 2026-12-14)
-- [ ] #3418 Raised by a demon master: the castle start found, a view of the Nether at the end, scene lines keep their mood (Powers, Kingdoms, 2026-12-14)
-- [ ] #3417 interact outline over a downed body - fits the body lying down (Powers, Kitchen, 2026-12-14)
-- …and 1441 older ones.
+- …and 1474 older ones.
 
 ## Health
 
