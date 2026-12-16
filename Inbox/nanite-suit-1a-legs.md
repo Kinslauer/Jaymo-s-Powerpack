@@ -4,7 +4,7 @@ for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
 claimed_by: claude-cloud
-pr:
+pr: 3540
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
 blocked_reason: 
 ---
