@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: nanite-suit-2-skin
 branch: codex/nanite-skin
 pr: 3547
@@ -12,3 +12,6 @@ Both prerequisites merged. [PR 3547](https://github.com/Kinslauer/Jaymo-s-Powerp
 
 ## Checks
 Powers and Kingdoms built. All 44 required GameTests passed after the Tock rebase. Client visuals, low-end performance and two-player enchanting need a play check. Lore is in the PR for Andy.
+
+## Notes
+- 2026-12-16 15:06 PR #3547 is merged into master; moved to Agents/Done.
