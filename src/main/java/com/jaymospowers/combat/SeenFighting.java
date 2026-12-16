@@ -87,7 +87,8 @@ public final class SeenFighting {
 
 	/** {@code doer} threw a blow at {@code on}: everyone who saw it has seen its kind fight. */
 	static void watched(Mob doer, @Nullable LivingEntity on) {
-		if (!(doer.level() instanceof ServerLevel level) || level.players().isEmpty()) {
+		// (the Within's opponents are drawn out of you: nobody learns a kind from them)
+		if (!(doer.level() instanceof ServerLevel level) || level.players().isEmpty() || com.jaymospowers.core.within.WithinFoes.isFoe(doer)) {
 			return;
 		}
 		String kind = null;

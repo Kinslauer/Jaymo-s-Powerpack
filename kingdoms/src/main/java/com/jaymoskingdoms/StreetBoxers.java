@@ -47,7 +47,7 @@ public final class StreetBoxers {
 
 	/** Whether {@code mob}'s plain blow is a boxer's: a fighting person bare-handed, with Powers' boxing here, not on a pit's card. */
 	static boolean boxes(Mob mob) {
-		if (!PowersCompat.boxing() || !FightStances.person(mob) || !mob.getMainHandItem().isEmpty()) {
+		if (!PowersCompat.boxing() || !FightStances.person(mob) && !WithinOpponents.figure(mob) || !mob.getMainHandItem().isEmpty()) {
 			return false;
 		}
 		return !mob.hasAttached(FightPit.BOXER) || mob.entityTags().contains(TAG);
@@ -64,10 +64,13 @@ public final class StreetBoxers {
 	 */
 	static void punch(Mob mob, int ticks) {
 		long now = mob.level().getGameTime();
-		String style = Watching.pitStyle(mob);
+		// (the Within's opponent boxing a string you set: its style and its punches, WithinOpponents)
+		String scripted = WithinOpponents.boxStyle(mob);
+		String style = scripted != null ? scripted : Watching.pitStyle(mob);
 		int index = styleIndex(style);
 		Boxing boxer = BOXERS.computeIfAbsent(mob, m -> new Boxing());
-		boxer.punch = punchOf(index, boxer.step++);
+		int set = scripted != null ? WithinOpponents.nextPunch(mob) : -1;
+		boxer.punch = set >= 0 ? set : punchOf(index, boxer.step++);
 		boxer.last = now + Math.max(0, ticks);
 		boxer.showAt = now + Math.max(0, ticks - FightPit.PIT_WINDUP);
 		FightPit.Boxer shown = mob.getAttached(FightPit.BOXER);

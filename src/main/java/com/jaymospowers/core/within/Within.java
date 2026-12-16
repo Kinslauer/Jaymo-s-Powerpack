@@ -179,6 +179,8 @@ public final class Within {
 	public static void init() {
 		// first, so a dummy's blow stops you short before being struck down here wakes you in your body
 		WithinDummies.init();
+		// (and an opponent's blow stops you at a quarter of your health, before the same)
+		WithinFoes.init();
 		WithinRack.init();
 		WithinEditor.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);

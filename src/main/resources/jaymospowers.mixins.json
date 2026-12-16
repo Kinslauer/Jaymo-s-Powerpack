@@ -163,6 +163,8 @@
 		"WetHurtMixin",
 		"WetIgniteMixin",
 		"PvpCapMixin",
+		"WithinFoeBlastMixin",
+		"WithinFoesHurtMixin",
 		"ImpactShakeMixin",
 		"LeavesEntityMixin",
 		"LedgePacketListenerMixin",

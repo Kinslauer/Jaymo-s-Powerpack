@@ -469,7 +469,7 @@ public class JaymosPowers implements ModInitializer {
 			"combat.StanceAbility",
 			"combat.Learning",
 			"combat.SeenFighting",
-			"core.within.WithinDummies",
+			"core.within.WithinDummies", "core.within.WithinFoes",
 			"power.arsenal.ArsenalArmory", "power.arsenal.GlassGauntlet", "power.arsenal.ArsenalAnywhere", "power.arsenal.ArsenalPower", "power.arsenal.ArsenalReach", "power.arsenal.ArsenalRelics",
 			"power.arsenal.ArsenalStash", "power.arsenal.ArsenalPocket", "power.arsenal.ArsenalEmber", "power.arsenal.HundredBlades", "power.arsenal.ArsenalGates", "power.arsenal.ArsenalVoid",
 			"power.arsenal.ArsenalFlintlock", "power.arsenal.ArsenalDamocles", "power.arsenal.ArsenalCannons", "power.arsenal.ArsenalWing", "power.arsenal.ArsenalWingMoves", "power.arsenal.ArsenalGift", "power.arsenal.ArsenalStorm", "power.arsenal.ArsenalRide", "power.arsenal.ArsenalChains", "power.arsenal.ArsenalPlaces", "power.arsenal.ArsenalStanding", "power.arsenal.ArsenalLeaning", "power.arsenal.ArsenalGuard", "power.arsenal.ArsenalRack", "power.arsenal.ArsenalFar", "power.arsenal.ArsenalFootwork",

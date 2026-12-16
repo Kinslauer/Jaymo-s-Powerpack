@@ -8,6 +8,7 @@
 		"ImbuedTridentMixin",
 		"FarFogEdgeMixin",
 		"UnboundKeyAskMixin",
+		"WithinFoeTintMixin",
 		"PowerControlsKeyMixin",
 		"GuiSetScreenMixin",
 		"VertexBufferGrowthMixin",
