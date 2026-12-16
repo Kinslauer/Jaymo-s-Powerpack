@@ -360,6 +360,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		SlingPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
+		// (Andy, 2026-12-16) moves that read the sprint key work while running: sprint is off Left Ctrl
+		Running.init();
 		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
 		com.jaymospowers.client.boxing.BoxingClient.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();

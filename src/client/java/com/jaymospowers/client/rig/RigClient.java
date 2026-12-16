@@ -538,7 +538,7 @@ public final class RigClient {
 			Vec3 look = player.getLookAngle();
 			Vec3 want = Vec3.ZERO;
 			if (minecraft.options.keyUp.isDown()) {
-				want = look.scale(FLIGHT_SPEED * air * (minecraft.options.keySprint.isDown() ? FLIGHT_SPRINT : 1.0) * (hyper ? RigFlightFeel.HYPER_SPEED : 1.0));
+				want = look.scale(FLIGHT_SPEED * air * (com.jaymospowers.client.Running.held(minecraft) ? FLIGHT_SPRINT : 1.0) * (hyper ? RigFlightFeel.HYPER_SPEED : 1.0));
 			} else if (minecraft.options.keyDown.isDown()) {
 				want = look.scale(-FLIGHT_SPEED * air * 0.35);
 			}

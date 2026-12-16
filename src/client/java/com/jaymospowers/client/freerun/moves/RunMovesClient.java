@@ -135,7 +135,7 @@ public final class RunMovesClient {
 		boolean screen = minecraft.gui.screen() != null;
 		boolean sneak = !screen && minecraft.options.keyShift.isDown();
 		boolean jump = !screen && minecraft.options.keyJump.isDown();
-		boolean sprint = !screen && minecraft.options.keySprint.isDown();
+		boolean sprint = !screen && com.jaymospowers.client.Running.held(minecraft);
 		boolean sneakPressed = sneak && !sneakWas, jumpPressed = jump && !jumpWas, sprintPressed = sprint && !sprintWas;
 		if (sneakPressed) {
 			doubleTap = now - releasedAt <= DOUBLE_TAP_TICKS && releasedAt - pressedAt <= TAP_HOLD_TICKS;

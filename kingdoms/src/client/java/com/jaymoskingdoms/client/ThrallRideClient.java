@@ -112,7 +112,7 @@ public final class ThrallRideClient {
 			keys |= mc.options.keyRight.isDown() ? ThrallRide.RIGHT : 0;
 			keys |= mc.options.keyJump.isDown() ? ThrallRide.JUMPING : 0;
 			keys |= mc.options.keyShift.isDown() ? ThrallRide.SNEAKING : 0;
-			keys |= mc.options.keySprint.isDown() ? ThrallRide.SPRINTING : 0;
+			keys |= Running.held(mc) ? ThrallRide.SPRINTING : 0;
 			while (mc.options.keyDrop.consumeClick()) {
 				keys |= ThrallRide.DROP;
 			}

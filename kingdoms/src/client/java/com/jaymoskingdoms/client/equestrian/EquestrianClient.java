@@ -195,7 +195,7 @@ public final class EquestrianClient {
 		Stride s = Equestrian.stride(horse);
 		// a blown horse drops to a trot of its own accord
 		gait = Equestrian.allowed(e, s, gait);
-		sprint = minecraft.options.keySprint.isDown() && gait == Gait.GALLOP && !s.blown() && minecraft.gui.screen() == null;
+		sprint = com.jaymoskingdoms.client.Running.held(minecraft) && gait == Gait.GALLOP && !s.blown() && minecraft.gui.screen() == null;
 		if (gait != sentGait || sprint != sentSprint) {
 			sentGait = gait;
 			sentSprint = sprint;
