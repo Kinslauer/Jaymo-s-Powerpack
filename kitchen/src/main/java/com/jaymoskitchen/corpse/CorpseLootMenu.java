@@ -14,7 +14,9 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-11-20): "a screen that opens like a chest when you loot enemies". A body's loot screen
  * ({@link CorpseEntity#openLoot}): its armour down the left as the inventory's are, the body itself drawn beside it (the
  * screen draws it), its held things and any body armour beside that, its pockets on the right, and your inventory below.
- * Everything on the body can be taken, a slot at a time or shift-clicked; nothing can be put on it.
+ * Everything on the body can be taken, a slot at a time or shift-clicked. Andy (2026-12-16): "you should be able to put
+ * items back into corpse inventories": things go back on it too, dropped in a slot that has turned up or shift-clicked
+ * from your inventory ({@link #putOn}), where the body takes them ({@link CorpseLoot#canPlaceItem}).
  * <p>
  * Andy: "when players are killed, they should keep the loot on their corpse like npcs do, now accessed with a right
  * click". A player's body has all they carried: the screen is wider, their armour and off hand where a mob's are, and
@@ -408,8 +410,7 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	@Override
 	public ItemStack quickMoveStack(Player player, int index) {
 		if (index >= CorpseLoot.SIZE) {
-			// nothing goes onto a body
-			return ItemStack.EMPTY;
+			return index < this.slots.size() ? putOn(player, this.slots.get(index)) : ItemStack.EMPTY;
 		}
 		Slot slot = this.slots.get(index);
 		if (!slot.hasItem() || !slot.mayPickup(player)) {
@@ -427,6 +428,65 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		}
 		slot.onTake(player, moved);
 		return moved;
+	}
+
+	/**
+	 * Shift-click from your own inventory: armour (or a harness piece) to its own slot on the body when that's free, the
+	 * rest (and what didn't go on) into its pockets, filling a stack of the same first. Only slots that have turned up.
+	 * What doesn't fit stays where it was. Returns what moved, as {@link #quickMoveStack} does.
+	 */
+	private ItemStack putOn(Player player, Slot from) {
+		if (!from.hasItem() || !from.mayPickup(player) || !(this.container instanceof CorpseLoot)) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack stack = from.getItem();
+		ItemStack moved = stack.copy();
+		boolean wearable = stack.has(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+		if (wearable) {
+			// (its own armour slot only: the hands take what's dragged there)
+			into(stack, 0, BODY_ARMOUR + 1, false);
+		}
+		if (!stack.isEmpty()) {
+			into(stack, CorpseLoot.HARNESS, CorpseLoot.SIZE, false);
+		}
+		if (!stack.isEmpty()) {
+			into(stack, CorpseLoot.GEAR, CorpseLoot.HARNESS, true);
+			into(stack, CorpseLoot.GEAR, CorpseLoot.HARNESS, false);
+		}
+		if (stack.getCount() == moved.getCount()) {
+			return ItemStack.EMPTY;
+		}
+		if (stack.isEmpty()) {
+			from.setByPlayer(ItemStack.EMPTY);
+		} else {
+			from.setChanged();
+		}
+		return moved;
+	}
+
+	/** Puts as much of {@code stack} as goes into the body's slots {@code [from, to)}: onto a stack of the same ({@code merge}), or into an empty one. */
+	private void into(ItemStack stack, int from, int to, boolean merge) {
+		for (int i = from; i < to && i < this.slots.size() && !stack.isEmpty(); i++) {
+			Slot slot = this.slots.get(i);
+			if (!slot.isActive() || !slot.mayPlace(stack)) {
+				continue;
+			}
+			ItemStack there = slot.getItem();
+			int most = slot.getMaxStackSize(stack);
+			if (merge ? !there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack) && there.getCount() < most : there.isEmpty()) {
+				int n = Math.min(stack.getCount(), most - there.getCount());
+				if (n <= 0) {
+					continue;
+				}
+				ItemStack put = stack.split(n);
+				if (there.isEmpty()) {
+					slot.setByPlayer(put);
+				} else {
+					there.grow(n);
+					slot.setChanged();
+				}
+			}
+		}
 	}
 
 	@Override
@@ -449,7 +509,26 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 
 		@Override
 		public boolean mayPlace(ItemStack stack) {
-			return false;
+			// (only where it shows, once it's turned up, and where the body takes it)
+			return this.shown && turnedUp(this.index) && (!this.onlyWhenFull || hasItem()) && (this.container instanceof CorpseLoot
+				? this.container.canPlaceItem(getContainerSlot(), stack)
+				: CorpseLoot.takes(isPlayer(corpse), harnessPlaces - fitted, getContainerSlot(), stack));
+		}
+
+		@Override
+		public int getMaxStackSize(ItemStack stack) {
+			// (a piece of armour or harness at a time)
+			int at = getContainerSlot();
+			return at < BODY_ARMOUR + 1 || at >= CorpseLoot.HARNESS ? 1 : super.getMaxStackSize(stack);
+		}
+
+		@Override
+		public void setByPlayer(ItemStack stack, ItemStack previous) {
+			super.setByPlayer(stack, previous);
+			if (this.container instanceof CorpseLoot loot && !stack.isEmpty()) {
+				int at = getContainerSlot();
+				loot.corpse.lootGiven(at < CorpseLoot.GEAR || at >= CorpseLoot.HARNESS);
+			}
 		}
 
 		@Override

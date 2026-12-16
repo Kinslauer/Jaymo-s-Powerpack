@@ -456,6 +456,10 @@ public final class Bleeding {
 		if (!blade && !claws && !(direct instanceof Projectile) && !rends) {
 			return;
 		}
+		// (Andy, 2026-12-16: "Bladed attacks that hit armor shouldnt bleed") the armour over where it lands turns the cut
+		if (!(direct instanceof Projectile) && armourTurns(victim, landed, weapon, claws)) {
+			return;
+		}
 		int bit = Breaks.bit(landed);
 		boolean fresh = (bleeding(victim) & bit) == 0;
 		opening = by;
@@ -469,6 +473,24 @@ public final class Bleeding {
 		if (fresh && blade && (bleeding(victim) & bit) != 0 && by instanceof LivingEntity striker) {
 			com.jaymospowers.core.blood.CutBurst.burst(victim, striker, was[index] - now[index]);
 		}
+	}
+
+	/**
+	 * Whether the armour over {@code part} of {@code victim} turns this blow's cut: any worn piece there (padding, mail,
+	 * plate, and the harness layers under them) that the blow doesn't get through ({@code combat.Blows#cover}: the same
+	 * crunch and armour-piercing slash the blow shows). A thrust finds the gaps in mail and plate, an axe's weight bites
+	 * through plate, a sword's cut parts padding but not mail or plate. Claws ({@code claws}) meet it as a cut. A blow on
+	 * the face under an open helmet, and a broken piece, cover nothing.
+	 */
+	private static boolean armourTurns(LivingEntity victim, BodyPart part, @Nullable ItemStack weapon, boolean claws) {
+		com.jaymospowers.combat.WeaponKind kind = claws || weapon == null ? com.jaymospowers.combat.WeaponKind.CLAW
+			: com.jaymospowers.combat.WeaponKind.of(weapon);
+		if (kind == null) {
+			// (a blade we know no kind of, or a sharpened tool: it cuts)
+			kind = com.jaymospowers.combat.WeaponKind.SWORD;
+		}
+		boolean bare = part == BodyPart.HEAD && com.jaymospowers.core.ArmourFace.skipped(victim);
+		return !com.jaymospowers.combat.Blows.cover(victim, part, bare, kind).through();
 	}
 
 	/** Whether mail or plate lies over {@code part} of {@code victim} (points that tear slide off it). */

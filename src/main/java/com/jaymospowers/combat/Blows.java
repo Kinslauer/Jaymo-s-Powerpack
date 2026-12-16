@@ -214,6 +214,40 @@ public final class Blows {
 		if (kind == null) {
 			return landed(level, victim, attacker, aim, bare, part, slot, damage);
 		}
+		Cover cover = cover(victim, part, slot, bare, kind);
+		ArmourKind armour = cover.outer();
+		float factor = cover.share();
+		if (factor >= BITES || factor <= TURNED) {
+			tellArmour(level, victim, attacker, armour, factor >= BITES);
+		}
+		if (armour != ArmourKind.NONE) {
+			HitShare.tell(victim, attacker, factor);
+		}
+		// a blade through the armour over where it lands opens it up for all to see (Andy, 2026-12-01)
+		if (armour != ArmourKind.NONE && factor >= THROUGH && weapon != null && com.jaymospowers.core.Dismember.blade(weapon)) {
+			com.jaymospowers.core.blood.CutBurst.burst(victim, attacker, damage * factor);
+		}
+		return landed(level, victim, attacker, aim, bare, part, slot, damage * factor);
+	}
+
+	/** What lies over where a blow lands: the outermost armour there ({@link ArmourKind#NONE} if bare), and the share of the blow it lets through. */
+	public record Cover(ArmourKind outer, float share) {
+		/** Whether the blow got through the armour there (the crunch, and the armour-piercing slash), or there was none. */
+		public boolean through() {
+			return outer == ArmourKind.NONE || share >= THROUGH;
+		}
+	}
+
+	/**
+	 * The armour over {@code part} of {@code victim} (null: unaimed, the chest) and what it makes of a blow of {@code kind}:
+	 * the outer layer sets the share, each layer under it that is better against this blow pulls it {@link #UNDER_SOAK} of
+	 * the way down to its own. {@code bare}: a blow on the face under an open helmet, which skips the helmet.
+	 */
+	public static Cover cover(LivingEntity victim, @Nullable BodyPart part, boolean bare, WeaponKind kind) {
+		return cover(victim, part, slot(part), bare, kind);
+	}
+
+	private static Cover cover(LivingEntity victim, @Nullable BodyPart part, EquipmentSlot slot, boolean bare, WeaponKind kind) {
 		List<ArmourKind> layers = new ArrayList<>();
 		// the worn piece beside each layer (a mailed or studded piece meets a blow its own way); harness layers have none
 		List<ItemStack> pieces = new ArrayList<>();
@@ -250,17 +284,7 @@ public final class Blows {
 				factor += (under - factor) * UNDER_SOAK;
 			}
 		}
-		if (factor >= BITES || factor <= TURNED) {
-			tellArmour(level, victim, attacker, armour, factor >= BITES);
-		}
-		if (armour != ArmourKind.NONE) {
-			HitShare.tell(victim, attacker, factor);
-		}
-		// a blade through the armour over where it lands opens it up for all to see (Andy, 2026-12-01)
-		if (armour != ArmourKind.NONE && factor >= THROUGH && weapon != null && com.jaymospowers.core.Dismember.blade(weapon)) {
-			com.jaymospowers.core.blood.CutBurst.burst(victim, attacker, damage * factor);
-		}
-		return landed(level, victim, attacker, aim, bare, part, slot, damage * factor);
+		return new Cover(armour, factor);
 	}
 
 	/**
