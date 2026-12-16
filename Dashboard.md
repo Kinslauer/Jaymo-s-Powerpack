@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 03:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 03:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3514 Offered swings are learnt again (Powers, Kingdoms, 2026-12-16)
 - [ ] #3513 NPC flails whirl and slam (Powers, Kingdoms, 2026-12-16)
 - [ ] #3512 armour kinds for body heat (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3511 Blow lines only for blows at you; the middle line is straight again (Powers, Kitchen, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3430 the Killing Cleave - a heavy that executes what it kills (Powers, Kingdoms, 2026-12-14)
 - [ ] #3429 the Within - the Time Chamber becomes a private realm you reach by meditating (Powers, Kingdoms, 2026-12-14)
 - [ ] #3428 debug log of what is drawn on the creator figure (Kingdoms, 2026-12-14)
-- [ ] #3427 spiders hide in bushes and leaves by day (Powers, Kingdoms, 2026-12-14)
-- …and 1446 older ones.
+- …and 1447 older ones.
 
 ## Health
 
