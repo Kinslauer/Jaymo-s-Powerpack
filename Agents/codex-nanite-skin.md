@@ -11,4 +11,4 @@ owns: [nanite skin, EnchanterOrders, Spellcraft]
 Both prerequisites merged. [PR 3547](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3547) adds reactive skin, collar, arm shield, tear and recovery, wrist marks and enchanting. No auto-merge.
 
 ## Checks
-Powers and Kingdoms built. All 43 required GameTests passed before the Tock rebase. Client visuals, low-end performance and two-player enchanting need a play check. Lore is in the PR for Andy.
+Powers and Kingdoms built. All 44 required GameTests passed after the Tock rebase. Client visuals, low-end performance and two-player enchanting need a play check. Lore is in the PR for Andy.
