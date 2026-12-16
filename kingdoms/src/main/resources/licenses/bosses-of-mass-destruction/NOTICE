@@ -55,6 +55,22 @@ The Nether Gauntlet:
   monolith_block and levitation_block block loot, blast_amplifier and levitation_block recipes; gauntlet_defeat
   advancement (as nether_gauntlet_defeat, toast only)
 
+The Void Blossom:
+- mob/mobs/void_blossom (VoidBlossomEntity, VoidBlossomAttacks, VoidBlossomMoveLogic, the spike, spike wave, spore,
+  blade and blossom actions, Spikes, VoidBlossomSpikeTick, CappedHeal, LightBlockPlacer, LightBlockRemover,
+  VoidBlossomDropExpDeathTick, ClientDeathEffectHandler, the thorn rule of VoidBlossomHitboxes and
+  VoidBlossomCompoundHitbox, VoidBlossomCodeAnimations) -> com.jaymoskingdoms.bomd.VoidBlossom (and client.bomd.BomdClient
+  for its look)
+- projectile/SporeBallProjectile (with mob/mobs/obsidilith/RiftBurst) -> bomd.SporeBall;
+  projectile/PetalBladeProjectile -> bomd.PetalBlade; block/VoidBlossomBlock -> bomd.HealingBlossomBlock;
+  block/VineWallBlock -> bomd.VineWallBlock; block/VoidBlossomSummonBlock and VoidBlossomSummonBlockEntity
+  -> bomd.VoidBlossomSummonBlock (a scheduled tick here); structure/void_blossom_cavern (VoidBlossomArenaStructureFeature,
+  VoidBlossomCavernPieceGenerator, SpikeCaveDecorator, MossFloorCaveDecorator, MossCeilingCaveDecorator,
+  SporeBlossomCaveDecorator, BossBlockDecorator) -> bomd.VoidBlossomCavern; the registrations -> bomd.VoidCavern
+- assets: void_blossom geo/animations/texture; the comet geo and animations with the spore texture (as spore_ball);
+  void_thorn item art; vine_wall block art and models; void_blossom block model; void_blossom structure and set (as
+  void_blossom_cavern) and biome tag; void_blossom entity loot; void_blossom_defeat advancement (toast only)
+
 Sounds (assets/jaymoskingdoms/sounds/bomd/, events jaymoskingdoms:bomd.<name>): every sound of the mod but the
 Earthdive Spear's.
 
