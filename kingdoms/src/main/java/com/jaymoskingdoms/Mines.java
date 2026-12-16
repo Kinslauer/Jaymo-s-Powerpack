@@ -322,6 +322,11 @@ public final class Mines {
 					continue;
 				}
 				BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+				// keep the mine mouth on reachable ground level (the shaft itself goes down, never starting inside a ravine)
+				if (at.getY() < centre.getY() - Planner.MAX_BELOW_SEAT || at.getY() > centre.getY() + Planner.MAX_ABOVE_SEAT
+					|| !Planner.walkableApproach(level, centre, at)) {
+					continue;
+				}
 				BlockState ground = level.getBlockState(at.below());
 				if (!level.getFluidState(at).isEmpty() || !level.getFluidState(at.below()).isEmpty()
 					|| !(ground.is(BlockTags.SUBSTRATE_OVERWORLD) || ground.is(BlockTags.BASE_STONE_OVERWORLD) || ground.is(Blocks.GRAVEL))) {

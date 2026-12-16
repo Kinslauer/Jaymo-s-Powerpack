@@ -94,6 +94,21 @@ public final class Bombardment {
 	static final double HEAVY_OUT = 0.38, HEAVY_UP = 0.38, LIGHT_OUT = 0.34, LIGHT_UP = 0.7, THROW_JITTER = 0.08;
 	/** At least this blast resistance makes a block heavy (stone and cobble are 6, dirt and wood 0.5 to 3). */
 	static final float HEAVY = 3.5F;
+	/** Kinetic wall-breach parameters: entry spall speed, exit blast cone speed, vertical lift, spread, and max flying debris per breach. */
+	static final double BREACH_ENTRY_SPEED = 0.34, BREACH_EXIT_SPEED = 0.72, BREACH_UP = 0.24, BREACH_SPREAD = 0.28;
+	static final int BREACH_EXIT_DEBRIS = 4;
+	/** Starting kinetic penetration energy for each solid shot kind (0 = explosive/non-penetrating). */
+	public static float kineticEnergy(@org.jspecify.annotations.Nullable ShotKind kind) {
+		if (kind == null) {
+			return 18.0F;
+		}
+		return switch (kind) {
+			case ROUND -> 20.0F;
+			case HEAVY -> 36.0F;
+			case STONE -> 14.0F;
+			default -> 0.0F;
+		};
+	}
 
 	/**
 	 * A crater's shape: its radius, how far it goes down and up (blocks), its blast strength at the middle (the blast
@@ -142,6 +157,110 @@ public final class Bombardment {
 			JOBS.clear();
 			pending = 0;
 		});
+	}
+
+	/**
+	 * Kinetic cannonball wall-breach: punches through {@code struck} along {@code travelDir} if {@code energy} beats
+	 * the block's resistance, throwing tumbling {@link com.jaymoskingdoms.ThrownBlock} debris back off the entry face
+	 * and blasting a fast directional cone of debris out the far side of the wall when the ball exits into open air.
+	 * Writes leftover kinetic energy to {@code remainingOut[0]} (> 0 means the ball penetrated and keeps flying).
+	 */
+	public static boolean breach(ServerLevel level, BlockPos struck, Vec3 travelDir, float energy, Entity by, boolean heavy, boolean timberOnly,
+		float[] remainingOut) {
+		remainingOut[0] = 0.0F;
+		if (energy <= 0.0F || !(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			return false;
+		}
+		if (!com.jaymoskingdoms.Loaded.made(level, struck)) {
+			return false;
+		}
+		BlockState state = level.getBlockState(struck);
+		if (state.isAir() || state.getBlock() instanceof LiquidBlock || !allowed(level, struck, state)) {
+			return false;
+		}
+		if (timberOnly && !timber(state) && !soft(level, struck, state)) {
+			return false;
+		}
+		float res = state.getBlock().getExplosionResistance();
+		float hard = Math.max(0.2F, state.getDestroySpeed(level, struck));
+		float cost = soft(level, struck, state) ? 1.5F : Math.max(2.5F, res * 1.35F + hard * 0.8F);
+		Vec3 dir = travelDir.lengthSqr() > 1.0E-4 ? travelDir.normalize() : new Vec3(1.0, 0.0, 0.0);
+		// entry-face spall particles even if the block stops the ball
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+			struck.getX() + 0.5 - dir.x * 0.45, struck.getY() + 0.5 - dir.y * 0.45, struck.getZ() + 0.5 - dir.z * 0.45,
+			10, 0.25, 0.25, 0.25, 0.16);
+		if (energy < cost) {
+			return false;
+		}
+		var look = com.jaymoskingdoms.Collapse.before(level, Vec3.atCenterOf(struck), heavy ? 2.5 : 1.8);
+		// check whether the block immediately ahead along travelDir is open air (meaning this is the exit face of a wall)
+		BlockPos ahead = BlockPos.containing(struck.getX() + 0.5 + dir.x * 1.15, struck.getY() + 0.5 + dir.y * 1.15, struck.getZ() + 0.5 + dir.z * 1.15);
+		boolean exiting = level.getBlockState(ahead).getCollisionShape(level, ahead).isEmpty();
+		// break the core block and scatter debris on entry or exit side
+		breachBlock(level, struck, state, dir, exiting, true);
+		float left = energy - cost;
+		// widen the hole on the exit face (or for heavy shot) and throw bilateral debris chunks
+		int thrown = 1;
+		int maxThrown = heavy ? BREACH_EXIT_DEBRIS + 1 : BREACH_EXIT_DEBRIS;
+		BlockPos[] ring = {struck.above(), struck.below(), struck.north(), struck.south(), struck.east(), struck.west()};
+		for (BlockPos npos : ring) {
+			if (left < 2.0F || !com.jaymoskingdoms.Loaded.made(level, npos)) {
+				continue;
+			}
+			BlockState nstate = level.getBlockState(npos);
+			if (nstate.isAir() || nstate.getBlock() instanceof LiquidBlock || !allowed(level, npos, nstate)) {
+				continue;
+			}
+			if (timberOnly && !timber(nstate) && !soft(level, npos, nstate)) {
+				continue;
+			}
+			float ncost = soft(level, npos, nstate) ? 1.2F : Math.max(2.0F, nstate.getBlock().getExplosionResistance() * 1.1F);
+			boolean take = heavy ? left >= ncost * 0.85F : (exiting && left >= ncost && level.getRandom().nextFloat() < 0.65F);
+			if (!take) {
+				continue;
+			}
+			boolean launch = thrown < maxThrown && level.getRandom().nextFloat() < (exiting ? 0.85F : 0.45F);
+			// alternate entry-side rebound spall and exit-side forward blast so debris flies off BOTH sides of the wall
+			boolean forward = exiting && (thrown % 3 != 0);
+			breachBlock(level, npos, nstate, dir, forward, launch);
+			if (launch) {
+				thrown++;
+			}
+			left = Math.max(0.0F, left - ncost * 0.35F);
+		}
+		if (exiting) {
+			// exit-side splinter and dust cone
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state),
+				struck.getX() + 0.5 + dir.x * 0.75, struck.getY() + 0.5 + dir.y * 0.75, struck.getZ() + 0.5 + dir.z * 0.75,
+				14, 0.35, 0.35, 0.35, 0.22);
+		}
+		level.playSound(null, struck, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.4F, 0.75F + level.getRandom().nextFloat() * 0.25F);
+		com.jaymoskingdoms.Collapse.after(look);
+		remainingOut[0] = left;
+		return true;
+	}
+
+	/** Removes one block in a kinetic breach and optionally launches it as a tumbling {@link com.jaymoskingdoms.ThrownBlock}. */
+	private static void breachBlock(ServerLevel level, BlockPos pos, BlockState state, Vec3 dir, boolean forward, boolean launch) {
+		com.jaymoskingdoms.Sieges.broken(level, pos, state);
+		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
+			return;
+		}
+		BlockState left = state.getFluidState().isEmpty() ? Blocks.AIR.defaultBlockState() : state.getFluidState().createLegacyBlock();
+		level.setBlock(pos, left, Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+		if (launch && state.getFluidState().isEmpty() && !state.is(BlockTags.LEAVES)) {
+			double speed = forward ? BREACH_EXIT_SPEED : BREACH_ENTRY_SPEED;
+			double sign = forward ? 1.0 : -1.0;
+			double vx = dir.x * speed * sign + level.getRandom().triangle(0.0, BREACH_SPREAD);
+			double vy = dir.y * speed * sign + BREACH_UP + level.getRandom().triangle(0.0, 0.14);
+			double vz = dir.z * speed * sign + level.getRandom().triangle(0.0, BREACH_SPREAD);
+			if (com.jaymoskingdoms.ThrownBlock.launch(level, pos, state, new Vec3(vx, vy, vz), false) != null) {
+				return;
+			}
+		}
+		if (level.getRandom().nextFloat() < 0.2F) {
+			Block.dropResources(state, level, pos);
+		}
 	}
 
 	/**

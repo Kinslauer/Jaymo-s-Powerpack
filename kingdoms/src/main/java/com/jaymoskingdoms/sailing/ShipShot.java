@@ -64,6 +64,11 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 	private int life;
 	/** The ship that fired it (-1: none), which it never hits. */
 	private int fromShip = -1;
+	/** Kinetic wall-breach energy remaining when hitting shore masonry/timber, and blocks pierced so far. */
+	private float energy;
+	private int pierced;
+	static final int MAX_PIERCE = 4;
+	static final double PIERCE_DRAG = 0.84;
 
 	public ShipShot(EntityType<? extends ShipShot> type, Level level) {
 		super(type, level);
@@ -86,6 +91,7 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 		shot.setOwner(gunner);
 		shot.fromShip = ship != null ? ship.getId() : -1;
 		shot.entityData.set(KIND, kind.ordinal());
+		shot.energy = Bombardment.kineticEnergy(kind);
 		shot.setPos(muzzle);
 		shot.setDeltaMovement(dir.scale(SPEED * kind.speed));
 		level.addFreshEntity(shot);
@@ -157,9 +163,23 @@ public final class ShipShot extends Projectile implements ItemSupplier {
 			return;
 		}
 		if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK) {
-			// it smashes into what it hits: no mercy
-			// (0.7.490) the crater is centred on the block it struck: a hit on an east or south face lies on the
-			// block's edge, and containing() would find the air in front of it
+			// kinetic wall-breach for solid shot hitting shore walls: punches through and scatters debris on both sides
+			if (this.energy > 0.0F && this.pierced < MAX_PIERCE) {
+				float[] rem = new float[1];
+				if (Bombardment.breach(level, blockHit.getBlockPos(), move, this.energy, gunner != null ? gunner : this,
+					kind == ShotKind.HEAVY, kind == ShotKind.STONE, rem)) {
+					this.pierced++;
+					this.energy = rem[0];
+					if (this.energy > 1.5F && this.pierced < MAX_PIERCE) {
+						Vec3 dir = move.normalize();
+						this.setPos(Vec3.atCenterOf(blockHit.getBlockPos()).add(dir.scale(0.85)));
+						this.setDeltaMovement(move.scale(PIERCE_DRAG));
+						return;
+					}
+					this.burst(level, gunner, hit.getLocation(), null, false, blockHit.getBlockPos());
+					return;
+				}
+			}
 			this.burst(level, gunner, hit.getLocation(), null, true, blockHit.getBlockPos());
 			return;
 		}

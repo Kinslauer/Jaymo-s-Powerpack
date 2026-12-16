@@ -57,6 +57,9 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	/** Its blow on a direct hit; the burst falls off to {@link #BURST_SHARE} of it at this radius. */
 	static final float DAMAGE = 14.0F, BURST_SHARE = 0.3F;
 	static final double BURST_RADIUS = 2.5, KNOCKBACK = 0.9;
+	/** Max wall blocks a kinetic shot can punch through in one flight, and velocity kept per penetration. */
+	static final int MAX_PIERCE = 4;
+	static final double PIERCE_DRAG = 0.84;
 
 	public static EntityType<Cannonball> TYPE;
 
@@ -76,6 +79,9 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	private int lifespan = MAX_LIFE;
 	/** Its burst's reach, its shove and its fall per tick (a shot kind's own, else a plain ball's). */
 	private double burstRadius = BURST_RADIUS, knockback = KNOCKBACK, gravity = GRAVITY;
+	/** Kinetic penetration energy remaining (0 = burst on first block) and blocks punched through so far. */
+	private float energy;
+	private int pierced;
 
 	public Cannonball(EntityType<? extends Cannonball> type, Level level) {
 		super(type, level);
@@ -107,6 +113,7 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 		ball.gravity = GRAVITY * kind.gravity;
 		ball.pit = kind == ShotKind.ROUND ? null : kind.crater;
 		ball.lifespan = kind == ShotKind.GRAPE ? kind.life : MAX_LIFE;
+		ball.energy = com.jaymoskingdoms.sailing.Bombardment.kineticEnergy(kind);
 		ball.setPos(muzzle);
 		ball.setDeltaMovement(dir.scale(SPEED * kind.speed));
 		level.addFreshEntity(ball);
@@ -125,6 +132,7 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 		ball.hand = true;
 		ball.damage = damage;
 		ball.pit = pit;
+		ball.energy = com.jaymoskingdoms.sailing.Bombardment.kineticEnergy(null) * 0.75F;
 		ball.setPos(muzzle);
 		ball.setDeltaMovement(dir.scale(SPEED));
 		level.addFreshEntity(ball);
@@ -203,12 +211,29 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			return;
 		}
 		if (hit.getType() != HitResult.Type.MISS) {
-			// (0.7.490) it scuffs the soil where it lands (a field gun's ball is no shell: loose ground and growth only),
-			// but never on its own side's land or in a standing faction's buildings: a wall gun keeps its streets whole
 			net.minecraft.core.BlockPos struck = ((BlockHitResult) hit).getBlockPos();
-			// (Andy: "nothing should be safe": a siege train's field gun spares only its own realm's land, the besieged's buildings break)
-			// (a player's hand gun spares nothing; a guard's spares what a wall gun does)
-			if (!(gunner instanceof Worker w) || (SiegeTrain.crew(gunner) ? !ownLand(level, w, struck) : !ownGround(level, w, struck))) {
+			boolean canBreak = !(gunner instanceof Worker w) || (SiegeTrain.crew(gunner) ? !ownLand(level, w, struck) : !ownGround(level, w, struck));
+			if (canBreak && !this.mortar && this.energy > 0.0F && this.pierced < MAX_PIERCE) {
+				ShotKind kind = this.kind();
+				float[] rem = new float[1];
+				if (com.jaymoskingdoms.sailing.Bombardment.breach(level, struck, move, this.energy, gunner,
+					kind == ShotKind.HEAVY, kind == ShotKind.STONE, rem)) {
+					this.pierced++;
+					this.energy = rem[0];
+					if (this.energy > 1.5F && this.pierced < MAX_PIERCE) {
+						// punched cleanly through: hurt anyone caught in the breach, slow slightly, and fly out the far side
+						this.damageNear(level, gunner, ((BlockHitResult) hit).getLocation(), null, 0.55F);
+						Vec3 dir = move.normalize();
+						this.setPos(Vec3.atCenterOf(struck).add(dir.scale(0.85)));
+						this.setDeltaMovement(move.scale(PIERCE_DRAG));
+						return;
+					}
+					// spent its energy punching the final block: burst without queuing a redundant full crater
+					this.burst(level, gunner, ((BlockHitResult) hit).getLocation(), null, struck);
+					return;
+				}
+			}
+			if (canBreak) {
 				com.jaymoskingdoms.sailing.Bombardment.crater(level, Vec3.atCenterOf(struck),
 					this.pit == null ? com.jaymoskingdoms.sailing.Bombardment.FIELD : this.pit, gunner, this.mortar || this.kind() == ShotKind.SHELL);
 			}
@@ -247,36 +272,11 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	/** As above; {@code struck}, when it hit a block, is that block (its dust and chunks are what the hit throws up). */
 	private void burst(ServerLevel level, LivingEntity gunner, Vec3 at, @Nullable Entity direct, net.minecraft.core.@Nullable BlockPos struck) {
 		Deafened.blast(level, at, Deafened.BLAST);
-		DamageSource source = this.damageSources().explosion(this, gunner);
-		double radius = this.burstRadius;
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
-			e -> e != gunner && e.isAlive() && !e.isSpectator())) {
-			double d = victim == direct ? 0.0 : victim.getBoundingBox().getCenter().distanceTo(at);
-			// (a field gun at a siege hurts the besieged realm's fighters too: SiegeTrain)
-			// (a player's ball spares nobody but those in creative)
-			boolean harms = gunner instanceof net.minecraft.world.entity.player.Player
-				? !(victim instanceof net.minecraft.world.entity.player.Player p && p.isCreative())
-				: Javelins.harms(gunner, victim) || gunner instanceof PathfinderMob crew && SiegeTrain.crew(crew) && SiegeTrain.harms(crew, victim);
-			if (d > radius || !harms) {
-				continue;
-			}
-			float share = (float) (1.0 - d / radius);
-			victim.hurtServer(level, source, this.damage * (BURST_SHARE + (1.0F - BURST_SHARE) * share));
-			if (this.kind() == ShotKind.FIRE) {
-				victim.igniteForSeconds(com.jaymoskingdoms.sailing.ShipShot.FIRE_SECONDS);
-			}
-			double resist = 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-			Vec3 away = victim.position().subtract(at);
-			if (resist > 0.0 && away.lengthSqr() > 1.0E-4) {
-				Vec3 push = away.normalize().scale(this.knockback * share * resist);
-				victim.push(push.x, 0.3 * share * resist, push.z);
-				victim.syncVelocity = true;
-			}
-		}
+		this.damageNear(level, gunner, at, direct, 1.0F);
 		ShotKind kind = this.kind();
 		com.jaymoskingdoms.sailing.ImpactFx.Look look = this.mortar ? com.jaymoskingdoms.sailing.ImpactFx.Look.MORTAR
 			: com.jaymoskingdoms.sailing.ImpactFx.Look.of(kind);
-		com.jaymoskingdoms.sailing.ImpactFx.hit(level, at, look, radius, struck);
+		com.jaymoskingdoms.sailing.ImpactFx.hit(level, at, look, this.burstRadius, struck);
 		if (kind == ShotKind.SHELL) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3.0F, 0.8F);
 		} else if (kind == ShotKind.GRAPE) {
@@ -287,6 +287,34 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6F, kind == ShotKind.HEAVY ? 0.8F : 1.0F);
 		}
 		this.discard();
+	}
+
+	/** Hurts and shoves living entities within {@link #burstRadius} of {@code at}, scaled by {@code scale}. */
+	private void damageNear(ServerLevel level, LivingEntity gunner, Vec3 at, @Nullable Entity direct, float scale) {
+		DamageSource source = this.damageSources().explosion(this, gunner);
+		double radius = this.burstRadius;
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
+			e -> e != gunner && e.isAlive() && !e.isSpectator())) {
+			double d = victim == direct ? 0.0 : victim.getBoundingBox().getCenter().distanceTo(at);
+			boolean harms = gunner instanceof net.minecraft.world.entity.player.Player
+				? !(victim instanceof net.minecraft.world.entity.player.Player p && p.isCreative())
+				: Javelins.harms(gunner, victim) || gunner instanceof PathfinderMob crew && SiegeTrain.crew(crew) && SiegeTrain.harms(crew, victim);
+			if (d > radius || !harms) {
+				continue;
+			}
+			float share = (float) (1.0 - d / radius);
+			victim.hurtServer(level, source, this.damage * scale * (BURST_SHARE + (1.0F - BURST_SHARE) * share));
+			if (this.kind() == ShotKind.FIRE) {
+				victim.igniteForSeconds(com.jaymoskingdoms.sailing.ShipShot.FIRE_SECONDS);
+			}
+			double resist = 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+			Vec3 away = victim.position().subtract(at);
+			if (resist > 0.0 && away.lengthSqr() > 1.0E-4) {
+				Vec3 push = away.normalize().scale(this.knockback * scale * share * resist);
+				victim.push(push.x, 0.3 * share * resist, push.z);
+				victim.syncVelocity = true;
+			}
+		}
 	}
 
 	@Override
