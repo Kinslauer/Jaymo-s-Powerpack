@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 15:48). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 15:54). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -22,7 +22,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · ☁️ Cloud · #3552 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -35,6 +34,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]]
 - [x] [[Inbox/Done/nanite-suit-3-seal-air|nanite-suit-3-seal-air]]
 - [x] [[Inbox/Done/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]]
 - [x] [[Inbox/Done/nanite-suit-2-skin|nanite-suit-2-skin]]
@@ -42,7 +42,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/nanite-suit-1a-legs|nanite-suit-1a-legs]]
 - [x] [[Inbox/Done/old-dead-repaint|old-dead-repaint]]
 - [x] [[Inbox/Done/solar-day-8|solar-day-8]]
-- [x] [[Inbox/Done/solar-day-7|solar-day-7]]
 
 
 %% kanban:settings
