@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "jaymoskingdoms:lost_soul"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " # ",
+    " # ",
+    " X "
+  ],
+  "key": {
+    "#": "jaymoskingdoms:lost_soul",
+    "X": "jaymospowers:soul_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:translucent_sword",
+    "count": 1
+  }
+}

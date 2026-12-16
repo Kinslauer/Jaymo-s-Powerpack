@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "jaymospowers:hellforge_blade",
+  "addition": "jaymospowers:starforge_shard",
+  "result": {
+    "id": "jaymospowers:hellforge_blade"
+  }
+}

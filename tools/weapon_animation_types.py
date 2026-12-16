@@ -74,6 +74,8 @@ TYPES = {
     P + "hallowed_moon_greatsword": CLAYMORE, P + "sealing_sword": AXE, P + "heap_of_raw_iron": CLAYMORE,
     P + "chapel_hammer": HAMMER, P + "silver_sword": SWORD, P + "beastwardens_blade": CLAYMORE, P + "furyblade": AXE,
     P + "duskedge": CLAYMORE, P + "mistveil": "bettercombat:katana", P + "excalibur": SWORD,
+    P + "translucent_sword": SWORD, P + "translucent_glaive": "bettercombat:glaive", P + "translucent_double_greatsword": "bettercombat:twin_blade",
+    P + "hellforge_blade": SWORD, P + "dragonbane": "bettercombat:katana", P + "featherlight": CLAYMORE, P + "skofnung": "bettercombat:coral_blade",
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk
