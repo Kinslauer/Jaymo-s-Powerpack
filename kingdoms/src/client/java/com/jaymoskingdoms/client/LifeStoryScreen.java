@@ -2558,10 +2558,10 @@ final class LifeStoryScreen extends Screen {
 			boolean picked = draft.gender == i;
 			Ui.panelFramed(graphics, x, top, half, h, ACCENT);
 			int sky = bottom - 20;
-			graphics.fillGradient(x + 4, top + 4, x + half - 4, sky, 0xFF171525, 0xFF65442B);
-			if (hover == i && !picked) {
-				graphics.fill(x + 4, top + 4, x + half - 4, sky, 0x18FFFFFF);
-			}
+			// (a see-through wash over the half showed ghost boxes round the figure, which is drawn as a picture of its own:
+			// the half pointed at gets a lighter sky instead, all solid)
+			boolean lit = hover == i && !picked;
+			graphics.fillGradient(x + 4, top + 4, x + half - 4, sky, lit ? 0xFF24213A : 0xFF171525, lit ? 0xFF7A5536 : 0xFF65442B);
 			if (player != null) {
 				StoryFigure.draw(graphics, player, null, 0, List.of(), ItemStack.EMPTY, x + 5, top + 5, x + half - 5, sky - 2, i);
 			}
