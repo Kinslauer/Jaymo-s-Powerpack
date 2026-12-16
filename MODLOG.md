@@ -15920,3 +15920,12 @@ Built in CI; not played.
   - Spinning Bonesaw: hold to spin the blade, cutting everything ahead and making it bleed.
   - Bloodlust: its cuts bleed; the ability key cuts you for Strength II.
   - Sword of the Nightlord: extra magic damage, and each strike lays a random affliction (bleeding, poison, chain lightning, withering, frost, fire, crippling, armour decay or blight); harder on a foe already afflicted.
+
+## 0.35.21 (2026-12-16): Server no longer freezes when a structure spawns an armed skeleton (#3536)
+
+- **Fixed a server freeze** a minute or two into a new world: a wither skeleton placed with a fortress piece got
+  its stone sword made a crude tool, which read the ground under it from the chunk still being generated; the
+  world-gen worker and the server thread then waited on each other forever (Deck, 2026-12-16).
+- `CrudeTools.rock` reads the ground only from a chunk that's already whole (`getChunkNow`, which never waits);
+  a mob armed while its chunk is still generating gets a plain stone head.
+- Built; the Deck start is the in-game check.
