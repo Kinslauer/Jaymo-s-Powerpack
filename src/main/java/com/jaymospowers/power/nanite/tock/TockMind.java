@@ -359,6 +359,12 @@ public final class TockMind {
 		ping(player, 1.2F);
 	}
 
+	/** Tock heard an order and does it, with no words: just its chime (for orders whose lines wait on Andy's OK). */
+	public static void chime(final ServerPlayer player) {
+		STATES.computeIfAbsent(player.getUUID(), u -> new State()).lastLine = player.level().getGameTime();
+		ping(player, 1.2F);
+	}
+
 	static MutableComponent line(final String key, final Object... args) {
 		return Component.translatable("tock.jaymosnanites.prefix").withStyle(ChatFormatting.DARK_PURPLE)
 			.append(Component.translatable("tock.jaymosnanites." + key, args).withStyle(ChatFormatting.LIGHT_PURPLE));

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.HitResult;
  * punch, and asked again every {@link #AGAIN} ticks while it finds nothing; still held once a long punch has landed, the
  * barrage starts and runs while you hold (up to its length). Where a plain left hold is something else's (combat mode's heavy
  * blow, another power's hold) it's Sneak + left hold, as the Verdant punch is. Crouch + punch with kinetic charge stored is the
- * kinetic blast's, as before.
+ * kinetic blast's, as before. With the four back legs out, a hold on a foe in their reach is their tug ({@link BackLegsClient}).
  */
 public final class PunchClient {
 	/** Held this long, it's a long punch (ticks), and while held it's asked again this often if nothing landed. */
@@ -93,6 +93,10 @@ public final class PunchClient {
 		// (pick p7) the long punch takes over only the Verdant and Rubber-folk stretch: a Frost-born's, Emberborn's, Stormborn's
 		// or Dawnborn's own hold keeps the click while it has it
 		if (com.jaymospowers.client.power.zfighter.RaceHoldClient.keeps(minecraft, player)) {
+			return false;
+		}
+		// (Andy's nanite suit pick x7) with the back legs out, a hold on a foe in their reach is their tug, not the long punch
+		if (BackLegsClient.aimed(minecraft, player) != null) {
 			return false;
 		}
 		return player.isShiftKeyDown() || !secondary(player);

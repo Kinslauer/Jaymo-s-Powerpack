@@ -70,8 +70,20 @@ public final class PowerGuide {
 		return new Power(bit, Txt.s("power." + id, name), how, Txt.s("power." + id + ".more", more) + (cost != null ? cost(cost) : ""));
 	}
 
-	/** The powers, roughly from the ones you'll meet first to the newest. */
+	/**
+	 * The powers, roughly from the ones you'll meet first to the newest. (Andy's nanite suit pick x9) the legs a crisis
+	 * opens aren't listed until they have: they come before you know they exist.
+	 */
 	public static List<Power> powers() {
+		final List<Power> all = new java.util.ArrayList<>(everyPower());
+		final net.minecraft.world.entity.player.Player self = net.minecraft.client.Minecraft.getInstance().player;
+		all.removeIf(power -> (power.bit() & com.jaymospowers.power.nanite.form.NanoOpening.CRISIS) != 0
+			&& (self == null || !com.jaymospowers.power.nanite.form.NanoOpening.open(self, power.bit())));
+		return all;
+	}
+
+	/** Every power, the ones a crisis opens too (for Tock's card on a power that has just opened). */
+	public static List<Power> everyPower() {
 		final float second = 20.0F;
 		final String wallKey = key(NanoInput.WALL_KEY);
 		final String emoteKey = key(NanoInput.EMOTE_KEY);
@@ -101,11 +113,23 @@ public final class PowerGuide {
 				Txt.s("power.tools.cost", "your arm copies the best tool (or sword) you carry, enchantments and all, and that tool wears down as if you"
 					+ " used it (never its last use). Carrying none, it works like stone tools.")),
 			power(NanoFeatures.LEGS, "legs", "Nanite legs", Txt.s("power.legs.how", "the power wheel, or its key in Controls"),
-				"Your lower half pours into nanites: same legs, lit cubes, quiet steps and no fall damage, and free to stay in. From"
-					+ " there, rise up: six legs from your waist lift you two blocks up and walk you anywhere, up walls (three of them"
-					+ " reach over your shoulders) and along ceilings. Sneak to get lower. Walking into a tall wall rises and climbs it"
-					+ " too, and so does gliding into one.",
-				Txt.s("power.legs.cost", "free on two legs; up on six, a trickle of energy (you settle down safely when it runs out).")),
+				"Your lower half pours into nanites: same legs, lit cubes, quiet steps and no fall damage, and free to stay in. Other"
+					+ " legs wait in the swarm for when you need them.",
+				Txt.s("power.legs.cost", "free.")),
+			power(NanoFeatures.FOUR_LEGS, "four_legs", "Four back legs", Txt.s("power.four_legs.how", "in the legs form, the power wheel or its key in Controls"),
+				"Four pointed legs pour out of your back. They hold you against pushes, blasts, wind and currents, strike what you"
+					+ " strike a beat later, set you down from any fall with whoever you carry, hold you on a wall or under a ceiling"
+					+ " while you sneak there, push you up quicker after a knock-down, and grab and pull at a foe you hold attack on"
+					+ " (its weapon, or the foe itself). On the wheel, \"all out\" has each leg pick its own hostile. Hit hard enough"
+					+ " they burst into loose cubes that crawl back to you.",
+				Txt.s("power.four_legs.cost", "free to keep out; %s energy each hold, the all-out %s a second, %s to pour them back after they burst.",
+					amount(com.jaymospowers.power.nanite.form.BackLegs.BRACE_COST), amount(com.jaymospowers.power.nanite.form.BackLegs.ALL_OUT_DRAIN * 20.0F),
+					amount(com.jaymospowers.power.nanite.form.BackLegs.RETURN_COST))),
+			power(NanoFeatures.SIX_LEGS, "six_legs", "Six legs", Txt.s("power.six_legs.how", "in the legs form, crouch + jump, or walk into a tall wall"),
+				"Six legs from your waist lift you two blocks up and walk you anywhere, up walls (three of them reach over your"
+					+ " shoulders) and along ceilings. Sneak to get lower. Gliding into a wall rises and climbs it too. Up on six, the"
+					+ " legs do everything the four do.",
+				Txt.s("power.six_legs.cost", "a trickle of energy (you settle down safely when it runs out).")),
 			power(NanoFeatures.PUNCH, "punch", "Long punch", Txt.s("power.punch.how", "hold left mouse (Sneak + hold in combat mode or with another power)"),
 				"Your arm shoots out as a strand of nanite cubes, fist first (or whatever weapon you hold, which strikes with it), up to"
 					+ " 8 blocks along your aim. It hits the first creature in line with your own blow and a little push, snatches an item"

@@ -38,6 +38,7 @@ public class NaniteBody implements ModInitializer {
 		NanoSounds.init();
 		NanoPayloads.register();
 		NanoServer.init();
+		com.jaymospowers.power.nanite.server.BackLegsServer.init();
 		com.jaymospowers.power.nanite.form.Minerals.init();
 		com.jaymospowers.power.nanite.form.HeldRules.init();
 		com.jaymospowers.power.nanite.form.FlowRules.init();

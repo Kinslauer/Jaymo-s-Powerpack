@@ -34,7 +34,8 @@
 		"HandStretchMixin",
 		"SlipCameraMixin",
 		"SlipCameraShapeMixin",
-		"McaBodyCubesMixin"
+		"McaBodyCubesMixin",
+		"BackLegsMotionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

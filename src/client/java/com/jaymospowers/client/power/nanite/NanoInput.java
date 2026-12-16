@@ -133,11 +133,16 @@ public final class NanoInput {
 	public static final KeyMapping BRIDGE_KEY = new KeyMapping("key.jaymosnanites.bridge", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The legs form: your lower half into nanites, or back (Andy's picks l1, u3: the old wall climber's key). */
 	public static final KeyMapping LEGS_KEY = new KeyMapping("key.jaymosnanites.legs", InputConstants.UNKNOWN.getValue(), KEYS);
+	/**
+	 * (Andy's nanite suit pick c1) The four legs out of your back, or in: in the legs form; from your own body, the legs
+	 * form with them out. Also on the power wheel.
+	 */
+	public static final KeyMapping BACK_LEGS_KEY = new KeyMapping("key.jaymosnanites.back_legs", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** All the keys above, for registering. */
-	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
+	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, BACK_LEGS_KEY};
 	/** Every Nanotech Body key (for spotting keys shared with other mods: see KeyClash). */
 	public static final KeyMapping[] ALL_KEYS = {WALL_KEY, EMOTE_KEY, SCAN_KEY, SUIT_KEY, DECOY_KEY, MENU_KEY, WHEEL_KEY, SIZE_KEY,
-		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY, GLOVES_KEY, FLIGHT_SET_KEY};
+		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, BACK_LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY, GLOVES_KEY, FLIGHT_SET_KEY};
 	/** Thrusters asked for from the ground: sent once the hop has you in the air (a tick number, or -1). */
 	private static int thrustAfterHop = -1;
 	/** Your size last tick (a change shows a label). */
@@ -705,6 +710,9 @@ public final class NanoInput {
 		}
 		while (LEGS_KEY.consumeClick()) {
 			send(new NanoPayloads.Action(NanoPayloads.Action.LEGS));
+		}
+		while (BACK_LEGS_KEY.consumeClick()) {
+			send(new NanoPayloads.Action(NanoPayloads.Action.BACK_LEGS));
 		}
 	}
 
