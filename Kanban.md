@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 14:10). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 14:15). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -30,9 +30,9 @@ kanban-plugin: board
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
-- [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · for any · blocked
 - [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · for any · blocked
 - [ ] [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · for any · blocked
+- [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · codex-nanite-air · blocked
 
 
 ## Done
