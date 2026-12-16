@@ -1,0 +1,176 @@
+{
+  "title": "The Deserters' Toll",
+  "arc": "The Sergeant",
+  "start": {
+    "by": "notice",
+    "weight": 2,
+    "notice": {
+      "title": "Toll taken without right",
+      "lines": [
+        "Armed men in a lord's colours are taking toll at the old bridge on the back road. No lord here set any toll.",
+        "They do not rob. They charge, and give change. This is still not lawful.",
+        "Whoever will see to it, see the one who pinned this."
+      ],
+      "hand": "a reeve's careful hand, with a blot where the pen was pressed too long"
+    }
+  },
+  "cast": {
+    "sergeant": {
+      "character": "sergeant",
+      "body": "fighter",
+      "female": false,
+      "at": "bridge",
+      "health": 60,
+      "damage": 6,
+      "armor": 8,
+      "hand": "minecraft:iron_sword",
+      "chest": "minecraft:chainmail_chestplate",
+      "men": 3
+    }
+  },
+  "places": {
+    "bridge": {
+      "at": "road",
+      "from": "home",
+      "dist": [200, 340],
+      "name": "the old bridge on the back road"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Four of them, and the one in charge calls himself sergeant. They wear the old lord's blue, half of it. They've a flag in a bag they never take out.",
+        "A copper a head and a bit a cart. They've never hurt anybody. That's what worries me. Men who don't need to hurt anybody have usually done enough of it already."
+      ],
+      "replies": [
+        {
+          "say": "I'll go and see them off.",
+          "i_say": "I'll go out to the bridge and see them off.",
+          "then": "to_bridge",
+          "journal": "Deserters in a lord's colours are taking toll at {place:bridge}. {giver} asked me to see them off."
+        },
+        {
+          "say": "A copper a head? Let them be.",
+          "i_say": "A copper a head isn't worth a fight. Let them be.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "to_bridge": {
+      "do": "go",
+      "to": "bridge",
+      "goal": "Go out to {place:bridge}",
+      "clock": {"toll": 4},
+      "within": "toll",
+      "until": "before the tolls come to blows",
+      "late": "end:too_late",
+      "then": "toll"
+    },
+    "toll": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with the sergeant at {place:bridge}",
+      "say": [
+        "A copper to cross, friend. Change given. We don't take more than we need and we don't need much.",
+        "If you're here to move us, say so. I'd sooner know where I stand. I've stood in enough places I didn't know."
+      ],
+      "replies": [
+        {
+          "say": "Pack up. The tolls end today.",
+          "i_say": "Pack up your tolls. This road was never yours.",
+          "then": "fight"
+        },
+        {
+          "say": "Why did you leave your lord?",
+          "i_say": "That's a lord's blue. Why did you walk out on him?",
+          "then": "why"
+        }
+      ]
+    },
+    "why": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with the sergeant",
+      "say": "That's mine to carry and I'll not set it down on a bridge for a stranger. I'll say this. I've never once been told to do a thing I'd be ashamed of and done it. Once was enough to find out I wouldn't.",
+      "replies": [
+        {
+          "say": "Then go, and take no more tolls.",
+          "i_say": "Then go. Take your men and take no more tolls, and nobody comes after you from here.",
+          "then": "parley",
+          "journal": "The sergeant at {place:bridge} walked out on his lord over something he won't name. I asked him to go without a fight."
+        },
+        {
+          "say": "Pack up, or I'll make you.",
+          "i_say": "I don't care why. Pack up, or I'll make you.",
+          "then": "fight"
+        }
+      ]
+    },
+    "parley": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with the sergeant",
+      "say": "No more tolls. All right. We'll eat worse. Here. The tolls we took, all of it, in this purse. Give it back to whoever you like. I kept count.",
+      "replies": [
+        {
+          "say": "I'll see it goes back.",
+          "i_say": "I'll see it goes back to them.",
+          "then": "gone"
+        }
+      ]
+    },
+    "fight": {
+      "do": "foe",
+      "who": "sergeant",
+      "goal": "Move the deserters off {place:bridge}",
+      "taunt": "Form up. Shields to me. Not the first time somebody's tried.",
+      "plea": "Hold! Hold, lads. Down. It's done. I yield. Do what you like with me, and let them walk.",
+      "mercy": "Take your men and go. No more tolls.",
+      "thanks": "No more tolls. You've my word, and it's worth more than it looks.",
+      "slain": "end:cut_down",
+      "spared": "gone"
+    },
+    "gone": {
+      "do": "wait",
+      "days": [2, 3],
+      "wake": "letter",
+      "letter": {
+        "from": "{giver}",
+        "lines": [
+          "The bridge is clear. They left a stone on the parapet with every copper they took under it, sorted by the day.",
+          "And a note for you, folded inside. I've not read it. It's yours."
+        ]
+      },
+      "then": "end:spared"
+    }
+  },
+  "endings": {
+    "spared": {
+      "karma": {"light": 2},
+      "text": "The deserters are gone from {place:bridge}, and their sergeant left every copper they took under a stone, with a note for me.",
+      "reward": {"coins": 6, "reputation": 3},
+      "marks": ["sergeant_spared"],
+      "town": [
+        "The toll men have gone off the back road. Left the money in piles on the bridge. Who does that?"
+      ]
+    },
+    "cut_down": {
+      "text": "I cut down the deserter sergeant at {place:bridge}. His men scattered into the hills with the flag he never took out of its bag.",
+      "reward": {"coins": 6, "reputation": 2},
+      "marks": ["sergeant_cut_down"],
+      "town": [
+        "The toll sergeant's dead at the old bridge. Whatever he ran from, it caught him."
+      ]
+    },
+    "too_late": {
+      "text": "I did not get out to {place:bridge} in time. A carter wouldn't pay, the deserters made him, and now the reeve has sent for the lord's men.",
+      "marks": ["sergeant_missed"]
+    },
+    "refused": {
+      "text": "I left the deserters to their coppers at the old bridge."
+    }
+  }
+}

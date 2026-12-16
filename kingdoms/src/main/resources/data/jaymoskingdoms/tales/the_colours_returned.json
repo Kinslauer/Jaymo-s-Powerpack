@@ -1,0 +1,242 @@
+{
+  "title": "The Colours Returned",
+  "arc": "The Sergeant",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_sergeants_reason:told",
+      "alive:sergeant",
+      "since:the_sergeants_reason>=5"
+    ],
+    "letter": {
+      "from": "{char:sergeant}",
+      "seal": "Sealed in blue wax, the crest left this time",
+      "hand": "The same squared-off muster hand",
+      "days": [
+        2,
+        4
+      ],
+      "lines": [
+        "My men have gone their ways. I told them to. It's only me and the flag now.",
+        "The lord's captain knows I'm walking it to Ashby. He'll be on the road. He'd rather the colours were lost than read out before the ruler.",
+        "I'll set out from the beechwood in three days. I'd count it a kindness if you walked beside me."
+      ]
+    }
+  },
+  "cast": {
+    "sergeant": {
+      "character": "sergeant",
+      "body": "fighter",
+      "female": false,
+      "at": "camp",
+      "hand": "minecraft:iron_sword",
+      "chest": "minecraft:chainmail_chestplate"
+    },
+    "captain": {
+      "name": [
+        "Captain Vane",
+        "Captain Orme",
+        "Captain Ruddock"
+      ],
+      "body": "fighter",
+      "female": false,
+      "at": "ford",
+      "health": 70,
+      "damage": 7,
+      "armor": 10,
+      "hand": "minecraft:iron_sword",
+      "chest": "minecraft:iron_chestplate",
+      "men": 2
+    },
+    "reeve": {
+      "name": [
+        "Goodwife Ashby",
+        "Elder Tamsin",
+        "Old Rowe"
+      ],
+      "body": "villager",
+      "job": "farmer",
+      "at": "edge"
+    }
+  },
+  "places": {
+    "camp": {
+      "at": "wild",
+      "from": "home",
+      "dist": [
+        120,
+        220
+      ],
+      "name": "the beechwood camp"
+    },
+    "edge": {
+      "at": "other_town",
+      "name": "the Ashby folk's shelters"
+    },
+    "ford": {
+      "at": "road",
+      "from": "camp",
+      "dist": [
+        80,
+        140
+      ],
+      "name": "the ford on the way to Ashby"
+    }
+  },
+  "first": "to_camp",
+  "steps": {
+    "to_camp": {
+      "do": "go",
+      "to": "camp",
+      "goal": "Meet {char:sergeant} at {place:camp}",
+      "clock": {
+        "setting_out": 4
+      },
+      "within": "setting_out",
+      "until": "before he sets out alone",
+      "late": "end:alone",
+      "journal": "{char:sergeant} is walking the company's colours to the Ashby folk. The lord's captain will be waiting on the road.",
+      "then": "set_out"
+    },
+    "set_out": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with {char:sergeant}",
+      "say": "You came. Good. I've polished the pole. Daft, I know. Walk on my left. If the captain's at the ford, let me speak first. He was my captain once, and I'd like to have said my piece before it goes the other way.",
+      "replies": [
+        {
+          "say": "Lead on.",
+          "i_say": "Lead on. I'm on your left.",
+          "then": "to_ford"
+        }
+      ]
+    },
+    "to_ford": {
+      "do": "escort",
+      "who": "sergeant",
+      "to": "ford",
+      "goal": "Walk {char:sergeant} as far as {place:ford}",
+      "then": "captain"
+    },
+    "captain": {
+      "do": "foe",
+      "who": "captain",
+      "goal": "Get {char:sergeant} and the colours past {captain}",
+      "taunt": "Sergeant. You'll give me that flag, and I'll forget your face. Your friend's too.",
+      "plea": "Enough. Take the rag. It's only cloth. I've a lord to answer to, and now I'll have to answer for this as well.",
+      "mercy": "Go and answer, then.",
+      "thanks": "You'll both be sorry. Not today, I grant you.",
+      "slain": "to_edge",
+      "spared": "to_edge"
+    },
+    "to_edge": {
+      "do": "escort",
+      "who": "sergeant",
+      "to": "edge",
+      "goal": "Walk {char:sergeant} to {place:edge}",
+      "then": "hand_over"
+    },
+    "hand_over": {
+      "do": "talk",
+      "who": "reeve",
+      "goal": "See the colours handed to {reeve}",
+      "say": [
+        "So that's the man. And that's the flag. I thought it would be bigger.",
+        "I'll take it before the ruler at the next sitting and I'll say who carried it here. Not the men who burned us. The one who wouldn't."
+      ],
+      "replies": [
+        {
+          "say": "He's earned that much.",
+          "i_say": "He's earned that much, and more.",
+          "then": {
+            "?fits:sergeant": "ask",
+            "?": "goodbye"
+          }
+        }
+      ]
+    },
+    "ask": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with {char:sergeant}",
+      "say": [
+        "Eleven years at the front of a company, and now I've nothing to carry. My arms don't know what to do with themselves.",
+        "You've walked on my left twice now. I'd like to walk on yours, if you'll have an old sergeant who still counts paces."
+      ],
+      "replies": [
+        {
+          "say": "Fall in, sergeant.",
+          "i_say": "Fall in, sergeant. Count all the paces you like.",
+          "then": "end:walks_with_you"
+        },
+        {
+          "say": "Stay. Help them rebuild.",
+          "i_say": "Stay here. Help Ashby put its roofs back.",
+          "then": "end:stays"
+        }
+      ]
+    },
+    "goodbye": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with {char:sergeant}",
+      "say": "I'll stay a while and carry timber for them. It's honest weight. Thank you for walking with me.",
+      "replies": [
+        {
+          "say": "Go well, sergeant.",
+          "i_say": "Go well, sergeant. Mind the beams.",
+          "then": "end:stays"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "walks_with_you": {
+      "karma": {
+        "light": 3
+      },
+      "text": "I walked {char:sergeant} and the company's colours past the lord's captain to the folk of Ashby. They will take the colours before the ruler. Then he fell in beside me.",
+      "joins": {
+        "?fits:sergeant": "sergeant",
+        "?": ""
+      },
+      "reward": {
+        "coins": 6,
+        "reputation": 4
+      },
+      "marks": [
+        "sergeant_colours",
+        "sergeant_joined"
+      ],
+      "town": [
+        "There's a sergeant walking about with somebody, keeps step like he's still on parade. They say he gave a flag away."
+      ]
+    },
+    "stays": {
+      "karma": {
+        "light": 3
+      },
+      "text": "I walked {char:sergeant} and the company's colours past the lord's captain to the folk of Ashby. He stayed to help them roof their houses.",
+      "reward": {
+        "coins": 6,
+        "items": [
+          "minecraft:blue_banner"
+        ],
+        "reputation": 4
+      },
+      "marks": [
+        "sergeant_colours"
+      ],
+      "town": [
+        "The Ashby folk have a new roofer. Ex-soldier. Carries two beams at once and won't take a coin for it."
+      ]
+    },
+    "alone": {
+      "text": "I was too late to the beechwood. {char:sergeant} had set out alone with the colours, and nobody has seen him on the road since.",
+      "marks": [
+        "sergeant_alone"
+      ]
+    }
+  }
+}

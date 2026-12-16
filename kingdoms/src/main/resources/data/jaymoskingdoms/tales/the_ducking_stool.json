@@ -9,7 +9,7 @@
     "notice": {
       "title": "Trial by water",
       "lines": [
-        "Sib Yarrow, herbwife, stands accused of fouling the low well by craft.",
+        "The herbwife at the lane end stands accused of fouling the low well by craft.",
         "She goes to the water in four days.",
         "Whoever has cause to speak, speak to the examiner before then."
       ],
@@ -25,7 +25,7 @@
   },
   "cast": {
     "herbwife": {
-      "name": "Sib Yarrow",
+      "character": "sib_yarrow",
       "body": "villager",
       "job": "farmer",
       "female": true,
@@ -94,7 +94,7 @@
         40,
         80
       ],
-      "name": "Sib Yarrow's house"
+      "name": "{char:sib_yarrow}'s house"
     },
     "spring": {
       "at": "near",
@@ -377,11 +377,11 @@
       "say": {
         "?truth=shepherd": [
           "I've nothing to say about any well. I lost a ewe, that is all I know about anything. The staggers. I buried her.",
-          "Where? What is that to you? In the ground. Sib Yarrow let my Mabel die with a posset and a prayer and took her fee for it. Whatever comes to her, she has it coming."
+          "Where? What is that to you? In the ground. {char:sib_yarrow} let my Mabel die with a posset and a prayer and took her fee for it. Whatever comes to her, she has it coming."
         ],
         "?": [
           "The well? I water at the beck, me. Sheep won't touch that well, did you know that? Not this fortnight. Sheep know.",
-          "I've no love for Sib Yarrow. She sat with my Mabel three nights and Mabel died all the same. But she sat the three nights. I'd not have said she was one to poison a well. I'd have said she was one to tell you your well was a disgrace, and be right."
+          "I've no love for {char:sib_yarrow}. She sat with my Mabel three nights and Mabel died all the same. But she sat the three nights. I'd not have said she was one to poison a well. I'd have said she was one to tell you your well was a disgrace, and be right."
         ]
       },
       "replies": [
@@ -599,7 +599,7 @@
             "reputation": 15,
             "hearts": 30,
             "town": [
-              "They found a row of iron beans sewn in the hem of Sib Yarrow's shift when it went to the wash. The examiner has them laid out on the table in a row.",
+              "They found a row of iron beans sewn in the hem of {char:sib_yarrow}'s shift when it went to the wash. The examiner has them laid out on the table in a row.",
               "The examiner asked {player} straight out whether anything was done to her clothes. Straight out. And was told no."
             ]
           },
@@ -775,7 +775,7 @@
       ],
       "town": [
         "It was never a curse. The examiner wrote it down as the court's own mistake. In ink. I'd not have thought they could.",
-        "Sib Yarrow's back at her hearth. Half the ones who'd have watched her drown were at her door by Friday with a cough."
+        "{char:sib_yarrow}'s back at her hearth. Half the ones who'd have watched her drown were at her door by Friday with a cough."
       ],
       "returns": {
         "who": "herbwife",
@@ -799,7 +799,7 @@
           "letter": {
             "from": "{prentice}",
             "lines": [
-              "The low well runs clear. They have put a new oak cover on it with a lock, and Sib has the key, which she says is the first sense this town has shown.",
+              "The low well runs clear. They have put a new oak cover on it with a lock, and {char:sib_yarrow.first} has the key, which she says is the first sense this town has shown.",
               "The nine are mending. She sat with the dead child's mother every night for a week and would not let me come.",
               "The hearth has not been cold once. I thought you would want to know that it was kept."
             ]
@@ -831,7 +831,7 @@
           "scene": [
             [
               "a",
-              "Sib Yarrow came to bind my hand and would not take a thing for it."
+              "{char:sib_yarrow} came to bind my hand and would not take a thing for it."
             ],
             [
               "b",
@@ -860,7 +860,7 @@
       ],
       "town": [
         "{player} stood up before the examiner and put it on {named}. With nothing. The examiner near threw the book.",
-        "Sib Yarrow floated. They've put out her hearth and put her on the road. And the well's no better."
+        "{char:sib_yarrow} floated. They've put out her hearth and put her on the road. And the well's no better."
       ],
       "later": [
         {
@@ -884,7 +884,7 @@
       ],
       "town": [
         "She went down like an anvil. Clean as a whistle, the examiner says. I never saw anybody sink so fast.",
-        "Sib Yarrow's back at her hearth, and coughing. The pond's cold, this time of year."
+        "{char:sib_yarrow}'s back at her hearth, and coughing. The pond's cold, this time of year."
       ],
       "returns": {
         "who": "prentice",
@@ -907,7 +907,7 @@
           ],
           "if": "!mark:duck_owned",
           "town": [
-            "The low well is as foul as ever. Two more sick. If Sib Yarrow is clean, then what is doing it?",
+            "The low well is as foul as ever. Two more sick. If {char:sib_yarrow} is clean, then what is doing it?",
             "They are saying the water can't have been asked the right question."
           ]
         }
@@ -927,7 +927,7 @@
       ],
       "town": [
         "She floated. I saw it. Lying on the water like a leaf. You can't argue with that.",
-        "They raked out Sib Yarrow's hearth and threw the ashes in the lane. Forty years it had been alight."
+        "They raked out {char:sib_yarrow}'s hearth and threw the ashes in the lane. Forty years it had been alight."
       ],
       "later": [
         {
@@ -936,7 +936,7 @@
             18
           ],
           "town": [
-            "The low well is as foul as ever, and Sib Yarrow gone. Two more sick.",
+            "The low well is as foul as ever, and {char:sib_yarrow} gone. Two more sick.",
             "And nobody to go to for it now. We saw to that ourselves."
           ]
         },
@@ -983,7 +983,7 @@
             18
           ],
           "town": [
-            "The low well is as foul as ever, and Sib Yarrow gone. Two more sick."
+            "The low well is as foul as ever, and {char:sib_yarrow} gone. Two more sick."
           ]
         }
       ]

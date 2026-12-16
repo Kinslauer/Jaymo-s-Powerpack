@@ -1,0 +1,179 @@
+{
+  "title": "The Hill-Camp Debt",
+  "arc": "The Axe-Man",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_bride_road",
+      "!done:the_bride_road:refused",
+      "!done:the_bride_road:overdue",
+      "knows:raider",
+      "alive:raider",
+      "since:the_bride_road>=10"
+    ],
+    "letter": {
+      "from": "{char:raider}",
+      "seal": "No seal. Folded small and grubby, tied with a bootlace",
+      "hand": "Big leaning letters, some backwards, written by somebody who learned late",
+      "days": [2, 4],
+      "lines": [
+        "You let me walk off the bride road. I have been trying to work out why ever since and I have not got there.",
+        "The one who runs the hill camps says I owe him the bride money, since I never finished the job. I don't have it. He is sending men to the charcoal burners' clearing to take it out of me another way.",
+        "I'm not asking you to come. I'm telling you where I'll be. You can do what you like with that."
+      ]
+    }
+  },
+  "cast": {
+    "raider": {
+      "character": "raider",
+      "body": "fighter",
+      "female": false,
+      "at": "clearing",
+      "hand": "minecraft:stone_axe",
+      "chest": "minecraft:leather_chestplate"
+    },
+    "collector": {
+      "name": ["Mag Cutter", "Black Wat", "Ivo Sallow"],
+      "body": "fighter",
+      "at": "clearing",
+      "hours": "night",
+      "health": 55,
+      "damage": 6,
+      "armor": 6,
+      "hand": "minecraft:iron_axe",
+      "chest": "minecraft:chainmail_chestplate",
+      "men": 2
+    }
+  },
+  "places": {
+    "clearing": {
+      "at": "wild",
+      "from": "home",
+      "dist": [150, 260],
+      "name": "the charcoal burners' clearing"
+    }
+  },
+  "first": "to_clearing",
+  "steps": {
+    "to_clearing": {
+      "do": "go",
+      "to": "clearing",
+      "goal": "Find {char:raider} at {place:clearing}",
+      "journal": "{char:raider}, the axe-man I let go on the bride road, owes the hill-camp boss the bride money. Men are coming to {place:clearing} to collect it out of his hide.",
+      "then": "meet"
+    },
+    "meet": {
+      "do": "talk",
+      "who": "raider",
+      "goal": "Speak with {char:raider} at {place:clearing}",
+      "say": [
+        "Huh. You came. I had a coin on it with myself and I lost.",
+        "They'll come after dark tomorrow, or the night after. {collector} and two more. They won't want the money, not really. They'll want the rest of the camps to see what happens to a man who walks off a job."
+      ],
+      "replies": [
+        {
+          "say": "Then I'll be here when they come.",
+          "i_say": "Then I'll be here when they come. Don't run.",
+          "then": "wait_dark",
+          "journal": "I told {char:raider} I would stand with him at {place:clearing} when the collector comes."
+        },
+        {
+          "say": "Run. Go over the hills.",
+          "i_say": "Run. Go over the hills while you can.",
+          "then": "run"
+        },
+        {
+          "say": "You took the job. Pay for it.",
+          "i_say": "You took the bride money. You can pay for it.",
+          "then": "end:left_to_it"
+        }
+      ]
+    },
+    "run": {
+      "do": "talk",
+      "who": "raider",
+      "goal": "Speak with {char:raider}",
+      "say": "Over the hills is more camps. Every one of them would know by spring. No. I've run off one job already. I'll stand on this one, with you or without.",
+      "replies": [
+        {
+          "say": "With, then.",
+          "i_say": "With me, then.",
+          "then": "wait_dark",
+          "journal": "I told {char:raider} I would stand with him at {place:clearing} when the collector comes."
+        },
+        {
+          "say": "Without.",
+          "i_say": "Without me. I've done what I can.",
+          "then": "end:left_to_it"
+        }
+      ]
+    },
+    "wait_dark": {
+      "do": "wait",
+      "days": [1, 2],
+      "wake": "letter",
+      "letter": {
+        "from": "{char:raider}",
+        "lines": [
+          "Smoke on the ridge this morning. They're camped. Tonight.",
+          "I sharpened the axe. Then I sharpened it again, because I couldn't sit."
+        ]
+      },
+      "then": "back"
+    },
+    "back": {
+      "do": "go",
+      "to": "clearing",
+      "goal": "Get back to {place:clearing} by nightfall",
+      "then": "collector"
+    },
+    "collector": {
+      "do": "foe",
+      "who": "collector",
+      "when": "night",
+      "goal": "Stand with {char:raider} against {collector}",
+      "taunt": "Look at that. He's bought himself a friend. Friends cost extra.",
+      "plea": "Enough! Enough. Tell the boss what you like. I'm not dying over a bride I never saw.",
+      "mercy": "Go back and tell him the debt's paid.",
+      "thanks": "Paid. Aye. Paid.",
+      "slain": "after",
+      "spared": "after"
+    },
+    "after": {
+      "do": "talk",
+      "who": "raider",
+      "goal": "Speak with {char:raider}",
+      "say": [
+        "{shake}Ha.{/shake} My hands. Look at them. Never shook before a fight in my life. Shook after one, once.",
+        "That's the camps done with me. I'll not go back to them and they'll not come for me. I don't know what a man like me does next. Something with fewer brides in it."
+      ],
+      "replies": [
+        {
+          "say": "Find honest work.",
+          "i_say": "Find honest work. You're good with that axe.",
+          "then": "end:stood",
+          "journal": "We stood off the hill-camp collector at {place:clearing}. {char:raider} is done with the camps. I told him to find honest work."
+        }
+      ]
+    }
+  },
+  "endings": {
+    "stood": {
+      "karma": {"light": 2},
+      "text": "I stood with {char:raider} at {place:clearing} when the hill-camp collector came for the bride money. The camps are done with him.",
+      "reward": {"coins": 3, "reputation": 2},
+      "marks": ["raider_stood"],
+      "town": [
+        "Charcoal burners say there was a fight up at the old clearing. Three of the hill men came down limping, and one walked off the other way whistling."
+      ]
+    },
+    "left_to_it": {
+      "text": "I left {char:raider} to answer for the bride money himself.",
+      "marks": ["raider_left"],
+      "town": [
+        "There's a hill man on the road with his arm in a sling and two fingers gone. Says it was a debt. Says it's paid."
+      ]
+    }
+  }
+}

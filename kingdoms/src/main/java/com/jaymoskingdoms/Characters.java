@@ -253,6 +253,12 @@ public final class Characters {
 		return p != null && p.dead();
 	}
 
+	/** Whether {@code player} has met {@code id} in a tale (a foe beaten and let go counts). */
+	static boolean met(ServerPlayer player, String id) {
+		Person p = people(player.level().getServer()).get(id);
+		return p != null && p.met().contains(player.getUUID().toString());
+	}
+
 	/** The characters a tale's cast brings (role to id). */
 	static Map<String, String> of(Tale tale) {
 		Map<String, String> out = new LinkedHashMap<>();

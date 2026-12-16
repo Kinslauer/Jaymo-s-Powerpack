@@ -1,0 +1,157 @@
+{
+  "title": "The Sergeant's Reason",
+  "arc": "The Sergeant",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_deserters_toll:spared",
+      "alive:sergeant",
+      "since:the_deserters_toll>=6"
+    ],
+    "letter": {
+      "from": "{char:sergeant}",
+      "seal": "Sealed in blue wax with the lord's crest scraped off it",
+      "hand": "A muster-roll hand, every word squared off and nothing crossed out",
+      "days": [2, 4],
+      "lines": [
+        "You asked me on the bridge why I walked. I'll tell you, because you let me walk again.",
+        "We were sent to burn a village called Ashby for a levy it could not pay. I said no. Six of my men said no with me. We took the company's colours so nobody could say the company had done it.",
+        "I hear the folk of Ashby are living rough at the edge of the next town. I'd like them to know somebody said no. I can't go. Their faces would be my face to them. Will you?"
+      ]
+    }
+  },
+  "cast": {
+    "sergeant": {
+      "character": "sergeant",
+      "body": "fighter",
+      "female": false,
+      "at": "camp",
+      "hand": "minecraft:iron_sword",
+      "chest": "minecraft:chainmail_chestplate"
+    },
+    "reeve": {
+      "name": ["Goodwife Ashby", "Elder Tamsin", "Old Rowe"],
+      "body": "villager",
+      "job": "farmer",
+      "at": "edge"
+    }
+  },
+  "places": {
+    "edge": {
+      "at": "other_town",
+      "name": "the Ashby folk's shelters"
+    },
+    "camp": {
+      "at": "wild",
+      "from": "home",
+      "dist": [120, 220],
+      "name": "the deserters' camp in the beechwood"
+    }
+  },
+  "first": "to_edge",
+  "steps": {
+    "to_edge": {
+      "do": "go",
+      "to": "edge",
+      "goal": "Go to {place:edge}",
+      "journal": "{char:sergeant} deserted rather than burn a village called Ashby. Its folk live rough at the edge of the next town. He wants them to know someone said no.",
+      "then": "reeve"
+    },
+    "reeve": {
+      "do": "talk",
+      "who": "reeve",
+      "goal": "Speak with {reeve}",
+      "say": [
+        "Said no? Somebody said yes the day after. We watched it from the wood. Thatch goes up faster than you'd think.",
+        "So a sergeant wouldn't do it. Good for him. My roof is still ash. Tell me what good his no did me."
+      ],
+      "replies": [
+        {
+          "say": "He kept the colours so the company couldn't claim it.",
+          "i_say": "He took the company's colours with him, so that whoever burned you couldn't do it under the company's name.",
+          "then": "colours",
+          "journal": "The Ashby folk were burned out the day after the sergeant refused. Their {reeve} asked what good his no did."
+        },
+        {
+          "say": "None. But it was something.",
+          "i_say": "None, maybe. But one man in a hundred said no, and that's one more than you'd have had.",
+          "then": "colours",
+          "journal": "The Ashby folk were burned out the day after the sergeant refused. Their {reeve} asked what good his no did."
+        }
+      ]
+    },
+    "colours": {
+      "do": "talk",
+      "who": "reeve",
+      "goal": "Speak with {reeve}",
+      "say": "The colours. Hm. If we had those, we could go before the ruler and say whose men they were that burned us. There'd be a hearing. There might even be a roof. Let me talk to the others. Come back when I've spoken to them all.",
+      "replies": [
+        {
+          "say": "I'll come back.",
+          "i_say": "I'll come back when you've spoken to them.",
+          "then": "think"
+        }
+      ]
+    },
+    "think": {
+      "do": "wait",
+      "days": [2, 3],
+      "wake": "letter",
+      "letter": {
+        "from": "{reeve}",
+        "lines": [
+          "We have talked. Some want the sergeant's head and some want his flag, and nobody wants both enough to fight about it.",
+          "Ask him for the colours. If he gives them, we'll say no more about the man."
+        ]
+      },
+      "then": "to_camp"
+    },
+    "to_camp": {
+      "do": "go",
+      "to": "camp",
+      "goal": "Find {char:sergeant} at {place:camp}",
+      "then": "ask"
+    },
+    "ask": {
+      "do": "talk",
+      "who": "sergeant",
+      "goal": "Speak with {char:sergeant}",
+      "say": [
+        "They want the colours. Of course they do. It's the only thing I took that was worth anything.",
+        "I carried that flag at the front of the company for eleven years. I'll give it up. But I'd like to hand it to them myself, if they'll have me in front of them."
+      ],
+      "replies": [
+        {
+          "say": "Then give it to them yourself.",
+          "i_say": "Then walk it to them yourself. I'll come.",
+          "then": "end:told",
+          "journal": "{char:sergeant} will give the Ashby folk the company's colours, to bring before the ruler. He wants to hand them over himself."
+        },
+        {
+          "say": "Sell it. A flag won't roof them.",
+          "i_say": "Sell it to the highest bidder and give them the money. A flag won't roof anybody.",
+          "against": ["honour"],
+          "then": "end:sold_sour",
+          "journal": "I told {char:sergeant} to sell the company's colours and give Ashby the money. He looked at me a long while."
+        }
+      ]
+    }
+  },
+  "endings": {
+    "told": {
+      "karma": {"light": 2},
+      "text": "I carried {char:sergeant}'s reason to the burned-out folk of Ashby. They want the company's colours to bring before the ruler, and he means to hand them over himself.",
+      "reward": {"coins": 4, "reputation": 3},
+      "marks": ["sergeant_told"],
+      "town": [
+        "Those Ashby folk at the edge of town have been arguing for three nights. Something about a flag."
+      ]
+    },
+    "sold_sour": {
+      "text": "I told {char:sergeant} to sell the company's colours. He said he would think about it, in the voice men use when they have stopped thinking about you.",
+      "reward": {"coins": 2},
+      "marks": ["sergeant_told_sell"]
+    }
+  }
+}
