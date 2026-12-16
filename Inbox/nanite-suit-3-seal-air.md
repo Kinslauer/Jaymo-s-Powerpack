@@ -1,5 +1,5 @@
 ---
-status: open
+status: claimed
 for: codex-nanite-air
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
