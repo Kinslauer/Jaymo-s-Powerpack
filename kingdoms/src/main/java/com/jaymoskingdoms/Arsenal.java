@@ -119,6 +119,21 @@ public final class Arsenal {
 		SPIKED_MACE(L_PLATE, one(Metal.IRON, "knightarmorweapons:knight_spiked_mace")),
 		WAR_SICKLE(0, one(Metal.IRON, "knightarmorweapons:knight_war_sickle"));
 
+		/**
+		 * Item id → the family it belongs to (built once, from the catalogue). It lives here, not in Arsenal: each weapon's ids are
+		 * built by Arsenal's helpers, so whichever of the two classes loads first starts the other, and a table of Arsenal's that
+		 * walked {@link #values()} met an unfinished Arm when Job (a guard being dressed) loaded it first: the 2026-12-16 crash.
+		 */
+		private static final Map<String, Arm> FAMILY_OF = new HashMap<>();
+
+		static {
+			for (Arm arm : values()) {
+				for (String id : arm.ids.values()) {
+					FAMILY_OF.put(id, arm);
+				}
+			}
+		}
+
 		final int leans;
 		final Map<Metal, String> ids;
 
@@ -183,17 +198,6 @@ public final class Arsenal {
 	/** The metals walked down from the one asked for, best first. */
 	private static final Metal[] DOWN = {Metal.NETHERITE, Metal.STEEL, Metal.IRON, Metal.BRONZE, Metal.COPPER, Metal.STONE, Metal.FLINT, Metal.WOOD};
 
-	/** Item id → the family it belongs to (built once, from the catalogue). */
-	private static final Map<String, Arm> FAMILY_OF = new HashMap<>();
-
-	static {
-		for (Arm arm : Arm.values()) {
-			for (String id : arm.ids.values()) {
-				FAMILY_OF.put(id, arm);
-			}
-		}
-	}
-
 	/** (w3) The named finds and boss spoils a leader or master may carry, each with its tale. */
 	static final List<String> NAMED_FINDS = List.of("jaymoskingdoms:ravenmaw", "jaymoskingdoms:hearthsplitter", "jaymoskingdoms:icewake",
 		"jaymoskingdoms:devil_splitter", "jaymoskingdoms:thirst_for_blood", "jaymospowers:warchief_cleaver", "jaymospowers:ogre_kings_maul");
@@ -240,7 +244,7 @@ public final class Arsenal {
 
 	/** The family {@code stack} belongs to, or null if it isn't one of the catalogue's. */
 	public static @Nullable Arm armOf(ItemStack stack) {
-		return stack.isEmpty() ? null : FAMILY_OF.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+		return stack.isEmpty() ? null : Arm.FAMILY_OF.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 	}
 
 	/** The metal of a catalogue weapon (steel by its mark), or null. */
