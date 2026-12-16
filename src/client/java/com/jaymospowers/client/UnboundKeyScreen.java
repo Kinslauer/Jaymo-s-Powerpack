@@ -1,6 +1,7 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.client.ui.FlatButton;
+import com.jaymospowers.client.ui.ScreenMotion;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
@@ -14,6 +15,7 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Asks for a key for something that has none ({@link UnboundKeyAsk}): the next key pressed (or middle or side mouse
  * button) becomes its key, as in Controls. Escape or "Not now" leaves it unbound; "Never ask" stops the question for it.
+ * One opening just after the last one closed takes over from it: it slides in and its edge flashes ({@link ScreenMotion}).
  */
 final class UnboundKeyScreen extends Screen {
 	private static final int W = 240, PAD = 8;
@@ -21,10 +23,25 @@ final class UnboundKeyScreen extends Screen {
 
 	private final KeyMapping mapping;
 	private List<FormattedCharSequence> lines = List.of();
+	/** When the last of these windows closed: one opening soon after takes over from it. */
+	private static long closedAt = Long.MIN_VALUE;
+	private static final long HANDOVER_MS = 4000L;
+	private final ScreenMotion.Slide slide = new ScreenMotion.Slide();
+	private final ScreenMotion.Flash flash = new ScreenMotion.Flash();
 
 	UnboundKeyScreen(KeyMapping mapping) {
 		super(Component.translatable("screen.jaymospowers.unbound_key"));
 		this.mapping = mapping;
+		if (net.minecraft.util.Util.getMillis() - closedAt < HANDOVER_MS) {
+			this.slide.go(1);
+			this.flash.go();
+		}
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		closedAt = net.minecraft.util.Util.getMillis();
 	}
 
 	private int panelH() {
@@ -89,16 +106,19 @@ final class UnboundKeyScreen extends Screen {
 		int y = top();
 		UiStyle.panel(graphics, x, y, W, panelH(), ACCENT);
 		UiStyle.header(graphics, this.font, x, y, W, null, this.title, Component.translatable(this.mapping.getName()), ACCENT, 0);
+		this.slide.begin(graphics, x + 1, y + UiStyle.HEADER - 2, x + W - 1, y + panelH() - 1);
 		int ty = y + UiStyle.HEADER;
 		for (FormattedCharSequence line : this.lines) {
 			graphics.text(this.font, line, x + PAD, ty, UiStyle.TEXT);
 			ty += UiStyle.LINE + 2;
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		this.slide.end(graphics);
+		this.flash.draw(graphics, x, y, W, panelH(), ACCENT);
 		// (whose key it is, Esc, and where to change it later: the hover box over the panel's text)
 		if (UiStyle.over(mouseX, mouseY, x, y, W, ty - y)) {
 			UiStyle.hover(graphics, this.font, Component.translatable(this.mapping.getName()), Component.translatable("screen.jaymospowers.unbound_key.body",
-				Component.translatable(this.mapping.getName()), this.mapping.getCategory().label()), mouseX, mouseY);
+				Component.translatable(this.mapping.getName()), KeyClashScreen.category(this.mapping)), mouseX, mouseY);
 		}
 	}
 }

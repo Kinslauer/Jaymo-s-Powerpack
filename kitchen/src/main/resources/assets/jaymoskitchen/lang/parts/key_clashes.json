@@ -12,5 +12,9 @@
   "screen.jaymoskitchen.key_clash.keep_all": "Keep all",
   "screen.jaymoskitchen.key_clash.later": "Later",
   "screen.jaymoskitchen.key_clash.next": "Next clash",
-  "screen.jaymoskitchen.key_clash.skip_all": "Skip all"
+  "screen.jaymoskitchen.key_clash.skip_all": "Skip all",
+  "screen.jaymoskitchen.key_clash.count": "%s · Clash %s of %s",
+  "screen.jaymoskitchen.key_clash.mark_key": "The \"%s\" key",
+  "message.jaymoskitchen.screen_motion.on": "Screen motion is on: screens slide to their next page or step. /screenmotion off changes them at once.",
+  "message.jaymoskitchen.screen_motion.off": "Screen motion is off: screens change at once. /screenmotion on brings the slides back."
 }

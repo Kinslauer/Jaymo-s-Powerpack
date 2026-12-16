@@ -71,6 +71,12 @@ public final class KeyClashes {
 	private static @Nullable Set<String> keep;
 	private static boolean joined;
 	private static int inWorld, calm;
+	/** Clashes opened in this run (the window's "Clash 2 of 4"), back to 0 once none wait or are open. */
+	private static int opened;
+	/** When a clash window last closed with another waiting: the next one slides in and flashes (Andy, 2026-12-16). */
+	private static long handedOverAt = Long.MIN_VALUE;
+	/** How soon after the last window closed the next one still counts as handed over. */
+	private static final long HANDOVER_MS = 4000L;
 
 	private KeyClashes() {
 	}
@@ -102,6 +108,9 @@ public final class KeyClashes {
 		if (inWorld % EVERY == 0 || !joined) {
 			look(minecraft, player);
 		}
+		if (QUEUE.isEmpty() && !(minecraft.gui.screen() instanceof KeyClashScreen)) {
+			opened = 0;
+		}
 		if (QUEUE.isEmpty() || calm < CALM || minecraft.gui.screen() != null) {
 			return;
 		}
@@ -109,7 +118,10 @@ public final class KeyClashes {
 			String key = QUEUE.poll();
 			List<KeyMapping> sharing = clashing(minecraft, player, key);
 			if (sharing.size() > 1) {
-				minecraft.gui.setScreen(new KeyClashScreen(key, sharing));
+				opened++;
+				boolean handedOver = net.minecraft.util.Util.getMillis() - handedOverAt < HANDOVER_MS;
+				handedOverAt = Long.MIN_VALUE;
+				minecraft.gui.setScreen(new KeyClashScreen(key, sharing, opened, opened + waiting(minecraft, player), handedOver));
 				return;
 			}
 		}
@@ -323,6 +335,13 @@ public final class KeyClashes {
 	/** Skip every clash still waiting (Later, then Skip all); they're offered again next time you join a world. */
 	static void skipAll() {
 		QUEUE.clear();
+	}
+
+	/** A clash window closed: if another waits, it's handed over (it slides in and flashes, so the change shows). */
+	static void closed(Minecraft minecraft) {
+		if (minecraft.player != null && waiting(minecraft, minecraft.player) > 0) {
+			handedOverAt = net.minecraft.util.Util.getMillis();
+		}
 	}
 
 	/** Keep every share among {@code mappings}: never ask about these pairs again. */
