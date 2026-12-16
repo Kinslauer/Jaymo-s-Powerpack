@@ -80,8 +80,9 @@ import org.jspecify.annotations.Nullable;
  * input throws whatever is in your hands elsewhere (Carry, Kitchen's corpses).</li>
  * </ul>
  * Anything bigger than a person wants brawn ({@link #strongEnough}). Any player you could hurt can be taken: they hang limp
- * with no control and mash sneak to break free ({@link #STRUGGLE_PRESSES}). Villagers, pets, bosses and anything you
- * could lift ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
+ * with no control and mash sneak to break free ({@link #STRUGGLE_PRESSES}), and so can any grown villager (Andy,
+ * 2026-12-16: MCA folk, guards, camp folk; not children). Pets, bosses and anything you could lift
+ * ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
  * after you is grabbed bare-handed only, so feeding and the like still work. When it ends a {@link #LOCKED_TICKS} (3 s)
  * window follows in which you can't grab again ({@link #MISS_LOCK} after grabbing air).
  */
@@ -332,11 +333,12 @@ public final class Seize {
 		// any player you could hurt (not one in creative), held limp in their own ragdoll till they struggle free
 		boolean player = foe instanceof Player other && other != holder && !other.isCreative() && !other.isSpectator() && holder.canHarmPlayer(other);
 		if (foe instanceof Player && !player || foe instanceof ArmorStand || !foe.isAlive() || foe.isSpectator() || foe.isPassenger() || foe.isVehicle()
-			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe) && !fighting(holder, foe)
+			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe) && foe.isBaby()
 			|| foe instanceof TamableAnimal pet && pet.isTame() || foe instanceof Mob m && m.isNoAi()
 			|| foe.getType().builtInRegistryHolder().is(com.jaymospowers.core.wounds.BodyPlan.BOSSES)) {
 			return false;
 		}
+		// (Andy 2026-12-16) any grown villager (MCA folk, guards, camp folk), fighting you or not
 		boolean after = foe instanceof Mob mob && mob.getTarget() == holder || Carry.isVillager(foe);
 		boolean bare = holder.getMainHandItem().isEmpty();
 		// a foe, or a beast taken bare-handed (food in hand still feeds it)
@@ -349,24 +351,6 @@ public final class Seize {
 		}
 		long now = holder.level().getGameTime();
 		return now >= LOCKED.getOrDefault(holder.getUUID(), 0L) && inRange(holder, foe);
-	}
-
-	/** How lately a blow between you and a villager still counts as a fight (ticks). */
-	static final int FIGHT_TICKS = 200;
-
-	/**
-	 * (Andy 2026-12-16) Whether villager {@code foe} (an MCA villager, a guard, camp folk) is in a fight with {@code holder}:
-	 * it's after them (its target, or its brain's attack target), or one of them hit the other within {@link #FIGHT_TICKS}.
-	 * Only then can it be grabbed; a peaceful villager stays out of reach.
-	 */
-	static boolean fighting(ServerPlayer holder, LivingEntity foe) {
-		if (foe instanceof Mob mob && mob.getTarget() == holder
-			|| foe.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET).orElse(null) == holder) {
-			return true;
-		}
-		int now = holder.tickCount;
-		return foe.getLastHurtByMob() == holder && foe.tickCount - foe.getLastHurtByMobTimestamp() <= FIGHT_TICKS
-			|| holder.getLastHurtByMob() == foe && now - holder.getLastHurtByMobTimestamp() <= FIGHT_TICKS;
 	}
 
 	/** Anyone can grapple a person's bulk or less; each further man's bulk wants one more brawn (the old takedown's rule). */
