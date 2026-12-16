@@ -4716,3 +4716,8 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - Andy: "you should be able to put items back into corpse inventories". The loot screen takes things now: any pocket takes anything (a player's body: its whole inventory grid), armour goes back on in its own slot and the body is drawn wearing it, anything goes in a mob's hands or a player's body's off hand, and a Kingdoms harness piece goes back in its own place. Shift-click from your inventory puts armour or harness on when its slot is free, the rest in the first pocket (filling a stack of the same first). Only slots that have turned up in a search take things; the Frostborn's fitted pieces and what other mods left on a player's body stay take only. Putting things in plays a pocket or armour sound and never counts as robbing the dead.
 - `CorpseLoot.takes`/`canPlaceItem`, pockets grow to the slot used; `CorpseLootMenu.putOn`, `Taken.mayPlace`; `CorpseEntity.lootGiven`; `CorpseHarness.setFits` (public, for Kingdoms).
 - Built; not played.
+
+## 0.9.29 (2026-12-16): Kingdoms' guards can look a body over for stolen goods (#3510)
+
+- `CorpseEntity.takeWhere(Predicate)`: takes out of a body's pockets what the test likes, with a rummage and a soft pocket sound (nothing while someone has its loot screen open). Jaymo's Kingdoms calls it by reflection when a guard looks a body over for stolen goods.
+- Built; not played.
