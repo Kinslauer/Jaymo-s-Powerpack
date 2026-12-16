@@ -14,6 +14,7 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · codex-nanite-skin · open
 
 
 ## Being built
@@ -32,7 +33,6 @@ kanban-plugin: board
 - [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · for any · blocked
 - [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · for any · blocked
 - [ ] [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · for any · blocked
-- [ ] [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · codex-nanite-skin · blocked
 
 
 ## Done
