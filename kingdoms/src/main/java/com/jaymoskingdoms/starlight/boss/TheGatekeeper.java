@@ -1,0 +1,1033 @@
+package com.jaymoskingdoms.starlight.boss;
+
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.PackAdvancements;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The Gatekeeper, Eternal Starlight's first boss (MIT, LeoMinecraftModding; our own rewrite on 26.3). He waits in a
+ * portal ruin, sitting or leaning on its wall, and talks to whoever comes ({@link GatekeeperTalk}): challenge him, trade
+ * with him once he's let you pass, or send him off. Challenged, he fights that one player with his fifteen moves: sword,
+ * greatsword and hammer swings, a leap and slam, a dash, a long greatsword combo, one and three bow shots, a ring of
+ * fireballs, a blink to a foe far off or when stuck, stepping back, and eating a golden carrot when hurt (struck from
+ * afar while he eats, he drops it). Between moves he parries everything. "Slain" in a fair fight he lets his foe pass,
+ * drops his haul and goes back to his post whole; he only truly dies to what nothing can parry.
+ */
+public class TheGatekeeper extends StarlightBoss {
+	public static final int STEP_BACK = 1, JUMP_START = 2, JUMP_TRANSITION = 3, JUMP_END = 4, SWORD = 5, GREATSWORD = 6, HAMMER = 7,
+		DASH = 8, GREATSWORD_COMBO = 9, BOW = 10, BOW_COMBO = 11, CAST_FIREBALL = 12, TELEPORT = 13, EAT = 14, EAT_FAIL = 15;
+	public static final byte EVENT_TALK = 100, EVENT_BLOCK = 101;
+	/** His answers in the talk screen. */
+	public static final int NOTHING = 0, CHALLENGE = 1, TRADE = 2, LEAVE = 3;
+	/** The weapons he takes up for each move: Powers fills these with Eternal Starlight's glistering arms. */
+	public static final TagKey<Item> SWORD_TAG = tag("starlight/gatekeeper_sword"), GREATSWORD_TAG = tag("starlight/gatekeeper_greatsword"),
+		HAMMER_TAG = tag("starlight/gatekeeper_hammer"), BOW_TAG = tag("starlight/gatekeeper_bow");
+	/** The advancement of passing his trial (or of having slain the dragon), which lets one trade with him. */
+	static final String PERMITTED = "starlight/challenge_gatekeeper";
+	private static final EntityDataAccessor<Integer> STAND = SynchedEntityData.defineId(TheGatekeeper.class, EntityDataSerializers.INT);
+	/** Ticks with no foe before he gives up the fight and goes back to his post. */
+	static final int GIVE_UP = 200;
+	static final int RESTOCK = 12000;
+
+	public final AnimationState sit = new AnimationState(), stand = new AnimationState(), talk = new AnimationState(), block = new AnimationState(),
+		move = new AnimationState();
+	/** The move the client's {@link #move} plays. */
+	public int playing;
+
+	private final Behaviors<TheGatekeeper> behaviors = new Behaviors<>(this, new StepBack(), new JumpStart(), new JumpTransition(), new JumpEnd(),
+		new Melee(SWORD, 41, 80, 2, SWORD_TAG, Items.IRON_SWORD, 0.3, 0.6, 13, 27), new Melee(GREATSWORD, 50, 100, 3, GREATSWORD_TAG, Items.DIAMOND_SWORD,
+			0.6, 0.8, 15, 33), new Hammer(), new Dash(), new GreatswordCombo(), new Bow(), new BowCombo(), new CastFireball(), new Teleport(), new Eat(),
+		new EatFail());
+	private @Nullable UUID foe;
+	private int noTarget, healCount, healInterruptedCount, restock;
+	boolean healInterrupted, healInterruptedIndirect;
+	private @Nullable ServerPlayer talking;
+	private final ArrayDeque<BlockPos> recent = new ArrayDeque<>();
+	private @Nullable Stall stall;
+
+	public TheGatekeeper(EntityType<? extends TheGatekeeper> type, Level level) {
+		super(type, level, BossEvent.BossBarColor.WHITE);
+		this.noCulling = true;
+	}
+
+	private static TagKey<Item> tag(String path) {
+		return TagKey.create(Registries.ITEM, JaymosKingdoms.id(path));
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 175.0).add(Attributes.ARMOR, 15.0).add(Attributes.ATTACK_DAMAGE, 1.0)
+			.add(Attributes.FOLLOW_RANGE, 200.0).add(Attributes.MOVEMENT_SPEED, 0.6).add(Attributes.ARMOR_TOUGHNESS, 5.0)
+			.add(Attributes.KNOCKBACK_RESISTANCE, 0.8);
+	}
+
+	@Override
+	protected Behaviors<TheGatekeeper> behaviors() {
+		return this.behaviors;
+	}
+
+	@Override
+	protected @Nullable Block spawner() {
+		return StarlightBosses.GATEKEEPER_SPAWNER;
+	}
+
+	@Override
+	protected String key() {
+		return "the_gatekeeper";
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(STAND, -1);
+	}
+
+	/** The wall he leans against (null: he sits). */
+	public @Nullable Direction standDirection() {
+		int d = this.entityData.get(STAND);
+		return d < 0 ? null : Direction.from3DDataValue(d);
+	}
+
+	@Override
+	protected void registerGoals() {
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.5, false) {
+			@Override
+			public boolean canUse() {
+				return TheGatekeeper.this.activated() && TheGatekeeper.this.behaviorState() == 0 && super.canUse();
+			}
+
+			@Override
+			protected void checkAndPerformAttack(LivingEntity target) {
+			}
+		});
+		this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
+	}
+
+	/** One of his weapons: the first of its tag, or a plain stand-in while Powers has none. */
+	static ItemStack weapon(TagKey<Item> tag, Item fallback) {
+		for (Holder<Item> h : BuiltInRegistries.ITEM.getTagOrEmpty(tag)) {
+			return new ItemStack(h);
+		}
+		return new ItemStack(fallback);
+	}
+
+	void hold(ItemStack main, ItemStack off) {
+		this.setItemSlot(EquipmentSlot.MAINHAND, main);
+		this.setItemSlot(EquipmentSlot.OFFHAND, off);
+	}
+
+	boolean holdsHammer() {
+		ItemStack main = this.getMainHandItem();
+		return main.is(HAMMER_TAG) || main.is(Items.MACE);
+	}
+
+	@Override
+	public EntityDimensions getDefaultDimensions(Pose pose) {
+		EntityDimensions size = super.getDefaultDimensions(pose);
+		return !this.activated() && this.standDirection() == null ? size.scale(1.0F, 0.7F) : size;
+	}
+
+	@Override
+	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+		super.onSyncedDataUpdated(accessor);
+		if (this.level().isClientSide() && this.behaviorState() != this.playing) {
+			this.playing = this.behaviorState();
+			this.move.stop();
+			if (this.playing != 0) {
+				this.talk.stop();
+				this.block.stop();
+				this.move.start(this.tickCount);
+			}
+		}
+	}
+
+	@Override
+	public void handleEntityEvent(byte event) {
+		if (event == EVENT_TALK) {
+			this.talk.start(this.tickCount);
+		} else if (event == EVENT_BLOCK) {
+			this.block.start(this.tickCount);
+		} else {
+			super.handleEntityEvent(event);
+		}
+	}
+
+	// ---- talking, the challenge and his trades ----
+
+	@Override
+	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+		if (this.activated()) {
+			return InteractionResult.PASS;
+		}
+		if (player instanceof ServerPlayer sp && this.getTarget() == null && this.foe == null && (this.stall == null || this.stall.trading == null)) {
+			if (!permitted(sp) && done(sp, Identifier.withDefaultNamespace("end/kill_dragon"))) {
+				PackAdvancements.awardOwn(sp, PERMITTED, "done");
+			}
+			this.talking = sp;
+			ServerPlayNetworking.send(sp, new GatekeeperTalk.Open(this.getId(), permitted(sp) || done(sp, Identifier.withDefaultNamespace("end/kill_dragon"))));
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	private static boolean done(ServerPlayer player, Identifier id) {
+		AdvancementHolder holder = player.level().getServer().getAdvancements().get(id);
+		return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+	}
+
+	/** Whether he has let this player pass. */
+	public static boolean permitted(ServerPlayer player) {
+		return done(player, JaymosKingdoms.id(PERMITTED));
+	}
+
+	/** A line of his talk was read: he gestures. */
+	void talked() {
+		this.level().broadcastEntityEvent(this, EVENT_TALK);
+	}
+
+	/** What the player chose in his talk screen. */
+	void answered(ServerPlayer player, int choice) {
+		if (this.talking != player || this.activated()) {
+			return;
+		}
+		this.talking = null;
+		if (choice == CHALLENGE) {
+			this.foe = player.getUUID();
+			this.setTarget(player);
+			this.setActivated(true);
+			this.noTarget = 0;
+		} else if (choice == TRADE && permitted(player)) {
+			if (this.stall == null) {
+				this.stall = new Stall(this, offers());
+			}
+			this.stall.trading = player;
+			this.stall.openTradingScreen(player, this.getDisplayName(), 1);
+		} else if (choice == LEAVE && this.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 1.0, this.getZ(), 25, this.getBbWidth(), 0.5, this.getBbWidth(), 0.05);
+			this.discard();
+		}
+	}
+
+	/** His wares, paid in emeralds (Eternal Starlight's silver coins are left out of the pack). */
+	private static MerchantOffers offers() {
+		MerchantOffers offers = new MerchantOffers();
+		Item voidstone = BuiltInRegistries.ITEM.getValue(JaymosKingdoms.id("chiseled_voidstone"));
+		Item orb = BuiltInRegistries.ITEM.getValue(JaymosKingdoms.id("orb_of_prophecy"));
+		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 1), new ItemStack(voidstone, 8), 20, 1, 0.05F));
+		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(orb), 20, 1, 0.05F));
+		return offers;
+	}
+
+	// ---- the fight ----
+
+	@Override
+	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			if (source.getEntity() == this) {
+				return false;
+			}
+			// between moves (or not fighting) he parries everything
+			if (source.getEntity() == null || this.getTarget() == null || this.behaviorState() == 0) {
+				if (this.activated()) {
+					if (this.behaviorState() == 0 && source.getEntity() != null) {
+						level.broadcastEntityEvent(this, EVENT_BLOCK);
+					}
+					if (amount >= 7.0F) {
+						level.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY() + this.getBbHeight() / 2.0, this.getZ(), 8, 0.0, 0.0, 0.0,
+							0.2 + this.getRandom().nextFloat() * 0.2);
+						this.playSound(StarlightBosses.GATEKEEPER_PARRY, 1.0F, this.getVoicePitch());
+					}
+				}
+				return false;
+			}
+		}
+		if (this.behaviorState() == EAT && source.getEntity() != null) {
+			this.healInterrupted = true;
+			this.healInterruptedIndirect = !source.isDirect();
+		}
+		return super.hurtServer(level, source, amount);
+	}
+
+	@Override
+	public void die(DamageSource source) {
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(this.level() instanceof ServerLevel level)) {
+			super.die(source);
+			return;
+		}
+		// beaten in a fair fight: he lets his foe pass, pays out and goes back to his post
+		this.setHealth(this.getMaxHealth());
+		if (this.foe != null && level.getPlayerByUUID(this.foe) instanceof ServerPlayer player) {
+			PackAdvancements.awardOwn(player, PERMITTED, "done");
+			this.fighters.add(player.getUUID());
+		}
+		if (source.getEntity() instanceof ServerPlayer player) {
+			this.fighters.add(player.getUUID());
+		}
+		this.haul(level);
+		this.abort();
+	}
+
+	/** The fight's over: whole again, calm, back at his post. */
+	void abort() {
+		this.setHealth(this.getMaxHealth());
+		this.foe = null;
+		this.setTarget(null);
+		this.setActivated(false);
+		this.healCount = 0;
+		this.healInterruptedCount = 0;
+		this.hold(ItemStack.EMPTY, ItemStack.EMPTY);
+		this.recent.clear();
+		Vec3 home = this.home();
+		if (home.distanceTo(this.position()) > 15.0) {
+			this.teleportTo(home.x, home.y, home.z);
+		}
+	}
+
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return this.activated() && super.canAttack(target);
+	}
+
+	@Override
+	public boolean canBeSeenAsEnemy() {
+		return this.activated() && super.canBeSeenAsEnemy();
+	}
+
+	/** He has stood within a few blocks for the last 32 looks (stuck). */
+	boolean stuck() {
+		if (this.recent.size() < 32) {
+			return false;
+		}
+		double x = 0, y = 0, z = 0;
+		for (BlockPos p : this.recent) {
+			x += p.getX();
+			y += p.getY();
+			z += p.getZ();
+		}
+		Vec3 mean = new Vec3(x / this.recent.size(), y / this.recent.size(), z / this.recent.size());
+		return this.recent.stream().allMatch(p -> p.getBottomCenter().distanceTo(mean) < 5.0);
+	}
+
+	@Override
+	public void aiStep() {
+		super.aiStep();
+		this.refreshDimensions();
+		Direction standing = this.standDirection();
+		if (!this.activated() && standing != null) {
+			// leaning on his wall, facing out
+			this.setYRot(standing.toYRot());
+			this.yBodyRot = standing.toYRot();
+			this.yHeadRot = Mth.rotateIfNecessary(this.yHeadRot, this.yBodyRot, 50.0F);
+		}
+		if (this.level().isClientSide()) {
+			if (this.activated()) {
+				this.sit.stop();
+				this.stand.stop();
+			} else if (standing != null) {
+				this.sit.stop();
+				this.stand.startIfStopped(this.tickCount);
+			} else {
+				this.stand.stop();
+				this.sit.startIfStopped(this.tickCount);
+			}
+			return;
+		}
+		ServerLevel level = (ServerLevel) this.level();
+		if (this.activated()) {
+			ServerPlayer player = this.foe == null ? null : level.getPlayerByUUID(this.foe) instanceof ServerPlayer p ? p : null;
+			if (player != null && player.isAlive() && !player.isSpectator() && !player.isCreative()) {
+				this.setTarget(player);
+				this.noTarget = 0;
+			} else if (++this.noTarget > GIVE_UP || this.foe == null) {
+				this.abort();
+			}
+			if (this.tickCount % 10 == 0) {
+				this.recent.add(this.blockPosition());
+				while (this.recent.size() > 32) {
+					this.recent.removeFirst();
+				}
+			}
+		}
+		if (--this.restock <= 0) {
+			this.restock = RESTOCK;
+			this.stall = null;
+		}
+		if (this.stall != null && this.stall.trading != null && this.stall.trading.distanceTo(this) > 16.0F) {
+			this.stall.trading = null;
+		}
+		if (!this.activated() || this.behaviorState() != 0) {
+			this.getNavigation().stop();
+		}
+		this.entityData.set(STAND, this.activated() ? -1 : this.wall());
+	}
+
+	/** The wall at his back, if he stands against one (its side facing him): else -1, he sits. */
+	private int wall() {
+		int found = -1;
+		Vec3 top = this.position().add(0.0, this.getBbHeight(), 0.0);
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockHitResult hit = this.level().clip(new ClipContext(top, top.add(new Vec3(d.getStepX(), 0, d.getStepZ()).scale(this.getBbWidth() / 2.0 + 0.25)),
+				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+			if (hit.getType() != HitResult.Type.MISS) {
+				found = d.getOpposite().get3DDataValue();
+			}
+		}
+		AABB full = super.getDefaultDimensions(this.getPose()).makeBoundingBox(this.position());
+		return found >= 0 && this.level().noBlockCollision(this, full) ? found : -1;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		if (this.foe != null) {
+			output.putString("foe", this.foe.toString());
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		super.readAdditionalSaveData(input);
+		String foe = input.getStringOr("foe", "");
+		this.foe = foe.isEmpty() ? null : UUID.fromString(foe);
+		if (this.foe == null) {
+			this.setActivated(false);
+		}
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+		return SoundEvents.PLAYER_HURT;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return SoundEvents.PLAYER_DEATH;
+	}
+
+	// ---- his moves (upstream's phases, each by its id) ----
+
+	private abstract static class Move extends Behaviors.Phase<TheGatekeeper> {
+		Move(int id, int priority, int duration, int cooldown) {
+			super(id, priority, duration, cooldown);
+		}
+
+		static void face(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (target != null) {
+				g.lookNow(target.getEyePosition());
+			}
+		}
+
+		static Vec3 away(LivingEntity from, LivingEntity of) {
+			return of.position().subtract(from.position()).normalize();
+		}
+	}
+
+	/** Leaps back from a foe too near, then leaps in, or shoots. */
+	private static final class StepBack extends Move {
+		StepBack() {
+			super(STEP_BACK, 1, 17, 200);
+			this.forced();
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reaches(5);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (target != null) {
+				Vec3 delta = g.position().subtract(target.position());
+				g.shove(new Vec3(delta.x, 0.0, delta.z).normalize().add(0.0, delta.normalize().y, 0.0).normalize().scale(1.8));
+			}
+			g.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.reaches(8) ? JUMP_START : g.reaches(18) ? BOW : BOW_COMBO;
+		}
+	}
+
+	private static final class JumpStart extends Move {
+		JumpStart() {
+			super(JUMP_START, 1, 40, 0);
+			this.forced();
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return false;
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(g.getRandom().nextBoolean() ? weapon(GREATSWORD_TAG, Items.DIAMOND_SWORD) : weapon(HAMMER_TAG, Items.MACE), ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			if (g.behaviorTicks() == 15) {
+				g.shove(new Vec3(0.0, 1.5, 0.0));
+			}
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return JUMP_TRANSITION;
+		}
+	}
+
+	private static final class JumpTransition extends Move {
+		JumpTransition() {
+			super(JUMP_TRANSITION, 1, 200, 0);
+			this.forced();
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return false;
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (target != null) {
+				g.shove(away(g, target).scale(1.5));
+			}
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			g.shove(new Vec3(0.0, -0.5, 0.0));
+		}
+
+		@Override
+		public boolean canContinue(TheGatekeeper g) {
+			return g.level().clip(new ClipContext(g.position().add(0.0, g.getBbHeight(), 0.0), g.position().subtract(0.0, 0.5, 0.0), ClipContext.Block.COLLIDER,
+				ClipContext.Fluid.ANY, g)).getType() == HitResult.Type.MISS;
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return JUMP_END;
+		}
+	}
+
+	/** He lands: a slam round him, wider with the hammer. */
+	private static final class JumpEnd extends Move {
+		JumpEnd() {
+			super(JUMP_END, 1, 22, 0);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return false;
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			if (g.behaviorTicks() == 2 && g.level() instanceof ServerLevel level) {
+				boolean hammer = g.holdsHammer();
+				g.playSound(SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.0F, 1.0F);
+				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(g.getOnPos())), g.getX(), g.getY(), g.getZ(),
+					hammer ? 150 : 80, hammer ? 1.5 : 0.5, 0.5, hammer ? 1.5 : 0.5, 0.15);
+				level.sendParticles(ParticleTypes.EXPLOSION, g.getX(), g.getY() + 0.2, g.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+				g.strike(level, hammer ? 3 : 2, true, 180.0F, e -> StarlightBoss.shove(e, away(g, e).multiply(1.25, 0.5, 1.25)));
+			}
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.reaches(5) ? STEP_BACK : -1;
+		}
+	}
+
+	/** A swing (or two) with sword or greatsword, lunging after his foe. */
+	private static final class Melee extends Move {
+		private final int reach;
+		private final TagKey<Item> weapon;
+		private final Item fallback;
+		private final double knock, lunge;
+		private final int[] hits;
+
+		Melee(int id, int duration, int cooldown, int reach, TagKey<Item> weapon, Item fallback, double knock, double lunge, int... hits) {
+			super(id, 1, duration, cooldown);
+			this.reach = reach;
+			this.weapon = weapon;
+			this.fallback = fallback;
+			this.knock = knock;
+			this.lunge = lunge;
+			this.hits = hits;
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reaches(this.reach);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(this.weapon, this.fallback), ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			int t = g.behaviorTicks();
+			for (int hit : this.hits) {
+				if (t == hit && target != null && g.level() instanceof ServerLevel level) {
+					g.strike(level, this.reach, true, 60.0F, e -> StarlightBoss.shove(e, away(g, e).multiply(this.knock, this.knock * 0.66, this.knock)));
+					g.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
+					g.shove(away(g, target).scale(this.lunge));
+				}
+			}
+		}
+	}
+
+	private static final class Hammer extends Move {
+		Hammer() {
+			super(HAMMER, 1, 35, 100);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reaches(2);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(HAMMER_TAG, Items.MACE), ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			if (g.behaviorTicks() == 18 && g.level() instanceof ServerLevel level) {
+				g.strike(level, 2, true, 60.0F, e -> StarlightBoss.shove(e, away(g, e).multiply(0.6, 0.5, 0.6)));
+				g.playSound(SoundEvents.MACE_SMASH_GROUND, 1.0F, 1.0F);
+			}
+		}
+	}
+
+	/** A dash past his foe, cutting all it meets once. */
+	private static final class Dash extends Move {
+		private final List<LivingEntity> hit = new ArrayList<>();
+		private float yaw;
+
+		Dash() {
+			super(DASH, 2, 40, 150);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reachesXZ(9) && !g.reachesXZ(5);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(SWORD_TAG, Items.IRON_SWORD), ItemStack.EMPTY);
+			this.hit.clear();
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			int t = g.behaviorTicks();
+			if (target == null) {
+				return;
+			}
+			if (t < 16) {
+				g.lookNow(target.getEyePosition());
+				this.yaw = g.yBodyRot;
+			} else {
+				float r = (this.yaw + 90.0F) * Mth.DEG_TO_RAD;
+				g.lookNow(new Vec3(g.getX() + Mth.cos(r), target.getEyeY(), g.getZ() + Mth.sin(r)));
+			}
+			if (t == 16) {
+				g.shove(away(g, target).scale(3.2));
+			}
+			if (t >= 16 && t <= 35 && g.level() instanceof ServerLevel level) {
+				for (LivingEntity e : g.strikeable(1.5, true, 180.0F)) {
+					if (!this.hit.contains(e) && g.doHurtTarget(level, e)) {
+						StarlightBoss.shove(e, away(g, e).multiply(0.2, 0.1, 0.2));
+						this.hit.add(e);
+					}
+				}
+			}
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.reaches(5) ? STEP_BACK : -1;
+		}
+	}
+
+	private static final class GreatswordCombo extends Move {
+		GreatswordCombo() {
+			super(GREATSWORD_COMBO, 1, 105, 150);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reaches(3);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(GREATSWORD_TAG, Items.DIAMOND_SWORD), ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			int t = g.behaviorTicks();
+			LivingEntity target = g.getTarget();
+			if ((t == 22 || t == 41 || t == 62 || t == 81) && target != null && g.level() instanceof ServerLevel level) {
+				g.strike(level, 3, true, 60.0F, e -> StarlightBoss.shove(e, away(g, e).multiply(0.5, 0.3, 0.5)));
+				g.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
+				g.shove(away(g, target).scale(0.6));
+			}
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.reaches(5) ? STEP_BACK : -1;
+		}
+	}
+
+	/** Shoots an arrow at his foe. */
+	static void shoot(TheGatekeeper g, LivingEntity target, float velocity, float inaccuracy) {
+		ItemStack bow = g.getMainHandItem();
+		ItemStack ammo = g.getProjectile(bow);
+		if (ammo.isEmpty()) {
+			ammo = new ItemStack(Items.ARROW);
+		}
+		AbstractArrow arrow = ProjectileUtil.getMobArrow(g, ammo, 1.0F, bow);
+		arrow.setBaseDamage(2.75);
+		double x = target.getX() - g.getX();
+		double y = target.getY(1.0 / 3.0) - arrow.getY();
+		double z = target.getZ() - g.getZ();
+		arrow.shoot(x, y + Math.sqrt(x * x + z * z) * 0.2, z, velocity, inaccuracy);
+		g.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (g.getRandom().nextFloat() * 0.4F + 0.8F));
+		g.level().addFreshEntity(arrow);
+	}
+
+	private static final class Bow extends Move {
+		Bow() {
+			super(BOW, 1, 47, 150);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && !g.reaches(6) && g.reaches(25);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(BOW_TAG, Items.BOW), ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (target != null) {
+				face(g);
+				if (g.behaviorTicks() == 26) {
+					shoot(g, target, 1.8F, 0.5F);
+					g.shove(away(target, g).scale(0.5));
+				}
+			}
+		}
+	}
+
+	private static final class BowCombo extends Move {
+		BowCombo() {
+			super(BOW_COMBO, 1, 76, 150);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && !g.reaches(18) && g.reaches(35);
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.hold(weapon(BOW_TAG, Items.BOW), ItemStack.EMPTY);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			int t = g.behaviorTicks();
+			if (target != null) {
+				face(g);
+				if (t == 20 || t == 38 || t == 55) {
+					shoot(g, target, 2.0F, 0.1F);
+				}
+			}
+		}
+	}
+
+	/** Six fireballs in a ring round him, loosed at his foe. */
+	private static final class CastFireball extends Move {
+		CastFireball() {
+			super(CAST_FIREBALL, 1, 37, 200);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.reaches(100) && !g.reaches(20);
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			face(g);
+			if (g.behaviorTicks() == 12) {
+				for (int i = 0; i < 6; i++) {
+					g.level().addFreshEntity(GatekeeperFireball.ringed(g.level(), g, i * 60.0F));
+				}
+				g.playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 1.0F);
+			}
+		}
+	}
+
+	/** A blink to a foe far off, or when he's stuck. */
+	private static final class Teleport extends Move {
+		Teleport() {
+			super(TELEPORT, 1, 37, 120);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.getTarget() != null && (g.stuck() || !g.reaches(40));
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (g.behaviorTicks() == 17 && target != null && g.level() instanceof ServerLevel level) {
+				level.sendParticles(ParticleTypes.REVERSE_PORTAL, g.getX(), g.getY() + 1.0, g.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
+				if (!g.randomTeleport(target.getX(), target.getY(), target.getZ(), false, state -> false)) {
+					g.teleportTo(target.getX(), target.getY(), target.getZ());
+				}
+				g.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
+				level.sendParticles(ParticleTypes.REVERSE_PORTAL, g.getX(), g.getY() + 1.0, g.getZ(), 30, 0.4, 0.8, 0.4, 0.05);
+			}
+		}
+	}
+
+	/** Hurt and far from his foe, he eats a golden carrot; struck from afar while eating, he drops it. */
+	private static final class Eat extends Move {
+		Eat() {
+			super(EAT, 1, 55, 400);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return rested && g.getTarget() != null && !g.reaches(10) && g.getHealth() < g.getMaxHealth() * 0.4F && g.healCount < 8
+				&& g.healInterruptedCount < 4;
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.GOLDEN_CARROT));
+			g.healInterrupted = false;
+			g.healInterruptedIndirect = false;
+			g.healCount++;
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			LivingEntity target = g.getTarget();
+			if (target != null) {
+				face(g);
+				g.shove(away(target, g).scale(0.05));
+			}
+			if (g.behaviorTicks() % 4 == 0) {
+				g.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F, 1.0F);
+			}
+		}
+
+		@Override
+		public boolean canContinue(TheGatekeeper g) {
+			return !g.healInterrupted;
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			boolean failed = g.healInterrupted && g.healInterruptedIndirect;
+			if (!failed) {
+				g.heal(g.healInterrupted ? g.getMaxHealth() / 20.0F : g.getMaxHealth() / 10.0F);
+				g.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+			}
+			return failed ? EAT_FAIL : g.reaches(3) ? GREATSWORD : g.reaches(18) ? BOW : BOW_COMBO;
+		}
+	}
+
+	private static final class EatFail extends Move {
+		EatFail() {
+			super(EAT_FAIL, 1, 22, 0);
+		}
+
+		@Override
+		public boolean canStart(TheGatekeeper g, boolean rested) {
+			return false;
+		}
+
+		@Override
+		public void onStart(TheGatekeeper g) {
+			g.healInterruptedCount++;
+		}
+
+		@Override
+		public void tick(TheGatekeeper g) {
+			if (g.behaviorTicks() == 2) {
+				BehaviorUtils.throwItem(g, g.getOffhandItem().copy(), g.getEyePosition().add(g.getRandom().nextDouble() - 0.5, g.getRandom().nextDouble(),
+					g.getRandom().nextDouble() - 0.5));
+				g.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+			}
+		}
+
+		@Override
+		public int next(TheGatekeeper g, Behaviors<TheGatekeeper> b) {
+			return g.reaches(3) ? GREATSWORD : g.reaches(18) ? BOW : BOW_COMBO;
+		}
+	}
+
+	/** His trading stall: trades only with one he has let pass, while near. */
+	private static final class Stall implements Merchant {
+		private final TheGatekeeper keeper;
+		private final MerchantOffers offers;
+		private @Nullable Player trading;
+
+		Stall(TheGatekeeper keeper, MerchantOffers offers) {
+			this.keeper = keeper;
+			this.offers = offers;
+		}
+
+		@Override
+		public void setTradingPlayer(@Nullable Player player) {
+			this.trading = player;
+		}
+
+		@Override
+		public @Nullable Player getTradingPlayer() {
+			return this.trading;
+		}
+
+		@Override
+		public MerchantOffers getOffers() {
+			return this.offers;
+		}
+
+		@Override
+		public void overrideOffers(MerchantOffers offers) {
+		}
+
+		@Override
+		public void notifyTrade(MerchantOffer offer) {
+			offer.increaseUses();
+		}
+
+		@Override
+		public void notifyTradeUpdated(ItemStack stack) {
+		}
+
+		@Override
+		public int getVillagerXp() {
+			return 0;
+		}
+
+		@Override
+		public void overrideXp(int xp) {
+		}
+
+		@Override
+		public boolean showProgressBar() {
+			return false;
+		}
+
+		@Override
+		public SoundEvent getNotifyTradeSound() {
+			return SoundEvents.VILLAGER_YES;
+		}
+
+		@Override
+		public boolean isClientSide() {
+			return false;
+		}
+
+		@Override
+		public boolean stillValid(Player player) {
+			return this.keeper.isAlive() && !this.keeper.activated() && this.trading == player && player.distanceTo(this.keeper) <= 16.0F;
+		}
+	}
+}

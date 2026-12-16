@@ -8377,5 +8377,11 @@
 		"sounds": [
 			"jaymoskingdoms:bomd/brimstone"
 		]
+	},
+	"the_gatekeeper_parry": {
+		"subtitle": "subtitles.jaymoskingdoms.the_gatekeeper_parry",
+		"sounds": [
+			"jaymoskingdoms:starlight/the_gatekeeper_parry"
+		]
 	}
 }
