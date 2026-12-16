@@ -393,13 +393,55 @@ public final class ToolStats {
 		applyLook(stack, type, materials, broken);
 	}
 
-	/** Its model (by material, and broken or not) and its name. */
+	/** Its model (by material, broken or not, and a crude one's lashing) and its name. */
 	private static void applyLook(ItemStack stack, ToolType type, List<TinkerMaterial> materials, boolean broken) {
-		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(broken),
-			materials.stream().map(m -> m.id).toList(), List.of()));
+		List<String> look = new ArrayList<>(materials.stream().map(m -> m.id).toList());
+		if (lashed(type, materials)) {
+			look.add(lashing(stack));
+		}
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(broken), look, List.of()));
 		String name = "item.jaymospowers." + type.itemId() + (type.style == ToolType.Style.ARMOR && travelers(materials) ? ".travelers" : "");
 		stack.set(DataComponents.ITEM_NAME, Component.translatable("jaymospowers.tinkering.named", materials.getFirst().displayName(),
 			Component.translatable(name)));
+	}
+
+	/** What a crude tool's lashing may be drawn in (tools/gen_crude_lashing.py draws these three). */
+	private static final List<String> LASHINGS = List.of("string", "vine", "leather");
+
+	/**
+	 * Whether {@code type} made of {@code materials} shows a drawn lashing where its head meets its handle: the mattock,
+	 * sword and javelin have no binding part, so a crude one (a stone, flint or wooden head) gets the wrap the pickaxe
+	 * and hand axe show (Andy, 2026-12-16: stone tools are "the tinkers tools with the visible binding").
+	 */
+	public static boolean lashed(ToolType type, List<TinkerMaterial> materials) {
+		if (type != ToolType.MATTOCK && type != ToolType.SWORD && type != ToolType.JAVELIN || materials.isEmpty()) {
+			return false;
+		}
+		String head = materials.getFirst().id;
+		return head.startsWith("rock_") || head.startsWith("wood") || head.equals(TinkerMaterial.FLINT.id);
+	}
+
+	/** What {@code stack} is lashed with: its own ({@link #lash}), else string. */
+	public static String lashing(ItemStack stack) {
+		String own = Tinkering.TOOL_LASHING == null ? null : stack.get(Tinkering.TOOL_LASHING);
+		return own != null && LASHINGS.contains(own) ? own : "string";
+	}
+
+	/**
+	 * Lashes {@code stack} with {@code binder} (a binding material's id: string, vine or leather; anything else is drawn
+	 * as string) and redraws it. Whoever makes a crude tool binds it with what they bind with ({@link CrudeTools#BINDERS}).
+	 */
+	public static void lash(ItemStack stack, String binder) {
+		if (Tinkering.TOOL_LASHING == null || !(stack.getItem() instanceof TinkerTool tool)) {
+			return;
+		}
+		stack.set(Tinkering.TOOL_LASHING, binder);
+		CustomModelData old = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+		boolean broken = old != null && !old.flags().isEmpty() && old.flags().getFirst();
+		List<TinkerMaterial> materials = materials(stack);
+		if (lashed(tool.type(), materials)) {
+			applyLook(stack, tool.type(), materials, broken);
+		}
 	}
 
 	/** The slot each armour piece goes in, by {@link ToolType#piece}. */

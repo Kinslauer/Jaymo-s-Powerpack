@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " # ",
+    "###",
+    "#X#"
+  ],
+  "key": {
+    "#": "minecraft:iron_block",
+    "X": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "jaymospowers:heap_of_raw_iron",
+    "count": 1
+  }
+}

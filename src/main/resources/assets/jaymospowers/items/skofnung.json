@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "jaymospowers:souls_sharpened",
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "jaymospowers:item/skofnung_alt"
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "jaymospowers:item/skofnung"
+    }
+  }
+}

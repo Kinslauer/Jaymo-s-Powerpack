@@ -1,0 +1,21 @@
+{
+  "advancements.jaymoskingdoms.starlight.challenge_gatekeeper.description": "Pass the gatekeeper's trial",
+  "advancements.jaymoskingdoms.starlight.challenge_gatekeeper.title": "Duke it out!",
+  "block.jaymoskingdoms.the_gatekeeper_spawner": "The Gatekeeper Spawner",
+  "entity.jaymoskingdoms.gatekeeper_fireball": "Gatekeeper Fireball",
+  "entity.jaymoskingdoms.the_gatekeeper": "The Gatekeeper",
+  "gui.jaymoskingdoms.gatekeeper.challenge": "Challenge",
+  "gui.jaymoskingdoms.gatekeeper.challenge_confirm": "I respect your bravery! However, this challenge is not to be taken lightly. Are you... truly prepared to face me now?",
+  "gui.jaymoskingdoms.gatekeeper.confirm": "Yes",
+  "gui.jaymoskingdoms.gatekeeper.deny_trade": "To trade with me, you must first prove your worth in battle.",
+  "gui.jaymoskingdoms.gatekeeper.do_not": "No",
+  "gui.jaymoskingdoms.gatekeeper.farewell": "Farewell then. May your journey be safe.",
+  "gui.jaymoskingdoms.gatekeeper.intro": "Greetings, adventurer! How may I assist you?",
+  "gui.jaymoskingdoms.gatekeeper.leave": "Leave this place",
+  "gui.jaymoskingdoms.gatekeeper.leave_confirm": "I have guarded this place for ages, and perhaps I deserve a break. However, if I leave, you will no longer be able to challenge me or trade with me. Are you... sure this is what you wish?",
+  "gui.jaymoskingdoms.gatekeeper.nothing": "Never mind",
+  "gui.jaymoskingdoms.gatekeeper.rematch": "Having bested either myself or the Ender Dragon, your strength is unquestionable. If you'd like to face me again, I am ready for the challenge.",
+  "gui.jaymoskingdoms.gatekeeper.trade": "Trade",
+  "item.jaymoskingdoms.the_gatekeeper_spawn_egg": "The Gatekeeper Spawn Egg",
+  "subtitles.jaymoskingdoms.the_gatekeeper_parry": "The Gatekeeper parries"
+}

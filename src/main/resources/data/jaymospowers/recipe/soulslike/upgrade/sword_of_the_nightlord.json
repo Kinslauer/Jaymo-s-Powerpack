@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "jaymospowers:sword_of_the_nightlord",
+  "addition": "jaymospowers:starforge_shard",
+  "result": {
+    "id": "jaymospowers:sword_of_the_nightlord"
+  }
+}

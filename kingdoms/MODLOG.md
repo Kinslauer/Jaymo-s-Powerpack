@@ -25880,3 +25880,34 @@ Kingdoms built and both tales passed validation. No in-game test.
 - **Leaving** the arena, the Nether or the game calls the fight off, with no harm done; the trials wait.
 - **The stair**: going down it again after a win, the dark carries you from its foot to the door of your next trial, so the chain is never walked twice.
 - Built; not played.
+
+## 0.21.19 (2026-12-16): Kingdoms: more skills on the skill bar (#3517)
+
+More of your keys can go on the RPG skill bar, so you can free up keys.
+
+- On the Skill Bar page you'll find your class ability (J), your second class's ability, your heritage ability, and with Jaymo's Powers every power move you've unlocked (R, G, V, B, Z, C, X), the Takedowns window and each saved stance. They start hidden; press Show on the ones you want, and order them as usual.
+- A skill like this on the bar works as its own key: held while you hold the bar key, so a tap, a hold, a charge and Sneak combos work as on the key itself. Its own key keeps working too.
+- The power moves only show once unlocked, as the ] Powers ring shows them.
+
+Classes: FormSkills (key_ spells and barKeys), BarLoadout (addedOnly, hides: hidden till added), PowersCompat.barKeys, SkillBar (offered, bar, keyAt), BarKeyDrive (new), FormsClient. Fifteen new spells key_*.json with icons and names.
+
+Built in CI; not played.
+
+## 0.21.20 (2026-12-16): Soulslike bosses drop their spoils; moonstone and verglas ores drop their metal (#3519)
+
+- The Soulslike bosses (Decaying King, Old Champion, Frenzied Shade, Returning Knight, Day Stalker, Night Prowler, Monarch of Chaos) now have loot tables that drop what Powers puts in their `boss_drops` tags, and Remnants and Withered Demons what their `mob_drops` tags hold (a chance of one, more with Looting, when a player kills them).
+- Moonstone and verglas ores drop Powers' moonstone and verglas (Fortune adds more; Silk Touch keeps the ore) and give 4 to 8 experience.
+- The Frenzied Shade's copies drop nothing.
+- Classes: `soulslike/Souls`, `soulslike/FrenziedShade`; `kingdoms/tools/gen_soulslike.py`.
+- Built; not played.
+
+## 0.21.21 (2026-12-16): Moonlight blades for Powers' moonlight swords (#3520)
+
+- A small moonlight blade (the Moonlight Spark, with its own sound) for Powers' moonlight swords, and `soulslike/SoulsShots`, the door through which Powers looses the bosses' moonlight blades from a player.
+- Built; not played.
+
+## 0.21.22 (2026-12-16): key clash window - Kingdoms says which of its keys work for you (#3459)
+
+- **Key clash window** (Jaymo's Powers): Kingdoms tells it which of its keys work for you now, so it only asks about a real clash. Class keys with a class, night dash and pound with a night gift, werewolf shift for a werewolf, frost prison with a heritage, ash rot for the Ash Whisperer's follower, dragon keys riding one, trick and free rein on a horse. Plan layers, medallion marks, thrall wake and captive strike never count. Lean (Sneak with Q or E) is a planned share with drop and inventory.
+- `KeyLive`.
+- Built in CI; not played.

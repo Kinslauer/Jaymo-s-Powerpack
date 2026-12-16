@@ -1,0 +1,28 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "jaymoskingdoms:lost_soul"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "YYY",
+    "XSX",
+    " # "
+  ],
+  "key": {
+    "#": "jaymospowers:soul_ingot",
+    "S": "#jaymospowers:sovereign_souls",
+    "X": "jaymoskingdoms:lost_soul",
+    "Y": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "jaymospowers:nightfall",
+    "count": 1
+  }
+}

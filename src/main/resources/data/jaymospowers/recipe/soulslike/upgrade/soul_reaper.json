@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "jaymospowers:soul_reaper",
+  "addition": "jaymospowers:starforge_shard",
+  "result": {
+    "id": "jaymospowers:soul_reaper"
+  }
+}

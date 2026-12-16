@@ -8738,6 +8738,12 @@
 			}
 		]
 	},
+	"the_gatekeeper_parry": {
+		"subtitle": "subtitles.jaymoskingdoms.the_gatekeeper_parry",
+		"sounds": [
+			"jaymoskingdoms:starlight/the_gatekeeper_parry"
+		]
+	},
 	"moonlight_small": {
 		"subtitle": "subtitles.jaymoskingdoms.moonlight_small",
 		"sounds": [

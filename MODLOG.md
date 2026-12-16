@@ -15804,3 +15804,59 @@ Built; not played.
 - Only keys that work for you now count: your power's keys once they answer, another power's never, suits and riding keys only while worn or riding, situational keys (leave limbo, skip cutscene, pod autopilot, gun laser, swallowed) never. Planned shares never ask: F guard with swap hands and Combo Clash, dodge with Combo Clash's dash, JEI keys. Other mods vouch for their keys through the object share `jaymospowers:key_live` / `jaymospowers:key_planned`.
 - `KeyClashes`, `KeyClashScreen`; keep-both pairs in `config/jaymospowers-key-clashes-keep.txt`.
 - Built in CI; not played.
+
+## 0.35.10 (2026-12-16): Powers: Takedowns window (#3516)
+
+Stealth kills and non-lethal takedowns get their own window, so they no longer need a key of their own.
+
+- When someone you can take down is in reach, the ] wheel's Utility ring shows a Takedowns slice, and the hint line under the crosshair shows "Takedowns (Lethal / Non-lethal)" in red and blue with the ] key.
+- Picking it opens a small window under the crosshair. Turn your view left for Lethal (red) or right for Non-lethal (blue). After a pick from the wheel, a quick tap of ] repeats the same side.
+- The window also has its own key, "Takedowns window", which starts unbound.
+- Lethal: the stealth kill with what's in your hand (Tools of the Trade weapons use their own move, bare hands use Silent Snap), or the execution on someone downed.
+- Non-lethal: Quiet Word's choke hold if you have the perk. Otherwise a new choke-out that everyone has: from behind (or over a sleeper) you choke them until they go out cold, with the sleep Zs, like a non-lethal blunt hit. On someone downed it leaves them out cold instead of dead. Choke-outs work on mobs, not on other players and not on bosses.
+- Chrono and Web takedowns show in the Non-lethal half when your power has one, up to 24 blocks away, and they stay on their own keys too.
+- Shift + held attack still works as before.
+
+Classes: Finishers (KO_CHOKE and KO_SMOTHER kinds, the Takedown payload, lethalTakedown, quietTakedown, knockoutable), Knockout.chokedOut, Takedowns.powerTakedown, TakedownsClient (new), ActionWheelScreen (TAKEDOWNS slot), ContextHints (the red and blue line), FinisherPose and VictimPose (the choke-out poses).
+
+Built in CI; not played.
+
+## 0.35.11 (2026-12-16): Powers: power keys, Takedowns window and stances for the skill bar (#3518)
+
+Powers now offers its keys to Jaymo's Kingdoms' skill bar, so they can go on the bar beside spells and forms.
+
+- Every power move you've unlocked (R, G, V, B, Z, C and X, as the ] Powers ring shows them), the Takedowns window, and each saved stance can be put on the skill bar from the Skill Bar page. They start hidden there; you add the ones you want.
+- A power move on the bar works as its own key does: a tap, a hold, a charge and Sneak combos all work. The move's own key keeps working too.
+- The Takedowns window on the bar opens the window (or closes it). A stance on the bar puts that stance on.
+
+Needs the Kingdoms side ("Kingdoms: more skills on the skill bar") to show them, and the Takedowns window PR for the window entry.
+
+Classes: BarKeys (new, the list Kingdoms reads), BarKeysClient (new, works the keys), ReadyMove.bar, StanceWheelScreen.wear, ActionWheelScreen.keyLines (now package-wide).
+
+Built in CI; not played.
+
+## 0.35.12 (2026-12-16): Soulslike materials - Sovereign Souls, moonstone tools, Moonstone Compass, Blood Vial (#3519)
+
+- **Materials** from Marium's Soulslike Weaponry, in their own creative tab (Soulslike Arms): the eight Sovereign Souls (the bosses' souls; the purple one drops where the Ender Dragon dies), Moonstone, Verglas and the Verglas Block, Soul Ingot, Demon Heart (eaten: Strength and Nausea), Molten Demon Heart, Demonite Chunk, Crimson Ingot, Withered Demon Heart (smelts into a netherite ingot), Heartstone, Essence of Eventide, Essence of Luminescence, Starforge Shard, Iron Skull, Infused Quicksilver Bullet, Glass Vial, Blood Vial (heals 2.5 hearts, gives the vial back) and the Recipe Page. Their lore lines show on the tooltip.
+- **Moonstone tools**: pickaxe, axe, shovel and hoe (diamond-tier, 1721 uses, repaired with moonstone or verglas).
+- **Moonstone Compass**: use it to point at the nearest Champion's Graves (in the Nether, the Decaying Kingdom); it says how far.
+- **Kingdoms' bosses drop them** (with Kingdoms): each boss its Sovereign Soul, the Fallen Icon moonstone and an Essence of Luminescence, the Returning Knight a Heartstone and a Soul Ingot, the Decaying King a Withered Demon Heart, the Monarch of Chaos a netherite upgrade template and the Recipe Page, the Frenzied Shade an Essence of Eventide; Remnants and Rime Giants drop soul ingots, Withered Demons demon hearts. An Essence of Eventide summons the Fallen Icon at the Old Moon Altar; a Demonite Chunk or Withered Demon Heart the Decaying King at the pedestal.
+- **Recipes**: soul ingots (lost souls and iron), moonstone tools and compass, Starforge Shard, Iron Skull, Glass Vials, moonstone and verglas blocks, and (with Kingdoms) the Old Moon Altar, Crimson Obsidian and lost souls smelted from soul sand.
+- Classes: `soulslike/Soulslike`, `SoulsLore`, `MoonstoneCompass`, `BloodVial`; files from `tools/gen_soulslike_powers.py` (CC0, licence in `licenses/soulslike-weaponry/`).
+- Built; not played.
+
+## 0.35.13 (2026-12-16): Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (#3520)
+
+- **Bluemoon Shortsword** (moonstone): each swing looses a small blade of moonlight (4 mana, every 6 seconds). **Lunar Shortsword** (a Bluemoon Shortsword and a Sovereign Soul at the smithing table): the same, every 13 ticks, for 3 mana.
+- **Bluemoon Greatsword** (moonstone): strikes gather essence; once it holds 8 its blade brightens, and holding a swing and letting go looses a great blade of moonlight (8 mana), spending the essence. **Lunar Greatsword** (Bluemoon Greatsword and a Sovereign Soul; the Fallen Icon drops one): the great blade with no essence needed (10 mana). **Pure Moonlight Greatsword** (a Lunar sword and an Essence of Luminescence): three great blades (20 mana).
+- Every blade costs Kingdoms mana like a spell; with too little (or without Kingdoms) none flies, and the sword still cuts. Better Combat swings: sword combo for the shortswords, claymore for the greatswords.
+- Classes: `soulslike/SoulsArms`, `MoonlightSword`, `Essence`, `SoulsMagic`; mixins `SoulsSwingMixin`, `SoulsPunchMixin`.
+- Built; not played.
+
+## 0.35.14 (2026-12-16): Crude mattocks, swords and javelins show their lashing (#3532)
+
+- A stone, flint or wooden mattock, sword or javelin now shows a lashing where its head meets its handle (the sword's
+  over its guard), drawn like the pickaxe's binding: string, vine or leather.
+- Whoever made it decides what it's bound with: goblins' tools are lashed with vine, barbarians' and orcs' with leather,
+  everyone else's (and one you make at the Tool Station) with string.
+- Metal and bone ones look as they did.

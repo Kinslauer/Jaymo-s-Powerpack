@@ -1,0 +1,6 @@
+{
+  "parent": "jaymospowers:item/hallowed_moon_sword",
+  "textures": {
+    "layer0": "jaymospowers:item/soulslike/holy_moonlight_sword_charged"
+  }
+}

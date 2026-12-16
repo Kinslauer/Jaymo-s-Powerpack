@@ -4743,3 +4743,9 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
   a wooden head as a wooden hoe, any other as a stone one.
 - Class: horse/CartEntity.
 - Built; not played.
+
+## 0.9.33 (2026-12-16): key clash window - rebind or unbind keys that clash (Vanilla+) (#3460)
+
+- **Key clash window** (Vanilla+ only; Reason uses Powers' own): at a calm moment, a window names a key that does more than one thing for you and each thing on it, with Rebind and Unbind on each row, Keep both and Later. Offered once a session after joining a world, then when something new starts working on a key. Every bound key counts except JEI's and the planned shares (F guard with swap hands and Combo Clash, dodge with Combo Clash's dash).
+- `pw.client.KeyClashes`, `pw.client.KeyClashScreen`, started from `KitchenFreerunClient`; keep-both pairs in `config/jaymoskitchen-key-clashes-keep.txt`.
+- Built in CI; not played.
