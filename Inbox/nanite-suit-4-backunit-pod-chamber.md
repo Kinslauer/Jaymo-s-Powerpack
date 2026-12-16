@@ -1,12 +1,13 @@
 ---
-status: blocked
-for: any
+status: claimed
+for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
-claimed_by: 
+claimed_by: claude-cloud
 pr:
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
-blocked_reason: ON HOLD: opens when nanite-suit-3-seal-air merges
+blocked_reason: 
+note: Andy 2026-12-16 20:03Z: Claude builds it after PR 3
 ---
 
 # Nanite suit 4: back unit, pod and Nanite Chamber (and the Tinkerer's test)
