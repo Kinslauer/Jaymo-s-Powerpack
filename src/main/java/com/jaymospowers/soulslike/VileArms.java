@@ -98,7 +98,7 @@ public final class VileArms {
 			e -> e != player && e.isAlive() && !e.isAlliedTo(player))) {
 			victim.setInvulnerableTime(0);
 			if (victim.hurtServer(level, level.damageSources().playerAttack(player), 5.0F + lvl)) {
-				victim.knockback(0.25, player.getX() - victim.getX(), player.getZ() - victim.getZ());
+				KnightArms.shove(victim, player, 0.25);
 				Bleeding.openStruck(victim, BodyPart.BODY, false);
 			}
 		}
