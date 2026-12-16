@@ -1,5 +1,7 @@
-# ] goes straight to a prompted wheel option (Takedowns)
-- **Prompted ]**: while the "]: Takedowns" hint is up (the Takedowns window's own key unbound), any press of ], tap or hold, opens the Takedowns window straight away, and a second press closes it. No wheel, no last pick (it used to sit you down or open the wheel on your last slice), and a power move picked on the Powers ring gives way too; it's back on ] once nobody is in reach.
-- The window opened this way doesn't change the wheel: your last pick (Sit, say) is still what a tap repeats afterwards, and the wheel still opens on the slice you used last.
-- New `client/WheelPrompts`: any later prompt that names ] for a wheel option registers there; `MeditateClient.press` asks it first. `finisher/TakedownsClient` registers the Takedowns window.
+# Wheel pick key; ] goes straight to a prompted wheel option (Takedowns)
+- **Wheel pick key** (new, Controls: "Wheel pick", first key Left Ctrl): works whatever you picked last on the ] wheel, in combat or out. A power move from the Powers ring or the Class ability is held down as its own key while Wheel pick is held, so taps, holds, charges and Sneak all work; anything else (Sit at first) goes on the press, like a tap of ].
+- **] is the wheel's key again**: tap = your last pick (a picked power move as a tap of its key), hold = the wheel. ] no longer works a picked ability as its key, and Sneak + double ] is gone.
+- **Where a pick went**: picking on the wheel says it in one line ("Left Control: Sit"); unbound, it says to bind Wheel pick in Controls. Replaces the Sneak + double ] reminders. Wheel hints and the Class ability's text name the new key.
+- **Prompted ]**: while the "]: Takedowns" hint is up (the Takedowns window's own key unbound), any press of ] or Wheel pick, tap or hold, opens the Takedowns window straight away, and a second press closes it. No wheel, no last pick, and a picked power move gives way too. The window opened this way doesn't change the wheel: your last pick and the slice it opens on stay the same.
+- New `client/WheelPrompts`: any later prompt that names ] for a wheel option registers there. `MeditateClient` rewritten (Wheel pick key, ] tap/hold only); `ActionWheelScreen#told`.
 - Built and compiled; not played.
