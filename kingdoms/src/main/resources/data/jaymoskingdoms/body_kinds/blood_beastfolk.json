@@ -1,0 +1,9 @@
+{
+  "members": [
+    "heritage:beastfolk"
+  ],
+  "takes": {
+    "cold": 0.85,
+    "slashing": 0.9
+  }
+}

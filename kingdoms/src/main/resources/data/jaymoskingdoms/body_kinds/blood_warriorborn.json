@@ -1,0 +1,9 @@
+{
+  "members": [
+    "heritage:warriorborn",
+    "heritage:orc"
+  ],
+  "takes": {
+    "bludgeoning": 0.9
+  }
+}

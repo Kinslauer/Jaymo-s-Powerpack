@@ -4057,6 +4057,56 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- resistance and weakness: Powers' cold hits and its weapons' blows (DamageKinds) ----------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle coldHit, blowNames;
+	private static boolean lookedForBodyKinds;
+
+	private static void lookForBodyKinds() {
+		if (lookedForBodyKinds) {
+			return;
+		}
+		lookedForBodyKinds = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		var lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			coldHit = lookup.findStatic(Class.forName("com.jaymospowers.combat.ColdHits"), "cold",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, net.minecraft.world.damagesource.DamageSource.class));
+			blowNames = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "blowNames",
+				java.lang.invoke.MethodType.methodType(String[].class, net.minecraft.world.item.ItemStack.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' cold hits or weapon blows (older Powers?)", e);
+		}
+	}
+
+	/** Whether Powers counts {@code source}'s hit on {@code victim} as cold (its frost powers, a frost beam); false without Powers. */
+	public static boolean coldHit(LivingEntity victim, net.minecraft.world.damagesource.DamageSource source) {
+		lookForBodyKinds();
+		if (coldHit == null) {
+			return false;
+		}
+		try {
+			return (boolean)coldHit.invoke(victim, source);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** The blows Powers says {@code stack} strikes ("cut", "thrust", "blunt"; an axe both cuts and crushes), empty without Powers or for no weapon it knows. */
+	public static String[] blowNames(net.minecraft.world.item.ItemStack stack) {
+		lookForBodyKinds();
+		if (blowNames == null || stack.isEmpty()) {
+			return new String[0];
+		}
+		try {
+			return (String[])blowNames.invoke(stack);
+		} catch (Throwable e) {
+			return new String[0];
+		}
+	}
+
 	/** (0.7.422) Powers' {@code Fractures.blunt(ItemStack)}. */
 	private static java.lang.invoke.@Nullable MethodHandle blunt;
 	private static boolean lookedForBlunt;
