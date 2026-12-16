@@ -16,6 +16,7 @@ redesign a voice (then delete its clips too).
     pip install voxcpm soundfile numpy audiotsm
     python make_voices.py                 # every missing clip
     python make_voices.py narrator        # one voice
+    python make_voices.py narrator --keys=story.jaymoskingdoms.intro.   # only lines whose key starts with this
     python make_voices.py symbiote
     python make_voices.py symbiote --limit=3   # only the first few, to hear them
     python make_voices.py --tongues --redo     # remake the 40 tongue clips (each acted in its mood), nothing else
@@ -474,6 +475,10 @@ def main():
     todo = [(v, k, t) for v, k, t in all_lines if (not only or v in only)
             and (kinds is None or k.rsplit(".", 1)[1] in kinds)
             and (redo or not os.path.exists(clip_path(v, k)))]
+    # --keys=<start>: only the lines whose lang key starts with this (one new line without remaking every missing one)
+    for a in sys.argv[1:]:
+        if a.startswith("--keys="):
+            todo = [(v, k, t) for v, k, t in todo if k.startswith(a[len("--keys="):])]
     for a in sys.argv[1:]:
         if a.startswith("--limit="):
             todo = todo[:int(a[len("--limit="):])]
