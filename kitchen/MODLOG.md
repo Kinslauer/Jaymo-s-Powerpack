@@ -4764,3 +4764,9 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **More than two on one key**: the key clash window reads "One key, N moves", says "keep them all", and its button is **Keep all** instead of Keep both (Andy, 2026-12-16).
 - **Later**: when other clashes are still waiting, Later turns the bottom row into **Next clash** (opens the next one now) and **Skip all** (no more clash windows for the ones waiting; they come back next time you join a world). With nothing else waiting, Later just closes as before.
 - KeyClashScreen, KeyClashes (waiting, skipAll); same in the Vanilla+ copy. Built; not played.
+
+## 0.9.36 (2026-12-16): understated hit-line cue round the lock mark (#3558)
+
+- **Incoming blows on your lock**: the five dots that closed in and gathered into a big chevron are gone. A low blow now shows as a thin semicircle under the lock's dot, a high blow as the same over it, and a middle blow (or one whose line isn't known yet) as a short line through it. Same colours as before (white, gold in the perfect-parry window, red heavy, yellow unblockable). It fades in and brightens as the blow comes, blinks when a second blow is close behind, and when the blow meets your guard it flashes steel, gold, white or red and fades (no ring burst, no breaking apart).
+- The edge glow, its chevrons and the Web/Chrono lightning for attackers you aren't locked onto are unchanged.
+- `IncomingBlowsClient.nearMark` replaces `aroundMark`. Compiles; not played.
