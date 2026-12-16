@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
@@ -17,3 +17,6 @@ note: Andy 2026-12-16 20:03Z: Claude builds it after PR 3
 ## Scope
 The rows for this PR are in `Live/Picklists/NaniteSuit-Plan.md` under "PR 4: back unit, pod and chamber". Build every row there as written
 (no silent cuts); each is Andy's saved answer. Read that file's "Standing rules for every PR here" first.
+
+## Notes
+- 2026-12-16 15:54 PR #3552 is merged into master; moved to Inbox/Done.
