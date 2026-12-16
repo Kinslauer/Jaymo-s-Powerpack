@@ -16074,3 +16074,9 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **The Reactor Implant's back unit**: its four panels now meet in a gunmetal unit down the spine with a seam in the Core's light colour. The arms slide out of it as plates: the strut first, then the forearm, and the claw last. Folding away, the claw goes in first.
 - **Tumbling cubes**: when your back legs burst apart, their cubes now tumble edge over edge back over the ground to you. A plate torn off your suit does the same, and everyone can see it coming back.
 - Built; not played.
+
+## 0.35.36 (2026-12-16): key clash window - Keep all, Next clash / Skip all (#3556)
+
+- **More than two on one key**: the key clash window reads "One key, N moves", says "keep them all", and its button is **Keep all** instead of Keep both (Andy, 2026-12-16).
+- **Later**: when other clashes are still waiting, Later turns the bottom row into **Next clash** (opens the next one now) and **Skip all** (no more clash windows for the ones waiting; they come back next time you join a world). With nothing else waiting, Later just closes as before.
+- KeyClashScreen, KeyClashes (waiting, skipAll); same in the Vanilla+ copy. Built; not played.

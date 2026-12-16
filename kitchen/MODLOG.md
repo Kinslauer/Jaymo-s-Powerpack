@@ -4758,3 +4758,9 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Rib cage inside gutted animals**: a gutted animal lying loose shows a 3D rib cage in its open belly.
 - Classes: `CharredBones` (vaporized, hasSkeleton, butchered, collect, delayed vaporize remains), `AnimalFrame` and `CorpseRenderer` (frame and rib cage drawing), `Dressed` (open ribs), `Wear.FRAME_BIT`, `LivingEntityMixin`.
 - Built; not played. The frame's and rib cage's alignment in game, low-end mode and server cost are unchecked.
+
+## 0.9.35 (2026-12-16): key clash window - Keep all, Next clash / Skip all (#3556)
+
+- **More than two on one key**: the key clash window reads "One key, N moves", says "keep them all", and its button is **Keep all** instead of Keep both (Andy, 2026-12-16).
+- **Later**: when other clashes are still waiting, Later turns the bottom row into **Next clash** (opens the next one now) and **Skip all** (no more clash windows for the ones waiting; they come back next time you join a world). With nothing else waiting, Later just closes as before.
+- KeyClashScreen, KeyClashes (waiting, skipAll); same in the Vanilla+ copy. Built; not played.
