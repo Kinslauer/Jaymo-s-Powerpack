@@ -1,0 +1,29 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:fur_lined_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_lined_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_lined_arm_harness",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_lined_gauntlets",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_lined_cuisses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_lined_greaves",
+			"required": false
+		}
+	]
+}

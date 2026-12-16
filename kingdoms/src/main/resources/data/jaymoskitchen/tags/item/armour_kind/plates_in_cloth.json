@@ -1,0 +1,53 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:coat_of_plates",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:brigandine_coat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:brigandine_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:brigandine_cuisses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:coat_of_plates_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:splinted_vambraces",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:splinted_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_ashen_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_ashen_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_ashen_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hedge_ashen_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bowman_brigandine",
+			"required": false
+		}
+	]
+}

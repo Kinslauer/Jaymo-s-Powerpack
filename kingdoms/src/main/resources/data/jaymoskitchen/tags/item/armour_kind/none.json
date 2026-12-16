@@ -1,0 +1,89 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:ember_scale_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ember_scale_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ember_scale_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ember_scale_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rime_scale_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rime_scale_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rime_scale_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rime_scale_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:venom_scale_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:venom_scale_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:venom_scale_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:venom_scale_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_scale_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_scale_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_scale_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_scale_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_bone_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_bone_jerkin",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_bone_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_bone_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crown_of_the_bloom",
+			"required": false
+		}
+	]
+}

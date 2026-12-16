@@ -109,6 +109,11 @@ public final class ClimateHud {
 			} else if (stack.is(Warmth.THERMOMETER)) {
 				lines.add(Component.translatable("tooltip.jaymoskitchen.thermometer").withStyle(ChatFormatting.GRAY));
 			}
+			// what a worn piece is made of, by name only (Andy's armour-warmth picks): plate, mail, leather and the rest
+			com.jaymoskitchen.climate.ArmourKinds.Kind kind = com.jaymoskitchen.climate.ArmourKinds.kind(stack);
+			if (kind != null) {
+				lines.add(Component.translatable("tooltip.jaymoskitchen.armour_kind." + kind.id).withStyle(ChatFormatting.GRAY));
+			}
 			// (Hardrock picks) a lining sewn in at a loom
 			Lining lining = stack.get(Warmth.LINING);
 			if (lining != null) {
