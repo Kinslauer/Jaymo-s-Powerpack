@@ -1494,3 +1494,10 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 
 - 2026-12-12 (Andy) NPCs should use their own formations, siege and ambush tactics so a single enemy cannot pick them off one by one.
 - 2026-12-12 (Andy) Captives should have their own talk options with barbarian captors, without ordinary villager socializing. They should be able to speak to the camp's scaled sellswords.
+
+## 2026-12-16 Nanite suit (video picks)
+- Andy picked 40 + 13 rows for the nanite suit from the suit-breakdown video; full answers in `Picklists/NaniteSuit-Plan.md`.
+  Four back legs are a step of the legs form (four first by a crisis, six by a second, bigger crisis; crisis unlocks only for
+  nanite users); nanite legs never break (scatter and recollect), Octo Core arms can; the whole-body shield wall is retired
+  for an arm shield on the guard key (F); air comes from a 3-minute store that also covers deep space; no parachute.
+- Split: Claude builds PR 1a/1b (legs, Octo arms); bots take PRs 2-5 from the Inbox in order, each after the last merges.
