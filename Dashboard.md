@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 11:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3538 The Within's Shadowbox calls an opponent to fight you (Powers, Kingdoms, 2026-12-16)
+- [ ] #3537 Vaporized creatures leave their bones with Jaymo's Kitchen (Powers, Kitchen, 2026-12-16)
 - [ ] #3531 Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (Powers, Kingdoms, 2026-12-16)
 - [ ] #3525 meat hooks and job blocks in every kind of village (Kingdoms, 2026-12-16)
 - [ ] #3524 Eternal Starlight, part 13: the Gatekeeper and the portal ruins (Kingdoms, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3475 the interact key's gold outline leaves your fight alone (Powers, Kingdoms, Kitchen, 2026-12-15)
 - [ ] #3474 creative opens every boxing style in the Within (Powers, 2026-12-15)
 - [ ] #3473 NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (Kingdoms, 2026-12-15)
-- [ ] #3472 the long and hanging guards wait a second on their line (Kitchen, 2026-12-15)
-- …and 1473 older ones.
+- …and 1474 older ones.
 
 ## Health
 
