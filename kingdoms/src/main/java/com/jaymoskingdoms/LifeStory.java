@@ -3577,7 +3577,7 @@ public final class LifeStory {
 			if (people == RaisedPeoples.People.HORNKIN) {
 				// (Andy 2026-12-11) what the war fort gave you: hide, an axe, a little gold, and fire's draught for the sickness above
 				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
-				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, Crude.stack(Items.STONE_AXE));
 				give(player, new ItemStack(Items.GOLD_NUGGET, HORNKIN_GOLD));
 				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
 				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
@@ -3585,7 +3585,7 @@ public final class LifeStory {
 				// a crossbow and its bolts, a hatchet, the camp's bread
 				give(player, new ItemStack(Items.CROSSBOW));
 				give(player, new ItemStack(Items.ARROW, ILLAGER_BOLTS));
-				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, Crude.stack(Items.STONE_AXE));
 				give(player, new ItemStack(Items.BREAD, 3));
 			} else if (people == RaisedPeoples.People.SCALEBANE) {
 				// the sellswords' bow, a quiver, and hide on your back
@@ -3597,7 +3597,7 @@ public final class LifeStory {
 				// (0.7.443) what the camp gave you: hide on your back, a stone axe, and a goblin's mask (theirs know you by it); a born
 				// orc's face is their own
 				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
-				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, Crude.stack(Items.STONE_AXE));
 				give(player, new ItemStack(Items.ROTTEN_FLESH, 3));
 				if (!GreenskinLife.halfOrc(player) && people != RaisedPeoples.People.ORC && Disguise.MASK != null) {
 					give(player, new ItemStack(Disguise.MASK));
@@ -4258,12 +4258,12 @@ public final class LifeStory {
 		}
 		return switch (kind) {
 			case TIDEBORN -> List.of(new ItemStack(Items.FISHING_ROD), new ItemStack(Items.COOKED_COD, 4));
-			case STONEBORN -> List.of(new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
-			case WARRIORBORN -> List.of(new ItemStack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
+			case STONEBORN -> List.of(Crude.stack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
+			case WARRIORBORN -> List.of(Crude.stack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
 			case SYLVAN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
-			case BEASTFOLK -> List.of(new ItemStack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
+			case BEASTFOLK -> List.of(Crude.stack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
 			case EMBERBORN -> List.of(new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.BAKED_POTATO, 4));
-			case FROSTBORN -> List.of(new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));
+			case FROSTBORN -> List.of(Crude.stack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));
 			case RUBBERFOLK -> List.of(new ItemStack(Items.SHEARS), new ItemStack(Items.MELON_SLICE, 6));
 			default -> List.of(new ItemStack(Items.BREAD, 3));
 		};

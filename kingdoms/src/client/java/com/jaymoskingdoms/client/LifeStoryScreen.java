@@ -1156,7 +1156,7 @@ final class LifeStoryScreen extends Screen {
 				pickedRow = i;
 			}
 			net.minecraft.resources.Identifier glyph = glyph(a);
-			entries.add(new PickerLayout.Entry(new ItemStack(a.icon()), glyph == null ? null : (g, x, y) -> drawGlyph(g, glyph, x, y),
+			entries.add(new PickerLayout.Entry(com.jaymoskingdoms.Crude.stack(a.icon()), glyph == null ? null : (g, x, y) -> drawGlyph(g, glyph, x, y),
 				Component.translatable(story(s.question.key() + "." + a.key())), quickLine(s.question, a), ACCENT, !open(a)));
 		}
 		this.picker.storyLayout(this.font, this.width, this.height - FOOTER, entries);
@@ -1382,7 +1382,7 @@ final class LifeStoryScreen extends Screen {
 			story.add(Component.translatable("gui.jaymoskingdoms.story.lead").withColor(Ui.DIM));
 			return new PickerLayout.Info(icon, null, name, null, ACCENT, List.of(), story, sections, null, paths, -1);
 		}
-		icon = new ItemStack(a.icon());
+		icon = com.jaymoskingdoms.Crude.stack(a.icon());
 		glyph = glyph(a);
 		net.minecraft.resources.Identifier g = glyph;
 		name = Component.translatable(story(s.question.key() + "." + a.key()));
@@ -2345,7 +2345,7 @@ final class LifeStoryScreen extends Screen {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(wx + (ICON_WELL - size) / 2F, wy + (ICON_WELL - size) / 2F);
 		graphics.pose().scale(ICON_SCALE, ICON_SCALE);
-		graphics.item(new ItemStack(a.icon()), 0, 0);
+		graphics.item(com.jaymoskingdoms.Crude.stack(a.icon()), 0, 0);
 		graphics.pose().popMatrix();
 		boolean open = open(a);
 		if (!open) {
@@ -2400,7 +2400,7 @@ final class LifeStoryScreen extends Screen {
 			if (shown) {
 				graphics.fill(cx + 1, stripY + STRIP_H - 6, cx + CELL_W - 1, stripY + STRIP_H - 4, ACCENT);
 			}
-			graphics.item(new ItemStack(roads.get(i).icon()), cx + (CELL_W - 16) / 2, stripY + 2);
+			graphics.item(com.jaymoskingdoms.Crude.stack(roads.get(i).icon()), cx + (CELL_W - 16) / 2, stripY + 2);
 			if (roads.get(i).start() != null) {
 				// (0.7.412) a thin bar in the difficulty's colour along the cell's top
 				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + 2, MARK_COLORS[LifeStory.terms(roads.get(i).start()).mark().ordinal()]);
@@ -2523,7 +2523,7 @@ final class LifeStoryScreen extends Screen {
 				picked = draft.answers[s.question.ordinal()] == index;
 				open = open(a);
 				label = Component.translatable(story(s.question.key() + "." + a.key()));
-				icon = new ItemStack(a.icon());
+				icon = com.jaymoskingdoms.Crude.stack(a.icon());
 				glyph = glyph(a);
 			}
 			graphics.fill(x0, ry, x1, ry + rh - 2, picked ? Ui.ROW_PICKED : i == hover && open ? Ui.ROW_HOVER : i % 2 == 0 ? Ui.ROW_ALT : 0x0CFFFFFF);
@@ -2687,9 +2687,9 @@ final class LifeStoryScreen extends Screen {
 			case CLASS, OPTION -> {
 				List<ItemStack> gear = cls == null ? List.of()
 					: Classes.gear(cls, draft.option >= 0 && draft.option < cls.options.size() ? cls.options.get(draft.option) : "");
-				yield !gear.isEmpty() ? gear.get(0) : a == null ? ItemStack.EMPTY : new ItemStack(a.icon());
+				yield !gear.isEmpty() ? gear.get(0) : a == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(a.icon());
 			}
-			default -> a == null ? ItemStack.EMPTY : new ItemStack(a.icon());
+			default -> a == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(a.icon());
 		};
 	}
 
@@ -3532,7 +3532,7 @@ final class LifeStoryScreen extends Screen {
 				name = Component.translatable(story(s.question.key() + ".title"));
 				lines.add(Component.translatable("gui.jaymoskingdoms.story.lead").withColor(Ui.DIM));
 			} else {
-				icon = new ItemStack(a.icon());
+				icon = com.jaymoskingdoms.Crude.stack(a.icon());
 				glyph = glyph(a);
 				name = Component.translatable(story(s.question.key() + "." + a.key()));
 				Component line = account(s.question, a);
@@ -3692,7 +3692,7 @@ final class LifeStoryScreen extends Screen {
 			int row = s.realm ? -1 : rowAt(s, mouseX, mouseY);
 			here = row >= 0 ? listedAt(s.question, row) : picked(s.question);
 			if (here != null) {
-				icon = new ItemStack(here.icon());
+				icon = com.jaymoskingdoms.Crude.stack(here.icon());
 				if (s.question == Question.BORN && here.heritage() != null) {
 					kind = here.heritage();
 					look = draft.look >= 0 && kind == heritage() ? draft.look : rolledLook(kind, picked(Question.CHILDHOOD), true);

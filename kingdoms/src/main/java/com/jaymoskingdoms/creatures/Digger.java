@@ -292,10 +292,12 @@ public class Digger extends Monster implements Looks {
 	 */
 	private void arm() {
 		int kind = this.kind();
-		ItemStack want = kind == KIT || kind == ELDER || kind == TRAPPER ? ItemStack.EMPTY : new ItemStack(Items.STONE_PICKAXE);
+		boolean picks = !(kind == KIT || kind == ELDER || kind == TRAPPER);
 		ItemStack have = this.getMainHandItem();
-		if (!ItemStack.isSameItem(have, want) && (have.isEmpty() || have.is(Items.STONE_PICKAXE) || have.is(Items.IRON_PICKAXE))) {
-			this.setItemSlot(EquipmentSlot.MAINHAND, want);
+		// (a stone pickaxe is Jaymo's Powers' Tinkers one, Crude)
+		boolean stonePick = com.jaymoskingdoms.Crude.is(have, Items.STONE_PICKAXE);
+		if (!(picks ? stonePick : have.isEmpty()) && (have.isEmpty() || stonePick || have.is(Items.IRON_PICKAXE))) {
+			this.setItemSlot(EquipmentSlot.MAINHAND, picks ? com.jaymoskingdoms.Crude.stack(Items.STONE_PICKAXE, this) : ItemStack.EMPTY);
 		}
 		this.setDropChance(EquipmentSlot.MAINHAND, PICK_DROPS);
 		double[] pick = {0.0};

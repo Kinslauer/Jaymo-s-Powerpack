@@ -34,6 +34,9 @@ import org.jspecify.annotations.Nullable;
  * (about vanilla's 131 uses to 250), so a town keeps spending iron or stone on them, and one that runs out of iron goes
  * back to stone as the last iron ones wear out.
  * Each settlement's tools are looked over once every {@link #FRESH} ticks, or as soon as its smith forges one.
+ * <p>
+ * A stone or wooden tool is Jaymo's Powers' Tinkers one ({@link Crude}): the stores count and keep those
+ * ({@link Storage} knows them by the game's item), and {@link #stack} makes one to hand out.
  */
 public final class ToolGrades {
 	public enum Grade { WOOD, STONE, IRON }
@@ -210,6 +213,11 @@ public final class ToolGrades {
 		return g == Grade.IRON ? Items.IRON_HOE : g == Grade.STONE ? Items.STONE_HOE : Items.WOODEN_HOE;
 	}
 
+	/** One {@code item} to hold: a stone or wooden one as its Tinkers tool, made for {@code holder} ({@link Crude}). */
+	public static ItemStack stack(Item item, @Nullable Entity holder) {
+		return Crude.stack(item, holder);
+	}
+
 	public static Item shovel(Kit k) {
 		return shovel(k.shovel());
 	}
@@ -238,14 +246,18 @@ public final class ToolGrades {
 		return Items.WATER_BUCKET;
 	}
 
-	/** {@code a} and {@code b} are the same tool whatever they're made of (a stone shovel and an iron one), or the same item. */
+	/**
+	 * {@code a} and {@code b} are the same tool whatever they're made of (a stone shovel and an iron one), or the same item.
+	 * A stone or wooden one is Jaymo's Powers' Tinkers tool ({@link Crude}): a mattock is a shovel and a hoe.
+	 */
 	public static boolean sameKind(ItemStack a, ItemStack b) {
 		if (a.is(b.getItem())) {
 			return true;
 		}
 		for (Grade g : Grade.values()) {
 			for (Grade h : Grade.values()) {
-				if (a.is(shovel(g)) && b.is(shovel(h)) || a.is(pickaxe(g)) && b.is(pickaxe(h)) || a.is(axe(g)) && b.is(axe(h)) || a.is(hoe(g)) && b.is(hoe(h))) {
+				if (Crude.is(a, shovel(g)) && Crude.is(b, shovel(h)) || Crude.is(a, pickaxe(g)) && Crude.is(b, pickaxe(h)) || Crude.is(a, axe(g)) && Crude.is(b, axe(h))
+					|| Crude.is(a, hoe(g)) && Crude.is(b, hoe(h))) {
 					return true;
 				}
 			}

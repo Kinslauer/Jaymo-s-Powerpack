@@ -373,7 +373,7 @@ public final class Workers {
 		if (SupplyFetch.step(level, w) || FarmerWash.step(level, w)) {
 			return true;
 		}
-		if (!w.isCarrying() && !w.getMainHandItem().is(w.tool().getItem())) {
+		if (!w.isCarrying() && !Crude.is(w.getMainHandItem(), w.tool().getItem())) {
 			// (back at work: their tool back in hand, whatever their own day had them holding)
 			w.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
 		}

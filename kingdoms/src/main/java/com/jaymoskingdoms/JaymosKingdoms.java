@@ -388,6 +388,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// a town's herbalist: the table, the tonics (Herbalists)
 		Herbalists.register();
 		ToolGrades.register();
+		Crude.register();
 		SteelRealms.register();
 		// 0.7.84: villagers shut in somewhere with no way out turn up on open ground
 		ShutIn.register();
