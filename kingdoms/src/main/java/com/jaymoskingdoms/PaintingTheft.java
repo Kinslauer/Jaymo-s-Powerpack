@@ -234,7 +234,7 @@ public final class PaintingTheft {
 			case FINE -> Theft.Weight.MEDIUM;
 			case MASTER -> Theft.Weight.HEAVY;
 		};
-		StolenGoods.mark(level, stack, f);
+		StolenGoods.mark(level, stack, f, player, !Theft.crimeWitnesses(level, f, player).isEmpty());
 		return weight;
 	}
 

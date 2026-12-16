@@ -54,13 +54,22 @@ final class StanceMotion {
 	 * a tick: only a change is kept.
 	 */
 	static void attacking(LivingEntity entity, boolean now, @Nullable String stance) {
+		attacking(entity, now, stance, null);
+	}
+
+	/**
+	 * {@link #attacking(LivingEntity, boolean, String)}, with {@code from} the clip of a long or hanging guard held lowered
+	 * the blow starts from (2026-12-15, Andy: "throw attacks from there"): the string's first ticks hold that pose instead
+	 * of the stance's windup, so the blade leaves from where it was.
+	 */
+	static void attacking(LivingEntity entity, boolean now, @Nullable String stance, @Nullable String from) {
 		Track track = track(entity);
 		long time = entity.level().getGameTime();
 		if (now && !track.attacking) {
 			track.attacking = true;
 			boolean first = time - track.ended > STRING_GAP;
 			track.started = time;
-			track.windup = first && stance != null && OURS.contains(stance) ? stance : null;
+			track.windup = from != null ? from : first && stance != null && OURS.contains(stance) ? "fiery_" + stance + "_enter" : null;
 		} else if (!now && track.attacking) {
 			track.attacking = false;
 			track.ended = time;
@@ -75,7 +84,7 @@ final class StanceMotion {
 			return null;
 		}
 		long age = entity.level().getGameTime() - track.started;
-		return age >= 0 && age < WINDUP ? "fiery_" + track.windup + "_enter" : null;
+		return age >= 0 && age < WINDUP ? track.windup : null;
 	}
 
 	/** The tick the windup under way began (its clip's key). */

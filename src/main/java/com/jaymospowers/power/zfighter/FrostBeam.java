@@ -515,7 +515,8 @@ public final class FrostBeam {
 		net.minecraft.world.damagesource.DamageSource source = player instanceof ServerPlayer sp ? ZFighterKi.source(sp)
 			: level.damageSources().indirectMagic(player, player);
 		// (Wounds lands a power's cut on its part; this one never severs on overkill by itself)
-		Dismember.cut(player, target, part, 0.0F, () -> target.hurtServer(level, source, damage));
+		// (a cold strike: creatures and bloods that take cold well or badly take this so, com.jaymospowers.combat.ColdHits)
+		com.jaymospowers.combat.ColdHits.strike(() -> Dismember.cut(player, target, part, 0.0F, () -> target.hurtServer(level, source, damage)));
 		if (!target.isAlive() || target instanceof Player p && (p.isCreative() || p.isSpectator()) || part == Dismember.HEAD
 			|| target.getRandom().nextFloat() >= WOUND_CHANCE * CRIPPLE_SHARE) {
 			return;

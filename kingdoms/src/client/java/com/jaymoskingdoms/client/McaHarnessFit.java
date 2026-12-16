@@ -24,20 +24,18 @@ import org.joml.Vector3f;
  * the body is drawn deeper from the back by as much as they stand out ({@link #bosom}).</li>
  * <li><b>MCA's clothes</b>: their sleeve and trouser layer stands 0.3125 off the limb and the arming doublet and mail under
  * the harness 0.4 ({@link McaUnderArmour}), where the arm harness and some leg plates sat at 0.3 to 0.4: the cloth showed
- * through the plate in patches. The pieces on the arms and legs are drawn {@link #LIMB} wider and deeper, about the
+ * through the plate in patches. The pieces on the arms are drawn {@link #LIMB} wider and deeper, about the
  * limb's own middle.</li>
  * </ul>
  * Only loaded with MCA; bodies MCA doesn't draw are left as they were.
  */
 final class McaHarnessFit {
-	/** How much wider and deeper the pieces on an MCA body's arms and legs are drawn (clears its clothes and the suit under them). */
+	/** How much wider and deeper the pieces on an MCA body's arms are drawn (clears its clothes and the suit under them). */
 	static final float LIMB = 1.07F;
-	/** The middle of each limb across, from its pivot (pixels; the model's x): right arm, left arm, legs. */
-	static final float RIGHT_ARM = -1.0F, LEFT_ARM = 1.0F, LEG = 0.0F;
-	/** The back of the body (pixels; the model's z, front at -z), which the body's pieces are deepened from. */
-	static final float BACK = 2.0F;
-	/** How deep the harness's body pieces stand from the back at the chest (the cuirass's breast, 2.7 before the chest). */
-	static final float CHEST_DEPTH = 4.7F;
+	/** The middle of each limb across, from its pivot (pixels; the model's x): right arm, left arm. */
+	static final float RIGHT_ARM = -1.0F, LEFT_ARM = 1.0F;
+	/** Distance from the back to the front of a fitted chest piece, in model pixels. */
+	static final float BACK = 2.0F, CHEST_DEPTH = 4.7F;
 	/** Room left in front of MCA's breasts, per unit of their own scale (their clothes, the suit). */
 	static final float BOSOM_ROOM = 0.5F;
 	/** The most the body's pieces are deepened. */
@@ -58,12 +56,15 @@ final class McaHarnessFit {
 		McaHeadSize.apply(piece, state);
 		widen(piece.rightArm, LIMB, RIGHT_ARM);
 		widen(piece.leftArm, LIMB, LEFT_ARM);
-		widen(piece.rightLeg, LIMB, LEG);
-		widen(piece.leftLeg, LIMB, LEG);
-		float bosom = bosom(visuals);
-		if (bosom > 1.0F) {
-			scaleAbout(piece.body, 1.0F, bosom, 0.0F, BACK);
+	}
+
+	/** Round up to one of six reusable chest cuts. The waist and legs keep their own depth. */
+	static int chestCut(HumanoidRenderState state) {
+		if (state.isBaby || !(state instanceof VillagerStateHolder holder) || !holder.mca$isGeneticsRendererActive()) {
+			return 0;
 		}
+		VillagerVisuals visuals = holder.mca$getVisuals();
+		return visuals == null ? 0 : Math.min(6, (int)Math.ceil((bosom(visuals) - 1.0F) * 10.0F));
 	}
 
 	/**

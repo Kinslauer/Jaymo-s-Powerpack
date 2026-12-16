@@ -1,0 +1,9 @@
+{
+  "members": [
+    "heritage:frostborn"
+  ],
+  "takes": {
+    "fire": 1.2,
+    "cold": 0.8
+  }
+}

@@ -89,7 +89,8 @@ def packMods = [
 	[dep: "maven.modrinth:ok-zoomer:3UXOK2JF", cf: [354047, 8899781]],
 	// Moog's Voyager Structures (MIT): new structures in world generation, and its library (LGPL-3.0)
 	[dep: "maven.modrinth:moogs-voyager-structures:PiFoSPXI", cf: [656977, 8970306]],
-	[dep: "maven.modrinth:moogs-structure-lib:SkD4H9XM", cf: [1337167, 9047029]],
+	// Structure Lib 4.1.1 (Mineshafts Reimagined 1.2 needs 4.1+; Voyager, Nether and Ocean are data-only and load on it).
+	[dep: "maven.modrinth:moogs-structure-lib:FTWnGmVI", cf: [1337167, 10171272]],
 	// YDM's Weapon Master (CC0): hotbar weapons shown on the body; LambDynamicLights (MIT): held torches etc. light the area
 	[dep: "maven.modrinth:weaponmaster:M0qt6sse", cf: [608235, 8905060]],
 	[dep: "maven.modrinth:lambdynamiclights:rylKnJ4M", cf: [393442, 8890400]],
@@ -672,7 +673,14 @@ def packModsNoCf = [
 	// Seven-mods picks (0.20.85): Moog's Mineshafts Reimagined (GPL-3.0; mineshafts rebuilt with a theme for
 	// each biome; needs Moog's Structure Lib; 1.1.0) and RightClickHarvest (MIT, JamCoreModding; right-click a ripe crop to
 	// harvest and replant it; needs JamLib; 4.6.2). CurseForge's pages for them show no 26.3 file yet (checked 2026-11-05).
-	[dep: "maven.modrinth:mmr-moogs-mineshafts-reimagined:JJc7pNHb", cf: null],
+	// Mineshafts Reimagined 1.2.1 (2026-12-16): shaft maps, dark oak mess halls, prisons and libraries, jail cells, a warden
+	// prison, villagers at every level. Kingdoms' mineshafts/ takes the shaft maps out of its chests (Andy's pick m2) and
+	// makes its villagers miners or captives; its Nether shaft debris stays a rare find (m3).
+	[dep: "maven.modrinth:mmr-moogs-mineshafts-reimagined:ADz69qqh", cf: [1570795, 10171325]],
+	// The Ancient Towns (all rights reserved, by Shinnyx; the page says it is free to use in modpacks and asks for credit,
+	// given in LICENSE; shipped unchanged, never edited): deepslate, dripstone and lush underground towns. 1.2.2.
+	// Kingdoms' deeptowns/ thins them, keeps them under land, swaps their loot and peoples them (Andy's picks t1-t7).
+	[dep: "maven.modrinth:the-ancient-towns:DXaOeGt2", cf: [1577487, 9884475]],
 	[dep: "maven.modrinth:rightclickharvest:MTui9kST", cf: null],
 	// Moog's Ocean Structures (LGPL-3.0, by FinnDog; shipped unchanged; needs Moog's Structure Lib, above): long ships,
 	// hauling and travel ships, wanderer rafts, wrecks, Atlantis ruins, sea temples and sea dragon bones, all from vanilla

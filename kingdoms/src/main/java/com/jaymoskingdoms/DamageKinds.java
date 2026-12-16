@@ -62,8 +62,20 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Fire creatures</b> ({@code #jaymoskingdoms:fiery}) take no fire: it feeds them. They heal standing in fire or lava
  * (and a fire's blow heals them), and cold bites them hard. Snow golems melt in fire.</li>
  * </ul>
- * A blow that is shrugged off clinks, a ghost's passes through with a sigh, and a blow that finds a weakness rings; no
- * numbers are shown.
+ * <p>
+ * More families are data (Andy's picks from Resistance &amp; Weakness, ideas only: all rights reserved, so nothing of it is
+ * copied): {@code data/<ns>/body_kinds/*.json}, each
+ * {@code {"members": ["minecraft:zombie", "#minecraft:arthropod", "heritage:stoneborn"], "takes": {"slashing": 0.85, "bludgeoning": 1.2}, "chips": "minecraft:stone"}}.
+ * A member is an entity type, a {@code #tag} of them, or a blood ({@code heritage:<key>}, players and villagers alike, so
+ * a Stoneborn turns a blade whoever they are). These are mild (a tenth to a quarter either way), on top of what armour
+ * does to a blow; {@code chips} is what flies off the body when a blow finds its weakness. A weapon that strikes two ways
+ * (an axe cuts and crushes, a halberd cuts and thrusts: Powers' weapon kinds) strikes whichever way the body takes worst.
+ * Cold is freezing damage and our own frost powers' hits (Powers' {@code ColdHits}).
+ * <p>
+ * Nothing is shown on screen: a blow that finds a weakness cracks and sends chips (or flames, or frost) off the body, one
+ * the body turns lands with a dull clank and a spark (a thud on a soft one), a ghost's passes through with a sigh. A player
+ * who has struck a kind of creature {@link #LEARN_HITS} times that way has it written in the bestiary
+ * ({@link Bestiary#bodyHit}).
  */
 public final class DamageKinds {
 	/** The thirteen kinds of harm. */
@@ -96,8 +108,12 @@ public final class DamageKinds {
 	// ---- tuning ----
 	/** The share of a blow a family takes of a weapon it shrugs off. */
 	static final float SHRUGGED = 0.3F;
-	/** A multiplier at or under this is "resists" (it clinks), at or over {@link #FEARS} "fears" (it rings). */
-	static final float RESISTS = 0.7F, FEARS = 1.3F;
+	/** A multiplier at or under this is "resists" (a dull clank), at or over {@link #FEARS} "fears" (a crack). */
+	static final float RESISTS = 0.9F, FEARS = 1.1F;
+	/** A body tells how a blow went at most once in this many ticks. */
+	static final int TELL_GAP = 6;
+	/** A player who has struck a kind of creature this many times one way that it takes well or badly has it in the bestiary. */
+	static final int LEARN_HITS = 3;
 	/** A slime splits only above this size, off a slime this size at least; the cut-off bit is this share of its size. */
 	static final int SPLIT_MIN_SIZE = 2;
 	static final float SPLIT_SHARE = 0.5F;
@@ -126,6 +142,22 @@ public final class DamageKinds {
 
 	private static final List<Function<DamageSource, @Nullable Kind>> KINDERS = new ArrayList<>();
 	private static final List<Family> FAMILIES = new ArrayList<>();
+	/** The families from data ({@code body_kinds}), replaced at each reload. */
+	private static List<Family> loaded = List.of();
+	/** What flies off a body of a family when a blow finds its weakness, by family key. */
+	private static final Map<String, net.minecraft.world.level.block.Block> CHIPS = new java.util.HashMap<>();
+	private static Map<String, net.minecraft.world.level.block.Block> loadedChips = Map.of();
+	/** When each body last told how a blow went (game time). */
+	private static final Map<LivingEntity, Long> TOLD = new java.util.WeakHashMap<>();
+
+	/** One family as data: who is in it, what it takes of each kind (by {@link Kind#key}), and what flies off it. */
+	record BodyKinds(List<String> members, Map<String, Float> takes, java.util.Optional<Identifier> chips) {
+		static final com.mojang.serialization.Codec<BodyKinds> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+			com.mojang.serialization.Codec.STRING.listOf().fieldOf("members").forGetter(BodyKinds::members),
+			com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.floatRange(0.0F, 4.0F))
+				.fieldOf("takes").forGetter(BodyKinds::takes),
+			Identifier.CODEC.optionalFieldOf("chips").forGetter(BodyKinds::chips)).apply(i, BodyKinds::new));
+	}
 
 	private DamageKinds() {
 	}
@@ -143,7 +175,71 @@ public final class DamageKinds {
 			Kind.LIGHTNING, 1.5F, Kind.NECROTIC, 0.5F, Kind.PSYCHIC, 0.0F), false, DamageKinds::plainIron, false, true, false);
 		family("fiery", e -> e.is(FIERY), kinds(Kind.FIRE, 0.0F, Kind.COLD, 1.5F), false, null, true, false, false);
 		family("snowy", e -> e.getType() == EntityTypes.SNOW_GOLEM, kinds(Kind.FIRE, 2.0F, Kind.COLD, 0.0F), false, null, false, false, false);
+		CHIPS.put("skeletal", net.minecraft.world.level.block.Blocks.BONE_BLOCK);
+		CHIPS.put("metal_golem", net.minecraft.world.level.block.Blocks.IRON_BLOCK);
 		ServerTickEvents.END_SERVER_TICK.register(DamageKinds::tick);
+		net.fabricmc.fabric.api.resource.v1.ResourceLoader.get(net.minecraft.server.packs.PackType.SERVER_DATA).registerReloadListener(JaymosKingdoms.id("body_kinds"),
+			new net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener<>(BodyKinds.CODEC, net.minecraft.resources.FileToIdConverter.json("body_kinds")) {
+				@Override
+				protected void apply(Map<Identifier, BodyKinds> files, net.minecraft.server.packs.resources.ResourceManager manager,
+					net.minecraft.util.profiling.ProfilerFiller profiler) {
+					load(files);
+				}
+			});
+	}
+
+	/** The data families, made into families like the rest. */
+	private static void load(Map<Identifier, BodyKinds> files) {
+		List<Family> families = new ArrayList<>();
+		Map<String, net.minecraft.world.level.block.Block> chips = new java.util.HashMap<>();
+		for (Map.Entry<Identifier, BodyKinds> e : new java.util.TreeMap<>(files).entrySet()) {
+			String key = e.getKey().toString();
+			Map<Kind, Float> takes = new EnumMap<>(Kind.class);
+			e.getValue().takes().forEach((kind, share) -> {
+				try {
+					takes.put(Kind.valueOf(kind.toUpperCase(Locale.ROOT)), share);
+				} catch (IllegalArgumentException bad) {
+					JaymosKingdoms.LOGGER.warn("body_kinds {}: no kind of harm called {}", key, kind);
+				}
+			});
+			families.add(new Family(key, members(e.getValue().members()), takes, false, null, false, false, false));
+			e.getValue().chips().flatMap(BuiltInRegistries.BLOCK::getOptional).ifPresent(block -> chips.put(key, block));
+		}
+		loaded = List.copyOf(families);
+		loadedChips = Map.copyOf(chips);
+	}
+
+	/** A test for the members a data family names: entity types, {@code #tags} of them, {@code heritage:<key>} bloods. */
+	private static Predicate<LivingEntity> members(List<String> names) {
+		Set<String> types = new HashSet<>(), bloods = new HashSet<>();
+		List<TagKey<EntityType<?>>> tags = new ArrayList<>();
+		for (String name : names) {
+			if (name.startsWith("heritage:")) {
+				bloods.add(name.substring("heritage:".length()));
+			} else if (name.startsWith("#")) {
+				Identifier tag = Identifier.tryParse(name.substring(1));
+				if (tag != null) {
+					tags.add(TagKey.create(Registries.ENTITY_TYPE, tag));
+				}
+			} else {
+				types.add(name);
+			}
+		}
+		return e -> {
+			if (!types.isEmpty() && types.contains(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString())) {
+				return true;
+			}
+			for (TagKey<EntityType<?>> tag : tags) {
+				if (e.is(tag)) {
+					return true;
+				}
+			}
+			if (!bloods.isEmpty()) {
+				Heritage.Kind blood = VillagerHeritage.of(e);
+				return blood != null && bloods.contains(blood.key());
+			}
+			return false;
+		};
 	}
 
 	public static Map<Kind, Float> kinds(Object... pairs) {
@@ -178,7 +274,7 @@ public final class DamageKinds {
 		if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.DRAGON_BREATH)) {
 			return Kind.FIRE;
 		}
-		if (source.is(DamageTypeTags.IS_FREEZING)) {
+		if (source.is(DamageTypeTags.IS_FREEZING) || PowersCompat.coldHit(victim, source)) {
 			return Kind.COLD;
 		}
 		if (source.is(DamageTypeTags.IS_LIGHTNING)) {
@@ -280,24 +376,94 @@ public final class DamageKinds {
 
 	// ---- the hit -----------------------------------------------------------------------------------------------------------
 
-	/** {@code victim} taking {@code amount}: by its families' take on the kind. */
-	public static float dealt(LivingEntity victim, DamageSource source, float amount) {
-		if (amount <= 0.0F || !(victim.level() instanceof ServerLevel level) || FAMILIES.isEmpty()) {
-			return amount;
-		}
+	/** The families {@code victim} belongs to (code's and data's), or null for none. */
+	private static @Nullable List<Family> familiesOf(LivingEntity victim) {
 		List<Family> mine = null;
-		for (Family f : FAMILIES) {
-			if (f.members.test(victim)) {
-				if (mine == null) {
-					mine = new ArrayList<>(2);
+		for (List<Family> list : List.of(FAMILIES, loaded)) {
+			for (Family f : list) {
+				if (f.members.test(victim)) {
+					if (mine == null) {
+						mine = new ArrayList<>(2);
+					}
+					mine.add(f);
 				}
-				mine.add(f);
 			}
 		}
+		return mine;
+	}
+
+	/** How much of a {@code kind} of harm {@code mine} take together (no ghosts, no shrugging: the families' tables). */
+	private static float takes(List<Family> mine, Kind kind) {
+		float factor = 1.0F;
+		for (Family f : mine) {
+			factor *= f.takes(kind);
+		}
+		return factor;
+	}
+
+	/** The kinds of blow {@code weapon} strikes, by Powers' weapon kinds (an axe cuts and crushes), else the one {@link #ofWeapon} names. */
+	static List<Kind> blowsOf(ItemStack weapon) {
+		List<Kind> kinds = new ArrayList<>(2);
+		for (String blow : PowersCompat.blowNames(weapon)) {
+			Kind kind = switch (blow) {
+				case "cut" -> Kind.SLASHING;
+				case "thrust" -> Kind.PIERCING;
+				case "blunt" -> Kind.BLUDGEONING;
+				default -> null;
+			};
+			if (kind != null && !kinds.contains(kind)) {
+				kinds.add(kind);
+			}
+		}
+		if (kinds.isEmpty()) {
+			kinds.add(ofWeapon(weapon));
+		}
+		return kinds;
+	}
+
+	/**
+	 * How much of a blow of {@code weapon} (empty: a bare hand) {@code victim} takes by its body alone, the weapon striking the
+	 * way it goes best: for fighters picking what to strike with (Andy's pick w4, {@link WeaponLeanings}). 1 for most.
+	 */
+	public static float weaponTakes(LivingEntity victim, ItemStack weapon) {
+		List<Family> mine = familiesOf(victim);
+		if (mine == null) {
+			return 1.0F;
+		}
+		float best = 0.0F;
+		for (Kind kind : weapon.isEmpty() ? List.of(Kind.BLUDGEONING) : blowsOf(weapon)) {
+			float factor = takes(mine, kind);
+			for (Family f : mine) {
+				if (f.plainPhysicalPasses && !(weapon.isEnchanted() || weapon.is(HOLY) || Vampires.silver(weapon))) {
+					factor = 0.0F;
+				} else if (f.shrugs != null && f.shrugs.test(weapon)) {
+					factor *= SHRUGGED;
+				}
+			}
+			best = Math.max(best, factor);
+		}
+		return best;
+	}
+
+	/** {@code victim} taking {@code amount}: by its families' take on the kind. */
+	public static float dealt(LivingEntity victim, DamageSource source, float amount) {
+		if (amount <= 0.0F || !(victim.level() instanceof ServerLevel level) || FAMILIES.isEmpty() && loaded.isEmpty()) {
+			return amount;
+		}
+		List<Family> mine = familiesOf(victim);
 		if (mine == null) {
 			return amount;
 		}
 		Kind kind = of(victim, source);
+		ItemStack weapon = source.getWeaponItem();
+		if (kind.physical() && weapon != null && !weapon.isEmpty() && source.getDirectEntity() instanceof LivingEntity) {
+			// a weapon that strikes two ways strikes the way this body takes worst
+			for (Kind other : blowsOf(weapon)) {
+				if (takes(mine, other) > takes(mine, kind)) {
+					kind = other;
+				}
+			}
+		}
 		boolean adept = FeatsMagic.adept(source, kind);
 		float factor = 1.0F;
 		boolean passes = false, sunk = false;
@@ -308,7 +474,6 @@ public final class DamageKinds {
 				passes = true;
 			}
 			if (f.shrugs != null && kind.physical()) {
-				ItemStack weapon = source.getWeaponItem();
 				if (weapon != null && f.shrugs.test(weapon)) {
 					factor *= SHRUGGED;
 					sunk = true;
@@ -328,20 +493,97 @@ public final class DamageKinds {
 			return amount;
 		}
 		if (source.getEntity() != null || source.getDirectEntity() != null) {
-			sound(level, victim, factor, passes, sunk);
+			tell(level, victim, kind, mine, factor, passes, sunk);
+			if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && player != victim && !passes
+				&& (factor <= RESISTS || factor >= FEARS)) {
+				Bestiary.bodyHit(player, victim, kind, factor >= FEARS);
+			}
 		}
 		return amount * factor;
 	}
 
-	private static void sound(ServerLevel level, LivingEntity victim, float factor, boolean passes, boolean sunk) {
+	/**
+	 * How the blow went, heard and seen, never written (Andy's pick w3): a weakness cracks and sends chips off (flames, frost,
+	 * sparks of lightning for those), a blow the body turns lands with a dull clank and a spark off a hard body or a thud on a
+	 * soft one, a ghost's passes through with a sigh. Once in {@link #TELL_GAP} ticks a body.
+	 */
+	private static void tell(ServerLevel level, LivingEntity victim, Kind kind, List<Family> mine, float factor, boolean passes, boolean sunk) {
+		long now = level.getGameTime();
+		Long last = TOLD.get(victim);
+		if (last != null && now - last < TELL_GAP && now >= last) {
+			return;
+		}
+		boolean weak = factor >= FEARS, turned = factor <= RESISTS || sunk;
+		if (!passes && !weak && !turned) {
+			return;
+		}
+		TOLD.put(victim, now);
+		double x = victim.getX(), y = victim.getY(0.6), z = victim.getZ();
+		net.minecraft.world.level.block.Block chips = null;
+		for (Family f : mine) {
+			net.minecraft.world.level.block.Block b = CHIPS.getOrDefault(f.key(), loadedChips.get(f.key()));
+			if (b != null) {
+				chips = b;
+				break;
+			}
+		}
 		if (passes) {
-			level.playSound(null, victim.getX(), victim.getY(0.5), victim.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 0.6F, 1.3F);
-			level.sendParticles(ParticleTypes.SOUL, victim.getX(), victim.getY(0.5), victim.getZ(), 3, 0.2, 0.3, 0.2, 0.01);
-		} else if (factor <= RESISTS || sunk) {
-			level.playSound(null, victim.getX(), victim.getY(0.5), victim.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.5F, 1.2F);
-		} else if (factor >= FEARS) {
-			level.playSound(null, victim.getX(), victim.getY(0.5), victim.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 0.6F, 0.9F);
-			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 6, 0.25, 0.3, 0.25, 0.2);
+			level.playSound(null, x, y, z, SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 0.6F, 1.3F);
+			level.sendParticles(ParticleTypes.SOUL, x, y, z, 3, 0.2, 0.3, 0.2, 0.01);
+			return;
+		}
+		switch (kind) {
+			case FIRE -> {
+				if (weak) {
+					level.playSound(null, x, y, z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 0.5F, 1.3F);
+					level.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.25, 0.35, 0.25, 0.04);
+				} else {
+					level.playSound(null, x, y, z, SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.3F, 1.6F);
+					level.sendParticles(ParticleTypes.SMOKE, x, y, z, 6, 0.2, 0.3, 0.2, 0.01);
+				}
+			}
+			case COLD -> {
+				if (weak) {
+					level.playSound(null, x, y, z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.4F, 1.7F);
+					level.sendParticles(ParticleTypes.SNOWFLAKE, x, y, z, 12, 0.25, 0.35, 0.25, 0.05);
+				} else {
+					level.playSound(null, x, y, z, SoundEvents.POWDER_SNOW_STEP, SoundSource.HOSTILE, 0.6F, 0.8F);
+					level.sendParticles(ParticleTypes.CLOUD, x, y, z, 3, 0.2, 0.3, 0.2, 0.01);
+				}
+			}
+			case LIGHTNING -> {
+				level.playSound(null, x, y, z, weak ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.HOSTILE, 0.6F, weak ? 1.4F : 0.7F);
+				level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, weak ? 10 : 3, 0.25, 0.35, 0.25, 0.1);
+			}
+			case SLASHING, PIERCING, BLUDGEONING -> {
+				if (weak) {
+					// a crack, and chips off the body (bone off a skeleton, stone off a stone body)
+					level.playSound(null, x, y, z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 0.7F, 0.9F);
+					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 0.5F, 0.9F);
+					if (chips != null) {
+						level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, chips.defaultBlockState()), x, y, z, 10,
+							0.2, 0.3, 0.2, 0.15);
+					} else {
+						level.sendParticles(ParticleTypes.CRIT, x, y, z, 6, 0.25, 0.3, 0.25, 0.2);
+					}
+				} else if (chips != null || sunk) {
+					// a dull clank and a spark off a hard body
+					level.playSound(null, x, y, z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.5F, 0.7F);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y, z, 3, 0.15, 0.2, 0.15, 0.1);
+				} else {
+					// a thud on a soft one
+					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.HOSTILE, 0.8F, 0.6F);
+				}
+			}
+			default -> {
+				// the rest (holy light on the dead, poison on the living...): a ring when it bites, a clink when it doesn't
+				if (weak) {
+					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 0.6F, 0.9F);
+					level.sendParticles(ParticleTypes.CRIT, x, y, z, 6, 0.25, 0.3, 0.25, 0.2);
+				} else {
+					level.playSound(null, x, y, z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.5F, 1.2F);
+				}
+			}
 		}
 	}
 

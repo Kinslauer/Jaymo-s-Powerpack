@@ -26,7 +26,8 @@ import org.jspecify.annotations.Nullable;
  * hunt you), up to {@link #SHOWN}, and what he'd want to put it right with each: {@link #BASE} and one more for every
  * {@link #PER_POINTS} of ill will, for up to {@link #MOST} of it mended (and the hunt for you there called off). Once
  * a day for each realm (saved on you, {@link #FIXED}); he can't make a realm love you. (Andy's pick D9) He also has the
- * town's quiet work: the dark halves of paired board work ({@link PairedWork}), and pays for it when it's done.
+ * town's quiet work: the dark halves of paired board work ({@link PairedWork}), and pays for it when it's done. (Andy's
+ * pick p5) And a banishment ({@link Banishments}): he gets you pardoned for {@link #PARDON_PRICE}.
  */
 final class Fixers {
 	static final String TAG = "jaymoskingdoms.fixer";
@@ -36,6 +37,8 @@ final class Fixers {
 	static final int SHOWN = 4;
 	static final long GAP_TICKS = 24000L;
 	static final int LINES = 2;
+	/** (Andy's pick p5) Getting a banishment lifted (emeralds' worth): a pardon bought from the right clerk, never cheap. */
+	static final int PARDON_PRICE = 30;
 
 	/** On a player: realm → when he last mended their name there (game time). Saved. */
 	static final AttachmentType<Map<String, Long>> FIXED = AttachmentRegistry.create(JaymosKingdoms.id("fixer_mended"),
@@ -67,6 +70,13 @@ final class Fixers {
 			}
 		}
 		ill.sort(Comparator.comparingInt(f -> Reputation.get(p, f.id())));
+		// (Andy's pick p5) realms that banished you for stolen goods: he can get you a pardon
+		List<Faction> banished = new ArrayList<>();
+		for (Faction f : Factions.all(server)) {
+			if (!f.fallen() && Banishments.banished(p, f.id())) {
+				banished.add(f);
+			}
+		}
 		v.getLookControl().setLookAt(p, 30.0F, 30.0F);
 		// (Andy's pick D9) quiet work done for him is paid for first, and the quiet work going is offered: PairedWork
 		Faction den = PairedWork.denOf(level, v);
@@ -76,15 +86,20 @@ final class Fixers {
 			return;
 		}
 		List<String> quiet = den == null ? List.of() : PairedWork.offered(level, den);
-		if (ill.isEmpty() && quiet.isEmpty()) {
+		if (ill.isEmpty() && quiet.isEmpty() && banished.isEmpty()) {
 			Speech.tell(level, v, p, Component.translatable("speech.jaymoskingdoms.fixer.none." + level.getRandom().nextInt(LINES)), Speech.WHITE);
 			return;
 		}
-		Component words = Component.translatable(ill.isEmpty() ? "speech.jaymoskingdoms.fixer.quiet.open" : "speech.jaymoskingdoms.fixer.open."
+		Component words = Component.translatable(ill.isEmpty() && banished.isEmpty() ? "speech.jaymoskingdoms.fixer.quiet.open" : "speech.jaymoskingdoms.fixer.open."
 			+ level.getRandom().nextInt(LINES));
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (String key : quiet) {
 			choices.add(Menus.Choice.of(PairedWork.pitch(key), sp -> PairedWork.take(level, sp, v, den, key)));
+		}
+		for (Faction f : banished.subList(0, Math.min(SHOWN, banished.size()))) {
+			long milli = Money.worth(PARDON_PRICE);
+			choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.fixer.unbanish", f.name(), Money.text(here, milli)),
+				Money.canPay(p, here, milli), sp -> pardon(level, sp, v, f, here)));
 		}
 		for (Faction f : ill.subList(0, Math.min(SHOWN, ill.size()))) {
 			int mend = mend(p, f);
@@ -125,5 +140,17 @@ final class Fixers {
 		Theft.clearWanted(p, f.id());
 		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 1.0F, 0.9F);
 		Speech.tell(level, v, p, Component.translatable("speech.jaymoskingdoms.fixer.done." + level.getRandom().nextInt(LINES), f.name()), Speech.GOLD);
+	}
+
+	/** (Andy's pick p5) {@code p} pays to have their banishment from {@code f} lifted: a pardon, and the hunt there called off. */
+	private static void pardon(ServerLevel level, ServerPlayer p, Villager v, Faction f, @Nullable Faction here) {
+		long milli = Money.worth(PARDON_PRICE);
+		if (!Banishments.banished(p, f.id()) || !Money.canPay(p, here, milli) || !Money.charge(p, here, milli)) {
+			return;
+		}
+		Banishments.lift(p, f);
+		Theft.clearWanted(p, f.id());
+		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.NEUTRAL, 1.0F, 0.9F);
+		Speech.tell(level, v, p, Component.translatable("speech.jaymoskingdoms.fixer.pardoned." + level.getRandom().nextInt(LINES), f.name()), Speech.GOLD);
 	}
 }

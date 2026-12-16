@@ -57,6 +57,14 @@ final class Convictions {
 
 	/** What {@code m} truly believes in. */
 	static Set<Belief> of(Mob m) {
+		String character = Characters.id(m);
+		if (character != null) {
+			// (one of the recurring cast believes what their file says, whatever their temper: Characters)
+			Set<Belief> own = Characters.beliefs(character);
+			if (!own.isEmpty()) {
+				return own;
+			}
+		}
 		Temperaments.Temperament t = Temperaments.of(m);
 		if (t == null) {
 			return EnumSet.noneOf(Belief.class);

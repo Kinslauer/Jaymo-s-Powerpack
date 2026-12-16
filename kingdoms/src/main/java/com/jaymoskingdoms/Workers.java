@@ -280,7 +280,8 @@ public final class Workers {
 			EarlyGuns.garrison(level, mob, w.factionId());
 			// (0.7.138) one of its MCA guards on their ruler's escort, or leading a prisoner; else, posted in the
 			// throne room or at the gate, at their post while on duty
-			return Rulers.guardStep(level, e) || HallWatch.step(level, e);
+			// ((w3) a town guard with no post of their own: their beat, a wall spot or a door: GuardBeats)
+			return Rulers.guardStep(level, e) || HallWatch.step(level, e) || GuardBeats.step(level, e);
 		}
 		if (mob.entityTags().contains(WarParties.CASTER_TAG) && w instanceof Enlisted e && !mob.isSleeping() && !McaCompat.busy(mob)
 			&& (w.role() == Sorcery.WIZARD || Casters.isOffice(w.role()))) {
@@ -372,7 +373,7 @@ public final class Workers {
 		if (SupplyFetch.step(level, w) || FarmerWash.step(level, w)) {
 			return true;
 		}
-		if (!w.isCarrying() && !w.getMainHandItem().is(w.tool().getItem())) {
+		if (!w.isCarrying() && !Crude.is(w.getMainHandItem(), w.tool().getItem())) {
 			// (back at work: their tool back in hand, whatever their own day had them holding)
 			w.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
 		}

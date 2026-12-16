@@ -261,7 +261,7 @@ public final class ChronoCalculation {
 			}
 		}
 		if (worst != null && victim.level() instanceof ServerLevel level) {
-			Bleeding.open(victim, worst, false);
+			Bleeding.openStruck(victim, worst, false);
 			MagicFx.burst(level, victim.getX(), victim.getY() + victim.getBbHeight() * 0.5, victim.getZ(), COLOR, 0.5F, 5, 0.3, 0.4, 0.3);
 		}
 	}

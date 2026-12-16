@@ -26,7 +26,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -53,9 +52,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -71,8 +68,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #REALM}); the first one handed out is realm 0, the old shared hall at the world's middle, so whatever stood there
  * still stands in someone's realm.</li>
  * <li><b>Going within</b>: pick Go within from Utility to sit down and enter, or use the ] wheel while seated (only the
- * meditation picks appear then). It shows only once someone has taught you about the Within ({@link #TAUGHT}): monks and fist teachers do,
- * in Jaymo's Kingdoms (its WithinTalk). Without Kingdoms there is no one to teach it, so everyone knows it.</li>
+ * meditation picks appear then). Anyone who can meditate may go: no one has to teach it first (Andy, 2026-12-15, who
+ * dropped the monk or fist teacher's lesson). {@link #TAUGHT} is still kept, for Jaymo's Kingdoms' WithinTalk.</li>
  * <li><b>Your body stays behind</b>: a stand-in of you, solid with ki and a faint light about it, sits where you sat
  * ({@link Body}). If you are attuned to ki ({@link #attuned}) nothing can hurt it. If you aren't, it can be struck, and
  * monsters nearby will go for it, so sit somewhere safe: <b>a blow on it pulls you straight back out</b>, into your body,
@@ -85,8 +82,9 @@ import org.jspecify.annotations.Nullable;
  * takes you into the realm they are in.</li>
  * <li><b>The door</b> on the Lookout still works: it leads into your own realm, and its twin in your realm leads back to the
  * Lookout (or to your body, if you came by meditating).</li>
- * <li>In each realm stands a <b>weapon rack</b> ({@link #rack}, a plain placeholder for the editor to come) and there is room
- * left for up to three training dummies ({@link #dummySpot}); none are built yet.</li>
+ * <li>In each realm stands a <b>weapon rack</b> ({@link #rack}, {@link WithinRack}): use it to set your strings, stance
+ * ability and executions in the editor ({@link WithinEditor}), the only place they're set. Across the floor are three pale
+ * pads for training dummies ({@link #dummySpot}): use one empty-handed and a dummy stands up on it ({@link WithinDummies}).</li>
  * </ul>
  * Everything kept on the player is in the pack's namespace, so reincarnation (Mortality.wipe) clears it.
  */
@@ -179,6 +177,10 @@ public final class Within {
 	}
 
 	public static void init() {
+		// first, so a dummy's blow stops you short before being struck down here wakes you in your body
+		WithinDummies.init();
+		WithinRack.init();
+		WithinEditor.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> ask(ctx.player(), payload.what()));
 		ServerTickEvents.END_SERVER_TICK.register(Within::tick);
@@ -243,9 +245,12 @@ public final class Within {
 
 	// ---------------------------------------------------------------- who may go
 
-	/** Whether {@code player} was taught about the Within (everyone is, without Jaymo's Kingdoms: there's no one to teach it). */
+	/**
+	 * Whether {@code player} knows the Within: everyone does now (Andy, 2026-12-15: no monk or fist teacher needs to tell you
+	 * first). Meditating still needs the Meditation perk; that check is Meditate's.
+	 */
 	public static boolean taught(Player player) {
-		return !FabricLoader.getInstance().isModLoaded("jaymoskingdoms") || Boolean.TRUE.equals(player.getAttached(TAUGHT));
+		return true;
 	}
 
 	/**
@@ -330,7 +335,7 @@ public final class Within {
 		return centre(realm).offset(RACK_X, 0, 0);
 	}
 
-	/** Where training dummy {@code i} (0 to 2) will stand in realm {@code realm}; nothing is built there yet. */
+	/** Where training dummy {@code i} (0 to 2) stands in realm {@code realm}; its pad is the block below ({@link WithinDummies}). */
 	public static BlockPos dummySpot(int realm, int i) {
 		int[] at = DUMMY_SPOTS[Math.floorMod(i, DUMMY_SPOTS.length)];
 		return centre(realm).offset(at[0], 0, at[1]);
@@ -338,7 +343,7 @@ public final class Within {
 
 	/**
 	 * Builds what's missing of realm {@code realm}: the pale floor with the door and its lantern and basin (as the old hall
-	 * was), and the weapon rack. Each part is looked for first, so an old hall keeps what it has.
+	 * was), the weapon rack and the dummies' pads. Each part is looked for first, so an old hall keeps what it has.
 	 */
 	public static void build(ServerLevel within, int realm) {
 		BlockPos c = centre(realm);
@@ -355,17 +360,11 @@ public final class Within {
 			set(within, c.offset(-3, 0, -3), Blocks.LANTERN.defaultBlockState());
 			set(within, c.offset(3, 0, -3), Blocks.WATER_CAULDRON.defaultBlockState());
 		}
-		BlockPos rack = rack(realm);
-		if (!within.getBlockState(rack.above(2)).is(Blocks.DARK_OAK_SLAB)) {
-			// a plain rack of dark wood (a stand-in itself, till the editor gives it its use): two posts, a rail and a shelf
-			for (int dz = -1; dz <= 1; dz++) {
-				BlockPos foot = rack.offset(0, 0, dz);
-				boolean post = dz != 0;
-				set(within, foot, post ? Blocks.DARK_OAK_FENCE.defaultBlockState() : Blocks.DARK_OAK_TRAPDOOR.defaultBlockState());
-				set(within, foot.above(), post ? Blocks.DARK_OAK_FENCE.defaultBlockState() : Blocks.AIR.defaultBlockState());
-				set(within, foot.above(2), Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-			}
+		if (!WithinRack.built(within, realm)) {
+			// the weapon rack, where strings are set (an old realm's plain placeholder rack makes way for it)
+			WithinRack.build(within, realm);
 		}
+		WithinDummies.build(within, realm);
 	}
 
 	private static void set(ServerLevel level, BlockPos pos, BlockState state) {
@@ -384,6 +383,10 @@ public final class Within {
 			player.stopRiding();
 		}
 		player.teleportTo(within, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+		if (!visitor) {
+			// the rack shows what its owner can set (a sparring guest's own go up when they use it)
+			WithinRack.fill(within, realm, player);
+		}
 		return at;
 	}
 

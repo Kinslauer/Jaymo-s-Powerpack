@@ -161,6 +161,8 @@ public final class ActionWheelScreen extends Screen {
 	 * amber and the Meditation ring's pale white-blue.
 	 */
 	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A, 0xFFC8E4F4};
+	/** The Magic ring's colour, an enchanted rose: the Tab sign's key cap when Tab leads there next ({@link #tabSign}). */
+	private static final int MAGIC_ACCENT = 0xFFE07AC8;
 	/** The Meditation ring's slots, clockwise from the top: all there is on the wheel while you sit in meditation. */
 	private static final int[] MEDITATION_SLOTS = {GO_WITHIN, COME_BACK, SIT_POSE, STAND_UP};
 	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
@@ -1508,6 +1510,7 @@ public final class ActionWheelScreen extends Screen {
 			graphics.pose().popMatrix();
 		}
 		int outer = r + 6;
+		tabSign(graphics, player, cx, cy - outer - 16, open);
 		Component name = selected < 0 ? Component.translatable("screen.jaymospowers.action_wheel.main")
 			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected]);
 		Component text = selected < 0
@@ -1622,9 +1625,9 @@ public final class ActionWheelScreen extends Screen {
 		int hy = cy - outer - 14;
 		// (over the world, not the wheel: light, with a shadow, on either look)
 		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
+		tabSign(graphics, player, cx, hy - 16, UiStyle.progress(openedAt, 0L, OPEN_MS));
 		Component back = Component.translatable(view == MEDITATION ? "screen.jaymospowers.action_wheel.meditation.close"
-			: view != POWERS ? "screen.jaymospowers.action_wheel.back"
-			: usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back_powers_magic" : "screen.jaymospowers.action_wheel.back_powers");
+			: view != POWERS || usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back" : "screen.jaymospowers.action_wheel.back_powers");
 		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
 
 		int shown = picked >= 0 ? picked : selected;
@@ -1640,6 +1643,51 @@ public final class ActionWheelScreen extends Screen {
 
 	private boolean overHeader(int mouseX, int mouseY, int top) {
 		return mouseY >= top - 2 && mouseY <= top + 20 && Math.abs(mouseX - width / 2) < 80;
+	}
+
+	/**
+	 * Where Tab goes from the ring on show, for the sign atop the wheel ({@link #swapPowers}): the Powers ring, then the Magic
+	 * ring; null when it goes nowhere new (back to the first ring from Powers, or nothing behind it, or sat in meditation).
+	 */
+	private @Nullable Component tabNext(LocalPlayer player) {
+		if (meditating(player)) {
+			return null;
+		}
+		boolean magic = usable(player, MAGIC);
+		if (view == POWERS) {
+			return magic ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.magic") : null;
+		}
+		boolean powers = !powerSlots(player).isEmpty();
+		return powers && magic ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.powers_magic")
+			: powers ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.powers")
+			: magic ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.magic") : null;
+	}
+
+	/**
+	 * (Andy, 2026-12-15: magic stays "behind the tab menu, but there should be a signifier atop the wheel saying press tab")
+	 * The sign atop the wheel: "Press", a Tab key cap, and where Tab goes ({@link #tabNext}), centred on {@code cx}, its key
+	 * cap's top at {@code top}; the cap in the colour of the ring it leads to. Fades in as the wheel springs open.
+	 */
+	private void tabSign(GuiGraphicsExtractor graphics, LocalPlayer player, int cx, int top, float open) {
+		Component next = tabNext(player);
+		if (next == null || open <= 0.02F) {
+			return;
+		}
+		Component press = Component.translatable("screen.jaymospowers.action_wheel.tab_sign.press");
+		Component key = Component.translatable("screen.jaymospowers.action_wheel.tab_sign.key");
+		int pw = font.width(press), kw = font.width(key) + 8, nw = font.width(next), gap = 4;
+		int x = cx - (pw + gap + kw + gap + nw) / 2;
+		int textY = top + 3;
+		// (over the world, not the wheel: light, with a shadow, on either look, like a ring's name)
+		graphics.text(font, press, x, textY, UiStyle.fade(UiStyle.DIM, open), true);
+		int kx = x + pw + gap;
+		int rim = UiStyle.fade(view == POWERS || powerSlots(player).isEmpty() ? MAGIC_ACCENT : ACCENT[POWERS], open);
+		// the key cap: a rim in the colour of what's behind Tab, a dark face, a lighter top edge
+		graphics.fill(kx - 1, top - 1, kx + kw + 1, top + 13, rim);
+		graphics.fill(kx, top, kx + kw, top + 12, UiStyle.fade(0xE0202024, open));
+		graphics.fill(kx, top, kx + kw, top + 1, UiStyle.fade(0x40FFFFFF, open));
+		graphics.text(font, key, kx + 4, textY, UiStyle.fade(0xFFFFFFFF, open), true);
+		graphics.text(font, next, kx + kw + gap, textY, UiStyle.fade(UiStyle.mix(rim | 0xFF000000, 0xFFFFFFFF, 0.35F), open), true);
 	}
 
 	/** The box under the wheel: the name (uncovered left to right) and all of what it does, as tall as it needs. */

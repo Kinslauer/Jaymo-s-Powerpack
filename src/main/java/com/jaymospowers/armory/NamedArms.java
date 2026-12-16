@@ -103,7 +103,7 @@ public final class NamedArms {
 				level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 6, 0.2, 0.3, 0.2, 0.2);
 			}
 		} else if (weapon.is(WarArms.BLEEDING_BLADE)) {
-			Bleeding.open(victim, BodyPart.BODY, false);
+			Bleeding.openStruck(victim, BodyPart.BODY, false);
 		} else if (weapon.is(WarArms.BANE_BLADE)) {
 			if (magical(victim)) {
 				extra(level, victim, by, BANE_DAMAGE);

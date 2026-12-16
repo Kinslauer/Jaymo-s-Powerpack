@@ -317,6 +317,20 @@ public final class Captives {
 		LOADED.add(v);
 	}
 
+	/**
+	 * (Andy's pick m4, 2026-12-16) {@code v}, one of the villagers Mineshafts Reimagined puts in a shaft the diggers hold
+	 * ({@code mineshafts/ShaftFolk}), held there in chains as taken from the nearest settlement far enough off. False
+	 * (nothing done) when there's no settlement to have taken them from.
+	 */
+	public static boolean chainHere(ServerLevel level, Villager v) {
+		Faction home = farSettlement(level.getServer(), v.blockPosition());
+		if (home == null) {
+			return false;
+		}
+		hold(level, v, home);
+		return true;
+	}
+
 	/** In chains (they don't move, and nothing harms or even sees them) or out of them. */
 	private static void bind(Villager v, boolean chained) {
 		v.setNoAi(chained);

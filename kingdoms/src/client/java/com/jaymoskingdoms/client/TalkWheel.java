@@ -38,6 +38,24 @@ public final class TalkWheel {
 				return Component.translatable(base + "." + cls.key());
 			}
 		}
+		if (language.has(base + ".v.0")) {
+			// (Andy 2026-12-15, his note on pick b2) a line with several ways of saying it (taking your leave): a different
+			// one from the last each time
+			int n = 0;
+			while (language.has(base + ".v." + n)) {
+				n++;
+			}
+			int last = LAST.getOrDefault(answer, -1);
+			int pick = n == 1 ? 0 : java.util.concurrent.ThreadLocalRandom.current().nextInt(n - (last >= 0 && last < n ? 1 : 0));
+			if (n > 1 && last >= 0 && last < n && pick >= last) {
+				pick++;
+			}
+			LAST.put(answer, pick);
+			return Component.translatable(base + ".v." + pick);
+		}
 		return language.has(base) ? Component.translatable(base) : null;
 	}
+
+	/** The way of saying each many-ways line used last. */
+	private static final java.util.Map<String, Integer> LAST = new java.util.HashMap<>();
 }

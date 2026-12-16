@@ -160,9 +160,8 @@ public final class Meditate {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (entity instanceof ServerPlayer player && damageTaken > 0.0F) {
 				LOOKING_DOWN.remove(player.getUUID());
-				if (HELD.contains(player.getUUID()) || SITTING.remove(player.getUUID())) {
+				if (HELD.contains(player.getUUID()) || sitting(player)) {
 					BROKEN_UNTIL.put(player.getUUID(), player.level().getGameTime() + HURT_BREAK);
-					SEATED.remove(player.getUUID());
 					stop(player);
 				}
 			}
@@ -267,10 +266,8 @@ public final class Meditate {
 	public static void breakOff(ServerPlayer player) {
 		UUID id = player.getUUID();
 		LOOKING_DOWN.remove(id);
-		if (HELD.contains(id) || SITTING.remove(id)) {
+		if (HELD.contains(id) || sitting(player)) {
 			BROKEN_UNTIL.put(id, player.level().getGameTime() + HURT_BREAK);
-			SEATED.remove(id);
-			SNEAKING.remove(id);
 			stop(player);
 		}
 	}
@@ -349,6 +346,12 @@ public final class Meditate {
 	}
 
 	private static void stop(ServerPlayer player) {
+		// End the session before clearing its visible pose, or tick recreates it on the next pass.
+		UUID id = player.getUUID();
+		SITTING.remove(id);
+		SEATED.remove(id);
+		SNEAKING.remove(id);
+		LOOKING_DOWN.remove(id);
 		if (player.hasAttached(STATE)) {
 			player.removeAttached(STATE);
 		}
@@ -450,9 +453,6 @@ public final class Meditate {
 			if (!still || !canMeditate(player) || BROKEN_UNTIL.getOrDefault(id, 0L) > now || stoodUp
 				|| seat != null && Sitting.seat(level, seat.pos(), player) == null) {
 				// moved, jumped, hit, stood up or the seat went: a held key settles in again once still; a sit is over until you sit again
-				SITTING.remove(id);
-				SEATED.remove(id);
-				SNEAKING.remove(id);
 				stop(player);
 				continue;
 			}

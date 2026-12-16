@@ -495,7 +495,8 @@ public final class Downed {
 		// has them tend (Temperaments)
 		// (Andy, 2026-11-12) nor one someone is carrying: whoever carries them is seeing to them
 		if (body.isPassenger() || body.isOnFire() || PowersCompat.isCarried(body) || body.entityTags().contains(REVIVE_TAG) || body instanceof ServerPlayer p && !helpable(p)
-			|| FieldMedics.claimed(body)) {
+			|| FieldMedics.claimed(body) || Swoons.fresh(body)) {
+			// (Andy's pick r6: one who's just swooned in front of a player is the player's to see to first, for a little)
 			return;
 		}
 		ServerPlayer player = body instanceof ServerPlayer p ? p : null;

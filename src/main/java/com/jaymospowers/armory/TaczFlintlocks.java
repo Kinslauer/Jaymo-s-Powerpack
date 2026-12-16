@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,7 +38,9 @@ import org.jspecify.annotations.Nullable;
  * when it loads or comes near a player, and lying on the ground. WeaponMod's flintlock pistol is replaced the same way,
  * but for now only where players have it (crafted, carried, stored, on the ground): NPCs keep WeaponMod's pistols until
  * they learn ours (Andy, 2026-12-08: players first). WeaponMod's bullets stay (a bullet crafts into a musket ball and
- * back, and ours fires musket balls);</li>
+ * back), but ours load them as musket balls: wherever TaCZ looks through you for rounds (to reload, to say whether you
+ * have any, and on the HUD), a bullet you carry counts as a musket ball ({@link #asTaczAmmo}, the TaCZ ammo mixins).
+ * Andy, 2026-12-15: every musket ball, ours and WeaponMod's, stacks to 16 and loads from anywhere on you;</li>
  * <li>a pistol fired from a player's hand goes on to the next loaded one they carry ({@link FlintlockString});</li>
  * <li>a shot from one is a black-powder shot as before: {@link GunBlast}'s fire and smoke from the muzzle (on top of the
  * gun's own flash, hammer, spark and pan flash, in its animations).</li>
@@ -64,6 +67,8 @@ public final class TaczFlintlocks {
 	static final int SWEEP_TICKS = 40;
 	/** How far (blocks) from a player mobs are looked over. */
 	static final double SWEEP_RANGE = 48.0;
+	/** How many musket balls stack, ours and WeaponMod's bullets alike. */
+	public static final int BULLET_STACK = 16;
 
 	private TaczFlintlocks() {
 	}
@@ -71,6 +76,12 @@ public final class TaczFlintlocks {
 	public static void init() {
 		// (its recipe's data stands only with TaCZ and WeaponMod in, but its type is always known)
 		FixBayonetRecipe.register();
+		if (FabricLoader.getInstance().isModLoaded(WEAPONMOD)) {
+			// WeaponMod's Musket Round stacks as our musket balls do (Andy: every musket ball stacks to 16)
+			DefaultItemComponentEvents.MODIFY.register(context -> context.modify(
+				item -> BuiltInRegistries.ITEM.getKey(item).equals(Identifier.fromNamespaceAndPath(WEAPONMOD, "bullet")),
+				(builder, lookup, item) -> builder.set(DataComponents.MAX_STACK_SIZE, BULLET_STACK)));
+		}
 		if (!TaczGuns.LOADED) {
 			return;
 		}
@@ -166,6 +177,10 @@ public final class TaczFlintlocks {
 		if (!LOADED || stack.isEmpty()) {
 			return null;
 		}
+		ItemStack resized = resized(stack);
+		if (resized != null) {
+			return resized;
+		}
 		String kind = kind(stack);
 		if (kind == null) {
 			return null;
@@ -179,6 +194,75 @@ public final class TaczFlintlocks {
 			out.set(DataComponents.CUSTOM_NAME, stack.get(DataComponents.CUSTOM_NAME));
 		}
 		return out;
+	}
+
+	/**
+	 * Our flintlock ammo {@code stack} with its proper stack size ({@link TaczGuns#flintlockAmmo}), if it lacks it: one
+	 * crafted before musket balls stacked, or made where TaCZ's index said otherwise. Null if it's right, or isn't ours,
+	 * or holds more than the size (a stack can't be bigger than its size, so that waits for {@link #splitOverstacked}).
+	 */
+	static @Nullable ItemStack resized(ItemStack stack) {
+		int size = TaczGuns.flintlockAmmoStack(TaczGuns.flintlockAmmoName(stack));
+		if (size <= 0 || stack.getCount() > size || stack.getMaxStackSize() == size) {
+			return null;
+		}
+		ItemStack out = stack.copy();
+		out.set(DataComponents.MAX_STACK_SIZE, size);
+		return out;
+	}
+
+	/**
+	 * Our ammo or WeaponMod's bullets in {@code player}'s inventory holding more than their stack size (a 32 from before
+	 * musket balls stacked to 16) split, the rest handed back (dropped if there's no room).
+	 */
+	static void splitOverstacked(ServerPlayer player) {
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack stack = inventory.getItem(i);
+			int size = TaczGuns.flintlockAmmoStack(TaczGuns.flintlockAmmoName(stack));
+			// (a bullet's size is its item's own, so it gets none of its own)
+			boolean ours = size > 0;
+			if (!ours && isBullet(stack)) {
+				size = BULLET_STACK;
+			}
+			if (size <= 0 || stack.getCount() <= size) {
+				continue;
+			}
+			ItemStack rest = stack.split(stack.getCount() - size);
+			if (ours) {
+				stack.set(DataComponents.MAX_STACK_SIZE, size);
+				rest.set(DataComponents.MAX_STACK_SIZE, size);
+			}
+			inventory.setItem(i, stack);
+			while (!rest.isEmpty()) {
+				inventory.placeItemBackInInventory(rest.split(size), net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+		}
+	}
+
+	private static net.minecraft.world.item.@Nullable Item bullet;
+
+	/** WeaponMod's bullet, the Musket Round. */
+	static boolean isBullet(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (bullet == null) {
+			bullet = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(WEAPONMOD, "bullet"));
+		}
+		return bullet != net.minecraft.world.item.Items.AIR && stack.is(bullet);
+	}
+
+	/**
+	 * What TaCZ should see for {@code stack} when it looks through someone for rounds: WeaponMod's bullet as as many of our
+	 * musket balls (only the count is taken from it: what's taken out is the bullet itself), anything else as it is.
+	 */
+	public static ItemStack asTaczAmmo(ItemStack stack) {
+		if (!LOADED || !isBullet(stack)) {
+			return stack;
+		}
+		ItemStack ball = TaczGuns.flintlockAmmo("musket_ball", stack.getCount());
+		return ball.isEmpty() ? stack : ball;
 	}
 
 	/** Swaps any replaced gun or shot {@code living} wears or holds; the flintlock pistol only when {@code pistols} (a player). */
@@ -211,6 +295,7 @@ public final class TaczFlintlocks {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			replaceIn(player.getInventory());
+			splitOverstacked(player);
 			replaceHeld(player, true);
 			replaceIn(player.getEnderChestInventory());
 			// whatever container the player has open (a chest, a barrel, a villager's or a horse's inventory)

@@ -33,7 +33,7 @@ public final class FollowersScreen extends Screen {
 	private static final int[] ORDERS = {Followers.FOLLOW, Followers.FIGHT, Followers.HOLD, Followers.STAND, Followers.PATROL, Followers.CLEAR, Followers.FREE};
 	/** The formation's buttons, top to bottom. */
 	private static final int[] FORMATION = {Formations.LINE, Formations.WEDGE, Formations.SQUARE, Formations.COLUMN, Formations.PLACE, Formations.HOLD,
-		Formations.FOLLOW, Formations.CHARGE, Formations.SET_ON, Formations.BREAK};
+		Formations.FOLLOW, Formations.CHARGE, Formations.SET_ON, Formations.AUTO_TOGGLE, Formations.BREAK};
 	private static @Nullable KeyMapping key;
 
 	private final int target;

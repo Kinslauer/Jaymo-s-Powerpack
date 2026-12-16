@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +30,8 @@ import net.minecraft.world.entity.player.Player;
  * A full mask (or the symbiote's suit) hides the greying, as it hides blood.
  */
 public final class BlightLook extends RenderLayer<AvatarRenderState, PlayerModel> {
-	/** On a blighted player's render state: the wash's colour (ARGB, its alpha the stage's strength). */
+	private static final Identifier WASH = Identifier.fromNamespaceAndPath("jaymoskingdoms", "textures/astronomy/white.png");
+	/** The wash colour and strength for this player. */
 	static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:blight_look");
 
 	/** The wash's strength by stage (alpha, 0-255), and how much of the Hollow's colour is mixed into the grey. */
@@ -79,7 +81,7 @@ public final class BlightLook extends RenderLayer<AvatarRenderState, PlayerModel
 			return;
 		}
 		PlayerModel model = VampireLooks.glowBody(this.getParentModel());
-		collector.order(1).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(state.skin.body().texturePath()), lightCoords,
+		collector.order(1).submitModel(model, state, poseStack, RenderTypes.entityTranslucent(WASH), lightCoords,
 			OverlayTexture.NO_OVERLAY, wash, null, state.outlineColor);
 	}
 

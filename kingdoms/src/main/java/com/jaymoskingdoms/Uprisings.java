@@ -233,7 +233,10 @@ final class Uprisings {
 				continue;
 			}
 			v.addTag(RISER_TAG);
-			v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ARMS[random.nextInt(ARMS.length)]));
+			// (Andy 2026-12-16, j4) what their trade would take up: a butcher's cleaver, a farmer's pitchfork, a smith's hammer
+			if (Arsenal.give(v, Arsenal.trade(v), Arsenal.campMetal(v)).isEmpty()) {
+				v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ARMS[random.nextInt(ARMS.length)]));
+			}
 			if (random.nextInt(3) == 0) {
 				Speech.say(level, v, Component.translatable("rising.jaymoskingdoms.shout." + random.nextInt(LINES), player.getDisplayName()), Speech.RED, 32.0);
 			}

@@ -79,6 +79,15 @@ public final class MobCombat {
 	/** The blow lands no sooner than this into the swing (ticks). */
 	static final int MIN_UPSWING_TICKS = 4;
 	/**
+	 * Andy (2026-12-15), sparring a guard: "it was completely unreadable ... i only blocked one attack and it was by luck". A
+	 * blow now comes on a line picked as it starts and shows it (Powers' guard stances: the star at that height, an up arrow, a
+	 * down arrow or a straight line), at anyone ("everyone fighting period, it should all be one combat system. with
+	 * directional readable attacks"), and a blow at a player winds up at least this long (ticks) so that shape stands solid
+	 * for it, as a monster's does (Powers' {@code AttackTells.SHAPE_SOLID}, 0.8 s, his 2026-12-11 pick). A red one's star and
+	 * shape come out this long before it lands.
+	 */
+	static final int LINE_SOLID = 16;
+	/**
 	 * Andy: "the barbarian that approached seemed unable to hit them himself". A spider small enough to squash
 	 * ({@link com.jaymoskingdoms.wild.SpiderSquash#squashable}) skitters a block or two in a slow swing's wind-up and was
 	 * out of reach when the blow fell, every time. At one the blow comes down at once ({@link #MIN_UPSWING_TICKS}), and
@@ -223,6 +232,10 @@ public final class MobCombat {
 		long feintAt = -1, lastFeint = -1000;
 		/** (Hellish Quart picks) The side the last feint stepped to (1 left, -1 right, 0 none): the next swing steps in on the other. */
 		int feintStep;
+		/** The line this swing's blow comes on (Powers' guard stances, picked as it starts), or {@link Integer#MIN_VALUE} for none. */
+		int line = Integer.MIN_VALUE;
+		/** How far a plain blow reaches (blocks): a flail's further ({@link #flailBlow}). */
+		double reach = BASE_REACH;
 	}
 
 	private static final Map<Mob, Swing> SWINGS = new WeakHashMap<>();
@@ -267,6 +280,7 @@ public final class MobCombat {
 		}
 		JaymosKingdoms.LOGGER.info("Better Combat is here: humanoid mobs fight with its weapon moves");
 		ServerTickEvents.END_SERVER_TICK.register(MobCombat::tick);
+		StreetBoxers.register();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(MobCombat::allowDamage);
 	}
 
@@ -278,7 +292,8 @@ public final class MobCombat {
 		if (mob instanceof Folk folk && (!folk.combatant() || folk.role() == Folk.ARCHER)) {
 			return false;
 		}
-		return BetterCombatBridge.moves(mob.getMainHandItem()) != null;
+		// ((Andy 2026-12-16, w11) and a flail, which Better Combat need not know: its own blow, flailBlow)
+		return BetterCombatBridge.moves(mob.getMainHandItem()) != null || Arsenal.flail(mob.getMainHandItem());
 	}
 
 	/**
@@ -326,6 +341,10 @@ public final class MobCombat {
 		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
+		if (Arsenal.flail(mob.getMainHandItem())) {
+			flailBlow(level, mob, target);
+			return;
+		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
 		if (moves == null || moves.attacks().isEmpty()) {
 			return;
@@ -348,15 +367,18 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
-		if (now - swing.endsAt > COMBO_RESET_TICKS) {
+		// (a training partner repeating one attack: the same move each time, TrainingPartners)
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
-		Move move = pick(mob, moves, swing.combo);
+		ItemStack weapon = offHand ? mob.getOffhandItem() : mob.getMainHandItem();
+		Move move = pick(mob, moves, weapon, swing.combo);
 		double reach = moves.reach() * move.reachScale();
 		if (gap(mob, target) > reach * START_REACH_SHARE || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		start(level, mob, target, moves, move, red(mob, moves, move), swing, now, offHand);
+		start(level, mob, target, moves, move, !repeating && red(mob, moves, weapon, move), swing, now, offHand);
 		// (ml-crit) a heavy weapon's blow may be timed to fall from a jump
 		Blows.plan(mob, target, swing.hitAt, now);
 	}
@@ -401,7 +423,11 @@ public final class MobCombat {
 		if (red && !small(target)) {
 			length = redLength(length, move.upswing(), mob);
 		}
+		int natural = length;
+		length = lined(length, move.upswing(), target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * move.upswing()));
+		// (a swing stretched for its line keeps its own recovery: only the wind-up is longer)
+		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * move.upswing())));
 		swing.target = target;
 		swing.move = move;
 		swing.plain = false;
@@ -414,9 +440,14 @@ public final class MobCombat {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
 		redTell(level, mob, target, red, swing, now);
+		// (Andy's pick m1, 2026-12-16) a swing a player learns tells Powers' ledger as it starts, so seeing it land, blocking
+		// it and stopping it count toward it (Learning)
+		if (offered(offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation())) {
+			PowersCompat.learnThrown(mob, "swing:" + move.animation(), (int) (swing.hitAt - now));
+		}
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
-		swing.endsAt = now + length;
+		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		swing.combo++;
 		// Fiery Combat owns the shared slowdown when Powers is present; otherwise the move's own modifier remains.
@@ -456,9 +487,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return false;
 		}
-		Move heaviest = pick(mob, moves, 0);
+		Move heaviest = pick(mob, moves, mob.getMainHandItem(), 0);
 		for (int i = 1; i < moves.attacks().size(); i++) {
-			Move other = pick(mob, moves, i);
+			Move other = pick(mob, moves, mob.getMainHandItem(), i);
 			if (other.damage() > heaviest.damage()) {
 				heaviest = other;
 			}
@@ -491,7 +522,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
-		if (now - swing.endsAt > COMBO_RESET_TICKS) {
+		// (a training partner repeating one attack: the same blow each time, never red, TrainingPartners)
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
 		// (0.7.577) only at a foe in reach and sight, as a Better Combat swing starts (attackTick): MCA's melee task asks
@@ -500,28 +533,38 @@ public final class MobCombat {
 		if (gap(mob, target) > BASE_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		boolean red = (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
+		boolean red = !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
 		int length = swingTicks(mob);
 		if (red && !small(target)) {
 			length = redLength(length, PLAIN_UPSWING, mob);
 		}
+		int natural = length;
+		length = lined(length, PLAIN_UPSWING, target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * PLAIN_UPSWING));
+		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * PLAIN_UPSWING)));
 		// ((st-dodge) two blades go hand after hand: the off hand's turn is the game's off-arm swing)
 		boolean offHand = DualBlades.offNext(mob);
 		swing.target = target;
 		swing.move = null;
 		swing.plain = true;
+		swing.reach = BASE_REACH;
 		swing.red = red;
 		swing.offHand = offHand;
 		swing.hitAt = now + Math.min(upswing, length - 1);
 		redTell(level, mob, target, red, swing, now);
 		// (st-dodge) a bandit or assassin who sees it coming may roll out of it
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
-		swing.endsAt = now + length;
+		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		PowersCompat.fieryGrounded(mob, length);
 		String animation = mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
+		if (!offHand && StreetBoxers.boxes(mob)) {
+			// (Andy's pick m4, 2026-12-16) bare-handed, a person boxes in its style: Powers' boxing poses draw the punch
+			StreetBoxers.punch(mob, (int) (swing.hitAt - now));
+			mob.setAggressive(true);
+			return;
+		}
 		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) PLAIN_UPSWING);
 		boolean animated = false;
 		for (ServerPlayer player : offHand ? List.<ServerPlayer>of() : PlayerLookup.tracking(mob)) {
@@ -536,6 +579,71 @@ public final class MobCombat {
 		mob.setAggressive(true);
 	}
 
+	/** (w11) A flail's whirl is this share of its blow, the slam the rest; at least this long (ticks); it reaches this far (blocks). */
+	static final double FLAIL_UPSWING = 0.6, FLAIL_REACH = 3.6;
+	static final int FLAIL_LEAST = 24;
+	/** The flail comes down on its one foe as Better Combat's one-handed slam. */
+	static final String SLAM = "bettercombat:one_handed_slam";
+
+	/**
+	 * Andy (2026-12-16, pick w11: "it should be a single target attack"): a fighter with Balkon's flail whirls it overhead and brings it
+	 * down on its one foe, as a player's flail is whirled and let fall ({@code Lash}) but plain: one target, no sweep. The whirl is the
+	 * wind-up ({@link #FLAIL_UPSWING} of a blow {@link #FLAIL_LEAST} ticks at least), always on the high line (Powers' guard
+	 * stances: an overhead blow, guarded high), its star and the incoming cue for the one it's at as any blow's; Powers draws the chain
+	 * and ball whirling and falling ({@link PowersCompat#npcFlail}). A heavy one now and then is red, as any blow.
+	 */
+	static void flailBlow(ServerLevel level, Mob mob, LivingEntity target) {
+		long now = level.getGameTime();
+		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
+		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
+			return;
+		}
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (gap(mob, target) > FLAIL_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
+			return;
+		}
+		boolean red = !repeating && mob.getRandom().nextFloat() < redChance(mob);
+		int length = Math.max(FLAIL_LEAST, swingTicks(mob));
+		if (red && !small(target)) {
+			length = redLength(length, FLAIL_UPSWING, mob);
+		}
+		int natural = length;
+		length = lined(length, FLAIL_UPSWING, target);
+		int upswing = Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * FLAIL_UPSWING));
+		int recovery = natural - Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * FLAIL_UPSWING));
+		swing.target = target;
+		swing.move = null;
+		swing.plain = true;
+		swing.reach = FLAIL_REACH;
+		swing.red = red;
+		swing.offHand = false;
+		swing.hitAt = now + Math.min(upswing, length - 1);
+		// (overhead, always: the line is the weapon's, not picked)
+		swing.line = lines(target) && PowersCompat.aimLine(mob, FLAIL_LINE, swing.hitAt + 2) ? FLAIL_LINE : Integer.MIN_VALUE;
+		tellLead(level, mob, target, red, swing, now);
+		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
+		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
+		swing.lastSwing = now;
+		swing.combo++;
+		PowersCompat.fieryGrounded(mob, length);
+		PowersCompat.npcFlail(mob, now, swing.hitAt, target.getId());
+		MobSwing packet = new MobSwing(mob.getId(), SLAM, length, (float) FLAIL_UPSWING);
+		boolean animated = false;
+		for (ServerPlayer player : PlayerLookup.tracking(mob)) {
+			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
+				ServerPlayNetworking.send(player, packet);
+				animated = true;
+			}
+		}
+		if (!animated) {
+			mob.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);
+		}
+		mob.setAggressive(true);
+	}
+
+	/** Powers' high line (its guard stances' {@code HIGH}): a flail's blow always comes from overhead. */
+	static final int FLAIL_LINE = 1;
+
 	/** (0.7.283) A plain blow too heavy to parry. */
 	static boolean plainHeavy(Mob mob) {
 		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
@@ -543,7 +651,7 @@ public final class MobCombat {
 	}
 
 	/** (0.7.283) The plain blow lands on its one target, if it's still in reach and sight; a miss is heard. */
-	private static void plainStrike(ServerLevel level, Mob mob, @Nullable LivingEntity target, boolean heavy, boolean offHand) {
+	private static void plainStrike(ServerLevel level, Mob mob, @Nullable LivingEntity target, boolean heavy, boolean offHand, double reach) {
 		Blows.blown(mob);
 		// ((st-dodge) the blow is this hand's: an off hand's strikes with its own blade, DualBlades)
 		DualBlades.swung(mob, offHand);
@@ -552,7 +660,7 @@ public final class MobCombat {
 			target = null;
 		}
 		if (target == null || !target.isAlive() || target.level() != level
-			|| gap(mob, target) > BASE_REACH + 0.25 + slack(target) && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
+			|| gap(mob, target) > reach + 0.25 + slack(target) && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, mob.getSoundSource(), 0.6F, 0.8F);
 			return;
 		}
@@ -560,7 +668,10 @@ public final class MobCombat {
 			mob.addTag(UNPARRYABLE_TAG);
 		}
 		try {
-			mob.doHurtTarget(level, target);
+			// (Andy's pick m4) a boxer's punch landing is seen by everyone watching, toward its style
+			if (mob.doHurtTarget(level, target) && !offHand && StreetBoxers.boxing(mob)) {
+				StreetBoxers.landed(level, mob, target);
+			}
 		} finally {
 			if (heavy) {
 				mob.removeTag(UNPARRYABLE_TAG);
@@ -578,9 +689,9 @@ public final class MobCombat {
 	 * throws only now and then, always is; a two-handed weapon's swing (every one heavy), or a heavy move with nothing
 	 * plainer to swap for, only by the roll. A band reading a parrier ({@link FoeLore}) rolls on any swing, more often.
 	 */
-	static boolean red(Mob mob, Moves moves, Move move) {
+	static boolean red(Mob mob, Moves moves, ItemStack weapon, Move move) {
 		boolean heavy = heavy(moves, move);
-		if (heavy && !moves.twoHanded() && usable(mob, moves).stream().anyMatch(other -> !heavy(moves, other))) {
+		if (heavy && !moves.twoHanded() && usable(mob, moves, weapon).stream().anyMatch(other -> !heavy(moves, other))) {
 			return true;
 		}
 		return (heavy || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
@@ -611,14 +722,46 @@ public final class MobCombat {
 	 * {@link #RED_LEAD_MOST} ticks before its blow (the tick shows it), or now if the blow is that close already.
 	 */
 	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
-		int lead = red ? RED_LEAD_LEAST + mob.getRandom().nextInt(RED_LEAD_MOST - RED_LEAD_LEAST + 1) : 0;
+		// (Andy, 2026-12-15) the blow's line is picked now and kept till it lands, so what it shows is true
+		swing.line = lines(target) ? PowersCompat.lineFor(mob, target, swing.hitAt + 2) : Integer.MIN_VALUE;
+		tellLead(level, mob, target, red, swing, now);
+	}
+
+	/** A swing's tell on the line it already has ({@link Swing#line}): now, or (a red one) held back till just before its blow. */
+	private static void tellLead(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
+		int lead = !red ? 0 : swing.line != Integer.MIN_VALUE && target instanceof Player ? LINE_SOLID : RED_LEAD_LEAST + mob.getRandom().nextInt(RED_LEAD_MOST - RED_LEAD_LEAST + 1);
 		if (red && swing.hitAt - now > lead) {
 			swing.tellAt = swing.hitAt - lead;
 			return;
 		}
 		swing.tellAt = -1;
-		tell(level, mob, red, (int) (swing.hitAt - now));
-		PowersCompat.tellIncoming(mob, target, (int) (swing.hitAt - now), red);
+		tellSwing(level, mob, target, red, swing, (int) (swing.hitAt - now));
+	}
+
+	/** A swing's tell, {@code ticks} before it lands: on its line where it has one (the star, the shape, the cue), else the glint and the cue. */
+	private static void tellSwing(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, int ticks) {
+		if (swing.line != Integer.MIN_VALUE && PowersCompat.tellLine(level, mob, target, swing.line, red, ticks)) {
+			return;
+		}
+		tell(level, mob, red, ticks);
+		PowersCompat.tellIncoming(mob, target, ticks, red);
+	}
+
+	/** Whether a blow at {@code target} comes on a shown line: anyone but a small thing underfoot, with Jaymo's Powers there to show it. */
+	private static boolean lines(LivingEntity target) {
+		return !small(target) && PowersCompat.blowLines();
+	}
+
+	/** A swing at {@code target} of {@code length} ticks, stretched at a player so its wind-up ({@code share} of it) is {@link #LINE_SOLID} at least. */
+	static int lined(int length, double share, LivingEntity target) {
+		if (!(target instanceof Player) || !lines(target)) {
+			return length;
+		}
+		double at = Math.max(share, 0.1);
+		if (Math.round(length * at) >= LINE_SOLID) {
+			return length;
+		}
+		return Math.max(length, Math.min(RED_MAX_SWING, (int) Math.ceil(LINE_SOLID / at)));
 	}
 
 	/** (0.7.267) The glint as a swing begins, at the weapon hand, for the usual wind-up. */
@@ -728,8 +871,8 @@ public final class MobCombat {
 	}
 
 	/** The attack the combo is on, skipping those whose conditions this mob doesn't meet. */
-	private static Move pick(Mob mob, Moves moves, int combo) {
-		List<Move> usable = usable(mob, moves);
+	private static Move pick(Mob mob, Moves moves, ItemStack weapon, int combo) {
+		List<Move> usable = usable(mob, moves, weapon);
 		Move move = usable.get(Math.floorMod(combo, usable.size()));
 		if (!moves.twoHanded() && heavy(moves, move) && mob.getRandom().nextFloat() >= HEAVY_PICK_CHANCE) {
 			// (enemy damage balance, Andy: basic attacks most of the time, the heavy ones only now and then) a heavy move in
@@ -743,8 +886,11 @@ public final class MobCombat {
 		return move;
 	}
 
-	/** The moves of {@code moves} this mob can throw: those whose conditions it meets, and only the basic ones if it's green. */
-	private static List<Move> usable(Mob mob, Moves moves) {
+	/**
+	 * The moves of {@code moves} ({@code weapon}'s) this mob can throw: those whose conditions it meets; a person's own
+	 * handful of the weapon's whole pool ({@link #handful}); only the basic ones for a green monster.
+	 */
+	private static List<Move> usable(Mob mob, Moves moves, ItemStack weapon) {
 		List<Move> usable = new ArrayList<>();
 		boolean shield = !mob.getOffhandItem().isEmpty() && mob.getOffhandItem().has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
 		boolean emptyOffhand = mob.getOffhandItem().isEmpty();
@@ -756,17 +902,111 @@ public final class MobCombat {
 		if (usable.isEmpty()) {
 			usable = moves.attacks();
 		}
-		// (0.7.30) only the experienced know the whole combo; (FightSkill) a person's step sets how much of it: two blows green,
-		// three trained, the whole combo from veteran up
+		// (0.7.30) only the experienced know the whole combo; (Andy's picks m1-m2, 2026-12-16) a person throws its own handful
+		// of the weapon's whole pool, the swings offered after its own attacks too, as many as its step allows
 		if (FightStances.person(mob)) {
-			int length = FightSkill.comboLength(mob);
-			if (length > 0) {
-				usable = WeaponForms.basic(usable, Move::animation, length);
-			}
+			usable = handful(mob, usable, weapon);
 		} else if (!WeaponForms.experienced(mob)) {
 			usable = WeaponForms.basic(usable, Move::animation);
 		}
 		return usable;
+	}
+
+	/** A person's handful, kept: the weapon it was picked for, the pool's size and its step then, and the places kept. */
+	private record Handful(net.minecraft.world.item.Item weapon, int pool, int step, int[] kept) {
+	}
+
+	private static final Map<Mob, Handful> HANDFULS = new WeakHashMap<>();
+
+	/**
+	 * (Andy's picks m1-m2, 2026-12-16: "they should also use any of the various moves so you can learn them for your
+	 * moveset") {@code mob}'s own handful of {@code weapon}'s whole pool: its own attacks it can throw ({@code own}) and the
+	 * swings Powers offers after them ({@link #extras}), as many as its step allows ({@link FightSkill#handful}), picked
+	 * once by who it is and the weapon and kept, so different fighters throw (and teach) different swings and a master
+	 * all of them. The weapon's opening attack is always in it; a fighter of a school holding its school's weapon picks the
+	 * offered swings first (the school's moves, {@code Learning}'s). In the weapon's own order.
+	 */
+	private static List<Move> handful(Mob mob, List<Move> own, ItemStack weapon) {
+		List<Move> pool = new ArrayList<>(own);
+		pool.addAll(extras(own, weapon));
+		int length = FightSkill.handful(mob, pool.size());
+		if (length >= pool.size() || pool.isEmpty()) {
+			return pool;
+		}
+		int step = FightSkill.of(mob);
+		Handful kept = HANDFULS.get(mob);
+		if (kept == null || kept.weapon() != weapon.getItem() || kept.pool() != pool.size() || kept.step() != step) {
+			List<Integer> order = new ArrayList<>();
+			for (int i = 1; i < pool.size(); i++) {
+				order.add(i);
+			}
+			long seed = mob.getUUID().getMostSignificantBits() * 31L ^ mob.getUUID().getLeastSignificantBits()
+				^ BuiltInRegistries.ITEM.getKey(weapon.getItem()).hashCode();
+			java.util.Collections.shuffle(order, new java.util.Random(seed));
+			if (schoolWeapon(mob, weapon)) {
+				// (a school's fighter favours its school's swings: the offered ones first, shuffled among themselves)
+				int ownSize = own.size();
+				order.sort(java.util.Comparator.comparingInt(i -> i >= ownSize ? 0 : 1));
+			}
+			int[] places = new int[length];
+			places[0] = 0;
+			for (int i = 1; i < length; i++) {
+				places[i] = order.get(i - 1);
+			}
+			java.util.Arrays.sort(places);
+			kept = new Handful(weapon.getItem(), pool.size(), step, places);
+			HANDFULS.put(mob, kept);
+		}
+		List<Move> out = new ArrayList<>(kept.kept().length);
+		for (int place : kept.kept()) {
+			out.add(pool.get(place));
+		}
+		return out;
+	}
+
+	/** Whether {@code mob} fights for a fighting school (a master, or posted in its land) and {@code weapon} is that school's. */
+	private static boolean schoolWeapon(Mob mob, ItemStack weapon) {
+		if (!(mob.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		com.jaymoskingdoms.forms.Schools.School school = com.jaymoskingdoms.forms.SchooledGuards.schoolOf(level, mob);
+		return school != null && school.family().holds(weapon);
+	}
+
+	/**
+	 * The swings Powers offers after {@code weapon}'s own attacks, as moves: each struck like the weapon's own attack whose
+	 * blow falls nearest the same share of its swing (its hitbox, arc, damage, reach and sound), playing its own clip.
+	 */
+	private static List<Move> extras(List<Move> own, ItemStack weapon) {
+		if (own.isEmpty()) {
+			return List.of();
+		}
+		List<Move> out = new ArrayList<>();
+		for (Map.Entry<String, Float> extra : PowersCompat.extraSwings(weapon)) {
+			double share = Mth.clamp(extra.getValue(), 0.1F, 0.9F);
+			Move like = own.get(0);
+			for (Move other : own) {
+				if (Math.abs(other.upswing() - share) < Math.abs(like.upswing() - share)) {
+					like = other;
+				}
+			}
+			out.add(new Move(like.shape(), like.angle(), like.damage(), like.reachScale(), share, like.movement(), extra.getKey(),
+				like.sound(), like.volume(), like.pitch(), like.pitchSpread(), false, false));
+		}
+		return out;
+	}
+
+	/** Whether {@code animation} is one of the swings Powers offers after {@code weapon}'s own attacks: one a player learns. */
+	static boolean offered(ItemStack weapon, @Nullable String animation) {
+		if (animation == null) {
+			return false;
+		}
+		for (Map.Entry<String, Float> extra : PowersCompat.extraSwings(weapon)) {
+			if (extra.getKey().equals(animation)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** A swing's length (ticks): the weapon's attack speed, slowed for mobs. */
@@ -837,7 +1077,7 @@ public final class MobCombat {
 				// lands all the same, so both can fall
 				if (!mob.isRemoved() && swing.hitAt >= now && swing.hitAt - now <= AFTERBLOW_TICKS
 					&& swing.target != null && swing.target.isAlive()) {
-					plainStrike(level, mob, swing.target, swing.red, swing.offHand);
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach);
 				}
 				continue;
 			}
@@ -845,8 +1085,7 @@ public final class MobCombat {
 				// a red swing's charge comes out: its star and cue, just before the blow
 				swing.tellAt = -1;
 				if (swing.hitAt > now && swing.target != null && swing.target.isAlive()) {
-					tell(level, mob, true, (int) (swing.hitAt - now));
-					PowersCompat.tellIncoming(mob, swing.target, (int) (swing.hitAt - now), true);
+					tellSwing(level, mob, swing.target, true, swing, (int) (swing.hitAt - now));
 				}
 			}
 			if (swing.feintAt >= 0 && swing.hitAt >= 0 && now >= swing.feintAt) {
@@ -855,7 +1094,7 @@ public final class MobCombat {
 			if (swing.hitAt >= 0 && now >= swing.hitAt) {
 				swing.hitAt = -1;
 				if (swing.plain) {
-					plainStrike(level, mob, swing.target, swing.red, swing.offHand);
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach);
 				} else if (swing.move != null && !(swing.offHand ? mob.getOffhandItem() : mob.getMainHandItem()).isEmpty()) {
 					strike(level, mob, swing.move, swing.target, swing.red, swing.offHand);
 				}
@@ -897,6 +1136,9 @@ public final class MobCombat {
 	/** {@code mob}'s swing is drawn back unlanded ({@link #FEINT_CHANCE}), and the next comes at once, quicker. */
 	private static void feint(Mob mob, Swing swing, long now) {
 		PowersCompat.fieryGroundedEnd(mob);
+		// (its star and line's shape go with it: the next swing shows its own)
+		PowersCompat.untell(mob);
+		swing.line = Integer.MIN_VALUE;
 		swing.hitAt = -1;
 		swing.feintAt = -1;
 		swing.lastFeint = now;

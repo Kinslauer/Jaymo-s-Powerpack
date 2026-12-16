@@ -4,13 +4,19 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -21,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.inventory.MerchantMenu;
@@ -36,6 +43,21 @@ import org.jspecify.annotations.Nullable;
  * and cry thief ({@link #offered}); a guard's search finds it and it goes back to the stores ({@link #confiscate}). A fence
  * in a speakeasy cleans the marks off for a cut ({@link #clean}). Coins are never marked. Marked and unmarked things don't
  * stack together, so a thief can see which are which.
+ * <p>
+ * Andy (2026-12-16): "If they find something missing on you, you should get increased jailtime or even banishment, and
+ * finding it on a dead enemy or npc absolves you", with his picks:
+ * <ul>
+ * <li><b>Found on you</b> ({@link #punish}, {@link #takenIn}): on a guard's stop-and-search, and every time you're taken in
+ * or locked up. What it costs goes by what the goods are worth ({@link #score}): a little is the fine, as before; more,
+ * the cells ({@link #minutes}: two minutes and one for each point, up to twenty); a big haul, a stolen masterwork or a
+ * third find there gets you banished from the realm for good, until a pardon ({@link Banishments}). Each find there
+ * before adds to it ({@link #FINDS}); a tyrant or a paranoid king banishes sooner, a noble or a reveller later
+ * ({@link #banishAt}). A guard who takes bribes won't take one for a haul worth banishment ({@link #banishable}).</li>
+ * <li><b>Cleared</b> ({@link #foundOn}): each mark also remembers, unseen, who took it and whether anyone saw
+ * ({@link Mark#by}, {@link Mark#seen}). When a guard finds it on someone else, living or dead ({@link GuardSearches}), a
+ * theft nobody saw is no longer theirs: the suspicion and the realm's ill will for it are dropped ({@link #clear}). A seen
+ * theft stands, and goods seen slipped into someone's pockets clear nothing. Only a guard's own find counts.</li>
+ * </ul>
  */
 public final class StolenGoods {
 	/** A fence's cut: so much a piece, and a share of what the goods are worth (milli per {@link Lockpicking#worth} point). */
@@ -45,15 +67,52 @@ public final class StolenGoods {
 	/** How far off (blocks) the merchant a player trades with is looked for. */
 	static final double TRADER_REACH = 8.0;
 
-	/** The realm it was taken from, and the day. */
-	public record Mark(int realm, long day) {
+	/**
+	 * The realm it was taken from, and the day; who took it, and whether anyone saw (never shown: a guard who finds it on
+	 * someone else clears a theft nobody saw, {@link #foundOn}).
+	 */
+	public record Mark(int realm, long day, Optional<UUID> by, boolean seen) {
 		public static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("realm").forGetter(Mark::realm),
-			Codec.LONG.optionalFieldOf("day", 0L).forGetter(Mark::day)
+			Codec.LONG.optionalFieldOf("day", 0L).forGetter(Mark::day),
+			UUIDUtil.CODEC.optionalFieldOf("by").forGetter(Mark::by),
+			Codec.BOOL.optionalFieldOf("seen", false).forGetter(Mark::seen)
 		).apply(i, Mark::new));
 		public static final StreamCodec<io.netty.buffer.ByteBuf, Mark> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, Mark::realm, ByteBufCodecs.VAR_LONG, Mark::day, Mark::new);
+			ByteBufCodecs.VAR_INT, Mark::realm, ByteBufCodecs.VAR_LONG, Mark::day, UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs::optional), Mark::by,
+			ByteBufCodecs.BOOL, Mark::seen, Mark::new);
+
+		public Mark(int realm, long day) {
+			this(realm, day, Optional.empty(), false);
+		}
+
+		Mark seenNow() {
+			return new Mark(this.realm, this.day, this.by, true);
+		}
 	}
+
+	/** On a player: realm → how many times stolen goods have been found on them there. Saved, kept through death. */
+	static final AttachmentType<Map<String, Integer>> FINDS = AttachmentRegistry.create(JaymosKingdoms.id("stolen_finds"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
+	/**
+	 * On a player: realm → how many thefts nobody saw it has noticed and held against them ({@link Theft}'s notice), not yet
+	 * cleared by the goods turning up on someone else. Saved, kept through death.
+	 */
+	static final AttachmentType<Map<String, Integer>> UNSEEN = AttachmentRegistry.create(JaymosKingdoms.id("stolen_unseen"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
+	/** On the overworld: player UUID → realms that cleared them while they were away (put right when they come back). Saved. */
+	static final AttachmentType<Map<String, List<Integer>>> OWED = AttachmentRegistry.create(JaymosKingdoms.id("stolen_cleared_owed"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT.listOf())));
+
+	/** What a find is weighed by: each piece this much over what it's worth ({@link Lockpicking#worth}); each find there before, this. */
+	static final float PIECE_POINTS = 0.1F, PER_FIND = 2.0F;
+	/** The cells from this score; banishment from this, moved by the ruler's temper this share of its lean, never under this. */
+	static final float CELLS_FROM = 1.0F, BANISH_AT = 20.0F, LEAN_SHARE = 0.4F, BANISH_LEAST = 6.0F;
+	/** The cells: this many minutes and one more for each point of the score, up to this many. */
+	static final int CELL_MINUTES = 2, CELL_MOST = 20;
+	/** The finds there before that make the next one banishment whatever was carried (the third). */
+	static final int BANISH_FINDS = 2;
+	static final int LINES = 3;
 
 	public static DataComponentType<Mark> STOLEN;
 	/** Players whose trade screen changed this tick, to look over for stolen goods next tick (not inside the screen's own update). */
@@ -67,14 +126,52 @@ public final class StolenGoods {
 			DataComponentType.<Mark>builder().persistent(Mark.CODEC).networkSynchronized(Mark.STREAM_CODEC).build());
 		ServerTickEvents.END_SERVER_TICK.register(StolenGoods::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> OFFERED.clear());
+		// (cleared while away: put right as they come back)
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> owed(server, handler.player));
 	}
 
 	// ---- marking ----------------------------------------------------------------------------------------------------
 
-	/** Marks {@code stack} as taken from {@code f} (not coins). */
+	/** Marks {@code stack} as taken from {@code f} (not coins), by nobody known. */
 	static void mark(ServerLevel level, ItemStack stack, Faction f) {
+		mark(level, stack, f, null, false);
+	}
+
+	/** Marks {@code stack} as taken from {@code f} by {@code by} (not coins); {@code seen}: someone saw it taken. */
+	static void mark(ServerLevel level, ItemStack stack, Faction f, @Nullable ServerPlayer by, boolean seen) {
 		if (STOLEN != null && !stack.isEmpty() && !Currencies.isMoney(stack)) {
-			stack.set(STOLEN, new Mark(f.id(), level.getGameTime() / 24000L));
+			stack.set(STOLEN, new Mark(f.id(), level.getGameTime() / 24000L, Optional.ofNullable(by).map(ServerPlayer::getUUID), seen));
+		}
+	}
+
+	/**
+	 * (From {@link Theft#commit}) {@code player} was seen at a theft from {@code f}: what they took from it today, in their
+	 * pack or on their cursor, is marked as seen taken, so finding it on someone else won't clear them.
+	 */
+	static void seenTaking(ServerPlayer player, Faction f) {
+		if (STOLEN == null) {
+			return;
+		}
+		long today = player.level().getGameTime() / 24000L;
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			seenTaking(inventory.getItem(i), player.getUUID(), f.id(), today);
+		}
+		seenTaking(player.containerMenu.getCarried(), player.getUUID(), f.id(), today);
+	}
+
+	private static void seenTaking(ItemStack stack, UUID by, int realm, long today) {
+		Mark m = stack.isEmpty() ? null : stack.get(STOLEN);
+		if (m != null && !m.seen() && m.realm() == realm && m.day() == today && m.by().filter(by::equals).isPresent()) {
+			stack.set(STOLEN, m.seenNow());
+		}
+	}
+
+	/** {@code stack}, if stolen, marked as seen slipped into someone's pockets: finding it on them clears nothing. */
+	static void seenPlanted(ItemStack stack) {
+		Mark m = STOLEN == null || stack.isEmpty() ? null : stack.get(STOLEN);
+		if (m != null && !m.seen()) {
+			stack.set(STOLEN, m.seenNow());
 		}
 	}
 
@@ -83,6 +180,11 @@ public final class StolenGoods {
 	 * are split off and marked (they took them, whichever they were).
 	 */
 	static void markTaken(ServerPlayer player, ServerLevel level, Item item, int n, Faction f) {
+		markTaken(player, level, item, n, f, false);
+	}
+
+	/** {@link #markTaken}, {@code seen} saying whether anyone saw it taken. */
+	static void markTaken(ServerPlayer player, ServerLevel level, Item item, int n, Faction f, boolean seen) {
 		if (n <= 0 || STOLEN == null) {
 			return;
 		}
@@ -95,7 +197,7 @@ public final class StolenGoods {
 			}
 			ItemStack part = s.split(Math.min(n, s.getCount()));
 			n -= part.getCount();
-			mark(level, part, f);
+			mark(level, part, f, player, seen);
 			marked.add(part);
 		}
 		for (ItemStack part : marked) {
@@ -166,6 +268,264 @@ public final class StolenGoods {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.stolen.confiscated", n, f.name()).withStyle(ChatFormatting.RED));
 		}
 		return n;
+	}
+
+	// ---- found on you: what it costs ------------------------------------------------------------------------------------
+
+	/** What {@code f}'s guards would find on someone: how many pieces, what they're worth, and whether a stolen masterwork is among them. */
+	record Haul(int pieces, float worth, boolean masterwork) {
+		static final Haul NONE = new Haul(0, 0.0F, false);
+
+		boolean any() {
+			return this.pieces > 0;
+		}
+	}
+
+	/** What the court thinks of a find. */
+	enum Verdict {
+		/** Taken back, and the fine as before. */
+		FINE,
+		/** The cells ({@link #minutes}). */
+		CELLS,
+		/** Banished from the realm for good, until a pardon ({@link Banishments}). */
+		BANISH
+	}
+
+	/** What {@code player} carries that {@code f}'s people know for stolen (in their pack and on their cursor). */
+	static Haul haul(ServerPlayer player, Faction f) {
+		List<ItemStack> goods = new ArrayList<>();
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			if (known(inventory.getItem(i), f.id())) {
+				goods.add(inventory.getItem(i));
+			}
+		}
+		if (known(player.containerMenu.getCarried(), f.id())) {
+			goods.add(player.containerMenu.getCarried());
+		}
+		return haul(goods);
+	}
+
+	static Haul haul(List<ItemStack> goods) {
+		int pieces = 0;
+		boolean masterwork = false;
+		for (ItemStack s : goods) {
+			pieces += s.getCount();
+			masterwork |= Artworks.masterwork(s);
+		}
+		return pieces == 0 ? Haul.NONE : new Haul(pieces, Lockpicking.worth(goods), masterwork);
+	}
+
+	/** How many times stolen goods have been found on {@code player} in {@code f} before. */
+	static int finds(ServerPlayer player, Faction f) {
+		return player.getAttachedOrElse(FINDS, Map.of()).getOrDefault(Integer.toString(f.id()), 0);
+	}
+
+	private static void found(ServerPlayer player, Faction f) {
+		Map<String, Integer> finds = new HashMap<>(player.getAttachedOrElse(FINDS, Map.of()));
+		finds.merge(Integer.toString(f.id()), 1, Integer::sum);
+		player.setAttached(FINDS, Map.copyOf(finds));
+	}
+
+	/** A find weighed: what the goods are worth, a little for each piece, and more for each find there before. */
+	static float score(Haul haul, int before) {
+		return haul.worth() + haul.pieces() * PIECE_POINTS + before * PER_FIND;
+	}
+
+	/** The cells for a find of {@code score}: two minutes and one more a point, up to twenty. */
+	static int minutes(float score) {
+		return Math.min(CELL_MOST, CELL_MINUTES + (int) Math.floor(score));
+	}
+
+	/** The score from which {@code f} banishes: sooner under a tyrant or a paranoid king, later under a noble or a reveller. */
+	static float banishAt(MinecraftServer server, Faction f) {
+		boolean noble = NobleTyrants.law(server, f) != null;
+		Tempers.Temper temper = noble ? Tempers.Temper.NOBLE_TYRANT : Tempers.of(f);
+		int lean = Arrests.TEMPER_LEAN[temper == null ? Arrests.TEMPER_LEAN.length - 1 : temper.ordinal()];
+		return Math.max(BANISH_LEAST, BANISH_AT - lean * LEAN_SHARE);
+	}
+
+	static Verdict verdict(MinecraftServer server, Faction f, Haul haul, int before) {
+		float score = score(haul, before);
+		if (haul.masterwork() || before >= BANISH_FINDS || score >= banishAt(server, f)) {
+			return Verdict.BANISH;
+		}
+		return score >= CELLS_FROM ? Verdict.CELLS : Verdict.FINE;
+	}
+
+	/** Whether what {@code player} carries would get them banished from {@code f} if a guard found it (no bribe covers that). */
+	static boolean banishable(ServerLevel level, ServerPlayer player, Faction f) {
+		Haul haul = haul(player, f);
+		return haul.any() && verdict(level.getServer(), f, haul, finds(player, f)) == Verdict.BANISH;
+	}
+
+	/** Whether what {@code player} carries would put them in {@code f}'s cells, or worse, if found. */
+	static boolean jails(ServerLevel level, ServerPlayer player, Faction f) {
+		Haul haul = haul(player, f);
+		return haul.any() && verdict(level.getServer(), f, haul, finds(player, f)) != Verdict.FINE;
+	}
+
+	/**
+	 * (From a guard's stop-and-search, {@link Approaches}) {@code guard} found {@code haul} on {@code player}, already taken
+	 * back: it's on their record, and past a fine they're walked to the cells or banished. True if it went past a fine (the
+	 * caller fines them otherwise).
+	 */
+	static boolean punish(ServerLevel level, ServerPlayer player, Faction f, LivingEntity guard, Haul haul) {
+		if (!haul.any()) {
+			return false;
+		}
+		int before = finds(player, f);
+		found(player, f);
+		Verdict v = verdict(level.getServer(), f, haul, before);
+		RandomSource random = level.getRandom();
+		switch (v) {
+			case CELLS -> {
+				int minutes = minutes(score(haul, before));
+				Speech.say(level, guard, Component.translatable("stolen.jaymoskingdoms.verdict.cells." + random.nextInt(LINES)), Speech.RED, 24.0);
+				TownCrier.verdict(level, f, player, Component.translatable("bust.jaymoskingdoms.crime.stolen_goods"), "jail");
+				Busts.lockUp(level, player, f, level.getGameTime() + minutes * 1200L, Post.nameOf(player));
+				return true;
+			}
+			case BANISH -> {
+				Banishments.banish(level, player, f, guard);
+				return true;
+			}
+			default -> {
+				return false;
+			}
+		}
+	}
+
+	/**
+	 * (From {@link Busts} and {@link HeldBack}, as {@code player} is taken in or locked up in {@code f}) their pack is gone
+	 * through: what carries the realm's mark goes back, it's on their record, and by its worth they sit longer in the cells
+	 * (or, not in them, are put there) or are banished once they're out.
+	 */
+	static void takenIn(ServerLevel level, ServerPlayer player, Faction f, @Nullable LivingEntity guard) {
+		Haul haul = haul(player, f);
+		if (!haul.any()) {
+			return;
+		}
+		confiscate(level, player, f);
+		int before = finds(player, f);
+		found(player, f);
+		Verdict v = verdict(level.getServer(), f, haul, before);
+		if (v == Verdict.CELLS) {
+			int minutes = minutes(score(haul, before));
+			if (Busts.jailed(player)) {
+				Busts.longer(player, minutes * 1200L);
+				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.stolen.longer", minutes).withStyle(ChatFormatting.RED));
+			} else {
+				Busts.lockUp(level, player, f, level.getGameTime() + minutes * 1200L, Post.nameOf(player));
+			}
+		} else if (v == Verdict.BANISH) {
+			Banishments.banish(level, player, f, guard);
+		}
+	}
+
+	// ---- found on someone else: cleared ------------------------------------------------------------------------------
+
+	/**
+	 * (From {@link GuardSearches}) {@code f}'s guard found {@code goods} (as they were, marks and all) on {@code where},
+	 * someone else, living or dead: each who took a piece of them unseen is cleared of that theft, and the town talks of
+	 * where it turned up.
+	 */
+	static void foundOn(ServerLevel level, Faction f, List<ItemStack> goods, Component where) {
+		Set<UUID> thieves = new HashSet<>();
+		for (ItemStack s : goods) {
+			Mark m = STOLEN == null ? null : s.get(STOLEN);
+			if (m != null && m.realm() == f.id() && !m.seen()) {
+				m.by().ifPresent(thieves::add);
+			}
+		}
+		MinecraftServer server = level.getServer();
+		for (UUID id : thieves) {
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			if (player != null) {
+				clear(player, f);
+			} else {
+				Map<String, List<Integer>> owed = new HashMap<>(server.overworld().getAttachedOrElse(OWED, Map.of()));
+				List<Integer> realms = new ArrayList<>(owed.getOrDefault(id.toString(), List.of()));
+				realms.add(f.id());
+				owed.put(id.toString(), List.copyOf(realms));
+				server.overworld().setAttached(OWED, Map.copyOf(owed));
+			}
+		}
+		RandomSource random = level.getRandom();
+		Overheard.gossip(server, f.id(), List.of(
+			Component.translatable("talk.jaymoskingdoms.crime_gossip.found." + random.nextInt(Theft.GOSSIP_LINES), where),
+			Component.translatable("talk.jaymoskingdoms.crime_gossip.found.reply." + random.nextInt(Theft.GOSSIP_LINES), where)));
+	}
+
+	/**
+	 * {@code player} is cleared of one theft from {@code f} that nobody saw: one not yet noticed is never noticed now, or
+	 * one noticed and held against them gives back the ill will it cost, and the town's suspicion of them is dropped
+	 * (unless they're hunted there for something seen).
+	 */
+	static void clear(ServerPlayer player, Faction f) {
+		boolean pending = Theft.forgetNotice(player.getUUID(), f.id());
+		boolean held = false;
+		if (!pending) {
+			Map<String, Integer> unseen = new HashMap<>(player.getAttachedOrElse(UNSEEN, Map.of()));
+			String key = Integer.toString(f.id());
+			int n = unseen.getOrDefault(key, 0);
+			if (n > 0) {
+				held = true;
+				if (n == 1) {
+					unseen.remove(key);
+				} else {
+					unseen.put(key, n - 1);
+				}
+				player.setAttached(UNSEEN, Map.copyOf(unseen));
+				Reputation.change(player, f, -Theft.REP_UNSEEN);
+			}
+		}
+		if ((pending || held) && !Theft.wanted(player, f.id())) {
+			Approaches.clearSuspicion(player, f.id());
+		}
+	}
+
+	/** (From {@link Theft}) {@code f} noticed a theft of {@code player}'s nobody saw, and holds it against them. */
+	static void noticed(ServerPlayer player, Faction f) {
+		Map<String, Integer> unseen = new HashMap<>(player.getAttachedOrElse(UNSEEN, Map.of()));
+		unseen.merge(Integer.toString(f.id()), 1, Integer::sum);
+		player.setAttached(UNSEEN, Map.copyOf(unseen));
+	}
+
+	/** {@code player} is back: realms that cleared them while they were away do it now. */
+	private static void owed(MinecraftServer server, ServerPlayer player) {
+		Map<String, List<Integer>> owed = server.overworld().getAttachedOrElse(OWED, Map.of());
+		List<Integer> realms = owed.get(player.getUUID().toString());
+		if (realms == null) {
+			return;
+		}
+		Map<String, List<Integer>> rest = new HashMap<>(owed);
+		rest.remove(player.getUUID().toString());
+		server.overworld().setAttached(OWED, Map.copyOf(rest));
+		for (int id : realms) {
+			Faction f = Factions.get(server, id);
+			if (f != null) {
+				clear(player, f);
+			}
+		}
+	}
+
+	/**
+	 * (From {@link GuardSearches}) Of {@code taken} (already off whoever carried it), what {@code f}'s people know for
+	 * stolen is cleaned and put back in the realm's stores; returned as it was found (marks and all), for {@link #foundOn}.
+	 */
+	static List<ItemStack> takeBack(ServerLevel level, Faction f, List<ItemStack> taken) {
+		List<ItemStack> found = new ArrayList<>();
+		ServerLevel home = Factions.level(level.getServer());
+		for (ItemStack s : taken) {
+			if (known(s, f.id())) {
+				found.add(s.copy());
+				ItemStack back = s.copy();
+				back.remove(STOLEN);
+				Storage.put(home, f, back);
+			}
+		}
+		return found;
 	}
 
 	/** MerchantContainer.updateSellItem: {@code player}'s trade changed; looked at next tick. */

@@ -149,7 +149,11 @@ public final class Rescues {
 			return;
 		}
 		Recollections.remember(who, player, Recollections.Kind.GOT_UP, Component.empty());
-		say(player, who, "got_up", null);
+		// (Andy 2026-12-15, picks r1 and f2) one thanks: their rescue talk (RescueTalk), hailed to you, with what they offer;
+		// the old word on the spot only where that can't be had (no shared tongue)
+		if (!RescueTalk.gotUp(player, who)) {
+			say(player, who, "got_up", null);
+		}
 	}
 
 	private static void tended(ServerPlayer player, LivingEntity who) {

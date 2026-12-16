@@ -1,0 +1,239 @@
+{
+  "title": "The Shaft-Head Stranger",
+  "arc": "The First Delvers",
+  "start": {
+    "by": "notice",
+    "weight": 2,
+    "jobs": [
+      "mason",
+      "toolsmith",
+      "armorer",
+      "none"
+    ],
+    "notice": {
+      "title": "A steady head wanted, below",
+      "lines": [
+        "A stranger has been going down the old shaft past the hill on her own, with no rope and no lamp.",
+        "She will not be told. She may be told by somebody she has not met.",
+        "Ask the one who pinned this."
+      ],
+      "hand": "a mason's square hand, the letters cut more than written"
+    }
+  },
+  "cast": {
+    "delver": {
+      "character": "delver",
+      "body": "villager",
+      "job": "mason",
+      "female": true,
+      "at": "shaft"
+    },
+    "shaft_dead": {
+      "name": [
+        "The dead miner"
+      ],
+      "body": "minecraft:zombie",
+      "at": "shaft",
+      "health": 30,
+      "damage": 4,
+      "armor": 2,
+      "hand": "minecraft:iron_pickaxe"
+    }
+  },
+  "places": {
+    "shaft": {
+      "at": "wild",
+      "from": "home",
+      "dist": [
+        100,
+        180
+      ],
+      "name": "the old shaft past the hill"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "You read it. Good. She's Stoneborn, by the look of her, grey to the wrist and slow to blink. Came through four days back and asked after the old shaft past the hill. Nobody's worked it since my grandfather's time.",
+        "She goes down with a candle stub and comes up at dusk with her hands raw. Says she's listening. I don't know what to. Somebody ought to fetch her out before the shaft fetches her down."
+      ],
+      "replies": [
+        {
+          "say": "I'll go and find her.",
+          "i_say": "I'll go out to the shaft and find her.",
+          "then": "to_shaft",
+          "journal": "A Stoneborn stranger has been going down {place:shaft} alone, listening for something. {giver} asked me to go and fetch her out before the shaft does."
+        },
+        {
+          "say": "She's grown. Let her dig.",
+          "i_say": "She's grown. If she wants to dig, let her dig.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "to_shaft": {
+      "do": "go",
+      "to": "shaft",
+      "goal": "Go out to {place:shaft}",
+      "then": "dead_miner"
+    },
+    "dead_miner": {
+      "do": "foe",
+      "who": "shaft_dead",
+      "goal": "Put down the dead thing at {place:shaft}",
+      "slain": "meet"
+    },
+    "meet": {
+      "do": "talk",
+      "who": "delver",
+      "goal": "Speak with the Stoneborn stranger at {place:shaft}",
+      "say": [
+        "That one has been at the foot of the ladder since I came. I was going around him. You went through him. Well. That's quicker.",
+        "I'm {delver}. I'm listening for a mark. My grandmother said that before our folk cut their halls into the mountains, some went down under the land itself, and they marked the way: an anvil cut in the rock, at every turn.",
+        "There's an anvil in this shaft. I can hear it. Stone rings where it's been cut and dresses wrong where it's been chiselled back. But it's dark down there and I've burned my last candle."
+      ],
+      "replies": [
+        {
+          "say": "I'll find you light.",
+          "i_say": "I'll fetch you some light, then.",
+          "then": "light",
+          "journal": "The stranger is {delver}, a Stoneborn. She is listening for an anvil cut in the rock, a mark of the first of her folk who went under the land. She has no light left."
+        },
+        {
+          "say": "Come up. You'll die down there.",
+          "i_say": "Come up out of it. You'll die down there.",
+          "then": "come_up"
+        }
+      ]
+    },
+    "come_up": {
+      "do": "talk",
+      "who": "delver",
+      "goal": "Speak with {delver}",
+      "say": "I'll die somewhere. I'd sooner it was somewhere my grandmother's grandmother cut. Fetch me light, or go home. Those are the two things.",
+      "replies": [
+        {
+          "say": "Light, then.",
+          "i_say": "Light, then. Wait here.",
+          "then": "light",
+          "journal": "The stranger is {delver}, a Stoneborn. She is listening for an anvil cut in the rock, a mark of the first of her folk who went under the land. She will not come up without it."
+        },
+        {
+          "say": "Then I'm going home.",
+          "i_say": "Then I'm going home without you.",
+          "then": "end:left_below"
+        }
+      ]
+    },
+    "light": {
+      "do": "bring",
+      "who": "delver",
+      "item": "minecraft:torch",
+      "count": 8,
+      "goal": "Bring {delver} eight torches",
+      "journal": "I brought {delver} torches. She sent me up the ladder and said she would send word when the stone had told her where.",
+      "then": "wait_dig"
+    },
+    "wait_dig": {
+      "do": "wait",
+      "days": [
+        1,
+        3
+      ],
+      "wake": "letter",
+      "letter": {
+        "from": "{delver}",
+        "lines": [
+          "Torches last longer than candles. I had forgotten. I have walked every rung and every timber of that shaft by them.",
+          "I have it. Come down when you read this. Bring nothing. It is not a thing you carry off."
+        ]
+      },
+      "then": "back_down"
+    },
+    "back_down": {
+      "do": "go",
+      "to": "shaft",
+      "goal": "Go back down {place:shaft} to {delver}",
+      "then": "found"
+    },
+    "found": {
+      "do": "talk",
+      "who": "delver",
+      "goal": "Speak with {delver}",
+      "say": [
+        "There. Under the ladder's third rung, where the timber's been put over it. Look. An anvil, and a line cut from its horn, pointing down and to the west.",
+        "Nobody living has seen one of these. My grandmother hadn't. I'm going to sit with it a while.",
+        "It points somewhere. I'll walk where it points, when I've worked out how far. I'd like somebody to know, if I don't come back."
+      ],
+      "replies": [
+        {
+          "say": "Write to me when you know.",
+          "i_say": "Write to me when you know where it points.",
+          "then": "end:found",
+          "journal": "We found the anvil mark under the ladder, pointing down and to the west. {delver} will write when she knows how far."
+        },
+        {
+          "say": "Cut it out. A scholar would pay for that.",
+          "i_say": "Chisel it out. Some scholar would pay well for a stone like that.",
+          "against": [
+            "faith"
+          ],
+          "then": "end:found_sour",
+          "journal": "We found the anvil mark under the ladder. I said she should chisel it out and sell it. She would not answer me."
+        }
+      ]
+    }
+  },
+  "endings": {
+    "found": {
+      "karma": {
+        "light": 3
+      },
+      "text": "I went down the old shaft past the hill with {delver}, a Stoneborn stranger, and found the anvil mark she was listening for. It points down and to the west.",
+      "reward": {
+        "coins": 4,
+        "items": [
+          "minecraft:raw_iron*4"
+        ],
+        "reputation": 3
+      },
+      "marks": [
+        "delver_anvil_found"
+      ],
+      "town": [
+        "That Stoneborn woman came up out of the old shaft with a face like Feast morning. Wouldn't say why. Bought every candle the chandler had."
+      ]
+    },
+    "found_sour": {
+      "text": "I went down the old shaft with {delver} and we found her anvil mark. I told her to sell it. She sat down beside it and did not look at me again.",
+      "reward": {
+        "coins": 2
+      },
+      "marks": [
+        "delver_anvil_found",
+        "delver_told_sell"
+      ],
+      "town": [
+        "The Stoneborn woman's still down the old shaft. Sits by something on the wall and won't come up while there's a stranger at the top."
+      ]
+    },
+    "left_below": {
+      "text": "I left {delver} down the old shaft in the dark. She would not come up without light, and I would not fetch it.",
+      "marks": [
+        "delver_left_below"
+      ],
+      "town": [
+        "Somebody went out to the old shaft for that Stoneborn woman and came back on their own. She came up three days later with burnt fingers."
+      ]
+    },
+    "refused": {
+      "text": "I would not go out to the old shaft after the Stoneborn stranger.",
+      "marks": [
+        "delver_refused"
+      ]
+    }
+  }
+}

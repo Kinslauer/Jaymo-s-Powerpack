@@ -89,8 +89,9 @@ public final class Storage {
 		return n;
 	}
 
+	/** How many of {@code item} (a stone or wooden tool: its Tinkers tool too, {@link Crude}). */
 	public static int count(ServerLevel level, Faction faction, Item item) {
-		return count(level, faction, stack -> stack.is(item));
+		return count(level, faction, Crude.crude(item) ? Crude.of(item) : stack -> stack.is(item));
 	}
 
 	/** Food in storage (anything edible), in items. */
@@ -167,8 +168,9 @@ public final class Storage {
 	}
 
 	/** Takes up to {@code max} of {@code item}. */
+	/** Takes up to {@code max} of {@code item} (a stone or wooden tool: its Tinkers tool too, {@link Crude}). */
 	public static ItemStack take(ServerLevel level, Faction faction, Item item, int max) {
-		return take(level, faction, stack -> stack.is(item), max);
+		return take(level, faction, Crude.crude(item) ? Crude.of(item) : stack -> stack.is(item), max);
 	}
 
 	/** Puts {@code stack} into storage (topping up like stacks first, then empty slots). Returns what didn't fit. */
@@ -205,7 +207,8 @@ public final class Storage {
 	public static int put(ServerLevel level, Faction faction, Item item, int count) {
 		int left = 0;
 		while (count > 0) {
-			ItemStack stack = new ItemStack(item, Math.min(count, item.getDefaultMaxStackSize()));
+			// (a stone or wooden tool goes in as its Tinkers tool, Crude)
+			ItemStack stack = Crude.crude(item) ? Crude.stack(item) : new ItemStack(item, Math.min(count, item.getDefaultMaxStackSize()));
 			count -= stack.getCount();
 			left += put(level, faction, stack).getCount();
 		}

@@ -1,0 +1,66 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_kendo_waki_move_guard_long": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      -4.0098,
+      -4.9951,
+      0.14
+     ],
+     "position": [
+      -0.0438,
+      -0.0292,
+      0.8359
+     ]
+    },
+    "head": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      -0.0438,
+      -0.0292,
+      0.8359
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -73.6667,
+      -3.6915,
+      16.205
+     ],
+     "position": [
+      -0.0175,
+      -0.0122,
+      0.2613
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -20.6212,
+      2.7505,
+      76.6537
+     ],
+     "position": [
+      -4.8915,
+      -0.0174,
+      -1.6541
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      76.1206,
+      12.1275,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

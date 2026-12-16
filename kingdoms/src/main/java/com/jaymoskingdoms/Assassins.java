@@ -630,11 +630,14 @@ final class Assassins {
 		a.setItemSlot(EquipmentSlot.CHEST, leathers(Items.LEATHER_CHESTPLATE));
 		a.setItemSlot(EquipmentSlot.LEGS, leathers(Items.LEATHER_LEGGINGS));
 		a.setItemSlot(EquipmentSlot.FEET, leathers(Items.LEATHER_BOOTS));
-		if (HiddenBlade.ITEM != null) {
+		if (HiddenBlade.ITEM != null && Math.floorMod(Arsenal.hash(a, 101), 2L) == 0) {
 			a.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(HiddenBlade.ITEM));
 			a.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DAMAGE + BLADE_MAKEUP);
 		} else {
-			a.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+			// (Andy 2026-12-16, j11) the hidden blade kept by half of them; the rest from the catalogue (dagger, knife, ninjato,
+			// rapier, sickle), and a dagger's or knife's fellow in the other hand (DualBlades, w9)
+			a.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+			Arsenal.give(a, Arsenal.Job.ASSASSIN, Arsenal.Metal.IRON);
 		}
 		// (fighting AI patch 7, st-dodge) a second blade, maybe a shield on his back (DualBlades); none of it drops
 		DualBlades.arm(a, true);

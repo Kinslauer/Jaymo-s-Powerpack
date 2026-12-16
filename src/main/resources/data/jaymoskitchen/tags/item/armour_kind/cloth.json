@@ -1,0 +1,21 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymospowers:ichorcloth_hood",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_robe",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_boots",
+			"required": false
+		}
+	]
+}

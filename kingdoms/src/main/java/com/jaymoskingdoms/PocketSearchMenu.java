@@ -165,7 +165,7 @@ public class PocketSearchMenu extends AbstractContainerMenu {
 		ItemStack stack = slot.getItem();
 		ItemStack moved = stack.copy();
 		// (as the chest-like screen it was: out of their pockets into yours, or yours into a pocket already searched)
-		if (index < SIZE ? !this.moveItemStackTo(stack, SIZE, this.slots.size(), true) : !this.moveItemStackTo(stack, 0, SIZE, false)) {
+		if (index < SIZE ? !this.moveItemStackTo(stack, SIZE, this.slots.size(), true) : !slipInto(stack)) {
 			return ItemStack.EMPTY;
 		}
 		if (stack.isEmpty()) {
@@ -175,6 +175,39 @@ public class PocketSearchMenu extends AbstractContainerMenu {
 		}
 		slot.onTake(player, moved);
 		return moved;
+	}
+
+	/**
+	 * Shift-click from your own inventory: as much of {@code stack} as goes into their pockets that have turned up (not the
+	 * belt: a weapon goes there by hand), onto a stack of the same first, then into an empty one. Each goes in through the
+	 * slot, so it's slipped in ({@link NpcPockets.Belongings#slipIn}). Whether any went.
+	 */
+	private boolean slipInto(ItemStack stack) {
+		int before = stack.getCount();
+		for (boolean merge : new boolean[] {true, false}) {
+			for (int i = 1; i < SIZE && !stack.isEmpty(); i++) {
+				Slot slot = this.slots.get(i);
+				if (!slot.isActive() || !slot.mayPlace(stack)) {
+					continue;
+				}
+				ItemStack there = slot.getItem();
+				int most = Math.min(slot.getMaxStackSize(stack), stack.getMaxStackSize());
+				if (merge) {
+					if (there.isEmpty() || !ItemStack.isSameItemSameComponents(there, stack) || there.getCount() >= most) {
+						continue;
+					}
+					ItemStack was = there.copy();
+					ItemStack grown = there.copy();
+					int n = Math.min(most - there.getCount(), stack.getCount());
+					grown.grow(n);
+					stack.shrink(n);
+					slot.setByPlayer(grown, was);
+				} else if (there.isEmpty()) {
+					slot.setByPlayer(stack.split(Math.min(most, stack.getCount())), ItemStack.EMPTY);
+				}
+			}
+		}
+		return stack.getCount() != before;
 	}
 
 	@Override
@@ -191,7 +224,23 @@ public class PocketSearchMenu extends AbstractContainerMenu {
 
 		@Override
 		public boolean mayPlace(ItemStack stack) {
-			return turnedUp(this.index) && super.mayPlace(stack);
+			// (the belt takes what's worn at the hip: a blade, an axe, a bow or a gun; a pocket takes anything)
+			return turnedUp(this.index) && super.mayPlace(stack) && (this.index != 0 || Sidearms.beltable(stack));
+		}
+
+		@Override
+		public int getMaxStackSize() {
+			return this.index == 0 ? 1 : super.getMaxStackSize();
+		}
+
+		@Override
+		public void setByPlayer(ItemStack stack, ItemStack previous) {
+			super.setByPlayer(stack, previous);
+			// (slipped into their pocket: kept through their next roll, and yours to take back; on top of a stack of theirs it
+			// becomes part of it)
+			if (this.container instanceof NpcPockets.Belongings belongings && !stack.isEmpty() && this.index >= 1) {
+				belongings.slipIn(this.index, !previous.isEmpty() && ItemStack.isSameItemSameComponents(previous, stack));
+			}
 		}
 
 		@Override

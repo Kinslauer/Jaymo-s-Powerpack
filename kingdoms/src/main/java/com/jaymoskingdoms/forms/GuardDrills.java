@@ -262,7 +262,8 @@ public final class GuardDrills {
 
 	/** (0.7.385) Whether {@code id} (a player, or a veteran) is in a drill just now: a duel or a bout doesn't begin on them then. */
 	public static boolean busy(UUID id) {
-		if (RUNS.containsKey(id)) {
+		// (and training with someone: TrainingPartners)
+		if (RUNS.containsKey(id) || com.jaymoskingdoms.TrainingPartners.busy(id)) {
 			return true;
 		}
 		for (Run run : RUNS.values()) {
@@ -275,7 +276,8 @@ public final class GuardDrills {
 
 	/** Whether a blow between {@code a} and {@code b} is a drill's spar (no crime). */
 	public static boolean sparring(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) {
-		if (justSparred(a, b)) {
+		// (and a training partner's session: TrainingPartners)
+		if (justSparred(a, b) || com.jaymoskingdoms.TrainingPartners.training(a, b)) {
 			return true;
 		}
 		if (RUNS.isEmpty()) {

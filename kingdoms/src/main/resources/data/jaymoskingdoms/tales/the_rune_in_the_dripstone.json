@@ -1,0 +1,192 @@
+{
+  "title": "The Rune in the Dripstone",
+  "arc": "The First Delvers",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_shaft_head_stranger:found",
+      "alive:delver",
+      "since:the_shaft_head_stranger>=5"
+    ],
+    "letter": {
+      "from": "{char:delver}",
+      "seal": "Sealed with a thumb of grey clay, a little anvil pressed into it",
+      "hand": "Cut more than written, the letters square and deep",
+      "days": [
+        2,
+        4
+      ],
+      "lines": [
+        "The line from the anvil's horn had others after it. I have followed eleven. They go down and west, and down again, and at the end of them there is a town under the land, among the dripstone, older than any wall I have stood beside.",
+        "It is not empty. Diggers have it, and they have a fire in the old meeting hall, and their chief has a stone by that fire with writing on it. I know the hand. I have only seen it on the anvil marks.",
+        "I cannot take it from twelve diggers. I am asking. I will be at the mouth of the town where the dripstone hangs lowest."
+      ]
+    }
+  },
+  "cast": {
+    "delver": {
+      "character": "delver",
+      "body": "villager",
+      "job": "mason",
+      "female": true,
+      "at": "town"
+    },
+    "chief": {
+      "name": [
+        "Grubb Thane",
+        "Mother Clodd",
+        "Nettle Spade"
+      ],
+      "body": "fighter",
+      "at": "town",
+      "health": 60,
+      "damage": 6,
+      "armor": 6,
+      "hand": "minecraft:iron_shovel",
+      "chest": "minecraft:leather_chestplate",
+      "men": 2
+    }
+  },
+  "places": {
+    "town": {
+      "at": "deep_town",
+      "kind": "dripstone",
+      "from": "home",
+      "name": "the town under the dripstone"
+    }
+  },
+  "first": "to_town",
+  "steps": {
+    "to_town": {
+      "do": "go",
+      "to": "town",
+      "goal": "Find {char:delver} at {place:town}",
+      "journal": "{char:delver} followed the anvil marks to a town under the land, among the dripstone. Diggers hold it, and their chief keeps a written stone by the fire. She asked me to come.",
+      "then": "meet"
+    },
+    "meet": {
+      "do": "talk",
+      "who": "delver",
+      "goal": "Speak with {char:delver} at {place:town}",
+      "say": [
+        "You came down. I counted on it and I'm still glad. Listen. Hear the drip? Every street has its own. They cut the gutters so the water would sing as it ran. Diggers have stopped half of them with spoil.",
+        "The chief sits by the stone. He uses it to rest his feet on. {shake}It has their hand on it.{/shake} I would like it back before he cracks it."
+      ],
+      "replies": [
+        {
+          "say": "I'll get your stone.",
+          "i_say": "Stay here. I'll fetch your stone.",
+          "then": "chief"
+        },
+        {
+          "say": "Can we buy it off him?",
+          "i_say": "Diggers sell anything. Can't we buy it off him?",
+          "then": "buy"
+        },
+        {
+          "say": "It's your folk's stone. Not my fight.",
+          "i_say": "It's your folk's stone. This isn't my fight.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "buy": {
+      "do": "talk",
+      "who": "delver",
+      "goal": "Speak with {char:delver}",
+      "say": "I tried. I said a coin. He said my teeth. They don't buy and sell down here, they take and keep. You can try him your own way. I won't think less of you for either way it goes.",
+      "replies": [
+        {
+          "say": "Then I'll take it.",
+          "i_say": "Then I'll take it off him.",
+          "then": "chief"
+        }
+      ]
+    },
+    "chief": {
+      "do": "foe",
+      "who": "chief",
+      "goal": "Take the written stone from {chief}",
+      "taunt": "Another grey one? No. A soft one. Soft ones squash.",
+      "plea": "Have it! Have the stone! It's a stone! There's a thousand stones!",
+      "mercy": "Take your lot and go up. Don't come back down.",
+      "thanks": "Up. Up's yours. Down's ours.",
+      "slain": "stone",
+      "spared": "stone"
+    },
+    "stone": {
+      "do": "talk",
+      "who": "delver",
+      "goal": "Bring the stone to {char:delver}",
+      "say": [
+        "Give it here. Gently. Look at that. Look at the cut of it. Whoever did this did it in one sitting and never once went back over a line.",
+        "I can read half. The other half I'll have to sit with. Days, maybe. It names the town under the deepslate, and someone who sleeps there."
+      ],
+      "replies": [
+        {
+          "say": "Take your time with it.",
+          "i_say": "Take the days you need. Write when you've read it.",
+          "then": "reading",
+          "journal": "We have the written stone from the diggers' fire. {char:delver} can read half; it names a town under the deepslate and someone who sleeps there. She will write when she has read the rest."
+        },
+        {
+          "say": "A scholar would pay for it whole.",
+          "i_say": "When you've read it, sell it. A scholar would pay a fortune for a stone like that.",
+          "against": [
+            "faith"
+          ],
+          "then": "reading",
+          "journal": "We have the written stone from the diggers' fire. I said she should sell it when she has read it. She held it closer and said she would write."
+        }
+      ]
+    },
+    "reading": {
+      "do": "wait",
+      "days": [
+        2,
+        3
+      ],
+      "wake": "letter",
+      "letter": {
+        "from": "{char:delver}",
+        "lines": [
+          "I have read it. It is not a map. It is a list of who went down, and who came up, and the second list is short.",
+          "Under the deepslate town their first ruler lies with the guard who would not leave them. Asleep, it says. Not dead. The word is the one we use for stone that has set and is waiting to be cut.",
+          "I am going there. Not yet. I will write again."
+        ]
+      },
+      "then": "end:read"
+    }
+  },
+  "endings": {
+    "read": {
+      "karma": {
+        "light": 2
+      },
+      "text": "I went down to the town under the dripstone with {char:delver} and took a written stone from a digger chief's fire. She read it: under the deepslate town, the first ruler of her folk sleeps with their guard.",
+      "reward": {
+        "coins": 5,
+        "items": [
+          "minecraft:emerald*3"
+        ],
+        "reputation": 3
+      },
+      "marks": [
+        "delver_rune_read"
+      ],
+      "town": [
+        "That Stoneborn mason came through again with a slab of rock on her back like it was a babe. Sat in the tavern three days reading it. Never once ordered a drink."
+      ]
+    },
+    "refused": {
+      "text": "I went down to the town under the dripstone and told {char:delver} the diggers' stone was her fight, not mine.",
+      "marks": [
+        "delver_rune_refused"
+      ],
+      "town": [
+        "The Stoneborn mason went back down under the hill on her own. Came up a week later with a cut lip and nothing in her hands."
+      ]
+    }
+  }
+}

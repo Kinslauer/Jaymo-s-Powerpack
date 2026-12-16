@@ -208,9 +208,37 @@ public final class TaczGuns {
 		return gun(JaymosPowers.id(name), rounds);
 	}
 
+	/**
+	 * How many of each of our flintlock ammo stack, as in its gunpack index ({@code tools/gen_tacz_flintlocks.py}'s AMMO).
+	 * TaCZ gives ammo that size only when it sets the ammo id itself; one made any other way (ours, a recipe) carries it
+	 * too, or it wouldn't stack at all, nor with TaCZ's. Andy, 2026-12-15: musket balls stack to 16.
+	 */
+	static final java.util.Map<String, Integer> AMMO_STACK = java.util.Map.of("musket_ball", TaczFlintlocks.BULLET_STACK, "shot", 24, "cannonball", 8);
+
 	/** {@code count} of our flintlock ammo {@code name} ({@code musket_ball}, {@code shot}); empty without TaCZ. */
 	public static ItemStack flintlockAmmo(String name, int count) {
-		return modernAmmo(JaymosPowers.MOD_ID + ":" + name, count);
+		ItemStack stack = modernAmmo(JaymosPowers.MOD_ID + ":" + name, count);
+		Integer size = AMMO_STACK.get(name);
+		if (!stack.isEmpty() && size != null) {
+			stack.set(DataComponents.MAX_STACK_SIZE, size);
+		}
+		return stack;
+	}
+
+	/** The name of our flintlock ammo {@code stack} is ({@code musket_ball}), or "" if it isn't loose rounds of ours. */
+	public static String flintlockAmmoName(ItemStack stack) {
+		if (!LOADED || stack.isEmpty() || !BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(Identifier.fromNamespaceAndPath(NAMESPACE, "ammo"))) {
+			return "";
+		}
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		String id = data == null ? "" : data.copyTag().getStringOr("AmmoId", "");
+		String prefix = JaymosPowers.MOD_ID + ":";
+		return id.startsWith(prefix) ? id.substring(prefix.length()) : "";
+	}
+
+	/** How many of our flintlock ammo {@code name} stack, or 0 if it isn't one. */
+	public static int flintlockAmmoStack(String name) {
+		return AMMO_STACK.getOrDefault(name, 0);
 	}
 
 	/** One of TaCZ's own guns ({@code tacz:ak47}) with {@code rounds} in it; empty without TaCZ. */

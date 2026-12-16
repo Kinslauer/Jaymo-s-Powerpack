@@ -122,7 +122,7 @@ final class Displays {
 		for (int slot = 0; slot < shelf.getContainerSize() && !kinds.isEmpty(); slot++) {
 			Item item = kinds.remove(r.nextInt(kinds.size()));
 			ItemStack stack = f == null ? ItemStack.EMPTY : Storage.take(level, f, item, 1);
-			shelf.setItem(slot, stack.isEmpty() ? new ItemStack(item) : stack);
+			shelf.setItem(slot, stack.isEmpty() ? Crude.stack(item) : stack);
 		}
 	}
 

@@ -15,7 +15,7 @@ final class SkillIcons {
 	}
 
 	private static void put(Skills.Perk perk, Item item) {
-		ICONS.put(perk, new ItemStack(item));
+		ICONS.put(perk, com.jaymoskingdoms.Crude.stack(item));
 	}
 
 	/** The perk's picture (a book for one that has none of its own). */

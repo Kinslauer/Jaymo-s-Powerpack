@@ -242,6 +242,8 @@ public final class Shrine extends Block {
 	/** The prayer answered: a small heal on every part, festering cleared, a chime and motes. */
 	private static void pray(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, long today) {
 		player.setAttached(PRAYED, today);
+		// (2026-12-15) a prayer at any shrine quiets a patron's shade for a day
+		com.jaymoskingdoms.colossus.Shades.quiet(player);
 		// (Andy's pick C3) a penance's walk ends with a prayer at a shrine far enough from the town: Confessions
 		Confessions.prayed(player, pos);
 		// (Black Panther pick A8) a Warlock's errand at midnight: the demon takes its due through the stone, at any shrine

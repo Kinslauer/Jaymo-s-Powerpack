@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  * pack's six), and our own quick chop, rising hack and switch-blade cut (Better Combat's are not ours to ship).</li>
  * <li>Punches, for fists only: all sixteen of the main pack's boxer, each its own clip from the fist stance. Body shots
  * ({@link #body}) aim low and count double against the foe's poise ({@link CombatMode}).</li>
+ * <li>The launchers, never picked: one for each kind of weapon, thrown by Shift + attack ({@link #launcher}).</li>
  * </ul>
  */
 public enum StringMoves {
@@ -65,7 +66,22 @@ public enum StringMoves {
 	// (Hellish Quart picks) the sabre's wrist cut and the hanging blow (QuartCuts), picked into a sword's or a rapier's string;
 	// last, so no saved pick's number moves
 	WRIST_CUT("wrist_cut", 4, Shape.STRAIGHT, false, false, "sword", "rapier"),
-	HANGING_CUT("hanging_cut", 10, Shape.OVERHAND, false, false, "sword", "rapier");
+	HANGING_CUT("hanging_cut", 10, Shape.OVERHAND, false, false, "sword", "rapier"),
+	// the launchers (Shift + attack in combat mode, CombatMode#Launch): never picked, one for each kind of weapon, its own clip
+	// (tools/launcher_clips.py), the blow at tick 8; last, so no saved pick's number moves
+	LAUNCHER_DAGGER("launcher_dagger", "launcher_dagger", 8, Shape.RISING, false),
+	LAUNCHER_CLAW("launcher_claw", "launcher_claw", 8, Shape.RISING, false),
+	LAUNCHER_FIST("launcher_fist", "launcher_fist", 8, Shape.RISING, false),
+	LAUNCHER_SWORD("launcher_sword", "launcher_sword", 8, Shape.RISING, false),
+	LAUNCHER_RAPIER("launcher_rapier", "launcher_rapier", 8, Shape.RISING, false),
+	LAUNCHER_GREATSWORD("launcher_greatsword", "launcher_greatsword", 8, Shape.RISING, false),
+	LAUNCHER_AXE("launcher_axe", "launcher_axe", 8, Shape.RISING, false),
+	LAUNCHER_MACE("launcher_mace", "launcher_mace", 8, Shape.RISING, false),
+	LAUNCHER_HAMMER("launcher_hammer", "launcher_hammer", 8, Shape.RISING, false),
+	LAUNCHER_STAFF("launcher_staff", "launcher_staff", 8, Shape.RISING, false),
+	LAUNCHER_POLEARM("launcher_polearm", "launcher_polearm", 8, Shape.RISING, false),
+	LAUNCHER_POLEHAMMER("launcher_polehammer", "launcher_polehammer", 8, Shape.RISING, false),
+	LAUNCHER_SPEAR("launcher_spear", "launcher_spear", 8, Shape.RISING, false);
 
 	/** Where these start among a string's swings: a family's own are numbered below it. */
 	public static final int EXTRA = 100;
@@ -126,6 +142,16 @@ public enum StringMoves {
 			}
 		}
 		return null;
+	}
+
+	/** The launcher for a weapon of {@code kind} ({@link CombatMode}; a bare hand's is the fist's). */
+	public static StringMoves launcher(@Nullable WeaponKind kind) {
+		return valueOf("LAUNCHER_" + (kind == null ? WeaponKind.FIST : kind).name());
+	}
+
+	/** Whether it's one of the launchers ({@link #launcher}). */
+	public boolean launcher() {
+		return name().startsWith("LAUNCHER_");
 	}
 
 	/** The {@link QuartCuts} clip it is ({@link QuartCuts#WRIST} or {@link QuartCuts#HANGING}), or empty. */

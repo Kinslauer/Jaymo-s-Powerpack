@@ -1,0 +1,66 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_kendo_jodan_move_guard_hanging": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      3.0073,
+      -4.9973,
+      -0.1051
+     ],
+     "position": [
+      0.0329,
+      -0.0164,
+      -0.6272
+     ]
+    },
+    "head": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      0.0329,
+      -0.0164,
+      -0.6272
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -30.398,
+      3.4693,
+      157.4107
+     ],
+     "position": [
+      0.0464,
+      -0.0228,
+      -0.9582
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -3.0166,
+      0.1122,
+      122.0884
+     ],
+     "position": [
+      -5.5054,
+      4.6362,
+      -1.4626
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      6.4696,
+      -0.2538,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

@@ -125,7 +125,7 @@ public final class Tusk extends XenoForm {
 					return;
 				}
 				target.hurtServer(level, player.damageSources().playerAttack(player), GORE_DAMAGE);
-				Bleeding.open(target, BodyPart.BODY, true);
+				Bleeding.openStruck(target, BodyPart.BODY, true);
 				shove(target, player.position(), 0.8, 0.3);
 				live.hurt = true;
 				sound(player, SoundEvents.HOGLIN_ATTACK, 1.0F, 0.9F);
@@ -266,7 +266,7 @@ public final class Tusk extends XenoForm {
 				continue;
 			}
 			e.hurtServer(level, player.damageSources().playerAttack(player), RAMPAGE_DAMAGE);
-			Bleeding.open(e, BodyPart.BODY, true);
+			Bleeding.openStruck(e, BodyPart.BODY, true);
 			double lean = Math.signum(e.position().subtract(player.position()).dot(side));
 			if (lean == 0.0) {
 				lean = player.getRandom().nextBoolean() ? 1.0 : -1.0;

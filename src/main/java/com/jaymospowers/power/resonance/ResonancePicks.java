@@ -233,7 +233,7 @@ final class ResonancePicks {
 				continue;
 			}
 			e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, PANIC_SLOW, 2));
-			Bleeding.open(e, BodyPart.HEAD, false);
+			Bleeding.openStruck(e, BodyPart.HEAD, false);
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 0.6F, 1.8F);
 		Shakes.around(level, at, 16.0, 0.8F);

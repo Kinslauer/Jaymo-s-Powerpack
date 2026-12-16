@@ -201,7 +201,9 @@ final class IllagerTalkScreen extends Screen {
 			return;
 		}
 		Component now = this.said.text();
-		if (now == null || !now.getString().equals(text.getString())) {
+		if (now == null || !now.getString().equals(TalkMarks.parse(text).getString())) {
+			// (their murmur under their words, Andy's pick d1)
+			this.said.voice(this.minecraft == null || this.minecraft.level == null ? null : this.minecraft.level.getEntity(this.card.entityId()));
 			this.said.set(text, this.font, BOX_WIDTH - BOX_PAD * 2);
 		}
 	}

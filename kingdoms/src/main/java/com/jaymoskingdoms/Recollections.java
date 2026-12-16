@@ -139,7 +139,10 @@ public final class Recollections {
 		/** {@link Takers}: followed them through the night, and was seen. */
 		TAILED(-2, 30, true, false, "You followed %1$s through the night and %1$s saw you do it.", ""),
 		CURED_BLIGHT(6, 240, true, true, "%1$s cured you of the Hollow's blight when it would have made you one of the dead.",
-			"%1$s cured %3$s of the Hollow's blight before it turned them.");
+			"%1$s cured %3$s of the Hollow's blight before it turned them."),
+		/** (Andy's guard-search pick g2) {@link GuardSearches#accuse}: they set a guard on you for stolen goods, and you had none. */
+		SET_GUARD_ON(-3, 45, true, true, "%1$s set a guard on you to search you for stolen goods, and you had none.",
+			"%1$s set a guard on %3$s to search them for stolen goods, and they had none.");
 
 		final int weight, days;
 		final boolean remark, tellable;
@@ -294,7 +297,7 @@ public final class Recollections {
 	static void register() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
 			if (!blocked && damage > 0.0F && source.getEntity() instanceof ServerPlayer player && rememberer(entity) && entity.isAlive()
-				&& !com.jaymoskingdoms.forms.Duels.dueling(player, entity)) {
+				&& !com.jaymoskingdoms.forms.FriendlyBouts.between(player, entity)) {
 				remember(entity, player, Kind.STRUCK, Component.empty());
 			}
 		});
@@ -331,8 +334,19 @@ public final class Recollections {
 		over.setAttached(LIVES, Map.copyOf(lives));
 	}
 
-	/** The name {@code who} knows {@code player} by. */
+	/**
+	 * What {@code who} calls {@code player} to their face. Andy (2026-12-15, pick f3): one who hasn't been introduced to you
+	 * doesn't use your name; until you've met (or they know you) you're "Friend" to the warm and "Stranger" to the rest.
+	 */
 	public static Component nameTo(ServerPlayer player, LivingEntity who) {
+		if (Introductions.named(who) && !(who instanceof net.minecraft.world.entity.player.Player) && !Introductions.knows(player, who)) {
+			return Component.translatable("identity.jaymoskingdoms.unmet." + (SharedHistory.toneNoGreed(who) == SharedHistory.Tone.SOFT ? "soft" : "plain"));
+		}
+		return knownAs(player, who);
+	}
+
+	/** The name {@code who} knows {@code player} by, for what they keep of you (their memories, the chat AI), met or not. */
+	public static Component knownAs(ServerPlayer player, LivingEntity who) {
 		return Identities.hiddenFrom(player, who) ? Identities.shownName(player) : Identities.trueName(player);
 	}
 
@@ -344,7 +358,7 @@ public final class Recollections {
 
 	/** {@code who} remembers {@code player} doing {@code kind} ({@code detail}: what, if it matters). */
 	static void remember(LivingEntity who, ServerPlayer player, Kind kind, Component detail) {
-		remember(who, key(player, who), nameTo(player, who).getString(), kind, detail, "");
+		remember(who, key(player, who), knownAs(player, who).getString(), kind, detail, "");
 		// (0.7.523) a wrong done within a promised peace breaks that promise
 		Promises.wronged(player, who, kind);
 		// (temperament picks) a gift, an apology or the air cleared with a spiteful teller ends their tales of you
@@ -353,7 +367,7 @@ public final class Recollections {
 
 	/** (0.7.523) {@code who} heard (from {@code from}) that {@code player} did {@code kind}: it counts half toward how they bear. */
 	static void rememberHeard(LivingEntity who, ServerPlayer player, Kind kind, Component detail, String from) {
-		remember(who, key(player, who), nameTo(player, who).getString(), kind, detail, from);
+		remember(who, key(player, who), knownAs(player, who).getString(), kind, detail, from);
 	}
 
 	/** (0.7.523) How {@code who} bears toward {@code player}, as stored (no drift or outside input). */
@@ -368,7 +382,7 @@ public final class Recollections {
 
 	/** (0.7.523) {@code who}'s bearing toward {@code player} changed by {@code change}: made under the same key and name as a memory. */
 	static void bear(LivingEntity who, ServerPlayer player, UnaryOperator<Bearing> change) {
-		bear(who, key(player, who), nameTo(player, who).getString(), change);
+		bear(who, key(player, who), knownAs(player, who).getString(), change);
 	}
 
 	static void bear(LivingEntity who, UUID id, String name, UnaryOperator<Bearing> change) {
@@ -908,7 +922,7 @@ public final class Recollections {
 	/** What {@code who} remembers of {@code player}, as lines for the chat AI's prompt (empty: nothing). */
 	static List<String> promptLines(LivingEntity who, ServerPlayer player) {
 		long day = today(who);
-		String name = nameTo(player, who).getString();
+		String name = knownAs(player, who).getString();
 		List<String> out = new ArrayList<>();
 		for (Recollection r : of(who, player)) {
 			Kind k = r.type();

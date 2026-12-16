@@ -257,7 +257,7 @@ final class ErrandWork {
 	static void letGo(Villager v) {
 		Held h = HELD.remove(v.getUUID());
 		ItemStack held = v.getMainHandItem();
-		if (h != null && held.is(h.item()) && WorkScenes.isMarked(held)) {
+		if (h != null && Crude.is(held, h.item()) && WorkScenes.isMarked(held)) {
 			v.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		}
 	}

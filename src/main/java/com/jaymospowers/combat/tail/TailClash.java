@@ -209,7 +209,7 @@ public final class TailClash {
 		}
 		target.needsSync = true;
 		if (TailFighters.cuts(bits) && (move == TailMove.STAB || by.getRandom().nextFloat() < CUT_CHANCE)) {
-			Bleeding.open(target, move == TailMove.SWEEP || move == TailMove.COIL ? (by.getRandom().nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG)
+			Bleeding.openStruck(target, move == TailMove.SWEEP || move == TailMove.COIL ? (by.getRandom().nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG)
 				: BodyPart.BODY, false);
 		}
 		if ((bits & TailFighters.BREAKS) != 0) {

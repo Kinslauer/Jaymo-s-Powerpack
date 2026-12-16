@@ -119,7 +119,7 @@ public final class WeaponSense {
 	 * Where a weapon to pick is: in the main hand already, nowhere, the off hand, the belt's sidearm ({@link Sidearms}, else a
 	 * folk's {@link Rearm#SIDEARM}), the bow or gun slung at the belt while the sidearm is out; 0 and up, a pack slot.
 	 */
-	private static final int MAIN = -4, NONE = -2, OFF = -1, BELT = -3, SLUNG = -5;
+	static final int MAIN = -4, NONE = -2, OFF = -1, BELT = -3, SLUNG = -5;
 
 	private static final class State {
 		/** Holding its blade because a foe rushed it (worked out from its hands each look). */
@@ -218,6 +218,8 @@ public final class WeaponSense {
 			return;
 		}
 		LivingEntity foe = Rulers.target(mob);
+		// (hand to hand, the weapon that goes best against this foe's body: WeaponLeanings, for companions too)
+		WeaponLeanings.step(level, mob, foe);
 		State s = STATES.get(mob);
 		boolean over = foe == null || !foe.isAlive() || Downed.isDowned(foe);
 		if (over || !applies(mob)) {
@@ -311,7 +313,7 @@ public final class WeaponSense {
 	}
 
 	/** The stack at {@code at} (as {@link #MAIN}, {@link #OFF} or a pack slot), or empty. */
-	private static ItemStack at(Mob mob, int at) {
+	static ItemStack at(Mob mob, int at) {
 		if (at == MAIN) {
 			return mob.getMainHandItem();
 		}
@@ -460,7 +462,7 @@ public final class WeaponSense {
 	 * (or goes into it, if it came from nowhere; the belt's sidearm back to the belt), so nothing is copied or lost. False, nothing
 	 * changed, if there is no room.
 	 */
-	private static boolean exchange(ServerLevel level, Mob mob, int from, long now) {
+	static boolean exchange(ServerLevel level, Mob mob, int from, long now) {
 		ItemStack main = mob.getMainHandItem(), off = mob.getOffhandItem();
 		float mainDrop = mob.getDropChances().byEquipment(EquipmentSlot.MAINHAND), offDrop = mob.getDropChances().byEquipment(EquipmentSlot.OFFHAND);
 		if (from == OFF) {
@@ -524,7 +526,8 @@ public final class WeaponSense {
 	 */
 	public static boolean keeps(Mob villager, EquipmentSlot slot) {
 		State s = STATES.get(villager);
-		return slot == EquipmentSlot.MAINHAND && s != null && s.held != null && villager.getMainHandItem() == s.held;
+		return slot == EquipmentSlot.MAINHAND && s != null && s.held != null && villager.getMainHandItem() == s.held
+			|| WeaponLeanings.keeps(villager, slot);
 	}
 
 	// ---- the band and the strafe -----------------------------------------------------------------------------------------

@@ -25453,3 +25453,311 @@ Built in CI; not played.
 - Ghouls dig claws first and play the end of their emergence animation when they surface (GnawerWays, GhoulEntity, GhoulRenderer).
 - Each melee swing starts its own animation and can finish when the ghoul reaches the end of its path (GhoulMeleeAttackGoal).
 - Kingdoms built and the packaged tags and animations were checked. Not tested in game.
+
+## 0.20.72 (2026-12-15): Training partners (#3440)
+
+- **Ask a guard or a monk to train**: a hail's new Training topic, to a grown guard or archer, or a monastery's monk, prior or recluse. Three ways, changed by hail at any time (TrainingPartners, Hails):
+  - **Spar with me**: they fight you with their own blows (their weapon's moves, tells and reds, as in any fight), lightly at first; **Harder** and **Go easier** change how long they rest between blows and how much a blow takes.
+  - **Repeat one attack**: the same blow on the same line every time, never red and never a feint, at a steady beat, for you to practise stopping it (MobCombat).
+  - **Just block**: they keep their guard up and throw nothing; your blows land soft, for practising strings.
+  - **That's enough** ends it.
+- Nobody is taken under 30% of their health: the blow that would ends the session. Blows between you are no crime and keep them from other work (GuardDrills, LivingEntityHurtMixin).
+- With Jaymo's Powers, every blow they throw is told back to you as you met it, and the Within's training dummies can fight like them afterwards.
+- Built by the PR checks; not played.
+
+## 0.20.73 (2026-12-15): Hose read as cloth on the leg, not a white box (#3420)
+
+- **Hose**: every pair (linen hose, joined hose, riding hose, slashed hose, breeches, shorts) is repainted as woven cloth. It has a fine twill, the leg's sides shaded off the front, a seam up the back, creases at the knee, cloth bunched at the ankle and, on hose to the foot, a garter tied under the knee. Pale linen hose, which most villagers wear, no longer show as a flat white block on the legs (Andy, 2026-12-14).
+- **Fit**: hose sit closer to the leg (just past MCA's clothes), so a pair no longer stands out as a box round it (`UnderArmourLayer.HOSE_SIT`).
+- Textures from `kingdoms/tools/gen_heraldry_legs.py` (`weave`, `seams`, `ankles`, the hose painters). Item icons repainted with them.
+- Built in PR checks; not played.
+
+## 0.20.74 (2026-12-15): No grey box on the right leg of anyone with 3D hair (#3425)
+
+- **3D hair**: the hidden model the 3D hair is posed on now has no boxes of its own, so it can't draw a plain grey box over a body part. It was a full copy of MCA's body, drawn with the hair's grey sheet and no tint, and kept out of sight only by each part's hidden flag; anything that showed a part again, or cut it into new parts (Kitchen's ragdoll halves), drew it. Likely the grey box Andy saw over the right leg of NPCs and players, even on MCA's character creator with nothing worn (2026-12-14). The same for the hair made of cubes on a nanite host (`IhgHair.bones`).
+- Built in PR checks; not played, so not yet seen to remove the box.
+
+## 0.20.75 (2026-12-15): The Within: no teacher needed (#3461)
+
+- Monks, priors, recluses and fist teachers still answer "What is the Within?" in a hail, now every time you hail them: the first time they tell you how, after that that you already know. Nobody has to ask first any more, since Powers lets anyone who meditates go within. Bystanders still mutter when they see you go within. (`WithinTalk.offered`)
+- Built; not played.
+
+## 0.20.76 (2026-12-15): Every new world pre-generates its land by itself (#3470)
+
+- **Pre-generation**: 30 s after the server is up, a world that hasn't had it yet starts Chunky on a 3000-block square round the overworld's spawn (`PregenPacing.startOnce`, `RADIUS`). `jaymoskingdoms-pregen.txt` in the world folder marks it started, so restarts carry the saved task on instead of starting again. It runs while people play (Andy, 2026-12-15: "Yes, and give way to players"); the Deck's logs showed no world since 2026-11-26 had any land made ahead. At the rate of the last full run (19 chunks a second) the square takes about two hours. The world live now gets one too on its next start.
+- **Players first, fixed**: the pause while a player waits on land asked `hasChunk`, which is already true for a chunk with a ticket that is still being made, so it may never have seen anyone waiting. It now asks `getChunkNow`.
+- Built; not played.
+
+## 0.20.77 (2026-12-15): NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (#3473)
+
+- **Pace** (NpcStamina): no more sprinting through rain or snow. In rain (not snow), a villager on its way under a roof walks a little faster (+8%, no stamina). They sprint only when it's urgent: a fright, panic, being on fire, fetching help or a guard, a fire, a child in danger, closing on a foe more than 6 blocks off, or being very late (more than 48 blocks off). A late villager answers with a "late" line if you talk to them (TalkBusy LATE) and keeps going. Children walk except at play.
+- **Lag**: an archer's search for a spot no longer reads blocks in chunks that aren't loaded (RangedTactics.ground). This was what put the Deck 9.5 s behind.
+- **Errands**: villagers take up their next errand within about 5 s (Routines.START_CHANCE 0.2).
+- **Bell time** (new BellTime): during MCA's meeting hours, free villagers go to the bell once a day. There they talk standing in twos and threes (SitDownTalks.standAt), go round the stalls and buy one thing at the last, or sit on a bench or step. Then they head straight off to their next task.
+- **Talks** (Neighbours): up to a quarter of a town's free villagers can be talking at once. A friend of both may join as a third. Two who know each other often stop for a two or three line word when they cross paths, and what they were doing waits for them.
+- **Guards** (new GuardBeats): town guards with no post walk a beat (gate, bell, foot of the wall stairs, keep) and look around at each stop. Archers take a free wall post, facing out. One guard in three stands at the gate or a door by the square, facing out. Gate guards (HallWatch) face out too.
+- **Fight ring** (Turns): fighters waiting their turn hold a spot with weapons up, facing the fight. They move only to keep out of each other's way, when the fight moves off, or when it's their turn.
+- **Beds** (new HomelessNights): free beds are handed out to homeless villagers, and the log gets a daily `[homes]` line per town. Towns build another house while they have more people than beds (Planner). At night, anyone still without a bed sits in the tavern, by a fire, or under a roof until morning.
+- **Trade work** (WorkScenes): tradespeople move between their trade's spots. When there's nothing to work on, they tidy quietly instead of wandering.
+- Built; not played.
+
+## 0.20.78 (2026-12-15): the interact key's gold outline leaves someone busy fighting you alone (#3475)
+
+- **Fights**: Kitchen's interact key never outlines someone whose prompt reads "busy (fighting you)" (`ContextLines.register` puts `jaymoskingdoms:interact_fighting` in Fabric's object share, from `ContextBusy`). (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".)
+- Built; not played.
+
+## 0.20.79 (2026-12-15): friendly spars stay friendly, readable guard blows (#3479)
+
+- **Friends stay out of spars and duels** (Andy 2026-12-15: "all his friends jumped in when it was supposed to be a friendly spar"): in a training spar, a guard drill, a duel or a Valor spar, MCA no longer calls the guards within 32 blocks onto you. It also sets no bounty, takes no hearts and says no "I'm hit" line (`FriendlyBouts`, `McaSparHushMixin`). Guards don't mutter at your drawn blade, and the partner uses no blood gifts (a Frost-born guard's ice prison and beam froze him mid-spar).
+- **Readable guard blows**: a Kingdoms fighter picks each blow's line as the swing starts and shows it (star and shape), in every fight. Before, the line was rolled when the blow landed. A blow at a player winds up at least 0.8 s, so its shape stands solid, and keeps its own recovery (`MobCombat.LINE_SOLID`).
+- **Spars put combat mode on** for the session (`TrainingPartners`, through Powers' `CombatStance.spar`). Every spar level fights like a real fight; only the rest and the damage change.
+- Frost-born ice prisons can be broken out of (`FrostPrison.iceOf/breakOut`, for Powers' Emberborn burst). The hail dot's tension now tints its outline only (`HailsClient.edge`).
+- Built; not played.
+
+## 0.20.80 (2026-12-15): H menu: the Magic page only for characters with magic (#3478)
+
+- **Magic page hidden without magic** (Andy: "if the character doesnt have it, the menu shouldnt show"): the H menu lists its Magic page only while the server says the character has magic (everyday spells, Ritual Caster, or a blood gift; `MagicMenu.Known`), the same test the ] wheel's Magic ring uses. Before, it was listed for everyone and opened nothing for those without magic.
+- `MenuCompat` (magic tab's shown check), `MagicKeys.known()`.
+- Built; not played.
+
+## 0.20.81 (2026-12-15): only words said or muttered toward you show over heads, bold or faint, each in its own box (#3477)
+
+- **Who sees what** (Andy, 2026-12-15: "if they are saying or muttering something toward you, that is when you should see it, either bold or faint respectively, but always outlined or colored specifically"): every line a player gets now says who it's for (`Speech.Said.manner`: `ALOUD`, `TO_YOU`, `MUTTER`, `OVERHEARD`, `CHAT`). Over a character's head the client (`SpeechBubbles.shows`) draws only words said to you, words muttered at you, talks between people (their tinted boxes, as before) and shouts called to whoever hears ("Help!", "Thief!", `Earshot.shout`, drawn as words to you). Lines said aloud to no one in particular, and words said to another player, only ever show as a row of dots over the speaker, near or far, so the hail wheel's Beg pardon can still ask what they said; dots never push out words still showing over the same head. Another player's words always show.
+- **Said aloud, but to you** (`Speech.towardYou`): a line said with `Speech.say` counts as said to you when it names you, when the speaker is fighting you, or when they face you (within 35°) from 8 blocks or nearer with no other player nearer in front of them. Lines through `sayTo`, `tell`, `privately`, `sayPlainly`, MCA villagers' own lines, hails and talks were already to you. A fight's call-outs (`Callouts`) are to you when they're aimed at your side.
+- **Muttered** (`Speech.mutter`, new): folk staring at your blood (`Prejudice`), a wary villager or child backing off from your drawn blade (`Menace`), a goblin growing suspicious of your disguise (`Disguise`), folk and children shrinking from a hunter (`HunterDread`). Others near see these as lines said to no one: dots. A wary mutter is no longer a line Reply answers.
+- **How they look**: words to you are bold, in the solid dark box with its tail, the rim in the line's own colour (a warning's yellow, anger's red; plain white talk keeps the warm brown). Muttered words are italic at about half strength, in a see-through box with a grey rim and no tail. One line over a head at a time: a new one takes the last one's place, which fades out in a quarter second (`REPLACED_FADE_MS`).
+- **The interact key and fights** (Andy's picks): someone busy fighting you is never the interact key's now, so neither the gold outline nor the "busy (fighting you)" prompt shows for them while the fight is on.
+- Built; not played.
+
+## 0.20.82 (2026-12-15): a patron's shade haunts those whose karma and favour go bad (#3480)
+
+- **The shade** (Andy: "this should be a smaller patron instead, like how the large one comes if you get low enough rep"): a person-sized patron, the colossus's faceless pale body with its patron's marks (the Truth's bare for one sworn to nobody). Only the one it haunts can see it. It stands at the edge of sight and watches; look at it and it's gone. Walk up to it without looking and it's real: it strikes you once (never to death) or it runs.
+- **The haunting** (Andy: "no more shrine to activate, it should revolve around your karma, and patronage. the worse it gets the more effects you see"): its stage comes from your hidden karma (blood and malice against light) and your patron (commandments broken, favour under the first tier). Stage 1: the shade watches, a blink of darkness and a cave sound. 2: footsteps come up behind you, or a door nearby opens. 3: a blink of blindness and the leaves round you are gone for good. 4: lightning falls round the shade, and a visit brings two of these. 5: three. Under stage 4 it only comes in the dark.
+- At most one visit a day. A prayer at any shrine, or an offering at your patron's, quiets it for a day.
+- `colossus/PatronShade`, `colossus/Shades`, client `champions/ShadeRenderer`; hooks in `Colossi.offered` and `Shrine.pray`.
+- Built; not played.
+
+## 0.20.83 (2026-12-15): staged boss bars take any number of stages (#3481)
+
+- **Staged boss bars for other bosses**: the staged bar (name, notches, trail of lost health, stage gems, stage banner) can now show up to eight stage gems and notch the bar into equal parts, and other mods' bosses can use it (`BossStages.show`, called by Jaymo's Powers' Demon Lord by reflection). Kingdoms' own staged bosses look as before: three gems, notches at two thirds and one third. The stage banner counts past III.
+- `bosses/BossStages` (Stage payload gains a shape), client `bosses/StagedBossBars`.
+- Built; not played.
+
+## 0.20.84 (2026-12-15): Server crash when an NPC spoke near a player without a nickname (#3485)
+
+- Fixed a server crash ("duplicate element" in Speech.towardYou): checking whether spoken words name a player built a
+  Set.of from the player's name, display name and shown name, and Set.of throws when two of them are the same, which
+  is true for most players. The names now go into a plain set. Built; not played.
+
+## 0.20.85 (2026-12-15): pocket rooms: the haunting's worst (#3483)
+
+- **Pocket rooms** (Andy's picks, and "the room of clones should be all npcs of humanoids you killed"): at the haunting's fifth stage a visit can take you for a few seconds into a dim black room in a dimension of its own (`jaymoskingdoms:pocket`), then put you back exactly where you stood. Nothing there can hurt you and its walls can't be broken.
+- **The copies**: every humanoid you kill (villagers, folk, illagers, witches, piglins, traders) is remembered on you as it looked, the last 16. In the room they stand round you in two rings, still and silent, and stare, to a heartbeat.
+- **The shade**: your patron's shade stands across the room with its back to you. Come within 3 blocks, or wait, and it turns with a scream and comes at you; when it reaches you, you're home.
+- A log-out or crash in a room puts you home when you're back. Items dropped there follow you home.
+- `colossus/PocketRooms`, `data/jaymoskingdoms/dimension/pocket.json`, `dimension_type/pocket.json`.
+- Built; not played.
+
+## 0.20.86 (2026-12-15): branching talk on the reply wheel - rescue thanks, coin and cause; small talk (#3486)
+
+- **Conversations of their own** (`TalkThreads`): an NPC with something on their mind hails you with it, or asks it in the talk's Reply ring; 2-4 answers a step, each moving trust/respect/warmth and hearts. Walk off and they bring it up once more later (colder for some); an unfinished one reopens from the first ring's new **What You Were Saying** slice (also on the hail wheel).
+- **Rescue thanks** (`RescueTalk`): no instant pay. Got up, they thank you once and hold out coin (working folk), food from their pack, or a trinket, in their hand: Take / Refuse / Ask for something else. They insist once by temper (the greedy pocket it gladly); refused twice they keep it and think better of you (+1 heart). Walk off and they call "Wait!" and follow once; keep going and they owe you and bring it next time. Then why they went down, in their temper; the proud and ashamed brush it off until pressed. Folk without work point you at the town's festival, trouble or board. Next day on, they remember you got them up.
+- **Down causes** (`DownCauses`): every downed person keeps a real cause (fall, hunger, a beast, a fight, overwork, drink, heat...). A hurt traveller is "jumped" only outside towns; in town they fell for their own reasons, and their cries for help say so.
+- **Small talk** (`SmallTalk`): weather, festival, hunger, thirst, boredom or work, when nothing else is on their mind (half the time, once a day); share a bite with a hungry one.
+- **Ending talks**: six goodbye lines per tone; NPCs excuse themselves their own way (hungry, thirsty, rain, late, work, want to be alone, an errand) and more often as a talk runs on; your own leave line has 8 ways of being said.
+- Fixes from Andy's clip: one thanks only; no name before introductions ("Friend"/"Stranger"); looks remarks (blood, smell) wait till what matters is said; heart-change pops no longer drawn in the world; MCA vegetarians are never revived with meat or fish.
+- Built; not played.
+
+## 0.20.87 (2026-12-15): folk faint from their own causes; what got them down becomes a quest (#3490)
+
+- **Swoons** (`Swoons`): now and then (at most every ~18 minutes near a player) someone in a town, in your sight, goes down from a reason of their own: overwork in working hours, hunger or thirst (their needs), the midday sun in a hot land, sickness (more often in a plague town), or drink at a tavern or festival after dark. They say so as they drop and lie out 2-4 minutes; for the first 40 seconds the townsfolk leave them to you.
+- **Cause errands** (`CauseErrands`): when they tell you why they went down, a new answer offers help. Overworked: finish today's work (the goods of their own trade, e.g. 12 wheat for a farmer, coal for a smith); hungry: bread; thirsty or sunstruck: clean water; sick: leeches from the cleric. These are real quests in your log (`cause.*` GATHER), handed in to them for copper, hearts and the town's good name; the hungry eat and the thirsty drink what you bring.
+- **Road robbers**: a traveller jumped away from town can send you after the two robbers (a blade and a crossbow), close by with the coin they took. Down them and it drops where they lie; the traveller waits for you, thanks you and lets you keep it.
+- `TalkThreads.Thread.await`: a conversation can wait on something done in the world before it's brought up again.
+- Built; not played.
+
+## 0.20.88 (2026-12-15): the rest of the first talk wave: lost things, town trouble, festivals, wants, news; old talks go on (#3491)
+
+- **Life talks** (`LifeTalks`): when a villager's talk opens on something of their own (in place of small talk, weightiest first), it can be:
+  - **a lost keepsake** (ring, locket, comb, whistle, knife, spoon, with their name on it). Say you'll look and it lies out there 12-32 blocks off. Bring it back and they pay you, or give it back for nothing and they like you all the more. Now and then a lost thing hails you of itself as you pass.
+  - **their town's trouble** (war, raid, fire, missing, famine, plague, wounds, drought, feud): how bad it is, and who in town is asking for help.
+  - **festival day**: what it's for, and a toast with them.
+  - **the one thing they want** (`OwnWants`): hand them one if you carry it.
+  - **news**: tell them what you've heard on the road (`News.tell`).
+
+  None repeats on the same day, and a lost thing comes up only every few days.
+- **Old talks go on** (`TalkOn`): 28 of the authored one-step talks now carry on where your reply leaves the door open (asking about home, their craft, a story, grief). They say a little more, and you can ask them to go on (3 ways of asking) or leave it there (3 ways). The rest stay one step, and open topics stay as they were.
+- Built; not played.
+
+## 0.20.89 (2026-12-15): Grove keepers and Wood Walk (#3496)
+
+Old druids tend saplings, heal injured animals and patrol as foxes. In a fight they take treant or bear form, bind foes with ivy, harden their skin and call Moonbeam on undead. GroveKeeper also wakes keepers in existing worlds.
+
+Druids can learn Wood Walk at level 12 after the green arts. Start holding Wild while sprinting and release after half a second. Walk through natural terrain as far as you like. The ground mends behind you. Hold Wild again in the open to stop. WoodWalk saves the original blocks with each chunk.
+
+Movement and repair were checked in simulation. NPC behavior, rendering and multiplayer restoration still need in-game testing.
+
+## 0.20.90 (2026-12-16): the deep towns, and the shafts' own people (#3498)
+
+Andy's picks on the "Recurring characters, MMR update, The Ancient Towns" page (2026-12-16), first build.
+- **The deep towns** (`deeptowns/DeepTowns`, The Ancient Towns by Shinnyx, shipped unchanged with credit): the deepslate, dripstone and lush underground towns are the first delvers' (lore paragraph waiting on Andy).
+  - **Where**: only under land (never under sea or river), never within 6 chunks of anything lived in, a graveyard (catacombs) or an old city (its tomb), and thinned to two in five, about one every 48 chunks (`PlacementReasons` rule `deep_towns`, `underLand`). No troll hold or cave is raised over one (`TrollHolds`).
+  - **Loot** (`DeepTownLoot`): no enchanted golden apples (plain ones instead), no Mending on any book or gear (a bare book becomes a book), emeralds kept as the old money; now and then a relic (half of them the Anvil folk's forge token), the Anvil folk's hammer, or a delver's pattern scroll, likelier in treasure, vault, armourer's, smith's and grave chests. Patron books: Anvil-Father's and Lantern Warden's in their libraries, graves and treasure (`PatronBooks`). Diamond gear was already swapped for steel by Powers.
+  - **Who lives there** (`DeepTownDwellers`): the deepslate town's dead (zombies with picks and axes, skeletons) kept up in the dark round a player; the first time anyone walks in, a tomb is dug under its middle (`oldage/DeepTombs`: ladder shaft, passage, tomb seals, chamber with the Anvil folk's ruler and 2-4 guards asleep, two tomb chests). The dripstone town: diggers (now and then an elder) and goblin scouts. The lush town: three of the delvers' descendants come to its streets and keep a stall like the old cities' keepers (`RuinFolk.settle`, `RuinFolk.DEEP`), tell their own six tales (`keeper_tale.delvers.*`) and sell a map to the next deep town (`DeepTowns.map`).
+  - **Finding them**: a miner you pass close by tells you once that they broke into old streets down there, roughly where (`DeepTowns.hint`, also a miner's rumour in `Rumours`); if you go, the town's film says its name. The journal writes each town down with its film the first time, as any place.
+- **Mineshafts Reimagined 1.2** (`mineshafts/`):
+  - its maps from one shaft to the next are taken out of its chests (`ShaftLoot`); the Nether shafts' ancient debris stays.
+  - its villagers (`ShaftFolk`): in a shaft the diggers hold they're captives in chains, taken from the nearest settlement far enough off, to free and bring home (`Captives.chainHere`); in any other shaft they're its miners (Miner trade, a pick in hand) who keep to their spot and sell coal, raw copper, iron and gold, crushed ore, picks, a shovel, smith's tools, torches and lanterns, and buy bread and beef, restocked daily. Their children stay as they are.
+  - its prisons (the dark oak shafts' cells, the deep dark shafts' warden prison): the first time a player comes within 40 blocks of one, about half the time someone is locked in a cell. Coming within 5 blocks of them starts a new tale, **The Lock-Up Below** (`tales/the_lock_up.json`): a miner shut in by claim-jumpers. Open the cell by its lever, then walk them to the nearest town to swear their claim before the reeve, or go after the jumpers on the road (fight, spare or kill), or leave them to find their own way.
+- Built; not played.
+
+## 0.20.91 (2026-12-16): Resistance and weakness: bodies that take blows their own way (#3499)
+
+Creatures and bloods now take cuts, thrusts, heavy blows, fire and cold their own way, on top of what armour does (Andy's picks from Resistance & Weakness, ideas only). This grows the damage-kind table Kingdoms already had (skeletons, the undead, ghosts, slimes, metal golems, fire creatures) with data files in `data/jaymoskingdoms/body_kinds/`: the rotting dead (edges bite, heavy blows sink in, fire takes them), shelled things (heavy blows crack them, edges skid, cold slows them), stone bodies, wood and root, thick hides, great bulks (ogres, giants, trolls), the creatures of the ice, and soft bodies. Bloods too, for players and villagers alike: a Stoneborn turns a blade but cracks under a hammer, an Emberborn feels cold, a Frostborn feels fire, and so on through Tideborn, Verdant and Sylvan, Deepborn, Dragonblood, Warrior-born and orcs, Beastfolk, Hornkin and the Hollow. A weapon that strikes two ways (an axe, a halberd) strikes the way the body takes worst. Hits from our own frost powers count as cold.
+
+Nothing is written on screen. A blow that finds a weakness cracks and sends chips off the body (bone, stone, bark, mud), or flames, or frost; one the body turns lands with a dull clank and a spark, or a thud on a soft one. After three such blows on a kind of creature, the bestiary writes down what you learned about its body.
+
+Guards, fighting folk, camp and ship fighters, and villagers following you change to the weapon they carry that goes best against what they are fighting (a mace for a skeleton, an axe for a creeping tree), from the off hand, the belt or their pack.
+
+Built; not played.
+
+## 0.20.92 (2026-12-16): How talks feel, the story map and your companions (#3500)
+
+Talks feel more alive (Andy's picks from Mebahel's Villager Quests and Companions, ideas only). As a villager's line types out in the talk box it makes a soft murmur, cut from their own voice (each of the 18 voices has its own), and it stops when you click through. Lines can carry feeling: scared words shake, drunk or sung words sway, the typing pauses on "..." and jolts on a shout, and some things' names show in colour. This is used sparingly, in a few rescue, festival and tale lines for now. People move their heads as they talk: a nod when they agree, the head up on a question, down on a "...", and a slow breath while they wait for your answer. In overheard talk the one listening turns to the speaker and now and then nods.
+
+When a part of a tale is done, its asker has a short exchange with you instead of a line and the reward: two or three things you can say back, and it goes differently after a kill than after mercy, and again when it went badly. Someone who asked you to defend them now hangs back and finds cover while the fight is on, so a stray blow doesn't lose you the job, though foes who reach them can still knock them down.
+
+The journal's Stories page has a Map beside the Notes: each tale drawn as a line, a dot for each part played, a knot at each fork with what you chose written under it, short spurs for the ways you didn't take (never named), a ring where it stands now and a "?" for what's still to come, or its end.
+
+A Companions page in the H menu lists everyone who goes with you or keeps your orders, hired or lent help and your company too: their figure when they're near, health, what they're doing, the order they're under, and where they are in words ("Far to the north-east", or where and how long ago you last had word of them). They are remembered even in chunks nobody has loaded, and one left holding a post keeps it while you're away. From the page you can give orders to one near you, and open the pack of a companion MCA doesn't already let you gear, to hand them a weapon, shield or armour.
+
+Built; not played.
+
+## 0.20.93 (2026-12-16): Recurring cast: the same people come back (#3501)
+
+Some people in the tales are now the same person every time you meet them. Tam Rudd the runner, Corin the brother who stayed, Wren the bride who ran and a Stoneborn delver each get their name once per world, keep one body (face, voice and what they remember of you) and turn up in tale after tale.
+
+- Tam Rudd's three old tales, Corin's two and Wren's two now use the one person. Each gets a new last tale: Tam's long round, Corin's ox at the fair, and Wren's grey hen's last run.
+- The Stoneborn delver has three tales of her own: the shaft-head stranger, the rune in the dripstone town and the deepslate door. They go down into The Ancient Towns.
+- If your choices fit what they believe, they ask to come with you at the end of their story. After that they follow you like any companion, and they say a word of their own when you take on a tale or finish one.
+- They go down and get up like anyone. Only your own hand or a tale's ending kills them. If one dies, their later tales close, their home town talks about it, and they get a grave near home that you can visit.
+- A tale can now send you to a deep town of one kind (deepslate, dripstone or lush), and people stand down in its streets rather than on the ground over it.
+
+Built; not played.
+
+## 0.20.94 (2026-12-16): Recurring cast: four more, and foes who come back (#3502)
+
+Four more people are now the same person in every tale of a world: Sib Yarrow the herbwife, a Tideborn wrecker's daughter, a deserter sergeant, and the hill-camp axe-man from the bride road.
+
+- Some of them start as foes. If you beat the axe-man on the bride road or the deserter sergeant at the bridge and let him go, he lives. The one who comes to find you later is the same man, and his own tales follow. If you kill him, he stays dead.
+- Sib Yarrow's trial at the ducking stool now uses the one person. After it she sends for you to the fever house, and then to the bedside of the examiner who wrote her name down.
+- The axe-man owes the hill camps the bride money. He's looking for honest work.
+- The sergeant has a reason he walked out on his lord, and a flag he means to hand over.
+- The wrecker's daughter puts out her father's false lights. She sends a drowned man's ring home, and then she runs.
+- Each of them has three tales, and the last one can end with them joining you if your choices fit what they believe. Each has their own lines as a companion.
+
+Built; not played.
+
+## 0.20.95 (2026-12-16): Companion hints and tale dialogue (#3504)
+
+The Companions page explains orders and gear more clearly. The journal uses shorter labels for choices. Villagers have revised replies after a tale, at festivals and after a rescue. The Cordon and The Ducking Stool also have revised dialogue.
+
+Kingdoms built and both tales passed validation. No in-game test.
+
+## 0.20.96 (2026-12-16): A body's harness takes its own pieces back; slip things into a downed or tied person's pockets (#3506)
+
+- Kitchen's loot screen lets players put things back on a body; `KitchenCompat.registerCorpseHarness` hands it the harness rule (a piece goes back only in its own place, `Harness.slotOf`), registered from `Harness.register`.
+- Slipping into pockets (Andy's pick: "You can slip things into a downed or tied person's pockets too"): on the search screen of someone downed or hogtied, what you put in a pocket that's turned up (dragged, or shift-clicked from your inventory, which now goes only into searched pockets) stays there through their next roll (`NpcPockets.SLIPPED`), drops with them when they die, and taking it back out isn't a theft; it goes in with a soft sound. Added onto a stack of theirs, it becomes theirs. The belt takes only a weapon (melee, bow or gun), one at a time (`Sidearms.beltable`).
+- Built; not played.
+
+## 0.20.97 (2026-12-16): Life Story previews and clearer skill paths (#3508)
+
+- LifeStoryScreen and PickerLayout show quick lines under choices and the full story beside your character. The stat preview matches the bonus you receive.
+- SkillScreen, SkillWeb and ClassTreeTab use SkillRoutes to guide links around other skills on a grid.
+- Built locally. GUI scales and first-open performance have not been tested in game.
+
+## 0.20.98 (2026-12-16): Guards search people and bodies for stolen goods; bigger finds mean the cells or banishment; framing clears you (#3510)
+
+- Andy: "If they find something missing on you, you should get increased jailtime or even banishment, and finding it on a dead enemy or npc absolves you". Built to his picks.
+- **Stolen goods remember who took them** and whether anyone saw (`StolenGoods.Mark` gains `by` and `seen`; set by `Theft.commit` for witnessed thefts, by pickpocketing, named gear, paintings and pocket lifts).
+- **Found on you**: on every stop-and-search, unmasking and every time you're taken in or locked up (`Approaches.searchPack`, `Busts`, `HeldBack`, `StolenGoods.takenIn`). What it costs goes by worth (`Lockpicking.worth`) plus a little per piece plus 2 for every earlier find there (`FINDS`, kept through death): under 1 = the old 5-coin fine; from 1 = walked to the cells for 2 minutes plus 1 a point (most 20), or that much longer if you're in them already; a big haul (20, or sooner under a tyrant or paranoid ruler, later under a noble or reveller, never under 6), a stolen masterwork, or a third find = banished. A bribe still works on a small find, but not on a haul worth banishment: the guard says so and searches you anyway.
+- **Banished for good until a pardon** (`Banishments`): 2 minutes to leave the land (counted from when you're let out of the cells), then any of its guards who sees you there hunts you. A forged pardon that holds, shown when you're banished or seen back, lifts it (a spotted one is forgery). A speakeasy fixer sells a pardon for 30 emeralds' worth (`Fixers.pardon`). The crier cries it.
+- **Townsfolk searched** (`GuardSearches`): for 3 days after goods go missing from a realm's stores or homes, its guards now and then stop one of its people near you and go through their pockets: villagers, folk, and its own guards too, never its ruler. Stolen goods found go back to the stores and the person is marched before the ruler and sentenced like any other crook, heavier for a bigger haul (`Arrests.caughtWith`).
+- **Call a guard on them**: a new hail (Mean) on anyone with pockets when a free guard is near. The guard comes and searches them. Clean, the realm thinks a little less of you (-3) and they remember it (`Recollections.Kind.SET_GUARD_ON`). Once a day per person.
+- **Bodies**: a free guard who comes across a body in his realm's land (a raider's, a bandit's, an enemy soldier's, a villager's or a realm's folk) walks over and looks it over, each body once; stolen goods on it go back to the stores (Kitchen `CorpseEntity.takeWhere`). Players' bodies are left alone.
+- **Cleared**: whatever a guard finds on someone else, living or dead, clears every player who took it unseen: the theft is never noticed if it wasn't yet, or the ill will it cost comes back and the town's suspicion is dropped (`StolenGoods.foundOn`/`clear`; offline players are cleared when they log in). A theft someone saw still stands. The town gossips about where the goods turned up.
+- **Planting**: seen slipping stolen goods into someone's pockets is a crime (`Theft.Crime.PLANTING`), cried out like a theft. Those goods clear nothing, and a guard who finds only goods seen planted takes them back and lets the person go.
+- Built; not played.
+
+## 0.20.99 (2026-12-16): ground-level building, tactical formations, and kinetic cannon breaches (#3509)
+
+- **Ground-level settlements & ravine avoidance** (`Planner`, `Mines`): surface builds now stay within a cohesive ground-level band around the settlement seat (leaving lower elevations for cellars and mineshafts), reject ravine rims and enclosed canyon floors, and check for a walkable approach from the seat without sheer drops (only the land counts: houses, walls and tree trunks in the way are not cliffs). A town short of beds still builds another house first. Prospectors' seam mines are left where the seam is.
+- **Tactical formations & autonomous combat** (`Formations`, `FollowersScreen`): added an Auto / Manual command mode toggle to the orders screen (off at first, so a formation only does as told until you switch it on) with action-bar status feedback and a held-anchor ground ring; formations pivot to face threats, front-rank shields block ranged fire at 22 blocks, archers kite melee threats while allies hold, mounted cavalry stay coordinated in ranks, and autonomous formations form a defensive square when flanked or counter-charge outnumbered foes before reforming.
+- **Kinetic cannon wall-breach physics** (`Bombardment`, `Cannonball`, `ShipShot`): solid cannon shot now carries kinetic penetration energy based on shot kind and punches through timber and masonry walls (a ball landing on soil bores 1 to 4 blocks in, at random, then scuffs it), scattering tumbling `ThrownBlock` debris off both the entry face and out the far side in a directional exit cone.
+- Built (`kingdoms:build`) and lang-checked; not played in game.
+
+## 0.21.0 (2026-12-16): harness kinds for body heat - padding under plate, over-garments, every cloth layer warms (#3512)
+
+- Every harness piece and Kingdoms armour set sorted into Kitchen's armour kinds (`data/jaymoskitchen/tags/item/armour_kind`, written by tools/gen_armour_kinds.py), plus which pieces stop steel's bite (`stops_bite`: padding-place shirts, hoods, coifs, hose) and which shade the armour (`shades_armour`: surcoat, tabard, giornea, kaftan, monk's robe, cloak).
+- HarnessWarmth: every cloth piece is now a quarter wool shirt warm (padding, wool tunic, leather jack, riding hose, cloak, hood a half; furs a whole); plate lined with fur or quilting (fur-lined pieces, fur-lined or quilted finish) is half a wool shirt warm and doesn't bite; tells Kitchen each harness place's body part and layer (`layers`, `kindOf`).
+- Built; not played.
+
+## 0.21.1 (2026-12-16): NPCs fight with the whole weapon catalogue, by job and armour (#3513)
+
+- Andy (2026-12-16): "All npcs should fight with the entire catalogue of weaponry, related by job for example armored guards will use maces and flails more often, but never a relic weapon or whip." Built to his picks (rows w1-w12, j1-j14).
+- **One catalogue** (`Arsenal`): about 45 weapon families (swords, longswords, claymores, broadswords, sabers, machetes, ninjatos, cleavers, rapiers, daggers, knives, hatchets, skewers, glaives, war scythes, war axes, flanged maces, cudgels, quarterstaffs, twinblades, forge hammers, bec de corbins, bearded axes, legion swords, leaf spears, sickles, pitchforks, harpoons, knuckles, raiding axes, Balkon's halberds, warhammers, battleaxes, katanas and flails, Knight Armor and Weapons' spiked mace and war sickle...), each in the metals it comes in (wood, flint, stone, copper, bronze, iron, steel). No gold, diamond or Tinkering-built weapons; never a relic (Powers' Arsenal relics, quest relics) or a whip. Netherite is never handed out by it.
+- **By job** (j1-j14): militia (spear, war scythe, pitchfork, hatchet, cudgel), soldiers (sword, spear, axe, broadsword), knights (flanged mace, flail, warhammer, bec de corbin, longsword), veterans and leaders (longsword, claymore, halberd, war axe, flail, glaive), rulers (rapier, longsword, saber, broadsword), pirates, barbarians, orcs, goblins, vindicators, bandits and assassins, sellswords by class (brute, warlord, thief), bronze tomb guards, and town trades when they rise or are levied (butcher's cleaver, smith's hammer, farmer's pitchfork...). About 7 in 10 carry one of their job's favourites, the rest anything in the catalogue. A realm's guards lean to their realm's fighting school's family first.
+- **Armour leans it**: plate to the blunt (flanged mace, flail, warhammer, bec de corbin, mace), mail to sword, spear, axe and halberd, leather to spear, dagger, hatchet and machete. A two-handed pick puts the shield on the back (or none for a kitted guard).
+- **Guards' kits** (`GuardKit`) buy the pick in steel (steel realms), iron, then copper or bronze, with its stone kin as the free floor; the realm's war arm only when the pick is a polearm (knights too now). Kitted knights no longer take the war arm with their plate (`HeraldryWear`): the kit decides. Folk outfits (`Outfits` version 5) redress folk already in the world; iron-poor realms get the pick's copper or bronze kin.
+- **Pairs**: raiders now and then carry twin raiding axes, pirates with a free hand a saber and knife, assassins two daggers; `DualBlades` fights any pair hand after hand. Half of assassins keep the hidden blade; the rest arm from the catalogue.
+- **Sidearms** for archers, gunners and rangers: dagger, knife, hatchet, machete, saber or cudgel. Pillagers keep their axe.
+- **Thrown weapons** (`Javelins`): guards throw javelins (knights in plate war darts), a poor realm's guards throwing sticks, raiders and orcs throwing axes (Knight Armor and Weapons', else a hatchet), goblins (new throwers) throwing sticks. Each flies as itself (Powers' thrown weapon) and lies where it lands to be picked up again; elite realms still throw tridents.
+- **Flails** (`MobCombat.flailBlow`, pick w11 "it should be a single target attack"): a fighter with a flail whirls it overhead and brings it down on its one foe (at least 24 ticks, 60% wind-up, 3.6 blocks), always on the high line with its star and incoming cue; Powers draws the whirl and slam.
+- **Named finds** (w3): about one leader or master in five (kings, lords, barbarian chiefs, pirate captains, illager warlords, school masters) carries a named find or boss spoil (Ravenmaw, Hearthsplitter, Icewake, Devil Splitter, Thirst for Blood, the Warchief's Cleaver, the Ogre King's Maul) and, in small talk, tells how they came by it (a tale for each). School masters without a set weapon carry a steel one of their school's family.
+- **Off-job weapons** (w7): one carrying a weapon off their job's list may talk about it in small talk ("odd_arm").
+- Built; not played. The NPC flail's look (whirl circle, hand place) is worked out, not seen.
+
+## 0.21.2 (2026-12-16): NPCs throw the whole move catalogue, and teach it (#3514)
+
+- Andy (2026-12-16): "they should also use any of the various moves so you can learn them for your moveset." Built to his picks m1-m7.
+- **Swings** (m1, m2): every fighting person throws its own handful of its weapon's whole pool: the weapon's own attacks and the swings offered after them (Fiery's, the Hellish Quart cuts). Two green, three or four trained, most of them a veteran (three in four, at least four), all of them a master. Each fighter's handful is picked once by who it is and the weapon and kept, so different fighters throw and teach different swings; a school's fighter holding its school's weapon favours the offered swings. An offered swing hits like the weapon's own attack nearest to it. Monsters keep their weapons' own attacks as before.
+- **Taught** (m1, m6, m7): each offered swing is told to Powers' learning ledger as it starts, so seeing it land, blocking it and stopping it count toward learning it, at the ledger's pace, in any fight you see, spars with a training partner included.
+- **Forms** (m4): not only a school's guards: every fighting person from trained up uses its weapon family's forms (blade, spear, blunt, axe, knife, claw, scythe, fist), an unschooled one a little less often, each taught by watching and stopping as before.
+- **Brawlers box** (m4): a fighting person with an empty hand boxes in its people's style (the pit's: Emberborn Arrow Slit, Stoneborn Long Guard, Earthlings Bastion), down that style's string, drawn with Powers' boxing poses; its punches teach the style.
+- **Combat Arts and finishers** (m5, `NpcArts`): veterans and masters now and then roar a War Cry, Charge with a red glint and wind-up first, and Shield Throw (it flies at their foe and back to their hand); every fourth blow they land in a chain is Earthsplitter (heavy weapons) or Rend (blades), a master's every eighth a Bladestorm. They only touch the fighter's foes, never in a friendly spar. You still learn them from the Strength tree.
+- Built; not played. The street boxer's punches (Powers' boxing poses on a fighter outside the pit) and the NPC shield throw are worked out, not seen.
+
+## 0.21.3 (2026-12-16): Old-format data loads again: the server starts, loot tables back (#3515)
+
+- **The server starts again.** Moog's Structure Lib 4.1.1 (#3498) only rewrites 1.21-shaped data into 26.3's shape
+  for packs whose mod depends on it; 3.4.2 did it for every pack. Integrated Villages' swamp and oasis processor lists
+  and Luki's Grand Capitals' outpost and swamp hut then failed to parse and the Deck server refused to start.
+- The two ports now ship 26.3-shaped data (`ports/legacy_26_3.py`, the same rewrite, run by both `build_port.py`
+  scripts: 176 files). Integrated Villages' mangrove stilts were quietly empty too (its pillar list fell back to none).
+- `mixin/moogsdata/LegacyDataEveryPackMixin` hands every pack to Structure Lib's rewrite again, so the loot tables of
+  Powers, Kingdoms, Kitchen, Nanites and about seventeen other mods (Homesteads, Repurposed Structures, CTOV, Country
+  Roads, Bear Minimum, Hearthstead, Seaworthy Boats...) load as they did before 4.1. Skipped without Structure Lib.
+- Built; the Deck server start is the in-game check.
+
+## 0.21.4 (2026-12-16): game starts again - weapon catalogue no longer crashes a world on join (#3521)
+
+- **Crash fixed**: joining a world could crash the server ("Exception in server tick loop", ExceptionInInitializerError in
+  `Arsenal$Arm`) when a guard was dressed before anyone else had been armed. The weapon catalogue's item-id table was built
+  by `Arsenal` from `Arm.values()` while `Arm`'s own weapons were still being built through `Arsenal`'s helpers; it now
+  lives in `Arm` (`Arm.FAMILY_OF`) and fills after the weapons are set, so the classes load in any order.
+- Built; loading checked in a bare JVM (old code reproduces the crash, new code loads in every order); not played.
+
+## 0.21.5 (2026-12-16): settlements make, store and know Tinkers stone tools (#3522)
+
+- With Jaymo's Powers, a stone or wooden tool is always its Tinkers tool (see Powers' note). Kingdoms now makes and knows
+  them (`Crude`): the stores count, take and keep them, so a smith's forged stone tools go into the stores as Tinkers ones
+  and folk fetch them; workers, diggers and errand-runners know their tool in hand and don't swap it every tick; a mattock
+  counts as both the shovel and the hoe.
+- Guards' stone blades, Arsenal's stone and wooden picks, monster gear, life-story starts, Haven wares, the mine's trader,
+  the captive camp's blunt hatchet, barracks and shop racks, the Lists' standing spear, the old bones' blade, the cube's
+  finds and Homesteads' wants all use the Tinkers ones. Goblins bind theirs with vine, barbarians, orcs and pirates with
+  leather.
+- The barbarian camp-dress check, the wooden-weapon commandment and Nightfall's wooden sword know the Tinkers ones.
+- Story figures, lore films, life-story icons, skill icons and thought bubbles show the Tinkers ones.
+- Without Powers everything is as before.
+- Built; not played.

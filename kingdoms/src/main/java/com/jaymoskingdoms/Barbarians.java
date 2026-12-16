@@ -95,14 +95,14 @@ public final class Barbarians {
 			folk.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(BARBARIAN_DAMAGE);
 			folk.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(BARBARIAN_SPEED);
 			folk.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(SIGHT + 8.0);
-			Item[] weapons = {Items.STONE_AXE, Items.IRON_AXE, Items.STONE_SWORD, Items.IRON_SWORD, Items.STONE_AXE};
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(weapons[folk.getRandom().nextInt(weapons.length)]));
 			ShieldBearers.arm(folk, ShieldBearers.BARBARIAN, null);
 			folk.setItemSlot(EquipmentSlot.CHEST, dyed(Items.LEATHER_CHESTPLATE, HIDE));
 			folk.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, HIDE));
 			if (folk.getRandom().nextInt(CAP_ONE_IN) == 0) {
 				folk.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, DARK_FUR));
 			}
+			// (Andy 2026-12-16, j8) a raider's from the catalogue: axes, raiding axes (often a pair), cleavers, claymores; stone or iron
+			Arsenal.give(folk, Arsenal.Job.BARBARIAN, Arsenal.campMetal(folk));
 			if (com.jaymoskingdoms.seas.Mohknee.on(faction.seat().getX(), faction.seat().getZ())) {
 				// (a Mohknee tribe's riveted hide in its marks, and red iron: MohkneeGear, RedIronstone)
 				MohkneeGear.dress(folk, faction.color());
@@ -116,11 +116,14 @@ public final class Barbarians {
 			folk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(CHIEF_KNOCKBACK_RESIST);
 			folk.getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(CHIEF_TOUGHNESS);
 			folk.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(SIGHT + 8.0);
-			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
 			folk.setItemSlot(EquipmentSlot.HEAD, dyed(Items.LEATHER_HELMET, DARK_FUR));
 			folk.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 			folk.setItemSlot(EquipmentSlot.LEGS, dyed(Items.LEATHER_LEGGINGS, faction.color().getTextureDiffuseColor() & 0xFFFFFF));
 			folk.setItemSlot(EquipmentSlot.FEET, dyed(Items.LEATHER_BOOTS, DARK_FUR));
+			// (j8, w3) a chief's from the catalogue in iron, or now and then a named find he'll tell of
+			if (!Arsenal.giveNamedFind(folk)) {
+				Arsenal.give(folk, Arsenal.Job.BARBARIAN, Arsenal.Metal.IRON);
+			}
 			if (com.jaymoskingdoms.seas.Mohknee.on(faction.seat().getX(), faction.seat().getZ())) {
 				// (a Mohknee chief's red iron axe and plate, RedIronstone)
 				RedIronstone.arm(folk, true);
@@ -272,7 +275,7 @@ public final class Barbarians {
 		return (e.getItemBySlot(EquipmentSlot.CHEST).is(Items.LEATHER_CHESTPLATE) || e.getItemBySlot(EquipmentSlot.CHEST).is(MohkneeGear.PIECES.get(ArmorType.CHESTPLATE)))
 			&& (e.getItemBySlot(EquipmentSlot.LEGS).is(Items.LEATHER_LEGGINGS) || e.getItemBySlot(EquipmentSlot.LEGS).is(MohkneeGear.PIECES.get(ArmorType.LEGGINGS)))
 			&& (head.isEmpty() || head.is(Items.LEATHER_HELMET) || head.is(MohkneeGear.PIECES.get(ArmorType.HELMET))) && (feet.isEmpty() || feet.is(Items.LEATHER_BOOTS))
-			&& (hand.is(Items.STONE_AXE) || hand.is(Items.STONE_SWORD) || hand.is(Items.STONE_SPEAR));
+			&& (Crude.is(hand, Items.STONE_AXE) || Crude.is(hand, Items.STONE_SWORD) || Crude.is(hand, Items.STONE_SPEAR));
 	}
 
 	static boolean exposed(ServerPlayer player, int camp) {

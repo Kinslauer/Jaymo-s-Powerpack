@@ -293,6 +293,10 @@ public final class Busts {
 		int score = offences * PER_OFFENCE + lean + (noble ? 0 : random.nextInt(CHANCE_SPREAD + 1)) - (yielded ? YIELD_MERCY : 0)
 			+ (crime.equals("escape") ? PER_OFFENCE : 0);
 		Sentence s = score >= EXECUTE_FROM ? Sentence.EXECUTE : score >= JAIL_FROM ? Sentence.JAIL : Sentence.FLOG;
+		if (s == Sentence.FLOG && StolenGoods.jails(level, player, f)) {
+			// (Andy's pick p1, p2: stolen goods on them worth the cells as well: the cells, made longer for them by lockUp)
+			s = Sentence.JAIL;
+		}
 		Map<String, Integer> record = new HashMap<>(player.getAttachedOrElse(OFFENCES, Map.of()));
 		record.put(key, offences + 1);
 		player.setAttached(OFFENCES, Map.copyOf(record));
@@ -303,6 +307,10 @@ public final class Busts {
 			m.setTarget(null);
 		}
 		int taken = confiscate(player);
+		if (s == Sentence.FLOG) {
+			// (Andy's pick p1) their pack gone through for stolen goods too (the cells do it as they lock them up)
+			StolenGoods.takenIn(level, player, f, guard);
+		}
 		if (Downed.isDowned(player)) {
 			// got up to take their punishment
 			player.addTag(Downed.REVIVE_TAG);
@@ -370,6 +378,8 @@ public final class Busts {
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 1.0F, 0.7F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.cells", (until - now) / 1200L).withStyle(ChatFormatting.RED));
 		Post.news(level.getServer(), Component.translatable("news.jaymoskingdoms.underworld.jailed", name, f.name()));
+		// (Andy's pick p1: every time you're locked up, your pack is gone through for stolen goods, which can make it longer)
+		StolenGoods.takenIn(level, player, f, null);
 	}
 
 	/** Every bit of contraband on {@code player} taken; how much. */

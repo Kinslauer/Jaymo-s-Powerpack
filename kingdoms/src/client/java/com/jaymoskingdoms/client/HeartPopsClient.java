@@ -1,14 +1,11 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.HeartPops;
-import com.jaymoskingdoms.JaymosKingdoms;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -21,9 +18,9 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The client half of {@link HeartPops}: "+1 ❤" in green (or "-1 ❤" in red) rises from the person's head and fades over
- * {@link #LIFE} ticks; changes close together add up into one. The talk wheels show the latest beside their hearts
- * ({@link #recent}).
+ * The client half of {@link HeartPops}: changes close together add up into one, and the talk wheels show the latest beside
+ * their hearts ({@link #recent}). Andy (2026-12-15, his note on the branching-talk picks): "you should no longer see the
+ * -heart in world": the "+1 ❤" / "-1 ❤" that rose from the person's head is no longer drawn ({@link #draw} is kept, unhooked).
  */
 public final class HeartPopsClient {
 	/** How long a pop shows (ticks), how high it rises (blocks), and how soon a second change adds to it (ticks). */
@@ -53,7 +50,6 @@ public final class HeartPopsClient {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(HeartPops.Shift.TYPE, (payload, context) -> shifted(payload.id(), payload.by()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> POPS.clear());
-		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("heart_pops"), HeartPopsClient::draw);
 	}
 
 	private static long now() {
@@ -63,6 +59,8 @@ public final class HeartPopsClient {
 
 	private static void shifted(int id, int by) {
 		long now = now();
+		// (nothing draws them in the world now: only the wheels' latest is kept)
+		POPS.removeIf(p -> now - p.born >= RECENT_TICKS || now < p.born);
 		for (Pop p : POPS) {
 			if (p.id == id && now - p.born < JOIN_TICKS && Integer.signum(p.by) == Integer.signum(by)) {
 				// (held short of wrapping round: a huge shift once showed a loss as "+2147483640")
@@ -94,6 +92,7 @@ public final class HeartPopsClient {
 		return by > 0 ? UP : DOWN;
 	}
 
+	@SuppressWarnings("unused")
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (POPS.isEmpty() || minecraft.level == null) {

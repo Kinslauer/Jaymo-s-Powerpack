@@ -1,0 +1,9 @@
+{
+  "gui.jaymoskingdoms.story.hint.418": "A Druid who knows Wood Walk can cross a mountain from the inside. Hold Wild while sprinting and release. The stone mends behind you.",
+  "classtree.jaymoskingdoms.dru_wood_walk": "Wood Walk",
+  "classtree.jaymoskingdoms.dru_wood_walk.desc": "In your own shape, start holding Wild while sprinting and release after half a second. Walk through a whole mountain. Earth, stone and wood part as you move and mend behind you. Once clear, hold Wild again to stop.",
+  "message.jaymoskingdoms.art.wood_walk_on": "Wood Walk begins. Hold Wild again in the open to stop.",
+  "message.jaymoskingdoms.art.wood_walk_off": "Wood Walk ends.",
+  "message.jaymoskingdoms.art.wood_walk_inside": "Step out of the earth before ending Wood Walk.",
+  "block.jaymoskingdoms.wood_walk": "Wood Walk"
+}

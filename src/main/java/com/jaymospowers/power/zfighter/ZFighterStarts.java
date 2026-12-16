@@ -306,7 +306,7 @@ public final class ZFighterStarts {
 		// (wave 6, q5) the wreck and its crater come with the fall, in the opening once they begin (ZFighterMoonStart); they lie
 		// at the crater's edge, on the far side from the fall
 		put(player, moon, ZFighterMoonStart.landed(player, moon, spot, random));
-		give(player, new ItemStack(Items.STONE_PICKAXE));
+		give(player, com.jaymospowers.tinkering.CrudeTools.make(Items.STONE_PICKAXE, player));
 		give(player, new ItemStack(Items.TORCH, MOON_TORCHES));
 		give(player, podLog());
 		// (q7) and a lantern to read the log by
@@ -472,7 +472,7 @@ public final class ZFighterStarts {
 		// (wave 6, q14) the compass is given at her door, in the opening once they begin (ZFighterVerdantStart)
 		ZFighterVerdantStart.landed(player, BlockPos.containing(gate));
 		give(player, new ItemStack(Items.WHEAT_SEEDS, VERDANT_SEEDS));
-		give(player, new ItemStack(Items.WOODEN_HOE));
+		give(player, com.jaymospowers.tinkering.CrudeTools.make(Items.WOODEN_HOE, player));
 		if (MedicineItems.LINEN_BANDAGE != null) {
 			give(player, new ItemStack(MedicineItems.LINEN_BANDAGE, VERDANT_BANDAGES));
 		}
@@ -500,7 +500,7 @@ public final class ZFighterStarts {
 		put(player, rustfall, feet);
 		// (wave 6, q19) the hunt begins as the escape's opening ends, once they begin (ZFighterRustfallStart)
 		ZFighterRustfallStart.landed(player, feet.north(2), pad);
-		give(player, new ItemStack(Items.STONE_PICKAXE));
+		give(player, com.jaymospowers.tinkering.CrudeTools.make(Items.STONE_PICKAXE, player));
 		give(player, compass(dest.level(), pad));
 		return true;
 	}

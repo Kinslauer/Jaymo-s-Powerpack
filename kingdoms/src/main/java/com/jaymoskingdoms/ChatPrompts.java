@@ -66,7 +66,7 @@ public final class ChatPrompts {
 				sb.append("Your neighbours: ").append(neighbours).append('\n');
 			}
 			List<String> memories = Recollections.promptLines(villager, player);
-			String name = Recollections.nameTo(player, villager).getString();
+			String name = Recollections.knownAs(player, villager).getString();
 			if (memories.isEmpty()) {
 				sb.append("You have no memories of dealings with ").append(name).append(" yet.\n");
 			} else {
@@ -123,7 +123,7 @@ public final class ChatPrompts {
 			sb.append(" It is at war with ").append(String.join(", ", wars)).append('.');
 		}
 		boolean masked = Identities.hidden(player, f.id());
-		String name = Recollections.nameTo(player, villager).getString();
+		String name = Recollections.knownAs(player, villager).getString();
 		int rep = Reputation.get(player, f.id());
 		sb.append(" Your people think of ").append(name).append(" as ").append(Reputation.word(rep)).append('.');
 		if (masked) {

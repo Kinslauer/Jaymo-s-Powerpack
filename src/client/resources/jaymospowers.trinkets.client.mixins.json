@@ -3,7 +3,8 @@
 	"package": "com.jaymospowers.client.baubles.trinkets",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"EmptyTrinketSidebarMixin"
+		"EmptyTrinketSidebarMixin",
+		"WornSlotHoverMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

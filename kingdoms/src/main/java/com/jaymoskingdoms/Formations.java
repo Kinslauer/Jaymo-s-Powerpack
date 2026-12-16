@@ -64,22 +64,25 @@ import org.jspecify.annotations.Nullable;
 public final class Formations {
 	public static final int LINE = 0, WEDGE = 1, SQUARE = 2, COLUMN = 3;
 	/** The orders besides the four shapes ({@link Give#kind}). */
-	public static final int PLACE = 4, HOLD = 5, FOLLOW = 6, CHARGE = 7, SET_ON = 8, BREAK = 9, CYCLE = 10, POINT = 11;
+	public static final int PLACE = 4, HOLD = 5, FOLLOW = 6, CHARGE = 7, SET_ON = 8, BREAK = 9, CYCLE = 10, POINT = 11, AUTO_TOGGLE = 12;
 	static final String[] SHAPES = {"line", "wedge", "square", "column"};
-	/** Between two in a rank (blocks); the archers' rank stands this far behind the last of the shields. */
-	static final double SPACING = 1.6, BACK_RANK = 2.6;
+	/** Between two in a rank (blocks); the archers' rank stands this far behind the last of the shields; mounted spacing. */
+	static final double SPACING = 1.6, BACK_RANK = 2.6, CAVALRY_SPACING = 2.6;
 	/** A rank holds this many abreast before another forms behind it. */
 	static final int LINE_WIDTH = 9;
 	/** Following, a line forms this far in front of its player, a wedge or column this far behind. */
 	static final double LEAD_OFFSET = 3.0;
 	/** How far a player can point a formation to, and a target. */
 	static final double PLACE_REACH = 64.0, MARK_REACH = 48.0;
-	/** A fighter in ranks takes on a foe within this of their place; one farther off they let come. */
-	static final double ENGAGE = 3.5;
-	/** A line turns to a foe this near; its shields go up for one this near, and down to strike one this near. */
-	static final double WALL_SIGHT = 16.0, SHIELD_RANGE = 10.0, STRIKE = 2.6;
-	/** An archer shooting keeps this near their place; a fighter is at their place this near (blocks). */
-	static final double ARCHER_LEASH = 2.0, AT_PLACE = 0.9;
+	/** A fighter in ranks takes on a foe within this of their place; one farther off they let come (wider for cavalry). */
+	static final double ENGAGE = 3.5, CAVALRY_LEASH = 12.0;
+	/** A formation turns to a foe this near; shields go up for melee/ranged foes this near, and down to strike. */
+	static final double WALL_SIGHT = 20.0, SHIELD_RANGE = 10.0, RANGED_SHIELD_RANGE = 22.0, STRIKE = 2.6;
+	/** An archer shooting keeps this near their place, and kites back when a melee foe closes within KITE_RANGE. */
+	static final double ARCHER_LEASH = 2.0, AT_PLACE = 0.9, KITE_RANGE = 5.0, KITE_STEP = 3.5;
+	/** Autonomous tactics: flank detection range, counter-charge numerical advantage ratio, and ticks clear before reforming. */
+	static final double FLANK_SIGHT = 12.0, COUNTER_CHARGE_RATIO = 2.0;
+	static final int REFORM_TICKS = 40, ANCHOR_RING_EVERY = 20;
 	/** Charging, each looks for a foe this near. */
 	static final double CHARGE_RANGE = 24.0;
 	/** Paces: falling in, and charging. */
@@ -97,9 +100,18 @@ public final class Formations {
 	static final class Formation {
 		final UUID by;
 		int shape;
+		/** The player's chosen shape, restored after an autonomous flank-square ends. */
+		int baseShape;
 		final List<Villager> members = new ArrayList<>();
 		/** Holding a place ({@link #anchor}, facing {@link #yaw}), else following. */
 		boolean held, charging;
+		/**
+		 * Autonomous combat mode: forms square if flanked, counter-charges weak foes, and reforms. Off until the player
+		 * turns it on ({@link #AUTO_TOGGLE}): by orders alone a line holds and lets the foe come to it.
+		 */
+		boolean autonomous;
+		boolean autoSquared;
+		long calmSince;
 		Vec3 anchor = Vec3.ZERO;
 		float yaw;
 		/** Members sent at someone ({@link #SET_ON}): free of their places while that one stands. */
@@ -108,6 +120,7 @@ public final class Formations {
 		Formation(UUID by, int shape) {
 			this.by = by;
 			this.shape = shape;
+			this.baseShape = shape;
 		}
 	}
 
@@ -164,7 +177,7 @@ public final class Formations {
 	// ---- orders ------------------------------------------------------------------------------------------------------
 
 	private static void give(ServerPlayer player, int kind, int target) {
-		if (kind < LINE || kind > POINT || !player.isAlive() || player.isSpectator() || !TreeLocks.check(player, TreeLocks.Lock.ORDERS)) {
+		if (kind < LINE || kind > AUTO_TOGGLE || !player.isAlive() || player.isSpectator() || !TreeLocks.check(player, TreeLocks.Lock.ORDERS)) {
 			return;
 		}
 		// (class trees) an order given: the Warlord's
@@ -221,8 +234,28 @@ public final class Formations {
 				FORMED.remove(player.getUUID());
 				return;
 			}
-			default -> {
+			case AUTO_TOGGLE -> {
+				f.autonomous = !f.autonomous;
+				if (!f.autonomous && f.autoSquared) {
+					f.shape = f.baseShape;
+					f.autoSquared = false;
+				}
+				player.sendOverlayMessage(Component.translatable(
+					f.autonomous ? "message.jaymoskingdoms.formation.auto" : "message.jaymoskingdoms.formation.manual",
+					f.members.size()).withStyle(f.autonomous ? ChatFormatting.GOLD : ChatFormatting.AQUA));
+				return;
 			}
+			default -> {
+				f.baseShape = f.shape;
+				f.autoSquared = false;
+			}
+		}
+		if (kind <= COLUMN || kind == PLACE || kind == HOLD || kind == FOLLOW) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.formation.status",
+				Component.translatable("gui.jaymoskingdoms.formation." + f.shape),
+				f.members.size(),
+				Component.translatable(f.autonomous ? "message.jaymoskingdoms.formation.mode_auto" : "message.jaymoskingdoms.formation.mode_manual"))
+				.withStyle(ChatFormatting.GRAY));
 		}
 		Villager speaker = speaker(f, player);
 		if (speaker != null) {
@@ -234,8 +267,7 @@ public final class Formations {
 	private static @Nullable Formation form(ServerLevel level, ServerPlayer player, int shape, @Nullable Formation f) {
 		List<Villager> yours = new ArrayList<>();
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(Presence.reach(player, Followers.ALL_RANGE)),
-			v -> !v.isBaby() && !v.isSleeping() && !Downed.isDowned(v) && Followers.takesOrders(v, player) && Company.heeds(v, player)
-				&& !Cavalry.mounted(v))) {
+			v -> !v.isBaby() && !v.isSleeping() && !Downed.isDowned(v) && Followers.takesOrders(v, player) && Company.heeds(v, player))) {
 			if (!Languages.understands(player, v) && !Discipline.commands(player, v)) {
 				Languages.shrug(player, v);
 				continue;
@@ -285,7 +317,7 @@ public final class Formations {
 	}
 
 	/** {@code m} fights with a bow or crossbow. */
-	static boolean archer(Mob m) {
+	static boolean archer(LivingEntity m) {
 		return m.getMainHandItem().getItem() instanceof ProjectileWeaponItem;
 	}
 
@@ -426,8 +458,21 @@ public final class Formations {
 			for (Villager v : f.members) {
 				fighting |= Comrades.target(v) != null;
 			}
-			if (f.charging && !fighting) {
+			long now = level.getGameTime();
+			if (fighting) {
+				f.calmSince = 0L;
+			} else if (f.calmSince == 0L) {
+				f.calmSince = now;
+			}
+			if (f.charging && !fighting && now - f.calmSince >= REFORM_TICKS) {
 				f.charging = false;
+			}
+			// autonomous tactical reactions: flank square and opportunistic counter-charge
+			if (f.autonomous) {
+				autonomousStep(level, player, f, fighting, now);
+			}
+			if (f.held && server.getTickCount() % ANCHOR_RING_EVERY == 0) {
+				showAnchor(level, player, f.anchor);
 			}
 			f.loosed.removeIf(id -> f.members.stream().noneMatch(v -> v.getUUID().equals(id) && Comrades.target(v) != null));
 			List<Villager> keeping = new ArrayList<>();
@@ -606,7 +651,7 @@ public final class Formations {
 		if (members.isEmpty()) {
 			return;
 		}
-		LivingEntity foe = shape == LINE ? foeNear(level, anchor, WALL_SIGHT, members.getFirst()) : null;
+		LivingEntity foe = shape != COLUMN ? foeNear(level, anchor, WALL_SIGHT, members.getFirst()) : null;
 		if (foe != null && foe.position().distanceToSqr(anchor) > 1.0) {
 			yaw = yawTo(anchor, foe.position());
 		}
@@ -614,8 +659,15 @@ public final class Formations {
 		sort(sorted);
 		List<Place> places = places(sorted, shape, anchor, yaw);
 		Vec3 back = fallback != null ? fallback : sorted.getFirst().position();
+		boolean hasMelee = false;
+		for (PathfinderMob m : sorted) {
+			if (!archer(m)) {
+				hasMelee = true;
+				break;
+			}
+		}
 		for (int i = 0; i < sorted.size(); i++) {
-			keep(level, sorted.get(i), places.get(i), foe, shape == LINE && places.get(i).front(), steer, back);
+			keep(level, sorted.get(i), places.get(i), foe, (shape == LINE || shape == SQUARE) && places.get(i).front(), steer, back, hasMelee);
 		}
 	}
 
@@ -641,24 +693,42 @@ public final class Formations {
 		return Comrades.side(e).equals(Comrades.side(m));
 	}
 
-	private static void keep(ServerLevel level, PathfinderMob m, Place place, @Nullable LivingEntity foe, boolean wall, boolean steer, Vec3 fallback) {
-		if (Downed.isDowned(m) || m.isPassenger() || m.isSleeping()) {
+	private static void keep(ServerLevel level, PathfinderMob m, Place place, @Nullable LivingEntity foe, boolean wall, boolean steer, Vec3 fallback,
+		boolean hasMelee) {
+		if (Downed.isDowned(m) || m.isSleeping()) {
+			return;
+		}
+		boolean mounted = m.getVehicle() instanceof PathfinderMob;
+		if (m.isPassenger() && !mounted) {
 			return;
 		}
 		Vec3 at = ground(level, place, fallback);
 		boolean bow = archer(m);
 		LivingEntity target = Comrades.target(m);
-		if (target != null && !bow && target.position().distanceToSqr(at) > ENGAGE * ENGAGE && !engaged(m, target)) {
+		double engage = mounted ? CAVALRY_LEASH : ENGAGE;
+		if (target != null && !bow && target.position().distanceToSqr(at) > engage * engage && !engaged(m, target)) {
 			// (holding the line: they let it come to them; one already at blows with it keeps at it)
 			Comrades.stand(m);
 			target = null;
+		}
+		// archers in ranks step back if a melee enemy closes in while melee allies still hold
+		if (bow && hasMelee && target != null && !archer(target) && m.distanceToSqr(target) < KITE_RANGE * KITE_RANGE) {
+			Vec3 away = m.position().subtract(target.position());
+			if (away.horizontalDistanceSqr() > 1.0E-4) {
+				Vec3 retreat = m.position().add(new Vec3(away.x, 0.0, away.z).normalize().scale(KITE_STEP));
+				Vec3 safe = ground(level, new Place(retreat, place.face(), false), fallback);
+				walk(m, safe, steer);
+				m.getLookControl().setLookAt(target);
+				return;
+			}
 		}
 		double d = m.position().distanceToSqr(at);
 		boolean shield = wall && m.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
 		LivingEntity against = target != null ? target : foe;
 		if (shield && against != null) {
 			double fd = m.distanceToSqr(against);
-			if (fd < SHIELD_RANGE * SHIELD_RANGE && fd > STRIKE * STRIKE) {
+			double shieldRange = archer(against) ? RANGED_SHIELD_RANGE : SHIELD_RANGE;
+			if (fd < shieldRange * shieldRange && fd > STRIKE * STRIKE) {
 				MobShields.snap(m, SHIELD_TICKS);
 			}
 		}
@@ -666,11 +736,14 @@ public final class Formations {
 			// (meeting it at their place, or shooting from it)
 			return;
 		}
-		if (d > AT_PLACE * AT_PLACE) {
+		double stopDist = mounted ? AT_PLACE + 0.8 : AT_PLACE;
+		if (d > stopDist * stopDist) {
 			walk(m, at, steer);
 			return;
 		}
-		if (m instanceof Villager v && v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+		if (mounted && m.getVehicle() instanceof PathfinderMob mount) {
+			mount.getNavigation().stop();
+		} else if (m instanceof Villager v && v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
 		if (steer) {
@@ -681,6 +754,81 @@ public final class Formations {
 		} else {
 			Vec3 look = m.getEyePosition().add(place.face().scale(4.0));
 			m.getLookControl().setLookAt(look.x, look.y, look.z);
+		}
+	}
+
+	/**
+	 * Autonomous combat coordination for a player's formation: tightens into a defensive Square if enemies flank from
+	 * opposing sides or cavalry close in, opportunistically counter-charges outnumbered enemies, and restores the base
+	 * shape once the flanks are clear.
+	 */
+	private static void autonomousStep(ServerLevel level, ServerPlayer player, Formation f, boolean fighting, long now) {
+		if (f.members.size() < 4) {
+			return;
+		}
+		String side = Comrades.side(f.members.getFirst());
+		List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(f.anchor, WALL_SIGHT * 2.0, WALL_SIGHT, WALL_SIGHT * 2.0),
+			e -> e.isAlive() && !e.isSpectator() && !Comrades.side(e).equals(side)
+				&& (e instanceof Enemy && !(e instanceof Villager)
+					|| e instanceof Mob mob && Comrades.target(mob) != null && Comrades.side(Comrades.target(mob)).equals(side)));
+		if (foes.isEmpty()) {
+			if (f.autoSquared && f.calmSince > 0L && now - f.calmSince >= REFORM_TICKS) {
+				f.shape = f.baseShape;
+				f.autoSquared = false;
+			}
+			return;
+		}
+		// flank / cavalry threat check within FLANK_SIGHT
+		Vec3 fwd = facing(f.yaw);
+		boolean front = false, rear = false, mountedThreat = false;
+		int closeFoes = 0;
+		for (LivingEntity e : foes) {
+			Vec3 delta = e.position().subtract(f.anchor);
+			double d2 = delta.horizontalDistanceSqr();
+			if (d2 <= FLANK_SIGHT * FLANK_SIGHT) {
+				closeFoes++;
+				double dot = delta.x * fwd.x + delta.z * fwd.z;
+				if (dot >= 0.0) {
+					front = true;
+				} else {
+					rear = true;
+				}
+				if (e.isPassenger()) {
+					mountedThreat = true;
+				}
+			}
+		}
+		if ((front && rear || mountedThreat) && f.shape != SQUARE && !f.charging) {
+			f.baseShape = f.shape;
+			f.shape = SQUARE;
+			f.autoSquared = true;
+			Villager sp = speaker(f, player);
+			if (sp != null) {
+				Callouts.say(sp, "order.square", player, true);
+			}
+			return;
+		}
+		// opportunistic counter-charge when melee clearly outnumber local threats and not holding a square
+		if (!f.charging && !f.autoSquared && !f.held && closeFoes > 0) {
+			int melee = 0;
+			for (Villager v : f.members) {
+				if (!archer(v)) {
+					melee++;
+				}
+			}
+			if (melee >= Math.max(3, (int)Math.ceil(closeFoes * COUNTER_CHARGE_RATIO))) {
+				f.charging = true;
+				charge(level, f);
+			}
+		}
+	}
+
+	/** Subtle ground-level ring of particles at a held formation anchor so the commander sees where their squad holds. */
+	private static void showAnchor(ServerLevel level, ServerPlayer player, Vec3 anchor) {
+		for (int i = 0; i < 6; i++) {
+			double a = i * (Math.PI * 2.0 / 6.0);
+			level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.END_ROD, false, false,
+				anchor.x + Math.cos(a) * 1.1, anchor.y + 0.15, anchor.z + Math.sin(a) * 1.1, 1, 0.0, 0.02, 0.0, 0.0);
 		}
 	}
 
@@ -736,6 +884,10 @@ public final class Formations {
 
 	private static void walk(PathfinderMob m, Vec3 to, boolean steer) {
 		float pace = (Comrades.target(m) != null ? RUN : WALK) * drilled;
+		if (m.getVehicle() instanceof PathfinderMob mount) {
+			mount.getNavigation().moveTo(to.x, to.y, to.z, Math.min(1.4, pace + 0.45));
+			return;
+		}
 		if (!steer && m instanceof Villager v) {
 			// (a search that finds no way is the dearest kind: one who couldn't get there waits a while before trying again)
 			if (v.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {

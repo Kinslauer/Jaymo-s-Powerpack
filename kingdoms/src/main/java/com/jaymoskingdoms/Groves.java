@@ -47,8 +47,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Groves, and the old druid who keeps one (Andy's pick E5). A grove is a stand of old wood: enough trunks and enough leaves
- * round a spot ({@link #isGrove}). In the forests, now and then, an old druid has made one their own: a hermit who stands
- * in it all year and will give a new body to anyone dead for good whose body is laid at their feet ({@link Rebirths}). A place
+ * round a spot ({@link #isGrove}). In the forests, now and then, an old druid has made one their own: a hermit who tends
+ * it all year and will give a new body to anyone dead for good whose body is laid at their feet ({@link Rebirths}). A place
  * is rolled once for good, like the bog lights and the caves' moulds.
  * <p>
  * Andy (2026-11-19, of one standing silent by a lake: "what is she doing here? she wont tell me anything"): she was only
@@ -99,6 +99,7 @@ public final class Groves {
 	}
 
 	static void register() {
+		GroveKeeper.register();
 		ServerTickEvents.END_SERVER_TICK.register(Groves::tick);
 		// (before Rebirths' telling of the rite: a Druid holding out her want gives it too)
 		UseEntityCallback.EVENT.register(Groves::offer);
@@ -343,7 +344,7 @@ public final class Groves {
 		druid.setCustomNameVisible(false);
 		druid.addTag(DRUID_TAG);
 		druid.setPersistenceRequired();
-		druid.setNoAi(true);
+		GroveKeeper.home(druid, ground);
 		level.addFreshEntity(druid);
 		return druid;
 	}

@@ -12,13 +12,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "kingdoms/src/main/resources/data/jaymoskingdoms"
+# the recurring cast (Characters): data/jaymoskingdoms/characters/<id>.json
+CHARACTERS = {f.stem for f in (DATA / "characters").glob("*.json")}
 
 # ("written": begun by a written start, WrittenStarts.java, never offered by anyone)
 # ("master": a Z Fighter master, or with "keeper": true the Keeper, asks a fighter for a private word: Tales.masters)
 STARTS = {"giver", "rumour", "book", "letter", "companion", "found", "notice", "written", "master"}
 BODIES = {"villager", "fighter"}
 # ("written": a mark in a written start's build, its "mark" or else its own key; only in a tale a written start begins)
-PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town"}
+PLACES = {"home", "town", "other_town", "tavern", "wild", "road", "ruin", "camp", "near", "written", "monolith", "monolith_town", "deep_town"}
 # ("zf:<key>": a Z Fighter's place that Jaymo's Powers keeps, ZFighterTales.place)
 ZF_PLACES = {"shrine", "tower", "lookout"}
 # (ZFighterTales in Jaymo's Powers) what a "zfighter" step can ask of it, and the conditions it answers ("zf:<key>")
@@ -102,7 +104,7 @@ REQUIRED = {
 # Whose kin a captive is, and what a criminal is wanted for (work.jaymoskingdoms.kin.* / crime.* in lang/parts/captures.json).
 KIN = {"daughter", "son", "sister", "brother", "wife", "husband", "mother", "father", "apprentice", "neighbour"}
 CRIMES = {"theft", "murder", "arson", "smuggling", "poaching", "desertion", "kidnapping", "forgery"}
-ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper", "karma"}
+ENDING_FIELDS = {"text", "reward", "marks", "failed", "town", "returns", "joins", "against", "later", "supper", "karma", "kills"}
 KARMA_FIELDS = {"light", "malice", "blood"}
 REWARD_FIELDS = {"coins", "items", "relic", "book", "hearts", "reputation"}
 RETURNS = {"thanks", "warning", "recruit", "revenge"}
@@ -172,6 +174,11 @@ def check_condition(c, where, cond, tale):
         return
     body = cond[1:] if cond.startswith("!") else cond
     if body in ("powers", "heard") or body.startswith("mark:") or body.startswith("done:"):
+        return
+    if body.startswith("fits:") or body.startswith("alive:") or body.startswith("knows:"):
+        # one of the recurring cast (Characters): you never went against what they believe; they're alive; you've met them (in any tale)
+        if body.split(":", 1)[1] not in CHARACTERS:
+            c.err(where, f"'{body}': no character file data/jaymoskingdoms/characters/{body.split(':', 1)[1]}.json")
         return
     if body == "zfighter":
         return
@@ -254,6 +261,20 @@ def check_text(c, where, value, tale, extra=()):
                     c.err(where, "no long dashes in text")
             for name in PLACEHOLDER.findall(t):
                 if name in ("player", "giver", "town", "named") or name in extra:
+                    continue
+                if name.startswith("char:"):
+                    # one of the recurring cast by name (Characters): char:<id>, then .born and/or .first
+                    if name[5:].split(".")[0] not in CHARACTERS:
+                        c.err(where, f"{{{name}}}: no character file for '{name[5:].split('.')[0]}'")
+                    continue
+                if name.endswith(".first") and (name[:-6] in tale.get("cast", {}) or name[:-6] == "giver"):
+                    continue
+                if name in ("shake", "/shake", "sway", "/sway"):
+                    # talk marks: words that tremble or bob in the talk box (client TalkMarks)
+                    continue
+                if name.startswith("item:"):
+                    if ":" not in name[5:]:
+                        c.err(where, f"{{{name}}}: an item mark needs namespace:id")
                     continue
                 if name in tale.get("cast", {}) or name in tale.get("roll", {}):
                     continue
@@ -640,7 +661,15 @@ def check_tale(path):
         where = f"cast.{role}"
         if role == "giver":
             c.err(where, "'giver' is always the asker; don't define it")
-        if "name" not in who:
+        if "character" in who:
+            # one of the recurring cast: their name is the world's (Characters), never written here
+            if who["character"] not in CHARACTERS:
+                c.err(where, f"no character file for '{who['character']}'")
+            if "name" in who:
+                c.err(where, "a character's name is rolled once per world: leave 'name' out")
+            if who.get("as", "") not in ("", "born"):
+                c.err(where, "'as' is 'born' (the name they were given) or left out")
+        elif "name" not in who:
             c.err(where, "missing 'name'")
         body = who.get("body", "villager")
         if body not in BODIES and not ITEM.match(body):
@@ -655,7 +684,8 @@ def check_tale(path):
             check_condition(c, where, who["lying"], tale)
         if who.get("hours", "night") not in ("night", "day"):
             c.err(where, "hours must be night or day")
-        unknown = set(who) - {"name", "body", "job", "female", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body"}
+        unknown = set(who) - {"name", "body", "job", "female", "at", "if", "late", "hours", "lying", "health", "damage", "armor", "hand", "head", "chest", "men", "men_body",
+                              "character", "as", "heritage"}
         if unknown:
             c.err(where, f"unknown fields {sorted(unknown)}")
         for slot in ("hand", "head", "chest"):
@@ -678,6 +708,11 @@ def check_tale(path):
             c.err(where, "'at': 'written' is only for a tale a written start begins (start.by 'written')")
         if place.get("at") in ("wild", "road", "near") and "dist" not in place:
             c.err(where, "needs 'dist': [least, most]")
+        if "kind" in place:
+            if place.get("at") != "deep_town":
+                c.err(where, "'kind' is only for a deep_town place")
+            elif place["kind"] not in ("deepslate", "dripstone", "lush"):
+                c.err(where, "'kind' must be deepslate, dripstone or lush")
         if "dist" in place:
             d = place["dist"]
             if not (isinstance(d, list) and len(d) == 2 and 0 < d[0] <= d[1] <= 1500):
@@ -1112,7 +1147,20 @@ def check_tale(path):
         if "against" in ending:
             check_against(c, where + ".against", ending["against"], tale)
         if "joins" in ending:
-            check_role(c, where + ".joins", ending["joins"], tale)
+            # (a switch with an empty arm: nobody joins that way)
+            for w in branches(ending["joins"]):
+                if w != "":
+                    check_role(c, where + ".joins", w, tale)
+            if is_switch(ending["joins"]):
+                for k in ending["joins"]:
+                    if k[1:]:
+                        check_condition(c, where + ".joins", k[1:], tale)
+        if "kills" in ending:
+            # (one of the recurring cast dies of this ending, Characters#kill)
+            for w in branches(ending["kills"]):
+                for role in (w if isinstance(w, list) else [w]):
+                    if role not in tale.get("cast", {}) or "character" not in tale["cast"][role]:
+                        c.err(where + ".kills", f"'{role}' is not one of the recurring cast in this tale")
         if "karma" in ending:
             # (what the ending weighs on the hidden meter, Tales#end through Karma)
             karma = ending["karma"]

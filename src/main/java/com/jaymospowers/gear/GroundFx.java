@@ -208,8 +208,8 @@ public final class GroundFx {
 					last.put(victim.getUUID(), now);
 					victim.hurtServer(lv, lv.damageSources().generic(), CALTROP_DAMAGE);
 					victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CALTROP_SLOW, 1));
-					Bleeding.open(victim, BodyPart.LEFT_FOOT, false);
-					Bleeding.open(victim, BodyPart.HIND_LEGS, false);
+					Bleeding.openStruck(victim, BodyPart.LEFT_FOOT, false);
+					Bleeding.openStruck(victim, BodyPart.HIND_LEGS, false);
 					lv.playSound(null, spot.x, spot.y, spot.z, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.8F, 1.6F);
 					spots.remove(i);
 					break;
@@ -242,8 +242,8 @@ public final class GroundFx {
 					continue;
 				}
 				victim.hurtServer(lv, lv.damageSources().generic(), TRAP_DAMAGE);
-				Bleeding.open(victim, BodyPart.LEFT_LEG, false);
-				Bleeding.open(victim, BodyPart.FRONT_LEGS, false);
+				Bleeding.openStruck(victim, BodyPart.LEFT_LEG, false);
+				Bleeding.openStruck(victim, BodyPart.FRONT_LEGS, false);
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, TRAP_ROOT, 6));
 				Tripped.bind(victim, owner, TRAP_ROOT);
 				lv.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.9F, 1.8F);

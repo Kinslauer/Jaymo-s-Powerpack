@@ -193,11 +193,11 @@ public final class HunterDread {
 					if (now - RAN.getOrDefault(near.getUUID(), Long.MIN_VALUE / 2) >= RUN_GAP) {
 						RAN.put(near.getUUID(), now);
 						Purists.slink(near, p);
-						Speech.say(level, near, Component.translatable("hunter_dread.jaymoskingdoms.child." + level.getRandom().nextInt(3)), Speech.YELLOW, SPEECH_RANGE);
+						Speech.mutter(level, near, p, Component.translatable("hunter_dread.jaymoskingdoms.child." + level.getRandom().nextInt(3)), Speech.YELLOW, SPEECH_RANGE);
 					}
 				} else if (now - MUTTERED.getOrDefault(p.getUUID(), Long.MIN_VALUE / 2) >= MUTTER_GAP && level.getRandom().nextFloat() < 0.5F) {
 					MUTTERED.put(p.getUUID(), now);
-					Speech.say(level, near, Component.translatable("hunter_dread.jaymoskingdoms.mutter." + level.getRandom().nextInt(3)), Speech.YELLOW, SPEECH_RANGE);
+					Speech.mutter(level, near, p, Component.translatable("hunter_dread.jaymoskingdoms.mutter." + level.getRandom().nextInt(3)), Speech.YELLOW, SPEECH_RANGE);
 				}
 			}
 		}

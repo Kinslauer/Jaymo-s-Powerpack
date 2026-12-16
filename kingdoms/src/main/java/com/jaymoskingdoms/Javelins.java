@@ -125,14 +125,15 @@ final class Javelins {
 	/** Its role throws: guards, barbarians (with their chiefs), and orc grunts. */
 	static boolean thrower(Folk folk) {
 		int role = folk.role();
-		return (role == Folk.GUARD || role == Folk.BARBARIAN || role == Folk.CHIEF || role == Orcs.GRUNT) && !Muskets.armed(folk)
+		return (role == Folk.GUARD || role == Folk.BARBARIAN || role == Folk.CHIEF || role == Orcs.GRUNT || role == Goblins.GOBLIN) && !Muskets.armed(folk)
 			&& !EarlyGuns.holds(folk);
 	}
 
 	/** (0.7.184) A camp's MCA villager throws too (a raider as its folk did; the pirates with a pistol or dynamite in hand don't). */
 	static boolean thrower(Worker w) {
 		// ((0.7.292) and an orc camp's grunts; (0.7.293) and a chief)
-		return w.role() == Folk.BARBARIAN || w.role() == Folk.CHIEF || w.role() == Orcs.GRUNT;
+		// ((Andy 2026-12-16, w2) and a goblin: its throwing sticks)
+		return w.role() == Folk.BARBARIAN || w.role() == Folk.CHIEF || w.role() == Orcs.GRUNT || w.role() == Goblins.GOBLIN;
 	}
 
 	/**
@@ -248,18 +249,47 @@ final class Javelins {
 	}
 
 	/**
-	 * What it throws: a trident from an elite kingdom's guard, a rock from a poor kingdom's guard or a barbarian, else
-	 * Balkon's javelin (a rock without WeaponMod).
+	 * What it throws: a trident from an elite kingdom's guard; else (Andy 2026-12-16, w2) its job's thrown weapon (Arsenal#thrown):
+	 * a guard's javelin (a knight's war darts), a poor kingdom's guard's throwing sticks, a raider's or an orc's throwing axe, a
+	 * goblin's throwing sticks. Each flies as itself (Powers' thrown weapon) and lies where it lands; Balkon's javelin as its own.
+	 * A rock without either mod.
 	 */
 	private static @Nullable Projectile javelin(ServerLevel level, PathfinderMob folk, int faction) {
 		MinecraftServer server = level.getServer();
 		Faction f = Factions.get(server, faction);
-		boolean poor = f == null || !f.type().isRealm() || f.treasury() < POOR_TREASURY;
-		if (!poor && elite(server, faction)) {
+		boolean realm = f != null && f.type().isRealm();
+		boolean poor = realm && f.treasury() < POOR_TREASURY;
+		if (realm && !poor && elite(server, faction)) {
 			return new ThrownTrident(level, folk, new ItemStack(Items.TRIDENT));
 		}
-		Projectile javelin = !poor && WEAPONMOD_LOADED ? WeaponModJavelins.javelin(level, folk) : null;
-		return javelin != null ? javelin : rock(level, folk);
+		ItemStack throwing = Arsenal.thrown(folk, job(folk), poor);
+		if (BuiltInRegistries.ITEM.getKey(throwing.getItem()).toString().equals(WEAPONMOD + ":javelin")) {
+			Projectile javelin = WEAPONMOD_LOADED ? WeaponModJavelins.javelin(level, folk) : null;
+			if (javelin != null) {
+				return javelin;
+			}
+		} else if (!throwing.isEmpty()) {
+			Projectile thrown = PowersCompat.thrownWeapon(level, folk, throwing);
+			if (thrown != null) {
+				return thrown;
+			}
+		}
+		return rock(level, folk);
+	}
+
+	/** The job {@code folk} throws as (Arsenal): a raider's, an orc's, a goblin's, else a guard's (a knight's by its plate). */
+	private static Arsenal.Job job(PathfinderMob folk) {
+		int role = folk instanceof Folk fk ? fk.role() : folk instanceof Worker w ? w.role() : Folk.GUARD;
+		if (role == Folk.BARBARIAN || role == Folk.CHIEF) {
+			return Arsenal.Job.BARBARIAN;
+		}
+		if (role == Orcs.GRUNT) {
+			return Arsenal.Job.ORC;
+		}
+		if (role == Goblins.GOBLIN) {
+			return Arsenal.Job.GOBLIN;
+		}
+		return Arsenal.lean(folk) == Arsenal.Lean.PLATE ? Arsenal.Job.KNIGHT : Arsenal.Job.SOLDIER;
 	}
 
 	/** A rock: a thrown cobblestone that hits for {@link #ROCK_DAMAGE} ({@link #allowDamage} gives a snowball its weight). */

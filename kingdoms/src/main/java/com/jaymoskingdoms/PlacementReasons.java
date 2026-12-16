@@ -59,6 +59,11 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Sieges</b> ({@code sieges_by_holds}: the Structures mod's castle under siege): an illager hold
  * ({@code illager_holds}: our illager sites, pillager outposts, the illager fort) within {@link #SIEGE_NEAR} chunks to
  * have sent the army, none within {@link #SIEGE_CLEAR}. Andy, 2026-11-24: "the siege actually happens".</li>
+ * <li><b>Deep towns</b> ({@code deep_towns}: The Ancient Towns' deepslate, dripstone and lush towns, the first delvers'):
+ * only under land, never under the sea or a river ({@link #underLand}), and never under anything lived in, a graveyard
+ * (whose catacombs run under it) or an old city (whose tomb does): none of {@code deep_town_clear} within
+ * {@link #DEEP_CLEAR} chunks. Thinned to two in five ({@link #KEEP}), so one stands about every 48 chunks where the mod
+ * puts one every 30 (Andy's picks t3, t4, 2026-12-16).</li>
  * </ul>
  * Some structures are also thinned ({@link #KEEP}): only a share of the places their rule allows keep one, decided by
  * the world seed and the chunk, so the same world always thins the same way (the Structures mod's swings, log piles and
@@ -88,6 +93,7 @@ public final class PlacementReasons {
 	static final int LAIR_CLEAR = 12;
 	static final int HOLD_CLEAR = 8;
 	static final int SIEGE_NEAR = 16, SIEGE_CLEAR = 4;
+	static final int DEEP_CLEAR = 6;
 	/** Land this harsh explains a ruin with no heir. */
 	static final int RUIN_HARSH = 2;
 
@@ -114,7 +120,8 @@ public final class PlacementReasons {
 		new Rule(tag("shrines_by_fields"), tag("fields"), FARM_NEAR, 0, 0),
 		new Rule(tag("lairs_apart"), tag("lived_in"), 0, LAIR_CLEAR, 0),
 		new Rule(tag("holds_apart"), tag("lived_in"), 0, HOLD_CLEAR, 0),
-		new Rule(tag("sieges_by_holds"), tag("illager_holds"), SIEGE_NEAR, SIEGE_CLEAR, 0));
+		new Rule(tag("sieges_by_holds"), tag("illager_holds"), SIEGE_NEAR, SIEGE_CLEAR, 0),
+		new Rule(tag("deep_towns"), tag("deep_town_clear"), 0, DEEP_CLEAR, 0));
 
 	/**
 	 * Thinning: a structure in one of these tags keeps only this share (percent) of the places its rule allows. The
@@ -123,7 +130,12 @@ public final class PlacementReasons {
 	static final Map<TagKey<Structure>, Integer> KEEP = Map.of(
 		tag("thin_quarter"), 25,
 		tag("thin_third"), 33,
-		tag("thin_half"), 50);
+		tag("thin_half"), 50,
+		// (one in 30 chunks each way kept two times in five: about one in 47)
+		tag("deep_towns"), 40);
+
+	/** Placed only under land: the ground over the start is above the sea and dry ({@link #underLand}). */
+	public static final TagKey<Structure> UNDER_LAND = tag("deep_towns");
 
 	/**
 	 * Never placed at all: Hearthstead's full villages, towns and walled towns in the five lands Epic Structures' villages
@@ -192,6 +204,22 @@ public final class PlacementReasons {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Whether a structure that keeps under land ({@link #UNDER_LAND}) may stand at the chunk being placed: the ground at
+	 * its middle stands above the sea and nothing wet lies on it (the ocean-floor height is the surface's, as the old
+	 * cities check). True for anything else.
+	 */
+	public static boolean underLand(Holder<Structure> structure, Structure.GenerationContext context) {
+		if (!structure.is(UNDER_LAND)) {
+			return true;
+		}
+		ChunkPos here = context.chunkPos();
+		int x = here.getMiddleBlockX(), z = here.getMiddleBlockZ();
+		int ground = context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+		int floor = context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+		return ground > context.chunkGenerator().getSeaLevel() && floor >= ground;
 	}
 
 	/** Whether {@code rule}'s reason holds for the structure being placed in {@code context}. */

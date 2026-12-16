@@ -353,7 +353,7 @@ public final class ZFighterApe {
 			this.leftArm.zRot -= Math.abs(lean) * 0.5F;
 		}
 
-		/** Poses for swipes, roar, ground slam, leap smash and boulder throw ({@link ApeMoves}). */
+		/** Poses for swipes, roar, ground slam, leap smash, boulder throw and the launcher ({@link ApeMoves}). */
 		private void action(int kind, float t, float age) {
 			switch (kind) {
 				case ApeMoves.SWIPE_LEFT, ApeMoves.SWIPE_RIGHT -> {
@@ -424,6 +424,39 @@ public final class ZFighterApe {
 					this.leftArm.zRot -= flare;
 					this.body.xRot += lean;
 					this.head.xRot += lean * 0.5F;
+				}
+				case ApeMoves.LAUNCH -> {
+					// the launcher: down into a squat with both arms hung back by the ground, then swung up together
+					// underhand through the foe and on overhead as he stands, then back
+					float p = Mth.clamp(t / ApeMoves.LAUNCH_TICKS, 0.0F, 1.0F);
+					float armX, lean, flare;
+					if (p < 0.3F) {
+						float u = ease(p / 0.3F);
+						armX = Mth.lerp(u, this.rightArm.xRot, 0.55F);
+						lean = 0.45F * u;
+						flare = 0.2F * u;
+					} else if (p < 0.5F) {
+						float u = (p - 0.3F) / 0.2F;
+						u *= u;
+						armX = Mth.lerp(u, 0.55F, -2.85F);
+						lean = Mth.lerp(u, 0.45F, -0.3F);
+						flare = Mth.lerp(u, 0.2F, 0.4F);
+					} else if (p < 0.65F) {
+						armX = -2.85F;
+						lean = -0.3F;
+						flare = 0.4F;
+					} else {
+						float u = ease((p - 0.65F) / 0.35F);
+						armX = Mth.lerp(u, -2.85F, this.rightArm.xRot);
+						lean = (1.0F - u) * -0.3F;
+						flare = (1.0F - u) * 0.4F;
+					}
+					this.rightArm.xRot = armX;
+					this.leftArm.xRot = armX;
+					this.rightArm.zRot += flare;
+					this.leftArm.zRot -= flare;
+					this.body.xRot += lean;
+					this.head.xRot += -lean * 0.6F;
 				}
 				case ApeMoves.LEAP_AIR -> {
 					float u = ease(Math.min(1.0F, t / 6.0F));

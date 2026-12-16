@@ -150,6 +150,8 @@ public final class Moments {
 		int count;
 		boolean scened, called, done;
 		@Nullable UUID purse;
+		/** (The hurt traveller) why they went down: their calls for help say so. */
+		DownCauses.@Nullable Cause cause;
 
 		Live(Kind kind, ServerPlayer player, @Nullable Faction town, BlockPos spot) {
 			this.kind = kind;
@@ -668,8 +670,12 @@ public final class Moments {
 			for (Iterator<Leaving> it = LEAVING.iterator(); it.hasNext();) {
 				Leaving l = it.next();
 				if (l.level.getGameTime() >= l.at) {
-					it.remove();
 					Entity e = l.level.getEntity(l.who);
+					if (e instanceof LivingEntity talking && (TalkThreads.busy(talking) || Conversations.busy(talking))) {
+						// (still talking with someone, the rescued traveller thanking you: they go once it's over)
+						continue;
+					}
+					it.remove();
 					if (e != null && !(e instanceof Wolf w && w.isTame())) {
 						e.discard();
 					}
@@ -784,12 +790,13 @@ public final class Moments {
 			case RAIDER, TRAVELLER -> {
 				if (!Downed.isDowned(heart)) {
 					if (live.kind == Kind.TRAVELLER && player.distanceTo(heart) < 10.0) {
-						// (got up: someone tended them)
-						say(live, heart, "thanks", Speech.GOLD);
-						give(player, new ItemStack(Items.BREAD, 2));
-						Money.pay(player, live.town, TIP);
+						// (got up: someone tended them) Andy (2026-12-15, picks r1 to r4): no pay on the spot; their thanks and
+						// what's in their purse are a talk of their own (RescueTalk), and they walk on once it's over. The
+						// hearts and the karma for getting them up stay.
+						List<ItemStack> purse = new ArrayList<>(Money.stacks(live.town, TIP));
+						purse.add(new ItemStack(Items.BREAD, 2));
+						RescueTalk.traveller(player, heart, purse, () -> away(live, heart, 40.0));
 						hearts(heart, player, 3);
-						away(live, heart, 40.0);
 						TwoStrangers.mended(player);
 						good(live, player, LIGHT, 0);
 					} else if (live.kind == Kind.RAIDER) {
@@ -897,7 +904,8 @@ public final class Moments {
 				caller = live.actor(0);
 			}
 			if (caller != null) {
-				say(live, caller, live.kind == Kind.RUNAWAY && caller != heart ? "halt" : "call", Speech.YELLOW);
+				say(live, caller, live.kind == Kind.RUNAWAY && caller != heart ? "halt"
+					: live.kind == Kind.TRAVELLER && live.cause != null ? "call." + live.cause.key() : "call", Speech.YELLOW);
 				if (caller instanceof Mob mob) {
 					mob.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.LOOK_TARGET,
 						new net.minecraft.world.entity.ai.behavior.EntityTracker(player, true), 100L);
@@ -1081,6 +1089,11 @@ public final class Moments {
 					clear(live);
 					return null;
 				}
+				// (Andy 2026-12-15, pick r8: "jumped" is fine, "if it didnt happen in town") down in a town, they went down to
+				// something of the town's (worked past their strength, the heat, hunger, drink...); jumped only out on the road
+				DownCauses.Cause cause = DownCauses.roadOrTown(traveller, level.getRandom());
+				DownCauses.set(traveller, cause);
+				live.cause = cause;
 				return live;
 			}
 			case BEGGAR -> {

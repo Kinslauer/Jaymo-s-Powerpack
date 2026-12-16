@@ -62,6 +62,8 @@ public final class ApeMoves {
 	public static final int LEAP_AIR = 5;
 	public static final int LEAP_LAND = 6;
 	public static final int BOULDER_THROW = 7;
+	/** The launcher (Shift + attack in combat mode, {@code combat.Launchers}): both arms swung up from the ground together. */
+	public static final int LAUNCH = 8;
 
 	// ---- durations (ticks) ----
 	public static final int SWIPE_TICKS = 12;
@@ -70,6 +72,8 @@ public final class ApeMoves {
 	public static final int LEAP_LAND_TICKS = 14;
 	public static final int BOULDER_LIFT_TICKS = 14;
 	public static final int BOULDER_TICKS = 26;
+	/** The launcher pose's length; its arms meet the foe four tenths of the way in, as the launcher clips do. */
+	public static final int LAUNCH_TICKS = 16;
 
 	// ---- gating ----
 	/** Minimum ape growth fraction before ape moves may start or resolve. */
@@ -162,6 +166,18 @@ public final class ApeMoves {
 			&& !ApeGrab.grabbing(player) && !BOULDERS.containsKey(player.getUUID());
 	}
 
+	/**
+	 * The ape's launcher ({@code combat.Launchers}): his pose for it in place of the string's swipe, the blow's own hit doing
+	 * the rest. False if he can't move just now (the blow is left to the string then).
+	 */
+	public static boolean launch(ServerPlayer player) {
+		if (!able(player, ZFighterPower.live(player))) {
+			return false;
+		}
+		player.setAttached(ACTION, new Action(LAUNCH, player.level().getGameTime()));
+		return true;
+	}
+
 	/** Whether this ape currently has an in-flight leap smash or hoisted boulder. */
 	static boolean busy(ServerPlayer player) {
 		UUID id = player.getUUID();
@@ -177,6 +193,7 @@ public final class ApeMoves {
 			case LEAP_AIR -> LEAP_MAX_AIR;
 			case LEAP_LAND -> LEAP_LAND_TICKS;
 			case BOULDER_THROW -> BOULDER_TICKS;
+			case LAUNCH -> LAUNCH_TICKS;
 			default -> 0;
 		};
 	}

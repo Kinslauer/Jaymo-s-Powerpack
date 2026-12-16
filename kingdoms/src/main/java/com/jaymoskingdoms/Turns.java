@@ -32,7 +32,10 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * So a fight among people takes turns too: at most {@link #ACTIVE} (more round something big, {@link #slots}) come at one
  * foe hand to hand; the rest hold off on a ring round the fight ({@link #RING}), each with elbow room
- * ({@link #ELBOW}), facing it and shifting round, until a turn ({@link #TURN_TICKS}) is up or one in front falls back.
+ * ({@link #ELBOW}), facing it, until a turn ({@link #TURN_TICKS}) is up or one in front falls back. Andy's pace picks
+ * (2026-12-15, w4): "Hold a spot on the ring, weapon up, facing the fight; step only to keep out of each other's way, when
+ * the fight moves off, or to take their turn": each takes a spot and holds it ({@link #SPOTS}); they used to drift round
+ * the ring every second, and the whole ring went round and round.
  * Archers, casters, bosses and anything too big to circle never wait; one struck while it waits fights back at once.
  * Goal-driven fighters stand still in {@code MeleeAttackGoalMixin} and hold their blows in {@link MobCombat}; MCA's
  * villagers through {@link #brainStep} (their brain paused while they wait). A player's own foes are Powers' to order;
@@ -48,9 +51,11 @@ public final class Turns {
 	static final double RING = 5.0, RING_IN = 3.8;
 	/** A waiting fighter keeps this far from any other fighter where it stands (blocks). */
 	static final double ELBOW = 1.6;
-	/** How far round the ring (degrees) a waiting fighter shifts each repath, and how often it repaths (ticks). */
-	static final double DRIFT = 20.0;
-	static final int REPATH = 20;
+	/**
+	 * How far round the ring (degrees) a spot is sought past one taken; how near its spot a waiting fighter counts as on it;
+	 * how far the fight moves off before the spot is taken afresh (blocks).
+	 */
+	static final double DRIFT = 20.0, ON_SPOT = 1.0, MOVED_OFF = 3.0;
 	/** A turn lasts this long (ticks) while others wait. */
 	static final int TURN_TICKS = 100;
 	/** Struck this recently (ticks) by someone in reach, a waiting fighter fights back instead. */
@@ -70,6 +75,11 @@ public final class Turns {
 	private static final Map<Mob, Long> TURNS = new WeakHashMap<>();
 	/** Who is waiting now, and on whom. */
 	private static final Map<Mob, LivingEntity> WAITING = new WeakHashMap<>();
+	/** (w4) The spot on the ring each waiting fighter holds, and where the fight was when it took it. */
+	private record Spot(Vec3 at, Vec3 fight) {
+	}
+
+	private static final Map<Mob, Spot> SPOTS = new WeakHashMap<>();
 
 	private Turns() {
 	}
@@ -79,6 +89,7 @@ public final class Turns {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			TURNS.clear();
 			WAITING.clear();
+			SPOTS.clear();
 		});
 	}
 
@@ -108,6 +119,11 @@ public final class Turns {
 		for (Mob m : List.copyOf(WAITING.keySet())) {
 			if (!waitingNow.contains(m)) {
 				WAITING.remove(m);
+				SPOTS.remove(m);
+				if (Comrades.target(m) == null && m.getTarget() == null) {
+					// ((w4) the weapon put up while it waited comes down when the fight's over)
+					m.setAggressive(false);
+				}
 			}
 		}
 	}
@@ -178,13 +194,17 @@ public final class Turns {
 		return by != null && by.isAlive() && m.tickCount - m.getLastHurtByMobTimestamp() < HIT_BACK && m.distanceToSqr(by) < HIT_REACH * HIT_REACH;
 	}
 
-	/** A waiting fighter keeps its distance round the ring, out of the others' way, watching the fight. */
+	/**
+	 * (w4) A waiting fighter holds its spot on the ring, weapon up and facing the fight. It steps only to keep out of another's
+	 * way, when the fight has moved off from where it took the spot, or when it's too near the foe; its turn takes it in.
+	 */
 	private static void circle(Mob m, LivingEntity foe, List<Mob> crowd, long now) {
 		m.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		// (weapon up: in its fighting stance while it waits)
+		m.setAggressive(true);
 		if (!(m instanceof PathfinderMob pm)) {
 			return;
 		}
-		double d = m.distanceTo(foe);
 		boolean crowded = false;
 		for (Mob other : crowd) {
 			if (other != m && other.distanceToSqr(m) < ELBOW * ELBOW) {
@@ -192,21 +212,42 @@ public final class Turns {
 				break;
 			}
 		}
-		if ((now + m.getId()) % REPATH >= STEP && d >= RING_IN && !crowded && !pm.getNavigation().isDone()) {
+		Spot spot = SPOTS.get(m);
+		boolean movedOff = spot != null && spot.fight().subtract(foe.position()).horizontalDistanceSqr() > MOVED_OFF * MOVED_OFF;
+		boolean tooNear = m.distanceTo(foe) < RING_IN;
+		boolean taken = spot != null && !free(m, spot.at(), crowd);
+		if (spot == null || movedOff || taken || crowded && pm.getNavigation().isDone() || tooNear && pm.getNavigation().isDone()) {
+			spot = pick(m, foe, crowd);
+			SPOTS.put(m, spot);
+		}
+		if (m.position().subtract(spot.at()).horizontalDistanceSqr() > ON_SPOT * ON_SPOT) {
+			if (pm.getNavigation().isDone()) {
+				pm.getNavigation().moveTo(spot.at().x, foe.getY(), spot.at().z, PACE);
+			}
 			return;
 		}
+		// (on its spot: it stands there)
+		pm.getNavigation().stop();
+	}
+
+	/** A spot on the ring for {@code m}: the one nearest where it stands, else a little further round, out of the others' way. */
+	private static Spot pick(Mob m, LivingEntity foe, List<Mob> crowd) {
 		Vec3 from = m.position().subtract(foe.position());
 		double bearing = from.horizontalDistanceSqr() < 1.0E-4 ? m.getRandom().nextDouble() * Math.PI * 2.0 : Math.atan2(from.z, from.x);
 		double side = m.getUUID().getLeastSignificantBits() % 2 == 0 ? 1.0 : -1.0;
-		// round the ring a little, and further while the spot it would take is someone else's
-		for (int tries = 0; tries < 8; tries++) {
-			double angle = bearing + Math.toRadians(DRIFT * (tries + 1)) * side;
-			Vec3 to = foe.position().add(Math.cos(angle) * RING, 0.0, Math.sin(angle) * RING);
-			if (free(m, to, crowd) || tries == 7) {
-				pm.getNavigation().moveTo(to.x, foe.getY(), to.z, PACE);
-				return;
+		Vec3 to = null;
+		for (int tries = 0; tries < 9 && to == null; tries++) {
+			// (0, then 20 degrees one way, 20 the other, 40 one way...)
+			double angle = bearing + Math.toRadians(DRIFT * ((tries + 1) / 2)) * (tries % 2 == 0 ? side : -side);
+			Vec3 at = foe.position().add(Math.cos(angle) * RING, 0.0, Math.sin(angle) * RING);
+			if (free(m, at, crowd)) {
+				to = at;
 			}
 		}
+		if (to == null) {
+			to = foe.position().add(Math.cos(bearing) * RING, 0.0, Math.sin(bearing) * RING);
+		}
+		return new Spot(to, foe.position());
 	}
 
 	private static boolean free(Mob m, Vec3 spot, List<Mob> crowd) {

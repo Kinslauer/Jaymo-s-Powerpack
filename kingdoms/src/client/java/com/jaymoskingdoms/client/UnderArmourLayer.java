@@ -53,9 +53,13 @@ public final class UnderArmourLayer<S extends HumanoidRenderState> extends Rende
 	static final float MAIL_SIT = 0.5F;
 	static final ModelLayerLocation LAYER = new ModelLayerLocation(JaymosKingdoms.id("under_armour"), "main");
 	static final ModelLayerLocation MAIL_LAYER = new ModelLayerLocation(JaymosKingdoms.id("under_armour_mail"), "main");
-	/** (Mordhau harness 4) Hose, on the legs alone: they sit out from the skin less than the suit does. */
+	/**
+	 * (Mordhau harness 4) Hose, on the legs alone: they sit out from the skin less than the suit does. Close to the leg, just past
+	 * MCA's clothes (0.0625), so a pair reads as cloth on the leg and not as a box round it (Andy, 2026-12-14: "what is this white
+	 * on various npc and player legs?").
+	 */
 	static final ModelLayerLocation HOSE_LAYER = new ModelLayerLocation(JaymosKingdoms.id("under_armour_hose"), "main");
-	static final float HOSE_SIT = 0.25F;
+	static final float HOSE_SIT = 0.12F;
 	private static final Identifier HAUBERGEON = JaymosKingdoms.id("textures/entity/under_armour/haubergeon.png");
 	private static final Identifier DOUBLET = JaymosKingdoms.id("textures/entity/under_armour/doublet.png");
 	private static final Identifier MAIL = JaymosKingdoms.id("textures/entity/under_armour/gambeson_mail.png");

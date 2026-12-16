@@ -144,10 +144,10 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("root".equals(question) && (McaCompat.cutOpening(villager, player) || McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
+		if ("root".equals(question) && (McaCompat.cutOpening(villager, player) || McaCompat.threadOpening(villager, player) || McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
-			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.temperOpening(villager, player) || McaCompat.forwardOpening(villager, player)
+			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.smallTalkOpening(villager, player) || McaCompat.temperOpening(villager, player) || McaCompat.forwardOpening(villager, player)
 			|| McaCompat.waryOpening(villager, player) || McaCompat.matterOpening(villager, player))) {
 			// (Andy 2026-12-10) a talk cut from outside they never came back to: why it stopped;
 			// (0.7.380) just after something passed between you: they open with that; (0.7.246) a shipmate, or one who knows
@@ -156,6 +156,8 @@ abstract class McaDialogueMixin {
 			// a ruin keeper: the next tale of their city; one still shaken from crying out: what it was (Outcry)
 			// (Andy's picks b3, b4) just after they said something to you: that line, no new greeting; a matter open
 			// between you (a faint, a revive, an offer, a quest): a plain word, not MCA's remark on the weather or the hour
+			// (Andy 2026-12-15) something on their mind with you (TalkThreads): its step, its answers first on Reply; and with
+			// nothing else, now and then, small talk about what's going on round them (SmallTalk)
 			ci.cancel();
 			return;
 		}

@@ -136,7 +136,7 @@ public class ClearCube extends Beast {
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
 		SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
 		ItemStack[] pool = {new ItemStack(Items.IRON_SWORD), new ItemStack(Items.BONE), new ItemStack(Items.SKELETON_SKULL), new ItemStack(Items.IRON_HELMET),
-			new ItemStack(Items.ARROW), new ItemStack(Items.STONE_AXE), new ItemStack(Items.GOLD_NUGGET), new ItemStack(Items.BONE), new ItemStack(Items.SHIELD)};
+			new ItemStack(Items.ARROW), com.jaymoskingdoms.Crude.stack(Items.STONE_AXE), new ItemStack(Items.GOLD_NUGGET), new ItemStack(Items.BONE), new ItemStack(Items.SHIELD)};
 		int n = 2 + this.random.nextInt(3);
 		for (int i = 0; i < n; i++) {
 			this.carry(pool[this.random.nextInt(pool.length)]);
