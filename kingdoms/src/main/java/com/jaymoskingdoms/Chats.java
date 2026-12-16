@@ -79,7 +79,13 @@ public final class Chats {
 		/** (Z Fighter beat sheet Y6) a hand flown to the mouth, the head drawn back: shock. */
 		GASP(60),
 		/** (Y6) both arms round someone in front of them, held, the head bowed on their shoulder. */
-		EMBRACE(100);
+		EMBRACE(100),
+		/** (Andy's pick d3) the head lifted, asking. */
+		LIFT(35),
+		/** (d3) the eyes dropped, the head down, on a "...". */
+		LOOK_DOWN(45),
+		/** (d3) breathing while they wait on you: the shoulders rising and falling, the head easing with them. */
+		BREATHE(60);
 
 		public final int ticks;
 

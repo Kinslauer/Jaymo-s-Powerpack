@@ -18,5 +18,15 @@
   "quest.jaymoskingdoms.tracker.rough.near": "Near, to the %s",
   "quest.jaymoskingdoms.tracker.rough.some": "Some way to the %s",
   "quest.jaymoskingdoms.tracker.rough.far": "Far to the %s",
-  "quest.jaymoskingdoms.tracker.rough.very_far": "Very far to the %s"
+  "quest.jaymoskingdoms.tracker.rough.very_far": "Very far to the %s",
+  "journal.jaymoskingdoms.map.tab": "Map",
+  "journal.jaymoskingdoms.map.notes": "Notes",
+  "journal.jaymoskingdoms.map.talk": "A word with someone",
+  "journal.jaymoskingdoms.map.you_chose": "You: %s",
+  "journal.jaymoskingdoms.map.next": "Still to come",
+  "journal.jaymoskingdoms.map.end.1": "The end",
+  "journal.jaymoskingdoms.map.end.2": "It ended badly",
+  "journal.jaymoskingdoms.map.chose.spared": "let them live",
+  "journal.jaymoskingdoms.map.chose.slain": "cut them down",
+  "journal.jaymoskingdoms.map.chose.missed": "it slipped by"
 }

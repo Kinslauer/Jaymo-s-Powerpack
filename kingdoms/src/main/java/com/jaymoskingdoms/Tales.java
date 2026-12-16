@@ -122,6 +122,14 @@ public final class Tales {
 	static final String QUEST = "tale:";
 	/** Run vars: who a choice said comes back ({@code ~back:<role>}, its returns object), and who was killed ({@code ~dead:<role>}). */
 	static final String BACK = "~back:", DEAD = "~dead:", HEARD_SAID = "~heard_said";
+	/**
+	 * Run var: the story map so far (Andy's pick e1), each part played as {@code label US choice US ways}, the parts apart
+	 * by RS. A choice that starts with {@code #} is a word of the journal's own ({@code journal.jaymoskingdoms.map.chose.*}).
+	 */
+	static final String MAP = "~map";
+	static final char MAP_PART = '\u001e', MAP_FIELD = '\u001f';
+	/** The most parts a tale's map keeps. */
+	static final int MAP_MAX = 40;
 
 	// ================================================================================================================
 	// What's kept
@@ -193,14 +201,15 @@ public final class Tales {
 	}
 
 	/** A tale that's over, as the Stories page tells it: its name, how it ended, what was written along the way. */
-	record Told(String tale, String title, String ending, List<String> notes, boolean failed, long day) {
+	record Told(String tale, String title, String ending, List<String> notes, boolean failed, long day, String map) {
 		static final Codec<Told> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("tale").forGetter(Told::tale),
 				Codec.STRING.fieldOf("title").forGetter(Told::title),
 				Codec.STRING.optionalFieldOf("ending", "").forGetter(Told::ending),
 				Codec.STRING.listOf().optionalFieldOf("notes", List.of()).forGetter(Told::notes),
 				Codec.BOOL.optionalFieldOf("failed", false).forGetter(Told::failed),
-				Codec.LONG.optionalFieldOf("day", 0L).forGetter(Told::day))
+				Codec.LONG.optionalFieldOf("day", 0L).forGetter(Told::day),
+				Codec.STRING.optionalFieldOf("map", "").forGetter(Told::map))
 			.apply(i, Told::new));
 	}
 
@@ -517,6 +526,10 @@ public final class Tales {
 	}
 
 	private static Component fill(ServerPlayer player, Run run, @Nullable Tale tale, String name) {
+		if (name.equals("shake") || name.equals("/shake") || name.equals("sway") || name.equals("/sway") || name.startsWith("item:")) {
+			// (Andy's pick d2) a talk mark, left for the talk box to read (client TalkMarks)
+			return Component.literal("{" + name + "}");
+		}
 		if (name.equals("player")) {
 			return Post.nameOf(player);
 		}
@@ -1409,10 +1422,14 @@ public final class Tales {
 			JaymosKingdoms.LOGGER.warn("Tale {}: step {} leads nowhere", run.tale, run.step);
 			return;
 		}
+		String chose = left == null ? "" : chose(player, run, left, then);
 		for (ServerPlayer p : sharers(player, run)) {
 			Run theirs = p == player ? run : run(p, run.instance);
 			if (theirs == null) {
 				continue;
+			}
+			if (left != null) {
+				mapped(p, theirs, left, chose);
 			}
 			if (from != null && left != null && p.level() instanceof ServerLevel here) {
 				TaleScenes.left(here, p, theirs, from, left);
@@ -1426,6 +1443,91 @@ public final class Tales {
 			}
 			Quests.sync(p, true);
 		}
+	}
+
+	// ---- the story map (Andy's pick e1) -------------------------------------------------------------------------------------
+
+	/** What was chosen to leave {@code step} by {@code then}: the reply's words, or kill or mercy; empty where nothing was chosen. */
+	private static String chose(ServerPlayer player, Run run, JsonObject step, @Nullable JsonElement then) {
+		JsonObject reply = PICKED.get(player.getUUID());
+		if (reply != null) {
+			String say = Tale.string(reply, "say", "");
+			return say.isEmpty() ? "" : text(player, run, say).getString();
+		}
+		if (Tale.string(step, "do", "").equals("foe") && step.has("spared")) {
+			return then == step.get("spared") ? "#spared" : "#slain";
+		}
+		if (then != null && (then == step.get("failed") || then == step.get("late"))) {
+			return "#missed";
+		}
+		return "";
+	}
+
+	/** How many ways out of {@code step} a choice of the player's can take (its replies' and kill or mercy's); 2 or more is a fork. */
+	static int ways(JsonObject step) {
+		Set<String> to = new HashSet<>();
+		for (JsonObject reply : Tale.objects(step.get("replies"))) {
+			leaves(reply.has("then") ? reply.get("then") : step.get("then"), to);
+		}
+		if (Tale.string(step, "do", "").equals("foe") && step.has("spared")) {
+			leaves(step.get("slain"), to);
+			leaves(step.get("spared"), to);
+		}
+		return to.size();
+	}
+
+	private static void leaves(@Nullable JsonElement e, Set<String> out) {
+		if (e == null) {
+			return;
+		}
+		if (e.isJsonPrimitive()) {
+			out.add(e.getAsString());
+		} else if (e.isJsonObject()) {
+			for (JsonElement arm : e.getAsJsonObject().asMap().values()) {
+				leaves(arm, out);
+			}
+		} else if (e.isJsonArray()) {
+			e.getAsJsonArray().forEach(x -> leaves(x, out));
+		}
+	}
+
+	/** {@code step} is being left: a part on {@code run}'s map, unless it was a quiet one with nothing to show and no fork. */
+	private static void mapped(ServerPlayer player, Run run, JsonObject step, String chose) {
+		int ways = ways(step);
+		MutableComponent goal = Tale.flag(step, "hidden") ? null : words(player, run, step, "goal");
+		if (goal == null && ways < 2 && chose.isEmpty()) {
+			return;
+		}
+		String label = goal == null ? "" : goal.getString();
+		String part = clean(label) + MAP_FIELD + clean(chose) + MAP_FIELD + ways;
+		String was = run.vars.getOrDefault(MAP, "");
+		List<String> parts = new ArrayList<>(was.isEmpty() ? List.of() : List.of(was.split(String.valueOf(MAP_PART))));
+		parts.add(part);
+		while (parts.size() > MAP_MAX) {
+			parts.removeFirst();
+		}
+		run.vars.put(MAP, String.join(String.valueOf(MAP_PART), parts));
+	}
+
+	private static String clean(String s) {
+		return s.replace(MAP_PART, ' ').replace(MAP_FIELD, ' ');
+	}
+
+	/** A map as the journal shows it, from what {@link #mapped} kept. */
+	static List<MapPart> map(String kept) {
+		List<MapPart> out = new ArrayList<>();
+		if (kept.isEmpty()) {
+			return out;
+		}
+		for (String part : kept.split(String.valueOf(MAP_PART))) {
+			String[] f = part.split(String.valueOf(MAP_FIELD), -1);
+			if (f.length < 3) {
+				continue;
+			}
+			Component chose = f[1].startsWith("#") ? Component.translatable("journal.jaymoskingdoms.map.chose." + f[1].substring(1)) : Component.literal(f[1]);
+			out.add(new MapPart(Component.literal(f[0]), chose, parse(f[2], 1)));
+		}
+		return out;
 	}
 
 	/** The open step is finished: its line goes in the journal, its mark is set, its wages paid, its quest taken down. */
@@ -3094,6 +3196,8 @@ public final class Tales {
 				}
 				Suppers.ended(level, player, giver, tale.title(), failed, guests);
 			}
+			// (Andy's pick d4) and a word with you about it when you're next near: how it went, and your answer
+			TaleDone.ended(player, giver, tale.title(), failed, run.vars);
 			// (how it ended is the asker's to tell: who was let go)
 			String spared = run.vars.get("~spared");
 			if (spared != null) {
@@ -3176,7 +3280,8 @@ public final class Tales {
 			if (!ending.isEmpty()) {
 				s.done.put(run.tale, ending);
 			}
-			s.told.add(0, new Told(run.tale, title, text, List.copyOf(run.notes), failed, player.level() instanceof ServerLevel level ? day(level) : 0L));
+			s.told.add(0, new Told(run.tale, title, text, List.copyOf(run.notes), failed, player.level() instanceof ServerLevel level ? day(level) : 0L,
+				run.vars.getOrDefault(MAP, "")));
 			while (s.told.size() > TOLD_MAX) {
 				s.told.remove(s.told.size() - 1);
 			}
@@ -3191,7 +3296,14 @@ public final class Tales {
 	// ---- the Stories page ------------------------------------------------------------------------------------------------------
 
 	/** A tale as the journal's Stories page shows it: {@code state} 0 under way, 1 ended, 2 ended badly; {@code now} what's open (or how it ended). */
-	public record Story(Component title, int state, Component now, List<Component> lines) {
+	public record Story(Component title, int state, Component now, List<Component> lines, List<MapPart> map) {
+	}
+
+	/**
+	 * A part of a tale's map (Andy's pick e1): what was done ({@code label}, empty for a talk with no goal), what you chose
+	 * there (empty where nothing was), and how many ways a choice could have gone (2 or more: a fork; the others stay unnamed).
+	 */
+	public record MapPart(Component label, Component chose, int ways) {
 	}
 
 	/** {@code player}'s tales for the journal: the ones under way first, then the ones told, newest first. */
@@ -3217,14 +3329,14 @@ public final class Tales {
 			for (String note : run.notes) {
 				lines.add(Component.literal(note));
 			}
-			out.add(new Story(Component.literal(tale.listed()), 0, now, lines));
+			out.add(new Story(Component.literal(tale.listed()), 0, now, lines, map(run.vars.getOrDefault(MAP, ""))));
 		}
 		for (Told told : s.told) {
 			List<Component> lines = new ArrayList<>();
 			for (String note : told.notes()) {
 				lines.add(Component.literal(note));
 			}
-			out.add(new Story(Component.literal(told.title()), told.failed() ? 2 : 1, Component.literal(told.ending()), lines));
+			out.add(new Story(Component.literal(told.title()), told.failed() ? 2 : 1, Component.literal(told.ending()), lines, map(told.map())));
 		}
 		return out;
 	}
