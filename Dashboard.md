@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 02:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 02:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3512 armour kinds for body heat (Powers, Kingdoms, Kitchen, 2026-12-16)
+- [ ] #3511 Blow lines only for blows at you; the middle line is straight again (Powers, Kitchen, 2026-12-16)
 - [ ] #3510 Guards search people and bodies for stolen goods; bigger finds mean the cells or banishment; framing clears you (Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3509 ground-level building, tactical formations, and kinetic cannon breaches (Kingdoms, 2026-12-16)
 - [ ] #3508 Character menu sections (Powers, Kingdoms, 2026-12-16)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3428 debug log of what is drawn on the creator figure (Kingdoms, 2026-12-14)
 - [ ] #3427 spiders hide in bushes and leaves by day (Powers, Kingdoms, 2026-12-14)
 - [ ] #3426 tail fighting - nine tail moves for every tailed fighter, the tail graft (Powers, Kingdoms, 2026-12-14)
-- [ ] #3424 bullet jump - spend the air jump to shoot off the ground (Powers, Kingdoms, 2026-12-14)
-- [ ] #3419 wings on standing 5x5 buildings (Kingdoms, 2026-12-14)
-- …and 1443 older ones.
+- …and 1445 older ones.
 
 ## Health
 
