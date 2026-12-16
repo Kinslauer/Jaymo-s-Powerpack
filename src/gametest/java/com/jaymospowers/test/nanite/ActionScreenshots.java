@@ -981,19 +981,19 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("fill " + (SWARM_X - 5) + " " + GROUND + " 0 " + (SWARM_X + 4) + " " + (GROUND + 5) + " 22 minecraft:air");
 	}
 
-	// ------------------------------------------------------------------ the shield wall
+	// ------------------------------------------------------------------ the arm shield
 
 	private static final int WALL_X = -80;
 
-	/**
-	 * The shield wall: a dispenser fires arrows at you while the wall key is held. They should stick in the
-	 * wall, nothing should get through, and walking should do nothing while it's up. Letting go takes the
-	 * wall down, and its blocks with it. (A skeleton won't do: once the wall is up it can't see you, so it
-	 * stops shooting, which is right, but shows nothing.)
-	 */
+	private static void suitForGuard(TestServerContext server) {
+		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player ->
+			NanoServer.setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN).withSuited(true))));
+	}
+
+	/** A dispenser fires at the raised arm shield while the wearer walks. */
 	private static void wall(final ClientGameTestContext context, final TestServerContext server) {
 		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player ->
-			NanoServer.setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN))));
+			NanoServer.setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN).withSuited(true))));
 		server.runCommand("effect clear @a");
 		server.runCommand("kill @e[type=minecraft:arrow]");
 		for (int z = 0; z <= 16; z += 4) {
@@ -1006,9 +1006,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("setblock " + WALL_X + " " + (GROUND + 1) + " 14 minecraft:dispenser[facing=north]"
 			+ "{Items:[{Slot:0b,id:\"minecraft:arrow\",count:64}]}");
 		server.runCommand("fill " + WALL_X + " " + GROUND + " 14 " + WALL_X + " " + GROUND + " 15 minecraft:stone_bricks");
-		context.getInput().holdKey(options -> com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().holdKey(options -> com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(6);
-		context.runOnClient(client -> System.out.printf("[nanotech-test] wall key held: form=%s%n", NanoAttachments.get(client.player).form()));
+		context.runOnClient(client -> System.out.printf("[nanotech-test] guard held: form=%s%n", NanoAttachments.get(client.player).form()));
 		server.runOnServer(s -> {
 			final net.minecraft.server.level.ServerLevel level = s.overworld();
 			int blocks = 0;
@@ -1019,7 +1019,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 					}
 				}
 			}
-			System.out.printf("[nanotech-test] wall blocks in front: %d of 6%n", blocks);
+			System.out.printf("[nanotech-test] world blocks placed by guard: %d (expect zero)%n", blocks);
 		});
 
 		FixedCamera.set(WALL_X + 2.6, GROUND + 1.7, 10.2, 156.0F, 8.0F);
@@ -1027,13 +1027,13 @@ public class ActionScreenshots implements FabricClientGameTest {
 		final double[] startZ = {Double.NaN};
 		for (int frame = 0; frame < 84; frame++) {
 			if (frame == 30) {
-				context.getInput().holdKey(options -> options.keyUp); // walking does nothing behind a wall
+				context.getInput().holdKey(options -> options.keyUp); // the shield follows you
 			}
 			if (frame == 40) {
 				context.getInput().releaseKey(options -> options.keyUp);
 			}
 			if (frame == 56) {
-				playerCamera(context); // first person: your own wall is right there in front of you
+				playerCamera(context); // first person: check the forearm
 			}
 			if (frame >= 4 && frame <= 58 && frame % 6 == 4) {
 				// one shot: a quick pulse on the dispenser
@@ -1041,7 +1041,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 				server.runCommand("setblock " + WALL_X + " " + (GROUND + 1) + " 15 minecraft:air");
 			}
 			if (frame == 70) {
-				context.getInput().releaseKey(options -> com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+				context.getInput().releaseKey(options -> com.jaymospowers.client.combat.GuardKeyClient.key());
 			}
 			final int f = frame;
 			context.runOnClient(client -> {
@@ -1049,14 +1049,14 @@ public class ActionScreenshots implements FabricClientGameTest {
 					startZ[0] = client.player.getZ();
 				}
 				if (f == 42) {
-					System.out.printf("[nanotech-test] tried to walk into the wall: moved %.3f%n", client.player.getZ() - startZ[0]);
+					System.out.printf("[nanotech-test] walked while guarding: moved %.3f%n", client.player.getZ() - startZ[0]);
 				}
 			});
 			if (frame == 66) {
 				server.runOnServer(s -> {
 					final int stuck = s.overworld().getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class,
 						new net.minecraft.world.phys.AABB(WALL_X - 2, GROUND, 5.0, WALL_X + 3, GROUND + 2.5, 7.0)).size();
-					System.out.printf("[nanotech-test] arrows stuck in the wall: %d, kinetic charge soaked up %d%n", stuck,
+					System.out.printf("[nanotech-test] arrows near the shield: %d, kinetic charge soaked up %d%n", stuck,
 						NanoAttachments.charge(s.getPlayerList().getPlayers().getFirst()));
 				});
 			}
@@ -1078,7 +1078,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 					}
 				}
 			}
-			System.out.printf("[nanotech-test] wall down: form=%s blocks left %d, health %.1f (was %.1f)%n",
+			System.out.printf("[nanotech-test] shield down: form=%s blocks left %d, health %.1f (was %.1f)%n",
 				NanoAttachments.get(player).form(), left, player.getHealth(), startHealth);
 		});
 		playerCamera(context);
@@ -3576,7 +3576,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.waitTicks(20);
 		logBody(server, "back to normal");
 
-		// 9. decoy out, then the shield wall up and down: the decoy keeps running (changing form doesn't bring it back)
+		// 9. The decoy keeps running while the shield rises and falls.
+		suitForGuard(server);
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		lookFrom(x - 3.5, GROUND + 2.6, -3.5, x, GROUND + 0.8, 3.0);
 		context.waitTicks(5);
@@ -3585,18 +3586,18 @@ public class ActionScreenshots implements FabricClientGameTest {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
-		context.getInput().holdKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		for (int frame = 5; frame < 14; frame++) {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
-		logBody(server, "decoy out, shield wall up");
-		context.getInput().releaseKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		logBody(server, "decoy out, arm shield up");
+		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		for (int frame = 14; frame < 22; frame++) {
 			snap(context, String.format("clip-combo-wall-%02d", frame));
 			context.waitTicks(1);
 		}
-		logBody(server, "decoy out, shield wall down again");
+		logBody(server, "decoy out, arm shield down again");
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.DECOY_KEY);
 		context.waitTicks(30);
 
@@ -5836,14 +5837,16 @@ public class ActionScreenshots implements FabricClientGameTest {
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(10);
 
-		// 6. the shield wall, a zombie on the other side
+		// 6. the arm shield, a zombie on the other side
 		server.runCommand("tp @a " + x + " " + GROUND + " -4.5 0 0");
 		server.runCommand("summon minecraft:husk " + x + " " + GROUND + " -0.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"gallery\"]}");
 		context.waitTicks(10);
-		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.WALL)));
+		suitForGuard(server);
+		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
+		context.waitTicks(10);
 		aim(x + 3.8, GROUND + 1.9, -0.6, x, GROUND + 1.1, -2.6);
 		still(context, "06-shield-wall");
-		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.UNWALL)));
+		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		server.runCommand("kill @e[tag=gallery]");
 		FixedCamera.active = false;
 		context.waitTicks(10);
@@ -5975,7 +5978,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 	}
 
 	/**
-	 * More of fair play: what the swarm, the shield wall, a mob copy, the decoy, the bridge and the grapple cost, how the
+	 * More of fair play: what the swarm, the arm shield, a mob copy, the decoy, the bridge and the grapple cost, how the
 	 * swarm, the wall and a mob copy end when the energy runs out, a superhero landing paid like the
 	 * cushion, and the suit's air lasting twice as long.
 	 */
@@ -6018,26 +6021,18 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.waitTicks(10);
 		line.accept("landed from that: health " + healthNow(server));
 
-		// the shield wall: 1 to raise, then 1 every 4 seconds; out of energy it drops
-		setFormEverywhere(server, NanoForm.HUMAN);
+		// Guard costs energy on impact only.
+		suitForGuard(server);
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		setEnergy(server, 100.0F);
 		context.waitTicks(5);
-		context.getInput().holdKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(21);
-		line.accept(String.format("holding the wall a second: form %s, energy %.1f (100 - 1 - 0.25)", formNow(server), energyNow(server)));
+		line.accept(String.format("holding guard without impact: form %s, energy %.1f (expect 100)", formNow(server), energyNow(server)));
 		setEnergy(server, 0.03F);
 		context.waitTicks(10);
-		line.accept(String.format("the wall ran out: form %s, nanite blocks left %d", formNow(server), server.computeOnServer(s -> {
-			int count = 0;
-			for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(bx - 3, GROUND, -1, bx + 3, GROUND + 3, 4)) {
-				if (s.overworld().getBlockState(pos).is(com.jaymospowers.power.nanite.block.NanoBlocks.NANITE)) {
-					count++;
-				}
-			}
-			return count;
-		})));
-		context.getInput().releaseKey(com.jaymospowers.client.power.nanite.NanoInput.WALL_KEY);
+		line.accept("guard with empty pool: " + server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().isBlocking()));
+		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(10);
 
 		// a mob copy: 2, then 1 every 20 seconds; out of energy you change back
@@ -6520,15 +6515,14 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.getInput().releaseKey(options -> options.keyUp);
 		context.waitTicks(5);
 
-		// 7. the shield wall stays up from the wheel until you pick it again
+		// 7. The wheel suits up, then guard raises the shield.
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		context.waitTicks(5);
-		useWheel(context, "Shield wall", null);
-		context.waitTicks(30);
-		System.out.println("[nanotech-test] wheel: picked the shield wall, 1.5 s later: " + formNow(server));
-		useWheel(context, "Pull the wall in", null);
+		useWheel(context, "Arm shield", null);
+		context.getInput().holdKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 		context.waitTicks(10);
-		System.out.println("[nanotech-test] wheel: picked pull the wall in: " + formNow(server));
+		logBody(server, "guard from the arm shield slot");
+		context.getInput().releaseKey(com.jaymospowers.client.combat.GuardKeyClient.key());
 
 		// 8. at a wall: the climber; on it, let go
 		server.runCommand("fill " + (bx - 3) + " " + GROUND + " 6 " + (bx + 3) + " " + (GROUND + 8) + " 7 minecraft:stone_bricks");

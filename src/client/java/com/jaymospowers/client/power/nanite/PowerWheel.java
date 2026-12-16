@@ -780,8 +780,6 @@ public final class PowerWheel extends Screen {
 				() -> act(NanoPayloads.Action.UNMOB)).quick(Txt.s("wheel.double_tap_away", "double-tap %s looking away", crouch)));
 			case BLOCK -> slots.add(new Slot(Txt.s("wheel.change_back", "Change back"), Txt.s("wheel.back_into_own_body", "Back into your own body."), null, icon(Items.PLAYER_HEAD),
 				() -> act(NanoPayloads.Action.UNDISGUISE)).quick(Txt.s("wheel.double_tap", "double-tap %s", crouch)));
-			case WALL -> slots.add(new Slot(Txt.s("wheel.pull_wall_in", "Pull the wall in"), Txt.s("wheel.back_into_body", "Back into your body."), null, icon(Items.SHIELD),
-				() -> act(NanoPayloads.Action.UNWALL)).quick(Txt.s("wheel.let_go_of", "let go of %s", key(NanoInput.WALL_KEY))));
 			case GRAPPLE -> slots.add(new Slot(Txt.s("wheel.let_go", "Let go"), Txt.s("wheel.let_go_grapple", "Let go of the grapple arm's hold."), null, icon(Items.LEAD),
 				() -> act(NanoPayloads.Action.UNGRAPPLE)).quick(Txt.s("wheel.or", "%s or %s", jump, crouch)));
 			default -> {
@@ -851,10 +849,10 @@ public final class PowerWheel extends Screen {
 			}
 		}
 		if (form == NanoForm.HUMAN && state.feature(NanoFeatures.WALL)) {
-			slots.add(priced(player, new Slot(Txt.s("wheel.wall", "Shield wall"), Txt.s("wheel.wall.does", "Spread out into a wall in front of you. Pick it again (or press %s) to pull it in.",
-				NanoInput.WALL_KEY.getTranslatedKeyMessage().getString()),
-				busy != null ? busy : player.isFallFlying() || !grounded ? Txt.s("wheel.wall.why_not", "Stand on the ground") : null, icon(Items.SHIELD), () -> act(NanoPayloads.Action.WALL))
-				.quick(Txt.s("wheel.hold", "hold %s", key(NanoInput.WALL_KEY))), com.jaymospowers.power.nanite.form.EnergyRules.WALL_START, com.jaymospowers.power.nanite.form.EnergyRules.WALL * 20.0F));
+			var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+			slots.add(new Slot(Txt.s("wheel.wall", "Arm shield"), Txt.s("wheel.wall.does", "Suit up and hold guard with both hands empty. Each block costs 2 energy."),
+				busy, icon(Items.SHIELD), () -> { if (!state.suited()) act(NanoPayloads.Action.SUIT); })
+				.quick(Txt.s("wheel.hold", "hold %s", guard == null ? "F" : key(guard))));
 		}
 		// (Andy's nanite suit picks x1, c1) the four legs out of your back, a step of the legs form; from your own body too
 		final boolean fourOpen = state.feature(NanoFeatures.FOUR_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.FOUR_LEGS);

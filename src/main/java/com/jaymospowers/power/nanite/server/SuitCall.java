@@ -84,6 +84,7 @@ public final class SuitCall {
 		if (bit == 0) {
 			return;
 		}
+		if (player.isShiftKeyDown() && SuitWork.offer(player, bit)) return;
 		final int pieces = state.suited() ? NanoAttachments.suitPieces(player) : 0;
 		if ((pieces & bit) == bit) {
 			final int left = pieces & ~bit;

@@ -21,6 +21,8 @@ import com.jaymospowers.power.nanite.server.BackLegsServer;
 import com.jaymospowers.power.nanite.server.NanoNpcs;
 import com.jaymospowers.power.nanite.server.NanoPunch;
 import com.jaymospowers.power.nanite.server.NanoServer;
+import com.jaymospowers.power.nanite.server.SuitSkin;
+import com.jaymospowers.power.nanite.form.SuitRules;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +45,69 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the build.
  */
 public final class NaniteTests {
+	@GameTest
+	public void skinRepairsTheStruckPiece(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setEnergy(player, 10);
+		double intact = SuitRules.armor(player, true);
+		check(helper, SuitSkin.hit(player, player.damageSources().generic(), 8) == 8, "armor-bypassing hits leave plates alone");
+		float taken = SuitSkin.hit(player, player.damageSources().cactus(), 8);
+		check(helper, taken == 6 && NanoAttachments.energy(player) == 9, "skin stiffens for one quarter of the hit");
+		check(helper, SuitRules.armor(player, true) == intact - 2, "the struck plate dents");
+		for (int i = 0; i < 59; i++) SuitSkin.tick(player);
+		check(helper, SuitRules.armor(player, true) < intact, "the dent lasts three seconds");
+		NanoAttachments.setEnergy(player, 0);
+		SuitSkin.tick(player);
+		check(helper, SuitRules.armor(player, true) < intact, "no repair on an empty pool");
+		NanoAttachments.setEnergy(player, 2);
+		SuitSkin.tick(player);
+		check(helper, SuitRules.armor(player, true) == intact && NanoAttachments.energy(player) == 0, "refilling pays for the repair");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tornSkinReturnsAndAnEmptySuitBorrowsTheHelmet(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setEnergy(player, 0);
+		SuitSkin.grab(player);
+		check(helper, SuitRules.built(player) == 14, "remaining plates spread out and give up the helmet");
+		for (int tick = 0; tick < 200; tick++) SuitSkin.tick(player);
+		check(helper, SuitRules.built(player) == 15, "loose swarm rejoins within ten seconds");
+		NanoAttachments.setEnergy(player, 10);
+		SuitSkin.grab(player);
+		check(helper, SuitRules.built(player) == 13, "the grip takes one torso plate");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void wristDartChecksHandsAndEnergyOnTheServer(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withSuited(true));
+		NanoAttachments.setEnergy(player, 10);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+		NanoServer.act(player, com.jaymospowers.power.nanite.net.NanoPayloads.Action.DART);
+		check(helper, NanoAttachments.energy(player) == 10 && !SuitSkin.canGuard(player), "a held item leaves the wrist idle");
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		NanoServer.act(player, com.jaymospowers.power.nanite.net.NanoPayloads.Action.DART);
+		check(helper, NanoAttachments.energy(player) == 5, "one shot costs five energy");
+		NanoServer.act(player, com.jaymospowers.power.nanite.net.NanoPayloads.Action.DART);
+		check(helper, NanoAttachments.energy(player) == 5, "repeated packets cannot fire again immediately");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void missingSkinFollowsTheCalledPieces(final GameTestHelper helper) {
+		ServerPlayer player = host(helper);
+		NanoAttachments.setSuitPieces(player, 15);
+		player.setAttached(NanoAttachments.SKIN, 1);
+		check(helper, SuitRules.built(player) == 14, "a missing helmet cannot seal the collar");
+		check(helper, SuitSkin.location(0.9) == 1 && SuitSkin.location(0.6) == 2
+			&& SuitSkin.location(0.3) == 4 && SuitSkin.location(0.1) == 8, "hit regions match the pieces");
+		helper.succeed();
+	}
+
 	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
 		if (!ok) {
 			throw helper.assertionException(what, args);

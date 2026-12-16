@@ -113,6 +113,7 @@ public final class NanoPayloads {
 		/** The gloves by themselves, and the flight set (just the boots and gloves, for flying and thrusting). */
 		public static final int SUIT_GLOVES = 74;
 		public static final int SUIT_FLIGHT = 75;
+		public static final int DART = 76;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =

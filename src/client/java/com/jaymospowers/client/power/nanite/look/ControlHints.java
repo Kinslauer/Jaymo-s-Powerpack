@@ -174,12 +174,6 @@ public final class ControlHints {
 					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
 				}
 			}
-			case WALL -> {
-				title.append(Txt.s("hint.title.shield_wall", "Shield wall"));
-				if (!NanoInput.WALL_KEY.isUnbound()) {
-					lines.add(new Line(Txt.s("hint.keys.let_go_of", "Let go of %s", key(NanoInput.WALL_KEY)), Txt.s("hint.does.pull_it_back_in", "pull it back in")));
-				}
-			}
 			case BRIDGE -> {
 				title.append(Txt.s("hint.title.bridge", "Bridge"));
 				lines.add(new Line(Txt.s("hint.keys.walk_across", "Walk across"), Txt.s("hint.does.it_pulls_in_behind_you", "it pulls in behind you")));
@@ -189,6 +183,11 @@ public final class ControlHints {
 				lines.add(new Line(Txt.s("hint.keys.or", "%s or %s", jump, crouch), Txt.s("hint.does.let_go", "let go")));
 			}
 			default -> {
+				if (com.jaymospowers.power.nanite.server.SuitSkin.ready(player)) {
+					var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+					if (state.feature(NanoFeatures.WALL)) lines.add(new Line(guard == null ? "F" : key(guard), Txt.s("hint.arm_shield", "arm shield")));
+					lines.add(new Line(key(keys.keyUse), Txt.s("hint.dart", "wrist dart")));
+				}
 				// your own body: only what's worth knowing right now
 			}
 		}

@@ -738,6 +738,7 @@ public final class Seize {
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
+		if (state.both && foe instanceof ServerPlayer wearer) com.jaymospowers.power.nanite.server.SuitSkin.grab(wearer);
 		// turned to face you before it goes limp, so its shoulders come to the right hands
 		Vec3 face = holder.position().subtract(foe.position());
 		float yaw = (float) (Mth.atan2(face.z, face.x) * Mth.RAD_TO_DEG) - 90.0F;

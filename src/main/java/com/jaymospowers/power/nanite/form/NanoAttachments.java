@@ -140,6 +140,38 @@ public final class NanoAttachments {
 		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all())
 	);
 
+	// Low five bits are missing plates, the next five are dents.
+	public static final AttachmentType<Integer> SKIN = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "skin"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.INT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Integer> OFFERED = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "offered_piece"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> GUARD_START = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "guard_start"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> DART_MARK = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "dart_mark"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<com.jaymospowers.power.nanite.server.SuitSkin> REPAIRS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "repairs"), builder -> builder.initializer(com.jaymospowers.power.nanite.server.SuitSkin::new));
+
+	public static final AttachmentType<java.util.Map<Integer, String>> ELEMENTS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_elements"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(
+			com.mojang.serialization.Codec.STRING.xmap(Integer::valueOf, Object::toString),
+			com.mojang.serialization.Codec.STRING)).copyOnDeath());
+
+	public static int skin(net.minecraft.world.entity.Entity entity) {
+		Integer skin = entity.getAttached(SKIN);
+		return skin == null ? 0 : skin;
+	}
+
+	public static int available(net.minecraft.world.entity.Entity entity) {
+		return suitPieces(entity) & ~skin(entity);
+	}
+
 	public static int suitPieces(final net.minecraft.world.entity.Entity entity) {
 		final Integer pieces = entity.getAttached(SUIT_PIECES);
 		return pieces != null ? pieces & SUIT_ALL : SUIT_ALL;
