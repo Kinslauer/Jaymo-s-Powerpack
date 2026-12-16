@@ -4,9 +4,13 @@ import io
 import json
 from pathlib import Path
 import zipfile
+import sys
 import nbtlib
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent))
+import legacy_26_3  # noqa: E402
+
 out = {}
 
 def put(name, value):
@@ -89,6 +93,10 @@ for name, data in out.items():
                 ref = str(block.get('nbt', {}).get(key, ''))
                 if ref.startswith('revampedvillages:'):
                     assert 'data/revampedvillages/' + folder + ref.split(':', 1)[1] + '.json' in out, ref
+
+# 26.3's shape for block states, spawn overrides and loot: Structure Lib 4.1 no longer rewrites them on the fly
+upgraded = legacy_26_3.upgrade_files(out)
+print(f'Upgraded {len(upgraded)} files to 26.3 data shape')
 
 target = ROOT / 'build/lukis-grand-capitals-1.1.3-jaymo-26.3.jar'
 target.parent.mkdir(exist_ok=True)
