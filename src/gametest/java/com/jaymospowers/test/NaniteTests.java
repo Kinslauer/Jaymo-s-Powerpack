@@ -551,4 +551,18 @@ public final class NaniteTests {
 		check(helper, SuitColors.lightColor(0) == SuitColors.OWN_LIGHTS, "0 is the suit's own amethyst");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void tockSpeaksItsLinesAloudAndTellsOnceItGuidesTheLegs(final GameTestHelper helper) {
+		for (String line : new String[] {"wake", "warn.explosion", "energy.low", "hint.wall", "talk.scan", "talk.all_out", "talk.stand_down", "legs.guide"}) {
+			check(helper, com.jaymospowers.rig.RigVoice.voiced("tock", line), "Tock's line has a clip: " + line);
+		}
+		check(helper, !com.jaymospowers.rig.RigVoice.voiced("tock", "talk.report"), "a line with a number stays text");
+		check(helper, com.jaymospowers.rig.RigVoice.voiced("rig", "dry.ambush"), "the Rig's Mind keeps its voice");
+		final ServerPlayer player = legsHost(helper);
+		check(helper, com.jaymospowers.power.nanite.tock.TockMind.in(player), "Tock lives in the host");
+		com.jaymospowers.power.nanite.tock.TockMind.guidingLegs(player);
+		check(helper, player.getAttachedOrElse(com.jaymospowers.power.nanite.tock.TockMind.GUIDED_LEGS, false), "it has said it guides the legs");
+		helper.succeed();
+	}
 }

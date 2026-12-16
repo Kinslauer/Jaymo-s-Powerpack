@@ -36,7 +36,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Tock, the Mad Tinkerer's nanite AI, living in whoever took a copy in (Andy's nanite picks A4, A6, T1 to T7, R4; every line
- * approved 2026-12-09, lang part {@code nanite_tock.json}). Heard only by its host, on the action bar, with an amethyst chime:
+ * approved 2026-12-09, lang part {@code nanite_tock.json}). Heard only by its host, on the action bar, said aloud in its own
+ * voice where the line has a clip ({@link #voice}; lines with a number in them keep the amethyst chime):
  * <ul>
  * <li>warnings, from the same look as the Rig Mind's ({@link RigMind#dangers}), seeing further as it levels;</li>
  * <li>energy running low or out;</li>
@@ -85,6 +86,10 @@ public final class TockMind {
 	public static final String SWARM_TAG = "jaymoskingdoms_heritage_swarm";
 	/** The Mad Tinkerer's tag. */
 	static final String TINKERER_TAG = "jaymospowers_scientist";
+
+	/** (Andy's nanite suit pick c2) Whether it has told you it guides the back legs (said once, their first strike with it awake). */
+	public static final AttachmentType<Boolean> GUIDED_LEGS = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "tock_guided_legs"),
+		builder -> builder.initializer(() -> false).persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
 
 	/** The warnings, most urgent first: their Rig warning bit and line key. */
 	private enum Warning {
@@ -137,6 +142,7 @@ public final class TockMind {
 		ServerTickEvents.END_SERVER_TICK.register(TockMind::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			STATES.remove(handler.player.getUUID());
+			com.jaymospowers.rig.RigVoice.forget(handler.player.getUUID());
 			final String mine = handler.player.getUUID() + "/";
 			REMARKED.keySet().removeIf(k -> k.startsWith(mine));
 		});
@@ -169,7 +175,9 @@ public final class TockMind {
 			player.getBoundingBox().inflate(WAKE_NEAR), e -> e.isAlive() && e.entityTags().contains(TINKERER_TAG)).isEmpty()) {
 			player.setAttached(ASLEEP, false);
 			player.sendOverlayMessage(Component.translatable("message.jaymosnanites.tock.wake"));
-			ping(player, 1.0F);
+			if (!voice(player, "wake")) {
+				ping(player, 1.0F);
+			}
 		}
 	}
 
@@ -345,18 +353,43 @@ public final class TockMind {
 
 	private static final java.util.List<Later> LATER = new java.util.ArrayList<>();
 
+	/**
+	 * (Andy's nanite suit pick c2) The back legs struck beside its host: the first time with Tock awake, it says that it
+	 * guides them now (they act a beat sooner and pick the nearest foe first, BackLegsServer).
+	 */
+	public static void guidingLegs(final ServerPlayer player) {
+		if (in(player) && !player.getAttachedOrElse(GUIDED_LEGS, false)) {
+			player.setAttached(GUIDED_LEGS, true);
+			if (player.connection != null) {
+				say(player, "legs.guide");
+			}
+		}
+	}
+
 	/** A line on the action bar, now. */
 	private static void sayNow(final ServerPlayer player, final State state, final long now, final String key, final float pitch) {
 		state.lastLine = now;
 		player.sendOverlayMessage(line(key));
-		ping(player, pitch);
+		if (!voice(player, key)) {
+			ping(player, pitch);
+		}
 	}
 
 	/** A line in Tock's voice on the action bar (chat commands answer this way too). */
 	static void say(final ServerPlayer player, final String key, final Object... args) {
 		STATES.computeIfAbsent(player.getUUID(), u -> new State()).lastLine = player.level().getGameTime();
 		player.sendOverlayMessage(line(key, args));
-		ping(player, 1.2F);
+		if (args.length > 0 || !voice(player, key)) {
+			ping(player, 1.2F);
+		}
+	}
+
+	/**
+	 * (Andy, 2026-12-16: "use tts for the lines like the other rig voice") {@code key} said aloud in Tock's own voice, heard
+	 * only by its host ({@code tools/voices/google_voices.py --tock}); false if the line has no clip or a voice is mid-line.
+	 */
+	static boolean voice(final ServerPlayer player, final String key) {
+		return com.jaymospowers.rig.RigVoice.speakAs(player, "tock", key);
 	}
 
 	/** Tock heard an order and does it, with no words: just its chime (for orders whose lines wait on Andy's OK). */

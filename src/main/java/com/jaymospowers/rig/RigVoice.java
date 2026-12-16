@@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
  * is voiced when Powers' {@code sounds.json} lists {@code jaymospowers:voice.rig.<personality>.<line>}; lines with a
  * number or a name in them (the charge report, a lock, a scan) stay text with the chime. One line at a time: while the
  * last is still being said, the next is only shown.
+ * <p>Tock, the Mad Tinkerer's nanite AI, speaks the same way ({@code google_voices.py --tock}: {@code voice.tock.<line>}),
+ * and shares the quiet between lines, so Tock and a Mind in the same wearer never talk over each other.
  */
 public final class RigVoice {
 	/** How loud the Mind speaks. */
@@ -29,8 +31,10 @@ public final class RigVoice {
 	/** Quiet after a line before the Mind says another aloud (ticks). */
 	static final int GAP = 10;
 
-	private static final String PREFIX = "voice.rig.";
-	/** Voiced line -> its length in ticks. */
+	private static final String PREFIX = "voice.";
+	/** The voices with clips: each is {@code voice.<group>.<line>}, its clip {@code sounds/voice/<group>/<line, . as _>.ogg}. */
+	private static final String[] GROUPS = {"rig", "tock"};
+	/** Voiced line ({@code <group>.<line>}) -> its length in ticks. */
 	private static @Nullable Map<String, Integer> voiced;
 	/** Wearer -> game time the Mind may speak aloud again. */
 	private static final Map<UUID, Long> FREE = new HashMap<>();
@@ -40,20 +44,36 @@ public final class RigVoice {
 
 	/** Say {@code key} in {@code personality}'s voice to {@code player}; false if it has no clip or the Mind is still talking. */
 	static boolean speak(ServerPlayer player, String personality, String key) {
-		Integer length = voiced().get(personality + "." + key);
+		return speakAs(player, "rig", personality + "." + key);
+	}
+
+	/**
+	 * Say {@code line} of the voice {@code group} ("rig" with its personality in the line, or "tock") to {@code player};
+	 * false if it has no clip or a voice is still talking to them.
+	 */
+	public static boolean speakAs(ServerPlayer player, String group, String line) {
+		if (player.connection == null) {
+			return false;
+		}
+		Integer length = voiced().get(group + "." + line);
 		long now = player.level().getGameTime();
 		if (length == null || now < FREE.getOrDefault(player.getUUID(), Long.MIN_VALUE)) {
 			return false;
 		}
 		FREE.put(player.getUUID(), now + length + GAP);
-		Identifier id = JaymosPowers.id(PREFIX + personality + "." + key);
+		Identifier id = JaymosPowers.id(PREFIX + group + "." + line);
 		Holder<SoundEvent> sound = Holder.direct(SoundEvent.createVariableRangeEvent(id));
 		player.connection.send(new ClientboundSoundPacket(sound, SoundSource.VOICE, player.getX(), player.getEyeY(), player.getZ(),
 			VOLUME, 1.0F, player.getRandom().nextLong()));
 		return true;
 	}
 
-	static void forget(UUID player) {
+	/** Whether {@code group}'s {@code line} has a clip (for tests). */
+	public static boolean voiced(String group, String line) {
+		return voiced().containsKey(group + "." + line);
+	}
+
+	public static void forget(UUID player) {
 		FREE.remove(player);
 	}
 
@@ -71,14 +91,16 @@ public final class RigVoice {
 				while (reader.hasNext()) {
 					String name = reader.nextName();
 					reader.skipValue();
-					if (name.startsWith(PREFIX)) {
-						String line = name.substring(PREFIX.length());
-						known.put(line, length("/assets/jaymospowers/sounds/voice/rig/" + line.replace('.', '_') + ".ogg"));
+					for (String group : GROUPS) {
+						if (name.startsWith(PREFIX + group + ".")) {
+							String line = name.substring(PREFIX.length() + group.length() + 1);
+							known.put(group + "." + line, length("/assets/jaymospowers/sounds/voice/" + group + "/" + line.replace('.', '_') + ".ogg"));
+						}
 					}
 				}
 			}
 		} catch (Exception e) {
-			JaymosPowers.LOGGER.warn("Couldn't read the Rig's voiced lines", e);
+			JaymosPowers.LOGGER.warn("Couldn't read the voiced lines (the Rig's Mind, Tock)", e);
 		}
 		voiced = known;
 		return known;
