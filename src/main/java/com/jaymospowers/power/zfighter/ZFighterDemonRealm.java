@@ -564,6 +564,8 @@ public final class ZFighterDemonRealm {
 		boolean today = last != null && last >= player.level().getGameTime() / DAY && !player.isCreative();
 		java.util.List<ZFighterNpcs.Option> options = new java.util.ArrayList<>(java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.demon_master.lesson",
 			!today && Powers.has(player, ZFighterPower.INSTANCE), () -> ZFighterNpcs.reply(player, master, () -> teach(player, master, true), () -> talk(player, master)))));
+		// (Andy 2026-12-15) one raised for his trials: their weapon, till they've picked it
+		options.addAll(ZFighterDemonHome.trialOptions(player, master));
 		// the Cinder Pact, offered to a corrupted holder only
 		options.addAll(com.jaymospowers.alchemy.picks.Pacts.offer(player, master, () -> talk(player, master)));
 		// in the Darkened Chapel he has come up to them, so he greets them differently
