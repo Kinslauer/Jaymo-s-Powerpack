@@ -57,6 +57,11 @@ public final class StanceWheelScreen extends Screen {
 		send(StringStances.WEAR, place);
 	}
 
+	/** Into the saved stance at {@code place} (0 to 3), as a click on it here does: from the skill bar ({@code BarKeysClient}). */
+	public static void wear(int place) {
+		send(StringStances.WEAR, place);
+	}
+
 	private static void send(int action, int place) {
 		if (ClientPlayNetworking.canSend(StringStances.Use.TYPE)) {
 			ClientPlayNetworking.send(new StringStances.Use(action, place));
