@@ -1,9 +1,9 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 20:05). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 15:10). Don't edit. -->
 # Vault health
 
 Problems in the live notes, found on every sync. Nothing here is fixed by itself: whoever reads it (the coordinator's hourly check, a bot, Andy) fixes the note, and the line goes away on the next sync. `python tools/vault_sync.py --health` prints the same list.
 
-**9 problems.**
+**8 problems.**
 
 ## Statuses the pipeline doesn't know
 
@@ -12,7 +12,6 @@ Problems in the live notes, found on every sync. Nothing here is fixed by itself
 - [[Agents/codex-black-bear-guard|codex-black-bear-guard]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-combat-defense|codex-combat-defense]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 - [[Agents/codex-fiery-client|codex-fiery-client]]: `status: (none)` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
-- [[Agents/codex-nanite-air|codex-nanite-air]]: `status: claimed` (known: blocked, done, in-review, merged, ready, running, sent, stalled)
 
 ## Tasks for nobody
 
