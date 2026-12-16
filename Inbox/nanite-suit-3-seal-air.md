@@ -1,13 +1,13 @@
 ---
-status: claimed
-for: claude-cloud
+status: open
+for: codex-nanite-air
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
-claimed_by: claude-cloud
+claimed_by: codex-nanite-air
 pr:
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
 blocked_reason: 
-note: Andy 2026-12-16 20:03Z: finish the rest in the nanite video thread (Claude), not Codex
+note: Andy 2026-12-16 20:05Z: Codex finishes PR 3 (skin #3547 merged); Claude builds PR 4 in parallel in the nanite video thread. PR 4's Nanite Chamber exposes NaniteChamber.near(player) for l2's refill.
 ---
 
 # Nanite suit 3: seal and air (3-minute store, smoke, poison, thin air, deep space, reentry, revive)
