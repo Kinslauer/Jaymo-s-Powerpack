@@ -91,7 +91,7 @@ public final class Souls {
 	public static EntityType<ShadowOrb> SHADOW_ORB;
 	public static EntityType<OldChampion> OLD_CHAMPION;
 	public static EntityType<FrenziedShade> FRENZIED_SHADE;
-	public static EntityType<Moonlight> MOONLIGHT, MOONLIGHT_WAVE;
+	public static EntityType<Moonlight> MOONLIGHT, MOONLIGHT_WAVE, MOONLIGHT_SMALL;
 	public static EntityType<ReturningKnight> RETURNING_KNIGHT;
 	public static EntityType<Remnant> REMNANT;
 	public static EntityType<DarkSorcerer> DARK_SORCERER;
@@ -129,7 +129,7 @@ public final class Souls {
 		WITHERED_LARGE_FERN, OLEANDER;
 	public static Item LOST_SOUL, CHAOS_ORB_ITEM, SHARD_OF_UNCERTAINTY;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
-	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
+	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, MOONLIGHT_SMALL_SOUND, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
 	public static SoundEvent DEATH_SCREAMS, KNIGHT_HIT, KNIGHT_DEATH, KNIGHT_SWIPE, KNIGHT_SHIELD, NIGHTFALL_BONK;
 	public static SoundEvent CHAOS_STORM, DAY_STALKER_DECIMATE, DAY_STALKER_PULL, DAY_STALKER_RADIANCE, DAY_STALKER_SPIN, DAY_STALKER_SPIN_EMPOWERED;
 	public static SoundEvent DAY_STALKER_WINDUP, HARD_BOSS_DEATH_LONG, HARD_BOSS_DEATH_SHORT, HARD_BOSS_SPAWN, NIGHT_PROWLER_SCREAM, OVERHEAT_CHARGE;
@@ -154,6 +154,7 @@ public final class Souls {
 		POSTURE_BREAK = sound("posture_break");
 		NIGHTFALL_SPAWN = sound("nightfall_spawn");
 		MOONLIGHT_BIG = sound("moonlight_big");
+		MOONLIGHT_SMALL_SOUND = sound("moonlight_small");
 		SHADE_IDLE = sound("frenzied_shade_idle");
 		SHADE_HURT = sound("frenzied_shade_hurt");
 		SHADE_DEATH = sound("frenzied_shade_death");
@@ -206,6 +207,9 @@ public final class Souls {
 		MOONLIGHT = type("moonlight", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(2.0F, 1.0F).clientTrackingRange(4)
 			.updateInterval(2));
 		MOONLIGHT_WAVE = type("moonlight_wave", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 3.0F).clientTrackingRange(4)
+			.updateInterval(2));
+		// the small blade the moonlight swords loose (Powers' Soulslike arms, through SoulsShots)
+		MOONLIGHT_SMALL = type("moonlight_small", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(4)
 			.updateInterval(2));
 		RETURNING_KNIGHT = Beasts.type("returning_knight", EntityType.Builder.of(ReturningKnight::new, MobCategory.MONSTER).sized(3.0F, 8.0F).fireImmune()
 			.clientTrackingRange(10), ReturningKnight.createAttributes());

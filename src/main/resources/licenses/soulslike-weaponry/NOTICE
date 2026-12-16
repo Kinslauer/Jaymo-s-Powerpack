@@ -15,9 +15,12 @@ Code -> com.jaymospowers.soulslike:
 - items/misc/BossCompass -> MoonstoneCompass; items/misc/BloodVial -> BloodVial
 - mixin/EnderDragonEntityMixin (the dragon's purple Lord Soul) -> Soulslike
 - datagen ItemRecipes and BlockRecipes (the materials' and the moonstone tools' recipes) -> data/jaymospowers/recipe/soulslike/
+- items/sword (Bluemoon, Moonlight and Pure Moonlight swords), abilities ShootSmallMoonlight, ShootMoonlight, GivesEssence,
+  EssenceNeeded -> SoulsArms, MoonlightSword, Essence (their blades fly as Kingdoms' moonlight: SoulsMagic)
 - datagen EntityLootTablesProvider's boss and monster drops -> data/jaymoskingdoms/tags/item/boss_drops/, mob_drops/
 
 Textures (assets/jaymospowers/textures/, cut to 32 shades for items, 64 for blocks, by tools/gen_soulslike_powers.py):
 the Lord Souls, moonstone, verglas, demon hearts, demon chunk, crimson and soul ingots, silver bullet, iron skull,
 twinkling titanite, the recipe page, essences of eventide and luminescence, the arkenstone, glass and blood vials, the
-moonstone tools, the boss compass's 32 frames, and the verglas block.
+moonstone tools, the boss compass's 32 frames, and the verglas block; under textures/item/soulslike/, the moonlight
+swords' skins (their Blockbench models are in models/item/).

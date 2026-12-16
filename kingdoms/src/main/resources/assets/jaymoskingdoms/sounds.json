@@ -8737,5 +8737,11 @@
 				"volume": 0.5
 			}
 		]
+	},
+	"moonlight_small": {
+		"subtitle": "subtitles.jaymoskingdoms.moonlight_small",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonlight_small"
+		]
 	}
 }

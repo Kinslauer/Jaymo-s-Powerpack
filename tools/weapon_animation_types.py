@@ -63,6 +63,9 @@ TYPES = {
     P + "tinker_throwing_axe": HATCHET,
     # Soulslike Weaponry's moonstone axe (soulslike/Soulslike)
     P + "moonstone_axe": AXE,
+    # its moonlight swords (soulslike/SoulsArms)
+    P + "bluemoon_shortsword": SWORD, P + "lunar_shortsword": SWORD,
+    **{P + s: CLAYMORE for s in ("bluemoon_greatsword", "lunar_greatsword", "pure_moonlight_greatsword")},
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk
