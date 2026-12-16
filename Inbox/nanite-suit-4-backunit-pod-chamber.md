@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: in-review
 for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
 claimed_by: claude-cloud
-pr:
+pr: 3552
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
 blocked_reason: 
 note: Andy 2026-12-16 20:03Z: Claude builds it after PR 3
