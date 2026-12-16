@@ -1,9 +1,9 @@
 ---
 status: blocked
-for: any
+for: codex-nanite-air
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
-claimed_by: 
+claimed_by: codex-nanite-air
 pr:
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
 blocked_reason: ON HOLD: opens when nanite-suit-2-skin merges

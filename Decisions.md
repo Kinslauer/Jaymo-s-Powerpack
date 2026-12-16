@@ -1503,3 +1503,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - Split: Claude builds PR 1a/1b (legs, Octo arms); bots take PRs 2-5 from the Inbox in order, each after the last merges.
 
 - Andy, 2026-12-16: Codex takes nanite suit PR 2 (skin) after 1b merges. Claude keeps 1a and 1b.
+
+- Andy, 2026-12-16: Codex takes the next nanite suit task, PR 3 (seal and air), after #3547 merges.
