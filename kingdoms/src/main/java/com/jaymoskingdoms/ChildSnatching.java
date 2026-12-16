@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,6 +45,11 @@ import org.jspecify.annotations.Nullable;
  * town ({@link Theft#lawAt}) it's the crime above; where none does (camps, havens and towns in other worlds, places no realm
  * claims), the folk who hear or see it don't go to any law, their fighters simply turn on you ({@link AlarmBells#turnOn}),
  * and the search is made by the fighters and parents near where the child was taken.
+ * <p>
+ * Andy: "those that can fly should take to the skies to serach", every searcher who can: a gifted villager whose power
+ * flies ({@code Brawl.flyOver}) sweeps the ring {@link #SKY_HEIGHT} up, over a ring a half again as wide ({@link #SKY_REACH});
+ * a vampire (at night, its bat form ready) flies as a bat to each spot ({@link Vampires#searchFlight}). From the air they see
+ * the child from farther ({@link #SKY_SPOT_RANGE}).
  */
 final class ChildSnatching {
 	/** How far the child's cry carries to the town's people (blocks), and to everyone's ears ({@link Speech#say}). */
@@ -58,6 +64,10 @@ final class ChildSnatching {
 	/** Walk speeds: a villager's search, a folk's; the child back home (villager brain speed). */
 	static final float SEARCH_SPEED = 0.6F, HOME_SPEED = 0.5F;
 	static final double FOLK_SEARCH = 1.0;
+	/** Fliers: how high over the ground they search (blocks), how much wider their ring is, how far they see from up there. */
+	static final double SKY_HEIGHT = 12.0, SKY_REACH = 1.5, SKY_SPOT_RANGE = 32.0;
+	/** A flier hovers at its spot this long unless called on again (ticks): a little over a search beat. */
+	static final int SKY_HOLD = 30;
 	/** Home: the child is back within this of where it was taken (blocks). */
 	static final double HOME_RANGE = 10.0;
 
@@ -79,6 +89,8 @@ final class ChildSnatching {
 		boolean cried;
 		/** Searchers and when each next picks a spot. */
 		final Map<UUID, Long> next = new HashMap<>();
+		/** Fliers up in the air, and the spot each hovers over. */
+		final Map<UUID, Vec3> aloft = new HashMap<>();
 
 		Missing(UUID child, ResourceKey<Level> world, int faction, BlockPos from, long since, Component name) {
 			this.child = child;
@@ -217,7 +229,8 @@ final class ChildSnatching {
 		List<LivingEntity> searchers = searchers(level, m);
 		double share = Math.min(1.0, (now - m.since - NOTICE_TICKS) / (double)SEARCH_TICKS);
 		for (LivingEntity s : searchers) {
-			if (child != null && s.distanceTo(child) <= SPOT_RANGE && s.hasLineOfSight(child)) {
+			double sees = s instanceof Mob mob && (PowersCompat.canFly(mob) || Vampires.kind(mob) != null) && !s.onGround() ? SKY_SPOT_RANGE : SPOT_RANGE;
+			if (child != null && s.distanceTo(child) <= sees && s.hasLineOfSight(child)) {
 				return foundBy(level, f, m, s, child, carried);
 			}
 			walk(level, m, s, share, now);
@@ -259,8 +272,35 @@ final class ChildSnatching {
 	/** {@code s} walks to a fresh spot on the search's ring, which widens from {@link #RING_NEAR} to {@link #RING_FAR} as time goes. */
 	private static void walk(ServerLevel level, Missing m, LivingEntity s, double share, long now) {
 		Long next = m.next.get(s.getUUID());
+		Vec3 aloft = m.aloft.get(s.getUUID());
 		if (next != null && next > now) {
+			if (aloft != null && s instanceof Mob mob) {
+				// (still up there: keep it aloft till its next spot)
+				PowersCompat.flyOver(mob, aloft, SKY_HOLD);
+			}
 			return;
+		}
+		boolean flier = s instanceof Mob mob && PowersCompat.canFly(mob);
+		boolean bat = !flier && s instanceof PathfinderMob && Vampires.kind(s) != null;
+		if (flier || bat) {
+			double r = (RING_NEAR + (RING_FAR - RING_NEAR) * share) * SKY_REACH * (0.7 + 0.3 * level.getRandom().nextDouble());
+			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
+			int x = m.from.getX() + (int)Math.floor(Math.cos(angle) * r), z = m.from.getZ() + (int)Math.floor(Math.sin(angle) * r);
+			if (level.hasChunkAt(new BlockPos(x, m.from.getY(), z))) {
+				BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, m.from.getY(), z));
+				Vec3 spot = Vec3.atBottomCenterOf(ground);
+				boolean up = flier ? PowersCompat.flyOver((Mob)s, spot.add(0.0, SKY_HEIGHT, 0.0), SKY_HOLD)
+					: Vampires.searchFlight(level, (PathfinderMob)s, spot);
+				if (up) {
+					m.next.put(s.getUUID(), now + SPOT_EVERY + level.getRandom().nextInt(40));
+					if (flier) {
+						m.aloft.put(s.getUUID(), spot.add(0.0, SKY_HEIGHT, 0.0));
+					}
+					return;
+				}
+			}
+			// (can't go up just now: searches on foot)
+			m.aloft.remove(s.getUUID());
 		}
 		m.next.put(s.getUUID(), now + SPOT_EVERY + level.getRandom().nextInt(40));
 		double r = RING_NEAR + (RING_FAR - RING_NEAR) * share * (0.7 + 0.3 * level.getRandom().nextDouble());
