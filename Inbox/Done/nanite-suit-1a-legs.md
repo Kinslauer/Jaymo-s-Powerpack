@@ -1,5 +1,5 @@
 ---
-status: claimed
+status: done
 for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
@@ -16,3 +16,6 @@ blocked_reason:
 ## Scope
 The rows for this PR are in `Live/Picklists/NaniteSuit-Plan.md` under "PR 1a: four back legs (nanite)". Build every row there as written
 (no silent cuts); each is Andy's saved answer. Read that file's "Standing rules for every PR here" first.
+
+## Notes
+- 2026-12-16 13:27 PR #3540 is merged into master; moved to Inbox/Done.
