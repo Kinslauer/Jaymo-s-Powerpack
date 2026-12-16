@@ -23,6 +23,9 @@ import net.minecraft.network.chat.Component;
  * brings the wheel back (the second press held opens it, as holding ] does otherwise). So a Sneak tap waits
  * {@link #DOUBLE_TAP} ticks to be sure it isn't the first of two, and Sneak is kept down for it if it was let go meanwhile;
  * Sneak and ] held past that is the move's Sneak hold. Anything else picked last, ] is as it was.
+ *
+ * <p>(Andy, 2026-12-16) While a prompt names ] for a wheel option ({@link WheelPrompts}, the Takedowns window), any press
+ * goes straight there instead, ahead of the wheel, the last pick and a picked ability.
  */
 final class MeditateClient {
 	private static KeyMapping key;
@@ -73,6 +76,10 @@ final class MeditateClient {
 
 	/** A press of ]: with an ability picked it works the ability ({@link #drive}); else held a moment it opens the wheel. */
 	private static void press(Minecraft minecraft) {
+		if (phase == IDLE && WheelPrompts.press(minecraft)) {
+			// (Andy, 2026-12-16) a prompt names ] for a wheel option: straight there, the wheel's pick untouched
+			return;
+		}
 		if (phase == SNEAK_GAP) {
 			// (Sneak + double ]) the wheel back, held open by this press: let go to pick, as holding ] does
 			phase = IDLE;
