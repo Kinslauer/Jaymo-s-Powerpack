@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 05:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 05:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3525 meat hooks and job blocks in every kind of village (Kingdoms, 2026-12-16)
 - [ ] #3522 stone and wooden tools are always Tinkers tools (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3521 game starts again - weapon catalogue no longer crashes a world on join (Kingdoms, 2026-12-16)
 - [ ] #3514 Offered swings are learnt again (Powers, Kingdoms, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3433 the Within: learning moves by seeing and stopping them (Powers, Kingdoms, Kitchen, 2026-12-14)
 - [ ] #3432 the Within: move data and on-hit effects for string blows (Powers, 2026-12-14)
 - [ ] #3431 stance abilities on guard + attack (Powers, 2026-12-14)
-- [ ] #3430 the Killing Cleave - a heavy that executes what it kills (Powers, Kingdoms, 2026-12-14)
-- …and 1449 older ones.
+- …and 1450 older ones.
 
 ## Health
 
