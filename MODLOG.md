@@ -16009,3 +16009,8 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Dropped with Combo Clash: its shoulder camera (Shoulder Surfing covers it) and its little body jiggle on the struck (our flinch and twitch show instead).
 - Gone: `compat/ComboClashCompat`, `client/compat/ComboClashClient`, both comboclash mixin configs (10 mixins), the jar from `build.gradle`. Callers renamed to `combat.Fighting` / `client.combat.FightingClient`.
 - Built; not played.
+
+## 0.35.27 (2026-12-16): Tock speaks aloud, and answers the back legs (#3546)
+
+- **Tock speaks aloud**: the Mad Tinkerer's nanite AI now says its lines in its own voice (a British text-to-speech voice, set apart from the Rig's Mind), heard only by its host, as the Rig's Mind does. 29 lines are voiced: warnings, energy, hints, the cushion catch, teaching, chat answers, levels, meeting a Mind, bench remarks and its waking line. Lines with a number in them (the energy report) stay text with the chime. Tock and a Mind in the same wearer never talk over each other.
+- **Tock and the back legs**: say "all out" to Tock and it answers "All legs loose. Stay behind them."; "stand down" gets "Standing down. They're sulking." The first time the legs strike beside you with Tock awake, it tells you once: "I'll point the legs. You keep swinging."
