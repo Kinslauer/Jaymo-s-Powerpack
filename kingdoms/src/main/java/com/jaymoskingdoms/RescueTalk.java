@@ -236,6 +236,10 @@ public final class RescueTalk {
 		public TalkThreads.@Nullable Step step(TalkThreads.Thread t, ServerPlayer player) {
 			LivingEntity who = t.who;
 			String tone = tone(who);
+			if (t.step.startsWith(TroubleTalk.PREFIX)) {
+				// (Andy's pick t5) the town's trouble, and something to do about it
+				return TroubleTalk.step(t, player, x -> line("bye." + tone, x, player));
+			}
 			Component gift = giftName(gifts(t));
 			return switch (t.step) {
 				case "start" -> {
@@ -447,17 +451,36 @@ public final class RescueTalk {
 		} else {
 			words = townPointer(t, player);
 		}
-		return TalkThreads.Step.of(words,
-			TalkThreads.Answer.of(KEY + "a.will_look", x -> {
+		List<TalkThreads.Answer> answers = new ArrayList<>();
+		if (jobless && troubled(t)) {
+			// (Andy's pick t5) they can give you something to do about the town's trouble there and then
+			answers.add(TalkThreads.Answer.of(KEY + "a.what_needs", x -> {
+				remember(x, player);
+				if (!TroubleTalk.begin(x, player)) {
+					x.end(line("bye." + tone, x, player));
+				}
+			}));
+		}
+		answers.add(TalkThreads.Answer.of(KEY + "a.will_look", x -> {
 				Bearings.move(x.who, player, 1, 0, 1);
 				remember(x, player);
 				x.end(line("bye." + tone, x, player));
-			}),
-			TalkThreads.Answer.of(KEY + "a.mind_yourself", x -> {
+			}));
+		answers.add(TalkThreads.Answer.of(KEY + "a.mind_yourself", x -> {
 				Bearings.move(x.who, player, 0, 0, 1);
 				remember(x, player);
 				x.end(line("bye." + tone, x, player));
 			}));
+		return TalkThreads.Step.of(words, answers.toArray(TalkThreads.Answer[]::new));
+	}
+
+	/** The town where they stand has a trouble, and no festival to talk of first (the pointer's line is about the trouble). */
+	private static boolean troubled(TalkThreads.Thread t) {
+		if (!(t.who.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Faction f = Factions.at(level.getServer(), level, t.who.blockPosition());
+		return f != null && !Festivals.keeping(level, f) && !TownTroubles.of(level.getServer(), f.id()).isEmpty();
 	}
 
 	/** (r9) Something real going on in the town where they stand: its festival today, its worst trouble, else its board and tavern. */
@@ -471,7 +494,9 @@ public final class RescueTalk {
 				}
 				List<String> troubles = TownTroubles.of(level.getServer(), f.id());
 				if (!troubles.isEmpty()) {
-					return Component.translatable(KEY + "town.trouble." + troubles.getFirst(), name, f.name());
+					String[] sides = TownTroubles.parties(level.getServer(), f.id(), troubles.getFirst());
+					return Component.translatable(KEY + "town.trouble." + troubles.getFirst(), name, f.name(), sides.length > 0 ? sides[0] : "",
+						sides.length > 1 ? sides[1] : "");
 				}
 				return Component.translatable(KEY + "town.board." + t.who.getRandom().nextInt(LINES), name, f.name());
 			}

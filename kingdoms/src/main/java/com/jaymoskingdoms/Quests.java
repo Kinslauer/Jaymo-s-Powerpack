@@ -391,6 +391,18 @@ public final class Quests {
 		return false;
 	}
 
+	/** {@code giver}'s offer just now is one with {@code template} (or, for a grudge, one of its stories: {@code grudge.beat}). */
+	static boolean offers(LivingEntity giver, String template) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() && offer.quest().filter(q -> q.template().equals(template) || q.template().startsWith(template + ".")).isPresent();
+	}
+
+	/** {@code giver}'s quest on offer just now, if any. */
+	static @Nullable Quest offer(LivingEntity giver) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() ? offer.quest().orElse(null) : null;
+	}
+
 	/** (0.7.21) {@code giver} has a quest on offer just now. */
 	static boolean offering(LivingEntity giver) {
 		Offer offer = giver.getAttached(OFFER);
@@ -1083,6 +1095,8 @@ public final class Quests {
 				sync(owner, true);
 			}
 		}
+		// (Andy's pick t3) a war's rearguard officer outside a sacked town
+		WarRearguard.died(level, entity, source);
 		// a camp's chief or warlord: done for everyone after them who's near
 		int camp = campOf(entity);
 		if (camp >= 0) {
@@ -1330,6 +1344,10 @@ public final class Quests {
 			// (0.7.439) one of a purist party raiding a haven
 			return BorderClashes.puristRaider(entity);
 		}
+		if (target.startsWith("*rearguard:")) {
+			// (Andy's pick t3) one of a war's rearguard outside a sacked town
+			return WarRearguard.of(entity, target.substring("*rearguard:".length()));
+		}
 		if (target.equals("*hornkin")) {
 			// (0.7.530) any of a Hornkin raid party: warriors, hurlers and brutes
 			Identifier key = EntityType.getKey(entity.getType());
@@ -1564,6 +1582,9 @@ public final class Quests {
 
 	private static Component foes(String target) {
 		String path = target.startsWith("*") ? target.substring(1) : target.substring(target.indexOf(':') + 1);
+		if (path.startsWith("rearguard:")) {
+			return Component.translatable("quest.jaymoskingdoms.foes.rearguard");
+		}
 		return Component.translatable("quest.jaymoskingdoms.foes." + path);
 	}
 
@@ -1666,7 +1687,7 @@ public final class Quests {
 			case Quest.CHAMPION -> Component.translatable("quest.jaymoskingdoms.objective.champion", Component.translatable("foe.jaymoskingdoms." + o.otherName()),
 				ruin(o.target()), x(q), z(q));
 			case Quest.CHIEF -> Component.translatable(o.target().startsWith(NETHER_FORT) ? "quest.jaymoskingdoms.objective.nether_warlord"
-				: "quest.jaymoskingdoms.objective.chief", o.place(), x(q), z(q));
+				: o.target().startsWith("rearguard:") ? "quest.jaymoskingdoms.objective.officer" : "quest.jaymoskingdoms.objective.chief", o.place(), x(q), z(q));
 			case Quest.REGICIDE -> Component.translatable(Rulers.her("quest.jaymoskingdoms.objective.regicide", ruled(q)), o.place(), x(q), z(q));
 			case Quest.WARBAND -> Component.translatable("quest.jaymoskingdoms.objective.warband", realmName(level, q.giver().faction()), o.place());
 			case Quest.BREAK_IN -> Component.translatable("quest.jaymoskingdoms.objective.break_in", q.giver().name());

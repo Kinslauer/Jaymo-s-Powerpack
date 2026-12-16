@@ -170,6 +170,22 @@ public final class QuestNet {
 		}
 	}
 
+	/** Server → player: {@code who}'s quest mark glows for this player for {@code ticks} (they were sent to them in talk, {@link TroubleTalk}). */
+	public record Point(java.util.UUID who, int ticks) implements CustomPacketPayload {
+		public static final Type<Point> TYPE = new Type<>(JaymosKingdoms.id("quests_point"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Point> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				net.minecraft.core.UUIDUtil.STREAM_CODEC.encode(buf, p.who);
+				buf.writeVarInt(p.ticks);
+			},
+			buf -> new Point(net.minecraft.core.UUIDUtil.STREAM_CODEC.decode(buf), buf.readVarInt()));
+
+		@Override
+		public Type<Point> type() {
+			return TYPE;
+		}
+	}
+
 	private QuestNet() {
 	}
 
@@ -177,6 +193,7 @@ public final class QuestNet {
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Log.TYPE, Log.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Point.TYPE, Point.CODEC);
 	}
 
 	private static void components(RegistryFriendlyByteBuf buf, List<Component> list) {

@@ -1,0 +1,7 @@
+# Town troubles give their quests in talk, a war's rearguard, and bad blood between households
+
+- When someone tells you about trouble in their town and you offer to help, they now give you something to do right there. The fighting job comes first (hunt the raiders, go after their chief, bring back someone who was carried off). "Something else?" shows up to three more.
+- If someone else in town is already asking for that job, they send you to that person and tell you which way to go. That person's gold mark glows for you for a minute, and you can see it through walls.
+- A town sacked in a war now has fighting jobs too. The enemy left a rearguard of soldiers on a rise outside town, toward their home realm, with an officer leading them. One quest is to kill so many of the soldiers, and another is to kill the officer. They're only there while someone has one of those quests, and they come at you once you get close.
+- Two households in a town can now fall out with each other. When the heads of two families can't stand each other, the rest of each family sours on the other side too. The town's asks are a cake to share, which gets them to sit down and make peace, or a hiding for the other head, asked by one of the heads.
+- Feud lines now name the rival town rather than "two families". A rescued traveller who points you to the town's trouble can also hand you its jobs ("Is there something I could do about it?").

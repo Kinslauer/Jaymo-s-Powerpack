@@ -317,28 +317,37 @@ public final class LifeTalks {
 		}
 		String kind = troubles.getFirst();
 		String tone = tone(t);
+		if (t.step.startsWith(TroubleTalk.PREFIX)) {
+			// (Andy's pick t1) what needs doing, and it's yours
+			return TroubleTalk.step(t, player, x -> line(x, player, "trouble.hope." + tone));
+		}
+		// (the trouble's sides: the rival town of a feud or a war, or bad blood's two households)
+		String[] sides = TownTroubles.parties(level.getServer(), f.id(), kind);
+		String one = sides.length > 0 ? sides[0] : "", two = sides.length > 1 ? sides[1] : "";
 		return switch (t.step) {
-			case "start" -> TalkThreads.Step.of(line(t, player, "trouble." + kind, f.name()),
-				answer("trouble.help", x -> {
-					Bearings.move(x.who, player, 1, 1, 1);
-					x.end(line(x, player, "trouble.help." + tone, f.name()));
-				}),
+			case "start" -> TalkThreads.Step.of(line(t, player, "trouble." + kind, f.name(), one, two),
+				answer("trouble.help", x -> help(x, player, f, tone)),
 				answer("trouble.how", x -> x.go("how")),
 				answer("trouble.not_mine", x -> {
 					Bearings.move(x.who, player, -1, 0, -1);
 					x.end(line(x, player, "trouble.not_mine." + tone));
 				}));
-			case "how" -> TalkThreads.Step.of(line(t, player, "trouble.how." + kind),
-				answer("trouble.help", x -> {
-					Bearings.move(x.who, player, 1, 1, 1);
-					x.end(line(x, player, "trouble.help." + tone, f.name()));
-				}),
+			case "how" -> TalkThreads.Step.of(line(t, player, "trouble.how." + kind, f.name(), one, two),
+				answer("trouble.help", x -> help(x, player, f, tone)),
 				answer("trouble.hope", x -> {
 					Bearings.move(x.who, player, 0, 0, 1);
 					x.end(line(x, player, "trouble.hope." + tone));
 				}));
 			default -> null;
 		};
+	}
+
+	/** You'll help: they've something for you to do about it ({@link TroubleTalk}), or, if there's nothing to give, thanks. */
+	private static void help(TalkThreads.Thread t, ServerPlayer player, Faction f, String tone) {
+		Bearings.move(t.who, player, 1, 1, 1);
+		if (!TroubleTalk.begin(t, player)) {
+			t.end(line(t, player, "trouble.help." + tone, f.name()));
+		}
 	}
 
 	// ---- festival -----------------------------------------------------------------------------------------------------
