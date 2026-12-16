@@ -16035,3 +16035,7 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
   - **Your shadow** (r2): the Within's grey shadow of you now has your power: now and then it links one of your power's moves off a blow, and at a place where your string has an ability it throws your power's move there (the gifted folk's version of it, by name where they have one), else its swing.
 - Limits: abilities that are their own keys (C, X keys, the Rig's and suit's actives, holds) are gated but can't be set in a place. Hold abilities count as gone at the press. Fist strings' moves set in a weapon's string throw the weapon's blow (they need bare hands). A cost an ability pays on a later tick isn't cut by a quarter. Only powers whose folk can be gifted (Wind, Cryo, Smoke, Gravity, Web, Darktide, Resonance, Arsenal, Z Fighter) give the shadow their moves.
 - Built; not played.
+
+## 0.35.30 (2026-12-16): Tock's combat voice (#3548)
+
+- **Tock sounds different in a fight**: while you're in combat mode, Tock speaks in a layered, lower voice: its own voice blended in under a copy a little higher and two lower ones, each wobbling at its own rate, with a slow sweep across the lot. Every line has two takes that wobble differently, so it doesn't sound quite the same twice. Out of combat mode it speaks as before.
