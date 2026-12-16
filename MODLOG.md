@@ -15748,3 +15748,8 @@ Built; not played.
 - Powers' armour sets sorted into Kitchen's armour kinds (`data/jaymoskitchen/tags/item/armour_kind`, from tools/gen_armour_kinds.py): star metals, bog iron, the rig and Aether sets are plate, the plate carrier plates in cloth, copper chainmail, mailed leather and hunter's mail mail, studded and hide sets leather, beast pelt fur, ichorcloth cloth.
 - The first-time "steel drinks your warmth" line is a tip card (hint_keys.txt).
 - Built; not played.
+
+## 0.35.3 (2026-12-16): NPC flails whirl and slam (#3513)
+
+- Andy's pick w11 (2026-12-16): Kingdoms' fighters now swing Balkon's flail. `armory/NpcFlail` (synced attachment `jaymospowers:npc_flail`, set by Kingdoms) tells everyone near of the blow; `LashRenderer` draws the chain and spiked ball whirling over the fighter's raised hand through the wind-up, then coming down on its foe and lying there a moment. Mid-blow the flail in the NPC's hand is drawn as the bare handle (`WeaponModFlailHandMixin`), as a player's is.
+- Built; not played.
