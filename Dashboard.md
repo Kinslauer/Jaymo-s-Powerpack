@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 18:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 18:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3561 Screen motion - windows that move on slide and flash (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3560 Orc camps, goblin villages, barbarian camps and pirate coves in world gen (Kingdoms, 2026-12-16)
 - [ ] #3559 grab any villager, children carried off over the shoulder, sit pose names (Powers, Kingdoms, 2026-12-16)
 - [ ] #3558 understated hit-line cue round the lock mark (Powers, Kitchen, 2026-12-16)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3489 held long and hanging guard (Vanilla+) (Kitchen, 2026-12-15)
 - [ ] #3488 held long and hanging guard (Powers, 2026-12-15)
 - [ ] #3487 Within editor - moving figures, loop arrows, short text (Powers, 2026-12-15)
-- [ ] #3486 revives never feed a person raw meat (Powers, Kingdoms, 2026-12-15)
-- …and 1487 older ones.
+- …and 1488 older ones.
 
 ## Health
 
