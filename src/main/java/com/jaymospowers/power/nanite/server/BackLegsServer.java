@@ -241,7 +241,8 @@ public final class BackLegsServer {
 		LEGS.keySet().retainAll(online);
 	}
 
-	private static void tickPlayer(final ServerPlayer player) {
+	/** One tick of {@code player}'s legs (the server runs it for everyone online; the game tests call it directly). */
+	public static void tickPlayer(final ServerPlayer player) {
 		final NanoState state = NanoAttachments.get(player);
 		final long now = player.level().getGameTime();
 		final Legs legs = legs(player);
@@ -755,6 +756,9 @@ public final class BackLegsServer {
 	// ---------------------------------------------------------------- shown and heard
 
 	private static void fx(final ServerPlayer player, final int kind, final int leg, final int target) {
+		if (player.connection == null) {
+			return; // (not joined yet: nobody to show)
+		}
 		final NanoPayloads.LegFx fx = new NanoPayloads.LegFx(player.getId(), kind, leg, target);
 		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
 			if (ServerPlayNetworking.canSend(watcher, NanoPayloads.LegFx.TYPE)) {

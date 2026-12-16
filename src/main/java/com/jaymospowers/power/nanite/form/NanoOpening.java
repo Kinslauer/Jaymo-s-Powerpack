@@ -133,7 +133,9 @@ public final class NanoOpening {
 		player.setAttached(OPENED, opened | bit);
 		final NanoState state = NanoAttachments.get(player);
 		com.jaymospowers.power.nanite.server.NanoServer.setForm(player, state.withFeatures(state.features() | bit));
-		com.jaymospowers.power.nanite.tock.TockMind.opened(player, bit);
+		if (player.connection != null) {
+			com.jaymospowers.power.nanite.tock.TockMind.opened(player, bit); // (not joined yet: nobody to tell)
+		}
 		return true;
 	}
 

@@ -389,11 +389,13 @@ public final class NaniteTests {
 
 	// ---------------------------------------------------------------- the four back legs (nanite suit picks, 2026-12-16)
 
-	/** A host on two legs in the legs form, joined (a crisis tells the player's game), every power but the legs a crisis opens. */
+	/**
+	 * A host on two legs in the legs form, every power but the legs a crisis opens. In survival, so not joined (the game's
+	 * joined mock player is always in creative, where every power is open and nothing costs).
+	 */
 	private static ServerPlayer legsHost(final GameTestHelper helper) {
 		floor(helper);
-		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
+		final ServerPlayer player = survivor(helper);
 		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
 		NanoAttachments.set(player, NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true)));
 		player.setAttached(NanoOpening.OPENED, NanoFeatures.ALL & ~NanoOpening.CRISIS);
@@ -467,12 +469,13 @@ public final class NaniteTests {
 		NanoAttachments.setEnergy(player, EnergyRules.MAX);
 		BackLegsServer.scatter(player);
 		check(helper, BackLegs.scattered(player) && !BackLegs.out(player), "burst apart, they're not out");
-		// (the cubes are back almost at once here, so the test needn't wait the twenty seconds)
+		// (the cubes are back almost at once here, so the test needn't wait the twenty seconds; the player isn't online, so
+		// its legs are ticked here)
 		player.setAttached(BackLegs.SCATTERED, player.level().getGameTime() + 1L);
-		helper.runAfterDelay(25, () -> {
+		helper.succeedWhen(() -> {
+			BackLegsServer.tickPlayer(player);
 			check(helper, !BackLegs.scattered(player), "they crawled back");
 			check(helper, NanoAttachments.energy(player) <= EnergyRules.MAX - BackLegs.RETURN_COST + 1.0E-3F, "pouring them back in cost energy");
-			helper.succeed();
 		});
 	}
 
