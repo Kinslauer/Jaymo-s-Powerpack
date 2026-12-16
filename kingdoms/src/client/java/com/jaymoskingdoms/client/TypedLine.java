@@ -30,6 +30,9 @@ import org.jspecify.annotations.Nullable;
  * their own voice goes with them ({@link #voice}, {@code Voices#murmur}), a syllable every {@link #MURMUR_EVERY} letters,
  * and stops the moment a click puts the rest out. The typing waits a moment on a "..." ({@link #ELLIPSIS_PAUSE}), the box
  * jolts on a "!" ({@link #JOLT_TICKS}), and words marked to shake or sway move ({@link TalkMarks}).
+ *
+ * <p>A new line's box rises a few pixels into place as its words fade in (Andy, 2026-12-16: "any screen that progresses
+ * should animate"), so the next line reads as new even where it looks like the last one ({@code ScreenMotion}).
  */
 public final class TypedLine {
 	/** How fast the words come out (letters a tick). */
@@ -54,6 +57,8 @@ public final class TypedLine {
 	private int[] chars = new int[0];
 	private @Nullable Holder<SoundEvent> murmur;
 	private int murmured, pause, jolt;
+	/** A new line rising into place. */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide rise = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
 
 	/** A new line, wrapped to {@code wrap}: it types out from its first letter and waits for its click. */
 	public void set(Component text, Font font, int wrap) {
@@ -80,6 +85,7 @@ public final class TypedLine {
 		this.murmured = -MURMUR_EVERY;
 		this.pause = 0;
 		this.jolt = 0;
+		this.rise.rise();
 	}
 
 	/**
@@ -212,6 +218,13 @@ public final class TypedLine {
 	 */
 	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
 		int shown, boolean prompt, int x0, int y1) {
+		draw(g, font, name, nameColor, rows, shown, prompt, x0, y1, 1.0F);
+	}
+
+	/** The same, its words and name faded to {@code fade} (0 to 1) as a new line comes in. */
+	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
+		int shown, boolean prompt, int x0, int y1, float fade) {
+		int ink = com.jaymoskingdoms.client.ui.ScreenMotion.fade(TalkLook.TEXT, fade);
 		int rowHeight = font.lineHeight + 1;
 		Component hint = Component.translatable(PROMPT);
 		int textWidth = 0;
@@ -229,7 +242,7 @@ public final class TypedLine {
 		TalkLook.box(g, x0, y0, x1, y1);
 		int y = y0 + PAD;
 		if (name != null) {
-			TalkLook.text(g, font, name.getVisualOrderText(), x0 + PAD, y, nameColor);
+			TalkLook.text(g, font, name.getVisualOrderText(), x0 + PAD, y, com.jaymoskingdoms.client.ui.ScreenMotion.fade(nameColor, fade));
 			y += rowHeight + 2;
 		}
 		int left = shown;
@@ -245,9 +258,9 @@ public final class TypedLine {
 				return row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
 			};
 			if (TalkMarks.moves(row)) {
-				drawMoving(g, font, part, x0 + PAD, y);
+				drawMoving(g, font, part, x0 + PAD, y, ink);
 			} else {
-				TalkLook.text(g, font, part, x0 + PAD, y, TalkLook.TEXT);
+				TalkLook.text(g, font, part, x0 + PAD, y, ink);
 			}
 			left -= length;
 			y += rowHeight;
@@ -262,13 +275,13 @@ public final class TypedLine {
 	}
 
 	/** A row with letters marked to shake or sway, drawn a letter at a time, each where its mark puts it. */
-	private static void drawMoving(GuiGraphicsExtractor g, Font font, FormattedCharSequence row, int x, int y) {
+	private static void drawMoving(GuiGraphicsExtractor g, Font font, FormattedCharSequence row, int x, int y, int ink) {
 		long millis = net.minecraft.util.Util.getMillis();
 		int[] at = {x, 0};
 		row.accept((index, style, codePoint) -> {
 			FormattedCharSequence one = FormattedCharSequence.codepoint(codePoint, style);
 			int[] off = TalkMarks.offset(style.getInsertion(), at[1]++, millis);
-			TalkLook.text(g, font, one, at[0] + off[0], y + off[1], TalkLook.TEXT);
+			TalkLook.text(g, font, one, at[0] + off[0], y + off[1], ink);
 			at[0] += font.width(one);
 			return true;
 		});
@@ -281,6 +294,7 @@ public final class TypedLine {
 		}
 		// (a shout jolts the box a moment)
 		int dx = this.jolt > 0 ? (this.jolt % 2 == 0 ? 2 : -2) : 0, dy = this.jolt > 0 ? (this.jolt % 2 == 0 ? -1 : 1) : 0;
-		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0 + dx, y1 + dy);
+		// (a new line rises into place, its words fading in)
+		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0 + dx, y1 + dy + this.rise.dy(), this.rise.done());
 	}
 }

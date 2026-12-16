@@ -179,6 +179,14 @@ final class LifeStoryScreen extends Screen {
 	private int scroll, contentH, viewH;
 	/** The page last drawn, so a page shown anew starts scrolled to its top. */
 	private @Nullable Step shownStep;
+	/** Where in the story the page last drawn was, so the next one slides in from its side. */
+	private int shownIndex = -1;
+	/**
+	 * A new page of the story slides in (Andy, 2026-12-16: "any screen that progresses should animate"): Next from the
+	 * right, Back from the left. The framed pages and the carousels slide their own insides ({@link #slidAt}); the
+	 * full-screen list and gender pages slide whole with this.
+	 */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide stepSlide = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
 	/** (0.7.275) Whether "On second thought..." is asking if they'd skip the story. */
 	private boolean asking;
 	/** The ask's leave-it-all-to-fate and wear-a-kept-face buttons, and the kept-face ask's two ({@link Doppelgangers}). */
@@ -1987,10 +1995,19 @@ final class LifeStoryScreen extends Screen {
 		Step s = step();
 		// Andy: "every new window should start you at the top of the scrolling list": a page shown anew starts at its top
 		if (!s.equals(this.shownStep)) {
+			int dir = this.shownStep == null || this.shownIndex < 0 ? 0 : Integer.signum(draft.step - this.shownIndex);
 			this.shownStep = s;
 			this.scroll = 0;
 			this.picker.toTop();
+			if (dir != 0) {
+				if (pickerPage(s) && !answerCarousel(s)) {
+					this.stepSlide.go(dir);
+				} else {
+					slide(dir);
+				}
+			}
 		}
+		this.shownIndex = draft.step;
 		if (this.cards != (s.summary() && draft.explicit)) {
 			rebuildWidgets();
 		}
@@ -2000,7 +2017,9 @@ final class LifeStoryScreen extends Screen {
 		boolean wheel = carousel(s), picking = pickerPage(s);
 		if (picking) {
 			placePicker();
+			this.stepSlide.begin(graphics, 0, 0, this.width, this.height);
 			pickerPage(graphics, s, mouseX, mouseY);
+			this.stepSlide.end(graphics);
 		} else {
 			Ui.panelFramed(graphics, x, y, w, h, ACCENT);
 			if (wheel) {
@@ -2164,6 +2183,9 @@ final class LifeStoryScreen extends Screen {
 		int viewTop = y + HEADER, viewBottom = y + h - FOOTER;
 		this.viewH = viewBottom - viewTop;
 		graphics.enableScissor(px + 1, viewTop, px + pw - 1, viewBottom);
+		// a page shown anew slides in under its heading
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(slideOff(), 0);
 		if (s.sparks) {
 			sparksPage(graphics, mouseX, mouseY);
 		} else if (!s.summary()) {
@@ -2174,6 +2196,7 @@ final class LifeStoryScreen extends Screen {
 		} else {
 			summary(graphics, mouseX, mouseY);
 		}
+		graphics.pose().popMatrix();
 		graphics.disableScissor();
 		Ui.scrollbar(graphics, px + pw - 4, viewTop, this.viewH, this.viewH, this.contentH, this.scroll);
 
@@ -2279,6 +2302,18 @@ final class LifeStoryScreen extends Screen {
 		return roadView(this.showLocked);
 	}
 
+	/** Starts a carousel's (or a framed page's) slide in from {@code dir}'s side, unless Screen motion is off. */
+	private void slide(int dir) {
+		this.slidAt = System.currentTimeMillis();
+		this.slideDir = com.jaymoskingdoms.client.ui.ScreenMotion.on() ? dir : 0;
+	}
+
+	/** Where a framed page's contents are in their slide now (0 when still). */
+	private int slideOff() {
+		float t = Math.min(1F, (System.currentTimeMillis() - this.slidAt) / (float)SLIDE_MS);
+		return Math.round(this.slideDir * (1F - (1F - (1F - t) * (1F - t) * (1F - t))) * SLIDE_PX);
+	}
+
 	/** (0.7.451) Over to the locked starts, or back to the open ones (the first of them shown, unless one already is). */
 	private void flipLocked() {
 		this.showLocked = !this.showLocked;
@@ -2287,8 +2322,7 @@ final class LifeStoryScreen extends Screen {
 		if (!view.contains(draft.answers[ri])) {
 			draft.answers[ri] = view.isEmpty() ? -1 : view.get(0);
 		}
-		this.slidAt = System.currentTimeMillis();
-		this.slideDir = this.showLocked ? 1 : -1;
+		slide(this.showLocked ? 1 : -1);
 	}
 
 	/** (0.7.356) Turns the carousel one start back ({@code -1}) or on ({@code 1}), wrapping (through the starts in view). */
@@ -2324,8 +2358,7 @@ final class LifeStoryScreen extends Screen {
 			draft.heritage = -1;
 			draft.look = -1;
 		}
-		this.slidAt = System.currentTimeMillis();
-		this.slideDir = dir;
+		slide(dir);
 		click();
 	}
 
@@ -2547,8 +2580,7 @@ final class LifeStoryScreen extends Screen {
 	/** Shows (and so picks) answer {@code index} of {@code q}, sliding in from {@code dir}'s side. */
 	private void turnTo(Question q, int index, int dir) {
 		pickAnswer(q, index);
-		this.slidAt = System.currentTimeMillis();
-		this.slideDir = dir;
+		slide(dir);
 		click();
 	}
 

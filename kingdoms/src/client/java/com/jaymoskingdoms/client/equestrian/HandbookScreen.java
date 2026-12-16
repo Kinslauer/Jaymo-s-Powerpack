@@ -28,6 +28,8 @@ final class HandbookScreen extends Screen {
 	private static final int W = 240, H = 200, MARGIN = 10;
 	private int page = 1;
 	private Button back, next;
+	/** A turned page slides in (Andy, 2026-12-16: "any screen that progresses should animate"). */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide slide = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
 
 	HandbookScreen() {
 		super(Component.translatable("item.jaymoskingdoms.horse_handbook"));
@@ -56,7 +58,11 @@ final class HandbookScreen extends Screen {
 	}
 
 	private void turn(int by) {
+		int was = this.page;
 		this.page = Math.max(1, Math.min(PAGES, this.page + by));
+		if (this.page != was) {
+			this.slide.go(this.page - was);
+		}
 		this.back.active = this.page > 1;
 		this.next.active = this.page < PAGES;
 	}
@@ -74,6 +80,8 @@ final class HandbookScreen extends Screen {
 		graphics.text(this.font, this.title, x + MARGIN, y + 8, Ui.DIM);
 		String count = this.page + " / " + PAGES;
 		graphics.text(this.font, count, x + W - MARGIN - this.font.width(count), y + 8, Ui.HINT);
+		// the page (its title on down) slides; the frame, the book's name and the page count stay
+		this.slide.begin(graphics, x + 1, y + 18, x + W - 1, y + H - 24);
 		Ui.line(graphics, this.font, Component.translatable("handbook.jaymoskingdoms." + this.page + ".title"), x + MARGIN, y + 22, W - 2 * MARGIN,
 			Ui.GOLD);
 		Ui.rule(graphics, x + 4, x + W - 4, y + 33);
@@ -84,6 +92,7 @@ final class HandbookScreen extends Screen {
 			int lines = body.getString().isEmpty() ? 0 : this.font.split(body, W - 2 * MARGIN).size();
 			coats(graphics, COAT_PAGES[at], x + MARGIN, y + 39 + lines * Ui.LINE + (lines > 0 ? 4 : 0), W - 2 * MARGIN);
 		}
+		this.slide.end(graphics);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 

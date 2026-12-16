@@ -12,5 +12,7 @@
   "screen.jaymospowers.key_clash.keep_all": "Keep all",
   "screen.jaymospowers.key_clash.later": "Later",
   "screen.jaymospowers.key_clash.next": "Next clash",
-  "screen.jaymospowers.key_clash.skip_all": "Skip all"
+  "screen.jaymospowers.key_clash.skip_all": "Skip all",
+  "screen.jaymospowers.key_clash.count": "%s · Clash %s of %s",
+  "screen.jaymospowers.key_clash.mark_key": "The \"%s\" key"
 }

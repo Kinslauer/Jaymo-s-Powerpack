@@ -45,6 +45,7 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.combat.ClashFxClient.init();
 		com.jaymoskitchen.pw.client.fx.MagicFxClient.init();
 		com.jaymoskitchen.pw.client.ScreenShake.init();
+		com.jaymoskitchen.pw.client.ui.ScreenMotion.init();
 		com.jaymoskitchen.pw.client.combat.BlowTooltips.init();
 		com.jaymoskitchen.pw.client.HitStopClient.init();
 		com.jaymoskitchen.pw.client.combat.HitWeightClient.init();
