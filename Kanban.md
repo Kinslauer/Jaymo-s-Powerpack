@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 13:50). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 13:51). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -13,12 +13,12 @@ kanban-plugin: board
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · codex-nanite-skin · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 
 
 ## Being built
 
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · codex-nanite-skin · claimed
+- [ ] [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · codex-nanite-skin · claimed
 
 
 ## In review
