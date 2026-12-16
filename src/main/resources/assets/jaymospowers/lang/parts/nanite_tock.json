@@ -60,5 +60,10 @@
   "tock.jaymosnanites.echo.him": "Tock, the usual.",
   "tock.jaymosnanites.echo.tock": "Shield up. Decoy out. Do try not to die, sir.",
   "tock.jaymosnanites.bench.build": "\"Holding the parts. Go on.\"",
-  "tock.jaymosnanites.bench.study": "\"Your notes are slower than your hands. I'll keep up.\""
+  "tock.jaymosnanites.bench.study": "\"Your notes are slower than your hands. I'll keep up.\"",
+  "talk.jaymospowers.tinkerer.tock.offer": "\"Tock. My nanite mind, the one that does my sums and fetches my kettle. I could give you a copy, here and now: same mind, fresh swarm. Do you want it?\"",
+  "talk.jaymospowers.tinkerer.tock.take": "Take it",
+  "talk.jaymospowers.tinkerer.tock.turn_down": "Not yet",
+  "talk.jaymospowers.tinkerer.tock.declined": "\"No? Hm. Most people grab. You'd be amazed how many grab. ...I like you better for it. Leave it with me a few days.\"",
+  "talk.jaymospowers.tinkerer.tock.keeping": "\"I'm keeping it warm for you. A few days. It wants to be sure of you, and frankly so do I.\""
 }

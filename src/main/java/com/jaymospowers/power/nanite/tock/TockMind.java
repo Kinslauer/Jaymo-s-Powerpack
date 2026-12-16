@@ -147,6 +147,8 @@ public final class TockMind {
 			REMARKED.keySet().removeIf(k -> k.startsWith(mine));
 		});
 		TockTalk.init();
+		TockPilot.init();
+		TockRescue.init();
 	}
 
 	/** Whether Tock lives in {@code player}, awake. */
@@ -178,6 +180,15 @@ public final class TockMind {
 			if (!voice(player, "wake")) {
 				ping(player, 1.0F);
 			}
+		}
+	}
+
+	/** Tock wakes in {@code player} and says so (the gift that came back by itself, Andy's nanite suit pick v3): its wake line, aloud. */
+	public static void wake(final ServerPlayer player) {
+		player.setAttached(ASLEEP, false);
+		player.sendOverlayMessage(Component.translatable("message.jaymosnanites.tock.wake"));
+		if (!voice(player, "wake")) {
+			ping(player, 1.0F);
 		}
 	}
 

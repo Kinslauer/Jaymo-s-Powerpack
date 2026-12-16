@@ -244,7 +244,7 @@ public final class PowerWheel extends Screen {
 	/** A pick named {@code name}, made again by a tap of ]: as it is now (it may not work right now, and says why). */
 	private static void repeat(final String name) {
 		final LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || !NanoAttachments.get(player).absorbed()) {
+		if (player == null) {
 			return;
 		}
 		for (Tab page : tabsFor(player)) {
@@ -626,6 +626,13 @@ public final class PowerWheel extends Screen {
 	/** The wheel's pages: your powers, then the suit's enchantments, a page for each part of you that has some. */
 	static List<Tab> tabsFor(final LocalPlayer player) {
 		final List<Tab> tabs = new ArrayList<>();
+		final List<Slot> pod = podSlots(player);
+		if (!pod.isEmpty()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.pod", "Pod"), pod, null));
+		}
+		if (!NanoAttachments.get(player).absorbed()) {
+			return tabs; // (the swarm resting out of you: the pod page alone)
+		}
 		final List<Slot> powers = slotsFor(player);
 		if (!powers.isEmpty()) {
 			tabs.add(new Tab(Txt.s("wheel.tab.powers", "Powers"), powers, null));
@@ -643,6 +650,38 @@ public final class PowerWheel extends Screen {
 			}
 		}
 		return tabs;
+	}
+
+	/**
+	 * The pod page, while your swarm rests out of you (Andy's nanite suit picks a1, f9): call it from its chamber to you, send it to
+	 * the friend you're aiming at (it pours a sealed helmet and chest on them), or call it back off them.
+	 */
+	static List<Slot> podSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		if (NanoAttachments.get(player).absorbed()) {
+			return slots;
+		}
+		final int where = com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player);
+		final ItemStack pod = icon(com.jaymospowers.power.nanite.chamber.Chambers.POD);
+		switch (where) {
+			case com.jaymospowers.power.nanite.chamber.NaniteChamber.HOME -> {
+				slots.add(new Slot(Txt.s("wheel.pod_call", "Call the pod"),
+					Txt.s("wheel.pod_call.does", "Your swarm launches from its chamber in a pod, flies to you and docks on your back."), null, pod,
+					() -> act(NanoPayloads.Action.POD_CALL)));
+				slots.add(new Slot(Txt.s("wheel.pod_send", "Send it to them"),
+					Txt.s("wheel.pod_send.does", "Aim at a friend (a player, or a villager who trusts you): the pod pours a sealed helmet and chest on them that catch their falls, until you call it back."),
+					null, icon(Items.IRON_HELMET), () -> act(NanoPayloads.Action.POD_SEND)));
+			}
+			case com.jaymospowers.power.nanite.chamber.NaniteChamber.LENT -> slots.add(new Slot(Txt.s("wheel.pod_recall", "Call it back"),
+				Txt.s("wheel.pod_recall.does", "The suit pours off your friend and flies back to you."), null, pod,
+				() -> act(NanoPayloads.Action.POD_RECALL)));
+			case com.jaymospowers.power.nanite.chamber.NaniteChamber.FLYING -> slots.add(new Slot(Txt.s("wheel.pod_flying", "The pod is flying"),
+				Txt.s("wheel.pod_flying.does", "Your swarm is in the air."), Txt.s("wheel.pod_flying.why", "It's on its way"), pod, () -> {
+				}));
+			default -> {
+			}
+		}
+		return slots;
 	}
 
 	/** The suit page: each piece called on or off by itself (SuitCall), standing, moving or falling. */

@@ -433,7 +433,9 @@ public final class ActionWheelScreen extends Screen {
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
-			case NANITES -> com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed();
+			// (with your swarm resting out of you, its pod page: Andy's nanite suit pick a1)
+			case NANITES -> com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()
+				|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE;
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
 			case ARSENAL_SURFACE -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalSurface.unlocked(player);
 			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.SpiritStance", "offered",
@@ -1266,7 +1268,9 @@ public final class ActionWheelScreen extends Screen {
 				}
 			}
 			case NANITES -> {
-				if (com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed() && player instanceof net.minecraft.client.player.LocalPlayer local) {
+				if ((com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()
+					|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE)
+					&& player instanceof net.minecraft.client.player.LocalPlayer local) {
 					// (its hint names ], which opened it: the wheel's own key may be unbound)
 					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.power.nanite.PowerWheel.open(Minecraft.getInstance(), local,
 						MeditateClient.sitKey()));

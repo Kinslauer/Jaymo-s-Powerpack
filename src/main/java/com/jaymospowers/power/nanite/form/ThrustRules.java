@@ -94,6 +94,14 @@ public final class ThrustRules {
 			wish = wish.normalize();
 		}
 		final boolean limbs = limbs(NanoAttachments.get(player));
+		// (Andy's nanite suit pick a4) "take me home": Tock flies you, until a movement key takes the controls back
+		if (player.isLocalPlayer()) {
+			final Vec3 pilot = com.jaymospowers.power.nanite.tock.TockPilot.want(player,
+				input.forward() || input.backward() || input.left() || input.right() || input.jump() || input.shift(), limbs ? LIMBS_CRUISE : CRUISE);
+			if (pilot != null) {
+				return now.add(pilot.subtract(now).scale(FOLLOW));
+			}
+		}
 		final boolean boost = input.sprint() && input.forward();
 		Vec3 target = wish.scale(limbs ? (boost ? LIMBS_BOOST : LIMBS_CRUISE) : boost ? BOOST : CRUISE).add(0.0, up * (limbs ? LIMBS_CLIMB : CLIMB), 0.0);
 		if (forward == 0.0 && sideways == 0.0 && up == 0.0) {

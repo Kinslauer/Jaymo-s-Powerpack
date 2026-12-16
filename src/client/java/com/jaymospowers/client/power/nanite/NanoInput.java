@@ -290,7 +290,8 @@ public final class NanoInput {
 		}
 		gestureKeys(player, state);
 		while (WHEEL_KEY.consumeClick()) {
-			if (minecraft.gui.screen() == null && state.absorbed() && !player.isSpectator()) {
+			if (minecraft.gui.screen() == null && !player.isSpectator() && (state.absorbed()
+				|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE)) {
 				PowerWheel.open(minecraft, player);
 			}
 		}

@@ -66,8 +66,8 @@ public final class SuitSeal {
 	private static final long HAZARD_HOLD = 25L;
 
 	/**
-	 * Hook for PR 4's Nanite Chamber: returns whether {@code player} is close enough to a chamber to refill their air store.
-	 * PR 4 sets {@code SuitSeal.chamberNear = NaniteChamber::near}.
+	 * Whether {@code player} is close enough to a Nanite Chamber to refill their air store: set to
+	 * {@code NaniteChamber::near} by {@code Chambers.init}.
 	 */
 	public static Predicate<ServerPlayer> chamberNear = player -> false;
 

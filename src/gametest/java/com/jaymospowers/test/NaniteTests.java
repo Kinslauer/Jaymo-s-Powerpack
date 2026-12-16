@@ -768,4 +768,111 @@ public final class NaniteTests {
 		check(helper, !com.jaymospowers.power.nanite.server.NanitePairing.golem(snow), "a snow golem isn't a machine");
 		helper.succeed();
 	}
+
+	// ---------------------------------------------------------------- the Nanite Chamber and the pod (Andy's nanite suit picks)
+
+	/** A joined player (the chamber tells them things) with nanites in them, every power on, in their own shape. */
+	private static ServerPlayer joinedHost(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		NanoAttachments.set(player, NanoState.DEFAULT.withAbsorbed(true).withFeatures(NanoFeatures.ALL).withForm(NanoForm.HUMAN));
+		return player;
+	}
+
+	@GameTest
+	public void chamberKeepsTheSwarmThroughANewLife(final GameTestHelper helper) {
+		final ServerPlayer player = joinedHost(helper);
+		player.setAttached(NanoOpening.OPENED, NanoOpening.STARTER | NanoFeatures.BARRAGE);
+		helper.setBlock(1, 1, 1, com.jaymospowers.power.nanite.chamber.Chambers.CHAMBER_BLOCK);
+		final BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+		player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 1.5)));
+		final net.minecraft.server.level.ServerLevel level = helper.getLevel();
+		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.pourIn(player, level, pos), "the swarm pours in");
+		check(helper, !NanoAttachments.get(player).absorbed(), "it's out of them");
+		check(helper, level.getBlockState(pos).getValue(com.jaymospowers.power.nanite.chamber.NaniteChamberBlock.FULL), "the chamber shows it");
+		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) == com.jaymospowers.power.nanite.chamber.NaniteChamber.HOME,
+			"their game knows it's home");
+		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.near(player), "near() sees the chamber beside them");
+		check(helper, com.jaymospowers.power.nanite.server.SuitSeal.chamberNear.test(player), "a sealed suit's air refills here");
+		// a new life: every nanite mark on them gone
+		player.removeAttached(NanoOpening.OPENED);
+		player.removeAttached(NanoAttachments.STATE);
+		player.removeAttached(Minerals.STORE);
+		final net.minecraft.world.item.ItemStack redstone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.REDSTONE, 2);
+		com.jaymospowers.power.nanite.chamber.NaniteChamber.feed(player, level, pos, redstone);
+		final var home = com.jaymospowers.power.nanite.chamber.NaniteChamber.home(level.getServer(), player.getUUID());
+		check(helper, home != null && home.charge() == 30.0F, "redstone charges it: %s", home == null ? -1 : home.charge());
+		final float before = Minerals.START;
+		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.takeBack(player, home, Vec3.atCenterOf(pos), false), "taken back by hand");
+		check(helper, NanoAttachments.get(player).absorbed(), "in them again");
+		check(helper, (player.getAttachedOrElse(NanoOpening.OPENED, 0) & NanoFeatures.BARRAGE) != 0, "the powers it had opened came back with it");
+		check(helper, Minerals.store(player) >= before + 30.0F - 0.01F || Minerals.store(player) >= Minerals.MOST - 0.01F,
+			"the charge went into the store: %s", Minerals.store(player));
+		check(helper, !level.getBlockState(pos).getValue(com.jaymospowers.power.nanite.chamber.NaniteChamberBlock.FULL), "the chamber is empty");
+		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.home(level.getServer(), player.getUUID()) == null, "nothing left resting");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void podFliesOutOfTheChamberAndDocks(final GameTestHelper helper) {
+		final ServerPlayer player = joinedHost(helper);
+		helper.setBlock(6, 1, 6, com.jaymospowers.power.nanite.chamber.Chambers.CHAMBER_BLOCK);
+		final BlockPos pos = helper.absolutePos(new BlockPos(6, 1, 6));
+		player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+		check(helper, com.jaymospowers.power.nanite.chamber.NaniteChamber.pourIn(player, helper.getLevel(), pos), "the swarm pours in");
+		check(helper, com.jaymospowers.power.nanite.chamber.NanitePod.call(player), "the pod launches");
+		check(helper, !helper.getLevel().getBlockState(pos).getValue(com.jaymospowers.power.nanite.chamber.NaniteChamberBlock.FULL),
+			"the chamber empties as it goes");
+		helper.succeedWhen(() -> check(helper, NanoAttachments.get(player).absorbed()
+			&& com.jaymospowers.power.nanite.chamber.NaniteChamber.home(helper.getLevel().getServer(), player.getUUID()) == null, "not docked yet"));
+	}
+
+	@GameTest
+	public void lentSuitSealsAndCatchesFallsUntilCalledBack(final GameTestHelper helper) {
+		final ServerPlayer owner = joinedHost(helper);
+		final ServerPlayer friend = helper.makeMockServerPlayerInLevel();
+		friend.setGameMode(GameType.SURVIVAL);
+		final net.minecraft.world.item.ItemStack cap = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET);
+		friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, cap);
+		check(helper, com.jaymospowers.power.nanite.chamber.LentSuit.lend(friend, owner.getUUID()), "the pod's suit pours on");
+		check(helper, friend.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(com.jaymospowers.power.nanite.chamber.Chambers.LENT_HELMET)
+			&& friend.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(com.jaymospowers.power.nanite.chamber.Chambers.LENT_CHEST), "helmet and chest on");
+		final float health = friend.getHealth();
+		friend.hurtServer(helper.getLevel(), friend.damageSources().fall(), 6.0F);
+		check(helper, friend.getHealth() == health, "a fall doesn't hurt them");
+		friend.hurtServer(helper.getLevel(), friend.damageSources().drown(), 2.0F);
+		check(helper, friend.getHealth() == health, "sealed: they don't drown");
+		com.jaymospowers.power.nanite.chamber.LentSuit.strip(friend);
+		check(helper, !com.jaymospowers.power.nanite.chamber.LentSuit.wearing(friend), "called back: off them");
+		check(helper, friend.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(net.minecraft.world.item.Items.LEATHER_HELMET),
+			"what they wore is back on");
+		check(helper, friend.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty(), "the chest piece is gone");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tockSealsItsHostInWhenTheyBlackOut(final GameTestHelper helper) {
+		final ServerPlayer player = joinedHost(helper);
+		player.setAirSupply(0);
+		com.jaymospowers.power.nanite.tock.TockRescue.wentDown(player, player.damageSources().generic());
+		check(helper, !NanoAttachments.get(player).suited(), "an ordinary blow: nothing");
+		com.jaymospowers.power.nanite.tock.TockRescue.wentDown(player, player.damageSources().drown());
+		final int bits = SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD) | SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.CHEST);
+		check(helper, NanoAttachments.get(player).suited() && (NanoAttachments.suitPieces(player) & bits) == bits, "no air: helmet and chest poured on");
+		check(helper, player.getAirSupply() == player.getMaxAirSupply(), "and their air filled");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 220)
+	public void turnedDownTockComesBackByItself(final GameTestHelper helper) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		check(helper, com.jaymospowers.power.nanite.TockGift.offers(player), "the first ask is an offer");
+		com.jaymospowers.power.nanite.TockGift.decline(player);
+		check(helper, !com.jaymospowers.power.nanite.TockGift.offers(player), "it's offered once");
+		check(helper, com.jaymospowers.power.nanite.TockGift.ask(player).endsWith("keeping"), "he's keeping it for them");
+		check(helper, !NanoAttachments.get(player).absorbed(), "nothing given yet");
+		player.setAttached(com.jaymospowers.power.nanite.TockGift.DECLINED,
+			player.level().getGameTime() - com.jaymospowers.power.nanite.TockGift.RETURN_DAYS * com.jaymospowers.power.nanite.TockGift.DAY - 1);
+		helper.succeedWhen(() -> check(helper, NanoAttachments.get(player).absorbed() && com.jaymospowers.power.nanite.tock.TockMind.in(player),
+			"the gift hasn't come back yet"));
+	}
 }

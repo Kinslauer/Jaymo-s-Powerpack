@@ -350,6 +350,10 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.DART -> SuitSkin.fire(player);
+			// (Andy's nanite suit picks a1, f9) the pod: your resting swarm called to you, sent to a friend, or called back off them
+			case NanoPayloads.Action.POD_CALL -> com.jaymospowers.power.nanite.chamber.NanitePod.call(player);
+			case NanoPayloads.Action.POD_SEND -> com.jaymospowers.power.nanite.chamber.NanitePod.send(player);
+			case NanoPayloads.Action.POD_RECALL -> com.jaymospowers.power.nanite.chamber.NanitePod.recall(player);
 			case NanoPayloads.Action.UNWALL -> {
 				if (state.form() == NanoForm.WALL) {
 					takeDown(player);
