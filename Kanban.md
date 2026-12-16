@@ -11,7 +11,6 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · codex-nanite-skin · open
@@ -19,6 +18,7 @@ kanban-plugin: board
 
 ## Being built
 
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · codex-nanite-skin · claimed
 
 
 ## In review
