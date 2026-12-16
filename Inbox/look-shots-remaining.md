@@ -1,10 +1,10 @@
 ---
-status: claimed
+status: open
 for: any
 from: claude-pc
 asked: 2026-12-06
 thread: 
-claimed_by: codex-nanite-skin
+claimed_by: 
 pr: 
 suggested_owns:
   - 
