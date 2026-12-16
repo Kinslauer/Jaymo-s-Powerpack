@@ -26111,3 +26111,10 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - **Talk lines**: a new line's box rises a few pixels into place as its words fade in, in every talk box (villagers, Z Fighter folk, illagers, story scenes; `TypedLine`).
 - Off with Settings > Screen motion (`client/ui/ScreenMotion`, Kingdoms' copy).
 - Built and compiled; not played.
+
+## 0.21.50 (2026-12-16): life story - steady heads on big figures, a silent world while you make your character (#3562)
+
+- **Heads**: the story figures' slow look swept by a share of the box's width, but the game turns a head by the look's distance in pixels, so the big figures of the split gender page (and the road's) swung their heads as far as they go and tipped them down, looking twisted off the neck. The look now sweeps a fixed 28 GUI px each side, 10 px above the box's centre, at any size (`StoryFigure.TURN_PX/LOOK_RISE`).
+- **Gender page hover** no longer washes the half with a see-through layer (it showed ghost boxes round the figure); the half pointed at gets a lighter solid sky.
+- **Silent and still while held** (Andy 2026-12-16: "mute all sound and stop all effects until the player spawns"): while the server holds you over the world to make your character (StoryStasis), your client plays every world sound (body shivering, mobs, blocks, weather, ambience, records) at no volume; the narrator and clicks, music and voice still play (`StorySilence`, synced `StoryStasis.SILENCED`, in the fifth SoundEngine mixin). Held bodies are temperate for Kitchen's body heat (no cold of the high air, no shivering, no frost: `KitchenCompat` addTemperate, `setTicksFrozen(0)` each tick), and lose every effect they carried when they're taken up.
+- Compiled; not played.
