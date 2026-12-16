@@ -30,3 +30,4 @@ blocked_reason: Not for Quill's agent: hermes/scripts/lore_story.py writes the p
 - 2026-12-02 16:28 2026-12-02 4:40 PM Claude: Quill's agent run on Nemotron claimed the task but wrote nothing (its cron prompt is a PR text pass). Now hermes/scripts/lore_story.py asks Nemotron Lightning for one piece at a time and writes Lore-story/chapters/NNN.md; it stitches Lore-story.md when all 96 are done. Quill is stopped so its agent doesn't claim this again.
 - 2026-12-04 07:44 claude's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-16 02:00 2026-12-16 Claude: Quill is back on for PR text passes. This task is blocked so Quill isn't fired at it every 5 min; it needs a working model for lore_story.py (Andy's pick).
+- 2026-12-16 02:23 2026-12-16 2:25 AM Claude: new NVIDIA key works; piece 009 written; lore_story.py running in the background for the rest (log hermes/logs/lore_story.log). Task stays blocked so Quill's agent isn't fired at it.
