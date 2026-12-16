@@ -23,6 +23,7 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/nanite-suit-2-skin|nanite-suit-2-skin]] · codex-nanite-skin · #3547 · in-review
+- [ ] [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · ☁️ Cloud · #3550 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -31,7 +32,6 @@ kanban-plugin: board
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
 - [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · for any · blocked
-- [ ] [[Inbox/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]] · for any · blocked
 - [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · codex-nanite-air · blocked
 
 
