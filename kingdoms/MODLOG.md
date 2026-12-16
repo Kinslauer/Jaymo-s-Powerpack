@@ -25695,3 +25695,9 @@ Kingdoms built and both tales passed validation. No in-game test.
 - **Tactical formations & autonomous combat** (`Formations`, `FollowersScreen`): added an Auto / Manual command mode toggle to the orders screen (off at first, so a formation only does as told until you switch it on) with action-bar status feedback and a held-anchor ground ring; formations pivot to face threats, front-rank shields block ranged fire at 22 blocks, archers kite melee threats while allies hold, mounted cavalry stay coordinated in ranks, and autonomous formations form a defensive square when flanked or counter-charge outnumbered foes before reforming.
 - **Kinetic cannon wall-breach physics** (`Bombardment`, `Cannonball`, `ShipShot`): solid cannon shot now carries kinetic penetration energy based on shot kind and punches through timber and masonry walls (a ball landing on soil bores 1 to 4 blocks in, at random, then scuffs it), scattering tumbling `ThrownBlock` debris off both the entry face and out the far side in a directional exit cone.
 - Built (`kingdoms:build`) and lang-checked; not played in game.
+
+## 0.21.0 (2026-12-16): harness kinds for body heat - padding under plate, over-garments, every cloth layer warms (#3512)
+
+- Every harness piece and Kingdoms armour set sorted into Kitchen's armour kinds (`data/jaymoskitchen/tags/item/armour_kind`, written by tools/gen_armour_kinds.py), plus which pieces stop steel's bite (`stops_bite`: padding-place shirts, hoods, coifs, hose) and which shade the armour (`shades_armour`: surcoat, tabard, giornea, kaftan, monk's robe, cloak).
+- HarnessWarmth: every cloth piece is now a quarter wool shirt warm (padding, wool tunic, leather jack, riding hose, cloak, hood a half; furs a whole); plate lined with fur or quilting (fur-lined pieces, fur-lined or quilted finish) is half a wool shirt warm and doesn't bite; tells Kitchen each harness place's body part and layer (`layers`, `kindOf`).
+- Built; not played.
