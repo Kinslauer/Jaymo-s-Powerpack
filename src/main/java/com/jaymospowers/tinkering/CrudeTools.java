@@ -163,6 +163,8 @@ public final class CrudeTools {
 			});
 		}
 		ItemStack made = ToolStats.build(type, materials);
+		// a mattock, sword or javelin has no binding part: its lashing is drawn in the binder's own
+		ToolStats.lash(made, bind.id);
 		// how worn it was, its enchantments and its name come along
 		if (stack.isDamageableItem() && stack.getMaxDamage() > 0 && made.isDamageableItem()) {
 			float worn = stack.getDamageValue() / (float) stack.getMaxDamage();

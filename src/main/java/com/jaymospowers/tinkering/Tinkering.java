@@ -77,6 +77,8 @@ public final class Tinkering {
 	/** A tool's modifiers (id to level), and the xp it has earned toward its next level. */
 	public static DataComponentType<Map<String, Integer>> TOOL_MODIFIERS;
 	public static DataComponentType<Integer> TOOL_XP;
+	/** What a crude mattock, sword or javelin is lashed with (string, vine or leather; {@link ToolStats#lash}). */
+	public static DataComponentType<String> TOOL_LASHING;
 
 	public static Item PATTERN;
 	public static Block PART_BUILDER, TOOL_STATION;
@@ -163,6 +165,8 @@ public final class Tinkering {
 				.networkSynchronized(ByteBufCodecs.map(java.util.LinkedHashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)).build());
 		TOOL_XP = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("tool_xp"),
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+		TOOL_LASHING = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("tool_lashing"),
+			DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 
 		PATTERN = item("pattern", Item::new, p -> p.component(DataComponents.LORE, new ItemLore(List.of(
 			Component.translatable("tooltip.jaymospowers.tinkering.pattern").withStyle(ChatFormatting.GRAY)))));
