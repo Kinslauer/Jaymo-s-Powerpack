@@ -1,5 +1,5 @@
 ---
-status: done
+status: claimed
 task: nanite-suit-3-seal-air
 branch: codex/nanite-air
 pr:
@@ -10,4 +10,4 @@ owns: []
 # Nanite suit seal and air
 Reserved by Andy for Codex. Start the PR 3 section of [[NaniteSuit-Plan]] once #3547 merges.
 
-Released 2026-12-16 20:05Z: Andy moved PR 3 (and 4) to Claude in the nanite video thread. Codex: nothing to do here.
+Open now (2026-12-16 20:05Z, Andy: Codex finishes PR 3): #3547 merged. Claude builds PR 4 at the same time; for l2's chamber refill call its NaniteChamber (PR 4) once that merges.
