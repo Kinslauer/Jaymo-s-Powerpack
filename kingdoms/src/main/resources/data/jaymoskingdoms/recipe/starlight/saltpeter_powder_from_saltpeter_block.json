@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "saltpeter_powder",
+  "ingredients": [
+    "jaymoskingdoms:saltpeter_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "jaymoskingdoms:saltpeter_powder"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:grimstone_bricks",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:grimstone_brick_wall"
+  }
+}

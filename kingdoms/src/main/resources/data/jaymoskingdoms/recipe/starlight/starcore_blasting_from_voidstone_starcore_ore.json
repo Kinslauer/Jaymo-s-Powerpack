@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:voidstone_starcore_ore",
+  "experience": 1.0,
+  "cookingtime": 100,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:starcore"
+  }
+}

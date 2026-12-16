@@ -1,0 +1,26 @@
+{
+  "type": "jaymoskingdoms:starlight/spike",
+  "block": "jaymoskingdoms:grimstone",
+  "rare_block": "jaymoskingdoms:glowing_grimstone",
+  "rare_odds": 9,
+  "height": [
+    10,
+    32
+  ],
+  "radius": [
+    4,
+    7
+  ],
+  "minor_count": [
+    1,
+    6
+  ],
+  "minor_height": [
+    5,
+    17
+  ],
+  "minor_radius": [
+    3,
+    5
+  ]
+}

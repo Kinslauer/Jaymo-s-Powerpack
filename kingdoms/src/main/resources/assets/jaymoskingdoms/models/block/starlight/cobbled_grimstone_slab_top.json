@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/cobbled_grimstone",
+    "side": "jaymoskingdoms:block/starlight/cobbled_grimstone",
+    "top": "jaymoskingdoms:block/starlight/cobbled_grimstone"
+  }
+}

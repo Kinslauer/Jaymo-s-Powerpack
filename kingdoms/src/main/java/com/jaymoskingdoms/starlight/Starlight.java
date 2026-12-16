@@ -37,7 +37,13 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.core.Holder;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.RedStoneOreBlock;
+import net.minecraft.world.level.block.TransparentBlock;
+import net.minecraft.world.level.block.WaterloggedTransparentBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -74,6 +80,9 @@ import net.minecraft.world.level.material.PushReaction;
  * map, each at its own height.</li>
  * <li>Its woods: lunar, northland and scarlet, each with the full set of wooden blocks.</li>
  * <li>Its ground plants: grasses, bushes and flowers, many of them glowing, and the moonlight bush that bears lunar berries.</li>
+ * <li>Its stone families (grimstone, voidstone, nebulaite, eternal and haze ice) and ores (starcore, deepsilver, malarite,
+ * saltpeter, redstone, glacite), and the permafrost: the Permafrost Forest, the Permafrost Peaks and the Icy Sea, on eternal
+ * ice, with ice spikes, glacite shafts and ashen snow in their caves ({@link StarlightFeatures}).</li>
  * <li>The way in: the Starlight Portal ({@link StarlightPortalBlock}) and the Orb of Prophecy that lights it
  * ({@link OrbOfProphecyItem}).</li>
  * </ul>
@@ -106,9 +115,13 @@ public final class Starlight {
 	public static Block SCARLET_LOG, SCARLET_PLANKS, SCARLET_LEAVES, SCARLET_SAPLING;
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
 	public static Block DUSTED_GRAVEL, MOSSY_DUSTED_GRAVEL, GLOWING_MOSSY_DUSTED_GRAVEL, DUSTED_BRICKS;
+	public static Block GLOWING_GRIMSTONE, GLOWING_VOIDSTONE, NEBULAITE, ETERNAL_ICE, THIN_ETERNAL_ICE, HAZE_ICE, ASHEN_SNOW, GLACITE;
+	public static Block STARCORE_BLOCK, BLAZING_STARCORE_BLOCK, STARCORE_LIGHT;
 	public static Block STARLIGHT_PORTAL;
 	public static Block MOONLIGHT_BUSH;
 	public static Item ORB_OF_PROPHECY, BLUE_STARLIGHT_CRYSTAL_SHARD, DUSTED_SHARD, LUNAR_BERRIES;
+	/** The ores' yields: materials only (the tools and armour made of them belong to Powers). */
+	public static Item STARCORE, RAW_DEEPSILVER, DEEPSILVER_INGOT, DEEPSILVER_NUGGET, MALARITE, SALTPETER_POWDER, GLACITE_SHARD;
 	/** The falling dust's colour of twilight sand and dusted gravel (upstream's). */
 	static final int TWILIGHT_SAND_DUST = 0x907E9B, DUSTED_GRAVEL_DUST = 0x53415E;
 	/** Glowing mossy dusted gravel's light. */
@@ -119,6 +132,12 @@ public final class Starlight {
 	static final float STEW_SECONDS = 10.0F;
 	static final int BERRY_NUTRITION = 3;
 	static final float BERRY_SATURATION = 0.8F;
+	/** Light of glowing grimstone and voidstone, of starcore and its ores, and of the ice lanterns, as upstream. */
+	static final int GLOWING_STONE_LIGHT = 10, STARCORE_LIGHT_LEVEL = 10, BLAZING_LIGHT = 12, FULL_LIGHT = 15;
+	static final int STARCORE_ORE_LIGHT = 8, DEEP_STARCORE_ORE_LIGHT = 4, ICE_STARCORE_ORE_LIGHT = 3, HAZE_STARCORE_ORE_LIGHT = 2;
+	/** Nebulaite's hardness and blast resistance, and the deepsilver blocks', as upstream. */
+	static final float NEBULAITE_HARDNESS = 4.0F, NEBULAITE_BLAST = 7.0F, DEEPSILVER_HARDNESS = 5.0F, DEEPSILVER_BLAST = 3.5F;
+	static final float MALARITE_HARDNESS = 2.0F;
 	/** Outline height of the taller bushes and grasses, in pixels, as upstream. */
 	static final int BUSH_HEIGHT = 13;
 
@@ -131,6 +150,7 @@ public final class Starlight {
 	}
 
 	public static void register() {
+		StarlightFeatures.register();
 		GRIMSTONE = block("grimstone", Block::new, stone(MapColor.COLOR_GRAY, 1.5F, 6.0F), NATURE);
 		COBBLED_GRIMSTONE = block("cobbled_grimstone", Block::new, stone(MapColor.COLOR_GRAY, 2.0F, 6.0F), BUILDING);
 		VOIDSTONE = block("voidstone", Block::new, stone(MapColor.COLOR_BLACK, 3.0F, 6.0F).sound(SoundType.DEEPSLATE), NATURE);
@@ -173,6 +193,9 @@ public final class Starlight {
 			.lightLevel(state -> GLOWING_MOSS_LIGHT), NATURE);
 		DUSTED_BRICKS = stoneSet("dusted_bricks", "dusted_brick", copy(Blocks.SMOOTH_SANDSTONE, MapColor.COLOR_PURPLE));
 		DUSTED_SHARD = item("dusted_shard", Item::new, BUILDING);
+
+		stones();
+		ores();
 
 		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
 		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
@@ -250,6 +273,115 @@ public final class Starlight {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> BUILDING.forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> NATURE.forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(ORB_OF_PROPHECY));
+	}
+
+	/**
+	 * The stone families: grimstone and voidstone with their slabs, stairs and walls, bricks, polished stone, tiles (cracked
+	 * kinds too), chiseled and glowing stone; nebulaite and its bricks; and the permafrost's eternal and haze ice with their
+	 * bricks and lanterns, reinforced ice and ashen snow.
+	 */
+	private static void stones() {
+		shapes(GRIMSTONE, "grimstone");
+		shapes(COBBLED_GRIMSTONE, "cobbled_grimstone");
+		stoneSet("grimstone_bricks", "grimstone_brick", copy(Blocks.STONE_BRICKS, MapColor.COLOR_GRAY));
+		block("cracked_grimstone_bricks", Block::new, copy(Blocks.CRACKED_STONE_BRICKS, MapColor.COLOR_GRAY), BUILDING);
+		stoneSet("polished_grimstone", "polished_grimstone", copy(Blocks.STONE_BRICKS, MapColor.COLOR_GRAY));
+		stoneSet("grimstone_tiles", "grimstone_tile", copy(Blocks.STONE_BRICKS, MapColor.COLOR_GRAY));
+		block("cracked_grimstone_tiles", Block::new, copy(Blocks.CRACKED_STONE_BRICKS, MapColor.COLOR_GRAY), BUILDING);
+		stoneSet("polished_grimstone_tiles", "polished_grimstone_tile", copy(Blocks.STONE_BRICKS, MapColor.COLOR_GRAY));
+		block("chiseled_grimstone", Block::new, copy(Blocks.STONE_BRICKS, MapColor.COLOR_GRAY), BUILDING);
+		GLOWING_GRIMSTONE = block("glowing_grimstone", Block::new, copy(Blocks.STONE_BRICKS, MapColor.COLOR_GRAY)
+			.lightLevel(state -> GLOWING_STONE_LIGHT), NATURE);
+
+		shapes(VOIDSTONE, "voidstone");
+		shapes(COBBLED_VOIDSTONE, "cobbled_voidstone");
+		stoneSet("voidstone_bricks", "voidstone_brick", copy(Blocks.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK));
+		block("cracked_voidstone_bricks", Block::new, copy(Blocks.CRACKED_DEEPSLATE_BRICKS, MapColor.COLOR_BLACK), BUILDING);
+		stoneSet("polished_voidstone", "polished_voidstone", copy(Blocks.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK));
+		stoneSet("voidstone_tiles", "voidstone_tile", copy(Blocks.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK));
+		block("cracked_voidstone_tiles", Block::new, copy(Blocks.CRACKED_DEEPSLATE_BRICKS, MapColor.COLOR_BLACK), BUILDING);
+		GLOWING_VOIDSTONE = block("glowing_voidstone", Block::new, copy(Blocks.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK)
+			.lightLevel(state -> GLOWING_STONE_LIGHT), NATURE);
+
+		NEBULAITE = block("nebulaite", Block::new, copy(Blocks.DEEPSLATE, MapColor.COLOR_BLACK).strength(NEBULAITE_HARDNESS, NEBULAITE_BLAST), BUILDING);
+		stoneSet("nebulaite_bricks", "nebulaite_brick", copy(Blocks.DEEPSLATE_BRICKS, MapColor.COLOR_BLACK).strength(NEBULAITE_HARDNESS, NEBULAITE_BLAST));
+		block("chiseled_nebulaite_bricks", Block::new, copy(Blocks.CHISELED_DEEPSLATE, MapColor.COLOR_BLACK)
+			.strength(NEBULAITE_HARDNESS, NEBULAITE_BLAST), BUILDING);
+
+		ETERNAL_ICE = block("eternal_ice", Block::new, copy(Blocks.STONE, MapColor.ICE).sound(SoundType.GLASS), NATURE);
+		THIN_ETERNAL_ICE = block("thin_eternal_ice", TransparentBlock::new, copy(Blocks.PACKED_ICE, MapColor.ICE).noOcclusion(), NATURE);
+		stoneSet("eternal_ice_bricks", "eternal_ice_brick", copy(Blocks.STONE_BRICKS, MapColor.ICE).sound(SoundType.GLASS));
+		block("eternal_ice_lantern", p -> new IceLanternBlock(IceLanternBlock.ETERNAL, IceLanternBlock.ETERNAL, p),
+			copy(Blocks.LANTERN, MapColor.ICE).sound(SoundType.GLASS), BUILDING);
+		HAZE_ICE = block("haze_ice", Block::new, copy(Blocks.DEEPSLATE, MapColor.ICE).sound(SoundType.GLASS), NATURE);
+		stoneSet("haze_ice_bricks", "haze_ice_brick", copy(Blocks.DEEPSLATE_BRICKS, MapColor.ICE).sound(SoundType.GLASS));
+		block("haze_ice_lantern", p -> new IceLanternBlock(IceLanternBlock.HAZE, IceLanternBlock.HAZE_HANGING, p),
+			copy(Blocks.LANTERN, MapColor.ICE).sound(SoundType.GLASS), BUILDING);
+		block("reinforced_ice", TransparentBlock::new, copy(Blocks.GLASS, MapColor.ICE), BUILDING);
+		block("reinforced_ice_pane", IronBarsBlock::new, copy(Blocks.GLASS_PANE, MapColor.ICE), BUILDING);
+		ASHEN_SNOW = block("ashen_snow", AshenSnowBlock::new, copy(Blocks.SNOW, MapColor.COLOR_GRAY).noCollision(), NATURE);
+	}
+
+	/**
+	 * The ores, in each stone they grow in (grimstone, voidstone, eternal and haze ice; the swamp's mud ores come with the
+	 * swamp), and the blocks of what they yield: starcore (its block drinks lava like a sponge drinks water), deepsilver,
+	 * malarite, saltpeter, redstone, and glacite. (Upstream's starlit diamond is left out: the pack keeps diamond gear off.)
+	 */
+	private static void ores() {
+		STARCORE = item("starcore", Item::new, NATURE);
+		ore("grimstone_starcore_ore", Blocks.COAL_ORE, MapColor.STONE, 0, 2, STARCORE_ORE_LIGHT);
+		ore("voidstone_starcore_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.DEEPSLATE, 0, 2, DEEP_STARCORE_ORE_LIGHT);
+		ore("eternal_ice_starcore_ore", Blocks.COAL_ORE, MapColor.ICE, 0, 2, ICE_STARCORE_ORE_LIGHT);
+		ore("haze_ice_starcore_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.ICE, 0, 2, HAZE_STARCORE_ORE_LIGHT);
+		STARCORE_BLOCK = block("starcore_block", StarcoreBlock::new, copy(Blocks.DIAMOND_BLOCK, MapColor.COLOR_ORANGE)
+			.lightLevel(state -> STARCORE_LIGHT_LEVEL), BUILDING);
+		BLAZING_STARCORE_BLOCK = block("blazing_starcore_block", StarcoreBlock.Blazing::new, copy(Blocks.DIAMOND_BLOCK, MapColor.COLOR_ORANGE)
+			.lightLevel(state -> BLAZING_LIGHT), BUILDING);
+		STARCORE_LIGHT = block("starcore_light", Block::new, copy(Blocks.OCHRE_FROGLIGHT, MapColor.COLOR_ORANGE).sound(SoundType.STONE)
+			.lightLevel(state -> FULL_LIGHT), BUILDING);
+
+		RAW_DEEPSILVER = item("raw_deepsilver", Item::new, NATURE);
+		DEEPSILVER_INGOT = item("deepsilver_ingot", Item::new, NATURE);
+		DEEPSILVER_NUGGET = item("deepsilver_nugget", Item::new, NATURE);
+		ore("grimstone_deepsilver_ore", Blocks.COAL_ORE, MapColor.STONE, 0, 0, 0);
+		ore("voidstone_deepsilver_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.DEEPSLATE, 0, 0, 0);
+		ore("eternal_ice_deepsilver_ore", Blocks.COAL_ORE, MapColor.ICE, 0, 0, 0);
+		ore("haze_ice_deepsilver_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.ICE, 0, 0, 0);
+		block("raw_deepsilver_block", Block::new, copy(Blocks.RAW_IRON_BLOCK, MapColor.RAW_IRON).strength(DEEPSILVER_HARDNESS, DEEPSILVER_BLAST), BUILDING);
+		block("deepsilver_block", Block::new, copy(Blocks.IRON_BLOCK, MapColor.METAL).strength(DEEPSILVER_HARDNESS, DEEPSILVER_BLAST), BUILDING);
+		block("deepsilver_grate", WaterloggedTransparentBlock::new, copy(Blocks.IRON_BLOCK, MapColor.METAL)
+			.strength(DEEPSILVER_HARDNESS, DEEPSILVER_BLAST).noOcclusion().isSuffocating(Blocks::never), BUILDING);
+		block("deepsilver_bars", IronBarsBlock::new, copy(Blocks.IRON_BARS, MapColor.METAL).strength(DEEPSILVER_HARDNESS, DEEPSILVER_BLAST), BUILDING);
+
+		MALARITE = item("malarite", Item::new, NATURE);
+		ore("grimstone_malarite_ore", Blocks.COAL_ORE, MapColor.STONE, 0, 2, 0);
+		ore("voidstone_malarite_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.DEEPSLATE, 0, 2, 0);
+		block("malarite_block", Block::new, copy(Blocks.GOLD_BLOCK, MapColor.COLOR_PURPLE).strength(MALARITE_HARDNESS, DEEPSILVER_BLAST), BUILDING);
+
+		SALTPETER_POWDER = item("saltpeter_powder", Item::new, NATURE);
+		ore("grimstone_saltpeter_ore", Blocks.COAL_ORE, MapColor.STONE, 0, 2, 0);
+		ore("voidstone_saltpeter_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.DEEPSLATE, 0, 2, 0);
+		ore("eternal_ice_saltpeter_ore", Blocks.COAL_ORE, MapColor.ICE, 0, 2, 0);
+		ore("haze_ice_saltpeter_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.ICE, 0, 2, 0);
+		block("saltpeter_block", Block::new, copy(Blocks.COAL_BLOCK, MapColor.COLOR_YELLOW), BUILDING);
+
+		block("grimstone_redstone_ore", RedStoneOreBlock::new, copy(Blocks.REDSTONE_ORE, MapColor.STONE), NATURE);
+		block("voidstone_redstone_ore", RedStoneOreBlock::new, copy(Blocks.DEEPSLATE_REDSTONE_ORE, MapColor.DEEPSLATE), NATURE);
+		ore("eternal_ice_redstone_ore", Blocks.COAL_ORE, MapColor.ICE, 0, 0, 0);
+		ore("haze_ice_redstone_ore", Blocks.DEEPSLATE_COAL_ORE, MapColor.ICE, 0, 0, 0);
+
+		GLACITE_SHARD = item("glacite_shard", Item::new, NATURE);
+		GLACITE = block("glacite", p -> new DropExperienceBlock(UniformInt.of(3, 7), p), copy(Blocks.DIAMOND_ORE, MapColor.SNOW).sound(SoundType.GLASS), NATURE);
+		block("glacite_block", Block::new, copy(Blocks.DIAMOND_BLOCK, MapColor.SNOW).sound(SoundType.GLASS), BUILDING);
+	}
+
+	/** An ore like {@code like} (its hardness and tool), with upstream's experience and light; ice ores sound of glass. */
+	private static Block ore(String name, Block like, MapColor color, int xpMin, int xpMax, int light) {
+		BlockBehaviour.Properties p = copy(like, color).lightLevel(state -> light);
+		if (color == MapColor.ICE) {
+			p.sound(SoundType.GLASS);
+		}
+		return block(name, props -> new DropExperienceBlock(UniformInt.of(xpMin, xpMax), props), p, NATURE);
 	}
 
 	private static Block plant(String name, int height, Block like, MapColor color, int light) {
@@ -342,10 +474,15 @@ public final class Starlight {
 	/** A stone block with its slab, stairs and wall ({@code <prefix>_slab}, ...), all with the same properties. */
 	private static Block stoneSet(String name, String prefix, BlockBehaviour.Properties properties) {
 		Block base = block(name, Block::new, properties, BUILDING);
+		shapes(base, prefix);
+		return base;
+	}
+
+	/** A block's slab, stairs and wall ({@code <prefix>_slab}, ...), with its properties. */
+	private static void shapes(Block base, String prefix) {
 		block(prefix + "_slab", SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(base), BUILDING);
 		block(prefix + "_stairs", p -> new StairBlock(base.defaultBlockState(), p), BlockBehaviour.Properties.ofFullCopy(base), BUILDING);
 		block(prefix + "_wall", WallBlock::new, BlockBehaviour.Properties.ofFullCopy(base).forceSolidOn(), BUILDING);
-		return base;
 	}
 
 	private static BlockBehaviour.Properties wood(MapColor color) {

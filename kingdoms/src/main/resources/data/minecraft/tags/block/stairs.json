@@ -4,6 +4,20 @@
     "jaymoskingdoms:thatch_stairs",
     "jaymoskingdoms:twilight_sandstone_stairs",
     "jaymoskingdoms:cut_twilight_sandstone_stairs",
-    "jaymoskingdoms:dusted_brick_stairs"
+    "jaymoskingdoms:dusted_brick_stairs",
+    "jaymoskingdoms:grimstone_stairs",
+    "jaymoskingdoms:cobbled_grimstone_stairs",
+    "jaymoskingdoms:voidstone_stairs",
+    "jaymoskingdoms:cobbled_voidstone_stairs",
+    "jaymoskingdoms:grimstone_brick_stairs",
+    "jaymoskingdoms:polished_grimstone_stairs",
+    "jaymoskingdoms:grimstone_tile_stairs",
+    "jaymoskingdoms:polished_grimstone_tile_stairs",
+    "jaymoskingdoms:voidstone_brick_stairs",
+    "jaymoskingdoms:polished_voidstone_stairs",
+    "jaymoskingdoms:voidstone_tile_stairs",
+    "jaymoskingdoms:nebulaite_brick_stairs",
+    "jaymoskingdoms:eternal_ice_brick_stairs",
+    "jaymoskingdoms:haze_ice_brick_stairs"
   ]
 }

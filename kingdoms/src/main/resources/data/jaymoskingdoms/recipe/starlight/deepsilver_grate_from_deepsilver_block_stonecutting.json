@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:deepsilver_block",
+  "result": {
+    "count": 4,
+    "id": "jaymoskingdoms:deepsilver_grate"
+  }
+}

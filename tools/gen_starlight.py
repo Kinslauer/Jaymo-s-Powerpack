@@ -11,7 +11,9 @@ upstream's height noise and cavern noise), the surface rule, the biomes and thei
 
 Ported so far (each PR adds to the tables below and reruns this):
   the dimension skeleton: grimstone, voidstone, the chiseled voidstone portal frame, nightfall dirt and grass, lunar wood
-  and leaves and sapling, the Starlight Portal, the Orb of Prophecy that lights it, the Starlight Forest.
+  and leaves and sapling, the Starlight Portal, the Orb of Prophecy that lights it, the Starlight Forest;
+  the climate map and its biomes; the lunar, northland and scarlet woods; the ground plants;
+  the stone families, ice and ores, and the permafrost biomes (their ores and spikes from upstream's own features).
 
 Rerunning gives the same files.
 
@@ -119,12 +121,51 @@ POTTED = ["crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_
 for _p in POTTED:
     BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
     NO_ITEM.add("potted_" + _p)
+# ---- the stone families, the ice and the ores (part 5) ------------------------------------------------------------
+# Their vanilla tags (tool, tool tier, slabs, stairs, walls, beacon base) are upstream's own, read from its tag files.
+STONES = []
+for _base, _prefix in (("grimstone", "grimstone"), ("cobbled_grimstone", "cobbled_grimstone"), ("voidstone", "voidstone"),
+                       ("cobbled_voidstone", "cobbled_voidstone")):
+    STONES += [_prefix + "_slab", _prefix + "_stairs", _prefix + "_wall"]
+for _base, _prefix in (("grimstone_bricks", "grimstone_brick"), ("polished_grimstone", "polished_grimstone"),
+                       ("grimstone_tiles", "grimstone_tile"), ("polished_grimstone_tiles", "polished_grimstone_tile"),
+                       ("voidstone_bricks", "voidstone_brick"), ("polished_voidstone", "polished_voidstone"),
+                       ("voidstone_tiles", "voidstone_tile"), ("nebulaite_bricks", "nebulaite_brick"),
+                       ("eternal_ice_bricks", "eternal_ice_brick"), ("haze_ice_bricks", "haze_ice_brick")):
+    STONES += [_base, _prefix + "_slab", _prefix + "_stairs", _prefix + "_wall"]
+STONES += ["cracked_grimstone_bricks", "cracked_grimstone_tiles", "chiseled_grimstone", "glowing_grimstone", "cracked_voidstone_bricks",
+           "cracked_voidstone_tiles", "glowing_voidstone", "nebulaite", "chiseled_nebulaite_bricks", "eternal_ice", "eternal_ice_lantern",
+           "haze_ice", "haze_ice_lantern", "reinforced_ice", "reinforced_ice_pane", "starcore_block", "blazing_starcore_block",
+           "starcore_light", "raw_deepsilver_block", "deepsilver_block", "deepsilver_grate", "deepsilver_bars", "malarite_block",
+           "saltpeter_block", "glacite_block"]
+for _b in STONES:
+    BLOCKS[_b] = ("slab" if _b.endswith("_slab") else "self", "upstream", [])
+BLOCKS["thin_eternal_ice"] = ("silk_only", "upstream", [])
+BLOCKS["ashen_snow"] = ("layers", "upstream", [])
+# ore -> (what it drops, how many without fortune or None for one, fortune formula)
+ORES = {"glacite": ("glacite_shard", None)}
+for _stone in ("grimstone", "voidstone", "eternal_ice", "haze_ice"):
+    ORES[_stone + "_starcore_ore"] = ("starcore", (1, 2))
+    ORES[_stone + "_deepsilver_ore"] = ("raw_deepsilver", None)
+    ORES[_stone + "_saltpeter_ore"] = ("saltpeter_powder", (1, 2))
+    ORES[_stone + "_redstone_ore"] = ("minecraft:redstone", (2, 6))
+for _stone in ("grimstone", "voidstone"):
+    ORES[_stone + "_malarite_ore"] = ("malarite", (3, 4))
+for _b, (_drop, _count) in ORES.items():
+    BLOCKS[_b] = (("ore", _drop, _count), "upstream", [])
+# the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
+BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
+# upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
+UPSTREAM_TAGS = ["mineable/pickaxe", "mineable/axe", "mineable/shovel", "mineable/hoe", "needs_stone_tool", "needs_iron_tool", "slabs",
+                 "stairs", "walls", "beacon_base_blocks", "impermeable"]
+ITEM_TOO = {"slabs", "stairs", "walls"}
+
 # our own tags: name -> members
 OWN_TAGS = {
     "block/starlight/portal_frame_blocks": ["chiseled_voidstone"],
     "block/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
     "item/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
-    "block/starlight/base_stone": ["grimstone", "voidstone"],
+    "block/starlight/base_stone": BASE_STONE,
 }
 for _w in ("northland", "scarlet"):
     for _kind in ("block", "item"):
@@ -135,7 +176,9 @@ TINTED = {"nightfall_grass_block"}
 
 # ---- the items ---------------------------------------------------------------------------------------------------
 # plain items (not blocks): id -> their item model is upstream's models/item/<id>.json
-ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard", "lunar_berries"]
+ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard", "lunar_berries",
+         # the ores' yields (materials: the tools and armour made of them are Powers')
+         "starcore", "raw_deepsilver", "deepsilver_ingot", "deepsilver_nugget", "malarite", "saltpeter_powder", "glacite_shard"]
 # items drawn one way in the hand and another in the inventory: id -> inventory model
 HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 
@@ -146,6 +189,9 @@ RECIPE_PREFIXES = ("twilight_sandstone", "cut_twilight_sandstone", "chiseled_twi
 # and each wood's set (not its signs, boats, bird aviaries or lunar mosaic and mats, which aren't ported yet)
 RECIPE_PREFIXES += tuple(w + "_" for w in WOODS) + tuple("stripped_%s_" % w for w in WOODS)
 RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat")
+# and every upstream recipe that makes or is made from these, if all it needs is ported (so their gear, Powers', is left out)
+RECIPE_LENIENT = ("grimstone", "voidstone", "nebulaite", "eternal_ice", "haze_ice", "reinforced_ice", "starcore", "deepsilver",
+                  "raw_deepsilver", "malarite", "saltpeter", "glacite", "redstone_")
 
 
 def up(*parts):
@@ -353,6 +399,22 @@ def loot(name, kind):
                                                          "enchantment": "minecraft:fortune"}, "name": k("dusted_shard")},
                 {"type": "minecraft:item", "name": "%s:%s" % (NS, kind[1])}], "condition": {"type": "minecraft:survives_explosion"}}]}],
             "rolls": 1}]
+    elif kind == "silk_only":
+        pools = [{"condition": "minecraft:tool/can_silk_touch", "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]
+    elif kind == "layers":
+        # a layer for each layer (upstream drops its ashen snowballs instead, a thrown weapon that is Powers')
+        pools = [{"entries": [{"type": "minecraft:item", "modifier": [
+            {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": me, "state": {"layers": str(n)}},
+             "count": n} for n in range(2, 9)] + [{"type": "minecraft:explosion_decay"}], "name": me}], "rolls": 1}]
+    elif kind[0] == "ore":
+        # as vanilla ores: itself with silk touch, else its yield (upstream's count), more with fortune
+        drop = kind[1] if ":" in kind[1] else k(kind[1])
+        mods = ([{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": kind[2][0], "max": kind[2][1]}}] if kind[2] else [])
+        mods += [{"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                 {"type": "minecraft:explosion_decay"}]
+        pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "modifier": mods, "name": drop}]}], "rolls": 1}]
     else:
         raise SystemExit("unknown loot " + repr(kind))
     write(path, {"type": "minecraft:block", "pools": pools, "random_sequence": seq})
@@ -383,9 +445,23 @@ def tag(path, add):
         f.write(text)
 
 
+def upstream_tags(name):
+    """The vanilla tags (of UPSTREAM_TAGS) upstream puts a block in, as block/<tag> and, for some, item/<tag>."""
+    out = []
+    for t in UPSTREAM_TAGS:
+        p = up("generated", "resources", "data", "minecraft", "tags", "block", t + ".json")
+        if os.path.exists(p) and "%s:%s" % (OLD, name) in read(p)["values"]:
+            out.append("block/" + t)
+            if t in ITEM_TOO:
+                out.append("item/" + t)
+    return out
+
+
 def tags():
     vanilla = {}
     for name, (_, tool, joins) in BLOCKS.items():
+        if tool == "upstream":
+            tool, joins = None, joins + upstream_tags(name)
         if tool:
             vanilla.setdefault("block/mineable/" + tool, []).append(name)
         for t in joins:
@@ -395,7 +471,7 @@ def tags():
         tag(os.path.join(DATA, "minecraft", "tags", kind, rest + ".json"), ["%s:%s" % (NS, n) for n in names])
     for t, names in OWN_TAGS.items():
         kind, _, rest = t.partition("/")
-        write(os.path.join(DATA, NS, "tags", kind, rest + ".json"), {"values": ["%s:%s" % (NS, n) for n in names]})
+        write(os.path.join(DATA, NS, "tags", kind, rest + ".json"), {"values": [n if ":" in n else "%s:%s" % (NS, n) for n in names]})
 
 
 # ---- recipes (upstream's, in 26.3's form) ------------------------------------------------------------------------
@@ -408,13 +484,17 @@ def ingredient(i):
     return "#" + rename_id(i["tag"], tag=True)
 
 
+class NotPorted(Exception):
+    pass
+
+
 def rename_id(ident, tag=False):
     if ident.startswith(OLD + ":"):
         name = ident[len(OLD) + 1:]
         if tag:
             return "%s:starlight/%s" % (NS, name)
         if name not in BLOCKS and name not in ITEMS:
-            raise SystemExit("recipe needs %s, not ported yet" % ident)
+            raise NotPorted(ident)
         return "%s:%s" % (NS, name)
     return ident
 
@@ -424,26 +504,42 @@ def recipes():
     every = RECIPES + sorted(f[:-5] for f in os.listdir(folder) if f.startswith(RECIPE_PREFIXES) and f.endswith(".json")
                              and not any(x in f for x in RECIPE_SKIP))
     every = list(dict.fromkeys(every))
-    for r in every:
-        src = up("generated", "resources", "data", OLD, "recipe", r + ".json")
-        d = read(src)
-        out = {"type": d["type"], "category": d.get("category", "misc")}
-        if "group" in d:
-            out["group"] = d["group"]
-        if "key" in d:
-            out["key"] = {k: ingredient(v) for k, v in d["key"].items()}
-            out["pattern"] = d["pattern"]
-        if "ingredients" in d:
-            out["ingredients"] = [ingredient(v) for v in d["ingredients"]]
-        if "ingredient" in d:
-            out["ingredient"] = ingredient(d["ingredient"])
-        for k in ("experience", "cookingtime"):
-            if k in d:
-                out[k] = d[k]
-        res = dict(d["result"])
-        res["id"] = rename_id(res["id"])
-        out["result"] = res
-        write(os.path.join(DATA, NS, "recipe", "starlight", r + ".json"), out)
+    lenient = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".json") and any(x in f for x in RECIPE_LENIENT)
+                     and f[:-5] not in every)
+    for r in every + lenient:
+        try:
+            recipe(r)
+        except NotPorted as e:
+            if r not in lenient:
+                raise SystemExit("recipe %s needs %s, not ported yet" % (r, e))
+            path = os.path.join(DATA, NS, "recipe", "starlight", r + ".json")
+            if os.path.exists(path):
+                os.remove(path)
+
+
+def recipe(r):
+    src = up("generated", "resources", "data", OLD, "recipe", r + ".json")
+    d = read(src)
+    if d["type"].startswith(OLD + ":"):
+        # (upstream's own recipe kinds, like lighting a torch with its matchbox, aren't ported)
+        raise NotPorted(d["type"])
+    out = {"type": d["type"], "category": d.get("category", "misc")}
+    if "group" in d:
+        out["group"] = d["group"]
+    if "key" in d:
+        out["key"] = {k: ingredient(v) for k, v in d["key"].items()}
+        out["pattern"] = d["pattern"]
+    if "ingredients" in d:
+        out["ingredients"] = [ingredient(v) for v in d["ingredients"]]
+    if "ingredient" in d:
+        out["ingredient"] = ingredient(d["ingredient"])
+    for k in ("experience", "cookingtime"):
+        if k in d:
+            out[k] = d[k]
+    res = dict(d["result"])
+    res["id"] = rename_id(res["id"])
+    out["result"] = res
+    write(os.path.join(DATA, NS, "recipe", "starlight", r + ".json"), out)
 
 
 # ---- lang --------------------------------------------------------------------------------------------------------
@@ -471,14 +567,34 @@ PORTED = {
     "warm_shore": [],
     "scarlet_forest": ["minecraft:patch_pumpkin", "starlight/scarlet_forest_vegetation", "starlight/scarlet_forest_trees"],
     "starlight_taiga": ["starlight/taiga_forest_trees", "starlight/permafrost_forest_vegetation"],
+    "starlight_permafrost_forest": ["starlight/permafrost_forest_trees", "starlight/permafrost_forest_vegetation"],
+    "permafrost_peaks": ["starlight/permafrost_forest_trees", "starlight/permafrost_forest_vegetation"],
+    "icy_sea": ["starlight/ice_spike"],
 }
+# the seas (the rest is land): their floors are gravel, with sand in it
+SEAS = ("starlit_sea", "icy_sea", "spiral_kelp_forest", "lush_shallow_sea")
+PERMAFROST = ("starlight_permafrost_forest", "permafrost_peaks")
+# upstream's features in every biome (its base land and sea features, those ported so far): step -> placed features, as
+# upstream (its fallen logs, cave moss and vines, bouldershrooms, stellagmites, voidstone spikes, hot springs and the
+# swamp's malarite come with the blocks they're made of)
+ORE_FEATURES = ["stone_ore", "deepslate_ore", "nightfall_dirt_ore", "glowing_grimstone_ore", "glowing_voidstone_ore",
+                "upper_deepsilver_ore", "lower_deepsilver_ore", "upper_redstone_ore", "lower_redstone_ore", "upper_saltpeter_ore",
+                "lower_saltpeter_ore", "upper_starcore_ore", "lower_starcore_ore"]
+# and each biome's own: biome -> step -> placed features (upstream's names)
+OWN_FEATURES = {
+    "starlight_forest": {2: ["stone_spike"]},
+    "grim_shore": {2: ["stone_spike"]},
+    "starlight_permafrost_forest": {7: ["glacite", "ashen_snow"]},
+    "permafrost_peaks": {7: ["glacite", "ashen_snow"]},
+}
+STEPS = {"raw_generation": 0, "lakes": 1, "local_modifications": 2, "underground_ores": 6, "underground_decoration": 7,
+         "vegetal_decoration": 9, "top_layer_modification": 10}
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
 STAND_IN = {
-    "starlight_permafrost_forest": "starlight_taiga",
-    "permafrost_peaks": "grim_shore", "glimmer_scrubland": "umbral_plains", "dark_swamp": "umbral_plains",
+    "glimmer_scrubland": "umbral_plains", "dark_swamp": "umbral_plains",
     "crystallized_desert": "warm_shore", "lucent_mycelium_isle": "umbral_plains", "torreya_forest": "starlight_forest",
-    "icy_sea": "starlit_sea", "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
+    "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
     "solaris_isles": "starlit_sea", "starlit_sky": "starlit_sea",
 }
 CLIMATE_KEYS = ("temperature", "humidity", "continentalness", "erosion", "weirdness", "depth")
@@ -674,7 +790,7 @@ def dimension():
 
     def seq(*rules):
         return {"type": "minecraft:sequence", "sequence": list(rules)}
-    seas, sandy = ("starlit_sea",), ("warm_shore",)
+    seas, sandy = SEAS, ("warm_shore",)
     # upstream's surface rule, for the biomes ported so far: grass on dirt, sand on the warm shore, gravel under the seas,
     # bare grimstone on the grim shore, voidstone at the bottom
     write(os.path.join(wg, "material_rule", "starlight.json"), seq(
@@ -691,6 +807,11 @@ def dimension():
                 when(biome_is(*sandy), block("twilight_sand")),
                 when(biome_is(*seas), block("dusted_gravel")),
                 block("nightfall_dirt")))))),
+        # the permafrost is eternal ice down to y 0 and haze ice below, as upstream
+        when(biome_is(*PERMAFROST), seq(
+            when({"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone", "true_at_and_below": {"absolute": 0},
+                  "false_at_and_above": {"absolute": 8}}, block("haze_ice")),
+            block("eternal_ice"))),
         # voidstone below y 0, blended over 8 blocks as upstream
         when({"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone", "true_at_and_below": {"absolute": 0},
               "false_at_and_above": {"absolute": 8}}, block("voidstone"))))
@@ -850,9 +971,13 @@ def trees():
         "sparse_forest_trees": ("starlight/starlight_forest_trees", [{"type": "minecraft:rarity_filter", "chance": 6}, count((1, 9), (3, 1))]
                                 + on_ground),
     }
+    placed["permafrost_forest_trees"] = ("starlight/permafrost_forest_trees", [count((4, 4), (6, 1))] + on_ground)
+    write(os.path.join(wg, "feature", "starlight", "permafrost_forest_trees.json"),
+          pick("starlight/northland", ("starlight/northland", 0.25)))
     for name, (feature, placement) in placed.items():
         write(os.path.join(wg, "placed_feature", "starlight", name + ".json"), {"feature": k(feature), "placement": placement})
     vegetation(wg)
+    upstream_features(wg)
 
 
 # upstream's ground-plant patches: plant -> weight, as upstream's (one patch of 48 tries a chunk)
@@ -896,6 +1021,79 @@ def vegetation(wg):
             {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}}]})
 
 
+# upstream's features taken as they are (vanilla ores, or our ports of its own shapes): name -> its configured feature's name
+UPSTREAM_FEATURES = {f: f.replace("upper_", "").replace("lower_", "") for f in ORE_FEATURES + ["sand_ore"]}
+UPSTREAM_FEATURES.update({"stone_spike": "stone_spike", "ice_spike": "ice_spike", "glacite": "glacite", "ashen_snow": "ashen_snow"})
+# upstream's own feature types and what they are here
+OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow"}
+# upstream's tags and what they are here
+TAG_NAMES = {"eternal_starlight:base_stone_starlight": k("starlight/base_stone")}
+
+
+def ported_block(ident):
+    """An upstream block id as ours; None if it isn't ported (yet)."""
+    if not ident.startswith(OLD + ":"):
+        return ident
+    name = ident[len(OLD) + 1:]
+    return k(name) if name in BLOCKS else None
+
+
+def block_state(st):
+    """An upstream block state ({"Name", "Properties"}) as 26.3 writes it; None if its block isn't ported."""
+    name = ported_block(st["Name"])
+    if name is None:
+        return None
+    return {"id": name, "properties": st["Properties"]} if st.get("Properties") else name
+
+
+def spike(cfg):
+    """Upstream's spike configuration as our starlight/spike's (ranges as [min, max]; a weighted stone as block and rare_block)."""
+    rng = lambda v: [v["min_inclusive"], v["max_inclusive"]] if isinstance(v, dict) else [v, v]
+    out = {"type": k("starlight/spike")}
+    prov = cfg["spike"]
+    if prov["type"] == "minecraft:simple_state_provider":
+        out["block"] = ported_block(prov["state"]["Name"])
+    else:
+        entries = sorted(prov["entries"], key=lambda e: -e["weight"])
+        out["block"] = ported_block(entries[0]["data"]["Name"])
+        out["rare_block"] = ported_block(entries[1]["data"]["Name"])
+        out["rare_odds"] = sum(e["weight"] for e in entries) // entries[1]["weight"]
+    for key in ("height", "radius", "minor_count", "minor_height", "minor_radius"):
+        out[key] = rng(cfg[key])
+    return out
+
+
+def upstream_features(wg):
+    """Upstream's configured and placed features for UPSTREAM_FEATURES, in 26.3's forms: ores keep the targets that are
+    ported; its own feature types become ours; its own placement filters (structure and height checks) are dropped."""
+    root = up("generated", "resources", "data", OLD, "worldgen")
+    for placed_name, conf_name in UPSTREAM_FEATURES.items():
+        c = read(os.path.join(root, "configured_feature", conf_name + ".json"))
+        if c["type"] == "minecraft:ore":
+            cfg = c["config"]
+            targets = []
+            for t in cfg["targets"]:
+                st = block_state(t["state"])
+                target = dict(t["target"])
+                if "block" in target:
+                    target["block"] = ported_block(target["block"])
+                if "tag" in target:
+                    target["tag"] = TAG_NAMES.get(target["tag"], target["tag"])
+                if st is not None and target.get("block", "") is not None:
+                    targets.append({"state": st, "target": target})
+            conf = {"type": "minecraft:ore", "discard_chance_on_air_exposure": cfg["discard_chance_on_air_exposure"], "size": cfg["size"],
+                    "targets": targets}
+        elif c["type"] == "eternal_starlight:spike":
+            conf = spike(c["config"])
+        else:
+            conf = {"type": k(OWN_TYPES[c["type"]])}
+        write(os.path.join(wg, "feature", "starlight", conf_name + ".json"), conf)
+        p = read(os.path.join(root, "placed_feature", placed_name + ".json"))
+        placement = [x for x in p["placement"] if not x["type"].startswith(OLD + ":")]
+        write(os.path.join(wg, "placed_feature", "starlight", placed_name + ".json"),
+              {"feature": k("starlight/" + conf_name), "placement": placement})
+
+
 def biomes():
     """The ported biomes, from upstream's: the same colours, weather and bats; upstream's own creatures come with their own
     parts, and its decorations with the blocks they are made of."""
@@ -913,6 +1111,9 @@ def biomes():
             if kept:
                 spawns[cat] = kept
         features = [[] for _ in range(11)]
+        features[6] = [k("starlight/" + f) for f in ORE_FEATURES + (["sand_ore"] if name in SEAS else [])]
+        for step, own in OWN_FEATURES.get(name, {}).items():
+            features[step] += [k("starlight/" + f) for f in own]
         features[9] = [f if ":" in f else k(f) for f in vegetation]
         features[10] = ["minecraft:freeze_top_layer"]
         write(os.path.join(wg, "biome", name + ".json"), {

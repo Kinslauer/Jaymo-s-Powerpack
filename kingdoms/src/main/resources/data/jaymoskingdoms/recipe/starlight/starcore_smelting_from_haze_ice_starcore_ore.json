@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:haze_ice_starcore_ore",
+  "experience": 1.0,
+  "cookingtime": 300,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:starcore"
+  }
+}
