@@ -449,7 +449,7 @@ public final class Fitting {
 	// ---- coin -------------------------------------------------------------------------------------------------------
 
 	/** A paid fitter's fee as {@code player} would pay it: Kingdoms' coin of the place, or emeralds without Kingdoms. */
-	static Component price(ServerPlayer player, int silver, int emeralds) {
+	public static Component price(ServerPlayer player, int silver, int emeralds) {
 		Object price = com.jaymospowers.compat.KingdomsCompat.call("tinker.ImplantFitting", "price", new Class<?>[] {ServerPlayer.class, int.class}, null,
 			player, silver);
 		return price instanceof Component text ? text : Component.translatable("screen.jaymospowers.fitting.emeralds", emeralds);
@@ -457,7 +457,22 @@ public final class Fitting {
 
 	/** Takes the fee when the fitter is paid (true if there's none or it was paid; else says it's short). */
 	private static boolean pay(ServerPlayer player, Session session, int silver, int emeralds) {
-		if (session.mode() != Mode.PAID || player.isCreative()) {
+		if (session.mode() != Mode.PAID) {
+			return true;
+		}
+		boolean ok = charge(player, silver, emeralds);
+		if (!ok) {
+			say(player, "message.jaymospowers.implant.poor", price(player, silver, emeralds));
+		}
+		return ok;
+	}
+
+	/**
+	 * Takes a fee in Kingdoms' coin of the place, or in emeralds without Kingdoms (free in creative); false when short,
+	 * with nothing taken. The Mad Tinkerer's other paid work (mending Octo Core arms) uses it too.
+	 */
+	public static boolean charge(ServerPlayer player, int silver, int emeralds) {
+		if (player.isCreative()) {
 			return true;
 		}
 		Object paid = com.jaymospowers.compat.KingdomsCompat.call("tinker.ImplantFitting", "fee", new Class<?>[] {ServerPlayer.class, int.class}, null,
@@ -472,9 +487,6 @@ public final class Fitting {
 			ok = true;
 		} else {
 			ok = false;
-		}
-		if (!ok) {
-			say(player, "message.jaymospowers.implant.poor", price(player, silver, emeralds));
 		}
 		return ok;
 	}

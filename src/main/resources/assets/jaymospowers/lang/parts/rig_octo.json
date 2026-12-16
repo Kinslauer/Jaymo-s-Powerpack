@@ -36,6 +36,12 @@
   "talk.jaymospowers.tinkerer.octo": "Ask about the four-armed Core",
   "talk.jaymospowers.tinkerer.octo.1": "\"The arms? Watched a fellow with one of those black suits pull a cart out of a ditch without touching it. Ropes of the stuff, out of his back! Wonderful. Disgusting. I wanted it without the eating, so: plate, pistons, four joints a side. A Tinkerer can follow the drawing. So can any of you web folk, oddly. You lot seem to know what a tendril wants.\"",
   "talk.jaymospowers.tinkerer.octo.2": "\"Four arms, not two. Two to hold, two to stand on. The suit thing grows as many as it likes, but I have to bolt mine on, and four is what a spine will carry. Build it at a forge, if you have the salvage. Mind your fingers in the elbows.\"",
+  "talk.jaymospowers.tinkerer.octo_mend": "Ask him to mend your Octo Core's arms (%s worn)",
+  "talk.jaymospowers.tinkerer.octo_mend.ask": "\"Let me see. %s of them bent out of true. What did you lift, a cathedral? I'll straighten the lot for %s. Hold still while I do it, they bite.\"",
+  "talk.jaymospowers.tinkerer.octo_mend.pay": "Pay %s and let him work",
+  "talk.jaymospowers.tinkerer.octo_mend.done": "\"There. Every joint true, every piston seated. Try not to wrestle anything bigger than a bear for a day or two, would you? I hate doing the same job twice.\"",
+  "talk.jaymospowers.tinkerer.octo_mend.poor": "\"%s, and not a copper less. Pistons don't grow on trees. Come back with the coin.\"",
+  "talk.jaymospowers.tinkerer.octo_mend.changed": "\"Hold on, that's not what I was looking at a moment ago. Let me count the bent ones again before we talk price.\"",
   "tooltip.jaymospowers.rig.octo.work": "Work Arms: left click a block, or drag a box, and the arms dig it with the tool in the Core Hold. Arm Build: pick a shape, right click two points, and the arms lay it from the hold's blocks. Right click the Core with fuel to feed its furnace. Fit a pressure tank in the hold for a second store of power. A weapon in the hold is what Arm Watch and the arms' follow-up blows strike with; a shield there guards your back",
   "gui.jaymospowers.rig_menu.octo_work": "Work Arms (left click: dig; drag: a box)",
   "gui.jaymospowers.rig_menu.octo_hold": "Core Hold (tool, weapon, blocks, fuel, tank)",
@@ -80,5 +86,11 @@
   "gui.jaymospowers.steam_harness_hold.steam": "Steam %s%%",
   "message.jaymospowers.steam_harness.on": "Harness arms out",
   "message.jaymospowers.steam_harness.off": "Harness arms folded",
-  "message.jaymospowers.steam_harness.no_steam": "The harness is out of steam: stoke its firebox"
+  "message.jaymospowers.steam_harness.no_steam": "The harness is out of steam: stoke its firebox",
+  "message.jaymospowers.rig_octo.arm_broken": "An arm snaps and hangs limp (%s still work)",
+  "message.jaymospowers.rig_octo.arm_mended": "An arm mended (%s work)",
+  "message.jaymospowers.rig_octo.arms_whole": "Every arm whole again",
+  "message.jaymospowers.rig_octo.arms_broken": "Not enough arms work for that: mend them first",
+  "tooltip.jaymospowers.rig.octo.wear": "Arms: %s broken, %s worn",
+  "tooltip.jaymospowers.rig.octo.mend": "Mend them at a Rig Forge with Rig Salvage, with iron ingots in hand (use), or by the Mad Tinkerer for coin"
 }

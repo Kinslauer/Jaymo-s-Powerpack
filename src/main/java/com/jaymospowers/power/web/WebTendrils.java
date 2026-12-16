@@ -956,7 +956,13 @@ public final class WebTendrils {
 
 	/** R and G are the Octo Core's arms, not the symbiote's tendrils: the grips are drawn as the arms, with no cords. */
 	public static boolean machine(Player player) {
-		return !WebSymbiote.tendrilKeys(player) && com.jaymospowers.rig.RigOcto.out(player);
+		// (Andy's nanite suit pick f4) with both upper arms broken there's no claw left to grip with
+		return !WebSymbiote.tendrilKeys(player) && com.jaymospowers.rig.RigOcto.out(player) && com.jaymospowers.rig.RigOctoArms.upperWorks(player);
+	}
+
+	/** Every tendril (or Octo claw) of {@code player}'s lets go, dropping what it held. */
+	public static void letGoAll(ServerPlayer player) {
+		releaseAll(player, false);
 	}
 
 	/** Every tick, for an Octo Core wearer (from RigOcto): what the arms hold on R and G, run as the tendrils' holds. */

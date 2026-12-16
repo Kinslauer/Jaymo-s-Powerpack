@@ -479,6 +479,68 @@ public final class NaniteTests {
 		});
 	}
 
+	// ---------------------------------------------------------------- the Octo Core's arms as legs, and their wear (pick f2, f4)
+
+	/** A survivor wearing a charged Octo Core with its arms out. */
+	private static ServerPlayer octoWearer(final GameTestHelper helper) {
+		floor(helper);
+		final ServerPlayer player = survivor(helper);
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		final net.minecraft.world.item.ItemStack core = com.jaymospowers.rig.RigOcto.stack();
+		core.set(com.jaymospowers.rig.Rig.CHARGE, com.jaymospowers.rig.Rig.MAX_CHARGE);
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, core);
+		player.setAttached(com.jaymospowers.rig.RigOcto.STATE, com.jaymospowers.rig.RigOcto.OUT);
+		return player;
+	}
+
+	@GameTest
+	public void octoArmsBreakAndMend(final GameTestHelper helper) {
+		final ServerPlayer player = octoWearer(helper);
+		check(helper, com.jaymospowers.rig.RigOcto.out(player), "the arms are out");
+		check(helper, com.jaymospowers.rig.RigOctoArms.working(player) == 4, "all four work");
+		com.jaymospowers.rig.RigOctoArms.wearArm(player, 0, com.jaymospowers.rig.RigOctoArms.TOUGHNESS - 1);
+		check(helper, !com.jaymospowers.rig.RigOctoArms.broken(player, 0), "worn, not broken yet");
+		com.jaymospowers.rig.RigOctoArms.wearArm(player, 0, 1.0F);
+		check(helper, com.jaymospowers.rig.RigOctoArms.broken(player, 0), "past its toughness it breaks");
+		check(helper, com.jaymospowers.rig.RigOctoArms.working(player) == 3 && com.jaymospowers.rig.RigOctoArms.upperWorks(player), "three still work, one upper among them");
+		com.jaymospowers.rig.RigOctoArms.wearArm(player, 1, 99.0F);
+		check(helper, !com.jaymospowers.rig.RigOctoArms.upperWorks(player), "both upper claws broken: nothing to grab with");
+		check(helper, !com.jaymospowers.power.web.WebTendrils.machine(player), "so the R and G grips are off");
+		final net.minecraft.world.item.ItemStack core = com.jaymospowers.rig.Rig.core(player);
+		check(helper, com.jaymospowers.rig.RigOctoArms.mendWorst(core, com.jaymospowers.rig.RigOctoArms.IRON_MENDS), "iron mends a little");
+		check(helper, com.jaymospowers.rig.RigOctoArms.wear(core, 0) + com.jaymospowers.rig.RigOctoArms.wear(core, 1)
+			== 2 * com.jaymospowers.rig.RigOctoArms.TOUGHNESS - com.jaymospowers.rig.RigOctoArms.IRON_MENDS, "off the worst arm");
+		check(helper, com.jaymospowers.rig.RigOctoArms.mendAll(player), "a Tinkerer (or the Forge) mends them all");
+		check(helper, com.jaymospowers.rig.RigOctoArms.working(player) == 4 && !com.jaymospowers.rig.RigOctoArms.anyWorn(player), "whole again");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void octoArmsHoldAgainstAShoveForCharge(final GameTestHelper helper) {
+		final ServerPlayer player = octoWearer(helper);
+		final int before = com.jaymospowers.rig.Rig.charge(player);
+		player.setDeltaMovement(Vec3.ZERO);
+		player.knockback(1.0, 1.0, 0.0, player.damageSources().generic(), 1.0F);
+		check(helper, player.getDeltaMovement().horizontalDistanceSqr() < 1.0E-6, "the knockback is held (%s)", player.getDeltaMovement());
+		check(helper, com.jaymospowers.rig.Rig.charge(player) == before - com.jaymospowers.rig.RigOctoArms.BRACE_COST, "for the Core's charge");
+		for (int i = 0; i < 3; i++) {
+			com.jaymospowers.rig.RigOctoArms.wearArm(player, i, 99.0F);
+		}
+		player.knockback(1.0, 1.0, 0.0, player.damageSources().generic(), 1.0F);
+		check(helper, player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-3, "one arm left can't hold you");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void octoArmsCatchAFall(final GameTestHelper helper) {
+		final ServerPlayer player = octoWearer(helper);
+		player.fallDistance = 12.0;
+		// (asked as the game asks before a hit lands: the player isn't joined, so it can't take a real one here)
+		check(helper, !com.jaymospowers.rig.RigOctoArms.allowDamage(player, player.damageSources().fall(), 9.0F), "the arms reach the ground first");
+		check(helper, com.jaymospowers.rig.Rig.charge(player) < com.jaymospowers.rig.Rig.MAX_CHARGE, "paid from the charge");
+		helper.succeed();
+	}
+
 	// ---------------------------------------------------------------- the suit's colours
 
 	@GameTest

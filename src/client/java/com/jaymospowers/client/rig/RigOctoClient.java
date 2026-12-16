@@ -283,6 +283,7 @@ public final class RigOctoClient {
 
 	public static void init() {
 		RigOctoWorkClient.init();
+		RigOctoArmsClient.init();
 		RigOctoCableClient.init();
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::move);
 		ClientTickEvents.END_CLIENT_TICK.register(RigOctoClient::sputter);
@@ -905,7 +906,25 @@ public final class RigOctoClient {
 				}
 			}
 		}
+		limp(player, t, now);
 		return flags;
+	}
+
+	/**
+	 * (Andy's nanite suit pick f4) A broken arm hangs limp from its mount, down and a little out, swaying as you move, its
+	 * claw half open, whatever the rest are doing.
+	 */
+	private static void limp(Player player, float[] t, float now) {
+		if (!com.jaymospowers.rig.RigOcto.wears(player)) {
+			return;
+		}
+		for (int i = 0; i < ARM_COUNT; i++) {
+			if (com.jaymospowers.rig.RigOctoArms.broken(player, i)) {
+				float[] m = mount(i);
+				float sway = Mth.sin(now * 0.11F + i * 1.7F) * 1.5F + (float) player.getDeltaMovement().horizontalDistance() * 6.0F;
+				reach(t, i, v(m[0] + side(i) * 3.0F, m[1] + 20.0F, m[2] + 4.0F + sway), 0.5F, 1.0F);
+			}
+		}
 	}
 
 	/** Out and back over a move (0..1..0). */

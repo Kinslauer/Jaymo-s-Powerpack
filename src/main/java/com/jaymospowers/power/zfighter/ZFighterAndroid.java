@@ -434,6 +434,8 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option octo = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.octo", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable("talk.jaymospowers.tinkerer.octo." + (1 + player.getRandom().nextInt(2))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Andy's nanite suit picks f4) the Octo Core was his, so he mends its worn and broken arms, for a fee for each arm
+		ZFighterNpcs.Option mend = mendOcto(player, scientist, back);
 		// (Dege's implant picks, 2026-12-13) he fits, swaps, takes out and refinishes brass parts, for his fee (the fitting menu);
 		// Dege (2026-12-13): "The rig implant should work through this system at the tinkerer", so a Reactor Implant goes in there too
 		ZFighterNpcs.Option fit = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.fit_parts", true,
@@ -484,6 +486,9 @@ public final class ZFighterAndroid {
 			}
 			road.add(tock);
 			road.add(octo);
+			if (mend != null) {
+				road.add(mend);
+			}
 			road.add(fit);
 			if (owl != null) {
 				road.add(owl);
@@ -518,6 +523,9 @@ public final class ZFighterAndroid {
 			}
 			bare.add(tock);
 			bare.add(octo);
+			if (mend != null) {
+				bare.add(mend);
+			}
 			bare.add(fit);
 			if (owl != null) {
 				bare.add(owl);
@@ -559,6 +567,9 @@ public final class ZFighterAndroid {
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 		options.add(tock);
 		options.add(octo);
+		if (mend != null) {
+			options.add(mend);
+		}
 		options.add(fit);
 		if (owl != null) {
 			options.add(owl);
@@ -569,6 +580,37 @@ public final class ZFighterAndroid {
 			Component.translatable("talk.jaymospowers.tinkerer.turned." + (1 + player.getRandom().nextInt(3))),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))));
 		ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.greet." + Math.min(stage, DONE)), options);
+	}
+
+	/**
+	 * The Mad Tinkerer's offer to mend a worn Octo Core's arms (null when nothing is worn): he names the price for every
+	 * worn arm, takes it (Kingdoms' coin of the place, or emeralds), and every arm is whole again.
+	 */
+	private static ZFighterNpcs.Option mendOcto(ServerPlayer player, net.minecraft.world.entity.LivingEntity scientist, Runnable back) {
+		int worn = com.jaymospowers.rig.RigOctoArms.wornArms(player);
+		if (worn <= 0) {
+			return null;
+		}
+		int silver = worn * com.jaymospowers.rig.RigOctoArms.TINKER_SILVER, emeralds = worn * com.jaymospowers.rig.RigOctoArms.TINKER_EMERALDS;
+		Component price = com.jaymospowers.implant.Fitting.price(player, silver, emeralds);
+		return ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.octo_mend", true, () -> ZFighterNpcs.ask(player, scientist,
+			Component.translatable("talk.jaymospowers.tinkerer.octo_mend.ask", worn, price),
+			java.util.List.of(
+				ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.octo_mend.pay", true, () -> {
+					// the arms may have changed while he talked: look again before taking anything
+					String said;
+					if (com.jaymospowers.rig.RigOctoArms.wornArms(player) != worn) {
+						said = "talk.jaymospowers.tinkerer.octo_mend.changed";
+					} else if (!com.jaymospowers.implant.Fitting.charge(player, silver, emeralds)) {
+						said = "talk.jaymospowers.tinkerer.octo_mend.poor";
+					} else {
+						com.jaymospowers.rig.RigOctoArms.mendAll(player);
+						said = "talk.jaymospowers.tinkerer.octo_mend.done";
+					}
+					ZFighterNpcs.ask(player, scientist, Component.translatable(said, price),
+						java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+				}, price),
+				ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))), worn);
 	}
 
 	private static void say(ServerPlayer player, Component name, String key) {
