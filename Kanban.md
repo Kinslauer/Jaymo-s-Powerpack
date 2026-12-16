@@ -18,12 +18,12 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · ☁️ Cloud · claimed
 
 
 ## In review
 
 - [ ] [[Inbox/nanite-suit-3-seal-air|nanite-suit-3-seal-air]] · codex-nanite-air · #3551 · in-review
+- [ ] [[Inbox/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]] · ☁️ Cloud · #3552 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
