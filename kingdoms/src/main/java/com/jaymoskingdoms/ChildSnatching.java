@@ -9,6 +9,8 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -37,6 +39,11 @@ import org.jspecify.annotations.Nullable;
  * ring ({@link #RING_NEAR} to {@link #RING_FAR}), calling its name, for {@link #SEARCH_TICKS} (about five minutes), then give
  * up and grieve. A searcher who sees the child on someone's shoulder cries kidnapping ({@link Theft.Crime#KIDNAP}) and the
  * guards give chase; one who finds it set down somewhere takes it home, no crime. Searches aren't saved: a restart ends them.
+ * <p>
+ * Andy: "it should work in every type of village with children". Any world, any settlement: where a lawful realm holds the
+ * town ({@link Theft#lawAt}) it's the crime above; where none does (camps, havens and towns in other worlds, places no realm
+ * claims), the folk who hear or see it don't go to any law, their fighters simply turn on you ({@link AlarmBells#turnOn}),
+ * and the search is made by the fighters and parents near where the child was taken.
  */
 final class ChildSnatching {
 	/** How far the child's cry carries to the town's people (blocks), and to everyone's ears ({@link Speech#say}). */
@@ -54,9 +61,15 @@ final class ChildSnatching {
 	/** Home: the child is back within this of where it was taken (blocks). */
 	static final double HOME_RANGE = 10.0;
 
-	/** A child gone missing: whose (realm), where from, when, its name, and whether it's been cried already (a crime known). */
+	/** No lawful realm holds the town the child was taken from. */
+	static final int LAWLESS = -1;
+	/** Without a realm, the town's fighters this near the cry (or the one who saw it) turn on you (blocks). */
+	static final double RALLY_RANGE = 32.0;
+
+	/** A child gone missing: which world, whose (realm, or {@link #LAWLESS}), where from, when, its name, and whether it's been cried already. */
 	private static final class Missing {
 		final UUID child;
+		final ResourceKey<Level> world;
 		final int faction;
 		final BlockPos from;
 		final long since;
@@ -67,8 +80,9 @@ final class ChildSnatching {
 		/** Searchers and when each next picks a spot. */
 		final Map<UUID, Long> next = new HashMap<>();
 
-		Missing(UUID child, int faction, BlockPos from, long since, Component name) {
+		Missing(UUID child, ResourceKey<Level> world, int faction, BlockPos from, long since, Component name) {
 			this.child = child;
+			this.world = world;
 			this.faction = faction;
 			this.from = from;
 			this.since = since;
@@ -95,16 +109,36 @@ final class ChildSnatching {
 		Speech.say(level, child, Component.translatable("speech.jaymoskingdoms.raid.kidnap_cry"), Speech.RED, CRY_RANGE);
 		level.playSound(null, child.getX(), child.getY(), child.getZ(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.0F, 1.5F);
 		Faction f = Theft.lawAt(level, child.blockPosition());
-		if (f == null) {
-			return;
-		}
 		List<LivingEntity> heard = hearers(level, f, player, child);
 		// heard or not, the town will miss them (once: snatched again on the way, the search already under way goes on)
-		Missing m = MISSING.computeIfAbsent(child.getUUID(), id -> new Missing(id, f.id(), child.blockPosition(), level.getGameTime(), child.getName()));
+		Missing m = MISSING.computeIfAbsent(child.getUUID(),
+			id -> new Missing(id, level.dimension(), f != null ? f.id() : LAWLESS, child.blockPosition(), level.getGameTime(), child.getName()));
 		if (!heard.isEmpty() && !m.cried) {
+			cry(level, f, player, heard);
 			m.cried = true;
-			Theft.commit(player, level, f, Theft.Crime.KIDNAP, null, false, heard);
 		}
+	}
+
+	/**
+	 * {@code player} is known to have taken a child, by {@code witnesses}: the realm's kidnapping crime where one holds the town,
+	 * else the fighters near the witnesses turn on them.
+	 */
+	private static void cry(ServerLevel level, @Nullable Faction f, ServerPlayer player, List<LivingEntity> witnesses) {
+		if (f != null) {
+			Theft.commit(player, level, f, Theft.Crime.KIDNAP, null, false, witnesses);
+			return;
+		}
+		for (LivingEntity w : witnesses) {
+			for (Mob fighter : level.getEntitiesOfClass(Mob.class, w.getBoundingBox().inflate(RALLY_RANGE),
+				e -> e.isAlive() && !e.isBaby() && !e.isSleeping() && fighter(e) && Comrades.target(e) == null)) {
+				AlarmBells.turnOn(fighter, player);
+			}
+		}
+	}
+
+	/** A town's fighter: its guards and archers, armed folk, and golems not built by a player. */
+	private static boolean fighter(LivingEntity e) {
+		return Downed.isGuard(e) && !Downed.isDowned(e) || e instanceof Folk folk && folk.combatant() || e instanceof IronGolem g && !g.isPlayerCreated();
 	}
 
 	/**
@@ -116,16 +150,23 @@ final class ChildSnatching {
 		if (m == null || m.cried || !(taken.level() instanceof ServerLevel level)) {
 			return;
 		}
-		Faction f = Factions.get(level.getServer(), m.faction);
-		if (f == null) {
+		Faction f = m.faction == LAWLESS ? null : Factions.get(level.getServer(), m.faction);
+		if (m.faction != LAWLESS && (f == null || f.fallen())) {
 			return;
 		}
-		List<LivingEntity> seen = Theft.crimeWitnesses(level, f, player);
+		List<LivingEntity> seen;
+		if (f != null) {
+			seen = Theft.crimeWitnesses(level, f, player);
+		} else {
+			// no realm: any grown townsfolk near enough to see it, who can
+			seen = hearers(level, null, player, (LivingEntity)taken);
+			seen.removeIf(e -> !e.hasLineOfSight(player));
+		}
 		seen.remove(taken);
 		seen.removeIf(LivingEntity::isBaby);
 		if (!seen.isEmpty()) {
 			m.cried = true;
-			Theft.commit(player, level, f, Theft.Crime.KIDNAP, null, false, seen);
+			cry(level, f, player, seen);
 		}
 	}
 
@@ -135,11 +176,10 @@ final class ChildSnatching {
 		if (MISSING.isEmpty() || server.getTickCount() % 10 != 0) {
 			return;
 		}
-		ServerLevel level = server.overworld();
-		long now = level.getGameTime();
 		for (Iterator<Missing> it = MISSING.values().iterator(); it.hasNext();) {
 			Missing m = it.next();
-			if (step(level, m, now)) {
+			ServerLevel level = server.getLevel(m.world);
+			if (level == null || step(level, m, level.getGameTime())) {
 				it.remove();
 			}
 		}
@@ -147,11 +187,11 @@ final class ChildSnatching {
 
 	/** One beat of {@code m}'s search; true once it's over. */
 	private static boolean step(ServerLevel level, Missing m, long now) {
-		Faction f = Factions.get(level.getServer(), m.faction);
+		Faction f = m.faction == LAWLESS ? null : Factions.get(level.getServer(), m.faction);
 		Entity found = level.getEntity(m.child);
 		LivingEntity child = found instanceof LivingEntity l && l.isAlive() ? l : null;
 		boolean carried = child != null && PowersCompat.isCarried(child);
-		if (f == null || f.fallen()) {
+		if (m.faction != LAWLESS && (f == null || f.fallen())) {
 			return true;
 		}
 		if (child != null && !carried && child.blockPosition().closerThan(m.from, HOME_RANGE)) {
@@ -189,7 +229,7 @@ final class ChildSnatching {
 	}
 
 	/** Searcher {@code s} sees the child: on someone's shoulder, it's a kidnapping; set down somewhere, they take it home. */
-	private static boolean foundBy(ServerLevel level, Faction f, Missing m, LivingEntity s, LivingEntity child, boolean carried) {
+	private static boolean foundBy(ServerLevel level, @Nullable Faction f, Missing m, LivingEntity s, LivingEntity child, boolean carried) {
 		if (carried) {
 			ServerPlayer carrier = null;
 			for (ServerPlayer p : level.players()) {
@@ -200,7 +240,7 @@ final class ChildSnatching {
 			if (carrier != null) {
 				if (!m.cried) {
 					m.cried = true;
-					Theft.commit(carrier, level, f, Theft.Crime.KIDNAP, null, false, List.of(s));
+					cry(level, f, carrier, List.of(s));
 				}
 				return true;
 			}
@@ -237,7 +277,7 @@ final class ChildSnatching {
 		}
 	}
 
-	/** Who looks: the realm's guards within {@link #CALLED_FROM} of where the child was taken, and its parents, awake and not fighting. */
+	/** Who looks: the town's fighters within {@link #CALLED_FROM} of where the child was taken, and its parents, awake and not fighting. */
 	private static List<LivingEntity> searchers(ServerLevel level, Missing m) {
 		List<UUID> parents = new ArrayList<>();
 		Entity child = level.getEntity(m.child);
@@ -247,11 +287,11 @@ final class ChildSnatching {
 		List<LivingEntity> out = new ArrayList<>();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(m.from).inflate(CALLED_FROM),
 			e -> e.isAlive() && !e.isBaby() && !e.isSleeping())) {
-			if (e instanceof Mob mob && mob.getTarget() != null) {
+			if (e instanceof Mob mob && Comrades.target(mob) != null) {
 				continue;
 			}
 			boolean parent = parents.contains(e.getUUID());
-			boolean guard = Downed.isGuard(e) && !Downed.isDowned(e) && ours(level, m, e);
+			boolean guard = fighter(e) && !(e instanceof IronGolem) && ours(level, m, e);
 			if (parent || guard) {
 				out.add(e);
 			}
@@ -260,6 +300,10 @@ final class ChildSnatching {
 	}
 
 	private static boolean ours(ServerLevel level, Missing m, LivingEntity e) {
+		if (m.faction == LAWLESS) {
+			// no realm: whoever lives there, unless they're some realm's own
+			return Theft.lawAt(level, e.blockPosition()) == null;
+		}
 		if (e instanceof Folk folk) {
 			return folk.factionId() == m.faction;
 		}
@@ -292,22 +336,23 @@ final class ChildSnatching {
 			what.equals("give_up") ? Speech.WHITE : Speech.YELLOW, CRY_RANGE);
 	}
 
-	/** The town's people awake within {@link #HEAR_RANGE} of the child: its folk, villagers (not other children), its golems. Nearest first. */
-	static List<LivingEntity> hearers(ServerLevel level, Faction f, ServerPlayer player, LivingEntity child) {
+	/**
+	 * The town's people awake within {@link #HEAR_RANGE} of the child: its folk, villagers (not other children), its golems. Nearest
+	 * first. With no realm ({@code f} null), any of them there who aren't some lawful realm's.
+	 */
+	static List<LivingEntity> hearers(ServerLevel level, @Nullable Faction f, ServerPlayer player, LivingEntity child) {
 		List<LivingEntity> out = new ArrayList<>();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, child.getBoundingBox().inflate(HEAR_RANGE), LivingEntity::isAlive)) {
 			if (e == child || e == player || e.isSleeping() || e.isBaby() || e.distanceTo(child) > HEAR_RANGE) {
 				continue;
 			}
-			boolean ours = e instanceof Folk folk ? folk.factionId() == f.id() : e instanceof Villager || e instanceof IronGolem g && !g.isPlayerCreated();
+			boolean ours = e instanceof Folk folk ? f == null || folk.factionId() == f.id() : e instanceof Villager || e instanceof IronGolem g && !g.isPlayerCreated();
 			if (!ours) {
 				continue;
 			}
-			if (e instanceof Villager || e instanceof IronGolem) {
-				Faction theirs = Theft.lawAt(level, e.blockPosition());
-				if (theirs == null || theirs.id() != f.id()) {
-					continue;
-				}
+			Faction theirs = Theft.lawAt(level, e.blockPosition());
+			if (f == null ? theirs != null : (e instanceof Villager || e instanceof IronGolem) && (theirs == null || theirs.id() != f.id())) {
+				continue;
 			}
 			out.add(e);
 		}
