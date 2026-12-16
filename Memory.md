@@ -1271,3 +1271,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 nanite-suit-5-pairing-chip: Nanite suit 5 is now in a new status but blocked.
 - 2026-12-16 nanite-suit-5-pairing-chip: The build requires four merged rows from the Live/Picklists file.
 - 2026-12-16 nanite-suit-5-pairing-chip: It must read PR 2's darts and torn pieces to proceed.
+- 2026-12-16 nanite-suit-2-skin: Reserved for Codex by Andy while waiting for 1a and 1b to merge.
+- 2026-12-16 nanite-suit-2-skin: The PR 2 section of [[NaniteSuit-Plan]] is set to implement after the merge.
+- 2026-12-16 nanite-suit-2-skin: No source files are claimed until the merge is complete.
