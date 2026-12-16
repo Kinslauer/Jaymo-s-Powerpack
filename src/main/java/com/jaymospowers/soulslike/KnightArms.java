@@ -129,6 +129,14 @@ public final class KnightArms {
 		BLIGHTS.put(target, new Blight(amp, now + 60 + 10 * lvl, decayUntil));
 	}
 
+	/** Blights {@code target} at least {@code amp} deep for {@code ticks} (the Sword of the Nightlord's). */
+	static void blight(LivingEntity target, int amp, int ticks) {
+		long now = target.level().getGameTime();
+		Blight old = BLIGHTS.get(target);
+		int deep = old != null && now < old.until() ? Math.max(amp, old.amp()) : amp;
+		BLIGHTS.put(target, new Blight(deep, now + ticks, old == null ? 0L : old.decayUntil()));
+	}
+
 	/** What a blighted body takes: more, the deeper the blight and the more armour it wears. */
 	static float blighted(LivingEntity victim, float damage) {
 		if (BLIGHTS.isEmpty()) {

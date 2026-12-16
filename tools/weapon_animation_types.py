@@ -76,6 +76,7 @@ TYPES = {
     P + "duskedge": CLAYMORE, P + "mistveil": "bettercombat:katana", P + "excalibur": SWORD,
     P + "translucent_sword": SWORD, P + "translucent_glaive": "bettercombat:glaive", P + "translucent_double_greatsword": "bettercombat:twin_blade",
     P + "hellforge_blade": SWORD, P + "dragonbane": "bettercombat:katana", P + "featherlight": CLAYMORE, P + "skofnung": "bettercombat:coral_blade",
+    P + "razor_of_ruin": DAGGER, P + "spinning_bonesaw": SWORD, P + "bloodlust": "bettercombat:katana", P + "sword_of_the_nightlord": CLAYMORE,
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk

@@ -120,14 +120,18 @@ public final class RelicArms {
 
 	/** Chain Lightning: a strike leaps to every other foe within 2.5 blocks (+1.3 a level), 6 damage (+4 a level). */
 	static void chainLightning(ServerPlayer player, ItemStack stack, LivingEntity target) {
+		int lvl = SoulsLevel.of(stack);
+		chain(player, target, 2.5 + 1.3 * lvl, 6.0F + 4.0F * lvl);
+	}
+
+	/** Lightning from {@code target} to every other foe of {@code player}'s within {@code range}, {@code damage} each. */
+	static void chain(ServerPlayer player, LivingEntity target, double range, float damage) {
 		if (!(player.level() instanceof ServerLevel level)) {
 			return;
 		}
-		int lvl = SoulsLevel.of(stack);
-		double range = 2.5 + 1.3 * lvl;
 		for (LivingEntity next : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(range),
 			e -> e != target && e != player && e.isAlive() && !e.isAlliedTo(player) && !(e instanceof TamableAnimal pet && pet.isOwnedBy(player)))) {
-			next.hurtServer(level, level.damageSources().indirectMagic(player, player), 6.0F + 4.0F * lvl);
+			next.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
 			double dx = next.getX() - target.getX(), dy = next.getY(0.5) - target.getY(0.5), dz = next.getZ() - target.getZ();
 			for (int i = 0; i <= 8; i++) {
 				double f = i / 8.0;

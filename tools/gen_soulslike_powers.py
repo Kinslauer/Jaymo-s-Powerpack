@@ -59,6 +59,7 @@ GEO = {
     "forlorn_scythe": ("forlorn_scythe", "forlorn_scythe", "", "minecraft:item/netherite_scrap"),
     "nightfall": ("nightfall", "nightfall", "idle", "minecraft:block/iron_block"),
     "bloodletter": ("bloodthirster", "bloodthirster_textures", "", NS + ":item/crimson_ingot"),
+    "bloodlust": ("bloodlust", "bloodlust", "idle", "minecraft:item/iron_ingot"),
 }
 # the night bosses' flat weapons (soulslike/DarkArms): ours -> theirs (the Draugr's night look is its own)
 FLAT = {"withered_whimstaff": "withered_wabbajack", "draugr": "draugr"}
@@ -73,16 +74,20 @@ KNIGHTS = {"chapel_hammer": "kirkhammer", "silver_sword": "silver_sword", "beast
            "duskedge": "nights_edge_item", "mistveil": "moonveil", "excalibur": "excalibur"}
 # their tags in recipes -> our ingredient
 TAG_SWAPS = {OLD + ":lord_soul": "#%s:sovereign_souls" % NS, OLD + ":dragonbane_material": "minecraft:netherite_ingot",
-             "c:lost_soul": "jaymoskingdoms:lost_soul"}
+             "c:lost_soul": "jaymoskingdoms:lost_soul", "c:demon_hearts": "#%s:demon_hearts" % NS}
 # the relic arms (soulslike/RelicArms): ours -> their model, the component that switches the look ("" for none) and their
 # model for that look; made by their own recipes
 RELICS = {"translucent_sword": ("translucent_sword", "souls_invisible", "translucent_sword_invisible"),
           "translucent_glaive": ("translucent_glaive", "souls_invisible", "translucent_glaive_invisible"),
           "translucent_double_greatsword": ("translucent_double_greatsword", "souls_invisible", "translucent_double_greatsword_invisible"),
           "hellforge_blade": ("crucible_sword", "", ""), "dragonbane": ("dragonbane", "", ""), "featherlight": ("featherlight", "", ""),
-          "skofnung": ("skofnung", "souls_sharpened", "skofnung_prime")}
+          "skofnung": ("skofnung", "souls_sharpened", "skofnung_prime"),
+          "razor_of_ruin": ("mehrunes_razor", "", ""), "spinning_bonesaw": ("whirligig_sawblade", "using_item", "whirligig_sawblade_use"),
+          "sword_of_the_nightlord": ("nightlords_sword", "", "")}
+# their items in recipes that we don't have -> ours
+ITEM_SWAPS = {"shard_of_uncertainty": "minecraft:echo_shard"}
 # weapons that make their foes bleed (Powers' wounds: jaymospowers:rending)
-RENDING = ("mistveil",)
+RENDING = ("mistveil", "spinning_bonesaw", "bloodlust")
 # their GeckoLib item renderer drew the model half a block in (GeoItemRenderer), which the item model's transformation does here
 GEO_OFFSET = [1, 0, 0, 0.5, 0, 1, 0, 0.51, 0, 0, 1, 0.5, 0, 0, 0, 1]
 # the Kingdoms skill bar's spells for the Soulslike weapons' keys (soulslike/SoulsBar): move, name, what it does
@@ -101,13 +106,15 @@ NAMES = {"sovereign_soul_red": "Sovereign Soul", "sovereign_soul_dark": "Soverei
          "glimmerfang": "Glimmerfang", "hallowed_moon_sword": "Hallowed Moon Sword", "hallowed_moon_greatsword": "Hallowed Moon Greatsword",
          "sealing_sword": "Sealing Sword", "heap_of_raw_iron": "Heap of Raw Iron", "chapel_hammer": "Chapel Hammer",
          "beastwardens_blade": "Beastwarden's Blade", "furyblade": "Furyblade", "duskedge": "Duskedge", "mistveil": "Mistveil",
-         "hellforge_blade": "Hellforge Blade"}
+         "hellforge_blade": "Hellforge Blade", "razor_of_ruin": "Razor of Ruin", "spinning_bonesaw": "Spinning Bonesaw",
+         "sword_of_the_nightlord": "Sword of the Nightlord"}
 # words in their lore that name things we renamed
 RENAMED_WORDS = (("Empowered Dawnbreaker", "Empowered Daybringer"), ("Dawnbreaker", "Daybringer"),
                  ("The Darkin Blade", "The Ruinblade"), ("Darkin Blade", "Ruinblade"), ("Arkenstone", "Heartstone"), ("Withered Wabbajack", "Withered Whimstaff"),
                  ("Bloodthirster", "Bloodletter"), ("Lich Bane", "Wraithbane"), ("Holy Moonlight Greatsword", "Hallowed Moon Greatsword"),
                  ("Holy Moonlight Sword", "Hallowed Moon Sword"), ("Master Sword", "Sealing Sword"), ("Kirkhammer", "Chapel Hammer"),
-                 ("Ludwig's Holy Blade", "Beastwarden's Blade"), ("Guinsoo's Rageblade", "Furyblade"), ("Night's Edge", "Duskedge"), ("Moonveil", "Mistveil"), ("Crucible Sword", "Hellforge Blade"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
+                 ("Ludwig's Holy Blade", "Beastwarden's Blade"), ("Guinsoo's Rageblade", "Furyblade"), ("Night's Edge", "Duskedge"), ("Moonveil", "Mistveil"), ("Crucible Sword", "Hellforge Blade"), ("Mehrunes' Razor", "Razor of Ruin"),
+                 ("Whirligig Sawblade", "Spinning Bonesaw"), ("Lord Souls", "Sovereign Souls"), ("Lord Soul", "Sovereign Soul"),
                  ("Twinkling Titanite", "Starforge Shard"))
 # lang lines that are ours, not theirs
 OWN_LINES = {
@@ -231,6 +238,16 @@ OWN_LINES = {
     "tooltip.jaymospowers.soulslike.sharpened": "Sharpened",
     "tooltip.jaymospowers.soulslike.sharpened.1": "Use Skofnung's stone with the sword in your other hand to hone it",
     "tooltip.jaymospowers.soulslike.sharpened.2": "Honed, its next sixteen strikes hit harder and bleed",
+    "tooltip.jaymospowers.soulslike.ruin": "Ruin",
+    "tooltip.jaymospowers.soulslike.ruin.1": "A strike may cut deep for the health the foe has already lost",
+    "tooltip.jaymospowers.soulslike.ruin.2": "Rarely, it slays outright; never a boss or a player",
+    "tooltip.jaymospowers.soulslike.sawblade": "Sawblade",
+    "tooltip.jaymospowers.soulslike.sawblade.1": "Hold: the blade spins, cutting all ahead and making them bleed",
+    "tooltip.jaymospowers.soulslike.blood_rite": "Blood Rite",
+    "tooltip.jaymospowers.soulslike.blood_rite.1": "Ability key: cut yourself for Strength II",
+    "tooltip.jaymospowers.soulslike.nightlord": "The Nightlord's Curse",
+    "tooltip.jaymospowers.soulslike.nightlord.1": "Each strike lays an affliction at random, from poison and frost to lightning",
+    "tooltip.jaymospowers.soulslike.nightlord.2": "It strikes harder on a foe already afflicted",
     "tooltip.jaymospowers.skofnung_stone.hint": "Use: hones Skofnung in your other hand; else cleanses you of harmful effects",
 }
 
@@ -596,7 +613,7 @@ def their_recipe(a, theirs, ours):
             out = TAG_SWAPS.get(i["tag"], "#" + i["tag"])
         else:
             ns, name = i["item"].split(":")
-            out = i["item"] if ns != OLD else NS + ":" + names[name]
+            out = i["item"] if ns != OLD else ITEM_SWAPS.get(name) or NS + ":" + names[name]
         if out.startswith("jaymoskingdoms:"):
             needs.append(out)
         return out
@@ -629,10 +646,12 @@ def relics(a):
         plain = {"type": "minecraft:model", "model": "%s:item/%s" % (NS, ours)}
         if component:
             model3d(a, alt, ours + "_alt", NS + ":item/" + ours)
-            plain = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":" + component,
-                     "on_true": {"type": "minecraft:model", "model": "%s:item/%s_alt" % (NS, ours)}, "on_false": plain}
+            on = {"type": "minecraft:condition", "property": "minecraft:using_item"} if component == "using_item" else {
+                "type": "minecraft:condition", "property": "minecraft:has_component", "component": NS + ":" + component}
+            plain = dict(on, on_true={"type": "minecraft:model", "model": "%s:item/%s_alt" % (NS, ours)}, on_false=plain)
         write(os.path.join(ASSETS, "items", ours + ".json"), {"model": plain})
         their_recipe(a, theirs, ours)
+    their_recipe(a, "bloodlust", "bloodlust")
     icon(a, "skofnung_stone", "skofnung_stone")
     item_model("skofnung_stone", "generated", [NS + ":item/skofnung_stone"])
     their_recipe(a, "skofnung_stone", "skofnung_stone")
