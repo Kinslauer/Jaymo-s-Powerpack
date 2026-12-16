@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymospowers:verglas_block"
+  ],
+  "result": {
+    "id": "jaymospowers:verglas",
+    "count": 9
+  }
+}

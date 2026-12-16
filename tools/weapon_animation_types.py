@@ -61,6 +61,8 @@ TYPES = {
     **{P + s: SWORD for s in ("durandal", "laevateinn", "caladbolg", "gram", "hrunting")},
     # the tinkered throwing axe (its kin already have theirs)
     P + "tinker_throwing_axe": HATCHET,
+    # Soulslike Weaponry's moonstone axe (soulslike/Soulslike)
+    P + "moonstone_axe": AXE,
     # Kingdoms and Kitchen load without Powers, so theirs take Better Combat's own presets, never our combos.
     # Kingdoms: red iron, the From the Shadows blades, the silver sword, the labyrinth's and the glowwood's, the frost
     # anchor, Nightfall's cursed tusk
