@@ -24,6 +24,9 @@ import net.minecraft.world.entity.player.Player;
  * How a player arranged their skill bar: the order of its skills (spell ids, whatever gives them) and the ones they hid.
  * It only arranges what the bar would show; what a player may cast is still Spell Engine's and {@link FormSkills}' to say.
  * A skill never arranged comes after the arranged ones. Saved, kept through death, synced to its own player.
+ * <p>
+ * (picks page "Rebind and takedowns windows") A key put on the bar ({@link #addedOnly}) starts hidden: for those,
+ * {@code hidden} lists the ones the player added instead ({@link #hides}), so the Skill Bar page's Show and Hide work alike.
  */
 public record BarLoadout(List<String> order, List<String> hidden) {
 	/** The most skills one arrangement holds, and the longest id in it. */
@@ -73,6 +76,16 @@ public record BarLoadout(List<String> order, List<String> hidden) {
 		return List.copyOf(out);
 	}
 
+	/** Whether skill {@code id} is one that stays off the bar till the player adds it: a key on the bar ({@code FormSkills#KEY_PREFIX}). */
+	public static boolean addedOnly(String id) {
+		return id.startsWith(JaymosKingdoms.MOD_ID + ":" + FormSkills.KEY_PREFIX);
+	}
+
+	/** Whether skill {@code id} is hidden: listed in {@code hidden}, or for one {@link #addedOnly}, not listed (not added yet). */
+	public boolean hides(String id) {
+		return this.hidden.contains(id) != addedOnly(id);
+	}
+
 	/** {@code skills} in this order, the hidden ones too. Skills never arranged keep their own order, last. */
 	public <T> List<T> sorted(List<T> skills, Function<T, String> id) {
 		List<T> out = new ArrayList<>(skills);
@@ -86,7 +99,7 @@ public record BarLoadout(List<String> order, List<String> hidden) {
 	/** {@code skills} as the bar shows them: in this order, without the hidden ones. */
 	public <T> List<T> shown(List<T> skills, Function<T, String> id) {
 		List<T> out = sorted(skills, id);
-		out.removeIf(s -> this.hidden.contains(id.apply(s)));
+		out.removeIf(s -> hides(id.apply(s)));
 		return out;
 	}
 }
