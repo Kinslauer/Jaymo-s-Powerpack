@@ -1501,3 +1501,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
   nanite users); nanite legs never break (scatter and recollect), Octo Core arms can; the whole-body shield wall is retired
   for an arm shield on the guard key (F); air comes from a 3-minute store that also covers deep space; no parachute.
 - Split: Claude builds PR 1a/1b (legs, Octo arms); bots take PRs 2-5 from the Inbox in order, each after the last merges.
+
+- Andy, 2026-12-16: Codex takes nanite suit PR 2 (skin) after 1b merges. Claude keeps 1a and 1b.
