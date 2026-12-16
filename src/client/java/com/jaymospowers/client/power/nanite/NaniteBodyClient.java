@@ -106,6 +106,14 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Grab.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.GrabLook.start(payload.playerId(), new net.minecraft.world.phys.Vec3(payload.x(), payload.y(), payload.z()),
 				payload.items()));
+		// (Andy's nanite suit picks v1, a1) a swarm spilling into or out of a Nanite Chamber or a pod
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Spill.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.DecoyStream.start(payload.entityId(), payload.x(), payload.y(), payload.z(), false, payload.into()));
+		// (Andy's nanite suit pick a4) "take me home": Tock's course, flown by the thrusters (ThrustRules)
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.power.nanite.tock.TockPilot.Course.TYPE,
+			(payload, context) -> com.jaymospowers.power.nanite.tock.TockPilot.course = payload.to().orElse(null));
+		com.jaymospowers.power.nanite.tock.TockPilot.cancelled =
+			() -> ClientPlayNetworking.send(new com.jaymospowers.power.nanite.tock.TockPilot.Cancel());
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.DecoyBack.TYPE, (payload, context) -> {
 			com.jaymospowers.client.power.nanite.cloud.CloudRegistry.decoyBack(payload.ownerId(), payload.x(), payload.y(), payload.z(), payload.torn());
 			com.jaymospowers.client.power.nanite.look.DecoyStream.start(payload.ownerId(), payload.x(), payload.y(), payload.z(), payload.torn());

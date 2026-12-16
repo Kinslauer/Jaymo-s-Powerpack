@@ -114,6 +114,10 @@ public final class NanoPayloads {
 		public static final int SUIT_GLOVES = 74;
 		public static final int SUIT_FLIGHT = 75;
 		public static final int DART = 76;
+		/** (Andy's nanite suit picks a1, f9) the pod: your swarm called out of its chamber to you, sent to the friend you aim at, called back. */
+		public static final int POD_CALL = 77;
+		public static final int POD_SEND = 78;
+		public static final int POD_RECALL = 79;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
@@ -405,7 +409,30 @@ public final class NanoPayloads {
 		}
 	}
 
+	/**
+	 * World to players: a swarm streaming between a body ({@code entityId}) and a Nanite Chamber's spot (or a pod): into it
+	 * ({@code into}, out of the body), or out of it into the body (Andy's nanite suit pick v1: "an animation of nanites spilling
+	 * into/out of the chamber").
+	 */
+	public record Spill(int entityId, float x, float y, float z, boolean into) implements CustomPacketPayload {
+		public static final Type<Spill> TYPE = new Type<>(id("spill"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Spill> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Spill::entityId,
+			ByteBufCodecs.FLOAT, Spill::x,
+			ByteBufCodecs.FLOAT, Spill::y,
+			ByteBufCodecs.FLOAT, Spill::z,
+			ByteBufCodecs.BOOL, Spill::into,
+			Spill::new
+		);
+
+		@Override
+		public Type<Spill> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(Spill.TYPE, Spill.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LegFx.TYPE, LegFx.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TockOrder.TYPE, TockOrder.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Splat.TYPE, Splat.CODEC);

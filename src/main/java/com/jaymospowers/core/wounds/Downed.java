@@ -356,6 +356,11 @@ public final class Downed {
 	 */
 	public static final List<BiConsumer<ServerPlayer, LivingEntity>> BROUGHT_ROUND_LISTENERS = new ArrayList<>();
 	/**
+	 * Told of every player who goes down from a blow, a fall, drowning or the like (the {@code DamageSource} that felled them):
+	 * the nanites' Tock seals its host in when they black out (Andy's nanite suit pick a4).
+	 */
+	public static final List<BiConsumer<ServerPlayer, DamageSource>> WENT_DOWN_LISTENERS = new ArrayList<>();
+	/**
 	 * Andy (2026-12-15, pick f1: the revive fed a vegetarian his raw beef): what a downed one won't be fed. Kingdoms adds its
 	 * own (MCA's vegetarians and meat).
 	 */
@@ -1094,6 +1099,11 @@ public final class Downed {
 			if (source != null && !keepHealth) {
 				// a lethal blow downed them: the Stubborn perk's fast-mending window
 				Stubborn.downed(player, level);
+			}
+			if (source != null) {
+				for (BiConsumer<ServerPlayer, DamageSource> listener : WENT_DOWN_LISTENERS) {
+					listener.accept(player, source);
+				}
 			}
 		}
 		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_BIG_FALL, SoundSource.NEUTRAL, 0.9F, 0.8F);

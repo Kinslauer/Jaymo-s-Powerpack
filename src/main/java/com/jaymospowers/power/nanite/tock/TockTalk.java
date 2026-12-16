@@ -18,8 +18,13 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Talking to Tock in chat (Andy's nanite pick A6, lines T5 approved 2026-12-09). A line its host says that is one of its commands
  * (or starts with "tock") is caught before anyone hears it, and Tock answers on the action bar: "scan" (a scan pulse), "suit up",
- * "bridge me over", "all out" and "stand down" (the back legs), "report" (energy). Heard before the Rig Mind's talk, since Tock takes the lead when both are in you. A line
- * that isn't for it is said aloud as ever.
+ * "bridge me over", "all out" and "stand down" (the back legs), "report" (energy), "take me home" (TockPilot flies you to your
+ * respawn point). Heard before the Rig Mind's talk, since Tock takes the lead when both are in you. A line that isn't for it is
+ * said aloud as ever.
+ *
+ * <p>(Andy's nanite suit picks a1, f9) While the swarm rests in its Nanite Chamber or is lent to a friend, Tock still hears the pod
+ * words from its host ("call the pod", "bring my nanites" and the like: the pod flies to them, from a friend too), though they have
+ * no swarm in them.
  */
 public final class TockTalk {
 	private TockTalk() {
@@ -34,13 +39,22 @@ public final class TockTalk {
 
 	/** {@code player} said {@code text}: true if it was for Tock (and it answered). */
 	static boolean heard(final ServerPlayer player, final String text) {
-		if (!TockMind.in(player)) {
-			return false;
-		}
 		String line = text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").strip();
 		final boolean addressed = line.startsWith("tock ") || line.equals("tock");
 		if (addressed) {
 			line = line.substring(4).strip();
+		}
+		// (Andy's nanite suit pick a1) the pod, asked of Tock: it hears you from its chamber too, its swarm resting out of you
+		if (podCall(line)) {
+			final int where = com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player);
+			if (where == com.jaymospowers.power.nanite.chamber.NaniteChamber.HOME || where == com.jaymospowers.power.nanite.chamber.NaniteChamber.LENT) {
+				com.jaymospowers.power.nanite.chamber.NanitePod.call(player);
+				TockMind.chime(player);
+				return true;
+			}
+		}
+		if (!TockMind.in(player)) {
+			return false;
 		}
 		final NanoState state = NanoAttachments.get(player);
 		if (line.equals("scan")) {
@@ -76,6 +90,10 @@ public final class TockTalk {
 			}
 			com.jaymospowers.power.nanite.server.BackLegsServer.setAllOut(player, false);
 			TockMind.say(player, "talk.stand_down");
+		} else if (line.equals("take me home") || line.equals("fly me home") || line.equals("home")) {
+			// (Andy's nanite suit pick a4) on the thrusters, like the Rig's autopilot (its line waits on Andy's OK: a chime for now)
+			TockPilot.order(player);
+			TockMind.chime(player);
 		} else if (line.equals("report") || line.equals("status") || line.startsWith("energy")) {
 			// with a Rig Mind in you too, Tock answers "report"; "mind report" still reaches the Mind
 			TockMind.say(player, "talk.report", Math.round(EnergyRules.energy(player) / EnergyRules.MAX * 100.0F));
@@ -85,6 +103,12 @@ public final class TockTalk {
 			return false;
 		}
 		return true;
+	}
+
+	/** A call for the pod: "pod", "call the pod", "bring my nanites", and the like. */
+	static boolean podCall(final String line) {
+		return line.equals("pod") || line.equals("call the pod") || line.equals("call pod") || line.equals("send the pod")
+			|| line.equals("bring the pod") || line.equals("bring my nanites") || line.equals("bring my swarm") || line.equals("come back");
 	}
 
 	private static boolean can(final NanoState state, final int feature) {

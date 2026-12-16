@@ -441,9 +441,21 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option fit = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.fit_parts", true,
 			() -> com.jaymospowers.implant.Fitting.openBy(player, scientist));
 		// (Andy's nanite picks A3, B1) Tock, his nanite AI: a copy for a Tinkerer, a kind no to anyone else
-		ZFighterNpcs.Option tock = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.tock", true, () -> ZFighterNpcs.ask(player, scientist,
-			Component.translatable(com.jaymospowers.power.nanite.TockGift.ask(player)),
-			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Andy's nanite suit picks v3, f12) the first time it's an offer, and a test: turn it down and it comes back in a few days
+		ZFighterNpcs.Option tock = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.tock", true, () -> {
+			if (com.jaymospowers.power.nanite.TockGift.offers(player)) {
+				ZFighterNpcs.ask(player, scientist, Component.translatable("talk.jaymospowers.tinkerer.tock.offer"), java.util.List.of(
+					ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.tock.take", true, () -> ZFighterNpcs.ask(player, scientist,
+						Component.translatable(com.jaymospowers.power.nanite.TockGift.take(player)),
+						java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)))),
+					ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.tock.turn_down", true, () -> ZFighterNpcs.ask(player, scientist,
+						Component.translatable(com.jaymospowers.power.nanite.TockGift.decline(player)),
+						java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))))));
+				return;
+			}
+			ZFighterNpcs.ask(player, scientist, Component.translatable(com.jaymospowers.power.nanite.TockGift.ask(player)),
+				java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back)));
+		});
 		// (Mythos k6, Andy 2026-12-09) he fits anyone's bronze owl with the owl's eye or the bronze horn, for his fee (Kingdoms' BronzeOwls)
 		ZFighterNpcs.Option owl = Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("creatures.BronzeOwls", "hasOwlNear",
 			new Class<?>[] {ServerPlayer.class}, false, player)) ? ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.owl", true, () -> {
