@@ -15965,3 +15965,9 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
   `mixin/WithinFoesHurtMixin`, `mixin/WithinFoeBlastMixin`; skin from `tools/gen_within_shadow_skin.py`. Old shadow
   playback removed; stale "Footings not connected yet" comments fixed.
 - Built; not played.
+
+## 0.35.23 (2026-12-16): Vaporized creatures leave their bones with Jaymo's Kitchen (#3537)
+
+- A creature whose trunk is vaporized no longer leaves nothing at all when Jaymo's Kitchen is loaded: once its unmaking has played, Kitchen lays its charred skeleton where it stood (people and the animals Kitchen has a skeleton for). What the blast missed still falls as before.
+- Classes: `Vaporize` (the no-corpse rule now leaves mobs to Kitchen).
+- Built; not played.

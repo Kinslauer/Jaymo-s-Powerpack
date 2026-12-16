@@ -1,7 +1,0 @@
-# Charred and butchered skeletons left behind
-- **Vaporized bodies leave charred bones**: a person or animal vaporized by Jaymo's Powers leaves its charred skeleton where it stood, once the unmaking has played. Its gear falls loose. Right click the bones for charcoal, a bone or a pinch of ash, as with a burned-out body.
-- **Burned-out animals leave a skeleton too**: cows, pigs, sheep, horses (donkeys and mules), wolves, chickens and deer now leave their charred frame lying on its side when their body burns out, like people already did. Creatures with no skeleton model (spiders, slimes, fish and so on) leave none. Any other death by fire still leaves a body that burns out first.
-- **Butchering bares the frame**: finishing one of those animals on the hook, on a butcher block, or by cutting it up on the ground leaves its bare skeleton where the body was (let down to the floor under a hook). Right click it to pick up its frame bones for a bone stand. The usual bones from butchering still drop as before. A town's butcher clears their own away.
-- **Rib cage inside gutted animals**: a gutted animal lying loose shows a 3D rib cage in its open belly.
-- Classes: `CharredBones` (vaporized, hasSkeleton, butchered, collect, delayed vaporize remains), `AnimalFrame` and `CorpseRenderer` (frame and rib cage drawing), `Dressed` (open ribs), `Wear.FRAME_BIT`, `LivingEntityMixin`.
-- Built; not played. The frame's and rib cage's alignment in game, low-end mode and server cost are unchecked.
