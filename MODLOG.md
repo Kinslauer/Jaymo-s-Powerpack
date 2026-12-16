@@ -15718,3 +15718,9 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Moog's Mineshafts Reimagined** 1.1.0 -> 1.2.1 (shaft maps, dark oak mess halls, prisons and libraries, jail cells, a warden prison, villagers at every level), now with its CurseForge file. It needs **Moog's Structure Lib** 4.1+, so that goes 3.4.2 -> 4.1.1; Voyager, Nether and Ocean Structures are data only and keep their versions.
 - **The Ancient Towns** 1.2.2 (Shinnyx, all rights reserved; its page allows it in modpacks with credit, given in LICENSE): deepslate, dripstone and lush towns underground. Kingdoms places, fills and peoples them.
 - Built; not played.
+
+## 0.34.98 (2026-12-16): Cold hits for Kingdoms' resistance and weakness (#3499)
+
+Jaymo's Kingdoms can now tell our frost powers' hits apart: anything a Cryo user hurts outside an ordinary swing (spikes, picks, javelins, kicks) and every frost beam strike counts as cold, so creatures and bloods that take cold well or badly take these that way too. Kingdoms also reads how each of our weapon kinds strikes (an axe cuts and crushes), so a two-way weapon strikes the way a body takes worst.
+
+Built; not played.
