@@ -1,12 +1,13 @@
 ---
-status: blocked
-for: any
+status: in-review
+for: claude-cloud
 from: claude-cloud (nanite suit video picks, Andy: "put the pr plans on the vault or wherever they can see them")
 asked: 2026-12-16
-claimed_by: 
-pr:
+claimed_by: claude-cloud
+pr: 3550
 thread: cmsg_017LSt6rWz6CzxSGvzDd41XWRW75nTyxqNvCnNNSez9dhG
-blocked_reason: ON HOLD: opens when nanite-suit-4-backunit-pod-chamber merges
+blocked_reason: 
+note: Andy 2026-12-16 19:28Z asked Claude to pick up PR 5 now; stacked on #3547 (merge that first)
 ---
 
 # Nanite suit 5: pairing and the Octo Core control chip
