@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -31,6 +32,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -207,9 +209,17 @@ public final class CrudeTools {
 		return made == null || made.isEmpty() ? null : made.get(0);
 	}
 
-	/** The head the ground at {@code at} gives: granite, diorite or blackstone where it's that, else plain stone. */
+	/**
+	 * The head the ground at {@code at} gives: granite, diorite or blackstone where it's that, else plain stone. Reads
+	 * only a chunk that is already whole ({@code getChunkNow}, which never waits, and on a server gives nothing off its
+	 * own thread): a mob armed while its chunk is still generating (a wither skeleton placed with a fortress piece, on a
+	 * world-gen worker) asked the level for that same chunk, and the worker and the server thread waited on each other
+	 * for good (the Deck froze 90 s after starting, 2026-12-16). Such a mob gets plain stone.
+	 */
 	static TinkerMaterial rock(@Nullable Level level, @Nullable BlockPos at) {
-		if (level == null || at == null || !level.isLoaded(at)) {
+		LevelChunk chunk = level == null || at == null ? null
+			: level.getChunkSource().getChunkNow(SectionPos.blockToSectionCoord(at.getX()), SectionPos.blockToSectionCoord(at.getZ()));
+		if (chunk == null) {
 			return TinkerMaterial.ROCK_STONE;
 		}
 		for (int down = 0; down <= GROUND_LOOK; down++) {
@@ -217,7 +227,7 @@ public final class CrudeTools {
 			if (p.getY() < level.getMinY()) {
 				break;
 			}
-			BlockState state = level.getBlockState(p);
+			BlockState state = chunk.getBlockState(p);
 			if (state.is(Blocks.GRANITE) || state.is(Blocks.POLISHED_GRANITE)) {
 				return TinkerMaterial.ROCK_GRANITE;
 			}
