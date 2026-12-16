@@ -1,0 +1,7 @@
+# Orc camps, goblin villages, barbarian camps and pirate coves in world gen
+- **Placed by the seed** (Andy's picks k1-k4, n1-n3): the Overworld is cut into squares of 64 chunks (about 1000 blocks); each square may hold one orc war camp (orc country), one goblin village (goblin country, stilts in swamps), one lone barbarian camp (any dry land) and one pirate cove (a coast), at a chunk the seed picks. A site needs near-flat dry ground by the seed, 400 blocks from the world's spawn, 150 from any village or town and 120 from another camp.
+- **Built when the land is made** (w1-w3): the first time a site's land loads (Chunky's pre-gen included) its camp is built and manned like one that rises in play, gate toward the nearest kingdom. One at a time, at most one every 3 seconds, its land held loaded meanwhile, so pre-gen doesn't stall the server. Never on Peaceful. Each site is tried once.
+- **Still rising near kingdoms** (n4): a kingdom with no orc camp, goblin village or barbarian ring of its own still gets them in play as before. World-gen camps raid the nearest kingdom in reach like any camp (w4). Illager camps unchanged (k5).
+- **Raised by another people** (s1): the start wakes at the nearest world-gen camp of their people not yet built (built for them behind the loading screen), else the raised camp from the last fix. That fix's distance and land checks now also hold in a stacked (One Dimension) world.
+- Classes: `WildCamps` (new), `RaisedCamps`, `JaymosKingdoms`.
+- Built; not played.
