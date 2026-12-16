@@ -1067,6 +1067,37 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/guard_wood"
                 }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 4,
+                "cases": [
+                  {
+                    "when": "string",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/lashing_string"
+                    }
+                  },
+                  {
+                    "when": "vine",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/lashing_vine"
+                    }
+                  },
+                  {
+                    "when": "leather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/lashing_leather"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:empty"
+                }
               }
             ]
           },
@@ -2123,6 +2154,37 @@
                 "fallback": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/javelin/guard_wood"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 4,
+                "cases": [
+                  {
+                    "when": "string",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/lashing_string"
+                    }
+                  },
+                  {
+                    "when": "vine",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/lashing_vine"
+                    }
+                  },
+                  {
+                    "when": "leather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/javelin/lashing_leather"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:empty"
                 }
               }
             ]
@@ -3188,6 +3250,37 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/javelin/guard_large_wood"
             }
+          },
+          {
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 4,
+            "cases": [
+              {
+                "when": "string",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/lashing_large_string"
+                }
+              },
+              {
+                "when": "vine",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/lashing_large_vine"
+                }
+              },
+              {
+                "when": "leather",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/lashing_large_leather"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:empty"
+            }
           }
         ]
       },
@@ -4244,6 +4337,37 @@
             "fallback": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/javelin/guard_large_wood"
+            }
+          },
+          {
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 4,
+            "cases": [
+              {
+                "when": "string",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/lashing_large_string"
+                }
+              },
+              {
+                "when": "vine",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/lashing_large_vine"
+                }
+              },
+              {
+                "when": "leather",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/javelin/lashing_large_leather"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:empty"
             }
           }
         ]
