@@ -1,0 +1,65 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:linen_shirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloth_vest",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:leather_jack",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:joined_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:landsknecht_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:riding_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:baggy_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:torn_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tight_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:monks_cowl",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:headsmans_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jesters_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:linen_coif",
+			"required": false
+		}
+	]
+}

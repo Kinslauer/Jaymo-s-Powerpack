@@ -1,0 +1,134 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:turtle_helmet",
+    {
+      "id": "immersive_armors:bone_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:bone_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:bone_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:bone_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:slime_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:slime_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:slime_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:slime_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:prismarine_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:prismarine_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:prismarine_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:prismarine_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wooden_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wooden_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wooden_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wooden_boots",
+      "required": false
+    },
+    {
+      "id": "alexscaves:gingerbread_helmet",
+      "required": false
+    },
+    {
+      "id": "alexscaves:gingerbread_chestplate",
+      "required": false
+    },
+    {
+      "id": "alexscaves:gingerbread_leggings",
+      "required": false
+    },
+    {
+      "id": "alexscaves:gingerbread_boots",
+      "required": false
+    },
+    {
+      "id": "alexscaves:hazmat_mask",
+      "required": false
+    },
+    {
+      "id": "alexscaves:hazmat_chestplate",
+      "required": false
+    },
+    {
+      "id": "alexscaves:hazmat_leggings",
+      "required": false
+    },
+    {
+      "id": "alexscaves:hazmat_boots",
+      "required": false
+    },
+    {
+      "id": "alexscaves:rainbounce_boots",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:roadrunner_boots",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:centipede_leggings",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:moose_headgear",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:emu_leggings",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:straddle_helmet",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:rocky_chestplate",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:flying_fish_boots",
+      "required": false
+    }
+  ]
+}

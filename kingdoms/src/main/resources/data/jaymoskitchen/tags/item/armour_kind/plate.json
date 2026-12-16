@@ -1,0 +1,721 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:frogmouth_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:houndskull_bascinet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:armet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:close_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:savoyard_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sallet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kettle_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:morion",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:great_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:barbute",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:burgonet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:spangenhelm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lobster_tail",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grotesque_visor",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:veiled_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:broad_kettle",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tall_kettle",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:deep_kettle",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kettle_sallet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:archers_sallet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:long_sallet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gallowglass_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:visored_barbute",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:visored_great_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:flat_top_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:nasal_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:spired_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:spectacle_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:skullcap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:turban_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gothic_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:peascod_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hussar_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:muscle_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:embossed_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:faith_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:etched_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gilt_banded_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fluted_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rounded_breastplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kastenbrust",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bronze_armor",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:spiked_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gilt_banded_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:rondel_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:pauldrons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_arm_harness",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:oath_sleeves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_gauntlets",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mitten_gauntlets",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_cuisses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fluted_cuisses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plate_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:schynbald",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gorget",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bevor",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:armet_wrapper",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:faulds_and_tassets",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:long_tassets",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:paladin_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:paladin_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:paladin_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:paladin_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gladiator_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gladiator_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gladiator_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:gladiator_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crested_bronze_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crested_bronze_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crested_bronze_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:crested_bronze_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_bronze_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_bronze_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_bronze_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavy_bronze_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:steel_plate_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:steel_plate_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:steel_plate_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:steel_plate_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:reverent_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:reverent_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:reverent_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:reverent_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavenly_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavenly_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavenly_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:heavenly_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kintsugi_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kintsugi_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kintsugi_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kintsugi_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primal_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primal_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primal_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:primal_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_steel_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_steel_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_steel_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:templar_steel_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:settler_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:settler_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:settler_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:settler_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:juggernaut_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:juggernaut_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:juggernaut_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:juggernaut_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:despot_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:despot_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:despot_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:despot_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_iron_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_iron_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_iron_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_iron_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_steel_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_steel_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_steel_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_steel_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_netherite_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_netherite_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_netherite_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:officer_netherite_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:red_iron_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:red_iron_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:red_iron_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:red_iron_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_titan_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_titan_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_titan_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:storm_titan_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_titan_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_titan_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_titan_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_titan_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tide_titan_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tide_titan_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tide_titan_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tide_titan_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:magma_titan_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:magma_titan_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:magma_titan_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:magma_titan_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_blood_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_blood_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_blood_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_blood_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_frost_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_frost_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_frost_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_frost_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_plague_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_plague_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_plague_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_plague_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bowman_sallet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_journeyman_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_journeyman_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_journeyman_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_journeyman_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_adept_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_adept_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_adept_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_adept_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_master_helm",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_master_cuirass",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_master_greaves",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ironbarrow_master_sabatons",
+			"required": false
+		}
+	]
+}

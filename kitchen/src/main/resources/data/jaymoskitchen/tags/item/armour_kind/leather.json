@@ -1,0 +1,53 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_leggings",
+    "minecraft:leather_boots",
+    {
+      "id": "fantasy_armor:thief_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:thief_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:thief_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:thief_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:steampunk_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:steampunk_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:steampunk_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:steampunk_boots",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:crocodile_chestplate",
+      "required": false
+    },
+    {
+      "id": "alexscaves:primordial_helmet",
+      "required": false
+    },
+    {
+      "id": "alexscaves:primordial_tunic",
+      "required": false
+    }
+  ]
+}

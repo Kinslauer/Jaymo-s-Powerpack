@@ -1,0 +1,4 @@
+# harness kinds for body heat - padding under plate, over-garments, every cloth layer warms
+- Every harness piece and Kingdoms armour set sorted into Kitchen's armour kinds (`data/jaymoskitchen/tags/item/armour_kind`, written by tools/gen_armour_kinds.py), plus which pieces stop steel's bite (`stops_bite`: padding-place shirts, hoods, coifs, hose) and which shade the armour (`shades_armour`: surcoat, tabard, giornea, kaftan, monk's robe, cloak).
+- HarnessWarmth: every cloth piece is now a quarter wool shirt warm (padding, wool tunic, leather jack, riding hose, cloak, hood a half; furs a whole); plate lined with fur or quilting (fur-lined pieces, fur-lined or quilted finish) is half a wool shirt warm and doesn't bite; tells Kitchen each harness place's body part and layer (`layers`, `kindOf`).
+- Built; not played.

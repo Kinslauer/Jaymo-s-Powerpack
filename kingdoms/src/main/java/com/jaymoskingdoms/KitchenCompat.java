@@ -412,6 +412,17 @@ public final class KitchenCompat {
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for harness warmth: {}", e.toString());
 		}
+		// (Andy's armour-warmth picks) which part of the body each harness place covers and its layer, for steel's bite in the
+		// cold and the air trapped between layers; plate lined with fur or quilting doesn't bite
+		try {
+			Class<?> kinds = Class.forName("com.jaymoskitchen.climate.ArmourKinds");
+			kinds.getMethod("addLayers", java.util.function.Function.class)
+				.invoke(null, (java.util.function.Function<net.minecraft.world.entity.player.Player, java.util.List<Object[]>>) HarnessWarmth::layers);
+			kinds.getMethod("addKindOf", java.util.function.Function.class)
+				.invoke(null, (java.util.function.Function<net.minecraft.world.item.ItemStack, String>) HarnessWarmth::kindOf);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for what armour is made of: {}", e.toString());
+		}
 		// a rickshaw's hood and a carriage's roof keep the sun off the rider; a wind dragon is no warm-blooded mount
 		try {
 			Class<?> bodyHeat = Class.forName("com.jaymoskitchen.climate.BodyHeat");

@@ -1,0 +1,41 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:arming_doublet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:aketon",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:chequered_gambeson",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:landsknecht_doublet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:quilted_coat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:quilted_cotton_armor",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:padded_cuisses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:padded_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:arming_cap",
+			"required": false
+		}
+	]
+}

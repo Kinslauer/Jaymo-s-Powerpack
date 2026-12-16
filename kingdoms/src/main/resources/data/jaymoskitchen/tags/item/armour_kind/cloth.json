@@ -1,0 +1,453 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:linen_shirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloth_vest",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:giornea",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloak",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:torn_cloak",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:torn_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tabard",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:surcoat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:torn_surcoat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:monks_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:kaftan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jesters_motley",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sash",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:cloth_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:short_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:long_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:apron",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:pleated_base",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:embroidered_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:leg_wraps",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:shorts",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:baggy_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:linen_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:joined_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:landsknecht_hose",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:tight_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:monks_cowl",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:clerics_mantle",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:headsmans_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:linen_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bag_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:archers_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:field_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hunters_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:landsknecht_bonnet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:turban",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:veiled_turban",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jesters_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:leaf_cloak",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:hanging_mantle",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:settler_hat_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:linen_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:linen_headscarf",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bamboo_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:reed_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:palm_leaf_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:straw_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:basket_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:straw_cape",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ribboned_straw_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:brow_wrap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:chest_wraps",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:shin_wraps",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:foot_wraps",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wanderers_cowl",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wanderers_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wanderers_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wanderers_sandals",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sparring_headband",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sashed_jacket",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sashed_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:sparring_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:water_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:water_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:water_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:water_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fire_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fire_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fire_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fire_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:earth_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:earth_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:earth_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:earth_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:air_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:air_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:air_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:air_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lightning_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lightning_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lightning_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lightning_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ice_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ice_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ice_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ice_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:restoration_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:restoration_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:restoration_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:restoration_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:death_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:death_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:death_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:death_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:blood_weave_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:blood_weave_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:blood_weave_trousers",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:blood_weave_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_journeyman_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_journeyman_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_journeyman_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_journeyman_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_adept_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_adept_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_adept_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_adept_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_master_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_master_robe",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_master_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:glassmere_master_shoes",
+			"required": false
+		}
+	]
+}

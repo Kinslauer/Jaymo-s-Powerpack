@@ -1,0 +1,393 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_helmet",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_leggings",
+    "minecraft:iron_boots",
+    "minecraft:golden_helmet",
+    "minecraft:golden_chestplate",
+    "minecraft:golden_leggings",
+    "minecraft:golden_boots",
+    "minecraft:diamond_helmet",
+    "minecraft:diamond_chestplate",
+    "minecraft:diamond_leggings",
+    "minecraft:diamond_boots",
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_leggings",
+    "minecraft:netherite_boots",
+    "minecraft:copper_helmet",
+    "minecraft:copper_chestplate",
+    "minecraft:copper_leggings",
+    "minecraft:copper_boots",
+    {
+      "id": "fantasy_armor:eclipse_soldier_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:eclipse_soldier_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:eclipse_soldier_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:eclipse_soldier_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_horns_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_horns_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_horns_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_horns_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dragonslayer_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dragonslayer_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dragonslayer_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dragonslayer_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:hero_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:hero_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:hero_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:hero_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:chess_board_knight_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:chess_board_knight_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:chess_board_knight_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:chess_board_knight_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dark_lord_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dark_lord_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dark_lord_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dark_lord_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:fog_guard_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:fog_guard_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:fog_guard_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:fog_guard_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:spark_of_dawn_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:spark_of_dawn_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:spark_of_dawn_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:spark_of_dawn_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_execution_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_execution_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_execution_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:golden_execution_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:redeemer_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:redeemer_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:redeemer_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:redeemer_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:crucible_knight_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:crucible_knight_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:crucible_knight_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:crucible_knight_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:old_knight_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:old_knight_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:old_knight_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:old_knight_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:silver_knight_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:silver_knight_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:silver_knight_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:silver_knight_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dead_gladiator_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dead_gladiator_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dead_gladiator_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dead_gladiator_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:grave_sentinel_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:grave_sentinel_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:grave_sentinel_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:grave_sentinel_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:ornstein_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:ornstein_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:ornstein_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:ornstein_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dawncrest_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dawncrest_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dawncrest_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:dawncrest_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:malenia_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:malenia_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:malenia_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:malenia_boots",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:sunset_wings_helmet",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:sunset_wings_chestplate",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:sunset_wings_leggings",
+      "required": false
+    },
+    {
+      "id": "fantasy_armor:sunset_wings_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wither_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wither_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wither_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:wither_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:warrior_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:warrior_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:warrior_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:warrior_boots",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:heavy_helmet",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:heavy_chestplate",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:heavy_leggings",
+      "required": false
+    },
+    {
+      "id": "immersive_armors:heavy_boots",
+      "required": false
+    },
+    {
+      "id": "alexscaves:diving_helmet",
+      "required": false
+    },
+    {
+      "id": "alexscaves:diving_chestplate",
+      "required": false
+    },
+    {
+      "id": "alexscaves:diving_leggings",
+      "required": false
+    },
+    {
+      "id": "alexscaves:diving_boots",
+      "required": false
+    }
+  ]
+}
