@@ -16046,3 +16046,8 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - SuitSkin stiffens plates on impact. Heavy hits dent them and grabs can tear one loose. Recover scattered cubes or eat minerals to power repairs.
 - Crouch and press a worn piece's key to offer it for enchanting through SuitWork.
 - Built and passed 44 GameTests. Client visuals and multiplayer enchanting still need playtesting.
+
+## 0.35.32 (2026-12-16): Nanite pairing and the Octo Core's control chip (#3550)
+
+- **Pairing**: when your nanites get onto someone's Rig or Octo Core arms, they take it over for 20 seconds. That happens when a nanite dart lands, when their Octo arms tear a piece off your suit, or when they pick up your loose cubes. Their arms (or the suit's gauntlets) stop answering them and strike them instead, and their Rig keys do nothing. Iron golems and other machine golems your nanites touch shut down for 10 seconds, standing still with their fists down. That covers a dart, a back leg's strike, or the barrage.
+- **The Octo Core's control chip**: every Octo Core carries a control chip. A heavy lightning strike or a big electric hit can, rarely, set it crackling. Stow the arms quickly and it settles; leave them out and it burns. A burnt chip's arms come out by themselves and strike whoever is nearest, friend or foe, and won't answer you. Refit the Core at a Rig Forge to fit a new chip. The Core's tooltip says when the chip is burnt.
