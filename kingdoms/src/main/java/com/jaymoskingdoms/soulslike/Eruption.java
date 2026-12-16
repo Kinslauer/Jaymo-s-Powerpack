@@ -92,7 +92,7 @@ public abstract class Eruption extends Entity {
 			this.entityData.set(EMERGED, true);
 			Entity owner = this.owner();
 			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2), LivingEntity::isAlive)) {
-				if (owner != null && (Twin.spared(owner, victim) || victim.isAlliedTo(owner)) || victim instanceof Warmth) {
+				if (owner != null && (victim == owner || Twin.spared(owner, victim) || victim.isAlliedTo(owner)) || victim instanceof Warmth) {
 					continue;
 				}
 				DamageSource source = owner instanceof LivingEntity mob ? this.damageSources().mobAttack(mob) : this.damageSources().magic();

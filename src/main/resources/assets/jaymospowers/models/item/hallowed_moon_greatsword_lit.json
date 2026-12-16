@@ -1,0 +1,6 @@
+{
+  "parent": "jaymospowers:item/hallowed_moon_greatsword",
+  "textures": {
+    "layer0": "jaymospowers:item/soulslike/holy_moonlight_greatsword"
+  }
+}

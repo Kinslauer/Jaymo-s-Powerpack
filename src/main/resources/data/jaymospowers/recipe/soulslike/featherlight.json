@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "#O#",
+    "#O#",
+    " X "
+  ],
+  "key": {
+    "#": "minecraft:obsidian",
+    "O": "minecraft:amethyst_shard",
+    "X": "minecraft:diamond_pickaxe"
+  },
+  "result": {
+    "id": "jaymospowers:featherlight",
+    "count": 1
+  }
+}

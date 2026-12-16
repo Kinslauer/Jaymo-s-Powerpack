@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  /",
+    " gS",
+    "Fg "
+  ],
+  "key": {
+    "/": "minecraft:blaze_rod",
+    "F": "minecraft:copper_ingot",
+    "S": "#jaymospowers:sovereign_souls",
+    "g": "minecraft:diamond"
+  },
+  "result": {
+    "id": "jaymospowers:wraithbane",
+    "count": 1
+  }
+}

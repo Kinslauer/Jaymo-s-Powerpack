@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " ##",
+    "SO#",
+    "XS "
+  ],
+  "key": {
+    "#": "minecraft:echo_shard",
+    "O": "jaymospowers:moonstone",
+    "S": "minecraft:gold_ingot",
+    "X": "#jaymospowers:sovereign_souls"
+  },
+  "result": {
+    "id": "jaymospowers:excalibur",
+    "count": 1
+  }
+}

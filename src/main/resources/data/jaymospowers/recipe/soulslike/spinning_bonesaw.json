@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " i ",
+    "iSi",
+    "/i "
+  ],
+  "key": {
+    "/": "#c:rods/wooden",
+    "S": "#jaymospowers:sovereign_souls",
+    "i": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "jaymospowers:spinning_bonesaw",
+    "count": 1
+  }
+}
