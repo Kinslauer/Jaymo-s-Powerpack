@@ -14,11 +14,11 @@ kanban-plugin: board
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · open
 
 
 ## Being built
 
-- [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 🪶 Quill · claimed
 
 
 ## In review
