@@ -223,7 +223,7 @@ public class SoulsWeapon extends Item {
 			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.ability_key").withStyle(ChatFormatting.DARK_AQUA));
 		}
 		if (this.moves.trick != null) {
-			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.trick_key", this.moves.trick.get().getName())
+			builder.accept(Component.translatable("tooltip.jaymospowers.soulslike.trick_key", this.moves.trick.get().getDefaultInstance().getHoverName())
 				.withStyle(ChatFormatting.DARK_AQUA));
 		}
 		SoulsLore.lore(this, builder);
