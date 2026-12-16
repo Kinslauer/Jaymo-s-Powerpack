@@ -437,6 +437,40 @@ public final class PickerLayout {
 		drawBody(graphics, font, info, x, w, headEnd + 4, y + h - 6);
 	}
 
+	/**
+	 * (Andy 2026-12-16) The info panel at {@code x, y, w, h} instead of the info column: the life story's one-at-a-time pages
+	 * draw the choice's picture and name large above it, so this box is only its pills, story and strengths, scrolling.
+	 * The wheel scrolls it while over the box ({@link #scrolled}).
+	 */
+	public void infoAt(GuiGraphicsExtractor graphics, Font font, Info info, Object key, int mouseX, int mouseY, int x, int y, int w, int h) {
+		this.hoverX = mouseX;
+		this.hoverY = mouseY;
+		this.storyRow = 0;
+		this.infoX = x;
+		this.infoW = w;
+		if (!Objects.equals(key, this.infoKey)) {
+			this.infoKey = key;
+			this.infoScroll = 0;
+		}
+		Ui.panelFramed(graphics, x, y, w, h, info.accent());
+		int py = y + 6, px = x + 10;
+		for (Pill p : info.pills()) {
+			int pw = Ui.pillWidth(font, p.label(), p.value());
+			if (px + pw > x + w - 10 && px > x + 10) {
+				px = x + 10;
+				py += Ui.PILL_H + 2;
+			}
+			Ui.pill(graphics, font, px, py, p.label(), p.value(), p.color());
+			px += pw + 4;
+		}
+		int top = y + 2;
+		if (!info.pills().isEmpty()) {
+			top = py + Ui.PILL_H + 4;
+			Ui.rule(graphics, x + 8, x + w - 8, top);
+		}
+		drawBody(graphics, font, info, x, w, top + 4, y + h - 6);
+	}
+
 	private void drawBody(GuiGraphicsExtractor graphics, Font font, Info info, int x, int w, int viewTop, int viewBottom) {
 		this.infoViewH = viewBottom - viewTop;
 		this.viewTop = viewTop;

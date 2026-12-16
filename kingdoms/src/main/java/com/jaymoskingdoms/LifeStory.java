@@ -614,6 +614,8 @@ public final class LifeStory {
 		static {
 			BORN.answers.addAll(List.of(
 				Answer.born(Heritage.Kind.HEARTLANDER, "plains"),
+				// (Andy 2026-12-16) Earthling straight after Hearthlander, wherever the birthplaces are listed
+				Answer.born(Heritage.Kind.EARTHLING, "scholars"),
 				Answer.born(Heritage.Kind.STONEBORN, "mountain"),
 				Answer.born(Heritage.Kind.TIDEBORN, "coast"),
 				Answer.born(Heritage.Kind.SYLVAN, "forest"),
@@ -622,7 +624,6 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.FROSTBORN, "north"),
 				Answer.born(Heritage.Kind.NIGHTBORN, "moors"),
 				Answer.born(Heritage.Kind.WARRIORBORN, "warband"),
-				Answer.born(Heritage.Kind.EARTHLING, "scholars"),
 				Answer.born(Heritage.Kind.DAWNBORN, "temple"),
 				// (0.7.262, Andy's NOEA picks) the new bloods: a workshop's vats, a travelling fair ((0.7.320) the Divine-born's
 				// hilltop shrine is gone: that blood is earned now, by dying again in the afterlife)
