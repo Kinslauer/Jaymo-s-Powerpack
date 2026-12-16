@@ -46,6 +46,7 @@
 		"TextRoomScreenMixin",
 		"FaintInputMixin",
 		"GrappledInputMixin",
+		"FightInputMixin",
 		"AutoWalkInputMixin",
 		"WetCoatTintMixin",
     "StepSquashMixin",

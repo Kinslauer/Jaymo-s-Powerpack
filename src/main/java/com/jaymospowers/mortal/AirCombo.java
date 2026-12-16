@@ -103,12 +103,12 @@ import org.jspecify.annotations.Nullable;
  * the enemy is launched and double jump characters can follow them up with a single press of spacebar, they can enemy
  * step or air dash cancel and continue comboing from there."
  * <ul>
- * <li><b>The held launcher</b> ({@link #launcher}, from {@code ComboClashCompat}): a held blow of Combo Clash's string
+ * <li><b>The held launcher</b> ({@link #launcher}, from {@code Fighting}): a held blow of the string
  * with Jump held, for anyone. It throws the foe up and leaves you where you stand.</li>
  * <li><b>Follow-up:</b> the launcher is told the foe it threw ({@link Launched}); anyone with a second jump who presses
  * Jump on the ground within {@link #FOLLOW_WINDOW} ticks, the foe still up and within {@link #FOLLOW_REACH}, springs up
  * to it (the client's leap, {@code EnemyStepClient}; the server is told, {@link Follow}).</li>
- * <li><b>Air dash:</b> Combo Clash's dash in the air during your air combo ({@link #airDash}) gives the combo its time
+ * <li><b>Air dash:</b> the fight's dash in the air during your air combo ({@link #airDash}) gives the combo its time
  * again and the foe can be stepped off again: you go on comboing from there.</li>
  * </ul>
  */
@@ -396,10 +396,10 @@ public final class AirCombo {
 
 	/**
 	 * The launcher (Andy, 2026-11-29: "everyone should get access to the launcher"; since 2026-12-12 on Shift + attack, "like
-	 * deepwoken does it"), from {@code ComboClashCompat} as the launcher's blow lands on {@code target}: for anyone, off the
+	 * deepwoken does it"), from {@code Fighting} as the launcher's blow lands on {@code target}: for anyone, off the
 	 * ground, with {@link #LAUNCH_WAIT} ticks between launches. {@code target} is thrown up and the juggle, slam and enemy
 	 * step follow; {@code player} stays down, and is told so a press of Jump can spring them after it ({@link Launched}).
-	 * The throw it's given (for Combo Clash's held knock to match), or null when it isn't launched (too big, already up,
+	 * The throw it's given (for the hit-stop's held knock to match), or null when it isn't launched (too big, already up,
 	 * too soon).
 	 */
 	public static @Nullable Vec3 launcher(ServerPlayer player, LivingEntity target) {
@@ -482,7 +482,7 @@ public final class AirCombo {
 	}
 
 	/**
-	 * Combo Clash's dash, made in the air by {@code player} (Andy, 2026-11-29: "they can enemy step or air dash cancel and
+	 * the fight's dash, made in the air by {@code player} (Andy, 2026-11-29: "they can enemy step or air dash cancel and
 	 * continue comboing from there"): each foe up in their combo within reach is given its time again and can be stepped
 	 * off again.
 	 */
@@ -539,7 +539,7 @@ public final class AirCombo {
 			}
 			level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 6, 0.3, 0.05, 0.3, 0.03);
 		}
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		Up up = UP.get(target);
 		int juggles = up != null && up.by().equals(player.getUUID()) ? up.juggles() : 0;
 		UP.put(target, new Up(player.getUUID(), now + ticks, now + ticks + AIRBORNE, juggles));
@@ -577,7 +577,7 @@ public final class AirCombo {
 			return;
 		}
 		long now = level.getGameTime();
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		player.resetFallDistance();
 		if (heavy(player) && foe instanceof Mob && !GRABS.containsKey(player.getUUID())) {
 			grab(level, player, foe, up);

@@ -5,7 +5,7 @@ import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.moves.MoveData;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.compat.BetterCombatWeapons;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,26 +41,23 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Reason's own string engine (the Within, docs/Within-Strings-Plan.md; Andy's picks, 2026-12-14: "Reason's strings move
- * off Combo Clash onto our own engine"). A click in combat mode ({@link Blow}, sent by {@code client.compat.ComboClashClient}
- * where Combo Clash's client used to send its own) is the string's next blow, round and round, four places as before (a Z
- * Fighter's mode adds light blows before the fourth, {@link ComboClashCompat#comboIndex}). The engine decides the blow:
+ * off Combo Clash onto our own engine"). A click in combat mode ({@link Blow}, sent by {@code client.combat.FightingClient}) is the string's next blow, round and round, four places as before (a Z
+ * Fighter's mode adds light blows before the fourth, {@link Fighting#comboIndex}). The engine decides the blow:
  * its place, the move it is (the Footings stance's, below), how long it winds up and recovers (from the move's speed),
  * who it lands on and when ({@link #land}), and what its move does to the body (ducking, hopping, sidestep). Reason's move
- * sets still draw and shape each blow ({@code compat.ClashMoveSet}, asked in order by {@link ComboClashCompat#ownSwing}),
- * and the landing goes through {@code ComboClashCompat}'s hooks, so the poise, the flinch, the heavy's throw, the
+ * sets still draw and shape each blow ({@code compat.ClashMoveSet}, asked in order by {@link Fighting#ownSwing}),
+ * and the landing goes through {@code Fighting}'s hooks, so the poise, the flinch, the heavy's throw, the
  * launcher, the Killing Cleave and the move's own effects ({@code combat.moves.MoveEffects}) land as they did.
  *
- * <p><b>What still goes through Combo Clash.</b> It is still installed, and the engine keeps each blow in Combo Clash's
- * state (the blow under way, when it lands and when the next may go) as Combo Clash's own string did
- * ({@link ComboClashCompat#engineBlow}): the held heavy, the feint, the riposte, the dash and dodge cancels, the flinch
- * and the recovery all read and change that state, and keep working unchanged. Combo Clash starts no blow of a player's
- * string (its M1 hook says no) and its own landing of one stands aside ({@code CombatManagerMixin}). Its combat mode
- * switch, block and perfect block, its dash in the air, its evasive, its stun and its hit feel are still its own, and a
- * blow none of our sets throws still plays its motion ({@link ComboClashCompat#clashMotion}).
+ * <p><b>The fight's state.</b> The engine keeps each blow in the fight's own state ({@code combat.Fighting}: the blow
+ * under way, when it lands and when the next may go, {@link Fighting#engineBlow}): the held heavy, the feint, the riposte,
+ * the dash and dodge cancels, the flinch and the recovery all read and change it. Combat mode's switch, bare hands' block
+ * and parry ({@code combat.BareGuard}), the air dash, the evasive, the stun and the hit feel are the fight's too. Combo
+ * Clash, which all of this once ran on, is out (Andy, 2026-12-16).
  *
  * <p><b>Timing from the move data.</b> A blow's wind-up comes from the {@code speed} of the move it will be
  * ({@link #predict}: quick, medium or heavy, {@link #IMPACT}) and the weapon's attack speed ({@link #pace}); a riposte or
- * the other grip still quickens or slows it ({@link ComboClashCompat#swingRate}). After a blow that met someone, the
+ * the other grip still quickens or slows it ({@link Fighting#swingRate}). After a blow that met someone, the
  * wait before the next goes by the speed of the move it turned out to be ({@link #RECOVERY}); a miss and a heavy keep
  * their own recoveries ({@code combat.Tempo}).
  *
@@ -95,12 +92,12 @@ public final class StringEngine {
 	static final double REACH_SLACK = 0.5, CONE_COS = 0.55;
 	/** The most bodies one blow lands on. */
 	static final int MOST_STRUCK = 4;
-	/** A light blow's stagger, and a heavy's (ticks, through the poise and the flinch: {@link ComboClashCompat#stunTicks}). */
+	/** A light blow's stagger, and a heavy's (ticks, through the poise and the flinch: {@link Fighting#stunTicks}). */
 	static final int LIGHT_STUN = com.jaymospowers.combat.Tempo.MOB_FLINCH, HEAVY_STUN = 14;
 	/** A blow's hit stop as every client feels it (ticks): a plain one's, a heavy's. */
-	static final int LIGHT_STOP = ComboClashCompat.LIGHT_STOP, HEAVY_STOP = 4;
+	static final int LIGHT_STOP = Fighting.LIGHT_STOP, HEAVY_STOP = 4;
 	/** A blow's push on what it lands on (blocks a tick along): only a nudge, so the next blow still reaches. */
-	static final double NUDGE = ComboClashCompat.FINISHER_ALONG;
+	static final double NUDGE = Fighting.FINISHER_ALONG;
 	/** How far a sidestep move steps off the line (blocks a tick, along the ground); a step between footings, half that. */
 	static final double SIDESTEP = 0.45;
 	/** A move's active frames: from this many ticks before it lands until this many after. */
@@ -141,7 +138,7 @@ public final class StringEngine {
 		}
 	}
 
-	/** Each player's string. Times are on Combo Clash's clock ({@link ComboClashCompat#clashNow}) unless said otherwise. */
+	/** Each player's string. Times are on the fight's clock ({@link Fighting#clashNow}) unless said otherwise. */
 	private static final class State {
 		/** The string's place of the last blow (-1: none yet). */
 		int index = -1;
@@ -188,18 +185,15 @@ public final class StringEngine {
 	private StringEngine() {
 	}
 
-	/** The phase of the server's end of tick the engine's blows land in: after {@link ComboClashCompat#EARLY}, before Combo Clash's. */
+	/** The phase of the server's end of tick the engine's blows land in: after {@link Fighting#EARLY}, before the fight's own tick. */
 	static final net.minecraft.resources.Identifier LANDING = JaymosPowers.id("string_landing");
 
-	/**
-	 * Whether the engine runs Reason's strings: Combo Clash, whose combat mode it goes by, is installed and its state can be
-	 * reached ({@link ComboClashCompat#engineReady}; if that's lost, Combo Clash's own strings take over again).
-	 */
+	/** Whether the engine runs Reason's strings (once {@link Fighting#init} has started it). */
 	public static boolean on() {
-		return running && ComboClashCompat.engineReady();
+		return running && Fighting.engineReady();
 	}
 
-	/** From {@code ComboClashCompat.init}, once Combo Clash's state can be reached: the engine takes Reason's strings. */
+	/** From {@code Fighting.init}: the engine takes Reason's strings. */
 	public static void init() {
 		if (running) {
 			return;
@@ -207,11 +201,10 @@ public final class StringEngine {
 		running = true;
 		PayloadTypeRegistry.serverboundPlay().register(Blow.TYPE, Blow.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Blow.TYPE, (payload, ctx) -> clicked(ctx.player(), payload.target(), payload.jump()));
-		// After ComboClashCompat's early phase (which holds a heavy wound up before this looks at its landing) and before
-		// Combo Clash's own end of tick, in the default phase. Andy (2026-12-15, combat mode on): "I CANT ATTACK ANYONE?".
-		// On the tick a blow lands Combo Clash's tickAction puts the action back to NONE; run after it, this read every blow
-		// as cut short (blowStart no longer its start) and none ever landed.
-		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(ComboClashCompat.EARLY, LANDING);
+		// After the fight's early phase (which holds a heavy wound up before this looks at its landing) and before the fight's
+		// own tick, in the default phase: that one ends the blow as it lands (Fighting#tick), so run after it this would read
+		// every blow as cut short (blowStart no longer its start) and none would ever land.
+		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(Fighting.EARLY, LANDING);
 		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(LANDING, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
 		ServerTickEvents.END_SERVER_TICK.register(LANDING, server -> {
 			if (STATES.isEmpty()) {
@@ -264,20 +257,20 @@ public final class StringEngine {
 		}
 	}
 
-	/** Whether {@code player} may start a blow of the string just now (what Combo Clash's M1 hook was asked for its string). */
+	/** Whether {@code player} may start a blow of the string just now . */
 	private static boolean mayStrike(ServerPlayer player) {
-		return player.isAlive() && com.jaymospowers.combat.CombatStance.on(player) && !player.isSpectator() && !ComboClashCompat.cantFight(player)
-			&& !com.jaymospowers.power.chrono.ChronoFlow.stunned(player) && !ComboClashCompat.clashStunned(player)
+		return player.isAlive() && com.jaymospowers.combat.CombatStance.on(player) && !player.isSpectator() && !Fighting.cantFight(player)
+			&& !com.jaymospowers.power.chrono.ChronoFlow.stunned(player) && !Fighting.clashStunned(player)
 			&& !com.jaymospowers.core.finisher.Finishers.busy(player);
 	}
 
 	/** Ticks until {@code player}'s next blow may start (0 or less: now). */
 	private static long waitFor(ServerPlayer player, State state) {
-		long now = ComboClashCompat.clashNow(player);
-		long wait = Math.max(ComboClashCompat.blowReady(player) - now, state.steppedUntil - player.level().getGameTime());
-		if (!state.landed && ComboClashCompat.blowStart(player) == state.start) {
+		long now = Fighting.clashNow(player);
+		long wait = Math.max(Fighting.blowReady(player) - now, state.steppedUntil - player.level().getGameTime());
+		if (!state.landed && Fighting.blowStart(player) == state.start) {
 			// (a blow still on its way in: at least until it lands, and a tick more)
-			int impact = ComboClashCompat.blowImpact(player);
+			int impact = Fighting.blowImpact(player);
 			wait = Math.max(wait, state.start + Math.max(impact, 0) - now + 1L);
 		}
 		return wait;
@@ -287,15 +280,15 @@ public final class StringEngine {
 		state.buffered = NO_TARGET;
 		state.bufferedAt = -1L;
 		state.early = false;
-		long now = ComboClashCompat.clashNow(player);
-		boolean going = state.index >= 0 && now - ComboClashCompat.lastBlow(player) <= STRING_TICKS;
+		long now = Fighting.clashNow(player);
+		boolean going = state.index >= 0 && now - Fighting.lastBlow(player) <= STRING_TICKS;
 		if (!going) {
 			stringOver(state);
 		}
 		int place = going ? (state.index + 1) % PLACES : 0;
 		// (a Z Fighter's mode holds the fourth back for its extra light blows: the place it gives is the one kept)
-		ComboClashCompat.starting(player);
-		place = ComboClashCompat.comboIndex(place);
+		Fighting.starting(player);
+		place = Fighting.comboIndex(place);
 		// (the Footings stance: the move is the next of the footing stood in, if it has any; its last is the finisher)
 		state.footingPick = StringPicks.DEFAULT;
 		state.footingLast = false;
@@ -303,13 +296,13 @@ public final class StringEngine {
 			footingPick(player, state);
 		}
 		boolean fourth = state.footingPick != StringPicks.DEFAULT ? state.footingLast : place == PLACES - 1;
-		int variant = ComboClashCompat.variant(fourth ? jump ? ComboClashCompat.UPPERCUT : ComboClashCompat.FOURTH : place);
-		MoveData.Move predicted = predict(player, ComboClashCompat.blowNumber(player), fourth);
+		int variant = Fighting.variant(fourth ? jump ? Fighting.UPPERCUT : Fighting.FOURTH : place);
+		MoveData.Move predicted = predict(player, Fighting.blowNumber(player), fourth);
 		int speed = speed(predicted);
 		float pace = pace(player);
 		int impact = Math.max(1, Math.round(IMPACT[speed] / pace));
 		int recovery = Math.max(1, Math.round(RECOVERY[speed] / pace));
-		long started = ComboClashCompat.engineBlow(player, variant, impact, recovery);
+		long started = Fighting.engineBlow(player, variant, impact, recovery);
 		if (started == Long.MIN_VALUE) {
 			state.footingPick = StringPicks.DEFAULT;
 			return;
@@ -324,12 +317,12 @@ public final class StringEngine {
 		state.pace = pace;
 		try {
 			// (a riposte is quicker, the other grip slower or quicker: they set the landing themselves, and the rate the motion plays at)
-			float rate = ComboClashCompat.swingRate(player, (float) IMPACT[1] / impact);
-			boolean ours = ComboClashCompat.ownSwing(player, rate);
-			ComboClashCompat.clashMotion(player, ours, variant, rate);
+			float rate = Fighting.swingRate(player, (float) IMPACT[1] / impact);
+			boolean ours = Fighting.ownSwing(player, rate);
+			Fighting.clashMotion(player, ours, variant, rate);
 			// (the whoosh waits for the swing to go: a key still down then holds the blow wound up, and it's heard on the let-go)
 			float pitch = 1.3F + player.getRandom().nextFloat() * 0.2F;
-			if (!ComboClashCompat.swingSound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.35F, pitch)) {
+			if (!Fighting.swingSound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.35F, pitch)) {
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
 					0.35F, pitch);
 			}
@@ -356,32 +349,32 @@ public final class StringEngine {
 		if (state == null || state.idle()) {
 			return;
 		}
-		long now = ComboClashCompat.clashNow(player);
+		long now = Fighting.clashNow(player);
 		if (!state.landed) {
-			if (ComboClashCompat.blowStart(player) != state.start) {
+			if (Fighting.blowStart(player) != state.start) {
 				// cut short before it landed (a dodge, a dash, a feint, a flinch, a daze, a move): the string keeps its place
 				state.landed = true;
 				state.start = Long.MIN_VALUE;
-			} else if (!com.jaymospowers.combat.CombatStance.on(player) || ComboClashCompat.cantFight(player)
+			} else if (!com.jaymospowers.combat.CombatStance.on(player) || Fighting.cantFight(player)
 				|| com.jaymospowers.core.finisher.Finishers.busy(player)) {
 				// (out of combat mode, out of the fight, or into an execution: the blow under way goes)
-				ComboClashCompat.daze(player, 0);
-				ComboClashCompat.blowOver(player, state.start);
+				Fighting.daze(player, 0);
+				Fighting.blowOver(player, state.start);
 				state.landed = true;
 				state.start = Long.MIN_VALUE;
 			} else {
-				int impact = ComboClashCompat.blowImpact(player);
+				int impact = Fighting.blowImpact(player);
 				if (impact >= 0 && now - state.start >= impact) {
 					land(player, state, now);
 				}
 			}
 		}
-		if (state.landed && state.start != Long.MIN_VALUE && now >= ComboClashCompat.blowReady(player)) {
-			// its recovery is over: Combo Clash's state lets go of it
-			ComboClashCompat.blowOver(player, state.start);
+		if (state.landed && state.start != Long.MIN_VALUE && now >= Fighting.blowReady(player)) {
+			// its recovery is over: the fight's state lets go of it
+			Fighting.blowOver(player, state.start);
 			state.start = Long.MIN_VALUE;
 		}
-		if (state.landed && state.index >= 0 && now - ComboClashCompat.lastBlow(player) > STRING_TICKS) {
+		if (state.landed && state.index >= 0 && now - Fighting.lastBlow(player) > STRING_TICKS) {
 			stringOver(state);
 		}
 		long time = player.level().getGameTime();
@@ -394,7 +387,7 @@ public final class StringEngine {
 			}
 		}
 		if (state.early) {
-			if (!ComboClashCompat.attackDown(player)) {
+			if (!Fighting.attackDown(player)) {
 				// let go before its turn: it was only an early click
 				state.early = false;
 			} else if (waitFor(player, state) <= 0L && mayStrike(player)) {
@@ -416,7 +409,7 @@ public final class StringEngine {
 		state.landed = true;
 		state.landedAt = now;
 		int struck = 0;
-		ComboClashCompat.beforeHit(player);
+		Fighting.beforeHit(player);
 		try {
 			ServerLevel level = player.level();
 			for (LivingEntity target : targets(player, state.target)) {
@@ -426,43 +419,45 @@ public final class StringEngine {
 			}
 		} finally {
 			// (the recovery before the next blow, combat.Tempo: a quick one after a hit, a long one after a miss)
-			ComboClashCompat.afterHit(player);
+			Fighting.afterHit(player);
 		}
 		state.struck = struck;
 		// (the Footings stance: the blow leaves you in the footing its move ends in)
 		if (Footings.uses(player) && state.move != null) {
 			Footings.set(player, Footings.current(player).after(state.move.footing()));
 		}
-		if (struck > 0 && !ComboClashCompat.held(player)) {
+		if (struck > 0 && !Fighting.held(player)) {
 			// (after a blow that met someone the wait goes by the move it turned out to be; a heavy keeps its own)
-			ComboClashCompat.readyAt(player, now + Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace)));
+			Fighting.readyAt(player, now + Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace)));
 		}
 		for (Listener listener : LISTENERS) {
 			listener.landed(player, state.move, struck);
 		}
 	}
 
-	/** {@code player}'s blow on {@code target}: true if it landed on it (or met Combo Clash's block). */
+	/** {@code player}'s blow on {@code target}: true if it landed on it (or met bare hands' block). */
 	private static boolean strike(ServerLevel level, ServerPlayer player, State state, LivingEntity target) {
-		boolean heavy = ComboClashCompat.held(player);
+		boolean heavy = Fighting.held(player);
 		ItemStack weapon = player.getMainHandItem();
 		DamageSource source = player.damageSources().playerAttack(player);
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		base = EnchantmentHelper.modifyDamage(level, weapon, target, source, Math.max(0.0F, base));
-		float damage = ComboClashCompat.blowDamage(player, target, state.variant, base);
-		ComboClashCompat.hittingOurs(player, target, damage);
+		float damage = Fighting.blowDamage(player, target, state.variant, base);
+		Fighting.hittingOurs(player, target, damage);
 		try {
-			if (target instanceof ServerPlayer defender && ComboClashCompat.blocking(defender)) {
-				// (Combo Clash's block, which bare hands and the weapons our guard can't raise still hold up, meets the blow; a
-				// heavy or a lunge has already let it down, ComboClashCompat#beforeHit)
-				boolean parry = ComboClashCompat.parryWindow(defender);
-				ComboClashCompat.clashFeel(parry ? "PARRY" : "BLOCK", parry ? defender : player, parry ? player : defender, LIGHT_STOP);
-				level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS,
-					0.7F, parry ? 1.4F : 1.0F);
-				if (parry) {
-					ComboClashCompat.daze(player, com.jaymospowers.combat.Tempo.FLINCH_ATTACK);
+			if (target instanceof ServerPlayer defender && Fighting.blocks(defender, player)) {
+				// (bare hands' block, combat.BareGuard, meets the blow: parried in its first moments, else stopped for feathers;
+				// a heavy goes through it, a lunge or the launcher only a parry stops, Fighting#blocks)
+				boolean parry = Fighting.parryWindow(defender) && !player.entityTags().contains(com.jaymospowers.combat.Guard.UNPARRYABLE_TAG);
+				if (com.jaymospowers.combat.BareGuard.meet(defender, player, damage, parry, player.getEyePosition())) {
+					level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS,
+						0.7F, parry ? 1.4F : 1.0F);
+					if (parry) {
+						Fighting.daze(player, com.jaymospowers.combat.Tempo.FLINCH_ATTACK);
+					}
+					return true;
 				}
-				return true;
+				// (run out of feathers: the guard broke, and the blow lands)
 			}
 			Vec3 moving = target.getDeltaMovement();
 			target.setInvulnerableTime(0);
@@ -475,35 +470,35 @@ public final class StringEngine {
 				weapon.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
 			}
 			if (target instanceof ServerPlayer victim) {
-				// (Combo Clash's blows filled the evasive meter: so do ours)
-				ComboClashCompat.fillEvasive(victim);
+				// (a blow taken fills the evasive meter)
+				Fighting.fillEvasive(victim);
 			}
 			// the flinch, through the poise (a mob's poise takes the first few; a player winding up a riposte trades)
-			int stun = ComboClashCompat.stunTicks(target, heavy ? HEAVY_STUN : LIGHT_STUN);
+			int stun = Fighting.stunTicks(target, heavy ? HEAVY_STUN : LIGHT_STUN);
 			if (stun > 0) {
-				ComboClashCompat.clashStun(target, stun);
+				Fighting.clashStun(target, stun);
 			}
-			ComboClashCompat.clashFeel(heavy ? "HEAVY" : "LIGHT", player, target, heavy ? HEAVY_STOP : LIGHT_STOP);
+			Fighting.clashFeel(heavy ? "HEAVY" : "LIGHT", player, target, heavy ? HEAVY_STOP : LIGHT_STOP);
 			sound(level, target, heavy, damage);
 			// (only a nudge: the string's next blow still reaches; the heavy's and the sets' throws are landedOn's)
 			Vec3 away = new Vec3(target.getX() - player.getX(), 0.0, target.getZ() - player.getZ());
 			away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
-			Vec3 nudge = ComboClashCompat.steady(target) ? Vec3.ZERO : away.scale(NUDGE);
+			Vec3 nudge = Fighting.steady(target) ? Vec3.ZERO : away.scale(NUDGE);
 			target.setDeltaMovement(moving.x * 0.5 + nudge.x, Math.min(target.getDeltaMovement().y, Math.max(moving.y, 0.0)), moving.z * 0.5 + nudge.z);
 			target.syncVelocity = true;
-			ComboClashCompat.landedOn(player, target, state.variant, damage);
+			Fighting.landedOn(player, target, state.variant, damage);
 			return true;
 		} finally {
-			ComboClashCompat.hitDone();
+			Fighting.hitDone();
 		}
 	}
 
-	/** How it sounds as it lands: quieter and higher the less it does ({@link ComboClashCompat#HIT_VOLUME}), a heavy's thud whole. */
+	/** How it sounds as it lands: quieter and higher the less it does ({@link Fighting#HIT_VOLUME}), a heavy's thud whole. */
 	private static void sound(ServerLevel level, LivingEntity target, boolean heavy, float damage) {
-		float weight = heavy ? 1.0F : Mth.clamp(damage / ComboClashCompat.HIT_FULL_DAMAGE, ComboClashCompat.HIT_LEAST, 1.0F);
+		float weight = heavy ? 1.0F : Mth.clamp(damage / Fighting.HIT_FULL_DAMAGE, Fighting.HIT_LEAST, 1.0F);
 		level.playSound(null, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
 			heavy ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS,
-			ComboClashCompat.HIT_VOLUME * weight, 1.0F + ComboClashCompat.HIT_LIGHT_PITCH * (1.0F - weight));
+			Fighting.HIT_VOLUME * weight, 1.0F + Fighting.HIT_LIGHT_PITCH * (1.0F - weight));
 	}
 
 	/**
@@ -635,7 +630,7 @@ public final class StringEngine {
 	/** Whether {@code player} is in a blow of the string (till it lands) or a step just now ({@link Footings#step}). */
 	public static boolean busy(ServerPlayer player) {
 		State state = STATES.get(player.getUUID());
-		return state != null && (!state.landed && ComboClashCompat.blowStart(player) == state.start
+		return state != null && (!state.landed && Fighting.blowStart(player) == state.start
 			|| player.level().getGameTime() < state.steppedUntil);
 	}
 
@@ -673,12 +668,12 @@ public final class StringEngine {
 		if (!ducking && !hopping) {
 			return false;
 		}
-		long now = ComboClashCompat.clashNow(player);
+		long now = Fighting.clashNow(player);
 		if (state.landed) {
 			if (state.landedAt == Long.MIN_VALUE || now - state.landedAt > ACTIVE_AFTER) {
 				return false;
 			}
-		} else if (ComboClashCompat.blowStart(player) != state.start || now < state.start + ComboClashCompat.blowImpact(player) - ACTIVE_BEFORE) {
+		} else if (Fighting.blowStart(player) != state.start || now < state.start + Fighting.blowImpact(player) - ACTIVE_BEFORE) {
 			return false;
 		}
 		int line = com.jaymospowers.combat.GuardStances.line(player, source);
@@ -698,21 +693,31 @@ public final class StringEngine {
 
 	// ---- cancels and links ------------------------------------------------------------------------------------------
 
+	/** A blow of {@code player}'s was cut short (a dash, a dodge, a stun): no click kept for later follows it. */
+	public static void dropBuffered(ServerPlayer player) {
+		State state = STATES.get(player.getUUID());
+		if (state != null) {
+			state.buffered = NO_TARGET;
+			state.bufferedAt = -1L;
+			state.early = false;
+		}
+	}
+
 	/** Where in a blow {@code player} is just now. */
 	public static Window window(ServerPlayer player) {
 		State state = STATES.get(player.getUUID());
 		if (state == null || state.start == Long.MIN_VALUE) {
 			return Window.NONE;
 		}
-		long now = ComboClashCompat.clashNow(player);
+		long now = Fighting.clashNow(player);
 		if (!state.landed) {
-			if (ComboClashCompat.blowStart(player) != state.start) {
+			if (Fighting.blowStart(player) != state.start) {
 				return Window.NONE;
 			}
-			return ComboClashCompat.heavyUnderWay(player) || now < state.start + ComboClashCompat.blowImpact(player) - ACTIVE_BEFORE
+			return Fighting.heavyUnderWay(player) || now < state.start + Fighting.blowImpact(player) - ACTIVE_BEFORE
 				? Window.WIND_UP : Window.ACTIVE;
 		}
-		return now < ComboClashCompat.blowReady(player) ? Window.RECOVERY : Window.NONE;
+		return now < Fighting.blowReady(player) ? Window.RECOVERY : Window.NONE;
 	}
 
 	/** Whether a link may go from {@code player}'s blow just now: in its recovery, after a blow that landed on someone. */
@@ -734,11 +739,11 @@ public final class StringEngine {
 		}
 		State state = STATES.get(player.getUUID());
 		if (window == Window.WIND_UP) {
-			ComboClashCompat.daze(player, 0);
+			Fighting.daze(player, 0);
 		}
 		if (state != null && window != Window.NONE) {
-			ComboClashCompat.blowOver(player, state.start);
-			ComboClashCompat.readyAt(player, ComboClashCompat.clashNow(player));
+			Fighting.blowOver(player, state.start);
+			Fighting.readyAt(player, Fighting.clashNow(player));
 			state.landed = true;
 			state.start = Long.MIN_VALUE;
 		}

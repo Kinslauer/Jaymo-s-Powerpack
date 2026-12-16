@@ -330,7 +330,7 @@ public final class PoseTakeover {
 	}
 
 	/**
-	 * (0.16.21) One of our poses other than nursing a wound (which lets go under any of them) is on, or one of Combo Clash's
+	 * (0.16.21) One of our poses other than nursing a wound (which lets go under any of them) is on, or one of the fight's
 	 * motions is: ours give way to it.
 	 */
 	public static boolean posedOtherwise(AvatarRenderState s) {
@@ -384,7 +384,7 @@ public final class PoseTakeover {
 			|| s.getData(ArsenalArmPose.KEY) != null || s.getData(ArsenalArmPose.AIM_KEY) != null
 			|| s.getData(ArsenalArmPose.DRAW_KEY) != null
 			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null
-			// one of Combo Clash's motions (its strings, dashes, blocks and flinches) is on this player
-			|| com.jaymospowers.client.compat.ComboClashClient.moving(s, allowRun);
+			// one of the fight's own motions (a dash or the evasive, FightingClient#motion) is on this player
+			|| com.jaymospowers.client.combat.FightingClient.moving(s, allowRun);
 	}
 }

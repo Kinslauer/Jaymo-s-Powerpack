@@ -1,7 +1,6 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.compat.ComboClashCompat;
 import com.jaymospowers.core.HitStop;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.BodyPlan;
@@ -58,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
  * let go and you step in and bash (a push, bare-handed), harder and further the fuller it was. A charge is a wind-up like
  * any other: a blow that lands on you while you hold it spoils it, and so does someone else's shove.</li>
  * <li><b>F + right click</b>: a front kick ({@link #kick}). Never charged. It knocks a raised guard aside (a shield, a
- * weapon's guard, Combo Clash's block), so it's the answer to someone hiding behind one; your own guard is held back for
+ * weapon's guard, bare hands' block), so it's the answer to someone hiding behind one; your own guard is held back for
  * {@link #KICK_RECOVERY} ticks after it.</li>
  * <li><b>Interrupts</b> ({@link #interrupt}). Any of them landing on someone mid attack (winding up a blow, drawing a bow, or
  * in the swing itself) spoils that attack and stuns them ({@link #INTERRUPT_STUN}); a charged bash or push landing during
@@ -275,7 +274,7 @@ public final class Bash {
 	}
 
 	/**
-	 * Whether {@code body} is in the startup of an attack (server): winding up a blow (ours, Combo Clash's string's, a held
+	 * Whether {@code body} is in the startup of an attack (server): winding up a blow (ours, the string's, a held
 	 * heavy, a Kingdoms fighter's swing, a leap's crouch), drawing a bow, or charging a bash.
 	 */
 	public static boolean startup(LivingEntity body) {
@@ -283,7 +282,7 @@ public final class Bash {
 			return true;
 		}
 		if (body instanceof ServerPlayer player) {
-			return ComboClashCompat.windingUp(player);
+			return Fighting.windingUp(player);
 		}
 		return body instanceof Mob mob && (AttackTells.windingUp(mob) || Pounce.winding(mob) || Tempo.kingdomsWindingUp(mob)
 			|| NPC_MOVES.containsKey(mob));
@@ -295,7 +294,7 @@ public final class Bash {
 			return STARTUP;
 		}
 		if (body instanceof ServerPlayer player) {
-			return ComboClashCompat.swinging(player) ? SWING : NONE;
+			return Fighting.swinging(player) ? SWING : NONE;
 		}
 		return body instanceof Mob mob && Pounce.flying(mob) ? SWING : NONE;
 	}
@@ -499,7 +498,7 @@ public final class Bash {
 	private static void stun(ServerLevel level, LivingEntity by, LivingEntity target, int ticks) {
 		Stagger.stagger(level, target, by, by.position(), 1.0F, 0);
 		if (target instanceof ServerPlayer player) {
-			ComboClashCompat.stun(player, ticks);
+			Fighting.stun(player, ticks);
 			Tempo.lockGuard(player, ticks / 2, false);
 		} else {
 			DarktideStatus.stun(target, ticks);
@@ -516,7 +515,7 @@ public final class Bash {
 		}
 		if (Tripped.knockDown(target, ticks)) {
 			if (target instanceof ServerPlayer player) {
-				ComboClashCompat.stun(player, ticks);
+				Fighting.stun(player, ticks);
 			}
 			return true;
 		}
@@ -527,7 +526,7 @@ public final class Bash {
 		return false;
 	}
 
-	/** Knocks aside a guard {@code target} has up (a shield, a weapon's guard, Combo Clash's block) for {@code seconds}. True if one was up. */
+	/** Knocks aside a guard {@code target} has up (a shield, a weapon's guard, bare hands' block) for {@code seconds}. True if one was up. */
 	public static boolean breakGuard(ServerLevel level, LivingEntity target, float seconds) {
 		boolean was = false;
 		if (target.isUsingItem() && target.getUseItem().has(DataComponents.BLOCKS_ATTACKS)) {
@@ -539,7 +538,7 @@ public final class Bash {
 			target.stopUsingItem();
 			was = true;
 		}
-		if (target instanceof ServerPlayer player && ComboClashCompat.breakBlock(player)) {
+		if (target instanceof ServerPlayer player && Fighting.breakBlock(player)) {
 			was = true;
 		}
 		return was;
@@ -683,9 +682,9 @@ public final class Bash {
 		}
 	}
 
-	/** Whether {@code foe} has its guard up just now: a raised shield or weapon, or Combo Clash's block. Its start is kept for the turtle. */
+	/** Whether {@code foe} has its guard up just now: a raised shield or weapon, or bare hands' block. Its start is kept for the turtle. */
 	private static boolean guarding(LivingEntity foe, long now) {
-		boolean up = foe instanceof Player player ? Guard.raised(player) || foe instanceof ServerPlayer server && ComboClashCompat.blocking(server)
+		boolean up = foe instanceof Player player ? Guard.raised(player) || foe instanceof ServerPlayer server && Fighting.blocking(server)
 			: foe.isUsingItem() && foe.getUseItem().has(DataComponents.BLOCKS_ATTACKS);
 		if (!up) {
 			GUARD_SINCE.remove(foe);
@@ -712,7 +711,7 @@ public final class Bash {
 		if (attack == NONE && !turtle || !mob.hasLineOfSight(foe)) {
 			return;
 		}
-		boolean held = attack == STARTUP && (charging(foe) || foe instanceof ServerPlayer player && ComboClashCompat.held(player));
+		boolean held = attack == STARTUP && (charging(foe) || foe instanceof ServerPlayer player && Fighting.held(player));
 		float roll = mob.getRandom().nextFloat();
 		if (attack == NONE) {
 			// a turtle: kick the guard aside

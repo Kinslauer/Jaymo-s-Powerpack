@@ -351,7 +351,7 @@ public final class ArmedPose {
 		// Never add a fading guard's offsets to a swing or to a kneeling body.
 		if (track == null || !on && (SwingElbows.attacking(state) || state.swingAnimation > 0.0F
 			|| state.getData(com.jaymospowers.client.CrouchPose.KEY) != null
-			|| state instanceof AvatarRenderState avatar && com.jaymospowers.client.compat.ComboClashClient.moving(avatar)
+			|| state instanceof AvatarRenderState avatar && com.jaymospowers.client.combat.FightingClient.moving(avatar)
 			|| !(state instanceof AvatarRenderState) && PoseTakeover.mobPosedOtherwise(state))) {
 			return;
 		}

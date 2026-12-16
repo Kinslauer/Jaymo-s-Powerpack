@@ -2,7 +2,7 @@ package com.jaymospowers.client.mixin;
 
 import com.jaymospowers.client.LedgeClient;
 import com.jaymospowers.client.combat.FirstPersonCombatStance;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * during a melee, but Combo Clash's swings in combat mode still drew a first-person arm past both. Every first-person
  * arm, by any route, is drawn through {@code AvatarRenderer.renderHand}, so it is stopped here: while the body is shown,
  * First-person Model isn't showing vanilla hands (a gun, the musket, a spear or riding keep theirs), and you're in a
- * melee ({@link FirstPersonCombatStance#bodyMelee}) or Combo Clash is playing one of its motions on you. The body's own
+ * melee ({@link FirstPersonCombatStance#bodyMelee}) or the fight is playing one of its motions on you (a dash, the evasive). The body's own
  * arms carry the swing.
  */
 @Mixin(value = AvatarRenderer.class, priority = 900)
@@ -37,7 +37,7 @@ abstract class BodyFirstPersonHandMixin {
 		if (self == null || !FirstPersonCompat.bodyShown() || FirstPersonCompat.vanillaHandsShown()) {
 			return;
 		}
-		if (FirstPersonCombatStance.bodyMelee(self) || ComboClashClient.motion(self) != null && !LedgeClient.active()
+		if (FirstPersonCombatStance.bodyMelee(self) || FightingClient.motion(self) != null && !LedgeClient.active()
 			&& !self.isUsingItem() && !com.jaymospowers.client.armory.BayonetClient.firstPersonClip(self)) {
 			ci.cancel();
 		}

@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 /**
  * The share of the last blow that got through its target's armour ({@link HitShare}), kept a moment so the camera kick
- * Combo Clash plays for that blow ({@code HitFeelMixin}) can be as heavy as the blow got: a blow armour turned kicks the
+ * the hit-stop plays for that blow ({@code HitStopClient}) can be as heavy as the blow got: a blow armour turned kicks the
  * camera less (down to {@link #LEAST_KICK} of it), one that went clean through kicks it fully.
  */
 public final class HitShareClient {

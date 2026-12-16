@@ -1,6 +1,6 @@
 package com.jaymospowers.power.darktide;
 
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.mortal.AirCombo;
 import java.util.ArrayDeque;
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Ink marks and the cuts that land late (stylish combat patch 5, picks {@code dt-late-cuts} and {@code dt-three-arms}):
  * <ul>
- * <li><b>Marks</b>: each blow of a Darktide user's string with a katana (Combo Clash's blows, not the keyed moves) leaves
+ * <li><b>Marks</b>: each blow of a Darktide user's string with a katana (the string's blows, not the keyed moves) leaves
  * a thin dark line on the foe, up to {@link #MOST} on one, each holding {@link #SHARE} of that blow. They fade
  * {@link #FADE_TICKS} after the last one is cut. The Maelstrom's trident leaves them too ({@link #mark}).</li>
  * <li><b>Sheathing</b>: raising the guard ({@code DarktideGuard#setGuard}) opens every mark you left on foes within
@@ -102,7 +102,7 @@ final class DarktideMarks {
 		}
 		if (DarktideWeapons.isKatana(player.getMainHandItem())) {
 			mark(player, entity, taken * SHARE);
-		} else if (DarktidePower.live(player).arms == DarktideState.ARMS_FISTS && ComboClashCompat.blowNumber(player) >= ComboClashCompat.FOURTH + 1
+		} else if (DarktidePower.live(player).arms == DarktideState.ARMS_FISTS && Fighting.blowNumber(player) >= Fighting.FOURTH + 1
 			&& entity.isAlive()) {
 			AirCombo.launcher(player, entity);
 		}

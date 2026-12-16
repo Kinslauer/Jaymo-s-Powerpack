@@ -37,7 +37,7 @@ public final class BayonetClient {
 				gap--;
 			}
 		});
-		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			if (clicks <= 0 || !BayonetClash.empty(player.getMainHandItem()) || stringLocked()) {
 				return false;
 			}
@@ -49,12 +49,12 @@ public final class BayonetClient {
 		});
 	}
 
-	/** Whether the empty musket's click is Combo Clash's string: a fight's lock held in combat mode. */
+	/** Whether the empty musket's click is the string: a fight's lock held in combat mode. */
 	public static boolean stringLocked() {
-		return LockOnClient.locked() != null && !com.jaymospowers.client.compat.ComboClashClient.off();
+		return LockOnClient.locked() != null && !com.jaymospowers.client.combat.FightingClient.off();
 	}
 
-	/** Whether the click with what's in hand is the musket's own, not Combo Clash's (for {@code ComboClashClient#yieldsAttack}). */
+	/** Whether the click with what's in hand is the musket's own, not the string's (for {@code FightingClient#yieldsAttack}). */
 	public static boolean ownsAttack(LocalPlayer player) {
 		ItemStack held = player.getMainHandItem();
 		return TaczFlintlocks.bayonetMetal(held) != null && (!BayonetClash.empty(held) || !stringLocked());

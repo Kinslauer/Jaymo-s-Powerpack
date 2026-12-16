@@ -1,7 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.compat.ClashMoveSet;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -9,8 +9,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The Great Ape's swipes ({@link ApeMoves#swipe}) in Combo Clash's 4-hit string (Andy, 2026-11-29). Each of the first
- * three blows is a wide arm swipe, left and right in turn; the fourth is the two-handed overhead slam. Combo Clash's own
+ * The Great Ape's swipes ({@link ApeMoves#swipe}) in the 4-hit string (Andy, 2026-11-29). Each of the first
+ * three blows is a wide arm swipe, left and right in turn; the fourth is the two-handed overhead slam. The string's own
  * blow strikes the foe in its reach (its timing and damage, its soft finisher throw), and as it lands the swipe's sweep
  * catches everyone else across his front out to the swipe's reach, flung across the arc as a swipe flings them. His
  * held tap of the attack key is still the ape smash and grab ({@code ApeSmashClient}), not a held blow.
@@ -23,7 +23,7 @@ public final class ApeClash {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			if (!ZFighterLineage.ape(player) || !ApeMoves.able(player, ZFighterPower.live(player))) {
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
 			long now = player.level().getGameTime();
 			boolean left = ApeMoves.nextLeft(player);
@@ -31,7 +31,7 @@ public final class ApeClash {
 			int kind = blow.fourth() ? ApeMoves.GROUND_SLAM : left ? ApeMoves.SWIPE_LEFT : ApeMoves.SWIPE_RIGHT;
 			player.setAttached(ApeMoves.ACTION, new ApeMoves.Action(kind, now));
 			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", blow.fourth() ? 1 : 0);
-			return ComboClashCompat.THROWN;
+			return Fighting.THROWN;
 		}
 
 		@Override

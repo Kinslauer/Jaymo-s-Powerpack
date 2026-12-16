@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * ring of eight kinds, clockwise from the top (blades, axes, long arms, pistols, bare fists, the off hand's shields and
  * arrows, tools, the tool belt), each showing one of what the body carries of that kind: the hotbar's weapons and tools, the back slot's
  * item and the belt's tools (everyone's base slots and a worn belt's). A weapon, a shield or bare fists picked puts
- * Combo Clash's combat mode on. Point at a kind and let go (or click) to bring it to hand; Q and E, or the mouse wheel,
+ * combat mode on. Point at a kind and let go (or click) to bring it to hand; Q and E, or the mouse wheel,
  * step through a kind with more than one. A quick tap leaves the wheel open until a click, the key again, or Escape. In
  * the middle, the pick's name, where it's carried and how worn it is. It doesn't pause, and the world stays in view.
  * <p>An Arsenal's tap swaps through the rift rack instead ({@code power.arsenal.ArsenalRack}); held, the wheel opens as ever.

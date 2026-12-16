@@ -1,6 +1,5 @@
 package com.jaymospowers.client.combat;
 
-import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.combat.Seize;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -27,9 +26,9 @@ public final class GrappleClient {
 	}
 
 	public static void init() {
-		ClientPreAttackCallback.EVENT.register(ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> Seize.grappling(player) || pinned);
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, GrappleClient::tick);
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, GrappleClient::held);
+		ClientPreAttackCallback.EVENT.register(FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> Seize.grappling(player) || pinned);
+		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, GrappleClient::tick);
+		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, GrappleClient::held);
 	}
 
 	/** Whether you're held in someone's grapple now (your keys do nothing but Sneak, the struggle). */

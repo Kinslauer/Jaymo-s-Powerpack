@@ -58,8 +58,6 @@ public final class KeyClashes {
 	/** Shares that are meant: never a clash. */
 	static final List<String> PLANNED = List.of(
 		"key.jaymospowers.guard|key.swapOffhand",
-		"key.jaymospowers.guard|key.comboclash.*",
-		"key.jaymospowers.dodge|key.comboclash.dash",
 		"key.jaymospowers.limbo_leave|key.jaymospowers.skip_cinematic");
 	/** Mods whose keys count only once the mod says they work for you ({@link #SHARE_LIVE}): their class, heritage and form keys share keys on purpose. */
 	static final List<String> ASKS_FIRST = List.of("key.jaymoskingdoms.");

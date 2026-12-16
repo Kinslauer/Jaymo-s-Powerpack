@@ -37,8 +37,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>One hand on a great weapon or a polearm</b>, at Kingdoms Might {@link #ONE_HAND_MIGHT} or more: swings take
  * {@link #ONE_PACE} as long and land at {@link #ONE_DAMAGE}, and it weighs on a guard as a one-hander does.</li>
  * </ul>
- * Swing pace is the weapon's attack speed (vanilla's and Better Combat's swings) and Combo Clash's wind-up
- * ({@link #pace}, {@code ComboClashCompat#swingRate}).
+ * Swing pace is the weapon's attack speed (vanilla's and Better Combat's swings) and the string's wind-up
+ * ({@link #pace}, {@code Fighting#swingRate}).
  */
 public final class Grip {
 	/** Two hands on a one-hander: how much longer its swings take, how much harder they land (times). */

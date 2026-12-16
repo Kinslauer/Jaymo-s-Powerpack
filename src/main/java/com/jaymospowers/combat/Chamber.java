@@ -1,6 +1,5 @@
 package com.jaymospowers.combat;
 
-import com.jaymospowers.compat.ComboClashCompat;
 import com.jaymospowers.stamina.Feathers;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
  * Chambering: matching an incoming melee blow's line with your own swing wind-up deflects it off your blade into a
  * counter exchange.
  * <ul>
- * <li>While winding up a melee weapon swing (Combo Clash's wind-up, or the start of a vanilla/Better Combat swing), if a
+ * <li>While winding up a melee weapon swing (the string's wind-up, or the start of a vanilla/Better Combat swing), if a
  * frontal melee blow arrives on the same line as your {@link GuardStances} stance (High, Mid or Low), the blades clash
  * instead of hitting you.</li>
  * <li>Unparryable (red) and unblockable (yellow) blows can't be chambered.</li>
@@ -29,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * </ul>
  */
 public final class Chamber {
-	/** Share of a vanilla/Better Combat swing from start that counts as a chamber wind-up when Combo Clash isn't winding up. */
+	/** Share of a vanilla/Better Combat swing from start that counts as a chamber wind-up when the string isn't winding up. */
 	static final float SWING_WINDUP_SHARE = 0.45F;
 	/** Minimum ticks between chambers for one player, so swinging can't deflect a whole crowd at once. */
 	static final int COOLDOWN = 12;
@@ -68,7 +67,7 @@ public final class Chamber {
 		if (!Guard.weaponGuard(main)) {
 			return false;
 		}
-		boolean winding = ComboClashCompat.windingUp(player) || (player.isSwinging() && player.getSwingAnimation(0.0F) <= SWING_WINDUP_SHARE);
+		boolean winding = Fighting.windingUp(player) || (player.isSwinging() && player.getSwingAnimation(0.0F) <= SWING_WINDUP_SHARE);
 		if (!winding) {
 			return false;
 		}

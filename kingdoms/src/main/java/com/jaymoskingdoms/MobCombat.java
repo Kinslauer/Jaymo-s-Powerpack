@@ -1309,7 +1309,7 @@ public final class MobCombat {
 
 	/**
 	 * Whether this mob is winding up a red (heavy) swing that hasn't landed yet. A player's heavy blow that lands now
-	 * interrupts it, and that floors the mob as a ragdoll (Powers' ComboClashCompat, Kitchen's CombatMode).
+	 * interrupts it, and that floors the mob as a ragdoll (Powers' Fighting, Kitchen's CombatMode).
 	 */
 	public static boolean redWindingUp(Mob mob) {
 		Swing swing = SWINGS.get(mob);

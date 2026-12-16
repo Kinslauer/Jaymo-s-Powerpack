@@ -190,7 +190,7 @@ public final class Boxing {
 		}
 
 		/**
-		 * The punches this style throws in Combo Clash's string, its finisher among them: what its string can be set to
+		 * The punches this style throws in the string, its finisher among them: what its string can be set to
 		 * ({@code combat.StringPicks#fistPicked}; Andy, 2026-12-10: "only the punches your style already throws").
 		 */
 		public java.util.List<Punch> pool() {
@@ -270,7 +270,7 @@ public final class Boxing {
 		long landAt;
 		BoxingEvades.@Nullable Strong strong;
 		boolean windGassed;
-		/** The strong attack a punch of Combo Clash's string carries, until it lands ({@link Boxing#clashThrow}). */
+		/** The strong attack a punch of the string carries, until it lands ({@link Boxing#clashThrow}). */
 		BoxingEvades.@Nullable Strong clashStrong;
 	}
 
@@ -461,7 +461,7 @@ public final class Boxing {
 	/**
 	 * Whether {@code player}'s main hand boxes (both sides). Andy (2026-12-09): "change this so fist gear is no longer
 	 * required for styles". Fist gear always does (it keeps its own extras: a cestus's damage, the bracers' block, its
-	 * wear, its look). A bare fist does in combat mode ({@code combat/CombatStance}: always, without Combo Clash), where the
+	 * wear, its look). A bare fist does in combat mode ({@code combat/CombatStance}), where the
 	 * stance was only ever shown, so an empty hand outside a fight digs, opens, places and freeruns as it always has. A Z
 	 * Fighter's bare hands stay his own art (his combos, guard and counters); with fist gear he boxes like anyone. Anything
 	 * else in hand (a blade, a tool, a block) never boxes.
@@ -744,11 +744,11 @@ public final class Boxing {
 		}
 	}
 
-	// ---- in Combo Clash's string --------------------------------------------------------------------------------------
+	// ---- in the string --------------------------------------------------------------------------------------
 
 	/**
-	 * Andy (2026-11-29): Boxing's three styles go into Combo Clash's 4-hit string ({@link BoxingClash}). Its timing, reach
-	 * and wind-up are Combo Clash's; the style picks the punch. The first three blows step through the style's own string
+	 * Andy (2026-11-29): Boxing's three styles go into the 4-hit string ({@link BoxingClash}). Its timing, reach
+	 * and wind-up are the string's; the style picks the punch. The first three blows step through the style's own string
 	 * (the Arrow Slit's jab, lead hook, cross; the Long Guard's jab, jab, cross; the Bastion's right jab), picking up where
 	 * the last left off (a pause of {@link #STRING_RESET} starts it again), and the fourth is the style's finisher
 	 * ({@link #clashFinisher}). A strong attack an evade earned still comes first. Each punch costs its stamina, gassed is
@@ -762,13 +762,13 @@ public final class Boxing {
 		if (now - state.lastPunch > STRING_RESET) {
 			state.step = 0;
 		}
-		// whatever its own rhythm had waiting is dropped: Combo Clash's string throws the punches now
+		// whatever its own rhythm had waiting is dropped: the string throws the punches now
 		state.queued = -1;
 		state.winding = -1;
 		boolean gassed = gassed(boxer);
 		BoxingEvades.Strong strong = gassed ? null : BoxingEvades.takeStrong(boxer, now);
 		// (the punch picked for this place of the style's string, on the menu's Fists page: combat.StringPicks)
-		Punch picked = strong != null ? null : com.jaymospowers.combat.StringPicks.fistPicked(boxer, style, com.jaymospowers.compat.ComboClashCompat.blowNumber(boxer), fourth);
+		Punch picked = strong != null ? null : com.jaymospowers.combat.StringPicks.fistPicked(boxer, style, com.jaymospowers.combat.Fighting.blowNumber(boxer), fourth);
 		Punch punch = strong != null ? strong.punch() : picked != null ? picked : fourth ? clashFinisher(style) : style.punch(state.step);
 		if (strong == null && !fourth) {
 			state.step++;
@@ -791,15 +791,15 @@ public final class Boxing {
 		return punch;
 	}
 
-	/** A style's last blow of Combo Clash's string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross. */
+	/** A style's last blow of the string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross. */
 	static Punch clashFinisher(@Nullable Style style) {
 		return style == Style.ARROW_SLIT ? Punch.UPPERCUT : style == Style.LONG_GUARD ? Punch.STRAIGHT : Punch.CROSS;
 	}
 
-	/** A boxer's fourth blow of Combo Clash's string hits this much harder than a plain punch (a strong attack keeps its own). */
+	/** A boxer's fourth blow of the string hits this much harder than a plain punch (a strong attack keeps its own). */
 	static final float CLASH_FINISHER_SHARE = 1.5F;
 
-	/** The damage of {@code boxer}'s punch thrown in Combo Clash's string ({@link #clashThrow}): Boxing's, not Combo Clash's. */
+	/** The damage of {@code boxer}'s punch thrown in the string ({@link #clashThrow}): Boxing's, not the plain blow's. */
 	static float clashDamage(ServerPlayer boxer, boolean fourth) {
 		State state = STATES.get(boxer.getUUID());
 		BoxingEvades.Strong strong = state == null ? null : state.clashStrong;
@@ -811,7 +811,7 @@ public final class Boxing {
 		return damage;
 	}
 
-	/** {@code boxer}'s punch in Combo Clash's string landed on {@code target}: what a landed punch earns follows it. */
+	/** {@code boxer}'s punch in the string landed on {@code target}: what a landed punch earns follows it. */
 	static void clashLanded(ServerPlayer boxer, LivingEntity target) {
 		State state = STATES.get(boxer.getUUID());
 		if (state == null) {

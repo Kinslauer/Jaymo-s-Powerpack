@@ -55,7 +55,7 @@ public final class Afterblow {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> FALLING.clear());
 	}
 
-	/** The combat mode that throws players' blows says when the one under way lands ({@code ComboClashCompat}). */
+	/** The combat mode that throws players' blows says when the one under way lands ({@code Fighting}). */
 	public static void clock(ToLongFunction<ServerPlayer> landsAt) {
 		clock = landsAt;
 	}

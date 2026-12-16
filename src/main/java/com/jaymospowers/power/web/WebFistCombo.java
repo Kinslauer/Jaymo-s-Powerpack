@@ -31,7 +31,7 @@ public final class WebFistCombo {
 	static final int STAGGER_TICKS = 30;
 	/** The crush throws the foe this fast along your look (blocks/tick) and up. */
 	static final double THROW = 1.5, THROW_LIFT = 0.45;
-	/** In Combo Clash's string the crush keeps its soft throw; a foe wrapped in web goes this much further along. */
+	/** In the string the crush keeps its soft throw; a foe wrapped in web goes this much further along. */
 	static final double STRING_WEBBED_THROW = 1.15;
 
 	private WebFistCombo() {
@@ -56,8 +56,8 @@ public final class WebFistCombo {
 
 	/**
 	 * Blow {@code n} (1 to {@link #BLOWS}) of the combo has just landed on {@code target}. {@code inString}: thrown as a blow
-	 * of Combo Clash's string ({@link WebClash}), already posed as it started, and its shove goes on Combo Clash's own
-	 * throw; the crush keeps Combo Clash's soft finisher throw (a webbed foe goes a little further) rather than its own.
+	 * of the string ({@link WebClash}), already posed as it started, and its shove goes on the string's own
+	 * throw; the crush keeps the string's soft finisher throw (a webbed foe goes a little further) rather than its own.
 	 */
 	static void blow(ServerLevel level, ServerPlayer player, LivingEntity target, int n, boolean inString) {
 		int i = Math.min(Math.max(n, 1), BLOWS) - 1;
@@ -82,7 +82,7 @@ public final class WebFistCombo {
 			WebStrength.unbind(target);
 			if (inString) {
 				if (webbed) {
-					com.jaymospowers.compat.ComboClashCompat.knock(target, v -> new Vec3(v.x * STRING_WEBBED_THROW, v.y, v.z * STRING_WEBBED_THROW));
+					com.jaymospowers.combat.Fighting.knock(target, v -> new Vec3(v.x * STRING_WEBBED_THROW, v.y, v.z * STRING_WEBBED_THROW));
 				}
 			} else {
 				WebHaul.push(target, flat.scale(THROW * (webbed ? 1.15 : 1.0)).add(0.0, THROW_LIFT, 0.0));
@@ -95,7 +95,7 @@ public final class WebFistCombo {
 			Vec3 side = i == 3 ? new Vec3(-flat.z, 0.0, flat.x).scale(player.getRandom().nextBoolean() ? 1.0 : -1.0) : flat;
 			Vec3 shove = side.scale(SHOVE[i] * more).add(0.0, LIFT[i] * more, 0.0);
 			if (inString) {
-				com.jaymospowers.compat.ComboClashCompat.knock(target, v -> v.add(shove));
+				com.jaymospowers.combat.Fighting.knock(target, v -> v.add(shove));
 			} else {
 				WebHaul.push(target, target.getDeltaMovement().add(shove));
 			}

@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Andy (2026-12-03, clip 21-31-06): "i did NOT hit him, i was locked on the gnawer, and he still finished me". A blow of
- * Combo Clash's string strikes everyone in a box in front of you, friend or foe: a villager stood beside the grave gnawer
+ * the string strikes everyone in a box in front of you, friend or foe: a villager stood beside the grave gnawer
  * Andy was locked on, each blow caught him too, MCA counted every one as Andy's (a guard's warnings, then the guard set on
  * him) and the guard cut him down.
  * <p>
