@@ -253,6 +253,7 @@ public final class ResonancePower implements Power {
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		set(player, state(player).withCooldown(slot, player.level().getGameTime(), ticks));
 	}
 

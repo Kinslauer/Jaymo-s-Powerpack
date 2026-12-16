@@ -159,7 +159,7 @@ public final class FlameAvatar {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Key.TYPE, Key.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Key.TYPE, (payload, context) -> key(context.player(), payload.key(), payload.down()));
+		ServerPlayNetworking.registerGlobalReceiver(Key.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), payload.down(), () -> key(context.player(), payload.key(), payload.down())));
 		ServerTickEvents.END_SERVER_TICK.register(FlameAvatar::serverTick);
 		// back from death with the fire full again
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, fresh, alive) -> LIVE.remove(fresh.getUUID()));
@@ -189,6 +189,7 @@ public final class FlameAvatar {
 
 	/** Takes {@code cost} flame if {@code player} has it (creative always has). True if they did. */
 	static boolean spend(ServerPlayer player, float cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		if (player.getAbilities().instabuild) {
 			return true;
 		}

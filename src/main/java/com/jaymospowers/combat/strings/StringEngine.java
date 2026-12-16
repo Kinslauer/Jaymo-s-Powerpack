@@ -68,14 +68,17 @@ import org.jspecify.annotations.Nullable;
  * the last of a footing's moves is that footing's finisher, and the blow leaves the fighter in the footing its move ends
  * in. A short step between footings holds the next blow back for {@link Footings#STEP_TICKS}.
  *
- * <p><b>Cancels and links, for abilities.</b> Abilities aren't worked into strings yet. For that step the engine says
- * where in a blow a player is ({@link #window}), whether a link may go ({@link #linkable}), lets a move cut the blow where
- * that's allowed and keep the string's place ({@link #cancelInto}), and tells listeners as each blow starts and comes
- * through ({@link #onBlow}).
+ * <p><b>Abilities in strings</b> (Andy's picks, 2026-12-16). The engine says where in a blow a player is
+ * ({@link #window}), lets an ability cut the blow where that's allowed and keep the string's place ({@link #cancelInto},
+ * {@link #keep}), and tells listeners as each blow starts and comes through ({@link #onBlow}). An ability's key meets the
+ * blow through {@link AbilityLinks}; an ability, or a whole string's move, set in a place is thrown there by
+ * {@link AbilityPlaces}.
  */
 public final class StringEngine {
 	/** A string is still going this long after its last blow (ticks): past it the next blow is the first again. */
 	public static final int STRING_TICKS = 26;
+	/** After an ability cut into a string, the string keeps its place this long for the next click (ticks, {@link #keep}). */
+	static final int KEEP_TICKS = 60;
 	/** The places of the string before it goes round: three blows and the finisher. */
 	public static final int PLACES = 4;
 	/** A click this many ticks or less before the next blow may go waits for it and goes then. */
@@ -166,6 +169,10 @@ public final class StringEngine {
 		boolean earlyJump;
 		/** Until when (game time) a step between footings holds the next blow back. */
 		long steppedUntil;
+		/** Until when (game time) the string keeps its place after an ability cut into it ({@link #keep}). */
+		long keptUntil = Long.MIN_VALUE;
+		/** The blow under way is an ability thrown from its place ({@code AbilityPlaces}): it lands no blow of its own. */
+		boolean ability;
 		/** Each footing's next move in the Footings stance (by {@link Footings.Footing#ordinal}). */
 		final int[] footingPlace = new int[Footings.Footing.values().length];
 		/** The pick the Footings stance put in for the blow being started ({@link StringPicks#DEFAULT}: none), and whether it's its footing's last. */
@@ -281,7 +288,9 @@ public final class StringEngine {
 		state.bufferedAt = -1L;
 		state.early = false;
 		long now = Fighting.clashNow(player);
-		boolean going = state.index >= 0 && now - Fighting.lastBlow(player) <= STRING_TICKS;
+		boolean going = state.index >= 0 && (now - Fighting.lastBlow(player) <= STRING_TICKS
+			|| player.level().getGameTime() <= state.keptUntil);
+		state.keptUntil = Long.MIN_VALUE;
 		if (!going) {
 			stringOver(state);
 		}
@@ -315,6 +324,7 @@ public final class StringEngine {
 		state.target = target;
 		state.struck = 0;
 		state.pace = pace;
+		state.ability = false;
 		try {
 			// (a riposte is quicker, the other grip slower or quicker: they set the landing themselves, and the rate the motion plays at)
 			float rate = Fighting.swingRate(player, (float) IMPACT[1] / impact);
@@ -331,6 +341,14 @@ public final class StringEngine {
 		}
 		MoveData.Thrown thrown = MoveData.current(player);
 		state.move = thrown != null ? thrown.move : predicted;
+		// (an ability thrown from its place: it lands nothing of the weapon's, and the next blow waits for it to be done)
+		AbilityPlaces.Thrown ability = AbilityPlaces.thrown(player, started);
+		if (ability != null) {
+			state.ability = true;
+			state.move = ability.move();
+			Fighting.readyAt(player, Fighting.clashNow(player) + Math.max(impact, ability.busy())
+				+ Math.max(1, Math.round(RECOVERY[speed(ability.move())] / pace)));
+		}
 		if (state.move != null && state.move.has("sidestep")) {
 			sidestep(player);
 		}
@@ -374,7 +392,8 @@ public final class StringEngine {
 			Fighting.blowOver(player, state.start);
 			state.start = Long.MIN_VALUE;
 		}
-		if (state.landed && state.index >= 0 && now - Fighting.lastBlow(player) > STRING_TICKS) {
+		if (state.landed && state.index >= 0 && now - Fighting.lastBlow(player) > STRING_TICKS
+			&& player.level().getGameTime() > state.keptUntil) {
 			stringOver(state);
 		}
 		long time = player.level().getGameTime();
@@ -408,6 +427,14 @@ public final class StringEngine {
 	private static void land(ServerPlayer player, State state, long now) {
 		state.landed = true;
 		state.landedAt = now;
+		if (state.ability) {
+			// (an ability thrown from its place lands as itself: nothing of the weapon's, no miss's recovery; its wait is set)
+			state.struck = 0;
+			for (Listener listener : LISTENERS) {
+				listener.landed(player, state.move, 0);
+			}
+			return;
+		}
 		int struck = 0;
 		Fighting.beforeHit(player);
 		try {
@@ -724,6 +751,14 @@ public final class StringEngine {
 	public static boolean linkable(ServerPlayer player) {
 		State state = STATES.get(player.getUUID());
 		return state != null && state.struck > 0 && window(player) == Window.RECOVERY;
+	}
+
+	/** After an ability cut into the string: it keeps its place for the next click, a while longer than a pause would allow. */
+	public static void keep(ServerPlayer player) {
+		State state = STATES.get(player.getUUID());
+		if (state != null && state.index >= 0) {
+			state.keptUntil = player.level().getGameTime() + KEEP_TICKS;
+		}
 	}
 
 	/**

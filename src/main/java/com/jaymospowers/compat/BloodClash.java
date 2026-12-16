@@ -28,7 +28,9 @@ public final class BloodClash {
 	public static final ClashMoveSet SET = new ClashMoveSet() {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
-			if (blow.fourth() || blow.outOfDash() || Fighting.blowNumber(player) != BLOW || ZFighterLineage.ape(player)
+			// (a string's place may hold the blood's move: it's thrown there, whichever blow that is)
+			boolean placed = com.jaymospowers.combat.strings.AbilityPlaces.forcing(this);
+			if (!placed && (blow.fourth() || blow.outOfDash() || Fighting.blowNumber(player) != BLOW) || ZFighterLineage.ape(player)
 				|| !(FrostBeam.ready(player) && FrostBeam.canBite(player)) && !EmberKindle.usable(player)) {
 				return Fighting.NOT_OURS;
 			}

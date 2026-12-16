@@ -624,6 +624,9 @@ public final class NaniteTests {
 		}
 		check(helper, !com.jaymospowers.rig.RigVoice.voiced("tock", "talk.report"), "a line with a number stays text");
 		check(helper, com.jaymospowers.rig.RigVoice.voiced("rig", "dry.ambush"), "the Rig's Mind keeps its voice");
+		for (String line : new String[] {"wake", "warn.explosion", "talk.all_out", "legs.guide"}) {
+			check(helper, com.jaymospowers.rig.RigVoice.voiced("tock_combat", line), "Tock's combat voice has the line: " + line);
+		}
 		final ServerPlayer player = legsHost(helper);
 		check(helper, com.jaymospowers.power.nanite.tock.TockMind.in(player), "Tock lives in the host");
 		com.jaymospowers.power.nanite.tock.TockMind.guidingLegs(player);

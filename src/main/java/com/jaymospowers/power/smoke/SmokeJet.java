@@ -84,7 +84,7 @@ public final class SmokeJet {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
+		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.press(ctx.player(), payload.down(), () -> !ctx.player().isShiftKeyDown(), () -> {
 			if (com.jaymospowers.core.BeamClash.input(ctx.player(), payload.down())) {
 				// locked in a beam clash: taps and let-gos are the clash's
 			} else if (payload.down() && ctx.player().isShiftKeyDown()) {
@@ -95,7 +95,7 @@ public final class SmokeJet {
 			} else {
 				stop(ctx.player());
 			}
-		});
+		}));
 		// meeting another held stream head-on, it locks into a beam clash (Soot Jet when corrupted)
 		com.jaymospowers.core.BeamClash.register(new com.jaymospowers.core.BeamClash.Beam(
 			p -> com.jaymospowers.core.Fate.isCorrupted(p) ? com.jaymospowers.core.BeamClash.KIND_SOOT : com.jaymospowers.core.BeamClash.KIND_SMOKE,

@@ -189,13 +189,13 @@ public final class WindCyclone {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> {
+		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), payload.down(), () -> {
 			if (payload.down()) {
 				start(ctx.player());
 			} else {
 				stop(ctx.player());
 			}
-		});
+		}));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			ACTIVE.remove(handler.player.getUUID());
 			READY_AT.remove(handler.player.getUUID());

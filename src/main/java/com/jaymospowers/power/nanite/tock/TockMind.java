@@ -389,7 +389,9 @@ public final class TockMind {
 	 * only by its host ({@code tools/voices/google_voices.py --tock}); false if the line has no clip or a voice is mid-line.
 	 */
 	static boolean voice(final ServerPlayer player, final String key) {
-		return com.jaymospowers.rig.RigVoice.speakAs(player, "tock", key);
+		// (Andy, 2026-12-16) in combat mode its voice goes layered and low, a few wobbling takes a line (tools/voices/tock_combat.py)
+		final boolean combat = com.jaymospowers.combat.CombatStance.on(player) && com.jaymospowers.rig.RigVoice.voiced("tock_combat", key);
+		return com.jaymospowers.rig.RigVoice.speakAs(player, combat ? "tock_combat" : "tock", key);
 	}
 
 	/** Tock heard an order and does it, with no words: just its chime (for orders whose lines wait on Andy's OK). */

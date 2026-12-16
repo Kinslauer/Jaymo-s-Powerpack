@@ -79,7 +79,7 @@ public final class DarktidePower implements Power {
 		DarktideBlade.registerItems();
 		DarktideNet.register();
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Guard.TYPE, (payload, ctx) -> DarktideGuard.setGuard(ctx.player(), payload.up()));
-		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Skill.TYPE, (payload, ctx) -> {
+		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Skill.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), payload.down(), () -> {
 			ServerPlayer player = ctx.player();
 			if (has(player) && player.isAlive() && !player.isSpectator()) {
 				// X: Water Needles with a katana; tap with empty hands draws/dismisses the blade of dark water
@@ -92,7 +92,7 @@ public final class DarktidePower implements Power {
 					}
 				}
 			}
-		});
+		}));
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.NightKey.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			// only when the core doesn't forward C itself (so it never arrives twice)
@@ -106,12 +106,12 @@ public final class DarktidePower implements Power {
 				DarktideTide.selectForm(player, payload.form());
 			}
 		});
-		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Strong.TYPE, (payload, ctx) -> {
+		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Strong.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.waits(ctx.player(), payload.down(), () -> {
 			ServerPlayer player = ctx.player();
 			if (has(player) && player.isAlive() && !player.isSpectator()) {
 				onStrong(player, payload.down());
 			}
-		});
+		}));
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Detonate.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			if (has(player) && player.isAlive() && !player.isSpectator() && DarktideGuard.guarding(player)) {
@@ -331,6 +331,7 @@ public final class DarktidePower implements Power {
 
 	/** Spends {@code amount} Flow if there's that much; otherwise says so and spends nothing. */
 	static boolean spend(ServerPlayer player, float amount) {
+		amount = com.jaymospowers.combat.strings.AbilityLinks.cost(player, amount); // a linked ability costs less
 		DarktideLive live = live(player);
 		if (live.flow + 1.0E-3F < amount) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.darktide.no_flow").withStyle(ChatFormatting.DARK_AQUA));
@@ -392,6 +393,7 @@ public final class DarktidePower implements Power {
 	}
 
 	static void cooldown(ServerPlayer player, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		DarktideLive live = live(player);
 		live.until[slot] = player.level().getGameTime() + ticks;
 		live.length[slot] = Math.max(1, ticks);

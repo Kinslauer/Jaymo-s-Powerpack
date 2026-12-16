@@ -94,6 +94,7 @@ public final class WebStamina {
 
 	/** Spends {@code cost} (down to nothing); no check, no line: ask {@link #afford} first. */
 	public static void spend(ServerPlayer player, int cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		if (!applies(player)) {
 			return;
 		}

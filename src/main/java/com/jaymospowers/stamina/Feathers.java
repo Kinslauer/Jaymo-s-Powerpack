@@ -231,6 +231,7 @@ public final class Feathers {
 
 	/** Spends {@code cost} (golden first, then the row, then strain; past the strain, exhausted); false (nothing spent) if it can't. */
 	public static boolean spend(ServerPlayer player, int cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		if (player.isCreative() || player.isSpectator() || cost <= 0) {
 			return true;
 		}

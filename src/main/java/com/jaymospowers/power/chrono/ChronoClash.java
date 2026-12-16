@@ -52,7 +52,8 @@ public final class ChronoClash {
 	public static final ClashMoveSet SET = new ClashMoveSet() {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
-			if (!able(player)) {
+			// (a string's place may hold one of the flurry's blows: thrown out of Overclock too)
+			if (!able(player) && !(com.jaymospowers.combat.strings.AbilityPlaces.forcing(this) && placeable(player))) {
 				return Fighting.NOT_OURS;
 			}
 			State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
@@ -140,6 +141,12 @@ public final class ChronoClash {
 	}
 
 	/** Overclocked, fists in hand (no melee weapon: the weapon sets take those), able to fight, not in Time Flow. */
+	/** Whether {@code player} could throw a flurry blow for a string's place, Overclock or not. */
+	private static boolean placeable(ServerPlayer player) {
+		return player.isAlive() && !player.isSpectator() && com.jaymospowers.core.Powers.has(player, ChronoPower.INSTANCE) && !Downed.isDowned(player)
+			&& !ChronoFlow.on(player) && ChronoFlurry.inHand(player) && !ChronoFlurry.weapon(player.getMainHandItem());
+	}
+
 	static boolean able(ServerPlayer player) {
 		return player.isAlive() && !player.isSpectator() && ChronoPower.overclocked(player) && !Downed.isDowned(player)
 			&& !ChronoFlow.on(player) && ChronoFlurry.inHand(player) && !ChronoFlurry.weapon(player.getMainHandItem());

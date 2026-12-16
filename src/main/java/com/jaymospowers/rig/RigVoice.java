@@ -32,8 +32,11 @@ public final class RigVoice {
 	static final int GAP = 10;
 
 	private static final String PREFIX = "voice.";
-	/** The voices with clips: each is {@code voice.<group>.<line>}, its clip {@code sounds/voice/<group>/<line, . as _>.ogg}. */
-	private static final String[] GROUPS = {"rig", "tock"};
+	/**
+	 * The voices with clips: each line is {@code voice.<group>.<line>} in {@code sounds.json}, its length read from the first
+	 * clip listed. "tock_combat" is Tock's combat voice ({@code tools/voices/tock_combat.py}), a few takes a line.
+	 */
+	private static final String[] GROUPS = {"rig", "tock", "tock_combat"};
 	/** Voiced line ({@code <group>.<line>}) -> its length in ticks. */
 	private static @Nullable Map<String, Integer> voiced;
 	/** Wearer -> game time the Mind may speak aloud again. */
@@ -90,13 +93,14 @@ public final class RigVoice {
 				reader.beginObject();
 				while (reader.hasNext()) {
 					String name = reader.nextName();
-					reader.skipValue();
-					for (String group : GROUPS) {
-						if (name.startsWith(PREFIX + group + ".")) {
-							String line = name.substring(PREFIX.length() + group.length() + 1);
-							known.put(group + "." + line, length("/assets/jaymospowers/sounds/voice/" + group + "/" + line.replace('.', '_') + ".ogg"));
-						}
+					String group = group(name);
+					if (group == null) {
+						reader.skipValue();
+						continue;
 					}
+					com.google.gson.JsonObject entry = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+					String file = entry.getAsJsonArray("sounds").get(0).getAsJsonObject().get("name").getAsString();
+					known.put(name.substring(PREFIX.length()), length("/assets/jaymospowers/sounds/" + file.substring(file.indexOf(':') + 1) + ".ogg"));
 				}
 			}
 		} catch (Exception e) {
@@ -104,6 +108,16 @@ public final class RigVoice {
 		}
 		voiced = known;
 		return known;
+	}
+
+	/** The voice group a sound id is a line of, or null. */
+	private static @Nullable String group(String name) {
+		for (String group : GROUPS) {
+			if (name.startsWith(PREFIX + group + ".")) {
+				return group;
+			}
+		}
+		return null;
 	}
 
 	/** A clip's length in ticks (3 s if it can't be read): its last Ogg page's sample count over the Vorbis rate. */

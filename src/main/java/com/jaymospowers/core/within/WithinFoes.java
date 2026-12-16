@@ -9,6 +9,8 @@ import com.jaymospowers.combat.StanceAbility;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.BladeBlood;
+import com.jaymospowers.core.gifted.GiftKit;
+import com.jaymospowers.core.gifted.Gifted;
 import com.jaymospowers.core.wounds.BodyPlan;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.zfighter.PracticeDummy;
@@ -132,6 +134,12 @@ public final class WithinFoes {
 	static final double LEAST_SPEED = 0.2, MOST_SPEED = 0.4;
 	/** Where it stands up: this far in front of its caller (blocks), and this far to the side for each already up. */
 	static final double AHEAD = 3.0, ASIDE = 1.5;
+	/**
+	 * (abilities in strings, r2) Your shadow links one of your power's moves off a blow at this chance, by how hard; and
+	 * after one of your power's moves it rests at least this long (ticks) before its next blow.
+	 */
+	static final float[] LINK_CHANCE = {0.15F, 0.25F, 0.35F};
+	static final int AFTER_MOVE = 20;
 
 	/** The grey figure. */
 	public static EntityType<WithinShadow> SHADOW;
@@ -181,6 +189,17 @@ public final class WithinFoes {
 		/** The bout of blows on it: when it began, the last, the total. */
 		long boutStart, boutLast;
 		float boutTotal;
+		/**
+		 * (abilities in strings, r2) Your shadow's power: its gifted folk's moves ({@link GiftKit}), what's on each place
+		 * of the string it throws (your picks, for an ability set there), the place it's on, each move's cooldown, and
+		 * when it may link one off the blow that just fell (-1: none).
+		 */
+		@Nullable GiftKit kit;
+		Gifted.@Nullable Gift gift;
+		List<Integer> places = List.of();
+		int at;
+		final Map<String, Long> ready = new HashMap<>();
+		long linkAt = -1L;
 
 		Foe(Mob mob, UUID caller, int how, int hard, boolean driven) {
 			this.mob = mob;
@@ -414,6 +433,17 @@ public final class WithinFoes {
 		mob.setAttached(FOE, true);
 		boolean driven = Boolean.TRUE.equals(KingdomsCompat.call("WithinOpponents", "drives", new Class<?>[] {Mob.class}, false, mob));
 		Foe foe = new Foe(mob, player.getUUID(), how, Mth.clamp(pick.hard(), LIGHT, HARD), driven);
+		if (who.isEmpty()) {
+			// (r2) your own shadow has your power: it links its moves off its blows, and throws one where your string has an ability
+			com.jaymospowers.api.Power power = com.jaymospowers.core.Powers.of(player);
+			foe.kit = power == null ? null : Gifted.kit(power.id());
+			if (foe.kit != null) {
+				foe.gift = new Gifted.Gift(power.id(), false, Gifted.STEADY, 0, 0, 0);
+				if (how == YOURS && !kind.isEmpty()) {
+					foe.places = List.copyOf(StringPicks.picks(player, kind));
+				}
+			}
+		}
 		foe.nextBlow = level.getGameTime() + FIRST_BLOW;
 		foe.line = mob.getRandom().nextInt(3) - 1;
 		// (known before it's added: one loaded that isn't known is sent away)
@@ -874,6 +904,9 @@ public final class WithinFoes {
 			foe.hitAt = -1L;
 			foe.openFrom = now;
 			foe.openUntil = Math.max(now + OPENING_LEAST, swing == null ? 0L : swing[1]);
+			if (foe.kit != null && foe.how != GUARDS) {
+				foe.linkAt = now + 2L;
+			}
 			if (foe.mob.level() instanceof ServerLevel level) {
 				newLine(level, foe);
 			}
@@ -902,16 +935,75 @@ public final class WithinFoes {
 			return;
 		}
 		mob.setAggressive(true);
+		if (foe.linkAt >= 0L && now >= foe.linkAt) {
+			// (r2) now and then it links one of your power's moves off the blow that fell, as you can
+			foe.linkAt = -1L;
+			if (mob.getRandom().nextFloat() < LINK_CHANCE[foe.hard] && powerMove(level, foe, target, null, now)) {
+				foe.openUntil = Math.min(foe.openUntil, now);
+				foe.nextBlow = Math.max(foe.nextBlow, now + AFTER_MOVE + REST[foe.hard]);
+				return;
+			}
+		}
 		if (swinging || now < foe.nextBlow) {
 			return;
 		}
+		int place = Math.floorMod(foe.at, StringPicks.BLOWS);
+		int set = place < foe.places.size() ? foe.places.get(place) : StringPicks.DEFAULT;
+		if (com.jaymospowers.combat.strings.AbilityPlaces.isAbility(set) && powerMove(level, foe, target, set, now)) {
+			// (r2) an ability set at this place: it throws your power's move there, and the string goes on past it
+			foe.at++;
+			KingdomsCompat.call("WithinOpponents", "skip", new Class<?>[] {Mob.class}, null, mob);
+			foe.nextBlow = now + AFTER_MOVE + REST[foe.hard];
+			return;
+		}
+		// (s2: an ability place with nothing ready throws the place's own swing)
 		boolean thrown = Boolean.TRUE.equals(KingdomsCompat.call("WithinOpponents", "blow", new Class<?>[] {Mob.class, LivingEntity.class}, false,
 			mob, target));
 		if (thrown) {
+			foe.at++;
 			Object got = KingdomsCompat.call("WithinOpponents", "swing", new Class<?>[] {Mob.class}, null, mob);
 			long ends = got instanceof long[] times && times.length >= 2 ? times[1] : now + 20L;
 			foe.nextBlow = Math.max(ends, now) + REST[foe.hard];
 		}
+	}
+
+	/**
+	 * (r2) Your shadow throws one of your power's moves at {@code target}: the one named as the ability {@code pick} is,
+	 * if your power's folk have it, else any that's ready and fits how far off you are (none for a pick and no move of
+	 * that name). True if one went.
+	 */
+	private static boolean powerMove(ServerLevel level, Foe foe, ServerPlayer target, @Nullable Integer pick, long now) {
+		if (foe.kit == null || foe.gift == null || !(foe.mob instanceof net.minecraft.world.entity.PathfinderMob caster)) {
+			return false;
+		}
+		String wanted = null;
+		if (pick != null) {
+			com.jaymospowers.combat.strings.AbilityStarts.Entry entry = com.jaymospowers.combat.strings.AbilityStarts.ofPick(pick);
+			wanted = entry == null ? null : plain(entry.id);
+		}
+		double distance = foe.mob.distanceTo(target);
+		List<GiftKit.Move> ready = new ArrayList<>();
+		for (GiftKit.Move move : foe.kit.moves()) {
+			if (move.corruptOnly() || now < foe.ready.getOrDefault(move.name(), 0L) || distance < move.minRange() || distance > move.maxRange()) {
+				continue;
+			}
+			if (wanted != null && (plain(move.name()).contains(wanted) || wanted.contains(plain(move.name())))) {
+				ready.add(0, move);
+			} else {
+				ready.add(move);
+			}
+		}
+		for (GiftKit.Move move : ready) {
+			if (move.use().use(level, caster, target, foe.gift)) {
+				foe.ready.put(move.name(), now + move.cooldown());
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static String plain(String name) {
+		return name.toLowerCase(java.util.Locale.ROOT).replace("_", "").replace(" ", "");
 	}
 
 	/** Its own goals fight: set on its foe, but held back for its rest after each blow; one that only guards never is. */

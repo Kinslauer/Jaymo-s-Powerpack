@@ -16014,3 +16014,28 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 
 - **Tock speaks aloud**: the Mad Tinkerer's nanite AI now says its lines in its own voice (a British text-to-speech voice, set apart from the Rig's Mind), heard only by its host, as the Rig's Mind does. 29 lines are voiced: warnings, energy, hints, the cushion catch, teaching, chat answers, levels, meeting a Mind, bench remarks and its waking line. Lines with a number in them (the energy report) stay text with the chime. Tock and a Mind in the same wearer never talk over each other.
 - **Tock and the back legs**: say "all out" to Tock and it answers "All legs loose. Stay behind them."; "stand down" gets "Standing down. They're sulking." The first time the legs strike beside you with Tock awake, it tells you once: "I'll point the legs. You keep swinging."
+
+## 0.35.28 (2026-12-16): Severed heads go into your pack as head items (#3545)
+
+- A sneak + quick tap of right-click on a severed head lying on the ground tucks it into your pack. Sneak + hold still lifts it with the bar, and a plain right-click still grabs it by the hair.
+- A player's head becomes their own player head. A zombie's, skeleton's, wither skeleton's, creeper's, piglin's or dragon's becomes the game's own skull. A person's head (a villager, MCA's villagers, an illager, a witch, Kingdoms' folk) becomes a head drawn the way they looked, in the hand, on a shelf or frame, set down as a block, or worn. Each is named for whose it was.
+- The item remembers whose head it is (`head_of`, and the profile's id), so it proves a death to anyone who asked for one. A keepsake can be lied with, but a head can't be faked.
+- Beasts' heads and limbs stay things on the ground to carry, and a head nailed to a wall stays up.
+- Classes: `SeveredPart.asItem`, `Carry.stow` (a tap in `Carry.lifts`), and `McaPlayerHeads` (the look rides in the head's profile, under the property `jaymospowers_look`).
+- Built; not played.
+
+## 0.35.29 (2026-12-16): Abilities link off your blows and go in your strings (#3549)
+
+- Andy (2026-12-16, "Finish the two things missing", picks a1-a5, s1-s5, r1-r2): your power's abilities now work with Reason's strings.
+  - **Linking** (a1-a4): press an ability key while a blow is in its recovery, hit or miss, and the ability goes at once: the recovery is cut, the string keeps its place (your next blow is the next one in the string) and the linked ability costs a quarter less (its ki, flow, feathers, satiety or other cost; cooldowns stay as they are).
+  - **Taking a blow back** (a5): press an ability while a blow is still winding up and the blow is never thrown; the ability goes instead and the string keeps its place.
+  - **While the blow comes out** nothing cuts it: the press waits till the blow is through (up to 2 s), then goes.
+  - **Abilities that don't link** (r1, the 79 Andy marked "none": the C key's ultimates, X keys' own moves, the Rig's and suit's actives, blood holds) can't start while a blow is out; pressed then, they go as soon as it's done.
+  - **In your strings** (a1, s1-s5): in the Within's string editor the moves list now has your abilities ("Ability: ...") and whole strings' moves (Webbed fists, the Z Fighter bare string, Sword technique, Overclock flurry, Powered punches), one to a place, in any place including the finisher (where it hits a quarter harder) and in the Footings lists too. The place throws the ability as its blow; on cooldown or short of its cost, the place throws the weapon's own blow and the string goes on. Abilities you haven't unlocked show greyed, with how to unlock them (the power's tree, a technique to learn, a skill perk). The Strings and Styles tab shows such a place as "An ability".
+  - **Your shadow** (r2): the Within's grey shadow of you now has your power: now and then it links one of your power's moves off a blow, and at a place where your string has an ability it throws your power's move there (the gifted folk's version of it, by name where they have one), else its swing.
+- Limits: abilities that are their own keys (C, X keys, the Rig's and suit's actives, holds) are gated but can't be set in a place. Hold abilities count as gone at the press. Fist strings' moves set in a weapon's string throw the weapon's blow (they need bare hands). A cost an ability pays on a later tick isn't cut by a quarter. Only powers whose folk can be gifted (Wind, Cryo, Smoke, Gravity, Web, Darktide, Resonance, Arsenal, Z Fighter) give the shadow their moves.
+- Built; not played.
+
+## 0.35.30 (2026-12-16): Tock's combat voice (#3548)
+
+- **Tock sounds different in a fight**: while you're in combat mode, Tock speaks in a layered, lower voice: its own voice blended in under a copy a little higher and two lower ones, each wobbling at its own rate, with a slow sweep across the lot. Every line has two takes that wobble differently, so it doesn't sound quite the same twice. Out of combat mode it speaks as before.

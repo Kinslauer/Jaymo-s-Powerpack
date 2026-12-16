@@ -316,6 +316,16 @@ public final class Powers {
 		return acting > 0 ? actor : null;
 	}
 
+	/** (Abilities in strings) A press of {@code key} made for {@code player} by a string's place, as if from the keyboard. */
+	public static void press(ServerPlayer player, PowerKey key, boolean down) {
+		key(player, key, down);
+	}
+
+	/** (Abilities in strings) The Power Mode key made for {@code player} by a string's place. */
+	public static void pressMode(ServerPlayer player, boolean down) {
+		mode(player, down);
+	}
+
 	static void key(ServerPlayer player, PowerKey key, boolean down) {
 		// a Wind user's spirit, out of the body, touches nothing
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
