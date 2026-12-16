@@ -541,7 +541,7 @@ public final class NpcPockets {
 		private final ServerLevel level;
 		private final Mob body;
 		private final ServerPlayer player;
-		private boolean seen;
+		private boolean seen, planted;
 
 		Belongings(ServerLevel level, Mob body, ServerPlayer player) {
 			this.level = level;
@@ -617,6 +617,21 @@ public final class NpcPockets {
 			if (!onTheirs) {
 				slip(this.body, slot - 1, true);
 			}
+			Faction f = Pickpocket.law(this.level, this.body);
+			if (f != null) {
+				List<LivingEntity> seenBy = new ArrayList<>(Theft.crimeWitnesses(this.level, f, this.player));
+				seenBy.remove(this.body);
+				if (!seenBy.isEmpty()) {
+					// (Andy's pick x4) seen slipping it in: planting, cried out like a theft, and finding it on them clears nothing
+					ItemStack in = getItem(slot).copy();
+					StolenGoods.seenPlanted(in);
+					set(this.body, slot - 1, in);
+					if (!this.planted) {
+						this.planted = true;
+						Theft.commit(this.player, this.level, f, Theft.Crime.PLANTING, null, false, seenBy);
+					}
+				}
+			}
 			BodySearch.sound(this.level, this.body, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(net.minecraft.sounds.SoundEvents.BUNDLE_INSERT),
 				0.35F, 1.1F + this.level.getRandom().nextFloat() * 0.2F, BodySearch.reach(this.player, this.player.isShiftKeyDown()) * 0.5);
 		}
@@ -632,11 +647,12 @@ public final class NpcPockets {
 			if (f == null) {
 				return;
 			}
-			StolenGoods.mark(this.level, stack, f);
+			List<LivingEntity> seenBy = new ArrayList<>(Theft.crimeWitnesses(this.level, f, this.player));
+			seenBy.remove(this.body);
+			// (who took it, and whether anyone saw: StolenGoods#foundOn clears only a theft nobody saw)
+			StolenGoods.mark(this.level, stack, f, this.player, !seenBy.isEmpty());
 			if (!this.seen) {
 				this.seen = true;
-				List<LivingEntity> seenBy = new ArrayList<>(Theft.crimeWitnesses(this.level, f, this.player));
-				seenBy.remove(this.body);
 				Theft.commit(this.player, this.level, f, Theft.Crime.PICKPOCKET, null, true, seenBy);
 			}
 		}

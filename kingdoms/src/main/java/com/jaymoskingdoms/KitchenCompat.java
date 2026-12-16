@@ -1014,6 +1014,29 @@ public final class KitchenCompat {
 		return call(ROB_BY, corpse, robber) instanceof java.util.List<?> list ? (java.util.List<net.minecraft.world.item.ItemStack>)list : java.util.List.of();
 	}
 
+	/** Kitchen's {@code CorpseEntity.takeWhere}, looked up the first time a guard looks a body over (null with an older Kitchen). */
+	private static @Nullable Method takeWhere;
+	private static boolean takeWhereLooked;
+
+	/**
+	 * (Andy's guard-search picks b1, b2) A guard looks {@code corpse} over: everything in its pockets {@code test} likes is
+	 * taken out and given back (empty if nothing, someone has its loot screen open, or Kitchen is too old).
+	 */
+	@SuppressWarnings("unchecked")
+	static java.util.List<net.minecraft.world.item.ItemStack> takeWhere(Entity corpse, java.util.function.Predicate<net.minecraft.world.item.ItemStack> test) {
+		if (!takeWhereLooked) {
+			takeWhereLooked = true;
+			if (CORPSE != null) {
+				try {
+					takeWhere = CORPSE.getMethod("takeWhere", java.util.function.Predicate.class);
+				} catch (ReflectiveOperationException e) {
+					JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for guards to look bodies over for stolen goods: {}", e.toString());
+				}
+			}
+		}
+		return call(takeWhere, corpse, test) instanceof java.util.List<?> list ? (java.util.List<net.minecraft.world.item.ItemStack>)list : java.util.List.of();
+	}
+
 	/** (0.7.132) The dead mob's saved data (a fresh copy), or null. */
 	static net.minecraft.nbt.@Nullable CompoundTag lookTag(Entity corpse) {
 		return call(LOOK_TAG, corpse) instanceof net.minecraft.nbt.CompoundTag tag ? tag : null;

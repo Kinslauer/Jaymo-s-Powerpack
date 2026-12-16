@@ -139,7 +139,10 @@ public final class Recollections {
 		/** {@link Takers}: followed them through the night, and was seen. */
 		TAILED(-2, 30, true, false, "You followed %1$s through the night and %1$s saw you do it.", ""),
 		CURED_BLIGHT(6, 240, true, true, "%1$s cured you of the Hollow's blight when it would have made you one of the dead.",
-			"%1$s cured %3$s of the Hollow's blight before it turned them.");
+			"%1$s cured %3$s of the Hollow's blight before it turned them."),
+		/** (Andy's guard-search pick g2) {@link GuardSearches#accuse}: they set a guard on you for stolen goods, and you had none. */
+		SET_GUARD_ON(-3, 45, true, true, "%1$s set a guard on you to search you for stolen goods, and you had none.",
+			"%1$s set a guard on %3$s to search them for stolen goods, and they had none.");
 
 		final int weight, days;
 		final boolean remark, tellable;
