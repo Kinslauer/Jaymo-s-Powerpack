@@ -259,18 +259,43 @@ def blocks():
     drops()
 
 
-# bosses whose drops are all Powers' (weapons, Lord Souls, essences): each drops what's in #jaymoskingdoms:boss_drops/<boss>, empty
-# until Powers fills it (the Fallen Icon's: the Moonlight Greatsword, the white Lord Soul, Essence of Luminescence, two Moonstone)
-DROPS = ("fallen_icon",)
+# bosses whose drops are all Powers' (weapons, Sovereign Souls, essences): each drops one of everything in
+# #jaymoskingdoms:boss_drops/<boss>, which Powers fills (Powers' data/jaymoskingdoms/tags/item/boss_drops/; the old mod's
+# BOSS_DROPS: the Fallen Icon's Lunar Greatsword, white Sovereign Soul, Essence of Luminescence and Moonstone, and so on)
+DROPS = ("fallen_icon", "decaying_king", "chaos_monarch", "day_stalker", "old_champion", "night_prowler", "returning_knight",
+         "frenzied_shade")
+# (a Frenzied Shade's four copies drop none of it: FrenziedShade.shouldDropLoot)
 
 
 def drops():
     for boss in DROPS:
         write(os.path.join(DATA, NS, "tags", "item", "boss_drops", boss + ".json"), {"values": []})
+        pool = {"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:boss_drops/%s" % (NS, boss), "expand": False}]}
         write(os.path.join(DATA, NS, "loot_table", "entities", boss + ".json"), {
+            "type": "minecraft:entity", "pools": [pool], "random_sequence": "%s:entities/%s" % (NS, boss)})
+    # monsters that drop a Powers thing now and then when a player kills them (0 or 1, one more a level of looting), as
+    # the old mod's datagen had it: what in #jaymoskingdoms:mob_drops/<monster> (the Remnant's soul ingot, the Withered
+    # Demon's heart)
+    for mob in MOB_CHANCE:
+        write(os.path.join(DATA, NS, "tags", "item", "mob_drops", mob + ".json"), {"values": []})
+        write(os.path.join(DATA, NS, "loot_table", "entities", mob + ".json"), {
             "type": "minecraft:entity",
-            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:boss_drops/%s" % (NS, boss), "expand": False}]}],
-            "random_sequence": "%s:entities/%s" % (NS, boss)})
+            "pools": [{"rolls": 1, "bonus_rolls": 0, "conditions": [{"condition": "minecraft:killed_by_player"}],
+                       "entries": [{"type": "minecraft:tag", "items": "#%s:mob_drops/%s" % (NS, mob), "expand": False, "functions": [
+                           {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}},
+                           {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                            "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}],
+            "random_sequence": "%s:entities/%s" % (NS, mob)})
+    # the moonstone and verglas ores drop Powers' moonstone and verglas (fortune adds more); with Silk Touch, themselves
+    for ore, metal in ORE_METALS.items():
+        write(os.path.join(DATA, NS, "loot_table", "blocks", ore + ".json"), {
+            "type": "minecraft:block",
+            "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "name": "%s:%s" % (NS, ore), "conditions": [{"condition": "minecraft:tool/can_silk_touch"}]},
+                {"type": "minecraft:item", "name": metal, "functions": [
+                    {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                    {"function": "minecraft:explosion_decay"}]}]}]}],
+            "random_sequence": "%s:blocks/%s" % (NS, ore)})
     # monsters' drops as the old mod's datagen made them, what's Powers' (the Rime Giant's soul ingots) in
     # #jaymoskingdoms:mob_drops/<monster>, empty until Powers fills it
     for mob, pools in MOB_LOOT.items():
@@ -298,6 +323,11 @@ def drops():
 # monsters' own drops (item, least, most rolls), and the monsters with Powers' drops too (the Rime Giant's 1 to 3 soul ingots)
 MOB_LOOT = {"rime_giant": [("minecraft:ice", 1, 4)], "rime_spectre": [("minecraft:blue_ice", 1, 4)]}
 MOB_POWERS = ("rime_giant",)
+# monsters with a Powers drop now and then (see drops())
+MOB_CHANCE = ("remnant", "withered_demon")
+# the ores and the Powers metal each drops
+ORE_METALS = {"moonstone_ore": "jaymospowers:moonstone", "deepslate_moonstone_ore": "jaymospowers:moonstone",
+              "verglas_ore": "jaymospowers:verglas", "deepslate_verglas_ore": "jaymospowers:verglas"}
 
 
 def entry(name, weight, least=None, most=None, enchant=False):

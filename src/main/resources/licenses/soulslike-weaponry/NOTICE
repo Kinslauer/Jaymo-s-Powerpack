@@ -1,0 +1,23 @@
+Jaymo's Powers ports code, models, art and sounds from Marium's Soulslike Weaponry by MariumBacchus
+(https://github.com/mariumbacchus/Soulslike-Weaponry, https://www.curseforge.com/minecraft/mc-mods/marium-soulslike-weaponry),
+a Fabric mod for Minecraft. Its places, bosses and blocks are in Jaymo's Kingdoms (its own copy of this notice).
+
+Licence: CC0 1.0 Universal (LICENSE, beside this file). The author gave the work to the public domain; this notice is
+a credit, not a requirement.
+
+Ported (from the 1.21.1 Fabric source, version 1.4.8), rewritten for Minecraft 26.3 (Mojang names), and renamed as
+Andy picked (Lord Souls -> Sovereign Souls, Arkenstone -> Heartstone, Twinkling Titanite -> Starforge Shard, Boss
+Compass -> Moonstone Compass, Blood Vial Recipe Page -> Recipe Page, Silver Bullet -> Infused Quicksilver Bullet,
+Demon Chunk -> Demonite Chunk):
+
+Code -> com.jaymospowers.soulslike:
+- registry/ItemRegistry's materials, items/misc/LoreItem -> Soulslike, SoulsLore
+- items/misc/BossCompass -> MoonstoneCompass; items/misc/BloodVial -> BloodVial
+- mixin/EnderDragonEntityMixin (the dragon's purple Lord Soul) -> Soulslike
+- datagen ItemRecipes and BlockRecipes (the materials' and the moonstone tools' recipes) -> data/jaymospowers/recipe/soulslike/
+- datagen EntityLootTablesProvider's boss and monster drops -> data/jaymoskingdoms/tags/item/boss_drops/, mob_drops/
+
+Textures (assets/jaymospowers/textures/, cut to 32 shades for items, 64 for blocks, by tools/gen_soulslike_powers.py):
+the Lord Souls, moonstone, verglas, demon hearts, demon chunk, crimson and soul ingots, silver bullet, iron skull,
+twinkling titanite, the recipe page, essences of eventide and luminescence, the arkenstone, glass and blood vials, the
+moonstone tools, the boss compass's 32 frames, and the verglas block.

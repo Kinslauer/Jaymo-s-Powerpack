@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -33,6 +34,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.MagmaBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -292,15 +294,15 @@ public final class Souls {
 			.sound(SoundType.GLASS).lightLevel(state -> state.getValue(SoulLampBlock.LIT) ? 15 : 0));
 		SOULFIRE_STAIN = block("soulfire_stain", MagmaBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.5F)
 			.lightLevel(state -> 3).randomTicks().requiresCorrectToolForDrops().isValidSpawn((state, level, pos, type) -> type.fireImmune()));
-		// (its verglas, a Powers weapon metal, comes with Soulslike's weapons; till then it drops itself and gives no experience)
-		DEEPSLATE_VERGLAS_ORE = block("deepslate_verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
+		// (its verglas, a Powers weapon metal, is what it drops, with 4 to 8 experience; with Silk Touch the ore itself)
+		DEEPSLATE_VERGLAS_ORE = block("deepslate_verglas_ore", Souls::ore, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
 			.sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
-		// (the same for its moonstone and the stone's verglas: they drop themselves till Powers brings the metals; moonstone glows)
-		MOONSTONE_ORE = block("moonstone_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+		// (the same for its moonstone and the stone's verglas, Powers' metals; moonstone glows)
+		MOONSTONE_ORE = block("moonstone_ore", Souls::ore, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
 			.strength(3.0F, 3.0F).sound(SoundType.STONE).lightLevel(state -> 9).requiresCorrectToolForDrops());
-		DEEPSLATE_MOONSTONE_ORE = block("deepslate_moonstone_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+		DEEPSLATE_MOONSTONE_ORE = block("deepslate_moonstone_ore", Souls::ore, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
 			.instrument(NoteBlockInstrument.BASEDRUM).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE).lightLevel(state -> 9).requiresCorrectToolForDrops());
-		VERGLAS_ORE = block("verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+		VERGLAS_ORE = block("verglas_ore", Souls::ore, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
 			.strength(3.0F, 3.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 		BLACKSTONE_PEDESTAL = block("blackstone_pedestal", BlackstonePedestalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
 			.strength(20.0F, 400.0F).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
@@ -413,6 +415,11 @@ public final class Souls {
 	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id(name));
 		return Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
+	}
+
+	/** A moonstone or verglas ore: 4 to 8 experience when it's mined for its metal, as the old mod's did. */
+	private static Block ore(BlockBehaviour.Properties properties) {
+		return new DropExperienceBlock(UniformInt.of(4, 8), properties);
 	}
 
 	/** A withered plant's properties: no collision, broken at a touch, set off its block's middle as given. */
