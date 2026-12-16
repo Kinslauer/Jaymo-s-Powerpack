@@ -1,8 +1,11 @@
 package com.jaymoskingdoms;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -11,6 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -276,11 +280,29 @@ public final class PlacementReasons {
 		return best;
 	}
 
+	/**
+	 * The land (biome at the surface) at the middle of each candidate site already looked at, per world (keyed by its
+	 * {@link RandomState}, one per dimension). Working it out takes a whole noise column for the ground height, and every
+	 * chunk round a site asks again for the same site: during pre-generation this was about a tenth of all world-gen time.
+	 * The land at a site never changes for a world, so it is kept; the map is emptied once it holds {@link #LAND_KEEP}.
+	 */
+	private static final Map<RandomState, Map<Long, Holder<Biome>>> LAND = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final int LAND_KEEP = 1 << 16;
+
 	/** Whether one of {@code homes} could stand at {@code at}: the land at its middle is one of theirs. */
 	private static boolean standsIn(Structure.GenerationContext context, List<Holder<Structure>> homes, ChunkPos at) {
-		int x = at.getMiddleBlockX(), z = at.getMiddleBlockZ();
-		int y = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-		Holder<Biome> land = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+		Map<Long, Holder<Biome>> lands = LAND.computeIfAbsent(context.randomState(), r -> new ConcurrentHashMap<>());
+		long key = at.pack();
+		Holder<Biome> land = lands.get(key);
+		if (land == null) {
+			int x = at.getMiddleBlockX(), z = at.getMiddleBlockZ();
+			int y = context.chunkGenerator().getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+			land = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+			if (lands.size() >= LAND_KEEP) {
+				lands.clear();
+			}
+			lands.put(key, land);
+		}
 		for (Holder<Structure> home : homes) {
 			if (home.value().biomes().contains(land)) {
 				return true;
