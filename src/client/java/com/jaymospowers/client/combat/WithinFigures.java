@@ -38,6 +38,12 @@ final class WithinFigures {
 	/** How often the copies take your armour again (ticks). */
 	static final int DRESS_EVERY = 20;
 
+	/**
+	 * The figures' entity ids, counting down from here. A body made only for a screen has no id until one is set, and
+	 * anything that asks for it while it's drawn (Cube Animals' glow check does, for every entity drawn) crashes the game.
+	 */
+	private static final int FIRST_ID = -8_890_000;
+
 	private final LocalPlayer self;
 	private final Map<Integer, Figure> figures = new HashMap<>();
 	private int age;
@@ -48,7 +54,7 @@ final class WithinFigures {
 
 	/** The figure kept as {@code id} (made the first time it's asked for). */
 	Figure get(int id) {
-		return this.figures.computeIfAbsent(id, key -> new Figure(this.self));
+		return this.figures.computeIfAbsent(id, key -> new Figure(this.self, FIRST_ID - Math.floorMod(key, 10_000)));
 	}
 
 	/** With the screen's tick: every figure's swing moves on. */
@@ -76,8 +82,9 @@ final class WithinFigures {
 		/** Whether a clip is playing on it (false: standing, or no clip it could play). */
 		private boolean playing;
 
-		Figure(LocalPlayer self) {
+		Figure(LocalPlayer self, int entityId) {
 			super((ClientLevel) self.level(), new GameProfile(UUID.randomUUID(), "within"));
+			this.setId(entityId);
 			this.self = self;
 			this.snapTo(0.0, 0.0, 0.0, 0.0F, 0.0F);
 			this.setNoGravity(true);
