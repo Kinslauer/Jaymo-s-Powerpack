@@ -60,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  * as much armor or you have more stamina". A fighting NPC (guards, archers, rulers, the Cordon, MCA's guards) with
  * {@link #FLEET_FROM} Endurance or more sprints {@link #FLEET_SHARE} faster: a chasing guard about as fast as a sprinting player.
  * Armour tires the player's sprint (Powers' {@code Exertion}), so the lighter or the longer-winded one gets away.</li>
- * <li><b>The pool</b>: {@link #MAX} (twenty seconds of sprinting at {@link #SPRINT_COST} a tick), and a point more for each
+ * <li><b>The pool</b>: {@link #MAX} (a minute of sprinting at {@link #SPRINT_COST} a tick), and a point more for each
  * {@link Stats#STAMINA_EVERY} of the NPC's Endurance ({@link #endurance}), at most {@link #ENDURANCE_MAX}, as a player's bar.</li>
  * <li><b>Regrowth</b>: {@link #REGEN} times {@link #CALM_REGEN} a tick once it has stopped spending ({@link #PAUSE} after a sprint,
  * {@link #ROLL_PAUSE} after a roll, each {@link #CALM_PAUSE} as long), in a fight or out of one; in one it's faster by the NPC's
@@ -80,19 +80,19 @@ import org.jspecify.annotations.Nullable;
  */
 public final class NpcStamina {
 	// ===== the knobs (the same as a player's bar in Jaymo's Powers) =================================================
-	/** A full pool, before Endurance. */
-	public static final float MAX = 20.0F;
+	/** A full pool, before Endurance: three times the old 20 like a player's (Andy, 2026-12-17: "triple the amount of wind", and NPCs too). */
+	public static final float MAX = 60.0F;
 	/** The most Endurance adds to it. */
 	static final int ENDURANCE_MAX = 10;
-	/** Spent a tick sprinting: a full pool lasts twenty seconds. */
+	/** Spent a tick sprinting: a full pool lasts a minute. */
 	static final float SPRINT_COST = 0.05F;
 	/** How much faster a sprint is than the walk it's on (the game's sprint gives 0.3; anything more is topped up). */
 	static final double SPRINT_SHARE = 0.3;
 	/** A fleet fighter's sprint (a chasing guard then runs about 5.6 blocks a second, a sprinting player's pace), and from what Endurance. */
 	static final double FLEET_SHARE = 0.48;
 	static final int FLEET_FROM = 60;
-	/** Regrown a tick in a fight with no Endurance (a player's 1 every 10 ticks); out of a fight this many times as fast. */
-	static final float REGEN = 0.1F, CALM_REGEN = 1.5F;
+	/** Regrown a tick in a fight with no Endurance (a player's 3 every 10 ticks); out of a fight this many times as fast. */
+	static final float REGEN = 0.3F, CALM_REGEN = 1.5F;
 	/** No regrowth for this long (ticks) after a sprint, or after a roll; out of a fight the pause is this share as long. */
 	static final int PAUSE = 20, ROLL_PAUSE = 20;
 	static final float CALM_PAUSE = 0.5F;

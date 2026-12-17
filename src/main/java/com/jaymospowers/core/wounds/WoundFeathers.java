@@ -17,7 +17,7 @@ public final class WoundFeathers {
 	/** The most of the row deep wounds hold back (a body wounded through), and the most all of it together does. */
 	static final float DEEP_MOST = 0.5F, MOST = 0.5F;
 	/** Half-feathers each broken limb and each bleeding part holds back. */
-	static final int BROKEN_EACH = 2, BLEED_EACH = 2;
+	static final int BROKEN_EACH = 2 * Feathers.SCALE, BLEED_EACH = 2 * Feathers.SCALE;
 
 	private WoundFeathers() {
 	}
