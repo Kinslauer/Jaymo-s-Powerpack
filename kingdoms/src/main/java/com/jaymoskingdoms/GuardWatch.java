@@ -187,7 +187,8 @@ public final class GuardWatch {
 		}
 		// a glimpse: the nearer to being seen, the faster it adds up
 		double edge = 1.0 - (d - seen) / Math.max(0.5, seen * (GLIMPSE - 1.0));
-		s.level = Math.min(1.0F, s.level + GLIMPSE_FAR + (float) ((GLIMPSE_NEAR - GLIMPSE_FAR) * edge));
+		// ((Andy's stealth pick s5) a lazy one is slower to grow suspicious)
+		s.level = Math.min(1.0F, s.level + (GLIMPSE_FAR + (float) ((GLIMPSE_NEAR - GLIMPSE_FAR) * edge)) * Watchfulness.suspicion(guard));
 		s.spot = player.position();
 		s.raised = now;
 	}
@@ -213,7 +214,7 @@ public final class GuardWatch {
 		if (now < s.knownUntil) {
 			return;
 		}
-		s.level = Math.min(1.0F, s.level + HEARD * (float) Math.min(1.0, loudness / reach));
+		s.level = Math.min(1.0F, s.level + HEARD * (float) Math.min(1.0, loudness / reach) * Watchfulness.suspicion(guard));
 		s.spot = at;
 		s.raised = now;
 	}

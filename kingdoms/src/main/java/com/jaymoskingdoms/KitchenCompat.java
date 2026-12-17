@@ -33,6 +33,24 @@ public final class KitchenCompat {
 	/** For the flies: Kitchen's {@code CorpseEntity.decayTicks()}, how long a body has lain rotting (saved with it). */
 	private static final @Nullable Method DECAY_TICKS;
 
+	/**
+	 * (Andy's stealth pick s4) Jaymo's Kitchen's corpses landing thud for those near ({@link BodyThuds}): sets Kitchen's
+	 * {@code CorpseEntity.landed} listener. Without a Kitchen that has it, nothing.
+	 */
+	@SuppressWarnings("unchecked")
+	static void hearLandings() {
+		if (CORPSE == null) {
+			return;
+		}
+		try {
+			java.lang.reflect.Field field = CORPSE.getField("landed");
+			java.util.function.BiConsumer<Entity, double[]> hear = (body, d) -> BodyThuds.landed(body, d[0], d.length > 1 && d[1] > 0.0);
+			field.set(null, hear);
+		} catch (ReflectiveOperationException | ClassCastException e) {
+			JaymosKingdoms.LOGGER.info("Jaymo's Kitchen's corpses don't tell of landing (older Kitchen?): no thuds from them");
+		}
+	}
+
 	static {
 		Class<?> corpse = null;
 		Method hostile = null, carrier = null, carryBy = null, throwAt = null;

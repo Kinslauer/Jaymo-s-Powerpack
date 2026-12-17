@@ -90,6 +90,27 @@ public final class Pondering {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
 	}
 
+	/** (s1) How far up a guard's scan looks at {@code t} of it (0 level, 1 fully up): up over the middle of the sweep. */
+	private static float upSweep(float t) {
+		if (t < 0.35F || t > 0.85F) {
+			return 0.0F;
+		}
+		return Math.min(1.0F, Math.min((t - 0.35F) / 0.1F, (0.85F - t) / 0.1F));
+	}
+
+	/** (Andy's stealth pick s1) Whether {@code mob} is a guard scanning at a stop with its eyes up on the roofs just now. */
+	static boolean lookingUp(Mob mob) {
+		State s = STATES.get(mob);
+		if (s == null || !s.scan || s.emote != Chats.Emote.LOOK_AROUND) {
+			return false;
+		}
+		long now = mob.level().getGameTime();
+		if (now >= s.until) {
+			return false;
+		}
+		return upSweep((now - s.from) / (float) Math.max(1L, s.until - s.from)) > 0.5F;
+	}
+
 	/** Whether {@code mob} is stood thinking just now. */
 	public static boolean pondering(Mob mob) {
 		State s = STATES.get(mob);
@@ -226,6 +247,10 @@ public final class Pondering {
 	 * (round slowly, up at the sky, down at the dirt); walking, the way ahead where it turns, before the body follows.
 	 */
 	public static void steer(Mob mob, LookControl look) {
+		if (LookUps.steer(mob, look)) {
+			// (Andy's stealth pick s1) looking up: the sweep has the head
+			return;
+		}
 		State s = STATES.get(mob);
 		if (s == null || !(mob.level() instanceof ServerLevel)) {
 			return;
@@ -236,10 +261,15 @@ public final class Pondering {
 			float yaw = s.yaw, pitch = 0.0F;
 			switch (s.emote) {
 				case LOOK_AROUND -> {
-					// (the gif: slowly left, slowly right, a glance up, back)
+					// (the gif: slowly left, slowly right, a glance up, back); (Andy's stealth pick s1) a guard on his beat sweeps
+					// slowly along the roofs and walls instead of the glance
 					float t = into / span;
 					yaw += s.sweep * (t < 0.3F ? -t / 0.3F : t < 0.7F ? -1.0F + (t - 0.3F) / 0.2F : 1.0F - (t - 0.7F) / 0.3F);
-					pitch = t > 0.45F && t < 0.6F ? -25.0F : 0.0F;
+					if (s.scan) {
+						pitch = upSweep(t) * -LookUps.UP;
+					} else {
+						pitch = t > 0.45F && t < 0.6F ? -25.0F : 0.0F;
+					}
 				}
 				case SKY -> pitch = -50.0F;
 				case KICK, POCKETS -> pitch = 35.0F;

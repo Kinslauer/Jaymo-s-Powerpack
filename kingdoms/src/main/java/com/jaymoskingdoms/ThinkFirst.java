@@ -104,7 +104,8 @@ public final class ThinkFirst {
 		double follow = mob.getAttributes().hasAttribute(Attributes.FOLLOW_RANGE) ? mob.getAttributeValue(Attributes.FOLLOW_RANGE) : 16.0;
 		double reach = mob.level() instanceof ServerLevel level ? follow * player.getVisibilityPercent(level, mob) : follow;
 		double edge = Math.min(1.0, d / Math.max(AT_ONCE, reach));
-		double ticks = Math.max(CLOSE_TICKS, FAR_TICKS * edge) / StealthTiers.sharp(player);
+		// (Andy's stealth pick s5) a lazy one takes longer
+		double ticks = Math.max(CLOSE_TICKS, FAR_TICKS * edge) / StealthTiers.sharp(player) * Watchfulness.notice(mob);
 		return (int) Math.round(ticks);
 	}
 

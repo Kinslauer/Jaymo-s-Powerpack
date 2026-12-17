@@ -61,6 +61,8 @@ import org.jspecify.annotations.Nullable;
  * a lit torch in hand lights it again, and villagers (MCA's too) walk over to burnt torches near them and relight them,
  * so a village stays lit as long as its folk are up and about (Andy, 2026-10-14). Folk also light the burnt torches they
  * walk past, and somewhere people live or travel a burnt torch nobody is near to see is lit again ({@link Lamplight}).
+ * <p>(Andy's stealth pick s3) Sneak and use a lit torch bare-handed to snuff it: that one is left off the lamplighters'
+ * rounds, and only a guard who sees it go out comes to light it again ({@link LightsOut}).
  */
 public final class Torches {
 	/** How long a torch burns (ticks): forty minutes of play. */
@@ -163,6 +165,13 @@ public final class Torches {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SENT.clear());
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			BlockState state = level.getBlockState(hit.getBlockPos());
+			if (burns(state) && hand == InteractionHand.MAIN_HAND && player.isShiftKeyDown() && player.getItemInHand(hand).isEmpty() && !player.isSpectator()) {
+				// (Andy's stealth pick s3) sneak and use a lit torch bare-handed: it's snuffed
+				if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
+					LightsOut.snuffTorch(server, hit.getBlockPos(), state, sp);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (!state.is(BURNT_TORCH) && !state.is(BURNT_WALL_TORCH)) {
 				return InteractionResult.PASS;
 			}
@@ -262,6 +271,19 @@ public final class Torches {
 		level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
 		level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 6, 0.05, 0.05, 0.05, 0.01);
 		remember(level, pos);
+	}
+
+	/**
+	 * (Andy's stealth pick s3) The lit torch {@code state} at {@code pos} is snuffed by hand: burnt, but not on the lamplighters'
+	 * list (only a guard who saw it go out comes to light it again, {@link LightsOut}).
+	 */
+	static void snuff(ServerLevel level, BlockPos pos, BlockState state) {
+		BlockState burnt = state.is(Blocks.WALL_TORCH)
+			? BURNT_WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, state.getValue(WallTorchBlock.FACING))
+			: BURNT_TORCH.defaultBlockState();
+		level.setBlockAndUpdate(pos, burnt);
+		setTill(level, pos, -1);
+		HeritagePaths.forgetLight(level, pos);
 	}
 
 	/** The burnt torch (or, 0.7.541, burnt lantern) at {@code pos} goes on the lamplighters' list. */
