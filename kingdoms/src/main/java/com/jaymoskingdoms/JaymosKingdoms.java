@@ -973,6 +973,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		OnEdge.register();
 		Looks.register();
 		SpottedWord.register();
+		MonsterWays.register();
 		// medieval picks: lamps gutter in abandoned places, and the court wizards' everburning mote lantern
 		GutteringLamps.register();
 		MoteLanterns.register();
@@ -1004,6 +1005,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TurnedVillagers.register();
 		LOGGER.debug("marked and turned attachments: {} {}", MarkedMonsters.MARKS, TurnedVillagers.TRADE);
 		com.jaymoskingdoms.wild.WolfStalkers.register();
+		com.jaymoskingdoms.wild.StalkWays.register();
 		com.jaymoskingdoms.wild.PredatorRanges.register();
 		com.jaymoskingdoms.wild.Thinning.register();
 		// 0.5.14: horses and wagons: mounted guards and archers for prosperous realms, a wealthy king's carriage, and the

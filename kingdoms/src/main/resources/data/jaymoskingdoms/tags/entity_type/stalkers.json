@@ -11,6 +11,10 @@
 		{"id": "cubeanimals:tiger", "required": false},
 		{"id": "cubeanimals:blackbear", "required": false},
 		{"id": "bearminimum:brown_bear", "required": false},
-		{"id": "bearminimum:black_bear", "required": false}
+		{"id": "bearminimum:black_bear", "required": false},
+		"jaymoskingdoms:grave_gnawer",
+		"jaymoskingdoms:grave_gnawer_leader",
+		"jaymoskingdoms:shadow",
+		"jaymoskingdoms:troll"
 	]
 }

@@ -128,6 +128,14 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * Magic was worked at {@code at} (a power's effect, {@code core.fx.MagicFx}): Kingdoms' witches near feel it and come to look
+	 * ({@code MonsterWays#magicAt}). Nothing without Kingdoms.
+	 */
+	public static void magic(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at) {
+		call("MonsterWays", "magicAt", new Class<?>[] {net.minecraft.server.level.ServerLevel.class, net.minecraft.world.phys.Vec3.class}, null, level, at);
+	}
+
+	/**
 	 * Whether {@code player}'s hair is tied, as Kingdoms keeps it ({@code HairGrowth#tiedNow}, synced to them, so it answers on
 	 * the client for yourself too); null without Kingdoms or while it keeps no hair for them.
 	 */

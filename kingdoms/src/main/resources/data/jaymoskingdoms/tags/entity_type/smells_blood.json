@@ -6,6 +6,8 @@
     "minecraft:cave_spider",
     "minecraft:wolf",
     { "id": "jaymoskingdoms:werewolf", "required": false },
-    { "id": "jaymoskingdoms:tarantula", "required": false }
+    { "id": "jaymoskingdoms:tarantula", "required": false },
+    "jaymoskingdoms:grave_gnawer",
+    "jaymoskingdoms:grave_gnawer_leader"
   ]
 }

@@ -521,6 +521,8 @@ public final class MagicFx {
 	}
 
 	private static void send(ServerLevel level, Vec3 at, Shape shape) {
+		// (Kingdoms: Andy's monster pick a6) witches near feel the magic and come to look
+		com.jaymospowers.compat.KingdomsCompat.magic(level, at);
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(at) <= RANGE * RANGE) {
 				ServerPlayNetworking.send(player, shape);

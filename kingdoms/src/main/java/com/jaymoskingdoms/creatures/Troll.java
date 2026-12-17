@@ -389,7 +389,7 @@ public class Troll extends Beast implements GeoEntity {
 	}
 
 	/** Whether it has a quarrel with this player (it fights them on sight). */
-	boolean quarrelsWith(Player player) {
+	public boolean quarrelsWith(Player player) {
 		if (this.rabid()) {
 			return !player.isCreative() && !player.isSpectator();
 		}

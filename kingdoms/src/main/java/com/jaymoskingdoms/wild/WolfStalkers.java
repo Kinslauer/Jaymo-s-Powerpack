@@ -240,6 +240,10 @@ public final class WolfStalkers {
 		if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
 			return false;
 		}
+		if (StalkWays.ours(wolf)) {
+			// (Andy's monster pick s1) our own night things stalk at any hour (StalkWays)
+			return StalkWays.quarry(wolf, player);
+		}
 		if (wolf instanceof FeralWolf || com.jaymoskingdoms.remnants.Blight.blighted(wolf)) {
 			return true;
 		}
@@ -496,7 +500,8 @@ public final class WolfStalkers {
 			}
 			return;
 		}
-		if (wolf.getTarget() != null || !able(wolf) || RESTING.getOrDefault(wolf, Long.MIN_VALUE) > now) {
+		if (wolf.getTarget() != null || !able(wolf) || RESTING.getOrDefault(wolf, Long.MIN_VALUE) > now || StalkWays.ours(wolf)) {
+			// (our own night things take up a stalk when their own search finds you: holdsBack)
 			return;
 		}
 		Player best = null;
@@ -518,6 +523,16 @@ public final class WolfStalkers {
 				}
 			}
 		}
+	}
+
+	/** The stalk {@code mob} is on, if any. */
+	static @Nullable Stalk stalk(Mob mob) {
+		return STALKS.get(mob);
+	}
+
+	/** Every stalk on now. */
+	static Iterable<Stalk> stalks() {
+		return List.copyOf(STALKS.values());
 	}
 
 	static void begin(Mob wolf, Player player, long now) {
@@ -669,16 +684,23 @@ public final class WolfStalkers {
 				return;
 			}
 			boolean watched = watched(quarry, this.wolf);
+			// (Andy's monster pick s3) you can tell you're stalked by sound alone (StalkWays)
+			StalkWays.tell(level, s, quarry, d, watched || visible(quarry, this.wolf), now);
+			if (StalkWays.guttered(s, quarry, d)) {
+				// (a shadow) their light just went out: now
+				rush(level, s, quarry);
+				return;
+			}
 			if (watched) {
 				s.seenAt = now;
-				if (d <= SPOTTED_RUSH) {
+				if (d <= SPOTTED_RUSH && StalkWays.mayRush(s, quarry)) {
 					rush(level, s, quarry);
 				} else {
 					s.frozenUntil = now + FREEZE_TICKS;
 				}
 				return;
 			}
-			if (d <= RUSH_RANGE
+			if (d <= RUSH_RANGE && StalkWays.mayRush(s, quarry)
 				&& (turnedAway(quarry, this.wolf) || busy(quarry) || !visible(quarry, this.wolf) || now - s.since > PATIENCE_TICKS)) {
 				rush(level, s, quarry);
 				return;
@@ -697,6 +719,8 @@ public final class WolfStalkers {
 				if (now - s.seenAt > HOP_EVERY) {
 					s.ring = Math.max(RING_NEAR, s.ring - CLOSE_PER_HOP);
 				}
+				// (a gnawer, a shadow) no nearer than just past the edge of their light
+				s.ring = Math.max(s.ring, StalkWays.ringFloor(this.wolf, quarry));
 				Vec3 spot = cover(level, s, quarry);
 				if (spot != null) {
 					this.wolf.getNavigation().moveTo(spot.x, spot.y, spot.z, SLINK_SPEED);
@@ -735,7 +759,12 @@ public final class WolfStalkers {
 			Vec3 head = at.add(0.0, 0.7, 0.0);
 			BlockHitResult hit = level.clip(new ClipContext(eye, head, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, quarry));
 			boolean hidden = hit.getType() != HitResult.Type.MISS && hit.getLocation().distanceToSqr(head) > 0.5;
-			double score = (hidden ? 4.0 : 0.0) + (undergrowth(level, feet) ? 2.5 : 0.0);
+			// (our own night things) the dark for a gnawer, never light for a shadow, the trees for a troll
+			double own = StalkWays.spot(level, s.wolf, quarry, feet);
+			if (own == Double.NEGATIVE_INFINITY) {
+				continue;
+			}
+			double score = own + (hidden ? 4.0 : 0.0) + (undergrowth(level, feet) ? 2.5 : 0.0);
 			// thick mist hides a spot too, once it is farther off than anything is seen through it
 			if (at.distanceTo(eye) > Mist.seenWithin(level, at, WATCH_RANGE)) {
 				score += MIST_COVER;
@@ -774,6 +803,10 @@ public final class WolfStalkers {
 
 	/** {@code s}'s wolf breaks cover, and every wolf of its pack stalking the same player with it. */
 	static void rush(ServerLevel level, Stalk s, Player quarry) {
+		if (StalkWays.feint(level, s, quarry)) {
+			// (a grave-gnawer pack) one tests them first; the rest wait
+			return;
+		}
 		List<Stalk> pack = new ArrayList<>();
 		for (Stalk o : STALKS.values()) {
 			if (!o.rushed && o.quarry.equals(s.quarry) && o.wolf.isAlive() && o.wolf.distanceToSqr(s.wolf) < PACK_RANGE * PACK_RANGE) {

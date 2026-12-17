@@ -547,6 +547,10 @@ public final class Senses {
 	 * sneaking, is noticed in the dark or behind its back (0 for someone sneaking or standing still). At least {@code f}.
 	 */
 	private static double heard(ServerPlayer player, ServerLevel level, Mob looker, double f) {
+		if (MonsterWays.deafToSteps(looker)) {
+			// (Andy's monster pick a2) a skeleton has no ears for footsteps
+			return f;
+		}
 		if (!player.isCrouching() && MOVING.getOrDefault(player.getUUID(), true) && looker.getAttributes().hasAttribute(Attributes.FOLLOW_RANGE)) {
 			double range = looker.getAttributeValue(Attributes.FOLLOW_RANGE);
 			if (range > 0.0) {
@@ -624,7 +628,8 @@ public final class Senses {
 		// (0.7.513) the old patron's trial and scar: the dead at night and wild beasts see you farther
 		f *= Turning.sight(player, looker, level);
 		// (Hardrock picks) a smelly player is noticed further off, keen noses most (Stench)
-		f *= Stench.factor(player, looker);
+		// (Andy's monster pick a8, a1) keen noses smell it further still: grave-gnawers, trolls, a husk in the heat (MonsterWays)
+		f *= 1.0 + (Stench.factor(player, looker) - 1.0) * MonsterWays.nose(looker);
 		// a Ranger moves quietly through the country (Rangers)
 		f *= Rangers.quiet(player);
 		// a ranger's leaf cloak in the woods (LeafCloak)
@@ -644,6 +649,9 @@ public final class Senses {
 		f = Math.max(boss(looker) ? BOSS_SIGHT_MIN : MIN_FACTOR, f);
 		// (class trees) a Stalker Ranger, crouched and still in grass or leaves, isn't seen past six blocks
 		f = RogueExtras.stalked(player, looker, !MOVING.getOrDefault(player.getUUID(), true), f);
+		// (Andy's monster picks a1-a5, a8) each kind its own eyes: zombies see only what moves past a few blocks, skeletons far
+		// down a narrow cone, spiders close, endermen feel a stare, shadows feel warmth in the dark (MonsterWays)
+		f = MonsterWays.eyes(player, looker, f, MOVING.getOrDefault(player.getUUID(), true));
 		// heard: someone walking about close by, not sneaking, is noticed in the dark or behind its back
 		f = heard(player, level, looker, f);
 		// (2026-11-23) its mind on its meal (or its fight, or its loot): it sees and hears half as far

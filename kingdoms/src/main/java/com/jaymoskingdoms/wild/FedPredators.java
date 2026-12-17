@@ -79,7 +79,8 @@ public final class FedPredators {
 				((MobAccessor) bear).jaymoskingdoms$targets().addGoal(BEAR_HUNT_PRIORITY,
 					new NearestAttackableTargetGoal<>(bear, Muskox.class, BEAR_HUNT_INTERVAL, true, false, (target, world) -> !bear.isBaby()));
 			}
-			if (entity instanceof Mob mob && WolfStalkers.kind(mob) && !WolfStalkers.wolfish(mob) && PEOPLE.add(mob)) {
+			// (our own night things hunt villagers their own way already: StalkWays)
+			if (entity instanceof Mob mob && WolfStalkers.kind(mob) && !WolfStalkers.wolfish(mob) && !StalkWays.ours(mob) && PEOPLE.add(mob)) {
 				// (Andy, 2026-11-23: "Hostile mobs should treat MCA and other npcs the same way they treat players") a stalker
 				// that would stalk a player goes for a villager on the same terms: hungry, on its hours, or the villager hurt
 				((MobAccessor) mob).jaymoskingdoms$targets().addGoal(PEOPLE_PRIORITY,
