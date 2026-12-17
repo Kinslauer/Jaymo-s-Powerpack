@@ -204,7 +204,7 @@ final class StoryHoldScreen extends Screen {
 				} else {
 					hush(minecraft);
 				}
-			} else if (minecraft.gui.screen() == null) {
+			} else if (minecraft.gui.screen() == null && !StoryIntroScreen.active()) {
 				minecraft.gui.setScreen(new StoryHoldScreen());
 			}
 		});
@@ -234,7 +234,8 @@ final class StoryHoldScreen extends Screen {
 				}
 			}
 			// (up again if anything took its place and went, while they're still held)
-			if (holding() && minecraft.player != null && minecraft.gui.screen() == null) {
+			// ("Who are you?" typed on black comes first: the tips come after it, if the world is still loading)
+			if (holding() && minecraft.player != null && minecraft.gui.screen() == null && !StoryIntroScreen.active()) {
 				minecraft.gui.setScreen(new StoryHoldScreen());
 			}
 		});
@@ -312,6 +313,10 @@ final class StoryHoldScreen extends Screen {
 		// (squelched, nothing is read; let speak again, the title is read from the top)
 		if (NarratorSetting.squelched()) {
 			hush(Minecraft.getInstance());
+			return;
+		}
+		// (the narrator is still saying the intro's "Who are you?": this screen's title waits for it)
+		if (StoryIntroScreen.speaking()) {
 			return;
 		}
 		// (0.7.400) Andy: "all the narrator should say here is your story is being written." So only the title is read,

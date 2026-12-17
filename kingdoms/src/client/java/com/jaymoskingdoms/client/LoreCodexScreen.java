@@ -24,6 +24,8 @@ final class LoreCodexScreen extends Screen {
 	private final List<LoreCodex.Entry> entries;
 	private int selected, page, scroll;
 	private Button prev, next;
+	/** A turned page, or another book, slides in (Andy, 2026-12-16: "any screen that progresses should animate"). */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide slide = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
 
 	LoreCodexScreen(LoreCodex.Open open) {
 		super(open.title());
@@ -72,12 +74,19 @@ final class LoreCodexScreen extends Screen {
 	}
 
 	private void turn(int by) {
+		int was = this.page;
 		this.page = Mth.clamp(this.page + by, 0, Math.max(0, pageCount() - 1));
+		if (this.page != was) {
+			this.slide.go(this.page - was);
+		}
 		this.prev.active = this.page > 0;
 		this.next.active = this.page < pageCount() - 1;
 	}
 
 	private void pick(int index) {
+		if (index != this.selected) {
+			this.slide.go(1);
+		}
 		this.selected = index;
 		this.page = 0;
 		LoreCodex.Entry e = book();
@@ -145,11 +154,14 @@ final class LoreCodexScreen extends Screen {
 		graphics.fill(px + 1, py + 1, px + pw - 1, py + ph - 1, PARCHMENT);
 		LoreCodex.Entry e = book();
 		if (e != null && !e.pages().isEmpty()) {
+			// the page's words slide inside the parchment
+			this.slide.begin(graphics, px + 1, py + 1, px + pw - 1, py + ph - 1);
 			List<FormattedCharSequence> lines = new ArrayList<>(this.font.split(e.pages().get(Mth.clamp(this.page, 0, e.pages().size() - 1)), pw - 2 * PAGE_PAD));
 			int fit = (ph - 2 * PAGE_PAD) / Ui.LINE;
 			for (int i = 0; i < Math.min(lines.size(), fit); i++) {
 				graphics.text(this.font, lines.get(i), px + PAGE_PAD, py + PAGE_PAD + i * Ui.LINE, INK, false);
 			}
+			this.slide.end(graphics);
 			Component number = Component.translatable("lore.jaymoskingdoms.codex.page", this.page + 1, e.pages().size());
 			Ui.line(graphics, this.font, number, x + LIST_W + 12 + 52, y + PANEL_H - FOOTER + 8, 80, Ui.DIM);
 		}

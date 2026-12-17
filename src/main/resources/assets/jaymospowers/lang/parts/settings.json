@@ -15,6 +15,8 @@
 	"setting.jaymospowers.low_end.tip": "Shaders off and lighter graphics, for weaker computers. Same as /lowend.",
 	"setting.jaymospowers.reduced_motion": "Reduced motion",
 	"setting.jaymospowers.reduced_motion.tip": "No camera kicks, rattles or kill moments, and smaller hit reactions. Same as the button in Video Settings.",
+	"setting.jaymospowers.screen_motion": "Screen motion",
+	"setting.jaymospowers.screen_motion.tip": "Screens that move on slide to their next page or step, and a window that hands over to the next one flashes gold. Off, they change at once.",
 	"setting.jaymospowers.shake": "Screen shake",
 	"setting.jaymospowers.shake.tip": "How hard blasts and blows shake your view. Same as /shake.",
 	"setting.jaymospowers.hit_reactions": "Hit reactions",

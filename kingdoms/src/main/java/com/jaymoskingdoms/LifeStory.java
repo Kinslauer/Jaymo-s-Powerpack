@@ -1197,6 +1197,8 @@ public final class LifeStory {
 		});
 		StoryStasis.register();
 		StoryBegin.register();
+		// the black screen that types "Who are you?" before a new character's story, and a rebirth's
+		StoryIntro.register();
 		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(LifeStory::leftWorld);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(LifeStory::leftBand);
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
@@ -4727,6 +4729,8 @@ public final class LifeStory {
 			return false;
 		}
 		unmake(player);
+		// the first rebirth here: "You're back?! Who are you now?" typed on black before the story is asked again
+		StoryIntro.reborn(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.story.reborn").withStyle(ChatFormatting.LIGHT_PURPLE));
 		Classes.next(player);

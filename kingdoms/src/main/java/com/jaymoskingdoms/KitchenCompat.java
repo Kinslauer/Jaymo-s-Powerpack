@@ -400,6 +400,11 @@ public final class KitchenCompat {
 				.invoke(null, (java.util.function.ToDoubleFunction<net.minecraft.server.level.ServerPlayer>) com.jaymoskingdoms.titans.FrostTitan::bodyHeat);
 			bodyHeat.getMethod("addTemperate", java.util.function.Predicate.class)
 				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) CampSpells::domed);
+			// (Andy 2026-12-16) held high over the world while the character is made: the thin air's cold never reaches the
+			// body, so it doesn't shiver (and the story's figure, which is that body, doesn't either)
+			bodyHeat.getMethod("addTemperate", java.util.function.Predicate.class)
+				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) player ->
+					player instanceof net.minecraft.server.level.ServerPlayer held && StoryStasis.holding(held));
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for body heat (needs 0.5.25): {}", e.toString());
 		}

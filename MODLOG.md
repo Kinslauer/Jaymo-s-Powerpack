@@ -16104,3 +16104,25 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Sit key**: the fourth way of sitting showed the raw text "message.jaymospowers.sit.ground.3"; it has a name now (seat too).
 - **Flying to a spot**: `Brawl.flyOver(mob, spot, hold)` flies any NPC up to a point in the air and hovers there while it's called again (lands after), and `Brawl.canFly(mob)` says whether a gifted villager's power flies; Kingdoms' missing-child search uses them for fliers.
 - Built; not played.
+
+## 0.35.40 (2026-12-16): Screen motion - windows that move on slide and flash (#3561)
+
+- **Key clash window**: when one clash hands over to the next, the new window slides in and its edge flashes gold, so Keep both or Unbind never looks like it did nothing. The header counts the run ("Caps Lock · Clash 2 of 4"); when one of three or more moves leaves, the rest slide into place. The unbound-key question does the same when one follows another.
+- A key named by a single mark reads as `The "." key` instead of a bare ".", and a mod's key group with no name (`key.category.vectorbots.key`) shows the mod's name.
+- **Settings > Screen motion** (on by default): off, every screen that moves on changes at once. Kept as `config/jaymospowers-screen-motion-off`, read by Kingdoms and Vanilla+ too.
+- Shared helper `client/ui/ScreenMotion` (Slide, Flash; 0.2 s ease-out slide, 0.55 s flash). Cost: a few fills and a pose push per open screen, nothing in the world.
+- Built and compiled; not played.
+
+## 0.35.41 (2026-12-17): Shoulder twins on zombies are always babies (#3564)
+
+- **Conjoined twins**: the twin riding a zombie's, husk's or drowned's shoulder now spawns as a baby, so it reads as a second small head instead of a grown zombie on top. `ConjoinedTwins.onNaturalSpawn` set the age only on ageable mobs, and zombies aren't ageable, so zombie twins came out grown; it now sets the zombie baby flag.
+- Grown twins already in worlds shrink to babies the first time their carrier moves (`ConjoinedTwinZombieMixin`, server side).
+- Built; not played.
+
+## 0.35.42 (2026-12-17): attack tells - no white/gold stars or line dots, mob attack sounds instead of the bell (#3565)
+
+- **Stars**: a light (white) or can't-block (gold) blow no longer shows a star when a mob, NPC or player winds it up; only a heavy blow still shows its red star (Andy, 2026-12-16: "the star attack indicator should be removed everywhere", "just the red star for heavy blows"). Kingdoms' fighters, beasts and bosses tell through the same code, so they lose the white star too.
+- **Line dots**: the dots beside a blow that formed a line or chevron are gone on every blow; the small mark round the crosshair (PR #3558) shows the line now.
+- **Sound**: no more bell. Each blow warns with its striker's own attack sound (ravager, hoglin, zoglin, iron golem, warden, polar bear), or its idle sound for a mob with none (a zombie's groan), or a player's swing sound for a player. It is pitched high for a light blow, middling for a gold one and low for a heavy one, and pitch and volume are rolled each time. Heavy blows keep the grunt and bass drum (also rolled); gold ones keep a soft drum.
+- `AttackTells.warning`/`warn` (new), `AttackTells.glint`/`yellow`, `IncomingBlowsClient.tell`, `MobGoalsAccessor` (getAmbientSound invoker); the line shape sender is removed.
+- Compiled; not played.

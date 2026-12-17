@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Positions a conjoined twin baby passenger on a zombie's shoulder. On {@link Entity}'s own positionRider, as
+ * Positions a conjoined twin baby passenger on a zombie's shoulder, and keeps a zombie twin a baby (older worlds
+ * spawned them grown). On {@link Entity}'s own positionRider, as
  * {@code PerchRidingMixin} is: Zombie doesn't override it in 26.3.
  */
 @Mixin(Entity.class)
@@ -25,6 +26,10 @@ abstract class ConjoinedTwinZombieMixin {
 		Entity conjoinedTwin = ConjoinedTwins.getConjoinedTwin(zombie);
 		if (conjoinedTwin == null || passenger != conjoinedTwin) {
 			return;
+		}
+		// The twin on a zombie's shoulder is always a baby; grown ones from older worlds shrink here (server side)
+		if (passenger instanceof Zombie twin && !twin.isBaby() && !zombie.level().isClientSide()) {
+			twin.setBaby(true);
 		}
 		// Position on left shoulder (zombies are slightly hunched, so adjust)
 		double height = zombie.getBbHeight();

@@ -38,6 +38,7 @@ final class StoryCurtain {
 			long now = System.currentTimeMillis();
 			Screen screen = minecraft.gui.screen();
 			if (LifeStoryScreen.owed() && !isCreator(screen) || StoryHoldScreen.holding() || screen instanceof LifeStoryScreen
+				|| StoryIntroScreen.active()
 				|| screen instanceof StoryHoldScreen
 				// (0.7.304) told, still in stasis till they're set down at their start: black, but for MCA's creator
 				|| minecraft.player.hasAttached(LifeStory.ROAD) && !isCreator(screen)
