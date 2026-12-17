@@ -68,3 +68,5 @@ src/main/resources/assets/jaymospowers/textures/item/sovereign_soul_night_prowle
 src/main/resources/assets/jaymospowers/textures/item/draugr.png  # Soulslike Weaponry's CC0 Draugr texture, cut to 32 shades (Claude threads don't repaint art; Soulslike boss weapons 2, 2026-12-16)
 src/main/resources/assets/jaymospowers/textures/item/soulslike/guts_sword.png  # Soulslike Weaponry's CC0 Heap of Raw Iron skin, cut to 32 shades (Claude threads don't repaint art; Soulslike blades of blood, light and moon, 2026-12-16)
 src/main/resources/assets/jaymospowers/textures/item/soulslike/translucent_double_greatsword.png  # Soulslike Weaponry's CC0 Translucent Double Greatsword skin, cut to 32 shades (Claude threads don't repaint art; Soulslike relic arms, 2026-12-16)
+kingdoms/src/main/resources/assets/jaymoskingdoms/items/gritshell_spawn_egg.json  # both turtle mobs use vanilla's turtle spawn egg until they get art (Gritshell port)
+kingdoms/src/main/resources/assets/jaymoskingdoms/items/old_turtle_spawn_egg.json  # both turtle mobs use vanilla's turtle spawn egg until they get art (Gritshell port)
