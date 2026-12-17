@@ -26513,3 +26513,8 @@ Built; not played.
 
 - NPCs with a blade in each hand (dodgers, master soldiers, Arsenal pairs) swing the pair's string: a cut from each hand in turn, the X cross, then the double sweep, the last two landing for both blades (`MobCombat.PAIR_CLIPS`).
 - Built; not played.
+
+## 0.22.0 (2026-12-17): katana animations (#3640)
+
+- NPC variants of the new drawn-Iai stance clips (`tools/gen_npc_stances.py`); NPCs keep their own Iai as before.
+- Built; not played.
