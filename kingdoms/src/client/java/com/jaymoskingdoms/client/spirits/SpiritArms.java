@@ -32,8 +32,6 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -56,7 +54,7 @@ import org.jspecify.annotations.Nullable;
  * then bent by the pose the spirit holds ({@link Poses}, a table of arm angles below) and drawn as the aura's own shells
  * ({@link #ARM_SHELLS}), tinted by the spirit's colour mixed with mana's blue, at the strength the wearer's glow has
  * ({@link ManaClient#KEY}; no glow, no arms, so only the attuned see them). Each arm is jointed, with each kind's own make
- * and the move's wind-up, snap and fingers ({@link SpiritRig}); a blow trails ghosts and bursts where it lands.
+ * and the move's wind-up, snap and fingers ({@link SpiritRig}); a blow leaves a streak and bursts where it lands.
  * <p>
  * The arms ease in over {@link #MANIFEST_TICKS} when the spirit is called and out when it is sent away; a pose is lerped in
  * over {@link #POSE_IN}, held to {@link #POSE_TICKS} and eased back. Wisps rise from the hands. While spirit sickness is on
@@ -159,7 +157,7 @@ public final class SpiritArms {
 	 * blow's reach only comes as it lands). The figure they hang from is drawn by {@link SpiritManifest}.
 	 */
 	record Look(int kind, float manifest, int pose, float poseWeight, float poseAge, int arms, float size, int reach, int style, long shown,
-		float stepAhead, float stepRight, boolean told, float reachAge) {
+		float stepAhead, float stepRight, boolean told, float reachAge, int id, long cut) {
 	}
 
 	/**
@@ -354,7 +352,8 @@ public final class SpiritArms {
 		if (spirit == null) {
 			TRACKS.remove(entity.getId());
 			if (flickerLeft > 0 && entity == minecraft.player) {
-				return new Look(flickerKind, FLICKER_MANIFEST, Poses.IDLE, 0.0F, 0.0F, 1, Spirits.of(flickerKind).size(), 0, style(flickerKind, 100), 0L, 0.0F, 0.0F, false, 0.0F);
+				return new Look(flickerKind, FLICKER_MANIFEST, Poses.IDLE, 0.0F, 0.0F, 1, Spirits.of(flickerKind).size(), 0, style(flickerKind, 100), 0L, 0.0F, 0.0F, false, 0.0F,
+					entity.getId(), cutSeed(entity));
 			}
 			return null;
 		}
@@ -393,7 +392,12 @@ public final class SpiritArms {
 			reachAge = (float)(now - track.reachSince);
 		}
 		return new Look(spirit.kind(), manifest, pose, weight, age, spirit.arms(), Spirits.of(spirit.kind()).size(spirit), spirit.reach(),
-			style(spirit.kind(), spirit.scale()), spirit.shownAt(), track.stepAhead, track.stepRight, told, reachAge);
+			style(spirit.kind(), spirit.scale()), spirit.shownAt(), track.stepAhead, track.stepRight, told, reachAge, entity.getId(), cutSeed(entity));
+	}
+
+	/** The seed its keeper's spirit is cut by ({@link Crystal.Cut}), the same as its figure's. */
+	private static long cutSeed(LivingEntity entity) {
+		return Crystal.Cut.of(entity).seed();
 	}
 
 	/** How far beyond its keeper's box a being's spirit hand reaches now (blocks), for the culling box; 0 for none. */
@@ -411,16 +415,17 @@ public final class SpiritArms {
 		if (SpiritManifest.speaking(spirit, now) || SpiritManifest.duelling(entity)) {
 			return 0.0F;
 		}
-		if (spirit.toggled(SpiritState.STEADY) || spirit.toggled(SpiritState.ARMOUR) || alwaysUp(style(spirit.kind(), spirit.scale()))) {
+		// (Andy, 2026-12-17: "only show the spirit when it attacks or speaks": Grimsby's blade and Thessaly's glove no longer stay up,
+		// and the resting spirit no longer shows itself now and then; a held thing, steady hands and spirit armour are uses, and stay)
+		if (spirit.toggled(SpiritState.STEADY) || spirit.toggled(SpiritState.ARMOUR)) {
 			return 1.0F;
 		}
 		// (spirit-stands b1, b6) stepped out for a fight, or guarding: the whole of it, out in front
 		if (SpiritStance.stepped(entity) || SpiritStance.guarding(entity)) {
 			return 1.0F;
 		}
-		// (Andy, 2026-11-10: "they disappear shortly after not being used. and reappear randomly or before being called to
-		// attack or use an ability") a glimpse now and then, and up while its keeper holds the key to call a move
-		float glimpse = glimpse(entity.getId(), now);
+		// up while its keeper holds the key to call a move (it is about to strike)
+		float glimpse = 0.0F;
 		if (entity == Minecraft.getInstance().player && SpiritKey.held() > 0) {
 			glimpse = 1.0F;
 		}
@@ -443,36 +448,9 @@ public final class SpiritArms {
 		return Math.max(glimpse, gone <= 0.0F ? 1.0F : Mth.clamp(1.0F - gone / FADE_TICKS, 0.0F, 1.0F));
 	}
 
-	/**
-	 * The odd glimpse of a resting spirit: time is cut into windows of {@link #GLIMPSE_WINDOW} ticks; in one window in
-	 * {@link #GLIMPSE_ODDS} it shows itself (figure and arms together) for {@link #GLIMPSE_TICKS}, at a point in the window picked
-	 * by a hash of the window and the being, so every viewer sees the same glimpse.
-	 */
-	static float glimpse(int id, double now) {
-		long window = (long)Math.floor(now / GLIMPSE_WINDOW);
-		long h = window * 0x9E3779B97F4A7C15L + id * 0xC2B2AE3D27D4EB4FL;
-		h ^= h >>> 31;
-		h *= 0xBF58476D1CE4E5B9L;
-		h ^= h >>> 29;
-		if (Math.floorMod(h, GLIMPSE_ODDS) != 0) {
-			return 0.0F;
-		}
-		double at = (Math.floorMod(h >>> 8, (long)(GLIMPSE_WINDOW - GLIMPSE_TICKS)));
-		float a = (float)(now - window * GLIMPSE_WINDOW - at);
-		if (a < 0.0F || a > GLIMPSE_TICKS) {
-			return 0.0F;
-		}
-		float in = Mth.clamp(a / FADE_TICKS, 0.0F, 1.0F), out = Mth.clamp((GLIMPSE_TICKS - a) / FADE_TICKS, 0.0F, 1.0F);
-		return Math.min(in, out);
-	}
-
 	/** How far out a spirit half out (the ready stance) always is. */
 	static final float READY_PRESENCE = 0.5F;
 
-	/** Glimpses: the window (ticks), one window in how many has one, and how long it shows. */
-	static final double GLIMPSE_WINDOW = 400.0;
-	static final long GLIMPSE_ODDS = 3L;
-	static final float GLIMPSE_TICKS = 50.0F;
 	/** At rest the arms are held out from the figure at least this far (radians), so they never hang into their keeper. */
 	static final float REST_OUT = 0.6F;
 
@@ -728,9 +706,19 @@ public final class SpiritArms {
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
 		poseStack.scale(PLAYER_SCALE, PLAYER_SCALE, PLAYER_SCALE);
 		poseStack.translate(0.0F, MODEL_DROP, 0.0F);
-		arms.submit(poseStack, collector, avatar.lightCoords, avatar);
+		drawingFirstPerson = true;
+		try {
+			arms.submit(poseStack, collector, avatar.lightCoords, avatar);
+		} finally {
+			drawingFirstPerson = false;
+		}
 		poseStack.popPose();
 	}
+
+	/** While the hands' view draws your own arms (they are in another space there: no streak is taken from them). */
+	private static boolean drawingFirstPerson;
+	/** Each being's arms' last draw, for the streak behind the blade (by entity id). */
+	private static final Map<Integer, Crystal.Shape> ARM_SHAPES = new HashMap<>();
 
 	/** The player renderer's own scale, and the drop from the feet to the model's origin (LivingEntityRenderer.submit). */
 	static final float PLAYER_SCALE = 0.9375F, MODEL_DROP = -1.501F;
@@ -774,7 +762,6 @@ public final class SpiritArms {
 	private static final class Arms {
 		private final Supplier<HumanoidModel<?>> wearer;
 		private final ArmModel[][] models = new ArmModel[Spirits.QUIET + 1][ARM_SHELLS.length];
-		private final ArmModel[][] trails = new ArmModel[Spirits.QUIET + 1][TRAIL_LAG.length];
 
 		Arms(Supplier<HumanoidModel<?>> wearer) {
 			this.wearer = wearer;
@@ -785,14 +772,6 @@ public final class SpiritArms {
 				this.models[kind][shell] = new ArmModel(bake(kind, shell), this.wearer, kind, 0.0F);
 			}
 			return this.models[kind][shell];
-		}
-
-		private ArmModel trail(int kind, int ghost) {
-			if (this.trails[kind][ghost] == null) {
-				// on the outermost shell: soft at the edge, a wisp rather than a second arm
-				this.trails[kind][ghost] = new ArmModel(bake(kind, ARM_SHELLS.length - 1), this.wearer, kind, TRAIL_LAG[ghost]);
-			}
-			return this.trails[kind][ghost];
 		}
 
 		private static ModelPart bake(int kind, int shell) {
@@ -828,52 +807,43 @@ public final class SpiritArms {
 			Float hold = state.getData(GRUE);
 			float grue = hold == null ? 0.0F : GrueClient.tint(hold, state.ageInTicks);
 			color = ARGB.srgbLerp(grue, color, GrueClient.RED);
-			float flow = 1.0F + axe * (AXE_FLOW - 1.0F) + spear * (SPEAR_FLOW - 1.0F);
-			float rise = (state.ageInTicks * ManaClient.RISE * ARM_FLOW * flow) % 1.0F;
 			// the arms fade with how manifest they are, as well as grow
 			float fade = look.manifest() * look.manifest();
 			float strike = look.pose() == Poses.IDLE ? 0.0F : look.poseWeight();
 			// the projection is called up at its full: only a little dimmer for a dim glow
 			float strength = Math.max(glow.strength(), MIN_STRENGTH);
-			for (int i = 0; i < ARM_SHELLS.length; i++) {
-				float light = Mth.clamp(ARM_SHELL_LIGHT[i] * strength * breathe * fade, 0.0F, 1.0F);
-				if (i > 0) {
-					// the axe's outer shells flare and gutter like a fire; the spear's thin away, all of it drawn into the core
-					light *= 1.0F + axe * AXE_FLARE * Mth.sin(state.ageInTicks * 1.7F + i * 2.0F);
-					light *= 1.0F - spear * SPEAR_THIN;
-				}
-				// a strike blazes: every shell up to full while the move's pose holds (Andy: "glow with their maximum intensity when striking")
-				light = Mth.lerp(strike * fade, light, 1.0F);
-				// the core paler and near still (the body of the ghost), the edges in the spirit's colour, drifting
-				collector.order(ORDER + i).submitModel(this.model(kind, i), state, poseStack,
-					RenderTypes.energySwirl(ManaClient.TEXTURE, i * 0.29F + 0.13F, -rise * (1 + i)), lightCoords, OverlayTexture.NO_OVERLAY,
-					ManaClient.tint(i == 0 ? GrueClient.core(ghost(color), grue) : color, light), null, 0);
-			}
-			// the trail: two soft ghosts of the arm behind it while it moves fast (a blow's snap, a grasp closing), not at rest;
-			// the slower wisp is the smoke off it ({@link #wisp})
+			float light = Mth.clamp(ARM_SHELL_LIGHT[0] * strength * breathe * fade, 0.0F, 1.0F);
+			// the axe's edges flare and gutter like a fire; the spear's burn steady and pale
+			light *= 1.0F + axe * AXE_FLARE * Mth.sin(state.ageInTicks * 1.7F);
+			// a strike blazes: up to full while the move's pose holds (Andy: "glow with their maximum intensity when striking")
+			light = Mth.lerp(strike * fade, light, 1.0F);
+			// crystal (Andy, 2026-12-17): the body in the spirit's colour, the edges paler, the Grue's red taking them
+			int edge = ARGB.srgbLerp(grue, Crystal.edgeOf(ghost(color), EDGE_PALE + spear * SPEAR_THIN * 0.5F), GrueClient.RED);
+			int body = GrueClient.core(color, grue);
+			// the streak: behind the end of a blade or fist while it moves fast (a blow's snap), not at rest, and not from first person
 			boolean fast = look.pose() != Poses.IDLE && look.poseWeight() > 0.0F && look.poseAge() >= SpiritRig.wind(look.told())
 				&& look.poseAge() <= SpiritRig.hit(look.told()) + TRAIL_AFTER || look.pose() == Poses.BARRAGE && look.poseWeight() > 0.0F;
-			if (!fast) {
-				return;
-			}
-			float trail = SpiritRig.lands(look.pose()) ? 1.0F : 0.5F;
-			for (int g = 0; g < TRAIL_LAG.length; g++) {
-				float light = TRAIL_LIGHT[g] * trail * fade;
-				collector.order(ORDER + ARM_SHELLS.length + g).submitModel(this.trail(kind, g), state, poseStack,
-					RenderTypes.energySwirl(ManaClient.TEXTURE, 0.13F + g * 0.31F, -rise * (2 + g)), lightCoords, OverlayTexture.NO_OVERLAY,
-					ManaClient.tint(color, light), null, 0);
+			boolean streak = fast && SpiritRig.lands(look.pose()) && !drawingFirstPerson;
+			Crystal.Shape shape = ARM_SHAPES.computeIfAbsent(look.id(), id -> new Crystal.Shape());
+			Crystal.submit(collector, poseStack, this.model(kind, 0), state, ORDER, Crystal.Cut.of(look.cut()), body, edge, ARM_FILL * fade, light,
+				streak ? RIGHT_ARM : null, shape);
+			if (streak && shape.tip) {
+				Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
+				CrystalPieces.streak(look.id(), shape.tipX + camera.x, shape.tipY + camera.y, shape.tipZ + camera.z, edge);
 			}
 		}
 	}
 
-	/** The trail: how many ticks each ghost lags the arm, how bright each is after a blow and at any other time, and how long after the hit it lingers. */
-	static final float[] TRAIL_LAG = {1.0F, 2.0F}, TRAIL_LIGHT = {0.35F, 0.18F};
 	/**
-	 * The look, after Kung Lao's ghost (Andy: "a more solid looking yet wispy projection"): the arm's own shells, a core that is
-	 * the arm itself (not inflated, bright and pale, its texture near still) under two thin, dim, slowly drifting edges in the
-	 * spirit's colour, and smoke coming off it ({@link #wisp}). {@code ARM_FLOW} slows the drift; {@code MIN_STRENGTH} is the least
-	 * of the wearer's glow the arms show at; {@code GHOST_PALE} how far the core goes to white.
+	 * The look: crystal ({@link Crystal}, Andy 2026-12-17), the arm itself cut into plates in the spirit's colour with paler lit
+	 * edges ({@code EDGE_PALE} toward white), its body as solid as {@code ARM_FILL}, and smoke coming off it ({@link #wisp}). Only
+	 * the first of {@code ARM_SHELLS} is drawn now (its light {@code ARM_SHELL_LIGHT[0]} is the edges' at rest); the others stay
+	 * for the shapes that are sized by them. {@code ARM_FLOW} is the old drift, which the Two as One sweep still uses;
+	 * {@code MIN_STRENGTH} is the least of the wearer's glow the arms show at; {@code GHOST_PALE} how far the core goes to white.
+	 * The streak behind a blow is taken from the end of the right arm ({@code RIGHT_ARM}) and drawn by {@link CrystalPieces}.
 	 */
+	static final float EDGE_PALE = 0.55F, ARM_FILL = 0.75F;
+	static final String RIGHT_ARM = "right_arm/";
 	static final float[] ARM_SHELLS = {0.0F, 0.45F, 1.0F}, ARM_SHELL_LIGHT = {0.8F, 0.22F, 0.08F};
 	static final float ARM_FLOW = 0.35F, MIN_STRENGTH = 0.7F, GHOST_PALE = 0.4F;
 
@@ -881,9 +851,9 @@ public final class SpiritArms {
 	static int ghost(int color) {
 		return ARGB.srgbLerp(GHOST_PALE, color, 0xFFFFFFFF);
 	}
-	/** Grimsby's axe: how far the aura goes to embers, how much faster it churns, how hard its outer shells flicker. His spear: to a pale bright core, streaming, the outer shells thinned. */
+	/** Grimsby's axe: how far the crystal goes to embers, how hard its edges flicker. His spear: pale and bright, its edges paler still. How long after a hit the streak is still taken. */
 	static final int AXE_COLOR = 0xFFFF5A1E, SPEAR_COLOR = 0xFFDDF6FF;
-	static final float AXE_MIX = 0.65F, AXE_FLOW = 2.5F, AXE_FLARE = 0.45F, SPEAR_MIX = 0.6F, SPEAR_FLOW = 4.0F, SPEAR_THIN = 0.65F;
+	static final float AXE_MIX = 0.65F, AXE_FLARE = 0.45F, SPEAR_MIX = 0.6F, SPEAR_THIN = 0.65F;
 	static final float TRAIL_AFTER = 3.0F;
 
 	// ---- the model ---------------------------------------------------------------------------------------------------------

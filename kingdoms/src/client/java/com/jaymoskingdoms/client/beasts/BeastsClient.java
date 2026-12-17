@@ -97,9 +97,18 @@ public final class BeastsClient {
 				return bodyVisible ? net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucentEmissive(this.getTextureLocation(state))
 					: super.getRenderType(state, bodyVisible, translucent, glowing);
 			}
+
+			@Override
+			protected int getModelTint(BbMobRenderer.State state) {
+				// ice blue (Andy, 2026-12-17): the skin's pale blue drawn toward cyan, as Jaymo's Powers' player ghosts
+				return GHOST_ICE;
+			}
 		});
 		look(Beasts.SCALEBANE, new BbMobRenderer.Look("scalebane_archer", 0.96F, 0.5F, "idle", "walking", "running", null, 0.6F, 0.7F, "head"));
 	}
+
+	/** The grave ghost's tint: ice blue. */
+	static final int GHOST_ICE = 0xFFC4FFF4;
 
 	private static <T extends net.minecraft.world.entity.Mob & com.jaymoskingdoms.beasts.Acting> void look(
 		net.minecraft.world.entity.EntityType<T> type, BbMobRenderer.Look look) {

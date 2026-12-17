@@ -19,8 +19,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -42,22 +40,24 @@ import net.minecraft.world.phys.Vec3;
  * anything else), from the synced {@link SpiritState} alone: nothing new on the server. For every spirit that is out within
  * {@link #VIEW_RANGE}, seen only by a viewer who can see mana (the same gate as the arms, {@link SpiritArms#visibleToAttuned}):
  * <ul>
- * <li><b>Faint</b>: its figure over its keeper's back at {@link #FAINT}, a translucent body under the aura's shells so it reads
- * in daylight, flaring as its arms strike ({@link SpiritFigure#strength}). Not drawn for its own keeper in first person (it
+ * <li><b>Faint</b>: its figure over its keeper's back at {@link #FAINT}, flaring as its arms strike ({@link SpiritFigure#strength});
+ * only while its arms are out, so only while it strikes or speaks (Andy, 2026-12-17). Not drawn for its own keeper in first person (it
  * would stand round the camera).</li>
  * <li><b>Manifested</b>: when it speaks ({@code SpiritVoice} stamps {@link Poses#SPEAK}) and when it levels up, it steps out:
  * standing on the ground {@link #STAGE_AHEAD} in front of its keeper and a little to one side, facing them, at about a
- * person's size, gesturing as it talks. It forms and goes with a glitch (it jolts sideways, drops out, splits into its colours)
- * and data rain falls through it. The higher its level, the more solid it is ({@link #solid}) and the longer it holds
+ * person's size, gesturing as it talks. The higher its level, the more solid it is ({@link #solid}) and the longer it holds
  * ({@link #hold}); a level up holds longest, fully solid, arms flung up. It keeps its spot (as Johnny does) unless its keeper
- * walks off, then it glitches back in front of them.</li>
+ * walks off, then it forms again in front of them.</li>
  * </ul>
+ * Since 2026-12-17 every figure is crystal ({@link Crystal}, after the three clips Andy sent: "these capture what i want from
+ * the spirits"), not the old hologram: faceted plates in the spirit's own colour with lit edges, cut its own way for each keeper,
+ * and it gathers out of square pieces of itself with a chime and breaks back into them with a shatter ({@link CrystalPieces}).
  * The Quiet One never shows a body (Andy: "only animating the large arms for the quiet one"), but in Two as One, where it takes
  * its keeper's body as every spirit does there ({@link AsOneFigure}). The chat line still prints: it
  * survives distance and looking away; the figure is the line's body, not its replacement.
  */
 public final class SpiritManifest {
-	/** The figure's translucent body: the mana glow's own texture, tinted per spirit (its streaks read as the hologram's lines). */
+	/** The mana glow's own texture (the Grue's wings and the old shells still use it). */
 	static final Identifier TEXTURE = ManaClient.TEXTURE;
 	/** How far away a spirit is drawn at all (blocks). */
 	static final double VIEW_RANGE = 48.0;
@@ -76,15 +76,10 @@ public final class SpiritManifest {
 	static final double STAGE_AHEAD = 2.3, STAGE_SIDE = 0.9, STAGE_LEAVE = 6.0;
 	/** Stepped this far ahead (blocks), its keeper sees the figure in first person. */
 	static final float FIRST_PERSON_STEP = 0.4F;
-	/** The glitch: how long it lasts round forming and going (ticks), the jolt (blocks), the colour split (blocks), and the chance of a stray blip each step. */
-	static final float GLITCH_TICKS = 9.0F, JOLT = 0.07F, SPLIT = 0.045F, BLIP_CHANCE = 0.04F, DROPOUT = 0.3F;
+	/** The Grue's glitch: how long it lasts round a clash forming and going (ticks), its sideways jolt (blocks), and the chance of a stray blip each step. */
+	static final float GLITCH_TICKS = 9.0F, JOLT = 0.07F, BLIP_CHANCE = 0.04F;
 	/** Ticks per glitch step (it jumps, it doesn't slide). */
 	static final int GLITCH_STEP = 2;
-	/** The colour split's two edges. */
-	static final int SPLIT_A = 0xFF35F0FF, SPLIT_B = 0xFFFF3FC8;
-	/** Data rain: motes per tick through a manifested figure, their fall speed, and the figure's height they fall from (blocks). */
-	static final int RAIN_PER_TICK = 2;
-	static final double RAIN_FALL = 0.14, RAIN_HEIGHT = 2.3, RAIN_WIDTH = 0.45;
 	/** A level up's ring of light: motes, and how fast they run out. */
 	static final int LEVEL_RING = 24;
 	static final double LEVEL_RING_SPEED = 0.18;
@@ -121,6 +116,7 @@ public final class SpiritManifest {
 		ClientTickEvents.END_CLIENT_TICK.register(SpiritManifest::tick);
 		ClientReceiveMessageEvents.GAME.register(SpiritManifest::heard);
 		AsOneFigure.register();
+		CrystalPieces.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			STAGES.clear();
 			clashStart = -1.0E9;
@@ -239,6 +235,11 @@ public final class SpiritManifest {
 	}
 
 	private static void render(LevelRenderContext context) {
+		renderFigures(context);
+		settleDrawn();
+	}
+
+	private static void renderFigures(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null || minecraft.player == null) {
@@ -350,25 +351,14 @@ public final class SpiritManifest {
 		int color = GrueClient.tint(entity, SpiritArms.mix(Spirits.of(kind).color()));
 		submit(context.submitNodeCollector(), pose, entity, frame, kind, light, FAINT_CORE_ALPHA * light / FAINT, now, 0.0F, color, SpiritArms.ghost(color));
 		pose.popPose();
+		drawn(entity.getId() * 8, color, camera);
 	}
 
 	/** The manifested figure standing on the ground in front of its keeper, facing them. */
 	private static void drawStage(LevelRenderContext context, LivingEntity entity, SpiritState spirit, Stage stage, float partial, Vec3 camera, float m, double now) {
 		int kind = spirit.kind();
 		float a = (float)(now - stage.start);
-		// the glitch: hard round forming and going, and the odd stray blip while it talks
-		long step = (long)Math.floor(now / GLITCH_STEP);
-		float glitch = Math.max(1.0F - a / GLITCH_TICKS, 0.0F);
-		glitch = Math.max(glitch, 1.0F - (stage.hold + OUT_TICKS - a) / GLITCH_TICKS);
-		if (noise(step, entity.getId(), 1) < BLIP_CHANCE) {
-			glitch = Math.max(glitch, 0.6F);
-		}
-		glitch = Mth.clamp(glitch, 0.0F, 1.0F);
-		float jolt = (noise(step, entity.getId(), 2) - 0.5F) * 2.0F * JOLT * glitch;
 		float light = m * stage.solid;
-		if (glitch > 0.5F && noise(step, entity.getId(), 3) < DROPOUT) {
-			light *= 0.25F;
-		}
 		// it faces its keeper, its head turned to their eyes
 		Vec3 eye = entity.getEyePosition(partial);
 		double dx = eye.x - stage.x, dz = eye.z - stage.z;
@@ -388,47 +378,84 @@ public final class SpiritManifest {
 		pose.pushPose();
 		pose.translate(stage.x - camera.x, stage.y - camera.y, stage.z - camera.z);
 		pose.rotateDegrees(Axis.YP, 180.0F - yaw);
-		pose.translate(jolt, 0.0F, 0.0F);
 		pose.scale(-1.0F, -1.0F, 1.0F);
 		pose.scale(SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE);
 		pose.translate(0.0F, SpiritArms.MODEL_DROP, 0.0F);
 		int color = GrueClient.tint(entity, SpiritArms.mix(Spirits.of(kind).color()));
-		submit(context.submitNodeCollector(), pose, entity, frame, kind, light * STAGE_LIGHT, CORE_ALPHA * light, now, glitch, color, SpiritArms.ghost(color));
+		submit(context.submitNodeCollector(), pose, entity, frame, kind, light * STAGE_LIGHT, CORE_ALPHA * light, now, 0.0F, color, SpiritArms.ghost(color));
 		pose.popPose();
+		drawn(entity.getId() * 8 + 1, color, camera);
 		bubble(context, stage, kind, camera, m, now, color);
 	}
 
-	/** One figure: its translucent body, then the aura's shells over it, and while it glitches, its colours split either side. */
-	private static void submit(SubmitNodeCollector collector, PoseStack pose, LivingEntity entity, SpiritFigure.Frame frame, int kind, float light, float coreAlpha,
-		double now, float glitch, int color, int pale) {
+	/**
+	 * One figure, as crystal ({@link Crystal}): its body in the darker of {@code color} and {@code pale}, its edges in the
+	 * brighter (a spirit's pale glow; the Grue's red over its near-black), cut the way its keeper's spirit is cut. {@code light}
+	 * is how bright its edges burn, {@code coreAlpha} how solid its body. What it leaves behind ({@link Crystal.Shape}) is kept
+	 * for its pieces when it comes and goes. {@code glitch} no longer splits it into colours (Andy chose the crystal over the
+	 * hologram, 2026-12-17); the callers that jolt it still do.
+	 */
+	private static Crystal.Shape submit(SubmitNodeCollector collector, PoseStack pose, LivingEntity entity, SpiritFigure.Frame frame, int kind, float light,
+		float coreAlpha, double now, float glitch, int color, int pale) {
 		HumanoidRenderState state = new HumanoidRenderState();
 		state.ageInTicks = (float)(now % 100000.0) + (entity.getId() & 63);
 		state.setData(SpiritFigure.FRAME, frame);
-		if (coreAlpha > 0.01F) {
-			int alpha = (int)(Mth.clamp(coreAlpha, 0.0F, 1.0F) * 255.0F);
-			collector.order(ORDER).submitModel(model(kind, 0), state, pose, RenderTypes.entityTranslucent(TEXTURE), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-				ARGB.color(alpha, ARGB.red(pale), ARGB.green(pale), ARGB.blue(pale)), null, 0);
-		}
-		float rise = (state.ageInTicks * ManaClient.RISE * SpiritArms.ARM_FLOW) % 1.0F;
-		float pulse = SpiritFigure.pulse(state.ageInTicks);
-		for (int i = 0; i < SpiritFigure.SHELLS.length; i++) {
-			float l = Mth.clamp(SpiritFigure.SHELL_LIGHT[i] * pulse * light, 0.0F, 1.0F);
-			collector.order(ORDER + 1 + i).submitModel(model(kind, i), state, pose,
-				RenderTypes.energySwirl(ManaClient.TEXTURE, i * 0.37F + 0.21F, -rise * (1 + i)), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-				ManaClient.tint(i == 0 ? pale : color, l), null, 0);
-		}
-		if (glitch > 0.05F) {
-			int outer = SpiritFigure.SHELLS.length - 1;
-			for (int s = -1; s <= 1; s += 2) {
-				pose.pushPose();
-				pose.translate(s * SPLIT * glitch / SpiritArms.PLAYER_SCALE, 0.0F, 0.0F);
-				collector.order(ORDER + 1 + SpiritFigure.SHELLS.length).submitModel(model(kind, outer), state, pose,
-					RenderTypes.energySwirl(ManaClient.TEXTURE, 0.5F, -rise * 3.0F), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-					ManaClient.tint(s < 0 ? SPLIT_A : SPLIT_B, 0.5F * glitch * Math.max(light, 0.4F)), null, 0);
-				pose.popPose();
-			}
+		boolean dark = luma(pale) < luma(color);
+		int body = dark ? pale : color;
+		int edge = dark ? color : Crystal.edgeOf(color, EDGE_PALE);
+		float glow = Mth.clamp(light * SpiritFigure.pulse(state.ageInTicks) * EDGE_LIGHT, 0.0F, 1.0F);
+		float fill = Mth.clamp(coreAlpha * FILL_OF_CORE, 0.0F, 1.0F);
+		Crystal.Shape shape = SHAPES.computeIfAbsent(entity.getId() * 8 + (frame.staged() ? 1 : 0), k -> new Crystal.Shape());
+		Crystal.submit(collector, pose, model(kind, 0), state, ORDER, Crystal.Cut.of(entity), body, edge, fill, glow, null, shape);
+		return shape;
+	}
+
+	/** The figures drawn last frame and this one (keys: entity id * 8, + 1 standing), and each one's colour, for their pieces. */
+	private static java.util.Set<Integer> drawnBefore = new java.util.HashSet<>(), drawnNow = new java.util.HashSet<>();
+	private static final Map<Integer, Integer> DRAWN_COLOR = new HashMap<>();
+	private static final Map<Integer, Vec3> DRAWN_CAMERA = new HashMap<>();
+
+	/** A figure was drawn this frame: if it wasn't last frame, it gathers out of its pieces with a chime. */
+	private static void drawn(int key, int color, Vec3 camera) {
+		drawnNow.add(key);
+		DRAWN_COLOR.put(key, color);
+		DRAWN_CAMERA.put(key, camera);
+		Crystal.Shape shape = SHAPES.get(key);
+		if (!drawnBefore.contains(key) && shape != null) {
+			CrystalPieces.burst(shape, camera, Crystal.edgeOf(color, EDGE_PALE), true, true);
 		}
 	}
+
+	/** After a frame: every figure drawn last frame and not this one breaks into its pieces with a shatter. */
+	private static void settleDrawn() {
+		for (int key : drawnBefore) {
+			if (drawnNow.contains(key)) {
+				continue;
+			}
+			Crystal.Shape shape = SHAPES.get(key);
+			Integer color = DRAWN_COLOR.get(key);
+			Vec3 camera = DRAWN_CAMERA.get(key);
+			if (shape != null && color != null && camera != null) {
+				CrystalPieces.burst(shape, camera, Crystal.edgeOf(color, EDGE_PALE), false, true);
+			}
+			DRAWN_COLOR.remove(key);
+			DRAWN_CAMERA.remove(key);
+		}
+		java.util.Set<Integer> was = drawnBefore;
+		drawnBefore = drawnNow;
+		drawnNow = was;
+		drawnNow.clear();
+	}
+
+	/** A colour's brightness, roughly (0-255). */
+	static int luma(int color) {
+		return (ARGB.red(color) * 3 + ARGB.green(color) * 6 + ARGB.blue(color)) / 10;
+	}
+
+	/** How far a spirit's edges go to white, how bright they burn for the old shells' light, and how solid its body is for their core alpha. */
+	static final float EDGE_PALE = 0.55F, EDGE_LIGHT = 1.1F, FILL_OF_CORE = 1.4F;
+	/** Each figure's last draw (by entity id, faint or standing), for its pieces as it comes and goes. */
+	private static final Map<Integer, Crystal.Shape> SHAPES = new HashMap<>();
 
 	/** A steady hash in 0-1 for one glitch step of one being (every viewer's figure jumps the same way). */
 	private static float noise(long step, int id, int salt) {
@@ -450,28 +477,9 @@ public final class SpiritManifest {
 		double now = level.getGameTime();
 		clashTick(minecraft, level, now);
 		duelTick(minecraft, level, now);
-		if (STAGES.isEmpty()) {
-			return;
-		}
 		if (level.getGameTime() % 100L == 0L) {
 			STAGES.keySet().removeIf(id -> !(level.getEntity(id) instanceof LivingEntity living) || living.getAttached(Spirits.SPIRIT) == null);
-		}
-		for (Map.Entry<Integer, Stage> entry : STAGES.entrySet()) {
-			Stage stage = entry.getValue();
-			if (!stage.placed || manifest(stage, now) < 0.3F || !(level.getEntity(entry.getKey()) instanceof LivingEntity entity)) {
-				continue;
-			}
-			SpiritState spirit = entity.getAttached(Spirits.SPIRIT);
-			if (spirit == null || !spirit.out() || !SpiritArms.visibleToAttuned(entity)) {
-				continue;
-			}
-			int color = SpiritArms.ghost(SpiritArms.mix(Spirits.of(spirit.kind()).color()));
-			ParticleOptions mote = Fx.wisp(GrueClient.tint(entity, color) & 0xFFFFFF, 0.5F);
-			var random = entity.getRandom();
-			for (int n = 0; n < RAIN_PER_TICK; n++) {
-				level.addParticle(mote, stage.x + (random.nextDouble() - 0.5) * 2.0 * RAIN_WIDTH, stage.y + random.nextDouble() * RAIN_HEIGHT,
-					stage.z + (random.nextDouble() - 0.5) * 2.0 * RAIN_WIDTH, 0.0, -RAIN_FALL, 0.0);
-			}
+			SHAPES.keySet().removeIf(key -> level.getEntity(key / 8) == null);
 		}
 	}
 
@@ -857,7 +865,10 @@ public final class SpiritManifest {
 		pose.pushPose();
 		pose.translate(x - camera.x, y - camera.y, z - camera.z);
 		pose.rotateDegrees(Axis.YP, 180.0F - yaw);
-		pose.translate((noise(step, kind, 2) - 0.5F) * 2.0F * JOLT * glitch, 0.0F, 0.0F);
+		if (kind == SpiritFigure.GRUE) {
+			// (the Grue still jolts as it glitches; the spirits are crystal now and don't)
+			pose.translate((noise(step, kind, 2) - 0.5F) * 2.0F * JOLT * glitch, 0.0F, 0.0F);
+		}
 		pose.scale(-1.0F, -1.0F, 1.0F);
 		pose.scale(SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE);
 		pose.translate(0.0F, SpiritArms.MODEL_DROP, 0.0F);

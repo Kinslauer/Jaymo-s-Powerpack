@@ -1,6 +1,5 @@
 package com.jaymoskingdoms.client.spirits;
 
-import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Reaper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.conczin.mca.client.model.GrimReaperEntityModel;
@@ -13,7 +12,6 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.Minecraft;
@@ -26,8 +24,8 @@ import com.mojang.math.Axis;
 
 /**
  * The Reaper's body: Minecraft Comes Alive's own Grim Reaper (Andy: "is MCA's reaper in? if so it should look like that"),
- * its model and its texture used where they are, in MCA's jar. Only {@link ReaperClient} touches this, and only when MCA is
- * loaded.
+ * its model used where it is, in MCA's jar, cut in dark crystal like the spirits (Andy, 2026-12-17: the Reaper keeps its
+ * own dark colours). Only {@link ReaperClient} touches this, and only when MCA is loaded.
  * <p>
  * Its weapon (Andy: "do the execution with a random weapon but usually his scythe, same for when he kills ghosts", then
  * "use the real models please"): MCA's scythe, or one of the pack's own weapons in its place ({@link #ITEMS}: the real
@@ -35,9 +33,6 @@ import com.mojang.math.Axis;
  * out), a plain one built of boxes stands in.
  */
 final class McaReaper {
-	static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("mca", "textures/entity/grimreaper.png");
-	/** Steel on the left (x under 36), wood on the right. */
-	static final Identifier WEAPONS = JaymosKingdoms.id("textures/entity/reaper_weapons.png");
 	/** The scythe: at rest, drawn back, brought down. */
 	static final int REST = 0, DRAWN = 1, DOWN = 2;
 	/** The part of MCA's model the scythe is, on its left arm. */
@@ -96,9 +91,11 @@ final class McaReaper {
 
 	/**
 	 * MCA's Grim Reaper at {@code pose}, {@code age} ticks old, its weapon ({@code weapon}: {@link Reaper#SCYTHE} or one of
-	 * ours) held as {@code scythe}, tinted {@code argb} (its alpha how solid it is).
+	 * ours) held as {@code scythe}, in dark crystal cut {@code cut} ({@link Crystal}: its plates in {@code core}, its edges in
+	 * {@code edge}), {@code argb}'s alpha how solid it is.
 	 */
-	static void submit(SubmitNodeCollector collector, PoseStack pose, float age, int scythe, int weapon, int argb, int order) {
+	static void submit(SubmitNodeCollector collector, PoseStack pose, float age, int scythe, int weapon, int argb, int order, Crystal.Cut cut, int core,
+		int edge) {
 		if (model == null) {
 			model = bake(null);
 			bare = bake(CubeListBuilder.create());
@@ -111,13 +108,14 @@ final class McaReaper {
 		state.ageInTicks = age;
 		state.attackState = scythe == DRAWN ? ReaperAttackState.PRE : scythe == DOWN ? ReaperAttackState.POST : ReaperAttackState.IDLE;
 		boolean own = weapon > Reaper.SCYTHE && weapon < Reaper.WEAPONS;
-		collector.order(order).submitModel(own ? bare : model, state, pose, RenderTypes.entityTranslucent(TEXTURE), 0xF000F0, OverlayTexture.NO_OVERLAY, argb, null, 0);
+		float solid = ARGB.alpha(argb) / 255.0F;
+		Crystal.submit(collector, pose, own ? bare : model, state, order, cut, core, edge, solid, solid, null, null);
 		if (!own) {
 			return;
 		}
 		ItemStack stack = stack(weapon);
 		if (stack.isEmpty()) {
-			collector.order(order).submitModel(ARMED[weapon], state, pose, RenderTypes.entityTranslucent(WEAPONS), 0xF000F0, OverlayTexture.NO_OVERLAY, argb, null, 0);
+			Crystal.submit(collector, pose, ARMED[weapon], state, order, cut, core, edge, solid, solid, null, null);
 		} else if (ARGB.alpha(argb) >= ITEM_FROM_ALPHA) {
 			// the hand's own place: the model posed as it will be drawn, then down its left arm to where the scythe sits
 			Minecraft minecraft = Minecraft.getInstance();

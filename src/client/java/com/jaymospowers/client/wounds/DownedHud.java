@@ -67,8 +67,8 @@ public final class DownedHud {
 	static final float BLINK_EVERY_STRONG = 100.0F, BLINK_EVERY_SPENT = 35.0F, BLINK_TICKS_STRONG = 6.0F, BLINK_TICKS_SPENT = 22.0F;
 	static final float BLINK_DEPTH_STRONG = 0.75F, BLINK_DEPTH_SPENT = 1.0F;
 
-	/** Out of the body (OutOfBodyClient): the pale blue laid over the screen (RGB), and how thick (0-255). */
-	static final int GHOST = 0x8ACEFF, GHOST_ALPHA = 0x26;
+	/** Out of the body (OutOfBodyClient): the ice blue laid over the screen (RGB), and how thick (0-255). */
+	static final int GHOST = 0xB4F0FF, GHOST_ALPHA = 0x26;
 
 	/** (0.20.94) The line on the black now (a lang key), kept while the black lifts. */
 	private static @org.jspecify.annotations.Nullable String line;

@@ -33,6 +33,7 @@ public final class OutOfBodyClient {
 
 	public static void init() {
 		EntityRendererRegistry.register(OutOfBody.GHOST, PlayerGhostRenderer::new);
+		PlayerGhostRenderer.register();
 		ClientTickEvents.END_CLIENT_TICK.register(OutOfBodyClient::tick);
 	}
 
