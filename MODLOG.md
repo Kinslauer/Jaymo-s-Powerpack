@@ -16582,3 +16582,10 @@ Built; not played.
 - **A raised guard stops it all again** (Andy, a wither skeleton's blows coming through his raised sword; his pick b1: "Stop all of it from the front again; lines only change the parry window"): a raised weapon guard stops all of a blow from the front whatever line it comes on (`GuardStances.blocked`). Before, a blow off your stance's line got the weapon's own share through (half for a sword). The line still decides the parry window: longer on your stance's line, shorter off it (`parryShift`, unchanged). Kept as they were: the long guard lets more of a cut round it, a player's blow on another player's open line gets past (pick g7), people's own held lines (picks g4/g5), shields, bare fists.
 - **Plain monsters don't aim at the gap** (pick b2): zombies, skeletons and the like pick high, middle or low alike (`GuardStances.pick`). Only veterans (armed and armoured or hardy, `GuardStances.veteran`) and fighters Kingdoms judges trained or better (`FightSkill`: soldiers, realm guards, illagers, raiders, knights, masters) aim at the line your stance leaves open (`GuardStances.aimsAtGaps`). Training partners holding one line and beasts going for the legs are unchanged.
 - Built; not played.
+
+## 0.35.98 (2026-12-17): revived folk: no chat overlay, crumbs when fed, names only once known (#3646)
+
+- **Reviving**: the green "revived" overlay is gone; the one you got up thanks you in their own words instead (Kingdoms).
+- **Feeding a downed body**: crumbs of the food fall from their mouth after the eating sound.
+- **Body menu and reviving bar**: show the name you know them by (Kingdoms hooks `BodyMenu.KNOWN_NAME`), not their real name before you're introduced.
+- Built; not played.

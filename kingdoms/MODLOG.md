@@ -26546,3 +26546,12 @@ Built; not played.
 - **Already up there**: anyone standing about on a roof for 10 seconds with nothing to do walks down to the ground (their path may take a drop of a few blocks, lowered down). Never teleported. Anyone fighting, chasing or fleeing is left alone, so a fight taken up a roof stays up there.
 - **Wakes and starts** (a captive's chains, a start's first spot): granite and other natural stone only count as open ground with solid ground under them; a roof is used only when nothing else turns up, after a wider look for ground out to 48 blocks (`LifeStory`).
 - Built; not played.
+
+## 0.22.5 (2026-12-17): revived folk thank you properly (#3646)
+
+- **Thanks first**: someone you got up says their thanks once, then the cut-talk comeback line ("I'll live. Go on, then.") a few seconds later instead of both at once in one bubble.
+- **No flicker**: while they thank you and no threat is in sight, the danger/wary tag no longer breaks the hail or the talk. Their hurt memory of you (or a dead, downed, bound or far-off hurter) is cleared, and they calm down when nothing threatening is near.
+- **Real danger**: if a threat is still in sight they say "not here" and run, and the thanks waits until it's safe.
+- **Coin said in words**: the offer reads "two copper bits", not "2 Copper Bit".
+- **Names**: the body menu and reviving bar use the name you know them by.
+- Built; not played.
