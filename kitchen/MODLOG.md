@@ -4792,3 +4792,9 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
   interactions, spring shallows) now skip a chunk that is still being made, instead of holding the server till it's
   done (`isLoaded` is also true of a chunk still generating). They ask `Loaded.made`.
 - Built; not played.
+
+## 0.9.40 (2026-12-17): limb get-ups - hoisted up on tendrils, Octo arms or nanite legs (#3569)
+
+- **Hoisted get-up** (Andy, 2026-12-16): a body getting up that Jaymo's Powers says has limbs of its own (`GetUp.SHARE_LIFTER`: tendrils, Octo arms, nanite legs, rough nanite legs) skips the roll over and the push-up: its limbs plant round it, it's lifted clear (hanging and swaying a moment, arms and legs dangling), swings its feet under, lands in a low crouched perch and stands. Its pace comes with it (half a plain rise down to a quarter), Shift still hurries it, and the ground options can still be picked while the limbs are planting.
+- `GetUp.Rise` gains `lift` and `pace` (synced), `hoisted()`, `lifted()`; `GetUp.lifter`; client `HoistPose`; `RisePose.hoist(Entity, float)` tells Powers' limbs where the body is (by reflection). The local player's stand-in rise asks the lifter too and gives way to the server's if they differ.
+- Built; not played.
