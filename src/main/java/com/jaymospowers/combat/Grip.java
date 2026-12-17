@@ -67,12 +67,29 @@ public final class Grip {
 		}
 	}
 
+	/**
+	 * Client to server: hold weapons in the other grip ({@code other}) or their own, chosen in the Within's editor (Andy,
+	 * 2026-12-17: "there should also be a button to toggle the grip on the within combo screen"). Unlike the wheel's
+	 * {@link Switch}, nothing need be in hand: the choice is kept and takes hold whenever what's in hand allows it.
+	 */
+	public record Choose(boolean other) implements CustomPacketPayload {
+		public static final Type<Choose> TYPE = new Type<>(JaymosPowers.id("grip_choose"));
+		public static final StreamCodec<ByteBuf, Choose> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Choose::other, Choose::new);
+
+		@Override
+		public Type<Choose> type() {
+			return TYPE;
+		}
+	}
+
 	private Grip() {
 	}
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Switch.TYPE, Switch.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Switch.TYPE, (payload, ctx) -> toggle(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, ctx) -> choose(ctx.player(), payload.other()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % CHECK_EVERY != 0) {
 				return;
@@ -188,6 +205,26 @@ public final class Grip {
 		Armed.Kind kind = kind(player);
 		player.sendOverlayMessage(Component.translatable(!now ? "message.jaymospowers.grip.own"
 			: kind == Armed.Kind.TWO_HAND ? "message.jaymospowers.grip.two" : "message.jaymospowers.grip.one"));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.4F);
+	}
+
+	/**
+	 * The editor's grip button ({@link Choose}): {@code player} holds weapons in the other grip from now on, or their own,
+	 * whatever is in hand just now. Says what it means for what's in hand, if anything is.
+	 */
+	static void choose(ServerPlayer player, boolean other) {
+		if (other == swapped(player)) {
+			return;
+		}
+		if (other) {
+			player.setAttached(SWAPPED, true);
+		} else {
+			player.removeAttached(SWAPPED);
+		}
+		apply(player);
+		Armed.Kind own = Armed.kind(player.getMainHandItem()), held = kind(player);
+		String line = !other ? "own" : own != null && held != own ? held == Armed.Kind.TWO_HAND ? "two" : "one" : "chosen";
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.grip." + line, ONE_HAND_MIGHT));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.4F);
 	}
 

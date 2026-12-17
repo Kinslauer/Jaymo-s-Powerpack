@@ -587,13 +587,37 @@ public final class WithinEditorScreen extends Screen {
 	private void handsButton(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
 		List<String> hands = WithinRack.viewHands(player);
 		int at = hands.indexOf(this.kind);
-		if (at < 0 || hands.size() < 2) {
+		if (at < 0) {
+			// a weapon's string: the grip in its place
+			gripButton(graphics, player, x, y, w, mouseX, mouseY);
+			return;
+		}
+		if (hands.size() < 2) {
 			return;
 		}
 		boolean over = UiStyle.over(mouseX, mouseY, x, y, w, 12);
 		UiStyle.button(graphics, this.font, x, y, w, 12, Component.translatable("screen.jaymospowers.within.other_hands"), UiStyle.ACCENT, over, true);
 		this.hits.add(new Hit(x, y, w, 12, () -> switchKind(hands.get((at + 1) % hands.size())),
 			() -> switchKind(hands.get(Math.floorMod(at - 1, hands.size())))));
+	}
+
+	/**
+	 * The grip, on or off (Andy, 2026-12-17: "there should also be a button to toggle the grip on the within combo screen"):
+	 * the same kept choice as the ] wheel's Grip ({@code combat.Grip}), set here whatever is in hand.
+	 */
+	private void gripButton(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
+		if (this.kind.isEmpty() || !ClientPlayNetworking.canSend(com.jaymospowers.combat.Grip.Choose.TYPE)) {
+			return;
+		}
+		boolean other = com.jaymospowers.combat.Grip.swapped(player);
+		boolean over = UiStyle.over(mouseX, mouseY, x, y, w, 12);
+		UiStyle.button(graphics, this.font, x, y, w, 12, Component.translatable(other ? "screen.jaymospowers.within.grip.other" : "screen.jaymospowers.within.grip.own"),
+			other ? UiStyle.GOOD : UiStyle.ACCENT, over, true);
+		Runnable flip = () -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Choose(!other));
+		this.hits.add(new Hit(x, y, w, 12, flip, flip));
+		if (over) {
+			UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.grip.tip", com.jaymospowers.combat.Grip.ONE_HAND_MIGHT), mouseX, mouseY);
+		}
 	}
 
 	private void switchKind(String kind) {

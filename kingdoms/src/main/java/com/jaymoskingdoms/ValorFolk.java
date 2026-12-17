@@ -544,6 +544,14 @@ public final class ValorFolk {
 				continue;
 			}
 			ServerLevel level = player.level();
+			if (com.jaymoskingdoms.forms.KneelCall.held(player)) {
+				// (Andy, 2026-12-17: "call off spars ... by crouching and kneeling") a knee yields it: no feat
+				SPARS.remove(s);
+				teacher.getNavigation().stop();
+				teacher.setTarget(null);
+				Speech.sayTo(level, teacher, player, Component.translatable("valor.jaymoskingdoms.spar.knelt"), 0xFFE8C860);
+				continue;
+			}
 			long now = level.getGameTime();
 			if (now >= s.until) {
 				// lasted the minute
