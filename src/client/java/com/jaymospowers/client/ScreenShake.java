@@ -55,7 +55,17 @@ public final class ScreenShake {
 	/** A daze's slow sway (radians a tick, of its roll and its nod). */
 	static final float DAZE_ROLL_SPEED = 0.11F, DAZE_NOD_SPEED = 0.07F;
 
+	/**
+	 * A heavy blow's roll (Andy's pick, 2026-12-17: "a small roll and nudge on heavy and finishing blows only"): degrees of
+	 * roll with the blade across, the nod down with it, and how long it comes and goes (ticks). Not a rattle: one lean.
+	 */
+	static final float SWING_ROLL = 2.2F, SWING_NOD = 1.2F;
+	static final int SWING_TICKS = 9;
+
 	private static final List<Active> ACTIVE = new ArrayList<>();
+	/** The heavy blow's roll under way: its side (-1 to 1) and its age (ticks; past {@link #SWING_TICKS} it's over). */
+	private static float swingSide;
+	private static int swingAge = SWING_TICKS;
 	private static int clock;
 	/** The daze after a blast beside you (BlastFx): degrees at its worst, how long it lasts, how far in it is. */
 	private static float dazeDegrees;
@@ -162,6 +172,18 @@ public final class ScreenShake {
 		ACTIVE.add(new Active(degrees, ticks, from, (clock * 7 + ACTIVE.size() * 13) % 64 * 0.37F));
 	}
 
+	/**
+	 * Your heavy blow or finisher landed: the view leans with the blade ({@code side}: -1 it went to the left, 1 to the
+	 * right, 0 straight down, only a nod) and settles back over {@link #SWING_TICKS}.
+	 */
+	public static void swingRoll(float side) {
+		if (intensity <= 0.0F) {
+			return;
+		}
+		swingSide = Math.clamp(side, -1.0F, 1.0F);
+		swingAge = 0;
+	}
+
 	/** An explosion of {@code radius} went off at {@code at}: felt from there, weaker with distance. */
 	public static void explosion(Vec3 at, float radius) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -205,12 +227,15 @@ public final class ScreenShake {
 		if (dazeAge < dazeTicks) {
 			dazeAge++;
 		}
+		if (swingAge < SWING_TICKS) {
+			swingAge++;
+		}
 		ACTIVE.removeIf(a -> ++a.age >= a.ticks);
 	}
 
 	/** Tips the view by every shake running (called with the hurt bob). */
 	public static void apply(CameraRenderState camera, PoseStack poseStack) {
-		if (ACTIVE.isEmpty() && dazeAge >= dazeTicks || camera.pos == null || MotionSettings.reduced()) {
+		if (ACTIVE.isEmpty() && dazeAge >= dazeTicks && swingAge >= SWING_TICKS || camera.pos == null || MotionSettings.reduced()) {
 			return;
 		}
 		float partialTicks = camera.cameraEntityPartialTicks;
@@ -259,6 +284,14 @@ public final class ScreenShake {
 			float s = dazeDegrees * (1.0F - t) * (1.0F - t) * intensity;
 			roll += s * Mth.sin(now * DAZE_ROLL_SPEED);
 			pitch += s * 0.5F * Mth.sin(now * DAZE_NOD_SPEED + 1.0F);
+		}
+		if (swingAge < SWING_TICKS) {
+			// in quickly, out slowly: a sine over the first third, easing back over the rest
+			float t = (swingAge + partialTicks) / SWING_TICKS;
+			float s = (t < 0.3F ? Mth.sin(t / 0.3F * Mth.HALF_PI) : 1.0F - Mth.square((t - 0.3F) / 0.7F)) * intensity;
+			s = Math.max(0.0F, s);
+			roll += s * SWING_ROLL * swingSide;
+			pitch += s * SWING_NOD;
 		}
 		float total = Math.abs(pitch) + Math.abs(yaw) + Math.abs(roll);
 		float most = MAX_DEGREES * Math.max(1.0F, intensity);

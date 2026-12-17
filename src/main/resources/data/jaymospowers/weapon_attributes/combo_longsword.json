@@ -10,27 +10,70 @@
         "damage_multiplier": 0.9,
         "angle": 150,
         "upswing": 0.5,
-        "animation": "jaymospowers:longsword_first_cut",
+        "animation": "jaymospowers:fiery_longsword_two_handed_slash_vertical",
         "swing_sound": {
           "id": "bettercombat:claymore_swing"
-        }
+        },
+        "trail_particles": [
+          {
+            "particle_type": "slash90",
+            "x_addition": 0.0,
+            "y_addition": -0.1,
+            "z_addition": 0.0,
+            "local_yaw": 0.0,
+            "pitch_addition": 45.0,
+            "roll_set": -60.0
+          }
+        ]
       },
       {
         "hitbox": "HORIZONTAL_PLANE",
         "damage_multiplier": 1.0,
         "angle": 150,
         "upswing": 0.5,
-        "animation": "bettercombat:two_handed_slash_horizontal_left",
+        "animation": "jaymospowers:fiery_longsword_two_handed_slash_horizontal_left",
         "swing_sound": {
           "id": "bettercombat:claymore_swing"
-        }
+        },
+        "trail_particles": [
+          {
+            "particle_type": "slash180",
+            "x_addition": 0.0,
+            "y_addition": -0.1,
+            "z_addition": 0.0,
+            "local_yaw": 0.0,
+            "pitch_addition": 0.0,
+            "roll_set": 175.0
+          }
+        ]
+      },
+      {
+        "hitbox": "HORIZONTAL_PLANE",
+        "damage_multiplier": 1.0,
+        "angle": 150,
+        "upswing": 0.5,
+        "animation": "jaymospowers:fiery_longsword_two_handed_slash_horizontal_right",
+        "swing_sound": {
+          "id": "bettercombat:claymore_swing"
+        },
+        "trail_particles": [
+          {
+            "particle_type": "slash180",
+            "x_addition": 0.0,
+            "y_addition": -0.1,
+            "z_addition": 0.0,
+            "local_yaw": 0.0,
+            "pitch_addition": 0.0,
+            "roll_set": -5.0
+          }
+        ]
       },
       {
         "hitbox": "FORWARD_BOX",
         "damage_multiplier": 1.1,
         "angle": 0,
         "upswing": 0.5,
-        "animation": "bettercombat:two_handed_stab_right",
+        "animation": "jaymospowers:fiery_longsword_two_handed_stab_right",
         "swing_sound": {
           "id": "bettercombat:claymore_stab"
         }
@@ -40,11 +83,23 @@
         "damage_multiplier": 1.2,
         "angle": 150,
         "upswing": 0.6,
-        "animation": "jaymospowers:longsword_heavy_overhead",
+        "animation": "jaymospowers:fiery_longsword_two_handed_overhead",
         "swing_sound": {
           "id": "bettercombat:claymore_slam"
         }
       }
-    ]
+    ],
+    "trail_appearance": {
+      "default_appearance": {
+        "primary": {
+          "color_rgba": 3368932020,
+          "glows": false
+        },
+        "secondary": {
+          "color_rgba": 2324732544,
+          "glows": false
+        }
+      }
+    }
   }
 }

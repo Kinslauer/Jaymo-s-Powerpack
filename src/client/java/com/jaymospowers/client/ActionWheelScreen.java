@@ -143,7 +143,9 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy, 2026-12-17: "meditate should be strictly that once unlocked and in the utility tree, it changes to shadowbox
 		// for those that have it") Meditate on the Utility slice, with the Meditation perk; Shadowbox for a shadowboxer
 		// (core.Meditate#shadowboxer). A press starts it, the next ends it, as the Meditate key (I) does.
-		MEDITATE = 58;
+		MEDITATE = 58,
+		// (Andy's weapon animation pick, 2026-12-17) look over the weapon in hand, out of a fight (combat.WeaponShow)
+		INSPECT = 59;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -153,7 +155,7 @@ public final class ActionWheelScreen extends Screen {
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate"};
+		"takedowns_gone", "meditate", "inspect"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -193,7 +195,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{MEDITATE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{MEDITATE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -446,6 +448,7 @@ public final class ActionWheelScreen extends Screen {
 			case SIT_POSE, TAKEDOWNS_GONE -> false;
 			case STAND_UP -> meditating(player);
 			case MEDITATE -> com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.MEDITATE);
+			case INSPECT -> com.jaymospowers.combat.Longswords.is(player.getMainHandItem()) && !com.jaymospowers.combat.CombatStance.fighting(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
@@ -749,6 +752,7 @@ public final class ActionWheelScreen extends Screen {
 			case HERITAGE -> Items.BLAZE_POWDER;
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
+			case INSPECT -> Items.IRON_SWORD;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case STANCES -> Items.ARMOR_STAND;
 			case TOOLBELT -> Items.LEATHER_LEGGINGS;
@@ -1261,6 +1265,7 @@ public final class ActionWheelScreen extends Screen {
 			case COMBAT -> FightingClient.toggle();
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
+			case INSPECT -> ClientPlayNetworking.send(new com.jaymospowers.combat.WeaponShow.Inspect());
 			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them
 			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
 			// (a String slot remembered from before it left the wheel) the character menu's Strings and Styles tab

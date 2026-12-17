@@ -643,6 +643,8 @@ KENDO = {
 }
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
 KATANA = ("iai", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
+# (Vanilla+ has none of these: no katanas, no longswords)
+NOT_KITCHEN = KATANA + ("longsword",)
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
 IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
 # the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
@@ -737,6 +739,213 @@ def form_clips(feet, long, hanging):
     return out
 
 
+# ---- the longsword (2026-12-17) -----------------------------------------------------------------------------------------
+# Andy's pick page (weapon animations, after a sword showcase clip he linked; ideas from its frames only, nothing of it
+# used): the longsword gets its own stance and swings, both hands by default and its own one-handed set on the Grip
+# switch; every moment animated (the draw on taking it in hand, the idle, every blow, the guards, parries and an
+# inspect); swings bigger and clearer but at today's pace. The guards are Liechtenauer's and Meyer's: Pflug (the plough,
+# hilt at the hip, point at the face) to guard, Alber (the fool, point to the ground) at rest; vom Tag high, Alber low,
+# Langort long and Ochs hanging on the guard wheel. Both hands: the left on the grip below the right (along -3.5).
+LONG_GRIP = -3.5
+LONGSWORD_REST = dict(right=(-0.1, 0.85, -0.5), item=(0.55, 0.45, -0.7), along=LONG_GRIP)
+LONGSWORD_GUARD = dict(right=(-0.2, 0.55, -0.8), item=(0.6, -0.65, -0.45), along=LONG_GRIP)
+stance("longsword", WIDE, aim(WIDE, **LONGSWORD_REST), aim(WIDE, **LONGSWORD_GUARD),
+       "Liechtenauer and Meyer: Alber at rest, the point to the ground; the blade up across the chest to guard")
+# one hand (the Grip switch, with the Might for it): a sword's guard held longer, the free hand back by the hip
+LONGSWORD_ONE_REST = dict(right=(-0.15, 0.8, -0.55), item=(0.25, 0.35, -0.9), left=(0.3, 0.75, -0.3))
+LONGSWORD_ONE_GUARD = dict(right=(-0.2, 0.35, -0.9), item=(0.6, -0.65, -0.45), left=(0.3, 0.45, -0.85))
+stance("longsword_one", NARROW, aim(NARROW, **LONGSWORD_ONE_REST), aim(NARROW, **LONGSWORD_ONE_GUARD),
+       "the longsword in one hand: point low at rest, the blade up across the chest to guard, the free hand back")
+# the windup: up over the right shoulder (vom Tag); the follow-through: through and low across the left hip
+TRANSITIONS["longsword"] = ((25, 5, 0), dict(right=(-0.4, -0.9, 0.1), item=(0.05, -0.6, 0.8), along=LONG_GRIP),
+                            (-30, -8, 0), dict(right=(0.35, 0.85, -0.45), item=(0.85, 0.4, -0.4), along=LONG_GRIP))
+TRANSITIONS["longsword_one"] = ((22, 5, 0), dict(right=(-0.45, -0.85, 0.2), item=(0.0, -0.5, 0.85), left=(0.35, 0.3, -0.9)),
+                                (-28, -8, 0), dict(right=(0.4, 0.8, -0.45), item=(0.85, 0.35, -0.4), left=(0.35, 0.75, 0.1)))
+# the parries: the blade taken up high on the left against a blow from above (the Krone); or swept down and across on
+# the right against one low
+PARRIES["longsword"] = (((-12, 3, 0), dict(right=(-0.2, -0.6, -0.8), item=(0.9, -0.4, -0.2), along=LONG_GRIP)),
+                        ((12, -2, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.5, 0.6, -0.65), along=LONG_GRIP)))
+PARRIES["longsword_one"] = (((-12, 3, 0), dict(right=(-0.2, -0.65, -0.75), item=(0.9, -0.4, -0.2), left=(0.35, 0.2, -0.9))),
+                            ((12, -2, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.5, 0.6, -0.65), left=(0.35, 0.4, -0.85))))
+# the lines: vom Tag high (the hilt over the right shoulder, the blade up); Alber low (the point to the ground before the feet)
+GUARD_LINES["longsword"] = (WIDE, dict(right=(-0.3, -0.85, -0.4), item=(0.1, -0.95, 0.3), along=LONG_GRIP),
+                            dict(right=(-0.15, 0.85, -0.5), item=(0.1, 0.75, -0.65), along=LONG_GRIP))
+GUARD_LINES["longsword_one"] = (NARROW, dict(right=(-0.3, -0.9, -0.3), item=(0.1, -0.95, 0.3), left=(0.3, 0.3, -0.9)),
+                                dict(right=(-0.2, 0.85, -0.5), item=(0.1, 0.75, -0.65), left=(0.3, 0.3, -0.9)))
+# Langort (the arms out, the point at the face) and Ochs (the hilt by the right temple, the point down at the face)
+GUARD_FORMS["longsword"] = (WIDE, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=LONG_GRIP),
+                            dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=LONG_GRIP))
+GUARD_FORMS["longsword_one"] = (NARROW, LONG_ONE, HANGING_ONE)
+
+
+SUBSTEPS = 4  # keys put between two of a swing's, so the blade sweeps along its arc and not the angles' shortcut
+
+
+def _between(a, b, k):
+    """{@code k} of the way from one arm direction to another, along the arc between them (None stays None)."""
+    if a is None or b is None:
+        return a if k < 0.5 else b
+    v = [x + (y - x) * k for x, y in zip(_norm(a), _norm(b))]
+    return tuple(v) if sum(c * c for c in v) > 1e-6 else a
+
+
+def _swing(feet, frames, grip):
+    """
+    A swing's keys: (seconds, (yaw, lean, step), arms), {@code grip} the hands' (along, or the free left arm). Between
+    two keys the arms are aimed again {@link SUBSTEPS} times along the way, so the blade travels the arc it was keyed on.
+    """
+    full = [(t, turn, dict(grip, **arms)) for t, turn, arms in frames]
+    out = []
+    for i, (t, turn, arms) in enumerate(full):
+        if i > 0:
+            t0, turn0, arms0 = full[i - 1]
+            for n in range(1, SUBSTEPS):
+                k = n / SUBSTEPS
+                mid = {key: _between(arms0.get(key), arms.get(key), k) for key in ("right", "item", "left")}
+                a0, a1 = arms0.get("along"), arms.get("along")
+                mid["along"] = None if a0 is None or a1 is None else a0 + (a1 - a0) * k
+                f = turned(feet, *(x + (y - x) * k for x, y in zip(turn0, turn)))
+                out.append((t0 + (t - t0) * k, pose(f, **mid)))
+        out.append((t, pose(turned(feet, *turn), **arms)))
+    return out
+
+
+# The swings (Better Combat attacks: each clip is stretched to the swing's time, so a key at 0.5 is the blow landing at
+# an upswing of 0.5). Bigger and clearer than the stock ones: the hips turn into every blow, the blade starts well back
+# and carries through (from the showcase clip's frames: a full wind-up, the blade in a wide arc, a follow-through past
+# the far hip, then back to guard). Named so the string reads their shape (RegionSwings#motion, Steer): a vertical cut
+# opens on W, the side cuts go to A and D, the thrust to S; the overhead is the finisher.
+LONG_GUARD_ARMS = dict(right=LONGSWORD_GUARD["right"], item=LONGSWORD_GUARD["item"])
+LONG_TWO = dict(along=LONG_GRIP)
+SWINGS_TWO = {
+    # the Oberhau: from vom Tag over the right shoulder, down through the foe on the diagonal to the left hip
+    "slash_vertical": [
+        (0.0, (25, 5, 0), dict(right=(-0.4, -0.9, 0.1), item=(0.05, -0.6, 0.8))),
+        (0.25, (18, 6, 0), dict(right=(-0.3, -0.95, -0.25), item=(-0.25, -0.95, -0.15))),
+        (0.5, (-5, -6, 1), dict(right=(-0.05, 0.05, -1.0), item=(0.45, 0.35, -0.8))),
+        (0.72, (-28, -9, 1), dict(right=(0.35, 0.85, -0.45), item=(0.85, 0.45, -0.3))),
+        (1.0, (0, 0, 0), LONG_GUARD_ARMS),
+    ],
+    # a level cut from the right: the blade back past the right hip, swept round through the foe to the left
+    "slash_horizontal_right": [
+        (0.0, (32, 2, 0), dict(right=(-0.8, 0.05, -0.2), item=(-0.6, -0.1, 0.8))),
+        (0.25, (20, 0, 0), dict(right=(-0.6, -0.05, -0.75), item=(-0.95, -0.05, -0.3))),
+        (0.5, (0, -4, 1), dict(right=(-0.05, -0.05, -1.0), item=(0.3, 0.0, -1.0))),
+        (0.72, (-30, -6, 1), dict(right=(0.6, 0.15, -0.75), item=(1.0, 0.05, 0.15))),
+        (1.0, (0, 0, 0), LONG_GUARD_ARMS),
+    ],
+    # the same from the left, the wrists turned over (the Zwerchhau's other side)
+    "slash_horizontal_left": [
+        (0.0, (-28, 2, 0), dict(right=(0.5, 0.1, -0.8), item=(0.9, -0.15, 0.4))),
+        (0.25, (-18, 0, 0), dict(right=(0.3, 0.0, -0.95), item=(0.85, -0.1, -0.5))),
+        (0.5, (5, -4, 1), dict(right=(-0.05, -0.05, -1.0), item=(-0.3, -0.05, -1.0))),
+        (0.72, (30, -6, 1), dict(right=(-0.6, -0.15, -0.7), item=(-1.0, -0.15, 0.1))),
+        (1.0, (0, 0, 0), LONG_GUARD_ARMS),
+    ],
+    # the thrust out of Ochs: the hilt drawn back by the right temple, then driven out to Langort with a step
+    "stab_right": [
+        (0.0, (15, 3, 0), dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9))),
+        (0.28, (22, 4, 0), dict(right=(-0.5, -0.45, 0.15), item=(0.05, 0.05, -1.0))),
+        (0.5, (-6, -9, 2.5), dict(right=(-0.02, 0.1, -1.0), item=(0.0, 0.05, -1.0))),
+        (0.7, (-6, -8, 2.5), dict(right=(-0.02, 0.12, -1.0), item=(0.0, 0.08, -1.0))),
+        (1.0, (0, 0, 0), LONG_GUARD_ARMS),
+    ],
+    # the Scheitelhau, the finisher: raised high behind the head, held a beat, then straight down onto the crown
+    "overhead": [
+        (0.0, (0, 0, 0), LONG_GUARD_ARMS),
+        (0.3, (5, 9, 0), dict(right=(-0.2, -1.0, 0.2), item=(0.0, -0.3, 1.0))),
+        (0.45, (5, 11, 0), dict(right=(-0.2, -1.0, 0.3), item=(0.0, -0.1, 1.0))),
+        (0.52, (3, 2, 1), dict(right=(-0.1, -0.95, -0.3), item=(0.0, -1.0, -0.1))),
+        (0.6, (0, -14, 2), dict(right=(-0.05, 0.35, -0.95), item=(0.0, 0.6, -0.8))),
+        (0.8, (0, -12, 2), dict(right=(-0.05, 0.8, -0.6), item=(0.05, 0.95, -0.3))),
+        (1.0, (0, 0, 0), LONG_GUARD_ARMS),
+    ],
+}
+# one hand: the same blows from a narrower stance, the free hand thrown out to balance them
+ONE_GUARD_ARMS = dict(right=LONGSWORD_ONE_GUARD["right"], item=LONGSWORD_ONE_GUARD["item"], left=LONGSWORD_ONE_GUARD["left"])
+SWINGS_ONE = {
+    "slash_vertical": [
+        (0.0, (22, 5, 0), dict(right=(-0.45, -0.85, 0.2), item=(0.0, -0.5, 0.85), left=(0.35, 0.3, -0.9))),
+        (0.25, (15, 6, 0), dict(right=(-0.35, -0.95, -0.2), item=(-0.25, -0.95, -0.15), left=(0.4, 0.2, -0.85))),
+        (0.5, (-5, -6, 1), dict(right=(-0.05, 0.05, -1.0), item=(0.45, 0.35, -0.8), left=(0.45, 0.6, 0.2))),
+        (0.72, (-26, -8, 1), dict(right=(0.4, 0.8, -0.45), item=(0.85, 0.45, -0.3), left=(0.35, 0.75, 0.35))),
+        (1.0, (0, 0, 0), ONE_GUARD_ARMS),
+    ],
+    "slash_horizontal_right": [
+        (0.0, (30, 2, 0), dict(right=(-0.85, 0.05, 0.0), item=(-0.6, -0.1, 0.8), left=(0.4, 0.2, -0.9))),
+        (0.25, (18, 0, 0), dict(right=(-0.65, -0.05, -0.7), item=(-0.95, -0.05, -0.3), left=(0.5, 0.3, -0.6))),
+        (0.5, (0, -4, 1), dict(right=(-0.05, -0.05, -1.0), item=(0.3, 0.0, -1.0), left=(0.6, 0.4, 0.2))),
+        (0.72, (-30, -6, 1), dict(right=(0.65, 0.15, -0.7), item=(1.0, 0.05, 0.15), left=(0.3, 0.6, 0.6))),
+        (1.0, (0, 0, 0), ONE_GUARD_ARMS),
+    ],
+    "slash_horizontal_left": [
+        (0.0, (-28, 2, 0), dict(right=(0.55, 0.15, -0.75), item=(0.9, -0.15, 0.4), left=(0.3, 0.7, 0.4))),
+        (0.25, (-18, 0, 0), dict(right=(0.35, 0.0, -0.95), item=(0.85, -0.1, -0.5), left=(0.4, 0.6, 0.2))),
+        (0.5, (5, -4, 1), dict(right=(-0.05, -0.05, -1.0), item=(-0.3, -0.05, -1.0), left=(0.5, 0.3, -0.5))),
+        (0.72, (30, -6, 1), dict(right=(-0.7, -0.15, -0.65), item=(-1.0, -0.15, 0.1), left=(0.4, 0.2, -0.9))),
+        (1.0, (0, 0, 0), ONE_GUARD_ARMS),
+    ],
+    "stab_right": [
+        (0.0, (15, 3, 0), dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), left=(0.3, 0.35, -0.9))),
+        (0.28, (25, 4, 0), dict(right=(-0.55, -0.4, 0.25), item=(0.05, 0.05, -1.0), left=(0.35, 0.3, -0.9))),
+        (0.5, (-10, -9, 2.5), dict(right=(-0.02, 0.1, -1.0), item=(0.0, 0.05, -1.0), left=(0.5, 0.5, 0.5))),
+        (0.7, (-10, -8, 2.5), dict(right=(-0.02, 0.12, -1.0), item=(0.0, 0.08, -1.0), left=(0.5, 0.5, 0.5))),
+        (1.0, (0, 0, 0), ONE_GUARD_ARMS),
+    ],
+    "overhead": [
+        (0.0, (0, 0, 0), ONE_GUARD_ARMS),
+        (0.3, (5, 9, 0), dict(right=(-0.25, -1.0, 0.25), item=(0.0, -0.3, 1.0), left=(0.35, 0.1, -0.95))),
+        (0.45, (5, 11, 0), dict(right=(-0.25, -1.0, 0.35), item=(0.0, -0.1, 1.0), left=(0.35, 0.05, -0.95))),
+        (0.52, (3, 2, 1), dict(right=(-0.1, -0.95, -0.3), item=(0.0, -1.0, -0.1), left=(0.4, 0.3, -0.6))),
+        (0.6, (0, -14, 2), dict(right=(-0.05, 0.35, -0.95), item=(0.0, 0.6, -0.8), left=(0.4, 0.65, 0.3))),
+        (0.8, (0, -12, 2), dict(right=(-0.05, 0.8, -0.6), item=(0.05, 0.95, -0.3), left=(0.4, 0.75, 0.3))),
+        (1.0, (0, 0, 0), ONE_GUARD_ARMS),
+    ],
+}
+for _k, _frames in SWINGS_TWO.items():
+    MOVES["longsword_two_handed_" + _k] = _swing(WIDE, _frames, LONG_TWO)
+for _k, _frames in SWINGS_ONE.items():
+    MOVES["longsword_one_handed_" + _k] = _swing(NARROW, _frames, {})
+
+# The draw (taken in hand) and the inspect (Andy's pick: from the ] wheel's Utility page out of a fight, and by itself
+# after standing a while). The draw: the right hand at the left hip, the blade brought out and up before the face, then
+# down into the rest. The inspect: the blade raised upright, the left hand up on it, tipped flat to sight down the edge,
+# turned over, then lowered. stance -> {clip: [(seconds, (yaw, lean, step), arms)]}
+SHOWS = {}
+_DRAW_START = dict(right=(0.6, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
+_DRAW_UP = dict(right=(-0.1, -0.45, -0.9), item=(0.15, -0.95, -0.2), left=(0.3, 0.6, -0.6))
+SHOWS["longsword"] = {
+    "draw": [(0.0, (12, 2, 0), _DRAW_START), (0.3, (-4, 3, 0), _DRAW_UP),
+             (0.55, (0, 0, 0), dict(right=(-0.15, 0.3, -0.95), item=(0.4, -0.85, -0.3), along=LONG_GRIP)),
+             (0.8, (0, 0, 0), LONGSWORD_REST)],
+    "inspect": [(0.0, (0, 0, 0), LONGSWORD_REST),
+                (0.5, (0, 2, 0), dict(right=(-0.1, 0.3, -0.95), item=(0.0, -1.0, 0.05), along=7)),
+                (1.3, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.15, -0.25), along=7)),
+                (2.0, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), along=7)),
+                (2.6, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), along=7)),
+                (3.2, (0, 0, 0), LONGSWORD_REST)],
+}
+SHOWS["longsword_one"] = {
+    "draw": [(0.0, (12, 2, 0), _DRAW_START), (0.3, (-4, 3, 0), _DRAW_UP),
+             (0.55, (0, 0, 0), dict(right=(-0.15, 0.3, -0.95), item=(0.4, -0.85, -0.3), left=(0.3, 0.7, -0.4))),
+             (0.8, (0, 0, 0), LONGSWORD_ONE_REST)],
+    "inspect": [(0.0, (0, 0, 0), LONGSWORD_ONE_REST),
+                (0.5, (0, 2, 0), dict(right=(-0.1, 0.3, -0.95), item=(0.0, -1.0, 0.05), left=(0.2, 0.25, -0.95))),
+                (1.3, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.15, -0.25), left=(0.3, 0.2, -0.95))),
+                (2.0, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), left=(0.3, 0.2, -0.95))),
+                (2.6, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), left=(0.2, 0.25, -0.95))),
+                (3.2, (0, 0, 0), LONGSWORD_ONE_REST)],
+}
+LOOPS["draw"] = "play_once"
+LOOPS["inspect"] = "play_once"
+
+
+def shows(name):
+    """The stance's draw and inspect clips: (clip, frames)."""
+    feet = STANCES[name][0]
+    return {clip: _swing(feet, frames, {}) for clip, frames in SHOWS[name].items()}
+
+
 # ---- writing -----------------------------------------------------------------------------------------------------------
 def keyed(frames):
     """Source-rig bones keyed by time, from a list of (seconds, keyframe)."""
@@ -788,6 +997,9 @@ def jobs():
         out.append((name, clip.rsplit("_", 1)[0], {"animation_length": STEP_IN if clip.startswith("base") else 1.0, "bones": bones}))
     for name, frames in MOVES.items():
         out.append(("fiery_%s" % name, name, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
+    for name in SHOWS:
+        for clip, frames in shows(name).items():
+            out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
     return out
 
 
@@ -853,8 +1065,8 @@ def main():
         if clip in LOOPS:
             converted["loop"] = LOOPS[clip]
         for out in OUT_DIRS:
-            if out == OUT_DIRS[1] and any(name.startswith("fiery_%s_" % k) for k in KATANA):
-                # (Vanilla+ has no katanas)
+            if out == OUT_DIRS[1] and any(name.startswith("fiery_%s_" % k) for k in NOT_KITCHEN):
+                # (Vanilla+ has no katanas or longswords)
                 continue
             if out == OUT_DIRS[2] and (name.endswith("_guard_long") or name.endswith("_guard_hanging")):
                 # (the long and hanging guards are the player's guard wheel; Kingdoms' fighters stand on the three lines)

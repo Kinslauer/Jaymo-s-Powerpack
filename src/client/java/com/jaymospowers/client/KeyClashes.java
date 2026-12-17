@@ -58,6 +58,8 @@ public final class KeyClashes {
 	/** Shares that are meant: never a clash. */
 	static final List<String> PLANNED = List.of(
 		"key.jaymospowers.guard|key.swapOffhand",
+		// (Andy, 2026-12-17) Y switches the grip with a weapon in hand, and opens the Z Fighter's wheel without one
+		"key.jaymospowers.grip|key.jaymospowers.zfighter_wheel",
 		"key.jaymospowers.limbo_leave|key.jaymospowers.skip_cinematic");
 	/** Mods whose keys count only once the mod says they work for you ({@link #SHARE_LIVE}): their class, heritage and form keys share keys on purpose. */
 	static final List<String> ASKS_FIRST = List.of("key.jaymoskingdoms.");
@@ -180,7 +182,7 @@ public final class KeyClashes {
 	}
 
 	/** Key mappings other than {@code mapping} bound to {@code key} that work for you now. */
-	static List<KeyMapping> alsoOn(Minecraft minecraft, Player player, InputConstants.Key key, KeyMapping mapping) {
+	public static List<KeyMapping> alsoOn(Minecraft minecraft, Player player, InputConstants.Key key, KeyMapping mapping) {
 		List<KeyMapping> out = new ArrayList<>();
 		for (KeyMapping other : minecraft.options.keyMappings) {
 			if (other != mapping && live(other, player) && KeyMappingHelper.getBoundKeyOf(other).equals(key) && !planned(mapping.getName(), other.getName())) {

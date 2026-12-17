@@ -47,6 +47,8 @@ public final class FieryCombatClient {
 
 	public static void init() {
 		FieryFeedback.init();
+		GripKeyClient.init();
+		WeaponShowClient.init();
 		BeastMomentsClient.init();
 		if (PAL) {
 			FieryAnimations.init();
@@ -131,6 +133,11 @@ public final class FieryCombatClient {
 					return null;
 				}
 			}
+		}
+		// (2026-12-17) the draw on taking a weapon in hand and the inspect, in a fight or out of it (WeaponShowClient)
+		Clip shown = WeaponShowClient.clip(entity, weapon == null ? null : stance(entity, weapon));
+		if (shown != null) {
+			return shown;
 		}
 		String shield = weapon == null ? null : shield(entity, stance(entity, weapon));
 		boolean raised = shield != null && entity.isUsingItem()
@@ -235,9 +242,9 @@ public final class FieryCombatClient {
 	private static final java.util.Set<String> LONG_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dagger", "axe",
 		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "iai", "kendo_chudan", "kendo_jodan",
 		"kendo_gedan", "kendo_hasso", "kendo_waki", "dagger_shield", "sword_shield", "axe_shield", "mace_shield",
-		"pole_one_shield");
+		"pole_one_shield", "longsword", "longsword_one");
 	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "iai",
-		"kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "sword_shield");
+		"kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "sword_shield", "longsword", "longsword_one");
 
 	/**
 	 * Andy (2026-12-14): "the default vanilla, and any other tower shields should just be held in front, they still clip
@@ -307,6 +314,10 @@ public final class FieryCombatClient {
 		if (com.jaymospowers.combat.KatanaForms.isKatana(main)) {
 			// a katana's own two stances: Iai in one hand, Kendo (its guard) in both
 			return both ? "kendo_" + com.jaymospowers.combat.KatanaForms.kamae(entity) : "iai";
+		}
+		if (com.jaymospowers.combat.Longswords.is(main)) {
+			// (2026-12-17) the longsword's own stance, both hands by default, one on the Grip switch (combat.Longswords)
+			return both ? "longsword" : "longsword_one";
 		}
 		return switch (kind) {
 			case DAGGER -> both ? weapon : "dagger";
