@@ -26508,3 +26508,8 @@ Built; not played.
 
 - NPCs with a greatsword in two hands stand in its new stance (low across the body, on the shoulder walking), with its windup, recovery, shifting guards and breather (`NpcStances`), and swing its new attacks.
 - Built; not played.
+
+## 0.21.99 (2026-12-17): dual wield animations for fighters (#3639)
+
+- NPCs with a blade in each hand (dodgers, master soldiers, Arsenal pairs) swing the pair's string: a cut from each hand in turn, the X cross, then the double sweep, the last two landing for both blades (`MobCombat.PAIR_CLIPS`).
+- Built; not played.

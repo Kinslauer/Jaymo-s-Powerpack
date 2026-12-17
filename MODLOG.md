@@ -16538,3 +16538,10 @@ Built; not played.
 - **Steel smear** on the two sweeps and the rising cut (none on the slam), thin steel-grey, no glow. **Camera roll** on the finisher and held heavy blows, as the longsword.
 - **Draw and inspect**: drawn off the shoulder when taken in hand; Inspect weapon on the ] wheel and after standing still 20 s works for greatswords too (`combat.Longswords.shows`).
 - Built; not played.
+
+## 0.35.92 (2026-12-17): dual wield animations - hand about, X cross, double sweep (#3639)
+
+- **A pair's own string** (`combat.DualWield#clip`): light blows go hand about, a big diagonal cut from the right hand then the left (level cuts from blow 5 on), the third blow is the X cross (both blades raised high and wide, brought down together to cross before the chest), and the finisher is the double sweep (both blades back past the right hip, carried level round to the left). Keyed in `tools/gen_weapon_stances.py` (`fiery_dual_pair_*`), ideas only from Andy's showcase clip's frames. Strings stay yours: a pick in the Within or a steered blow (W/A/S/D) still throws what it did.
+- **Damage**: the cuts land as each blade's light blow (the off hand's at its usual share); the X cross and the double sweep land for both blades, 60% each (about 1.08 of one blow with an even pair), the sweep on the finisher's multiplier.
+- **Steel smear** on every pair cut, one for each blade on the X cross and the double sweep, thin steel-grey, no glow. **Camera roll** on the double sweep and held heavies.
+- Built; not played.
