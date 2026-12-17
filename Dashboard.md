@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 11:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3633 Riposte chains (Powers, Kingdoms, 2026-12-17)
 - [ ] #3632 A bath (Powers, Kingdoms, 2026-12-17)
 - [ ] #3631 longsword animations - own stance, swings, draw, inspect, Y grip key (Powers, Kingdoms, 2026-12-17)
 - [ ] #3630 Fight manuals and reading (Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3570 charged heavies hold at the end of the wind-up (Powers, 2026-12-17)
 - [ ] #3569 limb get-ups and idles - tendrils, Octo arms, nanite legs (Powers, Kitchen, 2026-12-17)
 - [ ] #3568 New land no longer freezes the server (Powers, Kingdoms, Kitchen, 2026-12-17)
-- [ ] #3567 combat mode frees 1-9 and the scroll wheel (Powers, Kingdoms, 2026-12-17)
-- …and 1533 older ones.
+- …and 1534 older ones.
 
 ## Health
 
