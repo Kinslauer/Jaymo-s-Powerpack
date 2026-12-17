@@ -7,4 +7,6 @@
 - `core/wounds/OutColdTwitch` (payloads, server check), `client/wounds/OutColdTwitchClient` (knobs, pose),
   `OutColdTwitchKeysMixin` (KeyMapping.click), `CrawlPose` and `WallSit` out = passed out or knocked out.
 - Costs nothing until a key is pressed out cold; a few slot adds per frame on a twitching body.
-- Built; not played. MCA villager-look players aren't drawn by our body poses, so may not show it.
+- Reaches MCA villager-look players too: MCA's body layers are posed through the same ModelFeatureRenderer pass
+  (setupAnim, then CrawlPose), as the downed crawl already is.
+- Built; not played.
