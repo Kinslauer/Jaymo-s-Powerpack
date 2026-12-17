@@ -564,7 +564,7 @@ public final class DevilsPalm extends Structure {
 	}
 
 	/** Night by the Overworld's clock (dusk to dawn), whatever the weather. */
-	static boolean night(ServerLevel level) {
+	public static boolean night(ServerLevel level) {
 		long t = Math.floorMod(level.getOverworldClockTime(), 24000L);
 		return t >= 12500L && t < 23500L;
 	}
