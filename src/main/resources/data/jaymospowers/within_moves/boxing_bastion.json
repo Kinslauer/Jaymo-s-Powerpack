@@ -73,6 +73,28 @@
    "own": [
     "wind"
    ]
+  },
+  {
+   "name": "Elbow strike",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Boxing.Punch.ELBOW",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Spinning backfist",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Boxing.Punch.SPINNING_BACKFIST",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
   }
  ]
 }

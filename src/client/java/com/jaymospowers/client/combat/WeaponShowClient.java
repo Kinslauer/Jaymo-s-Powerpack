@@ -101,7 +101,7 @@ public final class WeaponShowClient {
 			return;
 		}
 		boolean standing = player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() < STILL_SPEED && !player.isUsingItem()
-			&& !player.isShiftKeyDown() && !player.isSwinging() && Longswords.shows(player.getMainHandItem()) && !CombatStance.fighting(player)
+			&& !player.isShiftKeyDown() && !player.isSwinging() && WeaponShow.inspectable(player) && !CombatStance.fighting(player)
 			&& !player.isPassenger();
 		if (!standing) {
 			still = 0;

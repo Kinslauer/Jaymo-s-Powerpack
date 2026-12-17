@@ -109,12 +109,7 @@ public final class StreetBoxers {
 
 	/** The {@code step}th punch of a style's string, as the pit's fighters throw it ({@code FightPit.punchOf}). */
 	static int punchOf(int style, int step) {
-		return switch (style) {
-			case FightPit.ARROW_SLIT -> new int[] {FightPit.JAB, FightPit.LEAD_HOOK, FightPit.CROSS, FightPit.UPPERCUT}[step % 4];
-			case FightPit.LONG_GUARD -> new int[] {FightPit.JAB, FightPit.JAB, FightPit.CROSS, FightPit.STRAIGHT}[step % 4];
-			case FightPit.BASTION -> FightPit.JAB;
-			default -> step % 2 == 0 ? FightPit.JAB : FightPit.CROSS;
-		};
+		return FightPit.stringPunch(style, step);
 	}
 
 	private static void tick(MinecraftServer server) {

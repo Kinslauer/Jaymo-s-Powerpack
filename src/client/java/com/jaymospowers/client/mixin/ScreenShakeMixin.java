@@ -25,6 +25,8 @@ abstract class ScreenShakeMixin {
 		com.jaymospowers.client.freerun.CameraFollow.applyCamera(poseStack, partialTicks);
 		// (Motion patch 1) a jumpy player looks back over the shoulder while fleeing
 		com.jaymospowers.client.PanicCam.applyCamera(poseStack, partialTicks);
+		// a spinning blow turns the view right round with the boxer (BoxingPoses)
+		com.jaymospowers.client.boxing.BoxingPoses.applyCamera(poseStack, partialTicks);
 		// spun too long: the view rolls as the world keeps turning
 		com.jaymospowers.client.wounds.SpinDizzyHud.applyCamera(poseStack, partialTicks);
 		// looking down a strong scope, the view drifts (GunHandling)
