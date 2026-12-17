@@ -393,9 +393,13 @@ public final class NpcPockets {
 		return Collections.unmodifiableList(out);
 	}
 
-	/** What stays in a pocket through a new roll: a house key, a realm's steel blueprint, a patron's book ({@link PatronBooks}). */
+	/**
+	 * What stays in a pocket through a new roll: a house key, a realm's steel blueprint, a patron's book ({@link PatronBooks}),
+	 * and what was taken off a player ({@link TakenGear}).
+	 */
 	static boolean keeps(ItemStack stack) {
-		return !stack.isEmpty() && (stack.is(Locks.KEY) || SteelRealms.BLUEPRINT != null && stack.is(SteelRealms.BLUEPRINT) || PatronBooks.keeps(stack));
+		return !stack.isEmpty() && (stack.is(Locks.KEY) || SteelRealms.BLUEPRINT != null && stack.is(SteelRealms.BLUEPRINT) || PatronBooks.keeps(stack)
+			|| TakenGear.marked(stack));
 	}
 
 	private static int countKept(List<ItemStack> out) {
@@ -419,6 +423,24 @@ public final class NpcPockets {
 		List<ItemStack> pockets = pockets(level, mob);
 		for (int i = 0; i < pockets.size(); i++) {
 			if (pockets.get(i).isEmpty()) {
+				set(mob, i, stack);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Puts {@code stack} in one of {@code mob}'s pockets ({@link TakenGear}'s robbers): an empty one, else in place of
+	 * something of no account (not kept through a roll, not slipped in); false if every pocket holds something that stays.
+	 */
+	static boolean stash(ServerLevel level, Mob mob, ItemStack stack) {
+		if (give(level, mob, stack)) {
+			return true;
+		}
+		List<ItemStack> pockets = pockets(level, mob);
+		for (int i = pockets.size() - 1; i >= 0; i--) {
+			if (!keeps(pockets.get(i)) && !slipped(mob, i) && !pockets.get(i).is(MoneyItems.COIN_PURSE)) {
 				set(mob, i, stack);
 				return true;
 			}
@@ -602,7 +624,8 @@ public final class NpcPockets {
 
 		/** Whether pocket slot {@code slot} (1 on) holds something a player slipped in: taking it back out isn't a theft. */
 		private boolean ownIn(int slot) {
-			return slot >= 1 && slipped(this.body, slot - 1);
+			// (or something taken off them before, TakenGear: theirs to take back)
+			return slot >= 1 && slipped(this.body, slot - 1) || TakenGear.theirs(getItem(slot), this.player);
 		}
 
 		/**
