@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 02:12). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -81,7 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3453 Eternal Starlight, part 8: the Dark Swamp (Kingdoms, 2026-12-16)
 - [ ] #3452 Eternal Starlight, part 7: the Torreya Forest (Kingdoms, 2026-12-16)
 - [ ] #3451 the demon master's lessons for his trials, and his equal at the end (Powers, Kingdoms, 2026-12-16)
-- …and 1498 older ones.
+- …and 1478 older ones.
 
 ## Health
 
