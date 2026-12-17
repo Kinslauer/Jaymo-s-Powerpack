@@ -42,11 +42,36 @@ public final class Coaches {
 		}
 	}
 
+	/** Master strikes: how often masters and veterans meet your blow with one, and how often they perfectly parry yours. */
+	static final double MASTER_STRIKES = 0.25, VETERAN_STRIKES = 0.15;
+	static final double MASTER_STOPS = 0.3, VETERAN_STOPS = 0.15, TRAINED_STOPS = 0.05;
+
 	private Coaches() {
 	}
 
 	public static void register() {
 		PowersCompat.onCoach(Coaches::speak);
+		// (Andy's Kingdom Come pick m1) masters and veterans meet your blows with master strikes, and sometimes perfectly parry yours
+		PowersCompat.masterStrikers(Coaches::masterStrikes, (npc, player) -> npc.getRandom().nextDouble() < masterStops(npc));
+	}
+
+	/** How often {@code npc} meets a player's string blow with a master strike: school masters and the masterful most, veterans some. */
+	static double masterStrikes(LivingEntity npc) {
+		if (Schools.isMaster(npc) || com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.MASTER)) {
+			return MASTER_STRIKES;
+		}
+		return com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.VETERAN) || GuardDrills.isVeteran(npc) ? VETERAN_STRIKES : 0.0;
+	}
+
+	/** How often {@code npc} perfectly parries a player's master strike. */
+	static double masterStops(LivingEntity npc) {
+		if (Schools.isMaster(npc) || com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.MASTER)) {
+			return MASTER_STOPS;
+		}
+		if (com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.VETERAN) || GuardDrills.isVeteran(npc)) {
+			return VETERAN_STOPS;
+		}
+		return com.jaymoskingdoms.FightSkill.atLeast(npc, com.jaymoskingdoms.FightSkill.TRAINED) ? TRAINED_STOPS : 0.0;
 	}
 
 	/** Says {@code call}'s cue to {@code player}: a coach's line, or a companion's warning. True if it was said. */

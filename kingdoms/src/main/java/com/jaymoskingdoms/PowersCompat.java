@@ -9435,4 +9435,71 @@ public final class PowersCompat {
 	public static void onLesson(java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<LivingEntity, String>> listener) {
 		listen("com.jaymospowers.combat.Coaching", "EVENTS", listener);
 	}
+
+	private static java.lang.invoke.@Nullable MethodHandle heldKind, teachMasterStrike;
+	private static boolean lookedForMasterStrike;
+
+	private static void lookForMasterStrike() {
+		if (lookedForMasterStrike) {
+			return;
+		}
+		lookedForMasterStrike = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			Class<?> strike = Class.forName("com.jaymospowers.combat.MasterStrike");
+			heldKind = lookup.findStatic(strike, "heldKind", java.lang.invoke.MethodType.methodType(String.class, net.minecraft.world.entity.player.Player.class));
+			teachMasterStrike = lookup.findStatic(strike, "teach", java.lang.invoke.MethodType.methodType(boolean.class,
+				net.minecraft.server.level.ServerPlayer.class, String.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' master strike (older Powers?)", e);
+		}
+	}
+
+	/** (Andy's Kingdom Come pick m1) The kind of weapon {@code player} holds (Powers' {@code WeaponKind} name), or "" for none or no Powers. */
+	public static String heldKind(net.minecraft.server.level.ServerPlayer player) {
+		lookForMasterStrike();
+		if (heldKind != null) {
+			try {
+				return (String)heldKind.invoke((net.minecraft.world.entity.player.Player)player);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' held weapon kind failed: {}", e.toString());
+			}
+		}
+		return "";
+	}
+
+	/** (Andy's Kingdom Come pick m1) Teaches {@code player} the master strike with {@code kind}; true if it was new to them. */
+	public static boolean teachMasterStrike(net.minecraft.server.level.ServerPlayer player, String kind) {
+		lookForMasterStrike();
+		if (teachMasterStrike != null) {
+			try {
+				return (boolean)teachMasterStrike.invoke(player, kind);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' master strike teaching failed: {}", e.toString());
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * (Andy's Kingdom Come pick m1) Who meets a player's blow with a master strike, and how often ({@code user}), and who meets
+	 * a player's master strike with a perfect parry ({@code stopper}): Powers' {@code MasterStrike.USERS} and {@code STOPPERS}.
+	 */
+	@SuppressWarnings("unchecked")
+	public static void masterStrikers(java.util.function.ToDoubleFunction<LivingEntity> user,
+		java.util.function.BiPredicate<LivingEntity, net.minecraft.server.level.ServerPlayer> stopper) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> strike = Class.forName("com.jaymospowers.combat.MasterStrike");
+			((java.util.List<java.util.function.ToDoubleFunction<LivingEntity>>)strike.getField("USERS").get(null)).add(user);
+			((java.util.List<java.util.function.BiPredicate<LivingEntity, net.minecraft.server.level.ServerPlayer>>)strike.getField("STOPPERS").get(null)).add(stopper);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' MasterStrike lists (older Powers?)", e);
+		}
+	}
 }

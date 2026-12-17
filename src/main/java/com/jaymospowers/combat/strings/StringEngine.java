@@ -259,6 +259,10 @@ public final class StringEngine {
 		if (!on() || !mayStrike(player)) {
 			return;
 		}
+		// (Andy's Kingdom Come pick m1) a master strike set up goes instead, struck with the key opposite the blow's line
+		if (com.jaymospowers.combat.MasterStrike.clicked(player, steer)) {
+			return;
+		}
 		State state = state(player);
 		long wait = waitFor(player, state);
 		if (wait <= 0L) {
@@ -528,6 +532,10 @@ public final class StringEngine {
 				// (run out of feathers: the guard broke, and the blow lands)
 			}
 			Vec3 moving = target.getDeltaMovement();
+			// (Andy's Kingdom Come pick m1) a master or veteran may turn it with a master strike of their own
+			if (com.jaymospowers.combat.MasterStrike.npcCatches(player, target, heavy)) {
+				return false;
+			}
 			target.setInvulnerableTime(0);
 			if (!target.hurtServer(level, source, damage)) {
 				return false;

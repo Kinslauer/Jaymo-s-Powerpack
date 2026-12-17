@@ -41,5 +41,7 @@
   "duel.jaymoskingdoms.end.draw.plain.0": "Time, %s. Nobody fell.",
   "duel.jaymoskingdoms.end.draw.plain.1": "A draw, %s.",
   "duel.jaymoskingdoms.end.draw.cold.0": "You ran out the time, %s. A coward's draw.",
-  "duel.jaymoskingdoms.end.draw.cold.1": "No winner. You wasted my morning, %s."
+  "duel.jaymoskingdoms.end.draw.cold.1": "No winner. You wasted my morning, %s.",
+  "duel.jaymoskingdoms.master_strike.0": "Three times now, %s. Then you've earned this: when my blow is coming, take the line early and answer from the other side. Nothing but a perfect parry stops it.",
+  "duel.jaymoskingdoms.master_strike.1": "You keep beating me with that, %s, so learn the strike I keep for myself. Guard early on my line, then cut from the opposite side before I land."
 }
