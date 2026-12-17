@@ -50,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
  * (a shield or a weapon's guard knocked aside for {@link Guard#BREAK_SECONDS}, bare hands' block knocked down), and
  * takes a heavy blow's posture again on top of the blow's own;</li>
  * <li>it floors them: thrown down limp, or on their back;</li>
- * <li>held to the very end of its wind-up ({@link #fullyWound}), or swung while the Brute's rage is on
+ * <li>held for a full charge, two seconds ({@link #fullyWound}), or swung while the Brute's rage is on
  * ({@link #enraged}), it hits twice: the first blow holds them where they stand, the second ({@link #AGAIN_TICKS} later)
  * floors them;</li>
  * <li>a blow of it that kills carries straight on into an execution ({@link Finishers#cleave}): the foe is laid out where
@@ -140,7 +140,7 @@ public final class KillingCleave {
 		return KingdomsCompat.call("BruteRage", "raging", new Class<?>[] {Player.class}, 0, player) instanceof Integer ticks && ticks > 0;
 	}
 
-	/** Whether {@code player}'s heavy was held to the very end of its wind-up before it was let go. */
+	/** Whether {@code player}'s heavy was held for a full charge (two seconds) before it was let go. */
 	public static boolean fullyWound(Player player) {
 		return HeavyHold.fullyWound(player);
 	}
