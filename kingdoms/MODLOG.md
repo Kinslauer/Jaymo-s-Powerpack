@@ -26285,3 +26285,9 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **Crash fix**: the client crashed while loading ("Mixin transformation of net.minecraft.client.gui.Hud failed") because the muddy-heart hook named the old `RenderPipeline` package (`com.mojang.blaze3d.pipeline`); 26.3 has it at `com.mojang.renderpearl.api.pipeline`. The hook now points at the real call, so the game starts and hearts turn swampy under the gritshell's mud as meant.
 - `HudSwampyHeartMixin` target checked against the 26.3 `Hud.extractHeart` bytecode; the other 22 mixins with vanilla targets changed by the 2026-12-16/17 PRs checked the same way and pass.
 - Built; not played.
+
+## 0.21.69 (2026-12-17): Devil's Hole pupfish found again in One Dimension worlds (#3593)
+
+- **Pupfish**: Alex's Mobs places its Devil's Hole pupfish in one chunk per world, and in our stacked (One Dimension) worlds it never found one: it only looks with a plain noise generator, and a stacked level has CustomChunks' own, so every try did nothing and after five minutes it logged "Giving up search for pupfish chunk ... no pupfish will spawn in this world" (Andy's Deck log, 2026-12-17). The same search now runs on the Overworld band's own generator, in its heights and against its (higher) sea, and the pupfish's "in a cave below the sea" spawn check reads the Overworld band's sea instead of the top band's. A world that already gave up searches again at its next start. Ordinary worlds are left to Alex's Mobs. `wild/PupfishHole`, `mixin/alexsmobs/PupfishChunkMixin`, `PupfishCaveMixin`.
+- The Devil's Palm (Jung's ring of dead palms round the hole, more monsters at night) is still only a write-up (`docs/Devils-Hole-Pupfish.md`), not built.
+- Built; not played. The search and the spawn check haven't been run in a stacked world: the log line "Found the pupfish chunk at ..." on the next server start is the check.
