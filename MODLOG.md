@@ -16514,3 +16514,9 @@ Fixed the held 3D stone halberd texture so the axe blade joins the top spike wit
 - **Draw and inspect**: taking a longsword in hand draws it from the left hip; Inspect weapon on the ] wheel's Utility page (out of a fight) looks it over, and it plays by itself after standing still 20 s. Shown on the first-person body too (`combat.WeaponShow`, `client.combat.WeaponShowClient`).
 - **Grip on Y**: with a weapon in hand Y switches the grip (also still on the ] wheel); without one Y opens the Z Fighter wheel as before (`client.combat.GripKeyClient`). A Cleric's medallion keeps Y and the key clash window offers to move one.
 - Built; not played.
+
+## 0.35.89 (2026-12-17): A bath (#3632)
+
+A bath at one of Kingdoms' new bathhouses washes every bit of blood (rotten too) and grime off you, your armour and what you hold. It also takes away your stink, mends each worn piece by half its wear, and gives you your whole row of feathers back.
+
+Built; not played.
