@@ -193,9 +193,8 @@ final class Debris {
 			return;
 		}
 		JaymosKingdoms.LOGGER.info("{} has cleared the rubble from its hold", f.name());
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new net.minecraft.world.phys.AABB(f.seat()).inflate(TELL_RANGE))) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.grim.cleared", f.name()).withStyle(ChatFormatting.GRAY));
-		}
+		// (no words in chat: a builder says so, or it's news)
+		Heard.tell(level, net.minecraft.world.phys.Vec3.atCenterOf(f.seat()), TELL_RANGE, Component.translatable("message.jaymoskingdoms.grim.cleared", f.name()));
 	}
 
 	/** Loose blocks heaped on floors: cleared when they lie on a floor, open above and on three sides. */

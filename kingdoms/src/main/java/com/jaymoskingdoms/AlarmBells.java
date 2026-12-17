@@ -83,11 +83,8 @@ public final class AlarmBells {
 		int answered = answer(level, bell, CALL_REACH, foe, m -> true);
 		if (answered > 0) {
 			Fx.ring(level, at.add(0.0, 1.0, 0.0), 2.0F, 0xE8C050);
-			for (ServerPlayer p : level.players()) {
-				if (p.distanceToSqr(at) <= HEARD * HEARD) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bell.answered", f.name()));
-				}
-			}
+			// (no words in chat: someone by the bell shouts that the guards are coming)
+			Heard.shout(level, at, HEARD, Component.translatable("heard.jaymoskingdoms.bell.answered." + level.getRandom().nextInt(3)), Speech.GOLD);
 		}
 	}
 
@@ -207,11 +204,8 @@ public final class AlarmBells {
 		LAST.put(f.id(), now);
 		int answered = answer(level, beast.blockPosition(), CALL_REACH, beast, m -> true);
 		Vec3 at = beast.position();
-		for (ServerPlayer p : level.players()) {
-			if (p.distanceToSqr(at) <= HEARD * HEARD * 4.0) {
-				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bell.beast", f.name()));
-			}
-		}
+		// (no words in chat: the townsfolk near it cry it)
+		Heard.shout(level, at, HEARD * 2.0, Component.translatable("heard.jaymoskingdoms.bell.beast." + level.getRandom().nextInt(3)), Speech.RED);
 		return answered > 0;
 	}
 

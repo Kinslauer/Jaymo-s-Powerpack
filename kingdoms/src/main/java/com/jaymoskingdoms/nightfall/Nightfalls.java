@@ -192,7 +192,6 @@ public final class Nightfalls {
 		int nights = Mth.nextInt(overworld.getRandom(), NIGHTS_MIN, NIGHTS_MAX);
 		overworld.setAttached(STATE, new State(from, from + nights - 1, -1L));
 		for (ServerPlayer p : overworld.getServer().getPlayerList().getPlayers()) {
-			p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.nightfall.begins").withStyle(net.minecraft.ChatFormatting.DARK_RED));
 			p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WITHER_SPAWN), SoundSource.AMBIENT,
 				p.getX(), p.getY(), p.getZ(), 0.5F, 0.5F, overworld.getRandom().nextLong()));
 		}
@@ -201,9 +200,9 @@ public final class Nightfalls {
 
 	private static void end(ServerLevel overworld, long idx) {
 		overworld.setAttached(STATE, new State(-1L, -1L, idx + COOLDOWN_DAYS));
-		for (ServerPlayer p : overworld.getServer().getPlayerList().getPlayers()) {
-			p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.nightfall.ends").withStyle(net.minecraft.ChatFormatting.GRAY));
-		}
+		// (no words in chat: the sky pales, and whoever's by says so)
+		com.jaymoskingdoms.Heard.remark(overworld, overworld.players(),
+			p -> Component.translatable("heard.jaymoskingdoms.nightfall.ends." + p.getRandom().nextInt(2)), com.jaymoskingdoms.Speech.WHITE);
 	}
 
 	private static void tick(MinecraftServer server) {

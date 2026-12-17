@@ -807,8 +807,7 @@ final class Raids {
 
 	/** Tells the players near {@code pos}. */
 	static void tell(ServerLevel level, BlockPos pos, Component message) {
-		for (ServerPlayer player : players(level, pos, ANNOUNCE_RANGE)) {
-			player.sendSystemMessage(message);
-		}
+		// (no words in chat: the town cries it, or it's news)
+		Heard.tell(level, Vec3.atCenterOf(pos), ANNOUNCE_RANGE, message);
 	}
 }

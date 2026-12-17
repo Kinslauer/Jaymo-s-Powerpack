@@ -142,11 +142,8 @@ public final class RaidBeasts {
 			l[1] = 0L;
 		}
 		if (l[1]++ == 0L) {
-			for (ServerPlayer p : level.players()) {
-				if (p.distanceToSqr(beast) <= HEARD * HEARD) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.raid.beasts", town.name()));
-				}
-			}
+			// (no words in chat: the town cries it)
+			Heard.shout(level, beast.position(), HEARD, Component.translatable("heard.jaymoskingdoms.raid.beasts." + level.getRandom().nextInt(3)), Speech.RED);
 		}
 	}
 }

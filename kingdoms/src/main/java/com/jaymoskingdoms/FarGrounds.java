@@ -186,10 +186,6 @@ final class FarGrounds {
 				if (captain != null) {
 					Speech.say(level, captain, Component.translatable("message.jaymoskingdoms.whaler.pirates"), Speech.RED, 64.0);
 				}
-				for (ServerPlayer p : Corsairs.playersAboard(level, ship)) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.whaler.pirates_sighted", crew.name,
-						rover.crew != null ? rover.crew.name : "").withStyle(ChatFormatting.RED));
-				}
 			}
 		}
 		// far enough out, what lies under the wrecks lies under open water too (nobody says so: sailors never name it)
@@ -201,9 +197,8 @@ final class FarGrounds {
 			AbstractBoat boat = boats.get(random.nextInt(boats.size()));
 			LivingEntity prey = boat.getFirstPassenger() instanceof LivingEntity l ? l : null;
 			if (Sharks.hunt(level, boat.position(), prey)) {
-				for (ServerPlayer p : Raids.players(level, boat.blockPosition(), 48.0)) {
-					p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.whaler.sharks").withStyle(ChatFormatting.RED));
-				}
+				// (no words in chat: someone in the boats shouts it)
+				Heard.shout(level, boat.position(), 48.0, Component.translatable("heard.jaymoskingdoms.sharks." + random.nextInt(3)), Speech.RED);
 			}
 		}
 	}

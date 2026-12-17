@@ -619,10 +619,8 @@ public final class Rulers {
 		}
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
 			net.minecraft.sounds.SoundSource.HOSTILE, 4.0F, 1.0F);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(32.0))) {
-			player.sendSystemMessage(Component.translatable(her("message.jaymoskingdoms.king_rallies", McaCompat.female(mob)), mob.getDisplayName())
-				.withStyle(ChatFormatting.GOLD));
-		}
+		// (no words in chat: the horn, and the shout)
+		Speech.say(level, mob, Component.translatable("heard.jaymoskingdoms.rally." + level.getRandom().nextInt(3)), Speech.RED, Heard.SHOUT);
 	}
 
 	/** {@code guard} goes for {@code foe}: a folk by its target, an MCA guard by its brain's. */

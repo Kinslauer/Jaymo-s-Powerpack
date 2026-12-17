@@ -323,10 +323,9 @@ public final class Moons {
 			ServerPlayNetworking.send(player, new Sync(moon.ordinal()));
 		}
 		if (moon != Moon.NONE) {
-			Component rises = Component.translatable("message.jaymoskingdoms.moon." + moon.id()).withStyle(moon.style);
+			// (no words in chat or over the bar: the moon's in the sky, and whoever's by says so)
+			Heard.remark(level, level.players(), p -> Component.translatable("heard.jaymoskingdoms.moon." + moon.id() + "." + p.getRandom().nextInt(2)), Speech.WHITE);
 			for (ServerPlayer player : level.players()) {
-				player.sendSystemMessage(rises);
-				player.sendOverlayMessage(Component.translatable("moon.jaymoskingdoms." + moon.id()).withStyle(moon.style));
 				if (moon.blood()) {
 					level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 1.0F, 0.5F);
 				} else {

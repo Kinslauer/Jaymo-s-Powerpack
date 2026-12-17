@@ -341,13 +341,24 @@ final class Banners {
 		if (held != b.held()) {
 			replace(server, b, now);
 		}
-		// the bar
+		// the bar: a land claim's only (Andy, 2026-12-17: no siege bar; a siege is known by what's there, the camp, the
+		// banners, the horns and fires, and the news)
+		if (b.seat()) {
+			if (bar != null) {
+				bar.removeAllPlayers();
+				BARS.remove(b.pos());
+			}
+			if (held >= need) {
+				taken(server, level, war, now, side, enemy, faction, target);
+			}
+			return;
+		}
 		if (bar == null) {
 			bar = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
 			BARS.put(b.pos(), bar);
 		}
 		bar.setName(Component.translatable(contested ? "message.jaymoskingdoms.banner.bar.contested"
-			: b.seat() ? "message.jaymoskingdoms.banner.bar.seat" : "message.jaymoskingdoms.banner.bar", faction.name(), target.name()));
+			: "message.jaymoskingdoms.banner.bar", faction.name(), target.name()));
 		bar.setColor(contested ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW);
 		bar.setProgress(Math.min(1.0F, held / (float)need));
 		List<ServerPlayer> near = Raids.players(level, b.pos(), BAR_RANGE);
@@ -451,8 +462,11 @@ final class Banners {
 				told.add(p);
 			}
 		}
-		for (ServerPlayer p : told) {
-			p.sendSystemMessage(message);
+		// (no words in chat: shouted by the folk about it; those sworn to it who are away hear it as news)
+		boolean said = Heard.shout(level, Vec3.atCenterOf(pos), TELL_RANGE, message, Speech.GOLD);
+		List<ServerPlayer> near = Raids.players(level, pos, TELL_RANGE);
+		if (!said || told.stream().anyMatch(p -> !near.contains(p))) {
+			Post.news(server, message);
 		}
 	}
 

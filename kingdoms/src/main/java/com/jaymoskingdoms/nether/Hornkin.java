@@ -374,9 +374,7 @@ public class Hornkin extends Monster implements RangedAttackMob {
 		}
 		level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY(1.0), this.getZ(), 10, 0.5, 0.3, 0.5, 0.0);
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 3.0F, 0.7F);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(32.0))) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hornkin_rally", this.getDisplayName()).withStyle(ChatFormatting.GOLD));
-		}
+		// (no words in chat: the roar is the rally)
 	}
 
 	/** (0.7.142) Its warlord is dead: it runs from players, and when none is near once the rout is over, it's gone. */

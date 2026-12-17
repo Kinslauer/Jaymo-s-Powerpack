@@ -424,8 +424,13 @@ final class Tempers {
 		level.sendParticles(ParticleTypes.NOTE, seat.getX() + 0.5, seat.getY() + 2.0, seat.getZ() + 0.5, 20, 3.0, 1.0, 3.0, 1.0);
 		Component news = Component.translatable("message.jaymoskingdoms.feast", king != null ? king.getDisplayName() : Component.literal(f.name()), f.name())
 			.withStyle(ChatFormatting.GOLD);
+		// (no words in chat: the ruler calls it, or the town does)
+		if (king != null) {
+			Speech.say(level, king, Component.translatable("heard.jaymoskingdoms.feast.king." + level.getRandom().nextInt(3)), Speech.GOLD, FEAST_RANGE);
+		} else {
+			Heard.shout(level, Vec3.atCenterOf(seat), FEAST_RANGE, Component.translatable("heard.jaymoskingdoms.feast." + level.getRandom().nextInt(3)), Speech.GOLD);
+		}
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(seat).inflate(FEAST_RANGE))) {
-			p.sendSystemMessage(news);
 			Reputation.change(p, f, FEAST_FAVOUR);
 		}
 		JaymosKingdoms.LOGGER.debug("{} feasts {} villagers", f.name(), people.size());

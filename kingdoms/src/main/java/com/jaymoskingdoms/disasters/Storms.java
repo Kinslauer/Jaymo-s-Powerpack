@@ -250,11 +250,10 @@ public final class Storms {
 		Storm s = new Storm(nextId(), kind, x, z, wx * speed, wz * speed, radius, upwind ? 0 : GATHER_TICKS, life);
 		SERVER.add(s);
 		if (kind == Storm.SUPERCELL) {
-			for (ServerPlayer p : level.players()) {
-				if (p.position().distanceToSqr(x, p.getY(), z) < NEWS_RANGE * NEWS_RANGE) {
-					p.sendSystemMessage(Component.translatable("disaster.jaymoskingdoms.supercell", direction(p.getX(), p.getZ(), x, z)));
-				}
-			}
+			// (no words in chat: whoever's by a player sees it building and says so)
+			java.util.List<ServerPlayer> saw = level.players().stream().filter(p -> p.position().distanceToSqr(x, p.getY(), z) < NEWS_RANGE * NEWS_RANGE).toList();
+			com.jaymoskingdoms.Heard.remark(level, saw, p -> Component.translatable("heard.jaymoskingdoms.supercell", direction(p.getX(), p.getZ(), x, z)),
+				com.jaymoskingdoms.Speech.RED);
 		}
 		return s;
 	}

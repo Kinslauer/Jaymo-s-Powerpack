@@ -499,9 +499,8 @@ final class Brutality {
 		level.playSound(null, winner.getX(), winner.getY(), winner.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 3.0F, 0.9F);
 		Component news = Component.translatable("message.jaymoskingdoms.orc.new_chief", winner.getDisplayName(), old.getDisplayName(), camp.name())
 			.withStyle(ChatFormatting.GOLD);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, winner.getBoundingBox().inflate(NEWS_RANGE))) {
-			player.sendSystemMessage(news);
-		}
+		// (no words in chat: the horn and their own words tell it; far off, it's news)
+		Post.news(server, news);
 		JaymosKingdoms.LOGGER.info("{} has a new warchief, won in a challenge", camp.name());
 	}
 

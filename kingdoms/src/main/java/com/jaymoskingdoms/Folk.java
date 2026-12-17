@@ -747,9 +747,8 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 			}
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.RAID_HORN.value(),
 				net.minecraft.sounds.SoundSource.HOSTILE, 4.0F, 1.0F);
-			for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(32.0))) {
-				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.king_rallies", this.getDisplayName()).withStyle(ChatFormatting.GOLD));
-			}
+			// (no words in chat: the horn, and the shout)
+			Speech.say(level, this, Component.translatable("heard.jaymoskingdoms.rally." + level.getRandom().nextInt(3)), Speech.RED, Heard.SHOUT);
 		}
 	}
 
@@ -795,9 +794,8 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 			Component news = role == LORD
 				? Component.translatable("message.jaymoskingdoms.king_demoted", before, this.getDisplayName(), overlord == null ? faction.name() : overlord.name())
 				: Component.translatable("message.jaymoskingdoms.lord_crowned", before, faction.name());
-			for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(REFORM_NEWS))) {
-				player.sendSystemMessage(news.copy().withStyle(ChatFormatting.GOLD));
-			}
+			// (said by the folk about, or news if none are)
+			Heard.tell(level, this.position(), REFORM_NEWS, news);
 		}
 		this.restyle(level);
 	}
