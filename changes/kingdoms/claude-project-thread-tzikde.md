@@ -1,3 +1,0 @@
-# man and woman on the life story's first page stop popping in and out
-- **Who are you? page**: the man and the woman drawn side by side no longer flicker or pop in and out. With MCA, the story kept one stand-in villager and made a new one (fresh genes, hair and skin) whenever the gender asked for changed, so this page, which draws both every frame, remade it twice a frame. Now a man and a woman are each made once and kept (`McaStoryFigure`, each with its own id), both count as figures of you for the heritage skin, green, horns and illager looks (`EditorFigure.is`), and each figure keeps its own walk, swing and tick clock (`StoryFigure`), so the woman walks too instead of standing frozen.
-- Built; not played.
