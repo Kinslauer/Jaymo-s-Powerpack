@@ -133,7 +133,8 @@ final class Muskets {
 			}
 		}
 		LivingEntity foe = folk.getTarget();
-		if (!armed || foe == null || !foe.isAlive()) {
+		// (a boar or a wolf gets his sidearm, not a ball, when he has one: WeaponSense)
+		if (!armed || foe == null || !foe.isAlive() || WeaponSense.swordsFor(folk, foe)) {
 			return;
 		}
 		long now = level.getGameTime();

@@ -24,6 +24,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
@@ -62,6 +63,14 @@ import org.jspecify.annotations.Nullable;
  * ({@link RangedTactics#angleSpot}), higher ground first; and such a foe never counts as rushing it to its blade.</li>
  * <li><b>Strafe</b>: while it aims it sidesteps, changing side every {@link #STRAFE_LEAST} to {@link #STRAFE_MOST} ticks; at a corner it
  * leans out ({@link Lean#lean}) and back in instead of stepping out.</li>
+ * <li><b>A gunner stands to aim</b> (Andy, 2026-12-17: "the gunner is moving extremely erratically, instead of trying to aim his shot
+ * like the archer does"): a handgonne, arquebus or musket in hand and its foe in the gun's band, he stops where he is, no sidestep,
+ * the gun up at his shoulder ({@link GunAim}) through the red-glint aim, and an MCA villager's brain is held off him meanwhile so it
+ * doesn't walk him in to fight hand to hand ({@link #stands}, {@link RangedTactics#brainStep}). Out of sight in his band he looks
+ * for a line ({@link RangedTactics#seekSight}) and waits a moment before the brain has him again. A foe too near he steps back
+ * from first; one that stays on him ({@link #GUN_STAYS}) or is right on him ({@link #GUN_ON_HIM}) gets the sidearm, which stays out
+ * till the foe is {@link #GUN_CLEAR} blocks off or he has stepped clear. Small quick animals ({@link #bladeOnly}: a boar, a wolf, a
+ * fox) get the sidearm from the start, his shot kept for people, monsters and big beasts.</li>
  * <li><b>Throw and fetch</b>: javelin, trident and boomerang throwers throw from their band ({@link Javelins}, {@link Boomerangs});
  * thrown, the weapon lies where it falls ({@link MobAmmo}) and the thrower walks to it when the foe is not on top of it
  * ({@link #FETCH_FOE_GAP}); with none it fights hand to hand.</li>
@@ -74,7 +83,8 @@ import org.jspecify.annotations.Nullable;
 public final class WeaponSense {
 	/** What a fighter fights with just now, and the range (blocks, least to most) it likes to fight it from. */
 	enum Arm {
-		PISTOL(5.0, 12.0), MUSKET(14.0, 28.0), BOW(12.0, 22.0), CROSSBOW(14.0, 26.0), THROWN(6.0, 16.0), SPEAR_THROWER(6.0, 14.0), MELEE(0.0, 0.0);
+		// (a gun's band ends inside the range its gunner fires from, EarlyGuns' and Muskets': arquebus to 20, musket to 26)
+		PISTOL(5.0, 12.0), ARQUEBUS(12.0, 18.0), MUSKET(14.0, 24.0), BOW(12.0, 22.0), CROSSBOW(14.0, 26.0), THROWN(6.0, 16.0), SPEAR_THROWER(6.0, 14.0), MELEE(0.0, 0.0);
 
 		final double least, most;
 
@@ -85,6 +95,11 @@ public final class WeaponSense {
 
 		boolean ranged() {
 			return this != MELEE;
+		}
+
+		/** One of the guns' bands. */
+		boolean gun() {
+			return this == PISTOL || this == ARQUEBUS || this == MUSKET;
 		}
 	}
 
@@ -103,6 +118,16 @@ public final class WeaponSense {
 	/** Strafing: side changes every this many ticks (1 to 2 seconds), and how hard it steps. */
 	static final int STRAFE_LEAST = 20, STRAFE_MOST = 40;
 	static final float STRAFE_SPEED = 0.5F;
+	/**
+	 * A gunner (see the class comment): a foe nearer than {@link #RUSHED_LOADED} for this long (ticks) after he began stepping back,
+	 * or nearer than {@link #GUN_ON_HIM} blocks at all, has him draw his sidearm; it goes back for the gun once the foe is
+	 * {@link #GUN_CLEAR} blocks off. In his band but out of sight he waits {@link #BLIND_HOLD} ticks, looking for a line every
+	 * {@link #SIGHT_EVERY}.
+	 */
+	static final int GUN_STAYS = 30, BLIND_HOLD = 60, SIGHT_EVERY = 20;
+	static final double GUN_ON_HIM = 2.0, GUN_CLEAR = 12.0;
+	/** {@link #bladeOnly}: an animal this narrow and this low (blocks) is too small and quick to spend a shot on. */
+	static final double SMALL_WIDTH = 1.2, SMALL_HEIGHT = 1.2;
 	/** Harmful splash potions are thrown from this near to this far (blocks), this long apart (ticks); the splash reaches this far (blocks) from where it lands. */
 	static final double POTION_NEAR = 4.0, POTION_FAR = 10.0, SPLASH = 4.0;
 	static final int POTION_GAP = 100;
@@ -131,6 +156,9 @@ public final class WeaponSense {
 		int corner;
 		/** An MCA villager's: the pack stack it took in hand for this fight (MCA's re-arming leaves it be, {@link #keeps}). */
 		@Nullable ItemStack held;
+		/** A gunner standing to aim ({@link #stand}); fighting hand to hand ({@link #closeIn}); since when the foe has been too near him, and out of his sight (-1: not). */
+		boolean stands, handToHand;
+		long closeSince = -1L, blindSince = -1L, nextSight;
 	}
 
 	private static final Map<Mob, State> STATES = new WeakHashMap<>();
@@ -165,9 +193,13 @@ public final class WeaponSense {
 		if (mob instanceof Folk folk && Muskets.armed(folk) && MobAmmo.has(mob, MobAmmo.Kind.SHOT)) {
 			return Arm.MUSKET;
 		}
+		// (an MCA guard of a wealthy realm and the musket he was issued: as the folk's musketeers, not a swordsman walking in)
+		if (mob instanceof Villager && mob.entityTags().contains(EarlyGuns.ISSUED) && Muskets.isMusket(main) && MobAmmo.has(mob, MobAmmo.Kind.SHOT)) {
+			return Arm.MUSKET;
+		}
 		EarlyGuns.Rung rung = EarlyGuns.Rung.of(main);
 		if (rung != null && MobAmmo.has(mob, MobAmmo.Kind.SHOT)) {
-			return rung == EarlyGuns.Rung.HANDGONNE ? Arm.PISTOL : Arm.MUSKET;
+			return rung == EarlyGuns.Rung.HANDGONNE ? Arm.PISTOL : Arm.ARQUEBUS;
 		}
 		if (mob instanceof Worker w && Pirates.isPirate(w.role()) && mob instanceof PathfinderMob pirate && MobAmmo.has(mob, MobAmmo.Kind.SHOT)
 			&& (w.role() == Pirates.GUNNER || Pirates.pistolReady(pirate, mob.level().getGameTime()))) {
@@ -233,10 +265,13 @@ public final class WeaponSense {
 		long now = level.getGameTime();
 		double d = mob.distanceTo(foe);
 		boolean sees = mob.getSensing().hasLineOfSight(foe);
-		strafe(level, mob, foe, s, now, sees, d);
+		if (!stand(level, mob, foe, s, now, sees, d)) {
+			strafe(level, mob, foe, s, now, sees, d);
+		}
 		if ((mob.tickCount + mob.getId()) % STEP != 0) {
 			return;
 		}
+		closeIn(mob, foe, s, d, now);
 		if (!swapping(mob)) {
 			pick(level, mob, foe, s, d, now);
 		}
@@ -275,6 +310,10 @@ public final class WeaponSense {
 			s.out = false;
 			s.corner = 0;
 			s.rushed = false;
+			s.stands = false;
+			s.handToHand = false;
+			s.closeSince = -1L;
+			s.blindSince = -1L;
 			s.arm = Arm.MELEE;
 			if (!close) {
 				s.held = null;
@@ -450,11 +489,14 @@ public final class WeaponSense {
 		int want;
 		if (ranged != NONE && (drawn(at(mob, ranged)) || gun(at(mob, ranged)) && !bayonet(at(mob, ranged)))) {
 			ItemStack bow = at(mob, ranged);
+			boolean gunner = gun(bow);
 			// (a gun fires from nearer than a bow, and a crossbow already loaded too: it changes when the foe is nearer)
-			double near = gun(bow) || bow.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(bow) ? RUSHED_LOADED : RUSHED;
+			double near = gunner || bow.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(bow) ? RUSHED_LOADED : RUSHED;
 			// (holding its blade already it keeps it till the foe is past the clear range or it has stepped clear)
 			// (a foe up high over it, on a tower or a wall, is not on top of it however near: it wants an angle, not a blade)
-			boolean onTop = (d < near || blade == MAIN && d <= CLEAR && !steppedClear(mob, foe, d)) && !RangedTactics.above(mob, foe);
+			// (a gunner steps back first, and keeps his shot for people, monsters and big beasts: s.handToHand)
+			boolean onTop = gunner ? s.handToHand
+				: (d < near || blade == MAIN && d <= CLEAR && !steppedClear(mob, foe, d)) && !RangedTactics.above(mob, foe);
 			s.rushed = onTop && blade != NONE;
 			want = s.rushed ? blade : ranged;
 		} else if (ranged != NONE) {
@@ -588,7 +630,7 @@ public final class WeaponSense {
 	private static void hold(ServerLevel level, Mob mob, LivingEntity foe, State s, long now, double d) {
 		Arm arm = s.arm;
 		// (a javelin or spear thrower too, while it has throws left: arm names it a thrower only then; out of them it fights hand to hand)
-		boolean kites = arm.ranged() && !s.rushed;
+		boolean kites = arm.ranged() && !s.rushed && !s.handToHand;
 		if (!kites || now < s.nextBand || RangedTactics.active(mob)) {
 			return;
 		}
@@ -667,6 +709,99 @@ public final class WeaponSense {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * A gunner in his gun's band stands to aim (see the class comment): stopped where he is, facing the foe, the gun at his shoulder
+	 * while he sees it; at a corner he leans out past it. True while he stands, so there's no sidestep. Out of sight in his band he
+	 * looks for a line, and after {@link #BLIND_HOLD} ticks with none is left to his legs' own ways again.
+	 */
+	private static boolean stand(ServerLevel level, Mob mob, LivingEntity foe, State s, long now, boolean sees, double d) {
+		s.stands = false;
+		if (!s.arm.gun() || !gun(mob.getMainHandItem()) || s.rushed || s.handToHand || swapping(mob) || RangedTactics.active(mob) || mob.isBlocking()
+			|| d < s.arm.least - MARGIN || d > s.arm.most + MARGIN) {
+			s.blindSince = -1L;
+			return false;
+		}
+		boolean inSight = sees || s.corner != 0;
+		if (inSight) {
+			s.blindSince = -1L;
+		} else {
+			if (s.blindSince < 0L) {
+				s.blindSince = now;
+			}
+			if (now >= s.nextSight) {
+				s.nextSight = now + SIGHT_EVERY;
+				if (RangedTactics.seekSight(mob, foe)) {
+					return false;
+				}
+			}
+			if (now - s.blindSince > BLIND_HOLD) {
+				return false;
+			}
+		}
+		s.stands = true;
+		mob.getNavigation().stop();
+		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+		if (s.corner != 0 && (!s.out || Lean.dir(mob) != s.corner)) {
+			s.out = true;
+			Lean.lean(mob, s.corner);
+		} else if (s.corner == 0 && s.out) {
+			s.out = false;
+			Lean.lean(mob, 0);
+		}
+		if (inSight) {
+			GunAim.shoulder(mob);
+		}
+		return true;
+	}
+
+	/**
+	 * A gunner's hand to hand (Andy's pick, 2026-12-17: "He steps back to range first. If the foe stays on him he draws his sword,
+	 * and only goes back to the gun once the foe is 12 blocks off or he has stepped clear"): a foe nearer than {@link #RUSHED_LOADED}
+	 * for {@link #GUN_STAYS} ticks (he backs off meanwhile, {@link #hold}), or nearer than {@link #GUN_ON_HIM}, or a small quick animal
+	 * ({@link #bladeOnly}) puts him to it, with his sidearm or the bayonet on his gun; past {@link #GUN_CLEAR} blocks, or stepped clear
+	 * of a foe after someone else, he's a gunner again. Never for a foe up high over him: he wants an angle on that one.
+	 */
+	private static void closeIn(Mob mob, LivingEntity foe, State s, double d, long now) {
+		ItemStack main = mob.getMainHandItem();
+		boolean gunner = gun(main) || Sidearms.drawn(mob) && gun(Sidearms.belt(mob));
+		if (!gunner || RangedTactics.above(mob, foe)) {
+			s.handToHand = false;
+			s.closeSince = -1L;
+			return;
+		}
+		boolean close = d < RUSHED_LOADED;
+		if (!close) {
+			s.closeSince = -1L;
+		} else if (s.closeSince < 0L) {
+			s.closeSince = now;
+		}
+		if (swordsFor(mob, foe) || close && (d < GUN_ON_HIM || now - s.closeSince >= GUN_STAYS)) {
+			s.handToHand = true;
+		} else if (s.handToHand && (d > GUN_CLEAR || steppedClear(mob, foe, d))) {
+			s.handToHand = false;
+		}
+	}
+
+	/** {@code mob}, a gunner, fights {@code foe} with a blade, not a ball: a small quick animal, and a sidearm or a bayonet to meet it with. */
+	static boolean swordsFor(Mob mob, LivingEntity foe) {
+		return bladeOnly(foe) && (Sidearms.ready(mob) || Sidearms.drawn(mob) || bayonet(mob.getMainHandItem()));
+	}
+
+	/** {@code mob} is a gunner standing to aim just now: an MCA villager's brain leaves him be ({@link RangedTactics#brainStep}). */
+	static boolean stands(Mob mob) {
+		State s = STATES.get(mob);
+		return s != null && s.stands;
+	}
+
+	/**
+	 * Andy's pick (2026-12-17): "He fights those with his sword and keeps his shot for people, monsters and big beasts". An animal
+	 * no wider than {@link #SMALL_WIDTH} and no taller than {@link #SMALL_HEIGHT} (a boar, a wolf, a fox, a pig): a gunner doesn't
+	 * shoot at it ({@link EarlyGuns}, {@link Muskets}), he draws his sidearm.
+	 */
+	static boolean bladeOnly(LivingEntity foe) {
+		return foe instanceof Animal && foe.getBbWidth() <= SMALL_WIDTH && foe.getBbHeight() <= SMALL_HEIGHT;
 	}
 
 	/**
