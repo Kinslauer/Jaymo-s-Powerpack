@@ -175,12 +175,7 @@ public final class BlightQuarantine {
 		long until = Math.max(now + LEAST_HELD, (blight == null ? now : blight.since() + HollowBlight.TURN_TICKS) + HollowBlight.TURN_DARK);
 		say(level, guard, player, "cells");
 		Theft.clearWanted(player, f.id());
-		Underworld.Den d = Underworld.den(level.getServer(), f.id());
-		BlockPos cell = Speakeasy.cell(level, f, d == null ? null : d.cell().orElse(null));
-		if (d != null) {
-			Underworld.putCell(level.getServer(), d, cell);
-		}
-		Speakeasy.cellDoor(level, cell);
+		BlockPos cell = Gaols.lockUp(level, f, player, null);
 		player.setAttached(Busts.JAILED, new Busts.Jail(f.id(), cell, until));
 		player.setAttached(HELD, f.id());
 		Vec3 c = Vec3.atBottomCenterOf(cell);

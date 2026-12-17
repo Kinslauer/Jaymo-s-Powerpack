@@ -42,7 +42,8 @@ import org.jspecify.annotations.Nullable;
  * it on a beaten-earth floor and an aisle round it for the crowd; where there's no room for that, a makeshift ring, a
  * smaller room that is all ring, posts at its corners ({@link FightPit}).
  *
- * <p>The cells ({@link #cell}) are a sealed stone pit under the realm's seat: no door, a lantern, a bale to sleep on.
+ * <p>The pit ({@link #cell}) is a sealed stone room under a village's seat: a lantern, a bale to sleep on, an iron door and a
+ * ladder up. It's a village's lock-up; a realm keeps a cell block instead ({@link Gaols}).
  * Digging out is breaking out ({@link Busts}).
  */
 final class Speakeasy {
@@ -464,8 +465,8 @@ final class Speakeasy {
 	}
 
 	/**
-	 * {@code f}'s cells under its seat, dug if they aren't yet ({@code known}: where they were dug, or null): the spot a
-	 * prisoner stands in.
+	 * {@code f}'s pit under its seat (a village's lock-up; a realm's is {@link Gaols}), dug if it isn't yet ({@code known}:
+	 * where it was dug, or null): the spot a prisoner stands in.
 	 */
 	static BlockPos cell(ServerLevel level, Faction f, @Nullable BlockPos known) {
 		if (known != null && level.getBlockState(known.below()).is(Blocks.COBBLESTONE)) {

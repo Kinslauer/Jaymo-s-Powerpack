@@ -580,6 +580,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		StolenGoods.register();
 		Banishments.register();
 		GuardSearches.register();
+		// Andy's realm cells: a cell block under every realm's seat, its jailer and key; villages keep their pit (and its attachments)
+		LOGGER.debug("gaol attachments: {} {}", Gaols.GAOLS, Gaols.KEY_GONE);
+		Gaols.register();
 		// works of art: the painter and their studio, works on rich walls, lifting them, selling them (and their attachments)
 		Artworks.register();
 		Easel.register();

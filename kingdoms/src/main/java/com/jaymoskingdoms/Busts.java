@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>a flogging</b>: a guard lays on {@link #FLOG_BLOWS} strokes (never past {@link #FLOG_SPARES} health), and you go
  * slow and weak a while after;</li>
- * <li><b>the cells</b>: you're thrown in the realm's pit under its seat ({@link Speakeasy#cell}) for {@link #JAIL_TICKS}
+ * <li><b>the cells</b>: you're thrown in the realm's cells under its seat ({@link Gaols}; a village's pit) for {@link #JAIL_TICKS}
  * (longer each time); dying doesn't get you out, digging out does, but that makes you an outlaw there;</li>
  * <li><b>the block</b>: beheaded where you stand.</li>
  * </ul>
@@ -177,8 +177,7 @@ public final class Busts {
 		Jail jail = player.getAttached(JAILED);
 		if (jail != null) {
 			player.removeAttached(JAILED);
-			Speakeasy.openDoor(level, jail.cell());
-			level.playSound(null, Speakeasy.doorAt(jail.cell()), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+			Gaols.open(level, jail.cell());
 		}
 	}
 
@@ -364,13 +363,8 @@ public final class Busts {
 	/** Shuts {@code player} in {@code f}'s cells (dug if they are not yet) until game time {@code until}. */
 	static void lockUp(ServerLevel level, ServerPlayer player, Faction f, long until, Component name) {
 		long now = level.getGameTime();
-		Underworld.Den d = Underworld.den(level.getServer(), f.id());
-		BlockPos cell = Speakeasy.cell(level, f, d == null ? null : d.cell().orElse(null));
-		if (d != null) {
-			Underworld.putCell(level.getServer(), d, cell);
-		}
-		// (a door and a stair up, so the way out is walked)
-		Speakeasy.cellDoor(level, cell);
+		// (a realm's cell block under its seat, a village's pit; the door's shut on them and the way out is walked)
+		BlockPos cell = Gaols.lockUp(level, f, player, null);
 		player.setAttached(JAILED, new Jail(f.id(), cell, until));
 		Deeds.done(player, "cells.held");
 		Vec3 c = Vec3.atBottomCenterOf(cell);
@@ -441,8 +435,7 @@ public final class Busts {
 			}
 			if (f != null && player.isAlive()) {
 				// (0.7.571) the door's opened and they walk out up the jailer's stair (they were set down by the seat)
-				Speakeasy.openDoor(level, jail.cell());
-				level.playSound(null, Speakeasy.doorAt(jail.cell()), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+				Gaols.open(level, jail.cell());
 				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.released", f.name()).withStyle(ChatFormatting.YELLOW));
 			}
 			return;
