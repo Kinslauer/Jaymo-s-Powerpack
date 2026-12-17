@@ -56,6 +56,11 @@ already. This PR does not build the engine; it describes it, with the real files
 
 ## The Footings stance
 
+**Taken out (Andy, 2026-12-17: "I also dont think the footings screen is necessary").** It made no difference you could
+see: nothing drew the footing, nobody else used it, and off (the default) it did nothing. The stance, its saved moves
+and its editor page are gone; the editor's page becomes where executions are set. Moves still keep their `footing`
+change, which the String page uses to mark each link between blows clean or not. What follows is the plan as it was.
+
 A second kind of string, chosen as a stance beside the normal one. Normal strings stay as they are: one looping string
 per weapon (and per boxing style, the Z Fighter's hands, each power's set).
 

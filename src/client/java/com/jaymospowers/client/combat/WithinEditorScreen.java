@@ -13,7 +13,6 @@ import com.jaymospowers.combat.tail.TailMoves;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.core.finisher.ExecutionPicks;
 import com.jaymospowers.core.finisher.Finishers;
-import com.jaymospowers.core.within.FootingsLink;
 import com.jaymospowers.core.within.Within;
 import com.jaymospowers.core.within.WithinEditor;
 import com.jaymospowers.core.within.WithinFoes;
@@ -53,10 +52,6 @@ import org.jspecify.annotations.Nullable;
  * the figure in the middle throws the whole string over and over, the box and arrow of the blow it's on lit gold, and with
  * the move under the mouse in the list dropped into the blow picked (Andy's picks, 2026-12-15). Names, footing changes
  * and links are in the boxes' hover boxes (T pins them), the help behind a "?".</li>
- * <li><b>Footings</b>: the Footings stance's four footings round your figure, each with its own short list of moves, each
- * move a small figure like the String page's boxes and, under it, where it leaves you (marked clean when that footing has
- * moves to go on with). The middle throws the picked footing's moves in turn. Step to a footing without a blow from its
- * box. The string engine connects the stance as it starts ({@link FootingsLink}); were it missing, the page would say so.</li>
  * <li><b>Stance</b>: your one stance ability ({@link StanceAbility}).</li>
  * <li><b>Executions</b>: for this weapon's kind, the finisher when a guard breaks and the Killing Cleave's kill
  * ({@link ExecutionPicks}), where there's more than one to choose from.</li>
@@ -65,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link WithinEditor#SWITCH}; Andy's picks, 2026-12-15), and the wraps open even with no bare-handed way of fighting
  * learnt: a boxing style not learnt yet shows its punches and default string, only to look at, until it's learnt.
  * Shadowbox calls an opponent up in the realm to fight you ({@link WithinEditor#SHADOWBOX}, {@link WithinFoes}; Andy,
- * 2026-12-16), from the Footings page fought in the Footings stance; the three small pickers beside it set, for this
+ * 2026-12-16); the three small pickers beside it set, for this
  * string, who it is, how it fights and how hard (left click the next, right click the one before). The server keeps every
  * pick and refuses them outside the Within; this shows them as it last said, and closes if you leave.
  */
@@ -75,18 +70,16 @@ public final class WithinEditorScreen extends Screen {
 	static final int COMPASS_W = 250, LIST_ROW = 13;
 	/** A blow's box on the compass, the version button inside it, and the strip along its top the button sits in. */
 	static final int SLOT_W = 64, SLOT_H = 66, SIDE_W = 34, SLOT_HEAD = 13;
-	/** A footing's box on the Footings page, its title strip, and each move's figure in it (with where it leaves you under it). */
-	static final int FOOT_W = 98, FOOT_H = 74, FOOT_HEAD = 12, CELL_H = 50;
-	/** The figures' sizes: the middle one's, a blow's, a footing move's. */
-	static final int FIGURE = 30, SLOT_FIGURE = 22, CELL_FIGURE = 17;
+	/** The figures' sizes: the middle one's, a blow's. */
+	static final int FIGURE = 30, SLOT_FIGURE = 22;
 	/** The middle figure's box. */
 	static final int MIDDLE_W = 60;
 	/** The middle figure's breath after the string's last blow before it starts again, and its wait at a blow with no clip (ticks). */
 	static final int BREATH = 20, NO_CLIP = 10;
-	/** The figures' ids among {@link WithinFigures}: the middle, a blow's ({@code + place}), a footing move's ({@code + footing * MOST + i}). */
-	static final int MIDDLE = 0, SLOT_FIGURES = 1, CELL_FIGURES = 10;
+	/** The figures' ids among {@link WithinFigures}: the middle, a blow's ({@code + place}). */
+	static final int MIDDLE = 0, SLOT_FIGURES = 1;
 
-	enum Page { STRING, FOOTINGS, STANCE, EXECUTIONS }
+	enum Page { STRING, STANCE, EXECUTIONS }
 
 	/** A move not unlocked yet, greyed in the list. */
 	private static final int LOCKED_INK = 0xFF55555F;
@@ -125,16 +118,15 @@ public final class WithinEditorScreen extends Screen {
 	/** The abilities and whole strings' moves the string can take, as the server sent them (locked ones too). */
 	private final List<WithinEditor.AbilityRow> abilities;
 	private final List<Hit> hits = new ArrayList<>();
-	/** The blow picked on the compass (0 to 3), the footing picked on the Footings page. */
+	/** The blow picked on the compass (0 to 3). */
 	private int slot;
-	private int footing = FootingsLink.START;
 	private int scroll;
 	/** The moving figures (made with the first frame). */
 	private @Nullable WithinFigures figures;
 	/** The blows the middle figure throws, the one it's on (-1: its breath before the first), and ticks till the next. */
 	private List<Blow> string = List.of();
 	private int playing = -1, playIn = 1;
-	/** The move under the mouse in the list: last frame's (tried in the blow or footing picked), and this frame's. */
+	/** The move under the mouse in the list: last frame's (tried in the blow picked), and this frame's. */
 	private @Nullable Option trying, tryingNext;
 	/** Whether this string is only to look at this frame: a boxing style not learnt yet. */
 	private boolean locked;
@@ -558,7 +550,6 @@ public final class WithinEditorScreen extends Screen {
 		int bx = x + PAD, by = y + BODY, bh = H - BODY - PAD;
 		switch (page) {
 			case STRING -> string(graphics, player, bx, by, bh, mouseX, mouseY);
-			case FOOTINGS -> footingsPage(graphics, player, bx, by, bh, mouseX, mouseY);
 			case STANCE -> stance(graphics, player, bx, by, W - 2 * PAD, mouseX, mouseY);
 			case EXECUTIONS -> executions(graphics, player, bx, by, W - 2 * PAD, mouseX, mouseY);
 		}
@@ -753,8 +744,8 @@ public final class WithinEditorScreen extends Screen {
 	}
 
 	/**
-	 * The moves list: a row a move; a click hands its pick to {@code put}. The one under the mouse is tried in the blow (or
-	 * footing) picked: its box swings it and the middle figure throws it there.
+	 * The moves list: a row a move; a click hands its pick to {@code put}. The one under the mouse is tried in the blow
+	 * picked: its box swings it and the middle figure throws it there.
 	 */
 	private void list(GuiGraphicsExtractor graphics, LocalPlayer player, List<Option> options, int x, int y, int w, int h, int mouseX, int mouseY,
 		java.util.function.IntConsumer put) {
@@ -798,139 +789,6 @@ public final class WithinEditorScreen extends Screen {
 		if (lockedOver != null && lockedOver.lock() != null) {
 			UiStyle.hoverLocked(graphics, this.font, lockedOver.name(), null, lockedOver.lock(), mouseX, mouseY);
 		}
-	}
-
-	// ---- the Footings page -------------------------------------------------------------------------------------------------
-
-	private void footingsPage(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int h, int mouseX, int mouseY) {
-		FootingsLink link = FootingsLink.get();
-		if (link == null || this.kind.isEmpty()) {
-			UiStyle.wrapped(graphics, this.font, Component.translatable(link == null ? "screen.jaymospowers.within.footings_coming"
-				: "screen.jaymospowers.within.nothing_hung"), x + 4, y + 4, W - 2 * PAD - 8, 6, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
-			return;
-		}
-		if (this.locked) {
-			lockedLine(graphics, x, y + 4, W - 2 * PAD);
-			return;
-		}
-		List<Option> options = options(player);
-		int cw = COMPASS_W, ch = h - 22;
-		UiStyle.recess(graphics, x, y, cw, ch);
-		int cx = x + cw / 2, cy = y + ch / 2;
-		// the four footings: each next to the two one change away (a turn or a switch), the one across both
-		int[] order = {FootingsLink.RIGHT_SQUARE, FootingsLink.RIGHT_TURNED, FootingsLink.LEFT_TURNED, FootingsLink.LEFT_SQUARE};
-		int[][] at = {{cx - FOOT_W / 2, y + 3}, {x + cw - FOOT_W - 3, cy - FOOT_H / 2}, {cx - FOOT_W / 2, y + ch - FOOT_H - 3}, {x + 3, cy - FOOT_H / 2}};
-		// the middle throws the picked footing's moves in turn, with the move under the mouse in the list added to them
-		int most = Math.min(FootingsLink.MOST, link.maxMoves());
-		List<Integer> path = link.moves(player, this.kind, this.footing);
-		boolean mirrored = FootingsLink.leftLead(this.footing);
-		List<Blow> blows = new ArrayList<>();
-		for (int pick : path) {
-			Option option = find(options, pick);
-			blows.add(new Blow(option != null ? option.clip() : null, mirrored));
-		}
-		if (this.trying != null && blows.size() < most) {
-			blows.add(new Blow(this.trying.clip(), mirrored));
-		}
-		playString(blows);
-		middle(graphics, player, cx - 20, y + FOOT_H + 7, 40, ch - 2 * FOOT_H - 14, mouseX, mouseY);
-		int stood = link.current(player);
-		for (int i = 0; i < order.length; i++) {
-			footingBox(graphics, player, link, options, order[i], stood, at[i][0], at[i][1], mouseX, mouseY);
-		}
-		list(graphics, player, options, x + cw + PAD, y, W - 2 * PAD - cw - PAD, ch, mouseX, mouseY, pick -> {
-			List<Integer> moves = new ArrayList<>(link.moves(player, this.kind, this.footing));
-			if (moves.size() < most) {
-				moves.add(pick);
-				send(WithinEditor.FOOT_MOVES, this.kind, this.footing, 0, moves);
-			}
-		});
-		// the stance on or off, shadowbox its path, and the help
-		int sy = y + ch + 4;
-		boolean uses = link.uses(player);
-		int uw = 96;
-		boolean overUse = UiStyle.over(mouseX, mouseY, x, sy, uw, 14);
-		UiStyle.button(graphics, this.font, x, sy, uw, 14, Component.translatable(uses ? "screen.jaymospowers.within.footings_on" : "screen.jaymospowers.within.footings_off"),
-			uses ? UiStyle.GOOD : UiStyle.ACCENT, overUse, true);
-		this.hits.add(new Hit(x, sy, uw, 14, () -> send(WithinEditor.FOOT_USE, this.kind, 0, uses ? 0 : 1, List.of()), null));
-		int sx = x + uw + 4, sw = 78;
-		boolean overShadow = UiStyle.over(mouseX, mouseY, sx, sy, sw, 14);
-		UiStyle.button(graphics, this.font, sx, sy, sw, 14, Component.translatable("screen.jaymospowers.within.shadowbox"), UiStyle.GOOD, overShadow, true);
-		this.hits.add(new Hit(sx, sy, sw, 14, () -> {
-			send(WithinEditor.SHADOWBOX, this.kind, WithinEditor.FOOTINGS, 0, List.of());
-			onClose();
-		}, null));
-		int px = pickers(graphics, player, sx + sw + 4, sy, 80, 64, 44, mouseX, mouseY);
-		help(graphics, Component.translatable("screen.jaymospowers.within.hint.footings"), px + 1, sy, mouseX, mouseY);
-	}
-
-	/**
-	 * One footing's box: its name and a step to it without a blow along the top, then its moves side by side, each a small
-	 * figure held at its hit (swinging while the mouse is on it) with, under it, where it leaves you.
-	 */
-	private void footingBox(GuiGraphicsExtractor graphics, LocalPlayer player, FootingsLink link, List<Option> options, int footing, int stood, int x, int y,
-		int mouseX, int mouseY) {
-		boolean picked = footing == this.footing;
-		boolean over = UiStyle.over(mouseX, mouseY, x, y, FOOT_W - 30, FOOT_HEAD);
-		graphics.fill(x, y, x + FOOT_W, y + FOOT_H, picked ? UiStyle.ROW_PICKED : UiStyle.ROW);
-		if (picked) {
-			graphics.fill(x, y, x + FOOT_W, y + 1, UiStyle.GOLD);
-		}
-		UiStyle.line(graphics, this.font, footingName(footing), x + 3, y + 2, FOOT_W - 34, footing == stood ? UiStyle.GOOD : picked ? PowerScreen.COLOR_GOLD
-			: PowerScreen.COLOR_TEXT);
-		this.hits.add(new Hit(x, y, FOOT_W - 30, FOOT_HEAD, () -> this.footing = footing, null));
-		if (over) {
-			UiStyle.hover(graphics, this.font, footingName(footing), Component.translatable(footing == stood ? "screen.jaymospowers.within.footing_stood"
-				: "screen.jaymospowers.within.footing_pick"), mouseX, mouseY);
-		}
-		// a step to it without a blow
-		int sx = x + FOOT_W - 28, sy = y + 1;
-		boolean here = footing == stood, overStep = UiStyle.over(mouseX, mouseY, sx, sy, 26, 10);
-		UiStyle.button(graphics, this.font, sx, sy, 26, 10, Component.translatable("screen.jaymospowers.within.step"), UiStyle.ACCENT, overStep && !here, !here);
-		if (!here) {
-			this.hits.add(new Hit(sx, sy, 26, 10, () -> send(WithinEditor.FOOT_STEP, this.kind, 0, footing, List.of()), null));
-			if (overStep) {
-				UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.step.tip"), mouseX, mouseY);
-			}
-		}
-		List<Integer> moves = link.moves(player, this.kind, footing);
-		if (moves.isEmpty()) {
-			UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.within.footing_empty"), x + 4, y + FOOT_HEAD + 4, FOOT_W - 8, 3,
-				UiStyle.LINE, PowerScreen.COLOR_DIM, false);
-			return;
-		}
-		int cellW = (FOOT_W - 4) / FootingsLink.MOST;
-		boolean mirrored = FootingsLink.leftLead(footing);
-		for (int i = 0; i < moves.size() && i < FootingsLink.MOST; i++) {
-			int pick = moves.get(i), mx = x + 2 + i * cellW, my = y + FOOT_HEAD + 1;
-			Option option = find(options, pick);
-			String change = changeOf(pick);
-			int to = FootingsLink.after(footing, change);
-			boolean known = !change.equals(WithinEditor.UNKNOWN), flows = !link.moves(player, this.kind, to).isEmpty();
-			int color = !known ? PowerScreen.COLOR_DIM : flows ? UiStyle.GOOD : UiStyle.BAD;
-			boolean overMove = UiStyle.over(mouseX, mouseY, mx, my, cellW - 1, CELL_H + 10);
-			graphics.fill(mx, my, mx + cellW - 1, my + CELL_H, overMove ? UiStyle.ROW_HOVER : UiStyle.ROW_ALT);
-			boxFigure(graphics, player, CELL_FIGURES + footing * FootingsLink.MOST + i, new Blow(option != null ? option.clip() : null, mirrored), overMove,
-				mx, my, cellW - 1, CELL_H, CELL_FIGURE);
-			if (picked && i == this.playing) {
-				lit(graphics, mx, my, cellW - 1, CELL_H);
-			}
-			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.within.to." + to), mx + 2, my + CELL_H + 1, cellW - 3, color);
-			if (overMove) {
-				UiStyle.hover(graphics, this.font, option != null ? option.name() : Component.literal("?"),
-					Component.translatable("screen.jaymospowers.within.leads_to." + (known ? flows ? "clean" : "end" : "unknown"), footingName(to)), mouseX, mouseY);
-			}
-			int at = i;
-			this.hits.add(new Hit(mx, my, cellW - 1, CELL_H + 10, () -> this.footing = footing, () -> {
-				List<Integer> less = new ArrayList<>(moves);
-				less.remove(at);
-				send(WithinEditor.FOOT_MOVES, this.kind, footing, 0, less);
-			}));
-		}
-	}
-
-	private static Component footingName(int footing) {
-		return Component.translatable("screen.jaymospowers.within.footing_name." + footing);
 	}
 
 	// ---- the Stance page ---------------------------------------------------------------------------------------------------
