@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 17:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 18:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3672 man and woman on the life story's first page stop popping in and out (Kingdoms, 2026-12-17)
 - [ ] #3671 No swings or item use in cutscenes or while something else has your body (Powers, Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3670 Triple wind, "feathers" renamed wind (Powers, Kingdoms, 2026-12-17)
 - [ ] #3669 guard starts in the middle, blocks sound like blocks (Powers, Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3611 wall stab - drive a blade into a wall to brake a fall (Kitchen, 2026-12-17)
 - [ ] #3610 Footings taken out; the Within's Executions page: a pick for every way you finish someone, with stand demos (Powers, 2026-12-17)
 - [ ] #3608 The master strike (Powers, Kingdoms, 2026-12-17)
-- [ ] #3607 lesson ladder events, lesson card (Powers, Kingdoms, 2026-12-17)
-- …and 1572 older ones.
+- …and 1573 older ones.
 
 ## Health
 
