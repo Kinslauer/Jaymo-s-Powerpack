@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 10:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3621 Wasters (Powers, Kingdoms, 2026-12-17)
 - [ ] #3620 Blade binds (Powers, Kingdoms, 2026-12-17)
 - [ ] #3617 ground stab - dig a blade into the ground against a push (Powers, 2026-12-17)
 - [ ] #3616 ground stab - dig a blade into the ground against a push (Kitchen, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3560 Orc camps, goblin villages, barbarian camps and pirate coves in world gen (Kingdoms, 2026-12-16)
 - [ ] #3559 grab any villager, children carried off over the shoulder, sit pose names (Powers, Kingdoms, 2026-12-16)
 - [ ] #3558 understated hit-line cue round the lock mark (Powers, Kitchen, 2026-12-16)
-- [ ] #3557 Wheel pick key; ] goes straight to a prompted wheel option (Takedowns) (Powers, Kingdoms, 2026-12-16)
-- …and 1523 older ones.
+- …and 1524 older ones.
 
 ## Health
 
