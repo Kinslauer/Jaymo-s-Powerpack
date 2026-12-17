@@ -217,7 +217,7 @@ public final class WallSit {
 			// (an arm broken, or gone with nothing fitted in its place, isn't used)
 			int useless = Wounds.brokenLimbs(player) | Dismember.missing(player) & ~Prosthetics.fitted(player);
 			int arms = ((useless & Dismember.RIGHT_ARM) == 0 ? 1 : 0) | ((useless & Dismember.LEFT_ARM) == 0 ? 2 : 0);
-			this.plan = WallSitArms.plan(room(this, bodyRot, player.getScale()), this.placed, Downed.passedOut(player), arms, this.turn, this.roll);
+			this.plan = WallSitArms.plan(room(this, bodyRot, player.getScale()), this.placed, !Downed.awake(player), arms, this.turn, this.roll);
 			this.roll = this.plan.roll(this.roll);
 		}
 
@@ -609,7 +609,8 @@ public final class WallSit {
 			return;
 		}
 		float p = seat.progress(player.level().getGameTime() + partialTicks);
-		boolean out = Downed.passedOut(player);
+		// (Andy, 2026-12-17) passed out or knocked out alike: limp, moving only as your keys twitch it (OutColdTwitch)
+		boolean out = !Downed.awake(player);
 		int broken = Wounds.brokenLimbs(player);
 		// the arms resting sat there at the end, the elbows eased out a little (not one that's broken, or holding it)
 		PoseBlend.Frame sat = new PoseBlend.Frame(new ModelPart[0]);
@@ -694,6 +695,9 @@ public final class WallSit {
 		f.mix(PoseBlend.HIP_PITCH, 0.0F, 0.0F, 0.0F, k);
 		f.set(PoseBlend.DROP, Mth.lerp(k, f.get(PoseBlend.DROP), 0.0F));
 		f.set(PoseBlend.FORWARD, Mth.lerp(k, f.get(PoseBlend.FORWARD), 0.0F));
+		if (sitting.out()) {
+			OutColdTwitchClient.shake(f, sitting.id());
+		}
 		return k;
 	}
 

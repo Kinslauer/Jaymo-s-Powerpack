@@ -215,6 +215,8 @@ public final class Wounds {
 		SelfRevive.register();
 		HealStruggle.register();
 		DownedEating.register();
+		// (Andy, 2026-12-17) out cold, the body moves only when a key is pressed
+		OutColdTwitch.register();
 		// (0.20.26) death by cause: final, or left for dead with an injury that fits (after the downed state, which it follows)
 		Mortality.register();
 		// (Andy, 2026-11-19) blacked out with captors, guards or spiders round: they open their eyes where they were taken

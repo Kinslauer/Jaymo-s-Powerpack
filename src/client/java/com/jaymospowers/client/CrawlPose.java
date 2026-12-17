@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * head lifts to look ahead on each pull. A broken arm or leg (Wounds, synced to all) is left to drag (it hangs limp,
  * {@code Dismembered}) and the good ones work harder, the body rocking more onto them. Downed, it's slower and uneven,
  * the breathing laboured; lying still they rest the head, now and then try to push up and sink back. Passed out, they
- * lie limp, the head turned to one side. Falling down they hit the ground with a jolt. It all eases in and out
+ * lie limp, the head turned to one side; (Andy, 2026-12-17) knocked out too, and out cold the body moves only when a key
+ * is pressed ({@code OutColdTwitch}). Falling down they hit the ground with a jolt. It all eases in and out
  * ({@link PoseBlend}).
  * <p>
  * (0.15.86) Andy (2026-10-22): "legs and torso should go limp when downed ... animate arms dragging you". Downed, the legs
@@ -165,7 +166,7 @@ public final class CrawlPose {
 
 	/**
 	 * {@code roll}: progress through a roll (signed by direction), or null; {@code stride}/{@code speed}: the crawl's walk
-	 * cycle; {@code downed}: ticks since they went down, or -1; {@code out}: passed out; {@code broken}: the broken limbs
+	 * cycle; {@code downed}: ticks since they went down, or -1; {@code out}: out cold (passed out or knocked out); {@code broken}: the broken limbs
 	 * ({@link Dismember} bits); {@code age}: ticks, for the breathing; {@code id}: the player's entity id; {@code sneak}:
 	 * (0.15.86) downed and holding Sneak to give up; {@code back}: (0.18.85) 0 to 1, turned over onto the back; {@code fwd}:
 	 * (0.19.30) 1 moving the way they face (head first on the belly, feet first on the back), -1 the other way; {@code vigour}:
@@ -302,7 +303,7 @@ public final class CrawlPose {
 		// (0.19.30) which way they're going along the body: the way they face, or backing up
 		float yaw = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
 		double along = -Mth.sin(yaw) * (player.getX() - player.xo) + Mth.cos(yaw) * (player.getZ() - player.zo);
-		state.setData(KEY, new State(roll, state.walkAnimationPos, state.walkAnimationSpeed, since, downed && Downed.passedOut(player),
+		state.setData(KEY, new State(roll, state.walkAnimationPos, state.walkAnimationSpeed, since, downed && !Downed.awake(player),
 			Wounds.brokenLimbs(player), player.tickCount + partialTicks, player.getId(), downed && player.isShiftKeyDown(), rise,
 			turned(player, time + partialTicks), along < -1.0E-4 ? -1.0F : 1.0F, vigour(player, since),
 			downed ? player.getAttachedOrElse(DownedStruggle.HOLDING, 0) : 0, rise >= 0.0F && GETUP != null ? groundRise(rise) : null));
@@ -626,13 +627,15 @@ public final class CrawlPose {
 			return;
 		}
 		if (crawl.out()) {
-			// passed out: limp, the arms slack by the body, the head turned to one side on the ground
+			// out cold: limp, the arms slack by the body, the head turned to one side on the ground
 			f.set(PoseBlend.RIGHT_ARM, OUT_ARM_X, 0.0F, OUT_ARM_OUT);
 			f.set(PoseBlend.LEFT_ARM, OUT_ARM_X + 0.1F, 0.0F, -OUT_ARM_OUT * 0.6F);
 			f.set(PoseBlend.RIGHT_LEG, 0.05F, 0.0F, 0.12F);
 			f.set(PoseBlend.LEFT_LEG, 0.02F, 0.0F, -0.08F);
 			f.set(PoseBlend.HEAD, HEAD_DOWN_REST, OUT_HEAD_TURN, 0.0F);
 			f.set(PoseBlend.BODY + 1, 0.0F);
+			// (Andy, 2026-12-17) moving only as your keys twitch it (OutColdTwitch)
+			com.jaymospowers.client.wounds.OutColdTwitchClient.shake(f, crawl.id());
 			lay(track, h, state, f, 0.6F);
 			return;
 		}
