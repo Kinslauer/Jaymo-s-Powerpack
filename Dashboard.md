@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 00:29). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3566 Two-headed zombies (Powers, 2026-12-17)
+- [ ] #3565 attack tells - no white/gold stars or line dots, mob attack sounds instead of the bell (Powers, Kitchen, 2026-12-17)
 - [ ] #3564 Shoulder twins on zombies are always babies (Powers, Kingdoms, 2026-12-17)
+- [ ] #3563 "Who are you?" typed on black on a first join and a first rebirth (Kingdoms, 2026-12-17)
 - [ ] #3562 life story - steady heads on big figures, a silent world while you make your character (Kingdoms, 2026-12-16)
 - [ ] #3561 Screen motion - windows that move on slide and flash (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3560 Orc camps, goblin villages, barbarian camps and pirate coves in world gen (Kingdoms, 2026-12-16)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3448 The Void Blossom: a giant thorned flower in a lush cavern at the bottom of the world (Kingdoms, 2026-12-16)
 - [ ] #3447 demon master's trial chambers (dug under his hall) (Kingdoms, 2026-12-16)
 - [ ] #3446 Eternal Starlight, part 5: stone, ice and ores, and the permafrost (Kingdoms, 2026-12-16)
-- [ ] #3491 the rest of the first talk wave: lost things, town trouble, festivals, wants, news; old talks go on (Kingdoms, 2026-12-15)
-- [ ] #3490 folk faint from their own causes; what got them down becomes a quest (Kingdoms, 2026-12-15)
-- [ ] #3489 held long and hanging guard (Vanilla+) (Kitchen, 2026-12-15)
-- …and 1470 older ones.
+- …and 1493 older ones.
 
 ## Health
 
