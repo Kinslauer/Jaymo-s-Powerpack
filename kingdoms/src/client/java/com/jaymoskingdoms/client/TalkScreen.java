@@ -37,6 +37,9 @@ import net.minecraft.network.chat.Component;
  * <p>Andy (2026-12-09, pick s1): the answers leave the column and go on a wheel as the talk's do ({@link TreeWheel}): they
  * are Reply's ring (the only tree here, so it opens straight into it), with Leave in the middle; past {@link #PER_RING}
  * the last spoke is More... and right click or Backspace comes back. Pointing at one shows the line you'd say for it.
+ *
+ * <p>Andy (2026-12-17, pick l2): the wheel is a numbered list low in the middle ({@link TalkList}), Leave its last row, a
+ * number key picking a row as a click does; their words (without MCA, this screen's own box) at the top.
  */
 final class TalkScreen extends Screen {
 	private static final boolean MCA = FabricLoader.getInstance().isModLoaded("mca");
@@ -54,10 +57,10 @@ final class TalkScreen extends Screen {
 	private final java.util.ArrayDeque<Component> rest = new java.util.ArrayDeque<>();
 	/** The type box, shown once their line is out and read. */
 	private final List<AbstractWidget> column = new ArrayList<>();
-	/** Most spokes on the wheel at once; where the shown ones start; the spoke pointed at; when the ring came up and a pick was made (ms). */
-	static final int PER_RING = 8, RADIUS = 40, MORE = -3;
+	/** Most rows in the list at once (Leave's number key is then 0); where the shown ones start; the row pointed at; when the list came up and a pick was made (ms). */
+	static final int PER_RING = 9, MORE = -3;
 	private int from;
-	private int pointed = TreeWheel.NONE;
+	private int pointed = TreeWheel.NONE, keyed = TreeWheel.NONE;
 	private List<Integer> spokes = List.of();
 	private long openedAt = net.minecraft.util.Util.getMillis(), pickedAt;
 	/** The next talk from this entity takes typing ({@link AskTopics.Typable}). */
@@ -199,15 +202,21 @@ final class TalkScreen extends Screen {
 		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
 			return false;
 		}
-		if (this.pointed == TreeWheel.HUB) {
+		return choose(this.pointed);
+	}
+
+	/** Picks row {@code row} of the list (or Leave, {@link TreeWheel#HUB}), by click or number key. */
+	private boolean choose(int row) {
+		if (row == TreeWheel.HUB) {
 			// (Leave, in the middle: the talk ends, unanswered)
 			onClose();
 			return true;
 		}
-		if (this.pointed < 0 || this.pointed >= this.spokes.size()) {
+		if (row < 0 || row >= this.spokes.size()) {
 			return false;
 		}
-		int spoke = this.spokes.get(this.pointed);
+		this.keyed = row;
+		int spoke = this.spokes.get(row);
 		if (spoke == MORE) {
 			this.from += PER_RING - 1;
 			if (this.from >= this.ask.options().size()) {
@@ -249,6 +258,12 @@ final class TalkScreen extends Screen {
 		}
 		if (!typing && event.key() == InputConstants.KEY_BACKSPACE && back()) {
 			return true;
+		}
+		if (!typing && answersUp()) {
+			int row = TalkList.key(event.key(), this.spokes.size(), true);
+			if (row != TreeWheel.NONE) {
+				return choose(row);
+			}
 		}
 		if (typing && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
 			String text = this.box.getValue().strip();
@@ -310,39 +325,36 @@ final class TalkScreen extends Screen {
 		for (AbstractWidget w : this.column) {
 			w.visible = up;
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
 		this.pointed = TreeWheel.NONE;
 		if (up) {
-			wheel(graphics, mouseX, mouseY);
+			list(graphics, mouseX, mouseY);
+			if (this.box != null) {
+				// (the type box over the list, in the middle)
+				this.box.setPosition((this.width - this.box.getWidth()) / 2, TalkList.top() - TalkList.GAP - IllagerTalkScreen.BUTTON_H);
+			}
 		}
+		super.extractRenderState(graphics, mouseX, mouseY, a);
 		if (!MCA) {
-			this.line.draw(graphics, this.font, this.title, IllagerTalkScreen.NAME_COLOR, a, IllagerTalkScreen.BOX_MARGIN,
-				this.height - IllagerTalkScreen.BOX_FOOT);
+			this.line.drawTop(graphics, this.font, this.title, IllagerTalkScreen.NAME_COLOR, a, this.width / 2, IllagerTalkScreen.BOX_MARGIN);
 		}
 	}
 
 	/**
-	 * The answers on Reply's ring, Leave in the middle. (Andy 2026-12-11) Nothing under it for the one pointed at: your words
-	 * show only when you say them.
+	 * The answers as a numbered list, Leave its last row. (Andy 2026-12-11) Nothing for the one pointed at: your words show
+	 * only when you say them.
 	 */
-	private void wheel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	private void list(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		List<Integer> now = shown();
 		if (!now.equals(this.spokes)) {
 			this.spokes = now;
 			this.openedAt = net.minecraft.util.Util.getMillis();
 		}
-		String[] labels = new String[now.size()];
-		boolean[] dim = new boolean[now.size()];
-		for (int i = 0; i < labels.length; i++) {
-			labels[i] = Ui.cut(this.font, labelOf(now.get(i)).getString(), TreeWheel.LABEL_MAX);
-			dim[i] = now.get(i) != MORE && !this.ask.enabled().get(now.get(i));
+		List<TalkList.Entry> entries = new ArrayList<>();
+		for (int spoke : now) {
+			entries.add(new TalkList.Entry(labelOf(spoke).getString(), 0, spoke == MORE, spoke != MORE && !this.ask.enabled().get(spoke)));
 		}
-		int cx = this.width - IllagerTalkScreen.RIGHT_GAP - TreeWheel.rightRoom(this.font, labels) - 2 - RADIUS;
-		int cy = Math.max(RADIUS + TreeWheel.LABEL_HIGH + 12, this.height * 2 / 5);
-		int[][] boxes = TreeWheel.boxes(this.font, cx, cy, RADIUS, labels);
-		this.pointed = TreeWheel.armAt(mouseX, mouseY, cx, cy, RADIUS, boxes, true);
 		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
-		TreeWheel.arms(graphics, this.font, cx, cy, RADIUS, labels, boxes, dim, TreeWheel.REPLY, Component.translatable("gui.jaymoskingdoms.talk.leave"),
-			this.pointed, this.openedAt, pressed, this.pickedAt, 0.0F, null);
+		this.pointed = TalkList.draw(graphics, this.font, this.width, this.height, entries, Component.translatable("gui.jaymoskingdoms.talk.leave"),
+			TreeWheel.PLAIN, null, mouseX, mouseY, pressed ? this.keyed : -1, this.openedAt, pressed);
 	}
 }

@@ -16,9 +16,14 @@ import net.minecraft.network.chat.Component;
  * ({@link TreeWheel}): their questions are Reply's ring, each opening to its answers (what you'd tell them now is lit, and
  * shows under the wheel), with Done last and Leave it in the middle; in a question's ring Back is in the middle, and right
  * click or Backspace goes back too.
+ *
+ * <p>Andy (2026-12-17, picks b3 and l2): the talk camera runs while you sit with them ({@link DialogueCinematic}), and
+ * the wheel is a numbered list low in the middle ({@link TalkList}): Done its last question, Leave it (or Back) its last
+ * row, a number key picking a row as a click does. Who they are sits under the top bar; what you'd tell them now, over the
+ * list.
  */
 final class TableTalkScreen extends Screen {
-	private static final int W = 270, ROW = 22;
+	private static final int W = 270;
 	private static final String[] LEANINGS = {"biggest", "shooters", "weak", "guard", "medic", "first", "spoils", "backup", "scout"};
 
 	private final TableTalk.OpenTable ask;
@@ -33,10 +38,10 @@ final class TableTalkScreen extends Screen {
 	private int errand;
 	private int purse = 1;
 	private static final int[] PURSES = {1, 3, 5, 10};
-	/** The questions, by the wheel's spokes; Done; and the question open (-1: their questions). */
-	private static final int SECOND = 0, CHATTER = 1, STYLE = 2, MEN = 3, LEND = 4, ERRAND = 5, PURSE = 6, DONE = 99, RADIUS = 44;
+	/** The questions, by the list's rows; Done; and the question open (-1: their questions). */
+	private static final int SECOND = 0, CHATTER = 1, STYLE = 2, MEN = 3, LEND = 4, ERRAND = 5, PURSE = 6, DONE = 99;
 	private int open = -1;
-	private int pointed = TreeWheel.NONE;
+	private int pointed = TreeWheel.NONE, keyed = TreeWheel.NONE;
 	private List<Integer> spokes = List.of();
 	private long openedAt = net.minecraft.util.Util.getMillis(), pickedAt;
 
@@ -60,17 +65,17 @@ final class TableTalkScreen extends Screen {
 		this.lend = Math.max(0, ask.lend());
 	}
 
+	/** Who you're sitting with (the talk camera frames them). */
+	int entityId() {
+		return this.ask.entityId();
+	}
+
 	private boolean lends() {
 		return this.ask.lend() >= 0;
 	}
 
 	private boolean errands() {
 		return lends() && !this.ask.errand().getString().isEmpty();
-	}
-
-	/** The rows below the first three: his men's leaning, how they're lent, an errand. */
-	private int rows() {
-		return 3 + (this.ask.captain() ? 1 : 0) + (lends() ? 1 : 0) + (errands() ? 2 : 0);
 	}
 
 	static void register() {
@@ -87,16 +92,8 @@ final class TableTalkScreen extends Screen {
 		this.minecraft.gui.setScreen(null);
 	}
 
-	private int height() {
-		return 64 + ROW * rows() + 28;
-	}
-
 	private int left() {
 		return (this.width - W) / 2;
-	}
-
-	private int top() {
-		return (this.height - height()) / 2;
 	}
 
 	private static Component leaning(String key) {
@@ -253,17 +250,25 @@ final class TableTalkScreen extends Screen {
 		if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			return false;
 		}
-		this.pickedAt = net.minecraft.util.Util.getMillis();
-		if (this.pointed == TreeWheel.HUB) {
+		return choose(this.pointed);
+	}
+
+	/** Picks row {@code row} of the list (or the last row's Leave it or Back, {@link TreeWheel#HUB}), by click or number key. */
+	private boolean choose(int row) {
+		if (row == TreeWheel.HUB) {
+			this.pickedAt = net.minecraft.util.Util.getMillis();
+			this.keyed = row;
 			if (!back()) {
 				onClose();
 			}
 			return true;
 		}
-		if (this.pointed < 0 || this.pointed >= this.spokes.size()) {
+		if (row < 0 || row >= this.spokes.size()) {
 			return false;
 		}
-		int spoke = this.spokes.get(this.pointed);
+		this.pickedAt = net.minecraft.util.Util.getMillis();
+		this.keyed = row;
+		int spoke = this.spokes.get(row);
 		if (this.open < 0) {
 			if (spoke == DONE) {
 				done();
@@ -283,6 +288,10 @@ final class TableTalkScreen extends Screen {
 		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE && back()) {
 			return true;
 		}
+		int row = TalkList.key(event.key(), this.spokes.size(), true);
+		if (row != TreeWheel.NONE) {
+			return choose(row);
+		}
 		return super.keyPressed(event);
 	}
 
@@ -295,9 +304,14 @@ final class TableTalkScreen extends Screen {
 	}
 
 	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		// (none, as a talk's: the camera on the two of you stays in view)
+	}
+
+	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		// who they are and how close you are, above the wheel
-		int x = left(), y = 8, h = 46;
+		// who they are and how close you are, under the top bar
+		int x = left(), y = Math.round(this.height * DialogueCinematic.BAR_SHARE) + 6, h = 46;
 		Ui.panel(graphics, x, y, W, h, Ui.GOLD);
 		Ui.line(graphics, this.font, this.title, x + 9, y + 8, W - 18, Ui.GOLD);
 		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.main", leaning(this.ask.main())), x + 10, y + 20, W - 20, Ui.DIM);
@@ -306,39 +320,35 @@ final class TableTalkScreen extends Screen {
 			? "gui.jaymoskingdoms.table.bond.warm" : "gui.jaymoskingdoms.table.bond.new"), x + 10, y + 32, 120, Ui.TEXT);
 		Ui.bar(graphics, x + 130, y + 34, W - 140, 4, bond / 100.0F, Ui.GOOD);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
-		// the wheel: their questions (Reply's ring), or one question's answers
+		// the list: their questions (Reply's), or one question's answers
 		List<Integer> now = ring();
 		if (!now.equals(this.spokes) || this.open != this.lastOpen) {
 			this.spokes = now;
 			this.lastOpen = this.open;
 			this.openedAt = net.minecraft.util.Util.getMillis();
 		}
-		String[] labels = new String[now.size()];
-		for (int i = 0; i < labels.length; i++) {
-			int spoke = now.get(i);
+		List<TalkList.Entry> entries = new ArrayList<>();
+		for (int spoke : now) {
 			Component label = this.open >= 0 ? answer(this.open, spoke) : spoke == DONE ? Component.translatable("gui.jaymoskingdoms.table.done") : question(spoke);
-			labels[i] = Ui.cut(this.font, label.getString(), TreeWheel.LABEL_MAX + 40);
+			entries.add(new TalkList.Entry(label.getString(), this.open < 0 && spoke != DONE ? TreeWheel.REPLY : 0, this.open < 0 && spoke != DONE, false));
 		}
-		int cx = this.width / 2, cy = Math.max(y + h + RADIUS + TreeWheel.LABEL_HIGH + 8, this.height / 2 + 10);
-		int[][] boxes = TreeWheel.boxes(this.font, cx, cy, RADIUS, labels);
-		this.pointed = TreeWheel.armAt(mouseX, mouseY, cx, cy, RADIUS, boxes, true);
-		int lit = this.pointed;
-		if (lit == TreeWheel.NONE && this.open >= 0) {
+		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
+		int lit = pressed ? this.keyed : -1;
+		if (lit == -1 && this.open >= 0) {
 			// (what you'd tell them now, lit while nothing else is pointed at)
 			lit = now.indexOf(now(this.open));
 		}
-		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
 		Component hub = Component.translatable(this.open >= 0 ? "gui.jaymoskingdoms.talk.back" : "gui.jaymoskingdoms.table.leave");
-		TreeWheel.arms(graphics, this.font, cx, cy, RADIUS, labels, boxes, TreeWheel.REPLY, hub, lit, this.openedAt, pressed && this.pointed >= 0,
-			this.pickedAt, 0.0F, null);
-		// a question pointed at: what you'd tell them now, under the wheel
+		this.pointed = TalkList.draw(graphics, this.font, this.width, this.height, entries, hub, TreeWheel.PLAIN, null, mouseX, mouseY, lit,
+			this.openedAt, pressed);
+		// a question pointed at: what you'd tell them now, over the list
 		if (this.open < 0 && this.pointed >= 0 && this.pointed < now.size() && now.get(this.pointed) != DONE) {
 			int q = now.get(this.pointed);
 			Component line = answer(q, now(q));
 			int w = Math.min(W, this.font.width(line) + 16);
-			int top = cy + RADIUS + TreeWheel.LABEL_HIGH * 2 + 6;
-			Ui.panel(graphics, cx - w / 2, top, w, 16, TreeWheel.REPLY);
-			Ui.line(graphics, this.font, line, cx - w / 2 + 8, top + 4, w - 16, Ui.TEXT);
+			int top = TalkList.top() - 16 - TalkList.GAP;
+			Ui.panel(graphics, this.width / 2 - w / 2, top, w, 16, TreeWheel.REPLY);
+			Ui.line(graphics, this.font, line, this.width / 2 - w / 2 + 8, top + 4, w - 16, Ui.TEXT);
 		}
 	}
 

@@ -892,6 +892,11 @@ public final class TalkFirst {
 		return !spoke.startsWith(TREE) && !spoke.equals(LOCAL + QUESTS);
 	}
 
+	/** Whether picking {@code spoke} opens more options (a tree, Quests, a topic, More...) rather than doing or saying something. */
+	public static boolean opens(String spoke) {
+		return spoke.startsWith(TREE) || spoke.startsWith(TOPIC) || spoke.equals(MORE) || spoke.equals(LOCAL + QUESTS);
+	}
+
 	/** The answer's place in their question, for an {@link #ANSWER} spoke. */
 	static int answerIndex(String spoke) {
 		try {
