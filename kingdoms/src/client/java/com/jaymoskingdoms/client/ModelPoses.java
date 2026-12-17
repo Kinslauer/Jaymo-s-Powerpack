@@ -37,6 +37,7 @@ public final class ModelPoses {
 		CaptivePose.apply(model, state);
 		PastimePose.apply(model, state);
 		FeignPose.apply(model, state);
+		WaryPose.apply(model, state);
 		CuddlePose.apply(model, state);
 		com.jaymoskingdoms.client.spirits.KneePose.apply(model, state);
 		// Andy (2026-11-13): "the villager's costume was clipping outside its body". A villager's Better Combat swing is added

@@ -127,6 +127,8 @@ public final class Senses {
 	 * eating". A mob busy with something else ({@link #distracted}) sees and hears this share as far.
 	 */
 	static final double DISTRACTED = 0.5;
+	/** How much a task narrows the view cone ({@link #tunnel}): the least and most, by task, and each one's own spread either way. */
+	static final double TUNNEL_MIN = 0.3, TUNNEL_MAX = 0.7, TUNNEL_WORK = 0.35, TUNNEL_BUSY = 0.5, TUNNEL_FIGHT = 0.65, TUNNEL_OWN = 0.05;
 	/** Creatures of the night and the dark, that see in it: {@code jaymoskingdoms:darkvision}. */
 	static final TagKey<EntityType<?>> DARKVISION = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("darkvision"));
 	/** The least a mob's sight may be cut to. */
@@ -150,7 +152,7 @@ public final class Senses {
 	static final double REACH_CLOSE = 3.5, REACH_VERTICAL = 2.5, REACH_HEADWAY = 1.0;
 	/** Searching: the most ticks to walk to the last-seen spot, ticks spent looking around once there (5 s), and the radius of the looking (blocks). */
 	static final int WALK_TICKS = 200, LOOK_TICKS = 100;
-	static final double LOOK_RADIUS = 5.0, SEARCH_SPEED = 1.0;
+	static final double LOOK_RADIUS = 5.0, SEARCH_SPEED = 1.0, WARY_SPEED = 0.7;
 	/** How near (blocks) is arrived. */
 	static final double ARRIVED = 2.0;
 	/** (0.7.155) Lures ({@link #lure}): how loud losing a target counts as, and the ticks a far lure allows per block of the walk. */
@@ -418,8 +420,52 @@ public final class Senses {
 			// (the dragon flies along its yaw's back: its head is where a mob's back would be)
 			view = view.multiply(-1.0, 1.0, -1.0);
 		}
-		return view.dot(to.scale(1.0 / len)) >= (looker instanceof Mob mob && boss(mob) ? BOSS_VIEW_COS
-			: looker instanceof Mob man && humanoid(man) ? HUMANOID_VIEW_COS : VIEW_COS);
+		double cos = looker instanceof Mob mob && boss(mob) ? BOSS_VIEW_COS : looker instanceof Mob man && humanoid(man) ? HUMANOID_VIEW_COS : VIEW_COS;
+		if (looker instanceof Mob busy && !boss(busy)) {
+			// (Andy's note on pick t1) its mind on a task, it sees down a narrower cone
+			double narrow = tunnel(busy, player);
+			if (narrow > 0.0) {
+				cos = Math.cos(Math.acos(Mth.clamp(cos, -1.0, 1.0)) * (1.0 - narrow));
+			}
+		}
+		return view.dot(to.scale(1.0 / len)) >= cos;
+	}
+
+	/**
+	 * Andy (2026-12-17, his note on the stealth picks' t1): "npc vision cone should narrow anywhere from 30 to 70% when they have
+	 * a task or goal, to simulate them tunnelvisioning". How much {@code mob}'s view cone is narrowed (0 none; else
+	 * {@link #TUNNEL_MIN} to {@link #TUNNEL_MAX} of its width) while it has its mind on something other than {@code other}: the
+	 * more it holds them, the narrower. Fighting someone else {@link #TUNNEL_FIGHT}; eating, looting, robbing or carrying off the
+	 * dead {@link #TUNNEL_BUSY}; at their work or about an errand {@link #TUNNEL_WORK}. Each a little their own ({@link #TUNNEL_OWN},
+	 * by who they are). A guard on watch has no other task: watching is his.
+	 */
+	static double tunnel(Mob mob, LivingEntity other) {
+		double base;
+		LivingEntity target = foeOf(mob);
+		if (target != null && target != other && target.isAlive()) {
+			base = TUNNEL_FIGHT;
+		} else if (CampSuppers.eating(mob) || mob instanceof net.minecraft.world.entity.npc.villager.Villager v && Meals.eating(v)
+			|| Scavengers.busy(mob) || Looters.busy(mob) || Bearers.busy(mob) || Undertakers.busy(mob)) {
+			base = TUNNEL_BUSY;
+		} else if (working(mob)) {
+			base = TUNNEL_WORK;
+		} else {
+			return 0.0;
+		}
+		double own = (Math.floorMod(mob.getUUID().getLeastSignificantBits() >>> 7, 21) - 10) / 10.0 * TUNNEL_OWN;
+		return Mth.clamp(base + own, TUNNEL_MIN, TUNNEL_MAX);
+	}
+
+	/** At their work, or about one of their day's errands ({@link Routines}): never a guard on watch ({@link Footsteps#guard}). */
+	static boolean working(Mob mob) {
+		if (Footsteps.guard(mob) || mob.isSleeping()) {
+			return false;
+		}
+		if (mob instanceof Folk folk) {
+			return !folk.combatant();
+		}
+		return mob instanceof net.minecraft.world.entity.npc.villager.Villager v && !v.isBaby()
+			&& (Routines.busy(v) || v.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.WORK));
 	}
 
 	/** (2026-11-19) {@code player} is more than {@link #UP_LIMIT} degrees above where {@code looker} looks (straight up is 90). */
@@ -569,6 +615,8 @@ public final class Senses {
 		f *= com.jaymoskingdoms.disasters.Snowfall.sight(level, player.getEyePosition());
 		// Into the Dark: just after a stealth kill (StealthKills)
 		f *= StealthKills.sight(player);
+		// (Andy's stealth picks d1, d2) the world tier sharpens their eyes
+		f *= StealthTiers.sharp(player);
 		f = Math.max(boss(looker) ? BOSS_SIGHT_MIN : MIN_FACTOR, f);
 		// (class trees) a Stalker Ranger, crouched and still in grass or leaves, isn't seen past six blocks
 		f = RogueExtras.stalked(player, looker, !MOVING.getOrDefault(player.getUUID(), true), f);
@@ -703,7 +751,7 @@ public final class Senses {
 			if (this.track.lookLeft < 0) {
 				boolean near = this.track.spot == null || this.mob.position().distanceToSqr(this.track.spot) < ARRIVED * ARRIVED;
 				if (--this.track.walkLeft <= 0 || near || this.track.started && this.mob.getNavigation().isDone() && this.mob.tickCount % 10 == 0) {
-					this.track.lookLeft = LOOK_TICKS;
+					this.track.lookLeft = lookTicks(this.mob, this.track);
 				}
 			} else if (--this.track.lookLeft <= 0) {
 				this.track.searching = false;
@@ -805,6 +853,11 @@ public final class Senses {
 	}
 
 	/** {@code mob}'s memory of the hunt, if it keeps one. */
+	/** Every mob's track (read only: {@link Wariness} looks them over). */
+	static Map<Mob, Track> tracks() {
+		return java.util.Collections.unmodifiableMap(TRACKS);
+	}
+
 	static @Nullable Track track(Mob mob) {
 		return TRACKS.get(mob);
 	}
@@ -908,6 +961,20 @@ public final class Senses {
 		track.reachMark = null;
 	}
 
+	/** How long (ticks) {@code mob} looks about once there: {@link #LOOK_TICKS}, longer the higher the world tier of whom it seeks ({@link StealthTiers}). */
+	static int lookTicks(Mob mob, Track track) {
+		ServerPlayer who = track.who == null || mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(track.who);
+		return (int) Math.round(LOOK_TICKS * StealthTiers.sharp(who));
+	}
+
+	/**
+	 * How fast {@code mob} walks to look: a person (Andy's stealth pick u3, {@link GuardWatch#person}) goes slowly and warily,
+	 * weapon half up ({@link Wariness}), at {@link #WARY_SPEED}; a monster at {@link #SEARCH_SPEED}.
+	 */
+	static double searchSpeed(Mob mob) {
+		return GuardWatch.person(mob) ? WARY_SPEED : SEARCH_SPEED;
+	}
+
 	/** Walks to where the target was last seen, then looks about. */
 	static final class SearchGoal extends Goal {
 		private final Mob mob;
@@ -936,7 +1003,7 @@ public final class Senses {
 			this.track.started = true;
 			Vec3 s = this.track.returning ? this.track.home : this.track.spot;
 			if ((this.track.returning || this.track.lookLeft < 0) && s != null) {
-				this.mob.getNavigation().moveTo(s.x, s.y, s.z, this.track.returning ? RETURN_SPEED : SEARCH_SPEED);
+				this.mob.getNavigation().moveTo(s.x, s.y, s.z, this.track.returning ? RETURN_SPEED : searchSpeed(this.mob));
 			}
 		}
 
@@ -960,7 +1027,7 @@ public final class Senses {
 			}
 			if (this.track.lookLeft < 0) {
 				if (this.mob.tickCount % 20 == 0 && this.mob.getNavigation().isDone()) {
-					this.mob.getNavigation().moveTo(s.x, s.y, s.z, SEARCH_SPEED);
+					this.mob.getNavigation().moveTo(s.x, s.y, s.z, searchSpeed(this.mob));
 				}
 				this.mob.getLookControl().setLookAt(s.x, s.y + 1.0, s.z);
 				return;
@@ -1121,9 +1188,10 @@ public final class Senses {
 		t.seen = spot;
 		t.spot = spot;
 		t.lure = loudness;
-		t.walkLeft = Math.max(WALK_TICKS, (int) (mob.position().distanceTo(spot) * LURE_TICKS_PER_BLOCK));
+		double speed = searchSpeed(mob);
+		t.walkLeft = (int) (Math.max(WALK_TICKS, (int) (mob.position().distanceTo(spot) * LURE_TICKS_PER_BLOCK)) * SEARCH_SPEED / speed);
 		t.lookLeft = -1;
-		mob.getNavigation().moveTo(spot.x, spot.y, spot.z, SEARCH_SPEED);
+		mob.getNavigation().moveTo(spot.x, spot.y, spot.z, speed);
 		return true;
 	}
 
@@ -1154,41 +1222,44 @@ public final class Senses {
 		// (0.7.136) how near the nearest monster in sight is, sneaking past it: 0 none, 1 near, 2 close
 		int past = 0;
 		boolean sneaking = player.isCrouching() && MOVING.getOrDefault(player.getUUID(), false);
+		// (Andy's stealth picks u1, u4) each one noticing them, and the first that has spotted them
+		java.util.List<Noticers.Notice> notices = new java.util.ArrayList<>();
+		Mob spotter = null;
 		if (!touched(player) && player.isAlive() && player.level() instanceof ServerLevel level) {
 			boolean feels = feelsStalkers(player);
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(GAUGE_RANGE),
 				m -> m.isAlive() && (sensing(m) || com.jaymoskingdoms.wild.WolfStalkers.after(m, player) || GuardWatch.watching(m)))) {
+				int ms = IDLE, mf = 0;
 				if (mob.getTarget() == player) {
-					state = SPOTTED;
-					break;
-				}
-				if (com.jaymoskingdoms.wild.WolfStalkers.stalking(mob, player)) {
+					ms = SPOTTED;
+					if (spotter == null) {
+						spotter = mob;
+					}
+				} else if (com.jaymoskingdoms.wild.WolfStalkers.stalking(mob, player)) {
 					// a stalking beast keeps its interest to itself, unless the one it hunts can feel it: the eye fills as it creeps in
-					if (feels && state <= NOTICING) {
-						state = NOTICING;
-						fill = Math.max(fill, Math.max(1, (int) Math.round(com.jaymoskingdoms.wild.WolfStalkers.closeness(mob, player, GAUGE_RANGE) * FILL_STEPS)));
+					if (feels) {
+						ms = NOTICING;
+						mf = Math.max(1, (int) Math.round(com.jaymoskingdoms.wild.WolfStalkers.closeness(mob, player, GAUGE_RANGE) * FILL_STEPS));
 					}
 				} else if (searchingFor(mob, player)) {
-					state = Math.max(state, SEARCHING);
-				} else if (state <= NOTICING && heeding(mob, player)) {
+					ms = SEARCHING;
+				} else if (heeding(mob, player)) {
 					// (stopped to listen for you: the eye half fills)
-					state = NOTICING;
-					fill = Math.max(fill, FILL_STEPS / 2);
+					ms = NOTICING;
+					mf = FILL_STEPS / 2;
 				} else {
-					// (ThinkFirst) it has picked you out and is making up its mind: the eye fills over that second; (GuardWatch) a
+					// (ThinkFirst) it has picked you out and is making up its mind: the eye fills over that time; (GuardWatch) a
 					// guard's suspicion of you fills it the same way
-					double thinking = Math.max(ThinkFirst.share(mob, player), GuardWatch.of(mob, player.getUUID()));
-					if (thinking > 0.0 && state <= NOTICING) {
-						state = NOTICING;
-						fill = Math.max(fill, Math.max(1, (int) Math.round(thinking * FILL_STEPS)));
+					double thinking = Math.max(ThinkFirst.filling(mob, player), GuardWatch.of(mob, player.getUUID()));
+					if (thinking > 0.0) {
+						ms = NOTICING;
+						mf = Math.max(1, (int) Math.round(thinking * FILL_STEPS));
 					}
 					if (mob instanceof Enemy) {
-						if (state <= NOTICING) {
-							int f = noticing(level, mob, player);
-							if (f > 0) {
-								state = NOTICING;
-								fill = Math.max(fill, f);
-							}
+						int f = noticing(level, mob, player);
+						if (f > 0) {
+							ms = NOTICING;
+							mf = Math.max(mf, f);
 						}
 						if (sneaking && past < 2 && mob.getTarget() == null) {
 							double d = mob.distanceTo(player);
@@ -1198,7 +1269,24 @@ public final class Senses {
 						}
 					}
 				}
+				if (ms == IDLE) {
+					continue;
+				}
+				notices.add(new Noticers.Notice(mob, ms, mf));
+				if (ms == SPOTTED) {
+					state = SPOTTED;
+				} else if (ms == SEARCHING) {
+					state = Math.max(state, SEARCHING);
+				} else if (state <= NOTICING) {
+					state = NOTICING;
+					fill = Math.max(fill, mf);
+				}
 			}
+		}
+		Noticers.send(player, notices);
+		Integer before = SENT.get(player.getUUID());
+		if (state == SPOTTED && spotter != null && (before == null || before >> 4 != SPOTTED)) {
+			Noticers.spotted(player, spotter);
 		}
 		sneakPast(player, past, state == SPOTTED || state == SEARCHING);
 		if (state != NOTICING) {

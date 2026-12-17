@@ -2,7 +2,10 @@ package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Noticers;
 import com.jaymoskingdoms.Senses;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -44,7 +47,15 @@ public final class SensesClient {
 	static final int NOISE_FULL = 44, NOISE_AMBER = 10, NOISE_RED = 24;
 	static final int NOISE_PALE_RGB = 0xD8D8D8, NOISE_AMBER_RGB = 0xE0A030, NOISE_RED_RGB = 0xD04030, LIGHT_RGB = 0xF2D27A, BAR_BACK = 0x80000000;
 	private static final Identifier METER = JaymosKingdoms.id("textures/gui/stealth_meter.png");
-	private static final int METER_FRAMES = 6, SOUND = 0, SUN = 1, BLOOD = 2, MOUTH = 3;
+	private static final int METER_FRAMES = 8, SOUND = 0, SUN = 1, BLOOD = 2, MOUTH = 3, ABOVE = 6, KNOWN = 7;
+	/** (u4) How long (ticks) the part that gave you away flashes, and how fast it blinks (ticks a beat). */
+	static final int FLASH_TICKS = 40, BLINK = 5;
+	/** (u1) The noticers' ticks: the strip's half width under the eye (pixels; straight behind you is at its ends), a tick's size. */
+	static final int STRIP = 30, TICK = 3;
+	static final int TICK_WHITE = 0xF0F0F0, TICK_AMBER = 0xE0A030, TICK_RED = 0xD04030;
+	/** (u2) The rising tone: the least ticks between two, its pitch at empty and full, its volume. */
+	static final int TONE_GAP = 6;
+	static final float TONE_LOW = 0.7F, TONE_HIGH = 1.5F, TONE_VOLUME = 0.22F;
 	/** Zoom (camera FOV over the FOV setting) at which the eye and meter start to fade, and at which they're gone. */
 	static final float ZOOM_SHOWN = 0.97F, ZOOM_GONE = 0.8F;
 
@@ -55,6 +66,13 @@ public final class SensesClient {
 	private static int noise, light, voice;
 	private static boolean bleeding;
 	private static float meterAlpha, lastMeterAlpha;
+	/** (u1) Who's noticing you, as last sent ({@link Noticers.Seen}). */
+	private static int[] noticerIds = new int[0];
+	private static byte[] noticerStates = new byte[0], noticerFills = new byte[0];
+	/** (u4) What gave you away, and the ticks it still flashes. */
+	private static int flashCause = -1, flashLeft;
+	/** (u2) The gauge at the last tick, and ticks since the last rising tone. */
+	private static int lastState, lastFill, sinceTone = 99;
 
 	private SensesClient() {
 	}
@@ -71,7 +89,21 @@ public final class SensesClient {
 			bleeding = payload.bleeding();
 			voice = payload.voice();
 		}));
+		ClientPlayNetworking.registerGlobalReceiver(Noticers.Seen.TYPE, (payload, context) -> context.client().execute(() -> {
+			noticerIds = payload.ids();
+			noticerStates = payload.states();
+			noticerFills = payload.fills();
+		}));
+		ClientPlayNetworking.registerGlobalReceiver(Noticers.Spotted.TYPE, (payload, context) -> context.client().execute(() -> {
+			flashCause = payload.cause();
+			flashLeft = FLASH_TICKS;
+		}));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			noticerIds = new int[0];
+			noticerStates = noticerFills = new byte[0];
+			flashCause = -1;
+			flashLeft = 0;
+			lastState = lastFill = 0;
 			state = fill = suspicion = 0;
 			alpha = lastAlpha = 0.0F;
 			noise = light = voice = 0;
@@ -83,7 +115,11 @@ public final class SensesClient {
 			alpha = state > 0 || suspicion > 0 ? Math.min(1.0F, alpha + FADE) : Math.max(0.0F, alpha - FADE);
 			lastMeterAlpha = meterAlpha;
 			boolean shown = state > 0 || bleeding || voice > 0 || minecraft.player != null && minecraft.player.isShiftKeyDown();
-			meterAlpha = shown ? Math.min(1.0F, meterAlpha + FADE) : Math.max(0.0F, meterAlpha - FADE);
+			meterAlpha = shown || flashLeft > 0 ? Math.min(1.0F, meterAlpha + FADE) : Math.max(0.0F, meterAlpha - FADE);
+			if (flashLeft > 0) {
+				flashLeft--;
+			}
+			sounds(minecraft);
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosKingdoms.id("awareness"), SensesClient::hud);
 		// (ey-dev) an operator spectating an NPC sees its eyes
@@ -104,7 +140,8 @@ public final class SensesClient {
 			return;
 		}
 		// the top middle, under the boss bars and the experience meter; the meter's sides either side of the eye
-		int[] at = HudZones.place(HudZones.TOP, "jaymoskingdoms:awareness_eye", 10, SIZE + 2 * SIDE, SIZE);
+		// (the noticers' ticks and the why-seen marks go under the eye)
+		int[] at = HudZones.place(HudZones.TOP, "jaymoskingdoms:awareness_eye", 10, SIZE + 2 * SIDE, SIZE + 6 + ICON);
 		if (at == null) {
 			return;
 		}
@@ -114,6 +151,7 @@ public final class SensesClient {
 		if (a <= 0.01F) {
 			return;
 		}
+		ticks(graphics, minecraft, at[0] + SIDE + SIZE / 2, at[1] + SIZE + 2, a, partial);
 		int x = at[0] + SIDE, y = at[1];
 		int color = ARGB.white(a);
 		switch (state) {
@@ -130,6 +168,36 @@ public final class SensesClient {
 		}
 	}
 
+	/**
+	 * (Andy's stealth pick u2) A soft rising tone while anyone's filling (higher the fuller), a sharp sting when you're
+	 * spotted, a falling note when they give up on you. Note-block tones through the interface, so only you hear them.
+	 */
+	private static void sounds(Minecraft minecraft) {
+		if (minecraft.player == null || minecraft.player.isSpectator()) {
+			lastState = state;
+			lastFill = fill;
+			return;
+		}
+		sinceTone++;
+		var sounds = minecraft.getSoundManager();
+		int now = Math.max(fill, suspicion);
+		if (state == Senses.SPOTTED && lastState != Senses.SPOTTED) {
+			// the sting
+			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), 1.9F, 0.45F));
+			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 0.8F, 0.5F));
+		} else if (state == Senses.NOTICING && now > lastFill && sinceTone >= TONE_GAP) {
+			float pitch = TONE_LOW + (TONE_HIGH - TONE_LOW) * Math.min(1.0F, now / (float) Senses.FILL_STEPS);
+			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_FLUTE.value(), pitch, TONE_VOLUME));
+			sinceTone = 0;
+		} else if (state == Senses.IDLE && now == 0 && (lastState == Senses.NOTICING || lastState == Senses.SEARCHING)) {
+			// they've given up: a falling note
+			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.9F, TONE_VOLUME));
+			sounds.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_FLUTE.value(), 0.6F, TONE_VOLUME * 0.8F));
+		}
+		lastState = state;
+		lastFill = state == Senses.NOTICING ? now : 0;
+	}
+
 	/** 1 unzoomed, falling to 0 as the view zooms in from {@link #ZOOM_SHOWN} to {@link #ZOOM_GONE}. */
 	private static float zoomClear(Minecraft minecraft) {
 		float fov = minecraft.gameRenderer.mainCamera().getFov();
@@ -140,9 +208,57 @@ public final class SensesClient {
 		return Mth.clamp((fov / base - ZOOM_GONE) / (ZOOM_SHOWN - ZOOM_GONE), 0.0F, 1.0F);
 	}
 
+	/**
+	 * (Andy's stealth pick u1) Under the eye, centred on {@code cx}, {@code y}: a small tick for each one noticing you, placed
+	 * by where they are from where you face (straight ahead in the middle, behind you at the ends), white filling to amber,
+	 * red once they've spotted you, a dim amber while they search.
+	 */
+	private static void ticks(GuiGraphicsExtractor graphics, Minecraft minecraft, int cx, int y, float a, float partial) {
+		if (minecraft.level == null || minecraft.player == null || noticerIds.length == 0) {
+			return;
+		}
+		var me = minecraft.player;
+		float yaw = me.getViewYRot(partial);
+		for (int i = 0; i < noticerIds.length; i++) {
+			net.minecraft.world.entity.Entity e = minecraft.level.getEntity(noticerIds[i]);
+			if (e == null) {
+				continue;
+			}
+			double dx = e.getX() - me.getX(), dz = e.getZ() - me.getZ();
+			float to = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+			float off = Mth.wrapDegrees(to - yaw);
+			int x = cx + Math.round(off / 180.0F * STRIP);
+			int st = noticerStates[i];
+			float share = Mth.clamp(noticerFills[i] / (float) Senses.FILL_STEPS, 0.0F, 1.0F);
+			int rgb = st == Senses.SPOTTED ? TICK_RED : st == Senses.SEARCHING ? TICK_AMBER : ARGB.srgbLerp(share, TICK_WHITE, TICK_AMBER);
+			float alpha = st == Senses.SEARCHING ? a * 0.55F : a;
+			// a small wedge pointing up at the eye: one pixel at the top, three at the bottom
+			graphics.fill(x, y, x + 1, y + 1, ARGB.color(alpha, rgb));
+			graphics.fill(x - 1, y + 1, x + 2, y + 2, ARGB.color(alpha, rgb));
+			graphics.fill(x - 1, y + 2, x + 2, y + TICK, ARGB.color(alpha * 0.6F, rgb));
+		}
+	}
+
+	/** (u4) Whether the part for {@code cause} is lit just now in its flash (a blink every {@link #BLINK} ticks). */
+	private static boolean flashing(int cause) {
+		return flashLeft > 0 && flashCause == cause && (flashLeft / BLINK) % 2 == 0;
+	}
+
 	/** The meter's two sides, the eye's space between them, at {@code x}, {@code y}, as visible as {@code a}. */
 	private static void meter(GuiGraphicsExtractor graphics, int x, int y, float a) {
 		int white = ARGB.white(a);
+		// (u4) what gave you away flashes: the noise side, the light side, or a mark of its own under the eye
+		if (flashing(Noticers.NOISE)) {
+			graphics.fill(x - 1, y - 1, x + ICON + BAR + 2, y + SIZE + 1, ARGB.color(a * 0.6F, NOISE_RED_RGB));
+		}
+		if (flashing(Noticers.LIGHT)) {
+			int r = x + SIDE + SIZE + 2;
+			graphics.fill(r - 1, y - 1, r + BAR + 1 + ICON + 1, y + SIZE + 1, ARGB.color(a * 0.6F, NOISE_RED_RGB));
+		}
+		if (flashLeft > 0 && (flashCause == Noticers.ABOVE || flashCause == Noticers.KNOWN)) {
+			float on = flashing(flashCause) ? 1.0F : 0.35F;
+			icon(graphics, flashCause == Noticers.ABOVE ? ABOVE : KNOWN, x + SIDE + (SIZE - ICON) / 2, y + SIZE + 6, ARGB.white(a * on));
+		}
 		// left: the noise you make, and your voice
 		icon(graphics, SOUND, x, y, white);
 		if (voice > 0) {

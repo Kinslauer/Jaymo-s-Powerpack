@@ -450,8 +450,10 @@ public final class NpcEyes {
 			return;
 		}
 		String side = Comrades.side(mob);
-		List<Mob> friends = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(SHARE_RANGE),
-			f -> f != mob && f.isAlive() && f.distanceToSqr(mob) <= SHARE_RANGE * SHARE_RANGE && Senses.track(f) != null && Senses.foeOf(f) != foe && !Downed.isDowned(f)
+		// (Andy's stealth picks d1, d2) word of a player spreads further the higher their world tier
+		double range = SHARE_RANGE * StealthTiers.sharp(foe instanceof ServerPlayer p ? p : null);
+		List<Mob> friends = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range),
+			f -> f != mob && f.isAlive() && f.distanceToSqr(mob) <= range * range && Senses.track(f) != null && Senses.foeOf(f) != foe && !Downed.isDowned(f)
 				&& fighter(f) && Comrades.side(f).equals(side));
 		friends.sort(Comparator.comparingDouble(f -> f.distanceToSqr(mob)));
 		long until = level.getGameTime() + SHARE_TICKS;

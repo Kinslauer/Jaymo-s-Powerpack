@@ -15,6 +15,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -24,7 +26,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Andy (2026-11-27): "guards should also react and investigate based on your concealment. it should factor in light level,
  * (guards will have to get closer or turn on lights and approach) sounds, and other factors."
- * <p>A guard (a realm's, a camp's, an MCA guard: {@link Footsteps#guard}) grows suspicious of a player it can half make out,
+ * <p>A guard (a realm's, a camp's, an MCA guard: {@link Footsteps#guard}; since Andy's pick t2 every person who fights,
+ * {@link #person}) grows suspicious of a player it can half make out,
  * instead of either seeing them at once or not at all. How well hidden the player is comes from the same reckoning a
  * monster's eyes use ({@link Senses#sight}): the light where they stand and any the guard carries, sneaking, standing still,
  * the slow pace, cover, a hood, the weather and mist, a smell, being lit up or on fire, the rest. Within that reach the guard
@@ -84,9 +87,25 @@ public final class GuardWatch {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WATCH.clear());
 	}
 
-	/** A guard who keeps watch now: awake, up, after no one and not in the middle of an arrest. */
+	/**
+	 * Andy's stealth pick t2 (2026-12-17): every person who fights grows suspicious this way, not only guards: a realm's and
+	 * a camp's fighters (any of the folk who fight: barbarians, orcs, goblins, raiders), the outlaws (bandits, looters,
+	 * assassins), the illagers, piglins and the villagers who guard or carry a weapon. Monsters keep the simpler way (seen
+	 * or not).
+	 */
+	static boolean person(Mob mob) {
+		if (Footsteps.guard(mob) || Outlaws.is(mob) || mob instanceof AbstractIllager || mob instanceof AbstractPiglin) {
+			return true;
+		}
+		if (mob instanceof Folk folk) {
+			return folk.combatant();
+		}
+		return mob instanceof Villager && NpcEyes.fighter(mob);
+	}
+
+	/** A person who fights ({@link #person}) keeping watch now: awake, up, after no one and not in the middle of an arrest. */
 	static boolean watching(Mob mob) {
-		return Footsteps.guard(mob) && mob.isAlive() && !mob.isNoAi() && !mob.isSleeping() && !mob.isBaby() && !Downed.isDowned(mob)
+		return person(mob) && mob.isAlive() && !mob.isNoAi() && !mob.isSleeping() && !mob.isBaby() && !Downed.isDowned(mob)
 			&& Comrades.target(mob) == null && !Arrests.busy(mob);
 	}
 
@@ -276,6 +295,21 @@ public final class GuardWatch {
 		}
 		for (Suspect s : suspects.values()) {
 			if (s.investigating) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code guard} is looking over someone it just found ({@link #FOUND_LOOK}). */
+	static boolean lookingOver(Mob guard) {
+		Map<UUID, Suspect> suspects = WATCH.get(guard);
+		if (suspects == null) {
+			return false;
+		}
+		long now = guard.level().getGameTime();
+		for (Suspect s : suspects.values()) {
+			if (s.lookUntil > now) {
 				return true;
 			}
 		}

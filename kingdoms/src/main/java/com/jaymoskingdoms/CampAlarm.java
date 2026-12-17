@@ -363,7 +363,9 @@ public final class CampAlarm {
 			a.lastFoe = now;
 		}
 		List<Mob> people = level.getEntitiesOfClass(Mob.class, ground.inflate(16.0, 0.0, 16.0), m -> member(m, camp.id()));
-		if (foes.isEmpty() && now - a.lastFoe >= CALM_TICKS && now - a.sounded >= MIN_ALERT) {
+		// (Andy's stealth picks d1, d2) the world tier of the players about keeps it on alert longer
+		double sharp = StealthTiers.sharpest(level, Vec3.atCenterOf(fire));
+		if (foes.isEmpty() && now - a.lastFoe >= CALM_TICKS * sharp && now - a.sounded >= MIN_ALERT * sharp) {
 			standDown(level, a, people);
 			return;
 		}
