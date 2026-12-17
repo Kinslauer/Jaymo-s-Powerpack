@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3613 Named combos (Powers, Kingdoms, 2026-12-17)
+- [ ] #3612 wall stab - drive a blade into a wall to brake a fall (Powers, 2026-12-17)
+- [ ] #3611 wall stab - drive a blade into a wall to brake a fall (Kitchen, 2026-12-17)
 - [ ] #3610 Footings taken out; the Within's Executions page: a pick for every way you finish someone, with stand demos (Powers, 2026-12-17)
 - [ ] #3608 The master strike (Powers, Kingdoms, 2026-12-17)
 - [ ] #3607 lesson ladder events, lesson card (Powers, Kingdoms, 2026-12-17)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3554 "Raised by another people" start raises its camp when none stands (Kingdoms, 2026-12-16)
 - [ ] #3553 The nanite back unit, the Reactor Implant's unfold, and tumbling cubes (Powers, 2026-12-16)
 - [ ] #3549 Abilities link off your blows and go in your strings (Powers, Kingdoms, 2026-12-16)
-- [ ] #3545 Severed heads go into your pack as head items (Powers, Kingdoms, 2026-12-16)
-- [ ] #3544 Combo Clash out: combat mode, the string, dashes, stuns, evasive and bare block are our own (Powers, Kingdoms, 2026-12-16)
-- [ ] #3542 Octo Core - arms work as legs, and can break (Powers, 2026-12-16)
-- …and 1515 older ones.
+- …and 1518 older ones.
 
 ## Health
 
