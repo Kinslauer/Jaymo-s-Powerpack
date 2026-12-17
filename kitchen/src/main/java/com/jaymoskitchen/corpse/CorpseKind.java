@@ -35,7 +35,7 @@ public enum CorpseKind {
 		if (Corpses.isSmallCritter(mob.getType())) {
 			return FISH;
 		}
-		return mob instanceof Animal ? ANIMAL : OTHER;
+		return mob instanceof Animal || mob.is(Corpses.BUTCHERED) ? ANIMAL : OTHER;
 	}
 
 	public boolean burns() {

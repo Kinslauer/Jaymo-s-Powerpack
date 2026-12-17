@@ -16170,3 +16170,43 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - `combat/HeavyHold` (`Hold.at`/`wound`/`held`, `FULL`, `SETTLE`), `client/combat/HeavyHoldClient.Better` (`PREDICT_REACH`, `predicted`).
 - Very short blows (3 ticks or less to the hit, such as a riposte held into a heavy) can't hold far into their wind-up, and their let-go still runs a little under full pace.
 - Built; not played.
+
+## 0.35.48 (2026-12-17): out cold, the mouse orbits the view round your body (#3573)
+
+- **Orbit while unconscious**: passed out or knocked out, the mouse no longer sits still. It swings the camera round
+  your lying body (any side, from a little under its level to straight overhead), 4 blocks out and kept short of walls.
+  The body itself still doesn't turn (the 2026-11-14 ruling stands). Gone out cold in first person, the view steps
+  outside the body for it and goes back into your eyes when you come to. Out of your body as a ghost, an execution's
+  camera or an ultimate's film still have the view.
+- `client/wounds/DownedOrbit` (state, knobs), `DownedLookMixin` (feeds the mouse to it), `DownedOrbitCameraMixin`
+  (Camera TAIL, priority 1900: after Shoulder Surfing, before the execution camera).
+- Costs nothing per tick beyond one state check; one block ray (the game's own zoom check) per frame while out cold.
+- Built; not played.
+
+## 0.35.49 (2026-12-17): kill and spare on Shift + held clicks, the turn-to-pick Takedowns window gone, finisher QTEs off (#3571)
+
+- **Shift + hold left click kills, Shift + hold right click spares** (Andy, 2026-12-17: "its too hectic to turn the screen during a fight"), whenever someone is in reach to take down: down, posture broken, unaware of you from behind, or your power's takedown (Chrono in Time Flow, Web) reaches your lock-on foe. Each is a hold of 0.3 s so a stray click does nothing, shown as a fill under the crosshair from the middle out: red to the left for the kill, blue to the right for the spare. The hint box shows `Shift + hold Left Button: kill` in red and `Shift + hold Right Button: spare` in blue, each only when it can go.
+- **Kill** is the execution's own hold, which now fills for 0.3 s before it starts (out of a fight a plain held left click on someone down still executes, with the same fill), and never stops to ask "question or kill" by turning your view: it kills. With a weapon (or Silent Snap) from behind, it's the stealth kill.
+- **Spare**: let go once filled (0.3 s) and someone down is put out cold, someone posture broken on a knee is swept to the ground first and then the same (too big to sweep: spared where they kneel), someone unaware from behind gets Quiet Word's choke hold (moved off left click) or the choke-out, and further off your power's takedown goes. Hold on to 0.5 s and someone down is held for questioning instead (a questioning perk; a notch in the blue fill marks the 0.3 s point).
+- **Downed bodies**: while a spare is offered, Shift + right click is only the spare: reviving and searching them are on the body menu (the revive and search hint lines hide then).
+- **Finisher QTEs are off** (Andy: "the execution QTEs usually get thrown off because the enemy gets up, so remove the QTEs for now"): no finisher asks for ability keys any more, a kneeling boss's and the powers' own included; they play straight through. One switch, `Prompts.ENABLED`, turns them back on.
+- Gone: the ] Takedowns window and its turn slider, its own key, its ] wheel slot, its skill bar key (Powers stops offering it; Kingdoms' `key_takedowns` spell, icon and text are left in Kingdoms, unused), and the execution's question-or-kill turn (`Finishers.Choose`/`Pick`).
+- `client/finisher/TakedownsClient` (the spare's hold, the fills; right click taken at the start of the tick, held use blocked through `HeldInputMixin` till let go), `FinisherClient.HOLD_TICKS`/`killFill`, `hud/ContextHints`, `core/finisher/Finishers` (`Takedown` gains `question`, `outColdTakedown`, `questionTakedown`, `spare`, `sweep` with spare/question), `Prompts.ENABLED`, `ActionWheelScreen`, `BarKeys`.
+- Built; not played.
+
+## 0.35.50 (2026-12-17): Morning Star + flail build-up (Gritshell port) (#3574)
+
+- **Morning Star**: forged at the Tool Forge from a handle part, a Morning Star Core and an iron chain. Left click swings like our ball flails. Right click is a knock-down blow (3.5 blocks, cone) that breaks a raised guard for 5 s and knocks the foe down (3 s cooldown). In the off hand with a shield in the main hand, right click rings it on the shield: weaker monsters within 15 blocks flee for 3 s (Scaring, built in). Blows without a build-up hit for half to three quarters.
+- **Flail build-up** (all flails and the Morning Star): hold F guard for 2 s with a flail and the next blow hits for 1.5 to 2x.
+- Classes: armory/MorningStarItem, FlailBuildUp, MorningStars; Lash, Guard.riposte, ToolBuilds (FORGED), ToolStationMenu.
+- Compiles; not played.
+
+## 0.35.51 (2026-12-17): /unlockall - unlock everything for testing, no op needed (#3572)
+
+- **/unlockall** (or **/unlockall <player>** for someone else): anyone may use it while the testing switch is on (`config/jaymos-testing.properties`, `unlockall=true`, written on first use; set it false for release). Ops can always use it. Works in single player without cheats.
+- Plays the big milestone fanfare once, with a gold line saying what opened.
+- Opens this mod's part: every ability and the last Mastery rank, Z Fighter forms, God form and ki sense, Xenoform forms, every learnable swing, boxing styles mastered, every enchantment level, every costume pattern, every recipe in the recipe book, all of alchemy, the twinblade, every expression, the Within. Then Kingdoms' part.
+- **No power yet**: the powers screen opens on every power to pick one (Xenoform too); the Z Fighter has a "Choose as Legendary" button that makes you a Legendary Warrior-born (heritage made Warrior-born). The picked power comes unlocked.
+- **/unlockall undo [player]** puts back every saved mark of ours the unlock changed (a picked power goes again), and forgets the recipes it taught.
+- Settings page (H menu gear): a "Testing (ops)" section with Unlock everything and Put it back, shown to ops only.
+- Classes: core/TestUnlocks, Powers.choose, PowerScreen, SettingsCatalog, ZFighterLegendary.bornLegend, ZFighterTraining.unlockAll. Built; not played.

@@ -119,6 +119,11 @@ public final class SmallTalk {
 		if (Arsenal.offJob(v)) {
 			topics.add("odd_arm");
 		}
+		// (Andy's pick us-guide on the Gritshell port: folk by the swamps half-mention something big asleep in the mud, a hint and
+		// never said outright)
+		if (nearMud(level, v.blockPosition())) {
+			topics.add("mud");
+		}
 		// (the freshest first: a festival, then what they're short of, else the sky or their day)
 		if (topics.getFirst().equals("festival") || need != null) {
 			return topics.getFirst();
@@ -181,6 +186,16 @@ public final class SmallTalk {
 			// (small talk isn't kept: there's always more)
 			t.end(null);
 		}
+	}
+
+	/** Whether {@code at} is in or within a couple of dozen blocks of swamp the gritshell keeps to. */
+	private static boolean nearMud(ServerLevel level, net.minecraft.core.BlockPos at) {
+		for (int[] d : new int[][] {{0, 0}, {32, 0}, {-32, 0}, {0, 32}, {0, -32}}) {
+			if (level.getBiome(at.offset(d[0], 0, d[1])).is(com.jaymoskingdoms.gritshell.Gritshells.HAS_PIT)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The slot of something plain to eat in {@code player}'s pack, or -1. */

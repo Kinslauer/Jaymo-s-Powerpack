@@ -994,6 +994,8 @@ public final class Guard {
 		// (defence disciplines) a passive block catches it first
 		damage = PassiveBlocks.caught(victim, source, damage);
 		damage = Stances.adjust(victim, source, damage);
+		// (every flail's build-up on the guard key, and the Morning Star's weak unbuilt blow)
+		damage = com.jaymospowers.armory.FlailBuildUp.adjust(victim, source, damage);
 		if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || RIPOSTES.isEmpty()) {
 			return damage;
 		}

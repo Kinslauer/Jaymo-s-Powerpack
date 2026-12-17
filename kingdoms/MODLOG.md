@@ -26161,3 +26161,27 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
   camps, hordes, groves, takers, meals, tales and more). Where a one-time roll used to wait for the land, it now waits
   a tick for it rather than spend the roll (`Takers.pick`, `Groves.home`, `Hordes.arc`). New `Loaded.beingMade`.
 - Built; not played. The Deck start is the in-game check: /locate a village, then /tp past the pregen border.
+
+## 0.21.55 (2026-12-17): Gritshell port - swamp mud turtle, shell armour, mud spit, old turtle (#3574)
+
+- **Gritshell** (ported from the MIT mod Gritshell by Rofoo, Monkey_Biznec and Kerdo): sleeps buried in a mud pit in swamps, mangrove swamps, glistening swamp and dark swamp (1 pit per 100 chunks, never respawns). 160 hp, 7 attack, an 80-point shell; while shelled only head hits hurt and projectiles bounce. Mud spit (3 damage) muddies 3 random slots for 10 s, smears the screen and turns hearts swampy. Drops turtle meat and scutes; a Silk Touch kill breaks off its whole Shell.
+- **Shell** (chest armour, 100 durability, mended with scutes): double-tap sneak while standing to hide in it (no damage, 3x slower healing, can't move). Advancement "A Hard Shell to Crack".
+- **Morning Star Core** (item and block), **Scute**, painting **The Old Turtle**, the **old turtle** mob (rare, Verdant world only), **Turtle Meat** (raw and cooked; mutton textures for now).
+- Swamp villagers may make small talk about something big sleeping in the mud.
+- Classes: gritshell/* (Gritshell, ShellCrack, MudBall, Mudding, ShellHiding, OldTurtle, MudPit, CoreBlock, Gritshells), mixin/gritshell/*, client/gritshell/*, client/mixin/gritshell/*, SmallTalk mud topic. MIT notice in licenses/gritshell-MIT.txt.
+- Compiles; not played. Mixins and renderers are compile-checked only.
+
+## 0.21.56 (2026-12-17): /unlockall - Kingdoms' part (#3572)
+
+- The whole skill tree, Knowledge 1-5 and every world tier open to step into, every earned heritage, every Form at its top rank, every style, your own classes' spells, Valor at its top rank, every tongue, the whole bestiary, ki attunement (quietly: the unlock's fanfare says it).
+- Every Bane's marks known (world-wide, as all Bane learning is); put back once everyone who used /unlockall has undone it.
+- Starts (roads, raised peoples, havens) and earned heritages stay open for your next characters too, until the undo.
+- Picking the Legendary Warrior-born makes your heritage Warrior-born; the undo puts your heritage back.
+- Classes: TestUnlocks, BaneMarks.revealAll/putBack, Heritage.retag, hooks in RoadLocks, RaisedPeoples, Heritage. Built; not played.
+
+## 0.21.57 (2026-12-17): battlefield looters come from nearby camps and keep your stolen gear (#3575)
+
+- **Where looters come from**: the nearest bandit camp (road camp or bandit hold), barbarian camp, pirate cove or town speakeasy within 512 blocks of the bodies; nobody comes without one. A new face each time, in his camp's look or the town's own blood, dressed for the weather (robe and headscarf in hot lands, fur-brown hide in cold, rags elsewhere). None at sea, in the Aether or Nether, or below y 0. He comes and goes on his home's side, and once out of sight is put back at home with his sack, one of the camp or den now (`Looters`).
+- **Your gear**: looters rob player bodies and players passed out too, up to the 3 best pieces; a body lying unseen may be robbed offscreen. Any hostile humanoid who downs you kneels and goes through you (`Muggings`); captors still carry you off, a town's own never rob. He wears what fits, the rest is pocketed (`TakenGear`).
+- **Finding it**: a tooltip ("Yours. Taken off you on day N", and where it went), and a quiet glint on him within 16 blocks only you see. He knows your face: bolts, or fights if cornered or with his camp about him. After 3 days his pocketed loot goes to the camp's loot pile, or the den's fence, who sells it back. Guards keep it as evidence. Goblins' grabs and captors' strips are marked too.
+- Built; not played.

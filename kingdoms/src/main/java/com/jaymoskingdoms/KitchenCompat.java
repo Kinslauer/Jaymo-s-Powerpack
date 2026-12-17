@@ -1053,6 +1053,47 @@ public final class KitchenCompat {
 		return call(takeWhere, corpse, test) instanceof java.util.List<?> list ? (java.util.List<net.minecraft.world.item.ItemStack>)list : java.util.List.of();
 	}
 
+	private static @Nullable Method takeFromPlayerBody, playerBodyHas, ownerName;
+	private static boolean playerBodyLooked;
+
+	private static void lookForPlayerBody() {
+		if (playerBodyLooked) {
+			return;
+		}
+		playerBodyLooked = true;
+		if (CORPSE != null) {
+			try {
+				takeFromPlayerBody = CORPSE.getMethod("takeFromPlayerBody", java.util.function.ToIntFunction.class, int.class);
+				playerBodyHas = CORPSE.getMethod("playerBodyHas", java.util.function.ToIntFunction.class);
+				ownerName = CORPSE.getMethod("ownerName");
+			} catch (ReflectiveOperationException e) {
+				JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for looters to rob a player's body: {}", e.toString());
+				takeFromPlayerBody = playerBodyHas = ownerName = null;
+			}
+		}
+	}
+
+	/** {@link TakenGear}: up to {@code most} of the best things ({@code worth}) off a player's body, taken (empty if none, or Kitchen too old). */
+	@SuppressWarnings("unchecked")
+	static java.util.List<net.minecraft.world.item.ItemStack> takeFromPlayerBody(Entity corpse, java.util.function.ToIntFunction<net.minecraft.world.item.ItemStack> worth,
+		int most) {
+		lookForPlayerBody();
+		return call(takeFromPlayerBody, corpse, worth, most) instanceof java.util.List<?> list ? (java.util.List<net.minecraft.world.item.ItemStack>)list
+			: java.util.List.of();
+	}
+
+	/** Whether a player's body still has something on it {@code worth} rates above nothing. */
+	static boolean playerBodyHas(Entity corpse, java.util.function.ToIntFunction<net.minecraft.world.item.ItemStack> worth) {
+		lookForPlayerBody();
+		return Boolean.TRUE.equals(call(playerBodyHas, corpse, worth));
+	}
+
+	/** The name of the player whose body this is ("" if not a player's, or Kitchen too old). */
+	static String corpseOwnerName(Entity corpse) {
+		lookForPlayerBody();
+		return call(ownerName, corpse) instanceof String s ? s : "";
+	}
+
 	/** (0.7.132) The dead mob's saved data (a fresh copy), or null. */
 	static net.minecraft.nbt.@Nullable CompoundTag lookTag(Entity corpse) {
 		return call(LOOK_TAG, corpse) instanceof net.minecraft.nbt.CompoundTag tag ? tag : null;

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "jaymoskingdoms:gritshell_scute",
+    "F": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "## ",
+    "#F#",
+    " ##"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:morning_star_core"
+  }
+}

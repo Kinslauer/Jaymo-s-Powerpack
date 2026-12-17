@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "id": "jaymoskingdoms:gritshell_shell"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.gritshell.wear_shell.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.gritshell.wear_shell.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wear": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "wear"
+    ]
+  ]
+}

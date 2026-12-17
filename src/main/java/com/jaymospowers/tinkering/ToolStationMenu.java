@@ -391,7 +391,7 @@ public class ToolStationMenu extends AbstractContainerMenu implements TinkerTabl
 		if (built == null) {
 			return null;
 		}
-		Component forge = forgeOnly(parts.size());
+		Component forge = forgeOnly(ToolBuilds.FORGED.contains(built.build().output()) ? Integer.MAX_VALUE : parts.size());
 		if (forge != null) {
 			status = forge;
 			return ItemStack.EMPTY;

@@ -4798,3 +4798,13 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Hoisted get-up** (Andy, 2026-12-16): a body getting up that Jaymo's Powers says has limbs of its own (`GetUp.SHARE_LIFTER`: tendrils, Octo arms, nanite legs, rough nanite legs) skips the roll over and the push-up: its limbs plant round it, it's lifted clear (hanging and swaying a moment, arms and legs dangling), swings its feet under, lands in a low crouched perch and stands. Its pace comes with it (half a plain rise down to a quarter), Shift still hurries it, and the ground options can still be picked while the limbs are planting.
 - `GetUp.Rise` gains `lift` and `pace` (synced), `hoisted()`, `lifted()`; `GetUp.lifter`; client `HoistPose`; `RisePose.hoist(Entity, float)` tells Powers' limbs where the body is (by reflection). The local player's stand-in rise asks the lifter too and gives way to the server's if they differ.
 - Built; not played.
+
+## 0.9.41 (2026-12-17): Gritshell corpses butchered (#3574)
+
+- Gritshell and old turtle corpses are butchered like animals (new entity tag jaymoskitchen:butchered); the gritshell is a big carcass; turtle meat counts as raw meat. The corpse keeps the shell or bare look it died with.
+- Compiles; not played.
+
+## 0.9.42 (2026-12-17): looters take the best gear off a player's body (#3575)
+
+- `CorpseEntity.takeFromPlayerBody` / `playerBodyHas`: Kingdoms' looters take up to the 3 best things off a player's body (worn armour drawn off too). Gear taken from a player isn't worn down again when it ends up on a body.
+- Built; not played.

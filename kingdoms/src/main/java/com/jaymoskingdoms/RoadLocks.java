@@ -189,6 +189,7 @@ public final class RoadLocks {
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("road lock attachment: {}", TOOK);
 		RoadDeeds.register();
+		TestUnlocks.register();
 		// kills that count as deeds: a spider put down, a stray (the cold's bone archer)
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof ServerPlayer killer) {
@@ -285,7 +286,8 @@ public final class RoadLocks {
 	 * opened it for them ({@link RoadDeeds#of}).
 	 */
 	static boolean deedOpen(MinecraftServer server, @Nullable Player player, Start start) {
-		if (RoadDeeds.has(server, FORCE_OPEN + key(start))) {
+		if (RoadDeeds.has(server, FORCE_OPEN + key(start)) || player != null && TestUnlocks.everything(player)) {
+			// (an op forcing it open, or the player's /unlockall)
 			return true;
 		}
 		Lock lock = LOCKS.get(start);

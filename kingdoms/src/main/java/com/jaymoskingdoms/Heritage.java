@@ -608,6 +608,16 @@ public final class Heritage {
 		Fanfare.title(player, Component.translatable("heritage.jaymoskingdoms." + kind.key()), Component.translatable("message.jaymoskingdoms.heritage.title"));
 	}
 
+	/** {@code /unlockall undo}: the heritage's tag and what hangs off it brought back in line with the saved heritage. */
+	static void retag(ServerPlayer player) {
+		tag(player, of(player));
+		Stats.settle(player);
+		Skills.refresh(player);
+		if (McaCompat.LOADED) {
+			McaBridge.keepBody(player);
+		}
+	}
+
 	/** Takes {@code player}'s heritage away (and asks again). */
 	static void clear(ServerPlayer player) {
 		Kind was = of(player);
@@ -1292,6 +1302,10 @@ public final class Heritage {
 			return;
 		}
 		hollowCheck(player);
+		// (/unlockall) a new character of one who unlocked everything has every earned heritage open again
+		if (TestUnlocks.everything(player)) {
+			TestUnlocks.heritages(player);
+		}
 		// (Andy's nanite pick B4) a Tinkerer who has opened every nanite power wakes the Swarm
 		Swarms.unlockCheck(player);
 		// (0.7.501, Andy) the Bio-built wake in one who meets the Mad Tinkerer (Jaymo's Powers' wandering scientist) or is made an

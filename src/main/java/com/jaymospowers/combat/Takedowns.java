@@ -131,8 +131,8 @@ public final class Takedowns {
 	}
 
 	/**
-	 * Whether {@code player}'s power has a takedown for the Takedowns window's non-lethal half (picks page "Rebind and
-	 * takedowns windows"), either side: bare-handed, in Time Flow with combo enough for the blink, or with Web.
+	 * Whether {@code player}'s power has a takedown for Shift + right click's spare ({@code client.finisher.TakedownsClient}),
+	 * either side: bare-handed, in Time Flow with combo enough for the blink, or with Web.
 	 */
 	public static boolean powerTakedown(Player player) {
 		if (!player.getMainHandItem().isEmpty() || player.isSpectator()) {
@@ -145,7 +145,7 @@ public final class Takedowns {
 	}
 
 	/**
-	 * The power's takedown on {@code target}, picked in the Takedowns window: Chrono's frozen-time beatdown, or the blink to
+	 * The power's takedown on {@code target}, from Shift + right click: Chrono's frozen-time beatdown, or the blink to
 	 * them if that can't go (too far, too little combo); Web's wrap-and-slam or string-up. False if none went.
 	 */
 	public static boolean powerTakedown(ServerPlayer player, LivingEntity target) {

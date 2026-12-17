@@ -313,7 +313,7 @@ public final class RaisedPeoples {
 
 	/** Whether {@code people} is open to {@code player}: the card forced open (/kingdom roads unlock), the people met, or the road taken so. */
 	public static boolean open(MinecraftServer server, @Nullable Player player, People people) {
-		if (RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.GREENSKIN))) {
+		if (RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.GREENSKIN)) || player != null && TestUnlocks.everything(player)) {
 			return true;
 		}
 		if (!(player instanceof ServerPlayer sp)) {
@@ -328,7 +328,7 @@ public final class RaisedPeoples {
 		if (kind == null || !HAVEN_KINDS.contains(kind)) {
 			return false;
 		}
-		if (RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.HAVEN))) {
+		if (RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.HAVEN)) || player != null && TestUnlocks.everything(player)) {
 			return true;
 		}
 		return player instanceof ServerPlayer sp && (RoadDeeds.of(sp).contains(bloodDeed(kind))

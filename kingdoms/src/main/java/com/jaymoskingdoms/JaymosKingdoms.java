@@ -246,6 +246,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		GraveGhost.register();
 		RoyalRemains.register();
 		Looters.register();
+		// (2026-12-17) what's taken off a player is marked theirs, and whoever has it can be met again; robbed where you fell
+		TakenGear.register();
+		Muggings.register();
 		DevCommands.register();
 		// 0.5.2: the mine the builders dig first (it wraps their brain; Debris wraps it in turn) and its attachment
 		LOGGER.debug("mine attachment: {}", Mines.MINES);
@@ -1428,6 +1431,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.monsters.Monsters.register();
 		// (0.7.329) the second batch of Blockbench Workshop creatures
 		com.jaymoskingdoms.beasts.Beasts.register();
+		// the gritshell of the swamp mud pans and its extras (ported from Gritshell, MIT)
+		com.jaymoskingdoms.gritshell.Gritshells.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone

@@ -1554,6 +1554,17 @@ final class McaBridge {
 	}
 
 	/** {@code villager} holds or wears {@code stack} in {@code slot}, and carries a copy (MCA's guards dress from what they carry). */
+	/** {@link McaCompat#rehome}: an MCA villager takes on {@code role} for {@code faction} (-1: none), living round {@code home}. */
+	static boolean rehome(LivingEntity mob, int role, int faction, BlockPos home, int radius) {
+		if (!(mob instanceof VillagerEntityMCA villager)) {
+			return false;
+		}
+		worker(villager).enlist(role, faction);
+		villager.setHomeTo(home, radius);
+		villager.setPersistenceRequired();
+		return true;
+	}
+
 	static void arm(LivingEntity villager, EquipmentSlot slot, net.minecraft.world.item.ItemStack stack) {
 		villager.setItemSlot(slot, stack.copy());
 		if (villager instanceof VillagerEntityMCA v && slot != EquipmentSlot.OFFHAND) {

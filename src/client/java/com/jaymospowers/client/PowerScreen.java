@@ -94,7 +94,9 @@ public class PowerScreen extends Screen {
 		// outside creative, the screen is about your own power only
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
 		Power own = player == null ? null : Powers.of(player);
-		if (player != null && !player.isCreative()) {
+		if (player != null && picking(player)) {
+			// (/unlockall's pick of any power: every one, the band's Xenoform too)
+		} else if (player != null && !player.isCreative()) {
 			this.powers.clear();
 			if (own != null) {
 				this.powers.add(own);
@@ -104,7 +106,7 @@ public class PowerScreen extends Screen {
 			this.powers.removeIf(power -> !power.fated() && power != own);
 		}
 		this.selected = own != null && this.powers.contains(own) ? own : this.powers.isEmpty() ? null : this.powers.getFirst();
-		if (own == null && player != null && player.isCreative()) {
+		if (own == null && player != null && (player.isCreative() || picking(player))) {
 			this.tab = Tab.POWERS;
 		}
 	}
@@ -134,6 +136,15 @@ public class PowerScreen extends Screen {
 		return this.minecraft.player != null && this.minecraft.player.isCreative();
 	}
 
+	/** Whether {@code player} is owed a pick of any power by {@code /unlockall} (TestUnlocks.PICK). */
+	private static boolean picking(Player player) {
+		return player.getAttachedOrElse(com.jaymospowers.core.TestUnlocks.PICK, false);
+	}
+
+	private boolean picking() {
+		return this.minecraft.player != null && picking(this.minecraft.player);
+	}
+
 	private @Nullable Power current() {
 		return this.minecraft.player == null ? null : Powers.of(this.minecraft.player);
 	}
@@ -154,7 +165,7 @@ public class PowerScreen extends Screen {
 			}
 			tabs.add(Tab.MASTERY);
 		}
-		if (creative()) {
+		if (creative() || picking()) {
 			tabs.add(Tab.POWERS);
 		}
 		return tabs;
@@ -220,8 +231,16 @@ public class PowerScreen extends Screen {
 					choose(this.selected.id().toString());
 				}
 			}).bounds(cx() + canvasW() - 64, bottom, 60, 16).build());
-			this.clearButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.clear"), b -> choose(""))
-				.bounds(cx() + 4, bottom, 90, 16).build());
+			if (picking()) {
+				// the Z Fighter's legendary line, as one more way to take it (a Legendary Warrior-born)
+				if (this.selected == com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE) {
+					addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.choose_legendary"),
+						b -> choose(this.selected.id() + com.jaymospowers.core.TestUnlocks.LEGENDARY)).bounds(cx() + canvasW() - 168, bottom, 100, 16).build());
+				}
+			} else {
+				this.clearButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.clear"), b -> choose(""))
+					.bounds(cx() + 4, bottom, 90, 16).build());
+			}
 		}
 	}
 
@@ -315,6 +334,10 @@ public class PowerScreen extends Screen {
 					int n = i + this.scroll;
 					if (n < this.powers.size() && over(mx, my, cx() + 2, cy() + 2 + i * ROW, canvasW() - 4, ROW)) {
 						this.selected = this.powers.get(n);
+						if (picking()) {
+							// (the legendary line's button is the Z Fighter's alone)
+							rebuildWidgets();
+						}
 						return true;
 					}
 				}

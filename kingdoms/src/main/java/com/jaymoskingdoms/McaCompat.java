@@ -810,6 +810,14 @@ public final class McaCompat {
 		return Greenskins.brood(folk.role()) != null ? McaBridge.greenskinOf(level, folk) : McaBridge.raiderOf(level, folk);
 	}
 
+	/**
+	 * With MCA, one of its villagers ({@code mob}) takes on {@code role} for {@code faction} (-1: none) and lives round
+	 * {@code home} ({@link Looters}' looter home again). False if MCA isn't here or it isn't one of MCA's.
+	 */
+	static boolean rehome(net.minecraft.world.entity.LivingEntity mob, int role, int faction, net.minecraft.core.BlockPos home, int radius) {
+		return LOADED && McaBridge.rehome(mob, role, faction, home, radius);
+	}
+
 	/** (0.7.431) {@code mob} goes by {@code name}: an MCA villager's own name, or else a name of its own (a captain, {@link Captains}). */
 	public static void rename(net.minecraft.world.entity.LivingEntity mob, String name) {
 		if (!LOADED || !McaBridge.rename(mob, name)) {

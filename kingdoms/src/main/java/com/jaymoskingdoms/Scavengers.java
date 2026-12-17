@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Friend</b>: your companion picks it up and puts it in your hands ("spoils.give"), or at your feet if they're full.</li>
  * <li><b>Foe</b>: a raider takes it up in an empty hand and fights with it (and drops it when it falls); a goblin who
  * gets something runs off with it ({@link #RUN_TICKS}, "spoils.grab"). Your dropped sword can end up in a goblin's
- * fist halfway across the field.</li>
+ * fist halfway across the field, and with it home to his village: it carries your mark, and he knows your face
+ * ({@link TakenGear}).</li>
  * </ul>
  */
 public final class Scavengers {
@@ -193,7 +194,13 @@ public final class Scavengers {
 			end(m, f);
 			return;
 		}
+		// (Andy's pick o1, 2026-12-17) a player's own, dropped: marked as theirs, and he knows their face (TakenGear)
+		ServerPlayer dropper = item.getOwner() instanceof ServerPlayer sp ? sp : null;
 		item.discard();
+		if (dropper != null) {
+			TakenGear.mark(level, stack, dropper.getUUID(), dropper.getDisplayName().getString(), TakenGear.byName(level.getServer(), m));
+			TakenGear.knows(m, dropper.getUUID());
+		}
 		m.setItemSlot(hand, stack);
 		// it's yours again when they fall
 		m.setDropChance(hand, 2.0F);

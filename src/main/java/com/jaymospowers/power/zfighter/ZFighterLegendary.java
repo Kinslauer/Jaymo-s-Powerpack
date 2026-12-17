@@ -104,6 +104,12 @@ public final class ZFighterLegendary {
 		}
 	}
 
+	/** {@code /unlockall}'s pick of the legendary line: Warrior-born (the heritage is made so first) and born with the mutation. */
+	public static void bornLegend(ServerPlayer player) {
+		player.setAttached(ZFighterLineage.LINEAGE, ZFighterLineage.WARRIOR);
+		set(player, true);
+	}
+
 	/** Debug: gives or takes the mutation. */
 	static void set(ServerPlayer player, boolean born) {
 		player.setAttached(MUTATION, born ? 2 : 1);
