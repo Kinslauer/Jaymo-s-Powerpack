@@ -26118,3 +26118,8 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - **Gender page hover** no longer washes the half with a see-through layer (it showed ghost boxes round the figure); the half pointed at gets a lighter solid sky.
 - **Silent and still while held** (Andy 2026-12-16: "mute all sound and stop all effects until the player spawns"): while the server holds you over the world to make your character (StoryStasis), your client plays every world sound (body shivering, mobs, blocks, weather, ambience, records) at no volume; the narrator and clicks, music and voice still play (`StorySilence`, synced `StoryStasis.SILENCED`, in the fifth SoundEngine mixin). Held bodies are temperate for Kitchen's body heat (no cold of the high air, no shivering, no frost: `KitchenCompat` addTemperate, `setTicksFrozen(0)` each tick), and lose every effect they carried when they're taken up.
 - Compiled; not played.
+
+## 0.21.51 (2026-12-17): Zombie shoulder twins get the baby zombie weakening (#3564)
+
+- `MobTweaks` gives a zombie riding another zombie (a Powers conjoined twin) the baby zombie's lower speed and bite when it loads, even before Powers has shrunk an older grown twin.
+- Built; not played.

@@ -16112,3 +16112,9 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Settings > Screen motion** (on by default): off, every screen that moves on changes at once. Kept as `config/jaymospowers-screen-motion-off`, read by Kingdoms and Vanilla+ too.
 - Shared helper `client/ui/ScreenMotion` (Slide, Flash; 0.2 s ease-out slide, 0.55 s flash). Cost: a few fills and a pose push per open screen, nothing in the world.
 - Built and compiled; not played.
+
+## 0.35.41 (2026-12-17): Shoulder twins on zombies are always babies (#3564)
+
+- **Conjoined twins**: the twin riding a zombie's, husk's or drowned's shoulder now spawns as a baby, so it reads as a second small head instead of a grown zombie on top. `ConjoinedTwins.onNaturalSpawn` set the age only on ageable mobs, and zombies aren't ageable, so zombie twins came out grown; it now sets the zombie baby flag.
+- Grown twins already in worlds shrink to babies the first time their carrier moves (`ConjoinedTwinZombieMixin`, server side).
+- Built; not played.
