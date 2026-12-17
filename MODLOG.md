@@ -16489,3 +16489,9 @@ Built; not played.
 In lessons, drills, spars and the Within, a brief spark that only you can see shows the moment the perfect-parry window opens on a blow coming at you: raise your guard then. The spark thins as you master each kind of foe, counted by the weapon they hold (or what they are if they hold none). After twelve perfect parries against that kind it's gone. Real fights never show it, but your perfect parries there count toward mastery too.
 
 Built; not played.
+
+## 0.35.85 (2026-12-17): Against the Odds (#3626)
+
+With the Against the Odds perk, when three or more foes are on you for every one on your side, your blows land 15% harder and your feathers grow back half again as fast. You hear your heart pound when it starts, and it stops once the odds even out. Allies count on your side: other players in the fight, and companions, guards or pets fighting your foes.
+
+Built; not played.

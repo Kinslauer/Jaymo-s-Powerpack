@@ -26419,3 +26419,9 @@ Kneel (crouch and keep still for a second) while people are fighting you, and yo
 People you beat may yield to you too: brought under a quarter of their health, some kneel and beg, the timid and kind sooner than the proud and hotheaded. Spare them or rob them from the hail wheel (their purse, or their weapon if they have no coin), or strike them down, which weighs on your conscience. Leave them alone for half a minute, or walk away, and they get up spared. Spars, drills and duels keep their own endings. There's a new loading hint.
 
 Built; not played.
+
+## 0.21.87 (2026-12-17): Against the Odds perk (#3626)
+
+A new Might perk in the Strength tree, Against the Odds (level 10, 2 points): outnumbered three to one or worse, you hit a little harder and catch your breath faster. A new loading hint tells you about it.
+
+Built; not played.
