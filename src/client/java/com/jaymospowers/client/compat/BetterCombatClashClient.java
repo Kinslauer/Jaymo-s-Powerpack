@@ -82,10 +82,24 @@ public final class BetterCombatClashClient {
 				if (!com.jaymospowers.client.armory.BayonetClient.firstPersonClip(context.player())) {
 					animatable.playAttackAnimation(payload.animation(), payload.twoHanded() ? AnimatedHand.TWO_HANDED
 						: payload.offHand() ? AnimatedHand.OFF_HAND : AnimatedHand.MAIN_HAND, payload.length(), payload.upswing());
+					// (2026-12-17) our own set's smear on its fast cuts, which Better Combat sends only to those watching
+					// (combat.Longswords): looked up by the swing's two-handed name, as its attack lists it
+					String listed = payload.animation().startsWith(com.jaymospowers.combat.Longswords.ONE_HANDED)
+						? com.jaymospowers.combat.Longswords.TWO_HANDED + payload.animation().substring(com.jaymospowers.combat.Longswords.ONE_HANDED.length())
+						: payload.animation();
+					net.bettercombat.network.Packets.SwingParticles trail = BetterCombatClash.trail(payload.offHand()
+						? context.player().getOffhandItem() : context.player().getMainHandItem(), listed);
+					if (trail != null) {
+						animatable.playAttackParticles(payload.offHand(), payload.range(), Math.round(payload.length() * payload.upswing()),
+							trail.particles(), trail.appearance());
+					}
 				}
 				com.jaymospowers.client.combat.HeavyHoldClient.onSwingStart(context.player());
 			}
 		});
+		// (2026-12-17) a heavy blow or finisher of our own set landed: a small roll and nudge of the view
+		ClientPlayNetworking.registerGlobalReceiver(BetterCombatClash.Roll.TYPE, (payload, context) ->
+			com.jaymospowers.client.ScreenShake.swingRoll(payload.side()));
 	}
 
 	/** Stops the Better Combat swing being drawn on {@code player} at once (a dodge cuts the blow: {@code FightingClient#cutForDodge}). */

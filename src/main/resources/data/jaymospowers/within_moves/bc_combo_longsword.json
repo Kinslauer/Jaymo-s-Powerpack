@@ -1,16 +1,17 @@
 {
  "title": "Longsword (Better Combat attacks)",
  "kind": "melee",
- "about": "Better Combat category 'claymore' (two-handed, reach bonus 0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_greatsword'. Items: bronze_longsword, combo_longsword, copper_longsword, diamond_longsword, golden_longsword, iron_longsword, netherite_longsword, steel_longsword, stone_longsword, sunbrand, wooden_longsword. Picks are saved per category, and other groups share 'claymore' with a different attack list, so a saved pick number means a different attack on them.",
+ "about": "Better Combat category 'claymore' (two-handed, reach bonus 0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 5. After these, picks go on to the extras group 'fiery_greatsword'. Items: bronze_longsword, combo_longsword, copper_longsword, diamond_longsword, golden_longsword, iron_longsword, netherite_longsword, steel_longsword, stone_longsword, sunbrand, wooden_longsword. Picks are saved per category, and other groups share 'claymore' with a different attack list, so a saved pick number means a different attack on them.",
  "animations": [
-  "jaymospowers:longsword_first_cut",
-  "bettercombat:two_handed_slash_horizontal_left",
-  "bettercombat:two_handed_stab_right",
-  "jaymospowers:longsword_heavy_overhead"
+  "jaymospowers:fiery_longsword_two_handed_slash_vertical",
+  "jaymospowers:fiery_longsword_two_handed_slash_horizontal_left",
+  "jaymospowers:fiery_longsword_two_handed_slash_horizontal_right",
+  "jaymospowers:fiery_longsword_two_handed_stab_right",
+  "jaymospowers:fiery_longsword_two_handed_overhead"
  ],
  "moves": [
   {
-   "name": "Opening cut",
+   "name": "Opening cut from the high guard",
    "speed": "medium",
    "footing": "switch",
    "props": [],
@@ -18,7 +19,7 @@
     "stagger",
     "bleed"
    ],
-   "id": "jaymospowers:longsword_first_cut#1",
+   "id": "jaymospowers:fiery_longsword_two_handed_slash_vertical#1",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
   },
   {
@@ -32,7 +33,21 @@
     "trip",
     "bleed"
    ],
-   "id": "bettercombat:two_handed_slash_horizontal_left#2",
+   "id": "jaymospowers:fiery_longsword_two_handed_slash_horizontal_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
+  },
+  {
+   "name": "Wide two-hand sweep from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_longsword_two_handed_slash_horizontal_right#3",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
   },
   {
@@ -45,7 +60,7 @@
    "hits": [
     "bleed"
    ],
-   "id": "bettercombat:two_handed_stab_right#3",
+   "id": "jaymospowers:fiery_longsword_two_handed_stab_right#4",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
   },
   {
@@ -58,7 +73,7 @@
     "guard",
     "stagger"
    ],
-   "id": "jaymospowers:longsword_heavy_overhead#4",
+   "id": "jaymospowers:fiery_longsword_two_handed_overhead#5",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_longsword.json"
   }
  ]

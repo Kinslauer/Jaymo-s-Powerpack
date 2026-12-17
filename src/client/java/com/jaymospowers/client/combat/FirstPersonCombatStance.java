@@ -84,7 +84,8 @@ public final class FirstPersonCombatStance {
 		if (com.jaymospowers.client.power.wind.CombatAnimCompat.attack(player) != null) {
 			return true;
 		}
-		return CombatStance.on(player) && FieryCombatClient.weapon(player) != null
+		// (the draw and the inspect show on the body too, out of a fight: WeaponShowClient)
+		return (CombatStance.on(player) || WeaponShowClient.showing(player)) && FieryCombatClient.weapon(player) != null
 			&& !(player.getMainHandItem().getItem() instanceof ThrowingWeaponItem);
 	}
 

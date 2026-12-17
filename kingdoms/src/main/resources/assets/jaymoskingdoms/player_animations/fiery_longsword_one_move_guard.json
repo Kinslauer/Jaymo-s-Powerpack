@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_longsword_one_move_guard": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      17.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -72.2764,
+      16.6423,
+      -12.1194
+     ],
+     "position": [
+      0.2185,
+      -0.0,
+      1.4619
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -59.208,
+      10.8428,
+      -51.2092
+     ],
+     "position": [
+      -0.2185,
+      0.0,
+      -1.4619
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      3.368,
+      -56.0319,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

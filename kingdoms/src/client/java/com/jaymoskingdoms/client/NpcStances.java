@@ -34,10 +34,10 @@ final class NpcStances {
 	static final int STANCES = 4;
 	/** Every stance with NPC clips of its own ({@code npc_<stance>_stance_N}, {@code _breather}). */
 	static final Set<String> ALL = Set.of("sword", "greatsword", "rapier", "gauntlet", "dagger", "claw", "axe", "mace", "haft",
-		"staff", "halberd", "poleaxe", "spear", "pole_one", "dual");
+		"staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "longsword", "longsword_one");
 	/** The stances with a windup and a recovery (Powers' {@code StanceMotion#OURS}). */
 	static final Set<String> OURS = Set.of("dagger", "claw", "axe", "mace", "haft", "staff", "halberd", "poleaxe", "spear",
-		"pole_one", "dual");
+		"pole_one", "dual", "longsword", "longsword_one");
 	/** Powers' {@code StanceMotion}: the windup's ticks, the recovery's, and the gap after which a blow starts a new string. */
 	static final int WINDUP = 3, RECOVER = 8, STRING_GAP = 12;
 	/** Forgotten when not looked at for this long (ticks). */

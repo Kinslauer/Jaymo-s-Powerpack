@@ -35,17 +35,37 @@ public final class BetterCombatClash {
 	 * Server to the swinger: play this Better Combat attack animation on yourself ({@code length} ticks, peaking at
 	 * {@code upswing}), in both hands, or with the off hand of a pair ({@code offHand}).
 	 */
-	public record Swing(String animation, boolean twoHanded, float length, float upswing, boolean offHand) implements CustomPacketPayload {
+	public record Swing(String animation, boolean twoHanded, float length, float upswing, boolean offHand, float range) implements CustomPacketPayload {
 		public static final Type<Swing> TYPE = new Type<>(JaymosPowers.id("combo_clash_bc_swing"));
 		public static final StreamCodec<ByteBuf, Swing> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Swing::animation,
 			ByteBufCodecs.BOOL, Swing::twoHanded, ByteBufCodecs.FLOAT, Swing::length, ByteBufCodecs.FLOAT, Swing::upswing,
-			ByteBufCodecs.BOOL, Swing::offHand, Swing::new);
+			ByteBufCodecs.BOOL, Swing::offHand, ByteBufCodecs.FLOAT, Swing::range, Swing::new);
 
 		@Override
 		public Type<Swing> type() {
 			return TYPE;
 		}
 	}
+
+	/**
+	 * Server to the swinger: their heavy blow or finisher with one of our own sets (combat.Longswords) landed, so their view
+	 * gives a small roll and nudge with it (Andy's pick, 2026-12-17: "a small roll and nudge on heavy and finishing blows
+	 * only"). {@code side}: which way the blade went across, -1 to the left, 1 to the right, 0 straight down.
+	 */
+	public record Roll(float side) implements CustomPacketPayload {
+		public static final Type<Roll> TYPE = new Type<>(JaymosPowers.id("combo_clash_bc_roll"));
+		public static final StreamCodec<ByteBuf, Roll> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Roll::side, Roll::new);
+
+		@Override
+		public Type<Roll> type() {
+			return TYPE;
+		}
+	}
+
+	/** Each player's blow under way that rolls the view when it lands: its swing's side ({@link Roll#side}); gone once rolled. */
+	private static final Map<UUID, Float> ROLLS = new HashMap<>();
+	/** The swing each player's blow under way is drawn with, for {@link #ROLLS}. */
+	private static final Map<UUID, String> DRAWN = new HashMap<>();
 
 	/** The damage share of each player's blow under way (its Better Combat attack's). */
 	private static final Map<UUID, Double> SHARE = new HashMap<>();
@@ -66,6 +86,10 @@ public final class BetterCombatClash {
 			}
 			// (Hellish Quart picks) the manner fought in lands harder or lighter (combat.Manners)
 			SHARE.put(player.getUUID(), share * com.jaymospowers.combat.Manners.damage(player));
+			ROLLS.remove(player.getUUID());
+			if (blow.fourth()) {
+				rolls(player);
+			}
 			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
@@ -74,7 +98,30 @@ public final class BetterCombatClash {
 			Double share = SHARE.get(player.getUUID());
 			return share == null || share <= 0.0 ? damage : (float)(damage * share);
 		}
+
+		@Override
+		public void held(ServerPlayer player, int left) {
+			// (a blow held into a heavy one)
+			rolls(player);
+		}
+
+		@Override
+		public void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
+			Float side = ROLLS.remove(player.getUUID());
+			if (side != null && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Roll.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Roll(side));
+			}
+		}
 	};
+
+	/** The blow under way rolls the view as it lands, if it is drawn with one of our own sets (combat.Longswords). */
+	private static void rolls(ServerPlayer player) {
+		String drawn = DRAWN.get(player.getUUID());
+		if (drawn == null || !com.jaymospowers.combat.Longswords.ours(drawn)) {
+			return;
+		}
+		ROLLS.put(player.getUUID(), drawn.contains("horizontal_left") ? 1.0F : drawn.contains("horizontal_right") ? -1.0F : 0.0F);
+	}
 
 	private BetterCombatClash() {
 	}
@@ -127,10 +174,28 @@ public final class BetterCombatClash {
 			: extras == FIERY_GAUNTLET ? "fiery_gauntlet" : "";
 	}
 
+	/**
+	 * The smear for a swing of our own set ({@code combat.Longswords}) drawn with {@code held}: its attack's trail and the
+	 * weapon's trail colours, or null for none. {@code animation} as its attack lists it (the two-handed name). Either side:
+	 * the swinger draws their own, as Better Combat does for those watching.
+	 */
+	public static net.bettercombat.network.Packets.@Nullable SwingParticles trail(ItemStack held, String animation) {
+		if (!BetterCombatWeapons.LOADED) {
+			return null;
+		}
+		net.bettercombat.network.Packets.SwingParticles out = Bc.trail(held, animation);
+		return out == net.bettercombat.network.Packets.SwingParticles.EMPTY ? null : out;
+	}
+
 	/** Only with Better Combat loaded ({@code Fighting}). */
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Swing.TYPE, Swing.CODEC);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SHARE.remove(handler.player.getUUID()));
+		PayloadTypeRegistry.clientboundPlay().register(Roll.TYPE, Roll.CODEC);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			SHARE.remove(handler.player.getUUID());
+			ROLLS.remove(handler.player.getUUID());
+			DRAWN.remove(handler.player.getUUID());
+		});
 	}
 
 	/**
@@ -441,18 +506,56 @@ public final class BetterCombatClash {
 		private static void send(ServerPlayer player, String animation, boolean twoHanded, boolean offHand, float length, float upswing, int impact,
 			double range) {
 			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
+			// (2026-12-17) the longsword's smear on its fast cuts, as its attack lists it (combat.Longswords); then its own
+			// one-handed swing when it is held in one hand
+			net.bettercombat.network.Packets.SwingParticles particles = trail(offHand ? player.getOffhandItem() : player.getMainHandItem(), animation);
+			DRAWN.put(player.getUUID(), animation);
+			String drawn = com.jaymospowers.combat.Longswords.gripped(player, animation);
+			if (!drawn.equals(animation)) {
+				animation = drawn;
+				twoHanded = false;
+			}
 			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
 				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED
 					: offHand ? net.bettercombat.logic.AnimatedHand.OFF_HAND : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
-				length, upswing, (float)range, impact, net.bettercombat.network.Packets.SwingParticles.EMPTY);
+				length, upswing, (float)range, impact, particles);
 			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
 				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
 					net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(viewer, packet);
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing, offHand));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing, offHand, (float)range));
 			}
+		}
+
+		/**
+		 * The smear Better Combat draws along {@code animation} for everyone watching: the trail its attack on {@code held}
+		 * lists, in the weapon's trail colours. Only our own set's swings (combat.Longswords): Better Combat's stock swings
+		 * stay as they were, with none.
+		 */
+		static net.bettercombat.network.Packets.SwingParticles trail(ItemStack held, String animation) {
+			if (!com.jaymospowers.combat.Longswords.ours(animation) || held.isEmpty()) {
+				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
+			}
+			net.bettercombat.api.WeaponAttributes attributes;
+			try {
+				attributes = net.bettercombat.logic.WeaponRegistry.getAttributes(held);
+			} catch (RuntimeException e) {
+				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
+			}
+			if (attributes == null || attributes.attacks() == null) {
+				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
+			}
+			for (net.bettercombat.api.WeaponAttributes.Attack attack : attributes.attacks()) {
+				if (animation.equals(attack.animation()) && attack.trailParticles() != null && !attack.trailParticles().isEmpty()) {
+					net.bettercombat.api.fx.TrailAppearance look = attributes.trailAppearance() == null ? net.bettercombat.api.fx.TrailAppearance.DEFAULT
+						: attributes.trailAppearance().resolve(held);
+					return new net.bettercombat.network.Packets.SwingParticles(attack.trailParticles(),
+						look == null ? net.bettercombat.api.fx.TrailAppearance.DEFAULT : look);
+				}
+			}
+			return net.bettercombat.network.Packets.SwingParticles.EMPTY;
 		}
 
 		static void shadow(ServerPlayer player, String animation, boolean mirrored, int impact) {
@@ -467,7 +570,7 @@ public final class BetterCombatClash {
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, false, length, upswing, mirrored));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, false, length, upswing, mirrored, 0.0F));
 			}
 		}
 
@@ -484,7 +587,7 @@ public final class BetterCombatClash {
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing, false));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing, false, (float)range));
 			}
 		}
 
