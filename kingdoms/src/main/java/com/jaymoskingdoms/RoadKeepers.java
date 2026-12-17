@@ -54,7 +54,7 @@ public final class RoadKeepers {
 	static final float BOUT_SKILL = 0.35F, BOUT_SKILL_PER_LEVEL = 0.025F, BOUT_SKILL_MAX = 0.85F;
 	static final int WIN_BOND = 3;
 	static final int CUT_BOND = -5, CUT_LOCK = 20 * 120;
-	static final String TAG = "jaymoskingdoms_road_keeper";
+	public static final String TAG = "jaymoskingdoms_road_keeper";
 
 	/** Game time a player may next meet a road keeper; saved. */
 	static final AttachmentType<Long> NEXT = AttachmentRegistry.create(JaymosKingdoms.id("road_keeper_next"),

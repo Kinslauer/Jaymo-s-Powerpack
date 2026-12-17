@@ -186,6 +186,7 @@ public final class Spirits {
 		Moves.register();
 		SpiritVoice.register();
 		SpiritSickness.register();
+		SpiritTablets.register();
 		HandMoves.register();
 		HandGrip.register();
 		HandExtras.register();

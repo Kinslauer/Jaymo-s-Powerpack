@@ -143,10 +143,15 @@ public final class SpiritSickness {
 			return;
 		}
 		int kind = roll(player);
+		begin(player, kind);
+		JaymosKingdoms.LOGGER.debug("{} brushed death and sickens for spirit {}", player.getGameProfile().name(), kind);
+	}
+
+	/** Spirit {@code kind} has taken notice of {@code player}: the sickness begins (a brush with death, or a tablet's night, {@link SpiritTablets}). */
+	public static void begin(ServerPlayer player, int kind) {
 		long day = Production.day(player.level().getServer());
 		player.setAttached(Spirits.SICK, new State(kind, day, 0));
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.spirit.sick.begin").withStyle(ChatFormatting.DARK_AQUA));
-		JaymosKingdoms.LOGGER.debug("{} brushed death and sickens for spirit {}", player.getGameProfile().name(), kind);
 	}
 
 	/**
