@@ -175,5 +175,7 @@ public final class IncomingBlows {
 		com.jaymospowers.power.chrono.ChronoFlow.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy);
 		// (Andy's Kingdom Come pick t1) a coach marks how you meet it; in a real fight a companion may call it out
 		Coaching.incoming(target, attacker, heavy, yellow);
+		// (Andy's Kingdom Come pick m1) a guard raised early on its line may set up a master strike
+		MasterStrike.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), line, heavy, yellow);
 	}
 }

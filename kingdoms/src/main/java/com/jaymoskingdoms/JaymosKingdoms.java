@@ -1170,6 +1170,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
 		LOGGER.debug("duel days attachment: {}", com.jaymoskingdoms.forms.Duels.DAYS);
+		LOGGER.debug("master wins attachment: {}", com.jaymoskingdoms.forms.Duels.MASTER_WINS);
 		LOGGER.debug("lesson ladders attachment: {}", com.jaymoskingdoms.forms.LessonLadder.LADDERS);
 		com.jaymoskingdoms.forms.SchooledGuards.register();
 		// (Andy's pick m5, 2026-12-16) veterans and masters use the Combat Arts and finishers now and then

@@ -521,6 +521,7 @@ public final class Guard {
 		raise.parried = false;
 		raise.up = true;
 		player.removeAttached(SHOWN);
+		MasterStrike.raised(player);
 		return raise;
 	}
 

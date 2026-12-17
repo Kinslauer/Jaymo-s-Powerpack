@@ -363,3 +363,4 @@ talk.jaymoskingdoms.hint.pardon
 work.jaymoskingdoms.blast.more
 work.jaymoskingdoms.capture.away
 work.jaymoskingdoms.undone
+message.jaymospowers.master_strike.taught

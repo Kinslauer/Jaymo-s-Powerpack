@@ -61,5 +61,6 @@
   "tidings.jaymoskingdoms.trial.spell": "%s showed you the shape of a new spell: %s.",
   "tidings.jaymoskingdoms.bout.withdrew": "You withdrew from the bout.",
   "tidings.jaymoskingdoms.captive.caught": "%s, who got out of the camp with you, was caught and is back in chains.",
-  "tidings.jaymoskingdoms.captive.together": "%2$s has heard how you and %1$s got out of a camp's chains together. %1$s won't forget it."
+  "tidings.jaymoskingdoms.captive.together": "%2$s has heard how you and %1$s got out of a camp's chains together. %1$s won't forget it.",
+  "tidings.jaymoskingdoms.duel.master_strike": "%1$s, beaten three times by the same weapon, taught you their master strike with it."
 }

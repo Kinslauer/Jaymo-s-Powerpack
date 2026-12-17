@@ -135,6 +135,7 @@ public final class FightingClient {
 			syncHeld(minecraft, active());
 			if (clicks > 0) {
 				stringBlow(minecraft);
+				masterStrike(minecraft);
 			}
 			// (busy-fighting picks) a swing raises a lowered guard: combat mode is back on for the lock
 			LockOnClient.guardDown = -1;
@@ -460,6 +461,23 @@ public final class FightingClient {
 	 * A click that is the string's: the next blow, for Reason's string engine ({@code combat.strings.StringEngine}). At what's
 	 * aimed at, with Jump held or not. Sent after the launcher's ask, so the blow it starts can be the launcher.
 	 */
+	/**
+	 * (Andy's Kingdom Come pick m1) A click with the weapon guard up goes to the server as a master strike's, with the key
+	 * held: the string takes no blows while the guard is up, so this is the only way it hears the click.
+	 */
+	private static void masterStrike(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || !active() || minecraft.gui.screen() != null || stunned() || !Guard.raised(player)
+			|| !ClientPlayNetworking.canSend(com.jaymospowers.combat.MasterStrike.Click.TYPE)) {
+			return;
+		}
+		net.minecraft.world.entity.player.Input keys = player.input.keyPresses;
+		int steer = com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
+		if (com.jaymospowers.combat.strings.Steer.key(steer)) {
+			ClientPlayNetworking.send(new com.jaymospowers.combat.MasterStrike.Click(steer));
+		}
+	}
+
 	private static void stringBlow(Minecraft minecraft) {
 		if (minecraft.player == null || !active() || minecraft.gui.screen() != null || yieldsAttack() || stunned()
 			|| !ClientPlayNetworking.canSend(com.jaymospowers.combat.strings.StringEngine.Blow.TYPE)) {
