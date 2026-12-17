@@ -19,8 +19,8 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 /**
- * Cosmetic conjoined twin mutation: when a villager or zombie spawns naturally, it may have a baby/toddler
- * passenger on its shoulder. Purely visual — no gameplay effect.
+ * Cosmetic conjoined twin mutation: when a villager spawns naturally, it may have a baby/toddler passenger on its
+ * shoulder. Purely visual — no gameplay effect. Zombies, husks and drowned get a second head instead ({@link TwoHeads}).
  * <p>
  * Uses {@link #CONJOINED_TWIN} attachment on the adult to track the passenger entity UUID.
  * The passenger is a baby version of the same entity type, positioned on the shoulder via
@@ -54,6 +54,11 @@ public final class ConjoinedTwins {
             return; // already has one
         }
         RandomSource random = level.getRandom();
+        if (adult instanceof Zombie zombie) {
+            // zombies, husks and drowned have a second head of their own instead of a twin riding them (TwoHeads)
+            TwoHeads.roll(zombie, random);
+            return;
+        }
         if (random.nextFloat() >= CHANCE) {
             return;
         }

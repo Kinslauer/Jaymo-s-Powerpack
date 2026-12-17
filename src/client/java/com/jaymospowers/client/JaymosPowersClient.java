@@ -143,6 +143,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		}
 		// (0.20.41) blood splashed on bodies
 		com.jaymospowers.client.blood.BloodCoatLayer.register();
+		com.jaymospowers.client.mutation.TwoHeadLayer.register();
 		com.jaymospowers.client.wounds.WoundMarksLayer.register();
 		// a blunt blow's x-ray through the body (XRayHits)
 		com.jaymospowers.client.wounds.XRayLayer.register();
