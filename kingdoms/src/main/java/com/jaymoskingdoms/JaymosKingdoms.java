@@ -114,6 +114,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.111) mob senses (light, sneaking, view cone; losing track; the awareness gauge) and unaware blows
 		Senses.register();
 		Stench.register();
+		// (Andy's Kingdom Come pick w4) the lord's deer and boar: their meat is stolen goods
+		Poaching.register();
 		SmogFolk.register();
 		// (0.7.155) zombie awareness (Zombie Awareness, remade): zombies hear noise, see lights and smell blood, and call the horde
 		Awareness.register();
