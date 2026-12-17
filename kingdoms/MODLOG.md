@@ -26756,3 +26756,9 @@ Built; not played.
 - **Cut-in** (`client/spirits/SpiritCutIn`): a spirit execution or the start of Two as One washes the keeper's screen in the spirit's colour with running streaks and two big blocky runes (our own made-up rune letters) between black bars, for 1.5 s. It doesn't move the camera, and it can be skipped with Powers' skip key, a fresh attack or use, or getting hurt. Players within 24 blocks see the bars only.
 - **Grave ghosts chill** whoever walks through them: frost on the screen (100 frozen ticks), a cold breath of cloud and snowflakes, and a soft crunch.
 - Built (compileJava + compileClientJava); not played.
+
+## 0.22.24 (2026-12-17): NPC blocks sound like blocks, coach knows a swing left you open (#3669)
+
+- **NPC blocks** (MobBlocks): with Powers, a weapon an NPC catches your blow on clangs or knocks by its material (Powers' BlockSounds through ClashFx.met) instead of a shield knock on top; bare forearms thud; shields keep their knock.
+- **Coach line "swung"**: when you held F but your own swing or a flinch had your guard down, the trainer says so (9 lines, warm/plain/harsh) instead of "guard up".
+- Compiled; not played.
