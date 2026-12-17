@@ -33,10 +33,10 @@ import org.jspecify.annotations.Nullable;
  * train with you when asked by hail (the Training topic, {@link Hails.Topic#TRAIN}). Three ways, changed by hail at any time:
  * <ul>
  * <li><b>Spar</b> ({@link Hails.Act#TRAIN_SPAR}): they fight you with their own blows ({@link MobCombat}: their weapon's
- * moves, tells, wind-ups and reds, as in any fight), light at first; "Harder" and "Go easier" change how hard (how long they
- * rest between blows, and how much a blow takes).</li>
+ * moves, tells, wind-ups and reds, as in any fight, at a real fight's pace with no rest between blows: Andy, 2026-12-17),
+ * light at first; "Harder" and "Go easier" change how hard (how much a blow takes).</li>
  * <li><b>Repeat an attack</b> ({@link Hails.Act#TRAIN_REPEAT}): the same blow on the same line, never red and never a
- * feint (Powers' {@code GuardStances.hold}), at a steady beat and lightly, for you to practise stopping it.</li>
+ * feint (Powers' {@code GuardStances.hold}), at a real fight's pace and lightly, for you to practise stopping it.</li>
  * <li><b>Just block</b> ({@link Hails.Act#TRAIN_BLOCK}): they stand with their guard up and throw nothing; your blows land
  * soft on their guard, for practising strings.</li>
  * </ul>
@@ -54,18 +54,16 @@ public final class TrainingPartners {
 	static final double REACH = 2.6, CLOSE_SPEED = 1.0;
 	/** Light, steady, hard. */
 	static final int LIGHT = 0, STEADY = 1, HARD = 2;
-	/** A spar's rest after each blow (ticks past the swing itself), by how hard; and the share of a blow that's taken. */
-	static final int[] SPAR_REST = {50, 25, 0};
+	/** The share of a spar's blow that's taken, by how hard. Every way they fight goes at a real fight's pace, with no rest. */
 	static final float[] SPAR_SHARE = {0.25F, 0.5F, 1.0F};
-	/** A repeated attack's rest after each blow (ticks), and the share of it that's taken. */
-	static final int REPEAT_REST = 40;
+	/** The share of a repeated attack's blow that's taken. */
 	static final float REPEAT_SHARE = 0.25F;
 	/** Just blocking: the share of your blow that comes through their guard. */
 	static final float BLOCK_SHARE = 0.1F;
 	/** Nobody is taken under this share of their health. */
 	static final float FLOOR = 0.3F;
-	/** The first blow waits this long after they agree (ticks). */
-	static final int FIRST_BLOW = 40;
+	/** The first blow waits this long after they agree (ticks): long enough to see them ready. */
+	static final int FIRST_BLOW = 10;
 	/** Each blow is told back (Powers) for this long after it's thrown (ticks). */
 	static final int WATCH = 100;
 	/** After a session, blows between the two of you land on nothing for this long (ticks). */
@@ -511,8 +509,7 @@ public final class TrainingPartners {
 		watch(player, mob);
 		blow(level, mob, player);
 		if (MobCombat.swinging(mob)) {
-			int rest = s.mode == Mode.REPEAT ? REPEAT_REST : SPAR_REST[s.intensity];
-			s.nextBlow = now + MobCombat.swingTicks(mob) + rest;
+			s.nextBlow = now + MobCombat.swingTicks(mob);
 		}
 	}
 
