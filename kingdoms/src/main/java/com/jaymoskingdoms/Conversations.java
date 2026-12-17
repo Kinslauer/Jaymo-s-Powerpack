@@ -149,6 +149,11 @@ public final class Conversations {
 		final TalkBusy.@Nullable Why busyAtStart;
 		/** (watched talks) Who they were set on when it opened (you, for a guard come to arrest you). */
 		final @Nullable LivingEntity targetAtStart;
+		/**
+		 * What they sat on when it opened (a chair, a bench, a cart; null: on their feet). Andy's pick f2 (2026-12-17): one
+		 * sitting stays sat to talk; only getting on something new pulls them away.
+		 */
+		final net.minecraft.world.entity.@Nullable Entity seatAtStart;
 
 		Talk(Mob villager, long started, int patience) {
 			this(villager, started, patience, false, null, null);
@@ -163,6 +168,7 @@ public final class Conversations {
 			this.watched = watched;
 			this.busyAtStart = busyAtStart;
 			this.targetAtStart = targetAtStart;
+			this.seatAtStart = villager.getVehicle();
 		}
 	}
 
@@ -677,7 +683,7 @@ public final class Conversations {
 		if (FireAlarm.alarmed(mob)) {
 			return new Pull(CutTalks.Cause.ALARM, null, false);
 		}
-		if (!talk.watched && (mob.isPassenger() || mob.isInWater())) {
+		if (!talk.watched && (mob.isPassenger() && mob.getVehicle() != talk.seatAtStart || mob.isInWater())) {
 			return new Pull(CutTalks.Cause.OTHER, null, false);
 		}
 		LivingEntity target = Comrades.target(mob);

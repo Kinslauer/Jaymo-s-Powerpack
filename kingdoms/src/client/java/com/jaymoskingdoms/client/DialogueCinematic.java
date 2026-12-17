@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * out while their line's play so you can see the person you interact with. it should also pan and swap to outside on the
  * left or right of both characters." While the villager speaks you aren't drawn ({@link #hidesPlayer}), so the shot over
  * your shoulder sees them clearly. Your own lines are shot side-on, from outside the two of you, the other side each time.
- * The camera glides from shot to shot ({@link #PAN_PER_SECOND}) instead of cutting.
+ * (It glided from shot to shot then; since Andy's picks of 2026-12-17, below, it cuts.)
  *
  * <p>Andy (2026-11-21): the answers as a wheel worded by your origin ({@link TalkWheel}), and "the chat should also be
  * hidden for the duration of the interaction". The line you pick is what you say: it goes in the box under your own name
@@ -83,6 +83,18 @@ import org.jspecify.annotations.Nullable;
  * dropped and the answers come up now) and Leave; a click anywhere else goes on to the next paragraph. The server hears of
  * either ({@link com.jaymoskingdoms.BubbleTalk.CutIn}): a proud or hotheaded one minds it. When a talk ends, the last thing they said in it
  * stays over their head a few seconds ({@link SpeechBubbles#afterTalk}), so the talk and the bubble agree.
+ *
+ * <p>Andy's picks (2026-12-17, after his clip of a talk by a campfire: "talk should work similar to this for the swapped
+ * povs and back and forths"). The camera cuts, the instant a line starts and whenever the speaker changes, between three
+ * beats ({@link Beat}): their line, over your shoulder on them (you faded out, as before, p2); you picking an answer, from
+ * behind them on your face (p1); your line, side-on or on your face from their side, at random (p3). Each new line takes a
+ * framing of that beat's set ({@link Framing}: close, wide, from behind) other than the last (p4), and drifts a few inches
+ * while it holds (p5). The two of you keep one side of the line all talk, picked by where there's room (p7); each is framed
+ * at their own eye height, seated, a child or a giant (f1); a shot with no room falls back wide to close, the other
+ * shoulder, three-quarter, then side-on, never inside a wall or a body (f3). Both of you gesture on your own lines by their
+ * tone, and the one listening nods or looks away now and then (b1, b2). The camera runs at a table with a companion too,
+ * and for a moment when you answer a hail ({@link #hailed}, b3). Their words go in a box at the top in the middle, the
+ * answers in a numbered list low in the middle ({@link TalkList}, l2).
  */
 public final class DialogueCinematic {
 	/**
@@ -94,14 +106,28 @@ public final class DialogueCinematic {
 	static final int CUT_RADIUS = 30, CUT_EDGE = 18;
 	/** Each bar's height, as a share of the screen; how much of the way they slide a tick. */
 	static final float BAR_SHARE = 0.11F, BAR_EASE = 0.25F;
-	/** The villager's shot, over the player's shoulder: how far behind the player's eyes, to the side, and up (blocks). */
-	static final double CLOSE_BACK = 0.9, CLOSE_SIDE = 0.55, CLOSE_UP = 0.15;
-	/** The player's shot, wider and behind them: back, side, up (blocks). */
-	static final double WIDE_BACK = 2.0, WIDE_SIDE = 0.9, WIDE_UP = 0.5;
-	/** The side-on view of the two of them (the player's lines, or no room behind the player): how far out from the middle between them (blocks). */
-	static final double PROFILE_OUT = 2.4;
-	/** How quickly the camera glides to a new shot: the share of the way left it closes in a second (as 1 - e^-k). */
-	static final double PAN_PER_SECOND = 4.0;
+	/** The side-on view of the two of them: how far out from the middle between them, and up (blocks, for a body of {@link #MAN} high). */
+	static final double PROFILE_OUT = 2.4, PROFILE_UP = 0.5;
+	/** A grown body's height (blocks): shots are spaced for it, and closer or further for smaller or bigger folk. */
+	static final double MAN = 1.8;
+	/**
+	 * A shot over one's shoulder rides this share of the way from that one's eyes to the other's height (Andy's pick f1: a
+	 * seated villager, a child, a Stoneborn or a giant gets the camera lowered or raised to meet them).
+	 */
+	static final double MEET = 0.35;
+	/** (Andy's pick p5) Within a shot the camera drifts in this far at most (blocks), closing in on it over about this long (s). */
+	static final double DRIFT = 0.22, DRIFT_SECONDS = 6.0;
+	/** A chosen shot is given up for another once the room it has falls under this share of its distance. */
+	static final double ROOM_LOST = 0.55;
+	/** (Andy's pick b2) How often the one listening reacts to a line, and how soon into it at the least (ticks; up to twice that). */
+	static final float LISTEN_CHANCE = 0.6F;
+	static final int LISTEN_AFTER = 15;
+	/**
+	 * (Andy's pick b3) Answering a hail: the camera stays on you this long for your words, then on them this long for their
+	 * answer (ticks); moving off this far (blocks), a blow, or a screen opening ends it at once.
+	 */
+	static final int HAIL_MINE = 30, HAIL_THEIRS = 70;
+	static final double HAIL_STEP_OFF = 0.6;
 	/** How far the camera stays off a wall; the share of a shot's distance that must be free for it to be used. */
 	static final double WALL_MARGIN = 0.3, ROOM_NEEDED = 0.8;
 	/** How long the camera stays on the player after they pick an answer before it swaps to the villager's reply (ticks). */
@@ -120,6 +146,16 @@ public final class DialogueCinematic {
 	static final int OPEN_WAIT = 10;
 	/** The box: its left margin, its width at most and its text's wrap width, its padding, and its gap above the bottom bar (GUI pixels). */
 	public static final int BOX_MARGIN = 10, BOX_WIDTH = 220, BOX_PAD = 6, BOX_GAP = 8;
+	/**
+	 * The box at the top's widest and narrowest, words wrapped inside it, and the room kept clear down the left for MCA's
+	 * lines (name, trade, mood...) so a narrow screen's box never covers them (GUI pixels; Andy's pick l2).
+	 */
+	public static final int TOP_WIDTH = 300, TOP_NARROWEST = 180, INFO_ROOM = 150;
+
+	/** The top box's width on a screen {@code guiWidth} wide. */
+	static int topWidth(int guiWidth) {
+		return Math.max(TOP_NARROWEST, Math.min(TOP_WIDTH, guiWidth - INFO_ROOM * 2));
+	}
 	/** How far up from the bottom the action bar's line is drawn (vanilla's), and the room kept between it and the box (GUI pixels). */
 	static final int OVERLAY_Y = 68, OVERLAY_GAP = 3;
 	/** The speaker's name colour on our dark look (the box itself comes from TalkLook). */
@@ -181,10 +217,22 @@ public final class DialogueCinematic {
 	private static float wantYaw, wantPitch, headYaw, headPitch;
 	/** The box's line is the player's own (picked on the wheel), not the villager's. */
 	private static boolean lineMine;
-	/** Which side the player's side-on shot is from (flips each line); where the camera is and looks, eased (null: cut to the shot). */
-	private static boolean leftSide;
-	private static @Nullable Vec3 camAt, camLook;
-	private static long camMillis;
+	/**
+	 * (Andy's pick p7) The side of the line between the two of you the camera keeps for the whole talk: +1 your right, -1
+	 * your left, 0 not chosen yet (chosen by where there's room on the first shot).
+	 */
+	private static int keptSide;
+	/** The beat of the talk the camera last cut for, the framing it cut to, the fallback in use, and when the cut was (ms). */
+	private static @Nullable Beat beat;
+	private static @Nullable Framing framing;
+	private static int fallback = -1;
+	private static long cutAt;
+	/** (Andy's pick b2) When the one listening next reacts (client tick; 0 none due). */
+	private static int reactAt;
+	/** (Andy's pick b3) Answering a hail: the camera cuts to you for your words, to them for their answer, then back to play. */
+	private static boolean hailCut;
+	private static int hailUntil, hailTheirsAt;
+	private static @Nullable Vec3 hailFrom;
 
 	private DialogueCinematic() {
 	}
@@ -245,8 +293,18 @@ public final class DialogueCinematic {
 			ClientPlayNetworking.send(new DialogueCue.Open(villager));
 		}
 		wantYaw = wantPitch = headYaw = headPitch = 0.0F;
-		camAt = null;
-		camLook = null;
+		freshCamera();
+	}
+
+	/** A new talk: no side kept yet, no shot cut to. */
+	private static void freshCamera() {
+		keptSide = 0;
+		beat = null;
+		framing = null;
+		fallback = -1;
+		reactAt = 0;
+		hailCut = false;
+		hailFrom = null;
 	}
 
 	/** The speaker changed to {@code speaker} on {@code villager}'s talk screen. */
@@ -272,7 +330,6 @@ public final class DialogueCinematic {
 			if (!lineMine && !LINE.waiting()) {
 				LINE.clear(); // their last line is answered: the box waits for the next (or shows yours)
 			}
-			leftSide = !leftSide;
 		} else if (ticks < holdUntil) {
 			pending = speaker;
 		} else {
@@ -314,8 +371,7 @@ public final class DialogueCinematic {
 		lineFull = null;
 		lineLeft = 0;
 		lineMine = false;
-		camAt = null;
-		camLook = null;
+		freshCamera();
 	}
 
 	/**
@@ -381,9 +437,11 @@ public final class DialogueCinematic {
 		return running && villagerId == villager && !lineMine ? LINE.text() : null;
 	}
 
-	/** Whether {@code entity} isn't drawn now: the player, while the villager is speaking to them. */
+	/** Whether {@code entity} isn't drawn now: the player, while the villager is speaking to them over their shoulder. */
 	public static boolean hidesPlayer(Entity entity) {
-		return running && speaker != Speaker.PLAYER && entity == Minecraft.getInstance().player;
+		// (Andy's pick p2: faded out while they speak over your shoulder; p1: drawn while you pick, your face in the shot)
+		return running && entity == Minecraft.getInstance().player && (beat != null ? beat == Beat.THEIRS && framing != null && framing.overYou
+			&& framing != Framing.SIDE_ON : speaker != Speaker.PLAYER);
 	}
 
 	/**
@@ -391,7 +449,7 @@ public final class DialogueCinematic {
 	 * their head. The same words again leave the box as it is.
 	 */
 	public static boolean said(int entityId, Component text) {
-		if (!running || entityId != villager) {
+		if (!running || hailCut || entityId != villager) {
 			return false;
 		}
 		theirLast = text;
@@ -549,7 +607,7 @@ public final class DialogueCinematic {
 	 * waiting (as the hail brought them in) aren't said twice. False when it isn't the one being talked to.
 	 */
 	public static boolean saidAll(int entityId, java.util.List<Component> lines) {
-		if (!running || entityId != villager) {
+		if (!running || hailCut || entityId != villager) {
 			return false;
 		}
 		int from = 0;
@@ -571,6 +629,11 @@ public final class DialogueCinematic {
 	 * waiting comes up). False when no line wants a click, so the click goes on to whatever it was for.
 	 */
 	public static boolean click() {
+		if (running && hailCut) {
+			// (a hail's moment on camera: a click is back to play at once)
+			stop(Minecraft.getInstance(), false);
+			return true;
+		}
 		if (running && cutUp()) {
 			// (Andy's pick l2) Cut in or Leave, picked on their little wheel; a click anywhere else goes on to the next paragraph
 			int at = cutAt();
@@ -662,6 +725,13 @@ public final class DialogueCinematic {
 	public static void mine(Component text) {
 		if (running) {
 			show(text, true);
+			LocalPlayer self = Minecraft.getInstance().player;
+			if (self != null) {
+				// (Andy's pick b1) your own hands with your words too
+				String low = text.getString().strip().toLowerCase(java.util.Locale.ROOT);
+				TalkPose.play(self, low.endsWith("?") ? com.jaymoskingdoms.Chats.Emote.LIFT : low.startsWith("yes") || low.startsWith("aye")
+					? com.jaymoskingdoms.Chats.Emote.NOD : tone(low), true);
+			}
 		}
 	}
 
@@ -675,7 +745,7 @@ public final class DialogueCinematic {
 		Entity them = own || minecraft.level == null ? null : minecraft.level.getEntity(villager);
 		// (their murmur under their words, and their head with them: Andy's picks d1, d3)
 		LINE.voice(them);
-		LINE.set(text, minecraft.font, BOX_WIDTH - BOX_PAD * 2);
+		LINE.set(text, minecraft.font, topWidth(minecraft.getWindow().getGuiScaledWidth()) - BOX_PAD * 2);
 		if (them != null) {
 			headFor(them, text.getString());
 		}
@@ -698,6 +768,89 @@ public final class DialogueCinematic {
 		}
 		if (emote != null) {
 			TalkPose.play(them, emote, true);
+		} else {
+			// (Andy's pick b1) else their hands with the words, by the line's tone, unless the server's gesture is on already
+			TalkPose.play(them, tone(low), false);
+		}
+	}
+
+	/**
+	 * (Andy's pick b1, 2026-12-17) How a line is said with the hands, by its tone: a plea, a no waved off, a laugh, a point
+	 * at something, unsure, else hands moving with the words.
+	 */
+	static com.jaymoskingdoms.Chats.Emote tone(String low) {
+		if (low.startsWith("no") && (low.length() == 2 || !Character.isLetter(low.charAt(2))) || low.startsWith("never") || low.startsWith("nay")
+			|| low.startsWith("don't") || low.startsWith("not ")) {
+			return com.jaymoskingdoms.Chats.Emote.SHAKE;
+		}
+		if (low.contains("please") || low.contains("i beg") || low.contains("help me") || low.contains("could you") || low.contains("would you")
+			|| low.contains("i need")) {
+			return com.jaymoskingdoms.Chats.Emote.PLEAD;
+		}
+		if (low.contains("haha") || low.contains("ha!") || low.contains("heh")) {
+			return com.jaymoskingdoms.Chats.Emote.LAUGH;
+		}
+		if (low.contains("over there") || low.contains("that way") || low.contains("yonder") || low.contains("look at") || low.contains("you!")) {
+			return com.jaymoskingdoms.Chats.Emote.POINT;
+		}
+		if (low.startsWith("well") || low.startsWith("um") || low.startsWith("er") && low.length() > 2 && !Character.isLetter(low.charAt(2))
+			|| low.contains("i suppose") || low.contains("i guess") || low.contains("not sure")) {
+			return com.jaymoskingdoms.Chats.Emote.RUB_HEAD;
+		}
+		return com.jaymoskingdoms.Chats.Emote.GESTURE;
+	}
+
+	/**
+	 * (Andy's pick b2) How the one listening takes a line: a nod for thanks, sorry or agreement, the eyes down at bad news,
+	 * a hand to the chin at a question, the head up at a shout; null mostly (they just listen).
+	 */
+	static com.jaymoskingdoms.Chats.@Nullable Emote listening(String low) {
+		if (BAD_NEWS.matcher(low).find()) {
+			return com.jaymoskingdoms.Chats.Emote.LOOK_DOWN;
+		}
+		if (LYING.matcher(low).find()) {
+			// (Andy's pick b2: a look away when lied to; the words are all the client has to go on)
+			return com.jaymoskingdoms.Chats.Emote.LOOK_AROUND;
+		}
+		if (AGREED.matcher(low).find()) {
+			return com.jaymoskingdoms.Chats.Emote.NOD;
+		}
+		if (low.endsWith("?")) {
+			return com.jaymoskingdoms.Chats.Emote.CHIN;
+		}
+		if (low.endsWith("!")) {
+			return com.jaymoskingdoms.Chats.Emote.LIFT;
+		}
+		return java.util.concurrent.ThreadLocalRandom.current().nextFloat() < 0.4F ? com.jaymoskingdoms.Chats.Emote.NOD : null;
+	}
+
+	/** Whole words for {@link #listening}: bad news, a lie, thanks or agreement ("raid" not in "afraid", "lie" not in "believe"). */
+	private static final java.util.regex.Pattern BAD_NEWS = java.util.regex.Pattern.compile(
+		"\\b(dead|died|dies|killed|lost|missing|sick|burn(ed|t|ing)?|raid(s|ed|ers)?|war|sorry for)\\b"),
+		LYING = java.util.regex.Pattern.compile("\\b(lie|lies|lying|liar|swear it|trust me)\\b"),
+		AGREED = java.util.regex.Pattern.compile("\\b(thanks?|thank you|sorry|of course)\\b|^(yes|aye)\\b");
+
+	/** (Andy's pick b2) The one listening reacts a moment into the other's line, now and then. */
+	private static void listenerLater() {
+		reactAt = java.util.concurrent.ThreadLocalRandom.current().nextFloat() < LISTEN_CHANCE
+			? ticks + LISTEN_AFTER + java.util.concurrent.ThreadLocalRandom.current().nextInt(LISTEN_AFTER) : 0;
+	}
+
+	/** The listener's reaction, when it's due: you while they speak, them while you do. */
+	private static void react(Minecraft minecraft) {
+		if (reactAt <= 0 || ticks < reactAt || minecraft.level == null || minecraft.player == null) {
+			return;
+		}
+		reactAt = 0;
+		Entity them = minecraft.level.getEntity(villager);
+		Entity listener = beat == Beat.MINE ? them : beat == Beat.THEIRS ? minecraft.player : null;
+		Component words = LINE.text();
+		if (listener == null || words == null || TalkPose.busy(listener)) {
+			return;
+		}
+		com.jaymoskingdoms.Chats.Emote emote = listening(words.getString().strip().toLowerCase(java.util.Locale.ROOT));
+		if (emote != null) {
+			TalkPose.play(listener, emote, false);
 		}
 	}
 
@@ -820,89 +973,146 @@ public final class DialogueCinematic {
 		return true;
 	}
 
+	/**
+	 * (Andy's pick b3, 2026-12-17) You answered {@code entityId}'s hail (an answer to their question, or your words back to
+	 * what they said, on the hail wheel): the camera cuts to you for your words and to them for their answer, then back to
+	 * play. Their words stay over their head as a hail's do (no box, nothing to click). Not when a talk is on already.
+	 */
+	public static void hailed(int entityId) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (running || minecraft.level == null || minecraft.player == null || minecraft.gui.screen() != null) {
+			return;
+		}
+		Entity them = minecraft.level.getEntity(entityId);
+		if (them == null || !them.isAlive() || them.distanceTo(minecraft.player) > 8.0F) {
+			return;
+		}
+		freshCamera();
+		running = true;
+		hailCut = true;
+		villager = entityId;
+		viewBefore = minecraft.options.getCameraType();
+		speaker = Speaker.PLAYER;
+		pending = null;
+		holdUntil = 0;
+		LINE.clear();
+		QUEUE.clear();
+		startedAt = ticks;
+		hailTheirsAt = ticks + HAIL_MINE;
+		hailUntil = hailTheirsAt + HAIL_THEIRS;
+		hailFrom = minecraft.player.position();
+		wantYaw = wantPitch = headYaw = headPitch = 0.0F;
+		listenerLater();
+	}
+
+	/** A hail's cut, a tick on: to their answer after your words, and over when it's said, or when you move off, are struck or open a screen. */
+	private static void hailTick(Minecraft minecraft) {
+		LocalPlayer self = minecraft.player;
+		Entity them = minecraft.level == null ? null : minecraft.level.getEntity(villager);
+		boolean moved = self != null && hailFrom != null && self.position().subtract(hailFrom).horizontalDistance() > HAIL_STEP_OFF;
+		if (self == null || them == null || !them.isAlive() || moved || self.hurtTime > 0 || minecraft.gui.screen() != null || ticks >= hailUntil) {
+			stop(minecraft, false);
+			return;
+		}
+		if (speaker == Speaker.PLAYER && ticks >= hailTheirsAt) {
+			speaker = Speaker.VILLAGER;
+		}
+		react(minecraft);
+		minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		face(minecraft, self, them);
+	}
+
 	private static void tick(Minecraft minecraft) {
 		ticks++;
 		barsO = bars;
 		LINE.tick();
-		if (running && minecraft.level != null && ticks % 20 == 0 && answersUp() && !LINE.waiting()) {
-			// (d3) waiting on your answer, they breathe
-			Entity waiting = minecraft.level.getEntity(villager);
-			if (waiting != null && !TalkPose.busy(waiting)) {
-				TalkPose.play(waiting, com.jaymoskingdoms.Chats.Emote.BREATHE, false);
-			}
-		}
-		boolean yoursUp = lineMine && LINE.waiting();
-		if (pending != null && ticks >= holdUntil && !yoursUp) {
-			speaker = pending;
-			pending = null;
-		}
-		LocalPlayer self = minecraft.player;
-		Screen screen = minecraft.gui.screen();
-		// (an illager's talk screen too: it is laid out as MCA's and gets the same camera, IllagerTalkScreen; and one of our
-		// talk screens opened by itself, TalkScreen, not one set aside from MCA's talk on the same person)
-		boolean talking = self != null && minecraft.level != null && (screen instanceof InteractScreen || screen instanceof IllagerTalkScreen
-			|| screen instanceof TalkScreen && !(running && mca && aside(screen)));
-		if (talking && !running) {
-			Entity v = villagerOf(screen);
-			if (v != null) {
-				start(minecraft, v.getId());
-			}
-		}
-		if (talking) {
-			replying = false;
-			again = false;
-			leaving = false;
-			mca = screen instanceof InteractScreen;
-			if (aside) {
-				// (back from Family Tree: the talk goes on; the server is told so)
-				aside = false;
-				if (ClientPlayNetworking.canSend(DialogueCue.Again.TYPE)) {
-					ClientPlayNetworking.send(new DialogueCue.Again(villager));
+		if (running && hailCut) {
+			hailTick(minecraft);
+		} else {
+			if (running && minecraft.level != null && ticks % 20 == 0 && answersUp() && !LINE.waiting()) {
+				// (d3) waiting on your answer, they breathe
+				Entity waiting = minecraft.level.getEntity(villager);
+				if (waiting != null && !TalkPose.busy(waiting)) {
+					TalkPose.play(waiting, com.jaymoskingdoms.Chats.Emote.BREATHE, false);
 				}
 			}
-		} else if (running && mca && !leaving && aside(screen)) {
-			// Family Tree, or one of our talk screens on them: the talk waits for it
-			if (!aside) {
-				aside = true;
+			boolean yoursUp = lineMine && LINE.waiting();
+			if (pending != null && ticks >= holdUntil && !yoursUp) {
+				speaker = pending;
+				pending = null;
+			}
+			LocalPlayer self = minecraft.player;
+			Screen screen = minecraft.gui.screen();
+			// (an illager's talk screen too: it is laid out as MCA's and gets the same camera, IllagerTalkScreen; and one of our
+			// talk screens opened by itself, TalkScreen, not one set aside from MCA's talk on the same person)
+			// (Andy's pick b3, 2026-12-17) and sitting at a table with a companion, TableTalkScreen
+			boolean talking = self != null && minecraft.level != null && (screen instanceof InteractScreen || screen instanceof IllagerTalkScreen
+				|| screen instanceof TableTalkScreen || screen instanceof TalkScreen && !(running && mca && aside(screen)));
+			if (talking && !running) {
+				Entity v = villagerOf(screen);
+				if (v != null) {
+					start(minecraft, v.getId());
+				}
+			}
+			if (talking) {
 				replying = false;
 				again = false;
-				if (ClientPlayNetworking.canSend(DialogueCue.Aside.TYPE)) {
-					ClientPlayNetworking.send(new DialogueCue.Aside(villager));
+				leaving = false;
+				mca = screen instanceof InteractScreen;
+				if (aside) {
+					// (back from Family Tree: the talk goes on; the server is told so)
+					aside = false;
+					if (ClientPlayNetworking.canSend(DialogueCue.Again.TYPE)) {
+						ClientPlayNetworking.send(new DialogueCue.Again(villager));
+					}
+				}
+			} else if (running && mca && !leaving && aside(screen)) {
+				// Family Tree, or one of our talk screens on them: the talk waits for it
+				if (!aside) {
+					aside = true;
+					replying = false;
+					again = false;
+					if (ClientPlayNetworking.canSend(DialogueCue.Aside.TYPE)) {
+						ClientPlayNetworking.send(new DialogueCue.Aside(villager));
+					}
+				}
+			} else if (running && !replying && !again && screen == null && self != null && minecraft.level != null
+				&& (mca && !leaving || ticks - lastCue <= REPLY_WINDOW)) {
+				// the menu shut after a pick (or, Andy 2026-11-27, any talk action, or a screen set aside): their reply is still
+				// to come, and then the talk goes on
+				replying = true;
+				replyFrom = ticks;
+				aside = false;
+			}
+			if (replying && pending == null && speaker == Speaker.PLAYER && ticks >= holdUntil && !yoursUp) {
+				// (nothing more came from the server: it's their turn all the same)
+				speaker = Speaker.VILLAGER;
+			}
+			if (running && replying && mca && !leaving && replied(minecraft)) {
+				// (Andy 2026-11-27) said and read: back to the wheel, unless the server says the talk is over
+				replying = false;
+				again = true;
+				againFrom = ticks;
+				if (ClientPlayNetworking.canSend(DialogueCue.Again.TYPE)) {
+					ClientPlayNetworking.send(new DialogueCue.Again(villager));
+				} else {
+					stop(minecraft);
 				}
 			}
-		} else if (running && !replying && !again && screen == null && self != null && minecraft.level != null
-			&& (mca && !leaving || ticks - lastCue <= REPLY_WINDOW)) {
-			// the menu shut after a pick (or, Andy 2026-11-27, any talk action, or a screen set aside): their reply is still
-			// to come, and then the talk goes on
-			replying = true;
-			replyFrom = ticks;
-			aside = false;
-		}
-		if (replying && pending == null && speaker == Speaker.PLAYER && ticks >= holdUntil && !yoursUp) {
-			// (nothing more came from the server: it's their turn all the same)
-			speaker = Speaker.VILLAGER;
-		}
-		if (running && replying && mca && !leaving && replied(minecraft)) {
-			// (Andy 2026-11-27) said and read: back to the wheel, unless the server says the talk is over
-			replying = false;
-			again = true;
-			againFrom = ticks;
-			if (ClientPlayNetworking.canSend(DialogueCue.Again.TYPE)) {
-				ClientPlayNetworking.send(new DialogueCue.Again(villager));
-			} else {
+			boolean waiting = (replying || again) && screen == null;
+			if (running && (!(talking || waiting || aside && aside(screen)) || self == null || minecraft.level == null
+				|| replying && replied(minecraft) || again && ticks - againFrom > AGAIN_WAIT)) {
 				stop(minecraft);
 			}
-		}
-		boolean waiting = (replying || again) && screen == null;
-		if (running && (!(talking || waiting || aside && aside(screen)) || self == null || minecraft.level == null
-			|| replying && replied(minecraft) || again && ticks - againFrom > AGAIN_WAIT)) {
-			stop(minecraft);
-		}
-		if (running) {
-			minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-			Entity them = minecraft.level.getEntity(villager);
-			if (them != null) {
-				face(minecraft, self, them);
+			if (running) {
+				minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+				Entity them = minecraft.level.getEntity(villager);
+				if (them != null) {
+					face(minecraft, self, them);
+				}
+			}
+			if (running) {
+				react(minecraft);
 			}
 		}
 		bars += ((running ? 1.0F : 0.0F) - bars) * BAR_EASE;
@@ -946,7 +1156,79 @@ public final class DialogueCinematic {
 		if (screen instanceof TalkScreen talk && Minecraft.getInstance().level != null) {
 			return Minecraft.getInstance().level.getEntity(talk.entityId());
 		}
+		if (screen instanceof TableTalkScreen table && Minecraft.getInstance().level != null) {
+			return Minecraft.getInstance().level.getEntity(table.entityId());
+		}
 		return null;
+	}
+
+	/**
+	 * The beats of a talk the camera cuts between (Andy's picks p1 to p3, after his clip of 2026-12-16): their line, said over
+	 * your shoulder on their face with you faded out; your pick, from behind them on your face; your line, side-on or from
+	 * their side on your face, at random.
+	 */
+	enum Beat {
+		THEIRS(Framing.OVER_YOU_CLOSE, Framing.OVER_YOU_WIDE, Framing.BEHIND_YOU),
+		PICK(Framing.OVER_THEM_CLOSE, Framing.OVER_THEM_WIDE, Framing.SIDE_ON),
+		MINE(Framing.SIDE_ON, Framing.OVER_THEM_CLOSE, Framing.BEHIND_THEM);
+
+		/** (Andy's pick p4) The framings a beat cuts to: a fresh one each time, never the one just shown. */
+		final Framing[] framings;
+
+		Beat(Framing... framings) {
+			this.framings = framings;
+		}
+	}
+
+	/**
+	 * One framing: over whose shoulder (or side-on), how far back, out to the kept side and up (blocks, for a body of
+	 * {@link #MAN}), and how far its look leans from the face it's on towards the middle of the two of you.
+	 */
+	enum Framing {
+		OVER_YOU_CLOSE(true, 0.9, 0.55, 0.15, 0.0),
+		OVER_YOU_WIDE(true, 2.0, 0.9, 0.35, 0.15),
+		BEHIND_YOU(true, 1.4, 1.6, 0.1, 0.35),
+		OVER_THEM_CLOSE(false, 0.9, 0.55, 0.15, 0.0),
+		OVER_THEM_WIDE(false, 2.0, 0.9, 0.35, 0.15),
+		BEHIND_THEM(false, 1.4, 1.6, 0.1, 0.35),
+		SIDE_ON(true, 0.0, 0.0, 0.0, 0.0);
+
+		/** Over your shoulder (on their face), else over theirs (on yours). */
+		final boolean overYou;
+		final double back, out, up, lean;
+
+		Framing(boolean overYou, double back, double out, double up, double lean) {
+			this.overYou = overYou;
+			this.back = back;
+			this.out = out;
+			this.up = up;
+			this.lean = lean;
+		}
+
+		/** The framing like this one, nearer in (for a tight spot), or itself. */
+		Framing closer() {
+			return switch (this) {
+				case OVER_YOU_WIDE, BEHIND_YOU -> OVER_YOU_CLOSE;
+				case OVER_THEM_WIDE, BEHIND_THEM -> OVER_THEM_CLOSE;
+				default -> this;
+			};
+		}
+
+		/** The three-quarter framing on the same face. */
+		Framing threeQuarter() {
+			return this == SIDE_ON ? this : this.overYou ? BEHIND_YOU : BEHIND_THEM;
+		}
+	}
+
+	/** The beat of the talk now: your line, your pick (the answers up), else their line. */
+	private static Beat beatNow() {
+		if (speaker == Speaker.PLAYER) {
+			return Beat.MINE;
+		}
+		if (!hailCut && !replying && !again && answersUp() && Minecraft.getInstance().gui.screen() != null) {
+			return Beat.PICK;
+		}
+		return Beat.THEIRS;
 	}
 
 	/** Where the camera sits and which way it looks this frame, or null when the cutscene isn't running. */
@@ -965,47 +1247,65 @@ public final class DialogueCinematic {
 		Vec3 axis = new Vec3(you.x - me.x, 0.0, you.z - me.z);
 		axis = axis.lengthSqr() < 1.0E-6 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : axis.normalize();
 		Vec3 side = new Vec3(-axis.z, 0.0, axis.x);
-		boolean wide = speaker == Speaker.PLAYER;
-		double back = wide ? WIDE_BACK : CLOSE_BACK, out = wide ? WIDE_SIDE : CLOSE_SIDE, up = wide ? WIDE_UP : CLOSE_UP;
-		// the villager's face while they speak, both of them while the player does
-		Vec3 look = wide ? me.add(you).scale(0.5) : you;
-		Vec3 mid = me.add(you).scale(0.5);
-		double flip = leftSide ? -1.0 : 1.0;
-		Vec3[] shoulder = { me, me.add(axis.scale(-back)).add(side.scale(out)).add(0.0, up, 0.0) };
-		Vec3[] otherShoulder = { me, me.add(axis.scale(-back)).add(side.scale(-out)).add(0.0, up, 0.0) };
-		Vec3[] profile = { mid, mid.add(side.scale(PROFILE_OUT * flip)).add(0.0, WIDE_UP, 0.0) };
-		Vec3[] otherProfile = { mid, mid.add(side.scale(-PROFILE_OUT * flip)).add(0.0, WIDE_UP, 0.0) };
-		// the villager's lines over one shoulder, else the other, else side-on; the player's side-on (this line's side
-		// first), else from behind; whichever has room first
-		Vec3[][] shots = wide ? new Vec3[][] { profile, otherProfile, shoulder, otherShoulder }
-			: new Vec3[][] { shoulder, otherShoulder, profile, otherProfile };
-		Vec3 pos = null;
-		double best = -1.0;
-		for (Vec3[] shot : shots) {
-			Vec3 at = clipped(self, shot[0], shot[1]);
-			double room = at.distanceTo(shot[0]) / shot[1].distanceTo(shot[0]);
-			if (room >= ROOM_NEEDED) {
-				pos = at;
-				break;
-			}
-			if (room > best) {
-				best = room;
-				pos = at;
-			}
+		if (keptSide == 0) {
+			// (Andy's pick p7) the side with more room, kept for the whole talk
+			double right = room(self, them, me, you, axis, side, Framing.OVER_YOU_CLOSE, 1) + room(self, them, me, you, axis, side, Framing.OVER_THEM_CLOSE, 1);
+			double left = room(self, them, me, you, axis, side, Framing.OVER_YOU_CLOSE, -1) + room(self, them, me, you, axis, side, Framing.OVER_THEM_CLOSE, -1);
+			keptSide = left > right + 0.05 ? -1 : 1;
 		}
-		// glide there from where the camera was, not a cut
+		Beat now = beatNow();
 		long millis = net.minecraft.util.Util.getMillis();
-		if (camAt == null || camLook == null || camAt.distanceToSqr(pos) > 64.0) {
-			camAt = pos;
-			camLook = look;
-		} else {
-			double share = 1.0 - Math.exp(-PAN_PER_SECOND * Math.min(0.25, (millis - camMillis) / 1000.0));
-			camAt = camAt.lerp(pos, share);
-			camLook = camLook.lerp(look, share);
+		if (now != beat || framing == null) {
+			// (Andy's picks p5, p6) a hard cut the moment the beat changes, to a framing of that beat's not just shown
+			Framing[] set = now.framings;
+			Framing pick;
+			do {
+				pick = set[java.util.concurrent.ThreadLocalRandom.current().nextInt(set.length)];
+			} while (pick == framing && set.length > 1);
+			beat = now;
+			framing = pick;
+			fallback = -1;
+			cutAt = millis;
+			if (now != Beat.PICK) {
+				listenerLater();
+			}
 		}
-		camMillis = millis;
-		pos = camAt;
-		look = camLook;
+		// (Andy's pick f3) the framing wanted, else the fallbacks in turn: nearer in, over the other shoulder, the three-quarter
+		// shot, side-on, then side-on from the other side; whichever first has room, never in a wall or a body
+		Framing want = framing;
+		Shot[] tries = {
+			new Shot(want, keptSide), new Shot(want.closer(), keptSide), new Shot(want, -keptSide), new Shot(want.threeQuarter(), keptSide),
+			new Shot(want.closer(), -keptSide), new Shot(Framing.SIDE_ON, keptSide), new Shot(Framing.SIDE_ON, -keptSide) };
+		if (fallback >= 0 && room(self, them, me, you, axis, side, tries[fallback].framing(), tries[fallback].side()) < ROOM_LOST) {
+			fallback = -1;
+		}
+		if (fallback < 0) {
+			double best = -1.0;
+			for (int i = 0; i < tries.length; i++) {
+				double room = room(self, them, me, you, axis, side, tries[i].framing(), tries[i].side());
+				if (room >= ROOM_NEEDED) {
+					fallback = i;
+					break;
+				}
+				if (room > best) {
+					best = room;
+					fallback = i;
+				}
+			}
+		}
+		Shot shot = tries[fallback];
+		Vec3[] placed = place(me, you, axis, side, shot.framing(), shot.side(), self, them);
+		Vec3 pos = clipped(self, placed[0], placed[1]);
+		Vec3 look = placed[2];
+		// (Andy's pick p5) a slow drift in within the shot, a few inches
+		double seconds = (millis - cutAt) / 1000.0;
+		Vec3 toward = look.subtract(pos);
+		double far = toward.length();
+		if (far > 1.0E-3) {
+			double drift = Math.min(DRIFT, far * 0.15) * (1.0 - Math.exp(-seconds / DRIFT_SECONDS));
+			Vec3 moved = pos.add(toward.scale(drift / far));
+			pos = clipped(self, pos, moved);
+		}
 		Vec3 dir = look.subtract(pos);
 		if (dir.lengthSqr() < 1.0E-6) {
 			dir = Vec3.directionFromRotation(0.0F, self.getYRot());
@@ -1015,6 +1315,64 @@ public final class DialogueCinematic {
 		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z));
 		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0)));
 		return new double[] { pos.x, pos.y, pos.z, yaw, pitch };
+	}
+
+	/** A framing from one side of the line between you. */
+	private record Shot(Framing framing, int side) {
+	}
+
+	/**
+	 * Where {@code framing} from {@code sideSign}'s side puts the camera: {where it's anchored (the eyes it's over, or the
+	 * middle), where it sits, where it looks}. Spaced by the size of the one it's over (Andy's pick f1), and its height met
+	 * part way to the other's.
+	 */
+	private static Vec3[] place(Vec3 me, Vec3 you, Vec3 axis, Vec3 side, Framing framing, int sideSign, Entity self, Entity them) {
+		Vec3 mid = me.add(you).scale(0.5);
+		if (framing == Framing.SIDE_ON) {
+			double k = size((self.getBbHeight() + them.getBbHeight()) * 0.5);
+			Vec3 at = mid.add(side.scale(PROFILE_OUT * k * sideSign)).add(0.0, PROFILE_UP * k, 0.0);
+			return new Vec3[] { mid, at, mid };
+		}
+		Vec3 over = framing.overYou ? me : you, on = framing.overYou ? you : me;
+		Vec3 away = framing.overYou ? axis : axis.reverse();
+		double k = size((framing.overYou ? self : them).getBbHeight());
+		double y = Mth.lerp(MEET, over.y, on.y) + framing.up * k;
+		Vec3 at = over.add(away.scale(-framing.back * k)).add(side.scale(framing.out * k * sideSign));
+		at = new Vec3(at.x, y, at.z);
+		Vec3 look = on.lerp(mid, framing.lean);
+		return new Vec3[] { over, at, look };
+	}
+
+	/** How much bigger or smaller than a grown man a body of {@code height} is, for spacing shots. */
+	private static double size(double height) {
+		return Mth.clamp(height / MAN, 0.6, 2.5);
+	}
+
+	/**
+	 * The share of {@code framing}'s distance from its anchor that's free (0 to 1): a wall short of it cuts it, and a body
+	 * where it would sit leaves it none.
+	 */
+	private static double room(LocalPlayer self, Entity them, Vec3 me, Vec3 you, Vec3 axis, Vec3 side, Framing framing, int sideSign) {
+		Vec3[] placed = place(me, you, axis, side, framing, sideSign, self, them);
+		double whole = placed[1].distanceTo(placed[0]);
+		if (whole < 1.0E-3) {
+			return 1.0;
+		}
+		Vec3 at = clipped(self, placed[0], placed[1]);
+		double room = at.distanceTo(placed[0]) / whole;
+		if (room >= ROOM_NEEDED) {
+			net.minecraft.world.phys.AABB spot = new net.minecraft.world.phys.AABB(at, at).inflate(0.2);
+			boolean hidden = framing.overYou && framing != Framing.SIDE_ON;
+			for (Entity e : self.level().getEntities((Entity)null, spot, e -> e instanceof net.minecraft.world.entity.LivingEntity && e.isAlive())) {
+				if (e == self && hidden) {
+					continue; // (you're faded out from your own shoulder's shots)
+				}
+				if (e.getBoundingBox().inflate(0.1).contains(at)) {
+					return 0.0;
+				}
+			}
+		}
+		return room;
 	}
 
 	/** {@code want}, or short of it where a wall stands between it and {@code from}. */
@@ -1041,7 +1399,7 @@ public final class DialogueCinematic {
 		graphics.fill(0, 0, width, bar, 0xFF000000);
 		graphics.fill(0, height - bar, width, height, 0xFF000000);
 		if (running && LINE.text() != null) {
-			box(graphics, delta.getGameTimeDeltaPartialTick(false), height - bar);
+			box(graphics, delta.getGameTimeDeltaPartialTick(false), bar);
 		}
 		if (cutUp()) {
 			cutWheel(graphics);
@@ -1054,23 +1412,24 @@ public final class DialogueCinematic {
 	 * row and the prompt's.
 	 */
 	private static int overlayLift(int height, float partial) {
-		if (!running || LINE.text() == null) {
+		// (the box is at the top now, Andy's pick l2: the action bar's line clears the answers' list low in the middle)
+		if (!running || Minecraft.getInstance().gui.screen() == null || !answersUp()) {
 			return 0;
 		}
-		int bar = Math.round(height * BAR_SHARE * Mth.lerp(partial, barsO, bars));
-		net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
-		int rowHeight = font.lineHeight + 1;
-		int boxTop = height - bar - BOX_GAP - (TypedLine.PAD * 2 + LINE.rows().size() * rowHeight + (rowHeight + 2) * 2);
-		int lineBottom = height - OVERLAY_Y - 4 + font.lineHeight;
-		return Math.max(0, lineBottom - (boxTop - OVERLAY_GAP));
+		int lineBottom = height - OVERLAY_Y - 4 + Minecraft.getInstance().font.lineHeight;
+		return Math.max(0, lineBottom - (TalkList.top() - OVERLAY_GAP));
 	}
 
-	/** The speaker's name and words, typed out, in a box low on the left with its foot {@link #BOX_GAP} over {@code floor}. */
-	private static void box(GuiGraphicsExtractor graphics, float partial, int floor) {
+
+	/**
+	 * The speaker's name and words, typed out, in a box at the top in the middle, {@link #BOX_GAP} under the top bar
+	 * (Andy's pick l2, 2026-12-17, as in his clip; it was low on the left).
+	 */
+	private static void box(GuiGraphicsExtractor graphics, float partial, int ceiling) {
 		Minecraft minecraft = Minecraft.getInstance();
 		Entity them = minecraft.level == null ? null : minecraft.level.getEntity(villager);
 		Entity speaking = lineMine ? minecraft.player : them;
 		Component name = speaking == null ? null : speaking.getDisplayName();
-		LINE.draw(graphics, minecraft.font, name, NAME_COLOR, partial, BOX_MARGIN, floor - BOX_GAP);
+		LINE.drawTop(graphics, minecraft.font, name, NAME_COLOR, partial, graphics.guiWidth() / 2, ceiling + BOX_GAP);
 	}
 }
