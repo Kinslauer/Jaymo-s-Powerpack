@@ -16655,3 +16655,10 @@ Built; not played.
 
 - With Jaymo's Kingdoms: every magic effect a power shows (`MagicFx`) counts as magic worked there. Kingdoms' witches within 24 blocks that are after no one come to look (Andy's monster pick a6) (`KingdomsCompat.magic`).
 - Built; not played.
+
+## 0.36.7 (2026-12-17): crystal spirits - ice-blue ghosts, crystal projection and shades (#3664)
+
+- **Ghosts ice blue**: downed and Limbo player ghosts are tinted toward cyan ice, their motes and the out-of-body screen wash are ice blue. They fade as before.
+- **Wind's Spirit Projection** is the same ghost cut in ice-blue crystal (`client/fx/Crystal`, a copy of Kingdoms' since Powers runs without it): it gathers out of square pieces with a glass chime as it rises and shatters going back (`PlayerGhost.chosen`, synced).
+- **Darktide Shade and Mirror Shade** are the player's own model in dark blue crystal (`SpiritPlayerPass`), no skin layer.
+- Built (compileJava + compileClientJava); not played.
