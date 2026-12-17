@@ -1127,7 +1127,9 @@ public final class Fighting {
 		com.jaymospowers.combat.moves.MoveEffects.aimed(player, target);
 		float dealt = owner == null ? damage : owner.damage(player, target, variant, damage, held(player));
 		// (a sprint attack lands a quarter harder, combat.SprintAttacks)
-		return sprintAttacking(player) ? dealt * SprintAttacks.HARDER : dealt;
+		dealt = sprintAttacking(player) ? dealt * SprintAttacks.HARDER : dealt;
+		// (and so does a blow on the line the foe's guard leaves open, combat.OpenLines)
+		return OpenLines.damage(player, target, dealt);
 	}
 
 	/**
@@ -1704,6 +1706,8 @@ public final class Fighting {
 			// (it staggers, a power's element bursts, a ninjato's second slash follows: combat.SprintAttacks)
 			SprintAttacks.landed(player, target, damage);
 		}
+		// (on the open line it staggers, and at the head it dazes: combat.OpenLines)
+		OpenLines.landed(player, target);
 		if (launching(player) && target != player) {
 			restartString(player);
 			Launchers.landed(player, target);

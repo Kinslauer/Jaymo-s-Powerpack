@@ -127,6 +127,10 @@ public final class MobBlocks {
 		if (!inFront(mob, player)) {
 			return amount;
 		}
+		if (PowersCompat.lineOpenness(mob, player) > 0 && MobShields.guardHand(mob) != net.minecraft.world.InteractionHand.OFF_HAND) {
+			// (Andy's pick g4, 2026-12-17) a blow on the line its guard leaves open isn't caught (a shield still catches it)
+			return amount;
+		}
 		long now = level.getGameTime();
 		long[] s = state(mob);
 		settle(s, now);

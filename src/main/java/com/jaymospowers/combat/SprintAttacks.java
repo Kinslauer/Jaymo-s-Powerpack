@@ -226,15 +226,16 @@ public final class SprintAttacks {
 
 	/**
 	 * The sprint clip {@code mob} throws running in at its foe (Andy's o3), with its namespace, or null for none. Bare-handed,
-	 * a person throws one of the three fist ones (they keep no guard line of their own).
+	 * a person throws the fist one of its guard line ({@link GuardStances#NPC_LINE}), or one of the three if it holds none.
 	 */
 	public static @Nullable String npcClip(LivingEntity mob) {
 		ItemStack held = mob.getMainHandItem();
-		String clip = held.isEmpty() ? fist(switch (mob.getRandom().nextInt(3)) {
+		int line = GuardStances.holdsLine(mob) ? GuardStances.stance(mob) : switch (mob.getRandom().nextInt(3)) {
 			case 0 -> GuardStances.HIGH;
 			case 1 -> GuardStances.LOW;
 			default -> GuardStances.MID;
-		}) : clip(held, mob.getOffhandItem());
+		};
+		String clip = held.isEmpty() ? fist(line) : clip(held, mob.getOffhandItem());
 		return clip == null ? null : JaymosPowers.MOD_ID + ":" + clip;
 	}
 

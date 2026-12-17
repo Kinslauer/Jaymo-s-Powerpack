@@ -1213,6 +1213,10 @@ public final class Dismember {
 		float chance = BlastGore.crushedNow(target) ? BlastGore.CRUSH_SEVER : !cut ? 0.0F
 			: shortBlade(weapon) ? (part == HEAD ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_SHORT_LIMB_CHANCE)
 			: part == HEAD ? LETHAL_HEAD_CHANCE : LETHAL_LIMB_CHANCE;
+		if (part == HEAD && blade(weapon)) {
+			// (Andy's g6, 2026-12-17) a blade's killing blow at the head over its guard takes the head more often
+			chance *= com.jaymospowers.combat.OpenLines.headOff(attacker, target);
+		}
 		float guard = armourGuard(target, part);
 		if (target.getRandom().nextFloat() < chance * guard) {
 			return part;
@@ -1241,7 +1245,8 @@ public final class Dismember {
 		ItemStack weapon = attacker.getMainHandItem();
 		float guard = armourGuard(target, HEAD);
 		if (blade(weapon)) {
-			float chance = shortBlade(weapon) ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_HEAD_CHANCE;
+			// (Andy's g6, 2026-12-17: more often over the guard, com.jaymospowers.combat.OpenLines)
+			float chance = (shortBlade(weapon) ? LETHAL_SHORT_HEAD_CHANCE : LETHAL_HEAD_CHANCE) * com.jaymospowers.combat.OpenLines.headOff(attacker, target);
 			return target.getRandom().nextFloat() < chance * guard && sever(target, HEAD, attacker);
 		}
 		return Fractures.blunt(weapon) && target.getRandom().nextFloat() < guard && crushSkull(target, attacker);

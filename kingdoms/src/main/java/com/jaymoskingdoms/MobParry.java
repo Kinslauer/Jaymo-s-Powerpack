@@ -37,6 +37,13 @@ public final class MobParry {
 	static final float CHANCE = 0.12F, VETERAN_CHANCE = 0.3F;
 	/** After a parry, none again for this long (ticks). */
 	static final int COOLDOWN_TICKS = 60;
+	/**
+	 * (Andy's pick g5, 2026-12-17) A blow on the line a person's guard covers: its raised guard parries it this many ticks
+	 * longer (as a player's covered line, Powers' {@code GuardStances}), and with its guard down it snaps a parry this much
+	 * more often.
+	 */
+	static final int COVERED_WINDOW = 2;
+	static final float COVERED_GAIN = 1.5F;
 	/** The player parried: slowed this long (ticks), and pushed back this hard. */
 	static final int STAGGER_TICKS = 14;
 	static final double PUSH = 0.35;
@@ -76,9 +83,15 @@ public final class MobParry {
 		if (player.getSecondsToDisableBlocking() > 0.0F || heavy(player) || !inFront(mob, player) || Discipline.perfect(player)) {
 			return true;
 		}
+		// (Andy's picks g4/g5, 2026-12-17) a blow on the line its guard leaves open can't be parried (but a raised shield
+		// still stops it, as a block); one on the line it covers is likelier to be (NpcGuardLines, Powers' GuardStances)
+		int open = PowersCompat.lineOpenness(mob, player);
+		if (open > 0 && MobShields.guardHand(mob) != net.minecraft.world.InteractionHand.OFF_HAND) {
+			return true;
+		}
 		long raised = MobShields.raisedFor(mob);
-		boolean parry = raised >= 0 && raised <= GUARD_WINDOW
-			|| raised < 0 && mob.getRandom().nextFloat() < chance(mob);
+		boolean parry = raised >= 0 && raised <= GUARD_WINDOW + (open < 0 ? COVERED_WINDOW : 0)
+			|| raised < 0 && mob.getRandom().nextFloat() < chance(mob) * (open < 0 ? COVERED_GAIN : 1.0F);
 		if (!parry) {
 			return true;
 		}

@@ -78,6 +78,15 @@ public final class GuardStances {
 	public static final AttachmentType<Integer> STANCE = AttachmentRegistry.create(JaymosPowers.id("guard_stance"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
+	/**
+	 * On a person who holds a guard line (Andy's picks, 2026-12-17: "a low guarding opponent's head or unguarded torso" open
+	 * to your blow): {@link #HIGH}, {@link #MID} or {@link #LOW}, picked by Kingdoms' {@code NpcGuardLines} by their skill
+	 * and habits ({@link #npcLine}). Synced so their raised guard is drawn on it (the Fiery guard clips' {@code _high} and
+	 * {@code _low}); gone when they're out of a fight.
+	 */
+	public static final AttachmentType<Integer> NPC_LINE = AttachmentRegistry.create(JaymosPowers.id("npc_guard_line"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
 	/** Client to server: the guard steps to this stance. */
 	public record Step(int stance) implements CustomPacketPayload {
 		public static final Type<Step> TYPE = new Type<>(JaymosPowers.id("guard_stance"));
@@ -166,10 +175,77 @@ public final class GuardStances {
 	/** {@code entity}'s guard stance (both sides): {@link #MID} for anyone without one. */
 	public static int stance(@Nullable Entity entity) {
 		if (!(entity instanceof Player player)) {
-			return MID;
+			Integer line = entity == null ? null : entity.getAttached(NPC_LINE);
+			return line == null ? MID : line;
 		}
 		Integer stance = player.getAttached(STANCE);
 		return stance == null ? MID : lineOf(stance);
+	}
+
+	// ---- people's guard lines (Andy's picks, 2026-12-17) ---------------------------------------------------------------
+
+	/**
+	 * Puts {@code body}'s guard on {@code line} ({@link #HIGH}, {@link #MID} or {@link #LOW}); any other value takes its
+	 * line away (out of the fight). Public for Kingdoms ({@code NpcGuardLines}, by reflection); never on a player.
+	 */
+	public static void npcLine(LivingEntity body, int line) {
+		if (body instanceof Player) {
+			return;
+		}
+		if (line < LOW || line > HIGH) {
+			if (body.hasAttached(NPC_LINE)) {
+				body.removeAttached(NPC_LINE);
+			}
+			return;
+		}
+		Integer now = body.getAttached(NPC_LINE);
+		if (now == null || now != line) {
+			body.setAttached(NPC_LINE, line);
+		}
+	}
+
+	/** Whether {@code body} is a person holding a guard line ({@link #NPC_LINE}). */
+	public static boolean holdsLine(@Nullable Entity body) {
+		return body != null && !(body instanceof Player) && body.hasAttached(NPC_LINE);
+	}
+
+	/** The line {@code attacker}'s blow at {@code victim} comes on: a player's where they aim, a mob's as it chose. */
+	public static int against(LivingEntity victim, LivingEntity attacker) {
+		if (attacker instanceof Player player) {
+			return lineOfPart(Dismember.aimedPart(player, victim));
+		}
+		Integer aimed = aimed(attacker);
+		return aimed != null ? aimed : MID;
+	}
+
+	/**
+	 * Whether a blow on {@code line} comes at {@code victim}'s open line: for a person holding a line, any line their guard
+	 * isn't on ("the one their guard isn't on"); for a player, the line their stance leaves open (none in the middle guard).
+	 */
+	public static boolean openTo(LivingEntity victim, int line) {
+		if (holdsLine(victim)) {
+			return line != stance(victim);
+		}
+		int stance = victim instanceof Player ? stance(victim) : MID;
+		return stance != MID && line == -stance;
+	}
+
+	/** Whether a blow on {@code line} comes on the line {@code victim}'s guard covers (a player's middle guard covers none). */
+	public static boolean coveredFrom(LivingEntity victim, int line) {
+		if (holdsLine(victim)) {
+			return line == stance(victim);
+		}
+		int stance = victim instanceof Player ? stance(victim) : MID;
+		return stance != MID && line == stance;
+	}
+
+	/**
+	 * For Kingdoms ({@code MobParry}, {@code MobBlocks}, by reflection): {@code attacker}'s blow at {@code victim} is on
+	 * the open line (1), the covered line (-1) or neither (0).
+	 */
+	public static int openness(LivingEntity victim, LivingEntity attacker) {
+		int line = against(victim, attacker);
+		return openTo(victim, line) ? 1 : coveredFrom(victim, line) ? -1 : 0;
 	}
 
 	/** The line a body part is on: the head high, the legs low, the trunk and arms the middle. */
@@ -318,6 +394,18 @@ public final class GuardStances {
 			// the long guard: a thrust is turned off the point whole, a cut or a blow gets round it more easily
 			return GuardForms.thrust(source) ? Math.max(blocked, damage * COVERED_SHARE) : Math.min(blocked, damage * GuardForms.LONG_CUT_SHARE);
 		}
+		if (blocked > 0.0F && damage > 0.0F && holdsLine(victim) && source.getDirectEntity() instanceof LivingEntity attacker
+			&& source.getEntity() == attacker && !ShieldCraft.isShield(victim.getUseItem())) {
+			// (Andy's picks g4/g5, 2026-12-17) a person's raised blade on its line: a blow there is stopped whole, one on any
+			// other line gets past it; a shield still stops every line
+			return line(victim, source) == stance(victim) ? Math.max(blocked, damage * COVERED_SHARE) : 0.0F;
+		}
+		if (blocked > 0.0F && damage > 0.0F && onLine(victim) && source.getEntity() instanceof Player striker && striker != victim
+			&& source.getDirectEntity() == striker && !ShieldCraft.isShield(victim.getUseItem()) && open(victim, source)) {
+			// (Andy's pick g7) a player's blow on another player's open line gets past the held guard (its startup frames
+			// still parry it, parryShift)
+			return 0.0F;
+		}
 		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)
 			// a shield stops every line (Andy, 2026-12-13: "Shields should block all lines"; Guard.shieldMatched)
 			|| ShieldCraft.isShield(victim.getUseItem())) {
@@ -379,6 +467,11 @@ public final class GuardStances {
 		if (!onLine(victim)) {
 			return 0;
 		}
-		return line(victim, source) == stance(victim) ? COVERED_PARRY : -OPEN_PARRY;
+		if (line(victim, source) == stance(victim)) {
+			return COVERED_PARRY;
+		}
+		// (Andy's g7 note, 2026-12-17: "players can parry anything white or yellow with the startup frames of their guard"):
+		// another player's blow off the line doesn't shorten the guard's startup parry
+		return source.getEntity() instanceof Player && source.getDirectEntity() == source.getEntity() ? 0 : -OPEN_PARRY;
 	}
 }
