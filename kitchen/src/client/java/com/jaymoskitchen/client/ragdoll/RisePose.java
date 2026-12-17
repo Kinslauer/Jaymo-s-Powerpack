@@ -112,6 +112,11 @@ public final class RisePose {
 			return;
 		}
 		local = new GetUp.Rise(player.level().getGameTime(), true, faceUp, headYaw);
+		// hoisted by limbs of their own, as the server will have it (GetUp.lifter)
+		float[] lift = GetUp.lifter(player);
+		if (lift != null) {
+			local = local.lifted((int) lift[0], lift[1]);
+		}
 	}
 
 	/** The local player's own stand-in rise hurried, as the server hurries theirs ({@link GetUp#hurry}). */
@@ -171,6 +176,11 @@ public final class RisePose {
 			return rise;
 		}
 		long age = entity.level().getGameTime() - local.start();
+		if (rise != null && (rise.lift() != local.lift() || rise.chosen() != local.chosen()) && !local.chosen()) {
+			// the server has them up another way (limbs here but not there, or the other way round): theirs is drawn
+			local = null;
+			return rise;
+		}
 		if (age < 0 || age >= local.ticks() || rise == null && age > LOCAL_WAIT) {
 			// over, or the server never started one (something else has them)
 			local = null;
@@ -235,6 +245,9 @@ public final class RisePose {
 		if (frame.rise().chosen()) {
 			return OptionPose.yaw(frame);
 		}
+		if (frame.rise().hoisted()) {
+			return HoistPose.yaw(frame);
+		}
 		float turn = smooth((frame.up() - TURN_FROM) / (1.0F - TURN_FROM));
 		return frame.rise().yaw() + Mth.wrapDegrees(frame.bodyRot() - frame.rise().yaw()) * turn;
 	}
@@ -243,6 +256,9 @@ public final class RisePose {
 	static Matrix4f body(Frame frame) {
 		if (frame.rise().chosen()) {
 			return OptionPose.body(frame);
+		}
+		if (frame.rise().hoisted()) {
+			return HoistPose.body(frame);
 		}
 		Matrix4f m = new Matrix4f();
 		if (!frame.rise().person()) {
@@ -321,6 +337,10 @@ public final class RisePose {
 			OptionPose.apply(root, frame);
 			return;
 		}
+		if (frame.rise().hoisted()) {
+			HoistPose.apply(root, frame);
+			return;
+		}
 		float t = frame.up();
 		// the model's own animation takes the limbs back at the end
 		float mine = 1.0F - smooth((t - HAND_BACK) / (1.0F - HAND_BACK));
@@ -372,6 +392,40 @@ public final class RisePose {
 		part.xRot = Mth.lerp(mine, part.xRot, x);
 		part.yRot = Mth.lerp(mine, part.yRot, y);
 		part.zRot = Mth.lerp(mine, part.zRot, z);
+	}
+
+	// ===== for the limbs that hoist it ====================================================================================
+
+	/**
+	 * For Jaymo's Powers' limbs (tendrils, Octo arms, nanite legs) on a body getting up, by reflection: where the body is
+	 * this frame, or null if it isn't getting up. In order: how far through the rise (0-1), its {@link GetUp.Rise#lift},
+	 * its ground option ({@link GetUp#PLAIN} for the plain or hoisted rise), its age and length (ticks), the way it faces
+	 * (a Minecraft yaw), its size against a player's, whether it lay face up (1) or not (0), then the body's move off the
+	 * stood pose ({@link #body}: 16 values, column by column), at the feet, facing -z, y up, in blocks of an unscaled body.
+	 */
+	public static float @Nullable [] hoist(Entity entity, float partialTicks) {
+		GetUp.Rise rise = entity instanceof LivingEntity ? of(entity) : null;
+		float age = rise == null ? 0.0F : entity.level().getGameTime() - rise.start() + partialTicks;
+		if (rise == null || age >= rise.ticks() || held(entity, age)) {
+			return null;
+		}
+		LivingEntity living = (LivingEntity) entity;
+		float scale = Math.max(living.getScale(), 0.01F);
+		float height = living.getDimensions(Pose.STANDING).height() / scale;
+		float width = living.getDimensions(Pose.STANDING).width() / scale;
+		float bodyRot = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
+		Frame frame = new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks);
+		float[] out = new float[8 + 16];
+		out[0] = Mth.clamp(age / rise.ticks(), 0.0F, 1.0F);
+		out[1] = rise.lift();
+		out[2] = rise.chosen() ? rise.option() : GetUp.PLAIN;
+		out[3] = age;
+		out[4] = rise.ticks();
+		out[5] = yaw(frame);
+		out[6] = frame.size();
+		out[7] = rise.faceUp() ? 1.0F : 0.0F;
+		body(frame).get(out, 8);
+		return out;
 	}
 
 	// ===== first person ===================================================================================================

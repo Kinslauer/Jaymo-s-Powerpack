@@ -18,5 +18,9 @@ abstract class CarryAvatarRendererMixin {
 	private void jaymospowers$carryState(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		CarryPose.extract(entity, state, partialTicks);
 		com.jaymospowers.client.SlingPose.extract(entity, state, partialTicks);
+		// (Andy, 2026-12-16) a tendril, Octo arm or nanite leg user's limbs this frame (and the crouch of a fall caught on them)
+		if (entity instanceof net.minecraft.world.entity.LivingEntity living) {
+			com.jaymospowers.client.limbs.LimbPose.extract(living, state, partialTicks);
+		}
 	}
 }

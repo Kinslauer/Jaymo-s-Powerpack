@@ -430,6 +430,8 @@ public final class Downed {
 	private static final class Rise {
 		int ticks, hits, length = RISE_TICKS;
 		boolean knocked;
+		/** (Andy, 2026-12-16) Hoisted up by limbs of their own (core/limbs/LimbLift): the limbs plant while held, then lift. */
+		boolean lifted;
 	}
 
 	/**
@@ -1839,7 +1841,14 @@ public final class Downed {
 		if (r.ticks++ == 0) {
 			r.length = tooHurt(player) ? Math.round(RISE_TICKS * WALL_RISE_SLOW) : RISE_TICKS;
 			// (Andy's nanite pick F7) a nanite body gathers itself first: twice as long
-			r.length = com.jaymospowers.power.nanite.form.SwarmDown.riseLength(player, r.length);
+			float[] lift = com.jaymospowers.core.limbs.LimbLift.lift(player);
+			if (lift != null) {
+				// (Andy, 2026-12-17) tendrils, Octo arms or nanite legs hoist them: half the time, down to a quarter with Endurance
+				r.lifted = true;
+				r.length = Math.max(10, Math.round(r.length * lift[1]));
+			} else {
+				r.length = com.jaymospowers.power.nanite.form.SwarmDown.riseLength(player, r.length);
+			}
 			if (hastened(player, now)) {
 				// (Andy, 2026-11-17) their own time running fast under a Time Bloom: up in half the time
 				r.length = Math.max(1, r.length / 2);
@@ -1867,8 +1876,8 @@ public final class Downed {
 		float rested = DownedStruggle.resting(player) || TIME_MENDED.contains(player.getUUID()) ? Wounds.restedHealth(player) : 0.0F;
 		// (asked before the getting up: a cane picked up after doesn't change what they did)
 		String risen = feet(player, "message.jaymospowers.downed.risen");
-		// (their own push up was the rise: drawn already, CrawlPose)
-		getUp(level, player, true, false);
+		// (their own push up was the rise: drawn already, CrawlPose; hoisted on their limbs, Kitchen's get-up draws the lift)
+		getUp(level, player, true, r.lifted);
 		if (!isDowned(player)) {
 			// (on their own legs, not a friend's arm: less in them than a revive leaves)
 			player.setHealth(Math.max(rested, Math.min(player.getHealth(), Math.max(1.0F, player.getMaxHealth() * RISE_HEALTH))));

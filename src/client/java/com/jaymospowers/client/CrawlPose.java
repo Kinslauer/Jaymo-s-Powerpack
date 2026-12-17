@@ -281,6 +281,11 @@ public final class CrawlPose {
 			// only its push up onto the arms, held there as they pull themselves together; never the knees or the feet
 			rise *= PUSH_SHARE;
 		}
+		if (rise >= 0.0F && com.jaymospowers.core.limbs.LimbLift.kind(player) != com.jaymospowers.core.limbs.LimbLift.NONE) {
+			// (Andy, 2026-12-17) hoisted on limbs of their own: they lie still while the limbs plant round them
+			// (client/limbs/LimbPose), and the lift itself is Kitchen's get-up once the hold is done
+			rise = 0.0F;
+		}
 		if (rise >= 0.9F) {
 			RISEN.put(player.getId(), time);
 		} else if (downed) {
@@ -370,6 +375,9 @@ public final class CrawlPose {
 		float rise = rising == null ? -1.0F : Mth.clamp((time - rising + partialTicks) / Downed.riseTicks(player), 0.0F, 1.0F);
 		if (rise >= 0.0F && Downed.standless(player)) {
 			rise *= PUSH_SHARE;
+		}
+		if (rise >= 0.0F && com.jaymospowers.core.limbs.LimbLift.kind(player) != com.jaymospowers.core.limbs.LimbLift.NONE) {
+			rise = 0.0F;
 		}
 		rise = sink(player.getId(), true, rise, time + partialTicks);
 		if (rise < 0.0F) {

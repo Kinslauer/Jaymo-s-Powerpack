@@ -265,14 +265,30 @@ public final class BackLegsLook {
 		final float dig = braced ? Mth.sin((now - legs.braceAt) / BRACE * Mth.PI) : 0.0F;
 		final boolean allOut = BackLegs.allOut(player);
 		final double[] want = new double[3];
+		// (Andy, 2026-12-16/17) the get-up, the shield wrap, the fall caught, the perch and the idle (client/limbs/LimbPose)
+		com.jaymospowers.client.limbs.LimbPose.Frame limbs = com.jaymospowers.client.limbs.LimbPose.of(player, partial);
+		if (limbs != null && limbs.kind() != com.jaymospowers.core.limbs.LimbLift.NANITE) {
+			limbs = null;
+		}
+		final boolean rising = limbs != null && limbs.rising();
 		for (int i = 0; i < 4; i++) {
 			final double side = FEET[i][0] < 0 ? -1.0 : 1.0;
 			final double upper = i < 2 ? 0.07 : -0.07;
 			// the root: between your shoulders, a little out to its side, the upper pair higher
-			final double rootX = at.x - fx * 0.2 * scale + rx * side * 0.08 * scale;
-			final double rootY = at.y + shoulders + upper * scale;
-			final double rootZ = at.z - fz * 0.2 * scale + rz * side * 0.08 * scale;
-			final double spread = 1.0 + dig * 0.18;
+			double rootX = at.x - fx * 0.2 * scale + rx * side * 0.08 * scale;
+			double rootY = at.y + shoulders + upper * scale;
+			double rootZ = at.z - fz * 0.2 * scale + rz * side * 0.08 * scale;
+			if (rising) {
+				// getting up: from between the shoulders wherever the body is as it's lifted
+				final Vec3 root = at.add(limbs.onBody(side * 0.08, 1.3 + upper, 0.2));
+				rootX = root.x;
+				rootY = root.y;
+				rootZ = root.z;
+			} else if (limbs != null && limbs.idle() > 0.0F) {
+				// breathing
+				rootY += 0.02 * scale * Mth.sin(limbs.time() * 0.1F) * limbs.idle();
+			}
+			final double spread = (1.0 + dig * 0.18) * (limbs == null ? 1.0 : 1.0 + 0.25 * limbs.perch());
 			// where this foot should stand
 			if (hanging && wall != null) {
 				// on the wall: the feet hold the face round you, up and down it, left and right
@@ -285,7 +301,7 @@ public final class BackLegsLook {
 				want[0] = at.x + (rx * FEET[i][0] + fx * FEET[i][1]) * scale;
 				want[1] = player.getBoundingBox().maxY + 0.05;
 				want[2] = at.z + (rz * FEET[i][0] + fz * FEET[i][1]) * scale;
-			} else if (allOut && i < 2 && !lying) {
+			} else if ((allOut || limbs != null && limbs.mood() > 0.5F && !limbs.ownView()) && i < 2 && !lying) {
 				// all out: the upper pair stays raised, points out, ready
 				final float sway = 0.08F * Mth.sin(now * 3.0F + i * 2.0F);
 				want[0] = rootX + (rx * side * 1.0 + fx * (0.45 + sway)) * scale;
@@ -306,7 +322,15 @@ public final class BackLegsLook {
 					want[2] = at.z + oz;
 				}
 			}
+			if (limbs != null) {
+				limbFoot(player, limbs, i, side, at, want);
+			}
 			stepFoot(legs, i, want, now, scale, dt);
+			if (limbs != null && (rising || limbs.wrap() > 0.0F || limbs.fall() > 0.0F)) {
+				// planted, wrapped or reaching: no stepping, straight there
+				System.arraycopy(want, 0, legs.foot[i], 0, 3);
+				legs.stepAt[i] = -9.0F;
+			}
 			final double[] foot = footNow(legs, i, now, scale);
 			// a strike or a tug takes the point off its foot and into the foe
 			reach(player, legs, i, now, foot);
@@ -326,6 +350,66 @@ public final class BackLegsLook {
 		}
 		legs.hadLast = true;
 		legs.laid = true;
+	}
+
+	/**
+	 * (Andy's picks, 2026-12-17) Where foot {@code i} goes for the limbs' moments ({@code want} as worked out, moved): planted
+	 * round the body to hoist it up (pushing off the ground for a kick, the upper pair crossed in front for the guard),
+	 * wrapped round the front tumbling limp, reaching down for the ground in a fall; idle, a tip tapping, the footing
+	 * shifting, a leg lifted and flexed, a ripple through it. Never on a creature: the free spot beside, or lifted clear.
+	 */
+	private static void limbFoot(final Player player, final com.jaymospowers.client.limbs.LimbPose.Frame f, final int i, final double side,
+		final Vec3 at, final double[] want) {
+		final double along = i < 2 ? -0.6 : 0.6;
+		Vec3 goal = null;
+		float weight = 1.0F;
+		if (f.rising()) {
+			weight = f.hoist();
+			if (f.option() == 2 && i < 2) {
+				goal = at.add(f.onBody(-side * 0.25, 1.1, -0.45));
+			} else {
+				goal = com.jaymospowers.client.limbs.LimbPose.planted(player, at.add(f.world(side * (f.option() >= 3 ? 0.75 : 1.05), 0.0, along)));
+			}
+		} else if (f.wrap() > 0.0F) {
+			weight = f.wrap();
+			goal = at.add(f.world(-side * 0.25, 0.6 + (i < 2 ? 0.4 : 0.0), -0.4));
+		} else if (f.fall() > 0.0F) {
+			weight = f.fall();
+			goal = com.jaymospowers.client.limbs.LimbPose.planted(player, at.add(f.world(side * 0.9, -f.below(), along * 0.7)));
+		} else if (f.idle() > 0.9F && f.fidget() >= 0 && f.mood() < 0.5F && f.fidget() % 4 == i) {
+			final float k = f.fidgetAt(), bell = Mth.sin(Mth.PI * k);
+			final double scale = player.getScale();
+			switch ((f.fidget() / 4) % 4) {
+				case 0 -> want[1] += 0.12 * scale * Math.abs(Mth.sin(3.0F * Mth.PI * k));
+				case 1 -> {
+					final double dx = want[0] - at.x, dz = want[2] - at.z, d = Math.max(1.0E-3, Math.sqrt(dx * dx + dz * dz));
+					want[0] += dx / d * 0.2 * scale * bell;
+					want[1] += 0.15 * scale * bell;
+					want[2] += dz / d * 0.2 * scale * bell;
+				}
+				case 2 -> want[1] += 0.55 * scale * bell;
+				default -> {
+					want[0] += 0.03 * scale * Mth.sin(f.time() * 2.7F) * bell;
+					want[2] += 0.03 * scale * Mth.cos(f.time() * 3.1F) * bell;
+				}
+			}
+		}
+		if (goal != null) {
+			want[0] += (goal.x - want[0]) * weight;
+			want[1] += (goal.y - want[1]) * weight;
+			want[2] += (goal.z - want[2]) * weight;
+		}
+		final Vec3 foot = new Vec3(want[0], want[1], want[2]);
+		if (com.jaymospowers.client.limbs.LimbPose.creatureAt(player, foot)) {
+			final double dx = want[0] - at.x, dz = want[2] - at.z, d = Math.max(1.0E-3, Math.sqrt(dx * dx + dz * dz));
+			final Vec3 beside = foot.add(-dz / d * side * 0.7, 0.0, dx / d * side * 0.7);
+			if (!com.jaymospowers.client.limbs.LimbPose.creatureAt(player, beside)) {
+				want[0] = beside.x;
+				want[2] = beside.z;
+			} else {
+				want[1] += 0.8 * player.getScale();
+			}
+		}
 	}
 
 	/** Moves foot {@code i} toward where it should stand: planted until it's too far, then a quick step there (two at a time). */
