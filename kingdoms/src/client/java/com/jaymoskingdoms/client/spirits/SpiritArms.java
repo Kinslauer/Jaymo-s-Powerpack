@@ -375,7 +375,8 @@ public final class SpiritArms {
 			return null;
 		}
 		float manifest = called * track.presence(spirit, now, entity);
-		if (manifest <= 0.001F) {
+		if (manifest <= 0.001F || SpiritStepOut.hidesArms(entity, spirit, now)) {
+			// (stepped out whole to strike: the figure strikes, not the arms at their back)
 			return null;
 		}
 		int pose = spirit.pose();

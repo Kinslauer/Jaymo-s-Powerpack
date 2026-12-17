@@ -26746,3 +26746,19 @@ Built; not played.
 
 - Villagers within 16 blocks who see someone writing in blood (Kitchen's `BloodWriting`) take fright and run (`Frights.scare`); in a kingdom's land its guards treat it as the light crime `BLOOD_WRITING` (`Theft.bloodWriting`, hooked in `KitchenCompat.registerBloodWriting`).
 - Built; not played.
+
+## 0.22.23 (2026-12-17): crystal spirits - stepping out to strike, parry strike, cut-ins, cracks, grave ghost chill (#3668)
+
+- **Stepping out** (`client/spirits/SpiritStepOut`): a blade or weapon blow (sword, greatsword, spear, axe, hammer, slam), an execution, the parry strike, or any art from level 9 that lands brings the whole crystal figure out of its keeper on its own legs. It strides to where the blow lands (1.2-2.4 blocks), strikes in a lunge with the blade streak, and walks back in, breaking into pieces. The arms aren't drawn at the back meanwhile. A barrage or flurry has the figure at your right hand trading blows. Reaches past 3 blocks, grabs, holds and Aegis stay arms only. The Quiet One (no body) and Two as One (its own figure) are unchanged.
+- **Legs**: spirit figures get legs (thigh + shin) when stepped out, speaking on the ground and in Two as One; the smoke tail stays at your back. The figure template `tools/blockbench/spirit-figures/SpiritFigure.java.in` is brought up to date with the Java (it had drifted). The .bbmodels don't have the legs yet.
+- **Hit crack**: every spirit blow that lands (`SpiritFoes.strike`) draws a crack of light slanted across the foe in the spirit's colour (cyan for the Reaper and folk), with a glass hit, and staggers the foe for 6 ticks (at most once every 30 ticks for one foe).
+- **Parry strike** (`spirits/SpiritParryStrike`): parrying with your spirit out (and allowed to strike) staggers the foe for 25 ticks. Hitting it within 30 ticks brings your spirit out to strike it too for 6 + 0.25 per spirit level (cap 12), at no mana cost.
+- **Cut-in** (`client/spirits/SpiritCutIn`): a spirit execution or the start of Two as One washes the keeper's screen in the spirit's colour with running streaks and two big blocky runes (our own made-up rune letters) between black bars, for 1.5 s. It doesn't move the camera, and it can be skipped with Powers' skip key, a fresh attack or use, or getting hurt. Players within 24 blocks see the bars only.
+- **Grave ghosts chill** whoever walks through them: frost on the screen (100 frozen ticks), a cold breath of cloud and snowflakes, and a soft crunch.
+- Built (compileJava + compileClientJava); not played.
+
+## 0.22.24 (2026-12-17): NPC blocks sound like blocks, coach knows a swing left you open (#3669)
+
+- **NPC blocks** (MobBlocks): with Powers, a weapon an NPC catches your blow on clangs or knocks by its material (Powers' BlockSounds through ClashFx.met) instead of a shield knock on top; bare forearms thud; shields keep their knock.
+- **Coach line "swung"**: when you held F but your own swing or a flinch had your guard down, the trainer says so (9 lines, warm/plain/harsh) instead of "guard up".
+- Compiled; not played.

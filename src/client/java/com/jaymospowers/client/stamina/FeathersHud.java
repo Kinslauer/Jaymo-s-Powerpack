@@ -30,7 +30,7 @@ import net.minecraft.util.Mth;
  * word shows under the bar for {@link #NOTICE} ticks. While a quarter or more is held back the bar stays up.
  */
 public final class FeathersHud {
-	/** Pixels for each point, the bar's height, a pip's size and the gaps. */
+	/** Pixels for each point at the old size (Feathers.SCALE points now share them: same length as before, Andy 2026-12-17), the bar's height, a pip's size and the gaps. */
 	static final int UNIT = 4, H = 5, PIP = 5, GAP = 2, PIPS_GAP = 5;
 	/** How long (ticks) the bar flashes after a spend, stays after it's whole, and stays when what holds it back changes; its fade (per tick). */
 	private static final int FLASH_TICKS = 6, LINGER = 20, NOTICE = 100;
@@ -59,7 +59,8 @@ public final class FeathersHud {
 		{"..#..", "..#..", ".###.", "##+##", ".###."}};
 	private static final int[][] ICON_COLORS = {{0xFFB07A44, 0xFFEDE3D0}, {WAVE, FROST}, {EMBER, GLOW}, {FROZEN, FROST}, {BLOOD, LINEN}};
 
-	private static int lastSpendable = -1, lastHeld = -1, flash, hold;
+	private static int lastSpendable = -1, flash, hold;
+	private static long lastHeld = -1L;
 	/** Ticks left on each cause's word, and whether each held the bar back last tick. */
 	private static final int[] word = new int[CAUSES];
 	private static final boolean[] had = new boolean[CAUSES];
@@ -81,7 +82,8 @@ public final class FeathersHud {
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
-			lastSpendable = lastHeld = -1;
+			lastSpendable = -1;
+			lastHeld = -1L;
 			alpha = 0.0F;
 			hold = flash = 0;
 			java.util.Arrays.fill(word, 0);
@@ -104,7 +106,7 @@ public final class FeathersHud {
 			word[c] = now[c] && !had[c] && lastHeld >= 0 ? NOTICE : now[c] ? Math.max(0, word[c] - 1) : 0;
 			had[c] = now[c];
 		}
-		int held = view.heat() | view.water() << 5 | view.hunger() << 10 | (view.cold() ? 1 << 16 : 0) | view.wounds() << 17;
+		long held = view.heat() | (long)view.water() << 7 | (long)view.hunger() << 14 | (view.cold() ? 1L << 21 : 0L) | (long)view.wounds() << 22;
 		if (held != lastHeld) {
 			// (joining with nothing held back isn't news)
 			if (lastHeld >= 0 || held != 0) {
@@ -134,7 +136,7 @@ public final class FeathersHud {
 		for (int s = 0; s < PassiveBlocks.MAX; s++) {
 			count += PassiveBlocks.slot(packed, s) >= 0 ? 1 : 0;
 		}
-		int barW = view.max() * UNIT;
+		int barW = px(view.max());
 		boolean[] causes = causes(view);
 		int icons = 0;
 		boolean words = false;
@@ -167,24 +169,22 @@ public final class FeathersHud {
 		fill(graphics, x, y, barW, H, HudStyle.TRACK);
 		int color = view.exhausted() ? SPENT : flash > 0 && flash % 2 == 0 ? FLASH
 			: view.shortOfBreath() ? LOW : view.cold() ? FROZEN : FULL;
-		fill(graphics, x, y, view.feathers() * UNIT, H, color);
+		fill(graphics, x, y, px(view.feathers()), H, color);
 		if (view.strain() > 0) {
-			fill(graphics, x, y, Math.min(view.strain(), view.max()) * UNIT, H, STRAIN);
+			fill(graphics, x, y, px(Math.min(view.strain(), view.max())), H, STRAIN);
 		}
 		if (view.bonus() > 0) {
-			fill(graphics, x, y, Math.min(view.bonus(), view.max()) * UNIT, 2, BONUS);
+			fill(graphics, x, y, px(Math.min(view.bonus(), view.max())), 2, BONUS);
 		}
 		// what you can't use, at the end: wounds, hunger, water, heat
-		int from = x + view.cap() * UNIT;
-		wounds(graphics, from, y, view.wounds() * UNIT, ticks);
-		from += view.wounds() * UNIT;
-		hunger(graphics, from, y, view.hunger() * UNIT);
-		from += view.hunger() * UNIT;
-		water(graphics, from, y, view.water() * UNIT, ticks);
-		from += view.water() * UNIT;
-		heat(graphics, from, y, view.heat() * UNIT, ticks);
+		// (each part from where the last ended, so the thinner slices leave no gaps)
+		int a = view.cap(), b = a + view.wounds(), c2 = b + view.hunger(), d = c2 + view.water();
+		wounds(graphics, x + px(a), y, px(b) - px(a), ticks);
+		hunger(graphics, x + px(b), y, px(c2) - px(b));
+		water(graphics, x + px(c2), y, px(d) - px(c2), ticks);
+		heat(graphics, x + px(d), y, px(d + view.heat()) - px(d), ticks);
 		if (view.cold()) {
-			frost(graphics, x, y, view.cap() * UNIT);
+			frost(graphics, x, y, px(view.cap()));
 		}
 		// what holds it back, by name: a picture each, and the word of any that just started under the bar
 		int px = x + barW + 1;
@@ -216,6 +216,11 @@ public final class FeathersHud {
 			fill(graphics, px, y, PIP, PIP, PassiveBlocks.used(packed, s) ? PIP_SPENT : PIPS[Math.min(kind, PIPS.length - 1)]);
 			px += PIP + GAP;
 		}
+	}
+
+	/** Pixels for {@code points} of the bar: {@link #UNIT} for each {@link Feathers#SCALE} points. */
+	private static int px(int points) {
+		return Math.round(points * (float)UNIT / Feathers.SCALE);
 	}
 
 	/** Which causes hold the bar back now (hunger, drowned lungs, heat, cold). */

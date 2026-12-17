@@ -124,7 +124,7 @@ public final class Boxing {
 	/** Where the breath shows: this far ahead of the eyes, this far below them (blocks). */
 	static final double BREATH_AHEAD = 0.35, BREATH_BELOW = 0.2;
 	/** With this many half-feathers or fewer left in the row (four icons), a boxer is tiring: a warning, nothing more. */
-	public static final int TIRING_FEATHERS = 8;
+	public static final int TIRING_FEATHERS = 8 * Feathers.SCALE;
 	/** Gassed: Mining Fatigue is kept up in spells this long (ticks), renewed this often. */
 	static final int FATIGUE_TICKS = 40, FATIGUE_EVERY = 20;
 	/** The game's own hit immunity lasts this long (ticks) after a hit. */

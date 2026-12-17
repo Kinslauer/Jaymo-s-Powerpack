@@ -116,6 +116,7 @@ public final class SpiritManifest {
 		ClientTickEvents.END_CLIENT_TICK.register(SpiritManifest::tick);
 		ClientReceiveMessageEvents.GAME.register(SpiritManifest::heard);
 		AsOneFigure.register();
+		SpiritCutIn.register();
 		CrystalPieces.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			STAGES.clear();
@@ -285,6 +286,8 @@ public final class SpiritManifest {
 			}
 			// (Two as One: at each blow the spirit takes its keeper's body, and stays a moment on the one left)
 			boolean taking = AsOneFigure.draw(context, camera, entity, spirit, partial, now);
+			// (a blade's blow, an execution, a high art: the whole figure steps out of its keeper to strike)
+			taking |= SpiritStepOut.draw(context, camera, entity, spirit, partial, now);
 			if (spirit.kind() == Spirits.QUIET) {
 				// (the Quiet One: no body, ever; in the trial its arms alone fight the Grue)
 				LivingEntity boss = duelBoss(entity);
@@ -372,8 +375,9 @@ public final class SpiritManifest {
 			talk *= 1.0F - SpiritFigure.levelRaise(levelAge);
 		}
 		boolean fading = a > stage.hold;
+		// (standing on its own legs as it speaks: Andy, 2026-12-17)
 		SpiritFigure.Frame frame = new SpiritFigure.Frame(kind, true, kind, Spirits.of(kind).size(spirit), m, talk * m, levelling ? levelAge : -1.0F, 0.0F,
-			pitch, fading);
+			pitch, fading, 0.0F, 0.0F, 0.0F, false, 0.5F, 0.0F);
 		PoseStack pose = context.poseStack();
 		pose.pushPose();
 		pose.translate(stage.x - camera.x, stage.y - camera.y, stage.z - camera.z);
@@ -397,6 +401,12 @@ public final class SpiritManifest {
 	 */
 	private static Crystal.Shape submit(SubmitNodeCollector collector, PoseStack pose, LivingEntity entity, SpiritFigure.Frame frame, int kind, float light,
 		float coreAlpha, double now, float glitch, int color, int pale) {
+		return submit(collector, pose, entity, frame, kind, light, coreAlpha, now, color, pale, null, entity.getId() * 8 + (frame.staged() ? 1 : 0));
+	}
+
+	/** As above, keeping the far end of {@code tipPart} ({@link Crystal#submit}) in the shape kept under {@code key}. */
+	static Crystal.Shape submit(SubmitNodeCollector collector, PoseStack pose, LivingEntity entity, SpiritFigure.Frame frame, int kind, float light,
+		float coreAlpha, double now, int color, int pale, @org.jspecify.annotations.Nullable String tipPart, int key) {
 		HumanoidRenderState state = new HumanoidRenderState();
 		state.ageInTicks = (float)(now % 100000.0) + (entity.getId() & 63);
 		state.setData(SpiritFigure.FRAME, frame);
@@ -405,8 +415,8 @@ public final class SpiritManifest {
 		int edge = dark ? color : Crystal.edgeOf(color, EDGE_PALE);
 		float glow = Mth.clamp(light * SpiritFigure.pulse(state.ageInTicks) * EDGE_LIGHT, 0.0F, 1.0F);
 		float fill = Mth.clamp(coreAlpha * FILL_OF_CORE, 0.0F, 1.0F);
-		Crystal.Shape shape = SHAPES.computeIfAbsent(entity.getId() * 8 + (frame.staged() ? 1 : 0), k -> new Crystal.Shape());
-		Crystal.submit(collector, pose, model(kind, 0), state, ORDER, Crystal.Cut.of(entity), body, edge, fill, glow, null, shape);
+		Crystal.Shape shape = SHAPES.computeIfAbsent(key, k -> new Crystal.Shape());
+		Crystal.submit(collector, pose, model(kind, 0), state, ORDER, Crystal.Cut.of(entity), body, edge, fill, glow, tipPart, shape);
 		return shape;
 	}
 
@@ -416,7 +426,7 @@ public final class SpiritManifest {
 	private static final Map<Integer, Vec3> DRAWN_CAMERA = new HashMap<>();
 
 	/** A figure was drawn this frame: if it wasn't last frame, it gathers out of its pieces with a chime. */
-	private static void drawn(int key, int color, Vec3 camera) {
+	static void drawn(int key, int color, Vec3 camera) {
 		drawnNow.add(key);
 		DRAWN_COLOR.put(key, color);
 		DRAWN_CAMERA.put(key, camera);

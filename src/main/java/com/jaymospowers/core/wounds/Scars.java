@@ -38,7 +38,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class Scars {
 	static final double BURN_ARMOR = -3.0, BURN_TOUGHNESS = -2.0;
-	static final int LUNG_FEATHERS = 4;
+	static final int LUNG_FEATHERS = 4 * com.jaymospowers.stamina.Feathers.SCALE;
 	static final double FROST_ATTACK_SPEED = -0.1, FROST_DIG = -0.15;
 	static final double LIGHTNING_HEALTH = -2.0, WASTING_HEALTH = -2.0;
 	static final double CRUSHED_SPEED = -0.05;

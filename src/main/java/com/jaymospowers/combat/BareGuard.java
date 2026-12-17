@@ -10,8 +10,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -97,6 +95,17 @@ public final class BareGuard {
 		return down == null || player.level().getGameTime() >= down;
 	}
 
+	/** Whether {@code player}'s client says the guard key is held for bare hands' block (server). */
+	public static boolean asking(Player player) {
+		return ASKING.contains(player.getUUID());
+	}
+
+	/** Whether {@code player}'s fists are knocked or beaten down just now (a kick, a bash, a broken guard). */
+	public static boolean knocked(Player player) {
+		Long down = DOWN_UNTIL.get(player.getUUID());
+		return down != null && player.level().getGameTime() < down;
+	}
+
 	/** Whether {@code player}'s fists came up so lately that a blow meeting them now is parried. */
 	public static boolean parryWindow(Player player) {
 		Long raised = RAISED.get(player.getUUID());
@@ -150,6 +159,8 @@ public final class BareGuard {
 			DOWN_UNTIL.put(player.getUUID(), player.level().getGameTime() + Guard.BREAK_STAGGER);
 			RAISED.remove(player.getUUID());
 			Guard.breakBare(player);
+			// (Andy's pick b-part) the block is heard, then the blow that got past it
+			BlockSounds.fists(player, damage);
 			IncomingBlows.met(player, attacker, IncomingBlows.PAST);
 			return false;
 		}
@@ -167,19 +178,17 @@ public final class BareGuard {
 			DOWN_UNTIL.put(player.getUUID(), player.level().getGameTime() + Guard.BREAK_STAGGER);
 			RAISED.remove(player.getUUID());
 			Guard.breakBare(player);
+			// (Andy's pick b-part) the block is heard, then the blow that got past it
+			BlockSounds.fists(player, damage);
 			// (the cue on the crosshair shows it got past)
 			IncomingBlows.met(player, attacker, IncomingBlows.PAST);
 			return false;
 		}
 		Fighting.clashFeel("BLOCK", attacker, player, Fighting.LIGHT_STOP);
-		FieryCombat.feedback(player, "blunt_soft", damage);
-		// (Andy, 2026-12-17: "there should feedback on blocked or parried hits") a block on the forearms is heard as a
-		// solid thud, not only the soft knock it had, and the cue on the crosshair and the trainer's word say it was blocked,
-		// as a weapon's block does (IncomingBlows.blocked)
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS,
-			0.8F, 1.1F);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS,
-			0.5F, 0.6F + player.getRandom().nextFloat() * 0.1F);
+		// (Andy, 2026-12-17: "there should feedback on blocked or parried hits", then "im still hearing hit impacts instead of
+		// blocks") a block on the forearms is a dull leathery thud, never a punch landing; the cue on the crosshair and the
+		// trainer's word say it was blocked, as a weapon's block does (IncomingBlows.blocked)
+		BlockSounds.fists(player, damage);
 		IncomingBlows.met(player, attacker, IncomingBlows.BLOCKED);
 		Learning.guarded(player, attacker);
 		return true;

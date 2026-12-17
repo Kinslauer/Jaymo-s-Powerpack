@@ -61,15 +61,22 @@ import net.minecraft.world.level.biome.Biome;
  */
 public final class Feathers {
 	// ===== the knobs ================================================================================================
-	/** A full row (half-feathers: 20 is ten icons, like hunger). */
-	public static final int MAX = 20;
-	/** The most Endurance adds to a full row. */
+	/**
+	 * How many times today's wind a body holds (Andy, 2026-12-17: "triple the amount of wind players can draw from. it runs out
+	 * too quickly"). Costs stay as they were, so each move takes a third as much of the bar; the refill, what holds part of it back,
+	 * the golden bonus and the strain all grew with it so each keeps its share and empty to full takes as long as before. Endurance
+	 * still adds only {@link #ENDURANCE_MAX} (his pick).
+	 */
+	public static final int SCALE = 3;
+	/** A full row (points; 60, three times the old ten icons of two). */
+	public static final int MAX = 20 * SCALE;
+	/** The most Endurance adds to a full row (not scaled: Andy's pick). */
 	public static final int ENDURANCE_MAX = 10;
-	/** Sprinting: spent a tick (a full row lasts twenty seconds), and where it stops (or this share of what you can hold, if less). */
+	/** Sprinting: spent a tick (a full row lasts a minute), and where it stops (or this share of what you can hold, if less). */
 	static final float SPRINT_COST = 0.05F, SPRINT_FLOOR_SHARE = 0.3F;
-	static final int SPRINT_FLOOR = 6;
+	static final int SPRINT_FLOOR = 6 * SCALE;
 	/** Stopped by the floor, you sprint again once this much over it; and no regrowth for this long after a sprint (ticks). */
-	static final int SPRINT_AGAIN = 2, SPRINT_DELAY = 20;
+	static final int SPRINT_AGAIN = 2 * SCALE, SPRINT_DELAY = 20;
 	/** Adrenaline burns the row: a full one lasts about 30 seconds standing (spent a tick). */
 	static final float BURN = MAX / 600.0F;
 	/** Run dry, you're slowed this long (ticks). */
@@ -85,7 +92,7 @@ public final class Feathers {
 	static final float CONCENTRATE_COST = 0.025F;
 	/** What holds part of the row back, for {@link #addPenalty} and the HUD. */
 	public static final int HEAT = 0, WATER = 1, HUNGER = 2, WOUNDS = 3;
-	/** Ticks per feather regrown, and the pause after a spend before regrowth starts (ticks). */
+	/** Ticks per point regrown at the old size (it regrows {@link #SCALE} times as fast now), and the pause after a spend before regrowth starts (ticks). */
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
 	/** Regrowth is this many times {@link #REGEN_TICKS}' pace, and every pause before it this share as long, in a fight or out of one. */
@@ -101,14 +108,14 @@ public final class Feathers {
 	/** Cold slows regrowth to this share. */
 	public static final float COLD_REGEN = 0.5F;
 	/** Strain: red feathers you may go into once the row is empty; repaid at this share of the regrowth speed (doubled at rest). */
-	public static final int STRAIN_MAX = 6;
+	public static final int STRAIN_MAX = 6 * SCALE;
 	public static final float STRAIN_REGEN = 0.5F, REST_STRAIN_REGEN = 2.0F;
 	/** Exhausted: no spending until the row is this full again (share of the row you can hold). */
 	public static final float RECOVER_SHARE = 0.3F;
 	/** In the Nether: feathers held back (Fire Resistance stops it). */
-	public static final int NETHER_PENALTY = 4;
-	/** The most golden bonus feathers anyone has. */
-	public static final int BONUS_MAX = 20;
+	public static final int NETHER_PENALTY = 4 * SCALE;
+	/** The most golden bonus anyone has. Powers give theirs at the old size ({@link #addBonus}); it is {@link #SCALE}d here. */
+	public static final int BONUS_MAX = 20 * SCALE;
 	// ================================================================================================================
 
 	/**
@@ -174,7 +181,7 @@ public final class Feathers {
 		CAUSES.add(cause);
 	}
 
-	/** Gives players golden feathers on top of their row: {@code bonus} says how many (half-feathers) for each player. */
+	/** Gives players golden wind on top of their row: {@code bonus} says how many points at the old size (it is {@link #SCALE}d) for each player. */
 	public static void addBonus(ToIntFunction<ServerPlayer> bonus) {
 		BONUSES.add(bonus);
 	}
@@ -182,17 +189,22 @@ public final class Feathers {
 	// ---- reading (both sides) ---------------------------------------------------------------------------------------
 
 	/**
-	 * Feathers, cap, bonus, bonus cap, strain and a whole row in one long (8 bits each); above them the flags (3 bits) and
-	 * what heat (4 bits), drowned lungs (4) and hunger (5) hold back.
+	 * Feathers, cap, bonus, bonus cap, strain and a whole row in one long (7 bits each, up to 127); above them the flags (3 bits)
+	 * and what heat (6 bits), drowned lungs (6) and hunger (7) hold back.
 	 */
 	static long pack(State s) {
-		return (long)(s.feathers & 0xFF) | (long)(s.cap & 0xFF) << 8 | (long)(s.bonus & 0xFF) << 16 | (long)(s.bonusCap & 0xFF) << 24
-			| (long)(s.strain & 0xFF) << 32 | (long)(s.max & 0xFF) << 40 | (s.exhausted ? 1L << 48 : 0L) | (s.cold ? 1L << 49 : 0L)
-			| (s.shortOfBreath ? 1L << 50 : 0L) | (long)Math.min(15, s.heat) << 51 | (long)Math.min(15, s.water) << 55 | (long)Math.min(31, s.hunger) << 59;
+		return seven(s.feathers) | seven(s.cap) << 7 | seven(s.bonus) << 14 | seven(s.bonusCap) << 21
+			| seven(s.strain) << 28 | seven(s.max) << 35 | (s.exhausted ? 1L << 42 : 0L) | (s.cold ? 1L << 43 : 0L)
+			| (s.shortOfBreath ? 1L << 44 : 0L) | (long)Math.clamp(s.heat, 0, 63) << 45 | (long)Math.clamp(s.water, 0, 63) << 51
+			| (long)Math.clamp(s.hunger, 0, 127) << 57;
+	}
+
+	private static long seven(int value) {
+		return Math.clamp(value, 0, 127);
 	}
 
 	private static int field(long packed, int index) {
-		return (int)(packed >> (index * 8) & 0xFF);
+		return (int)(packed >> (index * 7) & 0x7F);
 	}
 
 	/** The synced numbers of {@code player} (on a client only its own player has them): see {@link View}. */
@@ -202,8 +214,8 @@ public final class Feathers {
 			return new View(MAX, MAX, 0, 0, 0, MAX, false, false, false, 0, 0, 0, 0);
 		}
 		long p = packed;
-		return new View(field(p, 0), field(p, 1), field(p, 2), field(p, 3), field(p, 4), field(p, 5), (p & 1L << 48) != 0, (p & 1L << 49) != 0,
-			(p & 1L << 50) != 0, (int)(p >>> 51 & 15), (int)(p >>> 55 & 15), (int)(p >>> 59 & 31), player.getAttachedOrElse(WOUNDS_HELD, 0));
+		return new View(field(p, 0), field(p, 1), field(p, 2), field(p, 3), field(p, 4), field(p, 5), (p & 1L << 42) != 0, (p & 1L << 43) != 0,
+			(p & 1L << 44) != 0, (int)(p >>> 45 & 63), (int)(p >>> 51 & 63), (int)(p >>> 57 & 127), player.getAttachedOrElse(WOUNDS_HELD, 0));
 	}
 
 	/**
@@ -533,7 +545,7 @@ public final class Feathers {
 		s.winded = s.exhausted;
 		int bonusCap = 0;
 		for (ToIntFunction<ServerPlayer> bonus : BONUSES) {
-			bonusCap += Math.max(0, bonus.applyAsInt(player));
+			bonusCap += Math.max(0, bonus.applyAsInt(player)) * SCALE;
 		}
 		s.bonusCap = Math.min(BONUS_MAX, bonusCap);
 		s.feathers = Math.min(s.feathers, s.cap);
@@ -570,7 +582,7 @@ public final class Feathers {
 			// swinging or casting: it waits till they stop
 			return;
 		}
-		float rate = 1.0F / REGEN_TICKS * CALM_REGEN * (s.fighting ? 1.0F + fightRegen(player) : 1.0F);
+		float rate = (float)SCALE / REGEN_TICKS * CALM_REGEN * (s.fighting ? 1.0F + fightRegen(player) : 1.0F);
 		if (s.cold) {
 			rate *= COLD_REGEN;
 		}

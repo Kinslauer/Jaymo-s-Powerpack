@@ -205,10 +205,20 @@ public final class MobBlocks {
 			default -> {
 				net.minecraft.world.InteractionHand hand = MobShields.guardHand(mob);
 				ItemStack guard = hand != null ? mob.getItemInHand(hand) : mob.getMainHandItem();
-				if (!PowersCompat.guardMet(level, mob, guard, player, 6, 0.8F, 2)) {
+				boolean met = PowersCompat.guardMet(level, mob, guard, player, 6, 0.8F, 2);
+				if (!met) {
 					level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.3);
 				}
-				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.6F, 1.3F);
+				// (Andy, 2026-12-17: blocks sound as blocks for everyone) with Powers a weapon held up clangs or knocks by its
+				// material there (BlockSounds, through ClashFx.met); a shield knocks; bare forearms thud, never a punch
+				if (guard.isEmpty()) {
+					level.playSound(null, mob.getX(), mob.getEyeY() - 0.4, mob.getZ(), SoundEvents.WOOL_HIT, SoundSource.HOSTILE, 0.6F, 0.55F);
+					level.playSound(null, mob.getX(), mob.getEyeY() - 0.4, mob.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 0.5F, 0.75F);
+				} else if (!met || !guard.has(net.minecraft.core.component.DataComponents.WEAPON)
+					|| guard.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS)
+					&& guard.get(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS).blockSound().isPresent()) {
+					level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.6F, 1.3F);
+				}
 			}
 		}
 	}

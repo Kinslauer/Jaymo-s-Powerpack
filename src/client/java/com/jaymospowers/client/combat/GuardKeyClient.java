@@ -148,6 +148,12 @@ public final class GuardKeyClient {
 			GuardKey.localHeld = false;
 			return;
 		}
+		if (pressed() && minecraft.gui.screen() == null && (GuardKey.guards(player) || powerOwns(player)
+			|| com.jaymospowers.boxing.Boxing.fists(player))) {
+			// (Andy, 2026-12-17: "whenever players raise guard with F, they take the middle stance") every raise starts on the
+			// middle line, whatever guard comes up (a weapon, a shield, bare fists and their style, a power's own guard)
+			GuardLineScroll.raised(player);
+		}
 		boolean panic = pressed() && !powerOwns(player) && Tempo.panicking(player, Tempo.SHAKY_WINDOW);
 		if (pressed() && !panic && Tempo.guardLocked(player) && FightingClient.active() && !powerOwns(player)
 			&& ClientPlayNetworking.canSend(Tempo.Feint.TYPE)) {

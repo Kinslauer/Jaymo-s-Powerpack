@@ -16680,3 +16680,18 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17).
 - The five combo files now carry an empty `"conditional": {}`, so the smear looks the same. `BetterCombatClash.trail` no longer walks a missing map either.
 - `tools/weapon_animation_types.py --check` (a PR check) now fails any weapon_attributes file whose `trail_appearance` has no `conditional` object.
 - Built; not played. The Deck server needs the new jar too, because it sends weapon data to clients.
+
+## 0.36.10 (2026-12-17): crystal spirits - projection blade slash, ghost chill (#3668)
+
+- **Spirit Projection slash**: while a Wind user's spirit is out by choice, attack slashes with its crystal blade. The nearest living thing within 3 blocks ahead of the ghost takes 4 magic damage, at most once a second, shown as an ice-blue stroke with a ringing swish. After 3 slashes land, the spirit goes back to its body (Wind's usual return and cooldown). Payload `OutOfBody.Slash`.
+- **Ghost chill**: downed, Limbo and projected ghosts chill the living they drift through: frost on the screen (100 frozen ticks), a cold breath, and a soft crunch, at most once every 2 s for each one (checked every 5 ticks per ghost).
+- Built (compileJava + compileClientJava); not played.
+
+## 0.36.11 (2026-12-17): guard starts in the middle, blocks sound like blocks (#3669)
+
+- **Middle on every raise**: raising any guard with F (a weapon, a shield, bare fists, a power's own guard) puts it on the middle line again; bare fists go back to the middle style (Long Guard) if known. Nothing is shown on the raise; the line is named only as you scroll (GuardKeyClient, GuardLineScroll.raised).
+- **Hanging and long guards**: the wait on the high or low line before a notch goes on into the hanging or long guard is half a second now (was one), and a notch after the wheel has stopped for 4 ticks is a fresh scroll that goes straight on; a fast scroll still stops on the line (GuardLineScroll.FORM_AFTER_TICKS, FRESH_SCROLL_TICKS).
+- **Block sounds, not hit sounds** (new combat/BlockSounds): a metal weapon's block rings with our steel guard clang, louder and lower the harder the blow (vanilla's trident hit is gone from the weapon guard component); a wooden weapon knocks like a shield; bare forearms take a dull leathery thud (the punch, knockback and strong-hit sounds are gone from BareGuard); shields keep vanilla's knock. Played from ClashFx.met for every block (players, Darktide, passive blocks, NPCs through Kingdoms), parries still ring steel on steel. The client no longer adds the Fiery metal clang to every block (FieryFeedback).
+- **Blows that get past**: a guard broken by a blow (weapon or fists) plays its block sound before the hit; a blow partly stopped plays a muffled, quieter hit under the block (FieryCombat "muffled").
+- **"It found no guard" says why**: when F was held but the guard was down, the trainer's line says whether your own swing or a flinch had it down (a missed swing locks the guard 12 ticks), it was knocked down, or your hands were busy; the coach says the swung line instead of "guard up" (StopTiming.why, Coaching.met with why).
+- Compiled; not played.

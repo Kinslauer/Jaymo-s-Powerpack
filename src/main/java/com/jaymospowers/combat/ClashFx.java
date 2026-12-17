@@ -138,6 +138,20 @@ public final class ClashFx {
 	 */
 	public static void met(ServerLevel level, LivingEntity defender, ItemStack guard, @Nullable LivingEntity attacker, @Nullable Vec3 from, int sparks,
 		float scale, int chips) {
+		met(level, defender, guard, attacker, from, sparks, scale, chips, Math.max(0, sparks - BLOCK_SPARKS) * 3.0F + 4.0F);
+	}
+
+	/**
+	 * As {@link #met}, for a block of {@code damage}: under a parry's shower it is a block, and sounds as one
+	 * ({@link BlockSounds#guard}, never a hit); a parry or a clash rings steel on steel as before.
+	 */
+	public static void met(ServerLevel level, LivingEntity defender, ItemStack guard, @Nullable LivingEntity attacker, @Nullable Vec3 from, int sparks,
+		float scale, int chips, float damage) {
+		if (sparks < PARRY_SPARKS && !guard.isEmpty()) {
+			// (Andy, 2026-12-17: blocks heard as hits) a weapon held up clangs or knocks by what it's made of; a shield's own
+			// block plays its knock
+			BlockSounds.guard(defender, guard, damage, false);
+		}
 		// the body's side of it: the guard goes to the line the blow came on (see Armed, and the client's ParryPose)
 		Armed.met(defender, guard, attacker, from, sparks >= PARRY_SPARKS);
 		Vec3 eye = defender.getEyePosition();
@@ -155,7 +169,7 @@ public final class ClashFx {
 		} else if (steel || attacker == null) {
 			sparks(level, at, toward, sparks, scale);
 			// steel on steel rings (our own clashes, under whatever the guard itself plays)
-			if (guard.has(DataComponents.WEAPON)) {
+			if (guard.has(DataComponents.WEAPON) && sparks >= PARRY_SPARKS) {
 				BladeSounds.clash(level, at, sparks >= PARRY_SPARKS ? 0.8F : 0.55F, 1.0F);
 			}
 		} else if (!guard.isEmpty()) {
@@ -203,8 +217,9 @@ public final class ClashFx {
 			return;
 		}
 		int chips = Mth.clamp(Mth.ceil(taken * CHIPS_PER_DAMAGE), 1, CHIP_MAX);
-		met(level, defender, guard, attacker, from, BLOCK_SPARKS + Math.min(6, (int)(taken / 3.0F)), BLOCK_SCALE, chips);
-		if (woodenGuard(guard)) {
+		met(level, defender, guard, attacker, from, BLOCK_SPARKS + Math.min(6, (int)(taken / 3.0F)), BLOCK_SCALE, chips, taken);
+		if (wooden(guard)) {
+			// (a wooden shield's thump under its knock; a wooden weapon knocks in met, BlockSounds)
 			level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.7F,
 				0.8F + defender.getRandom().nextFloat() * 0.3F);
 		}
@@ -233,7 +248,7 @@ public final class ClashFx {
 	}
 
 	/** A weapon of wood or bare stick (a wooden sword, a club, a staff): no sparks off it. */
-	static boolean woodenWeapon(ItemStack stack) {
+	public static boolean woodenWeapon(ItemStack stack) {
 		if (stack.getItem() instanceof TinkerTool) {
 			// a Tool Station weapon is its head's material, which its id doesn't say
 			List<TinkerMaterial> made = ToolStats.materials(stack);
