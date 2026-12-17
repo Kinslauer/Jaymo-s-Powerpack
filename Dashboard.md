@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 23:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 23:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3588 waking up: the eyes open slowly, you lie on your back and get up yourself, and taken out cold you wake being carried (Powers, Kingdoms, 2026-12-17)
 - [ ] #3587 break-outs: get out of the cells (or get someone else out), prisoners who stay and talk, and work to free them (Kingdoms, 2026-12-17)
 - [ ] #3585 sprint attacks - a running blow of its own per weapon, fist line and power (Powers, Kingdoms, 2026-12-17)
 - [ ] #3584 Heavies ragdoll posture-broken fighters; heavy weapons and Might roll for it (Powers, Kitchen, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3509 ground-level building, tactical formations, and kinetic cannon breaches (Kingdoms, 2026-12-16)
 - [ ] #3508 Character menu sections (Powers, Kingdoms, 2026-12-16)
 - [ ] #3506 Armour turns blade cuts; heal straight out of the healer's satchel (Powers, Kingdoms, Kitchen, 2026-12-16)
-- [ ] #3502 Recurring cast: four more, and foes who come back (Kingdoms, 2026-12-16)
-- …and 1513 older ones.
+- …and 1514 older ones.
 
 ## Health
 
