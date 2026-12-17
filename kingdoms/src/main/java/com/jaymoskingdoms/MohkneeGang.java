@@ -216,7 +216,7 @@ public final class MohkneeGang {
 		BlockPos at = null;
 		Underworld.Den den = Underworld.builtDen(level.getServer(), f);
 		if (den != null) {
-			at = BlockPos.containing(Underworld.topside(level, den.hatch()));
+			at = BlockPos.containing(DenWays.topside(level, den));
 		}
 		if (at == null) {
 			at = Drifters.onRoad(level, f, random);

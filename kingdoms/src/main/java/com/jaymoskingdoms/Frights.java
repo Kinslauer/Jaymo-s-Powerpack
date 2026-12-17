@@ -499,6 +499,10 @@ public final class Frights {
 				continue;
 			}
 			BlockPos at = BlockPos.containing(p);
+			if (DenWays.near(at)) {
+				// (never onto a den's way in: a crowd there gives it away)
+				continue;
+			}
 			if (reaches(v, at, now) == Boolean.TRUE) {
 				return at;
 			}
@@ -508,6 +512,10 @@ public final class Frights {
 
 	/** Down in a speakeasy ({@link Underworld#wayOut}): the spot up beside its hatch, if {@code v} has a path there; else null. */
 	private static @Nullable BlockPos outOfDen(ServerLevel level, Villager v, long now) {
+		if (Underworld.hand(v) != null) {
+			// (the den's own stay down and hide behind the bar: Underworld's keepHome)
+			return null;
+		}
 		BlockPos out = Underworld.wayOut(level, v.position());
 		return out != null && reaches(v, out, now) == Boolean.TRUE ? out : null;
 	}

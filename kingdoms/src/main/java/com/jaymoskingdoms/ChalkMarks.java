@@ -277,7 +277,7 @@ public final class ChalkMarks {
 			if (!Loaded.made(level, seat)) {
 				continue;
 			}
-			add(all, wall(level, den.hatch(), SAFE, day));
+			add(all, wall(level, den.door(), SAFE, day));
 			AABB box = new AABB(seat).inflate(LOOK_RANGE);
 			int n = 0;
 			for (net.minecraft.world.entity.LivingEntity g : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, box, e -> e.isAlive() && Downed.isGuard(e)

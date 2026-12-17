@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.211) The blocks of the {@link Underworld}: a realm's speakeasy, and its cells.
  *
- * <p>The den is dug under open ground in the town ({@link #site}): a spruce hatch in the grass with a hay bale by it, a
+ * <p>The den is dug under the town, its way in hidden ({@link DenWays}); the oldest kind of way in, still dug in the open: a spruce hatch in the grass with a hay bale by it, a
  * ladder down a stone-lined shaft, and a low room {@link #DEPTH} below, plank-floored and stone-walled under a dark ceiling,
  * lit by hanging lanterns: a bar of barrels with the fence penned behind it, a red runner before it, a dice table with
  * a green cloth and stools, crates, cobwebs in the corners. Everything is measured from the hatch.
@@ -55,8 +55,6 @@ final class Speakeasy {
 	 * and nobody climbs out.
 	 */
 	static final Direction LADDER_FACING = Direction.SOUTH;
-	/** Sites are looked for in rings this far from the seat, this far apart, at this many points round each. */
-	static final int RING_MIN = 14, RING_MAX = 50, RING_STEP = 3, RING_POINTS = 16;
 	/** At least this much earth over the den's ceiling, everywhere over it. */
 	static final int COVER = 2;
 	/** How far up over the hatch must be open (or only leaves). */
@@ -73,7 +71,7 @@ final class Speakeasy {
 
 	// ---- measures ------------------------------------------------------------------------------------------------------
 
-	private static int floor(BlockPos hatch) {
+	static int floor(BlockPos hatch) {
 		return hatch.getY() - DEPTH;
 	}
 
@@ -103,34 +101,28 @@ final class Speakeasy {
 		return new Vec3(hatch.getX() + 1.5, floor(hatch) + 1, hatch.getZ() + 4.5);
 	}
 
-	// ---- the site --------------------------------------------------------------------------------------------------------
-
-	/** Open, natural, level ground in {@code f}'s town with room under it for the den (loaded only), or null. */
-	static @Nullable BlockPos site(ServerLevel level, Faction f) {
-		BlockPos seat = f.seat();
-		double turn = level.getRandom().nextDouble() * Math.PI * 2.0;
-		for (int r = RING_MIN; r <= RING_MAX; r += RING_STEP) {
-			for (int k = 0; k < RING_POINTS; k++) {
-				double angle = turn + k * Math.PI * 2.0 / RING_POINTS;
-				int x = seat.getX() + (int)Math.round(Math.cos(angle) * r), z = seat.getZ() + (int)Math.round(Math.sin(angle) * r);
-				BlockPos hatch = ground(level, x, z);
-				if (hatch != null && fits(level, f, hatch)) {
-					return hatch;
-				}
-			}
-		}
-		return null;
+	/** Where a body the den's people have seen to is laid, out of the way against the back wall past the dice table. */
+	static Vec3 backSpot(BlockPos hatch) {
+		return new Vec3(hatch.getX() + 1.5, floor(hatch) + 1, hatch.getZ() + LENGTH - 0.5);
 	}
 
+	/** Behind the bar, where the den's hands hide when something frightens them down there ({@code i}: which of them). */
+	static Vec3 hideSpot(BlockPos hatch, int i) {
+		int[] z = {1, 5, 2, 4, 3};
+		return new Vec3(hatch.getX() + 5.5 + (i >= z.length ? 1 : 0), floor(hatch) + 1, hatch.getZ() + z[Math.floorMod(i, z.length)] + 0.5);
+	}
+
+	// ---- the site --------------------------------------------------------------------------------------------------------
+
 	/** The top block of the ground at {@code x, z} (loaded only), or null. */
-	private static @Nullable BlockPos ground(ServerLevel level, int x, int z) {
+	static @Nullable BlockPos ground(ServerLevel level, int x, int z) {
 		if (!com.jaymoskingdoms.Loaded.made(level, new BlockPos(x, 0, z))) {
 			return null;
 		}
 		return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
 	}
 
-	private static boolean fits(ServerLevel level, Faction f, BlockPos hatch) {
+	static boolean fits(ServerLevel level, Faction f, BlockPos hatch) {
 		BlockPos above = hatch.above();
 		BlockState ground = level.getBlockState(hatch);
 		if (!(ground.is(BlockTags.DIRT) || ground.is(BlockTags.SAND)) || !roofless(level, above) || !level.getFluidState(above).isEmpty()
@@ -171,7 +163,7 @@ final class Speakeasy {
 	}
 
 	/** Nothing built over {@code pos} (a tree's leaves may hang over it; a roof, a floor or a trunk may not). */
-	private static boolean roofless(ServerLevel level, BlockPos pos) {
+	static boolean roofless(ServerLevel level, BlockPos pos) {
 		for (int dy = 0; dy < ROOF_CHECK; dy++) {
 			BlockState s = level.getBlockState(pos.above(dy));
 			if (!s.isAir() && !s.is(BlockTags.LEAVES) && !s.canBeReplaced()) {
@@ -183,10 +175,16 @@ final class Speakeasy {
 
 	// ---- building ------------------------------------------------------------------------------------------------------
 
-	/** Digs and fits out the den under {@code hatch}. */
+	/** Digs and fits out the den under {@code hatch}, with a ladder down to it and a bale by the hatch. */
 	static void build(ServerLevel level, BlockPos hatch) {
+		buildRoom(level, hatch);
+		buildShaft(level, hatch, true);
+	}
+
+	/** The den's room, measured from {@code hatch} as ever (its way in is dug apart: {@link #buildShaft}, {@link DenWays}). */
+	static void buildRoom(ServerLevel level, BlockPos hatch) {
 		RandomSource random = level.getRandom();
-		int hx = hatch.getX(), hz = hatch.getZ(), gy = hatch.getY(), fy = floor(hatch), top = fy + HEIGHT + 1;
+		int hx = hatch.getX(), hz = hatch.getZ(), fy = floor(hatch), top = fy + HEIGHT + 1;
 		// the shell: plank floor, stone walls, a dark ceiling, the inside cleared
 		for (int x = hx - 3; x <= hx + WIDTH - 2; x++) {
 			for (int z = hz - 1; z <= hz + LENGTH; z++) {
@@ -197,23 +195,6 @@ final class Speakeasy {
 					set(level, x, y, z, s);
 				}
 			}
-		}
-		// the shaft: stone round it, a ladder down it (against its north side), the hatch over it
-		for (int y = top + 1; y < gy; y++) {
-			set(level, hx - 1, y, hz, stone(random));
-			set(level, hx + 1, y, hz, stone(random));
-			set(level, hx, y, hz - 1, stone(random));
-			set(level, hx, y, hz + 1, stone(random));
-		}
-		for (int y = fy + 1; y < gy; y++) {
-			set(level, hx, y, hz, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, LADDER_FACING));
-		}
-		set(level, hx, gy, hz, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP)
-			.setValue(TrapDoorBlock.OPEN, false).setValue(TrapDoorBlock.FACING, LADDER_FACING));
-		// a bale by the hatch, as if it were only somebody's fodder
-		BlockPos bale = new BlockPos(hx + 1, gy + 1, hz);
-		if (level.getBlockState(bale).canBeReplaced() && level.getBlockState(bale.below()).isFaceSturdy(level, bale.below(), Direction.UP)) {
-			set(level, bale.getX(), bale.getY(), bale.getZ(), Blocks.HAY_BLOCK.defaultBlockState());
 		}
 		int y1 = fy + 1, ceil = fy + HEIGHT;
 		// the bar: barrels across the room, the fence penned behind it; shelves of barrels at its ends; a red runner before it
@@ -251,6 +232,89 @@ final class Speakeasy {
 		set(level, hx - 1, ceil, hz + 1, hung);
 		set(level, hx - 2, ceil, hz, Blocks.COBWEB.defaultBlockState());
 		set(level, hx + 6, ceil, hz + LENGTH - 1, Blocks.COBWEB.defaultBlockState());
+	}
+
+	/**
+	 * The ladder down to {@code hatch}'s room: stone round the shaft, the ladder against its north side, the hatch over it
+	 * (in the floor of a building, under a rug, it's set into the floor itself); in the open, a bale by it ({@code bale}),
+	 * as if it were only somebody's fodder.
+	 */
+	static void buildShaft(ServerLevel level, BlockPos hatch, boolean bale) {
+		RandomSource random = level.getRandom();
+		int hx = hatch.getX(), hz = hatch.getZ(), gy = hatch.getY(), fy = floor(hatch), top = fy + HEIGHT + 1;
+		for (int y = top + 1; y < gy; y++) {
+			set(level, hx - 1, y, hz, stone(random));
+			set(level, hx + 1, y, hz, stone(random));
+			set(level, hx, y, hz - 1, stone(random));
+			set(level, hx, y, hz + 1, stone(random));
+		}
+		for (int y = fy + 1; y < gy; y++) {
+			set(level, hx, y, hz, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, LADDER_FACING));
+		}
+		set(level, hx, gy, hz, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP)
+			.setValue(TrapDoorBlock.OPEN, false).setValue(TrapDoorBlock.FACING, LADDER_FACING));
+		BlockPos by = new BlockPos(hx + 1, gy + 1, hz);
+		if (bale && level.getBlockState(by).canBeReplaced() && level.getBlockState(by.below()).isFaceSturdy(level, by.below(), Direction.UP)) {
+			set(level, by.getX(), by.getY(), by.getZ(), Blocks.HAY_BLOCK.defaultBlockState());
+		}
+	}
+
+	/**
+	 * Room for the den's room under {@code hatch} (its floor {@link #DEPTH} below it): above the world's floor, loaded, earth
+	 * over all of it, and nothing in it that anyone built or keeps (a cellar, a mine's works, a chest), nor water or lava.
+	 */
+	static boolean roomFits(ServerLevel level, BlockPos hatch) {
+		int fy = floor(hatch), ceiling = fy + HEIGHT + 1;
+		if (fy <= level.getMinY() + 2) {
+			return false;
+		}
+		int x0 = hatch.getX() - 3, x1 = hatch.getX() + WIDTH - 2, z0 = hatch.getZ() - 1, z1 = hatch.getZ() + LENGTH;
+		if (!com.jaymoskingdoms.Loaded.made(level, x0, z0, x1, z1)) {
+			return false;
+		}
+		for (int x = x0; x <= x1; x += (x1 - x0) / 2) {
+			for (int z = z0; z <= z1; z += (z1 - z0) / 2) {
+				BlockPos top = ground(level, x, z);
+				if (top == null || top.getY() < ceiling + COVER) {
+					return false;
+				}
+			}
+		}
+		for (BlockPos p : BlockPos.betweenClosed(x0, fy, z0, x1, ceiling, z1)) {
+			BlockState s = level.getBlockState(p);
+			if (level.getBlockEntity(p) != null || !s.getFluidState().isEmpty() || !s.isAir() && Collapse.built(level, p, s)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The den under {@code hatch} filled in and grassed over (moved to a hidden way in, {@link DenWays}): its room, its
+	 * ladder's shaft and its pit, if it had one. What was in its barrels is buried with it.
+	 */
+	static void fill(ServerLevel level, BlockPos hatch, @Nullable Pit pit) {
+		int hx = hatch.getX(), hz = hatch.getZ(), gy = hatch.getY(), fy = floor(hatch), top = fy + HEIGHT + 1;
+		BlockState dirt = Blocks.DIRT.defaultBlockState();
+		int flags = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
+		for (BlockPos p : BlockPos.betweenClosed(hx - 3, fy, hz - 1, hx + WIDTH - 2, top, hz + LENGTH)) {
+			level.setBlock(p, dirt, flags);
+		}
+		for (int y = top + 1; y < gy; y++) {
+			level.setBlock(new BlockPos(hx, y, hz), dirt, flags);
+		}
+		if (level.getBlockState(hatch).getBlock() instanceof TrapDoorBlock) {
+			level.setBlock(hatch, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		BlockPos bale = new BlockPos(hx + 1, gy + 1, hz);
+		if (level.getBlockState(bale).is(Blocks.HAY_BLOCK)) {
+			level.setBlock(bale, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		if (pit != null) {
+			for (BlockPos p : BlockPos.betweenClosed(pit.min().offset(-1, -1, -1), pit.max().offset(1, 1, 1))) {
+				level.setBlock(p, dirt, flags);
+			}
+		}
 	}
 
 	// ---- getting in and out -------------------------------------------------------------------------------------------
@@ -378,7 +442,9 @@ final class Speakeasy {
 				}
 				for (int y = fy; y <= top; y++) {
 					BlockPos p = new BlockPos(column.getX(), y, column.getZ());
-					if (level.getBlockEntity(p) != null || !level.getFluidState(p).isEmpty() || level.getBlockState(p).is(Blocks.LADDER)) {
+					// (nor through a hidden way's stair down: DenWays)
+					if (level.getBlockEntity(p) != null || !level.getFluidState(p).isEmpty() || level.getBlockState(p).is(Blocks.LADDER)
+						|| level.getBlockState(p).getBlock() instanceof StairBlock) {
 						return false;
 					}
 				}
@@ -620,7 +686,7 @@ final class Speakeasy {
 		return new Vec3(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
 	}
 
-	private static BlockState stone(RandomSource random) {
+	static BlockState stone(RandomSource random) {
 		float r = random.nextFloat();
 		return (r < MOSSY ? Blocks.MOSSY_STONE_BRICKS : r < MOSSY + CRACKED ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS).defaultBlockState();
 	}

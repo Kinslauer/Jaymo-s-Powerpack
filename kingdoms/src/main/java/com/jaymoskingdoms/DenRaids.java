@@ -95,6 +95,7 @@ final class DenRaids {
 		/** What the man was in the den (his tag), given back if his guard goes down before they're out. */
 		@Nullable String handTag;
 		Step handStep = Step.IN;
+		long handSince;
 
 		Raider(PathfinderMob guard, long now) {
 			this.guard = guard;
@@ -106,14 +107,17 @@ final class DenRaids {
 	private static final class Raid {
 		final int realm;
 		final BlockPos hatch;
+		/** A hidden stair down, walked (null: the ladder under the hatch, climbed). */
+		final DenWays.@Nullable Way stair;
 		final long started;
 		final List<Raider> raiders = new ArrayList<>();
 		boolean inside;
 		int lost;
 
-		Raid(int realm, BlockPos hatch, long started) {
+		Raid(int realm, Underworld.Den d, long started) {
 			this.realm = realm;
-			this.hatch = hatch;
+			this.hatch = d.hatch();
+			this.stair = d.stairs() ? d.way().get() : null;
 			this.started = started;
 		}
 	}
@@ -172,7 +176,7 @@ final class DenRaids {
 		if (d.shut() > 0L) {
 			if (d.shutAt(now)) {
 				if (loaded) {
-					seal(level, d.hatch(), !playerBelow(level, f, d.hatch()));
+					seal(level, d, !playerBelow(level, f, d));
 					sweep(level, f, d, true);
 				}
 				return;
@@ -181,7 +185,7 @@ final class DenRaids {
 				// (it opens again when someone's about to see the hatch put back)
 				return;
 			}
-			seal(level, d.hatch(), false);
+			seal(level, d, false);
 			Underworld.put(server, Underworld.den(server, f.id()).reopened());
 			return;
 		}
@@ -227,13 +231,13 @@ final class DenRaids {
 
 	/** The raid falls due: carried out where it's seen, else out of sight. */
 	private static void start(ServerLevel level, Faction f, Underworld.Den d, long now, boolean loaded) {
-		List<PathfinderMob> guards = loaded ? muster(level, f, d.hatch()) : List.of();
+		List<PathfinderMob> guards = loaded ? muster(level, f, d.door()) : List.of();
 		if (guards.isEmpty()) {
 			JaymosKingdoms.LOGGER.info("The watch of {} raided its speakeasy out of sight", f.name());
 			shut(level, f, now);
 			return;
 		}
-		Raid r = new Raid(f.id(), d.hatch(), now);
+		Raid r = new Raid(f.id(), d, now);
 		for (PathfinderMob g : guards) {
 			r.raiders.add(new Raider(g, now));
 		}
@@ -330,9 +334,19 @@ final class DenRaids {
 		BlockPos hatch = r.hatch;
 		switch (x.step) {
 			case MARCH -> {
-				Vec3 top = Vec3.atBottomCenterOf(hatch.above());
+				Vec3 top = r.stair != null ? DenWays.landing(r.stair) : Vec3.atBottomCenterOf(hatch.above());
 				double dx = g.getX() - top.x, dz = g.getZ() - top.z;
 				if (dx * dx + dz * dz <= AT_HATCH * AT_HATCH && Math.abs(g.getY() - top.y) <= 2.0) {
+					if (r.stair != null) {
+						// a hidden stair: the false wall thrown open, and down it on foot
+						Underworld.Den d = Underworld.den(level.getServer(), r.realm);
+						if (d != null) {
+							DenWays.open(level, d);
+						}
+						x.step = Step.DOWN;
+						x.since = now;
+						return;
+					}
 					openHatch(level, hatch);
 					climbing(g, true);
 					g.setPos(hatch.getX() + 0.5, hatch.getY() - 1.0, hatch.getZ() + 0.5);
@@ -343,7 +357,7 @@ final class DenRaids {
 			}
 			case DOWN -> {
 				double floor = Speakeasy.room(hatch).minY;
-				if (climb(g, hatch, -CLIMB, floor)) {
+				if (r.stair != null ? walked(g, DenWays.foot(r.stair), x.since, now) : climb(g, hatch, -CLIMB, floor)) {
 					climbing(g, false);
 					x.step = Step.IN;
 					x.since = now;
@@ -375,9 +389,14 @@ final class DenRaids {
 				}
 			}
 			case OUT -> {
-				Vec3 foot = foot(hatch);
+				Vec3 foot = r.stair != null ? DenWays.foot(r.stair) : foot(hatch);
 				double dx = g.getX() - foot.x, dz = g.getZ() - foot.z;
 				if (dx * dx + dz * dz <= FOOT * FOOT || now - x.since > FOOT_TICKS) {
+					if (r.stair != null) {
+						x.step = Step.UP;
+						x.since = now;
+						return;
+					}
 					climbing(g, true);
 					g.setPos(foot.x, foot.y, foot.z);
 					x.step = Step.UP;
@@ -386,9 +405,9 @@ final class DenRaids {
 				}
 			}
 			case UP -> {
-				if (climb(g, hatch, CLIMB, hatch.getY())) {
+				if (r.stair != null ? walked(g, DenWays.landing(r.stair), x.since, now) : climb(g, hatch, CLIMB, hatch.getY())) {
 					climbing(g, false);
-					Vec3 out = Underworld.topside(level, hatch);
+					Vec3 out = topside(level, r);
 					g.setPos(out.x, out.y, out.z);
 					x.step = Step.TOP;
 				}
@@ -426,15 +445,18 @@ final class DenRaids {
 		BlockPos hatch = r.hatch;
 		switch (x.handStep) {
 			case IN -> {
-				Vec3 foot = foot(hatch);
+				Vec3 foot = r.stair != null ? DenWays.foot(r.stair) : foot(hatch);
 				if (x.step == Step.UP || x.step == Step.TOP) {
 					// he goes up once his guard is clear of the foot of it
 					double dx = v.getX() - foot.x, dz = v.getZ() - foot.z;
 					if (x.step == Step.TOP || x.guard.getY() > foot.y + 3.0) {
 						if (dx * dx + dz * dz <= FOOT * FOOT || now - x.since > FOOT_TICKS) {
-							climbing(v, true);
-							v.setPos(foot.x, foot.y, foot.z);
 							x.handStep = Step.UP;
+							x.handSince = now;
+							if (r.stair == null) {
+								climbing(v, true);
+								v.setPos(foot.x, foot.y, foot.z);
+							}
 						} else if (now % 10 == 0) {
 							BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(foot), LED_SPEED, 0);
 						}
@@ -444,9 +466,9 @@ final class DenRaids {
 				}
 			}
 			case UP -> {
-				if (climb(v, hatch, CLIMB, hatch.getY())) {
+				if (r.stair != null ? walked(v, DenWays.landing(r.stair), x.handSince, now) : climb(v, hatch, CLIMB, hatch.getY())) {
 					climbing(v, false);
-					Vec3 out = Underworld.topside(level, hatch).add(0.0, 0.0, 1.0);
+					Vec3 out = topside(level, r).add(0.0, 0.0, 1.0);
 					v.setPos(out.x, out.y, out.z);
 					x.handStep = Step.TOP;
 				}
@@ -549,7 +571,7 @@ final class DenRaids {
 		Underworld.put(server, d.raided(now + SHUT, HEAT_AFTER));
 		Post.news(server, Component.translatable("news.jaymoskingdoms.underworld.raided", f.name()));
 		if (level.isPositionEntityTicking(d.hatch())) {
-			seal(level, d.hatch(), !playerBelow(level, f, d.hatch()));
+			seal(level, d, !playerBelow(level, f, d));
 			sweep(level, f, d, true);
 		}
 	}
@@ -558,9 +580,9 @@ final class DenRaids {
 	 * A player down in the den or on its ladder: its hatch isn't nailed down over them (nobody can lift an iron trapdoor),
 	 * it's left wooden until they're out.
 	 */
-	private static boolean playerBelow(ServerLevel level, Faction f, BlockPos hatch) {
-		AABB shaft = Underworld.shaft(hatch);
-		List<AABB> rooms = rooms(level.getServer(), f.id(), hatch);
+	private static boolean playerBelow(ServerLevel level, Faction f, Underworld.Den d) {
+		AABB shaft = Underworld.passage(d);
+		List<AABB> rooms = rooms(level.getServer(), f.id(), d.hatch());
 		for (ServerPlayer p : level.players()) {
 			if (p.isSpectator()) {
 				continue;
@@ -570,6 +592,22 @@ final class DenRaids {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * {@code d}'s way in nailed shut ({@code shut}), or let be again: a hatch under iron, or a wooden one put back (its
+	 * rug back over it); a hidden stair's look shut and kept so ({@link DenWays#seal}).
+	 */
+	private static void seal(ServerLevel level, Underworld.Den d, boolean shut) {
+		if (d.stairs()) {
+			DenWays.seal(level, d, shut);
+			return;
+		}
+		boolean was = level.getBlockState(d.door()).is(Blocks.IRON_TRAPDOOR);
+		seal(level, d.door(), shut);
+		if (was && !shut) {
+			DenWays.hatchMoved(level, d.door(), false);
+		}
 	}
 
 	/** The hatch nailed down under iron ({@code shut}), or a wooden one put back. */
@@ -592,6 +630,7 @@ final class DenRaids {
 		if (s.getBlock() instanceof TrapDoorBlock && !s.is(Blocks.IRON_TRAPDOOR) && !s.getValue(TrapDoorBlock.OPEN)) {
 			level.setBlockAndUpdate(hatch, s.setValue(TrapDoorBlock.OPEN, true));
 			level.playSound(null, hatch, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+			SecretHatches.moved(level, hatch, true);
 		}
 	}
 
@@ -637,6 +676,35 @@ final class DenRaids {
 	/** The foot of the den's ladder. */
 	private static Vec3 foot(BlockPos hatch) {
 		return new Vec3(hatch.getX() + 0.5, Speakeasy.room(hatch).minY, hatch.getZ() + 0.5);
+	}
+
+	/**
+	 * {@code m} walking a hidden stair to {@code to}: true once there, or once it's taken {@link #FOOT_TICKS} since
+	 * {@code since} (it's put there: a raid isn't held up on a step).
+	 */
+	private static boolean walked(PathfinderMob m, Vec3 to, long since, long now) {
+		if (m.position().distanceToSqr(to) <= 1.5 * 1.5) {
+			return true;
+		}
+		if (now - since > FOOT_TICKS) {
+			m.setPos(to.x, to.y, to.z);
+			m.getNavigation().stop();
+			return true;
+		}
+		if (now % 10 == 0) {
+			if (m instanceof Villager v) {
+				BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(to), LED_SPEED, 0);
+			} else {
+				walk(m, to, (float)GUARD_SPEED);
+			}
+		}
+		return false;
+	}
+
+	/** Standing room up top, beside the way in. */
+	private static Vec3 topside(ServerLevel level, Raid r) {
+		Underworld.Den d = Underworld.den(level.getServer(), r.realm);
+		return d != null ? DenWays.topside(level, d) : Underworld.topside(level, r.hatch);
 	}
 
 	/** {@code m} a step up ({@code by} over 0) or down the ladder; true once at {@code end}. */

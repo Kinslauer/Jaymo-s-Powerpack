@@ -269,7 +269,7 @@ public final class Looters {
 	/** A body with something on it worth taking, lying free and not a player's. */
 	private static boolean robbable(Entity e) {
 		return KitchenCompat.isFreeCorpse(e) && !KitchenCompat.isPlayerCorpse(e) && KitchenCompat.hasValuables(e) && !Bearers.claimed(e.getUUID())
-			&& !claimed(e.getUUID());
+			&& !claimed(e.getUUID()) && !(e.level() instanceof net.minecraft.server.level.ServerLevel l && Underworld.denAt(l, e.position()) != null);
 	}
 
 	/** (g1) What a looter will rob: the dead as before, a player's body with something on it, or a player down and out cold. */

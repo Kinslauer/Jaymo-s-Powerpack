@@ -71,13 +71,17 @@ final class Bookies {
 	/** (0.7.450) A bookie's walk back to the den: leading {@code player} (or on his own). */
 	static final class Walk {
 		@Nullable UUID player;
-		final BlockPos hatch;
+		/** The den's realm; its way in ({@code door}: a hatch, or a hidden stair's top) and its room's measure ({@code hatch}). */
+		final int realm;
+		final BlockPos door, hatch;
 		final long started;
 		long nagged;
 
-		Walk(@Nullable UUID player, BlockPos hatch, long started) {
+		Walk(@Nullable UUID player, Underworld.Den d, long started) {
 			this.player = player;
-			this.hatch = hatch;
+			this.realm = d.realm();
+			this.door = d.stairs() ? BlockPos.containing(DenWays.landing(d.way().get())).below() : d.door();
+			this.hatch = d.hatch();
 			this.started = started;
 		}
 	}
@@ -306,7 +310,7 @@ final class Bookies {
 			return true;
 		}
 		Speech.tell(level, bookie, player, Component.translatable("bookie.jaymoskingdoms.street.follow." + random.nextInt(Underworld.LINES)), Speech.GOLD);
-		WALKS.put(bookie.getUUID(), new Walk(player.getUUID(), d.hatch(), level.getGameTime()));
+		WALKS.put(bookie.getUUID(), new Walk(player.getUUID(), d, level.getGameTime()));
 		return true;
 	}
 
@@ -327,7 +331,7 @@ final class Bookies {
 		if (level.getNearestPlayer(bookie, SEEN_RANGE) == null) {
 			return false;
 		}
-		WALKS.put(bookie.getUUID(), new Walk(null, d.hatch(), level.getGameTime()));
+		WALKS.put(bookie.getUUID(), new Walk(null, d, level.getGameTime()));
 		return true;
 	}
 
@@ -358,12 +362,18 @@ final class Bookies {
 				player = null;
 			}
 			BlockPos hatch = walk.hatch;
-			Vec3 over = Vec3.atBottomCenterOf(hatch.above());
+			Vec3 over = Vec3.atBottomCenterOf(walk.door.above());
 			boolean behind = player != null && player.distanceTo(bookie) > WAIT_RANGE;
 			if (bookie.position().subtract(over).horizontalDistanceSqr() <= HATCH_REACH * HATCH_REACH && Math.abs(bookie.getY() - over.y) < 2.0 && !behind) {
 				// there: up with the hatch, and down he goes first
 				Vec3 spot = Speakeasy.bookieSpot(hatch);
-				level.playSound(null, hatch, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.8F, 1.0F);
+				Underworld.Den den = Underworld.den(server, walk.realm);
+				if (den != null && den.stairs()) {
+					// (he opens the hidden way for them, and it falls shut once they're through)
+					DenWays.open(level, den);
+				} else {
+					level.playSound(null, walk.door, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.8F, 1.0F);
+				}
 				if (player != null) {
 					Speech.tell(level, bookie, player, Component.translatable("bookie.jaymoskingdoms.street.down." + random.nextInt(Underworld.LINES)), Speech.GOLD);
 				}
@@ -384,7 +394,7 @@ final class Bookies {
 				}
 				continue;
 			}
-			BehaviorUtils.setWalkAndLookTargetMemories(bookie, Construction.leg(level, bookie, hatch.above()), PACE, 1);
+			BehaviorUtils.setWalkAndLookTargetMemories(bookie, Construction.leg(level, bookie, walk.door.above()), PACE, 1);
 		}
 	}
 }

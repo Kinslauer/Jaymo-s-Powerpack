@@ -129,7 +129,7 @@ public final class Gravediggers {
 				long[] seen = SEEN.computeIfAbsent(id, k -> new long[] {now, now});
 				seen[1] = now;
 				if (!KitchenCompat.isFreeCorpse(body) || now - seen[0] < SETTLE_TICKS || LEFT.containsKey(id) || claimed(id) || Bearers.claimed(id)
-					|| Looters.claimed(id) || DeadBodies.kept(body)) {
+					|| Looters.claimed(id) || DeadBodies.kept(body) || !DeadWord.cried(id) && Underworld.denAt(level, body.position()) != null) {
 					continue;
 				}
 				BlockPos top = site(level, body);
