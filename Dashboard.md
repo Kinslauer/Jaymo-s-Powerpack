@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 00:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3593 Devil's Hole pupfish found again in One Dimension worlds (Kingdoms, 2026-12-17)
 - [ ] #3592 game no longer crashes on start-up from the muddy hearts (Kingdoms, 2026-12-17)
 - [ ] #3591 gaps in a guard - misses, flanks, guard pressure, feints and steered lines open it up (Powers, Kingdoms, 2026-12-17)
 - [ ] #3590 open guard lines - blows over a person's guard get through harder; their lines drawn (Powers, Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3514 Offered swings are learnt again (Powers, Kingdoms, 2026-12-16)
 - [ ] #3513 NPC flails whirl and slam (Powers, Kingdoms, 2026-12-16)
 - [ ] #3512 armour kinds for body heat (Powers, Kingdoms, Kitchen, 2026-12-16)
-- [ ] #3511 Blow lines only for blows at you; the middle line is straight again (Powers, Kitchen, 2026-12-16)
-- …and 1498 older ones.
+- …and 1499 older ones.
 
 ## Health
 
