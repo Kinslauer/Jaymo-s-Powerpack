@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 11:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 11:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3628 Life round the drill yard (Kingdoms, 2026-12-17)
 - [ ] #3627 The lists: disciplines, fees and best of three (Kingdoms, 2026-12-17)
 - [ ] #3626 Against the Odds (Powers, Kingdoms, 2026-12-17)
 - [ ] #3625 A spark at the perfect-parry moment, while you learn (Powers, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3566 Two-headed zombies (Powers, 2026-12-17)
 - [ ] #3565 attack tells - no white/gold stars or line dots, mob attack sounds instead of the bell (Powers, Kitchen, 2026-12-17)
 - [ ] #3564 Shoulder twins on zombies are always babies (Powers, Kingdoms, 2026-12-17)
-- [ ] #3563 "Who are you?" typed on black on a first join and a first rebirth (Kingdoms, 2026-12-17)
-- …and 1529 older ones.
+- …and 1530 older ones.
 
 ## Health
 
