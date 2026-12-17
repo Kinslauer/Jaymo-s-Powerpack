@@ -112,6 +112,11 @@ public final class Conversations {
 	static final float EXCUSE_CHANCE = 0.1F;
 	/** One "not now" line to a player every this many ticks while they've had enough of them. */
 	static final int WORN_GAP = 40;
+	/**
+	 * Andy's pick c3 (2026-12-17, "THE TALK STILL ISNT FOCUSED and skips over the subject often"): for this long after a talk
+	 * ends (ticks), the one you talked with says nothing else aloud ({@link #hushed}), as during it.
+	 */
+	static final int QUIET_TICKS = 20 * 5;
 
 	private static final Identifier HOLD = JaymosKingdoms.id("talk_hold");
 
@@ -194,6 +199,8 @@ public final class Conversations {
 	private static final Map<UUID, Long> WORN_SAID = new HashMap<>();
 	/** player → their talk last broken off from outside. */
 	private static final Map<UUID, Broke> BROKE = new HashMap<>();
+	/** (c3) Someone whose talk just ended → the game time they may speak of other things again. */
+	private static final Map<UUID, Long> QUIET = new HashMap<>();
 	/** The menu is being opened again by {@link #again}, not by a click: a click's checks don't apply. */
 	private static boolean reopening;
 
@@ -245,6 +252,7 @@ public final class Conversations {
 			WORN.clear();
 			WORN_SAID.clear();
 			BROKE.clear();
+			QUIET.clear();
 		});
 	}
 
@@ -769,6 +777,42 @@ public final class Conversations {
 		breakOff(mob, new Pull(CutTalks.Cause.SHOVED, null, false));
 	}
 
+	/**
+	 * Andy's pick c3: {@code e} is in a talk with someone, or one just ended ({@link #QUIET_TICKS}): no other line of theirs
+	 * is said aloud (strays, hunts, chatter, war calls, idle remarks; {@link Speech#say}). Real danger still breaks in
+	 * ({@link #cried}).
+	 */
+	public static boolean hushed(Entity e) {
+		if (!(e instanceof Mob m)) {
+			return false;
+		}
+		if (!TALKS.isEmpty() && inTalk(m)) {
+			return true;
+		}
+		Long until = QUIET.get(m.getUUID());
+		if (until == null) {
+			return false;
+		}
+		if (until <= m.level().getGameTime()) {
+			QUIET.remove(m.getUUID());
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Andy's pick c3: {@code e} cries out about real danger ({@link Speech#urgent}): any talk they're in is broken off at once
+	 * for it ({@code cause}), the cry over their head saying why, and they're no longer quiet after one.
+	 */
+	static void cried(Entity e, CutTalks.Cause cause) {
+		if (e instanceof Mob m) {
+			QUIET.remove(m.getUUID());
+			if (!TALKS.isEmpty() && inTalk(m)) {
+				breakOff(m, new Pull(cause, null, false));
+			}
+		}
+	}
+
 	/** Whether {@code mob} is in a talk with someone other than {@code player}. */
 	static boolean talkingWithOther(Mob mob, ServerPlayer player) {
 		for (Map.Entry<UUID, Talk> e : TALKS.entrySet()) {
@@ -816,6 +860,15 @@ public final class Conversations {
 	private static void release(@Nullable ServerPlayer player, Mob mob, boolean tell, @Nullable Pull pull) {
 		boolean broken = pull != null;
 		hold(mob, false);
+		long at = mob.level().getGameTime();
+		if (!broken) {
+			// ((c3) a few seconds yet before the talk's out of their mind and other things are said)
+			QUIET.put(mob.getUUID(), at + QUIET_TICKS);
+		}
+		if (player != null) {
+			// ((c1) what it was about, for the next thing they say to you)
+			AfterTalks.ended(player, mob);
+		}
 		if (player != null) {
 			hold(player, false);
 			if (tell) {

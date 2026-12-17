@@ -916,6 +916,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.storyOpening(villager, player);
 	}
 
+	/** (Andy's pick c1) Its menu opening on {@code villager} just after a talk: what it was about ({@link AfterTalks}); true if so. */
+	public static boolean afterTalkOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.afterTalkOpening(villager, player);
+	}
+
 	/** (Andy 2026-12-10) Its menu opening on {@code villager} after a talk was cut and never come back to ({@link CutTalks}): why; true if so. */
 	public static boolean cutOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.cutOpening(villager, player);
