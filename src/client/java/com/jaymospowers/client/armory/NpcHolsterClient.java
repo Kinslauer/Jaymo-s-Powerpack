@@ -93,8 +93,8 @@ public final class NpcHolsterClient {
 		if (onBody || moving) {
 			List<ItemStack> shown = BodyWeapons.shown(entity);
 			homes = new ArrayList<>(shown.isEmpty() ? Collections.nCopies(Home.values().length, ItemStack.EMPTY) : shown);
-			mainHome = mainHolsters ? BodyWeapons.place(homes, main) : null;
-			Home offHome = offHolsters ? BodyWeapons.place(homes, off) : null;
+			mainHome = mainHolsters ? BodyWeapons.place(homes, main, entity) : null;
+			Home offHome = offHolsters ? BodyWeapons.place(homes, off, entity) : null;
 			if (onBody) {
 				if (mainHome != null) {
 					empty(state, right);

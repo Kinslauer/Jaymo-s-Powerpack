@@ -42,12 +42,13 @@ import org.jspecify.annotations.Nullable;
  * Kingdoms) is worn on the wrist and draws itself.
  * <p>The twin harness (Andy, 2026-11-25: "the sword should be able to sheathe along another on the back, giving the distinct
  * witcher double swords"; The Witcher's look as the idea only): a silver blade ({@code SilverSear#silver}) is carried on the
- * back, hilt up over the left shoulder, and the first other sword (the back slot's, else the hotbar's first; a longsword or
+ * back, hilt up over the left shoulder (or the right: {@link #rightShoulder}), and the first other sword (the back slot's, else the hotbar's first; a longsword or
  * claymore too) rides beside it, the two side by side ({@link Home#TWIN_OUTER}, {@link Home#TWIN_INNER}) instead of at the
  * hips. Andy, 2026-12-17 (a Witcher picture with both swords on the back): "reshape them all so there is room on every back
  * for at least two swords or a sword and a shield, or crossbow". The harness is the back's only place for swords: a
- * longsword or claymore always hangs there, and a blade goes there once both hips are full. A bow, crossbow, spear or long
- * gun and a shield have their own places on the back, laid over the swords ({@code client/armory/BodyWeaponsLayer}).
+ * longsword or claymore always hangs there, and a blade goes there once both hips are full, or first for a body that
+ * carries its short swords on the back ({@link #swordsOnBack}: a player's choice on the Character page, an NPC's own).
+ * A bow, crossbow, spear or long gun and a shield have their own places on the back ({@code client/armory/BodyWeaponsLayer}).
  * <p>The toggle ({@link #FREE}, on the Character page): free placement hands the body back to YDM's Weapon Master as
  * before (up to 3 items by hotbar slot, all of them with a tool belt), and this shows nothing.
  * <p>NPCs (Andy, 2026-11-27: "you should be able to see what npcs have equipped"): Jaymo's Kingdoms hands over what one
@@ -87,6 +88,14 @@ public final class BodyWeapons {
 		Kind(Home... homes) {
 			this.homes = homes;
 		}
+
+		/** A blade's homes for a body that carries its short swords on the back ({@link #swordsOnBack}): the harness first. */
+		private static final Home[] BLADE_ON_BACK = {Home.TWIN_OUTER, Home.TWIN_INNER, Home.HIP_LEFT, Home.HIP_RIGHT};
+
+		/** This kind's homes, first free first, for a body that does ({@code onBack}) or doesn't carry short swords on the back. */
+		Home[] homes(boolean onBack) {
+			return this == BLADE && onBack ? BLADE_ON_BACK : this.homes;
+		}
 	}
 
 	/** On a player: what each {@link Home} shows (empty where nothing), synced to everyone. Absent when nothing shows. */
@@ -95,6 +104,30 @@ public final class BodyWeapons {
 	/** On a player: true when they chose free placement (Weapon Master's). Saved, synced to everyone (it decides who draws). */
 	public static final AttachmentType<Boolean> FREE = AttachmentRegistry.create(JaymosPowers.id("body_weapons_free"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+	/**
+	 * On a player: true when their short swords go in the back harness first (Andy, 2026-12-17: "longer swords go to the
+	 * back, short still stay on hip by default, npcs and players can still change theirs"). Saved, synced to everyone.
+	 */
+	public static final AttachmentType<Boolean> SWORDS_BACK = AttachmentRegistry.create(JaymosPowers.id("body_weapons_swords_back"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/**
+	 * On a player: true when the back harness's grips rise over their right shoulder instead of the left (Andy, 2026-12-17:
+	 * "the handles should clear the left or right shoulder (however they choose)"). Saved, synced to everyone.
+	 */
+	public static final AttachmentType<Boolean> RIGHT_SHOULDER = AttachmentRegistry.create(JaymosPowers.id("body_weapons_right_shoulder"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+	/** Client → server: switch where short swords go ({@code which} 0) or which shoulder the harness's grips rise over (1). */
+	public record Carry(byte which) implements CustomPacketPayload {
+		public static final Type<Carry> TYPE = new Type<>(JaymosPowers.id("body_weapons_carry"));
+		public static final StreamCodec<ByteBuf, Carry> CODEC = ByteBufCodecs.BYTE.map(Carry::new, Carry::which);
+
+		@Override
+		public Type<Carry> type() {
+			return TYPE;
+		}
+	}
 
 	/** Client → server: switch between set places and free placement. */
 	public record Toggle() implements CustomPacketPayload {
@@ -120,7 +153,39 @@ public final class BodyWeapons {
 				player.setAttached(FREE, true);
 			}
 		});
+		PayloadTypeRegistry.serverboundPlay().register(Carry.TYPE, Carry.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Carry.TYPE, (payload, context) -> {
+			AttachmentType<Boolean> setting = payload.which() == 0 ? SWORDS_BACK : RIGHT_SHOULDER;
+			ServerPlayer player = context.player();
+			if (Boolean.TRUE.equals(player.getAttached(setting))) {
+				player.removeAttached(setting);
+			} else {
+				player.setAttached(setting, true);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(BodyWeapons::tick);
+	}
+
+	/**
+	 * Whether {@code body} carries its short swords in the back harness first (else at the hips first): a player's own
+	 * choice ({@link #SWORDS_BACK}); an NPC's is its own, one in four, fixed by who it is. Client and server.
+	 */
+	public static boolean swordsOnBack(LivingEntity body) {
+		if (body instanceof Player) {
+			return Boolean.TRUE.equals(body.getAttached(SWORDS_BACK));
+		}
+		return (body.getUUID().getLeastSignificantBits() & 3L) == 0L;
+	}
+
+	/**
+	 * Whether the grips in {@code body}'s back harness rise over its right shoulder (else its left): a player's own choice
+	 * ({@link #RIGHT_SHOULDER}); an NPC's is its own, one in two, fixed by who it is. Client and server.
+	 */
+	public static boolean rightShoulder(LivingEntity body) {
+		if (body instanceof Player) {
+			return Boolean.TRUE.equals(body.getAttached(RIGHT_SHOULDER));
+		}
+		return (body.getUUID().getMostSignificantBits() & 1L) == 1L;
 	}
 
 	/** Whether {@code player} chose free placement (Weapon Master's); client and server. */
@@ -143,7 +208,7 @@ public final class BodyWeapons {
 		if (mob instanceof Player || mob.level().isClientSide()) {
 			return;
 		}
-		List<ItemStack> homes = npcHomes(carried);
+		List<ItemStack> homes = npcHomes(carried, swordsOnBack(mob));
 		if (homes == null) {
 			if (mob.getAttached(SHOWN) != null) {
 				mob.removeAttached(SHOWN);
@@ -154,7 +219,7 @@ public final class BodyWeapons {
 	}
 
 	/** Each home's item for an NPC carrying {@code carried}, or null when none shows. Tools aren't shown on NPCs. */
-	private static @Nullable List<ItemStack> npcHomes(List<ItemStack> carried) {
+	private static @Nullable List<ItemStack> npcHomes(List<ItemStack> carried, boolean onBack) {
 		boolean[] used = new boolean[Home.values().length];
 		List<ItemStack> homes = new ArrayList<>(Collections.nCopies(Home.values().length, ItemStack.EMPTY));
 		int shown = 0;
@@ -186,7 +251,7 @@ public final class BodyWeapons {
 			if (kind == null || kind == Kind.TOOL || i == silver || i == partner) {
 				continue;
 			}
-			for (Home home : kind.homes) {
+			for (Home home : kind.homes(onBack)) {
 				if (!used[home.ordinal()]) {
 					used[home.ordinal()] = true;
 					homes.set(home.ordinal(), stack.copyWithCount(1));
@@ -337,7 +402,8 @@ public final class BodyWeapons {
 		if (partner != NONE) {
 			used[Home.TWIN_INNER.ordinal()] = true;
 		}
-		Home backHome = silver == BACK_ITEM ? Home.TWIN_OUTER : partner == BACK_ITEM ? Home.TWIN_INNER : backHome(backKind, used);
+		boolean onBack = swordsOnBack(player);
+		Home backHome = silver == BACK_ITEM ? Home.TWIN_OUTER : partner == BACK_ITEM ? Home.TWIN_INNER : backHome(backKind, used, onBack);
 		if (backHome != null) {
 			used[backHome.ordinal()] = true;
 		}
@@ -349,7 +415,7 @@ public final class BodyWeapons {
 			if (kind == null) {
 				continue;
 			}
-			for (Home home : kind.homes) {
+			for (Home home : kind.homes(onBack)) {
 				if (!used[home.ordinal()]) {
 					used[home.ordinal()] = true;
 					beltHomes[i] = home;
@@ -366,7 +432,7 @@ public final class BodyWeapons {
 			if (kind == null) {
 				continue;
 			}
-			for (Home home : kind.homes) {
+			for (Home home : kind.homes(onBack)) {
 				if (!used[home.ordinal()]) {
 					used[home.ordinal()] = true;
 					taken[slot] = home;
@@ -381,16 +447,16 @@ public final class BodyWeapons {
 	 * The home the back slot's item of {@code kind} takes: its first free one on the back (the twin harness counts), else
 	 * its first free one; null for none.
 	 */
-	private static @Nullable Home backHome(@Nullable Kind kind, boolean[] used) {
+	private static @Nullable Home backHome(@Nullable Kind kind, boolean[] used, boolean onBack) {
 		if (kind == null) {
 			return null;
 		}
-		for (Home home : kind.homes) {
+		for (Home home : kind.homes(onBack)) {
 			if (!used[home.ordinal()] && (home.name().startsWith("BACK") || home.name().startsWith("TWIN"))) {
 				return home;
 			}
 		}
-		for (Home home : kind.homes) {
+		for (Home home : kind.homes(onBack)) {
 			if (!used[home.ordinal()]) {
 				return home;
 			}
@@ -405,14 +471,15 @@ public final class BodyWeapons {
 
 	/**
 	 * Hangs {@code stack} in the first free home of its kind in {@code homes} (one item per {@link Home}, in that order), for
-	 * an NPC's holstered hand ({@link NpcHolster}); the home it took, or null when its kind has none free (or isn't carried).
+	 * {@code body}'s holstered hand ({@link NpcHolster}); the home it took, or null when its kind has none free (or isn't
+	 * carried).
 	 */
-	public static @Nullable Home place(List<ItemStack> homes, ItemStack stack) {
+	public static @Nullable Home place(List<ItemStack> homes, ItemStack stack, LivingEntity body) {
 		Kind kind = kind(stack);
 		if (kind == null || homes.size() < Home.values().length) {
 			return null;
 		}
-		for (Home home : kind.homes) {
+		for (Home home : kind.homes(swordsOnBack(body))) {
 			if (homes.get(home.ordinal()).isEmpty()) {
 				homes.set(home.ordinal(), stack.copyWithCount(1));
 				return home;
