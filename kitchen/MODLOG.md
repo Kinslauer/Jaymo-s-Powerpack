@@ -4855,3 +4855,13 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **First person**: the blade sits up at the top of the view, dug into the wall on the side of the screen the wall is on, and crosses over as you look around; looking away from the wall it's out of sight.
 - Classes: client `freerun/WeaponStabPose`, `mixin/WeaponStabFirstPersonMixin`; hooked into `FreerunLivingRendererMixin`, `FreerunModelMixin`, `FreerunAvatarRendererMixin`.
 - Built; not played. The arm and blade angles are knobs at the top of `WeaponStabPose` and the mixin.
+
+## 0.9.48 (2026-12-17): ground stab - dig a blade into the ground against a push (#3616)
+
+- **Ground stab**: on your feet with a blade in the main hand (the same ones the wall stab takes), hold right-click or the guard key as a push lands and the blade digs into the ground: you skid only a fifth of the push and stay on your feet.
+- **What it stands against**: plain knockback, a heavy's push, shoves, bashes and kicks. A stagger still makes you reel and a ragdoll throw still throws you. A push cut short doesn't slam you into a wall either.
+- **Wear**: a twentieth of the blade's full durability per skid, Unbreaking no help; a blade that runs out breaks.
+- **Marks**: a scraped line along the ground under the blade that fades over a few seconds, with chips, the block's own dig sound, and sparks and a metal shriek on stone.
+- Holding the keys takes nothing from them: the guard and the weapon's own right-click work as before.
+- Classes: `combat/GroundStab` (hooked into `WallBang.knocked`), client `combat/GroundStabClient`; marks from `freerun/BladeMarks`. `GroundStab.addBracer` lets other mods' fighters dig in too.
+- Built; not played.
