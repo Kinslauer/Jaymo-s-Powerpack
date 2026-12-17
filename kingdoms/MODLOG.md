@@ -26209,3 +26209,14 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - Busts, striking townsfolk, stolen goods, the blight quarantine, the carousing night and the Sentenced start all use the new cells; a released prisoner's door swings open and shuts again 8 s later. The StoryHard fine/lockpick door works on the new doors. Villages keep the old stone pit as their lock-up.
 - Classes: `Gaols` (new), `Busts`, `HeldBack`, `BlightQuarantine`, `StoryHard`, `LifeStory`, `Speakeasy`; lang `parts/gaols.json`.
 - Built; not played.
+
+## 0.21.61 (2026-12-17): talk camera cuts like the campfire clip, answers as a numbered list (#3581)
+
+Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should work similar to this for the swapped povs and back and forths").
+- **Cuts** (`DialogueCinematic`): the camera cuts the moment a line starts or the speaker changes, and drifts a few inches while a shot holds. Their line: over your shoulder on them, you faded out. Picking an answer: from behind them on your face. Your line: side-on or on your face from their side, at random. Each line takes a fresh framing (close, wide, from behind). One side of the line is kept all talk; each body is framed at its own eye height; a shot with no room falls back (closer, other shoulder, three-quarter, side-on) and never sits in a wall or a body.
+- **Gestures**: both of you gesture with your own lines by their tone; the one listening nods, looks down at bad news, looks away at lie words or puts a hand to the chin now and then.
+- **More talks on camera**: sitting at a table with a companion, and a short cut when you answer a hail (on you, then on them; moving, being hurt or a click ends it).
+- **Box and list** (`TalkList`, `TypedLine.drawTop`): their words in a box at the top in the middle (narrower on small screens so MCA's lines stay clear); the answers as a numbered list low in the middle on MCA's talk, asked talks, illager talk and table talk. Number keys pick; Leave or Back is the last row.
+- **Hail wheel** (`HailsClient.fewer`/`fit`): a ring with more than five options shows the four that fit the person best (answers first, Calm when they're tense, Friendly/Funny with a friend, what you said lately) and More for the rest.
+- **Seated villagers** (`Conversations`): one sitting when the talk opens stays sat; only a new seat breaks the talk.
+- Built; not played. Unchecked: gestures on MCA-look players, MCA's talk opening on a seated villager.
