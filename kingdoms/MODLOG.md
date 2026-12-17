@@ -26485,3 +26485,9 @@ Built; not played.
 If you walk in caked in dirt, stinking or covered in blood, people greet you coldly. They say things like "Stand downwind, would you?" or "Whose blood is that? No, don't tell me.", and greeting them does nothing to settle them. Traders also charge you more: 8% more if you're muddy, 15% more if you're filthy or stinking, and another 15% if you're bloodied, up to 25% more in all. Goblins and orcs don't mind either. Washing in a river, in the rain or at a bathhouse puts things right. There is a new loading hint about it.
 
 Built; not played.
+
+## 0.21.95 (2026-12-17): Poaching (#3635)
+
+Deer, boar, moose and elk on land a realm holds belong to its lord. If you kill one there and you aren't the realm's lord or one of its ranked people, its meat and hide count as stolen from that realm, whether they drop when it falls or come out of its body when you butcher it. The bones, sinew and fat a butcher block adds don't. Guards who search you find it like any other stolen goods, fences will take it, and it adds to your sentence like any other haul. Cooked meat is new food and doesn't carry the mark. There is a new loading hint about it.
+
+Built; not played.
