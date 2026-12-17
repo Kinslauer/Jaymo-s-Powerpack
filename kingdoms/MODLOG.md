@@ -26271,3 +26271,11 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **Covered line**: the guard's parry window is 2 ticks longer and the guard-down parry chance is x1.5.
 - `NpcGuardLines` (new, from `FightStances.aiStep`/`clear`), `MobParry`, `MobBlocks.dealt`, `PowersCompat.guardLine/lineAgainst/lineOpenness`.
 - Built; not played.
+
+## 0.21.67 (2026-12-17): people's guards have gaps - they bite on feints, misses and breathers leave them open (#3591)
+
+- **Feints**: trained fighters and up move their guard at once to the line your feint showed, which leaves the others open for your real blow. How often they bite goes by step and their own habit: trained 80-100%, veteran 65-90%, master 45-80%.
+- **Misses**: a person's swing that strikes no one leaves them open on every line for 0.5 s (both the move swing and the plain strike).
+- **Winded**: a person stepping back to get their breath has their guard down: every line open.
+- `NpcGuardLines` (feint bite), `MobCombat` (strike/plainStrike misses), `FightStances` (breather), `PowersCompat.openAll/whiffed/feintLine`.
+- Built; not played.
