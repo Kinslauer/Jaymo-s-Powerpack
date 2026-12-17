@@ -38,6 +38,7 @@
 		{"id": "jaymoskingdoms:magnetic_giant", "required": false},
 		{"id": "jaymoskingdoms:arctic_giant", "required": false},
 		{"id": "jaymoskingdoms:irradiated_giant", "required": false},
-		{"id": "jaymoskingdoms:armoured_ogre", "required": false}
+		{"id": "jaymoskingdoms:armoured_ogre", "required": false},
+		{"id": "jaymoskingdoms:gritshell", "required": false}
 	]
 }

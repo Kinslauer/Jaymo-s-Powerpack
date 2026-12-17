@@ -1,0 +1,13 @@
+{
+  "asset_id": "jaymoskingdoms:old_turtle",
+  "width": 4,
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.jaymoskingdoms.old_turtle.title"
+  },
+  "author": {
+    "color": "gray",
+    "translate": "painting.jaymoskingdoms.old_turtle.author"
+  }
+}

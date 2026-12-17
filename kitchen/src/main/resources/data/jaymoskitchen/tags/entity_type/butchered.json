@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymoskingdoms:gritshell",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:old_turtle",
+      "required": false
+    }
+  ]
+}

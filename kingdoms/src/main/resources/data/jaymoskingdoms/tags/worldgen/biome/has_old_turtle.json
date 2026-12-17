@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "jaymospowers:verdant_plains",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:lakeside_desert",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:wind_valley",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:stone_garden",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:pulse_forest",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:mycotic_forest",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:old_mycotic_forest",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:brainstorm",
+      "required": false
+    }
+  ]
+}

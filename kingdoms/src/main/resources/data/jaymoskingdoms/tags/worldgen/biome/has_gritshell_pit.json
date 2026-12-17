@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    {
+      "id": "jaymospowers:glistening_swamp",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:dark_swamp",
+      "required": false
+    }
+  ]
+}

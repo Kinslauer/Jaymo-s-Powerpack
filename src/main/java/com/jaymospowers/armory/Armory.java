@@ -240,6 +240,7 @@ public final class Armory {
 		Bolts.init();
 		// the armoured wars' bec de corbin, war dart and heavy crossbow
 		WarArms.init();
+		MorningStars.init();
 		// (Hunter's Road, patch 8) the alchemical forge, its plans and the toxin-fed arms it makes
 		AlchemicalForge.init();
 		// (medieval picks) the old age's peoples' arms, found in their ruins and forged from their patterns
