@@ -465,6 +465,10 @@ public final class Forms {
 		if ((main.isEmpty() || lockOnly(main)) && !PowersCompat.lockedOn(player)) {
 			return List.of();
 		}
+		// (weapon requirements) no forms with a weapon its wielder falls short of
+		if (com.jaymoskingdoms.GearDemands.shortNow(player)) {
+			return List.of();
+		}
 		Book book = book(player);
 		List<String> out = new ArrayList<>();
 		for (String id : book.belt()) {
@@ -696,6 +700,12 @@ public final class Forms {
 		if (!form.family().holds(player.getMainHandItem()) || !SpecialCuts.fits(form, player.getMainHandItem())
 			|| !ClawForms.fits(form, player.getMainHandItem())) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.form.weapon", form.name()).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		// (weapon requirements) short of what the weapon asks: no forms with it
+		if (com.jaymoskingdoms.GearDemands.shortNow(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gear.no_forms", player.getMainHandItem().getHoverName())
+				.withStyle(ChatFormatting.GRAY));
 			return false;
 		}
 		long now = level.getGameTime();

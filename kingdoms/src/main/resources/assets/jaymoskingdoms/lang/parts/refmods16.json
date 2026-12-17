@@ -7,8 +7,6 @@
   "talk.jaymoskingdoms.title.greet.1": "They say you are %1$s. I did not believe it till I saw you.",
   "talk.jaymoskingdoms.title.greet.2": "%1$s, here, among us. Mind the children; they will want to stare.",
   "talk.jaymoskingdoms.title.greet.3": "Good day to you, %1$s. Your name goes ahead of you.",
-  "message.jaymoskingdoms.gear.demands.might": "%1$s is too heavy for you yet: it swings badly without %2$s Might.",
-  "message.jaymoskingdoms.gear.demands.agility": "You cannot draw %1$s full without %2$s Agility: the shot goes short.",
   "variant.jaymoskingdoms.stormwyrm": "Stormwyrm",
   "variant.jaymoskingdoms.stormwyrm.desc": "The blood of the storm dragons, Eurus and Aeolus: violet scales that spark in thunder.",
   "variant.jaymoskingdoms.stormwyrm.trait": "Trait: +15% knockback resistance",

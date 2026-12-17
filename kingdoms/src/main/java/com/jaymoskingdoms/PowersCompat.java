@@ -9240,4 +9240,75 @@ public final class PowersCompat {
 			return java.util.List.of();
 		}
 	}
+
+	// ---- weapon requirements (GearDemands): Powers' weapon kind, carry and grip ------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle weaponKindOf, armedKindOf, gripTwoHanded;
+	private static boolean lookedForWeaponKinds;
+
+	private static void lookForWeaponKinds() {
+		if (lookedForWeaponKinds) {
+			return;
+		}
+		lookedForWeaponKinds = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		var lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			weaponKindOf = lookup.findStatic(Class.forName("com.jaymospowers.combat.WeaponKind"), "of",
+				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.combat.WeaponKind"), net.minecraft.world.item.ItemStack.class));
+			Class<?> armed = Class.forName("com.jaymospowers.combat.Armed");
+			armedKindOf = lookup.findStatic(armed, "kind",
+				java.lang.invoke.MethodType.methodType(Class.forName("com.jaymospowers.combat.Armed$Kind"), net.minecraft.world.item.ItemStack.class));
+			gripTwoHanded = lookup.findStatic(Class.forName("com.jaymospowers.combat.Grip"), "twoHanded",
+				java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' weapon kinds or grip (older Powers?)", e);
+		}
+	}
+
+	/** Powers' {@code WeaponKind.of(stack)} by name ("SWORD", "POLEARM"...), or null for no weapon it knows (or no Powers). Either side. */
+	public static @Nullable String weaponKind(net.minecraft.world.item.ItemStack stack) {
+		lookForWeaponKinds();
+		if (weaponKindOf == null || stack.isEmpty()) {
+			return null;
+		}
+		try {
+			Object kind = weaponKindOf.invoke(stack);
+			return kind instanceof Enum<?> e ? e.name() : null;
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** Powers' {@code Armed.kind(stack)} by name ("ONE_HAND", "TWO_HAND", "POLE"), or null. Either side. */
+	public static @Nullable String armedKind(net.minecraft.world.item.ItemStack stack) {
+		lookForWeaponKinds();
+		if (armedKindOf == null || stack.isEmpty()) {
+			return null;
+		}
+		try {
+			Object kind = armedKindOf.invoke(stack);
+			return kind instanceof Enum<?> e ? e.name() : null;
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Powers' {@code Grip.twoHanded(body)}: whether {@code body} swings its weapon in both hands just now (a great weapon, a
+	 * polearm, a one-hander so gripped). Without Powers: Kingdoms' own two-handed list.
+	 */
+	public static boolean gripTwoHanded(LivingEntity body) {
+		lookForWeaponKinds();
+		if (gripTwoHanded == null) {
+			return Blows.twoHanded(body.getMainHandItem());
+		}
+		try {
+			return (boolean)gripTwoHanded.invoke(body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
 }

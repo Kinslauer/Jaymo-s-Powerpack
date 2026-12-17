@@ -210,7 +210,8 @@ public final class Workshop {
 
 	/** An early gun's reload, {@code ticks}, as {@code user} does it ({@link #loadRate}). */
 	public static int reload(LivingEntity user, int ticks) {
-		return Math.max(1, (int) Math.round(ticks / loadRate(user)));
+		// (weapon requirements) short of what the gun in hand asks, slower
+		return GearDemands.loading(user, user.getMainHandItem(), Math.max(1, (int) Math.round(ticks / loadRate(user))));
 	}
 
 	/** {@code player} has stood still (and crouched) for a moment. */

@@ -434,10 +434,32 @@ public final class Stats {
 		return 1.0F + WITS_XP * value(player, Stat.WITS) + AttributePractice.witsXp(player);
 	}
 
+	/**
+	 * (Andy's weapon requirements, 2026-12-17, q-might) Might's flat damage share: only with nothing in hand that asks for
+	 * attributes (bare fists, a tool). A weapon's blow grows by its own grades instead ({@link GearDemands}).
+	 */
+	static double mightShare(ServerPlayer player, Skills.Progress p) {
+		return WeaponNeeds.kind(player.getMainHandItem()) != null ? 0.0 : MIGHT * value(player, p, Stat.MIGHT);
+	}
+
+	/** Brings Might's flat share up to date with what {@code player} holds (every few ticks: {@link GearDemands}). */
+	static void mightNow(ServerPlayer player) {
+		net.minecraft.world.entity.ai.attributes.AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
+		if (damage == null) {
+			return;
+		}
+		double share = mightShare(player, Skills.of(player));
+		AttributeModifier had = damage.getModifier(JaymosKingdoms.id("stat_might"));
+		if (had == null ? share == 0.0 : Math.abs(had.amount() - share) < 1.0E-6) {
+			return;
+		}
+		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "stat_might", share, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+	}
+
 	/** Puts every attribute on {@code player} as it stands now. */
 	static void attributes(ServerPlayer player) {
 		Skills.Progress p = Skills.of(player);
-		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "stat_might", MIGHT * value(player, p, Stat.MIGHT), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+		Skills.modifier(player, Attributes.ATTACK_DAMAGE, "stat_might", mightShare(player, p), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		Skills.modifier(player, Attributes.MOVEMENT_SPEED, "stat_agility", AGILITY * value(player, p, Stat.AGILITY), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		Skills.modifier(player, Attributes.ATTACK_SPEED, "stat_finesse", FINESSE * value(player, p, Stat.FINESSE), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		int grit = value(player, p, Stat.GRIT);

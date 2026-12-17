@@ -961,6 +961,10 @@ public final class Finishers {
 			// (0.17.181) anyone can bring a rock down on someone
 			return kind;
 		}
+		// (Andy's weapon requirements, 2026-12-17) short of what the weapon asks: no execution with it
+		if (!player.isCreative() && com.jaymospowers.compat.KingdomsCompat.weaponShort(player)) {
+			return null;
+		}
 		if (!weaponsUnlocked(player)) {
 			// (0.20.100) a loaded future gun fires once anyway, and may miss
 			return kind == Kind.GUN && TaczGuns.isModern(stack) && loaded(player, stack, kind) ? Kind.FUTURE_WILD : basic(kind);

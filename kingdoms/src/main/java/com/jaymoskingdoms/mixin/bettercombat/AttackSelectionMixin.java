@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class AttackSelectionMixin {
 	@ModifyExpressionValue(method = "selectAttack", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;"))
 	private static Object[] jaymoskingdoms$basicSwings(Object[] attacks, @Local(argsOnly = true) Player player) {
-		if (player == null || WeaponForms.knows(player)) {
+		// (weapon requirements) short of what the weapon asks, no forms with it: only its basic swings
+		if (player == null || WeaponForms.knows(player) && !com.jaymoskingdoms.GearDemands.shortNow(player)) {
 			return attacks;
 		}
 		return WeaponForms.basic(Arrays.asList((WeaponAttributes.Attack[]) attacks), WeaponAttributes.Attack::animation)

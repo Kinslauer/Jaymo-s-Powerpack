@@ -316,6 +316,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ProvenanceTooltips.register();
 		// what a weapon has done, and a relic's carvings (WeaponDeeds)
 		WeaponDeedsTooltips.register();
+		// what a weapon asks of its wielder and how it grows with them (GearDemands)
+		GearDemandsTooltips.register();
 		// the dog: its whistle wheel, tricks drawn, looks (DogTricks, Hounds)
 		com.jaymoskingdoms.client.dog.DogTricksClient.register();
 		FamiliarClient.register();

@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Two hands on a one-handed weapon</b> (any but a dagger, a claw or fists, with the off hand empty): swings take
  * {@link #TWO_PACE} as long and land {@link #TWO_DAMAGE} harder, the guard is hit by it as by a two-handed weapon
  * ({@link Guard#blowWeight}), and its riposte is a great weapon's (a stagger).</li>
- * <li><b>One hand on a great weapon or a polearm</b>, at Kingdoms Might {@link #ONE_HAND_MIGHT} or more: swings take
+ * <li><b>One hand on a great weapon or a polearm</b>, with twice the Might the weapon asks (Kingdoms' weapon requirements,
+ * {@code GearDemands#canOneHand}): swings take
  * {@link #ONE_PACE} as long and land at {@link #ONE_DAMAGE}, and it weighs on a guard as a one-hander does.</li>
  * </ul>
  * Swing pace is the weapon's attack speed (vanilla's and Better Combat's swings) and the string's wind-up
@@ -45,8 +46,6 @@ public final class Grip {
 	public static final float TWO_PACE = 1.25F, TWO_DAMAGE = 1.25F;
 	/** One hand on a great weapon: how much shorter its swings take, how hard they land (times). */
 	public static final float ONE_PACE = 0.85F, ONE_DAMAGE = 0.85F;
-	/** The Might (Kingdoms, 0 to 100) a great weapon or polearm can be swung one-handed at. */
-	public static final int ONE_HAND_MIGHT = 50;
 	/** How often (ticks) the grip's attribute changes are brought up to date with what's in hand. */
 	static final int CHECK_EVERY = 5;
 
@@ -116,7 +115,8 @@ public final class Grip {
 			return false;
 		}
 		// (a katana held in one hand is the Iai stance, there for anyone who knows the forms: KatanaForms)
-		return body instanceof Player player ? player.isCreative() || KingdomsCompat.might(player) >= ONE_HAND_MIGHT
+		// (Andy's weapon requirements, 2026-12-17, r-one) twice the weapon's own Might need (Kingdoms' GearDemands)
+		return body instanceof Player player ? player.isCreative() || KingdomsCompat.canOneHand(player, body.getMainHandItem())
 			|| KatanaForms.isKatana(body.getMainHandItem()) : swapped(body);
 	}
 
@@ -165,7 +165,7 @@ public final class Grip {
 		if (!swapped(player) && light(player)) {
 			boolean drawn = DualWield.draw(player);
 			player.sendOverlayMessage(drawn ? Component.translatable("message.jaymospowers.grip.pair", player.getOffhandItem().getHoverName())
-				: Component.translatable("message.jaymospowers.grip.light"));
+				: Component.translatable(DualWield.shortOfAll ? "message.jaymospowers.grip.pair_short" : "message.jaymospowers.grip.light"));
 			if (drawn) {
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
 			}
@@ -176,7 +176,7 @@ public final class Grip {
 			Armed.Kind kind = Armed.kind(player.getMainHandItem());
 			String why = kind == null ? "none" : kind == Armed.Kind.ONE_HAND ? (player.getOffhandItem().isEmpty() ? "light" : "offhand")
 				: "might";
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.grip." + why, ONE_HAND_MIGHT));
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.grip." + why, KingdomsCompat.oneHandMight(player.getMainHandItem())));
 			return;
 		}
 		if (now) {

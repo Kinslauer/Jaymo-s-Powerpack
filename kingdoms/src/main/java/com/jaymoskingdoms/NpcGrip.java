@@ -64,7 +64,8 @@ final class NpcGrip {
 		if (!Blows.weapon(main) || light(main) || polearm(main)) {
 			return false;
 		}
-		return Blows.twoHanded(main) || mob.getOffhandItem().isEmpty();
+		// (weapon requirements, r-one) a great weapon in one hand asks twice its Might
+		return Blows.twoHanded(main) ? GearDemands.canOneHand(mob, main) : mob.getOffhandItem().isEmpty();
 	}
 
 	/** A weapon on a long shaft (Powers' {@code Armed#POLE_WORDS}, and Kingdoms' polearms tag). */

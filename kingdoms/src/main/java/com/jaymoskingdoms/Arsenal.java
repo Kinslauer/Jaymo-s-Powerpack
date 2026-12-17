@@ -344,13 +344,29 @@ public final class Arsenal {
 
 	/** As {@link #pick}, a school land's guard leaning to {@code school}'s family first (j14). */
 	public static Arm pick(LivingEntity mob, Job job, Lean lean, Metal metal, Schools.@Nullable School school) {
+		// (weapon requirements, r-npc) only what it can wield, by its rolled attributes; anything if nothing fits
+		Arm fit = pick(mob, job, lean, metal, school, true);
+		return fit != null ? fit : java.util.Objects.requireNonNull(pick(mob, job, lean, metal, school, false));
+	}
+
+	/** Whether {@code job} arms {@code mob} as an archer (its attributes rolled toward Agility). */
+	static boolean archer(Job job) {
+		return job == Job.SHOOTER || job == Job.HUNTER || job == Job.RANGER;
+	}
+
+	/** {@code arm}, as it can be had in {@code metal}, is something {@code mob} can wield ({@link GearDemands#npcCan}). */
+	private static boolean wieldable(LivingEntity mob, Job job, Arm arm, Metal metal) {
+		return GearDemands.npcCan(mob, stack(arm, metal), archer(job));
+	}
+
+	private static @Nullable Arm pick(LivingEntity mob, Job job, Lean lean, Metal metal, Schools.@Nullable School school, boolean fit) {
 		long h = hash(mob, job.ordinal());
 		boolean onJob = job.favourites.isEmpty() ? false : Math.floorMod(h, 100L) < ON_JOB_PERCENT;
 		List<Arm> pool = new ArrayList<>();
 		if (onJob) {
 			if (school != null) {
 				for (Arm arm : schoolArms(school)) {
-					if (comesDownTo(arm, metal)) {
+					if (comesDownTo(arm, metal) && (!fit || wieldable(mob, job, arm, metal))) {
 						for (int i = 0; i < SCHOOL_WEIGHT * LEAN_WEIGHT; i++) {
 							pool.add(arm);
 						}
@@ -358,7 +374,7 @@ public final class Arsenal {
 				}
 			}
 			for (Arm arm : job.favourites) {
-				if (comesDownTo(arm, metal)) {
+				if (comesDownTo(arm, metal) && (!fit || wieldable(mob, job, arm, metal))) {
 					int weight = arm.suits(lean) ? LEAN_WEIGHT : 1;
 					for (int i = 0; i < weight; i++) {
 						pool.add(arm);
@@ -368,7 +384,7 @@ public final class Arsenal {
 		}
 		if (pool.isEmpty()) {
 			for (Arm arm : Arm.values()) {
-				if (arm != Arm.TRIDENT && arm != Arm.MACE && (job.favourites.isEmpty() || !job.favourites.contains(arm)) && comesDownTo(arm, metal)) {
+				if (arm != Arm.TRIDENT && arm != Arm.MACE && (job.favourites.isEmpty() || !job.favourites.contains(arm)) && comesDownTo(arm, metal) && (!fit || wieldable(mob, job, arm, metal))) {
 					int weight = arm.suits(lean) ? LEAN_WEIGHT : 1;
 					for (int i = 0; i < weight; i++) {
 						pool.add(arm);
@@ -377,7 +393,7 @@ public final class Arsenal {
 			}
 		}
 		if (pool.isEmpty()) {
-			return Arm.SWORD;
+			return fit ? null : Arm.SWORD;
 		}
 		long g = h * 0x9E3779B97F4A7C15L;
 		return pool.get((int) Math.floorMod(g ^ g >>> 31, (long) pool.size()));
@@ -537,14 +553,19 @@ public final class Arsenal {
 	public static ItemStack sidearm(LivingEntity mob, Metal metal) {
 		Arm[] short_ = {Arm.DAGGER, Arm.KNIFE, Arm.HATCHET, Arm.MACHETE, Arm.SABER, Arm.CUDGEL};
 		long h = hash(mob, 1543);
+		ItemStack any = ItemStack.EMPTY;
 		for (int i = 0; i < short_.length; i++) {
 			Arm arm = short_[(int) Math.floorMod(h + i, (long) short_.length)];
 			ItemStack stack = stack(arm, metal);
-			if (!stack.isEmpty()) {
+			// (weapon requirements, r-npc) one it can wield first
+			if (!stack.isEmpty() && GearDemands.npcCan(mob, stack, true)) {
 				return stack;
 			}
+			if (any.isEmpty()) {
+				any = stack;
+			}
 		}
-		return ItemStack.EMPTY;
+		return any;
 	}
 
 	/** Whether {@code weapon} takes both hands (no shield with it). */
@@ -604,6 +625,17 @@ public final class Arsenal {
 			ids = List.of("jaymospowers:throwing_stick");
 		}
 		long h = hash(mob, 2711);
+		// (weapon requirements, r-npc) the first of them it can wield, then the first there is at all
+		for (int i = 0; i < ids.size(); i++) {
+			ItemStack stack = item(ids.get(i));
+			if (!stack.isEmpty() && GearDemands.npcCan(mob, stack, archer(job))) {
+				return stack;
+			}
+		}
+		ItemStack javelin = item("weaponmod:javelin");
+		if (!poor && !javelin.isEmpty() && GearDemands.npcCan(mob, javelin, archer(job))) {
+			return javelin;
+		}
 		for (int i = 0; i < ids.size(); i++) {
 			// (the first is theirs; the rest only if it isn't in the game)
 			ItemStack stack = item(ids.get(i));

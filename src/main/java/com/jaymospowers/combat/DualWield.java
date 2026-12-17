@@ -1,6 +1,7 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.armory.Lash;
+import com.jaymospowers.compat.KingdomsCompat;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +28,8 @@ public final class DualWield {
 	public static final float OFF_SHARE = 0.8F;
 	/** The least and most an off-hand blow lands for, against the main hand's, whatever the pair. */
 	static final float OFF_LEAST = 0.35F, OFF_MOST = 1.0F;
+	/** Set by {@link #draw}: it found partners but the pair would ask more than its wielder has (the grip switch says so). */
+	static boolean shortOfAll;
 	/** What a bare hand adds to an attack (vanilla's base attack damage), so a pair's ratio never divides by nothing. */
 	static final double BARE = 1.0;
 
@@ -68,9 +71,11 @@ public final class DualWield {
 	 * kind if there is one, else any weapon that pairs. False if there's none to take.
 	 */
 	static boolean draw(ServerPlayer player) {
+		shortOfAll = false;
 		if (!player.getOffhandItem().isEmpty()) {
 			return false;
 		}
+		boolean passedOver = false;
 		Inventory inventory = player.getInventory();
 		WeaponKind kind = WeaponKind.of(player.getMainHandItem());
 		int best = -1;
@@ -82,6 +87,11 @@ public final class DualWield {
 			if (!pairs(stack)) {
 				continue;
 			}
+			// (Andy's weapon requirements, 2026-12-17, r-dual) only a partner the pair asks no more of than they have
+			if (!player.isCreative() && KingdomsCompat.pairShort(player, player.getMainHandItem(), stack)) {
+				passedOver = true;
+				continue;
+			}
 			if (kind != null && WeaponKind.of(stack) == kind) {
 				best = i;
 				break;
@@ -91,6 +101,7 @@ public final class DualWield {
 			}
 		}
 		if (best < 0) {
+			shortOfAll = passedOver;
 			return false;
 		}
 		ItemStack taken = inventory.getItem(best);
