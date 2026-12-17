@@ -16452,3 +16452,13 @@ Built; not played.
 When your blow and a foe's meet face to face and you both hold real weapons (not fists or claws), the blades bind instead of trading. You're held there with steel grinding for up to three seconds. Mash attack to push: the action bar shows the tug, gold your way and grey theirs. Your Might tips each push, and so does your Valor. NPCs push steadily, harder the more skilled they are. Get far enough ahead, or be ahead when time runs out, and you shove them off-balance: they stagger back with every line open and can't guard or parry for a moment, which gives you a free blow. Lose, and that happens to you. A blow from anyone else, stepping apart, or nobody ahead at the end leaves it drawn, and both of you shove apart. Two NPCs in a bind don't mash: the more skilled wins at once.
 
 Built; not played.
+
+## 0.35.79 (2026-12-17): ground stab - dig a blade into the ground against a push (#3617)
+
+- **Ground stab**: on your feet with a blade in the main hand (the same ones the wall stab takes), hold right-click or the guard key as a push lands and the blade digs into the ground: you skid only a fifth of the push and stay on your feet.
+- **What it stands against**: plain knockback, a heavy's push, shoves, bashes and kicks. A stagger still makes you reel and a ragdoll throw still throws you. A push cut short doesn't slam you into a wall either.
+- **Wear**: a twentieth of the blade's full durability per skid, Unbreaking no help; a blade that runs out breaks.
+- **Marks**: a scraped line along the ground under the blade that fades over a few seconds, with chips, the block's own dig sound, and sparks and a metal shriek on stone.
+- Holding the keys takes nothing from them: the guard and the weapon's own right-click work as before.
+- Classes: `combat/GroundStab` (hooked into `WallBang.knocked`), client `combat/GroundStabClient`; marks from `freerun/BladeMarks`. `GroundStab.addBracer` lets other mods' fighters dig in too.
+- Same move as Vanilla+ (Kitchen). Built; not played.
