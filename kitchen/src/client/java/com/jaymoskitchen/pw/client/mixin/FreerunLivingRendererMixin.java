@@ -20,6 +20,7 @@ abstract class FreerunLivingRendererMixin {
 		com.jaymoskitchen.pw.client.freerun.moves.RunMovesPose.rotate(state, poseStack, entityScale);
 		com.jaymoskitchen.pw.client.power.web.WebWallRunPose.rotate(state, poseStack, entityScale);
 		com.jaymoskitchen.pw.client.power.web.WebParkourPose.rotate(state, poseStack, entityScale);
+		com.jaymoskitchen.pw.client.freerun.WeaponStabPose.rotate(state, poseStack, entityScale);
 	}
 
 	@Inject(
@@ -32,5 +33,6 @@ abstract class FreerunLivingRendererMixin {
 		com.jaymoskitchen.pw.client.freerun.moves.RunMovesPose.extract(entity, state, partialTicks);
 		com.jaymoskitchen.pw.client.power.web.WebWallRunPose.extract(entity, state, partialTicks);
 		com.jaymoskitchen.pw.client.power.web.WebParkourPose.extract(entity, state, partialTicks);
+		com.jaymoskitchen.pw.client.freerun.WeaponStabPose.extract(entity, state, partialTicks);
 	}
 }

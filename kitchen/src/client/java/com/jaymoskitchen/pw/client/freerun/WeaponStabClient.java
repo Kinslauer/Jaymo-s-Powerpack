@@ -37,6 +37,11 @@ public final class WeaponStabClient {
 		return wall != null;
 	}
 
+	/** The wall the local player's blade is in, or null. */
+	public static @Nullable Direction wall() {
+		return wall;
+	}
+
 	/**
 	 * Whether right-click and the guard key are the stab's just now: dug in, or about to bite (held while falling with a
 	 * wall in reach and a blade in hand). Then no item is used with right-click and the guard isn't raised.

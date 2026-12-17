@@ -13,6 +13,7 @@
 		"FreerunModelMixin",
 		"LedgeAvatarRendererMixin",
 		"LedgeFirstPersonMixin",
+		"WeaponStabFirstPersonMixin",
 		"LedgeModelFeatureRendererMixin",
 		"LedgePlayerMixin",
 		"ModelPartCubesAccessor",
