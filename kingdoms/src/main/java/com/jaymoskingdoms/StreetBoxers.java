@@ -103,6 +103,7 @@ public final class StreetBoxers {
 			case "arrow_slit" -> FightPit.ARROW_SLIT;
 			case "long_guard" -> FightPit.LONG_GUARD;
 			case "bastion" -> FightPit.BASTION;
+			case "branching" -> FightPit.BRANCHING;
 			default -> FightPit.NO_STYLE;
 		};
 	}

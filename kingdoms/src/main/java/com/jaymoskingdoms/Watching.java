@@ -107,7 +107,7 @@ public final class Watching {
 
 	/**
 	 * A pit fighter's boxing style: by their people, as a teacher's ({@link BoxingTeachers}): the Emberborn box inside, the
-	 * Stoneborn at range, Earthlings on the counter; anyone else boxes one of the three, the same one always.
+	 * Stoneborn at range, Earthlings on the counter, the Sylvans kick (Branching); anyone else fights in one of the four, the same one always.
 	 */
 	static String pitStyle(LivingEntity who) {
 		Heritage.Kind people = VillagerHeritage.of(who);
@@ -120,7 +120,11 @@ public final class Watching {
 		if (people == Heritage.Kind.EARTHLING) {
 			return "bastion";
 		}
-		String[] styles = {"arrow_slit", "long_guard", "bastion"};
+		if (people == Heritage.Kind.SYLVAN) {
+			// (the light-footed Sylvans kick: Branching)
+			return "branching";
+		}
+		String[] styles = {"arrow_slit", "long_guard", "bastion", "branching"};
 		return styles[Math.floorMod(who.getUUID().hashCode(), styles.length)];
 	}
 

@@ -90,21 +90,25 @@ public final class FightPit {
 	 * <li>The Arrow Slit: inside pressure, right up on him, swaying side to side, quick.</li>
 	 * <li>The Long Guard: at the end of his reach, giving ground when crowded, circling slowly.</li>
 	 * <li>The Bastion: a step off, mostly still, waiting to counter.</li>
+	 * <li>Branching (the kicks): out at a leg's length, bouncing side to side.</li>
 	 * </ul>
 	 * Columns: speed, close to, too close; then the beat (ticks); then the pattern. Row {@link #NO_STYLE} is for one without.
 	 */
-	static final double[][] FOOTWORK = {{1.0, 1.0, 0.6}, {0.85, 1.65, 1.3}, {0.75, 1.4, 0.9}, {0.9, 1.3, 0.8}};
-	static final int[] FOOTWORK_BEAT = {10, 18, 20, 15};
-	static final int[][] FOOTWORK_STEPS = {{1, -1}, {1, 0, -1, 0}, {0, 0, 0, 1, 0, 0, 0, -1}, {1, 0, -1, 0}};
+	static final double[][] FOOTWORK = {{1.0, 1.0, 0.6}, {0.85, 1.65, 1.3}, {0.75, 1.4, 0.9}, {0.9, 1.9, 1.4}, {0.9, 1.3, 0.8}};
+	static final int[] FOOTWORK_BEAT = {10, 18, 20, 12, 15};
+	static final int[][] FOOTWORK_STEPS = {{1, -1}, {1, 0, -1, 0}, {0, 0, 0, 1, 0, 0, 0, -1}, {1, -1, 0}, {1, 0, -1, 0}};
 	static final float CIRCLE_STEP = 0.5F, BACK_STEP = 0.5F;
 	/**
 	 * Powers' {@code Boxing.Style}, {@code Boxing.Punch} and {@code BoxingEvades.Move} as their places (Kingdoms never
 	 * compiles against Powers; the client hands these to Powers' poses by name: {@code PitBoxerPose}). Keep their order.
 	 */
-	static final int ARROW_SLIT = 0, LONG_GUARD = 1, BASTION = 2, NO_STYLE = 3;
+	static final int ARROW_SLIT = 0, LONG_GUARD = 1, BASTION = 2, BRANCHING = 3, NO_STYLE = 4;
 	static final int JAB = 0, CROSS = 1, LEAD_HOOK = 2, REAR_HOOK = 3, UPPERCUT = 4, PULL_COUNTER = 5, STRAIGHT = 6;
 	/** (Andy, 2026-12-17: NPCs throw the new moves too) Powers' elbow strike, spinning backfist, superman punch and hammer fist. */
 	static final int ELBOW = 16, SPINNING_BACKFIST = 17, SUPERMAN = 18, HAMMER_FIST = 19;
+	/** Branching's kicks, as Powers' {@code Boxing.Punch} places. */
+	static final int FRONT_KICK = 20, ROUNDHOUSE = 21, REAR_ROUNDHOUSE = 22, SIDE_KICK = 23, BACK_KICK = 24, AXE_KICK = 25, SPINNING_HOOK_KICK = 26,
+		TORNADO_KICK = 27;
 	static final int SLIP_LEFT = 0, SLIP_RIGHT = 1, BOB = 2, PULL = 3, ROLL = 4;
 	/**
 	 * A villager's blow is thrown (his arm swings, his punch winds up) and lands this many ticks later, once the punch is
@@ -1037,6 +1041,8 @@ public final class FightPit {
 			case LONG_GUARD -> (big ? new int[] {JAB, JAB, SUPERMAN, SPINNING_BACKFIST} : new int[] {JAB, JAB, CROSS, STRAIGHT})[step % 4];
 			// the right jab, over and over, till a counter comes; now and then an elbow, or the spinning backfist
 			case BASTION -> step % 8 == 3 ? ELBOW : step % 8 == 7 ? SPINNING_BACKFIST : JAB;
+			// lead roundhouse, rear roundhouse, back kick, the tornado to finish; then front kick, side kick, axe kick, spinning hook kick
+			case BRANCHING -> (big ? new int[] {FRONT_KICK, SIDE_KICK, AXE_KICK, SPINNING_HOOK_KICK} : new int[] {ROUNDHOUSE, REAR_ROUNDHOUSE, BACK_KICK, TORNADO_KICK})[step % 4];
 			default -> step % 2 == 0 ? JAB : CROSS;
 		};
 	}
@@ -1047,6 +1053,7 @@ public final class FightPit {
 			case ARROW_SLIT -> punch == LEAD_HOOK || punch == UPPERCUT;
 			case LONG_GUARD -> punch == STRAIGHT;
 			case BASTION -> punch == PULL_COUNTER;
+			case BRANCHING -> punch == BACK_KICK || punch == TORNADO_KICK;
 			default -> false;
 		};
 	}
@@ -1107,6 +1114,7 @@ public final class FightPit {
 			case "arrow_slit" -> ARROW_SLIT;
 			case "long_guard" -> LONG_GUARD;
 			case "bastion" -> BASTION;
+			case "branching" -> BRANCHING;
 			default -> NO_STYLE;
 		};
 	}

@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Test commands (gamemasters), all acting on the player running them. Players learn styles from teachers, never here.
  * <ul>
- * <li>{@code /powerdebug boxing style <arrow_slit|long_guard|bastion|none>}: box in that style (learned at level 1 if
+ * <li>{@code /powerdebug boxing style <arrow_slit|long_guard|bastion|branching|none>}: box in that style (learned at level 1 if
  * it wasn't known), or in none;</li>
  * <li>{@code /powerdebug boxing level <0-10>}: set the level of the style you box in (0 forgets it);</li>
  * <li>{@code /powerdebug boxing status}: the style, every level, the rhythm and the punch's cost.</li>
@@ -33,7 +33,7 @@ final class BoxingDebug {
 								Boxing.Style style = Boxing.Style.byId(id);
 								if (style == null) {
 									Boxing.use(player, null);
-									c.getSource().sendSuccess(() -> Component.literal("Boxing in no style (styles: arrow_slit, long_guard, bastion)"), false);
+									c.getSource().sendSuccess(() -> Component.literal("Boxing in no style (styles: arrow_slit, long_guard, bastion, branching)"), false);
 									return 0;
 								}
 								if (Boxing.level(player, style) <= 0) {

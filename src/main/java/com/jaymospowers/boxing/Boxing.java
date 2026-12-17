@@ -96,6 +96,19 @@ public final class Boxing {
 	/** Gassed: ticks between punches, the share of the damage lost, and the most one punch can do. */
 	public static final int GASSED_INTERVAL = 32;
 	public static final float GASSED_CUT = 0.45F, GASSED_CAP = 2.0F;
+	/**
+	 * (Andy's Branching picks, 2026-12-17: "half a block more reach and harder hits, but each kick costs more wind and
+	 * recovers slower, and you're easier to knock down mid-kick"; "heavy boots (iron and up) hit a bit harder but slow the
+	 * kicks"): a kick's damage and stamina share, Branching's pace (ticks between blows), its extra reach (blocks), the
+	 * posture a hit mid-kick takes, how long after the windup a kick is still out (ticks); heavy boots' damage and pace,
+	 * and the least armour that makes boots heavy; the tornado kick's take-off (upward speed).
+	 */
+	public static final float KICK_DAMAGE = 1.35F, KICK_COST = 1.5F, KICK_PACE = 1.25F, MID_KICK_POSTURE = 2.0F;
+	public static final double KICK_REACH = 0.5;
+	static final int KICK_OUT_TICKS = 6;
+	public static final float BOOTS_DAMAGE = 1.15F, BOOTS_PACE = 1.1F;
+	static final double HEAVY_BOOTS_ARMOUR = 2.0, TORNADO_HOP = 0.42;
+	private static final Identifier KICK_REACH_ID = JaymosPowers.id("branching_reach");
 	/** This long (ticks) without a punch and the string starts again. */
 	static final int STRING_RESET = 30;
 	/**
@@ -147,12 +160,42 @@ public final class Boxing {
 		/** A hop off the rear foot, that leg kicked back, into a cross thrown as the lead foot lands. */
 		SUPERMAN,
 		/** The rear fist raised high and brought straight down like a hammer, the body bent in over it. */
-		HAMMER_FIST;
+		HAMMER_FIST,
+		// (Andy, 2026-12-17: "a taekwondo influenced style with flashy kicks, so players could spec into that": Branching's kicks)
+		/** The lead knee lifted and the foot snapped out ahead, the ball of the foot first. */
+		FRONT_KICK,
+		/** The lead leg's turning kick: the knee lifted and turned over, the shin snapped round at the head. */
+		ROUNDHOUSE,
+		/** The rear leg's turning kick, the hips turned right through it. */
+		REAR_ROUNDHOUSE,
+		/** The lead leg chambered and thrust straight out to the side, the body leant away behind the heel. */
+		SIDE_KICK,
+		/** A half turn away, and the rear heel driven straight back at the foe. */
+		BACK_KICK,
+		/** The rear leg raised straight up high and the heel chopped down. */
+		AXE_KICK,
+		/** A whole turn, the rear leg swung round straight and the heel hooked in at three quarters. */
+		SPINNING_HOOK_KICK,
+		/** The finisher: a turn and a jump, and the rear leg's roundhouse in the air as the body comes round. */
+		TORNADO_KICK,
+		/** Kicking while in the air: the lead leg thrust out to the side, the other tucked up. */
+		FLYING_SIDE_KICK;
+
+		/** Whether it is a kick (Branching's: more reach and harder, but dearer and slower; {@link #KICK_DAMAGE}). */
+		public boolean kick() {
+			return ordinal() >= FRONT_KICK.ordinal();
+		}
+
+		/** Whether it turns the kicker round (the view turns with it, Andy: "any turning attacks need to really turn the player camera too"). */
+		public boolean turning() {
+			return this == SPINNING_BACKFIST || this == BACK_KICK || this == SPINNING_HOOK_KICK || this == TORNADO_KICK;
+		}
 
 		/** Whether the lead hand throws it (else the rear). */
 		public boolean lead() {
 			return switch (this) {
-				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK, ELBOW -> true;
+				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK, ELBOW, FRONT_KICK, ROUNDHOUSE, SIDE_KICK,
+					FLYING_SIDE_KICK -> true;
 				default -> false;
 			};
 		}
@@ -180,7 +223,9 @@ public final class Boxing {
 		/** Range and control: jab, jab, cross. */
 		LONG_GUARD("long_guard"),
 		/** Counters, southpaw: the right jab, and nothing else until the counters come. */
-		BASTION("bastion");
+		BASTION("bastion"),
+		/** (Andy, 2026-12-17) Kicks, side-on and bouncing: lead roundhouse, rear roundhouse, back kick, and the tornado kick to finish. */
+		BRANCHING("branching");
 
 		public final String id;
 
@@ -195,6 +240,7 @@ public final class Boxing {
 				case ARROW_SLIT -> step % 3 == 0 ? Punch.JAB : step % 3 == 1 ? Punch.LEAD_HOOK : Punch.CROSS;
 				case LONG_GUARD -> step % 3 == 2 ? Punch.CROSS : Punch.JAB;
 				case BASTION -> Punch.JAB;
+				case BRANCHING -> step % 3 == 0 ? Punch.ROUNDHOUSE : step % 3 == 1 ? Punch.REAR_ROUNDHOUSE : Punch.BACK_KICK;
 			};
 		}
 
@@ -217,6 +263,9 @@ public final class Boxing {
 					Punch.REAR_HOOK, Punch.CHECK_HOOK, Punch.LEAD_UPPERCUT, Punch.BODY_CROSS,
 					// (off a turned blow: the elbow in close, the spinning backfist off the pivot)
 					Punch.ELBOW, Punch.SPINNING_BACKFIST);
+				// (Andy's pick: "a jab and a cross are in its pick list, but its own string is all kicks")
+				case BRANCHING -> java.util.List.of(Punch.ROUNDHOUSE, Punch.REAR_ROUNDHOUSE, Punch.BACK_KICK, Punch.TORNADO_KICK,
+					Punch.FRONT_KICK, Punch.SIDE_KICK, Punch.AXE_KICK, Punch.SPINNING_HOOK_KICK, Punch.JAB, Punch.CROSS);
 			};
 		}
 
@@ -445,6 +494,25 @@ public final class Boxing {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-17: "monk should start with all fist and kick styles unlocked") Every style {@code player} doesn't
+	 * know yet, at level 1, past the one-at-a-time rule; and the Arrow Slit to box in if they box in none. How many were
+	 * new. From Jaymo's Kingdoms' Monks.
+	 */
+	public static int grantAll(ServerPlayer player) {
+		int granted = 0;
+		for (Style style : Style.values()) {
+			if (level(player, style) <= 0) {
+				setLevel(player, style, 1);
+				granted++;
+			}
+		}
+		if (style(player) == null) {
+			use(player, Style.ARROW_SLIT);
+		}
+		return granted;
+	}
+
 	/** Makes {@code style} (null: none) the one {@code player} boxes in; false if they don't know it ({@link #known}). */
 	public static boolean use(ServerPlayer player, @Nullable Style style) {
 		if (style != null && !known(player, style)) {
@@ -454,7 +522,8 @@ public final class Boxing {
 		if (style != null) {
 			// (guard stances) the guard goes to the style's own line, so a style taken up any way stands as itself
 			int line = style == Style.ARROW_SLIT ? com.jaymospowers.combat.GuardStances.HIGH
-				: style == Style.BASTION ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
+				: style == Style.BASTION ? com.jaymospowers.combat.GuardStances.LOW
+				: style == Style.BRANCHING ? com.jaymospowers.combat.GuardStances.LONG : com.jaymospowers.combat.GuardStances.MID;
 			if (line == com.jaymospowers.combat.GuardStances.MID) {
 				player.removeAttached(com.jaymospowers.combat.GuardStances.STANCE);
 			} else {
@@ -558,7 +627,43 @@ public final class Boxing {
 	/** Ticks between {@code player}'s punches now (their style's level, or the gassed pace). */
 	public static int interval(Player player) {
 		Style style = style(player);
-		return gassed(player) || style == null ? GASSED_INTERVAL : intervalAt(level(player, style));
+		if (gassed(player) || style == null) {
+			return GASSED_INTERVAL;
+		}
+		int ticks = intervalAt(level(player, style));
+		// (Branching) kicks recover slower, and slower again in heavy boots
+		return style == Style.BRANCHING ? Math.round(ticks * KICK_PACE * (heavyBoots(player) ? BOOTS_PACE : 1.0F)) : ticks;
+	}
+
+	/** Whether {@code player} kicks in heavy boots (iron and up: anything that isn't leather; Andy's pick). Both sides. */
+	public static boolean heavyBoots(Player player) {
+		ItemStack feet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET);
+		if (feet.isEmpty() || feet.is(net.minecraft.world.item.Items.LEATHER_BOOTS)) {
+			return false;
+		}
+		net.minecraft.world.item.equipment.Equippable worn = feet.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+		net.minecraft.world.item.component.ItemAttributeModifiers mods = feet.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+		if (worn == null || mods == null) {
+			return false;
+		}
+		// (iron boots give two armour; leather and cloth give one or none)
+		double armour = 0.0;
+		for (net.minecraft.world.item.component.ItemAttributeModifiers.Entry entry : mods.modifiers()) {
+			if (entry.attribute().is(Attributes.ARMOR)) {
+				armour += entry.modifier().amount();
+			}
+		}
+		return armour >= HEAVY_BOOTS_ARMOUR;
+	}
+
+	/**
+	 * Whether {@code player} is in the middle of a kick (winding up or out): Branching's trade, "you're easier to knock down
+	 * mid-kick" ({@code combat.Poise} takes {@link #MID_KICK_POSTURE} times the posture off them then). Server.
+	 */
+	public static boolean midKick(Player player) {
+		State state = STATES.get(player.getUUID());
+		return state != null && state.last != null && state.last.kick()
+			&& player.level().getGameTime() - state.lastPunch <= windup(player) + KICK_OUT_TICKS;
 	}
 
 	/** A punch's stamina (half-feathers) at {@code level}. */
@@ -731,6 +836,19 @@ public final class Boxing {
 		}
 	}
 
+	/** Branching's half a block more reach ({@link #KICK_REACH}), on or off. */
+	private static void kickReach(ServerPlayer player, boolean on) {
+		AttributeInstance range = player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
+		if (range == null || range.hasModifier(KICK_REACH_ID) == on) {
+			return;
+		}
+		if (on) {
+			range.addTransientModifier(new AttributeModifier(KICK_REACH_ID, KICK_REACH, AttributeModifier.Operation.ADD_VALUE));
+		} else {
+			range.removeModifier(KICK_REACH_ID);
+		}
+	}
+
 	/** A punch's sound pitch: the jabs high and quick, the straights lower, a body shot a dull thud, a heavy one lowest. */
 	static float soundPitch(@Nullable Punch punch, boolean heavy) {
 		if (heavy) {
@@ -742,7 +860,8 @@ public final class Boxing {
 		return punch.body() ? 0.8F : switch (punch) {
 			case JAB, DOUBLE_JAB -> 1.3F;
 			case CROSS, STEP_STRAIGHT, OVERHAND, SUPERMAN -> 0.9F;
-			case ELBOW, HAMMER_FIST -> 0.8F;
+			case ELBOW, HAMMER_FIST, AXE_KICK, BACK_KICK, SIDE_KICK, FLYING_SIDE_KICK -> 0.8F;
+			case ROUNDHOUSE, REAR_ROUNDHOUSE, SPINNING_HOOK_KICK, TORNADO_KICK, FRONT_KICK -> 0.9F;
 			case SPINNING_BACKFIST -> 1.15F;
 			default -> 1.05F;
 		};
@@ -799,6 +918,16 @@ public final class Boxing {
 		Punch steered = keyed < 0 ? null : style.own(keyed);
 		Punch punch = strong != null ? strong.punch() : picked != null ? picked : steered != null ? steered : fourth ? clashFinisher(style)
 			: style.punch(state.step);
+		if (style == Style.BRANCHING && strong == null && !fourth && !boxer.onGround() && punch.kick()) {
+			// (Andy's pick: "kicking while jumping throws a flying side kick")
+			punch = Punch.FLYING_SIDE_KICK;
+		}
+		if (punch == Punch.TORNADO_KICK && boxer.onGround()) {
+			// ("the jumping spin kick takes off by itself")
+			boxer.setDeltaMovement(boxer.getDeltaMovement().x, TORNADO_HOP, boxer.getDeltaMovement().z);
+			boxer.needsSync = true;
+			boxer.syncVelocity = true;
+		}
 		if (strong == null && !fourth) {
 			state.step++;
 		}
@@ -812,7 +941,7 @@ public final class Boxing {
 		if (strong != null && strong.heavy()) {
 			spend(boxer, BoxingEvades.STRONG_COST);
 		} else if (!gassed) {
-			spend(boxer, costAt(level(boxer, style)));
+			spend(boxer, costAt(level(boxer, style)) * (punch.kick() ? KICK_COST : 1.0F));
 		}
 		state.strong = strong;
 		state.windGassed = gassed;
@@ -820,9 +949,10 @@ public final class Boxing {
 		return punch;
 	}
 
-	/** A style's last blow of the string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross. */
+	/** A style's last blow of the string: the Arrow Slit's uppercut, the Long Guard's straight, the Bastion's cross, Branching's tornado kick. */
 	static Punch clashFinisher(@Nullable Style style) {
-		return style == Style.ARROW_SLIT ? Punch.UPPERCUT : style == Style.LONG_GUARD ? Punch.STRAIGHT : Punch.CROSS;
+		return style == Style.ARROW_SLIT ? Punch.UPPERCUT : style == Style.LONG_GUARD ? Punch.STRAIGHT : style == Style.BRANCHING ? Punch.TORNADO_KICK
+			: Punch.CROSS;
 	}
 
 	/** A boxer's fourth blow of the string hits this much harder than a plain punch (a strong attack keeps its own). */
@@ -834,6 +964,10 @@ public final class Boxing {
 		BoxingEvades.Strong strong = state == null ? null : state.clashStrong;
 		float damage = (strong != null ? strong.damage() : fourth ? PUNCH_DAMAGE * CLASH_FINISHER_SHARE : PUNCH_DAMAGE)
 			+ BoxingGear.punchBonus(com.jaymospowers.baubles.HandPlace.main(boxer));
+		if (state != null && state.last != null && state.last.kick()) {
+			// a kick: harder, and harder again in heavy boots
+			damage *= KICK_DAMAGE * (heavyBoots(boxer) ? BOOTS_DAMAGE : 1.0F);
+		}
 		if (state != null && state.windGassed) {
 			damage = Math.min(GASSED_CAP, damage * (1.0F - GASSED_CUT));
 		}
@@ -935,6 +1069,7 @@ public final class Boxing {
 				// gassed: the arms are lead
 				player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, FATIGUE_TICKS, 0));
 			}
+			kickReach(player, boxing && style(player) == Style.BRANCHING);
 			if (!boxing && (state == null || state.applied == 0)) {
 				continue;
 			}

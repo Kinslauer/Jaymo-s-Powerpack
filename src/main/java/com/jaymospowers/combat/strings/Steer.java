@@ -200,18 +200,19 @@ public final class Steer {
 	/**
 	 * What {@code place} of a boxing style's string throws left on default, from the punches it can throw ({@code pool}):
 	 * W the jab (or the straight), A a lead hook (or a lead blow to the body), D the rear hook (or the overhand, the
-	 * cross), S the stepping straight (or the straight, the cross). Null where the style has none of them, or for any other place: it then throws its own.
+	 * cross), S the stepping straight (or the straight, the cross); a kicker's (Branching) W the front kick, A the lead
+	 * roundhouse, D the rear one, S the back kick. Null where the style has none of them, or for any other place: it then throws its own.
 	 */
 	public static com.jaymospowers.boxing.Boxing.@Nullable Punch punch(java.util.Collection<com.jaymospowers.boxing.Boxing.Punch> pool, int place) {
 		com.jaymospowers.boxing.Boxing.Punch[] wanted = switch (place) {
-			case W -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.JAB, com.jaymospowers.boxing.Boxing.Punch.DOUBLE_JAB,
+			case W -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.FRONT_KICK, com.jaymospowers.boxing.Boxing.Punch.JAB, com.jaymospowers.boxing.Boxing.Punch.DOUBLE_JAB,
 				com.jaymospowers.boxing.Boxing.Punch.STRAIGHT, com.jaymospowers.boxing.Boxing.Punch.SUPERMAN};
-			case A -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.LEAD_HOOK, com.jaymospowers.boxing.Boxing.Punch.CHECK_HOOK,
+			case A -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.ROUNDHOUSE, com.jaymospowers.boxing.Boxing.Punch.LEAD_HOOK, com.jaymospowers.boxing.Boxing.Punch.CHECK_HOOK,
 				com.jaymospowers.boxing.Boxing.Punch.LEAD_BODY_HOOK, com.jaymospowers.boxing.Boxing.Punch.SHOVEL_HOOK,
 				com.jaymospowers.boxing.Boxing.Punch.BODY_JAB, com.jaymospowers.boxing.Boxing.Punch.ELBOW};
-			case D -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.REAR_HOOK, com.jaymospowers.boxing.Boxing.Punch.OVERHAND,
+			case D -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.REAR_ROUNDHOUSE, com.jaymospowers.boxing.Boxing.Punch.REAR_HOOK, com.jaymospowers.boxing.Boxing.Punch.OVERHAND,
 				com.jaymospowers.boxing.Boxing.Punch.CROSS, com.jaymospowers.boxing.Boxing.Punch.BODY_CROSS, com.jaymospowers.boxing.Boxing.Punch.SPINNING_BACKFIST};
-			case S -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.STEP_STRAIGHT,
+			case S -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.BACK_KICK, com.jaymospowers.boxing.Boxing.Punch.STEP_STRAIGHT,
 				com.jaymospowers.boxing.Boxing.Punch.STRAIGHT, com.jaymospowers.boxing.Boxing.Punch.CROSS, com.jaymospowers.boxing.Boxing.Punch.HAMMER_FIST};
 			default -> new com.jaymospowers.boxing.Boxing.Punch[0];
 		};

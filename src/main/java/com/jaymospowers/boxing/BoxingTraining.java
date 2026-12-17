@@ -57,6 +57,9 @@ public final class BoxingTraining {
 	public static final AttachmentType<Integer> XP = AttachmentRegistry.create(JaymosPowers.id("boxing_xp"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
 	/** Every style's tasks, eight bits each: tasks done (two bits), a task set (one bit), its kills (five bits). Saved. */
+	/** The points of the styles past the third ({@link Boxing.Style#BRANCHING} on), ten bits each, as {@link #XP} has no room for them. Saved. */
+	public static final AttachmentType<Integer> XP_MORE = AttachmentRegistry.create(JaymosPowers.id("boxing_xp_more"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath());
 	public static final AttachmentType<Integer> TASKS = AttachmentRegistry.create(JaymosPowers.id("boxing_tasks"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
 
@@ -122,13 +125,19 @@ public final class BoxingTraining {
 
 	/** {@code player}'s points in {@code style}. */
 	public static int xp(ServerPlayer player, Boxing.Style style) {
-		return stored(player, XP) >> style.ordinal() * 10 & 0x3FF;
+		int place = style.ordinal();
+		return place < XP_STYLES ? stored(player, XP) >> place * 10 & 0x3FF : stored(player, XP_MORE) >> (place - XP_STYLES) * 10 & 0x3FF;
 	}
 
 	private static void setXp(ServerPlayer player, Boxing.Style style, int xp) {
-		int shift = style.ordinal() * 10;
-		player.setAttached(XP, stored(player, XP) & ~(0x3FF << shift) | Mth.clamp(xp, 0, 0x3FF) << shift);
+		int place = style.ordinal();
+		AttachmentType<Integer> type = place < XP_STYLES ? XP : XP_MORE;
+		int shift = (place < XP_STYLES ? place : place - XP_STYLES) * 10;
+		player.setAttached(type, stored(player, type) & ~(0x3FF << shift) | Mth.clamp(xp, 0, 0x3FF) << shift);
 	}
+
+	/** How many styles' points {@link #XP} holds (ten bits each); the rest are in {@link #XP_MORE}. */
+	private static final int XP_STYLES = 3;
 
 	/** The style's task bits: done (0-3), set, kills. */
 	private static int tasks(ServerPlayer player, Boxing.Style style) {

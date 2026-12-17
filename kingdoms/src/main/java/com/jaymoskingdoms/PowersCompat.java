@@ -8233,7 +8233,7 @@ public final class PowersCompat {
 
 	// ---- the Monk's fists (Powers' boxing/Boxing and BoxingGear) --------------------------------------------------------------
 
-	private static java.lang.invoke.@Nullable MethodHandle fistGear, boxingLearn, boxingStyleById;
+	private static java.lang.invoke.@Nullable MethodHandle fistGear, boxingLearn, boxingStyleById, boxingGrantAll;
 	private static boolean lookedForFists;
 
 	private static void lookForFists() {
@@ -8252,6 +8252,11 @@ public final class PowersCompat {
 			fistGear = lookup.findStatic(gear, "isGear", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.item.ItemStack.class));
 			boxingStyleById = lookup.findStatic(style, "byId", java.lang.invoke.MethodType.methodType(style, String.class));
 			boxingLearn = lookup.findStatic(boxing, "learn", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, style));
+			try {
+				boxingGrantAll = lookup.findStatic(boxing, "grantAll", java.lang.invoke.MethodType.methodType(int.class, net.minecraft.server.level.ServerPlayer.class));
+			} catch (ReflectiveOperationException e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Boxing.grantAll (older Powers?)", e);
+			}
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' boxing gear", e);
 			fistGear = null;
@@ -8269,6 +8274,16 @@ public final class PowersCompat {
 	}
 
 	/** Teaches {@code player} the boxing style with id {@code style} at level 1 (Powers' {@code Boxing.learn}); false if they can't learn it or without Powers. */
+	/** (Monks) Every boxing style {@code player} doesn't know, at level 1 (Powers' {@code Boxing.grantAll}); how many were new, 0 without Powers. */
+	public static int boxingGrantAll(net.minecraft.server.level.ServerPlayer player) {
+		lookForFists();
+		try {
+			return boxingGrantAll == null ? 0 : (int)boxingGrantAll.invoke(player);
+		} catch (Throwable e) {
+			return 0;
+		}
+	}
+
 	public static boolean boxingTeach(net.minecraft.server.level.ServerPlayer player, String style) {
 		lookForFists();
 		try {

@@ -83,7 +83,7 @@ public final class GuardLineScroll {
 			default -> "middle";
 		};
 		Component shown = Component.translatable("message.jaymospowers.guard_stance." + name);
-		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyle(GuardStances.lineOf(to));
+		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyleAt(to);
 		if (com.jaymospowers.boxing.Boxing.fists(player) && com.jaymospowers.boxing.Boxing.known(player, style)) {
 			// a boxer's line is a style too, when they know it
 			shown = Component.translatable("message.jaymospowers.guard_stance.boxing", shown,

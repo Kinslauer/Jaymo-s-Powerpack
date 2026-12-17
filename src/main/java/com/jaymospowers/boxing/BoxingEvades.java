@@ -115,6 +115,8 @@ public final class BoxingEvades {
 			case ARROW_SLIT -> direction == LEFT ? Move.SLIP_LEFT : direction == RIGHT ? Move.SLIP_RIGHT : Move.BOB;
 			case LONG_GUARD -> Move.PULL;
 			case BASTION -> direction == LEFT ? Move.SLIP_LEFT : direction == RIGHT ? Move.SLIP_RIGHT : Move.ROLL;
+			// (a kicker keeps the range: a slip to the side, else a pull back out of reach)
+			case BRANCHING -> direction == LEFT ? Move.SLIP_LEFT : direction == RIGHT ? Move.SLIP_RIGHT : Move.PULL;
 		};
 	}
 
