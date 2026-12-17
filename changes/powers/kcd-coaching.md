@@ -1,0 +1,5 @@
+# trainers coach you mid-fight, companions call warnings
+- **Coaching** (Andy's Kingdom Come pick t1): whoever you train with (anyone whose blows the Within's stop timing tells back: Kingdoms' training partners, drill veterans, a school master with their own student, a Valor teacher's spar, the Within's dummies and figures) calls one short line when you get something wrong or right: late guard, no guard, wrong line, a red or yellow met with the guard, only blocking, a parry left unanswered, a swing at air, hammering a covered line, running dry; now and then praise for a parry, perfect parry, dodge, riposte or open-line hit. At most one line every 3 s, the same one not for 12 s. While coached, a drill's practice foes' blows are told back too.
+- **Warnings**: in a real fight, a blow from behind, a red, a yellow or a shot from more than 7 blocks is called by a companion (Kingdoms), at most one every 3 s.
+- combat/Coaching (SPEAKERS for Kingdoms), hooks in StopTiming, IncomingBlows, Guard.riposte, OpenLines.
+- Built; not played.
