@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 01:23). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 20:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -81,7 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3451 the demon master's lessons for his trials, and his equal at the end (Powers, Kingdoms, 2026-12-16)
 - [ ] #3450 Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (Kingdoms, 2026-12-16)
 - [ ] #3449 demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick (Powers, Kingdoms, 2026-12-16)
-- …and 1476 older ones.
+- …and 1496 older ones.
 
 ## Health
 
