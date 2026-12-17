@@ -448,11 +448,8 @@ public final class GiftedAI {
 		}
 		level.sendParticles(ParticleTypes.SQUID_INK, mob.getX(), mob.getY(0.6), mob.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.NEUTRAL, 0.6F, 0.6F);
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceTo(mob) <= TELL_RANGE) {
-				player.sendSystemMessage(Component.translatable("gift.jaymospowers.corrupted", mob.getDisplayName()));
-			}
-		}
+		// (with Kingdoms, the ink and the sound are all there is to it)
+		com.jaymospowers.core.InWorld.seen(level, mob.position(), TELL_RANGE, Component.translatable("gift.jaymospowers.corrupted", mob.getDisplayName()));
 		return true;
 	}
 

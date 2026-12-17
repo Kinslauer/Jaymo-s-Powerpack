@@ -132,8 +132,9 @@ public final class FutureAndroids {
 			}
 			// nothing to say to a machine on a patrol: a bark, and MCA's menu stays shut
 			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp && level instanceof ServerLevel server) {
-				sp.sendSystemMessage(Component.translatable("talk.jaymospowers.zfighter.says", entity.getDisplayName(),
-					Component.translatable("talk.jaymospowers.android.bark." + (1 + server.getRandom().nextInt(BARKS)))));
+				Component bark = Component.translatable("talk.jaymospowers.android.bark." + (1 + server.getRandom().nextInt(BARKS)));
+				// (a bubble over them with Kingdoms, never chat)
+				com.jaymospowers.core.InWorld.say(entity, bark, 0xFFFFFF, 8.0, Component.translatable("talk.jaymospowers.zfighter.says", entity.getDisplayName(), bark));
 			}
 			return InteractionResult.SUCCESS;
 		});

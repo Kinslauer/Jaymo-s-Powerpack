@@ -644,11 +644,8 @@ public final class ZFighterGodRitual {
 		level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 2.0F, 0.7F);
 		com.jaymospowers.core.Shakes.heavy(candidate, middle, 48.0, 2.0F);
 		Component said = Component.translatable("message.jaymospowers.zfighter_ritual_done", candidate.getDisplayName()).withStyle(ChatFormatting.RED);
-		for (ServerPlayer near : level.players()) {
-			if (near.distanceToSqr(candidate) <= 96.0 * 96.0) {
-				near.sendSystemMessage(said);
-			}
-		}
+		// (with Kingdoms, the light and the thunder are all there is to it)
+		com.jaymospowers.core.InWorld.seen(level, candidate.position(), 96.0, said);
 		rite = null;
 	}
 

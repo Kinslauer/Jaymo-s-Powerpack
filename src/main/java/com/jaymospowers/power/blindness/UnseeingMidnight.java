@@ -377,9 +377,7 @@ public final class UnseeingMidnight {
 	private static void say(Rite rite, Unseeing speaker, String key) {
 		Component line = Component.translatable("message.jaymospowers.blindness.service.says", speaker.getDisplayName(), Component.translatable(key))
 			.withStyle(ChatFormatting.GRAY);
-		for (ServerPlayer player : rite.level.getEntitiesOfClass(ServerPlayer.class, new AABB(rite.centre).inflate(HEAR))) {
-			player.sendSystemMessage(line);
-		}
+		com.jaymospowers.core.InWorld.say(speaker, Component.translatable(key), 0xAAAAAA, HEAR, line);
 	}
 
 	/** Lets one of a rite's people go about their own business round the spot. */

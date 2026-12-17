@@ -314,8 +314,8 @@ public final class ZFighterInvasions {
 			bolt.setVisualOnly(true);
 			level.addFreshEntity(bolt);
 		}
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion",
-			Component.translatable("invasion.jaymospowers.zfighter." + theme.key), kingdom).withStyle(ChatFormatting.RED), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_invasion",
+			Component.translatable("invasion.jaymospowers.zfighter." + theme.key), kingdom).withStyle(ChatFormatting.RED));
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(c) <= (BOUNDARY + 96.0) * (BOUNDARY + 96.0)) {
 				for (Component line : rewards(inv)) {
@@ -679,7 +679,9 @@ public final class ZFighterInvasions {
 			inv.level.addFreshEntity(bolt);
 		}
 		inv.level.playSound(null, BlockPos.containing(at), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 6.0F, 1.0F);
-		say(inv, Component.translatable("message.jaymospowers.zfighter_invasion_boss", tyrant.getDisplayName()), ChatFormatting.DARK_RED);
+		// (with Kingdoms, the tyrant is seen coming down)
+		com.jaymospowers.core.InWorld.seen(inv.level, at, BOUNDARY + 96.0, Component.translatable("message.jaymospowers.zfighter_invasion_boss", tyrant.getDisplayName())
+			.withStyle(ChatFormatting.DARK_RED));
 	}
 
 	/** A spot on the ground a step or two from {@code spot}. */
@@ -820,8 +822,8 @@ public final class ZFighterInvasions {
 		if (tyrant != null) {
 			ZFighterFusionItems.tyrantDrop(level, tyrant);
 		}
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion_won",
-			Component.translatable("invasion.jaymospowers.zfighter." + inv.theme.key), inv.kingdom, paid).withStyle(ChatFormatting.GOLD), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_invasion_won",
+			Component.translatable("invasion.jaymospowers.zfighter." + inv.theme.key), inv.kingdom, paid).withStyle(ChatFormatting.GOLD));
 		level.playSound(null, inv.seat, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 4.0F, 1.0F);
 	}
 
@@ -859,8 +861,8 @@ public final class ZFighterInvasions {
 		ZFighterSiegeBeats.fallen(inv.level, inv.seat, inv.kingdom, inv.town, inv.boss, inv.invaders, ran, inv.defenders.keySet(), BOUNDARY);
 		disband(inv);
 		ServerLevel level = inv.level;
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion_fell",
-			inv.kingdom, Component.translatable("invasion.jaymospowers.zfighter." + inv.theme.key)).withStyle(ChatFormatting.DARK_RED), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_invasion_fell",
+			inv.kingdom, Component.translatable("invasion.jaymospowers.zfighter." + inv.theme.key)).withStyle(ChatFormatting.DARK_RED));
 		level.playSound(null, inv.seat, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 8.0F, 0.6F);
 		if (inv.town == null) {
 			return;

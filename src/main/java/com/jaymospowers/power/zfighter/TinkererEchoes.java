@@ -115,12 +115,8 @@ public final class TinkererEchoes {
 
 	private static void aside(ServerLevel level, Entity him) {
 		Component line = Component.translatable("message.jaymospowers.tinkerer_echo.aside." + (1 + level.getRandom().nextInt(ASIDE_LINES)));
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(him) <= ASIDE_NEAR * ASIDE_NEAR) {
-				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_says", him.getDisplayName(), line)
-					.withStyle(ChatFormatting.AQUA));
-			}
-		}
+		com.jaymospowers.core.InWorld.say(him, line, 0x55FFFF, ASIDE_NEAR, Component.translatable("message.jaymospowers.zfighter_scientist_says", him.getDisplayName(), line)
+			.withStyle(ChatFormatting.AQUA));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -182,11 +178,7 @@ public final class TinkererEchoes {
 		level.playSound(null, x, y, z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.2F, 0.5F);
 		level.playSound(null, x, y, z, SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.0F, 0.5F);
 		Component line = Component.translatable("message.jaymospowers.tinkerer_echo.back." + (1 + level.getRandom().nextInt(BACK_LINES)));
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(echo) <= BACK_NEAR * BACK_NEAR) {
-				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_says", echo.getDisplayName(), line)
-					.withStyle(ChatFormatting.AQUA));
-			}
-		}
+		com.jaymospowers.core.InWorld.say(echo, line, 0x55FFFF, BACK_NEAR, Component.translatable("message.jaymospowers.zfighter_scientist_says", echo.getDisplayName(), line)
+			.withStyle(ChatFormatting.AQUA));
 	}
 }

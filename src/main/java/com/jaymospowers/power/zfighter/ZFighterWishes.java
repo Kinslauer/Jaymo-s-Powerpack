@@ -428,10 +428,10 @@ public final class ZFighterWishes {
 		for (ServerPlayer near : level.players()) {
 			if (near.position().distanceToSqr(at) < 96.0 * 96.0) {
 				near.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false));
-				near.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_dragon", player.getDisplayName())
-					.withStyle(ChatFormatting.GREEN));
 			}
 		}
+		// (with Kingdoms, the dark sky and the dragon are all there is to it)
+		com.jaymospowers.core.InWorld.seen(level, at, 96.0, Component.translatable("message.jaymospowers.zfighter_dragon", player.getDisplayName()).withStyle(ChatFormatting.GREEN));
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 4.0F, 0.8F);
 		com.jaymospowers.core.Shakes.around(level, at, 96.0, 2.5F);
 		// (W4) the sky goes green, the orbs lift into their ring and the dragon uncoils out of it; it asks once it's up (tick)
@@ -518,8 +518,8 @@ public final class ZFighterWishes {
 		// (W6) seven lights out of the ring, one to each new shrine; the old keepers and hunters are done with
 		ZFighterDragonRise.scatter(level, at, summon.summoner, level.getGameTime() - summon.start, shrines);
 		ZFighterOrbHunt.scattered(server);
-		server.getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_orbs_scatter")
-			.withStyle(ChatFormatting.GREEN), false);
+		com.jaymospowers.core.InWorld.news(server, Component.translatable("message.jaymospowers.zfighter_orbs_scatter")
+			.withStyle(ChatFormatting.GREEN));
 	}
 
 	// ---------------------------------------------------------------- the wishes
@@ -592,8 +592,8 @@ public final class ZFighterWishes {
 		}
 		SUMMONS.remove(player.getUUID());
 		ZFighterDragonRise.granted(player, KEYS[wish], summon.at);
-		player.level().getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_wished",
-			player.getDisplayName(), Component.translatable("wish.jaymospowers.zfighter." + KEYS[wish])).withStyle(ChatFormatting.GREEN), false);
+		com.jaymospowers.core.InWorld.news(player.level().getServer(), Component.translatable("message.jaymospowers.zfighter_wished",
+			player.getDisplayName(), Component.translatable("wish.jaymospowers.zfighter." + KEYS[wish])).withStyle(ChatFormatting.GREEN));
 		depart(player.level().getServer(), summon);
 	}
 

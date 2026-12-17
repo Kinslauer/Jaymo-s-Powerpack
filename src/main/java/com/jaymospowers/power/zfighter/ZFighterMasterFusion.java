@@ -238,11 +238,8 @@ public final class ZFighterMasterFusion {
 		ZFighterPower.refresh(player, live);
 		Component message = Component.translatable("message.jaymospowers.zfighter_fused", player.getDisplayName(), master.getDisplayName())
 			.withStyle(ChatFormatting.GOLD);
-		for (ServerPlayer near : player.level().players()) {
-			if (near.distanceToSqr(player) < 64.0 * 64.0) {
-				near.sendSystemMessage(message);
-			}
-		}
+		// (with Kingdoms, the flash and the one body are all there is to it)
+		com.jaymospowers.core.InWorld.seen(player.level(), player.position(), 64.0, message);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.zfighter_fusion_timed", (length + 1199) / 1200).withStyle(ChatFormatting.AQUA));
 	}
 

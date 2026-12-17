@@ -141,11 +141,8 @@ final class UndeadGiant {
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.HOSTILE, 2.0F, 0.5F);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0F, 0.7F);
 		Component line = Component.translatable("message.jaymospowers.dead_giant_turn", mob.getDisplayName()).withStyle(ChatFormatting.DARK_GREEN);
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(mob) <= TELL_RANGE * TELL_RANGE) {
-				player.sendSystemMessage(line);
-			}
-		}
+		// (with Kingdoms, the swelling and the roar are all there is to it)
+		com.jaymospowers.core.InWorld.seen(level, mob.position(), TELL_RANGE, line);
 	}
 
 	/** Every tick: it grows (or shrinks back); the night, the sky or the time ends it. */

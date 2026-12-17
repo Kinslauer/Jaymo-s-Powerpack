@@ -456,8 +456,7 @@ public final class ZFighterGapRaids {
         ZFighterGapBeats.razed(level, village, soldiers);
 
         level.playSound(null, village.getX(), village.getY() + 10, village.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.0F, 1.3F);
-        level.getServer().getPlayerList().broadcastSystemMessage(
-            Component.translatable("message.jaymospowers.gap_raid.razed_verdant", kingdom).withStyle(ChatFormatting.DARK_GREEN), false);
+        com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.gap_raid.razed_verdant", kingdom).withStyle(ChatFormatting.DARK_GREEN));
         return true;
     }
 
@@ -608,8 +607,7 @@ public final class ZFighterGapRaids {
         ZFighterGapBeats.camp(level, camp, bell, soldiers, captainOf(level, raid), tents);
 
         level.playSound(null, camp.getX(), camp.getY() + 10, camp.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 2.0F, 1.2F);
-        level.getServer().getPlayerList().broadcastSystemMessage(
-            Component.translatable("message.jaymospowers.gap_raid.demon_camp", kingdom).withStyle(ChatFormatting.DARK_PURPLE), false);
+        com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.gap_raid.demon_camp", kingdom).withStyle(ChatFormatting.DARK_PURPLE));
         return true;
     }
 
@@ -784,8 +782,7 @@ public final class ZFighterGapRaids {
         }
 
         level.playSound(null, base.getX(), base.getY() + 10, base.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 3.0F, 1.0F);
-        level.getServer().getPlayerList().broadcastSystemMessage(
-            Component.translatable("message.jaymospowers.gap_raid.machine_army", kingdom).withStyle(ChatFormatting.GRAY), false);
+        com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.gap_raid.machine_army", kingdom).withStyle(ChatFormatting.GRAY));
         return true;
     }
 
@@ -986,13 +983,11 @@ public final class ZFighterGapRaids {
         // Broadcast end message
         boolean won = raid.combatants.isEmpty();
         if (won) {
-            level.getServer().getPlayerList().broadcastSystemMessage(
-                Component.translatable("message.jaymospowers.gap_raid.won", Component.translatable("gap_raid.jaymospowers." + raid.kind.langKey))
-                    .withStyle(ChatFormatting.GOLD), false);
+            com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.gap_raid.won", Component.translatable("gap_raid.jaymospowers." + raid.kind.langKey))
+                    .withStyle(ChatFormatting.GOLD));
         } else {
-            level.getServer().getPlayerList().broadcastSystemMessage(
-                Component.translatable("message.jaymospowers.gap_raid.fled", Component.translatable("gap_raid.jaymospowers." + raid.kind.langKey))
-                    .withStyle(ChatFormatting.GRAY), false);
+            com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.gap_raid.fled", Component.translatable("gap_raid.jaymospowers." + raid.kind.langKey))
+                    .withStyle(ChatFormatting.GRAY));
         }
     }
 

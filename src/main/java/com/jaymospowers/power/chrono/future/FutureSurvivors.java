@@ -533,6 +533,8 @@ public final class FutureSurvivors {
 
 	/** {@code survivor} says one of its {@code key} lines to {@code player}. */
 	static void say(ServerLevel level, ServerPlayer player, LivingEntity survivor, String key) {
-		player.sendSystemMessage(Component.translatable("talk.jaymospowers.zfighter.says", survivor.getDisplayName(), line(level, key)));
+		Component words = line(level, key);
+		// (a bubble over them with Kingdoms, never chat)
+		com.jaymospowers.core.InWorld.say(survivor, words, 0xFFFFFF, 8.0, Component.translatable("talk.jaymospowers.zfighter.says", survivor.getDisplayName(), words));
 	}
 }

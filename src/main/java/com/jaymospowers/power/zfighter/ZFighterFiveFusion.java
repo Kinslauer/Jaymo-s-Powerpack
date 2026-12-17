@@ -164,11 +164,8 @@ public final class ZFighterFiveFusion {
 				.append(five.get(i).getDisplayName());
 		}
 		Component message = Component.translatable("message.jaymospowers.zfighter_five_fused", names).withStyle(ChatFormatting.GOLD);
-		for (ServerPlayer near : leader.level().players()) {
-			if (near.distanceToSqr(leader) < 96.0 * 96.0) {
-				near.sendSystemMessage(message);
-			}
-		}
+		// (with Kingdoms, the flash and the one body are all there is to it)
+		com.jaymospowers.core.InWorld.seen(leader.level(), leader.position(), 96.0, message);
 		Component holds = Component.translatable("message.jaymospowers.zfighter_fusion_timed", (FIVE_TICKS + 1199) / 1200).withStyle(ChatFormatting.AQUA);
 		for (ServerPlayer one : five) {
 			one.sendOverlayMessage(holds);

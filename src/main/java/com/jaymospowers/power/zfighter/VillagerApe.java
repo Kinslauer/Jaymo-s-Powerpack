@@ -530,10 +530,6 @@ final class VillagerApe {
 	/** Every player near hears of it (named, so they know who it was). */
 	private static void tell(Mob mob, ServerLevel level, String key, ChatFormatting color) {
 		Component line = Component.translatable(key, mob.getDisplayName()).withStyle(color);
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(mob) <= TELL_RANGE * TELL_RANGE) {
-				player.sendSystemMessage(line);
-			}
-		}
+		com.jaymospowers.core.InWorld.seen(level, mob.position(), TELL_RANGE, line);
 	}
 }

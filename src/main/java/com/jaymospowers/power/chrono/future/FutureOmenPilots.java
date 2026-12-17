@@ -293,7 +293,8 @@ public final class FutureOmenPilots {
 	}
 
 	private static void say(ServerPlayer player, LivingEntity npc, Component words) {
-		player.sendSystemMessage(Component.translatable("talk.jaymospowers.zfighter.says", npc.getDisplayName(), words));
+		// (a bubble over them with Kingdoms, never chat)
+		com.jaymospowers.core.InWorld.say(npc, words, 0xFFFFFF, 8.0, Component.translatable("talk.jaymospowers.zfighter.says", npc.getDisplayName(), words));
 	}
 
 	private static int told(LivingEntity npc) {
