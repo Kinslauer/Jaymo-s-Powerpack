@@ -6,3 +6,4 @@ key.jaymoskitchen.dodge|key.comboclash.dash  # Vanilla+ KeyClashes.PLANNED: a pa
 story.jaymoskingdoms.summary.end  # Voices.STORY_END: a narrator voice clip's id (sounds.json voice.narrator.summary.end), not a lang key
 key.jaymospowers.guard|key.swapOffhand  # KeyClashes.PLANNED: a pair of key names that share a key on purpose, not a lang key
 key.jaymospowers.limbo_leave|key.jaymospowers.skip_cinematic  # KeyClashes.PLANNED: a pair of key names that share a key on purpose, not a lang key
+key.jaymospowers.grip|key.jaymospowers.zfighter_wheel  # KeyClashes.PLANNED: a pair of key names that share a key on purpose, not a lang key
