@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -203,7 +202,8 @@ public final class Haggle {
 	private static void offended(ServerLevel level, ServerPlayer player, LivingEntity giver, @Nullable Faction f) {
 		say(level, giver, "offence", Speech.RED);
 		level.playSound(null, giver.getX(), giver.getY(), giver.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.9F);
-		level.sendParticles(ParticleTypes.ANGRY_VILLAGER, giver.getX(), giver.getY(1.0), giver.getZ(), 3, 0.25, 0.25, 0.25, 0.0);
+		// (Andy's pick a3: a heart-down bubble for the haggler, not a puff for all)
+		ThoughtBubbles.felt(player, giver, true);
 		McaCompat.hearts(giver, player, -OFFENCE_HEARTS);
 		if (f != null) {
 			Reputation.change(player, f, -OFFENCE_REP);

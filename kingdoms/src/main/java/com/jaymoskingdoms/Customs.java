@@ -344,7 +344,8 @@ public final class Customs {
 		}
 		if (now >= g.answerBy) {
 			// walked on without a bow: a snub
-			level.sendParticles(ParticleTypes.ANGRY_VILLAGER, who.getX(), who.getY(1.0), who.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+			// (Andy's pick a3: a heart-down bubble for the one who snubbed them, not a puff for all)
+			ThoughtBubbles.felt(player, who, true);
 			say(level, who, "snub", Speech.YELLOW);
 			if (countToday(server, player, f, "snub", BOW_DAILY)) {
 				Reputation.change(player, f, SNUB_REP);

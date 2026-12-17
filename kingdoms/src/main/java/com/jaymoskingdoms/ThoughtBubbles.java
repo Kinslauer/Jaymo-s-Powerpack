@@ -40,6 +40,23 @@ public final class ThoughtBubbles {
 	public static final byte HAPPY = 6;
 	/** (Pondering) thinking over what's next: a small "...". */
 	public static final byte PONDERING = 7;
+	/**
+	 * Andy's picks a1-a3 (2026-12-17): their hearts for you just went down (a red heart, arrow down) or up (a green heart,
+	 * arrow up). Shown to that player alone for a few seconds, over whatever the bubble showed ({@link HeartPops}, {@link #felt}).
+	 */
+	public static final byte HEARTS_DOWN = 8, HEARTS_UP = 9;
+	/**
+	 * Andy's pick b1: what keeps them busy, the same reason as the crosshair's "busy (...)" ({@link TalkBusy.Why}): their
+	 * weapon in a fight, a spyglass keeping watch, a bandage tending someone, a shovel for the dead, a lead for a prisoner, a
+	 * bundle for loot, a clock when they're late.
+	 */
+	public static final byte FIGHTING = 10, WATCHING = 11, TENDING = 12, DEAD = 13, PRISONER = 14, LOOTING = 15, LATE = 16;
+	/** Andy's pick b2: calling out about a beast they're shooing (its egg: {@link Strays}), or a fire ({@link FireAlarm}). */
+	public static final byte SHOOING = 17, FIRE = 18;
+	/** A callout shows its bubble about as long as its words stay up. */
+	static final int CALLOUT_TICKS = 100;
+	/** A heart bubble lasts this long. */
+	public static final int FELT_TICKS = 60;
 
 	/** (Andy's pick h2) Errand bubbles are this and up: what each shows is {@link #errandItem}. */
 	public static final byte ERRANDS = ErrandWork.ICON_BASE;
@@ -59,13 +76,17 @@ public final class ThoughtBubbles {
 	/** At most this many bubbles to one player at a time. */
 	static final int MOST = 2;
 
-	/** One icon bubble over {@code entityId}'s head for {@code ticks}. */
-	public record Bubble(int entityId, byte icon, int ticks) implements CustomPacketPayload {
+	/**
+	 * One icon bubble over {@code entityId}'s head for {@code ticks}. {@code item}: the id of the item it shows where that
+	 * isn't fixed by the icon (a fighter's weapon, a shooed beast's egg), else "".
+	 */
+	public record Bubble(int entityId, byte icon, int ticks, String item) implements CustomPacketPayload {
 		public static final Type<Bubble> TYPE = new Type<>(JaymosKingdoms.id("thought_bubble"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Bubble> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Bubble::entityId,
 			ByteBufCodecs.BYTE, Bubble::icon,
 			ByteBufCodecs.VAR_INT, Bubble::ticks,
+			ByteBufCodecs.STRING_UTF8, Bubble::item,
 			Bubble::new);
 
 		@Override
@@ -74,14 +95,21 @@ public final class ThoughtBubbles {
 		}
 	}
 
-	/** An icon, until this game time. */
-	private record Event(byte icon, long until) {
+	/** An icon (and the item it shows, or ""), until this game time. */
+	private record Event(byte icon, long until, String item) {
+		Event(byte icon, long until) {
+			this(icon, until, "");
+		}
+	}
+
+	/** Whose bubble, as one player sees it. */
+	private record Seen(UUID who, UUID player) {
 	}
 
 	/** Something that just happened to someone ({@link #show}). */
 	private static final Map<UUID, Event> EVENTS = new HashMap<>();
-	/** Who → the icon over them as of the last look (0: none). */
-	private static final Map<UUID, Event> CURRENT = new HashMap<>();
+	/** Who, to whom → the icon over them as of the last look (0: none). */
+	private static final Map<Seen, Event> CURRENT = new HashMap<>();
 
 	private ThoughtBubbles() {
 	}
@@ -100,16 +128,58 @@ public final class ThoughtBubbles {
 	 * shows for {@code ticks}, to those who know them and are attending to them.
 	 */
 	public static void show(ServerLevel level, LivingEntity entity, byte icon, int ticks) {
+		show(level, entity, icon, ticks, "");
+	}
+
+	/** As {@link #show}, the bubble showing {@code item} (an item id, or "" for the icon's own). */
+	public static void show(ServerLevel level, LivingEntity entity, byte icon, int ticks, String item) {
 		if (!entity.isAlive() || entity.isRemoved() || icon <= 0) {
 			return;
 		}
 		long now = level.getGameTime();
 		Event was = EVENTS.get(entity.getUUID());
-		if (was != null && was.until > now && was.icon == FRIGHTENED && icon != FRIGHTENED) {
+		if (was != null && was.until > now && was.icon == FRIGHTENED && icon != FRIGHTENED && icon != FIRE) {
 			// (a fright isn't put out of mind by a song)
 			return;
 		}
-		EVENTS.put(entity.getUUID(), new Event(icon, now + Math.max(20, Math.min(200, ticks))));
+		EVENTS.put(entity.getUUID(), new Event(icon, now + Math.max(20, Math.min(200, ticks)), item));
+	}
+
+	/**
+	 * Andy's pick b2: {@code speaker} has just called out about what they're doing; their bubble shows it ({@code icon},
+	 * {@code item}) for as long as the words stay up, to those who know them and are looking.
+	 */
+	public static void callout(ServerLevel level, net.minecraft.world.entity.Entity speaker, byte icon, String item) {
+		if (speaker instanceof LivingEntity living) {
+			show(level, living, icon, CALLOUT_TICKS, item);
+		}
+	}
+
+	/** Andy's pick b2: a fighter's callout shows the weapon in their hand. */
+	static void fightCallout(ServerLevel level, LivingEntity speaker) {
+		show(level, speaker, FIGHTING, CALLOUT_TICKS, itemId(speaker.getMainHandItem()));
+	}
+
+	/** Andy's pick b2: calling out about a stray beast shows that beast (its spawn egg). */
+	static void beastCallout(ServerLevel level, LivingEntity speaker, net.minecraft.world.entity.Entity beast) {
+		String egg = net.minecraft.world.item.SpawnEggItem.byId(beast.getType())
+			.map(holder -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(holder.value()).toString()).orElse("");
+		show(level, speaker, SHOOING, CALLOUT_TICKS, egg);
+	}
+
+	/** The registry id of {@code stack}'s item, or "" for nothing. */
+	static String itemId(net.minecraft.world.item.ItemStack stack) {
+		return stack.isEmpty() ? "" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+	}
+
+	/**
+	 * Andy's picks a1-a3: {@code player} has just put {@code who} out ({@code down}) or pleased them, though no hearts were
+	 * counted for it (a sneer, a shove, a snub): the heart bubble over their head, for {@code player} alone.
+	 */
+	public static void felt(ServerPlayer player, net.minecraft.world.entity.Entity who, boolean down) {
+		if (who.level() == player.level() && ServerPlayNetworking.canSend(player, Bubble.TYPE)) {
+			ServerPlayNetworking.send(player, new Bubble(who.getId(), down ? HEARTS_DOWN : HEARTS_UP, FELT_TICKS, ""));
+		}
 	}
 
 	public static void show(ServerLevel level, LivingEntity entity, byte icon) {
@@ -121,11 +191,11 @@ public final class ThoughtBubbles {
 		if (!met(player, who)) {
 			return 0;
 		}
-		Event e = CURRENT.get(who.getUUID());
+		Event e = CURRENT.get(new Seen(who.getUUID(), player.getUUID()));
 		if (e != null && e.until >= player.level().getGameTime()) {
 			return e.icon;
 		}
-		return who instanceof Villager v ? iconOf(player.level(), v) : 0;
+		return who instanceof Villager v ? iconOf(player.level(), v, player).icon : 0;
 	}
 
 	/** {@code player} knows {@code who}: introduced to them, or has hailed them. */
@@ -172,24 +242,47 @@ public final class ThoughtBubbles {
 				if (!attending(player, v) || !met(player, v)) {
 					continue;
 				}
-				byte icon = iconOf(level, v);
-				CURRENT.put(v.getUUID(), new Event(icon, now + HELD_TICKS));
-				if (icon > 0 && ServerPlayNetworking.canSend(player, Bubble.TYPE)) {
-					ServerPlayNetworking.send(player, new Bubble(v.getId(), icon, HELD_TICKS));
+				Event icon = iconOf(level, v, player);
+				CURRENT.put(new Seen(v.getUUID(), player.getUUID()), new Event(icon.icon, now + HELD_TICKS, icon.item));
+				if (icon.icon > 0 && ServerPlayNetworking.canSend(player, Bubble.TYPE)) {
+					ServerPlayNetworking.send(player, new Bubble(v.getId(), icon.icon, HELD_TICKS, icon.item));
 					shown++;
 				}
 			}
 		}
 	}
 
-	/** What's on {@code v}'s mind: something that just happened to them, else what they're about. */
-	private static byte iconOf(ServerLevel level, Villager v) {
+	/**
+	 * What's on {@code v}'s mind, as {@code player} sees it: something that just happened to them (or a callout of theirs),
+	 * else what keeps them busy (Andy's pick b1: the same reason as the crosshair's "busy (...)"), else what they're about.
+	 */
+	private static Event iconOf(ServerLevel level, Villager v, ServerPlayer player) {
 		Event e = EVENTS.get(v.getUUID());
 		if (e != null && e.until >= level.getGameTime()) {
-			return e.icon;
+			return e;
+		}
+		TalkBusy.Why why = TalkBusy.why(v, player);
+		if (why != null) {
+			byte busy = busyIcon(why);
+			return new Event(busy, 0L, busy == FIGHTING ? itemId(v.getMainHandItem()) : "");
 		}
 		long timeOfDay = Royals.timeOfDay(level);
-		return sense(v, timeOfDay >= 11800L && timeOfDay < 13800L);
+		return new Event(sense(v, timeOfDay >= 11800L && timeOfDay < 13800L), 0L);
+	}
+
+	/** The bubble for what keeps someone busy. */
+	static byte busyIcon(TalkBusy.Why why) {
+		return switch (why) {
+			case FIGHT -> FIGHTING;
+			case DANGER -> FRIGHTENED;
+			case WARY -> WATCHING;
+			case TALK -> CHATTING;
+			case TEND -> TENDING;
+			case DEAD -> DEAD;
+			case PRISONER -> PRISONER;
+			case LOOT -> LOOTING;
+			case LATE -> LATE;
+		};
 	}
 
 	private static byte sense(Villager v, boolean lateEvening) {

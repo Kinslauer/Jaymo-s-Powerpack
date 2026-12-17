@@ -334,7 +334,8 @@ final class Staredowns {
 				Reputation.change(sp, other, REP_YIELD_ALLIES);
 			}
 		}
-		level.sendParticles(ParticleTypes.ANGRY_VILLAGER, ruler.getX(), ruler.getY(1.0) + 0.3, ruler.getZ(), 4, 0.3, 0.2, 0.3, 0.0);
+		// (Andy's pick a3: a heart-down bubble for the one who stared them down, not a puff for all)
+		ThoughtBubbles.felt(sp, ruler, true);
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.stare.yielded", sp.getDisplayName(), f.name())
 			.withStyle(ChatFormatting.GOLD));
 		sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.crown.yours", f.name()).withStyle(ChatFormatting.GOLD));

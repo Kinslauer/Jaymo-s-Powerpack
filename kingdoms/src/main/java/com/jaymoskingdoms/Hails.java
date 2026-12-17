@@ -1430,6 +1430,8 @@ public final class Hails {
 			case ThoughtBubbles.FRIGHTENED -> "frightened";
 			case ThoughtBubbles.HAPPY -> "happy";
 			case ThoughtBubbles.PONDERING -> "pondering";
+			case ThoughtBubbles.SHOOING -> "stray";
+			case ThoughtBubbles.FIRE -> "fire";
 			default -> "nothing";
 		};
 		Component read = about.equals("nothing") && mob instanceof Villager reader ? ErrandWork.readLine(reader) : null;
