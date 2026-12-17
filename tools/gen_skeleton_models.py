@@ -2,8 +2,9 @@
 """Skeleton models for Kitchen's bone stands (butchery/Skeletons): one GeckoLib model and its poses per animal.
 
 Writes kitchen/.../geckolib/models/block/skeleton_<animal>.geo.json and geckolib/animations/block/skeleton_<animal>
-.animation.json for cow, pig, sheep, horse, wolf, deer and chicken, and the shared bone texture
-(textures/block/skeleton.png). Open any of them in Blockbench (GeckoLib plugin, Block/Item model) to hand-tidy.
+.animation.json for cow, pig, sheep, horse, wolf, deer, chicken, and the three body-plan fallbacks (quadruped, bird,
+plain), and the shared bone texture (textures/block/skeleton.png). Open any of them in Blockbench (GeckoLib plugin,
+Block/Item model) to hand-tidy.
 
 Coordinates are pixels. The skeleton stands on the stand's 4-pixel plinth, an iron rod up into its belly, its head
 toward -z (north, which GeckoLib turns to the stand's facing). Bedrock's rotation sign: +x tips a part's -z end down (and a tail's +z end up).
@@ -241,6 +242,131 @@ def chicken():
     return m
 
 
+def bird():
+    """A generic bird skeleton: skull with tapered beak, wishbone and keel, folded Z-wings, two legs, short tail."""
+    m = Model('bird')
+    leg = 6
+    hip_y = FLOOR + leg
+    m.bone('root', None, [0, 0, 0])
+    m.bone('rod', 'root', [0, FLOOR, 0])
+    m.cube('rod', -0.5, FLOOR, -0.5, 1, hip_y - FLOOR - 0.5, 1)
+
+    # spine and ribcage, hinged at the hips
+    m.bone('spine', 'root', [0, hip_y + 2, 1])
+    m.cube('spine', -0.45, hip_y + 3, -3.2, 0.9, 0.9, 6.7)                 # thoracic & sacral spine
+    for z, depth, half in ((-2.8, 3.4, 2.0), (-1.4, 3.6, 2.2), (0.0, 3.2, 2.0), (1.4, 2.4, 1.6)):
+        m.cube('spine', -half, hip_y + 3.0, z, half * 2, 0.6, 0.6)        # dorsal rib arch
+        m.sym('spine', half - 0.6, hip_y + 3.0 - depth, z, 0.6, depth, 0.6)
+    m.cube('spine', -0.35, hip_y - 0.6, -3.4, 0.7, 2.6, 4.6)              # sternum & prominent keel
+    m.sym('spine', 0.6, hip_y + 1.2, -3.5, 0.5, 1.8, 0.5)                 # furcula (wishbone) arms
+    m.cube('spine', -0.8, hip_y + 0.8, -3.5, 1.6, 0.5, 0.5)               # wishbone join
+    m.sym('spine', 1.0, hip_y + 1.2, 1.2, 0.7, 1.8, 2.6)                  # synsacrum / pelvis
+
+    # short avian tail (caudal vertebrae + upturned pygostyle)
+    m.bone('tail', 'spine', [0, hip_y + 3.1, 3.5])
+    m.cube('tail', -0.4, hip_y + 2.9, 3.5, 0.8, 0.6, 1.4)
+    m.cube('tail', -0.9, hip_y + 3.2, 4.6, 1.8, 0.8, 1.2)
+
+    # slender S-curved neck, skull with open eye orbits and tapered beak
+    m.bone('neck', 'spine', [0, hip_y + 3.4, -3.2])
+    for k in range(5):
+        m.cube('neck', -0.4, hip_y + 3.4 + k * 0.9, -3.6 - k * 0.25, 0.8, 0.75, 0.8)
+    hy = hip_y + 7.5
+    hz = -4.6
+    m.bone('head', 'neck', [0, hy, hz])
+    m.cube('head', -1.4, hy + 1.4, hz - 2.4, 2.8, 0.8, 2.6)               # crown & brow
+    m.sym('head', 0.9, hy + 0.1, hz - 1.2, 0.5, 1.3, 1.4)                 # rear cheek behind eye socket
+    m.cube('head', -1.0, hy + 0.1, hz - 0.3, 2.0, 1.3, 0.6)               # back of cranium
+    m.cube('head', -0.6, hy + 0.6, hz - 3.8, 1.2, 0.8, 1.5)               # upper beak base
+    m.cube('head', -0.35, hy + 0.5, hz - 4.9, 0.7, 0.5, 1.2)              # beak tip
+    m.bone('jaw', 'head', [0, hy + 0.2, hz - 0.8])
+    m.cube('jaw', -0.45, hy - 0.1, hz - 4.2, 0.9, 0.45, 3.4)              # lower mandible
+
+    # folded Z-wing bones and slender perching legs
+    for side, sx in (('left', 1), ('right', -1)):
+        m.bone('wing_' + side, 'spine', [sx * 2.1, hip_y + 3.0, -2.2])
+        wx = sx * 2.1 if sx > 0 else -2.7
+        m.cube('wing_' + side, wx, hip_y + 2.5, -2.6, 0.6, 0.6, 3.6)      # humerus
+        m.cube('wing_' + side, wx, hip_y + 1.5, 0.4, 0.6, 1.1, 0.6)       # elbow joint
+        m.cube('wing_' + side, wx, hip_y + 1.4, -1.6, 0.55, 0.55, 2.4)    # radius / ulna folded forward
+        m.cube('wing_' + side, wx, hip_y + 0.7, -1.8, 0.5, 0.8, 0.5)      # wrist joint
+        m.cube('wing_' + side, wx, hip_y + 0.6, -1.5, 0.45, 0.45, 3.2)    # carpometacarpus / wingtip
+
+        m.bone('leg_' + side, 'root', [sx * 1.25, hip_y + 1.2, 0.6])
+        lx = sx * 1.25 - 0.35
+        m.cube('leg_' + side, lx, hip_y - 0.8, -0.1, 0.7, 2.2, 0.7)       # femur
+        m.cube('leg_' + side, lx + 0.05, hip_y - 3.2, 0.2, 0.6, 2.6, 0.6) # tibiotarsus
+        m.cube('leg_' + side, lx + 0.1, FLOOR + 0.4, 0.4, 0.5, hip_y - 3.2 - FLOOR - 0.4, 0.5)  # tarsometatarsus
+        m.cube('leg_' + side, lx - 0.55, FLOOR, -1.3, 0.35, 0.4, 1.9)     # outer toe
+        m.cube('leg_' + side, lx + 0.15, FLOOR, -1.6, 0.35, 0.4, 2.2)     # middle toe
+        m.cube('leg_' + side, lx + 0.85, FLOOR, -1.3, 0.35, 0.4, 1.9)     # inner toe
+        m.cube('leg_' + side, lx + 0.15, FLOOR, 0.8, 0.35, 0.4, 1.0)      # hallux (back toe)
+    return m
+
+
+def plain():
+    """A compact generic vertebrate skeleton: skull with jaw, spine, four rib pairs, simple limbs, short tail."""
+    m = Model('plain')
+    leg = 4
+    depth = 3.5
+    spine_y = FLOOR + leg + depth  # 11.5
+    m.bone('root', None, [0, 0, 0])
+    m.bone('rod', 'root', [0, FLOOR, 0])
+    m.cube('rod', -0.5, FLOOR, -0.5, 1, spine_y - depth - FLOOR + 0.5, 1)
+
+    # spine, four thin rib pairs, short sternum and compact pelvis
+    m.bone('spine', 'root', [0, spine_y, 2.5])
+    m.cube('spine', -0.5, spine_y - 0.8, -4.5, 1.0, 1.0, 9.0)
+    for z in (-3.5, -1.5, 0.5, 2.5):
+        m.cube('spine', -0.4, spine_y + 0.2, z, 0.8, 0.8, 0.8)            # small dorsal spines
+    for i, z in enumerate((-3.2, -1.4, 0.4, 2.0)):
+        d = depth - i * 0.45
+        half = 2.6 - i * 0.15
+        m.cube('spine', -half, spine_y - 0.9, z, half * 2, 0.7, 0.7)      # rib top
+        m.sym('spine', half - 0.7, spine_y - d, z, 0.7, d - 0.2, 0.7)     # rib sides
+        if i < 2:
+            m.cube('spine', -half + 0.7, spine_y - d, z, half * 2 - 1.4, 0.7, 0.7)
+    m.cube('spine', -0.6, spine_y - depth, -3.4, 1.2, 0.7, 2.8)           # sternum
+    m.sym('spine', 1.4, spine_y - 2.4, 2.2, 0.8, 2.2, 2.4)                # pelvis
+    m.cube('spine', -1.4, spine_y - 1.0, 2.2, 2.8, 0.8, 2.4)
+
+    # short neck and simple skull with open orbits and lower jaw
+    m.bone('neck', 'spine', [0, spine_y - 0.3, -4.5], [-10, 0, 0])
+    for k in range(2):
+        m.cube('neck', -0.6, spine_y - 0.8, -5.4 - k * 1.0, 1.2, 1.0, 0.8)
+    hz = -6.5
+    m.bone('head', 'neck', [0, spine_y - 0.3, hz], [8, 0, 0])
+    m.cube('head', -2.0, spine_y + 0.2, hz - 3.6, 4.0, 0.9, 3.6)          # brow and crown
+    m.sym('head', 1.2, spine_y - 1.6, hz - 2.0, 0.8, 1.8, 2.0)            # cheeks behind eyes
+    m.cube('head', -1.2, spine_y - 1.6, hz - 0.8, 2.4, 1.8, 0.8)          # back of skull
+    m.cube('head', -1.3, spine_y - 0.5, hz - 5.4, 2.6, 0.8, 1.9)          # short snout bridge
+    m.sym('head', 0.6, spine_y - 1.5, hz - 5.4, 0.7, 1.0, 1.9)            # upper jaw sides
+    m.cube('head', -1.3, spine_y - 1.5, hz - 5.4, 2.6, 0.5, 0.8)          # front teeth ridge
+    m.bone('jaw', 'head', [0, spine_y - 1.5, hz - 1.0])
+    m.sym('jaw', 0.6, spine_y - 2.2, hz - 5.0, 0.7, 0.7, 4.0)             # lower jaw sides
+    m.cube('jaw', -1.3, spine_y - 2.2, hz - 5.0, 2.6, 0.7, 1.0)           # chin
+
+    # four simple limbs resting on the plinth
+    for side, sx in (('left', 1), ('right', -1)):
+        x = sx * 2.2
+        m.bone('front_' + side, 'spine', [x, spine_y - 1.5, -3.0])
+        m.cube('front_' + side, x - 0.45, spine_y - 4.0, -3.45, 0.9, 2.6, 0.9)
+        m.cube('front_' + side, x - 0.4, FLOOR + 0.7, -3.4, 0.8, spine_y - 4.0 - FLOOR - 0.7, 0.8)
+        m.cube('front_' + side, x - 0.8, FLOOR, -4.6, 1.6, 0.7, 1.8)
+
+        m.bone('hind_' + side, 'root', [x, spine_y - 1.5, 3.0])
+        m.cube('hind_' + side, x - 0.5, spine_y - 4.0, 2.5, 1.0, 2.6, 1.0)
+        m.cube('hind_' + side, x - 0.4, FLOOR + 0.7, 2.8, 0.8, spine_y - 4.0 - FLOOR - 0.7, 0.8)
+        m.cube('hind_' + side, x - 0.8, FLOOR, 1.8, 1.6, 0.7, 1.8)
+
+    # short tapering tail
+    m.bone('tail', 'spine', [0, spine_y - 0.6, 4.5], [-18, 0, 0])
+    for k in range(4):
+        s = max(0.5, 0.9 - k * 0.12)
+        m.cube('tail', -s / 2, spine_y - 0.7, 4.5 + k * 0.95, s, s, 0.75)
+    return m
+
+
 # animal: (model, its poses: name -> {bone: rotation or (rotation, position)})
 def quad_poses(rear=False, graze=0, low=False, root_head=False, howl=False, sit=False, alert=False):
     poses = {'standing': {}}
@@ -277,11 +403,28 @@ ANIMALS = {
              quad_poses(howl=True, sit=True)),
     'deer': (lambda: quadruped('deer', 16, 16, 8, 8, 9, -55, (4, 5, 4), (3, 3, 5), 3, -40, {'head': [antlers]}),
              quad_poses(graze=65, alert=True)),
+    'quadruped': (lambda: quadruped('quadruped', 9, 14, 7, 6.5, 4, -25, (5, 4.5, 4.5), (3, 2.5, 3.5), 7, -35, {'hoof': 'paw'}),
+                  quad_poses(graze=45, sit=True, alert=True)),
 }
 CHICKEN_POSES = {
     'standing': {},
     'pecking': {'spine': [12, 0, 0], 'neck': [55, 0, 0], 'head': [20, 0, 0]},
     'flapping': {'wing_left': [0, 0, -70], 'wing_right': [0, 0, 70], 'neck': [-10, 0, 0], 'jaw': [15, 0, 0]},
+}
+BIRD_POSES = {
+    'standing': {},
+    'perched': {'spine': [-12, 0, 0], 'neck': [10, 0, 0], 'tail': [-20, 0, 0]},
+    'pecking': {'spine': [18, 0, 0], 'neck': [48, 0, 0], 'head': [22, 0, 0]},
+    'spreading': {'wing_left': [0, 0, -75], 'wing_right': [0, 0, 75], 'neck': [-12, 0, 0], 'head': [-10, 0, 0],
+                  'jaw': [18, 0, 0], 'tail': [18, 0, 0]},
+}
+PLAIN_POSES = {
+    'standing': {},
+    'crouching': {'spine': ([8, 0, 0], [0, -1.5, 0]), 'neck': [-12, 0, 0],
+                  'front_left': [0, 0, -18], 'front_right': [0, 0, 18],
+                  'hind_left': [0, 0, -18], 'hind_right': [0, 0, 18]},
+    'alert': {'spine': [-18, 0, 0], 'front_left': [30, 0, 0], 'front_right': [30, 0, 0],
+              'neck': [12, 0, 0], 'head': [-10, 0, 0], 'jaw': [12, 0, 0], 'tail': [20, 0, 0]},
 }
 
 
@@ -334,6 +477,8 @@ def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
     built = {name: (make(), poses) for name, (make, poses) in ANIMALS.items()}
     built['chicken'] = (chicken(), CHICKEN_POSES)
+    built['bird'] = (bird(), BIRD_POSES)
+    built['plain'] = (plain(), PLAIN_POSES)
     for name, (model, poses) in built.items():
         if prev:
             preview(model, os.path.join(prev, 'skeleton_' + name + '.png'))
