@@ -363,8 +363,13 @@ public final class WithinEditorScreen extends Screen {
 
 	/** The name of {@code place}'s box: its key (W, A, D, S) or the finisher. */
 	static Component placeName(int place) {
-		return Component.translatable(place == StringPicks.FINISHER ? "screen.jaymospowers.string_pick.finisher_short"
-			: "screen.jaymospowers.string_pick.key." + "wads".charAt(Math.clamp(place, 0, StringPicks.KEYS - 1)));
+		return Component.translatable(switch (place) {
+			case 0 -> "screen.jaymospowers.string_pick.key.w";
+			case 1 -> "screen.jaymospowers.string_pick.key.a";
+			case 2 -> "screen.jaymospowers.string_pick.key.d";
+			case 3 -> "screen.jaymospowers.string_pick.key.s";
+			default -> "screen.jaymospowers.string_pick.finisher_short";
+		});
 	}
 
 	/** The hover heading of {@code place}: "W blow", "Finisher (4th hit)" and so on. */
