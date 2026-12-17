@@ -53,6 +53,21 @@ import org.jspecify.annotations.Nullable;
  * And <b>tavern bouts</b> (the plan's "taverns and festivals hold school bouts"): of an evening ({@link #EVENING_FROM} to
  * {@link #EVENING_TO}) in a realm with a standing tavern, a student near it is the tavern's bout master, once a day, for
  * smaller stakes ({@link #TAVERN_FINAL_SILVER}, {@link #TAVERN_STANDING}, {@link #TAVERN_REP}; no golden apple).
+ * <p>
+ * The lists (Andy's Kingdom Come pick a1, as written: "a realm's lists run brackets in longsword, sword and shield, and armoured
+ * free fight; entry fee, best-of-three bouts, purse plus a random weapon; repeatable, not only on festival days"):
+ * <ul>
+ * <li>The bout master stands at the seat every day in the lists' hours ({@link #LISTS_FROM} to {@link #LISTS_TO}), not only on
+ * festival days; a festival only raises the stakes (the golden apple, the lit sky, the whole reputation).</li>
+ * <li>Asked, they offer a {@link Discipline} on the bracket screen: <b>longsword</b> (a long two-handed blade, nothing in
+ * the off hand), <b>sword and shield</b> (a one-handed sword with a shield), <b>armoured free fight</b> (any weapon, a
+ * chest piece on). The entry fee ({@link #FEE}, {@link #TAVERN_FEE}) is paid on choosing. Each round's fighter is handed the
+ * discipline's gear for the round and gets their own back after; you must come in the discipline's gear, or the round
+ * waits.</li>
+ * <li>Every round is best of three bouts ({@link #TO_WIN}): a draw is fought again.</li>
+ * <li>The champion takes the purse and a random weapon of the catalogue ({@link #PRIZES}, steel at a festival).</li>
+ * <li>No limit a day: once a bracket ends, the fee buys another.</li>
+ * </ul>
  */
 public final class Bouts {
 	// ---- tuning ----
@@ -75,6 +90,45 @@ public final class Bouts {
 	static final double TAVERN_RANGE = 24.0;
 	static final int TAVERN_FINAL_SILVER = 3, TAVERN_STANDING = 2, TAVERN_REP = 4;
 	static final int LINES = 2;
+	/** The lists' hours on an ordinary day (day time). */
+	static final long LISTS_FROM = 1000L, LISTS_TO = 11000L;
+	/** The entry fee (emeralds' worth): the seat's lists, a tavern's. */
+	static final int FEE = 2, TAVERN_FEE = 1;
+	/** Bouts a round takes to win (best of three). */
+	static final int TO_WIN = 2;
+	/** A choice of discipline not made this long after it was offered (ticks) lapses. */
+	static final int CHOOSE_TICKS = 1200;
+	/** The champion's weapon is drawn from these. */
+	static final List<com.jaymoskingdoms.Arsenal.Arm> PRIZES = List.of(com.jaymoskingdoms.Arsenal.Arm.LONGSWORD,
+		com.jaymoskingdoms.Arsenal.Arm.CLAYMORE, com.jaymoskingdoms.Arsenal.Arm.BROADSWORD, com.jaymoskingdoms.Arsenal.Arm.SABER,
+		com.jaymoskingdoms.Arsenal.Arm.RAPIER, com.jaymoskingdoms.Arsenal.Arm.WAR_AXE, com.jaymoskingdoms.Arsenal.Arm.FLANGED_MACE,
+		com.jaymoskingdoms.Arsenal.Arm.GLAIVE, com.jaymoskingdoms.Arsenal.Arm.BEC_DE_CORBIN, com.jaymoskingdoms.Arsenal.Arm.BEARDED_AXE,
+		com.jaymoskingdoms.Arsenal.Arm.BROAD_SABRE, com.jaymoskingdoms.Arsenal.Arm.SWORD, com.jaymoskingdoms.Arsenal.Arm.AXE,
+		com.jaymoskingdoms.Arsenal.Arm.SPEAR, com.jaymoskingdoms.Arsenal.Arm.MACE);
+
+	/** The lists' disciplines (Andy's pick a1). The order is the screen's and the packet's. */
+	public enum Discipline {
+		/** A long two-handed blade, nothing in the off hand. */
+		LONGSWORD,
+		/** A one-handed sword and a shield. */
+		SWORD_AND_SHIELD,
+		/** Any weapon, a chest piece on. */
+		ARMOURED;
+
+		public String key() {
+			return name().toLowerCase(java.util.Locale.ROOT);
+		}
+
+		static @Nullable Discipline of(int i) {
+			return i >= 0 && i < values().length ? values()[i] : null;
+		}
+	}
+
+	/** A discipline offered and not yet chosen: by whose bout master, where, and when. */
+	private record Pending(int realm, UUID master, boolean tavern, long at) {
+	}
+
+	private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
 	private static final class Run {
 		final UUID player;
@@ -90,6 +144,14 @@ public final class Bouts {
 		/** The player said they're ready for the next round; when the screen last asked. */
 		boolean ready;
 		long asked = Long.MIN_VALUE / 2;
+		/** The discipline, the fee paid (for the screen), whether it's a festival's; this round's bouts won by each side. */
+		Discipline discipline = Discipline.ARMOURED;
+		Component fee = Component.empty();
+		boolean festival;
+		int mine, theirs;
+		/** This round's fighter's own gear while they wear the discipline's: whose, and what (null: untouched). */
+		@Nullable UUID lent;
+		@Nullable ItemStack keptMain, keptOff, keptChest;
 
 		Run(UUID player, int realm, List<UUID> foes, long nextRound, net.minecraft.core.BlockPos centre, boolean tavern, List<Component> names) {
 			this.centre = centre;
@@ -115,15 +177,22 @@ public final class Bouts {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Bouts::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> RUNS.remove(handler.getPlayer().getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			Run run = RUNS.remove(handler.getPlayer().getUUID());
+			if (run != null) {
+				giveBack(handler.getPlayer().level(), run);
+			}
+			PENDING.remove(handler.getPlayer().getUUID());
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RUNS.clear();
+			PENDING.clear();
 			MASTERS.clear();
 			TAVERN_MASTERS.clear();
 		});
 		BoutNet.register();
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(BoutNet.Ready.TYPE,
-			(payload, context) -> answered(context.player(), payload.ready()));
+			(payload, context) -> answered(context.player(), payload.ready(), payload.choice()));
 	}
 
 	/** Whether {@code player} is in a bracket just now. */
@@ -133,13 +202,10 @@ public final class Bouts {
 
 	// ---- the offer ---------------------------------------------------------------------------------------------------
 
-	private static String key(Faction f, boolean tavern) {
-		return (tavern ? "tavern_bout:" : "bout:") + f.id();
-	}
-
-	/** The realm's bout master today: a student near its seat, kept for the day while they stand. Null if its festival isn't on. */
+	/** The realm's bout master today: a student near its seat, kept for the day while they stand. Null outside the lists' hours (a festival keeps them all day). */
 	static @Nullable PathfinderMob masterOf(ServerLevel level, Faction f) {
-		if (!Festivals.keeping(level, f)) {
+		long time = Math.floorMod(level.getOverworldClockTime(), Duels.DAY_TICKS);
+		if (!Festivals.keeping(level, f) && (time < LISTS_FROM || time >= LISTS_TO)) {
 			return null;
 		}
 		long day = level.getGameTime() / Duels.DAY_TICKS;
@@ -190,7 +256,7 @@ public final class Bouts {
 		return out;
 	}
 
-	/** Whether "Enter the festival bout" shows on {@code who}: today's bout master of a realm keeping its festival. */
+	/** Whether "Enter the school bout" shows on {@code who}: today's bout master of a realm's lists or tavern. */
 	public static boolean canOffer(ServerPlayer player, net.minecraft.world.entity.LivingEntity who) {
 		if (!(who instanceof PathfinderMob mob) || !(mob.level() instanceof ServerLevel level) || Duels.studentOf(mob) == null) {
 			return false;
@@ -199,32 +265,61 @@ public final class Bouts {
 		return f != null && f.type().isRealm() && (masterOf(level, f) == mob || tavernMasterOf(level, f) == mob);
 	}
 
-	/** "Enter the festival bout" ({@link #ANSWER}): the bout master draws the bracket, or says why not. */
+	/**
+	 * "Enter the school bout" ({@link #ANSWER}): the bout master offers the lists' disciplines on the bracket screen, or says
+	 * why not. The bracket is drawn once one is chosen ({@link #draw}).
+	 */
 	public static void offer(ServerPlayer player, net.minecraft.world.entity.LivingEntity who) {
 		if (!canOffer(player, who) || !(who instanceof PathfinderMob master) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
 		Faction f = SchooledGuards.realmOf(level, master);
-		School school = SchooledGuards.schoolOf(level, master);
-		if (f == null || school == null || Reputation.get(player, f.id()) <= Reputation.HOSTILE) {
-			return;
-		}
-		if (RUNS.containsKey(player.getUUID())) {
-			say(level, master, player, "bout.jaymoskingdoms.under_way");
+		if (f == null || !ready(level, player, master, f)) {
 			return;
 		}
 		boolean tavern = masterOf(level, f) != master;
-		net.minecraft.core.BlockPos centre = tavern ? com.jaymoskingdoms.Meals.tavern(level, f) : f.seat();
-		if (centre == null) {
-			return;
+		PENDING.put(player.getUUID(), new Pending(f.id(), master.getUUID(), tavern, level.getGameTime()));
+		say(level, master, player, "bout.jaymoskingdoms.choose");
+		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, BoutNet.Bracket.TYPE)) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new BoutNet.Bracket(Component.literal(f.name()), player.getDisplayName(),
+				List.of(), 0, true, tavern, -1, Money.text(f, Money.worth(tavern ? TAVERN_FEE : FEE)), 0, 0));
+		} else {
+			// (no screen to choose on: the free fight, the plainest)
+			draw(player, Discipline.ARMOURED);
 		}
-		if (Duels.markedToday(level, player, key(f, tavern))) {
-			say(level, master, player, "bout.jaymoskingdoms.tomorrow");
-			return;
+	}
+
+	/** Whether {@code master} will take {@code player}'s name now; if not, they say why. */
+	private static boolean ready(ServerLevel level, ServerPlayer player, PathfinderMob master, Faction f) {
+		if (SchooledGuards.schoolOf(level, master) == null || Reputation.get(player, f.id()) <= Reputation.HOSTILE) {
+			return false;
+		}
+		if (RUNS.containsKey(player.getUUID())) {
+			say(level, master, player, "bout.jaymoskingdoms.under_way");
+			return false;
 		}
 		if (Duels.engaged(player) || Duels.busy(player.getUUID()) || player.getHealth() < player.getMaxHealth() * Duels.START_HEALTH || Downed.isDowned(player)
 			|| master.getHealth() < master.getMaxHealth() * Duels.START_HEALTH) {
 			say(level, master, player, "bout.jaymoskingdoms.not_now");
+			return false;
+		}
+		return true;
+	}
+
+	/** {@code player} chose {@code discipline} on the screen: the fee is paid and the bracket drawn, or the master says why not. */
+	private static void draw(ServerPlayer player, Discipline discipline) {
+		Pending pending = PENDING.remove(player.getUUID());
+		if (pending == null || !(player.level() instanceof ServerLevel level) || level.getGameTime() - pending.at > CHOOSE_TICKS
+			|| !(level.getEntity(pending.master) instanceof PathfinderMob master) || !master.isAlive() || master.distanceToSqr(player) > LEAVE * LEAVE) {
+			return;
+		}
+		Faction f = com.jaymoskingdoms.Factions.get(level.getServer(), pending.realm);
+		if (f == null || f.fallen() || !ready(level, player, master, f)) {
+			return;
+		}
+		boolean tavern = pending.tavern;
+		net.minecraft.core.BlockPos centre = tavern ? com.jaymoskingdoms.Meals.tavern(level, f) : f.seat();
+		if (centre == null) {
 			return;
 		}
 		List<PathfinderMob> pool = students(level, centre, tavern ? TAVERN_RANGE : RANGE);
@@ -236,6 +331,11 @@ public final class Bouts {
 			say(level, master, player, "bout.jaymoskingdoms.too_few");
 			return;
 		}
+		long fee = Money.worth(tavern ? TAVERN_FEE : FEE);
+		if (!Money.charge(player, f, fee)) {
+			say(level, master, player, "bout.jaymoskingdoms.fee");
+			return;
+		}
 		List<UUID> foes = new ArrayList<>();
 		List<Component> names = new ArrayList<>();
 		for (int i = 0; i < ordinary; i++) {
@@ -244,8 +344,10 @@ public final class Bouts {
 		}
 		foes.add(master.getUUID());
 		names.add(master.getDisplayName());
-		Duels.markDay(level, player, key(f, tavern));
 		Run run = new Run(player.getUUID(), f.id(), foes, level.getGameTime() + BREAK_TICKS, centre, tavern, List.copyOf(names));
+		run.discipline = discipline;
+		run.fee = Money.text(f, fee);
+		run.festival = !tavern && Festivals.keeping(level, f);
 		RUNS.put(player.getUUID(), run);
 		say(level, master, player, "bout.jaymoskingdoms.start");
 		Component list = Component.empty();
@@ -253,6 +355,8 @@ public final class Bouts {
 			list = list.copy().append(i == 0 ? Component.empty() : Component.literal(", ")).append(names.get(i));
 		}
 		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.bout.bracket", f.name(), foes.size(), list));
+		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.bout.discipline",
+			Component.translatable("gui.jaymoskingdoms.bout.discipline." + discipline.key()), run.fee));
 		ask(level, player, f, run);
 	}
 
@@ -261,15 +365,24 @@ public final class Bouts {
 		run.asked = level.getGameTime();
 		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, BoutNet.Bracket.TYPE)) {
 			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new BoutNet.Bracket(Component.literal(f.name()), player.getDisplayName(), run.names, run.round,
-				true, run.tavern));
+				true, run.tavern, run.discipline.ordinal(), run.fee, run.mine, run.theirs));
 		} else {
 			// (no screen to say it on: they're as ready as they'll be)
 			run.ready = true;
 		}
 	}
 
-	/** Their answer on the bracket screen. */
-	private static void answered(ServerPlayer player, boolean ready) {
+	/** Their answer on the bracket screen: a discipline chosen ({@code choice}, else -1), ready, or withdrawing. */
+	private static void answered(ServerPlayer player, boolean ready, int choice) {
+		if (PENDING.containsKey(player.getUUID())) {
+			Discipline discipline = Discipline.of(choice);
+			if (ready && discipline != null) {
+				draw(player, discipline);
+			} else {
+				PENDING.remove(player.getUUID());
+			}
+			return;
+		}
 		Run run = RUNS.get(player.getUUID());
 		if (run == null || run.fighting) {
 			return;
@@ -336,11 +449,21 @@ public final class Bouts {
 			run.nextRound = level.getGameTime() + BREAK_TICKS;
 			return;
 		}
+		if (!fits(player, run.discipline)) {
+			// (the lists: you come in the discipline's gear, or the round waits)
+			say(level, foe, player, "bout.jaymoskingdoms.gear." + run.discipline.key());
+			run.ready = false;
+			run.nextRound = level.getGameTime() + BREAK_TICKS;
+			ask(level, player, f, run);
+			return;
+		}
 		final int round = run.round;
 		run.fighting = true;
 		run.ready = false;
+		lend(foe, run);
 		boolean started = Duels.begin(level, player, foe, school, false, outcome -> result(level, player, f, run, round, outcome));
 		if (!started) {
+			giveBack(level, run);
 			run.fighting = false;
 			run.nextRound = level.getGameTime() + BREAK_TICKS;
 			return;
@@ -353,10 +476,31 @@ public final class Bouts {
 	/** A round's duel ended. */
 	private static void result(ServerLevel level, ServerPlayer player, Faction f, Run run, int round, Outcome outcome) {
 		run.fighting = false;
-		if (outcome != Outcome.WON) {
-			out(level, player, run, outcome == Outcome.LOST ? "tidings.jaymoskingdoms.bout.lost" : "tidings.jaymoskingdoms.bout.out");
+		giveBack(level, run);
+		if (outcome == Outcome.OFF) {
+			out(level, player, run, "tidings.jaymoskingdoms.bout.out");
 			return;
 		}
+		// (the lists: every round is best of three; a draw is fought again)
+		if (outcome == Outcome.WON) {
+			run.mine++;
+		} else if (outcome == Outcome.LOST) {
+			run.theirs++;
+		}
+		if (run.theirs >= TO_WIN) {
+			out(level, player, run, "tidings.jaymoskingdoms.bout.lost");
+			return;
+		}
+		if (run.mine < TO_WIN) {
+			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, TEND_TICKS, 1, true, false));
+			run.nextRound = level.getGameTime() + BREAK_TICKS;
+			Post.aside(player.getUUID(), Component.translatable(outcome == Outcome.DRAW ? "tidings.jaymoskingdoms.bout.again"
+				: "tidings.jaymoskingdoms.bout.score", run.mine, run.theirs));
+			ask(level, player, f, run);
+			return;
+		}
+		run.mine = 0;
+		run.theirs = 0;
 		School mine = Duels.schoolFor(player, school(level, run));
 		Money.pay(player, Money.worth(ROUND_SILVER));
 		boolean joined = Schools.joined(player).contains(mine);
@@ -373,21 +517,27 @@ public final class Bouts {
 		}
 		RUNS.remove(run.player);
 		Money.pay(player, Money.worth(run.tavern ? TAVERN_FINAL_SILVER : FINAL_SILVER));
-		if (!run.tavern) {
+		if (run.festival) {
 			give(player, new ItemStack(Items.GOLDEN_APPLE));
+		}
+		// (the lists: the purse and a weapon drawn from the catalogue, steel at a festival)
+		ItemStack prize = prize(level, run.festival);
+		if (!prize.isEmpty()) {
+			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.bout.prize", prize.getHoverName()));
+			give(player, prize);
 		}
 		if (joined) {
 			Schools.addStanding(player, mine, run.tavern ? TAVERN_STANDING : FINAL_STANDING);
 		}
-		Reputation.change(player, f, run.tavern ? TAVERN_REP : FINAL_REP);
-		if (!run.tavern) {
+		Reputation.change(player, f, run.tavern ? TAVERN_REP : run.festival ? FINAL_REP : FINAL_REP / 2);
+		if (run.festival) {
 			// the festival bout won: the realm's sky is lit for its champion
 			com.jaymoskingdoms.Celebrations.hold(level, f, com.jaymoskingdoms.Celebrations.TOURNEY_TICKS);
 		}
 		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, BoutNet.Bracket.TYPE)) {
 			// the bracket, all won
 			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new BoutNet.Bracket(Component.literal(f.name()), player.getDisplayName(), run.names,
-				run.foes.size(), false, run.tavern));
+				run.foes.size(), false, run.tavern, run.discipline.ordinal(), run.fee, 0, 0));
 		}
 		level.sendParticles(ParticleTypes.FIREWORK, player.getX(), player.getY() + 1.5, player.getZ(), 30, 0.6, 0.6, 0.6, 0.15);
 		Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.bout.won", f.name(), Rivals.name(mine)));
@@ -412,10 +562,107 @@ public final class Bouts {
 	/** The bout is over for {@code player}: out of the bracket, with {@code tidings}. */
 	private static void out(ServerLevel level, ServerPlayer player, Run run, String tidings) {
 		RUNS.remove(run.player);
+		giveBack(level, run);
 		Post.aside(player.getUUID(), Component.translatable(tidings));
 		if (level.getEntity(run.foes.get(Math.min(run.round, run.foes.size() - 1))) instanceof PathfinderMob foe && foe.isAlive()) {
 			say(level, foe, player, "bout.jaymoskingdoms.out");
 		}
+	}
+
+	// ---- the lists' gear ----------------------------------------------------------------------------------------------
+
+	/** Whether {@code mob} fights a lists bout in gear lent for it just now (WeaponLeanings leaves its weapon be). */
+	public static boolean lentTo(net.minecraft.world.entity.Entity mob) {
+		if (RUNS.isEmpty()) {
+			return false;
+		}
+		for (Run run : RUNS.values()) {
+			if (mob.getUUID().equals(run.lent)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code player} comes in {@code discipline}'s gear. */
+	static boolean fits(ServerPlayer player, Discipline discipline) {
+		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
+		String kind = com.jaymoskingdoms.PowersCompat.heldKind(player);
+		com.jaymoskingdoms.Arsenal.Arm arm = com.jaymoskingdoms.Arsenal.armOf(main);
+		return switch (discipline) {
+			case LONGSWORD -> off.isEmpty() && (arm == com.jaymoskingdoms.Arsenal.Arm.LONGSWORD || arm == com.jaymoskingdoms.Arsenal.Arm.CLAYMORE
+				|| "GREATSWORD".equals(kind));
+			case SWORD_AND_SHIELD -> ("SWORD".equals(kind) || "RAPIER".equals(kind)) && !com.jaymoskingdoms.Arsenal.twoHanded(main)
+				&& off.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
+			case ARMOURED -> !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
+		};
+	}
+
+	/** {@code foe} wears the discipline's gear for the round; their own is kept on the run till {@link #giveBack}. */
+	private static void lend(PathfinderMob foe, Run run) {
+		giveBack((ServerLevel)foe.level(), run);
+		ItemStack main = ItemStack.EMPTY, off = ItemStack.EMPTY;
+		boolean chest = false;
+		switch (run.discipline) {
+			case LONGSWORD -> main = com.jaymoskingdoms.Arsenal.stack(com.jaymoskingdoms.Arsenal.Arm.LONGSWORD, com.jaymoskingdoms.Arsenal.Metal.IRON);
+			case SWORD_AND_SHIELD -> {
+				main = com.jaymoskingdoms.Arsenal.stack(com.jaymoskingdoms.Arsenal.Arm.SWORD, com.jaymoskingdoms.Arsenal.Metal.IRON);
+				off = new ItemStack(Items.SHIELD);
+			}
+			case ARMOURED -> chest = foe.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
+		}
+		if (main.isEmpty() && !chest) {
+			return;
+		}
+		run.lent = foe.getUUID();
+		if (!main.isEmpty()) {
+			run.keptMain = foe.getMainHandItem().copy();
+			run.keptOff = foe.getOffhandItem().copy();
+			foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, main);
+			foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, off);
+		}
+		if (chest) {
+			run.keptChest = ItemStack.EMPTY;
+			foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+		}
+	}
+
+	/** The round's fighter gets their own gear back (the lent is taken away, never dropped). */
+	private static void giveBack(ServerLevel level, Run run) {
+		if (run.lent == null) {
+			return;
+		}
+		if (level.getServer() != null) {
+			for (ServerLevel l : level.getServer().getAllLevels()) {
+				if (l.getEntity(run.lent) instanceof PathfinderMob foe) {
+					if (run.keptMain != null) {
+						foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, run.keptMain);
+						foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, run.keptOff == null ? ItemStack.EMPTY : run.keptOff);
+					}
+					if (run.keptChest != null) {
+						foe.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, run.keptChest);
+					}
+					break;
+				}
+			}
+		}
+		run.lent = null;
+		run.keptMain = null;
+		run.keptOff = null;
+		run.keptChest = null;
+	}
+
+	/** The champion's weapon: one of {@link #PRIZES}, steel at a festival, iron else (or the best it comes in below). */
+	private static ItemStack prize(ServerLevel level, boolean festival) {
+		List<com.jaymoskingdoms.Arsenal.Arm> arms = new ArrayList<>(PRIZES);
+		java.util.Collections.shuffle(arms, new java.util.Random(level.getRandom().nextLong()));
+		for (com.jaymoskingdoms.Arsenal.Arm arm : arms) {
+			ItemStack stack = com.jaymoskingdoms.Arsenal.stack(arm, festival ? com.jaymoskingdoms.Arsenal.Metal.STEEL : com.jaymoskingdoms.Arsenal.Metal.IRON);
+			if (!stack.isEmpty() && !com.jaymoskingdoms.Arsenal.barred(stack)) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
 	}
 
 	private static void give(ServerPlayer player, ItemStack stack) {
