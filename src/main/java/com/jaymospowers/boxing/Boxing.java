@@ -205,9 +205,17 @@ public final class Boxing {
 			};
 		}
 
-		/** The punch its own string throws at {@code place} (0 to 3, the last the finisher): what a place left on default throws. */
+		/**
+		 * The punch its own string throws at {@code place} (a movement key's, W 0 to S 3, or 4 the finisher): what a place
+		 * left on default throws.
+		 */
 		public Punch own(int place) {
-			return place >= 3 ? clashFinisher(this) : punch(place);
+			if (place >= com.jaymospowers.combat.StringPicks.KEYS) {
+				return clashFinisher(this);
+			}
+			// (a movement key's place throws the style's punch of that key's shape, combat.strings.Steer)
+			Punch shaped = com.jaymospowers.combat.strings.Steer.punch(pool(), place);
+			return shaped != null ? shaped : punch(place);
 		}
 
 		/** The style with this {@link #id}, or null. */
@@ -769,7 +777,11 @@ public final class Boxing {
 		BoxingEvades.Strong strong = gassed ? null : BoxingEvades.takeStrong(boxer, now);
 		// (the punch picked for this place of the style's string, on the menu's Fists page: combat.StringPicks)
 		Punch picked = strong != null ? null : com.jaymospowers.combat.StringPicks.fistPicked(boxer, style, com.jaymospowers.combat.Fighting.blowNumber(boxer), fourth);
-		Punch punch = strong != null ? strong.punch() : picked != null ? picked : fourth ? clashFinisher(style) : style.punch(state.step);
+		// (steered by a movement key and left on default: the punch of that key's shape, combat.strings.Steer)
+		int keyed = strong != null || picked != null || fourth || style == null ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(boxer);
+		Punch steered = keyed < 0 ? null : style.own(keyed);
+		Punch punch = strong != null ? strong.punch() : picked != null ? picked : steered != null ? steered : fourth ? clashFinisher(style)
+			: style.punch(state.step);
 		if (strong == null && !fourth) {
 			state.step++;
 		}

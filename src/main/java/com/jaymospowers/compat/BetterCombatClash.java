@@ -169,6 +169,15 @@ public final class BetterCombatClash {
 	}
 
 	/**
+	 * What {@code place} (a movement key's: W 0, A 1, D 2, S 3, {@code combat.strings.Steer}) of {@code stack}'s string
+	 * throws left on default: one of its own attacks by its place in {@link #attacks}, or a stock swing ({@code index} -1)
+	 * drawn from its first. Null without Better Combat, or for a weapon it doesn't know. Either side.
+	 */
+	public static com.jaymospowers.combat.strings.Steer.@Nullable Shaped steered(ItemStack stack, int place) {
+		return BetterCombatWeapons.LOADED && !stack.isEmpty() ? Bc.steered(stack, place) : null;
+	}
+
+	/**
 	 * Plays Better Combat's {@code animation} (two-handed) on {@code player} as a blow landing in {@code impact} ticks, for
 	 * everyone watching and for the swinger themselves (whose client may leave it out where its own first-person draw
 	 * stands in: {@code client.compat.BetterCombatClashClient}). For our own sets whose weapon Better Combat doesn't know,
@@ -294,6 +303,11 @@ public final class BetterCombatClash {
 			// Combat knows it (com.jaymospowers.combat.DualWield)
 			boolean pair = com.jaymospowers.combat.DualWield.pair(player);
 			boolean off = pair && !blow.fourth() && Math.floorMod(OFF_TURN.merge(player.getUUID(), 1, Integer::sum), 2) == 0;
+			// (steered: A, the left side, is the off hand's; W, D and S the main hand's)
+			int steered = blow.fourth() ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			if (pair && steered >= 0) {
+				off = steered == com.jaymospowers.combat.strings.Steer.A;
+			}
 			if (!pair) {
 				OFF_TURN.remove(player.getUUID());
 			}
@@ -339,10 +353,21 @@ public final class BetterCombatClash {
 				return (double) com.jaymospowers.combat.QuartCuts.share(extra.clip());
 			}
 			int index;
+			int keyed = steered;
+			net.bettercombat.api.WeaponAttributes.Attack stock = null;
 			if (picked != null) {
 				index = picked;
 			} else if (blow.fourth()) {
 				index = finisher;
+			} else if (keyed >= 0) {
+				// (steered by a movement key and left on default: the light blow of that key's shape, combat.strings.Steer)
+				com.jaymospowers.combat.strings.Steer.Shaped shaped = steered(attacks, BetterCombatWeapons.category(held), keyed);
+				if (shaped.index() >= 0) {
+					index = shaped.index();
+				} else {
+					index = 0;
+					stock = com.jaymospowers.combat.RegionSwings.madeFrom(attacks[0], shaped.animation());
+				}
 			} else {
 				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;
 				// (Hellish Quart picks) the drunken sway's own swings come in no order (combat.Manners)
@@ -350,7 +375,7 @@ public final class BetterCombatClash {
 				// (the light blows are every attack but the finisher, wherever it stands)
 				index = attacks.length == 1 || at < finisher ? at : at + 1;
 			}
-			attack = attacks[index];
+			attack = stock != null ? stock : attacks[index];
 			String animation = attack.animation();
 			if (animation == null || animation.isEmpty()) {
 				return null;
@@ -359,9 +384,45 @@ public final class BetterCombatClash {
 			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 			float length = impact / upswing;
 			send(player, animation, attributes.isTwoHanded(), false, length, upswing, impact, BetterCombatWeapons.reach(player, held));
-			// (the Within: the weapon's attack by its place among them, if Andy's settings know this weapon's attacks)
-			com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player, names(attacks), index);
+			// (the Within: the weapon's attack by its place among them, if Andy's settings know this weapon's attacks; a stock
+			// swing it hasn't got is none of them)
+			if (stock == null) {
+				com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player, names(attacks), index);
+			}
 			return attack.damageMultiplier();
+		}
+
+		/**
+		 * What {@code place} (a movement key's, {@code combat.strings.Steer}) of a weapon's string throws left on default:
+		 * one of {@code attacks} (by its place among them, the finisher left out), or a stock swing drawn from the first.
+		 */
+		static com.jaymospowers.combat.strings.Steer.Shaped steered(net.bettercombat.api.WeaponAttributes.Attack[] attacks, @Nullable String category,
+			int place) {
+			int finisher = finisher(attacks);
+			java.util.List<String> light = new java.util.ArrayList<>(attacks.length);
+			int[] at = new int[attacks.length];
+			for (int i = 0; i < attacks.length; i++) {
+				if (i != finisher || attacks.length == 1) {
+					at[light.size()] = i;
+					light.add(attacks[i].animation() == null ? "" : attacks[i].animation());
+				}
+			}
+			com.jaymospowers.combat.strings.Steer.Shaped shaped = com.jaymospowers.combat.strings.Steer.weapon(light, category, place);
+			if (shaped == null) {
+				return new com.jaymospowers.combat.strings.Steer.Shaped(at[0], light.get(0));
+			}
+			return shaped.index() < 0 ? shaped : new com.jaymospowers.combat.strings.Steer.Shaped(at[shaped.index()], shaped.animation());
+		}
+
+		static com.jaymospowers.combat.strings.Steer.@Nullable Shaped steered(ItemStack stack, int place) {
+			net.bettercombat.api.WeaponAttributes attributes;
+			try {
+				attributes = net.bettercombat.logic.WeaponRegistry.getAttributes(stack);
+			} catch (RuntimeException e) {
+				return null;
+			}
+			net.bettercombat.api.WeaponAttributes.Attack[] attacks = attributes == null ? null : attributes.attacks();
+			return attacks == null || attacks.length == 0 ? null : steered(attacks, attributes.category(), place);
 		}
 
 		/** The animation of each of {@code attacks}, in order (a Within move group's fingerprint, {@code MoveData#betterCombat}). */

@@ -1349,7 +1349,9 @@ public final class Fighting {
 			String[] clips = bare ? PLAIN_FISTS : PLAIN_SWORD;
 			int[] peaks = bare ? PLAIN_FIST_PEAKS : PLAIN_SWORD_PEAKS;
 			float[] lengths = bare ? PLAIN_FIST_LENGTHS : PLAIN_SWORD_LENGTHS;
-			int at = blow.fourth() ? clips.length - 1 : Math.floorMod(blowNumber(player) - 1, clips.length - 1);
+			// (steered by a movement key, combat.strings.Steer: the light clip of the key's place)
+			int keyed = blow.fourth() ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			int at = blow.fourth() ? clips.length - 1 : Math.floorMod(keyed >= 0 ? keyed : blowNumber(player) - 1, clips.length - 1);
 			if (!BetterCombatClash.launcher(player, JaymosPowers.MOD_ID + ":" + clips[at], Math.max(1, blow.impact()), peaks[at] / lengths[at],
 				bare ? Launchers.BARE_REACH : -1.0)) {
 				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);

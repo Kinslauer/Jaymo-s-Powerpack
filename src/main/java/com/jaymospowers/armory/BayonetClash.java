@@ -68,7 +68,14 @@ public final class BayonetClash {
 				MOVE.remove(player.getUUID());
 				return Fighting.NOT_OURS;
 			}
-			int move = blow.fourth() ? 3 : Math.floorMod(Fighting.blowNumber(player) - 1, 3);
+			// (steered by a movement key, combat.strings.Steer: W and S thrust, A and D the butt-stroke across)
+			int keyed = blow.fourth() ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			int move = blow.fourth() ? 3 : switch (keyed) {
+				case com.jaymospowers.combat.strings.Steer.W -> 0;
+				case com.jaymospowers.combat.strings.Steer.A, com.jaymospowers.combat.strings.Steer.D -> 1;
+				case com.jaymospowers.combat.strings.Steer.S -> 2;
+				default -> Math.floorMod(Fighting.blowNumber(player) - 1, 3);
+			};
 			MOVE.put(player.getUUID(), move);
 			com.jaymospowers.combat.moves.MoveData.thrown(player, "bayonet_musket", move);
 			String gun = TaczGuns.gunId(held);
