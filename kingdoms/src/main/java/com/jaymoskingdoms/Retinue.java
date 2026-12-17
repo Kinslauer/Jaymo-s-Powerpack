@@ -439,7 +439,8 @@ final class Retinue {
 				shove(level, guard, p, away, r.shove(), 0.2);
 				Speech.say(level, by, Component.translatable(speech(t, "watch" + level.getRandom().nextInt(4)), Purists.name(Heritage.of(p)),
 					Purists.bloodName(f)), Speech.RED, SPEECH_RANGE);
-				level.sendParticles(ParticleTypes.ANGRY_VILLAGER, by.getX(), by.getY() + 2.1, by.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+				// (Andy's pick a3: a heart-down bubble for the one sneered at, not a puff for all)
+				ThoughtBubbles.felt(p, by, true);
 			}
 			default -> {
 			}
@@ -677,7 +678,8 @@ final class Retinue {
 			away = p.position().subtract(king != null ? king.position() : guard.position());
 		}
 		shove(level, guard, p, away, out ? THROW : rules(t).shove(), 0.25);
-		level.sendParticles(ParticleTypes.ANGRY_VILLAGER, guard.getX(), guard.getY() + 2.1, guard.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+		// (Andy's pick a3: a heart-down bubble for the one shoved, not a puff for all)
+		ThoughtBubbles.felt(p, guard, true);
 		if (now - w.threatened >= THREAT_TICKS) {
 			w.threatened = now;
 			String line = out ? "speech.jaymoskingdoms.retinue.out" + level.getRandom().nextInt(4) : speech(t, "watch" + level.getRandom().nextInt(4));

@@ -336,7 +336,8 @@ final class ErrandScenes {
 			Vec3 eye = reader.getEyePosition();
 			switch (mood) {
 				case "anger" -> {
-					level.sendParticles(ParticleTypes.ANGRY_VILLAGER, eye.x, eye.y + 0.3, eye.z, 3, 0.3, 0.2, 0.3, 0.0);
+					// (Andy's pick a3: a heart-down bubble for the one they're cross with, not a puff for all)
+					ThoughtBubbles.felt(player, reader, true);
 					level.playSound(null, reader.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.8F);
 				}
 				case "tears" -> {
@@ -884,7 +885,8 @@ final class ErrandScenes {
 			}),
 			Menus.Choice.of(Component.translatable(k + "own"), p -> {
 				McaCompat.hearts(enemy, p, -10);
-				level.sendParticles(ParticleTypes.ANGRY_VILLAGER, enemy.getX(), enemy.getEyeY() + 0.3, enemy.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
+				// (Andy's pick a3: the heart-down bubble, not a puff for all)
+				ThoughtBubbles.felt(p, enemy, true);
 				Speech.tell(level, enemy, p, Component.translatable(k + "owned." + level.getRandom().nextInt(LINES)), Speech.WHITE);
 			}),
 			Menus.Choice.of(Component.translatable(k + "sorry"), p -> {

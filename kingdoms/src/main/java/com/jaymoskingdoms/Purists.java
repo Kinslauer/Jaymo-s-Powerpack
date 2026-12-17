@@ -358,7 +358,12 @@ public final class Purists {
 			Recollections.remember(by, sp, Recollections.Kind.SHOVED_YOU, Component.empty());
 		}
 		level.playSound(null, whom.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.NEUTRAL, 0.5F, 1.1F);
-		level.sendParticles(ParticleTypes.ANGRY_VILLAGER, by.getX(), by.getY() + by.getBbHeight() + 0.2, by.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+		if (whom instanceof ServerPlayer sp) {
+			// (Andy's pick a3: a heart-down bubble for the one shouldered, not a puff for all)
+			ThoughtBubbles.felt(sp, by, true);
+		} else {
+			level.sendParticles(ParticleTypes.ANGRY_VILLAGER, by.getX(), by.getY() + by.getBbHeight() + 0.2, by.getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+		}
 	}
 
 	/** A villager heads away from {@code from}, head down. */
