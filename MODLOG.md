@@ -16242,3 +16242,8 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Reaches MCA villager-look players too: MCA's body layers are posed through the same ModelFeatureRenderer pass
   (setupAnim, then CrawlPose), as the downed crawl already is.
 - Built; not played.
+
+## 0.35.55 (2026-12-17): /unlockall is for ops only (#3580)
+
+- **/unlockall** and its Settings page buttons are for ops now, and in single player for the world's owner (cheats on or not). The testing switch file (`jaymos-testing.properties`) is gone.
+- Classes: core/TestUnlocks, menu/SettingsCatalog. Built; not played.
