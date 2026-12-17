@@ -50,6 +50,10 @@ public final class WeaponShow {
 	static void inspect(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		Long began = player.getAttached(INSPECTING);
+		if (KatanaForms.isKatana(player.getMainHandItem()) && !KatanaForms.kendo(player) && KatanaForms.sheathed(player)) {
+			// (Iai with the blade home: nothing to look over until it is out)
+			return;
+		}
 		if (!player.isAlive() || player.isSpectator() || CombatStance.fighting(player) || !Longswords.shows(player.getMainHandItem())
 			|| began != null && now >= began && now - began < INSPECT_TICKS + GAP) {
 			return;

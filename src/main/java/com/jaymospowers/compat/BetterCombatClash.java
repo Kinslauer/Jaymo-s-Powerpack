@@ -62,6 +62,50 @@ public final class BetterCombatClash {
 		}
 	}
 
+	/**
+	 * (2026-12-17) A smear of {@code shape} ({@code Bc#smear}) along a swing that isn't Better Combat's (the katana's forms):
+	 * on {@code entity}, its blow landing {@code ticks} from now, {@code range} blocks out.
+	 */
+	public record Smear(int entity, String shape, int ticks, float range) implements CustomPacketPayload {
+		public static final Type<Smear> TYPE = new Type<>(JaymosPowers.id("combo_clash_bc_smear"));
+		public static final StreamCodec<ByteBuf, Smear> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Smear::entity,
+			ByteBufCodecs.STRING_UTF8, Smear::shape, ByteBufCodecs.VAR_INT, Smear::ticks, ByteBufCodecs.FLOAT, Smear::range, Smear::new);
+
+		@Override
+		public Type<Smear> type() {
+			return TYPE;
+		}
+	}
+
+	/** Draws a smear of {@code shape} along {@code player}'s swing for them and everyone watching (with Better Combat). */
+	public static void smear(ServerPlayer player, String shape, int ticks, double range) {
+		if (!BetterCombatWeapons.LOADED) {
+			return;
+		}
+		Smear payload = new Smear(player.getId(), shape, Math.max(1, ticks), (float) range);
+		for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, Smear.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(viewer, payload);
+			}
+		}
+		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Smear.TYPE)) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, payload);
+		}
+	}
+
+	/** Rolls {@code player}'s view as a heavy blow of their own lands, {@code side} as {@link Roll#side}. */
+	public static void roll(ServerPlayer player, float side) {
+		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Roll.TYPE)) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Roll(side));
+		}
+	}
+
+	/** The particles for a {@link Smear} (client). */
+	public static net.bettercombat.network.Packets.@Nullable SwingParticles smearOf(String shape) {
+		net.bettercombat.network.Packets.SwingParticles out = Bc.smear(shape);
+		return out == net.bettercombat.network.Packets.SwingParticles.EMPTY ? null : out;
+	}
+
 	/** Each player's blow under way that rolls the view when it lands: its swing's side ({@link Roll#side}); gone once rolled. */
 	private static final Map<UUID, Float> ROLLS = new HashMap<>();
 	/** The swing each player's blow under way is drawn with, for {@link #ROLLS}. */
@@ -191,6 +235,7 @@ public final class BetterCombatClash {
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Swing.TYPE, Swing.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Roll.TYPE, Roll.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Smear.TYPE, Smear.CODEC);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			SHARE.remove(handler.player.getUUID());
 			ROLLS.remove(handler.player.getUUID());
@@ -557,19 +602,12 @@ public final class BetterCombatClash {
 			// (2026-12-17) a pair's own swings: a thin steel smear on every cut, one for each blade on the X cross and the
 			// double sweep (laid out for the right hand; Better Combat mirrors an off-hand blow's)
 			if (com.jaymospowers.combat.DualWield.ours(animation)) {
-				java.util.List<net.bettercombat.api.fx.ParticlePlacement> smear = switch (animation) {
-					case com.jaymospowers.combat.DualWield.CUT -> java.util.List.of(
-						new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.0F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F));
-					case com.jaymospowers.combat.DualWield.LEVEL -> java.util.List.of(
-						new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.1F, 0.0F, 0.0F, 0.0F, -5.0F));
-					case com.jaymospowers.combat.DualWield.CROSS -> java.util.List.of(
-						new net.bettercombat.api.fx.ParticlePlacement("slash90", -0.15F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F),
-						new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.15F, -0.1F, 0.0F, 0.0F, 45.0F, 60.0F));
-					default -> java.util.List.of(
-						new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -5.0F),
-						new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.25F, 0.0F, 0.0F, 0.0F, -5.0F));
-				};
-				return new net.bettercombat.network.Packets.SwingParticles(smear, STEEL);
+				return smear(switch (animation) {
+					case com.jaymospowers.combat.DualWield.CUT -> "cut";
+					case com.jaymospowers.combat.DualWield.LEVEL -> "level";
+					case com.jaymospowers.combat.DualWield.CROSS -> "cross";
+					default -> "sweep";
+				});
 			}
 			if (!com.jaymospowers.combat.Longswords.ours(animation) || held.isEmpty()) {
 				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
@@ -592,6 +630,30 @@ public final class BetterCombatClash {
 				}
 			}
 			return net.bettercombat.network.Packets.SwingParticles.EMPTY;
+		}
+
+		/**
+		 * A thin steel smear of {@code shape} for a swing no attack lists: cut (the diagonal from over the right shoulder),
+		 * level (across from the right), rising (up from the left hip), cross (two diagonals, the X), sweep (two level).
+		 */
+		static net.bettercombat.network.Packets.SwingParticles smear(String shape) {
+			java.util.List<net.bettercombat.api.fx.ParticlePlacement> smear = switch (shape) {
+				case "cut" -> java.util.List.of(
+					new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.0F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F));
+				case "level" -> java.util.List.of(
+					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.1F, 0.0F, 0.0F, 0.0F, -5.0F));
+				case "rising" -> java.util.List.of(
+					new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.0F, -0.1F, 0.0F, 0.0F, 45.0F, 100.0F));
+				case "cross" -> java.util.List.of(
+					new net.bettercombat.api.fx.ParticlePlacement("slash90", -0.15F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F),
+					new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.15F, -0.1F, 0.0F, 0.0F, 45.0F, 60.0F));
+				case "sweep" -> java.util.List.of(
+					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -5.0F),
+					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.25F, 0.0F, 0.0F, 0.0F, -5.0F));
+				default -> java.util.List.of();
+			};
+			return smear.isEmpty() ? net.bettercombat.network.Packets.SwingParticles.EMPTY
+				: new net.bettercombat.network.Packets.SwingParticles(smear, STEEL);
 		}
 
 		/** A thin steel-grey smear, no glow (Andy's pick), for swings no attack lists. */

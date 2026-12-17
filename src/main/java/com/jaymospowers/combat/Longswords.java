@@ -61,6 +61,6 @@ public final class Longswords {
 
 	/** Whether {@code stack} has a draw and an inspect of its own (combat.WeaponShow). */
 	public static boolean shows(ItemStack stack) {
-		return is(stack) || great(stack);
+		return is(stack) || great(stack) || KatanaForms.isKatana(stack);
 	}
 }
