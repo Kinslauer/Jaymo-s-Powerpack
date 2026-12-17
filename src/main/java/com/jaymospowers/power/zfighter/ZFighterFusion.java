@@ -424,11 +424,8 @@ public final class ZFighterFusion {
 	private static void announce(ServerPlayer leader, ServerPlayer partner) {
 		Component message = Component.translatable("message.jaymospowers.zfighter_fused", leader.getDisplayName(), partner.getDisplayName())
 			.withStyle(ChatFormatting.GOLD);
-		for (ServerPlayer near : leader.level().players()) {
-			if (near.distanceToSqr(leader) < 64.0 * 64.0) {
-				near.sendSystemMessage(message);
-			}
-		}
+		// (with Kingdoms, the flash and the one body are all there is to it)
+		com.jaymospowers.core.InWorld.seen(leader.level(), leader.position(), 64.0, message);
 	}
 
 	/**

@@ -216,9 +216,7 @@ public class Unseeing extends PathfinderMob {
 	/** A line to everyone within earshot, under this one's name. */
 	void say(ServerLevel level, String key, ChatFormatting colour) {
 		Component line = Component.translatable("message.jaymospowers.blindness.service.says", getDisplayName(), Component.translatable(key)).withStyle(colour);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(24.0))) {
-			player.sendSystemMessage(line);
-		}
+		com.jaymospowers.core.InWorld.say(this, Component.translatable(key), 0xAAAAAA, 24.0, line);
 	}
 
 	@Override

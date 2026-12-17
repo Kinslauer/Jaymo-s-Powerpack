@@ -351,9 +351,8 @@ public class DemonLord extends Monster {
 		}
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.8F, 0.6F);
 		MagicFx.ring(level, position().add(0.0, 0.1, 0.0), null, 4.0F, HELLFIRE, 20);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(blockPosition()).inflate(BOSS_SEEN))) {
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.demon_lord.wake", getDisplayName()));
-		}
+		// (with Kingdoms, the waking is seen)
+		com.jaymospowers.core.InWorld.seen(level, position(), BOSS_SEEN, Component.translatable("message.jaymospowers.demon_lord.wake", getDisplayName()));
 	}
 
 	/** In the fight, free: the next move if one is ready. */
@@ -1006,9 +1005,8 @@ public class DemonLord extends Monster {
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 2.0F, 0.6F);
 		level.playSound(null, getX(), getY(), getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 1.5F, 0.5F);
 		MagicFx.blast(level, position().add(0.0, 1.2, 0.0), 3.0F, HELLFIRE, 16);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(blockPosition()).inflate(BOSS_SEEN))) {
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.demon_lord.wings", getDisplayName()));
-		}
+		// (with Kingdoms, the wings are seen)
+		com.jaymospowers.core.InWorld.seen(level, position(), BOSS_SEEN, Component.translatable("message.jaymospowers.demon_lord.wings", getDisplayName()));
 	}
 
 	/** Winged: he keeps {@link #HOVER} over the floor and drifts toward his foe (down to strike when close). */

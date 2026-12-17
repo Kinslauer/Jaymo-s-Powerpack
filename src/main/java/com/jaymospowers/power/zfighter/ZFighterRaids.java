@@ -151,8 +151,8 @@ public final class ZFighterRaids {
 			level.addFreshEntity(bolt);
 		}
 		level.playSound(null, at, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 4.0F, 1.2F);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_raid",
-			tyrant.getDisplayName(), kingdom).withStyle(ChatFormatting.RED), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_raid",
+			tyrant.getDisplayName(), kingdom).withStyle(ChatFormatting.RED));
 		return true;
 	}
 
@@ -209,7 +209,7 @@ public final class ZFighterRaids {
 		}
 		// (0.17.53) a rare pair of bonding earrings
 		ZFighterFusionItems.tyrantDrop(level, tyrant);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_raid_won",
-			tyrant.getDisplayName(), tyrant.kingdom, shared).withStyle(ChatFormatting.GOLD), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_raid_won",
+			tyrant.getDisplayName(), tyrant.kingdom, shared).withStyle(ChatFormatting.GOLD));
 	}
 }

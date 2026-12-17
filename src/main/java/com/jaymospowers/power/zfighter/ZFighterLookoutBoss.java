@@ -192,8 +192,8 @@ public final class ZFighterLookoutBoss {
 		if (!asker.isRemoved()) {
 			ZFighterScenes.arrive(asker, boss, boss.getDisplayName(), ZFighterScenes.Entrance.STANDING);
 		}
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_trial_begin",
-			boss.getDisplayName(), REVIVES).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_trial_begin",
+			boss.getDisplayName(), REVIVES).withStyle(ChatFormatting.LIGHT_PURPLE));
 		// (CW3) one who has heard the Keeper's story gets words with him first
 		if (!asker.isRemoved()) {
 			ZFighterChamberWorn.trialBegins(asker, boss);
@@ -624,16 +624,16 @@ public final class ZFighterLookoutBoss {
 					.withStyle(ChatFormatting.GOLD));
 			}
 		}
-		level.getServer().getPlayerList().broadcastSystemMessage((who == null ? Component.translatable(news, boss.getDisplayName(), topName)
-			: Component.translatable(news, boss.getDisplayName(), who, topName)).withStyle(ChatFormatting.GOLD), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), (who == null ? Component.translatable(news, boss.getDisplayName(), topName)
+			: Component.translatable(news, boss.getDisplayName(), who, topName)).withStyle(ChatFormatting.GOLD));
 	}
 
 	/** Nobody left to fight: back through the door. */
 	private static void withdraw(ServerLevel level, ZFighterRogue boss, BlockPos tower) {
 		Vec3 door = door(tower);
 		level.sendParticles(MagicFx.LIGHT, door.x, door.y + 1.0, door.z, 40, 0.5, 1.0, 0.5, 0.1);
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_trial_withdrew",
-			boss.getDisplayName()).withStyle(ChatFormatting.GRAY), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_trial_withdrew",
+			boss.getDisplayName()).withStyle(ChatFormatting.GRAY));
 		boss.discard();
 		trial = null;
 		ZFighterTrialBeats.clearTiles();

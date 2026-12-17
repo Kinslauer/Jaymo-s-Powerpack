@@ -270,9 +270,7 @@ public final class BlindnessService {
 	private static void say(Service service, Unseeing speaker, String key) {
 		Component line = Component.translatable("message.jaymospowers.blindness.service.says", speaker.getDisplayName(), Component.translatable(key))
 			.withStyle(ChatFormatting.GRAY);
-		for (ServerPlayer player : service.level.getEntitiesOfClass(ServerPlayer.class, new AABB(service.centre).inflate(HEAR))) {
-			player.sendSystemMessage(line);
-		}
+		com.jaymospowers.core.InWorld.say(speaker, Component.translatable(key), 0xAAAAAA, HEAR, line);
 	}
 
 	/** A still one of the Unseeing standing at {@code at}, facing {@code centre}, with {@code look}. */

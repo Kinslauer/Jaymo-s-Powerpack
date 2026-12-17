@@ -1315,11 +1315,9 @@ public final class ZFighterPower implements Power {
 		Component said = Component.translatable("message.jaymospowers.zfighter_shout", player.getDisplayName(),
 			Component.translatable("message.jaymospowers.zfighter_shout." + Math.clamp(form, 1, 3) + "." + random.nextInt(SHOUT_LINES)))
 			.withStyle(ChatFormatting.GOLD);
-		for (ServerPlayer near : level.players()) {
-			if (near.distanceToSqr(player) <= SHOUT_RANGE * SHOUT_RANGE) {
-				near.sendSystemMessage(said);
-			}
-		}
+		// (no chat with Kingdoms: the shout is a bubble over them)
+		com.jaymospowers.core.InWorld.say(player, Component.translatable("message.jaymospowers.zfighter_shout." + Math.clamp(form, 1, 3) + "." + random.nextInt(SHOUT_LINES)),
+			0xFFD966, SHOUT_RANGE, said);
 		com.jaymospowers.combat.SwapString.modeChanged(player);
 	}
 

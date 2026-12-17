@@ -804,8 +804,8 @@ static final String[] TYRANTS = {"garrok", "vexa", "kural", "morrow", "saiza", "
 		t.champion = won;
 		lastBoard = snapshot(t);
 		push(t, lastBoard);
-		t.level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_tournament_champion",
-			won.name(), t.kingdom).withStyle(ChatFormatting.GOLD), false);
+		com.jaymospowers.core.InWorld.news(t.level.getServer(), Component.translatable("message.jaymospowers.zfighter_tournament_champion",
+			won.name(), t.kingdom).withStyle(ChatFormatting.GOLD));
 		t.level.playSound(null, t.center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 4.0F, 1.0F);
 		ServerPlayer winner = won.player() == null ? null : t.level.getServer().getPlayerList().getPlayer(won.player());
 		if (winner != null) {

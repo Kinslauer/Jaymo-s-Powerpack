@@ -407,12 +407,8 @@ public final class TinkererLabs {
 	}
 
 	private static void say(ServerLevel level, Entity him, Component line) {
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(him) <= HEAR * HEAR) {
-				player.sendSystemMessage(Component.translatable("message.jaymospowers.zfighter_scientist_says", him.getDisplayName(), line)
-					.withStyle(ChatFormatting.AQUA));
-			}
-		}
+		com.jaymospowers.core.InWorld.say(him, line, 0x55FFFF, HEAR, Component.translatable("message.jaymospowers.zfighter_scientist_says", him.getDisplayName(), line)
+			.withStyle(ChatFormatting.AQUA));
 	}
 
 	// ---- talk and wares ----------------------------------------------------------------------------------------------

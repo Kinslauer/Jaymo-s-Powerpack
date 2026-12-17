@@ -224,8 +224,8 @@ final class ZFighterBattleRoyale {
 			}
 		}
 		if (r.fighters.isEmpty()) {
-			level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_tournament_off", kingdom)
-				.withStyle(ChatFormatting.GRAY), false);
+			com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_tournament_off", kingdom)
+				.withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		// gifted Z Fighter villagers standing in the ring
@@ -576,8 +576,8 @@ final class ZFighterBattleRoyale {
 		current = null;
 		ServerLevel level = r.level;
 		Component champion = winner == null ? Component.empty() : winner.name;
-		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_royale_champion", champion, r.kingdom)
-			.withStyle(ChatFormatting.GOLD), false);
+		com.jaymospowers.core.InWorld.news(level.getServer(), Component.translatable("message.jaymospowers.zfighter_royale_champion", champion, r.kingdom)
+			.withStyle(ChatFormatting.GOLD));
 		level.playSound(null, r.center, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 4.0F, 1.0F);
 		// the prizes: the winner's, the runner-up's, and a K.O. each
 		for (Fighter f : r.fighters) {
