@@ -774,6 +774,12 @@ public final class Wounds {
 	 * follows in {@link #onDamage}.
 	 */
 	public static float takeHit(LivingEntity victim, DamageSource source, float amount, float vanilla) {
+		// (Andy's Kingdom Come pick m4) a waster's blow bruises: a share of it, never the last of the health
+		if (amount > EPS && com.jaymospowers.combat.Wasters.blow(source)) {
+			float soft = com.jaymospowers.combat.Wasters.soften(victim, amount);
+			vanilla += amount - soft;
+			amount = soft;
+		}
 		if (amount <= EPS || FINISHING.contains(victim) || !(victim.level() instanceof ServerLevel) || !victim.isAlive()
 			|| victim.getHealth() <= 0.0F || Downed.isDowned(victim) || source.is(WOUNDS_DAMAGE)) {
 			return vanilla;
@@ -856,6 +862,16 @@ public final class Wounds {
 		float loss = hit.loss();
 		BodyPart landed = hit.landed();
 		Entity by = source.getEntity();
+		if (com.jaymospowers.combat.Wasters.blow(source)) {
+			// (Andy's Kingdom Come pick m4) a waster's blow: a bruise where it landed and feathers knocked out, never a cut,
+			// a bleed, a break or a lost limb
+			if (!blocked && victim.isAlive()) {
+				WoundMarks.onHit(victim, plan, source, landed, loss);
+				com.jaymospowers.core.HitReactions.onHit(victim, source, landed, loss);
+				com.jaymospowers.combat.Wasters.landed(victim);
+			}
+			return;
+		}
 		// (0.20.61) a zombie cut in half at the waist by a heavy chop crawls on as its upper half
 		if (!blocked && Dismember.zombie(victim) && Dismember.halve(victim, source, loss, landed == BodyPart.BODY)) {
 			return;

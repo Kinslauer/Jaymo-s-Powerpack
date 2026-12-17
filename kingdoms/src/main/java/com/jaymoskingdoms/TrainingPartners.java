@@ -26,6 +26,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
 import org.jspecify.annotations.Nullable;
 
@@ -63,6 +64,8 @@ public final class TrainingPartners {
 	static final float BLOCK_SHARE = 0.1F;
 	/** Nobody is taken under this share of their health. */
 	static final float FLOOR = 0.3F;
+	/** With wasters: their share of a blow's health (Powers' Wasters.SHARE), and the health at which you're beaten. */
+	static final float WASTER_SHARE = 0.5F, BEATEN = 2.0F;
 	/** The first blow waits this long after they agree (ticks): long enough to see them ready. */
 	static final int FIRST_BLOW = 10;
 	/** Each blow is told back (Powers) for this long after it's thrown (ticks). */
@@ -92,6 +95,8 @@ public final class TrainingPartners {
 		boolean redCounted;
 		/** A steered blow has landed since the last finisher: the next finisher closes a steered string. */
 		boolean steered;
+		/** (Andy's Kingdom Come pick m4) fighting with wasters: what the partner held before they took theirs up (null: not). */
+		net.minecraft.world.item.@Nullable ItemStack kept;
 
 		Session(Mob partner, Mode mode) {
 			this.partner = partner;
@@ -386,6 +391,7 @@ public final class TrainingPartners {
 				acts |= mine.mode != Mode.BLOCK ? Hails.Act.TRAIN_BLOCK.hiBit() : 0L;
 			}
 			acts |= mine.mode != Mode.LADDER && LessonLadder.teaches(mob) ? Hails.Act.TRAIN_LADDER.hiBit() : 0L;
+			acts |= mine.kept == null && partner(mob) ? Hails.Act.TRAIN_WASTER.hiBit() : 0L;
 			if (mine.mode == Mode.SPAR) {
 				acts |= mine.intensity < HARD ? Hails.Act.TRAIN_HARDER.hiBit() : 0L;
 				acts |= mine.intensity > LIGHT ? Hails.Act.TRAIN_LIGHTER.hiBit() : 0L;
@@ -396,7 +402,8 @@ public final class TrainingPartners {
 		if (!partner && !teaches || Hails.foe(mob, player) || occupied(player, mob)) {
 			return 0L;
 		}
-		return (partner ? Hails.Act.TRAIN_SPAR.hiBit() | Hails.Act.TRAIN_REPEAT.hiBit() | Hails.Act.TRAIN_BLOCK.hiBit() : 0L)
+		return (partner ? Hails.Act.TRAIN_SPAR.hiBit() | Hails.Act.TRAIN_REPEAT.hiBit() | Hails.Act.TRAIN_BLOCK.hiBit()
+			| Hails.Act.TRAIN_WASTER.hiBit() : 0L)
 			| (teaches ? Hails.Act.TRAIN_LADDER.hiBit() : 0L);
 	}
 
@@ -452,6 +459,7 @@ public final class TrainingPartners {
 			case TRAIN_REPEAT -> into(level, player, s, Mode.REPEAT);
 			case TRAIN_BLOCK -> into(level, player, s, Mode.BLOCK);
 			case TRAIN_LADDER -> into(level, player, s, Mode.LADDER);
+			case TRAIN_WASTER -> wasters(level, player, s);
 			case TRAIN_HARDER -> {
 				if (s.mode == Mode.SPAR && s.intensity < HARD) {
 					s.intensity++;
@@ -592,8 +600,42 @@ public final class TrainingPartners {
 		}
 	}
 
+	/**
+	 * (Andy's Kingdom Come pick m4) "Spar with wasters": the partner hands you one fit for what you hold, if you carry none,
+	 * and takes one up themselves till the session ends.
+	 */
+	private static void wasters(ServerLevel level, ServerPlayer player, Session s) {
+		Mob mob = s.partner;
+		if (s.kept != null) {
+			return;
+		}
+		boolean seasoned = GuardDrills.isVeteran(mob) || com.jaymoskingdoms.forms.Schools.isMaster(mob);
+		ItemStack theirs = com.jaymoskingdoms.forms.Wasters.forHeld(player, seasoned);
+		if (!com.jaymoskingdoms.forms.Wasters.carries(player)) {
+			ItemStack yours = theirs.copy();
+			if (player.getMainHandItem().isEmpty()) {
+				player.setItemInHand(InteractionHand.MAIN_HAND, yours);
+			} else if (!player.getInventory().add(yours)) {
+				player.drop(yours, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 1.0F);
+		}
+		s.kept = mob.getMainHandItem().copy();
+		mob.setItemInHand(InteractionHand.MAIN_HAND, theirs);
+		MobCombat.checkBlow(mob);
+		say(level, mob, player, "waster");
+		if (s.mode != Mode.SPAR) {
+			into(level, player, s, Mode.SPAR);
+		}
+	}
+
 	private static void standDown(ServerPlayer player, Session s) {
 		Mob mob = s.partner;
+		if (s.kept != null) {
+			// (the waster goes back on the rack: their own weapon in hand again)
+			mob.setItemInHand(InteractionHand.MAIN_HAND, s.kept);
+			s.kept = null;
+		}
 		combatMode(player, null);
 		release(mob);
 		unwatch(player, mob);
@@ -726,6 +768,18 @@ public final class TrainingPartners {
 			}
 		} else {
 			amount *= s.mode == Mode.REPEAT || s.mode == Mode.LADDER ? REPEAT_SHARE : SPAR_SHARE[s.intensity];
+		}
+		if (com.jaymoskingdoms.forms.Wasters.blow(source)) {
+			// (Andy's Kingdom Come pick m4) a waster can't take the last of anyone's health (Powers' Wasters): no floor, and the
+			// one beaten down to their last bruised heart has lost
+			if (target.getHealth() - amount * WASTER_SHARE <= BEATEN) {
+				if (target == s.partner) {
+					s.yielded = true;
+				} else {
+					s.spent = true;
+				}
+			}
+			return amount;
 		}
 		float floor = target.getMaxHealth() * FLOOR;
 		if (target.getHealth() - amount > floor) {

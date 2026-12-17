@@ -675,7 +675,8 @@ public final class Duels {
 		if (combo != null) {
 			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.duel.combo", master.getDisplayName(), Component.translatable(combo)));
 		}
-		String kind = PowersCompat.heldKind(player);
+		// (only real weapons count toward the master strike: a waster's win doesn't)
+		String kind = Wasters.is(player.getMainHandItem()) ? "" : PowersCompat.heldKind(player);
 		if (kind.isEmpty()) {
 			return;
 		}

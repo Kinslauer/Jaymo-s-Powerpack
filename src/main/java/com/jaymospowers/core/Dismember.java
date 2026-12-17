@@ -411,7 +411,8 @@ public final class Dismember {
 
 	/** Whether {@code stack} cuts: swords, axes (not pickaxes), and anything with a blade in its name. */
 	public static boolean blade(ItemStack stack) {
-		if (stack.isEmpty()) {
+		// (Andy's Kingdom Come pick m4) a waster is never a blade, even a blunted steel one
+		if (stack.isEmpty() || com.jaymospowers.combat.Wasters.is(stack)) {
 			return false;
 		}
 		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
