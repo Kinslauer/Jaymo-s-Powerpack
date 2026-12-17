@@ -46,10 +46,18 @@ import org.jspecify.annotations.Nullable;
  * brought into his strings (his longer strings' extra blows stay his own).
  */
 public final class StringPicks {
-	/** The places in the string: three blows and the finisher. */
-	public static final int BLOWS = 4;
-	/** The finisher's place (the string's fourth blow). */
-	public static final int FINISHER = BLOWS - 1;
+	/**
+	 * The places of a string (Andy's steering picks, 2026-12-17, {@code combat.strings.Steer}): the four keys W, A, D and
+	 * S ({@link #KEYS}), then the finisher ({@link #FINISHER}). A list saved before these had the finisher fourth: that
+	 * pick is S's now (Andy's d1: "place 4 is S").
+	 */
+	public static final int BLOWS = 5;
+	/** The places the movement keys pick (W, A, D, S: {@code Steer}). */
+	public static final int KEYS = 4;
+	/** The places a string goes through in order when no key is held: W, A and D. */
+	public static final int IN_ORDER = 3;
+	/** The finisher's place: whatever the keys, the string's fourth blow throws it (Andy, 2026-12-17). */
+	public static final int FINISHER = 4;
 	/** A place left as it was: the default string's blow. */
 	public static final int DEFAULT = -1;
 	/** The picks key of a Z Fighter's bare-handed string (picks are his moves' ids). */
@@ -176,7 +184,7 @@ public final class StringPicks {
 	 * ({@link #open}). (Andy, 2026-12-15: no Weapon Forms needed first.)
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
-		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, IN_ORDER - 1);
 		int pick = pickAt(player, kind(stack), place);
 		return pick >= 0 && pick < attacks && open(player, stack, pick) ? pick : null;
 	}
@@ -204,7 +212,7 @@ public final class StringPicks {
 		if (!com.jaymospowers.boxing.Boxing.known(player, style)) {
 			return null;
 		}
-		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, IN_ORDER - 1);
 		int pick = pickAt(player, fistKind(style), place);
 		com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
 		return pick >= 0 && pick < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[pick]) ? punches[pick] : null;
@@ -216,7 +224,7 @@ public final class StringPicks {
 	 * third that his forms add.
 	 */
 	public static @Nullable Integer zPicked(Player player, int blow, boolean finisher, int[] pool) {
-		if (!finisher && (blow < 1 || blow > FINISHER)) {
+		if (!finisher && com.jaymospowers.combat.strings.StringEngine.steeredPlace(player) < 0 && (blow < 1 || blow > IN_ORDER)) {
 			return null;
 		}
 		int pick = pickAt(player, ZFIGHTER, finisher ? FINISHER : blow - 1);
@@ -253,7 +261,7 @@ public final class StringPicks {
 	 * place throw the third place's pick, as weapons' do.
 	 */
 	public static com.jaymospowers.combat.tail.@Nullable TailMove tailPicked(Player player, int blow, boolean finisher) {
-		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, IN_ORDER - 1);
 		com.jaymospowers.combat.tail.TailMove move = com.jaymospowers.combat.tail.TailMove.ofPick(pickAt(player, activeKind(player), place));
 		if (move == null || !move.blow() || !com.jaymospowers.combat.tail.TailMoves.knows(player, move)) {
 			return null;
@@ -272,13 +280,23 @@ public final class StringPicks {
 	 * the third place's.
 	 */
 	public static int pickFor(Player player, int blow, boolean finisher) {
-		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, IN_ORDER - 1);
 		return pickAt(player, activeKind(player), place);
 	}
 
 	private static int pickAt(Player player, String kind, int place) {
 		Integer footing = com.jaymospowers.combat.strings.StringEngine.footingPick(player);
-		return footing != null ? footing : picks(player, kind).get(place);
+		if (footing != null) {
+			return footing;
+		}
+		// (steering, combat.strings.Steer) a light blow thrown by a movement key is that key's place
+		if (place != FINISHER) {
+			int steered = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			if (steered >= 0) {
+				place = steered;
+			}
+		}
+		return picks(player, kind).get(place);
 	}
 
 	private static void set(ServerPlayer player, String kind, int place, int attack) {

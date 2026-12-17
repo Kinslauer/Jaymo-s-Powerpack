@@ -105,12 +105,22 @@ public final class StringEngine {
 	static final double SIDESTEP = 0.45;
 	/** A move's active frames: from this many ticks before it lands until this many after. */
 	static final int ACTIVE_BEFORE = 3, ACTIVE_AFTER = 2;
+	/**
+	 * The finisher's throw: under this share of the striker's power level is "significantly weaker" (the share ki sense reads
+	 * as weaker, {@code ZFighterKiSense}), thrown limp this hard (as a floored heavy's, blocks a tick along, up); anyone else
+	 * is knocked back this hard on their feet.
+	 */
+	static final float WEAKER = 0.6F;
+	static final double LIMP_ALONG = Fighting.HEAVY_ALONG * Fighting.HEAVY_LIMP, LIMP_UP = Fighting.HEAVY_UP, KNOCK_ALONG = 0.55, KNOCK_UP = 0.12;
 
-	/** Client to server: the attack key in combat mode, the next blow: at {@code target} (an entity id, or {@link #NO_TARGET}), Jump held or not. */
-	public record Blow(int target, boolean jump) implements CustomPacketPayload {
+	/**
+	 * Client to server: the attack key in combat mode, the next blow: at {@code target} (an entity id, or {@link #NO_TARGET}),
+	 * Jump held or not, steered by the movement key held as it was clicked ({@link Steer}: W, A, D, S, or {@link Steer#NONE}).
+	 */
+	public record Blow(int target, boolean jump, int steer) implements CustomPacketPayload {
 		public static final Type<Blow> TYPE = new Type<>(JaymosPowers.id("string_blow"));
 		public static final StreamCodec<ByteBuf, Blow> CODEC = StreamCodec.composite(ByteBufCodecs.INT, Blow::target, ByteBufCodecs.BOOL,
-			Blow::jump, Blow::new);
+			Blow::jump, ByteBufCodecs.VAR_INT, Blow::steer, Blow::new);
 
 		@Override
 		public Type<Blow> type() {
@@ -159,14 +169,23 @@ public final class StringEngine {
 		float pace = 1.0F;
 		/** The move under way, as the move data knows it (null: unknown). */
 		MoveData.@Nullable Move move;
-		/** A click waiting for its turn: its target, Jump, and when it was made (game time; -1: none). */
+		/** A click waiting for its turn: its target, Jump, its key ({@link Steer}), and when it was made (game time; -1: none). */
 		int buffered = NO_TARGET;
 		boolean bufferedJump;
+		int bufferedSteer = Steer.NONE;
 		long bufferedAt = -1L;
 		/** A click too early even to wait, with the key still held: it goes as the blow before is done, if still held. */
 		boolean early;
 		int earlyTarget = NO_TARGET;
 		boolean earlyJump;
+		int earlySteer = Steer.NONE;
+		/**
+		 * The key the blow under way (or being started) was steered by ({@link Steer}; {@link Steer#NONE} for none, and for
+		 * the finisher, which goes by no key).
+		 */
+		int steer = Steer.NONE;
+		/** Whether a blow is being started just now (its sets are asking for its picks). */
+		boolean starting;
 		/** Until when (game time) a step between footings holds the next blow back. */
 		long steppedUntil;
 		/** Until when (game time) the string keeps its place after an ability cut into it ({@link #keep}). */
@@ -175,9 +194,8 @@ public final class StringEngine {
 		boolean ability;
 		/** Each footing's next move in the Footings stance (by {@link Footings.Footing#ordinal}). */
 		final int[] footingPlace = new int[Footings.Footing.values().length];
-		/** The pick the Footings stance put in for the blow being started ({@link StringPicks#DEFAULT}: none), and whether it's its footing's last. */
+		/** The pick the Footings stance put in for the blow being started ({@link StringPicks#DEFAULT}: none). */
 		int footingPick = StringPicks.DEFAULT;
-		boolean footingLast;
 
 		/** Nothing under way, waiting or kept: the tick passes it by. */
 		boolean idle() {
@@ -207,7 +225,8 @@ public final class StringEngine {
 		}
 		running = true;
 		PayloadTypeRegistry.serverboundPlay().register(Blow.TYPE, Blow.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Blow.TYPE, (payload, ctx) -> clicked(ctx.player(), payload.target(), payload.jump()));
+		ServerPlayNetworking.registerGlobalReceiver(Blow.TYPE, (payload, ctx) -> clicked(ctx.player(), payload.target(), payload.jump(),
+			Steer.key(payload.steer()) ? payload.steer() : Steer.NONE));
 		// After the fight's early phase (which holds a heavy wound up before this looks at its landing) and before the fight's
 		// own tick, in the default phase: that one ends the blow as it lands (Fighting#tick), so run after it this would read
 		// every blow as cut short (blowStart no longer its start) and none would ever land.
@@ -243,24 +262,27 @@ public final class StringEngine {
 	// ---- the string -------------------------------------------------------------------------------------------------
 
 	/** The attack key in combat mode: the next blow now, or as soon as it may go. */
-	private static void clicked(ServerPlayer player, int target, boolean jump) {
+	private static void clicked(ServerPlayer player, int target, boolean jump, int steer) {
 		if (!on() || !mayStrike(player)) {
 			return;
 		}
 		State state = state(player);
 		long wait = waitFor(player, state);
 		if (wait <= 0L) {
-			start(player, state, target, jump);
+			start(player, state, target, jump, steer);
 			return;
 		}
+		// (Andy's d8: the key held at the click goes with it, even when the blow waits its turn)
 		if (wait <= BUFFER) {
 			state.buffered = target;
 			state.bufferedJump = jump;
+			state.bufferedSteer = steer;
 			state.bufferedAt = player.level().getGameTime();
 		} else {
 			state.early = true;
 			state.earlyTarget = target;
 			state.earlyJump = jump;
+			state.earlySteer = steer;
 		}
 	}
 
@@ -283,7 +305,7 @@ public final class StringEngine {
 		return wait;
 	}
 
-	private static void start(ServerPlayer player, State state, int target, boolean jump) {
+	private static void start(ServerPlayer player, State state, int target, boolean jump, int steer) {
 		state.buffered = NO_TARGET;
 		state.bufferedAt = -1L;
 		state.early = false;
@@ -298,13 +320,15 @@ public final class StringEngine {
 		// (a Z Fighter's mode holds the fourth back for its extra light blows: the place it gives is the one kept)
 		Fighting.starting(player);
 		place = Fighting.comboIndex(place);
-		// (the Footings stance: the move is the next of the footing stood in, if it has any; its last is the finisher)
+		// (Andy, 2026-12-17: the finisher "always plays as the 4th hit, regardless of where you start"; the keys steer the rest)
+		boolean fourth = place == PLACES - 1;
+		state.steer = fourth ? Steer.NONE : steer;
+		state.starting = true;
+		// (the Footings stance: the move is the footing's own for the key held, else the next of the footing stood in)
 		state.footingPick = StringPicks.DEFAULT;
-		state.footingLast = false;
-		if (Footings.uses(player)) {
+		if (Footings.uses(player) && !fourth) {
 			footingPick(player, state);
 		}
-		boolean fourth = state.footingPick != StringPicks.DEFAULT ? state.footingLast : place == PLACES - 1;
 		int variant = Fighting.variant(fourth ? jump ? Fighting.UPPERCUT : Fighting.FOURTH : place);
 		MoveData.Move predicted = predict(player, Fighting.blowNumber(player), fourth);
 		int speed = speed(predicted);
@@ -314,6 +338,8 @@ public final class StringEngine {
 		long started = Fighting.engineBlow(player, variant, impact, recovery);
 		if (started == Long.MIN_VALUE) {
 			state.footingPick = StringPicks.DEFAULT;
+			state.starting = false;
+			state.steer = Steer.NONE;
 			return;
 		}
 		state.index = place;
@@ -338,6 +364,7 @@ public final class StringEngine {
 			}
 		} finally {
 			state.footingPick = StringPicks.DEFAULT;
+			state.starting = false;
 		}
 		MoveData.Thrown thrown = MoveData.current(player);
 		state.move = thrown != null ? thrown.move : predicted;
@@ -351,6 +378,10 @@ public final class StringEngine {
 		}
 		if (state.move != null && state.move.has("sidestep")) {
 			sidestep(player);
+		}
+		// (Andy's s4: W, A and D carry you a short step their way; S doesn't, and you walk on through it)
+		if (ability == null && !Fighting.lunge(player) && !Fighting.launching(player)) {
+			steerStep(player, state.steer);
 		}
 		for (Listener listener : LISTENERS) {
 			listener.started(player, state.move, fourth);
@@ -401,7 +432,7 @@ public final class StringEngine {
 			if (time - state.bufferedAt > BUFFER + 1) {
 				state.bufferedAt = -1L;
 			} else if (waitFor(player, state) <= 0L && mayStrike(player)) {
-				start(player, state, state.buffered, state.bufferedJump);
+				start(player, state, state.buffered, state.bufferedJump, state.bufferedSteer);
 				return;
 			}
 		}
@@ -410,7 +441,7 @@ public final class StringEngine {
 				// let go before its turn: it was only an early click
 				state.early = false;
 			} else if (waitFor(player, state) <= 0L && mayStrike(player)) {
-				start(player, state, state.earlyTarget, state.earlyJump);
+				start(player, state, state.earlyTarget, state.earlyJump, state.earlySteer);
 			}
 		}
 	}
@@ -449,9 +480,10 @@ public final class StringEngine {
 			Fighting.afterHit(player);
 		}
 		state.struck = struck;
-		// (the Footings stance: the blow leaves you in the footing its move ends in)
-		if (Footings.uses(player) && state.move != null) {
-			Footings.set(player, Footings.current(player).after(state.move.footing()));
+		// (the Footings stance: the blow leaves you in the footing its move ends in; S's also switches your lead foot, Andy's d6)
+		if (Footings.uses(player) && (state.move != null || state.steer == Steer.S)) {
+			Footings.Footing after = state.move != null ? Footings.current(player).after(state.move.footing()) : Footings.current(player);
+			Footings.set(player, state.steer == Steer.S ? Footings.Footing.of(!after.leftLead, after.turned) : after);
 		}
 		if (struck > 0 && !Fighting.held(player)) {
 			// (after a blow that met someone the wait goes by the move it turned out to be; a heavy keeps its own)
@@ -514,10 +546,80 @@ public final class StringEngine {
 			target.setDeltaMovement(moving.x * 0.5 + nudge.x, Math.min(target.getDeltaMovement().y, Math.max(moving.y, 0.0)), moving.z * 0.5 + nudge.z);
 			target.syncVelocity = true;
 			Fighting.landedOn(player, target, state.variant, damage);
+			if (state.variant >= Fighting.FOURTH && !heavy) {
+				finisherThrow(player, target);
+			}
 			return true;
 		} finally {
 			Fighting.hitDone();
 		}
+	}
+
+	/**
+	 * The finisher's throw (Andy, 2026-12-17: "it just knocksback or ragdolls anyone significantly weaker"): anyone whose
+	 * power level ({@code ZFighterScouter#powerLevel}) is under {@link #WEAKER} of the striker's goes limp and flies, as a
+	 * heavy that floors throws them; anyone else is knocked back on their feet. Nothing for one thrown just now
+	 * ({@link Fighting#steady}). A held heavy finisher keeps the heavy's own throw.
+	 */
+	private static void finisherThrow(ServerPlayer player, LivingEntity target) {
+		if (!target.isAlive() || Fighting.steady(target)) {
+			return;
+		}
+		Vec3 away = new Vec3(target.getX() - player.getX(), 0.0, target.getZ() - player.getZ());
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
+		com.jaymospowers.core.HitStop.release(target);
+		boolean weaker = weaker(target, player);
+		if (weaker && target instanceof net.minecraft.world.entity.Mob mob
+			&& com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, away.x * LIMP_ALONG, LIMP_UP, away.z * LIMP_ALONG)) {
+			return;
+		}
+		Vec3 moving = target.getDeltaMovement();
+		target.setDeltaMovement(away.x * KNOCK_ALONG, Math.max(moving.y, KNOCK_UP), away.z * KNOCK_ALONG);
+		target.syncVelocity = true;
+		if (weaker && target instanceof ServerPlayer victim) {
+			// (a player's body flies on their own client; without Kitchen they're only knocked back)
+			com.jaymospowers.power.web.KitchenCompat.knockLimp(victim, away.x * LIMP_ALONG, LIMP_UP, away.z * LIMP_ALONG);
+		}
+	}
+
+	/** Whether {@code target} is significantly weaker than {@code by}: under {@link #WEAKER} of its power level, as ki sense reads it. */
+	static boolean weaker(LivingEntity target, LivingEntity by) {
+		int theirs = com.jaymospowers.power.zfighter.ZFighterScouter.powerLevel(target);
+		int mine = Math.max(1, com.jaymospowers.power.zfighter.ZFighterScouter.powerLevel(by));
+		return theirs < mine * WEAKER;
+	}
+
+	// ---- steering ---------------------------------------------------------------------------------------------------
+
+	/**
+	 * The place ({@link Steer}: W 0, A 1, D 2, S 3) {@code player}'s blow is steered to, while it's being started or under
+	 * way; -1 for a blow with no key, the finisher, or none. {@link StringPicks} throws that place's pick.
+	 */
+	public static int steeredPlace(Player player) {
+		if (!(player instanceof ServerPlayer server)) {
+			return -1;
+		}
+		State state = STATES.get(server.getUUID());
+		if (state == null || !Steer.key(state.steer) || !state.starting && state.start == Long.MIN_VALUE) {
+			return -1;
+		}
+		return state.steer;
+	}
+
+	/** W, A and D carry {@code player} a short step their way as the blow starts ({@link Steer#STEP}); S and no key, none. */
+	private static void steerStep(ServerPlayer player, int steer) {
+		float turn = switch (steer) {
+			case Steer.W -> 0.0F;
+			case Steer.A -> -90.0F;
+			case Steer.D -> 90.0F;
+			default -> Float.NaN;
+		};
+		if (Float.isNaN(turn) || !player.onGround()) {
+			return;
+		}
+		Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot() + turn);
+		player.push(way.x * Steer.STEP, 0.0, way.z * Steer.STEP);
+		player.syncVelocity = true;
 	}
 
 	/** How it sounds as it lands: quieter and higher the less it does ({@link Fighting#HIT_VOLUME}), a heavy's thud whole. */
@@ -608,6 +710,12 @@ public final class StringEngine {
 				}
 				String group = MoveData.betterCombat(attacks.subList(0, own));
 				Integer picked = group == null ? null : StringPicks.picked(player, held, blow, fourth, attacks.size());
+				int keyed = fourth ? -1 : steeredPlace(player);
+				if (group != null && picked == null && keyed >= 0) {
+					// (steered and left on default: the swing of the key's shape, Steer; a stock one has no move data)
+					Steer.Shaped shaped = BetterCombatClash.steered(held, keyed);
+					picked = shaped == null || shaped.index() < 0 ? null : shaped.index();
+				}
 				return group != null && picked != null && picked < own ? MoveData.move(group, picked) : null;
 			}
 			String kind = StringPicks.activeKind(player);
@@ -618,6 +726,10 @@ public final class StringEngine {
 			com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.style(player);
 			if (style != null && kind.equals(StringPicks.fistKind(style))) {
 				com.jaymospowers.boxing.Boxing.Punch punch = StringPicks.fistPicked(player, style, blow, fourth);
+				int keyed = fourth ? -1 : steeredPlace(player);
+				if (punch == null && keyed >= 0) {
+					punch = style.own(keyed);
+				}
 				MoveData.Group group = MoveData.group("boxing_" + style.id);
 				return punch == null || group == null ? null : group.move(group.index("Boxing.Punch." + punch.name()));
 			}
@@ -636,10 +748,16 @@ public final class StringEngine {
 		if (moves.isEmpty()) {
 			return;
 		}
+		if (Steer.key(state.steer)) {
+			// (Andy's w3: each footing's four moves are its W, A, D and S; a key with no move there throws the string's own)
+			if (state.steer < moves.size()) {
+				state.footingPick = moves.get(state.steer);
+			}
+			return;
+		}
 		int at = Math.floorMod(state.footingPlace[footing.ordinal()], moves.size());
 		state.footingPlace[footing.ordinal()] = at + 1;
 		state.footingPick = moves.get(at);
-		state.footingLast = at == moves.size() - 1;
 	}
 
 	/**

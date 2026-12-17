@@ -88,6 +88,11 @@ public final class RegionSwings {
 			this.can = can;
 		}
 
+		/** Whether this kind of weapon can make {@code motion}. */
+		public boolean can(Motion motion) {
+			return this.can.contains(motion);
+		}
+
 		/** The family of Better Combat's weapon {@code category}, or null for anything we don't re-pick (bows, fists, wands). */
 		public static @Nullable Family of(@Nullable String category) {
 			if (category == null) {
@@ -251,7 +256,7 @@ public final class RegionSwings {
 	}
 
 	/** The stock animation for a missing motion: one- or two-handed, and a two-handed chopper slams rather than slashes. */
-	static @Nullable String stock(Motion motion, Family family, boolean twoHanded) {
+	public static @Nullable String stock(Motion motion, Family family, boolean twoHanded) {
 		return switch (motion) {
 			case HORIZONTAL -> twoHanded ? "bettercombat:two_handed_slash_horizontal_right" : "bettercombat:one_handed_slash_horizontal_right";
 			case VERTICAL -> !twoHanded ? "bettercombat:one_handed_slam"
@@ -320,6 +325,14 @@ public final class RegionSwings {
 			}
 		}
 		return out.isEmpty() ? attacks : out.toArray(WeaponAttributes.Attack[]::new);
+	}
+
+	/**
+	 * A stock swing {@code animation} drawn from {@code base} (its damage, sound and wind-up), the same object every time:
+	 * what a steered blow throws where the weapon has no such swing of its own ({@code combat.strings.Steer}).
+	 */
+	public static WeaponAttributes.Attack madeFrom(WeaponAttributes.Attack base, String animation) {
+		return made(base, animation, motion(animation));
 	}
 
 	/**

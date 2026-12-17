@@ -47,10 +47,18 @@ public final class SpringBlades {
 				MOVE.remove(player.getUUID());
 				return Fighting.NOT_OURS;
 			}
-			int move = blow.fourth() ? 3 : Math.floorMod(Fighting.blowNumber(player) - 1, 3);
+			boolean right = player.getMainArm() == HumanoidArm.RIGHT;
+			// (steered by a movement key, combat.strings.Steer: W the cross cut, A and D the cut from that side, S the thrust)
+			int keyed = blow.fourth() ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			int move = blow.fourth() ? 3 : switch (keyed) {
+				case com.jaymospowers.combat.strings.Steer.W -> 2;
+				case com.jaymospowers.combat.strings.Steer.A -> right ? 1 : 0;
+				case com.jaymospowers.combat.strings.Steer.D -> right ? 0 : 1;
+				case com.jaymospowers.combat.strings.Steer.S -> 3;
+				default -> Math.floorMod(Fighting.blowNumber(player) - 1, 3);
+			};
 			MOVE.put(player.getUUID(), move);
 			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", 11 + move);
-			boolean right = player.getMainArm() == HumanoidArm.RIGHT;
 			String animation = switch (move) {
 				case 1 -> right ? "bettercombat:one_handed_slash_horizontal_left" : "bettercombat:one_handed_slash_horizontal_right";
 				case 2 -> "bettercombat:one_handed_slash_switch_blade_right";
@@ -74,7 +82,9 @@ public final class SpringBlades {
 			if (move == null) {
 				return damage;
 			}
-			return held ? HIT[move] * HELD_SHARE : HIT[move];
+			// (an S thrust in the string's light places lands as a cut; the run-through is the finisher's)
+			int at = move == 3 && variant < Fighting.FOURTH ? 0 : move;
+			return held ? HIT[at] * HELD_SHARE : HIT[at];
 		}
 
 		@Override
@@ -84,7 +94,7 @@ public final class SpringBlades {
 				return;
 			}
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.6F, 1.5F);
-			if (move == 3) {
+			if (move == 3 && variant >= Fighting.FOURTH) {
 				com.jaymospowers.core.wounds.Bleeding.openStruck(target, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 				Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() > 1.0E-4) {

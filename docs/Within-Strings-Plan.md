@@ -67,7 +67,8 @@ per weapon (and per boxing style, the Z Fighter's hands, each power's set).
   footing you are in, so a string in this stance is a path through the four footings, not a fixed loop.
 - **The string in this stance.** For each footing the player sets a short list of moves (in the editor, step 4 of the
   build plan). The engine throws the next move set for the footing you stand in and moves you to the footing it ends
-  in. A footing's last blow is its finisher (the held heavy, the launcher and the lunge work as in the normal string).
+  in. Since steering (step 7) a footing's four moves are its W, A, D and S, and the string's fourth blow is the finisher
+  as in the normal string (the held heavy, the launcher and the lunge work as there).
 - **Where it lives.** A stance is already a saved set of picks (`StringStances`). A Footings stance is the same record
   with a flag and four lists, one per footing, saved in `StringPicks`'s attachment. Swapping it on the ] wheel works as
   today. The engine keeps the current footing per player and resets it to square, right lead when the string resets.
@@ -90,6 +91,12 @@ per weapon (and per boxing style, the Z Fighter's hands, each power's set).
    end); `AbilityStarts` is the table of how each ability is pressed; `AbilityPlaces` throws one set at a string's place
    or footing (the weapon's own blow when it can't go; a quarter harder on the finisher). The Within shadow uses the
    caller's power through its gifted folk's kit (`core/gifted/GiftKit`).
+7. Steering with the movement keys (Andy 2026-12-17 picks, `combat/strings/Steer`): the key held at the click picks the
+   blow's place (W, A, D, S; none = W, A, D in order), the finisher is a fifth place always thrown as the fourth hit
+   and knocks back, or throws limp anyone well under the striker's power level. Places left on default throw by shape
+   (W an overhead or thrust, A and D the side cuts, mirrored or stock where missing, S a thrust); W, A and D step their
+   way, S walks on at full pace and switches the lead foot. Picks saved before had the finisher fourth: that pick is S's.
+   Called opponents throw keys at random with the finisher every fourth. Sprint attacks come in a later PR.
 
 ## Not checked
 

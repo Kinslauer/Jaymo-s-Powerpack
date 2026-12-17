@@ -303,8 +303,9 @@ public final class WithinEditor {
 
 	/**
 	 * The clip of {@code pick} in the string kept as {@code kind}: a weapon's attack, a tail move's; for a
-	 * place left on default ({@code place} 0 to 3; -1 for none), the weapon's own attack the default string throws there,
-	 * near enough (its first attacks in turn, its last for the finisher). Null where there's no clip to play.
+	 * place left on default ({@code place} a key's, W 0 to S 3, or {@link StringPicks#FINISHER}; -1 for none), what the
+	 * default string throws there: the swing of the key's shape ({@code combat.strings.Steer}), its last attack for the
+	 * finisher. Null where there's no clip to play.
 	 */
 	static @Nullable String animation(ServerPlayer player, String kind, int pick, int place) {
 		TailMove tail = TailMove.ofPick(pick);
@@ -321,6 +322,13 @@ public final class WithinEditor {
 		if (index < 0 || index >= attacks.size()) {
 			if (place < 0 || own <= 0) {
 				return null;
+			}
+			if (place != StringPicks.FINISHER) {
+				// (a key's place left on default throws the swing of its shape, combat.strings.Steer)
+				com.jaymospowers.combat.strings.Steer.Shaped shaped = BetterCombatClash.steered(sample, place);
+				if (shaped != null) {
+					return shaped.animation().isEmpty() ? null : shaped.animation();
+				}
 			}
 			index = place == StringPicks.FINISHER ? own - 1 : place % Math.max(1, own - 1);
 		}

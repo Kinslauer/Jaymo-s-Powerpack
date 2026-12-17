@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Combat mode's hold on the body ({@code FightingClient}), as it always had: stunned, no movement key answers; with bare
- * fists up you walk at {@link #BLOCKING} and can't jump; held to a blow or a dash you walk at {@link #LOCKED} and don't sprint.
+ * fists up you walk at {@link #BLOCKING} and can't jump; held to a blow or a dash you walk at {@link #LOCKED} and don't sprint
+ * (an S blow, steered by the back key, you walk on through at full pace).
  */
 @Mixin(KeyboardInput.class)
 abstract class FightInputMixin extends ClientInput {
@@ -31,7 +32,10 @@ abstract class FightInputMixin extends ClientInput {
 		}
 		boolean blocking = FightingClient.blocking();
 		if (blocking || FightingClient.locked()) {
-			this.moveVector = this.moveVector.scale(blocking ? BLOCKING : LOCKED);
+			// (an S blow is walked on through at full pace: only the sprint is held)
+			if (blocking || !FightingClient.walksOn()) {
+				this.moveVector = this.moveVector.scale(blocking ? BLOCKING : LOCKED);
+			}
 			Input in = this.keyPresses;
 			this.keyPresses = new Input(in.forward(), in.backward(), in.left(), in.right(), !blocking && in.jump(), in.shift(), false);
 		}
