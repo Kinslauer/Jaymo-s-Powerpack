@@ -4870,3 +4870,8 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 
 - Vanilla+'s copy of Powers' combat (`pw.combat`) gets the same fix: a mob's blow at you sends its line with the cue (`IncomingBlows.aimed(..., line)`), a feint turns the cue (`IncomingBlows.turned`), and the mark round the lock is 2 pixels thick, at full strength from the start of the wind-up (gold in the parry window), and round the crosshair when the lock's dot is off the screen.
 - Built; not played.
+
+## 0.9.50 (2026-12-17): Vanilla+: a raised guard stops a blow from the front on any line; plain monsters pick lines at random (#3648)
+
+- Vanilla+'s copy of Powers' combat (`pw.combat.GuardStances`): a raised guard in the high or low stance now stops all of a blow from the front on any line, as the middle one already did (the line only changes the parry window; the long guard still lets more of a cut round it), and plain monsters pick high, middle or low alike; only veterans (armed and armoured or hardy) aim at the line your stance leaves open.
+- Built; not played.
