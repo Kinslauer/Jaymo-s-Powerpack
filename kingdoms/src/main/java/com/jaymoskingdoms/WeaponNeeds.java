@@ -125,11 +125,6 @@ public final class WeaponNeeds {
 				default -> Grade.NONE;
 			};
 		}
-
-		/** {@code weapon_need.jaymoskingdoms.<name>}: the kind's name on the tooltip. */
-		public String key() {
-			return "weapon_need.jaymoskingdoms." + name().toLowerCase(Locale.ROOT);
-		}
 	}
 
 	/** What a weapon is made of, and what it adds to every need it has (Andy's table: better metal asks a little more). */
