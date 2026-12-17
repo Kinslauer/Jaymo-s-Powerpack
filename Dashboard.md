@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 21:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 21:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3579 realm cell blocks under the seat, a jailer, every lock-up moved in (Kingdoms, 2026-12-17)
 - [ ] #3578 standing down - holster or leave combat mode to calm pets and beasts (Powers, Kingdoms, 2026-12-17)
 - [ ] #3577 Within combat at real speed (Powers, Kingdoms, 2026-12-17)
 - [ ] #3576 out cold, your keys twitch your body; nothing moves on its own (Powers, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3497 The Within: opening the weapon rack no longer crashes the game (Powers, 2026-12-16)
 - [ ] #3460 key clash window - rebind or unbind keys that clash (Vanilla+) (Kitchen, 2026-12-16)
 - [ ] #3459 key clash window - Kingdoms says which of its keys work for you (Kingdoms, 2026-12-16)
-- [ ] #3458 key clash window - rebind or unbind when a new move shares a key (Powers, 2026-12-16)
-- …and 1505 older ones.
+- …and 1506 older ones.
 
 ## Health
 
