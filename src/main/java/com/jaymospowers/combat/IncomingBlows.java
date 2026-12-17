@@ -177,5 +177,7 @@ public final class IncomingBlows {
 		Coaching.incoming(target, attacker, heavy, yellow);
 		// (Andy's Kingdom Come pick m1) a guard raised early on its line may set up a master strike
 		MasterStrike.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), line, heavy, yellow);
+		// (Andy's Kingdom Come pick m7) in lessons and the Within, a spark when the perfect-parry window opens
+		ParryCue.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS));
 	}
 }
