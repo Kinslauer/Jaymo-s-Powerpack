@@ -719,6 +719,56 @@ public final class Hails {
 		return until != null && until > mob.level().getGameTime();
 	}
 
+	// ---- standing down (HolsterCalm) -------------------------------------------------------------------------------
+
+	/**
+	 * {@code player} stood down ({@link HolsterCalm}): if {@code mob} is squared up or tense with them, squaring up ends and
+	 * the tension drops a step. True if there was anything to ease.
+	 */
+	static boolean ease(Mob mob, ServerPlayer player) {
+		long now = player.level().getGameTime();
+		Mood m = mood(mob, player, false);
+		if (m == null) {
+			return false;
+		}
+		boolean squared = m.squaredUntil > now;
+		float tension = level(m, mob, now);
+		if (!squared && tension < TENSE) {
+			return false;
+		}
+		m.squaredUntil = 0L;
+		set(m, tension - 1.0F, now);
+		return true;
+	}
+
+	/** (HolsterCalm) Whether {@code mob} is squared up or tense with {@code player} just now ({@link #ease} would ease it). */
+	static boolean tense(Mob mob, ServerPlayer player) {
+		long now = player.level().getGameTime();
+		Mood m = mood(mob, player, false);
+		return m != null && (m.squaredUntil > now || level(m, mob, now) >= TENSE);
+	}
+
+	/** (HolsterCalm) A foe who took {@code player}'s standing down as a parley: they leave them be a while, as a parley that took. */
+	static void parleyTaken(Mob mob, ServerPlayer player) {
+		truce(mob, player, TRUCE_TICKS);
+	}
+
+	/** (HolsterCalm) Calmed: back to their day, a few steps away from {@code player}. */
+	static void settle(Mob mob, ServerPlayer player) {
+		calm(mob);
+		backOff(mob, player);
+	}
+
+	/** (HolsterCalm) Whether {@code player} has the drop on {@code mob}, as a stand-down has it. */
+	static boolean caught(ServerPlayer player, Mob mob) {
+		return Comrades.target(mob) != player && (behind(player, mob) || ThinkFirst.share(mob, player) > 0.0);
+	}
+
+	/** (HolsterCalm) {@code mob} says {@code key} (under {@code hail.jaymoskingdoms.}) to {@code player}. */
+	static void sayTo(ServerLevel level, ServerPlayer player, Mob mob, String key, int color) {
+		say(level, player, mob, key, color);
+	}
+
 	// ---- tension ---------------------------------------------------------------------------------------------------
 
 	private static @Nullable Mood mood(LivingEntity who, ServerPlayer player, boolean make) {

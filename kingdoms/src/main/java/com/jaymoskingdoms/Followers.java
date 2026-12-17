@@ -308,7 +308,19 @@ public final class Followers {
 				}
 			}
 			case FIGHT -> {
-				if (fighting || !(level.getPlayerByUUID(order.by()) instanceof ServerPlayer by) || v.isBaby()) {
+				if (!(level.getPlayerByUUID(order.by()) instanceof ServerPlayer by) || v.isBaby()) {
+					return;
+				}
+				if (PowersCompat.standingDown(by)) {
+					// (Andy's holster picks p4, 2026-12-17) you've stood down: they break off from the people and animals they
+					// were set on and keep at your side, taking up nothing new, till you draw again (a monster on them they still meet)
+					LivingEntity foe = foe(v);
+					if (foe != null && !(foe instanceof Enemy)) {
+						v.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+					}
+					return;
+				}
+				if (fighting) {
 					return;
 				}
 				LivingEntity struck = by.getLastHurtMob();
