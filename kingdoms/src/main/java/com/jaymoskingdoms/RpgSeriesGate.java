@@ -147,6 +147,12 @@ public final class RpgSeriesGate {
 				return spells.isEmpty() ? List.of() : List.of(new SpellContainerSource.SourcedContainer(name, null,
 					new SpellContainer(SpellContainer.ContentType.NONE, "", "", "", 0, spells, 0)));
 			}, Learnables::spells), SpellContainerSource.MAIN_HAND.name());
+			// (Andy's monster pick a6) a spell cast is magic witches feel (MonsterWays)
+			SpellEvents.SPELL_CAST.register(args -> {
+				if (args.caster() != null && args.caster().level() instanceof net.minecraft.server.level.ServerLevel level) {
+					MonsterWays.magic(level, args.caster().position(), args.caster().getUUID());
+				}
+			});
 			SpellEvents.CASTING_ATTEMPT.PRE.register(args -> {
 				Identifier spell = args.spell().unwrapKey().map(key -> key.identifier()).orElse(null);
 				if (spell == null || mayCast(args.caster(), spell)) {

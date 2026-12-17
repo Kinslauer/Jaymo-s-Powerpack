@@ -1,0 +1,24 @@
+# Monsters each sense their own way; gnawers, shadows and trolls stalk you
+- **Zombies** (Andy's monster pick a1: zombies, husks, drowned, zombie villagers, risen players): past 6 blocks they make out only what moves. Standing still loses one that hasn't already got you. Their ears and nose are as before. A husk in a hot land smells blood and a dirty player half as far again. A drowned in the water hears half as far again, and water and walls don't muffle sounds to it (`MonsterWays`, `Senses`, `Hearing`, `Awareness`).
+- **Skeletons** (a2): only loud things reach them: shots, blasts, strikes, a whistle, a kill, anything carrying 20 blocks. Footsteps never do. They see 1.4 times as far down a narrow 60 degree cone, and 0.6 outside it. Someone moving is seen a quarter further, someone keeping still 0.7 as far, so keeping still in shadow lets them pass you by.
+- **Spiders** (a3): a spider feels anyone walking (sneaking or not) on ground or wall that runs unbroken to the block it stands on or the wall it clings to, within 10 blocks. Anyone moving in a web is felt within 16. It goes the way it does for a sound. Its eyes reach only 8 blocks.
+- **Creepers** (a4): one after no one picks up a player's trail (a footstep under a minute old within 12 blocks, a player within 48) and follows it step by fresher step. Close in, it creeps only while you look away, as before (`MonsterWays.TrailGoal`).
+- **Endermen** (a5): they feel a stare from anywhere in sight, whatever the light. A hooded or masked face doesn't anger them (Endborn kin still never do). One that is angered and then loses you teleports to where you looked from. Then it keeps teleporting round you, 10 to 24 blocks off, every 3 to 7 seconds, looking, and sets on you again if it sees you within 24 blocks. After 4 minutes without you, it teleports away and is gone, unless it is kept or holds a block (Andy's note on a5) (`MonsterWays`, `EndermanStareMixin`).
+- **Witches** (a6): magic within 24 blocks draws every witch that's after no one to come and look, seen or not. That means a Kingdoms spell gesture, a Spell Engine spell, a potion drunk or thrown, or a Jaymo's Powers power's magic effect (`MonsterWays.magic`, `Casting`, `RpgSeriesGate`).
+- **Phantoms** (a7): under leaves or a roof they lose you. At night a phantom that's after no one is drawn to circle 18 blocks over the brightest light it finds within 48 blocks (`MonsterWays`, `PhantomAccessor`).
+- **Our own night things** (a8):
+  - Shadows see a living body in the dark however dim it is. They won't path into lamp light: one whose next steps are lit stops at the edge.
+  - Grave-gnawers smell blood twice as far. A body carried in your arms draws every gnawer within 48 blocks to come and look.
+  - Trolls smell a dirty player half as far again but hear half as far.
+  - The Unburied, after no one, walks to where the most bodies lie within 64 blocks.
+- **Piglins** (a9): they already count as people; anyone without gold on raises their suspicion twice as fast (`GuardWatch`).
+- **Stalkers** (s1): grave-gnawers (and their leaders), shadows and trolls join the beasts that stalk you (the `stalkers` tag), at any hour. They take up a stalk when their own search finds you. A troll stalks only someone it has a quarrel with (`StalkWays`, `WolfStalkers`):
+  - Gnawer packs circle in the dark, just past the edge of the light you carry. The first time they would rush, one runs in to test you for a moment and breaks off. The pack comes at the next chance, or at once if you strike the tester.
+  - Shadows keep just past your light and never take a lit spot. They strike only while your light is out, and at once if it goes out with one within 16 blocks.
+  - Trolls shadow you from beside tree trunks and under leaves.
+- **On the eye** (s2): as before, a stalker shows only at Stealth 15 or with Sixth Sense.
+- **Telling by sound** (s3), for every stalker, wolves and big cats too. There is no text:
+  - breathing close by (within 8 blocks) when you can't see it;
+  - a twig snapping as one shifts its cover (within 20 blocks);
+  - with two or more on you, now and then the farthest calls and a moment later the nearest answers.
+- Built; not played. Not checked: how often an enderman's search teleports into a house, how phantoms' own swoops behave once a target is dropped under cover, and whether the gnawers' leader and its pack-keeping goal pull against the stalk.
