@@ -26741,3 +26741,8 @@ Built; not played.
 - **The Reaper** (MCA's model) and its wings are dark crystal: near-black and deep red plates, red edges. Its textured pass is gone.
 - **Grave ghosts** are tinted ice blue and their motes are ice blue.
 - Built (compileJava + compileClientJava); not played.
+
+## 0.22.22 (2026-12-17): Writing in blood is feared and a small crime (#3665)
+
+- Villagers within 16 blocks who see someone writing in blood (Kitchen's `BloodWriting`) take fright and run (`Frights.scare`); in a kingdom's land its guards treat it as the light crime `BLOOD_WRITING` (`Theft.bloodWriting`, hooked in `KitchenCompat.registerBloodWriting`).
+- Built; not played.
