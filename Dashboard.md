@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 03:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 08:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3598 weapons worn on the back reshaped: Witcher-style twin swords, longsword sized, crossbow off the swords (Powers, 2026-12-17)
+- [ ] #3597 ] wheel picks ready, then ] or Wheel pick uses them; middle clears (Powers, Kingdoms, 2026-12-17)
+- [ ] #3596 Trash Slot takes drops again and wears the dark UI, and right-click puts things on (Powers, 2026-12-17)
+- [ ] #3595 Talk fixes: your face not behind their head, no reply loop, fewer "Didn't anyone teach you?" (Kingdoms, 2026-12-17)
 - [ ] #3594 The Devil's Palm (Kingdoms, 2026-12-17)
 - [ ] #3593 Devil's Hole pupfish found again in One Dimension worlds (Kingdoms, 2026-12-17)
 - [ ] #3592 game no longer crashes on start-up from the muddy hearts (Kingdoms, 2026-12-17)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3520 Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (Powers, Kingdoms, 2026-12-16)
 - [ ] #3519 Soulslike materials - Sovereign Souls, moonstone tools, Moonstone Compass, Blood Vial (Powers, Kingdoms, 2026-12-16)
 - [ ] #3518 Powers: power keys, Takedowns window and stances for the skill bar (Powers, 2026-12-16)
-- [ ] #3517 Kingdoms: more skills on the skill bar (Kingdoms, 2026-12-16)
-- [ ] #3516 Powers: Takedowns window (Powers, 2026-12-16)
-- [ ] #3514 Offered swings are learnt again (Powers, Kingdoms, 2026-12-16)
-- [ ] #3513 NPC flails whirl and slam (Powers, Kingdoms, 2026-12-16)
-- …and 1500 older ones.
+- …and 1504 older ones.
 
 ## Health
 
