@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3658 claws rake: their own set, pairs, streaks, draw and inspect (Powers, Kingdoms, 2026-12-17)
+- [ ] #3657 speakeasy hidden ways in (Kingdoms, 2026-12-17)
+- [ ] #3656 happenings shown in the world, not in chat (with Kingdoms) (Powers, 2026-12-17)
+- [ ] #3655 Branching: a kicking style, and Monks know every style (Powers, Kingdoms, 2026-12-17)
 - [ ] #3654 happenings told in the world, not in chat (Kingdoms, 2026-12-17)
 - [ ] #3653 talk stays on its subject (Kingdoms, 2026-12-17)
 - [ ] #3652 assassins seen, not read: a real stabbing and the town's panic (Kingdoms, 2026-12-17)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3596 Trash Slot takes drops again and wears the dark UI, and right-click puts things on (Powers, 2026-12-17)
 - [ ] #3595 Talk fixes: your face not behind their head, no reply loop, fewer "Didn't anyone teach you?" (Kingdoms, 2026-12-17)
 - [ ] #3594 The Devil's Palm (Kingdoms, 2026-12-17)
-- [ ] #3593 Devil's Hole pupfish found again in One Dimension worlds (Kingdoms, 2026-12-17)
-- [ ] #3592 game no longer crashes on start-up from the muddy hearts (Kingdoms, 2026-12-17)
-- [ ] #3591 gaps in a guard - misses, flanks, guard pressure, feints and steered lines open it up (Powers, Kingdoms, 2026-12-17)
-- [ ] #3590 open guard lines - blows over a person's guard get through harder; their lines drawn (Powers, Kingdoms, 2026-12-17)
-- …and 1555 older ones.
+- …and 1559 older ones.
 
 ## Health
 
