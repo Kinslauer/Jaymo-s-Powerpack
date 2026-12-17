@@ -45,6 +45,8 @@ public final class Coaches {
 	/** Master strikes: how often masters and veterans meet your blow with one, and how often they perfectly parry yours. */
 	static final double MASTER_STRIKES = 0.25, VETERAN_STRIKES = 0.15;
 	static final double MASTER_STOPS = 0.3, VETERAN_STOPS = 0.15, TRAINED_STOPS = 0.05;
+	/** A blade bind's push: what each Valor rank adds, and as much again with the coat up. */
+	static final double VALOR_TIP = 0.08;
 
 	private Coaches() {
 	}
@@ -53,6 +55,10 @@ public final class Coaches {
 		PowersCompat.onCoach(Coaches::speak);
 		// (Andy's Kingdom Come pick m1) masters and veterans meet your blows with master strikes, and sometimes perfectly parry yours
 		PowersCompat.masterStrikers(Coaches::masterStrikes, (npc, player) -> npc.getRandom().nextDouble() < masterStops(npc));
+		// (Andy's Kingdom Come pick m3) in a blade bind NPCs push by their skill, and Valor tips anyone's push
+		PowersCompat.bladeBinders(npc -> com.jaymoskingdoms.FightSkill.of(npc) / (double) com.jaymoskingdoms.FightSkill.MASTER,
+			body -> com.jaymoskingdoms.Valor.has(body) ? VALOR_TIP * (com.jaymoskingdoms.Valor.rank(body) + 1)
+				+ (com.jaymoskingdoms.Valor.armed(body) ? VALOR_TIP : 0.0) : 0.0);
 	}
 
 	/** How often {@code npc} meets a player's string blow with a master strike: school masters and the masterful most, veterans some. */

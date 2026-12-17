@@ -9532,4 +9532,22 @@ public final class PowersCompat {
 		}
 		return null;
 	}
+
+	/**
+	 * (Andy's Kingdom Come pick m3) How skilled an NPC is in a blade bind ({@code skill}, 0 to 1) and what tips anyone's push
+	 * ({@code tip}): Powers' {@code BladeBind.SKILL} and {@code TIPS}.
+	 */
+	@SuppressWarnings("unchecked")
+	public static void bladeBinders(java.util.function.ToDoubleFunction<LivingEntity> skill, java.util.function.ToDoubleFunction<LivingEntity> tip) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> bind = Class.forName("com.jaymospowers.combat.BladeBind");
+			((java.util.List<java.util.function.ToDoubleFunction<LivingEntity>>)bind.getField("SKILL").get(null)).add(skill);
+			((java.util.List<java.util.function.ToDoubleFunction<LivingEntity>>)bind.getField("TIPS").get(null)).add(tip);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' BladeBind lists (older Powers?)", e);
+		}
+	}
 }

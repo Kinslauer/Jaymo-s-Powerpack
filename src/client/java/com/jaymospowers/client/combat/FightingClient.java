@@ -127,6 +127,13 @@ public final class FightingClient {
 			}
 		});
 		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clicks) -> {
+			// (Andy's Kingdom Come pick m3) bound blade to blade, a click is a push, nothing else
+			if (BladeBindClient.bound()) {
+				if (clicks > 0) {
+					BladeBindClient.mash();
+				}
+				return true;
+			}
 			// the launcher's ask goes first, so the blow the click starts is the launcher from its first tick
 			if (clicks > 0) {
 				launcherClick(minecraft, player);

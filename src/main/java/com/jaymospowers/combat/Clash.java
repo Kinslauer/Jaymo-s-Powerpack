@@ -90,6 +90,10 @@ public final class Clash {
 		Vec3 mid = attacker.getEyePosition().add(victim.getEyePosition()).scale(0.5).add(0.0, -0.3, 0.0);
 		ClashFx.sparks(level, mid, victim.position().subtract(attacker.position()), ClashFx.CLASH_SPARKS, ClashFx.CLASH_SCALE);
 		BladeSounds.clash(level, mid, 0.8F, 1.0F);
+		// (Andy's Kingdom Come pick m3) two real weapons face to face bind instead of trading
+		if (BladeBind.begin(level, attacker, victim)) {
+			return;
+		}
 		float lead = score(attacker) - score(victim);
 		if (Math.abs(lead) <= DRAW_DIFFERENCE) {
 			FieryCombat.event(attacker, "clash_draw", 6);
