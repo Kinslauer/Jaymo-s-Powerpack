@@ -358,6 +358,10 @@ ship.jaymoskingdoms.land
 ship.jaymoskingdoms.left_helm
 ship.jaymoskingdoms.plans_blank
 ship.jaymoskingdoms.plans_drawn
+stealth_tip.jaymoskingdoms.above
+stealth_tip.jaymoskingdoms.known
+stealth_tip.jaymoskingdoms.light
+stealth_tip.jaymoskingdoms.noise
 talk.jaymoskingdoms.hint
 talk.jaymoskingdoms.hint.pardon
 work.jaymoskingdoms.blast.more

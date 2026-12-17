@@ -250,6 +250,24 @@ METER_ICONS = [
      ".oppppo.",
      "w......w",
      "........"],
+    # 6: above (stealth pick u4): an arrow up, a look raised to you
+    ["...w....",
+     "..www...",
+     ".w.w.w..",
+     "...w....",
+     "...w....",
+     "........",
+     ".oooooo.",
+     "........"],
+    # 7: seen before (stealth pick m4): an eye with a mark over it, a face known
+    ["..y..y..",
+     "...yy...",
+     "..oooo..",
+     ".owwwwo.",
+     "owwmmwwo",
+     ".owwwwo.",
+     "..oooo..",
+     "........"],
 ]
 METER_COLOURS = {
     "o": (0x1a, 0x14, 0x14, 255), "w": (0xe8, 0xe8, 0xe0, 255), "y": (0xf2, 0xd2, 0x7a, 255),
@@ -258,8 +276,8 @@ METER_COLOURS = {
 
 
 def stealth_meter():
-    """stealth_meter (medieval picks, Hearing): an 8x48 sheet of the stealth meter's icons (original art): noise, light,
-    blood, whisper, talk, shout."""
+    """stealth_meter (medieval picks, Hearing): an 8x64 sheet of the stealth meter's icons (original art): noise, light,
+    blood, whisper, talk, shout, above, seen before."""
     img = Image.new("RGBA", (8, 8 * len(METER_ICONS)), (0, 0, 0, 0))
     px = img.load()
     for i, rows in enumerate(METER_ICONS):

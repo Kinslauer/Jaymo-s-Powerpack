@@ -957,6 +957,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		BioFarmhand.register();
 		// guards grow suspicious of a player they half make out or hear, and go to look (lit up in the dark)
 		GuardWatch.register();
+		// (Andy's stealth picks u1, u3, u4) who is noticing you and why you were seen; people show their wariness
+		Noticers.register();
+		Wariness.register();
 		// medieval picks: lamps gutter in abandoned places, and the court wizards' everburning mote lantern
 		GutteringLamps.register();
 		MoteLanterns.register();

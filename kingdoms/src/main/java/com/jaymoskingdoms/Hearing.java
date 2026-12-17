@@ -245,7 +245,8 @@ public final class Hearing {
 			return true;
 		}
 		if (mob instanceof Folk folk) {
-			return Outlaws.is(folk);
+			// (Andy's stealth pick t2) every one of the folk who fights listens, as the outlaws among them always did
+			return Outlaws.is(folk) || folk.combatant();
 		}
 		return (mob instanceof Enemy || mob.getType().builtInRegistryHolder().is(Awareness.AWARE)) && Senses.minded(mob);
 	}
@@ -398,6 +399,10 @@ public final class Hearing {
 		}
 		if (animal) {
 			Footsteps.heard(level, mob, player, at, s.reach, loudness, s.kind);
+		}
+		if (GuardWatch.person(mob)) {
+			// (Andy's stealth pick t2) a person who fights grows suspicious of whoever made it, as a guard does (Footsteps)
+			GuardWatch.heard(mob, player, at, s.reach, loudness);
 		}
 		boolean faint = !s.kind.urgent && loudness < s.reach * EDGE_SHARE;
 		if (Senses.hear(mob, at, s.who, loudness, faint) == Senses.LURED && s.who != null) {
