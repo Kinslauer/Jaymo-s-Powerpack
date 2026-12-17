@@ -50,7 +50,7 @@ public final class WeaponShow {
 	static void inspect(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		Long began = player.getAttached(INSPECTING);
-		if (!player.isAlive() || player.isSpectator() || CombatStance.fighting(player) || !Longswords.is(player.getMainHandItem())
+		if (!player.isAlive() || player.isSpectator() || CombatStance.fighting(player) || !Longswords.shows(player.getMainHandItem())
 			|| began != null && now >= began && now - began < INSPECT_TICKS + GAP) {
 			return;
 		}
