@@ -62,8 +62,13 @@ public final class SkillBar {
 	}
 
 	/** The bar as it shows now (skill ids, in their places). */
-	static List<String> bar() {
+	public static List<String> bar() {
 		return bar;
+	}
+
+	/** What Spell Engine offers right now, before it is arranged (a key on the bar only once it is the player's). */
+	static List<String> offered() {
+		return now;
 	}
 
 	/** What fires the bar's place {@code slot} (counted from 0), as the Skill Bar page shows it, or null for none. */
@@ -127,13 +132,22 @@ public final class SkillBar {
 		return slot < 0 || slot >= keys.size() ? null : keys.get(slot).original;
 	}
 
-	/** Whether the first skill takes the use key when the held item leaves it free. */
+	/** Whether the first skill takes the use key now, when the held item leaves it free (never in combat mode, {@link CombatBar}). */
 	static boolean useKey() {
 		return SpellEngineClient.config.spellHotbarUseKey;
 	}
 
+	/** Whether the player has the first skill on the use key (out of combat mode), as the Skill Bar page shows it. */
+	static boolean useKeyChosen() {
+		return CombatBar.useKeyChosen();
+	}
+
 	static void useKey(boolean on) {
-		SpellEngineClient.config.spellHotbarUseKey = on;
+		CombatBar.chooseUseKey(on, SkillBar::save);
+	}
+
+	/** Spell Engine's settings to its file, as they stand. */
+	private static void save() {
 		try {
 			// (AutoConfig is Cloth Config's: by name, so it is never compiled against)
 			Object holder = Class.forName("me.shedaniel.autoconfig.AutoConfig").getMethod("getConfigHolder", Class.class)
@@ -142,6 +156,12 @@ public final class SkillBar {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Spell Engine's use-key setting couldn't be saved; it holds until the game closes", e);
 		}
+	}
+
+	/** Skill {@code id}'s icon (Spell Engine's), or null. */
+	static @Nullable Identifier icon(String id) {
+		Identifier spell = Identifier.tryParse(id);
+		return spell == null ? null : net.spell_engine.client.util.SpellRender.iconTexture(spell);
 	}
 
 	static List<Component> describe(Row row, LocalPlayer player) {

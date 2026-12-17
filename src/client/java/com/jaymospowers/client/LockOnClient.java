@@ -119,6 +119,14 @@ public final class LockOnClient {
 	static final double CROSSHAIR_SLACK = 0.3;
 	/** One step of the region per this much wheel (a notch is 1; smooth wheels and trackpads send parts of one). */
 	static final double SCROLL_STEP = 1.0;
+	/**
+	 * Andy (2026-12-17): in combat mode the hotbar keeps still and "a notch locks onto the foe nearest your crosshair, and
+	 * more notches step to the next foe (up to the right, down to the left)". How long after a scroll's lock (or its last
+	 * step) more notches step between foes ({@link #stepUntil}); after that the wheel picks the body region, as any lock's does.
+	 */
+	static final long STEP_MS = 700L;
+	/** How far round from the crosshair a scroll's lock looks for a foe (the cosine: the half in front). */
+	static final double FOE_COSINE = 0.0;
 	/** The lock's dot: its half size in pixels (a dot 3 across), white out of combat mode, red in it. */
 	static final int DOT = 1;
 	static final int DOT_COLOR = 0xFFFFFFFF, FIGHT_DOT = 0xFFFF3A2E;
@@ -164,6 +172,8 @@ public final class LockOnClient {
 	/** The region he picked (kept across a swap when the new target has it; the torso when it hasn't). */
 	private static Region region = Region.TORSO;
 	private static double wheel;
+	/** Until when (milliseconds) the wheel steps between foes, not the body's regions ({@link #STEP_MS}). */
+	private static long stepUntil;
 	/** Where the ease left the camera last tick, and ticks the camera is still his own. */
 	private static float easedYaw, easedPitch;
 	private static boolean eased;
@@ -209,6 +219,7 @@ public final class LockOnClient {
 		freeLook = 0;
 		away = 0;
 		wheel = 0.0;
+		stepUntil = 0L;
 	}
 
 	/** Locks onto {@code living} and tells the server (with the region picked). */
@@ -218,6 +229,7 @@ public final class LockOnClient {
 		eased = false;
 		freeLook = 0;
 		away = 0;
+		stepUntil = 0L;
 		lastLocked = locked;
 		ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
 	}
@@ -421,6 +433,11 @@ public final class LockOnClient {
 			return true;
 		}
 		wheel -= steps * SCROLL_STEP;
+		if (System.currentTimeMillis() < stepUntil) {
+			// just locked by the wheel: the next foe along, to the right for a notch up, to the left for one down
+			step(player, current, steps);
+			return true;
+		}
 		if (!com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
 			// (Andy's skill-tree locks) aiming at a part is learned: Aim for the Gaps; until then the aim stays on the torso
 			return true;
@@ -436,6 +453,87 @@ public final class LockOnClient {
 			ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
 		}
 		return true;
+	}
+
+	/**
+	 * From {@code CombatHotbarMixin}, the wheel turned in combat mode with nothing before it taking it (the hotbar keeps
+	 * still there): with no lock, a notch locks onto the foe nearest the crosshair, and notches soon after step to the
+	 * next foe ({@link #STEP_MS}). Sneak + the wheel stays the stance's and the ledge grab's.
+	 */
+	public static void combatScroll(double amount) {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (amount == 0.0 || player == null || minecraft.level == null || minecraft.gui.screen() != null || player.isSpectator()
+			|| minecraft.options.keyShift.isDown() || target(minecraft) != null) {
+			return;
+		}
+		LivingEntity foe = null;
+		double best = FOE_COSINE;
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getViewVector(1.0F);
+		for (Entity entity : minecraft.level.getEntities(player, new AABB(eye, eye).inflate(LockOn.RANGE))) {
+			if (!(entity instanceof LivingEntity living) || !candidate(player, living) || !foe(player, living)) {
+				continue;
+			}
+			double facing = living.getBoundingBox().getCenter().subtract(eye).normalize().dot(look);
+			if (facing > best) {
+				foe = living;
+				best = facing;
+			}
+		}
+		if (foe != null) {
+			region = Region.TORSO;
+			lock(foe);
+			stepUntil = System.currentTimeMillis() + STEP_MS;
+		}
+	}
+
+	/** The lock moves {@code steps} foes along from {@code current}: right for up, left for down; it stops at the last one. */
+	private static void step(LocalPlayer player, LivingEntity current, int steps) {
+		Minecraft minecraft = Minecraft.getInstance();
+		stepUntil = System.currentTimeMillis() + STEP_MS;
+		LivingEntity at = current;
+		for (int n = 0; n < Math.abs(steps); n++) {
+			float from = turnTo(player, at);
+			LivingEntity next = null;
+			float nearest = Float.MAX_VALUE;
+			for (Entity entity : minecraft.level.getEntities(player, new AABB(player.getEyePosition(), player.getEyePosition()).inflate(LockOn.RANGE))) {
+				if (entity == at || !(entity instanceof LivingEntity living) || !candidate(player, living) || !foe(player, living)) {
+					continue;
+				}
+				// how far round it stands past the one held: positive to the right (the way a turn right takes the yaw)
+				float past = (turnTo(player, living) - from) * (steps > 0 ? 1.0F : -1.0F);
+				if (past > 0.0F && past < nearest) {
+					next = living;
+					nearest = past;
+				}
+			}
+			if (next == null) {
+				break;
+			}
+			at = next;
+		}
+		if (at != current) {
+			lock(at);
+			stepUntil = System.currentTimeMillis() + STEP_MS;
+			player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.15F, 1.6F);
+		}
+	}
+
+	/** The yaw turn from where {@code player} faces to {@code living}, in degrees (-180 to 180; positive to the right). */
+	private static float turnTo(LocalPlayer player, LivingEntity living) {
+		Vec3 to = living.getBoundingBox().getCenter().subtract(player.getEyePosition());
+		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+		return Mth.wrapDegrees(yaw - player.getYRot());
+	}
+
+	/** Whether {@code living} is one a fight's lock goes on: a monster, anyone set on a fight just now, a spar's partner. */
+	private static boolean foe(LocalPlayer player, LivingEntity living) {
+		if (living.getId() == com.jaymospowers.combat.CombatStance.sparPartner(player)) {
+			return true;
+		}
+		return !PARLEY.contains(living.getId()) && (!social.test(living)
+			|| living.getId() != guardDown && living instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
 	}
 
 	/** Every tick: lets go of a target that is gone, too far or unseen; otherwise turns the camera toward it. */
