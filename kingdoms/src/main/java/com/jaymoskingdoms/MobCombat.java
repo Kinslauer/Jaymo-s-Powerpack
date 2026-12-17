@@ -386,6 +386,10 @@ public final class MobCombat {
 		if (gap(mob, target) > reach * START_REACH_SHARE || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
+		// (Andy, 2026-12-17) an archer up close swipes with the bow once or twice, then draws its sidearm (CloseBows)
+		if (!offHand && CloseBows.drawsInstead(level, mob, target, now)) {
+			return;
+		}
 		start(level, mob, target, moves, move, !repeating && red(mob, moves, weapon, move), swing, now, offHand);
 		// (ml-crit) a heavy weapon's blow may be timed to fall from a jump
 		Blows.plan(mob, target, swing.hitAt, now);
@@ -556,6 +560,11 @@ public final class MobCombat {
 		if (gap(mob, target) > BASE_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
+		// (Andy, 2026-12-17: "an archer should switch to a secondary weapon if fighting close like this, only one or two bow
+		// swipes for distance") a bow in hand swipes once or twice, then the sidearm comes out and this blow waits for it
+		if (CloseBows.drawsInstead(level, mob, target, now)) {
+			return;
+		}
 		boolean red = !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
 		int length = swingTicks(mob);
 		if (red && !small(target)) {
@@ -706,6 +715,10 @@ public final class MobCombat {
 		}
 		try {
 			boolean landed = mob.doHurtTarget(level, target);
+			// (a bow swipe shoves its foe back, for room to shoot: CloseBows)
+			if (landed && !offHand) {
+				CloseBows.landed(level, mob, target);
+			}
 			// (Andy's pick m4) a boxer's punch landing is seen by everyone watching, toward its style
 			if (landed && !offHand && StreetBoxers.boxing(mob)) {
 				StreetBoxers.landed(level, mob, target);
@@ -1300,8 +1313,13 @@ public final class MobCombat {
 		mob.addTag(WEAPON_SWING_TAG);
 		try {
 			for (LivingEntity victim : hits) {
-				if (mob.doHurtTarget(level, victim) && sprint) {
+				boolean landed = mob.doHurtTarget(level, victim);
+				if (landed && sprint) {
 					PowersCompat.sprintLanded(mob, victim);
+				}
+				// (a bow swipe shoves its foe back, for room to shoot: CloseBows)
+				if (landed && !offHand) {
+					CloseBows.landed(level, mob, victim);
 				}
 				if (mows) {
 					ScytheMowing.draw(mob, victim, facing, side, whirl);

@@ -159,12 +159,21 @@ public final class BareGuard {
 			DOWN_UNTIL.put(player.getUUID(), player.level().getGameTime() + Guard.BREAK_STAGGER);
 			RAISED.remove(player.getUUID());
 			Guard.breakBare(player);
+			// (the cue on the crosshair shows it got past)
+			IncomingBlows.met(player, attacker, IncomingBlows.PAST);
 			return false;
 		}
 		Fighting.clashFeel("BLOCK", attacker, player, Fighting.LIGHT_STOP);
 		FieryCombat.feedback(player, "blunt_soft", damage);
+		// (Andy, 2026-12-17: "there should feedback on blocked or parried hits") a block on the forearms is heard as a
+		// solid thud, not only the soft knock it had, and the cue on the crosshair and the trainer's word say it was blocked,
+		// as a weapon's block does (IncomingBlows.blocked)
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS,
-			0.6F, 1.2F);
+			0.8F, 1.1F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS,
+			0.5F, 0.6F + player.getRandom().nextFloat() * 0.1F);
+		IncomingBlows.met(player, attacker, IncomingBlows.BLOCKED);
+		Learning.guarded(player, attacker);
 		return true;
 	}
 }

@@ -265,6 +265,9 @@ public final class WeaponSense {
 	 * shooter's bow back in hand (from what its hands hold, so after a reload too); an MCA villager's hands are MCA's again.
 	 */
 	private static void release(ServerLevel level, Mob mob, @Nullable State s, boolean over) {
+		// (a close fight with no foe targeted, a spar's: the blade CloseBows drew stays out till it's over, then CloseBows puts
+		// the bow back)
+		boolean close = CloseBows.engaged(mob);
 		if (s != null) {
 			if (s.out || s.corner != 0) {
 				Lean.lean(mob, 0);
@@ -273,12 +276,34 @@ public final class WeaponSense {
 			s.corner = 0;
 			s.rushed = false;
 			s.arm = Arm.MELEE;
+			if (!close) {
+				s.held = null;
+			}
+		}
+		if (!close && over) {
+			putBack(level, mob);
+		} else if (!close) {
+			sheatheSidearm(level, mob);
+		}
+	}
+
+	/**
+	 * The fight is over: a folk shooter's bow back from its off hand, anyone's sidearm back to the belt and the slung bow or
+	 * gun to hand, an MCA villager's hand MCA's own again. Also for {@link CloseBows}, once a close fight with no foe is over.
+	 */
+	static void putBack(ServerLevel level, Mob mob) {
+		State s = STATES.get(mob);
+		if (s != null) {
 			s.held = null;
 		}
-		if (over && !(mob instanceof Villager) && !(mob instanceof Pillager) && mob.isAlive() && !Downed.isDowned(mob) && !swapping(mob)
+		if (!(mob instanceof Villager) && !(mob instanceof Pillager) && mob.isAlive() && !Downed.isDowned(mob) && !swapping(mob)
 			&& Rearm.isMelee(mob.getMainHandItem()) && drawn(mob.getOffhandItem()) && MobAmmo.has(mob, MobAmmo.Kind.ARROWS)) {
 			exchange(level, mob, OFF, level.getGameTime());
 		}
+		sheatheSidearm(level, mob);
+	}
+
+	private static void sheatheSidearm(ServerLevel level, Mob mob) {
 		// (anyone's sidearm goes back to the belt, the bow or gun slung there back to hand; an MCA archer's bow is the pack's
 		// own, so the sidearm goes back to the empty belt and MCA arms the hand again)
 		if (mob.isAlive() && !swapping(mob)) {
@@ -446,6 +471,33 @@ public final class WeaponSense {
 		if (want != MAIN && want != NONE) {
 			exchange(level, mob, want, now);
 		}
+	}
+
+	/**
+	 * ({@link CloseBows}) {@code mob}, bow in hand up close, draws its blade now: the best it carries ({@link #bestBlade}), else
+	 * one given it there and then if it was never given a sidearm and isn't a player's recruit ({@link Sidearms#issue}). True
+	 * if the blow should wait for it (drawn, or the hands still changing); false if it has nothing to draw.
+	 */
+	static boolean drawBlade(ServerLevel level, Mob mob, long now) {
+		if (swapping(mob)) {
+			return true;
+		}
+		int blade = bestBlade(mob);
+		if (blade == NONE && Sidearms.belt(mob).isEmpty() && !mob.entityTags().contains(Sidearms.GIVEN_TAG) && !mob.hasAttached(Ranks.RANK)) {
+			ItemStack issued = Sidearms.issue(mob);
+			if (!issued.isEmpty()) {
+				Sidearms.setBelt(mob, issued);
+				mob.addTag(Sidearms.GIVEN_TAG);
+				blade = BELT;
+			}
+		}
+		if (blade == NONE) {
+			return false;
+		}
+		// (a state for it, so an MCA villager's hand keeps the pack's blade through MCA's re-arming, keeps)
+		State s = STATES.computeIfAbsent(mob, m -> new State());
+		s.rushed = true;
+		return exchange(level, mob, blade, now);
 	}
 
 	/** Out of a rush: the foe is beyond {@link #RUSHED} and after someone else (a player is always taken to be after it). */

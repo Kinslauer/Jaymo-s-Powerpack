@@ -165,7 +165,10 @@ public final class GuardKeyClient {
 		// (Andy, 2026-12-14: "defense needs to be more responsive") F held through a swing or a flinch raises the guard the
 		// moment it's free, with no parry window (combat.GuardKey); it used to wait for F to be let go and pressed again
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
-		boolean held = (down() && (!FightingClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
+		// (Andy, 2026-12-17: "I am unable to defend against any attack") bare fists in combat mode count too: without them the
+		// key was never held for BareGuard (FightingClient sends Fighting.Block off this), so raised fists stopped nothing
+		boolean held = (down() && (!FightingClient.active() || GuardKey.guards(player) || com.jaymospowers.combat.BareGuard.can(player)
+			|| com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player))
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
