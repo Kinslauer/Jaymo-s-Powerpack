@@ -21,7 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A raised guard on a line of its own stops all of a blow on that line and the weapon's own share of one on the line it leaves open ({@link GuardStances#blocked}); a shield stops piercing arrows too; the incoming-blow cue is told how it went. */
+/** A raised guard stops all of a blow from the front on any line ({@link GuardStances#blocked}); a shield stops piercing arrows too; the incoming-blow cue is told how it went. */
 @Mixin(LivingEntity.class)
 abstract class GuardStanceBlockMixin {
 	@Shadow
