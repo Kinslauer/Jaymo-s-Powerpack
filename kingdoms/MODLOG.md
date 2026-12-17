@@ -26304,3 +26304,17 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **At night** (dusk to dawn), at every Palm, every chunk within 48 blocks of the pool spawns its monsters twice: whatever already spawns in that desert at night, about twice as many, under the usual caps. `mixin/fifth/DevilsPalmSpawnMixin`.
 - **The attuned** (anyone who sees mana) see the Devil's Hole pupfish give off a faint glow, wherever the fish are (`client/PupfishGlow`). Alex's Mobs draws the fish with its own renderer, which takes no render layers, so the glow is faint motes of light off the fish, not a shell like mana's. A mana spirit says one line about the place the first time its keeper comes within 24 blocks of the pool, and not again until they've gone 96 blocks away (lines for all five spirits). The glow uses the magic effects' mote in mana's blue.
 - Built; not played. Nothing here has been run in game yet.
+
+## 0.21.71 (2026-12-17): Spells, horse orders and dog whistles picked from the ] wheel wait for ] (#3597)
+
+- With Jaymo's Powers, a spell cast on the ] wheel's Magic ring, a horse order or Ride on, or a dog trick picked from the ] wheel is readied, not made: the overlay says what's readied, and the next tap of ] or press of Powers' Wheel pick key makes it. The horse wheel's Horses and Handbook pages still open at once; the horse wheel opened by its own key still orders at once. Whispers still send at once.
+- Classes: WheelRepeatShare.arm, MagicScreen.send, HorseWheelScreen.choose, DogWheelScreen.
+- Built; not played.
+
+## 0.21.72 (2026-12-17): Talk fixes: your face not behind their head, no reply loop, fewer "Didn't anyone teach you?" (#3595)
+
+- **Talk camera**: the shot over their shoulder on your face (while you pick an answer, and for your own lines) swings out far enough that their head, hair or hat isn't between the camera and your face (`DialogueCinematic.HEAD_CLEAR`, `OUT_MOST`), and a shot where anyone's body blocks the face is dropped for the next fallback (`DialogueCinematic.blocked`). Andy's clip: Jim's face hidden behind Helge's hair.
+- **Replies**: the Reply spoke ("Is that so?") is no longer offered on their own answer to your last reply, so "Oh, it's nothing much. I just like having someone to tell" can't loop (`Replies.NONE`, also through a dialect's `rustic_talk.*:talk_reply.` key; talk wheel and hail Reply ring). A line that speaks of you ("The gods still see you") gets "What do you mean?" and its own answers by temper (`Replies.ABOUT_YOU`). The catch-all and the about-you answers each have three wordings, never the same twice running to one person (`talk_reply.jaymoskingdoms.<topic>.<tone>.<n>`, `Replies.WAYS`).
+- **"Didn't anyone teach you?"**: a villager remarks on a skill-tree lock only when it's something they could see you fumble (not giving orders, the Command lock), never while you're in a talk or a greeting, never someone talking, shaking hands, fighting or wary of you; at most once every 10 minutes and 30% of the time (`TreeLocks.seen`, `REMARK_EVERY`, `REMARK_CHANCE`). It used to join a wary stranger's answer to your held-out hand.
+- **Formation keys**: go there and charge start with no key (were F8 and F9, which are clip keys), and come off F8/F9 once on existing installs (`QuickOrderKeys.unbindClipKeysOnce`, marker `config/jaymoskingdoms-formation-keys-v1`).
+- Built; not played.

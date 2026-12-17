@@ -226,19 +226,24 @@ public final class PowerWheel extends Screen {
 	}
 
 	private void choose(final int index) {
-		this.onClose();
 		if (index < 0 || index >= this.slots.size()) {
+			this.onClose();
 			return;
 		}
 		final Slot slot = this.slots.get(index);
 		if (slot.whyNot() != null) {
+			this.onClose();
 			NanoInput.label(slot.whyNot());
 			return;
 		}
-		slot.use().run();
-		// (Andy, 2026-12-10) a tap of ] does this again while the ] wheel's last pick is Nanites
+		// (Andy, 2026-12-10) a tap of ] does this again while the ] wheel's last pick is Nanites; (Andy, 2026-12-17) opened
+		// from the ] wheel, it's only readied, for the next press of ] or the Wheel pick key (asked while this is still open)
 		final String name = slot.name();
-		com.jaymospowers.client.WheelRepeat.remember("nanites", () -> repeat(name));
+		final boolean readied = com.jaymospowers.client.WheelRepeat.arm("nanites", Component.literal(name), () -> repeat(name), this.opener != null);
+		this.onClose();
+		if (!readied) {
+			slot.use().run();
+		}
 	}
 
 	/** A pick named {@code name}, made again by a tap of ]: as it is now (it may not work right now, and says why). */

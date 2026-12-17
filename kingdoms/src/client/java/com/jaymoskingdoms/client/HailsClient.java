@@ -300,7 +300,10 @@ public final class HailsClient {
 	/** A captor's words have their own answers, even when the captive can't speak. */
 	private static boolean replyable(LivingEntity who) {
 		// (a question waiting on your answer has its own answers there, AskHails)
-		return !captor(who) && !(who instanceof Player) && !AnimalHails.animal(who) && !AskHails.answerable(who) && SpeechBubbles.toYou(who.getId()) != null;
+		Component line = SpeechBubbles.toYou(who.getId());
+		// (Andy 2026-12-17) not their answer to your last reply: there's nothing new in it to answer
+		return !captor(who) && !(who instanceof Player) && !AnimalHails.animal(who) && !AskHails.answerable(who) && line != null
+			&& !com.jaymoskingdoms.Replies.NONE.equals(TalkFirst.lineTopic(line));
 	}
 
 	/** (Dege, 2026-12-13) {@code who} said something you only saw as dots, lately: you can beg their pardon. */

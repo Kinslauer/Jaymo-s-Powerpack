@@ -148,8 +148,18 @@ final class HorseWheelScreen extends Screen {
 			onClose();
 			return;
 		}
-		// (Andy, 2026-12-10) a tap of ] makes this pick again while the ] wheel's last pick is the horse
-		com.jaymoskingdoms.client.WheelRepeatShare.remember("horse", () -> again(slice));
+		// (Andy, 2026-12-10) a tap of ] makes this pick again while the ] wheel's last pick is the horse; (Andy, 2026-12-17)
+		// opened from the ] wheel, an order or Ride on is only readied, for the next press of ] or its Wheel pick key (the
+		// roster and handbook still open: they're pages, not actions)
+		if (slice != Slice.HORSES && slice != Slice.HANDBOOK) {
+			if (com.jaymoskingdoms.client.WheelRepeatShare.arm("horse", Component.translatable("wheel.jaymoskingdoms.horse." + slice.key),
+				() -> again(slice), this.key == null)) {
+				onClose();
+				return;
+			}
+		} else {
+			com.jaymoskingdoms.client.WheelRepeatShare.remember("horse", () -> again(slice));
+		}
 		switch (slice) {
 			case RIDE_ON -> {
 				EquestrianClient.toggleCruise();

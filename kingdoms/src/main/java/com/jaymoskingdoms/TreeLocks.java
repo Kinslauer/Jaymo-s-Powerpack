@@ -39,11 +39,14 @@ public final class TreeLocks {
 	// ---- tuning ----
 	/** How often the same player is told again (ticks), so a held key doesn't spam the action bar. */
 	static final int TELL_EVERY = 40;
-	/** How far a villager sees you fumble, and how long before anyone remarks again (ticks). */
+	/**
+	 * How far a villager sees you fumble, and how long before anyone remarks again (ticks). (Andy 2026-12-17: "too often will
+	 * villagers say 'didn't someone teach you?'") Ten minutes, not ninety seconds.
+	 */
 	static final double REMARK_RANGE = 8.0;
-	static final int REMARK_EVERY = 20 * 90;
+	static final int REMARK_EVERY = 20 * 60 * 10;
 	/** The chance a villager who sees it says something. */
-	static final float REMARK_CHANCE = 0.5F;
+	static final float REMARK_CHANCE = 0.3F;
 	/** Remark lines (talk.jaymoskingdoms.tree_lock.remark.N). */
 	static final int REMARK_LINES = 8;
 	/**
@@ -262,7 +265,7 @@ public final class TreeLocks {
 		if (player instanceof ServerPlayer sp) {
 			sp.sendOverlayMessage(line);
 			sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.5F, 0.7F);
-			remark(sp);
+			remark(sp, lock);
 		} else if (player.level().isClientSide()) {
 			player.sendOverlayMessage(line);
 			player.playSound(SoundEvents.VILLAGER_NO, 0.5F, 0.7F);
@@ -296,7 +299,12 @@ public final class TreeLocks {
 	 * (Andy: "they comment that they had to learn, so canonically everyone has to do these things") a villager or townsman
 	 * near who can see you says so, in words anyone follows: they had to learn it too.
 	 */
-	private static void remark(ServerPlayer player) {
+	private static void remark(ServerPlayer player, Lock lock) {
+		if (!seen(lock) || Conversations.busy(player) || Handshakes.awaited(player)) {
+			// (Andy 2026-12-17) nothing anyone could see, or you're in a talk or a greeting: a remark would land in it as their
+			// answer ("Didn't anyone teach you?" said to a held-out hand)
+			return;
+		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = REMARKED.get(player.getUUID());
@@ -306,7 +314,10 @@ public final class TreeLocks {
 		LivingEntity best = null;
 		double bestD = REMARK_RANGE * REMARK_RANGE;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(REMARK_RANGE),
-			e -> (e instanceof Villager || e instanceof Folk) && e.isAlive() && !e.isSleeping() && !e.isBaby())) {
+			e -> (e instanceof Villager || e instanceof Folk) && e.isAlive() && !e.isSleeping() && !e.isBaby()
+				&& !(e instanceof net.minecraft.world.entity.Mob m && (m.isAggressive() || Conversations.busy(m) || Handshakes.engaged(m)))
+				// (one who wants nothing to do with you doesn't stop to tell you everyone learns)
+				&& !(e instanceof Villager v && Introductions.wary(player, v)))) {
 			double d = e.distanceToSqr(player);
 			if (d < bestD && e.hasLineOfSight(player)) {
 				best = e;
@@ -319,6 +330,14 @@ public final class TreeLocks {
 		REMARKED.put(player.getUUID(), now);
 		Speech.sayPlainly(level, best, player,
 			Component.translatable("talk.jaymoskingdoms.tree_lock.remark." + level.getRandom().nextInt(REMARK_LINES)), Speech.WHITE);
+	}
+
+	/**
+	 * Whether anyone near could see {@code lock} fumbled: a slide, a swing or work at a bench, yes; an order to your own
+	 * people (a key press that does nothing at all when it's not learned), no.
+	 */
+	static boolean seen(Lock lock) {
+		return lock != Lock.ORDERS;
 	}
 
 	/** Whether {@code perk} is one {@code player} can't see in the tree at all (the Night page, before they're turned). */

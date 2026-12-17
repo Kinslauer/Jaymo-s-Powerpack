@@ -149,6 +149,45 @@ public final class DarkPanels {
 		}
 	}
 
+	/**
+	 * Trash Slot's frames ({@code minecraft:trashslot/...}, made to join the inventory's left, right, top or bottom edge) and
+	 * its empty-slot trash can, GUI sprites read into the atlas ({@code mixin.DarkPanelsSpriteMixin}). Andy (2026-12-17): it
+	 * "looks outside of the UI theme". While the inventory is painted dark its frame takes the same swap of greys as the
+	 * inventory, so it joins the edge as part of the window, and the trash can, drawn near-black for a light slot, takes
+	 * the grey of vanilla's empty armour slot outlines so it shows on the dark slot. Its red "can't take it back" can is
+	 * left as it is. Nothing of Trash Slot's is copied or shipped: its own pictures are recoloured as they load.
+	 */
+	public static void repaintSprite(Identifier sprite, NativeImage image) {
+		if (!dark() || !"minecraft".equals(sprite.getNamespace())) {
+			return;
+		}
+		String path = sprite.getPath();
+		boolean frame = path.startsWith("trashslot/slot_");
+		if (!frame && !path.equals("container/slot/trashslot")) {
+			return;
+		}
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				int pixel = image.getPixel(x, y);
+				if (pixel >>> 24 == 0) {
+					continue;
+				}
+				if (frame) {
+					int to = pixel >>> 24 == 0xFF ? swap(SWAPS, pixel) : 0;
+					if (to != 0) {
+						image.setPixel(x, y, to);
+					}
+				} else {
+					// (the can's ink, its alpha kept, in the empty armour slots' outline grey)
+					image.setPixel(x, y, pixel & 0xFF000000 | TRASH_INK);
+				}
+			}
+		}
+	}
+
+	/** Vanilla's empty-slot outline grey (its helmet, chestplate, leggings and boots outlines). */
+	private static final int TRASH_INK = 0x555555;
+
 	/** What {@code pixel} becomes under {@code swaps}, or 0 when it isn't one of their greys. */
 	private static int swap(int[][] swaps, int pixel) {
 		for (int[] swap : swaps) {

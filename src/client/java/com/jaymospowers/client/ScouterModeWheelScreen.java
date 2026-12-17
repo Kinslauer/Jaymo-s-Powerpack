@@ -81,11 +81,24 @@ final class ScouterModeWheelScreen extends Screen {
 		}
 		LocalPlayer player = minecraft.player;
 		int pick = selected;
+		// (Andy, 2026-12-17: "When selecting anything from the ] wheel, it should tell you what is selected, then your next
+		// press of ] or control activates it") readied, not switched: the next press of ] or the Wheel pick key switches to it,
+		// and the one after back to Standard
+		boolean readied = player != null && pick >= 0 && pick < MODES.length && WheelRepeat.arm("scouter",
+			Component.translatable("screen.jaymospowers.scouter_mode." + KEYS[pick]), () -> flip(MODES[pick]), true);
 		onClose();
-		if (player != null && pick >= 0 && pick < MODES.length) {
+		if (!readied && player != null && pick >= 0 && pick < MODES.length) {
 			ZFighterScouterModesClient.setMode(player, MODES[pick]);
 		}
 		return true;
+	}
+
+	/** A readied mode made by ] or the Wheel pick key: on, or back to Standard if it's on already. */
+	private static void flip(int mode) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null) {
+			ZFighterScouterModesClient.setMode(player, mode == ZFighterScouterModesClient.mode() ? ZFighterForensics.OFF : mode);
+		}
 	}
 
 	@Override

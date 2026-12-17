@@ -64,15 +64,19 @@ final class DogWheelScreen extends Screen {
 		if (!this.chosen) {
 			this.chosen = true;
 			if (this.selected >= 0 && this.dog != null) {
-				ClientPlayNetworking.send(new DogTricks.Call(this.selected));
-				// (Andy, 2026-12-10) a tap of ] whistles this again while the ] wheel's last pick is the dog
+				// (Andy, 2026-12-10) a tap of ] whistles this again while the ] wheel's last pick is the dog; (Andy, 2026-12-17)
+				// opened from the ] wheel (its only way in), the whistle is only readied, for the next press of ] or its Wheel pick key
 				int trick = this.selected;
-				com.jaymoskingdoms.client.WheelRepeatShare.remember("dog", () -> {
-					LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-					if (player != null && DogTricksClient.nearest(player) != null) {
-						ClientPlayNetworking.send(new DogTricks.Call(trick));
-					}
-				});
+				boolean readied = com.jaymoskingdoms.client.WheelRepeatShare.arm("dog",
+					Component.translatable("dog.jaymoskingdoms.trick." + DogTricks.Trick.values()[trick].key()), () -> {
+						LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+						if (player != null && DogTricksClient.nearest(player) != null) {
+							ClientPlayNetworking.send(new DogTricks.Call(trick));
+						}
+					}, true);
+				if (!readied) {
+					ClientPlayNetworking.send(new DogTricks.Call(trick));
+				}
 			}
 			onClose();
 		}

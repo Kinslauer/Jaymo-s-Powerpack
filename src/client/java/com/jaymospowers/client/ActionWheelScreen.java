@@ -210,9 +210,18 @@ public final class ActionWheelScreen extends Screen {
 
 	/**
 	 * (Andy: "it should remember what you selected last, then a quick tap would activate it") The last slot picked, which a
-	 * tap of ] uses; Sit until anything else is picked. Kept in {@code config/jaymospowers/action_wheel.txt}.
+	 * tap of ] or a press of the Wheel pick key uses; {@link #NONE} until anything is picked, or once it's cleared. Kept in
+	 * {@code config/jaymospowers/action_wheel.txt}; -1 until read.
+	 *
+	 * <p>(Andy, 2026-12-17: "When selecting anything from the ] wheel, it should tell you what is selected, then your next
+	 * press of ] or control activates it... letting go in the center of the ] wheel or clicking it, should unbind any action
+	 * from your ] and control, so it goes back to sprint until you rebind") A pick readies its slot here and says so; it's
+	 * only used on the next tap of ] or press of the Wheel pick key. With {@link #NONE}, ] does nothing on a tap and the Wheel
+	 * pick key sprints ({@link MeditateClient}).
 	 */
 	private static int last = -1;
+	/** {@link #last}: nothing on ] or the Wheel pick key. Written to the file as {@code none}. */
+	private static final int NONE = -3;
 	/**
 	 * The ring the wheel last closed on (Andy, 2026-12-11: ] "should go back to the radial menu you were just in"): the first
 	 * ring, a slice's ring or the Powers ring; it opens there next. Kept in {@code action_wheel_tab.txt}.
@@ -243,6 +252,8 @@ public final class ActionWheelScreen extends Screen {
 	/** ] let go: from then on a click picks. */
 	private boolean released;
 	private boolean done;
+	/** The pointer is in the wheel's middle (as last drawn): letting go of ] or clicking there clears ] ({@link #clear}). */
+	private boolean centre;
 	/** The pointer's angle as drawn (radians): it slides onto the slot pointed at (a magnetic pointer). */
 	private double pointer = Double.NaN;
 	/** Each slice's light on the first ring (0 to 1), eased toward lit while pointed at. */
@@ -868,7 +879,16 @@ public final class ActionWheelScreen extends Screen {
 		} else if (view != MAIN && selected >= 0) {
 			pick(selected);
 		} else if (picked < 0) {
+			clearIfCentre();
 			onClose();
+		}
+	}
+
+	/** Let go or clicked with nothing pointed at: in the middle, ] and the Wheel pick key are cleared ({@link #clear}). */
+	private void clearIfCentre() {
+		if (centre && !done && minecraft.player != null) {
+			done = true;
+			clear(minecraft.player);
 		}
 	}
 
@@ -911,6 +931,9 @@ public final class ActionWheelScreen extends Screen {
 			enter(selected);
 		} else if (view != MAIN && selected >= 0) {
 			pick(selected);
+		} else if (centre && picked < 0) {
+			clearIfCentre();
+			onClose();
 		}
 		return true;
 	}
@@ -1016,39 +1039,96 @@ public final class ActionWheelScreen extends Screen {
 		if (keySlot(slot)) {
 			// (Andy, 2026-12-08: "ready it for a key") the Use readied move key works as this key from now on
 			ReadyMove.ready(slot - KEY_BASE);
-			// (Andy, 2026-12-16) the Wheel pick key works it now, holds and Sneak too ({@link MeditateClient}): say so
-			told(player, slot);
-			// (Andy, 2026-12-10: a tap "should always get you the last action") a tap of ] uses this move too
-			if (slot != last()) {
-				last = slot;
-				save();
-			}
+			// (Andy, 2026-12-16) the Wheel pick key works it now, holds and Sneak too ({@link MeditateClient}), and a tap of ]
+			// uses it ({@link #tap}): say so
+			ready(player, slot);
 			setLastMenu(-1);
 			return;
 		}
-		// (the execution camera's switch isn't a tap's repeat: a tap of ] flipping it back would only confuse; nor is a
-		// meditation pick, which a tap while sat does its own way, below)
-		if (slot != last() && slot != EXEC_VIEW && !meditationSlot(slot)) {
-			last = slot;
-			save();
+		if (meditationSlot(slot)) {
+			// (sat in meditation, ] is the Meditation ring's: its picks go at once, and a tap only changes how you sit)
+			use(player, slot);
+			return;
 		}
-		// a menu: ] opens it again next time, till a right click in it steps back out
-		setLastMenu(MENUS.contains(slot) ? slot : -1);
-		use(player, slot);
-		if (slot != EXEC_VIEW && !meditationSlot(slot)) {
-			told(player, slot);
+		if (MENUS.contains(slot)) {
+			// a menu opens at once (] opens it again next time, till a right click in it steps back out); what's picked in it
+			// waits for ] or the Wheel pick key, where it can ({@link WheelRepeat#arm})
+			ready(player, slot);
+			setLastMenu(slot);
+			use(player, slot);
+			return;
+		}
+		setLastMenu(-1);
+		ready(player, slot);
+		if (slot == PULL_OUT) {
+			// (Andy, 2026-12-08: "pick it, then hold or tap use") Pull out already waits for use, so it readies at once
+			use(player, slot);
 		}
 	}
 
 	/**
-	 * (Andy, 2026-12-16: "Yes, one line") Where a pick went: the Wheel pick key works it from now on ("Left Control: Sit").
-	 * Unbound, it says so and where to bind it.
+	 * (Andy, 2026-12-17) Slot {@code slot} picked: it goes on ] and the Wheel pick key, and the overlay says so; it's used on
+	 * their next press ({@link #tap}, {@link MeditateClient}), not now.
 	 */
-	private void told(LocalPlayer player, int slot) {
+	private void ready(LocalPlayer player, int slot) {
+		if (slot != last()) {
+			last = slot;
+			save();
+		}
+		told(player, slotName(player, slot));
+	}
+
+	/**
+	 * (Andy, 2026-12-17) A pick made inside a menu the ] wheel opened, readied by {@link WheelRepeat#arm}: the menu's slot is
+	 * the last pick, so ] and the Wheel pick key make the pick ({@code name}) on their next press.
+	 */
+	static void readyInner(String id, Component name) {
+		int slot = java.util.Arrays.asList(IDS).indexOf(id);
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (slot < 0 || player == null) {
+			return;
+		}
+		if (slot != last()) {
+			last = slot;
+			save();
+		}
+		told(player, name);
+	}
+
+	/**
+	 * (Andy, 2026-12-17: "letting go in the center of the ] wheel or clicking it, should unbind any action from your ] and
+	 * control, so it goes back to sprint until you rebind") Nothing on ] or the Wheel pick key, nor on the Use readied move
+	 * key, till something is picked again.
+	 */
+	private void clear(LocalPlayer player) {
+		boolean had = last() != NONE || ReadyMove.readied() >= 0;
+		last = NONE;
+		save();
+		ReadyMove.ready(-1);
+		WheelRepeat.forget();
+		setLastMenu(-1);
+		player.level().playLocalSound(player.getX(), player.getEyeY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS,
+			0.25F, 0.6F, false);
+		KeyMapping pick = MeditateClient.pickKey();
+		player.sendOverlayMessage(Component.translatable(had ? "message.jaymospowers.wheel_pick.cleared" : "message.jaymospowers.wheel_pick.empty",
+			pick.getTranslatedKeyMessage()));
+	}
+
+	/** Whether nothing is on ] and the Wheel pick key ({@link #clear}, or nothing picked yet): the Wheel pick key then sprints. */
+	static boolean empty() {
+		return last() == NONE;
+	}
+
+	/**
+	 * (Andy, 2026-12-16: "Yes, one line") Where a pick went: ] and the Wheel pick key work it from now on ("Wave readied:
+	 * press ] or Left Control"). Unbound, it says so and where to bind it.
+	 */
+	private static void told(LocalPlayer player, Component name) {
 		KeyMapping pick = MeditateClient.pickKey();
 		player.sendOverlayMessage(pick.isUnbound()
-			? Component.translatable("message.jaymospowers.wheel_pick.unbound", slotName(player, slot))
-			: Component.translatable("message.jaymospowers.wheel_pick.on", pick.getTranslatedKeyMessage(), slotName(player, slot)));
+			? Component.translatable("message.jaymospowers.wheel_pick.unbound", name, MeditateClient.sitKey().getTranslatedKeyMessage())
+			: Component.translatable("message.jaymospowers.wheel_pick.on", name, MeditateClient.sitKey().getTranslatedKeyMessage(),
+				pick.getTranslatedKeyMessage()));
 	}
 
 	@Override
@@ -1098,12 +1178,13 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	/**
-	 * A tap of ]: whatever was picked last on the wheel (Sit at first), on the ground or in the air; with an expression being
+	 * A tap of ]: whatever was picked last on the wheel (nothing at first), on the ground or in the air; with an expression being
 	 * built, lets it go. (Andy, 2026-12-10: "a tap should always get you the last action") A power move picked on the Powers
 	 * ring is used, as a tap of its key ({@link ReadyMove#tap}); a slot that opens a menu repeats what was picked inside it
-	 * this session ({@link WheelRepeat}), and opens the menu only until something has been.
+	 * this session ({@link WheelRepeat}), and opens the menu only until something has been. With nothing readied ({@link #NONE})
+	 * it does nothing ({@code quiet}: not even say so, for the Wheel pick key, which sprints then).
 	 */
-	static void tap(Player player) {
+	static void tap(Player player, boolean quiet) {
 		if (ExpressionBuild.building()) {
 			ExpressionBuild.letGo();
 			return;
@@ -1112,6 +1193,13 @@ public final class ActionWheelScreen extends Screen {
 			// (2026-12-17: sat in meditation, its one pose; a tap of a Meditate pick ends it, as Sneak or the Meditate key do)
 			if (last() == MEDITATE) {
 				use(player, MEDITATE);
+			}
+			return;
+		}
+		if (last() == NONE) {
+			// (Andy, 2026-12-17) nothing on ] till something is picked; the Wheel pick key sprints instead, so it says nothing
+			if (!quiet) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.wheel_pick.none"));
 			}
 			return;
 		}
@@ -1145,6 +1233,10 @@ public final class ActionWheelScreen extends Screen {
 
 	@SuppressWarnings("unchecked")
 	private static void use(Player player, int slot) {
+		if (MENUS.contains(slot)) {
+			// (Andy, 2026-12-17) the ] wheel opens this menu: what's picked in it is readied, not made ({@link WheelRepeat#arm})
+			WheelRepeat.opening(IDS[slot]);
+		}
 		String tile = heritageOf(slot);
 		if (tile != null) {
 			// (a tap of ] after the blood changed: only a tile the player still has)
@@ -1323,26 +1415,37 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	private static int last() {
-		if (last < 0) {
-			last = SIT;
+		if (last == -1) {
+			// (Andy, 2026-12-17) nothing until something is picked: the Wheel pick key (Left Control) sprints till then
+			last = NONE;
 			try {
 				java.nio.file.Path file = file();
 				if (java.nio.file.Files.exists(file)) {
-					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
+					String text = java.nio.file.Files.readString(file).trim();
+					int read = text.equals("none") ? NONE : Integer.parseInt(text);
 					if (read >= 0 && read < IDS.length && read != TAKEDOWNS_GONE || draughtOf(read) != null || read >= KEY_BASE && read < KEY_BASE + KEY_SLOTS.length
 						|| read >= HERITAGE_BASE && read < HERITAGE_BASE + HERITAGE_MAX) {
 						last = read;
 					}
 				}
 			} catch (Exception e) {
-				// (unreadable: Sit)
+				// (unreadable: nothing)
 			}
 		}
 		return last;
 	}
 
 	private static void save() {
-		write(file(), last);
+		if (last == NONE) {
+			try {
+				java.nio.file.Files.createDirectories(file().getParent());
+				java.nio.file.Files.writeString(file(), "none");
+			} catch (Exception e) {
+				// (not kept past this session)
+			}
+		} else {
+			write(file(), last);
+		}
 	}
 
 	private static int lastMenu() {
@@ -1480,6 +1583,7 @@ public final class ActionWheelScreen extends Screen {
 		double slice = Math.PI * 2.0 / n;
 		int cx = width / 2, cy = height / 2, dx = mouseX - cx, dy = mouseY - cy;
 		double dist = Math.sqrt(dx * dx + dy * dy), angle = Math.atan2(dy, dx);
+		centre = dist < DEAD_ZONE;
 		int index = -1;
 		if (picked < 0 && dist >= DEAD_ZONE) {
 			index = Math.floorMod((int)Math.round((angle + Math.PI / 2.0) / slice), n);
@@ -1540,9 +1644,50 @@ public final class ActionWheelScreen extends Screen {
 			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected]);
 		Component text = selected < 0
 			? Component.translatable("screen.jaymospowers.action_wheel.main.hint" + (powerSlots(player).isEmpty() ? "" : "_powers")
-				+ (usable(player, MAGIC) ? "_magic" : ""))
+				+ (usable(player, MAGIC) ? "_magic" : "")).copy().append(" ").append(readiedNow(player))
 			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected] + ".desc");
+		if (centreSign(graphics, player, cx, cy)) {
+			name = Component.translatable("screen.jaymospowers.action_wheel.clear");
+			text = clearText(player);
+		}
 		info(graphics, cx, cy + outer + 4, name, text, selected < 0 ? UiStyle.GOLD : ACCENT[selected]);
+	}
+
+	/** What's on ] and the Wheel pick key now, for the info box: "On ] and Left Control: Wave." or that nothing is. */
+	private Component readiedNow(LocalPlayer player) {
+		Component name = readiedName(player);
+		return name == null ? Component.translatable("screen.jaymospowers.action_wheel.readied.none", MeditateClient.pickKey().getTranslatedKeyMessage())
+			: Component.translatable("screen.jaymospowers.action_wheel.readied", MeditateClient.sitKey().getTranslatedKeyMessage(),
+				MeditateClient.pickKey().getTranslatedKeyMessage(), name);
+	}
+
+	/** The name of what's on ] and the Wheel pick key now (a menu's own pick, if one was made in it), or null for nothing. */
+	private @Nullable Component readiedName(LocalPlayer player) {
+		int slot = last();
+		if (slot == NONE) {
+			return null;
+		}
+		Component inner = slot >= 0 && slot < IDS.length ? WheelRepeat.nameOf(IDS[slot]) : null;
+		return inner != null ? inner : slotName(player, slot);
+	}
+
+	/** The info box's words with the pointer in the middle: letting go or a click there clears what's readied. */
+	private Component clearText(LocalPlayer player) {
+		Component name = readiedName(player);
+		KeyMapping pick = MeditateClient.pickKey();
+		return name == null ? Component.translatable("screen.jaymospowers.action_wheel.clear.none", pick.getTranslatedKeyMessage())
+			: Component.translatable("screen.jaymospowers.action_wheel.clear.desc", name, MeditateClient.sitKey().getTranslatedKeyMessage(),
+				pick.getTranslatedKeyMessage());
+	}
+
+	/** With the pointer in the middle (and nothing being picked), "Clear" there: true, and the info box says what it does. */
+	private boolean centreSign(GuiGraphicsExtractor graphics, LocalPlayer player, int cx, int cy) {
+		if (!centre || picked >= 0 || done) {
+			return false;
+		}
+		Component clear = Component.translatable("screen.jaymospowers.action_wheel.clear.short");
+		UiStyle.lineCentred(graphics, font, clear, cx, cy - 4, 2 * DEAD_ZONE - 4, ink(last() == NONE ? UiStyle.DIM : 0xFFE07060));
+		return true;
 	}
 
 	/** A ring of a slice's slots or the Powers ring, springing open tile by tile. */
@@ -1553,8 +1698,9 @@ public final class ActionWheelScreen extends Screen {
 		double slice = Math.PI * 2.0 / n;
 		int cx = width / 2, cy = height / 2, dx = mouseX - cx, dy = mouseY - cy;
 		double angle = Math.atan2(dy, dx);
+		centre = dx * dx + dy * dy < DEAD_ZONE * DEAD_ZONE;
 		int index = -1;
-		if (picked < 0 && dx * dx + dy * dy >= DEAD_ZONE * DEAD_ZONE && !overHeader(mouseX, mouseY, cy - radius - TILE / 2 - 20)) {
+		if (picked < 0 && !centre && !overHeader(mouseX, mouseY, cy - radius - TILE / 2 - 20)) {
 			index = Math.floorMod((int)Math.round((angle + Math.PI / 2.0) / slice), n);
 		}
 		if (picked < 0) {
@@ -1661,8 +1807,12 @@ public final class ActionWheelScreen extends Screen {
 		}
 		Component name = shown < 0 ? head : slotName(player, shown);
 		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint",
-				MeditateClient.pickKey().getTranslatedKeyMessage())
+				MeditateClient.pickKey().getTranslatedKeyMessage()).copy().append(" ").append(readiedNow(player))
 			: slotText(player, shown);
+		if (shown < 0 && centreSign(graphics, player, cx, cy)) {
+			name = Component.translatable("screen.jaymospowers.action_wheel.clear");
+			text = clearText(player);
+		}
 		Draught shownBrew = shown >= 0 ? draughtOf(shown) : null;
 		info(graphics, cx, cy + outer + 4, name, text, shownBrew != null && harms(player, shownBrew) ? HARM_RED : accent);
 	}
