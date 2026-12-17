@@ -73,6 +73,27 @@ public final class ExecutionLock {
 	/** A floored mob executioner lies stunned this long (ticks), with or without Kitchen's ragdoll. */
 	public static final int MOB_FLOORED_STUN = 40;
 
+	// ---- the throw-off (Andy, 2026-12-17: "there should be a readable animation when players or npcs throw off an
+	// execution"; his picks: a kick from a person, a shove from anything else, the executioner staggering back a step or
+	// two before it falls, the film holding on it, and the one who threw it off up to a knee and on their feet if they can)
+	/** The executioner staggers back this long (ticks) before it goes down, at this pace (blocks a tick). */
+	public static final int STAGGER_TICKS = 8;
+	public static final double STAGGER_PUSH = 0.22;
+	/** The kick lands at this tick of the throw-off ({@code ThrowOffPose}: drawn in, then the snap); the knee comes after it. */
+	public static final int KICK_LANDS = 6, KNEEL_AFTER = 18;
+	/** A player being executed who throws it off: their film holds on the kick this long (ticks). */
+	public static final int THROW_FILM_TICKS = 34;
+
+	/** On the one who threw an execution off: the game time they did. Synced to everyone (who draw the kick or shove); not saved. */
+	public static final AttachmentType<Long> THREW_OFF = AttachmentRegistry.create(JaymosPowers.id("threw_off_execution"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
+
+	/** What follows a throw-off a few ticks on: the executioner going down, the one who threw it off getting up. */
+	private record Later(ServerLevel level, long at, Runnable what) {
+	}
+
+	private static final java.util.List<Later> LATER = new java.util.ArrayList<>();
+
 	/** On the one being executed, synced (their client turns Sneak into struggling): the executioner's entity id. */
 	public static final AttachmentType<Integer> HELD = AttachmentRegistry.create(JaymosPowers.id("execution_held"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -119,7 +140,22 @@ public final class ExecutionLock {
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Struggle.TYPE, Struggle.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggled(ctx.player()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LOCKS.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LOCKS.clear();
+			LATER.clear();
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (LATER.isEmpty()) {
+				return;
+			}
+			for (java.util.Iterator<Later> it = new java.util.ArrayList<>(LATER).iterator(); it.hasNext();) {
+				Later later = it.next();
+				if (later.level.getGameTime() >= later.at) {
+					LATER.remove(later);
+					later.what.run();
+				}
+			}
+		});
 	}
 
 	/**
@@ -182,30 +218,87 @@ public final class ExecutionLock {
 	 */
 	public static void throwOff(ServerLevel level, LivingEntity executioner, LivingEntity victim) {
 		release(victim);
+		long now = level.getGameTime();
 		Vec3 away = executioner.position().subtract(victim.position()).horizontal();
 		away = away.lengthSqr() < 1.0E-4 ? executioner.getLookAngle().horizontal().scale(-1.0) : away.normalize();
+		final Vec3 back = away;
+		// the one underneath kicks or shoves it off (drawn by everyone: ThrowOffPose)
+		victim.setAttached(THREW_OFF, now);
+		if (executioner instanceof Mob mob) {
+			// (nothing more from it till it's been down and up again)
+			Wrestle.stun(mob, KICK_LANDS + STAGGER_TICKS + MOB_FLOORED_STUN);
+		}
+		if (executioner instanceof ServerPlayer player) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.execution.thrown_off", victim.getDisplayName())
+				.withStyle(ChatFormatting.GRAY));
+		}
+		if (victim instanceof ServerPlayer held) {
+			held.sendOverlayMessage(Component.translatable("message.jaymospowers.execution.broke_free", executioner.getDisplayName())
+				.withStyle(ChatFormatting.GOLD));
+			if (held != executioner) {
+				// (Andy's pick) the film holds on the two of them to show the kick, then ends
+				com.jaymospowers.core.UltimateFilm.play(held, com.jaymospowers.core.UltimateFilm.PROFILE, THROW_FILM_TICKS,
+					executioner.position().add(victim.position()).scale(0.5), executioner, 0.0);
+			}
+		}
+		LATER.add(new Later(level, now + KICK_LANDS, () -> landed(level, executioner, victim, back)));
+		LATER.add(new Later(level, now + KICK_LANDS + STAGGER_TICKS, () -> fall(level, executioner, back)));
+		LATER.add(new Later(level, now + KNEEL_AFTER, () -> up(level, victim)));
+	}
+
+	/** The kick (or shove) lands: a thud, and the executioner staggered back off them, still on its feet. */
+	private static void landed(ServerLevel level, LivingEntity executioner, LivingEntity victim, Vec3 away) {
+		if (executioner.isRemoved() || !executioner.isAlive()) {
+			return;
+		}
+		level.playSound(null, executioner.getX(), executioner.getY(), executioner.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
+		level.playSound(null, executioner.getX(), executioner.getY(), executioner.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.8F, 0.6F);
+		executioner.setDeltaMovement(away.x * STAGGER_PUSH, Math.max(0.0, executioner.getDeltaMovement().y), away.z * STAGGER_PUSH);
+		executioner.needsSync = true;
+		if (executioner instanceof ServerPlayer player) {
+			player.syncVelocity = true;
+			com.jaymospowers.core.Shakes.send(player, 0.5F);
+		}
+		if (victim instanceof ServerPlayer held) {
+			com.jaymospowers.core.Shakes.send(held, 0.3F);
+		}
+	}
+
+	/** After the stagger: down on its back (a player limp in Kitchen's ragdoll, a mob floored and stunned). */
+	private static void fall(ServerLevel level, LivingEntity executioner, Vec3 away) {
+		if (executioner.isRemoved() || !executioner.isAlive()) {
+			return;
+		}
 		if (executioner instanceof ServerPlayer player) {
 			KitchenCompat.knockLimp(player, away.x * FALL_PUSH, FALL_LIFT, away.z * FALL_PUSH);
 			player.setDeltaMovement(away.x * FALL_PUSH, FALL_LIFT, away.z * FALL_PUSH);
 			player.needsSync = true;
 			player.syncVelocity = true;
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.execution.thrown_off", victim.getDisplayName())
-				.withStyle(ChatFormatting.GRAY));
 		} else if (executioner instanceof Mob mob) {
-			KitchenCompat.floorMob(mob, victim.position());
+			KitchenCompat.floorMob(mob, mob.position().subtract(away));
 			Wrestle.stun(mob, MOB_FLOORED_STUN);
 		}
-		if (victim instanceof ServerPlayer held) {
-			held.sendOverlayMessage(Component.translatable("message.jaymospowers.execution.broke_free", executioner.getDisplayName())
-				.withStyle(ChatFormatting.GOLD));
-		}
-		level.playSound(null, executioner.getX(), executioner.getY(), executioner.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
 		level.playSound(null, executioner.getX(), executioner.getY(), executioner.getZ(), SoundEvents.PLAYER_BIG_FALL, SoundSource.PLAYERS, 0.8F, 0.9F);
 		BlockState ground = level.getBlockState(executioner.blockPosition().below());
 		if (!ground.isAir()) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), executioner.getX(), executioner.getY() + 0.1, executioner.getZ(),
 				16, 0.4, 0.05, 0.4, 0.12);
 		}
+	}
+
+	/**
+	 * After the kick: one who threw it off from the ground gets up (through a knee, Kitchen's get-up) if their body lets
+	 * them: a player whose head, body and arms aren't red and who has legs to stand on ({@link Downed#tooHurt},
+	 * {@link Downed#standless}), a mob with no bleeding-out clock. The rest stay down, spared.
+	 */
+	private static void up(ServerLevel level, LivingEntity victim) {
+		if (victim.isRemoved() || !victim.isAlive() || !Downed.isDowned(victim) || locked(victim) || Downed.standless(victim)) {
+			return;
+		}
+		if (victim instanceof Player ? Downed.tooHurt(victim) : victim.hasAttached(Downed.WOUNDS)) {
+			return;
+		}
+		Downed.getUp(level, victim);
 	}
 
 	/** A player being executed heaved against the lock (Sneak). */

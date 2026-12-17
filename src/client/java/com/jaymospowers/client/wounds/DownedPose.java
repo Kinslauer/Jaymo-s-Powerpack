@@ -222,6 +222,13 @@ public final class DownedPose {
 			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin, false);
 		state.setData(KEY, pose);
 		LyingBox.drawn(entity, pose);
+		// (Andy, 2026-12-17) just threw an execution off: a person kicks, a machine shoves, an animal heaves (ThrowOffPose)
+		Float threw = ThrowOffPose.of(entity, partialTicks);
+		state.setData(ThrowOffPose.KEY, threw);
+		if (threw != null && !person) {
+			state.walkAnimationPos = state.ageInTicks * PADDLE_RATE;
+			state.walkAnimationSpeed = Math.max(state.walkAnimationSpeed, ThrowOffPose.heave(threw));
+		}
 		if (pose.react() != null && !person) {
 			// being finished: an animal, a bug, a bird kicks with its own legs under the blows, however it lies
 			float thrash = ExecutionReact.thrash(pose.react());
@@ -524,7 +531,7 @@ public final class DownedPose {
 		boolean kicking = fight != null && fight.act() == com.jaymospowers.core.wounds.DownedFight.Act.KICK;
 		// ((0.15.142) stiffer while it thrashes, so the beats aren't smoothed away; and while a finisher's blows land on it,
 		// or (2026-12-05) it kicks from the floor)
-		track.apply(m, f, pose.machine() || pose.react() != null || kicking ? 0.8F + FLAIL_STIFFNESS * 2.0F
+		track.apply(m, f, pose.machine() || pose.react() != null || kicking || living.getData(ThrowOffPose.KEY) != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
 			: 0.8F + FLAIL_STIFFNESS * (pose.crawls() ? 0.0F : flail(pose)));
 		if (fight != null && fight.kneel() > 0.0F) {
 			// (2026-12-06) Andy: "Give the models knees for the kneel": each leg bent at the knee, as every other kneel is
@@ -613,6 +620,16 @@ public final class DownedPose {
 		Fight fight = living.getData(FIGHT);
 		if (fight != null) {
 			fight(f, fight, pose);
+		}
+		Float threw = living.getData(ThrowOffPose.KEY);
+		if (threw != null && pose.person()) {
+			boolean onBack = pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN;
+			if (pose.machine() || (pose.broken() & (Dismember.LEFT_LEG | Dismember.RIGHT_LEG)) != 0) {
+				// (no kick from legs that don't bend that way, or a broken one: both arms shove it off)
+				ThrowOffPose.shove(f, threw, onBack);
+			} else {
+				ThrowOffPose.kick(f, threw, onBack);
+			}
 		}
 	}
 

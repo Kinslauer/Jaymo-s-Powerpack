@@ -33,8 +33,14 @@ public final class VictimPose {
 	 * This frame of it: the blow's reaction (null asleep), the slump back (0-1), the sleeper's jerk (0-1), where the
 	 * executioner is (degrees round from straight behind them), the body's height (blocks), and its id.
 	 */
-	public record Victim(ExecutionReact.@Nullable React react, float slump, float jerk, float toward, float height, int id) {
+	public record Victim(ExecutionReact.@Nullable React react, float slump, float jerk, float toward, float height, int id, float threw) {
+		Victim(ExecutionReact.@Nullable React react, float slump, float jerk, float toward, float height, int id) {
+			this(react, slump, jerk, toward, height, id, -1.0F);
+		}
 	}
+
+	/** (Andy, 2026-12-17) Throwing off one who took them on their feet: the lean back into it (degrees) and the elbows driven back (radians). */
+	static final float THROW_LEAN = 10.0F, THROW_TWIST = 14.0F, THROW_ELBOWS = 1.1F;
 
 	public static final RenderStateDataKey<Victim> KEY = RenderStateDataKey.create(() -> "jaymospowers:finisher_victim");
 
@@ -61,6 +67,11 @@ public final class VictimPose {
 	private static @Nullable Victim of(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		if (Downed.isDowned(entity) || !entity.isAlive()) {
 			return null;
+		}
+		Float threw = ThrowOffPose.of(entity, partialTicks);
+		if (threw != null) {
+			// (Andy, 2026-12-17) taken on their feet and thrown it off: an elbow back and a heave out of the hold
+			return new Victim(null, 0.0F, 0.0F, 0.0F, entity.getDimensions(Pose.STANDING).height(), entity.getId(), threw);
 		}
 		long now = entity.level().getGameTime();
 		for (Player player : entity.level().players()) {
@@ -120,6 +131,12 @@ public final class VictimPose {
 			return;
 		}
 		float size = v.height() / ExecutionReact.FULL_HEIGHT;
+		if (v.threw() >= 0.0F) {
+			float out = Math.max(0.0F, ThrowOffPose.stroke(v.threw())) * ThrowOffPose.weight(v.threw());
+			poseStack.rotateDegrees(Axis.YP, ((v.id() & 1) == 0 ? 1.0F : -1.0F) * THROW_TWIST * out);
+			poseStack.rotateDegrees(Axis.XP, THROW_LEAN * out);
+			return;
+		}
 		if (v.jerk() > 0.0F) {
 			poseStack.translate(0.0F, JERK_LIFT * v.jerk() * size, 0.0F);
 			poseStack.rotateDegrees(Axis.XP, JERK_TIP * v.jerk());
@@ -168,6 +185,19 @@ public final class VictimPose {
 		ModelPart root = model.root();
 		ModelPart head = part(root, "head"), right = part(root, "right_arm"), left = part(root, "left_arm");
 		if (head == null) {
+			return;
+		}
+		if (v.threw() >= 0.0F) {
+			float s = ThrowOffPose.stroke(v.threw()), w = ThrowOffPose.weight(v.threw());
+			// the elbows drawn forward, then driven back into whoever held them
+			float elbows = (s < 0.0F ? -0.5F * -s : THROW_ELBOWS * s) * w;
+			if (right != null && left != null) {
+				right.xRot += elbows;
+				left.xRot += elbows;
+				right.zRot += 0.3F * w;
+				left.zRot -= 0.3F * w;
+			}
+			head.xRot -= 0.25F * w;
 			return;
 		}
 		if (v.jerk() > 0.0F) {

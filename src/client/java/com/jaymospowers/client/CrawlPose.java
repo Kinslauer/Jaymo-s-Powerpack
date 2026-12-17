@@ -307,6 +307,8 @@ public final class CrawlPose {
 			Wounds.brokenLimbs(player), player.tickCount + partialTicks, player.getId(), downed && player.isShiftKeyDown(), rise,
 			turned(player, time + partialTicks), along < -1.0E-4 ? -1.0F : 1.0F, vigour(player, since),
 			downed ? player.getAttachedOrElse(DownedStruggle.HOLDING, 0) : 0, rise >= 0.0F && GETUP != null ? groundRise(rise) : null));
+		// (Andy, 2026-12-17) just threw an execution off: both feet driven into them (ThrowOffPose)
+		state.setData(com.jaymospowers.client.wounds.ThrowOffPose.KEY, downed ? com.jaymospowers.client.wounds.ThrowOffPose.of(player, partialTicks) : null);
 		// (0.15.86) lying flat, Sneak isn't a crouch: vanilla's would bend the upper body down into the ground
 		state.isCrouching = false;
 	}
@@ -698,6 +700,17 @@ public final class CrawlPose {
 		}
 		if (crawl.held() != 0 && crawl.downed() >= 0.0F) {
 			stem(f, crawl, rightArm, leftArm);
+		}
+		Float threw = state.getData(com.jaymospowers.client.wounds.ThrowOffPose.KEY);
+		if (threw != null) {
+			// (Andy, 2026-12-17) the kick that threw the execution off; with a leg broken, both arms shove instead
+			if ((broken & (Dismember.LEFT_LEG | Dismember.RIGHT_LEG)) != 0) {
+				com.jaymospowers.client.wounds.ThrowOffPose.shove(f, threw, back >= 0.5F);
+			} else {
+				com.jaymospowers.client.wounds.ThrowOffPose.kick(f, threw, back >= 0.5F);
+			}
+			lay(track, h, state, f, 2.4F);
+			return;
 		}
 		lay(track, h, state, f, crawl.downed() >= 0.0F ? 0.7F : 1.0F);
 	}
