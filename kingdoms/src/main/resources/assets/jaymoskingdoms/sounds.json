@@ -8749,5 +8749,13 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/moonlight_small"
 		]
+	},
+	"voice.narrator.intro.reborn": {
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:voice/narrator/intro_reborn",
+				"stream": true
+			}
+		]
 	}
 }

@@ -258,6 +258,10 @@ final class LifeStoryScreen extends Screen {
 			if (tabbed()) {
 				return;
 			}
+			// ("Who are you?" being typed on black first: the story opens after it, from the tick below or the intro itself)
+			if (StoryIntroScreen.active()) {
+				return;
+			}
 			context.client().gui.setScreen(new LifeStoryScreen(payload.forced()));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(LifeStory.Refused.TYPE, (payload, context) -> {
@@ -303,7 +307,7 @@ final class LifeStoryScreen extends Screen {
 					tabIdleSince = 0L;
 					creatorAhead = false;
 				}
-			} else if (minecraft.gui.screen() == null && System.currentTimeMillis() > quietUntil) {
+			} else if (minecraft.gui.screen() == null && System.currentTimeMillis() > quietUntil && !StoryIntroScreen.active()) {
 				minecraft.gui.setScreen(new LifeStoryScreen(true));
 			}
 		});
@@ -419,6 +423,31 @@ final class LifeStoryScreen extends Screen {
 		hush();
 		super.removed();
 	}
+
+	/**
+	 * The intro typed on black ({@link StoryIntroScreen}) had the narrator say its line: the "Who are you?" page doesn't
+	 * read its title over again when it comes up.
+	 */
+	static void introSpoke() {
+		hush();
+		narrated = String.join(".", lines(Step.GENDER));
+		pageSince = System.currentTimeMillis();
+		subRead = false;
+	}
+
+	/**
+	 * The intro's line glided up into this screen's title: for {@link #ARRIVE_MS} the page fades in from black, under the
+	 * title ({@code keepTitle}: the line was the title's own words, so the title is there from the start).
+	 */
+	static void arriving(boolean keepTitle) {
+		arrivedAt = System.currentTimeMillis();
+		arriveKeepsTitle = keepTitle;
+	}
+
+	/** How long the page takes to fade in after the intro (ms), since when (ms), and whether its title stays lit meanwhile. */
+	private static final long ARRIVE_MS = 800L;
+	private static long arrivedAt = Long.MIN_VALUE / 2;
+	private static boolean arriveKeepsTitle;
 
 	/** (0.7.360) The narrator stops at once, and forgets what it was about to read. */
 	static void hush() {
@@ -2169,6 +2198,16 @@ final class LifeStoryScreen extends Screen {
 			}
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// just after the intro typed on black: the page fades in from black, its title (the line that glided up) on top
+		long since = System.currentTimeMillis() - arrivedAt;
+		if (since >= 0L && since < ARRIVE_MS) {
+			float t = since / (float)ARRIVE_MS;
+			float dark = 1.0F - t * t * (3.0F - 2.0F * t);
+			graphics.fill(0, 0, this.width, this.height, Math.round(dark * 255.0F) << 24);
+			if (arriveKeepsTitle && picking) {
+				Ui.lineCentred(graphics, this.font, heading(s), this.width / 2, StoryIntroScreen.TITLE_Y, this.width - 2 * PickerLayout.MARGIN, ACCENT);
+			}
+		}
 	}
 
 	/** A page as it always was: the answers (or the story) down the right, the one pointed at told on the left. */
