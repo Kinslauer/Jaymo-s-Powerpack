@@ -65,6 +65,11 @@ public final class HandshakeCinematic {
 	private HandshakeCinematic() {
 	}
 
+	/** Whether your own handshake's film is on ({@link HandsOff}: no swinging through it). */
+	public static boolean running() {
+		return running;
+	}
+
 	static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.isPaused()) {

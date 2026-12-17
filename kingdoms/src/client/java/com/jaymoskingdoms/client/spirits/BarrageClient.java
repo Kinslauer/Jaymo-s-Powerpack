@@ -127,7 +127,8 @@ public final class BarrageClient {
 		}
 		polledAt = minecraft.level.getGameTime();
 		// (a nanite barrage meeting one, Powers' long punch held on: left click keeps the beat too, for a side with no spirit key to hand)
-		boolean down = (SpiritKey.mapping().isDown() || minecraft.options.keyAttack.isDown()) && minecraft.gui.screen() == null;
+		// (attack read as it is: the clash's film has it dead to everything else, HandsOff)
+		boolean down = (SpiritKey.mapping().isDown() || com.jaymoskingdoms.client.HandsOff.raw(minecraft.options.keyAttack)) && minecraft.gui.screen() == null;
 		if (down && !wasDown && active()) {
 			float partial = delta == null ? 0.0F : delta.getGameTimeDeltaPartialTick(false);
 			tap(minecraft, minecraft.player, minecraft.level.getGameTime() + partial);

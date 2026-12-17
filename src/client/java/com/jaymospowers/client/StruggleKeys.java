@@ -33,7 +33,8 @@ public final class StruggleKeys {
 		boolean open = minecraft.gui.screen() != null;
 		boolean fresh = false;
 		for (int i = 0; i < keys.length; i++) {
-			boolean down = keys[i].isDown() && !open;
+			// (a swing at nothing still struggles while HandsOff keeps it from swinging: read as it is)
+			boolean down = (keys[i] == options.keyAttack ? HandsOff.raw(keys[i]) : keys[i].isDown()) && !open;
 			if (down && !WAS[i]) {
 				boolean blow = keys[i] == options.keyAttack && minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.ENTITY;
 				fresh |= !blow;

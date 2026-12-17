@@ -114,7 +114,7 @@ public final class WakeEyes {
 	}
 
 	/** Whether the eyes are shut or opening (they draw the lids, in place of the black's). */
-	static boolean active() {
+	public static boolean active() {
 		return waiting >= 0 || opening >= 0;
 	}
 

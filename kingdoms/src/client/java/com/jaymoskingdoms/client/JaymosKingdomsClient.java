@@ -138,6 +138,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
 		com.jaymoskingdoms.client.films.BossIntroClient.register();
 		com.jaymoskingdoms.client.films.PlaceIntroClient.register();
+		HandsOff.register();
 		// the Family farmhand's wake-up talk, letterboxed (FarmhandWake)
 		com.jaymoskingdoms.client.films.FarmWakeFilmClient.register();
 		com.jaymoskingdoms.client.scenes.StorySceneClient.register();

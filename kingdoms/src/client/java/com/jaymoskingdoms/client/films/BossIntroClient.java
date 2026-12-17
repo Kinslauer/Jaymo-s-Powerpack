@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client.films;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.client.HandsOff;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.client.music.SceneMusic;
 import java.util.Map;
@@ -198,7 +199,8 @@ public final class BossIntroClient {
 		LocalPlayer self = minecraft.player;
 		if (running) {
 			Entity it = self == null || minecraft.level == null ? null : minecraft.level.getEntity(boss);
-			boolean hands = minecraft.options.keyAttack.isDown() || minecraft.options.keyUse.isDown();
+			// (read as they are: HandsOff has them dead to everything else while the film runs)
+			boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
 			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
 			handsBefore = hands;

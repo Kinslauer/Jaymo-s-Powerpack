@@ -34,6 +34,7 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.finisher.FinisherClient.register();
 		// the execution camera's cuts round an execution (yours, or one done to you)
 		com.jaymoskitchen.pw.client.finisher.ExecutionCamera.register();
+		com.jaymoskitchen.pw.client.HandsOff.register();
 		com.jaymoskitchen.pw.client.combat.GuardKeyClient.init();
 		com.jaymoskitchen.pw.client.combat.GroundStabClient.init();
 		com.jaymoskitchen.pw.client.combat.CritPunchClient.init();
