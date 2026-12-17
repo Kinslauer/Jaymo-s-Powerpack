@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 23:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 23:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3591 gaps in a guard - misses, flanks, guard pressure, feints and steered lines open it up (Powers, Kingdoms, 2026-12-17)
 - [ ] #3590 open guard lines - blows over a person's guard get through harder; their lines drawn (Powers, Kingdoms, 2026-12-17)
 - [ ] #3588 waking up: the eyes open slowly, you lie on your back and get up yourself, and taken out cold you wake being carried (Powers, Kingdoms, 2026-12-17)
 - [ ] #3587 break-outs: get out of the cells (or get someone else out), prisoners who stay and talk, and work to free them (Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3512 armour kinds for body heat (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3511 Blow lines only for blows at you; the middle line is straight again (Powers, Kitchen, 2026-12-16)
 - [ ] #3510 Guards search people and bodies for stolen goods; bigger finds mean the cells or banishment; framing clears you (Kingdoms, Kitchen, 2026-12-16)
-- [ ] #3509 ground-level building, tactical formations, and kinetic cannon breaches (Kingdoms, 2026-12-16)
-- …and 1516 older ones.
+- …and 1517 older ones.
 
 ## Health
 
