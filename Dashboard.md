@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 13:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3649 heart bubbles, busy bubbles, callout bubbles (Kingdoms, 2026-12-17)
+- [ ] #3648 a raised guard stops a blow from the front on any line; plain monsters pick lines at random (Powers, Kitchen, 2026-12-17)
+- [ ] #3646 revived folk: no chat overlay, crumbs when fed, names only once known (Powers, Kingdoms, 2026-12-17)
+- [ ] #3645 the blow cue shows a monster's line, at full strength, round the crosshair when the lock is off screen (Powers, Kitchen, 2026-12-17)
+- [ ] #3644 Nobody spawns on roofs; idle folk walk down; wakes and starts keep off roofs (Kingdoms, 2026-12-17)
 - [ ] #3643 spirit tablets - Jung's tablet quest (Kingdoms, 2026-12-17)
 - [ ] #3642 every weapon's swings drawn with our own animations (Powers, Kingdoms, 2026-12-17)
 - [ ] #3641 sword and saber animations - bigger one-handed cuts, smear, draw/inspect (Powers, Kingdoms, 2026-12-17)
@@ -76,12 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3585 sprint attacks - a running blow of its own per weapon, fist line and power (Powers, Kingdoms, 2026-12-17)
 - [ ] #3584 Heavies ragdoll posture-broken fighters; heavy weapons and Might roll for it (Powers, Kitchen, 2026-12-17)
 - [ ] #3583 held for a hearing before any punishment: charge sheet, the walk in, the court, the sentence paper, lashes and the stocks (Kingdoms, 2026-12-17)
-- [ ] #3582 Steer your attacks with W/A/D/S; finisher always the 4th hit (Powers, 2026-12-17)
-- [ ] #3581 talk camera cuts like the campfire clip, answers as a numbered list (Kingdoms, 2026-12-17)
-- [ ] #3580 /unlockall is for ops only (Powers, 2026-12-17)
-- [ ] #3579 realm cell blocks under the seat, a jailer, every lock-up moved in (Kingdoms, 2026-12-17)
-- [ ] #3578 standing down - holster or leave combat mode to calm pets and beasts (Powers, Kingdoms, 2026-12-17)
-- …and 1544 older ones.
+- …and 1549 older ones.
 
 ## Health
 
