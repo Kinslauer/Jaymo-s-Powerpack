@@ -1335,3 +1335,6 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-16 nanite-suit-4-backunit-pod-chamber: The task status shifted from in-review to done.
 - 2026-12-16 nanite-suit-4-backunit-pod-chamber: PR #3552 was merged into the master branch.
 - 2026-12-16 nanite-suit-4-backunit-pod-chamber: The item was moved to the Inbox or Done status.
+- 2026-12-17 key-clash-takedowns-skill-bar: A window opens to name clashing keys and allow immediate rebinding or unbinding.
+- 2026-12-17 key-clash-takedowns-skill-bar: A dedicated Takedowns window appears in the Utility ring, opening only in range for lethal or non-lethal options.
+- 2026-12-17 key-clash-takedowns-skill-bar: Skill bar entries for power moves and stances sit hidden until shown, pressing the real key without cooldown.
