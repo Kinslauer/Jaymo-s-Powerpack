@@ -239,17 +239,20 @@ public final class IncomingBlowsClient {
 		return info == null ? 0 : Mth.clamp(info.getLatency() / 50, 0, MAX_PING_TICKS);
 	}
 
-	/** A player's swing at you: the star at their weapon hand and the warning sound, as a monster's wind-up shows everyone. */
+	/** A player's swing at you: the warning sound (and a heavy one's red star at their weapon hand), as a monster's wind-up shows everyone. */
 	private static void tell(ClientLevel level, LivingEntity attacker, boolean heavy) {
 		Vec3 facing = Vec3.directionFromRotation(0.0F, attacker.getYHeadRot());
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x).scale(attacker.getMainArm() == HumanoidArm.RIGHT ? -0.35 : 0.35);
 		Vec3 at = attacker.getEyePosition().add(facing.scale(0.4)).add(side).add(0.0, -0.2, 0.0);
-		int color = heavy ? AttackTells.HEAVY_TELL_COLOR : AttackTells.TELL_COLOR;
-		float size = heavy ? AttackTells.HEAVY_GLINT_SIZE : AttackTells.GLINT_SIZE;
-		level.addAlwaysVisibleParticle(new AttackTells.Glint(color, size, false), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
-		level.addAlwaysVisibleParticle(new AttackTells.Glint(0xFFFFFF, size * AttackTells.CORE_SHARE, true), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
-		level.playLocalSound(at.x, at.y, at.z, AttackTells.warningSound(heavy), SoundSource.PLAYERS, AttackTells.PING_VOLUME,
-			AttackTells.warningPitch(heavy), false);
+		// (2026-12-16) only a heavy swing shows its red star; every swing warns with its sound (AttackTells.warning)
+		if (heavy) {
+			float size = AttackTells.HEAVY_GLINT_SIZE;
+			level.addAlwaysVisibleParticle(new AttackTells.Glint(AttackTells.HEAVY_TELL_COLOR, size, false), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+			level.addAlwaysVisibleParticle(new AttackTells.Glint(0xFFFFFF, size * AttackTells.CORE_SHARE, true), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+		}
+		for (AttackTells.Voice voice : AttackTells.warning(attacker, heavy ? AttackTells.HEAVY : AttackTells.LIGHT, level.getRandom())) {
+			level.playLocalSound(at.x, at.y, at.z, voice.sound(), SoundSource.PLAYERS, voice.volume(), voice.pitch(), false);
+		}
 	}
 
 	private static void tick(Minecraft minecraft) {
