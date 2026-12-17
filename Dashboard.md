@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 19:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3568 New land no longer freezes the server (Powers, Kingdoms, Kitchen, 2026-12-17)
+- [ ] #3567 combat mode frees 1-9 and the scroll wheel (Powers, Kingdoms, 2026-12-17)
 - [ ] #3566 Two-headed zombies (Powers, 2026-12-17)
 - [ ] #3565 attack tells - no white/gold stars or line dots, mob attack sounds instead of the bell (Powers, Kitchen, 2026-12-17)
 - [ ] #3564 Shoulder twins on zombies are always babies (Powers, Kingdoms, 2026-12-17)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3450 Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (Kingdoms, 2026-12-16)
 - [ ] #3449 demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick (Powers, Kingdoms, 2026-12-16)
 - [ ] #3448 The Void Blossom: a giant thorned flower in a lush cavern at the bottom of the world (Kingdoms, 2026-12-16)
-- [ ] #3447 demon master's trial chambers (dug under his hall) (Kingdoms, 2026-12-16)
-- [ ] #3446 Eternal Starlight, part 5: stone, ice and ores, and the permafrost (Kingdoms, 2026-12-16)
-- …and 1493 older ones.
+- …and 1495 older ones.
 
 ## Health
 
