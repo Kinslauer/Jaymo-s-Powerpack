@@ -19,5 +19,7 @@ abstract class ArmedAvatarRendererMixin {
 		ArmedPose.extract(entity, state, partialTicks);
 		// the Within editor's figure holds the weapon it demonstrates
 		com.jaymospowers.client.combat.WithinFigure.extract(entity, state);
+		// a blade's swing leads with its point (combat.BladeLead)
+		com.jaymospowers.client.combat.BladeLead.extract(entity, state);
 	}
 }

@@ -80,6 +80,8 @@ public final class MobAnimations {
 			return;
 		}
 		Object animation = PalMobAnimator.extract(entity, partialTicks);
+		// a blade's swing leads with its point: Powers turns the held blade while a melee swing plays (BladeLead)
+		BladeLeadMark.mark(state, entity.getId(), animation != null);
 		boolean ported = false;
 		if (com.jaymoskingdoms.FightStances.person(entity)) {
 			// (FightSkill) when a blow starts and ends, for the stance's windup and recovery (NpcStances)

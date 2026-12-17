@@ -19,7 +19,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The moving figures of the Within's editor ({@link WithinEditorScreen}; Andy's picks for the string page, 2026-12-15):
- * copies of you, with your skin, your armour and the weapon whose string is open, each playing its own swing. The middle
+ * wooden armour stands ({@link Figure#getSkin}) in your armour, holding the weapon whose string is open, each playing its
+ * own swing. The middle
  * one acts out the whole string; each blow's box (and each footing's move) has its own, held at the moment of the hit
  * until the mouse is on it, then swinging over and over. You yourself never swing, so nothing shadowboxes under the
  * screen in first person.
@@ -33,6 +34,10 @@ final class WithinFigures {
 	static final int FADE = 4;
 	/** Ticks into a swing where a still figure holds it: the hit. */
 	static final int PEAK = Math.round(LENGTH * UPSWING);
+	/** The armour stand every figure is drawn as. */
+	static final PlayerSkin STAND = PlayerSkin.insecure(new net.minecraft.core.ClientAsset.ResourceTexture(
+		com.jaymospowers.JaymosPowers.id("textures/entity/within_stand.png"), com.jaymospowers.JaymosPowers.id("textures/entity/within_stand.png")),
+		null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE);
 	/** A looping figure's rest between swings (ticks). */
 	static final int REST = 4;
 	/** How often the copies take your armour again (ticks). */
@@ -91,9 +96,14 @@ final class WithinFigures {
 			dress();
 		}
 
+		/**
+		 * A wooden armour stand's (Andy's swing picks, 2026-12-17: "can you make it look like an armor stand doing the
+		 * swings?"): sticks and planks, the rest of the skin clear, so the swing plays on a stand wearing your armour
+		 * (tools/within_stand_skin.py).
+		 */
 		@Override
 		public PlayerSkin getSkin() {
-			return this.self.getSkin();
+			return STAND;
 		}
 
 		@Override
