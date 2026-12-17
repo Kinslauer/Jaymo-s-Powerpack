@@ -26574,3 +26574,8 @@ Built; not played.
 - Classes: `WeaponSense` (`stand`, `closeIn`, `swordsFor`, `bladeOnly`, `Arm.ARQUEBUS`), `RangedTactics.seekSight` + `brainStep`, new `GunAim` (server word) and client `GunAimPose`; `EarlyGuns` and `Muskets` hold fire at small animals when a blade is to hand.
 - Cost: one distance check and a map lookup per fighter per tick (as before); the aim pose sends one small packet per aiming gunner every half second to players who can see him; the client pose is a few bone turns.
 - Built; not played.
+
+## 0.22.8 (2026-12-17): pit and street boxers throw the new fist moves (#3651)
+
+- Pit fighters and street boxers mix the new moves in every other round of their string (FightPit.stringPunch): Arrow Slit jab, elbow, cross, hammer fist; Long Guard jab, jab, superman punch, spinning backfist; Bastion an elbow and a spinning backfist among its jabs.
+- Built; not played.
