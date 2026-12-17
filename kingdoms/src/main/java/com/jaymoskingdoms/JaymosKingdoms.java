@@ -591,6 +591,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("hearing attachments: {} {} {} {} {} {} {} {} {}", Hearings.SHEET, Hearings.SAW, Hearings.GONE, Hearings.HUSHED,
 			Hearings.HELD, Hearings.WELTS, Hearings.KEPT, Hearings.ESCAPES, Hearings.CROOKS);
 		Hearings.register();
+		// broken out: escapes found on the rounds, freeing others, the law's ways out, cell talk, and the work that asks for it
+		LOGGER.debug("breakout attachments: {} {} {} {} {} {} {}", Breakouts.SLIPS, Breakouts.FREED, Breakouts.SPOKEN_FOR, Breakouts.CROOKS_SPOKEN,
+			Breakouts.BEGGED, JailQuests.WRONGED_HELD, JailQuests.KIN_ASKED);
+		Breakouts.register();
+		CellTalk.register();
+		JailQuests.register();
 		// works of art: the painter and their studio, works on rich walls, lifting them, selling them (and their attachments)
 		Artworks.register();
 		Easel.register();

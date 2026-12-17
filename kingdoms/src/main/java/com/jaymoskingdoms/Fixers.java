@@ -85,8 +85,17 @@ final class Fixers {
 			Quests.handInAt(level, p, v, den, done);
 			return;
 		}
+		// (Andy's pick b6) his men in the cells: work to get one out (or quiet one) is paid here when it's done, JailQuests
+		Quest jailDone = JailQuests.readyAt(p, v);
+		if (jailDone != null && den != null) {
+			Quests.handInAt(level, p, v, den, jailDone);
+			return;
+		}
+		List<Menus.Choice> jail = new ArrayList<>(den == null ? List.of() : JailQuests.fixerChoices(level, p, v, den));
+		// (Andy's pick b5) a cut copy of a jailer's key, for any cells that hold someone
+		jail.addAll(Breakouts.keyCopies(level, p, v, here));
 		List<String> quiet = den == null ? List.of() : PairedWork.offered(level, den);
-		if (ill.isEmpty() && quiet.isEmpty() && banished.isEmpty()) {
+		if (ill.isEmpty() && quiet.isEmpty() && banished.isEmpty() && jail.isEmpty()) {
 			Speech.tell(level, v, p, Component.translatable("speech.jaymoskingdoms.fixer.none." + level.getRandom().nextInt(LINES)), Speech.WHITE);
 			return;
 		}
@@ -96,6 +105,7 @@ final class Fixers {
 		for (String key : quiet) {
 			choices.add(Menus.Choice.of(PairedWork.pitch(key), sp -> PairedWork.take(level, sp, v, den, key)));
 		}
+		choices.addAll(jail);
 		for (Faction f : banished.subList(0, Math.min(SHOWN, banished.size()))) {
 			long milli = Money.worth(PARDON_PRICE);
 			choices.add(Menus.Choice.of(Component.translatable("speech.jaymoskingdoms.fixer.unbanish", f.name(), Money.text(here, milli)),

@@ -77,6 +77,8 @@ final class TownNotices {
 	static final int WORK = -3;
 	/** A notice that starts a tale ({@code town|tale.<id>|<poster>|...}, {@link Tales#notice}): its kind. */
 	static final int TALE = -4;
+	/** A family's plea for someone held in the cells ({@code town|jail.<kind>.<crook>.<name>|<kin>|...}, {@link JailQuests#notice}): its kind. */
+	static final int JAIL = -5;
 
 	static Item ITEM;
 
@@ -104,6 +106,10 @@ final class TownNotices {
 
 		boolean work() {
 			return kind == WORK;
+		}
+
+		boolean jail() {
+			return kind == JAIL;
 		}
 
 		/** The tale this notice starts, or null. */
@@ -253,6 +259,9 @@ final class TownNotices {
 		if (p[1].startsWith("work.")) {
 			return BoardWork.kind(p[1]) == null ? null : new N(p[1], WORK, "", 0, 0, 0);
 		}
+		if (p[1].startsWith(JailQuests.NOTICE)) {
+			return JailQuests.isNotice(p[1]) ? new N(p[1], JAIL, "", 0, 0, 0) : null;
+		}
 		if (p[1].startsWith("tale.")) {
 			Tale tale = Tale.get(p[1].substring(5));
 			return tale == null || !tale.by().equals("notice") ? null : new N(p[1], TALE, "", 0, 0, 0);
@@ -320,6 +329,13 @@ final class TownNotices {
 			String tale = Tales.notice(poster, up, random);
 			if (tale != null) {
 				return "town|tale." + tale + "|" + poster.getStringUUID() + "|" + now;
+			}
+		}
+		if (random.nextFloat() < JailQuests.NOTICE_CHANCE && poster.level() instanceof ServerLevel cells) {
+			// (Andy's pick b6) a family's plea for someone held in the cells
+			String plea = JailQuests.notice(cells, poster, up, now);
+			if (plea != null) {
+				return plea;
 			}
 		}
 		// (village mods 4) the decrees on this board steer what goes up on it
@@ -394,6 +410,9 @@ final class TownNotices {
 		if (n.work()) {
 			return BoardWork.title(n.key());
 		}
+		if (n.jail()) {
+			return JailQuests.noticeTitle(n.key());
+		}
 		Tale tale = n.tale();
 		if (tale != null) {
 			return Component.literal(Tale.string(Tale.object(tale.start(), "notice"), "title", tale.title()));
@@ -416,6 +435,7 @@ final class TownNotices {
 		Component words = n.errand() ? Component.translatable("quest.jaymoskingdoms.town.errand_lore")
 			: n.help() ? Component.translatable("quest.jaymoskingdoms.town.help.lore")
 			: n.work() ? BoardWork.lore(n.key())
+			: n.jail() ? JailQuests.noticeLore(n.key())
 			: Component.translatable("quest.jaymoskingdoms.town." + n.key() + ".text");
 		List<Component> lines = new ArrayList<>(news != null ? Post.wrap(news.line()) : List.of(words));
 		Tale tale = n.tale();
@@ -469,7 +489,7 @@ final class TownNotices {
 		if (n == null) {
 			return true;
 		}
-		if (!n.errand() && !n.help() && !n.work() && n.tale() == null) {
+		if (!n.errand() && !n.help() && !n.work() && !n.jail() && n.tale() == null) {
 			ItemStack paper = item(level, key);
 			if (!player.getInventory().add(paper)) {
 				player.drop(paper, false, net.minecraft.util.Prediction.SERVER_ONLY);
@@ -495,6 +515,9 @@ final class TownNotices {
 		}
 		if (n.work()) {
 			return BoardWork.take(level, player, giver, f, key);
+		}
+		if (n.jail()) {
+			return JailQuests.pulled(level, player, n.key(), giver, f);
 		}
 		if (n.tale() != null) {
 			// (the tale is theirs, and the paper with it; one they've had already, or that isn't for them, is only a copy of the

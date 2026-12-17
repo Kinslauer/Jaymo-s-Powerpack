@@ -66,6 +66,15 @@ final class Banishments {
 	 * first): they're told, the crier cries it, and they have {@link #GRACE_TICKS} to leave.
 	 */
 	static void banish(ServerLevel level, ServerPlayer player, Faction f, @Nullable LivingEntity guard) {
+		banish(level, player, f, guard, "stolen_goods", GRACE_TICKS, "message.jaymoskingdoms.stolen.banished");
+	}
+
+	/**
+	 * As {@link #banish(ServerLevel, ServerPlayer, Faction, LivingEntity)}, for {@code cry} ({@code bust.jaymoskingdoms.crime.<cry>},
+	 * cried by the crier), with {@code grace} ticks to leave (0: hunted at once) and {@code told} the line they're told
+	 * (the realm's name and the minutes). (Andy's pick b2) Out of the cells before the hearing: for good, with no time to go.
+	 */
+	static void banish(ServerLevel level, ServerPlayer player, Faction f, @Nullable LivingEntity guard, String cry, long grace, String told) {
 		if (Wars.enemy(player, f) || Crowns.rules(level.getServer(), f, player.getUUID())) {
 			return;
 		}
@@ -80,11 +89,10 @@ final class Banishments {
 			Speech.say(level, guard, Component.translatable("stolen.jaymoskingdoms.verdict.banish." + level.getRandom().nextInt(LINES)), Speech.RED, 24.0);
 		}
 		Map<String, Long> banished = new HashMap<>(player.getAttachedOrElse(BANISHED, Map.of()));
-		banished.put(Integer.toString(f.id()), level.getGameTime() + GRACE_TICKS);
+		banished.put(Integer.toString(f.id()), level.getGameTime() + grace);
 		player.setAttached(BANISHED, Map.copyOf(banished));
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.stolen.banished", f.name(), GRACE_TICKS / 1200L)
-			.withStyle(ChatFormatting.DARK_RED));
-		TownCrier.verdict(level, f, player, Component.translatable("bust.jaymoskingdoms.crime.stolen_goods"), "exile");
+		player.sendSystemMessage(Component.translatable(told, f.name(), grace / 1200L).withStyle(ChatFormatting.DARK_RED));
+		TownCrier.verdict(level, f, player, Component.translatable("bust.jaymoskingdoms.crime." + cry), "exile");
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 0.7F);
 	}
 
