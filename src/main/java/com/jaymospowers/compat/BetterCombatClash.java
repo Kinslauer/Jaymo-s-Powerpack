@@ -570,6 +570,8 @@ public final class BetterCombatClash {
 		private static void send(ServerPlayer player, String animation, boolean twoHanded, boolean offHand, float length, float upswing, int impact,
 			double range) {
 			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
+			// (2026-12-17) a stock swing is drawn as our own of its shape (combat.StockSwings)
+			animation = com.jaymospowers.combat.StockSwings.remap(player, offHand ? player.getOffhandItem() : player.getMainHandItem(), animation, upswing);
 			// (2026-12-17) the longsword's smear on its fast cuts, as its attack lists it (combat.Longswords); then its own
 			// one-handed swing when it is held in one hand
 			net.bettercombat.network.Packets.SwingParticles particles = trail(offHand ? player.getOffhandItem() : player.getMainHandItem(), animation);
@@ -619,7 +621,7 @@ public final class BetterCombatClash {
 				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
 			}
 			if (attributes == null || attributes.attacks() == null) {
-				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
+				return smear(com.jaymospowers.combat.StockSwings.shape(animation));
 			}
 			for (net.bettercombat.api.WeaponAttributes.Attack attack : attributes.attacks()) {
 				if (animation.equals(attack.animation()) && attack.trailParticles() != null && !attack.trailParticles().isEmpty()) {
@@ -629,7 +631,8 @@ public final class BetterCombatClash {
 						look == null ? net.bettercombat.api.fx.TrailAppearance.DEFAULT : look);
 				}
 			}
-			return net.bettercombat.network.Packets.SwingParticles.EMPTY;
+			// (2026-12-17) one of ours drawn in place of a stock swing (combat.StockSwings): its shape's smear
+			return smear(com.jaymospowers.combat.StockSwings.shape(animation));
 		}
 
 		/**
@@ -642,6 +645,8 @@ public final class BetterCombatClash {
 					new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.0F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F));
 				case "level" -> java.util.List.of(
 					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.1F, 0.0F, 0.0F, 0.0F, -5.0F));
+				case "level_left" -> java.util.List.of(
+					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.1F, 0.0F, 0.0F, 0.0F, 175.0F));
 				case "rising" -> java.util.List.of(
 					new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.0F, -0.1F, 0.0F, 0.0F, 45.0F, 100.0F));
 				case "cross" -> java.util.List.of(

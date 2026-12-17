@@ -574,6 +574,36 @@ public final class PowersCompat {
 
 	// ---- sprint attacks (Powers' SprintAttacks: NPCs running at you throw their weapon's) ----
 	private static boolean lookedForSprint;
+	private static boolean lookedForStock;
+	private static java.lang.invoke.@Nullable MethodHandle stockClip;
+
+	/**
+	 * (Powers' {@code StockSwings#npcClip}, 2026-12-17) The clip {@code mob} draws for {@code animation} thrown with
+	 * {@code held}: Better Combat's stock swings drawn as Powers' hand-keyed ones of the same shape; itself without Powers.
+	 */
+	static String stockSwing(LivingEntity mob, net.minecraft.world.item.ItemStack held, String animation, double upswing) {
+		if (!lookedForStock) {
+			lookedForStock = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> c = Class.forName("com.jaymospowers.combat.StockSwings");
+					stockClip = java.lang.invoke.MethodHandles.publicLookup().findStatic(c, "npcClip", java.lang.invoke.MethodType.methodType(
+						String.class, LivingEntity.class, net.minecraft.world.item.ItemStack.class, String.class, double.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no StockSwings", e);
+				}
+			}
+		}
+		if (stockClip == null || animation == null) {
+			return animation;
+		}
+		try {
+			return (String) stockClip.invokeExact(mob, held, animation, upswing);
+		} catch (Throwable e) {
+			return animation;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle sprintClip, sprintLanded, sprintRunning;
 	private static float sprintHarder = 1.0F;
 
