@@ -10,12 +10,14 @@ import net.minecraft.resources.Identifier;
  * stained side of a block (one pixel for each sixteenth of the block, as the blocks' own pictures are). A slot holds only
  * how thickly each pixel is covered (white, more or less see-through); the colour, and how it darkens as it dries, comes
  * with the drawing, so drying never has to send a sheet again. Slot 0 of the first sheet is a round drop, for the drops
- * in flight. Only a sheet that was painted on goes back to the graphics card, at most {@link #UPLOADS_PER_FRAME} a frame.
+ * in flight, and slot 1 is solid white, for blood-tinted water. Only a sheet that was painted on goes back to the graphics card, at most {@link #UPLOADS_PER_FRAME} a frame.
  */
 final class StainSheet {
 	static final int SIZE = 256, TILE = 16, PER_ROW = SIZE / TILE, PER_PAGE = PER_ROW * PER_ROW, PAGES = 8;
-	/** Every slot there is (slot 0 is the drop). */
+	/** Every slot there is (slot 0 is the drop, slot 1 solid). */
 	static final int SLOTS = PER_PAGE * PAGES;
+	/** The first slot a stain may take. */
+	static final int FIRST_STAIN = 2;
 	/** Sheets sent to the graphics card in one frame, at most (the rest wait for the next). */
 	static final int UPLOADS_PER_FRAME = 2;
 
@@ -49,6 +51,11 @@ final class StainSheet {
 			}
 			if (page == 0) {
 				drawDrop(texture);
+				for (int y = 0; y < TILE; y++) {
+					for (int x = 0; x < TILE; x++) {
+						texture.getPixels().setPixel(TILE + x, y, 0xFFFFFFFF);
+					}
+				}
 			}
 			Minecraft.getInstance().getTextureManager().register(id(page), texture);
 			TEXTURES[page] = texture;
@@ -89,6 +96,23 @@ final class StainSheet {
 		float now = 1.0F - (1.0F - old) * (1.0F - Math.min(1.0F, amount));
 		texture.getPixels().setPixel(px, py, (Math.round(now * 255) << 24) | 0xFFFFFF);
 		DIRTY[page] = true;
+	}
+
+	/** Takes pixel {@code x, y} of {@code slot} down to {@code cover} (0 to 255) if it's more. */
+	static void scrape(int slot, int x, int y, int cover) {
+		if (x < 0 || y < 0 || x >= TILE || y >= TILE) {
+			return;
+		}
+		int page = page(slot);
+		DynamicTexture texture = TEXTURES[page];
+		if (texture == null) {
+			return;
+		}
+		int px = x0(slot) + x, py = y0(slot) + y;
+		if ((texture.getPixels().getPixel(px, py) >>> 24) > cover) {
+			texture.getPixels().setPixel(px, py, (Math.max(0, cover) << 24) | 0xFFFFFF);
+			DIRTY[page] = true;
+		}
 	}
 
 	/** Wipes {@code slot} bare, for its next stain. */

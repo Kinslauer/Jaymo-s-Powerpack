@@ -37,6 +37,8 @@ public final class BloodCeilingMark extends Particle implements BloodDecals.Deca
 	private final TextureAtlasSprite sprite;
 	private final float yaw;
 	private int drips = DRIPS;
+	/** With Kitchen's stains: whether it has been painted into them, and its burning away passed on. */
+	private boolean painted, fadeSent;
 
 	/** The block whose underside it's on. */
 	private final BlockPos ceiling;
@@ -76,6 +78,14 @@ public final class BloodCeilingMark extends Particle implements BloodDecals.Deca
 		if (this.age % BloodPuddle.RAIN_CHECK == 0 && this.lifetime - this.age > BloodPuddle.BURN_AWAY
 			&& BloodBurn.near(this.level, BlockPos.containing(this.x, this.y - 0.5, this.z))) {
 			this.lifetime = this.age + BloodPuddle.BURN_AWAY;
+			if (KitchenStains.on() && !this.fadeSent) {
+				this.fadeSent = true;
+				KitchenStains.fade(this.level, this.x, this.y, this.z, this.size * 0.5, BloodPuddle.BURN_AWAY);
+			}
+		}
+		if (!this.painted && KitchenStains.on()) {
+			this.painted = true;
+			KitchenStains.ceiling(this.level, new Vec3(this.x, this.y, this.z), this.color, this.size);
 		}
 		if (this.drips > 0 && this.age % DRIP_EVERY == 0 && this.random.nextFloat() < DRIP_CHANCE) {
 			this.drips--;
@@ -97,7 +107,8 @@ public final class BloodCeilingMark extends Particle implements BloodDecals.Deca
 
 	@Override
 	public void emit(BloodDecals.State decals, Camera camera, float partialTick) {
-		if (BloodSettings.off()) {
+		if (BloodSettings.off() || KitchenStains.on()) {
+			// (painted into Kitchen's stains instead)
 			return;
 		}
 		float age = this.age + partialTick;

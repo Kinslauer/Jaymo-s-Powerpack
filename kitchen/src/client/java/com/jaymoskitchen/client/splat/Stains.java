@@ -12,6 +12,9 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -25,18 +28,35 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * that lands paints a splat there (a blob stretched the way it flew, the flatter it struck the longer, with lobes and
  * fingers at its front edge and drops flung on past it); on a wall a heavy one runs down and drips off the bottom, and
  * a ceiling's drips now and then. A stain dries from fresh to dark brown over {@link #DRY} ticks and fades away by
- * {@link #LIFE}; rain washes it away three times as fast. When a block changes, its stains go; when every slot is used,
- * the oldest goes.
+ * {@link #LIFE}; rain washes it away three times as fast, and water over it washes it off at once, the blood drifting away
+ * as a cloud ({@link Water}). When a block changes, its stains go: a broken block's blood falls as a few drops that splat
+ * again below, and a door's turns with it as it swings. When every slot is used, the oldest goes.
+ *
+ * <p>With Jaymo's Powers the same stains hold Powers' blood too ({@link StainApi}): its pools, wall and ceiling marks, prints
+ * and lasting stains are painted in here, in block pixels.
  *
  * <p>Cost: a client tick looks over at most {@link #CHECKS_PER_TICK} stains (rain, a changed block, gone); a frame draws
  * each stain within {@link #RANGE} blocks ({@link #RANGE_REDUCED} on the lighter setting) and facing the camera as one
  * quad, one batch per sheet, and sends at most {@link StainSheet#UPLOADS_PER_FRAME} sheets.
  */
 final class Stains {
-	/** Ticks a stain takes to dry brown, and to be gone (6 minutes), and how long it takes to fade before that. */
-	static final int DRY = 4800, LIFE = 7200, FADE = 1200;
+	/**
+	 * Ticks a stain takes to dry brown (4 minutes), and to be gone (10 minutes, as Powers' lasting stains: Andy's pick,
+	 * 2026-12-17), and how long it takes to fade before that.
+	 */
+	static final int DRY = 4800, LIFE = 12000, FADE = 1200;
 	/** Stains at once, at most, and on the lighter setting. */
-	static final int MAX = StainSheet.SLOTS - 1, MAX_REDUCED = 512;
+	static final int MAX = StainSheet.SLOTS - StainSheet.FIRST_STAIN, MAX_REDUCED = 512;
+	/** A drop at least this big leaves the finest flecks round its splat (Andy: flecks only from heavy hits). */
+	static final float FLECKS_FROM = 1.0F;
+	/** Stains within this many blocks of the player are looked at every {@link #NEAR_EVERY} ticks (a block broken, a door swung). */
+	static final double NEAR = 16.0;
+	static final int NEAR_EVERY = 2;
+	/** Glowing (magma) blood cools to a dark crust over this many ticks; what it cools to. */
+	static final int GLOW_TICKS = 900;
+	static final int CRUST = 0x3A2622;
+	/** Covered pixels of a broken block's stain that fall as drops, at most. */
+	static final int FALL_DROPS = 3;
 	/** How far off (blocks) stains are drawn. */
 	static final double RANGE = 48.0, RANGE_REDUCED = 32.0;
 	/** Stains looked over each tick. */
@@ -48,14 +68,19 @@ final class Stains {
 
 	/** One stained side of one block. */
 	static final class Stain {
-		final BlockPos pos;
-		final Direction face;
-		final BlockState state;
+		BlockPos pos;
+		Direction face;
+		BlockState state;
 		final int slot;
 		/** Where the side is, across the block (0 to 1), and the part of it the block covers (0 to 1 each way). */
-		final float depth, u0, u1, v0, v1;
+		float depth, u0, u1, v0, v1;
 		int color;
 		long born, checked;
+		/** Glowing blood (magma): lit by itself while hot, cooling to a crust. */
+		boolean glow;
+		/** Wiped, burned or drawn away: fading out from this tick over {@link #fadeTicks}. */
+		long fadeFrom = Long.MAX_VALUE;
+		int fadeTicks;
 		/** Drops still to fall from a ceiling's stain. */
 		int drips;
 		int index;
@@ -80,6 +105,8 @@ final class Stains {
 	private static final Map<BlockPos, Stain[]> BY_BLOCK = new HashMap<>();
 	private static final List<Stain> ALL = new ArrayList<>();
 	private static final List<Stain> DRIPPING = new ArrayList<>();
+	private static final List<Stain> FADING = new ArrayList<>();
+	private static int nearTick;
 	private static final int[] FREE = new int[StainSheet.SLOTS];
 	private static int free = -1, checkAt;
 	private static final RandomSource RANDOM = RandomSource.create();
@@ -101,6 +128,7 @@ final class Stains {
 		ALL.clear();
 		BY_BLOCK.clear();
 		DRIPPING.clear();
+		FADING.clear();
 		free = -1;
 	}
 
@@ -188,9 +216,9 @@ final class Stains {
 
 	private static int takeSlot() {
 		if (free < 0) {
-			// first time: every slot but the drop's is free
+			// first time: every slot but the drop's and the solid one is free
 			free = 0;
-			for (int slot = StainSheet.SLOTS - 1; slot >= 1; slot--) {
+			for (int slot = StainSheet.SLOTS - 1; slot >= StainSheet.FIRST_STAIN; slot--) {
 				FREE[free++] = slot;
 			}
 		}
@@ -248,8 +276,12 @@ final class Stains {
 	}
 
 	/** Fresh blood on {@code stain}: it looks fresher again, and takes a little of the new blood's colour. */
-	private static void freshen(Stain stain, long now, int color) {
+	static void freshen(Stain stain, long now, int color) {
 		stain.born = Math.max(stain.born, now - DRY / 4);
+		if (stain.fadeFrom != Long.MAX_VALUE) {
+			// (bled on again while it was being wiped away: it stays)
+			stain.fadeFrom = Long.MAX_VALUE;
+		}
 		if (color != stain.color) {
 			stain.color = mix(stain.color, color, 0.3F);
 		}
@@ -270,7 +302,7 @@ final class Stains {
 		Vec3 u = axisU(face), v = axisV(face);
 		float vu = (float) velocity.dot(u), vv = (float) velocity.dot(v), vn = (float) Math.abs(velocity.dot(axisA(face)));
 		boolean light = BloodSettings.reduced();
-		Paint.splat(stain.slot, cu, cv, vu, vv, vn, size, light, RANDOM);
+		Paint.splat(stain.slot, cu, cv, vu, vv, vn, size, light || size < FLECKS_FROM, RANDOM);
 		if (face.getAxis() != Direction.Axis.Y && size >= 0.7F && RANDOM.nextFloat() < 0.55F) {
 			// a run down the wall, dripping off the bottom if it gets there
 			int length = 3 + RANDOM.nextInt(2 + Math.round(6 * size));
@@ -329,10 +361,37 @@ final class Stains {
 		return found >= 120 ? stain.color : -1;
 	}
 
-	/** A tick: a few stains looked over (rain, a changed block, faded away), and ceilings drip. */
-	static void tick(ClientLevel level) {
+	/** A tick: a few stains looked over (rain, a changed block, faded away), the ones near looked at often, and ceilings drip. */
+	static void tick(ClientLevel level, Vec3 player) {
 		long now = level.getGameTime();
 		boolean raining = level.isRaining();
+		if (++nearTick >= NEAR_EVERY) {
+			nearTick = 0;
+			for (int i = ALL.size() - 1; i >= 0; i--) {
+				if (i >= ALL.size()) {
+					continue;
+				}
+				Stain stain = ALL.get(i);
+				if (stain.pos.distToCenterSqr(player) <= NEAR * NEAR && level.hasChunkAt(stain.pos)) {
+					BlockState state = level.getBlockState(stain.pos);
+					if (state != stain.state) {
+						changed(level, stain, state);
+					} else if (washed(level, stain)) {
+						Water.wash(level, stain);
+						remove(stain);
+					}
+				}
+			}
+		}
+		for (int i = FADING.size() - 1; i >= 0; i--) {
+			Stain stain = FADING.get(i);
+			if (stain.gone || stain.fadeFrom == Long.MAX_VALUE) {
+				FADING.remove(i);
+			} else if (now - stain.fadeFrom >= stain.fadeTicks) {
+				FADING.remove(i);
+				remove(stain);
+			}
+		}
 		for (int n = 0; n < CHECKS_PER_TICK && !ALL.isEmpty(); n++) {
 			if (checkAt >= ALL.size()) {
 				checkAt = 0;
@@ -344,9 +403,16 @@ final class Stains {
 				// rain washes it three times as fast
 				stain.born -= since * 2;
 			}
-			if (now - stain.born >= LIFE || level.hasChunkAt(stain.pos) && level.getBlockState(stain.pos) != stain.state) {
+			if (now - stain.born >= LIFE) {
 				remove(stain);
 				// (the last one took its place: look at that one next)
+			} else if (level.hasChunkAt(stain.pos) && level.getBlockState(stain.pos) != stain.state) {
+				if (!changed(level, stain, level.getBlockState(stain.pos))) {
+					checkAt++;
+				}
+			} else if (level.hasChunkAt(stain.pos) && washed(level, stain)) {
+				Water.wash(level, stain);
+				remove(stain);
 			} else {
 				checkAt++;
 			}
@@ -373,12 +439,130 @@ final class Stains {
 		}
 	}
 
+	/** Whether water stands over {@code stain} (or in its block): it's washed off. */
+	private static boolean washed(ClientLevel level, Stain stain) {
+		return level.getFluidState(stain.pos.relative(stain.face)).is(FluidTags.WATER) || level.getFluidState(stain.pos).is(FluidTags.WATER);
+	}
+
+	/**
+	 * {@code stain}'s block is {@code now} something else. A door that swung keeps its blood, turned with it; otherwise the
+	 * stain goes, and if the block was broken (nothing to stand on now) a few drops of it fall. True if the stain is kept.
+	 */
+	private static boolean changed(ClientLevel level, Stain stain, BlockState now) {
+		if (swung(stain, now)) {
+			return true;
+		}
+		if (now.getCollisionShape(level, stain.pos).isEmpty()) {
+			fall(stain);
+		}
+		remove(stain);
+		return false;
+	}
+
+	/** A few of a broken block's stained pixels fall as drops (Andy's pick: blood falls off a broken bloody block). */
+	private static void fall(Stain stain) {
+		int fallen = 0;
+		for (int tries = 0; tries < 24 && fallen < FALL_DROPS; tries++) {
+			int x = RANDOM.nextInt(16), y = RANDOM.nextInt(16);
+			if (StainSheet.cover(stain.slot, x, y) >= 100) {
+				Vec3 at = point(stain, x + 0.5F, y + 0.5F, 0.02);
+				Drops.add(at.x, at.y, at.z, (RANDOM.nextFloat() - 0.5F) * 0.04F, -0.02, (RANDOM.nextFloat() - 0.5F) * 0.04F, stain.color,
+					0.5F + 0.4F * RANDOM.nextFloat());
+				fallen++;
+			}
+		}
+	}
+
+	/**
+	 * Whether {@code now} is {@code stain}'s door swung open or shut: if so the stain turns with it (a quarter turn about
+	 * the hinge, as the door's own shape does) and is kept; a door that only changed otherwise (powered) keeps it as it is.
+	 */
+	private static boolean swung(Stain stain, BlockState now) {
+		BlockState was = stain.state;
+		if (was.getBlock() != now.getBlock() || !(now.getBlock() instanceof DoorBlock) || !was.hasProperty(DoorBlock.OPEN)) {
+			return false;
+		}
+		boolean open = now.getValue(DoorBlock.OPEN);
+		if (open == was.getValue(DoorBlock.OPEN) && now.getValue(DoorBlock.FACING) == was.getValue(DoorBlock.FACING)
+			&& now.getValue(DoorBlock.HINGE) == was.getValue(DoorBlock.HINGE)) {
+			stain.state = now;
+			return true;
+		}
+		if (open == was.getValue(DoorBlock.OPEN) || stain.face.getAxis() == Direction.Axis.Y) {
+			return false;
+		}
+		// opening, a right-hinged door turns anticlockwise (seen from above), a left-hinged one clockwise; shutting, back
+		boolean right = now.getValue(DoorBlock.HINGE) == DoorHingeSide.RIGHT;
+		Direction face = right == open ? stain.face.getCounterClockWise() : stain.face.getClockWise();
+		Stain[] sides = BY_BLOCK.get(stain.pos);
+		if (sides == null || sides[face.ordinal()] != null && sides[face.ordinal()] != stain) {
+			return false;
+		}
+		VoxelShape shape = now.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, stain.pos);
+		if (shape.isEmpty()) {
+			return false;
+		}
+		Direction.Axis uAxis = face.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+		sides[stain.face.ordinal()] = null;
+		sides[face.ordinal()] = stain;
+		stain.face = face;
+		stain.state = now;
+		stain.depth = (float) Mth.clamp(face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? shape.max(face.getAxis())
+			: shape.min(face.getAxis()), 0.0, 1.0);
+		stain.u0 = (float) Mth.clamp(shape.min(uAxis), 0.0, 1.0);
+		stain.u1 = (float) Mth.clamp(shape.max(uAxis), 0.0, 1.0);
+		stain.v0 = (float) Mth.clamp(shape.min(Direction.Axis.Y), 0.0, 1.0);
+		stain.v1 = (float) Mth.clamp(shape.max(Direction.Axis.Y), 0.0, 1.0);
+		return true;
+	}
+
+	/** Wiped, burned or drawn away: {@code stain} fades out over {@code ticks} (sooner than it would, never later). */
+	static void fadeOut(Stain stain, long now, int ticks) {
+		long end = now + ticks;
+		if (stain.fadeFrom != Long.MAX_VALUE && stain.fadeFrom + stain.fadeTicks <= end) {
+			return;
+		}
+		if (stain.fadeFrom == Long.MAX_VALUE) {
+			FADING.add(stain);
+		}
+		stain.fadeFrom = now;
+		stain.fadeTicks = Math.max(1, ticks);
+	}
+
+	/** Every stain on a block within {@code range} of {@code at}, each once. */
+	static List<Stain> around(Vec3 at, double range) {
+		List<Stain> found = new ArrayList<>();
+		int r = Mth.ceil(range);
+		BlockPos centre = BlockPos.containing(at);
+		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-r, -r, -r), centre.offset(r, r, r))) {
+			Stain[] sides = BY_BLOCK.get(pos);
+			if (sides == null) {
+				continue;
+			}
+			for (Stain side : sides) {
+				if (side != null && !side.gone) {
+					found.add(side);
+				}
+			}
+		}
+		return found;
+	}
+
 	/** The colour (ARGB) {@code stain} is drawn in now: drying darker, fading at the end. */
 	static int tint(Stain stain, long now) {
 		long age = now - stain.born;
-		float dry = Mth.clamp(age / (float) DRY, 0.0F, 1.0F);
-		int rgb = mix(stain.color, dried(stain.color), dry * dry * (3.0F - 2.0F * dry));
-		float alpha = 0.92F * Mth.clamp((LIFE - age) / (float) FADE, 0.0F, 1.0F);
+		int rgb;
+		if (stain.glow) {
+			float cool = Mth.clamp(age / (float) GLOW_TICKS, 0.0F, 1.0F);
+			rgb = mix(stain.color, CRUST, cool * cool);
+		} else {
+			float dry = Mth.clamp(age / (float) DRY, 0.0F, 1.0F);
+			rgb = mix(stain.color, dried(stain.color), dry * dry * (3.0F - 2.0F * dry));
+		}
+		float alpha = 0.92F * BloodSettings.opacity() * Mth.clamp((LIFE - age) / (float) FADE, 0.0F, 1.0F);
+		if (stain.fadeFrom != Long.MAX_VALUE) {
+			alpha *= Mth.clamp(1.0F - (now - stain.fadeFrom) / (float) stain.fadeTicks, 0.0F, 1.0F);
+		}
 		return Math.round(alpha * 255) << 24 | rgb;
 	}
 
@@ -428,6 +612,11 @@ final class Stains {
 			}
 			boolean edge = stain.depth <= 0.01F || stain.depth >= 0.99F;
 			int light = LightCoordsUtil.getLightCoords(level, edge ? stain.pos.relative(stain.face) : stain.pos);
+			if (stain.glow && now - stain.born < GLOW_TICKS) {
+				// hot magma blood lights itself
+				int heat = Math.round(15.0F * (1.0F - (now - stain.born) / (float) GLOW_TICKS));
+				light = light & 0xFFFF0000 | Math.max(light >> 4 & 0xF, heat) << 4;
+			}
 			int page = StainSheet.page(stain.slot);
 			if (PAGES[page] == null) {
 				PAGES[page] = new ArrayList<>();

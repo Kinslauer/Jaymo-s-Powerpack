@@ -49,6 +49,8 @@ final class BloodDrop extends SingleQuadParticle {
 	private boolean mirrored;
 	/** (0.20.86) A drip: drawn on its sheet's first frame only. */
 	private boolean still;
+	/** Thrown by an artery's jet: where it lands it draws a line along the way it flew ({@link KitchenStains#jet}). */
+	private boolean jet;
 
 	BloodDrop(ClientLevel level, double x, double y, double z, double xd, double yd, double zd, SpriteSet sprites, int frames,
 		int textureSize, boolean directional, int color, float scale, boolean stains) {
@@ -99,6 +101,16 @@ final class BloodDrop extends SingleQuadParticle {
 		return n;
 	}
 
+	/** An artery's jet threw it: with Kitchen's stains, it draws a line where it lands. */
+	void jet() {
+		this.jet = true;
+	}
+
+	/** Its size as one of Kitchen's drops (about 0.4 to 1.6). */
+	private float kitchenSize() {
+		return Mth.clamp(this.getQuadSize(0.0F) * 2.0F, 0.4F, 1.6F);
+	}
+
 	/** (0.20.41) A drop off the end of a run on a wall: no toss, it just falls. */
 	BloodDrop drip() {
 		// (0.20.86) it stays a drop the whole way down (its sheet's first frame), never opening into the star
@@ -137,6 +149,11 @@ final class BloodDrop extends SingleQuadParticle {
 			Vec3 to = from.add(pxd * 2.0 + Math.signum(pxd) * 0.1, pyd, pzd * 2.0 + Math.signum(pzd) * 0.1);
 			var hit = this.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
 			if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getDirection().getAxis() != net.minecraft.core.Direction.Axis.Y) {
+				if (this.jet && KitchenStains.on()) {
+					KitchenStains.jet(this.level, hit, new Vec3(pxd, pyd, pzd), this.color, this.kitchenSize());
+					this.remove();
+					return;
+				}
 				BloodWallMark.splat(this.level, hit.getBlockPos(), hit.getLocation(), hit.getDirection(), this.color, this.getQuadSize(0.0F));
 				this.remove();
 				return;
@@ -153,6 +170,14 @@ final class BloodDrop extends SingleQuadParticle {
 				Vec3 at = new Vec3(this.x, this.y, this.z);
 				Vec3 ground = this.level.clip(new ClipContext(at.add(0.0, 0.6, 0.0), at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
 					CollisionContext.empty())).getLocation();
+				if (this.jet && KitchenStains.on() && this.color != BloodParticles.MAGMA) {
+					// an artery's jet: a line along the floor the way it flew (and up a wall it meets)
+					KitchenStains.jet(this.level, new net.minecraft.world.phys.BlockHitResult(ground, net.minecraft.core.Direction.UP,
+						BlockPos.containing(ground.x, ground.y - 0.01, ground.z), false), new Vec3(pxd, pyd, pzd), this.color, this.kitchenSize());
+					this.splat();
+					this.remove();
+					return;
+				}
 				this.level.addParticle(new BloodParticles.Puddle(this.color, this.getQuadSize(0.0F)), true, false, ground.x, ground.y, ground.z,
 					0.0, 0.0, 0.0);
 				this.splat();
@@ -222,6 +247,16 @@ final class BloodDrop extends SingleQuadParticle {
 	@Override
 	public void extract(QuadParticleRenderState state, Camera camera, float partialTick) {
 		if (ownDrip(camera, partialTick) || atTheEye(camera, partialTick)) {
+			return;
+		}
+		if (KitchenStains.on()) {
+			// drawn as one of Kitchen's streaks (Andy's pick: flying drops as small red streaks); in water it's Kitchen's cloud
+			if (this.underwater) {
+				this.remove();
+				return;
+			}
+			KitchenStains.streak(Mth.lerp(partialTick, this.xo, this.x), Mth.lerp(partialTick, this.yo, this.y), Mth.lerp(partialTick, this.zo, this.z),
+				this.xd, this.yd, this.zd, this.color, this.kitchenSize());
 			return;
 		}
 		if (this.directional) {

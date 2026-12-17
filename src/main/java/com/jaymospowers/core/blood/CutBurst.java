@@ -51,7 +51,7 @@ public final class CutBurst {
 		RandomSource random = level.getRandom();
 		int color = BladeBlood.color(target);
 		float scale = Mth.clamp(target.getBbWidth() / 0.6F, 0.6F, 2.0F);
-		BloodParticles.Spray spray = new BloodParticles.Spray(color, scale * 0.9F);
+		BloodParticles.Spray spray = BloodParticles.Spray.jet(color, scale * 0.9F, true);
 		// the striker's frame: right and up as he sees it, toward him
 		Vec3 eye = by.getEyePosition();
 		Vec3 centre = target.getBoundingBox().getCenter().add(0.0, target.getBbHeight() * 0.1, 0.0);

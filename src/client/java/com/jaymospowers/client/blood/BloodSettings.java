@@ -22,11 +22,19 @@ import net.minecraft.network.chat.Component;
  * pools, stains, prints or wall marks, no blood on bodies, corpses or what's held, no drips or flies, and none of
  * Jaymo's Kitchen's chunks and insides of a body blown apart or eaten (it asks {@link #off} by name). The bodies
  * themselves, and everything the server does with blood, stay as they are.
+ * <p>
+ * Andy's sliders (2026-12-17): how much blood, 0 to 200% ({@link #percent}, 0 is off; the four amounts above are stops on
+ * it), and how opaque its stains are, 30 to 100% ({@link #opacity}).
  */
 public final class BloodSettings {
 	/** The choices: the share of drops drawn, and of how long a passing pool lies. */
 	public enum Amount {
 		OFF(0.0F, 0.0F, 0), LIGHT(0.5F, 0.5F, 1500), NORMAL(1.0F, 1.0F, 3000), HEAVY(1.6F, 1.5F, 6000);
+
+		/** Where it stands on the amount slider (percent). */
+		public int percent() {
+			return Math.round(this.drops * 100.0F);
+		}
 
 		/** The share of drops drawn, the share of how long pools and stains are drawn, and the most stains drawn at once. */
 		public final float drops, life;
@@ -74,8 +82,12 @@ public final class BloodSettings {
 	/** The grey streamer safe draws blood in. */
 	static final int SAFE_GREY = 0x8C8C8C;
 
-	private static final String FILE = "jaymospowers-blood.properties", KEY = "amount", GORE_KEY = "gore", SAFE_KEY = "streamer_safe";
+	private static final String FILE = "jaymospowers-blood.properties", KEY = "amount", GORE_KEY = "gore", SAFE_KEY = "streamer_safe",
+		PERCENT_KEY = "percent", OPACITY_KEY = "opacity";
+	/** The sliders' ends and steps (percent). */
+	public static final int MOST = 200, OPACITY_LEAST = 30, OPACITY_MOST = 100, STEP = 5;
 	private static Amount amount = Amount.NORMAL;
+	private static int percent = 100, opacity = 100;
 	private static Gore gore = Gore.MEDIUM;
 	private static boolean streamerSafe;
 	private static boolean loaded;
@@ -83,6 +95,7 @@ public final class BloodSettings {
 	private BloodSettings() {
 	}
 
+	/** The stop on the amount slider nearest where it is (Off only at 0). */
 	public static Amount amount() {
 		if (!loaded) {
 			loaded = true;
@@ -91,9 +104,78 @@ public final class BloodSettings {
 		return amount;
 	}
 
+	/** How much blood, 0 to {@link #MOST} percent. */
+	public static int percent() {
+		amount();
+		return percent;
+	}
+
+	/** How opaque stains are, {@link #OPACITY_LEAST} to 100 percent. */
+	public static int opacity() {
+		amount();
+		return opacity;
+	}
+
+	/** The share of drops drawn (0 to 2). */
+	public static float share() {
+		return percent() / 100.0F;
+	}
+
+	/** The share of how long pools and stains are drawn: as the stops have it, between them in step. */
+	public static float lifeShare() {
+		return scaled(a -> a.life);
+	}
+
+	/** The most stains drawn at once. */
+	public static int stainCap() {
+		return Math.round(scaled(a -> (float) a.stains));
+	}
+
+	/** A stop's value, worked out for where the slider is between the stops (past Heavy, on in step). */
+	private static float scaled(java.util.function.ToDoubleFunction<Amount> of) {
+		int p = percent();
+		Amount[] stops = Amount.values();
+		for (int i = 1; i < stops.length; i++) {
+			if (p <= stops[i].percent() || i == stops.length - 1) {
+				Amount lo = stops[i - 1], hi = stops[i];
+				float t = (p - lo.percent()) / (float) (hi.percent() - lo.percent());
+				return (float) Math.max(0.0, of.applyAsDouble(lo) + (of.applyAsDouble(hi) - of.applyAsDouble(lo)) * t);
+			}
+		}
+		return (float) of.applyAsDouble(Amount.NORMAL);
+	}
+
+	/** Sets the amount slider ({@code to} percent, 0 to {@link #MOST}). */
+	public static void setPercent(int to) {
+		amount();
+		percent = Math.clamp(to, 0, MOST);
+		amount = nearest(percent);
+		save();
+	}
+
+	/** Sets how opaque stains are ({@code to} percent). */
+	public static void setOpacity(int to) {
+		amount();
+		opacity = Math.clamp(to, OPACITY_LEAST, OPACITY_MOST);
+		save();
+	}
+
+	private static Amount nearest(int p) {
+		if (p == 0) {
+			return Amount.OFF;
+		}
+		Amount best = Amount.NORMAL;
+		for (Amount a : Amount.values()) {
+			if (a != Amount.OFF && Math.abs(a.percent() - p) < Math.abs(best.percent() - p)) {
+				best = a;
+			}
+		}
+		return best;
+	}
+
 	/** Whether this player has blood (and gore) turned off altogether. */
 	public static boolean off() {
-		return amount() == Amount.OFF;
+		return percent() == 0;
 	}
 
 	/** How much gore this player sees. */
@@ -119,6 +201,7 @@ public final class BloodSettings {
 	public static void set(Amount to) {
 		amount();
 		amount = to;
+		percent = to.percent();
 		save();
 	}
 
@@ -131,7 +214,7 @@ public final class BloodSettings {
 	/** The preset this player's blood and gore match, or null if they differ from all of them. */
 	public static @org.jspecify.annotations.Nullable Preset preset() {
 		for (Preset preset : Preset.values()) {
-			if (preset.amount == amount() && preset.gore == gore) {
+			if (preset.amount.percent() == percent() && preset.gore == gore) {
 				return preset;
 			}
 		}
@@ -142,6 +225,7 @@ public final class BloodSettings {
 	public static void set(Preset preset) {
 		amount();
 		amount = preset.amount;
+		percent = preset.amount.percent();
 		gore = preset.gore;
 		save();
 		setHitReactionStrength(preset);
@@ -165,8 +249,10 @@ public final class BloodSettings {
 		props.setProperty(KEY, amount.name());
 		props.setProperty(GORE_KEY, gore.name());
 		props.setProperty(SAFE_KEY, Boolean.toString(streamerSafe));
+		props.setProperty(PERCENT_KEY, Integer.toString(percent));
+		props.setProperty(OPACITY_KEY, Integer.toString(opacity));
 		try (OutputStream out = Files.newOutputStream(file())) {
-			props.store(out, "Jaymo's Powers: how much blood you see (OFF, LIGHT, NORMAL, HEAVY), the gore level (LOW, MEDIUM, HIGH) and streamer safe");
+			props.store(out, "Jaymo's Powers: how much blood you see (OFF, LIGHT, NORMAL, HEAVY; percent 0-200), stain opacity (30-100), the gore level (LOW, MEDIUM, HIGH) and streamer safe");
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the blood setting", e);
 		}
@@ -183,11 +269,17 @@ public final class BloodSettings {
 			amount = Amount.valueOf(props.getProperty(KEY, Amount.NORMAL.name()).trim().toUpperCase(Locale.ROOT));
 			gore = Gore.valueOf(props.getProperty(GORE_KEY, Gore.MEDIUM.name()).trim().toUpperCase(Locale.ROOT));
 			streamerSafe = Boolean.parseBoolean(props.getProperty(SAFE_KEY, "false").trim());
+			// (an older file has only the amount: the slider stands at its stop)
+			percent = Math.clamp(Integer.parseInt(props.getProperty(PERCENT_KEY, Integer.toString(amount.percent())).trim()), 0, MOST);
+			opacity = Math.clamp(Integer.parseInt(props.getProperty(OPACITY_KEY, "100").trim()), OPACITY_LEAST, OPACITY_MOST);
+			amount = nearest(percent);
 		} catch (IOException | IllegalArgumentException e) {
 			JaymosPowers.LOGGER.warn("Couldn't read the blood setting; using Normal", e);
 			amount = Amount.NORMAL;
 			gore = Gore.MEDIUM;
 			streamerSafe = false;
+			percent = 100;
+			opacity = 100;
 		}
 	}
 

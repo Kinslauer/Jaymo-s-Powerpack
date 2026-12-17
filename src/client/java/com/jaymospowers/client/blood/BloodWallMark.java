@@ -85,6 +85,8 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 	private int drips;
 	/** (0.20.54) When the rain started washing it off (it fades from then), or -1. */
 	private int washFrom = -1;
+	/** With Kitchen's stains: whether it has been painted into them, and its fading away passed on. */
+	private boolean painted, fadeSent;
 	/** The lasting stain that poured it over the edge (null: a splat): when that's scrubbed or washed away, so is this. */
 	private @Nullable BloodPuddle from;
 
@@ -155,6 +157,23 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 		if (this.magma && this.age < BloodParticles.MAGMA_COOLS / 2 && this.random.nextFloat() < 0.02F) {
 			Vec3 at = this.point(0.0, -this.run * 0.5, 0.05);
 			this.level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, at.x, at.y, at.z, 0.0, 0.02, 0.0);
+		}
+		if (KitchenStains.on()) {
+			this.paint();
+		}
+	}
+
+	/** Paints it into Kitchen's stains once (the splat, and the run down from it), and passes on its fading away. */
+	private void paint() {
+		Vec3 at = new Vec3(this.ax, this.ay, this.az);
+		if (!this.painted) {
+			this.painted = true;
+			KitchenStains.wall(this.level, this.face, at, this.color, this.splat, Math.round(this.run * 16.0F));
+		}
+		if (this.washFrom >= 0 && !this.fadeSent) {
+			this.fadeSent = true;
+			KitchenStains.fade(this.level, this.ax, this.ay - this.run * 0.5, this.az, Math.max(this.splat, this.run) * 0.5 + 0.2,
+				Math.max(1, this.lifetime - this.age));
 		}
 	}
 
@@ -287,7 +306,8 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 
 	@Override
 	public void emit(BloodDecals.State decals, Camera camera, float partialTick) {
-		if (BloodSettings.off()) {
+		if (BloodSettings.off() || KitchenStains.on()) {
+			// (painted into Kitchen's stains instead)
 			return;
 		}
 		float age = this.age + partialTick;

@@ -51,6 +51,11 @@ final class BloodCloud extends SingleQuadParticle {
 			return;
 		}
 		color = BloodSettings.tint(color);
+		if (KitchenStains.on()) {
+			// Kitchen's cloud: puffs layered under the surface for 20 to 30 seconds, and the water reddening for minutes
+			KitchenStains.cloud(level, x, surface - 0.02, z, color, dropSize * SIZE);
+			return;
+		}
 		var engine = Minecraft.getInstance().particleEngine;
 		engine.add(new BloodCloud(level, x, surface, z, sprites, color, dropSize * SIZE, false));
 		for (int i = 0; i < BITS; i++) {

@@ -48,6 +48,8 @@ public class JaymosKitchen implements ModInitializer {
 		// and its combat (lock-ons, guards, clashes, Kitchen's own combat mode and strings), likewise
 		com.jaymoskitchen.combat.KitchenCombat.init();
 		com.jaymoskitchen.blood.Splatter.init();
+		// writing in blood, for everyone (with or without Powers)
+		com.jaymoskitchen.blood.BloodWriting.init();
 		com.jaymoskitchen.rest.KitchenRest.init();
 		com.jaymoskitchen.fishing.KitchenFishing.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have

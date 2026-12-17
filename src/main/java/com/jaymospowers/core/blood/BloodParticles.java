@@ -38,16 +38,30 @@ public final class BloodParticles {
 	 * leaves its own short-lived splash where it lands unless {@code stains} is false (a cut's drip, whose lasting stain
 	 * the server lays, {@link BloodTrail}).
 	 */
-	public record Spray(int color, float scale, boolean stains) implements ParticleOptions {
+	public record Spray(int color, float scale, boolean stains, boolean jet) implements ParticleOptions {
 		public static final MapCodec<Spray> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.INT.fieldOf("color").forGetter(Spray::color),
 			Codec.FLOAT.optionalFieldOf("scale", 1.0F).forGetter(Spray::scale),
-			Codec.BOOL.optionalFieldOf("stains", true).forGetter(Spray::stains)).apply(i, Spray::new));
+			Codec.BOOL.optionalFieldOf("stains", true).forGetter(Spray::stains),
+			Codec.BOOL.optionalFieldOf("jet", false).forGetter(Spray::jet)).apply(i, Spray::new));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Spray> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.INT, Spray::color, ByteBufCodecs.FLOAT, Spray::scale, ByteBufCodecs.BOOL, Spray::stains, Spray::new);
+			ByteBufCodecs.INT, Spray::color, ByteBufCodecs.FLOAT, Spray::scale, ByteBufCodecs.BOOL, Spray::stains, ByteBufCodecs.BOOL, Spray::jet,
+			Spray::new);
 
 		public Spray(int color, float scale) {
-			this(color, scale, true);
+			this(color, scale, true, false);
+		}
+
+		public Spray(int color, float scale, boolean stains) {
+			this(color, scale, stains, false);
+		}
+
+		/**
+		 * An artery's jet (a cut stump, a throat, a cut burst): where its drops land they draw a line along the way they
+		 * flew, up a wall they meet (Andy's pick: lines only from arterial jets).
+		 */
+		public static Spray jet(int color, float scale, boolean stains) {
+			return new Spray(color, scale, stains, true);
 		}
 
 		@Override

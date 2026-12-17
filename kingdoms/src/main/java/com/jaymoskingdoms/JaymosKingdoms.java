@@ -646,6 +646,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Skills.register();
 		// (0.7.353) Might and Packhorse ease hauling bodies in Kitchen
 		KitchenCompat.registerBrawn();
+		KitchenCompat.registerBloodWriting();
 		KitchenCompat.registerButcherLiking();
 		// Kitchen's water quality: fouler with the world tier, townsfolk warn you off foul water, Rangers read it
 		FoulWater.register();

@@ -184,7 +184,12 @@ public final class Theft {
 		 */
 		PLANTING(Weight.MEDIUM, "planting"),
 		/** A child carried off over a player's shoulder where its people hear it cry ({@link ChildSnatching}, Andy 2026-12-16). */
-		KIDNAP(Weight.HEAVY, "kidnap");
+		KIDNAP(Weight.HEAVY, "kidnap"),
+		/**
+		 * Writing in blood on a realm's walls or ground where its people see (Kitchen's {@code BloodWriting}, Andy's pick
+		 * 2026-12-17): its guards take it for the forbidden arts, a small crime.
+		 */
+		BLOOD_WRITING(Weight.LIGHT, "blood_writing");
 
 		final Weight weight;
 		final String cry;
@@ -637,6 +642,28 @@ public final class Theft {
 			return;
 		}
 		commit(player, level, f, blood ? Crime.BLOOD_MAGIC : Crime.NECROMANCY, pos, null, false);
+	}
+
+	/** How far (blocks) villagers who see someone writing in blood take fright. */
+	static final double BLOOD_WRITING_SEEN = 16.0;
+
+	/**
+	 * {@code player} is writing in blood at {@code pos} (Jaymo's Kitchen tells us now and then): villagers who see it are
+	 * afraid and run from it, and in a kingdom's land its guards take it for the forbidden arts, a small crime.
+	 */
+	static void bloodWriting(ServerPlayer player, BlockPos pos) {
+		if (player.isCreative() || player.isSpectator() || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Vec3 at = Vec3.atCenterOf(pos);
+		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(BLOOD_WRITING_SEEN),
+			x -> x.isAlive() && !x.isSleeping() && x.hasLineOfSight(player))) {
+			Frights.scare(level, v, at);
+		}
+		Faction f = lawAt(level, pos);
+		if (f != null && f.type() == FactionType.KINGDOM) {
+			commit(player, level, f, Crime.BLOOD_WRITING, pos, null, false);
+		}
 	}
 
 	/** Reputation lost on top of a heavy crime, seen, for making a brute of a captive; and with the settlement a villager was made from, seen or not. */

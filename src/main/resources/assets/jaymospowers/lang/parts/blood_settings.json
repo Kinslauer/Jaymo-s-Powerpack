@@ -4,16 +4,18 @@
   "options.jaymospowers.blood.light": "Light",
   "options.jaymospowers.blood.normal": "Normal",
   "options.jaymospowers.blood.heavy": "Heavy",
-  "options.jaymospowers.blood.tooltip": "How much blood you see: drops thrown by hits, how long pools and stains stay, and how many stains are shown at once. Off shows no blood or gore at all. Others can still track the trails and stains.",
+  "options.jaymospowers.blood.tooltip": "How much blood you see, 0 to 200%: drops thrown by hits, how long pools and stains stay, and how many stains are shown at once. Off (0%) shows no blood or gore at all. Others can still track the trails and stains.",
   "options.jaymospowers.gore": "Gore preset",
   "options.jaymospowers.gore.light": "Light",
   "options.jaymospowers.gore.cinematic": "Cinematic",
   "options.jaymospowers.gore.brutal": "Brutal",
-  "options.jaymospowers.gore.tooltip": "Light: a little blood, little gore. Cinematic: normal blood, some gore. Brutal: heavy blood and the most gore. Sets the Blood button above.",
+  "options.jaymospowers.gore.tooltip": "Light: a little blood, little gore. Cinematic: normal blood, some gore. Brutal: heavy blood and the most gore. Sets the Blood slider above.",
   "options.jaymospowers.streamer_safe": "Streamer safe",
   "options.jaymospowers.streamer_safe.tooltip": "Blood draws as grey dust, severed parts and gibs are not drawn, bodies stay whole and wound marks are hidden.",
   "subtitles.jaymospowers.blood.squelch": "Footsteps squelch in blood",
   "subtitles.jaymospowers.blood.hit": "Wet hit",
   "subtitles.jaymospowers.blood.burst": "Body bursts",
-  "subtitles.jaymospowers.verdant.regrow": "Limb crunches back"
+  "subtitles.jaymospowers.verdant.regrow": "Limb crunches back",
+  "options.jaymospowers.blood_opacity": "Blood opacity",
+  "options.jaymospowers.blood_opacity.tooltip": "How see-through blood stains on the ground, walls and in water are, 30 to 100%."
 }

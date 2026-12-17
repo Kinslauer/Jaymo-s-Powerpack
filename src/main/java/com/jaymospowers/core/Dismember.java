@@ -1973,7 +1973,7 @@ public final class Dismember {
 			? -0.3 : 0.4, 0.0).normalize();
 		double speed = fallen ? SPURT_SPEED_FALLEN : SPURT_SPEED;
 		int drops = fallen ? SPURT_DROPS_FALLEN : SPURT_DROPS;
-		var spray = new com.jaymospowers.core.blood.BloodParticles.Spray(BladeBlood.color(body), fallen ? SPURT_SIZE_FALLEN : SPURT_SIZE, true);
+		var spray = com.jaymospowers.core.blood.BloodParticles.Spray.jet(BladeBlood.color(body), fallen ? SPURT_SIZE_FALLEN : SPURT_SIZE, true);
 		var random = level.getRandom();
 		for (int i = 0; i < drops; i++) {
 			double push = speed * (0.7 + random.nextDouble() * 0.6);

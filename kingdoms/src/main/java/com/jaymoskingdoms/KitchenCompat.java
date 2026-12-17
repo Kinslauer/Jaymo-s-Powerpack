@@ -159,6 +159,22 @@ public final class KitchenCompat {
 	 * {@code Hauling.addBrawn}: every {@link #MIGHT_PER_BRAWN} Might is a point of brawn, and Packhorse one more, each a
 	 * level off the Slowness of hauling a body (Might 10 + Packhorse lifts a cow). Without that Kitchen, nothing.
 	 */
+	/**
+	 * Writing in blood (Kitchen's {@code BloodWriting}): villagers who see it are afraid, and guards treat it as a small
+	 * crime of the forbidden arts ({@link Theft#bloodWriting}).
+	 */
+	static void registerBloodWriting() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return;
+		}
+		try {
+			java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, net.minecraft.core.BlockPos> seen = Theft::bloodWriting;
+			Class.forName("com.jaymoskitchen.blood.BloodWriting").getMethod("setOnWrite", java.util.function.BiConsumer.class).invoke(null, seen);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for writing in blood to be noticed: {}", e.toString());
+		}
+	}
+
 	static void registerBrawn() {
 		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
 			return;
