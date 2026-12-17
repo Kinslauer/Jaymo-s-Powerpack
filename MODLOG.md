@@ -16290,3 +16290,17 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Costs: one small packet per wake, a map that's empty unless someone is being carried (walked every tick only then), and a few floats a frame on the client.
 - Classes: `WakeUp` (new), `Downed`, `Mortality`, `TakenOut`, `Fainting`, `BleedComa`, `Wounds`; client `WakeEyes` (new), `DownedHud`, `JaymosPowersClient`.
 - Built; not played.
+
+## 0.35.60 (2026-12-17): open guard lines - blows over a person's guard get through harder; their lines drawn (#3590)
+
+- People holding a guard line (Kingdoms picks and shifts it) now count in `GuardStances`. `stance()` reads the new synced `NPC_LINE`, so a person's raised blade or shield is drawn high, middle or low with the existing Fiery `_high`/`_low` guard clips.
+- **A blow on the open line** (any line a person's guard isn't on; a player's open line in the high or low guard):
+  - It gets past their raised blade. A shield still stops it.
+  - It lands x1.25 and staggers.
+  - At the head it dazes them for 1 s (once in 3 s; undead aren't dazed, bosses capped as for a boxer's head shot).
+  - With a blade, a killing blow there takes the head 1.5x as often.
+- **The covered line**: a person's raised blade stops it whole.
+- **PvP**: a player's blow on another player's open line gets past their held guard. The startup frames of their guard still parry it: off-line blows from players no longer shorten the parry window.
+- A bare-handed NPC's sprint attack is now the fist clip of its own line.
+- `combat/OpenLines` (new), `GuardStances` (NPC_LINE, npcLine, holdsLine, against, openTo, coveredFrom, openness, blocked, parryShift), `Fighting` (damage, landed), `Dismember` (head-off bonus), `SprintAttacks.npcClip`.
+- Built; not played.
