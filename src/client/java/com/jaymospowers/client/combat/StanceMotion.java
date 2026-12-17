@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 final class StanceMotion {
 	/** The stances with an idle, a windup and a recovery of their own. */
 	static final Set<String> OURS = Set.of("dagger", "claw", "axe", "mace", "haft", "staff", "halberd", "poleaxe", "spear",
-		"pole_one", "dual", "iai", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "longsword", "longsword_one");
+		"pole_one", "dual", "iai", "iai_drawn", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "longsword", "longsword_one");
 	/** Ticks a stance's feet take to step in ({@code STEP_IN}); its breathing starts after them. */
 	static final int SETTLE = 5;
 	/** Ticks of the windup ({@code ENTER}, 0.15 s). */

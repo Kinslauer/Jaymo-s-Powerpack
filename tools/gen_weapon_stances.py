@@ -642,7 +642,7 @@ KENDO = {
     "rightLeg": ([-6.0, 4.0, 1.5], [0.0, -0.2, -0.9]), "leftLeg": ([8.0, -4.0, -2.0], [0.0, -0.2, 1.6]),
 }
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
-KATANA = ("iai", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
+KATANA = ("iai", "iai_drawn", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
 # (Vanilla+ has none of these: no katanas, no longswords)
 NOT_KITCHEN = KATANA + ("longsword", "dual_pair")
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
@@ -725,6 +725,19 @@ GUARD_FORMS = {
 for _k in KAMAE:
     GUARD_FORMS["kendo_" + _k] = (KENDO, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=-3),
                                   dict(right=(-0.3, -0.8, -0.5), item=(0.2, 0.35, -0.9), along=-3))
+
+# Iai with the blade out (Andy, 2026-12-17: "the katana stays drawn", until the grip switch sends it home): held low in
+# the right hand, the point forward and down at the foe's knee, the left hand still on the scabbard's mouth; on guard
+# the blade comes up across the body as the half-drawn block does. The windup goes back over the right shoulder (no
+# hilt to grip at the hip); the parries and guard lines are the half-drawn blade's.
+IAI_DRAWN_REST = dict(right=(-0.2, 0.85, -0.5), item=(0.15, 0.4, -0.9), left=IAI_LEFT)
+stance("iai_drawn", IAI, aim(IAI, **IAI_DRAWN_REST), aim(IAI, right=(0.3, 0.2, -0.95), item=(1.0, -0.3, -0.2), left=IAI_LEFT),
+       "iaido with the blade out (our own pose): low in one hand, the point at the knee")
+TRANSITIONS["iai_drawn"] = ((15, 4, 0), dict(right=(-0.45, -0.7, 0.3), item=(-0.2, -0.6, 0.8), left=IAI_LEFT),
+                            TRANSITIONS["iai"][2], TRANSITIONS["iai"][3])
+PARRIES["iai_drawn"] = PARRIES["iai"]
+GUARD_LINES["iai_drawn"] = GUARD_LINES["iai"]
+GUARD_FORMS["iai_drawn"] = GUARD_FORMS["iai"]
 
 
 def form_clips(feet, long, hanging):
@@ -979,6 +992,29 @@ SHOWS["longsword_one"] = {
                 (2.0, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), left=(0.3, 0.2, -0.95))),
                 (2.6, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), left=(0.2, 0.25, -0.95))),
                 (3.2, (0, 0, 0), LONGSWORD_ONE_REST)],
+}
+# The katana (Andy's picks): Kendo draws from the left hip into chudan and looks the blade over; Iai with the blade
+# out looks it over the same way in one hand (Iai never draws on taking it up: the blade starts in its scabbard).
+_CHUDAN = dict(right=(-0.05, 0.75, -0.65), item=(0.05, -0.35, -1.0), along=-3)
+SHOWS["kendo_chudan"] = {
+    "draw": [(0.0, (12, 2, 0), _DRAW_START), (0.3, (-4, 3, 0), _DRAW_UP),
+             (0.55, (0, 0, 0), dict(right=(-0.15, 0.3, -0.95), item=(0.4, -0.85, -0.3), along=-3)),
+             (0.8, (0, 0, 0), _CHUDAN)],
+    "inspect": [(0.0, (0, 0, 0), _CHUDAN),
+                (0.5, (0, 2, 0), dict(right=(-0.1, 0.3, -0.95), item=(0.0, -1.0, 0.05), left=(0.2, 0.25, -0.95))),
+                (1.3, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.15, -0.25), left=(0.3, 0.2, -0.95))),
+                (2.0, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), left=(0.3, 0.2, -0.95))),
+                (2.6, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), left=(0.2, 0.25, -0.95))),
+                (3.2, (0, 0, 0), _CHUDAN)],
+}
+SHOWS["iai_drawn"] = {
+    "draw": [(0.0, (12, 2, 0), _DRAW_START), (0.3, (-4, 3, 0), _DRAW_UP), (0.8, (0, 0, 0), IAI_DRAWN_REST)],
+    "inspect": [(0.0, (0, 0, 0), IAI_DRAWN_REST),
+                (0.5, (0, 2, 0), dict(right=(-0.1, 0.3, -0.95), item=(0.0, -1.0, 0.05), left=IAI_LEFT)),
+                (1.3, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.15, -0.25), left=IAI_LEFT)),
+                (2.0, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), left=IAI_LEFT)),
+                (2.6, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), left=IAI_LEFT)),
+                (3.2, (0, 0, 0), IAI_DRAWN_REST)],
 }
 LOOPS["draw"] = "play_once"
 LOOPS["inspect"] = "play_once"

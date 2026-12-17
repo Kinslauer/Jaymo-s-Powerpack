@@ -240,10 +240,10 @@ public final class FieryCombatClient {
 
 	/** The stances with {@code _guard_long} and {@code _guard_hanging} clips (tools/gen_weapon_stances.py GUARD_FORMS). */
 	private static final java.util.Set<String> LONG_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dagger", "axe",
-		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "iai", "kendo_chudan", "kendo_jodan",
+		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "iai", "iai_drawn", "kendo_chudan", "kendo_jodan",
 		"kendo_gedan", "kendo_hasso", "kendo_waki", "dagger_shield", "sword_shield", "axe_shield", "mace_shield",
 		"pole_one_shield", "longsword", "longsword_one");
-	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "iai",
+	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "iai", "iai_drawn",
 		"kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "sword_shield", "longsword", "longsword_one");
 
 	/**
@@ -313,7 +313,10 @@ public final class FieryCombatClient {
 		boolean both = grip == com.jaymospowers.combat.Armed.Kind.TWO_HAND || grip == com.jaymospowers.combat.Armed.Kind.POLE;
 		if (com.jaymospowers.combat.KatanaForms.isKatana(main)) {
 			// a katana's own two stances: Iai in one hand, Kendo (its guard) in both
-			return both ? "kendo_" + com.jaymospowers.combat.KatanaForms.kamae(entity) : "iai";
+			// (2026-12-17) Iai's blade, once out, stays out until the grip switch sends it home: its own stance meanwhile
+			return both ? "kendo_" + com.jaymospowers.combat.KatanaForms.kamae(entity)
+				: entity instanceof net.minecraft.world.entity.player.Player player && !com.jaymospowers.combat.KatanaForms.sheathed(player)
+					? "iai_drawn" : "iai";
 		}
 		if (com.jaymospowers.combat.Longswords.is(main)) {
 			// (2026-12-17) the longsword's own stance, both hands by default, one on the Grip switch (combat.Longswords)

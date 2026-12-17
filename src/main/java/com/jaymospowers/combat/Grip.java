@@ -171,6 +171,10 @@ public final class Grip {
 	 * ({@link DualWield}).
 	 */
 	static void toggle(ServerPlayer player) {
+		// (2026-12-17) a drawn Iai katana goes home first (KatanaForms#sheathe)
+		if (KatanaForms.sheathe(player)) {
+			return;
+		}
 		if (DualWield.pair(player)) {
 			boolean stowed = DualWield.stow(player);
 			player.sendOverlayMessage(Component.translatable(stowed ? "message.jaymospowers.grip.stow" : "message.jaymospowers.grip.full"));

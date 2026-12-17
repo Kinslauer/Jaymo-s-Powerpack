@@ -448,7 +448,7 @@ public final class ActionWheelScreen extends Screen {
 			case SIT_POSE, TAKEDOWNS_GONE -> false;
 			case STAND_UP -> meditating(player);
 			case MEDITATE -> com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.MEDITATE);
-			case INSPECT -> com.jaymospowers.combat.Longswords.is(player.getMainHandItem()) && !com.jaymospowers.combat.CombatStance.fighting(player);
+			case INSPECT -> (com.jaymospowers.combat.Longswords.is(player.getMainHandItem()) || com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) && !com.jaymospowers.combat.CombatStance.fighting(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);

@@ -54,8 +54,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Iai</b>, one hand: the blade lives in its scabbard at the left hip ({@link #SHEATHED}; the client draws it) and
  * every blow is drawn from it. The string: 1 a draw cut across, 2 a rising draw, 3 straight up and down (the launcher), 4
- * both hands for the finishing cut; then the flick and the slide home, and the click ({@link #NOTO_TICKS}). The blade goes
- * home by itself too, {@link #NOTO_IDLE} ticks after the last cut, or at once on a tap of the kata key. The first blow out
+ * both hands for the finishing cut. The blade then stays drawn (Andy, 2026-12-17: "the katana stays drawn", "switching grips
+ * resheathes the katana") until the grip switch (Y, or the ] wheel's Grip slot: {@link #sheathe}) or a tap of the kata key
+ * sends it home: the flick, the slide, the click ({@link #NOTO_TICKS}). The first blow out
  * of the scabbard comes quicker ({@link #SHEATH_SPEED}) and lands {@link #SHEATH_DAMAGE} harder, but for
  * {@link #NO_BLOCK_TICKS} after the click the guard can't go up. The guard is the half-drawn blade, and a perfect parry
  * answers at once with a draw cut ({@link #COUNTER_SHARE}). The old draw stance's air cuts, dash cut and held draw stay. The
@@ -79,8 +80,8 @@ public final class KatanaForms {
 	/** The next swing after a charged draw reaches this far further (blocks) and hits for this share of the damage again. */
 	private static final double DRAW_REACH = 1.5;
 	private static final float DRAW_DAMAGE = 0.75F;
-	/** Iai: how long the blade stays out after a cut before it goes home (ticks), and how long the flick and slide take. */
-	static final int NOTO_IDLE = 8, NOTO_TICKS = 14;
+	/** Iai: how long the flick and the slide home take (ticks). */
+	static final int NOTO_TICKS = 14;
 	/** Iai: after the click, the guard can't go up for this long (ticks; about a third of a second). */
 	public static final int NO_BLOCK_TICKS = 7;
 	/** Iai: the first blow out of the scabbard swings this much faster (attack speed, times) and lands this share harder. */
@@ -141,6 +142,8 @@ public final class KatanaForms {
 		long cutEnd, notoAt = -1;
 		/** Iai: this cut goes home at once (the fourth, the held draw), with a late cut at the click; it came out of the scabbard. */
 		boolean homeNow, late, fromSheath;
+		/** Iai: the grip switch or a tap of the kata key has sent the blade home: it goes once the cut under way is done. */
+		boolean asked;
 		/** Kendo: the strike under way, whether its kote has been felt, and until when a perfect parry's counter is ready. */
 		String strike = "";
 		boolean koteSpent = true;
@@ -320,13 +323,14 @@ public final class KatanaForms {
 			return;
 		}
 		if (stance.notoAt < 0) {
-			if (now >= stance.cutEnd + (stance.homeNow ? 0 : NOTO_IDLE)) {
+			if (stance.asked && now >= stance.cutEnd) {
 				stance.notoAt = now + NOTO_TICKS;
 				play(player, "noto", NOTO_TICKS);
 			}
 		} else if (now >= stance.notoAt) {
 			stance.notoAt = -1;
 			stance.homeNow = false;
+			stance.asked = false;
 			player.setAttached(SHEATHED, now);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(),
 				SoundSource.PLAYERS, 0.7F, 1.9F);
@@ -338,6 +342,21 @@ public final class KatanaForms {
 		}
 	}
 
+	/**
+	 * Iai: the grip switch with the blade out sends it home instead of changing the grip (Andy's pick, 2026-12-17: "Iai stays
+	 * drawn until you press Y"); with it home (or in Kendo) the grip changes as ever. Whether it took the press.
+	 */
+	public static boolean sheathe(ServerPlayer player) {
+		Stance stance = player.getAttached(STANCE);
+		if (!armed(player) || stance == null || stance.kendo || stance.blade != player.getMainHandItem() || sheathed(player)) {
+			return false;
+		}
+		if (!stance.asked && stance.notoAt < 0) {
+			stance.asked = true;
+		}
+		return true;
+	}
+
 	/** Iai: the blade drawn for a cut (or a counter); a slide home under way stops. Whether it came out of the scabbard. */
 	private static boolean draw(ServerPlayer player, Stance stance) {
 		boolean was = sheathed(player);
@@ -345,6 +364,7 @@ public final class KatanaForms {
 			player.removeAttached(SHEATHED);
 		}
 		stance.notoAt = -1;
+		stance.asked = false;
 		return was;
 	}
 
@@ -390,6 +410,7 @@ public final class KatanaForms {
 				// a tap: the blade goes home now
 				if (!sheathed(player) && stance.notoAt < 0) {
 					stance.homeNow = true;
+					stance.asked = true;
 					stance.cutEnd = now;
 				}
 			} else if (Feathers.spend(player, DRAW_COST)) {
@@ -858,6 +879,7 @@ public final class KatanaForms {
 					name = blow.fourth() ? TSUKI : aimed(player, step);
 				}
 				play(player, name, blow.drawTicks());
+				shown(player, name, blow);
 				com.jaymospowers.combat.moves.MoveData.thrownId(player, "katana_kendo", "katana_form." + name);
 				stride(player, name.equals(TSUKI) ? PASS : STAMP);
 				return com.jaymospowers.combat.Fighting.THROWN;
@@ -888,6 +910,7 @@ public final class KatanaForms {
 				stance.late = stance.homeNow && lateCutter(player);
 			}
 			play(player, name, blow.drawTicks());
+			shown(player, name, blow);
 			// (the Within: the cut by its form, combat.moves.MoveData)
 			com.jaymospowers.combat.moves.MoveData.thrownId(player, "katana_iai", "katana_form." + name);
 			return lunge ? com.jaymospowers.combat.Fighting.LUNGE : com.jaymospowers.combat.Fighting.THROWN;
@@ -904,6 +927,9 @@ public final class KatanaForms {
 		@Override
 		public float damage(ServerPlayer player, LivingEntity target, int variant, float damage, boolean held) {
 			java.util.UUID id = player.getUUID();
+			if (CLASH_ROLL.remove(id)) {
+				com.jaymospowers.compat.BetterCombatClash.roll(player, 0.0F);
+			}
 			float times = 1.0F + (CLASH_DRAW.contains(id) ? DRAW_DAMAGE : 0.0F) + (CLASH_SHEATH.contains(id) ? SHEATH_DAMAGE : 0.0F);
 			return damage * times;
 		}
@@ -913,6 +939,30 @@ public final class KatanaForms {
 	private static final java.util.Map<java.util.UUID, Integer> CLASH_STEP = new java.util.HashMap<>();
 	/** Players whose blow of the string under way is a draw slash. */
 	private static final java.util.Set<java.util.UUID> CLASH_DRAW = new java.util.HashSet<>();
+	/** Players whose finisher under way rolls the view as it lands (Andy's pick: heavy and finishing blows only). */
+	private static final java.util.Set<java.util.UUID> CLASH_ROLL = new java.util.HashSet<>();
+
+	/**
+	 * (2026-12-17, Andy's weapon animation picks) A thin steel smear along the fast cuts (none on the launcher, kote or the
+	 * thrust), and the finisher's roll of the view as it lands.
+	 */
+	private static void shown(ServerPlayer player, String name, com.jaymospowers.compat.ClashMoveSet.Blow blow) {
+		String shape = switch (name) {
+			case "slash_1", "draw_slash", "dash_slash", "kendo_do", "kendo_kaeshi_do" -> "level";
+			case "slash_2" -> "rising";
+			case "slash_4_finisher", "kendo_men", "kendo_suriage_men" -> "cut";
+			default -> null;
+		};
+		if (shape != null) {
+			com.jaymospowers.compat.BetterCombatClash.smear(player, shape, Math.max(1, blow.impact()), player.entityInteractionRange());
+		}
+		if (blow.fourth()) {
+			CLASH_ROLL.add(player.getUUID());
+		} else {
+			CLASH_ROLL.remove(player.getUUID());
+		}
+	}
+
 	/** Players whose blow of the string under way came out of the scabbard. */
 	private static final java.util.Set<java.util.UUID> CLASH_SHEATH = new java.util.HashSet<>();
 

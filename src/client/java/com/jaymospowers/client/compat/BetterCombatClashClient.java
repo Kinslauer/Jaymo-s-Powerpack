@@ -100,6 +100,14 @@ public final class BetterCombatClashClient {
 		// (2026-12-17) a heavy blow or finisher of our own set landed: a small roll and nudge of the view
 		ClientPlayNetworking.registerGlobalReceiver(BetterCombatClash.Roll.TYPE, (payload, context) ->
 			com.jaymospowers.client.ScreenShake.swingRoll(payload.side()));
+		// (2026-12-17) a smear along a swing that isn't Better Combat's own (the katana's forms)
+		ClientPlayNetworking.registerGlobalReceiver(BetterCombatClash.Smear.TYPE, (payload, context) -> {
+			net.minecraft.world.entity.Entity entity = context.player().level().getEntity(payload.entity());
+			net.bettercombat.network.Packets.SwingParticles trail = BetterCombatClash.smearOf(payload.shape());
+			if (entity instanceof PlayerAttackAnimatable animatable && trail != null) {
+				animatable.playAttackParticles(false, payload.range(), payload.ticks(), trail.particles(), trail.appearance());
+			}
+		});
 	}
 
 	/** Stops the Better Combat swing being drawn on {@code player} at once (a dodge cuts the blow: {@code FightingClient#cutForDodge}). */
