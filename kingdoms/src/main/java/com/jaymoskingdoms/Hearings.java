@@ -1694,6 +1694,10 @@ public final class Hearings {
 		clearSheet(player, f);
 		Component name = Post.nameOf(player);
 		PathfinderMob by = h.jailer != null && h.jailer.isAlive() ? h.jailer : h.ruler;
+		if (!v.block) {
+			// (Andy's Kingdom Come pick w5) the third sentence in a realm: the brand
+			Brands.sentenced(level, player, f, record.get(key), by);
+		}
 		if (v.block) {
 			// (h10) only after the hearing, and down first (Andy's ruling: decapitations only ever on the downed)
 			TownCrier.verdict(level, f, player, crime(v.main), "execute");
