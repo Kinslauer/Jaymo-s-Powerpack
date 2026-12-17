@@ -667,10 +667,12 @@ public final class Classes {
 	public static List<ItemStack> gear(PlayerClass cls, String option) {
 		return switch (cls) {
 			// (0.7.520) the RPG Series' tier-one kit where it's there (RpgKit): a rogue's flint dagger and rogue's leathers
-			case THIEF -> List.of(any(1, "jaymospowers:iron_dagger", "minecraft:iron_sword"), any(1, "rogues:flint_dagger"),
+			// (Andy's starting weapon picks, 2026-12-17, s7: a step down a metal) a stone dagger, not an iron one
+			case THIEF -> List.of(any(1, "jaymospowers:stone_dagger", "jaymospowers:iron_dagger", "minecraft:stone_sword"), any(1, "rogues:flint_dagger"),
 				RpgKit.or("rogues:rogue_armor_chest", "minecraft:leather_chestplate"), new ItemStack(Items.LEATHER_LEGGINGS),
 				RpgKit.or("rogues:rogue_armor_feet", "minecraft:leather_boots"));
-			case WARLORD -> List.of(any(1, "jaymospowers:iron_claymore", "minecraft:iron_axe"),
+			// (s4, Andy's card 2026-12-17) an iron broadsword, not the claymore (26 Might)
+			case WARLORD -> List.of(any(1, "jaymospowers:iron_broadsword", "minecraft:iron_sword"),
 				RpgKit.or("rogues:warrior_armor_chest", "minecraft:iron_chestplate"), new ItemStack(Items.IRON_BOOTS));
 			case MAGE -> List.of(new ItemStack(Arcana.WIZARD_STAFF), any(1, RpgKit.wand(option)), new ItemStack(switch (option) {
 				case "fire" -> Arcana.SCROLL_FIRE;
@@ -678,12 +680,15 @@ public final class Classes {
 				default -> Arcana.SCROLL_ARCANE;
 			}, 3), RpgKit.or("wizards:wizard_robe_head", "minecraft:leather_helmet"), any(1, "wizards:wizard_robe_chest"));
 			// the old Archer's and Survivalist's gear, folded into one: a bow and quiver, a hand axe, and the boots
+			// (s7) the hand axe, which asks as an iron axe, is a stone hatchet
 			case RANGER -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 32), any(1, "archers:small_quiver"),
-				any(1, "jaymospowers:hand_axe", "minecraft:stone_axe"), RpgKit.or("archers:archer_armor_head", "minecraft:leather_helmet"),
+				any(1, "jaymospowers:stone_hatchet", "minecraft:stone_axe"), RpgKit.or("archers:archer_armor_head", "minecraft:leather_helmet"),
 				RpgKit.or("archers:archer_armor_feet", "minecraft:leather_boots"));
-			// the Hunter: a steel sword and a silver one (HunterBlades), a crossbow, hunter's leathers, and a bomb (Powers' hunter's alchemy)
-			case HUNTER -> List.of(any(1, "jaymospowers:iron_longsword", "minecraft:iron_sword"), new ItemStack(com.jaymoskingdoms.monsters.Monsters.SILVER_SWORD),
-				new ItemStack(Items.CROSSBOW), any(1, "jaymospowers:bomb_fire_burst", "minecraft:fire_charge"),
+			// the Hunter: a steel sword and a silver one (HunterBlades), a bow, hunter's leathers, and a bomb (Powers' hunter's alchemy).
+			// (Andy's picks s2, 2026-12-17: "the longsword requires more might so they should get a regular sword instead") an iron
+			// sword, not the longsword (26 Might); a bow and arrows, not a crossbow (12 Might)
+			case HUNTER -> List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(com.jaymoskingdoms.monsters.Monsters.SILVER_SWORD),
+				new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 16), any(1, "jaymospowers:bomb_fire_burst", "minecraft:fire_charge"),
 				any(1, "jaymospowers:hunters_leathers_chestplate", "minecraft:leather_chestplate"), any(1, "jaymospowers:hunters_leathers_boots", "minecraft:leather_boots"));
 			// the Truth's priests carry a blank book, not a symbol (Clerics.prayerBook)
 			case CLERIC -> List.of(new ItemStack(Patron.TRUTH.key.equals(option) ? Items.WRITABLE_BOOK : Clerics.HOLY_SYMBOL), new ItemStack(Arcana.HEALER_STAFF),
@@ -691,25 +696,34 @@ public final class Classes {
 				new ItemStack(Items.CHAINMAIL_CHESTPLATE), new ItemStack(Items.SHIELD));
 			case DRUID -> List.of(new ItemStack(Druids.SPRIG), new ItemStack(Items.OAK_SAPLING), new ItemStack(Items.BONE_MEAL), new ItemStack(Items.LEATHER_CHESTPLATE),
 				new ItemStack(Items.LEATHER_BOOTS));
-			case MONK -> List.of(new ItemStack(Items.LEATHER_HELMET), any(1, "jaymospowers:iron_cestus", "minecraft:leather_boots"), new ItemStack(Items.PAPER),
+			// (s7) stone knuckles, a step down from the iron cestus (there's no stone cestus)
+			case MONK -> List.of(new ItemStack(Items.LEATHER_HELMET), any(1, "jaymoskingdoms:stone_knuckles", "jaymospowers:iron_cestus", "minecraft:leather_boots"),
+				new ItemStack(Items.PAPER),
 				new ItemStack(Items.FEATHER));
-			case PALADIN -> List.of(new ItemStack(Clerics.HOLY_SYMBOL), any(1, "jaymospowers:iron_longsword", "minecraft:iron_sword"), new ItemStack(Items.SHIELD),
+			// (s3) a flanged mace and the shield, not the longsword
+			case PALADIN -> List.of(new ItemStack(Clerics.HOLY_SYMBOL), any(1, "jaymospowers:iron_flanged_mace", "minecraft:iron_sword"), new ItemStack(Items.SHIELD),
 				new ItemStack(Items.IRON_CHESTPLATE), new ItemStack(Items.IRON_BOOTS));
 			case WARLOCK -> List.of(new ItemStack(Warlocks.SEAL), new ItemStack(Arcana.SCROLL_ARCANE), new ItemStack(Items.LEATHER_CHESTPLATE),
 				new ItemStack(Items.BOOK), new ItemStack(Items.AMETHYST_SHARD));
+			// (s6: "an iron hatchet ... and the dagger") the crafters keep the dagger and carry a hatchet too
 			case TINKERER -> List.of(any(1, "jaymospowers:tool_station", "minecraft:crafting_table"), any(1, "jaymospowers:iron_dagger", "minecraft:iron_pickaxe"),
-				new ItemStack(Items.GOLDEN_BOOTS), new ItemStack(Items.SHIELD), new ItemStack(Items.REDSTONE));
-			case ARTIFICER -> List.of(any(1, "jaymospowers:iron_dagger", "minecraft:iron_sword"), new ItemStack(Items.AMETHYST_SHARD, 8), new ItemStack(Items.GLASS_BOTTLE, 6),
+				any(1, "jaymospowers:iron_hatchet", "minecraft:iron_axe"), new ItemStack(Items.GOLDEN_BOOTS), new ItemStack(Items.SHIELD), new ItemStack(Items.REDSTONE));
+			case ARTIFICER -> List.of(any(1, "jaymospowers:iron_dagger", "minecraft:iron_sword"), any(1, "jaymospowers:iron_hatchet", "minecraft:iron_axe"),
+				new ItemStack(Items.AMETHYST_SHARD, 8), new ItemStack(Items.GLASS_BOTTLE, 6),
 				new ItemStack(Items.BLAZE_POWDER, 2), new ItemStack(Items.FEATHER, 4), new ItemStack(Items.LEATHER_CHESTPLATE));
-			case BRUTE -> List.of(any(1, "jaymospowers:iron_flanged_mace", "minecraft:iron_axe"), new ItemStack(Items.SHIELD),
+			// (s7) a stone flanged mace, a step down from iron
+			case BRUTE -> List.of(any(1, "jaymospowers:stone_flanged_mace", "jaymospowers:iron_flanged_mace", "minecraft:stone_axe"), new ItemStack(Items.SHIELD),
 				RpgKit.or("rogues:berserker_armor_chest", "minecraft:chainmail_chestplate"));
 			// Andy (2026-11-15): "Marksmen should get a flintlock not a musket" (WeaponMod's flintlock pistol; it fires the
 			// same musket rounds)
 			case MARKSMAN -> List.of(any(1, "weaponmod:flintlock", "minecraft:crossbow"), any(16, "weaponmod:bullet", "minecraft:arrow"),
 				any(1, "archers:rapid_crossbow"), new ItemStack(Items.ARROW, 16), RpgKit.or("archers:archer_armor_chest", "minecraft:leather_chestplate"));
-			case SORCERER -> List.of(new ItemStack(Items.IRON_SWORD), new ItemStack(Items.LEATHER_CHESTPLATE), new ItemStack(Items.LEATHER_LEGGINGS));
+			// (s5: "an iron dagger instead ... and the staff") a dagger and a wooden quarterstaff, not an iron sword
+			case SORCERER -> List.of(any(1, "jaymospowers:iron_dagger", "minecraft:iron_sword"), any(1, "jaymospowers:wooden_quarterstaff"),
+				new ItemStack(Items.LEATHER_CHESTPLATE), new ItemStack(Items.LEATHER_LEGGINGS));
 			// Andy (2026-11-26): riders start with a spear, not a lance
-			case RIDER -> List.of(any(1, "minecraft:iron_spear", "minecraft:iron_sword"), new ItemStack(Items.LEATHER_CHESTPLATE),
+			// (s7) a copper spear, a step down from iron
+			case RIDER -> List.of(any(1, "minecraft:copper_spear", "minecraft:iron_spear", "minecraft:iron_sword"), new ItemStack(Items.LEATHER_CHESTPLATE),
 				new ItemStack(Items.LEATHER_BOOTS), new ItemStack(Items.WHEAT, 8));
 		};
 	}
