@@ -26,7 +26,7 @@ abstract class McaEditorSkinMixin {
 
 	@ModifyVariable(method = "setGene", at = @At("HEAD"), argsOnly = true)
 	private float jaymoskingdoms$heritageSkin(float value, Genetics.GeneType type) {
-		if (this.entity == null || this.entity.asEntity() != EditorFigure.current()) {
+		if (this.entity == null || !EditorFigure.is(this.entity.asEntity())) {
 			return value;
 		}
 		if (type == Genetics.MELANIN) {

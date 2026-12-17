@@ -36,9 +36,15 @@ final class McaStoryFigure {
 	static final int HAIRS = 20, CLOTHES_VARIANTS = 5;
 	static final List<String> FALLBACK_JOBS = List.of("shepherd", "farmer", "mason", "guard", "cleric");
 
-	private static @Nullable VillagerEntityMCA figure;
+	/**
+	 * (Andy 2026-12-17, "the starting man and woman selection screen has glitchy models, they pop in and out") one stand-in
+	 * kept for each body, the man's and the woman's. There was one, remade whenever the gender asked for changed: the gender
+	 * page draws a man and a woman every frame, so it was thrown away and made again (genes, hair and all) twice a frame, and
+	 * MCA's skin for each new one wasn't ready by the time it was drawn.
+	 */
+	private static final @Nullable VillagerEntityMCA[] figures = new VillagerEntityMCA[2];
 	private static @Nullable Level figureLevel;
-	private static String dressedFor = "";
+	private static final String[] dressedFor = {"", ""};
 	/** (MCA's swing is ticked by the world, which this figure isn't in: ticked here.) */
 	private static @Nullable Field swingState;
 	private static @Nullable Method swingTick;
@@ -54,18 +60,23 @@ final class McaStoryFigure {
 	static @Nullable LivingEntity figure(LocalPlayer player, Heritage.@Nullable Kind kind, int look, String job, int gender, int seed) {
 		ClientLevel level = (ClientLevel)player.level();
 		boolean female = gender < 0 ? (player.getUUID().getLeastSignificantBits() & 1L) != 0L : gender == 1;
-		if (figure == null || figureLevel != level || (figure.getGenetics().getGender() == Gender.FEMALE) != female) {
-			figure = make(player, level, female);
+		int g = female ? 1 : 0;
+		if (figureLevel != level) {
+			release();
+			java.util.Arrays.fill(figures, null);
 			figureLevel = level;
-			dressedFor = "";
-			if (figure == null) {
+		}
+		if (figures[g] == null) {
+			figures[g] = make(player, level, female);
+			dressedFor[g] = "";
+			if (figures[g] == null) {
 				return null;
 			}
 		}
-		VillagerEntityMCA v = figure;
+		VillagerEntityMCA v = figures[g];
 		String dress = job + "#" + Math.floorMod(seed, CLOTHES_VARIANTS);
-		if (!dress.equals(dressedFor)) {
-			dressedFor = dress;
+		if (!dress.equals(dressedFor[g])) {
+			dressedFor[g] = dress;
 			// (0.7.364) a bare scene wears nothing: MCA draws no clothes for a blank name
 			v.setClothes(BARE.equals(job) ? "" : clothes(v, job, seed));
 		}
@@ -98,13 +109,15 @@ final class McaStoryFigure {
 			genes.setGene(Genetics.WIDTH, BodySizes.middleWidth(kind));
 		}
 		EditorFigure.set(v);
+		// (2026-12-17) the other body may be drawn in the same frame (the gender page), after this one is set: both count
+		EditorFigure.also(v);
 		return v;
 	}
 
-	/** Lets the figure go (the story closed): it's no longer the editor figure. */
+	/** Lets the figures go (the story closed): they're no longer figures of you. */
 	static void release() {
-		if (figure != null && EditorFigure.current() == figure) {
-			EditorFigure.set(null);
+		for (VillagerEntityMCA f : figures) {
+			EditorFigure.forget(f);
 		}
 	}
 
@@ -130,7 +143,7 @@ final class McaStoryFigure {
 		}
 	}
 
-	/** The figure's entity id: negative, so it can't be a real entity's. */
+	/** The figure's entity id (the man's; the woman's is one below): negative, so it can't be a real entity's. */
 	private static final int FIGURE_ID = -7_770_001;
 
 	private static @Nullable VillagerEntityMCA make(LocalPlayer player, ClientLevel level, boolean female) {
@@ -142,7 +155,7 @@ final class McaStoryFigure {
 		}
 		// (0.7.302) never added to the level, so it has no entity ID, and render hooks that ask for one (Jaymo's Powers'
 		// Rig scan glow) crashed the game on the life story screen; negative ids never meet a real entity's
-		v.setId(FIGURE_ID);
+		v.setId(FIGURE_ID - (female ? 1 : 0));
 		Genetics genes = v.getGenetics();
 		genes.randomize();
 		genes.setGender(female ? Gender.FEMALE : Gender.MALE);

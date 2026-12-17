@@ -90,7 +90,15 @@ final class StoryFigure {
 	/** (0.7.286) The MCA job whose clothes the stand-in wears, by answer key ({@code "none"}: everyday clothes). */
 	static final Map<String, String> JOBS = new HashMap<>();
 
-	private static long lastSwing, lastStep, lastTick;
+	/**
+	 * When each figure last swung, stepped and was ticked (ms). (2026-12-17) Kept per figure: the gender page draws a man and
+	 * a woman in one frame, and with one clock for both only the first drawn ever got its step and tick.
+	 */
+	private static final Map<LivingEntity, long[]> clocks = new java.util.WeakHashMap<>();
+
+	private static long[] clock(LivingEntity entity) {
+		return clocks.computeIfAbsent(entity, e -> new long[3]);
+	}
 
 	private StoryFigure() {
 	}
@@ -468,8 +476,9 @@ final class StoryFigure {
 		}
 		try {
 			long now = System.currentTimeMillis();
-			if (standIn && now - lastTick >= STEP_MS) {
-				lastTick = now;
+			long[] clock = clock(target);
+			if (standIn && now - clock[2] >= STEP_MS) {
+				clock[2] = now;
 				McaStoryFigure.tick(target);
 			}
 			act(target, sc.act(), now);
@@ -588,14 +597,15 @@ final class StoryFigure {
 
 	/** Moves the figure's limbs for {@code act}: a stride every {@link #STEP_MS} while walking, a swing now and then. */
 	private static void act(LivingEntity player, Act act, long now) {
+		long[] clock = clock(player);
 		if (act == Act.WALK) {
-			if (now - lastStep >= STEP_MS) {
-				lastStep = now;
+			if (now - clock[1] >= STEP_MS) {
+				clock[1] = now;
 				player.walkAnimation.update(STRIDE, 1.0F, 1.0F);
 			}
 		} else if (act == Act.WORK || act == Act.SWING) {
-			if (now - lastSwing >= (act == Act.WORK ? WORK_MS : SWING_MS) && !player.isSwinging()) {
-				lastSwing = now;
+			if (now - clock[0] >= (act == Act.WORK ? WORK_MS : SWING_MS) && !player.isSwinging()) {
+				clock[0] = now;
 				player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
 			}
 		}

@@ -70,7 +70,7 @@ public final class StrongBodyLook {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		Minecraft minecraft = Minecraft.getInstance();
 		// the creator's figure shows your own build
-		Entity source = entity == EditorFigure.current() && minecraft.player != null ? minecraft.player : entity;
+		Entity source = EditorFigure.is(entity) && minecraft.player != null ? minecraft.player : entity;
 		if (!StrongBodies.grows(source)) {
 			state.setData(LOOK, null);
 			return;
