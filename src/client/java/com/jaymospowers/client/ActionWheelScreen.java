@@ -145,7 +145,10 @@ public final class ActionWheelScreen extends Screen {
 		// (core.Meditate#shadowboxer). A press starts it, the next ends it, as the Meditate key (I) does.
 		MEDITATE = 58,
 		// (Andy's weapon animation pick, 2026-12-17) look over the weapon in hand, out of a fight (combat.WeaponShow)
-		INSPECT = 59;
+		INSPECT = 59,
+		// (Andy, 2026-12-17, the stealth picks: "is there a ] option to move/remove the hood? add one if not to utility please")
+		// lowers a cloak's hood onto the back or takes a costume's hood off, and back again, as the mask key does
+		HOOD = 60;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -155,7 +158,7 @@ public final class ActionWheelScreen extends Screen {
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect"};
+		"takedowns_gone", "meditate", "inspect", "hood"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -195,7 +198,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{MEDITATE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{MEDITATE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -449,6 +452,7 @@ public final class ActionWheelScreen extends Screen {
 			case STAND_UP -> meditating(player);
 			case MEDITATE -> com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.MEDITATE);
 			case INSPECT -> com.jaymospowers.combat.WeaponShow.inspectable(player) && !com.jaymospowers.combat.CombatStance.fighting(player);
+			case HOOD -> hooded(player) != null;
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
@@ -716,6 +720,8 @@ public final class ActionWheelScreen extends Screen {
 		return heritage != null ? heritage : slot == DARKVISION ? darkvisionLabel()
 			// (Andy, 2026-12-13: "While your hair is tied, the option should say untie, and vice versa")
 			: slot == TIE_HAIR && Emotes.hairTied(player) ? Component.translatable("screen.jaymospowers.action_wheel.untie_hair")
+			// (what the hood would do now: down, or up again)
+			: slot == HOOD ? Component.translatable("screen.jaymospowers.action_wheel." + hoodWord(player))
 			: slot == MEDITATE && com.jaymospowers.core.Meditate.shadowboxer(player) ? Component.translatable("screen.jaymospowers.action_wheel.shadowbox")
 			: Component.translatable("screen.jaymospowers.action_wheel." + IDS[slot]);
 	}
@@ -743,8 +749,29 @@ public final class ActionWheelScreen extends Screen {
 			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
 			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc"
+			: slot == HOOD ? hoodWord(player) + ".desc"
 			: slot == MEDITATE && com.jaymospowers.core.Meditate.shadowboxer(player) ? "shadowbox.desc" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymospowers.action_wheel." + desc);
+	}
+
+	/**
+	 * The hood {@code player} could lower or raise from the wheel: {@code "cloak"} (a hood joined to a cloak, lowered onto the
+	 * back), {@code "costume"} (a costume whose head piece is a hood, taken off), or null with neither. The mask key picks the
+	 * same way ({@code Costume.toggleMask}): a costume's head piece first, a cloak's hood only with no costume on.
+	 */
+	private static @org.jspecify.annotations.Nullable String hooded(Player player) {
+		com.jaymospowers.costume.CostumeDesign worn = com.jaymospowers.costume.Costume.worn(player);
+		if (worn != null && worn.mask().isHood()) {
+			return "costume";
+		}
+		return worn == null && com.jaymospowers.costume.HoodedCloak.wears(player) ? "cloak" : null;
+	}
+
+	/** The word for the hood slot now: the hood goes down (or off), or back up. */
+	private static String hoodWord(Player player) {
+		boolean down = "costume".equals(hooded(player)) ? com.jaymospowers.costume.Costume.unmasked(player)
+			: com.jaymospowers.costume.HoodedCloak.down(player);
+		return down ? "hood_up" : "hood_down";
 	}
 
 	private static Item icon(int slot) {
@@ -791,6 +818,7 @@ public final class ActionWheelScreen extends Screen {
 			case BIRD_CALL -> Items.EGG;
 			case STOMP -> Items.LEATHER_BOOTS;
 			case TIE_HAIR -> Items.LEAD;
+			case HOOD -> Items.LEATHER_HELMET;
 			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
 			case SCOUTER -> ZFighterScouter.SCOUTER_EYEPIECE != null ? ZFighterScouter.SCOUTER_EYEPIECE : Items.SPYGLASS;
 			case NANITES -> com.jaymospowers.power.nanite.item.NanoItems.NANITES;
@@ -1352,6 +1380,8 @@ public final class ActionWheelScreen extends Screen {
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
 			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.hairTied(player) ? Emotes.UNTIE_HAIR : Emotes.TIE_HAIR));
+			// (the mask key's own ask: the server lowers or raises whichever hood is worn)
+			case HOOD -> com.jaymospowers.client.costume.CostumeClient.toggleMask();
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);

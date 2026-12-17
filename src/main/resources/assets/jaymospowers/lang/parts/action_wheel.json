@@ -209,5 +209,11 @@
  "screen.jaymospowers.action_wheel.soul_menu.desc": "Your shadows, waves and orders, the same as Sneak + Z. Right click outside the buttons to come back here.",
  "screen.jaymospowers.action_wheel.hold_wound": "Hold wound",
  "screen.jaymospowers.action_wheel.hold_wound.desc": "Press on your open cuts: you bleed half as much, on your feet or downed. Pick it again to let go.",
- "screen.jaymospowers.action_wheel.hold_wound.on": "You're holding your wounds shut: pick it again to let go."
+ "screen.jaymospowers.action_wheel.hold_wound.on": "You're holding your wounds shut: pick it again to let go.",
+ "screen.jaymospowers.action_wheel.hood": "Hood",
+ "screen.jaymospowers.action_wheel.hood.desc": "Lower your hood, or raise it again.",
+ "screen.jaymospowers.action_wheel.hood_down": "Lower hood",
+ "screen.jaymospowers.action_wheel.hood_down.desc": "Push your hood back off your head. With it down your face shows, and folk see you at their usual range again.",
+ "screen.jaymospowers.action_wheel.hood_up": "Raise hood",
+ "screen.jaymospowers.action_wheel.hood_up.desc": "Pull your hood up over your head. Hooded, you're harder to make out from afar, and strangers only know you as a hooded figure."
 }
