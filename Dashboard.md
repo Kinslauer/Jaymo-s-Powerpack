@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3620 Blade binds (Powers, Kingdoms, 2026-12-17)
+- [ ] #3617 ground stab - dig a blade into the ground against a push (Powers, 2026-12-17)
+- [ ] #3616 ground stab - dig a blade into the ground against a push (Kitchen, 2026-12-17)
+- [ ] #3615 wall stab pose - both hands on the hilt, free look (Powers, 2026-12-17)
+- [ ] #3614 wall stab pose - both hands on the hilt, free look (Kitchen, 2026-12-17)
 - [ ] #3613 Named combos (Powers, Kingdoms, 2026-12-17)
 - [ ] #3612 wall stab - drive a blade into a wall to brake a fall (Powers, 2026-12-17)
 - [ ] #3611 wall stab - drive a blade into a wall to brake a fall (Kitchen, 2026-12-17)
@@ -76,12 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3559 grab any villager, children carried off over the shoulder, sit pose names (Powers, Kingdoms, 2026-12-16)
 - [ ] #3558 understated hit-line cue round the lock mark (Powers, Kitchen, 2026-12-16)
 - [ ] #3557 Wheel pick key; ] goes straight to a prompted wheel option (Takedowns) (Powers, Kingdoms, 2026-12-16)
-- [ ] #3556 key clash window - Keep all, Next clash / Skip all (Powers, Kitchen, 2026-12-16)
-- [ ] #3555 life story - gender halves, question pages one answer at a time (Kingdoms, 2026-12-16)
-- [ ] #3554 "Raised by another people" start raises its camp when none stands (Kingdoms, 2026-12-16)
-- [ ] #3553 The nanite back unit, the Reactor Implant's unfold, and tumbling cubes (Powers, 2026-12-16)
-- [ ] #3549 Abilities link off your blows and go in your strings (Powers, Kingdoms, 2026-12-16)
-- …and 1518 older ones.
+- …and 1523 older ones.
 
 ## Health
 
