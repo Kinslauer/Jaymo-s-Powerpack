@@ -16560,3 +16560,10 @@ Built; not played.
 - **Steel smear** on the cuts (none on the thrust), thin steel-grey, no glow.
 - **Draw and inspect** for one-handed swords: drawn from the left hip on taking it in hand; Inspect weapon on the ] wheel (or after standing still 20 s) sights down the edge, turns it over and twirls it back to rest.
 - Built; not played.
+
+## 0.35.95 (2026-12-17): every weapon's swings drawn with our own animations (#3642)
+
+- **All weapons** (Andy: "all weapons and swings should adopt these better animations"): Better Combat's stock swings, on any weapon that throws them (ours, other mods', Better Combat's own presets: axes, maces, hammers, war axes, scythes, glaives, spears, lances, staves...), are now drawn as our hand-keyed swings of the same shape (`combat.StockSwings`): one-handed ones as the one-handed sword's cuts, thrust, rising cut and a new overhead; two-handed ones as the longsword's and the greatsword's; a polearm's as a new polearm set (`fiery_pole_two_handed_*`: a thrust from the hip with a step, level sweeps of the head from either side, a chop from over the head, both hands well apart on the haft). Timing, damage, hit shapes and sounds are the weapon's own. Daggers, claws and fists keep theirs (a reverse grip or a fist would turn into a sword's), as do the spin, the switch-blade flip and swings that land well off the middle of their clip.
+- **Steel smear** on their cuts (none on thrusts and slams), thin steel-grey, no glow; camera roll as before on finishers and held heavies.
+- **Draw and inspect** for axes, maces and hammers (as the sword's) and for polearms in both hands (brought round from the back; held upright and the head looked over).
+- Built; not played.

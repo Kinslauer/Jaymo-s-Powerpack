@@ -26532,3 +26532,8 @@ Built; not played.
 
 - NPCs with a one-handed sword or saber swing the new cuts (the clips are in their weapons' attacks).
 - Built; not played.
+
+## 0.22.3 (2026-12-17): every weapon's swings drawn with our own animations for fighters (#3642)
+
+- NPCs' stock swings are drawn as Powers' hand-keyed ones of the same shape too (`PowersCompat.stockSwing`, Powers' `StockSwings`); nothing changes without Powers.
+- Built; not played.
