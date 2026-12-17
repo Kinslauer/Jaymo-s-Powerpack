@@ -1,0 +1,17 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:squid",
+		"minecraft:glow_squid",
+		"minecraft:slime",
+		"minecraft:magma_cube",
+		{
+			"id": "cubeanimals:snail",
+			"required": false
+		},
+		{
+			"id": "alexsmobs:giant_squid",
+			"required": false
+		}
+	]
+}

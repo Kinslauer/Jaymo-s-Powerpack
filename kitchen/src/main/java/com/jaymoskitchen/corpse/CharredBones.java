@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * charcoal, bones, or ash." A body that burns out leaves, once its ashes are scattered ({@code CorpseEntity#scatterAshes}),
  * its whole skeleton lying where it lay, charred black ({@link Wear#CHAR}), marked {@link #TAG}. Only bodies with a skeleton
  * to leave ({@link #hasSkeleton}): people (anything built like one, {@link #PEOPLE}, players and the walking dead; not a
- * skeleton, which leaves its bones in the ash as before) and the animals with a skeleton model ({@link Skeletons#ANIMALS}),
+ * skeleton, which leaves its bones in the ash as before) and the animals with a skeleton, their own or their body plan's ({@link Skeletons#kind(EntityType)}),
  * whose frame is drawn lying on its side.
  * <p>
  * Charred bones never get up, never catch fire again and have nothing to search. Each right click picks a piece out of them
@@ -129,7 +129,7 @@ public final class CharredBones {
 		if (type == EntityTypes.PLAYER || type.builtInRegistryHolder().is(PEOPLE) || type.builtInRegistryHolder().is(Corpses.SKELETON_CORPSES)) {
 			return true;
 		}
-		return Skeletons.ANIMALS.containsKey(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+		return Skeletons.hasFrame(type);
 	}
 
 	/** A vaporized {@code mob} (see {@link #vaporized}) dies: its charred skeleton where it stood, after the unmaking if it plays. */
@@ -236,7 +236,7 @@ public final class CharredBones {
 			EntityType<?> type, String look, boolean charred, int missing, int scraps, @Nullable CompoundTag gear, List<ItemStack> pockets) {
 		RandomSource random = level.getRandom();
 		int count = boneCount(type, height, random);
-		if (Skeletons.ANIMALS.containsKey(BuiltInRegistries.ENTITY_TYPE.getKey(type))) {
+		if (Skeletons.hasFrame(type)) {
 			CorpseEntity frame = new CorpseEntity(Corpses.CORPSE, level);
 			frame.snapTo(x, y, z, yaw, 0.0F);
 			frame.setUp(look, CorpseKind.SKELETON, pockets, count);
@@ -311,7 +311,7 @@ public final class CharredBones {
 	static boolean takeWhole(ServerLevel level, CorpseEntity frame, Player player) {
 		var type = frame.sourceType();
 		var id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
-		if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || id == null || !Skeletons.ANIMALS.containsKey(id)
+		if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || id == null || !Skeletons.hasFrame(type)
 				|| !frame.entityTags().contains(WHOLE_TAG) || is(frame)) {
 			return false;
 		}
@@ -325,7 +325,7 @@ public final class CharredBones {
 		}
 		var type = frame.sourceType();
 		var id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
-		ItemStack stack = id != null && Skeletons.ANIMALS.containsKey(id) ? Skeletons.frame(id)
+		ItemStack stack = id != null && Skeletons.hasFrame(type) ? Skeletons.frame(id)
 			: new ItemStack(Items.BONE, 1 + level.getRandom().nextInt(CorpseEntity.CARCASS_BONES));
 		if (stack.is(Items.BONE) && type != null && type.builtInRegistryHolder().is(Corpses.GIANT_CARCASSES)) {
 			stack.grow(2 + level.getRandom().nextInt(CorpseEntity.GIANT_BONES));

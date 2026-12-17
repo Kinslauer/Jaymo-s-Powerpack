@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +40,7 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 		if (type == null || type == EntityTypes.SKELETON) {
 			return;
 		}
-		var kind = Skeletons.ANIMALS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+		var kind = Skeletons.kind(type);
 		if (kind == null) {
 			// only the animals with a skeleton model leave a frame (CharredBones#hasSkeleton)
 			return;
@@ -61,8 +60,8 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 	}
 
 	static void inside(CorpseRenderer.State state, LivingEntity mob) {
-		var kind = Skeletons.ANIMALS.get(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));
-		String name = kind != null ? kind.model() : Corpses.isBird(mob.getType()) ? "chicken" : "wolf";
+		var kind = Skeletons.kind(mob.getType());
+		String name = kind != null ? kind.model() : Corpses.isBird(mob.getType()) ? "bird" : "quadruped";
 		state.inside = model(name, false);
 		state.frameScale = mob.getType().getDimensions().height() * mob.getScale() / state.inside.height;
 	}

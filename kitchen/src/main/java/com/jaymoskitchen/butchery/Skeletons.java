@@ -5,6 +5,8 @@ import com.jaymoskitchen.delight.CookwareBlock;
 import com.jaymoskitchen.delight.Delight;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.jaymoskitchen.corpse.Corpses;
+import com.jaymoskitchen.pw.core.wounds.BodyPlan;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +32,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -57,9 +61,9 @@ import org.jspecify.annotations.Nullable;
  * Sneak-use with an empty hand cycles its poses. Uncleaned bones on a stand go green and draw flies.</li>
  * </ol>
  *
- * <p>Only the animals with a skeleton model have frame bones ({@link #ANIMALS}): cow, pig, sheep, horse, wolf, chicken
- * and Naturalist's deer. A mooshroom is a cow under the skin, and a donkey or mule a horse, so they use those models.
- * More are made as they're wanted.
+ * <p>Cow, pig, sheep, horse, wolf, chicken and Naturalist's deer have skeleton models of their own ({@link #ANIMALS}).
+ * A mooshroom is a cow under the skin, and a donkey or mule a horse, so they use those models. Every other animal with
+ * bones uses its body plan's: four-legged, bird or plain ({@link #kind(EntityType)}).
  */
 public final class Skeletons {
 	/** Boiling clean in a cooking pot over a fire: an in-game hour. */
@@ -71,6 +75,14 @@ public final class Skeletons {
 
 	/** The animals that leave frame bones, by entity type id. */
 	public static final Map<Identifier, Kind> ANIMALS = new HashMap<>();
+	/** The body-plan skeletons, for animals with none of their own ({@link #kind(EntityType)}). */
+	public static final Kind QUADRUPED = new Kind("quadruped", List.of("standing", "grazing", "sitting", "alert"));
+	public static final Kind BIRD = new Kind("bird", List.of("standing", "perched", "pecking", "spreading"));
+	public static final Kind PLAIN = new Kind("plain", List.of("standing", "crouching", "alert"));
+	/** Narrower than this (blocks), an animal with no skeleton of its own gets the plain one. */
+	static final float SMALL_WIDTH = 0.5F;
+	/** Animals with no bones to leave (squid, slimes), whatever their size. */
+	public static final TagKey<EntityType<?>> BONELESS = TagKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("boneless"));
 
 	static {
 		Kind cow = new Kind("cow", List.of("standing", "grazing", "lowing"));
@@ -177,7 +189,57 @@ public final class Skeletons {
 
 	public static @Nullable Kind kind(ItemStack bones) {
 		Identifier animal = of(bones);
-		return animal == null ? null : ANIMALS.get(animal);
+		return animal == null ? null : kind(animal);
+	}
+
+	/** The skeleton of the animal kind {@code animal} (an entity type's id), or null if it has none. */
+	public static @Nullable Kind kind(Identifier animal) {
+		Kind own = ANIMALS.get(animal);
+		if (own != null) {
+			return own;
+		}
+		return BuiltInRegistries.ENTITY_TYPE.getOptional(animal).map(Skeletons::kind).orElse(null);
+	}
+
+	/**
+	 * The skeleton an animal of {@code type} has: its own ({@link #ANIMALS}), else the one of its body plan, a generic
+	 * {@link #QUADRUPED}, {@link #BIRD} or {@link #PLAIN} (Andy: "no spider or bugs"). Null for anything that isn't an
+	 * animal with bones: people (they're laid as skeletons), machines, bugs and spiders, fish and small critters (gone in
+	 * one click), monsters that aren't carcasses, and the boneless ({@link #BONELESS}: squid, slimes).
+	 */
+	public static @Nullable Kind kind(@Nullable EntityType<?> type) {
+		if (type == null) {
+			return null;
+		}
+		Kind own = ANIMALS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+		if (own != null) {
+			return own;
+		}
+		var holder = type.builtInRegistryHolder();
+		if (Corpses.isMachine(type) || Corpses.isSmallCritter(type) || holder.is(BONELESS) || holder.is(Corpses.NO_CORPSE)
+			|| holder.is(Corpses.FISH_CORPSES) || holder.is(Corpses.ZOMBIE_CORPSES) || holder.is(Corpses.SKELETON_CORPSES)) {
+			return null;
+		}
+		boolean carcass = holder.is(Corpses.BUTCHERED) || holder.is(Corpses.BIG_CARCASSES) || holder.is(Corpses.GIANT_CARCASSES);
+		if (!carcass && !BodyPlan.wild(type.getCategory())) {
+			return null;
+		}
+		if (Corpses.isBird(type)) {
+			return BIRD;
+		}
+		BodyPlan plan = BodyPlan.read(type);
+		if (plan == BodyPlan.HUMANOID || plan == BodyPlan.ARTHROPOD || plan == BodyPlan.FLYER) {
+			return null;
+		}
+		if (plan == BodyPlan.SIMPLE || type.getWidth() < SMALL_WIDTH) {
+			return PLAIN;
+		}
+		return QUADRUPED;
+	}
+
+	/** Whether an animal of {@code type} has a skeleton ({@link #kind(EntityType)}). */
+	public static boolean hasFrame(@Nullable EntityType<?> type) {
+		return kind(type) != null;
 	}
 
 	public static Clean clean(ItemStack bones) {
