@@ -183,6 +183,14 @@ public final class MasterStrike {
 		COMING.put(player.getUUID(), new Coming(attacker.getUUID(), now, now + ticks, line, !heavy && !yellow));
 	}
 
+	/** (From {@link IncomingBlows#turned}) the blow {@code attacker} has coming at {@code player} was a feint: it comes on {@code line} now. */
+	static void turned(ServerPlayer player, LivingEntity attacker, int line) {
+		Coming c = COMING.get(player.getUUID());
+		if (c != null && c.attacker().equals(attacker.getUUID())) {
+			COMING.put(player.getUUID(), new Coming(c.attacker(), c.at(), c.landsAt(), line, c.white()));
+		}
+	}
+
 	private static boolean knowsAny(Player player) {
 		List<String> known = player.getAttached(KNOWN);
 		return known != null && !known.isEmpty();

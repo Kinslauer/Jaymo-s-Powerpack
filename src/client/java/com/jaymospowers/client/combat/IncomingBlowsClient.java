@@ -52,14 +52,16 @@ import org.joml.Vector3fc;
  * lock crosshair, and the current particles can form around the edges of the screen to tip players to incoming attacks".
  * Where the cue is drawn:
  * <ul>
- * <li>The blow of the one you're locked onto, while its mark is on the screen ({@link LockOnClient#markX}): a small mark
- * hugging the lock's own ({@link #nearMark}; Andy, 2026-12-16: "the indicator should be way understated. I put a small
- * semicircle right under the dot, they should look more like that, with a line through the dot for middle line hits").
- * A low blow is a thin semicircle under the mark, a high blow the same over it, a middle blow (or one whose line isn't
- * known yet) a short line through it. It fades in and brightens as the blow comes, in the cue's colour; a second blow
- * close behind blinks it; once the blow meets your guard it flashes steel, gold, white or red and fades (no rings, no
- * breaking apart). The shapes below are the edge cue's only.</li>
- * <li>Every other blow (anyone else's, or your lock's while the mark is off the screen): at the screen's edge. A foe on
+ * <li>The blow of the one you're locked onto: a small mark hugging the lock's own ({@link LockOnClient#markX}), or the
+ * crosshair while the lock's mark is off the screen ({@link #nearMark}; Andy, 2026-12-16: "the indicator should be way
+ * understated. I put a small semicircle right under the dot, they should look more like that, with a line through the dot
+ * for middle line hits"). A low blow is a semicircle under the mark, a high blow the same over it, a middle blow (or one
+ * whose line isn't known) a short line through it. Andy's picks (2026-12-17, after a wither skeleton's blows showed only a
+ * faint middle dash): the shapes are 2 pixels thick and at full strength from the moment the wind-up starts, gold in the
+ * parry window, and round the crosshair when the lock's mark is off the screen. A second blow close behind blinks it;
+ * once the blow meets your guard it flashes steel, gold, white or red and fades (no rings, no breaking apart). The shapes
+ * below are the edge cue's only.</li>
+ * <li>Every other blow (anyone else's): at the screen's edge. A foe on
  * the screen shows on the edge it's toward from the middle; one off the screen (or right in the middle) shows round it
  * like a compass, as the crosshair's dots were (top: in front of you, bottom: behind, the sides: left and right).</li>
  * </ul>
@@ -80,11 +82,15 @@ import org.joml.Vector3fc;
  */
 public final class IncomingBlowsClient {
 	/**
-	 * The understated mark round the lock (Andy, 2026-12-16): the semicircle's radius, the middle line's half length, the
-	 * gap the line leaves over the lock's dot (pixels), and the share of its alpha it starts at.
+	 * The understated mark round the lock (Andy, 2026-12-16): the semicircle's inner radius, the middle line's half length,
+	 * the gap the line leaves over the lock's dot, and how thick the shapes are (pixels).
 	 */
-	static final int NEAR_RADIUS = 5, NEAR_HALF_LINE = 6, NEAR_DOT_GAP = 2;
-	static final float NEAR_START = 0.35F;
+	static final int NEAR_RADIUS = 5, NEAR_HALF_LINE = 6, NEAR_DOT_GAP = 2, NEAR_THICK = 2;
+	/**
+	 * The same mark round the crosshair, when the lock's mark is off the screen: clear of the crosshair's arms (7 pixels
+	 * out) and above the evasive meter (10 under).
+	 */
+	static final int CROSS_RADIUS = 8, CROSS_HALF_LINE = 13, CROSS_GAP = 8;
 	/** The edge cue's dots: how many, and their size (pixels). */
 	static final int DOTS = 5, DOT_SIZE = 3;
 	/** How far in from the edge the middle of the blow's arrow sits in the edge glow (pixels). */
@@ -126,9 +132,12 @@ public final class IncomingBlowsClient {
 	/** A straight line across, for a middle blow (Andy, 2026-12-16: "return it to straight line"). */
 	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
 	/** The mark round the lock, as pixel offsets from it ({x, y} pairs, y down): its line and its dark edge. */
-	private static final int[][] LOW_ARC = arc(true), LOW_ARC_EDGE = edgeOf(LOW_ARC);
-	private static final int[][] HIGH_ARC = arc(false), HIGH_ARC_EDGE = edgeOf(HIGH_ARC);
-	private static final int[][] MID_LINE = midLine(), MID_LINE_EDGE = edgeOf(MID_LINE);
+	private static final int[][] LOW_ARC = arc(true, NEAR_RADIUS), LOW_ARC_EDGE = edgeOf(LOW_ARC);
+	private static final int[][] HIGH_ARC = arc(false, NEAR_RADIUS), HIGH_ARC_EDGE = edgeOf(HIGH_ARC);
+	private static final int[][] MID_LINE = midLine(NEAR_HALF_LINE, NEAR_DOT_GAP), MID_LINE_EDGE = edgeOf(MID_LINE);
+	private static final int[][] CROSS_LOW = arc(true, CROSS_RADIUS), CROSS_LOW_EDGE = edgeOf(CROSS_LOW);
+	private static final int[][] CROSS_HIGH = arc(false, CROSS_RADIUS), CROSS_HIGH_EDGE = edgeOf(CROSS_HIGH);
+	private static final int[][] CROSS_MID = midLine(CROSS_HALF_LINE, CROSS_GAP), CROSS_MID_EDGE = edgeOf(CROSS_MID);
 	/** A player's swing (its line told, not shown beside a star) gathers into its chevron from this share of its way in, set by the second. */
 	static final float TOLD_FORM_FROM = 0.3F, TOLD_FORM_TO = 0.75F;
 	/** How long the cue shows how the blow met your guard (ticks), and the colour of a block. */
@@ -307,8 +316,10 @@ public final class IncomingBlowsClient {
 		float yaw = player.getViewYRot(partial);
 		Vec3 eye = player.getEyePosition(partial);
 		LivingEntity locked = LockOnClient.locked();
-		// the lock's mark this frame (drawn before the crosshair, so before this), or none
-		boolean marked = locked != null && LockOnClient.markX >= 0;
+		// the lock's mark this frame (drawn before the crosshair, so before this), if it's on the screen; off it (or behind
+		// you), the near mark sits round the crosshair instead
+		boolean onScreen = locked != null && LockOnClient.markX >= 0 && LockOnClient.markY >= 0 && LockOnClient.markX < w
+			&& LockOnClient.markY < h;
 		boolean sense = IncomingBlowsClient.sense.test(player);
 		float[] xs = new float[DOTS], ys = new float[DOTS];
 		for (Cue cue : CUES) {
@@ -354,11 +365,11 @@ public final class IncomingBlowsClient {
 				form = 1.0F;
 			}
 			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
-			if (marked && locked.getId() == cue.attacker()) {
-				// a line not known yet shows as the middle one
-				int near = form < 0.0F ? GuardStances.MID : line;
-				float fade = cue.met >= 0 || landed ? 1.0F : Mth.lerp(share, NEAR_START, 1.0F);
-				nearMark(graphics, near, rgb, Math.round(alpha * fade * (pulse ? 0.4F : 1.0F)));
+			if (locked != null && locked.getId() == cue.attacker()) {
+				// its told line from the start, whole and at full strength (a line not known shows as the middle one)
+				int near = cue.line != IncomingBlows.NO_LINE ? cue.line : form < 0.0F ? GuardStances.MID : line;
+				int strength = cue.met >= 0 || landed ? alpha : 255;
+				nearMark(graphics, near, rgb, Math.round(strength * (pulse ? 0.4F : 1.0F)), onScreen, w, h);
 			} else {
 				float[] way = way(attacker, eye, yaw, partial, w, h);
 				long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / BOLT_FLICKER);
@@ -416,16 +427,23 @@ public final class IncomingBlowsClient {
 	}
 
 	/**
-	 * The cue round the lock mark ({@link LockOnClient#markX}): a thin semicircle under it for a low blow, over it for a
-	 * high one, a short line through it for a middle one, in {@code rgb} on a faint dark edge.
+	 * The cue round the lock mark ({@link LockOnClient#markX}), or round the crosshair when that's off the screen
+	 * ({@code onLock} false): a semicircle under it for a low blow, over it for a high one, a short line through it for a
+	 * middle one, in {@code rgb} on a faint dark edge.
 	 */
-	private static void nearMark(GuiGraphicsExtractor graphics, int line, int rgb, int alpha) {
+	private static void nearMark(GuiGraphicsExtractor graphics, int line, int rgb, int alpha, boolean onLock, int w, int h) {
 		if (alpha <= 2) {
 			return;
 		}
-		int mx = LockOnClient.markX, my = LockOnClient.markY;
-		int[][] shape = line == GuardStances.HIGH ? HIGH_ARC : line == GuardStances.LOW ? LOW_ARC : MID_LINE;
-		int[][] edge = line == GuardStances.HIGH ? HIGH_ARC_EDGE : line == GuardStances.LOW ? LOW_ARC_EDGE : MID_LINE_EDGE;
+		int mx = onLock ? LockOnClient.markX : w / 2, my = onLock ? LockOnClient.markY : h / 2;
+		int[][] shape, edge;
+		if (onLock) {
+			shape = line == GuardStances.HIGH ? HIGH_ARC : line == GuardStances.LOW ? LOW_ARC : MID_LINE;
+			edge = line == GuardStances.HIGH ? HIGH_ARC_EDGE : line == GuardStances.LOW ? LOW_ARC_EDGE : MID_LINE_EDGE;
+		} else {
+			shape = line == GuardStances.HIGH ? CROSS_HIGH : line == GuardStances.LOW ? CROSS_LOW : CROSS_MID;
+			edge = line == GuardStances.HIGH ? CROSS_HIGH_EDGE : line == GuardStances.LOW ? CROSS_LOW_EDGE : CROSS_MID_EDGE;
+		}
 		int edgeArgb = alpha / 2 << 24 | SHADOW, argb = Math.min(255, alpha) << 24 | rgb;
 		for (int[] p : edge) {
 			graphics.fill(mx + p[0], my + p[1], mx + p[0] + 1, my + p[1] + 1, edgeArgb);
@@ -435,24 +453,28 @@ public final class IncomingBlowsClient {
 		}
 	}
 
-	/** The semicircle's pixels, {@link #NEAR_RADIUS} out: under the mark ({@code low}) or over it. */
-	private static int[][] arc(boolean low) {
+	/** The semicircle's pixels, {@code radius} out and {@link #NEAR_THICK} thick: under the mark ({@code low}) or over it. */
+	private static int[][] arc(boolean low, int radius) {
 		java.util.LinkedHashSet<Long> set = new java.util.LinkedHashSet<>();
-		for (int a = 0; a <= 180; a += 2) {
-			double t = Math.toRadians(a);
-			int x = (int) Math.round(NEAR_RADIUS * Math.cos(t));
-			int y = (int) Math.round(NEAR_RADIUS * Math.sin(t)) * (low ? 1 : -1);
-			set.add(pack(x, y));
+		for (int r = radius; r < radius + NEAR_THICK; r++) {
+			for (int a = 0; a <= 180; a++) {
+				double t = Math.toRadians(a);
+				int x = (int) Math.round(r * Math.cos(t));
+				int y = (int) Math.round(r * Math.sin(t)) * (low ? 1 : -1);
+				set.add(pack(x, y));
+			}
 		}
 		return unpack(set);
 	}
 
-	/** The middle line's pixels, leaving the lock's dot clear. */
-	private static int[][] midLine() {
+	/** The middle line's pixels, {@link #NEAR_THICK} thick, leaving {@code gap} clear each side of the middle. */
+	private static int[][] midLine(int half, int gap) {
 		java.util.LinkedHashSet<Long> set = new java.util.LinkedHashSet<>();
-		for (int x = -NEAR_HALF_LINE; x <= NEAR_HALF_LINE; x++) {
-			if (Math.abs(x) > NEAR_DOT_GAP) {
-				set.add(pack(x, 0));
+		for (int y = 0; y < NEAR_THICK; y++) {
+			for (int x = -half; x <= half; x++) {
+				if (Math.abs(x) > gap) {
+					set.add(pack(x, y));
+				}
 			}
 		}
 		return unpack(set);
