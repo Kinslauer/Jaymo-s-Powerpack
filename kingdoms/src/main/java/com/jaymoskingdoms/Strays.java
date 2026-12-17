@@ -448,6 +448,10 @@ final class Strays {
 
 	/** {@code speaker} says a line of {@code family} about {@code a}, unless it spoke of strays lately. */
 	private static void say(ServerLevel level, PathfinderMob speaker, String family, Animal a, int color, long now) {
+		if (Conversations.hushed(speaker)) {
+			// ((Andy's pick c3) not a word of it while they're talking with you, nor the bubble)
+			return;
+		}
 		Long last = SPOKE.get(speaker.getUUID());
 		if (last != null && last > now) {
 			return;

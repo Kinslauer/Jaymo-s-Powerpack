@@ -426,6 +426,8 @@ public final class Talks {
 				Recollections.bear(v, player, b -> new Recollections.Bearing(b.trust(), b.respect(), b.warmth(), b.settled(), b.talks(), until));
 				McaCompat.hearts(v, player, -QUARREL_HEARTS);
 				Recollections.remember(v, player, Recollections.Kind.RUDE, Component.empty());
+				// ((Andy's pick c2, 2026-12-17) offended: the talk's over, they walk off with their back to you a while)
+				AfterTalks.offended(player, v, AfterTalks.Subject.INSULT, null);
 			}
 			case GIVE -> {
 				if (o.item() != null && Purse.count(player, o.item()) >= o.count()) {

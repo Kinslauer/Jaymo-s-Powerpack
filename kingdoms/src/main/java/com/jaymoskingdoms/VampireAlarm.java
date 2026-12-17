@@ -109,11 +109,11 @@ public final class VampireAlarm {
 				// (they run, home if it's near, and hide a while)
 				Frights.scare(level, v, vampire.position());
 				if (!cried) {
-					Speech.say(level, v, Component.translatable("talk.jaymoskingdoms.vampire.cry." + level.getRandom().nextInt(CRY_LINES), vampire.getDisplayName()),
-						Speech.RED, 24.0);
+					Speech.urgent(level, v, Component.translatable("talk.jaymoskingdoms.vampire.cry." + level.getRandom().nextInt(CRY_LINES), vampire.getDisplayName()),
+						Speech.RED, 24.0, CutTalks.Cause.ALARM);
 					cried = true;
 				} else if (!called) {
-					Speech.say(level, v, Component.translatable("talk.jaymoskingdoms.vampire_alarm.guards." + level.getRandom().nextInt(CALL_LINES)), Speech.RED, 24.0);
+					Speech.urgent(level, v, Component.translatable("talk.jaymoskingdoms.vampire_alarm.guards." + level.getRandom().nextInt(CALL_LINES)), Speech.RED, 24.0, CutTalks.Cause.ALARM);
 				}
 				called = true;
 			} else if (w instanceof PathfinderMob folk) {
@@ -170,8 +170,8 @@ public final class VampireAlarm {
 		DEFENDERS.put(m, d);
 		level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.5F, 1.2F);
 		if (shout) {
-			Speech.say(level, m, Component.translatable("talk.jaymoskingdoms.vampire_alarm.torches." + level.getRandom().nextInt(TORCH_LINES), vampire.getDisplayName()),
-				Speech.RED, 24.0);
+			Speech.urgent(level, m, Component.translatable("talk.jaymoskingdoms.vampire_alarm.torches." + level.getRandom().nextInt(TORCH_LINES), vampire.getDisplayName()),
+				Speech.RED, 24.0, CutTalks.Cause.ALARM);
 		}
 	}
 

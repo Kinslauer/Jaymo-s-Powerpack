@@ -401,7 +401,7 @@ final class CallForHelp {
 	}
 
 	private static void say(ServerLevel level, Mob who, String key, int color) {
-		Speech.say(level, who, Component.translatable("speech.jaymoskingdoms.rescue." + key), color, SHOUT_HEARD);
+		Speech.urgent(level, who, Component.translatable("speech.jaymoskingdoms.rescue." + key), color, SHOUT_HEARD, CutTalks.Cause.ALARM);
 	}
 
 	// ---- the rescue -------------------------------------------------------------------------------------------------------

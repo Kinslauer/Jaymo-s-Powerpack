@@ -217,7 +217,7 @@ public final class GuardCries {
 				if (words == null) {
 					return false;
 				}
-				Speech.say(level, guard, words, Speech.RED, SHOUT);
+				Speech.urgent(level, guard, words, Speech.RED, SHOUT, CutTalks.Cause.ALARM);
 				spoke(squad, guard, now, turn == Turn.ORDER);
 				if (turn == Turn.ORDER) {
 					answerOrder(level, guard, squad, now);
@@ -382,7 +382,7 @@ public final class GuardCries {
 				continue;
 			}
 			String key = a.side == CAMP ? "guardcry.jaymoskingdoms.outlaw.ack" : "guardcry.jaymoskingdoms.ack";
-			Speech.say(a.level, g, Component.translatable(pick(key, now, a.level.getRandom())), Speech.YELLOW, SHOUT);
+			Speech.urgent(a.level, g, Component.translatable(pick(key, now, a.level.getRandom())), Speech.YELLOW, SHOUT, CutTalks.Cause.ALARM);
 			SQUAD_SAID.add(new Said(a.side, g.getX(), g.getY(), g.getZ(), now, false));
 			LAST_CRY.put(g, now);
 		}
@@ -420,7 +420,7 @@ public final class GuardCries {
 			key = "guardcry.jaymoskingdoms." + foe.key() + ".kill";
 		}
 		LAST_CRY.put(guard, now);
-		Speech.say(level, guard, Component.translatable(pick(key, now, level.getRandom())), Speech.RED, SHOUT);
+		Speech.urgent(level, guard, Component.translatable(pick(key, now, level.getRandom())), Speech.RED, SHOUT, CutTalks.Cause.ALARM);
 		spoke(squad, guard, now, false);
 	}
 
@@ -554,7 +554,7 @@ public final class GuardCries {
 		for (int i = 0; i < Math.min(DISASTER_CRIERS, guards.size()); i++) {
 			PathfinderMob guard = guards.get(i).mob();
 			LAST_CRY.put(guard, now);
-			Speech.say(level, guard, Component.translatable(pick("guardcry.jaymoskingdoms.disaster." + group, now, level.getRandom())), Speech.GOLD, SHOUT);
+			Speech.urgent(level, guard, Component.translatable(pick("guardcry.jaymoskingdoms.disaster." + group, now, level.getRandom())), Speech.GOLD, SHOUT, CutTalks.Cause.ALARM);
 		}
 	}
 }

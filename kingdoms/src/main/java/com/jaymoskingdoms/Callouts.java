@@ -190,6 +190,10 @@ public final class Callouts {
 		if (count == null || !(speaker.level() instanceof ServerLevel level) || !Temperaments.humanoid(speaker)) {
 			return false;
 		}
+		if (!force && Conversations.hushed(speaker)) {
+			// ((Andy's pick c3) no callouts from one talking with you)
+			return false;
+		}
 		long now = level.getGameTime();
 		Voice voice = TableTalk.voice(speaker, kind, voice(speaker));
 		String side = Comrades.side(speaker);

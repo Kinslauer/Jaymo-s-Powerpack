@@ -308,11 +308,33 @@ public final class Speech {
 	 */
 	public static void scene(ServerLevel level, Entity speaker, Component words, int color, double range) {
 		SceneMood.hold(speaker);
-		say(level, speaker, words, color, range);
+		say(level, speaker, words, color, range, NO_TINT);
 	}
 
-	/** {@code speaker} says {@code words} aloud: every player within {@code range} sees it over their head. */
+	/**
+	 * {@code speaker} says {@code words} aloud: every player within {@code range} sees it over their head. Andy's pick c3
+	 * (2026-12-17): not while they're in a talk or just out of one ({@link Conversations#hushed}): the line is dropped, so
+	 * nothing else (a stray, a hunt, chatter, a war call, an idle remark) cuts across what you're talking about. Real danger
+	 * is {@link #urgent}; a word answering what you just did to them is {@link #answer}.
+	 */
 	public static void say(ServerLevel level, Entity speaker, Component words, int color, double range) {
+		if (Conversations.hushed(speaker)) {
+			return;
+		}
+		say(level, speaker, words, color, range, NO_TINT);
+	}
+
+	/**
+	 * (Andy's pick c3) {@code speaker} cries out about real danger (a fire, an attack, a monster among them): said even in a
+	 * talk, which it breaks off at once ({@code cause}), so the cry over their head is why.
+	 */
+	public static void urgent(ServerLevel level, Entity speaker, Component words, int color, double range, CutTalks.Cause cause) {
+		Conversations.cried(speaker, cause);
+		say(level, speaker, words, color, range, NO_TINT);
+	}
+
+	/** As {@link #say}, but said even just after a talk: {@code speaker} answers something the player has just done to them. */
+	public static void answer(ServerLevel level, Entity speaker, Component words, int color, double range) {
 		say(level, speaker, words, color, range, NO_TINT);
 	}
 
@@ -321,11 +343,15 @@ public final class Speech {
 	 * (RGB), the same colour as the others' in that talk, so a talk between people reads as one ({@link Chats}).
 	 */
 	public static void chat(ServerLevel level, Entity speaker, Component words, int tint, double range) {
-		say(level, speaker, words, WHITE, range, tint);
+		chat(level, speaker, words, WHITE, tint, range);
 	}
 
 	/** As {@link #chat}, the words themselves in {@code color} (a spat's yellow, a quarrel's red). */
 	public static void chat(ServerLevel level, Entity speaker, Component words, int color, int tint, double range) {
+		if (Conversations.hushed(speaker)) {
+			// ((c3) one talking with you doesn't chat with anyone else meanwhile)
+			return;
+		}
 		say(level, speaker, words, color, range, tint);
 	}
 

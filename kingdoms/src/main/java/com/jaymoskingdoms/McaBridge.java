@@ -2368,6 +2368,26 @@ final class McaBridge {
 	 * (Andy 2026-12-10) MCA's menu opening on {@code mob} after a talk of yours was cut from outside and they never came
 	 * back to it ({@link CutTalks#later}): they open with why it stopped, and on to the main menu; true if so.
 	 */
+	/**
+	 * (Andy's pick c1, 2026-12-17) MCA's menu opening on {@code mob} a few minutes after a talk with you: they pick up what it
+	 * was about ({@link AfterTalks#followUp}: the coin you offered, a cold look after an insult, a warm nod), not a stranger's
+	 * cold word or a fresh greeting; true if so.
+	 */
+	static boolean afterTalkOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || !AfterTalks.hasFollowUp(player, villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		Component line = main == null ? null : AfterTalks.followUp(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
 	static boolean cutOpening(LivingEntity mob, ServerPlayer player) {
 		if (!(mob instanceof VillagerEntityMCA villager)) {
 			return false;

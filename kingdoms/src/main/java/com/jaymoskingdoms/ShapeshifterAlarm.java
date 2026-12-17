@@ -95,8 +95,8 @@ public final class ShapeshifterAlarm {
 			e -> e != s && e != by && witness(e) && e.hasLineOfSight(s))) {
 			if (w.getUUID().equals(real) || w instanceof Villager v && v.hasAttached(Captives.CAPTIVE)) {
 				// (the stolen life, still in their rescuer's care: they don't run off, they cry out)
-				Speech.say(level, w, Component.translatable("talk.jaymoskingdoms.shapeshifter.taken." + level.getRandom().nextInt(TAKEN_LINES)),
-					Speech.RED, SHOUT);
+				Speech.urgent(level, w, Component.translatable("talk.jaymoskingdoms.shapeshifter.taken." + level.getRandom().nextInt(TAKEN_LINES)),
+					Speech.RED, SHOUT, CutTalks.Cause.ALARM);
 				called = true;
 				continue;
 			}
@@ -108,12 +108,12 @@ public final class ShapeshifterAlarm {
 			if (w instanceof Villager v) {
 				Frights.scare(level, v, s.position());
 				if (!cried) {
-					Speech.say(level, v, Component.translatable("talk.jaymoskingdoms.shapeshifter.cry." + level.getRandom().nextInt(CRY_LINES), wore),
-						Speech.RED, SHOUT);
+					Speech.urgent(level, v, Component.translatable("talk.jaymoskingdoms.shapeshifter.cry." + level.getRandom().nextInt(CRY_LINES), wore),
+						Speech.RED, SHOUT, CutTalks.Cause.ALARM);
 					cried = true;
 				} else if (!called) {
-					Speech.say(level, v, Component.translatable("talk.jaymoskingdoms.shapeshifter.guards." + level.getRandom().nextInt(CALL_LINES)),
-						Speech.RED, SHOUT);
+					Speech.urgent(level, v, Component.translatable("talk.jaymoskingdoms.shapeshifter.guards." + level.getRandom().nextInt(CALL_LINES)),
+						Speech.RED, SHOUT, CutTalks.Cause.ALARM);
 				}
 				called = true;
 			} else if (w instanceof PathfinderMob folk) {
@@ -158,7 +158,7 @@ public final class ShapeshifterAlarm {
 			folk.setTarget(s);
 		}
 		if (shout) {
-			Speech.say(level, m, Component.translatable("talk.jaymoskingdoms.shapeshifter.fight." + level.getRandom().nextInt(FIGHT_LINES)), Speech.RED, SHOUT);
+			Speech.urgent(level, m, Component.translatable("talk.jaymoskingdoms.shapeshifter.fight." + level.getRandom().nextInt(FIGHT_LINES)), Speech.RED, SHOUT, CutTalks.Cause.ALARM);
 		}
 	}
 

@@ -214,7 +214,7 @@ public final class FireAlarm {
 		if (who instanceof IronGolem) {
 			return;
 		}
-		Speech.say(level, who, Component.translatable("talk.jaymoskingdoms.fire_alarm." + key + "." + level.getRandom().nextInt(lines)), Speech.RED, SHOUT * 2.0);
+		Speech.urgent(level, who, Component.translatable("talk.jaymoskingdoms.fire_alarm." + key + "." + level.getRandom().nextInt(lines)), Speech.RED, SHOUT * 2.0, CutTalks.Cause.FIRE);
 		// (Andy's pick b2: while the words are up, their bubble shows the fire)
 		ThoughtBubbles.callout(level, who, ThoughtBubbles.FIRE, "");
 		if (who instanceof Villager) {

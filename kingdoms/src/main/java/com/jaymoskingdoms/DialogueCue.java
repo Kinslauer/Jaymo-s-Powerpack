@@ -116,6 +116,7 @@ public record DialogueCue(int villager, @Nullable Speaker speaker) implements Cu
 		ServerPlayNetworking.registerGlobalReceiver(Aside.TYPE, (payload, context) -> Conversations.aside(context.player(), payload.villager()));
 		ServerPlayNetworking.registerGlobalReceiver(Open.TYPE, (payload, context) -> Conversations.watch(context.player(), payload.villager()));
 		Conversations.register();
+		AfterTalks.register();
 		TalkBusy.register();
 		// (and who is busy, told to the players near them for the talk line by the crosshair)
 		ContextBusy.register();
