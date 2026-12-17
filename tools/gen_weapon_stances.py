@@ -644,7 +644,7 @@ KENDO = {
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
 KATANA = ("iai", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
 # (Vanilla+ has none of these: no katanas, no longswords)
-NOT_KITCHEN = KATANA + ("longsword", "dual_pair")
+NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair")
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
 IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
 # the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
@@ -990,6 +990,80 @@ def shows(name):
     return {clip: _swing(feet, frames, {}) for clip, frames in SHOWS[name].items()}
 
 
+# ---- the greatsword (2026-12-17) ----------------------------------------------------------------------------------------
+# Andy's pick page, the greatsword: "on the shoulder while walking, held low across the body when standing, as in the
+# clip" (the showcase clip's frames, ideas only); swings bigger and clearer at today's pace. Fiery's own greatsword clips
+# stay for a sword taken in both hands; a real greatsword (a claymore, a zweihander: WeaponKind GREATSWORD, not a
+# longsword) stands in this one. Both hands, the left below the right on the long grip.
+GREAT_GRIP = -4.5
+GREAT_REST = dict(right=(-0.05, 0.9, -0.4), item=(0.7, 0.45, -0.55), along=GREAT_GRIP)  # low across the body, point to the left
+GREAT_GUARD = dict(right=(-0.2, 0.5, -0.85), item=(0.35, -0.85, -0.4), along=GREAT_GRIP)  # raised upright before the face
+stance("greatblade", WIDE, aim(WIDE, **GREAT_REST), aim(WIDE, **GREAT_GUARD),
+       "the showcase clip's greatsword (ideas only): low across the body at rest, raised upright to guard")
+# walking, the blade rides the right shoulder, the right hand at the chest and the left on the pommel
+CARRY = {"greatblade": dict(right=(-0.25, 0.1, -0.95), item=(-0.15, -0.55, 0.8), along=GREAT_GRIP)}
+TRANSITIONS["greatblade"] = ((30, 6, 0), dict(right=(-0.55, -0.75, 0.3), item=(-0.2, -0.6, 0.8), along=GREAT_GRIP),
+                             (-32, -10, 0), dict(right=(0.3, 0.85, -0.45), item=(0.9, 0.35, -0.3), along=GREAT_GRIP))
+PARRIES["greatblade"] = (((-12, 3, 0), dict(right=(-0.25, -0.65, -0.7), item=(0.95, -0.3, -0.1), along=GREAT_GRIP)),
+                         ((12, -2, 0), dict(right=(-0.25, 0.4, -0.85), item=(-0.35, -0.85, -0.4), along=GREAT_GRIP)))
+GUARD_LINES["greatblade"] = (WIDE, dict(right=(-0.25, -0.85, -0.45), item=(1.0, -0.2, -0.1), along=GREAT_GRIP),
+                             dict(right=(-0.1, 0.9, -0.4), item=(0.25, 0.8, -0.55), along=GREAT_GRIP))
+GUARD_FORMS["greatblade"] = (WIDE, dict(right=(-0.02, 0.35, -1.0), item=(0.0, 0.08, -1.0), along=GREAT_GRIP),
+                             dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=GREAT_GRIP))
+GREAT_GUARD_ARMS = dict(right=GREAT_GUARD["right"], item=GREAT_GUARD["item"])
+SWINGS_GREAT = {
+    # a great sweep from the right: the blade dragged back past the right hip, round through the foe and on past the left
+    "slash_horizontal_right": [
+        (0.0, (38, 3, 0), dict(right=(-0.85, 0.2, 0.1), item=(-0.5, 0.05, 0.9))),
+        (0.25, (24, 1, 0), dict(right=(-0.7, 0.05, -0.65), item=(-0.95, 0.0, -0.3))),
+        (0.5, (0, -5, 1.5), dict(right=(-0.05, 0.0, -1.0), item=(0.3, 0.05, -1.0))),
+        (0.75, (-38, -8, 1.5), dict(right=(0.65, 0.25, -0.7), item=(1.0, 0.1, 0.25))),
+        (1.0, (0, 0, 0), GREAT_GUARD_ARMS),
+    ],
+    # and back from the left, the wrists rolled over
+    "slash_horizontal_left": [
+        (0.0, (-34, 3, 0), dict(right=(0.55, 0.2, -0.75), item=(0.85, -0.05, 0.5))),
+        (0.25, (-22, 1, 0), dict(right=(0.35, 0.05, -0.95), item=(0.9, -0.05, -0.45))),
+        (0.5, (6, -5, 1.5), dict(right=(-0.05, 0.0, -1.0), item=(-0.3, 0.0, -1.0))),
+        (0.75, (38, -8, 1.5), dict(right=(-0.7, -0.1, -0.65), item=(-1.0, -0.05, 0.15))),
+        (1.0, (0, 0, 0), GREAT_GUARD_ARMS),
+    ],
+    # the heavy slam: raised high over the head and back, held, then down to the ground before the feet
+    "slam_heavy": [
+        (0.0, (0, 0, 0), GREAT_GUARD_ARMS),
+        (0.25, (6, 12, 0), dict(right=(-0.2, -1.0, 0.25), item=(0.0, -0.35, 1.0))),
+        (0.4, (6, 14, 0), dict(right=(-0.2, -1.0, 0.35), item=(0.0, -0.15, 1.0))),
+        (0.46, (3, 4, 1), dict(right=(-0.1, -0.95, -0.3), item=(0.0, -1.0, -0.1))),
+        (0.55, (0, -20, 2.5), dict(right=(-0.05, 0.45, -0.9), item=(0.0, 0.75, -0.65))),
+        (0.8, (0, -18, 2.5), dict(right=(-0.05, 0.6, -0.8), item=(0.05, 0.85, -0.5))),
+        (1.0, (0, 0, 0), GREAT_GUARD_ARMS),
+    ],
+    # the rising cut: from low across the left, up through the foe to high on the right
+    "rising_cut": [
+        (0.0, (-20, -6, 0), dict(right=(0.3, 0.85, -0.4), item=(0.75, 0.5, -0.4))),
+        (0.25, (-12, -6, 0), dict(right=(0.1, 0.8, -0.6), item=(0.4, 0.65, -0.65))),
+        (0.5, (8, 2, 1), dict(right=(-0.15, 0.0, -1.0), item=(-0.2, -0.55, -0.8))),
+        (0.75, (22, 6, 1), dict(right=(-0.4, -0.85, -0.3), item=(-0.45, -0.85, 0.25))),
+        (1.0, (0, 0, 0), GREAT_GUARD_ARMS),
+    ],
+}
+for _k, _frames in SWINGS_GREAT.items():
+    MOVES["greatblade_two_handed_" + _k] = _swing(WIDE, _frames, dict(along=GREAT_GRIP))
+SHOWS["greatblade"] = {
+    # off the shoulder and down into the rest
+    "draw": [(0.0, (0, 0, 0), CARRY["greatblade"]),
+             (0.35, (-4, 3, 0), dict(right=(-0.15, -0.5, -0.85), item=(0.1, -0.95, -0.2), along=GREAT_GRIP)),
+             (0.8, (0, 0, 0), GREAT_REST)],
+    # stood on its point before the feet, both hands on the pommel, looked down along it; then lifted and turned over
+    "inspect": [(0.0, (0, 0, 0), GREAT_REST),
+                (0.5, (0, -4, 0), dict(right=(-0.05, 0.85, -0.55), item=(0.0, 1.0, -0.15), along=GREAT_GRIP)),
+                (1.4, (0, -6, 0), dict(right=(-0.05, 0.85, -0.55), item=(0.0, 1.0, -0.2), along=GREAT_GRIP)),
+                (2.1, (-6, 2, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), along=GREAT_GRIP)),
+                (2.7, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), along=GREAT_GRIP)),
+                (3.2, (0, 0, 0), GREAT_REST)],
+}
+
+
 # ---- writing -----------------------------------------------------------------------------------------------------------
 def keyed(frames):
     """Source-rig bones keyed by time, from a list of (seconds, keyframe)."""
@@ -1021,6 +1095,9 @@ def jobs():
     out = []
     for name, (feet, rest, guard, _source) in STANCES.items():
         base_pose, move_pose = stance_clips(feet, rest)
+        if name in CARRY:
+            # (walking, carried another way: the greatsword on the shoulder)
+            move_pose = stance_clips(feet, aim(feet, **CARRY[name]))[1]
         base_guard, move_guard = stance_clips(feet, guard)
         for clip, bones in (("base_pose", base_pose), ("move_pose", move_pose), ("base_guard", base_guard),
                             ("move_guard", move_guard)):

@@ -647,7 +647,7 @@ public final class BetterCombatClash {
 		private static final java.util.List<java.util.List<String>> PICKS_AFTER_FINISHER = java.util.List.of(
 			java.util.List.of("jaymospowers:axe_flip_chop", "bettercombat:one_handed_uppercut_right"),
 			java.util.List.of("bettercombat:one_handed_slam", "jaymospowers:pommel_strike"),
-			java.util.List.of("bettercombat:two_handed_slam_heavy", "jaymospowers:rising_cut"),
+			java.util.List.of("jaymospowers:fiery_greatblade_two_handed_slam_heavy", "jaymospowers:fiery_greatblade_two_handed_rising_cut"),
 			java.util.List.of("bettercombat:one_handed_slam", "jaymospowers:backhand_cut"),
 			java.util.List.of("bettercombat:dual_handed_stab", "bettercombat:one_handed_slash_switch_blade_right"),
 			java.util.List.of("bettercombat:one_handed_slam", "bettercombat:one_handed_slash_horizontal_left"),

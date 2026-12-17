@@ -205,7 +205,9 @@ public final class Bearings {
 	}
 
 	static int trust(LivingEntity who, ServerPlayer p) {
-		return clamp(drifted(Recollections.bearingOf(who, p), today(who)).trust());
+		int trust = drifted(Recollections.bearingOf(who, p), today(who)).trust();
+		// (Andy's Kingdom Come pick w5) a realm's folk are wary of one its court branded
+		return clamp(Brands.wary(who, p) ? trust - Brands.TRUST : trust);
 	}
 
 	static int respect(LivingEntity who, ServerPlayer p) {
