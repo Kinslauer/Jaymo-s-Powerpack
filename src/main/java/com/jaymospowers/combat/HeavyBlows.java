@@ -39,7 +39,8 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>The chance</b> ({@link #chance}): anyone's heavy (a player's held one, an NPC's or monster's red blow) may throw a
  * foe limp whose posture still stands, by the weapon's heft ({@link #heft}) and the attacker's Might over the target's
  * ({@link #edge}): weaker never, an even match seldom, a big edge often. A player is thrown a fifth as often
- * ({@link #PLAYER_SHARE}).</li>
+ * ({@link #PLAYER_SHARE}). The string's finisher rolls it too, and pushes like a heavy for whoever has any chance at all
+ * ({@code strings.StringEngine#finisherThrow}).</li>
  * <li><b>The throw</b> ({@link #limpThrow}): dropped where they stand, unless the attacker has {@link #THROW_MIGHT} Might or
  * knockback (an enchantment, or the knockback upgrades); then as far as a heavy that interrupts a foe's heavy throws.</li>
  * </ul>

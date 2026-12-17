@@ -105,13 +105,6 @@ public final class StringEngine {
 	static final double SIDESTEP = 0.45;
 	/** A move's active frames: from this many ticks before it lands until this many after. */
 	static final int ACTIVE_BEFORE = 3, ACTIVE_AFTER = 2;
-	/**
-	 * The finisher's throw: under this share of the striker's power level is "significantly weaker" (the share ki sense reads
-	 * as weaker, {@code ZFighterKiSense}), thrown limp this hard (as a floored heavy's, blocks a tick along, up); anyone else
-	 * is knocked back this hard on their feet.
-	 */
-	static final float WEAKER = 0.6F;
-	static final double LIMP_ALONG = Fighting.HEAVY_ALONG * Fighting.HEAVY_LIMP, LIMP_UP = Fighting.HEAVY_UP, KNOCK_ALONG = 0.55, KNOCK_UP = 0.12;
 
 	/**
 	 * Client to server: the attack key in combat mode, the next blow: at {@code target} (an entity id, or {@link #NO_TARGET}),
@@ -556,37 +549,29 @@ public final class StringEngine {
 	}
 
 	/**
-	 * The finisher's throw (Andy, 2026-12-17: "it just knocksback or ragdolls anyone significantly weaker"): anyone whose
-	 * power level ({@code ZFighterScouter#powerLevel}) is under {@link #WEAKER} of the striker's goes limp and flies, as a
-	 * heavy that floors throws them; anyone else is knocked back on their feet. Nothing for one thrown just now
-	 * ({@link Fighting#steady}). A held heavy finisher keeps the heavy's own throw.
+	 * The finisher's throw (Andy, 2026-12-17: "it just knocksback or ragdolls anyone significantly weaker", then, on the
+	 * ragdoll picks: "heavy enough weapons or more powerful characters (might stat) do it more often and on their finisher
+	 * knockback", one rule for both). Whoever has any chance at all of throwing this foe limp ({@code HeavyBlows#chance}: the
+	 * weapon's heft and their Might over the foe's) knocks it back as a heavy does, 1 to 3 blocks by Might, and rolls that
+	 * chance to throw it limp instead ({@code HeavyBlows#throwLimp}); anyone else only nudges it, as every blow does. Nothing
+	 * for one thrown just now ({@link Fighting#steady}). A held heavy finisher keeps the heavy's own throw.
 	 */
 	private static void finisherThrow(ServerPlayer player, LivingEntity target) {
-		if (!target.isAlive() || Fighting.steady(target)) {
+		if (!target.isAlive() || Fighting.steady(target) || com.jaymospowers.combat.HeavyBlows.chance(player, target) <= 0.0F) {
 			return;
 		}
-		Vec3 away = new Vec3(target.getX() - player.getX(), 0.0, target.getZ() - player.getZ());
-		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
+		Vec3 away = com.jaymospowers.combat.HeavyBlows.away(player, target);
 		com.jaymospowers.core.HitStop.release(target);
-		boolean weaker = weaker(target, player);
-		if (weaker && target instanceof net.minecraft.world.entity.Mob mob
-			&& com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, away.x * LIMP_ALONG, LIMP_UP, away.z * LIMP_ALONG)) {
+		if (com.jaymospowers.combat.HeavyBlows.rolls(player, target) && com.jaymospowers.combat.HeavyBlows.throwLimp(player, target, away)) {
 			return;
 		}
-		Vec3 moving = target.getDeltaMovement();
-		target.setDeltaMovement(away.x * KNOCK_ALONG, Math.max(moving.y, KNOCK_UP), away.z * KNOCK_ALONG);
-		target.syncVelocity = true;
-		if (weaker && target instanceof ServerPlayer victim) {
-			// (a player's body flies on their own client; without Kitchen they're only knocked back)
-			com.jaymospowers.power.web.KitchenCompat.knockLimp(victim, away.x * LIMP_ALONG, LIMP_UP, away.z * LIMP_ALONG);
+		// (as a heavy that doesn't floor: the stronger stagger, and the push back on its feet)
+		if (target.level() instanceof ServerLevel level) {
+			com.jaymospowers.combat.Stagger.heavy(level, target, player, 0);
 		}
-	}
-
-	/** Whether {@code target} is significantly weaker than {@code by}: under {@link #WEAKER} of its power level, as ki sense reads it. */
-	static boolean weaker(LivingEntity target, LivingEntity by) {
-		int theirs = com.jaymospowers.power.zfighter.ZFighterScouter.powerLevel(target);
-		int mine = Math.max(1, com.jaymospowers.power.zfighter.ZFighterScouter.powerLevel(by));
-		return theirs < mine * WEAKER;
+		Vec3 pushed = away.scale(com.jaymospowers.combat.HeavyBlows.pushSpeed(player));
+		target.setDeltaMovement(pushed.x, target.getDeltaMovement().y, pushed.z);
+		target.syncVelocity = true;
 	}
 
 	// ---- steering ---------------------------------------------------------------------------------------------------
