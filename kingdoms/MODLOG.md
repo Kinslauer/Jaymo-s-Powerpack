@@ -26762,3 +26762,8 @@ Built; not played.
 - **NPC blocks** (MobBlocks): with Powers, a weapon an NPC catches your blow on clangs or knocks by its material (Powers' BlockSounds through ClashFx.met) instead of a shield knock on top; bare forearms thud; shields keep their knock.
 - **Coach line "swung"**: when you held F but your own swing or a flinch had your guard down, the trainer says so (9 lines, warm/plain/harsh) instead of "guard up".
 - Compiled; not played.
+
+## 0.22.25 (2026-12-17): NPC sprint pool tripled with the player's wind (#3670)
+
+- NpcStamina: pool 60 (was 20) and regrowth 0.3 a tick (was 0.1), so NPCs match the player's tripled wind and a chase plays out as before; roll and parry costs unchanged.
+- Built; not played.

@@ -16695,3 +16695,14 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17).
 - **Blows that get past**: a guard broken by a blow (weapon or fists) plays its block sound before the hit; a blow partly stopped plays a muffled, quieter hit under the block (FieryCombat "muffled").
 - **"It found no guard" says why**: when F was held but the guard was down, the trainer's line says whether your own swing or a flinch had it down (a missed swing locks the guard 12 ticks), it was knocked down, or your hands were busy; the coach says the swung line instead of "guard up" (StopTiming.why, Coaching.met with why).
 - Compiled; not played.
+
+## 0.36.12 (2026-12-17): Triple wind, "feathers" renamed wind (#3670)
+
+- **Three times the wind** (Andy, 2026-12-17: "it runs out too quickly"): the stamina bar holds 60 instead of 20; every cost is unchanged, so each dodge, swing, block and power takes a third as much of it. Endurance still adds up to 10 (his pick).
+- It refills three times as fast per point, so empty to full still takes about 7 seconds; pauses and the stop while swinging or casting are unchanged.
+- A full bar is now a minute of sprinting (cost per tick unchanged); the reserve kept for a dodge grows with it. Adrenaline burns three times as fast, so it still lasts about 30 seconds.
+- What holds part of the bar back (hunger, heat/Nether, drowned lungs, wounds), the golden bonus from powers, relics and heritages, the red strain and the boxer's "tiring" warning are all three times as big, the same share as before.
+- The HUD bar keeps its length; each point is a thinner slice. Synced numbers widened (Feathers.pack, 7-bit fields) so the bigger values fit.
+- On screen "feathers" now says wind (String trade tips, master strike lesson). The code class keeps its name.
+- Classes: stamina/Feathers (SCALE), Exertion, client/stamina/FeathersHud, boxing/Boxing, core/wounds/Scars, WoundFeathers.
+- Built; not played.
