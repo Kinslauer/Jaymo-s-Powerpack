@@ -232,6 +232,24 @@ public class BaublesMenu extends AbstractContainerMenu {
 		return moved;
 	}
 
+	/**
+	 * A right-click on {@code from}, one of this screen's inventory slots ({@link RightClickEquip}): one of its wearable stack
+	 * goes in a free bauble slot here that takes it, lanterns and other placeable blocks too. True if it did. Both sides
+	 * make the same move, as for any click within the menu.
+	 */
+	boolean wearFrom(Slot from) {
+		ItemStack stack = from.getItem();
+		for (int i = 0; i < Baubles.SIZE; i++) {
+			Slot target = this.slots.get(i);
+			if (!target.hasItem() && Baubles.quickFits(i, stack) && target.mayPlace(stack)) {
+				target.setByPlayer(stack.split(1));
+				settle(from, stack);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static void settle(Slot slot, ItemStack stack) {
 		if (stack.isEmpty()) {
 			slot.setByPlayer(ItemStack.EMPTY);
