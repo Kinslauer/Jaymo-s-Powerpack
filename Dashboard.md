@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 08:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3603 back swords sit close like a scabbard, grips clear the shoulder, crossbow on the right, hip or back and shoulder choices (Powers, 2026-12-17)
+- [ ] #3602 When someone won't give you their name: a ring of its own (Kingdoms, 2026-12-17)
 - [ ] #3601 bare fists guard in combat mode, block feedback (Powers, Kingdoms, 2026-12-17)
+- [ ] #3600 Launcher only without a steer key, kneel to stop shadowboxing, grip button in the Within editor (Powers, Kingdoms, 2026-12-17)
+- [ ] #3599 sitting reworked, meditation split from it, the view drops with the body (Powers, Kingdoms, 2026-12-17)
 - [ ] #3598 weapons worn on the back reshaped: Witcher-style twin swords, longsword sized, crossbow off the swords (Powers, 2026-12-17)
 - [ ] #3597 ] wheel picks ready, then ] or Wheel pick uses them; middle clears (Powers, Kingdoms, 2026-12-17)
 - [ ] #3596 Trash Slot takes drops again and wears the dark UI, and right-click puts things on (Powers, 2026-12-17)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3531 Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (Powers, Kingdoms, 2026-12-16)
 - [ ] #3525 meat hooks and job blocks in every kind of village (Kingdoms, 2026-12-16)
 - [ ] #3524 Eternal Starlight, part 13: the Gatekeeper and the portal ruins (Kingdoms, 2026-12-16)
-- [ ] #3522 stone and wooden tools are always Tinkers tools (Powers, Kingdoms, Kitchen, 2026-12-16)
-- [ ] #3521 game starts again - weapon catalogue no longer crashes a world on join (Kingdoms, 2026-12-16)
-- [ ] #3520 Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (Powers, Kingdoms, 2026-12-16)
-- [ ] #3519 Soulslike materials - Sovereign Souls, moonstone tools, Moonstone Compass, Blood Vial (Powers, Kingdoms, 2026-12-16)
-- …and 1505 older ones.
+- …and 1509 older ones.
 
 ## Health
 
