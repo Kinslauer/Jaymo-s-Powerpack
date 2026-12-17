@@ -644,7 +644,7 @@ KENDO = {
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
 KATANA = ("iai", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
 # (Vanilla+ has none of these: no katanas, no longswords)
-NOT_KITCHEN = KATANA + ("longsword", "greatblade")
+NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair")
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
 IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
 # the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
@@ -801,7 +801,7 @@ def _swing(feet, frames, grip):
             t0, turn0, arms0 = full[i - 1]
             for n in range(1, SUBSTEPS):
                 k = n / SUBSTEPS
-                mid = {key: _between(arms0.get(key), arms.get(key), k) for key in ("right", "item", "left")}
+                mid = {key: _between(arms0.get(key), arms.get(key), k) for key in ("right", "item", "left", "left_item")}
                 a0, a1 = arms0.get("along"), arms.get("along")
                 mid["along"] = None if a0 is None or a1 is None else a0 + (a1 - a0) * k
                 f = turned(feet, *(x + (y - x) * k for x, y in zip(turn0, turn)))
@@ -906,6 +906,50 @@ for _k, _frames in SWINGS_TWO.items():
     MOVES["longsword_two_handed_" + _k] = _swing(WIDE, _frames, LONG_TWO)
 for _k, _frames in SWINGS_ONE.items():
     MOVES["longsword_one_handed_" + _k] = _swing(NARROW, _frames, {})
+
+# A pair (Andy's pick: hand about, ending in an X cross cut and a double sweep; from the showcase clip's frames). The two
+# cuts are keyed for the right hand with the left blade held up to beat aside; the off hand's blows play them mirrored,
+# so the string goes right, left, right... The X cross raises both blades over the head, wide, and brings them down
+# together so they cross in front; the double sweep winds both back past the right hip and carries them level round to
+# the left together. Played by combat.DualWield's pair string (BetterCombatClash); a pick in the Within still wins.
+DUAL_REST = dict(right=(-0.1, 0.6, -0.8), item=(0.1, -0.3, -1.0), left=(0.1, 0.5, -0.9), left_item=(-0.1, -1.0, -0.3))
+SWINGS_DUAL = {
+    # a diagonal from over the right shoulder to the left hip, the left blade drawn back out of the way
+    "slash_vertical": [
+        (0.0, (25, 5, 0), dict(right=(-0.45, -0.85, 0.15), item=(0.0, -0.6, 0.8), left=(0.2, 0.4, -0.9), left_item=(-0.3, -0.9, -0.3))),
+        (0.25, (18, 6, 0), dict(right=(-0.35, -0.95, -0.2), item=(-0.25, -0.95, -0.15), left=(0.25, 0.45, -0.85), left_item=(-0.3, -0.9, -0.3))),
+        (0.5, (-5, -6, 1), dict(right=(-0.05, 0.05, -1.0), item=(0.45, 0.35, -0.8), left=(0.3, 0.6, -0.4), left_item=(-0.1, -0.95, 0.2))),
+        (0.72, (-28, -8, 1), dict(right=(0.4, 0.8, -0.45), item=(0.85, 0.45, -0.3), left=(0.35, 0.65, 0.2), left_item=(0.2, -0.9, 0.3))),
+        (1.0, (0, 0, 0), DUAL_REST),
+    ],
+    # a level cut from the right, the left blade kept up before the face
+    "slash_horizontal_right": [
+        (0.0, (30, 2, 0), dict(right=(-0.85, 0.05, 0.0), item=(-0.6, -0.1, 0.8), left=(0.1, 0.45, -0.9), left_item=(-0.2, -1.0, -0.2))),
+        (0.25, (18, 0, 0), dict(right=(-0.65, -0.05, -0.7), item=(-0.95, -0.05, -0.3), left=(0.15, 0.5, -0.85), left_item=(-0.2, -1.0, -0.2))),
+        (0.5, (0, -4, 1), dict(right=(-0.05, -0.05, -1.0), item=(0.3, 0.0, -1.0), left=(0.35, 0.6, -0.4), left_item=(0.0, -0.95, 0.25))),
+        (0.72, (-30, -6, 1), dict(right=(0.65, 0.15, -0.7), item=(1.0, 0.05, 0.15), left=(0.35, 0.65, 0.2), left_item=(0.2, -0.9, 0.3))),
+        (1.0, (0, 0, 0), DUAL_REST),
+    ],
+    # the X cross: both blades raised high and wide, held a beat, then down together so they cross before the chest
+    "cross_vertical": [
+        (0.0, (0, 0, 0), DUAL_REST),
+        (0.3, (0, 8, 0), dict(right=(-0.4, -0.9, 0.1), item=(-0.2, -0.5, 0.85), left=(0.4, -0.9, 0.1), left_item=(0.2, -0.5, 0.85))),
+        (0.42, (0, 10, 0), dict(right=(-0.45, -0.9, 0.15), item=(-0.2, -0.35, 0.9), left=(0.45, -0.9, 0.15), left_item=(0.2, -0.35, 0.9))),
+        (0.5, (0, -8, 1.5), dict(right=(0.1, 0.1, -1.0), item=(0.5, 0.5, -0.7), left=(-0.1, 0.1, -1.0), left_item=(-0.5, 0.5, -0.7))),
+        (0.72, (0, -10, 1.5), dict(right=(0.45, 0.8, -0.4), item=(0.8, 0.55, -0.2), left=(-0.45, 0.8, -0.4), left_item=(-0.8, 0.55, -0.2))),
+        (1.0, (0, 0, 0), DUAL_REST),
+    ],
+    # the double sweep: both blades back past the right hip, then level round together to the left
+    "sweep_horizontal_right": [
+        (0.0, (35, 3, 0), dict(right=(-0.85, 0.05, 0.0), item=(-0.6, -0.05, 0.8), left=(-0.5, 0.1, -0.6), left_item=(-0.9, -0.05, 0.4))),
+        (0.25, (22, 0, 0), dict(right=(-0.65, 0.0, -0.7), item=(-0.95, 0.0, -0.3), left=(-0.3, 0.05, -0.9), left_item=(-0.9, 0.0, -0.45))),
+        (0.5, (0, -4, 1), dict(right=(-0.05, 0.0, -1.0), item=(0.3, 0.0, -1.0), left=(0.15, 0.05, -1.0), left_item=(0.4, 0.1, -0.95))),
+        (0.72, (-32, -6, 1), dict(right=(0.65, 0.15, -0.7), item=(1.0, 0.05, 0.15), left=(0.75, 0.2, -0.3), left_item=(0.95, 0.1, 0.35))),
+        (1.0, (0, 0, 0), DUAL_REST),
+    ],
+}
+for _k, _frames in SWINGS_DUAL.items():
+    MOVES["dual_pair_" + _k] = _swing(NARROW, _frames, {})
 
 # The draw (taken in hand) and the inspect (Andy's pick: from the ] wheel's Utility page out of a fight, and by itself
 # after standing a while). The draw: the right hand at the left hip, the blade brought out and up before the face, then
