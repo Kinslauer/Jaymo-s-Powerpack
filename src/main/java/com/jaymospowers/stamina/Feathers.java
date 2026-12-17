@@ -32,8 +32,8 @@ import net.minecraft.world.level.biome.Biome;
  * <li><b>One bar</b> (Andy, 2026-11-30: "having two stamina systems doesnt make sense"): sprinting spends it too, in place
  * of Jaymo's Kitchen's own wind ({@link #breathe}), down to {@link #SPRINT_FLOOR}, so a run never leaves you unable to
  * dodge. Armour no longer shrinks it (it still tires you, {@link Exertion}).</li>
- * <li><b>Held back</b>: hunger, heat and drowned lungs each keep part of it from you, and the bar shows which
- * ({@link #HUNGER}, {@link #HEAT}, {@link #WATER}).</li>
+ * <li><b>Held back</b>: hunger, heat, drowned lungs and (Andy's Kingdom Come pick m6) wounds each keep part of it from
+ * you, and the bar shows which ({@link #HUNGER}, {@link #HEAT}, {@link #WATER}, {@link #WOUNDS}).</li>
  * <li><b>Endurance</b> (Jaymo's Kingdoms' attribute) makes it longer, up to {@link #ENDURANCE_MAX} more.</li>
  * <li><b>Regeneration</b>: one feather every {@link #REGEN_TICKS}, times {@link #CALM_REGEN} (Andy, 2026-12-04: "increase the
  * stamina regen across the board outside of combat"), after a pause ({@link #REGEN_DELAY}, times {@link #CALM_PAUSE}) that grows
@@ -84,7 +84,7 @@ public final class Feathers {
 	static final int CONCENTRATE_TICKS = 60;
 	static final float CONCENTRATE_COST = 0.025F;
 	/** What holds part of the row back, for {@link #addPenalty} and the HUD. */
-	public static final int HEAT = 0, WATER = 1, HUNGER = 2;
+	public static final int HEAT = 0, WATER = 1, HUNGER = 2, WOUNDS = 3;
 	/** Ticks per feather regrown, and the pause after a spend before regrowth starts (ticks). */
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
@@ -117,6 +117,9 @@ public final class Feathers {
 	 */
 	public static final AttachmentType<Long> STATE = AttachmentRegistry.create(JaymosPowers.id("feathers"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
+	/** (Andy's Kingdom Come pick m6) What wounds hold back of the owner's row (half-feathers), for their HUD: the long above is full. */
+	public static final AttachmentType<Integer> WOUNDS_HELD = AttachmentRegistry.create(JaymosPowers.id("feathers_wounds"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
 	/** A power's golden feathers: how many it gives this player right now (0 for none). */
 	private static final List<ToIntFunction<ServerPlayer>> BONUSES = new ArrayList<>();
@@ -137,7 +140,7 @@ public final class Feathers {
 		/** The last cap and bonus cap worked out (for clamping between ticks). */
 		int cap = MAX, bonusCap, max = MAX;
 		/** Held back, by what does it. */
-		int heat, water, hunger;
+		int heat, water, hunger, wounds;
 		/** Sprinted down to the floor: no sprinting till there's a little more. */
 		boolean shortOfBreath;
 		/** Already slowed and told for running dry this time. */
@@ -196,19 +199,19 @@ public final class Feathers {
 	public static View view(Player player) {
 		Long packed = player.getAttached(STATE);
 		if (packed == null) {
-			return new View(MAX, MAX, 0, 0, 0, MAX, false, false, false, 0, 0, 0);
+			return new View(MAX, MAX, 0, 0, 0, MAX, false, false, false, 0, 0, 0, 0);
 		}
 		long p = packed;
 		return new View(field(p, 0), field(p, 1), field(p, 2), field(p, 3), field(p, 4), field(p, 5), (p & 1L << 48) != 0, (p & 1L << 49) != 0,
-			(p & 1L << 50) != 0, (int)(p >>> 51 & 15), (int)(p >>> 55 & 15), (int)(p >>> 59 & 31));
+			(p & 1L << 50) != 0, (int)(p >>> 51 & 15), (int)(p >>> 55 & 15), (int)(p >>> 59 & 31), player.getAttachedOrElse(WOUNDS_HELD, 0));
 	}
 
 	/**
 	 * A player's feathers: {@code feathers} of {@code cap} in the row (the rest of {@code max} is held back, by
-	 * {@code heat}, {@code water} and {@code hunger}), {@code bonus} golden of {@code bonusCap}, {@code strain} red.
+	 * {@code heat}, {@code water}, {@code hunger} and {@code wounds}), {@code bonus} golden of {@code bonusCap}, {@code strain} red.
 	 */
 	public record View(int feathers, int cap, int bonus, int bonusCap, int strain, int max, boolean exhausted, boolean cold,
-		boolean shortOfBreath, int heat, int water, int hunger) {
+		boolean shortOfBreath, int heat, int water, int hunger, int wounds) {
 		/** How much can still be spent, strain included. */
 		public int spendable() {
 			return exhausted ? 0 : bonus + feathers + Math.max(0, STRAIN_MAX - strain);
@@ -492,8 +495,9 @@ public final class Feathers {
 			}
 			State s = state(player);
 			long before = pack(s);
+			int woundsBefore = s.wounds;
 			update(player, s);
-			if (pack(s) != before || player.getAttached(STATE) == null || server.getTickCount() % 100 == 0) {
+			if (pack(s) != before || s.wounds != woundsBefore || player.getAttached(STATE) == null || server.getTickCount() % 100 == 0) {
 				sync(player, s);
 			}
 		}
@@ -504,12 +508,13 @@ public final class Feathers {
 		long now = level.getGameTime();
 		s.max = whole(player);
 		int heat = Stacked.in(player, Level.NETHER) && !player.hasEffect(MobEffects.FIRE_RESISTANCE) ? NETHER_PENALTY : 0;
-		int water = 0, hunger = now - s.breathAt <= 2L ? hungerHeld(s.max, player.getFoodData().getFoodLevel()) : 0;
+		int water = 0, hunger = now - s.breathAt <= 2L ? hungerHeld(s.max, player.getFoodData().getFoodLevel()) : 0, wounds = 0;
 		for (int i = 0; i < PENALTIES.size(); i++) {
 			int held = Math.max(0, PENALTIES.get(i).applyAsInt(player));
 			switch (CAUSES.get(i)) {
 				case HEAT -> heat += held;
 				case HUNGER -> hunger += held;
+				case WOUNDS -> wounds += held;
 				default -> water += held;
 			}
 		}
@@ -517,7 +522,8 @@ public final class Feathers {
 		s.heat = Math.min(heat, s.max);
 		s.water = Math.min(water, s.max - s.heat);
 		s.hunger = Math.min(hunger, s.max - s.heat - s.water);
-		s.cap = s.max - s.heat - s.water - s.hunger;
+		s.wounds = Math.min(wounds, s.max - s.heat - s.water - s.hunger);
+		s.cap = s.max - s.heat - s.water - s.hunger - s.wounds;
 		if (s.shortOfBreath && (now - s.breathAt > 2L || s.bonus + s.feathers >= Math.min(s.cap, sprintFloor(s) + SPRINT_AGAIN) && s.cap > 0)) {
 			s.shortOfBreath = false;
 		}
@@ -605,5 +611,8 @@ public final class Feathers {
 
 	private static void sync(ServerPlayer player, State s) {
 		player.setAttached(STATE, pack(s));
+		if (player.getAttachedOrElse(WOUNDS_HELD, 0) != s.wounds) {
+			player.setAttached(WOUNDS_HELD, s.wounds);
+		}
 	}
 }
