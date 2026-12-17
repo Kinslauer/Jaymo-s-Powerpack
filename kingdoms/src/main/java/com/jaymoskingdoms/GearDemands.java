@@ -77,6 +77,9 @@ public final class GearDemands {
 	}
 
 	static void register() {
+		// (the classes' starting kits ask by their weapons' kinds, which read Better Combat's data: Stats#kitNeed)
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, ok) -> Stats.forgetKitNeeds());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> Stats.forgetKitNeeds());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % CHECK_EVERY != 0) {
 				return;
