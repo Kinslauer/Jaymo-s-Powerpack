@@ -408,6 +408,83 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- guard lines (Powers' GuardStances: people hold a high, middle or low guard; NpcGuardLines) ----
+	private static boolean lookedForGuardLines;
+	private static java.lang.invoke.@Nullable MethodHandle npcLine, lineAgainst, lineOpenness;
+
+	private static void guardLinesLookup() {
+		if (lookedForGuardLines) {
+			return;
+		}
+		lookedForGuardLines = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.combat.GuardStances");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			npcLine = lookup.findStatic(c, "npcLine", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+			lineAgainst = lookup.findStatic(c, "against", java.lang.invoke.MethodType.methodType(int.class, LivingEntity.class, LivingEntity.class));
+			lineOpenness = lookup.findStatic(c, "openness", java.lang.invoke.MethodType.methodType(int.class, LivingEntity.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			npcLine = null;
+			lineAgainst = null;
+			lineOpenness = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no guard lines for people", e);
+		}
+	}
+
+	/** Whether Powers' guard lines are here ({@link #guardLine} does anything). */
+	public static boolean guardLines() {
+		guardLinesLookup();
+		return npcLine != null;
+	}
+
+	/**
+	 * (Powers' {@code GuardStances#npcLine}) Puts {@code body}'s guard on {@code line} (1 high, 0 middle, -1 low); any other
+	 * value takes its line away.
+	 */
+	public static void guardLine(LivingEntity body, int line) {
+		guardLinesLookup();
+		if (npcLine == null) {
+			return;
+		}
+		try {
+			npcLine.invokeExact(body, line);
+		} catch (Throwable e) {
+			// (no line)
+		}
+	}
+
+	/** (Powers' {@code GuardStances#against}) The line {@code attacker}'s blow at {@code victim} is on, or {@link Integer#MIN_VALUE}. */
+	public static int lineAgainst(LivingEntity victim, LivingEntity attacker) {
+		guardLinesLookup();
+		if (lineAgainst == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) lineAgainst.invokeExact(victim, attacker);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/**
+	 * (Powers' {@code GuardStances#openness}) {@code attacker}'s blow at {@code victim} is on its open line (1), its covered
+	 * line (-1), or neither, or no Powers (0).
+	 */
+	public static int lineOpenness(LivingEntity victim, LivingEntity attacker) {
+		guardLinesLookup();
+		if (lineOpenness == null) {
+			return 0;
+		}
+		try {
+			return (int) lineOpenness.invokeExact(victim, attacker);
+		} catch (Throwable e) {
+			return 0;
+		}
+	}
+
 	// ---- sprint attacks (Powers' SprintAttacks: NPCs running at you throw their weapon's) ----
 	private static boolean lookedForSprint;
 	private static java.lang.invoke.@Nullable MethodHandle sprintClip, sprintLanded, sprintRunning;

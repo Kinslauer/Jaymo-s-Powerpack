@@ -71,6 +71,7 @@ public final class FightStances {
 
 	static void register() {
 		FightSkill.register();
+		NpcGuardLines.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
 	}
 
@@ -183,6 +184,8 @@ public final class FightStances {
 		}
 		slow(mob, breathing ? BREATHER_SLOW : edging ? EDGE_SLOW : 0.0);
 		show(mob, breathing ? BREATHER : s.near ? NEAR : FAR);
+		// (Andy's picks g1-g3, 2026-12-17) its guard held high, in the middle or low (NpcGuardLines)
+		NpcGuardLines.aiStep(mob, foe, now);
 	}
 
 	/** (c6) Steps back, lowers its weapon and breathes: true if it could. */
@@ -204,6 +207,7 @@ public final class FightStances {
 
 	private static void clear(Mob mob) {
 		STATES.remove(mob);
+		NpcGuardLines.clear(mob);
 		slow(mob, 0.0);
 		show(mob, FAR);
 	}
