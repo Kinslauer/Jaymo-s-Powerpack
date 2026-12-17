@@ -16259,3 +16259,13 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Called opponents** (your shadow and the rest) throw keys at random, never the same twice running, with the finisher every 4th blow.
 - Classes: combat/strings/Steer (new), StringEngine, StringPicks, BetterCombatClash, Boxing, ZFighterCombo, BayonetClash, SpringBlades, Fighting, RegionSwings, WithinEditor, WithinFoes; client FightingClient, FightInputMixin, WithinEditorScreen, StringsStylesScreen.
 - Built; not played. Sprint attacks (new clips per weapon kind) come in a later PR.
+
+## 0.35.57 (2026-12-17): Heavies ragdoll posture-broken fighters; heavy weapons and Might roll for it (#3584)
+
+- **A broken posture**: your held heavy always throws a fighter limp once their posture bar is broken, and so does the heavy that breaks it (no kneel first). This works on NPCs, monsters and other players, even someone thrown a moment ago. They stay broken while they lie there and get up: crits land and Shift + hold LMB can still finish them. Once they're on their feet the bar comes back half full.
+- **Heavy weapons and strong fighters**: any heavy, whether your held one or an NPC's or monster's red blow, may throw a foe limp even when their posture still stands. The chance grows with the weapon's heft (maces, hammers and polehammers most, then greatswords and polearms, then longswords and rapiers; swords, daggers, axes, spears and fists none) and with the attacker's Might over the target's. A weaker attacker never throws, an even match seldom, and a 40-Might edge often: about 1 in 2 with a hammer, 1 in 6 with a sword or fists. A player on the receiving end is thrown a fifth as often. Beasts count by size and how hard they hit.
+- **The throw**: below 50 Might with no knockback the body drops where it stands. With 50 Might, a Knockback enchantment or the knockback upgrades, it flies as far as a heavy that interrupts a foe's heavy.
+- **The finisher** (the string's fourth blow): for whoever has any chance at all against that foe, it knocks them back like a heavy (1 to 3 blocks by Might) and rolls the same chance to throw them limp. Anyone else's finisher only nudges again; the power-level "weaker" check is gone.
+- Never ragdolled, as before: bosses, anything over 4 blocks, bodies in water or lava, riders. They get the heavy stagger instead.
+- Classes: combat/HeavyBlows (chance, heft, might, limpThrow, throwLimp, red blows), Fighting.landed, strings/StringEngine.finisherThrow, Poise (thrownDown, kept broken while down), KitchenCompat.knockedLimp.
+- Built; not played.

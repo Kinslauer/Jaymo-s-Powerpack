@@ -946,7 +946,15 @@ public final class CombatMode {
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
 		// (a heavy that interrupts the foe's own heavy, or catches it getting up, floors it even if it was thrown lately)
 		boolean floors = swing.held && !swing.launch && hitFloors;
-		boolean steady = steady(target) && !floors;
+		// (2026-12-17, HeavyBlows) a broken posture, this blow's break too, always goes limp under a heavy, a player's as well,
+		// even thrown lately; one still standing may by the weapon's heft and the Might edge, unless it was thrown lately. The
+		// string's last blow rolls the same, and pushes like a heavy for whoever has any chance at all
+		boolean heavy = swing.held && !swing.launch;
+		boolean finisher = !swing.held && !swing.launch && !swing.lunge && swing.family.blows() > 1
+			&& state(player).index == swing.family.blows() - 1 && HeavyBlows.chance(player, target) > 0.0F;
+		boolean broken = heavy && !floors && Poise.brokenNow(target);
+		boolean rolled = (heavy || finisher) && !floors && !broken && !steady(target) && HeavyBlows.rolls(player, target);
+		boolean steady = steady(target) && !floors && !broken;
 		if (swing.launch) {
 			// the air combo takes it from here (the juggle, the slam, the enemy step); too big or too soon, it's only thrown up
 			Vec3 launched = com.jaymoskitchen.pw.mortal.AirCombo.launcher(player, target);
@@ -954,7 +962,7 @@ public final class CombatMode {
 			knock(target, v -> up);
 			return;
 		}
-		if (!swing.held || steady) {
+		if (!swing.held && !finisher || steady) {
 			// (nothing but a nudge: the string's next blow still reaches; one thrown back lately isn't moved at all)
 			Vec3 nudge = steady ? Vec3.ZERO : new Vec3(away.x * NUDGE_ALONG, NUDGE_UP, away.z * NUDGE_ALONG);
 			Vec3 before = hitMoving;
@@ -963,6 +971,11 @@ public final class CombatMode {
 		}
 		// (thrown or pushed into a wall, it bangs on it)
 		WallBang.knocked(target, player);
+		if ((broken || rolled) && HeavyBlows.throwLimp(player, target, away)) {
+			// thrown limp (dropped where it stands below 50 Might with no knockback); one that can't is staggered below
+			STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+			return;
+		}
 		if (floors && target instanceof Mob mob) {
 			// it goes limp and is thrown as its ragdoll (HeavyBlows); one that can't (a boss, in water) is staggered below
 			double upgrade = Mth.clamp(player.getAttributeValue(Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
