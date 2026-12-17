@@ -81,6 +81,11 @@ public final class LookUps {
 		if (s.isAir()) {
 			s = who.level().getBlockState(under.below());
 		}
+		return built(s);
+	}
+
+	/** Whether {@code s} is something people built (not earth, ground stone, sand, gravel, snow, ice, leaves or a tree). */
+	static boolean built(BlockState s) {
 		return !s.isAir() && !s.is(BlockTags.DIRT) && !s.is(BlockTags.BASE_STONE_OVERWORLD) && !s.is(BlockTags.BASE_STONE_NETHER) && !s.is(BlockTags.SAND)
 			&& !s.is(BlockTags.LEAVES) && !s.is(BlockTags.LOGS) && !s.is(BlockTags.SNOW) && !s.is(net.minecraft.world.level.block.Blocks.GRAVEL)
 			&& !s.is(BlockTags.TERRACOTTA) && !s.is(BlockTags.ICE);
@@ -97,6 +102,13 @@ public final class LookUps {
 	static boolean free(Mob mob) {
 		return GuardWatch.person(mob) && mob.isAlive() && !mob.isSleeping() && !mob.isNoAi() && !Downed.isDowned(mob) && Senses.foeOf(mob) == null
 			&& !Pondering.pondering(mob) && !Conversations.inTalk(mob);
+	}
+
+	/** (Andy's stealth pick m1) a searcher at a low roof looks up at it. */
+	static void lookTo(Mob mob, Vec3 at) {
+		if (free(mob)) {
+			start(mob, at);
+		}
 	}
 
 	private static void start(Mob mob, @Nullable Vec3 at) {
@@ -145,6 +157,8 @@ public final class LookUps {
 		double every = EVERY_LEAST + mob.getRandom().nextInt(EVERY_MOST - EVERY_LEAST + 1);
 		every /= StealthTiers.sharp(level.getNearestPlayer(mob, 48.0));
 		every /= Watchfulness.lookUps(mob);
+		// ((Andy's stealth pick m3) on edge after a search, twice as often)
+		every /= OnEdge.lookUps(mob);
 		return Math.max(CHECK, Math.round(every));
 	}
 

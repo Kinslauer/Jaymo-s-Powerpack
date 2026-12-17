@@ -54,6 +54,8 @@ final class GuardBeats {
 	static final int LOOK_AGAIN = 6000, DOORS = 20, EDGE = 28;
 	/** One guard in this many stands at a post; one with none free looks again this often (ticks). */
 	static final int STANDS_ONE_IN = 3, POST_AGAIN = 200;
+	/** (Andy's stealth pick b2) On alert a guard keeps within this of its partner (blocks); one further than the far bound walks alone. */
+	static final double PAIR_NEAR = 2.5, PAIR_FAR = 64.0;
 
 	/** A town's beat and its posts (where to stand, and the way out it faces). */
 	private record Town(List<BlockPos> beat, List<Post> posts, List<Post> wall, long at) {
@@ -63,7 +65,7 @@ final class GuardBeats {
 	}
 
 	private static final class Walk {
-		int stop = -1;
+		int stop = -1, realm = -1;
 		long since, standUntil = -1L, nextAsk, postTried = Long.MIN_VALUE;
 		@Nullable Post post;
 	}
@@ -111,13 +113,19 @@ final class GuardBeats {
 		Town town = town(level, f);
 		long now = level.getGameTime();
 		Walk walk = WALKS.computeIfAbsent(guard, g -> new Walk());
+		walk.realm = f.id();
+		if (TownAlert.posted(guard)) {
+			// (Andy's stealth pick b6) keeping watch by a body: TownAlert has them
+			return true;
+		}
 		if (Pondering.pondering(guard)) {
 			// (stood scanning about at a stop: Pondering has them)
 			return true;
 		}
-		if (walk.post == null && now - walk.postTried >= POST_AGAIN) {
+		boolean alert = TownAlert.on(level, f.id());
+		if (walk.post == null && now - walk.postTried >= (alert ? POST_AGAIN / 4 : POST_AGAIN)) {
 			walk.postTried = now;
-			walk.post = post(level, guard, town, now);
+			walk.post = post(level, guard, town, now, alert);
 			if (walk.post != null) {
 				walk.since = 0L;
 			}
@@ -146,9 +154,10 @@ final class GuardBeats {
 	}
 
 	/** The post {@code guard} takes: an archer's spot on the wall, or one in three a gate or a door; null to walk the beat. */
-	private static @Nullable Post post(ServerLevel level, PathfinderMob guard, Town town, long now) {
+	private static @Nullable Post post(ServerLevel level, PathfinderMob guard, Town town, long now, boolean alert) {
+		// ((Andy's stealth pick b2) on alert, the gates and doors are held: every guard tries for one)
 		List<Post> from = archer(guard) ? town.wall()
-			: Math.floorMod(guard.getUUID().getMostSignificantBits(), STANDS_ONE_IN) == 0 ? town.posts() : List.of();
+			: alert || Math.floorMod(guard.getUUID().getMostSignificantBits(), STANDS_ONE_IN) == 0 ? town.posts() : List.of();
 		for (Post p : from) {
 			Holder by = HELD.get(p.at());
 			// (a wall archer posted there already keeps it: WallArchers)
@@ -194,6 +203,21 @@ final class GuardBeats {
 		if (town.beat().isEmpty()) {
 			return false;
 		}
+		PathfinderMob lead = TownAlert.on(level, walk.realm) ? lead(guard, walk) : null;
+		if (lead != null) {
+			// (Andy's stealth pick b2) on alert they walk the beat in pairs: this one keeps by its partner
+			Walk theirs = WALKS.get(lead);
+			walk.stop = theirs.stop;
+			walk.since = theirs.since;
+			walk.standUntil = theirs.standUntil;
+			if (guard.distanceToSqr(lead) > PAIR_NEAR * PAIR_NEAR) {
+				ask(guard, walk, lead.position(), now);
+			} else {
+				guard.getNavigation().stop();
+				guard.getLookControl().setLookAt(guard.getX() - lead.getLookAngle().x * 4.0, guard.getEyeY(), guard.getZ() - lead.getLookAngle().z * 4.0);
+			}
+			return true;
+		}
 		if (walk.stop < 0 || walk.stop >= town.beat().size()) {
 			// (from the stop nearest them)
 			int best = 0;
@@ -228,6 +252,27 @@ final class GuardBeats {
 		}
 		ask(guard, walk, at, now);
 		return true;
+	}
+
+	/**
+	 * On alert, the beat's guards of a town pair off (by the order of their ids, the first of each pair leading): the one
+	 * {@code guard} keeps by, or null if it leads or walks alone.
+	 */
+	private static @Nullable PathfinderMob lead(PathfinderMob guard, Walk walk) {
+		List<PathfinderMob> on = new ArrayList<>();
+		for (Map.Entry<PathfinderMob, Walk> e : WALKS.entrySet()) {
+			PathfinderMob g = e.getKey();
+			if (e.getValue().realm == walk.realm && e.getValue().post == null && g.isAlive() && g.level() == guard.level()) {
+				on.add(g);
+			}
+		}
+		on.sort((x, y) -> x.getUUID().compareTo(y.getUUID()));
+		int i = on.indexOf(guard);
+		if (i <= 0 || i % 2 == 0) {
+			return null;
+		}
+		PathfinderMob lead = on.get(i - 1);
+		return lead.distanceToSqr(guard) <= PAIR_FAR * PAIR_FAR ? lead : null;
 	}
 
 	private static void next(Walk walk, Town town, long now) {

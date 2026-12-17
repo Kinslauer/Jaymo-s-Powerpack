@@ -17,10 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -155,6 +152,10 @@ public final class DeadWord {
 				Front front = new Front(f.id(), body.getUUID(), body.blockPosition(), now + STANDS);
 				FRONTS.add(front);
 				raise(level, spotter, front, now, "found");
+				// (Andy's stealth pick b2) a body found in a town: the bell, and its guards on alert
+				if (f.type().isRealm()) {
+					TownAlert.raise(level, f, body.position(), body.getUUID());
+				}
 				if (inDen) {
 					DenWays.seen(level, f, spotter, now);
 				}
@@ -187,9 +188,9 @@ public final class DeadWord {
 		return best;
 	}
 
+	/** (Andy's stealth pick b3) by the same sight rules as you: the dark, cover, water and closed doors hide it ({@link BodySight}). */
 	private static boolean sees(ServerLevel level, LivingEntity e, Entity body) {
-		Vec3 to = body.position().add(0.0, 0.3, 0.0);
-		return level.clip(new ClipContext(e.getEyePosition(), to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, e)).getType() == HitResult.Type.MISS;
+		return BodySight.sees(level, e, body, SPOT);
 	}
 
 	/** {@code who} has the word: it cries it ({@code key}: "found" or "pass") and passes it on in a moment. */

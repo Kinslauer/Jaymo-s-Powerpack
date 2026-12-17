@@ -163,6 +163,8 @@ public final class Senses {
 	/** (0.7.155) Lures ({@link #lure}): how loud losing a target counts as, and the ticks a far lure allows per block of the walk. */
 	static final double LOST_LURE = 8.0;
 	static final int LURE_TICKS_PER_BLOCK = 12;
+	/** (Andy's stealth pick m1) A player within this (blocks) of a spot a person is drawn to is taken to have gone their own way from it. */
+	static final double LURE_HEADING = 24.0;
 
 	/** (Andy, 2026-11-17: "stealth kills need to go onto the skill tree, attacking from behind should be intentional") A sneak attack, only with the Sneak Attack perk, multiplies the blow by this at rank 1 and 2. */
 	static final float[] SNEAK_ATTACK_RANK_MULT = {2.5F, 3.0F};
@@ -318,6 +320,8 @@ public final class Senses {
 	/** Player → where they were last tick, and whether they moved. */
 	private static final Map<UUID, Vec3> LAST_POS = new HashMap<>();
 	private static final Map<UUID, Boolean> MOVING = new HashMap<>();
+	/** (Andy's stealth pick m1) Each player's way, the last time they moved (a step, flat). */
+	private static final Map<UUID, Vec3> HEADING = new HashMap<>();
 	/** Player → the gauge last sent, and the meter. */
 	private static final Map<UUID, Integer> SENT = new HashMap<>();
 	private static final Map<UUID, Integer> METERED = new HashMap<>();
@@ -366,6 +370,7 @@ public final class Senses {
 	private static void forget(UUID id) {
 		LAST_POS.remove(id);
 		MOVING.remove(id);
+		HEADING.remove(id);
 		SENT.remove(id);
 		METERED.remove(id);
 		STRUCK.remove(id);
@@ -634,6 +639,8 @@ public final class Senses {
 		f *= StealthKills.sight(player);
 		// (Andy's stealth picks d1, d2) the world tier sharpens their eyes
 		f *= StealthTiers.sharp(player);
+		// (Andy's stealth picks m3, b2) on edge after a search, and a town's guards on alert, see a quarter further
+		f *= OnEdge.sight(looker) * TownAlert.sight(looker);
 		f = Math.max(boss(looker) ? BOSS_SIGHT_MIN : MIN_FACTOR, f);
 		// (class trees) a Stalker Ranger, crouched and still in grass or leaves, isn't seen past six blocks
 		f = RogueExtras.stalked(player, looker, !MOVING.getOrDefault(player.getUUID(), true), f);
@@ -771,6 +778,11 @@ public final class Senses {
 					this.track.lookLeft = lookTicks(this.mob, this.track);
 				}
 			} else if (--this.track.lookLeft <= 0) {
+				// (Andy's stealth pick m1) a person's plan has other places to look
+				if (SearchPlans.next(this.mob, this.track)) {
+					return;
+				}
+				SearchPlans.ended(this.mob);
 				this.track.searching = false;
 				this.track.spot = null;
 				this.track.lure = 0.0;
@@ -826,6 +838,13 @@ public final class Senses {
 		track.lure = LOST_LURE;
 		track.home = null;
 		track.returning = false;
+		// (Andy's stealth picks m1, m2) a person plans where else to look: the way they went, by what it saw of them
+		if (track.seen != null && foe instanceof ServerPlayer player) {
+			Vec3 went = heading(player);
+			SearchPlans.plan(mob, track, track.seen, went != null ? went : track.seen.subtract(mob.position()), player.getUUID(), true);
+		} else {
+			SearchPlans.drop(mob);
+		}
 	}
 
 	/** {@code mob} keeps its place: a companion told to wait ({@link Followers#STAND}), or a guard at a post (the hall, the gate, the wall). */
@@ -982,7 +1001,7 @@ public final class Senses {
 	static int lookTicks(Mob mob, Track track) {
 		ServerPlayer who = track.who == null || mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(track.who);
 		// ((Andy's stealth pick s5) a lazy one gives up sooner, a watchful one looks longer)
-		return (int) Math.round(LOOK_TICKS * StealthTiers.sharp(who) * Watchfulness.search(mob));
+		return SearchPlans.lookTicks(mob, (int) Math.round(LOOK_TICKS * StealthTiers.sharp(who) * Watchfulness.search(mob)));
 	}
 
 	/**
@@ -1040,7 +1059,7 @@ public final class Senses {
 				return;
 			}
 			Vec3 s = this.track.spot;
-			if (s == null) {
+			if (s == null || SearchPlans.check(this.mob, this.track)) {
 				return;
 			}
 			if (this.track.lookLeft < 0) {
@@ -1051,6 +1070,9 @@ public final class Senses {
 				return;
 			}
 			this.mob.getNavigation().stop();
+			if (SearchPlans.looking(this.mob)) {
+				return;
+			}
 			if (this.mob.tickCount % 20 == 0) {
 				double angle = this.mob.getRandom().nextDouble() * Mth.TWO_PI;
 				this.mob.getLookControl().setLookAt(this.mob.getX() + Math.cos(angle) * LOOK_RADIUS, this.mob.getEyeY() + this.mob.getRandom().nextDouble() - 0.5,
@@ -1158,6 +1180,8 @@ public final class Senses {
 			return UNHEARD;
 		}
 		long now = mob.level().getGameTime();
+		// ((Andy's stealth pick m3) on edge after a search, a second sound sends it straight to look)
+		faint &= !OnEdge.on(mob);
 		boolean near = t.heedAt != null && now < t.heedUntil && t.heedAt.distanceToSqr(spot) < HEED_NEAR * HEED_NEAR;
 		if (faint && !t.searching && near && now < t.heedSince + HEED_SECOND) {
 			// (still listening: the steps it hears meanwhile only keep it listening, and it looks to the latest)
@@ -1210,7 +1234,24 @@ public final class Senses {
 		t.walkLeft = (int) (Math.max(WALK_TICKS, (int) (mob.position().distanceTo(spot) * LURE_TICKS_PER_BLOCK)) * SEARCH_SPEED / speed);
 		t.lookLeft = -1;
 		mob.getNavigation().moveTo(spot.x, spot.y, spot.z, speed);
+		// (Andy's stealth picks m1, m2) a person looking for a player plans where else to look; anything else, no plan
+		ServerPlayer sought = who == null || mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(who);
+		if (sought != null && GuardWatch.person(mob)) {
+			if (SearchPlans.on(mob, who, spot)) {
+				// (word of them again near where it's looking already: the plan stands)
+				return true;
+			}
+			Vec3 went = sought.distanceToSqr(spot) < LURE_HEADING * LURE_HEADING ? heading(sought) : null;
+			SearchPlans.plan(mob, t, spot, went != null ? went : spot.subtract(mob.position()), who, false);
+		} else {
+			SearchPlans.drop(mob);
+		}
 		return true;
+	}
+
+	/** The way {@code player} went, the last time they moved; null if unknown. */
+	static @Nullable Vec3 heading(Player player) {
+		return HEADING.get(player.getUUID());
 	}
 
 	/** {@code mob} is hunting for {@code player}, who slipped away. */
@@ -1228,6 +1269,9 @@ public final class Senses {
 			Vec3 was = LAST_POS.put(player.getUUID(), now);
 			double dx = was == null ? 0.0 : now.x - was.x, dz = was == null ? 0.0 : now.z - was.z;
 			MOVING.put(player.getUUID(), dx * dx + dz * dz > MOVING_SQR);
+			if (dx * dx + dz * dz > MOVING_SQR) {
+				HEADING.put(player.getUUID(), new Vec3(dx, 0.0, dz));
+			}
 			if (gauge) {
 				sync(player);
 			}

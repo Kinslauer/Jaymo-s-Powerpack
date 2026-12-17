@@ -106,6 +106,8 @@ public final class ThinkFirst {
 		double edge = Math.min(1.0, d / Math.max(AT_ONCE, reach));
 		// (Andy's stealth pick s5) a lazy one takes longer
 		double ticks = Math.max(CLOSE_TICKS, FAR_TICKS * edge) / StealthTiers.sharp(player) * Watchfulness.notice(mob);
+		// (Andy's stealth picks m3, m4) faster on edge after a search, and twice as fast for a look it knows
+		ticks *= OnEdge.notice(mob) * Looks.notice(mob, player);
 		return (int) Math.round(ticks);
 	}
 
