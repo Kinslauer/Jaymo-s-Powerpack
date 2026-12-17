@@ -185,6 +185,61 @@ public final class BaneMarks {
 		world.setAttached(LEARNT, Map.copyOf(all));
 	}
 
+	/**
+	 * Every mark of every Bane known ({@code /unlockall}): each of his key's marks in its place, every other ruled out.
+	 * Returns what each changed entry ({@code bane|mark}) held before ({@link #OUT} - 1 for none), for {@link #putBack}.
+	 */
+	static Map<String, Integer> revealAll(MinecraftServer server) {
+		ServerLevel world = Factions.level(server);
+		Map<String, Map<String, Integer>> all = new HashMap<>(world.getAttachedOrElse(LEARNT, Map.of()));
+		Map<String, Integer> before = new HashMap<>();
+		for (Map.Entry<String, List<String>> key : world.getAttachedOrElse(KEYS, Map.<String, List<String>>of()).entrySet()) {
+			Map<String, Integer> known = new HashMap<>(all.getOrDefault(key.getKey(), Map.of()));
+			for (String mark : MARKS) {
+				int place = key.getValue().indexOf(mark);
+				int now = place >= 0 ? place : OUT;
+				Integer had = known.get(mark);
+				if (had == null || had != now) {
+					before.put(key.getKey() + "|" + mark, had == null ? OUT - 1 : had);
+					known.put(mark, now);
+				}
+			}
+			all.put(key.getKey(), Map.copyOf(known));
+		}
+		world.setAttached(LEARNT, Map.copyOf(all));
+		return before;
+	}
+
+	/** Puts back what {@link #revealAll} changed, where nothing has been learnt since (a Bane since ended stays forgotten). */
+	static void putBack(MinecraftServer server, Map<String, Integer> before) {
+		ServerLevel world = Factions.level(server);
+		Map<String, List<String>> keys = world.getAttachedOrElse(KEYS, Map.of());
+		Map<String, Map<String, Integer>> all = new HashMap<>(world.getAttachedOrElse(LEARNT, Map.of()));
+		for (Map.Entry<String, Integer> e : before.entrySet()) {
+			int bar = e.getKey().indexOf('|');
+			String id = e.getKey().substring(0, bar), mark = e.getKey().substring(bar + 1);
+			List<String> key = keys.get(id);
+			Map<String, Integer> known = all.get(id);
+			if (key == null || known == null) {
+				continue;
+			}
+			int place = key.indexOf(mark);
+			Integer now = known.get(mark);
+			if (now == null || now != (place >= 0 ? place : OUT)) {
+				// (learnt or changed since)
+				continue;
+			}
+			Map<String, Integer> next = new HashMap<>(known);
+			if (e.getValue() < OUT) {
+				next.remove(mark);
+			} else {
+				next.put(mark, e.getValue());
+			}
+			all.put(id, Map.copyOf(next));
+		}
+		world.setAttached(LEARNT, Map.copyOf(all));
+	}
+
 	/** Every trace of Bane {@code id}'s key, once it's ended. */
 	static void forget(MinecraftServer server, String id) {
 		ServerLevel world = Factions.level(server);

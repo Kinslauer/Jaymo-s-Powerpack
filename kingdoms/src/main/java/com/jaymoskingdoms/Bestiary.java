@@ -59,7 +59,7 @@ public final class Bestiary extends Item {
 	static final String TITLE = "Greasy Bestiary";
 
 	/** The kinds, in page order, and the role each is for. */
-	private static final String[] KINDS = {"goblin", "slinger", "goblin_king", "grunt", "ranger", "shaman", "warchief"};
+	static final String[] KINDS = {"goblin", "slinger", "goblin_king", "grunt", "ranger", "shaman", "warchief"};
 	private static final int[] ROLES = {Goblins.GOBLIN, Goblins.SLINGER, Goblins.KING, Orcs.GRUNT, Orcs.RANGER, Orcs.SHAMAN, Orcs.WARCHIEF};
 
 	public static Item ITEM;

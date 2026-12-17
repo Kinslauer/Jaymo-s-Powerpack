@@ -90,6 +90,17 @@ public final class PowerPayloads {
 		}
 	}
 
+	/** Server → client: {@code /unlockall} owes a pick of any power; open the powers screen on it. */
+	public record OpenPowerPick() implements CustomPacketPayload {
+		public static final Type<OpenPowerPick> TYPE = new Type<>(JaymosPowers.id("open_power_pick"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenPowerPick> CODEC = StreamCodec.unit(new OpenPowerPick());
+
+		@Override
+		public Type<OpenPowerPick> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(KeyInput.TYPE, KeyInput.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChoosePower.TYPE, ChoosePower.CODEC);
@@ -97,5 +108,6 @@ public final class PowerPayloads {
 		PayloadTypeRegistry.serverboundPlay().register(ModeKey.TYPE, ModeKey.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ChooseAffinity.TYPE, ChooseAffinity.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenAffinity.TYPE, OpenAffinity.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(OpenPowerPick.TYPE, OpenPowerPick.CODEC);
 	}
 }
