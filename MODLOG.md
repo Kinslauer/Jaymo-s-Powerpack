@@ -16608,3 +16608,25 @@ Built; not played.
 - Without Kingdoms (no bubbles, no news) each one stays the chat line it was.
 - Not changed: quest and mission progress, your own wish results, tournament and invasion wave calls, the afterlife notes, the item share line and talk screens.
 - Built; not played.
+
+## 0.36.1 (2026-12-17): Branching: a kicking style, and Monks know every style (#3655)
+
+- **Branching** (Andy's kick picks): a 4th boxing style of flashy kicks. Side-on stance with the hands low, bouncing. Its string is lead roundhouse, rear roundhouse, back kick, with the tornado kick as finisher. The pick list adds front kick, side kick, axe kick, spinning hook kick, jab and cross. Movement keys steer to front kick (W), lead roundhouse (A), rear roundhouse (D) and back kick (S).
+- **Trade**: kicks reach 0.5 blocks further and hit x1.35. They cost x1.5 stamina and come x1.25 slower. A hit taken mid-kick takes double posture (easier to knock down). Heavy boots (more than leather) hit x1.15 harder and are x1.1 slower.
+- **Air**: a kick thrown while airborne is a flying side kick. The tornado kick jumps by itself.
+- **Turning attacks turn the first-person camera**: back kick, spinning hook kick, tornado kick, and the spinning backfist.
+- **Learning**: the same as the other styles. Sylvan elders and veterans teach it. The fist-guard scroll reaches it on the long-guard notch past low.
+- **Monks** (Andy's picks): new Monks know all four styles at level 1, and each still levels by fighting. They box in the Arrow Slit first. Monks also get the Meditation perk. Existing Monks get both at their next login. (Boxing.grantAll)
+- Kick legs are posed in code (BoxingPoses kick/putKick, per-leg knees in Bends). In first person, kicks show as the camera turn only.
+- Points for styles past the third are kept in a new attachment, boxing_xp_more.
+- Built; not played.
+
+## 0.36.2 (2026-12-17): fists: four new moves, fuller punches, fist inspect (#3655)
+
+- **New moves** (Andy's fist picks): elbow strike, spinning backfist, superman punch (a hop off the rear foot into the cross) and hammer fist, in the styles' pick lists on the Fists pages. Arrow Slit: elbow, hammer fist. Long Guard: superman punch, spinning backfist. Bastion: elbow, spinning backfist. Movement-key steering reaches them last, so default strings are unchanged.
+- **Spinning backfist turns the camera** right round in first person with the body (Andy: "any turning attacks need to really turn the player camera too"). Aim and facing are not changed.
+- **Fuller punches**: the existing 16 punches turn the hips and lean further and pivot harder (cross, hooks, jab, uppercut). Same timing and effects. They were already whole-body in code; this strengthens them.
+- **Fist inspect**: from the ] wheel's Inspect, or after standing still out of a fight in combat mode with a style. The fists come together and press with three jolts (no fingers), the wrists roll while the neck rolls, then the guard comes back up with a bounce. Shown in first person too.
+- No trail on punches.
+- Classes: Boxing.Punch (ELBOW, SPINNING_BACKFIST, SUPERMAN, HAMMER_FIST), Style.pool, Steer.punch, client BoxingPoses (poses, spin, applyCamera, inspect, firstPerson), WeaponShow.inspectable, within_moves boxing_*.json, lang.
+- Built; not played.

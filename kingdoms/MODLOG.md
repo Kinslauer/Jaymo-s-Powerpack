@@ -26620,3 +26620,14 @@ Built; not played.
 - **Sky and land**: the moon (no overlay or chat; someone beside you remarks on it), the end of a nightfall, earthquakes, supercells, sandstorms, blizzards, hail, wildfire, floods and the deep rising are remarked on by whoever's beside you, with the direction where it applies. Alone, you have what you see and feel. Aeolus's fall and pirates sighted at sea (the captain already shouts it) have no line. Sharks are shouted from the boats.
 - Death messages were already for players only; no NPC deaths reach chat.
 - Built; not played.
+
+## 0.22.13 (2026-12-17): Branching kickers in the pit, and Monks start with every style (#3655)
+
+- Pit fighters and street boxers can fight in Branching. Sylvans always do, and others sometimes. They throw roundhouses, the back kick and the tornado, with front, side, axe and spinning hook kicks every other round. Back kick and tornado kick are the style's signature blows for learning by watching. Sylvan elders and veterans teach it.
+- Monks: a new Monk knows all four boxing styles at level 1 and gets the Meditation perk. An existing Monk gets them at their next login (Monks.gifts, PowersCompat.boxingGrantAll).
+- Built; not played.
+
+## 0.22.14 (2026-12-17): pit and street boxers throw the new fist moves (#3655)
+
+- Pit fighters and street boxers mix the new moves in every other round of their string (FightPit.stringPunch): Arrow Slit jab, elbow, cross, hammer fist; Long Guard jab, jab, superman punch, spinning backfist; Bastion an elbow and a spinning backfist among its jabs.
+- Built; not played.
