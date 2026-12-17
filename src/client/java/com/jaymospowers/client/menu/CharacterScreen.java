@@ -281,6 +281,9 @@ public class CharacterScreen extends Screen {
 		if (stamina.hunger() > 0) {
 			rows.add(Row.of(t("stamina.hunger"), t("stamina.less", stamina.hunger()), t("stamina.hunger.fix")));
 		}
+		if (stamina.wounds() > 0) {
+			rows.add(Row.of(t("stamina.wounds"), t("stamina.less", stamina.wounds()), t("stamina.wounds.fix")));
+		}
 		if (stamina.cold()) {
 			rows.add(Row.of(t("stamina.cold"), t("stamina.slow"), t("stamina.cold.fix")));
 		}

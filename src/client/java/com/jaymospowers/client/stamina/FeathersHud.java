@@ -38,6 +38,8 @@ public final class FeathersHud {
 	private static final int FULL = 0xFF7FD46B, LOW = 0xFFE8B84A, SPENT = 0xFF8C8C84, STRAIN = 0xFFC83A32, BONUS = 0xFFFFD54A, FLASH = 0xFFFFFFFF;
 	private static final int CHAR = 0xFF2B1A14, EMBER = 0xFFE8641E, GLOW = 0xFFFFB347, WATER = 0xFF1F4F8F, WAVE = 0xFF6FB4EC;
 	private static final int GNAWED = 0xFF3A2A18, CRUMB = 0xFF8A6538, FROST = 0xFFDFF4FF, FROZEN = 0xFF8FC6E0;
+	/** Wounds' part: dried blood, a fresh drop running down it. */
+	private static final int SCAB = 0xFF4A1412, BLOOD = 0xFFA8201C, LINEN = 0xFFE6DCC8;
 	/** A pip's colour by discipline (Arms, Ki, Arcana), and a spent one's. */
 	private static final int[] PIPS = {0xFFB4B4BC, 0xFFE8B028, 0xFF9CC8FF};
 	private static final int PIP_SPENT = 0xFF3A3A40;
@@ -45,16 +47,17 @@ public final class FeathersHud {
 	private static final int ROW = 4;
 	/** A cause's picture (5 x 5), the gap before the first and between them; the word line's height under the bar. */
 	private static final int ICON = 5, ICONS_GAP = 3, ICON_GAP = 2, WORD_H = 10;
-	/** The causes, in the order their pictures sit: hunger, drowned lungs, heat, cold. */
-	private static final int HUNGER = 0, WATER_C = 1, HEAT = 2, COLD = 3, CAUSES = 4;
-	private static final String[] WORDS = {"hunger", "water", "heat", "cold"};
+	/** The causes, in the order their pictures sit: hunger, drowned lungs, heat, cold, wounds. */
+	private static final int HUNGER = 0, WATER_C = 1, HEAT = 2, COLD = 3, WOUNDS = 4, CAUSES = 5;
+	private static final String[] WORDS = {"hunger", "water", "heat", "cold", "wounds"};
 	/** The pictures: one string a row, '#' the main colour, '+' the light one. */
 	private static final String[][] ICONS = {
 		{".##..", "####.", "####.", ".##+.", "....+"},
 		{"..#..", ".###.", "##+##", "#+###", ".###."},
 		{"..#..", ".##..", ".#+#.", "#+++#", ".###."},
-		{"#.#.#", ".###.", "##+##", ".###.", "#.#.#"}};
-	private static final int[][] ICON_COLORS = {{0xFFB07A44, 0xFFEDE3D0}, {WAVE, FROST}, {EMBER, GLOW}, {FROZEN, FROST}};
+		{"#.#.#", ".###.", "##+##", ".###.", "#.#.#"},
+		{"..#..", "..#..", ".###.", "##+##", ".###."}};
+	private static final int[][] ICON_COLORS = {{0xFFB07A44, 0xFFEDE3D0}, {WAVE, FROST}, {EMBER, GLOW}, {FROZEN, FROST}, {BLOOD, LINEN}};
 
 	private static int lastSpendable = -1, lastHeld = -1, flash, hold;
 	/** Ticks left on each cause's word, and whether each held the bar back last tick. */
@@ -101,7 +104,7 @@ public final class FeathersHud {
 			word[c] = now[c] && !had[c] && lastHeld >= 0 ? NOTICE : now[c] ? Math.max(0, word[c] - 1) : 0;
 			had[c] = now[c];
 		}
-		int held = view.heat() | view.water() << 5 | view.hunger() << 10 | (view.cold() ? 1 << 16 : 0);
+		int held = view.heat() | view.water() << 5 | view.hunger() << 10 | (view.cold() ? 1 << 16 : 0) | view.wounds() << 17;
 		if (held != lastHeld) {
 			// (joining with nothing held back isn't news)
 			if (lastHeld >= 0 || held != 0) {
@@ -115,7 +118,7 @@ public final class FeathersHud {
 			pip |= PassiveBlocks.slot(packed, s) >= 0 && PassiveBlocks.used(packed, s);
 		}
 		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip
-			|| com.jaymospowers.combat.Tempo.shaky(player) || (view.heat() + view.water() + view.hunger()) * 4 >= view.max()) {
+			|| com.jaymospowers.combat.Tempo.shaky(player) || (view.heat() + view.water() + view.hunger() + view.wounds()) * 4 >= view.max()) {
 			hold = Math.max(hold, LINGER);
 		}
 		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
@@ -171,8 +174,10 @@ public final class FeathersHud {
 		if (view.bonus() > 0) {
 			fill(graphics, x, y, Math.min(view.bonus(), view.max()) * UNIT, 2, BONUS);
 		}
-		// what you can't use, at the end: hunger, water, heat
+		// what you can't use, at the end: wounds, hunger, water, heat
 		int from = x + view.cap() * UNIT;
+		wounds(graphics, from, y, view.wounds() * UNIT, ticks);
+		from += view.wounds() * UNIT;
 		hunger(graphics, from, y, view.hunger() * UNIT);
 		from += view.hunger() * UNIT;
 		water(graphics, from, y, view.water() * UNIT, ticks);
@@ -215,7 +220,7 @@ public final class FeathersHud {
 
 	/** Which causes hold the bar back now (hunger, drowned lungs, heat, cold). */
 	private static boolean[] causes(Feathers.View view) {
-		return new boolean[] {view.hunger() > 0, view.water() > 0, view.heat() > 0, view.cold()};
+		return new boolean[] {view.hunger() > 0, view.water() > 0, view.heat() > 0, view.cold(), view.wounds() > 0};
 	}
 
 	private static int firstCause(boolean[] causes) {
@@ -265,6 +270,21 @@ public final class FeathersHud {
 			fill(graphics, x + i, y + ((i + ticks / 4) / 2 % 2), 1, 1, WAVE);
 		}
 		fill(graphics, x + w / 2, y + H - 1 - ticks / 6 % (H - 1), 1, 1, FROST);
+	}
+
+	/** (Andy's Kingdom Come pick m6) Held back by wounds: dried blood, and a fresh drop running down it now and then. */
+	private static void wounds(GuiGraphicsExtractor graphics, int x, int y, int w, int ticks) {
+		if (w <= 0) {
+			return;
+		}
+		fill(graphics, x, y, w, H, SCAB);
+		for (int i = 1; i < w; i += 4) {
+			fill(graphics, x + i, y + (i * 3) % H, 1, 1, BLOOD);
+		}
+		int drip = ticks / 3 % (H * 4);
+		if (drip < H) {
+			fill(graphics, x + w / 2, y + drip, 1, 1, BLOOD);
+		}
 	}
 
 	/** Gnawed away: dark, with crumbs left in it. */
