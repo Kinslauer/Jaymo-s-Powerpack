@@ -404,11 +404,7 @@ public final class BoxingPoses {
 		}
 		// (guard stances) a line whose style they don't know: the Z Fighter's guard, adapted to it
 		int line = com.jaymospowers.combat.GuardStances.stance(player);
-<<<<<<< HEAD
 		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyleAt(line) != style;
-=======
-		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyle(line) != style;
->>>>>>> origin/master
 		// (Andy, 2026-12-17) looking the fists over: how far in (ticks), or -1
 		long began = com.jaymospowers.combat.WeaponShow.inspecting(player);
 		float inspect = began >= 0 && punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.fighting(player)
@@ -835,14 +831,7 @@ public final class BoxingPoses {
 				rear.zRot = 0.0F;
 				homeLead(lead, leadElbow, leadRight, Math.max(tuck, hit));
 				// the feet pivot round under him and the head turns with the shoulders (spotting the foe again first)
-<<<<<<< HEAD
 				spinBody(model, spin, leadRight);
-=======
-				float world = leadRight ? -spin : spin;
-				model.rightLeg.yRot += world;
-				model.leftLeg.yRot += world;
-				model.head.yRot += leadRight ? -Math.min(Mth.TWO_PI, spin * 1.1F) : Math.min(Mth.TWO_PI, spin * 1.1F);
->>>>>>> origin/master
 				bend(model, SPIN_LEAN * hit);
 				TRUNK.duck += HOOK_DUCK * Mth.sin(spin * 0.5F);
 				return spin;
@@ -927,7 +916,6 @@ public final class BoxingPoses {
 		TRUNK.duck += 0.12F * Mth.sin((1.0F - w) * Mth.PI);
 	}
 
-<<<<<<< HEAD
 	/** The feet pivot round under a spinning boxer, and the head turns with the shoulders (spotting the foe again first). */
 	private static void spinBody(HumanoidModel<?> model, float spin, boolean leadRight) {
 		float world = leadRight ? -spin : spin;
@@ -1097,14 +1085,11 @@ public final class BoxingPoses {
 		}
 	}
 
-=======
->>>>>>> origin/master
 	/**
 	 * How far round a spinning move has turned the boxer (radians, in the stance's own sense: positive brings the lead
 	 * shoulder on), {@code wind} through its windup and {@code at} through the punch; 0 for any other.
 	 */
 	static float spin(Boxing.@Nullable Punch punch, float wind, float at) {
-<<<<<<< HEAD
 		if (punch == null || !punch.turning()) {
 			return 0.0F;
 		}
@@ -1121,14 +1106,6 @@ public final class BoxingPoses {
 			}
 			return Mth.PI + Mth.PI * Mth.sin(Math.min(1.0F, (at - hold) / (punch == Boxing.Punch.BACK_KICK ? 1.0F - SNAP : SNAP)) * Mth.HALF_PI);
 		}
-=======
-		if (punch != Boxing.Punch.SPINNING_BACKFIST) {
-			return 0.0F;
-		}
-		if (wind < 1.0F) {
-			return Mth.PI * (0.5F - 0.5F * Mth.cos(wind * Mth.PI));
-		}
->>>>>>> origin/master
 		if (at < SPIN_LANDS) {
 			return Mth.PI + Mth.HALF_PI * Mth.sin(at / SPIN_LANDS * Mth.HALF_PI);
 		}
