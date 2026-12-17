@@ -16567,3 +16567,12 @@ Built; not played.
 - **Steel smear** on their cuts (none on thrusts and slams), thin steel-grey, no glow; camera roll as before on finishers and held heavies.
 - **Draw and inspect** for axes, maces and hammers (as the sword's) and for polearms in both hands (brought round from the back; held upright and the head looked over).
 - Built; not played.
+
+## 0.35.96 (2026-12-17): the blow cue shows a monster's line, at full strength, round the crosshair when the lock is off screen (#3645)
+
+- **Monsters' and fighters' blows tell their line** (Andy, a wither skeleton: "i am getting no indicator"): a mob's blow (`AttackTells.windUp`, its red charge in the tick) and a Kingdoms fighter's or a training dummy's (`AttackTells.tellLine`) now send the line they come on with the cue (`IncomingBlows.aimed(..., line)`). The mark round the lock is an arc over the dot for a high blow, under it for a low one, a line through it for a middle one; the edge glow shows its arrow. Before, these blows were told with no line, so the mark only ever showed the middle dash.
+- **A veteran's feint turns the cue too** (`IncomingBlows.turned`): when the blade switches line, the mark switches with it, and a master strike set up on the shown line follows the real one (`MasterStrike.turned`).
+- **Full strength from the start** (Andy's pick w2): the mark is 2 pixels thick and at full alpha from the moment the wind-up starts (no fade in), white, then gold in your parry window.
+- **Round the crosshair when the lock's dot is off the screen** (pick w3): locked onto the one swinging, but its dot above, below, beside or behind the view (a tall wither skeleton up close), the same mark sits round the crosshair, wider, clear of its arms and above the evasive meter. Before, it was drawn off the screen, so a blow from a tall foe up close showed nothing.
+- The Deck's log for the clip (13:07) shows no server stall then (the last "Can't keep up" was 13:03:44), so the missing cue was the off-screen mark, not lag.
+- Built; not played.

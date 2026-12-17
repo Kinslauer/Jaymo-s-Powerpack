@@ -4865,3 +4865,8 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - Holding the keys takes nothing from them: the guard and the weapon's own right-click work as before.
 - Classes: `combat/GroundStab` (hooked into `WallBang.knocked`), client `combat/GroundStabClient`; marks from `freerun/BladeMarks`. `GroundStab.addBracer` lets other mods' fighters dig in too.
 - Built; not played.
+
+## 0.9.49 (2026-12-17): Vanilla+: the blow cue shows a monster's line, at full strength, round the crosshair when the lock is off screen (#3645)
+
+- Vanilla+'s copy of Powers' combat (`pw.combat`) gets the same fix: a mob's blow at you sends its line with the cue (`IncomingBlows.aimed(..., line)`), a feint turns the cue (`IncomingBlows.turned`), and the mark round the lock is 2 pixels thick, at full strength from the start of the wind-up (gold in the parry window), and round the crosshair when the lock's dot is off the screen.
+- Built; not played.
