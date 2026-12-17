@@ -38,6 +38,12 @@ import org.jspecify.annotations.Nullable;
  * ({@link Dismember#biter}).</li>
  * <li>Anyone else only slashes from the ground, at its ordinary pace.</li>
  * </ul>
+ * Andy (2026-12-17): "enemies attacking from the ground need some kind of animation for it, right now it's invisible".
+ * His picks: every ground attack is drawn ({@link #STRIKE}, {@code client/wounds/GroundStrikePose}): a slash up on an
+ * elbow swept low at the shins or sat up in an overhand chop at the legs (one at random), the sweep rolled onto a hip
+ * with one leg arced at the ankles or both legs scissored (at random), a zombie's claw raked back or both arms grabbing
+ * at the legs before a bite, and the bite lunging up at the legs. Nothing strikes while limp in the ragdoll, nor while
+ * getting up (Kitchen's get-up draws that rise, so a strike there couldn't be seen): only tripped, or a downed zombie.
  */
 public final class GroundFight {
 	/** Reach (blocks) of a strike from the ground. */
@@ -61,6 +67,24 @@ public final class GroundFight {
 	static final int ZOMBIE_SCAN_EVERY = 10;
 	static final double ZOMBIE_NOTICE = 8.0;
 
+	/** The attacks drawn ({@link #STRIKE}): the two slashes, the two sweeps, a zombie's claw, grab and bite. */
+	public static final int SLASH_LOW = 1, SLASH_CHOP = 2, SWEEP_HIP = 3, SWEEP_SCISSOR = 4, CLAW = 5, GRAB = 6, BITE = 7;
+	/** A grab's bite follows it this soon (ticks). */
+	static final int GRAB_BITE_WINDUP = 6;
+
+	/**
+	 * The attack a grounded mob is making, synced to everyone (who draw it): the game time its wind-up began shifted up 8
+	 * bits, the wind-up's ticks shifted up 3, and which ({@link #SLASH_LOW}...). Not saved.
+	 */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> STRIKE = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+		com.jaymospowers.JaymosPowers.id("ground_strike"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG.cast(), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
+	/** {@code mob} begins {@code act} now, landing in {@code windup} ticks: shown to everyone. */
+	static void show(Mob mob, int act, int windup) {
+		mob.setAttached(STRIKE, (mob.level().getGameTime() << 8) | ((long) (windup & 31) << 3) | (act & 7));
+	}
+
 	/** What kind of fighter a humanoid is on the ground. */
 	enum Kind {
 		TRAINED, ZOMBIE, PLAIN
@@ -73,6 +97,8 @@ public final class GroundFight {
 		boolean counterSweep;
 		/** A zombie's coming strike is a bite (else a claw). */
 		boolean bite;
+		/** The attack drawn for the coming strike ({@link #SLASH_LOW}...). */
+		int act;
 		long nextAt;
 		long lastScan;
 		/** Tactical memory: kicks and ground hits taken recently. */
@@ -177,7 +203,8 @@ public final class GroundFight {
 				STATES.remove(mob);
 				continue;
 			}
-			if (!grounded(mob) || !eligible(mob)) {
+			if (!grounded(mob) || !eligible(mob) || KitchenCompat.isLimp(mob) || KitchenCompat.isRising(mob)) {
+				// (Andy's pick: never limp in the ragdoll, nor getting up, where the strike couldn't be drawn)
 				s.strikeAt = -1L;
 				continue;
 			}
@@ -219,6 +246,9 @@ public final class GroundFight {
 			s.strikeAt = now + windup;
 			s.counterSweep = adapted;
 			s.bite = false;
+			boolean either = mob.getRandom().nextBoolean();
+			s.act = adapted ? (either ? SWEEP_HIP : SWEEP_SCISSOR) : (either ? SLASH_LOW : SLASH_CHOP);
+			show(mob, s.act, windup);
 			face(mob, target);
 			if (adapted) {
 				AttackTells.tellYellow(level, mob, windup);
@@ -343,6 +373,8 @@ public final class GroundFight {
 		s.bite = bite;
 		s.counterSweep = false;
 		s.strikeAt = now + BASE_WINDUP;
+		s.act = bite ? BITE : mob.getRandom().nextBoolean() ? CLAW : GRAB;
+		show(mob, s.act, BASE_WINDUP);
 		face(mob, target);
 		AttackTells.tell(level, mob, false, BASE_WINDUP);
 		level.playSound(null, mob.getX(), mob.getY() + 0.3, mob.getZ(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.HOSTILE, 0.8F,
@@ -363,7 +395,16 @@ public final class GroundFight {
 		if (!target.hurtServer(level, mob.damageSources().mobAttack(mob), damage)) {
 			return;
 		}
-		if (s.bite) {
+		boolean bit = s.bite;
+		if (s.act == GRAB && Dismember.biter(mob) && mob.distanceToSqr(target) <= (BITE_REACH + 0.6) * (BITE_REACH + 0.6)) {
+			// (Andy's pick) both arms grabbing at the legs, then the bite
+			long now = level.getGameTime();
+			s.bite = true;
+			s.act = BITE;
+			s.strikeAt = now + GRAB_BITE_WINDUP;
+			show(mob, BITE, GRAB_BITE_WINDUP);
+		}
+		if (bit) {
 			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.HOSTILE,
 				0.8F, 0.7F + level.getRandom().nextFloat() * 0.2F);
 		} else {

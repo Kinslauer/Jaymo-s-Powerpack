@@ -81,10 +81,13 @@ public final class TrippedPose {
 		Tripped.Trip trip = entity.getAttached(Tripped.TRIP);
 		if (trip == null || entity instanceof Player && !trip.back()) {
 			state.setData(KEY, null);
+			state.setData(GroundStrikePose.KEY, null);
 			return;
 		}
 		float age = Math.max(0.0F, entity.level().getGameTime() + partialTicks - trip.start());
 		state.setData(KEY, new Pose(age, trip.ticks(), tip(age, trip.ticks()), entity.getId(), trip.back()));
+		// (Andy, 2026-12-17) striking from the ground (GroundFight), drawn over the trip
+		state.setData(GroundStrikePose.KEY, GroundStrikePose.of(entity, partialTicks));
 	}
 
 	/**
@@ -159,11 +162,20 @@ public final class TrippedPose {
 		PoseBlend.Frame f = new PoseBlend.Frame(m);
 		pose(f, living, pose);
 		// (snappy while the cord cinches and it falls, so the flail isn't smoothed away)
-		track.apply(m, f, pose.age() < Tripped.WRAP_TICKS + Tripped.FALL_TICKS ? 3.0F : 1.2F);
+		track.apply(m, f, pose.age() < Tripped.WRAP_TICKS + Tripped.FALL_TICKS || living.getData(GroundStrikePose.KEY) != null ? 3.0F : 1.2F);
 	}
 
 	/** The frame: standing bound and flailing, falling with arms thrown out, down and kicking, or pushing up. */
 	private static void pose(PoseBlend.Frame f, LivingEntityRenderState state, Pose pose) {
+		lying(f, state, pose);
+		GroundStrikePose.Strike strike = state.getData(GroundStrikePose.KEY);
+		float falls = Tripped.WRAP_TICKS + Tripped.FALL_TICKS;
+		if (strike != null && pose.age() >= falls && pose.age() < pose.ticks()) {
+			GroundStrikePose.apply(f, strike, pose.back());
+		}
+	}
+
+	private static void lying(PoseBlend.Frame f, LivingEntityRenderState state, Pose pose) {
 		float age = pose.age();
 		float wrap = Tripped.WRAP_TICKS, falls = wrap + Tripped.FALL_TICKS;
 		int ticks = pose.ticks();

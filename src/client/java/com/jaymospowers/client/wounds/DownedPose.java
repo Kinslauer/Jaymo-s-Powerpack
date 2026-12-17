@@ -225,6 +225,8 @@ public final class DownedPose {
 		// (Andy, 2026-12-17) just threw an execution off: a person kicks, a machine shoves, an animal heaves (ThrowOffPose)
 		Float threw = ThrowOffPose.of(entity, partialTicks);
 		state.setData(ThrowOffPose.KEY, threw);
+		// (Andy, 2026-12-17) a downed zombie's claw, grab or bite (GroundFight), drawn over how it lies
+		state.setData(GroundStrikePose.KEY, person ? GroundStrikePose.of(entity, partialTicks) : null);
 		if (threw != null && !person) {
 			state.walkAnimationPos = state.ageInTicks * PADDLE_RATE;
 			state.walkAnimationSpeed = Math.max(state.walkAnimationSpeed, ThrowOffPose.heave(threw));
@@ -531,7 +533,7 @@ public final class DownedPose {
 		boolean kicking = fight != null && fight.act() == com.jaymospowers.core.wounds.DownedFight.Act.KICK;
 		// ((0.15.142) stiffer while it thrashes, so the beats aren't smoothed away; and while a finisher's blows land on it,
 		// or (2026-12-05) it kicks from the floor)
-		track.apply(m, f, pose.machine() || pose.react() != null || kicking || living.getData(ThrowOffPose.KEY) != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
+		track.apply(m, f, pose.machine() || pose.react() != null || kicking || living.getData(ThrowOffPose.KEY) != null || living.getData(GroundStrikePose.KEY) != null ? 0.8F + FLAIL_STIFFNESS * 2.0F
 			: 0.8F + FLAIL_STIFFNESS * (pose.crawls() ? 0.0F : flail(pose)));
 		if (fight != null && fight.kneel() > 0.0F) {
 			// (2026-12-06) Andy: "Give the models knees for the kneel": each leg bent at the knee, as every other kneel is
@@ -620,6 +622,10 @@ public final class DownedPose {
 		Fight fight = living.getData(FIGHT);
 		if (fight != null) {
 			fight(f, fight, pose);
+		}
+		GroundStrikePose.Strike strike = living.getData(GroundStrikePose.KEY);
+		if (strike != null && pose.person()) {
+			GroundStrikePose.apply(f, strike, pose.style() != Style.CRAWL && pose.style() != Style.FACE_DOWN);
 		}
 		Float threw = living.getData(ThrowOffPose.KEY);
 		if (threw != null && pose.person()) {
