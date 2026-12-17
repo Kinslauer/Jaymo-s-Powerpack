@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class PlayerGhost extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> DATA_OWNER = SynchedEntityData.defineId(PlayerGhost.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> DATA_CHOSEN = SynchedEntityData.defineId(PlayerGhost.class, EntityDataSerializers.BOOLEAN);
 
 	/** Client only: the camera's ghost turns its view with this entity (the player), frame by frame. */
 	public @Nullable Entity looksWith;
@@ -49,6 +50,7 @@ public class PlayerGhost extends PathfinderMob {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_OWNER, -1);
+		builder.define(DATA_CHOSEN, false);
 	}
 
 	/** The entity id of the player whose ghost this is (-1 for none). */
@@ -58,6 +60,15 @@ public class PlayerGhost extends PathfinderMob {
 
 	void owner(Entity owner) {
 		this.entityData.set(DATA_OWNER, owner.getId());
+	}
+
+	/** Whether its owner sent it out by choice (a Wind user's Spirit Projection), not left for dead: it is drawn as crystal. */
+	public boolean chosen() {
+		return this.entityData.get(DATA_CHOSEN);
+	}
+
+	void chosen(boolean chosen) {
+		this.entityData.set(DATA_CHOSEN, chosen);
 	}
 
 	@Override

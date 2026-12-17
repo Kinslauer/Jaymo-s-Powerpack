@@ -55,7 +55,10 @@ import org.jspecify.annotations.Nullable;
  * in sight they patrol, each walking to a fresh spot round the fire's ring every {@link #PATROL_EVERY} ticks. The rest
  * (builders, the timid) stop work and keep to the fire ({@link Frights#shelter}).</li>
  * <li><b>Standing down.</b> Once no foe has been on the camp's ground for {@link #CALM_TICKS} (and the alert has run
- * {@link #MIN_ALERT}), someone says so, the patrols end and the camp goes back to its day.</li>
+ * {@link #MIN_ALERT}), someone says so, the patrols end and the camp goes back to its day. (Andy's stealth pick h2: three
+ * minutes quiet, five at the least; meanwhile the fighters carry lights at night and two hold the palisade on the side the
+ * last foe was.) A member who spots someone where they shouldn't be, or finds one of its own dead, blows the horn at once
+ * ({@link #raise}).</li>
  * </ul>
  * Fights inside a camp (its own people, an orc camp's brawls: {@link Brutality}) never sound it. Illager camps and pirate
  * coves keep their own ways ({@link Illagers}, {@link Pirates}). Nothing here is saved: a restart ends an alert.
@@ -75,7 +78,11 @@ public final class CampAlarm {
 	static final float HORN_VOLUME = 6.0F;
 	static final long HORN_HOLD = 60L;
 	/** The alert: it stands down once no foe has been on the ground this long, and never before it has lasted this long (ticks). */
-	static final long CALM_TICKS = 20L * 30, MIN_ALERT = 20L * 45;
+	static final long CALM_TICKS = 20L * 180, MIN_ALERT = 20L * 300;
+	/** (Andy's stealth pick h2) This many fighters hold the palisade on the side the last foe was, with no foe in sight. */
+	static final int HOLDERS = 2;
+	/** (Andy's stealth pick h2) At night on alert, fighters take up lights this often (ticks). */
+	static final long LIGHTS_EVERY = 40L;
 	/** A patroller picks a fresh spot this often (ticks); patrol spots lie this far from the fire (fractions of the palisade). */
 	static final long PATROL_EVERY = 20L * 8;
 	static final double PATROL_NEAR = 0.6, PATROL_FAR = 1.3;
@@ -103,6 +110,8 @@ public final class CampAlarm {
 		/** When the horn was blown (-1: not yet). */
 		long sounded = -1L;
 		long lastFoe;
+		/** (Andy's stealth pick h2) Where a foe was last on the camp's ground. */
+		@Nullable Vec3 lastAt;
 		final Set<UUID> foes = new HashSet<>();
 
 		Alarm(int camp) {
@@ -216,6 +225,7 @@ public final class CampAlarm {
 		Alarm a = ALARMS.computeIfAbsent(camp.id(), Alarm::new);
 		a.foes.add(attacker.getUUID());
 		a.lastFoe = now;
+		a.lastAt = attacker.position();
 		if (a.sounded >= 0L || a.runner != null && level.getEntity(a.runner) instanceof LivingEntity r && member(r, camp.id())) {
 			// (the horn's gone already, or someone's running with it)
 			return;
@@ -234,6 +244,39 @@ public final class CampAlarm {
 			return;
 		}
 		Speech.say(level, runner, Component.translatable("talk.jaymoskingdoms.camp_alarm.run." + level.getRandom().nextInt(RUN_LINES)), Speech.RED, 32.0);
+	}
+
+	/**
+	 * (Andy's stealth picks h1, b2) {@code member} of a camp that sounds the horn has spotted {@code foe} where they shouldn't
+	 * be (or found one of its own dead, {@code foe} null): it blows the horn at once, not only on a strike. Nothing if it isn't
+	 * one of such a camp's, or the horn has gone already.
+	 */
+	public static void raise(ServerLevel level, Mob member, @Nullable LivingEntity foe) {
+		MinecraftServer server = level.getServer();
+		Faction camp = campOf(server, member);
+		if (camp == null || level != Factions.level(server) || !member(member, camp.id())) {
+			return;
+		}
+		long now = level.getGameTime();
+		Alarm a = ALARMS.computeIfAbsent(camp.id(), Alarm::new);
+		a.lastFoe = now;
+		if (foe != null) {
+			a.foes.add(foe.getUUID());
+			a.lastAt = foe.position();
+		}
+		if (a.sounded < 0L) {
+			sound(level, camp, a, member, now);
+		}
+	}
+
+	/** The camp {@code e} belongs to, if it's one that sounds the horn; else null. */
+	static @Nullable Faction camp(LivingEntity e) {
+		return e.level().getServer() == null ? null : campOf(e.level().getServer(), e);
+	}
+
+	/** Whether {@code e} is on {@code camp}'s ground (within {@link #area} of its fire). */
+	static boolean onGround(MinecraftServer server, Faction camp, LivingEntity e) {
+		return flat(e.position(), fire(server, camp)) <= area(server, camp);
 	}
 
 	/** The nearest of the camp's own to {@code victim}, standing and in sight of it. */
@@ -361,6 +404,7 @@ public final class CampAlarm {
 			&& flat(e.position(), fire) <= area && foe(e, a, camp.id()));
 		if (!foes.isEmpty()) {
 			a.lastFoe = now;
+			a.lastAt = foes.get(0).position();
 		}
 		List<Mob> people = level.getEntitiesOfClass(Mob.class, ground.inflate(16.0, 0.0, 16.0), m -> member(m, camp.id()));
 		// (Andy's stealth picks d1, d2) the world tier of the players about keeps it on alert longer
@@ -370,8 +414,18 @@ public final class CampAlarm {
 			return;
 		}
 		int wall = wall(server, camp);
+		// (Andy's stealth pick h2) more lights at night, and the palisade held on the side the foe was last
+		boolean lights = level.isDarkOutside() && now % LIGHTS_EVERY < STEP_EVERY;
+		List<Mob> holders = foes.isEmpty() ? holders(people, fire, wall, a) : List.of();
 		for (Mob m : people) {
 			if (HORNS.containsKey(m)) {
+				continue;
+			}
+			if (lights && fighter(m) && m instanceof PathfinderMob pm) {
+				NightLights.lightUp(level, pm);
+			}
+			if (holders.contains(m)) {
+				hold(m, fire, wall, a);
 				continue;
 			}
 			if (!fighter(m)) {
@@ -420,6 +474,56 @@ public final class CampAlarm {
 			}
 		}
 		return best;
+	}
+
+	/** The palisade point toward where the last foe was: the fire's ring, {@code wall} out. */
+	private static @Nullable Vec3 holdAt(BlockPos fire, int wall, Alarm a) {
+		if (a.lastAt == null) {
+			return null;
+		}
+		Vec3 centre = Vec3.atBottomCenterOf(fire);
+		Vec3 way = a.lastAt.subtract(centre).multiply(1.0, 0.0, 1.0);
+		if (way.lengthSqr() < 1.0E-4) {
+			return null;
+		}
+		return centre.add(way.normalize().scale(wall));
+	}
+
+	/** The {@link #HOLDERS} fighters nearest the palisade point toward the last foe. */
+	private static List<Mob> holders(List<Mob> people, BlockPos fire, int wall, Alarm a) {
+		Vec3 at = holdAt(fire, wall, a);
+		if (at == null) {
+			return List.of();
+		}
+		List<Mob> fighters = new ArrayList<>();
+		for (Mob m : people) {
+			if (fighter(m) && !HORNS.containsKey(m)) {
+				fighters.add(m);
+			}
+		}
+		fighters.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(at)));
+		return fighters.subList(0, Math.min(HOLDERS, fighters.size()));
+	}
+
+	/** {@code m} holds the palisade toward the last foe: there, stood facing out. */
+	private static void hold(Mob m, BlockPos fire, int wall, Alarm a) {
+		Vec3 at = holdAt(fire, wall, a);
+		if (at == null || !(m.level() instanceof ServerLevel level)) {
+			return;
+		}
+		PATROL_NEXT.remove(m);
+		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+		if (m.blockPosition().distSqr(spot) > 4) {
+			if (m instanceof Villager v) {
+				BehaviorUtils.setWalkAndLookTargetMemories(v, spot, DEFEND_SPEED, 1);
+			} else if (m.getNavigation().isDone()) {
+				m.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, FOLK_DEFEND);
+			}
+			return;
+		}
+		m.getNavigation().stop();
+		Vec3 out = at.add(at.subtract(Vec3.atBottomCenterOf(fire)).normalize().scale(8.0));
+		m.getLookControl().setLookAt(out.x, m.getEyeY(), out.z);
 	}
 
 	/** {@code m} walks the camp's ring: a fresh spot round the fire every {@link #PATROL_EVERY}. */

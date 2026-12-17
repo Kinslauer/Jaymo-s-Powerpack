@@ -1,8 +1,5 @@
 package com.jaymoskingdoms.client.spirits;
 
-import com.jaymoskingdoms.Fx;
-import com.jaymoskingdoms.JaymosKingdoms;
-import com.jaymoskingdoms.client.ManaClient;
 import com.jaymoskingdoms.spirits.AsOne;
 import com.jaymoskingdoms.spirits.SpiritState;
 import com.jaymoskingdoms.spirits.Spirits;
@@ -22,11 +19,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -40,14 +32,13 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>It takes the body</b> ({@link AsOne#TAKE}): at each blow of the keeper's, the spirit itself stands where they stand,
  * facing the one struck, and swings through the blow over {@link #TAKE_TICKS} ticks, bright, while a long blade's sweep
- * of sparks hangs in the air ahead ({@link #sweep}). Then it drains away over {@link #DRAIN_TICKS}. The keeper isn't drawn
+ * hangs in the air ahead as one thin bright streak ({@link #sweep}). Then it drains away over {@link #DRAIN_TICKS}. The keeper isn't drawn
  * meanwhile ({@link #hidden}, through {@code AsOneHidesKeeperMixin}), and is back halfway through the drain.</li>
  * <li><b>It stays on the last one</b> ({@link AsOne#LEFT}): when a kill carries the keeper on to the next foe, the figure
  * stays {@link #LEFT_TICKS} ticks where they were, finishing its swing at the one that fell, then fades.</li>
  * </ul>
- * The Quiet One, who shows no body anywhere else, is drawn here whole: the white-hooded figure of the Long Defence film,
- * in the film's own white suit ({@code stranger}, LoreFilmClient.QUIET_SUIT: the hood is its hat layer), half clear and
- * self-lit, under one shell of its spirit's light. The others are their own figures ({@link SpiritFigure}), staged.
+ * The Quiet One, who shows no body anywhere else, is drawn here whole: the hooded figure of the Long Defence film, cut in
+ * white crystal ({@link Crystal}; the hood is the hat layer), its edges in its spirit's light. The others are their own figures ({@link SpiritFigure}), staged.
  * Only for a viewer who can see mana ({@link SpiritArms#visibleToAttuned}); everyone else sees the keeper as ever.
  */
 public final class AsOneFigure {
@@ -63,15 +54,14 @@ public final class AsOneFigure {
 	static final double BLADE_REACH = 2.6, BLADE_HILT = 0.9, BLADE_UP = 1.1, BLADE_TILT = 0.45;
 	static final float BLADE_ARC = 140.0F;
 	static final int BLADE_STEPS = 18;
-	/** The Quiet One's figure: its suit, the film's white, its body's alpha, and its light shell's swell. */
-	static final Identifier HOODED_SKIN = JaymosKingdoms.id("textures/entity/film/stranger.png");
+	/** The Quiet One's figure: the film's white for its plates, and how solid they are. */
 	static final int HOODED_WHITE = 0xF2F0E6;
-	static final float HOODED_ALPHA = 0.72F, HOODED_SHELL = 0.4F;
+	static final float HOODED_ALPHA = 0.72F;
 
 	/** The hooded figure's blow, {phase 0-1}, on its render state. */
 	static final RenderStateDataKey<float[]> BLOW = RenderStateDataKey.create(() -> "jaymoskingdoms:as_one_blow");
 
-	private static @Nullable Hooded hooded, hoodedShell;
+	private static @Nullable Hooded hooded;
 	/** The last blow each keeper's sweep was drawn for. */
 	private static final Map<Integer, Long> SWEPT = new HashMap<>();
 
@@ -180,12 +170,18 @@ public final class AsOneFigure {
 			SpiritManifest.CORE_ALPHA * light * solid, now, glitch, color, SpiritArms.ghost(color));
 	}
 
-	/** The Quiet One, hooded and white, swinging its blade at {@code phase}. */
+	/** The Quiet One, hooded white crystal, swinging its blade at {@code phase}. */
 	private static void hooded(LevelRenderContext context, Vec3 camera, LivingEntity entity, double x, double y, double z, double lookX, double lookZ,
 		float phase, float light, int color, double now) {
-		if (hooded == null || hoodedShell == null) {
+		if (hooded == null) {
 			hooded = new Hooded(LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64).bakeRoot());
-			hoodedShell = new Hooded(LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(HOODED_SHELL), false), 64, 64).bakeRoot());
+			// only the hood (the hat layer) over the body: the suit's other layers would double every plate
+			ModelPart root = hooded.root();
+			root.getChild("body").getChild("jacket").visible = false;
+			root.getChild("right_arm").getChild("right_sleeve").visible = false;
+			root.getChild("left_arm").getChild("left_sleeve").visible = false;
+			root.getChild("right_leg").getChild("right_pants").visible = false;
+			root.getChild("left_leg").getChild("left_pants").visible = false;
 		}
 		float yaw = (float)(Mth.atan2(lookZ - z, lookX - x) * Mth.RAD_TO_DEG) - 90.0F;
 		HumanoidRenderState state = new HumanoidRenderState();
@@ -198,13 +194,8 @@ public final class AsOneFigure {
 		pose.scale(-1.0F, -1.0F, 1.0F);
 		pose.scale(SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE);
 		pose.translate(0.0F, SpiritArms.MODEL_DROP, 0.0F);
-		int alpha = (int)(Mth.clamp(HOODED_ALPHA * light, 0.0F, 1.0F) * 255.0F);
-		var collector = context.submitNodeCollector();
-		collector.order(SpiritManifest.ORDER).submitModel(hooded, state, pose, RenderTypes.entityTranslucent(HOODED_SKIN), SpiritManifest.FULL_BRIGHT,
-			OverlayTexture.NO_OVERLAY, ARGB.color(alpha, ARGB.red(HOODED_WHITE), ARGB.green(HOODED_WHITE), ARGB.blue(HOODED_WHITE)), null, 0);
-		float rise = (state.ageInTicks * ManaClient.RISE * SpiritArms.ARM_FLOW) % 1.0F;
-		collector.order(SpiritManifest.ORDER + 1).submitModel(hoodedShell, state, pose, RenderTypes.energySwirl(ManaClient.TEXTURE, 0.21F, -rise),
-			SpiritManifest.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ManaClient.tint(color, Mth.clamp(0.35F * light, 0.0F, 1.0F)), null, 0);
+		Crystal.submit(context.submitNodeCollector(), pose, hooded, state, SpiritManifest.ORDER, Crystal.Cut.of(entity), HOODED_WHITE | 0xFF000000,
+			Crystal.edgeOf(color, SpiritManifest.EDGE_PALE), Mth.clamp(HOODED_ALPHA * light, 0.0F, 1.0F), Mth.clamp(light, 0.0F, 1.0F), null, null);
 		pose.popPose();
 	}
 
@@ -255,26 +246,23 @@ public final class AsOneFigure {
 		}
 	}
 
-	/** The long blade's sweep, hanging in the air ahead of the keeper: an arc of sparks, hilt to tip, cut on a slant. */
+	/** The long blade's sweep, hanging in the air ahead of the keeper: one thin bright arc at the blade's tip, cut on a slant. */
 	private static void sweep(ClientLevel level, Player player, SpiritState spirit, AsOne.Take take) {
 		Entity foe = level.getEntity(take.foe());
 		Vec3 at = player.position();
 		float face = foe == null ? player.getYRot()
 			: (float)(Mth.atan2(foe.getZ() - at.z, foe.getX() - at.x) * Mth.RAD_TO_DEG) - 90.0F;
-		// each blow cuts the other way from the last
-		float way = (take.at() & 1L) == 0L ? 1.0F : -1.0F;
-		int color = SpiritArms.ghost(GrueClient.tint(player, SpiritArms.mix(Spirits.of(spirit.kind()).color()))) & 0xFFFFFF;
-		ParticleOptions edge = Fx.spark(color, 0.7F);
+		// each blow cuts the other way from the last, on a streak of its own so the two never join
+		long parity = take.at() & 1L;
+		float way = parity == 0L ? 1.0F : -1.0F;
+		int color = Crystal.edgeOf(GrueClient.tint(player, SpiritArms.mix(Spirits.of(spirit.kind()).color())), SpiritManifest.EDGE_PALE);
+		int id = -1 - (player.getId() * 2 + (int)parity);
 		for (int i = 0; i <= BLADE_STEPS; i++) {
 			float k = i / (float)BLADE_STEPS;
 			float yaw = (face + way * (k - 0.5F) * BLADE_ARC) * Mth.DEG_TO_RAD;
 			double dx = -Mth.sin(yaw), dz = Mth.cos(yaw);
 			double y = at.y + BLADE_UP + way * (0.5 - k) * BLADE_TILT * 2.0;
-			for (int j = 0; j < 3; j++) {
-				double r = BLADE_HILT + (BLADE_REACH - BLADE_HILT) * (j + 0.5) / 3.0;
-				level.addParticle(edge, at.x + dx * r, y, at.z + dz * r, 0.0, 0.0, 0.0);
-			}
-			level.addParticle(Fx.LIGHT, at.x + dx * BLADE_REACH, y, at.z + dz * BLADE_REACH, 0.0, 0.0, 0.0);
+			CrystalPieces.streak(id, at.x + dx * BLADE_REACH, y, at.z + dz * BLADE_REACH, color);
 		}
 	}
 }

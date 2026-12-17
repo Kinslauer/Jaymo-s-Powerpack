@@ -382,7 +382,9 @@ public final class Awareness {
 			Scent s = it.next();
 			double fresh = (double) (s.dries - now) / Math.max(1L, s.dries - s.spilled);
 			double range = SCENT_RANGE * (0.4 + 0.6 * fresh);
-			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(s.at, s.at).inflate(range), m -> smells(m) && m.distanceToSqr(s.at) < range * range)) {
+			// (Andy's monster picks a1, a8) a grave-gnawer, a husk in the heat, smell it further (MonsterWays)
+			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(s.at, s.at).inflate(range * MonsterWays.NOSE_MOST),
+				m -> smells(m) && m.distanceToSqr(s.at) < range * range * MonsterWays.nose(m) * MonsterWays.nose(m))) {
 				if (done.containsKey(mob) || FOLLOWED.getOrDefault(mob, Long.MIN_VALUE) >= s.spilled || mob.distanceToSqr(s.at) < Senses.ARRIVED * Senses.ARRIVED) {
 					continue;
 				}

@@ -346,15 +346,17 @@ public final class Hearing {
 			}
 			Vec3 ears = mob.getEyePosition();
 			double d = ears.distanceTo(s.at);
-			if (s.reach - d < FAINTEST) {
+			// (Andy's monster picks a1, a2, a8) a skeleton hears only loud things, a troll half, a drowned in water further (MonsterWays)
+			double share = MonsterWays.ears(mob, s.kind, s.reach);
+			if (s.reach * share - d < FAINTEST) {
 				continue;
 			}
 			double through = 1.0;
-			if (d > NO_RAY) {
+			if (d > NO_RAY && !MonsterWays.waterEars(mob)) {
 				through = SoundRay.through(s.level, s.at, ears);
 				rays++;
 			}
-			double loudness = s.reach * through - d;
+			double loudness = s.reach * share * through - d;
 			if (loudness >= FAINTEST) {
 				// (a thing landing, a strike, a call: they go where they think it was, not to the very block)
 				boolean guessed = s.who != null && (s.kind == Kind.DECOY || s.kind == Kind.IMPACT || s.kind == Kind.CALL);

@@ -1,9 +1,17 @@
 package com.jaymospowers.client.wounds;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.fx.Crystal;
+import com.jaymospowers.client.fx.CrystalPieces;
 import com.jaymospowers.core.wounds.PlayerGhost;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -15,10 +23,12 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -28,7 +38,8 @@ import net.minecraft.world.entity.Entity;
 
 /**
  * Draws a player out of their body ({@link PlayerGhost}) as the ghost at a grave is drawn in Kingdoms: a person's shape in
- * pale see-through blue with its own light, hanging off the ground and bobbing. Its state is a plain humanoid's, not a
+ * see-through ice blue with its own light, hanging off the ground and bobbing. A Wind user's spirit sent out by choice is the
+ * same shape cut in ice-blue crystal ({@link CrystalLayer}; Andy, 2026-12-17). Its state is a plain humanoid's, not a
  * player's, so nothing that redraws players takes it for one.
  * <p>
  * Andy (2026-11-14): "3rd person as a limbo ghost didnt animate properly". It drifts as a ghost does, not walking on air:
@@ -61,13 +72,54 @@ public class PlayerGhostRenderer extends MobRenderer<PlayerGhost, PlayerGhostRen
 	/** The arms: held a little forward and out, swaying slowly; swept back at full drift (radians). */
 	static final float ARMS_FORWARD = -0.2F, ARMS_OUT = 0.18F, ARMS_SWAY = 0.1F, ARMS_SWEEP = 0.55F, SWAY_SPEED = 0.07F;
 
-	/** A ghost's state: a humanoid's, and how fast it drifts (0 still to 1 full). */
+	/**
+	 * Ice blue (Andy, 2026-12-17): the skin's pale blue drawn toward cyan. A whiter ice would need the skin repainted, which is
+	 * art's to do.
+	 */
+	static final int ICE = 0xFFC4FFF4;
+	/** A projected spirit's crystal ({@link Crystal}): its plates, its edges, how solid the plates are and how bright the edges. */
+	static final int CRYSTAL_BODY = 0xFFB4F0FF, CRYSTAL_EDGE = 0xFFDCFAFF;
+	static final float CRYSTAL_FILL = 0.6F, CRYSTAL_GLOW = 0.9F;
+
+	/** A ghost's state: a humanoid's, how fast it drifts (0 still to 1 full), and whether it is a projected spirit in crystal. */
 	public static class Ghost extends HumanoidRenderState {
 		public float drift;
+		public boolean chosen;
+		public int id;
+		public Crystal.Cut cut = Crystal.Cut.PLAIN;
 	}
+
+	/** Each projected spirit's last draw, for the pieces it gathers out of and breaks into; those yet to gather. */
+	private static final Map<Integer, Crystal.Shape> SHAPES = new HashMap<>();
+	private static final Set<Integer> GATHERING = new HashSet<>();
 
 	public PlayerGhostRenderer(EntityRendererProvider.Context context) {
 		super(context, new GhostModel(mesh()), 0.0F);
+		this.addLayer(new CrystalLayer(this));
+	}
+
+	/**
+	 * A spirit sent out by choice (Wind's Spirit Projection) rises out of the body gathering out of square pieces with a
+	 * glass chime, and breaks into them with a shatter going back.
+	 */
+	public static void register() {
+		ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof PlayerGhost ghost) {
+				GATHERING.add(ghost.getId());
+			}
+		});
+		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			GATHERING.remove(entity.getId());
+			Crystal.Shape shape = SHAPES.remove(entity.getId());
+			Minecraft minecraft = Minecraft.getInstance();
+			if (shape != null && entity instanceof PlayerGhost ghost && ghost.chosen() && entity.isRemoved()) {
+				CrystalPieces.burst(shape, minecraft.gameRenderer.mainCamera().position(), CRYSTAL_EDGE, false, true);
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			SHAPES.clear();
+			GATHERING.clear();
+		});
 	}
 
 	/** A player's shape with the tail hanging from the waist, each link under the one above. */
@@ -109,6 +161,10 @@ public class PlayerGhostRenderer extends MobRenderer<PlayerGhost, PlayerGhostRen
 			state.yRot = 0.0F;
 			state.xRot = me.getViewXRot(partialTicks);
 		}
+		state.chosen = entity.chosen();
+		state.id = entity.getId();
+		Entity owner = entity.level().getEntity(entity.owner());
+		state.cut = owner != null ? Crystal.Cut.of(owner) : Crystal.Cut.of(entity.owner());
 		float speed = (float)Math.sqrt(Mth.lengthSquared(moving.getX() - moving.xo, moving.getY() - moving.yo, moving.getZ() - moving.zo));
 		state.drift = Mth.clamp(speed / FULL_DRIFT, 0.0F, 1.0F);
 	}
@@ -127,6 +183,12 @@ public class PlayerGhostRenderer extends MobRenderer<PlayerGhost, PlayerGhostRen
 	@Override
 	public Identifier getTextureLocation(Ghost state) {
 		return TEXTURE;
+	}
+
+	@Override
+	protected int getModelTint(Ghost state) {
+		// (a projected spirit is drawn as crystal instead, by its layer)
+		return state.chosen ? 0x00FFFFFF : ICE;
 	}
 
 	@Override
@@ -189,6 +251,26 @@ public class PlayerGhostRenderer extends MobRenderer<PlayerGhost, PlayerGhostRen
 			this.leftArm.yRot = 0.0F;
 			this.rightArm.zRot = ARMS_OUT + 0.05F * Mth.sin(t * 0.7F);
 			this.leftArm.zRot = -ARMS_OUT - 0.05F * Mth.sin(t * 0.7F + 0.9F);
+		}
+	}
+
+	/** A projected spirit: the same shape and pose, cut in ice-blue crystal. */
+	static final class CrystalLayer extends RenderLayer<Ghost, HumanoidModel<Ghost>> {
+		CrystalLayer(PlayerGhostRenderer renderer) {
+			super(renderer);
+		}
+
+		@Override
+		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, Ghost state, float yRot, float xRot) {
+			if (!state.chosen) {
+				return;
+			}
+			Crystal.Shape shape = SHAPES.computeIfAbsent(state.id, k -> new Crystal.Shape());
+			Crystal.submit(collector, poseStack, this.getParentModel(), state, 0, state.cut, CRYSTAL_BODY, CRYSTAL_EDGE, CRYSTAL_FILL, CRYSTAL_GLOW, null,
+				shape);
+			if (GATHERING.remove(state.id) && shape.count > 0) {
+				CrystalPieces.burst(shape, Minecraft.getInstance().gameRenderer.mainCamera().position(), CRYSTAL_EDGE, true, true);
+			}
 		}
 	}
 }

@@ -966,6 +966,15 @@ public final class JaymosKingdoms implements ModInitializer {
 		LightsOut.register();
 		Watchfulness.register();
 		KitchenCompat.hearLandings();
+		// (Andy's stealth picks b1-b6, m1-m4, h1) bodies and blood found, a town's alert, searches like people's, on edge
+		// after, looks remembered, the word of a trespasser passed on
+		BodyFound.register();
+		TownAlert.register();
+		SearchPlans.register();
+		OnEdge.register();
+		Looks.register();
+		SpottedWord.register();
+		MonsterWays.register();
 		// medieval picks: lamps gutter in abandoned places, and the court wizards' everburning mote lantern
 		GutteringLamps.register();
 		MoteLanterns.register();
@@ -997,6 +1006,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TurnedVillagers.register();
 		LOGGER.debug("marked and turned attachments: {} {}", MarkedMonsters.MARKS, TurnedVillagers.TRADE);
 		com.jaymoskingdoms.wild.WolfStalkers.register();
+		com.jaymoskingdoms.wild.StalkWays.register();
 		com.jaymoskingdoms.wild.PredatorRanges.register();
 		com.jaymoskingdoms.wild.Thinning.register();
 		// 0.5.14: horses and wagons: mounted guards and archers for prosperous realms, a wealthy king's carriage, and the

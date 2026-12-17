@@ -75,7 +75,7 @@ public class Shadow extends Beast {
 	 * light a held thing must give to count, how near a carried light unmakes it (blocks), and how often it looks for one
 	 * (ticks).
 	 */
-	static final int LAMP_LIGHT = 8, CARRIED_LIGHT = 10, LOOKS_EVERY = 4;
+	public static final int LAMP_LIGHT = 8, CARRIED_LIGHT = 10, LOOKS_EVERY = 4;
 	static final double CARRIED_REACH = 6.0;
 	/** Its size, smallest to biggest (as a scale); the share of them with a wispy tail instead of legs. */
 	static final float SMALLEST = 0.6F, BIGGEST = 1.5F, WISPY_SHARE = 0.4F;

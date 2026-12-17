@@ -122,6 +122,10 @@ public final class Casting {
 			// a gun spun in the hand draws no sigil
 			return;
 		}
+		// (Andy's monster pick a6) witches near feel the magic and come to look (MonsterWays)
+		if (!(caster instanceof net.minecraft.world.entity.monster.Witch)) {
+			MonsterWays.magic(level, caster.position(), caster instanceof ServerPlayer p ? p.getUUID() : null);
+		}
 		// a spell thrown is a cast: in a fight the caster's stamina waits till a moment after the gesture
 		if (caster instanceof ServerPlayer player) {
 			PowersCompat.casting(player, TICKS);

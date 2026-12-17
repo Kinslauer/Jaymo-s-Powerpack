@@ -92,6 +92,12 @@ final class Trespass {
 	}
 
 	/** {@code mob} is keeping an eye on someone in their house (other work leaves them be). */
+	/** (Andy's stealth pick h1) {@code player} has been seen in someone's house where they aren't welcome, and is watched. */
+	static boolean trespassing(ServerPlayer player) {
+		Watch w = WATCHES.get(player.getUUID());
+		return w != null && w.stage > 0;
+	}
+
 	static boolean watching(Entity mob) {
 		for (Watch w : WATCHES.values()) {
 			if (w.owner == mob && w.stage > 0) {

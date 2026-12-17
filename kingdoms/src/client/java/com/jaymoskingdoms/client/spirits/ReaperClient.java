@@ -6,7 +6,6 @@ import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Reaper;
 import com.jaymoskingdoms.spirits.ReaperStand;
 import com.jaymoskingdoms.spirits.SpiritStance;
-import com.jaymoskingdoms.client.ManaClient;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -32,8 +31,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -73,11 +70,12 @@ public final class ReaperClient {
 	/** The wings: their size over the figure's, how long they stay open after it strikes (ticks), and their pose folded and open (radians). */
 	static final float WING_SIZE = 1.7F, OPEN_TICKS = 30.0F;
 	static final float FOLD_SWEEP = 1.15F, OPEN_SWEEP = 0.45F, FOLD_DROOP = 0.9F, OPEN_DROOP = -0.25F, WING_BEAT = 0.2F, WING_SPEED = 0.12F;
-	/** The wings' body (dark, see-through) and their red edge's light. */
+	/** The wings' plates (how solid) and their red edges' light. */
 	static final float WING_ALPHA = 0.7F, WING_EDGE = 0.55F;
 	/** Stepped out, a swing: ticks the scythe shows drawn and down by turns (a barrage keeps it so), and the whole swing. */
 	static final int SWING_DRAW = 4, SWING_TICKS = 10;
-	static final int EDGE = 0xFFE0142E, CORE = 0xFF2A0006;
+	/** Its crystal ({@link Crystal}): red edges, plates of deep red for the wings and near black for the hooded figure. */
+	static final int EDGE = 0xFFE0142E, CORE = 0xFF2A0006, BODY = 0xFF140D12;
 	/**
 	 * The HUD line shows when the Toll changes and when bodies come near after {@link #LINE_ALONE} ticks without any: how long it
 	 * holds (ticks), how fast it fades (per tick), and the alpha under which the font draws nothing.
@@ -192,18 +190,19 @@ public final class ReaperClient {
 			// the scythe: drawn back and brought down as it strikes, a blur of both in its barrage; at rest guarding
 			int scythe = !stepped || guard || !acting || since >= SWING_TICKS ? McaReaper.REST
 				: since < SWING_DRAW ? ((long)now / SWING_DRAW % 2L == 0L ? McaReaper.DRAWN : McaReaper.DOWN) : McaReaper.DOWN;
-			McaReaper.submit(collector, pose, age, scythe, Reaper.SCYTHE, ARGB.colorFromFloat(LOOM_ALPHA, 1.0F, 1.0F, 1.0F), ORDER);
+			McaReaper.submit(collector, pose, age, scythe, Reaper.SCYTHE, ARGB.colorFromFloat(LOOM_ALPHA, 1.0F, 1.0F, 1.0F), ORDER,
+				Crystal.Cut.of(keeper), BODY, EDGE);
 		}
 		if (stage >= Reaper.WINGS_STAGE) {
 			// open while it strikes; at the Shroud, folded otherwise; closed round you while it guards (spirit-stands r8)
 			float struck = acting ? Mth.clamp(1.0F - (since - OPEN_TICKS * 0.5F) / (OPEN_TICKS * 0.5F), 0.0F, 1.0F) : 0.0F;
 			float open = guard ? 0.0F : stage >= Reaper.SHROUD_STAGE ? struck : 0.6F + 0.4F * struck;
-			drawWings(collector, pose, age, open);
+			drawWings(collector, pose, age, open, Crystal.Cut.of(keeper));
 		}
 		pose.popPose();
 	}
 
-	private static void drawWings(SubmitNodeCollector collector, PoseStack pose, float age, float open) {
+	private static void drawWings(SubmitNodeCollector collector, PoseStack pose, float age, float open, Crystal.Cut cut) {
 		if (wings == null) {
 			wings = new WingModel(LayerDefinition.create(wingMesh(), 64, 64).bakeRoot());
 		}
@@ -212,11 +211,7 @@ public final class ReaperClient {
 		state.setData(OPEN, open);
 		pose.pushPose();
 		pose.scale(WING_SIZE, WING_SIZE, WING_SIZE);
-		collector.order(ORDER + 1).submitModel(wings, state, pose, RenderTypes.entityTranslucent(ManaClient.TEXTURE), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-			ARGB.color((int)(WING_ALPHA * 255.0F), ARGB.red(CORE), ARGB.green(CORE), ARGB.blue(CORE)), null, 0);
-		float rise = (age * ManaClient.RISE) % 1.0F;
-		collector.order(ORDER + 2).submitModel(wings, state, pose, RenderTypes.energySwirl(ManaClient.TEXTURE, 0.21F, -rise), FULL_BRIGHT,
-			OverlayTexture.NO_OVERLAY, ManaClient.tint(EDGE, WING_EDGE), null, 0);
+		Crystal.submit(collector, pose, wings, state, ORDER + 2, cut, CORE, EDGE, WING_ALPHA, WING_EDGE, null, null);
 		pose.popPose();
 	}
 
@@ -243,7 +238,7 @@ public final class ReaperClient {
 		pose.translate(0.0F, -(SIZE - 1.0F) * 1.5F, 0.0F);
 		pose.scale(SIZE, SIZE, SIZE);
 		McaReaper.submit(context.submitNodeCollector(), pose, (float)(now % 100000.0), harvest < HARVEST_DRAW ? McaReaper.DRAWN : McaReaper.DOWN, Reaper.weapon(state),
-			ARGB.colorFromFloat(HARVEST_ALPHA * formed, 1.0F, 1.0F, 1.0F), ORDER);
+			ARGB.colorFromFloat(HARVEST_ALPHA * formed, 1.0F, 1.0F, 1.0F), ORDER, Crystal.Cut.of(keeper), BODY, EDGE);
 		pose.popPose();
 	}
 
