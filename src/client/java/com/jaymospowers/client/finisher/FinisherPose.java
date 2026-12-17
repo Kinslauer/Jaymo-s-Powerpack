@@ -63,6 +63,9 @@ public final class FinisherPose {
 		return k(t, 0.0F, 0.0F, 0.0F, -0.25F, 0.0F, 0.05F, -0.25F, 0.0F, -0.05F, 0.0F, 0.0F, 0.35F, grip);
 	}
 
+	/** On a knee with the head bowed, arms hanging: one whose guard broke, waiting to be finished (the Within editor's stand). */
+	private static final Key KNELT = k(0, 0.42F, 14, 0, -0.15F, 0.0F, 0.12F, -0.15F, 0.0F, -0.12F, -1.15F, 1.35F, 0.6F, 0);
+
 	/** Every move's keys (ticks match {@link Finishers.Kind}'s length and beats). */
 	static final Map<Finishers.Kind, Key[]> KEYS = new EnumMap<>(Finishers.Kind.class);
 	/**
@@ -951,7 +954,11 @@ public final class FinisherPose {
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		Finishers.Finish finish = Finishers.of(entity);
 		if (finish == null) {
-			state.setData(KEY, null);
+			// (the Within editor's stands: one acting out an execution, one kneeling to be finished)
+			finish = com.jaymospowers.client.combat.WithinFigure.finish(entity);
+		}
+		if (finish == null) {
+			state.setData(KEY, com.jaymospowers.client.combat.WithinFigure.kneels(entity) ? new Pose(KNELT, 0.0F, true) : null);
 			return;
 		}
 		Finishers.Kind kind = finish.type();

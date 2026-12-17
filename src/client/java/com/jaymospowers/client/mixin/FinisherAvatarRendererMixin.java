@@ -24,6 +24,8 @@ abstract class FinisherAvatarRendererMixin {
 		method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
 		at = @At("TAIL"))
 	private void jaymospowers$finisherBend(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+		// (the Within editor's stands acting out an execution: turned and laid down first)
+		com.jaymospowers.client.combat.WithinFigure.rotate(state, poseStack);
 		FinisherPose.rotate(state, poseStack);
 	}
 }

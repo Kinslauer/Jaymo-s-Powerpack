@@ -60,8 +60,11 @@ public final class WithinEditor {
 		SWITCH = 8;
 	/** A blow's version ({@link #SIDES}): as its clip was made (the right foot leads), or mirrored (the left). */
 	public static final int RIGHT = 0, LEFT = 1;
-	/** {@link #EXECUTION}'s place: a broken guard's standing finisher, or the Killing Cleave's kill. */
-	public static final int BROKEN = 0, CLEAVE = 1;
+	/**
+	 * {@link #EXECUTION}: its place is the way the foe is ({@link ExecutionPicks#WHATS}, by place), its value what's asked
+	 * ({@link ExecutionPicks#USUAL}, {@link ExecutionPicks#ANY} or {@link ExecutionPicks#THESE}), its list the finishers
+	 * picked (by {@code Finishers.Kind} number).
+	 */
 	/** {@link #SHADOWBOX}'s place: from the String page. */
 	public static final int LOOP = 0;
 	/** The most numbers an {@link Edit}'s list carries. */
@@ -81,18 +84,29 @@ public final class WithinEditor {
 	 * the string's moves the move data knows, by pick. {@code foes}: who an opponent can be ({@link WithinFoes#roster}: the
 	 * grey figure first, "", then each kind seen fighting), and {@code armed}, beside each, whether it holds weapons.
 	 */
-	public record Open(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed, List<AbilityRow> abilities)
-		implements CustomPacketPayload {
+	public record Open(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed, List<AbilityRow> abilities,
+		List<ExecutionRow> executions) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosPowers.id("within_editor_open"));
 		public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Open::kind,
 			ByteBufCodecs.<ByteBuf, Integer, String, Map<Integer, String>>map(HashMap::new, ByteBufCodecs.VAR_INT, ByteBufCodecs.STRING_UTF8),
 			Open::footings, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Open::foes, ByteBufCodecs.BOOL.apply(ByteBufCodecs.list()), Open::armed,
-			AbilityRow.CODEC.apply(ByteBufCodecs.list()), Open::abilities, Open::new);
+			AbilityRow.CODEC.apply(ByteBufCodecs.list()), Open::abilities, ExecutionRow.CODEC.apply(ByteBufCodecs.list()), Open::executions, Open::new);
 
 		@Override
 		public Type<Open> type() {
 			return TYPE;
 		}
+	}
+
+	/**
+	 * One execution the Executions page offers for the string's weapon: the way the foe is ({@code what}, by place in
+	 * {@link ExecutionPicks#WHATS}), the finisher ({@code Finishers.Kind} number), the Kingdoms perk it still needs
+	 * ({@link ExecutionPicks.Option#lock}, "" for none), and whether it's what plays with nothing picked.
+	 */
+	public record ExecutionRow(int what, int kind, String lock, boolean usual) {
+		public static final StreamCodec<ByteBuf, ExecutionRow> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ExecutionRow::what,
+			ByteBufCodecs.VAR_INT, ExecutionRow::kind, ByteBufCodecs.STRING_UTF8, ExecutionRow::lock, ByteBufCodecs.BOOL, ExecutionRow::usual,
+			ExecutionRow::new);
 	}
 
 	/**
@@ -153,7 +167,21 @@ public final class WithinEditor {
 		for (String who : foes) {
 			armed.add(WithinFoes.armed(who));
 		}
-		ServerPlayNetworking.send(player, new Open(kind, footings, foes, armed, abilities(player, kind)));
+		ServerPlayNetworking.send(player, new Open(kind, footings, foes, armed, abilities(player, kind), executions(player, kind)));
+	}
+
+	/** Every execution the Executions page offers for the string kept as {@code kind}, by way, with locks and the usual marked. */
+	static List<ExecutionRow> executions(ServerPlayer player, String kind) {
+		ItemStack sample = executionSample(player, kind);
+		List<ExecutionRow> out = new ArrayList<>();
+		for (int i = 0; i < ExecutionPicks.WHATS.size(); i++) {
+			String what = ExecutionPicks.WHATS.get(i);
+			List<Finishers.Kind> usual = ExecutionPicks.usual(player, what, sample);
+			for (ExecutionPicks.Option option : ExecutionPicks.options(player, what, sample)) {
+				out.add(new ExecutionRow(i, option.kind().ordinal(), option.lock(), usual.contains(option.kind())));
+			}
+		}
+		return out;
 	}
 
 	/** The abilities and whole strings' moves {@code player} has to put in the string kept as {@code kind} (s4: locked ones too). */
@@ -228,12 +256,14 @@ public final class WithinEditor {
 			}
 			case EXECUTION -> {
 				// (a bare-handed string's executions are bare hands', whichever style is open, learnt or not)
-				if (!edit.kind().isEmpty() && !mayView(player, edit.kind())) {
+				if (!edit.kind().isEmpty() && !mayView(player, edit.kind()) || edit.place() < 0 || edit.place() >= ExecutionPicks.WHATS.size()) {
 					return;
 				}
-				Finishers.Kind[] all = Finishers.Kind.values();
-				Finishers.Kind kind = edit.value() >= 0 && edit.value() < all.length ? all[edit.value()] : null;
-				ExecutionPicks.set(player, edit.place() == CLEAVE ? ExecutionPicks.CLEAVE : ExecutionPicks.BROKEN, executionSample(player, edit.kind()), kind);
+				List<Finishers.Kind> kinds = new ArrayList<>();
+				for (int number : edit.list()) {
+					kinds.add(Finishers.Kind.of(number));
+				}
+				ExecutionPicks.set(player, ExecutionPicks.WHATS.get(edit.place()), executionSample(player, edit.kind()), edit.value(), kinds);
 			}
 			case SHADOWBOX -> {
 				if (mayEdit(player, edit.kind())) {

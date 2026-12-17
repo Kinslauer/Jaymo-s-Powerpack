@@ -1404,8 +1404,16 @@ public final class Finishers {
 				// (no question put: with Quiet Word, the choke hold to question them in is Shift + right click's)
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
+					// (the one picked for this weapon in the Within's editor; asleep, only one with a kill over the bed)
+					Kind picked = ExecutionPicks.choose(player, ExecutionPicks.BEHIND, player.getMainHandItem(), level.getRandom());
+					if (picked == Kind.S_BOLT && !loaded(player, player.getMainHandItem(), Kind.CROSSBOW)) {
+						picked = null;
+					}
+					if (picked != null && kind.sleeper()) {
+						picked = picked.asleep().sleeper() ? picked.asleep() : null;
+					}
 					// (one on their feet: the weapon's own, with Tools of the Trade)
-					Kind own = kind.sleeper() ? null : StealthMoves.move(player, level.getRandom());
+					Kind own = picked != null || kind.sleeper() ? picked : StealthMoves.move(player, level.getRandom());
 					begin(level, player, hold.body, own != null ? own : kind);
 				}
 				continue;
@@ -1469,14 +1477,16 @@ public final class Finishers {
 			begin(level, player, body, PowerFinishers.kind(player));
 			return;
 		}
-		if (stack.isEmpty() && com.jaymospowers.core.wounds.UndeadFortitude.zombie(body)) {
+		// (the one picked for this weapon in the Within's editor: its own goes as it always has, ammunition and all)
+		Kind picked = ExecutionPicks.choose(player, ExecutionPicks.DOWNED, stack, level.getRandom());
+		if (picked == null && stack.isEmpty() && com.jaymospowers.core.wounds.UndeadFortitude.zombie(body)) {
 			// a zombie, bare-handed: the stamp, the head on the ground, or the neck snap, at random
 			int pick = level.getRandom().nextInt(3);
 			begin(level, player, body, pick == 0 ? Kind.STOMP : pick == 1 ? Kind.HEAD_SMASH : Kind.FIST);
 			return;
 		}
 		// (0.15.146) without Executioner, everyone's basic move; (0.15.114) with it, a bow with nothing to shoot slams
-		Kind kind = move(player, stack);
+		Kind kind = picked == null || picked == kind(stack) ? move(player, stack) : picked;
 		if (kind != null && small(body) && sliced(kind)) {
 			// (2026-11-23) a small body isn't stabbed through: one quick slice
 			kind = Kind.SLICE;
@@ -1581,7 +1591,7 @@ public final class Finishers {
 
 	/**
 	 * Which standing finisher {@code player}'s hand makes: the one they picked for this kind of weapon in the Within
-	 * ({@link ExecutionPicks}), else one at random from its pool ({@link #standingPool}). Null if nothing in hand finishes
+	 * ({@link ExecutionPicks}, one of a mix), else one at random from its pool ({@link #standingPool}). Null if nothing in hand finishes
 	 * anyone (a torch, a loaf).
 	 */
 	static @Nullable Kind standingKind(ServerLevel level, Player player) {
@@ -1590,7 +1600,7 @@ public final class Finishers {
 		if (pool.isEmpty()) {
 			return null;
 		}
-		Kind picked = ExecutionPicks.picked(player, ExecutionPicks.BROKEN, stack);
+		Kind picked = ExecutionPicks.choose(player, ExecutionPicks.BROKEN, stack, level.getRandom());
 		return picked != null && pool.contains(picked) ? picked : pool.get(level.getRandom().nextInt(pool.size()));
 	}
 
@@ -1730,6 +1740,17 @@ public final class Finishers {
 			// (spring blades out of the arm kill as a blade does)
 			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.S_BLADE : questionPerk(player, SILENT_SNAP) ? Kind.S_SNAP : null;
 		}
+		return stealthBase(stack);
+	}
+
+	/**
+	 * The plain stealth kill a hand holding {@code stack} makes: {@link Kind#S_SNAP} bare (it needs Silent Snap), a blade's
+	 * {@link Kind#S_BLADE}, anything else that finishes anyone {@link Kind#S_BLUNT}; null with a torch or a loaf. Either side.
+	 */
+	public static @Nullable Kind stealthBase(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return Kind.S_SNAP;
+		}
 		Kind kind = kind(stack);
 		if (kind == Kind.FIST && !stack.isDamageableItem()) {
 			return null;
@@ -1747,8 +1768,21 @@ public final class Finishers {
 	 */
 	public static Kind dropKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
+		// (the one picked for this weapon in the Within's editor)
+		Kind picked = ExecutionPicks.choose(player, ExecutionPicks.DROP, stack, player.getRandom());
+		if (picked != null) {
+			return picked;
+		}
 		if (stack.isEmpty()) {
 			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.D_BLADE : Kind.D_FIST;
+		}
+		return dropBase(stack);
+	}
+
+	/** The drop attack a hand holding {@code stack} makes (bare: {@link Kind#D_FIST}), as {@link #dropKind} reads it. Either side. */
+	public static Kind dropBase(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return Kind.D_FIST;
 		}
 		return switch (kind(stack)) {
 			case SWORD, GREATSWORD, DAGGER -> Kind.D_BLADE;
@@ -1785,7 +1819,7 @@ public final class Finishers {
 		ItemStack stack = player.getMainHandItem();
 		Kind own = cleaveKind(stack, stack.isEmpty() && com.jaymospowers.implant.SpringBlades.out(player));
 		// (the Within) the kill picked for this kind of weapon in its editor, where there's a choice (ExecutionPicks)
-		Kind picked = ExecutionPicks.picked(player, ExecutionPicks.CLEAVE, stack);
+		Kind picked = ExecutionPicks.choose(player, ExecutionPicks.CLEAVE, stack, player.getRandom());
 		return picked != null && ExecutionPicks.cleaveOptions(own).contains(picked) ? picked : own;
 	}
 

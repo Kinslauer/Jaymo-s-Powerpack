@@ -53,8 +53,9 @@ import org.jspecify.annotations.Nullable;
  * the move under the mouse in the list dropped into the blow picked (Andy's picks, 2026-12-15). Names, footing changes
  * and links are in the boxes' hover boxes (T pins them), the help behind a "?".</li>
  * <li><b>Stance</b>: your one stance ability ({@link StanceAbility}).</li>
- * <li><b>Executions</b>: for this weapon's kind, the finisher when a guard breaks and the Killing Cleave's kill
- * ({@link ExecutionPicks}), where there's more than one to choose from.</li>
+ * <li><b>Executions</b>: for this weapon's kind, a pick for each way a foe can be found (guard broken, downed, from
+ * behind, from above, the Killing Cleave: {@link ExecutionPicks}), one, a mix or Random, each acted out by two stands
+ * (Andy's picks, 2026-12-17, where the Footings page was).</li>
  * </ul>
  * Arrows beside the title step to the next string on the rack (bare hands and each weapon), the server opening it afresh
  * ({@link WithinEditor#SWITCH}; Andy's picks, 2026-12-15), and the wraps open even with no bare-handed way of fighting
@@ -78,6 +79,12 @@ public final class WithinEditorScreen extends Screen {
 	static final int BREATH = 20, NO_CLIP = 10;
 	/** The figures' ids among {@link WithinFigures}: the middle, a blow's ({@code + place}). */
 	static final int MIDDLE = 0, SLOT_FIGURES = 1;
+	/** The Executions page's stands: the middle pair (the one finishing, then the one finished), and each choice's pair from here on. */
+	static final int EXEC_MIDDLE = 40, EXEC_CELLS = 50;
+	/** The Executions page: the ways' column, the middle box's height, a choice's box and the figures' sizes (pixels a block). */
+	static final int WAY_W = 104, WAY_H = 18, SHOW_H = 100, CELL_H = 62, SHOW_SIZE = 28, CELL_SIZE = 14;
+	/** The middle stands' breath between one execution and the next (ticks). */
+	static final int SHOW_BREATH = 12;
 
 	enum Page { STRING, STANCE, EXECUTIONS }
 
@@ -106,7 +113,7 @@ public final class WithinEditorScreen extends Screen {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(WithinEditor.Open.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new WithinEditorScreen(payload.kind(), payload.footings(), payload.foes(), payload.armed(),
-				payload.abilities())));
+				payload.abilities(), payload.executions())));
 	}
 
 	private static Page page = Page.STRING;
@@ -117,6 +124,13 @@ public final class WithinEditorScreen extends Screen {
 	private final List<Boolean> armed;
 	/** The abilities and whole strings' moves the string can take, as the server sent them (locked ones too). */
 	private final List<WithinEditor.AbilityRow> abilities;
+	/** Every execution the Executions page offers for this weapon, by way, as the server sent them (locked ones too). */
+	private final List<WithinEditor.ExecutionRow> executions;
+	/** The way the foe is that the Executions page shows ({@link ExecutionPicks#WHATS}, by place). */
+	private static int way = 1;
+	/** The executions the middle stands act out on the Executions page, the one they're on (-1: a breath), and ticks till the next. */
+	private List<Finishers.Kind> showing = List.of();
+	private int showAt = -1, showIn = 1;
 	private final List<Hit> hits = new ArrayList<>();
 	/** The blow picked on the compass (0 to 3). */
 	private int slot;
@@ -131,13 +145,15 @@ public final class WithinEditorScreen extends Screen {
 	/** Whether this string is only to look at this frame: a boxing style not learnt yet. */
 	private boolean locked;
 
-	WithinEditorScreen(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed, List<WithinEditor.AbilityRow> abilities) {
+	WithinEditorScreen(String kind, Map<Integer, String> footings, List<String> foes, List<Boolean> armed, List<WithinEditor.AbilityRow> abilities,
+		List<WithinEditor.ExecutionRow> executions) {
 		super(Component.translatable("screen.jaymospowers.within.editor"));
 		this.kind = kind;
 		this.footings = Map.copyOf(footings);
 		this.foes = List.copyOf(foes);
 		this.abilities = List.copyOf(abilities);
 		this.armed = List.copyOf(armed);
+		this.executions = List.copyOf(executions);
 	}
 
 	@Override
@@ -164,6 +180,9 @@ public final class WithinEditorScreen extends Screen {
 			this.figures.tick();
 			if (--this.playIn <= 0) {
 				nextBlow(this.figures);
+			}
+			if (page == Page.EXECUTIONS && !this.figures.get(EXEC_MIDDLE).executing() && --this.showIn <= 0) {
+				nextExecution(this.figures);
 			}
 		}
 	}
@@ -551,7 +570,7 @@ public final class WithinEditorScreen extends Screen {
 		switch (page) {
 			case STRING -> string(graphics, player, bx, by, bh, mouseX, mouseY);
 			case STANCE -> stance(graphics, player, bx, by, W - 2 * PAD, mouseX, mouseY);
-			case EXECUTIONS -> executions(graphics, player, bx, by, W - 2 * PAD, mouseX, mouseY);
+			case EXECUTIONS -> executions(graphics, player, bx, by, W - 2 * PAD, bh, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
@@ -814,57 +833,217 @@ public final class WithinEditorScreen extends Screen {
 
 	// ---- the Executions page -----------------------------------------------------------------------------------------------
 
-	private void executions(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
+	/**
+	 * The Executions page (Andy's picks, 2026-12-17): for this weapon's kind, a pick for each way the foe can be when you
+	 * finish them (the column on the left), the middle stands acting out what that way plays, and a box for each execution
+	 * that can go there, its stands held at the killing blow until the mouse is on it. Left click one to use only it, right
+	 * click to put it in a mix or take it out; Random plays any of them. One that needs a perk is greyed, its hover box
+	 * naming the perk.
+	 */
+	private void executions(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int h, int mouseX, int mouseY) {
 		ItemStack sample = WithinEditor.executionSample(player, this.kind);
 		Component with = sample.isEmpty() ? Component.translatable("screen.jaymospowers.within.bare_hands") : sample.getHoverName();
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.within.executions_with", with), x + 2, y, w - 4, PowerScreen.COLOR_GOLD);
-		y += 14;
-		y = executionRow(graphics, player, sample, WithinEditor.BROKEN, ExecutionPicks.BROKEN, x, y, w, mouseX, mouseY, true);
-		y = executionRow(graphics, player, sample, WithinEditor.CLEAVE, ExecutionPicks.CLEAVE, x, y + 6, w, mouseX, mouseY, false);
-		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.within.hint.executions"), x + 2, y + 6, w - 4, 3, UiStyle.LINE,
-			PowerScreen.COLOR_DIM, false);
+		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.within.executions_with", with), x + 2, y + 2, w - 22, PowerScreen.COLOR_GOLD);
+		help(graphics, Component.translatable("screen.jaymospowers.within.hint.executions"), x + w - 14, y, mouseX, mouseY);
+		y += 16;
+		way = Mth.clamp(way, 0, ExecutionPicks.WHATS.size() - 1);
+		// the ways, down the left; under them, what the one shown is set to
+		for (int i = 0; i < ExecutionPicks.WHATS.size(); i++) {
+			int wy = y + i * (WAY_H + 3), at = i;
+			boolean over = UiStyle.over(mouseX, mouseY, x, wy, WAY_W, WAY_H);
+			boolean any = !rows(i).isEmpty();
+			UiStyle.button(graphics, this.font, x, wy, WAY_W, WAY_H, Component.translatable("screen.jaymospowers.within.way." + wayName(i)),
+				i == way ? UiStyle.GOOD : UiStyle.ACCENT, over, any);
+			this.hits.add(new Hit(x, wy, WAY_W, WAY_H, () -> way = at, null));
+			if (over) {
+				UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.way." + wayName(i) + ".tip"), mouseX, mouseY);
+			}
+		}
+		String what = ExecutionPicks.WHATS.get(way);
+		List<WithinEditor.ExecutionRow> rows = rows(way);
+		int sy = y + ExecutionPicks.WHATS.size() * (WAY_H + 3) + 4;
+		UiStyle.wrapped(graphics, this.font, setting(player, what, sample, rows), x + 2, sy, WAY_W - 2, 6, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+		int rx = x + WAY_W + PAD, rw = w - WAY_W - PAD;
+		if (rows.isEmpty()) {
+			UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.within.execution_none"), rx + 4, y + 4, rw - 8, 4, UiStyle.LINE,
+				PowerScreen.COLOR_DIM, false);
+			return;
+		}
+		// the middle stands act out what plays this way just now
+		showExecutions(shown(player, what, sample, rows));
+		UiStyle.recess(graphics, rx, y, rw, SHOW_H);
+		WithinFigures figures = figures(player);
+		WithinFigures.drawPair(graphics, figures.get(EXEC_MIDDLE), figures.get(EXEC_MIDDLE + 1), victim(way), sample, rx, y, rw, SHOW_H, SHOW_SIZE);
+		Finishers.Kind now = this.showAt >= 0 && this.showAt < this.showing.size() ? this.showing.get(this.showAt) : null;
+		if (now != null) {
+			UiStyle.line(graphics, this.font, executionName(now), rx + 4, y + SHOW_H - 11, rw - 8, PowerScreen.COLOR_TEXT);
+		}
+		// a box for each execution that can go here, and Random
+		List<Finishers.Kind> picked = ExecutionPicks.picked(player, what, sample);
+		boolean random = ExecutionPicks.random(player, what, sample) || picked.isEmpty() && rows.stream().noneMatch(WithinEditor.ExecutionRow::usual);
+		int cw = (rw - 8) / 3, cy = y + SHOW_H + 4;
+		for (int i = 0; i <= rows.size(); i++) {
+			int cx = rx + i % 3 * (cw + 4), ry = cy + i / 3 * (CELL_H + 4);
+			if (i == rows.size()) {
+				randomBox(graphics, player, what, sample, random, cx, ry, cw, mouseX, mouseY);
+			} else {
+				executionBox(graphics, player, what, sample, rows.get(i), i, picked, random, cx, ry, cw, mouseX, mouseY);
+			}
+		}
 	}
 
-	/** One execution's choices as a row of buttons (with "at random" for a broken guard's); returns the y below it. */
-	private int executionRow(GuiGraphicsExtractor graphics, LocalPlayer player, ItemStack sample, int place, String what, int x, int y, int w, int mouseX,
-		int mouseY, boolean random) {
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.within.execution_" + (place == WithinEditor.CLEAVE ? "cleave" : "broken")),
-			x + 2, y, w - 4, PowerScreen.COLOR_TEXT);
-		y += 11;
-		List<Finishers.Kind> options = ExecutionPicks.options(what, sample);
-		Finishers.Kind picked = ExecutionPicks.picked(player, what, sample);
-		if (options.size() < 2) {
-			Component only = options.isEmpty() ? Component.translatable("screen.jaymospowers.within.execution_none")
-				: Component.translatable("screen.jaymospowers.within.execution_only", executionName(options.get(0)));
-			UiStyle.line(graphics, this.font, only, x + 6, y + 2, w - 8, PowerScreen.COLOR_DIM);
-			return y + 14;
+	/** One execution's box: its two stands, held at the killing blow or acting it out under the mouse, its name, and whether it's picked. */
+	private void executionBox(GuiGraphicsExtractor graphics, LocalPlayer player, String what, ItemStack sample, WithinEditor.ExecutionRow row, int index,
+		List<Finishers.Kind> picked, boolean random, int x, int y, int w, int mouseX, int mouseY) {
+		Finishers.Kind kind = Finishers.Kind.of(row.kind());
+		boolean open = row.lock().isEmpty();
+		boolean in = picked.contains(kind), usual = picked.isEmpty() && !random && row.usual();
+		boolean over = UiStyle.over(mouseX, mouseY, x, y, w, CELL_H);
+		graphics.fill(x, y, x + w, y + CELL_H, in ? UiStyle.ROW_PICKED : over && open ? UiStyle.ROW_HOVER : UiStyle.ROW);
+		WithinFigures figures = figures(player);
+		WithinFigures.Figure executor = figures.get(EXEC_CELLS + index * 2);
+		executor.execute(kind, over ? WithinFigures.Mode.LOOP : WithinFigures.Mode.STILL);
+		WithinFigures.drawPair(graphics, executor, figures.get(EXEC_CELLS + index * 2 + 1), victim(way), sample, x, y, w, CELL_H - 11, CELL_SIZE);
+		if (in) {
+			lit(graphics, x, y, w, CELL_H);
 		}
-		List<Finishers.@Nullable Kind> choices = new ArrayList<>(options);
+		int ink = !open ? LOCKED_INK : in ? UiStyle.GOOD : usual ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT;
+		UiStyle.line(graphics, this.font, executionName(kind), x + 3, y + CELL_H - 10, w - 6, ink);
+		if (!over) {
+			return;
+		}
+		if (!open) {
+			UiStyle.hoverLocked(graphics, this.font, executionName(kind), null, Component.translatable("screen.jaymospowers.within.execution_lock",
+				Component.translatable("skill.jaymoskingdoms.perk." + row.lock())), mouseX, mouseY);
+			return;
+		}
+		UiStyle.hover(graphics, this.font, executionName(kind), Component.translatable(in ? "screen.jaymospowers.within.execution_in"
+			: usual ? "screen.jaymospowers.within.execution_usual" : "screen.jaymospowers.within.execution_out"), mouseX, mouseY);
+		this.hits.add(new Hit(x, y, w, CELL_H, () -> setExecutions(player, what, sample, ExecutionPicks.THESE, List.of(kind)), () -> {
+			// (right click: into the mix, or out of it; the last one out is back to the usual)
+			List<Finishers.Kind> mix = new ArrayList<>(picked);
+			if (!mix.remove(kind)) {
+				mix.add(kind);
+			}
+			setExecutions(player, what, sample, mix.isEmpty() ? ExecutionPicks.USUAL : ExecutionPicks.THESE, mix);
+		}));
+	}
+
+	/** Random's box: any of this way's executions, one each time. */
+	private void randomBox(GuiGraphicsExtractor graphics, LocalPlayer player, String what, ItemStack sample, boolean random, int x, int y, int w, int mouseX,
+		int mouseY) {
+		boolean over = UiStyle.over(mouseX, mouseY, x, y, w, CELL_H);
+		graphics.fill(x, y, x + w, y + CELL_H, random ? UiStyle.ROW_PICKED : over ? UiStyle.ROW_HOVER : UiStyle.ROW);
 		if (random) {
-			choices.add(null);
+			lit(graphics, x, y, w, CELL_H);
 		}
-		int bw = (w - (choices.size() - 1) * 4) / choices.size();
-		for (int i = 0; i < choices.size(); i++) {
-			Finishers.Kind kind = choices.get(i);
-			boolean in = kind == null ? picked == null || !options.contains(picked) : kind == picked
-				|| !random && picked == null && kind == options.get(0);
-			int bx = x + i * (bw + 4);
-			boolean over = UiStyle.over(mouseX, mouseY, bx, y, bw, 16);
-			Component label = kind == null ? Component.translatable("screen.jaymospowers.within.execution_random") : executionName(kind);
-			UiStyle.button(graphics, this.font, bx, y, bw, 16, label, in ? UiStyle.GOOD : UiStyle.ACCENT, over, true);
-			this.hits.add(new Hit(bx, y, bw, 16, () -> {
-				send(WithinEditor.EXECUTION, this.kind, place, kind == null ? -1 : kind.ordinal(), List.of());
-				Map<String, String> all = new HashMap<>(player.getAttachedOrElse(ExecutionPicks.PICKS, Map.of()));
-				String key = what + ExecutionPicks.key(sample);
-				if (kind == null) {
-					all.remove(key);
-				} else {
-					all.put(key, kind.name());
-				}
-				player.setAttached(ExecutionPicks.PICKS, Map.copyOf(all));
-			}, null));
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.within.execution_random"), x + 4, y + CELL_H / 2 - 4, w - 8, 2,
+			UiStyle.LINE, random ? UiStyle.GOOD : PowerScreen.COLOR_TEXT, false);
+		this.hits.add(new Hit(x, y, w, CELL_H, () -> setExecutions(player, what, sample, ExecutionPicks.ANY, List.of()), null));
+		if (over) {
+			UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.execution_random.tip"), mouseX, mouseY);
 		}
-		return y + 20;
+	}
+
+	/** This way's executions, as the server sent them. */
+	private List<WithinEditor.ExecutionRow> rows(int at) {
+		List<WithinEditor.ExecutionRow> out = new ArrayList<>();
+		for (WithinEditor.ExecutionRow row : this.executions) {
+			if (row.what() == at) {
+				out.add(row);
+			}
+		}
+		return out;
+	}
+
+	/** What plays this way now: the picks, any of them at random, or the usual (any at random where there's no usual). */
+	private static List<Finishers.Kind> shown(LocalPlayer player, String what, ItemStack sample, List<WithinEditor.ExecutionRow> rows) {
+		List<Finishers.Kind> picked = ExecutionPicks.picked(player, what, sample);
+		if (!picked.isEmpty()) {
+			return picked;
+		}
+		List<Finishers.Kind> usual = new ArrayList<>(), open = new ArrayList<>();
+		for (WithinEditor.ExecutionRow row : rows) {
+			if (row.lock().isEmpty()) {
+				open.add(Finishers.Kind.of(row.kind()));
+			}
+			if (row.usual()) {
+				usual.add(Finishers.Kind.of(row.kind()));
+			}
+		}
+		return ExecutionPicks.random(player, what, sample) || usual.isEmpty() ? open : usual;
+	}
+
+	/** The line under the ways: what the way shown is set to. */
+	private Component setting(LocalPlayer player, String what, ItemStack sample, List<WithinEditor.ExecutionRow> rows) {
+		if (rows.isEmpty()) {
+			return Component.empty();
+		}
+		List<Finishers.Kind> picked = ExecutionPicks.picked(player, what, sample);
+		if (ExecutionPicks.random(player, what, sample) || picked.isEmpty() && rows.stream().noneMatch(WithinEditor.ExecutionRow::usual)) {
+			return Component.translatable("screen.jaymospowers.within.execution_set.random");
+		}
+		if (picked.size() > 1) {
+			return Component.translatable("screen.jaymospowers.within.execution_set.mix", picked.size());
+		}
+		if (picked.size() == 1) {
+			return Component.translatable("screen.jaymospowers.within.execution_set.one", executionName(picked.get(0)));
+		}
+		return Component.translatable("screen.jaymospowers.within.execution_set.usual");
+	}
+
+	/** The middle stands' executions, as they are this frame: a change starts them again from the first. */
+	private void showExecutions(List<Finishers.Kind> kinds) {
+		if (!kinds.equals(this.showing)) {
+			this.showing = List.copyOf(kinds);
+			this.showAt = -1;
+			this.showIn = 1;
+			if (this.figures != null) {
+				this.figures.get(EXEC_MIDDLE).execute(null, WithinFigures.Mode.STILL);
+			}
+		}
+	}
+
+	/** The middle stands go on to the next execution, or take a breath after the last. */
+	private void nextExecution(WithinFigures figures) {
+		if (this.showing.isEmpty() || ++this.showAt >= this.showing.size()) {
+			this.showAt = -1;
+			this.showIn = SHOW_BREATH;
+			figures.get(EXEC_MIDDLE).execute(null, WithinFigures.Mode.STILL);
+			return;
+		}
+		figures.get(EXEC_MIDDLE).execute(this.showing.get(this.showAt), WithinFigures.Mode.ONCE);
+		this.showIn = SHOW_BREATH;
+	}
+
+	/** Asks the server for {@code ask} for this way; shown at once, the server's word follows. */
+	private void setExecutions(LocalPlayer player, String what, ItemStack sample, int ask, List<Finishers.Kind> kinds) {
+		send(WithinEditor.EXECUTION, this.kind, ExecutionPicks.WHATS.indexOf(what), ask, kinds.stream().map(Finishers.Kind::ordinal).toList());
+		Map<String, String> all = new HashMap<>(player.getAttachedOrElse(ExecutionPicks.PICKS, Map.of()));
+		String key = what + ExecutionPicks.key(sample);
+		if (ask == ExecutionPicks.ANY) {
+			all.put(key, ExecutionPicks.RANDOM);
+		} else if (ask == ExecutionPicks.THESE && !kinds.isEmpty()) {
+			all.put(key, String.join(",", kinds.stream().map(Finishers.Kind::name).toList()));
+		} else {
+			all.remove(key);
+		}
+		player.setAttached(ExecutionPicks.PICKS, Map.copyOf(all));
+	}
+
+	/** How the one being finished is shown, by way. */
+	private static WithinFigures.Victim victim(int at) {
+		return switch (at) {
+			case 0 -> WithinFigures.Victim.KNEELING;
+			case 2 -> WithinFigures.Victim.AWAY;
+			case 3 -> WithinFigures.Victim.FACE_DOWN;
+			default -> WithinFigures.Victim.ON_BACK;
+		};
+	}
+
+	private static String wayName(int at) {
+		String what = ExecutionPicks.WHATS.get(at);
+		return what.substring(0, what.length() - 1);
 	}
 
 	private static Component executionName(Finishers.Kind kind) {
