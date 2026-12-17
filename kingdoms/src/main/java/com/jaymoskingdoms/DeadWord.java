@@ -148,16 +148,21 @@ public final class DeadWord {
 			if (law == null || law.id() != f.id()) {
 				continue;
 			}
-			LivingEntity spotter = spotter(level, body);
+			// (Andy's c2) one down in a speakeasy: its own people see to it quietly, and only an honest townsman cries it
+			boolean inDen = Underworld.denAt(level, body.position()) != null;
+			LivingEntity spotter = spotter(level, body, inDen);
 			if (spotter != null) {
 				Front front = new Front(f.id(), body.getUUID(), body.blockPosition(), now + STANDS);
 				FRONTS.add(front);
 				raise(level, spotter, front, now, "found");
+				if (inDen) {
+					DenWays.seen(level, f, spotter, now);
+				}
 			}
 		}
 	}
 
-	private static boolean cried(UUID body) {
+	static boolean cried(UUID body) {
 		for (Front f : FRONTS) {
 			if (f.body.equals(body)) {
 				return true;
@@ -166,12 +171,13 @@ public final class DeadWord {
 		return false;
 	}
 
-	/** The nearest of the townsfolk awake who sees {@code body}; null if nobody does. */
-	private static @Nullable LivingEntity spotter(ServerLevel level, Entity body) {
+	/** The nearest of the townsfolk awake who sees {@code body} ({@code honest}: no crook, nor a den's own); null if nobody does. */
+	private static @Nullable LivingEntity spotter(ServerLevel level, Entity body, boolean honest) {
 		LivingEntity best = null;
 		double bestD = SPOT * SPOT;
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(SPOT),
-			e -> e.isAlive() && !e.isSleeping() && !e.isBaby() && FireAlarm.townsfolk(e))) {
+			e -> e.isAlive() && !e.isSleeping() && !e.isBaby() && FireAlarm.townsfolk(e)
+				&& (!honest || !Crooks.isCrook(e) && !(e instanceof net.minecraft.world.entity.npc.villager.Villager v && Underworld.hand(v) != null)))) {
 			double d = e.distanceToSqr(body);
 			if (d < bestD && sees(level, e, body)) {
 				best = e;

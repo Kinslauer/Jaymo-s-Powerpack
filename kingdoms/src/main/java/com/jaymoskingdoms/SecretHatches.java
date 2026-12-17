@@ -19,6 +19,8 @@ public final class SecretHatches {
 
 	/** (from {@code mixin.locks.TrapDoorBlockMixin}, as a trapdoor's open or shut sound plays, and {@link Speakeasy#shutHatch}) */
 	public static void moved(ServerLevel level, BlockPos pos, boolean open) {
+		// (a den's rug comes off its hatch as it opens, and goes back once it's shut: DenWays)
+		DenWays.hatchMoved(level, pos, open);
 		BlockState state = level.getBlockState(pos);
 		if (state.getBlock() instanceof TrapDoorBlock && secret(level, pos)) {
 			PowersCompat.curtain(level, pos, state, open);
@@ -37,7 +39,7 @@ public final class SecretHatches {
 			return false;
 		}
 		for (Underworld.Den den : level.getAttachedOrElse(Underworld.DENS, Map.of()).values()) {
-			if (den.built() && den.hatch().equals(pos)) {
+			if (den.built() && (den.door().equals(pos) && !den.stairs() || den.way().isPresent() && den.stairs() && DenWays.part(den.way().get(), pos))) {
 				return true;
 			}
 		}

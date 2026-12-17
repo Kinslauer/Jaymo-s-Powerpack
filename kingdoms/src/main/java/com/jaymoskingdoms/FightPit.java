@@ -320,6 +320,14 @@ public final class FightPit {
 		return Factions.level(server).getAttachedOrElse(PITS, Map.of()).get(Integer.toString(realm));
 	}
 
+	/** {@code realm}'s pit forgotten (its den moved, {@link Underworld#move}): the new den digs its own. */
+	static void forget(MinecraftServer server, int realm) {
+		Map<String, Pit> all = new HashMap<>(Factions.level(server).getAttachedOrElse(PITS, Map.of()));
+		all.remove(Integer.toString(realm));
+		Factions.level(server).setAttached(PITS, Map.copyOf(all));
+		NO_ROOM.remove(realm);
+	}
+
 	private static void put(MinecraftServer server, int realm, Pit pit) {
 		Map<String, Pit> all = new HashMap<>(Factions.level(server).getAttachedOrElse(PITS, Map.of()));
 		all.put(Integer.toString(realm), pit);

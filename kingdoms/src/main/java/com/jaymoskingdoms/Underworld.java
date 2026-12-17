@@ -220,7 +220,7 @@ public final class Underworld {
 	 * 0 for none).
 	 */
 	record Den(int realm, boolean has, int makes, BlockPos hatch, boolean built, int heat, boolean known, long day, Optional<BlockPos> cell,
-		long shut, int supply, int seeds, long nextRun, long raidAt) {
+		long shut, int supply, int seeds, long nextRun, long raidAt, Optional<DenWays.Way> way) {
 		static final Codec<Den> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.fieldOf("realm").forGetter(Den::realm),
 			Codec.BOOL.fieldOf("has").forGetter(Den::has),
@@ -235,68 +235,89 @@ public final class Underworld {
 			Codec.INT.optionalFieldOf("supply", 0).forGetter(Den::supply),
 			Codec.INT.optionalFieldOf("seeds", 0).forGetter(Den::seeds),
 			Codec.LONG.optionalFieldOf("next_run", 0L).forGetter(Den::nextRun),
-			Codec.LONG.optionalFieldOf("raid_at", 0L).forGetter(Den::raidAt)
+			Codec.LONG.optionalFieldOf("raid_at", 0L).forGetter(Den::raidAt),
+			DenWays.Way.CODEC.optionalFieldOf("way").forGetter(Den::way)
 		).apply(i, Den::new));
 
 		static Den fresh(int realm, boolean has, int makes, BlockPos seat, long day) {
-			return new Den(realm, has, makes, seat, false, START_HEAT, false, day, Optional.empty(), 0L, 0, 0, 0L, 0L);
+			return new Den(realm, has, makes, seat, false, START_HEAT, false, day, Optional.empty(), 0L, 0, 0, 0L, 0L, Optional.empty());
 		}
 
 		Den withHeat(int heat) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, Math.clamp(heat, 0, MAX_HEAT), this.known, this.day, this.cell,
-				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt);
+				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt, this.way);
 		}
 
-		Den withHatch(BlockPos hatch) {
-			return new Den(this.realm, this.has, this.makes, hatch, true, this.heat, this.known, this.day, this.cell,
-				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt);
+		/** Dug at {@code base} (the room is measured from it), entered by {@code way}. */
+		Den withWay(BlockPos base, DenWays.Way way) {
+			return new Den(this.realm, this.has, this.makes, base, true, this.heat, this.known, this.day, this.cell,
+				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt, Optional.of(way));
+		}
+
+		/** Its way in, as it stands now (opened, or shut again). */
+		Den withWay(DenWays.Way way) {
+			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, this.cell,
+				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt, Optional.of(way));
+		}
+
+		/**
+		 * Where it's entered: the hatch over a ladder (a den dug before the hidden ways had only that, and {@link #hatch}
+		 * is it), or the top of a hidden stair. Everything below is measured from {@link #hatch}.
+		 */
+		BlockPos door() {
+			return this.way.map(DenWays.Way::top).orElse(this.hatch);
+		}
+
+		/** Its way down is a stair (else a ladder under the hatch). */
+		boolean stairs() {
+			return this.way.map(DenWays.Way::stairs).orElse(false);
 		}
 
 		Den withDay(long day, int heat, boolean known) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, Math.clamp(heat, 0, MAX_HEAT), known, day, this.cell,
-				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt);
+				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt, this.way);
 		}
 
 		Den withCell(BlockPos cell) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, Optional.of(cell),
-				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt);
+				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt, this.way);
 		}
 
 		Den opened(int makes) {
 			return new Den(this.realm, true, makes, this.hatch, false, this.heat, this.known, this.day, this.cell,
-				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt);
+				this.shut, this.supply, this.seeds, this.nextRun, this.raidAt, this.way);
 		}
 
 		/** Raided: shut till {@code until}, cooled to {@code heat}, no longer a known hotbed, nothing smuggled in waiting. */
 		Den raided(long until, int heat) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, Math.clamp(heat, 0, MAX_HEAT), false, this.day, this.cell,
-				until, 0, this.seeds, this.nextRun, 0L);
+				until, 0, this.seeds, this.nextRun, 0L, this.way);
 		}
 
 		Den withSupply(int supply) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, this.cell,
-				this.shut, Math.clamp(supply, 0, Smuggling.SUPPLY_MOST), this.seeds, this.nextRun, this.raidAt);
+				this.shut, Math.clamp(supply, 0, Smuggling.SUPPLY_MOST), this.seeds, this.nextRun, this.raidAt, this.way);
 		}
 
 		Den withSeeds(int seeds) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, this.cell,
-				this.shut, this.supply, seeds, this.nextRun, this.raidAt);
+				this.shut, this.supply, seeds, this.nextRun, this.raidAt, this.way);
 		}
 
 		Den withNextRun(long nextRun) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, this.cell,
-				this.shut, this.supply, this.seeds, nextRun, this.raidAt);
+				this.shut, this.supply, this.seeds, nextRun, this.raidAt, this.way);
 		}
 
 		Den withRaidAt(long raidAt) {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, this.cell,
-				this.shut, this.supply, this.seeds, this.nextRun, raidAt);
+				this.shut, this.supply, this.seeds, this.nextRun, raidAt, this.way);
 		}
 
 		/** Open again after a raid's shutting. */
 		Den reopened() {
 			return new Den(this.realm, this.has, this.makes, this.hatch, this.built, this.heat, this.known, this.day, this.cell,
-				0L, this.supply, this.seeds, this.nextRun, 0L);
+				0L, this.supply, this.seeds, this.nextRun, 0L, this.way);
 		}
 
 		/** Shut by the watch just now (after a raid). */
@@ -335,6 +356,8 @@ public final class Underworld {
 	private static final Map<UUID, Stranded> IN_SHAFT = new HashMap<>();
 	/** Anyone found frightened down in a den: how many checks running, of those how many it hadn't moved, and where it was. */
 	private static final Map<UUID, Scared> SCARED_BELOW = new HashMap<>();
+	/** The den's hands hiding behind the bar from a fright ({@link DenWays}). */
+	private static final java.util.Set<UUID> HIDING = new java.util.HashSet<>();
 
 	private record Scared(int checks, int still, Vec3 at) {
 	}
@@ -386,6 +409,7 @@ public final class Underworld {
 		Busts.register();
 		Smuggling.register();
 		DenRaids.register();
+		DenWays.register();
 		ServerTickEvents.END_SERVER_TICK.register(Underworld::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WHISPERED.clear();
@@ -399,6 +423,7 @@ public final class Underworld {
 			DICE_NEXT.clear();
 			NO_SITE.clear();
 			IN_SHAFT.clear();
+			HIDING.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(Commands.literal("underworld")
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -492,12 +517,16 @@ public final class Underworld {
 		}
 		put(server, d);
 		if (!d.built()) {
-			BlockPos hatch = Speakeasy.site(level, f);
-			if (hatch == null) {
+			// (a woodshed staked for it doesn't count here: the command wants it dug now)
+			DenWays.Plan plan = DenWays.inBuilding(level, f, null, level.getRandom());
+			if (plan == null) {
+				plan = DenWays.inTheOpen(level, f, level.getRandom());
+			}
+			if (plan == null) {
 				return "commands.jaymoskingdoms.underworld.nosite";
 			}
-			Speakeasy.build(level, hatch);
-			put(server, d.withHatch(hatch));
+			DenWays.dig(level, plan);
+			put(server, d.withWay(plan.base(), plan.way()));
 		}
 		return "commands.jaymoskingdoms.underworld.made";
 	}
@@ -545,16 +574,31 @@ public final class Underworld {
 			if (!d.built()) {
 				Long tried = NO_SITE.get(key);
 				if ((tried == null || tried < day) && level.isPositionEntityTicking(f.seat())) {
-					BlockPos hatch = Speakeasy.site(level, f);
-					if (hatch == null) {
+					DenWays.Site site = DenWays.site(level, f);
+					if (site.plan() == null) {
+						// (none, or a woodshed staked for it: DenWays.built digs it once that's up)
 						NO_SITE.put(key, day);
 					} else {
-						Speakeasy.build(level, hatch);
-						put(server, d.withHatch(hatch));
-						JaymosKingdoms.LOGGER.debug("a speakeasy dug under {} at {}", f.name(), hatch);
+						DenWays.dig(level, site.plan());
+						put(server, d.withWay(site.plan().base(), site.plan().way()));
+						JaymosKingdoms.LOGGER.debug("a speakeasy dug under {} at {}", f.name(), site.plan().base());
 					}
 				}
 				continue;
+			}
+			if (d.way().isEmpty() && level.isPositionEntityTicking(d.hatch()) && !d.shutAt(now) && !DenRaids.live(f.id()) && d.raidAt() == 0L) {
+				// (Andy's s5) a den dug before the hidden ways: moved once, when nobody's near to see it go
+				Long tried = NO_SITE.get(key);
+				if ((tried == null || tried < day) && !Raids.playerNear(level, d.hatch(), DenWays.MOVE_HIDE)) {
+					DenWays.Site site = DenWays.site(level, f);
+					if (site.plan() != null && !Raids.playerNear(level, site.plan().base(), DenWays.MOVE_HIDE)
+						&& !Raids.playerNear(level, site.plan().way().top(), DenWays.MOVE_HIDE)) {
+						move(level, f, d, site.plan());
+						d = den(server, f.id());
+					} else {
+						NO_SITE.put(key, day);
+					}
+				}
 			}
 			// the watch's raids, and the den's smugglers
 			DenRaids.check(level, f, d, now);
@@ -700,27 +744,63 @@ public final class Underworld {
 		return new AABB(hatch.getX(), hatch.getY() - Speakeasy.DEPTH + 1, hatch.getZ(), hatch.getX() + 1, hatch.getY() + 1, hatch.getZ() + 1);
 	}
 
+	/** {@code d}'s way down: its ladder's shaft, or its hidden stair ({@link DenWays#passage}). */
+	static AABB passage(Den d) {
+		DenWays.Way w = d.way().orElse(null);
+		return w != null && w.stairs() ? DenWays.passage(w) : shaft(d.hatch());
+	}
+
+	/** The built den {@code at} is down in (its room, its way down or its fight pit), or null. */
+	static @Nullable Den denAt(ServerLevel level, Vec3 at) {
+		MinecraftServer server = level.getServer();
+		if (level != Factions.level(server)) {
+			return null;
+		}
+		for (Den d : level.getAttachedOrElse(DENS, Map.of()).values()) {
+			if (!d.has() || !d.built() || Vec3.atCenterOf(d.hatch()).distanceToSqr(at) > WAY_OUT_NEAR * WAY_OUT_NEAR) {
+				continue;
+			}
+			Speakeasy.Pit pit = FightPit.pit(server, d.realm());
+			if (Speakeasy.room(d.hatch()).inflate(1.0).contains(at) || passage(d).inflate(0.5).contains(at) || pit != null && pit.room().inflate(1.0).contains(at)) {
+				return d;
+			}
+		}
+		return null;
+	}
+
 	/**
-	 * Every den nearby: its hatch facing its ladder and shut when nobody's by it, no work sites down there to draw the town's
-	 * folk in, nobody but its hands left in it or on its ladder, and its hands kept at home, one of each.
+	 * Every den nearby: its way in fitted and shut when nobody's by it, no work sites down there (or at its shut look) to
+	 * draw the town's folk in, nobody but its hands left in it or on its way down, its hands kept at home, one of each, and
+	 * hiding behind the bar when something down there frightens them; a body down there seen to quietly; nobody stood on
+	 * its way in; and anyone who sees into it while it's open goes to the watch ({@link DenWays}).
 	 */
 	private static void keepHome(ServerLevel level, long now) {
 		MinecraftServer server = level.getServer();
-		java.util.Set<UUID> stuck = new java.util.HashSet<>(), scared = new java.util.HashSet<>();
+		java.util.Set<UUID> stuck = new java.util.HashSet<>(), scared = new java.util.HashSet<>(), stood = new java.util.HashSet<>();
+		List<Vec3> ways = new ArrayList<>();
 		for (Faction f : Factions.all(server)) {
 			if (!f.type().isRealm() || f.fallen()) {
 				continue;
 			}
 			Den d = builtDen(server, f);
-			if (d == null || !level.isPositionEntityTicking(d.hatch()) || DenRaids.live(f.id())) {
+			if (d == null) {
+				continue;
+			}
+			ways.add(DenWays.middle(d));
+			if (!level.isPositionEntityTicking(d.hatch()) || DenRaids.live(f.id())) {
 				// (a den under a raid isn't kept: DenRaids sees to it)
 				continue;
 			}
-			BlockPos hatch = d.hatch();
-			AABB room = Speakeasy.room(hatch).inflate(1.0), shaft = shaft(hatch);
+			BlockPos hatch = d.hatch(), door = d.door();
+			AABB room = Speakeasy.room(hatch).inflate(1.0), shaft = passage(d);
 			Speakeasy.Pit pit = FightPit.pit(server, f.id());
 			AABB pitRoom = pit == null ? null : pit.room().inflate(1.0);
-			Speakeasy.fitHatch(level, hatch);
+			if (!d.stairs()) {
+				Speakeasy.fitHatch(level, door);
+			} else {
+				// (a barrel's a fisherman's work site: not the ones over the stair)
+				Speakeasy.clearWorkSites(level, new AABB(DenWays.middle(d), DenWays.middle(d)).inflate(2.0, 2.0, 2.0));
+			}
 			Speakeasy.clearWorkSites(level, room);
 			if (pitRoom != null) {
 				Speakeasy.clearWorkSites(level, pitRoom);
@@ -732,13 +812,22 @@ public final class Underworld {
 				}
 				boolean below = room.contains(p.position()) || shaft.intersects(p.getBoundingBox()) || pitRoom != null && pitRoom.contains(p.position());
 				playerBelow |= below;
-				playerNear |= below || p.distanceToSqr(Vec3.atCenterOf(hatch)) <= HATCH_CLEAR * HATCH_CLEAR;
+				playerNear |= below || p.distanceToSqr(DenWays.middle(d)) <= HATCH_CLEAR * HATCH_CLEAR;
 			}
 			if (!playerNear) {
-				Speakeasy.shutHatch(level, hatch);
+				DenWays.shut(level, d);
+			} else {
+				DenWays.watch(level, f, d, now);
 			}
+			DenWays.keepOff(level, d, stood);
+			d = den(server, f.id());
 			boolean kept = !d.shutAt(now);
+			if (kept) {
+				bodies(level, f, d, room, shaft, pitRoom, playerBelow);
+			}
 			Map<String, Villager> keptHands = new HashMap<>();
+			boolean hid = false;
+			int hiding = 0;
 			AABB around = room.inflate(HANDS_RANGE, HANDS_RANGE, HANDS_RANGE);
 			for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, around,
 				m -> m.isAlive() && !m.isPassenger() && !m.isLeashed() && (m instanceof Villager || m instanceof Folk))) {
@@ -750,9 +839,21 @@ public final class Underworld {
 				boolean inRoom = room.contains(m.position()) || pitRoom != null && pitRoom.contains(m.position());
 				String tag = m instanceof Villager v ? hand(v) : null;
 				if ((inShaft || inRoom) && m instanceof Villager v && frightened(v)) {
-					// frightened down here, with no way up by himself: up and out beside the hatch, and on from there
+					if (tag != null && kept) {
+						// (Andy's c3) one of the den's own: he stays down, behind the bar, and the way in is kept shut
+						Vec3 spot = Speakeasy.hideSpot(hatch, hiding++);
+						if (v.position().distanceToSqr(spot) > 1.0) {
+							v.snapTo(spot.x, spot.y, spot.z, v.getYRot(), 0.0F);
+							v.getNavigation().stop();
+							v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+						}
+						HIDING.add(v.getUUID());
+						hid = true;
+						continue;
+					}
+					// frightened down here, with no way up by himself: up and out beside the way in, and on from there
 					if (escape(v, scared)) {
-						Vec3 out = topside(level, hatch);
+						Vec3 out = DenWays.topside(level, d);
 						v.snapTo(out.x, out.y, out.z, v.getYRot(), 0.0F);
 						v.getNavigation().stop();
 						v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
@@ -767,12 +868,12 @@ public final class Underworld {
 				}
 				if (tag == null) {
 					// anyone else down there this long can't get out by himself (nobody else lives there, and a villager
-					// can't work a trapdoor): up and out beside the hatch. With a player below, a stranger in the room may
-					// be with them, and one on the ladder nearer its foot is put down there instead.
+					// can't work a trapdoor): up and out beside the way in. With a player below, a stranger in the room may
+					// be with them, and one on the way down nearer its foot is put down there instead.
 					if (inShaft || inRoom && !playerBelow) {
 						if (stranded(m, inShaft, stuck)) {
-							boolean down = inShaft && playerBelow && m.getY() - room.minY < hatch.getY() - m.getY();
-							Vec3 out = down ? Speakeasy.wakeSpot(hatch) : topside(level, hatch);
+							boolean down = inShaft && playerBelow && m.getY() - room.minY < door.getY() - m.getY();
+							Vec3 out = down ? Speakeasy.wakeSpot(hatch) : DenWays.topside(level, d);
 							m.snapTo(out.x, out.y, out.z, m.getYRot(), 0.0F);
 							m.getNavigation().stop();
 							if (m instanceof Villager v) {
@@ -793,6 +894,10 @@ public final class Underworld {
 				}
 				AABB home = tag.equals(FightPit.FIGHTER_TAG) || tag.equals(FightPit.ATTENDANT_TAG) && pitRoom != null ? pitRoom : room;
 				boolean atHome = home.contains(v.position()) || tag.equals(FightPit.ATTENDANT_TAG) && room.contains(v.position());
+				if (HIDING.remove(v.getUUID())) {
+					// (calm again: out from behind the bar to his own place)
+					atHome = false;
+				}
 				if (tag.equals(Bookies.TAG) && (Bookies.walking(v.getUUID()) || !atHome && (!inShaft || !stranded(v, true, stuck))
 					&& Bookies.outAndAbout(level, v, d))) {
 					// the bookie, up in town on his own business (or climbing out to it), or leading someone down
@@ -817,24 +922,95 @@ public final class Underworld {
 					continue;
 				}
 				if (!atHome) {
-					Vec3 spot = switch (tag) {
-						case FENCE_TAG -> Speakeasy.fenceSpot(hatch);
-						case DICER_TAG -> Speakeasy.diceSpot(hatch);
-						case Bookies.TAG -> Speakeasy.bookieSpot(hatch);
-						case Fixers.TAG -> Fixers.spot(hatch);
-						default -> pit != null ? Vec3.atBottomCenterOf(pit.center()) : Speakeasy.wakeSpot(hatch);
-					};
-					if (tag.equals(FightPit.ATTENDANT_TAG) && pit != null) {
-						spot = FightPit.ringside(level, d, pit);
-					}
+					Vec3 spot = spotOf(level, d, tag, pit);
 					v.snapTo(spot.x, spot.y, spot.z, v.getYRot(), 0.0F);
 					v.getNavigation().stop();
 					v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
 				}
 			}
+			if (hid) {
+				DenWays.shut(level, den(server, f.id()));
+			}
 		}
+		DenWays.remember(ways);
+		DenWays.retain(stood);
 		IN_SHAFT.keySet().retainAll(stuck);
 		SCARED_BELOW.keySet().retainAll(scared);
+	}
+
+	/** Where {@code tag}'s hand of {@code d}'s belongs (the pit's attendant ringside, its fighters in it). */
+	private static Vec3 spotOf(ServerLevel level, Den d, String tag, Speakeasy.@Nullable Pit pit) {
+		BlockPos hatch = d.hatch();
+		if (tag.equals(FightPit.ATTENDANT_TAG) && pit != null) {
+			return FightPit.ringside(level, d, pit);
+		}
+		return switch (tag) {
+			case FENCE_TAG -> Speakeasy.fenceSpot(hatch);
+			case DICER_TAG -> Speakeasy.diceSpot(hatch);
+			case Bookies.TAG -> Speakeasy.bookieSpot(hatch);
+			case Fixers.TAG -> Fixers.spot(hatch);
+			default -> pit != null ? Vec3.atBottomCenterOf(pit.center()) : Speakeasy.wakeSpot(hatch);
+		};
+	}
+
+	/**
+	 * (Andy's c2) A body down in the den, that no honest townsman has seen and cried: the den's people see to it quietly.
+	 * It's dragged to the back, and after dark it's got rid of; never while a player is down there to see it done.
+	 */
+	private static void bodies(ServerLevel level, Faction f, Den d, AABB room, AABB way, @Nullable AABB pitRoom, boolean playerBelow) {
+		if (playerBelow || !KitchenCompat.corpsesExist()) {
+			return;
+		}
+		AABB box = pitRoom == null ? room.minmax(way) : room.minmax(way).minmax(pitRoom);
+		Vec3 back = Speakeasy.backSpot(d.hatch());
+		for (Entity body : level.getEntities((Entity)null, box, KitchenCompat::isFreeCorpse)) {
+			if (KitchenCompat.isPlayerCorpse(body) || DeadWord.cried(body.getUUID()) || !Bearers.who(level, body).person()) {
+				continue;
+			}
+			if (level.isDarkOutside()) {
+				JaymosKingdoms.LOGGER.debug("{}'s den got rid of a body after dark", f.name());
+				body.discard();
+			} else if (body.position().distanceToSqr(back) > 2.25) {
+				body.teleportTo(back.x, back.y, back.z);
+			}
+		}
+	}
+
+	/**
+	 * {@code d}, dug before the hidden ways (a hatch in the grass anywhere in town), moved to {@code p} (Andy's s5): the
+	 * new den dug, the same hands brought down to it (the fence keeps his stock, the den its heat), anything else left down
+	 * there brought along, and the old one filled in and grassed over. Its fight pit is dug again by the new one.
+	 */
+	static void move(ServerLevel level, Faction f, Den d, DenWays.Plan p) {
+		MinecraftServer server = level.getServer();
+		BlockPos old = d.hatch();
+		Speakeasy.Pit pit = FightPit.pit(server, f.id());
+		AABB from = Speakeasy.room(old).inflate(2.0).minmax(shaft(old).inflate(1.0));
+		if (pit != null) {
+			from = from.minmax(pit.room().inflate(1.0));
+		}
+		DenWays.dig(level, p);
+		Den moved = d.withWay(p.base(), p.way());
+		put(server, moved);
+		FightPit.forget(server, f.id());
+		Vec3 wake = Speakeasy.wakeSpot(p.base()), back = Speakeasy.backSpot(p.base());
+		for (Entity e : level.getEntities((Entity)null, from, e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+			if (e instanceof Villager v && hand(v) != null) {
+				Vec3 spot = spotOf(level, moved, hand(v), null);
+				v.snapTo(spot.x, spot.y, spot.z, v.getYRot(), 0.0F);
+				v.getNavigation().stop();
+				v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+			} else if (KitchenCompat.isFreeCorpse(e)) {
+				e.teleportTo(back.x, back.y, back.z);
+			} else if (e instanceof LivingEntity) {
+				Vec3 out = Vec3.atBottomCenterOf(Construction.standable(level, old.offset(-2, 1, 0), 2));
+				e.teleportTo(out.x, out.y, out.z);
+			} else {
+				e.teleportTo(wake.x, wake.y, wake.z);
+			}
+		}
+		Speakeasy.fill(level, old, pit);
+		JaymosKingdoms.LOGGER.info("{}'s speakeasy moved from {} to a hidden way in ({}) at {}", f.name(), old, p.way().kind(), p.way().top());
 	}
 
 	/**
@@ -894,26 +1070,8 @@ public final class Underworld {
 	 * its hatch ({@link #topside}); else null. A frightened villager down there runs for it ({@link Frights}).
 	 */
 	static @Nullable BlockPos wayOut(ServerLevel level, Vec3 at) {
-		MinecraftServer server = level.getServer();
-		if (level != Factions.level(server)) {
-			return null;
-		}
-		for (Faction f : Factions.all(server)) {
-			if (!f.type().isRealm() || f.fallen()) {
-				continue;
-			}
-			Den d = builtDen(server, f);
-			if (d == null || Vec3.atCenterOf(d.hatch()).distanceToSqr(at) > WAY_OUT_NEAR * WAY_OUT_NEAR) {
-				continue;
-			}
-			BlockPos hatch = d.hatch();
-			Speakeasy.Pit pit = FightPit.pit(server, f.id());
-			if (Speakeasy.room(hatch).inflate(1.0).contains(at) || shaft(hatch).inflate(0.5).contains(at)
-				|| pit != null && pit.room().inflate(1.0).contains(at)) {
-				return BlockPos.containing(topside(level, hatch));
-			}
-		}
-		return null;
+		Den d = denAt(level, at);
+		return d == null ? null : BlockPos.containing(DenWays.topside(level, d));
 	}
 
 	/** Standing room up top, beside the hatch (never on it). */
@@ -984,7 +1142,7 @@ public final class Underworld {
 			return;
 		}
 		WHISPERED.put(player.getUUID(), now);
-		BlockPos hatch = d.hatch();
+		BlockPos hatch = d.door();
 		double dx = hatch.getX() + 0.5 - speaker.getX(), dz = hatch.getZ() + 0.5 - speaker.getZ();
 		int paces = Math.max(5, (int)Math.round(Math.sqrt(dx * dx + dz * dz) / 5.0) * 5);
 		Component way = Component.translatable("direction.jaymoskingdoms." + compass(dx, dz));

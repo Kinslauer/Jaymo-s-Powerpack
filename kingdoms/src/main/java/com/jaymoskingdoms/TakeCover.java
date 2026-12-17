@@ -296,7 +296,7 @@ final class TakeCover {
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos spot = Construction.standable(level, v.blockPosition().offset(v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH, 0,
 				v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH), 1);
-			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !not.contains(spot)
+			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !not.contains(spot) && !DenWays.near(spot)
 				&& !taken.contains(spot) && !roofed.contains(spot) && !Elbowroom.occupied(level, spot, v)) {
 				roofed.add(spot);
 			}

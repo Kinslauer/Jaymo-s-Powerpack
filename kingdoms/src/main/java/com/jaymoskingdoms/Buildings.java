@@ -139,6 +139,8 @@ final class Buildings {
 		Mills.registerCatalogue();
 		// a storm cellar, dug only where a town in tornado country has none ({@link StormCellars})
 		StormCellars.registerCatalogue();
+		// a speakeasy's woodshed, staked only for a den with nowhere else to hide its way in ({@link DenWays})
+		DenWays.registerCatalogue();
 		// a bathhouse, where you pay to wash, be mended and rest ({@link Bathhouses}, Andy's Kingdom Come pick w2)
 		Bathhouses.registerCatalogue();
 		// a wealthy kingdom's great hall, where its court feasts of an evening ({@link Modules#greatHall}, {@link CourtLife}, {@link Planner#eligible})

@@ -435,6 +435,10 @@ public final class Bearers {
 			if (KitchenCompat.isPlayerCorpse(corpse) || LEFT.containsKey(id) || claimed(id) || Looters.claimed(id)) {
 				continue;
 			}
+			if (!DeadWord.cried(id) && Underworld.denAt(level, corpse.position()) != null) {
+				// (down in a speakeasy and nobody honest has seen it: the den's own see to it, Underworld)
+				continue;
+			}
 			Dead dead = who(level, corpse);
 			if (!dead.person() || RoyalRemains.ruled(dead) == f.id()) {
 				// ((0.7.546) its own ruler's body is RoyalRemains')
