@@ -332,6 +332,7 @@ public final class Freerun {
 		LandingRoll.init();
 		AirFlip.init();
 		WallSlide.init();
+		WeaponStab.init();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player.getUUID()));
 		FastRun.init();
 		Slide.init();

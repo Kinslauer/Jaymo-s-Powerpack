@@ -136,7 +136,8 @@ public final class LedgeClient {
 		}
 		// (0.14.3) and while both hands hold a wall or a bar (freerunning)
 		if (phase == Phase.NONE && !com.jaymospowers.client.freerun.FreerunClient.holding()
-			&& !com.jaymospowers.client.freerun.WallSlideClient.sliding()) {
+			&& !com.jaymospowers.client.freerun.WallSlideClient.sliding()
+			&& !com.jaymospowers.client.freerun.WeaponStabClient.stabbing()) {
 			return;
 		}
 		while (minecraft.options.keyAttack.consumeClick()) {
