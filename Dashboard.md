@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 16:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 17:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,9 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3671 No swings or item use in cutscenes or while something else has your body (Powers, Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3670 Triple wind, "feathers" renamed wind (Powers, Kingdoms, 2026-12-17)
 - [ ] #3669 guard starts in the middle, blocks sound like blocks (Powers, Kingdoms, 2026-12-17)
 - [ ] #3668 crystal spirits - projection blade slash, ghost chill (Powers, Kingdoms, 2026-12-17)
+- [ ] #3667 head stomp replaces the sword's fallen-foe finisher (Powers, 2026-12-17)
 - [ ] #3666 Fix the crash on the first swing of a sword, saber, longsword, claymore or claw (Powers, 2026-12-17)
 - [ ] #3665 Bloody showcase - our blood in block pixels, streak drops, jets, sliders (Powers, Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3664 crystal spirits - ice-blue ghosts, crystal projection and shades (Powers, Kingdoms, 2026-12-17)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3610 Footings taken out; the Within's Executions page: a pick for every way you finish someone, with stand demos (Powers, 2026-12-17)
 - [ ] #3608 The master strike (Powers, Kingdoms, 2026-12-17)
 - [ ] #3607 lesson ladder events, lesson card (Powers, Kingdoms, 2026-12-17)
-- [ ] #3606 trainers coach you mid-fight, companions call warnings (Powers, Kingdoms, 2026-12-17)
-- [ ] #3605 Swings lead with the point, hits land where the blade meets the body, armour-stand figures (Powers, Kingdoms, 2026-12-17)
-- …and 1570 older ones.
+- …and 1572 older ones.
 
 ## Health
 
