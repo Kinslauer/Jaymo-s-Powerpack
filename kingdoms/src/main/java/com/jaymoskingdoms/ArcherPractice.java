@@ -97,6 +97,10 @@ public final class ArcherPractice {
 				w -> w.isAlive() && w.role() == Folk.ARCHER && !Downed.isDowned(w.mob()));
 			for (Worker w : archers) {
 				PathfinderMob mob = w.mob();
+				if (YardLife.matched(mob)) {
+					// (shooting a match with a player at the butts: YardLife)
+					continue;
+				}
 				Session s = SESSIONS.get(mob.getUUID());
 				if (s != null) {
 					if (!calm || !hours || mob.getTarget() != null || now - s.started > TRIP_MAX) {
