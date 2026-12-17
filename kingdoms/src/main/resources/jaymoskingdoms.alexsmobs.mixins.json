@@ -2,6 +2,6 @@
 	"required": false,
 	"package": "com.jaymoskingdoms.mixin.alexsmobs",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["AmBlockPosMixin", "AnacondaGroundMixin", "AnacondaSpawnMixin"],
+	"mixins": ["AmBlockPosMixin", "AnacondaGroundMixin", "AnacondaSpawnMixin", "PupfishCaveMixin", "PupfishChunkMixin"],
 	"injectors": { "defaultRequire": 0 }
 }
