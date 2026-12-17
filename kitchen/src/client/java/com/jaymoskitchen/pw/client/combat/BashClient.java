@@ -62,7 +62,8 @@ public final class BashClient {
 		LocalPlayer player = minecraft.player;
 		return player != null && minecraft.gui.screen() == null && player.isAlive() && !player.isSpectator() && GuardKeyClient.down()
 			&& !com.jaymoskitchen.pw.combat.Seize.grappling(player)
-			&& !ShieldBang.ready(player) && !GuardKeyClient.powerOwns(player);
+			&& !ShieldBang.ready(player) && !GuardKeyClient.powerOwns(player)
+			&& !com.jaymoskitchen.pw.client.freerun.WeaponStabClient.owns(minecraft);
 	}
 
 	/** Whether the attack key is the bash's just now (a press under way, or one F would take): no swing, no dig. */
