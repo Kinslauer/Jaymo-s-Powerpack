@@ -3,6 +3,6 @@
 - **First rebirth** (Andy's note): the white light fades back down to black, then "You're back?! Who are you now?" types with pauses after "You're back?!" and "Who are you"; it glides up and fades as the page and its title fade in. Once per player per world.
 - It types while the world loads behind it; if the start is still loading when the line is done, it fades and the "Your story is being written" tips screen comes up as before.
 - A click or key finishes the line at once; a second one goes on.
-- Narrator: the first join's line uses the existing "Who are you?" clip. The rebirth line (`story.jaymoskingdoms.intro.reborn`) needs its clip made (`python tools/voices/make_voices.py narrator`); until then the narrator says "Who are you?" there.
+- Narrator: the first join's line uses the existing "Who are you?" clip; the rebirth line has its own new clip (`voice/narrator/intro_reborn.ogg`, `story.jaymoskingdoms.intro.reborn`), made with VoxCPM2 in the narrator's voice.
 - Classes: StoryIntro (server, attachment `jaymoskingdoms:story_intros`, payload `story_intro`), client StoryIntroScreen; LifeStoryScreen (fade-in under the title, no double reading), StoryHoldScreen and StoryCurtain wait for it.
 - Compiled; not played.
