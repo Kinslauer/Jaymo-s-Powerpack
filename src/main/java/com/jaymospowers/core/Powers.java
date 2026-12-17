@@ -488,6 +488,15 @@ public final class Powers {
 
 	/** From the powers screen: creative players (and operators) may pick any power, or none. */
 	static void choose(ServerPlayer player, String id) {
+		// (/unlockall's pick of any power, for one who had none: every power, the legendary line too)
+		if (player.getAttachedOrElse(TestUnlocks.PICK, false) && !id.isEmpty()) {
+			boolean legendary = id.endsWith(TestUnlocks.LEGENDARY);
+			Power picked = get(Identifier.tryParse(legendary ? id.substring(0, id.length() - TestUnlocks.LEGENDARY.length()) : id));
+			if (picked != null) {
+				TestUnlocks.picked(player, picked, legendary);
+			}
+			return;
+		}
 		if (!player.isCreative() && !player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.creative_only"));
 			return;

@@ -99,12 +99,21 @@ public final class TestUnlocks {
 		banes.putAll(Factions.level(server).getAttachedOrElse(BANES_BEFORE, Map.of()));
 		Factions.level(server).setAttached(BANES_BEFORE, Map.copyOf(banes));
 		if (!Mana.attuned(player)) {
-			Mana.attune(player);
+			// (quietly: the unlock's own fanfare says it)
+			Mana.attune(player, "");
 		}
 	}
 
-	/** The world forgets {@code player} had everything open (their own marks are put back by Powers). */
+	/** {@code /unlockall}'s pick of a Legendary Warrior-born Z Fighter: the heritage made Warrior-born first, quietly. */
+	public static void warriorborn(ServerPlayer player) {
+		if (Heritage.of(player) != Heritage.Kind.WARRIORBORN) {
+			Heritage.set(player, Heritage.Kind.WARRIORBORN, true);
+		}
+	}
+
+	/** The world forgets {@code player} had everything open (their own marks are put back by Powers, the heritage's tag here). */
 	public static void undo(ServerPlayer player) {
+		Heritage.retag(player);
 		MinecraftServer server = player.level().getServer();
 		List<String> who = new ArrayList<>(Factions.level(server).getAttachedOrElse(WHO, List.of()));
 		if (who.remove(player.getUUID().toString())) {

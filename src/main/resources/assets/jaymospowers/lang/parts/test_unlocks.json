@@ -1,5 +1,19 @@
 {
-	"commands.jaymospowers.unlockall.done": "Everything is unlocked: skill tree, power, Knowledge, world tiers, starts, earned heritages, Forms and styles, moves, spells, Valor, crafts and recipes, tongues and the bestiary. /unlockall undo puts it back.",
+	"commands.jaymospowers.unlockall.title": "Everything unlocked",
+	"commands.jaymospowers.unlockall.subtitle": "For testing: /unlockall undo puts it back",
+	"commands.jaymospowers.unlockall.done": "Unlocked: skill tree, power, Knowledge, world tiers, starts, earned heritages, Forms and styles, moves, spells, Valor, crafts and recipes, tongues and the bestiary.",
+	"commands.jaymospowers.unlockall.done_pick": "Unlocked: skill tree, Knowledge, world tiers, starts, earned heritages, Forms and styles, moves, spells, Valor, crafts and recipes, tongues and the bestiary. Pick any power on the powers screen: it comes unlocked too.",
+	"commands.jaymospowers.unlockall.done_for": "Unlocked everything for %s.",
+	"commands.jaymospowers.unlockall.legendary": "Legendary Warrior-born",
 	"commands.jaymospowers.unlockall.undone": "Back to how you were before /unlockall.",
-	"commands.jaymospowers.unlockall.nothing": "Nothing to undo: /unlockall hasn't been used on this character."
+	"commands.jaymospowers.unlockall.undone_for": "Put %s back to how they were before /unlockall.",
+	"commands.jaymospowers.unlockall.nothing": "Nothing to undo: /unlockall hasn't been used on %s's character.",
+	"screen.jaymospowers.choose_legendary": "Choose as Legendary",
+	"menu.jaymospowers.settings.section.testing": "Testing (ops)",
+	"setting.jaymospowers.unlock_all": "Unlock everything",
+	"setting.jaymospowers.unlock_all.tip": "Unlocks everything for you, as /unlockall does, with the milestone fanfare.",
+	"setting.jaymospowers.unlock_all.go": "Unlock",
+	"setting.jaymospowers.unlock_all_undo": "Put it back",
+	"setting.jaymospowers.unlock_all_undo.tip": "Puts back how you were before Unlock everything, as /unlockall undo does.",
+	"setting.jaymospowers.unlock_all_undo.go": "Undo"
 }
