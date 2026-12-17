@@ -26780,3 +26780,13 @@ Built; not played.
 
 - **Who are you? page**: the man and the woman drawn side by side no longer flicker or pop in and out. With MCA, the story kept one stand-in villager and made a new one (fresh genes, hair and skin) whenever the gender asked for changed, so this page, which draws both every frame, remade it twice a frame. Now a man and a woman are each made once and kept (`McaStoryFigure`, each with its own id), both count as figures of you for the heritage skin, green, horns and illager looks (`EditorFigure.is`), and each figure keeps its own walk, swing and tick clock (`StoryFigure`), so the woman walks too instead of standing frozen.
 - Built; not played.
+
+## 0.22.28 (2026-12-17): Within editor stands show again (#3673)
+
+- **The String, Stance and Executions boxes**: the wooden stand figures draw again. Kingdoms dropped the plain body pass of
+  every player-shaped model so MCA's layers could draw the body instead, but MCA knows nothing of the Within figures, so
+  only their armour and weapons showed. Now the body pass is dropped only when MCA draws that body: it has villager data
+  for it, or it's a player in the world (whose data is on its way). Players and MCA's creator figure are unchanged.
+- `McaShoulderSurfingBodyMixin`.
+- Checked in a cloud dev game with Powers, Kingdoms, Kitchen, MCA, Better Combat and the body-drawing mods: the stands were
+  invisible before (armour and sword only) and show after. Not played in the full pack.
