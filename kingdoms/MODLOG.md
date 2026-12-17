@@ -26527,3 +26527,8 @@ Built; not played.
 - Already keeping a spirit: using a tablet gets a line from your spirit about who cut it (the Quiet One stays silent).
 - Classes: `spirits/SpiritTablets`, `Scholars`; `SpiritSickness.begin` split out of the brush; `wild/DevilsHole` gives the keeper one tablet. Lang part `spirit_tablets.json`.
 - Built; not played.
+
+## 0.22.2 (2026-12-17): sword and saber animations for fighters (#3641)
+
+- NPCs with a one-handed sword or saber swing the new cuts (the clips are in their weapons' attacks).
+- Built; not played.
