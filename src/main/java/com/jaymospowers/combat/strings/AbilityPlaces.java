@@ -16,8 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Abilities, and whole strings' moves, set in a string's places (Andy's picks for the Within, 2026-12-16: a1, s1 to s5).
- * A place of any string (a weapon kind's, a boxing style's, a Z Fighter's or a tail's) and a footing's list in the
- * Footings stance can hold, besides its own moves:
+ * A place of any string (a weapon kind's, a boxing style's, a Z Fighter's or a tail's) can hold, besides its own moves:
  * <ul>
  * <li><b>an ability</b> of yours that Andy set as "landed" or "slot" ({@link AbilityStarts}): the blow there is the ability,
  * thrown as its key would throw it, its own motion and all, and the next blow waits for it; on the finisher it hits a

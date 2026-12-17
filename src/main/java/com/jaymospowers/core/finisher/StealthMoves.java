@@ -1,6 +1,7 @@
 package com.jaymospowers.core.finisher;
 
 import com.jaymospowers.core.BladeBlood;
+import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -29,33 +30,41 @@ public final class StealthMoves {
 
 	/**
 	 * {@code player}'s own stealth kill with the weapon in hand, if they have Tools of the Trade and the weapon has one;
-	 * else null, and today's is played.
+	 * else null, and today's is played. Of two, one at random.
 	 */
 	static Finishers.@Nullable Kind move(Player player, RandomSource random) {
 		if (!Finishers.questionPerk(player, PERK)) {
 			return null;
 		}
-		boolean other = random.nextBoolean();
-		return switch (StealthArms.family(player)) {
-			case DAGGER -> other ? Finishers.Kind.S_EAR : Finishers.Kind.S_THROAT;
-			case SWORD -> other ? Finishers.Kind.S_RUN_THROUGH : Finishers.Kind.S_BLADE;
-			case GREATSWORD -> Finishers.Kind.S_HEADSMAN;
-			case HATCHET -> other ? Finishers.Kind.S_HOOKED : Finishers.Kind.S_HATCHET;
-			case GREAT_AXE -> other ? Finishers.Kind.S_SPLIT : Finishers.Kind.S_FELLED;
-			case HAMMER -> Finishers.Kind.S_POLEAXED;
-			case SPEAR -> Finishers.Kind.S_SKEWERED;
-			case POLEARM -> Finishers.Kind.S_REAPED;
-			case STAFF -> Finishers.Kind.S_BARRED;
-			case ROCK -> Finishers.Kind.S_ROCK;
-			case BOW -> Finishers.Kind.S_BOWSTRING;
-			// (an empty crossbow with no bolts to load takes them with its stock: Lights Out)
-			case CROSSBOW -> Finishers.loaded(player, player.getMainHandItem(), Finishers.Kind.CROSSBOW) ? Finishers.Kind.S_BOLT : null;
-			case GUN -> Finishers.Kind.S_BUTT;
-			case LASH -> Finishers.Kind.S_GARROTTE;
-			case CLAW -> Finishers.Kind.S_CLAWS;
-			case KNUCKLE -> Finishers.Kind.S_KNUCKLES;
+		List<Finishers.Kind> moves = moves(StealthArms.family(player));
+		// (an empty crossbow with no bolts to load takes them with its stock: Lights Out)
+		if (moves.contains(Finishers.Kind.S_BOLT) && !Finishers.loaded(player, player.getMainHandItem(), Finishers.Kind.CROSSBOW)) {
+			return null;
+		}
+		return moves.isEmpty() ? null : moves.get(random.nextInt(moves.size()));
+	}
+
+	/** The stealth kills Tools of the Trade gives a weapon of {@code family}: none, one, or two (daggers, swords, axes). */
+	static List<Finishers.Kind> moves(StealthArms.Family family) {
+		return switch (family) {
+			case DAGGER -> List.of(Finishers.Kind.S_THROAT, Finishers.Kind.S_EAR);
+			case SWORD -> List.of(Finishers.Kind.S_BLADE, Finishers.Kind.S_RUN_THROUGH);
+			case GREATSWORD -> List.of(Finishers.Kind.S_HEADSMAN);
+			case HATCHET -> List.of(Finishers.Kind.S_HATCHET, Finishers.Kind.S_HOOKED);
+			case GREAT_AXE -> List.of(Finishers.Kind.S_FELLED, Finishers.Kind.S_SPLIT);
+			case HAMMER -> List.of(Finishers.Kind.S_POLEAXED);
+			case SPEAR -> List.of(Finishers.Kind.S_SKEWERED);
+			case POLEARM -> List.of(Finishers.Kind.S_REAPED);
+			case STAFF -> List.of(Finishers.Kind.S_BARRED);
+			case ROCK -> List.of(Finishers.Kind.S_ROCK);
+			case BOW -> List.of(Finishers.Kind.S_BOWSTRING);
+			case CROSSBOW -> List.of(Finishers.Kind.S_BOLT);
+			case GUN -> List.of(Finishers.Kind.S_BUTT);
+			case LASH -> List.of(Finishers.Kind.S_GARROTTE);
+			case CLAW -> List.of(Finishers.Kind.S_CLAWS);
+			case KNUCKLE -> List.of(Finishers.Kind.S_KNUCKLES);
 			// (clubs, maces and plain tools keep Lights Out)
-			default -> null;
+			default -> List.of();
 		};
 	}
 

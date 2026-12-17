@@ -8,7 +8,6 @@ import com.jaymospowers.compat.BetterCombatWeapons;
 import com.jaymospowers.combat.Fighting;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * Reason's own string engine (the Within, docs/Within-Strings-Plan.md; Andy's picks, 2026-12-14: "Reason's strings move
  * off Combo Clash onto our own engine"). A click in combat mode ({@link Blow}, sent by {@code client.combat.FightingClient}) is the string's next blow, round and round, four places as before (a Z
  * Fighter's mode adds light blows before the fourth, {@link Fighting#comboIndex}). The engine decides the blow:
- * its place, the move it is (the Footings stance's, below), how long it winds up and recovers (from the move's speed),
+ * its place, the move it is, how long it winds up and recovers (from the move's speed),
  * who it lands on and when ({@link #land}), and what its move does to the body (ducking, hopping, sidestep). Reason's move
  * sets still draw and shape each blow ({@code compat.ClashMoveSet}, asked in order by {@link Fighting#ownSwing}),
  * and the landing goes through {@code Fighting}'s hooks, so the poise, the flinch, the heavy's throw, the
@@ -63,10 +62,6 @@ import org.jspecify.annotations.Nullable;
  *
  * <p><b>Properties that move the body.</b> A {@code ducking} move lets high blows pass over in its active frames, a
  * {@code hopping} one low blows under ({@link #evades}), and a {@code sidestep} one steps off the line as it starts.
- *
- * <p><b>The Footings stance</b> ({@link Footings}). In it the move each blow throws is the next of the footing stood in,
- * the last of a footing's moves is that footing's finisher, and the blow leaves the fighter in the footing its move ends
- * in. A short step between footings holds the next blow back for {@link Footings#STEP_TICKS}.
  *
  * <p><b>Abilities in strings</b> (Andy's picks, 2026-12-16). The engine says where in a blow a player is
  * ({@link #window}), lets an ability cut the blow where that's allowed and keep the string's place ({@link #cancelInto},
@@ -101,7 +96,7 @@ public final class StringEngine {
 	static final int LIGHT_STOP = Fighting.LIGHT_STOP, HEAVY_STOP = 4;
 	/** A blow's push on what it lands on (blocks a tick along): only a nudge, so the next blow still reaches. */
 	static final double NUDGE = Fighting.FINISHER_ALONG;
-	/** How far a sidestep move steps off the line (blocks a tick, along the ground); a step between footings, half that. */
+	/** How far a sidestep move steps off the line (blocks a tick, along the ground). */
 	static final double SIDESTEP = 0.45;
 	/** A move's active frames: from this many ticks before it lands until this many after. */
 	static final int ACTIVE_BEFORE = 3, ACTIVE_AFTER = 2;
@@ -179,16 +174,10 @@ public final class StringEngine {
 		int steer = Steer.NONE;
 		/** Whether a blow is being started just now (its sets are asking for its picks). */
 		boolean starting;
-		/** Until when (game time) a step between footings holds the next blow back. */
-		long steppedUntil;
 		/** Until when (game time) the string keeps its place after an ability cut into it ({@link #keep}). */
 		long keptUntil = Long.MIN_VALUE;
 		/** The blow under way is an ability thrown from its place ({@code AbilityPlaces}): it lands no blow of its own. */
 		boolean ability;
-		/** Each footing's next move in the Footings stance (by {@link Footings.Footing#ordinal}). */
-		final int[] footingPlace = new int[Footings.Footing.values().length];
-		/** The pick the Footings stance put in for the blow being started ({@link StringPicks#DEFAULT}: none). */
-		int footingPick = StringPicks.DEFAULT;
 
 		/** Nothing under way, waiting or kept: the tick passes it by. */
 		boolean idle() {
@@ -289,7 +278,7 @@ public final class StringEngine {
 	/** Ticks until {@code player}'s next blow may start (0 or less: now). */
 	private static long waitFor(ServerPlayer player, State state) {
 		long now = Fighting.clashNow(player);
-		long wait = Math.max(Fighting.blowReady(player) - now, state.steppedUntil - player.level().getGameTime());
+		long wait = Fighting.blowReady(player) - now;
 		if (!state.landed && Fighting.blowStart(player) == state.start) {
 			// (a blow still on its way in: at least until it lands, and a tick more)
 			int impact = Fighting.blowImpact(player);
@@ -319,11 +308,6 @@ public final class StringEngine {
 		boolean fourth = place == PLACES - 1;
 		state.steer = fourth || sprint ? Steer.NONE : steer;
 		state.starting = true;
-		// (the Footings stance: the move is the footing's own for the key held, else the next of the footing stood in)
-		state.footingPick = StringPicks.DEFAULT;
-		if (Footings.uses(player) && !fourth) {
-			footingPick(player, state);
-		}
 		int variant = Fighting.variant(fourth ? jump ? Fighting.UPPERCUT : Fighting.FOURTH : place);
 		MoveData.Move predicted = predict(player, Fighting.blowNumber(player), fourth);
 		int speed = speed(predicted);
@@ -332,7 +316,6 @@ public final class StringEngine {
 		int recovery = Math.max(1, Math.round(RECOVERY[speed] / pace));
 		long started = Fighting.engineBlow(player, variant, impact, recovery);
 		if (started == Long.MIN_VALUE) {
-			state.footingPick = StringPicks.DEFAULT;
 			state.starting = false;
 			state.steer = Steer.NONE;
 			return;
@@ -360,7 +343,6 @@ public final class StringEngine {
 			}
 		} finally {
 			com.jaymospowers.combat.SprintAttacks.starting(false);
-			state.footingPick = StringPicks.DEFAULT;
 			state.starting = false;
 		}
 		MoveData.Thrown thrown = MoveData.current(player);
@@ -443,10 +425,9 @@ public final class StringEngine {
 		}
 	}
 
-	/** The string is over (a pause, or the launcher): the next blow is the first, and each footing's moves start from their first again. */
+	/** The string is over (a pause, or the launcher): the next blow is the first. */
 	private static void stringOver(State state) {
 		state.index = -1;
-		Arrays.fill(state.footingPlace, 0);
 	}
 
 	// ---- the blow landing -------------------------------------------------------------------------------------------
@@ -477,11 +458,6 @@ public final class StringEngine {
 			Fighting.afterHit(player);
 		}
 		state.struck = struck;
-		// (the Footings stance: the blow leaves you in the footing its move ends in; S's also switches your lead foot, Andy's d6)
-		if (Footings.uses(player) && (state.move != null || state.steer == Steer.S)) {
-			Footings.Footing after = state.move != null ? Footings.current(player).after(state.move.footing()) : Footings.current(player);
-			Footings.set(player, state.steer == Steer.S ? Footings.Footing.of(!after.leftLead, after.turned) : after);
-		}
 		if (struck > 0 && !Fighting.held(player)) {
 			// (after a blow that met someone the wait goes by the move it turned out to be; a heavy keeps its own)
 			Fighting.readyAt(player, now + Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace)));
@@ -699,7 +675,7 @@ public final class StringEngine {
 
 	/**
 	 * The move {@code player}'s {@code blow}th blow (from 1) will be, before its set throws it, where that can be told
-	 * ahead: the pick for its place (the Footings stance's, else the string's) of a weapon Better Combat knows, a Z
+	 * ahead: the pick for its place in the string of a weapon Better Combat knows, a Z
 	 * Fighter's picked move, a boxing style's picked punch. Null otherwise (the weapon's own string, a set's own choice):
 	 * that blow then winds up at medium pace, and its recovery still goes by the move it turned out to be.
 	 */
@@ -743,63 +719,17 @@ public final class StringEngine {
 		return null;
 	}
 
-	// ---- the Footings stance ----------------------------------------------------------------------------------------
-
-	/** Puts the pick of the footing {@code player} stands in for this blow in {@code state}, moving that footing on to its next. */
-	private static void footingPick(ServerPlayer player, State state) {
-		Footings.Footing footing = Footings.current(player);
-		List<Integer> moves = Footings.moves(player, StringPicks.activeKind(player), footing);
-		if (moves.isEmpty()) {
-			return;
-		}
-		if (Steer.key(state.steer)) {
-			// (Andy's w3: each footing's four moves are its W, A, D and S; a key with no move there throws the string's own)
-			if (state.steer < moves.size()) {
-				state.footingPick = moves.get(state.steer);
-			}
-			return;
-		}
-		int at = Math.floorMod(state.footingPlace[footing.ordinal()], moves.size());
-		state.footingPlace[footing.ordinal()] = at + 1;
-		state.footingPick = moves.get(at);
-	}
-
-	/**
-	 * The pick the Footings stance puts in for the blow {@code player} is starting just now, or null: none (not in the
-	 * stance, or the footing stood in has no moves). {@link StringPicks} asks this before the string's own picks.
-	 */
-	public static @Nullable Integer footingPick(Player player) {
-		if (!(player instanceof ServerPlayer server)) {
-			return null;
-		}
-		State state = STATES.get(server.getUUID());
-		return state == null || state.footingPick == StringPicks.DEFAULT ? null : state.footingPick;
-	}
-
-	/** Whether {@code player} is in a blow of the string (till it lands) or a step just now ({@link Footings#step}). */
+	/** Whether {@code player} is in a blow of the string (till it lands). */
 	public static boolean busy(ServerPlayer player) {
 		State state = STATES.get(player.getUUID());
-		return state != null && (!state.landed && Fighting.blowStart(player) == state.start
-			|| player.level().getGameTime() < state.steppedUntil);
-	}
-
-	/** {@code player} stepped to another footing ({@link Footings#step}): no blow starts for {@code ticks}, and the step is taken. */
-	static void stepped(ServerPlayer player, int ticks) {
-		State state = state(player);
-		state.steppedUntil = player.level().getGameTime() + ticks;
-		// (a short step the way the new lead foot goes)
-		Footings.Footing footing = Footings.current(player);
-		Vec3 side = Vec3.directionFromRotation(0.0F, player.getYRot() + (footing.leftLead ? -90.0F : 90.0F));
-		player.push(side.x * SIDESTEP * 0.5, 0.0, side.z * SIDESTEP * 0.5);
-		player.syncVelocity = true;
+		return state != null && !state.landed && Fighting.blowStart(player) == state.start;
 	}
 
 	// ---- properties that move the body ------------------------------------------------------------------------------
 
-	/** A sidestep move steps off the line as it starts: to the side of the lead foot in the Footings stance, else to the right. */
+	/** A sidestep move steps off the line as it starts, to the right. */
 	private static void sidestep(ServerPlayer player) {
-		boolean left = Footings.uses(player) && Footings.current(player).leftLead;
-		Vec3 side = Vec3.directionFromRotation(0.0F, player.getYRot() + (left ? -90.0F : 90.0F));
+		Vec3 side = Vec3.directionFromRotation(0.0F, player.getYRot() + 90.0F);
 		player.push(side.x * SIDESTEP, 0.0, side.z * SIDESTEP);
 		player.syncVelocity = true;
 	}

@@ -270,11 +270,6 @@ public final class StringPicks {
 	}
 
 	/**
-	 * The pick {@code player}'s blow at {@code place} of the string kept as {@code kind} throws: in the Footings stance, the
-	 * next move of the footing they stand in, as Reason's string engine starts the blow ({@code combat.strings.StringEngine#footingPick});
-	 * else the string's own pick there.
-	 */
-	/**
 	 * (Abilities in strings) The raw pick of the {@code blow}th blow (from 1) of the string {@code player} fights just now:
 	 * whatever is set there, even an ability's ({@code combat.strings.AbilityPlaces}). Blows past the fourth's place throw
 	 * the third place's.
@@ -284,11 +279,8 @@ public final class StringPicks {
 		return pickAt(player, activeKind(player), place);
 	}
 
+	/** The pick {@code player}'s blow at {@code place} of the string kept as {@code kind} throws: the string's own pick there. */
 	private static int pickAt(Player player, String kind, int place) {
-		Integer footing = com.jaymospowers.combat.strings.StringEngine.footingPick(player);
-		if (footing != null) {
-			return footing;
-		}
 		// (steering, combat.strings.Steer) a light blow thrown by a movement key is that key's place
 		if (place != FINISHER) {
 			int steered = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
@@ -309,8 +301,7 @@ public final class StringPicks {
 	/**
 	 * Whether {@code player} may put {@code attack} in the string kept as {@code kind} ({@link #DEFAULT} where the string
 	 * is theirs to pick): a tail move in any string a tailed fighter keeps, once they know their tail can throw it; else
-	 * an attack, punch or move of that string they've learnt. Also checks the Footings stance's moves
-	 * ({@code combat.strings.Footings}).
+	 * an attack, punch or move of that string they've learnt.
 	 */
 	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
 		if (com.jaymospowers.combat.strings.AbilityPlaces.isAbility(attack)) {
