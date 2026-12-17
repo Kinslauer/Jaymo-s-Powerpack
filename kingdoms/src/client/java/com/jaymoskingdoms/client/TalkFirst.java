@@ -10,6 +10,7 @@ import com.jaymoskingdoms.OpenTopics;
 import com.jaymoskingdoms.Questioning;
 import com.jaymoskingdoms.Replies;
 import com.jaymoskingdoms.TemperamentWays;
+import com.jaymoskingdoms.Withholding;
 import com.jaymoskingdoms.ZFighterFolk;
 import com.jaymoskingdoms.client.mixin.mca.McaButtonExAccessor;
 import com.jaymoskingdoms.client.mixin.mca.McaInteractScreenAccessor;
@@ -100,6 +101,16 @@ public final class TalkFirst {
 	 * in turn), never the same line twice running.
 	 */
 	static final int CONFRONT_HEARD = 6, AGAIN = 3;
+
+	/**
+	 * (Andy's refusal picks, 2026-12-17) The refused wheel's spokes, once they've kept their name ({@link Withholding}):
+	 * {@code WITHHELD + way}, and two of the wheel's own: something offered (MCA's Gift, w2) and Leave.
+	 */
+	static final String WITHHELD = LOCAL + "withheld_", OFFER = WITHHELD + "offer", WITHHELD_LEAVE = WITHHELD + "leave";
+	/** Ways each refused spoke is said (never its button's words). */
+	static final int WITHHELD_SAID = 3;
+	/** Villagers this client let be just now (their mark may not have reached it yet): id → game time. */
+	private static final Map<java.util.UUID, Long> LET_BE = new java.util.HashMap<>();
 	/** "villager/spoke" → times you've said that spoke to them (the next line said for it, in turn). */
 	private static final Map<String, Integer> TIMES = new java.util.HashMap<>();
 	/** Confront's label quotes this many characters of what they said, at most. */
@@ -207,6 +218,12 @@ public final class TalkFirst {
 		if (spoke.equals(Conversations.GOODBYE)) {
 			return TreeWheel.LEAVE;
 		}
+		if (withheldSpoke(spoke)) {
+			String way = spoke.substring(WITHHELD.length());
+			return way.equals("press") || way.equals("leave") ? TreeWheel.LEAVE : way.equals("let_be") || way.equals("mine") || way.equals("bow")
+				|| way.equals("sorry") ? TreeWheel.RELATIONS : way.equals("coin") || way.equals("offer") || way.equals("promise") ? TreeWheel.FAVOURS
+				: TreeWheel.REPLY;
+		}
 		if (introduction(spoke)) {
 			return spoke.equals(INTRODUCE_CONFRONT) || spoke.equals(NO_BUSINESS) ? TreeWheel.LEAVE : spoke.equals(INTRODUCE_WARM) ? TreeWheel.RELATIONS
 				: TreeWheel.REPLY;
@@ -305,7 +322,67 @@ public final class TalkFirst {
 	 * kindhearted one, who talks with you straight away and gives their name as it starts, {@code Temperaments#forward}).
 	 */
 	static boolean stranger(Entity v) {
-		return !Introductions.knownHere(v) && !special(v) && !com.jaymoskingdoms.Temperaments.forward(v);
+		return !Introductions.knownHere(v) && !special(v) && !com.jaymoskingdoms.Temperaments.forward(v) && !easedHere(v);
+	}
+
+	/** (Andy's refusal picks c1) You let {@code v} be today: the talk carries on without names. */
+	static boolean easedHere(Entity v) {
+		net.minecraft.world.entity.player.Player me = Introductions.viewer.get();
+		if (me == null) {
+			return false;
+		}
+		Long at = LET_BE.get(v.getUUID());
+		return Withholding.eased(me, v) || at != null && me.level().getGameTime() - at < Withholding.DAY && !Introductions.knows(me, v);
+	}
+
+	/** (Andy's refusal picks n1) {@code v} kept their name from you today: the refused spokes stand in for the introductions. */
+	private static List<String> withheld(Entity v) {
+		net.minecraft.world.entity.player.Player me = Introductions.viewer.get();
+		Withholding.Mark m = Withholding.mark(me, v);
+		List<String> out = new ArrayList<>();
+		if (m == null) {
+			return out;
+		}
+		if (m.has(Withholding.NO_TONGUE)) {
+			// (w2) gestures only
+			out.add(WITHHELD + Withholding.Way.BOW.key());
+			out.add(OFFER);
+			out.add(WITHHELD_LEAVE);
+			return out;
+		}
+		out.add(WITHHELD + Withholding.Way.LET_BE.key());
+		if (m.call().isEmpty()) {
+			out.add(WITHHELD + Withholding.Way.CALL.key());
+		}
+		if (m.has(Withholding.OUTLAW)) {
+			// (w1) an outlaw's own
+			if (!m.has(Withholding.PROMISED)) {
+				out.add(WITHHELD + Withholding.Way.PROMISE.key());
+			}
+			out.add(WITHHELD + Withholding.Way.DEED.key());
+		} else {
+			out.add(WITHHELD + Withholding.Way.TAKE.key());
+			if (m.has(Withholding.TOLD) && "grudge".equals(m.reason())) {
+				out.add(WITHHELD + Withholding.Way.SORRY.key());
+			}
+			if (!m.has(Withholding.MINE)) {
+				out.add(WITHHELD + Withholding.Way.MINE.key());
+			}
+			if (!m.voucher().isEmpty()) {
+				out.add(WITHHELD + Withholding.Way.VOUCH.key());
+			}
+		}
+		if (m.has(Withholding.PURSE)) {
+			out.add(WITHHELD + Withholding.Way.COIN.key());
+		}
+		out.add(WITHHELD + Withholding.Way.PRESS.key());
+		out.add(WITHHELD_LEAVE);
+		return out;
+	}
+
+	/** Whether {@code spoke} is one of the refused wheel's. */
+	static boolean withheldSpoke(String spoke) {
+		return spoke.startsWith(WITHHELD);
 	}
 
 	/**
@@ -467,6 +544,12 @@ public final class TalkFirst {
 			// getting them up): its answers stand on the stranger's ring too
 			for (int option : AskHails.answers(v.getId())) {
 				out.add(ANSWER + option);
+			}
+			if (Withholding.refused(Introductions.viewer.get(), v)) {
+				// (Andy's refusal picks n1, n2) they've said no: what fits a no, never the introductions again
+				rootRing = true;
+				out.addAll(withheld(v));
+				return out;
 			}
 			if (asksBusiness(v)) {
 				// (Andy, 2026-12-09: "this conversation went nowhere") a suspicious one asked your business before your name:
@@ -723,6 +806,14 @@ public final class TalkFirst {
 		if (spoke.equals(MORE)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.more");
 		}
+		if (withheldSpoke(spoke)) {
+			String way = spoke.substring(WITHHELD.length());
+			if (way.equals(Withholding.Way.VOUCH.key()) && screen != null) {
+				Withholding.Mark m = Withholding.mark(Introductions.viewer.get(), ((McaInteractScreenAccessor) screen).jaymoskingdoms$villager().asEntity());
+				return Component.translatable("gui.jaymoskingdoms.talk.withheld.vouch", m == null ? "" : m.voucherName());
+			}
+			return Component.translatable("gui.jaymoskingdoms.talk.withheld." + way);
+		}
 		if (spoke.startsWith(TOPIC)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.topic." + spoke.substring(TOPIC.length()));
 		}
@@ -831,6 +922,10 @@ public final class TalkFirst {
 			AskHails.answer(v.getId(), option);
 			return;
 		}
+		if (withheldSpoke(spoke)) {
+			pickWithheld(s, v, spoke);
+			return;
+		}
 		if (introduction(spoke)) {
 			// what you say, in the box under your name; then they answer
 			DialogueCinematic.mine(introLine(v, spoke));
@@ -880,6 +975,9 @@ public final class TalkFirst {
 		}
 		if (introduction(spoke) || spoke.equals(MATTER)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.word." + spoke.substring(LOCAL.length()));
+		}
+		if (withheldSpoke(spoke)) {
+			return label(spoke);
 		}
 		String topic = spoke.startsWith(TOPIC) ? spoke.substring(TOPIC.length()) : topicOf(spoke);
 		return Component.translatable("gui.jaymoskingdoms.talk.tree." + treeOf(topic));
@@ -952,6 +1050,39 @@ public final class TalkFirst {
 		}
 		Component line = TalkWheel.line(answer);
 		return line != null ? line : label(spoke);
+	}
+
+	/**
+	 * (Andy's refusal picks) A refused spoke picked: what you say for it (in your own words, never the button's: Andy's rule
+	 * of 2026-12-09), then the server does it ({@link Withholding#pick}). Something offered opens MCA's Gift; Leave bids them
+	 * goodbye.
+	 */
+	private static void pickWithheld(InteractScreen s, Entity v, String spoke) {
+		String way = spoke.substring(WITHHELD.length());
+		if (spoke.equals(OFFER)) {
+			press(s, new MCAButton(GIFT, "", 0, 0, 0, 0, 0, 0, false, false, "", false, false));
+			return;
+		}
+		int times = TIMES.merge(v.getUUID() + "/" + spoke, 1, Integer::sum) - 1;
+		if (TIMES.size() > 512) {
+			TIMES.clear();
+		}
+		Withholding.Mark m = Withholding.mark(Introductions.viewer.get(), v);
+		String said = way.equals("press") && m != null && m.has(Withholding.OUTLAW) ? "press_outlaw" : way;
+		int n = Math.floorMod(v.getUUID().hashCode() + times, WITHHELD_SAID);
+		Object arg = way.equals("vouch") && m != null ? m.voucherName()
+			: way.equals("mine") && Introductions.viewer.get() != null ? Introductions.viewer.get().getName().getString() : "";
+		DialogueCinematic.mine(Component.translatable("talkwheel.jaymoskingdoms.withheld." + said + "." + n, arg));
+		if (way.equals("leave")) {
+			Network.sendToServer(new InteractionDialogueMessage(v.getUUID(), MAIN, Conversations.GOODBYE));
+			return;
+		}
+		if (way.equals(Withholding.Way.LET_BE.key())) {
+			// (the talk carries on without names: MCA's main menu comes back with their answer)
+			LET_BE.put(v.getUUID(), v.level().getGameTime());
+			talkAsked = true;
+		}
+		Network.sendToServer(new InteractionDialogueMessage(v.getUUID(), MAIN, Withholding.PREFIX + way));
 	}
 
 	/** {@code s} cut to {@code max} characters at a word, with "..." if cut. */

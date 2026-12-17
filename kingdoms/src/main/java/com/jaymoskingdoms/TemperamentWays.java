@@ -616,6 +616,21 @@ public final class TemperamentWays {
 	}
 
 	/** {@code who} remembers something of {@code player}: a gift, an apology or the air cleared with the teller ends their tales. */
+	/** (Andy's refusal picks c3) Who is telling {@code villager}'s town spiteful tales of {@code player} ({@link #talesOf}); null if no one. */
+	static @Nullable UUID teller(ServerPlayer player, Villager villager, @Nullable Faction f) {
+		List<Rumour> rs = f == null ? null : player.getAttached(RUMOURS);
+		if (rs == null) {
+			return null;
+		}
+		long day = today(player.level());
+		for (Rumour r : rs) {
+			if (r.faction() == f.id() && r.until() >= day && !r.teller().equals(villager.getUUID())) {
+				return r.teller();
+			}
+		}
+		return null;
+	}
+
 	static void remembered(LivingEntity who, ServerPlayer player, String kind) {
 		if (!"gift".equals(kind) && !"apologised".equals(kind) && !"aired".equals(kind)) {
 			return;

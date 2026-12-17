@@ -982,6 +982,14 @@ public final class McaCompat {
 		return true;
 	}
 
+	/** (Andy's refusal picks c1) {@code villager} says {@code line} and the talk carries on as an ordinary one ({@link McaBridge#mainWith}). */
+	public static void withheldMain(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player,
+		net.minecraft.network.chat.Component line) {
+		if (LOADED) {
+			McaBridge.mainWith(villager, player, line);
+		}
+	}
+
 	/** (0.7.597) A wary villager's cold opening, never MCA's friendly stranger's welcome ({@link McaBridge#waryOpening}). */
 	public static boolean waryOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.waryOpening(villager, player);

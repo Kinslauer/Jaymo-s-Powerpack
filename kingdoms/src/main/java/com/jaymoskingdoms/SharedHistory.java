@@ -350,6 +350,19 @@ public final class SharedHistory {
 		return line("history.jaymoskingdoms.apology.spurned." + toneNoGreed(who).key(), random, name, what);
 	}
 
+	/**
+	 * (Andy's refusal picks c3) {@code who} lets go of the latest wrong {@code player} did them, made right some other way
+	 * than words (the thing they want most, given): true if there was one to let go (a kin's death never is).
+	 */
+	static boolean madeRight(ServerPlayer player, LivingEntity who) {
+		Recollections.Recollection r = wrong(who, player);
+		if (r == null || r.type() == null || r.type() == Recollections.Kind.KILLED_KIN) {
+			return false;
+		}
+		Recollections.forget(who, player, r);
+		return true;
+	}
+
 	/** {@code player} brings up the shove, the search or the stop with {@code who}: sorry, the job, or no regrets. */
 	public static Component air(ServerPlayer player, LivingEntity who) {
 		Recollections.Recollection r = rough(who, player);

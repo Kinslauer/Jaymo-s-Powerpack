@@ -945,7 +945,7 @@ public final class Looters {
 	}
 
 	/** One who keeps the law: a realm's or village's fighting folk, or an iron golem a village made. */
-	private static boolean guard(LivingEntity e) {
+	static boolean guard(LivingEntity e) {
 		if (e instanceof Worker f) {
 			// ((0.7.295) folk, or the MCA guards and archers that keep a realm's peace now)
 			Faction faction = e.level().getServer() == null ? null : Factions.get(e.level().getServer(), f.factionId());

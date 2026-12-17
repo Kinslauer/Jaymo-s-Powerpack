@@ -268,7 +268,7 @@ public final class Introductions {
 		if (knows(viewer, e) || e.getAttached(ZFighterFolk.PART) != null) {
 			return e.getDisplayName();
 		}
-		return e instanceof Player ? stranger() : what(e);
+		return e instanceof Player ? stranger() : whatTo(viewer, e);
 	}
 
 	/** {@code viewer} knows the name of whoever has the id {@code id} (when they may not be about: a seat at a table). */
@@ -334,16 +334,32 @@ public final class Introductions {
 		int hearts = McaCompat.heartsOf(villager, player);
 		float minds = Prejudice.minds(villager, player);
 		Faction f = Approaches.home(player.level(), villager);
-		if (minds > 0.0F && hearts < Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE * TemperamentWays.provenShare(villager)))
+		// (Andy's refusal picks c1) one you let be when they kept their name needs a little less of you the next time
+		float eased = Recollections.remembers(villager, player, Recollections.Kind.RESPECTED) ? Withholding.RESPECTED_SHARE : 1.0F;
+		if (minds > 0.0F && hearts < Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE * TemperamentWays.provenShare(villager) * eased))
 			&& !overlooksBlood(player, villager, f)) {
 			// (temperament picks: a cheerful one comes round for half the hearts)
 			return true;
 		}
-		if (TemperamentWays.talesOf(player, villager, f) && hearts < PROVEN_HEARTS_REP && lean < Recollections.WARM) {
+		int proven = Math.round(PROVEN_HEARTS_REP * eased);
+		if (TemperamentWays.talesOf(player, villager, f) && hearts < proven && lean < Recollections.WARM) {
 			// (temperament picks) a spiteful neighbour's tales of you are going round
 			return true;
 		}
-		return f != null && Reputation.get(player, f.id()) < Reputation.WELCOME && hearts < PROVEN_HEARTS_REP;
+		return f != null && Reputation.get(player, f.id()) < Reputation.WELCOME && hearts < proven;
+	}
+
+	/**
+	 * (Andy's refusal picks c3) The hearts {@code villager} wants of {@code player} before they'll set {@code player}'s blood
+	 * aside ({@link #wary}): 0 if they don't mind it.
+	 */
+	static int heartsForBlood(ServerPlayer player, Villager villager) {
+		float minds = Prejudice.minds(villager, player);
+		if (minds <= 0.0F) {
+			return 0;
+		}
+		float eased = Recollections.remembers(villager, player, Recollections.Kind.RESPECTED) ? Withholding.RESPECTED_SHARE : 1.0F;
+		return Math.min(Strangers.TRUSTED_HEARTS, Math.round(minds * PROVEN_HEARTS_PER_DEGREE * TemperamentWays.provenShare(villager) * eased));
 	}
 
 	/**
@@ -398,6 +414,8 @@ public final class Introductions {
 	 * they've had enough ({@link #pester}) and say so in words of their own.
 	 */
 	public static Component refusal(ServerPlayer player, Villager villager, Supplier<Component> first) {
+		// (Andy's refusal picks n1) a no: their wheel shows what you can do about it now, not the introductions again
+		Withholding.saidNo(player, villager);
 		Rebuff r = rebuff(player, villager);
 		long now = player.level().getGameTime();
 		if (r.asked) {
@@ -484,6 +502,27 @@ public final class Introductions {
 			return waryLine(villager, player);
 		}
 		return Component.translatable("dialogue.chat.jaymoskingdoms.wary_opening.again." + (r.openings++ % WARY_AGAIN_LINES));
+	}
+
+	/** (Andy's refusal picks n2) {@code player} pushed {@code villager} for their name a second time today: they've had enough. */
+	static Component pushedAgain(ServerPlayer player, Villager villager) {
+		Rebuff r = rebuff(player, villager);
+		r.asked = true;
+		return pester(player, villager, r, player.level().getGameTime());
+	}
+
+	/**
+	 * (Andy's refusal picks c2) What {@code e}, whose name {@code viewer} doesn't know, goes by to them: the stand-in they were
+	 * given ({@link Withholding#standIn}), else what they are ({@link #what}).
+	 */
+	public static Component whatTo(@Nullable Player viewer, Entity e) {
+		Component standIn = Withholding.standIn(viewer, e);
+		return standIn != null ? standIn : what(e);
+	}
+
+	/** {@link #whatTo} for this client's player. */
+	public static Component whatHere(Entity e) {
+		return whatTo(viewer.get(), e);
 	}
 
 	/** {@code player} asked {@code villager}'s name (MCA's menu): what they answer, and {@code player} knows it from then. */

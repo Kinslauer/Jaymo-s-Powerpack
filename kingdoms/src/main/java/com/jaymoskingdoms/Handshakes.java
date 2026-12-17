@@ -185,7 +185,7 @@ public final class Handshakes {
 	private static final List<Bow> BOWS = new ArrayList<>();
 
 	/** (0.7.504) {@code player} bows to {@code ruler} from {@code start} (game time); the ruler's menu {@code opens} after. */
-	private record Bow(UUID player, Villager ruler, long start, boolean opens) {
+	private record Bow(UUID player, Villager ruler, long start, boolean opens, boolean parting) {
 	}
 
 	/** (0.7.289) Your hand is out to {@code villager}, who answers at {@code decide} (game time): {@code takes} it, or waves. */
@@ -468,6 +468,10 @@ public final class Handshakes {
 		ServerLevel level = player.level();
 		if (!a.takes) {
 			TURNED_DOWN.put(villager.getUUID() + "/" + player.getUUID(), Deeds.today(level.getServer()));
+			if (!Languages.understands(player, villager) && !Introductions.knows(player, villager)) {
+				// (Andy's refusal picks w2) no words between you, and no hand: their wheel has only gestures now
+				Withholding.saidNo(player, villager);
+			}
 			send(player, -1, Hand.DOWN);
 			if (Introductions.wary(player, villager)) {
 				// (0.7.504) one who minds you steps back from it
@@ -1020,6 +1024,18 @@ public final class Handshakes {
 	 * can't be done now.
 	 */
 	public static boolean bowTo(ServerPlayer player, Villager ruler, boolean opens) {
+		return bow(player, ruler, opens, false);
+	}
+
+	/**
+	 * (Andy's refusal picks w2) {@code player} bows to {@code villager}, who wouldn't take their hand and shares no tongue
+	 * with them, and steps back: a bow that asks nothing. They nod to it, and that's all.
+	 */
+	public static boolean bowParting(ServerPlayer player, Villager villager) {
+		return bow(player, villager, false, true);
+	}
+
+	private static boolean bow(ServerPlayer player, Villager ruler, boolean opens, boolean parting) {
 		if (!can(player) || shaking(player.getUUID()) || bowing(player.getUUID()) || busy(ruler) || !ruler.isAlive()
 			|| GREETINGS.containsKey(player.getUUID()) || Identities.masked(player)) {
 			return false;
@@ -1031,7 +1047,7 @@ public final class Handshakes {
 		hold(player, true);
 		ruler.getNavigation().stop();
 		ruler.getLookControl().setLookAt(player);
-		BOWS.add(new Bow(player.getUUID(), ruler, player.level().getGameTime(), opens));
+		BOWS.add(new Bow(player.getUUID(), ruler, player.level().getGameTime(), opens, parting));
 		send(player, ruler.getId(), Hand.BOW);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.5F, 0.8F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bow.bowed").withStyle(ChatFormatting.GRAY), true);
@@ -1061,12 +1077,15 @@ public final class Handshakes {
 			b.ruler.getNavigation().stop();
 			b.ruler.getLookControl().setLookAt(p);
 			long t = now - b.start;
-			if (t == NOD_AT && !Introductions.wary(p, b.ruler) && !Recollections.refuses(b.ruler, p)) {
+			if (t == NOD_AT && (b.parting || !Introductions.wary(p, b.ruler) && !Recollections.refuses(b.ruler, p))) {
 				send(b.ruler, p.getId(), Hand.NOD);
 			}
 			if (t >= BOW_TICKS) {
 				it.remove();
 				endBow(server, b);
+				if (b.parting) {
+					continue;
+				}
 				answerBow(p, b.ruler);
 				if (b.opens) {
 					menu(p, b.ruler);

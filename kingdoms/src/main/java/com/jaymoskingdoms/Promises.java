@@ -69,7 +69,9 @@ public final class Promises {
 
 	public enum Kind {
 		BRING("bring"), REPAY("repay"), COME_BACK("come_back"), WATCH_CHILD("watch_child"), ESCORT_CHILD("escort_child"),
-		SPEAK_FOR("speak_for"), KEEP_PEACE("keep_peace");
+		SPEAK_FOR("speak_for"), KEEP_PEACE("keep_peace"),
+		/** (Andy's refusal picks w1) to an outlaw who kept their name: you'll not tell the guards ({@link Withholding}). */
+		KEEP_QUIET("keep_quiet");
 
 		public final String key;
 
@@ -275,7 +277,9 @@ public final class Promises {
 		long clock = clock(server);
 		Faction f = Bearings.realm(to);
 		String item = kind == Kind.KEEP_PEACE ? String.valueOf(to.level().dimension()) : terms.item();
-		Promise p = new Promise(kind.key, to.getUUID(), to.getName().getString(), f == null ? -1 : f.id(), terms.where(), item, terms.count(),
+		// (an outlaw who kept their name from you is down by what you call them, not the name you never heard)
+		String name = kind == Kind.KEEP_QUIET && !Introductions.knows(player, to) ? Introductions.called(player, to).getString() : to.getName().getString();
+		Promise p = new Promise(kind.key, to.getUUID(), name, f == null ? -1 : f.id(), terms.where(), item, terms.count(),
 			Optional.ofNullable(terms.child()), clock, day(clock), terms.due(), 0, -1L, false, OPEN, -1L);
 		update(player, list -> {
 			list.add(p);
@@ -359,7 +363,10 @@ public final class Promises {
 			if (kind == Kind.WATCH_CHILD || kind == Kind.ESCORT_CHILD) {
 				Patrons.deed(player, Patron.HEARTHKEEPER, Patrons.DEED_MID, "kept_child");
 			}
-			if (near && kind != Kind.BRING && kind != Kind.REPAY) {
+			if (kind == Kind.KEEP_QUIET) {
+				// (an outlaw you kept quiet about: their name, now or when you're next by them)
+				Withholding.keptQuiet(player, v, near);
+			} else if (near && kind != Kind.BRING && kind != Kind.REPAY) {
 				Speech.tell(level, v, player, Component.translatable("promise.jaymoskingdoms.kept." + kind.key + "." + v.getRandom().nextInt(LINES), name),
 					Speech.GOLD);
 			}
@@ -527,7 +534,7 @@ public final class Promises {
 			}
 			case WATCH_CHILD -> watch(server, player, p, clock, today);
 			case ESCORT_CHILD -> escort(server, player, p, late);
-			case KEEP_PEACE -> {
+			case KEEP_PEACE, KEEP_QUIET -> {
 				if (late) {
 					keep(player, p);
 				}
@@ -629,6 +636,28 @@ public final class Promises {
 				keep(player, p);
 			}
 		}
+	}
+
+	/**
+	 * (Andy's refusal picks w1) {@code outlaw} was hurt by {@code player}, or by the law with {@code player} by: a promise to
+	 * keep quiet about them is broken (they were watching).
+	 */
+	static void betrayed(ServerPlayer player, LivingEntity outlaw) {
+		for (Promise p : of(player)) {
+			if (p.open() && p.type() == Kind.KEEP_QUIET && p.to().equals(outlaw.getUUID())) {
+				breakOff(player, p, "betrayed");
+			}
+		}
+	}
+
+	/** Whether {@code player} has promised {@code outlaw} to keep quiet about them, and hasn't broken it yet. */
+	static boolean keepsQuiet(ServerPlayer player, UUID outlaw) {
+		for (Promise p : of(player)) {
+			if (p.open() && p.type() == Kind.KEEP_QUIET && p.to().equals(outlaw)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** (Recollections) {@code who} remembered {@code kind} of {@code player}: a wrong breaks a promise to keep the peace near there. */

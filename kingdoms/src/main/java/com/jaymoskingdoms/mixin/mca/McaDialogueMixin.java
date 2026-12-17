@@ -212,6 +212,17 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.Withholding.is(answer)) {
+			// (Andy's refusal picks, 2026-12-17) one who kept their name: Let it be, What do I call you?, What would it take?...
+			com.jaymoskingdoms.Withholding.Said said = com.jaymoskingdoms.Withholding.pick(player, villager, answer);
+			if (said.line() != null && said.carryOn()) {
+				McaCompat.withheldMain(villager, player, said.line());
+			} else if (said.line() != null) {
+				villager.sendChatMessage(said.line(), player);
+			}
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && (Introductions.INTRODUCE.equals(answer) || com.jaymoskingdoms.IntroTones.is(answer))) {
 			// (0.7.230) the stranger page's Introduce: their name if you share a tongue, else a hand held out (the screen stays
 			// open, and fills in once you know them)

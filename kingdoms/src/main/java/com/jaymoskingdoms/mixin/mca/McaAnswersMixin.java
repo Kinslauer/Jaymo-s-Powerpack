@@ -73,6 +73,11 @@ abstract class McaAnswersMixin {
 			// (0.7.138) only a ruler holds court; (0.7.184) a guard takes you to them
 			cir.getReturnValue().remove(Rulers.ANSWER);
 		}
+		if ("main".equals(name) && com.jaymoskingdoms.Withholding.refused(player, villager)) {
+			// (Andy's refusal picks n2) they've said no today: not asked again by mistake, only pressed
+			cir.getReturnValue().remove(Introductions.ANSWER);
+			cir.getReturnValue().remove(Introductions.HANDSHAKE);
+		}
 		if ("main".equals(name) && Introductions.knows(player, villager)) {
 			// (0.7.180) you know their name already
 			cir.getReturnValue().remove(Introductions.ANSWER);
