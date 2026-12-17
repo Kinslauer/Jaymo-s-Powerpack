@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.hearthstead",
 	"plugin": "com.jaymoskingdoms.mixin.hearthstead.HearthsteadMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["HearthsteadConfigCacheMixin"],
+	"mixins": ["HearthsteadConfigCacheMixin", "HearthsteadMadeChunksMixin", "HearthsteadVillageMadeMixin", "HearthsteadVillageAccess", "HearthsteadLifeSweepMixin", "HearthsteadAmbienceSweepMixin"],
 	"injectors": { "defaultRequire": 0 }
 }

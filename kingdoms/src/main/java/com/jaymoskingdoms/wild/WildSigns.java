@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -154,7 +155,7 @@ public final class WildSigns {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 10; i++) {
 			BlockPos p = at.offset(random.nextInt(COVER_LOOK * 2 + 1) - COVER_LOOK, random.nextInt(5) - 2, random.nextInt(COVER_LOOK * 2 + 1) - COVER_LOOK);
-			if (level.isLoaded(p) && level.getBlockState(p).isAir() && level.getBlockState(p.below()).isSolid() && !level.canSeeSky(p.above())) {
+			if (Loaded.made(level, p) && level.getBlockState(p).isAir() && level.getBlockState(p.below()).isSolid() && !level.canSeeSky(p.above())) {
 				return p;
 			}
 		}

@@ -4,6 +4,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.jaymoskingdoms.Fx;
+import com.jaymoskingdoms.Loaded;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -397,7 +398,7 @@ public final class NightLich extends BomdBoss {
 
 	private static boolean fits(ServerLevel level, Vec3 at, AABB box) {
 		BlockPos pos = BlockPos.containing(at);
-		return level.isLoaded(pos) && !level.containsAnyLiquid(box) && level.noCollision(box) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+		return Loaded.made(level, pos) && !level.containsAnyLiquid(box) && level.noCollision(box) && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
 	}
 
 	private int teleport(ServerLevel level, ServerPlayer target) {

@@ -1,5 +1,6 @@
 package com.jaymospowers.core.blood;
 
+import com.jaymospowers.core.Loaded;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -30,7 +31,7 @@ public final class BloodBurn {
 	}
 
 	private static boolean burns(Level level, BlockPos pos) {
-		if (!level.hasChunkAt(pos)) {
+		if (!Loaded.made(level, pos)) {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);

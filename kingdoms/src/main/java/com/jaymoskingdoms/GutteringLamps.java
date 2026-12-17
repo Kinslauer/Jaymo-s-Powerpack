@@ -236,7 +236,7 @@ public final class GutteringLamps {
 					continue;
 				}
 				BlockPos pos = lamp.getKey();
-				if (!level.isLoaded(pos)) {
+				if (!Loaded.made(level, pos)) {
 					it.remove();
 					continue;
 				}

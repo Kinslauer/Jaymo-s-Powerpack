@@ -445,7 +445,7 @@ public final class WayfarerCallings {
 		List<BlockPos> growing = new ArrayList<>(), flowers = new ArrayList<>();
 		for (BlockPos c : grounds(level, s)) {
 			for (BlockPos p : BlockPos.betweenClosed(c.offset(-TEND_REACH, -TEND_RISE, -TEND_REACH), c.offset(TEND_REACH, TEND_RISE, TEND_REACH))) {
-				if (!level.isLoaded(p)) {
+				if (!Loaded.made(level, p)) {
 					continue;
 				}
 				BlockState state = level.getBlockState(p);

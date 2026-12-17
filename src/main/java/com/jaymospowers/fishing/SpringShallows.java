@@ -1,5 +1,6 @@
 package com.jaymospowers.fishing;
 
+import com.jaymospowers.core.Loaded;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -119,7 +120,7 @@ public final class SpringShallows {
 	private static BlockPos shallowNear(ServerLevel level, BlockPos at, RandomSource random) {
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos p = at.offset(random.nextInt(LOOK * 2 + 1) - LOOK, random.nextInt(5) - 2, random.nextInt(LOOK * 2 + 1) - LOOK);
-			if (level.isLoaded(p) && !level.getBlockState(p).getFluidState().isEmpty() && depth(level, p) <= SHALLOW) {
+			if (Loaded.made(level, p) && !level.getBlockState(p).getFluidState().isEmpty() && depth(level, p) <= SHALLOW) {
 				return p;
 			}
 		}

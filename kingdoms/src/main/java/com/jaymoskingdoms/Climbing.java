@@ -232,7 +232,7 @@ public final class Climbing {
 			if (s.getFluidState().is(FluidTags.LAVA)) {
 				return false;
 			}
-			if (hatch(s) && !s.getValue(TrapDoorBlock.OPEN) && mob.level().isLoaded(q) && !Locks.barred(mob.level(), q, mob)) {
+			if (hatch(s) && !s.getValue(TrapDoorBlock.OPEN) && Loaded.made(mob.level(), q) && !Locks.barred(mob.level(), q, mob)) {
 				continue;
 			}
 			for (AABB box : s.getCollisionShape(ctx.level(), q).toAabbs()) {

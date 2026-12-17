@@ -1,6 +1,7 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -93,7 +94,7 @@ public final class WebSymbioteChests {
 		boolean bestLoot = false;
 		double bestDistance = Double.MAX_VALUE;
 		for (BlockPos pos : BlockPos.betweenClosed(base.offset(-REACH, -UP, -REACH), base.offset(REACH, UP, REACH))) {
-			if (!level.isLoaded(pos)) {
+			if (!Loaded.made(level, pos)) {
 				continue;
 			}
 			BlockState block = level.getBlockState(pos);

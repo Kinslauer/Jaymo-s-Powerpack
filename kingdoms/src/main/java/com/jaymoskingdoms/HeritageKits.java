@@ -2524,10 +2524,13 @@ public final class HeritageKits {
 			if (level.getGameTime() < rb.restoreAt()) {
 				continue;
 			}
-			it.remove();
-			if (!level.isLoaded(rb.pos())) {
-				continue;
+			if (!Loaded.made(level, rb.pos())) {
+				if (!level.isLoaded(rb.pos())) {
+					it.remove();
+				}
+				continue; // (still being loaded: tried again next step)
 			}
+			it.remove();
 			BlockState current = level.getBlockState(rb.pos());
 			if (!current.isAir() && !current.canBeReplaced()) {
 				continue;
@@ -2992,7 +2995,7 @@ public final class HeritageKits {
 		for (Iterator<Quickening> it = QUICKENINGS.iterator(); it.hasNext(); ) {
 			Quickening q = it.next();
 			ServerLevel level = q.level();
-			if (level.getGameTime() >= q.until() || !level.isLoaded(q.at())) {
+			if (level.getGameTime() >= q.until() || !Loaded.made(level, q.at())) {
 				it.remove();
 				continue;
 			}
@@ -3000,6 +3003,9 @@ public final class HeritageKits {
 			// a few tries each second (most spots are bare ground), up to BLOOM_QUICKEN_PER_SECOND growths
 			for (int i = 0; i < BLOOM_QUICKEN_PER_SECOND * 6 && grown < BLOOM_QUICKEN_PER_SECOND; i++) {
 				BlockPos pos = q.at().offset(level.getRandom().nextInt(r * 2 + 1) - r, level.getRandom().nextInt(3) - 1, level.getRandom().nextInt(r * 2 + 1) - r);
+				if (!Loaded.made(level, pos)) {
+					continue; // the spot is in a neighbouring chunk that isn't made yet: skip it rather than wait for it
+				}
 				if (BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, pos)) {
 					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 3, 0.25, 0.25, 0.25, 0.0);
 					grown++;

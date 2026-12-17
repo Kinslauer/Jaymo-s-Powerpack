@@ -568,7 +568,7 @@ final class Courts {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			int dist = SIGN_NEAR + random.nextInt(SIGN_FAR - SIGN_NEAR + 1);
 			int x = seat.getX() + (int)Math.round(Math.cos(angle) * dist), z = seat.getZ() + (int)Math.round(Math.sin(angle) * dist);
-			if (!level.hasChunkAt(new BlockPos(x, seat.getY(), z))) {
+			if (!Loaded.made(level, x - 2, z - 2, x + 2, z + 2)) {
 				continue;
 			}
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).below();

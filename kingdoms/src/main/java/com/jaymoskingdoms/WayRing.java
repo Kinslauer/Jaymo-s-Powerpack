@@ -500,7 +500,7 @@ public final class WayRing extends Item {
 			}
 			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
 			int x = Mth.floor(target.getX() + Math.cos(angle) * DROP_AWAY), z = Mth.floor(target.getZ() + Math.sin(angle) * DROP_AWAY);
-			if (!level.hasChunkAt(new BlockPos(x, target.getBlockY(), z))) {
+			if (!Loaded.made(level, x, z)) {
 				continue;
 			}
 			int y = Math.min(level.getMaxY() - 2, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + DROP_HIGH);

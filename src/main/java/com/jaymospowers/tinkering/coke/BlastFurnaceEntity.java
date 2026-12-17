@@ -1,5 +1,6 @@
 package com.jaymospowers.tinkering.coke;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.tinkering.Tinkering;
 import com.jaymospowers.tinkering.dangers.ForgeDangers;
 import net.minecraft.core.BlockPos;
@@ -59,7 +60,7 @@ public class BlastFurnaceEntity extends BlockEntity {
 	static boolean formed(Level level, BlockPos mouth, Direction out) {
 		BlockPos base = base(mouth, out);
 		for (BlockPos at : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, HEIGHT - 1, 1))) {
-			if (!level.isLoaded(at)) {
+			if (!Loaded.made(level, at)) {
 				return false;
 			}
 			boolean hollow = at.getX() == base.getX() && at.getZ() == base.getZ() && at.getY() > base.getY();

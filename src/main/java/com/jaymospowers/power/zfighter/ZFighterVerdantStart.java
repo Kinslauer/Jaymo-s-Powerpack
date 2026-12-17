@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.eden.Eden;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -339,7 +340,7 @@ public final class ZFighterVerdantStart {
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		for (int x = at.getX() - BED_REACH; x <= at.getX() + BED_REACH; x++) {
 			for (int z = at.getZ() - BED_REACH; z <= at.getZ() + BED_REACH; z++) {
-				if (!level.hasChunk(x >> 4, z >> 4)) {
+				if (!Loaded.made(level, x, z)) {
 					continue;
 				}
 				for (int y = at.getY() - BED_HEIGHT; y <= at.getY() + BED_HEIGHT; y++) {

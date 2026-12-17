@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.zfighter.ZFighterKingdoms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -239,7 +240,7 @@ public final class FutureHives {
 	private static void keep(ServerLevel level, LevelChunk chunk, Hive hive, @Nullable ServerPlayer player, boolean blood, long day) {
 		long now = level.getGameTime();
 		BlockPos heart = hive.heart();
-		if (!level.isLoaded(heart)) {
+		if (!Loaded.made(level, heart)) {
 			return;
 		}
 		if (hive.quietUntil() > now) {

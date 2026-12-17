@@ -695,7 +695,7 @@ public final class QuestJobs {
 	private static void defend(ServerLevel level, ServerPlayer player, Quest q, BlockPos at, double far, int tick) {
 		Quest.Objective o = q.objective();
 		if (!o.spawned()) {
-			if (far <= DEFEND_NEAR && level.isLoaded(at) && !Tales.ofTale(q)) {
+			if (far <= DEFEND_NEAR && Loaded.made(level, at) && !Tales.ofTale(q)) {
 				// (before dark: barricades, the children in, the bell: BoardScenes)
 				BoardScenes.dusk(level, player, q, at);
 			}
@@ -1191,14 +1191,17 @@ public final class QuestJobs {
 			List<BlockPos> picked = new ArrayList<>();
 			for (int pass = 0; pass < 2 && picked.size() < o.count(); pass++) {
 				for (int i = 0; i < 160 && picked.size() < o.count(); i++) {
-					BlockPos p = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-						at.offset(random.nextInt(LAMP_RADIUS * 2 + 1) - LAMP_RADIUS, 0, random.nextInt(LAMP_RADIUS * 2 + 1) - LAMP_RADIUS)), 2);
+					BlockPos column = at.offset(random.nextInt(LAMP_RADIUS * 2 + 1) - LAMP_RADIUS, 0, random.nextInt(LAMP_RADIUS * 2 + 1) - LAMP_RADIUS);
+					if (!Loaded.made(level, column.getX() - 2, column.getZ() - 2, column.getX() + 2, column.getZ() + 2)) {
+						continue;
+					}
+					BlockPos p = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column), 2);
 					boolean apart = true;
 					for (BlockPos other : picked) {
 						apart &= other.distSqr(p) >= LAMP_APART * LAMP_APART;
 					}
 					// (first the town's own ground, where lights are kept; then anywhere about it)
-					if (apart && level.isLoaded(p) && level.getBrightness(LightLayer.BLOCK, p) <= LAMP_DARK && level.getFluidState(p).isEmpty()
+					if (apart && Loaded.made(level, p) && level.getBrightness(LightLayer.BLOCK, p) <= LAMP_DARK && level.getFluidState(p).isEmpty()
 						&& (pass == 1 || Lamplight.kept(level, p))) {
 						picked.add(p.immutable());
 					}
@@ -1320,7 +1323,7 @@ public final class QuestJobs {
 		int now = 0;
 		if (q.kind() == Quest.BUILD) {
 			BlockPos site = o.pos().get();
-			if (!level.isLoaded(site)) {
+			if (!Loaded.made(level, site.getX() - BUILD_RADIUS, site.getZ() - BUILD_RADIUS, site.getX() + BUILD_RADIUS, site.getZ() + BUILD_RADIUS)) {
 				return false;
 			}
 			for (BlockPos p : BlockPos.betweenClosed(site.offset(-BUILD_RADIUS, -BUILD_HEIGHT, -BUILD_RADIUS), site.offset(BUILD_RADIUS, BUILD_HEIGHT, BUILD_RADIUS))) {
@@ -1329,7 +1332,7 @@ public final class QuestJobs {
 			now = Math.max(0, now - base(o));
 		} else if (q.kind() == Quest.LAMPS) {
 			for (BlockPos spot : spots(o.otherName())) {
-				if (!level.isLoaded(spot)) {
+				if (!Loaded.made(level, spot)) {
 					return false;
 				}
 				now += lit(level, spot) ? 1 : 0;

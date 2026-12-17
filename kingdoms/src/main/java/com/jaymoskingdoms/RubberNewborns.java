@@ -200,7 +200,7 @@ public final class RubberNewborns {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			int distance = COME_MIN + random.nextInt(COME_MAX - COME_MIN + 1);
 			BlockPos near = BlockPos.containing(player.getX() + Math.cos(angle) * distance, player.getY(), player.getZ() + Math.sin(angle) * distance);
-			if (!level.isLoaded(near) || !level.getBiome(near).is(RubberFolk.CANDY_CAVITY)) {
+			if (!Loaded.made(level, near) || !level.getBiome(near).is(RubberFolk.CANDY_CAVITY)) {
 				continue;
 			}
 			BlockPos at = Construction.standable(level, near, 3);

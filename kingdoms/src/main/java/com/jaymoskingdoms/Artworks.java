@@ -230,7 +230,7 @@ public final class Artworks {
 		int sx = max.getX() - min.getX() + 1, sy = max.getY() - min.getY() + 1, sz = max.getZ() - min.getZ() + 1;
 		for (int t = 0; t < tries; t++) {
 			BlockPos pos = new BlockPos(min.getX() + random.nextInt(sx), min.getY() + random.nextInt(sy), min.getZ() + random.nextInt(sz));
-			if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir() || level.canSeeSky(pos)) {
+			if (!Loaded.made(level, pos) || !Loaded.made(level, pos.offset(-3, 0, -3), pos.offset(3, 0, 3)) || !level.getBlockState(pos).isAir() || level.canSeeSky(pos)) {
 				continue;
 			}
 			int turn = random.nextInt(4);

@@ -647,7 +647,7 @@ public final class PrisonTalk {
 			v.removeAttached(Gags.GAGGED);
 		}
 		BlockPos back = v.getAttached(RETURN);
-		if (back != null && level.getNearestPlayer(v, 48.0) == null && level.isLoaded(back)) {
+		if (back != null && level.getNearestPlayer(v, 48.0) == null && Loaded.made(level, back.getX() - 10, back.getZ() - 10, back.getX() + 10, back.getZ() + 10)) {
 			// (caught and led back to the camp, out of anyone's sight)
 			v.removeAttached(RETURN);
 			RandomSource random = level.getRandom();

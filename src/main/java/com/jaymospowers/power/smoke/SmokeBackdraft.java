@@ -1,5 +1,6 @@
 package com.jaymospowers.power.smoke;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.power.ember.EmberFlashover;
 import java.util.ArrayList;
@@ -109,7 +110,7 @@ final class SmokeBackdraft {
 	}
 
 	private static boolean burning(ServerLevel level, BlockPos pos) {
-		if (!level.isLoaded(pos)) {
+		if (!Loaded.made(level, pos)) {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);

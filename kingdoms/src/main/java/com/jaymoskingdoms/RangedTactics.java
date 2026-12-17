@@ -613,7 +613,7 @@ public final class RangedTactics {
 	/** Standing room (air to stand in, a floor under) near {@code at}, within a few blocks of {@code y}. */
 	static @Nullable BlockPos ground(ServerLevel level, Vec3 at, int y) {
 		BlockPos column = BlockPos.containing(at.x, y, at.z);
-		if (!level.isLoaded(column)) {
+		if (!Loaded.made(level, column)) {
 			// (never ground in a chunk that isn't loaded: reading it would load it, and the server stood waiting on it, Andy's
 			// clip of 2026-12-15, the Deck 9.5 s behind)
 			return null;

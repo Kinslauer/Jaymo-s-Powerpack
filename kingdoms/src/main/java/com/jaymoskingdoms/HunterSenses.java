@@ -169,7 +169,7 @@ public final class HunterSenses {
 
 	/** A lair at {@code at}, if it's near {@code player}: a column of motes over it that only they see. */
 	static void lair(ServerLevel level, ServerPlayer player, BlockPos at) {
-		if (Raids.horizontal(at, player.blockPosition()) > LAIR_REACH * LAIR_REACH || !level.isLoaded(at)) {
+		if (Raids.horizontal(at, player.blockPosition()) > LAIR_REACH * LAIR_REACH || !Loaded.made(level, at)) {
 			return;
 		}
 		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());

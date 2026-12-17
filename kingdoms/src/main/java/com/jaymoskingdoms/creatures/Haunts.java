@@ -370,7 +370,7 @@ public final class Haunts {
 			}
 			for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
 				BlockPos n = p.relative(d);
-				if (n.distManhattan(at) > SHUT_IN_REACH || !seen.add(n) || !level.isLoaded(n)) {
+				if (n.distManhattan(at) > SHUT_IN_REACH || !seen.add(n) || !com.jaymoskingdoms.Loaded.made(level, n)) {
 					continue;
 				}
 				var state = level.getBlockState(n);

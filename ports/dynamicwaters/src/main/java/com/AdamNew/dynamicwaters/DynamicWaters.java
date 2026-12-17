@@ -342,7 +342,7 @@ public class DynamicWaters {
                 break;
             }
             int terrainY = Integer.MIN_VALUE;
-            if (level.hasChunk(((int) mx) >> 4, ((int) mz) >> 4)) {
+            if (Loaded.made(level, (int) mx, (int) mz)) {
                 terrainY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, (int) mx, (int) mz);
                 if (terrainY < seaLevel) {
                     sb.append("  ends: SEA (terrain y=").append(terrainY).append(")");

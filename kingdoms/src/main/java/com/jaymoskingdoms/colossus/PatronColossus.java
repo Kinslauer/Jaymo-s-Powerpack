@@ -150,7 +150,7 @@ public final class PatronColossus extends Entity {
 	/** Moves it to stand on the ground at {@code x, z} (keeping its height where the ground isn't loaded). */
 	void standAt(ServerLevel level, double x, double z) {
 		BlockPos column = BlockPos.containing(x, this.getY(), z);
-		double y = level.isLoaded(column) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) : this.getY();
+		double y = com.jaymoskingdoms.Loaded.made(level, column) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) : this.getY();
 		this.setPos(x, y, z);
 	}
 

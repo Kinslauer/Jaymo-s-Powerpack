@@ -1,6 +1,6 @@
 package com.jaymospowers.power.web;
 
-import net.minecraft.core.BlockPos;
+import com.jaymospowers.core.Loaded;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -89,7 +89,7 @@ public final class WebLeap {
 				xz += stride;
 				y += v;
 				Vec3 offset = across.scale(xz).add(0, Math.max(i == ticks - 1 ? span.y : -Double.MAX_VALUE, y), 0);
-				if (!player.level().hasChunkAt(BlockPos.containing(start.add(offset)))
+				if (!Loaded.made(player.level(), Mth.floor(start.x + offset.x), Mth.floor(start.z + offset.z))
 					|| !player.level().noCollision(player, body.move(offset))) {
 					clear = false;
 					break;

@@ -1159,7 +1159,7 @@ public final class CampNights {
 	/** {@code at} brought down (or up) to the ground there, near height {@code y}. */
 	private static Vec3 ground(ServerLevel level, Vec3 at, double y) {
 		int x = Mth.floor(at.x), z = Mth.floor(at.z);
-		if (!level.isLoaded(new BlockPos(x, (int) y, z))) {
+		if (!Loaded.made(level, new BlockPos(x, (int) y, z))) {
 			return new Vec3(at.x, y, at.z);
 		}
 		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);

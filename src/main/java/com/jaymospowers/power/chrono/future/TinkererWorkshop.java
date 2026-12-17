@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.zfighter.TinkererKeepsakes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -398,7 +399,7 @@ public final class TinkererWorkshop {
 		Direction out = site.outward();
 		BlockPos chair = core.relative(out);
 		List<Mob> there = level.getEntitiesOfClass(Mob.class, new AABB(core).inflate(REMAINS_NEAR), m -> m.entityTags().contains(REMAINS_TAG));
-		if (!there.isEmpty() || !level.isLoaded(chair)) {
+		if (!there.isEmpty() || !Loaded.made(level, chair)) {
 			return;
 		}
 		level.getEntitiesOfClass(Display.BlockDisplay.class, new AABB(chair).inflate(2.0), d -> d.entityTags().contains(SEAT_TAG)).forEach(d -> d.discard());

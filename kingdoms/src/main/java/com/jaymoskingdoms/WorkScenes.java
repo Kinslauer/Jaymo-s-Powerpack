@@ -1149,7 +1149,7 @@ final class WorkScenes {
 		}
 		BlockPos pos = s.lit;
 		s.lit = null;
-		if (!level.isLoaded(pos)) {
+		if (!Loaded.made(level, pos)) {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);

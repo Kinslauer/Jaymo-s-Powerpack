@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.wounds.Tripped;
 import java.util.HashMap;
@@ -278,7 +279,7 @@ public final class WebBruteMovement {
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			Vec3 toward = side.getUnitVec3();
 			Vec3 moved = player.position().add(toward.scale(player.getBbWidth() * 0.5 + 0.35));
-			if (!player.level().hasChunkAt(BlockPos.containing(moved))
+			if (!Loaded.made(player.level(), BlockPos.containing(moved))
 				|| player.level().noCollision(player, box.deflate(0, 0.08, 0).move(toward.scale(0.27)))) {
 				continue;
 			}
@@ -300,7 +301,7 @@ public final class WebBruteMovement {
 	private static boolean ledge(ServerPlayer player, AABB box, Vec3 out) {
 		Vec3 over = out.scale(-(player.getBbWidth() * 0.5 + 0.35));
 		AABB landing = box.move(over).move(0, 0.42, 0);
-		return player.level().hasChunkAt(BlockPos.containing(player.position().add(over)))
+		return Loaded.made(player.level(), BlockPos.containing(player.position().add(over)))
 			&& player.level().noCollision(player, landing)
 			&& !player.level().noCollision(player, new AABB(landing.minX, landing.minY - 0.95, landing.minZ,
 				landing.maxX, landing.minY, landing.maxZ));

@@ -1382,7 +1382,7 @@ public final class Moments {
 			double a = random.nextDouble() * Math.PI * 2.0;
 			int d = min + random.nextInt(Math.max(1, max - min + 1));
 			int x = at.getX() + (int) Math.round(Math.cos(a) * d), z = at.getZ() + (int) Math.round(Math.sin(a) * d);
-			if (!level.hasChunkAt(new BlockPos(x, at.getY(), z))) {
+			if (!Loaded.made(level, x - clear, z - clear, x + clear, z + clear)) {
 				continue;
 			}
 			BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

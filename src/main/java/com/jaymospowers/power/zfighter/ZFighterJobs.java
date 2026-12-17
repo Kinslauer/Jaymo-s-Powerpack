@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -263,7 +264,7 @@ final class ZFighterJobs {
 		BlockPos place = BlockPos.of(job.place());
 		double d = Math.sqrt(player.blockPosition().distSqr(place));
 		if (!job.has(ZFighterSideQuests.SPAWNED)) {
-			if (d <= SET_OUT && level.isLoaded(place)) {
+			if (d <= SET_OUT && Loaded.made(level, place.offset(-6, 0, -6), place.offset(6, 0, 6))) {
 				spawn(level, player, job, place);
 				ZFighterSideQuests.replace(player, job, job.flag(ZFighterSideQuests.SPAWNED));
 			}

@@ -3,6 +3,7 @@ package com.jaymospowers.power.web;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.Debris;
+import com.jaymospowers.core.Loaded;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -270,10 +271,10 @@ public final class WebSlam {
 	/** The same local terrain impact as the normal heavy landing. */
 	static void breakGround(ServerPlayer player, Vec3 impact, double speed) {
 		ServerLevel level = player.level();
-		if (level.hasChunkAt(BlockPos.containing(impact)) && player.onGround() && player.mayBuild()
+		if (Loaded.made(level, BlockPos.containing(impact)) && player.onGround() && player.mayBuild()
 			&& level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) {
 			Debris.smash(level, impact.subtract(0, 0.5, 0), speed, player,
-				pos -> level.hasChunkAt(pos) && level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos));
+				pos -> Loaded.made(level, pos) && level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos));
 		}
 	}
 

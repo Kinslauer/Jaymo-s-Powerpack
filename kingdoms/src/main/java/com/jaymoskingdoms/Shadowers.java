@@ -296,7 +296,7 @@ final class Shadowers {
 			float yaw = player.getYRot() + 180.0F + (random.nextFloat() - 0.5F) * 100.0F;
 			double r = START_NEAR + random.nextDouble() * (START_FAR - START_NEAR);
 			BlockPos at = Construction.standable(level, BlockPos.containing(player.position().add(Vec3.directionFromRotation(0.0F, yaw).scale(r))), 4);
-			if (level.isLoaded(at) && Math.abs(at.getY() - player.getBlockY()) <= 6 && level.getFluidState(at).isEmpty()) {
+			if (Loaded.made(level, at) && Math.abs(at.getY() - player.getBlockY()) <= 6 && level.getFluidState(at).isEmpty()) {
 				return at;
 			}
 		}

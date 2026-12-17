@@ -392,7 +392,7 @@ public final class DayPlans {
 				continue;
 			}
 			at.set(n.x, n.y - 1, n.z);
-			if (level.isLoaded(at) && level.getBlockState(at).is(OFF_ROAD)) {
+			if (Loaded.made(level, at) && level.getBlockState(at).is(OFF_ROAD)) {
 				n.costMalus += OFF_ROAD_COST;
 			}
 		}

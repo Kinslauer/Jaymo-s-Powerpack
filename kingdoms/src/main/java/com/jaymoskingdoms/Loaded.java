@@ -62,6 +62,22 @@ public final class Loaded {
 		return level.hasChunksAt(minX, minZ, maxX, maxZ);
 	}
 
+	/**
+	 * Some chunk under the block columns {@code minX..maxX, minZ..maxZ} is on its way: held loaded (isLoaded is true of it)
+	 * but not made yet. For a one-time look at land that should wait for it rather than miss it; a chunk with no ticket at
+	 * all isn't on its way, so this can't hold anything back for good.
+	 */
+	public static boolean beingMade(ServerLevel level, int minX, int minZ, int maxX, int maxZ) {
+		for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+			for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+				if (level.getChunkSource().hasChunk(cx, cz) && level.getChunkSource().getChunkNow(cx, cz) == null) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** {@link #made(LevelReader, int, int, int, int)} over the columns between {@code a} and {@code b} (heights unused). */
 	public static boolean made(LevelReader level, BlockPos a, BlockPos b) {
 		return made(level, Math.min(a.getX(), b.getX()), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()));

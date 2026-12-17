@@ -545,7 +545,7 @@ public final class ZombieHordes {
 		}
 		for (int i = 0; i < 8; i++) {
 			BlockPos p = centre.offset((i & 1) * 12 - 6, 0, ((i >> 1) & 1) * 12 - 6);
-			if (level.isLoaded(p) && !level.getFluidState(level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, p).below()).isEmpty()) {
+			if (Loaded.made(level, p) && !level.getFluidState(level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, p).below()).isEmpty()) {
 				return true;
 			}
 		}

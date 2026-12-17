@@ -113,7 +113,7 @@ final class BeastCall {
 			double turn = Math.toRadians(player.getYRot() + (level.getRandom().nextDouble() - 0.5) * 140.0);
 			double d = FAR_MIN + level.getRandom().nextDouble() * (FAR_MAX - FAR_MIN);
 			int x = (int) Math.floor(player.getX() - Math.sin(turn) * d), z = (int) Math.floor(player.getZ() + Math.cos(turn) * d);
-			if (!level.hasChunkAt(new BlockPos(x, player.getBlockY(), z))) {
+			if (!Loaded.made(level, x, z)) {
 				continue;
 			}
 			BlockPos feet = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

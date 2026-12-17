@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Meditate;
 import java.util.HashSet;
 import java.util.List;
@@ -213,7 +214,7 @@ public final class ZFighterOldFace {
 			}
 			Entity who = friend(level, player);
 			if (who == null) {
-				if (player.blockPosition().distSqr(field) < FIELD_NEAR * FIELD_NEAR && level.hasChunkAt(field)) {
+				if (player.blockPosition().distSqr(field) < FIELD_NEAR * FIELD_NEAR && Loaded.made(level, field)) {
 					put(level, player, field);
 				}
 				continue;

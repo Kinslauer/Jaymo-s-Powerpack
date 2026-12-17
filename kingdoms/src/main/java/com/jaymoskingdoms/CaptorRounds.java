@@ -454,7 +454,7 @@ public final class CaptorRounds {
 			for (double turn : turns) {
 				double a = base + turn;
 				int x = Mth.floor(at.getX() + 0.5 + Math.cos(a) * dist), z = Mth.floor(at.getZ() + 0.5 + Math.sin(a) * dist);
-				if (!level.isLoaded(new BlockPos(x, at.getY(), z))) {
+				if (!Loaded.made(level, new BlockPos(x, at.getY(), z))) {
 					continue;
 				}
 				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);

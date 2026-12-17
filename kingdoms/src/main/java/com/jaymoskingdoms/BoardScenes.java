@@ -537,7 +537,7 @@ final class BoardScenes {
 	/** Cleared: something left behind that tells where they came from. */
 	private static void leftBehind(ServerLevel level, ServerPlayer player, Quest q) {
 		BlockPos site = q.objective().pos().orElse(null);
-		if (site == null || !level.isLoaded(site)) {
+		if (site == null || !Loaded.made(level, site)) {
 			return;
 		}
 		String den = q.objective().otherName();
@@ -649,7 +649,7 @@ final class BoardScenes {
 	/** A build done: the poster's mark goes up on it (a banner in their colour), and the watchers clap. */
 	private static void mark(ServerLevel level, ServerPlayer player, Quest q) {
 		BlockPos site = q.objective().pos().orElse(null);
-		if (site == null || !level.isLoaded(site)) {
+		if (site == null || !Loaded.made(level, site)) {
 			return;
 		}
 		DyeColor colour = DyeColor.byId(Math.floorMod(q.giver().uuid().hashCode(), 16));
@@ -718,7 +718,7 @@ final class BoardScenes {
 	/** The dust clears on what was behind it: a seam the fall had hidden, and the pick someone left there. */
 	private static void dust(ServerLevel level, ServerPlayer player, Quest q) {
 		BlockPos site = q.objective().pos().orElse(null);
-		if (site == null || !level.isLoaded(site)) {
+		if (site == null || !Loaded.made(level, site)) {
 			return;
 		}
 		level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, site.getX() + 0.5, site.getY() + 1.0, site.getZ() + 0.5, 30, 2.0, 1.2, 2.0, 0.01);
@@ -775,7 +775,7 @@ final class BoardScenes {
 			ServerPlayer p = level.getServer().getPlayerList().getPlayer(COLLECT_FOR.getOrDefault(e.getKey(), new UUID(0L, 0L)));
 			BlockPos chest = e.getValue();
 			if (p == null || p.level() != level || p.distanceToSqr(Vec3.atCenterOf(chest)) > COLLECTOR_NEAR * COLLECTOR_NEAR
-				|| p.distanceToSqr(Vec3.atCenterOf(chest)) < 14.0 * 14.0 || !level.isLoaded(chest)) {
+				|| p.distanceToSqr(Vec3.atCenterOf(chest)) < 14.0 * 14.0 || !Loaded.made(level, chest)) {
 				continue;
 			}
 			it.remove();
@@ -920,7 +920,7 @@ final class BoardScenes {
 				continue;
 			}
 			BlockPos bed = McaCompat.home(v).map(g -> g.pos()).orElse(null);
-			if (bed == null || !level.isLoaded(bed) || !(level.getBlockState(bed).getBlock() instanceof BedBlock) || level.getBlockState(bed).getValue(BedBlock.OCCUPIED)
+			if (bed == null || !Loaded.made(level, bed) || !(level.getBlockState(bed).getBlock() instanceof BedBlock) || level.getBlockState(bed).getValue(BedBlock.OCCUPIED)
 				|| bed.distSqr(v.blockPosition()) > 48 * 48) {
 				continue;
 			}

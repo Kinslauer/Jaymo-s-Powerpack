@@ -293,7 +293,7 @@ public final class VigilanteTrials {
 			int x = Integer.parseInt(f[0]), z = Integer.parseInt(f[1]);
 			for (ServerPlayer p : level.players()) {
 				double dx = p.getX() - x, dz = p.getZ() - z;
-				if (dx * dx + dz * dz < SET_OUT_RANGE * SET_OUT_RANGE && level.hasChunkAt(new BlockPos(x, 64, z))) {
+				if (dx * dx + dz * dz < SET_OUT_RANGE * SET_OUT_RANGE && Loaded.made(level, x - 2, z - 2, x + 2, z + 2)) {
 					set(level, x, z, Integer.parseInt(f[2]));
 					sites.set(i, f[0] + ";" + f[1] + ";" + f[2] + ";1");
 					changed = true;
@@ -364,7 +364,7 @@ public final class VigilanteTrials {
 				for (int i = 0; i < 8 && run.goal == null; i++) {
 					double angle = random.nextDouble() * Math.PI * 2.0;
 					BlockPos column = c.offset((int)(Math.cos(angle) * RUN_DISTANCE), 0, (int)(Math.sin(angle) * RUN_DISTANCE));
-					if (level.hasChunkAt(column)) {
+					if (Loaded.made(level, column)) {
 						BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 						if (level.getFluidState(at.below()).isEmpty()) {
 							run.goal = at;
@@ -464,7 +464,8 @@ public final class VigilanteTrials {
 		for (int i = 0; i < 8; i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			BlockPos column = run.chest.offset((int)(Math.cos(angle) * CAMP_FROM), 0, (int)(Math.sin(angle) * CAMP_FROM));
-			if (!level.hasChunkAt(column)) {
+			// (the bed, the strongbox 4 blocks to one side and the blocks next to them that placing them updates)
+			if (!Loaded.made(level, column.offset(-5, 0, -5), column.offset(5, 0, 5))) {
 				continue;
 			}
 			BlockPos foot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

@@ -709,7 +709,7 @@ final class SitDownTalks {
 
 	/** Room to stand at {@code q}: nothing in the way there or overhead, firm ground under it. */
 	private static boolean standing(ServerLevel level, BlockPos q) {
-		return level.isLoaded(q) && level.getBlockState(q).getCollisionShape(level, q).isEmpty()
+		return Loaded.made(level, q) && level.getBlockState(q).getCollisionShape(level, q).isEmpty()
 			&& level.getBlockState(q.above()).getCollisionShape(level, q.above()).isEmpty()
 			&& level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP);
 	}

@@ -428,7 +428,7 @@ final class ArtShapes {
 
 	/** Whether {@code caster} may change the block at {@code pos}: they may build, it's theirs to touch, in the border and loaded. */
 	static boolean mayTouch(ServerLevel level, Player caster, BlockPos pos) {
-		return caster.mayBuild() && level.mayInteract(caster, pos) && level.getWorldBorder().isWithinBounds(pos) && level.isLoaded(pos);
+		return caster.mayBuild() && level.mayInteract(caster, pos) && level.getWorldBorder().isWithinBounds(pos) && Loaded.made(level, pos);
 	}
 
 	/**

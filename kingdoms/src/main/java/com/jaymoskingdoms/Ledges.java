@@ -58,7 +58,7 @@ public final class Ledges {
 
 	/** Whether there's something to stand on (or water to land in) at {@code at} or within {@link #SAFE_DROP} below it. */
 	private static boolean footing(ServerLevel level, BlockPos at) {
-		if (!level.isLoaded(at)) {
+		if (!Loaded.made(level, at)) {
 			return true;
 		}
 		BlockPos.MutableBlockPos p = at.mutable();

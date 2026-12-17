@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.fx.MagicFx;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
@@ -313,7 +314,7 @@ public final class ZFighterDragonRise {
 				} else {
 					light.landed = now;
 					int cx = net.minecraft.util.Mth.floor(light.to.x) >> 4, cz = net.minecraft.util.Mth.floor(light.to.z) >> 4;
-					light.groundY = light.level.hasChunk(cx, cz)
+					light.groundY = Loaded.made(light.level, cx << 4, cz << 4)
 						? light.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(light.to)).getY() : light.from.y - 2.0;
 					light.level.playSound(null, light.to.x, light.from.y, light.to.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 3.0F, 0.6F);
 				}

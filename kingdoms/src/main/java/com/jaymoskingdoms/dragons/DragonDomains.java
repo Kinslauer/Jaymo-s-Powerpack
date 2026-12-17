@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.dragons;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -134,7 +135,7 @@ public final class DragonDomains {
 			for (int i = 0; i < domains.size(); i++) {
 				Domain d = domains.get(i);
 				EntityType<? extends WindDragon> type = d.kind().dragon();
-				if (type == null || !level.isLoaded(d.at()) || !level.areEntitiesLoaded(ChunkPos.pack(d.at())) || !someoneNear(level, d.at())) {
+				if (type == null || !Loaded.made(level, d.at()) || !level.areEntitiesLoaded(ChunkPos.pack(d.at())) || !someoneNear(level, d.at())) {
 					continue;
 				}
 				boolean there = !level.getEntitiesOfClass(WindDragon.class, new AABB(d.at()).inflate(DRAGON_NEAR),

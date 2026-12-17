@@ -227,7 +227,7 @@ public final class Services {
 				double angle = Math.PI * 2.0 * ((b + turn) % OUT_BEARINGS) / OUT_BEARINGS;
 				int x = seat.getX() + Mth.floor(Math.cos(angle) * r), z = seat.getZ() + Mth.floor(Math.sin(angle) * r);
 				BlockPos column = new BlockPos(x, seat.getY(), z);
-				if (!level.isLoaded(column)) {
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

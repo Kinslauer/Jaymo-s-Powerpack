@@ -30,7 +30,7 @@ public class ServerPlayNetworkHandlerMixin {
         ServerLevel serverWorld = this.player.level();
         BlockPos blockPos = packet.pos();
 
-        if (serverWorld.hasChunkAt(blockPos)) {
+        if (com.jaymoskingdoms.Loaded.made(serverWorld, blockPos)) {
             BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
 
             if (!(blockEntity instanceof GravestoneBlockEntity)) {

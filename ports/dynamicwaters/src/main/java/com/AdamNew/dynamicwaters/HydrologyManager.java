@@ -791,7 +791,7 @@ public class HydrologyManager {
         if (level == null)
             return false;
 
-        if (!level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) {
+        if (!Loaded.made(level, pos)) {
             return false;
         }
 
@@ -2477,7 +2477,7 @@ public class HydrologyManager {
         final StringBuilder sb = new StringBuilder();
         for (int z = z0; z <= z1; z++) {
             for (int x = x0; x <= x1; x++) {
-                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                if (!Loaded.made(level, x, z)) continue;
                 final int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
                 if (!level.getFluidState(new net.minecraft.core.BlockPos(x, top, z)).is(net.minecraft.tags.FluidTags.WATER)) continue;
                 final net.minecraft.world.phys.Vec3 f = getRiverFlow(x, top, z, level);

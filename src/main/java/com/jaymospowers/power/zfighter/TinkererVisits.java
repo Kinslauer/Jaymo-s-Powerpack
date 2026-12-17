@@ -462,7 +462,7 @@ public final class TinkererVisits {
 	/** Dry, open ground at the top of (x, z), loaded; null if there's none. */
 	private static @Nullable BlockPos ground(ServerLevel level, double x, double z) {
 		BlockPos column = BlockPos.containing(x, 0.0, z);
-		if (!level.hasChunkAt(column)) {
+		if (!com.jaymospowers.core.Loaded.made(level, column.getX(), column.getZ())) {
 			return null;
 		}
 		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

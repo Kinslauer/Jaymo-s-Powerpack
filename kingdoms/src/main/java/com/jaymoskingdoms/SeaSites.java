@@ -262,7 +262,7 @@ final class SeaSites {
 		if (at == null) {
 			return false;
 		}
-		return !level.isLoaded(at) || level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM);
+		return !Loaded.made(level, at) || level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM);
 	}
 
 	/** Her helm as rigged, if it still stands there; else one set now ({@link #helm}), or null. */

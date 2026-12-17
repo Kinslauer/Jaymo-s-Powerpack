@@ -2,6 +2,7 @@ package com.jaymoskingdoms.colossus;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Karma;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Patrons;
 import com.jaymoskingdoms.oldage.ProvingGrounds;
@@ -465,7 +466,7 @@ public final class Shades {
 			for (int dy = 4; dy >= -5; dy--) {
 				BlockPos feet = BlockPos.containing(x, baseY + dy, z);
 				BlockPos below = feet.below();
-				if (!level.isLoaded(feet) || !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+				if (!Loaded.made(level, feet) || !level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
 					continue;
 				}
 				AABB box = new AABB(x - 0.3, feet.getY(), z - 0.3, x + 0.3, feet.getY() + PatronShade.HEIGHT, z + 0.3);

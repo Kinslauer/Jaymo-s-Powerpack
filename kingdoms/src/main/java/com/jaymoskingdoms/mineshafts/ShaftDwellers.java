@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.mineshafts;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.beasts.Beasts;
 import com.jaymoskingdoms.creatures.Creatures;
 import com.jaymoskingdoms.creatures.Digger;
@@ -154,7 +155,7 @@ public final class ShaftDwellers {
 			BlockPos column = from.offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d));
 			for (int dy = 4; dy >= -4; dy--) {
 				BlockPos at = column.above(dy);
-				if (level.isLoaded(at) && ShaftMiners.open(level, at) && ShaftMiners.open(level, at.above()) && level.getBlockState(at.below()).isSolid()
+				if (Loaded.made(level, at) && ShaftMiners.open(level, at) && ShaftMiners.open(level, at.above()) && level.getBlockState(at.below()).isSolid()
 					&& level.getBrightness(LightLayer.BLOCK, at) < LIGHT_BELOW && !level.canSeeSky(at) && Mineshafts.in(level, at)) {
 					return at;
 				}

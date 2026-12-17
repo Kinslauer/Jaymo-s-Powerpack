@@ -119,7 +119,7 @@ final class SquadMounts {
 	private static @Nullable BlockPos water(ServerLevel level, BlockPos centre, RandomSource random) {
 		for (int tries = 0; tries < 10; tries++) {
 			BlockPos column = centre.offset(random.nextInt(WATER_REACH * 2 + 1) - WATER_REACH, 0, random.nextInt(WATER_REACH * 2 + 1) - WATER_REACH);
-			if (!level.isLoaded(column)) {
+			if (!Loaded.made(level, column, column.offset(3, 0, 3))) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, column).below();

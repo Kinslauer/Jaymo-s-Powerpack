@@ -265,7 +265,7 @@ public final class Outings {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			int r = OUT_MIN + random.nextInt(OUT_MORE);
 			BlockPos column = f.seat().offset((int) (Math.cos(angle) * r), 0, (int) (Math.sin(angle) * r));
-			if (!level.isLoaded(column)) {
+			if (!Loaded.made(level, column)) {
 				continue;
 			}
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -615,7 +615,7 @@ public final class Outings {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-reach, -2, -reach), at.offset(reach, 2, reach))) {
-			if (!level.isLoaded(p)) {
+			if (!Loaded.made(level, p)) {
 				continue;
 			}
 			BlockState st = level.getBlockState(p);

@@ -1,5 +1,6 @@
 package com.jaymospowers.power.web;
 
+import com.jaymospowers.core.Loaded;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
@@ -149,7 +150,7 @@ public final class WebRedHunt {
 				// far off: a leg of the way at a time, on the ground there
 				Vec3 step = host.position().add(to.scale(STEP / distance));
 				int x = (int)Math.floor(step.x), z = (int)Math.floor(step.z);
-				double y = level.hasChunk(x >> 4, z >> 4) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : host.getY();
+				double y = Loaded.made(level, x, z) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : host.getY();
 				goal = new Vec3(step.x, y, step.z);
 			}
 			hunt.heading = goal;

@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.jaymoskingdoms.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["ChunkGeneratorStructureStateMixin", "StructureBiomesMixin", "StructurePaletteMixin", "StructureStartMixin", "SinglePoolElementAccessor", "TemplatePoolAccessor", "StructureTemplateAccessor", "ExplorationMapScoutMixin", "OverworldBiomeBuilderMixin", "MultiNoiseBiomeSourceMixin", "ParameterListsBootstrapMixin", "TemplateFeatureMixin", "StructureCheckReadMixin", "PoolElementGroundMixin"],
+	"mixins": ["ChunkGeneratorStructureStateMixin", "StructureBiomesMixin", "StructurePaletteMixin", "StructureStartMixin", "SinglePoolElementAccessor", "TemplatePoolAccessor", "StructureTemplateAccessor", "ExplorationMapScoutMixin", "LocateScoutMixin", "OverworldBiomeBuilderMixin", "MultiNoiseBiomeSourceMixin", "ParameterListsBootstrapMixin", "TemplateFeatureMixin", "StructureCheckReadMixin", "PoolElementGroundMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

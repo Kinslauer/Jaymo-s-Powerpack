@@ -2,6 +2,7 @@
 // Kingdoms (GPL-3.0). Licence: kingdoms/src/main/resources/licenses/the-graveyard/.
 package com.jaymoskingdoms.graveyard.entities.ai.goals;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.graveyard.Graveyard;
 import com.jaymoskingdoms.graveyard.entities.CorvidEntity;
 import com.jaymoskingdoms.graveyard.init.TGTags;
@@ -80,8 +81,7 @@ public class FlyOntoPerchGoal extends WaterAvoidingRandomFlyingGoal {
         }
 
         int reach = SEARCH_RADIUS;
-        return world.hasChunkAt(home.offset(-reach, 0, -reach)) && world.hasChunkAt(home.offset(reach, 0, reach))
-                && world.hasChunkAt(home.offset(-reach, 0, reach)) && world.hasChunkAt(home.offset(reach, 0, -reach));
+        return Loaded.made(world, home.offset(-reach, 0, -reach), home.offset(reach, 0, reach));
     }
 
     @Nullable

@@ -451,7 +451,7 @@ public final class NobleTyrants {
 
 	/** (q21) Sheltering at home: the doors near it are shut and barred. */
 	static void barDoors(ServerLevel level, Villager v, BlockPos home) {
-		if (lawOf(v) == null || !level.isLoaded(home)) {
+		if (lawOf(v) == null || !Loaded.made(level, home.offset(-BAR_REACH, 0, -BAR_REACH), home.offset(BAR_REACH, 0, BAR_REACH))) {
 			return;
 		}
 		for (BlockPos p : BlockPos.betweenClosed(home.offset(-BAR_REACH, -1, -BAR_REACH), home.offset(BAR_REACH, 2, BAR_REACH))) {

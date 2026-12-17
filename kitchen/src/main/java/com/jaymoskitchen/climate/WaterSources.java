@@ -1,6 +1,7 @@
 package com.jaymoskitchen.climate;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.delight.CookwareBlock;
 import com.jaymoskitchen.tanning.Hides;
 import com.mojang.serialization.Codec;
@@ -220,7 +221,7 @@ public final class WaterSources {
 			long now = level.getGameTime();
 			for (Refill refill : refills) {
 				BlockPos pos = BlockPos.of(refill.pos());
-				if (refill.at() > now || !level.isLoaded(pos)) {
+				if (refill.at() > now || !Loaded.made(level, pos)) {
 					left.add(refill);
 					continue;
 				}

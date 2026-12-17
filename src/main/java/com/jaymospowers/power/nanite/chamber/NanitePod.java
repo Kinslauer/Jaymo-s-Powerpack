@@ -185,7 +185,7 @@ public final class NanitePod {
 		}
 		final ServerLevel level = server.getLevel(home.dimension());
 		final Vec3 from = Vec3.atBottomCenterOf(home.pos()).add(0.0, 1.0, 0.0);
-		if (level != null && level.isLoaded(home.pos())) {
+		if (level != null && com.jaymospowers.core.Loaded.made(level, home.pos())) {
 			NaniteChamber.setFull(level, home.pos(), false);
 			NaniteChamber.stream(level, to, Vec3.atCenterOf(home.pos()), false);
 			level.playSound(null, home.pos(), NanoSounds.THRUST_START, SoundSource.BLOCKS, 1.0F, 0.8F);

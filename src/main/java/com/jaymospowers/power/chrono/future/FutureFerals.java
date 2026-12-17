@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -209,7 +210,7 @@ public final class FutureFerals {
 			z = home.getZ() + (feral.getZ() - home.getZ()) * 0.5;
 		}
 		int ix = (int) Math.floor(x), iz = (int) Math.floor(z);
-		if (!feral.level().isLoaded(new BlockPos(ix, 0, iz))) {
+		if (!Loaded.made(feral.level(), ix, iz)) {
 			return;
 		}
 		int y = feral.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ix, iz);

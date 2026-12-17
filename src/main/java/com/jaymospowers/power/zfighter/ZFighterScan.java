@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -177,7 +178,7 @@ public final class ZFighterScan {
 		}
 		BlockPos at = kind == ZFighterSensesNet.SCAN_BLOCK ? pos : player.blockPosition();
 		if (kind == ZFighterSensesNet.SCAN_BLOCK) {
-			if (player.getEyePosition().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(at)) > (BLOCK_RANGE + 2.0) * (BLOCK_RANGE + 2.0) || !level.isLoaded(at)) {
+			if (player.getEyePosition().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(at)) > (BLOCK_RANGE + 2.0) * (BLOCK_RANGE + 2.0) || !Loaded.made(level, at)) {
 				return null;
 			}
 			List<Component> lines = ZFighterScanInfo.block(level, at);

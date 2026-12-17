@@ -504,7 +504,7 @@ public final class StoryHard {
 				it.remove();
 				continue;
 			}
-			if (!level.isLoaded(v.at())) {
+			if (!Loaded.made(level, v.at())) {
 				continue;
 			}
 			Vec3 chain = Vec3.atCenterOf(v.at());

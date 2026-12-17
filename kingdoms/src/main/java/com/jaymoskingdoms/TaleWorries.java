@@ -178,7 +178,7 @@ final class TaleWorries {
 			return true;
 		}
 		GlobalPos home = v.getBrain().getMemory(MemoryModuleType.HOME).orElse(null);
-		if (home == null || home.dimension() != level.dimension() || !level.isLoaded(home.pos())) {
+		if (home == null || home.dimension() != level.dimension() || !Loaded.made(level, home.pos())) {
 			return false;
 		}
 		BlockPos bed = home.pos();

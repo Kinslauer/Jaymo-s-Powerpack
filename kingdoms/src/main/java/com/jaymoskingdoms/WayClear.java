@@ -293,7 +293,7 @@ final class WayClear {
 		}
 		for (Iterator<Mend> it = MENDS.iterator(); it.hasNext();) {
 			Mend m = it.next();
-			if (m.level.getGameTime() >= m.due && m.level.isLoaded(m.at)
+			if (m.level.getGameTime() >= m.due && Loaded.made(m.level, m.at)
 				&& m.level.getEntitiesOfClass(LivingEntity.class, new AABB(m.at).inflate(MEND_CLEAR), LivingEntity::isAlive).isEmpty()) {
 				putBack(m);
 				it.remove();

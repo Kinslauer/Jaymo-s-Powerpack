@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -330,7 +331,7 @@ public final class ZFighterMasterFusion {
 	/** Solid, dry ground below {@code from} (within {@link #GROUND_SEARCH} blocks) with room for the master, or null. */
 	private static Vec3 ground(ServerLevel level, Entity master, Vec3 from) {
 		BlockPos column = BlockPos.containing(from);
-		if (!level.hasChunkAt(column)) {
+		if (!Loaded.made(level, column.getX(), column.getZ())) {
 			return null;
 		}
 		Vec3 top = new Vec3(from.x, from.y + 0.5, from.z);

@@ -102,7 +102,7 @@ public final class CharcoalPit {
 			BlockPos at = todo.poll();
 			for (Direction d : Direction.values()) {
 				BlockPos next = at.relative(d);
-				if (!level.isLoaded(next)) {
+				if (!com.jaymospowers.core.Loaded.made(level, next)) {
 					return null;
 				}
 				if (!heap.contains(next) && isLog(level.getBlockState(next))) {

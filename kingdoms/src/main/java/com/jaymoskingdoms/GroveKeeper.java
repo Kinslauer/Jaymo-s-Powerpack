@@ -168,7 +168,7 @@ public final class GroveKeeper {
 		}
 		BlockPos here = v.blockPosition();
 		for (BlockPos pos : BlockPos.betweenClosed(here.offset(-2, -1, -2), here.offset(2, 1, 2))) {
-			if (!level.isLoaded(pos)) {
+			if (!Loaded.made(level, pos)) {
 				continue;
 			}
 			var state = level.getBlockState(pos);

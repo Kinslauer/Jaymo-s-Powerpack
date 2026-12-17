@@ -88,7 +88,7 @@ final class GlassMend {
 				for (int dz = -LOOK_ACROSS; dz <= LOOK_ACROSS; dz++) {
 					p.set(c.getX() + dx, c.getY() + dy, c.getZ() + dz);
 					double d = dx * dx + dy * dy + dz * dz;
-					if (d >= bestDist || !level.isLoaded(p)) {
+					if (d >= bestDist || !Loaded.made(level, p)) {
 						continue;
 					}
 					BlockState fill = gap(level, p);
@@ -114,8 +114,15 @@ final class GlassMend {
 		return false;
 	}
 
-	/** The glass that belongs at {@code at}, if it's a pane missing from a glass wall; null if not. */
+	/**
+	 * The glass that belongs at {@code at}, if it's a pane missing from a glass wall; null if not, or if any chunk it reads
+	 * (it and its neighbours) isn't made yet: reading one that's still generating waited on the server thread for it
+	 * (27 s on the Deck when a player arrived in new land).
+	 */
 	static @Nullable BlockState gap(ServerLevel level, BlockPos at) {
+		if (!Loaded.made(level, at.getX() - 1, at.getZ() - 1, at.getX() + 1, at.getZ() + 1)) {
+			return null;
+		}
 		BlockState here = level.getBlockState(at);
 		if (!here.isAir() && !here.is(Blocks.WATER)) {
 			return null;

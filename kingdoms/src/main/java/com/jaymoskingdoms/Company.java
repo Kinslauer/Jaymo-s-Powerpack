@@ -612,7 +612,7 @@ public final class Company {
 	private static ItemStack fromStores(ServerLevel level, Villager v, Soldier s, java.util.function.Predicate<ItemStack> want) {
 		for (long at : roll(level.getServer(), s.owner()).supply()) {
 			BlockPos pos = BlockPos.of(at);
-			if (!level.isLoaded(pos) || v.distanceToSqr(Vec3.atCenterOf(pos)) > SUPPLY_REACH * SUPPLY_REACH
+			if (!Loaded.made(level, pos) || v.distanceToSqr(Vec3.atCenterOf(pos)) > SUPPLY_REACH * SUPPLY_REACH
 				|| !(level.getBlockEntity(pos) instanceof Container box)) {
 				continue;
 			}

@@ -488,7 +488,7 @@ public final class Sextons {
 			for (int a = 0; a < RING_ANGLES; a++) {
 				double angle = Math.PI * 2.0 * a / RING_ANGLES;
 				int x = from.getX() + (int)Math.round(Math.cos(angle) * r), z = from.getZ() + (int)Math.round(Math.sin(angle) * r);
-				if (!level.isLoaded(new BlockPos(x, from.getY(), z))) {
+				if (!Loaded.made(level, new BlockPos(x, from.getY(), z))) {
 					continue;
 				}
 				BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

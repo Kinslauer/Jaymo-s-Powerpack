@@ -104,7 +104,7 @@ final class GuardBeats {
 			return false;
 		}
 		Faction f = Factions.get(level.getServer(), w.factionId());
-		if (f == null || f.fallen() || !f.type().isRealm() || !level.isLoaded(guard.blockPosition())) {
+		if (f == null || f.fallen() || !f.type().isRealm() || !Loaded.made(level, guard.blockPosition())) {
 			release(guard);
 			return false;
 		}
@@ -279,7 +279,7 @@ final class GuardBeats {
 			for (BlockPos p : keep.posts()) {
 				Vec3 away = Vec3.atCenterOf(p).subtract(Vec3.atCenterOf(keep.hall())).multiply(1, 0, 1);
 				away = away.lengthSqr() < 0.01 ? out : away.normalize();
-				if (level.isLoaded(p)) {
+				if (Loaded.made(level, p)) {
 					wall.add(new Post(p, away));
 				}
 				if (stairs == null) {
@@ -312,7 +312,7 @@ final class GuardBeats {
 
 	/** Standing room at or just by {@code p}, on the ground; null if none (or not loaded). */
 	private static @Nullable BlockPos ground(ServerLevel level, BlockPos p) {
-		if (!level.isLoaded(p)) {
+		if (!Loaded.made(level, p)) {
 			return null;
 		}
 		for (int dy = 0; dy >= -4; dy--) {

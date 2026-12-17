@@ -133,7 +133,7 @@ public final class Passages {
 				if (s.getValue(FenceGateBlock.OPEN)) {
 					continue;
 				}
-				if (!level.isLoaded(p) || Locks.barred(level, p, mob)) {
+				if (!Loaded.made(level, p) || Locks.barred(level, p, mob)) {
 					return was;
 				}
 				opens = true;
@@ -144,7 +144,7 @@ public final class Passages {
 				BlockPos lower = s.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? p.below() : p;
 				// (the side it comes from: where it stands as the path is worked out)
 				Direction facing = s.getValue(DoorBlock.FACING);
-				if (!level.isLoaded(lower) || Locks.barred(level, lower, mob) || switches(level, lower, facing, side(facing, lower, mob.position())).isEmpty()) {
+				if (!Loaded.made(level, lower) || Locks.barred(level, lower, mob) || switches(level, lower, facing, side(facing, lower, mob.position())).isEmpty()) {
 					return was;
 				}
 				opens = true;
@@ -175,7 +175,7 @@ public final class Passages {
 		if (s != null && now < s.until() && s.facing() == facing) {
 			return side == facing ? s.ahead() : s.behind();
 		}
-		if (!level.hasChunksAt(door.offset(-SWITCH_REACH - 1, -1, -SWITCH_REACH - 1), door.offset(SWITCH_REACH + 1, 2, SWITCH_REACH + 1))) {
+		if (!Loaded.made(level, door.offset(-SWITCH_REACH - 1, -1, -SWITCH_REACH - 1), door.offset(SWITCH_REACH + 1, 2, SWITCH_REACH + 1))) {
 			return List.of();
 		}
 		if (known.size() >= DOORS_KEPT) {
@@ -311,7 +311,7 @@ public final class Passages {
 			if (since < LEVER_BACK) {
 				continue;
 			}
-			if (!f.level().isLoaded(lever)) {
+			if (!Loaded.made(f.level(), lever)) {
 				// (not loaded: it waits, and is let be after a long while)
 				if (since >= LEVER_LONGEST) {
 					it.remove();

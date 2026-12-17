@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.savage;
 
 import com.jaymoskingdoms.KitchenCompat;
+import com.jaymoskingdoms.Loaded;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -52,7 +53,7 @@ public final class HyenaDen {
 	static @Nullable BlockPos find(Level level, BlockPos from, int reach) {
 		for (int dx = -reach; dx <= reach; dx++) {
 			for (int dz = -reach; dz <= reach; dz++) {
-				if (!level.hasChunkAt(from.offset(dx, 0, dz))) {
+				if (!Loaded.made(level, from.getX() + dx, from.getZ() + dz)) {
 					continue;
 				}
 				for (int dy = -SEEK_HEIGHT; dy <= SEEK_HEIGHT; dy++) {

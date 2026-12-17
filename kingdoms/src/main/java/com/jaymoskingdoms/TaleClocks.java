@@ -119,8 +119,8 @@ final class TaleClocks {
 			return;
 		}
 		BlockPos place = Tales.place(level, run, tale, at);
-		BlockPos corner = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, place.offset(OFF, 0, OFF));
-		if (!level.isLoaded(corner)) {
+		BlockPos corner = Loaded.top(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, place.offset(OFF, 0, OFF));
+		if (!Loaded.made(level, corner)) {
 			return;
 		}
 		StringBuilder placed = new StringBuilder(kept.substring(kept.indexOf('|') + 1));

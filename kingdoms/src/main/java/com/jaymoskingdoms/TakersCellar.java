@@ -55,9 +55,33 @@ final class TakersCellar {
 	private TakersCellar() {
 	}
 
+	/**
+	 * Whether the ground a cellar under {@code home} could take up is all made and loaded. The hatch is at most 2 blocks
+	 * from home and the maze reaches {@link #CELLS} past the hatch, so the cellar stays inside home &plusmn; (CELLS + 2), and
+	 * placing its outer walls reads one block past that.
+	 */
+	static boolean ready(ServerLevel level, BlockPos home) {
+		int r = CELLS + 3;
+		return Loaded.made(level, home.getX() - r, home.getZ() - r, home.getX() + r, home.getZ() + r);
+	}
+
+	/**
+	 * Whether the ground a cellar under {@code home} could take up is still on its way (held loaded but not made yet), so a
+	 * roll that may dig there should wait for it. Ground with no ticket at all doesn't hold the roll: that cellar fails as
+	 * it always has.
+	 */
+	static boolean coming(ServerLevel level, BlockPos home) {
+		int r = CELLS + 3;
+		return Loaded.beingMade(level, home.getX() - r, home.getZ() - r, home.getX() + r, home.getZ() + r);
+	}
+
 	/** Digs the cellar under {@code home} and returns the taker's record (no hatch when it can't be dug: not loaded, no floor). */
 	static Takers.Taker dig(ServerLevel level, Faction village, PathfinderMob who, BlockPos home) {
 		Takers.Taker none = new Takers.Taker(true, 0L, List.of(), village.id());
+		// (checked before hatchSpot, which reads blocks round home: a read of land not yet made waits on it)
+		if (!ready(level, home)) {
+			return none;
+		}
 		BlockPos spot = hatchSpot(level, home);
 		if (spot == null) {
 			return none;
@@ -65,12 +89,8 @@ final class TakersCellar {
 		int floorY = spot.getY() - 1;
 		int y0 = Math.max(level.getMinY() + ABOVE_BOTTOM, floorY - DEPTH);
 		int ox = spot.getX() - CELLS, oz = spot.getZ() - CELLS;
-		for (int dx : new int[] {0, SIZE - 1}) {
-			for (int dz : new int[] {0, SIZE - 1}) {
-				if (!level.isLoaded(new BlockPos(ox + dx, y0, oz + dz))) {
-					return none;
-				}
-			}
+		if (!Loaded.made(level, ox, oz, ox + SIZE - 1, oz + SIZE - 1)) {
+			return none;
 		}
 		RandomSource random = level.getRandom();
 		boolean[][] air = carve(random);

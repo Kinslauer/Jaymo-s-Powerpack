@@ -1,5 +1,6 @@
 package com.jaymospowers.power.nanite.gadget;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.nanite.Txt;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -222,7 +223,7 @@ public class NaniteDiggerBlockEntity extends BlockEntity {
 
 	/** The wave reaches a block: it turns into nanites (true if it did). */
 	static boolean infect(final ServerLevel level, final BlockPos pos, final @Nullable UUID owner) {
-		if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos)) {
+		if (!Loaded.made(level, pos) || level.isOutsideBuildHeight(pos)) {
 			return false;
 		}
 		final BlockState state = level.getBlockState(pos);

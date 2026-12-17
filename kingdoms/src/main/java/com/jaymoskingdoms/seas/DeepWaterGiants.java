@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.seas;
 
+import com.jaymoskingdoms.Loaded;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,7 +72,7 @@ public final class DeepWaterGiants {
 			double angle = Math.PI * 2.0 * i / RING_POINTS;
 			int x = pos.getX() + (int) Math.round(Math.cos(angle) * RING_RADIUS);
 			int z = pos.getZ() + (int) Math.round(Math.sin(angle) * RING_RADIUS);
-			if (!level.hasChunk(x >> 4, z >> 4)) {
+			if (!Loaded.made(level, x, z)) {
 				// not loaded (or outside the chunk being made): it can't be told, so it isn't held against the spot
 				continue;
 			}

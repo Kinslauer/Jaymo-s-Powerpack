@@ -652,7 +652,7 @@ public final class ArcherSkills {
 				continue;
 			}
 			KEGS.remove(keg);
-			if (!keg.due && keg.level.isLoaded(keg.pos) && keg.level.getBlockState(keg.pos).is(Blocks.TNT)) {
+			if (!keg.due && Loaded.made(keg.level, keg.pos) && keg.level.getBlockState(keg.pos).is(Blocks.TNT)) {
 				keg.level.removeBlock(keg.pos, false);
 				if (!keg.free) {
 					archer.getInventory().placeItemBackInInventory(new ItemStack(Items.TNT), net.minecraft.util.Prediction.SERVER_ONLY);
@@ -665,7 +665,7 @@ public final class ArcherSkills {
 	private static void burst(Keg keg) {
 		KEGS.remove(keg);
 		ServerLevel level = keg.level;
-		if (!level.isLoaded(keg.pos)) {
+		if (!Loaded.made(level, keg.pos)) {
 			return;
 		}
 		if (level.getBlockState(keg.pos).is(Blocks.TNT)) {
@@ -684,7 +684,7 @@ public final class ArcherSkills {
 	 */
 	private static boolean watch(Keg keg) {
 		ServerLevel level = keg.level;
-		if (!level.isLoaded(keg.pos)) {
+		if (!Loaded.made(level, keg.pos)) {
 			return false;
 		}
 		if (keg.due) {

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -241,8 +242,8 @@ final class HerdWays {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (int i = 0; i < HOLE_TRIES; i++) {
-			BlockPos top = Nature.top(level, g.getBlockX() + random.nextInt(HOLE_LOOK * 2 + 1) - HOLE_LOOK, g.getBlockZ() + random.nextInt(HOLE_LOOK * 2 + 1) - HOLE_LOOK);
-			if (level.isLoaded(top) && level.getFluidState(top.below()).is(Fluids.WATER)) {
+			BlockPos top = Loaded.top(level, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(g.getBlockX() + random.nextInt(HOLE_LOOK * 2 + 1) - HOLE_LOOK, 0, g.getBlockZ() + random.nextInt(HOLE_LOOK * 2 + 1) - HOLE_LOOK));
+			if (Loaded.made(level, top) && level.getFluidState(top.below()).is(Fluids.WATER)) {
 				double d = top.distSqr(g.blockPosition());
 				if (d < bestD) {
 					bestD = d;
@@ -318,8 +319,8 @@ final class HerdWays {
 		for (int i = 0; i < 8; i++) {
 			double a = Math.PI / 4.0 * i;
 			int x = m.getBlockX() + (int) (Math.cos(a) * MOVE_FAR), z = m.getBlockZ() + (int) (Math.sin(a) * MOVE_FAR);
-			BlockPos top = Nature.top(level, x, z);
-			if (!level.isLoaded(top) || level.getFluidState(top.below()).is(Fluids.WATER)) {
+			BlockPos top = Loaded.top(level, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+			if (!Loaded.made(level, top) || level.getFluidState(top.below()).is(Fluids.WATER)) {
 				continue;
 			}
 			float warm = level.getBiome(top).value().getBaseTemperature();
@@ -359,8 +360,8 @@ final class HerdWays {
 			}
 		}
 		for (int i = 0; i < 8; i++) {
-			BlockPos p = Nature.top(level, at.getX() + random.nextInt(GREENER_LOOK * 2 + 1) - GREENER_LOOK, at.getZ() + random.nextInt(GREENER_LOOK * 2 + 1) - GREENER_LOOK);
-			if (level.isLoaded(p) && grazeable(level.getBlockState(p))) {
+			BlockPos p = Loaded.top(level, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(at.getX() + random.nextInt(GREENER_LOOK * 2 + 1) - GREENER_LOOK, 0, at.getZ() + random.nextInt(GREENER_LOOK * 2 + 1) - GREENER_LOOK));
+			if (Loaded.made(level, p) && grazeable(level.getBlockState(p))) {
 				herdTo(level, g, Vec3.atBottomCenterOf(p), 1.0);
 				return;
 			}

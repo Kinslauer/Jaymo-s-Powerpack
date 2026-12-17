@@ -1,5 +1,6 @@
 package com.jaymoskitchen.farmwater;
 
+import com.jaymoskitchen.Loaded;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -147,7 +148,7 @@ public final class Farmhand {
 	/** Puts {@code stack} in the chosen chest; what won't fit is set down at the scarecrow's foot. */
 	private static void carry(ServerLevel level, BlockPos pos, FarmhandEntity keep, ItemStack stack) {
 		BlockPos chest = keep.chest();
-		if (chest != null && chest.distSqr(pos) <= (double)CARRY * CARRY && level.isLoaded(chest)) {
+		if (chest != null && chest.distSqr(pos) <= (double)CARRY * CARRY && Loaded.made(level, chest)) {
 			Container container = HopperBlockEntity.getContainerAt(level, chest);
 			if (container != null) {
 				stack = HopperBlockEntity.addItem(null, container, stack, null);

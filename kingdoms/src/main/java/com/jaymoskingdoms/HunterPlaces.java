@@ -104,7 +104,7 @@ final class HunterPlaces {
 		for (int dx = -GROUND_REACH; dx <= GROUND_REACH; dx += 3) {
 			for (int dz = -GROUND_REACH; dz <= GROUND_REACH; dz += 3) {
 				BlockPos column = at.offset(dx, 0, dz);
-				if (!level.isLoaded(column)) {
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				int y = VillageStyles.groundY(level, column.getX(), column.getZ());

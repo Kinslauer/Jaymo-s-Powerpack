@@ -1,6 +1,7 @@
 package com.jaymoskitchen.interact;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.corpse.CorpseEntity;
 import java.util.HashMap;
 import java.util.Map;
@@ -182,7 +183,7 @@ public final class Interact {
 		ServerPlayNetworking.registerGlobalReceiver(Peek.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			BlockPos pos = payload.pos();
-			if (player.level().isLoaded(pos) && player.isWithinBlockInteractionRange(pos, REACH_SLACK * 3.0)) {
+			if (Loaded.made(player.level(), pos) && player.isWithinBlockInteractionRange(pos, REACH_SLACK * 3.0)) {
 				ServerPlayNetworking.send(player, new Sealed(pos, sealed(player.level().getBlockEntity(pos))));
 			}
 		});
@@ -340,7 +341,7 @@ public final class Interact {
 		}
 		BlockPos pos = use.pos();
 		Vec3 off = use.at().subtract(Vec3.atCenterOf(pos));
-		if (!level.isLoaded(pos) || !player.isWithinBlockInteractionRange(pos, REACH_SLACK) || Math.abs(off.x()) > 1.0001
+		if (!Loaded.made(level, pos) || !player.isWithinBlockInteractionRange(pos, REACH_SLACK) || Math.abs(off.x()) > 1.0001
 			|| Math.abs(off.y()) > 1.0001 || Math.abs(off.z()) > 1.0001 || level.getServer().isUnderSpawnProtection(level, pos, player)) {
 			return;
 		}

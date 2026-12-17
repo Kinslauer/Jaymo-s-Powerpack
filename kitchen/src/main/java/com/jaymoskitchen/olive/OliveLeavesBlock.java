@@ -1,5 +1,6 @@
 package com.jaymoskitchen.olive;
 
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.season.Season;
 import com.jaymoskitchen.season.Seasons;
 import net.minecraft.core.BlockPos;
@@ -114,7 +115,7 @@ public class OliveLeavesBlock extends TintedParticleLeavesBlock {
 			return;
 		}
 		int x = pos.getX() + random.nextInt(ROOT_REACH * 2 + 1) - ROOT_REACH, z = pos.getZ() + random.nextInt(ROOT_REACH * 2 + 1) - ROOT_REACH;
-		if (!level.hasChunkAt(new BlockPos(x, pos.getY(), z))) {
+		if (!Loaded.made(level, x, z)) {
 			return;
 		}
 		BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

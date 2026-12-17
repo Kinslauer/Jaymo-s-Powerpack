@@ -59,6 +59,11 @@ public class ServerPlayerEntityMixin {
         // player's feet land inside the block space and getBlockPos().down() resolves one block
         // too low. Correct by checking one block up when groundPos yields nothing tracked.
         Level world = player.level();
+        // Only on land that is made: a player who just arrived in new land (a teleport, a fast ride) stands in a chunk that
+        // is still generating, and reading it here held the server thread till it was done (19 s on the Deck).
+        if (!trmt$made(world, groundPos)) {
+            return;
+        }
         BlockState groundUpState = world.getBlockState(groundPos.above());
         if (groundUpState.is(TRMTBlocks.ERODED_SAND) || groundUpState.is(Blocks.SAND)) {
             groundPos = groundPos.above();
@@ -130,9 +135,24 @@ public class ServerPlayerEntityMixin {
         trmt$stepAdjacent(world, manager, groundPos.relative(right),  0.5f * mult, gameTime);
     }
 
+    /**
+     * Whether {@code pos}'s chunk is made and loaded. On a server level {@code isLoaded} is also true of a chunk that is
+     * only scheduled and still generating; reading that waits for it.
+     */
+    @Unique
+    private static boolean trmt$made(Level world, BlockPos pos) {
+        if (world instanceof net.minecraft.server.level.ServerLevel server) {
+            return server.isInValidBounds(pos) && server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+        }
+        return world.isLoaded(pos);
+    }
+
     @Unique
     private static void trmt$stepAdjacent(Level world, ErosionMapManager manager,
                                            BlockPos pos, float amount, long gameTime) {
+        if (!trmt$made(world, pos)) {
+            return;
+        }
         BlockState adjState = world.getBlockState(pos);
         TRMTConfig.ErosionToggles erosion = TRMTConfig.get().erosion;
         if ((erosion.grassEnabled && (adjState.is(Blocks.GRASS_BLOCK) || adjState.is(TRMTBlocks.ERODED_GRASS_BLOCK)))
