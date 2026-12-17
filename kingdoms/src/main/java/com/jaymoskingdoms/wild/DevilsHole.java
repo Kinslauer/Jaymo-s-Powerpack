@@ -43,8 +43,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * <b>Its keeper</b> is the last one to have come by without harming it. Each in-game week the pool stays full, the
  * keeper gets the next page of notes on the Devil's Hole pupfish in their journal (its Bestiary, by the Fisher's Journal's
- * pages; {@link #PAGES} of them) and a little Survival experience ({@link #XP}); a keeper who's away gets it when they're
- * next on. Nothing is said in the chat: the page is just there next time the book opens.
+ * pages; {@link #PAGES} of them) and a little Survival experience ({@link #XP}); the first full week, Jung's ancient tablet
+ * too ({@link com.jaymoskingdoms.spirits.SpiritTablets}, Andy's pick r3). A keeper who's away gets it when they're next on. Nothing is said in the chat: the page is just there next time the book opens.
  */
 public final class DevilsHole {
 	/** The pool's health when full. */
@@ -78,6 +78,10 @@ public final class DevilsHole {
 	/** How many of the pool's pages this player has. */
 	static final AttachmentType<Integer> PAGES_READ = AttachmentRegistry.create(JaymosKingdoms.id("devils_hole_pages"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
+
+	/** Whether this player has had the pool's tablet (once, for their first full week). */
+	static final AttachmentType<Boolean> TABLET_GIVEN = AttachmentRegistry.create(JaymosKingdoms.id("devils_hole_tablet"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
 	private DevilsHole() {
 	}
@@ -290,5 +294,10 @@ public final class DevilsHole {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.6F, 1.0F);
 		}
 		Skills.grant(player, Skills.Pillar.SURVIVAL, XP);
+		// (Andy's pick r3) the first full week, Jung's ancient tablet too: the way to a spirit by a night at a thin place
+		if (!player.getAttachedOrElse(TABLET_GIVEN, false)) {
+			player.setAttached(TABLET_GIVEN, true);
+			player.getInventory().placeItemBackInInventory(com.jaymoskingdoms.spirits.SpiritTablets.make(player.getRandom()), net.minecraft.util.Prediction.SERVER_ONLY);
+		}
 	}
 }

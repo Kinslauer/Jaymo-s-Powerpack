@@ -198,7 +198,7 @@ public final class Research {
 	}
 
 	/** Whether {@code v} is a sage who can be consulted: a court wizard, a village elder or a librarian. */
-	static boolean sage(LivingEntity v) {
+	public static boolean sage(LivingEntity v) {
 		if (!v.isAlive() || v instanceof Villager b && b.isBaby()) {
 			return false;
 		}
