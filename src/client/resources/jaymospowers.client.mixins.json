@@ -146,6 +146,7 @@
 		"DownedKeysMixin",
 		"DownedLookMixin",
 		"DownedOrbitCameraMixin",
+		"OutColdTwitchKeysMixin",
 		"LimboSelfHiddenMixin",
 		"LimbKeysMixin",
 		"CarryCameraMixin",

@@ -453,6 +453,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Retaliation.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
+		HolsterCalm.register();
 		AnimalHails.register();
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
 		Mentions.register();
@@ -583,6 +584,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		StolenGoods.register();
 		Banishments.register();
 		GuardSearches.register();
+		// Andy's realm cells: a cell block under every realm's seat, its jailer and key; villages keep their pit (and its attachments)
+		LOGGER.debug("gaol attachments: {} {}", Gaols.GAOLS, Gaols.KEY_GONE);
+		Gaols.register();
 		// works of art: the painter and their studio, works on rich walls, lifting them, selling them (and their attachments)
 		Artworks.register();
 		Easel.register();

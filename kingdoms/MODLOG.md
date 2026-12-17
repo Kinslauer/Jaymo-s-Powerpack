@@ -26178,3 +26178,34 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - Starts (roads, raised peoples, havens) and earned heritages stay open for your next characters too, until the undo.
 - Picking the Legendary Warrior-born makes your heritage Warrior-born; the undo puts your heritage back.
 - Classes: TestUnlocks, BaneMarks.revealAll/putBack, Heritage.retag, hooks in RoadLocks, RaisedPeoples, Heritage. Built; not played.
+
+## 0.21.57 (2026-12-17): battlefield looters come from nearby camps and keep your stolen gear (#3575)
+
+- **Where looters come from**: the nearest bandit camp (road camp or bandit hold), barbarian camp, pirate cove or town speakeasy within 512 blocks of the bodies; nobody comes without one. A new face each time, in his camp's look or the town's own blood, dressed for the weather (robe and headscarf in hot lands, fur-brown hide in cold, rags elsewhere). None at sea, in the Aether or Nether, or below y 0. He comes and goes on his home's side, and once out of sight is put back at home with his sack, one of the camp or den now (`Looters`).
+- **Your gear**: looters rob player bodies and players passed out too, up to the 3 best pieces; a body lying unseen may be robbed offscreen. Any hostile humanoid who downs you kneels and goes through you (`Muggings`); captors still carry you off, a town's own never rob. He wears what fits, the rest is pocketed (`TakenGear`).
+- **Finding it**: a tooltip ("Yours. Taken off you on day N", and where it went), and a quiet glint on him within 16 blocks only you see. He knows your face: bolts, or fights if cornered or with his camp about him. After 3 days his pocketed loot goes to the camp's loot pile, or the den's fence, who sells it back. Guards keep it as evidence. Goblins' grabs and captors' strips are marked too.
+- Built; not played.
+
+## 0.21.58 (2026-12-17): Training partners at real speed (#3577)
+
+- **Training partners** (Spar and Repeat an attack) never rest between blows: they swing as soon as their last swing is done, as in a real fight. "Harder" and "Go easier" now change only how much of a blow you take, and their first blow comes 0.5 s after they agree (was 2 s). Two of your "Harder"/"Go easier" lines no longer ask for faster or slower.
+- TrainingPartners (SPAR_REST and REPEAT_REST removed, FIRST_BLOW). Andy's picks 2026-12-17, same as the Within's opponents.
+- Built; not played.
+
+## 0.21.59 (2026-12-17): standing down calms people, village dogs and followers (#3578)
+
+- **People calm when you stand down** (Andy's holster picks, 2026-12-17; Powers' `StandDown`): within 24 blocks each makes up their mind at their own pace within 5 s, the timid first and the hotheaded last (`HolsterCalm`).
+- A scrap you started: a chance by temper at the hail wheel's Stand down odds; one they started (a hothead, a fight over words): a chance by temper, the kindhearted and timid mostly, the proud, spiteful and hotheaded seldom. Taken, they let it go. Foes set on you (bandits, raiders, camps, illagers): one roll at a Greet parley's odds, a truce if taken. Squared up or tense: squaring up ends and tension drops a step. Townsfolk running from your weapon stop once they see you holster. Guards never calm.
+- Each says a line over their head (`holster.*` lines); one who won't have it says so.
+- **Village dogs** set on you settle once their villager is out of the fight. **Followers on Fight** break off from people and animals while you're stood down and take up nothing new.
+- Striking one you calmed within 2 minutes is remembered as a threat.
+- Built; not played.
+
+## 0.21.60 (2026-12-17): realm cell blocks under the seat, a jailer, every lock-up moved in (#3579)
+
+- **Realm cells** (Andy: "the single room we have now is not going to cut it"; picks c1-c7): a realm's prisoners now go to a cell block dug under its seat in its own stone and wood, not the one stone pit. A turning stair goes down from a trapdoor by the seat to a court room (raised seat under the realm's banner, rail, lectern, benches), a guard room (desk, chair, key hook, barrel, the jailer's bed, a locked evidence chest) and a barred corridor of cells, each with an iron door, a straw bed and a bucket; torches in the corridor and up the stair only. A fiefdom keeps 4 cells, a kingdom 8, a capital 12; the corridor is dug on when a realm grows. One prisoner to a cell while there are empty ones, then two; a Start Together mate shares your cell.
+- **The jailer**: the guard nearest the seat is named jailer. He goes down, keeps to his chair, walks the corridor every 3 minutes and brings bread and water to every occupied cell morning and evening. He carries the cell key in his pockets (liftable; a lost key is cut again the next day). The key opens any of the realm's cell doors and the evidence chest.
+- The straw bed can't be slept in and never sets your respawn.
+- Busts, striking townsfolk, stolen goods, the blight quarantine, the carousing night and the Sentenced start all use the new cells; a released prisoner's door swings open and shuts again 8 s later. The StoryHard fine/lockpick door works on the new doors. Villages keep the old stone pit as their lock-up.
+- Classes: `Gaols` (new), `Busts`, `HeldBack`, `BlightQuarantine`, `StoryHard`, `LifeStory`, `Speakeasy`; lang `parts/gaols.json`.
+- Built; not played.

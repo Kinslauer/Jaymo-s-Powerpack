@@ -275,6 +275,7 @@ public final class ShieldBang {
 				target.stopUsingItem();
 			}
 			target.hurtServer(level, level.damageSources().playerAttack(player), BASH_DAMAGE);
+			StandDown.shieldBlow(player, target);
 			Vec3 away = target.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? look : away.normalize();
 			target.push(away.x * BASH_SHOVE, BASH_LIFT, away.z * BASH_SHOVE);

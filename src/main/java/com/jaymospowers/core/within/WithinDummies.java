@@ -63,11 +63,14 @@ import org.jspecify.annotations.Nullable;
  * you back, or waits and answers with a blow). A blow on any other line lands.</li>
  * <li><b>It fights like someone you've met</b>: any kind you've seen fight ({@link SeenFighting}), at that kind's best seen.
  * It waits, steps in, shows its blow's line as every blow does ({@link AttackTells#tellLine}), red and feints too if the
- * kind's do, strikes, and is open for a moment after; then it goes back to its pad. With none picked it stands still.</li>
+ * kind's do, strikes, and is open for a moment after, all at a real fight's pace (Andy, 2026-12-17: "Within combat
+ * should be realtime combat speed"): it swings again {@link #REST} ticks after its opening closes, as a fighter out in the
+ * world does. With none picked it stands still.</li>
  * <li><b>Timing</b>: how you met each of its blows ({@link StopTiming}), and how your blows fell against its rhythm: before
  * its blow (you struck first, and spoiled it), in its opening after it (how far in), or after its guard was back (how
  * late).</li>
- * <li><b>Comes back</b>: after every exchange, a dodge or a push, it goes back to the middle of its pad.</li>
+ * <li><b>Stays on you</b>: after an exchange, a dodge or a push it fights on from where it stands while you're within
+ * {@link #STAY} blocks of it; once you step further away it goes back to the middle of its pad.</li>
  * </ul>
  * <b>Its settings are changed on it, in the realm</b>: use it empty-handed to change the setting shown, sneak and use it
  * empty-handed for the next setting (its guard, its defence, who it fights like, and taking off what it wears). Its name
@@ -83,6 +86,8 @@ public final class WithinDummies {
 	// ---- tuning ----
 	/** Someone this near (blocks) gets a dummy's attention; one that fights won't follow further than this from its pad. */
 	static final double NOTICE = 7.0, LEASH = 4.0;
+	/** It keeps fighting from where it stands while its foe is this near it (blocks); further, it goes back to its pad. */
+	static final double STAY = 4.0;
 	/** Its reach, and the reach it starts a blow from (blocks, from its middle to yours). */
 	static final double REACH = 2.6, START_REACH = 2.2;
 	/** How fast it steps in (scaled by its kind's speed against a zombie's 0.23) and back (blocks a tick). */
@@ -91,10 +96,13 @@ public final class WithinDummies {
 	static final int STEP_MOST = 40;
 	/** A plain blow's wind-up (ticks) for a green fighter, and how much quicker each step of skill makes it. */
 	static final int WINDUP = AttackTells.LINED_WINDUP, WINDUP_SKILL = 2;
-	/** Its opening after a blow (ticks) for a green fighter, and how much shorter each step of skill makes it. */
-	static final int OPENING = 24, OPENING_SKILL = 4;
-	/** Its rest between exchanges (ticks) for a green fighter, how much shorter each step of skill makes it, and a little more at random. */
-	static final int REST = 40, REST_SKILL = 6, REST_SPREAD = 12;
+	/**
+	 * Its opening after a blow (ticks) for a green fighter, how much shorter each step of skill makes it, and its least: the
+	 * rest of a real fighter's swing after its blow falls (about 0.3 to 0.5 s).
+	 */
+	static final int OPENING = 10, OPENING_SKILL = 1, OPENING_LEAST = 6;
+	/** Its wait from its opening closing to its next blow (ticks): a real fighter's, Kingdoms' MobCombat recovery. */
+	static final int REST = 4;
 	/** A blow this long after its opening closed is late; later still, it's a fresh one (ticks). */
 	static final int LATE = 20;
 	/** Its blows: never under this, and never over a kind's most ({@link SeenFighting}). */
@@ -158,7 +166,7 @@ public final class WithinDummies {
 		WINDUP,
 		/** Its blow thrown: open. */
 		OPENING,
-		/** Back to its pad, guard up again. */
+		/** Back to its pad (its foe stepped away, or it went too far), guard up again. */
 		BACK
 	}
 
@@ -540,7 +548,7 @@ public final class WithinDummies {
 		}
 	}
 
-	/** The dummy steps aside from {@code from}'s blow (it comes back to its pad after). */
+	/** The dummy steps aside from {@code from}'s blow (it fights on from there, or goes back to its pad if they're gone). */
 	static void aside(LivingEntity dummy, @Nullable LivingEntity from) {
 		Vec3 facing = from == null ? Vec3.directionFromRotation(0.0F, dummy.getYRot()) : from.position().subtract(dummy.position());
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x);
@@ -641,7 +649,11 @@ public final class WithinDummies {
 		}
 		switch (live.phase) {
 			case REST -> {
-				back(dummy);
+				// it stays where it is while its foe is close; with nobody close it goes back to its pad first
+				boolean staying = setup.fighting() && near != null && near.distanceTo(dummy) <= STAY;
+				if (!staying && !back(dummy)) {
+					return;
+				}
 				if (!setup.fighting() || near == null || now < live.until) {
 					return;
 				}
@@ -672,18 +684,22 @@ public final class WithinDummies {
 			case OPENING -> {
 				if (now >= live.until) {
 					live.openingClosed = now;
-					enter(live, Phase.BACK, now, now);
+					rest(level, live, setup, now);
 				}
 			}
 			case BACK -> {
 				if (back(dummy)) {
-					int skill = setup.fighting() ? setup.fighter().skill() : 0;
-					enter(live, Phase.REST, now, now + Math.max(10, REST - REST_SKILL * skill) + dummy.getRandom().nextInt(REST_SPREAD));
-					if (setup.guard() == CHANGING) {
-						newLine(level, live);
-					}
+					rest(level, live, setup, now);
 				}
 			}
+		}
+	}
+
+	/** An exchange is over: its guard up where it stands, its next blow {@link #REST} ticks off (a changing guard takes another line). */
+	private static void rest(ServerLevel level, Live live, Setup setup, long now) {
+		enter(live, Phase.REST, now, now + REST);
+		if (setup.guard() == CHANGING) {
+			newLine(level, live);
 		}
 	}
 
@@ -790,17 +806,19 @@ public final class WithinDummies {
 			level.playSound(null, dummy.getX(), dummy.getY(), dummy.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.6F, 0.8F);
 		}
 		int skill = setup.fighter().skill();
-		enter(live, Phase.OPENING, now, now + Math.max(6, OPENING - OPENING_SKILL * skill));
+		enter(live, Phase.OPENING, now, now + Math.max(OPENING_LEAST, OPENING - OPENING_SKILL * skill));
 	}
 
-	/** Its blow is off (struck first, or its foe gone): the tell goes, and it goes back to its pad. */
+	/** Its blow is off (struck first, or its foe gone): the tell goes, and it rests (going back to its pad if nobody's close). */
 	private static void calledOff(Live live) {
 		if (live.phase == Phase.WINDUP) {
 			AttackTells.cancel(live.dummy);
 			GuardStances.landed(live.dummy);
 		}
 		live.target = null;
-		enter(live, Phase.BACK, live.dummy.level().getGameTime(), live.dummy.level().getGameTime());
+		if (live.dummy.level() instanceof ServerLevel level) {
+			rest(level, live, setupOf(live.dummy), level.getGameTime());
+		}
 	}
 
 	/** A line for its blow at {@code target}: the one their guard leaves open, most often (as a mob picks, {@link GuardStances#pick}). */

@@ -16210,3 +16210,40 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **/unlockall undo [player]** puts back every saved mark of ours the unlock changed (a picked power goes again), and forgets the recipes it taught.
 - Settings page (H menu gear): a "Testing (ops)" section with Unlock everything and Put it back, shown to ops only.
 - Classes: core/TestUnlocks, Powers.choose, PowerScreen, SettingsCatalog, ZFighterLegendary.bornLegend, ZFighterTraining.unlockAll. Built; not played.
+
+## 0.35.52 (2026-12-17): Within combat at real speed (#3577)
+
+- **Pad dummies** fight at a real fight's pace: they swing again 0.2 s after their opening closes (was about 2 s, plus up to 0.6 s at random), and the opening after a blow is 0.3 to 0.5 s by skill (was 0.6 to 1.2 s). The wind-up with its line tell is unchanged.
+- **Dummies stay on you**: after an exchange, a dodge or a push they fight on from where they stand while you're within 4 blocks of them. They go back to their pad only once you step further away (was after every exchange).
+- **Shadowbox opponents** never rest between blows at any level: Light, Steady and Hard now change only how much of a blow you take. Their first blow comes 0.5 s after they stand up (was 2 s). The editor's "How hard" tip says so.
+- WithinDummies (REST, OPENING, STAY, rest()), WithinFoes (REST removed, FIRST_BLOW). Andy's picks 2026-12-17.
+- Built; not played.
+
+## 0.35.53 (2026-12-17): standing down - holster or leave combat mode to calm pets and beasts (#3578)
+
+- **Standing down** (Andy's holster picks, 2026-12-17): turning combat mode off by your own hand (the combat key or the ] wheel), or, with combat mode off, putting your weapon away with Tab's bare hands, stands you down (`combat/StandDown`, `StandDown.Off` packet, `SINCE` synced to you). With your fists up in combat mode, bare hands are still a fight. It ends at your next blow, when combat mode comes back on, or (bare hands) when a weapon is back in your hand.
+- For the first 5 s a blow taken or a hostile in sight doesn't put combat mode back on (`FightingClient.stoodDown`); bare hands also lower your guard to a locked-on person, as leaving combat mode does.
+- **Your pets** drop the people and animals they were set on and come back to heel with a whine (cats purr) for as long as you stay stood down; a monster on you they keep fighting.
+- **Another player's pet** set on you settles unless its owner is in the fight. **Wild wolves, polar bears and llamas** angry at you let it go within 2 to 5 s; bees, endermen, piglins and golems keep their anger.
+- **Shields**: a shield left in the off hand doesn't count against you, but anyone who has seen you bash, throw, slam, charge or uppercut with one knows it for a weapon and won't be calmed while you hold it (`SHIELD_KNOWN`, saved).
+- **Treachery**: striking one you calmed within 2 minutes means standing down won't calm them for 5 minutes.
+- Built; not played.
+
+## 0.35.54 (2026-12-17): out cold, your keys twitch your body; nothing moves on its own (#3576)
+
+- **Knocked out lies limp too**: a knocked-out player (a rock, too much poppy) no longer breathes hard and tries to push
+  up every ten seconds or so; like being passed out, the body only breathes, lying or sat against a wall.
+- **Your keys twitch it**: out cold, forward jerks the head up, back draws both knees up, left and right that leg, Jump
+  hunches the shoulders, attack and use jerk the left and right hand. Everyone who can see you sees it (at most one
+  passed on every 2 ticks). Sneak still mashes you round as before; the mouse still orbits the camera.
+- `core/wounds/OutColdTwitch` (payloads, server check), `client/wounds/OutColdTwitchClient` (knobs, pose),
+  `OutColdTwitchKeysMixin` (KeyMapping.click), `CrawlPose` and `WallSit` out = passed out or knocked out.
+- Costs nothing until a key is pressed out cold; a few slot adds per frame on a twitching body.
+- Reaches MCA villager-look players too: MCA's body layers are posed through the same ModelFeatureRenderer pass
+  (setupAnim, then CrawlPose), as the downed crawl already is.
+- Built; not played.
+
+## 0.35.55 (2026-12-17): /unlockall is for ops only (#3580)
+
+- **/unlockall** and its Settings page buttons are for ops now, and in single player for the world's owner (cheats on or not). The testing switch file (`jaymos-testing.properties`) is gone.
+- Classes: core/TestUnlocks, menu/SettingsCatalog. Built; not played.

@@ -226,8 +226,9 @@ final class SettingsCatalog {
 		link("powers", "nanites", () -> Minecraft.getInstance().gui.setScreen(new NanoScreen(null)),
 			() -> player() != null && NanoAttachments.get(player()).absorbed());
 
-		// ---- testing: /unlockall as buttons, for ops (Andy's picks, 2026-12-17); the command itself goes by the server's switch ----
-		BooleanSupplier op = () -> player() != null && player().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
+		// ---- testing: /unlockall as buttons, for ops and a single player world's owner, as the command is (Andy's picks, 2026-12-17) ----
+		BooleanSupplier op = () -> player() != null && (Minecraft.getInstance().hasSingleplayerServer()
+			|| player().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 		choice("testing", "unlock_all", new String[] {"go"}, () -> 0, i -> command("unlockall"), op, false);
 		choice("testing", "unlock_all_undo", new String[] {"go"}, () -> 0, i -> command("unlockall undo"), op, false);
 	}

@@ -15,6 +15,7 @@ import com.jaymospowers.combat.CombatStance;
 import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.GuardKey;
+import com.jaymospowers.combat.StandDown;
 import com.jaymospowers.core.Ledge;
 import com.jaymospowers.power.chrono.ChronoFlow;
 import com.jaymospowers.power.gravity.GravityPower;
@@ -167,6 +168,7 @@ public final class FightingClient {
 			keptSlot = -1;
 			lastSteer = com.jaymospowers.combat.strings.Steer.NONE;
 			lastSteerAt = Long.MIN_VALUE;
+			askedAt = Long.MIN_VALUE;
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("fight_meters"), FightingClient::hud);
 	}
@@ -188,10 +190,41 @@ public final class FightingClient {
 			calm();
 			// (busy-fighting picks) locked on one of the people fighting you: your guard goes down to them, to talk
 			LockOnClient.lowerGuard();
+			// (Andy, 2026-12-17) turned off by hand mid-fight: you stand down, and those who can be are calmed (StandDown)
+			standDown();
+			if (ClientPlayNetworking.canSend(StandDown.Off.TYPE)) {
+				ClientPlayNetworking.send(StandDown.Off.INSTANCE);
+			}
 		} else {
 			LockOnClient.guardDown = -1;
 		}
 	}
+
+	/**
+	 * Andy (2026-12-17): "holstering during a fight, or exiting combat mode should calm those who can be". Combat mode put off
+	 * by hand, or a weapon put away by Tab's bare hands with it off ({@code ToolbeltScreen}): the server is told (bare hands
+	 * tell it themselves) and, while those near make up their minds ({@link #stoodDown}), a blow taken or a hostile in sight
+	 * doesn't put combat mode back on ({@link #rouse}).
+	 */
+	public static void standDown() {
+		Minecraft minecraft = Minecraft.getInstance();
+		askedAt = minecraft.level == null ? Long.MIN_VALUE : minecraft.level.getGameTime();
+		rousedUntil = 0L;
+	}
+
+	/**
+	 * Whether we've just stood down: while those near make up their minds ({@link StandDown#WAIT}, by the server's word, or
+	 * {@link #ASK_TICKS} after we asked), a blow taken doesn't put combat mode back on. One taken after that does, as ever,
+	 * and that ends the standing down.
+	 */
+	public static boolean stoodDown(LocalPlayer player) {
+		long now = player.level().getGameTime(), since = StandDown.since(player);
+		return since >= 0L && now - since <= StandDown.WAIT || askedAt != Long.MIN_VALUE && now - askedAt <= ASK_TICKS;
+	}
+
+	/** When (game time) we last stood down, and how long that alone holds it before the server's word comes back (ticks). */
+	private static long askedAt = Long.MIN_VALUE;
+	private static final int ASK_TICKS = 10;
 
 	/** Turned off by hand: a spell it was put on for ends, and a hostile merely in sight doesn't put it back on for a while. */
 	private static void calm() {
@@ -212,8 +245,8 @@ public final class FightingClient {
 	 */
 	private static void rouse(LocalPlayer player) {
 		long now = player.level().getGameTime();
-		if (LockOnClient.guardLowered()) {
-			// (busy-fighting picks) guard lowered to talk: nothing rouses it until it's raised again
+		if (LockOnClient.guardLowered() || stoodDown(player)) {
+			// (busy-fighting picks) guard lowered to talk: nothing rouses it until it's raised again; nor while stood down
 			rousedUntil = 0L;
 			lastHurtTime = player.hurtTime;
 			return;

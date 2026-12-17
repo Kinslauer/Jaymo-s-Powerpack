@@ -27,6 +27,8 @@ public final class ArmedFright {
 	static final double LOOSED_SPEED_SQR = 0.01;
 
 	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** A villager sent running → the player whose drawn weapon did it ({@link HolsterCalm}: holstering where they see it calms them). */
+	private static final Map<UUID, UUID> SCARED_BY = new HashMap<>();
 
 	private ArmedFright() {
 	}
@@ -38,7 +40,10 @@ public final class ArmedFright {
 				alarm(level, player);
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LAST.clear();
+			SCARED_BY.clear();
+		});
 	}
 
 	/** From the swing mixin: a weapon swung, at a foe or at the air. */
@@ -68,6 +73,19 @@ public final class ArmedFright {
 				continue;
 			}
 			Frights.scare(level, v, player.position());
+			SCARED_BY.put(v.getUUID(), player.getUUID());
 		}
+		SCARED_BY.keySet().removeIf(id -> !Frights.scared(id));
+	}
+
+	/** Whether {@code v} is running scared just now from {@code player}'s drawn weapon. */
+	static boolean scaredBy(Villager v, ServerPlayer player) {
+		return player.getUUID().equals(SCARED_BY.get(v.getUUID())) && Frights.scared(v.getUUID());
+	}
+
+	/** {@code v} let go of their fright of {@code player}'s weapon ({@link HolsterCalm}). */
+	static void calmed(Villager v) {
+		SCARED_BY.remove(v.getUUID());
+		Frights.calm(v.getUUID());
 	}
 }

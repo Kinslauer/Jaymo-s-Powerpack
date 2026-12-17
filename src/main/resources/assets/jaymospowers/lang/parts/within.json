@@ -160,7 +160,7 @@
   "screen.jaymospowers.within.foe.hard.2": "Hard",
   "screen.jaymospowers.within.foe.who_tip": "Who stands up: %s. The grey figure, or one like any kind you've seen fight. Left click the next, right click the one before.",
   "screen.jaymospowers.within.foe.how_tip": "How it fights: %s. Your string or the default string is thrown with the weapon you were setting; its own way, with its own. Only for ones that hold weapons.",
-  "screen.jaymospowers.within.foe.hard_tip": "How hard: %s. Light rests longest between blows and they take a quarter; hard never rests and takes it all.",
+  "screen.jaymospowers.within.foe.hard_tip": "How hard: %s. Every one fights at full pace; light takes a quarter of each blow, steady half, hard all of it.",
   "message.jaymospowers.within.foe.called": "%s stands up to fight you: %s, %s. Sneak and use it to send it away.",
   "message.jaymospowers.within.foe.most": "Three are already up. Sneak and use one to send it away.",
   "message.jaymospowers.within.foe.none": "That one can't be drawn out here.",

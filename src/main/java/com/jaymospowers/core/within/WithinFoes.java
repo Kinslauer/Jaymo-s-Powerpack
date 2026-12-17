@@ -78,8 +78,9 @@ import org.jspecify.annotations.Nullable;
  * ({@link #DEFAULT}), its own way ({@link #OWN}), or only guarding ({@link #GUARDS}). Your string and the default one
  * are offered only for ones that hold weapons, and hold the weapon of the string you were setting (bare hands for a boxing
  * string); its own way, its own.</li>
- * <li><b>How hard</b>: light, steady or hard, as a training partner's spar (Kingdoms' {@code TrainingPartners}): only its
- * rest between blows ({@link #REST}) and the share of a blow that's taken ({@link #SHARE}) change.</li>
+ * <li><b>How hard</b>: light, steady or hard, as a training partner's spar (Kingdoms' {@code TrainingPartners}): only the
+ * share of a blow that's taken ({@link #SHARE}) changes. Every one fights at a real fight's pace, with no rest between its
+ * blows (Andy, 2026-12-17: "Within combat should be realtime combat speed").</li>
  * </ul>
  * Up to {@link #MOST} at once, each press one more with its own picks, all fighting together; anyone in the realm can join
  * in (whoever struck it last is who it turns on, for a while). It guards a line, changed after every exchange, and a blow on
@@ -95,7 +96,7 @@ import org.jspecify.annotations.Nullable;
  * the Within. It fades too when you leave the Within, open the editor again, or sneak and use it.
  * <p>
  * Kingdoms throws the blows of those it can (its mob combat, by reflection: {@code WithinOpponents}); the rest fight with
- * their own goals, held back for their rest after each blow.
+ * their own goals, held back only for their opening after each blow ({@link #OPENING_LEAST}).
  */
 public final class WithinFoes {
 	/** Tag on every opponent (and Kitchen's tag, so no corpse is left). */
@@ -108,15 +109,14 @@ public final class WithinFoes {
 	/** Most at once, for each caller. */
 	public static final int MOST = 3;
 	// ---- tuning ----
-	/** Its rest after each blow (ticks past the swing itself), and the share of its blow that's taken, by how hard (a training partner's). */
-	static final int[] REST = {50, 25, 0};
+	/** The share of its blow that's taken, by how hard (a training partner's). */
 	static final float[] SHARE = {0.25F, 0.5F, 1.0F};
 	/** Nobody is taken under this share of their health: the blow that would ends their bout. */
 	static final float FLOOR = 0.25F;
 	/** Within this (blocks, between you) it throws; further, it closes in at this speed. */
 	static final double REACH = 2.6, CLOSE_SPEED = 1.0;
-	/** Its first blow waits this long after it stands up (ticks). */
-	static final int FIRST_BLOW = 40;
+	/** Its first blow waits this long after it stands up (ticks): long enough to see it stand. */
+	static final int FIRST_BLOW = 10;
 	/** One who struck it is who it fights for this long (ticks); one further than this from it (blocks) it lets go. */
 	static final int STRIKER_HOLD = 200;
 	static final double LEASH = 24.0;
@@ -136,7 +136,7 @@ public final class WithinFoes {
 	static final double AHEAD = 3.0, ASIDE = 1.5;
 	/**
 	 * (abilities in strings, r2) Your shadow links one of your power's moves off a blow at this chance, by how hard; and
-	 * after one of your power's moves it rests at least this long (ticks) before its next blow.
+	 * one of your power's moves takes this long (ticks) before its next blow can go.
 	 */
 	static final float[] LINK_CHANCE = {0.15F, 0.25F, 0.35F};
 	static final int AFTER_MOVE = 20;
@@ -736,14 +736,14 @@ public final class WithinFoes {
 		return true;
 	}
 
-	/** A blow landed: on an opponent, its number and the bout; from one, its rest begins (one fighting with its own goals). */
+	/** A blow landed: on an opponent, its number and the bout; from one, its opening begins (one fighting with its own goals). */
 	private static void afterDamage(LivingEntity entity, DamageSource source, float taken) {
 		if (FOES.isEmpty() || !(entity.level() instanceof ServerLevel level) || taken <= 0.0F) {
 			return;
 		}
 		Foe by = source.getEntity() == null ? null : FOES.get(source.getEntity().getUUID());
 		if (by != null && entity instanceof Player && !by.driven) {
-			by.restUntil = level.getGameTime() + REST[by.hard] + OPENING_LEAST;
+			by.restUntil = level.getGameTime() + OPENING_LEAST;
 			by.mob.setTarget(null);
 		}
 		Foe foe = FOES.get(entity.getUUID());
@@ -945,7 +945,7 @@ public final class WithinFoes {
 		}
 	}
 
-	/** Kingdoms throws its blows: it closes in, and swings when in reach and rested (as a training partner's spar). */
+	/** Kingdoms throws its blows: it closes in, and swings when in reach and its last swing is done (as a training partner's spar). */
 	private static void drive(ServerLevel level, Foe foe, ServerPlayer target, long now) {
 		Mob mob = foe.mob;
 		mob.setTarget(null);
@@ -968,7 +968,7 @@ public final class WithinFoes {
 			foe.linkAt = -1L;
 			if (mob.getRandom().nextFloat() < LINK_CHANCE[foe.hard] && powerMove(level, foe, target, null, now)) {
 				foe.openUntil = Math.min(foe.openUntil, now);
-				foe.nextBlow = Math.max(foe.nextBlow, now + AFTER_MOVE + REST[foe.hard]);
+				foe.nextBlow = Math.max(foe.nextBlow, now + AFTER_MOVE);
 				return;
 			}
 		}
@@ -981,7 +981,7 @@ public final class WithinFoes {
 			// (r2) an ability set at this place: it throws your power's move there, and the string goes on past it
 			foe.at++;
 			KingdomsCompat.call("WithinOpponents", "skip", new Class<?>[] {Mob.class}, null, mob);
-			foe.nextBlow = now + AFTER_MOVE + REST[foe.hard];
+			foe.nextBlow = now + AFTER_MOVE;
 			return;
 		}
 		// (s2: an ability place with nothing ready throws the place's own swing)
@@ -991,7 +991,7 @@ public final class WithinFoes {
 			foe.at++;
 			Object got = KingdomsCompat.call("WithinOpponents", "swing", new Class<?>[] {Mob.class}, null, mob);
 			long ends = got instanceof long[] times && times.length >= 2 ? times[1] : now + 20L;
-			foe.nextBlow = Math.max(ends, now) + REST[foe.hard];
+			foe.nextBlow = Math.max(ends, now);
 		}
 	}
 
@@ -1034,7 +1034,7 @@ public final class WithinFoes {
 		return name.toLowerCase(java.util.Locale.ROOT).replace("_", "").replace(" ", "");
 	}
 
-	/** Its own goals fight: set on its foe, but held back for its rest after each blow; one that only guards never is. */
+	/** Its own goals fight: set on its foe, but held back for its opening after each blow; one that only guards never is. */
 	private static void own(Foe foe, ServerPlayer target, long now) {
 		Mob mob = foe.mob;
 		if (foe.how == GUARDS || now < foe.restUntil || now < foe.nextBlow) {

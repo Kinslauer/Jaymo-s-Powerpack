@@ -275,6 +275,7 @@ public final class Fighting {
 
 	public static void init() {
 		CombatStance.init();
+		StandDown.init();
 		Tempo.init();
 		BareGuard.init();
 		// (Hellish Quart picks) a blow this close to landing as its striker falls still lands (combat.Afterblow)
