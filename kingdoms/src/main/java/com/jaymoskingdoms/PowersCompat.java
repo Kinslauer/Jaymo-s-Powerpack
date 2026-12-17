@@ -65,6 +65,28 @@ public final class PowersCompat {
 		}
 	}
 
+	/** How often a soldier with a blade digs it into the ground against a push. */
+	static final float SOLDIER_BRACE = 0.2F;
+	/** How often a knight (or better) does. */
+	static final float KNIGHT_BRACE = 0.35F;
+
+	/**
+	 * (Dege, 2026-12-17: the ground stab for players, and Reason's skilled fighters with a blade, now and then) a realm's
+	 * soldiers dig their blade in against a push now and then, its knights more often. Powers' ground stab asks this as
+	 * a push lands on one on its feet with a blade in hand (Kitchen's copy when Powers isn't there).
+	 */
+	public static void groundStabbers() {
+		java.util.function.BiPredicate<net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.Entity> bracer =
+			(body, by) -> Quips.guard(body) && body.getRandom().nextFloat() < (Quips.knight(body) ? KNIGHT_BRACE : SOLDIER_BRACE);
+		for (String name : new String[] {"com.jaymospowers.combat.GroundStab", "com.jaymoskitchen.pw.combat.GroundStab"}) {
+			try {
+				Class.forName(name).getMethod("addBracer", java.util.function.BiPredicate.class).invoke(null, bracer);
+			} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+				// (no such mod, or an older one without it)
+			}
+		}
+	}
+
 	/** The ship whose side is at {@code at} (as she lies now), as a mover of points on her to where she's since taken them; or null. */
 	private static java.util.function.@Nullable UnaryOperator<net.minecraft.world.phys.Vec3> carrierAt(net.minecraft.world.entity.Entity entity,
 		net.minecraft.world.phys.Vec3 at) {
