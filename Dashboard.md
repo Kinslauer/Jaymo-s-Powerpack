@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 15:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 16:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3664 crystal spirits - ice-blue ghosts, crystal projection and shades (Powers, Kingdoms, 2026-12-17)
 - [ ] #3663 Witches feel powers' magic (Powers, Kingdoms, 2026-12-17)
 - [ ] #3662 Stealth: bodies found, a town's alert, searches like people's, on edge after, your look remembered, word of a trespasser (Kingdoms, 2026-12-17)
 - [ ] #3661 Stealth: looking up, the two-zone view, lights going out, bodies thudding, every guard a little different (Kingdoms, Kitchen, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3602 When someone won't give you their name: a ring of its own (Kingdoms, 2026-12-17)
 - [ ] #3601 bare fists guard in combat mode, block feedback (Powers, Kingdoms, 2026-12-17)
 - [ ] #3600 Launcher only without a steer key, kneel to stop shadowboxing, grip button in the Within editor (Powers, Kingdoms, 2026-12-17)
-- [ ] #3599 sitting reworked, meditation split from it, the view drops with the body (Powers, Kingdoms, 2026-12-17)
-- …and 1564 older ones.
+- …and 1565 older ones.
 
 ## Health
 
