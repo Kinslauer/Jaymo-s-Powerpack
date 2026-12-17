@@ -9502,4 +9502,34 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' MasterStrike lists (older Powers?)", e);
 		}
 	}
+
+	private static java.lang.invoke.@Nullable MethodHandle teachCombo;
+	private static boolean lookedForCombos;
+
+	/**
+	 * (Andy's Kingdom Come pick m2) Teaches {@code player} one named combo they don't know yet (Powers' {@code Combos.teachAny}):
+	 * its name's lang key, or null for none left or no Powers.
+	 */
+	public static @Nullable String teachCombo(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForCombos) {
+			lookedForCombos = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					teachCombo = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.combat.strings.Combos"),
+						"teachAny", java.lang.invoke.MethodType.methodType(String.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' combos (older Powers?)", e);
+				}
+			}
+		}
+		if (teachCombo != null) {
+			try {
+				String name = (String)teachCombo.invoke(player);
+				return name.isEmpty() ? null : "combo.jaymospowers." + name.toLowerCase(java.util.Locale.ROOT);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' combo teaching failed: {}", e.toString());
+			}
+		}
+		return null;
+	}
 }

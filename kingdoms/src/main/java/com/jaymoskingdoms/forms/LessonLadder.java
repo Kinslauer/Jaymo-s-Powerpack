@@ -221,6 +221,11 @@ public final class LessonLadder {
 	private static void finished(ServerLevel level, ServerPlayer player, LivingEntity trainer) {
 		Schools.School school = Schools.masterOf(trainer);
 		if (school != null) {
+			// (Andy's Kingdom Come pick m2) a master's ladder climbed: one of the named combos too
+			String combo = PowersCompat.teachCombo(player);
+			if (combo != null) {
+				Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.lesson.combo", trainer.getDisplayName(), Component.translatable(combo)));
+			}
 			for (String art : school.arts()) {
 				if (!Forms.knows(player, art) && Forms.teach(player, art)) {
 					Forms.Form form = Forms.get(art);

@@ -443,6 +443,7 @@ public final class StringEngine {
 		if (state.ability) {
 			// (an ability thrown from its place lands as itself: nothing of the weapon's, no miss's recovery; its wait is set)
 			state.struck = 0;
+			Combos.broken(player);
 			for (Listener listener : LISTENERS) {
 				listener.landed(player, state.move, 0);
 			}
@@ -462,6 +463,10 @@ public final class StringEngine {
 			Fighting.afterHit(player);
 		}
 		state.struck = struck;
+		if (struck == 0) {
+			// (Andy's Kingdom Come pick m2) a miss breaks a combo's run
+			Combos.broken(player);
+		}
 		if (struck > 0 && !Fighting.held(player)) {
 			// (after a blow that met someone the wait goes by the move it turned out to be; a heavy keeps its own)
 			Fighting.readyAt(player, now + Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace)));
@@ -483,6 +488,7 @@ public final class StringEngine {
 		com.jaymospowers.combat.Blows.Edge edge = com.jaymospowers.combat.Blows.edge(player, target, weapon);
 		if (edge == com.jaymospowers.combat.Blows.Edge.CLOSE) {
 			com.jaymospowers.combat.Blows.shove(player, target);
+			Combos.broken(player);
 			return true;
 		}
 		if (edge == com.jaymospowers.combat.Blows.Edge.HILT) {
@@ -493,6 +499,9 @@ public final class StringEngine {
 		com.jaymospowers.combat.Blows.hilt(edge == com.jaymospowers.combat.Blows.Edge.HILT ? target : null,
 			edge == com.jaymospowers.combat.Blows.Edge.HILT ? source : null);
 		try {
+			// (Andy's Kingdom Come pick m2) the last blow of a named combo knocks their guard aside or bursts their posture first
+			boolean finisher = state.variant >= Fighting.FOURTH;
+			Combos.Combo ended = Combos.ending(level, player, target, state.steer, finisher);
 			if (target instanceof ServerPlayer defender && Fighting.blocks(defender, player)) {
 				// (bare hands' block, combat.BareGuard, meets the blow: parried in its first moments, else stopped for feathers;
 				// a heavy goes through it, a lunge or the launcher only a parry stops, Fighting#blocks)
@@ -503,6 +512,7 @@ public final class StringEngine {
 					if (parry) {
 						Fighting.daze(player, com.jaymospowers.combat.Tempo.FLINCH_ATTACK);
 					}
+					Combos.broken(player);
 					return true;
 				}
 				// (run out of feathers: the guard broke, and the blow lands)
@@ -510,10 +520,12 @@ public final class StringEngine {
 			Vec3 moving = target.getDeltaMovement();
 			// (Andy's Kingdom Come pick m1) a master or veteran may turn it with a master strike of their own
 			if (com.jaymospowers.combat.MasterStrike.npcCatches(player, target, heavy)) {
+				Combos.broken(player);
 				return false;
 			}
 			target.setInvulnerableTime(0);
 			if (!target.hurtServer(level, source, damage)) {
+				Combos.broken(player);
 				return false;
 			}
 			player.setLastHurtMob(target);
@@ -540,7 +552,8 @@ public final class StringEngine {
 			target.syncVelocity = true;
 			Fighting.landedOn(player, target, state.variant, damage);
 			// (Andy's Kingdom Come pick t2) a lesson counts steered blows and finishers on its trainer
-			com.jaymospowers.combat.Coaching.struck(player, target, state.steer, state.variant >= Fighting.FOURTH);
+			com.jaymospowers.combat.Coaching.struck(player, target, state.steer, finisher);
+			Combos.landed(player, target, state.steer, finisher, ended);
 			if (state.variant >= Fighting.FOURTH && !heavy) {
 				finisherThrow(player, target);
 			}
