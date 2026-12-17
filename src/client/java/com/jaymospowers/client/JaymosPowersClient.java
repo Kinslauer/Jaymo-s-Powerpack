@@ -125,7 +125,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		modeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.mode", InputConstants.KEY_Z, CATEGORY));
 		// (Andy, 2026-12-08) a power key picked on the ] wheel's Powers ring, used from one key of the player's own (unbound at first)
 		ReadyMove.init();
-		// power keys, the Takedowns window and saved stances on Kingdoms' skill bar (picks page "Rebind and takedowns windows")
+		// power keys and saved stances on Kingdoms' skill bar (picks page "Rebind and takedowns windows")
 		BarKeysClient.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.BlockCluster.TYPE, BlockClusterRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SeveredPart.TYPE, SeveredPartRenderer::new);
@@ -172,7 +172,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// the execution camera's cuts round an execution (yours, or one done to you)
 		com.jaymospowers.client.finisher.ExecutionCamera.register();
 		com.jaymospowers.client.finisher.FinisherClient.register();
-		// the Takedowns window (the ] wheel's Utility slice and its own key): left lethal, right non-lethal
+		// (Andy, 2026-12-17) kill and spare: Shift + left click kills, Shift + right click spares
 		com.jaymospowers.client.finisher.TakedownsClient.register();
 		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();

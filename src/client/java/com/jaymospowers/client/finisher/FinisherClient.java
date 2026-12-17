@@ -5,11 +5,8 @@ import com.jaymospowers.core.finisher.ExecutionLock;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
@@ -43,15 +40,15 @@ import net.minecraft.world.phys.EntityHitResult;
  * In a fight ({@link #inCombat}) an execution wants sneak with the press, as it did before 2026-11-20; a click at someone
  * down without it is a blow like any other (the string, a Z Fighter's combo). Out of a fight a press on someone
  * down still does it, sneaking or not.
+ * <p>
+ * Andy (2026-12-17): "its too hectic to turn the screen during a fight, kill should be accessed through shift left click
+ * and non lethal through shift right click". The hold no longer stops to ask question or kill by turning your view: attack
+ * is always the kill, and sparing (questioning, putting out cold, Quiet Word's hold) is Shift + right click's
+ * ({@link TakedownsClient}).
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
 	private static int sent = -1;
-	/** (0.18.97) The body the choice is put about (question or kill), or -1; and which way you faced when it was. */
-	private static int choosing = -1;
-	private static float choiceYaw;
-	/** (0.18.97) The choice's slider: this many marks a side. */
-	private static final int CHOICE_MARKS = 6;
 	/** Client ticks counted; attack's state last tick; whether the hands are the execution's till attack is let go. */
 	private static int ticks;
 	private static boolean attackWasDown, locked;
@@ -76,11 +73,6 @@ public final class FinisherClient {
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(FinisherClient::tick);
 		FinisherApproach.register();
-		// (0.18.97) the hold's full and the choice is yours: turn left to question, right to kill
-		ClientPlayNetworking.registerGlobalReceiver(Finishers.Choose.TYPE, (payload, context) -> {
-			choosing = payload.target();
-			choiceYaw = context.player().getYRot();
-		});
 		// (0.18.97) a player held down for questioning, and the one asking: their screens
 		QuestionScreen.register();
 		PromptClient.register();
@@ -95,7 +87,7 @@ public final class FinisherClient {
 		boolean released = !down && attackWasDown;
 		attackWasDown = down;
 		if (released && player != null) {
-			// attack let go: a hold still waiting (out of reach, the choice up) ends; one already begun is locked in and plays on
+			// attack let go: a hold still waiting (out of reach) ends; one already begun is locked in and plays on
 			ClientPlayNetworking.send(new Finishers.Execute(Finishers.LET_GO_ID));
 			sent = -1;
 		}
@@ -117,25 +109,15 @@ public final class FinisherClient {
 		if (!down) {
 			tapOn = -1;
 		}
-		locked = player != null && (Finishers.busy(player) || choosing >= 0 || locked && down);
+		locked = player != null && (Finishers.busy(player) || locked && down);
 		int target = -1;
 		// (Andy, 2026-11-20: "Holding left click should execute period") attack held on someone down is the execution's,
 		// sneaking or not, out of a fight; in one, only sneaking (Andy, 2026-12-12: "shift m1 in combat"); on one standing,
 		// only sneaking (Quiet Word, a hit streak's quick kill)
 		boolean held = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator();
-		if (held && choosing >= 0) {
-			// (0.18.97) turning to choose takes the crosshair off them: the hold stays on whom it was
-			target = choosing;
-		} else if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
+		if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
 			&& (player.isShiftKeyDown() || down(body) && !inCombat(minecraft))) {
 			target = body.getId();
-		}
-		if (choosing >= 0 && (player == null || target != choosing)) {
-			// (let go: no choice)
-			choosing = -1;
-		}
-		if (choosing >= 0) {
-			choose(player);
 		}
 		if (target != sent && (player != null || target < 0)) {
 			sent = target;
@@ -161,25 +143,6 @@ public final class FinisherClient {
 			ClientPlayNetworking.send(new ExecutionLock.Struggle());
 			com.jaymospowers.client.FirstPersonArms.heaved();
 		}
-	}
-
-	/**
-	 * (0.18.97) Andy: "select either question or kill dragging either left or right". How far you've turned since the choice
-	 * came: past {@link Finishers#CHOOSE_DEGREES} to the left it's question, to the right kill; till then a slider shows it.
-	 */
-	private static void choose(LocalPlayer player) {
-		float turned = Mth.wrapDegrees(player.getYRot() - choiceYaw);
-		if (Math.abs(turned) >= Finishers.CHOOSE_DEGREES) {
-			ClientPlayNetworking.send(new Finishers.Pick(choosing, turned < 0.0F));
-			choosing = -1;
-			return;
-		}
-		int at = Math.round(turned / Finishers.CHOOSE_DEGREES * CHOICE_MARKS);
-		StringBuilder slider = new StringBuilder();
-		for (int i = -CHOICE_MARKS; i <= CHOICE_MARKS; i++) {
-			slider.append(i == at ? '\u25C6' : '\u2500');
-		}
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.choose", slider.toString()).withStyle(ChatFormatting.GOLD));
 	}
 
 	/**
@@ -219,26 +182,24 @@ public final class FinisherClient {
 	/**
 	 * Whether the crosshair is on someone helpless enough to execute: left-click held there is the execution's (Andy,
 	 * 2026-11-20: "Holding left click should execute period"; it used to want sneak too), so the powers' own held-attack
-	 * moves (Z Fighter's combos and race holds, a weapon's wind-up) stand aside. Sneaking, also someone on their feet to take
-	 * from behind (Quiet Word) or a full hit streak's quick kill. In a fight ({@link #inCombat}) someone down too only
-	 * sneaking: without it the click there is a blow.
+	 * moves (Z Fighter's combos and race holds, a weapon's wind-up) stand aside. Sneaking, also someone on their feet to kill
+	 * from behind (the stealth kill) or a full hit streak's quick kill. In a fight ({@link #inCombat}) someone down too only
+	 * sneaking: without it the click there is a blow. (Quiet Word's choke hold is Shift + right click's: {@link TakedownsClient}.)
 	 */
 	public static boolean aimingAtHelpless(Minecraft minecraft) {
 		if (minecraft.player == null || !(minecraft.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity body)) {
 			return false;
 		}
 		boolean sneak = minecraft.player.isShiftKeyDown();
-		return down(body) && (sneak || !inCombat(minecraft)) || sneak && (Finishers.chokeable(minecraft.player, body)
-			|| Finishers.quickKillable(minecraft.player, body) || Finishers.stealthKillable(minecraft.player, body));
+		return down(body) && (sneak || !inCombat(minecraft)) || sneak && (Finishers.quickKillable(minecraft.player, body)
+			|| Finishers.stealthKillable(minecraft.player, body));
 	}
 
 	/**
-	 * Whether sneaking with the crosshair on {@code body} is the stealth kill's alone: not someone down, not Quiet Word's
-	 * choke, not a quick kill. Then a tap still lands a blow ({@link #TAP_TICKS}); only the hold is the kill.
+	 * Whether sneaking with the crosshair on {@code body} is the stealth kill's alone: not someone down, not a quick kill. Then a tap still lands a blow ({@link #TAP_TICKS}); only the hold is the kill.
 	 */
 	private static boolean stealthOnly(LocalPlayer player, LivingEntity body) {
-		return player.isShiftKeyDown() && !down(body) && !Finishers.chokeable(player, body) && !Finishers.quickKillable(player, body)
-			&& Finishers.stealthKillable(player, body);
+		return player.isShiftKeyDown() && !down(body) && !Finishers.quickKillable(player, body) && Finishers.stealthKillable(player, body);
 	}
 
 	/**

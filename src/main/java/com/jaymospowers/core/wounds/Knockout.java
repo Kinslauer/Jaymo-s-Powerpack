@@ -112,7 +112,7 @@ public final class Knockout {
 	}
 
 	/**
-	 * Whether {@code body} can be choked out cold (the Takedowns window's non-lethal half, picks page "Rebind and takedowns
+	 * Whether {@code body} can be choked out cold (Shift + right click's spare; was the Takedowns window's non-lethal half, picks page "Rebind and takedowns
 	 * windows"): a living mob that isn't a boss, as {@link #nonLethalHit} takes. Players are left to the Quiet Word hold.
 	 */
 	public static boolean chokeable(LivingEntity body) {

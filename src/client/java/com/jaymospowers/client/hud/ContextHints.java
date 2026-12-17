@@ -67,8 +67,9 @@ public final class ContextHints {
 	 * blue for a takedown, instead of white. Lines without one (other mods' too) stay as they were.
 	 */
 	public static final String TONE = ":", KILL = "kill", TAKEDOWN = "takedown";
-	/** The Takedowns window's tone: both ways, its lethal side in red and its non-lethal side in blue. */
-	public static final String BOTH = "both";
+	/** (Andy, 2026-12-17) Shift + left click: Kill, in red; Shift + right click: Spare, in blue (finisher.TakedownsClient). */
+	static final String[] KILL_LINE = {TAP + TONE + KILL, "jaymospowers.context.kill", "key.sneak", "key.attack"},
+		SPARE_LINE = {TAP + TONE + TAKEDOWN, "jaymospowers.context.spare", "key.sneak", "key.use"};
 	/** The kill's red and the takedown's blue. */
 	private static final int KILL_COLOUR = 0xFF5050, TAKEDOWN_COLOUR = 0x5AA8FF;
 
@@ -120,11 +121,21 @@ public final class ContextHints {
 				now.add(line(TAP, prompt, INTERACT_KEY));
 				now.addAll(lines.size() >= MAX_LINES ? lines.subList(0, MAX_LINES - 1) : lines);
 			}
-			if (!com.jaymospowers.client.finisher.TakedownsClient.showing() && com.jaymospowers.client.finisher.TakedownsClient.available(minecraft)) {
-				// (picks page "Rebind and takedowns windows") someone to take down in reach: the window, in red and blue
+			if (com.jaymospowers.client.finisher.TakedownsClient.available(minecraft)) {
+				// (Andy, 2026-12-17) someone to take down in reach: Shift + left click kills (red), Shift + right click
+				// spares (blue), first, each only when it can go
 				List<String[]> with = new ArrayList<>();
-				with.add(line(TAP + TONE + BOTH, "jaymospowers.context.takedowns", com.jaymospowers.client.finisher.TakedownsClient.keyName()));
-				with.addAll(now.size() >= MAX_LINES ? now.subList(0, MAX_LINES - 1) : now);
+				if (com.jaymospowers.client.finisher.TakedownsClient.killOffered(minecraft)) {
+					with.add(KILL_LINE);
+				}
+				if (com.jaymospowers.client.finisher.TakedownsClient.spareOffered(minecraft)) {
+					with.add(SPARE_LINE);
+				}
+				for (String[] line : now) {
+					if (with.size() < MAX_LINES && !java.util.Arrays.equals(line, KILL_LINE) && !java.util.Arrays.equals(line, SPARE_LINE)) {
+						with.add(line);
+					}
+				}
 				now = with;
 			}
 		}
@@ -179,14 +190,12 @@ public final class ContextHints {
 			// know to crouch. Quiet Word's choke (the empty hand's, they live to be questioned) is the takedown; a weapon's
 			// stealth kill, and Silent Snap's bare-handed one, the kill. The server also asks that they never saw you; a mob
 			// that's after you shows it, the rest it keeps to itself.
-			if (Finishers.chokeable(player, body)) {
-				list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
-			} else if (Finishers.stealthKillable(player, body)) {
-				if (Finishers.canChoke(player, body)) {
-					// (2026-12-13) with Quiet Word and a weapon in hand the hold asks: the choke hold (turn left) or the kill
-					list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
-				}
-				list.add(line(HOLD + TONE + KILL, "jaymospowers.context.stealth_kill", "key.sneak", "key.attack"));
+			// (Andy, 2026-12-17) the kill on Shift + left click, the choke hold on Shift + right click
+			if (Finishers.stealthKillable(player, body)) {
+				list.add(KILL_LINE);
+			}
+			if (Finishers.canChoke(player, body)) {
+				list.add(SPARE_LINE);
 			}
 		}
 		// Andy (2026-11-26): "make it all empty hand": with something in hand (a fight, most likely) the people lines stay
@@ -271,7 +280,10 @@ public final class ContextHints {
 			// (Andy, 2026-12-13) hogtied on their feet: a tap drags them too
 			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
 		}
-		list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
+		if (!com.jaymospowers.client.finisher.TakedownsClient.spareOffered(Minecraft.getInstance())) {
+			// (while Shift + right click spares them, a tap of it is the spare's: the search is the body menu's then)
+			list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
+		}
 	}
 
 	/** Whether Kitchen picks this body up like an item ({@code Corpses.SHARE_HAND_SIZED}); an older Kitchen: never. */
@@ -305,14 +317,6 @@ public final class ContextHints {
 			out.append(Component.keybind(line[i]).withColor(gold));
 		}
 		out.append(Component.literal(": ").withColor(dim)).append(Component.translatable(line[1]).withColor(colour(line)));
-		if (BOTH.equals(tone(line))) {
-			// (its two sides, in their colours)
-			out.append(Component.literal(" (").withColor(dim))
-				.append(Component.translatable("hud.jaymospowers.takedowns.lethal").withColor(KILL_COLOUR))
-				.append(Component.literal(" / ").withColor(dim))
-				.append(Component.translatable("hud.jaymospowers.takedowns.non_lethal").withColor(TAKEDOWN_COLOUR))
-				.append(Component.literal(")").withColor(dim));
-		}
 		return out;
 	}
 
@@ -322,7 +326,7 @@ public final class ContextHints {
 		return at < 0 ? line[0] : line[0].substring(0, at);
 	}
 
-	/** The line's tone ({@link #KILL}, {@link #TAKEDOWN}, {@link #BOTH}), or "" for none. */
+	/** The line's tone ({@link #KILL}, {@link #TAKEDOWN}), or "" for none. */
 	private static String tone(String[] line) {
 		int at = line[0].indexOf(TONE);
 		return at < 0 ? "" : line[0].substring(at + TONE.length());

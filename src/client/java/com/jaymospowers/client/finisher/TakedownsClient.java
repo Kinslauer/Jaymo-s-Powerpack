@@ -1,24 +1,11 @@
 package com.jaymospowers.client.finisher;
 
-import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.client.JaymosPowersClient;
-import com.jaymospowers.client.WheelRepeat;
 import com.jaymospowers.combat.Takedowns;
 import com.jaymospowers.core.finisher.Finishers;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
@@ -26,32 +13,34 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Takedowns window (Dege, 2026-12-13: "Stealth kills and non lethal takedowns should be its own window in the utility
- * wheel called takedowns, and you can go left or right for lethal or non, only when in range"; picks page "Rebind and
- * takedowns windows"). Opened from the ] wheel's Utility slice while someone takeable is in reach, or by its own key
- * (unbound at first). Turn your view left for Lethal (red: the stealth kill with what's in hand, or the execution on one
- * down) or right for Non-lethal (blue: the choke-out, Quiet Word's hold, or your power's takedown further off). The server
- * decides what it is ({@link Finishers.Takedown}). Shift + held attack stays the shortcut it always was.
+ * Kill and spare on two clicks (Andy, 2026-12-17: "The takedown menu needs an overhaul, its too hectic to turn the screen
+ * during a fight, kill should be accessed through shift left click and non lethal through shift right click. when they are
+ * posture broken or otherwise when the takedown prompt shows up"). It replaces the Takedowns window (Dege, 2026-12-13),
+ * where you turned your view left or right to pick.
+ * <p>
+ * While someone takeable is in reach ({@link #candidate}) the hint box says so in red and blue ({@code hud.ContextHints}):
+ * <ul>
+ * <li>Shift + left click is the kill ("Kill"): the execution on one down or posture broken, the stealth kill on one who never
+ * saw you. That goes through the execution's own hold ({@link FinisherClient}), which no longer stops to ask question or
+ * kill.</li>
+ * <li>Shift + right click is the spare ("Spare", {@link Finishers.Takedown} not lethal): one down held for questioning
+ * (a questioning perk) or put out cold, one posture broken swept to the ground and the same, Quiet Word's choke hold or the
+ * choke-out on one who never saw you, or your power's takedown (Chrono, Web) on your lock-on foe further off. On someone
+ * lying downed, where Shift + right click searches pockets (a tap) and revives (a hold), it goes on the let-go of a tap
+ * ({@link #TAP_TICKS}); held longer, it's the revive's as before. Anyone else, it goes on the press.</li>
+ * </ul>
+ * The server decides what it is. While the right click is the spare's, until it's let go, it uses nothing else
+ * ({@link #ownsUse}, from {@code HeldInputMixin}).
  */
 public final class TakedownsClient {
-	public static final String KEY_NAME = "key.jaymospowers.takedowns";
-	/** The ] wheel slot's name, whose tap repeats the last side picked ({@link WheelRepeat}). */
-	public static final String WHEEL_ID = "takedowns";
-	/** How long the window waits for a turn before it closes by itself (ticks). */
-	static final int OPEN_TICKS = 120;
-	/** Its slider: this many marks a side. */
-	static final int MARKS = 6;
-	static final int LETHAL = 0xFFE04848, QUIET = 0xFF4A9CE8, OFF = 0xFF6A6A6A, GOLD = 0xFFE8C060;
+	/** On someone lying downed: a right click let go within this many ticks was a tap, the spare's; held past it, the revive's. */
+	static final int TAP_TICKS = 6;
 
-	private static @Nullable KeyMapping key;
-	/** The one the window is open on (entity id, -1 closed), which way you faced when it opened, and when (client ticks). */
-	private static int target = -1;
-	private static float yaw;
-	private static int openedAt, ticks;
-	/** Whether each side has a takedown just now (worked out each tick while open). */
-	private static boolean lethal, quiet;
-	/** Opened from the ] wheel: the side picked is what a tap of ] repeats. */
-	private static boolean fromWheel;
+	/** The spare's right click: on whom (entity id, -1 none), when it went down (client ticks), and whether it's still the spare's. */
+	private static int tapOn = -1, tapAt;
+	/** The right click is the spare's till it's let go (it went, or a tap is pending). */
+	private static boolean owned;
+	private static int ticks;
 	/** {@link #candidate}, worked out once a tick. */
 	private static int cachedTick = Integer.MIN_VALUE;
 	private static @Nullable LivingEntity cached;
@@ -60,40 +49,35 @@ public final class TakedownsClient {
 	}
 
 	public static void register() {
-		key = KeyMappingHelper.registerKeyMapping(new KeyMapping(KEY_NAME, InputConstants.UNKNOWN.getValue(), JaymosPowersClient.CATEGORY));
-		ClientTickEvents.END_CLIENT_TICK.register(TakedownsClient::tick);
-		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("takedowns_window"), TakedownsClient::draw);
-		// (Andy, 2026-12-16) while the hint names ], a press of it, tap or hold, opens the window (or closes it, as its own
-		// key does); not from the wheel, so the wheel's last pick and a tap of ] afterwards stay as they were
-		com.jaymospowers.client.WheelPrompts.register(minecraft -> {
-			if (key != null && !key.isUnbound()) {
-				return false;
-			}
-			if (showing()) {
-				close();
-				return true;
-			}
-			return open(minecraft, false);
-		});
+		// ahead of the game's own keys, so the click it takes uses nothing
+		ClientTickEvents.START_CLIENT_TICK.register(TakedownsClient::tick);
 	}
 
-	/** Whether there is someone to take down just now (the ] wheel's slot, the hint line). */
+	/** Whether there is someone to take down just now (the hint lines). */
 	public static boolean available(Minecraft minecraft) {
 		return candidate(minecraft) != null;
 	}
 
-	/** The key the hint names for the window: its own once bound, else ] (the wheel's Utility slice has it). */
-	public static String keyName() {
-		return key != null && !key.isUnbound() ? KEY_NAME : "key.jaymospowers.sit";
+	/** Whether Shift + left click kills the one in your sights just now (the hint's red line). */
+	public static boolean killOffered(Minecraft minecraft) {
+		LivingEntity body = candidate(minecraft);
+		return body != null && minecraft.player != null && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body
+			&& Finishers.lethalTakedown(minecraft.player, body);
 	}
 
-	/** Whether the window is up. */
-	public static boolean showing() {
-		return target >= 0;
+	/** Whether Shift + right click spares someone just now (the hint's blue line). */
+	public static boolean spareOffered(Minecraft minecraft) {
+		LivingEntity body = candidate(minecraft);
+		return body != null && minecraft.player != null && quiet(minecraft.player, body);
+	}
+
+	/** Whether the right click is the spare's just now: it uses nothing else till it's let go. */
+	public static boolean ownsUse() {
+		return owned;
 	}
 
 	/**
-	 * Who the window would open on: the one in your sights within reach with a close takedown either way, else (your power
+	 * Who a takedown would go to: the one in your sights within reach with a close takedown either way, else (your power
 	 * has one) your lock-on foe or the one in your sights up to {@link Takedowns#ASK_RANGE} blocks off. Null: nobody.
 	 */
 	public static @Nullable LivingEntity candidate(Minecraft minecraft) {
@@ -124,112 +108,57 @@ public final class TakedownsClient {
 		return lookedAt(player, Takedowns.ASK_RANGE);
 	}
 
-	/** Opens the window on whoever {@link #candidate} finds; false if nobody. */
-	public static boolean open(Minecraft minecraft, boolean wheel) {
-		LivingEntity body = candidate(minecraft);
-		LocalPlayer player = minecraft.player;
-		if (body == null || player == null) {
-			return false;
-		}
-		target = body.getId();
-		yaw = player.getYRot();
-		openedAt = ticks;
-		fromWheel = wheel;
-		sides(player, body);
-		return true;
-	}
-
-	/** A tap of ] after a pick from the wheel: the same side again on whoever is there now, or the window if it can't go. */
-	static void again(boolean lethalSide) {
-		Minecraft minecraft = Minecraft.getInstance();
-		LivingEntity body = candidate(minecraft);
-		if (body == null || minecraft.player == null) {
-			return;
-		}
-		sides(minecraft.player, body);
-		if (lethalSide ? lethal : quiet) {
-			ClientPlayNetworking.send(new Finishers.Takedown(body.getId(), lethalSide));
-		} else {
-			open(minecraft, true);
-		}
-	}
-
-	private static void sides(LocalPlayer player, LivingEntity body) {
-		lethal = Finishers.lethalTakedown(player, body);
-		quiet = Finishers.quietTakedown(player, body) || Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE;
-	}
-
-	private static void close() {
-		target = -1;
+	/** Whether {@code body} has a spare from {@code player}: a close one, or the power's takedown in range. */
+	private static boolean quiet(LocalPlayer player, LivingEntity body) {
+		return Finishers.quietTakedown(player, body) || Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE;
 	}
 
 	private static void tick(Minecraft minecraft) {
 		ticks++;
 		LocalPlayer player = minecraft.player;
-		boolean pressed = false;
-		while (key != null && key.consumeClick()) {
-			pressed = true;
+		boolean down = minecraft.options.keyUse.isDown();
+		if (player == null || minecraft.level == null || minecraft.gui.screen() != null) {
+			tapOn = -1;
+			owned = owned && down;
+			return;
 		}
-		if (pressed && player != null && minecraft.gui.screen() == null) {
-			if (showing()) {
-				close();
-			} else {
-				open(minecraft, false);
+		if (tapOn >= 0) {
+			// a right click on someone lying downed, waiting to be told a tap (the spare) from a hold (the revive)
+			if (!down) {
+				Entity entity = minecraft.level.getEntity(tapOn);
+				if (ticks - tapAt <= TAP_TICKS && entity instanceof LivingEntity body && body.isAlive() && quiet(player, body)) {
+					ClientPlayNetworking.send(new Finishers.Takedown(tapOn, false));
+				}
+				tapOn = -1;
+			} else if (ticks - tapAt > TAP_TICKS) {
+				// held: the revive's (or whatever Shift + held right click does there), as before
+				tapOn = -1;
+				owned = false;
+				return;
 			}
 		}
-		if (!showing()) {
+		if (!down) {
+			owned = false;
+		}
+		if (owned || !player.isShiftKeyDown() || Finishers.busy(player) || com.jaymospowers.client.combat.BashClient.ownsUse(minecraft)
+			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse(minecraft)) {
 			return;
 		}
-		Entity entity = player == null || minecraft.level == null ? null : minecraft.level.getEntity(target);
-		if (player == null || !(entity instanceof LivingEntity body) || !body.isAlive() || minecraft.gui.screen() != null
-			|| ticks - openedAt > OPEN_TICKS || Finishers.busy(player)) {
-			close();
+		LivingEntity body = candidate(minecraft);
+		if (body == null || !quiet(player, body) || !minecraft.options.keyUse.consumeClick()) {
 			return;
 		}
-		sides(player, body);
-		if (!lethal && !quiet) {
-			close();
+		while (minecraft.options.keyUse.consumeClick()) {
+			// (the rest of this tick's presses are the same click's)
+		}
+		owned = true;
+		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body && com.jaymospowers.core.BodyMenu.body(body)) {
+			// lying downed: a tap spares, a hold revives
+			tapOn = body.getId();
+			tapAt = ticks;
 			return;
 		}
-		float turned = Mth.wrapDegrees(player.getYRot() - yaw);
-		boolean left = turned <= -Finishers.CHOOSE_DEGREES && lethal;
-		boolean right = turned >= Finishers.CHOOSE_DEGREES && quiet;
-		if (left || right) {
-			ClientPlayNetworking.send(new Finishers.Takedown(body.getId(), left));
-			if (fromWheel) {
-				boolean side = left;
-				WheelRepeat.remember(WHEEL_ID, () -> again(side));
-			}
-			close();
-		}
-	}
-
-	/** The window: Lethal on the left in red, Non-lethal on the right in blue, a slider between showing how far you've turned. */
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		Minecraft minecraft = Minecraft.getInstance();
-		LocalPlayer player = minecraft.player;
-		if (!showing() || player == null) {
-			return;
-		}
-		Font font = minecraft.font;
-		int cx = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2 + 18;
-		String title = Component.translatable("hud.jaymospowers.takedowns.title").getString();
-		graphics.text(font, title, cx - font.width(title) / 2, y, GOLD, true);
-		float turned = Mth.wrapDegrees(player.getYRot() - yaw);
-		int at = Mth.clamp(Math.round(turned / Finishers.CHOOSE_DEGREES * MARKS), -MARKS, MARKS);
-		StringBuilder slider = new StringBuilder();
-		for (int i = -MARKS; i <= MARKS; i++) {
-			slider.append(i == at ? '◆' : '─');
-		}
-		String bar = slider.toString();
-		int row = y + 12, barW = font.width(bar);
-		graphics.text(font, bar, cx - barW / 2, row, 0xFFFFFFFF, true);
-		String left = "◀ " + Component.translatable("hud.jaymospowers.takedowns.lethal").getString();
-		String right = Component.translatable("hud.jaymospowers.takedowns.non_lethal").getString() + " ▶";
-		graphics.text(font, left, cx - barW / 2 - 6 - font.width(left), row, lethal ? LETHAL : OFF, true);
-		graphics.text(font, right, cx + barW / 2 + 6, row, quiet ? QUIET : OFF, true);
-		String hint = Component.translatable("hud.jaymospowers.takedowns.turn").getString();
-		graphics.text(font, hint, cx - font.width(hint) / 2, row + 12, 0xFFB0B0B0, true);
+		ClientPlayNetworking.send(new Finishers.Takedown(body.getId(), false));
 	}
 
 	private static @Nullable LivingEntity lookedAt(LocalPlayer player, double range) {
