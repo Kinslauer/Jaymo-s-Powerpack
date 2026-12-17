@@ -432,6 +432,10 @@ public final class MobCombat {
 				move.movement(), move.animation(), move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(),
 				move.needsEmptyOffhand());
 		}
+		if (com.jaymoskingdoms.GearDemands.shortNow(mob)) {
+			// (weapon requirements) short of what its weapon asks: it swings it slower (its blows land lighter in GearDemands.dealt)
+			length = Math.round(length * WeaponNeeds.SHORT_PACE);
+		}
 		if (swing.feintStep != 0) {
 			// (Hellish Quart picks) the feint step: after stepping aside with the feint, in on the other side with the real blow
 			if (now < swing.quickUntil) {

@@ -74,7 +74,8 @@ public final class ArmedPose {
 	static final float[] TWO_STILL = {-0.95F, 0.35F, 0.0F, -1.0F, 0.75F, 0.0F};
 	static final float[] TWO_RUN = {-0.4F, 0.2F, 0.0F, -0.6F, 0.9F, 0.0F};
 	static final float[] TWO_CROUCH = {-1.3F, 0.4F, 0.0F, -1.35F, 0.8F, 0.0F};
-	static final float[] POLE_STILL = {-0.35F, 0.15F, 0.1F};
+	/** A polearm standing: upright at the side in the weapon hand, the other hand across onto the shaft above it (Andy, 2026-12-17: both hands). */
+	static final float[] POLE_STILL = {-0.35F, 0.15F, 0.1F, -0.8F, 0.6F, 0.0F};
 	static final float[] POLE_MOVE = {-0.6F, 0.2F, 0.0F, -1.1F, 0.7F, 0.0F};
 	static final float[] POLE_CROUCH = {-0.9F, 0.3F, 0.0F, -1.25F, 0.75F, 0.0F};
 	/** Bare-handed / fist-gear fighting guard for humanoid NPCs (matching FangGauntletsClient's fists-up guard): rear and lead arms, plus slight forward lean. */
@@ -387,15 +388,13 @@ public final class ArmedPose {
 					mix(main, other, null, TWO_CROUCH, crouch);
 				}
 				case POLE -> {
-					// upright at the side standing; across the body, in both hands, on the move or crouched
+					// upright at the side standing, both hands on it; across the body on the move or crouched
 					float across = Math.max(walk, crouch);
-					bothHands = across > 0.5F;
-					main[0] = Mth.lerp(across, POLE_STILL[0], POLE_MOVE[0]);
-					main[1] = Mth.lerp(across, POLE_STILL[1], POLE_MOVE[1]);
-					main[2] = Mth.lerp(across, POLE_STILL[2], POLE_MOVE[2]);
-					other[0] = POLE_MOVE[3];
-					other[1] = POLE_MOVE[4];
-					other[2] = POLE_MOVE[5];
+					bothHands = true;
+					for (int i = 0; i < 3; i++) {
+						main[i] = Mth.lerp(across, POLE_STILL[i], POLE_MOVE[i]);
+						other[i] = Mth.lerp(across, POLE_STILL[3 + i], POLE_MOVE[3 + i]);
+					}
 					mix(main, other, null, POLE_CROUCH, crouch);
 				}
 				default -> {

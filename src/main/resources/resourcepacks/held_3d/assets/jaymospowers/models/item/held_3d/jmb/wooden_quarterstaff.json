@@ -4,5 +4,45 @@
     "0": "minecraft:block/oak_log",
     "1": "minecraft:block/oak_planks",
     "particle": "minecraft:block/oak_log"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "scale": [
+        0.767,
+        0.767,
+        0.767
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.767,
+        0.767,
+        0.767
+      ]
+    },
+    "firstperson_righthand": {
+      "translation": [
+        0.0,
+        3.067,
+        0.0
+      ],
+      "scale": [
+        0.767,
+        0.767,
+        0.767
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        0.0,
+        3.067,
+        0.0
+      ],
+      "scale": [
+        0.767,
+        0.767,
+        0.767
+      ]
+    }
   }
 }

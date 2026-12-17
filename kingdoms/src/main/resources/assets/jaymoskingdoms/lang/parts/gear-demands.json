@@ -1,0 +1,11 @@
+{
+  "message.jaymoskingdoms.gear.short": "%1$s asks for more than you have (%2$s): it lands weak and slow, with no arts, forms or executions",
+  "message.jaymoskingdoms.gear.need": "%1$s %2$s, you have %3$s",
+  "message.jaymoskingdoms.gear.pair_short": "A weapon in each hand asks for %s Finesse unless both are light: your blows land weak and slow",
+  "message.jaymoskingdoms.gear.no_forms": "You fall short of what %s asks: no forms with it",
+  "tooltip.jaymoskingdoms.gear.requires": "Requires: %s",
+  "tooltip.jaymoskingdoms.gear.scaling": "Scaling: %s",
+  "tooltip.jaymoskingdoms.gear.one_hand": "One hand: Might %s",
+  "tooltip.jaymoskingdoms.gear.both_hands": "Both hands: Might %s will do",
+  "tooltip.jaymoskingdoms.gear.relic": "Asks nothing: it chooses its bearer"
+}

@@ -222,7 +222,7 @@ public final class FormSkills {
 					return spells.isEmpty() ? List.of() : List.of(new net.spell_engine.internals.container.SpellContainerSource.SourcedContainer(name, null,
 						new net.spell_engine.api.spell.container.SpellContainer(net.spell_engine.api.spell.container.SpellContainer.ContentType.NONE, "", "", "", 0,
 							spells, 0)));
-				}, player -> List.of(spells(player), Forms.barOff(player))), net.spell_engine.internals.container.SpellContainerSource.MAIN_HAND.name());
+				}, player -> List.of(spells(player), Forms.barOff(player), com.jaymoskingdoms.GearDemands.shortNow(player))), net.spell_engine.internals.container.SpellContainerSource.MAIN_HAND.name());
 			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(HANDLER, (level, spell, caster, targets, context, position) -> {
 				String form = formOf(spell.unwrapKey().map(key -> key.identifier()).orElse(null));
 				return form != null && caster instanceof ServerPlayer player && Forms.cast(player, form);

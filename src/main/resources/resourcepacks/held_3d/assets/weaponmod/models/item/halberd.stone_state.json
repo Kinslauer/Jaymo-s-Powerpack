@@ -1,0 +1,76 @@
+{
+  "parent": "weaponmod:item/halberd.stone",
+  "textures": {
+    "layer0": "weaponmod:item/halberd.stone"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        35
+      ],
+      "translation": [
+        0.0,
+        3.244,
+        1.081
+      ],
+      "scale": [
+        1.838,
+        1.838,
+        1.838
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        -35
+      ],
+      "translation": [
+        0.0,
+        3.244,
+        1.081
+      ],
+      "scale": [
+        1.838,
+        1.838,
+        1.838
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        25
+      ],
+      "translation": [
+        0.541,
+        3.461,
+        0.0
+      ],
+      "scale": [
+        1.352,
+        1.352,
+        1.352
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        -25
+      ],
+      "translation": [
+        0.541,
+        3.461,
+        0.0
+      ],
+      "scale": [
+        1.352,
+        1.352,
+        1.352
+      ]
+    }
+  }
+}

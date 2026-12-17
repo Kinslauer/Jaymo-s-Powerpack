@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -1006,6 +1007,38 @@ public final class KingdomsCompat {
 		}
 		Object got = call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)mightStat).getDeclaringClass()}, 0, player, mightStat);
 		return got instanceof Integer value ? value : 0;
+	}
+
+	// ---- weapon requirements (Kingdoms' GearDemands, Andy 2026-12-17) ----------------------------------------------------
+
+	/**
+	 * Whether {@code body} falls short of what its weapon asks just now (Kingdoms' {@code GearDemands.shortNow}): no executions
+	 * with it. False without Kingdoms. Either side.
+	 */
+	public static boolean weaponShort(LivingEntity body) {
+		return call("GearDemands", "shortNow", new Class<?>[] {LivingEntity.class}, false, body) instanceof Boolean b && b;
+	}
+
+	/**
+	 * Whether {@code body} has the Might to swing {@code weapon}, a great weapon or polearm, in one hand: twice its Might need
+	 * (Kingdoms' {@code GearDemands.canOneHand}). Without Kingdoms, nobody but in creative.
+	 */
+	public static boolean canOneHand(LivingEntity body, ItemStack weapon) {
+		return call("GearDemands", "canOneHand", new Class<?>[] {LivingEntity.class, ItemStack.class}, false, body, weapon) instanceof Boolean b && b;
+	}
+
+	/** The Might {@code weapon} asks to swing in one hand (Kingdoms' {@code GearDemands.oneHandMight}); 0 without Kingdoms. */
+	public static int oneHandMight(ItemStack weapon) {
+		return call("GearDemands", "oneHandMight", new Class<?>[] {ItemStack.class}, 0, weapon) instanceof Integer i ? i : 0;
+	}
+
+	/**
+	 * Whether {@code body} would fall short of {@code main} and {@code off} held as a pair: either one's needs, or the Finesse a pair
+	 * that isn't both light asks (Kingdoms' {@code GearDemands.pairShort}). False without Kingdoms.
+	 */
+	public static boolean pairShort(LivingEntity body, ItemStack main, ItemStack off) {
+		return call("GearDemands", "pairShort", new Class<?>[] {LivingEntity.class, ItemStack.class, ItemStack.class}, false, body, main, off)
+			instanceof Boolean b && b;
 	}
 
 	/** Opens the Mad Tinkerer's gadget trade for a Tinkerer ({@code MimicBench.shop}); false if it didn't open. */

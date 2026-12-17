@@ -115,8 +115,12 @@ public final class WeaponModGuns {
 		// (and anyone in the Ranger's harness, on top of it: FrontierPerks)
 		double faster = (Classes.is(sp, PlayerClass.MARKSMAN) ? ClassPerks.MARKSMAN_RELOAD : 0.0) + FrontierPerks.reload(sp);
 		// (class trees) a Marksman's practice: a little faster with each level
-		double rate = Workshop.loadRate(sp);
-		if (faster <= 0.0 && rate <= 1.0) {
+		double rate = Math.max(1.0, Workshop.loadRate(sp));
+		// (weapon requirements) short of what the gun asks: it reloads and winds up slower
+		if (GearDemands.shortWith(sp, gun)) {
+			rate /= WeaponNeeds.SHORT_PACE;
+		}
+		if (faster <= 0.0 && rate == 1.0) {
 			return count;
 		}
 		int use = component.getUseDuration(gun);

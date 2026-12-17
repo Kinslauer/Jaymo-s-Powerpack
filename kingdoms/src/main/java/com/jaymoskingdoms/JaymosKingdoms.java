@@ -437,6 +437,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		NpcPace.register();
 		// (Andy, 2026-12-04) ...and sprint when it counts, on stamina they have to manage
 		NpcStamina.register();
+		GearDemands.register();
 		StrongBodies.register();
 		SkeletonBodies.register();
 		FightStances.register();

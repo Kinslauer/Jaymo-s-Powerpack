@@ -2,11 +2,11 @@
  "message.jaymospowers.grip.two": "Two-handed grip: slower, harder blows",
  "message.jaymospowers.grip.one": "One-handed grip: quicker, lighter blows",
  "message.jaymospowers.grip.own": "Back to the weapon's own grip",
- "message.jaymospowers.grip.chosen": "Other grip: two hands on a one-hander, one hand on a great weapon at %s Might",
+ "message.jaymospowers.grip.chosen": "Other grip: two hands on a one-hander, one hand on a great weapon with twice the Might it asks",
  "message.jaymospowers.grip.none": "Nothing in hand to change your grip on",
  "message.jaymospowers.grip.light": "Too light for both hands, and no other one-handed weapon to take in your off hand",
  "message.jaymospowers.grip.offhand": "Empty your off hand to take it in both hands",
- "message.jaymospowers.grip.might": "You need %s Might to swing that in one hand",
+ "message.jaymospowers.grip.might": "You need %s Might to swing that in one hand (twice what it asks)",
  "message.jaymospowers.grip.pair": "Took %s in your off hand",
  "message.jaymospowers.grip.stow": "Put your off-hand weapon away",
  "message.jaymospowers.grip.full": "No room in your inventory for your off-hand weapon",
@@ -32,5 +32,6 @@
  "manner.jaymospowers.ginga": "Ginga",
  "manner.jaymospowers.ginga.tip": "Each blow after the first rocks you to the other side, and the blows come a little quicker.",
  "manner.jaymospowers.drunken": "Drunken sway",
- "manner.jaymospowers.drunken.tip": "The string's own swings come in no order, each with a lurching step. A little harder, a little slower."
+ "manner.jaymospowers.drunken.tip": "The string's own swings come in no order, each with a lurching step. A little harder, a little slower.",
+ "message.jaymospowers.grip.pair_short": "You lack what a pair asks: each weapon's needs, and Finesse 30 unless both are light"
 }
