@@ -16170,3 +16170,15 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - `combat/HeavyHold` (`Hold.at`/`wound`/`held`, `FULL`, `SETTLE`), `client/combat/HeavyHoldClient.Better` (`PREDICT_REACH`, `predicted`).
 - Very short blows (3 ticks or less to the hit, such as a riposte held into a heavy) can't hold far into their wind-up, and their let-go still runs a little under full pace.
 - Built; not played.
+
+## 0.35.48 (2026-12-17): out cold, the mouse orbits the view round your body (#3573)
+
+- **Orbit while unconscious**: passed out or knocked out, the mouse no longer sits still. It swings the camera round
+  your lying body (any side, from a little under its level to straight overhead), 4 blocks out and kept short of walls.
+  The body itself still doesn't turn (the 2026-11-14 ruling stands). Gone out cold in first person, the view steps
+  outside the body for it and goes back into your eyes when you come to. Out of your body as a ghost, an execution's
+  camera or an ultimate's film still have the view.
+- `client/wounds/DownedOrbit` (state, knobs), `DownedLookMixin` (feeds the mouse to it), `DownedOrbitCameraMixin`
+  (Camera TAIL, priority 1900: after Shoulder Surfing, before the execution camera).
+- Costs nothing per tick beyond one state check; one block ray (the game's own zoom check) per frame while out cold.
+- Built; not played.
