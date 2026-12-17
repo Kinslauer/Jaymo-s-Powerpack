@@ -26185,3 +26185,9 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - **Your gear**: looters rob player bodies and players passed out too, up to the 3 best pieces; a body lying unseen may be robbed offscreen. Any hostile humanoid who downs you kneels and goes through you (`Muggings`); captors still carry you off, a town's own never rob. He wears what fits, the rest is pocketed (`TakenGear`).
 - **Finding it**: a tooltip ("Yours. Taken off you on day N", and where it went), and a quiet glint on him within 16 blocks only you see. He knows your face: bolts, or fights if cornered or with his camp about him. After 3 days his pocketed loot goes to the camp's loot pile, or the den's fence, who sells it back. Guards keep it as evidence. Goblins' grabs and captors' strips are marked too.
 - Built; not played.
+
+## 0.21.58 (2026-12-17): Training partners at real speed (#3577)
+
+- **Training partners** (Spar and Repeat an attack) never rest between blows: they swing as soon as their last swing is done, as in a real fight. "Harder" and "Go easier" now change only how much of a blow you take, and their first blow comes 0.5 s after they agree (was 2 s). Two of your "Harder"/"Go easier" lines no longer ask for faster or slower.
+- TrainingPartners (SPAR_REST and REPEAT_REST removed, FIRST_BLOW). Andy's picks 2026-12-17, same as the Within's opponents.
+- Built; not played.
