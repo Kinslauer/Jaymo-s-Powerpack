@@ -19,6 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(value = LivingEntity.class, priority = 900)
 abstract class BlowsLivingMixin {
+	/** A blade's blow on a body too close for the blade only shoves it ({@link Blows#shoves}). */
+	@Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true)
+	private void jaymospowers$tooCloseForTheBlade(net.minecraft.server.level.ServerLevel level, DamageSource source, float damage,
+		CallbackInfoReturnable<Boolean> cir) {
+		if (Blows.shoves((LivingEntity) (Object) this, source)) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float jaymospowers$blowAtItsDistance(float damage, @Local(argsOnly = true) DamageSource source) {
 		return Blows.measure((LivingEntity) (Object) this, source, damage);

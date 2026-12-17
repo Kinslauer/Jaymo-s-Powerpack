@@ -498,8 +498,20 @@ public final class StringEngine {
 		DamageSource source = player.damageSources().playerAttack(player);
 		float base = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
 		base = EnchantmentHelper.modifyDamage(level, weapon, target, source, Math.max(0.0F, base));
+		// (a blade's blow answers to where along it it meets the body, Andy's swing picks: the tip full, near the hilt half and
+		// no cut, and a body too close for it only shoved, combat.Blows#edge)
+		com.jaymospowers.combat.Blows.Edge edge = com.jaymospowers.combat.Blows.edge(player, target, weapon);
+		if (edge == com.jaymospowers.combat.Blows.Edge.CLOSE) {
+			com.jaymospowers.combat.Blows.shove(player, target);
+			return true;
+		}
+		if (edge == com.jaymospowers.combat.Blows.Edge.HILT) {
+			base *= com.jaymospowers.combat.Blows.HILT_SHARE;
+		}
 		float damage = Fighting.blowDamage(player, target, state.variant, base);
 		Fighting.hittingOurs(player, target, damage);
+		com.jaymospowers.combat.Blows.hilt(edge == com.jaymospowers.combat.Blows.Edge.HILT ? target : null,
+			edge == com.jaymospowers.combat.Blows.Edge.HILT ? source : null);
 		try {
 			if (target instanceof ServerPlayer defender && Fighting.blocks(defender, player)) {
 				// (bare hands' block, combat.BareGuard, meets the blow: parried in its first moments, else stopped for feathers;
@@ -548,6 +560,7 @@ public final class StringEngine {
 			}
 			return true;
 		} finally {
+			com.jaymospowers.combat.Blows.hilt(null, null);
 			Fighting.hitDone();
 		}
 	}

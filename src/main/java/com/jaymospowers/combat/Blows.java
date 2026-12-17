@@ -45,7 +45,8 @@ import org.jspecify.annotations.Nullable;
  * one from too close or too far loses force, down to {@link #OFF_DISTANCE} once it is {@link #FALLOFF} of the reach
  * outside. Only a swing counts ({@link #begin}: a player's attack or stab; a mob's when it fights with its weapon's
  * reach, {@link #SWING_TAG}): the scripted blows of Weapon Forms and the powers keep their own numbers. The distance
- * is from the striker's eyes to the nearest of the body struck.</li>
+ * is from the striker's eyes to the nearest of the body struck. A blade answers instead to where along it the blow meets
+ * the body ({@link Edge}): full at its front third, half near the hilt, and only a shove for a body too close for it.</li>
  * <li><b>The armour it meets</b> ({@link #meetArmour}): a cut, a thrust and a blunt blow ({@link WeaponKind.Blow}) each
  * do their own share against padding, mail and plate ({@link ArmourKind}), before the armour takes its own share off.
  * The piece asked is the one over where the blow lands when a lock-on region says where ({@link LockOnRegions}), else
@@ -145,10 +146,135 @@ public final class Blows {
 		if (reach <= 0.0) {
 			return damage;
 		}
+		// (a blade answers to where along it the blow meets the body, Andy's swing picks: Edge; a blunt weapon to its band)
+		Edge edge = blade(kind) == null ? null : edge(attacker, victim, weapon);
+		if (edge == Edge.CLOSE) {
+			// (shoves, the head of hurtServer, already stopped it; anything else that asks lands nothing)
+			return 0.0F;
+		}
+		hilt(edge == Edge.HILT ? victim : null, edge == Edge.HILT ? source : null);
 		double gap = Math.sqrt(victim.getBoundingBox().distanceToSqr(attacker.getEyePosition()));
-		float factor = atDistance(kind, (float)(gap / reach));
+		float factor = edge != null ? atEdge(edge) : atDistance(kind, (float)(gap / reach));
 		measured = new Measured(source, factor);
 		return damage * factor;
+	}
+
+	// ---- the blade: where along it the blow meets the body ------------------------------------------------------------
+
+	/**
+	 * Where along a blade a blow meets the body it lands on (Andy's swing picks, 2026-12-17: "the point should lead and be
+	 * what deals the damage"; s2: the blow lands where the blade's front third passes, full at the tip, half near the
+	 * hilt, and a foe too close to meet the blade only gets a shove). Only a weapon with a cutting or thrusting head has
+	 * one ({@link #blade}); a blunt one keeps its distance band ({@link #atDistance}).
+	 */
+	public enum Edge {
+		/** The front third of the blade (the head of an axe or polearm): full damage, and it cuts as a blade does. */
+		TIP,
+		/** The back two thirds, nearer the hand: half the damage, and it never opens a cut ({@link #nearHilt}). */
+		HILT,
+		/** Inside the blade altogether, the body against the hand or the haft: no blow, only a shove ({@link #shove}). */
+		CLOSE
+	}
+
+	/** A blow from near the hilt does this share of its damage. */
+	public static final float HILT_SHARE = 0.5F;
+	/** A body too close for the blade is shoved this far away (blocks a tick, along the ground) and a little up. */
+	static final double SHOVE = 0.45, SHOVE_UP = 0.08;
+
+	/**
+	 * The blade of a {@code kind} of weapon, as shares of its reach from the striker's eyes: where the blade (or the head
+	 * on its haft) begins, and where its front third begins. Null for a weapon that only crushes. A dagger's and a claw's
+	 * blade starts at the hand, so nothing is ever too close for it; an axe's and a polearm's cutting head sits at the end
+	 * of a haft, so a body in close meets the haft.
+	 */
+	public static float @Nullable [] blade(WeaponKind kind) {
+		return switch (kind) {
+			// ===== the knobs: {where the blade begins, where its front third begins}, shares of the reach ===============
+			case DAGGER, CLAW -> new float[] {0.0F, 0.3F};
+			case SWORD -> new float[] {0.25F, 0.7F};
+			case RAPIER -> new float[] {0.25F, 0.75F};
+			case GREATSWORD -> new float[] {0.22F, 0.68F};
+			case AXE -> new float[] {0.4F, 0.66F};
+			case POLEARM -> new float[] {0.5F, 0.74F};
+			case SPEAR -> new float[] {0.55F, 0.8F};
+			// ============================================================================================================
+			default -> null;
+		};
+	}
+
+	/**
+	 * Where along {@code weapon}'s blade {@code attacker}'s blow meets {@code victim}: traced along the ground from the
+	 * striker's eyes, the body meets the blade's front third when any of it stands that far out ({@link #blade}). Null
+	 * when the weapon has no blade.
+	 */
+	public static @Nullable Edge edge(LivingEntity attacker, LivingEntity victim, @Nullable ItemStack weapon) {
+		WeaponKind kind = weapon == null || weapon.isEmpty() ? null : WeaponKind.of(weapon);
+		float[] blade = kind == null ? null : blade(kind);
+		if (blade == null) {
+			return null;
+		}
+		double reach = reach(attacker, weapon);
+		if (reach <= 0.0) {
+			return null;
+		}
+		Vec3 eye = attacker.getEyePosition();
+		net.minecraft.world.phys.AABB box = victim.getBoundingBox();
+		// (the furthest of the body from the eyes, along the ground: the blade's tip passes through it if that's out far enough)
+		double dx = Math.max(Math.abs(box.minX - eye.x), Math.abs(box.maxX - eye.x));
+		double dz = Math.max(Math.abs(box.minZ - eye.z), Math.abs(box.maxZ - eye.z));
+		double far = Math.sqrt(dx * dx + dz * dz) / reach;
+		return far < blade[0] ? Edge.CLOSE : far >= blade[1] ? Edge.TIP : Edge.HILT;
+	}
+
+	/** The share of its damage a blade's blow does at {@code edge}: the heart's at the tip, {@link #HILT_SHARE} near the hilt. */
+	static float atEdge(Edge edge) {
+		return edge == Edge.TIP ? HEART_BONUS : edge == Edge.HILT ? HILT_SHARE : 0.0F;
+	}
+
+	/** The body struck near a hilt last, and by what (its cut never opens: {@link #nearHilt}). */
+	private static @Nullable LivingEntity hiltOn;
+	private static @Nullable DamageSource hiltBy;
+
+	/** {@code victim} is being struck near the hilt by {@code source} (null: no longer), for {@link #nearHilt}. */
+	public static void hilt(@Nullable LivingEntity victim, @Nullable DamageSource source) {
+		hiltOn = victim;
+		hiltBy = source;
+	}
+
+	/** Whether this blow on {@code victim} met it near the blade's hilt, which never opens a cut ({@code core.wounds.Bleeding}). */
+	public static boolean nearHilt(LivingEntity victim, DamageSource source) {
+		return hiltOn == victim && hiltBy == source;
+	}
+
+	/**
+	 * A body too close for {@code attacker}'s blade: no blow, only a shove away along the ground (a body thrown back so
+	 * lately that nothing moves it, {@code Fighting#steady}, stays put), with the thump of a hand or a haft.
+	 */
+	public static void shove(LivingEntity attacker, LivingEntity victim) {
+		Vec3 away = new Vec3(victim.getX() - attacker.getX(), 0.0, victim.getZ() - attacker.getZ());
+		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, attacker.getYRot()) : away.normalize();
+		if (!Fighting.steady(victim)) {
+			Vec3 push = away.scale(SHOVE);
+			Fighting.knock(victim, v -> new Vec3(v.x * 0.3 + push.x, Math.max(v.y, SHOVE_UP), v.z * 0.3 + push.z));
+		}
+		victim.level().playSound(null, victim.getX(), victim.getY() + victim.getBbHeight() * 0.5, victim.getZ(),
+			SoundEvents.PLAYER_ATTACK_NODAMAGE, attacker.getSoundSource(), 0.9F, 0.8F);
+	}
+
+	/**
+	 * (from {@code LivingEntity.hurtServer}, before anything else) Whether a swing's blow on {@code victim} met it inside
+	 * the blade ({@link Edge#CLOSE}): then it only shoves it ({@link #shove}) and lands no blow at all.
+	 */
+	public static boolean shoves(LivingEntity victim, DamageSource source) {
+		if (!(source.getDirectEntity() instanceof LivingEntity attacker) || source.getEntity() != attacker || attacker == victim
+			|| !(swinging(attacker) || attacker.entityTags().contains(SWING_TAG)) || victim.level().isClientSide()) {
+			return false;
+		}
+		if (edge(attacker, victim, source.getWeaponItem()) != Edge.CLOSE) {
+			return false;
+		}
+		shove(attacker, victim);
+		return true;
 	}
 
 	/** How far {@code attacker} reaches with {@code weapon} (blocks). */

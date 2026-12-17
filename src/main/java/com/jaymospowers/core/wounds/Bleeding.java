@@ -451,6 +451,10 @@ public final class Bleeding {
 			return;
 		}
 		boolean blade = weapon != null && (Dismember.blade(weapon) || sharpness > 0);
+		if (blade && com.jaymospowers.combat.Blows.nearHilt(victim, source)) {
+			// (a blade meeting the body near its hilt bruises, it doesn't cut: Andy's swing picks, combat.Blows#edge)
+			return;
+		}
 		boolean claws = by instanceof Zombie && direct == by;
 		// (a spiked club or morning star isn't a blade, but its spikes open the flesh)
 		if (!blade && !claws && !(direct instanceof Projectile) && !rends) {
