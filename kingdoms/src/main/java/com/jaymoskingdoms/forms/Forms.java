@@ -91,7 +91,7 @@ public final class Forms {
 	/** Practice a landed form earns: on a real foe, and on a dummy. */
 	static final int FOE_PRACTICE = 2, DUMMY_PRACTICE = 1;
 	/** Rank 2 needs one form's practice figure, rank 3 this many times it. */
-	static final int RANK_THREE_FACTOR = 3;
+	public static final int RANK_THREE_FACTOR = 3;
 	/** How near a training post, sparring dummy or mannequin you must stand to change the belt or to practise on a post (blocks). */
 	static final double TRAIN_RANGE = 5.0;
 	/** A form won't fire below this much food (creative aside). */

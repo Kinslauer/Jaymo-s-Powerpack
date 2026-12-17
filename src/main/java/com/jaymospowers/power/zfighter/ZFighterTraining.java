@@ -281,6 +281,24 @@ public final class ZFighterTraining {
 		return data == null ? Data.NONE : data;
 	}
 
+	/**
+	 * Everything a Z Fighter grows into, for a tester's unlock (core/TestUnlocks, Andy 2026-12-17): every form at full
+	 * mastery, the god form his and mastered, Ki Sense learned. Quiet: no fanfare. Nothing for anyone else.
+	 */
+	public static void unlockAll(ServerPlayer player) {
+		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
+			return;
+		}
+		Data data = of(player);
+		for (int form = 1; form <= FORMS; form++) {
+			data = data.withMastery(form, MASTERY_MAX);
+		}
+		player.setAttached(DATA, data);
+		player.setAttached(ZFighterGod.UNLOCKED, true);
+		player.setAttached(ZFighterGod.MASTERY, MASTERY_MAX);
+		player.setAttached(ZFighterKiSense.LEARNED, true);
+	}
+
 	/** The cost of the next level of any stat: by the levels bought (the ones his training raised are free of it). */
 	public static int statCost(Player player) {
 		return STAT_BASE_COST + STAT_COST_STEP * bought(player);

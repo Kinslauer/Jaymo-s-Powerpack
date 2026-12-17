@@ -1,0 +1,5 @@
+{
+	"commands.jaymospowers.unlockall.done": "Everything is unlocked: skill tree, power, Knowledge, world tiers, starts, earned heritages, Forms and styles, moves, spells, Valor, crafts and recipes, tongues and the bestiary. /unlockall undo puts it back.",
+	"commands.jaymospowers.unlockall.undone": "Back to how you were before /unlockall.",
+	"commands.jaymospowers.unlockall.nothing": "Nothing to undo: /unlockall hasn't been used on this character."
+}

@@ -1292,6 +1292,10 @@ public final class Heritage {
 			return;
 		}
 		hollowCheck(player);
+		// (/unlockall) a new character of one who unlocked everything has every earned heritage open again
+		if (TestUnlocks.everything(player)) {
+			TestUnlocks.heritages(player);
+		}
 		// (Andy's nanite pick B4) a Tinkerer who has opened every nanite power wakes the Swarm
 		Swarms.unlockCheck(player);
 		// (0.7.501, Andy) the Bio-built wake in one who meets the Mad Tinkerer (Jaymo's Powers' wandering scientist) or is made an
