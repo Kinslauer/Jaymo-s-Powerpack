@@ -115,9 +115,20 @@ final class ExpressionWheelScreen extends Screen {
 			last = pick;
 			save();
 		}
+		// (Andy, 2026-12-17: "When selecting anything from the ] wheel, it should tell you what is selected, then your next
+		// press of ] or control activates it") readied, not built: the next tap of ] or press of the Wheel pick key builds it
+		// (ActionWheelScreen.tap) and the one after lets it go
+		boolean readied = WheelRepeat.arm("expressions", Component.translatable("screen.jaymospowers.expressions." + Expressions.NAMES[pick]),
+			() -> {
+				if (Minecraft.getInstance().player != null) {
+					ExpressionBuild.start(Minecraft.getInstance().player, last(), false);
+				}
+			}, true);
 		onClose();
-		// held: building; let go of the mouse to make it
-		ExpressionBuild.start(player, pick, true);
+		if (!readied) {
+			// held: building; let go of the mouse to make it
+			ExpressionBuild.start(player, pick, true);
+		}
 		return true;
 	}
 

@@ -317,7 +317,7 @@ final class MagicScreen extends Screen {
 		}
 		if (this.kind == null) {
 			if (this.kinds.get(this.selected) == Kind.COUNTER) {
-				send("counter", "");
+				send("counter", "", Component.translatable("gui.jaymoskingdoms.magic.tab." + Kind.COUNTER.key()));
 				return true;
 			}
 			this.kind = this.kinds.get(this.selected);
@@ -333,7 +333,7 @@ final class MagicScreen extends Screen {
 				setFocused(this.whisper);
 				click();
 			} else {
-				send(e.pick(), "");
+				send(e.pick(), "", e.name());
 			}
 		}
 		return true;
@@ -343,7 +343,7 @@ final class MagicScreen extends Screen {
 	public boolean keyPressed(KeyEvent event) {
 		if (this.whisper != null && this.whisper.visible && getFocused() == this.whisper) {
 			if (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER) {
-				send("whisper", this.whisper.getValue());
+				send("whisper", this.whisper.getValue(), null);
 				return true;
 			}
 			return super.keyPressed(event);
@@ -391,7 +391,8 @@ final class MagicScreen extends Screen {
 		onClose();
 	}
 
-	private void send(String id, String text) {
+	/** {@code id} picked ({@code name}, null for none to show): cast, or, on the ] wheel's Magic ring, readied for ] to cast. */
+	private void send(String id, String text, @Nullable Component name) {
 		// a changed choice comes back as a fresh screen on the same ring; anything else is cast and the wheel goes
 		if (id.startsWith("choose.") && !id.equals("choose.send")) {
 			lastKind = this.kind;
@@ -402,15 +403,21 @@ final class MagicScreen extends Screen {
 			}
 			return;
 		}
-		ClientPlayNetworking.send(new MagicMenu.Pick(id, text));
 		if (this.fromWheel && !id.startsWith("choose.") && !id.equals("whisper")) {
-			// (Andy's pick: "a tap of ] casts the last spell again") the server checks they still know it
-			WheelRepeatShare.remember(WHEEL_SLOT, () -> {
+			// (Andy's pick: "a tap of ] casts the last spell again") the server checks they still know it; (Andy, 2026-12-17:
+			// "you can't ready a spell") on the ] wheel the pick is only readied, and the next press of ] or the Wheel pick key
+			// casts it
+			Runnable cast = () -> {
 				if (ClientPlayNetworking.canSend(MagicMenu.Pick.TYPE)) {
 					ClientPlayNetworking.send(new MagicMenu.Pick(id, ""));
 				}
-			});
+			};
+			if (WheelRepeatShare.arm(WHEEL_SLOT, name != null ? name : Component.literal(id), cast, true)) {
+				onClose();
+				return;
+			}
 		}
+		ClientPlayNetworking.send(new MagicMenu.Pick(id, text));
 		onClose();
 	}
 

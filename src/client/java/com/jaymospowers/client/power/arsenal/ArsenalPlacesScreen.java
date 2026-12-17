@@ -207,12 +207,23 @@ public final class ArsenalPlacesScreen extends Screen {
 		chosen = true;
 		LocalPlayer player = minecraft.player;
 		if (selected >= 0 && player != null) {
-			// (Andy, 2026-12-10) a tap of ] makes the same pick again while the ] wheel's last pick is Places
+			// (Andy, 2026-12-10) a tap of ] makes the same pick again while the ] wheel's last pick is Places; (Andy, 2026-12-17)
+			// opened from the ] wheel, the pick is only readied, for the next press of ] or the Wheel pick key
 			int page = tab, pick = selected;
-			com.jaymospowers.client.WheelRepeat.remember("arsenal_places", () -> again(page, pick));
-			use(player, selected);
+			if (!com.jaymospowers.client.WheelRepeat.arm("arsenal_places", pickName(player, pick), () -> again(page, pick), false)) {
+				use(player, selected);
+			}
 		}
 		onClose();
+	}
+
+	/** Slice {@code pick}'s name on this page: the place's own, Mark here, or Close portals. */
+	private Component pickName(LocalPlayer player, int pick) {
+		List<ArsenalPlaces.Place> places = places(player);
+		if (pick < places.size()) {
+			return places.get(pick).label();
+		}
+		return Component.translatable(pick == markIndex(places.size()) ? "gui.jaymospowers.arsenal_places.mark" : "gui.jaymospowers.arsenal_places.close");
 	}
 
 	/** Slice {@code pick} of this page used: a portal pair to the place, a mark here, or the portals closed. */
