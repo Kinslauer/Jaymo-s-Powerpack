@@ -49,8 +49,8 @@ import org.jspecify.annotations.Nullable;
 public final class OutOfBody {
 	/** How far from its body a ghost can drift (blocks), and how far over the body it rises. */
 	public static final double LEASH = 48.0, RISE = 1.0;
-	/** Its light, for the motes it leaves coming and going. */
-	static final int COLOR = 0x8ACEFF;
+	/** Its light, for the motes it leaves coming and going: ice blue (Andy, 2026-12-17). */
+	static final int COLOR = 0xB4F0FF;
 
 	public static EntityType<PlayerGhost> GHOST;
 
@@ -204,6 +204,7 @@ public final class OutOfBody {
 		}
 		ghost.snapTo(player.getX(), player.getY() + (limbo ? 0.0 : RISE), player.getZ(), player.getYRot(), 0.0F);
 		ghost.owner(player);
+		ghost.chosen(!limbo && CHOSEN.contains(player.getUUID()));
 		level.addFreshEntity(ghost);
 		GHOSTS.put(player.getUUID(), ghost);
 		PLACES.put(player.getUUID(), ghost.position());

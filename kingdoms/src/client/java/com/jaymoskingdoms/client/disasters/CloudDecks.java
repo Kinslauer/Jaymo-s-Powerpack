@@ -165,7 +165,7 @@ public final class CloudDecks {
 		return (h & 0xFFFFFF) / 16777216.0F;
 	}
 
-	static boolean lowEnd() {
+	public static boolean lowEnd() {
 		try {
 			return (boolean)Class.forName("com.jaymospowers.client.LowEndMode").getMethod("on").invoke(null);
 		} catch (ReflectiveOperationException | LinkageError e) {

@@ -146,6 +146,7 @@ public final class MagicFxClient {
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(MagicFxClient::render);
 		SpiritPlayerPass.init();
+		CrystalPieces.register();
 	}
 
 	/** A beam from {@code from} to {@code to}, made here (no packet): see {@link MagicFx#beam}. */

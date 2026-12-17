@@ -63,8 +63,8 @@ public class GraveGhost extends PathfinderMob implements Acting {
 	static final int REST_XP = 12, REST_REP = 2;
 	/** Lines in the language file: what it says to an empty hand, and its thanks. */
 	static final int IDLE_LINES = 5, THANKS_LINES = 3;
-	/** Its light, for its words and the motes it leaves. */
-	static final int COLOR = 0x8ACEFF;
+	/** Its light, for its words and the motes it leaves: ice blue (Andy, 2026-12-17). */
+	static final int COLOR = 0xB4F0FF;
 
 	/** The graves (their headstones) whose dead have been laid to rest, on the Overworld. */
 	static final AttachmentType<List<Long>> RESTED = AttachmentRegistry.create(JaymosKingdoms.id("ghosts_rested"),
