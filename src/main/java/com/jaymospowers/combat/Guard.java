@@ -1013,7 +1013,7 @@ public final class Guard {
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.3, 0.4, 0.3, 0.5);
 		level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.8F);
 		CritCue.cue(level, at, player);
-		Coaching.riposted(player);
+		Coaching.riposted(player, victim);
 		riposteKind(level, player, victim, damage);
 		return damage * owed.factor() * (float) CombatAttrs.of(player, CombatAttrs.RIPOSTE_POWER);
 	}

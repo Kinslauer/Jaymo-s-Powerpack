@@ -293,6 +293,25 @@ public final class Learning {
 		}
 	}
 
+	/**
+	 * (Andy's Kingdom Come pick t3, for Kingdoms' lesson ladder) a step of a lesson done: a point toward the first move of
+	 * the weapon in {@code player}'s hand they haven't learnt. Nothing for an empty hand or a weapon with nothing left to learn.
+	 */
+	public static void lessonStep(ServerPlayer player) {
+		ItemStack held = player.getMainHandItem();
+		if (held.isEmpty()) {
+			return;
+		}
+		List<String> attacks = BetterCombatClash.attacks(held);
+		for (int i = BetterCombatClash.own(held); i < attacks.size(); i++) {
+			String key = SWING + attacks.get(i);
+			if (!knows(player, key)) {
+				add(player, key, USED);
+				return;
+			}
+		}
+	}
+
 	/** {@code points} toward {@code key} from {@code thrown}: what this blow already gave them comes off (once a blow each). */
 	private static void give(ServerPlayer player, String key, int points, Thrown thrown) {
 		int had = thrown.credited().getOrDefault(player.getUUID(), 0);

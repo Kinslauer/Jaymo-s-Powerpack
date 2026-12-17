@@ -189,6 +189,9 @@ public final class IncomingBlowsClient {
 
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(IncomingBlows.Incoming.TYPE, (payload, context) -> received(context.client(), payload));
+		// (Andy's Kingdom Come pick t2) a lesson's progress, kept on one tip card
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.combat.Coaching.LessonCard.TYPE,
+			(payload, context) -> com.jaymospowers.client.hud.TipCard.keep(payload.title(), payload.text()));
 		ClientPlayNetworking.registerGlobalReceiver(IncomingBlows.Met.TYPE, (payload, context) -> met(payload.attacker(), payload.result()));
 		ClientPlayNetworking.registerGlobalReceiver(AttackTells.Called.TYPE, (payload, context) -> {
 			TellGlintParticle.calledOff(payload.owner());

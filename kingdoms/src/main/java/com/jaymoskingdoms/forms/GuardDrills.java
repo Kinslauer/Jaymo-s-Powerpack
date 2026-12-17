@@ -357,6 +357,12 @@ public final class GuardDrills {
 				return;
 			}
 		}
+		// (Andy's Kingdom Come pick t4) the drill yard keeps daylight hours and stops for the midday meal
+		String closed = LessonLadder.closed(level);
+		if (closed != null) {
+			say(level, guard, player, "drill.jaymoskingdoms.closed_" + closed);
+			return;
+		}
 		State state = stateOf(player);
 		Long last = state.done().get(guard.getUUID().toString());
 		if (last != null && last >= today(level)) {
@@ -798,7 +804,7 @@ public final class GuardDrills {
 	}
 
 	/** A scythe form from a levy sergeant to a scythe hand, else a starter form if {@code player} knows none, else practice for the form they know least. Told in their Tidings. */
-	private static void reward(ServerPlayer player, PathfinderMob guard) {
+	static void reward(ServerPlayer player, PathfinderMob guard) {
 		// a levy sergeant teaches a scythe hand the scythe's forms, one a drill (Andy's scythe answers, 2026-12-09)
 		String reaped = scytheForm(player, guard);
 		if (reaped != null && Forms.teach(player, reaped)) {

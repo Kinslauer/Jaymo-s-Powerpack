@@ -107,6 +107,29 @@ public final class TipCard {
 		}
 	}
 
+	/**
+	 * A card kept up to date in place (a lesson's progress, Coaching#card): the card up or waiting with this title gets the
+	 * new text and its time starts again, with no second chime; with none, a new card.
+	 */
+	public static void keep(Component title, Component text) {
+		if (!enabled() || LookSwitch.quiet()) {
+			return;
+		}
+		String name = title.getString();
+		if (showing != null && showing.title().getString().equals(name)) {
+			showing = new Card(title, text);
+			shown = Math.min(shown, FADE_MS);
+			return;
+		}
+		for (Card card : WAITING) {
+			if (card.title().getString().equals(name)) {
+				WAITING.remove(card);
+				break;
+			}
+		}
+		show(title, text);
+	}
+
 	/** Whether a card with this text is up or waiting. */
 	public static boolean holds(String text) {
 		if (showing != null && showing.text().getString().equals(text)) {
