@@ -644,7 +644,7 @@ KENDO = {
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
 KATANA = ("iai", "iai_drawn", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
 # (Vanilla+ has none of these: no katanas, no longswords)
-NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair", "blade")
+NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair", "blade", "pole_two")
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
 IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
 # the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
@@ -1119,6 +1119,8 @@ SWINGS_BLADE = {
     "slash_horizontal_left": _rest_on(SWINGS_ONE["slash_horizontal_left"], SWORD_REST_ARMS),
     "slash_vertical": _rest_on(SWINGS_ONE["slash_vertical"], SWORD_REST_ARMS),
     "stab": _rest_on(SWINGS_ONE["stab_right"], SWORD_REST_ARMS),
+    # (for every other one-handed weapon's overhead blow, combat.StockSwings): the one-handed longsword's overhead
+    "slam": _rest_on(SWINGS_ONE["overhead"], SWORD_REST_ARMS),
     # the rising cut: low behind the right hip, up across the body to high on the left, the free hand thrown back
     "uppercut_right": [
         (0.0, (25, -2, 0), dict(right=(-0.5, 0.8, 0.3), item=(-0.3, 0.5, 0.8), left=(0.4, 0.3, -0.9))),
@@ -1143,6 +1145,62 @@ SHOWS["sword"] = {
                 (2.8, (4, 0, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.6, 0.5, -0.6), left=(0.3, 0.6, -0.4))),
                 (3.2, (0, 0, 0), SWORD_REST_ARMS)],
 }
+
+# Every other weapon (Andy: "all weapons and swings should adopt these better animations"): Better Combat's stock swings
+# are swapped for ours as they are thrown (combat.StockSwings): one-handed ones for the blade set above, two-handed ones
+# for the longsword's and the greatsword's, and a polearm's for these, both hands well apart on the haft: the thrust
+# from the hip with a step, level sweeps of the head from either side, and a chop down from over the head.
+POLE_GRIP = 10
+POLE_REST = dict(right=(-0.3, 0.85, -0.45), item=(0.1, -0.2, -1.0), along=POLE_GRIP)
+SWINGS_POLE = {
+    "stab_right": [
+        (0.0, (15, 3, 0), dict(right=(-0.45, 0.8, 0.3), item=(0.1, -0.1, -1.0))),
+        (0.28, (20, 4, 0), dict(right=(-0.5, 0.7, 0.5), item=(0.1, -0.1, -1.0))),
+        (0.5, (-8, -8, 2.5), dict(right=(-0.1, 0.3, -0.95), item=(0.05, -0.05, -1.0))),
+        (0.7, (-8, -7, 2.5), dict(right=(-0.1, 0.3, -0.95), item=(0.05, -0.05, -1.0))),
+        (1.0, (0, 0, 0), POLE_REST),
+    ],
+    "slash_horizontal_right": [
+        (0.0, (35, 2, 0), dict(right=(-0.6, 0.5, 0.4), item=(-0.9, 0.0, 0.4))),
+        (0.25, (22, 0, 0), dict(right=(-0.5, 0.45, -0.5), item=(-0.95, 0.0, -0.3))),
+        (0.5, (0, -4, 1), dict(right=(-0.1, 0.4, -0.9), item=(0.2, 0.0, -1.0))),
+        (0.72, (-32, -6, 1), dict(right=(0.3, 0.45, -0.8), item=(1.0, 0.05, -0.1))),
+        (1.0, (0, 0, 0), POLE_REST),
+    ],
+    "slash_horizontal_left": [
+        (0.0, (-30, 2, 0), dict(right=(0.2, 0.5, -0.8), item=(0.9, 0.0, 0.4))),
+        (0.25, (-18, 0, 0), dict(right=(0.1, 0.45, -0.9), item=(0.95, 0.0, -0.3))),
+        (0.5, (5, -4, 1), dict(right=(-0.2, 0.4, -0.9), item=(-0.2, 0.0, -1.0))),
+        (0.72, (30, -6, 1), dict(right=(-0.6, 0.45, -0.6), item=(-1.0, 0.05, -0.1))),
+        (1.0, (0, 0, 0), POLE_REST),
+    ],
+    "slash_vertical": [
+        (0.0, (0, 0, 0), POLE_REST),
+        (0.3, (5, 8, 0), dict(right=(-0.2, -0.6, -0.75), item=(0.0, -1.0, 0.3))),
+        (0.42, (5, 10, 0), dict(right=(-0.2, -0.6, -0.75), item=(0.0, -0.95, 0.4))),
+        (0.5, (0, -10, 2), dict(right=(-0.1, 0.3, -0.95), item=(0.0, 0.3, -0.95))),
+        (0.72, (0, -12, 2), dict(right=(-0.1, 0.6, -0.8), item=(0.0, 0.7, -0.7))),
+        (1.0, (0, 0, 0), POLE_REST),
+    ],
+}
+for _k, _frames in SWINGS_POLE.items():
+    MOVES["pole_two_handed_" + _k] = _swing(WIDE, _frames, dict(along=POLE_GRIP))
+# the draw and the inspect for the rest: one-handed axes and maces as the sword's; a polearm in both hands brought round
+# from the back, then held upright before the face, the head looked over and turned, and levelled again
+SHOWS["axe"] = SHOWS["sword"]
+SHOWS["mace"] = SHOWS["sword"]
+_POLE_SHOW = {
+    "draw": [(0.0, (10, 2, 0), dict(right=(-0.4, -0.5, 0.75), item=(-0.2, -0.3, 0.95), along=POLE_GRIP)),
+             (0.4, (-4, 2, 0), dict(right=(-0.25, 0.2, -0.95), item=(0.1, -0.95, -0.2), along=POLE_GRIP)),
+             (0.8, (0, 0, 0), POLE_REST)],
+    "inspect": [(0.0, (0, 0, 0), POLE_REST),
+                (0.6, (0, 2, 0), dict(right=(-0.2, 0.6, -0.8), item=(0.05, -1.0, -0.1), along=POLE_GRIP)),
+                (1.4, (-8, 2, 0), dict(right=(-0.2, 0.6, -0.8), item=(0.1, -1.0, 0.0), along=POLE_GRIP)),
+                (2.2, (8, 2, 0), dict(right=(-0.2, 0.6, -0.8), item=(-0.1, -1.0, -0.15), along=POLE_GRIP)),
+                (3.2, (0, 0, 0), POLE_REST)],
+}
+for _k in ("spear", "halberd", "staff", "poleaxe"):
+    SHOWS[_k] = _POLE_SHOW
 
 
 # ---- writing -----------------------------------------------------------------------------------------------------------

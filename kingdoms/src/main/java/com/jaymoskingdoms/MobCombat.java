@@ -505,7 +505,9 @@ public final class MobCombat {
 		boolean mirrored = scripted && WithinOpponents.thrown(mob);
 		// watchers see the swing: Better Combat's animation where their client can play it, vanilla's arm swing otherwise
 		if (move.animation() != null) {
-			MobSwing packet = new MobSwing(mob.getId(), move.animation(), length, (float) move.upswing(), offHand || mirrored);
+			// (2026-12-17) a stock swing drawn as Powers' hand-keyed one of its shape (Powers' StockSwings)
+			String drawn = PowersCompat.stockSwing(mob, offHand ? mob.getOffhandItem() : mob.getMainHandItem(), move.animation(), move.upswing());
+			MobSwing packet = new MobSwing(mob.getId(), drawn, length, (float) move.upswing(), offHand || mirrored);
 			for (ServerPlayer player : PlayerLookup.tracking(mob)) {
 				if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
 					ServerPlayNetworking.send(player, packet);
