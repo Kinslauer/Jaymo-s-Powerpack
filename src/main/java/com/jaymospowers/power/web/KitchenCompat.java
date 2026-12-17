@@ -902,6 +902,18 @@ public final class KitchenCompat {
 	}
 
 	/**
+	 * {@link #knockLimp}, saying whether it could: false without Kitchen, or for a player who can't go limp just now (dead,
+	 * a spectator, riding, in water or lava), who is then left on their feet.
+	 */
+	public static boolean knockedLimp(net.minecraft.server.level.ServerPlayer player, double vx, double vy, double vz) {
+		if (!LOADED || !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isInWater() || player.isInLava()) {
+			return false;
+		}
+		knockLimp(player, vx, vy, vz);
+		return true;
+	}
+
+	/**
 	 * Kitchen's {@code Corpses.addNoCorpseZone}: whoever {@code where} says yes to leaves no corpse when they die (their
 	 * items drop loose). Nothing without Kitchen, or with one too old to have it.
 	 */

@@ -225,6 +225,28 @@ public final class Poise {
 		}
 	}
 
+	/**
+	 * (2026-12-17) {@code body} was thrown limp while its posture is broken ({@link HeavyBlows#throwLimp}): the kneel ends (the
+	 * ragdoll shows it now), and the bar stays broken while it lies and gets up ({@link #tick}). Andy's pick: "Still broken
+	 * while they lie and get up: crits land and they can still be finished; once up, the bar comes back half full".
+	 */
+	public static void thrownDown(LivingEntity body) {
+		if (!brokenNow(body)) {
+			return;
+		}
+		FieryCombat.State pose = body.getAttached(FieryCombat.STATE);
+		if (pose != null && pose.action().equals("posture_broken")) {
+			// (a pose that ended a tick ago: no kneel left to play out after the ragdoll)
+			body.setAttached(FieryCombat.STATE, new FieryCombat.State(body.level().getGameTime() - 1, 1, pose.action()));
+		}
+	}
+
+	/** Whether {@code body} lies limp or is getting up off the ground (Kitchen's ragdolls and get-up). */
+	static boolean down(LivingEntity body) {
+		return com.jaymospowers.power.web.KitchenCompat.limp(body) || com.jaymospowers.power.web.KitchenCompat.limpMob(body)
+			|| com.jaymospowers.power.web.KitchenCompat.isRising(body);
+	}
+
 	private static void breakNow(ServerLevel level, LivingEntity target, @Nullable LivingEntity by, Bar bar, int ticks) {
 		long now = level.getGameTime();
 		bar.left = 0.0F;
@@ -278,6 +300,13 @@ public final class Poise {
 		}
 		float max = maximum(body);
 		long now = body.level().getGameTime();
+		if (bar.brokenUntil != Long.MIN_VALUE && now >= bar.brokenUntil - 1 && down(body)) {
+			// broken and thrown down (a heavy's ragdoll, HeavyBlows): still broken while it lies and gets up, open to crits
+			// and a finisher; the bar comes back once it's on its feet
+			bar.brokenUntil = now + 2;
+			Vulnerable.holdOpen(body, 2);
+			return;
+		}
 		if (now < bar.brokenUntil) {
 			return;
 		}
