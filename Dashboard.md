@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 12:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 12:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3639 dual wield animations - hand about, X cross, double sweep (Powers, Kingdoms, 2026-12-17)
 - [ ] #3638 Horseshoes (Kingdoms, 2026-12-17)
 - [ ] #3637 greatsword animations - own stance, swings, shoulder carry, draw, inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3636 Branded (Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3576 out cold, your keys twitch your body; nothing moves on its own (Powers, 2026-12-17)
 - [ ] #3575 battlefield looters come from nearby camps and keep your stolen gear (Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3574 Morning Star + flail build-up (Gritshell port) (Powers, Kingdoms, Kitchen, 2026-12-17)
-- [ ] #3573 out cold, the mouse orbits the view round your body (Powers, 2026-12-17)
-- …and 1539 older ones.
+- …and 1540 older ones.
 
 ## Health
 
