@@ -102,6 +102,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.bits.BiomeTitle.init();
 		com.jaymospowers.client.bits.UseBar.init();
 		AfkCinematicFishing.init();
+		HandsOff.register();
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
 		com.jaymospowers.client.bits.TooltipInspect.init();

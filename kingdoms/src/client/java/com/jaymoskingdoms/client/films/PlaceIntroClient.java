@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client.films;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.client.HandsOff;
 import com.jaymoskingdoms.client.MapBand;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.client.music.SceneMusic;
@@ -207,6 +208,7 @@ public final class PlaceIntroClient {
 	 * Whether the mouse is kept from turning you ({@code FilmMouseMixin}): while the film flies, until you walk off. Andy,
 	 * 2026-12-11 (the settle-in "jolts the camera violently side to side rather than a smooth glide"): the film turns you
 	 * to face the place each tick, and the mouse used to turn you back between ticks, shaking the glide into your eyes.
+	 * Also how long the film keeps your clicks ({@link HandsOff}): you have your hands back once you walk off.
 	 */
 	public static boolean mouseHeld() {
 		return running && walkedAt < 0;
@@ -290,7 +292,8 @@ public final class PlaceIntroClient {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
 		if (running) {
-			boolean hands = minecraft.options.keyAttack.isDown() || minecraft.options.keyUse.isDown();
+			// (read as they are: HandsOff has them dead to everything else while the film runs)
+			boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
 			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
 			handsBefore = hands;

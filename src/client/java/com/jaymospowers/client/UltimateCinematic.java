@@ -222,7 +222,8 @@ public final class UltimateCinematic {
 			}
 			if (!witness && self != null) {
 				// acting, or being hit, takes the view back at once
-				boolean hands = minecraft.options.keyAttack.isDown() || minecraft.options.keyUse.isDown();
+				// (read as they are: HandsOff has them dead to everything else while the film runs)
+				boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 				// (0.18.106) after your death, only a fresh press (the death blow's hurt doesn't count)
 				skipped |= hands && !handsBefore || !afterDeath && self.hurtTime > hurtBefore;
 				handsBefore = hands;

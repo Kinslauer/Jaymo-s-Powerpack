@@ -19,6 +19,8 @@
 		"GuardFirstPersonMixin",
 		"GuardKeyHoldMixin",
 		"HeldInputMixin",
+		"HandsOffActionsMixin",
+		"HandsOffKeysMixin",
 		"HitFlashMixin",
 		"HitPoseModelFeatureRendererMixin",
 		"HitStopModelFeatureRendererMixin",

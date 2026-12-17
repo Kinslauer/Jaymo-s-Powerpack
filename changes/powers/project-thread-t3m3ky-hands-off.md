@@ -1,0 +1,13 @@
+# No swings or item use in cutscenes or while something else has your body
+- Andy's ask: "the left click fires swing often when unintended can you stop it from firing within cutscenes and when you dont have direct control?" He took every suggestion on the picks page and added one note: "and for a few seconds after so buffered clicks are swallowed".
+- **New `client/HandsOff`**: attack and use read as up and their presses are spent (`HandsOffKeysMixin` on `KeyMapping`). Nothing swings, digs, uses, eats or places (`HandsOffActionsMixin`, priority 900 so it runs before Better Combat). This applies during:
+  - your own ultimate's film (the click that skips it only skips it)
+  - a beam battle's film (right click is still the clash's timing press, but it uses nothing)
+  - the execution camera
+  - the eyes opening on a wake
+  - Ji AFK Cinematic's idle camera in its normal mode (not while fishing, not set to stay on), so the click that brings you back doesn't swing
+  - being carried, dragged, netted or tied
+  - being locked under someone's execution of you
+- When one ends, a button still held stays dead until you let go, and every click is swallowed for 2 more seconds (`HandsOff.GRACE_MS`).
+- Struggles still count a swing at nothing (`StruggleKeys` reads attack as it really is). The ultimate film's skip reads the real keys too (`HandsOff.raw`).
+- Built; not played.
