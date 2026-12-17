@@ -4836,3 +4836,14 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Zombies rise in their own time** (Andy's pick): a zombie's body gets up at a random time from 5 to 20 minutes, rotting on its full clock until then. The longer it lay, or the more of it was eaten, the weaker it gets up, with up to half its health gone and up to 30% slower. Rotted or eaten far enough to bare most of the bone, it gets up as a skeleton. A dead zombie's bones left by scavengers get up as a skeleton when the zombie would have. `CorpseEntity.riseAt`, `weaken`, `riseAsSkeleton`, `tickRemains`.
 - **Every animal has a skeleton**: animals with no skeleton model of their own use one of their body plan's, made by Codex (PR #3589, merged in here): four-legged (fox, goat, llama, bear...), bird (every tagged bird) and plain (narrower than half a block, or simple bodies like a shark). Wildlife and butchered monsters (gritshell) only. Their frames stand on the bone stand and cycle the new poses. `Skeletons.kind(EntityType)`, tag `jaymoskitchen:boneless`.
 - Compiled; not played.
+
+## 0.9.46 (2026-12-17): wall stab - drive a blade into a wall to brake a fall (#3611)
+
+- **Wall stab**: falling with a wall in reach (ahead, left or right) and a blade in the main hand, hold right-click or the guard key (F in combat mode) to dig it into the wall. Blades: daggers, claws, swords, rapiers, greatswords, axes, polearms and spears, tridents, pickaxes and hoes; blunt weapons don't bite. Any solid wall bites, ice too, but not glass or leaves.
+- **The bite** brakes the fall hard and takes away all the fall so far; then you grind down slowly for as long as you hold. Only what you fall after letting go counts. No Feathers.
+- **Wear**: a tenth of the blade's full durability on the bite, then a twentieth every half second; Unbreaking doesn't help. When it runs out the blade breaks in the wall and you drop.
+- **Marks**: cracks run down the wall and fade; dirt, sand, gravel, leaves and wool are torn out as the blade passes (where you may build). Chips fly off the blade with the block's own dig sound, and on stone and metal it shrieks and sparks.
+- **Ledge**: Jump at a ledge's top lets go and pulls you up, as the ledge grab does. You can look around while dug in.
+- Mid-fall by a wall the stab beats the weapon's own right-click move and the guard; in open air they work as before.
+- Classes: `freerun/WeaponStab`, `freerun/BladeMarks`, client `freerun/WeaponStabClient`; hooks in `LedgeClient`, `GuardKeyClient`, `BashClient`, `HeldInputMixin`.
+- The pose (both hands on the hilt overhead) comes in the next change. Built; not played.
