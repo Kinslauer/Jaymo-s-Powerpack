@@ -172,7 +172,10 @@ public final class Toolbelt {
 			}
 		}
 		if (slot == HANDS) {
+			// (Andy, 2026-12-17) a weapon put away by bare hands with combat mode off is standing down (combat.StandDown)
+			ItemStack had = !player.getMainHandItem().isEmpty() ? player.getMainHandItem().copy() : player.getOffhandItem().copy();
 			hands(player);
+			com.jaymospowers.combat.StandDown.holstered(player, had);
 		} else if (slot >= 0 && slot < BASE) {
 			baseSlot(player, slot);
 		} else if (slot >= BASE) {

@@ -165,6 +165,12 @@ final class Retaliation {
 		return true;
 	}
 
+	/** (HolsterCalm) Whether the scrap {@code player} is in was started by them (a hothead's, one picked over words). */
+	static boolean theirs(ServerPlayer player) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		return brawl != null && brawl.theirs;
+	}
+
 	/** (busy-fighting picks s2) The hail wheel's Make an offer to one brawling with {@code player}: as coins in hand on them. */
 	static boolean offered(ServerPlayer player, ServerLevel level, LivingEntity who) {
 		return payOff(player, level, who);

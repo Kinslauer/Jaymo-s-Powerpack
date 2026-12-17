@@ -331,6 +331,83 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- standing down (HolsterCalm) ----
+	private static boolean lookedForStoodDown;
+	private static java.lang.invoke.@Nullable MethodHandle standDownSince, standDownHolstered, standDownMayCalm, standDownCalmed;
+
+	/** When (game time) {@code player} stood down (Powers' {@code StandDown}: holstered or combat mode put off by hand), or -1. */
+	public static long standDownSince(net.minecraft.world.entity.player.Player player) {
+		standDownLookup();
+		if (standDownSince == null) {
+			return -1L;
+		}
+		try {
+			return (long)standDownSince.invokeExact(player);
+		} catch (Throwable e) {
+			return -1L;
+		}
+	}
+
+	/** Whether {@code player} is stood down just now (Powers' {@code StandDown.holstered}). False without Powers. */
+	public static boolean standingDown(net.minecraft.world.entity.player.Player player) {
+		standDownLookup();
+		if (standDownHolstered == null) {
+			return false;
+		}
+		try {
+			return (boolean)standDownHolstered.invokeExact(player);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** Whether {@code who} takes {@code player}'s standing down (not betrayed lately; no shield they know for a weapon). True without Powers. */
+	public static boolean mayCalm(LivingEntity who, net.minecraft.world.entity.player.Player player) {
+		standDownLookup();
+		if (standDownMayCalm == null) {
+			return true;
+		}
+		try {
+			return (boolean)standDownMayCalm.invokeExact(who, player);
+		} catch (Throwable e) {
+			return true;
+		}
+	}
+
+	/** {@code who} was calmed by {@code player} standing down: a blow on them soon after is treachery (Powers' {@code StandDown}). */
+	public static void calmedBy(LivingEntity who, net.minecraft.world.entity.player.Player player) {
+		standDownLookup();
+		if (standDownCalmed == null) {
+			return;
+		}
+		try {
+			standDownCalmed.invokeExact(who, player);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("StandDown.calmed failed", e);
+		}
+	}
+
+	private static void standDownLookup() {
+		if (lookedForStoodDown) {
+			return;
+		}
+		lookedForStoodDown = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		var lookup = java.lang.invoke.MethodHandles.publicLookup();
+		Class<?> player = net.minecraft.world.entity.player.Player.class;
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.combat.StandDown");
+			standDownSince = lookup.findStatic(c, "since", java.lang.invoke.MethodType.methodType(long.class, player));
+			standDownHolstered = lookup.findStatic(c, "holstered", java.lang.invoke.MethodType.methodType(boolean.class, player));
+			standDownMayCalm = lookup.findStatic(c, "mayCalm", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, player));
+			standDownCalmed = lookup.findStatic(c, "calmed", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, player));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no StandDown", e);
+		}
+	}
+
 	// ---- the bind and the grip (FightSkill: NPCs who know their weapon) ----
 	private static boolean lookedForBind;
 	private static java.lang.invoke.@Nullable MethodHandle bindTake;
