@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3659 ] wheel: Hood on the Utility page (Powers, 2026-12-17)
 - [ ] #3658 claws rake: their own set, pairs, streaks, draw and inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3657 speakeasy hidden ways in (Kingdoms, 2026-12-17)
 - [ ] #3656 happenings shown in the world, not in chat (with Kingdoms) (Powers, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3597 ] wheel picks ready, then ] or Wheel pick uses them; middle clears (Powers, Kingdoms, 2026-12-17)
 - [ ] #3596 Trash Slot takes drops again and wears the dark UI, and right-click puts things on (Powers, 2026-12-17)
 - [ ] #3595 Talk fixes: your face not behind their head, no reply loop, fewer "Didn't anyone teach you?" (Kingdoms, 2026-12-17)
-- [ ] #3594 The Devil's Palm (Kingdoms, 2026-12-17)
-- …and 1559 older ones.
+- …and 1560 older ones.
 
 ## Health
 
