@@ -26389,3 +26389,9 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 Beat the same school master in an honour duel three times with one kind of weapon and they teach you their master strike with it, with a word on how it's done. School masters and the most skilled fighters sometimes meet your blows with a master strike of their own, veterans less often, and the skilled sometimes perfectly parry yours.
 
 Built; not played.
+
+## 0.21.82 (2026-12-17): Masters teach named combos (#3613)
+
+Each time you beat a school master in an honour duel, they show you a named combo you don't know yet. Climbing a master's whole lesson ladder teaches one too. Two new loading hints cover the Pendulum and the master strike.
+
+Built; not played.

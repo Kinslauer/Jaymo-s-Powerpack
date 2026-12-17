@@ -16432,3 +16432,9 @@ Built; not played.
 - Mid-fall by a wall the stab beats the weapon's own right-click move and the guard; in open air they work as before.
 - Same move as Vanilla+ (Kitchen). Classes: `freerun/WeaponStab`, `freerun/BladeMarks`, client `freerun/WeaponStabClient`; hooks in `LedgeClient`, `GuardKeyClient`, `BashClient`, `HeldInputMixin`.
 - The pose (both hands on the hilt overhead) comes in the next change. Built; not played.
+
+## 0.35.76 (2026-12-17): Named combos (#3613)
+
+Three steered blows in a set order, each one landing on the same foe, make a named combo, and its last blow does something more. Everyone knows the Pendulum (A, D, A) and the Counter-pendulum (D, A, D): their last blow knocks the foe's guard aside, lowering a shield or weapon guard and leaving every line open for a moment. Eight more are taught: the Wrath Cut, Crooked Cut, Squinting Cut, Crown Cut, Thwart Cut, Hanging Point, Plough and Ox and Fool's Rise. Each of their last blows either knocks the guard aside or bursts the foe's posture at once. A miss, a blocked or parried blow, an unsteered blow or a pause breaks the run. The combo's name shows when you land it, and a card tells you the keys when you learn one.
+
+Built; not played.
