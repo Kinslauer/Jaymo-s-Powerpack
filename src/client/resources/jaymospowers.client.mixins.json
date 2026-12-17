@@ -126,6 +126,7 @@
 		"FinisherModelFeatureRendererMixin",
 		"LedgeAvatarRendererMixin",
 		"LedgeFirstPersonMixin",
+		"WeaponStabFirstPersonMixin",
 		"EmoteFirstPersonMixin",
 		"BodyFirstPersonHandMixin",
 		"EmoteBodyArmsMixin",

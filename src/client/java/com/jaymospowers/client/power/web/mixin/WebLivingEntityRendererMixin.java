@@ -38,6 +38,7 @@ abstract class WebLivingEntityRendererMixin {
 		com.jaymospowers.client.power.web.WebSuitTear.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.power.web.WebWallRunPose.rotate(state, poseStack, entityScale);
 		com.jaymospowers.client.power.web.WebParkourPose.rotate(state, poseStack, entityScale);
+		com.jaymospowers.client.freerun.WeaponStabPose.rotate(state, poseStack, entityScale);
 	}
 
 	/** Your own move in first person: First-person Model shows the body's posed arms (see WebFirstPerson). */
@@ -79,5 +80,6 @@ abstract class WebLivingEntityRendererMixin {
 		com.jaymospowers.client.power.web.WebCounterPose.extract(entity, state, partialTicks);
 		com.jaymospowers.client.power.web.WebWallRunPose.extract(entity, state, partialTicks);
 		com.jaymospowers.client.power.web.WebParkourPose.extract(entity, state, partialTicks);
+		com.jaymospowers.client.freerun.WeaponStabPose.extract(entity, state, partialTicks);
 	}
 }
