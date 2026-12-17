@@ -16466,3 +16466,9 @@ Built; not played.
 ## 0.35.80 (2026-12-17): ground stab - bosses dig in too, now and then (#3618)
 
 - **Bosses brace**: a boss with a blade in hand now and then (about a third of pushes) digs it in when knocked back, skidding a short way and leaving the scraped line. Kingdoms guards and knights do the same through Kingdoms.
+
+## 0.35.81 (2026-12-17): Wasters (#3621)
+
+Practice weapons now fight by their own rules. A waster's blow takes posture and knocks a feather out of you. It bruises where it lands and never cuts, bleeds, breaks a limb or takes one off. It takes only half the health a real blow would, and never your last heart, so a waster can't down or kill anyone, and its bruises mend by themselves.
+
+Built; not played.
