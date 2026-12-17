@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 11:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3632 A bath (Powers, Kingdoms, 2026-12-17)
+- [ ] #3631 longsword animations - own stance, swings, draw, inspect, Y grip key (Powers, Kingdoms, 2026-12-17)
+- [ ] #3630 Fight manuals and reading (Kingdoms, 2026-12-17)
 - [ ] #3628 Life round the drill yard (Kingdoms, 2026-12-17)
 - [ ] #3627 The lists: disciplines, fees and best of three (Kingdoms, 2026-12-17)
 - [ ] #3626 Against the Odds (Powers, Kingdoms, 2026-12-17)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3569 limb get-ups and idles - tendrils, Octo arms, nanite legs (Powers, Kitchen, 2026-12-17)
 - [ ] #3568 New land no longer freezes the server (Powers, Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3567 combat mode frees 1-9 and the scroll wheel (Powers, Kingdoms, 2026-12-17)
-- [ ] #3566 Two-headed zombies (Powers, 2026-12-17)
-- [ ] #3565 attack tells - no white/gold stars or line dots, mob attack sounds instead of the bell (Powers, Kitchen, 2026-12-17)
-- [ ] #3564 Shoulder twins on zombies are always babies (Powers, Kingdoms, 2026-12-17)
-- …and 1530 older ones.
+- …and 1533 older ones.
 
 ## Health
 
