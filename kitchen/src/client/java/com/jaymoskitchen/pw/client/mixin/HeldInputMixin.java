@@ -42,7 +42,8 @@ abstract class HeldInputMixin {
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$kickUse(CallbackInfo ci) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (com.jaymoskitchen.pw.client.combat.BashClient.ownsUse(minecraft) || CombatModeClient.armCharging(minecraft)) {
+		if (com.jaymoskitchen.pw.client.combat.BashClient.ownsUse(minecraft) || CombatModeClient.armCharging(minecraft)
+			|| com.jaymoskitchen.pw.client.freerun.WeaponStabClient.owns(minecraft)) {
 			ci.cancel();
 		}
 	}

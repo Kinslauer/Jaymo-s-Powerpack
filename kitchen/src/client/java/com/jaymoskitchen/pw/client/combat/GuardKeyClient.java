@@ -158,7 +158,9 @@ public final class GuardKeyClient {
 			&& !powerOwns(player) || closeGuard)
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
-			&& !BashClient.guardDown();
+			&& !BashClient.guardDown()
+			// (mid-fall by a wall with a blade, F drives it into the wall: WeaponStabClient)
+			&& !com.jaymoskitchen.pw.client.freerun.WeaponStabClient.owns(minecraft);
 		if (held != sent && ClientPlayNetworking.canSend(GuardKey.Held.TYPE)) {
 			sent = held;
 			// told before the raise below, so the server's use goes the same way

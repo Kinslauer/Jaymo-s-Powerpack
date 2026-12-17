@@ -106,6 +106,7 @@ public final class FreerunClient {
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(FreerunClient::tick);
 		WallSlideClient.init();
+		WeaponStabClient.init();
 	}
 
 	/**
