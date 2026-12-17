@@ -16,7 +16,7 @@ import net.minecraft.sounds.SoundEvents;
  * stance's then, not the hotbar's or the lock-on's. Bare fists in combat mode step it too, each line bringing its boxing
  * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style"). Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
- * second on that line first ({@link #FORM_AFTER_TICKS}).
+ * half a second on that line first ({@link #FORM_AFTER_TICKS}), unless the wheel had stopped first ({@link #FRESH_SCROLL_TICKS}).
  */
 public final class GuardLineScroll {
 	/** The wheel turned so far toward the next notch (a trackpad scrolls in small bits). */
@@ -27,12 +27,38 @@ public final class GuardLineScroll {
 	 * notch up takes it into the hanging guard (as the knee holds a second before prone, {@code StanceScroll}); notches
 	 * sooner are dropped, so a fast scroll stops on the line.
 	 */
-	static final int FORM_AFTER_TICKS = 20;
+	static final int FORM_AFTER_TICKS = 10;
+	/**
+	 * Andy (2026-12-17, halving the wait: "if you hit the wall scrolling up or down and scroll again you get there"): a notch
+	 * that comes after the wheel has been still this long is a fresh scroll, and goes on past the line at once; a fast scroll
+	 * still stops on the line.
+	 */
+	static final int FRESH_SCROLL_TICKS = 4;
+	/** Game time of the last notch the stance took or dropped ({@link Long#MIN_VALUE}: none yet). */
+	private static long lastNotch = Long.MIN_VALUE;
 	/** The stance last stepped to here, and the game time it was stepped to ({@link Long#MIN_VALUE}: long enough ago). */
 	private static int onStance = GuardStances.MID;
 	private static long onSince = Long.MIN_VALUE;
 
 	private GuardLineScroll() {
+	}
+
+	/**
+	 * The guard key has just raised a guard: it starts on the middle line (Andy, 2026-12-17: "whenever players raise guard
+	 * with F, they take the middle stance"), told the server and set here at once. Nothing is shown: the line is named only
+	 * as you scroll (Andy's pick s-show).
+	 */
+	public static void raised(LocalPlayer player) {
+		wheel = 0.0;
+		onStance = GuardStances.MID;
+		onSince = player.level().getGameTime();
+		if (GuardStances.form(player) != GuardStances.MID || com.jaymospowers.boxing.Boxing.fists(player)) {
+			// (bare fists: the server puts the middle line's style, the Long Guard, back up too, GuardStances#set)
+			if (ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
+				ClientPlayNetworking.send(new GuardStances.Step(GuardStances.MID));
+			}
+			GuardStances.set(player, GuardStances.MID);
+		}
 	}
 
 	/** From {@code StanceScrollMixin}: the wheel turned. True if the guard's stance took it. */
@@ -61,7 +87,9 @@ public final class GuardLineScroll {
 			onStance = from;
 			onSince = Long.MIN_VALUE;
 		}
-		if ((to == GuardStances.LONG || to == GuardStances.HANGING) && onSince != Long.MIN_VALUE && now >= onSince
+		boolean fresh = lastNotch == Long.MIN_VALUE || now < lastNotch || now - lastNotch >= FRESH_SCROLL_TICKS;
+		lastNotch = now;
+		if ((to == GuardStances.LONG || to == GuardStances.HANGING) && !fresh && onSince != Long.MIN_VALUE && now >= onSince
 			&& now - onSince < FORM_AFTER_TICKS) {
 			// (not on the low or high line long enough yet: the notch is dropped)
 			to = from;

@@ -233,6 +233,14 @@ public final class Coaching {
 	 * parry, block, dodge, ability, through, late, open); {@code line} the line it came on (high, middle, low).
 	 */
 	public static void met(ServerPlayer player, LivingEntity attacker, String how, String line) {
+		met(player, attacker, how, line, null);
+	}
+
+	/**
+	 * As {@link #met}; {@code why} says why an open blow found no guard though the guard key was held ("swing": the
+	 * player's own swing or a flinch had it down), so the coach says that, not "guard up" (Andy, 2026-12-17).
+	 */
+	public static void met(ServerPlayer player, LivingEntity attacker, String how, String line, @org.jspecify.annotations.Nullable String why) {
 		Lesson lesson = lesson(player);
 		if (lesson == null) {
 			return;
@@ -254,7 +262,7 @@ public final class Coaching {
 			}
 			case "through" -> say(player, lesson, yellow ? "yellow" : red ? "red" : "line." + line, false, LINE_EVERY);
 			case "late" -> say(player, lesson, yellow ? "yellow" : red ? "red" : "late", false, LINE_EVERY);
-			case "open" -> say(player, lesson, yellow ? "yellow" : red ? "red" : "open", false, LINE_EVERY);
+			case "open" -> say(player, lesson, yellow ? "yellow" : red ? "red" : "swing".equals(why) ? "swung" : "open", false, LINE_EVERY);
 			default -> {
 			}
 		}
