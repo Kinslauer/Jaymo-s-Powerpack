@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 09:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,8 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3607 lesson ladder events, lesson card (Powers, Kingdoms, 2026-12-17)
 - [ ] #3606 trainers coach you mid-fight, companions call warnings (Powers, Kingdoms, 2026-12-17)
 - [ ] #3605 Swings lead with the point, hits land where the blade meets the body, armour-stand figures (Powers, Kingdoms, 2026-12-17)
+- [ ] #3604 polearms one length per kind, both hands on them standing (Powers, Kingdoms, 2026-12-17)
 - [ ] #3603 back swords sit close like a scabbard, grips clear the shoulder, crossbow on the right, hip or back and shoulder choices (Powers, 2026-12-17)
 - [ ] #3602 When someone won't give you their name: a ring of its own (Kingdoms, 2026-12-17)
 - [ ] #3601 bare fists guard in combat mode, block feedback (Powers, Kingdoms, 2026-12-17)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3542 Octo Core - arms work as legs, and can break (Powers, 2026-12-16)
 - [ ] #3540 nanite suit - four legs out of your back (Powers, 2026-12-16)
 - [ ] #3538 The Within's Shadowbox calls an opponent to fight you (Powers, Kingdoms, 2026-12-16)
-- [ ] #3537 Vaporized creatures leave their bones with Jaymo's Kitchen (Powers, Kitchen, 2026-12-16)
-- [ ] #3531 Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (Powers, Kingdoms, 2026-12-16)
-- …and 1511 older ones.
+- …and 1513 older ones.
 
 ## Health
 
