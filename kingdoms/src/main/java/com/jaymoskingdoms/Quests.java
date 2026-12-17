@@ -756,6 +756,9 @@ public final class Quests {
 		if (PairedWork.dark(q)) {
 			// (Andy's pick D9: the dark half of paired work is no good deed)
 			Karma.malice(player, PairedWork.MALICE, "quiet_work");
+		} else if (JailQuests.dark(q)) {
+			// (Andy's pick b6: one in the cells made sure never to talk)
+			Karma.malice(player, JailQuests.MALICE, "quieted");
 		} else if (Hits.is(q)) {
 			// (paid for a death: the death itself darkened you already)
 			Karma.malice(player, Hits.MALICE / 2, "hit_paid");
@@ -1555,7 +1558,7 @@ public final class Quests {
 	 * rubble, a rescue and an escort always. A king's quests, killing, horses and grudges never count. The journal marks them.
 	 */
 	public static boolean storyErrand(Quest q) {
-		if (q.royal()) {
+		if (q.royal() || JailQuests.is(q)) {
 			return false;
 		}
 		return switch (q.kind()) {
@@ -1722,7 +1725,7 @@ public final class Quests {
 			case Quest.RELIEF -> Component.translatable("quest.jaymoskingdoms.objective.rubble", o.place(), o.progress(), o.count());
 			case Quest.ESCORT -> Component.translatable(o.spawned() ? "quest.jaymoskingdoms.objective.escorting" : "quest.jaymoskingdoms.objective.escort",
 				q.giver().name(), o.place(), x(q), z(q));
-			case Quest.RESCUE -> Component.translatable(QuakeRescue.digOut(q) ? "quest.jaymoskingdoms.objective.dig_out"
+			case Quest.RESCUE -> JailQuests.is(q) ? JailQuests.objective(q) : Component.translatable(QuakeRescue.digOut(q) ? "quest.jaymoskingdoms.objective.dig_out"
 				: TornadoMissing.lost(q) ? "quest.jaymoskingdoms.objective.find_missing" : "quest.jaymoskingdoms.objective.rescue",
 				o.otherName(), x(q), z(q));
 			default -> Component.empty();
