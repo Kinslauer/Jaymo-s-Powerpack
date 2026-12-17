@@ -16477,3 +16477,9 @@ Built; not played.
 
 Redrew all 29 Armory polearm textures (bec de corbin, glaives, war scythes, lances, spears, pitchfork, twinblade, and quarterstaves) in the vanilla 26.3 style with compact axe-sized heads, wooden shafts, and vanilla material palettes.
 Added 14 vanilla-style halberd and spear texture overrides for Balkon's WeaponMod Legacy (MIT license) in the built-in `held_3d` resource pack across wood, stone, copper, iron, gold, diamond, and netherite.
+
+## 0.35.83 (2026-12-17): Wounds hold back feathers (#3623)
+
+Wounds now hold back part of your feathers, the way hunger, heat and drowned lungs already do. Deep wounds (damage to a part past the bruise line) hold back up to half the row when you're wounded all over. Each broken limb and each bleeding part holds back another feather. All together it's never more than half the row, and bruises hold nothing back. The bar shows it as a dark, blood-dripping stretch at the end with a blood-drop picture beside it and "Wounded" under the bar when it starts. The character screen lists it with what gives it back: dress the wounds, set the bones and stop the bleeding.
+
+Built; not played.
