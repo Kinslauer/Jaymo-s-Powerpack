@@ -126,6 +126,8 @@ final class Arrests {
 		@Nullable Sentence fixed;
 		/** The court's circle of truth is up. */
 		boolean truthSpoken;
+		/** (Andy's pick h1) Heard after being held in the cells ({@link Hearings}); in the court room under the seat, not a village's green. */
+		boolean fromHold, court;
 		int blows;
 		Vec3 away = Vec3.ZERO;
 
@@ -241,6 +243,35 @@ final class Arrests {
 		return true;
 	}
 
+	/**
+	 * (From {@link Hearings}) {@code crook}, held in {@code f}'s cells for {@code crime}, is brought before the bench by
+	 * {@code guard} (the jailer, in the court room under the seat when {@code court}; a guard at a village's seat) and heard
+	 * as any audience is. {@code fixed}: a sentence decided already.
+	 */
+	static void hear(ServerLevel level, PathfinderMob crook, PathfinderMob guard, Faction f, String crime, int notoriety, @Nullable UUID bringer,
+		@Nullable String fixed, boolean court) {
+		if (ARRESTS.containsKey(crook.getUUID())) {
+			return;
+		}
+		long now = level.getGameTime();
+		Arrest a = new Arrest(crook, guard, f.id(), crime, now + LEAD_TICKS);
+		a.notoriety = notoriety;
+		a.bringer = bringer;
+		for (Sentence s : Sentence.values()) {
+			if (s.key().equals(fixed)) {
+				a.fixed = s;
+			}
+		}
+		a.fromHold = true;
+		a.court = court;
+		a.stage = Stage.AUDIENCE;
+		a.next = now + VERDICT_TICKS;
+		ARRESTS.put(crook.getUUID(), a);
+		guard.setTarget(null);
+		Speech.say(level, guard, Component.translatable("arrest.jaymoskingdoms.present." + level.getRandom().nextInt(LINES),
+			Component.translatable("crime.jaymoskingdoms." + crime)), Speech.YELLOW, AUDIENCE_SPEECH);
+	}
+
 	/** {@code e} is in a guard's hands: run down and halted, being beaten down, marched or judged (not just chased). */
 	static boolean caught(Entity e) {
 		Arrest a = ARRESTS.get(e.getUUID());
@@ -284,7 +315,8 @@ final class Arrests {
 				return true;
 			}
 		}
-		return false;
+		// (on the bench under the seat for a player's hearing)
+		return Hearings.judging(ruler);
 	}
 
 	/** One tick of an arrest; false when it's over. */
@@ -363,16 +395,14 @@ final class Arrests {
 					guard.getLookControl().setLookAt(crook, 30.0F, 30.0F);
 					return true;
 				}
-				LivingEntity judge = judge(level, f);
-				Vec3 to = judge != null ? judge.position() : Vec3.atBottomCenterOf(f.seat());
+				// (Andy's pick h1, 2026-12-17) held before the punishment: walked to the cells' trapdoor (a village's seat, for
+				// its pit) and shut in for the next hearing (Hearings)
+				Vec3 to = Vec3.atBottomCenterOf(Hearings.door(level, f));
 				if (guard.position().distanceTo(to) <= AUDIENCE_RANGE && crook.distanceTo(guard) <= AUDIENCE_RANGE + 2.0) {
 					guard.getNavigation().stop();
-					a.stage = Stage.AUDIENCE;
-					a.next = now + VERDICT_TICKS;
-					// "your majesty, this one was caught..."
-					Speech.say(level, guard, Component.translatable("arrest.jaymoskingdoms.present." + level.getRandom().nextInt(LINES),
-						Component.translatable("crime.jaymoskingdoms." + a.crime)), Speech.YELLOW, AUDIENCE_SPEECH);
-					return true;
+					say(level, guard, "held");
+					Hearings.holdCrook(level, crook, f, a.crime, a.notoriety, a.bringer, a.fixed == null ? null : a.fixed.key());
+					return false;
 				}
 				if (now % 10 == 0) {
 					// the guard leads, a little slower when the prisoner lags
@@ -502,6 +532,9 @@ final class Arrests {
 		switch (a.sentence) {
 			case PARDON -> {
 				say(level, crook, "thanks");
+				if (a.court) {
+					Hearings.upTheStair(level, crook, f);
+				}
 				done(a);
 				return false;
 			}
@@ -517,11 +550,17 @@ final class Arrests {
 					return true;
 				}
 				say(level, crook, "flogged");
+				if (a.court) {
+					Hearings.upTheStair(level, crook, f);
+				}
 				done(a);
 				return false;
 			}
 			case EXILE -> {
 				say(level, crook, "exiled");
+				if (a.court) {
+					Hearings.upTheStair(level, crook, f);
+				}
 				Vec3 away = crook.position().subtract(Vec3.atBottomCenterOf(f.seat())).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() < 1.0E-4) {
 					away = new Vec3(random.nextDouble() - 0.5, 0.0, random.nextDouble() - 0.5);
@@ -536,6 +575,12 @@ final class Arrests {
 			}
 			case JAIL -> {
 				say(level, crook, "jailed");
+				if (a.fromHold) {
+					// (Andy's pick h1) back to a cell for the days, then let out up the stair (Hearings)
+					Hearings.serveCrook(level, crook, f, a.crime);
+					done(a);
+					return false;
+				}
 				// walked off to the cells under the seat, the guard at his back
 				a.away = Vec3.atBottomCenterOf(f.seat());
 				a.stage = Stage.EXILE;
@@ -593,6 +638,9 @@ final class Arrests {
 	}
 
 	private static void done(Arrest a) {
+		if (a.court && a.crook.level() instanceof ServerLevel level) {
+			Hearings.rulerFree(level);
+		}
 		for (Sentenced s : SENTENCED) {
 			s.sentenced(a.crook, a.faction, a.sentence.key());
 		}

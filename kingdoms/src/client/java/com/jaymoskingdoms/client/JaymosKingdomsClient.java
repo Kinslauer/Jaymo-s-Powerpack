@@ -272,6 +272,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		LineageScreen.register();
 		// (0.7.519) an envoy's offer, and the sovereign's desk
 		EnvoyScreen.register();
+		// the sentence paper at the end of a hearing (Hearings)
+		SentencePaperScreen.register();
 		RulersDeskScreen.register();
 		// 0.7.201: letters and messenger pigeons
 		LetterScreen.register();
@@ -485,6 +487,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// villagers' heritage looks (MCA's and the folk)
 		VillagerLooks.register();
 		MutationLooks.register();
+		// a flogged back's welts until they heal (Hearings)
+		WeltsLook.register();
 		DarkEyes.register();
 		// the old dead's eyes that glow at night, and Tissou's Zombie Pack kept to the future
 		DeadEyes.register();

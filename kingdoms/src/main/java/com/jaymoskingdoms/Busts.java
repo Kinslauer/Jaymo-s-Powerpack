@@ -3,7 +3,6 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,32 +21,19 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * (0.7.211) Caught at it: the {@link Underworld}'s law. A player seen dealing contraband (or flaunting it before a guard)
  * is charged ({@link #charge}) as well as hunted. Caught while the charge stands (downed with one of the realm's guards
- * by, or yielding: sneaking empty-handed right up to a guard for {@link #YIELD_TICKS}), they're sentenced on the spot,
- * aloud, by the guard: the contraband is taken, the hunt called off, and then by their record there ({@link #OFFENCES}),
- * the ruler's temper ({@code Arrests.TEMPER_LEAN}) and luck:
- * <ul>
- * <li><b>a flogging</b>: a guard lays on {@link #FLOG_BLOWS} strokes (never past {@link #FLOG_SPARES} health), and you go
- * slow and weak a while after;</li>
- * <li><b>the cells</b>: you're thrown in the realm's cells under its seat ({@link Gaols}; a village's pit) for {@link #JAIL_TICKS}
- * (longer each time); dying doesn't get you out, digging out does, but that makes you an outlaw there;</li>
- * <li><b>the block</b>: beheaded where you stand.</li>
- * </ul>
- * Yielding is worth something; the Tidings carry word of the cells and of executions. A charge lapses when the hunt does:
- * get away, and it's dropped.
+ * by, or yielding: sneaking empty-handed right up to a guard for {@link #YIELD_TICKS}), they're taken in: the contraband is
+ * taken, the hunt called off, and they're held in the realm's cells for a hearing ({@link Hearings}), where the sentence is
+ * given: lashes, a fine, days in the cells ({@link #JAILED}), banishment, or the block. Dying doesn't get you out of the
+ * cells, digging out does, but that makes you an outlaw there. A charge lapses when the hunt does: get away, and it's dropped.
  */
 public final class Busts {
 	/** How close a guard must be to a downed player to take them, and to a yielding one; how long the yielding takes (ticks). */
@@ -55,18 +41,7 @@ public final class Busts {
 	static final int YIELD_TICKS = 40;
 	/** Checked this often (ticks). */
 	static final int CHECK = 10;
-	/** Sentencing: each past offence counts this much, plus up to this at random; yielding takes this off. */
-	static final int PER_OFFENCE = 15, CHANCE_SPREAD = 30, YIELD_MERCY = 15;
-	/** The cells from this score, the block from this. */
-	static final int JAIL_FROM = 40, EXECUTE_FROM = 80;
-	/** A flogging: strokes, ticks between them, their sting; never below this health. Then slow and weak this long (ticks). */
-	static final int FLOG_BLOWS = 5, FLOG_GAP = 16;
-	static final float FLOG_DAMAGE = 2.0F, FLOG_SPARES = 4.0F;
-	static final int FLOG_AFTER = 20 * 180;
-	/** A downed prisoner is given this long to be got up before the strokes start (ticks). */
-	static final int FLOG_WAIT = 20 * 10;
-	/** The cells: this long the first time, this much more for each offence before (ticks). Out of this reach is out. */
-	static final long JAIL_TICKS = 20L * 60 * 5, JAIL_PER_OFFENCE = 20L * 60 * 2;
+	/** Out of this reach of the cell is out. */
 	static final double JAIL_REACH = 3.5;
 	/** How far the sentence is heard. */
 	static final double SPEECH = 24.0;
@@ -93,31 +68,6 @@ public final class Busts {
 	static final AttachmentType<Jail> JAILED = AttachmentRegistry.create(JaymosKingdoms.id("jailed"),
 		builder -> builder.persistent(Jail.CODEC).copyOnDeath());
 
-	/** A flogging under way. */
-	private static final class Flogging {
-		final UUID player;
-		final PathfinderMob guard;
-		int blows;
-		long next;
-		final long giveUp;
-
-		Flogging(UUID player, PathfinderMob guard, long next) {
-			this.player = player;
-			this.guard = guard;
-			this.next = next;
-			this.giveUp = next + FLOG_WAIT;
-		}
-	}
-
-	private enum Sentence {
-		FLOG, JAIL, EXECUTE;
-
-		String key() {
-			return this.name().toLowerCase(java.util.Locale.ROOT);
-		}
-	}
-
-	private static final Map<UUID, Flogging> FLOGGINGS = new HashMap<>();
 	/** Player → ticks they've been yielding. */
 	private static final Map<UUID, Integer> YIELDING = new HashMap<>();
 	/** Players beheaded just now (their tag comes off once they're dead). */
@@ -143,7 +93,6 @@ public final class Busts {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
-			FLOGGINGS.clear();
 			YIELDING.clear();
 			BEHEADED.clear();
 		});
@@ -178,6 +127,8 @@ public final class Busts {
 		if (jail != null) {
 			player.removeAttached(JAILED);
 			Gaols.open(level, jail.cell());
+			player.removeAttached(Hearings.HELD);
+			Hearings.giveBack(level, player, Factions.get(level.getServer(), jail.realm()));
 		}
 	}
 
@@ -186,11 +137,6 @@ public final class Busts {
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
-		for (Iterator<Flogging> it = FLOGGINGS.values().iterator(); it.hasNext();) {
-			if (!flog(level, it.next(), now)) {
-				it.remove();
-			}
-		}
 		if (now % CHECK != 0) {
 			return;
 		}
@@ -255,7 +201,7 @@ public final class Busts {
 		return true;
 	}
 
-	private static void drop(ServerPlayer player, String realm) {
+	static void drop(ServerPlayer player, String realm) {
 		Map<String, String> charges = new HashMap<>(player.getAttachedOrElse(CHARGES, Map.of()));
 		charges.remove(realm);
 		player.setAttached(CHARGES, Map.copyOf(charges));
@@ -263,87 +209,20 @@ public final class Busts {
 
 	// ---- sentencing ----------------------------------------------------------------------------------------------------
 
-	/** {@code guard} sentences {@code player} for {@code crime} in {@code f} (also a poacher a forest ranger hands over, {@link ForestRangers}). */
+	/**
+	 * {@code guard} takes {@code player} in for {@code crime} in {@code f} (also a poacher a forest ranger hands over,
+	 * {@link ForestRangers}). Nobody is punished where they're caught any more (Andy's pick h1, 2026-12-17): they're held in
+	 * the realm's cells for a hearing ({@link Hearings#takeIn}), where the charges are heard and the sentence given.
+	 */
 	static void sentence(ServerLevel level, ServerPlayer player, Faction f, String crime, PathfinderMob guard, boolean yielded) {
-		RandomSource random = level.getRandom();
-		String key = Integer.toString(f.id());
-		// a forged pardon shown to the guard who takes you: dropped if it holds, forgery if it is spotted
-		// the jailer speaks a circle of truth over the prisoner: no forged paper passes in it
-		Truth.court(level, guard.position());
-		int pardon = ForgedPapers.pardon(level, player, guard, f);
-		if (pardon == 1) {
-			drop(player, key);
-			Theft.clearWanted(player, f.id());
-			for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Theft.PURSUIT_RANGE), m -> m.getTarget() == player)) {
-				m.setTarget(null);
-			}
-			return;
-		}
-		if (pardon == 2) {
-			crime = "forgery";
-		}
-		int offences = player.getAttachedOrElse(OFFENCES, Map.of()).getOrDefault(key, 0);
-		// the law's due taken: atonement, more for giving yourself up (Karma)
-		Karma.atone(player, yielded ? Karma.YIELD_MALICE : Karma.SENTENCED_MALICE, yielded ? Karma.YIELD_BLOOD : Karma.SENTENCED_BLOOD, "sentenced");
-		// (Andy's noble tyrant, q9) his law, in his villages too: the record decides, not the dice
-		boolean noble = NobleTyrants.law(level.getServer(), f) != null;
-		Tempers.Temper temper = noble ? Tempers.Temper.NOBLE_TYRANT : Tempers.of(f);
-		int lean = Arrests.TEMPER_LEAN[temper == null ? Arrests.TEMPER_LEAN.length - 1 : temper.ordinal()];
-		int score = offences * PER_OFFENCE + lean + (noble ? 0 : random.nextInt(CHANCE_SPREAD + 1)) - (yielded ? YIELD_MERCY : 0)
-			+ (crime.equals("escape") ? PER_OFFENCE : 0);
-		Sentence s = score >= EXECUTE_FROM ? Sentence.EXECUTE : score >= JAIL_FROM ? Sentence.JAIL : Sentence.FLOG;
-		if (s == Sentence.FLOG && StolenGoods.jails(level, player, f)) {
-			// (Andy's pick p1, p2: stolen goods on them worth the cells as well: the cells, made longer for them by lockUp)
-			s = Sentence.JAIL;
-		}
-		Map<String, Integer> record = new HashMap<>(player.getAttachedOrElse(OFFENCES, Map.of()));
-		record.put(key, offences + 1);
-		player.setAttached(OFFENCES, Map.copyOf(record));
-		drop(player, key);
-		Theft.clearWanted(player, f.id());
-		// the hunt is called off
-		for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(Theft.PURSUIT_RANGE), m -> m.getTarget() == player)) {
-			m.setTarget(null);
-		}
-		int taken = confiscate(player);
-		if (s == Sentence.FLOG) {
-			// (Andy's pick p1) their pack gone through for stolen goods too (the cells do it as they lock them up)
-			StolenGoods.takenIn(level, player, f, guard);
-		}
-		if (Downed.isDowned(player)) {
-			// got up to take their punishment
-			player.addTag(Downed.REVIVE_TAG);
-			player.addTag(Downed.BANDAGED_TAG);
-		}
 		Underworld.warm(level.getServer(), f, Underworld.HEAT_PER_BUST);
 		guard.getLookControl().setLookAt(player, 30.0F, 30.0F);
-		Speech.say(level, guard, Component.translatable("bust.jaymoskingdoms.verdict." + s.key() + "." + random.nextInt(LINES)), Speech.RED, SPEECH);
-		Component name = Post.nameOf(player);
-		Component told = Component.translatable("message.jaymoskingdoms.bust.sentence", f.name(), Component.translatable("bust.jaymoskingdoms.crime." + crime),
-			Component.translatable("bust.jaymoskingdoms.sentence." + s.key()));
-		player.sendSystemMessage(told.copy().withStyle(ChatFormatting.DARK_RED));
-		if (taken > 0) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.confiscated", taken).withStyle(ChatFormatting.GRAY));
-		}
-		// others aren't told in chat (Andy, 2026-11-26): the realm's crier cries it by the seat (TownCrier)
-		TownCrier.verdict(level, f, player, Component.translatable("bust.jaymoskingdoms.crime." + crime), s.key());
-		long now = level.getGameTime();
-		switch (s) {
-			case FLOG -> FLOGGINGS.put(player.getUUID(), new Flogging(player.getUUID(), guard, now + FLOG_GAP * 2L));
-			case JAIL -> lockUp(level, player, f, now + JAIL_TICKS + offences * JAIL_PER_OFFENCE, name);
-			case EXECUTE -> {
-				guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 1.0F, 0.8F);
-				Post.news(level.getServer(), Component.translatable("news.jaymoskingdoms.underworld.executed", name, f.name()));
-				// beheaded: nothing to get up from. (0.7.639) Andy: "decapitations should only ever happen to downed players",
-				// so one still on their feet is cut down with their head on
-				if (Downed.isDowned(player)) {
-					player.addTag(Arrests.HEADLESS_TAG);
-					BEHEADED.add(player.getUUID());
-				}
-				player.kill(level);
-			}
-		}
+		Hearings.takeIn(level, player, f, guard, crime, yielded);
+	}
+
+	/** {@code player} beheaded at the block: the tag comes off once they're dead. */
+	static void behead(ServerPlayer player) {
+		BEHEADED.add(player.getUUID());
 	}
 
 	/**
@@ -377,7 +256,7 @@ public final class Busts {
 	}
 
 	/** Every bit of contraband on {@code player} taken; how much. */
-	private static int confiscate(ServerPlayer player) {
+	static int confiscate(ServerPlayer player) {
 		Inventory inv = player.getInventory();
 		int taken = 0;
 		for (int i = 0; i < inv.getContainerSize(); i++) {
@@ -390,41 +269,12 @@ public final class Busts {
 		return taken;
 	}
 
-	/** One tick of a flogging; false when it's done. */
-	private static boolean flog(ServerLevel level, Flogging fl, long now) {
-		ServerPlayer player = level.getServer().getPlayerList().getPlayer(fl.player);
-		if (player == null || !player.isAlive() || player.level() != level || !fl.guard.isAlive()) {
-			return false;
-		}
-		if (now < fl.next) {
-			return true;
-		}
-		if (Downed.isDowned(player)) {
-			if (now < fl.giveUp) {
-				fl.next = now + FLOG_GAP;
-				return true;
-			}
-			// (still down: they'll feel it when they wake)
-		} else {
-			fl.guard.getLookControl().setLookAt(player, 30.0F, 30.0F);
-			fl.guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-			if (player.getHealth() > FLOG_SPARES) {
-				player.hurtServer(level, level.damageSources().mobAttack(fl.guard), FLOG_DAMAGE);
-			}
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1.0F, 1.0F);
-			if (++fl.blows < FLOG_BLOWS) {
-				fl.next = now + FLOG_GAP;
-				return true;
-			}
-		}
-		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, FLOG_AFTER, 0));
-		player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, FLOG_AFTER, 0));
-		Speech.say(level, fl.guard, Component.translatable("bust.jaymoskingdoms.flogged." + level.getRandom().nextInt(LINES)), Speech.RED, SPEECH);
-		return false;
-	}
-
 	/** A prisoner's time: let out when it's up; out of the cell before then is a break-out. */
 	private static void serve(ServerLevel level, ServerPlayer player, Jail jail, long now) {
+		if (Hearings.outOfCell(player)) {
+			// (fetched for the hearing, at the rail, in the stocks: out of the cell under guard)
+			return;
+		}
 		Faction f = Factions.get(level.getServer(), jail.realm());
 		if (f == null || now >= jail.until()) {
 			player.removeAttached(JAILED);
@@ -436,6 +286,7 @@ public final class Busts {
 			if (f != null && player.isAlive()) {
 				// (0.7.571) the door's opened and they walk out up the jailer's stair (they were set down by the seat)
 				Gaols.open(level, jail.cell());
+				Hearings.giveBack(level, player, f);
 				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.released", f.name()).withStyle(ChatFormatting.YELLOW));
 			}
 			return;
@@ -452,9 +303,10 @@ public final class Busts {
 			Post.news(level.getServer(), Component.translatable("news.jaymoskingdoms.underworld.escaped", Post.nameOf(player), f.name()));
 			Theft.arrest(player, level, f, Theft.OUTLAW_TICKS);
 			charge(player, f, "escape");
+			Hearings.escaped(player, f);
 			return;
 		}
-		if (now % 100 == 0) {
+		if (now % 100 == 0 && !Hearings.held(player)) {
 			long left = (jail.until() - now) / 20L;
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.bust.time", left / 60, String.format("%02d", left % 60))
 				.withStyle(ChatFormatting.GRAY));

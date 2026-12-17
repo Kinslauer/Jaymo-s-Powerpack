@@ -29,6 +29,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.Item;
@@ -378,22 +379,21 @@ public final class StolenGoods {
 		found(player, f);
 		Verdict v = verdict(level.getServer(), f, haul, before);
 		RandomSource random = level.getRandom();
-		switch (v) {
-			case CELLS -> {
-				int minutes = minutes(score(haul, before));
-				Speech.say(level, guard, Component.translatable("stolen.jaymoskingdoms.verdict.cells." + random.nextInt(LINES)), Speech.RED, 24.0);
-				TownCrier.verdict(level, f, player, Component.translatable("bust.jaymoskingdoms.crime.stolen_goods"), "jail");
-				Busts.lockUp(level, player, f, level.getGameTime() + minutes * 1200L, Post.nameOf(player));
-				return true;
-			}
-			case BANISH -> {
-				Banishments.banish(level, player, f, guard);
-				return true;
-			}
-			default -> {
-				return false;
-			}
+		if (v == Verdict.FINE) {
+			return false;
 		}
+		// (Andy's pick h1, 2026-12-17) past a fine, held for a hearing: the goods are their own evidence, and the court's
+		// sentence goes by their worth (Hearings)
+		Speech.say(level, guard, Component.translatable("stolen.jaymoskingdoms.verdict.cells." + random.nextInt(LINES)), Speech.RED, 24.0);
+		note(player, f, v, score(haul, before));
+		Hearings.takeIn(level, player, f, guard instanceof PathfinderMob mob ? mob : null, null, false);
+		return true;
+	}
+
+	/** Stolen goods found on {@code player} go on {@code f}'s charge sheet, worth what the haul was ({@link Hearings}). */
+	private static void note(ServerPlayer player, Faction f, Verdict v, float score) {
+		int weight = v == Verdict.BANISH ? Hearings.BANISH_FROM : Math.max(Hearings.MEDIUM, Math.min(Hearings.BANISH_FROM - 1, (int) Math.ceil(score)));
+		Hearings.note(player, f, "stolen_goods", weight, List.of(), true);
 	}
 
 	/**
@@ -410,6 +410,11 @@ public final class StolenGoods {
 		int before = finds(player, f);
 		found(player, f);
 		Verdict v = verdict(level.getServer(), f, haul, before);
+		if (Hearings.taking(player)) {
+			// (being taken in for a hearing: what's found is one more charge, heard with the rest)
+			note(player, f, v, score(haul, before));
+			return;
+		}
 		if (v == Verdict.CELLS) {
 			int minutes = minutes(score(haul, before));
 			if (Busts.jailed(player)) {

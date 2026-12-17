@@ -840,6 +840,8 @@ public final class Theft {
 		LivingEntity witness = seen.stream().filter(e -> !(e instanceof IronGolem)).findFirst().orElse(seen.getFirst());
 		// (0.7.109) each who saw it remembers it
 		Recollections.crime(player, seen, crime.cry);
+		// (Andy's pick h9) and it's on the realm's charge sheet, with who saw it, for the hearing if they're ever taken in
+		Hearings.note(player, f, crime.cry, Hearings.points(w), seen, false);
 		if (!(witness instanceof IronGolem)) {
 			wakeAndTell(level, f, player, witness, crime.cry);
 		}

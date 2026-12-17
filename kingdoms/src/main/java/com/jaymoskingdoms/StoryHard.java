@@ -576,6 +576,11 @@ public final class StoryHard {
 		}
 		int fine = fine(jail.until() - level.getGameTime());
 		ItemStack held = player.getMainHandItem();
+		if (Coinage.isMoney(held) && Hearings.held(player)) {
+			// (Andy's pick h4) held for a hearing: there's no fine to pay until the court's set one (the jailer takes a bribe)
+			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hearing.no_fine_yet").withStyle(ChatFormatting.GRAY));
+			return;
+		}
 		if (Coinage.isMoney(held)) {
 			// (0.7.498) the fine is silver from everything carried, not just the coin in hand
 			if (!Money.canPay(player, Money.worth(fine))) {
@@ -623,6 +628,7 @@ public final class StoryHard {
 		// (0.7.571) and they don't wake by the seat among the guards hunting them (the story's respawn there is dropped)
 		forgetSeatRespawn(player, level, f);
 		Busts.charge(player, f, "escape");
+		Hearings.escaped(player, f);
 		// (0.7.418) a life's aim: out of the cells instead of serving
 		LifeAims.brokeOut(player, jailUntil);
 	}

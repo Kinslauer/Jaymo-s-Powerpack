@@ -243,7 +243,12 @@ public final class Hails {
 		 */
 		HIRE_SMELTERY(Topic.KNOW), SMELT_FOR_ME(Topic.KNOW),
 		/** (Andy's pick k4) one who asked you for a death: call a guard on them for plotting ({@link Hits#report}). Last again. */
-		REPORT_PLOT(Topic.MEAN);
+		REPORT_PLOT(Topic.MEAN),
+		/**
+		 * (Andy's picks h7, h9) held for a hearing: coin to the jailer to lose a charge; one who saw your crime: paid, or
+		 * frightened, into keeping quiet at your hearing ({@link Hearings}). Last again.
+		 */
+		BRIBE_JAILER(Topic.KNOW), HUSH_WITNESS(Topic.KNOW), SCARE_WITNESS(Topic.MEAN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -534,7 +539,9 @@ public final class Hails {
 			// (a town smith with a smeltery by them hires it out, and smelts for you: SmelteryWork)
 			| (who instanceof Mob smith && SmelteryWork.offered(player, smith) ? Act.HIRE_SMELTERY.hiBit() | Act.SMELT_FOR_ME.hiBit() : 0L)
 			// (one who asked you for a death, a guard near: Hits)
-			| (Hits.reportable(player, who) ? Act.REPORT_PLOT.hiBit() : 0L);
+			| (Hits.reportable(player, who) ? Act.REPORT_PLOT.hiBit() : 0L)
+			// (one who saw your crime, to keep quiet at your hearing; the jailer, while you're held: Hearings)
+			| Hearings.offered(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -1194,6 +1201,9 @@ public final class Hails {
 			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
 			case SMELT_FOR_ME -> SmelteryWork.smelt(level, player, mob);
 			case REPORT_PLOT -> Hits.report(level, player, mob);
+			case BRIBE_JAILER -> Hearings.bribeJailer(level, player, mob);
+			case HUSH_WITNESS -> Hearings.hush(level, player, mob);
+			case SCARE_WITNESS -> Hearings.scare(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
@@ -1231,7 +1241,8 @@ public final class Hails {
 		Act.CONFESS, Act.ASK_STAY, Act.WAYFARER_TREAT, Act.WAYFARER_EXPLORE, Act.WAYFARER_TEACH, Act.WAYFARER_RAISE, Act.WAYFARER_BREED,
 		Act.WAYFARER_TRAIN, Act.WAYFARER_MAKE_UP, Act.WAYFARER_MEND, Act.WAYFARER_TALE, Act.WAYFARER_HUNT, Act.ASK_DOING, Act.ASK_ROOM,
 		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
-		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT);
+		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
+		Act.BRIBE_JAILER, Act.HUSH_WITNESS);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 

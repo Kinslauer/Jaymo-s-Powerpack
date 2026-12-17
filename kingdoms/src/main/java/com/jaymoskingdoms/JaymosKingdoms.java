@@ -587,6 +587,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		// Andy's realm cells: a cell block under every realm's seat, its jailer and key; villages keep their pit (and its attachments)
 		LOGGER.debug("gaol attachments: {} {}", Gaols.GAOLS, Gaols.KEY_GONE);
 		Gaols.register();
+		// held before the punishment: the charge sheet, the walk in, the evidence chest, the hearing and its paper, lashes, stocks
+		LOGGER.debug("hearing attachments: {} {} {} {} {} {} {} {} {}", Hearings.SHEET, Hearings.SAW, Hearings.GONE, Hearings.HUSHED,
+			Hearings.HELD, Hearings.WELTS, Hearings.KEPT, Hearings.ESCAPES, Hearings.CROOKS);
+		Hearings.register();
 		// works of art: the painter and their studio, works on rich walls, lifting them, selling them (and their attachments)
 		Artworks.register();
 		Easel.register();
