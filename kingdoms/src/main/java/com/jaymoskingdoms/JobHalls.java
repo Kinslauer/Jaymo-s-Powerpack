@@ -1025,7 +1025,7 @@ final class JobHalls {
 	}
 
 	/** Walls round {@code w} x {@code d} at y 1 to 3: logs at the corners, the stonework (weathered) or planks between; the floor inside. */
-	private static void shell(Buildings.Sketch s, Buildings.Kit k, int w, int d, boolean stone) {
+	static void shell(Buildings.Sketch s, Buildings.Kit k, int w, int d, boolean stone) {
 		Palette p = k.p;
 		for (int x = 0; x < w; x++) {
 			for (int z = 0; z < d; z++) {
@@ -1079,7 +1079,7 @@ final class JobHalls {
 	}
 
 	/** A carpet by name, or the settlement's own. */
-	private static BlockState carpet(String name, Buildings.Kit k) {
+	static BlockState carpet(String name, Buildings.Kit k) {
 		BlockState c = named(name);
 		return c != null ? c : k.carpet;
 	}

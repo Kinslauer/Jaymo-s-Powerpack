@@ -139,6 +139,8 @@ final class Buildings {
 		Mills.registerCatalogue();
 		// a storm cellar, dug only where a town in tornado country has none ({@link StormCellars})
 		StormCellars.registerCatalogue();
+		// a bathhouse, where you pay to wash, be mended and rest ({@link Bathhouses}, Andy's Kingdom Come pick w2)
+		Bathhouses.registerCatalogue();
 		// a wealthy kingdom's great hall, where its court feasts of an evening ({@link Modules#greatHall}, {@link CourtLife}, {@link Planner#eligible})
 		realm(FactionType.KINGDOM, Modules.GREAT_HALL, Modules::greatHall, 1, 30);
 		// the song stone, where a capital's firsts are cut ({@link Firsts})
