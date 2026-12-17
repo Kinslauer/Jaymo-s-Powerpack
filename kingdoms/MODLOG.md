@@ -26399,3 +26399,9 @@ Built; not played.
 ## 0.21.83 (2026-12-17): ground stab - soldiers and knights dig in too (#3619)
 
 - **Soldiers brace**: a realm's soldier with a blade in hand now and then (about one push in five) digs it into the ground when knocked back, skidding a short way and leaving a scraped line, like a player's ground stab. Knights and better do it more often (about a third of pushes). Needs Powers (or Kitchen) for the ground stab itself.
+
+## 0.21.84 (2026-12-17): Skill and Valor in blade binds (#3620)
+
+In a blade bind, NPCs push harder the better trained they are, so masters are hard to beat there. Valor tips anyone's push, a little more for each rank and more again with the coat up.
+
+Built; not played.

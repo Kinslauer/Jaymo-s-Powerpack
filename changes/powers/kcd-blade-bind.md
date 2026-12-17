@@ -1,4 +1,0 @@
-# Blade binds
-When your blow and a foe's meet face to face and you both hold real weapons (not fists or claws), the blades bind instead of trading. You're held there with steel grinding for up to three seconds. Mash attack to push: the action bar shows the tug, gold your way and grey theirs. Your Might tips each push, and so does your Valor. NPCs push steadily, harder the more skilled they are. Get far enough ahead, or be ahead when time runs out, and you shove them off-balance: they stagger back with every line open and can't guard or parry for a moment, which gives you a free blow. Lose, and that happens to you. A blow from anyone else, stepping apart, or nobody ahead at the end leaves it drawn, and both of you shove apart. Two NPCs in a bind don't mash: the more skilled wins at once.
-
-Built; not played.
