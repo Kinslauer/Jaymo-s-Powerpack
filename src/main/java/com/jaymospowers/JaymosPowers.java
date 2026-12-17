@@ -37,6 +37,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.BodyMenu.init();
 		com.jaymospowers.core.InteractShare.init();
 		com.jaymospowers.core.Perch.init();
+		// (Andy, 2026-12-16) tendril, Octo arm and nanite leg users hoisted up off the ground on them (Kitchen's get-up asks)
+		com.jaymospowers.core.limbs.LimbLift.init();
 		// (Visceral track 8) the ops-only reader of how mobs and weapons are read, and its overrides file
 		com.jaymospowers.core.reader.GoreReader.init();
 		com.jaymospowers.core.Kneel.init();

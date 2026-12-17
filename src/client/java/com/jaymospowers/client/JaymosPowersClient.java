@@ -359,6 +359,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		TailHoldClient.init();
 		BlockLiftHold.register();
 		SlingPose.init();
+		com.jaymospowers.client.limbs.LimbPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
 		// (Andy, 2026-12-16) moves that read the sprint key work while running: sprint is off Left Ctrl

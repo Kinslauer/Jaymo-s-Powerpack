@@ -93,7 +93,6 @@ public final class BackLegsServer {
 		long lastBrace = -1000L;
 		long nextAllOut;
 		int nextLeg;
-		boolean hurried;
 		int tugTarget = -1;
 		long tugNext;
 		int tugPulls;
@@ -280,15 +279,7 @@ public final class BackLegsServer {
 				allOut(player, legs, now);
 			}
 			tugTick(player, legs, now);
-			// (r3) up off the ground after a knock-down in half the time: a quick push-up on the legs
-			if (com.jaymospowers.power.web.KitchenCompat.isRising(player)) {
-				if (!legs.hurried) {
-					legs.hurried = true;
-					com.jaymospowers.power.web.KitchenCompat.hurryRise(player);
-				}
-			} else {
-				legs.hurried = false;
-			}
+			// (up off the ground after a knock-down the legs hoist you, at their own pace: core/limbs/LimbLift)
 		}
 		crisisWatch(player, state, now);
 	}

@@ -659,6 +659,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 		// (only a humanoid it rides in the strain's body wears that body's tendrils and strands: WebHostBody)
 		own.setData(OWN_ROOTS, body ? null : Boolean.TRUE);
 		own.setData(WebSlender.AIR, state.getData(WebSlender.AIR));
+		own.setData(com.jaymospowers.client.limbs.LimbPose.KEY, state.getData(com.jaymospowers.client.limbs.LimbPose.KEY));
 		poseStack.pushPose();
 		poseStack.translate(0.0F, rootY / 16.0F, rootZ / 16.0F);
 		poseStack.scale(size, size, size);
@@ -718,6 +719,15 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 			out[t * 6 + 5] = (float)-normal.dot(ahead);
 		}
 		return out;
+	}
+
+	/**
+	 * (Andy, 2026-12-16) Planted for the get-up, wrapped round the body limp, reaching down in a fall, or the perch
+	 * ({@link WebTendrilLimbs#legs}): their chords and bows from where they root on the strain's own body, or null.
+	 */
+	static float @org.jspecify.annotations.Nullable [] limbLegs(net.minecraft.world.entity.player.Player player,
+		com.jaymospowers.client.limbs.LimbPose.Frame frame, float partial) {
+		return WebTendrilLimbs.legs(player, frame, walkRoots(player), com.jaymospowers.power.web.WebSymbioteStrains.of(player), partial);
 	}
 
 	/** Climbing: the walking tendrils' chords and bows (see {@link WebTendrilWalk#legs}), or null when not climbing. */
@@ -813,7 +823,7 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 	 * round the left of the body). With it, the base's xRot is simply the elevation (+ up): the cords are built
 	 * pointing back (+Z), and model space has +Y down and +X on the wearer's left.
 	 */
-	private static float aimYaw(float yaw, float rest) {
+	static float aimYaw(float yaw, float rest) {
 		float aim = Mth.PI + yaw;
 		if (rest < 0.0F && aim > 0.0F) {
 			aim -= Mth.TWO_PI;
@@ -1085,6 +1095,15 @@ final class WebTendrilLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 				float restCurlX = Mth.lerp(drag, sl != null ? sl[5] : 0.28F, DRAG_CURL) + (rearing ? WebSlender.REAR_CURL : 0.0F);
 				float restCurlY = 0.0F;
 				float restLength = tLength;
+				com.jaymospowers.client.limbs.LimbPose.Frame limbs = state.getData(com.jaymospowers.client.limbs.LimbPose.KEY);
+				if (limbs != null && legs == null && !fp && combo < 0 && tendrils.wall() == 0) {
+					// (Andy, 2026-12-17) the spread pose, breathing, the mood and the fidgets (WebTendrilLimbs.rest)
+					float[] moved = WebTendrilLimbs.rest(limbs, t, side, upper, restYaw, restPitch, restCurlX, restLength, state.bodyRot);
+					restYaw = moved[0];
+					restPitch = moved[1];
+					restCurlX = moved[2];
+					restLength = moved[3];
+				}
 				if (fp && upper && !onBody) {
 					// your own, from your eyes: forward over the shoulders, curling in at the edges of the view
 					// (not on the strain's own body: its crown is the big body's size and would fill the view in slabs; it

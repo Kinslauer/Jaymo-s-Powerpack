@@ -721,7 +721,16 @@ public final class WebSymbioteClient {
 		// Wall Crawl on: they stay out the whole time (holding Jump, coiling a leap, between grabs), not only while they hold you
 		boolean climbing = entity instanceof Player p && WebSymbiote.isBonded(p)
 			&& (WebTendrilWalk.climbing(p) || WebSymbiote.crawlTendrils(p));
-		if (entity instanceof Player player && (armored || out >= 0 || climbing)) {
+		// (Andy, 2026-12-17) knocked down, tumbling or falling far, the symbiote's tendrils burst out by themselves to catch and
+		// lift you (client/limbs/LimbPose), put away or not, and go back in after
+		com.jaymospowers.client.limbs.LimbPose.Frame limbs = entity instanceof Player p && WebSymbiote.isBonded(p)
+			? com.jaymospowers.client.limbs.LimbPose.of(p, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false))
+			: null;
+		if (limbs != null && limbs.kind() != com.jaymospowers.core.limbs.LimbLift.TENDRILS) {
+			limbs = null;
+		}
+		boolean burst = limbs != null && (limbs.rising() || limbs.wrap() > 0.0F || limbs.fall() > 0.0F);
+		if (entity instanceof Player player && (armored || out >= 0 || climbing || burst)) {
 			long now = player.level().getGameTime();
 			long since = ARMOR_SINCE.computeIfAbsent(player.getId(), id -> now);
 			float growth = Math.min(1.0F, (now - since) / WebTendrilLayer.GROWN_TICKS);
@@ -732,6 +741,10 @@ public final class WebSymbioteClient {
 				// out on their own to climb: quick to bud, there as long as you climb (then drawn back in); once one has
 				// bitten into the wall they're all the way out at once
 				growth = player.getAttached(com.jaymospowers.power.web.WebTendrils.CLIMB) != null ? 1.0F : Math.min(1.0F, growth * 1.6F);
+				LAST_GROWTH.put(player.getId(), growth);
+			} else if (burst && out < 0) {
+				// burst out by themselves: quick to bud, drawn back in once you're up (withdrawing)
+				growth = Math.min(1.0F, growth * 2.0F);
 				LAST_GROWTH.put(player.getId(), growth);
 			} else {
 				// out on their own: they lash out, then draw back in
@@ -838,6 +851,10 @@ public final class WebSymbioteClient {
 			if (hung) {
 				// drawn as climbing, not as the old straight cords fanned back into the wall
 				wallMode = 0;
+			}
+			if (legs == null && wall == null && limbs != null) {
+				// (Andy, 2026-12-17) planted for the get-up, wrapped round you limp, reaching down in a fall, or the perch
+				legs = WebTendrilLayer.limbLegs(player, limbs, partialTick);
 			}
 			state.setData(RETRACT, null);
 			state.setData(TENDRILS, new Tendrils(growth, player.tickCount, strike, aimYaw, aimPitch, side, smoothRun(player), held, bulk,

@@ -77,6 +77,24 @@ public final class GetUp {
 	 * spring kick only while still near the ground, the knee kicks before the knee, the guard until nearly up.
 	 */
 	static final float LOW_CHOICE = 0.25F, KNEE_CHOICE = 0.55F, GUARD_CHOICE = 0.8F;
+	/** A hoisted rise can still turn into a ground option until this share of it (the limbs planted, not yet lifting). */
+	static final float HOIST_CHOICE = 0.2F;
+
+	// ---- hoisted up by limbs of one's own (Rise#lift) ----
+	/**
+	 * Andy (2026-12-16, a clip of a body caught by spider legs and lifted on them): tendril, Octo arm and nanite leg users
+	 * get up their own way. No limbs, tendrils, Octo arms, nanite back legs, or rough legs of nanite cubes poured out just
+	 * for the get-up. Jaymo's Powers says which ({@link #SHARE_LIFTER}); {@code client/ragdoll/HoistPose} draws the body.
+	 */
+	public static final int NO_LIFT = 0, TENDRILS = 1, OCTO = 2, NANITE = 3, ROUGH_NANITE = 4;
+	/** A hoisted rise at {@link Rise#pace} 1 (ticks): the plain rise from the belly. It never takes less than {@link #MIN_HOIST}. */
+	public static final int HOIST_TICKS = PERSON_TICKS, MIN_HOIST = 8;
+	/**
+	 * The ObjectShare key Jaymo's Powers puts its say under: a {@code Function<LivingEntity, float[]>} giving the limbs a
+	 * body getting up has ({@code {kind, pace}}: one of {@link #TENDRILS}..{@link #ROUGH_NANITE}, and its share of
+	 * {@link #HOIST_TICKS}), or null for none. Asked on both sides (the local player's stand-in rise asks it too).
+	 */
+	public static final String SHARE_LIFTER = "jaymoskitchen:rise_lifter";
 
 	/**
 	 * A rise: the game time it began, the body built like a person, lying face up (a person; another body: its right side
@@ -84,7 +102,7 @@ public final class GetUp {
 	 * facing as it stands), hurried ({@link #QUICK} of the time), and a player's ground option ({@link #PLAIN} for the
 	 * plain rise) with its way (a Minecraft yaw: where a kick or the guard faces).
 	 */
-	public record Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick, int option, float way) {
+	public record Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick, int option, float way, int lift, float pace) {
 		public static final StreamCodec<ByteBuf, Rise> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Rise::start,
 			ByteBufCodecs.BOOL, Rise::person,
@@ -93,6 +111,8 @@ public final class GetUp {
 			ByteBufCodecs.BOOL, Rise::quick,
 			ByteBufCodecs.VAR_INT, Rise::option,
 			ByteBufCodecs.FLOAT, Rise::way,
+			ByteBufCodecs.VAR_INT, Rise::lift,
+			ByteBufCodecs.FLOAT, Rise::pace,
 			Rise::new);
 
 		public Rise(long start, boolean person, boolean faceUp, float yaw) {
@@ -101,6 +121,20 @@ public final class GetUp {
 
 		public Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick) {
 			this(start, person, faceUp, yaw, quick, PLAIN, yaw);
+		}
+
+		public Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick, int option, float way) {
+			this(start, person, faceUp, yaw, quick, option, way, NO_LIFT, 1.0F);
+		}
+
+		/** The same rise hoisted by limbs of its own ({@link #TENDRILS}..{@link #ROUGH_NANITE}) at {@code pace}. */
+		public Rise lifted(int lift, float pace) {
+			return new Rise(this.start, this.person, this.faceUp, this.yaw, this.quick, this.option, this.way, lift, pace);
+		}
+
+		/** Whether limbs of its own hoist it up (a person's plain rise; the ground options keep their own moves). */
+		public boolean hoisted() {
+			return this.lift != NO_LIFT && this.person && !this.chosen();
 		}
 
 		/** Whether this is one of a player's ground options, not the plain rise. */
@@ -118,12 +152,16 @@ public final class GetUp {
 					default -> SPRING_TICKS;
 				};
 			}
+			if (this.hoisted()) {
+				// no roll over: the limbs turn it as they lift it
+				return pace(Math.max(MIN_HOIST, Math.round(HOIST_TICKS * this.pace)));
+			}
 			return pace(!this.person ? OTHER_TICKS : this.faceUp ? PERSON_TICKS + ROLL_TICKS : PERSON_TICKS);
 		}
 
 		/** The roll over onto the belly first (ticks; none if it lies face down, or isn't a person). Plain rises only. */
 		public int rollTicks() {
-			return this.person && this.faceUp && !this.chosen() ? pace(ROLL_TICKS) : 0;
+			return this.person && this.faceUp && !this.chosen() && !this.hoisted() ? pace(ROLL_TICKS) : 0;
 		}
 
 		/**
@@ -157,6 +195,9 @@ public final class GetUp {
 		}
 
 		private int pace(int ticks) {
+			if (this.hoisted()) {
+				return this.quick ? Math.max(MIN_HOIST, Math.round(ticks * QUICK)) : ticks;
+			}
 			return this.quick ? Math.max(1, Math.round(ticks * QUICK)) : ticks;
 		}
 
@@ -168,10 +209,10 @@ public final class GetUp {
 			if (this.quick || this.chosen()) {
 				return this;
 			}
-			Rise quick = new Rise(this.start, this.person, this.faceUp, this.yaw, true);
+			Rise quick = new Rise(this.start, this.person, this.faceUp, this.yaw, true).lifted(this.lift, this.pace);
 			long age = Math.max(0L, now - this.start);
 			long scaled = Math.round(age * (double) quick.ticks() / this.ticks());
-			return new Rise(now - scaled, this.person, this.faceUp, this.yaw, true);
+			return new Rise(now - scaled, this.person, this.faceUp, this.yaw, true).lifted(this.lift, this.pace);
 		}
 
 		/**
@@ -184,6 +225,14 @@ public final class GetUp {
 				return null;
 			}
 			float age = Math.max(0L, now - this.start);
+			if (this.hoisted()) {
+				// only while the limbs are still reaching for the ground (the body not lifted yet): from where it lies, the
+				// limbs kept for their part in it (the guard's crossed in front, the kicks' push off the ground)
+				if (age / this.ticks() > HOIST_CHOICE) {
+					return null;
+				}
+				return new Rise(now, true, this.faceUp, this.yaw, false, option, way, this.lift, this.pace);
+			}
 			int roll = this.rollTicks();
 			boolean onBack = age < roll;
 			float up = this.up(age);
@@ -194,7 +243,7 @@ public final class GetUp {
 					}
 					// still more than half on its back: from the back
 					boolean faceUp = onBack && age < roll * 0.5F;
-					return new Rise(now, true, faceUp, this.yaw, false, option, way);
+					return new Rise(now, true, faceUp, this.yaw, false, option, way, this.lift, this.pace);
 				}
 				case GUARD, LOW, MID -> {
 					if (!onBack && up > (option == GUARD ? GUARD_CHOICE : KNEE_CHOICE)) {
@@ -203,12 +252,12 @@ public final class GetUp {
 					if (onBack) {
 						// part way over: the quick turn takes it from there
 						long done = Math.round(age / roll * TURN_TICKS);
-						return new Rise(now - done, true, true, this.yaw, false, option, way);
+						return new Rise(now - done, true, true, this.yaw, false, option, way, this.lift, this.pace);
 					}
 					// up from the belly: as high as it got (the knee kicks reach the knee at 0.6 of a plain rise)
 					float share = option == GUARD ? up : Math.min(up / 0.6F, 1.0F);
 					long done = Math.round(share * (option == GUARD ? GUARD_TICKS : KNEE_TICKS));
-					return new Rise(now - done, true, false, this.yaw, false, option, way);
+					return new Rise(now - done, true, false, this.yaw, false, option, way, this.lift, this.pace);
 				}
 				default -> {
 					return null;
@@ -255,11 +304,39 @@ public final class GetUp {
 			mob.setYHeadRot(headYaw);
 			still(mob);
 		}
-		body.setAttached(RISE, new Rise(level.getGameTime(), person, faceUp, headYaw));
+		Rise rise = new Rise(level.getGameTime(), person, faceUp, headYaw);
+		if (person) {
+			float[] lift = lifter(body);
+			if (lift != null) {
+				rise = rise.lifted((int) lift[0], lift[1]);
+			}
+		}
+		body.setAttached(RISE, rise);
 		RISING.put(body, Boolean.TRUE);
 		// the scrape and the effort of it
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(), SoundSource.NEUTRAL, 0.5F, 0.7F);
 		return true;
+	}
+
+	/**
+	 * The limbs {@code body} would be hoisted up by ({@link #SHARE_LIFTER}: {@code {kind, pace}}), or null: none, or Jaymo's
+	 * Powers isn't here.
+	 */
+	public static float @Nullable [] lifter(LivingEntity body) {
+		Object share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(SHARE_LIFTER);
+		if (!(share instanceof java.util.function.Function<?, ?> function)) {
+			return null;
+		}
+		try {
+			@SuppressWarnings("unchecked")
+			Object out = ((java.util.function.Function<LivingEntity, Object>) function).apply(body);
+			if (out instanceof float[] lift && lift.length >= 2 && lift[0] > NO_LIFT && lift[0] <= ROUGH_NANITE && lift[1] > 0.0F) {
+				return lift;
+			}
+		} catch (RuntimeException ignored) {
+			// their say is only ever a look: the plain rise stands
+		}
+		return null;
 	}
 
 	/** The rise {@code entity} is in now, or null. */

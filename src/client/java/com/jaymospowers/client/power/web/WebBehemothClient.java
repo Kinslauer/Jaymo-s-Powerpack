@@ -95,9 +95,15 @@ public final class WebBehemothClient {
 		state.setData(STEED, steed == null ? null : com.jaymospowers.power.web.WebSymbioteStrain.of(steed));
 		if ((behemoth || inhabited) && entity instanceof LivingEntity host && host.isAlive()) {
 			state.setData(MOB_TENDRILS, tendrils(host, behemoth || com.jaymospowers.power.web.WebInhabit.lashing(host)));
+			// (Andy, 2026-12-17: the same get-up and idles for the bodies it rides) its limbs this frame
+			state.setData(com.jaymospowers.client.limbs.LimbPose.KEY, com.jaymospowers.client.limbs.LimbPose.of(host,
+				net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
 		} else {
 			FIRST_SEEN.remove(entity);
 			state.setData(MOB_TENDRILS, null);
+			if (!(entity instanceof net.minecraft.world.entity.player.Player)) {
+				state.setData(com.jaymospowers.client.limbs.LimbPose.KEY, null);
+			}
 		}
 	}
 

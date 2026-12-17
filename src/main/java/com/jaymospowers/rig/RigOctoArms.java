@@ -460,7 +460,6 @@ public final class RigOctoArms {
 			state.tugTarget = -1;
 		}
 		if (!out) {
-			state.hurried = false;
 			return;
 		}
 		final long now = player.level().getGameTime();
@@ -477,15 +476,7 @@ public final class RigOctoArms {
 			}
 		}
 		tugTick(player, state, now);
-		// (r3) up off the ground after a knock-down in half the time: a quick push-up on the arms
-		if (com.jaymospowers.power.web.KitchenCompat.isRising(player)) {
-			if (!state.hurried) {
-				state.hurried = true;
-				com.jaymospowers.power.web.KitchenCompat.hurryRise(player);
-			}
-		} else {
-			state.hurried = false;
-		}
+		// (up off the ground after a knock-down the arms hoist you, at their own pace: core/limbs/LimbLift)
 	}
 
 	private static void tugTick(final ServerPlayer player, final State state, final long now) {
