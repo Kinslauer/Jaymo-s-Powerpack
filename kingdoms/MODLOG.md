@@ -26350,3 +26350,8 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 
 - **Kneel to call off a spar** (Andy, 2026-12-17: "you should be able to call off spars ... by crouching and kneeling"): crouched (a plain sneak or the low crouch) on the ground and standing still for a second calls off a training partner's spar (as "That's enough" does: they stand down and say their stop line), a veteran's drill spar (no day spent, three new "you yield" lines) and a Valor teacher's spar (no feat, a new line). Not while swinging or using anything. `forms/KneelCall`, `TrainingPartners`, `forms/GuardDrills`, `ValorFolk`.
 - Built; not played.
+
+## 0.21.77 (2026-12-17): NPCs' blades lead with the point (#3605)
+
+- **NPC swings** (Andy's swing picks, 2026-12-17): while an NPC swings a melee blow, Kingdoms tells Powers, and Powers turns the blade in its hand to lead with the point, as it does for players. Their blows also land by where the blade meets the body (full at the front third, half near the hilt, a shove when too close): that's Powers' `Blows`, which their swings already go through. `client/BladeLeadMark`, `MobAnimations.extract`.
+- Built; not played.
