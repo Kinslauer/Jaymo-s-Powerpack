@@ -16134,3 +16134,10 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Zombie twins already riding in older worlds go away when they load and their carrier grows the second head.
 - Bodies keep the head: it rides on the trunk of its own small model (`client/mutation/TwoHeadLayer`), so ragdolls, carried and dragged bodies pose it; a dead body's head hangs out and down.
 - Built; not played. Not checked: how it sits with Fresh Animations' zombie animations (EMF), and the ragdoll in game.
+
+## 0.35.44 (2026-12-17): combat mode frees 1-9 and the scroll wheel (#3567)
+
+- **Number keys** (Andy, 2026-12-17: "when you enter combat mode your previous skills now go on your 1-9"): in combat mode 1-9 never change the hotbar's slot (`client/mixin/CombatHotbarKeysMixin`). A number with a skill fires it (Kingdoms' skill bar); one with nothing on it does nothing. The item in hand stays; only the toolbelt and the weapon wheel change what's held. Out of combat mode the numbers are the hotbar's, as before.
+- **Scroll for targeting** (`client/mixin/CombatHotbarScrollMixin`, `LockOnClient.combatScroll`): in combat mode, where the wheel would turn the hotbar, a notch locks onto the foe nearest the crosshair (in the half in front), and notches within 0.7 s of that lock or the last step move to the next foe, up to the right and down to the left, stopping at the last. After that the wheel picks body regions while locked, as it always did. Everything that took the wheel first still does (F + scroll guard line, gun sights, Sneak stances, a drawn bow, Z flight). Out of combat mode the wheel is unchanged.
+- **F + scroll bare-handed** (`GuardLineScroll`, `GuardStances.set`): with bare fists (or fist gear) in combat mode, F + scroll steps the guard line too, and each line takes its boxing style (high Arrow Slit, middle Long Guard, low Bastion) when you know it, even with no style taken up yet.
+- Built; not played.

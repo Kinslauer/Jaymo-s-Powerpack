@@ -26133,3 +26133,12 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - Narrator: the first join's line uses the existing "Who are you?" clip; the rebirth line has its own new clip (`voice/narrator/intro_reborn.ogg`, `story.jaymoskingdoms.intro.reborn`), made with VoxCPM2 in the narrator's voice.
 - Classes: StoryIntro (server, attachment `jaymoskingdoms:story_intros`, payload `story_intro`), client StoryIntroScreen; LifeStoryScreen (fade-in under the title, no double reading), StoryHoldScreen and StoryCurtain wait for it.
 - Compiled; not played.
+
+## 0.21.53 (2026-12-17): skill bar on 1-9 in combat mode, drawn as hotbar boxes (#3567)
+
+- **1-9 in combat mode** (`client/forms/CombatBar`): while combat mode is on (however it came on), the skill bar's first nine places are on the number keys; out of it, 1-9 are only the hotbar's again and skills fire from their own keys. Spell Engine's "first skill on right click" is off in combat mode (right click stays the guard, use and bash; the first skill is on 1) and as you set it out of it. Skills' own keys (R G V B, J, Y, art keys) still work everywhere.
+- **Power keys added once**: the first time you go into combat mode with a power key unlocked (R G V B Z C X), it's put on the bar after what you arranged (`BarLoadout.auto`). You can still move or hide it; a hidden one stays hidden.
+- **Hotbar-style boxes** (`client/forms/SkillBoxes`, `hud/SkillBarDock`): we draw the bar ourselves now and send Spell Engine's own off screen. Out of combat mode: the boxes in the left dock with the key in each box's corner. In combat mode the hotbar slides down out of sight and the skill row slides into its place (nine boxes numbered 1-9, icon and cooldown, and a hands' box on the left with the main hand's thing and the off hand's small), with Vanilla+'s blade draw or sheathe sound. Leaving brings the hotbar back as it was.
+- **Skill Bar page**: the first nine places shown as hotbar boxes over the list, numbered; click two boxes to swap them. Rows with no key of their own say "N in combat".
+- Costs: a few sprite and item draws a frame (as the hotbar's own) and a few field writes a tick.
+- Built; not played.
