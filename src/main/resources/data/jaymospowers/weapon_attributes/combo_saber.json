@@ -97,7 +97,8 @@
           "color_rgba": 2324732544,
           "glows": false
         }
-      }
+      },
+      "conditional": {}
     }
   }
 }
