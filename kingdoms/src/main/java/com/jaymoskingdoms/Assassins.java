@@ -205,6 +205,12 @@ final class Assassins {
 		/** The ruler's poison (ticks left), whether the assassin's gone, whether a player felt him coming. */
 		int venom;
 		boolean gone, sensed, done;
+		/** The poison as it's seen ({@link StabSights#poisoned}): next gasped word, next shout of the cure. */
+		long gaspAt, shoutAt;
+		/** A draught's on its way ({@link StabSights#fetching}): who's running it, and by when it's given anyway. */
+		boolean purging;
+		@Nullable UUID fetcher;
+		long fetchUntil;
 
 		Plot(Contract contract, UUID assassin, UUID victim, long now) {
 			this.contract = contract;
@@ -755,7 +761,7 @@ final class Assassins {
 			if (parried) {
 				level.playSound(null, ruler.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 1.0F, 1.0F);
 				Speech.say(level, ruler, Component.translatable("assassin.jaymoskingdoms.parried.says"), Speech.RED, WITNESS_RANGE);
-				witnesses(level, ruler, Component.translatable("assassin.jaymoskingdoms.parried", ruler.getDisplayName()).withStyle(ChatFormatting.GOLD));
+				StabSights.parried(level, ruler, a);
 				defend(ruler, a);
 				flee(level, a, p, now);
 				return;
@@ -766,22 +772,23 @@ final class Assassins {
 			}
 			ruler.hurtServer(level, level.damageSources().indirectMagic(a, a), ruler.getMaxHealth() * share);
 			level.playSound(null, ruler.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.2F, 0.7F);
-			level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, ruler.getX(), ruler.getY() + 1.2, ruler.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
 			p.venom = VENOM_TICKS;
+			// (no words in chat: he doubles over and cries out, and whoever saw it screams it; the poison shows soon enough)
+			StabSights.stabbed(level, ruler, a, "assassin.jaymoskingdoms.stabbed.cry.", true);
 			defend(ruler, a);
-			witnesses(level, ruler, Component.translatable("assassin.jaymoskingdoms.strikes", ruler.getDisplayName()).withStyle(ChatFormatting.DARK_RED));
-			witnesses(level, ruler, Component.translatable("assassin.jaymoskingdoms.poisoned", ruler.getDisplayName()).withStyle(ChatFormatting.RED));
 		} else if (victim instanceof ServerPlayer player) {
 			player.hurtServer(level, level.damageSources().mobAttack(a), PLAYER_STAB);
 			player.addEffect(new MobEffectInstance(MobEffects.POISON, PLAYER_POISON_TICKS, PLAYER_POISON_LEVEL));
 			level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.2F, 0.7F);
-			player.sendSystemMessage(Component.translatable("assassin.jaymoskingdoms.player.stabbed").withStyle(ChatFormatting.DARK_RED));
+			// (no words in chat: they feel it go in, and hear him)
+			StabSights.hiss(level, a, player);
+			StabSights.stabbed(level, player, a, null, false);
 		} else if (p.contract.crier() != null) {
 			// a town crier: a stab and a poison, and he cries out (no chat: whoever's by sees it)
 			victim.hurtServer(level, level.damageSources().mobAttack(a), PLAYER_STAB);
 			victim.addEffect(new MobEffectInstance(MobEffects.POISON, PLAYER_POISON_TICKS, PLAYER_POISON_LEVEL));
 			level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.2F, 0.7F);
-			Speech.say(level, victim, Component.translatable("assassin.jaymoskingdoms.crier.stabbed." + level.getRandom().nextInt(3)), Speech.RED, WITNESS_RANGE);
+			StabSights.stabbed(level, victim, a, "assassin.jaymoskingdoms.crier.stabbed.", false);
 		}
 		p.stage = Stage.FIGHT;
 		p.stageAt = now;
@@ -853,12 +860,6 @@ final class Assassins {
 		return p != null && p.stage != Stage.STALK;
 	}
 
-	private static void witnesses(ServerLevel level, Entity at, Component message) {
-		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, at.getBoundingBox().inflate(WITNESS_RANGE))) {
-			p.sendSystemMessage(message);
-		}
-	}
-
 	// ---- the poison --------------------------------------------------------------------------------------------------------
 
 	/** Each second: a stabbed ruler's poison eats at him, unless his physician purges it. */
@@ -884,14 +885,20 @@ final class Assassins {
 			settle(level, p);
 			return;
 		}
-		if (level.getRandom().nextFloat() < PURGE_CHANCE) {
-			p.venom = 0;
-			Speech.say(level, ruler, Component.translatable("assassin.jaymoskingdoms.purged.says"), Speech.GOLD, WITNESS_RANGE);
-			settle(level, p);
-			return;
+		long now = level.getGameTime();
+		if (p.purging || level.getRandom().nextFloat() < PURGE_CHANCE) {
+			// a draught: run over by a guard or a townsman near, or the physician's own
+			p.purging = true;
+			if (!StabSights.fetching(level, ruler, p, now)) {
+				p.venom = 0;
+				StabSights.purged(level, ruler);
+				Speech.say(level, ruler, Component.translatable("assassin.jaymoskingdoms.purged.says"), Speech.GOLD, WITNESS_RANGE);
+				settle(level, p);
+				return;
+			}
 		}
 		p.venom -= 20;
-		level.sendParticles(ParticleTypes.ITEM_SLIME, ruler.getX(), ruler.getY() + 1.4, ruler.getZ(), 4, 0.3, 0.4, 0.3, 0.0);
+		StabSights.poisoned(level, ruler, p, now);
 		ruler.hurtServer(level, level.damageSources().magic(), ruler.getMaxHealth() * VENOM_SHARE);
 		if (p.venom <= 0) {
 			settle(level, p);
@@ -960,9 +967,11 @@ final class Assassins {
 		ServerLevel level = (ServerLevel)player.level();
 		Plot p = PLOTS.get(folk.getUUID());
 		if (p != null && p.stage == Stage.STALK) {
-			Speech.say(level, folk, Component.translatable("assassin.jaymoskingdoms.stranger." + level.getRandom().nextInt(3)), Speech.WHITE, 8.0);
 			if (Skills.of(player).level(Skills.Pillar.STEALTH) >= ROGUE_SENSE_LEVEL) {
-				player.sendOverlayMessage(Component.translatable("assassin.jaymoskingdoms.stranger.known").withStyle(ChatFormatting.DARK_RED));
+				// a rogue knows that walk: the blade's glint for them alone, and no small talk
+				StabSights.known(level, player, folk);
+			} else {
+				Speech.say(level, folk, Component.translatable("assassin.jaymoskingdoms.stranger." + level.getRandom().nextInt(3)), Speech.WHITE, 8.0);
 			}
 		}
 	}
@@ -987,7 +996,6 @@ final class Assassins {
 			replace(server, c.warned());
 			Reputation.change(player, f, REP_WARN);
 			Speech.say(level, folk, Component.translatable("assassin.jaymoskingdoms.warned.says"), Speech.GOLD, 16.0);
-			player.sendSystemMessage(Component.translatable("assassin.jaymoskingdoms.warned", folk.getDisplayName()).withStyle(ChatFormatting.GOLD));
 		}
 		return false;
 	}
@@ -1020,7 +1028,6 @@ final class Assassins {
 			}
 		}
 		Speech.say(level, ruler, Component.translatable("assassin.jaymoskingdoms.cured.says", Identities.shownName(player)), Speech.GOLD, WITNESS_RANGE);
-		witnesses(level, ruler, Component.translatable("assassin.jaymoskingdoms.cured", player.getDisplayName(), ruler.getDisplayName()).withStyle(ChatFormatting.GOLD));
 		settle(level, p);
 	}
 
@@ -1059,9 +1066,10 @@ final class Assassins {
 		} else if (killer != null && killer.getUUID().equals(c.player())) {
 			// (0.7.418) a life's aim: the one sent for them is dead
 			LifeAims.assassinKilled(killer);
-			killer.sendSystemMessage(Component.translatable(hirer != null ? "assassin.jaymoskingdoms.player.caught.hirer" : "assassin.jaymoskingdoms.player.caught",
-				hirer != null ? hirer.name() : "").withStyle(ChatFormatting.GOLD));
 		}
+		// (no words in chat: he spits his last as he falls, and his purse and the sealed contract lie by him)
+		Speech.say(level, a, hirer != null ? Component.translatable("assassin.jaymoskingdoms.dying.hirer", hirer.name())
+			: Component.translatable("assassin.jaymoskingdoms.dying." + level.getRandom().nextInt(3)), Speech.RED, 16.0);
 		settle(level, p);
 	}
 
@@ -1132,10 +1140,11 @@ final class Assassins {
 	private static void playerDied(ServerLevel level, ServerPlayer player) {
 		for (Plot p : PLOTS.values()) {
 			if (p.victim.equals(player.getUUID()) && p.stage == Stage.FIGHT && level.getEntity(p.assassin) instanceof PathfinderMob a) {
-				flee(level, a, p, level.getGameTime());
+				// (no words in chat: he says it over them, then the smoke)
 				Faction hirer = p.contract.hirer() >= 0 ? Factions.get(level.getServer(), p.contract.hirer()) : null;
-				player.sendSystemMessage(Component.translatable(hirer != null ? "assassin.jaymoskingdoms.player.killed.hirer" : "assassin.jaymoskingdoms.player.killed",
-					hirer != null ? hirer.name() : "").withStyle(ChatFormatting.DARK_RED));
+				Speech.say(level, a, hirer != null ? Component.translatable("assassin.jaymoskingdoms.killed.says.hirer", hirer.name())
+					: Component.translatable("assassin.jaymoskingdoms.killed.says." + level.getRandom().nextInt(3)), Speech.RED, 16.0);
+				flee(level, a, p, level.getGameTime());
 			}
 		}
 	}
