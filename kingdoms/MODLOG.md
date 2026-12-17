@@ -26518,3 +26518,12 @@ Built; not played.
 
 - NPC variants of the new drawn-Iai stance clips (`tools/gen_npc_stances.py`); NPCs keep their own Iai as before.
 - Built; not played.
+
+## 0.22.1 (2026-12-17): spirit tablets - Jung's tablet quest (#3643)
+
+- **Ancient Tablet**: old stone cut with one mana spirit's runes. Found rarely in desert temple chests and their suspicious sand (10%), the sunstep tombs (12%) and houses (5%); bought from a **wandering scholar** who now and then crosses your road by day out of town (one tablet each, 18 coin's worth); and given once to the keeper of the Devil's Hole on their first full week. Can be sold or given.
+- Only the attuned can make anything of it (to anyone else it's scratches). A sage (court wizard, elder, librarian), a hermit wizard, a road keeper, a townsperson who keeps a spirit, or the scholar reads it when you use it on them: whose runes, and the thin place, with directions if one is within reach.
+- **The night**: at that place after dark, use the read tablet and keep watch till dawn (no more than 32 blocks from where you began). Grimsby = storm shrine, Varro = magma shrine (Nether or ashlands), Ambrose = tide shrine, Thessaly = frost shrine, the Quiet One = the Devil's Palm. At dawn the tablet is spent and that spirit's sickness begins, as at death's door; heavy blood (Karma) gets the Reaper instead. Dying or leaving cracks the tablet (Cracked Tablet); sleeping only ends the watch.
+- Already keeping a spirit: using a tablet gets a line from your spirit about who cut it (the Quiet One stays silent).
+- Classes: `spirits/SpiritTablets`, `Scholars`; `SpiritSickness.begin` split out of the brush; `wild/DevilsHole` gives the keeper one tablet. Lang part `spirit_tablets.json`.
+- Built; not played.
