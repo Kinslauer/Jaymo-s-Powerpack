@@ -261,7 +261,9 @@ public final class Hails {
 		/** (Andy's Kingdom Come pick m4) a training partner: hand me a waster, and spar with wasters ({@code forms.Wasters}). Last again. */
 		TRAIN_WASTER(Topic.TRAIN),
 		/** (Andy's Kingdom Come pick m5) one who has yielded to you, kneeling: spare them, or rob them ({@link Yielding}). Last again. */
-		YIELD_SPARE(Topic.FRIENDLY), YIELD_ROB(Topic.MEAN);
+		YIELD_SPARE(Topic.FRIENDLY), YIELD_ROB(Topic.MEAN),
+		/** (Andy's Kingdom Come pick a2) a cocky recruit's side bet on your drill, and a town archer's match at the butts ({@link YardLife}). Last again. */
+		TAKE_BET(Topic.FRIENDLY), ARCHERY_MATCH(Topic.TRAIN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -547,6 +549,8 @@ public final class Hails {
 			| TrainingPartners.offered(player, who)
 			// (one beaten who has yielded to you: spare or rob them, Yielding)
 			| Yielding.offered(player, who)
+			// (the drill yard: a recruit's side bet, an archer's match at the butts, YardLife)
+			| YardLife.offered(player, who)
 			// (what you overheard of them, and a shove to answer: Overhearing)
 			| Overhearing.more(player, who)
 			// (a guard near to set on them, to search their pockets for stolen goods: GuardSearches)
@@ -1110,6 +1114,10 @@ public final class Hails {
 		}
 		if (Yielding.hailed(level, player, mob, act)) {
 			// (Andy's Kingdom Come pick m5: one who yielded to you, spared or robbed)
+			return;
+		}
+		if (YardLife.hailed(level, player, mob, act)) {
+			// (Andy's Kingdom Come pick a2: a side bet taken, an archery match begun)
 			return;
 		}
 		if (act == Act.MOMENT_HELP || act == Act.MOMENT_TAKE) {

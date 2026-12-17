@@ -13,6 +13,9 @@ import net.minecraft.util.FormattedCharSequence;
  * is ready"): you at the root, a branch to each fighter in the order you meet them (the last the bout master), the rounds
  * you've won ticked off and the next one marked; and while the next round waits on you, <b>Ready</b>, <b>Not yet</b> (the
  * screen comes back in a while) or <b>Withdraw</b>.
+ * <p>
+ * The lists (Andy's Kingdom Come pick a1): before the bracket is drawn the screen offers the disciplines and the fee
+ * ({@link #choosing}); once drawn it names the discipline and this round's best-of-three score.
  */
 final class BoutBracketScreen extends Screen {
 	static final int PANEL_W = 300, PAD = 10, ROW_H = 22, BUTTON_H = 20, GAP = 4;
@@ -34,13 +37,34 @@ final class BoutBracketScreen extends Screen {
 		return false;
 	}
 
+	/** Whether a discipline is still to be chosen (no bracket drawn yet). */
+	private boolean choosing() {
+		return this.bracket.discipline() < 0;
+	}
+
 	private Component words() {
-		return Component.translatable(this.bracket.asking() ? "gui.jaymoskingdoms.bout.ready_ask" : "gui.jaymoskingdoms.bout.champion");
+		if (choosing()) {
+			return Component.translatable("gui.jaymoskingdoms.bout.choose", this.bracket.fee());
+		}
+		Component discipline = Component.translatable("gui.jaymoskingdoms.bout.discipline." + DISCIPLINES[Math.min(this.bracket.discipline(), DISCIPLINES.length - 1)]);
+		Component head = Component.translatable("gui.jaymoskingdoms.bout.in", discipline);
+		if (!this.bracket.asking()) {
+			return head.copy().append(" ").append(Component.translatable("gui.jaymoskingdoms.bout.champion"));
+		}
+		return head.copy().append(" ").append(Component.translatable("gui.jaymoskingdoms.bout.score", this.bracket.mine(), this.bracket.theirs()))
+			.append(" ").append(Component.translatable("gui.jaymoskingdoms.bout.ready_ask"));
+	}
+
+	/** The disciplines' keys, in {@code Bouts.Discipline}'s order. */
+	static final String[] DISCIPLINES = {"longsword", "sword_and_shield", "armoured"};
+
+	private int treeHeight() {
+		return choosing() ? 0 : ROW_H + this.bracket.fighters().size() * ROW_H;
 	}
 
 	private int panelHeight() {
-		int buttons = this.bracket.asking() ? 3 : 1;
-		return 24 + ROW_H + this.bracket.fighters().size() * ROW_H + 8 + this.font.split(words(), PANEL_W - PAD * 2).size() * 10 + 8
+		int buttons = choosing() ? DISCIPLINES.length + 1 : this.bracket.asking() ? 3 : 1;
+		return 24 + treeHeight() + 8 + this.font.split(words(), PANEL_W - PAD * 2).size() * 10 + 8
 			+ buttons * (BUTTON_H + GAP) + PAD;
 	}
 
@@ -54,9 +78,18 @@ final class BoutBracketScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int y = top() + 24 + ROW_H + this.bracket.fighters().size() * ROW_H + 8 + this.font.split(words(), PANEL_W - PAD * 2).size() * 10 + 8;
+		int y = top() + 24 + treeHeight() + 8 + this.font.split(words(), PANEL_W - PAD * 2).size() * 10 + 8;
 		int x = left() + PAD, w = PANEL_W - PAD * 2;
-		if (this.bracket.asking()) {
+		if (choosing()) {
+			for (int i = 0; i < DISCIPLINES.length; i++) {
+				final int choice = i;
+				Component name = Component.translatable("gui.jaymoskingdoms.bout.discipline." + DISCIPLINES[i]);
+				Ui.tip(addRenderableWidget(FlatButton.builder(name, b -> choose(choice)).bounds(x, y, w, BUTTON_H).build()),
+					Ui.tipOf(name, Component.translatable("gui.jaymoskingdoms.bout.discipline." + DISCIPLINES[i] + ".how")));
+				y += BUTTON_H + GAP;
+			}
+			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.bout.not_now"), b -> answer(false)).bounds(x, y, w, BUTTON_H).build());
+		} else if (this.bracket.asking()) {
 			Ui.tip(addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.bout.ready"), b -> answer(true)).bounds(x, y, w, BUTTON_H).build()),
 				Ui.tipOf(Component.translatable("gui.jaymoskingdoms.bout.ready"), Component.translatable("gui.jaymoskingdoms.bout.ready_how")));
 			y += BUTTON_H + GAP;
@@ -69,7 +102,12 @@ final class BoutBracketScreen extends Screen {
 	}
 
 	private void answer(boolean ready) {
-		ClientPlayNetworking.send(new BoutNet.Ready(ready));
+		ClientPlayNetworking.send(new BoutNet.Ready(ready, -1));
+		super.onClose();
+	}
+
+	private void choose(int discipline) {
+		ClientPlayNetworking.send(new BoutNet.Ready(true, discipline));
 		super.onClose();
 	}
 
@@ -79,8 +117,17 @@ final class BoutBracketScreen extends Screen {
 		Ui.panel(graphics, x, y, PANEL_W, h, Ui.GOLD);
 		Ui.line(graphics, this.font, this.title, x + PAD, y + 8, PANEL_W - PAD * 2, Ui.GOLD);
 		Ui.rule(graphics, x + 6, x + PANEL_W - 6, y + 19);
-		// the root: you
 		int ry = y + 24;
+		if (choosing()) {
+			int ty = ry + 8;
+			for (FormattedCharSequence line : this.font.split(words(), PANEL_W - PAD * 2)) {
+				graphics.text(this.font, line, x + PAD, ty, Ui.TEXT);
+				ty += 10;
+			}
+			super.extractRenderState(graphics, mouseX, mouseY, a);
+			return;
+		}
+		// the root: you
 		int boxX = x + PAD, boxW = 110;
 		Ui.well(graphics, boxX, ry, boxW, ROW_H - 4);
 		Ui.line(graphics, this.font, this.bracket.you(), boxX + 4, ry + 5, boxW - 8, Ui.TEXT);

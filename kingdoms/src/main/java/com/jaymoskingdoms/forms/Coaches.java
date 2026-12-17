@@ -106,6 +106,8 @@ public final class Coaches {
 		Component words = dot < 0 ? Component.translatable(key)
 			: Component.translatable(key, Component.translatable("coach.jaymoskingdoms.side." + cue.substring(dot + 1)));
 		Speech.sayPlainly(level, who, player, words, Speech.GOLD);
+		// (Andy's Kingdom Come pick a2) and those watching may cheer or jeer
+		com.jaymoskingdoms.YardLife.coached(level, player, who, cue);
 		return true;
 	}
 

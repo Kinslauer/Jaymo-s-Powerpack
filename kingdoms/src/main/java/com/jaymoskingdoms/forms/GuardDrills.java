@@ -425,6 +425,8 @@ public final class GuardDrills {
 		ENDED.remove(player.getUUID());
 		RUNS.put(player.getUUID(), run);
 		player.setAttached(DRILLS, stateOf(player).under(kind, guard.getUUID(), 0));
+		// (Andy's Kingdom Come pick a2) a cocky recruit may bet you can't finish it
+		com.jaymoskingdoms.YardLife.drillStarted(level, player, guard);
 		say(level, guard, player, "drill.jaymoskingdoms." + kind.key() + (run.leadTo != null ? ".follow" : ".start"));
 		if (run.leadTo != null) {
 			run.until += LEAD_TICKS;
@@ -762,11 +764,14 @@ public final class GuardDrills {
 		player.setAttached(DRILLS, stateOf(player).finished(run.guard, today(level)));
 		say(level, guard, player, "drill.jaymoskingdoms." + run.kind.key() + ".done");
 		reward(player, guard);
+		com.jaymoskingdoms.YardLife.drillEnded(level, player, true);
 	}
 
 	/** The drill ends unfinished: no day spent, the veteran stands down, and says {@code line}. */
 	private static void abandon(ServerLevel level, ServerPlayer player, Run run, @Nullable PathfinderMob guard, String line) {
 		RUNS.remove(player.getUUID());
+		// (a side bet on it: lost, or handed back when the drill was called off or undrawn)
+		com.jaymoskingdoms.YardLife.drillEnded(level, player, line.endsWith("called_off") || line.endsWith("undrawn") || line.endsWith("spar.draw") ? null : Boolean.FALSE);
 		ended(level, player, run);
 		sweep(run);
 		player.setAttached(DRILLS, stateOf(player).idle());
