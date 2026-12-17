@@ -26596,3 +26596,15 @@ Built; not played.
 - **Nothing cuts across a talk** (c3): while someone is talking with you, and for 5 seconds after, no other line of theirs is said aloud (`Conversations.hushed` in `Speech.say`/`Speech.chat`, `Callouts`, `Strays`): strays, hunt and fight callouts, chatter, war calls, idle remarks. Real danger still breaks in (`Speech.urgent`: fire alarms, cries for help, guards' cries to arms, vampire and shapeshifter alarms). It breaks the talk off at once, and the cry over their head says why.
 - **Spokes answered on subject** (c4): "Press them" on the refused-name ring used to be answered by the stranger's Confront ("I haven't said a word to you..."). It is now answered about the name: given up under the pressure, or held on to (`withheld.press.yield`/`press.hold`). The rest of the refused-name ring, the Reply ring's answers and the open-topic answers were checked and are on subject.
 - Built; not played.
+
+## 0.22.11 (2026-12-17): assassins seen, not read: a real stabbing and the town's panic (#3652)
+
+- **No chat**: an assassin's strike, a parry, the poison, a warning, a cure, his death and a marked player's death no longer print lines in chat. Everything is shown in the world. News of a ruler who lived or died still comes by pigeon or townsman.
+- **The stab**: the one stabbed is knocked off the blade, bent over and slowed for a moment, and cries out. Townsfolk who see it, the victim or the blade within 24 blocks, scream it. The nearest one cries the town awake, which passes the word on, rings the bell and turns the guards out. Everyone else who saw it runs, except guards and the brave. A player out of sight only hears the screams and the bell.
+- **A parry**: sparks where the blades meet, and those who saw it shout for the guards.
+- **Poison shown**: a poisoned ruler breathes a thin green miasma, coughs, stumbles and is slowed, and gasps a word now and then. Someone near shouts what draws the poison (milk, honey, a golden apple) every 20 seconds or so.
+- **The draught**: when the physician's purge comes, a nearby townsman runs it over and says "Drink!" before the ruler recovers. With nobody near, the physician's draught works as before.
+- **Marked player**: the assassin says a word as the blade goes in, you're staggered, and you hear your heartbeat. If he kills you, he says who paid (or just "paid in full") over you before the smoke.
+- **Rogues**: a rogue who speaks to the stranger sees a glint of steel at his wrist that only they can see, hears the hush, and gets a quiet warning instead of small talk.
+- **His death**: he gasps his last (naming whoever sent him, if anyone did), and his purse and the sealed contract lie by him.
+- Built; not played.
