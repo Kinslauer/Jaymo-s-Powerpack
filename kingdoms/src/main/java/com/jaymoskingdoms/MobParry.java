@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>A parry: nothing taken, sparks and a ring of steel, your swing knocked out of rhythm (the attack timer starts over)
  * and you slowed {@link #STAGGER_TICKS}, and it answers at once ({@link MobCombat#hasten}). Then it can't parry again for
  * {@link #COOLDOWN_TICKS}.</li>
+ * <li>A riposte is parried by fight skill alone ({@link #RIPOSTE_PARRY}), and answered with a riposte.</li>
  * <li>No parry from behind, nor against an axe (it knocks the guard aside), a two-handed weapon's blow, or the Combat
  * Arts' area blows.</li>
  * </ul>
@@ -49,6 +50,12 @@ public final class MobParry {
 	static final double PUSH = 0.35;
 	/** A parry's sparks off its blade or metal shield, or the chips off its wooden one (Jaymo's Powers' {@code ClashFx}). */
 	static final int SPARKS = 16, CHIPS = 3;
+	/**
+	 * (Andy's riposte chains pick n1, 2026-12-17) A player's riposte is parried by fight skill ({@link FightSkill}): green
+	 * never, trained now and then, veterans and masters often, guard up or down, stunned or swinging; a parried riposte is
+	 * answered with a true riposte back (Powers' {@code RiposteChains}).
+	 */
+	static final float[] RIPOSTE_PARRY = {0.0F, 0.25F, 0.55F, 0.75F};
 	/** Only blows from this far round its front (degrees each side). */
 	static final double FRONT_DEGREES = 70.0;
 
@@ -70,13 +77,14 @@ public final class MobParry {
 			|| source.getDirectEntity() != player || source.isCreativePlayer() || amount <= 0.0F || CombatArts.striking()) {
 			return true;
 		}
-		if (!mob.isAlive() || mob.isPassenger() || Downed.isDowned(mob) || FighterPosture.reeling(mob) || MobCombat.swinging(mob) || MobShields.guardHand(mob) == null
-			|| !MobCombat.handles(mob)) {
+		boolean riposte = PowersCompat.riposting(player, mob);
+		if (!mob.isAlive() || mob.isPassenger() || Downed.isDowned(mob) || FighterPosture.reeling(mob) || !riposte && MobCombat.swinging(mob)
+			|| MobShields.guardHand(mob) == null || !MobCombat.handles(mob)) {
 			return true;
 		}
 		long now = level.getGameTime();
 		Long last = LAST.get(mob);
-		if (last != null && now - last < COOLDOWN_TICKS) {
+		if (!riposte && last != null && now - last < COOLDOWN_TICKS) {
 			return true;
 		}
 		// (class trees: a Warlord's Perfect Form can't be parried, Discipline)
@@ -89,6 +97,15 @@ public final class MobParry {
 		if (open > 0 && MobShields.guardHand(mob) != net.minecraft.world.InteractionHand.OFF_HAND) {
 			return true;
 		}
+		if (riposte) {
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp && mob.getRandom().nextFloat() < RIPOSTE_PARRY[FightSkill.of(mob)]) {
+				LAST.put(mob, now);
+				parried(level, mob, player, true);
+				PowersCompat.npcRiposte(mob, sp, true);
+				return false;
+			}
+			return true;
+		}
 		long raised = MobShields.raisedFor(mob);
 		boolean parry = raised >= 0 && raised <= GUARD_WINDOW + (open < 0 ? COVERED_WINDOW : 0)
 			|| raised < 0 && mob.getRandom().nextFloat() < chance(mob) * (open < 0 ? COVERED_GAIN : 1.0F);
@@ -96,7 +113,7 @@ public final class MobParry {
 			return true;
 		}
 		LAST.put(mob, now);
-		parried(level, mob, player);
+		parried(level, mob, player, false);
 		return false;
 	}
 
@@ -115,7 +132,8 @@ public final class MobParry {
 		return to.normalize().dot(facing) >= Math.cos(Math.toRadians(FRONT_DEGREES));
 	}
 
-	private static void parried(ServerLevel level, Mob mob, Player player) {
+	/** {@code riposte}: it parried a riposte, and answers with its own (not its usual quick swing). */
+	private static void parried(ServerLevel level, Mob mob, Player player, boolean riposte) {
 		Vec3 at = mob.getEyePosition().add(player.getEyePosition().subtract(mob.getEyePosition()).normalize().scale(0.6)).add(0.0, -0.3, 0.0);
 		net.minecraft.world.InteractionHand hand = MobShields.guardHand(mob);
 		if (hand == null || !PowersCompat.guardMet(level, mob, mob.getItemInHand(hand), player, SPARKS, 1.0F, CHIPS)) {
@@ -127,6 +145,10 @@ public final class MobParry {
 		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		player.resetAttackStrengthTicker();
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STAGGER_TICKS, 1, false, false));
+		if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+			// (Andy's riposte chains r1) no attacking or stepping for the stagger, but the guard can come up at once
+			PowersCompat.parriedSide(sp, STAGGER_TICKS);
+		}
 		Vec3 back = new Vec3(player.getX() - mob.getX(), 0.0, player.getZ() - mob.getZ());
 		if (back.lengthSqr() > 1.0E-4) {
 			back = back.normalize().scale(PUSH);
@@ -138,7 +160,9 @@ public final class MobParry {
 		// (defence disciplines) its own parry gives its blocks back
 		MobBlocks.parried(mob);
 		MobShields.drop(mob);
-		MobCombat.hasten(mob);
+		if (!riposte) {
+			MobCombat.hasten(mob);
+		}
 	}
 
 	/** (FightSkill) a person's chance grows with its step; anyone else's is {@link #CHANCE}, {@link #VETERAN_CHANCE} if experienced. */

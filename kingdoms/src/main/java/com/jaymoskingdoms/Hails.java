@@ -265,7 +265,12 @@ public final class Hails {
 		/** (Andy's Kingdom Come pick a2) a cocky recruit's side bet on your drill, and a town archer's match at the butts ({@link YardLife}). Last again. */
 		TAKE_BET(Topic.FRIENDLY), ARCHERY_MATCH(Topic.TRAIN),
 		/** (Andy's Kingdom Come pick w1) a scribe: teach me letters, sell me a fight manual ({@code forms.FightManuals}). Last again. */
-		LEARN_LETTERS(Topic.TRAIN), BUY_MANUAL(Topic.FRIENDLY);
+		LEARN_LETTERS(Topic.TRAIN), BUY_MANUAL(Topic.FRIENDLY),
+		/**
+		 * (Andy's riposte chains pick n3) a partner repeating one attack: riposte each time I parry it, or stop doing so
+		 * ({@link TrainingPartners}, Powers' {@code RiposteChains}). Last again.
+		 */
+		TRAIN_RIPOSTE(Topic.TRAIN), TRAIN_NO_RIPOSTE(Topic.TRAIN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;

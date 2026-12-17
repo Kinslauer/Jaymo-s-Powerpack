@@ -629,6 +629,11 @@ public final class Guard {
 		}
 		if (timing.parried()) {
 			LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+			if (melee && !RiposteChains.pay(player, attacker)) {
+				// (Andy's riposte chains c2) a parry deep in a chain costs feathers: with none left the guard breaks and it lands
+				guardBreak(player, player.getUseItem());
+				return false;
+			}
 			// a power's or a spell's hit parried: the block flash in its colour
 			BlockFlash.blocked(player, source);
 			com.jaymospowers.rig.RigField.noteBlow(player, amount);
@@ -704,6 +709,9 @@ public final class Guard {
 		if (!projectile && !melee || shot(direct) || attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG)) {
 			return false;
 		}
+		if (melee && !RiposteChains.pay(player, attacker)) {
+			return false;
+		}
 		autoParrying = true;
 		try {
 			parried(player, melee ? attacker : null, source.getSourcePosition(), false);
@@ -733,7 +741,7 @@ public final class Guard {
 			return false;
 		}
 		Vec3 from = source.getSourcePosition();
-		if (from == null || !GuardForms.ahead(player, from)) {
+		if (from == null || !GuardForms.ahead(player, from) || melee && !RiposteChains.pay(player, attacker)) {
 			return false;
 		}
 		GuardForms.release(player);
@@ -868,12 +876,16 @@ public final class Guard {
 		if (from == null) {
 			from = attacker != null ? attacker.getEyePosition() : player.getEyePosition().add(player.getLookAngle());
 		}
+		// (Andy's riposte chains) a parry of a riposte is the next link of the chain between the two: it rings a little higher
+		// each time, and only the first gives feathers back (the later ones were paid for, RiposteChains.pay)
+		int link = RiposteChains.link(player, attacker);
+		float rise = RiposteChains.pitch(link);
 		// sparks off the two blades (or shards off a wooden shield), thrown from where they met
 		ItemStack guard = raised(player) ? player.getUseItem() : player.getMainHandItem();
 		ClashFx.met(level, player, guard, attacker, from, perfect ? ClashFx.CLASH_SPARKS : ClashFx.PARRY_SPARKS,
 			perfect ? ClashFx.CLASH_SCALE : ClashFx.PARRY_SCALE, perfect ? 4 : 3);
 		// Steel ring: "Updated Parry Sound" (MIT), from Eelke's CC0 freesound 523521.
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), PARRY_SOUND, SoundSource.PLAYERS, perfect ? 1.0F : 0.8F, (perfect ? 1.1F : 0.95F) + (player.getRandom().nextFloat() - 0.5F) * 0.1F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), PARRY_SOUND, SoundSource.PLAYERS, perfect ? 1.0F : 0.8F, (perfect ? 1.1F : 0.95F) + rise + (player.getRandom().nextFloat() - 0.5F) * 0.1F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.35F, perfect ? 1.5F : 1.2F);
 		cue(player, attacker, perfect);
 		if (perfect) {
@@ -886,7 +898,9 @@ public final class Guard {
 		float chain = Crowds.counter(player, attacker);
 		// the jolt of it, by what the guard is made of
 		ParryImpact impact = ParryImpact.felt(player, guard, attacker, from, perfect);
-		Feathers.refund(player, perfect ? PERFECT_REFUND : PARRY_REFUND);
+		if (link <= 1) {
+			Feathers.refund(player, perfect ? PERFECT_REFUND : PARRY_REFUND);
+		}
 		if (attacker == null || !attacker.isAlive()) {
 			return;
 		}
@@ -905,16 +919,38 @@ public final class Guard {
 		if (thrust) {
 			circle(level, player, from);
 		}
-		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS
-			: Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun * (thrust ? GuardForms.THRUST_PARRY_STUN : 1.0F)));
+		int reel = shieldMatch ? SHIELD_REPEL_TICKS
+			: Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun * (thrust ? GuardForms.THRUST_PARRY_STUN : 1.0F));
+		if (attacker instanceof ServerPlayer foe) {
+			// (Andy's riposte chains r1) a parried player can't attack or step for the stun, but their guard is free at
+			// once, so your riposte can be parried back (a perfect parry no longer puts their weapon on a cooldown, which
+			// held the guard down too)
+			if (!Stances.immovable(foe)) {
+				DarktideStatus.stun(foe, reel);
+				foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, reel, 2, false, false));
+				RiposteChains.parriedSide(foe, reel);
+			}
+		} else {
+			stagger(attacker, reel);
+		}
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);
-		if (perfect && attacker instanceof Player foe && !foe.getMainHandItem().isEmpty()) {
+		if (perfect && attacker instanceof Player foe && !(foe instanceof ServerPlayer) && !foe.getMainHandItem().isEmpty()) {
+			// (a player's own: the stun above holds their attacks; only a fake player keeps the old cooldown)
 			foe.getCooldowns().addCooldown(foe.getMainHandItem(), PERFECT_DISARM_TICKS);
 		}
 		RIPOSTES.put(player.getUUID(), new Riposte(attacker.getUUID(), now + (perfect ? PERFECT_RIPOSTE_TICKS : PARRY_RIPOSTE_TICKS),
 			(perfect ? PERFECT_RIPOSTE : PARRY_RIPOSTE) * chain));
+		if (attacker instanceof Mob mob && !RiposteChains.ANSWERS.isEmpty()) {
+			// (a spar partner told to riposte when you parry it: Kingdoms' TrainingPartners)
+			for (java.util.function.BiPredicate<LivingEntity, ServerPlayer> answers : RiposteChains.ANSWERS) {
+				if (answers.test(mob, player)) {
+					RiposteChains.npcRiposte(mob, player, false);
+					break;
+				}
+			}
+		}
 	}
 
 	/** The thrust parry's small circle: sparks round where the point was turned, and the scrape of it. */
@@ -1017,6 +1053,12 @@ public final class Guard {
 		Coaching.riposted(player, victim);
 		riposteKind(level, player, victim, damage);
 		return damage * owed.factor() * (float) CombatAttrs.of(player, CombatAttrs.RIPOSTE_POWER);
+	}
+
+	/** Who {@code player} owes a riposte just now (a parry's), or null. */
+	public static @Nullable UUID owedTo(ServerPlayer player) {
+		Riposte owed = RIPOSTES.isEmpty() ? null : RIPOSTES.get(player.getUUID());
+		return owed != null && player.level().getGameTime() <= owed.until() ? owed.target() : null;
 	}
 
 	/** What the weapon in {@code player}'s hand adds to a riposte (see {@link #RIPOSTE_STAGGER}). */

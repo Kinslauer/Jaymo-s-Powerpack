@@ -212,7 +212,8 @@ public final class GuardStances {
 	/** The line {@code attacker}'s blow at {@code victim} comes on: a player's where they aim, a mob's as it chose. */
 	public static int against(LivingEntity victim, LivingEntity attacker) {
 		if (attacker instanceof Player player) {
-			return playerLine(player, victim);
+			Integer fixed = AIMED.isEmpty() ? null : aimed(player);
+			return fixed != null ? fixed : playerLine(player, victim);
 		}
 		Integer aimed = aimed(attacker);
 		return aimed != null ? aimed : MID;
@@ -294,7 +295,9 @@ public final class GuardStances {
 			return lineAt(victim, direct.getBoundingBox().getCenter().y);
 		}
 		if (by instanceof Player player && direct == by) {
-			return playerLine(player, victim);
+			// (a riposte keeps the line it started on: RiposteChains)
+			Integer fixed = AIMED.isEmpty() ? null : aimed(player);
+			return fixed != null ? fixed : playerLine(player, victim);
 		}
 		if (by instanceof Mob mob) {
 			Integer aimed = aimed(mob);

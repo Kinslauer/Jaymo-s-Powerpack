@@ -857,7 +857,9 @@ public final class Fighting {
 			return;
 		}
 		long at = clashNow(player);
-		if (at - state.actionStart >= state.impact - Tempo.FEINT_LATE || !com.jaymospowers.stamina.Feathers.spend(player, Tempo.FEINT_COST)) {
+		// (Andy's riposte chains r3) a riposte, once started, can't be feinted
+		if (riposting(player, state, at) || RiposteChains.riposting(player)
+			|| at - state.actionStart >= state.impact - Tempo.FEINT_LATE || !com.jaymospowers.stamina.Feathers.spend(player, Tempo.FEINT_COST)) {
 			return;
 		}
 		giveWay(player);
@@ -910,6 +912,15 @@ public final class Fighting {
 		}
 		if (state.ready < at + ticks) {
 			state.ready = at + ticks;
+		}
+	}
+
+	/** {@code player}'s daze is over at once (they parried the riposte that followed being parried: {@code RiposteChains}). */
+	public static void undaze(ServerPlayer player) {
+		State state = peek(player);
+		long at = clashNow(player);
+		if (state != null && !state.swinging && state.ready > at) {
+			state.ready = at;
 		}
 	}
 
@@ -1228,9 +1239,12 @@ public final class Fighting {
 		riposting = true;
 		int impact = state.impact;
 		if (impact <= Tempo.RIPOSTE_WINDUP) {
+			RiposteChains.playerStarted(player, impact);
 			return rate;
 		}
 		state.impact = Tempo.RIPOSTE_WINDUP;
+		// (Andy's riposte chains r2/r3) a true blow: it glints like any, and its line is fixed as it starts
+		RiposteChains.playerStarted(player, Tempo.RIPOSTE_WINDUP);
 		return rate * impact / Tempo.RIPOSTE_WINDUP;
 	}
 

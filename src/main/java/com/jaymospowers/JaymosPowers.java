@@ -152,6 +152,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.wounds.WoundFeathers.init();
 		com.jaymospowers.combat.ParryCue.init();
 		com.jaymospowers.combat.AgainstTheOdds.init();
+		com.jaymospowers.combat.RiposteChains.init();
 		// (Hellish Quart picks) the beat, the hand check, the leg slip, the leap-back thrust and afterblows
 		com.jaymospowers.combat.Footwork.init();
 		com.jaymospowers.combat.Beat.init();

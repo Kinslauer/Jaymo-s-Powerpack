@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * moves, tells, wind-ups and reds, as in any fight, at a real fight's pace with no rest between blows: Andy, 2026-12-17),
  * light at first; "Harder" and "Go easier" change how hard (how much a blow takes).</li>
  * <li><b>Repeat an attack</b> ({@link Hails.Act#TRAIN_REPEAT}): the same blow on the same line, never red and never a
- * feint (Powers' {@code GuardStances.hold}), at a real fight's pace and lightly, for you to practise stopping it.</li>
+ * feint (Powers' {@code GuardStances.hold}), at a real fight's pace and lightly, for you to practise stopping it. Asked to
+ * ({@link Hails.Act#TRAIN_RIPOSTE}), they riposte each time you parry it, for you to practise parrying that back.</li>
  * <li><b>Just block</b> ({@link Hails.Act#TRAIN_BLOCK}): they stand with their guard up and throw nothing; your blows land
  * soft on their guard, for practising strings.</li>
  * </ul>
@@ -72,6 +73,8 @@ public final class TrainingPartners {
 	static final int WATCH = 100;
 	/** After a session, blows between the two of you land on nothing for this long (ticks). */
 	static final int GRACE = 60;
+	/** (Andy's riposte chains pick n3) After a riposte asked for, their next repeated blow waits at least this long (ticks). */
+	static final int RIPOSTE_REST = 30;
 	/** How many lines each thing they say has. */
 	static final int LINES = 3;
 
@@ -95,6 +98,8 @@ public final class TrainingPartners {
 		boolean redCounted;
 		/** A steered blow has landed since the last finisher: the next finisher closes a steered string. */
 		boolean steered;
+		/** (Andy's riposte chains pick n3) repeating one attack, they riposte each time you parry it. */
+		boolean ripostes;
 		/** (Andy's Kingdom Come pick m4) fighting with wasters: what the partner held before they took theirs up (null: not). */
 		net.minecraft.world.item.@Nullable ItemStack kept;
 
@@ -129,6 +134,16 @@ public final class TrainingPartners {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SESSIONS.clear();
 			ENDED.clear();
+		});
+		// (Andy's riposte chains pick n3) a partner repeating one attack, asked to, ripostes each time you parry it
+		PowersCompat.riposteAnswers((mob, player) -> {
+			Session s = mob instanceof Mob m ? sessionOf(m) : null;
+			if (s == null || s.mode != Mode.REPEAT || !s.ripostes || SESSIONS.get(player.getUUID()) != s) {
+				return false;
+			}
+			// (their next repeated blow waits for the riposte, and a moment to answer it)
+			s.nextBlow = Math.max(s.nextBlow, mob.level().getGameTime() + RIPOSTE_REST);
+			return true;
 		});
 		// (the ladder) what you did, counted toward its step
 		PowersCompat.onLesson((player, e) -> lessonEvent(player, e.getKey(), e.getValue()));
@@ -392,6 +407,9 @@ public final class TrainingPartners {
 			}
 			acts |= mine.mode != Mode.LADDER && LessonLadder.teaches(mob) ? Hails.Act.TRAIN_LADDER.hiBit() : 0L;
 			acts |= mine.kept == null && partner(mob) ? Hails.Act.TRAIN_WASTER.hiBit() : 0L;
+			if (mine.mode == Mode.REPEAT && partner(mob)) {
+				acts |= mine.ripostes ? Hails.Act.TRAIN_NO_RIPOSTE.hiBit() : Hails.Act.TRAIN_RIPOSTE.hiBit();
+			}
 			if (mine.mode == Mode.SPAR) {
 				acts |= mine.intensity < HARD ? Hails.Act.TRAIN_HARDER.hiBit() : 0L;
 				acts |= mine.intensity > LIGHT ? Hails.Act.TRAIN_LIGHTER.hiBit() : 0L;
@@ -438,7 +456,8 @@ public final class TrainingPartners {
 			}
 		}
 		if (s == null) {
-			if (act == Hails.Act.TRAIN_STOP || act == Hails.Act.TRAIN_HARDER || act == Hails.Act.TRAIN_LIGHTER) {
+			if (act == Hails.Act.TRAIN_STOP || act == Hails.Act.TRAIN_HARDER || act == Hails.Act.TRAIN_LIGHTER
+				|| act == Hails.Act.TRAIN_RIPOSTE || act == Hails.Act.TRAIN_NO_RIPOSTE) {
 				return true;
 			}
 			if (mob.distanceTo(player) > TALK_RANGE || !(act == Hails.Act.TRAIN_LADDER || partner(mob)) || Hails.foe(mob, player)) {
@@ -473,6 +492,12 @@ public final class TrainingPartners {
 				}
 			}
 			case TRAIN_STOP -> end(level, player, s, "stop");
+			case TRAIN_RIPOSTE, TRAIN_NO_RIPOSTE -> {
+				if (s.mode == Mode.REPEAT) {
+					s.ripostes = act == Hails.Act.TRAIN_RIPOSTE;
+					say(level, mob, player, s.ripostes ? "riposte_on" : "riposte_off");
+				}
+			}
 			default -> {
 			}
 		}
@@ -489,6 +514,7 @@ public final class TrainingPartners {
 			PowersCompat.fieryGuarding(mob, false);
 		}
 		s.mode = mode;
+		s.ripostes = false;
 		s.nextBlow = Math.max(s.nextBlow, level.getGameTime() + FIRST_BLOW / 2);
 		switch (mode) {
 			case SPAR -> {

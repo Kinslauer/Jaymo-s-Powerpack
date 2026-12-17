@@ -9458,6 +9458,86 @@ public final class PowersCompat {
 		listen("com.jaymospowers.combat.Coaching", "EVENTS", listener);
 	}
 
+	// ---- (Andy's riposte chains) Powers' RiposteChains ----
+
+	private static java.lang.invoke.@Nullable MethodHandle ripostingAt, npcRiposte, parriedSide;
+	private static boolean lookedForRipostes;
+
+	private static void lookForRipostes() {
+		if (lookedForRipostes) {
+			return;
+		}
+		lookedForRipostes = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			Class<?> chains = Class.forName("com.jaymospowers.combat.RiposteChains");
+			ripostingAt = lookup.findStatic(chains, "riposting", java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, LivingEntity.class));
+			npcRiposte = lookup.findStatic(chains, "npcRiposte", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.world.entity.Mob.class, net.minecraft.server.level.ServerPlayer.class, boolean.class));
+			parriedSide = lookup.findStatic(chains, "parriedSide", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' riposte chains (older Powers?)", e);
+		}
+	}
+
+	/** Whether {@code attacker}'s blow landing on {@code target} now is a riposte (Powers' {@code RiposteChains}); false without Powers. */
+	public static boolean riposting(LivingEntity attacker, LivingEntity target) {
+		lookForRipostes();
+		if (ripostingAt != null) {
+			try {
+				return (boolean)ripostingAt.invoke(attacker, target);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' riposte check failed: {}", e.toString());
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * {@code mob} throws a true riposte at {@code player} (Powers' {@code RiposteChains.npcRiposte}): 0.4 s, told like any
+	 * blow, parryable. {@code parriedRiposte}: it answers a riposte of theirs it parried (the chain's next link).
+	 */
+	public static void npcRiposte(net.minecraft.world.entity.Mob mob, net.minecraft.server.level.ServerPlayer player, boolean parriedRiposte) {
+		lookForRipostes();
+		if (npcRiposte != null) {
+			try {
+				npcRiposte.invoke(mob, player, parriedRiposte);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' NPC riposte failed: {}", e.toString());
+			}
+		}
+	}
+
+	/** {@code player} was parried: no attacking or stepping for {@code ticks}, the guard free at once (Powers' {@code RiposteChains}). */
+	public static void parriedSide(net.minecraft.server.level.ServerPlayer player, int ticks) {
+		lookForRipostes();
+		if (parriedSide != null) {
+			try {
+				parriedSide.invoke(player, ticks);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' parried side failed: {}", e.toString());
+			}
+		}
+	}
+
+	/** Who answers a player's parry with a riposte of its own (Powers' {@code RiposteChains.ANSWERS}). */
+	@SuppressWarnings("unchecked")
+	public static void riposteAnswers(java.util.function.BiPredicate<LivingEntity, net.minecraft.server.level.ServerPlayer> answers) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			((java.util.List<java.util.function.BiPredicate<LivingEntity, net.minecraft.server.level.ServerPlayer>>)Class
+				.forName("com.jaymospowers.combat.RiposteChains").getField("ANSWERS").get(null)).add(answers);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' riposte answers (older Powers?)", e);
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle heldKind, teachMasterStrike;
 	private static boolean lookedForMasterStrike;
 

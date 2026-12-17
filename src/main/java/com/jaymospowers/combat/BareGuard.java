@@ -145,6 +145,14 @@ public final class BareGuard {
 	 * feathers. True if it was stopped; false if it broke the guard and lands.
 	 */
 	public static boolean meet(ServerPlayer player, LivingEntity attacker, float damage, boolean parry, @org.jspecify.annotations.Nullable Vec3 from) {
+		if (parry && !RiposteChains.pay(player, attacker)) {
+			// (Andy's riposte chains c2) a parry deep in a chain costs feathers: with none left the fists are beaten down
+			DOWN_UNTIL.put(player.getUUID(), player.level().getGameTime() + Guard.BREAK_STAGGER);
+			RAISED.remove(player.getUUID());
+			Guard.breakBare(player);
+			IncomingBlows.met(player, attacker, IncomingBlows.PAST);
+			return false;
+		}
 		if (parry) {
 			Guard.parried(player, attacker, from, false);
 			Tempo.riposteReady(player, Guard.PARRY_RIPOSTE_TICKS);

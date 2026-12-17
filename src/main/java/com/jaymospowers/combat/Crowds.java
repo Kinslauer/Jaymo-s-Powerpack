@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * only shooters.</li>
  * <li><b>Counter one, turn to the next.</b> A parry while another foe's blow is coming ({@link IncomingBlows#aimed}) turns you
  * to face him, eased over {@link #TURN_TICKS_EASED} ticks rather than snapped ({@link Turn}, docs/Crowd-Fights-Plan.md step 7), and parries strung together within {@link #CHAIN_TICKS} of each other make each riposte land harder
- * ({@link #CHAIN_BONUS} more a link, at most {@link #CHAIN_MAX} links).</li>
+ * ({@link #CHAIN_BONUS} more a link, at most {@link #CHAIN_MAX} links). A link is a parry of a foe not yet parried in the
+ * chain: parrying the same one again (a riposte chain) adds none.</li>
  * </ul>
  */
 public final class Crowds {
@@ -92,7 +93,7 @@ public final class Crowds {
 
 	private static final Map<UUID, List<Blow>> INCOMING = new HashMap<>();
 	/** Each player's parry chain: its length and the last parry's time. */
-	private record Chain(int links, long at) {
+	private record Chain(int links, long at, java.util.Set<UUID> attackers) {
 	}
 
 	private static final Map<UUID, Chain> CHAINS = new HashMap<>();
@@ -260,8 +261,12 @@ public final class Crowds {
 	static float counter(ServerPlayer player, @Nullable LivingEntity attacker) {
 		long now = player.level().getGameTime();
 		Chain was = CHAINS.get(player.getUUID());
-		int links = was != null && now - was.at() <= CHAIN_TICKS ? Math.min(CHAIN_MAX, was.links() + 1) : 0;
-		CHAINS.put(player.getUUID(), new Chain(links, now));
+		// (Andy's riposte chains pick c3, 2026-12-17) the bonus grows only for parrying several different attackers: a
+		// one-on-one chain of parries and ripostes stays at the parry's own share (RiposteChains)
+		java.util.Set<UUID> attackers = was != null && now - was.at() <= CHAIN_TICKS ? new java.util.HashSet<>(was.attackers()) : new java.util.HashSet<>();
+		boolean fresh = attacker == null || attackers.add(attacker.getUUID());
+		int links = was != null && now - was.at() <= CHAIN_TICKS ? Math.min(CHAIN_MAX, was.links() + (fresh ? 1 : 0)) : 0;
+		CHAINS.put(player.getUUID(), new Chain(links, now, attackers));
 		LivingEntity next = null;
 		long soonest = Long.MAX_VALUE;
 		for (Blow b : INCOMING.getOrDefault(player.getUUID(), List.of())) {

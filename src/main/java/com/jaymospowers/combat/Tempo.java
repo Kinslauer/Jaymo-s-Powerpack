@@ -42,7 +42,8 @@ import org.jspecify.annotations.Nullable;
  * dodge it. A blow landing on them mid wind-up spoils that swing (a mob's too, {@code Fighting#struck}); in
  * its release it's a trade, both land.</li>
  * <li><b>The riposte.</b> A parry ({@link Guard#PARRIED}, or bare hands' parry) makes the parrier's next blow a
- * riposte ({@link #riposteReady}): it winds up in {@link #RIPOSTE_WINDUP} ticks and nothing spoils it. A plain block is
+ * riposte ({@link #riposteReady}): it winds up in {@link #RIPOSTE_WINDUP} ticks and nothing spoils it, but it can be
+ * parried back, and that parry readies the parrier's own riposte ({@link RiposteChains}). A plain block is
  * neutral.</li>
  * </ul>
  * Mobs answer inside the string: one struck while its poise holds ({@link ClashPoise}) and not already winding up swings
@@ -60,8 +61,12 @@ public final class Tempo {
 	public static final int GUARD_BACK = 3;
 	/** A light blow landing on a player: no attack for this long, no guard or dodge for this long (ticks). */
 	public static final int FLINCH_ATTACK = 8, FLINCH_GUARD = 3;
-	/** A riposte's wind-up (ticks), and the parry's own windows for it are {@link Guard}'s riposte windows. */
-	public static final int RIPOSTE_WINDUP = 3;
+	/**
+	 * A riposte's wind-up (ticks), and the parry's own windows for it are {@link Guard}'s riposte windows. Andy's riposte
+	 * chains pick r2 (2026-12-17): 0.4 s, with its tell like any blow, still quicker than a plain swing, and readable, so it
+	 * can be parried back ({@link RiposteChains}).
+	 */
+	public static final int RIPOSTE_WINDUP = 8;
 	/** The blow that breaks a mob's poise flinches it this long (ticks). */
 	public static final int MOB_FLINCH = 8;
 	/** A mob punishing a miss winds up this long (ticks), from up to this far past its reach (blocks). */
