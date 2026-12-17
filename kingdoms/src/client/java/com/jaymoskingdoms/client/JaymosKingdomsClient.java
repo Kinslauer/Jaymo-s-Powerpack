@@ -472,6 +472,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HeritageLooks.register();
 		IllagerPlayerBody.register();
 		ManaClient.register();
+		PupfishGlow.register();
 		// 0.7.415: the moon-cursed's red screen under a blood moon
 		MoonCurseClient.register();
 		com.jaymoskingdoms.client.spirits.SpiritKey.register();

@@ -104,6 +104,12 @@ public final class Rumours {
 			Speech.tell(level, teller, player, deep, Speech.GOLD);
 			return hold[0];
 		}
+		// (Andy's pick d1) desert folk talk of the Devil's Palm when asked about the land
+		Component palm = com.jaymoskingdoms.wild.DevilsPalm.hint(level, teller, hold);
+		if (palm != null) {
+			Speech.tell(level, teller, player, palm, Speech.GOLD);
+			return hold[0];
+		}
 		// (village mods 6) now and then, the nearest cairn and what folk leave under it
 		Component cairn = Cairns.hint(level, teller, hold);
 		if (cairn != null) {
