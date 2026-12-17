@@ -26395,3 +26395,7 @@ Built; not played.
 Each time you beat a school master in an honour duel, they show you a named combo you don't know yet. Climbing a master's whole lesson ladder teaches one too. Two new loading hints cover the Pendulum and the master strike.
 
 Built; not played.
+
+## 0.21.83 (2026-12-17): ground stab - soldiers and knights dig in too (#3619)
+
+- **Soldiers brace**: a realm's soldier with a blade in hand now and then (about one push in five) digs it into the ground when knocked back, skidding a short way and leaving a scraped line, like a player's ground stab. Knights and better do it more often (about a third of pushes). Needs Powers (or Kitchen) for the ground stab itself.
