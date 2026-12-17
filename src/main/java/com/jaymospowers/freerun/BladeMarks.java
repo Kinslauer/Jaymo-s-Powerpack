@@ -48,11 +48,17 @@ public final class BladeMarks {
 	private static final List<Crack> CRACKS = new ArrayList<>();
 	/** The crack ids: below every entity id, so no breaker's own cracks are touched. */
 	private static int nextId;
+	private static boolean started;
 
 	private BladeMarks() {
 	}
 
-	static void init() {
+	/** Start the fading (once, whichever move asks first: the wall stab or the ground stab). */
+	public static void init() {
+		if (started) {
+			return;
+		}
+		started = true;
 		ServerTickEvents.END_SERVER_TICK.register(BladeMarks::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CRACKS.clear());
 	}

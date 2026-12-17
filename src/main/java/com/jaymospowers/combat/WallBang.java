@@ -64,6 +64,10 @@ public final class WallBang {
 
 	/** {@code target} was just knocked back by {@code by} (null: by nothing living): a wall it slams into soon bangs it. */
 	public static void knocked(LivingEntity target, @Nullable Entity by) {
+		// a blade dug into the ground cuts the push short: no flight, no bang (GroundStab)
+		if (GroundStab.knocked(target, by)) {
+			return;
+		}
 		if (target.level() instanceof ServerLevel level && target.isAlive() && !(by == target)) {
 			Flight was = FLYING.get(target);
 			FLYING.put(target, new Flight(by, level.getGameTime(), was != null ? was.last : target.position()));
