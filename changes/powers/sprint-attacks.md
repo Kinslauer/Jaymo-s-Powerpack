@@ -1,0 +1,10 @@
+# sprint attacks - a running blow of its own per weapon, fist line and power
+- **Click while sprinting** in combat mode, on the ground, with any weapon or bare hands: the string opens with a sprint attack (blow 1). Later clicks go on by key or in order, and the finisher is still the 4th hit. A click just after a forward dash is still the dash attack.
+- **Its own clip** for what's in hand (`player_animations/sprint_*.json`, written by `tools/sprint_clips.py`, chosen the way the launcher's is):
+  - Weapon kinds: dagger sliding stab, claw leaping rake (one-handed rake with one claw), sword leaping cut, rapier fleche, greatsword running rising cut, axe leaping chop, mace jumping smash, hammer running two-handed overhead slam, staff vault, polearm running thrust then a hook back across, polehammer running spike thrust, spear charging thrust braced low.
+  - A katana gets the running side cut. A ninjato makes two quick slashes; the second lands 4 ticks later for half.
+  - Bare fists go by guard line: high = superman punch, middle = flying knee, low = shoulder charge.
+  - Each of the 12 powers bare-handed has its own clip, and its element bursts on the foe as the launcher's does. Sword Technique and the bayonet have their own clips too. The Great Ape has none.
+- **Feel**: normal wind-up, lands a quarter harder (x1.25), staggers what it hits, costs one feather of Wind (2 half-feathers). Your run carries you through it for 6 ticks, stopping short of the foe ahead. Then the sprint stops, and the sprint key won't restart it until it (or forward) is let go and pressed again.
+- `combat/SprintAttacks` (new), `Fighting` (Swing.sprint, ownSwing plays it, x1.25 in damage, landed hook, `dashedForward`), `StringEngine.start` (a sprint click restarts the string at blow 1, no steer or steer step), `FightingClient` (sprint stops at the carry's end, held off till pressed afresh), `FightInputMixin`. NPC hooks `npcClip`/`npcLanded`/`npcRunning` for Kingdoms.
+- Built; not played. The clips are new keyframes and nobody has looked at them in game yet.
