@@ -167,6 +167,8 @@ public final class FightStances {
 			mob.getNavigation().stop();
 			mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
 			MobShields.drop(mob);
+			// (Andy's pick a5, 2026-12-17) getting its breath its guard is down: every line open, a step at a time
+			PowersCompat.openAll(mob, STEP + 2);
 		} else if (edging) {
 			// (the careful: round the edge of its reach in stance, then in)
 			Vec3 to = Duellists.flat(foe.position().subtract(mob.position()));

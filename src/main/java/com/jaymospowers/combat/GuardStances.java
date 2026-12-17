@@ -212,11 +212,32 @@ public final class GuardStances {
 	/** The line {@code attacker}'s blow at {@code victim} comes on: a player's where they aim, a mob's as it chose. */
 	public static int against(LivingEntity victim, LivingEntity attacker) {
 		if (attacker instanceof Player player) {
-			return lineOfPart(Dismember.aimedPart(player, victim));
+			return playerLine(player, victim);
 		}
 		Integer aimed = aimed(attacker);
 		return aimed != null ? aimed : MID;
 	}
+
+	/**
+	 * The line {@code player}'s blow at {@code victim} comes on: the part they aim at (a picked lock-on region, else their
+	 * crosshair). Locked on to {@code victim} with no region picked, the key the blow was steered by leans it instead (Andy's
+	 * pick a6, 2026-12-17): W, A and D the middle, S the thrust's own line, low when it's pointed down, else high.
+	 */
+	public static int playerLine(Player player, LivingEntity victim) {
+		if (com.jaymospowers.core.LockOn.target(player) == victim && com.jaymospowers.core.LockOnRegions.aimedLimb(player, victim) == null) {
+			int steer = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			if (steer == com.jaymospowers.combat.strings.Steer.S) {
+				return player.getXRot() > THRUST_LOW_PITCH ? LOW : HIGH;
+			}
+			if (com.jaymospowers.combat.strings.Steer.key(steer)) {
+				return MID;
+			}
+		}
+		return lineOfPart(Dismember.aimedPart(player, victim));
+	}
+
+	/** An S thrust pointed down further than this (degrees) goes in low. */
+	static final float THRUST_LOW_PITCH = 15.0F;
 
 	/**
 	 * Whether a blow on {@code line} comes at {@code victim}'s open line: for a person holding a line, any line their guard
@@ -245,7 +266,7 @@ public final class GuardStances {
 	 */
 	public static int openness(LivingEntity victim, LivingEntity attacker) {
 		int line = against(victim, attacker);
-		return openTo(victim, line) ? 1 : coveredFrom(victim, line) ? -1 : 0;
+		return OpenLines.opening(victim, attacker, line) != OpenLines.Opening.NONE ? 1 : coveredFrom(victim, line) ? -1 : 0;
 	}
 
 	/** The line a body part is on: the head high, the legs low, the trunk and arms the middle. */
@@ -273,7 +294,7 @@ public final class GuardStances {
 			return lineAt(victim, direct.getBoundingBox().getCenter().y);
 		}
 		if (by instanceof Player player && direct == by) {
-			return lineOfPart(Dismember.aimedPart(player, victim));
+			return playerLine(player, victim);
 		}
 		if (by instanceof Mob mob) {
 			Integer aimed = aimed(mob);
@@ -398,10 +419,13 @@ public final class GuardStances {
 			&& source.getEntity() == attacker && !ShieldCraft.isShield(victim.getUseItem())) {
 			// (Andy's picks g4/g5, 2026-12-17) a person's raised blade on its line: a blow there is stopped whole, one on any
 			// other line gets past it; a shield still stops every line
-			return line(victim, source) == stance(victim) ? Math.max(blocked, damage * COVERED_SHARE) : 0.0F;
+			int line = line(victim, source);
+			return OpenLines.opening(victim, attacker, line) != OpenLines.Opening.NONE ? 0.0F : line == stance(victim)
+				? Math.max(blocked, damage * COVERED_SHARE) : 0.0F;
 		}
 		if (blocked > 0.0F && damage > 0.0F && onLine(victim) && source.getEntity() instanceof Player striker && striker != victim
-			&& source.getDirectEntity() == striker && !ShieldCraft.isShield(victim.getUseItem()) && open(victim, source)) {
+			&& source.getDirectEntity() == striker && !ShieldCraft.isShield(victim.getUseItem())
+			&& OpenLines.opening(victim, striker, line(victim, source)) != OpenLines.Opening.NONE) {
 			// (Andy's pick g7) a player's blow on another player's open line gets past the held guard (its startup frames
 			// still parry it, parryShift)
 			return 0.0F;

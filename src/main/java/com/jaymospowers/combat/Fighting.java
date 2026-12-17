@@ -866,6 +866,8 @@ public final class Fighting {
 		Tempo.freeGuard(player);
 		// (Hellish Quart picks) a side-stepping first blow feinted: the next is the feint step's real cut (combat.StepBlows)
 		StepBlows.feinted(player);
+		// (a trained foe bites on the line it showed: combat.OpenLines)
+		OpenLines.feinted(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
 			SoundSource.PLAYERS, 0.5F, 1.3F);
 	}
