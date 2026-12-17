@@ -79,6 +79,12 @@ public class CookingScreen extends Screen {
 	private final Random random = new Random();
 
 	private Phase phase = Phase.SELECT;
+	/**
+	 * The step last drawn: a new step (the dish picked, the fire, the result) slides in under the header (Andy, 2026-12-16:
+	 * "any screen that progresses should animate"). The wait for the server between steps doesn't.
+	 */
+	private Phase drawn = Phase.SELECT;
+	private final com.jaymoskitchen.pw.client.ui.ScreenMotion.Slide slide = new com.jaymoskitchen.pw.client.ui.ScreenMotion.Slide();
 	/** Index of the first dish row shown in the pick list. */
 	private int listScroll;
 	private Dish dish;
@@ -663,6 +669,13 @@ public class CookingScreen extends Screen {
 		boolean dark = phase == Phase.SELECT || phase == Phase.PLAYING || phase == Phase.COOKING || phase == Phase.RESULT;
 		KitchenUi.panel(graphics, x, y, PANEL_W, PANEL_H, flashTicks > 0 ? COLOR_BAD : KitchenUi.ACCENT, dark ? KitchenUi.PANEL : COLOR_PANEL);
 		drawHeader(graphics, x, y);
+		if (phase != this.drawn) {
+			if (phase != Phase.WAITING) {
+				this.slide.go(1);
+			}
+			this.drawn = phase;
+		}
+		this.slide.begin(graphics, x + 1, y + KitchenUi.HEADER - 2, x + PANEL_W - 1, y + PANEL_H - 1);
 
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 
@@ -677,6 +690,7 @@ public class CookingScreen extends Screen {
 			case PLAYING -> drawPlaying(graphics, x, y, a);
 			case RESULT -> drawResult(graphics, x, y);
 		}
+		this.slide.end(graphics);
 	}
 
 	/**

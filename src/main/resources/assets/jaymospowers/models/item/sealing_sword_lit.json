@@ -1,0 +1,6 @@
+{
+  "parent": "jaymospowers:item/sealing_sword",
+  "textures": {
+    "layer0": "jaymospowers:item/soulslike/master_sword_prime"
+  }
+}

@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * <li>Tuning key: jams the machine, gun, cannon or airship you look at ({@link TuningKey}), every {@link #KEY_WAIT}
  * ticks.</li>
  * <li>Spring blades in the off hand's arm: a backhand cut at whoever is in front within {@link #CUT_REACH}. (In the main
- * hand's arm they are Combo Clash's string instead, {@link SpringBlades}.)</li>
+ * hand's arm they are the string instead, {@link SpringBlades}.)</li>
  * </ul>
  */
 public final class ArmTools {
@@ -67,7 +67,7 @@ public final class ArmTools {
 
 	/**
 	 * The implant that takes that hand's click just now, or null: in combat mode, the hand empty, and one there that has a
-	 * click of its own (the main arm's blades are Combo Clash's string, so they aren't). Both sides.
+	 * click of its own (the main arm's blades are the string, so they aren't). Both sides.
 	 */
 	public static @Nullable ImplantKind takes(Player player, boolean off) {
 		if (!player.isAlive() || player.isSpectator() || !CombatStance.on(player)

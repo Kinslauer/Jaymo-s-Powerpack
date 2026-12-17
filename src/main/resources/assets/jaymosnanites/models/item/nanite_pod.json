@@ -1,0 +1,228 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "jaymosnanites:block/nanite_chamber_side",
+    "side": "jaymosnanites:block/nanite_chamber_side",
+    "top": "jaymosnanites:block/nanite_chamber_top",
+    "swarm": "jaymosnanites:block/nanite_chamber_swarm"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        3
+      ],
+      "to": [
+        11,
+        11,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            4,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        13
+      ],
+      "to": [
+        10,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        4.9,
+        4.9,
+        7.5
+      ],
+      "to": [
+        11.1,
+        11.1,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#swarm"
+        },
+        "south": {
+          "texture": "#swarm"
+        },
+        "east": {
+          "texture": "#swarm"
+        },
+        "west": {
+          "texture": "#swarm"
+        },
+        "up": {
+          "texture": "#swarm"
+        },
+        "down": {
+          "texture": "#swarm"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        1
+      ],
+      "to": [
+        10,
+        10,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        6.5,
+        0
+      ],
+      "to": [
+        9.5,
+        9.5,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#swarm"
+        },
+        "south": {
+          "texture": "#swarm"
+        },
+        "east": {
+          "texture": "#swarm"
+        },
+        "west": {
+          "texture": "#swarm"
+        },
+        "up": {
+          "texture": "#swarm"
+        },
+        "down": {
+          "texture": "#swarm"
+        }
+      }
+    }
+  ],
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

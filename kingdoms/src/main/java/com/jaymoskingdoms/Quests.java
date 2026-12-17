@@ -263,6 +263,8 @@ public final class Quests {
 			case Quest.FETCH -> find(player, q.id()) >= 0;
 			case Quest.BREAK_IN, Quest.STUD -> Stables.questHorse(player, q) != null;
 			case Quest.LEAD -> led(player, q.objective().target()).size() >= q.objective().count();
+			// (a hit: dead, and the proof on you or the word out: Hits)
+			case Quest.GRUDGE -> Hits.is(q) ? Hits.ready(player, q) : !Tales.ofTale(q) && q.counted();
 			// (a tale's step is never brought back: the tale moves on by itself)
 			default -> !Tales.ofTale(q) && q.counted();
 		};
@@ -391,6 +393,18 @@ public final class Quests {
 		return false;
 	}
 
+	/** {@code giver}'s offer just now is one with {@code template} (or, for a grudge, one of its stories: {@code grudge.beat}). */
+	static boolean offers(LivingEntity giver, String template) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() && offer.quest().filter(q -> q.template().equals(template) || q.template().startsWith(template + ".")).isPresent();
+	}
+
+	/** {@code giver}'s quest on offer just now, if any. */
+	static @Nullable Quest offer(LivingEntity giver) {
+		Offer offer = giver.getAttached(OFFER);
+		return offer != null && offer.has() ? offer.quest().orElse(null) : null;
+	}
+
 	/** (0.7.21) {@code giver} has a quest on offer just now. */
 	static boolean offering(LivingEntity giver) {
 		Offer offer = giver.getAttached(OFFER);
@@ -494,6 +508,9 @@ public final class Quests {
 		Component note = views.isEmpty() ? Component.translatable(giver instanceof Folk ? "quest.jaymoskingdoms.nothing.king" : "quest.jaymoskingdoms.nothing")
 			: Component.empty();
 		// (they stand and hear the player out, rather than walking off mid-talk)
+		if (!views.isEmpty()) {
+			Trespass.receive(player, giver);
+		}
 		HELD.put(giver, new Hold(player, level.getServer().getTickCount() + HOLD_TICKS));
 		send(player, new QuestNet.Open(giver.getId(), name, views, note));
 	}
@@ -509,6 +526,11 @@ public final class Quests {
 	/** Whether {@code giver} is standing still for a player reading their screen. */
 	static boolean listening(LivingEntity giver) {
 		return HELD.containsKey(giver);
+	}
+
+	static boolean listeningTo(LivingEntity giver, ServerPlayer player) {
+		Hold hold = HELD.get(giver);
+		return hold != null && hold.player() == player;
 	}
 
 	private static void send(ServerPlayer player, QuestNet.Open open) {
@@ -630,6 +652,10 @@ public final class Quests {
 		if (q == null || !q.giver().uuid().equals(giver.getUUID()) || !ready(player, q) || QuestJobs.undone(level, player, q)) {
 			return;
 		}
+		if (Hits.stiffs(level, player, giver, q)) {
+			// (a greedy one who asked for a death may say they never asked you anything: Hits)
+			return;
+		}
 		if (q.kind() == Quest.LEAD && giver instanceof Mob buyer && ErrandScenes.lookOver(level, player, buyer, q, () -> {
 			// (the beasts looked over: paid, if they're still here on the lead)
 			Quest again = quest(player, id);
@@ -654,6 +680,13 @@ public final class Quests {
 		}
 	}
 
+	/** (From {@link Hits}) A hit handed in after its asker was made to pay up. */
+	static void handInHit(ServerLevel level, ServerPlayer player, LivingEntity giver, Faction f, Quest q) {
+		if (ready(player, q)) {
+			complete(level, player, giver, f, q);
+		}
+	}
+
 	/** {@code q} handed in and paid: to {@code giver}, or (null) at a board with nobody to thank you. */
 	private static void complete(ServerLevel level, ServerPlayer player, @Nullable LivingEntity giver, Faction f, Quest q) {
 		if (giver != null) {
@@ -666,6 +699,9 @@ public final class Quests {
 		if (q.kind() == Quest.GATHER) {
 			take(player, item(q.objective().target()), q.objective().count(), minGrade(q.objective().target()));
 			TownTroubles.handedIn(level, f, q); // (0.7.530) food and timber brought for a trouble go into the town's stores
+		} else if (Hits.is(q)) {
+			// (the keepsake or the head handed over: Hits)
+			Hits.handIn(player, q);
 		} else if (q.kind() == Quest.FETCH) {
 			int slot = find(player, q.id());
 			if (slot >= 0) {
@@ -697,6 +733,8 @@ public final class Quests {
 		}
 		// (its kind is known now to the companions who saw it through: docs/Pawn-Plan.md row B3)
 		Remarks.questDone(player, q);
+		// (what was brought for why they fell: the hungry eat it, the thirsty drink it: CauseErrands)
+		CauseErrands.handedIn(giver, q);
 		// (Awakening pick) any quest done gives a Powers trial's swap back
 		PowersCompat.questDone(player);
 		// (0.7.0) a priest's hunt: the rite, there and then
@@ -718,6 +756,9 @@ public final class Quests {
 		if (PairedWork.dark(q)) {
 			// (Andy's pick D9: the dark half of paired work is no good deed)
 			Karma.malice(player, PairedWork.MALICE, "quiet_work");
+		} else if (Hits.is(q)) {
+			// (paid for a death: the death itself darkened you already)
+			Karma.malice(player, Hits.MALICE / 2, "hit_paid");
 		} else {
 			Karma.light(player, Karma.QUEST, "quest");
 		}
@@ -734,8 +775,8 @@ public final class Quests {
 			KingdomEvents.standing(level.getServer(), player, f, member.standing() + r.standing());
 		}
 		if (giver != null) {
-			Speech.tell(level, giver, player, Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.thanks.king" : "quest.jaymoskingdoms.said.thanks"),
-				Speech.GOLD);
+			Speech.tell(level, giver, player, Hits.is(q) ? Hits.paidLine(giver, q)
+				: Component.translatable(q.royal() ? "quest.jaymoskingdoms.said.thanks.king" : "quest.jaymoskingdoms.said.thanks"), Speech.GOLD);
 			// (0.7.109) and they remember it
 			Recollections.remember(giver, player, Recollections.Kind.QUEST_DONE, title(q));
 			// (what they do with it, there in front of you: ErrandScenes)
@@ -1073,6 +1114,8 @@ public final class Quests {
 				sync(owner, true);
 			}
 		}
+		// (Andy's pick t3) a war's rearguard officer outside a sacked town
+		WarRearguard.died(level, entity, source);
 		// a camp's chief or warlord: done for everyone after them who's near
 		int camp = campOf(entity);
 		if (camp >= 0) {
@@ -1320,6 +1363,10 @@ public final class Quests {
 			// (0.7.439) one of a purist party raiding a haven
 			return BorderClashes.puristRaider(entity);
 		}
+		if (target.startsWith("*rearguard:")) {
+			// (Andy's pick t3) one of a war's rearguard outside a sacked town
+			return WarRearguard.of(entity, target.substring("*rearguard:".length()));
+		}
 		if (target.equals("*hornkin")) {
 			// (0.7.530) any of a Hornkin raid party: warriors, hurlers and brutes
 			Identifier key = EntityType.getKey(entity.getType());
@@ -1554,6 +1601,9 @@ public final class Quests {
 
 	private static Component foes(String target) {
 		String path = target.startsWith("*") ? target.substring(1) : target.substring(target.indexOf(':') + 1);
+		if (path.startsWith("rearguard:")) {
+			return Component.translatable("quest.jaymoskingdoms.foes.rearguard");
+		}
 		return Component.translatable("quest.jaymoskingdoms.foes." + path);
 	}
 
@@ -1656,7 +1706,7 @@ public final class Quests {
 			case Quest.CHAMPION -> Component.translatable("quest.jaymoskingdoms.objective.champion", Component.translatable("foe.jaymoskingdoms." + o.otherName()),
 				ruin(o.target()), x(q), z(q));
 			case Quest.CHIEF -> Component.translatable(o.target().startsWith(NETHER_FORT) ? "quest.jaymoskingdoms.objective.nether_warlord"
-				: "quest.jaymoskingdoms.objective.chief", o.place(), x(q), z(q));
+				: o.target().startsWith("rearguard:") ? "quest.jaymoskingdoms.objective.officer" : "quest.jaymoskingdoms.objective.chief", o.place(), x(q), z(q));
 			case Quest.REGICIDE -> Component.translatable(Rulers.her("quest.jaymoskingdoms.objective.regicide", ruled(q)), o.place(), x(q), z(q));
 			case Quest.WARBAND -> Component.translatable("quest.jaymoskingdoms.objective.warband", realmName(level, q.giver().faction()), o.place());
 			case Quest.BREAK_IN -> Component.translatable("quest.jaymoskingdoms.objective.break_in", q.giver().name());
@@ -1665,7 +1715,7 @@ public final class Quests {
 			case Quest.HUNT -> Component.translatable("quest.jaymoskingdoms.objective.hunt", beastName(o.target()), x(q), z(q));
 			case Quest.SURVIVE -> Component.translatable(o.spawned() ? "quest.jaymoskingdoms.objective.surviving" : "quest.jaymoskingdoms.objective.survive",
 				beastName(o.target()), x(q), z(q));
-			case Quest.GRUDGE -> o.pos().isPresent()
+			case Quest.GRUDGE -> Hits.is(q) ? Hits.objective(q) : o.pos().isPresent()
 				? Component.translatable(o.spawned() ? "quest.jaymoskingdoms.objective.grudge_luring" : "quest.jaymoskingdoms.objective.grudge_lure",
 					o.otherName(), q.giver().name(), x(q), z(q))
 				: Component.translatable("quest.jaymoskingdoms.objective.grudge_beat", o.otherName(), o.progress(), o.count());

@@ -84,6 +84,7 @@ public final class SuitCall {
 		if (bit == 0) {
 			return;
 		}
+		if (player.isShiftKeyDown() && SuitWork.offer(player, bit)) return;
 		final int pieces = state.suited() ? NanoAttachments.suitPieces(player) : 0;
 		if ((pieces & bit) == bit) {
 			final int left = pieces & ~bit;
@@ -111,6 +112,28 @@ public final class SuitCall {
 		} else if ((bit & SuitRules.bit(EquipmentSlot.FEET)) != 0) {
 			catchFall(player);
 		}
+	}
+
+	/**
+	 * {@code bits} poured on by Tock, not by a key (Andy's nanite suit pick a4: helmet and chest when its host blacks out): the
+	 * pieces missing come on, none come off. False if the suit isn't theirs to call.
+	 */
+	public static boolean pourOn(final ServerPlayer player, final int bits) {
+		final NanoState state = NanoAttachments.get(player);
+		if (!state.absorbed() || !state.feature(NanoFeatures.SUIT) || player.isSpectator()) {
+			return false;
+		}
+		final int pieces = state.suited() ? NanoAttachments.suitPieces(player) : 0;
+		if ((pieces & bits) == bits) {
+			return true;
+		}
+		NanoAttachments.setSuitPieces(player, pieces | bits);
+		if (!state.suited()) {
+			NanoServer.setForm(player, state.withSuited(true));
+		}
+		play(player, NanoSounds.SUIT_UP, 0.7F, 1.1F);
+		called(player, bits);
+		return true;
 	}
 
 	/** The flight set called in the air: the jets light straight away (any fall it catches is forgiven). */

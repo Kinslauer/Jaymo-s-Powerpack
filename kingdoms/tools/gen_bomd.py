@@ -220,7 +220,8 @@ def defeat(name, title_key, icon, parent, kind):
             "announce_to_chat": False,
             "hidden": False,
         },
-        "criteria": {"killed": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "%s:%s" % (NS, kind)}}}},
+        "criteria": {"killed": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {
+            "type": "minecraft:entity_properties", "predicate": {"minecraft:entity_type": "%s:%s" % (NS, kind)}, "entity": "this"}}}},
         "requirements": [["killed"]],
     })
     return {key + ".title": t, key + ".description": d}
@@ -308,8 +309,10 @@ def quantized(path, colours):
     img.save(path)
 
 
-def block_tags(pickaxe=(), diamond=()):
+def block_tags(pickaxe=(), diamond=(), axe=()):
     tags = os.path.join(DATA, "minecraft", "tags", "block")
+    if axe:
+        tag(os.path.join(tags, "mineable", "axe.json"), ["%s:%s" % (NS, b) for b in axe])
     if pickaxe:
         tag(os.path.join(tags, "mineable", "pickaxe.json"), ["%s:%s" % (NS, b) for b in pickaxe])
     if diamond:
@@ -462,6 +465,56 @@ def nether_gauntlet(lang):
     lang["item.%s.nether_gauntlet_spawn_egg" % NS] = "Nether Gauntlet Spawn Egg"
 
 
+# ---- the Void Blossom -------------------------------------------------------------------------------------------------
+
+def void_blossom(lang):
+    geo("void_blossom", "void_blossom")
+    # its spore is drawn as their comet in the spore's skin (as they drew it)
+    a = os.path.join(ASSETS, "geckolib")
+    copy(theirs("assets", OLD, "geo", "comet.geo.json"), os.path.join(a, "models", "entity", "spore_ball.geo.json"))
+    copy(theirs("assets", OLD, "animations", "comet.animation.json"), os.path.join(a, "animations", "entity", "spore_ball.animation.json"))
+    copy(theirs("assets", OLD, "textures", "entity", "spore.png"), os.path.join(ASSETS, "textures", "entity", "spore_ball.png"))
+    spawn_egg("void_blossom", (0x2A, 0x12, 0x2E), (0x6A, 0xD0, 0x5A))
+    texture("item", "void_thorn")
+    flat_item("void_thorn")
+    texture("block", "vine_wall")
+    their_models(["vine_wall_post", "vine_wall_post_ends", "vine_wall_side", "vine_wall_side_alt", "vine_wall_cap", "vine_wall_cap_alt", "void_blossom"])
+    for name in ("vine_wall", "void_blossom", "void_blossom_block"):
+        their_blockstate(name)
+    write(os.path.join(ASSETS, "models", "item", "vine_wall.json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:block/vine_wall" % NS}})
+    write(os.path.join(ASSETS, "items", "vine_wall.json"), {"model": {"type": "minecraft:model", "model": "%s:item/vine_wall" % NS}})
+    block_item("void_blossom")
+    # the cavern: their structure and set under our name, and the lands it lies under
+    name = "void_blossom_cavern"
+    s = renamed(their_json("data", OLD, "worldgen", "structure", "void_blossom.json"))
+    s["type"] = "%s:%s" % (NS, name)
+    s["biomes"] = "#%s:has_structure/%s" % (NS, name)
+    s["terrain_adaptation"] = "none"
+    write(os.path.join(DATA, NS, "worldgen", "structure", name + ".json"), s)
+    ss = renamed(their_json("data", OLD, "worldgen", "structure_set", "void_blossom.json"))
+    ss["structures"] = [{"structure": "%s:%s" % (NS, name), "weight": 1}]
+    write(os.path.join(DATA, NS, "worldgen", "structure_set", name + ".json"), ss)
+    write(os.path.join(DATA, NS, "tags", "worldgen", "biome", "has_structure", name + ".json"),
+          their_json("data", OLD, "tags", "worldgen", "biome", "has_structure", "void_blossom.json"))
+    write(os.path.join(DATA, NS, "tags", "worldgen", "structure", "void_lily_target.json"), {"values": ["%s:%s" % (NS, name)]})
+    # its drops: the thorns, and the crystal fruit (Powers' food) left to Powers through an empty tag
+    drops = their_json("data", OLD, "loot_table", "entities", "void_blossom.json")
+    drops["type"] = "minecraft:entity"
+    drops["pools"][1]["entries"] = [{"type": "minecraft:tag", "items": "#%s:boss_drops/void_blossom" % NS, "expand": False}]
+    drops["pools"][1].pop("functions", None)
+    loot("entities/void_blossom", drops)
+    write(os.path.join(DATA, NS, "tags", "item", "boss_drops", "void_blossom.json"), {"values": []})
+    block_tags(axe=["vine_wall"])
+    boss_tags("void_blossom")
+    lang.update(defeat("void_blossom", "adventure.void_blossom_defeat", NS + ":void_thorn", "minecraft:adventure/kill_a_mob", "void_blossom"))
+    lang_from(lang, [("entity.%s.void_blossom", "entity.%s.void_blossom"), ("entity.%s.spore_ball", "entity.%s.spore_ball"),
+                     ("entity.%s.petal_blade", "entity.%s.petal_blade"), ("block.%s.void_blossom", "block.%s.void_blossom"),
+                     ("block.%s.vine_wall", "block.%s.vine_wall"), ("block.%s.void_blossom_block", "block.%s.void_blossom_block"),
+                     ("item.%s.void_thorn", "item.%s.void_thorn")])
+    lang["item.%s.void_blossom_spawn_egg" % NS] = "Void Blossom Spawn Egg"
+
+
 THEIR_LANG = {}
 
 
@@ -477,6 +530,7 @@ def main():
     night_lich(lang)
     obsidilith(lang)
     nether_gauntlet(lang)
+    void_blossom(lang)
     write(os.path.join(ASSETS, "lang", "parts", "bomd.json"), dict(sorted(lang.items())))
 
 

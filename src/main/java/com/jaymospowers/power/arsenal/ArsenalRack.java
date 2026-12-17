@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>Up to {@link #CLOSE_MOST} close weapons and {@link #RANGED_MOST} ranged ones wait in the rift ({@link #RACK}, kept
  * through death; a pulled weapon in it still goes home when its time is up).</li>
  * <li>The weapon wheel's key tapped ({@code WeaponWheelScreen}; held, the wheel opens as ever) swaps: what's in hand goes
- * into the rift and the next one waiting comes out. The swap keeps Combo Clash's string like any other
+ * into the rift and the next one waiting comes out. The swap keeps the string like any other
  * ({@code combat.SwapString}). With nothing waiting, the tap puts what's in hand away.</li>
  * <li>A Reach Through pull with a weapon already in hand racks that one first, if there's room for its kind
  * ({@link #offer}).</li>

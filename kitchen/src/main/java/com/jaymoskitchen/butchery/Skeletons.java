@@ -1,7 +1,6 @@
 package com.jaymoskitchen.butchery;
 
 import com.jaymoskitchen.JaymosKitchen;
-import com.jaymoskitchen.corpse.Hanging;
 import com.jaymoskitchen.delight.CookwareBlock;
 import com.jaymoskitchen.delight.Delight;
 import com.mojang.serialization.Codec;
@@ -31,7 +30,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -141,8 +139,6 @@ public final class Skeletons {
 			output.accept(new ItemStack(BEETLE_BOX));
 		});
 
-		// the last cut on the hook leaves the frame
-		Hanging.addOnDone(Skeletons::frameLeft);
 		// boiling in the cooking pot
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player.isSpectator() || !(level.getBlockState(hit.getBlockPos()).getBlock() instanceof CookwareBlock)
@@ -211,18 +207,6 @@ public final class Skeletons {
 		}
 		bones.set(BONES_CLEAN, how.ordinal());
 		return bones;
-	}
-
-	/** A carcass finished on the hook leaves its frame, if it's an animal with a skeleton. */
-	private static void frameLeft(Player player, Entity carcass) {
-		if (!(carcass instanceof com.jaymoskitchen.corpse.CorpseEntity corpse) || !(carcass.level() instanceof ServerLevel level)) {
-			return;
-		}
-		net.minecraft.world.entity.EntityType<?> type = corpse.sourceType();
-		Identifier animal = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
-		if (animal != null && ANIMALS.containsKey(animal)) {
-			carcass.spawnAtLocation(level, frame(animal), 0.3F);
-		}
 	}
 
 	// ---- boiling in the pot ---------------------------------------------------------------------------------------------

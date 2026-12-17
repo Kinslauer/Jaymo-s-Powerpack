@@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
  * is voiced when Powers' {@code sounds.json} lists {@code jaymospowers:voice.rig.<personality>.<line>}; lines with a
  * number or a name in them (the charge report, a lock, a scan) stay text with the chime. One line at a time: while the
  * last is still being said, the next is only shown.
+ * <p>Tock, the Mad Tinkerer's nanite AI, speaks the same way ({@code google_voices.py --tock}: {@code voice.tock.<line>}),
+ * and shares the quiet between lines, so Tock and a Mind in the same wearer never talk over each other.
  */
 public final class RigVoice {
 	/** How loud the Mind speaks. */
@@ -29,8 +31,13 @@ public final class RigVoice {
 	/** Quiet after a line before the Mind says another aloud (ticks). */
 	static final int GAP = 10;
 
-	private static final String PREFIX = "voice.rig.";
-	/** Voiced line -> its length in ticks. */
+	private static final String PREFIX = "voice.";
+	/**
+	 * The voices with clips: each line is {@code voice.<group>.<line>} in {@code sounds.json}, its length read from the first
+	 * clip listed. "tock_combat" is Tock's combat voice ({@code tools/voices/tock_combat.py}), a few takes a line.
+	 */
+	private static final String[] GROUPS = {"rig", "tock", "tock_combat"};
+	/** Voiced line ({@code <group>.<line>}) -> its length in ticks. */
 	private static @Nullable Map<String, Integer> voiced;
 	/** Wearer -> game time the Mind may speak aloud again. */
 	private static final Map<UUID, Long> FREE = new HashMap<>();
@@ -40,20 +47,36 @@ public final class RigVoice {
 
 	/** Say {@code key} in {@code personality}'s voice to {@code player}; false if it has no clip or the Mind is still talking. */
 	static boolean speak(ServerPlayer player, String personality, String key) {
-		Integer length = voiced().get(personality + "." + key);
+		return speakAs(player, "rig", personality + "." + key);
+	}
+
+	/**
+	 * Say {@code line} of the voice {@code group} ("rig" with its personality in the line, or "tock") to {@code player};
+	 * false if it has no clip or a voice is still talking to them.
+	 */
+	public static boolean speakAs(ServerPlayer player, String group, String line) {
+		if (player.connection == null) {
+			return false;
+		}
+		Integer length = voiced().get(group + "." + line);
 		long now = player.level().getGameTime();
 		if (length == null || now < FREE.getOrDefault(player.getUUID(), Long.MIN_VALUE)) {
 			return false;
 		}
 		FREE.put(player.getUUID(), now + length + GAP);
-		Identifier id = JaymosPowers.id(PREFIX + personality + "." + key);
+		Identifier id = JaymosPowers.id(PREFIX + group + "." + line);
 		Holder<SoundEvent> sound = Holder.direct(SoundEvent.createVariableRangeEvent(id));
 		player.connection.send(new ClientboundSoundPacket(sound, SoundSource.VOICE, player.getX(), player.getEyeY(), player.getZ(),
 			VOLUME, 1.0F, player.getRandom().nextLong()));
 		return true;
 	}
 
-	static void forget(UUID player) {
+	/** Whether {@code group}'s {@code line} has a clip (for tests). */
+	public static boolean voiced(String group, String line) {
+		return voiced().containsKey(group + "." + line);
+	}
+
+	public static void forget(UUID player) {
 		FREE.remove(player);
 	}
 
@@ -70,18 +93,31 @@ public final class RigVoice {
 				reader.beginObject();
 				while (reader.hasNext()) {
 					String name = reader.nextName();
-					reader.skipValue();
-					if (name.startsWith(PREFIX)) {
-						String line = name.substring(PREFIX.length());
-						known.put(line, length("/assets/jaymospowers/sounds/voice/rig/" + line.replace('.', '_') + ".ogg"));
+					String group = group(name);
+					if (group == null) {
+						reader.skipValue();
+						continue;
 					}
+					com.google.gson.JsonObject entry = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+					String file = entry.getAsJsonArray("sounds").get(0).getAsJsonObject().get("name").getAsString();
+					known.put(name.substring(PREFIX.length()), length("/assets/jaymospowers/sounds/" + file.substring(file.indexOf(':') + 1) + ".ogg"));
 				}
 			}
 		} catch (Exception e) {
-			JaymosPowers.LOGGER.warn("Couldn't read the Rig's voiced lines", e);
+			JaymosPowers.LOGGER.warn("Couldn't read the voiced lines (the Rig's Mind, Tock)", e);
 		}
 		voiced = known;
 		return known;
+	}
+
+	/** The voice group a sound id is a line of, or null. */
+	private static @Nullable String group(String name) {
+		for (String group : GROUPS) {
+			if (name.startsWith(PREFIX + group + ".")) {
+				return group;
+			}
+		}
+		return null;
 	}
 
 	/** A clip's length in ticks (3 s if it can't be read): its last Ogg page's sample count over the Vorbis rate. */

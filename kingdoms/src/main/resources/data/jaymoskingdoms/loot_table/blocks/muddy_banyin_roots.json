@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:muddy_banyin_roots"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:blocks/muddy_banyin_roots"
+}

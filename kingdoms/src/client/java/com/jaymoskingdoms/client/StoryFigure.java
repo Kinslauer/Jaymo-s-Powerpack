@@ -35,7 +35,10 @@ import org.jspecify.annotations.Nullable;
 final class StoryFigure {
 	/** How long one slow look from side to side takes (ms), and how far it turns (a fraction of the box's width each way). */
 	static final long TURN_MS = 9000L;
-	static final float TURN = 0.9F;
+	/** How far (in GUI pixels from the box's centre) the slow look sweeps to each side: about 25 degrees of head turn. */
+	static final float TURN_PX = 28F;
+	/** How far above the box's centre the look sits, so the figure looks a little up and out at you. */
+	static final float LOOK_RISE = 10F;
 	/** The box's height to the figure's scale. */
 	static final float SCALE = 0.42F;
 	/** Between strokes while working, and between swings (ms); one step of walking (ms) and its stride. */
@@ -434,7 +437,8 @@ final class StoryFigure {
 		boolean using = false, lent = !standIn && kind != null;
 		for (int i = 0; i < slots.length; i++) {
 			was[i] = target.getItemBySlot(slots[i]);
-			wear(target, slots[i], gear[i] == null ? ItemStack.EMPTY : new ItemStack(gear[i]));
+			// (a stone or wooden tool is Jaymo's Powers' Tinkers one, as in the world)
+			wear(target, slots[i], gear[i] == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(gear[i]));
 		}
 		// whoever the fair raised wears its dress over the trade's clothes, as the story will put it on them (HeraldryWear.fairWear)
 		List<ItemStack> fair = sc.bare() ? List.of() : fairWear(scenes);
@@ -478,9 +482,12 @@ final class StoryFigure {
 			}
 			// (a slow look from side to side, as if the mouse swept past it, raised or lowered as the scene says)
 			double t = (now % TURN_MS) / (double)TURN_MS * Math.PI * 2;
-			float cx = (x0 + x1) / 2F, cy = y0 + (y1 - y0) * 0.35F;
+			// (Andy 2026-12-16, the big figures of the split gender page: heads twisted off their necks) the game turns the head
+			// by the look's distance in pixels (atan of it over 40), whatever the box's size, so the look is kept to fixed pixels
+			// from the box's centre: a box sized look swung a big figure's head round as far as it goes and tipped it down
+			float cx = (x0 + x1) / 2F, cy = (y0 + y1) / 2F - LOOK_RISE;
 			float sweep = sc.act() == Act.WORK || sc.act() == Act.LOOK_DOWN ? 0.4F : 1F;
-			float lookX = cx + (float)Math.sin(t) * (x1 - x0) * TURN * sweep;
+			float lookX = cx + (float)Math.sin(t) * TURN_PX * sweep;
 			float lookY = cy + (float)Math.sin(t * 2) * 6F + switch (sc.act()) {
 				case LOOK_UP -> -LOOK_UP;
 				case WORK, LOOK_DOWN -> LOOK_DOWN;
@@ -496,7 +503,7 @@ final class StoryFigure {
 					// the figure faces you, so its right side is on your left
 					boolean right = (h == 0) == rightMain;
 					float feet = (y0 + y1) / 2F + (target.getBbHeight() / Math.max(0.01F, target.getScale()) / 2F + 0.0625F) * size;
-					dropped(graphics, new ItemStack(dropped[h]), (x0 + x1) / 2F + (right ? -1 : 1) * DROPPED_OUT * size, feet, size, right);
+					dropped(graphics, com.jaymoskingdoms.Crude.stack(dropped[h]), (x0 + x1) / 2F + (right ? -1 : 1) * DROPPED_OUT * size, feet, size, right);
 				}
 			}
 		} finally {

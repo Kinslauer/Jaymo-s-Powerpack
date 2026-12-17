@@ -63,7 +63,7 @@ public final class LadderMoves {
 	/** Whether the Sprint key is held (sprinting itself stops when you walk into a wall, so the key is what counts). */
 	private static boolean sprintHeld() {
 		Minecraft minecraft = Minecraft.getInstance();
-		return minecraft.gui.screen() == null && minecraft.options.keySprint.isDown();
+		return minecraft.gui.screen() == null && com.jaymospowers.client.Running.held(minecraft);
 	}
 
 	/**

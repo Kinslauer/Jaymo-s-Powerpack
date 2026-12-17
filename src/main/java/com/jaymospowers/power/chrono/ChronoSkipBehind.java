@@ -116,7 +116,7 @@ public final class ChronoSkipBehind {
 		player.connection.teleport(spot.x, spot.y, spot.z, yaw, player.getXRot());
 		player.resetFallDistance();
 		READY_AT.put(player.getUUID(), level.getGameTime() + COOLDOWN);
-		com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+		com.jaymospowers.combat.Fighting.giveWay(player);
 		// the foe, caught in the stutter
 		DarktideStatus.stun(foe, STUTTER_TICKS);
 		foe.setDeltaMovement(Vec3.ZERO);

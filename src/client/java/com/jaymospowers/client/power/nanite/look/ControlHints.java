@@ -78,10 +78,24 @@ public final class ControlHints {
 			case LEGS -> {
 				title.append(Txt.s("hint.title.nanite_legs", "Nanite legs"));
 				// (Andy 2026-12-11) crouch + jump pulls the six legs out, anywhere; the rise key, if set, does too
-				final String rise = crouch + " + " + jump + (NanoInput.RISE_KEY.isUnbound() ? "" : " / " + key(NanoInput.RISE_KEY));
-				lines.add(new Line(rise, Txt.s("hint.does.rise_up", "rise up on six legs")));
-				if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
-					lines.add(new Line(Txt.s("hint.keys.walk_into_wall", "Walk into a tall wall"), Txt.s("hint.does.climb_it", "climb it")));
+				// (Andy's nanite suit pick f1) the six only once a second crisis has opened them
+				final boolean six = state.feature(NanoFeatures.SIX_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.SIX_LEGS);
+				if (six) {
+					final String rise = crouch + " + " + jump + (NanoInput.RISE_KEY.isUnbound() ? "" : " / " + key(NanoInput.RISE_KEY));
+					lines.add(new Line(rise, Txt.s("hint.does.rise_up", "rise up on six legs")));
+					if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
+						lines.add(new Line(Txt.s("hint.keys.walk_into_wall", "Walk into a tall wall"), Txt.s("hint.does.climb_it", "climb it")));
+					}
+				}
+				// (picks x1, x7, r2) the four out of your back
+				if (state.feature(NanoFeatures.FOUR_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.FOUR_LEGS)) {
+					final boolean four = com.jaymospowers.power.nanite.form.BackLegs.four(player);
+					lines.add(new Line(NanoInput.BACK_LEGS_KEY.isUnbound() ? Txt.s("hint.keys.wheel", "Power wheel") : key(NanoInput.BACK_LEGS_KEY),
+						four ? Txt.s("hint.does.back_legs_in", "four legs in") : Txt.s("hint.does.back_legs_out", "four legs out")));
+					if (four) {
+						lines.add(new Line(Txt.s("hint.keys.sneak_at_wall", "%s at a wall or ceiling", crouch), Txt.s("hint.does.hang_on", "hang on, hands free")));
+						lines.add(new Line(Txt.s("hint.keys.hold_attack_foe", "Hold attack on a foe"), Txt.s("hint.does.tug", "legs grab and pull")));
+					}
 				}
 				if (tools) {
 					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
@@ -160,12 +174,6 @@ public final class ControlHints {
 					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
 				}
 			}
-			case WALL -> {
-				title.append(Txt.s("hint.title.shield_wall", "Shield wall"));
-				if (!NanoInput.WALL_KEY.isUnbound()) {
-					lines.add(new Line(Txt.s("hint.keys.let_go_of", "Let go of %s", key(NanoInput.WALL_KEY)), Txt.s("hint.does.pull_it_back_in", "pull it back in")));
-				}
-			}
 			case BRIDGE -> {
 				title.append(Txt.s("hint.title.bridge", "Bridge"));
 				lines.add(new Line(Txt.s("hint.keys.walk_across", "Walk across"), Txt.s("hint.does.it_pulls_in_behind_you", "it pulls in behind you")));
@@ -175,6 +183,11 @@ public final class ControlHints {
 				lines.add(new Line(Txt.s("hint.keys.or", "%s or %s", jump, crouch), Txt.s("hint.does.let_go", "let go")));
 			}
 			default -> {
+				if (com.jaymospowers.power.nanite.server.SuitSkin.ready(player)) {
+					var guard = com.jaymospowers.client.combat.GuardKeyClient.key();
+					if (state.feature(NanoFeatures.WALL)) lines.add(new Line(guard == null ? "F" : key(guard), Txt.s("hint.arm_shield", "arm shield")));
+					lines.add(new Line(key(keys.keyUse), Txt.s("hint.dart", "wrist dart")));
+				}
 				// your own body: only what's worth knowing right now
 			}
 		}

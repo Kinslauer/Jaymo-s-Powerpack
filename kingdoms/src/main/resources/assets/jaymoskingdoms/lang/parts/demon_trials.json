@@ -1,0 +1,20 @@
+{
+  "message.jaymoskingdoms.demon_trials.rung.0": "His first trial: the Old Champion's Remains",
+  "message.jaymoskingdoms.demon_trials.rung.1": "His second trial: the Returning Knight",
+  "message.jaymoskingdoms.demon_trials.rung.2": "His third trial: the Corrupted Champion",
+  "message.jaymoskingdoms.demon_trials.rung.3": "His fourth trial: the Day Stalker and the Night Prowler",
+  "message.jaymoskingdoms.demon_trials.rung.4": "His fifth trial: the Decaying King",
+  "message.jaymoskingdoms.demon_trials.rung.5": "His sixth trial: the Monarch of Chaos",
+  "message.jaymoskingdoms.demon_trials.rung.6": "His seventh trial: the Nether Gauntlet",
+  "message.jaymoskingdoms.demon_trials.rung.7": "His last trial: the Fallen Icon",
+  "message.jaymoskingdoms.demon_trials.rest": "The arena is still. His champion won't rise for you again till nightfall.",
+  "message.jaymoskingdoms.demon_trials.fell": "You fell, and woke in his hall. The trial waits for the next night.",
+  "message.jaymoskingdoms.demon_trials.won": "His champion falls. Step into the souls in the arena's middle and he'll call you up.",
+  "message.jaymoskingdoms.demon_trials.called_up": "He calls you up to his hall.",
+  "message.jaymoskingdoms.demon_trials.carried": "The dark carries you down to your next trial.",
+  "message.jaymoskingdoms.demon_trials.left": "You left the arena. The trial is called off, and waits for you.",
+  "advancements.jaymoskingdoms.demon_trials.first_trial.title": "Down the Stair",
+  "advancements.jaymoskingdoms.demon_trials.first_trial.description": "Win one of the demon master's trials",
+  "advancements.jaymoskingdoms.demon_trials.all_trials.title": "His Equal",
+  "advancements.jaymoskingdoms.demon_trials.all_trials.description": "Win every one of the demon master's trials"
+}

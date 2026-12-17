@@ -3,7 +3,7 @@ package com.jaymospowers.client;
 import com.jaymospowers.alchemy.hunter.Draught;
 import com.jaymospowers.alchemy.hunter.QuickDraughts;
 import com.jaymospowers.api.Power;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.client.power.arsenal.ArsenalPlacesScreen;
 import com.jaymospowers.client.power.zfighter.ZFighterScouterModesClient;
 import com.jaymospowers.core.Emotes;
@@ -139,13 +139,16 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy's Within picks, 2026-12-14: "while meditating, the ] wheel shows ONLY the meditation options") the
 		// Meditation ring, the only one while you sit: Go within (once taught), Come back (in the Within), change how you
 		// sit, stand up (core.within.Within)
-		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55, RIG_MENU = 56;
+		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55, RIG_MENU = 56,
+		// (Dege, 2026-12-13: stealth kills and non-lethal takedowns "should be its own window in the utility wheel called
+		// takedowns ... only when in range") the Takedowns window (client.finisher.TakedownsClient)
+		TAKEDOWNS = 57;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
-		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu"};
+		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu", "takedowns"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -161,6 +164,8 @@ public final class ActionWheelScreen extends Screen {
 	 * amber and the Meditation ring's pale white-blue.
 	 */
 	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A, 0xFFC8E4F4};
+	/** The Magic ring's colour, an enchanted rose: the Tab sign's key cap when Tab leads there next ({@link #tabSign}). */
+	private static final int MAGIC_ACCENT = 0xFFE07AC8;
 	/** The Meditation ring's slots, clockwise from the top: all there is on the wheel while you sit in meditation. */
 	private static final int[] MEDITATION_SLOTS = {GO_WITHIN, COME_BACK, SIT_POSE, STAND_UP};
 	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
@@ -183,7 +188,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{TAKEDOWNS, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -400,7 +405,7 @@ public final class ActionWheelScreen extends Screen {
 			case FOLD_ARMS -> FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_HAS) instanceof java.util.function.Predicate<?> has
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
-			case COMBAT -> ComboClashClient.present();
+			case COMBAT -> FightingClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case STANCES -> com.jaymospowers.client.combat.StringsStylesScreen.available(player);
 			case TOOLBELT -> player instanceof net.minecraft.client.player.LocalPlayer;
@@ -408,6 +413,9 @@ public final class ActionWheelScreen extends Screen {
 			case TIDE_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.formsAvailable(local);
 			case SOUL_MENU -> com.jaymospowers.power.darktide.DarktidePower.has(player) && com.jaymospowers.power.darktide.DarktidePower.corrupted(player);
 			case HOLD_WOUND -> com.jaymospowers.core.wounds.Bleeding.bleeding(player) != 0 || com.jaymospowers.core.wounds.WoundHold.holding(player);
+			// (only while someone takeable is in reach)
+			case TAKEDOWNS -> player instanceof net.minecraft.client.player.LocalPlayer
+				&& com.jaymospowers.client.finisher.TakedownsClient.available(Minecraft.getInstance());
 			case ARSENAL_TRAVEL -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.available(local);
 			case ARSENAL_WING -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalWingScreen.available(local);
 			case GRAVITY_ROCKS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.gravity.GravityRocksScreen.available(local);
@@ -425,7 +433,9 @@ public final class ActionWheelScreen extends Screen {
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
-			case NANITES -> com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed();
+			// (with your swarm resting out of you, its pod page: Andy's nanite suit pick a1)
+			case NANITES -> com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()
+				|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE;
 			case ARSENAL_PLACES, ARSENAL_MARK -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPlaces.unlocked(player);
 			case ARSENAL_SURFACE -> Powers.has(player, ArsenalPower.INSTANCE) && ArsenalSurface.unlocked(player);
 			case SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK -> Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("spirits.SpiritStance", "offered",
@@ -439,7 +449,7 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	/** The power's keys that do something yet, named as the powers screen's key guide has them (one line each). */
-	private static List<KeyGuide.Line> keyLines(Player player) {
+	static List<KeyGuide.Line> keyLines(Player player) {
 		List<KeyGuide.Line> out = new ArrayList<>();
 		Power power = Powers.of(player);
 		if (power != null) {
@@ -706,9 +716,9 @@ public final class ActionWheelScreen extends Screen {
 			Component what = line == null ? Component.empty() : line.text();
 			String say = ReadyMove.unbound() ? "key.unbound" : ReadyMove.readied() == slot - KEY_BASE ? "key.readied" : "key.desc";
 			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what,
-				MeditateClient.sitKey().getTranslatedKeyMessage());
+				MeditateClient.pickKey().getTranslatedKeyMessage());
 		}
-		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
+		String desc = slot == COMBAT && FightingClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
 			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
@@ -728,6 +738,7 @@ public final class ActionWheelScreen extends Screen {
 			case TIDE_FORMS -> Items.NETHERITE_SWORD;
 			case SOUL_MENU -> Items.SOUL_LANTERN;
 			case HOLD_WOUND -> Items.PAPER;
+			case TAKEDOWNS -> Items.IRON_SWORD;
 			case MAGIC -> Items.ENCHANTED_BOOK;
 			case ARSENAL_TRAVEL -> Items.ENDER_PEARL;
 			case ARSENAL_WING -> Items.ELYTRA;
@@ -998,13 +1009,8 @@ public final class ActionWheelScreen extends Screen {
 		if (keySlot(slot)) {
 			// (Andy, 2026-12-08: "ready it for a key") the Use readied move key works as this key from now on
 			ReadyMove.ready(slot - KEY_BASE);
-			Component name = slotName(player, slot);
-			Component bracket = MeditateClient.sitKey().getTranslatedKeyMessage();
-			// (Andy, 2026-12-13) ] works it now, holds and Sneak too ({@link MeditateClient}); Sneak + double ] for the wheel
-			player.sendOverlayMessage(ReadyMove.unbound()
-				? Component.translatable("message.jaymospowers.ready_move.unbound", name, bracket)
-				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName(), bracket));
-			MeditateClient.picked();
+			// (Andy, 2026-12-16) the Wheel pick key works it now, holds and Sneak too ({@link MeditateClient}): say so
+			told(player, slot);
 			// (Andy, 2026-12-10: a tap "should always get you the last action") a tap of ] uses this move too
 			if (slot != last()) {
 				last = slot;
@@ -1022,12 +1028,20 @@ public final class ActionWheelScreen extends Screen {
 		// a menu: ] opens it again next time, till a right click in it steps back out
 		setLastMenu(MENUS.contains(slot) ? slot : -1);
 		use(player, slot);
-		if (slot == CLASS_ABILITY && armed(player) == ARMED_CLASS) {
-			// (Andy, 2026-12-13: "have the game tell you to double tap to go back") how ] works now, and the way back
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ready_move.unbound", slotName(player, slot),
-				MeditateClient.sitKey().getTranslatedKeyMessage()));
-			MeditateClient.picked();
+		if (slot != EXEC_VIEW && !meditationSlot(slot)) {
+			told(player, slot);
 		}
+	}
+
+	/**
+	 * (Andy, 2026-12-16: "Yes, one line") Where a pick went: the Wheel pick key works it from now on ("Left Control: Sit").
+	 * Unbound, it says so and where to bind it.
+	 */
+	private void told(LocalPlayer player, int slot) {
+		KeyMapping pick = MeditateClient.pickKey();
+		player.sendOverlayMessage(pick.isUnbound()
+			? Component.translatable("message.jaymospowers.wheel_pick.unbound", slotName(player, slot))
+			: Component.translatable("message.jaymospowers.wheel_pick.on", pick.getTranslatedKeyMessage(), slotName(player, slot)));
 	}
 
 	@Override
@@ -1143,11 +1157,13 @@ public final class ActionWheelScreen extends Screen {
 		}
 		switch (slot) {
 			// (Andy, 2026-12-07) combat mode on and off, off Tab
-			case COMBAT -> ComboClashClient.toggle();
+			case COMBAT -> FightingClient.toggle();
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
 			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them
 			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
+			// the Takedowns window, on whoever is in reach: turn left for lethal, right for non-lethal
+			case TAKEDOWNS -> com.jaymospowers.client.finisher.TakedownsClient.open(Minecraft.getInstance(), true);
 			// (a String slot remembered from before it left the wheel) the character menu's Strings and Styles tab
 			case WEAPON_STRING -> Minecraft.getInstance().schedule(() -> com.jaymospowers.client.menu.MenuTabs.open("strings"));
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
@@ -1255,7 +1271,9 @@ public final class ActionWheelScreen extends Screen {
 				}
 			}
 			case NANITES -> {
-				if (com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed() && player instanceof net.minecraft.client.player.LocalPlayer local) {
+				if ((com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()
+					|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE)
+					&& player instanceof net.minecraft.client.player.LocalPlayer local) {
 					// (its hint names ], which opened it: the wheel's own key may be unbound)
 					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.power.nanite.PowerWheel.open(Minecraft.getInstance(), local,
 						MeditateClient.sitKey()));
@@ -1508,6 +1526,7 @@ public final class ActionWheelScreen extends Screen {
 			graphics.pose().popMatrix();
 		}
 		int outer = r + 6;
+		tabSign(graphics, player, cx, cy - outer - 16, open);
 		Component name = selected < 0 ? Component.translatable("screen.jaymospowers.action_wheel.main")
 			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected]);
 		Component text = selected < 0
@@ -1622,9 +1641,9 @@ public final class ActionWheelScreen extends Screen {
 		int hy = cy - outer - 14;
 		// (over the world, not the wheel: light, with a shadow, on either look)
 		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
+		tabSign(graphics, player, cx, hy - 16, UiStyle.progress(openedAt, 0L, OPEN_MS));
 		Component back = Component.translatable(view == MEDITATION ? "screen.jaymospowers.action_wheel.meditation.close"
-			: view != POWERS ? "screen.jaymospowers.action_wheel.back"
-			: usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back_powers_magic" : "screen.jaymospowers.action_wheel.back_powers");
+			: view != POWERS || usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back" : "screen.jaymospowers.action_wheel.back_powers");
 		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
 
 		int shown = picked >= 0 ? picked : selected;
@@ -1632,7 +1651,8 @@ public final class ActionWheelScreen extends Screen {
 			UiStyle.lineCentred(graphics, font, slotName(player, shown), cx, cy - 4, 2 * DEAD_ZONE + 20, ink(UiStyle.TEXT));
 		}
 		Component name = shown < 0 ? head : slotName(player, shown);
-		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint")
+		Component text = shown < 0 ? Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.powers.hint" : "screen.jaymospowers.action_wheel.hint",
+				MeditateClient.pickKey().getTranslatedKeyMessage())
 			: slotText(player, shown);
 		Draught shownBrew = shown >= 0 ? draughtOf(shown) : null;
 		info(graphics, cx, cy + outer + 4, name, text, shownBrew != null && harms(player, shownBrew) ? HARM_RED : accent);
@@ -1640,6 +1660,51 @@ public final class ActionWheelScreen extends Screen {
 
 	private boolean overHeader(int mouseX, int mouseY, int top) {
 		return mouseY >= top - 2 && mouseY <= top + 20 && Math.abs(mouseX - width / 2) < 80;
+	}
+
+	/**
+	 * Where Tab goes from the ring on show, for the sign atop the wheel ({@link #swapPowers}): the Powers ring, then the Magic
+	 * ring; null when it goes nowhere new (back to the first ring from Powers, or nothing behind it, or sat in meditation).
+	 */
+	private @Nullable Component tabNext(LocalPlayer player) {
+		if (meditating(player)) {
+			return null;
+		}
+		boolean magic = usable(player, MAGIC);
+		if (view == POWERS) {
+			return magic ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.magic") : null;
+		}
+		boolean powers = !powerSlots(player).isEmpty();
+		return powers && magic ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.powers_magic")
+			: powers ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.powers")
+			: magic ? Component.translatable("screen.jaymospowers.action_wheel.tab_sign.magic") : null;
+	}
+
+	/**
+	 * (Andy, 2026-12-15: magic stays "behind the tab menu, but there should be a signifier atop the wheel saying press tab")
+	 * The sign atop the wheel: "Press", a Tab key cap, and where Tab goes ({@link #tabNext}), centred on {@code cx}, its key
+	 * cap's top at {@code top}; the cap in the colour of the ring it leads to. Fades in as the wheel springs open.
+	 */
+	private void tabSign(GuiGraphicsExtractor graphics, LocalPlayer player, int cx, int top, float open) {
+		Component next = tabNext(player);
+		if (next == null || open <= 0.02F) {
+			return;
+		}
+		Component press = Component.translatable("screen.jaymospowers.action_wheel.tab_sign.press");
+		Component key = Component.translatable("screen.jaymospowers.action_wheel.tab_sign.key");
+		int pw = font.width(press), kw = font.width(key) + 8, nw = font.width(next), gap = 4;
+		int x = cx - (pw + gap + kw + gap + nw) / 2;
+		int textY = top + 3;
+		// (over the world, not the wheel: light, with a shadow, on either look, like a ring's name)
+		graphics.text(font, press, x, textY, UiStyle.fade(UiStyle.DIM, open), true);
+		int kx = x + pw + gap;
+		int rim = UiStyle.fade(view == POWERS || powerSlots(player).isEmpty() ? MAGIC_ACCENT : ACCENT[POWERS], open);
+		// the key cap: a rim in the colour of what's behind Tab, a dark face, a lighter top edge
+		graphics.fill(kx - 1, top - 1, kx + kw + 1, top + 13, rim);
+		graphics.fill(kx, top, kx + kw, top + 12, UiStyle.fade(0xE0202024, open));
+		graphics.fill(kx, top, kx + kw, top + 1, UiStyle.fade(0x40FFFFFF, open));
+		graphics.text(font, key, kx + 4, textY, UiStyle.fade(0xFFFFFFFF, open), true);
+		graphics.text(font, next, kx + kw + gap, textY, UiStyle.fade(UiStyle.mix(rim | 0xFF000000, 0xFFFFFFFF, 0.35F), open), true);
 	}
 
 	/** The box under the wheel: the name (uncovered left to right) and all of what it does, as tall as it needs. */

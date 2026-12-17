@@ -1,6 +1,7 @@
 package com.jaymospowers.client.alchemy;
 
 import com.jaymospowers.alchemy.picks.SkinDraughts;
+import com.jaymospowers.client.McaLooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.Minecraft;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 final class SkinLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	/** How much of the colour shows over the skin (0-255). */
 	static final int ALPHA = 0x8C;
+	private static final Identifier WASH = Identifier.fromNamespaceAndPath("jaymosnanites", "textures/misc/white.png");
 
 	SkinLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
 		super(renderer);
@@ -42,11 +45,11 @@ final class SkinLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			return;
 		}
 		SkinDraughts.Worn worn = player.getAttached(SkinDraughts.WORN);
-		if (worn == null || state.skin == null) {
+		if (worn == null) {
 			return;
 		}
 		int tint = ALPHA << 24 | worn.rgb() & 0xFFFFFF;
-		collector.order(1).submitModel(this.getParentModel(), state, poseStack, RenderTypes.entityTranslucent(state.skin.body().texturePath()), lightCoords,
+		collector.order(1).submitModel(McaLooks.skinBody(this.getParentModel()), state, poseStack, RenderTypes.entityTranslucent(WASH), lightCoords,
 			OverlayTexture.NO_OVERLAY, tint, null, EntityRenderState.NO_OUTLINE);
 	}
 }

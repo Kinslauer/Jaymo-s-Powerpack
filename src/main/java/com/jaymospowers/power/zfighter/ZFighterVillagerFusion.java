@@ -166,7 +166,7 @@ public final class ZFighterVillagerFusion {
 	}
 
 	/** Whether {@code villager} would fuse with {@code player} (willing: trusts him). */
-	static boolean trusts(Villager villager, ServerPlayer player) {
+	public static boolean trusts(Villager villager, ServerPlayer player) {
 		return hearts(villager, player) >= TRUSTED_HEARTS || MCA && Mca.tied(villager, player)
 			|| !isMca(villager) && villager.getGossips().getReputation(player.getUUID(), type -> true) >= TRUSTED_REPUTATION;
 	}

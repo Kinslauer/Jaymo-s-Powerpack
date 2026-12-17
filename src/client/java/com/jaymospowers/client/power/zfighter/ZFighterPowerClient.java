@@ -52,7 +52,7 @@ public final class ZFighterPowerClient implements PowerClient {
 	private static int attackHeld;
 	private static boolean comboOn;
 
-	/** Whether the bare-handed hold combo is going (Combo Clash's string stands aside for it, {@code ComboClashClient}). */
+	/** Whether the bare-handed hold combo is going (the string stands aside for it, {@code FightingClient}). */
 	public static boolean holdCombo() {
 		return comboOn;
 	}
@@ -170,10 +170,10 @@ public final class ZFighterPowerClient implements PowerClient {
 			guardWasUp = guard;
 			ClientPlayNetworking.send(new ZFighterNet.Guard(guard));
 		}
-		// the hold combo: left mouse held, bare-handed, not at a block (that's digging). In Combo Clash's combat mode his
+		// the hold combo: left mouse held, bare-handed, not at a block (that's digging). In combat mode his
 		// moves are its 4-hit string's instead (ZFighterCombo#clashSwing), so it holds off
 		boolean attack = minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& !com.jaymospowers.client.compat.ComboClashClient.active()
+			&& !com.jaymospowers.client.combat.FightingClient.active()
 			&& player.getMainHandItem().isEmpty() && !guard && !RaceHoldClient.holding() && !ZFighterLineage.ape(player)
 			&& !(ZFighterLineage.of(player) == ZFighterLineage.VERDANT && RaceHoldClient.yielded(player))
 			// (0.17.7) left-click held on someone downed is the execution's

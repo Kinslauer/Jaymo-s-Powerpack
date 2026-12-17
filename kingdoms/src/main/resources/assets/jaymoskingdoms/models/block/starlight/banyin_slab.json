@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/banyin_planks",
+    "side": "jaymoskingdoms:block/starlight/banyin_planks",
+    "top": "jaymoskingdoms:block/starlight/banyin_planks"
+  }
+}

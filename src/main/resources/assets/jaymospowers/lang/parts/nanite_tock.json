@@ -26,6 +26,9 @@
   "tock.jaymosnanites.talk.suit": "\"Suiting you.\"",
   "tock.jaymosnanites.talk.bridge": "\"Bridging.\"",
   "tock.jaymosnanites.talk.report": "\"Energy at %s%%.\"",
+  "tock.jaymosnanites.talk.all_out": "\"All legs loose. Stay behind them.\"",
+  "tock.jaymosnanites.talk.stand_down": "\"Standing down. They're sulking.\"",
+  "tock.jaymosnanites.legs.guide": "\"I'll point the legs. You keep swinging.\"",
   "tock.jaymosnanites.talk.unknown": "\"Not one of mine. Scan, suit up, bridge, report.\"",
   "tock.jaymosnanites.level.2": "\"I'm learning your habits. Most of them.\"",
   "tock.jaymosnanites.level.3": "\"I can see further now.\"",
@@ -57,5 +60,10 @@
   "tock.jaymosnanites.echo.him": "Tock, the usual.",
   "tock.jaymosnanites.echo.tock": "Shield up. Decoy out. Do try not to die, sir.",
   "tock.jaymosnanites.bench.build": "\"Holding the parts. Go on.\"",
-  "tock.jaymosnanites.bench.study": "\"Your notes are slower than your hands. I'll keep up.\""
+  "tock.jaymosnanites.bench.study": "\"Your notes are slower than your hands. I'll keep up.\"",
+  "talk.jaymospowers.tinkerer.tock.offer": "\"Tock. My nanite mind, the one that does my sums and fetches my kettle. I could give you a copy, here and now: same mind, fresh swarm. Do you want it?\"",
+  "talk.jaymospowers.tinkerer.tock.take": "Take it",
+  "talk.jaymospowers.tinkerer.tock.turn_down": "Not yet",
+  "talk.jaymospowers.tinkerer.tock.declined": "\"No? Hm. Most people grab. You'd be amazed how many grab. ...I like you better for it. Leave it with me a few days.\"",
+  "talk.jaymospowers.tinkerer.tock.keeping": "\"I'm keeping it warm for you. A few days. It wants to be sure of you, and frankly so do I.\""
 }

@@ -226,7 +226,8 @@ public final class Crowds {
 
 	/** A foe that fights hand to hand and can circle: not an archer, not a boss, not too big. */
 	private static boolean melee(Mob m) {
-		return m instanceof PathfinderMob && !(m instanceof RangedAttackMob) && !(m.getMainHandItem().getItem() instanceof ProjectileWeaponItem)
+		// (the Within's opponents all fight you together: Andy's pick, 2026-12-16)
+		return m instanceof PathfinderMob && !com.jaymospowers.core.within.WithinFoes.isFoe(m) && !(m instanceof RangedAttackMob) && !(m.getMainHandItem().getItem() instanceof ProjectileWeaponItem)
 			&& m.getBbWidth() < AttackTells.HEAVY_WIDTH && m.getMaxHealth() < BOSS_HEALTH && !m.isPassenger();
 	}
 

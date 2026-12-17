@@ -25,13 +25,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Picking the blows of your string (Andy, 2026-12-08: "weapon forms should let you pick the attacks in your string,
- * something like the five arts belt. before unlocking, you do the default 4 hit string"). Combo Clash's 4-hit string
+ * something like the five arts belt. before unlocking, you do the default 4 hit string"). the 4-hit string
  * with a weapon Better Combat knows throws that weapon's own attacks ({@code compat.BetterCombatClash}): by default the
  * first three blows step through them and the fourth is the finisher, the heaviest. A pick is an attack's place in the
  * weapon's list, so attacks added to a weapon go on the end of it. Each of the {@link #BLOWS} places can be set to any
  * of the weapon's attacks, from the Within's string editor ({@code core.within.WithinEditor}; the character menu's
- * Strings and Styles tab only shows them, Andy's picks for the Within, 2026-12-14), with nothing to learn first (Andy,
- * 2026-12-15: "you should always be able to edit if you are in the within"). Picks are kept per kind of
+ * Strings and Styles tab only shows them, Andy's picks for the Within, 2026-12-14), with no Weapon Forms needed (Andy,
+ * 2026-12-15: "you should always be able to edit if you are in the within"). The weapon's own attacks are always
+ * yours; a swing offered after them (Fiery's, the Hellish Quart cuts) goes in once you've learnt it by seeing it land
+ * and stopping it ({@link Learning}; Andy's pick m3, 2026-12-16, now that every fighter throws them: {@link #open}).
+ * Picks are kept per kind of
  * weapon (Better Combat's category: every sword shares one string, every axe another), and a place left on "default"
  * throws what it did before. Blows past the fourth's place (a Z
  * Fighter's longer string) throw the third place's pick.
@@ -169,21 +172,36 @@ public final class StringPicks {
 
 	/**
 	 * The attack {@code player} picked for the {@code blow}th blow of their string with {@code stack} (counting from 1),
-	 * or null for the default string's: nothing picked there, or a pick past the weapon's attacks. (Andy, 2026-12-15: whatever
-	 * was set in the Within is thrown, with no Weapon Forms or learnt swing needed first.)
+	 * or null for the default string's: nothing picked there, a pick past the weapon's attacks, or a swing not learnt yet
+	 * ({@link #open}). (Andy, 2026-12-15: no Weapon Forms needed first.)
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
 		int pick = pickAt(player, kind(stack), place);
-		return pick >= 0 && pick < attacks ? pick : null;
+		return pick >= 0 && pick < attacks && open(player, stack, pick) ? pick : null;
+	}
+
+	/**
+	 * Whether {@code player} may put {@code stack}'s {@code attack}th attack ({@code BetterCombatClash#attacks}) in a string
+	 * and throw it (Andy's pick m3, 2026-12-16: "a weapon's own attacks are always yours, any other swing goes in your
+	 * string in the Within only once learnt"): one of the weapon's own, always; a swing offered after them once learnt
+	 * ({@link Learning#knows}), or in creative. Either side (the learnt swings are synced to their owner).
+	 */
+	public static boolean open(Player player, ItemStack stack, int attack) {
+		if (attack < 0 || attack < BetterCombatClash.own(stack) || player.isCreative()) {
+			return true;
+		}
+		List<String> attacks = BetterCombatClash.attacks(stack);
+		return attack < attacks.size() && Learning.knows(player, Learning.SWING + attacks.get(attack));
 	}
 
 	/**
 	 * The punch {@code player} picked for the {@code blow}th blow (from 1) of {@code style}'s string, or null for the
-	 * style's own: not learnt, nothing picked there, or a punch the style can't throw ({@code Boxing#pickable}).
+	 * style's own: not known ({@code Boxing#known}: learnt, or in creative), nothing picked there, or a punch the style
+	 * can't throw ({@code Boxing#pickable}).
 	 */
 	public static com.jaymospowers.boxing.Boxing.@Nullable Punch fistPicked(Player player, com.jaymospowers.boxing.Boxing.Style style, int blow, boolean finisher) {
-		if (com.jaymospowers.boxing.Boxing.level(player, style) <= 0) {
+		if (!com.jaymospowers.boxing.Boxing.known(player, style)) {
 			return null;
 		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
@@ -248,6 +266,16 @@ public final class StringPicks {
 	 * next move of the footing they stand in, as Reason's string engine starts the blow ({@code combat.strings.StringEngine#footingPick});
 	 * else the string's own pick there.
 	 */
+	/**
+	 * (Abilities in strings) The raw pick of the {@code blow}th blow (from 1) of the string {@code player} fights just now:
+	 * whatever is set there, even an ability's ({@code combat.strings.AbilityPlaces}). Blows past the fourth's place throw
+	 * the third place's.
+	 */
+	public static int pickFor(Player player, int blow, boolean finisher) {
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		return pickAt(player, activeKind(player), place);
+	}
+
 	private static int pickAt(Player player, String kind, int place) {
 		Integer footing = com.jaymospowers.combat.strings.StringEngine.footingPick(player);
 		return footing != null ? footing : picks(player, kind).get(place);
@@ -267,14 +295,22 @@ public final class StringPicks {
 	 * ({@code combat.strings.Footings}).
 	 */
 	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
+		if (com.jaymospowers.combat.strings.AbilityPlaces.isAbility(attack)) {
+			// (abilities in strings) one of their own abilities, or a whole string's move, in any string they keep
+			return keeps(player, kind) && com.jaymospowers.combat.strings.AbilityPlaces.mayPick(player, attack);
+		}
 		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
 		if (tail != null) {
 			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
-			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
-				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
-				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
+			return keeps(player, kind) && com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
 		}
 		return attack >= DEFAULT && allowed(player, kind, attack);
+	}
+
+	/** Whether {@code kind} is a string {@code player} keeps (tail moves and abilities can go in any of them). */
+	public static boolean keeps(Player player, String kind) {
+		return kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+			|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem()));
 	}
 
 	private static void put(ServerPlayer player, String kind, int place, int attack) {
@@ -312,14 +348,15 @@ public final class StringPicks {
 		if (kind.startsWith(FISTS)) {
 			com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.Style.byId(kind.substring(FISTS.length()));
 			com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
-			return style != null && com.jaymospowers.boxing.Boxing.level(player, style) > 0
+			// (a style they know: learnt, or any style in creative)
+			return style != null && com.jaymospowers.boxing.Boxing.known(player, style)
 				&& (attack == DEFAULT || attack < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[attack]));
 		}
-		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within, no more requirement of having
-		// learned before") any of a weapon's attacks, Weapon Forms or not, learnt or not
+		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within") any of a weapon's own attacks,
+		// Weapon Forms or not; (pick m3, 2026-12-16) a swing offered after them once it's learnt
 		ItemStack main = player.getMainHandItem();
 		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
 		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
-		return attacks > 0 && attack < attacks;
+		return attacks > 0 && attack < attacks && open(player, sample, attack);
 	}
 }

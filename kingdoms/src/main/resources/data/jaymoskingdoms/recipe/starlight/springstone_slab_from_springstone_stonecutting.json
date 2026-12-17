@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:springstone",
+  "result": {
+    "count": 2,
+    "id": "jaymoskingdoms:springstone_slab"
+  }
+}

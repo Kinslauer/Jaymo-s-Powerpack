@@ -1,0 +1,169 @@
+{
+  "title": "The False Lights",
+  "arc": "The Wrecker's Daughter",
+  "start": {
+    "by": "notice",
+    "weight": 2,
+    "notice": {
+      "title": "A light where no house stands",
+      "lines": [
+        "A lantern has been seen on the headland on stormy nights, where no house stands and no lamp ought to be.",
+        "Two boats have come in on the rocks below it this season, thinking it the harbour.",
+        "Whoever will go and see whose lantern, see the one who pinned this."
+      ],
+      "hand": "a harbour clerk's hand, cramped, the ink run with salt"
+    }
+  },
+  "cast": {
+    "daughter": {
+      "character": "wreckers_daughter",
+      "body": "villager",
+      "job": "fisherman",
+      "female": true,
+      "at": "headland",
+      "hours": "night"
+    },
+    "lamp_man": {
+      "name": ["Jory Pascoe", "Hab Trist", "Wenna's Tom"],
+      "body": "fighter",
+      "female": false,
+      "at": "headland",
+      "hours": "night",
+      "health": 45,
+      "damage": 5,
+      "armor": 4,
+      "hand": "minecraft:iron_axe",
+      "chest": "minecraft:leather_chestplate",
+      "men": 1
+    }
+  },
+  "places": {
+    "headland": {
+      "at": "wild",
+      "from": "home",
+      "dist": [140, 260],
+      "name": "the headland"
+    }
+  },
+  "first": "ask",
+  "steps": {
+    "ask": {
+      "do": "talk",
+      "who": "giver",
+      "say": [
+        "Two boats on the rocks, and both crews swear they steered for a harbour light. There's no harbour under that headland. There's only rocks and whoever's waiting on them with a cart.",
+        "Go up after dark. See who's holding the lantern. Don't do anything brave. Just come back and tell me."
+      ],
+      "replies": [
+        {
+          "say": "I'll go up tonight.",
+          "i_say": "I'll go up the headland tonight and see.",
+          "then": "to_headland",
+          "journal": "Someone hangs a false light on {place:headland} on stormy nights and brings boats onto the rocks. {giver} asked me to go up after dark and see who."
+        },
+        {
+          "say": "Wreckers are the watch's work.",
+          "i_say": "Wreckers are the watch's business, not mine.",
+          "then": "end:refused"
+        }
+      ]
+    },
+    "to_headland": {
+      "do": "go",
+      "to": "headland",
+      "goal": "Go up {place:headland} after dark",
+      "then": "girl"
+    },
+    "girl": {
+      "do": "talk",
+      "who": "daughter",
+      "when": "night",
+      "goal": "After dark, find who is on {place:headland}",
+      "not_now": "Nothing up here by day but gorse and gulls. Come back after dark.",
+      "say": [
+        "Who's that? Don't. Don't shout. They'll hear you on the path.",
+        "{shake}I'm not lighting it. I'm putting it out.{/shake} Every night it's stormy I come up and put it out, and every night he sends somebody up to light it again.",
+        "He's my father. I'm {daughter}. Please. His man's coming up the path now."
+      ],
+      "replies": [
+        {
+          "say": "Stay behind me.",
+          "i_say": "Stay behind me. I'll deal with him.",
+          "then": "lamp_man",
+          "journal": "The one putting out the false light on {place:headland} is {daughter}, the wrecker's own daughter. Her father's man is coming up to light it again."
+        }
+      ]
+    },
+    "lamp_man": {
+      "do": "foe",
+      "who": "lamp_man",
+      "when": "night",
+      "goal": "Stop {lamp_man} lighting the false lantern",
+      "taunt": "Out of the way. There's a ship off the point and the old man wants her.",
+      "plea": "All right! All right. I'll not light it. I only carry the oil. I only carry it.",
+      "mercy": "Go down and tell him the lamp stays dark.",
+      "thanks": "I'll tell him. He'll not like it.",
+      "slain": "after",
+      "spared": "after"
+    },
+    "after": {
+      "do": "talk",
+      "who": "daughter",
+      "goal": "Speak with {daughter}",
+      "say": [
+        "There. Look out past the point. Her lights. She's bearing off. She's going round.",
+        "If you tell the harbour, they'll hang him. He's a wrecker and he's my father, and I can't make those two things into one thing. What will you do?"
+      ],
+      "replies": [
+        {
+          "say": "I'll say the light's out for good.",
+          "i_say": "I'll tell them the lamp's out for good, and nothing about whose it was. Keep it out.",
+          "then": "watch",
+          "journal": "I kept {daughter}'s secret. I will tell the harbour only that the lamp is out for good."
+        },
+        {
+          "say": "I'll tell the harbour whose light it is.",
+          "i_say": "I'm telling the harbour whose light it is. Two crews nearly drowned.",
+          "against": ["mercy"],
+          "then": "end:told_harbour",
+          "journal": "I told {daughter} I would name her father to the harbour. She went down the cliff path without another word."
+        }
+      ]
+    },
+    "watch": {
+      "do": "wait",
+      "days": [2, 3],
+      "wake": "letter",
+      "letter": {
+        "from": "{daughter}",
+        "lines": [
+          "Two storms since, and the headland's been dark both nights. He sits by the fire and doesn't talk to me.",
+          "Thank you. I've never written that to anybody. It looks strange."
+        ]
+      },
+      "then": "end:kept_dark"
+    }
+  },
+  "endings": {
+    "kept_dark": {
+      "karma": {"light": 2},
+      "text": "The false light on {place:headland} was the wrecker's, and his daughter {daughter} had been putting it out. I stopped his man and kept her secret. The headland is dark now.",
+      "reward": {"coins": 5, "reputation": 3},
+      "marks": ["wreck_lights_dark"],
+      "town": [
+        "No more lights on the headland. Whoever it was has given it up. Two boats came in safe last week in weather that would've had them."
+      ]
+    },
+    "told_harbour": {
+      "text": "The false light on {place:headland} was the wrecker's. I named him to the harbour. His daughter {daughter} has not spoken to me since.",
+      "reward": {"coins": 8, "reputation": 2},
+      "marks": ["wreck_lights_told"],
+      "town": [
+        "They took the old wrecker off the point in irons. His girl stood at the door and watched them do it, and never said a word."
+      ]
+    },
+    "refused": {
+      "text": "I left the headland lantern to the watch."
+    }
+  }
+}

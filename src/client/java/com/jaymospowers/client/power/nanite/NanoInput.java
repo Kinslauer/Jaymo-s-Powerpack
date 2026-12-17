@@ -83,13 +83,6 @@ public final class NanoInput {
 	private static final double THRUST_CLEAR = 1.0;
 	/** Where the mod's keys are listed in Controls. */
 	private static final KeyMapping.Category KEYS = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "nanotech"));
-	/**
-	 * The shield wall key, and whether it was held last tick. (Z, not G: in 26.x G is the game's own Quick Actions key,
-	 * so G would raise a wall and open a server's quick actions at once. Not R either: the Iris shader mod reloads
-	 * shaders on R. Z is free, and easy to hold while you steer.)
-	 */
-	public static final KeyMapping WALL_KEY = new KeyMapping("key.jaymosnanites.wall", InputConstants.UNKNOWN.getValue(), KEYS);
-	private static boolean wallWasDown;
 	/** The emote key: says your last body text again. */
 	public static final KeyMapping EMOTE_KEY = new KeyMapping("key.jaymosnanites.emote", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The scan pulse key: ores and creatures nearby light up through walls for a few seconds. */
@@ -133,11 +126,16 @@ public final class NanoInput {
 	public static final KeyMapping BRIDGE_KEY = new KeyMapping("key.jaymosnanites.bridge", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The legs form: your lower half into nanites, or back (Andy's picks l1, u3: the old wall climber's key). */
 	public static final KeyMapping LEGS_KEY = new KeyMapping("key.jaymosnanites.legs", InputConstants.UNKNOWN.getValue(), KEYS);
+	/**
+	 * (Andy's nanite suit pick c1) The four legs out of your back, or in: in the legs form; from your own body, the legs
+	 * form with them out. Also on the power wheel.
+	 */
+	public static final KeyMapping BACK_LEGS_KEY = new KeyMapping("key.jaymosnanites.back_legs", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** All the keys above, for registering. */
-	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
+	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, BACK_LEGS_KEY};
 	/** Every Nanotech Body key (for spotting keys shared with other mods: see KeyClash). */
-	public static final KeyMapping[] ALL_KEYS = {WALL_KEY, EMOTE_KEY, SCAN_KEY, SUIT_KEY, DECOY_KEY, MENU_KEY, WHEEL_KEY, SIZE_KEY,
-		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY, GLOVES_KEY, FLIGHT_SET_KEY};
+	public static final KeyMapping[] ALL_KEYS = {EMOTE_KEY, SCAN_KEY, SUIT_KEY, DECOY_KEY, MENU_KEY, WHEEL_KEY, SIZE_KEY,
+		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, BACK_LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY, GLOVES_KEY, FLIGHT_SET_KEY};
 	/** Thrusters asked for from the ground: sent once the hop has you in the air (a tick number, or -1). */
 	private static int thrustAfterHop = -1;
 	/** Your size last tick (a change shows a label). */
@@ -292,7 +290,8 @@ public final class NanoInput {
 		}
 		gestureKeys(player, state);
 		while (WHEEL_KEY.consumeClick()) {
-			if (minecraft.gui.screen() == null && state.absorbed() && !player.isSpectator()) {
+			if (minecraft.gui.screen() == null && !player.isSpectator() && (state.absorbed()
+				|| com.jaymospowers.power.nanite.chamber.NaniteChamber.status(player) != com.jaymospowers.power.nanite.chamber.NaniteChamber.NONE)) {
 				PowerWheel.open(minecraft, player);
 			}
 		}
@@ -306,13 +305,6 @@ public final class NanoInput {
 			}
 			lastCharge = charge;
 		}
-		final boolean wallDown = WALL_KEY.isDown();
-		if (wallDown && !wallWasDown && state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.WALL)) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.WALL));
-		} else if (!wallDown && wallWasDown) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.UNWALL));
-		}
-		wallWasDown = wallDown;
 		while (SUIT_KEY.consumeClick()) {
 			if (state.absorbed() && (com.jaymospowers.power.nanite.server.SuitEnchanting.isBook(minecraft.player.getMainHandItem())
 				|| com.jaymospowers.power.nanite.server.SuitEnchanting.isBook(minecraft.player.getOffhandItem()))) {
@@ -429,6 +421,12 @@ public final class NanoInput {
 	public static void grappleClick(final Minecraft minecraft) {
 		final LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.level == null || !useFresh || !worldHasMod() || !player.getMainHandItem().isEmpty()) {
+			return;
+		}
+		if (com.jaymospowers.power.nanite.server.SuitSkin.ready(player) && !player.isShiftKeyDown()
+			&& (minecraft.hitResult == null || minecraft.hitResult.getType() != HitResult.Type.BLOCK)) {
+			useFresh = false;
+			send(new NanoPayloads.Action(NanoPayloads.Action.DART));
 			return;
 		}
 		if (minecraft.hitResult != null && minecraft.hitResult.getType() != HitResult.Type.MISS) {
@@ -705,6 +703,9 @@ public final class NanoInput {
 		}
 		while (LEGS_KEY.consumeClick()) {
 			send(new NanoPayloads.Action(NanoPayloads.Action.LEGS));
+		}
+		while (BACK_LEGS_KEY.consumeClick()) {
+			send(new NanoPayloads.Action(NanoPayloads.Action.BACK_LEGS));
 		}
 	}
 

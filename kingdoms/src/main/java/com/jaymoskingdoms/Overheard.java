@@ -118,6 +118,9 @@ final class Overheard {
 	private record Line(String who, Component words) {
 	}
 
+	/** How often the one listening in a scene nods along to a line (Andy's pick d3). */
+	static final float LISTENER_NODS = 0.5F;
+
 	private static final class Scene {
 		final Villager a, b;
 		final List<Line> lines;
@@ -571,6 +574,11 @@ final class Overheard {
 		} else {
 			voice(level, speaker, SoundEvents.VILLAGER_AMBIENT);
 			Chats.emote(level, speaker, low.startsWith("ha") ? Chats.Emote.LAUGH : words.endsWith("?") ? Chats.Emote.RUB_HEAD : Chats.Emote.GESTURE);
+		}
+		// (Andy's pick d3) the one listening has turned to the speaker (above) and nods along now and then
+		Villager listener = speaker == s.a ? s.b : s.a;
+		if (!words.endsWith("?") && !low.startsWith("no") && !low.startsWith("never") && listener.getRandom().nextFloat() < LISTENER_NODS) {
+			Chats.emote(level, listener, Chats.Emote.NOD);
 		}
 		s.next = tick + LINE_TICKS + words.length() * LETTER_TICKS;
 		return true;

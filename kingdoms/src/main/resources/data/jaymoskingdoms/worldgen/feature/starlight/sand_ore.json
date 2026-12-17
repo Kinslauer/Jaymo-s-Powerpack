@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 64,
+  "targets": [
+    {
+      "state": "jaymoskingdoms:twilight_sand",
+      "target": {
+        "block": "jaymoskingdoms:dusted_gravel",
+        "predicate_type": "minecraft:block_match"
+      }
+    }
+  ]
+}

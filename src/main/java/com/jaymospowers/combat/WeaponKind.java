@@ -134,6 +134,22 @@ public enum WeaponKind {
 		return blows.clone();
 	}
 
+	/**
+	 * The blows {@code stack} strikes, by name ("cut", "thrust", "blunt"), empty when it is no weapon we know: for Jaymo's
+	 * Kingdoms' creatures that take one kind of blow better than another ({@code DamageKinds}), asked by reflection.
+	 */
+	public static String[] blowNames(ItemStack stack) {
+		WeaponKind kind = stack.isEmpty() ? null : of(stack);
+		if (kind == null) {
+			return new String[0];
+		}
+		String[] names = new String[kind.blows.length];
+		for (int i = 0; i < names.length; i++) {
+			names[i] = kind.blows[i].name().toLowerCase(java.util.Locale.ROOT);
+		}
+		return names;
+	}
+
 	/** The share of this kind's blow {@code piece}'s own material lets through ({@link ArmourDeflect}), its blows evened out. */
 	public float deflect(ItemStack piece) {
 		float sum = 0.0F;

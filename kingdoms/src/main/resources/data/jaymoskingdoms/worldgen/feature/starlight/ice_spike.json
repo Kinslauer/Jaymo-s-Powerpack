@@ -1,0 +1,24 @@
+{
+  "type": "jaymoskingdoms:starlight/spike",
+  "block": "jaymoskingdoms:thin_eternal_ice",
+  "height": [
+    25,
+    35
+  ],
+  "radius": [
+    4,
+    7
+  ],
+  "minor_count": [
+    1,
+    4
+  ],
+  "minor_height": [
+    10,
+    15
+  ],
+  "minor_radius": [
+    4,
+    7
+  ]
+}

@@ -98,6 +98,7 @@ public final class SeaCalls {
 	}
 
 	private static void spend(ServerPlayer player, int slot, int cooldown) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		NEXT.computeIfAbsent(player.getUUID(), k -> new long[SLOTS])[slot] = player.level().getGameTime() + cooldown;
 	}
 

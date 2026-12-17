@@ -1,6 +1,7 @@
 package com.jaymospowers.mixin;
 
 import com.jaymospowers.water.SeaTides;
+import com.jaymospowers.water.VillageFountains;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -23,7 +24,7 @@ abstract class SeaTidesRandomTickMixin {
 	@Dynamic("randomTick is added to WaterFluid by Flowing Fluids' MixinWaterFluid, or by Kitchen's RainRefillMixin")
 	@Inject(method = "randomTick", at = @At("HEAD"), cancellable = true, require = 0)
 	private void jaymospowers$tideHolds(ServerLevel level, BlockPos pos, FluidState state, RandomSource random, CallbackInfo ci) {
-		if (SeaTides.held(level, pos)) {
+		if (SeaTides.held(level, pos) || VillageFountains.held(level, pos)) {
 			ci.cancel();
 		}
 	}

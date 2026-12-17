@@ -2,7 +2,7 @@ package com.jaymospowers.client.stamina;
 
 import com.jaymospowers.client.KneeBend;
 import com.jaymospowers.client.PoseBlend;
-import com.jaymospowers.client.compat.ComboClashClient;
+import com.jaymospowers.client.combat.FightingClient;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.jaymospowers.power.zfighter.ZFighterCombo;
@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Cancels are hard cuts, both ways</b> (Andy, 2026-12-03: "the cancel should actually cancel the previous animation
  * and clearly play the dash, and the dash itself can be canceled into the punch animation, dont try to blend it ...
  * 'animation cancelling' for a reason"). A dodge out of a swing has the whole body from its first frame: the swing stops
- * being drawn ({@link #holdsBody}; Combo Clash's clip is cut, {@code ComboClashClient#cutForDodge}, and not drawn while the
+ * being drawn ({@link #holdsBody}; the string's swing is cut, {@code FightingClient#cutForDodge}, and not drawn while the
  * dodge has the body, {@code PlayerPoserMixin}) and the dash's limbs and turn are all there at once. A blow thrown out of a
  * dodge takes the body back the same frame its own motion starts, with no fade either way ({@link #cutIn}).</li>
  * </ul>
@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>A dash to the side or back is the upright lunge</b> of Nov 23 to 30 ({@link #lunge(float, float, float, float[])}): planted on its feet the
  * way it goes, hips dropped, the body leaning in, the guard up and the head level on what it dodged. A dash ahead is the
  * low skid.</li>
- * <li><b>Some dashes aren't ours to draw</b> ({@link Dodge#look}): Combo Clash's own forward dash in its combat mode, and
+ * <li><b>Some dashes aren't ours to draw</b> ({@link Dodge#look}): the fight's forward dash in combat mode ({@code fight_dash_front}, drawn by {@code CoreMotionPal}), and
  * the Legends Core evades for the acrobatic ({@code CoreMotionPal}). The body is left to them ({@link #handedOff}).</li>
  * </ul>
  * The flip in the air ({@link Dodge#FLIP}) and the stretch of Rubber-folk and Verdants are drawn here too, as they were.
@@ -173,7 +173,7 @@ public final class EvadePose {
 	}
 
 	/**
-	 * Whether {@code player}'s dodge {@code now} isn't ours to draw ({@link Dodge#look}): Combo Clash draws its own dash, and the
+	 * Whether {@code player}'s dodge {@code now} isn't ours to draw ({@link Dodge#look}): the fight draws its own forward dash, and the
 	 * Legends Core's evade is played where PAL draws it (not your own body seen from your eyes, which stays ours).
 	 */
 	private static boolean handedOff(Player player, Now now) {
@@ -187,7 +187,7 @@ public final class EvadePose {
 	public static boolean holdsBody(Player player) {
 		Now now = now(player);
 		if (now == null || now.kind() == Dodge.FLIP || now.kind() == Dodge.DASH && now.look() == Dodge.LOOK_CLASH) {
-			// (Combo Clash's own dash is its motion's: it isn't held back under ours)
+			// (the fight's forward dash is its own clip's: it isn't held back under ours)
 			return false;
 		}
 		Track track = TRACKS.get(player.getId());
@@ -216,7 +216,7 @@ public final class EvadePose {
 		if (armSwing && state.swingAnimation > 0.0F || CombatAnimCompat.attack(player) != null || player.getAttached(ZFighterCombo.MOVE) != null) {
 			return true;
 		}
-		String clash = player instanceof AbstractClientPlayer client ? ComboClashClient.motion(client) : null;
+		String clash = player instanceof AbstractClientPlayer client ? FightingClient.motion(client) : null;
 		return clash != null && !clash.equals("run") && !clash.equals("jump") && !clash.equals("fall");
 	}
 
@@ -266,7 +266,7 @@ public final class EvadePose {
 		}
 		boolean handed = handedOff(player, now);
 		if (handed && now.look() == Dodge.LOOK_CLASH) {
-			// Combo Clash's own dash: its motion has the body (and a blow out of it is its own to cut to)
+			// the fight's forward dash: its clip has the body (and a blow out of it is its own to cut to)
 			track.handedAt = time;
 			track.at = Float.NEGATIVE_INFINITY;
 			return;

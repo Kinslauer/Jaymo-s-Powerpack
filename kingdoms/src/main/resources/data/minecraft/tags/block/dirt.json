@@ -8,6 +8,10 @@
     "graveyard:tg_dirt",
     "graveyard:tg_coarse_dirt",
     "minecraft:dirt",
-    "minecraft:coarse_dirt"
+    "minecraft:coarse_dirt",
+    "jaymoskingdoms:muddy_banyin_roots",
+    "jaymoskingdoms:nightfall_mud",
+    "jaymoskingdoms:glowing_nightfall_mud",
+    "jaymoskingdoms:fantasy_grass_block"
   ]
 }

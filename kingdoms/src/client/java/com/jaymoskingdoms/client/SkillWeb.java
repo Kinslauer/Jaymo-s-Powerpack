@@ -6,12 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * (0.7.514) Where every perk sits on the skill web: one big circle with you at its middle, split in three
- * (Strength on top, Survival lower right, Stealth lower left). Each of a pillar's old pages is a branch running outward
- * from it; a perk's ring is how deep it sits along its requirements, so a pick's place shows what it leads to. The bridge
- * perks sit on the borders between two pillars. Positions are in web units, from the middle; the screen scales them.
- */
+/** The three pillar sectors, snapped onto distinct cells with space for names and connector lanes. */
 final class SkillWeb {
 	/** The first ring, the gap between rings, how far out the pillar crests and the branch gates sit (web units). */
 	static final double R0 = 240.0, STEP = 48.0, CREST_R = 80.0, GATE_R = 150.0;
@@ -141,6 +136,16 @@ final class SkillWeb {
 	static final List<Label> LABELS = new ArrayList<>();
 	private static final Map<Skills.Perk, Integer> DEPTH = new EnumMap<>(Skills.Perk.class);
 
+	private static final SkillRoutes ROUTES = new SkillRoutes(2);
+
+	static List<SkillRoutes.Point> route(Spot from, Spot to) {
+		return ROUTES.between(point(from), point(to));
+	}
+
+	private static SkillRoutes.Point point(Spot s) {
+		return new SkillRoutes.Point((int)s.x() / CELL_W * SkillRoutes.STEP, (int)s.y() / CELL_H * SkillRoutes.STEP);
+	}
+
 	private SkillWeb() {
 	}
 
@@ -202,9 +207,38 @@ final class SkillWeb {
 		return d;
 	}
 
+	static final int CELL_W = 88, CELL_H = 64;
+	static final Spot HUB = new Spot(0, 0);
+	private static final java.util.Set<Spot> occupied = new java.util.HashSet<>(List.of(HUB));
+
+	/** Keep the direction and depth of a branch, resolving collisions in the nearest vacant cell. */
 	private static Spot polar(double degrees, double r) {
 		double a = Math.toRadians(degrees);
-		return new Spot(r * Math.cos(a), r * Math.sin(a));
+		double x = r * Math.cos(a) / STEP, y = r * Math.sin(a) / STEP;
+		int col = (int)Math.round(x), row = (int)Math.round(y);
+		for (int radius = 0; ; radius++) {
+			Spot best = null;
+			double distance = Double.MAX_VALUE;
+			for (int i = col - radius; i <= col + radius; i++) {
+				for (int j = row - radius; j <= row + radius; j++) {
+					Spot cell = new Spot(i * CELL_W, j * CELL_H);
+					double d = (i - x) * (i - x) + (j - y) * (j - y);
+					if (d < distance && !occupied.contains(cell)) {
+						best = cell;
+						distance = d;
+					}
+				}
+			}
+			if (best != null) {
+				occupied.add(best);
+				return best;
+			}
+		}
+	}
+
+	private static Spot direction(double degrees, double r) {
+		double a = Math.toRadians(degrees);
+		return new Spot(r * Math.cos(a) * CELL_W / STEP, r * Math.sin(a) * CELL_H / STEP);
 	}
 
 	static {
@@ -261,6 +295,9 @@ final class SkillWeb {
 			int n = onBorder.merge(angle, 1, Integer::sum) - 1;
 			SPOTS.put(perk, polar(angle, R0 + (BRIDGE_RING + BRIDGE_RING_STEP * n) * STEP));
 		}
+		for (Spot spot : occupied) {
+			ROUTES.block(point(spot));
+		}
 	}
 
 	/** Whether {@code perk} sits on a pillar's branch of the web: not a bridge, not the Scholar's, not moved into a class tree. */
@@ -270,7 +307,7 @@ final class SkillWeb {
 
 	/** The point to look at for a pillar: the middle of its wedge, between its first rings. */
 	static Spot focus(Skills.Pillar pillar) {
-		return polar((from(pillar) + to(pillar)) / 2.0, R0 + STEP);
+		return direction((from(pillar) + to(pillar)) / 2.0, R0 + STEP);
 	}
 
 	/** The web's bounds (web units): its perks and branch names, {min x, min y, max x, max y}. */

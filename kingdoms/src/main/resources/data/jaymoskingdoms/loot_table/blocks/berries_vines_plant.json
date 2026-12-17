@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "jaymoskingdoms:berries_vines_plant",
+        "state": {
+          "berries": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "jaymoskingdoms:lunar_berries"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:blocks/berries_vines_plant"
+}

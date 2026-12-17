@@ -105,7 +105,10 @@ public enum Mimic {
 	MEDICAL("medical_nanites", List.of(), List.of(), cost(Items.GLISTERING_MELON_SLICE, 1, Items.SUGAR, 1, Items.REDSTONE, 1),
 		null, 0, 0, 2, "jaymosnanites:medical_nanites"),
 	MENDING("mending_nanites", List.of(), List.of(), cost(Items.DIAMOND, 1, Items.AMETHYST_SHARD, 1, Items.GLASS_BOTTLE, 1, Items.REDSTONE, 1),
-		null, 0, 0, 1, "jaymosnanites:mending_nanites");
+		null, 0, 0, 1, "jaymosnanites:mending_nanites"),
+	/** (Andy's nanite suit pick v1) the Nanite Chamber, where a host leaves their swarm at home, built at a Tinkerer's bench. */
+	CHAMBER("nanite_chamber", List.of(), List.of(), cost(Items.IRON_INGOT, 6, Items.GLASS, 3, Items.AMETHYST_SHARD, 4, Items.REDSTONE_BLOCK, 1),
+		null, 0, 0, 1, "jaymosnanites:nanite_chamber");
 
 	/** What it costs to build, item by item. */
 	public record Part(Item item, int count) {

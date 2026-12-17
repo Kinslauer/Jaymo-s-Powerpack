@@ -140,6 +140,80 @@ public final class NanoAttachments {
 		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all())
 	);
 
+	// Low five bits are missing plates, the next five are dents.
+	public static final AttachmentType<Integer> SKIN = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "skin"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.INT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Integer> OFFERED = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "offered_piece"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> GUARD_START = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "guard_start"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<Long> DART_MARK = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "dart_mark"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	public static final AttachmentType<com.jaymospowers.power.nanite.server.SuitSkin> REPAIRS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "repairs"), builder -> builder.initializer(com.jaymospowers.power.nanite.server.SuitSkin::new));
+
+	/**
+	 * (Andy's nanite suit pick r1) A torn plate's cubes on their way back to you: where they came off and the game time they
+	 * started back ({@link #LOOSE_TICKS} to reach you). Synced so everyone sees them tumble back over the ground.
+	 */
+	public record Loose(double x, double y, double z, long start) {
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Loose> STREAM =
+			net.minecraft.network.codec.StreamCodec.composite(
+				net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Loose::x, net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Loose::y,
+				net.minecraft.network.codec.ByteBufCodecs.DOUBLE, Loose::z, net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Loose::start, Loose::new);
+	}
+
+	/** How long (ticks) a torn plate takes to come back to you. */
+	public static final int LOOSE_TICKS = 200;
+	public static final AttachmentType<Loose> LOOSE = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "loose_plate"),
+		builder -> builder.syncWith(Loose.STREAM, AttachmentSyncPredicate.all()));
+
+	public static final AttachmentType<java.util.Map<Integer, String>> ELEMENTS = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_elements"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(
+			com.mojang.serialization.Codec.STRING.xmap(Integer::valueOf, Object::toString),
+			com.mojang.serialization.Codec.STRING)).copyOnDeath());
+
+	/** Separate air store for the sealed suit (ticks, 0 to SuitSeal.AIR_MAX). Full again after dying. */
+	public static final AttachmentType<Integer> AIR = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_air"),
+		builder -> builder
+			.initializer(() -> com.jaymospowers.power.nanite.server.SuitSeal.AIR_MAX)
+			.persistent(com.mojang.serialization.Codec.INT)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+	/** Whether the sealed suit's air store is actively draining (drives the thin HUD bar). */
+	public static final AttachmentType<Boolean> AIR_DRAINING = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_air_draining"),
+		builder -> builder
+			.initializer(() -> false)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
+	/** Game time until which the suit's plates glow hot from atmospheric reentry. Synced to everyone. */
+	public static final AttachmentType<Long> REENTRY_GLOW = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "reentry_glow"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+
+	/** Server-only cooldown: game time until the auto-seal air-blackout rescue may fire again. */
+	public static final AttachmentType<Long> AIR_REVIVE_AT = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "air_revive_at"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.LONG));
+
+	public static int skin(net.minecraft.world.entity.Entity entity) {
+		Integer skin = entity.getAttached(SKIN);
+		return skin == null ? 0 : skin;
+	}
+
+	public static int available(net.minecraft.world.entity.Entity entity) {
+		return suitPieces(entity) & ~skin(entity);
+	}
+
 	public static int suitPieces(final net.minecraft.world.entity.Entity entity) {
 		final Integer pieces = entity.getAttached(SUIT_PIECES);
 		return pieces != null ? pieces & SUIT_ALL : SUIT_ALL;

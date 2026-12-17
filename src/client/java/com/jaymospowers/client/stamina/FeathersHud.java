@@ -24,6 +24,10 @@ import net.minecraft.util.Mth;
  * doesnt feel handicapped for no reason and can go fix it." So what you can't use stays on the bar, at its end, looking like
  * what took it: charred and glowing (heat), waterlogged (drowned lungs), gnawed empty (hunger). In the cold, which slows
  * the refill, the bar frosts over. Gold is a power's bonus, red is strain, pale is run dry.
+ * <p>
+ * Andy (2026-12-15, "what is blocking my wind?"): the looks alone didn't say what they were. So while anything holds the bar
+ * back, a small picture of it sits right of the bar (a drumstick, a drop, a flame, a snowflake), and each time one starts its
+ * word shows under the bar for {@link #NOTICE} ticks. While a quarter or more is held back the bar stays up.
  */
 public final class FeathersHud {
 	/** Pixels for each point, the bar's height, a pip's size and the gaps. */
@@ -39,8 +43,23 @@ public final class FeathersHud {
 	private static final int PIP_SPENT = 0xFF3A3A40;
 	private static final String ID = "jaymospowers:stamina";
 	private static final int ROW = 4;
+	/** A cause's picture (5 x 5), the gap before the first and between them; the word line's height under the bar. */
+	private static final int ICON = 5, ICONS_GAP = 3, ICON_GAP = 2, WORD_H = 10;
+	/** The causes, in the order their pictures sit: hunger, drowned lungs, heat, cold. */
+	private static final int HUNGER = 0, WATER_C = 1, HEAT = 2, COLD = 3, CAUSES = 4;
+	private static final String[] WORDS = {"hunger", "water", "heat", "cold"};
+	/** The pictures: one string a row, '#' the main colour, '+' the light one. */
+	private static final String[][] ICONS = {
+		{".##..", "####.", "####.", ".##+.", "....+"},
+		{"..#..", ".###.", "##+##", "#+###", ".###."},
+		{"..#..", ".##..", ".#+#.", "#+++#", ".###."},
+		{"#.#.#", ".###.", "##+##", ".###.", "#.#.#"}};
+	private static final int[][] ICON_COLORS = {{0xFFB07A44, 0xFFEDE3D0}, {WAVE, FROST}, {EMBER, GLOW}, {FROZEN, FROST}};
 
 	private static int lastSpendable = -1, lastHeld = -1, flash, hold;
+	/** Ticks left on each cause's word, and whether each held the bar back last tick. */
+	private static final int[] word = new int[CAUSES];
+	private static final boolean[] had = new boolean[CAUSES];
 	private static float alpha;
 
 	private FeathersHud() {
@@ -62,6 +81,8 @@ public final class FeathersHud {
 			lastSpendable = lastHeld = -1;
 			alpha = 0.0F;
 			hold = flash = 0;
+			java.util.Arrays.fill(word, 0);
+			java.util.Arrays.fill(had, false);
 			return;
 		}
 		if (minecraft.isPaused()) {
@@ -75,6 +96,11 @@ public final class FeathersHud {
 			flash = FLASH_TICKS;
 		}
 		lastSpendable = spendable;
+		boolean[] now = causes(view);
+		for (int c = 0; c < CAUSES; c++) {
+			word[c] = now[c] && !had[c] && lastHeld >= 0 ? NOTICE : now[c] ? Math.max(0, word[c] - 1) : 0;
+			had[c] = now[c];
+		}
 		int held = view.heat() | view.water() << 5 | view.hunger() << 10 | (view.cold() ? 1 << 16 : 0);
 		if (held != lastHeld) {
 			// (joining with nothing held back isn't news)
@@ -89,7 +115,7 @@ public final class FeathersHud {
 			pip |= PassiveBlocks.slot(packed, s) >= 0 && PassiveBlocks.used(packed, s);
 		}
 		if (view.feathers() < view.cap() || view.bonus() < view.bonusCap() || view.strain() > 0 || view.exhausted() || pip
-			|| com.jaymospowers.combat.Tempo.shaky(player)) {
+			|| com.jaymospowers.combat.Tempo.shaky(player) || (view.heat() + view.water() + view.hunger()) * 4 >= view.max()) {
 			hold = Math.max(hold, LINGER);
 		}
 		alpha = Mth.clamp(alpha + (hold > 0 ? FADE : -FADE), 0.0F, 1.0F);
@@ -106,12 +132,21 @@ public final class FeathersHud {
 			count += PassiveBlocks.slot(packed, s) >= 0 ? 1 : 0;
 		}
 		int barW = view.max() * UNIT;
-		int w = barW + 2 + (count == 0 ? 0 : PIPS_GAP + count * (PIP + GAP) - GAP);
+		boolean[] causes = causes(view);
+		int icons = 0;
+		boolean words = false;
+		for (int c = 0; c < CAUSES; c++) {
+			icons += causes[c] ? 1 : 0;
+			words |= causes[c] && word[c] > 0;
+		}
+		int iconsW = icons == 0 ? 0 : ICONS_GAP + icons * (ICON + 2 + ICON_GAP) - ICON_GAP;
+		int w = barW + 2 + iconsW + (count == 0 ? 0 : PIPS_GAP + count * (PIP + GAP) - GAP);
+		int h = H + 2 + (words ? WORD_H : 0);
 		if (alpha <= 0.01F) {
-			HudZones.rest(HudZones.FOCUS, ID, ROW, w, H + 2);
+			HudZones.rest(HudZones.FOCUS, ID, ROW, w, h);
 			return;
 		}
-		int[] at = HudZones.place(HudZones.FOCUS, ID, ROW, w, H + 2);
+		int[] at = HudZones.place(HudZones.FOCUS, ID, ROW, w, h);
 		if (at == null) {
 			return;
 		}
@@ -146,7 +181,27 @@ public final class FeathersHud {
 		if (view.cold()) {
 			frost(graphics, x, y, view.cap() * UNIT);
 		}
-		int px = x + barW + 1 + PIPS_GAP;
+		// what holds it back, by name: a picture each, and the word of any that just started under the bar
+		int px = x + barW + 1;
+		StringBuilder said = new StringBuilder();
+		for (int c = 0; c < CAUSES; c++) {
+			if (!causes[c]) {
+				continue;
+			}
+			px += c == firstCause(causes) ? ICONS_GAP : ICON_GAP;
+			fill(graphics, px, y - 1, ICON + 2, ICON + 2, HudStyle.PLATE);
+			icon(graphics, px + 1, y, c);
+			px += ICON + 2;
+			if (word[c] > 0) {
+				said.append(said.isEmpty() ? "" : ", ").append(net.minecraft.network.chat.Component
+					.translatable("hud.jaymospowers.stamina." + WORDS[c]).getString());
+			}
+		}
+		if (!said.isEmpty() && alpha > 0.1F) {
+			HudStyle.centred(graphics, Minecraft.getInstance().font, net.minecraft.network.chat.Component.literal(said.toString()),
+				x + barW / 2, y + H + 2, ARGB.multiplyAlpha(HudStyle.DIM, alpha));
+		}
+		px += PIPS_GAP;
 		for (int s = 0; s < PassiveBlocks.MAX; s++) {
 			int kind = PassiveBlocks.slot(packed, s);
 			if (kind < 0) {
@@ -155,6 +210,33 @@ public final class FeathersHud {
 			fill(graphics, px - 1, y - 1, PIP + 2, PIP + 2, HudStyle.PLATE);
 			fill(graphics, px, y, PIP, PIP, PassiveBlocks.used(packed, s) ? PIP_SPENT : PIPS[Math.min(kind, PIPS.length - 1)]);
 			px += PIP + GAP;
+		}
+	}
+
+	/** Which causes hold the bar back now (hunger, drowned lungs, heat, cold). */
+	private static boolean[] causes(Feathers.View view) {
+		return new boolean[] {view.hunger() > 0, view.water() > 0, view.heat() > 0, view.cold()};
+	}
+
+	private static int firstCause(boolean[] causes) {
+		for (int c = 0; c < CAUSES; c++) {
+			if (causes[c]) {
+				return c;
+			}
+		}
+		return -1;
+	}
+
+	/** A cause's little picture, from {@link #ICONS}. */
+	private static void icon(GuiGraphicsExtractor graphics, int x, int y, int cause) {
+		String[] rows = ICONS[cause];
+		for (int r = 0; r < rows.length; r++) {
+			for (int i = 0; i < rows[r].length(); i++) {
+				char ch = rows[r].charAt(i);
+				if (ch != '.') {
+					fill(graphics, x + i, y + r, 1, 1, ICON_COLORS[cause][ch == '+' ? 1 : 0]);
+				}
+			}
 		}
 	}
 

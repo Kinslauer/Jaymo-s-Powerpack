@@ -42,9 +42,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TownTroubles {
 	public static final String FAMINE = "famine", PLAGUE = "plague", WOUNDS = "wounds", RAID = "raid", FIRE = "fire", WAR = "war",
-		DROUGHT = "drought", MISSING = "missing", FEUD = "feud";
+		DROUGHT = "drought", MISSING = "missing", FEUD = "feud", BAD_BLOOD = "bad_blood";
 	/** When a town has more than {@link #MOST_AT_ONCE}, these come first. */
-	static final List<String> ORDER = List.of(WAR, RAID, FIRE, MISSING, FAMINE, PLAGUE, WOUNDS, DROUGHT, FEUD);
+	static final List<String> ORDER = List.of(WAR, RAID, FIRE, MISSING, FAMINE, PLAGUE, WOUNDS, DROUGHT, FEUD, BAD_BLOOD);
 
 	/** How often the towns are looked at (ticks); a town needs a player this near its seat to be looked at; how far its folk are asked. */
 	static final int CHECK_TICKS = 600;
@@ -108,9 +108,23 @@ public final class TownTroubles {
 	private static final Map<Integer, int[]> FIRES = new HashMap<>();
 	private static final Map<Integer, Long> FIRE_SINCE = new HashMap<>();
 
-	/** One quest a trouble can ask: the trade whose folk it suits ("" for any), and how it's made for a giver. */
-	private record Ask(String job, Function<Quest.Giver, Quest> make) {
+	/**
+	 * One quest a trouble can ask: the trade whose folk it suits ("" for any), and how it's made for a giver; its template;
+	 * whether it's a fight (asked first in talk, {@link TroubleTalk}); and the one person who must ask it, if anyone (a
+	 * household's head with a grudge), else null.
+	 */
+	record Ask(String job, Function<Quest.Giver, Quest> make, String template, boolean fight, @Nullable UUID by) {
+		Ask(String job, Function<Quest.Giver, Quest> make, String template, boolean fight) {
+			this(job, make, template, fight, null);
+		}
 	}
+
+	/** Bad blood: when two households' heads hate each other this much, the rest of each household sours on the other by this. */
+	static final int BAD_BLOOD_SOUR = -20;
+	/** Bad blood is over once the two heads think better of each other than this. */
+	static final int BAD_BLOOD_OVER = Neighbours.DISLIKE;
+	/** The peace offering for bad blood: a cake to sit down over. */
+	static final String PEACE_CAKE = "minecraft:cake";
 
 	private TownTroubles() {
 	}
@@ -251,6 +265,7 @@ public final class TownTroubles {
 			case WOUNDS -> hurt(folk) >= 1;
 			case DROUGHT -> !level.isRaining();
 			case FEUD -> feudWith(server, f) != null;
+			case BAD_BLOOD -> badBloodHolds(folk, t.data());
 			default -> true;
 		};
 	}
@@ -278,10 +293,102 @@ public final class TownTroubles {
 				Faction other = feudWith(server, f);
 				return other == null ? null : Integer.toString(other.id());
 			}
+			case BAD_BLOOD -> {
+				return badBlood(folk);
+			}
 			default -> {
 				return null;
 			}
 		}
+	}
+
+	// ---- bad blood between households -------------------------------------------------------------------------------------
+
+	/**
+	 * Andy's pick t4 (2026-12-16): feuds between families in a town, as well as town against town. Two grown townsfolk of
+	 * different households (not kin) who can't stand each other ({@link Neighbours#HATE}) are each the head of a side: their
+	 * data is {@code a uuid|a name|b uuid|b name}, or null if no two are at it.
+	 */
+	private static @Nullable String badBlood(List<Villager> folk) {
+		for (Villager a : folk) {
+			for (Villager b : folk) {
+				if (a == b || a.getUUID().compareTo(b.getUUID()) > 0 || McaCompat.kin(a, b) != McaCompat.STRANGERS || Neighbours.regard(a, b) > Neighbours.HATE) {
+					continue;
+				}
+				// (each side's household sours on the other: the feud is theirs too)
+				List<Villager> ours = household(folk, a), theirs = household(folk, b);
+				for (Villager x : ours) {
+					for (Villager y : theirs) {
+						if (x != a || y != b) {
+							Neighbours.shift(x, y, BAD_BLOOD_SOUR);
+						}
+					}
+				}
+				return a.getUUID() + "|" + clean(a) + "|" + b.getUUID() + "|" + clean(b);
+			}
+		}
+		return null;
+	}
+
+	private static String clean(Villager v) {
+		return v.getName().getString().replace('|', ' ');
+	}
+
+	/** {@code head} and their kin and partner among {@code folk}. */
+	static List<Villager> household(List<Villager> folk, Villager head) {
+		List<Villager> out = new ArrayList<>();
+		out.add(head);
+		for (Villager v : folk) {
+			if (v != head && McaCompat.kin(head, v) != McaCompat.STRANGERS) {
+				out.add(v);
+			}
+		}
+		return out;
+	}
+
+	/** Bad blood holds while both heads are about and still at odds. */
+	private static boolean badBloodHolds(List<Villager> folk, String data) {
+		Villager[] heads = heads(folk, data);
+		return heads != null && Neighbours.regard(heads[0], heads[1]) <= BAD_BLOOD_OVER;
+	}
+
+	/** The two heads of bad blood {@code data} among {@code folk}, or null if either isn't there. */
+	static Villager @Nullable [] heads(List<Villager> folk, String data) {
+		String[] parts = data.split("\\|", 4);
+		if (parts.length != 4) {
+			return null;
+		}
+		Villager a = null, b = null;
+		for (Villager v : folk) {
+			String id = v.getUUID().toString();
+			if (id.equals(parts[0])) {
+				a = v;
+			} else if (id.equals(parts[2])) {
+				b = v;
+			}
+		}
+		return a == null || b == null ? null : new Villager[] {a, b};
+	}
+
+	/** The names of bad blood's two heads, {@code [a, b]}; or of a feud's rival town, {@code [rival]}; else empty. For talk. */
+	static String[] parties(MinecraftServer server, int faction, String kind) {
+		Trouble t = all(Factions.level(server)).get(key(faction, kind));
+		if (t == null) {
+			return new String[0];
+		}
+		if (kind.equals(BAD_BLOOD)) {
+			String[] parts = t.data().split("\\|", 4);
+			return parts.length == 4 ? new String[] {parts[1], parts[3]} : new String[0];
+		}
+		if (kind.equals(FEUD) || kind.equals(WAR)) {
+			try {
+				Faction other = Factions.get(server, Integer.parseInt(t.data()));
+				return other == null ? new String[0] : new String[] {other.name()};
+			} catch (NumberFormatException e) {
+				return new String[0];
+			}
+		}
+		return new String[0];
 	}
 
 	private static int sick(List<Villager> folk) {
@@ -305,6 +412,20 @@ public final class TownTroubles {
 	}
 
 	/** The nearest standing neighbour of {@code f} that is its rival or at war with it, or null. */
+	/** The rival town {@code faction} is in a feud with, or null (Andy's pick k2: {@link Hits}). */
+	static @Nullable Faction rival(MinecraftServer server, int faction) {
+		Trouble t = all(Factions.level(server)).get(key(faction, FEUD));
+		if (t == null) {
+			return null;
+		}
+		try {
+			Faction other = Factions.get(server, Integer.parseInt(t.data()));
+			return other == null || other.fallen() ? null : other;
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
 	private static @Nullable Faction feudWith(MinecraftServer server, Faction f) {
 		Faction best = null;
 		double bestD = FEUD_RANGE * FEUD_RANGE;
@@ -477,6 +598,21 @@ public final class TownTroubles {
 		Collections.shuffle(asks, new java.util.Random(random.nextLong()));
 		int n = Math.min(Math.min(ASKERS_MIN + random.nextInt(ASKERS_MAX - ASKERS_MIN + 1), asks.size()), candidates.size());
 		List<UUID> askers = new ArrayList<>();
+		// (an ask that's one person's own is theirs to ask, and doesn't take a place)
+		for (Ask ask : List.copyOf(asks)) {
+			if (ask.by() != null) {
+				asks.remove(ask);
+				if (level.getEntity(ask.by()) instanceof Villager own && own.isAlive() && !Quests.offering(own)) {
+					Quest q = ask.make().apply(new Quest.Giver(own.getUUID(), own.getName().getString(), f.id(), false, QuestBoard.job(own)));
+					if (q != null) {
+						Quests.offerNow(level, own, q);
+						askers.add(own.getUUID());
+						candidates.remove(own);
+					}
+				}
+			}
+		}
+		n = Math.min(n, asks.size());
 		// (a villager of the trade the ask suits goes first, then anyone)
 		for (Ask ask : asks.subList(0, n)) {
 			Villager pick = null;
@@ -513,7 +649,7 @@ public final class TownTroubles {
 		return TROUBLE_EMERALDS + random.nextInt(TROUBLE_SPREAD + 1);
 	}
 
-	private static Quest.Reward pay(int emeralds) {
+	static Quest.Reward pay(int emeralds) {
 		return new Quest.Reward(emeralds, List.of(), Optional.empty(), Optional.empty(), TROUBLE_HEARTS, TROUBLE_REPUTATION, TROUBLE_STANDING);
 	}
 
@@ -529,7 +665,7 @@ public final class TownTroubles {
 		int count = min + random.nextInt(max - min + 1);
 		int emeralds = base(random);
 		return new Ask(job, who -> new Quest(UUID.randomUUID().toString(), Quest.GATHER, "trouble." + kind + "." + key, who,
-			new Quest.Objective(item, count, 0, Optional.empty(), Optional.empty(), "", f.name(), false), pay(emeralds), 0L));
+			new Quest.Objective(item, count, 0, Optional.empty(), Optional.empty(), "", f.name(), false), pay(emeralds), 0L), "trouble." + kind + "." + key, false);
 	}
 
 	private static @Nullable Ask slay(Faction f, RandomSource random, String kind, String key, String entity, int min, int max, String job) {
@@ -539,7 +675,7 @@ public final class TownTroubles {
 		int count = min + random.nextInt(max - min + 1);
 		int emeralds = base(random) + TROUBLE_SLAY_MORE;
 		return new Ask(job, who -> new Quest(UUID.randomUUID().toString(), Quest.SLAY, "trouble." + kind + "." + key, who,
-			new Quest.Objective(entity, count, 0, Optional.empty(), Optional.empty(), "", f.name(), false), pay(emeralds), 0L));
+			new Quest.Objective(entity, count, 0, Optional.empty(), Optional.empty(), "", f.name(), false), pay(emeralds), 0L), "trouble." + kind + "." + key, true);
 	}
 
 	/** Rubble to clear round the square. */
@@ -547,7 +683,7 @@ public final class TownTroubles {
 		int count = min + random.nextInt(max - min + 1);
 		int emeralds = base(random);
 		return new Ask(job, who -> new Quest(UUID.randomUUID().toString(), Quest.RELIEF, "trouble." + kind + "." + key, who,
-			new Quest.Objective("rubble", count, 0, Optional.of(f.seat()), Optional.empty(), "", f.name(), false), pay(emeralds), 0L));
+			new Quest.Objective("rubble", count, 0, Optional.of(f.seat()), Optional.empty(), "", f.name(), false), pay(emeralds), 0L), "trouble." + kind + "." + key, false);
 	}
 
 	/** Slay a camp's chief; null if there is no standing camp with a leader at {@code campId}. */
@@ -564,7 +700,52 @@ public final class TownTroubles {
 		}
 		int emeralds = TROUBLE_CHIEF_EMERALDS + random.nextInt(TROUBLE_SPREAD + 1);
 		return new Ask("guard", who -> new Quest(UUID.randomUUID().toString(), Quest.CHIEF, "trouble." + kind + ".chief", who,
-			new Quest.Objective("camp:" + camp.id(), 1, 0, Optional.of(camp.seat()), camp.leader(), "", camp.name(), false), pay(emeralds), 0L));
+			new Quest.Objective("camp:" + camp.id(), 1, 0, Optional.of(camp.seat()), camp.leader(), "", camp.name(), false), pay(emeralds), 0L), "trouble." + kind + ".chief", true);
+	}
+
+	/** One head of bad blood wants the other roughed up ({@link Grudges}): asked by that head only. Null if they aren't both about. */
+	private static @Nullable Ask beating(ServerLevel level, Faction f, String data) {
+		List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE), v -> v.isAlive() && !v.isBaby());
+		Villager[] heads = heads(folk, data);
+		if (heads == null) {
+			return null;
+		}
+		// (the one who hates the more asks)
+		Villager hater = Neighbours.regard(heads[0], heads[1]) <= Neighbours.HATE && level.getRandom().nextBoolean() ? heads[1] : heads[0];
+		Villager enemy = hater == heads[0] ? heads[1] : heads[0];
+		return new Ask("", who -> Grudges.make(level, hater, enemy, f, true), "grudge.beat", true, hater.getUUID());
+	}
+
+	/** The asks of {@code kind} in {@code f} just now (for talk, {@link TroubleTalk}): empty if there's no such trouble. */
+	static List<Ask> asks(ServerLevel level, Faction f, String kind) {
+		Trouble t = all(level).get(key(f.id(), kind));
+		return t == null ? List.of() : asks(level, f, t, level.getRandom());
+	}
+
+	/** Whose offer, of those {@code f}'s {@code kind} asked today, is {@code template}, if anyone's still is. */
+	static @Nullable LivingEntity offering(ServerLevel level, Faction f, String kind, String template) {
+		Trouble t = all(level).get(key(f.id(), kind));
+		if (t == null) {
+			return null;
+		}
+		for (UUID id : t.askers()) {
+			if (level.getEntity(id) instanceof LivingEntity v && v.isAlive() && Quests.offers(v, template)) {
+				return v;
+			}
+		}
+		return null;
+	}
+
+	/** {@code v} has taken up asking {@code kind} for {@code f} (from talk): their offer is taken back with the trouble's. */
+	static void asking(ServerLevel level, Faction f, String kind, LivingEntity v) {
+		Map<String, Trouble> map = new HashMap<>(all(level));
+		Trouble t = map.get(key(f.id(), kind));
+		if (t != null && !t.askers().contains(v.getUUID())) {
+			List<UUID> askers = new ArrayList<>(t.askers());
+			askers.add(v.getUUID());
+			map.put(key(f.id(), kind), t.withAsked(askers, t.asked()));
+			save(level, map);
+		}
 	}
 
 	private static List<Ask> asks(ServerLevel level, Faction f, Trouble t, RandomSource r) {
@@ -603,6 +784,9 @@ public final class TownTroubles {
 				out.add(rubble(f, r, k, "clear", 16, 32, "builder"));
 			}
 			case WAR -> {
+				// (Andy's pick t3) the enemy's rearguard still holds a post near town, and the officer who leads it
+				out.add(WarRearguard.soldiers(level, f, t.data(), r));
+				out.add(WarRearguard.officer(level, f, t.data(), r));
 				out.add(rubble(f, r, k, "rubble", 24, 40, "mason"));
 				out.add(gather(f, r, k, "iron", "minecraft:iron_ingot", 8, 16, "armorer"));
 				out.add(gather(f, r, k, "bread", "minecraft:bread", 12, 20, ""));
@@ -623,6 +807,10 @@ public final class TownTroubles {
 				out.add(peace(level, f, r, t.data()));
 				out.add(gather(f, r, k, "arrows", "minecraft:arrow", 24, 48, "fletcher"));
 				out.add(gather(f, r, k, "shields", "minecraft:shield", 2, 3, "armorer"));
+			}
+			case BAD_BLOOD -> {
+				out.add(gather(f, r, k, "peace", PEACE_CAKE, 1, 1, ""));
+				out.add(beating(level, f, t.data()));
 			}
 			default -> {
 			}
@@ -654,7 +842,7 @@ public final class TownTroubles {
 		String place = camp == null || camp.fallen() ? Component.translatableWithFallback("trouble.jaymoskingdoms.missing.wilds", "the wilds").getString() : camp.name();
 		int emeralds = TROUBLE_RESCUE_EMERALDS + random.nextInt(TROUBLE_SPREAD + 1);
 		return new Ask("", who -> new Quest(UUID.randomUUID().toString(), Quest.RESCUE, "trouble.missing.rescue", who,
-			new Quest.Objective("captive:" + captive, 1, 0, Optional.of(at), Optional.of(captive), parts[1], place, false), pay(emeralds), 0L));
+			new Quest.Objective("captive:" + captive, 1, 0, Optional.of(at), Optional.of(captive), parts[1], place, false), pay(emeralds), 0L), "trouble.missing.rescue", true);
 	}
 
 	/** A letter of peace to the ruler of the rival named in {@code data}; null if there is none. */
@@ -671,13 +859,17 @@ public final class TownTroubles {
 		String ruler = rival.type() == FactionType.KINGDOM ? "king" : rival.type() == FactionType.FIEFDOM ? "lord" : "elder";
 		int emeralds = TROUBLE_LETTER_EMERALDS + random.nextInt(TROUBLE_SPREAD + 1);
 		return new Ask("", who -> new Quest(UUID.randomUUID().toString(), Quest.DELIVER, "trouble.feud.peace", who,
-			new Quest.Objective("leader:" + rival.id() + ":" + ruler, 1, 0, Optional.of(rival.seat()), Optional.empty(), "", rival.name(), false), pay(emeralds), 0L));
+			new Quest.Objective("leader:" + rival.id() + ":" + ruler, 1, 0, Optional.of(rival.seat()), Optional.empty(), "", rival.name(), false), pay(emeralds), 0L), "trouble.feud.peace", false);
 	}
 
 	// ---- bringing goods in -----------------------------------------------------------------------------------------------
 
 	/** {@code q}, a gather quest, was just handed in to {@code f}'s villager: if it is a trouble's food or timber, it goes into the town's stores. */
 	static void handedIn(ServerLevel level, Faction f, Quest q) {
+		if (q.template().equals("trouble." + BAD_BLOOD + ".peace")) {
+			mend(level, f);
+			return;
+		}
 		boolean stocked = false;
 		for (String prefix : STOCKED) {
 			if (q.template().startsWith(prefix)) {
@@ -693,6 +885,29 @@ public final class TownTroubles {
 			// (what doesn't fit is dropped silently)
 			Storage.put(level, f, item, q.objective().count());
 		}
+	}
+
+	/**
+	 * The peace offering for bad blood is in: the two heads sit down over it. They think a good deal better of each other,
+	 * as do their households, and say so, and the bad blood is over.
+	 */
+	private static void mend(ServerLevel level, Faction f) {
+		Trouble t = all(level).get(key(f.id(), BAD_BLOOD));
+		if (t == null) {
+			return;
+		}
+		List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE), v -> v.isAlive() && !v.isBaby());
+		Villager[] heads = heads(folk, t.data());
+		if (heads != null) {
+			for (Villager x : household(folk, heads[0])) {
+				for (Villager y : household(folk, heads[1])) {
+					Neighbours.shift(x, y, -BAD_BLOOD_SOUR);
+				}
+			}
+			Neighbours.shift(heads[0], heads[1], Math.max(0, BAD_BLOOD_OVER + 10 - Neighbours.regard(heads[0], heads[1])));
+			Neighbours.say(level, heads[0], "mended", Speech.GOLD, heads[1]);
+		}
+		end(level, f, t);
 	}
 
 	// ---- for ops ---------------------------------------------------------------------------------------------------------

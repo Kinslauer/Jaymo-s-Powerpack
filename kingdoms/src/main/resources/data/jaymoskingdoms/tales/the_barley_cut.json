@@ -8,7 +8,7 @@
       "since:the_brother_who_stayed>=5"
     ],
     "letter": {
-      "from": "Corin",
+      "from": "{char:corin}",
       "seal": "Folded once and tied with a stalk of barley",
       "hand": "Addressed in a farmer's heavy hand, the letters pressed through the paper",
       "days": [
@@ -24,7 +24,7 @@
   },
   "cast": {
     "brother": {
-      "name": "Corin",
+      "character": "corin",
       "body": "villager",
       "job": "farmer",
       "female": false,
@@ -61,7 +61,7 @@
         10,
         20
       ],
-      "name": "Corin's barn"
+      "name": "{char:corin}'s barn"
     }
   },
   "first": "to_farm",
@@ -84,7 +84,7 @@
       "scene_near": {"at": "brother", "range": 32, "do": [{"op": "glimpse", "at": "brother", "ticks": 50}, {"op": "hold", "who": "brother", "item": "minecraft:iron_hoe", "ticks": 1200}, {"op": "work", "who": "brother", "every": 28, "ticks": 1200}, {"op": "hold", "who": "companion", "item": "minecraft:iron_hoe", "ticks": 1100, "delay": 80}, {"op": "work", "who": "companion", "every": 32, "ticks": 1100, "delay": 90}]},
       "scene_talk": [{"op": "look", "who": "brother", "at": "field"}, {"op": "swing", "who": "brother", "delay": 30}],
       "who": "brother",
-      "goal": "Find Corin in {place:field}",
+      "goal": "Find {char:corin} in {place:field}",
       "within": "weather",
       "until": "before the weather breaks",
       "late": "end:missed",
@@ -98,7 +98,7 @@
           "say": "Where's the scythe?",
           "i_say": "Right. Where do you keep the scythe?",
           "then": "cut",
-          "journal": "Corin wrote to say when his harvest was, which is as near as he comes to asking. I went up. He gave me the row beside his in the low field: sixteen sheaves cut and down in the barn before the weather breaks."
+          "journal": "{char:corin} wrote to say when his harvest was, which is as near as he comes to asking. I went up. He gave me the row beside his in the low field: sixteen sheaves cut and down in the barn before the weather breaks."
         },
         {
           "say": "And if the weather wins?",
@@ -124,7 +124,7 @@
           "say": "Where's the scythe?",
           "i_say": "Hand me the scythe, then.",
           "then": "cut",
-          "journal": "Corin wrote to say when his harvest was, which is as near as he comes to asking. I went up. He gave me the row beside his in the low field: sixteen sheaves cut and down in the barn before the weather breaks."
+          "journal": "{char:corin} wrote to say when his harvest was, which is as near as he comes to asking. I went up. He gave me the row beside his in the low field: sixteen sheaves cut and down in the barn before the weather breaks."
         },
         {
           "say": "I only came to say that I can't stay for it.",
@@ -135,24 +135,24 @@
     },
     "cut": {
       "do": "reap",
-      "give": [{"item": "minecraft:iron_hoe", "name": "The Scythe off the Barn Wall", "lore": ["It fits nobody at Corin's."]}],
+      "give": [{"item": "minecraft:iron_hoe", "name": "The Scythe off the Barn Wall", "lore": ["It fits nobody at {char:corin}'s."]}],
       "scene": [{"op": "swing", "who": "brother"}, {"op": "follow", "who": "brother", "dist": 3, "ticks": 6000, "delay": 20}, {"op": "hold", "who": "brother", "item": "minecraft:iron_hoe", "ticks": 6000}, {"op": "work", "who": "companion", "every": 30, "ticks": 6000, "delay": 40}, {"op": "say", "who": "brother", "line": "Long strokes. From the hip. You're not splitting kindling.", "delay": 300}, {"op": "sound", "sound": "minecraft:entity.lightning_bolt.thunder", "at": "field", "volume": 0.25, "pitch": 0.6, "only": true, "delay": 1800}, {"op": "pace", "who": "brother", "at": "field", "every": 60, "ticks": 6000, "mark": "barley_kept_pace", "delay": 40, "behind": ["Keep up. The swathe won't wait on you.", "You're stroking it, not cutting it. From the hip.", "Behind again. I'll not wait."], "even": ["That's it.", "Mm.", "Steady."], "ahead": ["There. Now you're cutting.", "Steady on. Leave a bit for me."]}],
       "scene_done": [{"op": "unfollow", "who": "brother"}],
       "at": "field",
       "count": 16,
       "crop": "minecraft:wheat",
-      "goal": "Cut the low strip beside Corin",
+      "goal": "Cut the low strip beside {char:corin}",
       "within": "weather",
       "until": "before the weather breaks",
       "late": "rained",
-      "journal": "I cut my row of the low strip beside Corin. He cuts a row and a half to my one, and did not mention it more than twice.",
+      "journal": "I cut my row of the low strip beside {char:corin}. He cuts a row and a half to my one, and did not mention it more than twice.",
       "then": "cut_done"
     },
     "cut_done": {
       "do": "talk",
       "scene_talk": [{"op": "say", "who": "brother", "line": "You kept up. Don't let it go to your head.", "delay": 20, "if": "mark:barley_kept_pace"}],
       "who": "brother",
-      "goal": "Speak with Corin",
+      "goal": "Speak with {char:corin}",
       "within": "weather",
       "until": "before the weather breaks",
       "late": "rained",
@@ -167,7 +167,7 @@
       "scene": [{"op": "sound", "sound": "minecraft:entity.lightning_bolt.thunder", "at": "field", "volume": 0.5, "pitch": 0.7, "only": true, "delay": 40}, {"op": "look", "who": "brother", "at": "field", "delay": 60}],
       "who": "brother",
       "to": "barn",
-      "goal": "Walk down to {place:barn} with Corin",
+      "goal": "Walk down to {place:barn} with {char:corin}",
       "within": "weather",
       "until": "before the weather breaks",
       "late": "rained",
@@ -183,19 +183,19 @@
       "within": "weather",
       "until": "before the weather breaks",
       "late": "rained",
-      "journal": "I had my sixteen sheaves in Corin's barn before the weather broke.",
+      "journal": "I had my sixteen sheaves in {char:corin}'s barn before the weather broke.",
       "then": "supper"
     },
     "rained": {
       "do": "talk",
       "scene": [{"op": "rain", "ticks": 3600}],
       "who": "brother",
-      "goal": "Speak with Corin",
+      "goal": "Speak with {char:corin}",
       "say": [
         "There it goes. Hear it coming over the top field. Leave the rest, you'll only tread it in.",
         "It's what one man would have got in, near enough. So I am no worse off than any other year, and I had somebody to swear at through the worst of it. That's not nothing. Come in and get dry."
       ],
-      "journal": "The weather broke before the low strip was cut and carried. Corin said it was what one man would have got in, and that he was no worse off.",
+      "journal": "The weather broke before the low strip was cut and carried. {char:corin} said it was what one man would have got in, and that he was no worse off.",
       "then": "end:half_in"
     },
     "supper": {
@@ -204,7 +204,7 @@
       "scene_talk": [{"op": "sit", "who": "brother", "facing": "player"}, {"op": "sit", "who": "companion", "facing": "brother", "delay": 10}, {"op": "hold", "who": "brother", "item": "minecraft:beetroot_soup", "ticks": 600}, {"op": "hold", "who": "companion", "item": "minecraft:beetroot_soup", "ticks": 600, "delay": 10}],
       "scene_done": [{"op": "stand", "who": "brother", "delay": 200}, {"op": "leave", "who": "brother", "far": 12, "delay": 210}, {"op": "look", "who": "companion", "at": "brother", "delay": 230}],
       "who": "brother",
-      "goal": "Go in to supper with Corin",
+      "goal": "Go in to supper with {char:corin}",
       "say": [
         "That's the door shut on it. Come up to the house. Boots off at the step. That's mother's rule, and she is not here to let you off it.",
         "There'll be three bowls. They have not all three been down off that shelf since the first winter. I had to wash the dust out of one this morning.",
@@ -215,7 +215,7 @@
           "say": "It was good barley.",
           "i_say": "That was fine barley.",
           "then": "end:harvest_home",
-          "journal": "We ate at Corin's table, out of three bowls. I said it was good barley. He said it was middling, and looked pleased."
+          "journal": "We ate at {char:corin}'s table, out of three bowls. I said it was good barley. He said it was middling, and looked pleased."
         },
         {
           "say": "The same week next year?",
@@ -233,7 +233,7 @@
       "do": "talk",
       "who": "brother",
       "say": "It's the same week every year. It's barley. It doesn't move about. Whoever is passing. I'm not asking.",
-      "journal": "We ate at Corin's table, out of three bowls. I asked about next year. He said the barley is the same week every year, for whoever is passing.",
+      "journal": "We ate at {char:corin}'s table, out of three bowls. I asked about next year. He said the barley is the same week every year, for whoever is passing.",
       "mark": "barley_next_year",
       "then": "end:harvest_home"
     },
@@ -241,14 +241,14 @@
       "do": "talk",
       "who": "brother",
       "say": "No. And don't ask it across my own table. I set three bowls, didn't I? Work that out for yourself, and don't tell me what you make it.",
-      "journal": "We ate at Corin's table, out of three bowls. I asked whether he had forgiven anything yet. He said no, and that he had set three bowls, and to work it out for myself.",
+      "journal": "We ate at {char:corin}'s table, out of three bowls. I asked whether he had forgiven anything yet. He said no, and that he had set three bowls, and to work it out for myself.",
       "then": "end:harvest_home"
     }
   },
   "endings": {
     "harvest_home": {
       "karma": {"light": 4},
-      "text": "I cut my row of Corin's low strip beside him and had it in his barn before the weather broke. He set three bowls for supper. He says he has forgiven nothing.",
+      "text": "I cut my row of {char:corin}'s low strip beside him and had it in his barn before the weather broke. He set three bowls for supper. He says he has forgiven nothing.",
       "reward": {
         "coins": 4,
         "items": [
@@ -261,8 +261,8 @@
         "barley_cut_in"
       ],
       "town": [
-        "Corin's barley was all in before the rain this year. First time in a long while. He had hands up there.",
-        "Three at Corin's table for the harvest supper, I heard. He'll have had to find a third bowl."
+        "{char:corin}'s barley was all in before the rain this year. First time in a long while. He had hands up there.",
+        "Three at {char:corin}'s table for the harvest supper, I heard. He'll have had to find a third bowl."
       ],
       "later": [
         {
@@ -271,7 +271,7 @@
             28
           ],
           "letter": {
-            "from": "Corin",
+            "from": "{char:corin}",
             "lines": [
               "The gate is on two hinges. It took eleven years and one afternoon.",
               "The barley threshed out better than middling. I'll not say good. There is a sack of it put by with nobody's name on it, should anybody be passing.",
@@ -283,7 +283,7 @@
     },
     "half_in": {
       "karma": {"light": 2},
-      "text": "The weather broke before Corin's low strip was cut and carried. He said it was what one man would have got in, and fed me all the same.",
+      "text": "The weather broke before {char:corin}'s low strip was cut and carried. He said it was what one man would have got in, and fed me all the same.",
       "reward": {
         "items": [
           "minecraft:bread*3"
@@ -294,27 +294,27 @@
         "barley_half_in"
       ],
       "town": [
-        "Corin lost half his low field to the rain again. He had help this year, and it still beat them.",
+        "{char:corin} lost half his low field to the rain again. He had help this year, and it still beat them.",
         "The barley's sprouting in the ear up at the old farm. Porridge till spring for that house."
       ]
     },
     "turned_back": {
-      "text": "I went up to Corin's farm at harvest only to say that I could not stay. He nodded at the field, not at me.",
+      "text": "I went up to {char:corin}'s farm at harvest only to say that I could not stay. He nodded at the field, not at me.",
       "marks": [
         "barley_turned_back"
       ],
       "town": [
-        "Somebody walked all the way up to Corin's at harvest and walked straight down again. He never looked up from the scythe."
+        "Somebody walked all the way up to {char:corin}'s at harvest and walked straight down again. He never looked up from the scythe."
       ]
     },
     "missed": {
-      "text": "Corin wrote to say when his harvest was. I was not there to cut it.",
+      "text": "{char:corin} wrote to say when his harvest was. I was not there to cut it.",
       "failed": true,
       "marks": [
         "barley_missed"
       ],
       "town": [
-        "Corin up at the old farm has stopped asking the carters what day it is. The barley's in, or what the rain left of it."
+        "{char:corin} up at the old farm has stopped asking the carters what day it is. The barley's in, or what the rain left of it."
       ]
     }
   }

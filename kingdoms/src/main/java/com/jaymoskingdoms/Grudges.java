@@ -102,10 +102,14 @@ final class Grudges {
 			return;
 		}
 		Villager hater = random.nextBoolean() ? a : b, enemy = hater == a ? b : a;
-		Faction f = Factions.get(level.getServer(), faction);
-		if (f != null) {
-			offer(level, hater, enemy, f, random.nextFloat() < BEAT_SHARE, false);
+		long day = Quests.day(level);
+		if (hater.isBaby() || BREWED.getOrDefault(hater.getUUID(), -1L) >= day) {
+			return;
 		}
+		// (Andy's pick k11) it comes up in talk now: a hint, then a beating, a lure, or (in the right temper) a death (Hits)
+		BREWED.put(hater.getUUID(), day);
+		Hits.brewed(hater, enemy);
+		Neighbours.say(level, hater, "grudge", Speech.YELLOW, enemy);
 	}
 
 	/** {@code hater} wants {@code enemy} dealt with: a quest on offer (gold mark), and a mutter for anyone near. False if not now. */
@@ -114,8 +118,15 @@ final class Grudges {
 		if (!forced && (hater.isBaby() || Quests.offering(hater) || BREWED.getOrDefault(hater.getUUID(), -1L) >= day)) {
 			return false;
 		}
-		RandomSource random = level.getRandom();
 		BREWED.put(hater.getUUID(), day);
+		Quests.offerNow(level, hater, make(level, hater, enemy, f, beating));
+		Neighbours.say(level, hater, "grudge", Speech.YELLOW, enemy);
+		return true;
+	}
+
+	/** {@code hater}'s grudge quest against {@code enemy}: a beating, or a lure to a quiet spot. */
+	static Quest make(ServerLevel level, Villager hater, Villager enemy, Faction f, boolean beating) {
+		RandomSource random = level.getRandom();
 		String job = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(hater.getVillagerData().profession().value()).getPath();
 		Quest.Giver who = new Quest.Giver(hater.getUUID(), hater.getName().getString(), f.id(), false, job);
 		Optional<BlockPos> spot = beating ? Optional.empty() : Optional.of(spot(level, f.seat(), random));
@@ -123,9 +134,7 @@ final class Grudges {
 			f.name(), false);
 		Quest.Reward r = new Quest.Reward(EMERALDS + random.nextInt(EMERALDS_MORE), List.of(), Optional.empty(), Optional.empty(), HEARTS, 0, 0);
 		String template = "grudge." + (beating ? "beat" : "lure") + "." + random.nextInt(STORIES);
-		Quests.offerNow(level, hater, new Quest(UUID.randomUUID().toString(), Quest.GRUDGE, template, who, o, r, 0L));
-		Neighbours.say(level, hater, "grudge", Speech.YELLOW, enemy);
-		return true;
+		return new Quest(UUID.randomUUID().toString(), Quest.GRUDGE, template, who, o, r, 0L);
 	}
 
 	/** Somewhere quiet on the outskirts, out from {@code seat}. */
@@ -145,7 +154,7 @@ final class Grudges {
 		}
 		for (Quest q : Quests.log(player)) {
 			Quest.Objective o = q.objective();
-			if (q.kind() != Quest.GRUDGE || q.counted() || !o.other().map(v.getUUID()::equals).orElse(false)) {
+			if (q.kind() != Quest.GRUDGE || Hits.is(q) || q.counted() || !o.other().map(v.getUUID()::equals).orElse(false)) {
 				continue;
 			}
 			if (o.pos().isPresent() && !died) {
@@ -187,7 +196,7 @@ final class Grudges {
 			}
 			for (Quest q : Quests.log(p)) {
 				Quest.Objective o = q.objective();
-				if (q.kind() != Quest.GRUDGE || q.counted() || o.pos().isEmpty() || o.other().isEmpty() || LURED.containsKey(o.other().get())) {
+				if (q.kind() != Quest.GRUDGE || Hits.is(q) || q.counted() || o.pos().isEmpty() || o.other().isEmpty() || LURED.containsKey(o.other().get())) {
 					continue;
 				}
 				if (level.getEntity(o.other().get()) instanceof Villager enemy && enemy.isAlive() && drawn(enemy, p) && !enemy.isSleeping()

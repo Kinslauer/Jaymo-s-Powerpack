@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:weighted",
+  "entries": [
+    {
+      "data": "jaymoskingdoms:cave_moss_plant",
+      "weight": 1
+    }
+  ]
+}

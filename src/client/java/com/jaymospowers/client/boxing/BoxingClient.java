@@ -83,9 +83,9 @@ public final class BoxingClient {
 		// punch too (Boxing.AirPunch), so shadowboxing runs the string; a click on a living thing goes the usual way
 		// (Boxing's attack event). Holding the button throws nothing more: the held attack is swallowed, except on a
 		// block, where it digs as ever.
-		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
-			if (player.isUsingItem() || !Boxing.boxing(player) || com.jaymospowers.client.compat.ComboClashClient.active()) {
-				// (in Combo Clash's combat mode the click is its string's, and the style's punches are its blows: BoxingClash)
+		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.combat.FightingClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
+			if (player.isUsingItem() || !Boxing.boxing(player) || com.jaymospowers.client.combat.FightingClient.active()) {
+				// (in combat mode the click is its string's, and the style's punches are its blows: BoxingClash)
 				return false;
 			}
 			boolean block = minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
@@ -161,8 +161,10 @@ public final class BoxingClient {
 		if (style == null) {
 			return;
 		}
+		int level = Boxing.level(player, style);
+		// (a style only open in creative has no level of its own)
 		Component text = Component.translatable("boxing.jaymospowers.hud", Component.translatable("boxing.jaymospowers.style." + style.id),
-			Boxing.level(player, style));
+			level > 0 ? Component.literal(String.valueOf(level)) : Component.translatable("boxing.jaymospowers.hud_creative"));
 		graphics.text(minecraft.font, text, graphics.guiWidth() - minecraft.font.width(text) - STYLE_MARGIN,
 			graphics.guiHeight() - minecraft.font.lineHeight - STYLE_MARGIN, STYLE_COLOR, true);
 	}

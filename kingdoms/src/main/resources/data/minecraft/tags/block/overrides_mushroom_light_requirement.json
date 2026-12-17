@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "graveyard:tg_podzol"
+    "graveyard:tg_podzol",
+    "jaymoskingdoms:nightfall_mud",
+    "jaymoskingdoms:fantasy_grass_block"
   ]
 }

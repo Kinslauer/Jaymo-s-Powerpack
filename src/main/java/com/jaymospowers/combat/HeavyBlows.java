@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
  * Andy (2026-12-12): "Heavy attack knockback is still too far the ragdoll should only happen if you interrupt an enemy heavy
  * attack or hit them during their get up animation. otherwise it should be a stronger stagger if landed, that pushes them
  * back up to 3 blocks scaling on might." What a player's heavy (held) blow does to what it lands on
- * ({@code ComboClashCompat#landed}):
+ * ({@code Fighting#landed}):
  * <ul>
  * <li><b>Floored</b> ({@link #floors}): a mob winding up a red blow of its own ({@link AttackTells#windingUpHeavy}, or a
  * Kingdoms fighter's red swing), or anyone getting up off the ground (Kitchen's {@code GetUp}). It's thrown back as its

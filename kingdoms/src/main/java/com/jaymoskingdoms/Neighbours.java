@@ -73,9 +73,25 @@ import org.jspecify.annotations.Nullable;
 final class Neighbours {
 	/** How often pairs are thought about (ticks); how often a meeting under way is (ticks). */
 	static final int EVERY = 20, STEP = 2;
-	/** The chance each think that a realm's folk start a meeting; the most under way in one realm at once. */
-	static final float MEET_CHANCE = 0.12F;
+	/**
+	 * The chance each think that a realm's folk start a meeting; the fewest a realm may have under way at once. Andy's pace
+	 * picks (2026-12-15, t1: "many more: up to about 1 in 4 free townsfolk talking at a time, in twos and threes"): more
+	 * often, and as many as keep a quarter of a realm's free grown folk talking ({@link #room}); it was three a realm.
+	 */
+	static final float MEET_CHANCE = 0.35F;
 	static final int MOST_AT_ONCE = 3;
+	/** (t1) The share of a realm's free grown folk that may be talking at once (meetings, sit-down talks). */
+	static final int TALKING_SHARE = 4;
+	/**
+	 * (t1) "two who know each other and cross paths stop for a short word (2 or 3 lines) more often than not": this near,
+	 * this likely; a pair that passed (word or no word) isn't asked again for this long (ticks).
+	 */
+	static final double PASS_NEAR = 3.5;
+	static final float PASS_CHANCE = 0.65F;
+	static final int PASS_AGAIN = 2400;
+	/** (t1) A friend of both joins a friendly meeting as its third this likely, from this near. */
+	static final float THIRD_CHANCE = 0.4F;
+	static final double THIRD_NEAR = 10.0;
 	/** How far from a seat its villagers are looked at; how near two must be to meet; how far apart ends it. */
 	static final double WATCHED = 96.0, MEET_RANGE = 14.0, APART = 28.0;
 	/** After a meeting, each of the two is left be for this long, and a bit (ticks). */
@@ -123,7 +139,9 @@ final class Neighbours {
 		GREET(1, 2, Speech.WHITE), CHAT(2, 4, Speech.WHITE), JOKE(2, 2, Speech.WHITE), GIFT(4, 2, Speech.GOLD), MEAL(3, 4, Speech.WHITE),
 		HUG(3, 2, Speech.GOLD), COURT(4, 3, Speech.GOLD), AFFECTION(3, 2, Speech.GOLD), PROPOSE(10, 2, Speech.GOLD),
 		MAKEUP(10, 2, Speech.WHITE), SPAT(-2, 2, Speech.YELLOW), SNUB(-2, 2, Speech.YELLOW), ARGUE(-4, 4, Speech.RED),
-		SHOVE(-3, 2, Speech.RED), FIGHT(-8, 7, Speech.RED);
+		SHOVE(-3, 2, Speech.RED), FIGHT(-8, 7, Speech.RED),
+		/** (t1) A short word in passing between two who know each other: two or three lines, then on their way. */
+		PASS(1, 2, Speech.WHITE);
 
 		/** What the meeting does to the regard; how many remarks (or blows) it lasts; the colour of its talk. */
 		final int regard, beats, color;
@@ -160,6 +178,11 @@ final class Neighbours {
 		final int colour;
 		/** Done talking: they go once the game time reaches it (-1 while it goes on). */
 		long parting = -1L;
+		/** (t1) How many remarks it lasts (a passing word two or three). */
+		int beats;
+		/** (t1) A friend of both who joined in, standing with them and putting in a word now and then; null if none. */
+		@Nullable Villager c;
+		boolean cArrived;
 
 		Meeting(Villager a, Villager b, int faction, Kind kind, long now) {
 			this.a = a;
@@ -168,11 +191,14 @@ final class Neighbours {
 			this.kind = kind;
 			this.started = now;
 			this.colour = Chats.colour(a.getRandom());
+			this.beats = kind.beats;
 		}
 	}
 
 	private static final Map<UUID, Meeting> MEETING = new HashMap<>();
 	private static final Map<UUID, Long> RESTING = new HashMap<>();
+	/** (t1) Pairs that crossed paths lately (both UUIDs' bits mixed), and until when they're left be. */
+	private static final Map<Long, Long> PASSED = new HashMap<>();
 	/** Each line family's lines, dealt as a shuffled deck so the same one doesn't come round again soon. */
 	private static final Map<String, ArrayDeque<Integer>> DECKS = new HashMap<>();
 
@@ -184,12 +210,42 @@ final class Neighbours {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			MEETING.clear();
 			RESTING.clear();
+			PASSED.clear();
 		});
 	}
 
 	/** {@code v} is meeting someone just now (an argument, a hug...). */
 	static boolean meeting(Villager v) {
 		return MEETING.containsKey(v.getUUID());
+	}
+
+	/**
+	 * (t1) {@code v} has stopped in passing for a short word: what they were on their way to is waited on, not dropped
+	 * ({@link Routines}).
+	 */
+	static boolean passing(Villager v) {
+		Meeting m = MEETING.get(v.getUUID());
+		return m != null && m.kind == Kind.PASS;
+	}
+
+	/** (t1) How many of realm {@code faction}'s folk are talking just now: in a meeting (a third too), or sat down to talk. */
+	static int talking(int faction) {
+		java.util.Set<Meeting> seen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+		int n = 0;
+		for (Meeting m : MEETING.values()) {
+			if (m.faction == faction && seen.add(m)) {
+				n += m.c != null ? 3 : 2;
+			}
+		}
+		return n + SitDownTalks.talking(faction);
+	}
+
+	/**
+	 * (t1) How many more of a realm's folk may start talking: up to a quarter of its free grown folk ({@code free}), never
+	 * fewer than {@link #MOST_AT_ONCE} pairs' worth.
+	 */
+	static int room(int faction, int free) {
+		return Math.max(MOST_AT_ONCE * 2, free / TALKING_SHARE) - talking(faction);
 	}
 
 	// ---- regard ------------------------------------------------------------------------------------------------------
@@ -265,22 +321,28 @@ final class Neighbours {
 			return;
 		}
 		RESTING.values().removeIf(until -> until < now);
+		PASSED.values().removeIf(until -> until < now);
 		RandomSource random = level.getRandom();
 		for (Faction f : Steadings.withAll(server)) {
-			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat()) || random.nextFloat() >= MEET_CHANCE) {
+			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			int under = 0;
-			for (Meeting m : MEETING.values()) {
-				if (m.faction == f.id()) {
-					under++;
+			List<Villager> all = Steadings.folk(level, f, WATCHED);
+			// ((t1) free grown folk: not at work; a quarter of them may be talking at once)
+			int free = 0;
+			for (Villager v : all) {
+				if (!v.isBaby() && (Routines.free(v, t) || MEETING.containsKey(v.getUUID()) || SitDownTalks.busy(v))) {
+					free++;
 				}
 			}
-			if (under >= MOST_AT_ONCE * 2) {
-				// (each meeting is in the map twice, once for each of the two)
+			int room = room(f.id(), free);
+			if (room >= 2) {
+				room -= passing(level, f, all, t, now, room);
+			}
+			if (room < 2 || random.nextFloat() >= MEET_CHANCE) {
 				continue;
 			}
-			List<Villager> folk = new java.util.ArrayList<>(Steadings.folk(level, f, WATCHED));
+			List<Villager> folk = new java.util.ArrayList<>(all);
 			folk.removeIf(v -> !free(v, t));
 			if (folk.size() < 2) {
 				continue;
@@ -298,6 +360,58 @@ final class Neighbours {
 				begin(level, f.id(), a, b, choose(level, a, b, t), now);
 			}
 		}
+	}
+
+	/**
+	 * (t1) Two of realm {@code f}'s folk who know each other cross paths (one of them, at least, on the move; neither late, nor
+	 * at work, nor already talking): more often than not they stop for a short word ({@link Kind#PASS}), two or three lines,
+	 * and go on their way, while there's {@code room} for more talking. How many began.
+	 */
+	private static int passing(ServerLevel level, Faction f, List<Villager> all, long t, long now, int room) {
+		RandomSource random = level.getRandom();
+		List<Villager> about = new ArrayList<>();
+		for (Villager v : all) {
+			if (!v.isBaby() && !MEETING.containsKey(v.getUUID()) && !RESTING.containsKey(v.getUUID()) && Routines.free(v, t) && still(v)
+				&& !SitDownTalks.busy(v) && !Meals.eating(v) && !NpcStamina.late(v) && !Tag.playing(v)) {
+				about.add(v);
+			}
+		}
+		int began = 0;
+		for (int i = 0; i < about.size() && began + 2 <= room; i++) {
+			Villager a = about.get(i);
+			if (MEETING.containsKey(a.getUUID())) {
+				continue;
+			}
+			for (int j = i + 1; j < about.size(); j++) {
+				Villager b = about.get(j);
+				if (MEETING.containsKey(b.getUUID()) || a.distanceToSqr(b) > PASS_NEAR * PASS_NEAR
+					|| a.getNavigation().isDone() && b.getNavigation().isDone() || !knows(a, b)) {
+					continue;
+				}
+				long pair = a.getUUID().getLeastSignificantBits() ^ b.getUUID().getLeastSignificantBits()
+					^ (a.getUUID().getMostSignificantBits() ^ b.getUUID().getMostSignificantBits()) * 31;
+				if (PASSED.containsKey(pair)) {
+					continue;
+				}
+				PASSED.put(pair, now + PASS_AGAIN);
+				if (random.nextFloat() >= PASS_CHANCE || regard(a, b) <= DISLIKE || !a.hasLineOfSight(b)) {
+					// (some days they only nod; and two who can't abide each other walk on by)
+					continue;
+				}
+				begin(level, f.id(), a, b, Kind.PASS, now);
+				Meeting m = MEETING.get(a.getUUID());
+				m.beats = 2 + random.nextInt(2);
+				began += 2;
+				break;
+			}
+		}
+		return began;
+	}
+
+	/** (t1) {@code a} and {@code b} know each other: they've met (a regard kept), or they're family. */
+	private static boolean knows(Villager a, Villager b) {
+		return a.getAttachedOrElse(REGARD, Map.of()).containsKey(b.getUUID()) || b.getAttachedOrElse(REGARD, Map.of()).containsKey(a.getUUID())
+			|| McaCompat.kin(a, b) != McaCompat.STRANGERS;
 	}
 
 	/**
@@ -408,10 +522,14 @@ final class Neighbours {
 			}
 			m.arrived = now;
 			m.next = now;
+			third(level, m);
 		}
 		hold(a, b);
 		if (m.kind != Kind.SNUB || m.beat < 2) {
 			hold(b, a);
+		}
+		if (m.c != null) {
+			joining(m);
 		}
 		if (m.parting >= 0L) {
 			return now < m.parting;
@@ -419,7 +537,7 @@ final class Neighbours {
 		if (now < m.next) {
 			return true;
 		}
-		if (m.beat >= m.kind.beats) {
+		if (m.beat >= m.beats) {
 			if (finish(level, m, now)) {
 				return true;
 			}
@@ -550,6 +668,10 @@ final class Neighbours {
 				}
 			}
 		}
+		if (!opener && m.c != null && m.cArrived && m.kind != Kind.GREET && random.nextBoolean()) {
+			// ((t1) the third puts in their word now and then, in the talk's colour)
+			speaker = m.c;
+		}
 		emote(level, m, speaker, other, opener);
 		Component read = m.kind == Kind.CHAT && opener && m.beat == 0 ? ErrandWork.readLine(speaker) : null;
 		if (read != null) {
@@ -557,14 +679,15 @@ final class Neighbours {
 			Speech.chat(level, speaker, read, Speech.WHITE, m.colour, SPEECH_RANGE);
 			return;
 		}
-		say(level, speaker, other, m, opener ? "open" : "answer");
+		// ((t1) a word in passing ends on a parting line)
+		say(level, speaker, other, m, m.kind == Kind.PASS && m.beat >= 2 ? "close" : opener ? "open" : "answer");
 	}
 
 	/** What {@code speaker}'s body does with its words in a meeting of {@code m.kind} ({@link Chats.Emote}). */
 	private static void emote(ServerLevel level, Meeting m, Villager speaker, Villager other, boolean opener) {
 		RandomSource random = level.getRandom();
 		Chats.Emote e = switch (m.kind) {
-			case GREET -> opener ? Chats.Emote.GESTURE : Chats.Emote.NOD;
+			case GREET, PASS -> opener ? Chats.Emote.GESTURE : Chats.Emote.NOD;
 			case CHAT -> {
 				float r = random.nextFloat();
 				yield r < 0.55F ? Chats.Emote.GESTURE : r < 0.7F ? Chats.Emote.POINT : r < 0.85F ? Chats.Emote.RUB_HEAD : Chats.Emote.NOD;
@@ -646,6 +769,12 @@ final class Neighbours {
 		int moodBy = m.kind == Kind.FIGHT ? -3 : m.kind.sour() ? -1 : m.kind.regard >= 4 ? 2 : 1;
 		McaCompat.cheer(m.a, moodBy);
 		McaCompat.cheer(m.b, moodBy);
+		if (m.c != null && m.cArrived) {
+			// ((t1) the third warms to the other two a little, as they to each other)
+			shift(m.c, m.a, 1);
+			shift(m.c, m.b, 1);
+			McaCompat.cheer(m.c, 1);
+		}
 		switch (m.kind) {
 			case FIGHT -> {
 				// (whoever took the more blows has the last, sore word; brought low by it, tears)
@@ -659,6 +788,7 @@ final class Neighbours {
 			case GREET -> {
 				if (random.nextFloat() < GREET_TO_CHAT) {
 					m.kind = Kind.CHAT;
+					m.beats = m.kind.beats;
 					m.beat = 0;
 					m.next = now + BEAT;
 					return true;
@@ -676,6 +806,7 @@ final class Neighbours {
 			case ARGUE, SHOVE -> {
 				if (regard(m.a, m.b) <= HATE && random.nextFloat() < ESCALATE * Math.max(Temperaments.escalation(m.a), Temperaments.escalation(m.b))) {
 					m.kind = m.kind == Kind.ARGUE ? Kind.SHOVE : Kind.FIGHT;
+					m.beats = m.kind.beats;
 					m.beat = 0;
 					m.next = now + BEAT / 2;
 					return true;
@@ -691,8 +822,68 @@ final class Neighbours {
 		MEETING.remove(m.a.getUUID(), m);
 		MEETING.remove(m.b.getUUID(), m);
 		RandomSource random = level.getRandom();
-		RESTING.put(m.a.getUUID(), now + REST_MIN + random.nextInt(REST_MORE));
-		RESTING.put(m.b.getUUID(), now + REST_MIN + random.nextInt(REST_MORE));
+		// ((t1) a word in passing leaves them free again sooner: it was hardly a meeting)
+		int least = m.kind == Kind.PASS ? REST_MIN / 3 : REST_MIN;
+		RESTING.put(m.a.getUUID(), now + least + random.nextInt(REST_MORE));
+		RESTING.put(m.b.getUUID(), now + least + random.nextInt(REST_MORE));
+		if (m.c != null) {
+			MEETING.remove(m.c.getUUID(), m);
+			RESTING.put(m.c.getUUID(), now + least + random.nextInt(REST_MORE));
+		}
+	}
+
+	/**
+	 * (t1) "in twos and threes": a friendly meeting (a greeting, a chat, a joke, a bite together) that has just come
+	 * together draws, now and then, a free friend of both from near by, who comes and stands with them.
+	 */
+	private static void third(ServerLevel level, Meeting m) {
+		if (m.kind != Kind.GREET && m.kind != Kind.CHAT && m.kind != Kind.JOKE && m.kind != Kind.MEAL || level.getRandom().nextFloat() >= THIRD_CHANCE) {
+			return;
+		}
+		long t = Royals.timeOfDay(level);
+		Villager best = null;
+		double bestD = THIRD_NEAR * THIRD_NEAR;
+		for (Villager o : level.getEntitiesOfClass(Villager.class, m.a.getBoundingBox().inflate(THIRD_NEAR), o -> o != m.a && o != m.b && o.isAlive())) {
+			double d = o.distanceToSqr(m.a);
+			if (d < bestD && free(o, t) && still(o) && regard(o, m.a) >= 0 && regard(o, m.b) >= 0) {
+				best = o;
+				bestD = d;
+			}
+		}
+		if (best != null) {
+			m.c = best;
+			MEETING.put(best.getUUID(), m);
+			best.getNavigation().stop();
+		}
+	}
+
+	/** (t1) The third comes to stand with the two, the three of them in a ring; once there, still, and turned to the talk. */
+	private static void joining(Meeting m) {
+		Villager c = m.c;
+		if (c == null) {
+			return;
+		}
+		if (!still(c) || c.distanceToSqr(m.a) > APART * APART) {
+			MEETING.remove(c.getUUID(), m);
+			m.c = null;
+			return;
+		}
+		Vec3 mid = m.a.position().add(m.b.position()).scale(0.5);
+		Vec3 across = m.b.position().subtract(m.a.position()).multiply(1, 0, 1);
+		across = across.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : across.normalize();
+		Vec3 side = new Vec3(-across.z, 0, across.x);
+		if (side.dot(c.position().subtract(mid)) < 0) {
+			side = side.scale(-1);
+		}
+		Vec3 spot = mid.add(side.scale(1.5));
+		if (!m.cArrived) {
+			if (c.position().distanceToSqr(spot) > 1.2 * 1.2) {
+				BehaviorUtils.setWalkAndLookTargetMemories(c, BlockPos.containing(spot), WALK, 0);
+				return;
+			}
+			m.cArrived = true;
+		}
+		hold(c, m.beat % 2 == 0 ? m.a : m.b);
 	}
 
 	// ---- talk --------------------------------------------------------------------------------------------------------

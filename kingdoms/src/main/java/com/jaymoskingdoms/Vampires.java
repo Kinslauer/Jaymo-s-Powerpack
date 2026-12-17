@@ -987,6 +987,23 @@ public final class Vampires {
 		return Vec3.atBottomCenterOf(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column));
 	}
 
+	/**
+	 * A vampire searching for a missing child ({@link ChildSnatching}, Andy 2026-12-16: "those that can fly should take to the
+	 * skies to serach"): at night, if its bat form is ready, it flies as a bat for {@code to}, over the roofs. True while it's in
+	 * the air (taken off now or already flying), false if it can't (day, resting its wings, not an NPC vampire).
+	 */
+	static boolean searchFlight(ServerLevel level, PathfinderMob mob, Vec3 to) {
+		if (FLIGHTS.containsKey(mob.getUUID())) {
+			return true;
+		}
+		Kind k = kind(mob);
+		if (k == null || k == Kind.PLAYER || !night(level.getOverworldClockTime()) || !batReady(mob, level.getGameTime())) {
+			return false;
+		}
+		takeOff(level, mob, null, to);
+		return FLIGHTS.containsKey(mob.getUUID());
+	}
+
 	/** He bursts into a bat (in a puff of smoke) and flies for {@code to}, or after {@code prey}. */
 	private static void takeOff(ServerLevel level, PathfinderMob elder, @Nullable LivingEntity prey, Vec3 to) {
 		Bat bat = EntityTypes.BAT.create(level, EntitySpawnReason.TRIGGERED);

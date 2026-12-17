@@ -68,7 +68,7 @@ public final class GearClient {
 		}
 		boolean shield = open && !player.isSpectator() && Guard.raised(player) && !Guard.weaponGuard(player.getUseItem());
 		boolean attack = minecraft.options.keyAttack.isDown();
-		boolean sprint = minecraft.options.keySprint.isDown();
+		boolean sprint = com.jaymospowers.client.Running.held(minecraft);
 		if (shield) {
 			if (attack && !attackWas) {
 				if (player.isShiftKeyDown()) {

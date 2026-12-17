@@ -1,7 +1,13 @@
 package com.jaymoskingdoms.client;
 
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -19,6 +25,14 @@ import org.jspecify.annotations.Nullable;
  * <p>Used by the talk camera's box ({@link DialogueCinematic}), the talk screens that draw their own box without MCA
  * ({@link TalkScreen}, {@link IllagerTalkScreen}) and story scenes ({@code StorySceneScreen}). {@link #draw} is the box
  * they share: the speaker's name, the line as far as it's out, and the prompt once it's all out.
+ *
+ * <p>Andy's picks d1 and d2 (after Mebahel's quest talk, ideas only): while a speaker's words type out, a soft murmur of
+ * their own voice goes with them ({@link #voice}, {@code Voices#murmur}), a syllable every {@link #MURMUR_EVERY} letters,
+ * and stops the moment a click puts the rest out. The typing waits a moment on a "..." ({@link #ELLIPSIS_PAUSE}), the box
+ * jolts on a "!" ({@link #JOLT_TICKS}), and words marked to shake or sway move ({@link TalkMarks}).
+ *
+ * <p>A new line's box rises a few pixels into place as its words fade in (Andy, 2026-12-16: "any screen that progresses
+ * should animate"), so the next line reads as new even where it looks like the last one ({@code ScreenMotion}).
  */
 public final class TypedLine {
 	/** How fast the words come out (letters a tick). */
@@ -28,15 +42,27 @@ public final class TypedLine {
 	static final int PROMPT_COLOR = 0xFFA8A8A8;
 	/** The box's padding (the box itself is in the talk look, {@link TalkLook#box}). */
 	static final int PAD = 6;
+	/** A murmur's syllable every this many letters typed; its loudness; how far its pitch wanders. */
+	static final int MURMUR_EVERY = 3;
+	static final float MURMUR_VOLUME = 0.35F, MURMUR_WANDER = 0.12F;
+	/** The typing waits this long on a "..." (ticks); the box jolts this long on a "!" (ticks). */
+	static final int ELLIPSIS_PAUSE = 10, JOLT_TICKS = 5;
 
 	private @Nullable Component text;
 	private List<FormattedCharSequence> rows = List.of();
 	private int letters;
 	private float shown;
 	private boolean acked = true;
+	/** The letters in order (for the murmur, the pauses and the jolts). */
+	private int[] chars = new int[0];
+	private @Nullable Holder<SoundEvent> murmur;
+	private int murmured, pause, jolt;
+	/** A new line rising into place. */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide rise = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
 
 	/** A new line, wrapped to {@code wrap}: it types out from its first letter and waits for its click. */
 	public void set(Component text, Font font, int wrap) {
+		text = TalkMarks.parse(text);
 		this.text = text;
 		this.rows = font.split(text, wrap);
 		int n = 0;
@@ -46,11 +72,36 @@ public final class TypedLine {
 		this.letters = n;
 		this.shown = 0.0F;
 		this.acked = false;
+		this.chars = new int[n];
+		int[] at = {0};
+		for (FormattedCharSequence row : this.rows) {
+			row.accept((index, style, codePoint) -> {
+				if (at[0] < this.chars.length) {
+					this.chars[at[0]++] = codePoint;
+				}
+				return true;
+			});
+		}
+		this.murmured = -MURMUR_EVERY;
+		this.pause = 0;
+		this.jolt = 0;
+		this.rise.rise();
+	}
+
+	/**
+	 * Whose voice the next lines are in: {@code who}'s own murmur (an MCA villager's, by the voice it already has), or none
+	 * (null: the player's own lines, a sign, a narrator).
+	 */
+	public void voice(@Nullable Entity who) {
+		Minecraft minecraft = Minecraft.getInstance();
+		this.murmur = who instanceof LivingEntity living && who != minecraft.player
+			? com.jaymoskingdoms.Voices.murmur(who.getUUID(), com.jaymoskingdoms.OtherWorldFolk.female(living)) : null;
 	}
 
 	/** No line. */
 	public void clear() {
 		this.text = null;
+		this.chars = new int[0];
 		this.rows = List.of();
 		this.letters = 0;
 		this.shown = 0.0F;
@@ -59,9 +110,45 @@ public final class TypedLine {
 
 	/** A tick of typing. */
 	public void tick() {
-		if (this.text != null && this.shown < this.letters) {
-			this.shown = Math.min(this.letters, this.shown + CHARS_PER_TICK);
+		if (this.jolt > 0) {
+			this.jolt--;
 		}
+		if (this.text == null || this.shown >= this.letters) {
+			return;
+		}
+		if (this.pause > 0) {
+			this.pause--;
+			return;
+		}
+		int from = (int) this.shown;
+		this.shown = Math.min(this.letters, this.shown + CHARS_PER_TICK);
+		int to = (int) this.shown;
+		for (int i = from; i < to && i < this.chars.length; i++) {
+			int c = this.chars[i];
+			if (Character.isLetterOrDigit(c) && i - this.murmured >= MURMUR_EVERY) {
+				this.murmured = i;
+				speak();
+			}
+			if (c == '!') {
+				this.jolt = JOLT_TICKS;
+			}
+			if (c == '.' && i >= 2 && this.chars[i - 1] == '.' && this.chars[i - 2] == '.' || c == '\u2026') {
+				// a "...": the words wait a moment, typed as far as the dots
+				this.shown = i + 1;
+				this.pause = ELLIPSIS_PAUSE;
+				return;
+			}
+		}
+	}
+
+	/** One syllable of the speaker's murmur, heard as from the screen, its pitch wandering a little. */
+	private void speak() {
+		if (this.murmur == null) {
+			return;
+		}
+		Minecraft minecraft = Minecraft.getInstance();
+		float pitch = 1.0F + (minecraft.level == null ? 0.0F : (minecraft.level.getRandom().nextFloat() - 0.5F) * 2.0F * MURMUR_WANDER);
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(this.murmur.value(), pitch, MURMUR_VOLUME));
 	}
 
 	/**
@@ -102,7 +189,7 @@ public final class TypedLine {
 
 	/** How many letters show this frame. */
 	public int shown(float partial) {
-		return this.shown >= this.letters ? this.letters : Math.min(this.letters, (int) (this.shown + partial * CHARS_PER_TICK));
+		return this.shown >= this.letters ? this.letters : this.pause > 0 ? (int) this.shown : Math.min(this.letters, (int) (this.shown + partial * CHARS_PER_TICK));
 	}
 
 	/** Whether the prompt shows: the line is all out and not yet acknowledged. */
@@ -131,6 +218,13 @@ public final class TypedLine {
 	 */
 	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
 		int shown, boolean prompt, int x0, int y1) {
+		draw(g, font, name, nameColor, rows, shown, prompt, x0, y1, 1.0F);
+	}
+
+	/** The same, its words and name faded to {@code fade} (0 to 1) as a new line comes in. */
+	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
+		int shown, boolean prompt, int x0, int y1, float fade) {
+		int ink = com.jaymoskingdoms.client.ui.ScreenMotion.fade(TalkLook.TEXT, fade);
 		int rowHeight = font.lineHeight + 1;
 		Component hint = Component.translatable(PROMPT);
 		int textWidth = 0;
@@ -148,7 +242,7 @@ public final class TypedLine {
 		TalkLook.box(g, x0, y0, x1, y1);
 		int y = y0 + PAD;
 		if (name != null) {
-			TalkLook.text(g, font, name.getVisualOrderText(), x0 + PAD, y, nameColor);
+			TalkLook.text(g, font, name.getVisualOrderText(), x0 + PAD, y, com.jaymoskingdoms.client.ui.ScreenMotion.fade(nameColor, fade));
 			y += rowHeight + 2;
 		}
 		int left = shown;
@@ -156,10 +250,19 @@ public final class TypedLine {
 			if (left <= 0) {
 				break;
 			}
-			int[] room = { left };
-			FormattedCharSequence part = sink -> row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
-			TalkLook.text(g, font, part, x0 + PAD, y, TalkLook.TEXT);
-			left -= count(row);
+			// Measuring, shadow and ink may each visit the same sequence. Each pass gets the same prefix.
+			int length = count(row);
+			int visible = left;
+			FormattedCharSequence part = visible >= length ? row : sink -> {
+				int[] room = { visible };
+				return row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
+			};
+			if (TalkMarks.moves(row)) {
+				drawMoving(g, font, part, x0 + PAD, y, ink);
+			} else {
+				TalkLook.text(g, font, part, x0 + PAD, y, ink);
+			}
+			left -= length;
 			y += rowHeight;
 		}
 		if (prompt) {
@@ -171,11 +274,27 @@ public final class TypedLine {
 		}
 	}
 
+	/** A row with letters marked to shake or sway, drawn a letter at a time, each where its mark puts it. */
+	private static void drawMoving(GuiGraphicsExtractor g, Font font, FormattedCharSequence row, int x, int y, int ink) {
+		long millis = net.minecraft.util.Util.getMillis();
+		int[] at = {x, 0};
+		row.accept((index, style, codePoint) -> {
+			FormattedCharSequence one = FormattedCharSequence.codepoint(codePoint, style);
+			int[] off = TalkMarks.offset(style.getInsertion(), at[1]++, millis);
+			TalkLook.text(g, font, one, at[0] + off[0], y + off[1], ink);
+			at[0] += font.width(one);
+			return true;
+		});
+	}
+
 	/** {@link #draw} for this line. */
 	public void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, float partial, int x0, int y1) {
 		if (this.text == null) {
 			return;
 		}
-		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0, y1);
+		// (a shout jolts the box a moment)
+		int dx = this.jolt > 0 ? (this.jolt % 2 == 0 ? 2 : -2) : 0, dy = this.jolt > 0 ? (this.jolt % 2 == 0 ? -1 : 1) : 0;
+		// (a new line rises into place, its words fading in)
+		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0 + dx, y1 + dy + this.rise.dy(), this.rise.done());
 	}
 }

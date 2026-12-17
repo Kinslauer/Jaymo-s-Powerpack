@@ -82,6 +82,40 @@ public final class PickerLayout {
 	public static final int FILL_ROW_MAX = 80, FILL_BOX_MAX = 40;
 	private int buttons, rowH, rows;
 	private int listScroll;
+	private int storyRow, storyTop;
+
+	/** Life Story shares the left frame between the preview and the account of the choice. */
+	public void storyLayout(Font font, int width, int height, List<Entry> entries) {
+		fit(width, height, 0, 0);
+		this.listW = (width - 2 * MARGIN - GAP) * 42 / 100;
+		this.listX = width - MARGIN - this.listW;
+		this.figX = this.infoX = MARGIN;
+		this.figW = this.infoW = this.listX - GAP - MARGIN;
+		int available = this.bodyBottom - this.bodyTop;
+		this.storyRow = Math.clamp(available / Math.max(1, entries.size()), 15, 34);
+		for (Entry entry : entries) {
+			// Reserve the icon, margins and scrollbar before wrapping either line.
+			int room = Math.max(1, this.listW - 34);
+			int heightNeeded = font.split(entry.name(), room).size() * Ui.LINE + 5;
+			if (entry.tag() != null) {
+				heightNeeded += 2 + font.split(entry.tag(), room).size() * Ui.LINE;
+			}
+			this.storyRow = Math.max(this.storyRow, heightNeeded);
+		}
+	}
+
+	/** Raw coordinates for the figure. Give the prose first claim on the space below it. */
+	public int[] storyPreview(GuiGraphicsExtractor g, Font font, Info info) {
+		int available = this.bodyBottom - this.bodyTop;
+		this.infoContentH = body(g, font, info, 0, 0, this.infoW - 24, 0, 0, false);
+		int head = 12;
+		int h = Math.clamp(available - head - this.infoContentH, 44, Math.max(44, available * 2 / 5));
+		int x = this.figX, y = this.bodyTop;
+		Ui.panelFramed(g, x, y, this.figW, available, info.accent());
+		g.fillGradient(x + 4, y + 4, x + this.figW - 4, y + h, 0xFF171525, 0xFF65442B);
+		this.storyTop = y + h + 6;
+		return new int[] {x + 5, y + 5, x + this.figW - 5, y + h};
+	}
 	private int infoScroll, infoContentH, infoViewH;
 	private @Nullable Object infoKey;
 	/** Where the pressable path rows were drawn last: x, y, w, h, id; and the view they scroll in. */
@@ -100,6 +134,7 @@ public final class PickerLayout {
 	 * {@code buttons} buttons stacked under the figure.
 	 */
 	public void fit(int w, int h, int top, int buttons) {
+		this.storyRow = 0;
 		this.width = w;
 		this.height = h;
 		this.buttons = buttons;
@@ -203,7 +238,7 @@ public final class PickerLayout {
 		int shown = avail / BOXES_SHOWN >= BOX_MIN ? BOXES_SHOWN : BOXES_SHOWN_SHORT;
 		int box = avail / shown;
 		int fill = avail / Math.max(1, this.rows);
-		this.rowH = Math.max(ROW_MIN, Math.max(box, Math.min(fill, this.rowMax)));
+		this.rowH = this.storyRow > 0 ? this.storyRow : Math.max(ROW_MIN, Math.max(box, Math.min(fill, this.rowMax)));
 		this.listScroll = Math.clamp(this.listScroll, 0, Math.max(0, this.rows - visibleRows()));
 	}
 
@@ -258,7 +293,7 @@ public final class PickerLayout {
 			} else {
 				rim(graphics, x, y, cw, h, 0x30FFFFFF);
 			}
-			boolean big = h > ROW_MAX;
+			boolean big = this.storyRow == 0 && h > ROW_MAX;
 			int box = big ? Math.min(h - 8, FILL_BOX_MAX) : Math.min(h - 4, 18);
 			int bx = x + (big ? 5 : 3), by = y + (h - box) / 2;
 			// a box only around a picture or the picked row's X: no empty frames on rows without one
@@ -268,7 +303,7 @@ public final class PickerLayout {
 			}
 			if (picture) {
 				// in a big box the picture grows with it
-				float k = big ? Math.max(1.0F, (box - 6) / 16.0F) : 1.0F;
+				float k = this.storyRow > 0 ? Math.min(1F, (box - 1) / 16F) : big ? Math.max(1.0F, (box - 6) / 16.0F) : 1.0F;
 				graphics.pose().pushMatrix();
 				graphics.pose().translate(bx + (box - 16 * k) / 2.0F, by + (box - 16 * k) / 2.0F);
 				graphics.pose().scale(k, k);
@@ -285,11 +320,11 @@ public final class PickerLayout {
 			int tx = picture || crossed ? bx + box + (big ? 7 : 4) : x + (big ? 7 : 4), room = x + cw - (big ? 6 : 3) - tx;
 			int nameColor = e.locked() ? Ui.HINT : isPicked ? accent : Ui.TEXT;
 			int tagColor = e.locked() ? 0xFF50505C : Ui.DIM;
-			List<FormattedCharSequence> nameLines = big ? font.split(e.name(), room) : List.of();
-			List<FormattedCharSequence> tagLines = big && e.tag() != null ? font.split(e.tag(), room) : List.of();
+			boolean wrap = big || this.storyRow > 0;
+			List<FormattedCharSequence> nameLines = wrap ? font.split(e.name(), room) : List.of();
+			List<FormattedCharSequence> tagLines = wrap && e.tag() != null ? font.split(e.tag(), room) : List.of();
 			int textH = (nameLines.size() + tagLines.size()) * Ui.LINE + (tagLines.isEmpty() ? 0 : 2);
-			if (big && textH <= h - 6) {
-				// a big row: the name and the tag wrapped in full, centred in the row's height
+			if (this.storyRow > 0 || big && textH <= h - 6) {
 				int ty = y + (h - textH) / 2 + 1;
 				for (FormattedCharSequence l : nameLines) {
 					graphics.text(font, l, tx, ty, nameColor);
@@ -365,6 +400,10 @@ public final class PickerLayout {
 			this.infoScroll = 0;
 		}
 		int x = this.infoX, y = this.bodyTop, w = this.infoW, h = this.bodyBottom - this.bodyTop;
+		if (this.storyRow > 0) {
+			drawBody(graphics, font, info, x, w, this.storyTop, y + h - 6);
+			return;
+		}
 		Ui.panelFramed(graphics, x, y, w, h, info.accent());
 		int tx = x + 10;
 		boolean icon = info.glyph() != null || !info.icon().isEmpty();
@@ -395,12 +434,51 @@ public final class PickerLayout {
 		}
 		int headEnd = Math.max(y + 40, py + (info.pills().isEmpty() ? 0 : Ui.PILL_H) + 4);
 		Ui.rule(graphics, x + 8, x + w - 8, headEnd);
-		int viewTop = headEnd + 4, viewBottom = y + h - 6;
+		drawBody(graphics, font, info, x, w, headEnd + 4, y + h - 6);
+	}
+
+	/**
+	 * (Andy 2026-12-16) The info panel at {@code x, y, w, h} instead of the info column: the life story's one-at-a-time pages
+	 * draw the choice's picture and name large above it, so this box is only its pills, story and strengths, scrolling.
+	 * The wheel scrolls it while over the box ({@link #scrolled}).
+	 */
+	public void infoAt(GuiGraphicsExtractor graphics, Font font, Info info, Object key, int mouseX, int mouseY, int x, int y, int w, int h) {
+		this.hoverX = mouseX;
+		this.hoverY = mouseY;
+		this.storyRow = 0;
+		this.infoX = x;
+		this.infoW = w;
+		if (!Objects.equals(key, this.infoKey)) {
+			this.infoKey = key;
+			this.infoScroll = 0;
+		}
+		Ui.panelFramed(graphics, x, y, w, h, info.accent());
+		int py = y + 6, px = x + 10;
+		for (Pill p : info.pills()) {
+			int pw = Ui.pillWidth(font, p.label(), p.value());
+			if (px + pw > x + w - 10 && px > x + 10) {
+				px = x + 10;
+				py += Ui.PILL_H + 2;
+			}
+			Ui.pill(graphics, font, px, py, p.label(), p.value(), p.color());
+			px += pw + 4;
+		}
+		int top = y + 2;
+		if (!info.pills().isEmpty()) {
+			top = py + Ui.PILL_H + 4;
+			Ui.rule(graphics, x + 8, x + w - 8, top);
+		}
+		drawBody(graphics, font, info, x, w, top + 4, y + h - 6);
+	}
+
+	private void drawBody(GuiGraphicsExtractor graphics, Font font, Info info, int x, int w, int viewTop, int viewBottom) {
 		this.infoViewH = viewBottom - viewTop;
 		this.viewTop = viewTop;
 		this.viewBottom = viewBottom;
 		this.pathRects.clear();
-		this.infoContentH = body(graphics, font, info, x + 10, viewTop, w - 24, viewTop, viewBottom, false);
+		if (this.storyRow == 0) {
+			this.infoContentH = body(graphics, font, info, x + 10, viewTop, w - 24, viewTop, viewBottom, false);
+		}
 		this.infoScroll = Math.clamp(this.infoScroll, 0, Math.max(0, this.infoContentH - this.infoViewH));
 		graphics.enableScissor(x + 1, viewTop, x + w - 1, viewBottom);
 		body(graphics, font, info, x + 10, viewTop - this.infoScroll, w - 24, viewTop, viewBottom, true);
@@ -411,6 +489,34 @@ public final class PickerLayout {
 	/** Lays the body out from {@code y}; draws it when {@code draw}. Returns its height. */
 	private int body(GuiGraphicsExtractor graphics, Font font, Info info, int x, int y, int w, int clipTop, int clipBottom, boolean draw) {
 		int start = y;
+		if (this.storyRow > 0) {
+			for (var line : font.split(info.name(), w)) {
+				if (draw) {
+					graphics.centeredText(font, line, x + w / 2, y, info.accent());
+				}
+				y += Ui.LINE;
+			}
+			y += 4;
+			int px = x;
+			for (Pill p : info.pills()) {
+				int pw = Ui.pillWidth(font, p.label(), p.value());
+				if (px > x && px + pw > x + w) {
+					px = x;
+					y += Ui.PILL_H + 2;
+				}
+				if (draw) {
+					Ui.pill(graphics, font, px, y, p.label(), p.value(), p.color());
+				}
+				px += pw + 4;
+			}
+			if (px > x) {
+				y += Ui.PILL_H + 4;
+			}
+			if (draw) {
+				Ui.rule(graphics, x, x + w, y);
+			}
+			y += 5;
+		}
 		for (Component para : info.story()) {
 			int color = para.getStyle().getColor() != null ? 0xFF000000 | para.getStyle().getColor().getValue() : Ui.TEXT;
 			y = paragraphs(graphics, font, para, x, y, w, color, clipTop, clipBottom, draw) + PARA_GAP;
@@ -579,7 +685,7 @@ public final class PickerLayout {
 		if (scrollY == 0.0) {
 			return false;
 		}
-		if (mouseX >= this.infoX) {
+		if (mouseX >= this.infoX && mouseX < this.infoX + this.infoW) {
 			if (this.infoContentH > this.infoViewH) {
 				this.infoScroll = Math.clamp(this.infoScroll - wheel(scrollY * SCROLL_STEP), 0, this.infoContentH - this.infoViewH);
 			}

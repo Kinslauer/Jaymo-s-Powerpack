@@ -208,6 +208,32 @@ public final class FrostPrison {
 		return false;
 	}
 
+	/** The blocks of ice round {@code entity}'s prison (empty if it isn't in one), so a burst can blow them apart. */
+	public static List<BlockPos> iceOf(LivingEntity entity) {
+		for (Prison prison : PRISONS) {
+			if (prison.target == entity) {
+				return List.copyOf(prison.ice);
+			}
+		}
+		return List.of();
+	}
+
+	/**
+	 * {@code entity} bursts out of its prison now (an Emberborn's vent, Powers' {@code RunningHot}): the ice falls away as if
+	 * its time were up. False if it isn't in one.
+	 */
+	public static boolean breakOut(LivingEntity entity) {
+		for (Iterator<Prison> it = PRISONS.iterator(); it.hasNext(); ) {
+			Prison prison = it.next();
+			if (prison.target == entity) {
+				melt(prison);
+				it.remove();
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/**
 	 * Held still with numb hands (the cold itself is the Freezing effect). (0.7.301) Without Jaymo's Powers there's no
 	 * Freezing, so they're frozen through on the spot, as before.

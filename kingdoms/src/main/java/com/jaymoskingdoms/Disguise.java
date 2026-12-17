@@ -266,7 +266,7 @@ public final class Disguise {
 			SUSPICION.put(id, now);
 			show(player, now);
 			if (near != null && level.getRandom().nextFloat() < MUTTER_CHANCE) {
-				Speech.say(level, near, Component.translatable("message.jaymoskingdoms.goblin.mutter." + level.getRandom().nextInt(MUTTERS)), Speech.YELLOW, 12.0);
+				Speech.mutter(level, near, player, Component.translatable("message.jaymoskingdoms.goblin.mutter." + level.getRandom().nextInt(MUTTERS)), Speech.YELLOW, 12.0);
 			}
 		}
 		EXPOSED.values().forEach(m -> m.values().removeIf(until -> until <= level.getGameTime()));

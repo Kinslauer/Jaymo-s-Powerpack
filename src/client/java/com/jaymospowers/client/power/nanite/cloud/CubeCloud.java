@@ -1492,7 +1492,6 @@ public final class CubeCloud {
 		// shapes that move with you, worked out from where each cube sits on the body now
 		this.live = switch (newForm) {
 			case SWARM -> SwarmShape.of(this.n, this.phase, this.priority);
-			case WALL -> WallShape.of(this.n, this.pos, this.phase, this.priority, frame.bodyYaw);
 			case BRIDGE -> BridgeShape.of(this.n, this.pos, this.phase, this.priority);
 			case SAY -> SayShape.of(this.n, this.pos, this.phase, this.priority, frame);
 			default -> null;

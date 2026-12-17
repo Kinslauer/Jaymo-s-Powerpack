@@ -175,16 +175,14 @@ public final class NanoServer {
 
 	private static final Map<UUID, Counters> COUNTERS = new HashMap<>();
 
-	/** The nanite blocks a player is holding up right now (a shield wall), and where they stood to do it. */
-	private record Works(ResourceKey<Level> dimension, Set<BlockPos> blocks, Vec3 anchor, Map<BlockPos, BlockState> originals) {
-		Works(final ResourceKey<Level> dimension, final Set<BlockPos> blocks, final Vec3 anchor) {
-			this(dimension, blocks, anchor, Map.of());
-		}
-	}
+	/** A bridge, its anchor and the blocks to restore when it folds. */
+	private record Works(ResourceKey<Level> dimension, Set<BlockPos> blocks, Vec3 anchor, Map<BlockPos, BlockState> originals) {}
 
 	private static final Map<UUID, Works> WORKS = new HashMap<>();
 
 	public static void init() {
+		SuitWork.init();
+		SuitSeal.init();
 		ServerTickEvents.END_SERVER_TICK.register(NanoServer::tick);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player instanceof ServerPlayer serverPlayer) {
@@ -213,6 +211,7 @@ public final class NanoServer {
 			}
 			SizePower.forget(newPlayer);
 			SuitEnchanting.forget(newPlayer);
+			SuitSeal.reset(newPlayer);
 			setForm(newPlayer, NanoAttachments.get(newPlayer).withForm(NanoForm.HUMAN).withSuited(false).withMimic(java.util.Optional.empty()));
 		});
 		ServerPlayerEvents.LEAVE.register(player -> {
@@ -220,11 +219,12 @@ public final class NanoServer {
 			DecoyPower.end(player.level().getServer(), player.getUUID(), DecoyPower.Ending.GONE);
 			SizePower.forget(player);
 			SuitEnchanting.forget(player);
+			SuitSeal.forget(player.getUUID());
 			COUNTERS.remove(player.getUUID());
 		});
 
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Disguise.TYPE, (payload, context) -> disguise(context.player(), payload.pos()));
-		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Action.TYPE, (payload, context) -> action(context.player(), payload.action()));
+		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Action.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> action(context.player(), payload.action())));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.Toggle.TYPE, (payload, context) -> toggle(context.player(), payload.feature(), payload.on()));
 		ServerPlayNetworking.registerGlobalReceiver(NanoPayloads.SuitEnchant.TYPE, (payload, context) ->
 			SuitEnchanting.toggle(context.player(), payload.enchantment(), payload.on()));
@@ -349,20 +349,11 @@ public final class NanoServer {
 					}
 				}
 			}
-			case NanoPayloads.Action.WALL -> {
-				if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.WALL) && !player.isFallFlying() && !player.isPassenger()
-					&& !player.isInWater() && !player.getAbilities().flying) {
-					if (!affords(player, EnergyRules.WALL_START)) {
-						return;
-					}
-					if (raiseWall(player)) {
-						setForm(player, state.withForm(NanoForm.WALL));
-						spend(player, EnergyRules.WALL_START);
-					} else {
-						player.sendOverlayMessage(Txt.t("nano_server.no_room_for_a_wall", "No room for a wall here"));
-					}
-				}
-			}
+			case NanoPayloads.Action.DART -> SuitSkin.fire(player);
+			// (Andy's nanite suit picks a1, f9) the pod: your resting swarm called to you, sent to a friend, or called back off them
+			case NanoPayloads.Action.POD_CALL -> com.jaymospowers.power.nanite.chamber.NanitePod.call(player);
+			case NanoPayloads.Action.POD_SEND -> com.jaymospowers.power.nanite.chamber.NanitePod.send(player);
+			case NanoPayloads.Action.POD_RECALL -> com.jaymospowers.power.nanite.chamber.NanitePod.recall(player);
 			case NanoPayloads.Action.UNWALL -> {
 				if (state.form() == NanoForm.WALL) {
 					takeDown(player);
@@ -482,6 +473,13 @@ public final class NanoServer {
 					}
 				}
 			}
+			// (Andy's nanite suit picks x1, x5, x7, r2) the four back legs
+			case NanoPayloads.Action.BACK_LEGS -> BackLegsServer.toggle(player);
+			case NanoPayloads.Action.ALL_OUT -> BackLegsServer.toggleAllOut(player);
+			case NanoPayloads.Action.TUG -> BackLegsServer.tug(player);
+			case NanoPayloads.Action.UNTUG -> BackLegsServer.untug(player);
+			case NanoPayloads.Action.HANG -> BackLegsServer.hang(player, true);
+			case NanoPayloads.Action.UNHANG -> BackLegsServer.hang(player, false);
 			case NanoPayloads.Action.LEGS -> {
 				// (Andy's pick l1) the legs form: your lower half pours into nanites, and back
 				if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.LEGS) && !player.isPassenger()) {
@@ -639,7 +637,7 @@ public final class NanoServer {
 	 * they climb it. Needs energy to start ({@code asked}: the player asked for it, so say why it can't).
 	 */
 	private static void rise(final ServerPlayer player, final NanoState state, final boolean asked) {
-		if (state.form() != NanoForm.LEGS || !state.feature(NanoFeatures.LEGS) || !ClimbRules.canHold(player)) {
+		if (state.form() != NanoForm.LEGS || !state.feature(NanoFeatures.LEGS) || !ClimbRules.canHold(player) || !canRise(player, state)) {
 			return;
 		}
 		if (!affords(player, EnergyRules.ARMS * 2.0F)) {
@@ -653,10 +651,18 @@ public final class NanoServer {
 		setForm(player, state.withForm(NanoForm.RISEN));
 	}
 
+	/**
+	 * Whether {@code player} may rise onto the six legs: (Andy's nanite suit pick f1) only once a second, bigger crisis has
+	 * opened them ({@link NanoFeatures#SIX_LEGS}).
+	 */
+	public static boolean canRise(final ServerPlayer player, final NanoState state) {
+		return state.feature(NanoFeatures.SIX_LEGS) && com.jaymospowers.power.nanite.form.NanoOpening.open(player, NanoFeatures.SIX_LEGS);
+	}
+
 	/** Pulled all the way there: up against a wall your nanite legs rise and take hold of it; anywhere else you're just you again. */
 	private static NanoState arrive(final ServerPlayer player, final NanoState state) {
 		final GrappleHold hold = state.grapple().orElse(null);
-		if (hold != null && GrappleRules.wall(player.level(), hold) && state.feature(NanoFeatures.LEGS) && ClimbRules.canHold(player)
+		if (hold != null && GrappleRules.wall(player.level(), hold) && state.feature(NanoFeatures.LEGS) && canRise(player, state) && ClimbRules.canHold(player)
 			&& ClimbRules.wall(player) != null) {
 			return state.withForm(NanoForm.RISEN);
 		}
@@ -694,7 +700,8 @@ public final class NanoServer {
 	 * Pays for a power where powers cost energy: true when paid (or when nothing costs anything here), false (and the
 	 * player is told what it takes) when there isn't enough.
 	 */
-	public static boolean spend(final ServerPlayer player, final float cost) {
+	public static boolean spend(final ServerPlayer player, float cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		if (cost <= 0.0F || !EnergyRules.fair(player)) {
 			return true;
 		}
@@ -871,6 +878,8 @@ public final class NanoServer {
 	}
 
 	private static void tickPlayer(final ServerPlayer player) {
+		SuitSkin.tick(player);
+		SuitSeal.tick(player);
 		NanoState state = NanoAttachments.get(player);
 		final Counters counters = counters(player);
 		final NanoForm form = state.form();
@@ -895,9 +904,9 @@ public final class NanoServer {
 		setForm(player, state);
 		// (what actually happened: a change with no room for it didn't)
 		applyPowers(player, NanoAttachments.get(player));
-		// a bridge or a wall is the body: any change out of it (into a boat in the water, say) takes it down
+		// Changing form takes down the bridge.
 		final NanoForm now = NanoAttachments.get(player).form();
-		if (now != NanoForm.BRIDGE && now != NanoForm.WALL && WORKS.containsKey(player.getUUID())) {
+		if (now != NanoForm.BRIDGE && WORKS.containsKey(player.getUUID())) {
 			takeDown(player);
 		}
 		counters.lastX = player.getX();
@@ -1003,7 +1012,7 @@ public final class NanoServer {
 		if (form == NanoForm.GLIDER) {
 			counters.flightY[counters.flightCount++ % counters.flightY.length] = player.getY();
 			// gliding into a tall wall while pushing toward it: the legs pour out, catch hold of it and climb (glide, grab, climb in one go)
-			if (player.getLastClientInput().forward() && state.feature(NanoFeatures.LEGS) && (counters.gestures & Gestures.CLIMB) != 0
+			if (player.getLastClientInput().forward() && state.feature(NanoFeatures.LEGS) && canRise(player, state) && (counters.gestures & Gestures.CLIMB) != 0
 				&& !player.isPassenger() && !player.isInWater() && FormRules.roomToStandUp(player)) {
 				final ClimbRules.Wall wall = ClimbRules.wall(player);
 				if (wall != null && ClimbRules.facing(player, wall) > CLIMB_FACING && ClimbRules.tallWall(player, wall)) {
@@ -1126,17 +1135,8 @@ public final class NanoServer {
 		}
 		counters.climbPush = 0;
 
-		// The shield wall: stays while the wall key is held (see the WALL request). Pushed away from it,
-		// moved to another world, or the power switched off: it comes down.
-		if (form == NanoForm.WALL) {
-			final Works works = WORKS.get(player.getUUID());
-			if (works == null || !state.feature(NanoFeatures.WALL) || works.dimension() != player.level().dimension()
-				|| player.position().distanceTo(works.anchor()) > 0.75 || player.isPassenger()) {
-				takeDown(player);
-				return state.withForm(NanoForm.HUMAN);
-			}
-			return state;
-		}
+		// Old saves can still carry the retired form.
+		if (form == NanoForm.WALL) return state.withForm(NanoForm.HUMAN);
 
 		// The bridge: lasts while anyone is on it (you, a friend, a horse), or you're still at your end of it. Once
 		// it's clear it pulls in after you: straight away if only you used it, after a moment if others did (so the
@@ -1284,6 +1284,11 @@ public final class NanoServer {
 	}
 
 	/** Kinetic charge: a hit you took soaks into the nanites (blows, shots and blasts; not burning, drowning and such). */
+	public static void shieldHit(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source, float blocked) {
+		spend(player, 2);
+		if (source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) chargeUp(player, source, blocked);
+	}
+
 	private static void chargeUp(final ServerPlayer player, final net.minecraft.world.damagesource.DamageSource source, final float damageTaken) {
 		final NanoState state = NanoAttachments.get(player);
 		// (every form you can be hit in soaks it up: a ball, a climber, a glider, a mob copy...)
@@ -1521,41 +1526,6 @@ public final class NanoServer {
 			NanoSounds.SPLAT, SoundSource.PLAYERS, loudness, 1.15F - 0.25F * loudness);
 	}
 
-	// ---------------------------------------------------------------- the shield wall
-
-	/**
-	 * Raises a shield wall: nanite blocks in the 3 wide, 2 tall panel right in front of the player, facing the
-	 * way they look. Only empty spaces with nothing in them get one. False if there's no room for a wall.
-	 */
-	private static boolean raiseWall(final ServerPlayer player) {
-		takeDown(player);
-		final ServerLevel level = player.level();
-		final Direction facing = player.getDirection();
-		final Direction side = facing.getClockWise();
-		final BlockPos front = player.blockPosition().relative(facing);
-		final Set<BlockPos> placed = new HashSet<>();
-		final List<BlockPos> cells = new ArrayList<>();
-		for (int up = 0; up < 2; up++) {
-			for (int across = -1; across <= 1; across++) {
-				cells.add(front.relative(side, across).above(up));
-			}
-		}
-		for (BlockPos pos : cells) {
-			if (level.getBlockState(pos).isAir() && level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(pos)).isEmpty()) {
-				placed.add(pos.immutable());
-			}
-		}
-		if (placed.size() < 2) {
-			return false;
-		}
-		// claim them first, so their own checks find them held up
-		WORKS.put(player.getUUID(), new Works(level.dimension(), placed, player.position()));
-		for (BlockPos pos : placed) {
-			level.setBlock(pos, NanoBlocks.NANITE.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
-		}
-		return true;
-	}
-
 	/** How long to lean over an edge before the bridge goes across (ticks), and the longest bridge (blocks, along the ground). */
 	private static final int BRIDGE_AFTER = 10;
 	public static final int BRIDGE_SPAN = 28;
@@ -1770,27 +1740,6 @@ public final class NanoServer {
 	}
 
 	/** Is somebody holding up a nanite block here? (Each nanite block asks this now and then.) */
-	/**
-	 * A shot hit a block someone's nanites are holding up: if it's their shield wall, the hit soaks into their kinetic
-	 * charge, as if it had hit them (block arrows, then blast back).
-	 */
-	public static void wallShot(final ServerLevel level, final BlockPos pos, final net.minecraft.world.entity.projectile.Projectile projectile) {
-		for (Map.Entry<UUID, Works> entry : WORKS.entrySet()) {
-			final Works works = entry.getValue();
-			if (works.dimension() != level.dimension() || !works.blocks().contains(pos)) {
-				continue;
-			}
-			final ServerPlayer owner = level.getServer().getPlayerList().getPlayer(entry.getKey());
-			if (owner != null && NanoAttachments.get(owner).form() == NanoForm.WALL && projectile.getOwner() != owner) {
-				// how hard it would have hit: an arrow by its speed, anything else a little
-				final float damage = projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow
-					? (float) Math.max(2.0, 2.0 * Math.min(3.0, projectile.getDeltaMovement().length())) : 2.0F;
-				chargeUp(owner, level.damageSources().thrown(projectile, projectile.getOwner()), damage);
-			}
-			return;
-		}
-	}
-
 	public static boolean holdsUp(final ServerLevel level, final BlockPos pos) {
 		if (com.jaymospowers.power.nanite.tock.TockWorks.holds(level, pos)) {
 			return true; // a wall Tock put up for the Mad Tinkerer
@@ -1852,15 +1801,12 @@ public final class NanoServer {
 		modifier(player, Attributes.ARMOR, SUIT_ARMOR, suit ? com.jaymospowers.power.nanite.form.SuitRules.armor(player, fair) : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		modifier(player, Attributes.ARMOR_TOUGHNESS, SUIT_TOUGHNESS, 0.0, AttributeModifier.Operation.ADD_VALUE);
 		final MobEffectInstance sight = player.getEffect(MobEffects.NIGHT_VISION);
-		// the sealed air and the night vision are the helmet's: only while the helmet is called on
-		final boolean helm = suit && (NanoAttachments.suitPieces(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD)) != 0;
+		// Helmet + chest sealed with air left in the store keeps underwater air full; night vision stays with the helmet.
+		final boolean helm = suit && (com.jaymospowers.power.nanite.form.SuitRules.built(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD)) != 0;
+		if (SuitSeal.protectsAir(player) && player.isEyeInFluid(FluidTags.WATER)) {
+			player.setAirSupply(player.getMaxAirSupply());
+		}
 		if (helm) {
-			if (!fair) {
-				player.setAirSupply(player.getMaxAirSupply());
-			} else if (player.isEyeInFluid(FluidTags.WATER) && (player.tickCount & 1) == 0 && player.getAirSupply() > 0
-				&& player.getAirSupply() < player.getMaxAirSupply()) {
-				player.setAirSupply(player.getAirSupply() + 1); // the helmet holds back half of each breath
-			}
 			if (sight == null || sight.getDuration() < SUIT_SIGHT - 100 && sight.isAmbient()) {
 				player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, SUIT_SIGHT, 0, true, false, true));
 			}
@@ -1911,6 +1857,9 @@ public final class NanoServer {
 			return; // no room for that shape here: stay as you are
 		}
 		NanoAttachments.set(player, next);
+		if (current.form() != next.form()) {
+			BackLegsServer.formChanged(player, next.form()); // (the four back legs go in out of the legs form)
+		}
 		if (!current.mob().equals(next.mob())) {
 			MobCopyRules.forget(player); // a new copy (or none): every mob is fooled again
 		}
@@ -2025,6 +1974,8 @@ public final class NanoServer {
 	/** Getting hurt knocks cubes off (crack), and dying powers the nanites down. */
 	private static void hurtSounds() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
+			if (damageTaken > 0 && !blocked && source.getDirectEntity() instanceof net.minecraft.world.entity.LivingEntity attacker
+				&& (source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK) || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK))) SuitWork.strike(attacker, entity);
 			if (source.getEntity() instanceof ServerPlayer attacker && entity instanceof Mob hit) {
 				final MobCopy copy = MobCopyRules.copying(attacker);
 				if (copy != null && copy.type() == hit.getType()) {

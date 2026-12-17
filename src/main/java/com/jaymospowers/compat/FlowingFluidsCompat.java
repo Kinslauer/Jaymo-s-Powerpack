@@ -24,6 +24,7 @@ public final class FlowingFluidsCompat {
 		if (!FabricLoader.getInstance().isModLoaded("flowing_fluids")) {
 			return;
 		}
+		com.jaymospowers.water.VillageFountains.init();
 		try {
 			config = Class.forName("traben.flowing_fluids.FlowingFluids").getField("config");
 			reach = config.getType().getField("playerBlockDistanceForFlowing");

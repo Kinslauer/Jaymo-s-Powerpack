@@ -216,6 +216,31 @@ final class Arrests {
 		haul(level, a, level.getGameTime());
 	}
 
+	/**
+	 * (Andy's guard-search pick g4) {@code guard} found stolen goods on {@code crook} (a townsperson, or one of the realm's own
+	 * guards) in a search: he has them by the arm already, so there's no chase; they're marched before the ruler and sentenced
+	 * like any other crook, weighed {@code weight} notoriety heavier for what they carried. False if they're held already.
+	 */
+	static boolean caughtWith(ServerLevel level, PathfinderMob crook, PathfinderMob guard, Faction f, String crime, int weight) {
+		if (ARRESTS.containsKey(crook.getUUID())) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Arrest a = new Arrest(crook, guard, f.id(), crime, now + LEAD_TICKS);
+		a.notoriety += Math.max(0, weight);
+		ARRESTS.put(crook.getUUID(), a);
+		guard.setTarget(null);
+		guard.getLookControl().setLookAt(crook, 30.0F, 30.0F);
+		if (Downed.isDowned(crook)) {
+			crook.addTag(Downed.REVIVE_TAG);
+		}
+		if (crook instanceof Villager v) {
+			Crooks.stopRunning(v);
+		}
+		lead(a, now);
+		return true;
+	}
+
 	/** {@code e} is in a guard's hands: run down and halted, being beaten down, marched or judged (not just chased). */
 	static boolean caught(Entity e) {
 		Arrest a = ARRESTS.get(e.getUUID());

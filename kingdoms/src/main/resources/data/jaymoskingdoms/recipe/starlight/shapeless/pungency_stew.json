@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "jaymoskingdoms:pungency_fruit",
+    "minecraft:rotten_flesh",
+    "minecraft:bowl"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:pungency_stew"
+  }
+}

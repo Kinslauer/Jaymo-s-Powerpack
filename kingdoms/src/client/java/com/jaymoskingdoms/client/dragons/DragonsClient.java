@@ -226,7 +226,7 @@ public final class DragonsClient {
 
 	/** Its rider holds sprint while it flies forward and isn't spent. */
 	private static boolean sprinting(Minecraft minecraft, WindDragon dragon) {
-		return minecraft.options.keySprint.isDown() && minecraft.options.keyUp.isDown() && dragon.isNoGravity() && !dragon.onGround()
+		return com.jaymoskingdoms.client.Running.held(minecraft) && minecraft.options.keyUp.isDown() && dragon.isNoGravity() && !dragon.onGround()
 			&& !dragon.isInWater() && !dragon.exhausted();
 	}
 

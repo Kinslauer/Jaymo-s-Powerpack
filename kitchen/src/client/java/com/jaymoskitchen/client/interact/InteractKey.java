@@ -50,7 +50,9 @@ import org.jspecify.annotations.Nullable;
  * The interact key's client side ({@link Interact}): Andy's picks (2026-12-13). X by default, rebindable in Controls. As you
  * walk up, the nearest usable thing in front of you within reach ({@link #CONE_DEGREES} either side of where you look, in
  * plain sight) is the key's, outlined in gold; with the crosshair on something usable, that one is the key's instead. The
- * prompt ("X: Open") is the first line of Jaymo's Powers' list right of the crosshair (it reads {@link #PROMPT}); without
+ * prompt ("X: Open") is the first line of Jaymo's Powers' list right of the crosshair (it reads {@link #PROMPT}); the
+ * outline only fades in and out once for each thing ({@link #AWAY_TICKS}), never round anything living in combat mode
+ * ({@link #combatMode}), and someone you're fighting is never the key's at all, outline or prompt ({@link #fighting}); without
  * Powers (Vanilla+) this draws the list itself, with what right-click does to a body. A loot chest nobody opened is asked
  * about once ({@link Interact.Peek}) and says "Search".
  */
@@ -69,9 +71,18 @@ public final class InteractKey {
 	 * (Andy, 2026-12-14: "the yellow interact indicator should only appear for a second instead of staying stark like it
 	 * does. it should fade in and out to be more subtle but still useful") The outline fades in over {@link #FADE_IN} ticks
 	 * as a new thing becomes the key's, holds at {@link #OUTLINE_ALPHA} until {@link #FADE_FROM}, and is gone by
-	 * {@link #FADE_GONE}; the prompt beside the crosshair stays. Looking away and back, or a new thing, shows it again.
+	 * {@link #FADE_GONE}; the prompt beside the crosshair stays. A new thing shows it again, and so does one back after
+	 * {@link #AWAY_TICKS} out of the key's pick.
 	 */
 	static final float FADE_IN = 4.0F, FADE_FROM = 16.0F, FADE_GONE = 26.0F, OUTLINE_ALPHA = 0.75F;
+	/**
+	 * (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing") A thing flashes once; it can only
+	 * flash again after it has been out of the key's pick this long (ticks, 30 s, Andy's pick). The crosshair sliding on and
+	 * off it, or its prompt changing (talk to busy), is not "out of the pick".
+	 */
+	static final int AWAY_TICKS = 600;
+	/** How long (ticks, 10 s) after a blow between you and someone they count as someone you're fighting: not the key's. */
+	static final int FIGHT_TICKS = 200;
 	/** The list's line height, padding and gap right of the crosshair (Vanilla+ only). */
 	static final int LINE = 10, PAD = 3, OFFSET = 14;
 	// ================================================================================================================
@@ -84,6 +95,21 @@ public final class InteractKey {
 	 * way it faces, across it, height} about where it stands, or null when it isn't lying down.
 	 */
 	static final String LYING = "jaymospowers:lying_box";
+	/**
+	 * Who you're fighting, each a {@code Predicate<Entity>}: Jaymo's Powers' (your fight's lock-on target), Kingdoms'
+	 * (someone busy fighting you) and Kitchen's own combat's. While the fight is on they're never the key's: no outline, no
+	 * prompt (Andy's pick, 2026-12-15).
+	 */
+	static final String[] FIGHTING = {"jaymospowers:interact_fighting", "jaymoskingdoms:interact_fighting", InteractKey.KITCHEN_FIGHTING};
+	/** Kitchen's own (Vanilla+, without Powers): its fight's lock-on. */
+	public static final String KITCHEN_FIGHTING = "jaymoskitchen:interact_fighting";
+	/**
+	 * Whether combat mode is on, each a {@code BooleanSupplier}: Jaymo's Powers' and Kitchen's own (Vanilla+). While it is,
+	 * nothing living is outlined; doors, chests and items on the ground still are (Andy's pick, 2026-12-15).
+	 */
+	static final String[] COMBAT_MODE = {"jaymospowers:interact_combat_mode", InteractKey.KITCHEN_COMBAT_MODE};
+	/** Kitchen's own (Vanilla+, without Powers): its combat mode. */
+	public static final String KITCHEN_COMBAT_MODE = "jaymoskitchen:interact_combat_mode";
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(JaymosKitchen.id("interact"));
 	private static final double CONE_COS = Math.cos(Math.toRadians(CONE_DEGREES));
 
@@ -97,8 +123,22 @@ public final class InteractKey {
 	private static KeyMapping key;
 	private static @Nullable Target target, near, shown;
 	private static int ticks, steady;
-	/** The tick the thing outlined now was first shown, for the outline's fade. */
-	private static int shownAt;
+
+	/** A thing's flash: the tick it began, and the last tick the thing was the key's. */
+	private static final class Flash {
+		final int start;
+		int seen;
+
+		Flash(int start) {
+			this.start = start;
+			this.seen = start;
+		}
+	}
+
+	/** Each thing's flash, by entity id or block position ({@link #thing}), kept till it's been away {@link #AWAY_TICKS}. */
+	private static final java.util.Map<Object, Flash> FLASHES = new java.util.HashMap<>();
+	/** Entity id → the last tick you struck them or they struck you. */
+	private static final java.util.Map<Integer, Integer> BLOWS = new java.util.HashMap<>();
 	/** Containers already asked about. */
 	private static final Set<BlockPos> PEEKED = new HashSet<>();
 
@@ -113,6 +153,15 @@ public final class InteractKey {
 			Interact.SEALED.clear();
 			PEEKED.clear();
 			target = near = shown = null;
+			FLASHES.clear();
+			BLOWS.clear();
+		});
+		// (a blow you strike: whoever it lands on is someone you're fighting a while)
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (level.isClientSide()) {
+				struck(entity.getId());
+			}
+			return net.minecraft.world.InteractionResult.PASS;
 		});
 		LevelRenderEvents.COLLECT_SUBMITS.register(InteractKey::outline);
 		Supplier<Object[]> prompt = () -> shown == null ? null : new Object[] {shown.label, shown.entity, shown.aimed};
@@ -140,7 +189,13 @@ public final class InteractKey {
 			steady = 0;
 			return;
 		}
-		Target aimed = aimed(minecraft, player);
+		if (ticks % 40 == 0) {
+			FLASHES.values().removeIf(f -> ticks - f.seen > AWAY_TICKS);
+			BLOWS.values().removeIf(at -> ticks - at > FIGHT_TICKS);
+		}
+		// (Andy's pick, 2026-12-15) the crosshair on someone you're fighting: the key has nothing, not even what's past them
+		boolean onFoe = minecraft.hitResult instanceof EntityHitResult on && fighting(on.getEntity());
+		Target aimed = onFoe ? null : aimed(minecraft, player);
 		// (Andy, 2026-12-13: "Yes add a guard there") the key bound to right-click, as Use is: only what's aimed at, never the
 		// walk-up pick, and only what right-click doesn't already do ({@link #ON_USE})
 		boolean onUse = key.same(minecraft.options.keyUse);
@@ -150,14 +205,25 @@ public final class InteractKey {
 			near = nearest(minecraft.level, player);
 		} else if (aimed != null) {
 			near = null;
+		} else if (near == null && target != null) {
+			// (the crosshair just slid off what it was on: look now, not next look, so the key doesn't lose it for a tick)
+			near = nearest(minecraft.level, player);
+		}
+		if (onFoe) {
+			near = null;
 		}
 		Target now = aimed != null ? aimed : near;
 		steady = now != null && now.same(target) ? steady + 1 : 0;
 		target = now;
-		Target was = shown;
 		shown = steady >= SETTLE_TICKS ? target : null;
-		if (shown != null && !shown.same(was)) {
-			shownAt = ticks;
+		if (target != null) {
+			Object thing = thing(target);
+			Flash flash = FLASHES.get(thing);
+			if (flash != null && ticks - flash.seen <= AWAY_TICKS) {
+				flash.seen = ticks;
+			} else if (shown != null) {
+				FLASHES.put(thing, new Flash(ticks));
+			}
 		}
 		if (pressed && target != null && (!onUse || onUseDoes(target)) && ClientPlayNetworking.canSend(Interact.Use.TYPE)) {
 			ClientPlayNetworking.send(new Interact.Use(target.entity == null ? -1 : target.entity.getId(), target.pos, target.face, target.at,
@@ -199,7 +265,7 @@ public final class InteractKey {
 		double bestScore = Double.MAX_VALUE;
 		double entityReach = player.entityInteractionRange();
 		for (Entity entity : level.getEntities(player, player.getBoundingBox().inflate(entityReach), e -> !e.isSpectator())) {
-			if (!player.isWithinEntityInteractionRange(entity, 0.0)) {
+			if (!player.isWithinEntityInteractionRange(entity, 0.0) || fighting(entity)) {
 				continue;
 			}
 			Vec3 centre = entity.getBoundingBox().getCenter();
@@ -274,16 +340,70 @@ public final class InteractKey {
 		PEEKED.remove(pos);
 	}
 
+	/** What a target is, whatever its prompt says just now: its entity's id, or its block's position. */
+	private static Object thing(Target target) {
+		return target.entity != null ? (Object) target.entity.getId() : target.pos;
+	}
+
+	/** {@code id} was struck by you, or struck you: someone you're fighting for {@link #FIGHT_TICKS}. */
+	public static void struck(int id) {
+		BLOWS.put(id, ticks);
+	}
+
+	/** Someone you're fighting: struck lately either way, or so other mods say ({@link #FIGHTING}). Never outlined. */
+	@SuppressWarnings("unchecked")
+	static boolean fighting(Entity entity) {
+		Integer blow = BLOWS.get(entity.getId());
+		if (blow != null && ticks - blow <= FIGHT_TICKS) {
+			return true;
+		}
+		var share = FabricLoader.getInstance().getObjectShare();
+		for (String key : FIGHTING) {
+			if (share.get(key) instanceof java.util.function.Predicate<?> p) {
+				try {
+					if (((java.util.function.Predicate<Entity>) p).test(entity)) {
+						return true;
+					}
+				} catch (RuntimeException e) {
+					// (another mod's answer failed: go on without it)
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Whether combat mode is on, so other mods say ({@link #COMBAT_MODE}): nothing living is outlined. */
+	static boolean combatMode() {
+		var share = FabricLoader.getInstance().getObjectShare();
+		for (String key : COMBAT_MODE) {
+			if (share.get(key) instanceof java.util.function.BooleanSupplier on) {
+				try {
+					if (on.getAsBoolean()) {
+						return true;
+					}
+				} catch (RuntimeException e) {
+					// (another mod's answer failed: go on without it)
+				}
+			}
+		}
+		return false;
+	}
+
 	// ---- the outline -------------------------------------------------------------------------------------------------
 
 	private static void outline(LevelRenderContext context) {
 		Target now = shown;
 		Minecraft minecraft = Minecraft.getInstance();
-		if (now == null || now.aimed || minecraft.level == null) {
+		if (now == null || now.aimed || minecraft.level == null || now.entity != null && fighting(now.entity)
+			|| now.entity instanceof net.minecraft.world.entity.LivingEntity && combatMode()) {
+			return;
+		}
+		Flash flash = FLASHES.get(thing(now));
+		if (flash == null) {
 			return;
 		}
 		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		float alpha = fade(ticks - shownAt + partial);
+		float alpha = fade(ticks - flash.start + partial);
 		if (alpha <= 0.01F) {
 			return;
 		}

@@ -42,7 +42,7 @@ public final class RigNova {
     }
 
     static void init() {
-        ServerPlayNetworking.registerGlobalReceiver(NovaPacket.TYPE, (payload, context) -> use(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(NovaPacket.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> use(context.player())));
     }
 
     /** Client → server: fire the nova. */

@@ -199,7 +199,7 @@ public final class Armory {
 		item("hand_axe", Item::new, p -> p.axe(ToolMaterial.STONE, 5.0F, -3.0F).repairable(net.minecraft.world.item.Items.FLINT));
 		item("wooden_cudgel", Item::new, p -> p.sword(ToolMaterial.WOOD, 3.0F, -2.8F));
 		item("stone_cudgel", Item::new, p -> p.sword(ToolMaterial.STONE, 3.0F, -2.8F));
-		throwing("throwing_stick", p -> p.sword(ToolMaterial.WOOD, 0.5F, -2.0F), 3.0F, true);
+		throwing("throwing_stick", p -> p.sword(ToolMaterial.WOOD, 0.5F, -2.0F), 5.0F, true);
 		item("wooden_quarterstaff", Item::new, p -> staffBlock(p.sword(ToolMaterial.WOOD, 2.0F, -2.0F).component(DataComponents.LORE, STAFF_LORE)));
 		item("iron_quarterstaff", Item::new, p -> staffBlock(p.sword(ToolMaterial.IRON, 2.0F, -2.0F).component(DataComponents.LORE, STAFF_LORE)));
 		// the Twinblade: two swords joined at the hilt (Twinblade), and the sheet that teaches the joining

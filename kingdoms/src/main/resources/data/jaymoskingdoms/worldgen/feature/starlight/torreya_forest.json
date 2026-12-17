@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "jaymoskingdoms:starlight/torreya",
+    "placement": [
+      {
+        "type": "minecraft:block_predicate_filter",
+        "predicate": {
+          "type": "minecraft:would_survive",
+          "state": "jaymoskingdoms:lunar_sapling"
+        }
+      }
+    ]
+  },
+  "features": []
+}

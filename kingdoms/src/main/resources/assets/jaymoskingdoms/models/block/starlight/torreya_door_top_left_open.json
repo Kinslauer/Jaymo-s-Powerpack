@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left_open",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/torreya_door_bottom",
+    "top": "jaymoskingdoms:block/starlight/torreya_door_top"
+  }
+}

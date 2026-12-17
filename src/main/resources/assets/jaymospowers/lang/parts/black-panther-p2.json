@@ -1,5 +1,12 @@
 {
   "entity.jaymospowers.demon_lord": "Master of the Abyss",
   "message.jaymospowers.demon_lord.wake": "<%s> Who climbs my steps unbidden? Kneel, or burn.",
-  "message.jaymospowers.demon_lord.wings": "<%s> Enough. You will see me as I was."
+  "message.jaymospowers.demon_lord.wings": "<%s> Enough. You will see me as I was.",
+  "entity.jaymospowers.demon_guard": "Abyssal Guard",
+  "entity.jaymospowers.demon_rider": "Abyssal Rider",
+  "boss.jaymospowers.demon_lord.stage1": "The Throne",
+  "boss.jaymospowers.demon_lord.stage2": "Masks of the Living",
+  "boss.jaymospowers.demon_lord.stage3": "The Bound Guard",
+  "boss.jaymospowers.demon_lord.stage4": "Wings of the Abyss",
+  "boss.jaymospowers.demon_lord.stage5": "Risen"
 }

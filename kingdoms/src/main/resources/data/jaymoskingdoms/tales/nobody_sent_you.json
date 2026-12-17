@@ -28,7 +28,7 @@
   },
   "cast": {
     "runner": {
-      "name": "Tam Rudd",
+      "character": "tam_rudd",
       "body": "villager",
       "job": "none",
       "female": false,
@@ -153,17 +153,17 @@
       "who": "giver",
       "say": {
         "?mark:candle_put_back": [
-          "You are the one Tam Rudd calls the legs. He said you would come if you heard. He is up in my hayloft with the ladder pulled up after him, and he has not whistled in four days.",
+          "You are the one {char:tam_rudd} calls the legs. He said you would come if you heard. He is up in my hayloft with the ladder pulled up after him, and he has not whistled in four days.",
           "There is a black candle in the tavern window, and everybody knows by now whose it is. And there is a stranger at the tavern. A man in a hood. Just passing through, he says, and he has been passing through since the week began. He asks very civilly which loft the valley runner sleeps in. Nobody has told him. Somebody will.",
           "I'll not have him killed in my hay, and I'll not turn him out either. That leaves me nothing to do, and I am no good at that. Will you go up?"
         ],
         "?mark:candle_burned": [
-          "You are the one Tam Rudd calls the legs. He said you would come if you heard. He is up in my hayloft with the ladder pulled up after him, and he has not whistled in four days.",
-          "There is a black candle in the tavern window, and the word up from the osier hatch is that two names are written now, and not one. Tam's, and whoever it was that burned a paper. And a man in a hood has taken the end room at the tavern. Just passing through, he says.",
+          "You are the one {char:tam_rudd} calls the legs. He said you would come if you heard. He is up in my hayloft with the ladder pulled up after him, and he has not whistled in four days.",
+          "There is a black candle in the tavern window, and the word up from the osier hatch is that two names are written now, and not one. {char:tam_rudd.first}'s, and whoever it was that burned a paper. And a man in a hood has taken the end room at the tavern. Just passing through, he says.",
           "I'll not have him killed in my hay, and I'll not turn him out either. That leaves me nothing to do, and I am no good at that. Will you go up?"
         ],
         "?": [
-          "You are the one Tam Rudd calls the legs. He said you would come if you heard. He is up in my hayloft with the ladder pulled up after him, and he has not whistled in four days.",
+          "You are the one {char:tam_rudd} calls the legs. He said you would come if you heard. He is up in my hayloft with the ladder pulled up after him, and he has not whistled in four days.",
           "There is a black candle in the tavern window that should have been done with by now, and is not. And since it ran past its time there is a man in a hood at the tavern. Just passing through, he says. He asks very civilly who holds a paper that was promised to him. He asks after the runner as well.",
           "I'll not have him killed in my hay, and I'll not turn him out either. That leaves me nothing to do, and I am no good at that. Will you go up?"
         ]
@@ -173,7 +173,7 @@
           "say": "Let the ladder down.",
           "i_say": "Put the ladder down. I'll go up.",
           "then": "see_tam",
-          "journal": "Tam Rudd is hiding in {giver}'s hayloft. A man in a hood has taken a room at the tavern and is asking after him, and the black candle is still in the window."
+          "journal": "{char:tam_rudd} is hiding in {giver}'s hayloft. A man in a hood has taken a room at the tavern and is asking after him, and the black candle is still in the window."
         },
         {
           "say": "This is past mending. I am sorry.",
@@ -186,7 +186,7 @@
       "do": "talk",
       "scene_talk": [{"op": "crouch", "who": "runner", "ticks": 200}, {"op": "hold", "who": "runner", "item": "minecraft:iron_sword", "ticks": 1200}],
       "who": "runner",
-      "goal": "Go up to Tam Rudd in {place:loft}",
+      "goal": "Go up to {char:tam_rudd} in {place:loft}",
       "clock": {
         "nights": 3
       },
@@ -229,7 +229,7 @@
     "plan": {
       "do": "talk",
       "who": "runner",
-      "goal": "Settle with Tam Rudd what is to be done",
+      "goal": "Settle with {char:tam_rudd} what is to be done",
       "say": [
         "Here is what I have. Somebody in this town lights that candle and keeps it trimmed, and might be made to say how one is put out. Or you sit in the hay with me, and we wait for him. Or I go tonight, down the out road, and never see this valley again. Or you go across to the tavern yard after dark and look him in the hood.",
         "I have turned them over for four days. I am a runner. I am no good at stopping."
@@ -263,7 +263,7 @@
         },
         {
           "say": "You are going tonight. I'll walk you to the road.",
-          "i_say": "You're leaving tonight, Tam. I'll walk you to the road.",
+          "i_say": "You're leaving tonight, {char:tam_rudd.first}. I'll walk you to the road.",
           "then": "run_road",
           "for": [
             "mercy"
@@ -276,8 +276,8 @@
         },
         {
           "if": "!mark:nobody_confessed",
-          "say": "Tam. Before any of it. This is on my account.",
-          "i_say": "Tam, before anything else. This is my doing.",
+          "say": "{char:tam_rudd.first}. Before any of it. This is on my account.",
+          "i_say": "{char:tam_rudd.first}, before anything else. This is my doing.",
           "then": "confess",
           "for": [
             "honour"
@@ -315,9 +315,9 @@
           "then": "plan",
           "mark": "nobody_confessed",
           "journal": {
-            "?mark:runner_purse_short": "I told Tam Rudd that the candle is lit for him because I kept the packet meant for his oak. He did not hit me. He says what I owe can wait until this is done.",
-            "?mark:runner_round_late": "I told Tam Rudd that the candle is lit for him because the packet came late to his oak the week I had his bag. He says I can carry half of it.",
-            "?": "I told Tam Rudd that the candle is lit for him because a stranger was seen at his oak, and I am the stranger. He says that is his doing, for showing me the tree."
+            "?mark:runner_purse_short": "I told {char:tam_rudd} that the candle is lit for him because I kept the packet meant for his oak. He did not hit me. He says what I owe can wait until this is done.",
+            "?mark:runner_round_late": "I told {char:tam_rudd} that the candle is lit for him because the packet came late to his oak the week I had his bag. He says I can carry half of it.",
+            "?": "I told {char:tam_rudd} that the candle is lit for him because a stranger was seen at his oak, and I am the stranger. He says that is his doing, for showing me the tree."
           }
         }
       ],
@@ -640,7 +640,7 @@
           "for": [
             "mercy"
           ],
-          "journal": "I gave the candle keeper {coins:30} to send up the road the black candle came down: the same purse again, to buy Tam Rudd's paper back."
+          "journal": "I gave the candle keeper {coins:30} to send up the road the black candle came down: the same purse again, to buy {char:tam_rudd}'s paper back."
         },
         {
           "say": "The one who took the paper up. What do you know of him?",
@@ -738,7 +738,7 @@
       "when": "night",
       "radius": 12,
       "gap": 10,
-      "goal": "After dark, keep watch in the hayloft with Tam Rudd",
+      "goal": "After dark, keep watch in the hayloft with {char:tam_rudd}",
       "mark": "nobody_stood",
       "lines": [
         {
@@ -777,7 +777,7 @@
           "sound": "minecraft:block.wood.hit"
         }
       ],
-      "journal": "I sat up in the hayloft with Tam Rudd. When the town was quiet a man came into the yard and asked him, civilly, to come down and walk with him. Then he set a ladder to the hatch.",
+      "journal": "I sat up in the hayloft with {char:tam_rudd}. When the town was quiet a man came into the yard and asked him, civilly, to come down and walk with him. Then he set a ladder to the hatch.",
       "left": "plan",
       "then": "fight_loft",
       "within": "nights",
@@ -813,7 +813,7 @@
     "after_slain": {
       "do": "talk",
       "who": "runner",
-      "goal": "Go to Tam Rudd",
+      "goal": "Go to {char:tam_rudd}",
       "say": {
         "?mark:nobody_stood": [
           "Is he dead? He was civil. I keep on thinking of that. He asked me to come down as if it were a letter for me.",
@@ -827,11 +827,11 @@
       "replies": [
         {
           "say": "In the morning, then.",
-          "i_say": "In the morning, then, Tam.",
+          "i_say": "In the morning, then, {char:tam_rudd.first}.",
           "then": "end:lives",
           "journal": {
-            "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood is dead. Tam Rudd's paper is still in my coat. Tam means to walk his round in the morning.",
-            "?": "The man in the hood is dead, with Tam Rudd's paper in his coat. Tam means to walk his round in the morning."
+            "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood is dead. {char:tam_rudd}'s paper is still in my coat. {char:tam_rudd.first} means to walk his round in the morning.",
+            "?": "The man in the hood is dead, with {char:tam_rudd}'s paper in his coat. {char:tam_rudd.first} means to walk his round in the morning."
           }
         }
       ]
@@ -839,7 +839,7 @@
     "after_spared": {
       "do": "talk",
       "who": "runner",
-      "goal": "Go to Tam Rudd",
+      "goal": "Go to {char:tam_rudd}",
       "say": {
         "?!mark:candle_put_back&!mark:candle_burned": [
           "You let him go. And you gave him the paper out of your own coat. It goes back with his blood on it, he says, and that closes it.",
@@ -857,8 +857,8 @@
           "then": "end:lives",
           "mark": "nobody_spared_knife",
           "journal": {
-            "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood yielded. I gave him Tam Rudd's paper out of my coat, and he went with it bloodied. He says that closes it.",
-            "?": "The man in the hood yielded, and I let him go with Tam Rudd's paper bloodied. He says that closes it."
+            "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood yielded. I gave him {char:tam_rudd}'s paper out of my coat, and he went with it bloodied. He says that closes it.",
+            "?": "The man in the hood yielded, and I let him go with {char:tam_rudd}'s paper bloodied. He says that closes it."
           }
         }
       ]
@@ -869,9 +869,9 @@
       "who": "runner",
       "to": "road",
       "when": "night",
-      "goal": "After dark, walk Tam Rudd out to {place:road}",
+      "goal": "After dark, walk {char:tam_rudd} out to {place:road}",
       "failed": "end:dead_road",
-      "journal": "I walked Tam Rudd out of the town by night, past the tavern and its window, as far as the milestone.",
+      "journal": "I walked {char:tam_rudd} out of the town by night, past the tavern and its window, as far as the milestone.",
       "then": "road_part",
       "within": "nights",
       "late": "end:dead_road",
@@ -887,8 +887,8 @@
       ],
       "replies": [
         {
-          "say": "Go well, Tam.",
-          "i_say": "Travel safely, Tam.",
+          "say": "Go well, {char:tam_rudd.first}.",
+          "i_say": "Travel safely, {char:tam_rudd.first}.",
           "then": "end:gone"
         }
       ]
@@ -925,7 +925,7 @@
             "mercy",
             "honour"
           ],
-          "journal": "I told the man in the hood which loft Tam Rudd sleeps in."
+          "journal": "I told the man in the hood which loft {char:tam_rudd} sleeps in."
         },
         {
           "say": "{price} to pass through some other valley for a week.",
@@ -969,7 +969,7 @@
           "i_say": "He'll be gone by tonight.",
           "then": "run_road",
           "mark": "nobody_bought_week",
-          "journal": "I paid the man in the hood to be a week finding the right loft. Tam Rudd must be out of the valley before it is up."
+          "journal": "I paid the man in the hood to be a week finding the right loft. {char:tam_rudd} must be out of the valley before it is up."
         }
       ],
       "within": "nights",
@@ -1032,10 +1032,10 @@
     "lives": {
       "karma": {"light": 4},
       "text": {
-        "?mark:nobody_spared_knife&!mark:candle_put_back&!mark:candle_burned": "I stood in the way of the man in the hood, and when he yielded I gave him Tam Rudd's paper out of my coat to carry back bloodied. He says that closes it. Tam went out on his round in the morning.",
-        "?mark:nobody_spared_knife": "I stood in the way of the man in the hood, and when he yielded I let him go with Tam Rudd's paper bloodied. He says that closes it. Tam went out on his round in the morning.",
-        "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood is dead, and Tam Rudd's paper is still in my coat. Nobody has come asking for it since. Tam went out on his round in the morning.",
-        "?": "The man in the hood is dead, with Tam Rudd's paper in his coat. They do not send twice for the same name, I am told. Tam went out on his round in the morning."
+        "?mark:nobody_spared_knife&!mark:candle_put_back&!mark:candle_burned": "I stood in the way of the man in the hood, and when he yielded I gave him {char:tam_rudd}'s paper out of my coat to carry back bloodied. He says that closes it. {char:tam_rudd.first} went out on his round in the morning.",
+        "?mark:nobody_spared_knife": "I stood in the way of the man in the hood, and when he yielded I let him go with {char:tam_rudd}'s paper bloodied. He says that closes it. {char:tam_rudd.first} went out on his round in the morning.",
+        "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood is dead, and {char:tam_rudd}'s paper is still in my coat. Nobody has come asking for it since. {char:tam_rudd.first} went out on his round in the morning.",
+        "?": "The man in the hood is dead, with {char:tam_rudd}'s paper in his coat. They do not send twice for the same name, I am told. {char:tam_rudd.first} went out on his round in the morning."
       },
       "reward": {
         "coins": 10,
@@ -1046,7 +1046,7 @@
         "nobody_tam_lives"
       ],
       "town": [
-        "Tam Rudd is whistling again. I heard him at the ford before I saw him. I had not known I missed it.",
+        "{char:tam_rudd} is whistling again. I heard him at the ford before I saw him. I had not known I missed it.",
         "There was a stranger at the tavern, very civil, paid in advance. He never came back for his change. The taverner is keeping it in a jar and will not touch it."
       ],
       "returns": {
@@ -1126,7 +1126,7 @@
           "scene": [
             [
               "a",
-              "Tam Rudd brought my sister's letter and said it over at the door. Word for word."
+              "{char:tam_rudd} brought my sister's letter and said it over at the door. Word for word."
             ],
             [
               "b",
@@ -1147,8 +1147,8 @@
     "bought_off": {
       "karma": {"light": 2},
       "text": {
-        "?mark:runner_purse_short": "I sent {coins:30} up the candle keeper's road, the same purse again, and a white candle came back down it. It was the purse I kept from the oak, near enough, gone at last where it should have gone. The man in the hood went home paid. Tam Rudd is on his round.",
-        "?": "I sent {coins:30} up the candle keeper's road, the same purse again, and a white candle came back down it. The man in the hood went home paid for his trouble. Tam Rudd is on his round."
+        "?mark:runner_purse_short": "I sent {coins:30} up the candle keeper's road, the same purse again, and a white candle came back down it. It was the purse I kept from the oak, near enough, gone at last where it should have gone. The man in the hood went home paid. {char:tam_rudd} is on his round.",
+        "?": "I sent {coins:30} up the candle keeper's road, the same purse again, and a white candle came back down it. The man in the hood went home paid for his trouble. {char:tam_rudd} is on his round."
       },
       "reward": {
         "hearts": 10,
@@ -1160,7 +1160,7 @@
       ],
       "town": [
         "A white candle in the tavern window, they are saying, set beside the black. I never heard of that. My grandmother had, once.",
-        "Tam Rudd is whistling again. Somebody paid for that. You do not get a white one for nothing."
+        "{char:tam_rudd} is whistling again. Somebody paid for that. You do not get a white one for nothing."
       ],
       "returns": {
         "who": "runner",
@@ -1234,7 +1234,7 @@
     },
     "gone": {
       "karma": {"light": 4},
-      "text": "I walked Tam Rudd out to the milestone by night. The valley has no runner now. Somewhere there is a man with a bad ankle and every letter he ever carried still in his head.",
+      "text": "I walked {char:tam_rudd} out to the milestone by night. The valley has no runner now. Somewhere there is a man with a bad ankle and every letter he ever carried still in his head.",
       "reward": {
         "hearts": 6,
         "reputation": 4
@@ -1243,7 +1243,7 @@
         "nobody_tam_gone"
       ],
       "town": [
-        "No runner. My sister's letter has sat at the ford a fortnight. Eleven years, and Tam Rudd goes without a word.",
+        "No runner. My sister's letter has sat at the ford a fortnight. Eleven years, and {char:tam_rudd} goes without a word.",
         "The stranger at the tavern went in the end. He asked the taverner where a lame man would go. Very civil about it."
       ],
       "later": [
@@ -1307,7 +1307,7 @@
             35
           ],
           "letter": {
-            "from": "Tam Rudd, by the hand of a carter's wife",
+            "from": "{char:tam_rudd}, by the hand of a carter's wife",
             "lines": [
               "This is said over to a carter's wife, who writes a fair hand and does not ask questions. I am three valleys off and I'll not say which way. There was no runner here. There is now.",
               "It is a hill round, and hard on the ankle. Nobody here has a tree. I looked.",
@@ -1335,7 +1335,7 @@
             ],
             [
               "b",
-              "Nobody. Would you, after Tam?"
+              "Nobody. Would you, after {char:tam_rudd.first}?"
             ]
           ]
         }
@@ -1351,7 +1351,7 @@
         "nobody_tam_dead"
       ],
       "town": [
-        "Tam Rudd is dead. In a hayloft, with the ladder pulled up. So somebody brought their own.",
+        "{char:tam_rudd} is dead. In a hayloft, with the ladder pulled up. So somebody brought their own.",
         "His bag was on its nail, buckled, with every letter in it. Not one opened. Who is to say them over at the doors now?"
       ],
       "later": [
@@ -1425,7 +1425,7 @@
             ],
             [
               "a",
-              "Tam? Never. Who told you that?"
+              "{char:tam_rudd.first}? Never. Who told you that?"
             ],
             [
               "b",
@@ -1436,12 +1436,12 @@
       ]
     },
     "dead_road": {
-      "text": "Tam Rudd did not reach the milestone. The man in the hood was on the out road before us, slow traveller or no. The valley has no runner now, and nobody will be the one to take that candle out of the window.",
+      "text": "{char:tam_rudd} did not reach the milestone. The man in the hood was on the out road before us, slow traveller or no. The valley has no runner now, and nobody will be the one to take that candle out of the window.",
       "marks": [
         "nobody_tam_dead"
       ],
       "town": [
-        "Tam Rudd is dead. On the out road, short of the milestone, with {player} beside him. He was leaving, after eleven years, and he was not let.",
+        "{char:tam_rudd} is dead. On the out road, short of the milestone, with {player} beside him. He was leaving, after eleven years, and he was not let.",
         "His bag was on its nail in the hayloft, buckled, with every letter in it. Not one opened. Who is to say them over at the doors now?"
       ],
       "later": [
@@ -1515,7 +1515,7 @@
             ],
             [
               "a",
-              "Tam? Never. Who told you that?"
+              "{char:tam_rudd.first}? Never. Who told you that?"
             ],
             [
               "b",
@@ -1526,7 +1526,7 @@
       ]
     },
     "refused": {
-      "text": "I would not go up the ladder. Whatever is coming for Tam Rudd, it will find him without me.",
+      "text": "I would not go up the ladder. Whatever is coming for {char:tam_rudd}, it will find him without me.",
       "failed": true
     }
   }

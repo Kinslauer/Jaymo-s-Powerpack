@@ -66,6 +66,16 @@ public final class FormSkills {
 	static final String SORC_PREFIX = "sorc_";
 	static final Identifier SORC_HANDLER = JaymosKingdoms.id("sorcerer_spell");
 	/** A Hunter's cut or the battle trance on the bar: {@code jaymoskingdoms:hunt_<name>} ({@link HunterCuts}), delivered by this. */
+	/**
+	 * (picks page "Rebind and takedowns windows") A key on the bar: Powers' power keys, Takedowns window and stances
+	 * ({@link PowersCompat#barKeys}), and the class, second class and heritage keys. They start hidden ({@link BarLoadout#addedOnly});
+	 * the client works the key itself while its bar key is held ({@code client.forms.BarKeyDrive}), so the cast does nothing.
+	 */
+	public static final String KEY_PREFIX = "key_";
+	static final Identifier KEY_HANDLER = JaymosKingdoms.id("bar_key");
+	/** The bar keys that are Kingdoms' own. */
+	public static final String CLASS_KEY = "class", SECOND_CLASS_KEY = "second_class", HERITAGE_KEY = "heritage";
+
 	static final String HUNT_PREFIX = "hunt_";
 	static final Identifier HUNT_HANDLER = JaymosKingdoms.id("hunter_cut");
 	/** The spell tag of every form spell: what a form weapon's own container takes. */
@@ -129,9 +139,18 @@ public final class FormSkills {
 		return HunterCuts.NAMES.contains(name) ? name : null;
 	}
 
-	/** A form's or a takedown's spell, a vampire's move, a Sorcerer's spell or a Hunter's cut. */
+	/** The key a bar key's spell works ({@code power_r}, {@code takedowns}, {@code class} and so on), or null if it isn't one. */
+	public static @Nullable String keyOf(@Nullable Identifier spell) {
+		if (spell == null || !spell.getNamespace().equals(JaymosKingdoms.MOD_ID) || !spell.getPath().startsWith(KEY_PREFIX)) {
+			return null;
+		}
+		return spell.getPath().substring(KEY_PREFIX.length());
+	}
+
+	/** A form's or a takedown's spell, a vampire's move, a Sorcerer's spell, a Hunter's cut or a key on the bar. */
 	public static boolean ours(@Nullable Identifier spell) {
-		return formOf(spell) != null || moveOf(spell) != null || nightOf(spell) >= 0 || sorcOf(spell) != null || huntOf(spell) != null;
+		return formOf(spell) != null || moveOf(spell) != null || nightOf(spell) >= 0 || sorcOf(spell) != null || huntOf(spell) != null
+			|| keyOf(spell) != null;
 	}
 
 	/** The form spells on {@code player}'s bar now, (0.7.625) its Powers takedowns first. */
@@ -172,6 +191,25 @@ public final class FormSkills {
 		for (String id : Forms.barForms(player)) {
 			out.add(spellId(id));
 		}
+		// the keys that can go on the bar too, hidden till added on the Skill Bar page
+		for (String key : barKeys(player)) {
+			out.add(JaymosKingdoms.MOD_ID + ":" + KEY_PREFIX + key);
+		}
+		return out;
+	}
+
+	/** The keys {@code player} could put on the bar: Powers' first, then the class keys and the heritage ability's. */
+	public static List<String> barKeys(Player player) {
+		List<String> out = new ArrayList<>(PowersCompat.barKeys(player));
+		if (com.jaymoskingdoms.Classes.classOf(player) != null) {
+			out.add(CLASS_KEY);
+		}
+		if (com.jaymoskingdoms.Classes.second(player) != null) {
+			out.add(SECOND_CLASS_KEY);
+		}
+		if (com.jaymoskingdoms.Heritage.of(player) != null) {
+			out.add(HERITAGE_KEY);
+		}
 		return out;
 	}
 
@@ -208,6 +246,9 @@ public final class FormSkills {
 				}
 				return name.equals(com.jaymoskingdoms.SorceryPicks.barSpell(player)) && com.jaymoskingdoms.SorceryPicks.castKey(player, server, name);
 			});
+			// a key on the bar: the client works the key itself while the bar key is held, so nothing is delivered here (and
+			// the bar starts no cooldown)
+			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(KEY_HANDLER, (level, spell, caster, targets, context, position) -> false);
 			net.spell_engine.api.spell.event.SpellHandlers.registerCustomDelivery(HUNT_HANDLER, (level, spell, caster, targets, context, position) -> {
 				String name = huntOf(spell.unwrapKey().map(key -> key.identifier()).orElse(null));
 				return name != null && caster instanceof ServerPlayer player && HunterCuts.bar(player).contains(name) && HunterCuts.cast(player, name);

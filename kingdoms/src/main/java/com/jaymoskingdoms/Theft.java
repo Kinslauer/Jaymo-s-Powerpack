@@ -177,7 +177,14 @@ public final class Theft {
 		 */
 		HORSE(Weight.HEAVY, "horse_theft"),
 		/** A painting lifted off a realm's wall ({@link PaintingTheft}): weighed by the work, a masterwork heavy. */
-		PAINTING(Weight.MEDIUM, "theft");
+		PAINTING(Weight.MEDIUM, "theft"),
+		/**
+		 * Something slipped into a downed or tied person's pockets where its people see (Andy's pick x4, 2026-12-16): cried out
+		 * like a theft, and finding it on them clears nobody ({@link StolenGoods#seenPlanted}).
+		 */
+		PLANTING(Weight.MEDIUM, "planting"),
+		/** A child carried off over a player's shoulder where its people hear it cry ({@link ChildSnatching}, Andy 2026-12-16). */
+		KIDNAP(Weight.HEAVY, "kidnap");
 
 		final Weight weight;
 		final String cry;
@@ -220,6 +227,10 @@ public final class Theft {
 	/** A theft nobody saw, noticed later. */
 	private record Notice(UUID player, int faction, long at) {
 	}
+
+	/** The crimes that take something, whose goods carry the realm's mark ({@link StolenGoods}). */
+	static final java.util.Set<Crime> THEFTS = java.util.EnumSet.of(Crime.TAKE, Crime.CHEST, Crime.STOREHOUSE, Crime.PICKPOCKET,
+		Crime.SADDLEBAG, Crime.ROBBING, Crime.HORSE, Crime.PAINTING);
 
 	private static final Map<UUID, Opened> OPEN = new HashMap<>();
 	private static final List<Notice> NOTICES = new ArrayList<>();
@@ -756,6 +767,43 @@ public final class Theft {
 		NOTICES.add(new Notice(player.getUUID(), f.id(), level.getGameTime() + NOTICE_TICKS));
 	}
 
+	/**
+	 * (Andy's pick x1) A theft of {@code player}'s from {@code faction} nobody saw, not yet noticed, never will be: the goods
+	 * turned up on someone else. False if none was waiting to be noticed.
+	 */
+	static boolean forgetNotice(UUID player, int faction) {
+		for (Iterator<Notice> it = NOTICES.iterator(); it.hasNext();) {
+			Notice n = it.next();
+			if (n.player().equals(player) && n.faction() == faction) {
+				it.remove();
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether goods went missing from {@code faction}'s stores or homes in the last {@code days} days (a theft noticed). */
+	static boolean missingLately(MinecraftServer server, int faction, int days) {
+		Long last = server.overworld().getAttachedOrElse(MISSING, Map.<String, Long>of()).get(Integer.toString(faction));
+		long day = Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L);
+		return last != null && day - last <= days;
+	}
+
+	/**
+	 * (Andy's pick p5, {@link Banishments}) {@code player}, banished from {@code f}, is seen back in its land after their time
+	 * to leave: its guards hunt them, as for a crime.
+	 */
+	static void banishedInside(ServerPlayer player, ServerLevel level, Faction f) {
+		if (Wars.enemy(player, f)) {
+			return;
+		}
+		long until = level.getGameTime() + HUNT_TICKS;
+		if (until(player, f.id()) < until) {
+			markWanted(player, f.id(), until);
+		}
+		pursue(level, f, player);
+	}
+
 	/** {@link #commit}, with who saw it already worked out (a pickpocket's mark knows, or doesn't, whatever way they face). */
 	static void commit(ServerPlayer player, ServerLevel level, Faction f, Crime crime, @Nullable Weight weight, boolean noticeable, List<LivingEntity> seen) {
 		// (0.7.225) nor against your own realm, if you wear its crown
@@ -768,6 +816,10 @@ public final class Theft {
 		// (0.7.535) a crime breaks commandments, seen or not
 		Commandments.crime(player, crime, !seen.isEmpty(), w == Weight.HEAVY);
 		Paladins.crime(player, crime.name());
+		if (!seen.isEmpty() && THEFTS.contains(crime)) {
+			// (Andy's pick x2) what they took here today was seen taken: finding it on someone else won't clear them
+			StolenGoods.seenTaking(player, f);
+		}
 		if (!seen.isEmpty()) {
 			// (0.7.102) a hood is a fragile mask: seen close, face on, in the light, it is you
 			Identities.recognise(level, player, f, seen, null);
@@ -1086,6 +1138,8 @@ public final class Theft {
 			if (player != null && f != null) {
 				Reputation.change(player, f, REP_UNSEEN);
 				Approaches.suspect(player, f.id(), now);
+				// (held against them until the goods turn up on someone else: StolenGoods#clear)
+				StolenGoods.noticed(player, f);
 			}
 		}
 		// the hunt

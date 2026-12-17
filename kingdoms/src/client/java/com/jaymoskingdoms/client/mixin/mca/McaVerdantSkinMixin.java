@@ -61,8 +61,14 @@ abstract class McaVerdantSkinMixin {
 			// (0.7.236) the figure on MCA's editor, which isn't in the world
 			entity = com.jaymoskingdoms.client.EditorFigure.byId(visuals.entityId());
 		}
-		int halfOrc = entity != null && yours(entity) ? com.jaymoskingdoms.client.GreenskinLooks.halfOrcSkin(entity) : 0;
-		if (halfOrc != 0) {
+		// (Andy 2026-12-16) a player born an orc or a goblin (or their figure): their brood's own green, as an NPC orc's is
+		// (the tusks and marks GreenskinLooks draws were already tinted by it; the skin under them wasn't)
+		Entity whose = entity != null && entity == com.jaymoskingdoms.client.EditorFigure.current() ? minecraft.player : entity;
+		int brood = whose != null && yours(entity) ? com.jaymoskingdoms.Greenskins.skin(whose) : 0;
+		int halfOrc = brood == 0 && entity != null && yours(entity) ? com.jaymoskingdoms.client.GreenskinLooks.halfOrcSkin(entity) : 0;
+		if (brood != 0) {
+			cir.setReturnValue(ARGB.color(ARGB.alpha(cir.getReturnValueI()), ARGB.red(brood), ARGB.green(brood), ARGB.blue(brood)));
+		} else if (halfOrc != 0) {
 			// (0.7.474) a half-orc's skin, as they set it on the life story's slider (or the slider while it's shown)
 			cir.setReturnValue(ARGB.color(ARGB.alpha(cir.getReturnValueI()), ARGB.red(halfOrc), ARGB.green(halfOrc), ARGB.blue(halfOrc)));
 		} else if (entity != null && yours(entity) && com.jaymoskingdoms.VillagerHeritage.of(entity) == com.jaymoskingdoms.Heritage.Kind.VERDANT) {

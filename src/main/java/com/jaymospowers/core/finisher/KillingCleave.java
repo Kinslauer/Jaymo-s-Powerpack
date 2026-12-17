@@ -3,7 +3,7 @@ package com.jaymospowers.core.finisher;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.HeavyHold;
 import com.jaymospowers.combat.Poise;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.wounds.Downed;
@@ -42,12 +42,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Killing Cleave, Kingdoms' Combat Arts perk under Charge ({@code Skills.Perk.KILLING_CLEAVE}, read here by its key).
- * Any held heavy of a player who has it (Combo Clash's, {@code compat.ComboClashCompat}; not the launcher) becomes the cleave:
+ * Any held heavy of a player who has it (the string's, {@code combat.Fighting}; not the launcher) becomes the cleave:
  * <ul>
  * <li>armoured: nothing they're hit by flinches them or spoils it while it's wound up and swung ({@link #armoured},
  * asked from {@code combat.HyperArmor});</li>
  * <li>it cuts through any guard (a held heavy already goes through block and parry whole), breaks the guard it meets
- * (a shield or a weapon's guard knocked aside for {@link Guard#BREAK_SECONDS}, Combo Clash's block knocked down), and
+ * (a shield or a weapon's guard knocked aside for {@link Guard#BREAK_SECONDS}, bare hands' block knocked down), and
  * takes a heavy blow's posture again on top of the blow's own;</li>
  * <li>it floors them: thrown down limp, or on their back;</li>
  * <li>held to the very end of its wind-up ({@link #fullyWound}), or swung while the Brute's rage is on
@@ -104,7 +104,7 @@ public final class KillingCleave {
 	private static final Map<UUID, Claim> CLAIMS = new HashMap<>();
 	/** Players downed by a blow of the cleave this tick (Downed's verdict, not ours), to be executed as the tick ends. */
 	private static final Map<LivingEntity, ServerPlayer> DOWNED_PLAYERS = new WeakHashMap<>();
-	/** Guards to break once the blow that met them is done (Combo Clash puts its block back up after a held blow). */
+	/** Guards to break once the blow that met them is done (bare hands' block comes back up after a held blow). */
 	private static final List<LivingEntity> GUARDS = new ArrayList<>();
 
 	private KillingCleave() {
@@ -147,7 +147,7 @@ public final class KillingCleave {
 
 	/** Whether {@code player}'s blow under way is the cleave: a held heavy (not the launcher), and they have the perk. */
 	public static boolean cleaving(ServerPlayer player) {
-		return ComboClashCompat.heavyUnderWay(player) && has(player);
+		return Fighting.heavyUnderWay(player) && has(player);
 	}
 
 	/** Asked by {@code combat.HyperArmor}: whether {@code player} swings on through any blow now (the cleave is armoured). */
@@ -160,7 +160,7 @@ public final class KillingCleave {
 	 * that's given the same flag later answers here too.
 	 */
 	public static boolean executesOnKill(ServerPlayer player) {
-		return ComboClashCompat.held(player) && !ComboClashCompat.launching(player) && has(player);
+		return Fighting.held(player) && !Fighting.launching(player) && has(player);
 	}
 
 	/**
@@ -185,7 +185,7 @@ public final class KillingCleave {
 
 	// ---- the blow ---------------------------------------------------------------------------------------------------------
 
-	/** From {@code ComboClashCompat#hitting}, as a held heavy of {@code player}'s is about to land on {@code target}. */
+	/** From {@code Fighting#hitting}, as a held heavy of {@code player}'s is about to land on {@code target}. */
 	public static void striking(ServerPlayer player, LivingEntity target) {
 		if (executesOnKill(player)) {
 			executeOnKill(player, target);
@@ -193,12 +193,12 @@ public final class KillingCleave {
 	}
 
 	/**
-	 * From {@code ComboClashCompat#landed}: a held heavy of {@code player}'s has landed on {@code target} for {@code damage}.
+	 * From {@code Fighting#landed}: a held heavy of {@code player}'s has landed on {@code target} for {@code damage}.
 	 * What it did as the cleave: {@link #PLAIN} (it isn't one), {@link #FLOOR} (throw them down), {@link #AGAIN} (hold them
 	 * where they are for the second blow) or {@link #EXECUTED} (they're laid out and their execution has begun: leave them be).
 	 */
 	public static int landed(ServerPlayer player, LivingEntity target, float damage) {
-		if (target == player || ComboClashCompat.launching(player) || !has(player) || !(player.level() instanceof ServerLevel level)) {
+		if (target == player || Fighting.launching(player) || !has(player) || !(player.level() instanceof ServerLevel level)) {
 			return PLAIN;
 		}
 		MARKED.remove(target);
@@ -216,7 +216,7 @@ public final class KillingCleave {
 			AGAINS.put(player.getUUID(), new Again(player, target, second, level.getGameTime() + AGAIN_TICKS));
 			if (target instanceof ServerPlayer victim) {
 				// (held where they are for the second: no swing back between them)
-				ComboClashCompat.stun(victim, AGAIN_TICKS + 2);
+				Fighting.stun(victim, AGAIN_TICKS + 2);
 			}
 			return AGAIN;
 		}
@@ -233,7 +233,7 @@ public final class KillingCleave {
 	/** A player it floors goes on their back, and can't swing till they're up. */
 	private static void floorPlayer(LivingEntity target) {
 		if (target instanceof ServerPlayer victim && Tripped.knockDown(victim, FLOOR_TICKS)) {
-			ComboClashCompat.stun(victim, FLOOR_TICKS / 2);
+			Fighting.stun(victim, FLOOR_TICKS / 2);
 		}
 	}
 
@@ -275,8 +275,8 @@ public final class KillingCleave {
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
 		com.jaymospowers.combat.WallBang.knocked(target, player);
 		if (target instanceof Mob mob) {
-			double along = ComboClashCompat.HEAVY_ALONG * ComboClashCompat.HEAVY_LIMP;
-			if (!com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, away.x * along, ComboClashCompat.HEAVY_UP, away.z * along)
+			double along = Fighting.HEAVY_ALONG * Fighting.HEAVY_LIMP;
+			if (!com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, away.x * along, Fighting.HEAVY_UP, away.z * along)
 				&& !Tripped.knockDown(mob, FLOOR_TICKS)) {
 				com.jaymospowers.combat.Stagger.heavy(level, mob, player, 0);
 			}
@@ -296,7 +296,7 @@ public final class KillingCleave {
 		}
 	}
 
-	/** Knocks aside a guard {@code target} has up (a shield, a weapon's guard, Combo Clash's block). True if one was up. */
+	/** Knocks aside a guard {@code target} has up (a shield, a weapon's guard, bare hands' block). True if one was up. */
 	private static boolean breakGuard(ServerLevel level, LivingEntity target) {
 		boolean was = false;
 		if (target.isUsingItem() && target.getUseItem().has(DataComponents.BLOCKS_ATTACKS)) {
@@ -308,7 +308,7 @@ public final class KillingCleave {
 			target.stopUsingItem();
 			was = true;
 		}
-		if (target instanceof ServerPlayer victim && ComboClashCompat.breakBlock(victim)) {
+		if (target instanceof ServerPlayer victim && Fighting.breakBlock(victim)) {
 			was = true;
 		}
 		if (was) {

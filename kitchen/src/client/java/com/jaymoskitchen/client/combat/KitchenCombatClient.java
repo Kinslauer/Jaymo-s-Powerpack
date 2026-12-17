@@ -14,6 +14,11 @@ public final class KitchenCombatClient {
 		}
 		com.jaymoskitchen.pw.client.combat.HitShareClient.register();
 		com.jaymoskitchen.pw.client.LockOnClient.init();
+		// (the interact key leaves your fight's lock-on alone, and outlines nothing living in combat mode)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(com.jaymoskitchen.client.interact.InteractKey.KITCHEN_FIGHTING,
+			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e.getId() == com.jaymoskitchen.pw.client.LockOnClient.heldId());
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(com.jaymoskitchen.client.interact.InteractKey.KITCHEN_COMBAT_MODE,
+			(java.util.function.BooleanSupplier) com.jaymoskitchen.pw.client.combat.CombatModeClient::active);
 		com.jaymoskitchen.pw.client.combat.GuardClient.init();
 		com.jaymoskitchen.pw.client.combat.FieryCombatClient.init();
 		com.jaymoskitchen.pw.client.combat.PostureBar.init();
@@ -40,6 +45,7 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.combat.ClashFxClient.init();
 		com.jaymoskitchen.pw.client.fx.MagicFxClient.init();
 		com.jaymoskitchen.pw.client.ScreenShake.init();
+		com.jaymoskitchen.pw.client.ui.ScreenMotion.init();
 		com.jaymoskitchen.pw.client.combat.BlowTooltips.init();
 		com.jaymoskitchen.pw.client.HitStopClient.init();
 		com.jaymoskitchen.pw.client.combat.HitWeightClient.init();

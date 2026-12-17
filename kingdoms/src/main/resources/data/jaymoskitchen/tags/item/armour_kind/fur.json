@@ -1,0 +1,85 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:fur_jerkin",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:fur_hat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wool_tunic",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wool_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wool_shirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wool_pants",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:wool_socks",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:qiviut_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:qiviut_shirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:qiviut_pants",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:qiviut_socks",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_fur_cap",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_fur_coat",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_fur_breeches",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:northman_fur_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_hood",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_parka",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:frost_mukluks",
+			"required": false
+		}
+	]
+}

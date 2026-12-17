@@ -1,0 +1,17 @@
+{
+  "members": [
+    "minecraft:creaking",
+    "jaymoskingdoms:ent",
+    "jaymoskingdoms:myceliarch",
+    "jaymoskingdoms:bloatshroom",
+    "jaymoskingdoms:sporeling",
+    "jaymoskingdoms:mimicap"
+  ],
+  "takes": {
+    "slashing": 1.2,
+    "piercing": 0.8,
+    "bludgeoning": 0.9,
+    "fire": 1.25
+  },
+  "chips": "minecraft:oak_log"
+}

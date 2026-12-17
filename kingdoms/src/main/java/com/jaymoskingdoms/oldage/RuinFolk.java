@@ -48,7 +48,8 @@ import org.jspecify.annotations.Nullable;
  * who keep the ruin's stall ({@link Professions#RUIN_KEEPER}). They come to the huts the first time a player walks
  * into the city. Their stall is in emeralds, the old age's money (they are keepers, {@code Currencies.keeper}), stocked
  * each day: their people's relic and arms and carved stone, a map to the nearest city of another people, and the food,
- * iron and wool they can't make for themselves.
+ * iron and wool they can't make for themselves. The first delvers' descendants keep the same stall in the lush deep towns
+ * ({@link #settle}, {@link #DEEP}), with their own tales and a map to the next deep town.
  */
 public final class RuinFolk {
 	// ---- tuning ----
@@ -80,6 +81,9 @@ public final class RuinFolk {
 	/** On a level: the one map each city's stall sells to each other city ("city chunk>target"), by map id. Saved. */
 	static final AttachmentType<Map<String, Integer>> MAPS = AttachmentRegistry.create(JaymosKingdoms.id("ruin_maps"),
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+
+	/** On a descendant of the first delvers, who keeps a deep town's stall ({@link #settle}). Saved. */
+	public static final AttachmentType<Boolean> DEEP = AttachmentRegistry.create(JaymosKingdoms.id("ruin_folk_deep"), b -> b.persistent(Codec.BOOL));
 
 	/** Tales each keeper tells of their city (lang {@code dialogue.chat.jaymoskingdoms.keeper_tale.<people>.<n>}); their waiting and done lines. */
 	public static final int TALES = 6, WAITS = 3, DONES = 3;
@@ -140,25 +144,36 @@ public final class RuinFolk {
 	/** The city's descendants come home to its huts. */
 	private static void come(ServerLevel level, StructureStart start) {
 		for (StructurePiece piece : start.getPieces()) {
-			if (!(piece instanceof OldRuins.Piece hut) || !hut.hut()) {
-				continue;
+			if (piece instanceof OldRuins.Piece hut && hut.hut()) {
+				settle(level, Vec3.atBottomCenterOf(hut.at().above()), hut.people(), hut.at(), false);
 			}
-			Vec3 at = Vec3.atBottomCenterOf(hut.at().above());
-			Villager v = McaCompat.newVillager(level, at);
-			if (v == null) {
-				continue;
-			}
-			v.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
-			v.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), EntitySpawnReason.EVENT, null);
-			v.setAttached(FOLK, hut.people().id);
-			v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.wrapAsHolder(Professions.RUIN_KEEPER)));
-			// (a little experience, so the game doesn't take the stall off them for want of a job site)
-			v.setVillagerXp(Math.max(1, v.getVillagerXp()));
-			v.setPersistenceRequired();
-			v.setHomeTo(hut.at(), HOME);
-			stock(level, v, level.getGameTime() / 24000L);
-			level.addFreshEntity(v);
 		}
+	}
+
+	/**
+	 * One of {@code people}'s descendants at {@code at}, keeping to {@code home}, their stall stocked: a city's hut, or
+	 * ({@code deep}) a deep town's street ({@code deeptowns/DeepTownDwellers}: the first delvers' own, who tell their own
+	 * tales and sell maps to the other deep towns). Null if no villager could be made.
+	 */
+	public static @Nullable Villager settle(ServerLevel level, Vec3 at, People people, BlockPos home, boolean deep) {
+		Villager v = McaCompat.newVillager(level, at);
+		if (v == null) {
+			return null;
+		}
+		v.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		v.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), EntitySpawnReason.EVENT, null);
+		v.setAttached(FOLK, people.id);
+		if (deep) {
+			v.setAttached(DEEP, true);
+		}
+		v.setVillagerData(v.getVillagerData().withProfession(BuiltInRegistries.VILLAGER_PROFESSION.wrapAsHolder(Professions.RUIN_KEEPER)));
+		// (a little experience, so the game doesn't take the stall off them for want of a job site)
+		v.setVillagerXp(Math.max(1, v.getVillagerXp()));
+		v.setPersistenceRequired();
+		v.setHomeTo(home, HOME);
+		stock(level, v, level.getGameTime() / 24000L);
+		level.addFreshEntity(v);
+		return v;
 	}
 
 	/**
@@ -181,7 +196,9 @@ public final class RuinFolk {
 		owed.remove(who);
 		keeper.setAttached(TOLD, told);
 		keeper.setAttached(OWED, owed);
-		return Component.translatable("dialogue.chat.jaymoskingdoms.keeper_tale." + people(keeper).id + "." + heard);
+		// (a deep town's keeper tells the first delvers' story, not their city's)
+		String whose = Boolean.TRUE.equals(keeper.getAttached(DEEP)) ? "delvers" : people(keeper).id;
+		return Component.translatable("dialogue.chat.jaymoskingdoms.keeper_tale." + whose + "." + heard);
 	}
 
 	/** VillagerTradeMixin: {@code player} traded at {@code keeper}'s stall, so they've another tale coming. */
@@ -223,7 +240,8 @@ public final class RuinFolk {
 			sell(offers, SHIELD_PRICE, com.jaymoskingdoms.Spoils.powers(p.shield2), COLLECTED_MULT);
 		}
 		sell(offers, STONE_PRICE, new ItemStack(p.trim().getBlock().asItem(), STONE_COUNT), PRICE_MULT);
-		sell(offers, MAP_PRICE, map(level, v, p), PRICE_MULT);
+		// (a deep town's keeper sells the way to the next deep town instead: com.jaymoskingdoms.deeptowns.DeepTowns#map)
+		sell(offers, MAP_PRICE, Boolean.TRUE.equals(v.getAttached(DEEP)) ? com.jaymoskingdoms.deeptowns.DeepTowns.map(level, v) : map(level, v, p), PRICE_MULT);
 		buy(offers, Items.BREAD, BREAD);
 		buy(offers, Items.IRON_INGOT, IRON);
 		buy(offers, Items.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), WOOL);

@@ -234,7 +234,16 @@ public final class Hails {
 		 * block, and enough ({@link TrainingPartners}). Last again.
 		 */
 		TRAIN_SPAR(Topic.TRAIN), TRAIN_HARDER(Topic.TRAIN), TRAIN_LIGHTER(Topic.TRAIN), TRAIN_REPEAT(Topic.TRAIN), TRAIN_BLOCK(Topic.TRAIN),
-		TRAIN_STOP(Topic.TRAIN);
+		TRAIN_STOP(Topic.TRAIN),
+		/** (Andy's guard-search picks g1, g2) pointing someone out to a guard, to have their pockets searched for stolen goods ({@link GuardSearches}). Last again. */
+		CALL_GUARD(Topic.MEAN),
+		/**
+		 * (Andy's smeltery picks u1, u2) a town smith with a smeltery by them: hire it until you walk off, or have them smelt
+		 * the metal you hold out ({@link SmelteryWork}). Last again.
+		 */
+		HIRE_SMELTERY(Topic.KNOW), SMELT_FOR_ME(Topic.KNOW),
+		/** (Andy's pick k4) one who asked you for a death: call a guard on them for plotting ({@link Hits#report}). Last again. */
+		REPORT_PLOT(Topic.MEAN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -519,7 +528,13 @@ public final class Hails {
 			// (a guard or a monk trains with you, and mid-session hears how: TrainingPartners)
 			| TrainingPartners.offered(player, who)
 			// (what you overheard of them, and a shove to answer: Overhearing)
-			| Overhearing.more(player, who);
+			| Overhearing.more(player, who)
+			// (a guard near to set on them, to search their pockets for stolen goods: GuardSearches)
+			| (GuardSearches.offered(player, who) ? Act.CALL_GUARD.hiBit() : 0L)
+			// (a town smith with a smeltery by them hires it out, and smelts for you: SmelteryWork)
+			| (who instanceof Mob smith && SmelteryWork.offered(player, smith) ? Act.HIRE_SMELTERY.hiBit() | Act.SMELT_FOR_ME.hiBit() : 0L)
+			// (one who asked you for a death, a guard near: Hits)
+			| (Hits.reportable(player, who) ? Act.REPORT_PLOT.hiBit() : 0L);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -1125,6 +1140,10 @@ public final class Hails {
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
+			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
+			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
+			case SMELT_FOR_ME -> SmelteryWork.smelt(level, player, mob);
+			case REPORT_PLOT -> Hits.report(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
@@ -1162,7 +1181,7 @@ public final class Hails {
 		Act.CONFESS, Act.ASK_STAY, Act.WAYFARER_TREAT, Act.WAYFARER_EXPLORE, Act.WAYFARER_TEACH, Act.WAYFARER_RAISE, Act.WAYFARER_BREED,
 		Act.WAYFARER_TRAIN, Act.WAYFARER_MAKE_UP, Act.WAYFARER_MEND, Act.WAYFARER_TALE, Act.WAYFARER_HUNT, Act.ASK_DOING, Act.ASK_ROOM,
 		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
-		Act.KNOW_ABOUT, Act.ASK_WITHIN);
+		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 

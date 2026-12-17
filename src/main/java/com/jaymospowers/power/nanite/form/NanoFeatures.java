@@ -48,9 +48,16 @@ public final class NanoFeatures {
 	public static final int SEEDS = 1 << 27; // move what you've put Seed Nanites into: lift, carry, set down, pour, throw, walk through, walk on
 	/** The long punch: left mouse held, the arm shoots out as a strand of nanites (Andy 2026-12-10, picks p1 to p7). */
 	public static final int PUNCH = 1 << 28;
+	/**
+	 * (Andy's nanite suit picks x1, x9, f1) the four legs out of your back, a step of the legs form; opened only by a first
+	 * crisis (BackLegs), never by days of use.
+	 */
+	public static final int FOUR_LEGS = 1 << 29;
+	/** Rising onto the legs form's six legs: opened only by a second, bigger crisis (Andy's pick f1). */
+	public static final int SIX_LEGS = 1 << 30;
 
 	public static final int ALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE | TOOLS | SAY | SCAN | SUIT | THRUST | MIMIC
-		| GRAPPLE | COPY_NAME | MOB_COPY | CHAMELEON | LANDING | KINETIC | DECOY | SIZE | FLOW | SLIP | SEEDS | PUNCH;
+		| GRAPPLE | COPY_NAME | MOB_COPY | CHAMELEON | LANDING | KINETIC | DECOY | SIZE | FLOW | SLIP | SEEDS | PUNCH | FOUR_LEGS | SIX_LEGS;
 	/** "Everything on" from before climbing existed: saved players with that get climbing switched on too. */
 	public static final int ALL_BEFORE_CLIMB = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE;
 	/** "Everything on" from before the ball existed: those players get the ball switched on too. */
@@ -93,7 +100,9 @@ public final class NanoFeatures {
 	public static final int ALL_BEFORE_FLOW = ALL_BEFORE_SIZE | SIZE;
 
 	/** "Everything on" from before the long punch existed. */
-	public static final int ALL_BEFORE_PUNCH = ALL & ~PUNCH;
+	public static final int ALL_BEFORE_PUNCH = ALL & ~PUNCH & ~FOUR_LEGS & ~SIX_LEGS;
+	/** "Everything on" from before the four back legs and the six-leg rise had switches of their own. */
+	public static final int ALL_BEFORE_BACK_LEGS = ALL & ~FOUR_LEGS & ~SIX_LEGS;
 
 	/** Saved switches from an older version that had everything on: everything (new powers included) stays on. */
 	public static int upgrade(final int saved) {
@@ -101,11 +110,11 @@ public final class NanoFeatures {
 			|| saved == ALL_BEFORE_TOOLS || saved == ALL_BEFORE_SAY || saved == ALL_BEFORE_SCAN || saved == ALL_BEFORE_SUIT || saved == ALL_BEFORE_THRUST
 			|| saved == ALL_BEFORE_MIMIC || saved == ALL_BEFORE_GRAPPLE || saved == ALL_BEFORE_COPY_NAME || saved == ALL_BEFORE_MOB_COPY || saved == ALL_BEFORE_CHAMELEON
 			|| saved == ALL_BEFORE_LANDING || saved == ALL_BEFORE_KINETIC || saved == ALL_BEFORE_DECOY || saved == ALL_BEFORE_SIZE
-			|| saved == ALL_BEFORE_FLOW || saved == ALL_BEFORE_PUNCH ? ALL : saved;
+			|| saved == ALL_BEFORE_FLOW || saved == ALL_BEFORE_PUNCH || saved == ALL_BEFORE_BACK_LEGS ? ALL : saved;
 	}
 
 	/** Names used by the /nano chat command, in the order they're listed. */
-	public static final List<String> NAMES = List.of("block", "boat", "glider", "cushion", "squeeze", "legs", "barrage", "swarm", "wall", "bridge", "tools", "say", "scan", "suit", "thrust", "mimic", "grapple", "copyname", "mobcopy", "chameleon", "landing", "kinetic", "decoy", "size", "flow", "slip", "seeds", "punch");
+	public static final List<String> NAMES = List.of("block", "boat", "glider", "cushion", "squeeze", "legs", "barrage", "swarm", "wall", "bridge", "tools", "say", "scan", "suit", "thrust", "mimic", "grapple", "copyname", "mobcopy", "chameleon", "landing", "kinetic", "decoy", "size", "flow", "slip", "seeds", "punch", "fourlegs", "sixlegs");
 
 	public static int byName(final String name) {
 		return switch (name) {
@@ -137,6 +146,8 @@ public final class NanoFeatures {
 			case "slip" -> SLIP;
 			case "seeds" -> SEEDS;
 			case "punch" -> PUNCH;
+			case "fourlegs" -> FOUR_LEGS;
+			case "sixlegs" -> SIX_LEGS;
 			case "all" -> MASTER;
 			default -> 0;
 		};

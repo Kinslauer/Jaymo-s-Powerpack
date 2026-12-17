@@ -60,7 +60,7 @@ import org.jspecify.annotations.Nullable;
  * this screen opens again on the road alone, with you drawn as the creator made you.
  */
 final class LifeStoryScreen extends Screen {
-	static final int MAX_W = 440, MAX_H = 300, TELL_W = 168, LIST_ROW = 19, MIN_ROW = 12, HEADER = 24, FOOTER = 24;
+	static final int MAX_W = 820, MAX_H = 560, LIST_ROW = 19, MIN_ROW = 12, HEADER = 24, FOOTER = 24;
 	/** The story's accent: an old parchment brown, apart from the heritage teal and the class gold. */
 	static final int ACCENT = 0xFFC89A5A;
 	/** After "Live this life", how long the story may take to come back before the screen is put up again (ms). */
@@ -86,13 +86,13 @@ final class LifeStoryScreen extends Screen {
 	 * width), the big picture's well and scale, the text column's share of the stage, and how long a turn slides (ms)
 	 * and how far (pixels).
 	 */
-	static final int ARROW_W = 16, STRIP_H = 24, CELL_W = 22, ICON_WELL = 64, ICON_SCALE = 3;
+	static final int ARROW_W = 16, STRIP_H = 24, CELL_W = 22, ICON_WELL = 24, ICON_SCALE = 1;
 	/** (0.7.451) The Locked / Open starts button's width, in the road's header. */
 	static final int LOCKED_W = 96;
 	/** The character creator's Randomize button's width, in its header. */
 	/** How long a skipped story waits with no screen up for MCA's creator before this screen's own creator page takes over (ms). */
 	static final long TAB_WAIT_MS = 8000L;
-	static final float TEXT_SHARE = 0.44F;
+	static final float TEXT_SHARE = 0.60F;
 	static final long SLIDE_MS = 220L;
 	static final int SLIDE_PX = 36;
 
@@ -161,14 +161,8 @@ final class LifeStoryScreen extends Screen {
 	private @Nullable Button squelch;
 	/** (0.7.474) On the greenskin road: a half-orc's skin. */
 	private @Nullable ToneSlider tone;
-	/** The question pages' layout (figure, list, info panel), and whether the footer buttons are placed for it now. */
+	/** Story preview and compact answer list. */
 	private final PickerLayout picker = new PickerLayout();
-
-	{
-		// the answers fill the middle column as big boxes
-		this.picker.rowMax = PickerLayout.FILL_ROW_MAX;
-	}
-	private boolean pickerPlaced;
 	/** The character creator's: every row drawn again, and its presets (a name to save under, save, delete, load the next). */
 	/** Whether the creator's cards ({@link CreatorTab}) are on this screen now: the story skipped, with no creator of MCA's to hold them. */
 	private boolean cards;
@@ -185,6 +179,14 @@ final class LifeStoryScreen extends Screen {
 	private int scroll, contentH, viewH;
 	/** The page last drawn, so a page shown anew starts scrolled to its top. */
 	private @Nullable Step shownStep;
+	/** Where in the story the page last drawn was, so the next one slides in from its side. */
+	private int shownIndex = -1;
+	/**
+	 * A new page of the story slides in (Andy, 2026-12-16: "any screen that progresses should animate"): Next from the
+	 * right, Back from the left. The framed pages and the carousels slide their own insides ({@link #slidAt}); the
+	 * full-screen list and gender pages slide whole with this.
+	 */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide stepSlide = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
 	/** (0.7.275) Whether "On second thought..." is asking if they'd skip the story. */
 	private boolean asking;
 	/** The ask's leave-it-all-to-fate and wear-a-kept-face buttons, and the kept-face ask's two ({@link Doppelgangers}). */
@@ -675,8 +677,9 @@ final class LifeStoryScreen extends Screen {
 			return realmName(s.question) != null;
 		}
 		// (0.7.356) the carousel shows every road, open or not: only an open one goes on
+		// (Andy 2026-12-16) the question pages are one answer at a time now too: the one shown is the pick, so only an open one goes on
 		Answer a = picked(s.question);
-		return a != null && (s.question != Question.ROAD || open(a));
+		return a != null && open(a);
 	}
 
 	/** The heritage the story makes (or the one picked over it), and its look (the childhood's leaning until one is picked). */
@@ -911,12 +914,16 @@ final class LifeStoryScreen extends Screen {
 		return Math.max(4, (this.height - panelH()) / 2);
 	}
 
+	private int tellWidth() {
+		return Math.max(110, panelW() * 36 / 100);
+	}
+
 	private int paneX() {
-		return left() + TELL_W;
+		return left() + tellWidth();
 	}
 
 	private int paneW() {
-		return panelW() - TELL_W;
+		return panelW() - tellWidth();
 	}
 
 	/** The rows the page lists: a question's answers, or the realms. */
@@ -940,6 +947,13 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	private int rowAt(Step s, int mouseX, int mouseY) {
+		// (Andy 2026-12-16) the gender page is two halves; a question page shows one answer at a time, with no rows to point at
+		if (s.gender) {
+			return genderAt(mouseX, mouseY);
+		}
+		if (answerCarousel(s)) {
+			return -1;
+		}
 		if (pickerPage(s)) {
 			return this.picker.rowAt(rowCount(s), mouseX, mouseY);
 		}
@@ -967,7 +981,6 @@ final class LifeStoryScreen extends Screen {
 		}
 		int y = top() + panelH() - FOOTER + 4;
 		int right = paneX() + paneW() - 6;
-		this.pickerPlaced = false;
 		this.next = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.next"), b -> forward()).bounds(right - 110, y, 110, 16).build());
 		this.back = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.back"), b -> {
 			// Andy: "it pushed me through the creator and i couldnt go back to modify the hair i wanted": the start page,
@@ -983,17 +996,17 @@ final class LifeStoryScreen extends Screen {
 			this.scroll = 0;
 		}).bounds(paneX() + 6, y, 60, 16).build());
 		// on the story page: the heritage's look, stepped through on each press
-		this.look = addRenderableWidget(FlatButton.builder(Component.empty(), b -> cycleLook(1)).bounds(left() + 6, y, TELL_W - 12, 16).build());
+		this.look = addRenderableWidget(FlatButton.builder(Component.empty(), b -> cycleLook(1)).bounds(left() + 6, y, tellWidth() - 12, 16).build());
 		// (Andy: "allow a player override AFTER the result") the heritage and class, stepped past the story's on each press
-		this.heritageButton = addRenderableWidget(FlatButton.builder(Component.empty(), b -> cycleHeritage(1)).bounds(left() + 6, y - 40, TELL_W - 12, 16).build());
-		this.classButton = addRenderableWidget(FlatButton.builder(Component.empty(), b -> cycleClass(1)).bounds(left() + 6, y - 20, TELL_W - 12, 16).build());
+		this.heritageButton = addRenderableWidget(FlatButton.builder(Component.empty(), b -> cycleHeritage(1)).bounds(left() + 6, y - 40, tellWidth() - 12, 16).build());
+		this.classButton = addRenderableWidget(FlatButton.builder(Component.empty(), b -> cycleClass(1)).bounds(left() + 6, y - 20, tellWidth() - 12, 16).build());
 		if (!this.forced) {
 			this.later = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.class.later"), b -> onClose()).bounds(paneX() + 70, y, 50, 16).build());
 		}
 		// (0.7.275) Andy: "a button that says 'on second thought...' then asks if you would like to skip the story"; on the
 		// question pages it sits where the story page's look button does
 		this.skip = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.story.skip"), b -> this.asking = true)
-			.bounds(left() + 6, y, TELL_W - 12, 16).build());
+			.bounds(left() + 6, y, tellWidth() - 12, 16).build());
 		// (0.7.356) the road's carousel: a turn back and a turn on, either side of the stage
 		int arrowY = top() + HEADER + (panelH() - HEADER - FOOTER - STRIP_H - 4) / 2 - 10;
 		this.prev = addRenderableWidget(FlatButton.builder(Component.literal("<"), b -> turn(-1)).bounds(left() + 4, arrowY, ARROW_W, 16).build());
@@ -1105,16 +1118,6 @@ final class LifeStoryScreen extends Screen {
 		rebuildWidgets();
 	}
 
-	/** The footer buttons where the other pages have them (under the right pane, and the skip button under the left). */
-	private void placeFooter() {
-		this.pickerPlaced = false;
-		int y = top() + panelH() - FOOTER + 4, right = paneX() + paneW() - 6;
-		place(this.next, right - 110, y, 110);
-		place(this.back, paneX() + 6, y, 60);
-		place(this.later, paneX() + 70, y, 50);
-		place(this.skip, left() + 6, y, TELL_W - 12);
-	}
-
 	private static void place(@Nullable Button b, int x, int y, int w) {
 		if (b != null) {
 			b.setPosition(x, y);
@@ -1122,27 +1125,33 @@ final class LifeStoryScreen extends Screen {
 		}
 	}
 
-	/** The footer buttons stacked under the figure on a question page: Next, Back and Later under the figure; Skip below all three columns. */
+	/** Keep the actions clear of the story and its preview, even at large GUI scales. */
 	private void placePicker() {
-		this.pickerPlaced = true;
-		int rows = this.forced ? 2 : 3;
-		this.picker.fit(this.width, this.height - FOOTER, 0, rows);
-		int[] n = this.picker.button(0), b = this.picker.button(1);
-		place(this.next, n[0], n[1], n[2]);
-		place(this.back, b[0], b[1], b[2]);
-		place(this.skip, PickerLayout.MARGIN, this.height - FOOTER, this.width - 2 * PickerLayout.MARGIN);
-		if (this.later != null) {
-			int[] l = this.picker.button(2);
-			place(this.later, l[0], l[1], l[2]);
-		}
+		int x = PickerLayout.MARGIN, y = this.height - FOOTER + 2;
+		int available = this.width - 2 * x;
+		int backW = Math.min(64, available / 6), nextW = Math.min(120, available / 3);
+		place(this.back, x, y, backW);
+		place(this.next, this.width - x - nextW, y, nextW);
+		int laterW = this.later == null ? 0 : backW + 4;
+		place(this.later, x + backW + 4, y, backW);
+		place(this.skip, x + backW + laterW + 4, y, available - backW - laterW - nextW - 8);
 	}
 
-	/** A question page (or the gender's): the figure on the left, the answers in the middle, the one pointed at told on the right. */
 	private void pickerPage(GuiGraphicsExtractor graphics, Step s, int mouseX, int mouseY) {
-		this.picker.fit(this.width, this.height - FOOTER, 0, this.forced ? 2 : 3);
+		// (Andy 2026-12-16) "split down the middle half and half, Man and Woman", and the question pages one answer at a time
+		if (s.gender || answerCarousel(s)) {
+			if (this.tone != null) {
+				this.tone.visible = false;
+			}
+			GreenskinLooks.previewTone = -1.0F;
+			if (s.gender) {
+				genderPage(graphics, mouseX, mouseY);
+			} else {
+				answerPage(graphics, s, mouseX, mouseY);
+			}
+			return;
+		}
 		int n = rowCount(s);
-		int hover = this.picker.rowAt(n, mouseX, mouseY);
-		this.picker.header(graphics, this.font, heading(s), null, ACCENT);
 		List<PickerLayout.Entry> entries = new ArrayList<>();
 		int pickedRow = -1;
 		for (int i = 0; i < n; i++) {
@@ -1156,7 +1165,7 @@ final class LifeStoryScreen extends Screen {
 			if (s.people && bloodPage()) {
 				Heritage.Kind k = bloodRows().get(i);
 				entries.add(new PickerLayout.Entry(new ItemStack(k.icon), null, Component.translatable(bornKey(k)),
-					PickerLayout.tag(bornKey(k) + ".tag"), ACCENT, false));
+					PickerLayout.tag(bornKey(k) + ".short"), ACCENT, false));
 				if (draft.people == k.ordinal()) {
 					pickedRow = i;
 				}
@@ -1165,7 +1174,7 @@ final class LifeStoryScreen extends Screen {
 			if (s.people) {
 				RaisedPeoples.People p = peopleRows().get(i);
 				entries.add(new PickerLayout.Entry(new ItemStack(peopleIcon(p)), null, Component.translatable(PEOPLE + p.key()),
-					PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, !peopleOpen(p.ordinal())));
+					PickerLayout.tag(PEOPLE + p.key() + ".short"), ACCENT, !peopleOpen(p.ordinal())));
 				if (draft.people == p.ordinal()) {
 					pickedRow = i;
 				}
@@ -1176,16 +1185,18 @@ final class LifeStoryScreen extends Screen {
 				pickedRow = i;
 			}
 			net.minecraft.resources.Identifier glyph = glyph(a);
-			entries.add(new PickerLayout.Entry(new ItemStack(a.icon()), glyph == null ? null : (g, x, y) -> drawGlyph(g, glyph, x, y),
-				Component.translatable(story(s.question.key() + "." + a.key())), PickerLayout.tag("story.jaymoskingdoms." + s.question.key() + "." + a.key() + ".tag"),
-				ACCENT, !open(a)));
+			entries.add(new PickerLayout.Entry(com.jaymoskingdoms.Crude.stack(a.icon()), glyph == null ? null : (g, x, y) -> drawGlyph(g, glyph, x, y),
+				Component.translatable(story(s.question.key() + "." + a.key())), quickLine(s.question, a), ACCENT, !open(a)));
 		}
-		this.picker.list(graphics, this.font, entries, pickedRow, hover, ACCENT, true);
-		this.picker.backdrop(graphics, ACCENT, StoryFigure.SCALE);
-		int[] box = this.picker.figureBox();
-		figure(graphics, s, mouseX, mouseY, box[0], box[1], box[2], box[3], true);
+		this.picker.storyLayout(this.font, this.width, this.height - FOOTER, entries);
+		int hover = this.picker.rowAt(n, mouseX, mouseY);
+		this.picker.header(graphics, this.font, heading(s), null, ACCENT);
+		this.picker.list(graphics, this.font, entries, pickedRow, hover, ACCENT);
 		int shown = hover >= 0 ? hover : pickedRow;
-		this.picker.info(graphics, this.font, pickerInfo(s, shown), s.gender ? "gender" + shown : s.people ? "people." + shown : s.question + "." + shown,
+		PickerLayout.Info info = pickerInfo(s, shown);
+		int[] box = this.picker.storyPreview(graphics, this.font, info);
+		figure(graphics, s, mouseX, mouseY, box[0], box[1], box[2], box[3], true);
+		this.picker.info(graphics, this.font, info, s.gender ? "gender" + shown : s.people ? "people." + shown : s.question + "." + shown,
 			mouseX, mouseY);
 		// (a half-orc's skin: the greenskin road's slider, under the figure, while the half-orc is the one shown)
 		boolean halfOrc = s.people && !bloodPage() && peopleAt(shown) == RaisedPeoples.People.HALF_ORC && peopleOpen(RaisedPeoples.People.HALF_ORC.ordinal());
@@ -1400,7 +1411,7 @@ final class LifeStoryScreen extends Screen {
 			story.add(Component.translatable("gui.jaymoskingdoms.story.lead").withColor(Ui.DIM));
 			return new PickerLayout.Info(icon, null, name, null, ACCENT, List.of(), story, sections, null, paths, -1);
 		}
-		icon = new ItemStack(a.icon());
+		icon = com.jaymoskingdoms.Crude.stack(a.icon());
 		glyph = glyph(a);
 		net.minecraft.resources.Identifier g = glyph;
 		name = Component.translatable(story(s.question.key() + "." + a.key()));
@@ -1411,8 +1422,7 @@ final class LifeStoryScreen extends Screen {
 				List.of(Component.translatable("heritage.jaymoskingdoms.biobuilt.hint"))));
 			return new PickerLayout.Info(icon, g == null ? null : (gr, x, y) -> drawGlyph(gr, g, x, y), name, tag, ACCENT, List.of(), story, sections, null, paths, -1);
 		}
-		// the option's short line; its whole tale is told on the last page
-		Component line = shortLine(s.question, a);
+		Component line = account(s.question, a);
 		if (line != null) {
 			story.add(line);
 		}
@@ -1786,6 +1796,16 @@ final class LifeStoryScreen extends Screen {
 				}
 				return true;
 			}
+		} else if (answerCarousel(s)) {
+			int cell = answerCellAt(s.question, mx, my);
+			if (cell >= 0) {
+				int cur = draft.answers[s.question.ordinal()];
+				if (cell != cur) {
+					List<Integer> view = listed(s.question);
+					turnTo(s.question, cell, view.indexOf(cell) < view.indexOf(cur) ? -1 : 1);
+				}
+				return true;
+			}
 		} else if (s.gender) {
 			int row = rowAt(s, mx, my);
 			if (row >= 0) {
@@ -1829,45 +1849,10 @@ final class LifeStoryScreen extends Screen {
 					setRealm(s.question, id);
 				} else {
 					int index = listed(s.question).get(row);
-					Answer a = s.question.answers().get(index);
-					if (!open(a)) {
+					if (!open(s.question.answers().get(index))) {
 						return true;
 					}
-					if (draft.answers[s.question.ordinal()] != index) {
-						draft.answers[s.question.ordinal()] = index;
-						// (0.7.448) a new birthplace drops what its blood was never asked (a vat-born's Tinkerer, a noble house)
-						if (s.question == Question.BORN) {
-							for (Question q : Question.values()) {
-								Answer had = q == Question.BORN || q == Question.ROAD ? null : picked(q);
-								if (had != null && !had.fits(bornAs())) {
-									draft.answers[q.ordinal()] = -1;
-								}
-							}
-						}
-						// a new answer drops what was picked over it
-						if (s.question == Question.BORN) {
-							draft.heritage = -1;
-						}
-						if (s.question == Question.YOUTH) {
-							draft.cls = -1;
-						}
-						// (0.7.349) a road that fixes the heritage drops one picked over the story's; a new birthplace drops a road it shuts
-						if (s.question == Question.ROAD && (a.makes() != null || !a.onlyFor().isEmpty())) {
-							draft.heritage = -1;
-							draft.look = -1;
-						}
-						Answer road = picked(Question.ROAD);
-						if (s.question == Question.BORN && road != null && !open(road)) {
-							draft.answers[Question.ROAD.ordinal()] = -1;
-						}
-						// a new birthplace starts its look over; a new youth its option
-						if (s.question == Question.BORN || s.question == Question.CHILDHOOD) {
-							draft.look = -1;
-						}
-						if (s.question == Question.YOUTH) {
-							draft.option = -1;
-						}
-					}
+					pickAnswer(s.question, index);
 				}
 				click();
 				return true;
@@ -1892,6 +1877,50 @@ final class LifeStoryScreen extends Screen {
 		return super.mouseClicked(event, doubleClick);
 	}
 
+	/**
+	 * Picks answer {@code index} of {@code q} (a row clicked, or (Andy 2026-12-16) the one turned to on a question page's
+	 * arrows), dropping what was picked over or after it that no longer fits.
+	 */
+	private static void pickAnswer(Question q, int index) {
+		if (draft.answers[q.ordinal()] == index) {
+			return;
+		}
+		Answer a = q.answers().get(index);
+		draft.answers[q.ordinal()] = index;
+		// (0.7.448) a new birthplace drops what its blood was never asked (a vat-born's Tinkerer, a noble house)
+		if (q == Question.BORN) {
+			for (Question other : Question.values()) {
+				Answer had = other == Question.BORN || other == Question.ROAD ? null : picked(other);
+				if (had != null && !had.fits(bornAs())) {
+					draft.answers[other.ordinal()] = -1;
+				}
+			}
+		}
+		// a new answer drops what was picked over it
+		if (q == Question.BORN) {
+			draft.heritage = -1;
+		}
+		if (q == Question.YOUTH) {
+			draft.cls = -1;
+		}
+		// (0.7.349) a road that fixes the heritage drops one picked over the story's; a new birthplace drops a road it shuts
+		if (q == Question.ROAD && (a.makes() != null || !a.onlyFor().isEmpty())) {
+			draft.heritage = -1;
+			draft.look = -1;
+		}
+		Answer road = picked(Question.ROAD);
+		if (q == Question.BORN && road != null && !open(road)) {
+			draft.answers[Question.ROAD.ordinal()] = -1;
+		}
+		// a new birthplace starts its look over; a new youth its option
+		if (q == Question.BORN || q == Question.CHILDHOOD) {
+			draft.look = -1;
+		}
+		if (q == Question.YOUTH) {
+			draft.option = -1;
+		}
+	}
+
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		if (modal()) {
@@ -1899,6 +1928,14 @@ final class LifeStoryScreen extends Screen {
 		}
 		// (0.7.356) the wheel turns the carousel
 		if (carousel(step()) && scrollY != 0) {
+			turn(scrollY > 0 ? -1 : 1);
+			return true;
+		}
+		// (Andy 2026-12-16) on a question page the wheel scrolls the text box while over it, and turns the answers elsewhere
+		if (answerCarousel(step()) && scrollY != 0) {
+			if (Ui.over((int)mouseX, (int)mouseY, this.textBox[0], this.textBox[1], this.textBox[2], this.textBox[3])) {
+				return this.picker.scrolled(mouseX, mouseY, scrollY, 0);
+			}
 			turn(scrollY > 0 ? -1 : 1);
 			return true;
 		}
@@ -1915,7 +1952,7 @@ final class LifeStoryScreen extends Screen {
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		// (0.7.356) left and right (or A and D) turn the carousel
-		if (!modal() && carousel(step())) {
+		if (!modal() && (carousel(step()) || answerCarousel(step()))) {
 			int key = event.key();
 			if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_A) {
 				turn(-1);
@@ -1958,23 +1995,32 @@ final class LifeStoryScreen extends Screen {
 		Step s = step();
 		// Andy: "every new window should start you at the top of the scrolling list": a page shown anew starts at its top
 		if (!s.equals(this.shownStep)) {
+			int dir = this.shownStep == null || this.shownIndex < 0 ? 0 : Integer.signum(draft.step - this.shownIndex);
 			this.shownStep = s;
 			this.scroll = 0;
 			this.picker.toTop();
+			if (dir != 0) {
+				if (pickerPage(s) && !answerCarousel(s)) {
+					this.stepSlide.go(dir);
+				} else {
+					slide(dir);
+				}
+			}
 		}
+		this.shownIndex = draft.step;
 		if (this.cards != (s.summary() && draft.explicit)) {
 			rebuildWidgets();
 		}
 		narrate(s, this.asking);
 		int x = left(), y = top(), w = panelW(), h = panelH();
+		graphics.fillGradient(0, 0, this.width, this.height, 0xE51B120C, 0xED0C0908);
 		boolean wheel = carousel(s), picking = pickerPage(s);
 		if (picking) {
 			placePicker();
+			this.stepSlide.begin(graphics, 0, 0, this.width, this.height);
 			pickerPage(graphics, s, mouseX, mouseY);
+			this.stepSlide.end(graphics);
 		} else {
-			if (this.pickerPlaced) {
-				placeFooter();
-			}
 			Ui.panelFramed(graphics, x, y, w, h, ACCENT);
 			if (wheel) {
 				carouselPage(graphics, mouseX, mouseY);
@@ -1983,18 +2029,42 @@ final class LifeStoryScreen extends Screen {
 			}
 		}
 
-		if (this.back != null && !picking) {
-			this.back.setX(wheel ? x + 6 : paneX() + 6);
+		int chapters = steps().size();
+		int barX = picking ? PickerLayout.MARGIN : x + 6, barW = picking ? this.width - 2 * barX : w - 12;
+		int barY = picking ? 19 : y + HEADER - 4;
+		for (int i = 0; i < chapters; i++) {
+			int start = barX + i * barW / chapters;
+			graphics.fill(start, barY, barX + (i + 1) * barW / chapters - 2, barY + 2,
+				i == draft.step ? 0xFFFFDB90 : i < draft.step ? ACCENT : 0xFF554334);
 		}
-		if (this.skip != null && !picking) {
-			this.skip.setX(wheel ? x + 70 : x + 6);
+		if (!picking) {
+			int fy = y + h - FOOTER + 4;
+			int base = s.summary() ? paneX() : x;
+			int room = x + w - base - 12;
+			int bw = Math.min(60, room / (this.later == null ? 3 : 4) - 3);
+			int nw = Math.min(110, s.summary() ? room / 2 - 4 : room / 3);
+			place(this.back, base + 6, fy, bw);
+			place(this.later, base + 10 + bw, fy, bw);
+			int offset = this.later == null ? bw + 4 : 2 * bw + 8;
+			place(this.skip, base + 6 + offset, fy, Math.max(1, room - offset - nw - 4));
+			place(this.next, x + w - 6 - nw, fy, nw);
 		}
 		for (Button b : new Button[] {this.prev, this.after}) {
 			if (b != null) {
-				b.visible = wheel && !this.asking;
+				b.visible = (wheel || answerCarousel(s)) && !this.asking;
 			}
 		}
-		if (!wheel) {
+		if (wheel) {
+			// (the question pages move the arrows into their left half: back where the road has them)
+			int arrowY = top() + HEADER + (panelH() - HEADER - FOOTER - STRIP_H - 4) / 2 - 10;
+			if (this.prev != null) {
+				this.prev.setPosition(left() + 4, arrowY);
+			}
+			if (this.after != null) {
+				this.after.setPosition(left() + panelW() - 4 - ARROW_W, arrowY);
+			}
+		}
+		if (!wheel && !picking) {
 			if (this.tone != null) {
 				this.tone.visible = false;
 			}
@@ -2104,7 +2174,7 @@ final class LifeStoryScreen extends Screen {
 	/** A page as it always was: the answers (or the story) down the right, the one pointed at told on the left. */
 	private void page(GuiGraphicsExtractor graphics, Step s, int mouseX, int mouseY) {
 		int x = left(), y = top(), h = panelH();
-		graphics.fill(x + TELL_W - 1, y + 4, x + TELL_W, y + h - 4, Ui.ROW);
+		graphics.fill(x + tellWidth() - 1, y + 4, x + tellWidth(), y + h - 4, Ui.ROW);
 		// the header over the right: the question (or the realm's, or the story's); (0.7.269) the line under it is only heard
 		int px = paneX(), pw = paneW();
 		Ui.line(graphics, this.font, heading(s), px + 8, y + 7, pw - 16, Ui.TEXT);
@@ -2113,6 +2183,9 @@ final class LifeStoryScreen extends Screen {
 		int viewTop = y + HEADER, viewBottom = y + h - FOOTER;
 		this.viewH = viewBottom - viewTop;
 		graphics.enableScissor(px + 1, viewTop, px + pw - 1, viewBottom);
+		// a page shown anew slides in under its heading
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(slideOff(), 0);
 		if (s.sparks) {
 			sparksPage(graphics, mouseX, mouseY);
 		} else if (!s.summary()) {
@@ -2123,6 +2196,7 @@ final class LifeStoryScreen extends Screen {
 		} else {
 			summary(graphics, mouseX, mouseY);
 		}
+		graphics.pose().popMatrix();
 		graphics.disableScissor();
 		Ui.scrollbar(graphics, px + pw - 4, viewTop, this.viewH, this.viewH, this.contentH, this.scroll);
 
@@ -2191,6 +2265,15 @@ final class LifeStoryScreen extends Screen {
 		return Component.translatable("gui.jaymoskingdoms.story.terms", Component.translatable("gui.jaymoskingdoms.story.mark." + t.mark().key()), purse);
 	}
 
+	/**
+	 * (Andy 2026-12-16) Whether page {@code s} is a question shown one answer at a time like the road: its picture large on
+	 * the left with arrows and a strip, its account under it, you large on the right. Every question page but the road's
+	 * (which has its own carousel), the realms it names and the peoples' and bloods' pages.
+	 */
+	private static boolean answerCarousel(Step s) {
+		return s.question != null && !s.realm && !s.people && s.question != Question.ROAD;
+	}
+
 	/** (0.7.356) Whether page {@code s} is the road's carousel (not the realm it names). */
 	private static boolean carousel(Step s) {
 		return s.question == Question.ROAD && !s.realm && !s.people;
@@ -2219,6 +2302,18 @@ final class LifeStoryScreen extends Screen {
 		return roadView(this.showLocked);
 	}
 
+	/** Starts a carousel's (or a framed page's) slide in from {@code dir}'s side, unless Screen motion is off. */
+	private void slide(int dir) {
+		this.slidAt = System.currentTimeMillis();
+		this.slideDir = com.jaymoskingdoms.client.ui.ScreenMotion.on() ? dir : 0;
+	}
+
+	/** Where a framed page's contents are in their slide now (0 when still). */
+	private int slideOff() {
+		float t = Math.min(1F, (System.currentTimeMillis() - this.slidAt) / (float)SLIDE_MS);
+		return Math.round(this.slideDir * (1F - (1F - (1F - t) * (1F - t) * (1F - t))) * SLIDE_PX);
+	}
+
 	/** (0.7.451) Over to the locked starts, or back to the open ones (the first of them shown, unless one already is). */
 	private void flipLocked() {
 		this.showLocked = !this.showLocked;
@@ -2227,12 +2322,21 @@ final class LifeStoryScreen extends Screen {
 		if (!view.contains(draft.answers[ri])) {
 			draft.answers[ri] = view.isEmpty() ? -1 : view.get(0);
 		}
-		this.slidAt = System.currentTimeMillis();
-		this.slideDir = this.showLocked ? 1 : -1;
+		slide(this.showLocked ? 1 : -1);
 	}
 
 	/** (0.7.356) Turns the carousel one start back ({@code -1}) or on ({@code 1}), wrapping (through the starts in view). */
 	private void turn(int dir) {
+		// (Andy 2026-12-16) a question page's arrows turn its answers
+		Step s = step();
+		if (answerCarousel(s)) {
+			List<Integer> answers = listed(s.question);
+			if (!answers.isEmpty()) {
+				int at = answers.indexOf(draft.answers[s.question.ordinal()]), n = answers.size();
+				turnTo(s.question, answers.get(at < 0 ? (dir > 0 ? 0 : n - 1) : Math.floorMod(at + dir, n)), dir);
+			}
+			return;
+		}
 		List<Integer> view = roadView();
 		if (view.isEmpty()) {
 			return;
@@ -2254,8 +2358,7 @@ final class LifeStoryScreen extends Screen {
 			draft.heritage = -1;
 			draft.look = -1;
 		}
-		this.slidAt = System.currentTimeMillis();
-		this.slideDir = dir;
+		slide(dir);
 		click();
 	}
 
@@ -2352,7 +2455,7 @@ final class LifeStoryScreen extends Screen {
 		graphics.pose().pushMatrix();
 		graphics.pose().translate(wx + (ICON_WELL - size) / 2F, wy + (ICON_WELL - size) / 2F);
 		graphics.pose().scale(ICON_SCALE, ICON_SCALE);
-		graphics.item(new ItemStack(a.icon()), 0, 0);
+		graphics.item(com.jaymoskingdoms.Crude.stack(a.icon()), 0, 0);
 		graphics.pose().popMatrix();
 		boolean open = open(a);
 		if (!open) {
@@ -2362,22 +2465,22 @@ final class LifeStoryScreen extends Screen {
 		// its name, its line of your past, and what it gives
 		Component name = Component.translatable("story.jaymoskingdoms.road." + a.key());
 		int ny = wy + ICON_WELL + 6;
-		if (this.font.width(name) <= textW - 8) {
-			graphics.centeredText(this.font, name, ix + textW / 2, ny, open ? ACCENT : Ui.HINT);
-		} else {
-			Ui.line(graphics, this.font, name, ix + 4, ny, textW - 8, open ? ACCENT : Ui.HINT);
+		int descriptionY = ny;
+		for (var line : this.font.split(name, textW - 8)) {
+			graphics.centeredText(this.font, line, ix + textW / 2, descriptionY, open ? ACCENT : Ui.HINT);
+			descriptionY += Ui.LINE;
 		}
-		int descriptionY = ny + 12;
-		// How hard the road is and what it starts with, wrapped inside its column.
+		descriptionY += 3;
+		List<Component> lines = new ArrayList<>();
+		boolean earned = earned(a);
+		Component quick = earned ? quickLine(Question.ROAD, a) : null;
+		if (quick != null) {
+			lines.add(quick.copy().withColor(Ui.DIM));
+		}
 		if (a.start() != null) {
 			int markColor = MARK_COLORS[LifeStory.terms(a.start()).mark().ordinal()];
-			Component terms = terms(a.start());
-			for (var termLine : this.font.split(terms, Math.max(1, textW - 8))) {
-				graphics.text(this.font, termLine, ix + 4, descriptionY, open ? markColor : Ui.HINT);
-				descriptionY += Ui.LINE;
-			}
+			lines.add(terms(a.start()).copy().withColor(open ? markColor : Ui.HINT));
 		}
-		List<Component> lines = new ArrayList<>();
 		// (0.7.417, Start Together) a party mate who took this road: you will wake beside them
 		for (LifeStory.Mate mate : mates) {
 			if (mate.road().equals(a.key())) {
@@ -2385,11 +2488,8 @@ final class LifeStoryScreen extends Screen {
 					mate.name(), mate.realm()).withColor(ACCENT));
 			}
 		}
-		// (0.7.360) Andy: "For every option it self, shorten the white text to a sentence or two at most": each option shows
-		// its short line; the whole tale is kept for the story on the last page
 		// (0.7.419) a road not earned yet shows only its one oblique hint, nothing of what it is
-		boolean earned = earned(a);
-		Component line = earned ? shortLine(Question.ROAD, a) : null;
+		Component line = earned ? account(Question.ROAD, a) : null;
 		if (line != null) {
 			lines.add(line);
 		}
@@ -2397,7 +2497,7 @@ final class LifeStoryScreen extends Screen {
 			lines.add(reason(a).withColor(earned ? Ui.BAD : Ui.DIM));
 		}
 		graphics.disableScissor();
-		block(graphics, lines, earned ? gives(Question.ROAD, a, false) : List.of(), sx0 - 9 + off, Math.max(ny + 26, descriptionY + 5), textW + 10, sy1);
+		block(graphics, lines, earned ? gives(Question.ROAD, a, false) : List.of(), sx0 - 9 + off, descriptionY + 2, textW + 10, sy1);
 
 		// the strip: every start, the shown one marked, those not open dimmed
 		int stripY = stripY(), x0 = stripStart();
@@ -2410,7 +2510,7 @@ final class LifeStoryScreen extends Screen {
 			if (shown) {
 				graphics.fill(cx + 1, stripY + STRIP_H - 6, cx + CELL_W - 1, stripY + STRIP_H - 4, ACCENT);
 			}
-			graphics.item(new ItemStack(roads.get(i).icon()), cx + (CELL_W - 16) / 2, stripY + 2);
+			graphics.item(com.jaymoskingdoms.Crude.stack(roads.get(i).icon()), cx + (CELL_W - 16) / 2, stripY + 2);
 			if (roads.get(i).start() != null) {
 				// (0.7.412) a thin bar in the difficulty's colour along the cell's top
 				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + 2, MARK_COLORS[LifeStory.terms(roads.get(i).start()).mark().ordinal()]);
@@ -2420,6 +2520,210 @@ final class LifeStoryScreen extends Screen {
 			}
 		}
 		graphics.disableScissor();
+	}
+
+	// ---- (Andy 2026-12-16) the gender page's halves and the question pages' one-at-a-time layout -----------------------
+
+	/** The question pages' split: the picture and its account take this share of the width, you the rest (Andy: "icon 60 model 40"). */
+	static final float ANSWER_SHARE = 0.60F;
+
+	/** Where the question page's text box was drawn last ({x, y, w, h}): the wheel scrolls it while over it. */
+	private final int[] textBox = new int[4];
+
+	/** Where the question page's strip was drawn last: its row's top, its first cell's left edge, and its clip ({x0, x1}). */
+	private int answerStripY = -1, answerStripX, answerStripX0, answerStripX1;
+
+	/** The gender page's half under the mouse: 0 the man's (left), 1 the woman's (right), -1 neither. */
+	private int genderAt(int mouseX, int mouseY) {
+		int top = this.picker.bodyTop, bottom = this.picker.bodyBottom;
+		if (mouseY < top || mouseY >= bottom || mouseX < PickerLayout.MARGIN || mouseX >= this.width - PickerLayout.MARGIN) {
+			return -1;
+		}
+		return mouseX < this.width / 2 ? 0 : 1;
+	}
+
+	/**
+	 * (Andy 2026-12-16) "This screen should be split down the middle half and half, Man and Woman": you drawn large in each
+	 * half, a man on the left and a woman on the right, named under; a click picks one, and the picked half has the gold rim.
+	 */
+	private void genderPage(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		this.picker.fit(this.width, this.height - FOOTER, 0, 0);
+		this.picker.header(graphics, this.font, heading(Step.GENDER), null, ACCENT);
+		LocalPlayer player = this.minecraft.player;
+		int top = this.picker.bodyTop, bottom = this.picker.bodyBottom, h = bottom - top;
+		int total = this.width - 2 * PickerLayout.MARGIN, half = (total - PickerLayout.GAP) / 2;
+		int hover = this.asking ? -1 : genderAt(mouseX, mouseY);
+		for (int i = 0; i < GENDERS.length; i++) {
+			int x = PickerLayout.MARGIN + i * (half + PickerLayout.GAP);
+			boolean picked = draft.gender == i;
+			Ui.panelFramed(graphics, x, top, half, h, ACCENT);
+			int sky = bottom - 20;
+			// (a see-through wash over the half showed ghost boxes round the figure, which is drawn as a picture of its own:
+			// the half pointed at gets a lighter sky instead, all solid)
+			boolean lit = hover == i && !picked;
+			graphics.fillGradient(x + 4, top + 4, x + half - 4, sky, lit ? 0xFF24213A : 0xFF171525, lit ? 0xFF7A5536 : 0xFF65442B);
+			if (player != null) {
+				StoryFigure.draw(graphics, player, null, 0, List.of(), ItemStack.EMPTY, x + 5, top + 5, x + half - 5, sky - 2, i);
+			}
+			Ui.lineCentred(graphics, this.font, Component.translatable("story.jaymoskingdoms.gender." + GENDERS[i]), x + half / 2, sky + 6, half - 12,
+				picked ? ACCENT : hover == i ? Ui.TEXT : Ui.DIM);
+			if (picked) {
+				// the gold edge, two pixels in
+				graphics.fill(x + 1, top + 1, x + half - 1, top + 3, ACCENT);
+				graphics.fill(x + 1, bottom - 3, x + half - 1, bottom - 1, ACCENT);
+				graphics.fill(x + 1, top + 3, x + 3, bottom - 3, ACCENT);
+				graphics.fill(x + half - 3, top + 3, x + half - 1, bottom - 3, ACCENT);
+			}
+		}
+	}
+
+	/** Shows (and so picks) answer {@code index} of {@code q}, sliding in from {@code dir}'s side. */
+	private void turnTo(Question q, int index, int dir) {
+		pickAnswer(q, index);
+		slide(dir);
+		click();
+	}
+
+	/** The question page's strip cell under the mouse (an index into {@code q}'s answers), or -1. */
+	private int answerCellAt(Question q, int mx, int my) {
+		int y = this.answerStripY;
+		if (y < 0 || my < y || my >= y + STRIP_H - 4 || mx < this.answerStripX0 || mx >= this.answerStripX1) {
+			return -1;
+		}
+		int i = Math.floorDiv(mx - this.answerStripX, CELL_W);
+		List<Integer> view = listed(q);
+		return i >= 0 && i < view.size() ? view.get(i) : -1;
+	}
+
+	/** An answer's picture at {@code x, y}, {@code scale} times its 16 pixels: a faith's shrine glyph, else its item. */
+	private static void answerIcon(GuiGraphicsExtractor graphics, Answer a, int x, int y, int scale) {
+		net.minecraft.resources.Identifier glyph = glyph(a);
+		graphics.pose().pushMatrix();
+		graphics.pose().translate(x, y);
+		graphics.pose().scale(scale, scale);
+		if (glyph != null) {
+			drawGlyph(graphics, glyph, 0, 0);
+		} else {
+			graphics.item(com.jaymoskingdoms.Crude.stack(a.icon()), 0, 0);
+		}
+		graphics.pose().popMatrix();
+	}
+
+	/**
+	 * (Andy 2026-12-16) A question page one answer at a time: "the icons should replace where the character model is, with
+	 * left and right arrows to go back and forth, and model displayed on the right, large". On the left its picture large
+	 * between the arrows, its name, the account the info panel gave (story, strengths and weaknesses) in a box under it and
+	 * the strip of every answer at the foot; on the right you, built up by every answer so far, filling the column. The
+	 * answer shown is the one picked: Next takes it, if it is open.
+	 */
+	private void answerPage(GuiGraphicsExtractor graphics, Step s, int mouseX, int mouseY) {
+		Question q = java.util.Objects.requireNonNull(s.question);
+		List<Integer> view = listed(q);
+		int qi = q.ordinal();
+		// the first open answer is shown (and picked) when none in view is yet
+		if (!view.isEmpty() && !view.contains(draft.answers[qi])) {
+			int first = view.get(0);
+			for (int i : view) {
+				if (open(q.answers().get(i))) {
+					first = i;
+					break;
+				}
+			}
+			pickAnswer(q, first);
+		}
+		this.picker.fit(this.width, this.height - FOOTER, 0, 0);
+		this.picker.header(graphics, this.font, heading(s), null, ACCENT);
+		int top = this.picker.bodyTop, bottom = this.picker.bodyBottom, h = bottom - top;
+		int total = this.width - 2 * PickerLayout.MARGIN;
+		int lx = PickerLayout.MARGIN, lw = (int)((total - PickerLayout.GAP) * ANSWER_SHARE);
+		int fx = lx + lw + PickerLayout.GAP, fw = this.width - PickerLayout.MARGIN - fx;
+
+		// you, on the right, large
+		Ui.panelFramed(graphics, fx, top, fw, h, ACCENT);
+		graphics.fillGradient(fx + 4, top + 4, fx + fw - 4, bottom - 4, 0xFF171525, 0xFF65442B);
+		figure(graphics, s, -1, -1, fx + 5, top + 5, fx + fw - 5, bottom - 5, true);
+
+		Ui.panelFramed(graphics, lx, top, lw, h, ACCENT);
+		if (view.isEmpty()) {
+			this.answerStripY = -1;
+			Arrays.fill(this.textBox, 0);
+			return;
+		}
+		int cur = draft.answers[qi];
+		Answer a = q.answers().get(cur);
+		boolean open = open(a);
+		Ui.lineRight(graphics, this.font, Component.literal((view.indexOf(cur) + 1) + " / " + view.size()), lx + lw - 8, top + 6, 60, Ui.DIM);
+
+		float t = Math.min(1F, (System.currentTimeMillis() - this.slidAt) / (float)SLIDE_MS);
+		int off = Math.round(this.slideDir * (1F - (1F - (1F - t) * (1F - t) * (1F - t))) * SLIDE_PX);
+
+		// its picture, large, between the arrows
+		int scale = Math.clamp((h / 5 - 8) / 16, 1, 4), well = 16 * scale + 8;
+		int wx = lx + (lw - well) / 2, wy = top + 8;
+		int arrowY = wy + well / 2 - 8;
+		if (this.prev != null) {
+			this.prev.setPosition(lx + 6, arrowY);
+		}
+		if (this.after != null) {
+			this.after.setPosition(lx + lw - 6 - ARROW_W, arrowY);
+		}
+		int clip0 = lx + 8 + ARROW_W, clip1 = lx + lw - 8 - ARROW_W;
+		graphics.enableScissor(clip0, top + 2, clip1, bottom - 2);
+		Ui.well(graphics, wx + off, wy, well, well);
+		answerIcon(graphics, a, wx + off + 4, wy + 4, scale);
+		if (!open) {
+			graphics.fill(wx + off + 1, wy + 1, wx + off + well - 1, wy + well - 1, 0x90000000);
+		}
+		// its name and its short line
+		int ny = wy + well + 6;
+		for (var line : this.font.split(Component.translatable(story(q.key() + "." + a.key())), clip1 - clip0 - 4)) {
+			graphics.centeredText(this.font, line, lx + lw / 2 + off, ny, open ? ACCENT : Ui.HINT);
+			ny += Ui.LINE;
+		}
+		Component quick = quickLine(q, a);
+		if (quick != null) {
+			for (var line : this.font.split(quick, clip1 - clip0 - 4)) {
+				graphics.centeredText(this.font, line, lx + lw / 2 + off, ny, Ui.DIM);
+				ny += Ui.LINE;
+			}
+		}
+		graphics.disableScissor();
+
+		// the strip: every answer, the shown one lit, those not open dimmed
+		int stripY = bottom - 6 - (STRIP_H - 4), sx0 = lx + 8, sx1 = lx + lw - 8;
+		int n = view.size(), room = sx1 - sx0, stripW = n * CELL_W;
+		int at = Math.max(0, view.indexOf(cur));
+		int x0 = stripW <= room ? sx0 + (room - stripW) / 2 : sx0 - Math.clamp(at * CELL_W + CELL_W / 2 - room / 2, 0, stripW - room);
+		this.answerStripY = stripY;
+		this.answerStripX = x0;
+		this.answerStripX0 = sx0;
+		this.answerStripX1 = sx1;
+		int hover = this.asking ? -1 : answerCellAt(q, mouseX, mouseY);
+		graphics.enableScissor(sx0, stripY, sx1, stripY + STRIP_H - 4);
+		for (int k = 0; k < n; k++) {
+			int i = view.get(k), cx = x0 + k * CELL_W;
+			boolean shown = i == cur;
+			graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + STRIP_H - 4, shown ? Ui.ROW_PICKED : i == hover ? Ui.ROW_HOVER : Ui.ROW_ALT);
+			if (shown) {
+				graphics.fill(cx + 1, stripY + STRIP_H - 6, cx + CELL_W - 1, stripY + STRIP_H - 4, ACCENT);
+			}
+			answerIcon(graphics, q.answers().get(i), cx + (CELL_W - 16) / 2, stripY + 2, 1);
+			if (!open(q.answers().get(i))) {
+				graphics.fill(cx + 1, stripY, cx + CELL_W - 1, stripY + STRIP_H - 4, 0xA0101018);
+			}
+		}
+		graphics.disableScissor();
+
+		// its account, in a box between the name and the strip
+		int by = ny + 4, bh = stripY - 6 - by;
+		this.textBox[0] = lx + 6;
+		this.textBox[1] = by;
+		this.textBox[2] = lw - 12;
+		this.textBox[3] = Math.max(0, bh);
+		if (bh > 24) {
+			int row = listed(q).indexOf(cur);
+			this.picker.infoAt(graphics, this.font, pickerInfo(s, row), q + "." + row, mouseX, mouseY, lx + 6, by, lw - 12, bh);
+		}
 	}
 
 	/** (0.7.356) Why an answer can't be picked here. */
@@ -2533,7 +2837,7 @@ final class LifeStoryScreen extends Screen {
 				picked = draft.answers[s.question.ordinal()] == index;
 				open = open(a);
 				label = Component.translatable(story(s.question.key() + "." + a.key()));
-				icon = new ItemStack(a.icon());
+				icon = com.jaymoskingdoms.Crude.stack(a.icon());
 				glyph = glyph(a);
 			}
 			graphics.fill(x0, ry, x1, ry + rh - 2, picked ? Ui.ROW_PICKED : i == hover && open ? Ui.ROW_HOVER : i % 2 == 0 ? Ui.ROW_ALT : 0x0CFFFFFF);
@@ -2697,9 +3001,9 @@ final class LifeStoryScreen extends Screen {
 			case CLASS, OPTION -> {
 				List<ItemStack> gear = cls == null ? List.of()
 					: Classes.gear(cls, draft.option >= 0 && draft.option < cls.options.size() ? cls.options.get(draft.option) : "");
-				yield !gear.isEmpty() ? gear.get(0) : a == null ? ItemStack.EMPTY : new ItemStack(a.icon());
+				yield !gear.isEmpty() ? gear.get(0) : a == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(a.icon());
 			}
-			default -> a == null ? ItemStack.EMPTY : new ItemStack(a.icon());
+			default -> a == null ? ItemStack.EMPTY : com.jaymoskingdoms.Crude.stack(a.icon());
 		};
 	}
 
@@ -2844,9 +3148,21 @@ final class LifeStoryScreen extends Screen {
 		if (minecraft.player == null || roadFixesHeritage()) {
 			return;
 		}
-		Heritage.Kind[] kinds = Heritage.Kind.values();
-		for (int i = 1; i <= kinds.length; i++) {
-			Heritage.Kind next = kinds[Math.floorMod((now == null ? 0 : now.ordinal()) + i * dir, kinds.length)];
+		// (Andy 2026-12-16) in the birthplaces' order (Earthling straight after Hearthlander), then the bloods with none
+		List<Heritage.Kind> kinds = new ArrayList<>();
+		for (Answer a : Question.BORN.answers()) {
+			if (a.heritage() != null && !kinds.contains(a.heritage())) {
+				kinds.add(a.heritage());
+			}
+		}
+		for (Heritage.Kind k : Heritage.Kind.values()) {
+			if (!kinds.contains(k)) {
+				kinds.add(k);
+			}
+		}
+		int at = now == null ? 0 : kinds.indexOf(now);
+		for (int i = 1; i <= kinds.size(); i++) {
+			Heritage.Kind next = kinds.get(Math.floorMod(at + i * dir, kinds.size()));
 			if (Heritage.unlocked(minecraft.player, next) && !pastDawnborn(next)) {
 				setBlood(next);
 				draft.look = 0;
@@ -3130,7 +3446,8 @@ final class LifeStoryScreen extends Screen {
 			}
 			boolean on = chosen(i), able = choosable(i);
 			List<FormattedCharSequence> fx = this.font.split(effect(i), textW - 14);
-			int rh = (1 + fx.size()) * Ui.LINE + 5;
+			var names = this.font.split(choiceName(i), textW - 14);
+			int rh = (names.size() + fx.size()) * Ui.LINE + 5;
 			boolean hover = Ui.over(mouseX, mouseY, px + 6, y, pw - 14, rh - 1) && mouseY >= top() + HEADER && mouseY < top() + panelH() - FOOTER;
 			this.choiceRows.add(new int[] {y + this.scroll, rh, i});
 			if (on) {
@@ -3140,9 +3457,11 @@ final class LifeStoryScreen extends Screen {
 				Ui.row(graphics, px + 6, y, px + pw - 8, y + rh - 1, i, hover && able);
 			}
 			tickBox(graphics, px + 12, y + 1, on, able);
-			graphics.text(this.font, choiceName(i), px + 24, y + 2, on ? ACCENT : able ? Ui.TEXT : Ui.HINT);
+			for (int l = 0; l < names.size(); l++) {
+				graphics.text(this.font, names.get(l), px + 24, y + 2 + l * Ui.LINE, on ? ACCENT : able ? Ui.TEXT : Ui.HINT);
+			}
 			for (int l = 0; l < fx.size(); l++) {
-				graphics.text(this.font, fx.get(l), px + 24, y + 2 + (l + 1) * Ui.LINE, able ? Ui.DIM : Ui.HINT);
+				graphics.text(this.font, fx.get(l), px + 24, y + 2 + (l + names.size()) * Ui.LINE, able ? Ui.DIM : Ui.HINT);
 			}
 			y += rh;
 		}
@@ -3215,7 +3534,8 @@ final class LifeStoryScreen extends Screen {
 				boolean on = draft.sparks[kind] == pos + 1;
 				Component fx = Component.translatable("spark." + kinds[kind] + "." + offered.get(pos) + ".fx");
 				List<FormattedCharSequence> split = this.font.split(fx, textW - 14);
-				int rh = (1 + split.size()) * Ui.LINE + 5;
+				var names = this.font.split(Component.translatable("spark." + kinds[kind] + "." + offered.get(pos)), textW - 14);
+				int rh = (names.size() + split.size()) * Ui.LINE + 5;
 				boolean hover = Ui.over(mouseX, mouseY, px + 6, y, pw - 14, rh - 1) && mouseY >= top() + HEADER && mouseY < top() + panelH() - FOOTER;
 				this.choiceRows.add(new int[] {y + this.scroll, rh, index});
 				if (on) {
@@ -3225,9 +3545,11 @@ final class LifeStoryScreen extends Screen {
 					Ui.row(graphics, px + 6, y, px + pw - 8, y + rh - 1, index, hover);
 				}
 				tickBox(graphics, px + 12, y + 1, on, true);
-				graphics.text(this.font, Component.translatable("spark." + kinds[kind] + "." + offered.get(pos)), px + 24, y + 2, on ? ACCENT : Ui.TEXT);
+				for (int l = 0; l < names.size(); l++) {
+					graphics.text(this.font, names.get(l), px + 24, y + 2 + l * Ui.LINE, on ? ACCENT : Ui.TEXT);
+				}
 				for (int l = 0; l < split.size(); l++) {
-					graphics.text(this.font, split.get(l), px + 24, y + 2 + (l + 1) * Ui.LINE, Ui.DIM);
+					graphics.text(this.font, split.get(l), px + 24, y + 2 + (l + names.size()) * Ui.LINE, Ui.DIM);
 				}
 				y += rh;
 			}
@@ -3356,16 +3678,34 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	/**
-	 * (0.7.407) {@code a}'s short line, or null for an answer that names a realm before one is named. Andy: "dont add the
-	 * white sworn to text unless you have favor": the realm page after it is where you pick whose favour you have, so
-	 * until then there's no "Sworn to , at its keep."
+	 * The line under an answer's name in the list (Andy, 2026-12-16: the short lines kept as quick lines beside the full
+	 * tale): its short line, else its tag; null for an answer that names a realm before one is named, as {@link #account}.
 	 */
-	private static @Nullable Component shortLine(Question q, Answer a) {
+	private static @Nullable Component quickLine(Question q, Answer a) {
+		if (q == Question.BORN && a.heritage() == Heritage.Kind.BIOBUILT) {
+			return null;
+		}
+		String realm = a.realm() ? realmName(q) : null;
+		if (a.realm() && realm == null) {
+			return null;
+		}
+		String key = story(q.key() + "." + a.key() + ".short");
+		return Language.getInstance().has(key) ? Component.translatable(key, realm == null ? "" : realm)
+			: PickerLayout.tag("story.jaymoskingdoms." + q.key() + "." + a.key() + ".tag");
+	}
+
+	/**
+	 * {@code a}'s whole tale, shown on every page that tells an option (Andy, 2026-12-15: full text, wrapped, nothing cut;
+	 * the short lines accompany the list), or null for an answer that names a realm before one is named.
+	 * (0.7.407) Andy: "dont add the white sworn to text unless you have favor": the realm page after it is where you pick
+	 * whose favour you have, so until then there's no "Sworn to , at its keep."
+	 */
+	private static @Nullable Component account(Question q, Answer a) {
 		String realm = realmName(q);
 		if (a.realm() && realm == null) {
 			return null;
 		}
-		return Component.translatable(story(q.key() + "." + a.key() + ".short"), realm == null ? "" : realm);
+		return Component.translatable(story(q.key() + "." + a.key() + ".tale"), realm == null ? "" : realm);
 	}
 
 	/** What the story makes of you, a row each. */
@@ -3392,7 +3732,7 @@ final class LifeStoryScreen extends Screen {
 				story && draft.heritage >= 0));
 		}
 		if (a.stat() != null) {
-			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + a.stat().key()), com.jaymoskingdoms.Stats.STEP));
+			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + a.stat().key()), com.jaymoskingdoms.Stats.GIFT_STEP));
 		}
 		if (a.freePoint()) {
 			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.free", com.jaymoskingdoms.Stats.STEP));
@@ -3435,7 +3775,7 @@ final class LifeStoryScreen extends Screen {
 			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.moon_ki", power("zfighter")));
 		}
 		if (a.start() == LifeStory.Start.RUSTFALL) {
-			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + com.jaymoskingdoms.Stats.Stat.MIGHT.key()), com.jaymoskingdoms.Stats.STEP));
+			out.add(Component.translatable("gui.jaymoskingdoms.story.gives.stat", Component.translatable("stat.jaymoskingdoms." + com.jaymoskingdoms.Stats.Stat.MIGHT.key()), com.jaymoskingdoms.Stats.GIFT_STEP));
 		}
 		if (a.start() != null) {
 			out.add(Component.translatable("story.jaymoskingdoms.road." + a.key() + ".wake"));
@@ -3459,7 +3799,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** The left: the answer pointed at or picked, its line of your past and what it gives; on the story page, your heritage's look. */
 	private void tell(GuiGraphicsExtractor graphics, Step s, int mouseX, int mouseY) {
-		int x = left(), y = top(), w = TELL_W;
+		int x = left(), y = top(), w = tellWidth();
 		Component name;
 		ItemStack icon = ItemStack.EMPTY;
 		net.minecraft.resources.@Nullable Identifier glyph = null;
@@ -3518,11 +3858,10 @@ final class LifeStoryScreen extends Screen {
 				name = Component.translatable(story(s.question.key() + ".title"));
 				lines.add(Component.translatable("gui.jaymoskingdoms.story.lead").withColor(Ui.DIM));
 			} else {
-				icon = new ItemStack(a.icon());
+				icon = com.jaymoskingdoms.Crude.stack(a.icon());
 				glyph = glyph(a);
 				name = Component.translatable(story(s.question.key() + "." + a.key()));
-				// (0.7.360) the option's short line; its whole tale is told on the last page
-				Component line = shortLine(s.question, a);
+				Component line = account(s.question, a);
 				if (line != null) {
 					lines.add(line);
 				}
@@ -3547,7 +3886,14 @@ final class LifeStoryScreen extends Screen {
 		// (on the story page, above the heritage and class buttons)
 		int bottom = y + panelH() - FOOTER - 2 - (s.summary() ? 40 : 0);
 		// (0.7.282) the figure under the text, as much of it as there's room for
-		int figureH = Math.min(FIGURE_H, bottom - ty - 3 * Ui.LINE);
+		int prose = good.isEmpty() ? 0 : 2;
+		for (Component line : lines) {
+			prose += this.font.split(line, w - 18).size() * Ui.LINE + 3;
+		}
+		for (Component line : good) {
+			prose += this.font.split(line, w - 18).size() * Ui.LINE;
+		}
+		int figureH = Math.min(FIGURE_H, bottom - ty - prose);
 		if (figureH >= FIGURE_MIN_H) {
 			bottom -= figureH;
 			figure(graphics, s, mouseX, mouseY, x + 8, bottom + 2, x + w - 8, bottom + figureH, false);
@@ -3672,7 +4018,7 @@ final class LifeStoryScreen extends Screen {
 			int row = s.realm ? -1 : rowAt(s, mouseX, mouseY);
 			here = row >= 0 ? listedAt(s.question, row) : picked(s.question);
 			if (here != null) {
-				icon = new ItemStack(here.icon());
+				icon = com.jaymoskingdoms.Crude.stack(here.icon());
 				if (s.question == Question.BORN && here.heritage() != null) {
 					kind = here.heritage();
 					look = draft.look >= 0 && kind == heritage() ? draft.look : rolledLook(kind, picked(Question.CHILDHOOD), true);
@@ -3984,7 +4330,7 @@ final class LifeStoryScreen extends Screen {
 	 * your stats as the story has them so far, the realm, and the faith you grew up in; Next (Confirm) goes on with it.
 	 */
 	private void reviewCard(GuiGraphicsExtractor graphics, Step s, int mouseX, int mouseY) {
-		int x = left(), y = top(), w = TELL_W;
+		int x = left(), y = top(), w = tellWidth();
 		int ty = y + 8;
 		Ui.line(graphics, this.font, this.title, x + 8, ty, w - 16, Ui.DIM);
 		ty += 14;

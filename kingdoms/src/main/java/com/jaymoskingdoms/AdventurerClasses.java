@@ -110,6 +110,9 @@ final class AdventurerClasses {
 		return Math.max(1, yours - UNDER + random.nextInt(UNDER + OVER + 1));
 	}
 
+	/** From this level, a sellsword's weapon is steel. */
+	static final int SKILLED = 10;
+
 	/** {@code v} is a {@code cls} of {@code level}: the body, the kit, the name of it. */
 	static void make(Villager v, PlayerClass cls, int level) {
 		v.setAttached(CLASS, cls.key());
@@ -119,7 +122,22 @@ final class AdventurerClasses {
 		base(v.getAttribute(Attributes.MAX_HEALTH), HEALTH + n * HEALTH_A_LEVEL);
 		base(v.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE + n * DAMAGE_A_LEVEL);
 		v.setHealth(v.getMaxHealth());
-		List<ItemStack> gear = Classes.gear(cls, cls.options.isEmpty() ? "" : cls.options.getFirst());
+		List<ItemStack> gear = new java.util.ArrayList<>(Classes.gear(cls, cls.options.isEmpty() ? "" : cls.options.getFirst()));
+		// (Andy 2026-12-16, j12) a sellsword's weapon by class from the catalogue: a brute's warhammer, claymore or raiding axes, a
+		// warlord's sword, broadsword or halberd, a thief's daggers (Arsenal); the rest keep their class's (a mage's staff, a
+		// marksman's bow, whose close weapon is the sidearm)
+		Arsenal.Job job = switch (cls) {
+			case BRUTE -> Arsenal.Job.BRUTE;
+			case WARLORD -> Arsenal.Job.WARRIOR;
+			case THIEF -> Arsenal.Job.THIEF;
+			default -> null;
+		};
+		if (job != null && !gear.isEmpty()) {
+			ItemStack weapon = Arsenal.choose(v, job, level >= SKILLED ? Arsenal.Metal.STEEL : Arsenal.Metal.IRON);
+			if (!weapon.isEmpty()) {
+				gear.set(0, weapon);
+			}
+		}
 		// (the hand he fights with: the first of his kit, but a cleric's staff, a monk's cestus, a paladin's or tinkerer's blade)
 		int hand = switch (cls) {
 			case CLERIC, MONK, PALADIN, TINKERER -> 1;

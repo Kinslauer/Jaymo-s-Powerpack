@@ -4,6 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -41,6 +45,14 @@ public final class StoryStasis {
 	}
 
 	private static final Map<UUID, Held> HELD = new HashMap<>();
+
+	/**
+	 * (Andy 2026-12-16: "i can hear them shivering, can you mute all sound and stop all effects until the player spawns")
+	 * Set on a held player and synced to them alone, so their client keeps the world's sounds off till they're let down
+	 * ({@code StorySilence}). Not saved: a held player is let down before they're saved.
+	 */
+	public static final AttachmentType<Boolean> SILENCED = AttachmentRegistry.create(JaymosKingdoms.id("story_silenced"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
 	private StoryStasis() {
 	}
@@ -123,6 +135,10 @@ public final class StoryStasis {
 		Held held = new Held(level.dimension(), player.position(), player.getYRot(), player.getXRot(), spot,
 			abilities.mayfly, abilities.flying, abilities.invulnerable, player.isPermanentlyInvulnerable());
 		HELD.put(player.getUUID(), held);
+		// (Andy 2026-12-16) nothing goes on with the body while the character is made: what it carried in wears off now, the
+		// world's sounds are kept from its ears, and the cold of the high air never reaches it (Kitchen's body heat, KitchenCompat)
+		player.removeAllEffects();
+		player.setAttached(SILENCED, true);
 		// flying, so their own client doesn't let them fall (and the server doesn't take them for a cheat)
 		abilities.mayfly = true;
 		abilities.flying = true;
@@ -150,11 +166,13 @@ public final class StoryStasis {
 		player.setDeltaMovement(Vec3.ZERO);
 		player.resetFallDistance();
 		player.clearFire();
+		player.setTicksFrozen(0);
 	}
 
 	/** Lets {@code player} down where they were taken from, as they were (nothing if they weren't held). */
 	static void release(ServerPlayer player) {
 		Held held = HELD.remove(player.getUUID());
+		player.removeAttached(SILENCED);
 		if (held == null) {
 			return;
 		}

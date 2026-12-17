@@ -1,0 +1,78 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_blocks",
+    "blocks": "minecraft:air"
+  },
+  "direction": "down",
+  "prioritize_tip": true,
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:weighted_list",
+        "distribution": [
+          {
+            "data": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 14,
+              "min_inclusive": 10
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 10,
+              "min_inclusive": 6
+            },
+            "weight": 2
+          },
+          {
+            "data": {
+              "type": "minecraft:uniform",
+              "max_inclusive": 6,
+              "min_inclusive": 0
+            },
+            "weight": 6
+          }
+        ]
+      },
+      "provider": "jaymoskingdoms:cave_moss_plant"
+    },
+    {
+      "height": 1,
+      "provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "jaymoskingdoms:cave_moss",
+              "properties": {
+                "age": "23"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "jaymoskingdoms:cave_moss",
+              "properties": {
+                "age": "24"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "jaymoskingdoms:cave_moss",
+              "properties": {
+                "age": "25"
+              }
+            },
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ]
+}

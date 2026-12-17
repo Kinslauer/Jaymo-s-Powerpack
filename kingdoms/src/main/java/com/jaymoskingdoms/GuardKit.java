@@ -426,11 +426,12 @@ public final class GuardKit {
 		ItemStack paid = kit.piece(MAINHAND);
 		if (paid.isEmpty()) {
 			Ctx c = ctx(level, m, f);
-			List<Option> options = c == null ? null : weapons(c, stack);
+			Arsenal.Lean lean = lean(m, kit.pieces());
+			List<Option> options = c == null ? null : weapons(c, m, stack, lean);
 			if (options == null) {
 				return stack;
 			}
-			paid = choose(c, options, ItemStack.EMPTY, ItemStack.EMPTY, null, stone(c, stack));
+			paid = choose(c, options, ItemStack.EMPTY, ItemStack.EMPTY, null, stone(c, m, stack, lean));
 			villager.setAttached(KIT, kit.with(MAINHAND, paid));
 		}
 		return paid.copy();
@@ -442,7 +443,19 @@ public final class GuardKit {
 			return offered;
 		}
 		Kit kit = m.getAttached(KIT);
-		return kit == null ? ItemStack.EMPTY : kit.piece(OFFHAND).copy();
+		return kit == null || Blows.twoHanded(kit.piece(MAINHAND)) ? ItemStack.EMPTY : kit.piece(OFFHAND).copy();
+	}
+
+	/** What armour {@code m} goes in, as it leans their weapon (Arsenal, w8): the kit's armour pieces, else what they have on. */
+	private static Arsenal.Lean lean(Mob m, List<ItemStack> pieces) {
+		Arsenal.Lean lean = Arsenal.Lean.NONE;
+		for (int i = 0; i < ARMOUR.length && i < pieces.size(); i++) {
+			Arsenal.Lean piece = Arsenal.lean(pieces.get(i));
+			if (piece.ordinal() > lean.ordinal()) {
+				lean = piece;
+			}
+		}
+		return lean == Arsenal.Lean.NONE ? Arsenal.lean(m) : lean;
 	}
 
 	/** What {@code m} has on now, by kit place. */
@@ -624,10 +637,12 @@ public final class GuardKit {
 				// (no gold helm on a guard, kept or taken from the spoils: HeraldryWear.helmFinish)
 				out.set(i, i == 0 ? HeraldryWear.ungilded(piece) : piece);
 			} else if (i == MAINHAND) {
-				List<Option> options = weapons(c, given[i]);
-				out.set(i, options == null ? ItemStack.EMPTY : choose(c, options, held, given[i], null, stone(c, given[i])));
+				Arsenal.Lean lean = lean(m, out);
+				List<Option> options = weapons(c, m, given[i], lean);
+				out.set(i, options == null ? ItemStack.EMPTY : choose(c, options, held, given[i], null, stone(c, m, given[i], lean)));
 			} else if (i == OFFHAND) {
-				out.set(i, choose(c, shields(c, given[i]), held, given[i], null, null));
+				// (no shield with a two-handed weapon: both hands are on it)
+				out.set(i, Blows.twoHanded(out.get(MAINHAND)) ? back(c, held, ItemStack.EMPTY) : choose(c, shields(c, given[i]), held, given[i], null, null));
 			} else {
 				Harness.Slot slot = Harness.Slot.values()[i - HARNESS];
 				out.set(i, Harness.wasTaken(m, slot) ? ItemStack.EMPTY : choose(c, harness(c, slot), held, given[i], null, cloth(c, slot)));
@@ -1258,7 +1273,7 @@ public final class GuardKit {
 	}
 
 	/** The blades for {@code given}'s hand, best first, or null to leave the hand alone (a bow, a gun, a gunner's). */
-	private static @Nullable List<Option> weapons(Ctx c, ItemStack given) {
+	private static @Nullable List<Option> weapons(Ctx c, Mob m, ItemStack given, Arsenal.Lean lean) {
 		if (!blade(given) || c.is(GUN)) {
 			return null;
 		}
@@ -1271,12 +1286,13 @@ public final class GuardKit {
 				return out;
 			}
 		}
-		if (c.is(VET | LEAD) && c.realm() && c.ironRich()) {
+		// (Andy 2026-12-16, j1) the catalogue by rank, leaning to their armour and (j14) their realm's school; about 7 in 10 on their
+		// rank's favourites ({@link Arsenal})
+		Arsenal.Arm arm = arm(c, m, lean);
+		boolean pole = arm == Arsenal.Arm.HALBERD || arm == Arsenal.Arm.GLAIVE || arm == Arsenal.Arm.BEC_DE_CORBIN || arm == Arsenal.Arm.WAR_SCYTHE;
+		if (pole && c.is(KN | VET | LEAD) && c.realm() && c.ironRich()) {
+			// (a knight's, veteran's or leader's polearm: the realm's own war arm, where it forges one)
 			add(out, HeraldryWear.warArm(c.level().getServer(), c.f()), IRON, WEAPON_INGOTS[2], WAR_ARM);
-		}
-		if (!BuiltInRegistries.ITEM.getKey(given.getItem()).getNamespace().equals("minecraft")) {
-			// (a polearm, a war arm: what it was given, if it can be paid for)
-			add(out, given.copy(), IRON, WEAPON_INGOTS[2], WAR_ARM);
 		}
 		// (Bronze and Sellswords p3) a Conquest realm's line carries the forged pike it presses forward with (CreedTactics),
 		// paid as a spear is: its blade's metal and the smith's emeralds
@@ -1287,26 +1303,77 @@ public final class GuardKit {
 			add(out, PowersCompat.forgedPike("iron", "wood"), IRON, WEAPON_INGOTS[1], IRON_WEAPON[1]);
 			add(out, PowersCompat.forgedPike("copper", "wood"), COPPER, WEAPON_INGOTS[1], COPPER_WEAPON[1]);
 		}
-		int k = kind(given);
-		Item[] iron = {Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_AXE}, copper = {Items.COPPER_SWORD, Items.COPPER_SPEAR, Items.COPPER_AXE};
+		int k = size(arm);
 		if (c.steel() && c.is(SOL | KN | VET | LEAD)) {
-			add(out, SteelRealms.blade(plain(given, iron[k])), STEEL, WEAPON_INGOTS[k], IRON_WEAPON[k] + STEEL_EXTRA);
+			add(out, Arsenal.stack(arm, Arsenal.Metal.STEEL), STEEL, WEAPON_INGOTS[k], IRON_WEAPON[k] + STEEL_EXTRA);
 		}
-		add(out, plain(given, iron[k]), IRON, WEAPON_INGOTS[k], IRON_WEAPON[k]);
-		add(out, plain(given, copper[k]), COPPER, WEAPON_INGOTS[k], COPPER_WEAPON[k]);
+		if (Arsenal.comesIn(arm, Arsenal.Metal.IRON)) {
+			add(out, plain(given, Arsenal.stack(arm, Arsenal.Metal.IRON)), IRON, WEAPON_INGOTS[k], IRON_WEAPON[k]);
+		}
+		if (Arsenal.comesIn(arm, Arsenal.Metal.COPPER)) {
+			add(out, plain(given, Arsenal.stack(arm, Arsenal.Metal.COPPER)), COPPER, WEAPON_INGOTS[k], COPPER_WEAPON[k]);
+		} else if (Arsenal.comesIn(arm, Arsenal.Metal.BRONZE)) {
+			add(out, plain(given, Arsenal.stack(arm, Arsenal.Metal.BRONZE)), BRONZE, WEAPON_INGOTS[k], COPPER_WEAPON[k]);
+		}
+		if (!BuiltInRegistries.ITEM.getKey(given.getItem()).getNamespace().equals("minecraft") && !Arsenal.barred(given)) {
+			// (a polearm, a war arm: what it was given, if it can be paid for; never a relic or a whip, w3)
+			add(out, given.copy(), IRON, WEAPON_INGOTS[2], WAR_ARM);
+		}
+		// (iron, then copper: one of the old three where the pick comes in neither)
+		Item[] iron = {Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_AXE}, copper = {Items.COPPER_SWORD, Items.COPPER_SPEAR, Items.COPPER_AXE};
+		int old = kind(given);
+		add(out, plain(given, iron[old]), IRON, WEAPON_INGOTS[old], IRON_WEAPON[old]);
+		add(out, plain(given, copper[old]), COPPER, WEAPON_INGOTS[old], COPPER_WEAPON[old]);
 		return out;
 	}
 
+	/** {@code c}'s guard's pick from the catalogue, by rank (j1). */
+	private static Arsenal.Arm arm(Ctx c, Mob m, Arsenal.Lean lean) {
+		Arsenal.Job job = c.is(VET | LEAD) ? Arsenal.Job.VETERAN : c.is(KN) ? Arsenal.Job.KNIGHT : c.is(SOL) ? Arsenal.Job.SOLDIER
+			: c.is(ARCH) ? Arsenal.Job.SHOOTER : Arsenal.Job.MILITIA;
+		Arsenal.Metal metal = c.steel() ? Arsenal.Metal.STEEL : Arsenal.Metal.IRON;
+		Arsenal.Arm arm = Arsenal.pick(m, job, lean, metal, c.realm() ? com.jaymoskingdoms.forms.Schools.ofRealm(c.f().id()) : null);
+		// (w7) one off their rank's favourites may say so (SmallTalk)
+		if (!preview) {
+			if (Arsenal.offJob(job, arm)) {
+				m.addTag(Arsenal.OFF_JOB);
+			} else {
+				m.removeTag(Arsenal.OFF_JOB);
+			}
+		}
+		return arm;
+	}
+
+	/** Which of the price lists a weapon of {@code arm} pays: 1 the light (a spear's), 2 the two-handed and heavy (an axe's), else 0 (a sword's). */
+	private static int size(Arsenal.Arm arm) {
+		return switch (arm) {
+			case DAGGER, KNIFE, HATCHET, SICKLE, CUDGEL, SPEAR, LEAF_SPEAR, SKEWER, MACHETE, PITCHFORK -> 1;
+			case CLAYMORE, WAR_AXE, WAR_SCYTHE, GLAIVE, HALBERD, WARHAMMER, BATTLEAXE, BEC_DE_CORBIN, FLAIL, FORGE_HAMMER, MACE, AXE,
+				BEARDED_AXE, RAIDING_AXE, TWINBLADE -> 2;
+			default -> 0;
+		};
+	}
+
+	/** {@code item}, or what's {@code given} if it's the same (so the trim and colour it was put on with stay). */
+	private static ItemStack plain(ItemStack given, ItemStack stack) {
+		return stack.isEmpty() || !given.is(stack.getItem()) ? stack : given.copy();
+	}
+
 	/** A blade's free floor: stone (a levy scythe's, a stone war scythe). */
-	private static ItemStack stone(Ctx c, ItemStack given) {
+	private static ItemStack stone(Ctx c, Mob m, ItemStack given, Arsenal.Lean lean) {
 		if (levyScythe(c)) {
 			ItemStack scythe = powers(STONE_WAR_SCYTHE);
 			if (!scythe.isEmpty()) {
 				return scythe;
 			}
 		}
+		// (their pick in stone, or wood, where it comes so; else the old stone blade)
+		ItemStack own = Arsenal.stack(arm(c, m, lean), Arsenal.Metal.STONE);
+		if (!own.isEmpty()) {
+			return own;
+		}
 		Item[] stone = {Items.STONE_SWORD, Items.STONE_SPEAR, Items.STONE_AXE};
-		return new ItemStack(stone[kind(given)]);
+		return Crude.stack(stone[kind(given)]);
 	}
 
 	/** Whether {@code c}'s guard is one of the levy who carry a scythe: militia of a village or a realm that isn't iron-rich, {@link #LEVY_SCYTHE} of them. */

@@ -94,7 +94,8 @@ public final class Wetness {
 			double deep = Mth.clamp(player.getFluidHeight(FluidTags.WATER) / player.getBbHeight(), 0.1, 1.0);
 			wetness += Math.max(1, (int) Math.round(WATER * deep));
 		} else if (player.isInWaterOrRain()) {
-			wetness += RAIN;
+			// leather on top (a leather chest piece or jack) sheds the rain: it soaks you at half the pace
+			wetness += ArmourKinds.last(player).leatherTop() ? (player.level().getGameTime() / STEP % 2L == 0L ? (RAIN + 1) / 2 : RAIN / 2) : RAIN;
 		} else {
 			wetness -= DRY;
 		}

@@ -120,7 +120,7 @@ public final class ThoughtBubblesClient {
 				continue;
 			}
 			Item iconItem = iconItem(entry.icon);
-			graphics.item(new ItemStack(iconItem), cx - 8, cy - 8);
+			graphics.item(com.jaymoskingdoms.Crude.stack(iconItem), cx - 8, cy - 8);
 		}
 	}
 

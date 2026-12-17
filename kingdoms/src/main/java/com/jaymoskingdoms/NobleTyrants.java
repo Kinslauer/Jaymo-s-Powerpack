@@ -497,7 +497,8 @@ public final class NobleTyrants {
 					break;
 				}
 				boolean handed = v.getMainHandItem().isEmpty();
-				if (handed) {
+				if (handed && Arsenal.give(v, Arsenal.trade(v), Arsenal.Metal.IRON).isEmpty()) {
+					// (j4: their trade's weapon; the old axe or hoe without one)
 					v.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(level.getRandom().nextBoolean() ? Items.IRON_AXE : Items.IRON_HOE));
 				}
 				LEVY.put(v.getUUID(), handed);

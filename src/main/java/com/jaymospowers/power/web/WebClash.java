@@ -1,7 +1,7 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.compat.ClashMoveSet;
-import com.jaymospowers.compat.ComboClashCompat;
+import com.jaymospowers.combat.Fighting;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -12,11 +12,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Webbed Fists ({@link WebStrength#fistsOn}) in Combo Clash's 4-hit string (Andy, 2026-11-29). Bare-handed with the
+ * Webbed Fists ({@link WebStrength#fistsOn}) in the 4-hit string (Andy, 2026-11-29). Bare-handed with the
  * fists coated, each blow of the string is one of the five ({@link WebFistCombo}), posed as it starts: the first three
  * step through the jab, kick, uppercut and twist, each string picking up where the last left off, and the fourth is the
  * crush. Each lands as that blow does (the stick and its slowing, the third blow's cocoon, the extra damage and shove, a
- * webbed foe staggered), Combo Clash keeping the timing, reach, damage and its soft finisher throw. A blow out of a
+ * webbed foe staggered), the string keeping the timing, reach, damage and its soft finisher throw. A blow out of a
  * forward dash is a lunge.
  */
 public final class WebClash {
@@ -36,11 +36,12 @@ public final class WebClash {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
 			State state = STATES.get(player.getUUID());
-			if (!WebStrength.fistsOn(player) || !player.getMainHandItem().isEmpty()) {
+			// (a string's place may hold one of Webbed Fists' blows: it's thrown with the fists' mode off too)
+			if (!WebStrength.fistsOn(player) && !com.jaymospowers.combat.strings.AbilityPlaces.forcing(this) || !player.getMainHandItem().isEmpty()) {
 				if (state != null) {
 					state.blow = 0;
 				}
-				return ComboClashCompat.NOT_OURS;
+				return Fighting.NOT_OURS;
 			}
 			if (state == null) {
 				state = new State();
@@ -51,7 +52,7 @@ public final class WebClash {
 			// (the Within: jab, kick, uppercut, twist, crush, combat.moves.MoveData)
 			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", 5 + state.blow);
 			WebFistCombo.pose(player, state.blow);
-			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
+			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
 		@Override
@@ -82,12 +83,12 @@ public final class WebClash {
 
 	/**
 	 * From {@link WebStrength}'s sticky hit: which of the five {@code player}'s blow on {@code target} is, when it's a blow
-	 * of Combo Clash's string that hasn't yet landed on it (it's marked landed now); -1 if that blow already landed on it
+	 * of the string that hasn't yet landed on it (it's marked landed now); -1 if that blow already landed on it
 	 * (nothing more to do); 0 when it isn't a blow of the string.
 	 */
 	static int blowOn(ServerPlayer player, LivingEntity target) {
 		State state = STATES.get(player.getUUID());
-		if (state == null || state.blow <= 0 || !ComboClashCompat.ownedBy(player, SET)) {
+		if (state == null || state.blow <= 0 || !Fighting.ownedBy(player, SET)) {
 			return 0;
 		}
 		return state.hit.add(target.getId()) ? state.blow : -1;

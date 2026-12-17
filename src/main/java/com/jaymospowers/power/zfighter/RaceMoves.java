@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * meets, snatch an item back or take hold of a ledge and pull him up onto it ({@link LedgePull}, Andy 2026-12-10; a
  * Rubber-folk's hold does that last too). A Frost-born's <b>ice prison</b> was held here too, asked for through the
  * {@link #FROST_TAG} tag; (Andy 2026-12-13) it is the heritage key's and the heritage wheel's now (Kingdoms). A Frost-born's beam ({@link FrostBeam}) and an Emberborn's Kindle ({@code power.ember.EmberKindle},
- * started here) are blows of Combo Clash's string instead ({@code compat.BloodClash}). A Z Fighter's hold combo keeps anything within plain reach; a Verdant Z Fighter's whole hold
+ * started here) are blows of the string instead ({@code compat.BloodClash}). A Z Fighter's hold combo keeps anything within plain reach; a Verdant Z Fighter's whole hold
  * is his combo, which stretches ({@link ZFighterStretchCombo}).
  */
 public final class RaceMoves {
@@ -71,7 +71,7 @@ public final class RaceMoves {
 
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Hold.TYPE, Hold.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, context) -> hold(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Hold.TYPE, (payload, context) -> com.jaymospowers.combat.strings.AbilityLinks.waits(context.player(), true, () -> hold(context.player())));
 		// an Emberborn's Kindle, a blow of the string, and Backdraft's hold (power.ember)
 		com.jaymospowers.power.ember.EmberKindle.init();
 		// (0.15.151) and what an Emberborn becomes when the fire wins

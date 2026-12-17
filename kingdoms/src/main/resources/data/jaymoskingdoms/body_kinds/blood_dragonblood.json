@@ -1,0 +1,9 @@
+{
+  "members": [
+    "heritage:dragonblood"
+  ],
+  "takes": {
+    "slashing": 0.9,
+    "cold": 1.1
+  }
+}

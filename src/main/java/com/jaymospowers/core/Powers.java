@@ -316,6 +316,16 @@ public final class Powers {
 		return acting > 0 ? actor : null;
 	}
 
+	/** (Abilities in strings) A press of {@code key} made for {@code player} by a string's place, as if from the keyboard. */
+	public static void press(ServerPlayer player, PowerKey key, boolean down) {
+		key(player, key, down);
+	}
+
+	/** (Abilities in strings) The Power Mode key made for {@code player} by a string's place. */
+	public static void pressMode(ServerPlayer player, boolean down) {
+		mode(player, down);
+	}
+
 	static void key(ServerPlayer player, PowerKey key, boolean down) {
 		// a Wind user's spirit, out of the body, touches nothing
 		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
@@ -329,8 +339,8 @@ public final class Powers {
 		// no power at all: the four keys are the moves anyone has
 		if (power == null) {
 			if (down) {
-				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a Combo Clash string gives way
-				com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+				// (Andy, 2026-11-28: "ways to cancel your string into combos using moves") a string gives way
+				com.jaymospowers.combat.Fighting.giveWay(player);
 			}
 			com.jaymospowers.mortal.MortalKit.key(player, key, down);
 		}
@@ -358,8 +368,8 @@ public final class Powers {
 			com.jaymospowers.stamina.Feathers.act(player, 0);
 		}
 		if (down && power != null) {
-			// a power's move cuts a Combo Clash string short, so it plays clean
-			com.jaymospowers.compat.ComboClashCompat.giveWay(player);
+			// a power's move cuts a string short, so it plays clean
+			com.jaymospowers.combat.Fighting.giveWay(player);
 		}
 		if (power != null && player.isAlive() && !player.isSpectator()) {
 			// a broken one throws the aim off

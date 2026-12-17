@@ -135,8 +135,8 @@ public final class Impacts {
 			return;
 		}
 		float attackerHeft = attacker == null ? 1.0F : heft(attacker);
-		// one camera response per blow (docs/LookAndFeel-Plan.md f3): a blow Combo Clash lands kicks both cameras itself
-		boolean clash = com.jaymospowers.compat.ComboClashCompat.landingOn(victim);
+		// one camera response per blow (docs/LookAndFeel-Plan.md f3): a blow of the string kicks both cameras itself (Fighting#clashFeel, core.HitStop)
+		boolean clash = com.jaymospowers.combat.Fighting.landingOn(victim);
 		if (victim instanceof ServerPlayer player && !clash) {
 			hit(player, Mth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from);
 		}

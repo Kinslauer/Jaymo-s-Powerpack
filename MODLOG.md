@@ -15582,3 +15582,539 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - `combat.Learning` still counts moves seen and stopped (the ring on screen), but no longer gates string picks; `Learning.knowsAttack` is gone.
 - Boxing styles and their punches still need the style learnt to show on the rack.
 - Built; not played.
+
+## 0.34.80 (2026-12-15): The Within: switch strings in the editor, and bare hands always on the rack (#3466)
+
+- **Wraps always hang**: the leather wraps for bare hands hang on the rack's first peg from the start, learnt or not (Andy's picks, 2026-12-15).
+- **Boxing styles you haven't learnt** show in the editor (via the wraps, and "Other bare hands" steps through all three): their default string and punch list, only to look at. Setting a blow, its version, Footings and Shadowbox wait until the style is learnt; a line says so. Bare-hand executions can be set from any of them.
+- **Switch in the header**: `<` and `>` arrows beside "Your string: ..." step through everything on your rack (bare hands, then each weapon) without going back to the rack; the server reopens the editor on it (`WithinEditor.SWITCH`). The pegs still work.
+- Classes: `core.within.WithinRack` (kinds, viewHands, hands), `core.within.WithinEditor` (mayView, SWITCH), `client.combat.WithinEditorScreen`.
+- The figure doesn't act out punches (there are no punch clips for it to play, as before). Built in CI; not played.
+
+## 0.34.81 (2026-12-15): the Within: the editor's figure swings smoothly, weapon in hand (#3467)
+
+- **Smooth demo swing**: the figure in the Within's string editor moved in tick steps (the inventory figure is drawn a whole tick ahead, which set Player Animation Library's clock to whole ticks) and jumped back to the clip's first frame on every replay and every new move. It now runs on the frame's real clock, eases into each swing from wherever the last one left the arms, and replays once the blow is through instead of on a fixed 1.3 s timer. (Andy, 2026-12-15: "the character swing demo is glitching and not smooth".)
+- **Weapon in hand**: the figure holds the weapon whose string you're editing, in the hand the move swings (a left-side move's other hand). Only that drawing of you holds it; your real hands and the stance clips are untouched. Fist strings stay bare-handed. (Andy, 2026-12-15: "the demo should also show you with the weapon".)
+- Built; not played.
+
+## 0.34.82 (2026-12-15): the long and hanging guards point at the foe (#3468)
+
+- **Long guard**: raised, every weapon that holds it (all but fists and claws) now stands with the arms out straight before the face and the point at the foe's face (Langort). Pole weapons keep the back hand at the hip and run the point out at the face; a shield stays up with the point past it. (Andy, 2026-12-15: "THE HANGING AND LONG GUARD ARE NOT ANIMATED CORRECTLY the point should be extended toward the opponent".)
+- **Hanging guard**: swords, rapiers, greatswords, a sword pair, the katana's Iai and Kendo, and sword and shield now raise the hand by the right temple with the point hanging down and forward at the foe's face (Hengen, the Ochs, Capo Ferro's prima).
+- Why it was wrong: the stance clips only had high, middle and low guards, so `FieryCombatClient` stood the long guard in the middle guard's clip and the hanging guard in the high guard's, blade across or down. New `_guard_long` and `_guard_hanging` clips (tools/gen_weapon_stances.py `GUARD_FORMS`), picked when the form is held and the stance has one; any other stance keeps the form's line as before. Kingdoms' fighters don't take these forms, so it gets none of the new clips.
+- Built; not played.
+
+## 0.34.83 (2026-12-15): Chunky keeps going while you play; Block Runner no longer freezes the server at the edge of new land (#3470)
+
+- **Pre-generation while you play**: Chunky's task is no longer paused whenever anyone is on. Andy picked "Yes, and give way to players" (2026-12-15) after the Deck's logs showed a ship on new sea meeting a hard edge of land still being made: paused the old way, land was only made while the server sat empty. Kingdoms' PregenPacing now pauses it only while a player waits on land to load. `ChunkyCompat` still continues saved tasks a minute after start-up (only when none is running then) and keeps its stall watchdog.
+- **Block Runner**: its path-speed check looks at the block under you each time you step onto a new block, on the server thread; at the edge of land still being made it waited for that chunk (a 3 s server freeze on the Deck, 2026-12-15 12:25). `BlockRunnerLoadedOnlyMixin` skips Block Runner's check while that chunk isn't loaded; the next step checks again.
+- Built; not played.
+
+## 0.34.84 (2026-12-15): the long and hanging guards wait a second on their line (#3471)
+
+- **Guard forms**: with F held, a notch of the wheel down from the low line only takes you into the long guard once you've held the low line for a second, and a notch up from the high line only into the hanging guard once you've held the high line for a second. Notches sooner are dropped, so a fast scroll stops on the low or high line, as a fast scroll down stops on the knee before prone. (Andy, 2026-12-15: "there should be a buffer like the prone drop, so players arent always entering long and hanging guard".)
+- How: `GuardLineScroll.FORM_AFTER_TICKS` (20 ticks) from the moment the wheel put you on that line; a line you were already on (from before, or set another way) counts as held long enough.
+- Built; not played.
+
+## 0.34.85 (2026-12-15): the interact key's gold outline leaves your fight alone (#3475)
+
+- **Fights**: Kitchen's interact key never outlines your fight's lock-on target, nor anything living while combat mode is on (`LockOnClient` puts `jaymospowers:interact_fighting` in Fabric's object share for Kitchen's `InteractKey`). (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".)
+- Built; not played.
+
+## 0.34.86 (2026-12-15): wind bar: hunger holds back less, and the bar says what holds it back (#3476)
+
+- **Hunger** (Andy's picks, 2026-12-15): nothing of the wind bar is held back until the food bar is under half
+  (5 drumsticks); from there it grows to three quarters at empty. At 3 drumsticks it's 30% instead of 70%. Hunger no
+  longer halves the refill (cold still does). `Feathers.hungerHeld`, `HUNGER_FROM`; `HUNGRY_FOOD`/`HUNGRY_REGEN` gone.
+- **What holds it back, by name** (`FeathersHud`): while anything holds the bar back, a small picture sits right of it
+  (a drumstick for hunger, a drop for drowned lungs, a flame for Nether heat, a snowflake while cold), and each time one
+  starts its word ("Hungry", "Drowned lungs", "Nether heat", "Cold") shows under the bar for 5 s. The piece grows by a
+  line in the focus band while a word shows, so nothing overlaps it.
+- The bar stays up while a quarter or more of it is held back; it fades as before otherwise.
+- The character menu's hunger line says it starts under half full.
+- Built; not played.
+
+## 0.34.87 (2026-12-15): creative opens every boxing style in the Within (#3474)
+
+- **Creative opens every style** (Andy: "Yes, unlock in creative", as costume patterns already are): in creative every boxing style counts as learnt. The weapon rack in the Within lists all of them, the editor lets you set each style's string from every punch of every style (no style shown as only to look at), the server takes those picks, and you can box in any style from the Strings and Styles tab or by scrolling your guard line.
+- A style open only in creative has no level of its own: it fights at level 1's pace, the Strings and Styles tab says "Open in creative", and the boxing HUD shows "(creative)" in place of a level.
+- Leaving creative puts it back: only learnt styles are open, punches go back to the style's own pool until it's mastered, and a style you were boxing in that you never learnt is dropped. Nothing learnt, no level and no pick is wiped; picks set in creative wait until that style is learnt.
+- Boxing.known (new), Boxing.style/pickable/use/boxing, StringPicks.fistPicked/allowed, WithinRack.handKinds, WithinEditorScreen, StringsStylesScreen, BoxingClient, GuardLineScroll.
+- Built in CI only (no local Gradle); not played.
+
+## 0.34.88 (2026-12-15): readable fights - blow lines everywhere, spar combat mode, Emberborn ice burst, lock dot by mode (#3479)
+
+- **Blow lines in every fight** (Andy 2026-12-15, "everyone fighting period, it should all be one combat system. with directional readable attacks"): a monster's blow now shows its line (star height, up arrow, down arrow or straight line) at anyone, not only at a player, so a fight you watch reads like one you're in. Feints and the longer wind-ups stay for blows at a player. `AttackTells.lineFor` lets Kingdoms' fighters pick a blow's line as the swing starts and show it (`tellLine`).
+- **Spar combat mode**: while a training partner spars with you, combat mode stays on (`CombatStance.SPAR`, set by Kingdoms), and a lock on your partner is a fight's.
+- **Emberborn burst out of ice**: double-tap sneak while held in a Frost-born's ice prison, a Flash Freeze shell or the Freezing chill. It works at any heat, then needs 20 s before the next. The ice is blown apart as a blast's debris (with its shake, but no flash or ringing ears), the chill goes, and the vent's ring of fire follows, scaled by the heat spent. Over 30 heat it hits harder, twice as hard at a full gauge. With no heat it only throws the ice off (`RunningHot.breakOut`, `CryoFlashFreeze.iceOf/breakOut`, `BlastFx` shatter).
+- **Lock dot**: in combat mode the lock is a red dot with no bracket. Out of combat mode it's a white dot, with Kingdoms' tension tint on its outline only (`LockOnClient.dotEdge`).
+- Built; not played.
+
+## 0.34.89 (2026-12-15): ] wheel: a "Press Tab" sign atop the wheel (#3478)
+
+- **Tab sign** (Andy: magic stays "behind the tab menu, but there should be a signifier atop the wheel saying press tab"): above the ] wheel's first ring and each slice's ring, a line reads "Press [Tab] for your power's moves, then your magic" (or just one of them, whichever the character has), with a key cap in the colour of the ring Tab leads to. On the Powers ring it reads "Press [Tab] for your magic" when there's magic behind it. No sign when Tab leads nowhere new, or while sat in meditation.
+- `ActionWheelScreen` (`tabNext`, `tabSign`), lang `action_wheel.json` (`tab_sign.*`; `back_powers_magic` gone).
+- Built; not played.
+
+## 0.34.90 (2026-12-15): interact key leaves fights alone (#3477)
+
+- Powers now tells Kitchen's interact key apart your fight's lock-on (never the key's: no outline, no prompt) and combat mode being on (nothing living outlined; doors, chests and items on the ground still flash). Andy's picks, 2026-12-15.
+- Built; not played.
+
+## 0.34.91 (2026-12-15): Master of the Abyss: four stages, shown on a staged bar (#3482)
+
+- **Three quarters** (Andy's picks, 2026-12-15): everyone near is blinded for 3 seconds and copies of each player, in their own skin and gear, stand round the floor (two each, eight at most). He hides among them, unseen but for embers at his feet. A struck copy bursts and burns whoever struck it; striking him, or 12 seconds, ends it. The copies' gear can't be taken off them.
+- **Half**: four Abyssal Guards stand round the floor, each joined to him by a trail of souls. While any stands, blows glance off him.
+- **A quarter**: wings (this replaces the old wings at half). He rises nine blocks over his floor, out of reach, while three Abyssal Riders on bone horses ride the players down and throw them. When the riders fall (or after 45 seconds) he comes down to fight on the wing, low, with the falling fire.
+- **The fake win**: the first time he'd fall, the bar goes and he lies there for 5 seconds, then rises two and a half times his size with 40% of his health. Only then does he go down for good, as before.
+- No blow takes him past a stage's mark before that stage has begun. Everything he calls up goes when he falls, sinks or unloads.
+- With Jaymo's Kingdoms, his bar is the staged bar: five gems (The Throne, Masks of the Living, The Bound Guard, Wings of the Abyss, Risen), notched in quarters until he rises, with a banner at each stage. Without it, the vanilla bar as before.
+- `DemonLord` (stages, `fall`/`fallen`, `aloft`, `decoys`, `callGuards`, `callRiders`), new `DemonLordPhases` (decoy, guard and rider making, the fake win, the bar by reflection), `ZFighterDemonThrone.init`; lang `black-panther-p2.json`.
+- Needs Kingdoms' "staged boss bars take any number of stages" for the five gems; an older Kingdoms shows three.
+- Built; not played.
+
+## 0.34.92 (2026-12-15): Master of the Abyss: three warned attacks (#3484)
+
+- **The brand** (Andy's picks, 2026-12-15): a ring of hellfire marks burns under a player and tightens for a second and a bit, then a column of fire comes straight down on it. Step out of the ring and it misses; stay and it burns hard and sets you alight.
+- **The lance**: a ball of hellfire gathers in his hand, then flies at where you stood with a beam trailing it, and bursts where it lands or hits someone. Move after it leaves his hand.
+- **The soul blade**: a sword of souls grows out from him, spins round him a little over one turn, cutting whatever it crosses once each, and shrinks away. Only the spin cuts, so the growing is the time to back off past its length. After he rises huge, the blade is longer.
+- His guards, riders and decoys are never caught by these. Like his other moves they're magic, and they come sooner once he's on the wing.
+- `DemonLord` (`markTick`, `lanceTick`/`burst`, `bladeTick`, picked in `pick`).
+- Built; not played.
+
+## 0.34.93 (2026-12-15): Within editor - moving figures, loop arrows, short text (#3487)
+
+- **String page**: each of the four blow boxes is now a small figure of you holding that blow at its hit; point at a box and it swings the move over and over. The figure in the middle throws the whole string in turn at fight speed, pauses about a second, and goes round again; the box and arrow of the blow it is on light up gold. Dotted arrows run round the four boxes (top, right, bottom, left, back to the top) to show the string loops: faint grey where the link flows on, red where it resets your feet. Point at a move in the list and the middle throws the string with that move in the picked blow, and that blow's box swings it.
+- **Short text**: the boxes keep only the blow number and the Left/Right button. The move's name, its footing change, its side and the link are in the box's hover box (press T to pin it). The help line moved behind a "?" beside Shadowbox. The editor is about a quarter taller.
+- **Footings page**: each footing's moves are small figures side by side, held still until pointed at, with where each leaves you under it. The middle throws the picked footing's moves in turn, with the move under the mouse in the list added.
+- You no longer shadowbox under the open editor: the figures are copies of you drawn only in the screen, so your own arms stay still in first person.
+- Classes: `client/combat/WithinFigures` (new), `WithinEditorScreen`, `client/compat/BetterCombatClashClient`.
+- Built by CI; not played.
+
+## 0.34.94 (2026-12-15): revives never feed a person raw meat (#3486)
+
+- Getting someone up by feeding them skips raw meat and fish, rotten flesh and the like for people (players, villagers, NPCs), and anything another mod says they won't eat (`Downed.REFUSES_FOOD`: Kingdoms adds MCA vegetarians). With nothing they'd eat on you, a person is got up unfed ("steady hands and patience").
+- Built; not played.
+
+## 0.34.95 (2026-12-15): held long and hanging guard (#3488)
+
+- **Held form**: let the guard (F) down in the long or hanging guard and the body keeps the pose. It parries the first melee blow or arrow from the front that would land (the attacker staggers as from any parry), then you drop to the normal stance. A red blow, a yellow one or a gunshot still gets through.
+- It ends on sprinting, a dodge or roll, raising the guard again, stepping off the form, putting the weapon away, leaving combat mode or throwing a blow. Walking keeps it. The long guard's point stop works while it's held.
+- **Attacking from it**: the string's first blow starts from the held pose instead of the stance's windup; after the string you settle into the normal stance.
+- **Veteran mobs** won't swing into a held form facing them, or into the moment after a parry when every blow is turned: they circle for an opening, or answer the held form with a red blow.
+- Classes: GuardForms (HELD attachment, lowered, release, facing), Guard (heldParried, countering), AttackTells, IncomingBlows, client FieryCombatClient, StanceMotion, ParryPose.
+- Built; not played.
+
+## 0.34.96 (2026-12-16): The Within: opening the weapon rack no longer crashes the game (#3497)
+
+- Fixed a game crash ("Tried to access entity ID before ID assignment") when the rack's string editor drew its copy of
+  you: the copy is made only for the screen and had no entity id, and Cube Animals' glow check asks every drawn entity
+  for one. Each copy now gets its own negative id, as the other screen figures do.
+- `WithinFigures` (`Figure` takes an id, `FIRST_ID`).
+- Built; not played.
+
+## 0.34.97 (2026-12-16): pack: Mineshafts Reimagined 1.2.1, Structure Lib 4.1.1, The Ancient Towns (#3498)
+
+- **Moog's Mineshafts Reimagined** 1.1.0 -> 1.2.1 (shaft maps, dark oak mess halls, prisons and libraries, jail cells, a warden prison, villagers at every level), now with its CurseForge file. It needs **Moog's Structure Lib** 4.1+, so that goes 3.4.2 -> 4.1.1; Voyager, Nether and Ocean Structures are data only and keep their versions.
+- **The Ancient Towns** 1.2.2 (Shinnyx, all rights reserved; its page allows it in modpacks with credit, given in LICENSE): deepslate, dripstone and lush towns underground. Kingdoms places, fills and peoples them.
+- Built; not played.
+
+## 0.34.98 (2026-12-16): Cold hits for Kingdoms' resistance and weakness (#3499)
+
+Jaymo's Kingdoms can now tell our frost powers' hits apart: anything a Cryo user hurts outside an ordinary swing (spikes, picks, javelins, kicks) and every frost beam strike counts as cold, so creatures and bloods that take cold well or badly take these that way too. Kingdoms also reads how each of our weapon kinds strikes (an axe cuts and crushes), so a two-way weapon strikes the way a body takes worst.
+
+Built; not played.
+
+## 0.34.99 (2026-12-16): Armour turns blade cuts; heal straight out of the healer's satchel (#3506)
+
+- **Armour and bleeding** (Andy: "Bladed attacks that hit armor shouldnt bleed"): a blade, a rending weapon or a zombie's claws no longer opens a bleeding cut on a part covered by armour that turns the blow. The armour over the part the hit landed on is asked (helmet, chest piece and torso harness, arm harness, leggings and leg harness, boots), with the same shares the blow already meets armour with (`Blows.cover`, split out of `Blows.meetArmour`): a blow that gets through (the crunch and the armour-piercing slash: a thrust through mail or plate, an axe through plate or padding, a sword through padding) still cuts; one the armour turns doesn't. Andy's picks: any armour stops claws, padding too (`Bleeding.covered`), and armour stops the cuts powers and special moves open themselves (guard counters, finishing moves, tail clashes, spring blades, xenoform forms, power picks, bayonets, caltrops and traps: `Bleeding.openStruck`, a cut only on a bare part). A face blow under an open helmet and a broken piece cover nothing. Shots keep their own rules (thrown knives and cards, darts, broadheads, bolts, barbed heads). `Bleeding.armourTurns`, `ArmourFace.skipped` now public.
+- **Healer's satchel in hand** (Andy: "medical items should be usable out of the satchel directly"): held, it treats as the medicine in it does. Use in the air: your own body screen; sneak: its best for your worst wound. On someone: a hold kneels and treats their worst wound, a tap opens their body screen (off hand only with an empty main hand). The body screen shows what it holds in a row: each part uses the satchel's best for it (heavy bleed: windlass, needle; cut: linen, yarrow, clean rag, grass bandage, rag; festering: garlic; break: splint, knitbone; burn: salve; hurt: a dressing), or a kind clicked in the row. Salts, leeches and poppy syrup are used by clicking them; teas, syrups, broth and posset are drunk from the row on your own screen (the bowl or bottle comes back). Each treatment draws one from the satchel and puts back what's left (`Satchel.first`/`putBack`). `Treatment.Kit`, `Treat` carries the picked kind, `Remedy.DRINK`. Smelling salts are its pick for someone downed with nothing else to treat.
+- Built; not played.
+
+## 0.35.0 (2026-12-16): Character menu sections (#3508)
+
+- CharacterScreen keeps your character beside four sections on H. Choose Overview, Attributes, Resistances or Record to see the details. Labels wrap and vital meters adjust to the available width.
+- MenuBar fits group labels into narrower windows.
+- Built locally. The layout has not been tested in game.
+
+## 0.35.1 (2026-12-16): Blow lines only for blows at you; the middle line is straight again (#3511)
+
+- **Only yours**: a blow's line shape (the chevron or line beside its star) is now sent only to the player the blow is at, so fights in the distance show their stars but no shapes (`AttackTells.shape` takes the target). Andy (2026-12-16): "i shouldnt be able to see it on anyone in the distance".
+- **No side chevrons**: a middle blow shows a straight line across again, in the world beside the star (`TellShapeParticle`, its side chevron gone) and on the incoming-blow cue (`IncomingBlowsClient.ACROSS`, LEFT/RIGHT gone). Round the lock mark, the line forms across the mark itself, midway between where the up and down chevrons show; its arc still closes in from the weapon's side. At the screen's edge it sits where the chevrons do.
+- Built; not played.
+
+## 0.35.2 (2026-12-16): armour kinds for body heat (#3512)
+
+- Powers' armour sets sorted into Kitchen's armour kinds (`data/jaymoskitchen/tags/item/armour_kind`, from tools/gen_armour_kinds.py): star metals, bog iron, the rig and Aether sets are plate, the plate carrier plates in cloth, copper chainmail, mailed leather and hunter's mail mail, studded and hide sets leather, beast pelt fur, ichorcloth cloth.
+- The first-time "steel drinks your warmth" line is a tip card (hint_keys.txt).
+- Built; not played.
+
+## 0.35.3 (2026-12-16): NPC flails whirl and slam (#3513)
+
+- Andy's pick w11 (2026-12-16): Kingdoms' fighters now swing Balkon's flail. `armory/NpcFlail` (synced attachment `jaymospowers:npc_flail`, set by Kingdoms) tells everyone near of the blow; `LashRenderer` draws the chain and spiked ball whirling over the fighter's raised hand through the wind-up, then coming down on its foe and lying there a moment. Mid-blow the flail in the NPC's hand is drawn as the bare handle (`WeaponModFlailHandMixin`), as a player's is.
+- Built; not played.
+
+## 0.35.4 (2026-12-16): Offered swings are learnt again (#3514)
+
+- Andy's pick m3 (2026-12-16), now that every fighter throws them: a weapon's own attacks are always yours; a swing offered after them (Fiery's, the Hellish Quart cuts) goes in your string in the Within only once learnt by seeing it land and stopping it (`StringPicks.open`; creative has them all). This walks back part of the 2026-12-15 ruling; editing in the Within still needs no Weapon Forms. A pick of one not learnt yet throws the default blow there.
+- `BetterCombatClash.extraSwings` tells Kingdoms' fighters which swings those are, so they throw them and teach them.
+- Built; not played.
+
+## 0.35.5 (2026-12-16): stone and wooden tools are always Tinkers tools (#3522)
+
+- **No more of the game's stone or wooden tools**: wherever one turns up it becomes the Tinkers tool of its kind, with a
+  stone (or, for a wooden one, a wooden) head, a wooden handle and a string binding. Pickaxe stays a pickaxe, axe becomes the
+  hand axe, shovel and hoe both become the mattock, sword the sword, spear the javelin.
+- Where: anything put in a living thing's hands or armour slots (mobs, villagers, guards, armour stands), loot tables (chests,
+  drops, fishing), villagers' and traders' offers, items on the ground, and every 20 ticks a player's inventory, the stack on
+  their cursor and any container they have open. Creative players are left alone, so the game's ones can still be taken from
+  the creative tab for testing. JEI no longer lists the game's ones (their recipes were already off).
+- The head is granite or diorite where the ground under whoever carries it is, blackstone on blackstone or basalt. Goblins
+  bind theirs with vine; barbarians', orcs' and pirates' are bound with leather (from Jaymo's Kingdoms), and so are the tools
+  in goblin and barbarian loot.
+- Enchantments, a name, marks other mods put on it and how worn it was all come along.
+- The knapped stone spear tip now goes together into a Tinkers javelin, not the game's stone spear.
+- Arsenal's Rummage and the Z Fighter starts hand out the Tinkers ones.
+- Classes: tinkering/CrudeTools, tinkering/mixin/CrudeToolSlotMixin, client/jei/CrudeToolsJei, WeaponPartItem.
+- Not changed: the nanite empty-hand tools (never an item anyone holds), the Armory's own stone weapons (stone cudgel,
+  rapier and the like). The mattock, sword and javelin have no binding texture layer, so their binding doesn't show.
+- Built; not played.
+
+## 0.35.6 (2026-12-16): Smeltery calls for town smiths (#3528)
+
+- Added the calls Kingdoms' town smiths use at a smeltery: light it, set a piece to melt, open the faucet, take the cast, and what a lot of metal pours into.
+
+## 0.35.7 (2026-12-16): demon master start: his hall is the Decaying Kingdom's, gear and a weapon to pick (#3449)
+
+- **Where you wake** (`ZFighterStarts`): with Kingdoms, "Raised by a demon master" now starts in the Decaying Kingdom's hall nearest spawn (Andy: "the start in the nether with the demon master should be at the decaying kingdom"). Without one in reach, the Forbidden Castle's throne hall and then the demon village, as before.
+- **Gear**: iron helmet, chestplate, leggings and boots, a shield, 12 bread, 4 linen bandages, 3 healing potions, and the fire resistance potion. No gold, no diamond.
+- **His first words** (`ZFighterDemonHome.landedForTrials`): he sends you down the stair in the hall's floor to his trials (three lines for each way he raised you), and it goes in your journal under his name. Then he has you pick your weapon on his talk screen: the iron longsword, the iron war axe or the iron spear. Closed without picking, it stays on his talk screen ("Ask for your weapon") till you do; without the talk screen he hands you the longsword.
+- Built; not played.
+
+## 0.35.8 (2026-12-16): the demon master's lessons for his trials, and his equal at the end (#3451)
+
+- **A lesson for each trial won** (`ZFighterDemonHome.trial`, `trialLesson`): back in his hall, near him, he has a word on the champion you beat and gives a dark lesson's Training Points (175), without its price. Two owed come one after the other.
+- **A fall**: you wake beside him and he has a word for it.
+- **The last trial**: the start's own ending: he calls you his equal, with one last lesson (525 Training Points), greets you as his equal from then on, and the summons and the siege can still come later.
+- Built; not played.
+
+## 0.35.9 (2026-12-16): key clash window - rebind or unbind when a new move shares a key (#3458)
+
+- **Key clash window**: when something you just gained (a power key unlocking, a suit, a heritage or class key) works on a key something else you use already sits on, a window opens at a calm moment (not hurt, not fighting, no screen open). Each move on that key has Rebind (press the new key; a key in use is named first, press it again to take it anyway) and Unbind; Keep both never asks about that pair again; Later or Esc puts it off. Once a session, a few seconds after joining a world, clashes you already have are offered.
+- Only keys that work for you now count: your power's keys once they answer, another power's never, suits and riding keys only while worn or riding, situational keys (leave limbo, skip cutscene, pod autopilot, gun laser, swallowed) never. Planned shares never ask: F guard with swap hands and Combo Clash, dodge with Combo Clash's dash, JEI keys. Other mods vouch for their keys through the object share `jaymospowers:key_live` / `jaymospowers:key_planned`.
+- `KeyClashes`, `KeyClashScreen`; keep-both pairs in `config/jaymospowers-key-clashes-keep.txt`.
+- Built in CI; not played.
+
+## 0.35.10 (2026-12-16): Powers: Takedowns window (#3516)
+
+Stealth kills and non-lethal takedowns get their own window, so they no longer need a key of their own.
+
+- When someone you can take down is in reach, the ] wheel's Utility ring shows a Takedowns slice, and the hint line under the crosshair shows "Takedowns (Lethal / Non-lethal)" in red and blue with the ] key.
+- Picking it opens a small window under the crosshair. Turn your view left for Lethal (red) or right for Non-lethal (blue). After a pick from the wheel, a quick tap of ] repeats the same side.
+- The window also has its own key, "Takedowns window", which starts unbound.
+- Lethal: the stealth kill with what's in your hand (Tools of the Trade weapons use their own move, bare hands use Silent Snap), or the execution on someone downed.
+- Non-lethal: Quiet Word's choke hold if you have the perk. Otherwise a new choke-out that everyone has: from behind (or over a sleeper) you choke them until they go out cold, with the sleep Zs, like a non-lethal blunt hit. On someone downed it leaves them out cold instead of dead. Choke-outs work on mobs, not on other players and not on bosses.
+- Chrono and Web takedowns show in the Non-lethal half when your power has one, up to 24 blocks away, and they stay on their own keys too.
+- Shift + held attack still works as before.
+
+Classes: Finishers (KO_CHOKE and KO_SMOTHER kinds, the Takedown payload, lethalTakedown, quietTakedown, knockoutable), Knockout.chokedOut, Takedowns.powerTakedown, TakedownsClient (new), ActionWheelScreen (TAKEDOWNS slot), ContextHints (the red and blue line), FinisherPose and VictimPose (the choke-out poses).
+
+Built in CI; not played.
+
+## 0.35.11 (2026-12-16): Powers: power keys, Takedowns window and stances for the skill bar (#3518)
+
+Powers now offers its keys to Jaymo's Kingdoms' skill bar, so they can go on the bar beside spells and forms.
+
+- Every power move you've unlocked (R, G, V, B, Z, C and X, as the ] Powers ring shows them), the Takedowns window, and each saved stance can be put on the skill bar from the Skill Bar page. They start hidden there; you add the ones you want.
+- A power move on the bar works as its own key does: a tap, a hold, a charge and Sneak combos all work. The move's own key keeps working too.
+- The Takedowns window on the bar opens the window (or closes it). A stance on the bar puts that stance on.
+
+Needs the Kingdoms side ("Kingdoms: more skills on the skill bar") to show them, and the Takedowns window PR for the window entry.
+
+Classes: BarKeys (new, the list Kingdoms reads), BarKeysClient (new, works the keys), ReadyMove.bar, StanceWheelScreen.wear, ActionWheelScreen.keyLines (now package-wide).
+
+Built in CI; not played.
+
+## 0.35.12 (2026-12-16): Soulslike materials - Sovereign Souls, moonstone tools, Moonstone Compass, Blood Vial (#3519)
+
+- **Materials** from Marium's Soulslike Weaponry, in their own creative tab (Soulslike Arms): the eight Sovereign Souls (the bosses' souls; the purple one drops where the Ender Dragon dies), Moonstone, Verglas and the Verglas Block, Soul Ingot, Demon Heart (eaten: Strength and Nausea), Molten Demon Heart, Demonite Chunk, Crimson Ingot, Withered Demon Heart (smelts into a netherite ingot), Heartstone, Essence of Eventide, Essence of Luminescence, Starforge Shard, Iron Skull, Infused Quicksilver Bullet, Glass Vial, Blood Vial (heals 2.5 hearts, gives the vial back) and the Recipe Page. Their lore lines show on the tooltip.
+- **Moonstone tools**: pickaxe, axe, shovel and hoe (diamond-tier, 1721 uses, repaired with moonstone or verglas).
+- **Moonstone Compass**: use it to point at the nearest Champion's Graves (in the Nether, the Decaying Kingdom); it says how far.
+- **Kingdoms' bosses drop them** (with Kingdoms): each boss its Sovereign Soul, the Fallen Icon moonstone and an Essence of Luminescence, the Returning Knight a Heartstone and a Soul Ingot, the Decaying King a Withered Demon Heart, the Monarch of Chaos a netherite upgrade template and the Recipe Page, the Frenzied Shade an Essence of Eventide; Remnants and Rime Giants drop soul ingots, Withered Demons demon hearts. An Essence of Eventide summons the Fallen Icon at the Old Moon Altar; a Demonite Chunk or Withered Demon Heart the Decaying King at the pedestal.
+- **Recipes**: soul ingots (lost souls and iron), moonstone tools and compass, Starforge Shard, Iron Skull, Glass Vials, moonstone and verglas blocks, and (with Kingdoms) the Old Moon Altar, Crimson Obsidian and lost souls smelted from soul sand.
+- Classes: `soulslike/Soulslike`, `SoulsLore`, `MoonstoneCompass`, `BloodVial`; files from `tools/gen_soulslike_powers.py` (CC0, licence in `licenses/soulslike-weaponry/`).
+- Built; not played.
+
+## 0.35.13 (2026-12-16): Soulslike moonlight swords - Bluemoon, Lunar and Pure Moonlight (#3520)
+
+- **Bluemoon Shortsword** (moonstone): each swing looses a small blade of moonlight (4 mana, every 6 seconds). **Lunar Shortsword** (a Bluemoon Shortsword and a Sovereign Soul at the smithing table): the same, every 13 ticks, for 3 mana.
+- **Bluemoon Greatsword** (moonstone): strikes gather essence; once it holds 8 its blade brightens, and holding a swing and letting go looses a great blade of moonlight (8 mana), spending the essence. **Lunar Greatsword** (Bluemoon Greatsword and a Sovereign Soul; the Fallen Icon drops one): the great blade with no essence needed (10 mana). **Pure Moonlight Greatsword** (a Lunar sword and an Essence of Luminescence): three great blades (20 mana).
+- Every blade costs Kingdoms mana like a spell; with too little (or without Kingdoms) none flies, and the sword still cuts. Better Combat swings: sword combo for the shortswords, claymore for the greatswords.
+- Classes: `soulslike/SoulsArms`, `MoonlightSword`, `Essence`, `SoulsMagic`; mixins `SoulsSwingMixin`, `SoulsPunchMixin`.
+- Built; not played.
+
+## 0.35.14 (2026-12-16): Crude mattocks, swords and javelins show their lashing (#3532)
+
+- A stone, flint or wooden mattock, sword or javelin now shows a lashing where its head meets its handle (the sword's
+  over its guard), drawn like the pickaxe's binding: string, vine or leather.
+- Whoever made it decides what it's bound with: goblins' tools are lashed with vine, barbarians' and orcs' with leather,
+  everyone else's (and one you make at the Tool Station) with string.
+- Metal and bone ones look as they did.
+
+## 0.35.15 (2026-12-16): Soulslike weapon keys, upgrades and the first boss weapons - Ruinblade, Daybringer (#3531)
+
+- **Weapon keys**: a Soulslike weapon's ability and a trick weapon's form switch sit on Kingdoms' skill bar (Soulslike Ability, Switch Form), on keys you bind there. No commands.
+- **Upgrades**: at a smithing table, a Netherite Upgrade template and a Starforge Shard raise a Soulslike weapon one level, up to 5. Each level adds 1 damage and a little speed, and makes its moves stronger. The moonlight swords upgrade too.
+- **Ruinblade** (the Decaying King drops it): ultra heavy (11 damage, a shield it strikes stays down 5 s). Hold and let go: Sword Leap, a leap whose landing blasts the ground, wider and harder the further you fall, with no fall damage; let go early, the blast at once. Omnivamp: strikes heal 4, every 2.5 s.
+- **Daybringer** (the Day Stalker drops it; or a golden sword and a Sovereign Soul): strikes set foes alight and build holy wrath in the undead; an undead slain with it may burst, burning and striking the undead around.
+- **Empowered Daybringer** (a Daybringer and the Day Stalker's Sovereign Soul): the same, harder. Hold and let go: Chaos Storm, the Day Stalker's flame pillars rise all round you (25 mana). Ability key: Veil of Fire, holy fire bursts from you and a veil of fire burns everything at arm's reach for 10 s (20 mana).
+- The three are drawn in 3D with their old animations (GeckoLib, item model type `jaymospowers:souls_geo`).
+- Classes: `soulslike/SoulsWeapon`, `SoulsBar`, `SoulsLevel`, `SoulsFall`, `BossArms`; mixins `SoulsSmithingMixin`, `SoulsFallMixin`, `SoulsHurtMixin`; client `soulslike/SoulsGeoModel`.
+- Built; not played.
+
+## 0.35.16 (2026-12-16): Soulslike night boss weapons - Soul Reaper, Forlorn Scythe, Nightfall, Withered Whimstaff, Draugr (#3531)
+
+- **Soul Reaper** (the Night Prowler drops it; or soul ingots, a Sovereign Soul and sticks): kills gather souls (a boss fifty). Use: spend 3, 10 or 30 souls to raise a Familiar Ghost, a Forlorn or a Soulmass as your ally (sneak for the one below), stronger the more souls you hold. Ability key: your summons nearby come back, with their souls.
+- **Forlorn Scythe** (the Night Prowler drops it; or netherite scrap, a Sovereign Soul and sticks): kills gather souls. Use: a wither skull flies for a soul and 5 mana, every third charged; the next sets the last one off.
+- **Nightfall** (the Returning Knight drops it): ultra heavy. Hold and let go: Obliterate, the hammer falls three blocks ahead for 18 and hurls them up. Ability key: Unbreakable (Absorption III and Resistance, 10 s). An undead it slays may rise as a Remnant fighting for you.
+- **Withered Whimstaff** (the Monarch of Chaos drops it; or a wither skeleton skull and crimson ingots): each use (6 mana) looses something at random, from an arrow to a charged wither skull; luck and upgrades tip it better.
+- **Draugr** (the Old Champion drops it; an iron sword and an Essence of Eventide at the smithing table; it also raises the Old Champion at the Old Moon Altar): 1 damage by day, 10 more at night under the sky, and its blade wakes to show it.
+- All upgrade with a Starforge Shard. The Soul Reaper, Forlorn Scythe and Nightfall are drawn in 3D with their old animations.
+- Classes: `soulslike/DarkArms`, `SoulHarvest`.
+- Built; not played.
+
+## 0.35.17 (2026-12-16): Soulslike blades of blood, light and moon (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Bloodletter (crimson ingots and iron): strikes heal you every few seconds, or shield you with Absorption at full health. A Netherite Upgrade and a Sovereign Soul now make it into the Ruinblade.
+  - Wraithbane: extra magic damage on each strike, sets foes alight, and an Echo that strikes a marked foe again for part of what it took.
+  - Glimmerfang (verglas): strikes harder on arthropods and glows blue while monsters are within 16 blocks.
+  - Hallowed Moon Sword and Hallowed Moon Greatsword: one trick weapon (the skill bar's Switch Form key). Both strike harder on the undead and gather essence; the sword grows stronger with it, and the greatsword's held Moonfall (20 mana, full essence) crashes moonlight ahead and raises a line of moonlight pillars.
+  - Sealing Sword: strikes harder on the undead; at full health each swing looses blades of moonlight (4 mana each).
+  - Heap of Raw Iron: an ultra heavy iron slab, harder on the Ender Dragon, with a Rage on the ability key (Strength).
+- The Bluemoon Greatsword's charged look now builds on our own model.
+
+## 0.35.18 (2026-12-16): Soulslike knightly arms (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Chapel Hammer and Beastwarden's Blade: trick weapons that both switch (the skill bar's Switch Form key) to the Silver Sword, which switches back to the one it came from. The hammer is ultra heavy; the blade and the Silver Sword strike harder on the undead.
+  - Furyblade: each strike quickens you a step more (Haste, up to IV); held while you burn, it strengthens you.
+  - Duskedge: strikes blight foes so their armour shields them less (a player's armour decays when deep enough); hold and let go for a line of Night's Edge blades, or the ability key for a ring of them (15 mana).
+  - Mistveil: its cuts bleed; hold and let go for a flat wave of moonlight, or sneak for a tall one (8 mana).
+  - Excalibur (echo shards): in hand it takes part of each blow in wear and may throw back a killing blow in a burst; hold and let go for a warden's sonic boom at your foe (10 mana); darkness and blindness fall away from you.
+
+## 0.35.19 (2026-12-16): Soulslike relic arms (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Translucent Sword, Translucent Glaive and Translucent Double Greatsword (lost souls): use one to make it fade from sight, or come back.
+  - Hellforge Blade: its first strike after a rest hits for 21 more, then it rests 15 seconds (far less in the Nether).
+  - Dragonbane: strikes leap as lightning to nearby foes, and hit the Ender Dragon far harder.
+  - Featherlight: as heavy in a foe's guard as a greatsword, but swings like a sword.
+  - Skofnung: foes it strikes can't heal for a while; honed with Skofnung's Stone, its next sixteen strikes hit harder and bleed.
+  - Skofnung's Stone: hones Skofnung in your other hand, or else cleanses you of harmful effects.
+
+## 0.35.20 (2026-12-16): Soulslike cruel arms (#3531)
+
+- New weapons from Soulslike Weaponry, each with its old stats and moves and upgradable with Starforge Shards:
+  - Razor of Ruin: a strike may cut for the health a foe has already lost, and rarely slays outright (never a boss or a player).
+  - Spinning Bonesaw: hold to spin the blade, cutting everything ahead and making it bleed.
+  - Bloodlust: its cuts bleed; the ability key cuts you for Strength II.
+  - Sword of the Nightlord: extra magic damage, and each strike lays a random affliction (bleeding, poison, chain lightning, withering, frost, fire, crippling, armour decay or blight); harder on a foe already afflicted.
+
+## 0.35.21 (2026-12-16): Server no longer freezes when a structure spawns an armed skeleton (#3536)
+
+- **Fixed a server freeze** a minute or two into a new world: a wither skeleton placed with a fortress piece got
+  its stone sword made a crude tool, which read the ground under it from the chunk still being generated; the
+  world-gen worker and the server thread then waited on each other forever (Deck, 2026-12-16).
+- `CrudeTools.rock` reads the ground only from a chunk that's already whole (`getChunkNow`, which never waits);
+  a mob armed while its chunk is still generating gets a plain stone head.
+- Built; the Deck start is the in-game check.
+
+## 0.35.22 (2026-12-16): The Within's Shadowbox calls an opponent to fight you (#3538)
+
+Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instead of throwing your combo"; his picks the same day.
+- **Shadowbox** in the Within's string editor (String and Footings pages) no longer plays your string at nothing: it
+  calls an opponent up in the realm to fight you. From the Footings page, the Footings stance is turned on and you fight it in it.
+- **Three pickers beside the button**, remembered for each string (left click the next, right click the one before):
+  - **Who**: the **grey figure** (first and the default: a faceless grey person, our own skin), or one like any kind
+    you've seen fight. A guard, monk or barbarian is the grey figure dressed and armed as that calling is; a creature
+    stands up as itself (a spider fights as a spider). Every opponent is drawn grey.
+  - **How it fights**: your string (your four blows in order, in the versions you set, with the weapon's real swings,
+    lines, reds and feints; a boxing string's punches drawn as a boxer's), the weapon's default string, its own way, or
+    only guarding. Your string and the default one are offered only for ones that hold weapons, and hold the weapon of
+    the string you were setting (bare hands for a boxing string).
+  - **How hard**: Light, Steady or Hard, as a training partner's spar (rest 50/25/0 ticks between blows, a quarter, half
+    or all of each blow taken).
+- Up to **three at once**, each press one more with its own picks, all fighting you together. **Anyone in the realm can
+  join**: it turns on whoever struck it last, for a while.
+- It **guards a line** (shown over it, changed after every exchange); a blow on that line meets a block, a parry, a dodge
+  or your own stance ability. A creature that isn't a person dodges.
+- **Read-outs** as the dummies': each blow's number, the bout, how your blows fell against its rhythm (first, in its
+  opening, late) and how you met its blows. Combat mode is on through the bout, as with a training partner.
+- **The bout ends** when you fall to a quarter of your health: nothing more is taken, its fighters fade, and your health
+  comes back as it was. **Beaten**, a humanoid goes down like a person and you can try your executions on it for 20 s;
+  then (or whatever would kill it) it breaks into smoke. Nothing dropped, no body. It fades too when you leave the Within,
+  open the editor again, or sneak and use it.
+- **Nothing bleeds anywhere in the Within** (you, friends, opponents, dummies).
+- An opponent's blast (a creeper) hurts but breaks none of the realm's blocks. Opponents never add to the kinds you've
+  seen fight, and Crowds doesn't make them take turns.
+- Z Fighter and tail strings have no move a figure can throw: it fights those bare-handed, boxing. A tail move set in a
+  weapon string is thrown as that place's default swing (a figure has no tail).
+- Classes: `core/within/WithinFoes` (calling, picks, bouts, defence, read-outs), `WithinShadow` (the entity), `WithinEditor`
+  (`FOE` edit, `Open` carries the list), client `WithinShadowRenderer`, `WithinFoeLook` + `mixin/WithinFoeTintMixin`,
+  `mixin/WithinFoesHurtMixin`, `mixin/WithinFoeBlastMixin`; skin from `tools/gen_within_shadow_skin.py`. Old shadow
+  playback removed; stale "Footings not connected yet" comments fixed.
+- Built; not played.
+
+## 0.35.23 (2026-12-16): Vaporized creatures leave their bones with Jaymo's Kitchen (#3537)
+
+- A creature whose trunk is vaporized no longer leaves nothing at all when Jaymo's Kitchen is loaded: once its unmaking has played, Kitchen lays its charred skeleton where it stood (people and the animals Kitchen has a skeleton for). What the blast missed still falls as before.
+- Classes: `Vaporize` (the no-corpse rule now leaves mobs to Kitchen).
+- Built; not played.
+
+## 0.35.24 (2026-12-16): nanite suit - four legs out of your back (#3540)
+
+- **Four back legs** (a step of the legs form, Andy's nanite suit picks x1-x9): in the legs form, the power wheel or the new "Four back legs" key (unbound, in Controls) pours four pointed legs out from between your shoulders: four streams of cubes, locking into solid beams root first, the points hardening last, in about half a second; they run back in the same way. Out, the feet stand planted round you and step after you two at a time.
+- **Brace** (x3): knockback, blasts, currents and outside shoves (twisters, drags) are held while the legs are out and planted, 2 energy a hold (one charge per half second). Holds wear the legs.
+- **Fight beside you** (x4): when you hit a foe, two legs strike it a beat later, 3 damage each; never a villager, someone downed, your own pet or an ally, and only a monster or someone you're fighting. Tock in you makes them strike sooner.
+- **All out** (x5): wheel switch, or tell Tock "all out" / "stand down" (Tock answers with a chime for now; his words wait on Andy). Each leg picks its own hostile in 4.5 blocks and strikes twice a second, 2 energy a second.
+- **Falls** (x6): no fall damage with them out, for you and whoever you carry.
+- **Tug** (x7): hold attack on a foe in the legs' reach: two legs grab it; a held weapon is pulled out of its hands after a tug the stronger body wins (3 pulls at even size), empty-handed foes are dragged to you. The long punch stands aside for it.
+- **Hang** (r2): Sneak against a wall or under a ceiling off the ground: the legs hold you there, hands free; Jump pushes off.
+- **Get up** (r3): after a knock-down, up in half the time.
+- **Burst apart** (x8, f3): past 40 damage they burst into loose cubes that crawl back over the ground for 20 s, then pour back in for 25 energy (waiting while the pool is short). They mend 2 a second out of a fight.
+- **Opened by a crisis** (x9, f1): the four aren't listed until they burst out by themselves the first time you're about to be dragged off an edge, fall into the void or lava, or are knocked down in a fight; from then they're yours. A second, bigger crisis at least a day later (the legs scattered by a big hit in a fight, under a quarter health in a fight, or a deadly fall with the four out) opens the six-leg rise, which now needs it. Up on six, the legs do everything the four do.
+- Classes: power/nanite/form/BackLegs, server/BackLegsServer, mixins BackLegsBraceMixin, BackLegsCurrentMixin, client BackLegsClient, look/BackLegsLook, mixin BackLegsMotionMixin; NanoFeatures FOUR_LEGS/SIX_LEGS, NanoOpening.CRISIS/openByCrisis, NanoServer.canRise, KitchenCompat.hurryRise and the knock-down veto.
+- Cost: about 120 beam cubes a player in view, 144 stream cubes more only while pouring (half in low-end mode); server work per player each tick only while out.
+- Built, 5 new game tests; not played.
+
+## 0.35.25 (2026-12-16): Octo Core - arms work as legs, and can break (#3542)
+
+- **Arms as legs** (Andy's nanite suit pick f2): with the Octo Core's arms out they do what a nanite host's four back legs do, from the start (built in, no crisis), paid from the Core's charge: they hold you against knockback, currents and outside shoves (3 charge a hold, at most every half second, two working arms needed); catch your falls and whoever you carry (free to 3 blocks, then 1 charge a block); Sneak against a wall or under a ceiling off the ground (arm walk off) holds you there hands free (1 charge a second; Jump pushes off); hold attack on a foe in reach with nothing in the claws and the upper claws grab its weapon and pull it free (3 pulls at even size, 2 charge a pull) or drag it to you; and you get up off a knock-down in half the time. Striking beside you and going all out are the Core's own flurry and arm watch, as before.
+- **Arms break** (x8's note, f4): blows on you with the arms out wear the arm on that side (upper for blows from above the waist), and holds wear a lower one. Past 40 an arm snaps (crack, sparks, overlay message) and hangs limp, swaying. Broken arms do nothing: the grab, anchor and combo need an upper claw, the skewer and vault a lower one, the pinwheel, watch and walk two arms; on the walk broken arms hold nothing (you slip as with an empty Core); with both upper claws gone the R and G grips stop; with every arm broken the watch and walk switch off and whatever they held is dropped. The Core's tooltip shows broken and worn arms.
+- **Mending**: at a Rig Forge, Rig Salvage in hand while wearing a worn Octo Core mends the worst arm whole (Fallen Rig Scrap mends 15), before it feeds the Forge; refitting the Core at the Forge mends every arm; an iron ingot used in hand mends 8 off the worst arm, one a second. The Mad Tinkerer also mends every arm for coin: a new talk option shows when your worn Core has worn arms, priced per worn arm (3 silver in the coin of the place, or 1 emerald without Kingdoms; `Fitting.charge`).
+- Classes: rig/RigOctoArms (WEAR component on the Core, HANGING attachment, Hold payload), mixins RigOctoBraceMixin, RigOctoCurrentMixin; client rig/RigOctoArmsClient, mixin RigOctoMotionMixin, RigOctoClient.limp, RigOctoWalk broken claws; RigOcto.armsFor/armsBroken/release, WebTendrils.machine/letGoAll, RigForgeBlock mending, RigItem tooltip, Rig.hovering.
+- Built, 3 new game tests (39 pass); not played.
+
+## 0.35.26 (2026-12-16): Combo Clash out: combat mode, the string, dashes, stuns, evasive and bare block are our own (#3544)
+
+- Andy (2026-12-16, "Finish the two things missing", picks c1-c6 and x1): Combo Clash is no longer in the pack. Everything it still did is ours now, by the same rules and numbers, none of it copied (it was all rights reserved):
+  - **Combat mode** is our own switch (`client/combat/FightingClient`): the grave key (new "Combat Mode (on / off)" key, Powers category), the ] wheel slot, a hit or a hostile in sight, a fight lock-on, Time Flow and a spar put it on, exactly as before.
+  - **The string's state** (blow under way, landing, next ready, string clock, held heavies, feints, ripostes, launcher, lunges, flinches) lives in `combat/Fighting` instead of Combo Clash's state by reflection. Reason's string engine (`StringEngine`) throws every blow; a blow no move set takes is a plain blow with Vanilla+'s motions (Fiery Combat's gauntlet swings bare-handed, its sword swings with anything else).
+  - **Dashes** (pick c3): on the ground Alt is our dodge as before; in the air it's the short air dash (3 ticks, about 2.3 blocks), once a jump, the way the keys say; 30-tick cooldown, 12 inside a string. Forward dash, side/back dashes and the evasive have new clips of our own (`tools/gen_fight_motions.py`, `fight_dash_*`, `fight_evasive`), drawn by `CoreMotionPal`.
+  - **Stun and evasive** (pick c4): stunned you can't move, jump, strike or use; Alt then is the evasive, on its own meter (full in 20 s, +8 per blow taken), a hop back with 12 ticks untouchable; it still vents (`Vent`). Mobs stunned stand still. Meter and dash cooldown show as two thin lines under the crosshair while filling.
+  - **Bare hands' block** (pick c2): `combat/BareGuard`, Vanilla+'s bare guard ported: F with nothing that blocks raises both fists; a blow from ahead is stopped for feathers (as a weapon guard costs), the first 4 ticks are our full parry (`Guard.parried`, riposte, Fiery opening); out of feathers the guard breaks and the blow lands. Slow walk and no jump with fists up. Shields and weapons stay on our guard.
+  - **Hit feel** (pick c5): the hit-stop and camera kick are `core/HitStop` (now also backed off on armour), stars thrown server-side through `OwnSparks` (your own crits stay out of your eyes), sounds as the engine already played them.
+  - No fall damage in a fight, dropped blows from a stunned attacker, hotbar kept during a blow, slow walk while held to a blow: kept.
+- Dropped with Combo Clash: its shoulder camera (Shoulder Surfing covers it) and its little body jiggle on the struck (our flinch and twitch show instead).
+- Gone: `compat/ComboClashCompat`, `client/compat/ComboClashClient`, both comboclash mixin configs (10 mixins), the jar from `build.gradle`. Callers renamed to `combat.Fighting` / `client.combat.FightingClient`.
+- Built; not played.
+
+## 0.35.27 (2026-12-16): Tock speaks aloud, and answers the back legs (#3546)
+
+- **Tock speaks aloud**: the Mad Tinkerer's nanite AI now says its lines in its own voice (a British text-to-speech voice, set apart from the Rig's Mind), heard only by its host, as the Rig's Mind does. 29 lines are voiced: warnings, energy, hints, the cushion catch, teaching, chat answers, levels, meeting a Mind, bench remarks and its waking line. Lines with a number in them (the energy report) stay text with the chime. Tock and a Mind in the same wearer never talk over each other.
+- **Tock and the back legs**: say "all out" to Tock and it answers "All legs loose. Stay behind them."; "stand down" gets "Standing down. They're sulking." The first time the legs strike beside you with Tock awake, it tells you once: "I'll point the legs. You keep swinging."
+
+## 0.35.28 (2026-12-16): Severed heads go into your pack as head items (#3545)
+
+- A sneak + quick tap of right-click on a severed head lying on the ground tucks it into your pack. Sneak + hold still lifts it with the bar, and a plain right-click still grabs it by the hair.
+- A player's head becomes their own player head. A zombie's, skeleton's, wither skeleton's, creeper's, piglin's or dragon's becomes the game's own skull. A person's head (a villager, MCA's villagers, an illager, a witch, Kingdoms' folk) becomes a head drawn the way they looked, in the hand, on a shelf or frame, set down as a block, or worn. Each is named for whose it was.
+- The item remembers whose head it is (`head_of`, and the profile's id), so it proves a death to anyone who asked for one. A keepsake can be lied with, but a head can't be faked.
+- Beasts' heads and limbs stay things on the ground to carry, and a head nailed to a wall stays up.
+- Classes: `SeveredPart.asItem`, `Carry.stow` (a tap in `Carry.lifts`), and `McaPlayerHeads` (the look rides in the head's profile, under the property `jaymospowers_look`).
+- Built; not played.
+
+## 0.35.29 (2026-12-16): Abilities link off your blows and go in your strings (#3549)
+
+- Andy (2026-12-16, "Finish the two things missing", picks a1-a5, s1-s5, r1-r2): your power's abilities now work with Reason's strings.
+  - **Linking** (a1-a4): press an ability key while a blow is in its recovery, hit or miss, and the ability goes at once: the recovery is cut, the string keeps its place (your next blow is the next one in the string) and the linked ability costs a quarter less (its ki, flow, feathers, satiety or other cost; cooldowns stay as they are).
+  - **Taking a blow back** (a5): press an ability while a blow is still winding up and the blow is never thrown; the ability goes instead and the string keeps its place.
+  - **While the blow comes out** nothing cuts it: the press waits till the blow is through (up to 2 s), then goes.
+  - **Abilities that don't link** (r1, the 79 Andy marked "none": the C key's ultimates, X keys' own moves, the Rig's and suit's actives, blood holds) can't start while a blow is out; pressed then, they go as soon as it's done.
+  - **In your strings** (a1, s1-s5): in the Within's string editor the moves list now has your abilities ("Ability: ...") and whole strings' moves (Webbed fists, the Z Fighter bare string, Sword technique, Overclock flurry, Powered punches), one to a place, in any place including the finisher (where it hits a quarter harder) and in the Footings lists too. The place throws the ability as its blow; on cooldown or short of its cost, the place throws the weapon's own blow and the string goes on. Abilities you haven't unlocked show greyed, with how to unlock them (the power's tree, a technique to learn, a skill perk). The Strings and Styles tab shows such a place as "An ability".
+  - **Your shadow** (r2): the Within's grey shadow of you now has your power: now and then it links one of your power's moves off a blow, and at a place where your string has an ability it throws your power's move there (the gifted folk's version of it, by name where they have one), else its swing.
+- Limits: abilities that are their own keys (C, X keys, the Rig's and suit's actives, holds) are gated but can't be set in a place. Hold abilities count as gone at the press. Fist strings' moves set in a weapon's string throw the weapon's blow (they need bare hands). A cost an ability pays on a later tick isn't cut by a quarter. Only powers whose folk can be gifted (Wind, Cryo, Smoke, Gravity, Web, Darktide, Resonance, Arsenal, Z Fighter) give the shadow their moves.
+- Built; not played.
+
+## 0.35.30 (2026-12-16): Tock's combat voice (#3548)
+
+- **Tock sounds different in a fight**: while you're in combat mode, Tock speaks in a layered, lower voice: its own voice blended in under a copy a little higher and two lower ones, each wobbling at its own rate, with a slow sweep across the lot. Every line has two takes that wobble differently, so it doesn't sound quite the same twice. Out of combat mode it speaks as before.
+
+## 0.35.31 (2026-12-16): Nanite suit skin and forearm guard (#3547)
+
+- With empty hands, hold guard to grow a shield or use to fire a tagging dart. The shield replaces the wall. The bridge stays. The mask folds into a collar.
+- SuitSkin stiffens plates on impact. Heavy hits dent them and grabs can tear one loose. Recover scattered cubes or eat minerals to power repairs.
+- Crouch and press a worn piece's key to offer it for enchanting through SuitWork.
+- Built and passed 44 GameTests. Client visuals and multiplayer enchanting still need playtesting.
+
+## 0.35.32 (2026-12-16): Nanite pairing and the Octo Core's control chip (#3550)
+
+- **Pairing**: when your nanites get onto someone's Rig or Octo Core arms, they take it over for 20 seconds. That happens when a nanite dart lands, when their Octo arms tear a piece off your suit, or when they pick up your loose cubes. Their arms (or the suit's gauntlets) stop answering them and strike them instead, and their Rig keys do nothing. Iron golems and other machine golems your nanites touch shut down for 10 seconds, standing still with their fists down. That covers a dart, a back leg's strike, or the barrage.
+- **The Octo Core's control chip**: every Octo Core carries a control chip. A heavy lightning strike or a big electric hit can, rarely, set it crackling. Stow the arms quickly and it settles; leave them out and it burns. A burnt chip's arms come out by themselves and strike whoever is nearest, friend or foe, and won't answer you. Refit the Core at a Rig Forge to fit a new chip. The Core's tooltip says when the chip is burnt.
+
+## 0.35.33 (2026-12-16): Nanite suit seal and air store (#3551)
+
+- **Sealed suit (helmet + chest):** wearing both the nanite helmet and chestplate seals out water, high-sky and airless-world thin air, thick smoke, lingering poison clouds, and deep space vacuum from a separate 3-minute air store (`SuitSeal`).
+- **Air store:** drains while sealed in hazardous or airless environments and shows a thin HUD bar while draining (`SuitSealClient`). Refills in any world's open air or beside a Nanite Chamber.
+- **Reentry burn:** sealed and fully suited, atmospheric reentry is taken by the suit with no flames on you, glowing plates, and 2 energy a second (`SpaceFlight`).
+- **Emergency seal on air blackout:** blacking out from no air (drowning, thin air, smoke) with nanites absorbed pours helmet and chest on by themselves and brings you round after 3 seconds instead of a full faint (once per 10 minutes).
+- **Seal sounds:** soft hiss when sealing, the world slightly muffled while sealed, and your own breathing when running or underwater.
+
+## 0.35.34 (2026-12-16): The Nanite Chamber, the pod, and Tock's rescues (#3552)
+
+- **The Nanite Chamber**: the Mad Tinkerer can build you a Nanite Chamber at his bench, once you've seen nanites at work. With an empty hand on it, your swarm pours out of you into the glass and rests there; the chamber glows while it holds a swarm, and you can't break it in survival while it's full. Feed it redstone (or redstone blocks) to charge it. With an empty hand again, the swarm pours back into you, the charge tops up your mineral store and your energy is full. The swarm keeps everything it had opened, so a swarm left home is still yours after you lose a life.
+- **The pod**: from anywhere in the same world, open the nanite wheel's Pod page and call the pod. The chamber empties, and the swarm flies to you as a sealed pod trailing smoke and sparks. It docks on you, crumbles to dust and pours in. Aim at a friend (another player, or a villager who trusts you) and send it to them instead: it pours a helmet and chest piece onto them that seal them in (no drowning) and catch their falls. The suit stays on them until you call it back; then it flies back to you and whatever they wore comes back on.
+- **Take me home**: with Tock awake and your thrusters working, say "take me home" and Tock flies you to your bed or respawn point. Steer to take over.
+- **Tock seals you in**: if you black out from drowning, a fall or being crushed in a wall, Tock pours a helmet and chest piece over you and fills your air.
+- **The Mad Tinkerer's first offer is a test**: the first time you ask about Tock he offers it with "Take it" or "Not yet". Turn it down and three days later the swarm finds you by itself, pouring in from above with Tock awake.
+
+## 0.35.35 (2026-12-16): The nanite back unit, the Reactor Implant's unfold, and tumbling cubes (#3553)
+
+- **The back unit**: while your nanite suit (or any piece of it) is on, your back legs are out, or you're in another form, a small gunmetal block with an amethyst seam sits between your shoulders, in your suit's colours. The suit now spreads out from it as it goes on, and lets go back into it.
+- **The Reactor Implant's back unit**: its four panels now meet in a gunmetal unit down the spine with a seam in the Core's light colour. The arms slide out of it as plates: the strut first, then the forearm, and the claw last. Folding away, the claw goes in first.
+- **Tumbling cubes**: when your back legs burst apart, their cubes now tumble edge over edge back over the ground to you. A plate torn off your suit does the same, and everyone can see it coming back.
+- Built; not played.
+
+## 0.35.36 (2026-12-16): key clash window - Keep all, Next clash / Skip all (#3556)
+
+- **More than two on one key**: the key clash window reads "One key, N moves", says "keep them all", and its button is **Keep all** instead of Keep both (Andy, 2026-12-16).
+- **Later**: when other clashes are still waiting, Later turns the bottom row into **Next clash** (opens the next one now) and **Skip all** (no more clash windows for the ones waiting; they come back next time you join a world). With nothing else waiting, Later just closes as before.
+- KeyClashScreen, KeyClashes (waiting, skipAll); same in the Vanilla+ copy. Built; not played.
+
+## 0.35.37 (2026-12-16): understated hit-line cue round the lock mark (#3558)
+
+- **Incoming blows on your lock**: the five dots that closed in and gathered into a big chevron are gone. A low blow now shows as a thin semicircle under the lock's dot, a high blow as the same over it, and a middle blow (or one whose line isn't known yet) as a short line through it. Same colours as before (white, gold in the perfect-parry window, red heavy, yellow unblockable). It fades in and brightens as the blow comes, blinks when a second blow is close behind, and when the blow meets your guard it flashes steel, gold, white or red and fades (no ring burst, no breaking apart).
+- The edge glow, its chevrons and the Web/Chrono lightning for attackers you aren't locked onto are unchanged.
+- `IncomingBlowsClient.nearMark` replaces `aroundMark`. Compiles; not played.
+
+## 0.35.38 (2026-12-16): Wheel pick key; ] goes straight to a prompted wheel option (Takedowns) (#3557)
+
+- **Wheel pick key** (new, Controls: "Wheel pick", first key Left Ctrl): works whatever you picked last on the ] wheel, in combat or out. A power move from the Powers ring or the Class ability is held down as its own key while Wheel pick is held, so taps, holds, charges and Sneak all work; anything else (Sit at first) goes on the press, like a tap of ].
+- **] is the wheel's key again**: tap = your last pick (a picked power move as a tap of its key), hold = the wheel. ] no longer works a picked ability as its key, and Sneak + double ] is gone.
+- **Where a pick went**: picking on the wheel says it in one line ("Left Control: Sit"); unbound, it says to bind Wheel pick in Controls. Replaces the Sneak + double ] reminders. Wheel hints and the Class ability's text name the new key.
+- **Prompted ]**: while the "]: Takedowns" hint is up (the Takedowns window's own key unbound), any press of ] or Wheel pick, tap or hold, opens the Takedowns window straight away, and a second press closes it. No wheel, no last pick, and a picked power move gives way too. The window opened this way doesn't change the wheel: your last pick and the slice it opens on stay the same.
+- **Sprint off Left Ctrl**: once per install the game's sprint key moves from Left Ctrl to Right Ctrl (KeyConflicts v21); a double tap of W sprints as ever. Surge, faster climbing, freerun runs, ladder speed, the Rig's flight boost and the shield moves that read sprint now work whenever you're running (new `client/Running`: sprint key held, sprinting, or W held after a double tap).
+- New `client/WheelPrompts`: any later prompt that names ] for a wheel option registers there. `MeditateClient` rewritten (Wheel pick key, ] tap/hold only); `ActionWheelScreen#told`.
+- Built and compiled; not played.
+
+## 0.35.39 (2026-12-16): grab any villager, children carried off over the shoulder, sit pose names (#3559)
+
+- **F + attack grab**: any grown villager (MCA folk, guards, camp folk, vampires) can now be grabbed, fighting you or not. Before, every villager was refused, even one attacking you. Followers or rescued captives who'd let you carry them still get carried (sneak + hold use) instead. (`Seize.canSeize`)
+- **Children**: the same grab on a village child slings them over your shoulder (Carry's fireman hold), kicking and beating at your back, as raiders carry off captives. Carry only: no jab, slam or throw; set them down with a held right-click on the ground. A blow that lands on you makes you let go and they get away. Kingdoms hears of it through `Carry.SNATCHED_LISTENERS`. (`Carry.snatch`, `Seize.child`, client `CarryPose.kicking`)
+- **Sit key**: the fourth way of sitting showed the raw text "message.jaymospowers.sit.ground.3"; it has a name now (seat too).
+- **Flying to a spot**: `Brawl.flyOver(mob, spot, hold)` flies any NPC up to a point in the air and hovers there while it's called again (lands after), and `Brawl.canFly(mob)` says whether a gifted villager's power flies; Kingdoms' missing-child search uses them for fliers.
+- Built; not played.
+
+## 0.35.40 (2026-12-16): Screen motion - windows that move on slide and flash (#3561)
+
+- **Key clash window**: when one clash hands over to the next, the new window slides in and its edge flashes gold, so Keep both or Unbind never looks like it did nothing. The header counts the run ("Caps Lock · Clash 2 of 4"); when one of three or more moves leaves, the rest slide into place. The unbound-key question does the same when one follows another.
+- A key named by a single mark reads as `The "." key` instead of a bare ".", and a mod's key group with no name (`key.category.vectorbots.key`) shows the mod's name.
+- **Settings > Screen motion** (on by default): off, every screen that moves on changes at once. Kept as `config/jaymospowers-screen-motion-off`, read by Kingdoms and Vanilla+ too.
+- Shared helper `client/ui/ScreenMotion` (Slide, Flash; 0.2 s ease-out slide, 0.55 s flash). Cost: a few fills and a pose push per open screen, nothing in the world.
+- Built and compiled; not played.
+
+## 0.35.41 (2026-12-17): Shoulder twins on zombies are always babies (#3564)
+
+- **Conjoined twins**: the twin riding a zombie's, husk's or drowned's shoulder now spawns as a baby, so it reads as a second small head instead of a grown zombie on top. `ConjoinedTwins.onNaturalSpawn` set the age only on ageable mobs, and zombies aren't ageable, so zombie twins came out grown; it now sets the zombie baby flag.
+- Grown twins already in worlds shrink to babies the first time their carrier moves (`ConjoinedTwinZombieMixin`, server side).
+- Built; not played.

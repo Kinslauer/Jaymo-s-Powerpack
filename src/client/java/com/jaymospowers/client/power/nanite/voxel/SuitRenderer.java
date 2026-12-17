@@ -30,8 +30,9 @@ import org.jspecify.annotations.Nullable;
  * open: a mask over your face (a dark faceplate with two glowing eye slits) and gauntlets from the elbows
  * down. Your skin's outer layers (hat, jacket, sleeves, trouser legs) fold away under it all.
  *
- * Going on, it ripples out from the chest: the nanite pieces grow into place a cube at a time, with a flash
- * of light, and the face and forearms flip over into plates. Coming off, it lets go the same way.
+ * Going on, it ripples out from the back unit between the shoulders (Andy's nanite suit pick a3, {@link
+ * com.jaymospowers.client.power.nanite.look.BackUnitLook}): the nanite pieces grow into place a cube at a time, with a flash
+ * of light, and the face and forearms flip over into plates. Coming off, it lets go the same way, back into the unit.
  *
  * Three kinds of drawing, each told apart by {@link Frame}:
  *  - the skin: the normal cube pass leaves out the cubes that are mask or gauntlet now ({@link #active} tells
@@ -43,7 +44,7 @@ public final class SuitRenderer {
 	private SuitRenderer() {
 	}
 
-	/** How fast the change runs out from the chest (blocks a second), and how long each cube takes to change. */
+	/** How fast the change runs out from the back unit (blocks a second), and how long each cube takes to change. */
 	private static final float RIPPLE_SPEED = 1.7F;
 	private static final float FLIP_TIME = 0.2F;
 	/** First person (just your arm): the whole arm changes over this long. */
@@ -88,11 +89,13 @@ public final class SuitRenderer {
 		int glint;
 		/** Just soaked an enchanted book in: the whole suit flashes violet (0 to 1). */
 		float flash;
+		/** Atmospheric reentry heat on the suit's plates (0 to 1). */
+		float heat;
 		/** The suit's colors (SuitColors, packed): the plates' and the lights'. */
 		int colors;
-		private float chestX;
-		private float chestY;
-		private float chestZ;
+		private float fromX;
+		private float fromY;
+		private float fromZ;
 		/** Model blocks per camera-space unit, as a normal-sized player in the world (1 there). */
 		private float perBlock = 1.0F;
 
@@ -108,15 +111,17 @@ public final class SuitRenderer {
 		}
 
 		/**
-		 * Where the chest is (camera space), from the model's own placement: the ripple starts there. Also how big the
+		 * Where the back unit is (camera space), from the model's own placement: the ripple starts there. Also how big the
 		 * model is drawn, so the ripple takes the same time on a player in the world as on the one in your inventory
 		 * screen (drawn many times bigger, which used to leave its nanite armor waiting for a ripple that never came).
 		 */
 		void place(final PoseStack.Pose root) {
-			final Vector3f chest = root.pose().transformPosition(0.0F, 4.0F / 16.0F, -2.0F / 16.0F, new Vector3f());
-			this.chestX = chest.x;
-			this.chestY = chest.y;
-			this.chestZ = chest.z;
+			final Vector3f from = root.pose().transformPosition(com.jaymospowers.client.power.nanite.look.BackUnitLook.RIPPLE_X / 16.0F,
+				com.jaymospowers.client.power.nanite.look.BackUnitLook.RIPPLE_Y / 16.0F, com.jaymospowers.client.power.nanite.look.BackUnitLook.RIPPLE_Z / 16.0F,
+				new Vector3f());
+			this.fromX = from.x;
+			this.fromY = from.y;
+			this.fromZ = from.z;
 			final float size = root.pose().transformDirection(0.0F, 1.0F, 0.0F, new Vector3f()).length();
 			this.perBlock = size > 1.0E-4F ? 0.9375F / size : 1.0F;
 		}
@@ -128,15 +133,22 @@ public final class SuitRenderer {
 		private int bit;
 
 		/** How far this cube (camera space) has changed: 0 not yet, 1 done (by its own piece, when pieces are called one by one). */
+		float maskProgress(float y) {
+			float height = Math.clamp(-y / 8, 0, 1);
+			boolean on = (pose.pieces() & 1) != 0;
+			float flow = smooth((pose.since()[0] - (on ? height : 1 - height) * 0.35F) / FLIP_TIME);
+			return on ? flow : 1 - flow;
+		}
+
 		float progress(final float wx, final float wy, final float wz) {
 			final SuitLook.Pose pose = this.pose.piece(this.bit);
 			float done;
 			if (this.uniform) {
 				done = smooth(pose.seconds() / ARM_TIME);
 			} else {
-				final float dx = wx - this.chestX;
-				final float dy = wy - this.chestY;
-				final float dz = wz - this.chestZ;
+				final float dx = wx - this.fromX;
+				final float dy = wy - this.fromY;
+				final float dz = wz - this.fromZ;
 				final float arrive = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * this.perBlock / RIPPLE_SPEED;
 				done = smooth((pose.seconds() - arrive) / FLIP_TIME);
 			}
@@ -214,13 +226,18 @@ public final class SuitRenderer {
 			armor.glint = glint != null ? glint : 0;
 			final Float flash = data.getData(CloudRegistry.SUIT_FLASH);
 			armor.flash = flash != null ? flash : 0.0F;
+			final Float heat = data.getData(CloudRegistry.SUIT_HEAT);
+			armor.heat = heat != null ? heat : 0.0F;
 			armor.colors = colors(data);
 			return armor;
 		}
 		final Frame skin = new Frame(pose, Set.of(player.hat, player.jacket, player.leftSleeve, player.rightSleeve, player.leftPants, player.rightPants),
 			player.head, Set.of(player.rightArm, player.leftArm), false, false, texture);
+		skin.model = player;
 		skin.hat = player.hat;
 		skin.pants = Set.of(player.leftPants, player.rightPants);
+		final Float heat = data.getData(CloudRegistry.SUIT_HEAT);
+		skin.heat = heat != null ? heat : 0.0F;
 		skin.colors = colors(data);
 		return skin;
 	}
@@ -237,6 +254,7 @@ public final class SuitRenderer {
 		}
 		final Frame frame = new Frame(pose, Set.of(model.leftSleeve, model.rightSleeve), null, Set.of(), true, false, skin);
 		final net.minecraft.client.player.LocalPlayer self = net.minecraft.client.Minecraft.getInstance().player;
+		frame.model = model;
 		frame.colors = self != null ? com.jaymospowers.power.nanite.form.SuitColors.of(self) : 0;
 		return frame;
 	}
@@ -277,7 +295,7 @@ public final class SuitRenderer {
 			return 1.0F;
 		}
 		// swells a little as the change reaches it, then flips over to a plate
-		final float p = frame.progress(wx, wy, wz);
+		final float p = role == MASK ? frame.maskProgress(y) : frame.progress(wx, wy, wz);
 		return p >= 0.5F ? 0.0F : 1.0F + 0.35F * Mth.sin(p * Mth.PI);
 	}
 
@@ -301,6 +319,52 @@ public final class SuitRenderer {
 		platePart(part, poseStack, buffer, light, overlay, frame, detail, tiled);
 	}
 
+	private static final ModelPart.Cube TILE = new ModelPart.Cube(0, 0, -0.5F, -0.5F, -0.5F, 1, 1, 1,
+		0, 0, 0, false, 8, 8, java.util.EnumSet.allOf(net.minecraft.core.Direction.class));
+
+	private static void tile(PoseStack stack, VertexConsumer out, int light, int overlay, int color,
+		float x, float y, float z, float width, float height, float depth) {
+		stack.pushPose();
+		stack.translate(x / 16, y / 16, z / 16);
+		stack.scale(width, height, depth);
+		TILE.compile(stack.last(), out, light, overlay, color);
+		stack.popPose();
+	}
+
+	private static void fittings(ModelPart part, PoseStack stack, VertexConsumer out, int light, int overlay, Frame frame) {
+		if (frame.armor || frame.model == null || !frame.pose.on()) return;
+		int rim = plate(frame.colors, GAUNTLET_EDGE, 1);
+		if (part == frame.model.body && (frame.pose.pieces() & 1) == 0) {
+			float h = Math.min(1, frame.pose.since()[0] * 4);
+			if (h > 0) {
+				tile(stack, out, light, overlay, rim, 0, 0, -2.5F, 7, h, 1);
+				tile(stack, out, light, overlay, rim, 0, 0, 2.5F, 7, h, 1);
+				for (int x = -3; x <= 3; x += 6) tile(stack, out, light, overlay, rim, x, 0, 0, 1, h, 4);
+			}
+		}
+		if (frame.pose.offer() != 0 && part == (frame.pose.right() ? frame.model.leftArm : frame.model.rightArm)) {
+			float x = frame.pose.right() ? 1 : -1;
+			float width = frame.pose.offer() == 2 ? 5 : 3;
+			tile(stack, out, light, overlay, rim, x, 11, -2, width, 3, 1);
+			tile(stack, out, light, overlay, visorColor(frame.colors), x, 11, -2.6F, width - 1, 1, 0.5F);
+		}
+		float progress = frame.pose.shield();
+		if (progress <= 0 || part != (frame.pose.right() ? frame.model.rightArm : frame.model.leftArm)) return;
+		int side = frame.pose.right() ? -1 : 1;
+		int base = plate(frame.colors, GAUNTLET_BASE, 0.7F);
+		// Two streams race up and down the forearm, then join into a solid faceted face.
+		int rows = com.jaymospowers.client.LowEndMode.on() ? 2 : 4;
+		for (int row = 0; row < rows; row++) {
+			float t = (row + 0.5F) / rows;
+			float fill = Math.clamp(progress * 2 - t, 0, 1);
+			if (fill <= 0) continue;
+			for (int sign = -1; sign <= 1; sign += 2) {
+				tile(stack, out, light, overlay, row == rows - 1 ? rim : base,
+					side * (1 + 3 * fill), 6 + sign * t * 7 * fill, 0, 1.5F * fill, 7F / rows * fill, (11 - 4 * t * t) * fill);
+			}
+		}
+	}
+
 	private static void platePart(
 		final ModelPart part, final PoseStack poseStack, final VertexConsumer buffer, final int light, final int overlay,
 		final Frame frame, final VoxelLevels.Detail detail, final boolean tiled
@@ -313,6 +377,7 @@ public final class SuitRenderer {
 		final Map<String, ModelPart> children = access.nanotech$getChildren();
 		poseStack.pushPose();
 		part.translateAndRotate(poseStack);
+		fittings(part, poseStack, buffer, light, overlay, frame);
 		final int role = frame.role(part);
 		if (!part.skipDraw && (role == MASK || role == GAUNTLET || role == WHOLE)) {
 			for (ModelPart.Cube cube : cubes) {
@@ -362,7 +427,7 @@ public final class SuitRenderer {
 			final float wx = xx * cx + yx * cy + zx * cz + tx;
 			final float wy = xy * cx + yy * cy + zy * cz + ty;
 			final float wz = xz * cx + yz * cy + zz * cz + tz;
-			final float p = frame.progress(wx, wy, wz);
+			final float p = role == MASK ? frame.maskProgress(cy) : frame.progress(wx, wy, wz);
 			if (p < 0.5F) {
 				continue;
 			}
@@ -507,7 +572,7 @@ public final class SuitRenderer {
 			final float wx = xx * cx + yx * cy + zx * cz + tx;
 			final float wy = xy * cx + yy * cy + zy * cz + ty;
 			final float wz = xz * cx + yz * cy + zz * cz + tz;
-			final float p = frame.progress(wx, wy, wz);
+			final float p = role == MASK ? frame.maskProgress(cy) : frame.progress(wx, wy, wz);
 			if (p <= 0.0F) {
 				continue;
 			}
@@ -560,6 +625,17 @@ public final class SuitRenderer {
 					}
 				}
 			}
+			int glowRgb = lightRgb;
+			if (frame.heat > 0.0F && p > 0.5F) {
+				// Atmospheric reentry: the suit's plates glow hot orange-amber as they absorb the burn.
+				final float heatGlow = (role == ARMOR ? 0.68F : 0.52F) * frame.heat * p;
+				if (heatGlow > strength) {
+					strength = heatGlow;
+					hot = Math.max(hot, 0.32F * frame.heat);
+					violet = 0.0F;
+					glowRgb = 0xFF6A1E;
+				}
+			}
 			if (strength < 0.02F) {
 				continue;
 			}
@@ -570,7 +646,7 @@ public final class SuitRenderer {
 			axes[0] = xx * hx; axes[1] = xy * hx; axes[2] = xz * hx;
 			axes[3] = yx * hy; axes[4] = yy * hy; axes[5] = yz * hy;
 			axes[6] = zx * hz; axes[7] = zy * hz; axes[8] = zz * hz;
-			Glow.box(buffer, wx, wy, wz, axes, Glow.color(strength, hot, violet, lightRgb));
+			Glow.box(buffer, wx, wy, wz, axes, Glow.color(strength, hot, violet, glowRgb));
 		}
 	}
 

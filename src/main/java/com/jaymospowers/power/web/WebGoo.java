@@ -94,11 +94,13 @@ public final class WebGoo {
 	}
 
 	static void cool(ServerPlayer player, int move, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		COOLDOWNS.computeIfAbsent(player.getUUID(), id -> new long[3])[move] = player.level().getGameTime() + ticks;
 	}
 
 	/** Takes {@code cost} satiety; false (and it says it is too weak) when there is not enough. */
 	static boolean pay(ServerPlayer player, int cost) {
+		cost = com.jaymospowers.combat.strings.AbilityLinks.cost(player, cost); // a linked ability costs less
 		if (player.isCreative()) {
 			return true;
 		}

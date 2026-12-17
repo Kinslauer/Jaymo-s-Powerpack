@@ -1,0 +1,13 @@
+{
+  "block": "jaymoskingdoms:cave_moss_vein",
+  "can_be_placed_on": [
+    "jaymoskingdoms:grimstone",
+    "jaymoskingdoms:voidstone"
+  ],
+  "can_place_on_ceiling": true,
+  "can_place_on_floor": false,
+  "can_place_on_wall": true,
+  "chance_of_spreading": 0.5,
+  "search_range": 20,
+  "type": "minecraft:multiface_growth"
+}

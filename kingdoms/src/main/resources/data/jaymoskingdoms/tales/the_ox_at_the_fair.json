@@ -1,0 +1,250 @@
+{
+  "title": "The Ox at the Fair",
+  "start": {
+    "by": "letter",
+    "weight": 3,
+    "needs": [
+      "done:the_barley_cut",
+      "alive:corin",
+      "!done:the_barley_cut:missed",
+      "!done:the_barley_cut:turned_back",
+      "since:the_barley_cut>=6"
+    ],
+    "letter": {
+      "from": "{char:corin}",
+      "seal": "Folded once and tied with a stalk of barley",
+      "hand": "Addressed in a farmer's heavy hand, the letters pressed through the paper",
+      "days": [2, 4],
+      "lines": [
+        "The old ox is going to the fair. He's past the plough and I'll not have him die in the furrow, which is what he means to do.",
+        "I have never sold a beast without being robbed for it. Mother did the selling. The dealers know my face and they lick their lips.",
+        "I'm not asking. I'm saying I'll be at the fair field the day after next, and that a second face at a bargain is worth a shilling on the price."
+      ]
+    }
+  },
+  "cast": {
+    "brother": {
+      "character": "corin",
+      "body": "villager",
+      "job": "farmer",
+      "female": false,
+      "at": {"?mark:ox_walked": "fair", "?": "lane"}
+    },
+    "dealer": {
+      "name": ["Jonas Skeat", "Moll Tarrant", "Abel Fenwick"],
+      "body": "villager",
+      "job": "butcher",
+      "at": "fair"
+    },
+    "carter": {
+      "name": ["Ellis Dunn", "Kit Morrow", "Sam Ashby"],
+      "body": "villager",
+      "job": "farmer",
+      "female": false,
+      "at": "fair"
+    }
+  },
+  "places": {
+    "fair": {
+      "at": "other_town",
+      "name": "the fair field"
+    },
+    "lane": {
+      "at": "near",
+      "from": "fair",
+      "dist": [60, 100],
+      "name": "the drove lane"
+    }
+  },
+  "first": "to_lane",
+  "steps": {
+    "to_lane": {
+      "do": "go",
+      "to": "lane",
+      "goal": "Meet {char:corin} on {place:lane}",
+      "clock": {"fair": 3},
+      "within": "fair",
+      "until": "before the fair packs up",
+      "late": "end:missed",
+      "then": "lane"
+    },
+    "lane": {
+      "do": "talk",
+      "who": "brother",
+      "within": "fair",
+      "until": "before the fair packs up",
+      "late": "end:missed",
+      "say": [
+        "You came. The ox didn't think you would. He's not been right about anything since the first winter, so I take that as a good sign.",
+        "Here's how it'll go. They'll say he's lame. He's not lame, he's slow. They'll say he's old. He is old. They'll say twelve shillings and I'll say twenty and we'll both know I'll take fifteen.",
+        "Walk on the other side of him. He leans."
+      ],
+      "replies": [
+        {
+          "say": "Let's go and sell an ox.",
+          "i_say": "Come on, then. Let's get your ox sold.",
+          "then": "walk",
+          "journal": "{char:corin} is selling the old ox at the fair, and has never sold a beast without being robbed. I said I would stand by him at the bargain."
+        },
+        {
+          "say": "I can't stay for the fair.",
+          "i_say": "I'm sorry, I can't stay for the fair.",
+          "then": "end:turned_back"
+        }
+      ]
+    },
+    "walk": {
+      "do": "escort",
+      "who": "brother",
+      "to": "fair",
+      "goal": "Walk {char:corin} and the ox down to {place:fair}",
+      "within": "fair",
+      "until": "before the fair packs up",
+      "late": "end:missed",
+      "mark": "ox_walked",
+      "then": "dealer"
+    },
+    "dealer": {
+      "do": "talk",
+      "who": "dealer",
+      "goal": "Speak with {dealer} about the ox",
+      "within": "fair",
+      "until": "before the fair packs up",
+      "late": "end:missed",
+      "say": [
+        "Is that the beast? Lord. He's lame on the near fore, look at him stand. And grey round the muzzle. I'd not give eight shillings and I'd be doing you a kindness at that.",
+        "Eight, and I'll take him off your hands before he drops."
+      ],
+      "replies": [
+        {
+          "say": "He's slow, not lame. Twenty.",
+          "i_say": "He's not lame, he's slow, and you know it. Twenty.",
+          "then": "haggle",
+          "journal": "The dealer {dealer} called the ox lame and offered eight shillings. I said twenty."
+        },
+        {
+          "say": "Pay fair, or the whole field hears what you said.",
+          "i_say": "Pay what he's worth, or I'll tell this whole field how you price a beast.",
+          "then": "shamed",
+          "against": ["honour"],
+          "mark": "ox_dealer_shamed",
+          "journal": "The dealer {dealer} offered eight shillings for the ox. I said I would cry their prices round the field if they did not pay fair."
+        },
+        {
+          "say": "I'll buy him myself. Fifteen.",
+          "i_say": "Never mind the dealer. I'll give you fifteen for him myself.",
+          "needs_coins": 15,
+          "then": "bought",
+          "mark": "ox_bought",
+          "journal": "I bought the old ox from {char:corin} myself, for fifteen shillings, before the dealer could rob him."
+        }
+      ]
+    },
+    "haggle": {
+      "do": "talk",
+      "who": "dealer",
+      "goal": "Settle with {dealer}",
+      "say": "Twenty! For that? Twelve. Thirteen, and that's me robbing my own children. Fifteen, and you'll leave me alone. Fifteen, and the halter with him.",
+      "journal": "We settled at fifteen shillings for the ox, and the halter thrown in.",
+      "then": "after"
+    },
+    "shamed": {
+      "do": "talk",
+      "who": "brother",
+      "goal": "Speak with {char:corin}",
+      "say": [
+        "Fifteen. He paid fifteen, the way you put it to him. And the whole field watching.",
+        "I'd sooner have been robbed fair than paid like that. Mother never once had to shame a man for his price. I'm not saying it again."
+      ],
+      "journal": "The dealer paid fifteen shillings for the ox, the way I put it to him. {char:corin} said he would sooner have been robbed fair.",
+      "then": "end:sold_sour"
+    },
+    "bought": {
+      "do": "talk",
+      "who": "brother",
+      "goal": "Speak with {char:corin}",
+      "say": [
+        "You've bought an ox. You don't need an ox. You don't own a plough.",
+        "He'll stand in my pasture, then, eating my grass, and you'll own him. That's a daft bargain and I'll take it. Don't tell anybody I said thank you."
+      ],
+      "then": "after"
+    },
+    "after": {
+      "do": "talk",
+      "who": "brother",
+      "goal": "Speak with {char:corin}",
+      "say": [
+        "There. Sold, and not robbed. Mother would have had seventeen, but she's not here and you are.",
+        "The one who came home is keeping the farm this week. Did a fair job of it at harvest. Better than I'd say to their face."
+      ],
+      "then": {"?fits:corin": "ask_to_go", "?": "end:sold"}
+    },
+    "ask_to_go": {
+      "do": "talk",
+      "who": "brother",
+      "goal": "Hear {char:corin} out",
+      "say": [
+        "I'll say a thing and you'll not answer straight off. The farm has two hinges on the gate and two pairs of hands. It doesn't need me every day of the year now. It did, eleven years.",
+        "I've never seen past the hill. I never had a day to. You've a road and you keep your word on it, I've watched. If you've room for a man who says he isn't asking when he is, I'd walk it a season."
+      ],
+      "replies": [
+        {
+          "say": "Come with me.",
+          "i_say": "Come with me, then. I'd be glad of you.",
+          "then": "end:goes_with_you",
+          "journal": "{char:corin} has left the farm to the one who came home, for a season, and asked to walk my road. I said yes."
+        },
+        {
+          "say": "The farm still needs you.",
+          "i_say": "Stay with the farm. It still needs you.",
+          "then": "end:sold"
+        }
+      ]
+    }
+  },
+  "endings": {
+    "goes_with_you": {
+      "karma": {"light": 3},
+      "text": "I stood by {char:corin} at the fair while he sold the old ox, and he was not robbed. Then he asked to see past the hill. He walks with me now.",
+      "joins": {"?fits:corin": "brother", "?": ""},
+      "reward": {"coins": 4, "reputation": 3},
+      "marks": ["ox_sold", "ox_joined"],
+      "town": [
+        "{char:corin} from the old farm walked off with that stranger after the fair. Left the other one with the farm. Never thought I'd see it.",
+        "There's a sack of barley at the old farm with nobody's name on it. {char:corin}'s gone off past the hill."
+      ]
+    },
+    "sold": {
+      "karma": {"light": 2},
+      "text": "I stood by {char:corin} at the fair while he sold the old ox, and he was not robbed. He went home with fifteen shillings and the halter.",
+      "reward": {"coins": 4, "items": ["minecraft:bread*4"], "reputation": 3},
+      "marks": ["ox_sold"],
+      "town": [
+        "{char:corin} sold the old ox at fair price. First beast that house has sold since the mother died without being skinned for it."
+      ]
+    },
+    "sold_sour": {
+      "text": "The dealer paid {char:corin} fair for the ox because I shamed them into it in front of the field. {char:corin} would sooner have been robbed.",
+      "reward": {"coins": 2},
+      "marks": ["ox_sold_sour"],
+      "town": [
+        "Somebody cried a dealer's prices round the fair field over an old ox. {char:corin} from the old farm went home with his mouth shut tight."
+      ]
+    },
+    "turned_back": {
+      "text": "I went to meet {char:corin} on the drove lane only to say I could not stay for the fair.",
+      "marks": ["ox_turned_back"],
+      "town": [
+        "{char:corin} sold his ox on his own in the end. Eight shillings. The dealer's still laughing."
+      ]
+    },
+    "missed": {
+      "text": "{char:corin} took the old ox to the fair. I was not there.",
+      "failed": true,
+      "marks": ["ox_missed"],
+      "town": [
+        "{char:corin} sold the old ox for eight shillings and a lame story. Stood at the fair field half the morning looking up the lane."
+      ]
+    }
+  }
+}

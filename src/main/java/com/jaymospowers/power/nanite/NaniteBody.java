@@ -35,15 +35,19 @@ public class NaniteBody implements ModInitializer {
 		com.jaymospowers.power.nanite.block.NanoBlocks.init();
 		com.jaymospowers.power.nanite.gadget.ThrownNaniteFoam.init();
 		com.jaymospowers.power.nanite.gadget.Gadgets.init();
+		com.jaymospowers.power.nanite.chamber.Chambers.init();
 		NanoSounds.init();
 		NanoPayloads.register();
 		NanoServer.init();
+		com.jaymospowers.power.nanite.server.BackLegsServer.init();
+		com.jaymospowers.power.nanite.server.NanitePairing.init();
 		com.jaymospowers.power.nanite.form.Minerals.init();
 		com.jaymospowers.power.nanite.form.HeldRules.init();
 		com.jaymospowers.power.nanite.form.FlowRules.init();
 		com.jaymospowers.power.nanite.seed.SeedServer.init();
 		com.jaymospowers.power.nanite.tock.TockMind.init();
 		com.jaymospowers.power.nanite.tock.TockWorks.init();
+		TockGift.init();
 		LOG.info("Nanites loaded");
 	}
 

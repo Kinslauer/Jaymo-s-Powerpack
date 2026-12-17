@@ -102,7 +102,14 @@ public final class Conversations {
 	/** A talk broken off is remembered this long (ticks), so the screen it shuts isn't taken for walking off ({@link #brokeOff}). */
 	static final int BROKE_TICKS = 20 * 5;
 	/** How many lines each way of ending has, per tone. */
-	static final int BORED_LINES = 2, GOODBYE_LINES = 2;
+	static final int BORED_LINES = 2, GOODBYE_LINES = 6;
+	/**
+	 * Andy (2026-12-15, his note on pick b2): "NPCs should end conversations their own way and more often too". From this many
+	 * picks on, each time the talk comes back to the wheel there's this chance (times the picks past the first) that they
+	 * excuse themselves for a reason of their own ({@link #excuse}); lines per reason and tone.
+	 */
+	static final int EXCUSE_FROM = 2, EXCUSE_LINES = 3;
+	static final float EXCUSE_CHANCE = 0.1F;
 	/** One "not now" line to a player every this many ticks while they've had enough of them. */
 	static final int WORN_GAP = 40;
 
@@ -123,6 +130,9 @@ public final class Conversations {
 		final int patience;
 		int picks;
 		long lastPick;
+		// A change in trust has to last into another exchange before it changes how they speak.
+		@Nullable Boolean cold;
+		int changedAt = -1;
 		/** Set once the talk is to end after the reply on screen; null while it goes on. */
 		@Nullable End ending;
 		/** Set aside for another screen (Family Tree, one of our talk screens); gone back to the wheel, menu not yet open. */
@@ -365,6 +375,24 @@ public final class Conversations {
 		return of(player, villager) != null;
 	}
 
+	/** Keep a single tone through a reply, including its follow-up lines. Reading never advances a change. */
+	static boolean coldReply(ServerPlayer player, LivingEntity who, boolean cold) {
+		Talk talk = of(player, who);
+		if (talk == null) {
+			return cold;
+		}
+		if (talk.cold == null || talk.cold == cold) {
+			talk.cold = cold;
+			talk.changedAt = -1;
+		} else if (talk.changedAt < 0) {
+			talk.changedAt = talk.picks;
+		} else if (talk.picks > talk.changedAt) {
+			talk.cold = cold;
+			talk.changedAt = -1;
+		}
+		return talk.cold;
+	}
+
 	/** What {@code player} asked of {@code villager} ends the talk by its nature (an audience, a duel, a spar). */
 	public static void ends(ServerPlayer player, Entity villager) {
 		Talk talk = of(player, villager);
@@ -441,6 +469,16 @@ public final class Conversations {
 			end(player, true);
 			return;
 		}
+		if (talk.picks >= EXCUSE_FROM && !TalkThreads.busy(mob) && mob.getRandom().nextFloat() < EXCUSE_CHANCE * (talk.picks - 1)) {
+			String why = excuse(mob);
+			if (why != null) {
+				// (Andy's note on b2) they end it their own way: what they have to get to, in their own words
+				talk.ending = End.PARTED;
+				say(player, mob, "excuse." + why, EXCUSE_LINES);
+				DialogueCue.last(player, mob);
+				return;
+			}
+		}
 		talk.lastPick = now;
 		if (McaCompat.interactingWith(mob, player)) {
 			// (already back on it: Family Tree shut, the bow to a ruler done)
@@ -456,6 +494,37 @@ public final class Conversations {
 		} finally {
 			reopening = false;
 		}
+	}
+
+	/**
+	 * Why {@code mob} would end the talk themselves now, from what's really so: work waiting in work hours, the hour late,
+	 * hungry or thirsty, caught in the rain; else by their temper (the gloomy want to be alone, the rest have somewhere to be).
+	 * Null for a child, who just runs off bored instead.
+	 */
+	static @Nullable String excuse(Mob mob) {
+		if (!(mob instanceof Villager v) || v.isBaby() || !(mob.level() instanceof ServerLevel level)) {
+			return null;
+		}
+		long time = level.getOverworldClockTime() % 24000L;
+		boolean working = !v.getVillagerData().profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.NONE)
+			&& !v.getVillagerData().profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT);
+		Needs.Need need = Needs.pressing(v);
+		if (need == Needs.Need.HUNGER) {
+			return "hungry";
+		}
+		if (need == Needs.Need.THIRST) {
+			return "thirsty";
+		}
+		if (level.isRaining() && level.isRainingAt(mob.blockPosition().above(2))) {
+			return "weather";
+		}
+		if (time >= 12500L && time < 23000L) {
+			return "late";
+		}
+		if (working && time >= 2000L && time < 9000L) {
+			return "work";
+		}
+		return Temperaments.of(mob) == Temperaments.Temperament.GLOOMY ? "alone" : "errand";
 	}
 
 	/** The client set the talk with {@code villagerId} aside for another screen (Family Tree, one of our talk screens). */

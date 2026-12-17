@@ -28,6 +28,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class McaPlayerHeads {
 	private static final CameraRenderState NO_CAMERA = new CameraRenderState();
+	/** A person's head taken into the pack (Powers' {@code SeveredPart#asItem}): their id → how they looked, from the head's profile. */
+	private static final java.util.Map<UUID, String> LOOKS = new java.util.HashMap<>();
+	/** Those people, made to be drawn (never in the world), for the level they were made in. */
+	private static final java.util.Map<UUID, Entity> BODIES = new java.util.LinkedHashMap<>(16, 0.75F, true) {
+		@Override
+		protected boolean removeEldestEntry(java.util.Map.Entry<UUID, Entity> eldest) {
+			return size() > 64;
+		}
+	};
+	private static net.minecraft.world.level.@Nullable Level bodiesIn;
 
 	private McaPlayerHeads() {
 	}
@@ -37,8 +47,61 @@ public final class McaPlayerHeads {
 		if (profile == null) {
 			return null;
 		}
-		UUID id = profile.partialProfile().id();
-		return id == null || id.equals(net.minecraft.util.Util.NIL_UUID) ? null : id;
+		return id(profile.partialProfile());
+	}
+
+	/** The id {@code profile} is for, or null; a severed person's head's look is kept by it, to draw it by. */
+	public static @Nullable UUID id(com.mojang.authlib.GameProfile profile) {
+		UUID id = profile.id();
+		if (id == null || id.equals(net.minecraft.util.Util.NIL_UUID)) {
+			return null;
+		}
+		for (com.mojang.authlib.properties.Property look : profile.properties().get(com.jaymospowers.core.SeveredPart.LOOK_PROPERTY)) {
+			if (!look.value().equals(LOOKS.get(id))) {
+				LOOKS.put(id, look.value());
+				BODIES.remove(id);
+			}
+		}
+		return id;
+	}
+
+	/** The person a severed head of {@code id} was, made from how they looked; null if it isn't one, or there's no level. */
+	private static @Nullable Entity severed(UUID id) {
+		String look = LOOKS.get(id);
+		net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+		if (look == null || level == null) {
+			return null;
+		}
+		if (bodiesIn != level) {
+			BODIES.clear();
+			bodiesIn = level;
+		}
+		Entity body = BODIES.get(id);
+		if (body != null) {
+			return body;
+		}
+		net.minecraft.nbt.CompoundTag tag;
+		try {
+			tag = net.minecraft.nbt.TagParser.parseCompoundFully(look);
+		} catch (Exception e) {
+			return null;
+		}
+		net.minecraft.resources.Identifier type = net.minecraft.resources.Identifier.tryParse(tag.getStringOr("id", ""));
+		var entityType = type == null ? java.util.Optional.<net.minecraft.world.entity.EntityType<?>>empty()
+			: net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(type);
+		body = entityType.isEmpty() ? null : entityType.get().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+		if (body == null) {
+			return null;
+		}
+		try {
+			body.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+		} catch (RuntimeException e) {
+			// drawn as a fresh one of its kind
+		}
+		// never in the world, so no id of its own (negative: can't clash)
+		body.setId(-3000 - BODIES.size());
+		BODIES.put(id, body);
+		return body;
 	}
 
 	/**
@@ -50,6 +113,10 @@ public final class McaPlayerHeads {
 			return false;
 		}
 		Entity look = com.jaymoskitchen.client.corpse.McaLooks.of(Optional.of(id));
+		if (!(look instanceof LivingEntity)) {
+			// (Andy, 2026-12-16) a person's head taken into the pack: drawn as they looked
+			look = severed(id);
+		}
 		if (!(look instanceof LivingEntity villager)) {
 			return false;
 		}

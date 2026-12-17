@@ -65,6 +65,13 @@ public final class CarryPose {
 	 * {@link #FISH_REST} of that between bursts), and its body kicks ({@link #FISH_KICK}).
 	 */
 	static final RenderStateDataKey<Boolean> FISH_KEY = RenderStateDataKey.create(() -> "jaymospowers:carry_fish");
+	/**
+	 * (Andy 2026-12-16) On a child carried off over a shoulder ({@code Carry#snatch}): it fights it, legs kicking and fists
+	 * beating at the carrier's back, head up, as a raider's captive strains, instead of hanging limp.
+	 */
+	static final RenderStateDataKey<Boolean> KICKING_KEY = RenderStateDataKey.create(() -> "jaymospowers:carry_kicking");
+	/** A snatched child's kicks and blows: how fast (radians a tick) and how far (radians). */
+	static final float KICK_SPEED = 0.85F, KICK = 0.55F, BEAT_SPEED = 0.7F, BEAT = 0.6F;
 	static final float FISH_HAND_RIGHT = 0.36F, FISH_HAND_UP = 1.02F, FISH_HAND_AHEAD = 0.5F, FISH_GRIP = 0.06F;
 	static final float FISH_FLOP = 28.0F, FISH_TWIST = 14.0F, FISH_KICK = 18.0F, FISH_REST = 0.2F;
 
@@ -159,6 +166,8 @@ public final class CarryPose {
 		float[] drag = hold.hold() == Carry.DRAG ? CarryClient.dragOf(entity, partialTicks) : null;
 		state.setData(HELD_KEY, new Held(hold.hold(), !Carry.person(entity), carrier.getId(), partialTicks, sway[0], sway[1], sway[2],
 			entity.tickCount + partialTicks, entity.getBbWidth(), entity.getBbHeight(), drag));
+		state.setData(KICKING_KEY, hold.hold() == Carry.FIREMAN && carrier instanceof net.minecraft.world.entity.player.Player
+			&& entity instanceof LivingEntity child && child.isBaby() && Carry.isVillager(child) ? Boolean.TRUE : null);
 		// turned to the carrier's facing (or (0.19.55) dragged, lying the way it's dragged), limp: no walking, crouching,
 		// swimming or anything else's pose
 		state.bodyRot = drag != null ? drag[0] : Mth.rotLerp(partialTicks, carrier.yBodyRotO, carrier.yBodyRot);
@@ -420,6 +429,9 @@ public final class CarryPose {
 				flop(model.root(), held.time() * 0.45F, OVERHEAD_FLOAT + Math.min(0.3F, Math.abs(held.back()) + Math.abs(held.left())) * 0.5F);
 			} else if (model instanceof HumanoidModel<?> h && !held.animal()) {
 				carriedLimbs(h, held);
+				if (Boolean.TRUE.equals(living.getData(KICKING_KEY))) {
+					kicking(h, held);
+				}
 			} else {
 				flop(model.root(), held.time(), 0.25F + Math.min(0.6F, Math.abs(held.back()) + Math.abs(held.left()) + held.trail()));
 			}
@@ -432,6 +444,27 @@ public final class CarryPose {
 		if (thrown != null) {
 			ThrownFlight.applyModel(model, thrown);
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-16) A snatched child over the shoulder fights it: the legs kick out by turns in front of the carrier, the
+	 * fists beat at their back, the head comes up and twists about. Laid over the limp hang ({@link #carriedLimbs}).
+	 */
+	private static void kicking(HumanoidModel<?> h, Held held) {
+		float t = held.time();
+		float tip = FIRE_TIP * Mth.DEG_TO_RAD;
+		// now and then a breath between bouts
+		float bout = 0.55F + 0.45F * Math.max(0.0F, Mth.sin(t * 0.09F));
+		float kick = Mth.sin(t * KICK_SPEED) * KICK * bout;
+		set(h.rightLeg, -tip + kick, 0.0F, 0.1F + Math.abs(kick) * 0.2F);
+		set(h.leftLeg, -tip - kick, 0.0F, -0.1F - Math.abs(kick) * 0.2F);
+		float beat = Mth.sin(t * BEAT_SPEED + 1.3F) * BEAT * bout;
+		set(h.rightArm, -tip - 0.5F + beat, 0.0F, 0.35F);
+		set(h.leftArm, -tip - 0.5F - beat, 0.0F, -0.35F);
+		set(h.head, -0.1F, Mth.sin(t * 0.21F) * 0.5F * bout, 0.0F);
+		h.hat.xRot = h.head.xRot;
+		h.hat.yRot = h.head.yRot;
+		h.hat.zRot = h.head.zRot;
 	}
 
 	/** The carried body's arms and legs: hanging loose, drifting with the sway, trailing in the wind in flight. */

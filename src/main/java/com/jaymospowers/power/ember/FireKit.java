@@ -214,6 +214,7 @@ public final class FireKit {
 	}
 
 	private static void cooldown(ServerPlayer player, int slot, int ticks) {
+		com.jaymospowers.combat.strings.AbilityLinks.went(player);
 		COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new long[4])[slot] = player.level().getGameTime() + ticks;
 		player.causeFoodExhaustion(EXHAUSTION);
 		EmberHeat.cast(player);

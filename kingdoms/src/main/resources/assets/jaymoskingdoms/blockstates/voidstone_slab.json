@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "jaymoskingdoms:block/starlight/voidstone_slab"
+    },
+    "type=double": {
+      "model": "jaymoskingdoms:block/starlight/voidstone"
+    },
+    "type=top": {
+      "model": "jaymoskingdoms:block/starlight/voidstone_slab_top"
+    }
+  }
+}

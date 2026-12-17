@@ -131,7 +131,7 @@ public final class SmokeSickness {
 
 	/** How thick the smoke {@code who} breathes is, 0..1. */
 	static float dose(ServerLevel level, LivingEntity who, List<FireSmog.Source> smoke, double ca, double sa) {
-		if (who.isUnderWater()) {
+		if (who.isUnderWater() || com.jaymoskingdoms.PowersCompat.naniteSealed(who)) {
 			return 0.0F;
 		}
 		double ex = who.getX(), ey = who.getEyeY(), ez = who.getZ();

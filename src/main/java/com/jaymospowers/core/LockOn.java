@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #target}, {@link #aim}). It lets go on its own past {@link #RANGE}, or after {@link #BLIND_TICKS} out of sight.
  * The packet also says which region of the target the scroll wheel picked ({@link LockOnRegions}): his hits on it land
  * there, and {@link #aim} goes there.
- * <p>Out of Combo Clash's combat mode the lock is the social one (Andy, 2026-12-01: "outside of combat mode, the lock on is a
+ * <p>Out of combat mode the lock is the social one (Andy, 2026-12-01: "outside of combat mode, the lock on is a
  * single small dot, only to signify what you are looking at"): it is kept, and Kingdoms reads it ({@link #focus}) for whom
  * you greet, compliment or antagonize, but {@link #target} says no one and {@link #LOCKED} is off, so nothing of a fight
  * follows it. Turn combat mode on and the same lock is the fight's.

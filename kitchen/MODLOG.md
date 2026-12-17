@@ -4675,3 +4675,105 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 ## 0.9.22 (2026-12-15): Grabbed mobs stay drawn in your hands (#3462)
 
 A grabbed mob no longer disappears from view while you hold it. A limp mob is drawn where its ragdoll hangs, but the game hid it whenever its own hitbox left the screen, even with the body right in front of you (seen in first person, Vanilla+ clip 2026-12-12 01-31-20). It's now hidden only when both its hitbox and its body are off screen.
+
+## 0.9.23 (2026-12-15): the long and hanging guards point at the foe (#3469)
+
+- **Long guard**: raised, every weapon that holds it (all but fists and claws) now stands with the arms out straight before the face and the point at the foe's face. Pole weapons keep the back hand at the hip and run the point out at the face; a shield stays up with the point past it. (Andy, 2026-12-15: "THE HANGING AND LONG GUARD ARE NOT ANIMATED CORRECTLY the point should be extended toward the opponent".)
+- **Hanging guard**: swords, rapiers, greatswords, a sword pair and sword and shield now raise the hand by the right temple with the point hanging down and forward at the foe's face.
+- The stance clips only had high, middle and low guards, so both forms stood in the middle or high guard's clip. New `_guard_long` and `_guard_hanging` clips (Powers' tools/gen_weapon_stances.py), picked in `pw.client.combat.FieryCombatClient` when the form is held and the stance has one.
+- Built; not played.
+
+## 0.9.24 (2026-12-15): the long and hanging guards wait a second on their line (#3472)
+
+- **Guard forms**: with F held, a notch of the wheel down from the low line only takes you into the long guard once you've held the low line for a second, and a notch up from the high line only into the hanging guard once you've held the high line for a second. Notches sooner are dropped, so a fast scroll stops on the low or high line, as a fast scroll down stops on the knee before prone. (Andy, 2026-12-15: "there should be a buffer like the prone drop, so players arent always entering long and hanging guard".)
+- How: `GuardLineScroll.FORM_AFTER_TICKS` (20 ticks) from the moment the wheel put you on that line; a line you were already on (from before, or set another way) counts as held long enough.
+- Built; not played.
+
+## 0.9.25 (2026-12-15): the interact key's gold outline flashes once, and never round someone you're fighting (#3475)
+
+- **The flash**: the gold outline round what the interact key will work on fades in and out once for each thing. The same thing can only flash again after it's been out of the key's pick for 10 seconds (`InteractKey.AWAY_TICKS`). Your crosshair sliding off and back on it, or its prompt changing (talk to busy), doesn't set it off again. (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".) The cause: when the crosshair left someone, the key had no pick for a tick until its next look, and getting them back started a new fade. It now looks again at once, and keeps each thing's flash (`Flash`, by entity id or block position) instead of one start tick for whatever is shown.
+- **Fights**: no outline round someone you're fighting (`InteractKey.fighting`): anyone you hit, or who hit you, in the last 10 seconds (the attack callback, and `InteractBlowsMixin` on the client's damage event, so combat mode's strings and kicks count), plus what other mods report under `FIGHTING`: Powers' fight lock-on and everything living while its combat mode is on, Kingdoms' "busy (fighting you)", and Kitchen's own combat mode and lock-on in Vanilla+ (`KitchenCombatClient`). Their X prompt still shows.
+- Built; not played.
+
+## 0.9.26 (2026-12-15): interact key leaves fights alone (#3477)
+
+- **Someone you're fighting** (Andy's pick, 2026-12-15): while the fight is on (your fight's lock-on, a blow between you in the last 10 s, or Kingdoms says they're busy fighting you), they're never the interact key's: no gold outline and no X prompt. With the crosshair on them the key offers nothing, not even what's behind them.
+- **Combat mode** (Andy's pick): while it's on, nothing living gets the gold outline; doors, chests, items on the ground and the like still flash. Kitchen's own combat mode (Vanilla+) counts as well as Powers'.
+- **Flashes once per thing** for 30 s now (was 10 s): a thing flashes again only after 30 s out of the key's pick.
+- Built; not played.
+
+## 0.9.27 (2026-12-15): held long and hanging guard (Vanilla+) (#3489)
+
+- **Held form**: let the guard (F) down in the long or hanging guard and the body keeps the pose. It parries the first melee blow or arrow from the front that would land (the attacker staggers as from any parry), then you drop to the normal stance. A red blow, a yellow one or a gunshot still gets through.
+- It ends on sprinting, a dodge or roll, raising the guard again, stepping off the form, putting the weapon away, leaving combat mode or throwing a blow. Walking keeps it. The long guard's point stop works while it's held.
+- **Attacking from it**: the string's first blow starts from the held pose instead of the stance's windup; after the string you settle into the normal stance.
+- **Veteran mobs** won't swing into a held form facing them, or into the moment after a parry when every blow is turned: they circle for an opening, or answer the held form with a red blow.
+- Classes: GuardForms (HELD attachment, lowered, release, facing), Guard (heldParried, countering), AttackTells, IncomingBlows, client FieryCombatClient, StanceMotion, ParryPose.
+- Built; not played.
+
+## 0.9.28 (2026-12-16): Put things back on a body from its loot screen (#3506)
+
+- Andy: "you should be able to put items back into corpse inventories". The loot screen takes things now: any pocket takes anything (a player's body: its whole inventory grid), armour goes back on in its own slot and the body is drawn wearing it, anything goes in a mob's hands or a player's body's off hand, and a Kingdoms harness piece goes back in its own place. Shift-click from your inventory puts armour or harness on when its slot is free, the rest in the first pocket (filling a stack of the same first). Only slots that have turned up in a search take things; the Frostborn's fitted pieces and what other mods left on a player's body stay take only. Putting things in plays a pocket or armour sound and never counts as robbing the dead.
+- `CorpseLoot.takes`/`canPlaceItem`, pockets grow to the slot used; `CorpseLootMenu.putOn`, `Taken.mayPlace`; `CorpseEntity.lootGiven`; `CorpseHarness.setFits` (public, for Kingdoms).
+- Built; not played.
+
+## 0.9.29 (2026-12-16): Kingdoms' guards can look a body over for stolen goods (#3510)
+
+- `CorpseEntity.takeWhere(Predicate)`: takes out of a body's pockets what the test likes, with a rummage and a soft pocket sound (nothing while someone has its loot screen open). Jaymo's Kingdoms calls it by reflection when a guard looks a body over for stolen goods.
+- Built; not played.
+
+## 0.9.30 (2026-12-16): Blow lines only for blows at you; the middle line is straight again (#3511)
+
+- Vanilla+ copy of the Powers change: a blow's line shape is sent only to the player it's at (`AttackTells.shape`), and a middle blow shows a straight line again, in the world and on the incoming-blow cue (across the lock mark, midway between the up and down chevrons), with no left and right chevrons.
+- Built; not played.
+
+## 0.9.31 (2026-12-16): armour and clothes change cold and heat - plate bites, mail and leather breathe, layers keep you warm (#3512)
+
+- **What each piece is made of** (climate/ArmourKinds): plate, plates in cloth, lined plate, mail, leather, padding, fur and wool, or cloth, from the `armour_kind/<kind>` item tags (vanilla, Fantasy Armor, Immersive Armors, Alex's Mobs and Alex's Caves sorted here; Powers and Kingdoms ship their own), another mod's say (`ArmourKinds.addKindOf`), or a guess for anything unsorted from its put-on sound and what mends it. `armour_kind/none` is never guessed at. The tooltip names the kind.
+- **In the cold** plate bites: 0.6 body heat per armour point of plate (a full iron suit is one wool shirt colder), mail and plates in cloth half, growing from nothing in cold air to full at snowy plains and half again more on frozen peaks and in blizzards, half again more soaked. Padding, fur or wool, a warm lining or a `stops_bite` piece on the same part of the body (head, body, legs, feet; hose covers the feet too) stops that part's bite; a lined piece never bites.
+- **In the heat** plate holds heat in any warm air (0.3 a point, lined plate too, plates in cloth half); the sun bake only counts plate (mail and plates in cloth half), and a `shades_armour` over-garment halves it. Fixes harness padding and leather baking in the sun as if they were steel. Leather and plain cloth breathe: their warmth isn't stuffy in the heat.
+- **Layers**: under-layer + mail or chest piece + over-garment on the body = half a wool shirt more warmth (ArmourKinds.addLayers tells where other mods' pieces sit).
+- **Mail breathes** (more mail than plate worn): a warm body cools back a quarter faster and sweats 85% of the water. **Leather sheds rain**: a leather chest piece or jack on top soaks you at half the pace in rain.
+- One tip card the first time steel chills you (BodyHeat.STEEL_TOLD, once per character).
+- Built; not played.
+
+## 0.9.32 (2026-12-16): plow tills with a Tinkers mattock (#3522)
+
+- A Tinkers mattock (what stone and wooden hoes are now, with Jaymo's Powers) on the plow tills as the hoe its head is like:
+  a wooden head as a wooden hoe, any other as a stone one.
+- Class: horse/CartEntity.
+- Built; not played.
+
+## 0.9.33 (2026-12-16): key clash window - rebind or unbind keys that clash (Vanilla+) (#3460)
+
+- **Key clash window** (Vanilla+ only; Reason uses Powers' own): at a calm moment, a window names a key that does more than one thing for you and each thing on it, with Rebind and Unbind on each row, Keep both and Later. Offered once a session after joining a world, then when something new starts working on a key. Every bound key counts except JEI's and the planned shares (F guard with swap hands and Combo Clash, dodge with Combo Clash's dash).
+- `pw.client.KeyClashes`, `pw.client.KeyClashScreen`, started from `KitchenFreerunClient`; keep-both pairs in `config/jaymoskitchen-key-clashes-keep.txt`.
+- Built in CI; not played.
+
+## 0.9.34 (2026-12-16): Charred and butchered skeletons left behind (#3537)
+
+- **Vaporized bodies leave charred bones**: a person or animal vaporized by Jaymo's Powers leaves its charred skeleton where it stood, once the unmaking has played. Its gear falls loose. Right click the bones for charcoal, a bone or a pinch of ash, as with a burned-out body.
+- **Burned-out animals leave a skeleton too**: cows, pigs, sheep, horses (donkeys and mules), wolves, chickens and deer now leave their charred frame lying on its side when their body burns out, like people already did. Creatures with no skeleton model (spiders, slimes, fish and so on) leave none. Any other death by fire still leaves a body that burns out first.
+- **Butchering bares the frame**: finishing one of those animals on the hook, on a butcher block, or by cutting it up on the ground leaves its bare skeleton where the body was (let down to the floor under a hook). Right click it to pick up its frame bones for a bone stand. The usual bones from butchering still drop as before. A town's butcher clears their own away.
+- **Rib cage inside gutted animals**: a gutted animal lying loose shows a 3D rib cage in its open belly.
+- Classes: `CharredBones` (vaporized, hasSkeleton, butchered, collect, delayed vaporize remains), `AnimalFrame` and `CorpseRenderer` (frame and rib cage drawing), `Dressed` (open ribs), `Wear.FRAME_BIT`, `LivingEntityMixin`.
+- Built; not played. The frame's and rib cage's alignment in game, low-end mode and server cost are unchecked.
+
+## 0.9.35 (2026-12-16): key clash window - Keep all, Next clash / Skip all (#3556)
+
+- **More than two on one key**: the key clash window reads "One key, N moves", says "keep them all", and its button is **Keep all** instead of Keep both (Andy, 2026-12-16).
+- **Later**: when other clashes are still waiting, Later turns the bottom row into **Next clash** (opens the next one now) and **Skip all** (no more clash windows for the ones waiting; they come back next time you join a world). With nothing else waiting, Later just closes as before.
+- KeyClashScreen, KeyClashes (waiting, skipAll); same in the Vanilla+ copy. Built; not played.
+
+## 0.9.36 (2026-12-16): understated hit-line cue round the lock mark (#3558)
+
+- **Incoming blows on your lock**: the five dots that closed in and gathered into a big chevron are gone. A low blow now shows as a thin semicircle under the lock's dot, a high blow as the same over it, and a middle blow (or one whose line isn't known yet) as a short line through it. Same colours as before (white, gold in the perfect-parry window, red heavy, yellow unblockable). It fades in and brightens as the blow comes, blinks when a second blow is close behind, and when the blow meets your guard it flashes steel, gold, white or red and fades (no ring burst, no breaking apart).
+- The edge glow, its chevrons and the Web/Chrono lightning for attackers you aren't locked onto are unchanged.
+- `IncomingBlowsClient.nearMark` replaces `aroundMark`. Compiles; not played.
+
+## 0.9.37 (2026-12-16): Screen motion - Vanilla+ copies (#3561)
+
+- The key clash window slides in and flashes when it hands over to the next clash, counts the run ("Clash 2 of 4"), names mark keys and unnamed key groups readably (as in Reason).
+- Cooking: each new step (the dish picked, the fire, the result) slides in under the header; the wait for the server doesn't.
+- Vanilla+ alone has no Settings page: `/screenmotion on|off` turns it on or off there (with Reason, the Settings switch does).
+- Built and compiled; not played.

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "jaymoskingdoms:block/starlight/carved_lunaris_cactus_fruit",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "jaymoskingdoms:block/starlight/carved_lunaris_cactus_fruit"
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/starlight/carved_lunaris_cactus_fruit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/starlight/carved_lunaris_cactus_fruit",
+      "y": 270
+    }
+  }
+}

@@ -80,8 +80,9 @@ import org.jspecify.annotations.Nullable;
  * input throws whatever is in your hands elsewhere (Carry, Kitchen's corpses).</li>
  * </ul>
  * Anything bigger than a person wants brawn ({@link #strongEnough}). Any player you could hurt can be taken: they hang limp
- * with no control and mash sneak to break free ({@link #STRUGGLE_PRESSES}). Villagers, pets, bosses and anything you
- * could lift ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
+ * with no control and mash sneak to break free ({@link #STRUGGLE_PRESSES}), and so can any grown villager (Andy,
+ * 2026-12-16: MCA folk, guards, camp folk; a child is slung over the shoulder instead, {@link Carry#snatch}). Pets, bosses and anything you could lift
+ * ({@link Carry#canBeCarriedBy}: sneak + hold use) are left to the other sneak + use moves; a beast that isn't
  * after you is grabbed bare-handed only, so feeding and the like still work. When it ends a {@link #LOCKED_TICKS} (3 s)
  * window follows in which you can't grab again ({@link #MISS_LOCK} after grabbing air).
  */
@@ -332,12 +333,13 @@ public final class Seize {
 		// any player you could hurt (not one in creative), held limp in their own ragdoll till they struggle free
 		boolean player = foe instanceof Player other && other != holder && !other.isCreative() && !other.isSpectator() && holder.canHarmPlayer(other);
 		if (foe instanceof Player && !player || foe instanceof ArmorStand || !foe.isAlive() || foe.isSpectator() || foe.isPassenger() || foe.isVehicle()
-			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe)
+			|| HELD_FOES.contains(foe.getUUID()) || HOLDS.containsKey(holder.getUUID()) || Carry.isVillager(foe) && foe.isBaby()
 			|| foe instanceof TamableAnimal pet && pet.isTame() || foe instanceof Mob m && m.isNoAi()
 			|| foe.getType().builtInRegistryHolder().is(com.jaymospowers.core.wounds.BodyPlan.BOSSES)) {
 			return false;
 		}
-		boolean after = foe instanceof Mob mob && mob.getTarget() == holder;
+		// (Andy 2026-12-16) any grown villager (MCA folk, guards, camp folk), fighting you or not
+		boolean after = foe instanceof Mob mob && mob.getTarget() == holder || Carry.isVillager(foe);
 		boolean bare = holder.getMainHandItem().isEmpty();
 		// a foe, or a beast taken bare-handed (food in hand still feeds it)
 		if (!(player || foe instanceof Enemy || after || foe instanceof Animal && bare)) {
@@ -383,6 +385,12 @@ public final class Seize {
 			return;
 		}
 		LivingEntity best = target(holder);
+		LivingEntity child = child(holder);
+		if (child != null && (best == null || holder.distanceToSqr(child) <= holder.distanceToSqr(best)) && Carry.snatch(holder, child)) {
+			// (Andy 2026-12-16) a child is slung over the shoulder and carried off, as raiders do, never grappled
+			sweep(holder);
+			return;
+		}
 		if (best != null && !strongEnough(holder, best)) {
 			Long noted = NOTED.get(id);
 			if (noted == null || now < noted || now - noted >= 40) {
@@ -436,6 +444,23 @@ public final class Seize {
 		double bestDist = Double.MAX_VALUE;
 		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
 			if (!canSeize(holder, foe)) {
+				continue;
+			}
+			double d = holder.distanceToSqr(foe);
+			if (d < bestDist) {
+				bestDist = d;
+				best = foe;
+			}
+		}
+		return best;
+	}
+
+	/** The nearest child villager in reach in front of {@code holder}, for {@link Carry#snatch}; null if none. */
+	private static @Nullable LivingEntity child(ServerPlayer holder) {
+		LivingEntity best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (LivingEntity foe : Bash.inFront(holder, RAGDOLL_RANGE * holder.getScale(), FRONT_ANGLE)) {
+			if (!foe.isBaby() || !Carry.isVillager(foe) || !foe.isAlive() || Carry.isCarried(foe) || !inRange(holder, foe) || !holder.hasLineOfSight(foe)) {
 				continue;
 			}
 			double d = holder.distanceToSqr(foe);
@@ -738,6 +763,7 @@ public final class Seize {
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
+		if (state.both && foe instanceof ServerPlayer wearer) com.jaymospowers.power.nanite.server.SuitSkin.grab(wearer);
 		// turned to face you before it goes limp, so its shoulders come to the right hands
 		Vec3 face = holder.position().subtract(foe.position());
 		float yaw = (float) (Mth.atan2(face.z, face.x) * Mth.RAD_TO_DEG) - 90.0F;

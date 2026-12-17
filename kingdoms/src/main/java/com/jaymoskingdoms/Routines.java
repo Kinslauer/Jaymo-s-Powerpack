@@ -56,8 +56,11 @@ final class Routines {
 	static final int LANDMARK_RANGE = 40;
 	/** How often a settlement's landmarks are looked for again (ticks). */
 	static final long LANDMARK_TICKS = 6000L;
-	/** The chance each think that an idle villager takes something up. */
-	static final float START_CHANCE = 0.05F;
+	/**
+	 * The chance each think that an idle villager takes something up: about five seconds between one thing and the next (Andy,
+	 * 2026-12-15, the NPC pace picks, w1: "the next errand within about 5 s"; it was twenty, filled by MCA's idling).
+	 */
+	static final float START_CHANCE = 0.2F;
 	/** How long they stay at it once there (ticks), and the longest they try to get there. */
 	static final int LINGER_MIN = 300, LINGER_MORE = 500, TRAVEL_TICKS = 900;
 	/** How close is there; their pace walking, and children's running. */
@@ -168,6 +171,8 @@ final class Routines {
 		HomeErrands.@Nullable Mend mend;
 		/** (n2) The washing's colour. */
 		net.minecraft.world.item.DyeColor colour = net.minecraft.world.item.DyeColor.WHITE;
+		/** (w2) A market errand that is bell time's: at the bell, a word, the stalls or a seat ({@link BellTime}). */
+		boolean bell;
 
 		Doing(Kind kind, BlockPos to, long now, int linger) {
 			this.kind = kind;
@@ -186,6 +191,8 @@ final class Routines {
 	}
 
 	private static final Map<UUID, Cut> CUT = new HashMap<>();
+	/** (w2) Those who take up the next thing at their next think, without waiting on the dice ({@link #soon}). */
+	private static final java.util.Set<UUID> SOON = new java.util.HashSet<>();
 	private static final Map<Integer, Landmarks> LANDMARKS = new HashMap<>();
 
 	private Routines() {
@@ -196,6 +203,7 @@ final class Routines {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			DOING.clear();
 			CUT.clear();
+			SOON.clear();
 			LANDMARKS.clear();
 		});
 	}
@@ -203,6 +211,26 @@ final class Routines {
 	/** {@code v} is about one of its routines just now. */
 	static boolean busy(Villager v) {
 		return DOING.containsKey(v.getUUID());
+	}
+
+	/** (w2) {@code v} takes up the next thing at their next think ("then walk off with a purpose"). */
+	static void soon(Villager v) {
+		SOON.add(v.getUUID());
+	}
+
+	/** (w2) {@code v}'s errand is done with (gone into a talk at the bell, which has them now): struck off the day's plan. */
+	static void release(ServerLevel level, Villager v) {
+		Doing d = DOING.remove(v.getUUID());
+		if (d == null) {
+			return;
+		}
+		pocket(level, v, d);
+		if (d.bell) {
+			BellTime.left(v);
+		}
+		if (DayPlans.keeps(v)) {
+			DayPlans.finished(v, d.kind, Royals.timeOfDay(level));
+		}
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -225,7 +253,15 @@ final class Routines {
 			List<Villager> folk = Steadings.folk(level, f, WATCHED);
 			for (Villager v : folk) {
 				Doing d = DOING.get(v.getUUID());
+				if (d != null && Neighbours.passing(v)) {
+					// ((t1) stopped for a word in passing: what they were on their way to waits, the time to get there with it)
+					d.started += EVERY;
+					continue;
+				}
 				if (!free(v, t)) {
+					if (d != null && d.bell) {
+						BellTime.left(v);
+					}
 					if (d != null) {
 						DOING.remove(v.getUUID());
 						pocket(level, v, d);
@@ -240,11 +276,16 @@ final class Routines {
 					// (not while it's seeing to its room, Homemaking, or taking a plea to its ruler, Pleas; a step of the day's plan
 					// that's due is thought of every think, DayPlans)
 					boolean due = DayPlans.keeps(v) && DayPlans.hasDue(level, v, folk, t);
-					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && (due || level.getRandom().nextFloat() < Needs.startChance(v))) {
+					// ((w2) straight from the bell, or a talk there, on to the next thing: BellTime)
+					boolean soon = SOON.remove(v.getUUID());
+					if (t < NIGHT && !Homemaking.busy(v) && !Pleas.pleading(v) && (due || soon || level.getRandom().nextFloat() < Needs.startChance(v))) {
 						start(level, f, marks, v, folk, t, now);
 					}
 				} else if (!step(level, f, marks, v, d, now) || t >= NIGHT) {
 					DOING.remove(v.getUUID(), d);
+					if (d.bell) {
+						BellTime.left(v);
+					}
 					pocket(level, v, d);
 					// (done, or it couldn't be: struck off the day's plan; one cut short above isn't, and is gone back to, r12)
 					if (DayPlans.keeps(v)) {
@@ -253,7 +294,8 @@ final class Routines {
 				}
 			}
 		}
-		DOING.values().removeIf(d -> now - d.started > d.travel + LINGER_MIN + LINGER_MORE + 200);
+		// ((w2) bell time runs longer: a wait for a word, then the stalls: BellTime)
+		DOING.values().removeIf(d -> now - d.started > d.travel + LINGER_MIN + LINGER_MORE + 200 + (d.bell ? 2000 : 0));
 		CUT.values().removeIf(c -> now - c.at() > CUT_KEEP);
 	}
 
@@ -291,7 +333,8 @@ final class Routines {
 		}
 		CUT.remove(child.getUUID());
 		Doing d = new Doing(Kind.HOME, Construction.standable(level, home.pos(), 3), level.getGameTime(), LINGER_MIN);
-		begin(child, d, RUN);
+		// ((s4) called home, a child walks: Andy's pace picks, 2026-12-15)
+		begin(child, d, WALK);
 	}
 
 	/** {@code d}, now carrying {@code stack}. */
@@ -516,6 +559,17 @@ final class Routines {
 		boolean plans = DayPlans.keeps(v);
 		Kind planned = plans ? DayPlans.due(level, f, v, folk, t, random) : null;
 		if (planned == null && plans && DayPlans.hasDue(level, v, folk, t)) {
+			return;
+		}
+		// ((w2) bell time, MCA's meeting hours: to the bell, once a day, for a word in twos and threes, the stalls or a seat:
+		// BellTime; it was MCA's stroll round and round the bell)
+		if (planned == null && !Rulers.is(v) && !Steadings.is(f) && BellTime.due(level, v, random)) {
+			BlockPos bell = plans ? DayPlans.market(level, f, random) : f.seat();
+			Doing b = new Doing(Kind.MARKET, Construction.standable(level, bell.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3), 3), now, linger);
+			b.at = bell;
+			b.bell = true;
+			BellTime.going(level, v);
+			begin(v, b, WALK);
 			return;
 		}
 		// (most of the time, the best of what they've seen round them, scored by their nature and needs; their plan's step first)
@@ -824,6 +878,27 @@ final class Routines {
 			v.getNavigation().stop();
 			return true;
 		}
+		if (d.bell && d.arrived >= 0) {
+			// ((w2) at the bell: BellTime has them till they're done, then they're off with a purpose)
+			BellTime.Step at = BellTime.step(level, f, v, now, got -> d.carried = got);
+			if (at == BellTime.Step.GOING) {
+				return true;
+			}
+			if (at == BellTime.Step.TALKING) {
+				return false;
+			}
+			BellTime.left(v);
+			Doing next = after(level, f, v, d, now);
+			if (next == null) {
+				soon(v);
+				return false;
+			}
+			if (DayPlans.keeps(v)) {
+				DayPlans.finished(v, d.kind, Royals.timeOfDay(level));
+			}
+			begin(v, next, WALK);
+			return true;
+		}
 		if (d.kind == Kind.PLAY) {
 			return play(level, v, d, now);
 		}
@@ -855,7 +930,7 @@ final class Routines {
 				Courses.gaveUp(level, v, "person");
 				return false;
 			}
-			walk(v, d.to, d.kind == Kind.TAGALONG ? RUN : WALK);
+			walk(v, d.to, WALK);
 			return true;
 		}
 		if (!there) {
@@ -907,8 +982,10 @@ final class Routines {
 			// ((e3, e5, e6) what the errand leaves behind: ErrandWork)
 			switch (d.kind) {
 				case MARKET -> {
-					// (a farmstead has no stalls: nothing bought, nobody's coin lost: Steadings)
-					if (!Steadings.is(f)) {
+					// (a farmstead has no stalls: nothing bought, nobody's coin lost: Steadings; (w2) at the bell, at the last stall)
+					if (d.bell && d.at != null) {
+						BellTime.arrived(level, f, v, d.at, now);
+					} else if (!Steadings.is(f)) {
 						d.carried = ErrandWork.buy(level, f, v, random);
 					}
 				}
@@ -1490,7 +1567,8 @@ final class Routines {
 		// ((n6) helping: after a parent on an errand with the basket; else now and then a half bucket of water fetched home)
 		Villager parent = HomeErrands.busyParent(v, folk);
 		if (parent != null && random.nextBoolean()) {
-			begin(v, following(Kind.HELP, parent, now, linger), RUN);
+			// ((s4) helping, a child walks)
+			begin(v, following(Kind.HELP, parent, now, linger), WALK);
 			say(level, v, Kind.HELP, random);
 			return;
 		}
@@ -1506,7 +1584,8 @@ final class Routines {
 			d = grown == null ? null : following(Kind.TAGALONG, grown, now, linger);
 		}
 		if (d != null) {
-			begin(v, d, RUN);
+			// ((s4) skipping stones or tagging along, a child walks; it runs only at play: tag, hide and seek)
+			begin(v, d, WALK);
 		}
 	}
 

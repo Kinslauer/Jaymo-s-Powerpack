@@ -454,7 +454,7 @@ public final class Pickpocket {
 			PowersCompat.lifted(player, mark, Drifters.is(mark));
 			if (f != null) {
 				// (lifted where a realm's law holds: its merchants and guards will know it)
-				StolenGoods.mark(level, loot, f);
+				StolenGoods.mark(level, loot, f, player, false);
 			}
 			if (!player.getInventory().add(loot) && !loot.isEmpty()) {
 				player.drop(loot, false, Prediction.SERVER_ONLY);

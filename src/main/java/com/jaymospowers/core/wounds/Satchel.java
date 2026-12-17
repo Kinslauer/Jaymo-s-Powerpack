@@ -25,6 +25,11 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * medicine on the cursor to put it in, with an empty cursor to take a stack out (right click, like a bundle). Carried
  * anywhere in the inventory, treatments take {@link #SHORTEN} less time ({@link #shorten}), and when the stack in hand
  * runs out after a treatment, the next one comes from the satchel ({@link #refill}).
+ * <p>
+ * Andy (2026-12-16): "medical items should be usable out of the satchel directly, so you can just use that and heal
+ * directly out of it". Held, it is used as the medicine in it ({@link Treatment}): in the air for your own body screen
+ * (sneak: your worst wound), on someone as medicine is, each treatment drawing what it needs from it ({@link #first},
+ * {@link #putBack}).
  */
 public final class Satchel {
 	/** (0.19.24) Medicine items a satchel holds, and the share a treatment is shortened by while one is carried. */
@@ -90,6 +95,54 @@ public final class Satchel {
 			store(satchel, items);
 		}
 		return put;
+	}
+
+	/** The kinds of medicine {@code satchel} holds, each once, in the order it first holds them. */
+	public static List<Item> kinds(ItemStack satchel) {
+		List<Item> kinds = new ArrayList<>();
+		for (ItemStack stack : contents(satchel)) {
+			if (!kinds.contains(stack.getItem())) {
+				kinds.add(stack.getItem());
+			}
+		}
+		return kinds;
+	}
+
+	/** How many of {@code item} {@code satchel} holds. */
+	public static int countOf(ItemStack satchel, Item item) {
+		int n = 0;
+		for (ItemStack stack : contents(satchel)) {
+			if (stack.is(item)) {
+				n += stack.getCount();
+			}
+		}
+		return n;
+	}
+
+	/** A copy of the first stack of {@code item} in {@code satchel}, to be used and handed back ({@link #putBack}); empty if it holds none. */
+	static ItemStack first(ItemStack satchel, Item item) {
+		for (ItemStack stack : contents(satchel)) {
+			if (stack.is(item)) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/** What's left of the first stack of {@code item} after a use ({@code left}, maybe empty) goes back in its place. */
+	static void putBack(ItemStack satchel, Item item, ItemStack left) {
+		List<ItemStack> items = contents(satchel);
+		for (int i = 0; i < items.size(); i++) {
+			if (items.get(i).is(item)) {
+				if (left.isEmpty()) {
+					items.remove(i);
+				} else {
+					items.set(i, left);
+				}
+				store(satchel, items);
+				return;
+			}
+		}
 	}
 
 	/** Takes the last stack out of {@code satchel} (empty if there is none). */
@@ -159,6 +212,15 @@ public final class Satchel {
 			return false;
 		}
 
+		/** Used in the air: your own body screen with what it holds, or sneaking, its best for your worst wound ({@link Treatment}). */
+		@Override
+		public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level level, Player player, InteractionHand hand) {
+			if (player instanceof ServerPlayer server) {
+				Treatment.useSatchelOnSelf(server, hand);
+			}
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+
 		/** The satchel is on the cursor and clicked on a slot: medicine in the slot goes in, an empty slot gets a stack out. */
 		@Override
 		public boolean overrideStackedOnOther(ItemStack self, Slot slot, ClickAction action, Player player) {
@@ -215,6 +277,7 @@ public final class Satchel {
 		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 			builder.accept(Component.translatable("item.jaymospowers.healers_satchel.count", count(stack), CAPACITY).withStyle(ChatFormatting.GRAY));
 			builder.accept(Component.translatable("item.jaymospowers.healers_satchel.hint").withStyle(ChatFormatting.DARK_GRAY));
+			builder.accept(Component.translatable("item.jaymospowers.healers_satchel.use").withStyle(ChatFormatting.DARK_GRAY));
 		}
 	}
 }

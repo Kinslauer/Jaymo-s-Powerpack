@@ -299,7 +299,7 @@ public final class ZFighterComboPose {
 				s[2]++;
 			}
 			AbstractClientPlayer dasher = player instanceof AbstractClientPlayer client ? client : null;
-			boolean dodging = dasher != null && (com.jaymospowers.client.compat.ComboClashClient.dashing(dasher)
+			boolean dodging = dasher != null && (com.jaymospowers.client.combat.FightingClient.dashing(dasher)
 				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher));
 			// s[8]: 0 nothing to do with a dash; 1 cut by one; 2 thrown out of the one going on now
 			if (dodging && !thrown && s[8] != 2.0F) {

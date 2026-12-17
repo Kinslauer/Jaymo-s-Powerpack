@@ -1,0 +1,7 @@
+{
+  "type": "jaymoskingdoms:starlight/noise_choice",
+  "noise_scale": 0.01,
+  "noise_level": -0.4,
+  "feature_true": "jaymoskingdoms:starlight/lunar_colored_small",
+  "feature_false": "jaymoskingdoms:starlight/lunar_colored_huge"
+}

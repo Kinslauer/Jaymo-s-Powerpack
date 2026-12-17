@@ -541,7 +541,7 @@ public final class WithinDummies {
 	}
 
 	/** The dummy steps aside from {@code from}'s blow (it comes back to its pad after). */
-	private static void aside(Mannequin dummy, @Nullable LivingEntity from) {
+	static void aside(LivingEntity dummy, @Nullable LivingEntity from) {
 		Vec3 facing = from == null ? Vec3.directionFromRotation(0.0F, dummy.getYRot()) : from.position().subtract(dummy.position());
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x);
 		side = side.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
@@ -553,7 +553,7 @@ public final class WithinDummies {
 	}
 
 	/** {@code who} is shoved back from {@code from} by {@code force}. */
-	private static void shove(@Nullable LivingEntity who, LivingEntity from, double force) {
+	static void shove(@Nullable LivingEntity who, LivingEntity from, double force) {
 		if (who == null) {
 			return;
 		}
@@ -565,7 +565,7 @@ public final class WithinDummies {
 	}
 
 	/** A word floating up off the dummy. */
-	private static void word(ServerLevel level, Mannequin dummy, String word, int colour) {
+	static void word(ServerLevel level, LivingEntity dummy, String word, int colour) {
 		PracticeDummy.show(level, dummy, Component.translatable("message.jaymospowers.within.dummy.word." + word).withStyle(s -> s.withColor(colour)));
 	}
 

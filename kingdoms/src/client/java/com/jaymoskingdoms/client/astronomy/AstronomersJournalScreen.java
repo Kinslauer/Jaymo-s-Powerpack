@@ -330,9 +330,13 @@ public final class AstronomersJournalScreen extends Screen {
 		return Math.max(1, (this.pages.size() + 1) / 2);
 	}
 
+	/** A turned spread slides in (Andy, 2026-12-16: "any screen that progresses should animate"). */
+	private final com.jaymoskingdoms.client.ui.ScreenMotion.Slide slide = new com.jaymoskingdoms.client.ui.ScreenMotion.Slide();
+
 	private void turn(int to) {
 		int next = Mth.clamp(to, 0, spreads() - 1);
 		if (next != this.spread) {
+			this.slide.go(next - this.spread);
 			this.spread = next;
 			lastSpread = next;
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
@@ -375,8 +379,11 @@ public final class AstronomersJournalScreen extends Screen {
 		graphics.pose().scale(k, k);
 		graphics.blit(RenderPipelines.GUI_TEXTURED, SPREAD, 0, 0, 0.0F, 0.0F, BOOK_W, BOOK_H, BOOK_W, BOOK_H);
 		this.links.clear();
+		// the two pages' words slide in over the open book
+		this.slide.begin(graphics, 0, 0, BOOK_W, BOOK_H);
 		page(graphics, this.spread * 2, LEFT_X, mx, my);
 		page(graphics, this.spread * 2 + 1, RIGHT_X, mx, my);
+		this.slide.end(graphics);
 		footer(graphics, mx, my);
 		graphics.pose().popMatrix();
 		super.extractRenderState(graphics, mouseX, mouseY, a);

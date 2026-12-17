@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * Combat attacks ({@code bc_*}, in the weapon's own order), a set's own string ({@code boxing_*}, {@code zfighter_bare},
  * {@code katana_*}, {@code power_strings}...), or a power's abilities ({@code ab_<power>}, in the power's own order).
  *
- * <p>The move sets of Combo Clash's string say which move they threw as they throw it ({@link #thrown}); its effects land
+ * <p>The move sets of the string say which move they threw as they throw it ({@link #thrown}); its effects land
  * with the blow ({@link MoveEffects}). Abilities are only stored here for now ({@link #ability}): the string engine that
  * replaces Combo Clash's takes them up (docs/Within-Strings-Plan.md).
  */
@@ -200,7 +200,7 @@ public final class MoveData {
 
 	// ---- the move under way -------------------------------------------------------------------------------------------
 
-	/** From a move set of Combo Clash's string: {@code player} threw {@code group}'s move {@code index}. Nothing if it has none. */
+	/** From a move set of the string: {@code player} threw {@code group}'s move {@code index}. Nothing if it has none. */
 	public static void thrown(ServerPlayer player, String group, int index) {
 		Move move = move(group, index);
 		if (move == null) {
@@ -226,7 +226,7 @@ public final class MoveData {
 		thrown(player, group, index);
 	}
 
-	/** From {@code ComboClashCompat}: a new blow of the string starts, whatever throws it. */
+	/** From {@code Fighting}: a new blow of the string starts, whatever throws it. */
 	public static void clear(ServerPlayer player) {
 		THROWN.remove(player.getUUID());
 	}

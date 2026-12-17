@@ -127,6 +127,14 @@ public final class BlastFx {
 
 	/** An explosion's packet has come in (before its blocks are gone on this side, so they can still be seen). */
 	public static void explosion(Vec3 at, float radius, int blocksBroken) {
+		explosion(at, radius, blocksBroken, false);
+	}
+
+	/**
+	 * As {@link #explosion(Vec3, float, int)}; a {@code shatter} (ice burst apart, as an Emberborn breaks out of an ice hold:
+	 * its packet sounds as breaking glass) flings its debris and dust but shakes no cave roof, has no flash and rings no ears.
+	 */
+	public static void explosion(Vec3 at, float radius, int blocksBroken, boolean shatter) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		Player player = minecraft.player;
@@ -145,6 +153,9 @@ public final class BlastFx {
 			debris(minecraft, level, at, radius, blocksBroken, ground, share, random);
 		}
 		dust(minecraft, level, at, radius, ground, share, random);
+		if (shatter) {
+			return;
+		}
 		if (ceiling(level, BlockPos.containing(at), CEILING_SEARCH) != null) {
 			CAVE_INS.add(new CaveIn(at, radius, CAVE_TICKS, new int[1]));
 		}

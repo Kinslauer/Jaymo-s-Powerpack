@@ -94,7 +94,7 @@ public final class SkyTrades {
 	/** A skyroot hoe (Powers'), or a wooden one without it. */
 	private static ItemStack hoe() {
 		Item item = ours("skyroot_hoe");
-		return new ItemStack(item == null ? Items.WOODEN_HOE : item);
+		return item == null ? Crude.stack(Items.WOODEN_HOE) : new ItemStack(item);
 	}
 
 	private static void sell(List<MerchantOffer> out, int emeralds, String id, int count) {

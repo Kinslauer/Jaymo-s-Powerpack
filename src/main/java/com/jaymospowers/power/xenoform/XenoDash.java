@@ -621,7 +621,7 @@ public final class XenoDash {
 			case "gnasher" -> {
 				if (foe != null) {
 					hit(level, player, run, foe, 0.7F);
-					com.jaymospowers.core.wounds.Bleeding.open(foe, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+					com.jaymospowers.core.wounds.Bleeding.openStruck(foe, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 					sound(level, foe, SoundEvents.EVOKER_FANGS_ATTACK, 1.0F, 0.8F);
 				}
 			}
@@ -716,7 +716,7 @@ public final class XenoDash {
 			case "prowl" -> {
 				if (foe != null) {
 					hit(level, player, run, foe, 0.7F);
-					com.jaymospowers.core.wounds.Bleeding.open(foe, com.jaymospowers.core.wounds.BodyPart.BODY, false);
+					com.jaymospowers.core.wounds.Bleeding.openStruck(foe, com.jaymospowers.core.wounds.BodyPart.BODY, false);
 					sound(level, foe, SoundEvents.OCELOT_HURT, 0.8F, 0.7F);
 				}
 			}

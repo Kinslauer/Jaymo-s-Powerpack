@@ -61,7 +61,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 					com.jaymospowers.client.power.nanite.look.ScanPulse.start(context.client());
 				}
 			} else if (payload.what() == NanoPayloads.TockOrder.TEACH) {
-				for (PowerGuide.Power power : PowerGuide.powers()) {
+				for (PowerGuide.Power power : PowerGuide.everyPower()) {
 					if (power.bit() == payload.arg()) {
 						com.jaymospowers.client.hud.TipCard.show(net.minecraft.network.chat.Component.translatable("tock.jaymosnanites.teach.title", power.name()),
 							net.minecraft.network.chat.Component.translatable("tock.jaymosnanites.teach").append(" ").append(power.how()));
@@ -70,7 +70,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 				}
 			} else if (payload.what() == NanoPayloads.TockOrder.OPENED) {
 				// (Andy's nanite pick B5) a power opened while Tock sleeps (a Swarm who hasn't met the Tinkerer): the card alone
-				for (PowerGuide.Power power : PowerGuide.powers()) {
+				for (PowerGuide.Power power : PowerGuide.everyPower()) {
 					if (power.bit() == payload.arg()) {
 						com.jaymospowers.client.hud.TipCard.show(net.minecraft.network.chat.Component.literal(power.name()),
 							net.minecraft.network.chat.Component.literal(power.how()));
@@ -96,6 +96,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.Dust.clear();
 			com.jaymospowers.client.power.nanite.look.GrabLook.clear();
 			com.jaymospowers.client.power.nanite.look.SoakLook.clear();
+			com.jaymospowers.client.power.nanite.look.SuitSealClient.clear();
 			com.jaymospowers.client.power.nanite.world.FlowEvents.clear();
 			com.jaymospowers.client.power.nanite.gadget.CoolLight.clear();
 			com.jaymospowers.power.nanite.form.WorldPowers.off = 0;
@@ -106,6 +107,14 @@ public class NaniteBodyClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Grab.TYPE, (payload, context) ->
 			com.jaymospowers.client.power.nanite.look.GrabLook.start(payload.playerId(), new net.minecraft.world.phys.Vec3(payload.x(), payload.y(), payload.z()),
 				payload.items()));
+		// (Andy's nanite suit picks v1, a1) a swarm spilling into or out of a Nanite Chamber or a pod
+		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.Spill.TYPE, (payload, context) ->
+			com.jaymospowers.client.power.nanite.look.DecoyStream.start(payload.entityId(), payload.x(), payload.y(), payload.z(), false, payload.into()));
+		// (Andy's nanite suit pick a4) "take me home": Tock's course, flown by the thrusters (ThrustRules)
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.power.nanite.tock.TockPilot.Course.TYPE,
+			(payload, context) -> com.jaymospowers.power.nanite.tock.TockPilot.course = payload.to().orElse(null));
+		com.jaymospowers.power.nanite.tock.TockPilot.cancelled =
+			() -> ClientPlayNetworking.send(new com.jaymospowers.power.nanite.tock.TockPilot.Cancel());
 		ClientPlayNetworking.registerGlobalReceiver(NanoPayloads.DecoyBack.TYPE, (payload, context) -> {
 			com.jaymospowers.client.power.nanite.cloud.CloudRegistry.decoyBack(payload.ownerId(), payload.x(), payload.y(), payload.z(), payload.torn());
 			com.jaymospowers.client.power.nanite.look.DecoyStream.start(payload.ownerId(), payload.x(), payload.y(), payload.z(), payload.torn());
@@ -129,7 +138,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 			com.jaymospowers.client.power.nanite.look.ScanPulse.tick(minecraft);
 			com.jaymospowers.client.power.nanite.look.GrabLook.tick(minecraft);
 		});
-		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.WALL_KEY);
+
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.EMOTE_KEY);
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.SCAN_KEY);
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.SUIT_KEY);
@@ -152,6 +161,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 			}));
 		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
+		com.jaymospowers.client.power.nanite.look.SuitSealClient.init();
+		com.jaymospowers.client.power.nanite.look.BackUnitLook.init();
 		com.jaymospowers.client.power.nanite.look.ControlHints.register();
 		// what the nanites item is for, on its tooltip
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, tooltipContext, flag, lines) -> {
@@ -185,6 +196,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.GrabStrand::draw);
 		// the legs form's tail of cubes (and its changes), out in the world so it shows whoever draws the body, first person too
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.NaniteTail::draw);
+		// the four legs out of your back (Andy's nanite suit picks, 2026-12-16): hanging, the tug, and their look
+		BackLegsClient.register();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.BackLegsLook::draw);
 		// a decoy's cubes flying back, out in the world (they show from anywhere, first person too)
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.DecoyStream::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.SeedLook::draw);

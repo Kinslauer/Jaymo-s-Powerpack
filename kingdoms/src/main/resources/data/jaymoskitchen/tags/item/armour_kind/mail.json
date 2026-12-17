@@ -1,0 +1,185 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymoskingdoms:mail_haubergeon",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_hauberk",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:jazerant",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:plated_mail",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scale_shirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_spaulders",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_mitons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lowered_mail_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:square_mail_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ventailed_mail_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:square_ventailed_mail_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:standard_of_mail",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:lamellar_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scale_skirt",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:laced_lamellar",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:scale_sabatons",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:mail_shoes",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ronin_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_steel_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_steel_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_steel_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:ranger_steel_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:bowman_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_journeyman_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_journeyman_hauberk",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_journeyman_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_journeyman_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_adept_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_adept_hauberk",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_adept_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_adept_boots",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_master_coif",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_master_hauberk",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_master_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:greyfell_master_boots",
+			"required": false
+		}
+	]
+}

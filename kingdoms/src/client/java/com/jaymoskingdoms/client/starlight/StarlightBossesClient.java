@@ -1,0 +1,20 @@
+package com.jaymoskingdoms.client.starlight;
+
+import com.jaymoskingdoms.starlight.boss.GatekeeperTalk;
+import com.jaymoskingdoms.starlight.boss.StarlightBosses;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+
+/** The client side of Eternal Starlight's bosses: their renderers and the Gatekeeper's talk screen. */
+public final class StarlightBossesClient {
+	private StarlightBossesClient() {
+	}
+
+	static void register() {
+		EntityRenderers.register(StarlightBosses.THE_GATEKEEPER, TheGatekeeperRenderer::new);
+		EntityRenderers.register(StarlightBosses.GATEKEEPER_FIREBALL, context -> new ThrownItemRenderer<>(context, 2.0F, true));
+		ClientPlayNetworking.registerGlobalReceiver(GatekeeperTalk.Open.TYPE, (payload, context) ->
+			context.client().gui.setScreen(new GatekeeperScreen(payload.entity(), payload.permitted())));
+	}
+}

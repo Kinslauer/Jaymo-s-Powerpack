@@ -223,6 +223,35 @@ public final class Fainting {
 		return OVERCOME.contains(entity.getUUID()) && is(entity);
 	}
 
+	/**
+	 * Starts or shortens a blackout so {@code player} comes round after {@code outTicks} ticks instead of the full
+	 * {@link #OUT} duration (used when nanites auto-seal on an air-deprivation blackout).
+	 */
+	public static boolean shortBlackout(ServerPlayer player, int outTicks) {
+		if (!player.isAlive() || player.isCreative() || player.isSpectator()) {
+			return false;
+		}
+		int clamped = Mth.clamp(outTicks, 1, OUT);
+		long now = player.level().getGameTime();
+		long targetStart = now - (SWOON + OUT - clamped);
+		if (player.hasAttached(FAINT)) {
+			long currentStart = player.getAttached(FAINT);
+			if (currentStart > targetStart) {
+				player.setAttached(FAINT, targetStart);
+			}
+			return true;
+		}
+		player.removeAttached(WARN);
+		player.setAttached(FAINT, targetStart);
+		TIPPED.remove(player.getUUID());
+		player.setSprinting(false);
+		if (player.connection != null) {
+			player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WARDEN_HEARTBEAT),
+				SoundSource.PLAYERS, player.getX(), player.getEyeY(), player.getZ(), 0.85F, 0.7F, player.getRandom().nextLong()));
+		}
+		return true;
+	}
+
 	/** Water left (Kitchen's thirst), or full without it. */
 	private static int water(Player player) {
 		try {

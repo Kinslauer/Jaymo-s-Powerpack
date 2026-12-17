@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.hearthstead",
+	"plugin": "com.jaymoskingdoms.mixin.hearthstead.HearthsteadMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["HearthsteadConfigCacheMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

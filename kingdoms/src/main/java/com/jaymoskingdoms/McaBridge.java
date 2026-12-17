@@ -1973,6 +1973,11 @@ final class McaBridge {
 		return villager;
 	}
 
+	/** (Andy's pick f1) {@code e} is one of MCA's vegetarians: never fed meat or fish to get them up. */
+	static boolean vegetarian(net.minecraft.world.entity.Entity e) {
+		return e instanceof VillagerEntityMCA v && v.getTraits().hasTrait(net.conczin.mca.entity.ai.Traits.VEGETARIAN);
+	}
+
 	/** (0.7.246) {@code villager} has seen {@code player} before: MCA greets them as no stranger (no "first" greeting). */
 	static void met(LivingEntity villager, ServerPlayer player) {
 		if (villager instanceof VillagerEntityMCA v) {
@@ -2347,6 +2352,45 @@ final class McaBridge {
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
 		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
 		return true;
+	}
+
+	/**
+	 * (Andy 2026-12-15, picks b1, b5, b10) MCA's menu opening on {@code mob} with something on their mind with you
+	 * ({@link TalkThreads}: a rescue's thanks, what they owe you, one left unfinished): the talk opens on its step, and
+	 * its answers lead the Reply ring; true if so.
+	 */
+	static boolean threadOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || TalkThreads.of(villager, player) == null) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		return TalkThreads.bringUp(villager, player, line -> {
+			met(villager, player);
+			Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+			Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		});
+	}
+
+	/**
+	 * (Andy's pick f5) MCA's menu opening on {@code mob} with nothing else to say: now and then they make small talk about
+	 * what's going on round them ({@link SmallTalk}); true if so.
+	 */
+	static boolean smallTalkOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || !Introductions.knows(player, villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			return false;
+		}
+		return SmallTalk.open(player, villager, line -> {
+			met(villager, player);
+			Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+			Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		});
 	}
 
 	/**

@@ -117,6 +117,7 @@ final class SettingsCatalog {
 
 		// ---- camera and motion ----
 		toggle("motion", "reduced_motion", MotionSettings::reduced, MotionSettings::setReduced);
+		toggle("motion", "screen_motion", com.jaymospowers.client.ui.ScreenMotion::on, com.jaymospowers.client.ui.ScreenMotion::set);
 		MenuTabs.setting(section("motion"), t("shake"), t("shake.tip"), () -> {
 			List<Component> out = new ArrayList<>();
 			for (int p : SHAKE) {

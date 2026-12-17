@@ -51,6 +51,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (Andy, 2026-12-01) what to say to whoever the social lock holds (Hails)
 		HailsClient.register();
 		HeartPopsClient.register();
+		// (Andy 2026-12-15) conversations left unfinished: the wheels' Matter slice
+		TalkThreadsClient.register();
 		// (Andy, 2026-11-26) and who is too busy to talk just now, as the server tells it
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.ContextBusy.Busy.TYPE,
 			(payload, context) -> com.jaymoskingdoms.ContextBusy.heard(payload));
@@ -191,6 +193,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.champions.ChampionRenderer.register();
 		// the patrons' colossi (the strike and the hunt)
 		com.jaymoskingdoms.client.champions.ColossusRenderer.register();
+		// the patrons' shades (the haunting)
+		com.jaymoskingdoms.client.champions.ShadeRenderer.register();
 		GreatNecromancerRenderer.register();
 		// medieval picks: the old age's rulers and their guard
 		com.jaymoskingdoms.client.oldage.OldAgeClient.register();
@@ -206,6 +210,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// a caster's hands at their work
 		CastPose.register();
 		TalkPose.register();
+		TalkMarks.register();
 		// a horde's dead: how they move (HordeKinds)
 		HordePoses.register();
 		// (0.7.290) a Rubber-folk swallowing: the rubber over the foe, the swell after
@@ -229,6 +234,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		QuestClient.register();
 		// (0.7.264, Andy's NOEA picks) the party list on the HUD
 		PartyClient.register();
+		CompanionsScreen.register();
 		// 0.5.50: the traveller's journal on M
 		JournalClient.register();
 		AimPageClient.register();
@@ -334,6 +340,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WerewolfKey.register();
 		PaceKey.register();
 		FrostPrisonKey.register();
+		KeyLive.register();
 		HeritageWheelClient.register();
 		SorcererJumpClient.register();
 		MageMantleClient.register();
@@ -422,6 +429,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// a click on the Sun (dazzling before Optics)
 		com.jaymoskingdoms.client.astronomy.SunMoonClient.register();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DarkNights::tick);
+		// (Andy, 2026-12-16) mounts and flight gallop on a double tap of W too: sprint is off Left Ctrl
+		Running.init();
 		// 0.7.5: bed rest and the timelapse night (the bed's darkness, the Sleep button)
 		RestClient.register();
 		CuddleClient.register();
@@ -442,6 +451,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		CapeLayer.register();
 		// (fighting AI patch 7) a bandit's or assassin's shield, or put-away blade, on the back
 		BackGearLayer.register();
+		GolemLiveryLayer.register();
 		HeraldryClient.register();
 		// (Andy, 2026-10-29) the Mad Tinkerer's sanguine outfit (an MCA villager's)
 		TinkererOutfit.register();

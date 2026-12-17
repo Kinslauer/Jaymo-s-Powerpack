@@ -1,0 +1,13 @@
+{
+  "members": [
+    "jaymoskingdoms:jellyfish",
+    "jaymoskingdoms:maggot",
+    "jaymoskingdoms:snail",
+    "jaymoskingdoms:sand_worm",
+    "jaymoskingdoms:froglin"
+  ],
+  "takes": {
+    "bludgeoning": 0.8,
+    "slashing": 1.15
+  }
+}

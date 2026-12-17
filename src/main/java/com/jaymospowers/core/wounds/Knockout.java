@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Non-lethal knockouts for NPCs: toggled in the character menu, used with a blunt weapon (or from stealth with a thrown
@@ -108,5 +109,27 @@ public final class Knockout {
 			return isBlunt(thrown.getPickupItemStackOrigin());
 		}
 		return false;
+	}
+
+	/**
+	 * Whether {@code body} can be choked out cold (the Takedowns window's non-lethal half, picks page "Rebind and takedowns
+	 * windows"): a living mob that isn't a boss, as {@link #nonLethalHit} takes. Players are left to the Quiet Word hold.
+	 */
+	public static boolean chokeable(LivingEntity body) {
+		return body instanceof Mob mob && mob.isAlive() && !mob.getType().builtInRegistryHolder().is(ConventionalEntityTypeTags.BOSSES);
+	}
+
+	/**
+	 * Choked out cold (a takedown's knockout): one on their feet goes down where they stand and sleeps it off, as a
+	 * non-lethal blunt blow leaves them; one already down has their wounds stopped and is out cold, not dead. True if they're out.
+	 */
+	public static boolean chokedOut(net.minecraft.server.level.ServerLevel level, LivingEntity body, net.minecraft.world.phys.@Nullable Vec3 from) {
+		if (Downed.isDowned(body)) {
+			if (Downed.outCold(body)) {
+				return true;
+			}
+			body.removeAttached(Downed.WOUNDS);
+		}
+		return Downed.knockOut(level, body, npcTicks(level.getRandom()), true, "message.jaymospowers.downed.knocked_out", true, from);
 	}
 }

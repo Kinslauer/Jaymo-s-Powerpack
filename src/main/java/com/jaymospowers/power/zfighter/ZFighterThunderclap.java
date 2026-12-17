@@ -129,7 +129,7 @@ public final class ZFighterThunderclap {
 		ZFighterPoise.wear(foe, EARS_POISE);
 		foe.addEffect(new MobEffectInstance(MobEffects.NAUSEA, NAUSEA_TICKS, 0), player);
 		foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZE_TICKS, 1), player);
-		Bleeding.open(foe, BodyPart.HEAD, false);
+		Bleeding.openStruck(foe, BodyPart.HEAD, false);
 		if (foe instanceof Mob mob) {
 			mob.setTarget(null);
 		}

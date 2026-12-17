@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "jaymoskingdoms:block/starlight/red_crystal_moss_block"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "jaymoskingdoms:haze_ice",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    " I ",
+    "ITI",
+    " I "
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:haze_ice_lantern"
+  }
+}

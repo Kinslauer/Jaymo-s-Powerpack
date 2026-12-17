@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "jaymoskingdoms:block/starlight/berries_vines_plant"
+    },
+    "berries=true": {
+      "model": "jaymoskingdoms:block/starlight/berries_vines_plant_lit"
+    }
+  }
+}

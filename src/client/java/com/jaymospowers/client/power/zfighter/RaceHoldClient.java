@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #secondary}, {@link #yielded}).
  * <p>
  * An Emberborn's <b>Backdraft</b> is held here too, always sneak + left hold ({@link EmberKindleClient} keeps its own timing
- * and packets). Kindle itself and a Frost-born's beam are blows of Combo Clash's string.
+ * and packets). Kindle itself and a Frost-born's beam are blows of the string.
  * <p>
  * (0.15.72) A Stormborn's Thunderclap and a Dawnborn's Sunflare ({@link HeritageMovesClient}) are held here the same way;
  * once the charge runs it keeps the click at a block too (so looking down to call the bolt at your feet doesn't drop it).

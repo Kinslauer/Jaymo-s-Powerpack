@@ -28,7 +28,7 @@ import net.minecraft.world.entity.player.Player;
  * whatever takedown your power has. Cast from the bar ({@link #cast}) they go at your lock-on foe, else the one in your sights.
  * <p>
  * The bar is their only way now (the launcher picks, 2026-12-13: "Takedowns come only from the skill bar now; Shift +
- * attack is always the launcher", {@code ComboClashClient}): no client sends {@link Ask} any more.
+ * attack is always the launcher", {@code FightingClient}): no client sends {@link Ask} any more.
  */
 public final class Takedowns {
 	/** How far a takedown may be asked for (the blink reaches furthest), with slack. */
@@ -52,7 +52,7 @@ public final class Takedowns {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> asked(ctx.player(), payload.target()));
+		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> com.jaymospowers.combat.strings.AbilityLinks.links(ctx.player(), true, () -> asked(ctx.player(), payload.target())));
 	}
 
 	/** Whether {@code player} has a takedown to ask for just now (either side; the server decides what it is). */
@@ -80,11 +80,14 @@ public final class Takedowns {
 		java.util.List<String> base = baseMoves(player);
 		// (the implants that aren't an arm's, with anything in hand: implant.ImplantMoves)
 		java.util.List<String> implants = com.jaymospowers.implant.ImplantMoves.moves(player);
-		if (implants.isEmpty()) {
+		// (and the held Soulslike weapon's ability and form switch: soulslike.SoulsBar)
+		java.util.List<String> souls = com.jaymospowers.soulslike.SoulsBar.moves(player);
+		if (implants.isEmpty() && souls.isEmpty()) {
 			return base;
 		}
 		java.util.List<String> out = new java.util.ArrayList<>(base);
 		out.addAll(implants);
+		out.addAll(souls);
 		return out;
 	}
 
@@ -110,6 +113,9 @@ public final class Takedowns {
 		if (com.jaymospowers.implant.ImplantMoves.owns(move)) {
 			return com.jaymospowers.implant.ImplantMoves.cast(player, move, com.jaymospowers.core.LockOn.target(player));
 		}
+		if (com.jaymospowers.soulslike.SoulsBar.owns(move)) {
+			return com.jaymospowers.soulslike.SoulsBar.cast(player, move);
+		}
 		LivingEntity target = com.jaymospowers.core.LockOn.target(player);
 		if (target == null) {
 			target = lookedAt(player, ASK_RANGE);
@@ -122,6 +128,34 @@ public final class Takedowns {
 		}
 		// ((0.21.25) some of Web's need no foe: the counter, the fists, the symbiote's own)
 		return com.jaymospowers.power.web.WebBarMoves.cast(player, move, target);
+	}
+
+	/**
+	 * Whether {@code player}'s power has a takedown for the Takedowns window's non-lethal half (picks page "Rebind and
+	 * takedowns windows"), either side: bare-handed, in Time Flow with combo enough for the blink, or with Web.
+	 */
+	public static boolean powerTakedown(Player player) {
+		if (!player.getMainHandItem().isEmpty() || player.isSpectator()) {
+			return false;
+		}
+		if (ChronoFlow.on(player)) {
+			return player.getAttachedOrElse(ChronoFlow.COMBO, 0) >= CHRONO_MIN;
+		}
+		return Powers.has(player, WebPower.INSTANCE);
+	}
+
+	/**
+	 * The power's takedown on {@code target}, picked in the Takedowns window: Chrono's frozen-time beatdown, or the blink to
+	 * them if that can't go (too far, too little combo); Web's wrap-and-slam or string-up. False if none went.
+	 */
+	public static boolean powerTakedown(ServerPlayer player, LivingEntity target) {
+		if (!powerTakedown(player) || target == player || !target.isAlive() || target.distanceTo(player) > ASK_RANGE + 2.0) {
+			return false;
+		}
+		if (ChronoFlow.on(player)) {
+			return ChronoTakedowns.takedown(player, target) || ChronoTakedowns.blinkAt(player, target);
+		}
+		return WebTakedowns.takedown(player, target);
 	}
 
 	private static @org.jspecify.annotations.Nullable LivingEntity lookedAt(ServerPlayer player, double range) {
