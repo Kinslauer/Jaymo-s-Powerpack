@@ -26462,3 +26462,8 @@ Hold use to read one for three seconds. A book is used up once it has taught you
 Nobody can read at first. A scribe will teach you your letters for six emeralds' worth from the hail wheel. Until then, a manual tells you that you can't read it. There's a new loading hint.
 
 Built; not played.
+
+## 0.21.91 (2026-12-17): longsword animations for fighters (#3631)
+
+- NPCs with a longsword stand in its new stance (and its one-handed one when a master holds it in one hand), with its windup, recovery, four shifting stances and breather (`NpcStances`, clips from `tools/gen_weapon_stances.py` and `tools/gen_npc_stances.py`), and swing its new attacks.
+- Built; not played.
