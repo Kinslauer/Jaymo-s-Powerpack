@@ -495,7 +495,8 @@ public final class TalkFirst {
 			for (int option : AskHails.answers(v.getId())) {
 				items.add(ANSWER + option);
 			}
-			if (!special(v)) {
+			if (!special(v) && !Replies.NONE.equals(topic())) {
+				// (Andy 2026-12-17) not to their answer to your last reply: there's nothing new in it to answer
 				items.add(Replies.answer(topic()));
 			}
 			for (AbstractWidget w : page) {
@@ -570,8 +571,9 @@ public final class TalkFirst {
 			}
 		}
 		if (answers != null) {
-			if (MAIN.equals(question) && !questioned && !special(v)) {
-				// (Andy 2026-11-27) "there should always be an option to address what they say": first on the wheel
+			if (MAIN.equals(question) && !questioned && !special(v) && !Replies.NONE.equals(topic())) {
+				// (Andy 2026-11-27) "there should always be an option to address what they say": first on the wheel (not their
+				// answer to your last reply, Andy 2026-12-17)
 				out.addFirst(Replies.answer(topic()));
 			}
 			out.addAll(answers);

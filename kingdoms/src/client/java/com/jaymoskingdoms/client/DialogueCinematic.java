@@ -130,6 +130,13 @@ public final class DialogueCinematic {
 	static final double HAIL_STEP_OFF = 0.6;
 	/** How far the camera stays off a wall; the share of a shot's distance that must be free for it to be used. */
 	static final double WALL_MARGIN = 0.3, ROOM_NEEDED = 0.8;
+	/**
+	 * (Andy 2026-12-17, clip: "you cant see my face through Helge") A shot over their shoulder on your face sits out to the
+	 * side far enough that the line to your face passes this far clear of their body's edge (blocks, for a body of {@link
+	 * #MAN}: room for hair, a hood or a hat), at most {@link #OUT_MOST} out; a shot whose line to the face still crosses
+	 * anyone's body isn't used (the next fallback is).
+	 */
+	static final double HEAD_CLEAR = 0.3, OUT_MOST = 1.6;
 	/** How long the camera stays on the player after they pick an answer before it swaps to the villager's reply (ticks). */
 	static final int PLAYER_HOLD = 40;
 	/** The menu shutting this soon after a pick or a line (ticks) means a reply is coming: the cutscene plays on for it. */
@@ -1335,9 +1342,20 @@ public final class DialogueCinematic {
 		}
 		Vec3 over = framing.overYou ? me : you, on = framing.overYou ? you : me;
 		Vec3 away = framing.overYou ? axis : axis.reverse();
-		double k = size((framing.overYou ? self : them).getBbHeight());
+		Entity fore = framing.overYou ? self : them;
+		double k = size(fore.getBbHeight());
 		double y = Mth.lerp(MEET, over.y, on.y) + framing.up * k;
-		Vec3 at = over.add(away.scale(-framing.back * k)).add(side.scale(framing.out * k * sideSign));
+		double out = framing.out * k;
+		if (!framing.overYou) {
+			// (Andy 2026-12-17) over their shoulder on your face: far enough out that their head isn't in the way (you aren't drawn
+			// in the shots over your own shoulder, so those need nothing)
+			// (clear of the front of their body, the side nearest your face, where the line to it has come in closest)
+			double half = fore.getBbWidth() * 0.5;
+			double apart = Math.max(0.3, Math.hypot(on.x - over.x, on.z - over.z) - half);
+			double clear = half + HEAD_CLEAR * k;
+			out = Math.min(Math.max(out, clear * (framing.back * k + half + apart) / apart), OUT_MOST * k);
+		}
+		Vec3 at = over.add(away.scale(-framing.back * k)).add(side.scale(out * sideSign));
 		at = new Vec3(at.x, y, at.z);
 		Vec3 look = on.lerp(mid, framing.lean);
 		return new Vec3[] { over, at, look };
@@ -1371,8 +1389,37 @@ public final class DialogueCinematic {
 					return 0.0;
 				}
 			}
+			if (framing != Framing.SIDE_ON && blocked(self, them, at, framing)) {
+				return 0.0;
+			}
 		}
 		return room;
+	}
+
+	/**
+	 * (Andy 2026-12-17) Whether someone's body stands between the camera at {@code at} and the face {@code framing} is on:
+	 * the one whose shoulder it's over, or anyone else near. You don't count from your own shoulder's shots (you're faded out).
+	 */
+	private static boolean blocked(LocalPlayer self, Entity them, Vec3 at, Framing framing) {
+		Entity subject = framing.overYou ? them : self;
+		Vec3 face = subject.getEyePosition();
+		Vec3 to = face.subtract(at);
+		double far = to.length();
+		if (far < 0.4) {
+			return false;
+		}
+		// (stop short of the face, so the one on it never counts against their own shot)
+		Vec3 end = at.add(to.scale((far - 0.3) / far));
+		net.minecraft.world.phys.AABB path = new net.minecraft.world.phys.AABB(at, end).inflate(0.5);
+		for (Entity e : self.level().getEntities((Entity)null, path, e -> e instanceof net.minecraft.world.entity.LivingEntity && e.isAlive())) {
+			if (e == subject || e == self && framing.overYou) {
+				continue;
+			}
+			if (e.getBoundingBox().inflate(0.05).clip(at, end).isPresent()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@code want}, or short of it where a wall stands between it and {@code from}. */

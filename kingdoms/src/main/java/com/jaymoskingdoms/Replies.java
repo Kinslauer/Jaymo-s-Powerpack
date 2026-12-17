@@ -37,7 +37,16 @@ public final class Replies {
 	public static final String ANSWER_PREFIX = "jaymoskingdoms_reply.";
 	/** Built-in topics. */
 	public static final String REBUFF = "rebuff", DANGER = "danger", WEATHER = "weather", WORK = "work", REST = "rest", FOOD = "food",
-		QUESTION = "question", GESTURE = "gesture", GREET = "greet", GENERAL = "general";
+		QUESTION = "question", GESTURE = "gesture", GREET = "greet", ABOUT_YOU = "about_you", GENERAL = "general";
+	/**
+	 * (Andy 2026-12-17: "too often will villagers say ... 'it's not much i just like having someone to tell' when [it doesn't]
+	 * make sense") Their own answer to a reply: nothing new was said, so the wheel has no reply to it ({@link #topicOf}).
+	 */
+	public static final String NONE = "none";
+	/** How many ways each topic answered from {@code talk_reply.jaymoskingdoms.<topic>.<tone>.<n>} has (the rest have one, no number). */
+	static final Map<String, Integer> WAYS = Map.of(GENERAL, 3, ABOUT_YOU, 3);
+	/** A line speaks of you, not of them: "you", "your", "yourself" as words. */
+	private static final Predicate<String> OF_YOU = words("you ", "you.", "you,", "you!", "you'", "your", "yourself", "ye ", "yer ");
 	/** How far a villager looks for the monster they warned you of (blocks). */
 	static final double DANGER_RANGE = 48.0;
 	/** Hearts for hearing them out, at most once a day for each of you. */
@@ -130,10 +139,15 @@ public final class Replies {
 
 	/**
 	 * The topic of a line a villager said: {@code key} its translation key (null if it had none), {@code text} the words as
-	 * shown. Never null: anything unknown is {@link #GENERAL}.
+	 * shown. Never null: a line that speaks of you is {@link #ABOUT_YOU}, anything else unknown {@link #GENERAL}, and their
+	 * own answer to a reply {@link #NONE} (there is nothing in it to reply to again).
 	 */
 	public static String topicOf(@Nullable String key, String text) {
 		String k = key == null ? "" : key;
+		if (k.startsWith("talk_reply.") || k.contains(":talk_reply.")) {
+			// (also put into a dialect: "rustic_talk.jaymoskingdoms:talk_reply...")
+			return NONE;
+		}
 		String t = text.toLowerCase(Locale.ROOT).trim();
 		List<Topic> topics;
 		synchronized (Replies.class) {
@@ -162,13 +176,17 @@ public final class Replies {
 		if ((greet != null && greet.words().test(t)) || k.contains("dialogue.greet")) {
 			return GREET;
 		}
+		// (Andy 2026-12-17) "A soul with no patron. The gods still see you." isn't news of theirs to hear out: it's about you
+		if (OF_YOU.test(t + " ")) {
+			return ABOUT_YOU;
+		}
 		return GENERAL;
 	}
 
 	/** Whether {@code topic} is one the server can answer. */
 	static boolean known(String topic) {
 		return switch (topic) {
-			case QUESTION, GESTURE, GENERAL -> true;
+			case QUESTION, GESTURE, ABOUT_YOU, GENERAL -> true;
 			default -> find(topic) != null;
 		};
 	}
@@ -209,7 +227,31 @@ public final class Replies {
 		if (QUESTION.equals(topic)) {
 			return question(player, who);
 		}
-		return Component.translatable("talk_reply.jaymoskingdoms." + topic + "." + tone(player, who), Recollections.nameTo(player, who));
+		String key = "talk_reply.jaymoskingdoms." + topic + "." + tone(player, who);
+		Integer ways = WAYS.get(topic);
+		if (ways != null) {
+			// (Andy 2026-12-17) a few ways of saying it, never the same twice running to the same person
+			key += "." + way(player, who, topic, ways);
+		}
+		return Component.translatable(key, Recollections.nameTo(player, who));
+	}
+
+	/** "villager/player/topic" → the way last used, so the next is another. */
+	private static final Map<String, Integer> LAST_WAY = new HashMap<>();
+
+	/** Which of {@code ways} ways {@code who} answers {@code topic} to {@code player} with this time: any but the last one. */
+	private static int way(ServerPlayer player, LivingEntity who, String topic, int ways) {
+		String pair = who.getUUID() + "/" + player.getUUID() + "/" + topic;
+		Integer last = LAST_WAY.get(pair);
+		int n = who.getRandom().nextInt(last == null || ways < 2 ? ways : ways - 1);
+		if (last != null && ways > 1 && n >= last) {
+			n++;
+		}
+		if (LAST_WAY.size() > 512) {
+			LAST_WAY.clear();
+		}
+		LAST_WAY.put(pair, n);
+		return n;
 	}
 
 	/** How {@code who} words it to {@code player}: cold to one they're wary of or dislike, else by their personality. */
