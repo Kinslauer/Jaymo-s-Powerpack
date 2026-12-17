@@ -117,7 +117,7 @@ public final class BetterCombatClash {
 	/** The blow under way rolls the view as it lands, if it is drawn with one of our own sets (combat.Longswords). */
 	private static void rolls(ServerPlayer player) {
 		String drawn = DRAWN.get(player.getUUID());
-		if (drawn == null || !com.jaymospowers.combat.Longswords.ours(drawn)) {
+		if (drawn == null || !com.jaymospowers.combat.Longswords.ours(drawn) && !com.jaymospowers.combat.DualWield.ours(drawn)) {
 			return;
 		}
 		ROLLS.put(player.getUUID(), drawn.contains("horizontal_left") ? 1.0F : drawn.contains("horizontal_right") ? -1.0F : 0.0F);
@@ -376,6 +376,25 @@ public final class BetterCombatClash {
 			if (!pair) {
 				OFF_TURN.remove(player.getUUID());
 			}
+			// (2026-12-17) a pair's own string, hand about to the X cross and the double sweep (combat.DualWield#clip), unless
+			// the blow is steered or the Within has a pick for this place
+			if (pair && steered < 0 && com.jaymospowers.combat.StringPicks.picked(player, held, Fighting.blowNumber(player), blow.fourth(),
+				attacks.length + fiery(held).size()) == null) {
+				int number = Math.max(1, Fighting.blowNumber(player));
+				String clip = com.jaymospowers.combat.DualWield.clip(number, blow.fourth());
+				boolean both = com.jaymospowers.combat.DualWield.both(clip);
+				boolean offHand = !both && com.jaymospowers.combat.DualWield.offTurn(number);
+				ItemStack swinging = offHand ? player.getOffhandItem() : held;
+				double reach = both ? Math.max(BetterCombatWeapons.reach(player, held), BetterCombatWeapons.reach(player, player.getOffhandItem()))
+					: BetterCombatWeapons.reach(player, swinging);
+				net.bettercombat.api.WeaponAttributes.Attack base = blow.fourth() ? attacks[finisher(attacks)] : attacks[0];
+				int impact = Math.max(1, blow.impact());
+				float upswing = 0.5F;
+				send(player, clip, both, offHand, impact / upswing, upswing, impact, reach);
+				com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player, names(attacks), blow.fourth() ? finisher(attacks) : 0);
+				return base.damageMultiplier() * (both ? com.jaymospowers.combat.DualWield.bothShare(player)
+					: offHand ? com.jaymospowers.combat.DualWield.offShare(player) : 1.0F);
+			}
 			if (off) {
 				ItemStack second = player.getOffhandItem();
 				net.bettercombat.api.WeaponAttributes offAttributes;
@@ -535,6 +554,23 @@ public final class BetterCombatClash {
 		 * stay as they were, with none.
 		 */
 		static net.bettercombat.network.Packets.SwingParticles trail(ItemStack held, String animation) {
+			// (2026-12-17) a pair's own swings: a thin steel smear on every cut, one for each blade on the X cross and the
+			// double sweep (laid out for the right hand; Better Combat mirrors an off-hand blow's)
+			if (com.jaymospowers.combat.DualWield.ours(animation)) {
+				java.util.List<net.bettercombat.api.fx.ParticlePlacement> smear = switch (animation) {
+					case com.jaymospowers.combat.DualWield.CUT -> java.util.List.of(
+						new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.0F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F));
+					case com.jaymospowers.combat.DualWield.LEVEL -> java.util.List.of(
+						new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.1F, 0.0F, 0.0F, 0.0F, -5.0F));
+					case com.jaymospowers.combat.DualWield.CROSS -> java.util.List.of(
+						new net.bettercombat.api.fx.ParticlePlacement("slash90", -0.15F, -0.1F, 0.0F, 0.0F, 45.0F, -60.0F),
+						new net.bettercombat.api.fx.ParticlePlacement("slash90", 0.15F, -0.1F, 0.0F, 0.0F, 45.0F, 60.0F));
+					default -> java.util.List.of(
+						new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -5.0F),
+						new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.25F, 0.0F, 0.0F, 0.0F, -5.0F));
+				};
+				return new net.bettercombat.network.Packets.SwingParticles(smear, STEEL);
+			}
 			if (!com.jaymospowers.combat.Longswords.ours(animation) || held.isEmpty()) {
 				return net.bettercombat.network.Packets.SwingParticles.EMPTY;
 			}
@@ -557,6 +593,10 @@ public final class BetterCombatClash {
 			}
 			return net.bettercombat.network.Packets.SwingParticles.EMPTY;
 		}
+
+		/** A thin steel-grey smear, no glow (Andy's pick), for swings no attack lists. */
+		static final net.bettercombat.api.fx.TrailAppearance STEEL = new net.bettercombat.api.fx.TrailAppearance(
+			new net.bettercombat.api.fx.TrailAppearance.Part(3368932020L, false), new net.bettercombat.api.fx.TrailAppearance.Part(2324732544L, false));
 
 		static void shadow(ServerPlayer player, String animation, boolean mirrored, int impact) {
 			float upswing = 1.0F / 2.0F;

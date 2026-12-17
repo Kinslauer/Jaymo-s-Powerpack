@@ -126,4 +126,47 @@ public final class DualWield {
 		}
 		return false;
 	}
+
+	/**
+	 * (2026-12-17) A pair's own string (Andy's pick, from the showcase clip: "hand about hand, ending in an X cross cut and a
+	 * double sweep"; strings stay the player's to change, so a pick in the Within or a steered blow still wins): the light
+	 * blows go right, left, right..., cutting diagonally then level; the third blow is the X cross, both blades at once; the
+	 * finisher the double sweep. Clips keyed in {@code tools/gen_weapon_stances.py}, the left hand's played mirrored.
+	 */
+	public static final String CLIPS = "jaymospowers:fiery_dual_pair_";
+	public static final String CUT = CLIPS + "slash_vertical", LEVEL = CLIPS + "slash_horizontal_right",
+		CROSS = CLIPS + "cross_vertical", SWEEP = CLIPS + "sweep_horizontal_right";
+	/** Each blade's share of a two-blade blow (the X cross, the double sweep) against one main-hand blow. */
+	public static final float BOTH_EACH = 0.6F;
+
+	/** The clip for the {@code blow}th blow of a pair's string (from 1), the finisher's if {@code finisher}. */
+	public static String clip(int blow, boolean finisher) {
+		if (finisher) {
+			return SWEEP;
+		}
+		if (blow == 3) {
+			return CROSS;
+		}
+		return Math.floorMod((blow - 1) / 2, 2) == 0 ? CUT : LEVEL;
+	}
+
+	/** Whether the {@code blow}th light blow of a pair's string is the off hand's (the even ones). */
+	public static boolean offTurn(int blow) {
+		return blow % 2 == 0;
+	}
+
+	/** Whether {@code clip} swings both blades together. */
+	public static boolean both(String clip) {
+		return clip.equals(CROSS) || clip.equals(SWEEP);
+	}
+
+	/** How hard a two-blade blow lands against one main-hand blow, for {@code body}'s pair. */
+	public static float bothShare(LivingEntity body) {
+		return BOTH_EACH * (1.0F + offShare(body));
+	}
+
+	/** Whether {@code animation} is one of a pair's own swings. */
+	public static boolean ours(String animation) {
+		return animation.startsWith(CLIPS);
+	}
 }

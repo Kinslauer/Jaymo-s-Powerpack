@@ -205,6 +205,13 @@ public final class MobCombat {
 	private static final Identifier SWING_SLOW = JaymosKingdoms.id("swing_slow");
 
 	/** A weapon's moves, read from Better Combat ({@link BetterCombatBridge}) so nothing else touches its classes. */
+	/** A pair's string (Powers' DualWield#clip): a cut from each hand, the X cross, the double sweep; and their pace. */
+	static final String[] PAIR_CLIPS = {"fiery_dual_pair_slash_vertical", "fiery_dual_pair_slash_vertical", "fiery_dual_pair_cross_vertical",
+		"fiery_dual_pair_sweep_horizontal_right"};
+	static final double PAIR_UPSWING = 0.5;
+	/** A two-blade blow against one blade's (Powers' DualWield#bothShare with an even pair). */
+	static final double PAIR_BOTH = 1.08;
+
 	public record Moves(double reach, boolean twoHanded, List<Move> attacks) {
 	}
 
@@ -422,6 +429,16 @@ public final class MobCombat {
 				move.movement(), sprint, move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(),
 				move.needsEmptyOffhand());
 			sprintCarry(mob, target);
+		}
+		// (2026-12-17) two blades swing a pair's string, as a player's (Powers' DualWield): a cut from each hand in turn, then
+		// the X cross with both, then the double sweep with both, landing for both blades
+		if (technique == null && sprint == null && !scripted && !red && DualBlades.dual(mob)) {
+			int place = Math.floorMod(swing.combo, PAIR_CLIPS.length);
+			boolean together = place >= 2;
+			offHand = !together && offHand;
+			move = new Move(move.shape(), move.angle(), move.damage() * (together ? PAIR_BOTH : 1.0), move.reachScale(), PAIR_UPSWING,
+				move.movement(), JaymosKingdoms.MOD_ID + ":" + PAIR_CLIPS[place], move.sound(), move.volume(), move.pitch(),
+				move.pitchSpread(), move.needsShield(), move.needsEmptyOffhand());
 		}
 		boolean both = NpcGrip.twoHanded(mob), one = !both && NpcGrip.oneHanded(mob);
 		if (!offHand && (both || one)) {
