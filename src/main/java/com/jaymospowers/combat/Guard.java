@@ -298,7 +298,9 @@ public final class Guard {
 					com.jaymospowers.boxing.BoxingGear.blockShare(item, guardShare(item)))),
 				new BlocksAttacks.ItemDamageFunction(3.0F, 0.0F, 0.5F),
 				Optional.of(lookup.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
-				Optional.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.TRIDENT_HIT)),
+				// (Andy, 2026-12-17) no block sound of the item's own: vanilla's trident hit sounded like a blow landing; a
+				// weapon's block is ClashFx's, by its material (BlockSounds)
+				Optional.empty(),
 				Optional.of(SoundEvents.SHIELD_BREAK)))));
 		// (a sneaking join or parting of a Twinblade comes before a raised guard)
 		com.jaymospowers.armory.Twinblade.init();
@@ -1002,6 +1004,8 @@ public final class Guard {
 			blocks.disable(player.level(), player, BREAK_SECONDS, guard);
 		}
 		player.stopUsingItem();
+		// (Andy's pick b-part) the block is heard, then the blow that broke through it
+		BlockSounds.guard(player, guard, 0.0F, false);
 		stagger(player, BREAK_STAGGER);
 		Vulnerable.down(player, BREAK_STAGGER);
 		FieryCombat.event(player, "stunned", BREAK_STAGGER);

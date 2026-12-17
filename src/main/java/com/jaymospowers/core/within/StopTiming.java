@@ -52,6 +52,11 @@ public final class StopTiming {
 		int held = -1;
 		/** The line the blow came on ({@link GuardStances}), for one that came through a raised guard. */
 		int line = GuardStances.MID;
+		/**
+		 * Why a blow found no guard though the guard key was held ({@link #why}): "swing", "knocked" or "busy"; null when the
+		 * key wasn't held.
+		 */
+		@Nullable String why;
 		StanceAbility.@Nullable Ability ability;
 		long at;
 	}
@@ -134,6 +139,7 @@ public final class StopTiming {
 			met.ability = ability;
 			met.at = player.level().getGameTime();
 			met.held = weapon ? player.getTicksUsingItem() : -1;
+			met.why = outcome == OPEN ? why(player) : null;
 			Integer line = GuardStances.aimed(attacker);
 			met.line = line != null ? line : GuardStances.MID;
 		}
@@ -236,14 +242,34 @@ public final class StopTiming {
 			default -> {
 				word = "open";
 				colour = WORD_COLOR_BAD;
-				line = Component.translatable(key + "open");
+				line = Component.translatable(met.why == null ? key + "open" : key + "open." + met.why);
 			}
 		}
 		player.sendOverlayMessage(line.copy().withStyle(ChatFormatting.WHITE));
-		com.jaymospowers.combat.Coaching.met(player, met.attacker, word, lineName(met.line));
+		com.jaymospowers.combat.Coaching.met(player, met.attacker, word, lineName(met.line), met.why);
 		if (met.attacker.isAlive() && met.attacker.level() instanceof ServerLevel level) {
 			PracticeDummy.show(level, met.attacker, Component.translatable(key + "word." + word).withStyle(s -> s.withColor(colour)));
 		}
+	}
+
+	/**
+	 * Why {@code player}'s guard wasn't up though they held the guard key (Andy, 2026-12-17: "I have a raised guard most of
+	 * this fight" while the trainer said it found none): their own swing or a flinch had it down (a committed swing locks
+	 * the guard to its blow, a missed one a while after, combat.Tempo), it was knocked or beaten down, or something else had
+	 * their hands. Null if the key wasn't held.
+	 */
+	static @Nullable String why(ServerPlayer player) {
+		if (!com.jaymospowers.combat.GuardKey.held(player) && !com.jaymospowers.combat.BareGuard.asking(player)) {
+			return null;
+		}
+		if (com.jaymospowers.combat.Tempo.guardLocked(player)) {
+			return "swing";
+		}
+		if (com.jaymospowers.combat.BareGuard.knocked(player) || com.jaymospowers.combat.Tempo.shaky(player)
+			|| !player.getMainHandItem().isEmpty() && player.getCooldowns().isOnCooldown(player.getMainHandItem())) {
+			return "knocked";
+		}
+		return "busy";
 	}
 
 	/** A line's name in lang keys: high, middle or low. */

@@ -89,7 +89,9 @@ public final class FieryCombat {
 					WeaponKind kind = WeaponKind.of(by.getMainHandItem());
 					boolean blunt = kind == null || kind == WeaponKind.FIST || kind == WeaponKind.MACE || kind == WeaponKind.HAMMER
 						|| kind == WeaponKind.POLEHAMMER || kind == WeaponKind.STAFF;
-					feedback(by, (blunt ? "blunt_" : "slash_") + (taken >= 10.0F ? "hard" : taken >= 5.0F ? "medium" : "soft"), taken);
+					// (Andy's pick b-part, 2026-12-17) a blow that got partly past a guard is heard after the block, softer
+					feedback(by, (blunt ? "blunt_" : "slash_") + (blocked ? "muffled" : taken >= 10.0F ? "hard" : taken >= 5.0F ? "medium" : "soft"),
+						taken);
 				}
 			}
 		});

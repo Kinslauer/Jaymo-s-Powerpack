@@ -124,7 +124,7 @@ public final class FieryFeedback {
 				if (entity == minecraft.player) {
 					BlockJolt.guard(strength);
 				}
-				sound(entity, "metal_guard", 0.75F, 0.8F + entity.getRandom().nextFloat() * 0.3F);
+				// (the block's sound is the server's, by what the guard is made of: combat.BlockSounds; a shield keeps its own knock)
 				ClashFxClient.fierySparks(entity, contact(entity), false, 5);
 			}
 			case "slam" -> sound(entity, "slam_impact", 0.9F, 0.95F + strength * 0.01F);
@@ -139,8 +139,10 @@ public final class FieryFeedback {
 					String weight = action.substring(action.indexOf('_') + 1);
 					int variants = material.equals("slash") ? 3 : weight.equals("hard") ? 4 : 3;
 					int variant = 1 + entity.getRandom().nextInt(variants);
-					sound(entity, material + "_" + variant, 0.65F + Math.min(0.25F, strength * 0.015F),
-						(weight.equals("soft") ? 1.08F : weight.equals("hard") ? 0.92F : 1.0F) + entity.getRandom().nextFloat() * 0.08F);
+					// (a muffled one got partly past a guard: heard under the block, softer, Andy's pick b-part)
+					boolean muffled = weight.equals("muffled");
+					sound(entity, material + "_" + variant, muffled ? 0.3F + Math.min(0.15F, strength * 0.01F) : 0.65F + Math.min(0.25F, strength * 0.015F),
+						(weight.equals("soft") || muffled ? 1.08F : weight.equals("hard") ? 0.92F : 1.0F) + entity.getRandom().nextFloat() * 0.08F);
 				}
 			}
 		}
