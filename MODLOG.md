@@ -16483,3 +16483,9 @@ Added 14 vanilla-style halberd and spear texture overrides for Balkon's WeaponMo
 Wounds now hold back part of your feathers, the way hunger, heat and drowned lungs already do. Deep wounds (damage to a part past the bruise line) hold back up to half the row when you're wounded all over. Each broken limb and each bleeding part holds back another feather. All together it's never more than half the row, and bruises hold nothing back. The bar shows it as a dark, blood-dripping stretch at the end with a blood-drop picture beside it and "Wounded" under the bar when it starts. The character screen lists it with what gives it back: dress the wounds, set the bones and stop the bleeding.
 
 Built; not played.
+
+## 0.35.84 (2026-12-17): A spark at the perfect-parry moment, while you learn (#3625)
+
+In lessons, drills, spars and the Within, a brief spark that only you can see shows the moment the perfect-parry window opens on a blow coming at you: raise your guard then. The spark thins as you master each kind of foe, counted by the weapon they hold (or what they are if they hold none). After twelve perfect parries against that kind it's gone. Real fights never show it, but your perfect parries there count toward mastery too.
+
+Built; not played.
