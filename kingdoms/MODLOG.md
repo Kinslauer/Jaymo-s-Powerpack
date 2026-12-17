@@ -26338,3 +26338,10 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **Outlaws**: I'll not tell the guards (a new two-day promise, `Promises.Kind.KEEP_QUIET`, in the journal; broken if you or the law with you by hurts them, or you threaten them; kept, they give you their name when you're next by), What did you do? (by what they are: looter, assassin, risen captain, camp raider, bandit), and Press them threatens to turn them in (the timid give it up, the rest dare you and leave; remembered as a threat).
 - **No shared tongue**: only Bow and step back (a bow that asks nothing, `Handshakes.bowParting`; they ease as for Let it be) and Offer them something (MCA's Gift).
 - Built; not played.
+
+## 0.21.75 (2026-12-17): Meditation perk only for meditating; catching breath by a fire on any sit (#3599)
+
+- Powers' plain sit no longer counts as meditating: mana back faster, mana and spirit sickness easing, the spirit bond and Still Mind come only from Meditate (Powers' `Meditate.ticks`, -1 for a plain sit).
+- `CatchBreath` by a lit fire takes any sit, plain or meditating (`PowersCompat.sat`, through Powers' `Meditate.sitTicks`; falls back to meditating with an older Powers).
+- Meditation perk text rewritten for the Meditate key / ] wheel Utility slot.
+- Built; not played.
