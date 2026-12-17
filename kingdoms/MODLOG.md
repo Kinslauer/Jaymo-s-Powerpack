@@ -26170,3 +26170,11 @@ For Powers' new Shadowbox opponent in the Within (Andy, 2026-12-16).
 - Swamp villagers may make small talk about something big sleeping in the mud.
 - Classes: gritshell/* (Gritshell, ShellCrack, MudBall, Mudding, ShellHiding, OldTurtle, MudPit, CoreBlock, Gritshells), mixin/gritshell/*, client/gritshell/*, client/mixin/gritshell/*, SmallTalk mud topic. MIT notice in licenses/gritshell-MIT.txt.
 - Compiles; not played. Mixins and renderers are compile-checked only.
+
+## 0.21.56 (2026-12-17): /unlockall - Kingdoms' part (#3572)
+
+- The whole skill tree, Knowledge 1-5 and every world tier open to step into, every earned heritage, every Form at its top rank, every style, your own classes' spells, Valor at its top rank, every tongue, the whole bestiary, ki attunement (quietly: the unlock's fanfare says it).
+- Every Bane's marks known (world-wide, as all Bane learning is); put back once everyone who used /unlockall has undone it.
+- Starts (roads, raised peoples, havens) and earned heritages stay open for your next characters too, until the undo.
+- Picking the Legendary Warrior-born makes your heritage Warrior-born; the undo puts your heritage back.
+- Classes: TestUnlocks, BaneMarks.revealAll/putBack, Heritage.retag, hooks in RoadLocks, RaisedPeoples, Heritage. Built; not played.

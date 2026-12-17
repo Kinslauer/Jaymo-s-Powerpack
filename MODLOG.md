@@ -16200,3 +16200,13 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Flail build-up** (all flails and the Morning Star): hold F guard for 2 s with a flail and the next blow hits for 1.5 to 2x.
 - Classes: armory/MorningStarItem, FlailBuildUp, MorningStars; Lash, Guard.riposte, ToolBuilds (FORGED), ToolStationMenu.
 - Compiles; not played.
+
+## 0.35.51 (2026-12-17): /unlockall - unlock everything for testing, no op needed (#3572)
+
+- **/unlockall** (or **/unlockall <player>** for someone else): anyone may use it while the testing switch is on (`config/jaymos-testing.properties`, `unlockall=true`, written on first use; set it false for release). Ops can always use it. Works in single player without cheats.
+- Plays the big milestone fanfare once, with a gold line saying what opened.
+- Opens this mod's part: every ability and the last Mastery rank, Z Fighter forms, God form and ki sense, Xenoform forms, every learnable swing, boxing styles mastered, every enchantment level, every costume pattern, every recipe in the recipe book, all of alchemy, the twinblade, every expression, the Within. Then Kingdoms' part.
+- **No power yet**: the powers screen opens on every power to pick one (Xenoform too); the Z Fighter has a "Choose as Legendary" button that makes you a Legendary Warrior-born (heritage made Warrior-born). The picked power comes unlocked.
+- **/unlockall undo [player]** puts back every saved mark of ours the unlock changed (a picked power goes again), and forgets the recipes it taught.
+- Settings page (H menu gear): a "Testing (ops)" section with Unlock everything and Put it back, shown to ops only.
+- Classes: core/TestUnlocks, Powers.choose, PowerScreen, SettingsCatalog, ZFighterLegendary.bornLegend, ZFighterTraining.unlockAll. Built; not played.
