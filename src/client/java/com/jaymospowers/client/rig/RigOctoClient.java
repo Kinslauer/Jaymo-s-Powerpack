@@ -707,6 +707,11 @@ public final class RigOctoClient {
 		boolean gripping = grips != null && (grips.right() >= 0 || grips.left() >= 0) || tug != null;
 		// walking or climbing: the claws on whatever they planted on (the upper pair stays free while a move needs it)
 		Vec3[] claws = RigOctoWalk.claws(player, partial, held >= 0 || gripping || kind != 0 && kind != RigOcto.MOVE_WATCH);
+		com.jaymospowers.client.limbs.LimbPose.Frame limbFrame = steam ? null : limbFrame(player, partial);
+		if (nano && claws != null && limbFrame != null) {
+			// (Andy, 2026-12-17) the six legs' footing: never on a creature, and their idle taps and shifts
+			claws = nanoFeet(player, limbFrame, claws);
+		}
 		if (nano) {
 			nanoMounts(player, partial, claws);
 			for (int i = 0; i < NANO_PLANTED.length; i++) {
@@ -915,8 +920,164 @@ public final class RigOctoClient {
 				}
 			}
 		}
+		if (limbFrame != null) {
+			flags |= limbs(player, partial, limbFrame, t, kind == 0 && held < 0 && !gripping && digs == null, claws != null);
+		}
 		limp(player, t, now);
 		return flags;
+	}
+
+	// ---- (Andy, 2026-12-16/17) getting up on the arms, the shield wrap, the fall caught, the perch, the idle -------------------
+
+	/** {@code player}'s limbs this frame ({@link com.jaymospowers.client.limbs.LimbPose}) if they're these arms or six legs. */
+	private static com.jaymospowers.client.limbs.LimbPose.@Nullable Frame limbFrame(Player player, float partial) {
+		com.jaymospowers.client.limbs.LimbPose.Frame frame = com.jaymospowers.client.limbs.LimbPose.of(player, partial);
+		if (frame == null) {
+			return null;
+		}
+		int kind = frame.kind();
+		boolean octo = kind == com.jaymospowers.core.limbs.LimbLift.OCTO && RigOcto.wears(player);
+		boolean six = (kind == com.jaymospowers.core.limbs.LimbLift.NANITE || kind == com.jaymospowers.core.limbs.LimbLift.ROUGH_NANITE) && !RigOcto.wears(player);
+		return octo || six ? frame : null;
+	}
+
+	/** Knocked down, tumbling limp or falling far: the arms come out by themselves for it (with a Reactor Implant, put away). */
+	private static boolean burst(com.jaymospowers.client.limbs.LimbPose.@Nullable Frame frame) {
+		return frame != null && (frame.rising() || frame.wrap() > 0.0F || frame.fall() > 0.0F);
+	}
+
+	/**
+	 * A nanite host with no back legs out (put away with Tock in them, or not opened yet: the rough legs poured out just for
+	 * it): the six legs of cubes pour out to get them up, catch them, or wrap them, and go back in after.
+	 */
+	private static boolean burstNano(Player player, float partial) {
+		if (RigOcto.wears(player) || com.jaymospowers.power.nanite.form.BackLegs.out(player)) {
+			return false;
+		}
+		return burst(limbFrame(player, partial));
+	}
+
+	/** Where each claw goes for the get-up, the wrap, the fall, the perch, and the idle's fidgets and mood. */
+	private static int limbs(Player player, float partial, com.jaymospowers.client.limbs.LimbPose.Frame f, float[] t, boolean free, boolean walking) {
+		int arms = nano ? ARM_COUNT : RigOcto.arms(player);
+		Vec3 feet = player.getPosition(partial);
+		int flags = 0;
+		if (f.rising() || f.wrap() > 0.0F || f.fall() > 0.0F || f.perch() > 0.0F && !walking && !f.ownView()) {
+			int mode = f.rising() ? (f.option() == 2 ? 1 : 0) : f.wrap() > 0.0F ? 2 : f.fall() > 0.0F ? 3 : 4;
+			for (int i = 0; i < arms; i++) {
+				if (!nano && com.jaymospowers.rig.RigOctoArms.broken(player, i)) {
+					continue;
+				}
+				float side = side(i);
+				if (mode == 1 && i < 2 || mode == 2) {
+					// the guard: the upper pair crossed in front; limp: every arm wrapped round the front like a shield
+					float y = mode == 1 ? 2.0F : 3.0F + (i / 2) * 4.0F;
+					reach(t, i, v(-side * 3.5F, y, mode == 1 ? -10.0F : -5.0F), 0.0F, EXT_FAR);
+					flags |= PLACED;
+					continue;
+				}
+				// planted round the body (upper pair toward the head, lower toward the feet), on the ground
+				double along = i < 2 ? -0.7 : i < 4 ? 0.6 : 0.0;
+				double out = mode == 4 ? 1.3 : mode == 3 ? 0.85 : f.option() >= 3 ? 0.75 : 1.0;
+				Vec3 off = f.world(-side * out, 0.0, along * (mode == 3 ? 0.7 : 1.0));
+				if (mode == 3) {
+					off = off.add(0.0, -f.below(), 0.0);
+				}
+				Vec3 at = com.jaymospowers.client.limbs.LimbPose.planted(player, feet.add(off)).subtract(feet);
+				if (nano && com.jaymospowers.client.limbs.LimbPose.creatureAt(player, feet.add(at))) {
+					// never on a creature: the free spot beside it
+					at = at.add(f.world(-side * 0.7, 0.0, 0.0));
+				}
+				org.joml.Vector3f tip = f.model(at.x, at.y, at.z);
+				org.joml.Vector3f up = f.model(at.x, at.y + 1.0, at.z).sub(tip).normalize();
+				// the knees arched up off the ground, out to its side (high in the perch)
+				float high = mode == 4 ? 1.4F : 0.9F;
+				float[] way = {side * 0.8F + up.x * high, up.y * high, up.z * high, 0.45F};
+				float weight = mode == 0 || mode == 1 ? f.hoist() : mode == 3 ? f.fall() : f.perch();
+				Vec3 rest = tip(t, i);
+				Vec3 goal = new Vec3(tip.x, tip.y, tip.z);
+				reach(t, i, rest.lerp(goal, weight), mode == 3 ? 0.6F : 0.1F, EXT_FAR, way);
+				flags |= PLACED;
+			}
+			return flags;
+		}
+		if (!free || f.ownView() || walking && !nano) {
+			return flags;
+		}
+		// the mood: reared up, claws open (a Core's upper pair aimed at the foe; the nanites' turn to nothing)
+		float mood = f.mood();
+		if (mood > 0.0F) {
+			Vec3 foe = f.foe();
+			for (int i = 0; i < Math.min(2, arms); i++) {
+				int o = i * VALUES;
+				t[o] += 0.45F * mood;
+				t[o + 6] = Mth.lerp(mood, t[o + 6], 0.7F);
+				if (!nano && foe != null && mood > 0.5F) {
+					Vec3 chest = player.getPosition(partial).add(0.0, 1.3 * player.getScale(), 0.0);
+					Vec3 toward = feetTo(player, partial, foe).subtract(chest);
+					Vec3 point = chest.add(toward.normalize().scale(Math.min(1.6, toward.length())));
+					reach(t, i, model(player, partial, point).add(-side(i) * 2.0, 0.0, 0.0), 0.7F, EXT_FAR);
+					flags |= PLACED;
+				}
+			}
+		}
+		// a fidget every few seconds: a Core's claws opening and shutting or telescoping out and back (Andy's pick); the
+		// nanites' legs lifting and flexing
+		if (f.idle() > 0.9F && f.fidget() >= 0 && mood < 0.5F) {
+			int i = (f.fidget() / 2) % Math.max(1, arms);
+			int o = i * VALUES;
+			float bell = Mth.sin(Mth.PI * f.fidgetAt());
+			if (nano) {
+				if (!walking) {
+					t[o] += 0.5F * bell;
+					t[o + 3] += 0.6F * bell;
+				}
+			} else if (f.fidget() % 2 == 0) {
+				t[o + 6] = Mth.lerp(bell, t[o + 6], 0.3F + 0.6F * Math.abs(Mth.sin(Mth.TWO_PI * f.fidgetAt())));
+			} else {
+				t[o + 5] = Math.max(t[o + 5], 1.0F + 1.6F * bell);
+			}
+		}
+		return flags;
+	}
+
+	/** {@code foe} (from the feet) in the world. */
+	private static Vec3 feetTo(Player player, float partial, Vec3 foe) {
+		return player.getPosition(partial).add(foe);
+	}
+
+	/**
+	 * The six legs' planted feet moved by the idle (Andy's picks): a foot never on a creature (to the free spot beside it,
+	 * lifted out of the way of one that walks under it); idle, a tip tapping, or the footing shifting.
+	 */
+	private static Vec3[] nanoFeet(Player player, com.jaymospowers.client.limbs.LimbPose.Frame f, Vec3[] claws) {
+		Vec3[] out = claws.clone();
+		Vec3 centre = player.position();
+		for (int i = 0; i < out.length; i++) {
+			Vec3 foot = out[i];
+			if (foot == null) {
+				continue;
+			}
+			if (com.jaymospowers.client.limbs.LimbPose.creatureAt(player, foot)) {
+				Vec3 away = new Vec3(foot.x - centre.x, 0.0, foot.z - centre.z);
+				away = away.lengthSqr() < 1.0E-4 ? new Vec3(side(i), 0.0, 0.0) : away.normalize();
+				Vec3 beside = foot.add(new Vec3(-away.z, 0.0, away.x).scale(side(i) * 0.7));
+				out[i] = com.jaymospowers.client.limbs.LimbPose.creatureAt(player, beside) ? foot.add(0.0, 0.7, 0.0) : beside;
+				continue;
+			}
+			if (f.idle() > 0.9F && f.fidget() >= 0 && (f.fidget() / 2) % out.length == i && f.mood() < 0.5F) {
+				float bell = Mth.sin(Mth.PI * f.fidgetAt());
+				if (f.fidget() % 2 == 0) {
+					// the tip tapping
+					out[i] = foot.add(0.0, 0.12 * Math.abs(Mth.sin(3.0F * Mth.PI * f.fidgetAt())), 0.0);
+				} else {
+					// shifting its footing a little, out and back
+					Vec3 away = new Vec3(foot.x - centre.x, 0.0, foot.z - centre.z);
+					out[i] = away.lengthSqr() < 1.0E-4 ? foot : foot.add(away.normalize().scale(0.2 * bell)).add(0.0, 0.15 * bell, 0.0);
+				}
+			}
+		}
+		return out;
 	}
 
 	/**
@@ -951,8 +1112,8 @@ public final class RigOctoClient {
 	/** (From {@link RigSuit#extract}) what the arms are doing on {@code player} this frame. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
 		// (a steam harness's arms are SteamHarnessLayer's)
-		float[] arms = RigOcto.wears(player) || (com.jaymospowers.power.nanite.form.NanoArms.out(player) || NANO_FOLDING.containsKey(player.getUUID()))
-			&& !state.isInvisible ? pose(player, partialTicks) : null;
+		float[] arms = RigOcto.wears(player) || (com.jaymospowers.power.nanite.form.NanoArms.out(player) || burstNano(player, partialTicks)
+			|| NANO_FOLDING.containsKey(player.getUUID())) && !state.isInvisible ? pose(player, partialTicks) : null;
 		state.setData(ARMS, arms);
 		state.setData(HELD, arms == null ? null : held(player));
 	}
@@ -1133,7 +1294,7 @@ public final class RigOctoClient {
 	/** The arms' pose on {@code player} this frame, eased on from the last; null when they aren't worn. */
 	private static float @Nullable [] pose(Player player, float partialTicks) {
 		UUID id = player.getUUID();
-		boolean nanoArms = !RigOcto.wears(player) && com.jaymospowers.power.nanite.form.NanoArms.out(player);
+		boolean nanoArms = !RigOcto.wears(player) && (com.jaymospowers.power.nanite.form.NanoArms.out(player) || burstNano(player, partialTicks));
 		// off the six legs: they draw back in round your waist rather than vanishing (and their roots stay where they were)
 		boolean foldingIn = !nanoArms && !RigOcto.wears(player) && !SteamHarness.in(player) && NANO_FOLDING.containsKey(id)
 			&& UNFOLD.getOrDefault(id, 0.0F) > 0.02F;
@@ -1194,7 +1355,7 @@ public final class RigOctoClient {
 
 	private static float[] pose(Player player, float partialTicks, UUID id, boolean moved) {
 		float now = player.level().getGameTime() + partialTicks;
-		boolean out = nano ? !folding : steam ? SteamHarness.working(player) : RigOcto.out(player);
+		boolean out = nano ? !folding : steam ? SteamHarness.working(player) : RigOcto.out(player) || burst(limbFrame(player, partialTicks));
 		float unfold = UNFOLD.getOrDefault(id, 0.0F);
 		if (nano) {
 			// the nanites' legs come out (or draw in) over the same half second as every other nanite change, by the clock

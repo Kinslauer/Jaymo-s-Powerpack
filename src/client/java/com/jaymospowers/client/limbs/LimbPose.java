@@ -98,6 +98,12 @@ public final class LimbPose {
 			return new Vector3f(-p.x / PLAYER_SCALE * 16.0F, (1.501F - p.y / PLAYER_SCALE) * 16.0F, p.z / PLAYER_SCALE * 16.0F);
 		}
 
+		/** A point on the body (the stood frame, as {@link #world}) where the get-up's move has it, from the feet in the world's axes. */
+		public Vec3 onBody(double sx, double sy, double sz) {
+			Vector3f p = this.body.transformPosition(new Vector3f((float) sx, (float) sy, (float) sz));
+			return this.world(p.x, p.y, p.z);
+		}
+
 		/** A point in the stood frame (blocks: +X right, +Y up, +Z back from the feet) turned to the world's axes. */
 		public Vec3 world(double sx, double sy, double sz) {
 			Vector3f p = new Vector3f((float) sx, (float) sy, (float) sz).rotateY((180.0F - this.yaw) * Mth.DEG_TO_RAD).mul(this.scale);
