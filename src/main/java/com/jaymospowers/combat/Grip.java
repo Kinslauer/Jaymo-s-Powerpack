@@ -224,7 +224,7 @@ public final class Grip {
 		apply(player);
 		Armed.Kind own = Armed.kind(player.getMainHandItem()), held = kind(player);
 		String line = !other ? "own" : own != null && held != own ? held == Armed.Kind.TWO_HAND ? "two" : "one" : "chosen";
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.grip." + line, ONE_HAND_MIGHT));
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.grip." + line));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.4F);
 	}
 

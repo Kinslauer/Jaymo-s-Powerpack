@@ -616,7 +616,7 @@ public final class WithinEditorScreen extends Screen {
 		Runnable flip = () -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Choose(!other));
 		this.hits.add(new Hit(x, y, w, 12, flip, flip));
 		if (over) {
-			UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.grip.tip", com.jaymospowers.combat.Grip.ONE_HAND_MIGHT), mouseX, mouseY);
+			UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.grip.tip"), mouseX, mouseY);
 		}
 	}
 
