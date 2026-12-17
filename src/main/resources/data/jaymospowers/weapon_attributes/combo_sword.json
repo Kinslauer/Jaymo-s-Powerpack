@@ -8,10 +8,21 @@
         "damage_multiplier": 1.0,
         "angle": 120,
         "upswing": 0.5,
-        "animation": "bettercombat:one_handed_slash_horizontal_right",
+        "animation": "jaymospowers:fiery_blade_one_handed_slash_horizontal_right",
         "swing_sound": {
           "id": "bettercombat:sword_slash"
-        }
+        },
+        "trail_particles": [
+          {
+            "particle_type": "slash180",
+            "x_addition": 0.0,
+            "y_addition": -0.1,
+            "z_addition": 0.0,
+            "local_yaw": 0.0,
+            "pitch_addition": 0.0,
+            "roll_set": -5.0
+          }
+        ]
       },
       {
         "hitbox": "HORIZONTAL_PLANE",
@@ -28,7 +39,7 @@
         "damage_multiplier": 1.0,
         "angle": 0,
         "upswing": 0.5,
-        "animation": "bettercombat:one_handed_stab",
+        "animation": "jaymospowers:fiery_blade_one_handed_stab",
         "swing_sound": {
           "id": "bettercombat:sword_slash"
         }
@@ -53,6 +64,18 @@
           "id": "bettercombat:mace_slash"
         }
       }
-    ]
+    ],
+    "trail_appearance": {
+      "default_appearance": {
+        "primary": {
+          "color_rgba": 3368932020,
+          "glows": false
+        },
+        "secondary": {
+          "color_rgba": 2324732544,
+          "glows": false
+        }
+      }
+    }
   }
 }

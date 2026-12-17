@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WeaponShowClient {
 	/** The stances with a draw and an inspect ({@code tools/gen_weapon_stances.py} SHOWS). */
-	static final Set<String> SHOWN = Set.of("longsword", "longsword_one", "greatblade", "iai_drawn", "kendo_chudan");
+	static final Set<String> SHOWN = Set.of("longsword", "longsword_one", "greatblade", "iai_drawn", "kendo_chudan", "sword");
 	/** The draw's length (ticks: its clip's 0.8 seconds). */
 	static final int DRAW_TICKS = 16;
 	/** Standing still this long out of a fight (ticks: 20 seconds) looks the weapon over by itself. */

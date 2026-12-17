@@ -644,7 +644,7 @@ KENDO = {
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
 KATANA = ("iai", "iai_drawn", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
 # (Vanilla+ has none of these: no katanas, no longswords)
-NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair")
+NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair", "blade")
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
 IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
 # the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
@@ -1022,7 +1022,7 @@ LOOPS["inspect"] = "play_once"
 
 def shows(name):
     """The stance's draw and inspect clips: (clip, frames)."""
-    feet = STANCES[name][0]
+    feet = STANCES[name][0] if name in STANCES else NARROW  # (Fiery's own stances, the sword's: narrow)
     return {clip: _swing(feet, frames, {}) for clip, frames in SHOWS[name].items()}
 
 
@@ -1097,6 +1097,51 @@ SHOWS["greatblade"] = {
                 (2.1, (-6, 2, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), along=GREAT_GRIP)),
                 (2.7, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), along=GREAT_GRIP)),
                 (3.2, (0, 0, 0), GREAT_REST)],
+}
+
+# One-handed swords and sabers (Andy's picks: after the four named weapons, one-handed swords and sabers): the one-handed
+# longsword's big cuts, ending in the sword stance's rest (Fiery's own clips), and a rising cut from behind the right hip.
+# One set for both: the stock swings they had (Better Combat's one_handed_*) give way to these in combo_sword and
+# combo_saber.
+SWORD_REST_ARMS = dict(right=(-0.25, 0.7, -0.65), item=(0.1, -0.4, -0.9), left=(0.3, 0.6, -0.4))
+
+
+def _rest_on(frames, rest):
+    """{@code frames} with the longsword's guard at either end swapped for {@code rest}."""
+    out = []
+    for t, turn, arms in frames:
+        out.append((t, turn, rest if arms is ONE_GUARD_ARMS else arms))
+    return out
+
+
+SWINGS_BLADE = {
+    "slash_horizontal_right": _rest_on(SWINGS_ONE["slash_horizontal_right"], SWORD_REST_ARMS),
+    "slash_horizontal_left": _rest_on(SWINGS_ONE["slash_horizontal_left"], SWORD_REST_ARMS),
+    "slash_vertical": _rest_on(SWINGS_ONE["slash_vertical"], SWORD_REST_ARMS),
+    "stab": _rest_on(SWINGS_ONE["stab_right"], SWORD_REST_ARMS),
+    # the rising cut: low behind the right hip, up across the body to high on the left, the free hand thrown back
+    "uppercut_right": [
+        (0.0, (25, -2, 0), dict(right=(-0.5, 0.8, 0.3), item=(-0.3, 0.5, 0.8), left=(0.4, 0.3, -0.9))),
+        (0.25, (15, 0, 0), dict(right=(-0.35, 0.85, -0.4), item=(-0.2, 0.6, -0.8), left=(0.45, 0.35, -0.8))),
+        (0.5, (-5, 6, 0.5), dict(right=(0.0, 0.0, -1.0), item=(0.2, -0.7, -0.7), left=(0.5, 0.5, 0.2))),
+        (0.72, (-20, 8, 0.5), dict(right=(0.3, -0.75, -0.55), item=(0.4, -0.9, 0.1), left=(0.4, 0.6, 0.4))),
+        (1.0, (0, 0, 0), SWORD_REST_ARMS),
+    ],
+}
+for _k, _frames in SWINGS_BLADE.items():
+    MOVES["blade_one_handed_" + _k] = _swing(NARROW, _frames, {})
+SHOWS["sword"] = {
+    "draw": [(0.0, (12, 2, 0), _DRAW_START), (0.3, (-4, 3, 0), _DRAW_UP),
+             (0.55, (0, 0, 0), dict(right=(-0.15, 0.3, -0.95), item=(0.4, -0.85, -0.3), left=(0.3, 0.7, -0.4))),
+             (0.8, (0, 0, 0), SWORD_REST_ARMS)],
+    # raised to sight down the edge, the free hand's fingers along the flat; turned over; a twirl back down to rest
+    "inspect": [(0.0, (0, 0, 0), SWORD_REST_ARMS),
+                (0.5, (0, 2, 0), dict(right=(-0.1, 0.3, -0.95), item=(0.0, -1.0, 0.05), left=(0.2, 0.25, -0.95))),
+                (1.3, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.15, -0.25), left=(0.3, 0.2, -0.95))),
+                (2.0, (-6, 1, 0), dict(right=(-0.1, 0.25, -0.95), item=(0.95, -0.2, -0.25), left=(0.3, 0.2, -0.95))),
+                (2.4, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), left=(0.3, 0.6, -0.4))),
+                (2.8, (4, 0, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.6, 0.5, -0.6), left=(0.3, 0.6, -0.4))),
+                (3.2, (0, 0, 0), SWORD_REST_ARMS)],
 }
 
 
@@ -1222,8 +1267,8 @@ def main():
         if clip in LOOPS:
             converted["loop"] = LOOPS[clip]
         for out in OUT_DIRS:
-            if out == OUT_DIRS[1] and any(name.startswith("fiery_%s_" % k) for k in NOT_KITCHEN):
-                # (Vanilla+ has no katanas or longswords)
+            if out == OUT_DIRS[1] and (any(name.startswith("fiery_%s_" % k) for k in NOT_KITCHEN) or clip in ("draw", "inspect")):
+                # (Vanilla+ has no katanas or longswords, nor the draw and the inspect)
                 continue
             if out == OUT_DIRS[2] and (name.endswith("_guard_long") or name.endswith("_guard_hanging")):
                 # (the long and hanging guards are the player's guard wheel; Kingdoms' fighters stand on the three lines)
