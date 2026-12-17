@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 13:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 13:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3643 spirit tablets - Jung's tablet quest (Kingdoms, 2026-12-17)
+- [ ] #3642 every weapon's swings drawn with our own animations (Powers, Kingdoms, 2026-12-17)
 - [ ] #3641 sword and saber animations - bigger one-handed cuts, smear, draw/inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3640 katana animations - Iai stays drawn until Y, drawn stance, smear, draw/inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3639 dual wield animations - hand about, X cross, double sweep (Powers, Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3580 /unlockall is for ops only (Powers, 2026-12-17)
 - [ ] #3579 realm cell blocks under the seat, a jailer, every lock-up moved in (Kingdoms, 2026-12-17)
 - [ ] #3578 standing down - holster or leave combat mode to calm pets and beasts (Powers, Kingdoms, 2026-12-17)
-- [ ] #3577 Within combat at real speed (Powers, Kingdoms, 2026-12-17)
-- …and 1543 older ones.
+- …and 1544 older ones.
 
 ## Health
 
