@@ -73,6 +73,11 @@ public final class FinisherPose {
 	 * blade, a club, a gun or bow. Bare-handed (or a whip) it's {@link #KEYS}' own {@code Q_CHOKE}.
 	 */
 	static final Map<Finishers.Kind, Key[]> CHOKE_HOLDS = new EnumMap<>(Finishers.Kind.class);
+	/**
+	 * Stamped Out with something in hand (Andy, 2026-12-17: the head stomp is every weapon's fallen-foe finisher): the weapon
+	 * held low at the side, the off arm thrown out for balance, the feet as the bare-handed stomp's.
+	 */
+	static Key[] STOMP_ARMED;
 
 	static {
 		// Run Through: both hands up high with the point turned down, driven in on one knee, twisted, wrenched free
@@ -288,6 +293,17 @@ public final class FinisherPose {
 			k(33, 0.14F, 20, 0, -0.15F, 0, 0.25F, -0.15F, 0, -0.25F, 0.1F, 0.1F, 0.75F, 0),
 			k(35, 0.12F, 18, 0, -0.2F, 0, 0.2F, -0.2F, 0, -0.2F, 0.05F, 0.05F, 0.72F, 0),
 			rest(38, 0)});
+		// (the same stomp armed: the main arm hangs at the side with the weapon low, the off arm out wide for balance)
+		Key liftArmed = k(0, -0.02F, -6, 0, -0.12F, 0, 0.12F, -0.5F, 0, -0.55F, -1.35F, 0.1F, 0.55F, 0);
+		Key stampArmed = k(0, 0.08F, 14, 0, -0.08F, 0, 0.1F, -0.3F, 0, -0.45F, 0.05F, 0.05F, 0.7F, 0);
+		STOMP_ARMED = new Key[] {
+			rest(0, 0),
+			at(liftArmed, 8), at(stampArmed, 13), at(stampArmed, 15),
+			turned(liftArmed, 19, 4), turned(stampArmed, 23, 4), turned(stampArmed, 25, 2),
+			k(29, -0.05F, -12, 0, -0.15F, 0, 0.15F, -0.7F, 0, -0.7F, -1.65F, 0.15F, 0.6F, 0),
+			k(33, 0.14F, 20, 0, -0.05F, 0, 0.1F, -0.25F, 0, -0.5F, 0.1F, 0.1F, 0.75F, 0),
+			k(35, 0.12F, 18, 0, -0.08F, 0, 0.1F, -0.3F, 0, -0.45F, 0.05F, 0.05F, 0.72F, 0),
+			rest(38, 0)};
 		// Head on the Stone (a zombie, bare-handed): down on a knee at the head, both hands on it, lifted and beaten on the
 		// ground three times, the last from higher up
 		Key hold = k(0, 0.5F, 42, 0, -0.45F, -0.3F, -0.05F, -0.4F, 0.3F, 0.05F, -1.15F, 1.35F, 0.7F, 0);
@@ -966,6 +982,9 @@ public final class FinisherPose {
 		Key[] keys = KEYS.get(kind);
 		if (kind == Finishers.Kind.Q_CHOKE) {
 			keys = CHOKE_HOLDS.getOrDefault(Finishers.holdFor(entity.getMainHandItem()), keys);
+		}
+		if (kind == Finishers.Kind.STOMP && !entity.getMainHandItem().isEmpty()) {
+			keys = STOMP_ARMED;
 		}
 		if (keys == null || t < 0.0F || t >= kind.length) {
 			state.setData(KEY, null);
