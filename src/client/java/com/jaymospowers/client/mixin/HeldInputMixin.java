@@ -54,7 +54,8 @@ abstract class HeldInputMixin {
 		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)
 			|| com.jaymospowers.client.finisher.TakedownsClient.ownsUse()
 			|| FightingClient.attackHeld()
-			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse((Minecraft)(Object)this)) {
+			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse((Minecraft)(Object)this)
+			|| com.jaymospowers.client.freerun.WeaponStabClient.owns((Minecraft)(Object)this)) {
 			ci.cancel();
 		}
 	}
