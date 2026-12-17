@@ -533,7 +533,8 @@ public final class FightingClient {
 	/**
 	 * The launcher's buffer (Andy, 2026-12-12: "change the launcher to a buffered crouch (shift) + attack, like deepwoken
 	 * does it"; the picks, 2026-12-13): in combat mode, on the ground, Shift and a click within this many ticks of each
-	 * other (0.3 s), in either order, throw the launcher. Shift held down counts the whole time it's held.
+	 * other (0.3 s), in either order, throw the launcher. Shift held down counts the whole time it's held, but only with no
+	 * movement key down ({@link #steering}: Andy, 2026-12-17, W/A/D/S steer wins over the launcher).
 	 */
 	public static final int LAUNCHER_WINDOW = 6;
 	/** Shift as it was last tick, and when it last went down (game time). */
@@ -549,7 +550,17 @@ public final class FightingClient {
 	 */
 	private static boolean launcherShift(Minecraft minecraft, LocalPlayer player, long now) {
 		return active() && minecraft.gui.screen() == null && airTicks == 0 && player.onGround() && !player.isPassenger()
-			&& (minecraft.options.keyShift.isDown() || now - shiftPressedAt <= LAUNCHER_WINDOW) && !yieldsAttack();
+			&& (minecraft.options.keyShift.isDown() || now - shiftPressedAt <= LAUNCHER_WINDOW) && !yieldsAttack() && !steering(player);
+	}
+
+	/**
+	 * Whether a movement key is held (Andy, 2026-12-17, his launcher pick l1: "Only Shift + click with no other key held
+	 * (W/A/D/S steer wins over the launcher)"): a crouched click with W, A, D or S down is that key's steered blow, not the
+	 * launcher.
+	 */
+	private static boolean steering(LocalPlayer player) {
+		net.minecraft.world.entity.player.Input keys = player.input.keyPresses;
+		return keys.forward() || keys.backward() || keys.left() || keys.right();
 	}
 
 	/** A click: with Shift the launcher's, it's asked for; otherwise it's kept for a Shift just after. */
