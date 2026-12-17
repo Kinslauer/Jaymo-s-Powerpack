@@ -16462,3 +16462,7 @@ Built; not played.
 - Holding the keys takes nothing from them: the guard and the weapon's own right-click work as before.
 - Classes: `combat/GroundStab` (hooked into `WallBang.knocked`), client `combat/GroundStabClient`; marks from `freerun/BladeMarks`. `GroundStab.addBracer` lets other mods' fighters dig in too.
 - Same move as Vanilla+ (Kitchen). Built; not played.
+
+## 0.35.80 (2026-12-17): ground stab - bosses dig in too, now and then (#3618)
+
+- **Bosses brace**: a boss with a blade in hand now and then (about a third of pushes) digs it in when knocked back, skidding a short way and leaving the scraped line. Kingdoms guards and knights do the same through Kingdoms.
