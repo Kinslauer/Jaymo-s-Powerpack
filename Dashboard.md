@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 22:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 22:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3585 sprint attacks - a running blow of its own per weapon, fist line and power (Powers, Kingdoms, 2026-12-17)
 - [ ] #3584 Heavies ragdoll posture-broken fighters; heavy weapons and Might roll for it (Powers, Kitchen, 2026-12-17)
 - [ ] #3583 held for a hearing before any punishment: charge sheet, the walk in, the court, the sentence paper, lashes and the stocks (Kingdoms, 2026-12-17)
 - [ ] #3582 Steer your attacks with W/A/D/S; finisher always the 4th hit (Powers, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3506 Armour turns blade cuts; heal straight out of the healer's satchel (Powers, Kingdoms, Kitchen, 2026-12-16)
 - [ ] #3502 Recurring cast: four more, and foes who come back (Kingdoms, 2026-12-16)
 - [ ] #3501 Recurring cast: the same people come back (Kingdoms, 2026-12-16)
-- [ ] #3500 How talks feel, the story map and your companions (Kingdoms, 2026-12-16)
-- …and 1511 older ones.
+- …and 1512 older ones.
 
 ## Health
 
