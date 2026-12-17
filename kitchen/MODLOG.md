@@ -4894,3 +4894,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 - Peeled stains (blood magic, `Brush.erode`) lose pixels from the edge in, small red bits rising off them.
 - Cost: stains as before (2047 at most, one quad each); up to 192 water puffs + 400 tinted blocks (2 quads each) in one batch; up to 512 Powers streaks a frame.
 - Built (Kitchen, Powers, Kingdoms compile); not played.
+
+## 0.9.53 (2026-12-17): Vanilla+: no swings or item use during the execution camera (#3671)
+
+- Same as Powers' (Andy 2026-12-17): while the execution camera has the view, attack and use read as up and nothing swings, digs, uses, eats or places (`pw/client/HandsOff`, `HandsOffKeysMixin`, `HandsOffActionsMixin`). When it ends, a held button stays dead until you let go, and clicks are swallowed for 2 more seconds. Off with Powers loaded, like the rest of `pw`.
+- Built; not played.

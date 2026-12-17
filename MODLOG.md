@@ -16717,3 +16717,18 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17).
 - **Throwing off an execution reads now** (Andy: "there should be a readable animation when players or npcs throw off an execution"), for every execution that can be thrown off: the one on the ground draws both knees to the chest and drives both feet into the executioner (from the belly, both heels kicked back); a machine, or a body with a broken leg, shoves with both arms; an animal heaves with its legs; one taken on its feet drives its elbows back out of the hold (`client/wounds/ThrowOffPose`, in `DownedPose`, `CrawlPose`, `VictimPose`, from the synced `ExecutionLock.THREW_OFF`). The executioner takes the kick, staggers back a step or two, then goes down on its back (a player into Kitchen's ragdoll, a mob floored, as before). A player who throws one off sees the film hold on the two of them for the kick. Then the one who threw it off comes up through a knee to their feet if their body lets them (a player: head, body and arms not red and legs to stand on; a mob: no bleeding-out clock); otherwise they stay down, spared (`ExecutionLock.throwOff`, `landed`, `fall`, `up`).
 - **Attacks from the ground are drawn** (Andy: "enemies attacking from the ground need some kind of animation for it, right now it's invisible"): a grounded mob's attack is synced (`GroundFight.STRIKE`) and drawn over how it lies, tripped or downed (`client/wounds/GroundStrikePose`, in `TrippedPose` and `DownedPose`): the slash is either up on an elbow swept low at the shins or sat up in an overhand chop at the legs (at random); a trained fighter's sweep is either one leg arced round at the ankles from a hip or both legs scissored shut (at random); a downed zombie's claw is an arm thrown out and raked back, its grab both arms reaching for the legs and then a bite, its bite the head and shoulders lunging up. Nothing strikes from the ground while limp in the ragdoll or while getting up (Kitchen draws that rise, so a strike there couldn't be shown).
 - Compiled; not played.
+
+## 0.36.14 (2026-12-17): No swings or item use in cutscenes or while something else has your body (#3671)
+
+- Andy's ask: "the left click fires swing often when unintended can you stop it from firing within cutscenes and when you dont have direct control?" He took every suggestion on the picks page and added one note: "and for a few seconds after so buffered clicks are swallowed".
+- **New `client/HandsOff`**: attack and use read as up and their presses are spent (`HandsOffKeysMixin` on `KeyMapping`). Nothing swings, digs, uses, eats or places (`HandsOffActionsMixin`, priority 900 so it runs before Better Combat). This applies during:
+  - your own ultimate's film (the click that skips it only skips it)
+  - a beam battle's film (right click is still the clash's timing press, but it uses nothing)
+  - the execution camera
+  - the eyes opening on a wake
+  - Ji AFK Cinematic's idle camera in its normal mode (not while fishing, not set to stay on), so the click that brings you back doesn't swing
+  - being carried, dragged, netted or tied
+  - being locked under someone's execution of you
+- When one ends, a button still held stays dead until you let go, and every click is swallowed for 2 more seconds (`HandsOff.GRACE_MS`).
+- Struggles still count a swing at nothing (`StruggleKeys` reads attack as it really is). The ultimate film's skip reads the real keys too (`HandsOff.raw`).
+- Built; not played.
