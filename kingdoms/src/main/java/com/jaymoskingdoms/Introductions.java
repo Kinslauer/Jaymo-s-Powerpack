@@ -145,6 +145,8 @@ public final class Introductions {
 
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("introduction attachments: {} {} {}", KNOWN, STRUCK, TITLE);
+		// (Andy's pick f6) Powers' body menu names a stranger as you know them
+		PowersCompat.knownNames();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
 			Commands.literal("introduce").executes(c -> introduce(c.getSource().getPlayerOrException()))));
 		ServerTickEvents.END_SERVER_TICK.register(Introductions::tick);

@@ -5541,6 +5541,24 @@ public final class PowersCompat {
 		}
 	}
 
+	/**
+	 * (Andy's pick f6, 2026-12-17) Powers' body menu and "Reviving ..." bar name a body as the player knows them
+	 * ({@link Introductions#called}): a stranger you haven't met is "Male Villager" there too, not their real name.
+	 */
+	@SuppressWarnings("unchecked")
+	static void knownNames() {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.BodyMenu").getField("KNOWN_NAME").get(null);
+			((java.util.List<java.util.function.BiFunction<net.minecraft.world.entity.player.Player, net.minecraft.world.entity.Entity, net.minecraft.network.chat.Component>>)list)
+				.add(Introductions::called);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' BodyMenu.KNOWN_NAME (older Powers?)", e);
+		}
+	}
+
 	/** (Andy's pick f1) Adds {@code refuses} to Powers' {@code Downed.REFUSES_FOOD}: what a downed one won't be fed to get them up. */
 	@SuppressWarnings("unchecked")
 	static void refusesFood(java.util.function.BiPredicate<net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack> refuses) {

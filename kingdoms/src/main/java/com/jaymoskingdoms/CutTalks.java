@@ -87,7 +87,7 @@ public final class CutTalks {
 		final boolean you;
 		/** A question they came over to ask, put to you again once they're back ({@link Approaches#cutOff}). */
 		final @Nullable Predicate<ServerPlayer> reask;
-		final long at;
+		long at;
 		long overAt = -1L;
 
 		Cut(Mob mob, UUID player, Cause cause, @Nullable Component what, boolean you, @Nullable Predicate<ServerPlayer> reask, long at) {
@@ -184,6 +184,14 @@ public final class CutTalks {
 				continue;
 			}
 			long now = level.getGameTime();
+			if (RescueTalk.holdsComeback(mob, player, now)) {
+				// (Andy's pick f1, 2026-12-17) got back on their feet by you: the thanks first, and this a few seconds after it
+				c.at = now;
+				if (c.overAt >= 0) {
+					c.overAt = now;
+				}
+				continue;
+			}
 			if (mob.isSleeping()) {
 				// (gone to bed since: next time)
 				it.remove();
@@ -264,6 +272,10 @@ public final class CutTalks {
 		RandomSource random = level.getRandom();
 		Component line = line("back", BACK_LINES, player, c.mob, c.cause, c.what, c.you, random);
 		Speech.sayTo(level, c.mob, player, line, Speech.WHITE);
+		if (TalkThreads.has(c.mob, player, RescueTalk.KIND)) {
+			// (their thanks and offer are the question put to you just now: the old one isn't put back over it)
+			return;
+		}
 		if (c.reask != null && c.reask.test(player)) {
 			return;
 		}
