@@ -24,6 +24,8 @@ import net.minecraft.world.entity.player.Player;
  * <li>{@link FightSkill#TRAINED} and up: after you hit one line a few times running they move to cover it, a beat late;
  * fewer hits and less late the better they are, and some are stubborn and don't.</li>
  * <li>{@link FightSkill#MASTER}: they also read your aim, moving to cover where you're looking to strike before you do.</li>
+ * <li>{@link FightSkill#TRAINED} and up bite on a feint (Andy's a4): they move at once to the line it showed, which leaves the
+ * others open for your real blow.</li>
  * </ul>
  */
 final class NpcGuardLines {
@@ -38,6 +40,11 @@ final class NpcGuardLines {
 	private static final int[] LAG_LEAST = {0, 14, 8, 5}, LAG_MOST = {0, 30, 18, 12};
 	/** By step: the chance they don't move at all (least and most). */
 	private static final float[] STUBBORN_LEAST = {1.0F, 0.15F, 0.05F, 0.0F}, STUBBORN_MOST = {1.0F, 0.4F, 0.25F, 0.12F};
+	/**
+	 * By step: the chance they follow the line a feint showed (least and most; Andy's a4). The keener the eye the more
+	 * often a fighter sees a feint for what it is, so the best bite a little less.
+	 */
+	private static final float[] BITE_LEAST = {0.0F, 0.8F, 0.65F, 0.45F}, BITE_MOST = {0.0F, 1.0F, 0.9F, 0.8F};
 	/** A master's chance to follow your aim each look (least and most). */
 	static final float READ_LEAST = 0.35F, READ_MOST = 0.8F;
 	/** A green fighter's whim: how often it may change line for nothing (ticks), and the most likely it does then. */
@@ -47,12 +54,14 @@ final class NpcGuardLines {
 	static final int DRIFT_LEAST = 120, DRIFT_MOST = 300;
 
 	/** Who they are: rolls in [0, 1), each read through the step they're at now. */
-	private record Habit(int favourite, float hits, float lag, float stubborn, float read, float fidget, float fidgetEvery, float drift) {
+	private record Habit(int favourite, float hits, float lag, float stubborn, float read, float fidget, float fidgetEvery, float drift,
+		float bite) {
 		static Habit of(Mob mob) {
 			Random r = new Random(mob.getUUID().getMostSignificantBits() * 31L ^ mob.getUUID().getLeastSignificantBits() ^ 0x6A41L);
 			float pick = r.nextFloat();
 			int favourite = pick < 0.5F ? MID : pick < 0.75F ? HIGH : LOW;
-			return new Habit(favourite, r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat());
+			return new Habit(favourite, r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(), r.nextFloat(),
+				r.nextFloat());
 		}
 	}
 
@@ -61,7 +70,7 @@ final class NpcGuardLines {
 		int line;
 		int pending = NONE;
 		long pendingAt, nextFidget = Long.MIN_VALUE, nextRead, lastHitAt = Long.MIN_VALUE / 2, movedAt;
-		int lastHitLine = NONE, running;
+		int lastHitLine = NONE, running, bitAt = NONE;
 
 		State(Habit habit) {
 			this.habit = habit;
@@ -111,6 +120,18 @@ final class NpcGuardLines {
 				}
 			}
 		} else {
+			int feint = PowersCompat.feintLine(mob);
+			if (feint >= LOW && feint <= HIGH && feint != s.line && feint != s.bitAt) {
+				// (a4: a trained fighter follows the line your feint showed, at once; most bite, some see through it)
+				s.bitAt = feint;
+				if (mob.getRandom().nextFloat() < Mth.lerp(h.bite(), BITE_LEAST[step], BITE_MOST[step])) {
+					s.line = feint;
+					s.pending = NONE;
+					s.movedAt = now;
+				}
+			} else if (feint == NONE) {
+				s.bitAt = NONE;
+			}
 			if (s.pending == NONE && foe instanceof Player && step == FightSkill.MASTER && now >= s.nextRead) {
 				// (a master reads where you mean to strike)
 				s.nextRead = now + READ_EVERY;

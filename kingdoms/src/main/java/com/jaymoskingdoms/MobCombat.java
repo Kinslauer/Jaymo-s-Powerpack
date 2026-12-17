@@ -691,6 +691,8 @@ public final class MobCombat {
 		if (target == null || !target.isAlive() || target.level() != level
 			|| gap(mob, target) > reach + 0.25 + slack(target) && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, mob.getSoundSource(), 0.6F, 0.8F);
+			// (Andy's pick a1, 2026-12-17) a swing that misses leaves it open for a moment (Powers' OpenLines)
+			PowersCompat.whiffed(mob);
 			return;
 		}
 		if (heavy) {
@@ -1276,6 +1278,8 @@ public final class MobCombat {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, mob.getSoundSource(), move.volume(), pitch);
 		}
 		if (hits.isEmpty()) {
+			// (Andy's pick a1) a swing that strikes no one leaves it open for a moment
+			PowersCompat.whiffed(mob);
 			return;
 		}
 		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);

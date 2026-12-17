@@ -485,6 +485,71 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- guard gaps (Powers' OpenLines: a miss, a winded breather, a feint open someone up) ----
+	private static boolean lookedForGaps;
+	private static java.lang.invoke.@Nullable MethodHandle openAll, whiffed, feintLine;
+
+	private static void gapsLookup() {
+		if (lookedForGaps) {
+			return;
+		}
+		lookedForGaps = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.combat.OpenLines");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			openAll = lookup.findStatic(c, "openAll", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+			whiffed = lookup.findStatic(c, "whiffed", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+			feintLine = lookup.findStatic(c, "feintLine", java.lang.invoke.MethodType.methodType(int.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			openAll = null;
+			whiffed = null;
+			feintLine = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no guard gaps", e);
+		}
+	}
+
+	/** (Powers' {@code OpenLines#openAll}) {@code body}'s guard is down on every line for {@code ticks} (a winded person). */
+	public static void openAll(LivingEntity body, int ticks) {
+		gapsLookup();
+		if (openAll == null) {
+			return;
+		}
+		try {
+			openAll.invokeExact(body, ticks);
+		} catch (Throwable e) {
+			// (no gap)
+		}
+	}
+
+	/** (Powers' {@code OpenLines#whiffed}) {@code body} swung and missed: open on every line for a moment. */
+	public static void whiffed(LivingEntity body) {
+		gapsLookup();
+		if (whiffed == null) {
+			return;
+		}
+		try {
+			whiffed.invokeExact(body);
+		} catch (Throwable e) {
+			// (no gap)
+		}
+	}
+
+	/** (Powers' {@code OpenLines#feintLine}) The line a player's feint is showing {@code body} just now, or {@link Integer#MIN_VALUE}. */
+	public static int feintLine(LivingEntity body) {
+		gapsLookup();
+		if (feintLine == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) feintLine.invokeExact(body);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
 	// ---- sprint attacks (Powers' SprintAttacks: NPCs running at you throw their weapon's) ----
 	private static boolean lookedForSprint;
 	private static java.lang.invoke.@Nullable MethodHandle sprintClip, sprintLanded, sprintRunning;
