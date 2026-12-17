@@ -26646,3 +26646,9 @@ Built; not played.
 - Classes: new `DenWays` (the way record, siting, stair, shut look, woodshed `den_shed`, crowd, sightings); `Underworld.Den` gains its `way` (`door()`, `stairs()`, `passage`, `denAt`, `move`); `Speakeasy.buildRoom`/`buildShaft`/`roomFits`/`fill`/`backSpot`/`hideSpot`; `DenRaids`, `Bookies`, `SecretHatches`, `DeadWord`, `Bearers`, `Gravediggers`, `Looters`, `Frights`, `TakeCover`, `FightPit.forget`, `MohkneeGang`, `ChalkMarks`.
 - Cost: siting looks over about a thousand columns round the seat once a day while a realm needs a site; the den check (every 2 seconds per loaded den) adds a crowd look in a small box, a body look in the den, and a sight check only while a way stands open with a player near.
 - Built; not played.
+
+## 0.22.16 (2026-12-17): claws rake: vampire claw arts and NPC pairs (#3658)
+
+- **Vampire claw arts use the rakes** (Andy's claw picks): Rake's three slashes are drawn as a rake down, a level rake from the other hand, and a rake down, each with the claws' three streaks. Rend is a rising rip, and Pounce lands with the lunging two-claw thrust (`ClawArts`, `PowersCompat.clawRake`). Without Powers or Better Combat the arm swings as before.
+- **NPCs with a claw in each hand** rake hand about and end in the double rake, as players do (`MobCombat.CLAW_PAIR_CLIPS`). NPCs with one claw throw the claw's own rakes from its attacks.
+- Built; not played.
