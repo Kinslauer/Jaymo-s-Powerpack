@@ -16472,3 +16472,8 @@ Built; not played.
 Practice weapons now fight by their own rules. A waster's blow takes posture and knocks a feather out of you. It bruises where it lands and never cuts, bleeds, breaks a limb or takes one off. It takes only half the health a real blow would, and never your last heart, so a waster can't down or kill anyone, and its bruises mend by themselves.
 
 Built; not played.
+
+## 0.35.82 (2026-12-17): Vanilla-style polearm textures (#3609)
+
+Redrew all 29 Armory polearm textures (bec de corbin, glaives, war scythes, lances, spears, pitchfork, twinblade, and quarterstaves) in the vanilla 26.3 style with compact axe-sized heads, wooden shafts, and vanilla material palettes.
+Added 14 vanilla-style halberd and spear texture overrides for Balkon's WeaponMod Legacy (MIT license) in the built-in `held_3d` resource pack across wood, stone, copper, iron, gold, diamond, and netherite.
