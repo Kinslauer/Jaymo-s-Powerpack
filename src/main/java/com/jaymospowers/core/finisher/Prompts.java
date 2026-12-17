@@ -134,11 +134,19 @@ public final class Prompts {
 
 	// ---- the server's side -----------------------------------------------------------------------------------------------
 
+	/**
+	 * Whether finishers ask for keys at all. Off (Andy, 2026-12-17: "the execution QTEs usually get thrown off because the
+	 * enemy gets up, so remove the QTEs for now"): every finisher plays straight through, a kneeling boss ({@link #OPEN})
+	 * and a power's own too. Turn it back on here; the rest is left as it was.
+	 */
+	public static final boolean ENABLED = false;
+
 	/** A finisher begins on {@code body}: prompted if they are open to one, or it is a power's own ({@link PowerFinishers}). */
 	static void begin(ServerPlayer player, LivingEntity body, Finishers.Kind kind) {
 		PASSED.remove(player.getUUID());
 		HELD.remove(player.getUUID());
-		if (open(body) || kind.strike == Finishers.Strike.POWER) {
+		player.removeAttached(PROMPTED);
+		if (ENABLED && (open(body) || kind.strike == Finishers.Strike.POWER)) {
 			player.setAttached(PROMPTED, true);
 		}
 	}

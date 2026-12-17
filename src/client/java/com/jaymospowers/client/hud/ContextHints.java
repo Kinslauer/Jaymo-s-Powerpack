@@ -67,9 +67,13 @@ public final class ContextHints {
 	 * blue for a takedown, instead of white. Lines without one (other mods' too) stay as they were.
 	 */
 	public static final String TONE = ":", KILL = "kill", TAKEDOWN = "takedown";
-	/** (Andy, 2026-12-17) Shift + left click: Kill, in red; Shift + right click: Spare, in blue (finisher.TakedownsClient). */
-	static final String[] KILL_LINE = {TAP + TONE + KILL, "jaymospowers.context.kill", "key.sneak", "key.attack"},
-		SPARE_LINE = {TAP + TONE + TAKEDOWN, "jaymospowers.context.spare", "key.sneak", "key.use"};
+	/**
+	 * (Andy, 2026-12-17) Shift + hold left click: Kill, in red; Shift + hold right click: Spare, in blue, or with questioning
+	 * there, "spare (hold on: question)" (finisher.TakedownsClient).
+	 */
+	static final String[] KILL_LINE = {HOLD + TONE + KILL, "jaymospowers.context.kill", "key.sneak", "key.attack"},
+		SPARE_LINE = {HOLD + TONE + TAKEDOWN, "jaymospowers.context.spare", "key.sneak", "key.use"},
+		QUESTION_LINE = {HOLD + TONE + TAKEDOWN, "jaymospowers.context.spare_question", "key.sneak", "key.use"};
 	/** The kill's red and the takedown's blue. */
 	private static final int KILL_COLOUR = 0xFF5050, TAKEDOWN_COLOUR = 0x5AA8FF;
 
@@ -129,10 +133,11 @@ public final class ContextHints {
 					with.add(KILL_LINE);
 				}
 				if (com.jaymospowers.client.finisher.TakedownsClient.spareOffered(minecraft)) {
-					with.add(SPARE_LINE);
+					with.add(com.jaymospowers.client.finisher.TakedownsClient.questionOffered(minecraft) ? QUESTION_LINE : SPARE_LINE);
 				}
 				for (String[] line : now) {
-					if (with.size() < MAX_LINES && !java.util.Arrays.equals(line, KILL_LINE) && !java.util.Arrays.equals(line, SPARE_LINE)) {
+					if (with.size() < MAX_LINES && !java.util.Arrays.equals(line, KILL_LINE) && !java.util.Arrays.equals(line, SPARE_LINE)
+						&& !java.util.Arrays.equals(line, QUESTION_LINE)) {
 						with.add(line);
 					}
 				}
@@ -272,16 +277,20 @@ public final class ContextHints {
 		if (Downed.isDowned(player) || Carry.isCarried(player) || Carry.isCarried(body)) {
 			return;
 		}
+		// (Andy's card, 2026-12-17) while Shift + right click spares them, it's the spare's: reviving is the body menu's then
+		boolean spare = com.jaymospowers.client.finisher.TakedownsClient.spareOffered(Minecraft.getInstance());
 		if (Downed.isDowned(body)) {
-			list.add(line(HOLD, "jaymospowers.context.revive", "key.sneak", "key.use"));
+			if (!spare) {
+				list.add(line(HOLD, "jaymospowers.context.revive", "key.sneak", "key.use"));
+			}
 			// (Andy's picks, 2026-12-13: "a tap of right-click drags a body"; the body menu is the interact key's, its prompt)
 			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
 		} else if (Carry.bound(body)) {
 			// (Andy, 2026-12-13) hogtied on their feet: a tap drags them too
 			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
 		}
-		if (!com.jaymospowers.client.finisher.TakedownsClient.spareOffered(Minecraft.getInstance())) {
-			// (while Shift + right click spares them, a tap of it is the spare's: the search is the body menu's then)
+		if (!spare) {
+			// (while Shift + right click spares them, the search is the body menu's too)
 			list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
 		}
 	}

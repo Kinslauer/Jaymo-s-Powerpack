@@ -1,10 +1,15 @@
 package com.jaymospowers.client.finisher;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.Takedowns;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,27 +23,33 @@ import org.jspecify.annotations.Nullable;
  * posture broken or otherwise when the takedown prompt shows up"). It replaces the Takedowns window (Dege, 2026-12-13),
  * where you turned your view left or right to pick.
  * <p>
- * While someone takeable is in reach ({@link #candidate}) the hint box says so in red and blue ({@code hud.ContextHints}):
+ * While someone takeable is in reach ({@link #candidate}) the hint box says so in red and blue ({@code hud.ContextHints}).
+ * Andy's picks the same day: each is a hold of about 0.3 s, so a stray click in a fight sets nothing off, and "you should see
+ * a fill from the center to the respective side in that color" ({@link #draw}):
  * <ul>
- * <li>Shift + left click is the kill ("Kill"): the execution on one down or posture broken, the stealth kill on one who never
- * saw you. That goes through the execution's own hold ({@link FinisherClient}), which no longer stops to ask question or
- * kill.</li>
- * <li>Shift + right click is the spare ("Spare", {@link Finishers.Takedown} not lethal): one down held for questioning
- * (a questioning perk) or put out cold, one posture broken swept to the ground and the same, Quiet Word's choke hold or the
- * choke-out on one who never saw you, or your power's takedown (Chrono, Web) on your lock-on foe further off. On someone
- * lying downed, where Shift + right click searches pockets (a tap) and revives (a hold), it goes on the let-go of a tap
- * ({@link #TAP_TICKS}); held longer, it's the revive's as before. Anyone else, it goes on the press.</li>
+ * <li>Shift + left click held is the kill ("Kill", red, to the left): the execution on one down or posture broken, the
+ * stealth kill on one who never saw you. That goes through the execution's own hold ({@link FinisherClient}), which now
+ * fills for {@link FinisherClient#HOLD_TICKS} and no longer stops to ask question or kill.</li>
+ * <li>Shift + right click held is the spare ("Spare", blue, to the right; {@link Finishers.Takedown}, not lethal): let go
+ * once it's filled ({@link #OUT_TICKS}) and one down is put out cold, one posture broken swept to the ground and the same,
+ * one who never saw you taken in Quiet Word's choke hold or choked out, or your power's takedown (Chrono, Web) goes at your
+ * lock-on foe further off. Held on to {@link #QUESTION_TICKS} (the picks: "Shift + right hold (0.5 s) questions them"),
+ * one down is held for questioning instead, with a questioning perk. On someone down this is all Shift + right click does
+ * while it's offered: reviving them is the body menu's (Andy's card, 2026-12-17).</li>
  * </ul>
  * The server decides what it is. While the right click is the spare's, until it's let go, it uses nothing else
  * ({@link #ownsUse}, from {@code HeldInputMixin}).
  */
 public final class TakedownsClient {
-	/** On someone lying downed: a right click let go within this many ticks was a tap, the spare's; held past it, the revive's. */
-	static final int TAP_TICKS = 6;
+	/** The spare's hold: filled at this many ticks (let go then: out cold), and held on to this many, the questioning. */
+	public static final int OUT_TICKS = FinisherClient.HOLD_TICKS, QUESTION_TICKS = 10;
+	/** The fills under the crosshair: each side's length and height (gui pixels), how far below, and their colours. */
+	static final int FILL_W = 30, FILL_H = 2, FILL_BELOW = 14;
+	static final int KILL = 0xFFE04848, SPARE = 0xFF4A9CE8, TRACK = 0x60101010, NOTCH = 0xFFFFFFFF;
 
-	/** The spare's right click: on whom (entity id, -1 none), when it went down (client ticks), and whether it's still the spare's. */
-	private static int tapOn = -1, tapAt;
-	/** The right click is the spare's till it's let go (it went, or a tap is pending). */
+	/** The spare's hold: on whom (entity id, -1 none) and from which client tick. */
+	private static int spareOn = -1, spareAt;
+	/** The right click is the spare's till it's let go (it went, or it's filling). */
 	private static boolean owned;
 	private static int ticks;
 	/** {@link #candidate}, worked out once a tick. */
@@ -51,6 +62,7 @@ public final class TakedownsClient {
 	public static void register() {
 		// ahead of the game's own keys, so the click it takes uses nothing
 		ClientTickEvents.START_CLIENT_TICK.register(TakedownsClient::tick);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("takedown_fill"), TakedownsClient::draw);
 	}
 
 	/** Whether there is someone to take down just now (the hint lines). */
@@ -58,17 +70,23 @@ public final class TakedownsClient {
 		return candidate(minecraft) != null;
 	}
 
-	/** Whether Shift + left click kills the one in your sights just now (the hint's red line). */
+	/** Whether a held Shift + left click kills the one in your sights just now (the hint's red line). */
 	public static boolean killOffered(Minecraft minecraft) {
 		LivingEntity body = candidate(minecraft);
 		return body != null && minecraft.player != null && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body
 			&& Finishers.lethalTakedown(minecraft.player, body);
 	}
 
-	/** Whether Shift + right click spares someone just now (the hint's blue line). */
+	/** Whether a held Shift + right click spares someone just now (the hint's blue line). */
 	public static boolean spareOffered(Minecraft minecraft) {
 		LivingEntity body = candidate(minecraft);
-		return body != null && minecraft.player != null && quiet(minecraft.player, body);
+		return body != null && minecraft.player != null && (out(minecraft.player, body) || Finishers.questionTakedown(minecraft.player, body));
+	}
+
+	/** Whether holding the spare on questions the one it would go to just now (the hint's blue line says so). */
+	public static boolean questionOffered(Minecraft minecraft) {
+		LivingEntity body = candidate(minecraft);
+		return body != null && minecraft.player != null && Finishers.questionTakedown(minecraft.player, body);
 	}
 
 	/** Whether the right click is the spare's just now: it uses nothing else till it's let go. */
@@ -108,9 +126,9 @@ public final class TakedownsClient {
 		return lookedAt(player, Takedowns.ASK_RANGE);
 	}
 
-	/** Whether {@code body} has a spare from {@code player}: a close one, or the power's takedown in range. */
-	private static boolean quiet(LocalPlayer player, LivingEntity body) {
-		return Finishers.quietTakedown(player, body) || Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE;
+	/** Whether the spare's short hold has something for {@code body}: put out cold or choked close by, or the power's takedown in range. */
+	private static boolean out(LocalPlayer player, LivingEntity body) {
+		return Finishers.outColdTakedown(player, body) || Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE;
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -118,23 +136,29 @@ public final class TakedownsClient {
 		LocalPlayer player = minecraft.player;
 		boolean down = minecraft.options.keyUse.isDown();
 		if (player == null || minecraft.level == null || minecraft.gui.screen() != null) {
-			tapOn = -1;
+			spareOn = -1;
 			owned = owned && down;
 			return;
 		}
-		if (tapOn >= 0) {
-			// a right click on someone lying downed, waiting to be told a tap (the spare) from a hold (the revive)
-			if (!down) {
-				Entity entity = minecraft.level.getEntity(tapOn);
-				if (ticks - tapAt <= TAP_TICKS && entity instanceof LivingEntity body && body.isAlive() && quiet(player, body)) {
-					ClientPlayNetworking.send(new Finishers.Takedown(tapOn, false));
+		if (spareOn >= 0) {
+			Entity entity = minecraft.level.getEntity(spareOn);
+			LivingEntity body = entity instanceof LivingEntity living && living.isAlive() ? living : null;
+			int held = ticks - spareAt;
+			boolean question = body != null && Finishers.questionTakedown(player, body);
+			boolean out = body != null && out(player, body);
+			if (body == null || !question && !out) {
+				// (gone, or nothing left to do to them: the hold comes to nothing)
+				spareOn = -1;
+			} else if (!down) {
+				// let go: filled, and short of the questioning, it's put out cold (or whatever the short hold does there)
+				if (held >= OUT_TICKS && out) {
+					ClientPlayNetworking.send(new Finishers.Takedown(spareOn, false, false));
 				}
-				tapOn = -1;
-			} else if (ticks - tapAt > TAP_TICKS) {
-				// held: the revive's (or whatever Shift + held right click does there), as before
-				tapOn = -1;
-				owned = false;
-				return;
+				spareOn = -1;
+			} else if (question && held >= QUESTION_TICKS || !question && held >= OUT_TICKS) {
+				// held on to the end: questioned, or (no questioning to hold on for) the short hold's at once
+				ClientPlayNetworking.send(new Finishers.Takedown(spareOn, false, question));
+				spareOn = -1;
 			}
 		}
 		if (!down) {
@@ -145,20 +169,50 @@ public final class TakedownsClient {
 			return;
 		}
 		LivingEntity body = candidate(minecraft);
-		if (body == null || !quiet(player, body) || !minecraft.options.keyUse.consumeClick()) {
+		if (body == null || !spareOffered(minecraft) || !minecraft.options.keyUse.consumeClick()) {
 			return;
 		}
 		while (minecraft.options.keyUse.consumeClick()) {
 			// (the rest of this tick's presses are the same click's)
 		}
 		owned = true;
-		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() == body && com.jaymospowers.core.BodyMenu.body(body)) {
-			// lying downed: a tap spares, a hold revives
-			tapOn = body.getId();
-			tapAt = ticks;
+		spareOn = body.getId();
+		spareAt = ticks;
+	}
+
+	/**
+	 * The fills, under the crosshair: the kill's red from the middle out to the left while its hold fills, the spare's blue
+	 * out to the right (with a notch where it's filled enough to put them out, when holding on questions them).
+	 */
+	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.player == null) {
 			return;
 		}
-		ClientPlayNetworking.send(new Finishers.Takedown(body.getId(), false));
+		float kill = FinisherClient.killFill() >= 0.0F && killOffered(minecraft) ? FinisherClient.killFill() : -1.0F;
+		float spare = -1.0F;
+		boolean notch = false;
+		if (spareOn >= 0 && minecraft.level != null && minecraft.level.getEntity(spareOn) instanceof LivingEntity body) {
+			boolean question = Finishers.questionTakedown(minecraft.player, body);
+			int full = question ? QUESTION_TICKS : OUT_TICKS;
+			spare = Math.min(1.0F, (ticks - spareAt + delta.getGameTimeDeltaPartialTick(false)) / full);
+			notch = question && out(minecraft.player, body);
+		}
+		if (kill < 0.0F && spare < 0.0F) {
+			return;
+		}
+		int cx = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2 + FILL_BELOW;
+		graphics.fill(cx - FILL_W - 1, y - 1, cx + FILL_W + 1, y + FILL_H + 1, TRACK);
+		if (kill >= 0.0F) {
+			graphics.fill(cx - Math.round(FILL_W * kill), y, cx, y + FILL_H, KILL);
+		}
+		if (spare >= 0.0F) {
+			graphics.fill(cx, y, cx + Math.round(FILL_W * spare), y + FILL_H, SPARE);
+			if (notch) {
+				int at = cx + Math.round(FILL_W * OUT_TICKS / (float) QUESTION_TICKS);
+				graphics.fill(at, y - 1, at + 1, y + FILL_H + 1, NOTCH);
+			}
+		}
 	}
 
 	private static @Nullable LivingEntity lookedAt(LocalPlayer player, double range) {

@@ -671,12 +671,13 @@ public final class Finishers {
 	 * Client → server: a takedown on the body (entity id) while the hint offers one: {@code lethal} (Shift + left click: the
 	 * stealth kill or the execution) or not (Shift + right click, "Spare": put out cold, held for questioning, Quiet Word's
 	 * hold, or the power's takedown). Andy (2026-12-17): "its too hectic to turn the screen during a fight, kill should be
-	 * accessed through shift left click and non lethal through shift right click".
+	 * accessed through shift left click and non lethal through shift right click". {@code question} (the picks: "Shift +
+	 * right tap puts them out cold, Shift + right hold (0.5 s) questions them"): the spare held on, to question them.
 	 */
-	public record Takedown(int target, boolean lethal) implements CustomPacketPayload {
+	public record Takedown(int target, boolean lethal, boolean question) implements CustomPacketPayload {
 		public static final Type<Takedown> TYPE = new Type<>(JaymosPowers.id("takedown_pick"));
 		public static final StreamCodec<ByteBuf, Takedown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Takedown::target, ByteBufCodecs.BOOL,
-			Takedown::lethal, Takedown::new);
+			Takedown::lethal, ByteBufCodecs.BOOL, Takedown::question, Takedown::new);
 
 		@Override
 		public Type<Takedown> type() {
@@ -785,7 +786,7 @@ public final class Finishers {
 		ExecutionLock.register();
 		// Shift + left or right click on someone the hint offers a takedown on: kill or spare
 		PayloadTypeRegistry.serverboundPlay().register(Takedown.TYPE, Takedown.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Takedown.TYPE, (payload, ctx) -> takedown(ctx.player(), payload.target(), payload.lethal()));
+		ServerPlayNetworking.registerGlobalReceiver(Takedown.TYPE, (payload, ctx) -> takedown(ctx.player(), payload.target(), payload.lethal(), payload.question()));
 		PlayerQuestioning.register();
 		// (busy: a use still held from before does nothing to them either)
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -1503,8 +1504,8 @@ public final class Finishers {
 	public static final float BOSS_SHARE = 1.0F / 3.0F;
 	static final double BOSS_THROW = 1.2;
 
-	/** {@code spare}: what follows the sweep is the spare (Shift + right click: {@link #spare}), not the kill. */
-	private record Sweep(LivingEntity body, long at, boolean spare) {
+	/** {@code spare}: what follows the sweep is the spare (Shift + right click: {@link #spare}), not the kill; {@code question}: held to question them. */
+	private record Sweep(LivingEntity body, long at, boolean spare, boolean question) {
 	}
 
 	/** Player → the body they've just swept to the ground, and when the finisher (or the spare) follows. */
@@ -1525,7 +1526,7 @@ public final class Finishers {
 			begin(level, player, body, standing);
 			return;
 		}
-		sweep(level, player, body, false);
+		sweep(level, player, body, false, false);
 	}
 
 	/**
@@ -1533,7 +1534,7 @@ public final class Finishers {
 	 * once they've landed ({@link #SWEEP_TICKS}) the kill follows, or with {@code spare} the spare (Shift + right click).
 	 * False if they couldn't be swept.
 	 */
-	static boolean sweep(ServerLevel level, ServerPlayer player, LivingEntity body, boolean spare) {
+	static boolean sweep(ServerLevel level, ServerPlayer player, LivingEntity body, boolean spare, boolean question) {
 		if (!com.jaymospowers.core.wounds.Tripped.knockDown(body, SWEPT_TICKS)) {
 			return false;
 		}
@@ -1542,7 +1543,7 @@ public final class Finishers {
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GENERIC_BIG_FALL, SoundSource.PLAYERS, 0.8F, 0.9F);
 		TARGETED.put(body.getUUID(), player.getUUID());
 		root(player, true);
-		SWEEPS.put(player.getUUID(), new Sweep(body, level.getGameTime() + SWEEP_TICKS, spare));
+		SWEEPS.put(player.getUUID(), new Sweep(body, level.getGameTime() + SWEEP_TICKS, spare, question));
 		return true;
 	}
 
@@ -1570,7 +1571,7 @@ public final class Finishers {
 			if (player.isAlive() && !Downed.isDowned(player) && !busy(player) && body.isAlive() && body.level() == level
 				&& player.distanceTo(body) <= MAX_DISTANCE && finishable(player, body)) {
 				if (sweep.spare()) {
-					spare(level, player, body);
+					spare(level, player, body, sweep.question());
 				} else {
 					kill(level, player, body);
 				}
@@ -1897,11 +1898,24 @@ public final class Finishers {
 		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive() || !player.isWithinEntityInteractionRange(body, SLACK)) {
 			return false;
 		}
+		return questionTakedown(player, body) || outColdTakedown(player, body);
+	}
+
+	/** The spare's short hold on {@code entity}: one down put out cold, or one unaware choked (Quiet Word's hold, or the choke-out). */
+	public static boolean outColdTakedown(Player player, Entity entity) {
+		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive() || !player.isWithinEntityInteractionRange(body, SLACK)) {
+			return false;
+		}
 		if (finishable(player, body)) {
-			// (held for questioning, with a questioning perk; else put out cold)
-			return mayQuestion(player, body) || !(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body);
+			return !(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body);
 		}
 		return unaware(player, body) && (canChoke(player, body) || knockoutable(player, body));
+	}
+
+	/** The spare held on ({@link Takedown#question}): one down in front of you held for questioning, with a questioning perk. */
+	public static boolean questionTakedown(Player player, Entity entity) {
+		return entity instanceof LivingEntity body && body != player && body.isAlive() && player.isWithinEntityInteractionRange(body, SLACK)
+			&& finishable(player, body) && mayQuestion(player, body);
 	}
 
 	/**
@@ -1924,7 +1938,7 @@ public final class Finishers {
 	}
 
 	/** Shift + left or right click on someone the hint offers a takedown on, on the server: what it asked for if it's still there to do, else nothing. */
-	private static void takedown(ServerPlayer player, int id, boolean lethal) {
+	private static void takedown(ServerPlayer player, int id, boolean lethal, boolean question) {
 		if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || Downed.isDowned(player) || busy(player) || player.isSpectator()
 			|| !(level.getEntity(id) instanceof LivingEntity body) || body == player || !body.isAlive()) {
 			return;
@@ -1954,15 +1968,15 @@ public final class Finishers {
 			begin(level, player, body, own != null ? own : kind);
 			return;
 		}
-		if (quietTakedown(player, body)) {
+		if (question ? questionTakedown(player, body) : outColdTakedown(player, body)) {
 			if (standingBroken(body)) {
 				// (broken, on a knee: swept to the ground first, as the kill does, then spared there)
-				if (!sweep(level, player, body, true)) {
+				if (!sweep(level, player, body, true, question)) {
 					// (too big to sweep: spared where they kneel)
-					spare(level, player, body);
+					spare(level, player, body, question);
 				}
 			} else if (finishable(player, body)) {
-				spare(level, player, body);
+				spare(level, player, body, question);
 			} else if (canChoke(player, body)) {
 				begin(level, player, body, Kind.Q_CHOKE);
 			} else {
@@ -1970,15 +1984,17 @@ public final class Finishers {
 			}
 			return;
 		}
-		com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
+		if (!question) {
+			com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
+		}
 	}
 
 	/**
-	 * Sparing one down in front of you: held for questioning if you may ({@link #mayQuestion}; the hold for what's in hand),
-	 * else put out cold.
+	 * Sparing one down in front of you: with {@code question}, held for questioning if you may ({@link #mayQuestion}; the
+	 * hold for what's in hand), else put out cold.
 	 */
-	private static void spare(ServerLevel level, ServerPlayer player, LivingEntity body) {
-		if (mayQuestion(player, body)) {
+	private static void spare(ServerLevel level, ServerPlayer player, LivingEntity body, boolean question) {
+		if (question && mayQuestion(player, body)) {
 			begin(level, player, body, questioner(player));
 		} else if (!(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body)) {
 			begin(level, player, body, Kind.KO_SMOTHER);

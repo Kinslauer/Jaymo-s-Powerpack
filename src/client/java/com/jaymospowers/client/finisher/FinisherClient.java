@@ -44,11 +44,19 @@ import net.minecraft.world.phys.EntityHitResult;
  * Andy (2026-12-17): "its too hectic to turn the screen during a fight, kill should be accessed through shift left click
  * and non lethal through shift right click". The hold no longer stops to ask question or kill by turning your view: attack
  * is always the kill, and sparing (questioning, putting out cold, Quiet Word's hold) is Shift + right click's
- * ({@link TakedownsClient}).
+ * ({@link TakedownsClient}). Every execution's hold now fills for {@link #HOLD_TICKS} before it's told to the server.
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
 	private static int sent = -1;
+	/**
+	 * (Andy's picks, 2026-12-17: "Hold the click about 0.3 s first, so a stray click in a fight can't set it off ... you should
+	 * see a fill from the center to the respective side in that color") attack must be held on someone this many ticks before
+	 * the server is told: till then the kill's red fill runs out to the left ({@link TakedownsClient}).
+	 */
+	public static final int HOLD_TICKS = 6;
+	/** Who attack is held on now, whether told yet or not (entity id, -1 none), and from which tick. */
+	private static int aimOn = -1, aimSince;
 	/** Client ticks counted; attack's state last tick; whether the hands are the execution's till attack is let go. */
 	private static int ticks;
 	private static boolean attackWasDown, locked;
@@ -119,12 +127,25 @@ public final class FinisherClient {
 			&& (player.isShiftKeyDown() || down(body) && !inCombat(minecraft))) {
 			target = body.getId();
 		}
+		if (target != aimOn) {
+			aimOn = target;
+			aimSince = ticks;
+		}
+		if (target >= 0 && target != sent && ticks - aimSince < HOLD_TICKS) {
+			// (not held long enough yet: the fill runs on)
+			target = -1;
+		}
 		if (target != sent && (player != null || target < 0)) {
 			sent = target;
 			if (player != null) {
 				ClientPlayNetworking.send(new Finishers.Execute(target));
 			}
 		}
+	}
+
+	/** How far the kill's hold has filled (0 to 1), or -1 while none is filling (not held on anyone, or already told). */
+	public static float killFill() {
+		return aimOn < 0 || aimOn == sent ? -1.0F : Math.min(1.0F, (ticks - aimSince) / (float) HOLD_TICKS);
 	}
 
 	/**
