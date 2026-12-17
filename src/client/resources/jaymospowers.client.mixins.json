@@ -9,6 +9,7 @@
 		"FarFogEdgeMixin",
 		"UnboundKeyAskMixin",
 		"WithinFoeTintMixin",
+		"TwoHeadExtractMixin",
 		"PowerControlsKeyMixin",
 		"GuiSetScreenMixin",
 		"VertexBufferGrowthMixin",
