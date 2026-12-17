@@ -1505,3 +1505,5 @@ Andy: "Merge" (PR #2177, The Last Lantern). Includes its required written-start 
 - Andy, 2026-12-16: Codex takes nanite suit PR 2 (skin) after 1b merges. Claude keeps 1a and 1b.
 
 - Andy, 2026-12-16: Codex takes the next nanite suit task, PR 3 (seal and air), after #3547 merges.
+
+- 2026-12-15 (Andy, rebind/takedowns picks page, "Answers saved"): build all three: a rebind window when keys clash (Reason and Vanilla+), a Takedowns window on the utility wheel (left lethal, right non-lethal, only in range), and skill bar entries for other skills (Reason). Merged 2026-12-16 as #3458-#3460, #3516-#3518. 2026-12-17 Andy: "Alot of this changed so just put your work on vault".
