@@ -103,6 +103,11 @@ import org.jspecify.annotations.Nullable;
  * gather and wind up {@link #SHAPE_SOLID}; a red charge's star and shape come out, already solid, {@link #SHAPE_SOLID}
  * ticks before it lands, its charge still of no set length. A veteran's feint turns the blade only while the motes are
  * still gathering ({@link #FEINT_LEAD}), so a solid shape is always the line the blow lands on.
+ * <p>
+ * Andy (2026-12-16): "the star attack indicator should be removed everywhere that it appears" ... "just the red star for
+ * heavy blows"; the line's motes went with the white and gold stars ("i thought we removed those": the small mark round
+ * the crosshair, {@code IncomingBlowsClient.nearMark}, shows the line now). Only a red blow still shows its star; every
+ * blow warns with its striker's own sound ({@link #warning}). The wind-up timings above are unchanged.
  */
 public final class AttackTells {
 	/** Ticks from the glint to the blow; for a red blow, longer, so there's time to see it and roll, step or block. */
@@ -144,18 +149,98 @@ public final class AttackTells {
 	public static final float TELL_SIZE = 1.2F;
 	/** (0.20.4) The star's size (1 = about a block across), a heavy blow's, and its white heart's share. */
 	public static final float GLINT_SIZE = 0.8F, HEAVY_GLINT_SIZE = 1.1F, YELLOW_GLINT_SIZE = 0.95F, CORE_SHARE = 0.45F;
-	/** (0.20.4) Light blows ring high. Heavy blows use the grapple effort sound with a low drum. */
-	public static final float PING_VOLUME = 0.9F, PING_PITCH = 1.9F, GRUNT_PITCH = 0.95F, DRUM_VOLUME = 0.8F, DRUM_PITCH = 0.7F;
-	public static SoundEvent warningSound(boolean heavy) {
-		return heavy ? Seize.GRUNT : SoundEvents.NOTE_BLOCK_BELL.value();
+	/**
+	 * Andy (2026-12-16): "no more bell, instead always a sound cue from the mob's sound palate" ... "attack sounds pitched
+	 * according to hit strength" ... "keep the grunt and drum, emphasise the weight of the attack" ... "vary them all so the
+	 * player doesnt hear the same one all the time". A blow's warning is its striker's own attack sound (or, for one with
+	 * none, its idle sound; a player's swing sound for a player), pitched by the blow's weight: high for a light blow
+	 * ({@link #LIGHT}), middling for one that can't be blocked ({@link #YELLOW}), low for a heavy one ({@link #HEAVY}),
+	 * with a heavy blow's grunt and drum under it. Every pitch and volume is rolled a little each time.
+	 */
+	public static final int LIGHT = 0, YELLOW = 1, HEAVY = 2;
+	/** The striker's sound: its pitch by weight (light, yellow, heavy), how far either way it is rolled, and its volume (least, most). */
+	public static final float[] VOICE_PITCH = {1.25F, 1.0F, 0.75F};
+	public static final float VOICE_PITCH_ROLL = 0.12F, VOICE_VOLUME_LEAST = 0.75F, VOICE_VOLUME_MOST = 1.0F;
+	/** A heavy blow's grunt and drum (pitch least/most, volume least/most); a yellow blow's soft drum. */
+	public static final float GRUNT_PITCH_LEAST = 0.85F, GRUNT_PITCH_MOST = 1.05F, GRUNT_VOLUME_LEAST = 0.75F, GRUNT_VOLUME_MOST = 0.95F;
+	public static final float DRUM_PITCH_LEAST = 0.6F, DRUM_PITCH_MOST = 0.8F, DRUM_VOLUME_LEAST = 0.7F, DRUM_VOLUME_MOST = 0.9F;
+	public static final float YELLOW_DRUM_PITCH_LEAST = 0.9F, YELLOW_DRUM_PITCH_MOST = 1.1F, YELLOW_DRUM_VOLUME = 0.4F;
+	/** How far (blocks) round a tell with no body given its striker is looked for, by the edge of its box. */
+	static final double STRIKER_REACH = 1.5;
+
+	/** One sound of a warning: what, how loud, how high. */
+	public record Voice(SoundEvent sound, float volume, float pitch) {
 	}
 
-	public static float warningPitch(boolean heavy) {
-		return heavy ? GRUNT_PITCH : PING_PITCH;
+	/** Mobs with an attack sound of their own. */
+	private static final Map<net.minecraft.world.entity.EntityType<?>, SoundEvent> ATTACK_SOUNDS = Map.of(
+		net.minecraft.world.entity.EntityTypes.RAVAGER, SoundEvents.RAVAGER_ATTACK,
+		net.minecraft.world.entity.EntityTypes.HOGLIN, SoundEvents.HOGLIN_ATTACK,
+		net.minecraft.world.entity.EntityTypes.ZOGLIN, SoundEvents.ZOGLIN_ATTACK,
+		net.minecraft.world.entity.EntityTypes.IRON_GOLEM, SoundEvents.IRON_GOLEM_ATTACK,
+		net.minecraft.world.entity.EntityTypes.WARDEN, SoundEvents.WARDEN_ATTACK_IMPACT,
+		net.minecraft.world.entity.EntityTypes.POLAR_BEAR, SoundEvents.POLAR_BEAR_WARNING);
+	/** A player's swing sounds, one picked each time. */
+	private static final SoundEvent[] PLAYER_SWINGS = {SoundEvents.PLAYER_ATTACK_STRONG, SoundEvents.PLAYER_ATTACK_SWEEP, SoundEvents.PLAYER_ATTACK_KNOCKBACK};
+
+	/** The warning for a blow of {@code weight} ({@link #LIGHT}, {@link #YELLOW}, {@link #HEAVY}) from {@code striker} (null: a swing's whoosh). */
+	public static java.util.List<Voice> warning(@Nullable LivingEntity striker, int weight, net.minecraft.util.RandomSource random) {
+		java.util.List<Voice> voices = new ArrayList<>(3);
+		float pitch = VOICE_PITCH[Mth.clamp(weight, LIGHT, HEAVY)] + (random.nextFloat() * 2.0F - 1.0F) * VOICE_PITCH_ROLL;
+		voices.add(new Voice(strikerSound(striker, random), Mth.lerp(random.nextFloat(), VOICE_VOLUME_LEAST, VOICE_VOLUME_MOST), pitch));
+		if (weight == HEAVY) {
+			voices.add(new Voice(Seize.GRUNT, Mth.lerp(random.nextFloat(), GRUNT_VOLUME_LEAST, GRUNT_VOLUME_MOST),
+				Mth.lerp(random.nextFloat(), GRUNT_PITCH_LEAST, GRUNT_PITCH_MOST)));
+			voices.add(new Voice(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), Mth.lerp(random.nextFloat(), DRUM_VOLUME_LEAST, DRUM_VOLUME_MOST),
+				Mth.lerp(random.nextFloat(), DRUM_PITCH_LEAST, DRUM_PITCH_MOST)));
+		} else if (weight == YELLOW) {
+			voices.add(new Voice(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), YELLOW_DRUM_VOLUME,
+				Mth.lerp(random.nextFloat(), YELLOW_DRUM_PITCH_LEAST, YELLOW_DRUM_PITCH_MOST)));
+		}
+		return voices;
 	}
 
-	/** A yellow tell's ping: a lower bell than white, with a soft drum under it (lighter and higher than the red one). */
-	public static final float YELLOW_PING_PITCH = 1.45F, YELLOW_DRUM_VOLUME = 0.4F, YELLOW_DRUM_PITCH = 1.0F;
+	/** {@code striker}'s attack sound, else its idle sound, a player's swing for a player, a plain whoosh failing all. */
+	private static SoundEvent strikerSound(@Nullable LivingEntity striker, net.minecraft.util.RandomSource random) {
+		if (striker instanceof net.minecraft.world.entity.player.Player) {
+			return PLAYER_SWINGS[random.nextInt(PLAYER_SWINGS.length)];
+		}
+		if (striker != null) {
+			SoundEvent own = ATTACK_SOUNDS.get(striker.getType());
+			if (own != null) {
+				return own;
+			}
+			if (striker instanceof Mob mob) {
+				SoundEvent idle = ((com.jaymospowers.mixin.MobGoalsAccessor) mob).jaymospowers$ambientSound();
+				if (idle != null) {
+					return idle;
+				}
+			}
+		}
+		return SoundEvents.PLAYER_ATTACK_SWEEP;
+	}
+
+	/** The warning played at {@code at} for everyone near; {@code striker} null: whoever's body is there, if anyone's. */
+	public static void warn(ServerLevel level, Vec3 at, @Nullable LivingEntity striker, int weight) {
+		LivingEntity by = striker != null ? striker : strikerAt(level, at);
+		for (Voice voice : warning(by, weight, level.getRandom())) {
+			level.playSound(null, at.x, at.y, at.z, voice.sound(), SoundSource.HOSTILE, voice.volume(), voice.pitch());
+		}
+	}
+
+	/** The body nearest {@code at}, its box within {@link #STRIKER_REACH}; null if none. */
+	private static @Nullable LivingEntity strikerAt(ServerLevel level, Vec3 at) {
+		LivingEntity best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(STRIKER_REACH))) {
+			double distance = near.getBoundingBox().getCenter().distanceToSqr(at);
+			if (near.isAlive() && distance < bestDistance) {
+				best = near;
+				bestDistance = distance;
+			}
+		}
+		return best;
+	}
 	/**
 	 * Andy (2026-12-03): "reduce the size of the spark by 80%", then of whose: "every star". Every tell's ring of dust is
 	 * drawn at this share of its old size and spread; the star and its heart are shrunk in the client's
@@ -330,14 +415,13 @@ public final class AttackTells {
 		// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch while
 		// the shape still gathers (a red one doesn't feint: its line shows only as it comes out). Andy (2026-12-15): "everyone
 		// fighting period, it should all be one combat system. with directional readable attacks": a blow at anyone comes on
-		// its line (its star at that height); only the player it's at sees its shape (Andy, 2026-12-16), and only the feints
+		// its line (a red star at that height; no shape since 2026-12-16, the crosshair mark shows it), and only the feints
 		// and the longer wind-ups are for blows at a player
 		int line = GuardStances.pick(mob, living);
 		boolean feint = atPlayer && quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob) && !GuardStances.held(mob)
 			&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
 		if (!heavy) {
 			glint(level, lineAt(mob, line), false, windup, mob);
-			shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob, living);
 		}
 		PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
 			feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
@@ -456,7 +540,6 @@ public final class AttackTells {
 	public static void tellLine(ServerLevel level, LivingEntity body, LivingEntity target, int line, boolean heavy, int windup) {
 		Vec3 at = lineAt(body, line);
 		glint(level, at, heavy, windup, body);
-		shape(level, at, line, heavy ? HEAVY_TELL_COLOR : TELL_COLOR, windup, body, target);
 		IncomingBlows.aimed(body, target, windup, heavy);
 	}
 
@@ -491,25 +574,6 @@ public final class AttackTells {
 		return at;
 	}
 
-	/**
-	 * The line's shape beside the star at {@code at}: {@link #SHAPE_MOTES} motes that gather into a straight line (the
-	 * middle), an up arrow (high) or a down arrow (low), solid for the last {@link #SHAPE_SOLID} ticks of a {@code windup}
-	 * of this many ticks (one no longer than that comes solid). Riding {@code owner}. Andy (2026-12-16): "the attack
-	 * indicator chevrons should only show for the enemies attacking you, i shouldnt be able to see it on anyone in the
-	 * distance": only the player the blow is at ({@code target}) is sent it; a blow at anyone else shows only its star.
-	 */
-	private static void shape(ServerLevel level, Vec3 at, int line, int color, int windup, @Nullable LivingEntity owner,
-		@Nullable LivingEntity target) {
-		if (!(target instanceof ServerPlayer player) || player.level() != level || player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
-			return;
-		}
-		int follow = owner == null ? -1 : owner.getId();
-		int solid = Math.min(SHAPE_SOLID, windup);
-		for (int i = 0; i < SHAPE_MOTES; i++) {
-			level.sendParticles(player, new Shape(color, line, i, windup, solid, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
-		}
-	}
-
 	private static Vec3 tellAt(LivingEntity mob) {
 		Vec3 facing = Vec3.directionFromRotation(0.0F, mob.getYHeadRot());
 		Vec3 at;
@@ -539,16 +603,17 @@ public final class AttackTells {
 
 	/** {@link #glint(ServerLevel, Vec3, boolean, int)} riding {@code owner} (null: fixed where it's put). */
 	public static void glint(ServerLevel level, Vec3 at, boolean heavy, int windup, @Nullable LivingEntity owner) {
-		int color = heavy ? HEAVY_TELL_COLOR : TELL_COLOR;
-		float size = heavy ? HEAVY_GLINT_SIZE : GLINT_SIZE;
-		send(level, at, color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), size, windup, heavy ? 8 : 5, owner);
+		// Andy (2026-12-16): "the star attack indicator should be removed everywhere that it appears", "just the red star for
+		// heavy blows": a light blow shows no star, only its sound (and the cue round the crosshair)
+		if (heavy) {
+			send(level, at, HEAVY_TELL_COLOR, HEAVY_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), HEAVY_GLINT_SIZE, windup, 8, owner);
+		}
 		if (owner != null) {
 			// (Fiery beasts) a glint on a beast (Kingdoms' creatures tell this way too): its body winds up with it
 			BeastMoments.tell(owner, windup, heavy);
 		}
-		level.playSound(null, at.x, at.y, at.z, warningSound(heavy), SoundSource.HOSTILE, PING_VOLUME, warningPitch(heavy));
+		warn(level, at, owner, heavy ? HEAVY : LIGHT);
 		if (heavy) {
-			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
 			// (a master fused with a fighter near calls it)
 			com.jaymospowers.power.zfighter.ZFighterMasterVoice.heavy(level, at);
 		}
@@ -565,12 +630,11 @@ public final class AttackTells {
 
 	/** {@link #yellow(ServerLevel, Vec3, int)} riding {@code owner} (null: fixed where it's put). */
 	public static void yellow(ServerLevel level, Vec3 at, int windup, @Nullable LivingEntity owner) {
-		send(level, at, YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), YELLOW_GLINT_SIZE, windup, 6, owner);
+		// (2026-12-16) no gold star any more: the striker's sound at a middling pitch and a soft drum
 		if (owner != null) {
 			BeastMoments.tell(owner, windup, true);
 		}
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, YELLOW_PING_PITCH);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, YELLOW_DRUM_VOLUME, YELLOW_DRUM_PITCH);
+		warn(level, at, owner, YELLOW);
 	}
 
 	/**
@@ -616,7 +680,6 @@ public final class AttackTells {
 				if (pending.target() instanceof net.minecraft.world.entity.player.Player) {
 					Vec3 at = lineAt(mob, pending.line());
 					glint(level, at, true, left, mob);
-					shape(level, at, pending.line(), HEAVY_TELL_COLOR, left, mob, pending.target());
 				} else {
 					tell(level, mob, true, left);
 				}
@@ -631,8 +694,6 @@ public final class AttackTells {
 				PENDING.put(mob, turned);
 				Vec3 at = lineAt(mob, turned.line());
 				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now), mob);
-				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob,
-					turned.target());
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
 				// (Hellish Quart picks) and it steps aside, then in on the other side as the real blow comes (StepBlows)
 				StepBlows.npcFeint(mob, turned.target(), turned.hitAt());
