@@ -1,5 +1,5 @@
 {
-  "message.jaymospowers.within.taught": "You know the way within now. Sit, meditate, and look for Go within on the ] wheel.",
+  "message.jaymospowers.within.taught": "You know the way within now. Meditate, and look for Go within on the ] wheel.",
   "message.jaymospowers.within.enter": "The Within: white and still, and yours alone.",
   "message.jaymospowers.within.join": "You go within beside %s.",
   "message.jaymospowers.within.back": "You open your eyes where you sat.",
@@ -15,6 +15,11 @@
   "screen.jaymospowers.action_wheel.come_back.desc": "Leave the Within and wake where you sat.",
   "screen.jaymospowers.action_wheel.sit_pose": "Change how you sit",
   "screen.jaymospowers.action_wheel.sit_pose.desc": "Sit another way. A tap of ] does this too while you sit.",
+  "screen.jaymospowers.action_wheel.meditate": "Meditate",
+  "screen.jaymospowers.action_wheel.meditate.desc": "Sit down on the ground and meditate: mastery, mana and your spirit's bond come back faster. Pick it again, press Sneak, move or get hurt to stop. The Meditate key (I) does the same.",
+  "screen.jaymospowers.action_wheel.shadowbox": "Shadowbox",
+  "screen.jaymospowers.action_wheel.shadowbox.desc": "Throw punches and kicks at nothing until you pick it again, press Sneak, move or get hurt. This is your meditation. The Meditate key (I) does the same.",
+  "screen.jaymospowers.action_wheel.takedowns_gone": "",
   "screen.jaymospowers.action_wheel.stand_up": "Stand up",
   "screen.jaymospowers.action_wheel.stand_up.desc": "Stop meditating and get up.",
   "block.jaymospowers.within_rack": "Weapon Rack",

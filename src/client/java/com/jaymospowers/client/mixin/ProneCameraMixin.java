@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -26,6 +27,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * is set at the standing eyes at once, so it doesn't dip back down from where the head got to. (2026-12-06) On one knee
  * in the low crouch, a little lower ({@link com.jaymospowers.client.KneelCamera}). Never in bed: lying there the view stays
  * vanilla's, over the pillow.
+ *
+ * <p>Andy (2026-12-17): "make it so the camera drops with the level you go to when you sit, or meditate". Sat, meditating
+ * or shadowboxing, the eyes the camera starts from go down with the body ({@link com.jaymospowers.client.SitCamera}), before
+ * vanilla pulls a third-person camera back from them: so in first person the view is at the sat body's eyes, and in third
+ * person the camera's centre goes down with the body (its distance kept clear of walls from there). Riding an earthboard
+ * sat too.
  */
 @Mixin(Camera.class)
 abstract class ProneCameraMixin {
@@ -50,6 +57,16 @@ abstract class ProneCameraMixin {
 	/** A get-up's view this high up the standing eyes (or more) counts as stood up. */
 	@Unique
 	private static final float STOOD_SHARE = 0.8F;
+
+	/** The eyes' height the camera starts from, lowered with a sit, meditation or shadowbox (see the class note). */
+	@ModifyArg(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"), index = 1)
+	private double jaymospowers$sitEyes(double y) {
+		if (!(this.entity instanceof Player player) || player.isSleeping()) {
+			return y;
+		}
+		float drop = com.jaymospowers.client.SitCamera.drop(player, net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
+		return drop != 0.0F ? y - drop : y;
+	}
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void jaymospowers$proneView(float partialTicks, CallbackInfo ci) {

@@ -72,7 +72,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #FIRE_HEAL_EVERY} ticks and (with Jaymo's Kitchen) warms you by {@link #FIRE_WARMTH} more.</li>
  * </ul>
  *
- * Sitting on a seat counts as meditating with the Meditation perk, like the ground. Held items change the arms while
+ * (2026-12-17) Sitting is only a rest now; meditating is its own act ({@link Meditate}). Held items change the arms while
  * you sit (a book, a cup, a blade across the lap); that's drawn by MeditatePose from what's in your hand.
  */
 public final class Sitting {
@@ -243,6 +243,10 @@ public final class Sitting {
 			// (Andy, 2026-11-22) prone, the Sit key does one thing only: sat up against a wall beside them (or back down
 			// off it); with no wall, nothing
 			DownedLie.proneSitKey(player);
+			return;
+		}
+		if (Meditate.meditating(player)) {
+			// (2026-12-17) meditation has its one pose; the Meditate key or Sneak ends it
 			return;
 		}
 		if (Meditate.sitting(player)) {

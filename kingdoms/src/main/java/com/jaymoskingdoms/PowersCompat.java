@@ -5170,7 +5170,7 @@ public final class PowersCompat {
 
 	// ---- (0.7.236) mana: meditation, corruption, vis ------------------------------------------------------------------
 
-	private static java.lang.invoke.@Nullable MethodHandle meditateTicks, corruptionOf, phialsCarried, essenceTotal;
+	private static java.lang.invoke.@Nullable MethodHandle meditateTicks, sitTicks, corruptionOf, phialsCarried, essenceTotal;
 	private static boolean lookedForMana;
 
 	private static void lookForMana() {
@@ -5188,6 +5188,11 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Meditate (older Powers?)", e);
 		}
 		try {
+			sitTicks = lookup.findStatic(Class.forName("com.jaymospowers.core.Meditate"), "sitTicks", java.lang.invoke.MethodType.methodType(long.class, Player.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Meditate.sitTicks (older Powers?)", e);
+		}
+		try {
 			corruptionOf = lookup.findStatic(Class.forName("com.jaymospowers.alchemy.Corruption"), "total", java.lang.invoke.MethodType.methodType(int.class, Player.class));
 			Class<?> list = Class.forName("com.jaymospowers.alchemy.EssenceList");
 			phialsCarried = lookup.findStatic(Class.forName("com.jaymospowers.alchemy.Phials"), "carried", java.lang.invoke.MethodType.methodType(list, Player.class));
@@ -5197,11 +5202,27 @@ public final class PowersCompat {
 		}
 	}
 
-	/** Whether {@code player} has settled into meditating (or shadowboxing) with Powers' Meditate key. */
+	/**
+	 * Whether {@code player} has settled into meditating (or shadowboxing) with Powers' Meditate key. (2026-12-17) A plain
+	 * sit (Powers' Sit key, a seat) no longer counts: see {@link #sat}.
+	 */
 	public static boolean meditating(Player player) {
 		lookForMana();
 		try {
 			return meditateTicks != null && (long)meditateTicks.invoke(player) >= MEDITATE_SETTLE;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** (2026-12-17) Whether {@code player} has settled into a sit of either kind (a plain rest or meditation), with Powers. */
+	public static boolean sat(Player player) {
+		lookForMana();
+		if (sitTicks == null) {
+			return meditating(player);
+		}
+		try {
+			return (long)sitTicks.invoke(player) >= MEDITATE_SETTLE;
 		} catch (Throwable e) {
 			return false;
 		}

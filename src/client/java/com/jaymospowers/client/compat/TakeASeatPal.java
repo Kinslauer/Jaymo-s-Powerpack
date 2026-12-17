@@ -20,10 +20,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.FishingRodItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -48,15 +45,9 @@ final class TakeASeatPal {
 	static final String[] HANDS = {"right_arm", "left_arm", "right_item", "left_item"};
 
 	// Take a Seat's animations, by its own names, grouped as it groups them (the first of each its first press)
-	static final Identifier KNEESITTING = tas("kneesitting");
-	static final Identifier[] GROUND = set("kneesitting", "buttsit", "buttsit2", "kneeleaning");
 	static final Identifier[] CHAIR = set("chairsitting", "chairsitting2", "chairsitting3", "chairsitting4");
 	static final Identifier[] FENCE = set("fencesitting", "fencesitting2");
 	static final Identifier[] BED = set("bedlyingdown", "bedlyingdown2", "bedlyingdown3");
-	static final Identifier[] SWORD = set("swordsit", "swordsit2");
-	static final Identifier[] AXE = set("sittingaxe");
-	static final Identifier[] SHOVEL = set("sittingshovel");
-	static final Identifier[] FISHING = set("fishing");
 	static final Identifier[] CAMPFIRE = set("campfiresit");
 	static final Identifier[] FURNACE = set("furnacesit");
 
@@ -202,18 +193,45 @@ final class TakeASeatPal {
 		}
 	}
 
-	/** Sitting ({@link Meditate}'s sitting, from the Sit key or a seat): Take a Seat's pose for it, the variant the key chose. */
+	/**
+	 * Sitting ({@link Meditate}'s plain sit, from the Sit key or a seat): Take a Seat's pose for it, the variant the key
+	 * chose. (Andy, 2026-12-17: "some of the take a seat poses are good. kneeling isnt", then "Keep its seat, fence, bed, fire
+	 * sits") Only on a seat, a fence or a bed, or by a campfire or furnace; a plain ground sit (whatever's in hand) and
+	 * meditation are our own ({@code MeditatePose}).
+	 */
 	private static @Nullable Play sitPose(Player player) {
 		Meditate.State m = Meditate.of(player);
-		if (m == null || m.kind() != Meditate.MEDITATING || player.isDeadOrDying()) {
+		if (m == null || m.kind() != Meditate.SITTING || player.isDeadOrDying()) {
 			return null;
 		}
 		Identifier[] set = sitSet(player, m.seated());
-		return new Play(set[Math.floorMod(m.pose(), set.length)], false);
+		return set == null ? null : new Play(set[Math.floorMod(m.pose(), set.length)], false);
 	}
 
-	/** Take a Seat's choice, in its order: what you look at, what you hold, what you sit on. */
-	private static Identifier[] sitSet(Player player, boolean seated) {
+	/**
+	 * How far the eyes drop below standing (blocks) for the Take a Seat sit playing on body {@code id}, or NaN for none: the
+	 * hips' drop in each animation (its body bone's offset), the lying ones down to the pillow ({@code SitCamera}).
+	 */
+	static float eyeDrop(int id) {
+		Play play = SAT.get(id);
+		if (play == null) {
+			return Float.NaN;
+		}
+		return switch (play.animation().getPath()) {
+			case "chairsitting", "chairsitting3" -> 0.63F;
+			case "chairsitting2" -> 0.69F;
+			case "chairsitting4" -> 0.75F;
+			case "fencesitting", "fencesitting2" -> 1.19F;
+			case "bedlyingdown", "bedlyingdown2" -> 1.25F;
+			case "bedlyingdown3" -> 0.44F;
+			case "campfiresit" -> 0.78F;
+			case "furnacesit" -> 0.6F;
+			default -> 0.62F;
+		};
+	}
+
+	/** Take a Seat's choice, in its order: what you look at, what you sit on (null: our own ground sit). */
+	private static Identifier @Nullable [] sitSet(Player player, boolean seated) {
 		Vec3 eye = player.getEyePosition();
 		BlockHitResult look = player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(LOOK_REACH)), ClipContext.Block.OUTLINE,
 			ClipContext.Fluid.NONE, player));
@@ -225,19 +243,6 @@ final class TakeASeatPal {
 			if (looked instanceof AbstractFurnaceBlock) {
 				return FURNACE;
 			}
-		}
-		ItemStack held = player.getMainHandItem();
-		if (held.is(ItemTags.SWORDS)) {
-			return SWORD;
-		}
-		if (held.is(ItemTags.AXES)) {
-			return AXE;
-		}
-		if (held.is(ItemTags.SHOVELS)) {
-			return SHOVEL;
-		}
-		if (held.getItem() instanceof FishingRodItem) {
-			return FISHING;
 		}
 		if (seated) {
 			// (our seats: stairs, bottom slabs and other mods' chairs)
@@ -253,15 +258,11 @@ final class TakeASeatPal {
 				return BED;
 			}
 		}
-		return GROUND;
+		return null;
 	}
 
-	/** Only tending uses this layer. The low crouch keeps its own joints throughout the descent and rise. */
+	/** (Andy, 2026-12-17: "kneeling isnt" good) Take a Seat's kneel is off: tending kneels in our own pose again (TendPose). */
 	private static @Nullable Play kneelPose(Player player) {
-		Tending.Tend tend = player.getAttached(Tending.TEND);
-		if (tend != null && tend.target() != Tending.GROUND_DRINK) {
-			return new Play(KNEESITTING, true);
-		}
 		return null;
 	}
 }
