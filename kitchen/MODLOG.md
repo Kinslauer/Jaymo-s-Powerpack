@@ -4808,3 +4808,11 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 
 - `CorpseEntity.takeFromPlayerBody` / `playerBodyHas`: Kingdoms' looters take up to the 3 best things off a player's body (worn armour drawn off too). Gear taken from a player isn't worn down again when it ends up on a body.
 - Built; not played.
+
+## 0.9.43 (2026-12-17): Vanilla+: heavies ragdoll posture-broken fighters; heavy weapons and Might roll for it (#3584)
+
+- Vanilla+ gets the same rules as the main pack. A held heavy always throws a posture-broken fighter limp, the breaking blow included, players too. They stay broken while they lie and get up.
+- Heavies, NPCs' and monsters' red blows (where combat mode's fighting counts), and the string's last blow may throw a standing foe limp, by the weapon's heft and the attacker's Might over the target's. Players are thrown a fifth as often. Below 50 Might with no knockback the body drops where it stands.
+- The string's last blow pushes like a heavy for whoever has any chance at all against that foe.
+- Classes: pw/combat/HeavyBlows, pw/combat/CombatMode.landed, pw/combat/Poise.
+- Built; not played.
