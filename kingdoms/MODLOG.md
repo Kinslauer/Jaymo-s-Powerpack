@@ -26383,3 +26383,9 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **Hours**: drill yards (the ladder and veterans' drills) keep 8 to 6 and stop for the midday meal; a ladder session ends at the meal or at six and picks up where it left. The ladder is free.
 - TrainingPartners Mode.LADDER, forms/LessonLadder (LADDERS attachment), MobCombat swing pace and forced red / never red, Hails.Act.TRAIN_LADDER, lang part lesson_ladder.json.
 - Built; not played.
+
+## 0.21.81 (2026-12-17): Masters teach their master strike (#3608)
+
+Beat the same school master in an honour duel three times with one kind of weapon and they teach you their master strike with it, with a word on how it's done. School masters and the most skilled fighters sometimes meet your blows with a master strike of their own, veterans less often, and the skilled sometimes perfectly parry yours.
+
+Built; not played.

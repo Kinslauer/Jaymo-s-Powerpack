@@ -16413,3 +16413,11 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Demos** (pick e3): each choice's box shows two armour stands, one finishing and one being finished (kneeling for a broken guard, on its back when downed or cleaved, facing away for from behind, face down for from above). The pair holds at the killing blow and plays the execution while the mouse is on the box. The big pair in the middle plays what that way is set to, one after another. The stand finishing is posed by `FinisherPose` like any finisher, through `WithinFigure.finish`. The other stand is turned, laid down or put on a knee by `WithinFigure.rotate/kneels`. `WithinFigures.drawPair`, `Figure.execute`, `FinisherAvatarRendererMixin`.
 - Limits: the stand being finished holds its pose and doesn't react to the blows. A power's empty-handed executions (the suit's, a Z Fighter's, a power's) aren't on the page and play as before. Not played: the stands' facing and how the lying ones sit in their boxes are worked out, not seen.
 - Built; not played.
+
+## 0.35.74 (2026-12-17): The master strike (#3608)
+
+Once a school master has taught you the master strike with a kind of weapon, you can turn a foe's blow into your own. When a white blow is coming, raise your guard on its line early in the wind-up, then strike before it lands with the key opposite its line: S against a high blow, W against a low one, A or D against a middle one. It costs 4 feathers. Their blow is turned aside and yours lands at once, half again as hard, and staggers them. Only a perfect parry stops it. Reds and yellows can't be met this way.
+
+Masters and veterans can do the same to you: now and then one turns your blow and counters a moment later. A block or a late parry won't stop that counter; only a perfect parry will.
+
+Built; not played.
