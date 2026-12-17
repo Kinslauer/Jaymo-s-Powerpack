@@ -84,6 +84,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.Sitting.init();
 		// (Andy's Within picks) the Within: a realm of your own, gone into from meditation
 		com.jaymospowers.core.within.Within.init();
+		com.jaymospowers.core.within.KneelOff.init();
 		com.jaymospowers.core.FreefallDive.init();
 		com.jaymospowers.core.Emotes.init();
 		com.jaymospowers.core.Expressions.init();

@@ -820,6 +820,14 @@ public final class WithinFoes {
 				}
 				continue;
 			}
+			if (KneelOff.held(player)) {
+				// (Andy, 2026-12-17: "stop shadowboxing in the within by crouching and kneeling") everyone they called goes
+				dismiss(player);
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.within.foe.knelt").withStyle(ChatFormatting.GOLD));
+				restore(player, bout);
+				it.remove();
+				continue;
+			}
 			if (!fighting(player)) {
 				restore(player, bout);
 				it.remove();
