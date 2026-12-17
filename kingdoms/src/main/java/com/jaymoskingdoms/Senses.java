@@ -123,6 +123,11 @@ public final class Senses {
 	 */
 	static final double HUMANOID_VIEW_COS = 0.0;
 	/**
+	 * Andy's stealth pick s2 (2026-12-17): a person's view has two zones: the full range in the middle {@code 90} degrees (within
+	 * this cosine of the look, 45 degrees either way), this share of it out to the sides of the 180.
+	 */
+	static final double SIDE_COS = 0.7071, SIDE = 0.5;
+	/**
 	 * Andy (2026-11-23): "all mobs should have reduced visibility while focused on another task, for example if they are
 	 * eating". A mob busy with something else ({@link #distracted}) sees and hears this share as far.
 	 */
@@ -468,6 +473,13 @@ public final class Senses {
 			&& (Routines.busy(v) || v.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.WORK));
 	}
 
+	/** How straight ahead of {@code looker}'s look {@code player} is: 1 dead ahead, 0 square to the side, -1 behind. */
+	static double dot(LivingEntity looker, LivingEntity player) {
+		Vec3 to = player.getEyePosition().subtract(looker.getEyePosition());
+		double len = to.length();
+		return len < 1.0E-4 ? 1.0 : looker.getViewVector(1.0F).dot(to.scale(1.0 / len));
+	}
+
 	/** (2026-11-19) {@code player} is more than {@link #UP_LIMIT} degrees above where {@code looker} looks (straight up is 90). */
 	static boolean steeplyAbove(LivingEntity looker, LivingEntity player) {
 		Vec3 to = player.getEyePosition().subtract(looker.getEyePosition());
@@ -585,13 +597,18 @@ public final class Senses {
 			f *= REVENGE;
 		}
 		if (!close(looker, player)) {
-			// (2026-11-19) well above it, and steeply up out of its sight, as if behind it
+			// (2026-11-19) well above it, and steeply up out of its sight, as if behind it; (Andy's stealth pick s1) unless it's
+			// looking up, and they're on a roof or a wall near it
 			double rise = player.getEyeY() - looker.getEyeY();
-			if (!inCone(looker, player) || steeplyAbove(looker, player)) {
+			boolean roofs = rise > ABOVE_FROM && LookUps.up(looker) && player.distanceTo(looker) <= LookUps.ROOFS && LookUps.built(player);
+			if (!inCone(looker, player) || steeplyAbove(looker, player) && !roofs) {
 				// (2026-11-23) a person sees nothing out there: only what it hears (below)
 				f *= humanoid(looker) ? HUMANOID_BEHIND : BEHIND;
+			} else if (humanoid(looker) && !boss(looker) && dot(looker, player) < SIDE_COS) {
+				// (Andy's stealth pick s2) the full range in the middle of a person's view, half out to the sides
+				f *= SIDE;
 			}
-			if (rise > ABOVE_FROM) {
+			if (rise > ABOVE_FROM && !roofs) {
 				f *= ABOVE;
 			}
 		}
@@ -964,7 +981,8 @@ public final class Senses {
 	/** How long (ticks) {@code mob} looks about once there: {@link #LOOK_TICKS}, longer the higher the world tier of whom it seeks ({@link StealthTiers}). */
 	static int lookTicks(Mob mob, Track track) {
 		ServerPlayer who = track.who == null || mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(track.who);
-		return (int) Math.round(LOOK_TICKS * StealthTiers.sharp(who));
+		// ((Andy's stealth pick s5) a lazy one gives up sooner, a watchful one looks longer)
+		return (int) Math.round(LOOK_TICKS * StealthTiers.sharp(who) * Watchfulness.search(mob));
 	}
 
 	/**

@@ -960,6 +960,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy's stealth picks u1, u3, u4) who is noticing you and why you were seen; people show their wariness
 		Noticers.register();
 		Wariness.register();
+		// (Andy's stealth picks s1, s3, s4, s5) looking up, lights going out, bodies thudding, each one's watchfulness
+		LookUps.register();
+		LightsOut.register();
+		Watchfulness.register();
+		KitchenCompat.hearLandings();
 		// medieval picks: lamps gutter in abandoned places, and the court wizards' everburning mote lantern
 		GutteringLamps.register();
 		MoteLanterns.register();

@@ -70,7 +70,8 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>(Toggleable Lanterns' idea, CC0; our own code) Use a lit lantern with an empty hand to snuff it: it is left a
  * {@link #BURNT_LANTERN} marked {@link #SNUFFED}, and what fuel it had waits in it, unburnt. Flint and steel, a fire charge
- * or a torch lights it again on that fuel. Nobody else relights a lantern you snuffed: folk and lamplighters let it be.
+ * or a torch lights it again on that fuel. Folk and lamplighters let a lantern you snuffed be; (Andy's stealth pick s3) only a
+ * guard who sees it go out comes to light it again ({@link LightsOut}).
  * Picked up, a snuffed lantern keeps its fuel and sets down snuffed.
  */
 public final class Lanterns {
@@ -157,6 +158,8 @@ public final class Lanterns {
 			if (hand == InteractionHand.MAIN_HAND && held.isEmpty() && burns(state)) {
 				if (level instanceof ServerLevel server) {
 					snuff(server, hit.getBlockPos(), state);
+					// (Andy's stealth pick s3) a guard who sees it go out comes to light it again
+					LightsOut.snuffed(server, hit.getBlockPos(), player instanceof ServerPlayer sp ? sp : null);
 				}
 				return InteractionResult.SUCCESS;
 			}

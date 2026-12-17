@@ -387,6 +387,10 @@ public final class Hearing {
 		}
 		ServerPlayer player = s.who == null ? null : level.getServer().getPlayerList().getPlayer(s.who);
 		boolean animal = mob.getType().builtInRegistryHolder().is(Footsteps.HEARS);
+		if (GuardWatch.person(mob)) {
+			// (Andy's stealth pick s1) a sound above them makes a person look up that way
+			LookUps.heard(mob, at);
+		}
 		if (Footsteps.guard(mob) || animal && mob instanceof TamableAnimal tame && tame.isTame()) {
 			Footsteps.heard(level, mob, player, at, s.reach, loudness, s.kind);
 			return;

@@ -542,6 +542,38 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
+	/**
+	 * Others hear a body land (Jaymo's Kingdoms' body thuds, its stealth pick s4): told the body and {fall in blocks, 1 if it
+	 * wears armour}. Null: nobody listens. Set by reflection, so this mod needs nothing of theirs.
+	 */
+	public static java.util.function.@Nullable BiConsumer<Entity, double[]> landed;
+	/** Server: the highest it's been since it last left the ground loose (NaN: on the ground, held, or not falling free). */
+	private double fallTop = Double.NaN;
+
+	/** Server, each tick: loose and falling, the height it fell from; landed, those who listen are told ({@link #landed}). */
+	private void hearLanding() {
+		if (carrier() != null || isPassenger() || isNoGravity() || isInWater() || this.entityData.get(DRAGGER) >= 0) {
+			fallTop = Double.NaN;
+			return;
+		}
+		if (!onGround()) {
+			fallTop = Double.isNaN(fallTop) ? getY() : Math.max(fallTop, getY());
+			return;
+		}
+		if (!Double.isNaN(fallTop)) {
+			double fall = fallTop - getY();
+			fallTop = Double.NaN;
+			java.util.function.BiConsumer<Entity, double[]> hear = landed;
+			if (hear != null && fall > 0.0) {
+				boolean armoured = false;
+				for (ItemStack worn : wornArmour()) {
+					armoured |= !worn.isEmpty();
+				}
+				hear.accept(this, new double[] {fall, armoured ? 1.0 : 0.0});
+			}
+		}
+	}
+
 	/** Client: the armour a dead player's body is drawn wearing, as {@link #syncWornArmour} sent it: feet, legs, chest, head. */
 	public ItemStack[] wornArmour() {
 		return new ItemStack[] {this.entityData.get(WORN_FEET), this.entityData.get(WORN_LEGS), this.entityData.get(WORN_CHEST),
@@ -2115,6 +2147,9 @@ public class CorpseEntity extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (!level().isClientSide()) {
+			hearLanding();
+		}
 		if (origin() >= 0) {
 			if (level().isClientSide()) {
 				WAITING.add(this);
