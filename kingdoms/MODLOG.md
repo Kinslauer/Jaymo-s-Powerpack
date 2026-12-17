@@ -26479,3 +26479,9 @@ Built; not played.
 Fighters can parry your riposte, depending on how skilled they are. Green fighters never manage it, trained ones sometimes do, and veterans and masters often do. When they parry it, they riposte back at you: a real riposte that winds up in 0.4 seconds, comes with the usual warning, and can be parried, so you can keep the exchange going against them. Any time a fighter parries you, you can't attack or step until the stagger wears off, but you can raise your guard straight away. Spar partners chain at their own skill. If a partner is repeating one attack, you can ask them to "Riposte when I parry", which lets you practise parrying the riposte, and later ask them to "Stop riposting". There is a new loading hint about it.
 
 Built; not played.
+
+## 0.21.94 (2026-12-17): Filthy or bloodied, folk treat you worse (#3634)
+
+If you walk in caked in dirt, stinking or covered in blood, people greet you coldly. They say things like "Stand downwind, would you?" or "Whose blood is that? No, don't tell me.", and greeting them does nothing to settle them. Traders also charge you more: 8% more if you're muddy, 15% more if you're filthy or stinking, and another 15% if you're bloodied, up to 25% more in all. Goblins and orcs don't mind either. Washing in a river, in the rain or at a bathhouse puts things right. There is a new loading hint about it.
+
+Built; not played.
