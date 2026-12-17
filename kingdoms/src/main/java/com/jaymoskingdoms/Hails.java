@@ -263,7 +263,9 @@ public final class Hails {
 		/** (Andy's Kingdom Come pick m5) one who has yielded to you, kneeling: spare them, or rob them ({@link Yielding}). Last again. */
 		YIELD_SPARE(Topic.FRIENDLY), YIELD_ROB(Topic.MEAN),
 		/** (Andy's Kingdom Come pick a2) a cocky recruit's side bet on your drill, and a town archer's match at the butts ({@link YardLife}). Last again. */
-		TAKE_BET(Topic.FRIENDLY), ARCHERY_MATCH(Topic.TRAIN);
+		TAKE_BET(Topic.FRIENDLY), ARCHERY_MATCH(Topic.TRAIN),
+		/** (Andy's Kingdom Come pick w1) a scribe: teach me letters, sell me a fight manual ({@code forms.FightManuals}). Last again. */
+		LEARN_LETTERS(Topic.TRAIN), BUY_MANUAL(Topic.FRIENDLY);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -551,6 +553,8 @@ public final class Hails {
 			| Yielding.offered(player, who)
 			// (the drill yard: a recruit's side bet, an archer's match at the butts, YardLife)
 			| YardLife.offered(player, who)
+			// (a scribe: letters and fight manuals, forms.FightManuals)
+			| com.jaymoskingdoms.forms.FightManuals.offered(player, who)
 			// (what you overheard of them, and a shove to answer: Overhearing)
 			| Overhearing.more(player, who)
 			// (a guard near to set on them, to search their pockets for stolen goods: GuardSearches)
@@ -1114,6 +1118,10 @@ public final class Hails {
 		}
 		if (Yielding.hailed(level, player, mob, act)) {
 			// (Andy's Kingdom Come pick m5: one who yielded to you, spared or robbed)
+			return;
+		}
+		if (com.jaymoskingdoms.forms.FightManuals.hailed(level, player, mob, act)) {
+			// (Andy's Kingdom Come pick w1: letters learnt, a manual bought)
 			return;
 		}
 		if (YardLife.hailed(level, player, mob, act)) {

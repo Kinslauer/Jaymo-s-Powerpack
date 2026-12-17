@@ -867,7 +867,7 @@ public final class GuardDrills {
 	private static final String[] SCYTHE_ARTS = {"leg_reap", "mowers_walk", "neck_hook"};
 	private static final int SHEAF_RANK = 2;
 
-	private static Component formName(String id) {
+	static Component formName(String id) {
 		StringBuilder pretty = new StringBuilder();
 		for (String part : id.split("_")) {
 			if (!part.isEmpty()) {

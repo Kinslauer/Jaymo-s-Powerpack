@@ -1169,6 +1169,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.forms.Wasters.register();
 		Yielding.register();
 		YardLife.register();
+		com.jaymoskingdoms.forms.FightManuals.register();
+		LOGGER.debug("manual attachment: {}", com.jaymoskingdoms.forms.FightManuals.LETTERED);
 		com.jaymoskingdoms.forms.WizardTrials.register();
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
