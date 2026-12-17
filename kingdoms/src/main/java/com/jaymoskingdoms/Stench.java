@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
@@ -32,6 +34,9 @@ import net.minecraft.world.entity.monster.illager.AbstractIllager;
  * and before smell: dust gets a word, mud a frown, a filthy, caked player a recoil; goblins and orcs approve. And the MCA
  * folk warm to a muddy or filthy player slower ({@link #hearts}): a share of the hearts a chat, joke, story or flirt wins is lost.
  * Keeping clean costs nothing and is never punished; only the dirt is.
+ * <p>
+ * Andy's Kingdom Come pick w3: looking filthy or bloodied, folk greet you colder ({@link #unkempt}, {@code Hails}' greeting:
+ * a cool word, and the greeting doesn't ease them) and traders charge more ({@link #prices}).
  */
 public final class Stench {
 	/** How much further a keen nose and a person's notice you at the worst smell. */
@@ -53,6 +58,12 @@ public final class Stench {
 	static final int DIRT_COOLDOWN = 9600;
 	static final String[] DIRT_STAGES = {"dusty", "muddy", "filthy"};
 	static final int DIRT_LINES = 5, GREEN_DIRT_LINES = 3;
+	/**
+	 * (Andy's Kingdom Come pick w3: "folk greet you colder and price higher when you look filthy or bloodied") What a trader
+	 * adds to every price for a muddy, a filthy or stinking, and a bloodied player (people, not goblins or orcs), at most
+	 * {@link #PRICE_MOST} in all.
+	 */
+	static final float MUDDY_PRICE = 0.08F, FILTHY_PRICE = 0.15F, BLOODIED_PRICE = 0.15F, PRICE_MOST = 0.25F;
 	/** The share of hearts won that a muddy, and a filthy, player loses (people, not goblins or orcs). */
 	static final float MUDDY_HEARTS = 0.25F, FILTHY_HEARTS = 0.5F;
 
@@ -177,6 +188,40 @@ public final class Stench {
 		Speech.sayTo(level, speaker, player, Component.translatable(key), Speech.WHITE);
 		LastWords.slighted(speaker, player);
 		return true;
+	}
+
+	/**
+	 * (Andy's pick w3) How {@code mob} sees {@code player} as they're greeted: "bloodied", "filthy" (caked dirt, or a stink
+	 * past {@link #REMARK}), or null for neither. Goblins and orcs don't mind either.
+	 */
+	static @Nullable String unkempt(Mob mob, ServerPlayer player) {
+		if (green(mob)) {
+			return null;
+		}
+		if (PowersCompat.bloodSeen(player) >= 0) {
+			return "bloodied";
+		}
+		return PowersCompat.grimeSeen(player) >= 2 || PowersCompat.smell(player) >= REMARK ? "filthy" : null;
+	}
+
+	/** (VillagerPriceMixin, Andy's pick w3) A trader charges a muddy, filthy, stinking or bloodied player more. */
+	public static void prices(Villager villager, Player player) {
+		if (!(villager.level() instanceof ServerLevel) || !(player instanceof ServerPlayer p) || green(villager)) {
+			return;
+		}
+		int dirt = PowersCompat.grimeSeen(p);
+		float up = dirt >= 2 || PowersCompat.smell(p) >= REMARK ? FILTHY_PRICE : dirt == 1 ? MUDDY_PRICE : 0.0F;
+		if (PowersCompat.bloodSeen(p) >= 0) {
+			up += BLOODIED_PRICE;
+		}
+		up = Math.min(PRICE_MOST, up);
+		if (up <= 0.0F) {
+			return;
+		}
+		for (net.minecraft.world.item.trading.MerchantOffer offer : villager.getOffers()) {
+			int cost = offer.getBaseCostA().getCount();
+			offer.addToSpecialPriceDiff(Math.max(1, Math.round(cost * up)));
+		}
 	}
 
 	private static boolean green(Mob mob) {

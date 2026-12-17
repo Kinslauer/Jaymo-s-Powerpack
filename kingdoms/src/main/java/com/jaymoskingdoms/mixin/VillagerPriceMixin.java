@@ -40,6 +40,8 @@ abstract class VillagerPriceMixin {
 		com.jaymoskingdoms.Opinions.prices((Villager)(Object)this, player);
 		// a charmed trader charges their charmer less
 		com.jaymoskingdoms.Charm.prices((Villager)(Object)this, player);
+		// (Andy's Kingdom Come pick w3) one who looks filthy or bloodied pays more
+		com.jaymoskingdoms.Stench.prices((Villager)(Object)this, player);
 		// a haggler companion by you (docs/Pawn-Plan.md row G2)
 		com.jaymoskingdoms.Specialties.prices((Villager)(Object)this, player);
 		// (0.7.490) priced in the coin of the town it stands in, or a money-changer's counter

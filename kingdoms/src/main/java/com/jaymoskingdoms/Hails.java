@@ -119,6 +119,8 @@ public final class Hails {
 	static final float APOLOGY_BONUS = 0.1F;
 	/** Lines: your own for each act, theirs per temperament (greetings, compliments), retorts, and the rest. */
 	static final int YOU_LINES = 4, NATURE_LINES = 3, RETORT_LINES = 2, LINES = 3;
+	/** (Andy's Kingdom Come pick w3) Lines for greeting a filthy, and a bloodied, player. */
+	static final int UNKEMPT_LINES = 4;
 
 	/**
 	 * Andy (2026-12-01): "the sections of the talk wheel should branch based on topic like the gif instead of scrolling
@@ -1451,12 +1453,18 @@ public final class Hails {
 		long now = level.getGameTime();
 		Mood m = mood(mob, player, true);
 		float tension = level(m, mob, now);
-		set(m, tension - 1.0F, now);
+		// (Andy's Kingdom Come pick w3) one who looks filthy or bloodied is greeted colder, and the greeting eases nothing
+		String unkempt = Stench.unkempt(mob, player);
+		set(m, unkempt != null ? tension : tension - 1.0F, now);
 		Temperament t = Temperaments.of(mob);
 		if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
 			say(level, player, mob, "greet.cold." + level.getRandom().nextInt(LINES), Speech.YELLOW);
 		} else if (tension >= TENSE) {
 			say(level, player, mob, "greet.tense." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+		} else if ("bloodied".equals(unkempt)) {
+			say(level, player, mob, "greet.bloodied." + level.getRandom().nextInt(UNKEMPT_LINES), Speech.YELLOW);
+		} else if ("filthy".equals(unkempt)) {
+			say(level, player, mob, "greet.filthy." + level.getRandom().nextInt(UNKEMPT_LINES), Speech.YELLOW);
 		} else if (KarmaMarks.seenLight(player) >= 2 && level.getRandom().nextBoolean()) {
 			// (Andy's pick A2) folk nod to one whose good shows on them
 			say(level, player, mob, "greet.honoured." + level.getRandom().nextInt(LINES), Speech.WHITE);
