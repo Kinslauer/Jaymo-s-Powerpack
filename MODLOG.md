@@ -16397,3 +16397,10 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Drawing a partner for a pair skips weapons whose pair you couldn't wield (both needs, and Finesse 30 unless both are light), and says so.
 - No execution with a weapon you fall short of.
 - Built; not played.
+
+## 0.35.72 (2026-12-17): lesson ladder events, lesson card (#3607)
+
+- For Kingdoms' lesson ladder (Andy's Kingdom Come picks t2-t4): while you're coached, Coaching.EVENTS tells what you did with your trainer (a W/A/D/S-steered blow or a finisher landed on them, how you met their blow, a riposte, an open-line hit, a feint at them).
+- A lesson's progress shows on one top-right tip card, updated in place (Coaching.card, TipCard.keep), not a new card a count.
+- A lesson step done is a point toward the next move of your weapon you haven't learnt (Learning.lessonStep).
+- Built; not played.

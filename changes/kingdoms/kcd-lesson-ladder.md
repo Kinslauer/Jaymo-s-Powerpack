@@ -1,6 +1,0 @@
-# lesson ladder in the drill yard, yard hours
-- **Lesson ladder** (Andy's Kingdom Come picks t2-t4): hail a veteran guard or a school master, Training, "Teach me step by step". Fifteen counted steps, each opening the next: 3 blows each with W, A, D, S; 3 steered strings finished; 5 blocks on the line he calls (he calls a new one each time); 5 parries at a slow, then quicker, then a real fight's pace; 3 ripostes; 3 blows on the open line; 3 slips or dodges slow, then 3 at real pace; 5 feints; stepping out of 3 reds. He guards for your blows, slows his wind-ups for the slow steps, and swings every blow red on the last. Progress on the top-right card; your place is kept per trainer.
-- **What it gives**: each step a point toward your weapon's next unlearnt move and 3 standing in his school (a master's own, a veteran's realm's) if you joined it; the whole ladder, a master's next art you don't know, or a veteran's drill reward.
-- **Hours**: drill yards (the ladder and veterans' drills) keep 8 to 6 and stop for the midday meal; a ladder session ends at the meal or at six and picks up where it left. The ladder is free.
-- TrainingPartners Mode.LADDER, forms/LessonLadder (LADDERS attachment), MobCombat swing pace and forced red / never red, Hails.Act.TRAIN_LADDER, lang part lesson_ladder.json.
-- Built; not played.
