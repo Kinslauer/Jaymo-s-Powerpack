@@ -1,0 +1,18 @@
+{
+  "hail.jaymoskingdoms.act.train_riposte": "Riposte when I parry",
+  "hail.jaymoskingdoms.you.train_riposte.0": "When I parry it, come back at me. I want to practise taking the riposte.",
+  "hail.jaymoskingdoms.you.train_riposte.1": "Answer my parry with a riposte, every time.",
+  "hail.jaymoskingdoms.you.train_riposte.2": "Don't just stand there when I turn it aside. Hit back.",
+  "hail.jaymoskingdoms.you.train_riposte.3": "Make me parry the answer too.",
+  "hail.jaymoskingdoms.act.train_no_riposte": "Stop riposting",
+  "hail.jaymoskingdoms.you.train_no_riposte.0": "Enough ripostes. Just the one blow again.",
+  "hail.jaymoskingdoms.you.train_no_riposte.1": "Leave off hitting back for now.",
+  "hail.jaymoskingdoms.you.train_no_riposte.2": "Only the attack, please. No answers.",
+  "hail.jaymoskingdoms.you.train_no_riposte.3": "Back to the plain drill.",
+  "training.jaymoskingdoms.riposte_on.0": "\"Parry it and I'll come straight back. Be ready.\"",
+  "training.jaymoskingdoms.riposte_on.1": "\"Turn it aside, then catch my answer.\"",
+  "training.jaymoskingdoms.riposte_on.2": "\"Every parry gets a riposte. Keep that guard close.\"",
+  "training.jaymoskingdoms.riposte_off.0": "\"Just the one blow, then.\"",
+  "training.jaymoskingdoms.riposte_off.1": "\"No more answers. Work the parry.\"",
+  "training.jaymoskingdoms.riposte_off.2": "\"Fine. I'll hold back after.\""
+}
