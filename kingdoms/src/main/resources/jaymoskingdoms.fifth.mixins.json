@@ -11,6 +11,7 @@
 		"ProjectileCoverMixin",
 		"LeanSightMixin",
 		"LairSpawnMixin",
+		"DevilsPalmSpawnMixin",
 		"BirdSongMixin",
 		"FoeStudyMixin",
 		"SlotCurseMixin",
