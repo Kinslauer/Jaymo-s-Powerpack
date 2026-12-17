@@ -94,12 +94,38 @@ public final class BaublesQuickEquip {
 		ItemStack stack = slot.getItem();
 		// placeable blocks (lanterns go on the belt) keep vanilla's shift-click, so sorting a stack of them still works;
 		// sneak-using one in hand still puts it on
-		if (stack.getItem() instanceof BlockItem || !wearable(stack)) {
+		if (stack.getItem() instanceof BlockItem) {
+			return false;
+		}
+		if (!put(player, slot, true)) {
+			return false;
+		}
+		if (player instanceof ServerPlayer server) {
+			openNextTick(server);
+		}
+		return true;
+	}
+
+	/**
+	 * Right-click on a survival inventory slot holding something wearable ({@link RightClickEquip}): as {@link #shiftClick},
+	 * placeable blocks (a lantern for the belt) included, and the inventory stays open.
+	 */
+	static boolean rightClick(Player player, Slot slot) {
+		return put(player, slot, false);
+	}
+
+	/**
+	 * One of {@code slot}'s wearable stack goes in a free bauble slot (or, on the client, will): true if so. {@code creative}:
+	 * a click in the creative inventory, which only the client sees, is told to the server.
+	 */
+	private static boolean put(Player player, Slot slot, boolean creative) {
+		ItemStack stack = slot.getItem();
+		if (!wearable(stack)) {
 			return false;
 		}
 		if (!(player instanceof ServerPlayer server)) {
 			boolean free = hasFreeSlot(player, stack);
-			if (free && creativeSend != null && player.inventoryMenu.slots.contains(slot)) {
+			if (free && creative && creativeSend != null && player.inventoryMenu.slots.contains(slot)) {
 				creativeSend.accept(slot.index);
 			}
 			return free;
@@ -113,7 +139,6 @@ public final class BaublesQuickEquip {
 		} else {
 			slot.setChanged();
 		}
-		openNextTick(server);
 		return true;
 	}
 
