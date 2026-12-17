@@ -68,5 +68,13 @@
   "training.jaymoskingdoms.busy.2": "\"Another time, friend.\"",
   "training.jaymoskingdoms.line.high": "high",
   "training.jaymoskingdoms.line.middle": "middle",
-  "training.jaymoskingdoms.line.low": "low"
+  "training.jaymoskingdoms.line.low": "low",
+  "hail.jaymoskingdoms.act.train_waster": "Spar with wasters",
+  "hail.jaymoskingdoms.you.train_waster.0": "Let's use wasters. Lend me one?",
+  "hail.jaymoskingdoms.you.train_waster.1": "Practice blades, so nobody bleeds?",
+  "hail.jaymoskingdoms.you.train_waster.2": "Have you a waster I could use?",
+  "hail.jaymoskingdoms.you.train_waster.3": "Wood, not steel, this time.",
+  "training.jaymoskingdoms.waster.0": "\"Here. It bruises, it doesn't cut. Have at me.\"",
+  "training.jaymoskingdoms.waster.1": "\"Wasters it is. Now we can go at it properly.\"",
+  "training.jaymoskingdoms.waster.2": "\"Take this one. Swing it like it's sharp.\""
 }

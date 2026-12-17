@@ -257,7 +257,9 @@ public final class Hails {
 		BRIBE_OUT(Topic.KNOW), LIFT_KEYS(Topic.MEAN), PAY_FINE_FOR(Topic.KNOW), SPEAK_FOR(Topic.FRIENDLY), BEG_PARDON_FOR(Topic.KNOW),
 		HEAR_PRISONER(Topic.KNOW), PRESS_CULPRIT(Topic.MEAN),
 		/** (Andy's Kingdom Come pick t2) a veteran or a school master: take me up the lesson ladder ({@code forms.LessonLadder}). Last again. */
-		TRAIN_LADDER(Topic.TRAIN);
+		TRAIN_LADDER(Topic.TRAIN),
+		/** (Andy's Kingdom Come pick m4) a training partner: hand me a waster, and spar with wasters ({@code forms.Wasters}). Last again. */
+		TRAIN_WASTER(Topic.TRAIN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
