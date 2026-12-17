@@ -11,19 +11,24 @@ import net.minecraft.client.Minecraft;
 
 /**
  * The Meditate key (I by default; shown as Shadowbox since Motion patch 0): held, it tells the server; let go (or a screen
- * opens), it tells it again. The Sit key (] by default): a tap does the ] wheel's last pick (Sit at first, see
- * {@link Sitting}); held a moment, it opens the ] wheel ({@link ActionWheelScreen}). (Andy, 2026-12-10) Both work on the
+ * opens), it tells it again. The Sit key (] by default): a tap does the ] wheel's last pick (nothing at first;
+ * Sit is one of them, {@link Sitting}); held a moment, it opens the ] wheel ({@link ActionWheelScreen}). (Andy, 2026-12-10) Both work on the
  * ground and in the air alike: the key no longer swaps falling poses (that's Settings and Sneak now, {@link FreefallDive}).
  *
  * <p>(Andy, 2026-12-16, after "i need a way to use abilities with their shift and hold modifiers with the ] wheel" of
  * 2026-12-13, which had ] itself work a picked ability) The Wheel pick key works whatever was picked last on the wheel,
  * in combat or out of it. A power move picked on the Powers ring, or the Class ability ({@link ActionWheelScreen#armed}),
  * is that ability's own key while the Wheel pick key is held, so a tap, a hold, a charge and Sneak all work as they do on
- * it; anything else picked (Sit at first) goes on the press, as a tap of ] does. ] is the wheel's key again: tap, the last
+ * it; anything else picked goes on the press, as a tap of ] does. ] is the wheel's key again: tap, the last
  * pick (a picked ability as a tap of its key), hold, the wheel; Sneak + double ] is gone.
  *
  * <p>(Andy, 2026-12-16) While a prompt names ] for a wheel option ({@link WheelPrompts}), a press of
  * ] or of the Wheel pick key goes straight there instead.
+ *
+ * <p>(Andy, 2026-12-17: letting go in the middle of the ] wheel, or clicking it, "should unbind any action from your ] and
+ * control, so it goes back to sprint until you rebind") With nothing on the wheel ({@link ActionWheelScreen#empty}), the
+ * Wheel pick key is a second sprint key ({@link #sprint}); with something on it, a Wheel pick key that shares the sprint
+ * key's key works the pick alone and doesn't sprint.
  */
 final class MeditateClient {
 	/** The Wheel pick key's name and its first key (the player can bind it anywhere in Controls). */
@@ -39,6 +44,8 @@ final class MeditateClient {
 	private static int held = -1;
 	/** The ability the Wheel pick key is holding down ({@link ActionWheelScreen#armed}; ARMED_NONE: none), and for how long (ticks). */
 	private static int armed = ActionWheelScreen.ARMED_NONE, ticks;
+	/** The Wheel pick key is holding the sprint key down for an empty wheel ({@link #sprint}). */
+	private static boolean sprinting;
 
 	private MeditateClient() {
 	}
@@ -58,6 +65,38 @@ final class MeditateClient {
 		sit = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.sit", InputConstants.KEY_RBRACKET, JaymosPowersClient.CATEGORY));
 		pick = KeyMappingHelper.registerKeyMapping(new KeyMapping(PICK_NAME, PICK_DEFAULT, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(MeditateClient::tick);
+		// (before the player reads the sprint key, in its tick)
+		ClientTickEvents.START_CLIENT_TICK.register(MeditateClient::sprint);
+	}
+
+	/**
+	 * (Andy, 2026-12-17) The Wheel pick key and sprint, each tick before the player's: with nothing on the ] wheel, the Wheel
+	 * pick key held is the sprint key held (pressed and let go as it is, so toggle sprint toggles); with something on it, a
+	 * Wheel pick key on the sprint key's own key holds the sprint key up, so the press works the pick and not a sprint too.
+	 */
+	private static void sprint(Minecraft minecraft) {
+		KeyMapping run = minecraft.options.keySprint;
+		boolean shared = pick.same(run);
+		boolean live = minecraft.player != null && minecraft.gui.screen() == null;
+		boolean empty = ActionWheelScreen.empty();
+		boolean want = live && !shared && empty && !pick.isUnbound() && pick.isDown();
+		if (want != sprinting) {
+			sprinting = want;
+			if (want) {
+				run.setDown(true);
+			} else if (!ownKeyDown(run)) {
+				run.setDown(false);
+			}
+		}
+		if (live && shared && !empty && pick.isDown() && !minecraft.options.toggleSprint().get()) {
+			run.setDown(false);
+		}
+	}
+
+	/** Whether {@code mapping}'s own key is held down right now (a keyboard key; a mouse button counts as not). */
+	private static boolean ownKeyDown(KeyMapping mapping) {
+		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
+		return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
 	}
 
 	/** A press of the Wheel pick key: a prompted wheel option, else the picked ability held as its key, else the last pick. */
@@ -67,7 +106,8 @@ final class MeditateClient {
 		}
 		int ability = ActionWheelScreen.armed(minecraft.player);
 		if (ability == ActionWheelScreen.ARMED_NONE) {
-			ActionWheelScreen.tap(minecraft.player);
+			// (nothing on the wheel: this key sprints, quietly, {@link #sprint})
+			ActionWheelScreen.tap(minecraft.player, true);
 			return;
 		}
 		armed = ability;
@@ -130,9 +170,9 @@ final class MeditateClient {
 					ActionWheelScreen.open(sit);
 				}
 			} else {
-				// a tap: whatever was last picked on the wheel (Sit, or change how you sit, until something else is)
+				// a tap: whatever was last picked on the wheel (or change how you sit, while sat in meditation)
 				held = -1;
-				ActionWheelScreen.tap(minecraft.player);
+				ActionWheelScreen.tap(minecraft.player, false);
 			}
 		}
 		boolean down = key.isDown() && minecraft.gui.screen() == null;
