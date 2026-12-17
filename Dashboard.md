@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 22:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3583 held for a hearing before any punishment: charge sheet, the walk in, the court, the sentence paper, lashes and the stocks (Kingdoms, 2026-12-17)
+- [ ] #3582 Steer your attacks with W/A/D/S; finisher always the 4th hit (Powers, 2026-12-17)
+- [ ] #3581 talk camera cuts like the campfire clip, answers as a numbered list (Kingdoms, 2026-12-17)
 - [ ] #3580 /unlockall is for ops only (Powers, 2026-12-17)
 - [ ] #3579 realm cell blocks under the seat, a jailer, every lock-up moved in (Kingdoms, 2026-12-17)
 - [ ] #3578 standing down - holster or leave combat mode to calm pets and beasts (Powers, Kingdoms, 2026-12-17)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3501 Recurring cast: the same people come back (Kingdoms, 2026-12-16)
 - [ ] #3500 How talks feel, the story map and your companions (Kingdoms, 2026-12-16)
 - [ ] #3499 Cold hits for Kingdoms' resistance and weakness (Powers, Kingdoms, 2026-12-16)
-- [ ] #3498 pack: Mineshafts Reimagined 1.2.1, Structure Lib 4.1.1, The Ancient Towns (Powers, Kingdoms, 2026-12-16)
-- [ ] #3497 The Within: opening the weapon rack no longer crashes the game (Powers, 2026-12-16)
-- [ ] #3460 key clash window - rebind or unbind keys that clash (Vanilla+) (Kitchen, 2026-12-16)
-- …and 1507 older ones.
+- …and 1510 older ones.
 
 ## Health
 
