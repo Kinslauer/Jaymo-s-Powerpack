@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 10:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 10:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3625 A spark at the perfect-parry moment, while you learn (Powers, 2026-12-17)
 - [ ] #3623 Wounds hold back feathers (Powers, 2026-12-17)
 - [ ] #3622 Yielding in a real fight (Kingdoms, 2026-12-17)
 - [ ] #3621 Wasters (Powers, Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3563 "Who are you?" typed on black on a first join and a first rebirth (Kingdoms, 2026-12-17)
 - [ ] #3562 life story - steady heads on big figures, a silent world while you make your character (Kingdoms, 2026-12-16)
 - [ ] #3561 Screen motion - windows that move on slide and flash (Powers, Kingdoms, Kitchen, 2026-12-16)
-- [ ] #3560 Orc camps, goblin villages, barbarian camps and pirate coves in world gen (Kingdoms, 2026-12-16)
-- …and 1526 older ones.
+- …and 1527 older ones.
 
 ## Health
 
