@@ -224,25 +224,43 @@ public final class TypedLine {
 	/** The same, its words and name faded to {@code fade} (0 to 1) as a new line comes in. */
 	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
 		int shown, boolean prompt, int x0, int y1, float fade) {
-		int ink = com.jaymoskingdoms.client.ui.ScreenMotion.fade(TalkLook.TEXT, fade);
-		int rowHeight = font.lineHeight + 1;
-		Component hint = Component.translatable(PROMPT);
-		int textWidth = 0;
+		draw(g, font, name, nameColor, rows, shown, prompt, x0, y1, fade, false);
+	}
+
+	/** How wide the box for {@code rows} under {@code name} is (the prompt's row kept in it). */
+	static int boxWidth(Font font, @Nullable Component name, List<FormattedCharSequence> rows) {
+		int textWidth = font.width(Component.translatable(PROMPT));
 		for (FormattedCharSequence row : rows) {
 			textWidth = Math.max(textWidth, font.width(row));
 		}
 		if (name != null) {
 			textWidth = Math.max(textWidth, font.width(name));
 		}
+		return textWidth + PAD * 2;
+	}
+
+	/** How high the box for {@code rows} under {@code name} is. */
+	static int boxHeight(Font font, @Nullable Component name, List<FormattedCharSequence> rows) {
+		int rowHeight = font.lineHeight + 1;
+		return PAD * 2 + rows.size() * rowHeight + (name != null ? rowHeight + 2 : 0) + rowHeight + 2;
+	}
+
+	/** The same, with the name and each row centred in the box when {@code centred} (the box at the top, Andy's pick l2). */
+	public static void draw(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, List<FormattedCharSequence> rows,
+		int shown, boolean prompt, int x0, int y1, float fade, boolean centred) {
+		int ink = com.jaymoskingdoms.client.ui.ScreenMotion.fade(TalkLook.TEXT, fade);
+		int rowHeight = font.lineHeight + 1;
+		Component hint = Component.translatable(PROMPT);
 		// (the box is the same size typing or out, prompt or not: the prompt's row is kept for it)
-		textWidth = Math.max(textWidth, font.width(hint));
+		int textWidth = boxWidth(font, name, rows) - PAD * 2;
 		int x1 = x0 + textWidth + PAD * 2;
-		int high = PAD * 2 + rows.size() * rowHeight + (name != null ? rowHeight + 2 : 0) + rowHeight + 2;
+		int high = boxHeight(font, name, rows);
 		int y0 = y1 - high;
 		TalkLook.box(g, x0, y0, x1, y1);
 		int y = y0 + PAD;
 		if (name != null) {
-			TalkLook.text(g, font, name.getVisualOrderText(), x0 + PAD, y, com.jaymoskingdoms.client.ui.ScreenMotion.fade(nameColor, fade));
+			int nx = centred ? x0 + PAD + (textWidth - font.width(name)) / 2 : x0 + PAD;
+			TalkLook.text(g, font, name.getVisualOrderText(), nx, y, com.jaymoskingdoms.client.ui.ScreenMotion.fade(nameColor, fade));
 			y += rowHeight + 2;
 		}
 		int left = shown;
@@ -257,10 +275,12 @@ public final class TypedLine {
 				int[] room = { visible };
 				return row.accept((index, style, codePoint) -> room[0]-- > 0 && sink.accept(index, style, codePoint));
 			};
+			// (centred on the whole row's width, so the words don't slide while they type)
+			int rx = centred ? x0 + PAD + (textWidth - font.width(row)) / 2 : x0 + PAD;
 			if (TalkMarks.moves(row)) {
-				drawMoving(g, font, part, x0 + PAD, y, ink);
+				drawMoving(g, font, part, rx, y, ink);
 			} else {
-				TalkLook.text(g, font, part, x0 + PAD, y, ink);
+				TalkLook.text(g, font, part, rx, y, ink);
 			}
 			left -= length;
 			y += rowHeight;
@@ -285,6 +305,20 @@ public final class TypedLine {
 			at[0] += font.width(one);
 			return true;
 		});
+	}
+
+	/**
+	 * This line in a box hung from {@code y0}, centred on {@code cx}, its words centred (Andy's pick l2, 2026-12-17: the talk's
+	 * box at the top in the middle, as in his clip).
+	 */
+	public void drawTop(GuiGraphicsExtractor g, Font font, @Nullable Component name, int nameColor, float partial, int cx, int y0) {
+		if (this.text == null) {
+			return;
+		}
+		int dx = this.jolt > 0 ? (this.jolt % 2 == 0 ? 2 : -2) : 0, dy = this.jolt > 0 ? (this.jolt % 2 == 0 ? -1 : 1) : 0;
+		int x0 = cx - boxWidth(font, name, this.rows) / 2;
+		int y1 = y0 + boxHeight(font, name, this.rows);
+		draw(g, font, name, nameColor, this.rows, shown(partial), prompting(), x0 + dx, y1 + dy + this.rise.dy(), this.rise.done(), true);
 	}
 
 	/** {@link #draw} for this line. */

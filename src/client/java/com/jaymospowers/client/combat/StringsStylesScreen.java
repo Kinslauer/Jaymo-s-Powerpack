@@ -330,8 +330,8 @@ public final class StringsStylesScreen extends Screen {
 		List<Integer> picks = StringPicks.picks(player, entry.key());
 		for (int place = 0; place < StringPicks.BLOWS; place++) {
 			int ry = y + place * ROW;
-			String key = place == StringPicks.FINISHER ? "screen.jaymospowers.string_pick.finisher" : "screen.jaymospowers.string_pick.blow";
-			graphics.text(this.font, Component.translatable(key, place + 1), x, ry + 4, PowerScreen.COLOR_TEXT);
+			// (the places are the movement keys that throw them, then the finisher: combat.strings.Steer)
+			graphics.text(this.font, WithinEditorScreen.placeTitle(place), x, ry + 4, PowerScreen.COLOR_TEXT);
 			int pick = picks.get(place), index = pool.indexOf(pick);
 			Component label;
 			if (index < 0 && com.jaymospowers.combat.strings.AbilityPlaces.isAbility(pick)) {

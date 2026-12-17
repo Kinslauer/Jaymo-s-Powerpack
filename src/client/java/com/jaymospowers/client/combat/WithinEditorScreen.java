@@ -83,8 +83,6 @@ public final class WithinEditorScreen extends Screen {
 	static final int MIDDLE_W = 60;
 	/** The middle figure's breath after the string's last blow before it starts again, and its wait at a blow with no clip (ticks). */
 	static final int BREATH = 20, NO_CLIP = 10;
-	/** The loop arrows: faint grey (clean), fainter (not known), red (a reset of the feet), and the dots along each. */
-	static final int ARROW = 0x80B4B4B4, ARROW_UNKNOWN = 0x50B4B4B4, ARROW_BROKEN = 0xD0E05050, ARROW_DOTS = 26;
 	/** The figures' ids among {@link WithinFigures}: the middle, a blow's ({@code + place}), a footing move's ({@code + footing * MOST + i}). */
 	static final int MIDDLE = 0, SLOT_FIGURES = 1, CELL_FIGURES = 10;
 
@@ -281,7 +279,10 @@ public final class WithinEditorScreen extends Screen {
 		return null;
 	}
 
-	/** The weapon's own attack the default string throws at {@code place}, near enough (-1: none). */
+	/**
+	 * The weapon's own attack the default string throws at {@code place}: a key's swing of its shape
+	 * ({@code combat.strings.Steer}), its last attack for the finisher (-1: none, or a stock swing it hasn't got).
+	 */
 	private int defaultAttack(LocalPlayer player, int place) {
 		if (!weapon()) {
 			return -1;
@@ -289,6 +290,12 @@ public final class WithinEditorScreen extends Screen {
 		int own = BetterCombatClash.own(sample(player));
 		if (own <= 0) {
 			return -1;
+		}
+		if (place != StringPicks.FINISHER) {
+			com.jaymospowers.combat.strings.Steer.Shaped shaped = BetterCombatClash.steered(sample(player), place);
+			if (shaped != null) {
+				return shaped.index();
+			}
 		}
 		return place == StringPicks.FINISHER ? own - 1 : place % Math.max(1, own - 1);
 	}
@@ -298,6 +305,13 @@ public final class WithinEditorScreen extends Screen {
 		Option option = find(options, StringPicks.picks(player, this.kind).get(place));
 		if (option != null) {
 			return option.clip();
+		}
+		if (weapon() && place != StringPicks.FINISHER) {
+			// (a key's place left on default: its shape's swing, a stock one the weapon hasn't got among them)
+			com.jaymospowers.combat.strings.Steer.Shaped shaped = BetterCombatClash.steered(sample(player), place);
+			if (shaped != null) {
+				return shaped.animation().isEmpty() ? null : shaped.animation();
+			}
 		}
 		int at = defaultAttack(player, place);
 		List<String> attacks = BetterCombatClash.attacks(sample(player));
@@ -320,16 +334,48 @@ public final class WithinEditorScreen extends Screen {
 		return pick < 0 ? WithinEditor.UNKNOWN : this.footings.getOrDefault(pick, WithinEditor.UNKNOWN);
 	}
 
-	/** Whether the link from blow {@code place} to the next is clean (true), broken (false), or not known (null). */
+	/**
+	 * Whether the link from blow {@code place} to the next with no key held (W, A, D, the finisher, round to W) is clean
+	 * (true), broken (false), or not known (null; S, which has no fixed next).
+	 */
 	private @Nullable Boolean clean(LocalPlayer player, int place) {
+		int next = nextInOrder(place);
 		String change = changeAt(player, place);
-		if (change.equals(WithinEditor.UNKNOWN)) {
+		if (next < 0 || change.equals(WithinEditor.UNKNOWN)) {
 			return null;
 		}
 		List<Integer> sides = WithinEditor.sides(player, this.kind);
 		boolean endsLeft = (sides.get(place) == WithinEditor.LEFT) != WithinEditor.switches(change);
-		boolean nextLeft = sides.get((place + 1) % StringPicks.BLOWS) == WithinEditor.LEFT;
+		boolean nextLeft = sides.get(next) == WithinEditor.LEFT;
 		return endsLeft == nextLeft;
+	}
+
+	/** The place the string goes on to from {@code place} with no key held: W, A, D, the finisher, W again; -1 after S. */
+	static int nextInOrder(int place) {
+		if (place == StringPicks.FINISHER) {
+			return 0;
+		}
+		if (place == StringPicks.IN_ORDER - 1) {
+			return StringPicks.FINISHER;
+		}
+		return place < StringPicks.IN_ORDER - 1 ? place + 1 : -1;
+	}
+
+	/** The name of {@code place}'s box: its key (W, A, D, S) or the finisher. */
+	static Component placeName(int place) {
+		return Component.translatable(switch (place) {
+			case 0 -> "screen.jaymospowers.string_pick.key.w";
+			case 1 -> "screen.jaymospowers.string_pick.key.a";
+			case 2 -> "screen.jaymospowers.string_pick.key.d";
+			case 3 -> "screen.jaymospowers.string_pick.key.s";
+			default -> "screen.jaymospowers.string_pick.finisher_short";
+		});
+	}
+
+	/** The hover heading of {@code place}: "W blow", "Finisher (4th hit)" and so on. */
+	static Component placeTitle(int place) {
+		return place == StringPicks.FINISHER ? Component.translatable("screen.jaymospowers.string_pick.finisher")
+			: Component.translatable("screen.jaymospowers.string_pick.key_blow", placeName(place));
 	}
 
 	// ---- what the middle figure acts out ------------------------------------------------------------------------------------
@@ -586,8 +632,9 @@ public final class WithinEditorScreen extends Screen {
 		int cw = COMPASS_W, ch = h - 22;
 		UiStyle.recess(graphics, x, y, cw, ch);
 		int cx = x + cw / 2, cy = y + ch / 2;
-		// the four blows: top, right, bottom, left
-		int[][] at = {{cx - SLOT_W / 2, y + 4}, {x + cw - SLOT_W - 4, cy - SLOT_H / 2}, {cx - SLOT_W / 2, y + ch - SLOT_H - 4}, {x + 4, cy - SLOT_H / 2}};
+		// the keys' blows where the keys sit (W top, A left, D right, S bottom), and the finisher in the corner below D
+		int[][] at = {{cx - SLOT_W / 2, y + 4}, {x + 4, cy - SLOT_H / 2}, {x + cw - SLOT_W - 4, cy - SLOT_H / 2}, {cx - SLOT_W / 2, y + ch - SLOT_H - 4},
+			{x + cw - SLOT_W - 4, y + ch - SLOT_H - 4}};
 		// what each blow throws, the move under the mouse in the list tried in the blow picked: the middle throws them all
 		List<Blow> blows = new ArrayList<>();
 		for (int place = 0; place < StringPicks.BLOWS; place++) {
@@ -595,10 +642,6 @@ public final class WithinEditorScreen extends Screen {
 			blows.add(new Blow(clip, sides.get(place) == WithinEditor.LEFT));
 		}
 		playString(blows);
-		// the arrows round between them (under the boxes), top to right, right to bottom, bottom to left, left back to the top
-		for (int place = 0; place < StringPicks.BLOWS; place++) {
-			arrow(graphics, player, place, at[place], at[(place + 1) % StringPicks.BLOWS], mouseX, mouseY);
-		}
 		middle(graphics, player, cx - MIDDLE_W / 2, y + SLOT_H + 10, MIDDLE_W, ch - 2 * SLOT_H - 20, mouseX, mouseY);
 		for (int place = 0; place < StringPicks.BLOWS; place++) {
 			slot(graphics, player, options, picks, sides, blows.get(place), place, at[place][0], at[place][1], mouseX, mouseY);
@@ -634,8 +677,7 @@ public final class WithinEditorScreen extends Screen {
 		boolean overSide = UiStyle.over(mouseX, mouseY, sx, sy, SIDE_W, 10);
 		boolean picked = place == this.slot, over = UiStyle.over(mouseX, mouseY, x, y, SLOT_W, SLOT_H) && !overSide;
 		graphics.fill(x, y, x + SLOT_W, y + SLOT_H, picked ? UiStyle.ROW_PICKED : over ? UiStyle.ROW_HOVER : UiStyle.ROW);
-		UiStyle.line(graphics, this.font, Component.literal(Integer.toString(place + 1)), x + 4, y + 3, sx - x - 6,
-			picked ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_DIM);
+		UiStyle.line(graphics, this.font, placeName(place), x + 4, y + 3, sx - x - 6, picked ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_DIM);
 		// held at its hit, swinging while the mouse is on it (or the move under the mouse in the list is tried in it)
 		boxFigure(graphics, player, SLOT_FIGURES + place, blow, over || picked && this.trying != null, x + 1, y + SLOT_HEAD, SLOT_W - 2, SLOT_H - SLOT_HEAD - 1,
 			SLOT_FIGURE);
@@ -645,8 +687,7 @@ public final class WithinEditorScreen extends Screen {
 		int at = place;
 		this.hits.add(new Hit(x, y, SLOT_W, SLOT_H, () -> this.slot = at, this.locked ? null : () -> pick(player, at, StringPicks.DEFAULT)));
 		if (over) {
-			Component head = Component.translatable(place == StringPicks.FINISHER ? "screen.jaymospowers.string_pick.finisher"
-				: "screen.jaymospowers.string_pick.blow", place + 1);
+			Component head = placeTitle(place);
 			Option option = place == this.slot && this.trying != null ? this.trying : find(options, picks.get(place));
 			Boxing.Style style = style();
 			Component name = option != null ? option.name() : style != null
@@ -685,61 +726,6 @@ public final class WithinEditorScreen extends Screen {
 
 	private static String linkKey(@Nullable Boolean clean) {
 		return clean == null ? "unknown" : clean ? "clean" : "broken";
-	}
-
-	/**
-	 * The arrow from blow {@code place}'s box (at {@code from}) round to the next's (at {@code to}): a curve of dots, faint
-	 * grey, red where the link resets your feet, gold while the middle figure throws the blow it comes from. Its hover box
-	 * says why.
-	 */
-	private void arrow(GuiGraphicsExtractor graphics, LocalPlayer player, int place, int[] from, int[] to, int mouseX, int mouseY) {
-		// each leaves its box's side (top, bottom) or its top/bottom (right, left) and comes round the corner into the next
-		float[] start, end;
-		boolean acrossFirst = place % 2 == 0;
-		switch (place) {
-			case 0 -> {
-				start = new float[] {from[0] + SLOT_W + 2, from[1] + SLOT_H / 2.0F};
-				end = new float[] {to[0] + SLOT_W / 2.0F, to[1] - 3};
-			}
-			case 1 -> {
-				start = new float[] {from[0] + SLOT_W / 2.0F, from[1] + SLOT_H + 2};
-				end = new float[] {to[0] + SLOT_W + 3, to[1] + SLOT_H / 2.0F};
-			}
-			case 2 -> {
-				start = new float[] {from[0] - 2, from[1] + SLOT_H / 2.0F};
-				end = new float[] {to[0] + SLOT_W / 2.0F, to[1] + SLOT_H + 3};
-			}
-			default -> {
-				start = new float[] {from[0] + SLOT_W / 2.0F, from[1] - 2};
-				end = new float[] {to[0] - 3, to[1] + SLOT_H / 2.0F};
-			}
-		}
-		float kx = acrossFirst ? end[0] : start[0], ky = acrossFirst ? start[1] : end[1];
-		@Nullable Boolean clean = clean(player, place);
-		int color = place == this.playing ? UiStyle.GOLD : clean == null ? ARROW_UNKNOWN : clean ? ARROW : ARROW_BROKEN;
-		for (int i = 0; i <= ARROW_DOTS; i++) {
-			float t = i / (float) ARROW_DOTS, u = 1.0F - t;
-			int px = Math.round(u * u * start[0] + 2 * u * t * kx + t * t * end[0]), py = Math.round(u * u * start[1] + 2 * u * t * ky + t * t * end[1]);
-			graphics.fill(px, py, px + 1, py + 1, color);
-		}
-		// the head: the curve ends heading straight along from the corner (kx, ky) to the end
-		float dx = end[0] - kx, dy = end[1] - ky, len = Math.max(1.0F, Mth.sqrt(dx * dx + dy * dy));
-		dx /= len;
-		dy /= len;
-		for (int i = 1; i <= 4; i++) {
-			for (int side = -1; side <= 1; side += 2) {
-				int px = Math.round(end[0] - dx * i - dy * i * side), py = Math.round(end[1] - dy * i + dx * i * side);
-				graphics.fill(px, py, px + 1, py + 1, color);
-			}
-		}
-		int hx = Math.round(kx), hy = Math.round(ky);
-		int mx = Math.round((start[0] + end[0]) / 2.0F + (kx - (start[0] + end[0]) / 2.0F) * 0.5F);
-		int my = Math.round((start[1] + end[1]) / 2.0F + (ky - (start[1] + end[1]) / 2.0F) * 0.5F);
-		if (UiStyle.over(mouseX, mouseY, mx - 10, my - 10, 20, 20) && !UiStyle.over(mouseX, mouseY, hx - 1, hy - 1, 0, 0)) {
-			String key = linkKey(clean);
-			UiStyle.hover(graphics, this.font, Component.translatable("screen.jaymospowers.within.link." + key),
-				Component.translatable("screen.jaymospowers.within.link." + key + ".tip"), mouseX, mouseY);
-		}
 	}
 
 	/**

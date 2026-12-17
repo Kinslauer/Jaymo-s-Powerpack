@@ -55,6 +55,9 @@ import net.minecraft.world.item.ItemStack;
  * hold) and Favours (Interact's: Gift, Talk Them Round, the posters; and Trade), with goodbye (Leave) in the middle; a
  * tree with one option shows it in its place. A parley, the trade list and Talk Them Round's moves are Reply's ring, with
  * the way back in the middle. Right click or Backspace goes back a ring (in gift mode right click still gives).
+ *
+ * <p>Andy (2026-12-17, pick l2): the wheel is a numbered list low in the middle ({@link TalkList}), the same trees and
+ * answers, Leave or the way back as its last row, a number key picking a row as a click does; their words go at the top.
  */
 final class IllagerTalkScreen extends Screen {
 	/** MCA's column: right edge 10 in from the screen's, at least 80 wide, rows from y 10, 21 apart (with our column mixin). */
@@ -110,7 +113,7 @@ final class IllagerTalkScreen extends Screen {
 	static final int SLICE_BUTTON_MAX = 170;
 	private List<Integer> spokes = List.of();
 	private int hubSpoke = LEAVE;
-	private int pointed = TreeWheel.NONE;
+	private int pointed = TreeWheel.NONE, keyed = TreeWheel.NONE;
 	private long openedAt = net.minecraft.util.Util.getMillis(), pickedAt;
 
 	private IllagerTalkScreen(IllagerCard card) {
@@ -366,8 +369,12 @@ final class IllagerTalkScreen extends Screen {
 		return false;
 	}
 
-	/** The wheel, right of the middle, once their line is out (dimmed in gift mode or while their answer is on its way). */
-	private void wheel(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+	/**
+	 * The answers as a numbered list low in the middle, once their line is out (Andy's pick l2, 2026-12-17; dimmed in gift
+	 * mode or while their answer is on its way). The first list is the trees, Ask and Favours, in their colours (a tree with
+	 * one answer shows it whole in its place); Leave, or the way back, is the last row.
+	 */
+	private void list(GuiGraphicsExtractor g, int mouseX, int mouseY) {
 		List<Integer> now = ring();
 		if (!now.equals(this.spokes)) {
 			this.spokes = now;
@@ -375,45 +382,18 @@ final class IllagerTalkScreen extends Screen {
 		}
 		boolean still = this.gift || this.waiting >= 0;
 		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
-		Component hub = labelOf(this.hubSpoke);
-		this.pointed = TreeWheel.NONE;
-		if (sliced()) {
-			// (Andy 2026-12-11) one word on each slice; a slice standing for one answer has an arm out to it on a button
-			List<Component> names = new ArrayList<>();
-			int[] accents = new int[now.size()];
-			String[] buttons = new String[now.size()];
-			boolean anyButton = false;
-			for (int i = 0; i < now.size(); i++) {
-				int spoke = now.get(i);
-				accents[i] = accentOf(spoke);
-				names.add(treeWord(accents[i]));
-				buttons[i] = spoke >= 0 ? Ui.cut(this.font, labelOf(spoke).getString(), SLICE_BUTTON_MAX) : null;
-				anyButton |= spoke >= 0;
-			}
-			int reach = anyButton ? TreeWheel.LABEL_HIGH + TreeWheel.SLICE_ARM : 0;
-			int cx = this.width - RIGHT_GAP - TreeWheel.sliceRightRoom(this.font, buttons) - SLICES - 6;
-			int cy = Math.max(SLICES + reach + TOP + 4, this.height * 2 / 5);
-			int[][] boxes = TreeWheel.sliceBoxes(this.font, cx, cy, SLICES, buttons);
-			int at = still ? TreeWheel.NONE : TreeWheel.sliceAt(mouseX, mouseY, cx, cy, SLICES, now.size(), true, boxes);
-			this.pointed = at;
-			TreeWheel.slices(g, this.font, cx, cy, SLICES, names, accents, buttons, boxes, hub, at, this.openedAt, pressed,
-				pressed ? this.pickedAt : 0L);
-			return;
+		boolean first = sliced();
+		int ringAccent = !paged(this.card) ? TreeWheel.REPLY : this.page == Page.TALK ? TreeWheel.ASK : TreeWheel.FAVOURS;
+		List<TalkList.Entry> entries = new ArrayList<>();
+		for (int spoke : now) {
+			boolean tree = spoke == TREE_ASK || spoke == TREE_FAVOURS;
+			int accent = first ? accentOf(spoke) : 0;
+			String label = (tree ? treeWord(accentOf(spoke)) : labelOf(spoke)).getString();
+			entries.add(new TalkList.Entry(label, first ? accent : tree ? ringAccent : 0, tree, still || spoke >= 0 && !this.card.enabled().get(spoke)));
 		}
-		String[] labels = new String[now.size()];
-		boolean[] dim = new boolean[now.size()];
-		for (int i = 0; i < labels.length; i++) {
-			labels[i] = Ui.cut(this.font, labelOf(now.get(i)).getString(), TreeWheel.LABEL_MAX);
-			dim[i] = still || now.get(i) >= 0 && !this.card.enabled().get(now.get(i));
-		}
-		int cx = this.width - RIGHT_GAP - TreeWheel.rightRoom(this.font, labels) - 2 - RADIUS;
-		int cy = Math.max(RADIUS + TreeWheel.LABEL_HIGH + TOP + 4, this.height * 2 / 5);
-		int[][] boxes = TreeWheel.boxes(this.font, cx, cy, RADIUS, labels);
-		int at = still ? TreeWheel.NONE : TreeWheel.armAt(mouseX, mouseY, cx, cy, RADIUS, boxes, true);
-		this.pointed = at;
-		int accent = !paged(this.card) ? TreeWheel.REPLY : this.page == Page.TALK ? TreeWheel.ASK : TreeWheel.FAVOURS;
-		TreeWheel.arms(g, this.font, cx, cy, RADIUS, labels, boxes, dim, accent, hub, at, this.openedAt, pressed, pressed ? this.pickedAt : 0L, 0.0F,
-			null);
+		int at = TalkList.draw(g, this.font, this.width, this.height, entries, labelOf(this.hubSpoke), TreeWheel.PLAIN, null, mouseX, mouseY,
+			pressed ? this.keyed : -1, this.openedAt, pressed);
+		this.pointed = still ? TreeWheel.NONE : at;
 	}
 
 	/** The card's answers in {@code slot}, as buttons. */
@@ -520,14 +500,22 @@ final class IllagerTalkScreen extends Screen {
 			return back();
 		}
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-			if (this.pointed == TreeWheel.HUB) {
-				take(this.hubSpoke);
-				return true;
-			}
-			if (this.pointed >= 0 && this.pointed < this.spokes.size()) {
-				take(this.spokes.get(this.pointed));
-				return true;
-			}
+			return choose(this.pointed);
+		}
+		return false;
+	}
+
+	/** Takes row {@code row} of the list (or the last row's Leave or way back, {@link TreeWheel#HUB}), by click or number key. */
+	private boolean choose(int row) {
+		if (row == TreeWheel.HUB) {
+			this.keyed = row;
+			take(this.hubSpoke);
+			return true;
+		}
+		if (row >= 0 && row < this.spokes.size()) {
+			this.keyed = row;
+			take(this.spokes.get(row));
+			return true;
 		}
 		return false;
 	}
@@ -541,6 +529,12 @@ final class IllagerTalkScreen extends Screen {
 		}
 		if (event.key() == InputConstants.KEY_BACKSPACE && back()) {
 			return true;
+		}
+		if (!this.gift && this.waiting < 0 && answersUp(this)) {
+			int row = TalkList.key(event.key(), this.spokes.size(), true);
+			if (row != TreeWheel.NONE) {
+				return choose(row);
+			}
 		}
 		if (this.gift && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
 			give();
@@ -578,7 +572,7 @@ final class IllagerTalkScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		this.pointed = TreeWheel.NONE;
 		if (up) {
-			wheel(graphics, mouseX, mouseY);
+			list(graphics, mouseX, mouseY);
 		}
 		info(graphics);
 		hearts(graphics, mouseX, mouseY);
@@ -660,8 +654,8 @@ final class IllagerTalkScreen extends Screen {
 		g.tooltip(this.font, parts, x, y, DefaultTooltipPositioner.INSTANCE, null, false);
 	}
 
-	/** Without MCA (no talk camera): their name and last words in a box low on the left, as the camera's box. */
+	/** Without MCA (no talk camera): their name and last words in a box at the top in the middle, as the camera's box. */
 	private void box(GuiGraphicsExtractor g, float partial) {
-		this.said.draw(g, this.font, IntroNames.hide(this.card.name()), NAME_COLOR, partial, BOX_MARGIN, this.height - BOX_FOOT);
+		this.said.drawTop(g, this.font, IntroNames.hide(this.card.name()), NAME_COLOR, partial, this.width / 2, BOX_MARGIN);
 	}
 }

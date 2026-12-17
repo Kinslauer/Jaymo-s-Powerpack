@@ -17,14 +17,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.DynamicOps;
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -33,14 +28,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Properties;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.impl.attachment.AttachmentRegistryImpl;
 import net.fabricmc.fabric.impl.attachment.AttachmentTargetImpl;
 import net.minecraft.ChatFormatting;
@@ -69,10 +62,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Unlock everything, for testing (Andy, 2026-12-17: "there needs to be a command to unlock everything, as creative isnt a
- * good enough solution. and commands require op anyway."). {@code /unlockall} needs no op: anyone may use it on themselves
- * while the server's testing switch is on ({@link #FILE}, {@code unlockall=true}, written on as the file is made; set it
- * false for release). Ops may always use it. {@code /unlockall <player>} does it for someone else (Andy's picks, 2026-12-17).
- * The Settings page has the same as buttons, for ops (client {@code menu.SettingsCatalog}).
+ * good enough solution. and commands require op anyway."). {@code /unlockall} is for ops, and in single player for its
+ * owner without cheats (Andy's picks, 2026-12-17: "Both, ops only"). {@code /unlockall <player>} does it for someone else.
+ * The Settings page has the same as buttons, for the same people (client {@code menu.SettingsCatalog}).
  * <p>
  * It plays the big milestone fanfare once, as a real level does, and opens: this mod's part here ({@link #powers}: the power's every ability and
  * last Mastery rank and each power's own extras, every learnable swing, every boxing style mastered, every enchantment's
@@ -86,9 +78,6 @@ import org.jspecify.annotations.Nullable;
  * "before". A new character wipes our marks, the undo with them.
  */
 public final class TestUnlocks {
-	/** The switch, in the config folder. */
-	static final String FILE = "jaymos-testing.properties";
-	static final String KEY = "unlockall";
 	/** What the unlock changed: {@code had} (each mark's value before, by id) and {@code fresh} (the ids it added). Saved, kept through death. */
 	public static final AttachmentType<CompoundTag> UNDO = AttachmentRegistry.create(JaymosPowers.id("unlockall_undo"),
 		builder -> builder.persistent(CompoundTag.CODEC).copyOnDeath());
@@ -106,8 +95,6 @@ public final class TestUnlocks {
 	private static final Set<String> OURS = Set.of(JaymosPowers.MOD_ID, "jaymoskingdoms", "jaymoskitchen");
 	private static final String HAD = "had", FRESH = "fresh", RECIPES = "recipes";
 
-	private static long readAt = Long.MIN_VALUE;
-	private static boolean on = true;
 	private static boolean lookedForKingdoms;
 	private static @Nullable MethodHandle kingdomsUnlock, kingdomsUndo, kingdomsRefresh, kingdomsWarriorborn;
 
@@ -119,36 +106,11 @@ public final class TestUnlocks {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> command(dispatcher));
 	}
 
-	// ---- the switch -------------------------------------------------------------------------------------------------------
-
-	/** Whether {@code /unlockall} is open to everyone: the switch file says so (made, switched on, the first time it's asked). */
-	static boolean on() {
-		Path file = FabricLoader.getInstance().getConfigDir().resolve(FILE);
-		try {
-			if (!Files.exists(file)) {
-				try (Writer w = Files.newBufferedWriter(file)) {
-					w.write("# Jaymo's Powers testing switches.\n");
-					w.write("# unlockall=true lets any player use /unlockall on themselves (no op needed). Set it to false for release.\n");
-					w.write(KEY + "=true\n");
-				}
-			}
-			long at = Files.getLastModifiedTime(file).toMillis();
-			if (at != readAt) {
-				Properties p = new Properties();
-				try (Reader r = Files.newBufferedReader(file)) {
-					p.load(r);
-				}
-				on = Boolean.parseBoolean(p.getProperty(KEY, "true").trim());
-				readAt = at;
-			}
-		} catch (IOException e) {
-			JaymosPowers.LOGGER.warn("Couldn't read {}: /unlockall stays {}", file, on ? "open" : "ops only", e);
-		}
-		return on;
-	}
-
 	private static boolean allowed(CommandSourceStack source) {
-		return on() || Commands.LEVEL_GAMEMASTERS.check(source.permissions());
+		// ops, and in single player its owner, cheats on or not (Andy's pick, 2026-12-17: "Both, ops only")
+		ServerPlayer player = source.getPlayer();
+		return Commands.LEVEL_GAMEMASTERS.check(source.permissions())
+			|| player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
 	}
 
 	private static void command(CommandDispatcher<CommandSourceStack> dispatcher) {

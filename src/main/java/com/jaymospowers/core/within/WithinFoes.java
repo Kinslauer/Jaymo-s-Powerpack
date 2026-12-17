@@ -197,6 +197,8 @@ public final class WithinFoes {
 		@Nullable GiftKit kit;
 		Gifted.@Nullable Gift gift;
 		List<Integer> places = List.of();
+		/** The places it throws, in turn ({@link #mixedOrder}: keys at random, the finisher every fourth). */
+		List<Integer> order = List.of();
 		int at;
 		final Map<String, Long> ready = new HashMap<>();
 		long linkAt = -1L;
@@ -427,8 +429,10 @@ public final class WithinFoes {
 			mob.setItemSlot(EquipmentSlot.MAINHAND, weapon);
 			mob.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		}
+		// (Andy's w4: it throws by key as you would, mixing sides; the finisher still every fourth blow)
+		List<Integer> order = mixedOrder(mob.getRandom());
 		if (how == YOURS || how == DEFAULT) {
-			script(player, mob, kind, how == YOURS);
+			script(player, mob, kind, how == YOURS, order);
 		}
 		mob.setAttached(FOE, true);
 		boolean driven = Boolean.TRUE.equals(KingdomsCompat.call("WithinOpponents", "drives", new Class<?>[] {Mob.class}, false, mob));
@@ -444,6 +448,7 @@ public final class WithinFoes {
 				}
 			}
 		}
+		foe.order = order;
 		foe.nextBlow = level.getGameTime() + FIRST_BLOW;
 		foe.line = mob.getRandom().nextInt(3) - 1;
 		// (known before it's added: one loaded that isn't known is sent away)
@@ -486,13 +491,13 @@ public final class WithinFoes {
 	 * ({@code !yours}): a weapon's swings, each in the version set for its place; a boxing style's punches. A Z Fighter's
 	 * moves and the tail's have no clip a figure can throw: it fights them plain.
 	 */
-	private static void script(ServerPlayer player, Mob mob, String kind, boolean yours) {
+	private static void script(ServerPlayer player, Mob mob, String kind, boolean yours, List<Integer> order) {
 		List<Integer> picks = StringPicks.picks(player, kind);
 		Boxing.Style style = boxingStyle(kind);
 		if (style != null) {
 			List<Integer> punches = new ArrayList<>();
 			Boxing.Punch[] all = Boxing.Punch.values();
-			for (int place = 0; place < StringPicks.BLOWS; place++) {
+			for (int place : order) {
 				int pick = yours ? picks.get(place) : StringPicks.DEFAULT;
 				Boxing.Punch punch = pick >= 0 && pick < all.length && style.pool().contains(all[pick]) ? all[pick] : style.own(place);
 				punches.add(punch.ordinal());
@@ -506,7 +511,7 @@ public final class WithinFoes {
 		List<Integer> sides = WithinEditor.sides(player, kind);
 		List<String> swings = new ArrayList<>();
 		List<Boolean> mirrors = new ArrayList<>();
-		for (int place = 0; place < StringPicks.BLOWS; place++) {
+		for (int place : order) {
 			int pick = yours ? picks.get(place) : StringPicks.DEFAULT;
 			// (a tail move set in the string: a figure has no tail, so it throws the place's own swing there)
 			String swing = pick < 0 && pick != StringPicks.DEFAULT ? null : WithinEditor.animation(player, kind, pick, place);
@@ -519,6 +524,29 @@ public final class WithinFoes {
 			}
 		}
 		KingdomsCompat.call("WithinOpponents", "script", new Class<?>[] {Mob.class, List.class, List.class}, null, mob, swings, mirrors);
+	}
+
+	/** How many strings a called opponent's order runs through before it starts again ({@link #mixedOrder}). */
+	static final int MIXED_STRINGS = 8;
+
+	/**
+	 * The places a called opponent throws, in turn: string after string of three light blows, each a key at random
+	 * (never the same twice running), then the finisher, as a player steering with W, A, D and S would.
+	 */
+	static List<Integer> mixedOrder(net.minecraft.util.RandomSource random) {
+		List<Integer> out = new ArrayList<>(MIXED_STRINGS * (StringPicks.IN_ORDER + 1));
+		int last = -1;
+		for (int string = 0; string < MIXED_STRINGS; string++) {
+			for (int blow = 0; blow < StringPicks.IN_ORDER; blow++) {
+				int key = last < 0 ? random.nextInt(StringPicks.KEYS) : random.nextInt(StringPicks.KEYS - 1);
+				key = last >= 0 && key >= last ? key + 1 : key;
+				out.add(key);
+				last = key;
+			}
+			out.add(StringPicks.FINISHER);
+			last = -1;
+		}
+		return List.copyOf(out);
 	}
 
 	private static Boxing.@Nullable Style boxingStyle(String kind) {
@@ -947,7 +975,7 @@ public final class WithinFoes {
 		if (swinging || now < foe.nextBlow) {
 			return;
 		}
-		int place = Math.floorMod(foe.at, StringPicks.BLOWS);
+		int place = foe.order.isEmpty() ? Math.floorMod(foe.at, StringPicks.BLOWS) : foe.order.get(Math.floorMod(foe.at, foe.order.size()));
 		int set = place < foe.places.size() ? foe.places.get(place) : StringPicks.DEFAULT;
 		if (com.jaymospowers.combat.strings.AbilityPlaces.isAbility(set) && powerMove(level, foe, target, set, now)) {
 			// (r2) an ability set at this place: it throws your power's move there, and the string goes on past it

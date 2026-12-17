@@ -6,6 +6,7 @@ import com.jaymoskingdoms.Hails;
 import com.jaymoskingdoms.Hails.Act;
 import com.jaymoskingdoms.Hails.Topic;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.McaCompat;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.RaisedPeoples;
 import com.jaymoskingdoms.Temperaments;
@@ -82,6 +83,13 @@ import org.jspecify.annotations.Nullable;
  * up. Downed, the wheel still works on anyone in earshot, with only Reply: Help me, I can manage, Watch out (a foe near)
  * and Leave me. Powers lets the lock-on key, and the clicks the wheel takes, through while you're down for it
  * ({@code LockOnClient#downedHails}, {@code #hailWheelUp}).
+ *
+ * <p>Andy (2026-12-17, pick l2: "the wheel should stay for hails, and get simpler"; his card: the same acts, fewer per
+ * ring). A tree's or topic's ring with more than {@link #RING_MOST} options shows the {@link #RING_BEST} that best fit
+ * this person now ({@link #fit}: answers and replies first, Calm when they're tense with you, Friendly and Funny with a
+ * friend, Calm with one who dislikes you, what you've lately said to them or anyone), then More, which turns to the
+ * next ones. Nothing is taken off the wheel. Answering their question, or their words, on the wheel runs the talk camera
+ * a moment ({@link DialogueCinematic#hailed}, Andy's pick b3).
  */
 public final class HailsClient {
 	/** Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). */
@@ -92,6 +100,12 @@ public final class HailsClient {
 	static final int PARDON = -4;
 	/** (Andy's pick b1, 2026-12-15) Take up a conversation of theirs left unfinished ({@link TalkThreadsClient}): a slice of its own. */
 	static final int MATTER = -5;
+	/** (Andy 2026-12-17) More: the next of a long ring's options ({@link #fewer}). */
+	static final int MORE = -6;
+	/** A ring with more options than this shows only the best {@link #RING_BEST} of them and More. */
+	static final int RING_MOST = 5, RING_BEST = 4;
+	/** What you said lately counts toward an option's fit this long (ms). */
+	static final long LATELY_MS = 10L * 60L * 1000L;
 	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
 	static final int ANSWER = 1000;
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
@@ -184,6 +198,12 @@ public final class HailsClient {
 	private static long openedAt, pickedAt;
 	/** The wheel as it was when you clicked (its spokes), for its pressed frame. */
 	private static List<Integer> pressedSpokes = List.of();
+	/** Which of a long ring's lots More has turned to, and the ring it was for (tree, topic, whom). */
+	private static int morePage;
+	private static String moreRing = "";
+	/** When you last said each act to anyone, and to whom (entity id) last. */
+	private static final Map<Act, Long> saidLately = new java.util.EnumMap<>(Act.class);
+	private static final Map<Act, Integer> saidTo = new java.util.EnumMap<>(Act.class);
 
 	private HailsClient() {
 	}
@@ -337,12 +357,14 @@ public final class HailsClient {
 			for (Act act : acts(open)) {
 				list.add(act.ordinal());
 			}
+			list = fewer(who, list);
 			list.add(BACK);
 			return list;
 		}
 		if (tree != null) {
 			list.addAll(entries(tree, who));
 			if (list.size() >= 2) {
+				list = fewer(who, list);
 				list.add(BACK);
 				return list;
 			}
@@ -365,6 +387,65 @@ public final class HailsClient {
 			list.add(TALK);
 		}
 		return list;
+	}
+
+	/**
+	 * (Andy 2026-12-17) A ring's options as shown: all of them up to {@link #RING_MOST}; past it, {@link #RING_BEST} at a
+	 * time, the best fitting first ({@link #fit}; ties in the server's order), then More to turn to the next lot (after the
+	 * last lot, the first again).
+	 */
+	private static List<Integer> fewer(LivingEntity who, List<Integer> all) {
+		if (all.size() <= RING_MOST) {
+			return all;
+		}
+		String ring = (tree == null ? "" : tree.name()) + "/" + (open == null ? "" : open.name()) + "/" + who.getId();
+		if (!ring.equals(moreRing)) {
+			moreRing = ring;
+			morePage = 0;
+		}
+		List<Integer> ranked = new ArrayList<>(all);
+		ranked.sort(java.util.Comparator.comparingInt((Integer spoke) -> -fit(who, spoke)));
+		int pages = (ranked.size() + RING_BEST - 1) / RING_BEST;
+		int page = Math.floorMod(morePage, pages);
+		List<Integer> out = new ArrayList<>(ranked.subList(page * RING_BEST, Math.min(ranked.size(), (page + 1) * RING_BEST)));
+		out.add(MORE);
+		return out;
+	}
+
+	/**
+	 * How well {@code spoke} fits {@code who} now (higher first): an answer to them or a reply to their words above all;
+	 * Calm once they're tense with you; Friendly and Funny with a friend, Calm with one who dislikes you; what you said to
+	 * them lately, then what you said to anyone lately.
+	 */
+	private static int fit(LivingEntity who, int spoke) {
+		if (spoke >= ANSWER || spoke == REPLY_LINE || spoke == PARDON) {
+			return 100;
+		}
+		Topic topic = spoke >= TOPIC && spoke < TREE ? Topic.values()[spoke - TOPIC] : spoke >= 0 && spoke < TOPIC ? Act.values()[spoke].topic : null;
+		int score = 0;
+		int tension = offer.id() == who.getId() ? offer.tension() : 0;
+		if (topic == Topic.CALM && tension >= Hails.TENSE) {
+			score += 4;
+		}
+		Player me = Minecraft.getInstance().player;
+		Integer hearts = McaCompat.LOADED && me != null ? McaTalkFace.hearts(who, me) : null;
+		if (hearts != null) {
+			if (hearts >= WheelCentre.FRIEND && (topic == Topic.FRIENDLY || topic == Topic.FUNNY)) {
+				score += 2;
+			} else if (hearts < WheelCentre.ACQUAINTANCE && topic == Topic.CALM) {
+				score += 2;
+			}
+		}
+		long now = Util.getMillis();
+		int lately = 0;
+		for (Act act : Act.values()) {
+			boolean counts = spoke >= 0 && spoke < TOPIC ? act.ordinal() == spoke : topic != null && act.topic == topic;
+			Long at = counts ? saidLately.get(act) : null;
+			if (at != null && now - at < LATELY_MS) {
+				lately = Math.max(lately, Integer.valueOf(who.getId()).equals(saidTo.get(act)) ? 2 : 1);
+			}
+		}
+		return score + lately;
 	}
 
 	/**
@@ -555,9 +636,16 @@ public final class HailsClient {
 			} finally {
 				passing = false;
 			}
+		} else if (spoke == MORE) {
+			// (Andy 2026-12-17) the next lot of a long ring's options
+			morePage++;
+			lit = 0;
+			turned();
 		} else if (spoke >= ANSWER) {
 			pressed(who, list, spoke, true);
 			AskHails.answer(who.getId(), spoke - ANSWER);
+			// (Andy's pick b3) answering their hail: the talk camera a moment, on you and then on them
+			DialogueCinematic.hailed(who.getId());
 			open = null;
 			tree = null;
 			lit = 0;
@@ -568,6 +656,7 @@ public final class HailsClient {
 			pressed(who, list, spoke, false);
 			ClientPlayNetworking.send(new com.jaymoskingdoms.BubbleTalk.ReplyLine(who.getId(), replyTopic(who)));
 			SpeechBubbles.replied(who.getId());
+			DialogueCinematic.hailed(who.getId());
 			open = null;
 			tree = null;
 			lit = 0;
@@ -596,6 +685,8 @@ public final class HailsClient {
 		} else {
 			pressed(who, list, spoke, false);
 			ClientPlayNetworking.send(new Hails.Hail(who.getId(), spoke));
+			saidLately.put(Act.values()[spoke], Util.getMillis());
+			saidTo.put(Act.values()[spoke], who.getId());
 			open = null;
 			tree = null;
 			lit = rootIndex(who, spoke);
@@ -787,7 +878,7 @@ public final class HailsClient {
 
 	/** Whether {@code spoke}'s slice has a button out of it with its whole label: an option standing in its tree's place. */
 	private static boolean button(LivingEntity who, int spoke) {
-		return spoke != TALK && spoke != BACK && !(spoke >= TREE && spoke < ANSWER);
+		return spoke != TALK && spoke != BACK && spoke != MORE && !(spoke >= TREE && spoke < ANSWER);
 	}
 
 	/** A spoke's label. */
@@ -797,6 +888,9 @@ public final class HailsClient {
 		}
 		if (spoke == BACK) {
 			return Component.translatable("gui.jaymoskingdoms.talk.back");
+		}
+		if (spoke == MORE) {
+			return Component.translatable("gui.jaymoskingdoms.talk.more");
 		}
 		if (spoke == PARDON) {
 			return Component.translatable("hail.jaymoskingdoms.pardon");

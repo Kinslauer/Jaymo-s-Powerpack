@@ -166,6 +166,8 @@ public final class FightingClient {
 			clickedAt = Long.MIN_VALUE;
 			launchAskedAt = Long.MIN_VALUE;
 			keptSlot = -1;
+			lastSteer = com.jaymospowers.combat.strings.Steer.NONE;
+			lastSteerAt = Long.MIN_VALUE;
 			askedAt = Long.MIN_VALUE;
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("fight_meters"), FightingClient::hud);
@@ -462,7 +464,29 @@ public final class FightingClient {
 		}
 		int target = minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().getId()
 			: com.jaymospowers.combat.strings.StringEngine.NO_TARGET;
-		ClientPlayNetworking.send(new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown()));
+		// (Andy, 2026-12-17: the movement key held at the click steers the blow: W, A, D or S; none goes on in order)
+		net.minecraft.world.entity.player.Input keys = minecraft.player.input.keyPresses;
+		int steer = com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
+		lastSteer = steer;
+		lastSteerAt = minecraft.player.level().getGameTime();
+		ClientPlayNetworking.send(new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown(), steer));
+	}
+
+	/** The key the last click was steered by ({@code Steer}), and when (game time). */
+	private static int lastSteer = com.jaymospowers.combat.strings.Steer.NONE;
+	private static long lastSteerAt = Long.MIN_VALUE;
+	/** How long after an S click the blow it throws may still be under way (ticks): a buffered one waits a blow. */
+	private static final int S_WALK_TICKS = 2 * com.jaymospowers.combat.strings.StringEngine.STRING_TICKS;
+
+	/**
+	 * Whether the blow we're held to is an S one, which you walk on through at full pace (Andy's s4: "all except backward,
+	 * you can keep moving"); a dash or the evasive still holds you.
+	 */
+	public static boolean walksOn() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		return player != null && lastSteer == com.jaymospowers.combat.strings.Steer.S
+			&& player.level().getGameTime() - lastSteerAt <= S_WALK_TICKS && motion(player) == null;
 	}
 
 	/** Whether this client is currently holding LMB in combat mode for a charged heavy. */

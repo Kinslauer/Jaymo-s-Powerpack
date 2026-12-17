@@ -370,6 +370,29 @@ public final class ZFighterCombo {
 	 * His moves at his tier, in the order the strings bring them in (each once): the light ones (every move of a string
 	 * but its last) or the finishers (each string's last). Kicks only with no arms to strike with, or both full.
 	 */
+	/**
+	 * The blows each movement key throws by shape ({@code combat.strings.Steer}), the first he knows: W the jab in, A the
+	 * elbow or a kick round from the left, D the reverse punch from the right, S a kick that reaches.
+	 */
+	private static final int[][] STEERED = {
+		{JAB, FRONT_KICK, RISING_KNEE},
+		{ELBOW, ROUNDHOUSE, CRESCENT_KICK, LEG_SWEEP},
+		{REVERSE_PUNCH, ROUNDHOUSE, SPIN_BACK_KICK, CRESCENT_KICK},
+		{FRONT_KICK, SPIN_BACK_KICK, AXE_KICK, ROUNDHOUSE},
+	};
+
+	/** The light blow a {@code keyed} click (W 0, A 1, D 2, S 3) throws of {@code moves}: its shape's, else its place's. */
+	static int steered(int[] moves, int keyed) {
+		for (int wanted : STEERED[keyed]) {
+			for (int move : moves) {
+				if (move == wanted) {
+					return move;
+				}
+			}
+		}
+		return moves[Math.floorMod(keyed, moves.length)];
+	}
+
 	static int[] clashMoves(ServerPlayer player, int tier, boolean finishers) {
 		int[][] strings = Breaks.armless(player) || com.jaymospowers.core.ArmsFull.both(player) ? KICK_STRINGS : STRINGS;
 		java.util.LinkedHashSet<Integer> moves = new java.util.LinkedHashSet<>();
@@ -468,6 +491,11 @@ public final class ZFighterCombo {
 			int[] moves = clashMoves(player, tier, fourth);
 			int at = fourth ? clash.finisher++ : clash.light++;
 			move = moves[Math.floorMod(at, moves.length)];
+			// (steered by a movement key, combat.strings.Steer: the blow of that key's shape he knows)
+			int keyed = fourth ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			if (keyed >= 0) {
+				move = steered(moves, keyed);
+			}
 			// (his string picked on the menu's page for his bare hands: combat.StringPicks; with no arms to strike with, kicks as ever)
 			if (!Breaks.armless(player) && !com.jaymospowers.core.ArmsFull.both(player)) {
 				Integer picked = com.jaymospowers.combat.StringPicks.zPicked(player, com.jaymospowers.combat.Fighting.blowNumber(player), fourth,
