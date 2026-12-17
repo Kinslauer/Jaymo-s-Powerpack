@@ -26253,3 +26253,9 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **Work to free them**: a prisoner's family asks you to their face or pins a plea on the town board; a speakeasy fixer pays to get his man out, or to have him quieted; a wrongly held prisoner asks you to clear their name: find the real thief or the lying witness and press them until they confess; a prisoner offers a buried stash for their freedom, and tells you where it is once you get them out.
 - Classes: `Breakouts`, `CellTalk`, `JailQuests` (new); `Gaols`, `Hearings`, `Busts`, `StoryHard`, `Banishments`, `Fixers`, `Quests`, `Hails`, `TownNotices`, `JaymosKingdoms`; lang `parts/breakouts.json`.
 - Built; not played.
+
+## 0.21.65 (2026-12-17): carried in out cold isn't an escape (#3588)
+
+- A prisoner carried into the cells out cold on the jailer's or a guard's shoulder (Powers' new wake, "if you're out cold you should wake being carried") isn't counted as out of their cell on the way in. A captive carried to the chains by a captor isn't pulled back by the chain until they're set down.
+- Classes: `Busts`, `StoryHard`.
+- Built; not played.
