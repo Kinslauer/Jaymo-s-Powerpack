@@ -45,6 +45,8 @@ public final class FormsClient {
 		if (SpellList.LOADED) {
 			// keys put on the skill bar, worked as their own keys (picks page "Rebind and takedowns windows")
 			BarKeyDrive.register();
+			// (Andy, 2026-12-17) the bar's first nine on 1-9 in combat mode, and the power keys put on it
+			CombatBar.register();
 		}
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> {
 			chainLinks = 0;

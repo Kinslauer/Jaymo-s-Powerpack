@@ -48,6 +48,8 @@
 		"FaintInputMixin",
 		"GrappledInputMixin",
 		"FightInputMixin",
+		"CombatHotbarKeysMixin",
+		"CombatHotbarScrollMixin",
 		"AutoWalkInputMixin",
 		"WetCoatTintMixin",
     "StepSquashMixin",

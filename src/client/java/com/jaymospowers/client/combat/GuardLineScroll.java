@@ -13,7 +13,8 @@ import net.minecraft.sounds.SoundEvents;
  * up for high, down for middle, so you can still scroll and target limbs"). With the guard key held and something in
  * hand that guards (or a power's own guard on the key: the Z Fighter's arms, the Darktide guard, Time Flow's counter, the
  * web shield; Andy, 2026-12-01: "they should too"), a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
- * stance's then, not the hotbar's or the lock-on's. Without the key the wheel works as it always has. The stance shows
+ * stance's then, not the hotbar's or the lock-on's. Bare fists in combat mode step it too, each line bringing its boxing
+ * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style"). Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * second on that line first ({@link #FORM_AFTER_TICKS}).
  */
@@ -38,8 +39,10 @@ public final class GuardLineScroll {
 	public static boolean scroll(double amount) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
+		// (Andy, 2026-12-17) bare fists in combat mode take the wheel too: their line is the boxing style ({@code GuardStances#set})
 		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down()
-			|| !GuardKey.guards(player) && !GuardKeyClient.powerOwns(player) || !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
+			|| !GuardKey.guards(player) && !GuardKeyClient.powerOwns(player) && !com.jaymospowers.boxing.Boxing.fists(player)
+			|| !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
 			wheel = 0.0;
 			return false;
 		}
@@ -81,7 +84,7 @@ public final class GuardLineScroll {
 		};
 		Component shown = Component.translatable("message.jaymospowers.guard_stance." + name);
 		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyle(GuardStances.lineOf(to));
-		if (com.jaymospowers.boxing.Boxing.boxing(player) && com.jaymospowers.boxing.Boxing.known(player, style)) {
+		if (com.jaymospowers.boxing.Boxing.fists(player) && com.jaymospowers.boxing.Boxing.known(player, style)) {
 			// a boxer's line is a style too, when they know it
 			shown = Component.translatable("message.jaymospowers.guard_stance.boxing", shown,
 				Component.translatable("boxing.jaymospowers.style." + style.id));

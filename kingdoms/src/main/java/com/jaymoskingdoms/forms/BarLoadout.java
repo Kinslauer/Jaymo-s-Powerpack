@@ -27,19 +27,24 @@ import net.minecraft.world.entity.player.Player;
  * <p>
  * (picks page "Rebind and takedowns windows") A key put on the bar ({@link #addedOnly}) starts hidden: for those,
  * {@code hidden} lists the ones the player added instead ({@link #hides}), so the Skill Bar page's Show and Hide work alike.
+ * <p>
+ * {@code auto}: the keys combat mode has put on the bar for the player once (Andy, 2026-12-17: the first time you go into
+ * combat mode your unlocked power keys are added, after what you arranged; {@code client/forms/CombatBar}). One listed
+ * there is never put on again, so one the player hid stays hidden.
  */
-public record BarLoadout(List<String> order, List<String> hidden) {
+public record BarLoadout(List<String> order, List<String> hidden, List<String> auto) {
 	/** The most skills one arrangement holds, and the longest id in it. */
 	static final int MOST = 256, ID_LENGTH = 128;
-	public static final BarLoadout EMPTY = new BarLoadout(List.of(), List.of());
+	public static final BarLoadout EMPTY = new BarLoadout(List.of(), List.of(), List.of());
 
 	private static final Codec<BarLoadout> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Codec.STRING.listOf().optionalFieldOf("order", List.of()).forGetter(BarLoadout::order),
-		Codec.STRING.listOf().optionalFieldOf("hidden", List.of()).forGetter(BarLoadout::hidden)
+		Codec.STRING.listOf().optionalFieldOf("hidden", List.of()).forGetter(BarLoadout::hidden),
+		Codec.STRING.listOf().optionalFieldOf("auto", List.of()).forGetter(BarLoadout::auto)
 	).apply(i, BarLoadout::new));
 	private static final StreamCodec<ByteBuf, List<String>> IDS = ByteBufCodecs.stringUtf8(ID_LENGTH).apply(ByteBufCodecs.list(MOST));
 	private static final StreamCodec<ByteBuf, BarLoadout> STREAM_CODEC = StreamCodec.composite(
-		IDS, BarLoadout::order, IDS, BarLoadout::hidden, BarLoadout::new);
+		IDS, BarLoadout::order, IDS, BarLoadout::hidden, IDS, BarLoadout::auto, BarLoadout::new);
 
 	public static final AttachmentType<BarLoadout> LOADOUT = AttachmentRegistry.create(JaymosKingdoms.id("bar_loadout"),
 		builder -> builder.persistent(CODEC).copyOnDeath().syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
@@ -58,7 +63,7 @@ public record BarLoadout(List<String> order, List<String> hidden) {
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Save.TYPE, Save.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Save.TYPE, (payload, context) -> context.player().setAttached(LOADOUT,
-			new BarLoadout(clean(payload.loadout().order()), clean(payload.loadout().hidden()))));
+			new BarLoadout(clean(payload.loadout().order()), clean(payload.loadout().hidden()), clean(payload.loadout().auto()))));
 	}
 
 	public static BarLoadout of(Player player) {

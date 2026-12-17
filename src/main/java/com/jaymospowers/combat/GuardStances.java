@@ -117,9 +117,10 @@ public final class GuardStances {
 		} else {
 			player.setAttached(STANCE, to);
 		}
-		if (player instanceof net.minecraft.server.level.ServerPlayer server && com.jaymospowers.boxing.Boxing.boxing(server)) {
+		if (player instanceof net.minecraft.server.level.ServerPlayer server && com.jaymospowers.boxing.Boxing.fists(server)) {
 			// (Andy, 2026-12-01: "what if the scrolling changed your boxing stances instead? so the three stances align with
 			// the block stances") a boxer's line brings its style, if they know it; if not, their style guards that line
+			// (Andy, 2026-12-17) fists up with no style taken up yet take the line's one too, if they know it
 			com.jaymospowers.boxing.Boxing.use(server, boxingStyle(lineOf(to)));
 		}
 	}

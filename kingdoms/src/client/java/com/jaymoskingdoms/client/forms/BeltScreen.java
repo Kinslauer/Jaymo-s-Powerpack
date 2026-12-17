@@ -62,6 +62,14 @@ public final class BeltScreen extends Screen {
 	private String barShown = "";
 	/** The Skill Bar's columns: the key, then the arrows and the hide button at the right. */
 	static final int KEY_W = 64, ARROW_W = 16, USE_W = 92;
+	/**
+	 * (Andy, 2026-12-17: the skill bar "in boxes beside one another now like the hotbar") Over the Skill Bar's rows, its first
+	 * nine places as the hotbar's boxes, numbered as they fire in combat mode: click one, then another, to swap them. The
+	 * strip is this tall, and the rows under it one fewer.
+	 */
+	static final int STRIP_H = 26;
+	/** The box picked to swap (counted from 0), or -1. */
+	private int boxPicked = -1;
 
 	public BeltScreen() {
 		super(Component.translatable("gui.jaymoskingdoms.belt.title"));
@@ -133,6 +141,20 @@ public final class BeltScreen extends Screen {
 
 	private int bodyY() {
 		return top() + HEAD + TAB_H + 8;
+	}
+
+	/** The Skill Bar's rows: under the boxes. */
+	private int barY() {
+		return bodyY() + STRIP_H;
+	}
+
+	private static int barRows() {
+		return LIST_ROWS - 1;
+	}
+
+	/** Where the Skill Bar's boxes start. */
+	private int stripX() {
+		return listX() + (listW() - SkillBoxes.HOTBAR_W) / 2;
 	}
 
 	@Override
@@ -242,23 +264,23 @@ public final class BeltScreen extends Screen {
 
 	private void barWidgets() {
 		List<SkillBar.Row> rows = SkillBar.rows(this.minecraft.player);
-		this.scroll = Math.max(0, Math.min(this.scroll, barLines(rows) - LIST_ROWS));
+		this.scroll = Math.max(0, Math.min(this.scroll, barLines(rows) - barRows()));
 		this.barShown = barState(rows);
 		int right = listX() + listW();
-		for (int i = 0; i < LIST_ROWS && this.scroll + i < barLines(rows); i++) {
-			int at = this.scroll + i, y = bodyY() + i * ROW;
+		for (int i = 0; i < barRows() && this.scroll + i < barLines(rows); i++) {
+			int at = this.scroll + i, y = barY() + i * ROW;
 			if (at >= rows.size()) {
 				int art = at - rows.size() - 1;
 				if (art >= 0) {
 					KeyMapping key = ArtKeysClient.keys().get(art);
-					keyButton(key, key, y, false);
+					keyButton(key, key, y, false, -1);
 				}
 				continue;
 			}
 			SkillBar.Row row = rows.get(at);
 			KeyMapping slot = SkillBar.slotKey(row.slot());
 			if (slot != null) {
-				keyButton(row.key(), slot, y, row.use());
+				keyButton(row.key(), slot, y, row.use(), row.slot());
 			}
 			FlatButton up = addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.belt.bar.up"), b -> move(rows, at, -1))
 				.bounds(right - CHIP_W - 2 * ARROW_W - 4, y, ARROW_W, BUTTON_H).build());
@@ -269,20 +291,24 @@ public final class BeltScreen extends Screen {
 			addRenderableWidget(FlatButton.builder(Component.translatable(row.hidden() ? "gui.jaymoskingdoms.belt.bar.show" : "gui.jaymoskingdoms.belt.bar.hide"),
 				b -> hide(row)).bounds(right - CHIP_W - 1, y, CHIP_W, BUTTON_H).build()).accent(row.hidden() ? Ui.GOLD : Ui.DIM);
 		}
-		addRenderableWidget(FlatButton.builder(Component.translatable(SkillBar.useKey() ? "gui.jaymoskingdoms.belt.bar.use.on" : "gui.jaymoskingdoms.belt.bar.use.off"),
+		addRenderableWidget(FlatButton.builder(Component.translatable(SkillBar.useKeyChosen() ? "gui.jaymoskingdoms.belt.bar.use.on" : "gui.jaymoskingdoms.belt.bar.use.off"),
 			b -> {
-				SkillBar.useKey(!SkillBar.useKey());
+				SkillBar.useKey(!SkillBar.useKeyChosen());
 				rebuildWidgets();
 			}).bounds(left() + WIDTH - PAD - 60 - 4 - USE_W, top() + HEIGHT - 22, USE_W, 16)
 			.tooltip(Ui.tipOf(Component.translatable("gui.jaymoskingdoms.belt.bar.use.tip"))).build());
 		doneButton();
 	}
 
-	/** A row's key: {@code shown} is what fires it now, {@code binds} what a click rebinds. Red when another mod's key is there too. */
-	private void keyButton(@Nullable KeyMapping shown, KeyMapping binds, int y, boolean use) {
+	/**
+	 * A row's key: {@code shown} is what fires it now, {@code binds} what a click rebinds. Red when another mod's key is there
+	 * too. With no key of its own, one of the first nine places ({@code place}) says its number in combat mode.
+	 */
+	private void keyButton(@Nullable KeyMapping shown, KeyMapping binds, int y, boolean use, int place) {
 		Component clash = shown == null ? null : clash(shown, binds);
 		Component label = this.capturing == binds ? Component.translatable("gui.jaymoskingdoms.belt.bar.press")
-			: shown == null ? Component.translatable("gui.jaymoskingdoms.belt.bar.nokey") : shown.getTranslatedKeyMessage();
+			: shown != null ? shown.getTranslatedKeyMessage() : place >= 0 && place < 9
+			? Component.translatable("gui.jaymoskingdoms.belt.bar.number", place + 1) : Component.translatable("gui.jaymoskingdoms.belt.bar.nokey");
 		var builder = FlatButton.builder(label, b -> {
 			this.capturing = binds;
 			this.capturingUse = use;
@@ -313,7 +339,7 @@ public final class BeltScreen extends Screen {
 	private void move(List<SkillBar.Row> rows, int at, int by) {
 		List<String> order = new ArrayList<>(rows.stream().map(SkillBar.Row::id).toList());
 		java.util.Collections.swap(order, at, at + by);
-		save(new BarLoadout(BarLoadout.clean(order), loadout().hidden()));
+		save(new BarLoadout(BarLoadout.clean(order), loadout().hidden(), loadout().auto()));
 	}
 
 	private void hide(SkillBar.Row row) {
@@ -321,7 +347,59 @@ public final class BeltScreen extends Screen {
 		if (!hidden.remove(row.id())) {
 			hidden.add(row.id());
 		}
-		save(new BarLoadout(loadout().order(), BarLoadout.clean(hidden)));
+		save(new BarLoadout(loadout().order(), BarLoadout.clean(hidden), loadout().auto()));
+	}
+
+	/** A click on box {@code place}: picks it, or swaps it with the one picked (a click on the picked one lets it go). */
+	private void box(int place) {
+		List<SkillBar.Row> rows = SkillBar.rows(this.minecraft.player);
+		int at = placeRow(rows, place);
+		if (this.boxPicked < 0 || this.boxPicked == place) {
+			this.boxPicked = this.boxPicked == place || at < 0 ? -1 : place;
+			return;
+		}
+		int from = placeRow(rows, this.boxPicked);
+		this.boxPicked = -1;
+		if (from < 0 || at < 0) {
+			return;
+		}
+		List<String> order = new ArrayList<>(rows.stream().map(SkillBar.Row::id).toList());
+		java.util.Collections.swap(order, from, at);
+		save(new BarLoadout(BarLoadout.clean(order), loadout().hidden(), loadout().auto()));
+		this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+			net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.2F));
+	}
+
+	/** The row on the bar's place {@code place}, or -1. */
+	private static int placeRow(List<SkillBar.Row> rows, int place) {
+		for (int i = 0; i < rows.size(); i++) {
+			if (rows.get(i).slot() == place) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** The nine boxes over the rows, numbered; what the pointer is on is read out (returned), or null. */
+	private @Nullable List<Component> strip(GuiGraphicsExtractor graphics, List<SkillBar.Row> rows, int mouseX, int mouseY) {
+		int sx = stripX(), sy = bodyY();
+		SkillBoxes.row(graphics, sx, sy, 9);
+		List<Component> tip = null;
+		for (int place = 0; place < 9; place++) {
+			int at = placeRow(rows, place);
+			SkillBar.Row row = at < 0 ? null : rows.get(at);
+			if (row != null) {
+				SkillBoxes.icon(graphics, SkillBar.icon(row.id()), sx + 3 + place * SkillBoxes.BOX, sy + 3);
+			}
+			SkillBoxes.label(graphics, this.font, sx + 2 + place * SkillBoxes.BOX, sy + 2, String.valueOf(place + 1), row == null ? Ui.DIM : 0xFFFFFFFF);
+			if (row != null && Ui.over(mouseX, mouseY, sx + 1 + place * SkillBoxes.BOX, sy, SkillBoxes.BOX, SkillBoxes.HEIGHT)) {
+				tip = SkillBar.describe(row, this.minecraft.player);
+			}
+		}
+		if (this.boxPicked >= 0) {
+			SkillBoxes.picked(graphics, sx, sy, this.boxPicked);
+		}
+		return tip;
 	}
 
 	private BarLoadout loadout() {
@@ -379,6 +457,11 @@ public final class BeltScreen extends Screen {
 			bind(InputConstants.Type.MOUSE.getOrCreate(event.button()));
 			return true;
 		}
+		if (this.bar && book() != null && event.button() == 0 && event.y() >= bodyY() && event.y() < bodyY() + SkillBoxes.HEIGHT
+			&& event.x() >= stripX() + 1 && event.x() < stripX() + 1 + 9 * SkillBoxes.BOX) {
+			box((int)((event.x() - stripX() - 1) / SkillBoxes.BOX));
+			return true;
+		}
 		return super.mouseClicked(event, doubleClick);
 	}
 
@@ -392,7 +475,8 @@ public final class BeltScreen extends Screen {
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
 		Forms.Book book = book();
 		if (book != null && scrollY != 0.0) {
-			int max = Math.max(0, (this.bar ? barLines(SkillBar.rows(this.minecraft.player)) : this.spells ? SpellList.of(this.minecraft.player).size() : listed(book).size()) - LIST_ROWS);
+			int max = this.bar ? Math.max(0, barLines(SkillBar.rows(this.minecraft.player)) - barRows())
+				: Math.max(0, (this.spells ? SpellList.of(this.minecraft.player).size() : listed(book).size()) - LIST_ROWS);
 			int next = Math.max(0, Math.min(max, this.scroll + (scrollY > 0.0 ? -1 : 1)));
 			if (next != this.scroll) {
 				this.scroll = next;
@@ -430,9 +514,10 @@ public final class BeltScreen extends Screen {
 		List<Component> tip = null;
 		if (book != null && this.bar) {
 			List<SkillBar.Row> rows = SkillBar.rows(this.minecraft.player);
+			tip = strip(graphics, rows, mouseX, mouseY);
 			int tx = listX() + KEY_W + 3, tr = listX() + listW();
-			for (int i = 0; i < LIST_ROWS && this.scroll + i < barLines(rows); i++) {
-				int at = this.scroll + i, ry = bodyY() + i * ROW;
+			for (int i = 0; i < barRows() && this.scroll + i < barLines(rows); i++) {
+				int at = this.scroll + i, ry = barY() + i * ROW;
 				if (at == rows.size()) {
 					Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.belt.bar.arts"), listX() + 2, ry + 5, listW(), Ui.GOLD);
 					continue;
@@ -447,8 +532,8 @@ public final class BeltScreen extends Screen {
 					tip = SkillBar.describe(row, this.minecraft.player);
 				}
 			}
-			if (barLines(rows) > LIST_ROWS) {
-				Ui.scrollbar(graphics, x + WIDTH - PAD - 4, bodyY(), LIST_ROWS * ROW - 3, LIST_ROWS, barLines(rows), this.scroll);
+			if (barLines(rows) > barRows()) {
+				Ui.scrollbar(graphics, x + WIDTH - PAD - 4, barY(), barRows() * ROW - 3, barRows(), barLines(rows), this.scroll);
 			}
 		} else if (book != null && this.spells) {
 			// the spells you have now, the passive ones dim; pointing at one reads it out
