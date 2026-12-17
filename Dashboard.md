@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3573 out cold, the mouse orbits the view round your body (Powers, 2026-12-17)
 - [ ] #3570 charged heavies hold at the end of the wind-up (Powers, 2026-12-17)
 - [ ] #3569 limb get-ups and idles - tendrils, Octo arms, nanite legs (Powers, Kitchen, 2026-12-17)
 - [ ] #3568 New land no longer freezes the server (Powers, Kingdoms, Kitchen, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3453 Eternal Starlight, part 8: the Dark Swamp (Kingdoms, 2026-12-16)
 - [ ] #3452 Eternal Starlight, part 7: the Torreya Forest (Kingdoms, 2026-12-16)
 - [ ] #3451 the demon master's lessons for his trials, and his equal at the end (Powers, Kingdoms, 2026-12-16)
-- [ ] #3450 Eternal Starlight, part 6: the Crystallized Desert and the Glimmer Scrubland (Kingdoms, 2026-12-16)
-- …and 1497 older ones.
+- …and 1498 older ones.
 
 ## Health
 
