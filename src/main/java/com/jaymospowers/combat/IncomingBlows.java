@@ -173,5 +173,7 @@ public final class IncomingBlows {
 		}
 		// in Time Flow the blow is marked over its attacker from now, and met as it comes (docs/Crowd-Fights-Plan.md, steps 2 and 3)
 		com.jaymospowers.power.chrono.ChronoFlow.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy);
+		// (Andy's Kingdom Come pick t1) a coach marks how you meet it; in a real fight a companion may call it out
+		Coaching.incoming(target, attacker, heavy, yellow);
 	}
 }

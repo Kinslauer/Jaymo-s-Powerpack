@@ -560,6 +560,10 @@ public final class ValorFolk {
 				continue;
 			}
 			fighting(teacher);
+			if (now % 20L == 0L) {
+				// (Andy's Kingdom Come pick t1) a Valor teacher coaches you through the spar (Powers' Coaching)
+				PowersCompat.watchBlows(player, teacher, 40);
+			}
 			if (now >= s.nextBlow) {
 				s.nextBlow = now + SPAR_STRIKE_EVERY;
 				Valor.Data data = Valor.of(teacher);

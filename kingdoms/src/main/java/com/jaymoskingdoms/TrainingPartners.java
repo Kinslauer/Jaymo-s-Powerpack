@@ -494,6 +494,10 @@ public final class TrainingPartners {
 	private static void step(ServerLevel level, ServerPlayer player, Session s) {
 		Mob mob = s.partner;
 		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (level.getGameTime() % 20L == 0L) {
+			// (Andy's Kingdom Come pick t1) kept watching the whole session, so they coach your blows too, even just blocking
+			watch(player, mob);
+		}
 		boolean swinging = MobCombat.swinging(mob);
 		if (mob.distanceTo(player) > REACH) {
 			if (!swinging) {
