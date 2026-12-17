@@ -191,6 +191,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.WeaponThrowClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
+		com.jaymospowers.client.combat.BladeBindClient.init();
 		// (the Within) the ring and silhouette of a move being learnt, at the right edge
 		com.jaymospowers.client.combat.LearningHud.init();
 		// (Andy, 2026-12-12) a danger sense's edge cue: the white flash and lightning, for Web and Chrono
