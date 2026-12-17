@@ -17,6 +17,8 @@ redesign a voice (then delete its clips too).
     python make_voices.py                 # every missing clip
     python make_voices.py narrator        # one voice
     python make_voices.py narrator --keys=story.jaymoskingdoms.intro.   # only lines whose key starts with this
+    python make_voices.py narrator --keys=story.jaymoskingdoms.intro. --ref-from=story.jaymoskingdoms.born.coast.tale
+                                          # no refs/narrator.wav here: clone from that line's clip in the mod
     python make_voices.py symbiote
     python make_voices.py symbiote --limit=3   # only the first few, to hear them
     python make_voices.py --tongues --redo     # remake the 40 tongue clips (each acted in its mood), nothing else
@@ -606,12 +608,25 @@ def acted(model, ref, how, text):
     return model.generate(text="(" + how + ")" + text, reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10)
 
 
+# --ref-from=<lang key>: clone from that line's clip already in the mod (and its text) instead of refs/<voice>.wav, for a
+# PC without the refs folder (it isn't in git), so a new line keeps the voice the old clips were made in
+REF_FROM = next((a[len("--ref-from="):] for a in sys.argv[1:] if a.startswith("--ref-from=")), None)
+
+
 def make(model, rate, sf, lang, voice, key, text):
     v = VOICES[voice]
     ref = os.path.join(REFS, v.get("ref_file", voice) + ".wav")
     ref_text = v.get("ref", REF_TEXT)
     if "tongue" in v:
         ref_text = lang[f"tongue.jaymoskingdoms.{v['tongue']}.greet"] + " " + lang[f"tongue.jaymoskingdoms.{v['tongue']}.farewell"]
+    if REF_FROM:
+        clip = clip_path(voice, REF_FROM)
+        if not os.path.exists(clip):
+            sys.exit(f"--ref-from: no clip at {clip}")
+        data, clip_rate = sf.read(clip)
+        ref = os.path.join(REFS, "from_" + sound_name(REF_FROM)[1].replace("/", "_") + ".wav")
+        sf.write(ref, data, clip_rate)
+        ref_text = realm_free(lang[REF_FROM]) if REF_FROM in lang else lang["gui.jaymoskingdoms.story.summary_sub"]
     if not os.path.exists(ref):
         seeded(v["seed"])
         wav = model.generate(text="(" + v["desc"] + ")" + ref_text, cfg_value=2.0, inference_timesteps=10)
