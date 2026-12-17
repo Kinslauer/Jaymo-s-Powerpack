@@ -34,16 +34,20 @@ import org.jspecify.annotations.Nullable;
  * Andy: "weapons should always go to a specific place on the body unless the player toggles otherwise ... I want to look
  * like edward kenway with all his weapons visible". Each kind of weapon on the hotbar has its own homes on the body, taken
  * in hotbar order: swords at the hips, flintlocks on the chest (two, crossed on the strap) and then in the sash at the
- * front of the belt (two more), long guns, bows, crossbows, tridents and spears crossed on the back, a shield on the back
- * over them, a tool at the small of the back. Homes are given out over the whole hotbar, the item in hand included, and
- * the one in hand leaves its home empty, so drawing a pistol never moves the others. What hangs in everyone's tool
+ * front of the belt (two more), longswords and claymores in the twin harness on the back, long guns, bows, crossbows,
+ * tridents and spears on the back, a shield on the back over them, a tool at the small of the back. Homes are given out
+ * over the whole hotbar, the item in hand included, and the one in hand leaves its home empty, so drawing a pistol never moves the others. What hangs in everyone's tool
  * belt's base slots ({@link Toolbelt}) takes its homes before the hotbar's, after the back slot's. The server works the homes out and
  * syncs them to everyone ({@link #SHOWN}); {@code client/armory/BodyWeaponsLayer} draws them. A hidden blade (Jaymo's
  * Kingdoms) is worn on the wrist and draws itself.
  * <p>The twin harness (Andy, 2026-11-25: "the sword should be able to sheathe along another on the back, giving the distinct
  * witcher double swords"; The Witcher's look as the idea only): a silver blade ({@code SilverSear#silver}) is carried on the
- * back, hilt up over the right shoulder, and the first other blade (the back slot's, else the hotbar's first) rides beside
- * it, the two side by side ({@link Home#TWIN_OUTER}, {@link Home#TWIN_INNER}) instead of at the hips.
+ * back, hilt up over the left shoulder, and the first other sword (the back slot's, else the hotbar's first; a longsword or
+ * claymore too) rides beside it, the two side by side ({@link Home#TWIN_OUTER}, {@link Home#TWIN_INNER}) instead of at the
+ * hips. Andy, 2026-12-17 (a Witcher picture with both swords on the back): "reshape them all so there is room on every back
+ * for at least two swords or a sword and a shield, or crossbow". The harness is the back's only place for swords: a
+ * longsword or claymore always hangs there, and a blade goes there once both hips are full. A bow, crossbow, spear or long
+ * gun and a shield have their own places on the back, laid over the swords ({@code client/armory/BodyWeaponsLayer}).
  * <p>The toggle ({@link #FREE}, on the Character page): free placement hands the body back to YDM's Weapon Master as
  * before (up to 3 items by hotbar slot, all of them with a tool belt), and this shows nothing.
  * <p>NPCs (Andy, 2026-11-27: "you should be able to see what npcs have equipped"): Jaymo's Kingdoms hands over what one
@@ -60,10 +64,8 @@ public final class BodyWeapons {
 	/** The places on the body. The client draws each one ({@code BodyWeaponsLayer}). */
 	public enum Home {
 		HIP_LEFT, HIP_RIGHT, CHEST_LEFT, CHEST_RIGHT, SASH_LEFT, SASH_RIGHT, BACK_LEFT, BACK_RIGHT, BACK_SHIELD, BACK_TOOL,
-		/** The twin harness: the silver blade, and the blade beside it. */
-		TWIN_OUTER, TWIN_INNER,
-		/** Greatswords carried diagonally along the back, hilt over the shoulder so they don't clip or drag at the hip. */
-		BACK_BLADE_RIGHT, BACK_BLADE_LEFT
+		/** The twin harness on the back: the first sword (the silver one when there is one), and the sword beside it. */
+		TWIN_OUTER, TWIN_INNER
 	}
 
 	/** In {@link #homes}: the back slot's item, and no item. */
@@ -76,8 +78,9 @@ public final class BodyWeapons {
 		SHIELD(Home.BACK_SHIELD),
 		AXE(Home.BACK_TOOL, Home.HIP_LEFT, Home.HIP_RIGHT),
 		TOOL(Home.BACK_TOOL),
-		GREATSWORD(Home.BACK_BLADE_RIGHT, Home.BACK_BLADE_LEFT),
-		BLADE(Home.HIP_LEFT, Home.HIP_RIGHT, Home.BACK_LEFT, Home.BACK_RIGHT);
+		/** Longswords and claymores: only on the back, hilt over the shoulder, so they don't clip or drag at the hip. */
+		GREATSWORD(Home.TWIN_OUTER, Home.TWIN_INNER),
+		BLADE(Home.HIP_LEFT, Home.HIP_RIGHT, Home.TWIN_OUTER, Home.TWIN_INNER);
 
 		final Home[] homes;
 
@@ -155,27 +158,28 @@ public final class BodyWeapons {
 		boolean[] used = new boolean[Home.values().length];
 		List<ItemStack> homes = new ArrayList<>(Collections.nCopies(Home.values().length, ItemStack.EMPTY));
 		int shown = 0;
-		// (the twin harness, as on a player) a silver blade rides on the back and the first other blade beside it
+		// (the twin harness, as on a player) a silver blade rides on the back and the first other sword beside it
 		int silver = -1, partner = -1;
 		for (int i = 0; i < carried.size() && silver < 0; i++) {
-			if (kind(carried.get(i)) == Kind.BLADE && com.jaymospowers.combat.SilverSear.silver(carried.get(i))) {
+			if (sword(kind(carried.get(i))) && com.jaymospowers.combat.SilverSear.silver(carried.get(i))) {
 				silver = i;
 			}
 		}
 		for (int i = 0; i < carried.size() && silver >= 0 && partner < 0; i++) {
-			if (i != silver && kind(carried.get(i)) == Kind.BLADE) {
+			if (i != silver && sword(kind(carried.get(i)))) {
 				partner = i;
 			}
 		}
 		if (silver >= 0) {
 			homes.set(Home.TWIN_OUTER.ordinal(), carried.get(silver).copyWithCount(1));
+			used[Home.TWIN_OUTER.ordinal()] = true;
 			shown++;
 		}
 		if (partner >= 0) {
 			homes.set(Home.TWIN_INNER.ordinal(), carried.get(partner).copyWithCount(1));
+			used[Home.TWIN_INNER.ordinal()] = true;
 			shown++;
 		}
-		used[Home.TWIN_OUTER.ordinal()] = used[Home.TWIN_INNER.ordinal()] = true;
 		for (int i = 0; i < carried.size() && shown < NPC_SHOWN; i++) {
 			ItemStack stack = carried.get(i);
 			Kind kind = kind(stack);
@@ -313,24 +317,30 @@ public final class BodyWeapons {
 		ItemStack back = com.jaymospowers.baubles.Baubles.hidden(player, com.jaymospowers.baubles.Baubles.BACK_SLOT) ? ItemStack.EMPTY
 			: com.jaymospowers.baubles.Baubles.back(player);
 		Kind backKind = kind(back);
-		// (the twin harness) a silver blade, the back slot's first, and the blade that rides beside it
-		int silver = backKind == Kind.BLADE && com.jaymospowers.combat.SilverSear.silver(back) ? BACK_ITEM : NONE;
+		// (the twin harness) a silver blade, the back slot's first, and the sword that rides beside it (a longsword too);
+		// with no silver blade, the harness is for longswords, claymores and blades the hips have no room for
+		int silver = sword(backKind) && com.jaymospowers.combat.SilverSear.silver(back) ? BACK_ITEM : NONE;
 		for (int slot = 0; slot < taken.length && silver == NONE; slot++) {
-			if (kind(inventory.getItem(slot)) == Kind.BLADE && com.jaymospowers.combat.SilverSear.silver(inventory.getItem(slot))) {
+			if (sword(kind(inventory.getItem(slot))) && com.jaymospowers.combat.SilverSear.silver(inventory.getItem(slot))) {
 				silver = slot;
 			}
 		}
-		int partner = silver != NONE && silver != BACK_ITEM && backKind == Kind.BLADE ? BACK_ITEM : NONE;
+		int partner = silver != NONE && silver != BACK_ITEM && sword(backKind) ? BACK_ITEM : NONE;
 		for (int slot = 0; slot < taken.length && silver != NONE && partner == NONE; slot++) {
-			if (slot != silver && kind(inventory.getItem(slot)) == Kind.BLADE) {
+			if (slot != silver && sword(kind(inventory.getItem(slot)))) {
 				partner = slot;
 			}
 		}
-		Home backHome = silver == BACK_ITEM ? Home.TWIN_OUTER : partner == BACK_ITEM ? Home.TWIN_INNER : backHome(backKind);
+		if (silver != NONE) {
+			used[Home.TWIN_OUTER.ordinal()] = true;
+		}
+		if (partner != NONE) {
+			used[Home.TWIN_INNER.ordinal()] = true;
+		}
+		Home backHome = silver == BACK_ITEM ? Home.TWIN_OUTER : partner == BACK_ITEM ? Home.TWIN_INNER : backHome(backKind, used);
 		if (backHome != null) {
 			used[backHome.ordinal()] = true;
 		}
-		used[Home.TWIN_OUTER.ordinal()] = used[Home.TWIN_INNER.ordinal()] = true;
 		// (everyone's tool belt) what hangs in its base slots next: off the hotbar, so it never shows twice
 		List<ItemStack> belt = Toolbelt.base(player);
 		Home[] beltHomes = new Home[belt.size()];
@@ -367,17 +377,30 @@ public final class BodyWeapons {
 		return new Layout(back, backHome, beltHomes, belt, taken);
 	}
 
-	/** The home the back slot's item of {@code kind} takes: its first on the back, else its first; null for none. */
-	private static @Nullable Home backHome(@Nullable Kind kind) {
+	/**
+	 * The home the back slot's item of {@code kind} takes: its first free one on the back (the twin harness counts), else
+	 * its first free one; null for none.
+	 */
+	private static @Nullable Home backHome(@Nullable Kind kind, boolean[] used) {
 		if (kind == null) {
 			return null;
 		}
 		for (Home home : kind.homes) {
-			if (home.name().startsWith("BACK")) {
+			if (!used[home.ordinal()] && (home.name().startsWith("BACK") || home.name().startsWith("TWIN"))) {
 				return home;
 			}
 		}
-		return kind.homes[0];
+		for (Home home : kind.homes) {
+			if (!used[home.ordinal()]) {
+				return home;
+			}
+		}
+		return null;
+	}
+
+	/** Whether {@code kind} hangs in the twin harness: a blade, longsword or claymore. */
+	private static boolean sword(@Nullable Kind kind) {
+		return kind == Kind.BLADE || kind == Kind.GREATSWORD;
 	}
 
 	/**
