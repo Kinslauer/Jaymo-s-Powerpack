@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-16 21:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-16 21:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3578 standing down - holster or leave combat mode to calm pets and beasts (Powers, Kingdoms, 2026-12-17)
 - [ ] #3577 Within combat at real speed (Powers, Kingdoms, 2026-12-17)
+- [ ] #3576 out cold, your keys twitch your body; nothing moves on its own (Powers, 2026-12-17)
 - [ ] #3575 battlefield looters come from nearby camps and keep your stolen gear (Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3574 Morning Star + flail build-up (Gritshell port) (Powers, Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3573 out cold, the mouse orbits the view round your body (Powers, 2026-12-17)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3460 key clash window - rebind or unbind keys that clash (Vanilla+) (Kitchen, 2026-12-16)
 - [ ] #3459 key clash window - Kingdoms says which of its keys work for you (Kingdoms, 2026-12-16)
 - [ ] #3458 key clash window - rebind or unbind when a new move shares a key (Powers, 2026-12-16)
-- [ ] #3457 Eternal Starlight, part 12: stellagmite and fallen logs (Kingdoms, 2026-12-16)
-- [ ] #3456 Eternal Starlight, part 11: bouldershrooms and hot springs (Kingdoms, 2026-12-16)
-- …and 1503 older ones.
+- …and 1505 older ones.
 
 ## Health
 
