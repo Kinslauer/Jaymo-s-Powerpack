@@ -42,6 +42,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -208,9 +209,28 @@ public final class Gaols {
 			return new BlockPos(this.cellX(this.cols - 1) + 1, this.at.getY(), this.at.getZ());
 		}
 
-		/** The evidence chest in the guard room. */
+		/** The evidence chest in the guard room (its east half; the west half is {@link #chest2}). */
 		BlockPos chest() {
 			return this.at.offset(GUARD_X + ROOM_LEN - 1, 0, -ROOM_HALF);
+		}
+
+		BlockPos chest2() {
+			return this.chest().west();
+		}
+
+		/** Where the accused stands in the court room: at the rail, facing the bench. */
+		BlockPos rail() {
+			return this.at.offset(COURT_X + 3, 0, -1);
+		}
+
+		/** The ruler's seat on the bench (the stair block on the dais). */
+		BlockPos bench() {
+			return this.at.offset(COURT_X + 3, 1, -ROOM_HALF);
+		}
+
+		/** Where whoever brought the accused in stands, beside the rail. */
+		BlockPos dock() {
+			return this.at.offset(COURT_X + 5, 0, 0);
 		}
 	}
 
@@ -247,7 +267,12 @@ public final class Gaols {
 			ServerLevel server = sp.level();
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = server.getBlockState(pos);
-			if (state.is(BlockTags.BEDS) && cellAt(server, pos) != null) {
+			if (state.is(BlockTags.BEDS) && cellAt(server, pos) != null
+				|| state.is(Blocks.HAY_BLOCK) && sp.hasAttached(Busts.JAILED) && sp.position().distanceTo(Vec3.atCenterOf(pos)) < 3.0) {
+				// (Andy's pick h4) lying down to wait for the hearing: black, and the jailer comes for you straight away
+				if (Hearings.rest(sp)) {
+					return InteractionResult.SUCCESS;
+				}
 				// the straw bed: a place to lie down, never one to wake up in
 				sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.gaol.straw").withStyle(ChatFormatting.GRAY));
 				return InteractionResult.SUCCESS;
@@ -355,16 +380,7 @@ public final class Gaols {
 			Speakeasy.cellDoor(level, g.at());
 			return g.at();
 		}
-		int[] held = new int[g.cells()];
-		for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
-			Busts.Jail jail = p.getAttached(Busts.JAILED);
-			if (p != player && jail != null && jail.realm() == f.id()) {
-				int i = g.cellOf(jail.cell());
-				if (i >= 0) {
-					held[i]++;
-				}
-			}
-		}
+		int[] held = held(level, f, g, player.getUUID());
 		int pick = with == null ? -1 : g.cellOf(with);
 		if (pick < 0) {
 			RandomSource random = level.getRandom();
@@ -381,6 +397,68 @@ public final class Gaols {
 		shutDoor(level, g.door(pick));
 		SHUTTING.remove(g.door(pick));
 		return g.stand(pick, held[pick] % 2 == 1);
+	}
+
+	/**
+	 * (Andy's pick h1: NPC crooks are held before their hearing too, {@link Hearings}) {@code crook} shut in one of {@code f}'s
+	 * cells as a player is; returns where they stand.
+	 */
+	static BlockPos lockUpMob(ServerLevel level, Faction f, Mob crook) {
+		Gaol g = of(level, f);
+		if (g.pit()) {
+			Speakeasy.cellDoor(level, g.at());
+			return g.at();
+		}
+		int[] held = held(level, f, g, crook.getUUID());
+		RandomSource random = level.getRandom();
+		int pick = 0, least = Integer.MAX_VALUE, start = random.nextInt(held.length);
+		for (int n = 0; n < held.length; n++) {
+			int i = (start + n) % held.length;
+			if (held[i] < least) {
+				least = held[i];
+				pick = i;
+			}
+		}
+		shutDoor(level, g.door(pick));
+		SHUTTING.remove(g.door(pick));
+		return g.stand(pick, held[pick] % 2 == 1);
+	}
+
+	/** How many are held in each of {@code g}'s cells (players and crooks), leaving out {@code except}. */
+	private static int[] held(ServerLevel level, Faction f, Gaol g, UUID except) {
+		int[] held = new int[g.cells()];
+		for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
+			Busts.Jail jail = p.getAttached(Busts.JAILED);
+			if (!p.getUUID().equals(except) && jail != null && jail.realm() == f.id()) {
+				int i = g.cellOf(jail.cell());
+				if (i >= 0) {
+					held[i]++;
+				}
+			}
+		}
+		for (BlockPos at : Hearings.crookCells(level.getServer(), f.id(), except)) {
+			int i = g.cellOf(at);
+			if (i >= 0) {
+				held[i]++;
+			}
+		}
+		return held;
+	}
+
+	/** {@code f}'s cells as they stand (dug or not yet), or null if they never were. */
+	static @Nullable Gaol known(MinecraftServer server, int realm) {
+		return all(server).get(Integer.toString(realm));
+	}
+
+	/** {@code f}'s jailer, if he's about (loaded and alive); else null. */
+	static @Nullable PathfinderMob jailerOf(ServerLevel level, Faction f) {
+		for (UUID id : JAILERS.keySet()) {
+			if (level.getEntity(id) instanceof PathfinderMob mob && mob.isAlive() && mob instanceof Worker w && w.factionId() == f.id()
+				&& mob.entityTags().contains(TAG)) {
+				return mob;
+			}
+		}
+		return null;
 	}
 
 	/** The lower half of the door of the cell a prisoner stands in at {@code cell} (a realm's cell, or a village's pit). */
@@ -720,11 +798,16 @@ public final class Gaols {
 		set(level, g0 + 3, y, cz - 2, slab);
 		set(level, g0 + 3, y, cz - 1, woodStairs.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
 		set(level, g0 + 4, y + 1, cz - ROOM_HALF, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-		set(level, g0 + ROOM_LEN - 2, y, cz - ROOM_HALF, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-		BlockPos chest = g.chest();
-		set(level, chest.getX(), chest.getY(), chest.getZ(), Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+		set(level, g0, y, cz - ROOM_HALF, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+		// the evidence chest, a double one (a prisoner's things go in it while they're held, Hearings)
+		BlockPos chest = g.chest(), chest2 = g.chest2();
+		BlockState evidence = Blocks.CHEST.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+		set(level, chest.getX(), chest.getY(), chest.getZ(), evidence.setValue(BlockStateProperties.CHEST_TYPE, ChestType.LEFT));
+		set(level, chest2.getX(), chest2.getY(), chest2.getZ(), evidence.setValue(BlockStateProperties.CHEST_TYPE, ChestType.RIGHT));
 		// (the evidence chest takes the cell key: Locks keeps it shut to everyone else)
-		Locks.put(level, chest, new Locks.Fitted(g.key(), Locks.kind(g.key()), Locks.FORGED_LEVEL + 1, f.id(), true, false));
+		for (BlockPos half : new BlockPos[] {chest, chest2}) {
+			Locks.put(level, half, new Locks.Fitted(g.key(), Locks.kind(g.key()), Locks.FORGED_LEVEL + 1, f.id(), true, false));
+		}
 		bed(level, g0 + ROOM_LEN - 3, y, cz + ROOM_HALF, Direction.EAST, byName("red_bed"));
 		hangLantern(level, g0 + 3, y + ROOM_H - 1, cz);
 		// the doors: court to guard room, guard room to the corridor
@@ -1041,7 +1124,7 @@ public final class Gaols {
 				}
 				continue;
 			}
-			if (Downed.isDowned(jailer) || jailer.getTarget() != null) {
+			if (Downed.isDowned(jailer) || jailer.getTarget() != null || Hearings.busy(jailer)) {
 				continue;
 			}
 			Faction f = jailer instanceof Worker w ? Factions.get(server, w.factionId()) : null;

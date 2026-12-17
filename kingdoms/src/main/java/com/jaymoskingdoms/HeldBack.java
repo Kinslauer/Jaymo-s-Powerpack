@@ -1,6 +1,5 @@
 package com.jaymoskingdoms;
 
-import com.jaymoskingdoms.money.Money;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -10,14 +9,11 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -40,8 +36,8 @@ import org.jspecify.annotations.Nullable;
  * village's own iron golem never does, as before.</li>
  * <li><b>Taken in, not cut down</b> ({@link #assaulted}): a player who struck one of a town's people and lies downed within
  * {@link #TAKE_RANGE} of one of its guards in the next {@link #ASSAULT_TICKS} is taken in: the fight is called off and
- * they are got up. A kingdom or fiefdom (which keeps cells under its seat, {@link Busts}) locks them up for
- * {@link #JAIL_TICKS}; elsewhere they pay a fine ({@link #FINE}) or, without the coin, are let off with a warning.</li>
+ * they are held for a hearing ({@link Hearings}): walked to the realm's cells under its seat, or a village's pit, and
+ * sentenced there.</li>
  * <li><b>No catapults</b> ({@link #STRUCK}): a blow from one of a town's people (or any villager or folk fighter but an
  * orc or a ruler) throws a player no harder than {@link #THROW_MOST} along the ground and {@link #LIFT_MOST} up (a downed
  * one, {@link #DOWNED_THROW}), however many shoves and form pushes land in that same tick. Several guards' blows, each
@@ -57,10 +53,6 @@ final class HeldBack {
 	static final long ASSAULT_TICKS = 20L * 120;
 	/** How near a guard must be to a downed player to take them in (blocks). */
 	static final double TAKE_RANGE = 6.0;
-	/** A realm with cells locks a downed assailant up this long (ticks): shorter than a contraband sentence. */
-	static final long JAIL_TICKS = 20L * 60 * 2;
-	/** Where there are no cells: the fine for a blow on one of a town's people, in emeralds' worth of coin. */
-	static final long FINE = 6;
 	/** How far everyone's called off the player when they're taken in (blocks). */
 	static final double CALL_OFF = 32.0;
 	/** The most a town person's blow (and everything else that tick) throws a player: along the ground, up; a downed one. */
@@ -256,7 +248,7 @@ final class HeldBack {
 		return best;
 	}
 
-	/** The fight's called off and {@code player} is got up: to the cells where the realm has them, else a fine (or a warning). */
+	/** The fight's called off and {@code player} is taken in for the blow. */
 	private static void takeIn(ServerLevel level, ServerPlayer player, Faction f, PathfinderMob guard) {
 		for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CALL_OFF), m -> m.isAlive())) {
 			if (m.getTarget() == player) {
@@ -268,43 +260,11 @@ final class HeldBack {
 				m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
 			}
 		}
-		// got up to answer for it
-		player.addTag(Downed.REVIVE_TAG);
-		player.addTag(Downed.BANDAGED_TAG);
+		// (Andy's pick h1, 2026-12-17) held before any punishment: walked (or carried) to the cells for a hearing, a village's
+		// pit too, where the sentence is given (Hearings)
 		guard.getLookControl().setLookAt(player, 30.0F, 30.0F);
-		if (f.type().isRealm() && !Busts.jailed(player)) {
-			// (Andy: "if they have a jail, you go there") a kingdom or fiefdom keeps cells under its seat (Busts'): a short stay
-			BlockPos cell = lockUp(level, player, f, guard);
-			Vec3 c = Vec3.atBottomCenterOf(cell);
-			player.teleportTo(level, c.x, c.y, c.z, Set.of(), player.getYRot(), 0.0F, false);
-			return;
-		}
-		long fine = Money.worth(FINE);
-		boolean paid = Money.charge(player, f, fine);
-		String key = paid ? "fine" : "warning";
-		Speech.say(level, guard, Component.translatable("held_back.jaymoskingdoms." + key + "." + level.getRandom().nextInt(LINES)),
-			paid ? Speech.YELLOW : Speech.WHITE, SPEECH);
-		level.playSound(null, guard.getX(), guard.getY(), guard.getZ(), paid ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.9F);
-		player.sendSystemMessage((paid ? Component.translatable("message.jaymoskingdoms.held_back.fined", f.name(), Money.text(f, fine))
-			: Component.translatable("message.jaymoskingdoms.held_back.warned", f.name())).withStyle(ChatFormatting.GOLD));
-	}
-
-	/**
-	 * {@code f}'s cells under its seat, made ready, and {@code player} put down for {@link #JAIL_TICKS} in them: the guard says
-	 * so, the door shuts, and they're told. Returns the cell; the caller puts them in it.
-	 */
-	private static BlockPos lockUp(ServerLevel level, ServerPlayer player, Faction f, Mob guard) {
-		BlockPos cell = Gaols.lockUp(level, f, player, null);
-		long now = level.getGameTime();
-		player.setAttached(Busts.JAILED, new Busts.Jail(f.id(), cell, now + JAIL_TICKS));
 		Speech.say(level, guard, Component.translatable("held_back.jaymoskingdoms.cells." + level.getRandom().nextInt(LINES)), Speech.RED, SPEECH);
-		Vec3 c = Vec3.atBottomCenterOf(cell);
-		level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 1.0F, 0.7F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.held_back.jailed", f.name(), JAIL_TICKS / 1200L)
-			.withStyle(ChatFormatting.GOLD));
-		// (Andy's pick p1: every time you're taken in, your pack is gone through for stolen goods, which can make it longer)
-		StolenGoods.takenIn(level, player, f, guard);
-		return cell;
+		Hearings.takeIn(level, player, f, guard, "assault", false);
 	}
 
 	/**
@@ -319,7 +279,8 @@ final class HeldBack {
 		}
 		Faction f = realmOf(level, guard);
 		ASSAULTS.remove(player.getUUID());
-		BlockPos cell = lockUp(level, player, f, guard);
+		Speech.say(level, guard, Component.translatable("held_back.jaymoskingdoms.cells." + level.getRandom().nextInt(LINES)), Speech.RED, SPEECH);
+		BlockPos cell = Hearings.takeInCold(level, player, f, guard);
 		// (tended in the cells to the realm's standard: linen if it isn't poor, else rags; Powers' TakenCare)
 		CaptiveCare.keptBy(player, CaptiveCare.realmKeeper(level.getServer(), f));
 		JaymosKingdoms.LOGGER.info("{} was carried out cold to {}'s cells", player.getScoreboardName(), f.name());
