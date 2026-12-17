@@ -16342,3 +16342,9 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Room on every back**: everything on the back has its own layer out from the body, so nothing passes through anything else: a tool or axe across the small of the back (innermost), then the two swords, then a crossbow slung low across the small of the back (prod at the left hip, butt to the right), then a bow, spear or trident from the right shoulder to the left hip, and a shield outside them all (it moves out past whatever is under it). A second crossbow or bow moves aside instead of lying on the first. Long guns are still drawn in a hand, and move out over the swords when the harness is worn.
 - **Who goes on the back** (`armory/BodyWeapons`): the silver blade's partner can now be a longsword or claymore (the Hunter's start kit), not only a blade. Longswords and claymores share the twin harness (two places) instead of their own crossed places; a blade still goes to the hips first, and to the harness once both hips are full; the back slot's blade goes to the harness.
 - Hips, chest pistols, sash pistols, the shield and long guns are drawn as before. Built; not played. Layout checked with a drawn preview of the pictures and numbers, not in game.
+
+## 0.35.65 (2026-12-17): bare fists guard in combat mode, block feedback (#3601)
+
+- **Bare-fist guard works**: in combat mode with empty hands, F never told the server it was held, so the fists never came up and every blow "found no guard". Now they come up and stop blows from the front (`GuardKeyClient` counts `BareGuard.can`, as Kitchen's copy does).
+- **Block feedback**: a bare-fist block lands with a solid thud, rings the incoming-blow cue (a beaten-down guard shows the cue breaking), and counts as a block for the training partner's words (`BareGuard.meet`: `IncomingBlows.met`, `Learning.guarded`). Raised bare fists count as a raised guard for "through" and "late" (`StopTiming`).
+- Built; not played.

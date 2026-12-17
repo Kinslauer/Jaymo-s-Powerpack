@@ -26318,3 +26318,9 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 - **"Didn't anyone teach you?"**: a villager remarks on a skill-tree lock only when it's something they could see you fumble (not giving orders, the Command lock), never while you're in a talk or a greeting, never someone talking, shaking hands, fighting or wary of you; at most once every 10 minutes and 30% of the time (`TreeLocks.seen`, `REMARK_EVERY`, `REMARK_CHANCE`). It used to join a wary stranger's answer to your held-out hand.
 - **Formation keys**: go there and charge start with no key (were F8 and F9, which are clip keys), and come off F8/F9 once on existing installs (`QuickOrderKeys.unbindClipKeysOnce`, marker `config/jaymoskingdoms-formation-keys-v1`).
 - Built; not played.
+
+## 0.21.73 (2026-12-17): archers draw a sidearm up close (#3601)
+
+- **Archers up close** (`CloseBows`): a person with a bow or crossbow in hand (not a gun) swipes with it once or twice in a close fight, each swipe that lands shoving you back, then draws its sidearm (the best blade it carries, else the belt's; one never given a sidearm and not a recruit gets its kit's). Hooked at the blow itself (`MobCombat`), so spar partners and every fighter get it. The bow comes back once the close fight is over.
+- `WeaponSense.release` leaves the drawn blade out during a close fight (a spar has no target, so it used to sheathe at once); `WeaponSense.drawBlade`, `putBack`.
+- Built; not played.
