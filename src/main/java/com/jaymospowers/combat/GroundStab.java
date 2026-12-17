@@ -50,6 +50,8 @@ public final class GroundStab {
 	// ===== the knobs ================================================================================================
 	/** The share of a push a braced body still skids. */
 	public static final double KEEP = 0.2;
+	/** How often a boss with a blade digs in against a push (now and then, not every time). */
+	public static final float BOSS_CHANCE = 0.35F;
 	/** A push weaker than this (blocks/tick, sideways) isn't worth the blade. */
 	static final double MIN_PUSH = 0.08;
 	/** Wear per skid: this share of the blade's full durability. */
@@ -94,6 +96,9 @@ public final class GroundStab {
 
 	public static void init() {
 		BladeMarks.init();
+		// (Dege, 2026-12-17: players, and Reason's skilled fighters with a blade, now and then) the bosses here; the
+		// guards and knights from Kingdoms
+		addBracer((body, by) -> com.jaymospowers.core.wounds.Mortality.boss(body) && body.getRandom().nextFloat() < BOSS_CHANCE);
 		PayloadTypeRegistry.serverboundPlay().register(Brace.TYPE, Brace.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Brace.TYPE, (payload, ctx) -> {
 			if (payload.held()) {
