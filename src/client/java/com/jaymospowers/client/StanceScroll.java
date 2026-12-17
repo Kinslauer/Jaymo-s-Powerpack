@@ -278,7 +278,7 @@ public final class StanceScroll {
 	public static boolean sitting() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		com.jaymospowers.core.Meditate.State state = player == null ? null : com.jaymospowers.core.Meditate.of(player);
-		return state != null && state.kind() == com.jaymospowers.core.Meditate.MEDITATING;
+		return state != null && state.sat();
 	}
 
 	/** (0.18.80) From {@code StanceInputMixin}: on the knee in the low crouch, the walking keys do nothing. */

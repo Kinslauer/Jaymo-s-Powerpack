@@ -139,15 +139,21 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy's Within picks, 2026-12-14: "while meditating, the ] wheel shows ONLY the meditation options") the
 		// Meditation ring, the only one while you sit: Go within (once taught), Come back (in the Within), change how you
 		// sit, stand up (core.within.Within)
-		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55, RIG_MENU = 56;
+		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55, RIG_MENU = 56,
+		// (Andy, 2026-12-17: "meditate should be strictly that once unlocked and in the utility tree, it changes to shadowbox
+		// for those that have it") Meditate on the Utility slice, with the Meditation perk; Shadowbox for a shadowboxer
+		// (core.Meditate#shadowboxer). A press starts it, the next ends it, as the Meditate key (I) does.
+		MEDITATE = 58;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
-	// client.finisher.TakedownsClient; a remembered 57 is past the end of IDS and so read as nothing)
+	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
+	private static final int TAKEDOWNS_GONE = 57;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
-		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu"};
+		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
+		"takedowns_gone", "meditate"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -166,7 +172,7 @@ public final class ActionWheelScreen extends Screen {
 	/** The Magic ring's colour, an enchanted rose: the Tab sign's key cap when Tab leads there next ({@link #tabSign}). */
 	private static final int MAGIC_ACCENT = 0xFFE07AC8;
 	/** The Meditation ring's slots, clockwise from the top: all there is on the wheel while you sit in meditation. */
-	private static final int[] MEDITATION_SLOTS = {GO_WITHIN, COME_BACK, SIT_POSE, STAND_UP};
+	private static final int[] MEDITATION_SLOTS = {GO_WITHIN, COME_BACK, STAND_UP};
 	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
 	private static final int DRAUGHT_BASE = 200;
 	/** The Heritage slice's own tiles: this plus the tile's place in Kingdoms' list of them ({@link #HW_IDS}). */
@@ -187,7 +193,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{MEDITATE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -425,7 +431,10 @@ public final class ActionWheelScreen extends Screen {
 			case RIG_MENU -> com.jaymospowers.client.rig.RigMenuScreen.available(player);
 			case GO_WITHIN -> com.jaymospowers.core.within.Within.taught(player) && !com.jaymospowers.core.within.Within.inside(player);
 			case COME_BACK -> com.jaymospowers.core.within.Within.inside(player);
-			case SIT_POSE, STAND_UP -> meditating(player);
+			// (2026-12-17) meditation has its one pose: no changing it from the ring
+			case SIT_POSE, TAKEDOWNS_GONE -> false;
+			case STAND_UP -> meditating(player);
+			case MEDITATE -> com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.MEDITATE);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
@@ -693,6 +702,7 @@ public final class ActionWheelScreen extends Screen {
 		return heritage != null ? heritage : slot == DARKVISION ? darkvisionLabel()
 			// (Andy, 2026-12-13: "While your hair is tied, the option should say untie, and vice versa")
 			: slot == TIE_HAIR && Emotes.hairTied(player) ? Component.translatable("screen.jaymospowers.action_wheel.untie_hair")
+			: slot == MEDITATE && com.jaymospowers.core.Meditate.shadowboxer(player) ? Component.translatable("screen.jaymospowers.action_wheel.shadowbox")
 			: Component.translatable("screen.jaymospowers.action_wheel." + IDS[slot]);
 	}
 
@@ -718,7 +728,8 @@ public final class ActionWheelScreen extends Screen {
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
 			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
 			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
-			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc" : IDS[slot] + ".desc";
+			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc"
+			: slot == MEDITATE && com.jaymospowers.core.Meditate.shadowboxer(player) ? "shadowbox.desc" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymospowers.action_wheel." + desc);
 	}
 
@@ -744,6 +755,7 @@ public final class ActionWheelScreen extends Screen {
 			case ZFIGHTER_TECHNIQUES -> Items.BLAZE_ROD;
 			case PULL_OUT -> Items.ARROW;
 			case SIT, SIT_POSE -> Items.OAK_STAIRS;
+			case MEDITATE -> Items.AMETHYST_SHARD;
 			case RIG_MENU -> Items.IRON_CHESTPLATE;
 			case GO_WITHIN -> Items.QUARTZ;
 			case COME_BACK -> Items.OAK_DOOR;
@@ -1097,8 +1109,10 @@ public final class ActionWheelScreen extends Screen {
 			return;
 		}
 		if (meditating(player)) {
-			// (sat in meditation, a tap only changes how you sit, as it always did while sat)
-			use(player, SIT_POSE);
+			// (2026-12-17: sat in meditation, its one pose; a tap of a Meditate pick ends it, as Sneak or the Meditate key do)
+			if (last() == MEDITATE) {
+				use(player, MEDITATE);
+			}
 			return;
 		}
 		if (keySlot(last())) {
@@ -1231,6 +1245,8 @@ public final class ActionWheelScreen extends Screen {
 			case COME_BACK -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.OUT));
 			case STAND_UP -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.STAND));
 			case SIT_POSE -> ClientPlayNetworking.send(new Sitting.Key());
+			// (2026-12-17) as a press of the Meditate key: starts meditating (or shadowboxing), or ends it
+			case MEDITATE -> ClientPlayNetworking.send(new com.jaymospowers.core.Meditate.Key(true));
 			case SNAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.SNAP));
 			case SHUSH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.SHUSH));
 			case CHEER -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CHEER));
@@ -1313,7 +1329,7 @@ public final class ActionWheelScreen extends Screen {
 				java.nio.file.Path file = file();
 				if (java.nio.file.Files.exists(file)) {
 					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
-					if (read >= 0 && read < IDS.length || draughtOf(read) != null || read >= KEY_BASE && read < KEY_BASE + KEY_SLOTS.length
+					if (read >= 0 && read < IDS.length && read != TAKEDOWNS_GONE || draughtOf(read) != null || read >= KEY_BASE && read < KEY_BASE + KEY_SLOTS.length
 						|| read >= HERITAGE_BASE && read < HERITAGE_BASE + HERITAGE_MAX) {
 						last = read;
 					}

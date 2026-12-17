@@ -384,7 +384,7 @@ public final class ZFighterComboPose {
 			return null;
 		}
 		Meditate.State meditating = Meditate.of(player);
-		if (meditating == null || meditating.kind() == Meditate.MEDITATING) {
+		if (meditating == null || meditating.sat()) {
 			return null;
 		}
 		long ticks = Math.max(0L, entity.level().getGameTime() - meditating.since());

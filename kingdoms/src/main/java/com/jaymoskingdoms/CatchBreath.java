@@ -229,7 +229,7 @@ public final class CatchBreath {
 		if (player.getVehicle() instanceof AbstractHorse horse) {
 			return horse.getDeltaMovement().horizontalDistance() < STANDING && horse.isAlive();
 		}
-		return player.getVehicle() == null && PowersCompat.meditating(player) && litFire(level, player.blockPosition());
+		return player.getVehicle() == null && PowersCompat.sat(player) && litFire(level, player.blockPosition());
 	}
 
 	private static boolean litFire(ServerLevel level, BlockPos at) {
