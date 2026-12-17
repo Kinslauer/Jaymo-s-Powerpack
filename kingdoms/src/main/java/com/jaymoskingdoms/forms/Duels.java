@@ -72,6 +72,8 @@ public final class Duels {
 	/** How often the student strikes (ticks) and how hard (health); a master's blow. */
 	static final int STRIKE_EVERY = 26;
 	static final float HARM = 3.0F, MASTER_HARM = 4.0F;
+	/** How often (ticks) a master's coaching of their own student is kept up through a duel (Powers' Coaching). */
+	static final int COACH_EVERY = 20;
 	/** The chance a strike is one of their school's moves instead. */
 	static final float FORM_CHANCE = 0.35F;
 	/** How far a student sees to challenge (blocks), how often they look (ticks), the chance at a look, the wait before another challenge to the same player (ticks), and how long an offer stays open (ticks). */
@@ -427,6 +429,10 @@ public final class Duels {
 			if (now >= duel.until) {
 				finish(level, player, duel, Outcome.DRAW);
 				continue;
+			}
+			if (duel.master && duel.ranked && now % COACH_EVERY == 0L && Schools.joined(player).contains(duel.school)) {
+				// (Andy's Kingdom Come pick t1) a master dueling their own student is teaching: they coach as you fight
+				com.jaymoskingdoms.PowersCompat.watchBlows(player, foe, COACH_EVERY * 2);
 			}
 			fight(level, player, foe, duel, now);
 		}

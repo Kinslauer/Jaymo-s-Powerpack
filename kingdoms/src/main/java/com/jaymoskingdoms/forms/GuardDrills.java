@@ -118,6 +118,8 @@ public final class GuardDrills {
 	static final double LEAD_ARRIVED = 2.0, LEAD_FOLLOWED = 5.0;
 	/** How close (blocks) the veteran must be to land a blow. */
 	static final double REACH = 2.6;
+	/** How often (ticks) the veteran's coaching is kept up through a drill. */
+	static final int COACH_EVERY = 20;
 	/** What a finished drill is worth to a form you know (practice). */
 	static final int PRACTICE = 10;
 	/** Scoreboard tag on the practice foes (so a stray one left by a crash is swept up on load). */
@@ -569,6 +571,10 @@ public final class GuardDrills {
 			if (now >= run.until) {
 				abandon(level, player, run, guard, run.kind == Kind.SPAR ? "drill.jaymoskingdoms.spar.draw" : "drill.jaymoskingdoms." + run.kind.key() + ".lost");
 				continue;
+			}
+			if (now % COACH_EVERY == 0L && run.leadTo == null) {
+				// (Andy's Kingdom Come pick t1) the veteran coaches you through it (Powers' Coaching)
+				com.jaymoskingdoms.PowersCompat.watchBlows(player, guard, COACH_EVERY * 2);
 			}
 			switch (run.kind) {
 				case GATE -> tickGate(level, player, guard, run);
