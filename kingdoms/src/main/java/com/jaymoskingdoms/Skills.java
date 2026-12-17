@@ -496,7 +496,10 @@ public final class Skills {
 		TOOLS_OF_THE_TRADE(Pillar.STEALTH, 1, 1, 5, 12, 1),
 		// The Killing Cleave, the Combat Arts (under Charge, beside Bladestorm): with it every charged heavy is the cleave, and
 		// a kill with it goes straight into an execution (Jaymo's Powers' KillingCleave asks by key). Last, so no ordinal moves
-		KILLING_CLEAVE(Pillar.STRENGTH, 1, 2, 24, 7, 0, CHARGE);
+		KILLING_CLEAVE(Pillar.STRENGTH, 1, 2, 24, 7, 0, CHARGE),
+		// Against the Odds, Might (Andy's Kingdom Come picks, m8): outnumbered three to one or worse, every blow lands a little
+		// harder and feathers grow back faster (Jaymo's Powers' combat.AgainstTheOdds asks by key). Last, so no ordinal moves
+		AGAINST_THE_ODDS(Pillar.STRENGTH, 1, 2, 10, 3, 1);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;

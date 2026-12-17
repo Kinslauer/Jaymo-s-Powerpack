@@ -1843,7 +1843,7 @@ public final class Finishers {
 	}
 
 	/** {@code player}'s rank of a Kingdoms perk by key (0 without Kingdoms). */
-	static int perkRank(Player player, String key) {
+	public static int perkRank(Player player, String key) {
 		if (KINGDOMS_RANK == null) {
 			return 0;
 		}

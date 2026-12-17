@@ -97,7 +97,7 @@ final class SkillWeb {
 		ring(3, Skills.Perk.BOXER, Skills.Perk.COMMAND, Skills.Perk.BATTLE_RHYTHM, Skills.Perk.KEEN_TIMING);
 		ring(4, Skills.Perk.TWO_BLADES, Skills.Perk.SHIELDBEARER, Skills.Perk.THROWER, Skills.Perk.SNATCH, Skills.Perk.BREAKING_PARRY);
 		ring(5, Skills.Perk.HAUL_BOUND, Skills.Perk.PATH_STRENGTH, Skills.Perk.IRON_GUARD);
-		ring(6, Skills.Perk.SECOND_STRENGTH);
+		ring(6, Skills.Perk.SECOND_STRENGTH, Skills.Perk.AGAINST_THE_ODDS);
 		ring(2, Skills.Perk.HORSEMAN);
 		ring(3, Skills.Perk.SKYFARER);
 		ring(4, Skills.Perk.PATH_SURVIVAL, Skills.Perk.PATH_STEALTH);
