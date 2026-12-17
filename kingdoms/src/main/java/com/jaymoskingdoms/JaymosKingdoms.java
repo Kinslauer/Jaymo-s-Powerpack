@@ -1061,6 +1061,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		MakeWay.register();
 		// people standing in one block are given room (Elbowroom)
 		Elbowroom.register();
+		OffRoofs.register();
 		// 0.5.34: Jaymo's Equestrian, stage 1 (breeds, stats, gaits, stamina, courage, coats, war elephants) and its attachments
 		com.jaymoskingdoms.equestrian.Equestrian.register();
 		com.jaymoskingdoms.equestrian.MythicMounts.register();

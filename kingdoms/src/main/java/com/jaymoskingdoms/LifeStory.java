@@ -3258,7 +3258,7 @@ public final class LifeStory {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-			if (!aloft(level, top) && standable(level, top) && openGround(level.getBlockState(top.below()))) {
+			if (openTop(level, top)) {
 				return top;
 			}
 		}
@@ -3275,16 +3275,44 @@ public final class LifeStory {
 				}
 			}
 		}
+		// (Andy's pick w1, 2026-12-17, woken in a camp's chains on a granite steeple: "a camp's chains go on the camp's ground,
+		// never a hut or tower roof, and if no ground is found near the fire it looks further out (up to 48 blocks) before ever
+		// using a roof") any top that isn't a roof, then open ground further out, and a roof only when there's nothing else
+		BlockPos roof = null;
 		for (BlockPos column : columns(center, min, max, random, GROUND_TRIES)) {
 			if (!ok.test(column) || !reach(level, column.getX(), column.getZ(), made)) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 			if (!aloft(level, top) && standable(level, top)) {
-				return top;
+				if (!OffRoofs.onRoof(level, top)) {
+					return top;
+				}
+				if (roof == null) {
+					roof = top;
+				}
 			}
 		}
-		return null;
+		if (max < OffRoofs.FAR) {
+			for (BlockPos column : columns(center, max, OffRoofs.FAR, random, GROUND_TRIES * 2)) {
+				if (!ok.test(column) || !reach(level, column.getX(), column.getZ(), made)) {
+					continue;
+				}
+				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+				if (openTop(level, top)) {
+					return top;
+				}
+			}
+		}
+		return roof;
+	}
+
+	/**
+	 * Whether {@code top} (the top of a column) is open ground to stand on: earth, sand, natural stone and the like, with solid
+	 * ground under it (a granite roof over a room is no ground, Andy's pick w1), not in the sky folk's land.
+	 */
+	private static boolean openTop(ServerLevel level, BlockPos top) {
+		return !aloft(level, top) && standable(level, top) && openGround(level.getBlockState(top.below())) && Grounded.solidUnder(level, top.below());
 	}
 
 	/**
@@ -3488,6 +3516,7 @@ public final class LifeStory {
 		List<BlockPos> columns = new ArrayList<>(wanted.primed);
 		columns.add(wanted.origin);
 		BlockPos any = null;
+		boolean anyRoof = false;
 		for (BlockPos column : columns) {
 			if (level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4) == null || !freeSpot(level, column)) {
 				continue;
@@ -3496,11 +3525,14 @@ public final class LifeStory {
 			if (aloft(level, top) || !standable(level, top)) {
 				continue;
 			}
-			if (openGround(level.getBlockState(top.below()))) {
+			boolean roof = OffRoofs.onRoof(level, top);
+			if (!roof && openGround(level.getBlockState(top.below()))) {
 				return top;
 			}
-			if (any == null) {
+			// (Andy's pick w1, 2026-12-17: a roof only when there's nothing else)
+			if (any == null || anyRoof && !roof) {
 				any = top;
+				anyRoof = roof;
 			}
 		}
 		return any;

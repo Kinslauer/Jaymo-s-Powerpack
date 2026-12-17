@@ -1,0 +1,7 @@
+# Nobody spawns on roofs; idle folk walk down; wakes and starts keep off roofs
+- **Spawns** (Andy's roof picks, 2026-12-17): any walker put on a roof as it spawns (people, animals, monsters; not flyers, swimmers or spiders) is put on the nearest ground within 16 blocks instead: the street beside, or the ground floor under the roof if there's room. Anyone not coming out of the dark by itself is looked for further out, to 48. A roof is the top of something under the open sky with a gap or a room under it within three blocks; solid ground is never one, whatever it's made of (`OffRoofs`, `ServerLevelRoofSpawnMixin`).
+- **Night monsters** coming out of the dark on a roof only move to ground where they could have spawned anyway (dark enough, their own ground); with none near they don't spawn (`NaturalSpawnerMixin`).
+- **Kept up there**: castle archer posts on walls, towers and watchtowers, anyone aboard a ship, the sky folk's land, and anything over water or open air (docks, sky islands).
+- **Already up there**: anyone standing about on a roof for 10 seconds with nothing to do walks down to the ground (their path may take a drop of a few blocks, lowered down). Never teleported. Anyone fighting, chasing or fleeing is left alone, so a fight taken up a roof stays up there.
+- **Wakes and starts** (a captive's chains, a start's first spot): granite and other natural stone only count as open ground with solid ground under them; a roof is used only when nothing else turns up, after a wider look for ground out to 48 blocks (`LifeStory`).
+- Built; not played.
