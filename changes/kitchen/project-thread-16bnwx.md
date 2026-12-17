@@ -1,6 +1,0 @@
-# attack tells (Vanilla+ copy) - no white/gold stars or line dots, mob attack sounds instead of the bell
-- **Stars**: a light (white) or can't-block (gold) blow no longer shows a star when a mob, NPC or player winds it up; only a heavy blow still shows its red star (Andy, 2026-12-16: "the star attack indicator should be removed everywhere", "just the red star for heavy blows"). Kingdoms' fighters, beasts and bosses tell through the same code, so they lose the white star too.
-- **Line dots**: the dots beside a blow that formed a line or chevron are gone on every blow; the small mark round the crosshair (PR #3558) shows the line now.
-- **Sound**: no more bell. Each blow warns with its striker's own attack sound (ravager, hoglin, zoglin, iron golem, warden, polar bear), or its idle sound for a mob with none (a zombie's groan), or a player's swing sound for a player. It is pitched high for a light blow, middling for a gold one and low for a heavy one, and pitch and volume are rolled each time. Heavy blows keep the grunt and bass drum (also rolled); gold ones keep a soft drum.
-- `AttackTells.warning`/`warn` (new), `AttackTells.glint`/`yellow`, `IncomingBlowsClient.tell`, `MobGoalsAccessor` (getAmbientSound invoker); the line shape sender is removed.
-- Compiled; not played.
