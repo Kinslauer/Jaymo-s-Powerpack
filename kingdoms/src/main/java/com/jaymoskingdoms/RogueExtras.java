@@ -360,7 +360,7 @@ public final class RogueExtras {
 		return false;
 	}
 
-	private static boolean grassy(BlockState state) {
+	static boolean grassy(BlockState state) {
 		return state.is(Blocks.SHORT_GRASS) || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN) || state.is(Blocks.LARGE_FERN) || state.is(Blocks.BUSH)
 			|| state.is(Blocks.SWEET_BERRY_BUSH) || state.is(BlockTags.LEAVES);
 	}

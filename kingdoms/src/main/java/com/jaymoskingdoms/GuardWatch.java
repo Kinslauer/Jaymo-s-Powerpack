@@ -173,6 +173,8 @@ public final class GuardWatch {
 			WATCH.get(guard).put(player.getUUID(), s);
 		}
 		if (d <= seen) {
+			// (Andy's stealth pick h1) seen where they shouldn't be: a shout, or a camp's horn
+			SpottedWord.seen(level, guard, player);
 			// seen properly: found them, if it was looking
 			if (s.investigating || s.level >= HEED) {
 				found(guard, player, s, now);
@@ -188,7 +190,9 @@ public final class GuardWatch {
 		// a glimpse: the nearer to being seen, the faster it adds up
 		double edge = 1.0 - (d - seen) / Math.max(0.5, seen * (GLIMPSE - 1.0));
 		// ((Andy's stealth pick s5) a lazy one is slower to grow suspicious)
-		s.level = Math.min(1.0F, s.level + (GLIMPSE_FAR + (float) ((GLIMPSE_NEAR - GLIMPSE_FAR) * edge)) * Watchfulness.suspicion(guard));
+		// ((Andy's stealth pick m4) twice as fast for a look it knows)
+		s.level = Math.min(1.0F, s.level + (GLIMPSE_FAR + (float) ((GLIMPSE_NEAR - GLIMPSE_FAR) * edge)) * Watchfulness.suspicion(guard)
+			* Looks.suspicion(guard, player));
 		s.spot = player.position();
 		s.raised = now;
 	}
@@ -214,7 +218,7 @@ public final class GuardWatch {
 		if (now < s.knownUntil) {
 			return;
 		}
-		s.level = Math.min(1.0F, s.level + HEARD * (float) Math.min(1.0, loudness / reach) * Watchfulness.suspicion(guard));
+		s.level = Math.min(1.0F, s.level + HEARD * (float) Math.min(1.0, loudness / reach) * Watchfulness.suspicion(guard) * Looks.suspicion(guard, player));
 		s.spot = at;
 		s.raised = now;
 	}
@@ -253,7 +257,8 @@ public final class GuardWatch {
 		if (spot == null) {
 			return;
 		}
-		if (top.level >= INVESTIGATE && guard instanceof PathfinderMob pm && guard.level() instanceof ServerLevel level) {
+		// ((Andy's stealth pick m3) on edge after a search, what would make it stop and stare sends it straight to look)
+		if (top.level >= (OnEdge.on(guard) ? HEED : INVESTIGATE) && guard instanceof PathfinderMob pm && guard.level() instanceof ServerLevel level) {
 			if (!top.investigating || track != null && track.spot != null && track.spot.distanceToSqr(spot) > RESPOT * RESPOT) {
 				// dark there or where it stands: a light first, then it goes to look
 				if (NightLights.ambient(level, BlockPos.containing(spot).above()) < NightLights.CLEAR
@@ -286,6 +291,19 @@ public final class GuardWatch {
 		}
 		s.investigating = false;
 		s.lookUntil = now + FOUND_LOOK;
+	}
+
+	/**
+	 * (Andy's stealth pick m1) {@code guard} came upon {@code player} searching for them ({@link SearchPlans}): found, as if it
+	 * had seen them properly.
+	 */
+	static void see(Mob guard, ServerPlayer player) {
+		long now = guard.level().getGameTime();
+		Suspect s = WATCH.computeIfAbsent(guard, g -> new HashMap<>()).computeIfAbsent(player.getUUID(), u -> new Suspect());
+		found(guard, player, s, now);
+		s.level = 0.0F;
+		s.knownUntil = now + KNOWN_TICKS;
+		guard.getLookControl().setLookAt(player, 30.0F, 30.0F);
 	}
 
 	/** Whether {@code mob} is going to look for someone it is suspicious of (its light stays lit meanwhile, day or night). */

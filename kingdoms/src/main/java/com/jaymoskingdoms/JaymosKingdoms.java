@@ -965,6 +965,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		LightsOut.register();
 		Watchfulness.register();
 		KitchenCompat.hearLandings();
+		// (Andy's stealth picks b1-b6, m1-m4, h1) bodies and blood found, a town's alert, searches like people's, on edge
+		// after, looks remembered, the word of a trespasser passed on
+		BodyFound.register();
+		TownAlert.register();
+		SearchPlans.register();
+		OnEdge.register();
+		Looks.register();
+		SpottedWord.register();
 		// medieval picks: lamps gutter in abandoned places, and the court wizards' everburning mote lantern
 		GutteringLamps.register();
 		MoteLanterns.register();

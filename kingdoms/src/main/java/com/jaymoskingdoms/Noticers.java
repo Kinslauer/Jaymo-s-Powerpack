@@ -154,9 +154,13 @@ public final class Noticers {
 
 	/**
 	 * Why {@code spotter} saw {@code player}: well above it, it looked up; out of its view cone, or their noise carried to it,
-	 * it heard them; else the light on them. (A face it knows comes with pick m4.)
+	 * it heard them; else the light on them. A look it knows comes first ({@link Looks}).
 	 */
 	static int cause(ServerPlayer player, Mob spotter) {
+		// (Andy's stealth pick m4) it knew your look
+		if (Looks.knows(spotter, player)) {
+			return KNOWN;
+		}
 		if (player.getEyeY() - spotter.getEyeY() > Senses.ABOVE_FROM) {
 			return ABOVE;
 		}
