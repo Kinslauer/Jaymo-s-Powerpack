@@ -1,6 +1,7 @@
 package com.jaymospowers.power.xenoform;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -202,7 +203,7 @@ public final class DoubleOrders {
 		int cx = player.blockPosition().getX() >> 4, cz = player.blockPosition().getZ() >> 4, reach = (FETCH_RANGE >> 4) + 1;
 		for (int x = cx - reach; x <= cx + reach; x++) {
 			for (int z = cz - reach; z <= cz + reach; z++) {
-				if (!level.hasChunk(x, z)) {
+				if (!Loaded.made(level, x << 4, z << 4)) {
 					continue;
 				}
 				for (BlockEntity be : level.getChunk(x, z).getBlockEntities().values()) {

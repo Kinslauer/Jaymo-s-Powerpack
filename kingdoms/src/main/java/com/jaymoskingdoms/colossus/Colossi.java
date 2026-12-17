@@ -5,6 +5,7 @@ import com.jaymoskingdoms.Classes.PlayerClass;
 import com.jaymoskingdoms.Commandments;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Patrons;
 import com.mojang.serialization.Codec;
@@ -311,7 +312,7 @@ public final class Colossi {
 		Vec3 dir = flat(Vec3.directionFromRotation(0.0F, yaw));
 		for (double d = distance; d >= Math.min(distance, LEAST_START); d -= 16.0) {
 			Vec3 at = sp.position().add(dir.scale(d));
-			if (level.isLoaded(net.minecraft.core.BlockPos.containing(at))) {
+			if (Loaded.made(level, net.minecraft.core.BlockPos.containing(at))) {
 				return at;
 			}
 		}

@@ -735,7 +735,7 @@ public final class Echoes {
 		int cx = at.getX() >> 4, cz = at.getZ() >> 4;
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
-				if (!level.hasChunk(cx + dx, cz + dz)) {
+				if (!Loaded.made(level, (cx + dx) << 4, (cz + dz) << 4)) {
 					continue;
 				}
 				for (BlockEntity be : level.getChunk(cx + dx, cz + dz).getBlockEntities().values()) {

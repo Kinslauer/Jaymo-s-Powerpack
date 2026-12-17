@@ -247,7 +247,7 @@ public final class WaterArts {
 		int r = (int) Math.ceil(radius);
 		BlockPos centre = BlockPos.containing(at);
 		for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-r, -2, -r), centre.offset(r, 3, r))) {
-			if (pos.distToCenterSqr(at) > radius * radius || !level.isLoaded(pos)) {
+			if (pos.distToCenterSqr(at) > radius * radius || !Loaded.made(level, pos)) {
 				continue;
 			}
 			BlockState state = level.getBlockState(pos);
@@ -504,7 +504,7 @@ public final class WaterArts {
 		BlockPos pos = BlockPos.containing(at);
 		for (int i = 0; i <= WAVE_GROUND; i++) {
 			BlockPos p = pos.below(i);
-			if (p.getY() < level.getMinY() || !level.isLoaded(p) || level.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA)) {
+			if (p.getY() < level.getMinY() || !Loaded.made(level, p) || level.getFluidState(p).is(net.minecraft.tags.FluidTags.LAVA)) {
 				return false;
 			}
 			if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {

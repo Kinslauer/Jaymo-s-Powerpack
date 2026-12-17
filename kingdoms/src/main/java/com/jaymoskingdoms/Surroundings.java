@@ -361,7 +361,8 @@ public final class Surroundings {
 				continue;
 			}
 			last = key;
-			if (!level.isLoaded(at)) {
+			// (made, not just loaded: isLoaded is also true of a chunk still generating, and reading that waited on it)
+			if (!Loaded.made(level, at)) {
 				reached = d;
 				break;
 			}

@@ -14,9 +14,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -25,6 +27,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
+import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import org.jspecify.annotations.Nullable;
@@ -93,6 +96,33 @@ public final class Scout {
 		return search.result;
 	}
 
+	/**
+	 * What {@link #locate} found: the start and which structure it is (null if none), whether the search ran out of time
+	 * before it had looked everywhere, whether Scout could search any of these structures (false when none of them is
+	 * placed on a spacing grid), and the ones it left out because they're placed on rings round the world's centre
+	 * (strongholds), for the game's own ring search.
+	 */
+	public record Located(@Nullable Pair<BlockPos, Holder<Structure>> found, boolean outOfTime, boolean searchable,
+		List<Holder<Structure>> onRings) {
+	}
+
+	/**
+	 * {@link #find(ServerLevel, HolderSet, BlockPos, int)} that gives up after {@code nanos}, for a search a player asks
+	 * for (the /locate command) over a radius that can hold tens of thousands of candidates. Nearest first, so what it
+	 * finds in time is still the nearest. It searches the realm at {@code from}'s height (in a stacked world the band the
+	 * player stands in, as CustomChunks' own search does), not always the Overworld.
+	 */
+	public static Located locate(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings, long nanos) {
+		ResourceKey<Level> realm = Stacked.realm(level, from.getY());
+		return Stacked.searching(level, realm, () -> {
+			Search search = new Search(level, wanted, from, rings, chunk -> false, false);
+			search.realm = realm;
+			search.deadline = System.nanoTime() + nanos;
+			search.run();
+			return new Located(search.result, search.outOfTime, search.spots != null, List.copyOf(search.onRings));
+		});
+	}
+
 	/** One {@link #find}: its spots taken nearest first, ending at the first hit. */
 	private static final class Search {
 		private final ServerLevel level;
@@ -105,6 +135,13 @@ public final class Scout {
 		private Stacked.@Nullable Ground ground;
 		private net.minecraft.world.level.biome.Climate.@Nullable Sampler climate;
 		private @Nullable Pair<BlockPos, Holder<Structure>> result;
+		/** When ({@link System#nanoTime}) the search gives up, for {@link #locate}; never for everything else. */
+		private long deadline = Long.MAX_VALUE;
+		private boolean outOfTime;
+		/** The realm whose structures are searched: the Overworld (its band, in a stacked world) unless {@link #locate} says. */
+		private ResourceKey<Level> realm = Level.OVERWORLD;
+		/** The structures wanted that are placed on rings, which this search leaves out. */
+		private final Set<Holder<Structure>> onRings = new LinkedHashSet<>();
 
 		private Search(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings, Predicate<ChunkPos> skip, boolean requireUnreferenced) {
 			this.level = level;
@@ -120,6 +157,10 @@ public final class Scout {
 				return;
 			}
 			for (Spot spot : this.spots) {
+				if (this.deadline != Long.MAX_VALUE && System.nanoTime() > this.deadline) {
+					this.outOfTime = true;
+					return;
+				}
 				if (test(spot)) {
 					return;
 				}
@@ -132,7 +173,7 @@ public final class Scout {
 			if (!structures.shouldGenerateStructures()) {
 				return false;
 			}
-			this.ground = Stacked.overworldGround(this.level);
+			this.ground = Stacked.ground(this.level, this.realm);
 			ChunkGeneratorStructureState state = this.ground.structures();
 			// the structures that share a placement are looked at together, as vanilla does
 			Map<StructurePlacement, Set<Holder<Structure>>> byPlacement = new LinkedHashMap<>();
@@ -141,6 +182,8 @@ public final class Scout {
 					// (the concentric rings of strongholds aren't searched: no start needs one)
 					if (placement instanceof RandomSpreadStructurePlacement) {
 						byPlacement.computeIfAbsent(placement, p -> new LinkedHashSet<>()).add(structure);
+					} else if (placement instanceof ConcentricRingsStructurePlacement) {
+						this.onRings.add(structure);
 					}
 				}
 			}
@@ -150,6 +193,11 @@ public final class Scout {
 			ChunkPos origin = ChunkPos.containing(this.from);
 			List<Spot> found = new ArrayList<>();
 			for (Map.Entry<StructurePlacement, Set<Holder<Structure>>> e : byPlacement.entrySet()) {
+				// (a wide tag can span many sets, each a square of spots: building them counts against a /locate's time too)
+				if (this.deadline != Long.MAX_VALUE && System.nanoTime() > this.deadline) {
+					this.outOfTime = true;
+					break;
+				}
 				RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement)e.getKey();
 				int spacing = spread.spacing();
 				List<Holder<Structure>> kinds = List.copyOf(e.getValue());
@@ -186,13 +234,16 @@ public final class Scout {
 			Set<Holder<Biome>> column = null;
 			for (Holder<Structure> structure : spot.structures()) {
 				if (biome == null) {
-					int y = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ground.heights(), random) + ground.shift();
+					// (kept inside the realm: under a solid roof the top is one past it, which in a stacked world is the band above)
+					int y = Math.min(generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, ground.heights(), random), ground.heights().getMaxY())
+						+ ground.shift();
 					biome = this.level.getUncachedNoiseBiome(net.minecraft.core.QuartPos.fromBlock(x), net.minecraft.core.QuartPos.fromBlock(y),
 						net.minecraft.core.QuartPos.fromBlock(z));
 				}
 				// (an underground structure starts at its own depth, not under the surface: ancient cities are in the deep dark)
 				if (!structure.value().biomes().contains(biome)) {
-					if (!underground(structure.value())) {
+					// (under a roof the top says nothing about the ground a structure stands on: its column is looked at too)
+					if (!underground(structure.value()) && this.realm != Level.NETHER) {
 						continue;
 					}
 					if (column == null) {
@@ -215,7 +266,7 @@ public final class Scout {
 						this.climate = random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build());
 					}
 					Holder<Structure> winner = PoolPick.winner(this.level.registryAccess(), this.level.getServer().getStructureTemplateManager(), ground,
-						this.climate, spot.chunk(), spot.placement());
+						this.climate, spot.chunk(), spot.placement(), this.realm);
 					for (Holder<Structure> wantedHere : spot.structures()) {
 						if (winner != null && winner.value() == wantedHere.value()) {
 							this.result = Pair.of(spot.placement().getLocatePos(spot.chunk()), wantedHere);

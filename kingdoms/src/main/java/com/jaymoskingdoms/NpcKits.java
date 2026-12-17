@@ -522,7 +522,7 @@ final class NpcKits {
 		java.util.Set<BlockPos> seen = new java.util.HashSet<>();
 		for (BlockPos centre : k.lit) {
 			for (BlockPos p : BlockPos.betweenClosed(centre.offset(-r, -3, -r), centre.offset(r, 6, r))) {
-				if (!level.isLoaded(p) || !level.getBlockState(p).is(BlockTags.FIRE) || !seen.add(p.immutable())) {
+				if (!Loaded.made(level, p) || !level.getBlockState(p).is(BlockTags.FIRE) || !seen.add(p.immutable())) {
 					continue;
 				}
 				double d = p.distToCenterSqr(npc.position());

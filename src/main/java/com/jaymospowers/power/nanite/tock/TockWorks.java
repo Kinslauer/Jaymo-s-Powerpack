@@ -1,5 +1,6 @@
 package com.jaymospowers.power.nanite.tock;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.nanite.NanoSounds;
 import com.jaymospowers.power.nanite.block.NanoBlocks;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
@@ -417,9 +418,12 @@ public final class TockWorks {
 			if (now < h.until) {
 				continue;
 			}
-			it.remove();
 			final ServerLevel level = server.getLevel(h.dimension);
-			if (level != null && level.isLoaded(h.pos) && level.getBlockState(h.pos).is(NanoBlocks.NANITE)) {
+			if (level != null && level.isLoaded(h.pos) && !Loaded.made(level, h.pos)) {
+				continue; // (its chunk is still being loaded: it comes down next tick)
+			}
+			it.remove();
+			if (level != null && Loaded.made(level, h.pos) && level.getBlockState(h.pos).is(NanoBlocks.NANITE)) {
 				level.removeBlock(h.pos, false);
 				level.sendParticles(DUST, h.pos.getX() + 0.5, h.pos.getY() + 0.5, h.pos.getZ() + 0.5, 5, 0.3, 0.3, 0.3, 0.01);
 			}

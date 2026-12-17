@@ -367,7 +367,7 @@ public final class ScryingOrb {
                         continue;
                     }
                     BlockPos pos = new BlockPos(cx + dx, cy + oy, cz + dz);
-                    BlockState state = level.isLoaded(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
+                    BlockState state = Loaded.made(level, pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
                     int id = Block.getId(state);
                     Integer slot = slots.get(id);
                     if (slot == null) {

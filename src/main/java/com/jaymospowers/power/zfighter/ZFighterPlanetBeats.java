@@ -2,6 +2,7 @@ package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Karma;
 import java.util.ArrayList;
@@ -147,6 +148,11 @@ public final class ZFighterPlanetBeats {
 	/** When a fighter's crowd last cheered, and a post's freed hands last threw. */
 	private static final Map<UUID, Long> CHEERED = new HashMap<>();
 	private static final Map<UUID, Long> THROWN = new HashMap<>();
+	/**
+	 * Players whose landing found the camp's land not made yet (the landing holds only the chunks round it): the planet,
+	 * and the game time to stop trying by. The camp is tried again each second till then.
+	 */
+	private static final Map<UUID, long[]> CAMP_DUE = new HashMap<>();
 
 	private ZFighterPlanetBeats() {
 	}
@@ -278,17 +284,34 @@ public final class ZFighterPlanetBeats {
 			}
 			return;
 		}
-		if (ZFighterSpaceMissions.mode(data.of(planet)) != 0 || !ZFighterNpcs.villagers()) {
-			return;
+		if (!campAndMeet(player, planet)) {
+			CAMP_DUE.put(player.getUUID(), new long[] {planet, level.getServer().overworld().getGameTime() + CAMP_DUE_TICKS});
+		}
+	}
+
+	/** How long after a landing the camp is still tried, while its land is being made. */
+	private static final long CAMP_DUE_TICKS = 1200L;
+
+	/**
+	 * The camp on {@code planet} (built now if it isn't yet) and its asker meeting {@code player}. False only when the camp
+	 * couldn't be built because its land isn't made yet; true when it met, or when there's nothing to do (a mission under
+	 * way, natives turned off, the planet settled).
+	 */
+	private static boolean campAndMeet(ServerPlayer player, int planet) {
+		ServerLevel level = player.level();
+		ZFighterSpaceMissions.Data data = ZFighterSpaceMissions.of(player);
+		if (data.settled(planet) || ZFighterSpaceMissions.mode(data.of(planet)) != 0 || !ZFighterNpcs.villagers()) {
+			return true;
 		}
 		CompoundTag camp = camp(level.getServer(), planet);
 		if (camp == null || !camp.getBooleanOr("built", false)) {
 			camp = build(level, planet, player);
 			if (camp == null) {
-				return;
+				return false;
 			}
 		}
 		meet(player, planet, camp);
+		return true;
 	}
 
 	/** The native who asks (or, on the Rogue's path, the coward) steps up and puts it to {@code player}. */
@@ -359,7 +382,8 @@ public final class ZFighterPlanetBeats {
 		for (int tries = 0; tries < 10 && centre == null; tries++) {
 			double angle = random.nextDouble() * Math.PI * 2.0, distance = CAMP_MIN + random.nextDouble() * (CAMP_MAX - CAMP_MIN);
 			int x = Mth.floor(player.getX() + Math.cos(angle) * distance), z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
-			if (!level.hasChunk(x >> 4, z >> 4)) {
+			// the whole camp's land must be made: the posts stand POST_OUT out and their work and hands reach 3 past that
+			if (!Loaded.made(level, x - 27, z - 27, x + 27, z + 27)) {
 				continue;
 			}
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
@@ -501,6 +525,13 @@ public final class ZFighterPlanetBeats {
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			int planet = ZFighterSpaceMissions.planetOf(player.level());
+			long[] due = CAMP_DUE.get(player.getUUID());
+			if (due != null && now % 20 == 0) {
+				// the camp's land wasn't made at the landing: tried again till it is, while the player stays on that planet
+				if (planet != due[0] || now > due[1] || !player.isAlive() || campAndMeet(player, planet)) {
+					CAMP_DUE.remove(player.getUUID());
+				}
+			}
 			if (planet < 0 || !player.isAlive() || !camped(player, planet)) {
 				continue;
 			}
@@ -1113,7 +1144,7 @@ public final class ZFighterPlanetBeats {
 			double a = Math.PI * 2.0 * i / 24.0;
 			for (double d = 12.0; d <= 40.0; d += 4.0) {
 				int x = Mth.floor(from.x + Math.cos(a) * d), z = Mth.floor(from.z + Math.sin(a) * d);
-				if (!level.hasChunk(x >> 4, z >> 4)) {
+				if (!Loaded.made(level, x, z)) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(x, 0, z)).below();
@@ -1159,7 +1190,7 @@ public final class ZFighterPlanetBeats {
 				continue;
 			}
 			BlockPos p = BlockPos.of(c.getLongOr("p", 0L));
-			if (now - c.getLongOr("at", now) < MELT_AFTER || !glacia.hasChunk(p.getX() >> 4, p.getZ() >> 4)) {
+			if (now - c.getLongOr("at", now) < MELT_AFTER || !Loaded.made(glacia, p.getX(), p.getZ())) {
 				kept.add(c);
 			} else if (glacia.getBlockState(p).is(Blocks.ICE)) {
 				glacia.setBlock(p, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);

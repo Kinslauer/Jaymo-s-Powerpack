@@ -44,7 +44,7 @@ final class KitchenMills {
 
 	/** Kitchen's mill machine at {@code pos} (loaded), or null. */
 	static @Nullable BlockEntity at(ServerLevel level, BlockPos pos) {
-		if (WORKER_UUID == null || !level.isLoaded(pos)) {
+		if (WORKER_UUID == null || !Loaded.made(level, pos)) {
 			return null;
 		}
 		BlockEntity be = level.getBlockEntity(pos);

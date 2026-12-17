@@ -710,7 +710,7 @@ public final class PrivateWords {
 			return null;
 		}
 		GlobalPos home = McaCompat.home(v).orElse(null);
-		if (home == null || home.dimension() != level.dimension() || !level.isLoaded(home.pos())
+		if (home == null || home.dimension() != level.dimension() || !Loaded.made(level, home.pos())
 			|| home.pos().distSqr(mob.blockPosition()) > HOME_RANGE * HOME_RANGE) {
 			return null;
 		}
@@ -748,9 +748,9 @@ public final class PrivateWords {
 		for (int i = 0; i < 12; i++) {
 			double a = random.nextDouble() * Math.PI * 2.0;
 			int r = least + random.nextInt(most - least + 1);
-			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+			BlockPos top = Loaded.top(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				BlockPos.containing(from.getX() + Math.cos(a) * r, from.getY(), from.getZ() + Math.sin(a) * r));
-			if (level.isLoaded(top) && level.getFluidState(top).isEmpty() && level.getFluidState(top.below()).isEmpty() && Math.abs(top.getY() - from.getY()) <= 6
+			if (Loaded.made(level, top) && level.getFluidState(top).isEmpty() && level.getFluidState(top.below()).isEmpty() && Math.abs(top.getY() - from.getY()) <= 6
 				&& !level.getBlockState(top.below()).getCollisionShape(level, top.below()).isEmpty()) {
 				return top;
 			}

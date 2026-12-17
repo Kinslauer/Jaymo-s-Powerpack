@@ -186,6 +186,11 @@ public final class Takers {
 			if (people.size() < PEOPLE_LEAST) {
 				continue;
 			}
+			// the roll waits while the ground under any possible taker's home is still being made, so a vampire chosen now
+			// gets its cellar dug (the roll is saved once and never made again)
+			if (people.stream().anyMatch(v -> TakersCellar.coming(level, McaCompat.home(v).map(g -> g.pos()).orElse(v.blockPosition())))) {
+				continue;
+			}
 			all.put(key, new Log(true, log == null ? -1L : log.lastDay(), log == null ? List.of() : log.missing()));
 			save(level, all);
 			RandomSource random = level.getRandom();

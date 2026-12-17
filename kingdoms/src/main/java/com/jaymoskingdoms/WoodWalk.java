@@ -163,7 +163,7 @@ public final class WoodWalk {
 	}
 
 	private static boolean part(ServerLevel level, LivingEntity walker, BlockPos pos) {
-		if (!level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)) {
+		if (!Loaded.made(level, pos) || !level.getWorldBorder().isWithinBounds(pos)) {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);
@@ -218,7 +218,7 @@ public final class WoodWalk {
 		Direction facing = keeper.getDirection();
 		for (int i = 0; i < 4; i++, facing = facing.getClockWise()) {
 			BlockPos next = start.relative(facing);
-			if (level.isLoaded(next) && (terrain(level.getBlockState(next)) || terrain(level.getBlockState(next.above())))) {
+			if (Loaded.made(level, next) && (terrain(level.getBlockState(next)) || terrain(level.getBlockState(next.above())))) {
 				keeper.setAttached(ROUND, new Round(start, facing, false));
 				return crossing(level, keeper, home);
 			}
@@ -238,7 +238,7 @@ public final class WoodWalk {
 			return false;
 		}
 		BlockPos next = at.relative(trip.returning ? trip.facing.getOpposite() : trip.facing);
-		if (!home.closerThan(next, 9) || !level.isLoaded(next) || !level.getBlockState(next.below()).isFaceSturdy(level, next.below(), Direction.UP)
+		if (!home.closerThan(next, 9) || !Loaded.made(level, next) || !level.getBlockState(next.below()).isFaceSturdy(level, next.below(), Direction.UP)
 			|| !column(level, keeper, next)) {
 			if (!trip.returning && inside) {
 				keeper.setAttached(ROUND, new Round(trip.start, trip.facing, true));

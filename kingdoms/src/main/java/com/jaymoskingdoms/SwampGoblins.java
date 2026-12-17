@@ -124,7 +124,7 @@ public final class SwampGoblins {
 
 	/** The village whose fire is at {@code fire} stands on the swamp's decks. */
 	static boolean is(ServerLevel level, BlockPos fire) {
-		return level.isLoaded(fire) && level.getBlockState(fire.below()).is(SwampBlocks.MOSSY_PLANKS);
+		return Loaded.made(level, fire) && level.getBlockState(fire.below()).is(SwampBlocks.MOSSY_PLANKS);
 	}
 
 	/**

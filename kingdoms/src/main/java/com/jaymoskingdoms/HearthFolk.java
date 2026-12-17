@@ -167,7 +167,7 @@ public final class HearthFolk {
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(from.offset(-range, -6, -range), from.offset(range, 6, range))) {
 			double d = p.distSqr(from);
-			if (d < bestD && level.hasChunkAt(p) && lit(level.getBlockState(p))) {
+			if (d < bestD && Loaded.made(level, p) && lit(level.getBlockState(p))) {
 				bestD = d;
 				best = p.immutable();
 			}

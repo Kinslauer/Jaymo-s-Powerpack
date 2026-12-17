@@ -1,6 +1,7 @@
 package com.jaymospowers.power.web;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.wounds.Downed;
@@ -261,7 +262,7 @@ public final class WebGrind {
 			return;
 		}
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), feet.x, feet.y + 0.1, feet.z, 6, 0.3, 0.05, 0.3, 0.1);
-		if (!level.hasChunkAt(under) || !player.onGround() || !player.mayBuild() || !level.getGameRules().get(GameRules.MOB_GRIEFING)
+		if (!Loaded.made(level, under) || !player.onGround() || !player.mayBuild() || !level.getGameRules().get(GameRules.MOB_GRIEFING)
 			|| !level.getWorldBorder().isWithinBounds(under) || !level.mayInteract(player, under)) {
 			return;
 		}

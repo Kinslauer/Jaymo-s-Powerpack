@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.seas;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Stacked;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,7 +52,7 @@ public final class SeaTop {
 
 	/** The top of the water in this column, within reach of the box, voted for (none if the chunk isn't loaded). */
 	private static void vote(ServerLevel level, int x, int z, BoundingBox box, Map<Integer, Integer> votes) {
-		if (!level.hasChunk(x >> 4, z >> 4)) {
+		if (!Loaded.made(level, x, z)) {
 			return;
 		}
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, box.maxY() + REACH, z);

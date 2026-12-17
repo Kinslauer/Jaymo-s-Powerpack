@@ -286,7 +286,7 @@ final class ChildSnatching {
 			double r = (RING_NEAR + (RING_FAR - RING_NEAR) * share) * SKY_REACH * (0.7 + 0.3 * level.getRandom().nextDouble());
 			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
 			int x = m.from.getX() + (int)Math.floor(Math.cos(angle) * r), z = m.from.getZ() + (int)Math.floor(Math.sin(angle) * r);
-			if (level.hasChunkAt(new BlockPos(x, m.from.getY(), z))) {
+			if (Loaded.made(level, x, z)) {
 				BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, m.from.getY(), z));
 				Vec3 spot = Vec3.atBottomCenterOf(ground);
 				boolean up = flier ? PowersCompat.flyOver((Mob)s, spot.add(0.0, SKY_HEIGHT, 0.0), SKY_HOLD)
@@ -306,7 +306,7 @@ final class ChildSnatching {
 		double r = RING_NEAR + (RING_FAR - RING_NEAR) * share * (0.7 + 0.3 * level.getRandom().nextDouble());
 		double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
 		int x = m.from.getX() + (int)Math.floor(Math.cos(angle) * r), z = m.from.getZ() + (int)Math.floor(Math.sin(angle) * r);
-		if (!level.hasChunkAt(new BlockPos(x, m.from.getY(), z))) {
+		if (!Loaded.made(level, x, z)) {
 			return;
 		}
 		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, m.from.getY(), z));

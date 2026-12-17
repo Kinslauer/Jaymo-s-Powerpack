@@ -438,7 +438,7 @@ public final class NpcStamina {
 			return false;
 		}
 		net.minecraft.core.BlockPos to = mob.getNavigation().getTargetPos();
-		return to != null && level.isLoaded(to) && !level.canSeeSky(to.above());
+		return to != null && Loaded.made(level, to) && !level.canSeeSky(to.above());
 	}
 
 	/** Puts the brisk walk on or takes it off. */

@@ -656,7 +656,7 @@ final class Homemaking {
 
 	/** Somewhere a body can stand: room for feet and head, a floor under it. */
 	private static boolean cell(ServerLevel level, BlockPos p) {
-		return level.isLoaded(p) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+		return Loaded.made(level, p) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
 			&& level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
 			&& Overgrowth.floor(level, p.below(), level.getBlockState(p.below())) && level.getFluidState(p).isEmpty()
 			&& !(level.getBlockState(p).getBlock() instanceof DoorBlock);

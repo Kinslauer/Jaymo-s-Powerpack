@@ -5,6 +5,7 @@ import com.jaymoskingdoms.Folk;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Legendary;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.PowersCompat;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.mixin.MobAccessor;
@@ -284,7 +285,7 @@ public final class WitherFight {
 			Vec3 c = centres.get(i % centres.size());
 			int x = Mth.floor(c.x + (random.nextDouble() * 2.0 - 1.0) * SCAN_RADIUS * (i % centres.size() == 0 ? 1.0 : 0.5));
 			int z = Mth.floor(c.z + (random.nextDouble() * 2.0 - 1.0) * SCAN_RADIUS * (i % centres.size() == 0 ? 1.0 : 0.5));
-			if (!level.hasChunkAt(new BlockPos(x, 64, z))) {
+			if (!Loaded.made(level, x, z)) {
 				continue;
 			}
 			int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
@@ -309,7 +310,7 @@ public final class WitherFight {
 		for (int i = 0; i < 40; i++) {
 			BlockPos pos = centre.offset(Mth.floor((random.nextDouble() * 2.0 - 1.0) * radius), random.nextInt(9) - 3,
 				Mth.floor((random.nextDouble() * 2.0 - 1.0) * radius));
-			if (level.hasChunkAt(pos) && built(level.getBlockState(pos))) {
+			if (Loaded.made(level, pos) && built(level.getBlockState(pos))) {
 				return pos;
 			}
 		}

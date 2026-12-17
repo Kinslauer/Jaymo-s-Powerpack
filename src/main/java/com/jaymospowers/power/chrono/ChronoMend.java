@@ -1,5 +1,6 @@
 package com.jaymospowers.power.chrono;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Mastery;
 import com.jaymospowers.core.PickKit;
 import com.jaymospowers.core.Powers;
@@ -201,7 +202,7 @@ public final class ChronoMend {
 		List<Map.Entry<Long, Saved>> blocks = new ArrayList<>();
 		for (Map.Entry<Long, Saved> e : back.entrySet()) {
 			BlockPos pos = BlockPos.of(e.getKey());
-			if (level.hasChunkAt(pos) && (recent || !mark.hand.contains(e.getKey())) && level.getBlockState(pos) != e.getValue().state()) {
+			if (Loaded.made(level, pos) && (recent || !mark.hand.contains(e.getKey())) && level.getBlockState(pos) != e.getValue().state()) {
 				blocks.add(e);
 			}
 		}
@@ -344,7 +345,7 @@ public final class ChronoMend {
 			for (; run.next < upTo; run.next++) {
 				Map.Entry<Long, Saved> e = run.blocks.get(run.next);
 				BlockPos pos = BlockPos.of(e.getKey());
-				if (level.hasChunkAt(pos)) {
+				if (Loaded.made(level, pos)) {
 					put(level, pos, e.getValue());
 				}
 			}

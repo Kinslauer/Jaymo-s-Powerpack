@@ -205,12 +205,8 @@ public final class StagedScenes {
 		int side = random.nextBoolean() ? 1 : -1;
 		BlockPos spot = new BlockPos((int)Math.floor(at.getX() + 0.5 - dz / len * ROADSIDE_OFF * side), at.getY(),
 			(int)Math.floor(at.getZ() + 0.5 + dx / len * ROADSIDE_OFF * side));
-		for (int x = -5; x <= 5; x += 10) {
-			for (int z = -5; z <= 5; z += 10) {
-				if (!level.hasChunkAt(spot.offset(x, 0, z))) {
-					return;
-				}
-			}
+		if (!Loaded.made(level, spot.getX() - 5, spot.getZ() - 5, spot.getX() + 5, spot.getZ() + 5)) {
+			return;
 		}
 		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot).below();
 		if (!flat(level, ground, random, true)) {

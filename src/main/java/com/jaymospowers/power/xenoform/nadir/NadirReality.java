@@ -1,5 +1,6 @@
 package com.jaymospowers.power.xenoform.nadir;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.ArrayList;
@@ -207,7 +208,7 @@ public final class NadirReality {
 					continue;
 				}
 				int x = cx + dx, z = cz + dz;
-				if (!level.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
+				if (!Loaded.made(level, x, z)) {
 					continue;
 				}
 				int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;

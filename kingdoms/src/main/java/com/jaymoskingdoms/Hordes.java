@@ -548,7 +548,7 @@ final class Hordes {
 
 	/** {@code column} (camp frame {@code (x, z)}) is the camp's to build on: loaded, its own land or nobody's, and on dry land. */
 	static boolean ours(ServerLevel level, Faction camp, BlockPos column) {
-		if (!level.isLoaded(column)) {
+		if (!Loaded.made(level, column)) {
 			return false;
 		}
 		Faction owner = Factions.at(level.getServer(), level, column);
@@ -572,6 +572,34 @@ final class Hordes {
 		if (!com.jaymoskingdoms.Loaded.made(level, middle)) {
 			return false;
 		}
+		// (and every chunk between them, before the logs are spent: a column skipped for want of its chunk is never come
+		// back to, since the arc counts as built)
+		for (int x = -r - 1; x <= r + 1; x++) {
+			for (int z = -r - 1; z <= r + 1; z++) {
+				double d = Math.sqrt(x * x + z * z);
+				if (d < r - 1.5 || d >= r + 0.5 || arcOf(x, z) != arc) {
+					continue;
+				}
+				if (!Loaded.made(level, frame.at(x, 0, z))) {
+					return false;
+				}
+			}
+		}
+		int gateHalf = orc ? OrcBuildings.GATE_HALF : GoblinBuildings.GATE_HALF;
+		for (int[] l : ladders(r, gateHalf)) {
+			// (the ladder's column and the blocks round it, which its canSurvive reads)
+			if (arcOf(l[0], l[1]) == arc && !Loaded.made(level, frame.at(l[0] - 1, 0, l[1] - 1), frame.at(l[0] + 1, 0, l[1] + 1))) {
+				return false;
+			}
+		}
+		if (arc == 0) {
+			// (the front gate's two 3 x 3 towers)
+			for (int tx : new int[] {-gateHalf - 2, gateHalf + 2}) {
+				if (!Loaded.made(level, frame.at(tx - 1, 0, -r), frame.at(tx + 1, 0, -r + 2))) {
+					return false;
+				}
+			}
+		}
 		if (!unseen && Raids.playerNear(level, middle, BUILD_HIDE_RANGE)) {
 			return false;
 		}
@@ -588,7 +616,6 @@ final class Hordes {
 			HordeEconomy.spend(level.getServer(), camp.id(), ARC_HOARD);
 		}
 		int wallHigh = orc ? OrcBuildings.WALL_HIGH : GoblinBuildings.WALL_HIGH, walk = orc ? OrcBuildings.WALK_HIGH : GoblinBuildings.WALK_HIGH;
-		int gateHalf = orc ? OrcBuildings.GATE_HALF : GoblinBuildings.GATE_HALF;
 		int floor = data.center().getY();
 		for (int x = -r - 1; x <= r + 1; x++) {
 			for (int z = -r - 1; z <= r + 1; z++) {

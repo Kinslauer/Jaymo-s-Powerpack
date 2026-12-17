@@ -84,6 +84,6 @@ public final class RainOfFire {
 		if (!(caster.level() instanceof ServerLevel level) || ArtShapes.settled(level, Vec3.atCenterOf(pos))) {
 			return false;
 		}
-		return caster instanceof Player player ? ArtShapes.mayTouch(level, player, pos) : level.isLoaded(pos);
+		return caster instanceof Player player ? ArtShapes.mayTouch(level, player, pos) : Loaded.made(level, pos);
 	}
 }

@@ -107,14 +107,14 @@ final class TaleAfter {
 	 * built, nothing standing beside it above the ground, no block entity but a grave's board.
 	 */
 	private static boolean open(ServerLevel level, BlockPos at) {
+		if (!Loaded.made(level, at.offset(-AROUND - 1, 0, -AROUND - 1), at.offset(AROUND + 1, 0, AROUND + 1))) {
+			// (the ground round it, and one block past that for the boards' neighbours, isn't all made: not read here,
+			// so nothing is loaded or generated for it)
+			return false;
+		}
 		BlockState under = level.getBlockState(at.below());
 		if (!room(level, at) || !room(level, at.above()) || !level.canSeeSky(at)
 			|| !(under.is(BlockTags.DIRT) || under.is(BlockTags.SAND) || under.is(Blocks.GRAVEL) || under.is(Blocks.SNOW_BLOCK))) {
-			return false;
-		}
-		if (!level.isLoaded(at.offset(-AROUND, 0, -AROUND)) || !level.isLoaded(at.offset(AROUND, 0, AROUND))
-			|| !level.isLoaded(at.offset(-AROUND, 0, AROUND)) || !level.isLoaded(at.offset(AROUND, 0, -AROUND))) {
-			// (the ground round it isn't all loaded: not read here, so nothing is loaded for it)
 			return false;
 		}
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-AROUND, -1, -AROUND), at.offset(AROUND, 2, AROUND))) {

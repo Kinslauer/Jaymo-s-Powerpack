@@ -437,7 +437,9 @@ public final class GlowWoodHavens {
 		RandomSource random = level.getRandom();
 		List<Giant> left = new ArrayList<>();
 		for (Giant g : glow.giants()) {
-			if (!level.hasChunkAt(g.pos())) {
+			// decay() reads the giant's caps and gills up to 7 blocks out from its base and removing them updates the blocks
+			// one past that, so every chunk under that is made first
+			if (!Loaded.made(level, g.pos().offset(-8, 0, -8), g.pos().offset(8, 0, 8))) {
 				left.add(g);
 				continue;
 			}
@@ -519,7 +521,7 @@ public final class GlowWoodHavens {
 	/** The orchards' straw skeps (vanilla bee boxes) are given their bees, a couple each, which go home to them. */
 	private static void skeps(ServerLevel level, Faction f) {
 		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
-			if (!b.entry().equals(HavenBuildings.FIELDS) || b.ruined() != 0L || !level.hasChunkAt(b.min())) {
+			if (!b.entry().equals(HavenBuildings.FIELDS) || b.ruined() != 0L || !Loaded.made(level, b.min(), b.max())) {
 				continue;
 			}
 			for (BlockPos p : BlockPos.betweenClosed(b.min(), new BlockPos(b.max().getX(), b.min().getY() + 4, b.max().getZ()))) {

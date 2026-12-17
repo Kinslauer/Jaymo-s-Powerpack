@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.dino.Dino;
 import java.util.ArrayList;
@@ -324,7 +325,7 @@ public final class ZFighterFullMoon {
 		for (int dx = -FARM_SEARCH; dx <= FARM_SEARCH; dx += FARM_STEP) {
 			for (int dz = -FARM_SEARCH; dz <= FARM_SEARCH; dz += FARM_STEP) {
 				BlockPos column = centre.offset(dx, 0, dz);
-				if (!level.hasChunkAt(column)) {
+				if (!Loaded.made(level, column.getX(), column.getZ())) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, column).below();
@@ -533,7 +534,7 @@ public final class ZFighterFullMoon {
 			} catch (NumberFormatException e) {
 				continue;
 			}
-			if (!level.hasChunkAt(pos)) {
+			if (!Loaded.made(level, pos)) {
 				return false;
 			}
 			BlockState state = level.getBlockState(pos);
@@ -705,7 +706,7 @@ public final class ZFighterFullMoon {
 			double a = Math.PI * 2.0 * i / 16.0;
 			for (int r = ROCK_NEAR; r <= ROCK_FAR; r += 5) {
 				BlockPos column = player.blockPosition().offset((int)Math.round(Math.cos(a) * r), 0, (int)Math.round(Math.sin(a) * r));
-				if (!level.hasChunkAt(column)) {
+				if (!Loaded.made(level, column.getX(), column.getZ())) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);

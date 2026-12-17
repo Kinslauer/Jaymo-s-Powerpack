@@ -477,7 +477,7 @@ public final class Millers {
 	 * with the river frozen round it); null if it's a horse mill.
 	 */
 	private static @Nullable Boolean sailsWanted(ServerLevel level, Mills.Site site, long t) {
-		if (!site.powered() || !level.isLoaded(site.hub())) {
+		if (!site.powered() || !Loaded.made(level, site.hub())) {
 			return null;
 		}
 		boolean day = t >= SAILS_UP || t < SAILS_DOWN;
@@ -711,7 +711,7 @@ public final class Millers {
 
 	/** The windmill's (or waterwheel's) workings at {@code site}'s hub, or null (a horse mill, not loaded, or no Kitchen). */
 	private static @Nullable Object rotor(ServerLevel level, Mills.Site site) {
-		if (!site.powered() || FURLED == null || !level.isLoaded(site.hub())) {
+		if (!site.powered() || FURLED == null || !Loaded.made(level, site.hub())) {
 			return null;
 		}
 		BlockEntity be = level.getBlockEntity(site.hub());
@@ -728,7 +728,7 @@ public final class Millers {
 			// (people on the bar: MillHands)
 			return true;
 		}
-		BlockEntity stone = level.isLoaded(site.stone()) ? level.getBlockEntity(site.stone()) : null;
+		BlockEntity stone = Loaded.made(level, site.stone()) ? level.getBlockEntity(site.stone()) : null;
 		return WORKER_ID != null && stone != null && stone.getClass().getName().equals(MACHINE) && invoke(WORKER_ID, stone) instanceof Integer id && id >= 0;
 	}
 

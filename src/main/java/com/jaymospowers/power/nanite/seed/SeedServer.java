@@ -1,5 +1,6 @@
 package com.jaymospowers.power.nanite.seed;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.nanite.Txt;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -149,7 +150,7 @@ public final class SeedServer {
 			body.add(at);
 			for (Direction dir : Direction.values()) {
 				final BlockPos to = at.relative(dir);
-				if (seen.add(to.asLong()) && level.isLoaded(to) && SeedRules.seedableWater(level.getBlockState(to)) && seeds.get(to.asLong()) == null) {
+				if (seen.add(to.asLong()) && Loaded.made(level, to) && SeedRules.seedableWater(level.getBlockState(to)) && seeds.get(to.asLong()) == null) {
 					next.add(to);
 				}
 			}
@@ -241,7 +242,7 @@ public final class SeedServer {
 	 */
 	private static void lift(final ServerPlayer player, final BlockPos pos, final int amount) {
 		final ServerLevel level = player.level();
-		if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > SeedRules.REACH + 2.0 || !level.isLoaded(pos) || !level.mayInteract(player, pos)) {
+		if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > SeedRules.REACH + 2.0 || !Loaded.made(level, pos) || !level.mayInteract(player, pos)) {
 			return;
 		}
 		final SeedData seeds = SeedData.of(level);
@@ -266,7 +267,7 @@ public final class SeedServer {
 			for (Direction dir : Direction.values()) {
 				final BlockPos to = at.relative(dir);
 				final SeedData.Seed there = seen.add(to.asLong()) ? seeds.get(to.asLong()) : null;
-				if (there != null && there.owner().equals(player.getUUID()) && there.water() == water && there.open().isEmpty() && level.isLoaded(to)) {
+				if (there != null && there.owner().equals(player.getUUID()) && there.water() == water && there.open().isEmpty() && Loaded.made(level, to)) {
 					next.add(to);
 				}
 			}
@@ -550,7 +551,7 @@ public final class SeedServer {
 		final long now = level.getGameTime();
 		for (long pos : seeds.open.toLongArray()) {
 			final BlockPos at = BlockPos.of(pos);
-			if (!level.isLoaded(at)) {
+			if (!Loaded.made(level, at)) {
 				continue;
 			}
 			final Long openedAt = OPENED_AT.get(pos);
@@ -591,7 +592,7 @@ public final class SeedServer {
 			sweep = (sweep + 1) % all.length;
 			final long pos = all[sweep];
 			final BlockPos at = BlockPos.of(pos);
-			if (!level.isLoaded(at)) {
+			if (!Loaded.made(level, at)) {
 				continue;
 			}
 			final SeedData.Seed seed = seeds.get(pos);

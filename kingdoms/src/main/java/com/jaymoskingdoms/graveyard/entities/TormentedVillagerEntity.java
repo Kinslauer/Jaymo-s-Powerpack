@@ -2,6 +2,7 @@
 // Kingdoms (GPL-3.0). Licence: kingdoms/src/main/resources/licenses/the-graveyard/.
 package com.jaymoskingdoms.graveyard.entities;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.graveyard.entities.animation.AnimationClock;
 import com.jaymoskingdoms.graveyard.entities.animation.AnimationPreview;
 import com.jaymoskingdoms.graveyard.entities.animation.AnimationTable;
@@ -254,7 +255,7 @@ public class TormentedVillagerEntity extends PathfinderMob implements GeoEntity 
             return;
         }
 
-        if (!this.level().isLoaded(this.legacyLightPos)) {
+        if (!Loaded.made(this.level(), this.legacyLightPos)) {
             return;
         }
 

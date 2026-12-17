@@ -1,5 +1,6 @@
 package com.jaymospowers.power.nanite.server;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.power.nanite.Txt;
 import com.jaymospowers.power.nanite.form.NanoTools;
 import net.minecraft.world.InteractionResult;
@@ -252,7 +253,7 @@ public final class NanoServer {
 		if (state.form() != NanoForm.HUMAN && state.form() != NanoForm.BLOCK && state.form() != NanoForm.SQUEEZE) {
 			return; // boats and gliders win over block disguises
 		}
-		if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > DISGUISE_RANGE + 1.0 || !player.level().isLoaded(pos)) {
+		if (player.getEyePosition().distanceTo(Vec3.atCenterOf(pos)) > DISGUISE_RANGE + 1.0 || !Loaded.made(player.level(), pos)) {
 			return;
 		}
 		final BlockState copied = player.level().getBlockState(pos);
@@ -1037,7 +1038,7 @@ public final class NanoServer {
 			player.resetFallDistance();
 			final GrappleHold hold = state.grapple().orElse(null);
 			if (hold == null || !state.feature(NanoFeatures.GRAPPLE) || player.isPassenger() || player.getAbilities().flying
-				|| counters.grappleTicks > GrappleRules.TIMEOUT || !player.level().isLoaded(hold.block())
+				|| counters.grappleTicks > GrappleRules.TIMEOUT || !Loaded.made(player.level(), hold.block())
 				|| player.level().getBlockState(hold.block()).getCollisionShape(player.level(), hold.block()).isEmpty()) {
 				return state.withForm(NanoForm.HUMAN);
 			}

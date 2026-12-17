@@ -4,6 +4,7 @@ import com.jaymoskingdoms.Faction;
 import com.jaymoskingdoms.FactionType;
 import com.jaymoskingdoms.Factions;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.List;
@@ -77,7 +78,7 @@ public final class RealmDragons {
 		boolean changed = false;
 		for (Faction f : Factions.all(server, FactionType.KINGDOM)) {
 			BlockPos seat = f.seat();
-			if (!keeps(f.id()) || !level.isLoaded(seat) || !level.areEntitiesLoaded(ChunkPos.pack(seat))) {
+			if (!keeps(f.id()) || !Loaded.made(level, seat) || !level.areEntitiesLoaded(ChunkPos.pack(seat))) {
 				continue;
 			}
 			String key = Integer.toString(f.id());

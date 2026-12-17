@@ -461,7 +461,7 @@ public final class Locks {
 				for (int dy = 0; dy < high; dy++) {
 					BlockPos p = new BlockPos(x + dx, y + dy, z + dz);
 					BlockState s = ctx.getBlockState(p);
-					if (s.getBlock() instanceof DoorBlock door && door.type().canOpenByHand() && !door.isOpen(s) && level.isLoaded(p)
+					if (s.getBlock() instanceof DoorBlock door && door.type().canOpenByHand() && !door.isOpen(s) && Loaded.made(level, p)
 						&& barred(level, p, mob)) {
 						return PathType.DOOR_IRON_CLOSED;
 					}

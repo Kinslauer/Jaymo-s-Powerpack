@@ -208,8 +208,9 @@ public final class MireMonsters {
 			}
 		}
 		RandomSource random = level.getRandom();
-		if (pick == null || random.nextFloat() >= DROWNING_RISE_CHANCE || !(level.isDarkOutside() || level.isRainingAt(pick.pos()))
-			|| !level.isLoaded(pick.pos())) {
+		// (made first: isRainingAt reads the column's heightmap, which waits on a chunk still being made)
+		if (pick == null || random.nextFloat() >= DROWNING_RISE_CHANCE || !com.jaymoskingdoms.Loaded.made(level, pick.pos())
+			|| !(level.isDarkOutside() || level.isRainingAt(pick.pos()))) {
 			return;
 		}
 		if (level.getEntities(RIVER_WRETCH, new net.minecraft.world.phys.AABB(pick.pos()).inflate(DROWNING_REACH), e -> true).size() >= RISE_CAP) {
@@ -217,7 +218,8 @@ public final class MireMonsters {
 		}
 		for (int i = 0; i < 8; i++) {
 			BlockPos at = pick.pos().offset(random.nextInt(17) - 8, random.nextInt(5) - 2, random.nextInt(17) - 8);
-			if (level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.below()).is(FluidTags.WATER)
+			// (a spot can sit in the next chunk over: skip it unless that chunk is made, so the read never waits on it)
+			if (com.jaymoskingdoms.Loaded.made(level, at) && level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.below()).is(FluidTags.WATER)
 				&& level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), 12.0, false) == null) {
 				RiverWretch wretch = RIVER_WRETCH.create(level, EntitySpawnReason.EVENT);
 				if (wretch != null) {

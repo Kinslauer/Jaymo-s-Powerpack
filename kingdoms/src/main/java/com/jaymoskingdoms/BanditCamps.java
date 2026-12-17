@@ -130,7 +130,7 @@ final class BanditCamps {
 		for (int k = 0; k < COVER_LOOKS; k++) {
 			double angle = Math.PI * 2.0 * k / COVER_LOOKS;
 			BlockPos spot = at.offset((int) Math.round(Math.cos(angle) * COVER_RING), 0, (int) Math.round(Math.sin(angle) * COVER_RING));
-			if (!level.isLoaded(spot)) {
+			if (!Loaded.made(level, spot)) {
 				return false;
 			}
 			int leafy = level.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ());

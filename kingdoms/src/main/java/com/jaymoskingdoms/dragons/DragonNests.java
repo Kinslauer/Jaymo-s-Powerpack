@@ -50,7 +50,7 @@ final class DragonNests {
 					continue;
 				}
 				BlockPos floor = feet.offset(dx, -1, dz);
-				if (!level.isLoaded(floor) || !solidGround(level, floor) || !open(level, floor.above())) {
+				if (!com.jaymoskingdoms.Loaded.made(level, floor) || !solidGround(level, floor) || !open(level, floor.above())) {
 					continue;
 				}
 				clearPlant(level, floor.above());

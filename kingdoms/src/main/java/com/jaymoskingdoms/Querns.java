@@ -56,7 +56,7 @@ final class Querns {
 	static @Nullable BlockPos home(ServerLevel level, Villager v) {
 		Block quern = quern();
 		GlobalPos home = McaCompat.home(v).orElse(null);
-		if (quern == null || home == null || home.dimension() != level.dimension() || !level.isLoaded(home.pos())) {
+		if (quern == null || home == null || home.dimension() != level.dimension() || !Loaded.made(level, home.pos().offset(-HOME_REACH, 0, -HOME_REACH), home.pos().offset(HOME_REACH, 0, HOME_REACH))) {
 			return null;
 		}
 		BlockPos bed = home.pos();

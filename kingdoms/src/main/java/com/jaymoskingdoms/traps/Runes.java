@@ -2,6 +2,7 @@ package com.jaymoskingdoms.traps;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.Mana;
 import com.jaymoskingdoms.Reaper;
 import com.mojang.serialization.Codec;
@@ -184,7 +185,7 @@ public final class Runes {
 				Rune rune = runes.get(i);
 				BlockPos at = BlockPos.of(rune.pos());
 				Vec3 centre = Vec3.atBottomCenterOf(at);
-				if (!level.isLoaded(at) || level.getNearestPlayer(centre.x, centre.y, centre.z, AWAKE, false) == null) {
+				if (!Loaded.made(level, at) || level.getNearestPlayer(centre.x, centre.y, centre.z, AWAKE, false) == null) {
 					continue;
 				}
 				Rune after = rune;

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.dragons;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -140,7 +141,7 @@ public final class DragonLairs {
 			}
 			return;
 		}
-		if (now - guard.laidAt < LAY_TICKS || !level.isLoaded(clutch) || !(level.getBlockEntity(clutch) instanceof BarrelBlockEntity barrel)) {
+		if (now - guard.laidAt < LAY_TICKS || !Loaded.made(level, clutch) || !(level.getBlockEntity(clutch) instanceof BarrelBlockEntity barrel)) {
 			return;
 		}
 		guard.laidAt = now;

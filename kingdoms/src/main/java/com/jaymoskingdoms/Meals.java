@@ -1038,9 +1038,13 @@ public final class Meals {
 		}
 		BlockPos found = null;
 		GlobalPos home = McaCompat.home(v).orElse(null);
-		if (home != null && home.dimension() == level.dimension() && level.isLoaded(home.pos())) {
+		if (home != null && home.dimension() == level.dimension()) {
+			BlockPos lo = home.pos().offset(-STOVE_REACH, -2, -STOVE_REACH), hi = home.pos().offset(STOVE_REACH, 2, STOVE_REACH);
+			if (!Loaded.made(level, home.pos()) || !Loaded.made(level, lo, hi)) {
+				return null; // (the land round the home isn't made yet: look again next time, don't keep "no stove" for the day)
+			}
 			double best = Double.MAX_VALUE;
-			for (BlockPos p : BlockPos.betweenClosed(home.pos().offset(-STOVE_REACH, -2, -STOVE_REACH), home.pos().offset(STOVE_REACH, 2, STOVE_REACH))) {
+			for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
 				BlockState state = level.getBlockState(p);
 				boolean hot = state.is(Blocks.FURNACE) || state.is(Blocks.SMOKER) || state.is(HEAT) || state.is(Hearthstead.STOVES)
 					|| state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT);

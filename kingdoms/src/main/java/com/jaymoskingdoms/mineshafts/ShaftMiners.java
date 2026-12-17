@@ -264,7 +264,7 @@ public final class ShaftMiners {
 	/** A piece of a miner's work: a lantern where it is dark, a cart pushed along, or ore off the wall. */
 	private static void work(ServerLevel level, Villager v) {
 		Post post = v.getAttached(POST);
-		if (post == null || !level.isLoaded(v.blockPosition())) {
+		if (post == null || !com.jaymoskingdoms.Loaded.made(level, v.blockPosition())) {
 			return;
 		}
 		RandomSource random = v.getRandom();
@@ -419,7 +419,7 @@ public final class ShaftMiners {
 		BlockPos feet = v.blockPosition();
 		for (int tries = 0; tries < 12; tries++) {
 			BlockPos at = feet.offset(random.nextInt(REACH + 1) - REACH / 2, random.nextInt(4) - 1, random.nextInt(REACH + 1) - REACH / 2);
-			if (!level.isLoaded(at)) {
+			if (!com.jaymoskingdoms.Loaded.made(level, at)) {
 				continue;
 			}
 			BlockState s = level.getBlockState(at);
@@ -429,7 +429,7 @@ public final class ShaftMiners {
 			boolean seen = false, wet = false;
 			for (Direction d : Direction.values()) {
 				BlockPos n = at.relative(d);
-				if (!level.isLoaded(n)) {
+				if (!com.jaymoskingdoms.Loaded.made(level, n)) {
 					wet = true;
 					break;
 				}

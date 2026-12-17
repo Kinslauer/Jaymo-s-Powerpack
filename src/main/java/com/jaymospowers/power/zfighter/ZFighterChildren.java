@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.compat.KingdomsCompat;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import java.util.HashMap;
 import java.util.List;
@@ -217,7 +218,7 @@ public final class ZFighterChildren {
 				town = s.seat();
 			}
 		}
-		if (town == null || !level.hasChunkAt(town)) {
+		if (town == null || !Loaded.made(level, town)) {
 			// (the town's land isn't there to read yet: looked at again as the step goes on)
 			return;
 		}
@@ -225,18 +226,26 @@ public final class ZFighterChildren {
 		if (field == null) {
 			return;
 		}
+		BlockPos road = road(level, field, town);
+		if (road == null) {
+			// (the ground by the road isn't made yet: looked at again as the step goes on)
+			return;
+		}
 		ZFighterMemory.note(player, FIELD, Long.toString(field.asLong()));
-		ZFighterMemory.note(player, ROAD, Long.toString(road(level, field, town).asLong()));
+		ZFighterMemory.note(player, ROAD, Long.toString(road.asLong()));
 	}
 
-	/** Its spot by the road: the path nearest the field, or else partway from the field towards the town. */
-	private static BlockPos road(ServerLevel level, BlockPos field, BlockPos town) {
+	/**
+	 * Its spot by the road: the path nearest the field, or else partway from the field towards the town; null while that
+	 * spot's land isn't made (its height can't be read yet, and the spot is kept for good).
+	 */
+	private static @Nullable BlockPos road(ServerLevel level, BlockPos field, BlockPos town) {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (int dx = -40; dx <= 40; dx += 2) {
 			for (int dz = -40; dz <= 40; dz += 2) {
 				BlockPos column = field.offset(dx, 0, dz);
-				if (!level.hasChunkAt(column)) {
+				if (!Loaded.made(level, column)) {
 					continue;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -252,7 +261,8 @@ public final class ZFighterChildren {
 		}
 		Vec3 dir = Vec3.atCenterOf(town).subtract(Vec3.atCenterOf(field));
 		dir = dir.horizontalDistance() < 1.0 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(dir.x, 0.0, dir.z).normalize();
-		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(Vec3.atCenterOf(field).add(dir.scale(20.0))));
+		BlockPos partway = BlockPos.containing(Vec3.atCenterOf(field).add(dir.scale(20.0)));
+		return Loaded.made(level, partway) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, partway) : null;
 	}
 
 	/** Where its house stands: flat open ground 8 to 16 blocks from the field (the 4 by 4's corner), or null. */
@@ -260,7 +270,7 @@ public final class ZFighterChildren {
 		for (int r = 8; r <= 16; r += 2) {
 			for (int i = 0; i < 16; i++) {
 				double a = Math.PI * 2.0 * i / 16.0;
-				BlockPos corner = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				BlockPos corner = Loaded.top(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 					field.offset((int)Math.round(Math.cos(a) * r), 0, (int)Math.round(Math.sin(a) * r)));
 				if (flat(level, corner)) {
 					return corner;
@@ -275,7 +285,7 @@ public final class ZFighterChildren {
 		for (int x = 0; x < 4; x++) {
 			for (int z = 0; z < 4; z++) {
 				BlockPos column = corner.offset(x, 0, z);
-				if (!level.hasChunkAt(column)) {
+				if (!Loaded.made(level, column)) {
 					return false;
 				}
 				BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -304,7 +314,7 @@ public final class ZFighterChildren {
 		}
 		Entity unit = unit(player);
 		if (unit == null && ZFighterMemory.note(player, UNIT).isEmpty() && player.blockPosition().distSqr(field) < SET_OUT_NEAR * SET_OUT_NEAR
-			&& level.hasChunkAt(road) && level.hasChunkAt(field)) {
+			&& Loaded.made(level, road) && Loaded.made(level, field)) {
 			BlockPos corner = houseSpot(level, field);
 			if (corner != null && KingdomsCompat.call("BioFarmhand", "spawn", new Class<?>[] {ServerLevel.class, BlockPos.class, BlockPos.class, BlockPos.class},
 				null, level, field, road, corner) instanceof LivingEntity made) {

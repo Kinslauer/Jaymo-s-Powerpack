@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BlockCluster;
 import com.jaymospowers.core.Crushing;
 import com.jaymospowers.core.Debris;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.Shakes;
 import com.jaymospowers.core.UltimateFilm;
@@ -501,7 +502,7 @@ public final class WebBruteArts {
 			return null;
 		}
 		Vec3 to = body.position().add(stone.velocity());
-		if (!level.hasChunkAt(BlockPos.containing(to))
+		if (!Loaded.made(level, net.minecraft.util.Mth.floor(to.x), net.minecraft.util.Mth.floor(to.z))
 			|| !level.noCollision(body, AABB.ofSize(to.add(0, 0.35, 0), 0.38, 0.6, 0.38))) {
 			if (stone.art() == Art.POUND && stone.velocity().y < 0) {
 				for (LivingEntity foe : foes(player, body.position(), 1.5, 2.0)) {
@@ -527,7 +528,7 @@ public final class WebBruteArts {
 	}
 
 	private static boolean clear(ServerLevel level, Entity actor, Vec3 from, Vec3 to) {
-		return level.hasChunkAt(BlockPos.containing(to))
+		return Loaded.made(level, net.minecraft.util.Mth.floor(to.x), net.minecraft.util.Mth.floor(to.z))
 			&& level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, actor)).getType()
 				== HitResult.Type.MISS;
 	}
@@ -553,7 +554,7 @@ public final class WebBruteArts {
 
 	static @Nullable BlockPos ground(ServerLevel level, Vec3 at) {
 		BlockPos pos = BlockPos.containing(at);
-		return level.hasChunkAt(pos) ? GravityShockwave.ground(level, at.x, at.y, at.z) : null;
+		return Loaded.made(level, pos.getX(), pos.getZ()) ? GravityShockwave.ground(level, at.x, at.y, at.z) : null;
 	}
 
 	static Vec3 heading(ServerPlayer player) {

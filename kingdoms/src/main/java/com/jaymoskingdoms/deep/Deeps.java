@@ -2,6 +2,7 @@ package com.jaymoskingdoms.deep;
 
 import com.jaymoskingdoms.ChasmTideborn;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.WorldTiers;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -142,7 +143,7 @@ public final class Deeps {
 		for (int dx = -COME_MAX; dx <= COME_MAX; dx += 16) {
 			for (int dz = -COME_MAX; dz <= COME_MAX; dz += 16) {
 				BlockPos at = player.blockPosition().offset(dx, 0, dz);
-				if (level.isLoaded(at) && level.getBiome(at).is(BiomeTags.IS_OCEAN)) {
+				if (Loaded.made(level, at) && level.getBiome(at).is(BiomeTags.IS_OCEAN)) {
 					return true;
 				}
 			}
@@ -159,7 +160,7 @@ public final class Deeps {
 			// (at sea it comes up from the sea floor under the surface; in the chasm, about the player's own depth)
 			BlockPos at = sea ? BlockPos.containing(x, level.getSeaLevel() - 4 - random.nextInt(6), z)
 				: BlockPos.containing(x, player.getY() + random.nextInt(9) - 6, z);
-			if (!level.isLoaded(at) || !level.getFluidState(at).is(FluidTags.WATER)
+			if (!Loaded.made(level, at) || !level.getFluidState(at).is(FluidTags.WATER)
 				|| !(sea ? level.getBiome(at).is(BiomeTags.IS_OCEAN) : level.getBiome(at).is(ChasmTideborn.CHASM))) {
 				continue;
 			}

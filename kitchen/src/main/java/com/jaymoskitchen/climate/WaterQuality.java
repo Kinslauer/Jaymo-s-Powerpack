@@ -1,6 +1,7 @@
 package com.jaymoskitchen.climate;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.butchery.BloodGrateBlock;
 import com.jaymoskitchen.butchery.Butchery;
 import com.jaymoskitchen.corpse.CorpseEntity;
@@ -254,7 +255,7 @@ public final class WaterQuality {
 			for (int x = -LAKE_REACH; x <= LAKE_REACH; x++) {
 				for (int z = -LAKE_REACH; z <= LAKE_REACH; z++) {
 					at.set(pos.getX() + x, pos.getY() + y, pos.getZ() + z);
-					if (level.isLoaded(at) && level.getFluidState(at).is(FluidTags.WATER) && ++count >= LAKE_BLOCKS) {
+					if (Loaded.made(level, at) && level.getFluidState(at).is(FluidTags.WATER) && ++count >= LAKE_BLOCKS) {
 						return count;
 					}
 				}
@@ -280,7 +281,7 @@ public final class WaterQuality {
 			for (int x = -FILTH_REACH; x <= FILTH_REACH; x++) {
 				for (int z = -FILTH_REACH; z <= FILTH_REACH; z++) {
 					at.set(pos.getX() + x, pos.getY() + y, pos.getZ() + z);
-					if (!level.isLoaded(at)) {
+					if (!Loaded.made(level, at)) {
 						continue;
 					}
 					BlockState state = level.getBlockState(at);

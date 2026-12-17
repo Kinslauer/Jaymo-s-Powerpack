@@ -1,5 +1,6 @@
 package com.jaymospowers.tinkering.coke;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.ground.StoneAge;
 import com.jaymospowers.tinkering.dangers.ForgeDangers;
 import java.util.ArrayList;
@@ -86,7 +87,7 @@ public class CokeOvenEntity extends BlockEntity {
 	static boolean formed(Level level, BlockPos mouth, Direction out) {
 		BlockPos middle = mouth.relative(out.getOpposite());
 		for (BlockPos at : BlockPos.betweenClosed(middle.offset(-1, -1, -1), middle.offset(1, 1, 1))) {
-			if (!level.isLoaded(at)) {
+			if (!Loaded.made(level, at)) {
 				return false;
 			}
 			if (at.equals(middle)) {

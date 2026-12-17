@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.wild;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.ScentTrails;
 import com.jaymoskingdoms.disasters.Calamities;
 import com.jaymoskingdoms.disasters.Calamity;
@@ -394,7 +395,7 @@ public final class WolfStalkers {
 		for (int i = 1; i < RIDGE_SAMPLES; i++) {
 			double t = i / (double) RIDGE_SAMPLES;
 			int x = Mth.floor(Mth.lerp(t, a.x, b.x)), z = Mth.floor(Mth.lerp(t, a.z, b.z));
-			if (level.hasChunk(x >> 4, z >> 4)
+			if (Loaded.made(level, x, z)
 				&& level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) > over) {
 				return true;
 			}

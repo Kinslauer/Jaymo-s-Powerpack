@@ -182,7 +182,7 @@ public final class ColumnWatch {
         final StringBuilder log = new StringBuilder("[DW watch] report\n");
         for (int x = b[0]; x <= b[2]; x++) {
             for (int z = b[1]; z <= b[3]; z++) {
-                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                if (!Loaded.made(level, x, z)) continue;
                 final int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                 final BlockState top = level.getBlockState(new BlockPos(x, y, z));
                 if (!rock(top) || !waterNear(level, x, z, y)) continue;
@@ -222,7 +222,7 @@ public final class ColumnWatch {
     }
 
     private static String top(ServerLevel level, int x, int z) {
-        if (!level.hasChunk(x >> 4, z >> 4)) return "chunk not loaded";
+        if (!Loaded.made(level, x, z)) return "chunk not loaded";
         final int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
         final StringBuilder sb = new StringBuilder("top y=").append(y);
         for (int k = 0; k < 5; k++) sb.append(k == 0 ? " " : ", ").append(block(level.getBlockState(new BlockPos(x, y - k, z))));
@@ -236,7 +236,7 @@ public final class ColumnWatch {
     private static boolean waterNear(ServerLevel level, int x, int z, int y) {
         for (int dx = -WATER_NEAR; dx <= WATER_NEAR; dx++) {
             for (int dz = -WATER_NEAR; dz <= WATER_NEAR; dz++) {
-                if (!level.hasChunk((x + dx) >> 4, (z + dz) >> 4)) continue;
+                if (!Loaded.made(level, x + dx, z + dz)) continue;
                 final int ny = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;
                 if (ny <= y && !level.getBlockState(new BlockPos(x + dx, ny, z + dz)).getFluidState().isEmpty()) return true;
             }

@@ -1,6 +1,7 @@
 package com.jaymoskitchen.corpse;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.mixin.MobAccessor;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -1019,7 +1020,7 @@ public final class Scavengers {
 		}
 
 		private boolean anyPile(net.minecraft.core.BlockPos pos) {
-			return mob.level().isLoaded(pos) && mob.level().getBlockState(pos).getBlock() instanceof com.jaymoskitchen.butchery.OffalPileBlock;
+			return Loaded.made(mob.level(), pos) && mob.level().getBlockState(pos).getBlock() instanceof com.jaymoskitchen.butchery.OffalPileBlock;
 		}
 
 		/** A pile of this animal's kind (salt for game, guts for scavengers), with nobody standing over it if it's a lick. */

@@ -509,7 +509,7 @@ public final class ErrandsAfield {
 	/** A war party's decree given up: a grave by the warlord's seat, for the ones who marched. */
 	static void warGrave(ServerLevel level, ServerPlayer player, Quest q) {
 		Faction f = Factions.get(level.getServer(), q.giver().faction());
-		if (f == null || !level.isLoaded(f.seat())) {
+		if (f == null || !Loaded.made(level, f.seat().offset(-15, 0, -15), f.seat().offset(15, 0, 15))) {
 			return;
 		}
 		RandomSource random = level.getRandom();
@@ -868,7 +868,7 @@ public final class ErrandsAfield {
 			return;
 		}
 		BlockPos bed = McaCompat.home(v).map(g -> g.pos()).orElse(null);
-		if (bed == null || !level.isLoaded(bed) || bed.distSqr(v.blockPosition()) > 64 * 64) {
+		if (bed == null || !Loaded.made(level, bed) || bed.distSqr(v.blockPosition()) > 64 * 64) {
 			return;
 		}
 		Speech.tell(level, v, player, Component.translatable("errand.jaymoskingdoms.rescue.come." + level.getRandom().nextInt(LINES)), Speech.WHITE);

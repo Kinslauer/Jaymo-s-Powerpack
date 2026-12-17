@@ -308,7 +308,7 @@ public final class EarthArts {
 
 	/** Whether a ring block may go at {@code pos}: ground the caster may build in, and nothing there but air or a small plant. */
 	private static boolean mayRaise(ServerLevel level, ServerPlayer caster, BlockPos pos) {
-		if (!caster.mayBuild() || !level.mayInteract(caster, pos) || !level.getWorldBorder().isWithinBounds(pos) || !level.isLoaded(pos)) {
+		if (!caster.mayBuild() || !level.mayInteract(caster, pos) || !level.getWorldBorder().isWithinBounds(pos) || !Loaded.made(level, pos)) {
 			return false;
 		}
 		BlockState state = level.getBlockState(pos);
@@ -378,11 +378,14 @@ public final class EarthArts {
 
 	/** The lowest free spot over firm ground near {@code at} (within {@link #RING_FOOTING} up or down), or null. */
 	private static BlockPos footing(ServerLevel level, BlockPos at) {
+		if (!Loaded.made(level, at.getX(), at.getZ())) {
+			return null;
+		}
 		for (int i = 0; i <= RING_FOOTING * 2; i++) {
 			int dy = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2);
 			BlockPos pos = at.above(dy);
 			BlockState below = level.getBlockState(pos.below());
-			if (level.isLoaded(pos) && below.isFaceSturdy(level, pos.below(), Direction.UP) && !level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP)) {
+			if (Loaded.made(level, pos) && below.isFaceSturdy(level, pos.below(), Direction.UP) && !level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP)) {
 				return pos;
 			}
 		}
@@ -393,7 +396,7 @@ public final class EarthArts {
 	private static void crumble(Ring ring, boolean force) {
 		List<Raised> left = new ArrayList<>();
 		for (Raised r : ring.blocks()) {
-			if (!force && !ring.level().isLoaded(r.pos())) {
+			if (!force && !Loaded.made(ring.level(), r.pos())) {
 				left.add(r);
 				continue;
 			}

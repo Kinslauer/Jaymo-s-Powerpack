@@ -2,6 +2,7 @@ package com.jaymoskingdoms.bomd;
 
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.beasts.Beasts;
 import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -103,7 +104,7 @@ public final class Lich {
 			Vec3 p = center.add(Math.cos(angle) * r, 0.0, Math.sin(angle) * r);
 			AABB box = NIGHT_LICH.getDimensions().makeBoundingBox(p);
 			BlockPos b = BlockPos.containing(p);
-			if (level.isLoaded(b) && level.noCollision(box) && !level.containsAnyLiquid(box)) {
+			if (Loaded.made(level, b) && level.noCollision(box) && !level.containsAnyLiquid(box)) {
 				at = p;
 				break;
 			}

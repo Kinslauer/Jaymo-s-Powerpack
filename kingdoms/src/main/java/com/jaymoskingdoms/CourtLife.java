@@ -135,7 +135,7 @@ final class CourtLife {
 				continue;
 			}
 			Castle.Keep keep = Factions.keep(server, f.id());
-			if (keep == null || !level.hasChunkAt(keep.throne())) {
+			if (keep == null || !Loaded.made(level, keep.throne())) {
 				continue;
 			}
 			Villager jester = jesterOf(level, f);

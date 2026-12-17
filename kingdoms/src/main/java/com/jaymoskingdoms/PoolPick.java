@@ -12,6 +12,7 @@ import net.minecraft.server.level.Ticket;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -68,6 +69,12 @@ public final class PoolPick {
 	 */
 	public static @Nullable Holder<Structure> winner(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground,
 		Climate.Sampler climate, ChunkPos chunk, StructurePlacement placement) {
+		return winner(registries, templates, ground, climate, chunk, placement, Level.OVERWORLD);
+	}
+
+	/** {@link #winner}, for the structures of {@code realm} (a band of a stacked world, or a dimension of its own). */
+	public static @Nullable Holder<Structure> winner(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground,
+		Climate.Sampler climate, ChunkPos chunk, StructurePlacement placement, ResourceKey<Level> realm) {
 		ChunkGeneratorStructureState state = ground.structures();
 		StructureSet set = setOf(state, placement);
 		if (set == null || !placement.isStructureChunk(state, chunk.x(), chunk.z())) {
@@ -76,7 +83,7 @@ public final class PoolPick {
 		long seed = state.getLevelSeed();
 		List<StructureSet.StructureSelectionEntry> options = new ArrayList<>(set.structures());
 		if (options.size() == 1) {
-			return stands(registries, templates, ground, climate, seed, chunk, options.getFirst().structure()) ? options.getFirst().structure() : null;
+			return stands(registries, templates, ground, climate, seed, chunk, options.getFirst().structure(), realm) ? options.getFirst().structure() : null;
 		}
 		// the same draw as ChunkGenerator.createStructures, step for step
 		WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
@@ -96,7 +103,7 @@ public final class PoolPick {
 				index++;
 			}
 			StructureSet.StructureSelectionEntry selected = options.get(index);
-			if (stands(registries, templates, ground, climate, seed, chunk, selected.structure())) {
+			if (stands(registries, templates, ground, climate, seed, chunk, selected.structure(), realm)) {
 				return selected.structure();
 			}
 			options.remove(index);
@@ -127,8 +134,14 @@ public final class PoolPick {
 	 */
 	public static boolean stands(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground, Climate.Sampler climate,
 		long seed, ChunkPos chunk, Holder<Structure> structure) {
+		return stands(registries, templates, ground, climate, seed, chunk, structure, Level.OVERWORLD);
+	}
+
+	/** {@link #stands}, in {@code realm} (a band of a stacked world, or a dimension of its own). */
+	public static boolean stands(RegistryAccess registries, StructureTemplateManager templates, Stacked.Ground ground, Climate.Sampler climate,
+		long seed, ChunkPos chunk, Holder<Structure> structure, ResourceKey<Level> realm) {
 		try {
-			return structure.value().generate(structure, Level.OVERWORLD, registries, ground.generator(), ground.generator().getBiomeSource(),
+			return structure.value().generate(structure, realm, registries, ground.generator(), ground.generator().getBiomeSource(),
 				climate, ground.randomState(), templates, seed, chunk, 0, ground.heights(), structure.value().biomes()::contains).isValid();
 		} catch (RuntimeException e) {
 			JaymosKingdoms.LOGGER.debug("Couldn't foresee {} at {}", structure, chunk, e);

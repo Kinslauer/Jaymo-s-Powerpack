@@ -135,7 +135,7 @@ public final class WeatherShelter {
 		for (int r = NEAREST; r <= FARTHEST; r += RING_STEP) {
 			for (int i = 0; i < r * TRIES_PER; i++) {
 				BlockPos p = at.offset(random.nextInt(r * 2 + 1) - r, random.nextInt(UP_DOWN * 2 + 1) - UP_DOWN, random.nextInt(r * 2 + 1) - r);
-				if (level.isLoaded(p) && standable(level, p) && covered(level, p, need) && !Strays.indoors(level, p)) {
+				if (Loaded.made(level, p) && standable(level, p) && covered(level, p, need) && !Strays.indoors(level, p)) {
 					return Vec3.atBottomCenterOf(p);
 				}
 			}

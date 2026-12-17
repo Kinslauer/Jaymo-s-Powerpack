@@ -855,7 +855,7 @@ final class TaleWays {
 			return;
 		}
 		double dx = at.getX() + 0.5 - player.getX(), dz = at.getZ() + 0.5 - player.getZ();
-		if (dx * dx + dz * dz > REAP_NEAR * REAP_NEAR || !level.isLoaded(at)) {
+		if (dx * dx + dz * dz > REAP_NEAR * REAP_NEAR || !Loaded.made(level, at.getX() - REAP_REACH, at.getZ() - REAP_REACH, at.getX() + REAP_REACH, at.getZ() + REAP_REACH)) {
 			return;
 		}
 		String sown = SOWN + run.step;

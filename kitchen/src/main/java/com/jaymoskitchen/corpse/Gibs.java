@@ -1,6 +1,7 @@
 package com.jaymoskitchen.corpse;
 
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.Loaded;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -702,7 +703,7 @@ public final class Gibs {
 	static boolean layPile(ServerLevel level, BlockPos from, Block kind) {
 		BlockState pile = kind.defaultBlockState();
 		BlockPos.MutableBlockPos pos = from.mutable();
-		for (int fallen = 0; fallen <= ENTRAILS_DROP && level.isLoaded(pos); fallen++, pos.move(Direction.DOWN)) {
+		for (int fallen = 0; fallen <= ENTRAILS_DROP && Loaded.made(level, pos); fallen++, pos.move(Direction.DOWN)) {
 			BlockState there = level.getBlockState(pos);
 			if (there.is(kind)) {
 				int pieces = there.getValue(OffalPileBlock.PIECES);

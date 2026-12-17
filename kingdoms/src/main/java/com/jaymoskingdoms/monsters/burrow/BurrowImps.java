@@ -52,7 +52,7 @@ public final class BurrowImps {
 
 	/** Open footing at or a few blocks above or below {@code pos}: air (or a plant) over solid ground, with headroom. */
 	public static @Nullable BlockPos groundNear(ServerLevel level, BlockPos pos) {
-		if (!level.isLoaded(pos)) {
+		if (!com.jaymoskingdoms.Loaded.made(level, pos)) {
 			return null;
 		}
 		BlockPos.MutableBlockPos p = pos.mutable().move(0, 6, 0);

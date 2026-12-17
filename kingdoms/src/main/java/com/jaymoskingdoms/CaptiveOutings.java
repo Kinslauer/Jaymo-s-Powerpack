@@ -384,7 +384,7 @@ final class CaptiveOutings {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(center.offset(-SITE_RANGE, -6, -SITE_RANGE), center.offset(SITE_RANGE, 6, SITE_RANGE))) {
-			if (!level.isLoaded(p)) {
+			if (!Loaded.made(level, p)) {
 				continue;
 			}
 			FluidState fluid = level.getFluidState(p);
@@ -392,7 +392,7 @@ final class CaptiveOutings {
 				continue;
 			}
 			double d = p.distSqr(center);
-			if (d >= bestD) {
+			if (d >= bestD || !Loaded.made(level, p.getX() - 1, p.getZ() - 1, p.getX() + 1, p.getZ() + 1)) {
 				continue;
 			}
 			BlockPos shore = beside(level, p, center);
@@ -409,11 +409,11 @@ final class CaptiveOutings {
 		BlockPos best = null;
 		double bestD = Double.MAX_VALUE;
 		for (BlockPos p : BlockPos.betweenClosed(center.offset(-SITE_RANGE, -6, -SITE_RANGE), center.offset(SITE_RANGE, 6, SITE_RANGE))) {
-			if (!level.isLoaded(p) || !level.getBlockState(p).is(BlockTags.LOGS) || level.getBlockState(p.below()).is(BlockTags.LOGS)) {
+			if (!Loaded.made(level, p) || !level.getBlockState(p).is(BlockTags.LOGS) || level.getBlockState(p.below()).is(BlockTags.LOGS)) {
 				continue;
 			}
 			double d = p.distSqr(center);
-			if (d >= bestD || d < TREE_LEAST * TREE_LEAST || !leafy(level, p)) {
+			if (d >= bestD || d < TREE_LEAST * TREE_LEAST || !Loaded.made(level, p.getX() - 1, p.getZ() - 1, p.getX() + 1, p.getZ() + 1) || !leafy(level, p)) {
 				continue;
 			}
 			BlockPos foot = beside(level, p, center);

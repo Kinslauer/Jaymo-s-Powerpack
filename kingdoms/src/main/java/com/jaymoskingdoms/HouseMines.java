@@ -463,7 +463,7 @@ final class HouseMines {
 				if (left.isEmpty()) {
 					break;
 				}
-				if (level.isLoaded(c) && level.getBlockEntity(c) instanceof Container box) {
+				if (Loaded.made(level, c) && level.getBlockEntity(c) instanceof Container box) {
 					left = insert(box, left);
 				}
 			}

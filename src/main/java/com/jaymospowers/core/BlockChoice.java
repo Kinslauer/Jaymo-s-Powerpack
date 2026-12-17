@@ -88,7 +88,7 @@ public final class BlockChoice {
 		BlockPos pos = choose.pos();
 		BlockHitResult hit = choose.hit();
 		Vec3 off = hit.getLocation().subtract(Vec3.atCenterOf(pos));
-		if (!player.isAlive() || player.isSpectator() || !level.isLoaded(pos) || !player.isWithinBlockInteractionRange(pos, REACH_SLACK)
+		if (!player.isAlive() || player.isSpectator() || !Loaded.made(level, pos) || !player.isWithinBlockInteractionRange(pos, REACH_SLACK)
 			|| Math.abs(off.x()) >= HIT_SLACK || Math.abs(off.y()) >= HIT_SLACK || Math.abs(off.z()) >= HIT_SLACK
 			|| level.getServer().isUnderSpawnProtection(level, pos, player)) {
 			return;

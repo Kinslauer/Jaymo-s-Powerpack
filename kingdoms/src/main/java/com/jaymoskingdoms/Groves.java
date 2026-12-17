@@ -190,7 +190,7 @@ public final class Groves {
 	public static boolean isGrove(ServerLevel level, BlockPos at) {
 		int logs = 0, leaves = 0;
 		for (BlockPos p : BlockPos.betweenClosed(at.offset(-REACH, -3, -REACH), at.offset(REACH, HEIGHT, REACH))) {
-			if (!level.isLoaded(p)) {
+			if (!Loaded.made(level, p)) {
 				continue;
 			}
 			BlockState s = level.getBlockState(p);
@@ -281,9 +281,8 @@ public final class Groves {
 			}
 			BoundingBox box = start.getBoundingBox();
 			BlockPos middle = box.getCenter();
-			if (!Loaded.made(level, new BlockPos(box.minX(), middle.getY(), box.minZ()))
-				|| !Loaded.made(level, new BlockPos(box.maxX(), middle.getY(), box.maxZ()))) {
-				// (not all of it made and loaded yet: looked at again later)
+			if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+				// (not every chunk under it made and loaded yet: looked at again later)
 				continue;
 			}
 			var biome = level.getBiome(middle);
@@ -309,7 +308,7 @@ public final class Groves {
 		for (int tries = 0; tries < 300; tries++) {
 			BlockPos p = new BlockPos(Mth.randomBetweenInclusive(random, box.minX(), box.maxX()),
 				Mth.randomBetweenInclusive(random, box.minY() + 1, box.maxY()), Mth.randomBetweenInclusive(random, box.minZ(), box.maxZ()));
-			if (!level.isLoaded(p) || !level.structureManager().structureHasPieceAt(p, start) || !standable(level, p)) {
+			if (!Loaded.made(level, p) || !level.structureManager().structureHasPieceAt(p, start) || !standable(level, p)) {
 				continue;
 			}
 			if (!level.canSeeSky(p)) {

@@ -180,7 +180,8 @@ final class DarkAltars {
 			int reach = SEEK_NEAR + random.nextInt(SEEK_FAR - SEEK_NEAR);
 			int x = centre.getX() + (int)Math.round(Math.cos(angle) * reach);
 			int z = centre.getZ() + (int)Math.round(Math.sin(angle) * reach);
-			if (!level.hasChunkAt(new BlockPos(x, centre.getY(), z))) {
+			// (the 3x3 cave() reads and build() writes, and the blocks next to it that those writes update)
+			if (!Loaded.made(level, x - 2, z - 2, x + 2, z + 2)) {
 				continue;
 			}
 			int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);

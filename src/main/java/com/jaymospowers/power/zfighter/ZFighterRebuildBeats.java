@@ -1,5 +1,6 @@
 package com.jaymospowers.power.zfighter;
 
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.Meditate;
 import com.jaymospowers.core.WildRoom;
 import com.jaymospowers.core.fx.MagicFx;
@@ -897,8 +898,8 @@ public final class ZFighterRebuildBeats {
 		LivingEntity t = table.held;
 		Vec3 away = t.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		away = away.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
-		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(t.position().add(away.scale(RAIDER_FROM))));
-		if (!level.hasChunkAt(spot) || !level.getFluidState(spot.below()).isEmpty()) {
+		BlockPos spot = Loaded.top(level, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(t.position().add(away.scale(RAIDER_FROM))));
+		if (!Loaded.made(level, spot) || !level.getFluidState(spot.below()).isEmpty()) {
 			return;
 		}
 		ZFighterRogue rogue = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);

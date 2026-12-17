@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.jaymospowers.core.fx.MagicFx;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -232,7 +233,7 @@ final class ZFighterAshes {
 
 	/** The shrine's carved middle stone at {@code spot}, or null if it isn't loaded or has gone. */
 	static @Nullable BlockPos stone(ServerLevel level, BlockPos spot) {
-		if (!level.isLoaded(spot)) {
+		if (!Loaded.made(level, spot)) {
 			return null;
 		}
 		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.getX(), spot.getZ());
@@ -249,7 +250,7 @@ final class ZFighterAshes {
 	static void traces(ServerPlayer player) {
 		ServerLevel level = player.level();
 		BlockPos spot = nearestShrine(player);
-		if (spot == null || !level.isLoaded(spot)) {
+		if (spot == null || !Loaded.made(level, spot) || !Loaded.made(level, spot.offset(4, 0, 3))) {
 			return;
 		}
 		BlockPos post = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.offset(4, 0, 3));

@@ -2,6 +2,7 @@
 // Kingdoms (GPL-3.0). Licence: kingdoms/src/main/resources/licenses/the-graveyard/.
 package com.jaymoskingdoms.graveyard.util;
 
+import com.jaymoskingdoms.Loaded;
 import com.jaymoskingdoms.graveyard.init.TGTags;
 import org.jetbrains.annotations.Nullable;
 
@@ -72,7 +73,7 @@ public final class CrowAnchors {
                 int z = origin.getZ() + dz;
                 long distance = (long) dx * dx + (long) dz * dz;
                 // Skip unloaded chunks. A heightmap lookup loads the chunk.
-                if (!world.hasChunk(x >> 4, z >> 4)) {
+                if (!Loaded.made(world, x, z)) {
                     continue;
                 }
 

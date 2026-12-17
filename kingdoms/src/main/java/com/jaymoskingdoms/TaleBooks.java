@@ -103,7 +103,7 @@ public final class TaleBooks {
 	/** A ruin's chest at {@code chest} gave up {@code book}: its writer's bones beside it, its last line on the wall above. */
 	static void staged(ServerLevel level, BlockPos chest, ItemStack book) {
 		level.getServer().execute(() -> {
-			if (!level.isLoaded(chest)) {
+			if (!Loaded.made(level, chest.offset(-TREE_NEAR - 1, 0, -TREE_NEAR - 1), chest.offset(TREE_NEAR + 1, 0, TREE_NEAR + 1))) {
 				return;
 			}
 			bones(level, chest);
