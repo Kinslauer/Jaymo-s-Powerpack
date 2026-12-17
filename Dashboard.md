@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 12:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 12:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3636 Branded (Kingdoms, 2026-12-17)
 - [ ] #3635 Poaching (Kingdoms, 2026-12-17)
 - [ ] #3634 Filthy or bloodied, folk treat you worse (Kingdoms, 2026-12-17)
 - [ ] #3633 Riposte chains (Powers, Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3573 out cold, the mouse orbits the view round your body (Powers, 2026-12-17)
 - [ ] #3572 /unlockall - unlock everything for testing, no op needed (Powers, Kingdoms, 2026-12-17)
 - [ ] #3571 kill and spare on Shift + held clicks, the turn-to-pick Takedowns window gone, finisher QTEs off (Powers, 2026-12-17)
-- [ ] #3570 charged heavies hold at the end of the wind-up (Powers, 2026-12-17)
-- …and 1536 older ones.
+- …and 1537 older ones.
 
 ## Health
 
