@@ -174,6 +174,7 @@ public final class OpenLines {
 		if (target == null) {
 			return;
 		}
+		Coaching.feinted(player, target);
 		FEINTS.put(target.getUUID(), new Feint(GuardStances.playerLine(player, target), player.getUUID(),
 			player.level().getGameTime() + FEINT_TICKS));
 		if (FEINTS.size() > 256) {
@@ -269,7 +270,7 @@ public final class OpenLines {
 		}
 		ServerLevel level = player.level();
 		Stagger.stagger(level, target, player, player.position(), STAGGER, 0);
-		Coaching.openLine(player);
+		Coaching.openLine(player, target);
 		// (a7) it went in: a crack, and a brighter spark than a plain blow's
 		double y = target.getY() + target.getBbHeight() * (hit.head() ? 0.88 : 0.6);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(), y, target.getZ(), 14, 0.15, 0.15, 0.15, 0.35);

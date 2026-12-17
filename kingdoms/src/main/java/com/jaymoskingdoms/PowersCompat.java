@@ -9379,4 +9379,60 @@ public final class PowersCompat {
 			watchBlows = null;
 		}
 	}
+
+	private static java.lang.invoke.@Nullable MethodHandle lessonCard, lessonStep;
+	private static boolean lookedForLessons;
+
+	private static void lookForLessons() {
+		if (lookedForLessons) {
+			return;
+		}
+		lookedForLessons = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+		try {
+			lessonCard = lookup.findStatic(Class.forName("com.jaymospowers.combat.Coaching"), "card", java.lang.invoke.MethodType.methodType(void.class,
+				net.minecraft.server.level.ServerPlayer.class, net.minecraft.network.chat.Component.class, net.minecraft.network.chat.Component.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lesson card (older Powers?)", e);
+		}
+		try {
+			lessonStep = lookup.findStatic(Class.forName("com.jaymospowers.combat.Learning"), "lessonStep",
+				java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' lesson learning (older Powers?)", e);
+		}
+	}
+
+	/** (Andy's Kingdom Come pick t2) {@code player}'s lesson card (Powers' tip card, kept up to date in place). Nothing without Powers. */
+	public static void lessonCard(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.chat.Component title,
+		net.minecraft.network.chat.Component text) {
+		lookForLessons();
+		if (lessonCard != null) {
+			try {
+				lessonCard.invoke(player, title, text);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' lesson card failed: {}", e.toString());
+			}
+		}
+	}
+
+	/** (Andy's Kingdom Come pick t3) A lesson step done: a point toward the next move of {@code player}'s weapon (Powers' Learning). */
+	public static void lessonStep(net.minecraft.server.level.ServerPlayer player) {
+		lookForLessons();
+		if (lessonStep != null) {
+			try {
+				lessonStep.invoke(player);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' lesson learning failed: {}", e.toString());
+			}
+		}
+	}
+
+	/** (Andy's Kingdom Come pick t2) Tells {@code listener} what a trained player did (Powers' {@code Coaching.EVENTS}). */
+	public static void onLesson(java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<LivingEntity, String>> listener) {
+		listen("com.jaymospowers.combat.Coaching", "EVENTS", listener);
+	}
 }

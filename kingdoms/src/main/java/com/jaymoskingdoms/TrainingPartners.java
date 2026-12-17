@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.forms.Duels;
 import com.jaymoskingdoms.forms.GuardDrills;
+import com.jaymoskingdoms.forms.LessonLadder;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -72,7 +73,9 @@ public final class TrainingPartners {
 	static final int LINES = 3;
 
 	enum Mode {
-		SPAR, REPEAT, BLOCK
+		SPAR, REPEAT, BLOCK,
+		/** (Andy's Kingdom Come picks t2-t4) the lesson ladder: a veteran or a master takes you up its steps ({@link LessonLadder}). */
+		LADDER
 	}
 
 	private static final class Session {
@@ -84,6 +87,11 @@ public final class TrainingPartners {
 		long nextBlow;
 		/** Set from the hurt chain, acted on in the tick: you're spent, or they've had enough. */
 		boolean spent, yielded;
+		/** The ladder: the step being trained ({@link LessonLadder.Step} ordinal), and whether the red blow under way is counted. */
+		int step;
+		boolean redCounted;
+		/** A steered blow has landed since the last finisher: the next finisher closes a steered string. */
+		boolean steered;
 
 		Session(Mob partner, Mode mode) {
 			this.partner = partner;
@@ -117,6 +125,8 @@ public final class TrainingPartners {
 			SESSIONS.clear();
 			ENDED.clear();
 		});
+		// (the ladder) what you did, counted toward its step
+		PowersCompat.onLesson((player, e) -> lessonEvent(player, e.getKey(), e.getValue()));
 		// a blow still falling as the session ended lands on nothing
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> source.getEntity() == null || !justEnded(entity, source.getEntity()));
 	}
@@ -272,15 +282,64 @@ public final class TrainingPartners {
 
 	/** Whether {@code mob} is repeating one attack for someone ({@link MobCombat}: the same move, never red). */
 	public static boolean repeating(Mob mob) {
-		if (SESSIONS.isEmpty()) {
+		Session s = sessionOf(mob);
+		if (s == null) {
 			return false;
+		}
+		if (s.mode == Mode.LADDER) {
+			LessonLadder.Way way = LessonLadder.step(s.step).way;
+			return way == LessonLadder.Way.CALLED || way == LessonLadder.Way.WHITE;
+		}
+		return s.mode == Mode.REPEAT;
+	}
+
+	/** The session {@code mob} is training someone in, or null. */
+	private static @Nullable Session sessionOf(Mob mob) {
+		if (SESSIONS.isEmpty()) {
+			return null;
 		}
 		for (Session s : SESSIONS.values()) {
 			if (s.partner == mob) {
-				return s.mode == Mode.REPEAT;
+				return s;
 			}
 		}
-		return false;
+		return null;
+	}
+
+	/** ({@link MobCombat}) Whether {@code mob}'s swing is red: as {@code rolled}, unless a ladder step wants every one red or none. */
+	static boolean red(Mob mob, boolean rolled) {
+		Session s = sessionOf(mob);
+		if (s == null || s.mode != Mode.LADDER) {
+			return rolled;
+		}
+		return LessonLadder.step(s.step).way == LessonLadder.Way.RED;
+	}
+
+	/** ({@link MobCombat#swingTicks}) How much slower than a real fight {@code mob} swings: a ladder step's pace, else 1. */
+	static float pace(Mob mob) {
+		Session s = sessionOf(mob);
+		return s == null || s.mode != Mode.LADDER ? 1.0F : LessonLadder.step(s.step).pace;
+	}
+
+	/** ({@link MobCombat}) {@code mob}'s red swing hit nobody: on the ladder's last step, you stepped out of it. */
+	static void redMissed(Mob mob) {
+		if (SESSIONS.isEmpty()) {
+			return;
+		}
+		for (Map.Entry<UUID, Session> e : SESSIONS.entrySet()) {
+			if (e.getValue().partner == mob && mob.level() instanceof ServerLevel level) {
+				ServerPlayer player = level.getServer().getPlayerList().getPlayer(e.getKey());
+				if (player != null) {
+					lessonEvent(player, mob, "red_missed");
+				}
+				return;
+			}
+		}
+	}
+
+	/** Whether the session's partner just guards (throws nothing): Just block, or a ladder step for your blows. */
+	private static boolean guards(Session s) {
+		return s.mode == Mode.BLOCK || s.mode == Mode.LADDER && LessonLadder.step(s.step).way == LessonLadder.Way.GUARD;
 	}
 
 	private static @Nullable Session sessionOf(Entity a, Entity b) {
@@ -321,19 +380,24 @@ public final class TrainingPartners {
 				return 0L;
 			}
 			long acts = Hails.Act.TRAIN_STOP.hiBit();
-			acts |= mine.mode != Mode.SPAR ? Hails.Act.TRAIN_SPAR.hiBit() : 0L;
-			acts |= mine.mode != Mode.REPEAT ? Hails.Act.TRAIN_REPEAT.hiBit() : 0L;
-			acts |= mine.mode != Mode.BLOCK ? Hails.Act.TRAIN_BLOCK.hiBit() : 0L;
+			if (partner(mob)) {
+				acts |= mine.mode != Mode.SPAR ? Hails.Act.TRAIN_SPAR.hiBit() : 0L;
+				acts |= mine.mode != Mode.REPEAT ? Hails.Act.TRAIN_REPEAT.hiBit() : 0L;
+				acts |= mine.mode != Mode.BLOCK ? Hails.Act.TRAIN_BLOCK.hiBit() : 0L;
+			}
+			acts |= mine.mode != Mode.LADDER && LessonLadder.teaches(mob) ? Hails.Act.TRAIN_LADDER.hiBit() : 0L;
 			if (mine.mode == Mode.SPAR) {
 				acts |= mine.intensity < HARD ? Hails.Act.TRAIN_HARDER.hiBit() : 0L;
 				acts |= mine.intensity > LIGHT ? Hails.Act.TRAIN_LIGHTER.hiBit() : 0L;
 			}
 			return acts;
 		}
-		if (!partner(mob) || Hails.foe(mob, player) || occupied(player, mob)) {
+		boolean partner = partner(mob), teaches = LessonLadder.teaches(mob);
+		if (!partner && !teaches || Hails.foe(mob, player) || occupied(player, mob)) {
 			return 0L;
 		}
-		return Hails.Act.TRAIN_SPAR.hiBit() | Hails.Act.TRAIN_REPEAT.hiBit() | Hails.Act.TRAIN_BLOCK.hiBit();
+		return (partner ? Hails.Act.TRAIN_SPAR.hiBit() | Hails.Act.TRAIN_REPEAT.hiBit() | Hails.Act.TRAIN_BLOCK.hiBit() : 0L)
+			| (teaches ? Hails.Act.TRAIN_LADDER.hiBit() : 0L);
 	}
 
 	/** Whether {@code mob} or {@code player} is caught up in something else: a drill, a duel, a fight, someone else's training. */
@@ -351,11 +415,26 @@ public final class TrainingPartners {
 		if (s != null && s.partner != mob) {
 			return true;
 		}
+		if (act == Hails.Act.TRAIN_LADDER) {
+			// (the ladder) only a veteran or a master teaches it, in the yard's hours, and once it's climbed it's done
+			if (!LessonLadder.teaches(mob) || mob.distanceTo(player) > TALK_RANGE || Hails.foe(mob, player)) {
+				return true;
+			}
+			String closed = LessonLadder.closed(level);
+			if (closed != null) {
+				say(level, mob, player, "ladder_" + closed);
+				return true;
+			}
+			if (LessonLadder.place(player, mob) == null) {
+				say(level, mob, player, "ladder_climbed");
+				return true;
+			}
+		}
 		if (s == null) {
 			if (act == Hails.Act.TRAIN_STOP || act == Hails.Act.TRAIN_HARDER || act == Hails.Act.TRAIN_LIGHTER) {
 				return true;
 			}
-			if (mob.distanceTo(player) > TALK_RANGE || !partner(mob) || Hails.foe(mob, player)) {
+			if (mob.distanceTo(player) > TALK_RANGE || !(act == Hails.Act.TRAIN_LADDER || partner(mob)) || Hails.foe(mob, player)) {
 				return true;
 			}
 			if (occupied(player, mob)) {
@@ -372,6 +451,7 @@ public final class TrainingPartners {
 			case TRAIN_SPAR -> into(level, player, s, Mode.SPAR);
 			case TRAIN_REPEAT -> into(level, player, s, Mode.REPEAT);
 			case TRAIN_BLOCK -> into(level, player, s, Mode.BLOCK);
+			case TRAIN_LADDER -> into(level, player, s, Mode.LADDER);
 			case TRAIN_HARDER -> {
 				if (s.mode == Mode.SPAR && s.intensity < HARD) {
 					s.intensity++;
@@ -394,10 +474,10 @@ public final class TrainingPartners {
 	/** The session goes over to {@code mode} (or starts in it), and they say so. */
 	private static void into(ServerLevel level, ServerPlayer player, Session s, Mode mode) {
 		Mob mob = s.partner;
-		if (s.mode == Mode.REPEAT) {
+		if (s.mode == Mode.REPEAT || s.mode == Mode.LADDER) {
 			release(mob);
 		}
-		if (s.mode == Mode.BLOCK) {
+		if (s.mode == Mode.BLOCK || s.mode == Mode.LADDER) {
 			PowersCompat.fieryGuarding(mob, false);
 		}
 		s.mode = mode;
@@ -419,6 +499,86 @@ public final class TrainingPartners {
 				PowersCompat.fieryGuarding(mob, true);
 				say(level, mob, player, "block");
 			}
+			case LADDER -> {
+				int[] at = LessonLadder.place(player, mob);
+				s.step = at == null ? 0 : at[0];
+				say(level, mob, player, "ladder_start");
+				stepUp(level, player, s, at == null ? 0 : at[1]);
+			}
+		}
+	}
+
+	// ---- the ladder ----------------------------------------------------------------------------------------------------
+
+	/** The ladder's step {@link Session#step} begins (or goes on at {@code count}): they set up for it and say what to do. */
+	private static void stepUp(ServerLevel level, ServerPlayer player, Session s, int count) {
+		Mob mob = s.partner;
+		LessonLadder.Step step = LessonLadder.step(s.step);
+		release(mob);
+		PowersCompat.fieryGuarding(mob, false);
+		switch (step.way) {
+			case GUARD -> {
+				mob.setAggressive(false);
+				MobCombat.checkBlow(mob);
+				PowersCompat.fieryGuarding(mob, true);
+			}
+			case CALLED, WHITE -> {
+				s.line = mob.getRandom().nextInt(3) - 1;
+				hold(mob, s.line);
+			}
+			default -> {
+			}
+		}
+		say(level, mob, player, "ladder." + step.key());
+		if (step.way == LessonLadder.Way.CALLED) {
+			callLine(level, player, s);
+		}
+		LessonLadder.card(player, s.step, count);
+		// (a moment to read what's asked before the first blow)
+		s.nextBlow = Math.max(s.nextBlow, level.getGameTime() + FIRST_BLOW * 3);
+	}
+
+	/** The line they're about to come on, called out: "High!" */
+	private static void callLine(ServerLevel level, ServerPlayer player, Session s) {
+		say(level, s.partner, player, "call_" + (s.line > 0 ? "high" : s.line < 0 ? "low" : "middle"));
+	}
+
+	/** (Powers' {@code Coaching.EVENTS}) {@code player} did {@code what} with {@code who}: on the ladder, a count toward its step. */
+	private static void lessonEvent(ServerPlayer player, LivingEntity who, String what) {
+		Session s = SESSIONS.get(player.getUUID());
+		if (s == null || s.mode != Mode.LADDER || who != s.partner || !(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+		LessonLadder.Step step = LessonLadder.step(s.step);
+		boolean red = step.way == LessonLadder.Way.RED;
+		if (what.startsWith("steer.")) {
+			s.steered = true;
+		} else if (what.equals("finisher")) {
+			// (a finished string counts only if it was steered)
+			boolean steered = s.steered;
+			s.steered = false;
+			if (!steered) {
+				return;
+			}
+		}
+		if (red && s.redCounted || !step.counts(what, red)) {
+			return;
+		}
+		s.redCounted = red;
+		boolean moved = LessonLadder.count(level, player, s.partner);
+		int[] at = LessonLadder.place(player, s.partner);
+		if (at == null) {
+			end(level, player, s, "ladder_done");
+			return;
+		}
+		if (moved) {
+			s.step = at[0];
+			stepUp(level, player, s, 0);
+		} else if (step.way == LessonLadder.Way.CALLED) {
+			// another line each time, called as it changes
+			s.line = Math.floorMod(s.line + 1 + 1 + s.partner.getRandom().nextInt(2), 3) - 1;
+			hold(s.partner, s.line);
+			callLine(level, player, s);
 		}
 	}
 
@@ -482,6 +642,12 @@ public final class TrainingPartners {
 				end(level, player, s, "yield");
 				continue;
 			}
+			String closed = s.mode == Mode.LADDER ? LessonLadder.closed(level) : null;
+			if (closed != null) {
+				// (the yard keeps its hours: off to eat, or done for the day; your place on the ladder is kept)
+				end(level, player, s, "ladder_" + closed);
+				continue;
+			}
 			if (com.jaymoskingdoms.forms.KneelCall.held(player)) {
 				// (Andy, 2026-12-17: "call off spars ... by crouching and kneeling") as "That's enough" does
 				end(level, player, s, "stop");
@@ -506,7 +672,7 @@ public final class TrainingPartners {
 			return;
 		}
 		mob.getNavigation().stop();
-		if (s.mode == Mode.BLOCK) {
+		if (guards(s)) {
 			mob.setAggressive(false);
 			return;
 		}
@@ -516,6 +682,7 @@ public final class TrainingPartners {
 			return;
 		}
 		watch(player, mob);
+		s.redCounted = false;
 		blow(level, mob, player);
 		if (MobCombat.swinging(mob)) {
 			s.nextBlow = now + MobCombat.swingTicks(mob);
@@ -552,13 +719,13 @@ public final class TrainingPartners {
 			return amount;
 		}
 		if (target == s.partner) {
-			if (s.mode == Mode.BLOCK && target.level() instanceof ServerLevel level) {
+			if (guards(s) && target.level() instanceof ServerLevel level) {
 				PowersCompat.reflexBlock(s.partner, false);
 				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.NEUTRAL, 0.7F, 1.1F);
 				amount *= BLOCK_SHARE;
 			}
 		} else {
-			amount *= s.mode == Mode.REPEAT ? REPEAT_SHARE : SPAR_SHARE[s.intensity];
+			amount *= s.mode == Mode.REPEAT || s.mode == Mode.LADDER ? REPEAT_SHARE : SPAR_SHARE[s.intensity];
 		}
 		float floor = target.getMaxHealth() * FLOOR;
 		if (target.getHealth() - amount > floor) {

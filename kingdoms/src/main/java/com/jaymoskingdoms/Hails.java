@@ -255,7 +255,9 @@ public final class Hails {
 		 * asking a prisoner what they're in for, and pressing the one they say did it ({@link Breakouts}, {@link JailQuests}). Last again.
 		 */
 		BRIBE_OUT(Topic.KNOW), LIFT_KEYS(Topic.MEAN), PAY_FINE_FOR(Topic.KNOW), SPEAK_FOR(Topic.FRIENDLY), BEG_PARDON_FOR(Topic.KNOW),
-		HEAR_PRISONER(Topic.KNOW), PRESS_CULPRIT(Topic.MEAN);
+		HEAR_PRISONER(Topic.KNOW), PRESS_CULPRIT(Topic.MEAN),
+		/** (Andy's Kingdom Come pick t2) a veteran or a school master: take me up the lesson ladder ({@code forms.LessonLadder}). Last again. */
+		TRAIN_LADDER(Topic.TRAIN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;

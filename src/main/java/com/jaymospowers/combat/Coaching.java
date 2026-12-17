@@ -71,6 +71,33 @@ public final class Coaching {
 	 */
 	public static final List<BiPredicate<ServerPlayer, Map.Entry<LivingEntity, String>>> SPEAKERS = new CopyOnWriteArrayList<>();
 
+	/**
+	 * (Andy's Kingdom Come pick t2) What a trained player did, for a lesson's counting (Kingdoms' lesson ladder): the
+	 * player and (who, what), told only while they're coached. What: {@code steer.0..3} (a blow steered by W, A, D, S
+	 * landed on who), {@code finisher} (a string's finisher landed on who), {@code met.<how>} (who's blow met as
+	 * {@link #met} has it), {@code riposte} and {@code open_line} (landed on who), {@code feint} (thrown at who).
+	 */
+	public static final List<java.util.function.BiConsumer<ServerPlayer, Map.Entry<LivingEntity, String>>> EVENTS = new CopyOnWriteArrayList<>();
+
+	/**
+	 * Server → a trained player: a lesson's progress card (title, text), kept up to date in place on the top-right tip
+	 * card rather than stacking a card a step.
+	 */
+	public record LessonCard(net.minecraft.network.chat.Component title, net.minecraft.network.chat.Component text)
+		implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<LessonCard> TYPE = new Type<>(com.jaymospowers.JaymosPowers.id("lesson_card"));
+		public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, LessonCard> CODEC =
+			net.minecraft.network.codec.StreamCodec.composite(
+				net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC, LessonCard::title,
+				net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC, LessonCard::text,
+				LessonCard::new);
+
+		@Override
+		public Type<LessonCard> type() {
+			return TYPE;
+		}
+	}
+
 	/** A player's training, while it's on. */
 	private static final class Lesson {
 		LivingEntity coach;
@@ -106,6 +133,7 @@ public final class Coaching {
 	}
 
 	public static void init() {
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(LessonCard.TYPE, LessonCard.CODEC);
 		Guard.PARRIED.register((player, attacker, perfect) -> parried(player, perfect));
 		ServerTickEvents.END_SERVER_TICK.register(Coaching::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player.getUUID()));
@@ -209,6 +237,7 @@ public final class Coaching {
 		if (lesson == null) {
 			return;
 		}
+		event(player, attacker, "met." + how);
 		Blow blow = BLOWS.get(player.getUUID());
 		boolean fresh = blow != null && blow.attacker().equals(attacker.getUUID()) && player.level().getGameTime() - blow.at() <= BLOW_MEMORY;
 		boolean red = fresh && blow.heavy(), yellow = fresh && blow.yellow();
@@ -240,9 +269,10 @@ public final class Coaching {
 	}
 
 	/** ({@code Guard#riposte}) {@code player}'s riposte landed. */
-	public static void riposted(ServerPlayer player) {
+	public static void riposted(ServerPlayer player, LivingEntity victim) {
 		Lesson lesson = lesson(player);
 		if (lesson != null) {
+			event(player, victim, "riposte");
 			lesson.answerBy = -1L;
 			say(player, lesson, "riposte", true, LINE_EVERY);
 		}
@@ -265,11 +295,52 @@ public final class Coaching {
 	}
 
 	/** ({@code OpenLines#landed}) {@code player}'s blow went in on the open line. */
-	public static void openLine(ServerPlayer player) {
+	public static void openLine(ServerPlayer player, LivingEntity target) {
 		Lesson lesson = lesson(player);
 		if (lesson != null) {
+			event(player, target, "open_line");
 			lesson.covered = 0;
 			say(player, lesson, "open_line", true, LINE_EVERY);
+		}
+	}
+
+	/** ({@code StringEngine}) {@code player}'s string blow landed on {@code target}: steered by {@code steer} ({@code Steer}), or the finisher. */
+	public static void struck(ServerPlayer player, LivingEntity target, int steer, boolean finisher) {
+		if (lesson(player) == null || EVENTS.isEmpty()) {
+			return;
+		}
+		if (finisher) {
+			event(player, target, "finisher");
+		} else if (steer >= 0) {
+			event(player, target, "steer." + steer);
+		}
+	}
+
+	/** ({@code OpenLines#feinted}) {@code player} feinted at {@code target}. */
+	public static void feinted(ServerPlayer player, LivingEntity target) {
+		if (lesson(player) != null) {
+			event(player, target, "feint");
+		}
+	}
+
+	private static void event(ServerPlayer player, LivingEntity who, String what) {
+		if (EVENTS.isEmpty()) {
+			return;
+		}
+		Map.Entry<LivingEntity, String> e = new AbstractMap.SimpleImmutableEntry<>(who, what);
+		for (java.util.function.BiConsumer<ServerPlayer, Map.Entry<LivingEntity, String>> listener : EVENTS) {
+			try {
+				listener.accept(player, e);
+			} catch (RuntimeException ex) {
+				com.jaymospowers.JaymosPowers.LOGGER.debug("A lesson's count failed", ex);
+			}
+		}
+	}
+
+	/** (Kingdoms' lesson ladder) {@code player}'s lesson card shows {@code title} and {@code text}, kept up to date in place. */
+	public static void card(ServerPlayer player, net.minecraft.network.chat.Component title, net.minecraft.network.chat.Component text) {
+		if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, LessonCard.TYPE)) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new LessonCard(title, text));
 		}
 	}
 

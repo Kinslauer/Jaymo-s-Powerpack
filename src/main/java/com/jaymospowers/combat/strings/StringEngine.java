@@ -555,6 +555,8 @@ public final class StringEngine {
 			target.setDeltaMovement(moving.x * 0.5 + nudge.x, Math.min(target.getDeltaMovement().y, Math.max(moving.y, 0.0)), moving.z * 0.5 + nudge.z);
 			target.syncVelocity = true;
 			Fighting.landedOn(player, target, state.variant, damage);
+			// (Andy's Kingdom Come pick t2) a lesson counts steered blows and finishers on its trainer
+			com.jaymospowers.combat.Coaching.struck(player, target, state.steer, state.variant >= Fighting.FOURTH);
 			if (state.variant >= Fighting.FOURTH && !heavy) {
 				finisherThrow(player, target);
 			}

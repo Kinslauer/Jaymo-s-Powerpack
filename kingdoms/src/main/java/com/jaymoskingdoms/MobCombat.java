@@ -390,7 +390,7 @@ public final class MobCombat {
 		if (!offHand && CloseBows.drawsInstead(level, mob, target, now)) {
 			return;
 		}
-		start(level, mob, target, moves, move, !repeating && red(mob, moves, weapon, move), swing, now, offHand);
+		start(level, mob, target, moves, move, TrainingPartners.red(mob, !repeating && red(mob, moves, weapon, move)), swing, now, offHand);
 		// (ml-crit) a heavy weapon's blow may be timed to fall from a jump
 		Blows.plan(mob, target, swing.hitAt, now);
 	}
@@ -569,7 +569,7 @@ public final class MobCombat {
 		if (CloseBows.drawsInstead(level, mob, target, now)) {
 			return;
 		}
-		boolean red = !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
+		boolean red = TrainingPartners.red(mob, !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob));
 		int length = swingTicks(mob);
 		if (red && !small(target)) {
 			length = redLength(length, PLAIN_UPSWING, mob);
@@ -643,7 +643,7 @@ public final class MobCombat {
 		if (gap(mob, target) > FLAIL_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		boolean red = !repeating && mob.getRandom().nextFloat() < redChance(mob);
+		boolean red = TrainingPartners.red(mob, !repeating && mob.getRandom().nextFloat() < redChance(mob));
 		int length = Math.max(FLAIL_LEAST, swingTicks(mob));
 		if (red && !small(target)) {
 			length = redLength(length, FLAIL_UPSWING, mob);
@@ -706,6 +706,10 @@ public final class MobCombat {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, mob.getSoundSource(), 0.6F, 0.8F);
 			// (Andy's pick a1, 2026-12-17) a swing that misses leaves it open for a moment (Powers' OpenLines)
 			PowersCompat.whiffed(mob);
+			if (heavy) {
+				// (Andy's Kingdom Come pick t2) a red that found nobody: a lesson's step out of it
+				TrainingPartners.redMissed(mob);
+			}
 			return;
 		}
 		if (heavy) {
@@ -1095,7 +1099,8 @@ public final class MobCombat {
 	static int swingTicks(Mob mob) {
 		double attacksPerSecond = attackSpeed(mob);
 		int ticks = (int) Math.round(20.0 / Math.max(0.25, attacksPerSecond) * MOB_TEMPO);
-		return Mth.clamp(ticks, MIN_SWING_TICKS, MAX_SWING_TICKS);
+		// (Andy's Kingdom Come pick t2) a lesson's slow steps: the trainer winds up slower
+		return Math.round(Mth.clamp(ticks, MIN_SWING_TICKS, MAX_SWING_TICKS) * TrainingPartners.pace(mob));
 	}
 
 	/** Its attack speed: the attribute if it has one (folk don't), or a player's base with the weapon's modifiers. */
@@ -1297,6 +1302,9 @@ public final class MobCombat {
 		if (hits.isEmpty()) {
 			// (Andy's pick a1) a swing that strikes no one leaves it open for a moment
 			PowersCompat.whiffed(mob);
+			if (heavy) {
+				TrainingPartners.redMissed(mob);
+			}
 			return;
 		}
 		AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
