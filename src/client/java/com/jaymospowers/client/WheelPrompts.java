@@ -10,8 +10,8 @@ import net.minecraft.client.Minecraft;
  * press should take you straight there, then after the press it goes back to your selection"). While one is up, any press
  * of ], tap or hold, goes straight to that option ({@link MeditateClient}): no wheel, no last pick, and no ability picked on
  * the Powers ring, which is back on ] once the prompt has gone. The wheel's last pick and the slice it opens on are left
- * alone, so ] is what it was afterwards. The Takedowns window is the first ({@code finisher.TakedownsClient}); a later
- * prompt for a wheel option registers here too.
+ * alone, so ] is what it was afterwards. A prompt for a wheel option registers here. (The Takedowns window was the first;
+ * it's gone, its kill and spare now Shift + left and right click: {@code finisher.TakedownsClient}.)
  */
 public final class WheelPrompts {
 	/** Each prompt: what it does on a press of ] when it is up, true if it did (false: not up just now). */

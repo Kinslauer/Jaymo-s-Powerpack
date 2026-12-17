@@ -22,7 +22,7 @@ import net.minecraft.client.Minecraft;
  * it; anything else picked (Sit at first) goes on the press, as a tap of ] does. ] is the wheel's key again: tap, the last
  * pick (a picked ability as a tap of its key), hold, the wheel; Sneak + double ] is gone.
  *
- * <p>(Andy, 2026-12-16) While a prompt names ] for a wheel option ({@link WheelPrompts}, the Takedowns window), a press of
+ * <p>(Andy, 2026-12-16) While a prompt names ] for a wheel option ({@link WheelPrompts}), a press of
  * ] or of the Wheel pick key goes straight there instead.
  */
 final class MeditateClient {

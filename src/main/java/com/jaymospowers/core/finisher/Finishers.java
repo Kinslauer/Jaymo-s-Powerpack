@@ -186,12 +186,6 @@ public final class Finishers {
 	/** (0.15.146) A basic move's wear on a tool that isn't made for it (share of its durability a blow, at least the minimum), and on a weapon. */
 	static final float IMPROVISED_WEAR = 0.12F;
 	static final int IMPROVISED_WEAR_MIN = 4, WEAPON_WEAR = 1;
-	/**
-	 * (0.18.97) Question or kill: once the hold is full, how far you turn your view to choose (degrees: left questions,
-	 * right kills), and how long the choice waits before you're taken to have thought better of it (ticks).
-	 */
-	public static final float CHOOSE_DEGREES = 14.0F;
-	static final int CHOOSE_TICKS = 100;
 	/** (0.18.97) How long you may hold someone for questioning (ticks), and when their talk opens (once the pose has settled). */
 	public static final int QUESTION_TICKS = 20 * 60;
 	static final int QUESTION_OPEN = 10;
@@ -465,7 +459,7 @@ public final class Finishers {
 		K_BLUNT(38, new int[] {12, 25}, Strike.CRUSH),
 		/** Beaten Down, bare hands: dropped to a knee over them, two hammer fists, and both fists together on the last. */
 		K_FIST(38, new int[] {9, 15, 26}, Strike.CRUSH),
-		// ---- the Takedowns window's knockouts (picks page "Rebind and takedowns windows"): non-lethal, and they're left out
+		// ---- the spare's knockouts (Shift + right click; picks page "Rebind and takedowns windows"): non-lethal, and they're left out
 		// cold where they drop, sleeping it off. Kept last so no other kind's number moves -------------------------------
 		/** Choked Out: an arm hooked round the throat from behind, the other hand over the mouth, held through the struggle till they go limp. */
 		KO_CHOKE(56, new int[] {18, 32, 46}, Strike.SILENT),
@@ -655,10 +649,6 @@ public final class Finishers {
 	private static final class Hold {
 		final LivingEntity body;
 		long start;
-		/** (0.18.97) When the choice (question or kill) was put to them, or -1 while the hold still fills. */
-		long choosing = -1L;
-		/** The choice was put on one on their feet, taken from behind with a weapon in hand: the choke hold, or the stealth kill. */
-		boolean fromBehind;
 
 		Hold(LivingEntity body, long start) {
 			this.body = body;
@@ -677,38 +667,17 @@ public final class Finishers {
 		}
 	}
 
-	/** (0.18.97) Server → client: the hold on this body is full; question (turn left) or kill (turn right). -1: the choice is gone. */
-	public record Choose(int target) implements CustomPacketPayload {
-		public static final Type<Choose> TYPE = new Type<>(JaymosPowers.id("finisher_choose"));
-		public static final StreamCodec<ByteBuf, Choose> CODEC = ByteBufCodecs.VAR_INT.map(Choose::new, Choose::target);
-
-		@Override
-		public Type<Choose> type() {
-			return TYPE;
-		}
-	}
-
-	/** (0.18.97) Client → server: what was chosen for the body (entity id): question them, or kill them. */
-	public record Pick(int target, boolean question) implements CustomPacketPayload {
-		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("finisher_pick"));
-		public static final StreamCodec<ByteBuf, Pick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Pick::target, ByteBufCodecs.BOOL,
-			Pick::question, Pick::new);
-
-		@Override
-		public Type<Pick> type() {
-			return TYPE;
-		}
-	}
-
 	/**
-	 * Client → server: the Takedowns window's pick for the body (entity id): {@code lethal} (turned left: the stealth kill or
-	 * the execution) or not (turned right: a knockout, Quiet Word's hold, or the power's takedown). Picks page "Rebind and
-	 * takedowns windows".
+	 * Client → server: a takedown on the body (entity id) while the hint offers one: {@code lethal} (Shift + left click: the
+	 * stealth kill or the execution) or not (Shift + right click, "Spare": put out cold, held for questioning, Quiet Word's
+	 * hold, or the power's takedown). Andy (2026-12-17): "its too hectic to turn the screen during a fight, kill should be
+	 * accessed through shift left click and non lethal through shift right click". {@code question} (the picks: "Shift +
+	 * right tap puts them out cold, Shift + right hold (0.5 s) questions them"): the spare held on, to question them.
 	 */
-	public record Takedown(int target, boolean lethal) implements CustomPacketPayload {
+	public record Takedown(int target, boolean lethal, boolean question) implements CustomPacketPayload {
 		public static final Type<Takedown> TYPE = new Type<>(JaymosPowers.id("takedown_pick"));
 		public static final StreamCodec<ByteBuf, Takedown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Takedown::target, ByteBufCodecs.BOOL,
-			Takedown::lethal, Takedown::new);
+			Takedown::lethal, ByteBufCodecs.BOOL, Takedown::question, Takedown::new);
 
 		@Override
 		public Type<Takedown> type() {
@@ -815,13 +784,9 @@ public final class Finishers {
 		});
 		// held in, both sides, till the killing blow (and the held one's struggle)
 		ExecutionLock.register();
-		// (0.18.97) question or kill
-		PayloadTypeRegistry.clientboundPlay().register(Choose.TYPE, Choose.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> picked(ctx.player(), payload.target(), payload.question()));
-		// the Takedowns window: lethal or not, on whoever it was opened on
+		// Shift + left or right click on someone the hint offers a takedown on: kill or spare
 		PayloadTypeRegistry.serverboundPlay().register(Takedown.TYPE, Takedown.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Takedown.TYPE, (payload, ctx) -> takedown(ctx.player(), payload.target(), payload.lethal()));
+		ServerPlayNetworking.registerGlobalReceiver(Takedown.TYPE, (payload, ctx) -> takedown(ctx.player(), payload.target(), payload.lethal(), payload.question()));
 		PlayerQuestioning.register();
 		// (busy: a use still held from before does nothing to them either)
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
@@ -1417,50 +1382,26 @@ public final class Finishers {
 			boolean quick = player.isShiftKeyDown() && player.isWithinEntityInteractionRange(hold.body, SLACK) && !finishable(player, hold.body)
 				&& quickKillable(player, hold.body) && move(player, player.getMainHandItem()) != null
 				&& com.jaymospowers.combat.HitStreak.fell(level, player, hold.body);
-			// (0.18.97) Quiet Word: one on their feet who hasn't noticed you, taken from behind
 			// (Andy, 2026-11-20: "Holding left click should execute period, ive found it isnt intuitive enough right now for new
 			// players") on someone down, a hold of attack is the execution with no sneak; taking one on their feet from behind
-			// (and the hit streak's quick kill, above) still wants sneak, so a held swing in a fight stays a swing
-			boolean choke = !quick && player.isShiftKeyDown() && !finishable(player, hold.body) && chokeable(player, hold.body) && unaware(player, hold.body);
-			// the stealth kill, everyone's: one on their feet who never saw you, taken from behind with a weapon in hand
-			// (Quiet Word's choke, above, is the empty hand's, so the two never ask for the same hold)
-			boolean stealth = !quick && !choke && player.isShiftKeyDown() && !finishable(player, hold.body) && stealthKillable(player, hold.body)
+			// (and the hit streak's quick kill, above) still wants sneak, so a held swing in a fight stays a swing.
+			// The stealth kill, everyone's: one on their feet who never saw you, taken from behind with a weapon in hand. Attack
+			// only ever kills (Andy, 2026-12-17): Quiet Word's choke hold is Shift + right click's ({@link #takedown})
+			boolean stealth = !quick && player.isShiftKeyDown() && !finishable(player, hold.body) && stealthKillable(player, hold.body)
 				&& unaware(player, hold.body);
-			if (!player.isWithinEntityInteractionRange(hold.body, SLACK) || !finishable(player, hold.body) && !choke && !stealth && !quick) {
+			if (!player.isWithinEntityInteractionRange(hold.body, SLACK) || !finishable(player, hold.body) && !stealth && !quick) {
 				// (still on their feet, or not yet in reach: it counts from when they're down in front of you)
 				hold.start = now;
 				continue;
 			}
 			long held = now - hold.start;
-			if (choke) {
-				if (held >= COMMIT_TICKS) {
-					it.remove();
-					begin(level, player, hold.body, Kind.Q_CHOKE);
-				}
-				continue;
-			}
 			if (stealth) {
 				Kind kind = stealthKind(player);
 				if (kind != null && asleep(hold.body)) {
 					// asleep: the same kill, played leant over them where they lie
 					kind = kind.asleep();
 				}
-				if (held >= COMMIT_TICKS && kind != null && !kind.sleeper() && hold.choosing < 0L && canChoke(player, hold.body)) {
-					// (2026-12-13) Quiet Word with a weapon in hand: question them in the choke hold (the blade at the throat,
-					// the gun to the head) or kill them, the same turn left or right as over someone down
-					hold.choosing = now;
-					hold.fromBehind = true;
-					ServerPlayNetworking.send(player, new Choose(hold.body.getId()));
-					continue;
-				}
-				if (hold.choosing >= 0L) {
-					if (now - hold.choosing > CHOOSE_TICKS) {
-						// (you thought better of it)
-						it.remove();
-						ServerPlayNetworking.send(player, new Choose(-1));
-					}
-					continue;
-				}
+				// (no question put: with Quiet Word, the choke hold to question them in is Shift + right click's)
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
 					// (one on their feet: the weapon's own, with Tools of the Trade)
@@ -1504,22 +1445,7 @@ public final class Finishers {
 				}
 				continue;
 			}
-			// (a quick kill is the kill: no question put)
-			if (held >= COMMIT_TICKS && hold.choosing < 0L && !quick && mayQuestion(player, hold.body)) {
-				// (0.18.97) Andy: "holding right click for the execution now has you select either question or kill dragging
-				// either left or right": the client shows the choice and says which way you turned
-				hold.choosing = now;
-				ServerPlayNetworking.send(player, new Choose(hold.body.getId()));
-				continue;
-			}
-			if (hold.choosing >= 0L) {
-				if (now - hold.choosing > CHOOSE_TICKS) {
-					// (you thought better of it)
-					it.remove();
-					ServerPlayNetworking.send(player, new Choose(-1));
-				}
-				continue;
-			}
+			// (Andy, 2026-12-17: no turning to choose in a fight) attack is the kill; questioning is Shift + right click's
 			if (held >= COMMIT_TICKS) {
 				it.remove();
 				kill(level, player, hold.body);
@@ -1578,10 +1504,11 @@ public final class Finishers {
 	public static final float BOSS_SHARE = 1.0F / 3.0F;
 	static final double BOSS_THROW = 1.2;
 
-	private record Sweep(LivingEntity body, long at) {
+	/** {@code spare}: what follows the sweep is the spare (Shift + right click: {@link #spare}), not the kill; {@code question}: held to question them. */
+	private record Sweep(LivingEntity body, long at, boolean spare, boolean question) {
 	}
 
-	/** Player → the body they've just swept to the ground, and when the finisher follows. */
+	/** Player → the body they've just swept to the ground, and when the finisher (or the spare) follows. */
 	private static final Map<UUID, Sweep> SWEEPS = new HashMap<>();
 
 	/** Broken and reeling on a knee, but on their feet: not downed, tripped or otherwise flat already. */
@@ -1593,22 +1520,31 @@ public final class Finishers {
 	/** The press on one whose posture is broken: a standing finisher, or a sweep to the ground and the usual one after. */
 	static void finishBroken(ServerLevel level, ServerPlayer player, LivingEntity body) {
 		Kind standing = standingKind(level, player);
-		boolean boss = com.jaymospowers.core.wounds.Mortality.boss(body);
-		if (standing != null && (boss || !com.jaymospowers.core.wounds.Tripped.sweepable(body) || level.getRandom().nextFloat() < STANDING_CHANCE)) {
+		if (standing != null && (com.jaymospowers.core.wounds.Mortality.boss(body) || !com.jaymospowers.core.wounds.Tripped.sweepable(body)
+			|| level.getRandom().nextFloat() < STANDING_CHANCE)) {
 			com.jaymospowers.combat.Poise.holdBroken(body, standing.length + 10);
 			begin(level, player, body, standing);
 			return;
 		}
+		sweep(level, player, body, false, false);
+	}
+
+	/**
+	 * One quick move on one whose posture is broken: a shove and a hooked leg, and they're on the ground in front of you;
+	 * once they've landed ({@link #SWEEP_TICKS}) the kill follows, or with {@code spare} the spare (Shift + right click).
+	 * False if they couldn't be swept.
+	 */
+	static boolean sweep(ServerLevel level, ServerPlayer player, LivingEntity body, boolean spare, boolean question) {
 		if (!com.jaymospowers.core.wounds.Tripped.knockDown(body, SWEPT_TICKS)) {
-			return;
+			return false;
 		}
-		// one quick move: a shove and a hooked leg, and they're on the ground in front of you
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		level.playSound(null, body.getX(), body.getY() + 0.5, body.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.8F);
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GENERIC_BIG_FALL, SoundSource.PLAYERS, 0.8F, 0.9F);
 		TARGETED.put(body.getUUID(), player.getUUID());
 		root(player, true);
-		SWEEPS.put(player.getUUID(), new Sweep(body, level.getGameTime() + SWEEP_TICKS));
+		SWEEPS.put(player.getUUID(), new Sweep(body, level.getGameTime() + SWEEP_TICKS, spare, question));
+		return true;
 	}
 
 	/** The usual finisher after a sweep, once they've landed. */
@@ -1634,7 +1570,11 @@ public final class Finishers {
 			LivingEntity body = sweep.body();
 			if (player.isAlive() && !Downed.isDowned(player) && !busy(player) && body.isAlive() && body.level() == level
 				&& player.distanceTo(body) <= MAX_DISTANCE && finishable(player, body)) {
-				kill(level, player, body);
+				if (sweep.spare()) {
+					spare(level, player, body, sweep.question());
+				} else {
+					kill(level, player, body);
+				}
 			}
 		}
 	}
@@ -1725,11 +1665,11 @@ public final class Finishers {
 	// ---- (0.18.97) question or kill ---------------------------------------------------------------------------------------
 
 	/**
-	 * (0.18.97) Whether the full hold on {@code body} puts the choice to {@code player}: Andy, "you can question downed
+	 * (0.18.97) Whether {@code player} may hold {@code body} for questioning (Shift + right click, once they're down): Andy, "you can question downed
 	 * humanoids, unlocked in the tree ... goblins, orcs and players count". Kingdoms' Interrogation perk (Will); a player
 	 * always can be questioned, and the rest only if Kingdoms says they can talk ({@code Questioning.questionable}).
 	 */
-	static boolean mayQuestion(ServerPlayer player, LivingEntity body) {
+	public static boolean mayQuestion(Player player, LivingEntity body) {
 		if (!KINGDOMS || KINGDOMS_RANK == null || player.isSpectator()) {
 			return false;
 		}
@@ -1762,8 +1702,8 @@ public final class Finishers {
 
 	/**
 	 * (2026-12-13) Quiet Word's choke hold could be put on {@code entity}, whatever is in hand: one who talks, on their feet,
-	 * and {@code player} has Quiet Word and stands behind them. With a weapon (or Silent Snap) the hold asks first: question
-	 * them in it, or the stealth kill ({@code Hold#fromBehind}).
+	 * and {@code player} has Quiet Word and stands behind them. Shift + right click puts it on (whatever is in hand); with a
+	 * weapon (or Silent Snap), Shift + left click is the stealth kill instead.
 	 */
 	public static boolean canChoke(Player player, Entity entity) {
 		if (!(entity instanceof LivingEntity body) || body instanceof Player || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body)
@@ -1930,10 +1870,10 @@ public final class Finishers {
 			&& !player.getMainHandItem().isEmpty() && weaponsUnlocked(player);
 	}
 
-	// ---- the Takedowns window (picks page "Rebind and takedowns windows") -----------------------------------------------
+	// ---- kill and spare: Shift + left and right click (Andy, 2026-12-17; was the Takedowns window) ----------------------
 
 	/**
-	 * Whether the Takedowns window has a lethal takedown for {@code entity} close by (either side; the client's guess at
+	 * Whether Shift + left click has a lethal takedown ("Kill") for {@code entity} close by (either side; the client's guess at
 	 * {@link #unaware} is looser, the server decides): the execution on one down in front of you, with something that
 	 * finishes them, or the stealth kill on one who hasn't seen you (with what's in hand, or the weapon's own).
 	 */
@@ -1949,11 +1889,20 @@ public final class Finishers {
 	}
 
 	/**
-	 * Whether the Takedowns window has a close non-lethal takedown for {@code entity}: one down in front of you put out cold,
-	 * Quiet Word's choke hold, or the choke-out (smothered, if they lie asleep) on one who hasn't seen you. The power's own
+	 * Whether Shift + right click has a close non-lethal takedown ("Spare") for {@code entity}: one down in front of you held
+	 * for questioning (a questioning perk) or put out cold, Quiet Word's choke hold, or the choke-out (smothered, if they lie
+	 * asleep) on one who hasn't seen you. The power's own
 	 * takedowns, further off, are {@code combat.Takedowns#powerTakedown}'s.
 	 */
 	public static boolean quietTakedown(Player player, Entity entity) {
+		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive() || !player.isWithinEntityInteractionRange(body, SLACK)) {
+			return false;
+		}
+		return questionTakedown(player, body) || outColdTakedown(player, body);
+	}
+
+	/** The spare's short hold on {@code entity}: one down put out cold, or one unaware choked (Quiet Word's hold, or the choke-out). */
+	public static boolean outColdTakedown(Player player, Entity entity) {
 		if (!(entity instanceof LivingEntity body) || body == player || !body.isAlive() || !player.isWithinEntityInteractionRange(body, SLACK)) {
 			return false;
 		}
@@ -1961,6 +1910,12 @@ public final class Finishers {
 			return !(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body);
 		}
 		return unaware(player, body) && (canChoke(player, body) || knockoutable(player, body));
+	}
+
+	/** The spare held on ({@link Takedown#question}): one down in front of you held for questioning, with a questioning perk. */
+	public static boolean questionTakedown(Player player, Entity entity) {
+		return entity instanceof LivingEntity body && body != player && body.isAlive() && player.isWithinEntityInteractionRange(body, SLACK)
+			&& finishable(player, body) && mayQuestion(player, body);
 	}
 
 	/**
@@ -1982,8 +1937,8 @@ public final class Finishers {
 		return asleep(body) || behind(player, body);
 	}
 
-	/** The Takedowns window's pick, on the server: what it asked for if it's still there to do, else nothing. */
-	private static void takedown(ServerPlayer player, int id, boolean lethal) {
+	/** Shift + left or right click on someone the hint offers a takedown on, on the server: what it asked for if it's still there to do, else nothing. */
+	private static void takedown(ServerPlayer player, int id, boolean lethal, boolean question) {
 		if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || Downed.isDowned(player) || busy(player) || player.isSpectator()
 			|| !(level.getEntity(id) instanceof LivingEntity body) || body == player || !body.isAlive()) {
 			return;
@@ -1991,6 +1946,10 @@ public final class Finishers {
 		HOLDING.remove(player.getUUID());
 		if (lethal) {
 			if (!lethalTakedown(player, body)) {
+				return;
+			}
+			if (standingBroken(body)) {
+				finishBroken(level, player, body);
 				return;
 			}
 			if (finishable(player, body)) {
@@ -2009,9 +1968,15 @@ public final class Finishers {
 			begin(level, player, body, own != null ? own : kind);
 			return;
 		}
-		if (quietTakedown(player, body)) {
-			if (finishable(player, body)) {
-				begin(level, player, body, Kind.KO_SMOTHER);
+		if (question ? questionTakedown(player, body) : outColdTakedown(player, body)) {
+			if (standingBroken(body)) {
+				// (broken, on a knee: swept to the ground first, as the kill does, then spared there)
+				if (!sweep(level, player, body, true, question)) {
+					// (too big to sweep: spared where they kneel)
+					spare(level, player, body, question);
+				}
+			} else if (finishable(player, body)) {
+				spare(level, player, body, question);
 			} else if (canChoke(player, body)) {
 				begin(level, player, body, Kind.Q_CHOKE);
 			} else {
@@ -2019,7 +1984,21 @@ public final class Finishers {
 			}
 			return;
 		}
-		com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
+		if (!question) {
+			com.jaymospowers.combat.Takedowns.powerTakedown(player, body);
+		}
+	}
+
+	/**
+	 * Sparing one down in front of you: with {@code question}, held for questioning if you may ({@link #mayQuestion}; the
+	 * hold for what's in hand), else put out cold.
+	 */
+	private static void spare(ServerLevel level, ServerPlayer player, LivingEntity body, boolean question) {
+		if (question && mayQuestion(player, body)) {
+			begin(level, player, body, questioner(player));
+		} else if (!(body instanceof Player) && com.jaymospowers.core.wounds.Knockout.chokeable(body)) {
+			begin(level, player, body, Kind.KO_SMOTHER);
+		}
 	}
 
 	/** (0.18.97) {@code body} hasn't noticed {@code player}: not after them, and not hurt by them lately. */
@@ -2031,39 +2010,6 @@ public final class Finishers {
 	private static void questionEnded(ServerPlayer player, LivingEntity body, boolean spared) {
 		KingdomsQuestioning.ended(player, body, spared);
 		PlayerQuestioning.ended(player, body);
-	}
-
-	/** (0.18.97) The client's pick for the body it was asked about: question or kill. */
-	private static void picked(ServerPlayer player, int target, boolean question) {
-		Hold hold = HOLDING.get(player.getUUID());
-		if (hold == null || hold.choosing < 0L || hold.body.getId() != target || !(player.level() instanceof ServerLevel level)
-			|| !hold.body.isAlive()) {
-			return;
-		}
-		if (hold.fromBehind) {
-			// (on their feet, from behind: still unaware of you, and still behind them)
-			HOLDING.remove(player.getUUID());
-			Kind kind = stealthKind(player);
-			if (!canChoke(player, hold.body) || !unaware(player, hold.body) || kind == null) {
-				return;
-			}
-			if (question) {
-				begin(level, player, hold.body, Kind.Q_CHOKE);
-			} else {
-				Kind own = StealthMoves.move(player, level.getRandom());
-				begin(level, player, hold.body, own != null ? own : kind);
-			}
-			return;
-		}
-		if (!finishable(player, hold.body)) {
-			return;
-		}
-		HOLDING.remove(player.getUUID());
-		if (question) {
-			begin(level, player, hold.body, questioner(player));
-		} else {
-			kill(level, player, hold.body);
-		}
 	}
 
 	/** (0.18.97) How {@code player} holds someone for questioning, by what's in hand. */
