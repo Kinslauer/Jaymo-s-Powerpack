@@ -30,9 +30,10 @@ import org.jspecify.annotations.Nullable;
  * three lines, stepped with F held and the wheel (the client's {@code GuardLineScroll}; the wheel alone still picks a
  * limb when locked on):
  * <ul>
- * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
- * ({@link #COVERED_PARRY}); a blow at the legs meets only the weapon's own share of it.</li>
- * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
+ * <li><b>High</b> covers the head and shoulders: its parry window is longer against a blow there ({@link #COVERED_PARRY})
+ * and shorter against one at the legs. Like every raised guard, it stops a blow from the front whole on any line (Andy,
+ * 2026-12-17: "lines only change the parry window").</li>
+ * <li><b>Low</b> covers the legs and hips, and is as quick to miss the parry against the head.</li>
  * <li><b>Middle</b> stops every blow whole, on any line, for wind ({@link Guard#BLOCK_WIND_PER_DAMAGE}), with the
  * usual parry window. Andy (Vanilla+ 2026-12-12): "blocking should always start in the middle, that way you dont have be
  * percise with a scroll, you can always repull guard to get a middle block. middle block should defend against
@@ -41,8 +42,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * High and low keep their bonuses: the longer parry window on the covered line, a shield's repel.
  * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
- * when it wound up ({@link #pick}; its glint shows it, {@code AttackTells}). Mobs aim at the line your stance leaves
- * open more often than not, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
+ * when it wound up ({@link #pick}; the cue round your crosshair shows it, {@code AttackTells}). Veterans aim at the
+ * line your stance leaves open more often than not ({@link #aimsAtGaps}), plain monsters at any line alike, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
  * decides the swings you throw unlocked ({@code RegionSwings}) and how the guard is held ({@code ParryPose},
  * {@code GuardTrack}).
  */
@@ -63,7 +64,10 @@ public final class GuardStances {
 	static final float MIDDLE_SHARE = 1.0F;
 	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on the open line. */
 	static final int COVERED_PARRY = 2, OPEN_PARRY = 2;
-	/** A mob facing a stance aims at the open line this share of the time, at the covered line this share, else the middle. */
+	/**
+	 * A trained fighter or a veteran ({@link #aimsAtGaps}) facing a stance aims at the open line this share of the time, at
+	 * the covered line this share, else the middle. A plain monster picks any of the three alike.
+	 */
 	static final float OPEN_PICK = 0.55F, COVERED_PICK = 0.15F;
 	/** Facing the middle guard: high this share of the time, low this share, else the middle. */
 	static final float MID_HIGH_PICK = 0.3F, MID_LOW_PICK = 0.25F;
@@ -203,12 +207,28 @@ public final class GuardStances {
 		if (mob.getMainHandItem().isEmpty() && BodyPlan.of(mob) == BodyPlan.QUADRUPED) {
 			return LOW;
 		}
-		int stance = stance(target);
 		float roll = mob.getRandom().nextFloat();
+		if (!aimsAtGaps(mob)) {
+			// (Andy's pick b2, 2026-12-17) a plain monster (a zombie, a skeleton) doesn't read your guard: any line alike
+			return roll < 1.0F / 3.0F ? HIGH : roll < 2.0F / 3.0F ? LOW : MID;
+		}
+		int stance = stance(target);
 		if (stance == MID) {
 			return roll < MID_HIGH_PICK ? HIGH : roll < MID_HIGH_PICK + MID_LOW_PICK ? LOW : MID;
 		}
 		return roll < OPEN_PICK ? -stance : roll < OPEN_PICK + COVERED_PICK ? stance : MID;
+	}
+
+	/**
+	 * Whether {@code mob} reads a guard and aims at the line it leaves open: a {@link #veteran}, or a fighter Kingdoms
+	 * judges trained or better (its {@code FightSkill}: soldiers, realm guards, illagers, raiders, knights, masters).
+	 */
+	public static boolean aimsAtGaps(Mob mob) {
+		if (veteran(mob)) {
+			return true;
+		}
+		Object step = com.jaymoskitchen.pw.compat.KingdomsCompat.call("FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob);
+		return step instanceof Integer i && i >= 1;
 	}
 
 	/** Another line than {@code shown}, for a feint: the far one if {@code target}'s stance covers {@code shown}, else the open one. */
@@ -286,14 +306,9 @@ public final class GuardStances {
 		if (!onLine(victim)) {
 			return blocked;
 		}
-		int stance = stance(victim);
-		int line = line(victim, source);
-		if (line == stance) {
-			return Math.max(blocked, damage * COVERED_SHARE);
-		}
-		// the line it leaves open: the weapon's own share, as from anyone in front (Andy, 2026-12-14: "it should now block
-		// damage from everyone in front of you"; a sliver let mobs that aimed at the open line hit through it)
-		return blocked;
+		// (Andy's pick b1, 2026-12-17: "Stop all of it from the front again; lines only change the parry window") a raised
+		// guard stops a blow from the front whole on any line; the line only widens or narrows the parry window
+		return Math.max(blocked, damage * COVERED_SHARE);
 	}
 
 	/**
