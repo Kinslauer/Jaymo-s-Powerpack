@@ -49,7 +49,9 @@ public final class WeaponLeanings {
 			STATES.remove(mob);
 			return;
 		}
-		if ((mob.tickCount + mob.getId()) % EVERY != 0 || WeaponSense.swapping(mob) || mob.distanceTo(foe) > NEAR) {
+		if ((mob.tickCount + mob.getId()) % EVERY != 0 || WeaponSense.swapping(mob) || mob.distanceTo(foe) > NEAR
+			// (a lists bout's fighter keeps the discipline's weapon: forms.Bouts)
+			|| com.jaymoskingdoms.forms.Bouts.lentTo(mob)) {
 			return;
 		}
 		long now = level.getGameTime();
