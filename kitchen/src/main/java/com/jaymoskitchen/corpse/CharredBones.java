@@ -77,6 +77,13 @@ public final class CharredBones {
 	static final float SKELETON_HEIGHT = 1.99F;
 	/** How far below a hook a frame taken off it is let down to find the floor (blocks). */
 	static final int HOOK_DROP = 8;
+	/** On an animal's frame nobody has picked a bone from or struck yet: it can still be taken whole ({@link #takeWhole}). */
+	static final String WHOLE_TAG = "jaymoskitchen.frame_whole";
+	/** The scraps of flesh still on bones the rot has done with (of {@link Wear#SCRAPS_MOST}). */
+	static final int ROTTED_SCRAPS = 2;
+	/** Bones a skeleton gives ({@link #boneCount}): a man's (this tall), a cow's (this wide); smaller than this wide gives one. */
+	static final int PERSON_BONES_MIN = 3, PERSON_BONES_MAX = 5, BEAST_BONES_MIN = 4, BEAST_BONES_MAX = 6;
+	static final float PERSON_HEIGHT = 1.8F, BEAST_WIDTH = 0.9F, SMALL_WIDTH = 0.5F;
 
 	/** A vaporized body's skeleton, to be laid once its unmaking has played ({@link #VAPOR_TICKS}). */
 	private record Pending(ServerLevel level, long at, double x, double y, double z, float yaw, float height, EntityType<?> type,
@@ -147,22 +154,46 @@ public final class CharredBones {
 	 */
 	static void leave(ServerLevel level, CorpseEntity burned) {
 		if (!is(burned) && !burned.isInLava() && burned.kind() != CorpseKind.SKELETON) {
-			remains(level, burned, true);
+			remains(level, burned, true, 0, false);
 		}
 	}
 
 	/** {@code body} is butchered to the bone: it's gone, and its frame is left where it was (let down to the floor off a hook). */
 	static void butchered(ServerLevel level, CorpseEntity body) {
 		if (!body.isRemoved()) {
-			remains(level, body, false);
+			remains(level, body, false, Wear.SCRAPS_MOST, false);
 			body.discard();
 		}
 	}
 
-	private static void remains(ServerLevel level, CorpseEntity body, boolean charred) {
+	/**
+	 * Andy (2026-12-17, the Flesh and Bone video: "i want it"): a body that has lain until the rot is done is bones now, not
+	 * gone. Its skeleton is left where it lay with the last scraps of flesh on it ({@link #ROTTED_SCRAPS}), still wearing
+	 * what it wore and holding what was in its pockets ("armour stays on the skeleton until you search it"). The caller
+	 * takes the body away. Null if it has no skeleton to leave ({@link #hasSkeleton}).
+	 */
+	static @Nullable CorpseEntity rotted(ServerLevel level, CorpseEntity body) {
+		return body.isRemoved() ? null : remains(level, body, false, ROTTED_SCRAPS, true);
+	}
+
+	/**
+	 * Eaten to the bone ({@link CorpseEntity#tearApart}): its skeleton is left, red with what the eaters didn't strip
+	 * ({@link Wear#SCRAPS_MOST}), in place of the ribs, spine and skull that used to lie loose. What it wore was dropped
+	 * by the meal. The caller takes the body away. Null if it has no skeleton to leave.
+	 */
+	static @Nullable CorpseEntity eatenBare(ServerLevel level, CorpseEntity body) {
+		return body.isRemoved() ? null : remains(level, body, false, Wear.SCRAPS_MOST, false);
+	}
+
+	/**
+	 * What remains of {@code body}: its skeleton (charred, or with {@code scraps} of flesh on it), and with {@code keepGear}
+	 * the gear it wore and its pockets, which go onto the bones. A dead zombie's bones get up as a skeleton when the
+	 * zombie would have ({@link CorpseEntity#bonesRise}).
+	 */
+	private static @Nullable CorpseEntity remains(ServerLevel level, CorpseEntity body, boolean charred, int scraps, boolean keepGear) {
 		EntityType<?> type = body.isPlayerCorpse() ? EntityTypes.PLAYER : body.sourceType();
 		if (type == null || !hasSkeleton(type)) {
-			return;
+			return null;
 		}
 		double y = body.getY();
 		if (body.onHook()) {
@@ -174,27 +205,49 @@ public final class CharredBones {
 			}
 			y = pos.getY();
 		}
-		lay(level, body.getX(), y, body.getZ(), body.getYRot(), type.getDimensions().height() * lookScale(body.look()), type,
-			body.look(), charred, body.missing());
+		CompoundTag gear = null;
+		List<ItemStack> pockets = List.of();
+		if (keepGear && !charred && !body.isPlayerCorpse() && body.kind() != CorpseKind.PLAYER) {
+			CompoundTag tag = CorpseEntity.parse(body.look());
+			gear = tag == null ? null : tag.getCompoundOrEmpty("equipment").copy();
+			pockets = body.takeLoot();
+		}
+		float scale = lookScale(body.look());
+		CorpseEntity left = lay(level, body.getX(), y, body.getZ(), body.getYRot(), type.getDimensions().height() * scale, type,
+			body.look(), charred, body.missing(), scraps, gear, pockets);
+		if (left != null && !charred && body.kind() == CorpseKind.ZOMBIE) {
+			left.bonesRise(body);
+		}
+		return left;
 	}
 
 	/**
 	 * Lays a skeleton {@code height} blocks tall at {@code x}, {@code y}, {@code z}, its head toward {@code yaw}: an animal's
-	 * frame (drawn from its bone stand model), or a person's skeleton as a ragdoll; charred, or bare from butchering.
+	 * frame (drawn from its bone stand model), or a person's skeleton as a ragdoll; charred, or bare with {@code scraps} of
+	 * flesh on it. A person's skeleton wears {@code gear} (the body's equipment, as in its look) if given; {@code pockets}
+	 * goes into it either way.
 	 */
-	private static void lay(ServerLevel level, double x, double y, double z, float yaw, float height,
+	private static @Nullable CorpseEntity lay(ServerLevel level, double x, double y, double z, float yaw, float height,
 			EntityType<?> type, String look, boolean charred, int missing) {
+		return lay(level, x, y, z, yaw, height, type, look, charred, missing, 0, null, List.of());
+	}
+
+	private static @Nullable CorpseEntity lay(ServerLevel level, double x, double y, double z, float yaw, float height,
+			EntityType<?> type, String look, boolean charred, int missing, int scraps, @Nullable CompoundTag gear, List<ItemStack> pockets) {
+		RandomSource random = level.getRandom();
+		int count = boneCount(type, height, random);
 		if (Skeletons.ANIMALS.containsKey(BuiltInRegistries.ENTITY_TYPE.getKey(type))) {
 			CorpseEntity frame = new CorpseEntity(Corpses.CORPSE, level);
 			frame.snapTo(x, y, z, yaw, 0.0F);
-			frame.setUp(look, CorpseKind.SKELETON, List.of(), 0);
+			frame.setUp(look, CorpseKind.SKELETON, pockets, count);
 			frame.setMissing(missing);
-			finish(level, frame, charred);
-			return;
+			frame.addTag(WHOLE_TAG);
+			finish(level, frame, charred, scraps);
+			return frame;
 		}
 		Skeleton skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.TRIGGERED);
 		if (skeleton == null) {
-			return;
+			return null;
 		}
 		skeleton.snapTo(x, y, z, yaw, 0.0F);
 		float scale = Mth.clamp(height / SKELETON_HEIGHT, 0.3F, 3.0F);
@@ -202,22 +255,68 @@ public final class CharredBones {
 		if (size != null && Math.abs(scale - 1.0F) > 0.01F) {
 			size.setBaseValue(scale);
 		}
+		String bonesLook = Corpses.look(skeleton);
+		if (gear != null && !gear.isEmpty()) {
+			// what the body wore stays on its bones until someone searches them
+			CompoundTag tag = CorpseEntity.parse(bonesLook);
+			if (tag != null) {
+				tag.put("equipment", gear);
+				bonesLook = tag.toString();
+			}
+		}
 		CorpseEntity bones = new CorpseEntity(Corpses.CORPSE, level);
 		bones.snapTo(x, y, z, yaw, 0.0F);
-		bones.setUp(Corpses.look(skeleton), CorpseKind.SKELETON, List.of(), 0);
-		RandomSource random = level.getRandom();
+		bones.setUp(bonesLook, CorpseKind.SKELETON, pockets, count);
 		RagdollRig rig = RagdollShapes.rig(EntityTypes.SKELETON, 0.6F * scale, SKELETON_HEIGHT * scale);
 		bones.startRagdoll(RagdollBody.lying(rig, x, y, z, yaw, random.nextBoolean(), random.nextLong()));
 		bones.setMissing(missing);
-		finish(level, bones, charred);
+		finish(level, bones, charred, scraps);
+		return bones;
 	}
 
-	private static void finish(ServerLevel level, CorpseEntity bones, boolean charred) {
-		bones.setWear(Wear.withFlag(charred ? Wear.with(0, Wear.CHAR, Wear.LEVELS) : 0, Wear.FRAME_BIT, true));
+	private static void finish(ServerLevel level, CorpseEntity bones, boolean charred, int scraps) {
+		int wear = Wear.withFlag(charred ? Wear.with(0, Wear.CHAR, Wear.LEVELS) : 0, Wear.FRAME_BIT, true);
+		bones.setWear(charred ? wear : Wear.with(wear, Wear.SCRAPS, Math.min(scraps, Wear.SCRAPS_MOST)));
 		if (charred) {
 			bones.addTag(TAG);
 		}
 		level.addFreshEntity(bones);
+	}
+
+	/**
+	 * Andy's pick (2026-12-17): bones by size: a man's skeleton gives {@link #PERSON_BONES_MIN} to
+	 * {@link #PERSON_BONES_MAX}, a cow's {@link #BEAST_BONES_MIN} to {@link #BEAST_BONES_MAX}, a chicken's one, more or
+	 * fewer for bigger or smaller, and a giant's more ({@link Corpses#GIANT_CARCASSES}).
+	 */
+	static int boneCount(EntityType<?> type, float height, RandomSource random) {
+		float scale = height / Math.max(0.1F, type.getDimensions().height());
+		int count;
+		if (type == EntityTypes.PLAYER || type.builtInRegistryHolder().is(PEOPLE) || type.builtInRegistryHolder().is(Corpses.SKELETON_CORPSES)) {
+			count = Math.round((PERSON_BONES_MIN + random.nextInt(PERSON_BONES_MAX - PERSON_BONES_MIN + 1)) * height / PERSON_HEIGHT);
+		} else if (Corpses.isBird(type) || type.getWidth() * scale < SMALL_WIDTH) {
+			count = 1;
+		} else {
+			count = Math.round((BEAST_BONES_MIN + random.nextInt(BEAST_BONES_MAX - BEAST_BONES_MIN + 1)) * type.getWidth() * scale / BEAST_WIDTH);
+		}
+		if (type.builtInRegistryHolder().is(Corpses.GIANT_CARCASSES)) {
+			count += 2 + random.nextInt(CorpseEntity.GIANT_BONES);
+		}
+		return Math.max(1, count);
+	}
+
+	/**
+	 * Sneak and right click on an animal's frame nobody has picked at or broken ({@link #WHOLE_TAG}): the whole frame is
+	 * taken, as the bone stand's frame bones ({@link Skeletons#frame}). Otherwise false, and a plain click picks a bone.
+	 */
+	static boolean takeWhole(ServerLevel level, CorpseEntity frame, Player player) {
+		var type = frame.sourceType();
+		var id = type == null ? null : BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || id == null || !Skeletons.ANIMALS.containsKey(id)
+				|| !frame.entityTags().contains(WHOLE_TAG) || is(frame)) {
+			return false;
+		}
+		collect(level, frame, player);
+		return true;
 	}
 
 	static void collect(ServerLevel level, CorpseEntity frame, Player player) {

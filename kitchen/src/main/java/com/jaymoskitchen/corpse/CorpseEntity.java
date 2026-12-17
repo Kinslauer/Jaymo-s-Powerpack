@@ -141,6 +141,8 @@ public class CorpseEntity extends Entity {
 	private static final EntityDataAccessor<Integer> TAP = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
 	public static final int TAP_NOTHING = 0, TAP_LOOT = 1, TAP_BONE = 2;
+	/** On a dead zombie's bones: they get up as a skeleton at {@link #riseAt} ({@link #bonesRise}). */
+	static final String BONES_RISE_TAG = "jaymoskitchen.bones_rise";
 	private static final int TAP_CHECK_TICKS = 5;
 	/**
 	 * What it still wears of the Frostborn's work or a smith's limbs ({@link CorpseFitted}: its bits), worked out by the
@@ -239,6 +241,21 @@ public class CorpseEntity extends Entity {
 	 * itself: only one that died infected gets up, when Kingdoms raises it ({@link Corpses#INFECTED_TAG}, {@link #riseNow}).
 	 */
 	private static final int REANIMATE_TICKS = 6000;
+	/**
+	 * Remains (bones left by the rot, an eater or the butcher, {@link Wear#FRAME_BIT}) lie a full in-game day if nobody picks
+	 * them clean or knocks them apart, then crumble (Andy's pick, 2026-12-17).
+	 */
+	private static final int REMAINS_TICKS = 24000;
+	/**
+	 * A zombie that lay a long while gets up weaker: at its most rotted (or eaten) its health is this share lower and its
+	 * pace this share slower. Bared this far ({@link Wear#BARE}), it's bones, and they get up as a skeleton.
+	 */
+	private static final float ROTTED_HEALTH_LOSS = 0.5F, ROTTED_SPEED_LOSS = 0.3F;
+	private static final int BONES_AT_BARE = 3;
+	/** The soonest a dead zombie's bones get up as a skeleton, once they're bones (ticks). */
+	private static final int BONES_RISE_MIN = 600;
+	/** A blow on remains at least this hard grinds the bone it breaks to bone meal (Andy, 2026-12-17). */
+	private static final float BONE_MEAL_DAMAGE = 7.0F;
 	/** Everything else rots away (to rotten flesh) after 10 minutes. */
 	private static final int ROT_TICKS = 12000;
 	/**
@@ -410,6 +427,12 @@ public class CorpseEntity extends Entity {
 	private boolean collapsed;
 	/** Blows that have landed on a skeleton's body ({@link #HITS_APART}). */
 	private int knocks;
+	/**
+	 * Andy's pick (2026-12-17): when a zombie's body gets up (its age, ticks): a random time from {@link #REANIMATE_TICKS}
+	 * to {@link #HOSTILE_ROT_TICKS}, set the first time it's asked ({@link #riseAt}). On a dead zombie's bones
+	 * ({@link #bonesRise}), when they get up as a skeleton. 0 when not yet set, or for a body that doesn't get up this way.
+	 */
+	private int riseAt;
 	/**
 	 * (0.5.51) Hung on a meat hook ({@link Hanging}): the hook (null: not hung), how far the butchering has got
 	 * ({@link Hanging#FRESH} on), the bleeding's length and ticks left, the blood put somewhere so far (grate levels),
@@ -1324,10 +1347,37 @@ public class CorpseEntity extends Entity {
 			return 0;
 		}
 		if (rises()) {
-			return REANIMATE_TICKS;
+			// a zombie rots on its full clock until it gets up (riseAt): how far it got decides how it gets up
+			return kind == CorpseKind.ZOMBIE ? HOSTILE_ROT_TICKS : REANIMATE_TICKS;
 		}
 		return rotTicks();
 	}
+
+	/**
+	 * When it gets up (its age, ticks): a skeleton's body at {@link #REANIMATE_TICKS}; a zombie's at a random time from
+	 * then until its rot would be done (Andy's pick, 2026-12-17: "Random rise, 5 to 20 min"), set once and kept.
+	 */
+	int riseAt() {
+		if (kind != CorpseKind.ZOMBIE) {
+			return REANIMATE_TICKS;
+		}
+		if (riseAt <= 0) {
+			riseAt = REANIMATE_TICKS + random.nextInt(HOSTILE_ROT_TICKS - REANIMATE_TICKS + 1);
+		}
+		return riseAt;
+	}
+
+	/**
+	 * These bones are what's left of the dead zombie {@code body} (eaten bare, or rotted down): they get up as a skeleton
+	 * when it would have got up, or soon if that time has passed (Andy, 2026-12-17).
+	 */
+	void bonesRise(CorpseEntity body) {
+		if (body.rises() || body.kind == CorpseKind.ZOMBIE && !body.ashen()) {
+			this.riseAt = Math.max(BONES_RISE_MIN, body.riseAt() - body.age);
+			addTag(BONES_RISE_TAG);
+		}
+	}
+
 
 	/** How long (ticks) a body that doesn't get up by itself lies before it rots away. */
 	private int rotTicks() {
@@ -2598,13 +2648,16 @@ public class CorpseEntity extends Entity {
 			}
 			discard();
 			return;
+		} else if (Wear.flag(wear(), Wear.FRAME_BIT) || CharredBones.is(this)) {
+			tickRemains(level);
 		} else if (rises()) {
-			if (age > REANIMATE_TICKS - 200 && random.nextInt(40) == 0) {
+			int rise = riseAt();
+			if (age > rise - 200 && random.nextInt(40) == 0) {
 				// twitching (rattling): it's about to get up
 				play(level, kind == CorpseKind.SKELETON ? SoundEvents.SKELETON_AMBIENT : SoundEvents.ZOMBIE_AMBIENT, 0.6F * voice());
 				level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.3, getZ(), 2, 0.3, 0.1, 0.3, 0.01);
 			}
-			if (age >= REANIMATE_TICKS) {
+			if (age >= rise) {
 				reanimate(level);
 			}
 		} else if (isMachine()) {
@@ -2615,6 +2668,17 @@ public class CorpseEntity extends Entity {
 		} else if (age >= rotTicks()) {
 			level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.2, getZ(), 15, 0.4, 0.1, 0.4, 0.01);
 			play(level, SoundEvents.SLIME_SQUISH, 0.8F);
+			if (kind != CorpseKind.PLAYER && !isCreeper() && CharredBones.hasSkeleton(sourceType())) {
+				if (isHostile() && random.nextFloat() >= HOSTILE_LOOT_CHANCE) {
+					// a monster's pockets rot with it, now and then something survives (its gear stays on its bones)
+					loot.clear();
+				}
+				CharredBones.rotted(level, this);
+				// Andy (2026-12-17, the Flesh and Bone video): the flesh is gone, the bones stay, with what it wore and
+				// carried still on them
+				discard();
+				return;
+			}
 			if (kind == CorpseKind.PLAYER) {
 				// (Andy, 2026-12-09) rotted away: what they carried is left lying where they lay, for good, as when a body
 				// burns
@@ -2624,7 +2688,9 @@ public class CorpseEntity extends Entity {
 						dropped.setUnlimitedLifetime();
 					}
 				}
-				spawnAtLocation(level, new ItemStack(Items.BONE, 2 + random.nextInt(3)), 0.2F);
+				if (CharredBones.rotted(level, this) == null) {
+					spawnAtLocation(level, new ItemStack(Items.BONE, 2 + random.nextInt(3)), 0.2F);
+				}
 			} else if (isCreeper()) {
 				// (0.4.48) what made it a creeper is all that's left of it
 				spawnAtLocation(level, new ItemStack(Items.GUNPOWDER, CREEPER_POWDER_MIN + random.nextInt(CREEPER_POWDER_MAX - CREEPER_POWDER_MIN + 1)), 0.2F);
@@ -2670,6 +2736,11 @@ public class CorpseEntity extends Entity {
 			discard();
 			return;
 		}
+		if (kind == CorpseKind.ZOMBIE && Wear.get(wear(), Wear.BARE) >= BONES_AT_BARE) {
+			// Andy (2026-12-17): rotted or eaten down to the bone, a zombie gets up as a skeleton
+			riseAsSkeleton(level);
+			return;
+		}
 		Entity risen = rebuild();
 		if (risen instanceof LivingEntity living) {
 			// (0.5.54) it gets up as itself: the same id it had alive, so a texture pack that picks each zombie's look from
@@ -2687,6 +2758,9 @@ public class CorpseEntity extends Entity {
 					mob.setItemSlot(slot, ItemStack.EMPTY);
 				}
 			}
+			if (kind == CorpseKind.ZOMBIE) {
+				weaken(living, rotted());
+			}
 			level.addFreshEntity(living);
 			// (0.5.84) it rises from where it lay, not standing at once
 			Reanimation.start(level, living);
@@ -2694,6 +2768,138 @@ public class CorpseEntity extends Entity {
 			level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.5, getZ(), 10, 0.3, 0.4, 0.3, 0.02);
 		}
 		discard();
+	}
+
+	/**
+	 * How far gone it is, 0 (fresh) to 1 (bones): its rot ({@link #age} of {@link #HOSTILE_ROT_TICKS}) or what's been eaten
+	 * off it (bared, {@link Wear#BARE}), whichever is further.
+	 */
+	private float rotted() {
+		float rot = Math.min(1.0F, age / (float) HOSTILE_ROT_TICKS);
+		return Math.max(rot, Wear.get(wear(), Wear.BARE) / (float) Wear.LEVELS);
+	}
+
+	/**
+	 * Andy (2026-12-17): a zombie that lay rotting a while, or was half eaten, "can come back as a weaker zombie": less
+	 * health and a slower pace, by how far gone it was ({@code rotted}, 0 to 1).
+	 */
+	private static void weaken(LivingEntity zombie, float rotted) {
+		if (rotted <= 0.0F) {
+			return;
+		}
+		AttributeInstance health = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+		if (health != null) {
+			health.setBaseValue(Math.max(1.0, health.getBaseValue() * (1.0F - ROTTED_HEALTH_LOSS * rotted)));
+		}
+		AttributeInstance speed = zombie.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		if (speed != null) {
+			speed.setBaseValue(speed.getBaseValue() * (1.0F - ROTTED_SPEED_LOSS * rotted));
+		}
+		zombie.setHealth(zombie.getMaxHealth());
+	}
+
+	/**
+	 * A dead zombie's bones get up as a skeleton, as tall as the body was, from where they lie; empty-handed, what was on the
+	 * body left lying. The body (or the bones) is gone.
+	 */
+	private void riseAsSkeleton(ServerLevel level) {
+		net.minecraft.world.entity.monster.skeleton.Skeleton skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.TRIGGERED);
+		if (skeleton != null) {
+			EntityType<?> type = sourceType();
+			float height = type == null || type == EntityTypes.SKELETON ? CharredBones.SKELETON_HEIGHT * CharredBones.lookScale(look())
+				: type.getDimensions().height() * CharredBones.lookScale(look());
+			float scale = Mth.clamp(height / CharredBones.SKELETON_HEIGHT, 0.3F, 3.0F);
+			AttributeInstance size = skeleton.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+			if (size != null && Math.abs(scale - 1.0F) > 0.01F) {
+				size.setBaseValue(scale);
+			}
+			for (EquipmentSlot slot : EquipmentSlot.values()) {
+				skeleton.setItemSlot(slot, ItemStack.EMPTY);
+			}
+			skeleton.snapTo(getX(), getY(), getZ(), getYRot(), 0.0F);
+			level.addFreshEntity(skeleton);
+			Reanimation.start(level, skeleton);
+			play(level, SoundEvents.SKELETON_AMBIENT, 1.0F);
+			level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.5, getZ(), 10, 0.3, 0.4, 0.3, 0.02);
+		}
+		// what it wore and carried stays where it lay
+		for (ItemStack piece = takeGearPiece(); !piece.isEmpty(); piece = takeGearPiece()) {
+			spawnAtLocation(level, piece, 0.3F);
+		}
+		dropLoot(level);
+		discard();
+	}
+
+	/**
+	 * Remains ({@link Wear#FRAME_BIT}, or charred bones) as they lie: a dead zombie's bones get up as a skeleton
+	 * ({@link #BONES_RISE_TAG}); otherwise, left a full day ({@link #REMAINS_TICKS}) without being picked clean or knocked
+	 * apart, they crumble, and what was on them is left lying. Their scraps of flesh bleach away meanwhile ({@code Decay}).
+	 */
+	private void tickRemains(ServerLevel level) {
+		if (entityTags().contains(BONES_RISE_TAG) && riseAt > 0) {
+			if (age > riseAt - 200 && random.nextInt(40) == 0) {
+				play(level, SoundEvents.SKELETON_AMBIENT, 0.6F * voice());
+				level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.3, getZ(), 2, 0.3, 0.1, 0.3, 0.01);
+			}
+			if (age >= riseAt) {
+				riseAsSkeleton(level);
+			}
+			return;
+		}
+		if (age < REMAINS_TICKS) {
+			return;
+		}
+		level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+			net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState()), getX(), getY() + 0.2, getZ(), 20, 0.4, 0.1, 0.4, 0.05);
+		play(level, SoundEvents.BONE_BLOCK_BREAK, 0.8F);
+		for (ItemStack piece = takeGearPiece(); !piece.isEmpty(); piece = takeGearPiece()) {
+			spawnAtLocation(level, piece, 0.3F);
+		}
+		dropLoot(level);
+		discard();
+	}
+
+	/**
+	 * Andy (2026-12-17): "attacking them breaks the bones and strong enough hits make bonemeal". A blow on remains breaks one
+	 * of the bones still in them (one less to pick), and one at least {@link #BONE_MEAL_DAMAGE} hard grinds it to bone meal.
+	 * The last one broken, they're gone. An animal's frame also comes apart after {@link #HITS_APART} blows, as a
+	 * person's skeleton does. True if they're gone.
+	 */
+	private boolean breakBones(ServerLevel level, DamageSource source, float damage) {
+		removeTag(CharredBones.WHOLE_TAG);
+		if (damage < 1.0F) {
+			return false;
+		}
+		level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK,
+			net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState()), getX(), getY() + 0.2, getZ(), 8, 0.2, 0.1, 0.2, 0.06);
+		play(level, SoundEvents.BONE_BLOCK_BREAK, 0.8F);
+		if (bones > 0) {
+			bones--;
+			if (damage >= BONE_MEAL_DAMAGE) {
+				spawnAtLocation(level, new ItemStack(Items.BONE_MEAL, 1 + random.nextInt(2)), 0.2F);
+			}
+		}
+		if (rig().shape != RagdollRig.Shape.HUMANOID && ++knocks >= HITS_APART || bones <= 0) {
+			// an animal's frame breaks up: its ribcage and spine thrown out, what's left of its bones and anything on it dropped
+			Entity from = source.getEntity();
+			Vec3 away = from == null ? Vec3.ZERO : position().subtract(from.position()).multiply(1.0, 0.0, 1.0);
+			away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize();
+			if (rig().shape == RagdollRig.Shape.HUMANOID) {
+				comeApart(level, away, 0.6);
+				return true;
+			}
+			Gibs.boneScatter(this, level, away, 0.6);
+			if (bones > 0) {
+				spawnAtLocation(level, new ItemStack(Items.BONE, bones), 0.2F);
+			}
+			for (ItemStack piece = takeGearPiece(); !piece.isEmpty(); piece = takeGearPiece()) {
+				spawnAtLocation(level, piece, 0.3F);
+			}
+			dropLoot(level);
+			discard();
+			return true;
+		}
+		return false;
 	}
 
 	@Override
@@ -2707,10 +2913,9 @@ public class CorpseEntity extends Entity {
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (Wear.flag(wear(), Wear.FRAME_BIT) && !CharredBones.is(this)) {
-			if (level() instanceof ServerLevel level) {
-				CharredBones.collect(level, this, player);
-			}
+		if (Wear.flag(wear(), Wear.FRAME_BIT) && !CharredBones.is(this) && player.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()
+				&& level() instanceof ServerLevel level && CharredBones.takeWhole(level, this, player)) {
+			// an animal's frame no one has picked at: sneak and it's taken whole, for the bone stand (a plain tap picks a bone)
 			return InteractionResult.SUCCESS;
 		}
 		if (CharredBones.is(this)) {
@@ -4905,9 +5110,11 @@ public class CorpseEntity extends Entity {
 			// nothing that was meat to a person: the flesh itself, then
 			spill.add(new ItemStack(Items.ROTTEN_FLESH, 1 + random.nextInt(2)));
 		}
+		// Andy (2026-12-17, the Flesh and Bone video): picked to the bone, its skeleton stays where it was eaten, the bones in it
+		boolean skeleton = CharredBones.eatenBare(level, this) != null;
 		// (Andy: "that npc died and there was one intestine and no bones") the bones the eater couldn't crack, as many as a
 		// body this size has to leave
-		int boneCount = Gibs.bonesLeft(this, random);
+		int boneCount = skeleton ? 0 : Gibs.bonesLeft(this, random);
 		if (boneCount > 0) {
 			spill.add(new ItemStack(Items.BONE, boneCount));
 		}
@@ -4936,8 +5143,8 @@ public class CorpseEntity extends Entity {
 				dropped.setUnlimitedLifetime();
 			}
 		}
-		// what the eater leaves of it: bones, a gut pile, the tatters of its clothes
-		Gibs.eaten(this, level);
+		// what the eater leaves of it: bones (if no skeleton is left), a gut pile, the tatters of its clothes
+		Gibs.eaten(this, level, skeleton);
 		discard();
 		return meat;
 	}
@@ -4964,6 +5171,7 @@ public class CorpseEntity extends Entity {
 	}
 
 	private void pullBone(ServerLevel level, @Nullable Player player) {
+		removeTag(CharredBones.WHOLE_TAG);
 		if (bones > 0) {
 			boneTugs++;
 			jolt(false);
@@ -6177,6 +6385,10 @@ public class CorpseEntity extends Entity {
 			comeApart(level, away, Math.min(1.6, 0.6 + damage / 20.0));
 			return true;
 		}
+		if (Wear.flag(wear(), Wear.FRAME_BIT) && !CharredBones.is(this) && !source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+				&& breakBones(level, source, damage)) {
+			return true;
+		}
 		if (kind == CorpseKind.SKELETON && !collapsed && comesApart() && ++knocks >= HITS_APART) {
 			// any blow counts, a player's or a mob's, an arrow or a small blast
 			collapse(level);
@@ -6831,6 +7043,7 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
 		this.collapsed = input.getBooleanOr("Collapsed", false);
 		this.knocks = input.getIntOr("Knocks", 0);
+		this.riseAt = input.getIntOr("RiseAt", 0);
 		this.lavaBurn = input.getBooleanOr("LavaBurn", false);
 		setBurnShrink(ashen() ? 1.0F : Decay.shrink(Mth.clamp(burnTicks / (float) burnEnd(), 0.0F, 1.0F)));
 		this.strung = input.getLong("Strung").map(BlockPos::of).orElse(null);
@@ -6924,6 +7137,9 @@ public class CorpseEntity extends Entity {
 		output.putInt("Wear", wear());
 		output.putBoolean("Collapsed", collapsed);
 		output.putInt("Knocks", knocks);
+		if (riseAt > 0) {
+			output.putInt("RiseAt", riseAt);
+		}
 		output.putBoolean("LavaBurn", lavaBurn);
 		if (strung != null) {
 			output.putLong("Strung", strung.asLong());

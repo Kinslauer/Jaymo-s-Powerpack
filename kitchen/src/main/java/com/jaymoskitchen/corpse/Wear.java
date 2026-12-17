@@ -13,7 +13,14 @@ public final class Wear {
 		STRUNG_BIT = 18, SINK = 19;
 	/** A blaze's or a breeze's rods fell free as it died ({@link RodFall}): it's drawn without them. After the sink's seven bits. */
 	public static final int RODS_GONE_BIT = 26;
+	/** Bones left lying where a body was (butchered, rotted or eaten to the bone, or burned out): a skeleton's remains. */
 	public static final int FRAME_BIT = 27;
+	/**
+	 * Remains still with flesh on them ({@link #FRAME_BIT}): scraps of meat and blood on the bones, 0 (clean) to
+	 * {@link #SCRAPS_MOST}, bleaching away as they lie ({@code Decay}). Three bits after the frame's.
+	 */
+	public static final int SCRAPS = 28;
+	public static final int SCRAPS_MOST = 3;
 	/** The painted stages' bits together (char, dark, bare, grey, frozen): what changes a body's skin. */
 	public static final int PAINT_MASK = (1 << 13) - 1;
 	/** Steps a fading body goes through before it is gone (a part at a time), and a full sink (percent). */
