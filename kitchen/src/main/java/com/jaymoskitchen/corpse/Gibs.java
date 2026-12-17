@@ -193,7 +193,7 @@ public final class Gibs {
 	 * worth) and gut piles of intestines and offal on the ground, and the tatters of its clothes. A bigger body leaves more
 	 * ({@link #scaled}). The bone items left with them come from {@link #bonesLeft}.
 	 */
-	static void eaten(CorpseEntity corpse, ServerLevel level) {
+	static void eaten(CorpseEntity corpse, ServerLevel level, boolean skeletonLeft) {
 		Insides insides = Insides.of(corpse);
 		EntityType<?> type = corpse.sourceType();
 		double width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();
@@ -204,7 +204,8 @@ public final class Gibs {
 		int life = corpse.isPlayerCorpse() ? PLAYER_REMAINS_LIFE : REMAINS_LIFE;
 		Vec3 at = corpse.position().add(0.0, 0.2, 0.0);
 		float size = goreSize(width);
-		if (insides.bones()) {
+		if (insides.bones() && !skeletonLeft) {
+			// (with its skeleton left lying, the bones are in that: CharredBones#eatenBare)
 			throwPiece(level, at, Vec3.ZERO, width, Gib.RIBS, insides, size, life, REMAINS_SPEED);
 			throwPiece(level, at, Vec3.ZERO, width, Gib.SPINE, insides, size, life, REMAINS_SPEED);
 			if (corpse.humanoid()) {

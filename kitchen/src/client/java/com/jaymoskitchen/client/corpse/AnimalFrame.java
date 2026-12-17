@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +40,7 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 		if (type == null || type == EntityTypes.SKELETON) {
 			return;
 		}
-		var kind = Skeletons.ANIMALS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+		var kind = Skeletons.kind(type);
 		if (kind == null) {
 			// only the animals with a skeleton model leave a frame (CharredBones#hasSkeleton)
 			return;
@@ -53,6 +52,7 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 		state.frameScale = type.getDimensions().height() * scale / state.frame.height;
 		state.frameYaw = corpse.getYRot();
 		state.frameTint = Wear.get(corpse.wear(), Wear.CHAR) > 0 ? 0xFF403733 : 0xFFE6D5B4;
+		state.frameScraps = CorpseRenderer.scraps(corpse);
 	}
 
 	private static AnimalFrame model(String name, boolean headless) {
@@ -60,8 +60,8 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 	}
 
 	static void inside(CorpseRenderer.State state, LivingEntity mob) {
-		var kind = Skeletons.ANIMALS.get(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));
-		String name = kind != null ? kind.model() : Corpses.isBird(mob.getType()) ? "chicken" : "wolf";
+		var kind = Skeletons.kind(mob.getType());
+		String name = kind != null ? kind.model() : Corpses.isBird(mob.getType()) ? "bird" : "quadruped";
 		state.inside = model(name, false);
 		state.frameScale = mob.getType().getDimensions().height() * mob.getScale() / state.inside.height;
 	}
@@ -85,8 +85,9 @@ record AnimalFrame(ModelPart model, ModelPart ribs, float height, float halfWidt
 		pose.translate(0, halfWidth, -centreZ);
 		pose.rotate(Axis.ZP.rotationDegrees(90));
 		pose.translate(0, -height / 2 - 4 / 16.0F, 0);
-		collector.submitModelPart(model, pose, RenderTypes.entityCutout(JaymosKitchen.id("textures/block/skeleton.png")),
-			state.lightCoords, OverlayTexture.NO_OVERLAY, null, state.frameTint);
+		// fresh bones are red with what's left on them (Dressed#withScraps), bleaching as they lie
+		collector.submitModelPart(model, pose, RenderTypes.entityCutout(Dressed.withScraps(JaymosKitchen.id("textures/block/skeleton.png"),
+			state.frameScraps)), state.lightCoords, OverlayTexture.NO_OVERLAY, null, state.frameTint);
 		pose.popPose();
 	}
 

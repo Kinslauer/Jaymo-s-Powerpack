@@ -45,6 +45,12 @@ public final class Dressed {
 	/** Where a body's weathering ({@link Wear#PAINT_MASK}) sits in the dressed number. */
 	public static final int WEAR_SHIFT = 12;
 	static final int OPEN_RIBS = 1 << 5;
+	/**
+	 * Bones still with flesh on them ({@link Wear#SCRAPS}, 0 to {@link Wear#SCRAPS_MOST}): two bits beside the dressing's.
+	 * Each level covers this share more of the bone in torn meat, and stains the rest this much toward dried blood.
+	 */
+	static final int SCRAPS_SHIFT = 6, SCRAPS_MASK = 3;
+	private static final float SCRAPS_COVER = 0.17F, SCRAPS_STAIN = 0.14F;
 	/** Rot's darkest, bare bone, charcoal and ice, the colours a weathered body is painted toward. */
 	private static final int ROT = 0x4A4228, BONE = 0xE6DFCB, CHARCOAL = 0x1A1512, ICE = 0xD2EEFF;
 	/** Lava's scorch: how far toward charcoal (its darker ring round each face, nearly all the way), and one ember-dark fleck in this many pixels. */
@@ -138,6 +144,9 @@ public final class Dressed {
 		if ((dressed >> WEAR_SHIFT & Wear.PAINT_MASK) != 0) {
 			weather(painted, dressed >> WEAR_SHIFT & Wear.PAINT_MASK);
 		}
+		if ((dressed >> SCRAPS_SHIFT & SCRAPS_MASK) != 0) {
+			scraps(painted, dressed >> SCRAPS_SHIFT & SCRAPS_MASK);
+		}
 		int scorched = dressed >> com.jaymoskitchen.corpse.Scorch.SHIFT & com.jaymoskitchen.corpse.Scorch.MASK;
 		if (model != null && scorched != 0) {
 			scorch(painted, model.root(), scorched);
@@ -222,6 +231,54 @@ public final class Dressed {
 				image.setPixel(x, y, ARGB.color(ARGB.alpha(argb), Math.min(255, (int) r), Math.min(255, (int) g), Math.min(255, (int) b)));
 			}
 		}
+	}
+
+	/**
+	 * Andy (2026-12-17, the Flesh and Bone video): bones fresh from the rot, an eater or the butcher are red, with scraps of
+	 * meat still on them ({@link Wear#SCRAPS}, {@code level} 1 to {@link Wear#SCRAPS_MOST}): torn muscle in the same soft
+	 * patches rot uses (so it sits in clumps, not specks), a rim of dried blood round each, and the bare bone between stained
+	 * toward blood. Each step of bleaching ({@code Decay}) takes a share of it away.
+	 */
+	private static void scraps(NativeImage image, int level) {
+		float cover = SCRAPS_COVER * level, stain = SCRAPS_STAIN * level;
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				int argb = image.getPixel(x, y);
+				if (ARGB.alpha(argb) == 0) {
+					continue;
+				}
+				float r = ARGB.red(argb), g = ARGB.green(argb), b = ARGB.blue(argb);
+				float lum = (r * 299 + g * 587 + b * 114) / 1000.0F;
+				float shade = 0.7F + 0.3F * lum / 255.0F;
+				float cell = patch(x + 31, y + 17);
+				int colour;
+				if (cell < cover) {
+					colour = hash(x, y / 2, 21) % DARK_ONE_IN == 0 ? DARK_MUSCLE : MUSCLE;
+					r = (colour >> 16 & 0xFF) * shade;
+					g = (colour >> 8 & 0xFF) * shade;
+					b = (colour & 0xFF) * shade;
+				} else if (cell < cover + RIM) {
+					r = (RAW >> 16 & 0xFF) * shade;
+					g = (RAW >> 8 & 0xFF) * shade;
+					b = (RAW & 0xFF) * shade;
+				} else {
+					float k = Math.min(1.0F, stain + (hash(x, y, 22) % 5 - 2) * 0.02F);
+					r += ((RAW >> 16 & 0xFF) * shade - r) * k;
+					g += ((RAW >> 8 & 0xFF) * shade - g) * k;
+					b += ((RAW & 0xFF) * shade - b) * k;
+				}
+				image.setPixel(x, y, ARGB.color(ARGB.alpha(argb), Math.min(255, (int) r), Math.min(255, (int) g), Math.min(255, (int) b)));
+			}
+		}
+	}
+
+	/** {@code texture} (a skeleton's, drawn without its model's parts) with {@code level} of scraps on it; as it is at 0. */
+	static Identifier withScraps(Identifier texture, int level) {
+		if (level <= 0) {
+			return texture;
+		}
+		int dressed = Math.min(level, SCRAPS_MASK) << SCRAPS_SHIFT;
+		return DONE.computeIfAbsent(texture, m -> new HashMap<>()).computeIfAbsent(texture + "#" + dressed, k -> paint(null, texture, dressed));
 	}
 
 	/** Where the rot and the bone come through first (0 to 1, low first): soft blobs with a ragged edge, the same on every copy. */

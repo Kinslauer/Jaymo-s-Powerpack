@@ -51,7 +51,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 	public static class State extends EntityRenderState {
 		AnimalFrame frame, inside;
 		float frameYaw, frameScale;
-		int frameTint;
+		int frameTint, frameScraps;
 		@Nullable EntityRenderState body;
 		@Nullable EntityRenderer<?, ?> bodyRenderer;
 		/** Being carried: drawn lying on its back across the carrier's arms instead of fallen over. */
@@ -125,7 +125,19 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		// and the parts lava scorched (in its dressed number), on a player's body too
 		int scorched = corpse.dressed() & com.jaymoskitchen.corpse.Scorch.MASK << com.jaymoskitchen.corpse.Scorch.SHIFT;
-		return wear << Dressed.WEAR_SHIFT | scorched;
+		return wear << Dressed.WEAR_SHIFT | scorched | scraps(corpse) << Dressed.SCRAPS_SHIFT;
+	}
+
+	/**
+	 * The scraps of flesh on bones left lying ({@link Wear#SCRAPS}); none with Blood Off or streamer safe on (Andy's pick,
+	 * 2026-12-17: "the skeleton still shows, but the bloody stage is drawn clean").
+	 */
+	static int scraps(CorpseEntity corpse) {
+		int wear = corpse.wear();
+		if (!Wear.flag(wear, Wear.FRAME_BIT) || StreamerSafe.on() || GibRenderer.bloodOff()) {
+			return 0;
+		}
+		return Math.min(Wear.get(wear, Wear.SCRAPS), Dressed.SCRAPS_MASK);
 	}
 
 	/** (0.5.23) How far a pinned body slumps forward off its wall (degrees). */

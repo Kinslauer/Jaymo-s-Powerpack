@@ -14,8 +14,13 @@ final class Decay {
 	/** Shares of a body's time (0 to 1) at which each stage begins and ends. */
 	static final float STIFF_AT = 0.1F, GREY_FROM = 0.15F, GREY_TO = 0.7F, DARK_FROM = 0.4F, DARK_TO = 0.8F, BARE_FROM = 0.7F, BARE_TO = 1.0F,
 		SINK_FROM = 0.6F, SINK_TO = 1.0F;
-	/** The dead that get up never rot to bone, only this share of the way. */
+	/** The dead that get up never rot to bone, only this share of the way (a skeleton's body; a zombie's rots on its full clock). */
 	static final float RISER_SHARE = 0.75F;
+	/**
+	 * Remains' scraps of flesh ({@link Wear#SCRAPS}) bleach away one step every this many ticks (Andy's pick, 2026-12-17:
+	 * "a bloody skeleton ... which bleaches clean over time"): from the most to clean in 10 minutes.
+	 */
+	static final int BLEACH_STEP = 4000;
 	/** Shares of a burn at which the char finishes, the ash-grey wash starts, and flattening starts. */
 	static final float CHAR_TO = 0.6F, ASHEN_FROM = 0.62F, SHRINK_FROM = 0.3F;
 
@@ -44,8 +49,15 @@ final class Decay {
 		if (Wear.frozen(wear) || Wear.fading(wear)) {
 			return;
 		}
+		if (Wear.flag(wear, Wear.FRAME_BIT)) {
+			// bones left lying don't rot: what flesh is on them bleaches away, and that's all
+			int scraps = Math.min(Wear.get(wear, Wear.SCRAPS), Math.max(0, Wear.SCRAPS_MOST - corpse.age() / BLEACH_STEP));
+			corpse.setWear(Wear.with(wear, Wear.SCRAPS, scraps));
+			return;
+		}
 		int limit = corpse.rotLimit();
-		float rot = limit <= 0 ? 0.0F : Math.min(1.0F, corpse.age() / (float) limit) * (corpse.rises() ? RISER_SHARE : 1.0F);
+		float share = corpse.rises() && corpse.kind() != CorpseKind.ZOMBIE ? RISER_SHARE : 1.0F;
+		float rot = limit <= 0 ? 0.0F : Math.min(1.0F, corpse.age() / (float) limit) * share;
 		float burn = corpse.burnTicks() <= 0 ? 0.0F : Math.min(1.0F, corpse.burnTicks() / (float) corpse.burnEnd());
 		int charred = level(burn, 0.0F, CHAR_TO);
 		// fire leaves ash-grey skin, not the bare-bone stage that belongs to rot
