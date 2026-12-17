@@ -19,7 +19,8 @@ public final class Longswords {
 	 * Every swing of our own sets, either grip: the ones with a smear and a roll of their own. The longsword's, and the
 	 * greatsword's (2026-12-17, Andy's pick page: "on the shoulder while walking, held low across the body when standing").
 	 */
-	static final String[] SETS = {"jaymospowers:fiery_longsword_", "jaymospowers:fiery_greatblade_", "jaymospowers:fiery_blade_", "jaymospowers:fiery_pole_two_handed_"};
+	static final String[] SETS = {"jaymospowers:fiery_longsword_", "jaymospowers:fiery_greatblade_", "jaymospowers:fiery_blade_", "jaymospowers:fiery_pole_two_handed_",
+		Claws.CLIPS};
 
 	private Longswords() {
 	}
@@ -63,6 +64,6 @@ public final class Longswords {
 	public static boolean shows(ItemStack stack) {
 		WeaponKind kind = WeaponKind.of(stack);
 		return is(stack) || great(stack) || KatanaForms.isKatana(stack) || kind != null && kind != WeaponKind.FIST && kind != WeaponKind.DAGGER
-			&& kind != WeaponKind.CLAW && kind != WeaponKind.RAPIER;
+			&& kind != WeaponKind.CLAW && kind != WeaponKind.RAPIER || Claws.is(stack);
 	}
 }

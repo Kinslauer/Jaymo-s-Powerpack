@@ -644,7 +644,7 @@ KENDO = {
 IAI = turned(KENDO, yaw=8.0, lean=-4.0)
 KATANA = ("iai", "iai_drawn", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
 # (Vanilla+ has none of these: no katanas, no longswords)
-NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair", "blade", "pole_two")
+NOT_KITCHEN = KATANA + ("longsword", "greatblade", "dual_pair", "blade", "pole_two", "claw_one", "claw_two", "claw_pair")
 # the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
 IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
 # the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
@@ -1144,6 +1144,84 @@ SHOWS["sword"] = {
                 (2.4, (6, 2, 0), dict(right=(-0.15, 0.25, -0.95), item=(-0.2, -0.95, 0.15), left=(0.3, 0.6, -0.4))),
                 (2.8, (4, 0, 0), dict(right=(-0.3, 0.5, -0.8), item=(-0.6, 0.5, -0.6), left=(0.3, 0.6, -0.4))),
                 (3.2, (0, 0, 0), SWORD_REST_ARMS)],
+}
+
+# Claws (Andy's fist and claw picks, 2026-12-17): their own rakes in place of the dagger's swings: a rake down from high,
+# level rakes from each side, a rising rip, and a lunging thrust with both hands as the finisher. The claws stand out
+# past the knuckles, so the item points along the fist: it trails the hand through each rake. A pair rakes hand about
+# (the off hand's played mirrored) and ends in the double rake, both hands down together (combat.DualWield).
+CLAW_REST = dict(right=(-0.35, 0.2, -1.0), item=(-0.2, -0.3, -1.0), left=(0.2, 0.35, -1.0))
+CLAW_PAIR_REST = dict(CLAW_REST, left_item=(0.2, -0.3, -1.0))
+SWINGS_CLAW = {
+    # high over the right shoulder, raked down across the face to the left hip
+    "rake_down": [
+        (0.0, (20, 6, 0), dict(right=(-0.35, -0.9, -0.25), item=(-0.15, -0.75, -0.65), left=(0.25, 0.3, -0.9))),
+        (0.25, (15, 8, 0), dict(right=(-0.3, -0.85, -0.45), item=(-0.1, -0.5, -0.85), left=(0.25, 0.3, -0.9))),
+        (0.5, (-5, -8, 1), dict(right=(-0.05, 0.35, -0.95), item=(0.05, 0.75, -0.65), left=(0.3, 0.45, -0.75))),
+        (0.72, (-20, -10, 1), dict(right=(0.35, 0.85, -0.35), item=(0.3, 0.9, 0.2), left=(0.3, 0.5, -0.6))),
+        (1.0, (0, 0, 0), CLAW_REST),
+    ],
+    # level from out on the right, raked across to the left
+    "rake_level_right": [
+        (0.0, (30, 2, 0), dict(right=(-0.9, 0.1, -0.2), item=(-0.6, 0.0, -0.8), left=(0.25, 0.35, -0.9))),
+        (0.25, (18, 0, 0), dict(right=(-0.7, 0.05, -0.7), item=(-0.4, 0.0, -0.9), left=(0.25, 0.35, -0.9))),
+        (0.5, (0, -4, 1), dict(right=(-0.05, 0.05, -1.0), item=(0.3, 0.05, -0.95), left=(0.3, 0.45, -0.75))),
+        (0.72, (-28, -6, 1), dict(right=(0.65, 0.15, -0.7), item=(0.9, 0.1, -0.2), left=(0.35, 0.55, -0.5))),
+        (1.0, (0, 0, 0), CLAW_REST),
+    ],
+    # the backhand: from across on the left, raked out to the right
+    "rake_level_left": [
+        (0.0, (-28, 2, 0), dict(right=(0.6, 0.1, -0.75), item=(0.85, 0.05, -0.4), left=(0.35, 0.5, -0.6))),
+        (0.25, (-18, 0, 0), dict(right=(0.4, 0.05, -0.9), item=(0.6, 0.0, -0.8), left=(0.35, 0.5, -0.6))),
+        (0.5, (0, -4, 1), dict(right=(-0.1, 0.05, -1.0), item=(-0.3, 0.05, -0.95), left=(0.3, 0.4, -0.8))),
+        (0.72, (25, -6, 1), dict(right=(-0.8, 0.15, -0.5), item=(-0.95, 0.1, 0.0), left=(0.25, 0.35, -0.9))),
+        (1.0, (0, 0, 0), CLAW_REST),
+    ],
+    # the rising rip: low by the right hip, torn up before the body to high
+    "rising_rip": [
+        (0.0, (20, -4, 0), dict(right=(-0.3, 0.95, 0.1), item=(-0.2, 0.6, -0.75), left=(0.25, 0.3, -0.9))),
+        (0.25, (12, -2, 0), dict(right=(-0.2, 0.85, -0.5), item=(-0.1, 0.3, -0.95), left=(0.25, 0.3, -0.9))),
+        (0.5, (-5, 8, 0.5), dict(right=(-0.05, -0.3, -0.95), item=(0.0, -0.75, -0.65), left=(0.35, 0.5, -0.6))),
+        (0.72, (-15, 10, 0.5), dict(right=(0.05, -0.9, -0.4), item=(0.05, -0.95, 0.2), left=(0.35, 0.55, -0.5))),
+        (1.0, (0, 0, 0), CLAW_REST),
+    ],
+    # the finisher: both hands drawn back by the ribs, then a lunge, both claws driven straight out together
+    "lunge": [
+        (0.0, (0, 0, 0), CLAW_REST),
+        (0.3, (0, 6, -0.5), dict(right=(-0.3, 0.6, 0.7), item=(-0.1, -0.1, -1.0), left=(0.3, 0.6, 0.7), left_item=(0.1, -0.1, -1.0))),
+        (0.5, (0, -12, 2.5), dict(right=(-0.15, 0.05, -1.0), item=(-0.05, 0.0, -1.0), left=(0.15, 0.05, -1.0), left_item=(0.05, 0.0, -1.0))),
+        (0.72, (0, -10, 2.5), dict(right=(-0.15, 0.1, -1.0), item=(-0.05, 0.05, -1.0), left=(0.15, 0.1, -1.0), left_item=(0.05, 0.05, -1.0))),
+        (1.0, (0, 0, 0), CLAW_REST),
+    ],
+}
+for _k, _frames in SWINGS_CLAW.items():
+    MOVES[("claw_two_handed_" if _k == "lunge" else "claw_one_handed_") + _k] = _swing(BOX, _frames, {})
+# a pair's finisher: both hands high and wide, raked down together to cross low before the body
+MOVES["claw_pair_double_rake"] = _swing(BOX, [
+    (0.0, (0, 0, 0), CLAW_PAIR_REST),
+    (0.3, (0, 8, 0), dict(right=(-0.4, -0.9, -0.15), item=(-0.15, -0.7, -0.7), left=(0.4, -0.9, -0.15), left_item=(0.15, -0.7, -0.7))),
+    (0.4, (0, -2, 0.8), dict(right=(-0.25, -0.3, -0.9), item=(-0.05, 0.0, -1.0), left=(0.25, -0.3, -0.9), left_item=(0.05, 0.0, -1.0))),
+    (0.5, (0, -10, 1.5), dict(right=(0.0, 0.35, -0.95), item=(0.15, 0.75, -0.65), left=(0.0, 0.35, -0.95), left_item=(-0.15, 0.75, -0.65))),
+    (0.72, (0, -12, 1.5), dict(right=(0.35, 0.85, -0.35), item=(0.3, 0.9, 0.2), left=(-0.35, 0.85, -0.35), left_item=(-0.3, 0.9, 0.2))),
+    (1.0, (0, 0, 0), CLAW_PAIR_REST),
+], {})
+# The claw's draw and inspect (Andy: "flex the fingers and look the claws over", "no real fingers though"): the draw
+# brings the hand up from the side into the guard with a flick; the inspect raises the claws before the face, turns the
+# hand palm in and out with sharp wrist flicks in place of a finger flex, and ends in a quick rake at the air.
+SHOWS["claw"] = {
+    "draw": [(0.0, (8, 0, 0), dict(right=(-0.15, 1.0, 0.0), item=(-0.1, 0.6, -0.8), left=(0.15, 1.0, 0.0))),
+             (0.35, (-4, 2, 0), dict(right=(-0.4, -0.2, -0.9), item=(-0.3, -0.8, -0.5), left=(0.25, 0.4, -0.9))),
+             (0.8, (0, 0, 0), CLAW_REST)],
+    "inspect": [(0.0, (0, 0, 0), CLAW_REST),
+                (0.5, (0, 2, 0), dict(right=(-0.05, -0.2, -1.0), item=(0.0, -0.95, -0.3), left=(0.3, 0.45, -0.85))),
+                (0.8, (-4, 2, 0), dict(right=(-0.05, -0.2, -1.0), item=(0.6, -0.75, -0.3), left=(0.3, 0.45, -0.85))),
+                (1.0, (-4, 2, 0), dict(right=(-0.05, -0.2, -1.0), item=(0.0, -0.95, -0.3), left=(0.3, 0.45, -0.85))),
+                (1.2, (4, 2, 0), dict(right=(-0.05, -0.2, -1.0), item=(-0.6, -0.75, -0.3), left=(0.3, 0.45, -0.85))),
+                (1.4, (0, 2, 0), dict(right=(-0.05, -0.2, -1.0), item=(0.0, -0.95, -0.3), left=(0.3, 0.45, -0.85))),
+                (2.0, (-6, 1, 0), dict(right=(0.05, -0.1, -1.0), item=(0.95, -0.2, -0.2), left=(0.3, 0.45, -0.85))),
+                (2.5, (10, 4, 0), dict(right=(-0.6, -0.4, -0.65), item=(-0.4, -0.7, -0.6), left=(0.3, 0.45, -0.85))),
+                (2.75, (-10, -4, 0.5), dict(right=(0.2, 0.4, -0.9), item=(0.3, 0.8, -0.5), left=(0.3, 0.45, -0.85))),
+                (3.2, (0, 0, 0), CLAW_REST)],
 }
 
 # Every other weapon (Andy: "all weapons and swings should adopt these better animations"): Better Combat's stock swings

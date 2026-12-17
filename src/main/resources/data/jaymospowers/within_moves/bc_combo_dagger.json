@@ -1,7 +1,7 @@
 {
  "title": "Dagger (Better Combat attacks)",
  "kind": "melee",
- "about": "Better Combat category 'dagger' (one-handed, reach bonus -0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_rapier'. Items: ashfang, bone_knife, combo_dagger, cryo_ice_dagger, diamond_dagger, fang_gauntlets, golden_dagger, injecting_scalpel, iron_dagger, kunai, netherite_dagger, primitive_knife, rimeclaw, soras_dagger, soras_dagger_diamond, soras_dagger_gold, soras_dagger_tempest, stone_dagger, tinker_dagger, war_dart, wooden_dagger.",
+ "about": "Better Combat category 'dagger' (one-handed, reach bonus -0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_rapier'. Items: ashfang, bone_knife, combo_dagger, cryo_ice_dagger, diamond_dagger, golden_dagger, injecting_scalpel, iron_dagger, kunai, netherite_dagger, primitive_knife, soras_dagger, soras_dagger_diamond, soras_dagger_gold, soras_dagger_tempest, stone_dagger, tinker_dagger, war_dart, wooden_dagger.",
  "animations": [
   "bettercombat:one_handed_slash_horizontal_right",
   "jaymospowers:dagger_flip",
