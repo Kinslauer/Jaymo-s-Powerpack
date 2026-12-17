@@ -26355,3 +26355,10 @@ Andy's picks of 2026-12-17 after his clip of a talk by a campfire ("talk should 
 
 - **NPC swings** (Andy's swing picks, 2026-12-17): while an NPC swings a melee blow, Kingdoms tells Powers, and Powers turns the blade in its hand to lead with the point, as it does for players. Their blows also land by where the blade meets the body (full at the front third, half near the hilt, a shove when too close): that's Powers' `Blows`, which their swings already go through. `client/BladeLeadMark`, `MobAnimations.extract`.
 - Built; not played.
+
+## 0.21.78 (2026-12-17): trainers coach you mid-fight, companions call warnings (#3606)
+
+- **Coaching** (Andy's Kingdom Come pick t1): training partners (every mode, Just block too), drill veterans (every drill), a school master in a ranked duel with their own student and a Valor teacher's spar coach you in a bubble as you fight (Powers' Coaching finds the moment), in their temperament's voice: warm (kindhearted, cheerful, devout), harsh (proud, hotheaded, spiteful), plain otherwise. Said plainly, so any tongue follows it.
+- **Warnings**: your nearest companion (one who takes your orders, within 16 blocks) shouts "Behind you!", "Red, step out!", a yellow or a shooter in a real fight.
+- forms/Coaches, PowersCompat.onCoach/watchBlows, lang part coaching.json.
+- Built; not played.

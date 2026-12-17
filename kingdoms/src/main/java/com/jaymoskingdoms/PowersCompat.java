@@ -9332,4 +9332,51 @@ public final class PowersCompat {
 			return false;
 		}
 	}
+
+	/**
+	 * (Andy's Kingdom Come pick t1) Adds {@code speaker} to Powers' {@code Coaching.SPEAKERS}: who says a coach's line or a
+	 * companion's warning (the player, and who with the cue). Nothing happens without Powers (or an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	public static void onCoach(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<LivingEntity, String>> speaker) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.combat.Coaching").getField("SPEAKERS").get(null);
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, java.util.Map.Entry<LivingEntity, String>>>)list).add(speaker);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Coaching.SPEAKERS (older Powers?)", e);
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle watchBlows;
+	private static boolean lookedForWatchBlows;
+
+	/**
+	 * (Andy's Kingdom Come pick t1) {@code who} is training {@code player} for the next {@code ticks}: Powers'
+	 * {@code StopTiming.watch}, so their blows are told back and they coach. Nothing happens without Powers.
+	 */
+	public static void watchBlows(net.minecraft.server.level.ServerPlayer player, LivingEntity who, int ticks) {
+		if (!lookedForWatchBlows) {
+			lookedForWatchBlows = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					watchBlows = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.within.StopTiming"), "watch",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, LivingEntity.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' stop timing (older Powers?)", e);
+				}
+			}
+		}
+		if (watchBlows == null) {
+			return;
+		}
+		try {
+			watchBlows.invoke(player, who, ticks);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' stop timing failed: {}", e.toString());
+			watchBlows = null;
+		}
+	}
 }

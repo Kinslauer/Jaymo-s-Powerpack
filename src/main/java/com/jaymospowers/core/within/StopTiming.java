@@ -84,6 +84,8 @@ public final class StopTiming {
 	/** {@code attacker}'s blows at {@code player} are told for the next {@code ticks}. */
 	public static void watch(ServerPlayer player, LivingEntity attacker, int ticks) {
 		WATCHED.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(attacker.getUUID(), player.level().getGameTime() + ticks);
+		// (Andy's Kingdom Come pick t1) whoever you train with coaches you as you go
+		com.jaymospowers.combat.Coaching.coach(player, attacker, ticks);
 	}
 
 	/** {@code attacker}'s blows at {@code player} are no longer told. */
@@ -105,13 +107,17 @@ public final class StopTiming {
 	}
 
 	private static boolean watched(ServerPlayer player, Entity attacker) {
+		if (!(attacker instanceof net.minecraft.world.entity.player.Player) && com.jaymospowers.combat.Coaching.coached(player)) {
+			// training: a drill's practice foes are told too, for the veteran watching to coach
+			return true;
+		}
 		Map<UUID, Long> watched = WATCHED.get(player.getUUID());
 		Long until = watched == null ? null : watched.get(attacker.getUUID());
 		return until != null && until >= player.level().getGameTime();
 	}
 
 	private static void met(ServerPlayer player, @Nullable Entity by, int outcome, StanceAbility.@Nullable Ability ability) {
-		if (!(by instanceof LivingEntity attacker) || WATCHED.isEmpty() || !watched(player, attacker)) {
+		if (!(by instanceof LivingEntity attacker) || !watched(player, attacker)) {
 			return;
 		}
 		boolean weapon = Guard.raised(player);
@@ -234,6 +240,7 @@ public final class StopTiming {
 			}
 		}
 		player.sendOverlayMessage(line.copy().withStyle(ChatFormatting.WHITE));
+		com.jaymospowers.combat.Coaching.met(player, met.attacker, word, lineName(met.line));
 		if (met.attacker.isAlive() && met.attacker.level() instanceof ServerLevel level) {
 			PracticeDummy.show(level, met.attacker, Component.translatable(key + "word." + word).withStyle(s -> s.withColor(colour)));
 		}

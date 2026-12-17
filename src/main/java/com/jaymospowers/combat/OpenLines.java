@@ -160,6 +160,9 @@ public final class OpenLines {
 	/** {@code body} swung and missed: open on every line for {@link #WHIFF_TICKS} (public for Kingdoms). */
 	public static void whiffed(LivingEntity body) {
 		openAll(body, WHIFF_TICKS);
+		if (body instanceof ServerPlayer player) {
+			Coaching.whiffed(player);
+		}
 	}
 
 	/** {@code player} feinted ({@code Fighting#feint}): the line it showed, to the one they're at, for {@link #FEINT_TICKS}. */
@@ -239,6 +242,7 @@ public final class OpenLines {
 			HITS.remove(player.getUUID());
 			if (guards(target) && GuardStances.coveredFrom(target, line)) {
 				pressed(player.level(), target);
+				Coaching.covered(player);
 			}
 			return damage;
 		}
@@ -265,6 +269,7 @@ public final class OpenLines {
 		}
 		ServerLevel level = player.level();
 		Stagger.stagger(level, target, player, player.position(), STAGGER, 0);
+		Coaching.openLine(player);
 		// (a7) it went in: a crack, and a brighter spark than a plain blow's
 		double y = target.getY() + target.getBbHeight() * (hit.head() ? 0.88 : 0.6);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, target.getX(), y, target.getZ(), 14, 0.15, 0.15, 0.15, 0.35);
