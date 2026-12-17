@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 14:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,8 +21,13 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3653 talk stays on its subject (Kingdoms, 2026-12-17)
+- [ ] #3652 assassins seen, not read: a real stabbing and the town's panic (Kingdoms, 2026-12-17)
+- [ ] #3651 fists: four new moves, fuller punches, fist inspect (Powers, Kingdoms, 2026-12-17)
+- [ ] #3650 Every class starts able to wield its own weapons (Kingdoms, 2026-12-17)
 - [ ] #3649 heart bubbles, busy bubbles, callout bubbles (Kingdoms, 2026-12-17)
 - [ ] #3648 a raised guard stops a blow from the front on any line; plain monsters pick lines at random (Powers, Kitchen, 2026-12-17)
+- [ ] #3647 gunners stand and aim (Kingdoms, 2026-12-17)
 - [ ] #3646 revived folk: no chat overlay, crumbs when fed, names only once known (Powers, Kingdoms, 2026-12-17)
 - [ ] #3645 the blow cue shows a monster's line, at full strength, round the crosshair when the lock is off screen (Powers, Kitchen, 2026-12-17)
 - [ ] #3644 Nobody spawns on roofs; idle folk walk down; wakes and starts keep off roofs (Kingdoms, 2026-12-17)
@@ -76,12 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3591 gaps in a guard - misses, flanks, guard pressure, feints and steered lines open it up (Powers, Kingdoms, 2026-12-17)
 - [ ] #3590 open guard lines - blows over a person's guard get through harder; their lines drawn (Powers, Kingdoms, 2026-12-17)
 - [ ] #3588 waking up: the eyes open slowly, you lie on your back and get up yourself, and taken out cold you wake being carried (Powers, Kingdoms, 2026-12-17)
-- [ ] #3587 break-outs: get out of the cells (or get someone else out), prisoners who stay and talk, and work to free them (Kingdoms, 2026-12-17)
-- [ ] #3586 body-plan animal skeleton models (Kitchen, 2026-12-17)
-- [ ] #3585 sprint attacks - a running blow of its own per weapon, fist line and power (Powers, Kingdoms, 2026-12-17)
-- [ ] #3584 Heavies ragdoll posture-broken fighters; heavy weapons and Might roll for it (Powers, Kitchen, 2026-12-17)
-- [ ] #3583 held for a hearing before any punishment: charge sheet, the walk in, the court, the sentence paper, lashes and the stocks (Kingdoms, 2026-12-17)
-- …and 1549 older ones.
+- …and 1554 older ones.
 
 ## Health
 
