@@ -16495,3 +16495,8 @@ Built; not played.
 With the Against the Odds perk, when three or more foes are on you for every one on your side, your blows land 15% harder and your feathers grow back half again as fast. You hear your heart pound when it starts, and it stops once the odds even out. Allies count on your side: other players in the fight, and companions, guards or pets fighting your foes.
 
 Built; not played.
+
+## 0.35.86 (2026-12-17): Twinblade, bec de corbin, and halberd texture refinements (#3624)
+
+Redrew the Armory twinblade with longer, broader opposing sword blades flanking a short central leather grip.
+Refined the Armory bec de corbin (flat hammer head, long curved piercing pick, needle top spike) and Balkon's WeaponMod Legacy (MIT) halberd overrides (crescent axe blade, long spear point, compact back hook) in the vanilla 26.3 style so the two polearms read clearly apart.
