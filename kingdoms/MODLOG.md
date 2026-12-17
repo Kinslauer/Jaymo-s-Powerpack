@@ -26564,3 +26564,13 @@ Built; not played.
 - **Callouts** (b2): a fight or hunt callout ("The biggest is mine!") shows the weapon in their hand while the words are up (`Callouts.say`); a stray line shows the beast (its spawn egg, `Strays`); a fire line shows a flame (`FireAlarm`). Asking what they're doing then answers about the stray or the fire.
 - **Door lines** (b3): "There. Somebody shut that door." and "Close the door behind you next time!" now only come when a door was really opened for the stray (new `stray.gone_door` lines); the plain "gone" lines no longer mention a door.
 - Built; not played.
+
+## 0.22.7 (2026-12-17): gunners stand and aim (#3647)
+
+- **Gunners stand to aim** (Andy's picks, after a gunner darted about after boars instead of aiming like the archer): a guard with a handgonne, arquebus or musket whose foe is in his gun's range stops where he is, no sidestepping, and brings the gun up to his shoulder (both arms along it, as a crossbow is held) through the red-glint aim, then fires and steps to cover to reload as before. An MCA guard's own brain is held off him while he aims, so it no longer walks him in to fight hand to hand. Out of sight in his range he looks for a clear line, and waits a few seconds before going after the foe.
+- **Too close**: he steps back to range first. Only a foe that stays within 4 blocks for 1.5 seconds, or is right on him (2), gets his sidearm (or the bayonet on his musket), and he goes back to the gun once the foe is 12 blocks off or after someone else. No more swapping gun and sword back and forth.
+- **Small quick animals** (a boar, a wolf, a fox: any animal 1.2 blocks wide and high or less) get his sidearm or bayonet straight away; his shot is kept for people, monsters and big beasts. One with nothing else to fight with still shoots.
+- **Fixes**: a wealthy realm's MCA guard with his issued musket was fought as a swordsman by the fighting AI (only the old folk musketeers had a musket's range), so he walked straight in; now he keeps 14 to 24 blocks off. An arquebus gunner kept 14 to 28 blocks off but can only fire to 20; now 12 to 18. Musket range ends at 24 (fires to 26).
+- Classes: `WeaponSense` (`stand`, `closeIn`, `swordsFor`, `bladeOnly`, `Arm.ARQUEBUS`), `RangedTactics.seekSight` + `brainStep`, new `GunAim` (server word) and client `GunAimPose`; `EarlyGuns` and `Muskets` hold fire at small animals when a blade is to hand.
+- Cost: one distance check and a map lookup per fighter per tick (as before); the aim pose sends one small packet per aiming gunner every half second to players who can see him; the client pose is a few bone turns.
+- Built; not played.
