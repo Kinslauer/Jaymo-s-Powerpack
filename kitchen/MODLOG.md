@@ -4785,3 +4785,10 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Sound**: no more bell. Each blow warns with its striker's own attack sound (ravager, hoglin, zoglin, iron golem, warden, polar bear), or its idle sound for a mob with none (a zombie's groan), or a player's swing sound for a player. It is pitched high for a light blow, middling for a gold one and low for a heavy one, and pitch and volume are rolled each time. Heavy blows keep the grunt and bass drum (also rolled); gold ones keep a soft drum.
 - `AttackTells.warning`/`warn` (new), `AttackTells.glint`/`yellow`, `IncomingBlowsClient.tell`, `MobGoalsAccessor` (getAmbientSound invoker); the line shape sender is removed.
 - Compiled; not played.
+
+## 0.9.39 (2026-12-17): New land no longer freezes the server (#3568)
+
+- Ten server-thread looks at the land (water quality and sources, corpses and scavengers, farmhands, olive leaves,
+  interactions, spring shallows) now skip a chunk that is still being made, instead of holding the server till it's
+  done (`isLoaded` is also true of a chunk still generating). They ask `Loaded.made`.
+- Built; not played.

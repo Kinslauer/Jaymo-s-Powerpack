@@ -16141,3 +16141,13 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - **Scroll for targeting** (`client/mixin/CombatHotbarScrollMixin`, `LockOnClient.combatScroll`): in combat mode, where the wheel would turn the hotbar, a notch locks onto the foe nearest the crosshair (in the half in front), and notches within 0.7 s of that lock or the last step move to the next foe, up to the right and down to the left, stopping at the last. After that the wheel picks body regions while locked, as it always did. Everything that took the wheel first still does (F + scroll guard line, gun sights, Sneak stances, a drawn bow, Z flight). Out of combat mode the wheel is unchanged.
 - **F + scroll bare-handed** (`GuardLineScroll`, `GuardStances.set`): with bare fists (or fist gear) in combat mode, F + scroll steps the guard line too, and each line takes its boxing style (high Arrow Slit, middle Long Guard, low Bastion) when you know it, even with no style taken up yet.
 - Built; not played.
+
+## 0.35.45 (2026-12-17): New land no longer freezes the server (#3568)
+
+- **TRMT** (trail erosion, our port): the player tick read the ground under a player who had just arrived in land still
+  being made (`isLoaded` is also true of a chunk still generating), and that held the server till it was made (19 s on
+  the Deck after a /tp past the pregen border). It now skips the tick until the player's chunk, and each side step's,
+  is made. `ServerPlayerEntityMixin.trmt$made`.
+- The same guard swap (`isLoaded` to `Loaded.made`) in about 60 more server-thread spots across Powers (Z-Fighter
+  camps and jobs, web powers, nanites, chrono, tinkering ovens, fishing) and the DynamicWaters port, found by a sweep.
+- Built; not played.
