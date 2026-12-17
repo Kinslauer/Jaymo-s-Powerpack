@@ -26497,3 +26497,9 @@ Built; not played.
 The third time a realm's court sentences you, the jailer brands you: a small seared mark under your right eye that never heals. Anyone can see it unless a helmet or mask covers your face. That realm's folk are wary of you for good. They trust you much less, so prices go up and they're more likely to refuse to talk or turn a blind eye, and they greet you as a known crook. A realm brands you only once, and folk from other realms just see a mark. There is a new loading hint about it.
 
 Built; not played.
+
+## 0.21.97 (2026-12-17): Horseshoes (#3638)
+
+Tavern tables and the speakeasy dicer now offer horseshoes alongside dice and cards. Each player pitches two shoes at the stake: a ringer scores 3, a leaner 2, a close one 1 and a miss nothing. The highest score takes the pot, and you hear a clang whenever someone throws a ringer. A steady hand (Finesse) means more ringers. You can cheat the same way as at dice: if it works you get the best of three pitches, but you can fumble it or be caught. There is a new loading hint about it.
+
+Built; not played.
