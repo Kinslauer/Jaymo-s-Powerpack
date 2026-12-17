@@ -24,6 +24,7 @@ abstract class FreerunModelMixin {
 		com.jaymoskitchen.pw.client.power.web.WebWallRunPose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.power.web.WebParkourPose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.stamina.EvadePose.applyModel(submit.model(), submit.state());
+		com.jaymoskitchen.pw.client.freerun.WeaponStabPose.applyModel(submit.model(), submit.state());
 	}
 
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE",
@@ -34,6 +35,7 @@ abstract class FreerunModelMixin {
 		com.jaymoskitchen.pw.client.power.web.WebParkourPose.bendLimbs(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.power.web.WebWallRunPose.bendLimbs(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.freerun.UpRunPose.bendLimbs(submit.model(), submit.state());
+		com.jaymoskitchen.pw.client.freerun.WeaponStabPose.bendLimbs(submit.model(), submit.state());
 		// the dodge roll's tuck before the running knees: a roll's bends win
 		com.jaymoskitchen.pw.client.stamina.EvadePose.bendLimbs(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.LedgePose.bendLimbs(submit.model(), submit.state());

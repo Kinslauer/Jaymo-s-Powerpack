@@ -21,5 +21,7 @@ abstract class FreerunAvatarRendererMixin {
 		com.jaymoskitchen.pw.client.freerun.RunPose.extractAvatar(entity, state, partialTicks);
 		// and which foot leads the swing (see LeadFoot)
 		com.jaymoskitchen.pw.client.combat.LeadFoot.extract(entity, state);
+		// and the blade over to the off hand when only that hand holds it (see WeaponStabPose)
+		com.jaymoskitchen.pw.client.freerun.WeaponStabPose.extractAvatar(entity, state, partialTicks);
 	}
 }
