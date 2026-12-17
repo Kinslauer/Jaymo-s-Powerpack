@@ -653,6 +653,24 @@ public final class BladeBlood {
 		level.sendParticles(spray, true, false, x, y + 0.25, z, drops, 0.25, 0.1, 0.25, 0.15 + 0.15 * k);
 	}
 
+	/** A limb landing at least this fast (blocks a second) splats as hard as it gets; drops it throws at most. */
+	public static final double PART_FULL = 12.0;
+	public static final int PART_DROPS = 4;
+
+	/**
+	 * Andy's pick (2026-12-17): a body that lands leaves a splat under each limb that struck, not just one under its middle.
+	 * One part (a limb, the head, the trunk) of a body landed at {@code (x, y, z)} at {@code speed} blocks a second.
+	 */
+	public static void partSplat(ServerLevel level, int color, double x, double y, double z, double speed) {
+		if (color == NO_BLOOD) {
+			return;
+		}
+		float k = (float) Mth.clamp(speed / PART_FULL, 0.0, 1.0);
+		int drops = 1 + Math.round(k * (PART_DROPS - 1));
+		BloodParticles.Spray spray = new BloodParticles.Spray(color, 0.35F + 0.35F * k, true);
+		level.sendParticles(spray, true, false, x, y + 0.15, z, drops, 0.12, 0.02, 0.12, 0.06 + 0.08 * k);
+	}
+
 	/** A body sliding down a wall smears this many drops on it, from its shoulders down, flying at it this fast (blocks a tick). */
 	public static final int SLUMP_DROPS = 7;
 	public static final double SLUMP_DROP_SPEED = 0.45, SLUMP_SPREAD = 0.15;

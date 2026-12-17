@@ -42,7 +42,7 @@
 	"setting.jaymospowers.gore.brutal": "Brutal",
 	"setting.jaymospowers.gore.custom": "Your own mix",
 	"setting.jaymospowers.blood": "Blood",
-	"setting.jaymospowers.blood.tip": "How much blood you see. Off shows none at all. Same as the Blood button in Video Settings.",
+	"setting.jaymospowers.blood.tip": "How much blood you see, 0 to 200%. Off shows none at all. Same as the Blood slider in Video Settings.",
 	"setting.jaymospowers.blood.off": "Off",
 	"setting.jaymospowers.blood.light": "Light",
 	"setting.jaymospowers.blood.normal": "Normal",
@@ -106,5 +106,7 @@
 	"setting.jaymospowers.symbiote": "Symbiote settings",
 	"setting.jaymospowers.symbiote.tip": "What your symbiote shows and does.",
 	"setting.jaymospowers.nanites": "Nanite settings",
-	"setting.jaymospowers.nanites.tip": "The nanites' own menu."
+	"setting.jaymospowers.nanites.tip": "The nanites' own menu.",
+	"setting.jaymospowers.blood_opacity": "Blood opacity",
+	"setting.jaymospowers.blood_opacity.tip": "How see-through blood stains on the ground, walls and in water are, 30 to 100%. Same as the slider in Video Settings."
 }

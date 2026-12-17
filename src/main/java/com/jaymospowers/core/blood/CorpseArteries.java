@@ -75,6 +75,11 @@ public final class CorpseArteries {
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 	}
 
+	/** Whether {@code corpse} still has blood to leave (not bled white through its stumps). */
+	public static boolean hasBlood(Entity corpse) {
+		return left(corpse) > EMPTY;
+	}
+
 	/** How much blood {@code corpse} still has (0 to 1). */
 	public static float left(Entity corpse) {
 		Float left = corpse.getAttached(LEFT);
@@ -129,7 +134,7 @@ public final class CorpseArteries {
 		out = stump.neck() || out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize().add(0.0, LIFT, 0.0).normalize();
 		double speed = SPEED * (SPEED_FLOOR + (1.0 - SPEED_FLOOR) * force);
 		int drops = Math.max(1, Math.round(Mth.lerp(force, DROPS_LOW, DROPS)));
-		var spray = new BloodParticles.Spray(stump.blood(), Mth.lerp(force, SIZE_LOW, SIZE), true);
+		var spray = BloodParticles.Spray.jet(stump.blood(), Mth.lerp(force, SIZE_LOW, SIZE), true);
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < drops; i++) {
 			double push = speed * (0.8 + random.nextDouble() * 0.4);

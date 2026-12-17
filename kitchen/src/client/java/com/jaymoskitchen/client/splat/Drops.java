@@ -19,8 +19,8 @@ import org.joml.Vector3f;
 
 /**
  * Drops of blood in flight: they fall, slow in the air, and each tick look along the way they move for a block (one ray
- * a drop a tick); where they strike one they leave a splat there ({@link Stains#splat}). Into water or lava they're
- * lost. Drawn as small streaks along the way they fly, facing the camera, in one batch.
+ * a drop a tick); where they strike one they leave a splat there ({@link Stains#splat}). Into water they cloud it
+ * ({@link Water}); into lava they're lost. Drawn as small streaks along the way they fly, facing the camera, in one batch.
  *
  * <p>Cost: at most {@link #MAX} drops ({@link #MAX_REDUCED} on the lighter setting), one ray each a tick, four corners
  * each a frame; a splat from the server throws at most {@link #PER_SPLAT} ({@link #PER_SPLAT_REDUCED}).
@@ -40,6 +40,16 @@ final class Drops {
 		OZ = new double[MAX], VX = new double[MAX], VY = new double[MAX], VZ = new double[MAX];
 	private static final float[] SIZE = new float[MAX];
 	private static final int[] COLOR = new int[MAX], AGE = new int[MAX];
+	/** A bit of blood drawn up off a stain by blood magic: it rises and is gone, never landing. */
+	private static final boolean[] RISING = new boolean[MAX];
+	/** How long a rising bit lasts (ticks), and how fast it climbs. */
+	static final int RISE_LIFE = 18;
+	static final double RISE_SPEED = 0.05;
+	/** Powers' drops in flight, drawn here this frame as streaks like Kitchen's own: x, y, z, vx, vy, vz each, and colour and size. */
+	static final int MAX_STREAKS = 512;
+	private static final float[] STREAKS = new float[MAX_STREAKS * 6], STREAK_SIZE = new float[MAX_STREAKS];
+	private static final int[] STREAK_COLOR = new int[MAX_STREAKS];
+	private static int streaks;
 	private static int count;
 	private static final RandomSource RANDOM = RandomSource.create();
 
@@ -52,6 +62,7 @@ final class Drops {
 
 	static void clear() {
 		count = 0;
+		streaks = 0;
 	}
 
 	/** A drop of {@code color} blood {@code size} big at {@code x, y, z}, moving {@code vx, vy, vz} (blocks a tick). */
@@ -70,6 +81,42 @@ final class Drops {
 		COLOR[i] = color;
 		SIZE[i] = size;
 		AGE[i] = 0;
+		RISING[i] = false;
+	}
+
+	/** A pixel peeled off a stain by blood magic: a small red bit that rises from {@code x, y, z} and is gone. */
+	static void rise(double x, double y, double z, int color) {
+		int before = count;
+		add(x, y, z, (RANDOM.nextFloat() - 0.5F) * 0.02F, RISE_SPEED, (RANDOM.nextFloat() - 0.5F) * 0.02F, color, 0.35F);
+		if (count > before) {
+			RISING[count - 1] = true;
+			AGE[count - 1] = LIFE - RISE_LIFE;
+		}
+	}
+
+	/**
+	 * One of Powers' drops seen this frame at {@code x, y, z} flying {@code vx, vy, vz}: drawn as a streak like Kitchen's
+	 * drops (Andy's pick: flying drops as small red streaks). Kept only for the frame it's given in.
+	 */
+	static void streak(double x, double y, double z, double vx, double vy, double vz, int color, float size) {
+		if (streaks >= MAX_STREAKS) {
+			return;
+		}
+		int o = streaks * 6;
+		STREAKS[o] = (float) x;
+		STREAKS[o + 1] = (float) y;
+		STREAKS[o + 2] = (float) z;
+		STREAKS[o + 3] = (float) vx;
+		STREAKS[o + 4] = (float) vy;
+		STREAKS[o + 5] = (float) vz;
+		STREAK_COLOR[streaks] = color;
+		STREAK_SIZE[streaks] = size;
+		streaks++;
+	}
+
+	/** Whether there's anything to draw: drops, or streaks given this frame. */
+	static boolean any() {
+		return count > 0 || streaks > 0;
 	}
 
 	/** The server's splat: its drops thrown. */
@@ -81,7 +128,8 @@ final class Drops {
 		if (minecraft.player.distanceToSqr(splat.x(), splat.y(), splat.z()) > RANGE * RANGE) {
 			return;
 		}
-		int n = Math.min(splat.count(), BloodSettings.reduced() ? PER_SPLAT_REDUCED : PER_SPLAT);
+		int n = Math.min(Math.round(splat.count() * BloodSettings.amount()),
+			Math.round((BloodSettings.reduced() ? PER_SPLAT_REDUCED : PER_SPLAT) * Math.max(1.0F, BloodSettings.amount())));
 		boolean aimed = splat.ax() != 0.0F || splat.ay() != 0.0F || splat.az() != 0.0F;
 		for (int k = 0; k < n; k++) {
 			double x = splat.x() + Mth.clamp(RANDOM.nextGaussian(), -2.0, 2.0) * splat.sx();
@@ -114,6 +162,17 @@ final class Drops {
 			OX[i] = X[i];
 			OY[i] = Y[i];
 			OZ[i] = Z[i];
+			if (RISING[i]) {
+				// drawn up: it climbs, slows and is gone
+				X[i] += VX[i];
+				Y[i] += VY[i];
+				Z[i] += VZ[i];
+				VY[i] *= 0.96;
+				if (++AGE[i] > LIFE) {
+					kill(i);
+				}
+				continue;
+			}
 			VY[i] -= GRAVITY;
 			VX[i] *= DRAG;
 			VY[i] *= DRAG;
@@ -127,6 +186,9 @@ final class Drops {
 			if (hit.getType() == HitResult.Type.BLOCK) {
 				if (level.getFluidState(hit.getBlockPos()).isEmpty()) {
 					Stains.splat(level, hit, new Vec3(VX[i], VY[i], VZ[i]), COLOR[i], SIZE[i]);
+				} else if (level.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
+					// into water: a cloud, and the water reddens
+					Water.spill(level, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z, COLOR[i], SIZE[i]);
 				}
 				kill(i);
 				continue;
@@ -153,21 +215,36 @@ final class Drops {
 			COLOR[i] = COLOR[last];
 			SIZE[i] = SIZE[last];
 			AGE[i] = AGE[last];
+			RISING[i] = RISING[last];
 		}
 	}
 
 	static void render(LevelRenderContext context, ClientLevel level) {
-		if (count == 0) {
+		if (count == 0 && streaks == 0) {
 			return;
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		int n = count;
+		int own = count, n = count + streaks;
 		// what this frame needs, taken now (the drawing comes later in the frame)
 		float[] at = new float[n * 6];
 		int[] colors = new int[n], lights = new int[n];
 		float[] widths = new float[n];
-		for (int i = 0; i < n; i++) {
+		int alpha = Math.round(0xE0 * BloodSettings.opacity());
+		for (int s = 0; s < streaks; s++) {
+			int i = own + s, o = s * 6;
+			at[i * 6] = (float) (STREAKS[o] - camera.x);
+			at[i * 6 + 1] = (float) (STREAKS[o + 1] - camera.y);
+			at[i * 6 + 2] = (float) (STREAKS[o + 2] - camera.z);
+			at[i * 6 + 3] = STREAKS[o + 3] * STREAK;
+			at[i * 6 + 4] = STREAKS[o + 4] * STREAK;
+			at[i * 6 + 5] = STREAKS[o + 5] * STREAK;
+			colors[i] = alpha << 24 | STREAK_COLOR[s] & 0xFFFFFF;
+			lights[i] = LightCoordsUtil.getLightCoords(level, BlockPos.containing(STREAKS[o], STREAKS[o + 1], STREAKS[o + 2]));
+			widths[i] = WIDTH * STREAK_SIZE[s];
+		}
+		streaks = 0;
+		for (int i = 0; i < own; i++) {
 			double x = Mth.lerp(partial, OX[i], X[i]), y = Mth.lerp(partial, OY[i], Y[i]), z = Mth.lerp(partial, OZ[i], Z[i]);
 			at[i * 6] = (float) (x - camera.x);
 			at[i * 6 + 1] = (float) (y - camera.y);
@@ -175,7 +252,7 @@ final class Drops {
 			at[i * 6 + 3] = (float) (VX[i] * STREAK);
 			at[i * 6 + 4] = (float) (VY[i] * STREAK);
 			at[i * 6 + 5] = (float) (VZ[i] * STREAK);
-			colors[i] = 0xE0000000 | COLOR[i];
+			colors[i] = (RISING[i] ? Math.round(alpha * (LIFE - AGE[i]) / (float) RISE_LIFE) : alpha) << 24 | COLOR[i] & 0xFFFFFF;
 			lights[i] = LightCoordsUtil.getLightCoords(level, BlockPos.containing(x, y, z));
 			widths[i] = WIDTH * SIZE[i];
 		}

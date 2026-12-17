@@ -117,6 +117,14 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 	private final @org.jspecify.annotations.Nullable BlockPos soakThrough;
 	/** Drops it can still let fall through {@link #soakThrough}. */
 	private int soakDrops = BloodSurfaces.SOAK_DROPS;
+	/**
+	 * With Kitchen's stains ({@link KitchenStains}): the size (blocks across) painted into them so far (0: not yet), whether
+	 * its fading away has been passed on, and whether it ran into a bigger pool (its blood stays, part of that one).
+	 */
+	private float painted;
+	private boolean fadeSent, pooledAway;
+	/** Painted blood lies this share of its size across from its middle (the round sprites' blood filled about this much of them). */
+	static final float PAINT_RADIUS = 0.32F;
 
 	BloodPuddle(ClientLevel level, double x, double y, double z, SpriteSet sprites, int color, float scale, int age, int life) {
 		this(level, x, y, z, sprites, color, scale, age, life, BloodParticles.Puddle.ROUND);
@@ -188,7 +196,7 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 			this.baseSize *= this.surface.size;
 			this.targetSize = this.baseSize;
 			if (!this.stain) {
-				this.lifetime = Math.max(FADE + 20, Math.round(this.lifetime * this.surface.life * BloodSettings.amount().life));
+				this.lifetime = Math.max(FADE + 20, Math.round(this.lifetime * this.surface.life * BloodSettings.lifeShare()));
 			} else {
 				this.lifetime = this.age + this.drawnLife(life);
 			}
@@ -241,7 +249,7 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 		if (life < QUICK_FADE_UNDER || this.surface == null) {
 			return life;
 		}
-		return Math.max(FADE + 20, Math.round(life * this.surface.life * BloodSettings.amount().life));
+		return Math.max(FADE + 20, Math.round(life * this.surface.life * BloodSettings.lifeShare()));
 	}
 
 	void restain(float scale, int age, int life) {
@@ -342,6 +350,47 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 			// pooled into: it spreads out to its new size
 			this.baseSize = Math.min(this.targetSize, this.baseSize + Math.max(POOL_EASE * this.baseSize, 0.01F));
 		}
+		if (!this.wet && KitchenStains.on()) {
+			this.paint();
+		}
+	}
+
+	/**
+	 * Paints it into Kitchen's stains: laid when it lands, more as it grows, its edges peeled in as blood magic draws it
+	 * smaller, and faded when it's wiped, washed or burned away. Kitchen keeps the pixels (drying, ten minutes) after this
+	 * pool is gone.
+	 */
+	private void paint() {
+		if (this.quickFade > 0) {
+			if (!this.fadeSent && !this.pooledAway && this.painted > 0.0F) {
+				this.fadeSent = true;
+				if (this.stain && this.targetSize < this.painted * 0.92F) {
+					// drawn dry by blood magic: what's left peels away toward the caster's thread
+					KitchenStains.erode(this.level, this.x, this.y, this.z, this.painted * PAINT_RADIUS * 1.4F + 0.2F, 0.0F);
+				} else {
+					KitchenStains.fade(this.level, this.x, this.y, this.z, this.painted * PAINT_RADIUS, this.quickFade);
+				}
+			}
+			return;
+		}
+		if (this.print) {
+			if (this.painted == 0.0F) {
+				this.painted = this.baseSize;
+				KitchenStains.print(this.level, this.x, this.y, this.z, this.printYaw, this.color, 0.8F, Mth.clamp(this.baseSize / (SIZE * 0.35F),
+					0.6F, 1.4F));
+			}
+			return;
+		}
+		if (this.baseSize > this.painted * 1.06F + 0.01F) {
+			float thick = this.round ? Mth.clamp((this.baseSize / SIZE - THICK_FROM) / (THICK_FULL - THICK_FROM), 0.0F, 1.0F) : 0.0F;
+			KitchenStains.pool(this.level, this.x, this.y, this.z, this.color, this.baseSize * PAINT_RADIUS, this.stretchX,
+				this.stretchZ, this.drag ? 0.0F : thick, this.magma);
+			this.painted = this.baseSize;
+		} else if (this.painted > 0.0F && this.baseSize < this.painted * 0.92F) {
+			// drawn smaller (blood magic): its edges peel in toward what's left
+			KitchenStains.erode(this.level, this.x, this.y, this.z, this.painted * PAINT_RADIUS * 1.4F + 0.2F, this.baseSize * PAINT_RADIUS);
+			this.painted = this.baseSize;
+		}
 	}
 
 	/** (0.19.63) More water fell on this puddle: it lasts at least {@code life} more ticks and grows by {@code grow} (scale). */
@@ -390,6 +439,7 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 		other.targetSize = 0.0F;
 		other.lifetime = Math.min(other.lifetime, other.age + POOLED_FADE);
 		other.quickFade = POOLED_FADE;
+		other.pooledAway = true;
 		return true;
 	}
 
@@ -433,7 +483,8 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 	/** Lays its pieces into {@code decals} for this frame. */
 	@Override
 	public void emit(BloodDecals.State decals, Camera camera, float partialTick) {
-		if (BloodSettings.off()) {
+		if (BloodSettings.off() || !this.wet && KitchenStains.on()) {
+			// (painted into Kitchen's stains instead)
 			return;
 		}
 		float size = this.baseSize;

@@ -62,6 +62,8 @@ public final class BloodClient {
 	static final float DRIP_DROP = 0.5F;
 
 	public static void init() {
+		// our blood painted into Kitchen's block-pixel stains, where Kitchen has them
+		KitchenStains.init();
 		ParticleGroupRegistry.register(BloodDecals.TYPE, BloodDecals.Group::new);
 		ParticleProviderRegistry registry = ParticleProviderRegistry.getInstance();
 		kind(registry, BloodParticles.DROP, 1, 16, false);
@@ -80,7 +82,7 @@ public final class BloodClient {
 				return new BloodDrop(level, x, y, z, 0.0, 0.0, 0.0, drops, 4, 32, false, options.color(), options.scale() * DRIP_DROP, false).drip();
 			}
 			// the player's blood setting: Light throws fewer drops, Heavy more
-			float share = BloodSettings.amount().drops;
+			float share = BloodSettings.share();
 			if (share < 1.0F && random.nextFloat() >= share) {
 				return null;
 			}
@@ -96,7 +98,11 @@ public final class BloodClient {
 						options.stains()));
 				}
 			}
-			return kind.create(level, x, y, z, xd, yd, zd, options.color(), options.scale(), options.stains());
+			Particle made = kind.create(level, x, y, z, xd, yd, zd, options.color(), options.scale(), options.stains());
+			if (options.jet() && made instanceof BloodDrop drop) {
+				drop.jet();
+			}
+			return made;
 		});
 		registry.register(BloodParticles.FLECK, sprites -> (options, level, x, y, z, xd, yd, zd, random) -> fleck(level, x, y, z, xd, yd, zd,
 			random, options.color(), options.scale()));
@@ -191,7 +197,7 @@ public final class BloodClient {
 		}
 		// the blood setting's most stains drawn at once: the oldest laid goes first
 		java.util.Iterator<BloodPuddle> oldest = STAINS.values().iterator();
-		for (int over = STAINS.size() - BloodSettings.amount().stains + 1; over > 0 && oldest.hasNext(); over--) {
+		for (int over = STAINS.size() - BloodSettings.stainCap() + 1; over > 0 && oldest.hasNext(); over--) {
 			oldest.next().remove();
 			oldest.remove();
 		}
@@ -286,7 +292,7 @@ public final class BloodClient {
 				}
 			}
 		}
-		return BloodWallMark.any(level, at, range);
+		return BloodWallMark.any(level, at, range) || KitchenStains.on() && KitchenStains.near(level, at, range);
 	}
 
 	/**
@@ -305,6 +311,9 @@ public final class BloodClient {
 			}
 		}
 		BloodWallMark.wipe(level, at, range);
+		if (KitchenStains.on()) {
+			KitchenStains.fade(level, at.x, at.y, at.z, range, BloodWallMark.WIPED);
+		}
 	}
 
 	/** The F3 line: the blood setting, the server's stains and the splash pools lying near, and the drops in the air. */
@@ -317,7 +326,7 @@ public final class BloodClient {
 				pools += chunk.stream().filter(BloodPuddle::isAlive).count();
 			}
 		}
-		return "Blood (" + BloodSettings.amount().name().toLowerCase(java.util.Locale.ROOT) + "): " + stains + " stains, " + pools
+		return "Blood (" + BloodSettings.percent() + "%): " + stains + " stains, " + pools
 			+ " pools, " + BloodDrop.flying() + " drops";
 	}
 

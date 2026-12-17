@@ -10,7 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.CustomData;
@@ -95,6 +97,15 @@ public class BloodBottleItem extends Item {
 	public static boolean great(ItemStack stack) {
 		CompoundTag tag = tag(stack);
 		return tag != null && tag.getBooleanOr(GREAT, false);
+	}
+
+	/**
+	 * Aimed at a block, a bottle writes in blood ({@code BloodWriting}: held use paints where the crosshair points) instead
+	 * of being drunk; aimed at nothing, it's drunk.
+	 */
+	@Override
+	public InteractionResult useOn(UseOnContext context) {
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

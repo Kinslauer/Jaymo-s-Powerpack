@@ -478,6 +478,8 @@ public final class Hanging {
 		drop.accept(new ItemStack(Butchery.LEATHER_SCRAPS, 1 + level.getRandom().nextInt(SCRAPS_MORE + 1)));
 		corpse.setButcherStage(SKINNED);
 		corpse.addDressed(CorpseEntity.DRESSED_SKINNED);
+		// (and the butcher's hands are bloody: enough to write with)
+		com.jaymoskitchen.blood.BloodWriting.bloodyHands(player, com.jaymoskitchen.KitchenBlood.of(corpse));
 		corpse.jolt(false);
 		level.playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.SHEEP_SHEAR, SoundSource.NEUTRAL, 0.8F, 0.8F);
 		level.sendParticles(ParticleTypes.CRIT, corpse.getX(), corpse.getY() + 0.3, corpse.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
@@ -493,6 +495,7 @@ public final class Hanging {
 			drop.accept(new ItemStack(organ));
 		}
 		corpse.setGutted();
+		com.jaymoskitchen.blood.BloodWriting.bloodyHands(player, com.jaymoskitchen.KitchenBlood.of(corpse));
 		corpse.jolt(false);
 		level.playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 0.8F, 0.7F);
 		tell(player, Component.translatable("message.jaymoskitchen.hook.gutted"));

@@ -48,6 +48,9 @@ import net.minecraft.network.chat.Component;
 final class SettingsCatalog {
 	/** The screen shake strengths to step through (percent, as {@code /shake} takes them). */
 	static final int[] SHAKE = {0, 25, 50, 75, 100, 150, 200};
+	/** The blood amount's and stain opacity's steps here (percent; Video Settings has them as sliders). */
+	static final int[] BLOOD = {0, 25, 50, 75, 100, 125, 150, 175, 200};
+	static final int[] OPACITY = {30, 40, 50, 60, 70, 80, 90, 100};
 	/** The hit reaction strengths to step through: none, then the gore presets' own (Light, Cinematic, Brutal). */
 	static final float[] REACTIONS = {0.0F, 0.6F, 1.0F, 1.4F};
 
@@ -149,8 +152,20 @@ final class SettingsCatalog {
 			BloodSettings.Preset preset = BloodSettings.preset();
 			return preset == null ? BloodSettings.Preset.values().length : preset.ordinal();
 		}, i -> BloodSettings.set(BloodSettings.Preset.values()[Math.min(i, BloodSettings.Preset.values().length - 1)]), ALWAYS, false);
-		choice("blood", "blood", new String[] {"off", "light", "normal", "heavy"}, () -> BloodSettings.amount().ordinal(),
-			i -> BloodSettings.set(BloodSettings.Amount.values()[i]), ALWAYS, false);
+		MenuTabs.setting(section("blood"), t("blood"), t("blood.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (int p : BLOOD) {
+				out.add(p == 0 ? Component.translatable("menu.jaymospowers.settings.off") : Component.literal(p + "%"));
+			}
+			return out;
+		}, () -> nearest(toFloats(BLOOD), BloodSettings.percent()), i -> BloodSettings.setPercent(BLOOD[i]), ALWAYS, false);
+		MenuTabs.setting(section("blood"), t("blood_opacity"), t("blood_opacity.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (int p : OPACITY) {
+				out.add(Component.literal(p + "%"));
+			}
+			return out;
+		}, () -> nearest(toFloats(OPACITY), BloodSettings.opacity()), i -> BloodSettings.setOpacity(OPACITY[i]), ALWAYS, false);
 		toggle("blood", "streamer_safe", BloodSettings::streamerSafe, BloodSettings::setStreamerSafe);
 		toggle("blood", "wound_colours", WoundColours::on, on -> {
 			if (on != WoundColours.on()) {

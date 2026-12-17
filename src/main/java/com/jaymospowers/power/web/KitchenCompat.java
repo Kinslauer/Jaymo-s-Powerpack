@@ -1452,6 +1452,20 @@ public final class KitchenCompat {
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			// an older Kitchen whose bodies don't slump against walls
 		}
+		try {
+			// each limb of a body that lands hard splats where it lands, while the body still has blood (Andy's pick)
+			Class<?> impacts = Class.forName("com.jaymoskitchen.corpse.CorpseImpacts");
+			java.util.function.BiConsumer<Entity, double[]> part = (corpse, at) -> {
+				net.minecraft.world.entity.EntityType<?> type = sourceType(corpse);
+				if (type != null && at.length >= 4 && com.jaymospowers.core.BladeBlood.bleeds(corpse, type)
+					&& com.jaymospowers.core.blood.CorpseArteries.hasBlood(corpse) && corpse.level() instanceof net.minecraft.server.level.ServerLevel level) {
+					com.jaymospowers.core.BladeBlood.partSplat(level, com.jaymospowers.core.BladeBlood.color(corpse, type), at[0], at[1], at[2], at[3]);
+				}
+			};
+			impacts.getMethod("setOnPart", java.util.function.BiConsumer.class).invoke(null, part);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// an older Kitchen that doesn't tell of each limb landing
+		}
 	}
 
 	/**

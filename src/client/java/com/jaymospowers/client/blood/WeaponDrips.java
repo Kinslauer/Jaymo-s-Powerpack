@@ -43,7 +43,7 @@ public final class WeaponDrips {
 		}
 		long now = level.getGameTime();
 		RandomSource random = level.getRandom();
-		float share = BloodSettings.amount().drops;
+		float share = BloodSettings.share();
 		AABB around = mc.getCameraEntity().getBoundingBox().inflate(RANGE);
 		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, around, b -> b.isAlive() && !b.isInvisible())) {
 			drip(level, body, body.getMainHandItem(), body.getMainArm(), now, random, share);
