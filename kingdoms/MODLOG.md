@@ -26652,3 +26652,15 @@ Built; not played.
 - **Vampire claw arts use the rakes** (Andy's claw picks): Rake's three slashes are drawn as a rake down, a level rake from the other hand, and a rake down, each with the claws' three streaks. Rend is a rising rip, and Pounce lands with the lunging two-claw thrust (`ClawArts`, `PowersCompat.clawRake`). Without Powers or Better Combat the arm swings as before.
 - **NPCs with a claw in each hand** rake hand about and end in the double rake, as players do (`MobCombat.CLAW_PAIR_CLIPS`). NPCs with one claw throw the claw's own rakes from its attacks.
 - Built; not played.
+
+## 0.22.17 (2026-12-17): Stealth: noticing you, reading them, and the world tier (#3660)
+
+- **How fast they notice you** (Andy's stealth pick t1): no more flat second. It goes by how far off and how hidden you are: about 3 s at the far edge of their sight, 1.5 s half way, 0.5 s close, at once within 2 blocks. Out of sight what they'd made up drains away slowly (8 s), so ducking behind cover and stepping out again picks up where it left off (`ThinkFirst`).
+- **Tunnel vision** (Andy's note on t1: "npc vision cone should narrow anywhere from 30 to 70% when they have a task or goal"): someone at their work or an errand sees down a cone about 35% narrower, someone eating, looting or carrying off the dead 50%, someone fighting another 65%, each a little their own (`Senses.tunnel`).
+- **Suspicion for every person who fights** (t2): guards, camp folk, barbarians, orcs, goblins, bandits, looters, assassins, illagers, piglins and armed villagers grow wary of a glimpse or a noise, stop and look, then come to look, instead of seeing you or not. Monsters keep the simpler way (`GuardWatch.person`; camp folk now listen to noises too).
+- **Who is noticing you** (u1): under the eye a small tick for each one noticing you (up to 4), placed by where they are from where you face, white filling to amber, red once they've spotted you, dim amber while they search (`Noticers`).
+- **Sounds** (u2): a soft rising tone while anyone's filling, a sharp sting when you're spotted, a falling note when they give up. Only you hear them.
+- **Body language** (u3): something off, a person stands with the head cocked, listening; looking for you, they walk slowly with the weapon half up; muttered lines as they stop and set off, and a line when they give up after looking (14, 13 and 14 lines, one of them "On my mother, I could have sworn...") (`Wariness`, `WaryPose`).
+- **Why you were seen** (u4, Andy picked both): the moment you're spotted, the part of the meter that gave you away flashes for 2 s (the light side, the noise side, or a new "above" mark when they looked up), and the first time each reason gives you away a tip card says so. The "seen before" mark comes with the remembered looks (pick m4).
+- **Stealth follows your world tier** (d1, d2): Borderlands +10%, Wildlands +25%, Dread +40%, Legend +60% on how fast they notice, how far they see, how long they search, how long a camp's alert lasts and how far word of you spreads (`StealthTiers`). Looking up comes with the look-ups (pick s1).
+- Built; not played.
