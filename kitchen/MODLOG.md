@@ -4875,3 +4875,8 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 
 - Vanilla+'s copy of Powers' combat (`pw.combat.GuardStances`): a raised guard in the high or low stance now stops all of a blow from the front on any line, as the middle one already did (the line only changes the parry window; the long guard still lets more of a cut round it), and plain monsters pick high, middle or low alike; only veterans (armed and armoured or hardy) aim at the line your stance leaves open.
 - Built; not played.
+
+## 0.9.51 (2026-12-17): Corpses tell of landing (#3661)
+
+- A corpse that lands after falling loose (thrown, dropped, off a ledge) tells anyone listening how far it fell and whether it wears armour (`CorpseEntity.landed`): Jaymo's Kingdoms makes it thud for those near (its stealth pick s4).
+- Built; not played.
