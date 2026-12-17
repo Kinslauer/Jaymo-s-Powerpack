@@ -669,7 +669,10 @@ public final class Withholding {
 		if (!sells) {
 			McaCompat.hearts(villager, player, -OFFENDED_HEARTS);
 			Recollections.remember(villager, player, Recollections.Kind.RUDE, Component.empty());
-			return Said.of(line(villager, "coin.offended." + mood(player, villager)));
+			// (Andy's picks c1, c2, 2026-12-17) offended: the talk's over, they walk off with their back to you, and the next
+			// thing they say to you is about the coin, not their name
+			AfterTalks.offended(player, villager, AfterTalks.Subject.BRIBE, line(villager, "coin.offended." + mood(player, villager)));
+			return Said.of(null);
 		}
 		if (!Money.charge(player, Money.worth(COIN))) {
 			put(player, villager, m.with(PURSE, false));
@@ -695,7 +698,17 @@ public final class Withholding {
 		}
 		put(player, villager, m.with(PRESSED, true));
 		if (!m.has(OUTLAW)) {
-			return Said.of(IntroTones.pick(player, villager, IntroTones.CONFRONT));
+			// (Andy's pick c4, 2026-12-17: every spoke's answer about the same thing) pressed for their name, they answer about
+			// their name: given up under it, or held on to. (It was the stranger's Confront, "I haven't said a word to you",
+			// answering "Come on. It's only a name.")
+			Recollections.remember(villager, player, Recollections.Kind.RUDE, Component.empty());
+			String mood = mood(player, villager);
+			if (IntroTones.yields(player, villager)) {
+				put(player, villager, get(player, villager).refusedAt(-1L));
+				Introductions.learn(player, villager);
+				return Said.of(line(villager, "press.yield." + mood, name(villager)));
+			}
+			return Said.of(line(villager, "press.hold." + mood));
 		}
 		McaCompat.hearts(villager, player, -THREAT_HEARTS);
 		Recollections.remember(villager, player, Recollections.Kind.THREATENED, Component.empty());

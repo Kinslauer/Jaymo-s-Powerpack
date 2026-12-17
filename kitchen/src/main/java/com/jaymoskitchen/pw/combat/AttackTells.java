@@ -431,7 +431,7 @@ public final class AttackTells {
 			PENDING.put(mob, new Pending(living, hitAt, heavy, GuardStances.MID, -1L, GuardStances.MID, tellAt));
 		}
 		if (!heavy) {
-			IncomingBlows.aimed(mob, living, windup, false);
+			IncomingBlows.aimed(mob, living, windup, false, false, PENDING.get(mob).line());
 		}
 		// (Fiery beasts) a beast's body winds up through the same ticks: a crouch, a coil, a rear (BeastMoments)
 		BeastMoments.tell(mob, windup, heavy);
@@ -661,7 +661,7 @@ public final class AttackTells {
 				} else {
 					tell(level, mob, true, left);
 				}
-				IncomingBlows.aimed(mob, pending.target(), left, true);
+				IncomingBlows.aimed(mob, pending.target(), left, true, false, pending.line());
 				pending = new Pending(pending.target(), pending.hitAt(), true, pending.line(), pending.feintAt(), pending.feintTo(), -1L);
 				PENDING.put(mob, pending);
 			}
@@ -675,6 +675,8 @@ public final class AttackTells {
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
 				// (Hellish Quart picks) and it steps aside, then in on the other side as the real blow comes (StepBlows)
 				StepBlows.npcFeint(mob, turned.target(), turned.hitAt());
+				// and the cue round your crosshair turns with it
+				IncomingBlows.turned(mob, turned.target(), (int) (turned.hitAt() - now), turned.heavy(), turned.line());
 				pending = turned;
 			}
 			if (now < pending.hitAt()) {

@@ -145,6 +145,8 @@ public final class Introductions {
 
 	static void register() {
 		JaymosKingdoms.LOGGER.debug("introduction attachments: {} {} {}", KNOWN, STRUCK, TITLE);
+		// (Andy's pick f6) Powers' body menu names a stranger as you know them
+		PowersCompat.knownNames();
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
 			Commands.literal("introduce").executes(c -> introduce(c.getSource().getPlayerOrException()))));
 		ServerTickEvents.END_SERVER_TICK.register(Introductions::tick);
@@ -448,6 +450,14 @@ public final class Introductions {
 		return Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.name_pestered." + variant);
 	}
 
+	/** (Andy's pick c2) {@code villager} turns their back on {@code player} for {@code ticks}: no talk till it's up. */
+	static void shunFor(ServerPlayer player, Villager villager, int ticks) {
+		Rebuff r = rebuff(player, villager);
+		long now = player.level().getGameTime();
+		r.shunUntil = Math.max(r.shunUntil, now + ticks);
+		r.lastShun = now;
+	}
+
 	/** (temperament picks) {@code villager} has done with {@code player} till tomorrow: the talk ends and their back is turned. */
 	static void shunToday(ServerPlayer player, Villager villager) {
 		Rebuff r = rebuff(player, villager);
@@ -494,11 +504,18 @@ public final class Introductions {
 	public static Component waryOpening(ServerPlayer player, Villager villager) {
 		Rebuff r = rebuff(player, villager);
 		long now = player.level().getGameTime();
-		if (r.saidAt < 0L) {
+		// (Andy's pick c1, 2026-12-17: the cold word came back seconds after a talk that had moved on from it; once you've
+		// talked today, it comes again only tomorrow, and a fresh talk's subject is picked up instead: AfterTalks)
+		Component follow = AfterTalks.followUp(player, villager);
+		if (follow != null) {
+			return follow;
+		}
+		boolean talked = AfterTalks.talkedToday(player, villager);
+		if (r.saidAt < 0L && !talked) {
 			r.saidAt = now;
 			return waryLine(villager, player);
 		}
-		if (now - r.saidAt <= ECHO_TICKS) {
+		if (r.saidAt >= 0L && now - r.saidAt <= ECHO_TICKS && !AfterTalks.endedSince(player, villager, r.saidAt)) {
 			return waryLine(villager, player);
 		}
 		return Component.translatable("dialogue.chat.jaymoskingdoms.wary_opening.again." + (r.openings++ % WARY_AGAIN_LINES));

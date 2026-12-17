@@ -214,7 +214,9 @@ public final class FireAlarm {
 		if (who instanceof IronGolem) {
 			return;
 		}
-		Speech.say(level, who, Component.translatable("talk.jaymoskingdoms.fire_alarm." + key + "." + level.getRandom().nextInt(lines)), Speech.RED, SHOUT * 2.0);
+		Speech.urgent(level, who, Component.translatable("talk.jaymoskingdoms.fire_alarm." + key + "." + level.getRandom().nextInt(lines)), Speech.RED, SHOUT * 2.0, CutTalks.Cause.FIRE);
+		// (Andy's pick b2: while the words are up, their bubble shows the fire)
+		ThoughtBubbles.callout(level, who, ThoughtBubbles.FIRE, "");
 		if (who instanceof Villager) {
 			level.playSound(null, who.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.2F);
 		}
@@ -400,6 +402,7 @@ public final class FireAlarm {
 			}
 			if (speaker != null) {
 				Speech.say(level, speaker, Component.translatable("talk.jaymoskingdoms.fire_alarm.out." + level.getRandom().nextInt(OUT_LINES)), Speech.GOLD, SHOUT * 2.0);
+				ThoughtBubbles.callout(level, speaker, ThoughtBubbles.FIRE, "");
 			}
 		}
 	}

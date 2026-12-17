@@ -1007,7 +1007,8 @@ public final class Handshakes {
 				return Introductions.waryLine(villager, player);
 			})
 			: Introductions.waryOpening(player, villager);
-		Speech.say(level, villager, words, Speech.WHITE, 12.0);
+		// (answering your hand: said even just after a talk, Speech#answer)
+		Speech.answer(level, villager, words, Speech.WHITE, 12.0);
 		if (Introductions.shuns(player, villager)) {
 			// (they've turned their back: pester said so)
 			return;

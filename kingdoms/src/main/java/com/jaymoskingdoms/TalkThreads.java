@@ -97,6 +97,14 @@ public final class TalkThreads {
 		default boolean coldWhenWalked(Thread t) {
 			return true;
 		}
+
+		/**
+		 * Whether {@code t} can be put to {@code player} now; false holds it back (the one you got up won't thank you with
+		 * danger in sight, {@link RescueTalk}). Asked only when it would otherwise be put.
+		 */
+		default boolean ready(Thread t, ServerPlayer player) {
+			return true;
+		}
 	}
 
 	/** A conversation {@link #who} means to have with {@link #player}. */
@@ -111,6 +119,9 @@ public final class TalkThreads {
 		public String step = "start";
 		/** What its script keeps between steps. */
 		public final Map<String, Object> data = new HashMap<>();
+		/** When it was first put to the player (game time), or -1; and the step that was last put. */
+		long firstPutAt = -1L;
+		@Nullable String putStep;
 		/** Put to the player and waiting on an answer; walked off on (and when); times brought up again; chased once. */
 		boolean asked, walked, chased, chasing, penalised;
 		long walkedAt;
@@ -334,6 +345,11 @@ public final class TalkThreads {
 			words = again(t, player, script);
 		}
 		more.addAll(step.more());
+		if (first != null && !t.walked && t.step.equals(t.putStep) && !more.isEmpty()) {
+			// (Andy's pick f3, 2026-12-17) the talk box opens on a step they've already said to you as a hail: it carries on from
+			// the line after, not saying the first again ("On my feet again..." twice)
+			words = more.removeFirst();
+		}
 		List<Menus.Choice> choices = new ArrayList<>();
 		for (Answer a : step.answers()) {
 			choices.add(Menus.Choice.of(a.label(), p -> {
@@ -344,6 +360,10 @@ public final class TalkThreads {
 		t.walked = false;
 		t.chasing = false;
 		t.asked = true;
+		t.putStep = t.step;
+		if (t.firstPutAt < 0) {
+			t.firstPutAt = t.who.level().getGameTime();
+		}
 		pending(t, player, false);
 		face(t.who, player);
 		if (first != null) {
@@ -496,6 +516,9 @@ public final class TalkThreads {
 			}
 			boolean near = far <= HAIL_RANGE && t.who.hasLineOfSight(player);
 			if (!near || Menus.asking(player) || Conversations.busy(player) && !Conversations.talking(player, t.who)) {
+				continue;
+			}
+			if (script != null && !script.ready(t, player)) {
 				continue;
 			}
 			if (t.walked) {

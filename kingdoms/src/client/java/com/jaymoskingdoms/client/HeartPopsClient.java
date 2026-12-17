@@ -21,6 +21,8 @@ import org.jspecify.annotations.Nullable;
  * The client half of {@link HeartPops}: changes close together add up into one, and the talk wheels show the latest beside
  * their hearts ({@link #recent}). Andy (2026-12-15, his note on the branching-talk picks): "you should no longer see the
  * -heart in world": the "+1 ❤" / "-1 ❤" that rose from the person's head is no longer drawn ({@link #draw} is kept, unhooked).
+ * Andy (2026-12-17): "thought bubble icons should also relate like a down arrow with a heart for negative interactions": each
+ * change puts a heart bubble over them instead ({@link ThoughtBubblesClient#felt}), with no number in the world.
  */
 public final class HeartPopsClient {
 	/** How long a pop shows (ticks), how high it rises (blocks), and how soon a second change adds to it (ticks). */
@@ -58,6 +60,8 @@ public final class HeartPopsClient {
 	}
 
 	private static void shifted(int id, int by) {
+		// (Andy's picks a1, a2: a heart bubble, down or up, over them for a few seconds; MCA's own motes are gone, McaInteractionMotesMixin)
+		ThoughtBubblesClient.felt(id, by < 0);
 		long now = now();
 		// (nothing draws them in the world now: only the wheels' latest is kept)
 		POPS.removeIf(p -> now - p.born >= RECENT_TICKS || now < p.born);

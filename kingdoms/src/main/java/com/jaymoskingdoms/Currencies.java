@@ -482,6 +482,40 @@ public final class Currencies {
 		return Component.literal(n + " ").append(new ItemStack(c.item()).getHoverName());
 	}
 
+	/**
+	 * Coin said aloud (Andy's pick f4, 2026-12-17, after "This is yours. 2 Copper Bit."): "two copper bits", "a silver
+	 * penny and three copper bits". Price tags in screens keep {@link #amount}. Stacks that aren't coin are named as they are.
+	 */
+	public static Component said(List<ItemStack> stacks) {
+		List<Component> parts = new ArrayList<>();
+		for (ItemStack s : stacks) {
+			if (s.isEmpty()) {
+				continue;
+			}
+			Currency c = Currency.byItem(s.getItem());
+			int n = s.getCount();
+			if (c == null) {
+				parts.add(n > 1 ? Component.translatable("money.jaymoskingdoms.said.other", number(n), s.getHoverName()) : s.getHoverName());
+			} else {
+				parts.add(n == 1 ? Component.translatable("money.jaymoskingdoms.said." + c.id() + ".one")
+					: Component.translatable("money.jaymoskingdoms.said." + c.id() + ".many", number(n)));
+			}
+		}
+		if (parts.isEmpty()) {
+			return Component.empty();
+		}
+		net.minecraft.network.chat.MutableComponent out = parts.getFirst().copy();
+		for (int i = 1; i < parts.size(); i++) {
+			out = Component.translatable(i == parts.size() - 1 ? "money.jaymoskingdoms.said.and" : "money.jaymoskingdoms.said.comma", out, parts.get(i));
+		}
+		return out;
+	}
+
+	/** {@code n} in words up to twelve, else in figures. */
+	private static Component number(int n) {
+		return n >= 2 && n <= 12 ? Component.translatable("money.jaymoskingdoms.said.n." + n) : Component.literal(Integer.toString(n));
+	}
+
 	/** (0.7.490) {@code p} as shown: "12 Realm Silver", or with its change, "1 Gold Dinar, 3 Copper Bit". */
 	public static Component amount(Pay p) {
 		if (p.coins() <= 0L && p.bits() > 0L) {

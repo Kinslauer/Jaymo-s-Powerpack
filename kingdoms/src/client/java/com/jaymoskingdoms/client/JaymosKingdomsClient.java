@@ -209,6 +209,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HandshakePose.register();
 		// a caster's hands at their work
 		CastPose.register();
+		GunAimPose.register();
 		TalkPose.register();
 		TalkMarks.register();
 		// a horde's dead: how they move (HordeKinds)

@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -18,6 +19,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -247,15 +249,64 @@ public final class Stats {
 		};
 	}
 
-	/** Free points in {@code stat} from {@code player}'s class. */
+	/**
+	 * Free points in {@code stat} from {@code player}'s class: {@link #STEP} in its {@link #favoured} attribute, and (Andy's pick
+	 * s1, 2026-12-17, Elden Ring's way: "every class starts able to wield its own kit on the first day without spending a
+	 * point") as much Might, Finesse and Agility as its own starting weapons ask, where that's more ({@link #kitNeed}).
+	 */
 	public static int fromClass(Player player, Stat stat) {
 		Classes.PlayerClass cls = Classes.classOf(player);
 		int n = cls != null && favoured(cls) == stat ? STEP : 0;
+		if (cls != null) {
+			n = Math.max(n, kitNeed(cls, stat));
+		}
 		if (stat == Stat.PRESENCE) {
 			// everyone's bearing, and a leader's or a spellsinger's on top
 			n += BASE_PRESENCE + (cls == Classes.PlayerClass.WARLORD || cls == Classes.PlayerClass.SORCERER ? STEP : 0);
 		}
 		return n;
+	}
+
+	/** Each class's starting weapons' needs (Might, Finesse, Agility), worked out once (again after a data reload). */
+	private static final Map<Classes.PlayerClass, int[]> KIT_NEEDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+	/**
+	 * The most any of {@code cls}'s starting weapons ({@link Classes#gear}, every option's) asks in {@code stat} (Might,
+	 * Finesse or Agility; 0 for any other), as {@link WeaponNeeds} has it.
+	 */
+	public static int kitNeed(Classes.PlayerClass cls, Stat stat) {
+		int i = switch (stat) {
+			case MIGHT -> 0;
+			case FINESSE -> 1;
+			case AGILITY -> 2;
+			default -> -1;
+		};
+		if (i < 0) {
+			return 0;
+		}
+		return KIT_NEEDS.computeIfAbsent(cls, Stats::kitNeeds)[i];
+	}
+
+	private static int[] kitNeeds(Classes.PlayerClass cls) {
+		int[] most = new int[3];
+		for (String option : cls.options.isEmpty() ? List.of("") : cls.options) {
+			for (ItemStack stack : Classes.gear(cls, option)) {
+				WeaponNeeds.Kind kind = WeaponNeeds.kind(stack);
+				if (kind == null) {
+					continue;
+				}
+				int[] need = WeaponNeeds.needs(stack, kind);
+				for (int k = 0; k < 3; k++) {
+					most[k] = Math.max(most[k], need[k]);
+				}
+			}
+		}
+		return most;
+	}
+
+	/** After a data reload (weapon kinds read Better Combat's data): the kits' needs are worked out again. */
+	static void forgetKitNeeds() {
+		KIT_NEEDS.clear();
 	}
 
 	/** Free points in {@code stat} from {@code player}'s heritage. */

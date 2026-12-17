@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * Now and then a mob vanilla spawns naturally is a loot goblin instead ({@link LootGoblins#replace}); a monster spawned
  * near a ward rope or within 64 blocks of a Staff of Suppression ({@code bomd.EndArena}), or on the home of a wayfarer Champion who's home ({@code WayfarerHelp}), isn't spawned at all ({@code Wards}); and the moon's phase thins or thickens what comes out under
- * the open sky ({@code NightThings}). A spider in the dark deep may be a cave spider, and the humanoids below y 0 are
+ * the open sky ({@code NightThings}). A walker on a roof comes out on the ground near by, or not at all ({@code OffRoofs}). A spider in the dark deep may be a cave spider, and the humanoids below y 0 are
  * better armed ({@code mobs.UnderMobs}).
  */
 @Mixin(NaturalSpawner.class)
@@ -37,6 +37,11 @@ abstract class NaturalSpawnerMixin {
 		}
 		if (com.jaymoskingdoms.blossomland.NightThings.moonKeepsAway(level, entity)) {
 			// a bright moon: less comes out under the open sky
+			entity.discard();
+			return;
+		}
+		if (com.jaymoskingdoms.OffRoofs.turnedAway(level, entity)) {
+			// on a roof with no ground near where it could have come out instead (OffRoofs): nothing spawns
 			entity.discard();
 			return;
 		}

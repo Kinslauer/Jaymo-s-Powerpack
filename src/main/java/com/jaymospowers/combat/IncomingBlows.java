@@ -160,11 +160,36 @@ public final class IncomingBlows {
 
 	/** {@link #aimed(LivingEntity, LivingEntity, int, boolean)} for a blow that may be a yellow one: it can't be blocked. */
 	public static void aimed(LivingEntity attacker, LivingEntity target, int ticks, boolean heavy, boolean yellow) {
+		aimed(attacker, target, ticks, heavy, yellow, NO_LINE);
+	}
+
+	/**
+	 * {@link #aimed(LivingEntity, LivingEntity, int, boolean, boolean)} for a blow coming on {@code line} ({@link GuardStances};
+	 * {@link #NO_LINE}: not known): the cue round the lock's mark shows it from the start (an arc over the mark for a high
+	 * blow, under it for a low one, a line through it for a middle one) and the edge glow its arrow. Andy (2026-12-17, a
+	 * wither skeleton): "i am getting no indicator": a monster's blow and a fighter's were told with no line, so the mark
+	 * only ever showed the middle one.
+	 */
+	public static void aimed(LivingEntity attacker, LivingEntity target, int ticks, boolean heavy, boolean yellow, int line) {
 		if (target instanceof ServerPlayer player && player != attacker) {
-			send(player, attacker, ticks, heavy, yellow, false, NO_LINE);
+			send(player, attacker, ticks, heavy, yellow, false, line);
 			// ((0.21.20) for a parry to turn you toward, Crowds)
 			Crowds.incoming(attacker, player, ticks);
 		}
+	}
+
+	/**
+	 * A veteran's feint: the blow {@code attacker} has coming at {@code target} turned to {@code line}, landing in {@code ticks}.
+	 * The cue is told again with its new line (nothing else hears it twice: it's the same blow).
+	 */
+	public static void turned(LivingEntity attacker, LivingEntity target, int ticks, boolean heavy, int line) {
+		if (!(target instanceof ServerPlayer player) || player == attacker) {
+			return;
+		}
+		if (ServerPlayNetworking.canSend(player, Incoming.TYPE)) {
+			ServerPlayNetworking.send(player, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, false, false, line));
+		}
+		MasterStrike.turned(player, attacker, line);
 	}
 
 	private static void send(ServerPlayer target, LivingEntity attacker, int ticks, boolean heavy, boolean yellow, boolean tell, int line) {

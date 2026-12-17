@@ -205,6 +205,7 @@ public final class Steer {
 	 */
 	public static com.jaymospowers.boxing.Boxing.@Nullable Punch punch(java.util.Collection<com.jaymospowers.boxing.Boxing.Punch> pool, int place) {
 		com.jaymospowers.boxing.Boxing.Punch[] wanted = switch (place) {
+<<<<<<< HEAD
 			case W -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.FRONT_KICK, com.jaymospowers.boxing.Boxing.Punch.JAB, com.jaymospowers.boxing.Boxing.Punch.DOUBLE_JAB,
 				com.jaymospowers.boxing.Boxing.Punch.STRAIGHT, com.jaymospowers.boxing.Boxing.Punch.SUPERMAN};
 			case A -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.ROUNDHOUSE, com.jaymospowers.boxing.Boxing.Punch.LEAD_HOOK, com.jaymospowers.boxing.Boxing.Punch.CHECK_HOOK,
@@ -213,6 +214,16 @@ public final class Steer {
 			case D -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.REAR_ROUNDHOUSE, com.jaymospowers.boxing.Boxing.Punch.REAR_HOOK, com.jaymospowers.boxing.Boxing.Punch.OVERHAND,
 				com.jaymospowers.boxing.Boxing.Punch.CROSS, com.jaymospowers.boxing.Boxing.Punch.BODY_CROSS, com.jaymospowers.boxing.Boxing.Punch.SPINNING_BACKFIST};
 			case S -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.BACK_KICK, com.jaymospowers.boxing.Boxing.Punch.STEP_STRAIGHT,
+=======
+			case W -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.JAB, com.jaymospowers.boxing.Boxing.Punch.DOUBLE_JAB,
+				com.jaymospowers.boxing.Boxing.Punch.STRAIGHT, com.jaymospowers.boxing.Boxing.Punch.SUPERMAN};
+			case A -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.LEAD_HOOK, com.jaymospowers.boxing.Boxing.Punch.CHECK_HOOK,
+				com.jaymospowers.boxing.Boxing.Punch.LEAD_BODY_HOOK, com.jaymospowers.boxing.Boxing.Punch.SHOVEL_HOOK,
+				com.jaymospowers.boxing.Boxing.Punch.BODY_JAB, com.jaymospowers.boxing.Boxing.Punch.ELBOW};
+			case D -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.REAR_HOOK, com.jaymospowers.boxing.Boxing.Punch.OVERHAND,
+				com.jaymospowers.boxing.Boxing.Punch.CROSS, com.jaymospowers.boxing.Boxing.Punch.BODY_CROSS, com.jaymospowers.boxing.Boxing.Punch.SPINNING_BACKFIST};
+			case S -> new com.jaymospowers.boxing.Boxing.Punch[] {com.jaymospowers.boxing.Boxing.Punch.STEP_STRAIGHT,
+>>>>>>> origin/master
 				com.jaymospowers.boxing.Boxing.Punch.STRAIGHT, com.jaymospowers.boxing.Boxing.Punch.CROSS, com.jaymospowers.boxing.Boxing.Punch.HAMMER_FIST};
 			default -> new com.jaymospowers.boxing.Boxing.Punch[0];
 		};

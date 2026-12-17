@@ -127,6 +127,32 @@ public final class Emergencies {
 		return near(level, e.position());
 	}
 
+	/**
+	 * (Andy's pick f2, 2026-12-17) Real danger in sight of {@code e}: a monster loose that it can see or that hunts someone
+	 * near it, or a fire the town is answering; the nearest, or null. People running scared don't count, nor anyone downed,
+	 * tied, a pet, or {@code e}'s own panic: only what is there to be seen.
+	 */
+	static @Nullable Vec3 threatSeen(Entity e) {
+		if (!(e.level() instanceof ServerLevel level)) {
+			return null;
+		}
+		Vec3 at = e.position();
+		for (BlockPos fire : Firefighting.watched()) {
+			if (fire.distToCenterSqr(at) < FIRE_NEAR * FIRE_NEAR) {
+				return Vec3.atCenterOf(fire);
+			}
+		}
+		Vec3 eye = at.add(0.0, EYE, 0.0);
+		LivingEntity nearest = null;
+		for (LivingEntity x : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(NEAR),
+			x -> x != e && x.isAlive() && !(x instanceof Villager v && (Frights.scared(v.getUUID()) || McaCompat.panicking(v))) && x.distanceToSqr(at) < NEAR * NEAR && dangerous(level, x, at, eye))) {
+			if (nearest == null || x.distanceToSqr(at) < nearest.distanceToSqr(at)) {
+				nearest = x;
+			}
+		}
+		return nearest == null ? null : nearest.position();
+	}
+
 	/** There's danger within {@link #NEAR} of {@code at} (looked at once for every spot of 2 blocks, every {@link #KEEP} ticks). */
 	static boolean near(ServerLevel level, Vec3 at) {
 		long now = level.getGameTime();

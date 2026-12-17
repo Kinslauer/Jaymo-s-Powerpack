@@ -25,5 +25,7 @@ abstract class McaHeartPopMixin {
 	@Inject(method = "modHearts", at = @At("RETURN"))
 	private void jaymoskingdoms$pop(int by, CallbackInfo ci) {
 		HeartPops.shifted(((McaBrainAccessor)this.brain).jaymoskingdoms$entity(), this.playerUUID, by);
+		// ((Andy's pick c1) what a talk came to, for the next thing they say)
+		com.jaymoskingdoms.AfterTalks.hearts(((McaBrainAccessor)this.brain).jaymoskingdoms$entity(), this.playerUUID, by);
 	}
 }

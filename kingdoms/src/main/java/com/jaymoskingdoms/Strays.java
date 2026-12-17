@@ -278,7 +278,8 @@ final class Strays {
 		if (!s.den && !indoors(level, a.blockPosition())) {
 			// out: done
 			if (level.getRandom().nextBoolean()) {
-				say(level, m, "gone", a, Speech.WHITE, now);
+				// (Andy's pick b3: a word about the door only when one was opened for it)
+				say(level, m, s.door != null ? "gone_door" : "gone", a, Speech.WHITE, now);
 			}
 			RESTING.put(s.animal, now + RESTED);
 			shut(level, s);
@@ -447,6 +448,10 @@ final class Strays {
 
 	/** {@code speaker} says a line of {@code family} about {@code a}, unless it spoke of strays lately. */
 	private static void say(ServerLevel level, PathfinderMob speaker, String family, Animal a, int color, long now) {
+		if (Conversations.hushed(speaker)) {
+			// ((Andy's pick c3) not a word of it while they're talking with you, nor the bubble)
+			return;
+		}
 		Long last = SPOKE.get(speaker.getUUID());
 		if (last != null && last > now) {
 			return;
@@ -454,5 +459,7 @@ final class Strays {
 		SPOKE.put(speaker.getUUID(), now + TALK_GAP);
 		Speech.say(level, speaker, Component.translatable(Oddities.line("talk.jaymoskingdoms.stray." + family, level.getRandom()),
 			a.getDisplayName()), color, TALK_RANGE);
+		// (Andy's pick b2: while the words are up, their bubble shows the beast they're on about)
+		ThoughtBubbles.beastCallout(level, speaker, a);
 	}
 }

@@ -733,6 +733,23 @@ public final class RangedTactics {
 		return true;
 	}
 
+	/**
+	 * (A gunner standing to aim with his foe out of sight, {@link WeaponSense}) Off to a spot with a clear line to {@code target}
+	 * ({@link Plan#SEEK_SIGHT}), at once rather than after failing; false if it is on a plan already or no such spot was found.
+	 */
+	static boolean seekSight(Mob shooter, LivingEntity target) {
+		if (!(shooter.level() instanceof ServerLevel level) || !reacts(shooter) || active(shooter)) {
+			return false;
+		}
+		State s = state(shooter);
+		Vec3 spot = spot(level, shooter, target, Plan.SEEK_SIGHT, s);
+		if (spot == null) {
+			return false;
+		}
+		begin(level, shooter, s, Plan.SEEK_SIGHT, spot, level.getGameTime());
+		return true;
+	}
+
 	/** The plan {@code mob} is on now. */
 	static Plan planOf(Mob mob) {
 		State s = STATES.get(mob);
@@ -833,6 +850,11 @@ public final class RangedTactics {
 	public static boolean brainStep(Mob mob) {
 		WeaponSense.step(mob);
 		if (!active(mob)) {
+			// (a gunner standing to aim: MCA's brain would walk him in to fight hand to hand)
+			if (WeaponSense.stands(mob) && mob instanceof Villager v) {
+				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+				return true;
+			}
 			return false;
 		}
 		if (mob instanceof Villager v) {

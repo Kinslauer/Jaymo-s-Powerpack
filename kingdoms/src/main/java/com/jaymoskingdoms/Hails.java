@@ -1430,6 +1430,8 @@ public final class Hails {
 			case ThoughtBubbles.FRIGHTENED -> "frightened";
 			case ThoughtBubbles.HAPPY -> "happy";
 			case ThoughtBubbles.PONDERING -> "pondering";
+			case ThoughtBubbles.SHOOING -> "stray";
+			case ThoughtBubbles.FIRE -> "fire";
 			default -> "nothing";
 		};
 		Component read = about.equals("nothing") && mob instanceof Villager reader ? ErrandWork.readLine(reader) : null;
@@ -1457,7 +1459,11 @@ public final class Hails {
 		String unkempt = Stench.unkempt(mob, player);
 		set(m, unkempt != null ? tension : tension - 1.0F, now);
 		Temperament t = Temperaments.of(mob);
-		if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
+		Component follow = AfterTalks.followUp(player, mob);
+		if (follow != null) {
+			// (Andy's pick c1, 2026-12-17) just after a talk: they pick up what it was about, not a fresh greeting
+			Speech.sayTo(level, mob, player, follow, Speech.WHITE);
+		} else if (Recollections.rememberer(mob) && Recollections.refuses(mob, player)) {
 			say(level, player, mob, "greet.cold." + level.getRandom().nextInt(LINES), Speech.YELLOW);
 		} else if (tension >= TENSE) {
 			say(level, player, mob, "greet.tense." + level.getRandom().nextInt(LINES), Speech.YELLOW);
@@ -1549,6 +1555,8 @@ public final class Hails {
 			}
 			McaCompat.hearts(mob, player, -1);
 		}
+		// ((Andy's pick c1) the next thing they say to you is about it: a cold look)
+		AfterTalks.about(player, mob, AfterTalks.Subject.INSULT, level.getGameTime() + AfterTalks.FOLLOW_TICKS);
 		if (now2 >= BLOWS) {
 			blows(level, player, mob, m, t);
 		} else if (now2 >= SQUARE) {

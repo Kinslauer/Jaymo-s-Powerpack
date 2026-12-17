@@ -30,20 +30,22 @@ import org.jspecify.annotations.Nullable;
  * three lines, stepped with F held and the wheel (the client's {@code GuardLineScroll}; the wheel alone still picks a
  * limb when locked on):
  * <ul>
- * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
- * ({@link #COVERED_PARRY}); a blow at the legs meets only the weapon's own share of it.</li>
- * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
+ * <li><b>High</b> covers the head and shoulders: its parry window is longer against a blow there ({@link #COVERED_PARRY})
+ * and shorter against one at the legs.</li>
+ * <li><b>Low</b> covers the legs and hips, and is as quick to miss the parry against the head.</li>
  * <li><b>Middle</b> covers the trunk and arms, the blows that come from the side.</li>
  * </ul>
- * Andy (2026-12-13): "They are all still blocked from middle stance". The middle guard used to stop every line at the
- * weapon's share, so only high and low stances ever mattered. Now every stance is a line of its own: a raised guard
- * stops a blow on its line whole, and only the weapon's own share of one on any other line, the middle included (a shield
- * stops every line, and on its own takes no wear and gives back feathers, {@code Guard.shieldMatched}); its parry
- * window is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). The powers' own guards
+ * Andy (2026-12-17, after a wither skeleton's blows came through his raised sword; his pick b1): "Stop all of it from the
+ * front again; lines only change the parry window". A raised guard stops a blow from the front whole on any line (a
+ * shield too, and on its own line it takes no wear and gives back feathers, {@code Guard.shieldMatched}); its parry window
+ * is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). The long guard still lets
+ * more of a cut round it, and a player's blow on another player's open line still gets past. The powers' own guards
+ * ({@link #powerShare}, {@link #powerWindow}) keep their shares by line. The powers' own guards
  * ({@link #powerShare}, {@link #powerWindow}) keep the middle as it was.
  * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
- * when it wound up ({@link #pick}; its glint shows it, {@code AttackTells}). Mobs aim at the line your stance leaves
- * open more often than not, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
+ * when it wound up ({@link #pick}; the cue round your crosshair shows it, {@code AttackTells}). Trained fighters and
+ * veterans aim at the line your stance leaves open more often than not ({@link #aimsAtGaps}), plain monsters at any line
+ * alike, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
  * decides the swings you throw unlocked ({@code RegionSwings}) and how the guard is held ({@code ParryPose},
  * {@code GuardTrack}).
  */
@@ -62,7 +64,10 @@ public final class GuardStances {
 	static final float COVERED_SHARE = 1.0F, OPEN_SHARE = 0.1F;
 	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on any other line. */
 	static final int COVERED_PARRY = 2, OPEN_PARRY = 2;
-	/** A mob facing a stance aims at the open line this share of the time, at the covered line this share, else the middle. */
+	/**
+	 * A trained fighter or a veteran ({@link #aimsAtGaps}) facing a stance aims at the open line this share of the time, at
+	 * the covered line this share, else the middle. A plain monster picks any of the three alike.
+	 */
 	static final float OPEN_PICK = 0.55F, COVERED_PICK = 0.15F;
 	/** Facing the middle guard: high this share of the time, low this share, else the middle. */
 	static final float MID_HIGH_PICK = 0.3F, MID_LOW_PICK = 0.25F;
@@ -332,12 +337,28 @@ public final class GuardStances {
 		if (mob.getMainHandItem().isEmpty() && BodyPlan.of(mob) == BodyPlan.QUADRUPED) {
 			return LOW;
 		}
-		int stance = stance(target);
 		float roll = mob.getRandom().nextFloat();
+		if (!aimsAtGaps(mob)) {
+			// (Andy's pick b2, 2026-12-17) a plain monster (a zombie, a skeleton) doesn't read your guard: any line alike
+			return roll < 1.0F / 3.0F ? HIGH : roll < 2.0F / 3.0F ? LOW : MID;
+		}
+		int stance = stance(target);
 		if (stance == MID) {
 			return roll < MID_HIGH_PICK ? HIGH : roll < MID_HIGH_PICK + MID_LOW_PICK ? LOW : MID;
 		}
 		return roll < OPEN_PICK ? -stance : roll < OPEN_PICK + COVERED_PICK ? stance : MID;
+	}
+
+	/**
+	 * Whether {@code mob} reads a guard and aims at the line it leaves open: a {@link #veteran}, or a fighter Kingdoms
+	 * judges trained or better (its {@code FightSkill}: soldiers, realm guards, illagers, raiders, knights, masters).
+	 */
+	public static boolean aimsAtGaps(Mob mob) {
+		if (veteran(mob)) {
+			return true;
+		}
+		Object step = com.jaymospowers.compat.KingdomsCompat.call("FightSkill", "step", new Class<?>[] {Entity.class}, -1, mob);
+		return step instanceof Integer i && i >= 1;
 	}
 
 	/** Another line than {@code shown}, for a feint: the far one if {@code target}'s stance covers {@code shown}, else the open one. */
@@ -413,9 +434,10 @@ public final class GuardStances {
 	}
 
 	/**
-	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): all of it on the line
-	 * its stance covers, a sliver on any other line, whichever stance it is (from {@code LivingEntity.applyItemBlocking},
-	 * {@code GuardStanceBlockMixin}).
+	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): a player's, all of a
+	 * blow from the front on any line (the long guard lets more of a cut round it; a player's blow on another player's open
+	 * line gets past); a person's held line, all of a blow on it and none of one on another (from
+	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}).
 	 */
 	public static float blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
 		if (blocked > 0.0F && damage > 0.0F && form(victim) == LONG && victim instanceof Player player && Guard.raised(player)
@@ -443,12 +465,10 @@ public final class GuardStances {
 			|| ShieldCraft.isShield(victim.getUseItem())) {
 			return blocked;
 		}
-		if (line(victim, source) == stance(victim)) {
-			return Math.max(blocked, damage * COVERED_SHARE);
-		}
-		// off the stance's line, the middle's too: the weapon's own share, as from anyone in front (Andy, 2026-12-14: "it
-		// should now block damage from everyone in front of you"; a sliver let mobs that aimed off the line hit through it)
-		return blocked;
+		// (Andy's pick b1, 2026-12-17, after a wither skeleton's blows came through his raised sword: "Stop all of it from
+		// the front again; lines only change the parry window") a raised guard stops a blow from the front whole on any
+		// line; the line only widens or narrows the parry window (parryShift)
+		return Math.max(blocked, damage * COVERED_SHARE);
 	}
 
 	/**

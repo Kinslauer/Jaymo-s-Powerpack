@@ -160,6 +160,7 @@ public final class Boxing {
 		/** A hop off the rear foot, that leg kicked back, into a cross thrown as the lead foot lands. */
 		SUPERMAN,
 		/** The rear fist raised high and brought straight down like a hammer, the body bent in over it. */
+<<<<<<< HEAD
 		HAMMER_FIST,
 		// (Andy, 2026-12-17: "a taekwondo influenced style with flashy kicks, so players could spec into that": Branching's kicks)
 		/** The lead knee lifted and the foot snapped out ahead, the ball of the foot first. */
@@ -190,12 +191,19 @@ public final class Boxing {
 		public boolean turning() {
 			return this == SPINNING_BACKFIST || this == BACK_KICK || this == SPINNING_HOOK_KICK || this == TORNADO_KICK;
 		}
+=======
+		HAMMER_FIST;
+>>>>>>> origin/master
 
 		/** Whether the lead hand throws it (else the rear). */
 		public boolean lead() {
 			return switch (this) {
+<<<<<<< HEAD
 				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK, ELBOW, FRONT_KICK, ROUNDHOUSE, SIDE_KICK,
 					FLYING_SIDE_KICK -> true;
+=======
+				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK, ELBOW -> true;
+>>>>>>> origin/master
 				default -> false;
 			};
 		}
@@ -263,9 +271,12 @@ public final class Boxing {
 					Punch.REAR_HOOK, Punch.CHECK_HOOK, Punch.LEAD_UPPERCUT, Punch.BODY_CROSS,
 					// (off a turned blow: the elbow in close, the spinning backfist off the pivot)
 					Punch.ELBOW, Punch.SPINNING_BACKFIST);
+<<<<<<< HEAD
 				// (Andy's pick: "a jab and a cross are in its pick list, but its own string is all kicks")
 				case BRANCHING -> java.util.List.of(Punch.ROUNDHOUSE, Punch.REAR_ROUNDHOUSE, Punch.BACK_KICK, Punch.TORNADO_KICK,
 					Punch.FRONT_KICK, Punch.SIDE_KICK, Punch.AXE_KICK, Punch.SPINNING_HOOK_KICK, Punch.JAB, Punch.CROSS);
+=======
+>>>>>>> origin/master
 			};
 		}
 
@@ -860,8 +871,12 @@ public final class Boxing {
 		return punch.body() ? 0.8F : switch (punch) {
 			case JAB, DOUBLE_JAB -> 1.3F;
 			case CROSS, STEP_STRAIGHT, OVERHAND, SUPERMAN -> 0.9F;
+<<<<<<< HEAD
 			case ELBOW, HAMMER_FIST, AXE_KICK, BACK_KICK, SIDE_KICK, FLYING_SIDE_KICK -> 0.8F;
 			case ROUNDHOUSE, REAR_ROUNDHOUSE, SPINNING_HOOK_KICK, TORNADO_KICK, FRONT_KICK -> 0.9F;
+=======
+			case ELBOW, HAMMER_FIST -> 0.8F;
+>>>>>>> origin/master
 			case SPINNING_BACKFIST -> 1.15F;
 			default -> 1.05F;
 		};

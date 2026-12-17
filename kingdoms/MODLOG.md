@@ -26537,3 +26537,54 @@ Built; not played.
 
 - NPCs' stock swings are drawn as Powers' hand-keyed ones of the same shape too (`PowersCompat.stockSwing`, Powers' `StockSwings`); nothing changes without Powers.
 - Built; not played.
+
+## 0.22.4 (2026-12-17): Nobody spawns on roofs; idle folk walk down; wakes and starts keep off roofs (#3644)
+
+- **Spawns** (Andy's roof picks, 2026-12-17): any walker put on a roof as it spawns (people, animals, monsters; not flyers, swimmers or spiders) is put on the nearest ground within 16 blocks instead: the street beside, or the ground floor under the roof if there's room. Anyone not coming out of the dark by itself is looked for further out, to 48. A roof is the top of something under the open sky with a gap or a room under it within three blocks; solid ground is never one, whatever it's made of (`OffRoofs`, `ServerLevelRoofSpawnMixin`).
+- **Night monsters** coming out of the dark on a roof only move to ground where they could have spawned anyway (dark enough, their own ground); with none near they don't spawn (`NaturalSpawnerMixin`).
+- **Kept up there**: castle archer posts on walls, towers and watchtowers, anyone aboard a ship, the sky folk's land, and anything over water or open air (docks, sky islands).
+- **Already up there**: anyone standing about on a roof for 10 seconds with nothing to do walks down to the ground (their path may take a drop of a few blocks, lowered down). Never teleported. Anyone fighting, chasing or fleeing is left alone, so a fight taken up a roof stays up there.
+- **Wakes and starts** (a captive's chains, a start's first spot): granite and other natural stone only count as open ground with solid ground under them; a roof is used only when nothing else turns up, after a wider look for ground out to 48 blocks (`LifeStory`).
+- Built; not played.
+
+## 0.22.5 (2026-12-17): revived folk thank you properly (#3646)
+
+- **Thanks first**: someone you got up says their thanks once, then the cut-talk comeback line ("I'll live. Go on, then.") a few seconds later instead of both at once in one bubble.
+- **No flicker**: while they thank you and no threat is in sight, the danger/wary tag no longer breaks the hail or the talk. Their hurt memory of you (or a dead, downed, bound or far-off hurter) is cleared, and they calm down when nothing threatening is near.
+- **Real danger**: if a threat is still in sight they say "not here" and run, and the thanks waits until it's safe.
+- **Coin said in words**: the offer reads "two copper bits", not "2 Copper Bit".
+- **Names**: the body menu and reviving bar use the name you know them by.
+- Built; not played.
+
+## 0.22.6 (2026-12-17): heart bubbles, busy bubbles, callout bubbles (#3649)
+
+- **Hearts in the bubble** (Andy's picks a1-a3, a5): when someone's hearts for you go down, their thought bubble shows a red heart with an arrow down for about 3 s, over whatever it showed; up is a green heart with an arrow up. Only you see it. MCA's dark minus and green plus motes are gone (client `McaInteractionMotesMixin` drops entity events 15/16; `HeartPopsClient` calls `ThoughtBubblesClient.felt`). Our own angry puffs aimed at a player (a purist's sneer, a guard's shove, a snub at customs, a haggle offence, owning up to a failed quest, a ruler yielding to your stare, an angry reader) are that heart bubble now (`ThoughtBubbles.felt`). Puffs in fights, from bosses and from magic stay. Still no numbers in the world: the count stays in the talk wheel's middle.
+- **Drawn feelings** (a4): frightened "!", sleepy "z z", chatting speech marks, happy a smile, and a flame for a fire are drawn. Real things (bread, tools, errand goods) stay items.
+- **Busy first** (b1): the bubble shows what keeps them busy, the same reason as the crosshair's "busy (...)" (`TalkBusy.why`): their own weapon in a fight, "!" running from danger, a spyglass watching for it, speech marks talking with someone else, a bandage tending, a shovel for the dead, a lead for a prisoner, a bundle for loot, a clock when late. Then needs and errands as before.
+- **Callouts** (b2): a fight or hunt callout ("The biggest is mine!") shows the weapon in their hand while the words are up (`Callouts.say`); a stray line shows the beast (its spawn egg, `Strays`); a fire line shows a flame (`FireAlarm`). Asking what they're doing then answers about the stray or the fire.
+- **Door lines** (b3): "There. Somebody shut that door." and "Close the door behind you next time!" now only come when a door was really opened for the stray (new `stray.gone_door` lines); the plain "gone" lines no longer mention a door.
+- Built; not played.
+
+## 0.22.7 (2026-12-17): gunners stand and aim (#3647)
+
+- **Gunners stand to aim** (Andy's picks, after a gunner darted about after boars instead of aiming like the archer): a guard with a handgonne, arquebus or musket whose foe is in his gun's range stops where he is, no sidestepping, and brings the gun up to his shoulder (both arms along it, as a crossbow is held) through the red-glint aim, then fires and steps to cover to reload as before. An MCA guard's own brain is held off him while he aims, so it no longer walks him in to fight hand to hand. Out of sight in his range he looks for a clear line, and waits a few seconds before going after the foe.
+- **Too close**: he steps back to range first. Only a foe that stays within 4 blocks for 1.5 seconds, or is right on him (2), gets his sidearm (or the bayonet on his musket), and he goes back to the gun once the foe is 12 blocks off or after someone else. No more swapping gun and sword back and forth.
+- **Small quick animals** (a boar, a wolf, a fox: any animal 1.2 blocks wide and high or less) get his sidearm or bayonet straight away; his shot is kept for people, monsters and big beasts. One with nothing else to fight with still shoots.
+- **Fixes**: a wealthy realm's MCA guard with his issued musket was fought as a swordsman by the fighting AI (only the old folk musketeers had a musket's range), so he walked straight in; now he keeps 14 to 24 blocks off. An arquebus gunner kept 14 to 28 blocks off but can only fire to 20; now 12 to 18. Musket range ends at 24 (fires to 26).
+- Classes: `WeaponSense` (`stand`, `closeIn`, `swordsFor`, `bladeOnly`, `Arm.ARQUEBUS`), `RangedTactics.seekSight` + `brainStep`, new `GunAim` (server word) and client `GunAimPose`; `EarlyGuns` and `Muskets` hold fire at small animals when a blade is to hand.
+- Cost: one distance check and a map lookup per fighter per tick (as before); the aim pose sends one small packet per aiming gunner every half second to players who can see him; the client pose is a few bone turns.
+- Built; not played.
+
+## 0.22.8 (2026-12-17): pit and street boxers throw the new fist moves (#3651)
+
+- Pit fighters and street boxers mix the new moves in every other round of their string (FightPit.stringPunch): Arrow Slit jab, elbow, cross, hammer fist; Long Guard jab, jab, superman punch, spinning backfist; Bastion an elbow and a spinning backfist among its jabs.
+- Built; not played.
+
+## 0.22.9 (2026-12-17): Every class starts able to wield its own weapons (#3650)
+
+- **Elden Ring's way** (Andy's starting weapon picks, 2026-12-17): a class now gives as much Might, Finesse and Agility as its own starting weapons ask, where that's more than its usual 10 in its favoured attribute, so a new character can use their kit on the first day without spending a point (`Stats.fromClass`, `Stats.kitNeed`).
+- **Hunter**: an iron sword instead of the longsword (which asks 26 Might), and a bow with 16 arrows instead of the crossbow. The silver sword stays. Starts with 12 Might, 12 Finesse and 10 Agility.
+- **Paladin**: an iron flanged mace with the shield, instead of the longsword. **Warlord**: an iron broadsword instead of the claymore. **Sorcerer**: an iron dagger and a wooden quarterstaff instead of the iron sword. **Tinkerer and Artificer**: an iron hatchet as well as the dagger.
+- **A step down a metal**: Brute stone flanged mace, Thief stone dagger, Rider copper spear, Ranger stone hatchet (for the hand axe, which asked as an iron axe), Monk stone knuckles (there's no stone cestus). The Marksman's flintlock and rapid crossbow have no metal to step down, so they stay.
+- NPC adventurers and hollow captains, dressed from the same kits, carry the same weapons (`Classes.gear`).
+- Built; not played.
