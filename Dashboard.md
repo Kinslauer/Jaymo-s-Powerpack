@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 16:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 16:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3670 Triple wind, "feathers" renamed wind (Powers, Kingdoms, 2026-12-17)
+- [ ] #3669 guard starts in the middle, blocks sound like blocks (Powers, Kingdoms, 2026-12-17)
 - [ ] #3668 crystal spirits - projection blade slash, ghost chill (Powers, Kingdoms, 2026-12-17)
 - [ ] #3666 Fix the crash on the first swing of a sword, saber, longsword, claymore or claw (Powers, 2026-12-17)
 - [ ] #3665 Bloody showcase - our blood in block pixels, streak drops, jets, sliders (Powers, Kingdoms, Kitchen, 2026-12-17)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3607 lesson ladder events, lesson card (Powers, Kingdoms, 2026-12-17)
 - [ ] #3606 trainers coach you mid-fight, companions call warnings (Powers, Kingdoms, 2026-12-17)
 - [ ] #3605 Swings lead with the point, hits land where the blade meets the body, armour-stand figures (Powers, Kingdoms, 2026-12-17)
-- [ ] #3604 polearms one length per kind, both hands on them standing (Powers, Kingdoms, 2026-12-17)
-- [ ] #3603 back swords sit close like a scabbard, grips clear the shoulder, crossbow on the right, hip or back and shoulder choices (Powers, 2026-12-17)
-- …and 1568 older ones.
+- …and 1570 older ones.
 
 ## Health
 
