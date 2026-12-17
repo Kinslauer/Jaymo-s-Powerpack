@@ -101,7 +101,18 @@ final class SpiritFigure {
 	 * {@code headYaw} and {@code headPitch} where its head turns (radians).
 	 */
 	record Frame(int kind, boolean staged, int style, float size, float manifest, float talk, float levelAge, float headYaw, float headPitch,
-		boolean fading, float strike, float strikePhase, float flap, boolean armsOnly, float strikeLag) {
+		boolean fading, float strike, float strikePhase, float flap, boolean armsOnly, float strikeLag, float stride) {
+		/** Without legs ({@code stride} -1): the lower body is smoke. */
+		Frame(int kind, boolean staged, int style, float size, float manifest, float talk, float levelAge, float headYaw, float headPitch,
+			boolean fading, float strike, float strikePhase, float flap, boolean armsOnly, float strikeLag) {
+			this(kind, staged, style, size, manifest, talk, levelAge, headYaw, headPitch, fading, strike, strikePhase, flap, armsOnly, strikeLag, -1.0F);
+		}
+
+		/** Whether it stands on legs (stepped out of its keeper to fight; Andy, 2026-12-17: "full legs when it steps out"). */
+		boolean legs() {
+			return this.stride >= 0.0F;
+		}
+
 		/** A frame with no fighting in it. */
 		Frame(int kind, boolean staged, int style, float size, float manifest, float talk, float levelAge, float headYaw, float headPitch, boolean fading) {
 			this(kind, staged, style, size, manifest, talk, levelAge, headYaw, headPitch, fading, 0.0F, 0.0F, 0.0F, false, 0.5F);
@@ -203,7 +214,7 @@ final class SpiritFigure {
 	 */
 	static final class Model extends HumanoidModel<HumanoidRenderState> {
 		private final int kind;
-		private final ModelPart skull, tail, armR, armL, foreR, foreL, wingR, wingL;
+		private final ModelPart skull, tail, armR, armL, foreR, foreL, wingR, wingL, legR, legL, shinR, shinL;
 
 		Model(ModelPart root, int kind) {
 			super(root);
@@ -216,6 +227,10 @@ final class SpiritFigure {
 			this.foreL = this.armL.getChild("forearm");
 			this.wingR = this.body.getChild("figure_right_wing");
 			this.wingL = this.body.getChild("figure_left_wing");
+			this.legR = this.body.getChild("figure_right_leg");
+			this.legL = this.body.getChild("figure_left_leg");
+			this.shinR = this.legR.getChild("shin");
+			this.shinL = this.legL.getChild("shin");
 		}
 
 		@Override
@@ -229,6 +244,8 @@ final class SpiritFigure {
 			this.leftLeg.visible = false;
 			Frame frame = state.getData(FRAME);
 			this.body.visible = frame != null;
+			this.legR.visible = false;
+			this.legL.visible = false;
 			if (frame == null) {
 				return;
 			}
@@ -324,8 +341,33 @@ final class SpiritFigure {
 			this.armL.zRot = lz;
 			this.foreR.xRot = re;
 			this.foreL.xRot = le;
+			if (frame.legs() && !frame.armsOnly()) {
+				legs(frame, s, unformed, w);
+			}
+		}
+
+		/**
+		 * Stepped out, it stands on its own legs: the smoke gives way to two legs from the waist, the soles on the ground, striding
+		 * at {@code frame.stride()} (0-1 a step) and set in a lunge, the right foot forward, as it strikes ({@code lunge} 0-1).
+		 */
+		private void legs(Frame frame, float s, float unformed, float lunge) {
+			this.tail.visible = false;
+			this.legR.visible = true;
+			this.legL.visible = true;
+			this.body.y = 24.0F - FOOT[this.kind] * s + RISE_FROM * unformed * unformed;
+			float step = Mth.sin(frame.stride() * Mth.TWO_PI);
+			float walk = 1.0F - lunge;
+			this.legR.xRot = walk * STRIDE * step - lunge * LUNGE_FRONT;
+			this.legL.xRot = -walk * STRIDE * step + lunge * LUNGE_BACK;
+			this.shinR.xRot = walk * STRIDE_KNEE * Math.max(0.0F, -step) + lunge * LUNGE_KNEE;
+			this.shinL.xRot = walk * STRIDE_KNEE * Math.max(0.0F, step) + lunge * LUNGE_KNEE * 0.5F;
+			// (a lunge drops the body by the front knee's bend)
+			this.body.y += lunge * LUNGE_DROP;
 		}
 	}
+
+	/** Legs: the stride's swing and the knee's bend at its back (radians); the lunge's front and back legs, its knee and its drop (model pixels). */
+	static final float STRIDE = 0.55F, STRIDE_KNEE = 0.7F, LUNGE_FRONT = 0.6F, LUNGE_BACK = 0.45F, LUNGE_KNEE = 0.5F, LUNGE_DROP = 1.2F;
 
 	// ---- the mesh ----------------------------------------------------------------------------------------------------------
 
@@ -349,7 +391,21 @@ final class SpiritFigure {
 		armL.addOrReplaceChild("forearm", fore(kind, g, -1.0F), PartPose.offset(0.0F, ELBOW[kind], 0.0F));
 		body.addOrReplaceChild("figure_right_wing", wing(kind, g, 1.0F), PartPose.offset(WING_X[kind], WING_Y[kind], WING_Z[kind]));
 		body.addOrReplaceChild("figure_left_wing", wing(kind, g, -1.0F), PartPose.offset(-WING_X[kind], WING_Y[kind], WING_Z[kind]));
+		// legs, shown only stepped out: waist to sole, thigh and shin each half, as wide as the hips allow
+		float length = FOOT[kind] - TAIL_Y[kind], thigh = length * 0.5F, width = HALF[kind] * 0.55F, hip = HALF[kind] * 0.45F;
+		for (int side = -1; side <= 1; side += 2) {
+			PartDefinition leg = body.addOrReplaceChild(side < 0 ? "figure_right_leg" : "figure_left_leg",
+				legPart(width * 1.05F, thigh, g), PartPose.offset(-side * hip, TAIL_Y[kind], 0.0F));
+			leg.addOrReplaceChild("shin", legPart(width * 0.9F, length - thigh, g), PartPose.offset(0.0F, thigh, 0.0F));
+		}
 		return mesh;
+	}
+
+	/** One piece of a leg: a box hanging {@code h} from its joint, a little deeper than wide at the foot's end. */
+	private static CubeListBuilder legPart(float w, float h, CubeDeformation g) {
+		CubeListBuilder c = CubeListBuilder.create().texOffs(0, 0);
+		box(c, 0.0F, 0.0F, 0.0F, w, h, w, g);
+		return c;
 	}
 
 	/** A box centred on x {@code cx} and z {@code cz}, from {@code y} down {@code h}. */

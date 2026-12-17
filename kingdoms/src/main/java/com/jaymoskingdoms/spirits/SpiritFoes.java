@@ -111,9 +111,46 @@ final class SpiritFoes {
 		boolean hit = target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), dealt * GrueDark.formTimes(caster));
 		if (hit) {
 			landed(caster);
+			crack(level, caster, target);
 		}
 		return hit;
 	}
+
+	/** The crack of light: its width (blocks) and how long it flickers (ticks); the stagger (ticks) and how long a foe is spared another. */
+	static final float CRACK_WIDTH = 0.07F;
+	static final int CRACK_TICKS = 6, CRACK_STAGGER = 6, CRACK_SPARED = 30;
+	/** When each foe was last staggered by a crack (game time), so a barrage doesn't hold it down. */
+	private static final java.util.Map<LivingEntity, Long> CRACKED = new java.util.WeakHashMap<>();
+
+	/**
+	 * Where a spirit's blow goes through (Andy's pick, 2026-12-17): a crack of light in the spirit's own colour slanted across
+	 * the foe, seen by everyone, and a short stagger (no more than once in {@link #CRACK_SPARED} ticks for one foe).
+	 */
+	static void crack(ServerLevel level, LivingEntity caster, LivingEntity target) {
+		SpiritState spirit = caster.getAttached(Spirits.SPIRIT);
+		int color = spirit != null && spirit.kind() >= 0 && spirit.kind() <= Spirits.QUIET ? Spirits.of(spirit.kind()).color() & 0xFFFFFF : CRACK_COLOR;
+		Vec3 mid = target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
+		Vec3 along = target.position().subtract(caster.position());
+		along = new Vec3(along.x, 0.0, along.z);
+		Vec3 across = along.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(-along.z, 0.0, along.x).normalize();
+		// a slant from high on one side to low on the other, as a blade goes through
+		double half = Math.max(0.5, target.getBbWidth() * 0.9);
+		double tilt = target.getBbHeight() * 0.3;
+		Vec3 from = mid.add(across.scale(half)).add(0.0, tilt, 0.0);
+		Vec3 to = mid.subtract(across.scale(half)).subtract(0.0, tilt, 0.0);
+		com.jaymoskingdoms.Fx.bolt(level, from, to, CRACK_WIDTH, color, CRACK_TICKS);
+		level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_HIT, net.minecraft.sounds.SoundSource.PLAYERS,
+			0.6F, 1.5F);
+		long now = level.getGameTime();
+		Long last = CRACKED.get(target);
+		if (target.isAlive() && (last == null || now - last >= CRACK_SPARED)) {
+			CRACKED.put(target, now);
+			Staggered.stagger(caster, target, CRACK_STAGGER);
+		}
+	}
+
+	/** A crack's colour where its spirit has none of the five's (the Reaper's, the folk's): the clips' cyan. */
+	static final int CRACK_COLOR = 0x7FEAFF;
 
 	/** A blow of {@code caster}'s spirit landed: it grows its striking and gives a little mana back (spirit-stands picks g1, b7). */
 	static void landed(LivingEntity caster) {

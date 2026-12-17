@@ -70,6 +70,35 @@ public final class OutOfBody {
 	public static java.util.function.Consumer<ServerPlayer> snapBack = OutOfBody::endProjection;
 
 	/** Client → server, every tick out of the body: where the ghost has drifted to and how it looks. */
+	/**
+	 * A spirit out by choice slashes (Andy's pick, 2026-12-17: Wind's Spirit Projection gets a light crystal blade slash): the
+	 * client's attack press while out. The server finds what is ahead of the ghost ({@link #slash}).
+	 */
+	public record Slash() implements CustomPacketPayload {
+		public static final Type<Slash> TYPE = new Type<>(JaymosPowers.id("ghost_slash"));
+		public static final StreamCodec<ByteBuf, Slash> CODEC = StreamCodec.unit(new Slash());
+
+		@Override
+		public Type<Slash> type() {
+			return TYPE;
+		}
+	}
+
+	/** The slash: its damage, its rest (ticks), its reach ahead of the ghost (blocks), and the hits after which the spirit goes back. */
+	public static final float SLASH_DAMAGE = 4.0F;
+	public static final int SLASH_REST = 20, SLASH_HITS = 3;
+	static final double SLASH_REACH = 3.0;
+	/** Its light: the ghosts' ice blue. */
+	static final int SLASH_COLOR = 0xB4F0FF;
+	/** When each spirit out by choice last slashed (game time), and how many times its slash has landed. */
+	private static final Map<UUID, Long> SLASHED = new HashMap<>();
+	private static final Map<UUID, Integer> SLASH_HITS_LANDED = new HashMap<>();
+
+	/** The chill (Andy's pick, 2026-12-17): ghosts passing through the living give them a shiver (frost, ticks) and cold breath. */
+	static final int CHILL_FROST = 100, CHILL_REST = 40, CHILL_CHECK = 5;
+	/** When each living thing was last chilled (game time), so a ghost hanging inside it doesn't keep at it. */
+	private static final Map<net.minecraft.world.entity.LivingEntity, Long> CHILLED = new java.util.WeakHashMap<>();
+
 	public record Drift(double x, double y, double z, float yRot, float xRot) implements CustomPacketPayload {
 		public static final Type<Drift> TYPE = new Type<>(JaymosPowers.id("ghost_drift"));
 		public static final StreamCodec<ByteBuf, Drift> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, Drift::x,
@@ -105,11 +134,16 @@ public final class OutOfBody {
 		FabricDefaultAttributeRegistry.register(GHOST, PlayerGhost.createAttributes());
 		PayloadTypeRegistry.serverboundPlay().register(Drift.TYPE, Drift.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Drift.TYPE, (payload, context) -> drift(context.player(), payload));
+		PayloadTypeRegistry.serverboundPlay().register(Slash.TYPE, Slash.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Slash.TYPE, (payload, context) -> slash(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(OutOfBody::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			GHOSTS.clear();
 			PLACES.clear();
 			CHOSEN.clear();
+			SLASHED.clear();
+			SLASH_HITS_LANDED.clear();
+			CHILLED.clear();
 		});
 	}
 
@@ -128,12 +162,15 @@ public final class OutOfBody {
 	 * and drifts through walls, up to {@link #CHOSEN_LEASH} away. The body stays, and can be hurt.
 	 */
 	public static void project(ServerPlayer player) {
+		SLASH_HITS_LANDED.remove(player.getUUID());
 		CHOSEN.add(player.getUUID());
 		player.setAttached(THROUGH, true);
 	}
 
 	/** {@code player}, out by choice, comes back to their body (a no-op if they aren't). */
 	public static void endProjection(ServerPlayer player) {
+		SLASH_HITS_LANDED.remove(player.getUUID());
+		SLASHED.remove(player.getUUID());
 		CHOSEN.remove(player.getUUID());
 		player.removeAttached(THROUGH);
 	}
@@ -181,6 +218,11 @@ public final class OutOfBody {
 			}
 			PLACES.put(id, place);
 		}
+		if (server.getTickCount() % CHILL_CHECK == 0) {
+			for (Map.Entry<UUID, PlayerGhost> entry : GHOSTS.entrySet()) {
+				chill(entry.getValue(), entry.getKey());
+			}
+		}
 		// the ghosts of those who've left
 		for (Iterator<Map.Entry<UUID, PlayerGhost>> it = GHOSTS.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<UUID, PlayerGhost> entry = it.next();
@@ -188,6 +230,8 @@ public final class OutOfBody {
 				entry.getValue().discard();
 				CHOSEN.remove(entry.getKey());
 				PLACES.remove(entry.getKey());
+				SLASHED.remove(entry.getKey());
+				SLASH_HITS_LANDED.remove(entry.getKey());
 				it.remove();
 			}
 		}
@@ -237,6 +281,99 @@ public final class OutOfBody {
 					0.01);
 			}
 		}
+	}
+
+	/**
+	 * {@code player}'s spirit, out by choice, slashes ahead of its ghost: the nearest living thing within {@link #SLASH_REACH}
+	 * in front of it takes {@link #SLASH_DAMAGE}, once each {@link #SLASH_REST} ticks; after {@link #SLASH_HITS} landed slashes
+	 * the spirit goes back to its body ({@link #snapBack}). Its cut shows to everyone as an ice-blue stroke.
+	 */
+	private static void slash(ServerPlayer player) {
+		PlayerGhost ghost = GHOSTS.get(player.getUUID());
+		if (!CHOSEN.contains(player.getUUID()) || ghost == null || ghost.isRemoved() || !(ghost.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long now = level.getGameTime();
+		Long last = SLASHED.get(player.getUUID());
+		if (last != null && now - last < SLASH_REST) {
+			return;
+		}
+		SLASHED.put(player.getUUID(), now);
+		Vec3 eye = ghost.position().add(0.0, ghost.getEyeHeight(), 0.0);
+		Vec3 look = Vec3.directionFromRotation(player.getXRot(), player.getYRot());
+		Vec3 side = new Vec3(-look.z, 0.0, look.x);
+		side = side.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
+		Vec3 mid = eye.add(look.scale(SLASH_REACH * 0.6));
+		// a cut from high right to low left, the way the spirits' blades go
+		MagicFx.stroke(level, mid.add(side.scale(1.1)).add(0.0, 0.5, 0.0), mid.subtract(side.scale(1.1)).subtract(0.0, 0.5, 0.0), 0.08F, SLASH_COLOR);
+		level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS,
+			0.7F, 1.9F);
+		level.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS,
+			0.5F, 1.6F);
+		net.minecraft.world.entity.LivingEntity best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			new net.minecraft.world.phys.AABB(eye, eye).inflate(SLASH_REACH))) {
+			if (e == player || e instanceof PlayerGhost || !e.isAlive() || e.isSpectator()) {
+				continue;
+			}
+			Vec3 to = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0).subtract(eye);
+			double distance = to.length();
+			if (distance > SLASH_REACH + e.getBbWidth() * 0.5 || distance > 1.0E-3 && to.normalize().dot(look) < 0.5) {
+				continue;
+			}
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = e;
+			}
+		}
+		if (best == null || !best.hurtServer(level, level.damageSources().indirectMagic(player, player), SLASH_DAMAGE)) {
+			return;
+		}
+		int hits = SLASH_HITS_LANDED.merge(player.getUUID(), 1, Integer::sum);
+		if (hits >= SLASH_HITS) {
+			SLASH_HITS_LANDED.remove(player.getUUID());
+			snapBack.accept(player);
+		}
+	}
+
+	/**
+	 * {@code ghost} (whose owner is {@code owner}) passes through the living: each one inside it, not its own body, shivers
+	 * (frost for {@link #CHILL_FROST} ticks, its overlay on a player's screen) and breathes out cold, once each {@link #CHILL_REST}.
+	 */
+	private static void chill(PlayerGhost ghost, UUID owner) {
+		if (ghost.isRemoved() || !(ghost.level() instanceof ServerLevel level)) {
+			return;
+		}
+		long now = level.getGameTime();
+		for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+			ghost.getBoundingBox())) {
+			if (e == ghost || e instanceof PlayerGhost || e.getUUID().equals(owner) || !e.isAlive() || e.isSpectator()
+				|| e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+				continue;
+			}
+			Long last = CHILLED.get(e);
+			if (last != null && now - last < CHILL_REST) {
+				continue;
+			}
+			CHILLED.put(e, now);
+			chillOne(level, e);
+		}
+	}
+
+	/** One shiver and cold breath, for {@code e}. */
+	public static void chillOne(ServerLevel level, net.minecraft.world.entity.LivingEntity e) {
+		if (e.canFreeze()) {
+			e.setTicksFrozen(Math.max(e.getTicksFrozen(), CHILL_FROST));
+		}
+		Vec3 mouth = e.getEyePosition().add(e.getLookAngle().scale(0.35)).subtract(0.0, 0.1, 0.0);
+		Vec3 out = e.getLookAngle().scale(0.04);
+		for (int i = 0; i < 4; i++) {
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, mouth.x, mouth.y, mouth.z, 0, out.x, 0.005, out.z, 1.0);
+		}
+		level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, 3, 0.15, 0.1, 0.15, 0.0);
+		level.playSound(null, e.getX(), e.getY(), e.getZ(), net.minecraft.sounds.SoundEvents.POWDER_SNOW_STEP, net.minecraft.sounds.SoundSource.NEUTRAL,
+			0.5F, 0.6F);
 	}
 
 	/** {@code player}'s client says where their ghost has drifted to: taken, inside the leash and loaded ground. */

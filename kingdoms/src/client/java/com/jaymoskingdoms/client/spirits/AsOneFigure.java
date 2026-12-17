@@ -165,7 +165,7 @@ public final class AsOneFigure {
 			return;
 		}
 		SpiritFigure.Frame frame = new SpiritFigure.Frame(kind, true, kind, Spirits.of(kind).size(spirit), 1.0F, 0.0F, -1.0F, 0.0F, 0.0F, fading, 1.0F, phase,
-			0.0F, false, 0.15F);
+			0.0F, false, 0.15F, 0.0F);
 		SpiritManifest.figureAt(context, camera, entity, frame, kind, x, y, z, lookX, lookZ, 0.0F, light * solid * SpiritManifest.STAGE_LIGHT,
 			SpiritManifest.CORE_ALPHA * light * solid, now, glitch, color, SpiritArms.ghost(color));
 	}

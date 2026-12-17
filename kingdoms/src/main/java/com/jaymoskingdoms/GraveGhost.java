@@ -174,11 +174,47 @@ public class GraveGhost extends PathfinderMob implements Acting {
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
 		this.setDeltaMovement(Vec3.ZERO);
+		if (this.tickCount % CHILL_CHECK == 0) {
+			this.chill(level);
+		}
 		if (this.tickCount % CHECK_EVERY != 0) {
 			return;
 		}
 		if (!level.isDarkOutside() || level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), LEAVE_RANGE, GraveGhost::seer) == null || this.hasGrave && !this.graveStands(level)) {
 			this.fade(level);
+		}
+	}
+
+	/** The chill (Andy's pick, 2026-12-17): frost ticks, the rest between two for one being, how often it is looked for (ticks). */
+	static final int CHILL_FROST = 100, CHILL_REST = 40, CHILL_CHECK = 5;
+	/** When each living thing was last chilled (game time). */
+	private static final Map<net.minecraft.world.entity.LivingEntity, Long> CHILLED = new java.util.WeakHashMap<>();
+
+	/**
+	 * The living who pass through it shiver (frost for {@link #CHILL_FROST} ticks, its overlay on a player's screen) and breathe
+	 * out cold, as Jaymo's Powers' player ghosts do to those they drift through.
+	 */
+	private void chill(ServerLevel level) {
+		long now = level.getGameTime();
+		for (net.minecraft.world.entity.LivingEntity e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, this.getBoundingBox())) {
+			if (e == this || e instanceof GraveGhost || !e.isAlive() || e.isSpectator() || e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+				continue;
+			}
+			Long last = CHILLED.get(e);
+			if (last != null && now - last < CHILL_REST) {
+				continue;
+			}
+			CHILLED.put(e, now);
+			if (e.canFreeze()) {
+				e.setTicksFrozen(Math.max(e.getTicksFrozen(), CHILL_FROST));
+			}
+			Vec3 mouth = e.getEyePosition().add(e.getLookAngle().scale(0.35)).subtract(0.0, 0.1, 0.0);
+			Vec3 out = e.getLookAngle().scale(0.04);
+			for (int i = 0; i < 4; i++) {
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, mouth.x, mouth.y, mouth.z, 0, out.x, 0.005, out.z, 1.0);
+			}
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, 3, 0.15, 0.1, 0.15, 0.0);
+			level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.POWDER_SNOW_STEP, SoundSource.NEUTRAL, 0.5F, 0.6F);
 		}
 	}
 
