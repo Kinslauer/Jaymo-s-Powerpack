@@ -78,24 +78,35 @@ public final class BodyWeaponsLayer {
 	 * out, so it stuck far off the back and clipped. Swords, bows, crossbows, spears and tools on the back are drawn instead
 	 * as their inventory picture (ItemDisplayContext.GUI: every item's picture fits one 16-pixel square, the blade corner to
 	 * corner), laid flat on the back, so every sword is the same size and a longsword is only {@link #LONGER} longer.
-	 * Each lies in its own layer out from the back (a tool innermost, then the twin harness's two swords, then a crossbow,
-	 * then a bow or spear, the shield outside them all), so nothing passes through anything else.
+	 * Each lies in its own layer out from the back (a tool innermost, then a crossbow beside the swords, the twin harness's
+	 * two swords, a large crossbow, a bow or spear, the shield outside them all), so nothing passes through anything else.
 	 * Each place: x, y, z (body pixels, as HOMES; for a sword the pommel, else the picture's middle), roll (degrees about the
 	 * back, from the picture as seen from behind turned upside down), size (body pixels per picture pixel), lean (degrees:
 	 * negative tips the lower end in toward the back), and 1 when the place is the pommel.
 	 * Seen from behind, the twin harness's pommels sit just beside the head over the left shoulder, the blades running down
-	 * to the right hip at 26 degrees from upright, as in the picture; roll = 180 - (135 - 26).
+	 * to the right hip at 24 degrees from upright, as in the picture; roll = 180 - (135 - 24).
 	 */
-	/** The first sword of the twin harness (the silver one), pommel over the left shoulder beside the head. */
-	static final float[] ICON_TWIN_OUTER = {4.9F, -4.4F, 4.6F, 71.0F, 0.75F, -4.0F, 1.0F};
-	/** The sword beside it: 2.6 pixels further out along the shoulder and 1.4 lower, a layer nearer the back. */
-	static final float[] ICON_TWIN_INNER = {6.55F, -2.05F, 3.6F, 71.0F, 0.75F, -4.0F, 1.0F};
-	/** A crossbow slung low across the small of the back, the prod at the left hip and the butt to the right, over the swords. */
-	static final float[] ICON_CROSSBOW = {0.0F, 8.6F, 5.4F, 225.0F, 0.64F, 0.0F, 0.0F};
+	/*
+	 * Andy, 2026-12-17, after the first go: "there is too much space, they should be held on back as if in a scabbard.
+	 * drawing from the back requires clearance of the grip so the handles should clear the left or right shoulder (however
+	 * they choose) and the crossbow should take the space on the right. the larger crossbows like the heavy are fine on the
+	 * lower back like pictured." So the swords lie close along the back, the pommel only as far out as clears the back of
+	 * the head (4 pixels) and leaning in to a pixel off the back at the tip, and the whole grip rises above the shoulder
+	 * (the arm's top, 2 pixels above the neck). The places below are for grips over the left shoulder; over the right
+	 * ({@link BodyWeapons#rightShoulder}) every flat place is mirrored ({@link #mirror}), the long arms with them.
+	 */
+	/** The first sword of the twin harness (the silver one), pommel over the left shoulder beside the head, 24 degrees from upright. */
+	static final float[] ICON_TWIN_OUTER = {6.2F, -6.0F, 4.5F, 69.0F, 0.82F, -5.0F, 1.0F};
+	/** The sword beside it: 2 pixels further out along the shoulder and 1.6 lower, just nearer the back. */
+	static final float[] ICON_TWIN_INNER = {7.38F, -3.72F, 3.6F, 69.0F, 0.82F, -5.0F, 1.0F};
+	/** A crossbow on the right of the back beside the swords, the prod across the right shoulder blade, the butt to the right hip. */
+	static final float[] ICON_CROSSBOW = {-3.0F, 4.0F, 2.8F, 161.0F, 0.62F, -5.0F, 0.0F};
+	/** A large crossbow (heavy, box-fed) slung low across the small of the back, the prod at the left hip, over the swords. */
+	static final float[] ICON_LARGE_CROSSBOW = {0.0F, 8.6F, 4.4F, 225.0F, 0.66F, 0.0F, 0.0F};
 	/** A bow, spear or trident from the right shoulder down to the left hip, across the swords and over them. */
-	static final float[] ICON_LONG = {-0.5F, 4.5F, 6.1F, 195.0F, 0.8F, 0.0F, 0.0F};
+	static final float[] ICON_LONG = {-0.5F, 4.5F, 4.7F, 195.0F, 0.8F, 0.0F, 0.0F};
 	/** A second long arm in the same place as the first (BACK_LEFT under BACK_RIGHT's): moved this far (x, y, z) from it. */
-	static final float[] SECOND_LONG = {2.2F, 1.2F, 0.8F}, SECOND_CROSSBOW = {0.0F, -3.4F, 0.8F};
+	static final float[] SECOND_LONG = {2.2F, 1.2F, 0.8F}, SECOND_CROSSBOW = {1.0F, 2.6F, 0.8F}, SECOND_LARGE_CROSSBOW = {0.0F, -3.4F, 0.8F};
 	/** A tool or axe across the small of the back, head to the right, the innermost layer (under the swords' tips). */
 	static final float[] ICON_TOOL = {0.0F, 10.4F, 2.4F, 135.0F, 0.62F, 0.0F, 0.0F};
 	/** How much longer a longsword or claymore hangs than a sword. */
@@ -135,6 +146,17 @@ public final class BodyWeaponsLayer {
 			return player == null ? null
 				: Component.translatable(BodyWeapons.free(player) ? "menu.jaymospowers.body_weapons.free" : "menu.jaymospowers.body_weapons.set");
 		}, () -> ClientPlayNetworking.send(new BodyWeapons.Toggle()));
+		// where short swords go first, and which shoulder the back harness's grips rise over (each player's own)
+		MenuTabs.characterLink(() -> {
+			Player player = Minecraft.getInstance().player;
+			return player == null ? null : Component.translatable(BodyWeapons.swordsOnBack(player)
+				? "menu.jaymospowers.body_weapons.swords_back" : "menu.jaymospowers.body_weapons.swords_hip");
+		}, () -> ClientPlayNetworking.send(new BodyWeapons.Carry((byte) 0)));
+		MenuTabs.characterLink(() -> {
+			Player player = Minecraft.getInstance().player;
+			return player == null ? null : Component.translatable(BodyWeapons.rightShoulder(player)
+				? "menu.jaymospowers.body_weapons.shoulder_right" : "menu.jaymospowers.body_weapons.shoulder_left");
+		}, () -> ClientPlayNetworking.send(new BodyWeapons.Carry((byte) 1)));
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
@@ -172,6 +194,7 @@ public final class BodyWeaponsLayer {
 			twin |= home.ordinal() < count && !homes.get(home.ordinal()).isEmpty();
 		}
 		ItemStack firstLong = Home.BACK_RIGHT.ordinal() < count ? homes.get(Home.BACK_RIGHT.ordinal()) : ItemStack.EMPTY;
+		boolean right = BodyWeapons.rightShoulder(entity);
 		float gunOut = twin ? GUN_OVER_SWORDS : 0.0F;
 		// the outermost layer under the shield (the back's own surface when nothing is there)
 		float outermost = 0.0F;
@@ -182,6 +205,9 @@ public final class BodyWeaponsLayer {
 				continue;
 			}
 			float[] lie = flat(i, stack, firstLong);
+			if (lie != null && right && i != Home.BACK_TOOL.ordinal()) {
+				mirror(lie, stack.getItem() instanceof CrossbowItem);
+			}
 			ItemStackRenderState item = new ItemStackRenderState();
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, lie != null ? ItemDisplayContext.GUI : context(i), entity);
 			if (item.isEmpty()) {
@@ -223,7 +249,7 @@ public final class BodyWeaponsLayer {
 		}
 		float[] first = homes[home] == Home.BACK_LEFT && !firstLong.isEmpty() ? longArm(firstLong) : null;
 		if (first != null && first[3] == lie[3]) {
-			float[] move = stack.getItem() instanceof CrossbowItem ? SECOND_CROSSBOW : SECOND_LONG;
+			float[] move = !(stack.getItem() instanceof CrossbowItem) ? SECOND_LONG : large(stack) ? SECOND_LARGE_CROSSBOW : SECOND_CROSSBOW;
 			lie[0] += move[0];
 			lie[1] += move[1];
 			lie[2] += move[2];
@@ -231,15 +257,34 @@ public final class BodyWeaponsLayer {
 		return lie;
 	}
 
-	/** How a long arm lies on the back: a crossbow low across, a bow, spear or trident on the slant; a gun (null) in a hand. */
+	/**
+	 * How a long arm lies on the back: a crossbow on the right (a large one low across), a bow, spear or trident on the
+	 * slant; a gun (null) in a hand.
+	 */
 	private static float @Nullable [] longArm(ItemStack stack) {
 		if (stack.getItem() instanceof CrossbowItem) {
-			return ICON_CROSSBOW.clone();
+			return (large(stack) ? ICON_LARGE_CROSSBOW : ICON_CROSSBOW).clone();
 		}
 		if (stack.getItem() instanceof BowItem || stack.getItem() instanceof TridentItem || stack.is(ItemTags.SPEARS)) {
 			return ICON_LONG.clone();
 		}
 		return null;
+	}
+
+	/** Whether {@code stack} is one of the larger crossbows (heavy, box-fed), slung low across the back. */
+	private static boolean large(ItemStack stack) {
+		return stack.getItem() instanceof com.jaymospowers.armory.HeavyCrossbowItem
+			|| stack.getItem() instanceof com.jaymospowers.tinkering.ranged.BoxCrossbowItem;
+	}
+
+	/**
+	 * {@code lie} for grips over the right shoulder: mirrored across the spine. The picture is turned, not flipped, so its
+	 * main line mirrors: the corner-to-corner one (a blade, a bow) by 90 - roll, a crossbow's stock (the other diagonal)
+	 * by 270 - roll.
+	 */
+	private static void mirror(float[] lie, boolean crossbow) {
+		lie[0] = -lie[0];
+		lie[3] = crossbow ? 270.0F - lie[3] : 90.0F - lie[3];
 	}
 
 	/** The hand a home's item is drawn in: the left hand's model for homes on the body's left (+x). */
