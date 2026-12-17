@@ -1,0 +1,11 @@
+{
+  "table.jaymoskingdoms.game.2": "Game: Horseshoes",
+  "table.jaymoskingdoms.head.2": "Horseshoes: stake %s, pot %s",
+  "table.jaymoskingdoms.pitch": "Pitch",
+  "table.jaymoskingdoms.pitched": "The shoes thud into the dirt round the stake.",
+  "table.jaymoskingdoms.shoe.0": "Miss",
+  "table.jaymoskingdoms.shoe.1": "Close",
+  "table.jaymoskingdoms.shoe.2": "Leaner",
+  "table.jaymoskingdoms.shoe.3": "Ringer!",
+  "gui.jaymoskingdoms.story.hint.432": "Tavern tables have horseshoes as well as dice and cards. Pitch two shoes each: a ringer scores 3, a leaner 2 and a close one 1, and the highest score takes the pot."
+}

@@ -39,6 +39,8 @@ import org.jspecify.annotations.Nullable;
  * no one else to play, or as another hand at the table; he cheats if he is a crook.
  * <p><b>Dice:</b> everyone throws two dice, the highest total takes the pot. <b>Cards:</b> twenty-one: draw to get near 21
  * without going over, the highest total that has not gone over takes the pot; the house draws to 17.
+ * <p><b>Horseshoes</b> (Andy's Kingdom Come pick w6): everyone pitches two shoes at the stake, a ringer 3, a leaner 2,
+ * close 1, the most points takes the pot ({@link #pitch}).
  * <p><b>Cheating</b> ({@link #cheatChance}): arm it before a throw or a draw. With good Finesse you load the dice (the best
  * of three throws) or palm the best card in the deck; with poor Finesse you fumble and are caught outright. Either way
  * every other hand at the table may catch you ({@link #catchChance}, by their Wits). The caught forfeit their stake, are put
@@ -46,8 +48,15 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Tables {
 	public enum Game {
-		DICE, CARDS
+		DICE, CARDS,
+		/** (Andy's Kingdom Come pick w6) pitching horseshoes at a stake: two shoes each, a ringer 3, a leaner 2, close 1. */
+		HORSESHOES
 	}
+
+	/** A pitched shoe: a miss, close, a leaner, a ringer (its points). */
+	public static final int MISS = 0, CLOSE = 1, LEANER = 2, RINGER = 3;
+	/** A pitch's chances: a ringer (more with Finesse, up to the most), a leaner, close; the rest miss. */
+	static final float RINGER_BASE = 0.1F, RINGER_PER_FINESSE = 0.002F, RINGER_MOST = 0.3F, LEANER_CHANCE = 0.15F, CLOSE_CHANCE = 0.35F;
 
 	/** Phases of a table. */
 	public static final int IDLE = 0, PLAY = 1, RESULT = 2;
@@ -434,6 +443,8 @@ public final class Tables {
 		t.level.playSound(null, t.pos, SoundEvents.BONE_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 1.6F);
 		if (t.game == Game.DICE) {
 			roll(t);
+		} else if (t.game == Game.HORSESHOES) {
+			pitch(t);
 		} else {
 			t.deck = freshDeck(t.level);
 			for (Seat s : t.seats) {
@@ -519,6 +530,65 @@ public final class Tables {
 
 	private static int throwTwo(Table t) {
 		return 1 + t.level.getRandom().nextInt(6);
+	}
+
+	/** One shoe pitched by {@code s} (a player's Finesse steadies the hand). */
+	private static int pitchOne(Table t, Seat s) {
+		ServerPlayer p = s.player == null ? null : playerOf(t, s);
+		float ringer = Math.min(RINGER_MOST, RINGER_BASE + (p == null ? 0.0F : RINGER_PER_FINESSE * Stats.value(p, Stats.Stat.FINESSE)));
+		float r = t.level.getRandom().nextFloat();
+		return r < ringer ? RINGER : r < ringer + LEANER_CHANCE ? LEANER : r < ringer + LEANER_CHANCE + CLOSE_CHANCE ? CLOSE : MISS;
+	}
+
+	/**
+	 * (Andy's Kingdom Come pick w6) Horseshoes: every hand pitches two shoes at the stake, the most points takes the pot.
+	 * Cheating (a nudged stake, a weighted shoe) is the dice's: clean, the best of three pairs; fumbled or seen, caught.
+	 */
+	private static void pitch(Table t) {
+		List<Seat> hands = new ArrayList<>(t.seats);
+		if (t.houseIn && t.house != null) {
+			hands.add(t.house);
+		}
+		Villager hv = houseVillager(t);
+		boolean houseCheats = t.houseIn && t.house != null && crooked(hv) && t.level.getRandom().nextFloat() < HOUSE_CHEAT;
+		boolean ringer = false;
+		for (Seat s : hands) {
+			s.cards.clear();
+			int a = pitchOne(t, s), b = pitchOne(t, s);
+			boolean cheats = s.armed || s == t.house && houseCheats;
+			boolean caught = false;
+			if (cheats) {
+				ServerPlayer p = s.player == null ? null : playerOf(t, s);
+				Karma.malice(p, Karma.CHEAT, "cheat");
+				boolean clean = p == null || t.level.getRandom().nextFloat() < cheatChance(p);
+				if (clean) {
+					for (int i = 0; i < 2; i++) {
+						int a2 = pitchOne(t, s), b2 = pitchOne(t, s);
+						if (a2 + b2 > a + b) {
+							a = a2;
+							b = b2;
+						}
+					}
+				}
+				s.armed = false;
+				caught = !clean || seen(t, s);
+				if (p != null) {
+					Sparks.act(p, Sparks.Act.CHEATED, true);
+				}
+			}
+			s.cards.add(a);
+			s.cards.add(b);
+			ringer |= a == RINGER || b == RINGER;
+			if (caught) {
+				caught(t, s);
+			}
+		}
+		t.note = Component.translatable("table.jaymoskingdoms.pitched");
+		if (ringer) {
+			// (the clang of a shoe round the stake)
+			t.level.playSound(null, t.pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.35F, 1.7F);
+		}
+		showdown(t);
 	}
 
 	private static void roll(Table t) {
@@ -686,7 +756,7 @@ public final class Tables {
 		if (s.status == CAUGHT || s.status == BUST || s.cards.isEmpty()) {
 			return -1;
 		}
-		return t.game == Game.DICE ? s.cards.get(0) + s.cards.get(1) : total(s.cards);
+		return t.game != Game.CARDS ? s.cards.get(0) + s.cards.get(1) : total(s.cards);
 	}
 
 	private static void showdown(Table t) {
@@ -869,7 +939,7 @@ public final class Tables {
 		}
 		int total = -1;
 		if (you || reveal) {
-			total = t.game == Game.DICE ? (s.cards.size() == 2 ? s.cards.get(0) + s.cards.get(1) : -1) : total(s.cards);
+			total = t.game != Game.CARDS ? (s.cards.size() == 2 ? s.cards.get(0) + s.cards.get(1) : -1) : total(s.cards);
 		}
 		return new Entry(you ? s.name : seen(t, s, viewer), you, house, cards, total, s.status, you && s.armed);
 	}
