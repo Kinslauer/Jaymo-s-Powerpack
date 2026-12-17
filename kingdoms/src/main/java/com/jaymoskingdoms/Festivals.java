@@ -245,9 +245,12 @@ public final class Festivals {
 		Feasts.Feast feast = Feasts.today(level);
 		Component word = Component.translatable(feast == null ? "message.jaymoskingdoms.festival" : "message.jaymoskingdoms.feast." + feast.key(),
 			f.name()).withStyle(ChatFormatting.GOLD);
+		// (no words in chat: the bell, and the town crying it; its own folk away from home hear it as news)
+		Heard.tell(level, net.minecraft.world.phys.Vec3.atCenterOf(f.seat()), 64.0, word);
 		for (ServerPlayer p : level.players()) {
-			if (p.blockPosition().closerThan(f.seat(), 160.0) || f.member(p.getUUID()) != null) {
-				p.sendSystemMessage(word);
+			if (f.member(p.getUUID()) != null && !p.blockPosition().closerThan(f.seat(), 160.0)) {
+				Post.news(level.getServer(), word);
+				break;
 			}
 		}
 	}
@@ -258,7 +261,10 @@ public final class Festivals {
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(f.seat()).inflate(WELCOME), p -> !p.isSpectator())) {
 			if (welcomed.add(p.getUUID()) && Reputation.get(p, f.id()) >= 0) {
 				Reputation.change(p, f, WELCOME_REP);
-				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.festival_welcome", f.name()).withStyle(ChatFormatting.GOLD));
+				net.minecraft.world.entity.LivingEntity by = Heard.teller(level, p.position(), Heard.NEAR);
+				if (by != null) {
+					Speech.sayTo(level, by, p, Component.translatable("heard.jaymoskingdoms.festival_welcome." + level.getRandom().nextInt(3)), Speech.GOLD);
+				}
 			}
 		}
 	}

@@ -146,9 +146,8 @@ public final class Villages {
 				if (killer != null) {
 					Reputation.change(killer, village, REP_KILL_ELDER);
 				}
-				for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, villager.getBoundingBox().inflate(VILLAGE_RADIUS))) {
-					player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.elder_died", village.name()).withStyle(ChatFormatting.GRAY));
-				}
+				// (no words in chat: the village cries it, or it's news)
+				Heard.tell(level, villager.position(), VILLAGE_RADIUS, Component.translatable("heard.jaymoskingdoms.elder_died." + level.getRandom().nextInt(3)));
 				return;
 			}
 		}

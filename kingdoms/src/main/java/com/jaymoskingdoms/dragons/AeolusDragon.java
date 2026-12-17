@@ -390,11 +390,7 @@ public class AeolusDragon extends WindDragon {
 		for (WindDragon dragon : level.getEntitiesOfClass(WindDragon.class, this.getBoundingBox().inflate(CALM_RADIUS), d -> d != this && !d.isTamed())) {
 			dragon.calmUntil(until);
 		}
-		for (ServerPlayer player : level.players()) {
-			if (player.distanceToSqr(this) < MESSAGE_RADIUS * MESSAGE_RADIUS) {
-				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.aeolus.fallen").withStyle(ChatFormatting.GOLD));
-			}
-		}
+		// (no words in chat: he falls in plain sight, and the eggs lie there)
 		// the four eggs, where he fell
 		for (String species : DragonEggs.SPECIES) {
 			ItemEntity egg = new ItemEntity(level, this.getX(), this.getY() + 1.0, this.getZ(), DragonEggs.egg(species));

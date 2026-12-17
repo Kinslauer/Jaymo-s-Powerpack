@@ -473,9 +473,7 @@ public final class NetherForts {
 			}
 		}
 		nether.playSound(null, brute.getX(), brute.getY(), brute.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4.0F, 1.1F);
-		for (ServerPlayer player : nether.getEntitiesOfClass(ServerPlayer.class, brute.getBoundingBox().inflate(32.0))) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.warboss_horn", brute.getDisplayName()).withStyle(ChatFormatting.GOLD));
-		}
+		// (no words in chat: the horn is the rally)
 	}
 
 	// ---- a warlord falls -----------------------------------------------------------------------------------------------
@@ -553,11 +551,8 @@ public final class NetherForts {
 	}
 
 	private static void news(ServerLevel level, BlockPos at, Component message) {
-		for (ServerPlayer player : level.players()) {
-			if (player.blockPosition().closerThan(at, NEWS_RANGE)) {
-				player.sendSystemMessage(message);
-			}
-		}
+		// (said by whoever's about, or news if nobody is)
+		com.jaymoskingdoms.Heard.tell(level, net.minecraft.world.phys.Vec3.atCenterOf(at), NEWS_RANGE, message);
 	}
 
 	// ---- founding ------------------------------------------------------------------------------------------------------

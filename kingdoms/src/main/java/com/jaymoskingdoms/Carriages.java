@@ -267,11 +267,9 @@ final class Carriages {
 			level.setAttached(BOUGHT, bought);
 			Factions.update(server, f.id(), x -> x.withTreasury(Math.max(0L, x.treasury() - COST)));
 			if (build(level, f, keep) != null) {
-				for (ServerPlayer p : level.players()) {
-					if (p.blockPosition().closerThan(f.seat(), 96.0)) {
-						p.sendSystemMessage(Component.translatable(Rulers.her("message.jaymoskingdoms.carriage.bought", Rulers.queen(f)), f.name()).withStyle(ChatFormatting.GOLD));
-					}
-				}
+				// (no words in chat: the town talks of it, or it's news)
+				Heard.tell(level, net.minecraft.world.phys.Vec3.atCenterOf(f.seat()), 96.0,
+					Component.translatable(Rulers.her("message.jaymoskingdoms.carriage.bought", Rulers.queen(f)), f.name()));
 				JaymosKingdoms.LOGGER.info("{} bought its king a carriage", f.name());
 			}
 		}

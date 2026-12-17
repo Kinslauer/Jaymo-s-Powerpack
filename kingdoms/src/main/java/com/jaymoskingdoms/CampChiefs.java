@@ -117,9 +117,8 @@ public final class CampChiefs {
 		}
 		level.playSound(null, chief.getX(), chief.getY(), chief.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4.0F, 1.0F);
 		Bodies.act(level, chief, "roar");
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, chief.getBoundingBox().inflate(32.0))) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.king_rallies", chief.getDisplayName()).withStyle(ChatFormatting.GOLD));
-		}
+		// (no words in chat: the horn, the roar, and the shout)
+		Speech.say(level, chief, Component.translatable("heard.jaymoskingdoms.rally.chief." + level.getRandom().nextInt(3)), Speech.RED, Heard.SHOUT);
 	}
 
 	/** A villager chief died ({@code Workers.died}): his camp is cleared. */

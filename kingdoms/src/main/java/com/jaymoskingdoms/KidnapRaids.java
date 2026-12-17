@@ -210,10 +210,9 @@ public final class KidnapRaids {
 	private static void announceKidnap(ServerLevel level, Faction target, Faction camp, Mob raider) {
 		Component msg = Component.translatable("message.jaymoskingdoms.raid.kidnap", camp.name(), target.name())
 			.withStyle(ChatFormatting.RED);
-		for (ServerPlayer p : level.players()) {
-			if (p.distanceToSqr(raider) <= ANNOUNCE_RANGE * ANNOUNCE_RANGE) {
-				p.sendSystemMessage(msg);
-			}
+		// (no words in chat: the town cries it; far off, it's news)
+		if (!Heard.shout(level, raider.position(), ANNOUNCE_RANGE, Component.translatable("heard.jaymoskingdoms.raid.kidnap." + level.getRandom().nextInt(3)), Speech.RED)) {
+			Post.news(level.getServer(), msg);
 		}
 	}
 }

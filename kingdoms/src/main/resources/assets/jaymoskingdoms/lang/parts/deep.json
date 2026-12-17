@@ -13,8 +13,5 @@
   "item.jaymoskingdoms.deep_skitter_spawn_egg": "Deep Skitter Spawn Egg",
   "item.jaymoskingdoms.deep_horncrest_spawn_egg": "Deep Horncrest Spawn Egg",
   "item.jaymoskingdoms.deep_matriarch_spawn_egg": "Deep Matriarch Spawn Egg",
-  "message.jaymoskingdoms.deep.rising": "The black water of the chasm shudders. Something vast is coming up.",
-  "message.jaymoskingdoms.deep.rising_sea": "Far out, the sea heaves and goes white. Something vast is coming in.",
-  "message.jaymoskingdoms.deep.fed": "The %s takes the offering and settles.",
-  "message.jaymoskingdoms.bell.beast": "The bell of %s tolls by itself: something huge has come onto the land."
+  "message.jaymoskingdoms.deep.fed": "The %s takes the offering and settles."
 }

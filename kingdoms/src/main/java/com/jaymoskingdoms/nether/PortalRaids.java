@@ -219,11 +219,8 @@ public final class PortalRaids {
 	}
 
 	private static void news(ServerLevel level, BlockPos at, Component message) {
-		for (ServerPlayer p : level.players()) {
-			if (p.distanceToSqr(Vec3.atCenterOf(at)) < NEWS_RANGE * NEWS_RANGE) {
-				p.sendSystemMessage(message);
-			}
-		}
+		// (shouted by the town, or news if nobody's there to)
+		com.jaymoskingdoms.Heard.tell(level, Vec3.atCenterOf(at), NEWS_RANGE, message);
 	}
 
 	/** {@code /kingdom netherfort raid}: a party on the town nearest whoever runs it (within TEST_TOWN_RANGE; else on the spot itself), now. */

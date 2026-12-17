@@ -156,11 +156,8 @@ public final class DisasterRelief {
 
 	/** News to the players near {@code f}'s seat. */
 	private static void local(ServerLevel level, Faction f, Component message) {
-		for (ServerPlayer p : level.players()) {
-			if (p.blockPosition().closerThan(f.seat(), LOCAL_NEWS)) {
-				p.sendSystemMessage(message);
-			}
-		}
+		// (no words in chat: the town says it, or it's news)
+		Heard.tell(level, net.minecraft.world.phys.Vec3.atCenterOf(f.seat()), LOCAL_NEWS, message);
 	}
 
 	/** A paranoid king blames the disaster on anyone near with strange powers. */
@@ -177,10 +174,10 @@ public final class DisasterRelief {
 			if (p.blockPosition().closerThan(f.seat(), BLAME_RANGE) && Oddities.power(p) != null) {
 				Reputation.change(p, f, BLAME);
 				Component words = Component.translatable("relief.jaymoskingdoms.blamed", f.name()).withStyle(ChatFormatting.RED);
-				if (!quiet) {
-					p.sendSystemMessage(words);
-				} else if (speaker != null) {
-					Speech.sayTo(level, speaker, p, words, Speech.RED);
+				// (said to their face, by whoever's about; never a line in chat)
+				net.minecraft.world.entity.LivingEntity by = speaker != null ? speaker : Heard.teller(level, p.position(), Heard.NEAR);
+				if (by != null) {
+					Speech.sayTo(level, by, p, words, Speech.RED);
 				}
 			}
 		}

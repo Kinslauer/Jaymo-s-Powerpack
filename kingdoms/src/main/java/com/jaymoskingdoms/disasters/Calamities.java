@@ -566,11 +566,10 @@ public final class Calamities {
 
 	/** Players near (x, z) hear of it ({@code key} takes the direction it lies in). */
 	private static void news(ServerLevel level, double x, double z, String key) {
-		for (ServerPlayer p : level.players()) {
-			if (p.position().distanceToSqr(x, p.getY(), z) < NEWS_RANGE * NEWS_RANGE) {
-				p.sendSystemMessage(Component.translatable(key, Storms.direction(p.getX(), p.getZ(), x, z)));
-			}
-		}
+		// (no words in chat: whoever's by a player cries it, the way it lies from them; alone, they have what they see)
+		java.util.List<ServerPlayer> near = level.players().stream().filter(p -> p.position().distanceToSqr(x, p.getY(), z) < NEWS_RANGE * NEWS_RANGE).toList();
+		com.jaymoskingdoms.Heard.remark(level, near, p -> Component.translatable("heard." + key.substring(key.indexOf('.') + 1), Storms.direction(p.getX(), p.getZ(), x, z)),
+			com.jaymoskingdoms.Speech.RED);
 	}
 
 	private static @Nullable Storm storm(int id) {

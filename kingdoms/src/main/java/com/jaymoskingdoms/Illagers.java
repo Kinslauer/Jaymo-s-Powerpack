@@ -445,9 +445,8 @@ public final class Illagers {
 			}
 		}
 		level.playSound(null, warlord.getX(), warlord.getY(), warlord.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 4.0F, 0.9F);
-		for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, warlord.getBoundingBox().inflate(32.0))) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.warlord_rallies", warlord.getDisplayName()).withStyle(ChatFormatting.GOLD));
-		}
+		// (no words in chat: the horn, and the shout)
+		Speech.say(level, warlord, Component.translatable("heard.jaymoskingdoms.rally.illager." + level.getRandom().nextInt(3)), Speech.RED, Heard.SHOUT);
 	}
 
 	/** The warlord's boss bar: his health, shown to the players who've hit him while they stay near (0.5.19). */

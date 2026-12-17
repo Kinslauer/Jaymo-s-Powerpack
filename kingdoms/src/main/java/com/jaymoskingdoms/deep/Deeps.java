@@ -125,7 +125,11 @@ public final class Deeps {
 			int risings = player.getAttachedOrElse(RISINGS, 0);
 			int tier = tier(risings);
 			player.setAttached(RISINGS, risings + 1);
-			player.sendOverlayMessage(Component.translatable(sea ? "message.jaymoskingdoms.deep.rising_sea" : "message.jaymoskingdoms.deep.rising"));
+			// (no words over the bar: a groan from under the water, and whoever's by says what they see)
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ELDER_GUARDIAN_AMBIENT,
+				net.minecraft.sounds.SoundSource.HOSTILE, 1.5F, 0.4F);
+			com.jaymoskingdoms.Heard.remark(level, List.of(player), p -> Component.translatable("heard.jaymoskingdoms.deep." + (sea ? "sea" : "chasm")),
+				com.jaymoskingdoms.Speech.RED);
 			List<DeepSpecies> kinds = new ArrayList<>();
 			for (DeepSpecies species : DeepSpecies.values()) {
 				if (species.fromTier <= tier) {

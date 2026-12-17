@@ -154,11 +154,10 @@ public final class Earthquakes {
 		Calamities.SERVER.add(c);
 		// the old three warnings, by how bad it is
 		int said = magnitude <= Magnitude.MODERATE ? 1 : magnitude == Magnitude.SEVERE ? 2 : 3;
-		for (ServerPlayer p : quiet ? List.<ServerPlayer>of() : level.players()) {
-			if (near(c, p.getX(), p.getZ(), 1.0) || p.position().distanceToSqr(c.x, p.getY(), c.z) < Calamities.NEWS_RANGE * Calamities.NEWS_RANGE) {
-				p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("disaster.jaymoskingdoms.quake." + said));
-			}
-		}
+		// (no words in chat: the shaking is felt, and whoever's by cries it)
+		List<ServerPlayer> felt = quiet ? List.of() : level.players().stream()
+			.filter(p -> near(c, p.getX(), p.getZ(), 1.0) || p.position().distanceToSqr(c.x, p.getY(), c.z) < Calamities.NEWS_RANGE * Calamities.NEWS_RANGE).toList();
+		com.jaymoskingdoms.Heard.remark(level, felt, p -> net.minecraft.network.chat.Component.translatable("heard.jaymoskingdoms.quake." + said), com.jaymoskingdoms.Speech.RED);
 		// (nd-chains) a strong one under the sea sends a wave inland (an aftershock doesn't send another)
 		if (!aftershock && magnitude >= TSUNAMI_FROM && Tsunamis.atSea(level, c.x, c.z)) {
 			Tsunamis.start(level, new Vec3(c.x, level.getSeaLevel(), c.z), magnitude, 1);

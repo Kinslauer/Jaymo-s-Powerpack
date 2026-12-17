@@ -369,9 +369,13 @@ public final class TownProjects {
 			return;
 		}
 		Component warning = Component.translatable("project.jaymoskingdoms.watchtower.warn", target.name(), muster.getX(), muster.getZ()).withStyle(ChatFormatting.GOLD);
+		// (no words in chat: the watch shouts it down from the tower, or it's news)
+		if (!Heard.shout(level, net.minecraft.world.phys.Vec3.atCenterOf(target.seat()), TOWER_WARN_RANGE, Component.translatable("heard.jaymoskingdoms.watchtower",
+			com.jaymoskingdoms.disasters.Storms.direction(target.seat().getX(), target.seat().getZ(), muster.getX(), muster.getZ())), Speech.RED)) {
+			Post.news(level.getServer(), warning);
+		}
 		for (ServerPlayer p : level.players()) {
 			if (p.blockPosition().closerThan(target.seat(), TOWER_WARN_RANGE)) {
-				p.sendSystemMessage(warning);
 				level.playSound(null, p.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 1.0F);
 			}
 		}
