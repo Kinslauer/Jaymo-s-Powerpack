@@ -8757,5 +8757,104 @@
 				"stream": true
 			}
 		]
+	},
+	"gritshell.bite": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/bite_0",
+			"jaymoskingdoms:gritshell/bite_1",
+			"jaymoskingdoms:gritshell/bite_2",
+			"jaymoskingdoms:gritshell/bite_3"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.bite"
+	},
+	"gritshell.dig": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/dig_0",
+			"jaymoskingdoms:gritshell/dig_1",
+			"jaymoskingdoms:gritshell/dig_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.dig"
+	},
+	"gritshell.hurt": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/hurt_0",
+			"jaymoskingdoms:gritshell/hurt_1",
+			"jaymoskingdoms:gritshell/hurt_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.hurt"
+	},
+	"gritshell.idle": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/idle_0",
+			"jaymoskingdoms:gritshell/idle_1",
+			"jaymoskingdoms:gritshell/idle_2",
+			"jaymoskingdoms:gritshell/idle_3",
+			"jaymoskingdoms:gritshell/idle_4"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.idle"
+	},
+	"gritshell.mud": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/mud_0",
+			"jaymoskingdoms:gritshell/mud_1",
+			"jaymoskingdoms:gritshell/mud_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.mud"
+	},
+	"gritshell.roar": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/roar"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.roar"
+	},
+	"gritshell.death": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/death"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.death"
+	},
+	"gritshell.shell_crack": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/shell_crack_0",
+			"jaymoskingdoms:gritshell/shell_crack_1"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.shell_crack"
+	},
+	"gritshell.shell_equip": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/shell_equip"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.shell_equip"
+	},
+	"gritshell.shell_hit": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/shell_hit_0",
+			"jaymoskingdoms:gritshell/shell_hit_1",
+			"jaymoskingdoms:gritshell/shell_hit_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.shell_hit"
+	},
+	"gritshell.sniff": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/sniff_0",
+			"jaymoskingdoms:gritshell/sniff_1",
+			"jaymoskingdoms:gritshell/sniff_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.sniff"
+	},
+	"gritshell.spin": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/spin"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.spin"
+	},
+	"gritshell.step": {
+		"sounds": [
+			"jaymoskingdoms:gritshell/step_0",
+			"jaymoskingdoms:gritshell/step_1",
+			"jaymoskingdoms:gritshell/step_2",
+			"jaymoskingdoms:gritshell/step_3"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.gritshell.step"
 	}
 }

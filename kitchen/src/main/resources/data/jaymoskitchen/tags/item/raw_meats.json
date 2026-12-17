@@ -29,6 +29,10 @@
     "jaymoskitchen:liver",
     "jaymoskitchen:kidney",
     "jaymoskitchen:lung",
-    "jaymoskitchen:tripe"
+    "jaymoskitchen:tripe",
+    {
+      "id": "jaymoskingdoms:turtle_meat",
+      "required": false
+    }
   ]
 }

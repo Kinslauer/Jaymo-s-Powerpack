@@ -21,6 +21,7 @@
 	},
 	"mixins": [
 		"jaymoskingdoms.combat.mixins.json",
+		"jaymoskingdoms.gritshell.mixins.json",
 		"jaymoskingdoms.jobs.mixins.json",
 		"jaymoskingdoms.worldgen.mixins.json",
 		"jaymoskingdoms.souls.mixins.json",
@@ -79,6 +80,7 @@
 		{ "config": "jaymoskingdoms.equestrian.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.moons.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.sleep.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.gritshell.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.sailing.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.vampires.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.disasters.client.mixins.json", "environment": "client" },

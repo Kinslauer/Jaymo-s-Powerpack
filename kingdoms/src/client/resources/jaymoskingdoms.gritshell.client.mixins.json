@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.jaymoskingdoms.client.mixin.gritshell",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["AvatarShellExtractMixin", "ContainerMuddySlotMixin", "HiddenInputMixin", "HudSwampyHeartMixin", "LivingShellSubmitMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

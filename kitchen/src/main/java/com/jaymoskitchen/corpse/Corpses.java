@@ -115,6 +115,11 @@ public final class Corpses {
 	 * drawn lying on their side when dead. A small one is carried by the neck, like a chicken.
 	 */
 	public static final TagKey<EntityType<?>> BIRDS = tag("birds");
+	/**
+	 * Monsters whose bodies are carcasses, butchered for their meat like an animal's ({@link CorpseKind#ANIMAL}): Jaymo's
+	 * Kingdoms' gritshell and old turtle (Andy's pick, 2026-12-17).
+	 */
+	public static final TagKey<EntityType<?>> BUTCHERED = tag("butchered");
 	/** (0.5.5) Villagers, whose bodies zombies go for first and whose graves (MCA's) a zombie's meal empties ({@link Scavengers}). */
 	public static final TagKey<EntityType<?>> VILLAGERS = tag("villagers");
 

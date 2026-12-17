@@ -5274,5 +5274,23 @@
 				"name": "jaymospowers:voice/tock_combat/warn_void_2"
 			}
 		]
+	},
+	"morning_star.chain": {
+		"sounds": [
+			"jaymospowers:gritshell/chain_0",
+			"jaymospowers:gritshell/chain_1",
+			"jaymospowers:gritshell/chain_2",
+			"jaymospowers:gritshell/chain_3",
+			"jaymospowers:gritshell/chain_4"
+		],
+		"subtitle": "subtitles.jaymospowers.morning_star.chain"
+	},
+	"morning_star.chain_hit": {
+		"sounds": [
+			"jaymospowers:gritshell/chain_hit_0",
+			"jaymospowers:gritshell/chain_hit_1",
+			"jaymospowers:gritshell/chain_hit_2"
+		],
+		"subtitle": "subtitles.jaymospowers.morning_star.chain_hit"
 	}
 }

@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "handle": "jaymospowers:item/morning_star_in_hand",
+    "particle": "jaymospowers:item/morning_star_in_hand"
+  },
+  "elements": [
+    {
+      "from": [
+        7.25,
+        0,
+        7.25
+      ],
+      "to": [
+        8.75,
+        12,
+        8.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.5,
+            0,
+            11,
+            0.5
+          ],
+          "texture": "#handle"
+        },
+        "down": {
+          "uv": [
+            11,
+            0,
+            11.5,
+            0.5
+          ],
+          "texture": "#handle"
+        },
+        "west": {
+          "uv": [
+            10,
+            0.5,
+            10.5,
+            2.25
+          ],
+          "texture": "#handle"
+        },
+        "north": {
+          "uv": [
+            10.5,
+            0.5,
+            11,
+            2.25
+          ],
+          "texture": "#handle"
+        },
+        "east": {
+          "uv": [
+            11,
+            0.5,
+            11.5,
+            2.25
+          ],
+          "texture": "#handle"
+        },
+        "south": {
+          "uv": [
+            11.5,
+            0.5,
+            12,
+            2.25
+          ],
+          "texture": "#handle"
+        }
+      }
+    }
+  ]
+}

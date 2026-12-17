@@ -491,7 +491,7 @@ public final class Lash {
 	 * WeaponMod), or our axe on a chain.
 	 */
 	public static boolean isFlail(Item item) {
-		if (item instanceof com.jaymospowers.mortal.ChainAxeItem || item instanceof HuntersFlailItem) {
+		if (item instanceof com.jaymospowers.mortal.ChainAxeItem || item instanceof HuntersFlailItem || item instanceof MorningStarItem) {
 			return true;
 		}
 		Identifier id = BuiltInRegistries.ITEM.getKey(item);
@@ -2139,7 +2139,7 @@ public final class Lash {
 	}
 
 	/** Something a swung head can hit: alive, not you or your mount, not a stand, not someone in creative. */
-	static boolean struck(Player player, LivingEntity entity) {
+	public static boolean struck(Player player, LivingEntity entity) {
 		return entity != player && entity.isAlive() && !entity.isSpectator() && entity.isAttackable() && !(entity instanceof ArmorStand)
 			&& entity != player.getVehicle() && !player.hasPassenger(entity) && !player.isAlliedTo(entity)
 			&& !(entity instanceof Player other && (other.isCreative() || other.isSpectator()));
