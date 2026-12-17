@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +14,7 @@ import net.minecraft.world.entity.EntityType;
 /**
  * The Devil's Hole pupfish as the attuned see them (Andy's pick f5 for the Devil's Palm, 2026-12-17: "attuned players see the
  * pupfish glow faintly, as they see mana"). Alex's Mobs draws the fish through its own renderer, which takes none of our
- * render layers, so the glow is a faint light rising off each fish now and then, seen only by those who see mana
+ * render layers, so the glow is faint motes of mana's blue rising off each fish now and then (the magic effects' mote, docs/MagicFx.md), seen only by those who see mana
  * ({@link Mana#seesMana}). Nothing shows for anyone else.
  */
 public final class PupfishGlow {
@@ -24,6 +23,8 @@ public final class PupfishGlow {
 	static final double REACH = 32.0;
 	static final int EVERY = 5;
 	static final float CHANCE = 0.45F;
+	/** The mote's size (on redstone dust's scale): small and faint, a fish's worth of mana. */
+	static final float MOTE = 0.35F;
 
 	private static Optional<EntityType<?>> type;
 
@@ -51,7 +52,7 @@ public final class PupfishGlow {
 			if (fish.isInvisible() || level.getRandom().nextFloat() >= CHANCE) {
 				continue;
 			}
-			level.addParticle(ParticleTypes.GLOW, fish.getRandomX(0.7), fish.getRandomY(), fish.getRandomZ(0.7), 0.0, 0.01, 0.0);
+			level.addParticle(com.jaymoskingdoms.Fx.mote(ManaClient.COLOR, MOTE), fish.getRandomX(0.7), fish.getRandomY(), fish.getRandomZ(0.7), 0.0, 0.01, 0.0);
 		}
 	}
 }

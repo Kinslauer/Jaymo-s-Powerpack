@@ -6,6 +6,7 @@ import com.jaymoskingdoms.spirits.SpiritVoice;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -63,11 +64,13 @@ import org.jspecify.annotations.Nullable;
  * there. The world is worn thin in that place, and too much comes through it after dark ({@link #again}: twice the night's
  * monster spawns within {@link #NIGHT_REACH} blocks of the pool).
  * <p>
- * <b>Where.</b> At most one per region of {@link #REGION} by {@link #REGION} spread cells (the structure set's spacing,
- * 32 chunks: about 3000 blocks a side), in the region's deserts: of the region's spread cells whose start chunk lies in a
- * desert, one (by the seed) gets the Palm ({@link #chosen}). So every region with desert in it has one, and the nearest
- * to spawn is the nearest desert region's. Being an ordinary random-spread structure, {@code /locate} and our
- * {@link com.jaymoskingdoms.Scout} find it; desert folk point the way to it in their rumours ({@link #hint}).
+ * <b>Where</b> ({@link Layout}, Andy's picks p3, p4, r1, r5). One per region of {@link #REGION} by {@link #REGION}
+ * spread cells (the structure set's spacing, 32 chunks: about 3000 blocks a side), in the region's deserts, and at least
+ * {@link #APART} blocks from any other. Only the first, the one nearest the world's middle (where spawn is), holds the
+ * living pool, the Devil's Hole, where the pupfish live ({@link DevilsHole}); every other Palm's hole is dry, with sand
+ * and bones where the water stood. Every Palm draws the night's monsters (pick r4). Being an ordinary random-spread
+ * structure, {@code /locate} and our {@link com.jaymoskingdoms.Scout} find it; desert folk point the way to it in their
+ * rumours ({@link #hint}).
  * <p>
  * <b>The build</b> is one piece laid out when the start is found (heights from the generator, so every chunk agrees):
  * the funnel and shaft ({@link #HOLE_RADIUS}, water {@link #WATER_DOWN} under the rim, {@link #DEPTH} deep, the shelf a
@@ -86,6 +89,8 @@ public final class DevilsPalm extends Structure {
 	static final int WALL = 2;
 	/** How far under the rim the water stands, and how deep it goes under that. */
 	static final int WATER_DOWN = 8, DEPTH = 12;
+	/** A dry hole's floor lies this far under where the water would stand. */
+	static final int DRY_DOWN = 3;
 	/** The ring of dead palms: how many, and how far out from the hole's middle (blocks). */
 	static final int PALMS_MIN = 6, PALMS_MAX = 8, RING_NEAR = 9, RING_FAR = 13;
 	/** A palm's trunk height (blocks). */
@@ -96,6 +101,8 @@ public final class DevilsPalm extends Structure {
 	static final int SHRINE_AT = 17;
 	/** Night monsters come twice as thick this near the pool (blocks); the piece's box reaches this far so every chunk in it knows. */
 	public static final int NIGHT_REACH = 48;
+	/** Two Palms stand at least this far apart (blocks); the first is looked for this many rings of regions out. */
+	static final int APART = 3000, FIRST_RINGS = 40;
 	/** The most the rim's ground may fall below the sea before the hole won't fit there. */
 	static final int RIM_OVER_SEA = 2;
 	/** Rumours: the chance a desert teller's rumour is the Palm, how far it's looked for (rings of the spread), and how many lines there are. */
@@ -127,7 +134,11 @@ public final class DevilsPalm extends Structure {
 				}
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> VISITED.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			VISITED.clear();
+			POOLS.clear();
+		});
+		DevilsHole.register();
 	}
 
 	// ---- the spirit's word ----
@@ -178,20 +189,19 @@ public final class DevilsPalm extends Structure {
 
 	@Override
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-		if (!chosen(context)) {
+		Layout layout = Layout.of(context);
+		if (layout == null) {
 			return Optional.empty();
 		}
-		int cx = context.chunkPos().getMiddleBlockX(), cz = context.chunkPos().getMiddleBlockZ();
-		int sea = context.chunkGenerator().getSeaLevel();
-		// the rim stands at the lowest ground round the hole, so the funnel never opens in the air on a dune's side
-		int rim = ground(context, cx, cz);
-		for (int i = 0; i < 8; i++) {
-			double a = i * Math.PI / 4.0;
-			rim = Math.min(rim, ground(context, cx + (int) Math.round(Math.cos(a) * (HOLE_RADIUS + WALL)), cz + (int) Math.round(Math.sin(a) * (HOLE_RADIUS + WALL))));
-		}
-		if (rim < sea + RIM_OVER_SEA || rim - WATER_DOWN - DEPTH - 2 < context.heightAccessor().getMinY() + 4) {
+		ChunkPos here = context.chunkPos();
+		long region = layout.regionOf(here);
+		Candidate candidate = layout.candidate(region);
+		if (candidate == null || !candidate.chunk().equals(here) || !layout.standing(region)) {
 			return Optional.empty();
 		}
+		boolean living = here.equals(layout.first());
+		int cx = here.getMiddleBlockX(), cz = here.getMiddleBlockZ();
+		int rim = candidate.rim();
 		RandomSource random = context.random();
 		long seed = random.nextLong();
 		int turn = random.nextInt(4);
@@ -203,7 +213,7 @@ public final class DevilsPalm extends Structure {
 			double a = shrineAngle + Math.PI * 2.0 * (i + 0.5) / count + (random.nextDouble() - 0.5) * 0.35;
 			double r = RING_NEAR + random.nextDouble() * (RING_FAR - RING_NEAR);
 			int x = cx + (int) Math.round(Math.cos(a) * r), z = cz + (int) Math.round(Math.sin(a) * r);
-			palms.add(new BlockPos(x, ground(context, x, z), z));
+			palms.add(new BlockPos(x, layout.ground(x, z), z));
 		}
 		List<BlockPos> bones = new ArrayList<>();
 		int boneCount = BONES_MIN + random.nextInt(BONES_MAX - BONES_MIN + 1);
@@ -211,10 +221,10 @@ public final class DevilsPalm extends Structure {
 			double a = random.nextDouble() * Math.PI * 2.0;
 			double r = HOLE_RADIUS + WALL + 1.5 + random.nextDouble() * (BONES_FAR - HOLE_RADIUS - WALL - 1.5);
 			int x = cx + (int) Math.round(Math.cos(a) * r), z = cz + (int) Math.round(Math.sin(a) * r);
-			bones.add(new BlockPos(x, ground(context, x, z), z));
+			bones.add(new BlockPos(x, layout.ground(x, z), z));
 		}
 		int sx = cx + (int) Math.round(Math.cos(shrineAngle) * SHRINE_AT), sz = cz + (int) Math.round(Math.sin(shrineAngle) * SHRINE_AT);
-		BlockPos shrine = new BlockPos(sx, ground(context, sx, sz), sz);
+		BlockPos shrine = new BlockPos(sx, layout.ground(sx, sz), sz);
 		int low = rim - WATER_DOWN - DEPTH - 2, high = rim;
 		for (BlockPos p : palms) {
 			high = Math.max(high, p.getY() + TRUNK_MAX + 3);
@@ -227,45 +237,212 @@ public final class DevilsPalm extends Structure {
 		low = Math.min(low, shrine.getY() - 2);
 		BlockPos middle = new BlockPos(cx, rim, cz);
 		BoundingBox box = new BoundingBox(cx - NIGHT_REACH, low, cz - NIGHT_REACH, cx + NIGHT_REACH, high, cz + NIGHT_REACH);
-		Piece piece = new Piece(middle, turn, seed, palms, bones, shrine, box);
+		Piece piece = new Piece(middle, turn, seed, living, palms, bones, shrine, box);
 		return Optional.of(new GenerationStub(middle, builder -> builder.addPiece(piece)));
 	}
 
+	/** One region's Palm, if it has one: its chunk, its draw ({@link #hash}), and where the rim of its hole stands. */
+	record Candidate(ChunkPos chunk, long hash, int rim) {
+	}
+
 	/**
-	 * Whether this candidate chunk is its region's Palm: of the region's {@link #REGION}² spread cells, those whose start chunk
-	 * lies in a desert are in the draw, and the one with the lowest hash of the seed and its cell wins. Every candidate of a
-	 * region works out the same answer, whichever is asked first, without making any chunk (a biome read per cell).
+	 * Where the Palms are, worked out from the seed and the ground's own generator without making any chunk: the same
+	 * answers whether a chunk is being made ({@link #of(GenerationContext)}) or the running game asks
+	 * ({@link #of(ServerLevel)}, the Overworld's band in a stacked world). Answers are kept per seed and generator.
+	 * <ul>
+	 * <li>A region ({@link #REGION} by {@link #REGION} spread cells, about 3000 blocks) draws among its cells whose start
+	 * chunk lies in a desert and whose ground takes a hole there ({@link #rim}); the lowest {@link #hash} wins
+	 * ({@link #candidate}).</li>
+	 * <li>A region's Palm stands unless a neighbouring region's lies nearer than {@link #APART} blocks and drew lower
+	 * ({@link #standing}): at least 3000 blocks between any two (Andy's pick r5).</li>
+	 * <li>The first Palm is the standing one nearest the world's middle, where spawn is ({@link #first}): only it has the
+	 * living pool and the pupfish; the others are dry holes (Andy's pick r1).</li>
+	 * </ul>
 	 */
-	static boolean chosen(GenerationContext context) {
-		Optional<Holder.Reference<StructureSet>> set = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(SET);
-		if (set.isEmpty() || !(set.get().value().placement() instanceof RandomSpreadStructurePlacement spread)) {
-			return true;
+	static final class Layout {
+		private static final Map<Key, Layout> KEPT = new ConcurrentHashMap<>();
+
+		private record Key(long seed, ChunkGenerator generator) {
 		}
-		int spacing = spread.spacing();
-		ChunkPos here = context.chunkPos();
-		int cellX = Math.floorDiv(here.x(), spacing), cellZ = Math.floorDiv(here.z(), spacing);
-		int fromX = Math.floorDiv(cellX, REGION) * REGION, fromZ = Math.floorDiv(cellZ, REGION) * REGION;
-		int sampleY = QuartPos.fromBlock(context.chunkGenerator().getSeaLevel() + 8);
-		net.minecraft.world.level.biome.BiomeResolver biomes = context.biomeSource().createResolver(context.climateSampler());
-		long best = Long.MAX_VALUE;
-		ChunkPos winner = null;
-		for (int i = 0; i < REGION; i++) {
-			for (int j = 0; j < REGION; j++) {
-				int x = fromX + i, z = fromZ + j;
-				ChunkPos candidate = spread.getPotentialStructureChunk(context.seed(), x * spacing, z * spacing);
-				Holder<Biome> biome = biomes.getNoiseBiome(QuartPos.fromBlock(candidate.getMiddleBlockX()), sampleY,
-					QuartPos.fromBlock(candidate.getMiddleBlockZ()));
-				if (!context.validBiome().test(biome)) {
-					continue;
-				}
-				long h = hash(context.seed(), x, z);
-				if (h < best) {
-					best = h;
-					winner = candidate;
+
+		final long seed;
+		final RandomSpreadStructurePlacement spread;
+		final net.minecraft.world.level.biome.BiomeResolver biomes;
+		final ChunkGenerator generator;
+		final net.minecraft.world.level.levelgen.RandomState randomState;
+		final net.minecraft.world.level.LevelHeightAccessor heights;
+		private final Map<Long, Optional<Candidate>> candidates = new ConcurrentHashMap<>();
+		private final Map<Long, Boolean> standing = new ConcurrentHashMap<>();
+		private volatile @Nullable Optional<ChunkPos> first;
+
+		private Layout(long seed, RandomSpreadStructurePlacement spread, net.minecraft.world.level.biome.BiomeResolver biomes, ChunkGenerator generator,
+				net.minecraft.world.level.levelgen.RandomState randomState, net.minecraft.world.level.LevelHeightAccessor heights) {
+			this.seed = seed;
+			this.spread = spread;
+			this.biomes = biomes;
+			this.generator = generator;
+			this.randomState = randomState;
+			this.heights = heights;
+		}
+
+		static @Nullable Layout of(GenerationContext context) {
+			return of(context.registryAccess(), context.seed(), context.chunkGenerator(), context.randomState(), context.heightAccessor());
+		}
+
+		/** The layout of the Palms in this level's Overworld ground (its band, in a stacked world). */
+		static @Nullable Layout of(ServerLevel level) {
+			com.jaymoskingdoms.Stacked.Ground ground = com.jaymoskingdoms.Stacked.overworldGround(level);
+			return of(level.registryAccess(), ground.structures().getLevelSeed(), ground.generator(), ground.randomState(), ground.heights());
+		}
+
+		private static @Nullable Layout of(net.minecraft.core.RegistryAccess registries, long seed, ChunkGenerator generator,
+				net.minecraft.world.level.levelgen.RandomState randomState, net.minecraft.world.level.LevelHeightAccessor heights) {
+			Optional<Holder.Reference<StructureSet>> set = registries.lookupOrThrow(Registries.STRUCTURE_SET).get(SET);
+			if (set.isEmpty() || !(set.get().value().placement() instanceof RandomSpreadStructurePlacement spread)) {
+				return null;
+			}
+			return KEPT.computeIfAbsent(new Key(seed, generator),
+				k -> new Layout(seed, spread, generator.getBiomeSource().createResolver(randomState.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED)), generator, randomState, heights));
+		}
+
+		int sea() {
+			return this.generator.getSeaLevel();
+		}
+
+		int ground(int x, int z) {
+			return this.generator.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, this.heights, this.randomState);
+		}
+
+		/** A region's key, from one of its chunks. */
+		long regionOf(ChunkPos chunk) {
+			int spacing = this.spread.spacing();
+			return ChunkPos.pack(Math.floorDiv(Math.floorDiv(chunk.x(), spacing), REGION), Math.floorDiv(Math.floorDiv(chunk.z(), spacing), REGION));
+		}
+
+		/**
+		 * Where a hole fits at this chunk: the rim stands at the lowest ground round it (so the funnel never opens in the air
+		 * on a dune's side), at least {@link #RIM_OVER_SEA} over the sea and with room under it; else none
+		 * ({@link Integer#MIN_VALUE}).
+		 */
+		int rim(ChunkPos chunk) {
+			int cx = chunk.getMiddleBlockX(), cz = chunk.getMiddleBlockZ();
+			int rim = this.ground(cx, cz);
+			for (int i = 0; i < 8; i++) {
+				double a = i * Math.PI / 4.0;
+				rim = Math.min(rim, this.ground(cx + (int) Math.round(Math.cos(a) * (HOLE_RADIUS + WALL)), cz + (int) Math.round(Math.sin(a) * (HOLE_RADIUS + WALL))));
+			}
+			if (rim < this.sea() + RIM_OVER_SEA || rim - WATER_DOWN - DEPTH - 2 < this.heights.getMinY() + 4) {
+				return Integer.MIN_VALUE;
+			}
+			return rim;
+		}
+
+		/** This region's Palm before spacing: the lowest draw among its desert cells that take a hole. */
+		@Nullable Candidate candidate(long region) {
+			return this.candidates.computeIfAbsent(region, r -> Optional.ofNullable(this.draw(ChunkPos.getX(r), ChunkPos.getZ(r)))).orElse(null);
+		}
+
+		private @Nullable Candidate draw(int rx, int rz) {
+			int spacing = this.spread.spacing();
+			int sampleY = QuartPos.fromBlock(this.sea() + 8);
+			List<Candidate> deserts = new ArrayList<>();
+			for (int i = 0; i < REGION; i++) {
+				for (int j = 0; j < REGION; j++) {
+					int x = rx * REGION + i, z = rz * REGION + j;
+					ChunkPos chunk = this.spread.getPotentialStructureChunk(this.seed, x * spacing, z * spacing);
+					Holder<Biome> biome = this.biomes.getNoiseBiome(QuartPos.fromBlock(chunk.getMiddleBlockX()), sampleY, QuartPos.fromBlock(chunk.getMiddleBlockZ()));
+					if (biome.is(DESERTS)) {
+						deserts.add(new Candidate(chunk, hash(this.seed, x, z), 0));
+					}
 				}
 			}
+			deserts.sort(java.util.Comparator.comparingLong(Candidate::hash));
+			for (Candidate c : deserts) {
+				int rim = this.rim(c.chunk());
+				// (the game checks the biome where the hole's middle stands, at the rim: it must be desert there too)
+				if (rim != Integer.MIN_VALUE && this.biomes.getNoiseBiome(QuartPos.fromBlock(c.chunk().getMiddleBlockX()), QuartPos.fromBlock(rim),
+					QuartPos.fromBlock(c.chunk().getMiddleBlockZ())).is(DESERTS)) {
+					return new Candidate(c.chunk(), c.hash(), rim);
+				}
+			}
+			return null;
 		}
-		return here.equals(winner);
+
+		/** Whether this region's Palm stands: none in a neighbouring region within {@link #APART} blocks drew lower. */
+		boolean standing(long region) {
+			return this.standing.computeIfAbsent(region, r -> {
+				Candidate c = this.candidate(r);
+				if (c == null) {
+					return false;
+				}
+				int rx = ChunkPos.getX(r), rz = ChunkPos.getZ(r);
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						if (dx == 0 && dz == 0) {
+							continue;
+						}
+						Candidate other = this.candidate(ChunkPos.pack(rx + dx, rz + dz));
+						if (other != null && other.hash() < c.hash() && apart(c.chunk(), other.chunk()) < (long) APART * APART) {
+							return false;
+						}
+					}
+				}
+				return true;
+			});
+		}
+
+		/**
+		 * The first Palm: the standing one nearest the world's middle, looked for ring by ring of regions out to
+		 * {@link #FIRST_RINGS}; none if no desert is that near. Worked out once and kept.
+		 */
+		@Nullable ChunkPos first() {
+			Optional<ChunkPos> known = this.first;
+			if (known == null) {
+				synchronized (this) {
+					known = this.first;
+					if (known == null) {
+						known = Optional.ofNullable(this.findFirst());
+						this.first = known;
+					}
+				}
+			}
+			return known.orElse(null);
+		}
+
+		private @Nullable ChunkPos findFirst() {
+			long regionBlocks = (long) REGION * this.spread.spacing() * 16L;
+			ChunkPos best = null;
+			long bestDistance = Long.MAX_VALUE;
+			for (int ring = 0; ring <= FIRST_RINGS; ring++) {
+				for (int rx = -ring; rx <= ring; rx++) {
+					for (int rz = -ring; rz <= ring; rz++) {
+						if (Math.max(Math.abs(rx), Math.abs(rz)) != ring) {
+							continue;
+						}
+						long region = ChunkPos.pack(rx, rz);
+						Candidate c = this.candidate(region);
+						if (c == null || !this.standing(region)) {
+							continue;
+						}
+						long d = apart(c.chunk(), new ChunkPos(0, 0));
+						if (d < bestDistance) {
+							bestDistance = d;
+							best = c.chunk();
+						}
+					}
+				}
+				// every region of the next ring lies at least this ring's width away from the middle
+				if (best != null && Math.sqrt(bestDistance) <= ring * regionBlocks) {
+					break;
+				}
+			}
+			return best;
+		}
+
+		private static long apart(ChunkPos a, ChunkPos b) {
+			long dx = a.getMiddleBlockX() - b.getMiddleBlockX(), dz = a.getMiddleBlockZ() - b.getMiddleBlockZ();
+			return dx * dx + dz * dz;
+		}
 	}
 
 	private static long hash(long seed, int x, int z) {
@@ -276,8 +453,60 @@ public final class DevilsPalm extends Structure {
 		return h & Long.MAX_VALUE;
 	}
 
-	private static int ground(GenerationContext context, int x, int z) {
-		return context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+	// ---- the living pool, in the running game ----
+
+	/** The living pool's place in the level: the hole's middle at the rim, and its water's top block. */
+	public record Pool(BlockPos middle, int waterTop) {
+		/** Whether {@code pos} is in the pool's water (or just over it), by place only. */
+		public boolean holds(BlockPos pos) {
+			long dx = pos.getX() - this.middle.getX(), dz = pos.getZ() - this.middle.getZ();
+			return dx * dx + dz * dz <= (long) Math.ceil((HOLE_RADIUS + 1.0F) * (HOLE_RADIUS + 1.0F)) && pos.getY() <= this.waterTop + 1
+				&& pos.getY() >= this.waterTop - DEPTH;
+		}
+
+		/** Whether {@code pos} is in or by the hole: its throat, walls and rim. */
+		public boolean around(BlockPos pos) {
+			long dx = pos.getX() - this.middle.getX(), dz = pos.getZ() - this.middle.getZ();
+			float r = HOLE_RADIUS + WALL + 1.5F;
+			return dx * dx + dz * dz <= (long) Math.ceil(r * r) && pos.getY() <= this.middle.getY() + 2 && pos.getY() >= this.waterTop - DEPTH - 1;
+		}
+	}
+
+	/** Each Overworld's living pool, worked out off the main thread (empty: there is none; absent: not known yet). */
+	private static final Map<ServerLevel, java.util.concurrent.CompletableFuture<Optional<Pool>>> POOLS =
+		java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+	/**
+	 * The living pool of this Overworld (the first Palm's), or null: not known yet (it's being worked out, which can take a
+	 * few seconds the first time), or there is no desert near enough for one. {@link #poolKnown} tells the two apart.
+	 */
+	public static @Nullable Pool pool(ServerLevel level) {
+		var future = POOLS.computeIfAbsent(level, l -> java.util.concurrent.CompletableFuture.supplyAsync(() -> findPool(l), net.minecraft.util.Util.backgroundExecutor()));
+		return future.isDone() && !future.isCompletedExceptionally() ? future.join().orElse(null) : null;
+	}
+
+	/** Whether {@link #pool} has its answer (a pool, or none). */
+	public static boolean poolKnown(ServerLevel level) {
+		var future = POOLS.get(level);
+		return future != null && future.isDone();
+	}
+
+	private static Optional<Pool> findPool(ServerLevel level) {
+		try {
+			Layout layout = Layout.of(level);
+			ChunkPos first = layout == null ? null : layout.first();
+			if (first == null) {
+				JaymosKingdoms.LOGGER.info("No Devil's Palm within {} regions of the world's middle: no living pool", FIRST_RINGS);
+				return Optional.empty();
+			}
+			int rim = layout.candidate(layout.regionOf(first)).rim() + com.jaymoskingdoms.Stacked.overworldGround(level).shift();
+			BlockPos middle = new BlockPos(first.getMiddleBlockX(), rim, first.getMiddleBlockZ());
+			JaymosKingdoms.LOGGER.info("The Devil's Hole (the living pool) is at {}", middle);
+			return Optional.of(new Pool(middle, rim - WATER_DOWN));
+		} catch (RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't work out where the Devil's Hole is", e);
+			return Optional.empty();
+		}
 	}
 
 	// ---- the night ----
@@ -377,14 +606,17 @@ public final class DevilsPalm extends Structure {
 		BlockPos middle;
 		final int turn;
 		final long seed;
+		/** The first Palm's hole holds the living warm pool; every other is dry, with bones in it. */
+		final boolean living;
 		List<BlockPos> palms, bones;
 		BlockPos shrine;
 
-		Piece(BlockPos middle, int turn, long seed, List<BlockPos> palms, List<BlockPos> bones, BlockPos shrine, BoundingBox box) {
+		Piece(BlockPos middle, int turn, long seed, boolean living, List<BlockPos> palms, List<BlockPos> bones, BlockPos shrine, BoundingBox box) {
 			super(PIECE, 0, box);
 			this.middle = middle;
 			this.turn = turn;
 			this.seed = seed;
+			this.living = living;
 			this.palms = palms;
 			this.bones = bones;
 			this.shrine = shrine;
@@ -395,6 +627,7 @@ public final class DevilsPalm extends Structure {
 			this.middle = BlockPos.of(tag.getLongOr("middle", 0L));
 			this.turn = tag.getIntOr("turn", 0);
 			this.seed = tag.getLongOr("seed", 0L);
+			this.living = tag.getBooleanOr("living", false);
 			this.palms = positions(tag, "palms");
 			this.bones = positions(tag, "bones");
 			this.shrine = BlockPos.of(tag.getLongOr("shrine", 0L));
@@ -415,6 +648,7 @@ public final class DevilsPalm extends Structure {
 			tag.putLong("middle", this.middle.asLong());
 			tag.putInt("turn", this.turn);
 			tag.putLong("seed", this.seed);
+			tag.putBoolean("living", this.living);
 			tag.putLongArray("palms", this.palms.stream().mapToLong(BlockPos::asLong).toArray());
 			tag.putLongArray("bones", this.bones.stream().mapToLong(BlockPos::asLong).toArray());
 			tag.putLong("shrine", this.shrine.asLong());
@@ -502,6 +736,8 @@ public final class DevilsPalm extends Structure {
 		void hole() {
 			int mx = this.piece.middle.getX(), mz = this.piece.middle.getZ(), rim = this.piece.middle.getY();
 			int water = this.piece.waterTop(), floor = water - DEPTH;
+			// (a dry hole's floor: a few blocks under where the water stood)
+			int dryFloor = water - DRY_DOWN;
 			int reach = (int) Math.ceil(HOLE_RADIUS) + WALL + 1;
 			// the shelf lies on one side, along the turn
 			Direction side = Direction.from2DDataValue(this.piece.turn);
@@ -519,8 +755,17 @@ public final class DevilsPalm extends Structure {
 						}
 						if (y == floor - 1 || (y == floor && d <= r)) {
 							this.set(x, y, z, this.stone(x, y, z, rim));
+						} else if (d <= r && !this.piece.living && y <= dryFloor) {
+							// a dry hole: the spring is gone; sand and bones lie where the water stood, rock under them
+							if (y == dryFloor) {
+								float n = noise(this.seed, x, y, z, 5);
+								this.set(x, y, z, n < 0.22F ? Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, n < 0.11F ? Direction.Axis.X : Direction.Axis.Z)
+									: n < 0.4F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.SAND.defaultBlockState());
+							} else {
+								this.set(x, y, z, this.stone(x, y, z, rim));
+							}
 						} else if (d <= r) {
-							if (y > water) {
+							if (y > water || !this.piece.living) {
 								this.set(x, y, z, Blocks.AIR.defaultBlockState());
 							} else if (y == water - 1 && toward >= r - 1.6 && Math.abs(dx * side.getStepZ() - dz * side.getStepX()) <= 1.5) {
 								// the shelf: a ledge of rock a block under the water, where the light reaches
