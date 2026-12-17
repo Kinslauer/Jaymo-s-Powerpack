@@ -1,0 +1,5 @@
+# Fix the crash on the first swing of a sword, saber, longsword, claymore or claw
+- **Crash**: the first left click with an iron sword (or any weapon whose Better Combat type is one of our sword, saber, longsword, claymore or claw combos) crashed the game in Better Combat's `ConditionalTrailAppearance.merge`. The steel smear these combos got on 2026-12-17 was written with only `default_appearance`. Better Combat reads the file with Gson, which leaves the missing `conditional` map null, and its client merges that map on every swing. Andy hit it with a click to skip a camp's film with his iron sword out.
+- The five combo files now carry an empty `"conditional": {}`, so the smear looks the same. `BetterCombatClash.trail` no longer walks a missing map either.
+- `tools/weapon_animation_types.py --check` (a PR check) now fails any weapon_attributes file whose `trail_appearance` has no `conditional` object.
+- Built; not played. The Deck server needs the new jar too, because it sends weapon data to clients.

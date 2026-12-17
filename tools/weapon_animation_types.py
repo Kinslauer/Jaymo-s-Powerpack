@@ -18,6 +18,10 @@ plain items carried as props (the Arcana staves, the hidden blade on the wrist) 
 
 --check also reads every item in the pack's melee tags (minecraft:swords, axes, enchantable/melee_weapon and
 sharp_weapon), so a weapon added later without a type fails it.
+
+It also fails any weapon_attributes file whose trail_appearance has no "conditional" object: Better Combat reads the
+file with Gson, which leaves a missing map null, and its client merges that map on every swing, so a sword with such a
+parent crashes the game on its first swing (Andy, 2026-12-17, a click to skip a camp's film with an iron sword out).
 """
 import glob
 import json
@@ -115,6 +119,19 @@ def registered(item):
     return os.path.exists(os.path.join(MODS[ns], "assets", ns, "items", path + ".json"))
 
 
+def bad_trails():
+    """weapon_attributes files whose trail_appearance lacks the "conditional" object Better Combat needs (see above)."""
+    bad = []
+    for res in MODS.values():
+        for path in sorted(glob.glob(os.path.join(res, "data", "*", "weapon_attributes", "**", "*.json"), recursive=True)):
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            trail = (data.get("attributes") or {}).get("trail_appearance")
+            if trail is not None and not isinstance(trail.get("conditional"), dict):
+                bad.append(os.path.relpath(path, ROOT))
+    return bad
+
+
 def tagged_melee():
     found = set()
     for res in MODS.values():
@@ -149,6 +166,8 @@ def main():
     for item in sorted(tagged_melee() - OWN_SWINGS):
         if not has_type(item) and item not in TYPES:
             problems.append(f"{item}: a melee weapon (tagged) with no Better Combat type; add it to TYPES")
+    for path in bad_trails():
+        problems.append(f'{path}: trail_appearance needs a "conditional" object (even empty: {{}}) or swings crash')
     for p in problems:
         print(p)
     if not check:

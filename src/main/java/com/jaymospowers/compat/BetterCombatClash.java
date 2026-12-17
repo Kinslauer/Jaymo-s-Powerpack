@@ -641,8 +641,10 @@ public final class BetterCombatClash {
 			}
 			for (net.bettercombat.api.WeaponAttributes.Attack attack : attributes.attacks()) {
 				if (animation.equals(attack.animation()) && attack.trailParticles() != null && !attack.trailParticles().isEmpty()) {
-					net.bettercombat.api.fx.TrailAppearance look = attributes.trailAppearance() == null ? net.bettercombat.api.fx.TrailAppearance.DEFAULT
-						: attributes.trailAppearance().resolve(held);
+					// (a trail_appearance written without "conditional" leaves that map null, and resolve() walks it)
+					net.bettercombat.api.fx.ConditionalTrailAppearance trail = attributes.trailAppearance();
+					net.bettercombat.api.fx.TrailAppearance look = trail == null ? net.bettercombat.api.fx.TrailAppearance.DEFAULT
+						: trail.conditional() == null ? trail.default_appearance() : trail.resolve(held);
 					return new net.bettercombat.network.Packets.SwingParticles(attack.trailParticles(),
 						look == null ? net.bettercombat.api.fx.TrailAppearance.DEFAULT : look);
 				}
