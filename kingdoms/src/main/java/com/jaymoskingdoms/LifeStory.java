@@ -2602,7 +2602,7 @@ public final class LifeStory {
 				if (named != null) {
 					atMost(player, named, SENTENCED_REPUTATION);
 					// (0.7.417) with a mate, in the same cell, a step from where they stand
-					StoryHard.imprison(player, named, StoryHard.SENTENCE_DAYS * StoryHard.DAY_TICKS, mate != null);
+					StoryHard.imprison(player, named, StoryHard.SENTENCE_DAYS * StoryHard.DAY_TICKS, mate != null ? mate.pos : null);
 					// (they respawn by the seat, where they are let out, not down in the pit)
 					home(player, level, BlockPos.containing(Speakeasy.release(level, named)));
 					landSafely(player);

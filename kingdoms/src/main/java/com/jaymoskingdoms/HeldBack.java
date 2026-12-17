@@ -294,12 +294,7 @@ final class HeldBack {
 	 * so, the door shuts, and they're told. Returns the cell; the caller puts them in it.
 	 */
 	private static BlockPos lockUp(ServerLevel level, ServerPlayer player, Faction f, Mob guard) {
-		Underworld.Den d = Underworld.den(level.getServer(), f.id());
-		BlockPos cell = Speakeasy.cell(level, f, d == null ? null : d.cell().orElse(null));
-		if (d != null) {
-			Underworld.putCell(level.getServer(), d, cell);
-		}
-		Speakeasy.cellDoor(level, cell);
+		BlockPos cell = Gaols.lockUp(level, f, player, null);
 		long now = level.getGameTime();
 		player.setAttached(Busts.JAILED, new Busts.Jail(f.id(), cell, now + JAIL_TICKS));
 		Speech.say(level, guard, Component.translatable("held_back.jaymoskingdoms.cells." + level.getRandom().nextInt(LINES)), Speech.RED, SPEECH);

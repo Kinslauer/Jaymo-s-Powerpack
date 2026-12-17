@@ -46,7 +46,7 @@ import com.jaymoskingdoms.money.Money;
  * {@link Barbarians#prey} lets them be). A lockpick used in hand runs the Pin game on the shackle
  * ({@link Lockpicking#pickVirtual}); or, at night, sneaking perfectly still for {@link #SLIP_TICKS} slips it. Free, the camp
  * hunts them for a day, as an escaped captive's does ({@link LifeStory#startHunt}).</li>
- * <li><b>Sentenced</b>: woken in a realm's cells ({@link Busts#JAILED}, {@link Speakeasy#cell}) with
+ * <li><b>Sentenced</b>: woken in a realm's cells ({@link Busts#JAILED}, {@link Gaols}) with
  * {@link #SENTENCE_DAYS} days to serve. The cell has an iron door in its east wall: the sentence runs out and it opens
  * ({@link Busts} lets them out); a pick used on it breaks out (the realm then hunts them as an escaped prisoner); or
  * coins (or a purse) in hand pay the jailer's fine, {@link #FINE_PER_DAY} for every day left, and they walk out clean.</li>
@@ -197,9 +197,10 @@ public final class StoryHard {
 			if (jail == null) {
 				return InteractionResult.PASS;
 			}
-			BlockPos door = Speakeasy.doorAt(jail.cell());
-			// only a cell with the story's iron door: the plain Busts cells (no door) have no fine or pick
-			if (!hit.getBlockPos().equals(door) && !hit.getBlockPos().equals(door.above()) || !level.getBlockState(door).is(Blocks.IRON_DOOR)) {
+			BlockPos door = Gaols.door(sp.level(), jail.cell());
+			// only a cell's iron door; a key to the cells in hand just turns in the lock ({@link Gaols#useKey})
+			if (!hit.getBlockPos().equals(door) && !hit.getBlockPos().equals(door.above()) || !level.getBlockState(door).is(Blocks.IRON_DOOR)
+				|| Gaols.holdsKeyTo(sp, hit.getBlockPos())) {
 				return InteractionResult.PASS;
 			}
 			cellDoor(sp, jail);
@@ -538,25 +539,20 @@ public final class StoryHard {
 	 * same sentence {@link Busts} serves out and lets them out of at the end. Returns where they were put.
 	 */
 	static Vec3 imprison(ServerPlayer player, Faction f, long ticks) {
-		return imprison(player, f, ticks, false);
+		return imprison(player, f, ticks, null);
 	}
 
 	/**
-	 * (0.7.417, Start Together) The same; {@code beside}: another prisoner already stands in the cell, so this one is put a step
-	 * from the middle of its floor (the cell's room is the 3x3 about its middle; the hay is at one corner, so not there).
+	 * (Start Together) The same; {@code with}: where another prisoner already stands, whose cell this one shares (in a realm's
+	 * cell block, the cell's second spot; in a village's pit, a step from the middle of its floor, not the hay's corner).
 	 */
-	static Vec3 imprison(ServerPlayer player, Faction f, long ticks, boolean beside) {
+	static Vec3 imprison(ServerPlayer player, Faction f, long ticks, @Nullable BlockPos with) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = Factions.level(server);
-		Underworld.Den d = Underworld.den(server, f.id());
-		BlockPos cell = Speakeasy.cell(level, f, d == null ? null : d.cell().orElse(null));
-		if (d != null) {
-			Underworld.putCell(server, d, cell);
-		}
-		Speakeasy.cellDoor(level, cell);
+		BlockPos cell = Gaols.lockUp(level, f, player, with);
 		player.setAttached(Busts.JAILED, new Busts.Jail(f.id(), cell, level.getGameTime() + ticks));
 		Vec3 at = Vec3.atBottomCenterOf(cell);
-		if (beside) {
+		if (with != null && Gaols.cellAt(level, cell) == null) {
 			int[][] steps = {{1, 0}, {0, 1}, {1, 1}, {-1, 1}, {1, -1}};
 			int[] step = steps[player.getRandom().nextInt(steps.length)];
 			at = at.add(step[0], 0.0, step[1]);
@@ -598,7 +594,7 @@ public final class StoryHard {
 				return;
 			}
 			UUID id = player.getUUID();
-			Lockpicking.startGame(player, Speakeasy.doorAt(jail.cell()), Lockpicking.Kind.PIN, CELL_LEVEL, jail.cell().asLong() ^ 0x2545F491L, () -> {
+			Lockpicking.startGame(player, Gaols.door(level, jail.cell()), Lockpicking.Kind.PIN, CELL_LEVEL, jail.cell().asLong() ^ 0x2545F491L, () -> {
 				ServerPlayer again = level.getServer().getPlayerList().getPlayer(id);
 				if (again != null && again.hasAttached(Busts.JAILED)) {
 					breakOut(again, f, jail.until());
@@ -636,9 +632,7 @@ public final class StoryHard {
 	 * they used to be set down by the seat, in front of the guards.
 	 */
 	private static void let(ServerLevel level, ServerPlayer player, Busts.Jail jail) {
-		Speakeasy.openDoor(level, jail.cell());
-		BlockPos door = Speakeasy.doorAt(jail.cell());
-		level.playSound(null, door, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+		Gaols.open(level, jail.cell());
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.cell.open").withStyle(ChatFormatting.GRAY));
 	}
 
