@@ -2,6 +2,7 @@
  "message.jaymospowers.grip.two": "Two-handed grip: slower, harder blows",
  "message.jaymospowers.grip.one": "One-handed grip: quicker, lighter blows",
  "message.jaymospowers.grip.own": "Back to the weapon's own grip",
+ "message.jaymospowers.grip.chosen": "Other grip: two hands on a one-hander, one hand on a great weapon at %s Might",
  "message.jaymospowers.grip.none": "Nothing in hand to change your grip on",
  "message.jaymospowers.grip.light": "Too light for both hands, and no other one-handed weapon to take in your off hand",
  "message.jaymospowers.grip.offhand": "Empty your off hand to take it in both hands",

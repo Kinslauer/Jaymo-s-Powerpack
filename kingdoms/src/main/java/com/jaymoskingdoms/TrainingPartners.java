@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Just block</b> ({@link Hails.Act#TRAIN_BLOCK}): they stand with their guard up and throw nothing; your blows land
  * soft on their guard, for practising strings.</li>
  * </ul>
- * "That's enough" ({@link Hails.Act#TRAIN_STOP}) ends it. Nobody is hurt past {@link #FLOOR} of their health: a blow that
+ * "That's enough" ({@link Hails.Act#TRAIN_STOP}) ends it, and so does kneeling (crouched and still a second, {@code forms.KneelCall}). Nobody is hurt past {@link #FLOOR} of their health: a blow that
  * would take you there ends the session ("you're spent"), one that would take them there ends it too ("you've the better
  * of me"). Blows between you are no crime ({@link GuardDrills#sparring}), and keep them busy ({@link GuardDrills#busy}).
  * With Jaymo's Powers, every blow they throw is told back to you as you met it (Powers' {@code StopTiming}), and the Within's
@@ -480,6 +480,11 @@ public final class TrainingPartners {
 			}
 			if (s.yielded) {
 				end(level, player, s, "yield");
+				continue;
+			}
+			if (com.jaymoskingdoms.forms.KneelCall.held(player)) {
+				// (Andy, 2026-12-17: "call off spars ... by crouching and kneeling") as "That's enough" does
+				end(level, player, s, "stop");
 				continue;
 			}
 			step(level, player, s);

@@ -46,7 +46,7 @@
   "skill.jaymoskingdoms.perk.last_stand": "Last Stand",
   "skill.jaymoskingdoms.perk.last_stand.desc": "Once a day, a blow that would kill you leaves you on half a heart instead.",
   "skill.jaymoskingdoms.perk.meditation": "Meditation",
-  "skill.jaymoskingdoms.perk.meditation.desc": "Stand still, sneak and look down for a few seconds to sit, and with this perk the sitting is meditation: it earns mastery toward your power's next move. Each rank after the first makes it quicker. Z Fighters and Gravity users also shadowbox with the Shadowbox key (I), and that's how they train in a Gravity user's Immense Field.",
+  "skill.jaymoskingdoms.perk.meditation.desc": "Opens Meditate: press the Meditate key (I), or pick Meditate in the ] wheel's Utility slice, and you sit down on the ground to meditate until you press it again, Sneak, move or get hurt. Meditating earns mastery toward your power's next move, brings mana back faster, eases mana and spirit sickness and deepens your spirit's bond. Each rank after the first makes it quicker. Sitting down to rest is not meditating. Z Fighters, Gravity users and anyone in training weights shadowbox in its place, and that's how they train in a Gravity user's Immense Field.",
   "skill.jaymoskingdoms.perk.weapon_forms": "Weapon Forms",
   "skill.jaymoskingdoms.perk.weapon_forms.desc": "Learn every weapon's full combo: twirls, spins, flips and every attack of its string. Until then each weapon has only one or two plain swings. Opens the Combat Arts.",
   "skill.jaymoskingdoms.perk.make_do": "Make Do",

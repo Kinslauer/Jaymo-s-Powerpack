@@ -72,6 +72,27 @@ final class PalAccess {
 		return null;
 	}
 
+	/**
+	 * Whether the attack playing turns the held item itself (its {@code right_item}, or {@code left_item} for
+	 * {@code left}, has a turn right now: a twirl, a flip, a reversed grip), so nothing else should.
+	 */
+	static boolean itemTurned(Entity entity, boolean left) {
+		if (!(entity instanceof Avatar avatar)) {
+			return false;
+		}
+		try {
+			IAnimation layer = PlayerAnimationAccess.getPlayerAnimationLayer(avatar, ATTACK);
+			if (!(layer instanceof AnimationController controller) || !controller.isActive()) {
+				return false;
+			}
+			PlayerAnimBone item = new PlayerAnimBone(left ? "left_item" : "right_item");
+			controller.get3DTransform(item);
+			return Math.abs(item.rotation.x) + Math.abs(item.rotation.y) + Math.abs(item.rotation.z) > 0.02F;
+		} catch (RuntimeException e) {
+			return false;
+		}
+	}
+
 	static boolean firstPersonPass(Object state) {
 		return state instanceof IAvatarAnimationState animated && animated.playerAnimLib$isFirstPersonPass();
 	}

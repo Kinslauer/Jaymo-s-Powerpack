@@ -560,6 +560,11 @@ public final class GuardDrills {
 				abandon(level, player, run, level.getEntity(run.guard) instanceof PathfinderMob g ? g : null, "drill.jaymoskingdoms.called_off");
 				continue;
 			}
+			if (run.kind == Kind.SPAR && KneelCall.held(player)) {
+				// (Andy, 2026-12-17: "call off spars ... by crouching and kneeling") a knee yields the spar: no day spent
+				abandon(level, player, run, guard, "drill.jaymoskingdoms.spar.knelt");
+				continue;
+			}
 			long now = level.getGameTime();
 			if (now >= run.until) {
 				abandon(level, player, run, guard, run.kind == Kind.SPAR ? "drill.jaymoskingdoms.spar.draw" : "drill.jaymoskingdoms." + run.kind.key() + ".lost");

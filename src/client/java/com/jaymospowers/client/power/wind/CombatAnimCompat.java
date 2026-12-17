@@ -34,6 +34,11 @@ public final class CombatAnimCompat {
 		return LOADED ? PalAccess.elbows(entity) : null;
 	}
 
+	/** Whether the attack this player is swinging turns the item in its {@code left} (else right) hand itself. */
+	public static boolean itemTurned(Entity entity, boolean left) {
+		return LOADED && PalAccess.itemTurned(entity, left);
+	}
+
 	/**
 	 * This render state is Player Animation Library's first-person pass: your own body drawn round the camera so the
 	 * swing shows in first person. The flight's body poses stay out of it (they'd tip the arms out of view).

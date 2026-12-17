@@ -70,7 +70,10 @@ public final class PlayerFaces {
 		int id = player.getId();
 		int period = BLINK_EVERY + Math.floorMod(id * 7919, BLINK_SPREAD);
 		// (and the eyes shut for a moment at a hit: the wince, see BodyFaces)
-		if ((Math.floorMod(time + id * 31L, period) < BLINK_TICKS || com.jaymospowers.client.body.BodyFaces.wincing(player)) && !player.isSleeping()) {
+		// (Andy's pick, 2026-12-17) meditating, once sat down, the eyes stay closed
+		com.jaymospowers.core.Meditate.State sat = com.jaymospowers.core.Meditate.of(player);
+		boolean meditating = sat != null && sat.kind() == com.jaymospowers.core.Meditate.MEDITATING && time - sat.since() >= 10L;
+		if ((Math.floorMod(time + id * 31L, period) < BLINK_TICKS || meditating || com.jaymospowers.client.body.BodyFaces.wincing(player)) && !player.isSleeping()) {
 			com.jaymoskitchen.client.corpse.ClosedEyes.mark(state);
 			state.setData(KEY, null);
 			return;

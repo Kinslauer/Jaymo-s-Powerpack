@@ -37,7 +37,7 @@ public final class StillBody {
 			return true;
 		}
 		Meditate.State sat = Meditate.of(player);
-		return sat != null && sat.kind() == Meditate.MEDITATING;
+		return sat != null && sat.sat();
 	}
 
 	/**

@@ -58,5 +58,8 @@
   "drill.jaymoskingdoms.spar.draw.2": "Time, %s. No one fell.",
   "drill.jaymoskingdoms.spar.undrawn.0": "No blade in your hand, %s? Then there's no spar today.",
   "drill.jaymoskingdoms.spar.undrawn.1": "I'll not strike an empty hand, %s. Come back armed.",
-  "drill.jaymoskingdoms.spar.undrawn.2": "Draw first, %s, then ask me. We're done."
+  "drill.jaymoskingdoms.spar.undrawn.2": "Draw first, %s, then ask me. We're done.",
+  "drill.jaymoskingdoms.spar.knelt.0": "A knee, %s? Then we're done. Rest.",
+  "drill.jaymoskingdoms.spar.knelt.1": "You yield, %s. Enough for today.",
+  "drill.jaymoskingdoms.spar.knelt.2": "Down on a knee, %s. The spar's over."
 }

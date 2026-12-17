@@ -63,6 +63,15 @@ import org.jspecify.annotations.Nullable;
  * {@code #jaymospowers:seats} with an empty hand, or press the Sit key, and you sit at once (on the seat you look at,
  * else on the ground). Pressing it again while sat changes how you sit ({@link #POSES} of each); pressing Sneak gets you
  * up. Sitting on a seat counts as meditating just like the ground.
+ *
+ * <p>(Andy, 2026-12-17: "separate sitting and meditate, sit can stay a gesture, but meditate should be strictly that once
+ * unlocked and in the utility tree, it changes to shadowbox for those that have it") <b>Sitting and meditating are two
+ * things now.</b> Every sit (the Sit key, a seat, the ] wheel's Sit, looking down) is only a rest ({@link #SITTING}): a
+ * Sit-key tap changes pose, Sneak gets you up, the fire still warms and heals you, and nothing else comes of it.
+ * Meditating ({@link #MEDITATING}) is its own act, from the Meditate key (I) or the ] wheel's Utility slice, only with the
+ * Meditation perk: one press sits you down in the meditation pose on the ground (or turns a ground sit into it), another
+ * press, Sneak, moving or a hit ends it. Mastery, the glyphs and all that Kingdoms gives meditating come only from it. A
+ * shadowboxer's press starts a shadowbox the same way, kept going until pressed again, Sneak, moving or a hit.
  */
 public final class Meditate {
 	/** Ticks of stillness before it starts counting (sitting down, finding the rhythm). */
@@ -80,7 +89,8 @@ public final class Meditate {
 	public static final float SIT_PITCH = 65.0F;
 	public static final int SIT_TICKS = 100;
 
-	public static final int MEDITATING = 0, SHADOWBOXING = 1, SHADOWBOXING_HEAVY = 2;
+	/** (2026-12-17) {@link #SITTING}: a plain sit, only a rest; {@link #MEDITATING} is meditation alone now. */
+	public static final int MEDITATING = 0, SHADOWBOXING = 1, SHADOWBOXING_HEAVY = 2, SITTING = 3;
 	/** (0.19.67) How many ways there are to sit, on the ground and on a seat each (the Sit key goes round them). */
 	public static final int POSES = 4;
 
@@ -103,6 +113,11 @@ public final class Meditate {
 		public boolean seated() {
 			return !Float.isNaN(seatYaw);
 		}
+
+		/** (2026-12-17) Whether this is a sit of either kind (a plain sit or meditation), not a shadowbox. */
+		public boolean sat() {
+			return kind == SITTING || kind == MEDITATING;
+		}
 	}
 
 	/** (0.19.67) A seat someone sits on: the block, and where and which way they sit. */
@@ -112,7 +127,7 @@ public final class Meditate {
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosPowers.id("meditating"),
 		builder -> builder.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** Client → server: the Meditate key went down ({@code true}) or up. */
+	/** Client → server: the Meditate key went down ({@code true}) or up (2026-12-17: a press toggles; the release does nothing). */
 	public record Key(boolean down) implements CustomPacketPayload {
 		public static final Type<Key> TYPE = new Type<>(JaymosPowers.id("meditate_key"));
 		public static final StreamCodec<ByteBuf, Key> CODEC = ByteBufCodecs.BOOL.map(Key::new, Key::down);
@@ -126,7 +141,9 @@ public final class Meditate {
 	/** Players holding the key; where each was last tick; when each may settle again after a hit (game time). */
 	private static final Set<UUID> HELD = new HashSet<>();
 	/** (Motion patch 0) Players sat down by looking down (no key held); how long each has been looking down, sneaking and still. */
-	private static final Set<UUID> SITTING = new HashSet<>();
+	private static final Set<UUID> SITTERS = new HashSet<>();
+	/** (2026-12-17) Of those sat, who meditates (from the Meditate key or the wheel, with the perk) rather than only resting. */
+	private static final Set<UUID> MED = new HashSet<>();
 	private static final Map<UUID, Integer> LOOKING_DOWN = new HashMap<>();
 	private static final Map<UUID, Vec3> LAST = new HashMap<>();
 	private static final Map<UUID, Long> BROKEN_UNTIL = new HashMap<>();
@@ -171,7 +188,8 @@ public final class Meditate {
 			HELD.clear();
 			LAST.clear();
 			BROKEN_UNTIL.clear();
-			SITTING.clear();
+			SITTERS.clear();
+			MED.clear();
 			LOOKING_DOWN.clear();
 			SEATED.clear();
 			SNEAKING.clear();
@@ -192,17 +210,18 @@ public final class Meditate {
 		}
 	}
 
-	private static void key(ServerPlayer player, boolean down) {
+	/**
+	 * The Meditate key, or the ] wheel's Meditate/Shadowbox (2026-12-17): a press starts it and the next press ends it; the
+	 * release does nothing. A shadowboxer shadowboxes; anyone else meditates, on the ground (a plain ground sit turns into
+	 * meditation; on a seat you only sit). Both need the Meditation perk.
+	 */
+	static void key(ServerPlayer player, boolean down) {
 		if (!down) {
-			// (Motion patch 0) letting go only ends a held shadowbox, never a sit
-			if (HELD.remove(player.getUUID())) {
-				stop(player);
-			}
 			return;
 		}
-		if (kind(player) == MEDITATING) {
-			// (Motion patch 0) the key is the shadowboxers'; everyone else sits by looking down
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.meditate.sit").withStyle(ChatFormatting.GRAY));
+		UUID id = player.getUUID();
+		if (HELD.contains(id) || MED.contains(id)) {
+			stop(player);
 			return;
 		}
 		if (rank(player) <= 0) {
@@ -214,15 +233,48 @@ public final class Meditate {
 			}
 			return;
 		}
-		SITTING.remove(player.getUUID());
-		HELD.add(player.getUUID());
+		if (kind(player) != MEDITATING) {
+			if (sitting(player)) {
+				stop(player);
+			}
+			if (BROKEN_UNTIL.getOrDefault(id, 0L) > player.level().getGameTime() || !canMeditate(player)) {
+				return;
+			}
+			LOOKING_DOWN.remove(id);
+			SNEAKING.put(id, player.isShiftKeyDown());
+			LAST.put(id, player.position());
+			HELD.add(id);
+			return;
+		}
+		if (SEATED.containsKey(id)) {
+			// meditation is on the ground; on a seat you only sit
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.meditate.seat").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		if (sitting(player)) {
+			if (player.getVehicle() instanceof BlockCluster) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.meditate.seat").withStyle(ChatFormatting.GRAY));
+				return;
+			}
+			// a ground sit settles into meditation, its one pose (already down: the same session, so the body doesn't stand first)
+			MED.add(id);
+			State was = player.getAttached(STATE);
+			player.setAttached(STATE, new State(was != null ? was.since() : player.level().getGameTime(), MEDITATING, 0, 0, Float.NaN));
+			return;
+		}
+		if (!canSit(player) || player.isPassenger()) {
+			return;
+		}
+		sitDown(player, null);
+		MED.add(id);
 	}
 
 	private static void forget(UUID id) {
 		HELD.remove(id);
 		LAST.remove(id);
 		BROKEN_UNTIL.remove(id);
-		SITTING.remove(id);
+		SITTERS.remove(id);
+		MED.remove(id);
 		LOOKING_DOWN.remove(id);
 		SEATED.remove(id);
 		SNEAKING.remove(id);
@@ -232,7 +284,7 @@ public final class Meditate {
 
 	/** (0.19.67) Whether this player sits (on the ground or a seat), not counting a held shadowbox. */
 	static boolean sitting(ServerPlayer player) {
-		return SITTING.contains(player.getUUID());
+		return SITTERS.contains(player.getUUID());
 	}
 
 	/** Whether {@code player} sits now (a rite that has them sit watches for them getting up). */
@@ -240,25 +292,40 @@ public final class Meditate {
 		return sitting(player);
 	}
 
-	/** Sits {@code player} down on the ground where they are, if they could sit (a rite has them sit). True if they sit now. */
+	/**
+	 * Sits {@code player} down on the ground where they are to meditate, if they could sit (a rite has them meditate; no perk
+	 * needed). True if they sit now. A plain ground sit turns into meditation; a seat stays a seat.
+	 */
 	public static boolean sitHere(ServerPlayer player) {
+		UUID id = player.getUUID();
 		if (sitting(player)) {
+			if (!MED.contains(id) && !SEATED.containsKey(id) && !player.isPassenger()) {
+				MED.add(id);
+				State was = player.getAttached(STATE);
+				player.setAttached(STATE, new State(was != null ? was.since() : player.level().getGameTime(), MEDITATING, 0, 0, Float.NaN));
+			}
 			return true;
 		}
 		if (!canSit(player)) {
 			return false;
 		}
 		sitDown(player, null);
+		MED.add(id);
 		return true;
 	}
 
+	/** (2026-12-17) Whether {@code player} meditates now (sat in meditation, not only resting). */
+	public static boolean meditating(ServerPlayer player) {
+		return MED.contains(player.getUUID());
+	}
+
 	/**
-	 * (Katana, Kinslauer's pick 2026-12-12) Whether {@code player} sits in seiza: meditating on the ground (not on a seat)
-	 * with a katana in hand ({@code KatanaForms.isKatana}); a swing from it is the front kneeling form.
+	 * (Katana, Kinslauer's pick 2026-12-12) Whether {@code player} sits in seiza: sat or meditating on the ground (not on a
+	 * seat) with a katana in hand ({@code KatanaForms.isKatana}); a swing from it is the front kneeling form.
 	 */
 	public static boolean seiza(Player player) {
 		State state = of(player);
-		return state != null && state.kind() == MEDITATING && !state.seated()
+		return state != null && state.sat() && !state.seated()
 			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem());
 	}
 
@@ -294,7 +361,7 @@ public final class Meditate {
 
 	/** (0.19.67) Whether this player could sit down right now (on the ground; a seat checks its own ground). */
 	static boolean canSit(ServerPlayer player) {
-		return !HELD.contains(player.getUUID()) && !SITTING.contains(player.getUUID()) && canMeditate(player)
+		return !HELD.contains(player.getUUID()) && !SITTERS.contains(player.getUUID()) && canMeditate(player)
 			&& BROKEN_UNTIL.getOrDefault(player.getUUID(), 0L) <= player.level().getGameTime();
 	}
 
@@ -305,7 +372,7 @@ public final class Meditate {
 	 */
 	static boolean sitOnBoard(ServerPlayer player, BlockCluster board) {
 		UUID id = player.getUUID();
-		if (HELD.contains(id) || SITTING.contains(id) || BROKEN_UNTIL.getOrDefault(id, 0L) > player.level().getGameTime() || !player.isAlive()
+		if (HELD.contains(id) || SITTERS.contains(id) || BROKEN_UNTIL.getOrDefault(id, 0L) > player.level().getGameTime() || !player.isAlive()
 			|| player.isSpectator() || player.isPassenger() || player.isInWater() || player.isSleeping() || player.getAbilities().flying
 			|| player.isFallFlying() || Crawl.crawling(player)) {
 			return false;
@@ -331,12 +398,15 @@ public final class Meditate {
 		}
 		LAST.put(id, player.position());
 		SNEAKING.put(id, player.isShiftKeyDown());
-		SITTING.add(id);
+		SITTERS.add(id);
 	}
 
-	/** (0.19.67) The Sit key while sat: the next way of sitting (kept for next time). */
+	/** (0.19.67) The Sit key while sat: the next way of sitting (kept for next time). Meditation has its one pose. */
 	static void nextPose(ServerPlayer player) {
 		UUID id = player.getUUID();
+		if (MED.contains(id)) {
+			return;
+		}
 		Map<UUID, Integer> poses = SEATED.containsKey(id) ? SEAT_POSE : GROUND_POSE;
 		poses.merge(id, 1, (a, b) -> (a + b) % POSES);
 		State state = player.getAttached(STATE);
@@ -348,7 +418,10 @@ public final class Meditate {
 	private static void stop(ServerPlayer player) {
 		// End the session before clearing its visible pose, or tick recreates it on the next pass.
 		UUID id = player.getUUID();
-		SITTING.remove(id);
+		// (2026-12-17) a shadowbox is a toggle now: whatever ends it ends it, it doesn't settle in again
+		HELD.remove(id);
+		SITTERS.remove(id);
+		MED.remove(id);
 		SEATED.remove(id);
 		SNEAKING.remove(id);
 		LOOKING_DOWN.remove(id);
@@ -380,6 +453,16 @@ public final class Meditate {
 		return MEDITATING;
 	}
 
+	/**
+	 * (2026-12-17) Whether {@code player} shadowboxes rather than meditates: a Z Fighter, a Gravity user, or anyone in Training
+	 * Weights. Either side (the ] wheel names its slot Shadowbox for them).
+	 */
+	public static boolean shadowboxer(Player player) {
+		return Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE)
+			|| Powers.has(player, com.jaymospowers.power.gravity.GravityPower.INSTANCE)
+			|| com.jaymospowers.power.zfighter.ZFighterItems.wearsWeights(player);
+	}
+
 	private static boolean canMeditate(ServerPlayer player) {
 		// (sat on an earthboard, riding it: it carries you, up off the ground too)
 		boolean board = player.getVehicle() instanceof BlockCluster;
@@ -394,7 +477,7 @@ public final class Meditate {
 	private static void watchForSitting(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (HELD.contains(id) || SITTING.contains(id)) {
+			if (HELD.contains(id) || SITTERS.contains(id)) {
 				continue;
 			}
 			Vec3 at = player.position();
@@ -413,11 +496,11 @@ public final class Meditate {
 
 	private static void tick(MinecraftServer server) {
 		watchForSitting(server);
-		if (HELD.isEmpty() && SITTING.isEmpty()) {
+		if (HELD.isEmpty() && SITTERS.isEmpty()) {
 			return;
 		}
 		Set<UUID> sessions = new HashSet<>(HELD);
-		sessions.addAll(SITTING);
+		sessions.addAll(SITTERS);
 		for (UUID id : sessions) {
 			ServerPlayer player = server.getPlayerList().getPlayer(id);
 			if (player == null) {
@@ -432,10 +515,9 @@ public final class Meditate {
 			boolean still = was != null && at.distanceToSqr(was) < STILL;
 			// (0.19.67) a sitter gets up on pressing Sneak (not by still holding the Sneak they sat down with)
 			boolean sneak = player.isShiftKeyDown();
-			boolean stoodUp = sat && sneak && !SNEAKING.getOrDefault(id, sneak);
-			if (sat) {
-				SNEAKING.put(id, sneak);
-			}
+			// (2026-12-17) a shadowbox too ends on a Sneak press now
+			boolean stoodUp = sneak && !SNEAKING.getOrDefault(id, sneak);
+			SNEAKING.put(id, sneak);
 			Seat seat = sat ? SEATED.get(id) : null;
 			// (Andy: "sitting should stop you from moving so you can ride other physics objects") the walking keys do
 			// nothing while you sit (StanceInputMixin), so being moved (carried, pushed) no longer gets you up; only a
@@ -452,15 +534,16 @@ public final class Meditate {
 			}
 			if (!still || !canMeditate(player) || BROKEN_UNTIL.getOrDefault(id, 0L) > now || stoodUp
 				|| seat != null && Sitting.seat(level, seat.pos(), player) == null) {
-				// moved, jumped, hit, stood up or the seat went: a held key settles in again once still; a sit is over until you sit again
+				// moved, jumped, hit, stood up or the seat went: over until you sit (or press the key) again
 				stop(player);
 				continue;
 			}
 			State state = player.getAttached(STATE);
-			// sat down: always the sit (any of its poses), shadowboxers too
-			int kind = sat ? MEDITATING : kind(player);
+			// sat down: a plain sit (any of its poses, shadowboxers too) or meditation (its one pose)
+			boolean med = MED.contains(id);
+			int kind = sat ? med ? MEDITATING : SITTING : kind(player);
 			int combos = Shadowbox.combos(Mastery.unlocked(player));
-			int pose = sat ? (seat != null ? SEAT_POSE : GROUND_POSE).getOrDefault(id, 0) : 0;
+			int pose = sat && !med ? (seat != null ? SEAT_POSE : GROUND_POSE).getOrDefault(id, 0) : 0;
 			float seatYaw = seat != null ? seat.yaw() : Float.NaN;
 			if (state == null) {
 				state = new State(now, kind, combos, pose, seatYaw);
@@ -484,8 +567,8 @@ public final class Meditate {
 			}
 			int rank = rank(player);
 			int perPoint = TICKS_PER_POINT[Math.min(TICKS_PER_POINT.length - 1, rank)];
-			// a Gravity user's shadowboxing only pays beside a partner (another shadowboxer); a plain sit only with the perk
-			boolean pays = sat ? rank > 0 : !Powers.has(player, com.jaymospowers.power.gravity.GravityPower.INSTANCE) || partnered(player);
+			// a Gravity user's shadowboxing only pays beside a partner (another shadowboxer); a plain sit never, meditation with the perk
+			boolean pays = sat ? med && rank > 0 : !Powers.has(player, com.jaymospowers.power.gravity.GravityPower.INSTANCE) || partnered(player);
 			// (0.19.29) a training spot (the cold for Wind, fire for Smoke, a Weighted Gi...) pays twice as often and lets more through
 			String spot = pays ? Training.spot(player) : null;
 			if (spot != null) {
@@ -502,8 +585,8 @@ public final class Meditate {
 					Training.trained(player, spot);
 				}
 			}
-			if (kind == MEDITATING) {
-				if (pays && time % 20 == 0) {
+			if (sat) {
+				if (kind == MEDITATING && pays && time % 20 == 0) {
 					level.sendParticles(MagicFx.GLYPH, player.getX(), player.getY() + 1.0, player.getZ(), 3, 0.4, 0.3, 0.4, 0.15);
 				}
 			} else {
@@ -528,10 +611,16 @@ public final class Meditate {
 		return player.getAttached(STATE);
 	}
 
-	/** Ticks this player has been meditating (or shadowboxing), or -1 when they aren't. */
+	/** Ticks this player has been meditating (or shadowboxing), or -1 when they aren't (2026-12-17: a plain sit is -1). */
 	public static long ticks(Player player) {
 		State state = of(player);
-		return state == null ? -1L : player.level().getGameTime() - state.since();
+		return state == null || state.kind() == SITTING ? -1L : player.level().getGameTime() - state.since();
+	}
+
+	/** (2026-12-17) Ticks this player has sat (a plain sit or meditation), or -1 when they don't (Kingdoms' catching breath by a fire). */
+	public static long sitTicks(Player player) {
+		State state = of(player);
+		return state == null || !state.sat() ? -1L : player.level().getGameTime() - state.since();
 	}
 
 	/** How near another shadowboxer must be to count as a partner (blocks). */
@@ -553,6 +642,6 @@ public final class Meditate {
 	/** Whether this player is shadowboxing (settled in): a Z Fighter, a Gravity user, or anyone in Training Weights. */
 	public static boolean shadowboxing(Player player) {
 		State state = of(player);
-		return state != null && state.kind() != MEDITATING && ticks(player) >= SETTLE;
+		return state != null && (state.kind() == SHADOWBOXING || state.kind() == SHADOWBOXING_HEAVY) && ticks(player) >= SETTLE;
 	}
 }

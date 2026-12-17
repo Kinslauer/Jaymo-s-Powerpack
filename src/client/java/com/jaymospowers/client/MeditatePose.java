@@ -37,12 +37,26 @@ import org.joml.Vector3f;
  * the knee (CrouchPose's) starts from the kneel itself, as far onto the knee as it was drawn: the legs, the arms with what
  * they hold, the knees, the lean and the height all blend from the kneel into the sit over {@link #SETTLE} ticks, where
  * they used to snap to standing first.
+ *
+ * <p>(Andy, 2026-12-17: "rework all the sit animations", picks on the sit page) Our own poses are back on the ground (Take
+ * a Seat keeps seats, fences, beds and fires): four each, on the ground (cross-legged, knees up with the arms round them,
+ * leaning back on the hands, legs tucked to one side) and on a seat (upright, legs crossed, slouched, leaning forward with
+ * the elbows on the knees). Sitting down lowers the hips over half a second with a hand put down to the floor, and
+ * getting up pushes off it the same way ({@link #RISE}); sat, a small move comes every few seconds (a weight shift, a
+ * glance about, a neck stretch, a deep breath). Meditation ({@code Meditate.MEDITATING}) has one pose only: cross-legged,
+ * back straight, hands on the knees, head bowed, eyes closed (PlayerFaces), slow deep breaths; seiza with a katana.
  */
 public final class MeditatePose {
 	/** How long sitting down (or settling into the stance) takes, in ticks. */
-	static final float SETTLE = 12.0F;
-	/** Our own ways of sitting, each place (Take a Seat's, which replace them, have up to {@link Meditate#POSES}). */
-	static final int OWN_POSES = 3;
+	static final float SETTLE = 10.0F;
+	/** (2026-12-17) How long getting up takes, pushing off the floor (ticks); moving, jumping or a hit cuts it short. */
+	static final float RISE = 10.0F;
+	/** Our own ways of sitting, each place (2026-12-17: all {@link Meditate#POSES} of them). */
+	static final int OWN_POSES = 4;
+	/** (2026-12-17) A small move while sat, one in so many ticks, and how long each takes (ticks). */
+	static final float IDLE_EVERY = 90.0F, IDLE_TAKES = 36.0F;
+	/** (2026-12-17) Eye height above the hips, sat (blocks): how far a lean lowers the eyes ({@link #eyeDrop}). */
+	static final float HIPS_TO_EYES = 0.87F;
 	/** Sitting: how far the body sinks (blocks), so the hips rest on the ground. */
 	static final float SIT_SINK = 0.62F;
 	/** (0.19.67) On a seat, how far the head may turn from the seat's way (degrees). */
@@ -62,8 +76,23 @@ public final class MeditatePose {
 	 * (0.19.67) {@code pose}: which way they sit; {@code seated}: on a seat; {@code held}: {@link #EMPTY}, {@link #BOOK}...
 	 */
 	public record State(float time, int kind, float[] frame, int pose, boolean seated, int held, float kneel, CrouchPose.Style style,
-		boolean offFree) {
+		boolean offFree, float in, int id) {
+		/** (2026-12-17) A sit of either kind (a plain sit or meditation), not a shadowbox. */
+		boolean sat() {
+			return kind == Meditate.SITTING || kind == Meditate.MEDITATING;
+		}
+
+		boolean meditating() {
+			return kind == Meditate.MEDITATING;
+		}
 	}
+
+	/** (2026-12-17) The last sit drawn on each body, and a getting-up from it (the sit, and when it ended, game time). */
+	private record Rise(State last, long ended) {
+	}
+
+	private static final Int2ObjectOpenHashMap<State> SHOWN = new Int2ObjectOpenHashMap<>();
+	private static final Int2ObjectOpenHashMap<Rise> RISES = new Int2ObjectOpenHashMap<>();
 
 	/**
 	 * How far onto the knee each body was when its sit began (the sit's start, game time, and 0 to 1), so the sit blends out
@@ -76,7 +105,7 @@ public final class MeditatePose {
 
 	/** How much of the kneel a sit from the knee still shows (1 as it starts, 0 once settled). */
 	static float kneelLeft(State m) {
-		return m.kneel() * (1.0F - settle(m.time()));
+		return m.kneel() * (1.0F - m.in());
 	}
 
 	public static final RenderStateDataKey<State> KEY = RenderStateDataKey.create(() -> "jaymospowers:meditate");
@@ -174,13 +203,15 @@ public final class MeditatePose {
 		Meditate.State meditating = entity.getAttached(Meditate.STATE);
 		if (meditating == null) {
 			STARTS.remove(entity.getId());
-			state.setData(KEY, null);
+			state.setData(KEY, rise(entity, partialTicks));
 			return;
 		}
+		RISES.remove(entity.getId());
 		long ticks = Math.max(0L, entity.level().getGameTime() - meditating.since());
 		float time = ticks + partialTicks;
 		float[] frame = null;
-		if (meditating.kind() != Meditate.MEDITATING) {
+		boolean sat = meditating.sat();
+		if (!sat) {
 			frame = frame(Shadowbox.step(ticks, meditating.combos()), partialTicks);
 			// turning side-on (or all the way round): the whole body goes, the head stays on the target as far as it can
 			float turn = frame[TURN] * 360.0F * settle(time);
@@ -190,7 +221,7 @@ public final class MeditatePose {
 			}
 		}
 		int held = EMPTY;
-		if (meditating.kind() == Meditate.MEDITATING) {
+		if (sat) {
 			held = held(entity.getMainHandItem());
 			if (meditating.seated()) {
 				// the body keeps the seat's way; the head looks about within reason
@@ -199,22 +230,87 @@ public final class MeditatePose {
 				state.yRot = Mth.clamp(Mth.wrapDegrees(head - meditating.seatYaw()), -SEAT_LOOK, SEAT_LOOK);
 			}
 		}
-		if (meditating.kind() == Meditate.MEDITATING && com.jaymospowers.client.compat.TakeASeatPoses.sitting(entity)) {
-			// Take a Seat's sitting pose has the body (Andy: "move those to our sit button"; "Replace ours")
+		if (sat && com.jaymospowers.client.compat.TakeASeatPoses.sitting(entity)) {
+			// Take a Seat's sitting pose has the body (on a seat, a fence, a bed, by a fire: Andy's pick 2026-12-17)
+			SHOWN.remove(entity.getId());
 			state.setData(KEY, null);
 			return;
 		}
 		// a sit begun on the knee starts from it (as far down as the knee was last drawn)
 		Start start = STARTS.get(entity.getId());
 		if (start == null || start.since() != meditating.since()) {
-			start = new Start(meditating.since(), meditating.kind() == Meditate.MEDITATING ? CrouchPose.kneelShown(entity.getId()) : 0.0F);
+			start = new Start(meditating.since(), sat ? CrouchPose.kneelShown(entity.getId()) : 0.0F);
 			STARTS.put(entity.getId(), start);
 		}
 		float kneel = time < SETTLE ? start.kneel() : 0.0F;
 		CrouchPose.Style style = kneel > 0.0F ? CrouchPose.Style.of(entity.getMainHandItem()) : CrouchPose.Style.EMPTY;
-		state.setData(KEY, new State(time, meditating.kind(), frame, meditating.pose(), meditating.seated(), held, kneel, style,
-			entity.getOffhandItem().isEmpty()));
+		if (SHOWN.size() > 256) {
+			// bodies gone from view while sat: their entries go, not kept for the session
+			SHOWN.clear();
+			RISES.clear();
+		}
+		State shown = new State(time, meditating.kind(), frame, meditating.pose(), meditating.seated(), held, kneel, style,
+			entity.getOffhandItem().isEmpty(), settle(time), entity.getId());
+		if (sat) {
+			SHOWN.put(entity.getId(), shown);
+		} else {
+			SHOWN.remove(entity.getId());
+		}
+		state.setData(KEY, shown);
 	}
+
+	/**
+	 * (2026-12-17) Getting up from the sit last drawn on {@code entity}: the sit played backwards over {@link #RISE} ticks,
+	 * pushing off the floor; null once up, or cut short by moving, leaving the ground, riding or a hit.
+	 */
+	private static @org.jspecify.annotations.Nullable State rise(Avatar entity, float partialTicks) {
+		int id = entity.getId();
+		long now = entity.level().getGameTime();
+		State last = SHOWN.remove(id);
+		Rise rise = last != null ? new Rise(last, now) : RISES.get(id);
+		if (rise == null) {
+			return null;
+		}
+		RISES.put(id, rise);
+		float t = now - rise.ended() + partialTicks;
+		double dx = entity.getX() - entity.xo, dz = entity.getZ() - entity.zo;
+		if (t >= RISE || !entity.onGround() || entity.isPassenger() || entity.hurtTime > 0 || entity.isDeadOrDying()
+			|| dx * dx + dz * dz > 0.01 || com.jaymospowers.client.compat.TakeASeatPoses.sitting(entity)) {
+			RISES.remove(id);
+			return null;
+		}
+		State l = rise.last();
+		float in = l.in() * (1.0F - smooth(t / RISE));
+		return new State(l.time() + t, l.kind(), null, l.pose(), l.seated(), l.held(), 0.0F, CrouchPose.Style.EMPTY, l.offFree(), in, id);
+	}
+
+	/**
+	 * (Andy, 2026-12-17: "make it so the camera drops with the level you go to when you sit, or meditate") How far below
+	 * standing {@code player}'s eyes are in their sit or shadowbox now (blocks), as drawn: the sink and any lean of our own
+	 * poses, Take a Seat's from its animation, the heavy stance's. 0 when they do neither. SitCamera eases toward it.
+	 */
+	public static float eyeDrop(net.minecraft.world.entity.player.Player player) {
+		Meditate.State m = Meditate.of(player);
+		if (m == null) {
+			return 0.0F;
+		}
+		if (!m.sat()) {
+			return m.kind() == Meditate.SHADOWBOXING_HEAVY ? HEAVY_SINK : 0.04F;
+		}
+		float theirs = com.jaymospowers.client.compat.TakeASeatPoses.eyeDrop(player);
+		if (!Float.isNaN(theirs)) {
+			return theirs;
+		}
+		if (!m.seated() && com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) {
+			return SEIZA_SINK;
+		}
+		int pose = m.kind() == Meditate.MEDITATING ? 0 : Math.floorMod(m.pose(), OWN_POSES);
+		float lean = LEANS[m.seated() ? 1 : 0][pose];
+		return SIT_SINK + HIPS_TO_EYES * (1.0F - Mth.cos(lean));
+	}
+
+	/** (2026-12-17) Each pose's lean over at the hip, back (-) or forward (+), radians: {@code [seated ? 1 : 0][pose]}. */
+	private static final float[][] LEANS = {{0.0F, 0.0F, -0.35F, 0.0F}, {0.0F, 0.0F, -0.25F, 0.5F}};
 
 	private static int held(ItemStack stack) {
 		if (stack.isEmpty()) {
@@ -269,9 +365,10 @@ public final class MeditatePose {
 		if (m == null || state.deathTime > 0.0F) {
 			return;
 		}
-		float in = settle(m.time());
-		if (m.kind() == Meditate.MEDITATING) {
-			float breath = 0.012F * Mth.sin(m.time() * 0.12F);
+		float in = m.in();
+		if (m.sat()) {
+			// meditating, slower and deeper breaths
+			float breath = m.meditating() ? 0.02F * Mth.sin(m.time() * 0.075F) : 0.012F * Mth.sin(m.time() * 0.12F);
 			// from the knee: down from as low as the kneel sat (vanilla's crouch drop and the kneel's sink; CrouchPose
 			// leaves the height to this), its lean easing off
 			float knelt = kneelLeft(m);
@@ -300,8 +397,8 @@ public final class MeditatePose {
 		if (m == null) {
 			return;
 		}
-		float in = settle(m.time());
-		if (m.kind() == Meditate.MEDITATING) {
+		float in = m.in();
+		if (m.sat()) {
 			if (m.kneel() > 0.0F) {
 				// begun on the knee: the kneel laid on first (as far down as it was), and the sit blended on from it
 				CrouchPose.kneelLimbs(h, state, m.style(), m.offFree(), m.kneel());
@@ -314,13 +411,18 @@ public final class MeditatePose {
 
 	/**
 	 * Sitting, slow breaths. On the ground: cross-legged with the hands on the knees, knees up with the arms round them,
-	 * or leaning back on the hands. On a seat: upright, legs crossed, or slouched. Then the main hand's item.
+	 * leaning back on the hands, or the legs tucked to one side, leant on a hand. On a seat: upright, legs crossed,
+	 * slouched, or leaning forward with the elbows on the knees. Then the main hand's item, a small move now and then, and
+	 * (going down or getting up) the other hand put to the floor. Meditating: cross-legged, the back straight, the hands on
+	 * the knees, the head bowed, slower deeper breaths and nothing else.
 	 */
 	private static void sit(HumanoidModel<?> h, State m, boolean rightHanded, float in) {
-		float breath = Mth.sin(m.time() * 0.12F);
-		float lean = 0.0F;
+		boolean med = m.meditating();
+		float breath = med ? Mth.sin(m.time() * 0.075F) : Mth.sin(m.time() * 0.12F);
+		float breathe = med ? 0.07F : 0.04F;
+		float lean = 0.0F, side = 0.0F;
 		float headX = 0.25F;
-		int pose = Math.floorMod(m.pose(), OWN_POSES);
+		int pose = med ? 0 : Math.floorMod(m.pose(), OWN_POSES);
 		if (seiza(m)) {
 			// seiza: thighs straight ahead and together, the shins folded back under (bendKnees), the hands on the thighs
 			blend(h.rightLeg, -1.5F, 0.05F, 0.0F, in);
@@ -329,9 +431,10 @@ public final class MeditatePose {
 			ModelPart other = rightHanded ? h.leftArm : h.rightArm;
 			arm(main, -0.6F, 0.2F, 0.0F, rightHanded, in);
 			arm(other, -0.6F, 0.2F, 0.0F, !rightHanded, in);
-			blend(h.body, 0.04F * breath, 0.0F, 0.0F, in);
-			h.head.xRot = Mth.lerp(in, h.head.xRot, 0.05F + 0.03F * breath);
+			blend(h.body, breathe * breath, 0.0F, 0.0F, in);
+			h.head.xRot = Mth.lerp(in, h.head.xRot, (med ? 0.35F : 0.05F) + 0.03F * breath);
 			h.head.yRot = Mth.lerp(in, h.head.yRot, 0.0F);
+			down(h, m, rightHanded, in, 0.0F, 0.0F);
 			return;
 		}
 		if (!m.seated()) {
@@ -341,6 +444,10 @@ public final class MeditatePose {
 				blend(h.leftLeg, -1.5F, -0.9F, 0.0F, in);
 				blend(h.rightArm, -0.75F, 0.25F, 0.2F, in);
 				blend(h.leftArm, -0.75F, -0.25F, -0.2F, in);
+				if (med) {
+					// the head bowed, the back straight
+					headX = 0.35F;
+				}
 			} else if (pose == 1) {
 				// knees drawn up together, the shins back down to the feet flat in front (bendKnees)
 				blend(h.rightLeg, -2.3F, 0.08F, 0.0F, in);
@@ -348,13 +455,21 @@ public final class MeditatePose {
 				blend(h.rightArm, -1.0F, -0.35F, 0.0F, in);
 				blend(h.leftArm, -1.0F, 0.35F, 0.0F, in);
 				headX = 0.35F;
-			} else {
+			} else if (pose == 2) {
 				blend(h.rightLeg, -1.5F, 0.12F, 0.0F, in);
 				blend(h.leftLeg, -1.5F, -0.12F, 0.0F, in);
 				blend(h.rightArm, 0.55F, 0.0F, 0.25F, in);
 				blend(h.leftArm, 0.55F, 0.0F, -0.25F, in);
-				lean = -0.35F;
+				lean = LEANS[0][2];
 				headX = -0.1F;
+			} else {
+				// both thighs over to the left, the shins folded back beside the hip (bendKnees); leant on the right hand
+				blend(h.rightLeg, -1.45F, -0.45F, 0.0F, in);
+				blend(h.leftLeg, -1.45F, -0.7F, 0.0F, in);
+				blend(h.rightArm, 0.1F, 0.0F, 0.5F, in);
+				blend(h.leftArm, -0.7F, 0.15F, 0.0F, in);
+				side = -0.08F;
+				headX = 0.2F;
 			}
 		} else if (pose == 0) {
 			// thighs along the seat, knees together, shins hanging down (bendKnees)
@@ -370,17 +485,25 @@ public final class MeditatePose {
 			blend(h.rightArm, -0.75F, -0.25F, 0.0F, in);
 			blend(h.leftArm, -0.45F, 0.35F, 0.0F, in);
 			headX = 0.05F;
-		} else {
+		} else if (pose == 2) {
 			blend(h.rightLeg, -1.4F, 0.2F, 0.0F, in);
 			blend(h.leftLeg, -1.4F, -0.2F, 0.0F, in);
 			blend(h.rightArm, -0.15F, 0.0F, 0.2F, in);
 			blend(h.leftArm, -0.15F, 0.0F, -0.2F, in);
-			lean = -0.25F;
+			lean = LEANS[1][2];
 			headX = 0.1F;
+		} else {
+			// bent forward, the elbows on the knees, the hands together before them; the head up to look ahead
+			blend(h.rightLeg, -1.5F, 0.12F, 0.0F, in);
+			blend(h.leftLeg, -1.5F, -0.12F, 0.0F, in);
+			blend(h.rightArm, -1.25F, -0.35F, 0.0F, in);
+			blend(h.leftArm, -1.25F, 0.35F, 0.0F, in);
+			lean = LEANS[1][3];
+			headX = -0.3F;
 		}
 		ModelPart main = rightHanded ? h.rightArm : h.leftArm;
 		ModelPart other = rightHanded ? h.leftArm : h.rightArm;
-		switch (m.held()) {
+		switch (med ? EMPTY : m.held()) {
 			case BOOK -> {
 				// held open before the chest, head bowed to read
 				arm(main, -1.05F, 0.3F, 0.0F, rightHanded, in);
@@ -396,22 +519,80 @@ public final class MeditatePose {
 			default -> {
 			}
 		}
-		blend(h.body, 0.04F * breath, 0.0F, 0.0F, in);
+		blend(h.body, breathe * breath, 0.0F, 0.0F, in);
 		h.head.xRot = Mth.lerp(in, h.head.xRot, headX + 0.03F * breath);
 		if (!m.seated()) {
 			h.head.yRot = Mth.lerp(in, h.head.yRot, 0.0F);
 		}
-		tip(h, lean * in, 0.0F);
+		if (!med) {
+			side += idle(h, m, in);
+		}
+		down(h, m, rightHanded, in, lean, side);
+	}
+
+	/**
+	 * (2026-12-17) Now and then while sat, a small move (Andy's pick): a shift of weight, a glance about, a neck stretch or a
+	 * deep breath, picked per body and per turn so no two sitters move together. The weight shift's lean (radians, + to the
+	 * left) is returned for {@link #tip}.
+	 */
+	private static float idle(HumanoidModel<?> h, State m, float in) {
+		int turn = Mth.floor(m.time() / IDLE_EVERY);
+		float into = m.time() - turn * IDLE_EVERY;
+		if (into >= IDLE_TAKES) {
+			return 0.0F;
+		}
+		int hash = m.id() * 0x9E3779B1 ^ turn * 0x85EBCA6B;
+		hash ^= hash >>> 15;
+		float e = Mth.sin(Mth.PI * into / IDLE_TAKES) * in;
+		float way = (hash & 16) == 0 ? 1.0F : -1.0F;
+		switch (Math.floorMod(hash, 5)) {
+			case 1 -> {
+				return 0.07F * e * way;
+			}
+			case 2 -> h.head.yRot += 0.55F * e * way;
+			case 3 -> {
+				h.head.zRot += 0.3F * e * way;
+				h.head.xRot -= 0.25F * e;
+			}
+			case 4 -> {
+				// shoulders up with a deep breath in
+				h.body.xRot -= 0.05F * e;
+				h.rightArm.zRot += 0.06F * e;
+				h.leftArm.zRot -= 0.06F * e;
+				h.head.xRot -= 0.12F * e;
+			}
+			default -> {
+			}
+		}
+		return 0.0F;
+	}
+
+	/**
+	 * (2026-12-17) Going down (or getting up), on the ground: the other hand put out to the floor beside the hip and the body
+	 * over it, most of the way through; then the pose's own lean ({@code lean} back or forward, {@code side} to the left).
+	 */
+	private static void down(HumanoidModel<?> h, State m, boolean rightHanded, float in, float lean, float side) {
+		float plant = m.seated() || m.kneel() > 0.0F ? 0.0F : Mth.sin(Mth.PI * Mth.clamp(in, 0.0F, 1.0F));
+		float over = 0.0F;
+		if (plant > 0.01F) {
+			ModelPart hand = rightHanded ? h.leftArm : h.rightArm;
+			boolean right = !rightHanded;
+			hand.xRot = Mth.lerp(plant, hand.xRot, -0.35F);
+			hand.yRot = Mth.lerp(plant, hand.yRot, 0.0F);
+			hand.zRot = Mth.lerp(plant, hand.zRot, right ? 0.55F : -0.55F);
+			over = (right ? -0.1F : 0.1F) * plant;
+		}
+		tip(h, lean * in + 0.25F * plant, side * in + over);
 	}
 
 	/**
 	 * (0.20.38) The knees, bent for each way of sitting (radians: right, left; Andy: "the knees should bend"): {@code
-	 * [seated ? 1 : 0][pose]}. On the ground cross-legged the shins fold sideways, back across in front; knees up and on
-	 * a seat they fold down at the knee. Leaning back on the hands keeps the legs straight.
+	 * [seated ? 1 : 0][pose]}. On the ground cross-legged the shins fold sideways, back across in front; knees up, tucked
+	 * and on a seat they fold down at the knee. Leaning back on the hands keeps the legs straight.
 	 */
 	private static final float[][][] KNEES = {
-		{{-2.6F, 2.6F}, {2.05F, 2.05F}, {0.0F, 0.0F}},
-		{{1.45F, 1.45F}, {1.35F, 1.55F}, {0.9F, 0.9F}}};
+		{{-2.6F, 2.6F}, {2.05F, 2.05F}, {0.0F, 0.0F}, {2.4F, 2.4F}},
+		{{1.45F, 1.45F}, {1.35F, 1.55F}, {0.9F, 0.9F}, {1.6F, 1.6F}}};
 
 	/**
 	 * (0.20.38) Right before the model is drawn (after {@link #applyModel}): a sitter's knees bent for this one draw
@@ -422,11 +603,11 @@ public final class MeditatePose {
 			return;
 		}
 		State m = state.getData(KEY);
-		if (m == null || m.kind() != Meditate.MEDITATING) {
+		if (m == null || !m.sat()) {
 			return;
 		}
-		float in = settle(m.time());
-		int pose = Math.floorMod(m.pose(), OWN_POSES);
+		float in = m.in();
+		int pose = m.meditating() ? 0 : Math.floorMod(m.pose(), OWN_POSES);
 		float[] knees = seiza(m) ? new float[] {SEIZA_KNEE, SEIZA_KNEE} : KNEES[m.seated() ? 1 : 0][pose];
 		// cross-legged folds across (the right shin toward the left, the left toward the right); the rest at the knee
 		boolean sideways = !m.seated() && pose == 0 && !seiza(m);
@@ -446,9 +627,9 @@ public final class MeditatePose {
 		}
 	}
 
-	/** Seiza: sat on the ground with a katana in hand. */
+	/** Seiza: sat (or meditating) on the ground with a katana in hand. */
 	private static boolean seiza(State m) {
-		return m.kind() == Meditate.MEDITATING && !m.seated() && m.held() == KATANA;
+		return m.sat() && !m.seated() && m.held() == KATANA;
 	}
 
 	/** An arm's pose with its turn toward the middle of the body ({@code inward}) and out to the side ({@code out}), either arm. */
