@@ -708,6 +708,50 @@ public class CorpseEntity extends Entity {
 		return taken;
 	}
 
+	/**
+	 * Jaymo's Kingdoms' looters and muggers at a player's body (Andy, 2026-12-17: "you should be able to run into them later
+	 * with pieces of your gear they stole"): up to {@code most} of the things on it {@code worth} rates above nothing, the
+	 * best first, taken off it (worn armour drawn off it too) and given back. Empty if it isn't a player's body, nothing on
+	 * it is worth anything, or someone has its loot screen open.
+	 */
+	public List<ItemStack> takeFromPlayerBody(java.util.function.ToIntFunction<ItemStack> worth, int most) {
+		List<ItemStack> taken = new ArrayList<>();
+		if (!(level() instanceof ServerLevel level) || isRemoved() || !isPlayerCorpse() || looting != null || most <= 0) {
+			return taken;
+		}
+		List<Integer> slots = new ArrayList<>();
+		for (int i = 0; i < this.hotbar.size(); i++) {
+			if (!this.hotbar.get(i).isEmpty() && worth.applyAsInt(this.hotbar.get(i)) > 0) {
+				slots.add(i);
+			}
+		}
+		slots.sort((a, b) -> Integer.compare(worth.applyAsInt(this.hotbar.get(b)), worth.applyAsInt(this.hotbar.get(a))));
+		for (int i = 0; i < slots.size() && taken.size() < most; i++) {
+			int slot = slots.get(i);
+			taken.add(this.hotbar.get(slot).copy());
+			this.hotbar.set(slot, ItemStack.EMPTY);
+		}
+		if (!taken.isEmpty()) {
+			syncWornArmour();
+			rummaged();
+			play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 0.8F);
+		}
+		return taken;
+	}
+
+	/** Whether a player's body still has anything on it {@code worth} rates above nothing (see {@link #takeFromPlayerBody}). */
+	public boolean playerBodyHas(java.util.function.ToIntFunction<ItemStack> worth) {
+		if (!isPlayerCorpse()) {
+			return false;
+		}
+		for (ItemStack stack : this.hotbar) {
+			if (!stack.isEmpty() && worth.applyAsInt(stack) > 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** (0.5.9) A body that can be robbed at all: not an animal's, a fish's, a player's or a machine's. */
 	private boolean robbable() {
 		return kind != CorpseKind.ANIMAL && kind != CorpseKind.FISH && kind != CorpseKind.PLAYER && !isPlayerCorpse() && !isMachine() && !isFish();
@@ -746,6 +790,10 @@ public class CorpseEntity extends Entity {
 	 * a disarmed mob's weapons by the same numbers ({@code WornGear}). Never repairs what was already more worn.
 	 */
 	private void wear(ItemStack stack, boolean skeletonWeapon) {
+		if (takenFromAPlayer(stack)) {
+			// (a player's own gear, worn by whoever robbed them: it comes back as it went)
+			return;
+		}
 		int max = stack.getMaxDamage();
 		float left = random.nextFloat() < GOOD_CHANCE ? GOOD_MIN + random.nextFloat() * (GOOD_MAX - GOOD_MIN)
 			: WORN_MIN + random.nextFloat() * (WORN_MAX - WORN_MIN);
@@ -754,6 +802,18 @@ public class CorpseEntity extends Entity {
 			remaining = Math.min(remaining, Math.max(1, (max - 1) / 2));
 		}
 		stack.setDamageValue(Math.max(stack.getDamageValue(), max - remaining));
+	}
+
+	/** Jaymo's Kingdoms' mark on a thing robbed off a player ({@code jaymoskingdoms:taken}), looked up once; null without Kingdoms. */
+	private static net.minecraft.core.component.@Nullable DataComponentType<?> takenMark;
+	private static boolean takenMarkLooked;
+
+	private static boolean takenFromAPlayer(ItemStack stack) {
+		if (!takenMarkLooked) {
+			takenMarkLooked = true;
+			takenMark = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.fromNamespaceAndPath("jaymoskingdoms", "taken"));
+		}
+		return takenMark != null && stack.has(takenMark);
 	}
 
 	/** How often a piece of a body's gear comes off in good shape, and how much durability is left either way (see {@link #wear}). */

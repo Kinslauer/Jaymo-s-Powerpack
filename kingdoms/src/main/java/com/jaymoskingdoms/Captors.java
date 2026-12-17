@@ -169,6 +169,10 @@ public final class Captors {
 		if (taken.isEmpty()) {
 			return;
 		}
+		// (Andy, 2026-12-17) marked as theirs, so they can find it on whoever ended up with it (TakenGear)
+		for (ItemStack stack : taken) {
+			TakenGear.mark(level, stack, player.getUUID(), player.getDisplayName().getString(), camp.name());
+		}
 		List<Mob> wearers = new ArrayList<>();
 		if (by instanceof Mob mob && mob.isAlive()) {
 			wearers.add(mob);
@@ -217,6 +221,11 @@ public final class Captors {
 			if (mob.getItemBySlot(slot).isEmpty()) {
 				mob.setItemSlot(slot, stack);
 				mob.setGuaranteedDrop(slot);
+				// (he knows whose it was: TakenGear)
+				java.util.UUID owner = TakenGear.owner(stack);
+				if (owner != null) {
+					TakenGear.knows(mob, owner);
+				}
 				return true;
 			}
 		}
@@ -224,7 +233,7 @@ public final class Captors {
 	}
 
 	/** {@code items} hidden in chests buried a block or two under the ground about {@code seat}. */
-	private static void bury(ServerLevel level, BlockPos seat, List<ItemStack> items, RandomSource random) {
+	static void bury(ServerLevel level, BlockPos seat, List<ItemStack> items, RandomSource random) {
 		int next = 0;
 		while (next < items.size()) {
 			BlockPos at = stash(level, seat, random);

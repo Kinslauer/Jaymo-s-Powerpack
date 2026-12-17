@@ -1075,6 +1075,8 @@ public final class Underworld {
 			offers.add(sell(ForgedPapers.DEED, ForgedPapers.DEED_PRICE, 1));
 			// and the sealed bundles a player can run to the other dens
 			Smuggling.bundles(level, f, offers);
+			// and what the den's crooks took off players and brought in (TakenGear): theirs to buy back
+			TakenGear.fenceOffers(level.getServer(), f.id(), offers);
 			if (extra > 0) {
 				put(level.getServer(), d.withSupply(d.supply() - extra));
 			}
@@ -1243,6 +1245,11 @@ public final class Underworld {
 		// (class trees) Fence's Friend: a den's fence pays a friend more for what he buys of them
 		if (v.entityTags().contains(FENCE_TAG)) {
 			RogueExtras.fencePaid(level, player, v, offer.getResult());
+			Faction at = Theft.lawAt(level, v.blockPosition());
+			if (at != null && TakenGear.marked(offer.getResult())) {
+				// one of the things his crooks brought in: off his list
+				TakenGear.sold(level.getServer(), at.id(), offer.getResult());
+			}
 		}
 		if (!contraband(offer.getResult()) && !contraband(offer.getCostA()) && !contraband(offer.getCostB())) {
 			return;

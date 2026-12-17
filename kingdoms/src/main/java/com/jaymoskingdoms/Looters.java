@@ -8,6 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -40,6 +48,8 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -60,7 +70,22 @@ import org.jspecify.annotations.Nullable;
  * grave robbing ({@link Theft.Crime#ROBBING}), a crime if anyone sees it. The enemy's dead, monsters and the wilds are
  * fair game.</li>
  * </ul>
- * A player's body is never robbed by anyone but players (Kitchen keeps its hotbar for its owner).
+ * <p>
+ * Andy (2026-12-17): "Battlefield scavengers and looters seem to spawn in, and dont always match the environment they are
+ * in. When one does trigger a spawn it should be someone from a nearby speakeasy or bandit camp and you should be able to
+ * run into them later with peices of your gear they stole", with his picks (db picks/andy, the battlefield looters page):
+ * <ul>
+ * <li><b>From somewhere</b> (f1-f6): a band comes only if a bandit camp, a barbarian camp, a pirate cove or a realm's
+ * speakeasy lies within {@link #HOME_REACH} of the bodies ({@link #nearestHome}); with none, nobody comes. Each looter is a
+ * new face of the nearest one, dressed as its people dress ({@link #fromCamp}: the camp's own look; {@link #fromDen}: the
+ * town's blood, and clothes for the weather, {@link #weather}). He comes in from the side his home lies on and leaves
+ * that way; out of sight, he's home ({@link #goHome}), and when the place is next in play he's there, one of its own
+ * ({@link #comeBack}).</li>
+ * <li><b>Not where nobody lives</b> (e3): no band at sea (but by a pirate cove) or under y {@link #LOWEST}.</li>
+ * <li><b>Your body too</b> (g1, g2): a player's body, and a player down and out cold, are robbed of up to
+ * {@link TakenGear#MOST} of their best things, which he wears and keeps ({@link TakenGear}). A player's body draws a band
+ * on its own ({@link #PLAYER_WEIGHT}), and one lying where nobody is may be robbed unseen ({@link #unseen}).</li>
+ * </ul>
  */
 public final class Looters {
 	/** The looter's role (see {@link Folk#defineRole}). */
@@ -99,6 +124,26 @@ public final class Looters {
 	static final long KINDRED_TICKS = 1200L;
 	/** The looter's rags (leather dyed this colour). */
 	static final int RAGS = 0x4A3B2A;
+	/** (f3) A camp or den this near the bodies (blocks) sends a band; none that near, nobody comes. */
+	static final double HOME_REACH = 512.0;
+	/** He comes in from within this angle (radians) either side of his home's way. */
+	static final double HOME_SPREAD = Math.PI / 4.0;
+	/** (e3) No band below this height, nor out at sea unless a pirate cove is this near (blocks). */
+	static final int LOWEST = 0;
+	static final double COVE_NEAR = 96.0;
+	/** A player's body (or a player down and out cold) counts as this many bodies toward a field. */
+	static final int PLAYER_WEIGHT = 3;
+	/** (g1) A player's body nobody is near may be robbed unseen: once it's lain this long (ticks), with this chance, looked at this often. */
+	static final long UNSEEN_AFTER = 3600L;
+	static final float UNSEEN_CHANCE = 0.5F;
+	static final int UNSEEN_CHECK = 600;
+	static final double UNSEEN_CLEAR = 64.0;
+	/** A body looked at for an unseen robbing (saved with it). */
+	static final String UNSEEN_TAG = "jaymoskingdoms.looter_unseen";
+	/** Gone home: back in the world once his home is in play with no player this near (blocks), or after this long (ticks) whatever. */
+	static final double HOME_HIDDEN = 24.0;
+	static final long HOME_OVERDUE = 6000L;
+	static final int COME_BACK_CHECK = 100;
 
 	/** The poor: how often a settlement's poor are tempted (ticks), the chance then; how far from its seat a body may lie. */
 	static final int POOR_CHECK = 400;
@@ -124,6 +169,8 @@ public final class Looters {
 	static final int NEWS_CHECK = 40;
 	static final long NEWS_KEEP = 20L * 60 * 20 * 3;
 	static final double SAY_RANGE = 16.0;
+	/** A speakeasy's crook keeps this near the den (blocks). */
+	static final int DEN_HOME_RADIUS = 6;
 
 	enum Stage { CREEP, ROB, LEAVE, RUN }
 
@@ -142,6 +189,8 @@ public final class Looters {
 		final long until;
 		/** Players who've already been thanked for catching him. */
 		boolean caught;
+		/** (f1) Where he came from and goes back to (null: one of the poor, or one from before). */
+		TakenGear.@Nullable Home home;
 
 		Plot(UUID who, BlockPos field, Vec3 from, boolean poor, long now, long until) {
 			this.who = who;
@@ -223,6 +272,180 @@ public final class Looters {
 			&& !claimed(e.getUUID());
 	}
 
+	/** (g1) What a looter will rob: the dead as before, a player's body with something on it, or a player down and out cold. */
+	private static boolean lootable(Entity e) {
+		if (e instanceof ServerPlayer player) {
+			return !player.isSpectator() && !player.isCreative() && player.isAlive() && PowersCompat.downedState(player) == 2 && !claimed(player.getUUID())
+				&& TakenGear.hasWorth(player);
+		}
+		if (KitchenCompat.isPlayerCorpse(e)) {
+			return KitchenCompat.isFreeCorpse(e) && !Bearers.claimed(e.getUUID()) && !claimed(e.getUUID()) && KitchenCompat.playerBodyHas(e, TakenGear::worth);
+		}
+		return robbable(e);
+	}
+
+	/** A player's body, or a player down, counts as {@link #PLAYER_WEIGHT} bodies toward a field. */
+	private static int weight(Entity e) {
+		return e instanceof Player || KitchenCompat.isPlayerCorpse(e) ? PLAYER_WEIGHT : 1;
+	}
+
+	/** {@code body} is still lying there with something worth taking on it. */
+	private static boolean stillThere(Entity body) {
+		if (body instanceof ServerPlayer player) {
+			return player.isAlive() && !player.isRemoved() && PowersCompat.downedState(player) == 2;
+		}
+		if (KitchenCompat.isPlayerCorpse(body)) {
+			return KitchenCompat.isFreeCorpse(body) && KitchenCompat.playerBodyHas(body, TakenGear::worth);
+		}
+		return KitchenCompat.isFreeCorpse(body) && KitchenCompat.hasValuables(body);
+	}
+
+	/** (g1, g2) {@code who} takes the best of what's on a player's body, to wear and keep. */
+	private static void robBody(ServerLevel level, Mob who, Entity body) {
+		String owner = KitchenCompat.corpseOwner(body);
+		UUID id;
+		try {
+			id = owner == null ? null : UUID.fromString(owner);
+		} catch (IllegalArgumentException e) {
+			id = null;
+		}
+		if (id == null) {
+			return;
+		}
+		List<ItemStack> taken = KitchenCompat.takeFromPlayerBody(body, TakenGear::worth, TakenGear.MOST);
+		TakenGear.keep(level, who, taken, id, KitchenCompat.corpseOwnerName(body));
+	}
+
+	// ---- home (f6) ------------------------------------------------------------------------------------------------------
+
+	/** A looter gone home: his body (saved), his home, the dead's things in his sack, and when he left. */
+	record Gone(CompoundTag body, TakenGear.Home home, List<ItemStack> sack, long left) {
+		static final Codec<Gone> CODEC = RecordCodecBuilder.create(i -> i.group(
+			CompoundTag.CODEC.fieldOf("body").forGetter(Gone::body),
+			TakenGear.Home.CODEC.fieldOf("home").forGetter(Gone::home),
+			ItemStack.CODEC.listOf().optionalFieldOf("sack", List.of()).forGetter(Gone::sack),
+			Codec.LONG.fieldOf("left").forGetter(Gone::left)
+		).apply(i, Gone::new));
+	}
+
+	/** On the overworld: looters on their way home, out of the world till it's in play. Saved. */
+	static final AttachmentType<List<Gone>> GONE_HOME = AttachmentRegistry.create(JaymosKingdoms.id("looters_gone_home"),
+		builder -> builder.persistent(Gone.CODEC.listOf()));
+
+	/** {@code who} is out of sight on his way home: taken out of the world till his home is in play. False if he couldn't be. */
+	private static boolean goHome(ServerLevel level, Plot p, PathfinderMob who, long now) {
+		who.setPose(Pose.STANDING);
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+		if (p.home == null || !who.saveAsPassenger(out)) {
+			return false;
+		}
+		List<Gone> gone = new ArrayList<>(level.getAttachedOrElse(GONE_HOME, List.of()));
+		gone.add(new Gone(out.buildResult(), p.home, List.copyOf(p.sack), now));
+		level.setAttached(GONE_HOME, List.copyOf(gone));
+		p.sack.clear();
+		who.discard();
+		return true;
+	}
+
+	/** Looters gone home come back into the world at home, one of its own, once it's in play and nobody's watching there. */
+	private static void comeBack(ServerLevel level, long now) {
+		List<Gone> all = level.getAttachedOrElse(GONE_HOME, List.of());
+		if (all.isEmpty()) {
+			return;
+		}
+		MinecraftServer server = level.getServer();
+		List<Gone> left = new ArrayList<>();
+		boolean changed = false;
+		for (Gone g : all) {
+			BlockPos at = TakenGear.homeSpot(server, g.home());
+			if (at == null) {
+				// (his home's gone: so is he, and what he carried)
+				changed = true;
+				continue;
+			}
+			boolean overdue = now - g.left() > HOME_OVERDUE;
+			if (!level.isPositionEntityTicking(at) || !overdue && level.getNearestPlayer(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, HOME_HIDDEN, false) != null) {
+				left.add(g);
+				continue;
+			}
+			changed = true;
+			BlockPos spot = Construction.standable(level, at, g.home().den() ? 2 : 4);
+			Entity loaded = EntityType.loadEntityRecursive(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), g.body()), level,
+				EntitySpawnReason.LOAD, x -> {
+					x.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, x.getYRot(), x.getXRot());
+					return x;
+				});
+			if (!(loaded instanceof PathfinderMob mob) || level.getEntity(mob.getUUID()) != null || !level.addFreshEntity(mob)) {
+				continue;
+			}
+			settle(level, mob, g.home(), spot, g.sack());
+		}
+		if (changed) {
+			level.setAttached(GONE_HOME, List.copyOf(left));
+		}
+	}
+
+	/** {@code mob} is home: one of the camp's own (on its roster), or one of the den's crooks; his sack of the dead's things into the camp's pile. */
+	private static void settle(ServerLevel level, PathfinderMob mob, TakenGear.Home home, BlockPos at, List<ItemStack> sack) {
+		MinecraftServer server = level.getServer();
+		mob.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+		if (home.den()) {
+			McaCompat.rehome(mob, -1, -1, at, DEN_HOME_RADIUS);
+			if (mob instanceof Villager v) {
+				v.setAttached(Crooks.CROOK, true);
+			}
+			return;
+		}
+		Faction camp = Factions.get(server, home.id());
+		if (camp == null) {
+			return;
+		}
+		int role = Camps.pirate(server, home.id()) ? Pirates.DECKHAND : Folk.BARBARIAN;
+		if (McaCompat.rehome(mob, role, camp.id(), camp.seat(), Folk.HOME_RADIUS)) {
+			Factions.update(server, camp.id(), f -> f.withHoldings(f.holdings().adjust(role, 1)));
+		}
+		if (!sack.isEmpty()) {
+			List<ItemStack> rest = CampLoot.lockAway(level, camp, CampLoot.chief(level, camp), new ArrayList<>(sack));
+			Captors.bury(level, camp.seat(), rest, level.getRandom());
+		}
+	}
+
+	/**
+	 * (g1) A player's body lying where nobody is: once it has lain {@link #UNSEEN_AFTER}, someone from the nearest camp or den
+	 * may have been by unseen. The best of it goes home with a new face of theirs, to be met there later.
+	 */
+	private static void unseen(ServerLevel level, long now) {
+		if (!KitchenCompat.loaded()) {
+			return;
+		}
+		for (Entity body : level.getAllEntities()) {
+			if (!KitchenCompat.isPlayerCorpse(body) || body.entityTags().contains(UNSEEN_TAG) || KitchenCompat.sinceDeath(body) < UNSEEN_AFTER
+				|| !KitchenCompat.isFreeCorpse(body) || claimed(body.getUUID()) || Bearers.claimed(body.getUUID())
+				|| level.getNearestPlayer(body, UNSEEN_CLEAR) != null) {
+				continue;
+			}
+			body.addTag(UNSEEN_TAG);
+			BlockPos field = body.blockPosition();
+			TakenGear.Home home = peopled(level, field) ? nearestHome(level, field) : null;
+			if (home == null || level.getRandom().nextFloat() >= UNSEEN_CHANCE || !KitchenCompat.playerBodyHas(body, TakenGear::worth)) {
+				continue;
+			}
+			// he was here and gone: made where the body lies, robs it, and is straight off home
+			PathfinderMob who = home.den() ? fromDen(level, field, field, home.id(), level.getRandom()) : fromCamp(level, field, field, home.id(), level.getRandom());
+			if (who == null) {
+				continue;
+			}
+			who.setAttached(TakenGear.HOME, home);
+			robBody(level, who, body);
+			Plot p = new Plot(who.getUUID(), field, who.position(), false, now, now);
+			p.home = home;
+			if (!goHome(level, p, who, now)) {
+				McaCompat.vanish(who);
+			}
+			JaymosKingdoms.LOGGER.info("A looter robbed a player's body at {} unseen and went home", field);
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (!KitchenCompat.burials()) {
 			return;
@@ -252,6 +475,12 @@ public final class Looters {
 		if (now % NEWS_CHECK == 0 && !NEWS.isEmpty()) {
 			news(level, now);
 		}
+		if (now % COME_BACK_CHECK == 0) {
+			comeBack(level, now);
+		}
+		if (now % UNSEEN_CHECK == 0) {
+			unseen(level, now);
+		}
 		if (now % FIELD_CHECK == 0) {
 			LOOTED.values().removeIf(until -> until < now);
 			KINDRED.values().removeIf(at -> now - at > KINDRED_TICKS);
@@ -275,6 +504,7 @@ public final class Looters {
 			if (is(e) && e.isAlive() && !PLOTS.containsKey(e.getUUID()) && !Arrests.held(e)) {
 				Plot p = new Plot(e.getUUID(), e.blockPosition(), e.position(), false, now, now + LEAVE_TICKS);
 				p.stage = Stage.LEAVE;
+				p.home = e.getAttached(TakenGear.HOME);
 				PLOTS.put(e.getUUID(), p);
 			}
 		}
@@ -288,8 +518,12 @@ public final class Looters {
 			if (player.isSpectator()) {
 				continue;
 			}
-			List<Entity> bodies = level.getEntities((Entity)null, player.getBoundingBox().inflate(FIELD_SIGHT, 16.0, FIELD_SIGHT), Looters::robbable);
-			if (bodies.size() < FIELD_BODIES) {
+			List<Entity> bodies = level.getEntities((Entity)null, player.getBoundingBox().inflate(FIELD_SIGHT, 16.0, FIELD_SIGHT), Looters::lootable);
+			int weight = 0;
+			for (Entity b : bodies) {
+				weight += weight(b);
+			}
+			if (weight < FIELD_BODIES) {
 				continue;
 			}
 			// the body with the most others round it is the field's heart
@@ -299,7 +533,7 @@ public final class Looters {
 				int n = 0;
 				for (Entity o : bodies) {
 					if (o.distanceToSqr(b) <= FIELD_SPREAD * FIELD_SPREAD) {
-						n++;
+						n += weight(o);
 					}
 				}
 				if (n > most) {
@@ -311,13 +545,18 @@ public final class Looters {
 				continue;
 			}
 			BlockPos field = heart.blockPosition();
-			if (bandNear(level, field) || lootedNear(field)) {
+			if (bandNear(level, field) || lootedNear(field) || !peopled(level, field)) {
+				continue;
+			}
+			// (f3, f4) from the nearest camp or den in reach; with none, nobody comes
+			TakenGear.Home home = nearestHome(level, field);
+			if (home == null) {
 				continue;
 			}
 			int band = 1 + (most >= SECOND_AT ? 1 : 0) + (most >= THIRD_AT ? 1 : 0);
 			int came = 0;
 			for (int i = 0; i < band; i++) {
-				if (send(level, field, now, random)) {
+				if (send(level, field, now, random, home)) {
 					came++;
 				}
 			}
@@ -346,42 +585,171 @@ public final class Looters {
 		return false;
 	}
 
-	/** One looter comes in toward {@code field}; false if there was nowhere for him to come from. */
-	private static boolean send(ServerLevel level, BlockPos field, long now, RandomSource random) {
-		BlockPos spot = approach(level, field, random);
-		MinecraftServer server = level.getServer();
-		Faction dress = Factions.realmNear(server, field, 100000);
-		if (dress == null && !Factions.all(server).isEmpty()) {
-			dress = Factions.all(server).get(0);
-		}
-		if (spot == null || dress == null) {
+	/** One looter of {@code home}'s comes in toward {@code field}; false if there was nowhere for him to come from. */
+	private static boolean send(ServerLevel level, BlockPos field, long now, RandomSource random, TakenGear.Home home) {
+		BlockPos from = TakenGear.homeSpot(level.getServer(), home);
+		if (from == null) {
 			return false;
 		}
-		// (0.7.295) with MCA, a villager stranger (Andy, retiring the folk: "all mca please")
-		PathfinderMob l = McaCompat.stranger(level, spot, random.nextFloat() * 360.0F, LOOTER, field, (int)LOOT_REACH * 2);
+		double way = Math.atan2(from.getZ() - field.getZ(), from.getX() - field.getX());
+		BlockPos spot = approach(level, field, random, way);
+		if (spot == null) {
+			return false;
+		}
+		PathfinderMob l = home.den() ? fromDen(level, spot, field, home.id(), random) : fromCamp(level, spot, field, home.id(), random);
 		if (l == null) {
-			Folk folk = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
-			if (folk == null) {
-				return false;
-			}
-			folk.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-			folk.setup(LOOTER, dress, field, (int)LOOT_REACH * 2);
-			folk.setFactionId(-1);
-			level.addFreshEntity(folk);
-			l = folk;
+			return false;
 		}
 		l.getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH);
 		l.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(SPEED);
 		l.setHealth((float)HEALTH);
-		dress(l);
-		PLOTS.put(l.getUUID(), new Plot(l.getUUID(), field, l.position(), false, now, now + WORK_TICKS));
+		// his sack at his side
+		l.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.BUNDLE));
+		l.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+		l.setAttached(TakenGear.HOME, home);
+		Plot p = new Plot(l.getUUID(), field, l.position(), false, now, now + WORK_TICKS);
+		p.home = home;
+		PLOTS.put(l.getUUID(), p);
 		return true;
 	}
 
-	/** Where he comes in from: on the ground {@link #SPAWN_MIN}-{@link #SPAWN_MAX} blocks off, no player close. */
-	private static @Nullable BlockPos approach(ServerLevel level, BlockPos field, RandomSource random) {
+	/** (f1, f2) The nearest camp (barbarians', road bandits' or a pirate cove) or speakeasy within {@link #HOME_REACH} of {@code field}, or null. */
+	static TakenGear.@Nullable Home nearestHome(ServerLevel level, BlockPos field) {
+		MinecraftServer server = level.getServer();
+		TakenGear.Home best = null;
+		double bestD = HOME_REACH * HOME_REACH;
+		for (Faction f : Factions.all(server)) {
+			if (f.fallen()) {
+				continue;
+			}
+			TakenGear.Home home = null;
+			if (f.type() == FactionType.BARBARIAN) {
+				String kind = Camps.kind(server, f.id());
+				if (Camps.BARBARIAN.equals(kind) || IllagerSites.BANDIT.equals(kind) || Camps.pirate(server, f.id())) {
+					home = new TakenGear.Home(f.id(), false);
+				}
+			} else if (f.type().isRealm() && Underworld.builtDen(server, f) != null) {
+				home = new TakenGear.Home(f.id(), true);
+			}
+			BlockPos at = home == null ? null : TakenGear.homeSpot(server, home);
+			if (at == null) {
+				continue;
+			}
+			double d = Raids.horizontal(at, field);
+			if (d < bestD) {
+				bestD = d;
+				best = home;
+			}
+		}
+		return best;
+	}
+
+	/** (e3) People would come here: not under y {@link #LOWEST}, and not out at sea unless a pirate cove is near. */
+	private static boolean peopled(ServerLevel level, BlockPos field) {
+		if (field.getY() < LOWEST) {
+			return false;
+		}
+		if (!level.getBiome(field).is(net.minecraft.tags.BiomeTags.IS_OCEAN)) {
+			return true;
+		}
+		MinecraftServer server = level.getServer();
+		for (Faction f : Factions.all(server, FactionType.BARBARIAN)) {
+			if (!f.fallen() && Camps.pirate(server, f.id()) && Raids.horizontal(f.seat(), field) <= COVE_NEAR * COVE_NEAR) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * (f5, e1) A new face of camp {@code id}'s: made as the camp makes its own (its blood, its look for its land, a road
+	 * bandit's mask), with MCA one of its villagers, then out on his own as a looter till he's home.
+	 */
+	private static @Nullable PathfinderMob fromCamp(ServerLevel level, BlockPos spot, BlockPos field, int id, RandomSource random) {
+		MinecraftServer server = level.getServer();
+		Faction camp = Factions.get(server, id);
+		Folk folk = camp == null ? null : JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
+		if (folk == null) {
+			return null;
+		}
+		folk.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+		folk.setup(Camps.pirate(server, id) ? Pirates.DECKHAND : Folk.BARBARIAN, camp, field, (int)LOOT_REACH * 2);
+		if (IllagerSites.BANDIT.equals(Camps.kind(server, id))) {
+			IllagerSites.dress(folk, id, true);
+		}
+		if (!level.addFreshEntity(folk)) {
+			return null;
+		}
+		PathfinderMob l = McaCompat.raider(level, folk);
+		if (l == null || l == folk) {
+			// (without MCA he stays folk: a looter of no camp, who still goes home to it)
+			folk.setup(LOOTER, camp, field, (int)LOOT_REACH * 2);
+			folk.setFactionId(-1);
+			return folk;
+		}
+		McaCompat.rehome(l, LOOTER, -1, field, (int)LOOT_REACH * 2);
+		return l;
+	}
+
+	/** (f5, e1, e2) A new face from realm {@code realm}'s speakeasy: of the town's blood, dressed for the weather where he works. */
+	private static @Nullable PathfinderMob fromDen(ServerLevel level, BlockPos spot, BlockPos field, int realm, RandomSource random) {
+		MinecraftServer server = level.getServer();
+		Faction f = Factions.get(server, realm);
+		PathfinderMob l = McaCompat.stranger(level, spot, random.nextFloat() * 360.0F, LOOTER, field, (int)LOOT_REACH * 2);
+		if (l == null) {
+			Folk folk = f == null ? null : JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
+			if (folk == null) {
+				return null;
+			}
+			folk.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			folk.setup(LOOTER, f, field, (int)LOOT_REACH * 2);
+			folk.setFactionId(-1);
+			level.addFreshEntity(folk);
+			return folk;
+		}
+		if (f != null) {
+			VillagerHeritage.born(l, VillagerHeritage.roll(level, f.seat(), random), null);
+		}
+		weather(level, l, field);
+		return l;
+	}
+
+	/** (e2) Clothes for the land he's in: a desert robe and headscarf where it's hot, hide and fur where it's cold, else rags. */
+	static void weather(ServerLevel level, PathfinderMob l, BlockPos at) {
+		Climate climate = Climate.at(level, at);
+		ItemStack head, chest, legs = ItemStack.EMPTY, feet = ItemStack.EMPTY;
+		if ((climate.arid() || climate == Climate.SAVANNA) && ClimateWear.LINEN_ROBE != null) {
+			head = new ItemStack(ClimateWear.LINEN_HEADSCARF);
+			chest = new ItemStack(ClimateWear.LINEN_ROBE);
+		} else if (climate == Climate.SNOWY || climate == Climate.TAIGA) {
+			head = dyed(Items.LEATHER_HELMET, Outfits.FUR_BROWN);
+			chest = dyed(Items.LEATHER_CHESTPLATE, Outfits.FUR_BROWN);
+			legs = dyed(Items.LEATHER_LEGGINGS, RAGS);
+			feet = dyed(Items.LEATHER_BOOTS, Outfits.FUR_BROWN);
+		} else {
+			head = dyed(Items.LEATHER_HELMET, RAGS);
+			chest = dyed(Items.LEATHER_CHESTPLATE, RAGS);
+		}
+		l.setItemSlot(EquipmentSlot.HEAD, head);
+		l.setItemSlot(EquipmentSlot.CHEST, chest);
+		l.setItemSlot(EquipmentSlot.LEGS, legs);
+		l.setItemSlot(EquipmentSlot.FEET, feet);
+		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+			l.setDropChance(slot, 0.0F);
+		}
+	}
+
+	private static ItemStack dyed(net.minecraft.world.item.Item item, int colour) {
+		ItemStack stack = new ItemStack(item);
+		stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new DyedItemColor(colour));
+		return stack;
+	}
+
+	/** Where he comes in from: on the ground {@link #SPAWN_MIN}-{@link #SPAWN_MAX} blocks off toward {@code way} (radians), no player close. */
+	private static @Nullable BlockPos approach(ServerLevel level, BlockPos field, RandomSource random, double way) {
 		for (int i = 0; i < 12; i++) {
-			double angle = random.nextDouble() * Math.PI * 2.0;
+			// (f6) from his home's side of the field
+			double angle = way + (random.nextDouble() * 2.0 - 1.0) * HOME_SPREAD;
 			double r = SPAWN_MIN + random.nextDouble() * (SPAWN_MAX - SPAWN_MIN);
 			BlockPos near = BlockPos.containing(field.getX() + Math.cos(angle) * r, field.getY(), field.getZ() + Math.sin(angle) * r);
 			if (!level.isPositionEntityTicking(near)) {
@@ -440,7 +808,7 @@ public final class Looters {
 		switch (p.stage) {
 			case CREEP -> {
 				Entity body = p.body == null ? null : level.getEntity(p.body);
-				if (body == null || !KitchenCompat.isFreeCorpse(body) || !KitchenCompat.hasValuables(body) || Bearers.claimed(body.getUUID())) {
+				if (body == null || !stillThere(body) || Bearers.claimed(body.getUUID())) {
 					p.body = null;
 					body = next(level, p, who);
 					if (body == null) {
@@ -462,7 +830,7 @@ public final class Looters {
 			}
 			case ROB -> {
 				Entity body = p.body == null ? null : level.getEntity(p.body);
-				if (body == null || !KitchenCompat.isFreeCorpse(body) || who.distanceToSqr(body) > (REACH + 1.0) * (REACH + 1.0)) {
+				if (body == null || !stillThere(body) || who.distanceToSqr(body) > (REACH + 1.0) * (REACH + 1.0)) {
 					p.stage = Stage.CREEP;
 					return true;
 				}
@@ -486,15 +854,19 @@ public final class Looters {
 				if (p.stage == Stage.RUN && now - p.stageAt > RUN_TICKS) {
 					leave(p, who, now);
 				}
-				Vec3 away = who.position().subtract(Vec3.atCenterOf(p.field)).multiply(1.0, 0.0, 1.0);
+				BlockPos homeAt = p.home == null ? null : TakenGear.homeSpot(level.getServer(), p.home);
+				Vec3 away = homeAt != null ? Vec3.atCenterOf(homeAt).subtract(Vec3.atCenterOf(p.field)).multiply(1.0, 0.0, 1.0)
+					: who.position().subtract(Vec3.atCenterOf(p.field)).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() < 1.0E-4) {
 					away = p.from.subtract(Vec3.atCenterOf(p.field)).multiply(1.0, 0.0, 1.0);
 				}
 				away = away.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
 				boolean far = who.distanceToSqr(Vec3.atCenterOf(p.field)) > GONE * GONE;
 				if (far && !watched(level, who) || p.stage == Stage.LEAVE && now - p.stageAt > LEAVE_TICKS && !watched(level, who)) {
-					// slipped away with his sack
-					McaCompat.vanish(who);
+					// slipped away with his sack: home (f6), or gone for good if he has none
+					if (p.home == null || !goHome(level, p, who, now)) {
+						McaCompat.vanish(who);
+					}
 					return false;
 				}
 				if (who.getNavigation().isDone() || now % 20 == 0) {
@@ -510,7 +882,7 @@ public final class Looters {
 	private static @Nullable Entity next(ServerLevel level, Plot p, PathfinderMob who) {
 		Entity best = null;
 		double bestD = Double.MAX_VALUE;
-		for (Entity e : level.getEntities((Entity)null, new AABB(p.field).inflate(LOOT_REACH, 8.0, LOOT_REACH), Looters::robbable)) {
+		for (Entity e : level.getEntities((Entity)null, new AABB(p.field).inflate(LOOT_REACH, 8.0, LOOT_REACH), Looters::lootable)) {
 			double d = e.distanceToSqr(who);
 			if (d < bestD) {
 				bestD = d;
@@ -522,6 +894,19 @@ public final class Looters {
 
 	/** Strips {@code body} into the sack; a settlement's dead remembered. */
 	private static void take(ServerLevel level, Plot p, PathfinderMob who, Entity body) {
+		if (body instanceof ServerPlayer player) {
+			// (g1) a player down and out cold: the best of what they carry, his to wear and keep
+			List<ItemStack> mine = TakenGear.takeFrom(player, TakenGear.MOST);
+			TakenGear.keep(level, who, mine, player.getUUID(), player.getDisplayName().getString());
+			p.robbed += mine.isEmpty() ? 0 : 1;
+			return;
+		}
+		if (KitchenCompat.isPlayerCorpse(body)) {
+			// (g1, g2) a player's body: the same
+			robBody(level, who, body);
+			p.robbed++;
+			return;
+		}
 		List<ItemStack> taken = KitchenCompat.robBy(body, who);
 		if (taken.isEmpty()) {
 			return;
@@ -544,7 +929,9 @@ public final class Looters {
 				continue;
 			}
 			if (e instanceof Player player) {
+				// (one lying down isn't a threat: he may be what's being robbed)
 				if (!player.isSpectator() && !player.isCreative() && !player.isShiftKeyDown() && player.distanceTo(who) < SPOOK
+					&& PowersCompat.downedState(player) == 0
 					&& !KINDRED.containsKey(player.getUUID())) {
 					return player;
 				}
@@ -708,8 +1095,9 @@ public final class Looters {
 				continue;
 			}
 			PLOTS.remove(p.who);
-			// the sack's the crown's now
+			// the sack's the crown's now, and whatever of a player's he had on him the guard keeps as evidence (g7)
 			p.sack.clear();
+			TakenGear.confiscate(level, who);
 			Reputation.change(bringer, law, REP_BROUGHT);
 			bringer.sendSystemMessage(Component.translatable("message.jaymoskingdoms.looter.handed", law.name()).withStyle(ChatFormatting.GREEN));
 			for (int id : p.robbedFrom) {

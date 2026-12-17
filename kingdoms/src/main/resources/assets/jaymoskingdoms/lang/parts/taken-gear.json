@@ -1,0 +1,11 @@
+{
+  "message.jaymoskingdoms.mugging.come.0": "Stay down. This won't take long.",
+  "message.jaymoskingdoms.mugging.come.1": "Let's see what you were carrying.",
+  "message.jaymoskingdoms.mugging.come.2": "Don't get up. I'll have your things.",
+  "message.jaymoskingdoms.mugging.done.0": "That'll do. Much obliged.",
+  "message.jaymoskingdoms.mugging.done.1": "Nice. Better on me than on you.",
+  "message.jaymoskingdoms.mugging.done.2": "Off home with this, then.",
+  "tooltip.jaymoskingdoms.taken.yours": "Yours. Taken off you on day %s",
+  "tooltip.jaymoskingdoms.taken.theirs": "Taken off %s on day %s",
+  "tooltip.jaymoskingdoms.taken.by": "Carried off to %s"
+}

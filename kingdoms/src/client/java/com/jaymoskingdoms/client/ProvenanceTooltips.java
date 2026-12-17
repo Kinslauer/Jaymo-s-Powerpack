@@ -4,6 +4,7 @@ import com.jaymoskingdoms.Artworks;
 import com.jaymoskingdoms.Heirlooms;
 import com.jaymoskingdoms.Provenance;
 import com.jaymoskingdoms.StolenGoods;
+import com.jaymoskingdoms.TakenGear;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -39,6 +40,17 @@ final class ProvenanceTooltips {
 			StolenGoods.Mark stolen = StolenGoods.STOLEN == null ? null : stack.get(StolenGoods.STOLEN);
 			if (stolen != null) {
 				lines.add(Component.translatable("tooltip.jaymoskingdoms.stolen", stolen.day()).withStyle(ChatFormatting.DARK_RED));
+			}
+			TakenGear.Taken taken = TakenGear.TAKEN == null ? null : stack.get(TakenGear.TAKEN);
+			if (taken != null) {
+				// (gear a looter, mugger, captor or goblin took off a player: whose it is, and where it was carried off to)
+				var me = Minecraft.getInstance().player;
+				lines.add((me != null && me.getUUID().equals(taken.owner())
+					? Component.translatable("tooltip.jaymoskingdoms.taken.yours", taken.day())
+					: Component.translatable("tooltip.jaymoskingdoms.taken.theirs", taken.name(), taken.day())).withStyle(ChatFormatting.DARK_RED));
+				if (!taken.by().isEmpty()) {
+					lines.add(Component.translatable("tooltip.jaymoskingdoms.taken.by", taken.by()).withStyle(ChatFormatting.DARK_GRAY));
+				}
 			}
 			Provenance.Origin o = Provenance.ORIGIN == null ? null : stack.get(Provenance.ORIGIN);
 			if (o == null) {

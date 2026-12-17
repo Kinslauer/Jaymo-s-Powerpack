@@ -299,8 +299,13 @@ final class GuardSearches {
 	private static void lookedOver(ServerLevel level, Job j, Faction f) {
 		Entity corpse = j.target;
 		corpse.addTag(LOOKED_TAG);
+		// (and anything taken off a player, TakenGear: he keeps it as evidence, Andy's pick g7)
+		List<ItemStack> evidence = KitchenCompat.takeWhere(corpse, TakenGear::marked);
 		List<ItemStack> taken = KitchenCompat.takeWhere(corpse, s -> StolenGoods.known(s, f.id()));
 		if (taken.isEmpty()) {
+			if (!evidence.isEmpty()) {
+				say(level, j.guard, "body_found", Speech.YELLOW);
+			}
 			return;
 		}
 		List<ItemStack> found = StolenGoods.takeBack(level, f, taken);
@@ -326,6 +331,13 @@ final class GuardSearches {
 			}
 			taken.add(s.copy());
 			NpcPockets.set(target, i, ItemStack.EMPTY);
+		}
+		// (Andy's pick g7) anything on them taken off a player, worn or pocketed, he keeps as evidence; and they're taken in for it
+		List<ItemStack> evidence = TakenGear.confiscate(level, target);
+		if (taken.isEmpty() && !evidence.isEmpty()) {
+			say(level, j.guard, "found", Speech.RED);
+			Arrests.caughtWith(level, target, j.guard, f, "stolen_goods", 1 + Math.min(4, evidence.size()));
+			return;
 		}
 		ServerPlayer accuser = j.accuser == null ? null : level.getServer().getPlayerList().getPlayer(j.accuser);
 		if (taken.isEmpty()) {
