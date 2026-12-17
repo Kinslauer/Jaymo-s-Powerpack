@@ -52,7 +52,12 @@ public final class HeavyHoldClient {
 	 */
 	private static final class Better {
 		private static final Identifier ATTACK = Identifier.fromNamespaceAndPath("bettercombat", "attack");
-		/** Slow creep while holding LMB before the server's {@code HeavyHold.HOLD} arrives (so the swing never plays out on tick 0-2). */
+		/**
+		 * While LMB is held and the server's {@code HeavyHold.HOLD} is still on its way, the swing plays at its own pace this
+		 * far into its motion (ticks, the start of its wind-up, which every held heavy plays), then creeps at
+		 * {@link #PREDICT_RATE} so it never plays out before the server's word (it catches up to the hold once that comes).
+		 */
+		private static final float PREDICT_REACH = HeavyHold.CATCH + 1.0F;
 		private static final float PREDICT_RATE = 0.08F;
 		/** Max ticks we hold locally waiting for server sync before letting the swing finish naturally. */
 		private static final int PREDICT_MAX_TICKS = 6;
@@ -89,7 +94,7 @@ public final class HeavyHoldClient {
 				instanceof net.bettercombat.client.animation.AttackAnimationStack stack && stack.isActive()) {
 				Paced paced = new Paced(new Kept(stack.speed.speed, stack.speed.gears), 0.0F);
 				PACED.put(player, paced);
-				pace(stack, paced, PREDICT_RATE);
+				pace(stack, paced, predicted(paced));
 			}
 		}
 
@@ -118,7 +123,7 @@ public final class HeavyHoldClient {
 				boolean predict = player == Minecraft.getInstance().player && com.jaymospowers.client.combat.FightingClient.attackHeld()
 					&& started != null && now - started <= PREDICT_MAX_TICKS && stack.isActive();
 				if (predict) {
-					pace(stack, paced, PREDICT_RATE);
+					pace(stack, paced, predicted(paced));
 					return;
 				}
 				// let go as a plain blow (or the server never held it): caught up with the time since it began, then left to itself
@@ -148,6 +153,11 @@ public final class HeavyHoldClient {
 				return;
 			}
 			pace(stack, paced, Mth.clamp(want - paced.played, HeavyHold.SLOWEST, CATCH_UP));
+		}
+
+		/** The pace of a swing held before the server's word: its own up to {@link #PREDICT_REACH}, a creep after. */
+		private static float predicted(Paced paced) {
+			return Mth.clamp(PREDICT_REACH - paced.played, PREDICT_RATE, 1.0F);
 		}
 
 		/** The swing goes at {@code rate} of its own pace for the coming tick. */

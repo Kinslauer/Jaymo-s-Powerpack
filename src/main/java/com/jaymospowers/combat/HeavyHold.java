@@ -12,19 +12,24 @@ import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A heavy blow held, as everyone sees it. Andy (2026-11-30): "the hit should be held, gradually getting to the end of the
- * windup animation, then firing the damage window ... same attack that starts finishes". The blow's own motion goes on
- * playing, slowed: from where it was when it was caught ({@link #CATCH}) it creeps on to the end of its wind-up over
- * {@link #CREEP} ticks and stays there; let go, it runs on into the blow. Each motion keeps a clock of its own, so each asks
- * how far behind ({@link #delay}) or how fast ({@link #rate}) it should be.
+ * A heavy blow held, as everyone sees it. Andy (2026-11-30): "the hit should be held ... then firing the damage window ...
+ * same attack that starts finishes". Andy (2026-12-17): charged heavies "slowly go through the whole animation when they
+ * should play the start, and hold there, releasing at full speed when you let go". So the blow's own motion plays its
+ * wind-up at its own pace, eases to a stop at the end of it and stays there while the key is down; let go, it runs on into
+ * the blow over {@link #RELEASE} ticks, never slower than its own pace (the hold point sits at least that far from the
+ * blow). Each motion keeps a clock of its own, so each asks how far behind ({@link #delay}) or how fast ({@link #rate}) it
+ * should be.
  */
 public final class HeavyHold {
 	/** This far into a swing (ticks) a key still down slows it; the end of the wind-up, as a share of the ticks to the blow. */
 	public static final int CATCH = 1;
 	static final float WOUND = 0.65F, WOUND_LEAST = 0.4F;
-	/** How long it creeps on to the end of its wind-up (ticks); let go as a heavy, the blow lands this long after. */
-	static final float CREEP = 40.0F;
+	/** Held this long (ticks) past {@link #CATCH} before it's let go, it counts as fully charged ({@link #fullyWound}). */
+	static final float FULL = 40.0F;
+	/** Let go as a heavy, the blow lands this many ticks after. */
 	public static final int RELEASE = 3;
+	/** The last of the wind-up (ticks of its motion) eases to a stop rather than halting dead. */
+	static final float SETTLE = 2.0F;
 	/** The motion goes no slower than this (a share of its pace), for the libraries that can't stand still. */
 	public static final float SLOWEST = 0.001F;
 
@@ -40,12 +45,33 @@ public final class HeavyHold {
 			}
 			float go = released - start;
 			if (released < 0L || age <= go) {
-				float k = Mth.clamp((age - CATCH) / CREEP, 0.0F, 1.0F);
-				float wound = Math.min(Math.max(impact * WOUND, CATCH + WOUND_LEAST), Math.max(CATCH, impact - WOUND_LEAST));
-				return CATCH + (wound - CATCH) * k * (2.0F - k);
+				return held(age);
 			}
 			float from = at(go), since = age - go;
 			return since < left ? Mth.lerp(since / left, from, impact) : impact + since - left;
+		}
+
+		/**
+		 * Where the motion stops while held: the end of its wind-up, but never nearer the blow than {@link #RELEASE} ticks of
+		 * it, so the let-go runs at least at its own pace.
+		 */
+		public float wound() {
+			float wound = Math.min(Math.max(impact * WOUND, CATCH + WOUND_LEAST), Math.max(CATCH, impact - WOUND_LEAST));
+			return Math.max((float)CATCH, Math.min(wound, impact - RELEASE));
+		}
+
+		/**
+		 * Held: the wind-up plays at its own pace, then eases over its last {@link #SETTLE} ticks (taking twice that long, so
+		 * it slows evenly from full pace to still) and waits at {@link #wound}.
+		 */
+		private float held(float age) {
+			float span = wound() - CATCH, t = age - CATCH;
+			float settle = Math.min(SETTLE, span), from = span - settle;
+			if (t <= from) {
+				return CATCH + t;
+			}
+			float u = Math.min(t - from, 2.0F * settle);
+			return settle <= 0.0F ? CATCH + span : CATCH + from + u - u * u / (4.0F * settle);
 		}
 	}
 
@@ -86,10 +112,10 @@ public final class HeavyHold {
 		return Math.max(SLOWEST, hold.at(age + 1.0F) - hold.at(age));
 	}
 
-	/** Whether {@code who}'s heavy was held to the very end of its wind-up ({@link #CREEP}) before it was let go. */
+	/** Whether {@code who}'s heavy was held for a full charge ({@link #FULL}) before it was let go. */
 	public static boolean fullyWound(Entity who) {
 		Hold hold = who.getAttached(HOLD);
-		return hold != null && hold.released >= 0L && hold.released - hold.start >= CATCH + CREEP;
+		return hold != null && hold.released >= 0L && hold.released - hold.start >= CATCH + FULL;
 	}
 
 	/** How far into its motion {@code who}'s held swing is (ticks of that motion), or null with none. */
