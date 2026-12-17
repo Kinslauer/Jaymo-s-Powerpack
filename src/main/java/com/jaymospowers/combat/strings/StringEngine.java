@@ -310,7 +310,9 @@ public final class StringEngine {
 		state.bufferedAt = -1L;
 		state.early = false;
 		long now = Fighting.clashNow(player);
-		boolean going = state.index >= 0 && (now - Fighting.lastBlow(player) <= STRING_TICKS
+		// (Andy, 2026-12-17: a click sprinting opens the string with the sprint attack, blow 1: combat.SprintAttacks)
+		boolean sprint = com.jaymospowers.combat.SprintAttacks.may(player);
+		boolean going = !sprint && state.index >= 0 && (now - Fighting.lastBlow(player) <= STRING_TICKS
 			|| player.level().getGameTime() <= state.keptUntil);
 		state.keptUntil = Long.MIN_VALUE;
 		if (!going) {
@@ -322,7 +324,7 @@ public final class StringEngine {
 		place = Fighting.comboIndex(place);
 		// (Andy, 2026-12-17: the finisher "always plays as the 4th hit, regardless of where you start"; the keys steer the rest)
 		boolean fourth = place == PLACES - 1;
-		state.steer = fourth ? Steer.NONE : steer;
+		state.steer = fourth || sprint ? Steer.NONE : steer;
 		state.starting = true;
 		// (the Footings stance: the move is the footing's own for the key held, else the next of the footing stood in)
 		state.footingPick = StringPicks.DEFAULT;
@@ -354,6 +356,7 @@ public final class StringEngine {
 		try {
 			// (a riposte is quicker, the other grip slower or quicker: they set the landing themselves, and the rate the motion plays at)
 			float rate = Fighting.swingRate(player, (float) IMPACT[1] / impact);
+			com.jaymospowers.combat.SprintAttacks.starting(sprint);
 			boolean ours = Fighting.ownSwing(player, rate);
 			Fighting.clashMotion(player, ours, variant, rate);
 			// (the whoosh waits for the swing to go: a key still down then holds the blow wound up, and it's heard on the let-go)
@@ -363,6 +366,7 @@ public final class StringEngine {
 					0.35F, pitch);
 			}
 		} finally {
+			com.jaymospowers.combat.SprintAttacks.starting(false);
 			state.footingPick = StringPicks.DEFAULT;
 			state.starting = false;
 		}
@@ -380,7 +384,7 @@ public final class StringEngine {
 			sidestep(player);
 		}
 		// (Andy's s4: W, A and D carry you a short step their way; S doesn't, and you walk on through it)
-		if (ability == null && !Fighting.lunge(player) && !Fighting.launching(player)) {
+		if (ability == null && !Fighting.lunge(player) && !Fighting.launching(player) && !Fighting.sprintAttacking(player)) {
 			steerStep(player, state.steer);
 		}
 		for (Listener listener : LISTENERS) {
