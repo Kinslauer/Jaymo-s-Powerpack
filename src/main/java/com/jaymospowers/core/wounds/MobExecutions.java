@@ -149,7 +149,12 @@ public final class MobExecutions {
 		/** Something big (a ravager, the warden): it crushes them. */
 		CRUSH,
 		/** Empty hands: a stamp on the neck. */
-		STAMP
+		STAMP,
+		/**
+		 * A sword (Andy, 2026-12-17: "they stomp the head too", as a player's sword now does): two stamps on the head and a
+		 * last one through it, the skull caved in.
+		 */
+		HEAD_STOMP
 	}
 
 	/**
@@ -341,7 +346,8 @@ public final class MobExecutions {
 		if (!mob.getMainHandItem().isEmpty() && !Dismember.armless(mob)) {
 			return switch (Finishers.kind(mob.getMainHandItem())) {
 				case AXE, GREATSWORD -> Move.CHOP;
-				case SWORD, DAGGER, SPEAR, POLEARM -> Move.STAB;
+				case SWORD -> Move.HEAD_STOMP;
+				case DAGGER, SPEAR, POLEARM -> Move.STAB;
 				case BOW, CROSSBOW, GUN -> Move.SHOT;
 				case FIST -> bare(mob);
 				default -> Move.BLUDGEON;
@@ -560,6 +566,9 @@ public final class MobExecutions {
 			// tearing at them before the end
 			mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 			bite(level, victim, 0.8F);
+		} else if (e.move == Move.HEAD_STOMP && (t == STRIKE - 14 || t == STRIKE - 7)) {
+			// (two stamps on the head before the one through it)
+			stamp(level, victim, 0.8F);
 		} else if (t == STRIKE) {
 			strike(level, e, victim);
 		} else if (t >= SCENE_TICKS) {
@@ -588,7 +597,7 @@ public final class MobExecutions {
 		Mob mob = e.mob;
 		SoundEvent sound = switch (e.move) {
 			case CHOP -> mob instanceof Raider raider ? raider.getCelebrateSound() : SoundEvents.PLAYER_ATTACK_SWEEP;
-			case STAB, BLUDGEON, STAMP -> SoundEvents.PLAYER_ATTACK_SWEEP;
+			case STAB, BLUDGEON, STAMP, HEAD_STOMP -> SoundEvents.PLAYER_ATTACK_SWEEP;
 			case SHOT -> SoundEvents.CROSSBOW_LOADING_END.value();
 			case FANGS -> SoundEvents.EVOKER_PREPARE_ATTACK;
 			case POTION -> SoundEvents.WITCH_CELEBRATE;
@@ -651,6 +660,10 @@ public final class MobExecutions {
 				BladeBlood.blunt(victim, 16.0F);
 				Shakes.around(level, victim.position(), 10.0, 1.2F);
 			}
+			case HEAD_STOMP -> {
+				stamp(level, victim, 1.2F);
+				level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0F, pitch * 0.6F);
+			}
 			case BLUDGEON, STAMP -> {
 				level.playSound(null, x, y, z, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.HOSTILE, 0.8F, pitch * 0.7F);
 				level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0F, pitch * 0.6F);
@@ -667,6 +680,10 @@ public final class MobExecutions {
 		if (e.move == Move.CHOP && Dismember.canLoseParts(victim)) {
 			Dismember.sever(victim, Dismember.HEAD, mob);
 		}
+		if (e.move == Move.HEAD_STOMP && Dismember.canLoseParts(victim)) {
+			// the last stamp caves the skull in (a downed player's head too: no reviving that)
+			Dismember.crushSkull(victim, mob);
+		}
 		if (e.move == Move.CRUSH) {
 			// (a ravager or the warden brings its whole weight down: that death may burst them; no other execution does)
 			com.jaymospowers.core.BlastGore.crushes(victim);
@@ -674,6 +691,17 @@ public final class MobExecutions {
 		Downed.execute(level, victim, mob);
 		if (e.move == Move.CRUSH) {
 			com.jaymospowers.core.Crushing.mark(victim);
+		}
+	}
+
+	/** A stamp on the head: a heavy thud, the ground's own sound, and blood. */
+	private static void stamp(ServerLevel level, LivingEntity victim, float loud) {
+		double x = victim.getX(), y = victim.getY() + 0.2, z = victim.getZ();
+		level.playSound(null, x, y, z, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.HOSTILE, loud * 0.6F, 0.55F + level.getRandom().nextFloat() * 0.1F);
+		level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, loud, 0.7F);
+		BladeBlood.blunt(victim, 5.0F * loud);
+		if (victim instanceof ServerPlayer player) {
+			Shakes.send(player, WINDUP_SHAKE, victim.position());
 		}
 	}
 

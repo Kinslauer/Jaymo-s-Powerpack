@@ -980,6 +980,33 @@ public final class Finishers {
 	}
 
 	/**
+	 * Andy (2026-12-17), on a sword's Run Through: "this finisher looks awful, replace it with a head stomp". His picks: the
+	 * stomp ({@link Kind#STOMP}, Stamped Out) is a fallen-foe finisher for every weapon, no perk needed; with nothing picked
+	 * on the Within's Executions page a sword always stomps, and anything else in hand plays its own move or the stomp, one
+	 * in {@link #STOMP_SHARE} at random. Bare hands keep theirs (the neck snap; a zombie's stamp or head on the stone).
+	 */
+	public static final float STOMP_SHARE = 0.5F;
+
+	/** Whether a weapon of this hand's kind may stomp the head of a fallen foe (anything that finishes anyone but bare hands). */
+	public static boolean stomps(ItemStack stack) {
+		return !stack.isEmpty() && (kind(stack) != Kind.FIST || stack.isDamageableItem());
+	}
+
+	/** Whether the stomp is all {@code stack} plays with nothing picked (a sword's), rather than one of two at random. */
+	public static boolean alwaysStomps(ItemStack stack) {
+		return !stack.isEmpty() && kind(stack) == Kind.SWORD;
+	}
+
+	/** The fallen-foe finisher with nothing picked: the head stomp ({@link #STOMP_SHARE}), or the hand's usual ({@link #move}). */
+	static @Nullable Kind usualDowned(Player player, ItemStack stack, net.minecraft.util.RandomSource random) {
+		Kind own = move(player, stack);
+		if (own == null || !stomps(stack)) {
+			return own;
+		}
+		return alwaysStomps(stack) || random.nextFloat() < STOMP_SHARE ? Kind.STOMP : own;
+	}
+
+	/**
 	 * (0.20.100) A loaded gun's move: a future gun's (TaCZ's own) one-handed {@link Kind#FUTURE_SHOT}, or three shots when
 	 * it loads itself and has {@link #BURST_ROUNDS} in it ({@link Kind#FUTURE_AUTO} on full auto or burst, else
 	 * {@link Kind#FUTURE_BURST}); any other gun's Point Blank.
@@ -1490,7 +1517,7 @@ public final class Finishers {
 			return;
 		}
 		// (0.15.146) without Executioner, everyone's basic move; (0.15.114) with it, a bow with nothing to shoot slams
-		Kind kind = picked == null || picked == kind(stack) ? move(player, stack) : picked;
+		Kind kind = picked == null ? usualDowned(player, stack, level.getRandom()) : picked == kind(stack) ? move(player, stack) : picked;
 		if (kind != null && small(body) && sliced(kind)) {
 			// (2026-11-23) a small body isn't stabbed through: one quick slice
 			kind = Kind.SLICE;
@@ -2452,6 +2479,10 @@ public final class Finishers {
 		if ((kind == Kind.AXE || kind == Kind.K_HEAVY || StealthMoves.beheads(kind)) && Dismember.canLoseParts(body)) {
 			// the head comes off first (Kitchen's corpse goes without it)
 			Dismember.sever(body, Dismember.HEAD, player);
+		}
+		if (kind == Kind.STOMP && Dismember.canLoseParts(body)) {
+			// (Andy, 2026-12-17) the last stamp caves the skull in: bone, brain matter, the helmet off
+			Dismember.crushSkull(body, player);
 		}
 		Downed.execute(level, body, player);
 		if (kind.stealth() || kind == Kind.D_HIDDEN_BLADE) {

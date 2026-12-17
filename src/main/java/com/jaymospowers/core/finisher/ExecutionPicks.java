@@ -142,12 +142,14 @@ public final class ExecutionPicks {
 		Finishers.Kind own = Finishers.kind(stack);
 		if (own == Finishers.Kind.ROCK) {
 			out.add(new Option(own, ""));
+			out.add(new Option(Finishers.Kind.STOMP, ""));
 			return;
 		}
 		if (own == Finishers.Kind.FIST) {
 			// (not a weapon: a tool that wears slams; a torch or a loaf finishes nobody)
 			if (stack.isDamageableItem()) {
 				out.add(new Option(Finishers.Kind.SLAM, ""));
+				out.add(new Option(Finishers.Kind.STOMP, ""));
 			}
 			return;
 		}
@@ -156,6 +158,8 @@ public final class ExecutionPicks {
 			out.add(new Option(Finishers.Kind.IMPALE, ""));
 		}
 		out.add(new Option(Finishers.Kind.SLAM, ""));
+		// (Andy, 2026-12-17: the head stomp is every weapon's, no perk)
+		out.add(new Option(Finishers.Kind.STOMP, ""));
 	}
 
 	private static void behind(Player player, ItemStack stack, List<Option> out) {
@@ -196,7 +200,10 @@ public final class ExecutionPicks {
 			case DOWNED -> {
 				Finishers.Kind first = options.get(0).kind();
 				// (without Executioner, a weapon's own isn't open: everyone's basic move is)
-				yield List.of(options.get(0).open() || stack.isEmpty() ? first : Finishers.basic(first));
+				Finishers.Kind own = options.get(0).open() || stack.isEmpty() ? first : Finishers.basic(first);
+				// (Andy, 2026-12-17: a sword stomps the head; anything else its own or the stomp, at random)
+				yield Finishers.alwaysStomps(stack) ? List.of(Finishers.Kind.STOMP)
+					: Finishers.stomps(stack) && own != Finishers.Kind.STOMP ? List.of(own, Finishers.Kind.STOMP) : List.of(own);
 			}
 			case BEHIND -> {
 				// (with Tools of the Trade, the weapon's own, one of two at random where it has two; else the plain one)
