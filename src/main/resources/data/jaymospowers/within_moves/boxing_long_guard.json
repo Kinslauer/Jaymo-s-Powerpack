@@ -85,6 +85,30 @@
    ],
    "id": "Boxing.Punch.OVERHAND",
    "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Superman punch",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "posture"
+   ],
+   "id": "Boxing.Punch.SUPERMAN",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Spinning backfist",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Boxing.Punch.SPINNING_BACKFIST",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
   }
  ]
 }

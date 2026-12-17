@@ -103,6 +103,8 @@ public final class FightPit {
 	 */
 	static final int ARROW_SLIT = 0, LONG_GUARD = 1, BASTION = 2, NO_STYLE = 3;
 	static final int JAB = 0, CROSS = 1, LEAD_HOOK = 2, REAR_HOOK = 3, UPPERCUT = 4, PULL_COUNTER = 5, STRAIGHT = 6;
+	/** (Andy, 2026-12-17: NPCs throw the new moves too) Powers' elbow strike, spinning backfist, superman punch and hammer fist. */
+	static final int ELBOW = 16, SPINNING_BACKFIST = 17, SUPERMAN = 18, HAMMER_FIST = 19;
 	static final int SLIP_LEFT = 0, SLIP_RIGHT = 1, BOB = 2, PULL = 3, ROLL = 4;
 	/**
 	 * A villager's blow is thrown (his arm swings, his punch winds up) and lands this many ticks later, once the punch is
@@ -1019,14 +1021,22 @@ public final class FightPit {
 			bout.counter[i] = false;
 			return PULL_COUNTER;
 		}
-		int step = bout.step[i]++;
-		return switch (bout.style[i]) {
-			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its finisher)
-			case ARROW_SLIT -> new int[] {JAB, LEAD_HOOK, CROSS, UPPERCUT}[step % 4];
-			// jab, jab, cross, and the long straight
-			case LONG_GUARD -> new int[] {JAB, JAB, CROSS, STRAIGHT}[step % 4];
-			// the right jab, over and over, till a counter comes
-			case BASTION -> JAB;
+		return stringPunch(bout.style[i], bout.step[i]++);
+	}
+
+	/**
+	 * The {@code step}th punch of {@code style}'s string, for every NPC boxer (the pit's and the street's): every other
+	 * round of four mixes in the style's big moves (Andy, 2026-12-17: "NPCs use the new moves too").
+	 */
+	static int stringPunch(int style, int step) {
+		boolean big = step / 4 % 2 == 1;
+		return switch (style) {
+			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its finisher); then jab, elbow, cross, hammer fist
+			case ARROW_SLIT -> (big ? new int[] {JAB, ELBOW, CROSS, HAMMER_FIST} : new int[] {JAB, LEAD_HOOK, CROSS, UPPERCUT})[step % 4];
+			// jab, jab, cross, and the long straight; then jab, jab, the superman punch and the spinning backfist
+			case LONG_GUARD -> (big ? new int[] {JAB, JAB, SUPERMAN, SPINNING_BACKFIST} : new int[] {JAB, JAB, CROSS, STRAIGHT})[step % 4];
+			// the right jab, over and over, till a counter comes; now and then an elbow, or the spinning backfist
+			case BASTION -> step % 8 == 3 ? ELBOW : step % 8 == 7 ? SPINNING_BACKFIST : JAB;
 			default -> step % 2 == 0 ? JAB : CROSS;
 		};
 	}

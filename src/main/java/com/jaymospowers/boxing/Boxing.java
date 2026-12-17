@@ -138,12 +138,21 @@ public final class Boxing {
 		/** A lead hook thrown as the boxer pivots off the line, so the foe comes on into nothing. */
 		CHECK_HOOK,
 		/** The cross bent down to the body. */
-		BODY_CROSS;
+		BODY_CROSS,
+		// (Andy, 2026-12-17, "add new moves to fists ... in the same way": four big ones, in the styles' pick lists)
+		/** The lead elbow swung level across, short and hard, the hips turned right through it. */
+		ELBOW,
+		/** The rear hand: the boxer spins right round on the balls of the feet and the back of the fist whips out across. */
+		SPINNING_BACKFIST,
+		/** A hop off the rear foot, that leg kicked back, into a cross thrown as the lead foot lands. */
+		SUPERMAN,
+		/** The rear fist raised high and brought straight down like a hammer, the body bent in over it. */
+		HAMMER_FIST;
 
 		/** Whether the lead hand throws it (else the rear). */
 		public boolean lead() {
 			return switch (this) {
-				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK -> true;
+				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK, ELBOW -> true;
 				default -> false;
 			};
 		}
@@ -197,11 +206,17 @@ public final class Boxing {
 			return switch (this) {
 				// (Andy, 2026-12-10: four more each)
 				case ARROW_SLIT -> java.util.List.of(Punch.JAB, Punch.LEAD_HOOK, Punch.CROSS, Punch.UPPERCUT,
-					Punch.REAR_HOOK, Punch.LEAD_BODY_HOOK, Punch.SHOVEL_HOOK, Punch.LEAD_UPPERCUT);
+					Punch.REAR_HOOK, Punch.LEAD_BODY_HOOK, Punch.SHOVEL_HOOK, Punch.LEAD_UPPERCUT,
+					// (Andy, 2026-12-17: the new moves, each where it suits the style: in close, the elbow and the hammer fist)
+					Punch.ELBOW, Punch.HAMMER_FIST);
 				case LONG_GUARD -> java.util.List.of(Punch.JAB, Punch.CROSS, Punch.STRAIGHT,
-					Punch.DOUBLE_JAB, Punch.BODY_JAB, Punch.STEP_STRAIGHT, Punch.OVERHAND);
+					Punch.DOUBLE_JAB, Punch.BODY_JAB, Punch.STEP_STRAIGHT, Punch.OVERHAND,
+					// (at range: the superman punch closes it, the spinning backfist surprises)
+					Punch.SUPERMAN, Punch.SPINNING_BACKFIST);
 				case BASTION -> java.util.List.of(Punch.JAB, Punch.CROSS,
-					Punch.REAR_HOOK, Punch.CHECK_HOOK, Punch.LEAD_UPPERCUT, Punch.BODY_CROSS);
+					Punch.REAR_HOOK, Punch.CHECK_HOOK, Punch.LEAD_UPPERCUT, Punch.BODY_CROSS,
+					// (off a turned blow: the elbow in close, the spinning backfist off the pivot)
+					Punch.ELBOW, Punch.SPINNING_BACKFIST);
 			};
 		}
 
@@ -726,7 +741,9 @@ public final class Boxing {
 		}
 		return punch.body() ? 0.8F : switch (punch) {
 			case JAB, DOUBLE_JAB -> 1.3F;
-			case CROSS, STEP_STRAIGHT, OVERHAND -> 0.9F;
+			case CROSS, STEP_STRAIGHT, OVERHAND, SUPERMAN -> 0.9F;
+			case ELBOW, HAMMER_FIST -> 0.8F;
+			case SPINNING_BACKFIST -> 1.15F;
 			default -> 1.05F;
 		};
 	}

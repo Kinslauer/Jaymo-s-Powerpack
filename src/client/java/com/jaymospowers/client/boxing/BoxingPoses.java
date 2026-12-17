@@ -100,13 +100,13 @@ public final class BoxingPoses {
 	 */
 	/** How far a straight's windup draws the glove itself back (of the arm's whole reach; the body coils the rest). */
 	static final float STRAIGHT_GLOVE_COIL = 0.05F;
-	static final float STRAIGHT_COIL = 0.3F, HOOK_COIL = 0.4F, UPPERCUT_DIP = 0.15F;
+	static final float STRAIGHT_COIL = 0.3F, HOOK_COIL = 0.45F, UPPERCUT_DIP = 0.18F;
 	/**
 	 * (Jung: "the torso set more over the hits") How far each punch leans the trunk in about the hips (the cross's
 	 * and the hook's are with their own numbers), and how much deeper it sits into the knees as it lands (radians);
 	 * a hook's tilt over the leg on its side.
 	 */
-	static final float JAB_LEAN = 0.12F, JAB_DUCK = 0.08F, CROSS_DUCK = 0.12F, HOOK_DUCK = 0.1F, HOOK_TILT = 0.07F, UPPERCUT_DUCK = 0.2F;
+	static final float JAB_LEAN = 0.15F, JAB_DUCK = 0.1F, CROSS_DUCK = 0.14F, HOOK_DUCK = 0.12F, HOOK_TILT = 0.09F, UPPERCUT_DUCK = 0.24F;
 	/**
 	 * (Jung: "animations don't awkwardly cancel mid-frame") A punch told while the last one is still coming home waits for
 	 * it to come most of the way home, and winds up quicker to land on time; its windup is never shown shorter than this (ticks).
@@ -124,7 +124,7 @@ public final class BoxingPoses {
 	 * right through, the body leaning into it, the rear knee turned in on the ball of the foot, and the lead glove
 	 * brought home to the cheek (its upper arm's pitch and turn in, and its fold).
 	 */
-	static final float STRAIGHT_PITCH = -1.57F, CROSS_TURN = 0.75F, CROSS_LEAN = 0.2F, CROSS_KNEE = 0.5F, HOME_PITCH = -1.6F, HOME_IN = 0.0F, HOME_FOLD = -0.6F;
+	static final float STRAIGHT_PITCH = -1.57F, CROSS_TURN = 0.82F, CROSS_LEAN = 0.24F, CROSS_KNEE = 0.6F, HOME_PITCH = -1.6F, HOME_IN = 0.0F, HOME_FOLD = -0.6F;
 	/**
 	 * A hook, after the lesson Jung sent ("Throw a Perfect Lead and Rear Hook"): the arm level at shoulder height, the
 	 * elbow open between a right angle and 120 degrees (so the fist reaches, rather than hugging the chest), swung from
@@ -133,7 +133,7 @@ public final class BoxingPoses {
 	 * fold across, the body's turn, the pivoting leg's turn and the lean into it. Light in a string (the Arrow Slit's
 	 * flurry); the full hook is the one a slip to the side sets up.
 	 */
-	static final float HOOK_PITCH = -1.5F, HOOK_FROM = -1.0F, HOOK_TO = 0.2F, HOOK_ACROSS = 0.9F, HOOK_TURN = 0.7F, HOOK_PIVOT = 0.6F, HOOK_LEAN = 0.14F;
+	static final float HOOK_PITCH = -1.5F, HOOK_FROM = -1.0F, HOOK_TO = 0.2F, HOOK_ACROSS = 0.9F, HOOK_TURN = 0.78F, HOOK_PIVOT = 0.7F, HOOK_LEAN = 0.17F;
 	static final float LIGHT_HOOK_FROM = -0.55F, LIGHT_HOOK_TO = 0.15F, LIGHT_HOOK_ACROSS = 1.1F, LIGHT_HOOK_TURN = 0.4F, LIGHT_HOOK_PIVOT = 0.35F;
 	/** A hook's timing, as shares of the punch: the arm is up into the swing by the first, lands at the second, and is on its way home over the last. */
 	static final float HOOK_UP = 0.15F, HOOK_LANDS = 0.55F, HOOK_HOME = 0.3F;
@@ -160,10 +160,35 @@ public final class BoxingPoses {
 	static final float CHECK_PIVOT = 0.9F, CHECK_TURN = 0.45F, CHECK_SIDE = 0.1F;
 	/** A shovel hook: the lead fist scooped up and in from by the hip, the elbow tucked to the ribs; the knees dip into it. */
 	static final float SHOVEL_FROM = 0.05F, SHOVEL_TO = -1.05F, SHOVEL_IN = 0.5F, SHOVEL_FOLD = -1.25F, SHOVEL_DUCK = 0.28F;
+	/**
+	 * (Andy, 2026-12-17) An elbow strike: the lead upper arm raised level and swung in from out wide, the forearm folded
+	 * tight across so the point of the elbow leads; the shoulder lifts, the hips turn right through and the lead foot pivots.
+	 */
+	static final float ELBOW_PITCH = -1.6F, ELBOW_FROM = -0.75F, ELBOW_TO = 0.55F, ELBOW_ACROSS = 2.3F, ELBOW_LIFT = 0.7F, ELBOW_TURN = 0.9F,
+		ELBOW_LEAN = 0.16F;
+	/**
+	 * A spinning backfist: over the windup the boxer turns his back on the foe (half a turn, on the balls of the feet,
+	 * the rear fist tucked across the chest); then he comes on round, the rear arm whipping out to the side, the back of
+	 * the fist landing at three quarters of the turn ({@code SPIN_LANDS} of the punch), and the turn finishes on the way
+	 * home. The tucked arm's pitch, turn in and fold; the struck arm's pitch, turn (out) and fold.
+	 */
+	static final float SPIN_LANDS = 0.45F, SPIN_TUCK_PITCH = -1.35F, SPIN_TUCK_IN = 0.55F, SPIN_TUCK_FOLD = 1.8F,
+		SPIN_HIT_PITCH = -1.55F, SPIN_HIT_IN = -1.35F, SPIN_HIT_FOLD = -0.15F, SPIN_LEAN = 0.08F;
+	/**
+	 * A superman punch: over the windup the boxer hops (pixels up) off the rear foot, that leg kicked back and the lead
+	 * knee up; the cross goes out as he lands, the lead foot stepping in and the body stretched in behind it.
+	 */
+	static final float HOP = 3.0F, HOP_KICK = 0.9F, HOP_KNEE = 0.5F, HOP_STAGGER = 0.4F, HOP_LEAN = 0.16F;
+	/** A hammer fist: the rear fist raised high behind the head over the windup, then brought straight down in front, the trunk bent in over it. */
+	static final float HAMMER_FROM = -2.9F, HAMMER_TO = -0.85F, HAMMER_IN = 0.15F, HAMMER_FOLD_FROM = -1.7F, HAMMER_FOLD_TO = -0.3F,
+		HAMMER_BACK = -0.1F, HAMMER_LEAN = 0.38F, HAMMER_DUCK = 0.26F, HAMMER_TURN = 0.4F;
 	/** First person: how far a punching arm goes forward, in toward the middle and up (blocks), for a straight punch, a hook and an uppercut. */
 	static final float[] FIRST_STRAIGHT = {0.5F, 0.12F, 0.04F}, FIRST_HOOK = {0.38F, 0.32F, 0.05F}, FIRST_UPPERCUT = {0.2F, 0.1F, 0.3F};
 	/** ... a body shot (lower), an overhand (coming down from above) and a shovel hook (low and in). */
 	static final float[] FIRST_BODY = {0.42F, 0.12F, -0.22F}, FIRST_OVERHAND = {0.44F, 0.24F, 0.18F}, FIRST_SHOVEL = {0.26F, 0.26F, 0.08F};
+	/** ... an elbow (short, swung across), a spinning backfist (swept in from out wide), a superman punch (long) and a hammer fist (down in front). */
+	static final float[] FIRST_ELBOW = {0.22F, 0.34F, 0.08F}, FIRST_SPIN = {0.4F, 0.36F, 0.06F}, FIRST_SUPERMAN = {0.6F, 0.12F, 0.06F},
+		FIRST_HAMMER = {0.4F, 0.1F, -0.08F};
 	/** An evade's pose lasts this long (ticks): a slip's lean to the side, a bob's duck, a pull's lean back, a shoulder roll's turn and lift. */
 	static final float MOVE_TICKS = 8.0F, ROLL_TURN = 0.6F, ROLL_UP = 1.0F;
 	/**
@@ -197,7 +222,7 @@ public final class BoxingPoses {
 	 * {@code moveAge}: ticks since the evade began.
 	 */
 	public record Look(Boxing.Style style, int spent, Boxing.@Nullable Punch punch, float wind, float punchAt, boolean heavy, BoxingEvades.@Nullable Move move,
-		float moveAge, boolean blocking, boolean adapted, int line) {
+		float moveAge, boolean blocking, boolean adapted, int line, float inspect) {
 	}
 
 	// ===== a line whose style isn't known: the Z Fighter's guard, adapted to it ======================================
@@ -263,10 +288,12 @@ public final class BoxingPoses {
 		float headSide;
 		/** The stance's base ({@link #base}), and how much deeper an evade or punch bends the knees. */
 		float spread, stagger, knees, blade, duck;
+		/** How far the whole boxer is off the ground (pixels: a superman punch's hop). */
+		float lift;
 		boolean based;
 
 		void reset() {
-			pitch = curl = side = twist = evadePitch = evadeSide = guardTwist = headSide = spread = stagger = knees = blade = duck = 0.0F;
+			pitch = curl = side = twist = evadePitch = evadeSide = guardTwist = headSide = spread = stagger = knees = blade = duck = lift = 0.0F;
 			punching = null;
 			ride = 0.0F;
 			based = false;
@@ -375,7 +402,16 @@ public final class BoxingPoses {
 		// (guard stances) a line whose style they don't know: the Z Fighter's guard, adapted to it
 		int line = com.jaymospowers.combat.GuardStances.stance(player);
 		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyle(line) != style;
-		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking(), adapted, line));
+		// (Andy, 2026-12-17) looking the fists over: how far in (ticks), or -1
+		long began = com.jaymospowers.combat.WeaponShow.inspecting(player);
+		float inspect = began >= 0 && punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.fighting(player)
+			? player.level().getGameTime() - began + partialTicks : -1.0F;
+		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking(), adapted, line, inspect));
+		if (player == net.minecraft.client.Minecraft.getInstance().player) {
+			float spin = spin(punch, wind, punchAt) * Mth.RAD_TO_DEG;
+			localSpin = style == Boxing.Style.BASTION ? -spin : spin;
+			localSpinAt = player.level().getGameTime() + partialTicks;
+		}
 	}
 
 	/**
@@ -405,7 +441,7 @@ public final class BoxingPoses {
 			? BoxingEvades.Move.values()[move] : null;
 		int line = shown == Boxing.Style.ARROW_SLIT ? com.jaymospowers.combat.GuardStances.HIGH
 			: shown == Boxing.Style.BASTION ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
-		humanoidState.setData(KEY, new Look(shown, Boxing.FRESH, thrown, wind, punchAt, false, made, moveAge, blocking, false, line));
+		humanoidState.setData(KEY, new Look(shown, Boxing.FRESH, thrown, wind, punchAt, false, made, moveAge, blocking, false, line, -1.0F));
 		return apply(humanoid, humanoidState);
 	}
 
@@ -501,6 +537,9 @@ public final class BoxingPoses {
 			}
 		} else {
 			turn += stance(model, look.style(), lead, rear, leadElbow, rearElbow, leadRight, time);
+			if (look.inspect() >= 0.0F && !swinging && look.move() == null) {
+				inspect(model, look.inspect(), lead, rear, leadElbow, rearElbow, leadRight);
+			}
 		}
 		float stood = turn;
 		if (swinging && !look.blocking()) {
@@ -641,6 +680,10 @@ public final class BoxingPoses {
 	 * jab, cross and lead hook aimed low, the knees bent into them), a <b>stepping straight</b> (the lead foot steps in),
 	 * an <b>overhand</b> (looped down over the top), a <b>check hook</b> (pivoting off the line as it lands) and a
 	 * <b>shovel hook</b> (scooped in under the ribs off the lead hand).</li>
+	 * <li>The 2026-12-17 ones (Andy, "add new moves to fists"): an <b>elbow strike</b> (the lead elbow swung level across,
+	 * the hips right through it), a <b>spinning backfist</b> (a whole turn, the back of the rear fist landing at three
+	 * quarters), a <b>superman punch</b> (a hop off the rear foot, that leg kicked back, into the cross) and a <b>hammer
+	 * fist</b> (raised high and brought straight down, the body bent in over it).</li>
 	 * </ul>
 	 */
 	private static float punch(HumanoidModel<?> model, Look look, ModelPart lead, ModelPart rear, Elbow leadElbow, Elbow rearElbow, boolean leadRight) {
@@ -670,7 +713,7 @@ public final class BoxingPoses {
 				TRUNK.duck += (JAB_DUCK + (body ? BODY_DUCK : 0.0F)) * forward;
 				return JAB_TURN * out;
 			}
-			case CROSS, STRAIGHT, PULL_COUNTER, STEP_STRAIGHT, BODY_CROSS -> {
+			case CROSS, STRAIGHT, PULL_COUNTER, STEP_STRAIGHT, BODY_CROSS, SUPERMAN -> {
 				TRUNK.punching = rear;
 				// the windup coils the body; the glove barely leaves the chin, so it isn't drawn back into the face
 				float straight = Math.max(out, -STRAIGHT_GLOVE_COIL);
@@ -683,6 +726,15 @@ public final class BoxingPoses {
 					// the lead foot steps in with it, and the whole body goes behind the punch
 					TRUNK.stagger += STEP_STAGGER * forward;
 					bend(model, STEP_LEAN * forward);
+				}
+				if (thrown == Boxing.Punch.SUPERMAN) {
+					// the hop: up off the rear foot over the windup, that leg kicked back and the lead knee up; down as the cross goes out
+					float up = winding ? Mth.sin(look.wind() * Mth.HALF_PI) : 1.0F - Mth.clamp(at / SNAP, 0.0F, 1.0F);
+					TRUNK.lift += HOP * up;
+					(leadRight ? model.leftLeg : model.rightLeg).xRot += HOP_KICK * up;
+					(leadRight ? model.rightLeg : model.leftLeg).xRot -= HOP_KNEE * up;
+					TRUNK.stagger += HOP_STAGGER * forward;
+					bend(model, HOP_LEAN * forward);
 				}
 				// the rear knee turns in as the hip comes through
 				(leadRight ? model.leftLeg : model.rightLeg).yRot += (leadRight ? CROSS_KNEE : -CROSS_KNEE) * forward;
@@ -705,8 +757,9 @@ public final class BoxingPoses {
 				(leadRight ? model.leftLeg : model.rightLeg).yRot += (leadRight ? CROSS_KNEE : -CROSS_KNEE) * over;
 				return -CROSS_TURN * (winding ? -HOOK_COIL * coil : over);
 			}
-			case LEAD_HOOK, REAR_HOOK, LEAD_BODY_HOOK, CHECK_HOOK -> {
-				boolean leading = thrown.lead(), heavy = look.heavy();
+			case LEAD_HOOK, REAR_HOOK, LEAD_BODY_HOOK, CHECK_HOOK, ELBOW -> {
+				boolean elbowStrike = thrown == Boxing.Punch.ELBOW;
+				boolean leading = thrown.lead(), heavy = look.heavy() || elbowStrike;
 				ModelPart arm = leading ? lead : rear;
 				TRUNK.punching = arm;
 				boolean right = leading == leadRight;
@@ -714,22 +767,27 @@ public final class BoxingPoses {
 				float home = Math.min(1.0F, (1.0F - at) / HOOK_HOME);
 				float in = winding ? coil : home;
 				float sweep = winding ? 0.0F : Mth.sin(Mth.clamp(at / HOOK_LANDS, 0.0F, 1.0F) * Mth.HALF_PI);
-				reach(arm, right, HOOK_PITCH + (body ? BODY_DROP : 0.0F), Mth.lerp(sweep, heavy ? HOOK_FROM : LIGHT_HOOK_FROM, heavy ? HOOK_TO : LIGHT_HOOK_TO), in);
+				float from = elbowStrike ? ELBOW_FROM : heavy ? HOOK_FROM : LIGHT_HOOK_FROM, to = elbowStrike ? ELBOW_TO : heavy ? HOOK_TO : LIGHT_HOOK_TO;
+				reach(arm, right, elbowStrike ? ELBOW_PITCH : HOOK_PITCH + (body ? BODY_DROP : 0.0F), Mth.lerp(sweep, from, to), in);
 				arm.zRot = 0.0F;
 				Elbow elbow = leading ? leadElbow : rearElbow;
 				if (!winding || look.wind() > 0.5F) {
-					elbow.across(heavy ? HOOK_ACROSS : LIGHT_HOOK_ACROSS);
+					elbow.across(elbowStrike ? ELBOW_ACROSS : heavy ? HOOK_ACROSS : LIGHT_HOOK_ACROSS);
+				}
+				if (elbowStrike) {
+					// the shoulder comes up behind the point of the elbow
+					arm.y -= ELBOW_LIFT * in;
 				}
 				// the hips turn with it: the foot on the punching side pivots, and the body leans a little in
 				float through = winding ? -HOOK_COIL * coil : Mth.lerp(sweep, -HOOK_COIL, 1.0F) * home;
 				float planted = Math.max(0.0F, through);
 				ModelPart leg = right ? model.rightLeg : model.leftLeg;
 				leg.yRot += (right ? -1.0F : 1.0F) * (heavy ? HOOK_PIVOT : LIGHT_HOOK_PIVOT) * planted;
-				bend(model, (HOOK_LEAN + (body ? BODY_LEAN : 0.0F)) * planted);
+				bend(model, (elbowStrike ? ELBOW_LEAN : HOOK_LEAN + (body ? BODY_LEAN : 0.0F)) * planted);
 				// the weight sits over the leg on the punching side
 				TRUNK.side += (right ? -HOOK_TILT : HOOK_TILT) * planted;
 				TRUNK.duck += (HOOK_DUCK + (body ? BODY_DUCK : 0.0F)) * planted;
-				float turned = (heavy ? HOOK_TURN : LIGHT_HOOK_TURN) * through;
+				float turned = (elbowStrike ? ELBOW_TURN : heavy ? HOOK_TURN : LIGHT_HOOK_TURN) * through;
 				if (thrown == Boxing.Punch.CHECK_HOOK) {
 					// it lands as the boxer pivots on the lead foot: the rear leg swings round, the body turns off the line
 					ModelPart rearLeg = leadRight ? model.leftLeg : model.rightLeg;
@@ -738,6 +796,53 @@ public final class BoxingPoses {
 					turned += CHECK_TURN * planted;
 				}
 				return leading ? turned : -turned;
+			}
+			case SPINNING_BACKFIST -> {
+				// the turn, in the stance's own sense (positive brings the lead shoulder on): the rear shoulder goes away first,
+				// half a turn over the windup (his back to the foe), on round to land at three quarters, and home to a whole turn
+				float spin = spin(thrown, look.wind(), at);
+				// (both arms go round with the body: none is left aimed while it turns)
+				TRUNK.punching = null;
+				float hit = winding ? 0.0F : at < SPIN_LANDS ? Mth.sin(at / SPIN_LANDS * Mth.HALF_PI) : Math.min(1.0F, (1.0F - at) / HOOK_HOME);
+				float tuck = winding ? coil : 1.0F - hit;
+				if (hit > 0.0F) {
+					reach(rear, !leadRight, Mth.lerp(hit, SPIN_TUCK_PITCH, SPIN_HIT_PITCH), Mth.lerp(hit, SPIN_TUCK_IN, SPIN_HIT_IN), 1.0F);
+					rearElbow.across(Mth.lerp(hit, SPIN_TUCK_FOLD, 0.0F));
+					if (hit > 0.7F) {
+						rearElbow.forward(SPIN_HIT_FOLD);
+					}
+				} else {
+					reach(rear, !leadRight, SPIN_TUCK_PITCH, SPIN_TUCK_IN, tuck);
+					if (tuck > 0.5F) {
+						rearElbow.across(SPIN_TUCK_FOLD);
+					}
+				}
+				rear.zRot = 0.0F;
+				homeLead(lead, leadElbow, leadRight, Math.max(tuck, hit));
+				// the feet pivot round under him and the head turns with the shoulders (spotting the foe again first)
+				float world = leadRight ? -spin : spin;
+				model.rightLeg.yRot += world;
+				model.leftLeg.yRot += world;
+				model.head.yRot += leadRight ? -Math.min(Mth.TWO_PI, spin * 1.1F) : Math.min(Mth.TWO_PI, spin * 1.1F);
+				bend(model, SPIN_LEAN * hit);
+				TRUNK.duck += HOOK_DUCK * Mth.sin(spin * 0.5F);
+				return spin;
+			}
+			case HAMMER_FIST -> {
+				TRUNK.punching = rear;
+				// raised high behind the head over the windup, then brought straight down in front, and home over the end
+				float home = Math.min(1.0F, (1.0F - at) / HOOK_HOME);
+				float down = winding ? 0.0F : Mth.sin(Mth.clamp(at / SNAP, 0.0F, 1.0F) * Mth.HALF_PI);
+				reach(rear, !leadRight, Mth.lerp(down, HAMMER_FROM, HAMMER_TO), HAMMER_IN, winding ? coil : home);
+				rear.zRot = 0.0F;
+				rearElbow.forward(Mth.lerp(down, HAMMER_FOLD_FROM, HAMMER_FOLD_TO));
+				homeLead(lead, leadElbow, leadRight, winding ? coil : home);
+				// the trunk rears back a little as it goes up, then bends in over the blow, down into the knees
+				float over = winding ? 0.0F : down * home;
+				bend(model, winding ? HAMMER_BACK * coil : HAMMER_LEAN * over);
+				TRUNK.duck += HAMMER_DUCK * over;
+				(leadRight ? model.leftLeg : model.rightLeg).yRot += (leadRight ? CROSS_KNEE : -CROSS_KNEE) * over;
+				return -HAMMER_TURN * over;
 			}
 			case UPPERCUT, LEAD_UPPERCUT, SHOVEL_HOOK -> {
 				// the windup drops the fist by the hip and dips the body; then it rises (the shovel hook scoops in under the ribs)
@@ -758,6 +863,83 @@ public final class BoxingPoses {
 			}
 		}
 		return 0.0F;
+	}
+
+	/**
+	 * (Andy, 2026-12-17: "crack the knuckles, roll the wrists, raise the guard"; no fingers to crack, so it is in the
+	 * arms and shoulders) A boxer's inspect, {@code age} ticks in, over the stance: the fists come together in front of
+	 * the chest and press (the three cracks a jolt of the shoulders each), then go out ahead and the wrists roll round
+	 * while the head rolls the neck, then the guard comes back up with a bounce. Its stages' ends (ticks), out of
+	 * {@code WeaponShow#INSPECT_TICKS}; the fists-together arms' pitch, turn in and fold; the wrist roll's.
+	 */
+	static final float INSPECT_IN = 8.0F, INSPECT_CRACKS = 28.0F, INSPECT_ROLLS = 48.0F, INSPECT_END = 64.0F;
+	static final float CRACK_PITCH = -0.95F, CRACK_IN = 0.6F, CRACK_FOLD = -1.45F, CRACK_JOLT = 0.18F, CRACK_SHRUG = 0.8F;
+	static final float ROLL_PITCH = -1.25F, ROLL_IN = 0.22F, ROLL_FOLD = -0.75F, ROLL_CIRCLE = 0.14F, ROLL_RATE = 0.7F, NECK_ROLL = 0.22F;
+
+	private static void inspect(HumanoidModel<?> model, float age, ModelPart lead, ModelPart rear, Elbow leadElbow, Elbow rearElbow, boolean leadRight) {
+		if (age >= INSPECT_END) {
+			return;
+		}
+		if (age < INSPECT_CRACKS) {
+			float w = Mth.clamp(age / INSPECT_IN, 0.0F, 1.0F);
+			w = w * w * (3.0F - 2.0F * w);
+			// a crack at a third, two thirds and the end of the press: the fists push down and the shoulders jolt
+			float press = (age - INSPECT_IN) / (INSPECT_CRACKS - INSPECT_IN) * 3.0F;
+			float jolt = press > 0.0F ? Math.max(0.0F, 1.0F - Math.abs(press - Mth.floor(press) - 0.5F) * 6.0F) : 0.0F;
+			reach(lead, leadRight, CRACK_PITCH + CRACK_JOLT * jolt, CRACK_IN, w);
+			reach(rear, !leadRight, CRACK_PITCH + CRACK_JOLT * jolt, CRACK_IN, w);
+			leadElbow.forward(Mth.lerp(w, leadElbow.fold, CRACK_FOLD));
+			rearElbow.forward(Mth.lerp(w, rearElbow.fold, CRACK_FOLD));
+			lead.y -= CRACK_SHRUG * jolt;
+			rear.y -= CRACK_SHRUG * jolt;
+			model.head.xRot += 0.25F * w;
+			return;
+		}
+		float w = age < INSPECT_ROLLS ? 1.0F : 1.0F - (age - INSPECT_ROLLS) / (INSPECT_END - INSPECT_ROLLS);
+		w = w * w * (3.0F - 2.0F * w);
+		// the wrists rolled round, each the other way about, and the neck rolled with them
+		float t = age - INSPECT_CRACKS;
+		reach(lead, leadRight, ROLL_PITCH + ROLL_CIRCLE * Mth.sin(t * ROLL_RATE), ROLL_IN + ROLL_CIRCLE * Mth.cos(t * ROLL_RATE), w);
+		reach(rear, !leadRight, ROLL_PITCH + ROLL_CIRCLE * Mth.cos(t * ROLL_RATE), ROLL_IN + ROLL_CIRCLE * Mth.sin(t * ROLL_RATE), w);
+		leadElbow.forward(Mth.lerp(w, leadElbow.fold, ROLL_FOLD));
+		rearElbow.forward(Mth.lerp(w, rearElbow.fold, ROLL_FOLD));
+		model.head.zRot += NECK_ROLL * Mth.sin(t * ROLL_RATE * 0.5F) * w;
+		// and back up into the guard with a bounce on the knees
+		TRUNK.duck += 0.12F * Mth.sin((1.0F - w) * Mth.PI);
+	}
+
+	/**
+	 * How far round a spinning move has turned the boxer (radians, in the stance's own sense: positive brings the lead
+	 * shoulder on), {@code wind} through its windup and {@code at} through the punch; 0 for any other.
+	 */
+	static float spin(Boxing.@Nullable Punch punch, float wind, float at) {
+		if (punch != Boxing.Punch.SPINNING_BACKFIST) {
+			return 0.0F;
+		}
+		if (wind < 1.0F) {
+			return Mth.PI * (0.5F - 0.5F * Mth.cos(wind * Mth.PI));
+		}
+		if (at < SPIN_LANDS) {
+			return Mth.PI + Mth.HALF_PI * Mth.sin(at / SPIN_LANDS * Mth.HALF_PI);
+		}
+		return Mth.PI * 1.5F + Mth.HALF_PI * Mth.sin(Math.min(1.0F, (at - SPIN_LANDS) / (1.0F - SPIN_LANDS)) * Mth.HALF_PI);
+	}
+
+	/** The spin the local player's own boxer was last drawn at (degrees, positive to the right), and when (game time + partial ticks). */
+	private static float localSpin;
+	private static float localSpinAt = -1000.0F;
+
+	/**
+	 * (Andy, 2026-12-17: "any turning attacks need to really turn the player camera too") In first person the view
+	 * turns right round with a spinning move, from the spin the boxer's own body was last drawn at.
+	 */
+	public static void applyCamera(com.mojang.blaze3d.vertex.PoseStack poseStack, float partialTicks) {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		if (minecraft.player == null || minecraft.options.getCameraType() != net.minecraft.client.CameraType.FIRST_PERSON || localSpin == 0.0F
+			|| minecraft.player.level().getGameTime() + partialTicks - localSpinAt > 2.0F) {
+			return;
+		}
+		poseStack.rotateDegrees(com.mojang.math.Axis.YP, localSpin);
 	}
 
 	/** The lead glove comes home to the cheek {@code amount} of the way (the Bastion's, folded across, stays low where it lives). */
@@ -792,7 +974,18 @@ public final class BoxingPoses {
 		Boxing.Punch punch = look.punch();
 		boolean leadRight = look.style() == Boxing.Style.BASTION;
 		if (punch == null) {
-			return new float[3];
+			// (the inspect: both fists in to the middle and up, then ahead with the wrists rolling)
+			float age = look.inspect();
+			if (age < 0.0F || age >= INSPECT_END) {
+				return new float[3];
+			}
+			if (age < INSPECT_CRACKS) {
+				float w = Mth.clamp(age / INSPECT_IN, 0.0F, 1.0F);
+				return new float[] {0.12F * w, 0.28F * w, 0.12F * w};
+			}
+			float w = age < INSPECT_ROLLS ? 1.0F : 1.0F - (age - INSPECT_ROLLS) / (INSPECT_END - INSPECT_ROLLS);
+			float t = (age - INSPECT_CRACKS) * ROLL_RATE;
+			return new float[] {0.2F * w, (0.12F + 0.04F * Mth.cos(right ? t : -t)) * w, (0.06F + 0.04F * Mth.sin(right ? t : -t)) * w};
 		}
 		boolean leading = punch.lead();
 		if (look.blocking() || leading != (right == leadRight)) {
@@ -804,8 +997,15 @@ public final class BoxingPoses {
 			// (the first of the two: a flick out and back over the windup)
 			out = DOUBLE_FLICK * Mth.sin(look.wind() * Mth.PI);
 		}
-		float[] reach = punch == Boxing.Punch.SHOVEL_HOOK ? FIRST_SHOVEL : punch.body() ? FIRST_BODY : punch == Boxing.Punch.OVERHAND ? FIRST_OVERHAND
-			: punch.hook() ? FIRST_HOOK : punch.rising() ? FIRST_UPPERCUT : FIRST_STRAIGHT;
+		float[] reach = switch (punch) {
+			case SHOVEL_HOOK -> FIRST_SHOVEL;
+			case OVERHAND -> FIRST_OVERHAND;
+			case ELBOW -> FIRST_ELBOW;
+			case SPINNING_BACKFIST -> FIRST_SPIN;
+			case SUPERMAN -> FIRST_SUPERMAN;
+			case HAMMER_FIST -> FIRST_HAMMER;
+			default -> punch.body() ? FIRST_BODY : punch.hook() ? FIRST_HOOK : punch.rising() ? FIRST_UPPERCUT : FIRST_STRAIGHT;
+		};
 		float light = punch.hook() && !look.heavy() ? 0.7F : 1.0F;
 		return new float[] {reach[0] * out * light, reach[1] * out * light, reach[2] * out * light};
 	}
@@ -885,8 +1085,8 @@ public final class BoxingPoses {
 		float knees = t.knees + t.duck;
 		float sink = t.based || t.duck != 0.0F ? (THIGH + SHIN) * (1.0F - Mth.cos(knees) * Mth.cos(t.stagger) * Mth.cos(t.spread)) : 0.0F;
 		if (t.based || t.duck != 0.0F) {
-			model.rightLeg.y += sink;
-			model.leftLeg.y += sink;
+			model.rightLeg.y += sink - t.lift;
+			model.leftLeg.y += sink - t.lift;
 			float feet = (leadRight ? -t.blade : t.blade) * FEET_TURN;
 			// (a punch's pivot of a foot is in the leg's turn already)
 			leg(model.rightLeg, t.spread, leadRight ? -t.stagger : t.stagger, feet + model.rightLeg.yRot, knees);
@@ -897,7 +1097,7 @@ public final class BoxingPoses {
 		float[] lower = times(times(turnZ(t.side), turnY(t.twist)), turnX(t.pitch));
 		float[] top = times(times(turnZ(t.side), turnY(t.twist)), turnX(upper));
 		// the hips, and from them up the lower back, then the upper back, to the neck
-		float hipY = TORSO + sink + HIP_TUCK, half = TORSO * 0.5F;
+		float hipY = TORSO + sink + HIP_TUCK - t.lift, half = TORSO * 0.5F;
 		float neckX = -(lower[1] + top[1]) * half, neckY = hipY - (lower[4] + top[4]) * half, neckZ = -(lower[7] + top[7]) * half;
 		model.body.x += neckX;
 		model.body.y += neckY;

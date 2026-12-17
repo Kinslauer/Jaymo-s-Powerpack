@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
  * fight", and "it also plays by itself if you stand for a while"). The wheel's Inspect, or a client that has stood still
  * a while ({@code client.combat.WeaponShowClient}), asks for it; the server marks when it began, told to everyone, and
  * every client draws the weapon's own inspect clip from then ({@code fiery_<stance>_inspect}, only for the weapons that
- * have one: the longsword so far, combat.Longswords). The draw on taking the weapon in hand needs nothing from here: each
+ * have one, combat.Longswords; a boxer's fists are posed in code instead, client BoxingPoses). The draw on taking the weapon in hand needs nothing from here: each
  * client sees the hand change.
  */
 public final class WeaponShow {
@@ -54,11 +54,19 @@ public final class WeaponShow {
 			// (Iai with the blade home: nothing to look over until it is out)
 			return;
 		}
-		if (!player.isAlive() || player.isSpectator() || CombatStance.fighting(player) || !Longswords.shows(player.getMainHandItem())
+		if (!player.isAlive() || player.isSpectator() || CombatStance.fighting(player) || !inspectable(player)
 			|| began != null && now >= began && now - began < INSPECT_TICKS + GAP) {
 			return;
 		}
 		player.setAttached(INSPECTING, now);
+	}
+
+	/**
+	 * Whether {@code player} has something to look over: a weapon with an inspect clip, or (Andy, 2026-12-17) a boxer's
+	 * fists (cracked, the wrists rolled, the guard raised: client {@code BoxingPoses}). Either side.
+	 */
+	public static boolean inspectable(net.minecraft.world.entity.player.Player player) {
+		return Longswords.shows(player.getMainHandItem()) || com.jaymospowers.boxing.Boxing.boxing(player);
 	}
 
 	/** When {@code player}'s inspect under way began, or -1 for none. Either side. */
