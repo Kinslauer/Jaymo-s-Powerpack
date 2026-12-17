@@ -9572,4 +9572,31 @@ public final class PowersCompat {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' BladeBind lists (older Powers?)", e);
 		}
 	}
+
+	// ---- a bath (Andy's Kingdom Come pick w2) ------------------------------------------------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle bathe;
+	private static boolean lookedForBath;
+
+	/** Powers' {@code core.wet.Bathing.bathe}: {@code player} washed of grime, blood and stench, worn pieces mended, feathers rested. */
+	public static void bathe(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForBath) {
+			lookedForBath = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					bathe = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wet.Bathing"), "bathe",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' bathing (older Powers?)", e);
+				}
+			}
+		}
+		if (bathe != null) {
+			try {
+				bathe.invoke(player);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("Powers' bathing failed: {}", e.toString());
+			}
+		}
+	}
 }

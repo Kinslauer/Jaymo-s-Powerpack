@@ -1170,6 +1170,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Yielding.register();
 		YardLife.register();
 		com.jaymoskingdoms.forms.FightManuals.register();
+		Bathhouses.register();
 		LOGGER.debug("manual attachment: {}", com.jaymoskingdoms.forms.FightManuals.LETTERED);
 		com.jaymoskingdoms.forms.WizardTrials.register();
 		SchoolHalls.register();
