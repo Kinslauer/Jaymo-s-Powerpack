@@ -570,6 +570,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.5.50: pickpocketing (before Quests, whose sneak-use on a villager it takes from behind)
 		Pickpocket.register();
 		Casting.register();
+		GunAim.register();
 		DeepbornSigns.register();
 		RogueGambits.register();
 		ChestNoise.register();

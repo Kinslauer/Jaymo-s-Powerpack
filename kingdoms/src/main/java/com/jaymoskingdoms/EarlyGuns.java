@@ -342,7 +342,8 @@ public final class EarlyGuns {
 				// (ShotSense) held in sight through the reload too, for a steadier shot
 				ShotSense.see(guard, foe, now);
 			}
-			if (now < e.getValue() || foe == null || !foe.isAlive()) {
+			// (a boar or a wolf gets his sidearm, not a ball, when he has one: WeaponSense)
+			if (now < e.getValue() || foe == null || !foe.isAlive() || WeaponSense.swordsFor(guard, foe)) {
 				continue;
 			}
 			double d = guard.distanceTo(foe);
