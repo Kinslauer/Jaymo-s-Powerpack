@@ -556,6 +556,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Rearm.register();
 		// ranged NPCs' sidearms, and what they carry shown on their bodies
 		Sidearms.register();
+		// (Andy, 2026-12-17) an archer up close swipes with the bow once or twice, then draws its sidearm
+		CloseBows.register();
 		Holsters.register();
 		// NPCs' pockets: a search screen on the downed, dropped when they die
 		NpcPockets.register();

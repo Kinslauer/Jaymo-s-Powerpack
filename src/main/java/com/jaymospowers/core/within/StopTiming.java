@@ -114,7 +114,9 @@ public final class StopTiming {
 		if (!(by instanceof LivingEntity attacker) || WATCHED.isEmpty() || !watched(player, attacker)) {
 			return;
 		}
-		boolean raised = Guard.raised(player);
+		boolean weapon = Guard.raised(player);
+		// (bare fists up in combat mode are a raised guard too, BareGuard)
+		boolean raised = weapon || com.jaymospowers.combat.BareGuard.up(player);
 		if (outcome == OPEN && raised) {
 			// the guard was up, and it came through all the same: off the guard's line, or a red blow
 			outcome = THROUGH;
@@ -125,7 +127,7 @@ public final class StopTiming {
 			met.outcome = outcome;
 			met.ability = ability;
 			met.at = player.level().getGameTime();
-			met.held = raised ? player.getTicksUsingItem() : -1;
+			met.held = weapon ? player.getTicksUsingItem() : -1;
 			Integer line = GuardStances.aimed(attacker);
 			met.line = line != null ? line : GuardStances.MID;
 		}
@@ -167,7 +169,7 @@ public final class StopTiming {
 				continue;
 			}
 			long late = player.level().getGameTime() - met.at;
-			if (Guard.raised(player) && late > 0) {
+			if ((Guard.raised(player) || com.jaymospowers.combat.BareGuard.up(player)) && late > 0) {
 				met.outcome = LATE;
 				met.held = (int)late;
 				tell(player, met);
