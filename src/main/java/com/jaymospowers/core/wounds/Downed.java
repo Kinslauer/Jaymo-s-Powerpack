@@ -1249,6 +1249,8 @@ public final class Downed {
 		}
 		if (wasOut && entity instanceof ServerPlayer player) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.come_round").withStyle(ChatFormatting.YELLOW));
+			// (Andy's wake rule, h2) the eyes open (still down, the downed state's crawl holds them)
+			WakeUp.woke(player);
 		}
 	}
 
@@ -1394,6 +1396,12 @@ public final class Downed {
 			float health = entity.getHealth();
 			getUp(level, entity, false, true);
 			entity.setHealth(health);
+		}
+		if (entity instanceof ServerPlayer player) {
+			// (Andy's wake rule, h2) carried in out cold, they come round still on the carrier's shoulder; and the eyes open,
+			// lying on their back if they're on the ground ({@link WakeUp})
+			WakeUp.stillCarried(player);
+			WakeUp.woke(player);
 		}
 		return true;
 	}

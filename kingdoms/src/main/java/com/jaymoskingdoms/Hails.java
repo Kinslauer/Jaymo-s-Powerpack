@@ -248,7 +248,14 @@ public final class Hails {
 		 * (Andy's picks h7, h9) held for a hearing: coin to the jailer to lose a charge; one who saw your crime: paid, or
 		 * frightened, into keeping quiet at your hearing ({@link Hearings}). Last again.
 		 */
-		BRIBE_JAILER(Topic.KNOW), HUSH_WITNESS(Topic.KNOW), SCARE_WITNESS(Topic.MEAN);
+		BRIBE_JAILER(Topic.KNOW), HUSH_WITNESS(Topic.KNOW), SCARE_WITNESS(Topic.MEAN),
+		/**
+		 * (Andy's picks b1, b5, b6, b7) the cells' ways out: coin to the jailer to open the door, his key lifted through the bars,
+		 * a prisoner's fine paid at the guard room, speaking for one before their hearing, begging the ruler's pardon for one,
+		 * asking a prisoner what they're in for, and pressing the one they say did it ({@link Breakouts}, {@link JailQuests}). Last again.
+		 */
+		BRIBE_OUT(Topic.KNOW), LIFT_KEYS(Topic.MEAN), PAY_FINE_FOR(Topic.KNOW), SPEAK_FOR(Topic.FRIENDLY), BEG_PARDON_FOR(Topic.KNOW),
+		HEAR_PRISONER(Topic.KNOW), PRESS_CULPRIT(Topic.MEAN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -541,7 +548,9 @@ public final class Hails {
 			// (one who asked you for a death, a guard near: Hits)
 			| (Hits.reportable(player, who) ? Act.REPORT_PLOT.hiBit() : 0L)
 			// (one who saw your crime, to keep quiet at your hearing; the jailer, while you're held: Hearings)
-			| Hearings.offered(player, who);
+			| Hearings.offered(player, who)
+			// (the cells' ways out: the jailer, a prisoner, the ruler, one a prisoner named: Breakouts, JailQuests)
+			| Breakouts.offered(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -589,6 +598,10 @@ public final class Hails {
 		if (Captives.bound(mob)) {
 			// (in chains: what a captive can be told, PrisonTalk)
 			return PrisonTalk.acts(player, mob);
+		}
+		if (CellTalk.talks(player, mob)) {
+			// (Andy's pick b4: held in the cells, another held there is a fellow prisoner)
+			return CellTalk.acts(player, mob);
 		}
 		if (Engaged.with(mob, player) && mob.entityTags().contains(PowersCompat.WORDS_TAG)) {
 			// (a Z Fighter foe Jaymo's Powers has opened to words mid-fight, the Keeper's pupil spent in his trial: The
@@ -1035,6 +1048,11 @@ public final class Hails {
 			// (Z Fighter beat sheet T6) a fighter in a last-one-standing fight, offered an alliance: Jaymo's Powers answers it
 			return;
 		}
+		if (who instanceof ServerPlayer other && act == Act.SPEAK_FOR) {
+			// (Andy's pick b7: a player held for a hearing, spoken for by another)
+			Breakouts.speakFor(level, player, other);
+			return;
+		}
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
 		}
@@ -1122,6 +1140,11 @@ public final class Hails {
 			AnimalHails.answer(level, player, mob, act);
 			return;
 		}
+		if (CellTalk.talks(player, mob) && CellTalk.answers(act) && mob instanceof Villager fellow) {
+			// (Andy's pick b4: a fellow prisoner in the cells answers as a fellow captive would)
+			CellTalk.answer(level, player, fellow, act);
+			return;
+		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm, player) && !foe(mob, player)) {
 			// in the middle of something that can't wait: (busy-fighting pick s3) they say so in the one line a right click
 			// gets, the foe named if it's a fight, and the hail goes no further (their talk with you is no such thing: the
@@ -1204,6 +1227,9 @@ public final class Hails {
 			case BRIBE_JAILER -> Hearings.bribeJailer(level, player, mob);
 			case HUSH_WITNESS -> Hearings.hush(level, player, mob);
 			case SCARE_WITNESS -> Hearings.scare(level, player, mob);
+			case BRIBE_OUT, LIFT_KEYS, PAY_FINE_FOR, SPEAK_FOR, BEG_PARDON_FOR -> Breakouts.hailed(level, player, mob, act);
+			case HEAR_PRISONER -> JailQuests.hear(level, player, mob);
+			case PRESS_CULPRIT -> JailQuests.press(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
@@ -1242,7 +1268,7 @@ public final class Hails {
 		Act.WAYFARER_TRAIN, Act.WAYFARER_MAKE_UP, Act.WAYFARER_MEND, Act.WAYFARER_TALE, Act.WAYFARER_HUNT, Act.ASK_DOING, Act.ASK_ROOM,
 		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
-		Act.BRIBE_JAILER, Act.HUSH_WITNESS);
+		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 

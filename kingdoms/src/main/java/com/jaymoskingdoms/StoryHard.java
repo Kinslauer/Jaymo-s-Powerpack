@@ -323,6 +323,10 @@ public final class StoryHard {
 			// (led on a rope: the chain goes where they're led, CaptiveLeads)
 			return;
 		}
+		if (player.getVehicle() instanceof net.minecraft.world.entity.Mob carrier && !(carrier instanceof Worker w && w.factionId() != shackle.camp())) {
+			// (Andy's wake rule, h2) carried in out cold on a captor's shoulder (Powers' WakeUp): the chain waits till they're put down
+			return;
+		}
 		Vec3 anchor = Vec3.atBottomCenterOf(shackle.at());
 		// ((Andy, 2026-12-03) cut short for a day for working at it: CaptiveConduct)
 		double over = player.level() != level ? Double.MAX_VALUE : player.position().distanceTo(anchor) - CaptiveConduct.reach(player);
@@ -611,26 +615,20 @@ public final class StoryHard {
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.cell.locked", fine).withStyle(ChatFormatting.GRAY));
 	}
 
-	/** The cell door is picked: out, but a fugitive of {@code f} now, as any other prisoner who escapes ({@link Busts}). */
+	/**
+	 * The cell door is picked: out, and (Andy's picks b1, b8) a fugitive of {@code f} once the empty cell is found, or at once
+	 * if a guard saw ({@link Breakouts#slipped}).
+	 */
 	private static void breakOut(ServerPlayer player, Faction f, long jailUntil) {
 		ServerLevel level = Factions.level(player.level().getServer());
 		Busts.Jail jail = player.getAttached(Busts.JAILED);
 		player.removeAttached(Busts.JAILED);
-		// (0.7.419) a road deed: a cell door picked
-		Deeds.done(player, "cells.broke");
 		if (jail != null) {
 			let(level, player, jail);
 		}
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.cell.picked", f.name()).withStyle(ChatFormatting.DARK_RED));
-		Post.news(level.getServer(), Component.translatable("news.jaymoskingdoms.underworld.escaped", Post.nameOf(player), f.name()));
-		// (0.7.571) hunted to be taken back, not marked for killing on sight: an outlaw's term made them shot down in the street
-		Theft.arrest(player, level, f, Theft.HUNT_TICKS * 3);
 		// (0.7.571) and they don't wake by the seat among the guards hunting them (the story's respawn there is dropped)
 		forgetSeatRespawn(player, level, f);
-		Busts.charge(player, f, "escape");
-		Hearings.escaped(player, f);
-		// (0.7.418) a life's aim: out of the cells instead of serving
-		LifeAims.brokeOut(player, jailUntil);
+		Breakouts.slipped(level, player, f, jail != null ? jail : new Busts.Jail(f.id(), player.blockPosition(), jailUntil), "picked");
 	}
 
 	/**

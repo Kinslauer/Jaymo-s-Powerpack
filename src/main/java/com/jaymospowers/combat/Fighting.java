@@ -482,6 +482,8 @@ public final class Fighting {
 		boolean held;
 		/** Thrown with Shift (or turned by a Shift just after the click): the launcher ({@link Launch}). */
 		boolean launch;
+		/** Thrown sprinting: a sprint attack ({@code combat.SprintAttacks}). */
+		boolean sprint;
 		/** A heavy still wound up (the key not yet let go), since when, and how long after it lands the next blow may go. */
 		boolean charging;
 		long chargedAt, gap;
@@ -529,6 +531,12 @@ public final class Fighting {
 	public static boolean launching(ServerPlayer player) {
 		Swing swing = SWINGS.get(player.getUUID());
 		return swing != null && swing.launch;
+	}
+
+	/** Whether {@code player}'s blow under way is a sprint attack ({@code combat.SprintAttacks}). */
+	public static boolean sprintAttacking(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		return swing != null && swing.sprint;
 	}
 
 	/** Whether {@code player}'s blow under way is a lunge (out of a forward dash). */
@@ -1117,7 +1125,9 @@ public final class Fighting {
 		ClashMoveSet owner = owner(player);
 		// (the Within: what the foe was doing as the blow came, for a stopping move's, combat.moves.MoveEffects)
 		com.jaymospowers.combat.moves.MoveEffects.aimed(player, target);
-		return owner == null ? damage : owner.damage(player, target, variant, damage, held(player));
+		float dealt = owner == null ? damage : owner.damage(player, target, variant, damage, held(player));
+		// (a sprint attack lands a quarter harder, combat.SprintAttacks)
+		return sprintAttacking(player) ? dealt * SprintAttacks.HARDER : dealt;
 	}
 
 	/**
@@ -1268,6 +1278,17 @@ public final class Fighting {
 			swingStarted(player, false);
 			return true;
 		}
+		if (SprintAttacks.starting() && SprintAttacks.play(player, impact(player))) {
+			// a sprint attack's own motion for what's in hand (combat.SprintAttacks): it opens the string, the run carrying it
+			FINISHING.remove(id);
+			swingStarted(player, false);
+			Swing swing = SWINGS.get(id);
+			if (swing != null) {
+				swing.sprint = true;
+			}
+			SprintAttacks.started(player);
+			return true;
+		}
 		ClashMoveSet.Blow blow = new ClashMoveSet.Blow(fourth, fourth && jumped != null && jumped == player.level().getGameTime(),
 			rate, recentForwardDash(player), impact(player));
 		for (ClashMoveSet set : SETS) {
@@ -1391,6 +1412,12 @@ public final class Fighting {
 
 	/** What a move set did with a blow of the string: not its, thrown as one of its moves, or thrown as its lunge. */
 	public static final int NOT_OURS = 0, THROWN = 1, LUNGE = 2;
+
+	/** Whether {@code player} dashed forward a moment ago ({@link #DASH_BLOW_TICKS}), leaving it to be asked by the blow after it. */
+	public static boolean dashedForward(ServerPlayer player) {
+		Long at = DASHED_FORWARD.get(player.getUUID());
+		return at != null && player.level().getGameTime() - at <= DASH_BLOW_TICKS || DashAttack.chained(player);
+	}
 
 	/** Whether {@code player} dashed forward a moment ago ({@link #DASH_BLOW_TICKS}); asked once, the blow after it. */
 	private static boolean recentForwardDash(ServerPlayer player) {
@@ -1673,6 +1700,10 @@ public final class Fighting {
 			setLift = liftAfter;
 		}
 		JUMP_FINISHER.remove(player.getUUID());
+		if (sprintAttacking(player) && target != player) {
+			// (it staggers, a power's element bursts, a ninjato's second slash follows: combat.SprintAttacks)
+			SprintAttacks.landed(player, target, damage);
+		}
 		if (launching(player) && target != player) {
 			restartString(player);
 			Launchers.landed(player, target);

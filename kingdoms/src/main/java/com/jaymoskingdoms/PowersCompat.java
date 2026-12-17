@@ -408,6 +408,69 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- sprint attacks (Powers' SprintAttacks: NPCs running at you throw their weapon's) ----
+	private static boolean lookedForSprint;
+	private static java.lang.invoke.@Nullable MethodHandle sprintClip, sprintLanded, sprintRunning;
+	private static float sprintHarder = 1.0F;
+
+	private static void sprint() {
+		if (lookedForSprint) {
+			return;
+		}
+		lookedForSprint = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.combat.SprintAttacks");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			sprintClip = lookup.findStatic(c, "npcClip", java.lang.invoke.MethodType.methodType(String.class, LivingEntity.class));
+			sprintLanded = lookup.findStatic(c, "npcLanded", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, LivingEntity.class));
+			sprintRunning = lookup.findStatic(c, "npcRunning", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Mob.class));
+			sprintHarder = c.getField("HARDER").getFloat(null);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			sprintClip = null;
+			sprintLanded = null;
+			sprintRunning = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no SprintAttacks", e);
+		}
+	}
+
+	/**
+	 * (Powers' {@code SprintAttacks#npcClip}) The sprint attack {@code mob} throws running in at its foe (a clip's id), or
+	 * null: none for what it holds, it isn't running, or no Powers.
+	 */
+	public static @Nullable String sprintClip(net.minecraft.world.entity.Mob mob) {
+		sprint();
+		if (sprintClip == null || sprintRunning == null) {
+			return null;
+		}
+		try {
+			return (boolean) sprintRunning.invokeExact(mob) ? (String) sprintClip.invokeExact((LivingEntity) mob) : null;
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** (Powers' {@code SprintAttacks#npcLanded}) {@code mob}'s sprint attack landed on {@code victim}: it staggers. */
+	public static void sprintLanded(LivingEntity mob, LivingEntity victim) {
+		sprint();
+		if (sprintLanded == null) {
+			return;
+		}
+		try {
+			sprintLanded.invokeExact(mob, victim);
+		} catch (Throwable e) {
+			// (no stagger)
+		}
+	}
+
+	/** How much harder a sprint attack lands (Powers' {@code SprintAttacks#HARDER}; 1 without it). */
+	public static float sprintHarder() {
+		sprint();
+		return sprintHarder;
+	}
+
 	// ---- the bind and the grip (FightSkill: NPCs who know their weapon) ----
 	private static boolean lookedForBind;
 	private static java.lang.invoke.@Nullable MethodHandle bindTake;

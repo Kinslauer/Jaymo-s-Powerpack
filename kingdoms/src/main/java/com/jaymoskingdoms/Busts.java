@@ -294,16 +294,16 @@ public final class Busts {
 		if (!player.isAlive()) {
 			return;
 		}
+		if (player.getVehicle() instanceof net.minecraft.world.entity.Mob carrier
+			&& (carrier.entityTags().contains(Gaols.TAG) || carrier instanceof Worker w && w.factionId() == f.id())) {
+			// (Andy's wake rule, h2) brought in out cold on the jailer's or a guard's shoulder (Powers' WakeUp): not out, coming in
+			return;
+		}
 		if (player.level() != level || player.position().distanceTo(Vec3.atBottomCenterOf(jail.cell())) > JAIL_REACH) {
+			// out of the cell: (Andy's picks b1, b8) how they got out doesn't matter now, the jailer's rounds or the next meal
+			// find the cell empty (or a guard saw it go), and then they're hunted ({@link Breakouts})
 			player.removeAttached(JAILED);
-			// (0.7.419) a road deed: out of the cells before the sentence was done
-			Deeds.done(player, "cells.broke");
-			Karma.malice(player, Karma.ESCAPE, "escape");
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.escaped", f.name()).withStyle(ChatFormatting.DARK_RED));
-			Post.news(level.getServer(), Component.translatable("news.jaymoskingdoms.underworld.escaped", Post.nameOf(player), f.name()));
-			Theft.arrest(player, level, f, Theft.OUTLAW_TICKS);
-			charge(player, f, "escape");
-			Hearings.escaped(player, f);
+			Breakouts.slipped(level, player, f, jail, "out");
 			return;
 		}
 		if (now % 100 == 0 && !Hearings.held(player)) {

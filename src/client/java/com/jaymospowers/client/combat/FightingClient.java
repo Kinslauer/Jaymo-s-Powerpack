@@ -169,6 +169,8 @@ public final class FightingClient {
 			lastSteer = com.jaymospowers.combat.strings.Steer.NONE;
 			lastSteerAt = Long.MIN_VALUE;
 			askedAt = Long.MIN_VALUE;
+			sprintStopAt = Long.MIN_VALUE;
+			sprintHeldOff = false;
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("fight_meters"), FightingClient::hud);
 	}
@@ -399,6 +401,7 @@ public final class FightingClient {
 			return;
 		}
 		airTicks = player.onGround() || player.isInWater() || player.isPassenger() || player.onClimbable() ? 0 : airTicks + 1;
+		sprintTick(minecraft, player);
 		while (KEY != null && KEY.consumeClick()) {
 			if (minecraft.gui.screen() == null) {
 				toggle();
@@ -469,7 +472,35 @@ public final class FightingClient {
 		int steer = com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
 		lastSteer = steer;
 		lastSteerAt = minecraft.player.level().getGameTime();
+		LocalPlayer player = minecraft.player;
+		if (player.isSprinting() && player.onGround() && !player.isInWater() && !player.isPassenger()) {
+			// (a sprint attack, combat.SprintAttacks: the run carries through it, then the sprint stops till it's started again)
+			sprintStopAt = player.level().getGameTime() + com.jaymospowers.combat.SprintAttacks.CARRY_TICKS;
+			sprintHeldOff = true;
+		}
 		ClientPlayNetworking.send(new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown(), steer));
+	}
+
+	/** When a sprint attack's carry ends and the sprint with it (game time), or {@link Long#MIN_VALUE}. */
+	private static long sprintStopAt = Long.MIN_VALUE;
+	/** After a sprint attack, the sprint key doesn't start a sprint till it, or the forward key, is let go and pressed again. */
+	private static boolean sprintHeldOff;
+
+	/** Whether the sprint is held off just now, after a sprint attack ({@code FightInputMixin}). */
+	public static boolean sprintHeldOff() {
+		return sprintHeldOff;
+	}
+
+	/** A sprint attack's sprint stops as its carry ends, and stays off till it's started afresh (Andy's t4). */
+	private static void sprintTick(Minecraft minecraft, LocalPlayer player) {
+		if (sprintStopAt != Long.MIN_VALUE && player.level().getGameTime() >= sprintStopAt) {
+			sprintStopAt = Long.MIN_VALUE;
+			player.setSprinting(false);
+		}
+		if (sprintHeldOff && sprintStopAt == Long.MIN_VALUE
+			&& (!minecraft.options.keyUp.isDown() || !minecraft.options.keySprint.isDown())) {
+			sprintHeldOff = false;
+		}
 	}
 
 	/** The key the last click was steered by ({@code Steer}), and when (game time). */

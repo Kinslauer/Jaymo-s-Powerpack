@@ -113,6 +113,8 @@ public final class Gaols {
 	static final double HAND_REACH = 4.0;
 	/** A cell door opened to let one out swings shut after this (ticks). */
 	static final long SHUT_AFTER = 20L * 8;
+	/** How long he stays at a cell he was called to before going back to his desk (ticks). */
+	static final long CALLED_STAY = 20L * 10;
 	/** Lines each (lang {@code gaol.jaymoskingdoms.jailer.<key>.<n>}). */
 	static final int LINES = 3;
 	static final double SPEECH = 16.0;
@@ -241,7 +243,8 @@ public final class Gaols {
 	static final AttachmentType<Long> KEY_GONE = AttachmentRegistry.create(JaymosKingdoms.id("jailer_key_gone"),
 		builder -> builder.persistent(Codec.LONG));
 
-	private enum Duty { DOWN, POST, ROUNDS_OUT, ROUNDS_BACK, MEAL }
+	/** CALLED: down the corridor to one cell (a prisoner's scene, a wall heard dug at, a cellmate telling on someone: {@link Breakouts}). */
+	private enum Duty { DOWN, POST, ROUNDS_OUT, ROUNDS_BACK, MEAL, CALLED }
 
 	/** What a jailer is about (not saved: he starts at his post). */
 	private static final class Jailer {
@@ -249,6 +252,10 @@ public final class Gaols {
 		long since, nextRounds;
 		final List<Integer> meal = new ArrayList<>();
 		long lastMeal = -1L;
+		/** CALLED: to which cell, why, and when he got there (-1: not yet). */
+		int called = -1;
+		String why = "";
+		long there = -1L;
 	}
 
 	private static final Map<UUID, Jailer> JAILERS = new HashMap<>();
@@ -357,7 +364,7 @@ public final class Gaols {
 		return null;
 	}
 
-	private static @Nullable At doorAt(ServerLevel level, BlockPos pos) {
+	static @Nullable At doorAt(ServerLevel level, BlockPos pos) {
 		for (Gaol g : all(level.getServer()).values()) {
 			if (!g.pit()) {
 				int i = g.doorOf(pos);
@@ -507,7 +514,7 @@ public final class Gaols {
 		return key;
 	}
 
-	private static boolean isKey(ItemStack stack, Gaol g) {
+	static boolean isKey(ItemStack stack, Gaol g) {
 		if (!stack.is(Locks.KEY)) {
 			return false;
 		}
@@ -528,6 +535,62 @@ public final class Gaols {
 		SHUTTING.remove(d);
 		level.playSound(null, d, open ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
 		level.playSound(null, d, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
+		if (!open) {
+			// (Andy's picks b1, b5) whoever is behind it is free to walk out: a crook let out, and the one who did it seen or not
+			Breakouts.opened(player, at.gaol(), at.cell());
+		}
+		return true;
+	}
+
+	/** Cell {@code i}'s door swings open and stays open (a lock picked from outside, {@link Breakouts}). */
+	static void openCell(ServerLevel level, Gaol g, int i) {
+		if (g.pit()) {
+			Speakeasy.openDoor(level, g.at());
+			level.playSound(null, Speakeasy.doorAt(g.at()), SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+			return;
+		}
+		BlockPos d = g.door(i);
+		setDoor(level, d, true);
+		SHUTTING.remove(d);
+		level.playSound(null, d, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+	}
+
+	// ---- the jailer called down the corridor (Breakouts) -------------------------------------------------------------
+
+	/** Ticks before {@code f}'s jailer next walks the cells; -1 if he isn't about. */
+	static long nextRounds(ServerLevel level, Faction f) {
+		PathfinderMob jailer = jailerOf(level, f);
+		Jailer j = jailer == null ? null : JAILERS.get(jailer.getUUID());
+		return j == null ? -1L : Math.max(0L, j.nextRounds - level.getGameTime());
+	}
+
+	/** Whether {@code f}'s jailer is up and walking the corridor (rounds, a meal, called to a cell), not at his desk. */
+	static boolean walking(ServerLevel level, Faction f) {
+		PathfinderMob jailer = jailerOf(level, f);
+		Jailer j = jailer == null ? null : JAILERS.get(jailer.getUUID());
+		return j != null && j.duty != Duty.POST && j.duty != Duty.DOWN;
+	}
+
+	/**
+	 * {@code f}'s jailer is called to cell {@code cell} ({@code why}: "stir", "dig", "inform"): he leaves his desk, walks
+	 * there, and {@link Breakouts#came} has him deal with it. False if he isn't about, or is busy with a hearing or down the
+	 * stair.
+	 */
+	static boolean call(ServerLevel level, Faction f, int cell, String why) {
+		PathfinderMob jailer = jailerOf(level, f);
+		Jailer j = jailer == null ? null : JAILERS.get(jailer.getUUID());
+		if (j == null || j.duty == Duty.DOWN || Hearings.busy(jailer) || Downed.isDowned(jailer) || jailer.getTarget() != null) {
+			return false;
+		}
+		if (j.duty == Duty.CALLED && j.there < 0L) {
+			// (on his way to one already)
+			return j.called == cell;
+		}
+		j.duty = Duty.CALLED;
+		j.called = cell;
+		j.why = why;
+		j.there = -1L;
+		j.since = level.getGameTime();
 		return true;
 	}
 
@@ -1158,6 +1221,8 @@ public final class Gaols {
 					j.lastMeal = day * 2 + slot;
 					j.meal.clear();
 					j.meal.addAll(occupied(level.getServer(), f, g));
+					// (Andy's pick b8) mealtime finds an empty cell
+					Breakouts.looked(level, f, g, jailer);
 					if (!j.meal.isEmpty()) {
 						j.duty = Duty.MEAL;
 						j.since = now;
@@ -1172,6 +1237,8 @@ public final class Gaols {
 					if (level.getRandom().nextInt(3) == 0) {
 						say(level, jailer, "rounds");
 					}
+					// (Andy's pick b8) so do his rounds, and a wall dug at
+					Breakouts.looked(level, f, g, jailer);
 					return;
 				}
 				if (jailer.distanceToSqr(Vec3.atBottomCenterOf(g.post())) > ARRIVE * ARRIVE) {
@@ -1192,6 +1259,20 @@ public final class Gaols {
 					j.since = now;
 				} else {
 					walk(jailer, g.post());
+				}
+			}
+			case CALLED -> {
+				BlockPos before = g.before(Math.max(0, Math.min(g.cells() - 1, j.called)));
+				if (j.there < 0L && (arrived(jailer, before) || now - j.since > STEP_GIVE_UP)) {
+					j.there = now;
+					jailer.getNavigation().stop();
+					Breakouts.came(level, f, g, jailer, j.called, j.why);
+				} else if (j.there < 0L) {
+					walk(jailer, before);
+				} else if (now - j.there > CALLED_STAY) {
+					j.duty = Duty.ROUNDS_BACK;
+					j.since = now;
+					j.called = -1;
 				}
 			}
 			case MEAL -> {
@@ -1223,6 +1304,13 @@ public final class Gaols {
 				if (i >= 0 && !out.contains(i)) {
 					out.add(i);
 				}
+			}
+		}
+		// (and the crooks held: an empty one is found at the meal, Breakouts)
+		for (BlockPos at : Hearings.crookCells(server, f.id(), new UUID(0L, 0L))) {
+			int i = g.cellOf(at);
+			if (i >= 0 && !out.contains(i)) {
+				out.add(i);
 			}
 		}
 		out.sort(Integer::compare);

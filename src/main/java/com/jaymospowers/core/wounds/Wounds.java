@@ -221,6 +221,8 @@ public final class Wounds {
 		Mortality.register();
 		// (Andy, 2026-11-19) blacked out with captors, guards or spiders round: they open their eyes where they were taken
 		TakenOut.register();
+		// (Andy, 2026-12-17) every wake opens the eyes slowly and leaves them lying on their back; taken out cold, carried in
+		WakeUp.register();
 		TakenCare.register();
 		// Andy's picks E3 and E5: a minute for a reviver before a final death, and Limbo beside Reincarnate
 		Revival.register();

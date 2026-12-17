@@ -16269,3 +16269,24 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Never ragdolled, as before: bosses, anything over 4 blocks, bodies in water or lava, riders. They get the heavy stagger instead.
 - Classes: combat/HeavyBlows (chance, heft, might, limpThrow, throwLimp, red blows), Fighting.landed, strings/StringEngine.finisherThrow, Poise (thrownDown, kept broken while down), KitchenCompat.knockedLimp.
 - Built; not played.
+
+## 0.35.58 (2026-12-17): sprint attacks - a running blow of its own per weapon, fist line and power (#3585)
+
+- **Click while sprinting** in combat mode, on the ground, with any weapon or bare hands: the string opens with a sprint attack (blow 1). Later clicks go on by key or in order, and the finisher is still the 4th hit. A click just after a forward dash is still the dash attack.
+- **Its own clip** for what's in hand (`player_animations/sprint_*.json`, written by `tools/sprint_clips.py`, chosen the way the launcher's is):
+  - Weapon kinds: dagger sliding stab, claw leaping rake (one-handed rake with one claw), sword leaping cut, rapier fleche, greatsword running rising cut, axe leaping chop, mace jumping smash, hammer running two-handed overhead slam, staff vault, polearm running thrust then a hook back across, polehammer running spike thrust, spear charging thrust braced low.
+  - A katana gets the running side cut. A ninjato makes two quick slashes; the second lands 4 ticks later for half.
+  - Bare fists go by guard line: high = superman punch, middle = flying knee, low = shoulder charge.
+  - Each of the 12 powers bare-handed has its own clip, and its element bursts on the foe as the launcher's does. Sword Technique and the bayonet have their own clips too. The Great Ape has none.
+- **Feel**: normal wind-up, lands a quarter harder (x1.25), staggers what it hits, costs one feather of Wind (2 half-feathers). Your run carries you through it for 6 ticks, stopping short of the foe ahead. Then the sprint stops, and the sprint key won't restart it until it (or forward) is let go and pressed again.
+- `combat/SprintAttacks` (new), `Fighting` (Swing.sprint, ownSwing plays it, x1.25 in damage, landed hook, `dashedForward`), `StringEngine.start` (a sprint click restarts the string at blow 1, no steer or steer step), `FightingClient` (sprint stops at the carry's end, held off till pressed afresh), `FightInputMixin`. NPC hooks `npcClip`/`npcLanded`/`npcRunning` for Kingdoms.
+- Built; not played. The clips are new keyframes and nobody has looked at them in game yet.
+
+## 0.35.59 (2026-12-17): waking up: the eyes open slowly, you lie on your back and get up yourself, and taken out cold you wake being carried (#3588)
+
+- **Every wake opens on your eyes shut** (Andy: "letterboxing buffers then opens like eyelids"): respawning, a knock-out or faint ending, coming round from passing out, the coma's end, a death turned away, or a full night's sleep. The lids come from the top and the bottom like a letterbox, part a little and fall shut, part further and droop, then open all the way. A soft breath plays and our HUD stays hidden until they're open. If a screen or a scene's black is up (the death screen, the story, the wake line), the eyes stay shut until it's gone.
+- **You wake lying down** (Andy: "always wake up and have to physically stand ... scrollprone, face up"): waking on the ground puts you prone on your back, like the stance wheel's prone turned over. You get up yourself: Sneak + scroll up, Jump, or the Crawl key. Still downed, the downed state's crawl holds you as before. Waking in a bed leaves you on your feet beside it, as vanilla does.
+- **Taken out cold, you wake being carried** (Andy: "if you're out cold you should wake being carried"): captors, a realm's guards, a village taking you in, or spiders no longer put you down where they take you. The nearest of them there picks you up and carries you the rest of the way (a guard or the jailer into the cells, a captor to the chains, a villager to shelter, a spider to its lair). You come round over their shoulder. Once you're there and have been awake a couple of seconds, they lay you down on your back. Wriggle off early and you're on the ground. If they're downed or killed, you drop where you are. After 45 seconds at most, they set you down wherever they are.
+- Costs: one small packet per wake, a map that's empty unless someone is being carried (walked every tick only then), and a few floats a frame on the client.
+- Classes: `WakeUp` (new), `Downed`, `Mortality`, `TakenOut`, `Fainting`, `BleedComa`, `Wounds`; client `WakeEyes` (new), `DownedHud`, `JaymosPowersClient`.
+- Built; not played.

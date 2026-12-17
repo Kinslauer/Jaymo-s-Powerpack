@@ -548,7 +548,7 @@ public final class Hearings {
 		return player.getAttachedOrElse(SHEET, Map.<String, List<Charge>>of()).getOrDefault(Integer.toString(f.id()), List.of());
 	}
 
-	private static void clearSheet(ServerPlayer player, Faction f) {
+	static void clearSheet(ServerPlayer player, Faction f) {
 		Map<String, List<Charge>> sheet = new HashMap<>(player.getAttachedOrElse(SHEET, Map.of()));
 		sheet.remove(Integer.toString(f.id()));
 		player.setAttached(SHEET, Map.copyOf(sheet));
@@ -999,7 +999,7 @@ public final class Hearings {
 	}
 
 	/** {@code player} pays {@code milli}: what's in their purse first, the rest from the coin taken off them (change goes back with it). */
-	private static boolean pay(ServerLevel level, ServerPlayer player, Faction f, long milli) {
+	static boolean pay(ServerLevel level, ServerPlayer player, Faction f, long milli) {
 		if (!canPay(level, player, f, milli)) {
 			return false;
 		}
@@ -1546,9 +1546,11 @@ public final class Hearings {
 		Tempers.Temper temper = noble ? Tempers.Temper.NOBLE_TYRANT : Tempers.of(f);
 		int lean = Arrests.TEMPER_LEAN[temper == null ? Arrests.TEMPER_LEAN.length - 1 : temper.ordinal()];
 		v.village = g.pit();
-		v.lashes = Math.clamp(v.points * LASHES_PER_POINT + record * 2 + lean / 5, LASHES_LEAST, LASHES_MOST);
-		v.fine = Money.worth(FINE_PER_POINT * (v.points + record));
-		int heavy = v.points + record;
+		// (Andy's pick b7) someone of standing spoke for them before the court: lighter all round
+		int spoken = Breakouts.spokenFor(player, f);
+		v.lashes = Math.clamp(v.points * LASHES_PER_POINT + record * 2 + lean / 5 - spoken * LASHES_PER_POINT, LASHES_LEAST, LASHES_MOST);
+		v.fine = Money.worth(FINE_PER_POINT * Math.max(1, v.points + record - spoken));
+		int heavy = v.points + record - spoken;
 		v.days = heavy >= DAYS_FROM ? Math.min(DAYS_MOST, (heavy - DAYS_FROM) / 2 + 1) : 0;
 		v.banish = heavy >= BANISH_FROM || record >= BANISH_RECORD;
 		v.block = !v.village && (murders >= BLOCK_MURDERS || escapes >= BLOCK_ESCAPES);
@@ -1735,6 +1737,7 @@ public final class Hearings {
 	/** Let go: their things back, out of the cells (the court room's stair is behind them; a village's seat is where they stand). */
 	private static void free(ServerLevel level, ServerPlayer player, Faction f, Gaols.Gaol g) {
 		player.removeAttached(HELD);
+		Breakouts.heard(player, f);
 		player.removeAttached(Busts.JAILED);
 		player.removeAttached(Lasso.HOLDER);
 		giveBack(level, player, f);
@@ -1754,6 +1757,29 @@ public final class Hearings {
 			}
 		}
 		return out;
+	}
+
+	/** The crook held as {@code id}, or null. */
+	static @Nullable Crook crook(MinecraftServer server, UUID id) {
+		return Factions.level(server).getAttachedOrElse(CROOKS, Map.<String, Crook>of()).get(id.toString());
+	}
+
+	/** Every crook held, by UUID. */
+	static Map<String, Crook> crooks(MinecraftServer server) {
+		return Factions.level(server).getAttachedOrElse(CROOKS, Map.of());
+	}
+
+	/** (From {@link Breakouts}) {@code id} is no longer held: let out of a cell where they stand (a door opened, their fine paid). */
+	static void letGo(MinecraftServer server, UUID id) {
+		putCrook(server, id, null);
+	}
+
+	/** {@code id}'s record weighs {@code by} lighter at their hearing (a cellmate who told on a plot, {@link CellTalk}). */
+	static void lighten(MinecraftServer server, UUID id, int by) {
+		Crook c = crook(server, id);
+		if (c != null) {
+			putCrook(server, id, new Crook(c.realm(), c.crime(), Math.max(0, c.notoriety() - by), c.hearing(), c.bringer(), c.fixed(), c.cell(), c.until()));
+		}
 	}
 
 	private static void putCrook(MinecraftServer server, UUID id, @Nullable Crook c) {
@@ -1786,6 +1812,8 @@ public final class Hearings {
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 1.0F, 0.7F);
 		putCrook(level.getServer(), crook.getUUID(), new Crook(f.id(), crime, notoriety, hearingAt(level.getServer(), level.getRandom()),
 			Optional.ofNullable(bringer), Optional.ofNullable(fixed), stand, 0L));
+		// (Andy's pick b6) some held are held wrongly: the real thief, or a witness who lied, walks free in the town
+		JailQuests.held(level, crook, f, crime, bringer);
 	}
 
 	/** (From {@link Arrests#punish}) {@code crook} is put in the cells: back in one, for {@link #CROOK_DAYS} days. */
@@ -1863,9 +1891,13 @@ public final class Hearings {
 	}
 
 	/** {@code crook}'s hearing: brought before the bench (a village's seat) and heard as the guards' audiences are. */
-	private static void hearCrook(ServerLevel level, PathfinderMob crook, Faction f, Crook c) {
+	private static void hearCrook(ServerLevel level, PathfinderMob crook, Faction f, Crook held) {
 		Gaols.Gaol g = Gaols.of(level, f);
 		putCrook(level.getServer(), crook.getUUID(), null);
+		// (Andy's pick b7) someone of standing spoke for them: their record weighs less
+		int spoken = Breakouts.spokenFor(level.getServer(), crook.getUUID());
+		Crook c = new Crook(held.realm(), held.crime(), Math.max(0, held.notoriety() - spoken), held.hearing(), held.bringer(), held.fixed(), held.cell(),
+			held.until());
 		if (g.pit()) {
 			List<Worker> guards = Underworld.guards(level, f, new AABB(f.seat()).inflate(48.0));
 			Vec3 up = Speakeasy.release(level, f);

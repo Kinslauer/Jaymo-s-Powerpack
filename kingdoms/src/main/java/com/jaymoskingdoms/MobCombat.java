@@ -182,6 +182,12 @@ public final class MobCombat {
 	 * after a wasted one no parry window). No two feints within {@link #FEINT_GAP} ticks; never a red swing.
 	 */
 	static final float FEINT_CHANCE = 0.25F;
+	/**
+	 * (Andy's sprint picks o3, 2026-12-17) A sprint attack's share of its swing before the blow (Powers' sprint clips land
+	 * at tick 8 of 20), and the push of the run carrying it in (blocks a tick).
+	 */
+	static final double SPRINT_UPSWING = 0.4, SPRINT_PUSH = 0.45;
+
 	/** (FightSkill) The share of blows out of a bind a trained fighter or better throws as the bind's technique. */
 	static final float BIND_SHARE = 0.5F;
 	/** A technique's share of its swing before the blow (Powers' {@code BetterCombatClash} technique peak). */
@@ -236,6 +242,8 @@ public final class MobCombat {
 		int line = Integer.MIN_VALUE;
 		/** How far a plain blow reaches (blocks): a flail's further ({@link #flailBlow}). */
 		double reach = BASE_REACH;
+		/** A sprint attack, thrown running in (Powers' {@code SprintAttacks}): it lands harder and staggers. */
+		boolean sprint;
 	}
 
 	private static final Map<Mob, Swing> SWINGS = new WeakHashMap<>();
@@ -401,6 +409,16 @@ public final class MobCombat {
 				move.needsShield(), move.needsEmptyOffhand());
 			offHand = false;
 		}
+		// (Andy's sprint picks o3, 2026-12-17) running in at its foe, the first blow is its weapon's sprint attack (Powers'
+		// SprintAttacks): that clip, a quarter harder, and it staggers what it lands on
+		String sprint = technique == null && !red && !scripted && !offHand && swing.combo == 0 ? PowersCompat.sprintClip(mob) : null;
+		swing.sprint = sprint != null;
+		if (sprint != null) {
+			move = new Move(move.shape(), move.angle(), move.damage() * PowersCompat.sprintHarder(), move.reachScale(), SPRINT_UPSWING,
+				move.movement(), sprint, move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(),
+				move.needsEmptyOffhand());
+			sprintCarry(mob, target);
+		}
 		boolean both = NpcGrip.twoHanded(mob), one = !both && NpcGrip.oneHanded(mob);
 		if (!offHand && (both || one)) {
 			// (FightSkill) a master in the other grip: a one-hander in both hands swings slower and harder, a great weapon in one
@@ -549,6 +567,9 @@ public final class MobCombat {
 		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * PLAIN_UPSWING)));
 		// ((st-dodge) two blades go hand after hand: the off hand's turn is the game's off-arm swing)
 		boolean offHand = DualBlades.offNext(mob);
+		// (Andy's sprint picks o3) running in bare-handed: the first blow is a fist's sprint attack (Powers' SprintAttacks)
+		String sprint = !red && !repeating && !offHand && swing.combo == 0 && mob.getMainHandItem().isEmpty() ? PowersCompat.sprintClip(mob) : null;
+		swing.sprint = sprint != null;
 		swing.target = target;
 		swing.move = null;
 		swing.plain = true;
@@ -562,15 +583,17 @@ public final class MobCombat {
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		PowersCompat.fieryGrounded(mob, length);
-		String animation = mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
+		String animation = sprint != null ? sprint : mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
-		if (!offHand && StreetBoxers.boxes(mob)) {
+		if (sprint != null) {
+			sprintCarry(mob, target);
+		} else if (!offHand && StreetBoxers.boxes(mob)) {
 			// (Andy's pick m4, 2026-12-16) bare-handed, a person boxes in its style: Powers' boxing poses draw the punch
 			StreetBoxers.punch(mob, (int) (swing.hitAt - now));
 			mob.setAggressive(true);
 			return;
 		}
-		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) PLAIN_UPSWING);
+		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) (sprint != null ? SPRINT_UPSWING : PLAIN_UPSWING));
 		boolean animated = false;
 		for (ServerPlayer player : offHand ? List.<ServerPlayer>of() : PlayerLookup.tracking(mob)) {
 			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
@@ -656,7 +679,8 @@ public final class MobCombat {
 	}
 
 	/** (0.7.283) The plain blow lands on its one target, if it's still in reach and sight; a miss is heard. */
-	private static void plainStrike(ServerLevel level, Mob mob, @Nullable LivingEntity target, boolean heavy, boolean offHand, double reach) {
+	private static void plainStrike(ServerLevel level, Mob mob, @Nullable LivingEntity target, boolean heavy, boolean offHand, double reach,
+		boolean sprint) {
 		Blows.blown(mob);
 		// ((st-dodge) the blow is this hand's: an off hand's strikes with its own blade, DualBlades)
 		DualBlades.swung(mob, offHand);
@@ -672,16 +696,41 @@ public final class MobCombat {
 		if (heavy) {
 			mob.addTag(UNPARRYABLE_TAG);
 		}
+		AttributeInstance damage = sprint ? mob.getAttribute(Attributes.ATTACK_DAMAGE) : null;
+		if (damage != null) {
+			// (a sprint attack lands a quarter harder, Powers' SprintAttacks)
+			damage.addOrUpdateTransientModifier(new AttributeModifier(COMBO_DAMAGE, PowersCompat.sprintHarder() - 1.0,
+				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
 		try {
+			boolean landed = mob.doHurtTarget(level, target);
 			// (Andy's pick m4) a boxer's punch landing is seen by everyone watching, toward its style
-			if (mob.doHurtTarget(level, target) && !offHand && StreetBoxers.boxing(mob)) {
+			if (landed && !offHand && StreetBoxers.boxing(mob)) {
 				StreetBoxers.landed(level, mob, target);
 			}
+			if (landed && sprint) {
+				PowersCompat.sprintLanded(mob, target);
+			}
 		} finally {
+			if (damage != null) {
+				damage.removeModifier(COMBO_DAMAGE);
+			}
 			if (heavy) {
 				mob.removeTag(UNPARRYABLE_TAG);
 			}
 		}
+	}
+
+	/** A sprint attack's run carries {@code mob} on at {@code target} ({@link #SPRINT_PUSH}), stopping short of it. */
+	private static void sprintCarry(Mob mob, LivingEntity target) {
+		Vec3 to = new Vec3(target.getX() - mob.getX(), 0.0, target.getZ() - mob.getZ());
+		double room = to.length() - mob.getBbWidth() * 0.5 - target.getBbWidth() * 0.5 - 0.6;
+		if (room <= 0.0 || to.lengthSqr() < 1.0E-4) {
+			return;
+		}
+		Vec3 push = to.normalize().scale(Math.min(SPRINT_PUSH, room * 0.5));
+		mob.setDeltaMovement(push.x, mob.getDeltaMovement().y, push.z);
+		mob.syncVelocity = true;
 	}
 
 	/** (0.7.267) A blow too heavy to parry. */
@@ -1091,7 +1140,7 @@ public final class MobCombat {
 				// lands all the same, so both can fall
 				if (!mob.isRemoved() && swing.hitAt >= now && swing.hitAt - now <= AFTERBLOW_TICKS
 					&& swing.target != null && swing.target.isAlive()) {
-					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach);
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach, false);
 				}
 				continue;
 			}
@@ -1108,9 +1157,9 @@ public final class MobCombat {
 			if (swing.hitAt >= 0 && now >= swing.hitAt) {
 				swing.hitAt = -1;
 				if (swing.plain) {
-					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach);
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand, swing.reach, swing.sprint);
 				} else if (swing.move != null && !(swing.offHand ? mob.getOffhandItem() : mob.getMainHandItem()).isEmpty()) {
-					strike(level, mob, swing.move, swing.target, swing.red, swing.offHand);
+					strike(level, mob, swing.move, swing.target, swing.red, swing.offHand, swing.sprint);
 				}
 			}
 			if (now >= swing.endsAt) {
@@ -1179,7 +1228,7 @@ public final class MobCombat {
 	}
 
 	/** The blow: every foe in the arc and reach, at the attack's damage multiplier; a {@code heavy} (red) one can't be parried. */
-	private static void strike(ServerLevel level, Mob mob, Move move, @Nullable LivingEntity primary, boolean heavy, boolean offHand) {
+	private static void strike(ServerLevel level, Mob mob, Move move, @Nullable LivingEntity primary, boolean heavy, boolean offHand, boolean sprint) {
 		Moves moves = BetterCombatBridge.moves(offHand ? mob.getOffhandItem() : mob.getMainHandItem());
 		if (moves == null) {
 			return;
@@ -1247,7 +1296,9 @@ public final class MobCombat {
 		mob.addTag(WEAPON_SWING_TAG);
 		try {
 			for (LivingEntity victim : hits) {
-				mob.doHurtTarget(level, victim);
+				if (mob.doHurtTarget(level, victim) && sprint) {
+					PowersCompat.sprintLanded(mob, victim);
+				}
 				if (mows) {
 					ScytheMowing.draw(mob, victim, facing, side, whirl);
 				}
