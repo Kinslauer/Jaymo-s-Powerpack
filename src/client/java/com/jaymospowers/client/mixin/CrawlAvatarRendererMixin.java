@@ -27,6 +27,8 @@ abstract class CrawlAvatarRendererMixin {
 		com.jaymospowers.client.combat.SwingElbows.extract(entity, state);
 		// and which foot leads the swing (see LeadFoot)
 		com.jaymospowers.client.combat.LeadFoot.extract(entity, state);
+		// and the blade over to the off hand when only that hand holds it (see WeaponStabPose)
+		com.jaymospowers.client.freerun.WeaponStabPose.extractAvatar(entity, state, partialTicks);
 	}
 
 	@Inject(
