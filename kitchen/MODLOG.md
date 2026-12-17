@@ -4816,3 +4816,23 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - The string's last blow pushes like a heavy for whoever has any chance at all against that foe.
 - Classes: pw/combat/HeavyBlows, pw/combat/CombatMode.landed, pw/combat/Poise.
 - Built; not played.
+
+## 0.9.44 (2026-12-17): body-plan animal skeleton models (#3586)
+
+- Added three generic GeckoLib body-plan skeleton models and pose animations for animals without a dedicated skeleton model (`skeleton_quadruped`, `skeleton_bird`, `skeleton_plain`), reusing `textures/block/skeleton.png` and matching the 7 existing skeletons' Bedrock geometry and animation format (`tools/gen_skeleton_models.py`).
+- `skeleton_quadruped`: generic four-legged beast (spine, articulated rib cage, skull with jaw, four pawed legs, tail; poses: `standing`, `grazing`, `sitting`, `alert`).
+- `skeleton_bird`: generic bird (skull with tapered beak and jaw, wishbone and keel/breastbone, folded Z-wing bones, two perching legs, short tail; poses: `standing`, `perched`, `pecking`, `spreading`).
+- `skeleton_plain`: compact generic vertebrate (skull with jaw, spine, four rib pairs, four simple limbs, short tail; poses: `standing`, `crouching`, `alert`).
+- Art and models only (no Java changes; wiring the fallback is left to a follow-up PR). Built Kitchen locally and verified JSON structure and side-view renders; not seen in-game.
+
+## 0.9.45 (2026-12-17): Skeleton stage - bodies rot, get eaten or butchered down to their bones (#3586)
+
+- **Rot leaves bones** (Andy, from the Flesh and Bone video): a body whose rot runs out is no longer just gone. Its skeleton lies where it was, with the last scraps of flesh on it, still wearing what the body wore. A monster's pockets mostly rot as before (1 in 10 survive). A player's things are still left on the ground, and their bones lie beside them. People, humanoid monsters and animals leave bones. Bugs, spiders, fish, small critters, machines and the boneless (squid, slimes, snails) rot away as before. `CharredBones.rotted`.
+- **Eaten to the bone**: a body scavengers finish leaves its skeleton, red with scraps, in place of the loose ribs, spine and skull pile. The gut piles, organs and clothing tatters still fall. `CharredBones.eatenBare`, `Gibs.eaten(.., skeletonLeft)`.
+- **Bloody bones that bleach**: fresh remains (rot, eaten, butchered) show torn meat in clumps, a rim of dried blood and blood-stained bone (`Wear.SCRAPS`, `Dressed.scraps`). They bleach one step every 4000 ticks, clean in 10 minutes. Animal frames are painted the same way. With Blood Off or streamer safe on they're drawn clean.
+- **Bones by size**: a person's skeleton holds 3 to 5 bones, a cow's 4 to 6 and a chicken's 1, scaled by size, with giants giving more (`CharredBones.boneCount`). A tap picks one bone at a time (3 tugs) once its gear is searched off. Sneak and tap on an animal frame nobody has touched takes it whole for the bone stand, as before.
+- **Breaking bones**: every blow on remains breaks a bone, and one of 7 or more damage grinds it into 1 to 2 bone meal. A person's skeleton still collapses after 3 blows and comes apart under a crushing blow or a blast, with its skull and limbs as loose parts and its ribs and spine as gore pieces. An animal frame now breaks up after 3 blows too. When the last bone breaks, the remains are gone.
+- **Remains last a day**: left unpicked and unbroken, remains (charred ones too) crumble after a full in-game day, leaving what was on them. Before, they rotted away like a body.
+- **Zombies rise in their own time** (Andy's pick): a zombie's body gets up at a random time from 5 to 20 minutes, rotting on its full clock until then. The longer it lay, or the more of it was eaten, the weaker it gets up, with up to half its health gone and up to 30% slower. Rotted or eaten far enough to bare most of the bone, it gets up as a skeleton. A dead zombie's bones left by scavengers get up as a skeleton when the zombie would have. `CorpseEntity.riseAt`, `weaken`, `riseAsSkeleton`, `tickRemains`.
+- **Every animal has a skeleton**: animals with no skeleton model of their own use one of their body plan's, made by Codex (PR #3589, merged in here): four-legged (fox, goat, llama, bear...), bird (every tagged bird) and plain (narrower than half a block, or simple bodies like a shark). Wildlife and butchered monsters (gritshell) only. Their frames stand on the bone stand and cycle the new poses. `Skeletons.kind(EntityType)`, tag `jaymoskitchen:boneless`.
+- Compiled; not played.
