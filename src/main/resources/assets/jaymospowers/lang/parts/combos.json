@@ -1,0 +1,15 @@
+{
+  "combo.jaymospowers.pendulum": "Pendulum",
+  "combo.jaymospowers.counter_pendulum": "Counter-pendulum",
+  "combo.jaymospowers.wrath_cut": "Wrath Cut",
+  "combo.jaymospowers.crooked_cut": "Crooked Cut",
+  "combo.jaymospowers.squinting_cut": "Squinting Cut",
+  "combo.jaymospowers.crown_cut": "Crown Cut",
+  "combo.jaymospowers.thwart_cut": "Thwart Cut",
+  "combo.jaymospowers.hanging_point": "Hanging Point",
+  "combo.jaymospowers.plough_and_ox": "Plough and Ox",
+  "combo.jaymospowers.fools_rise": "Fool's Rise",
+  "combo.jaymospowers.ends.guard": "its last blow knocks their guard aside",
+  "combo.jaymospowers.ends.posture": "its last blow bursts their posture",
+  "message.jaymospowers.combo.taught": "Combo learnt: %1$s. Steer three blows in a row with %2$s, every one landing on the same foe, and %3$s."
+}

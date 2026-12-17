@@ -666,10 +666,15 @@ public final class Duels {
 	}
 
 	/**
-	 * (Andy's Kingdom Come pick m1) A master beaten with a real weapon: the third time with one kind of weapon, they teach
-	 * you the master strike with it (Powers' {@code MasterStrike}).
+	 * (Andy's Kingdom Come picks m1, m2) A master beaten: they teach you a named combo you don't know yet, and the third time
+	 * with one kind of weapon, the master strike with it (Powers' {@code MasterStrike}).
 	 */
 	private static void masterWin(ServerLevel level, ServerPlayer player, PathfinderMob master) {
+		// (Andy's Kingdom Come pick m2) every win over a master teaches one of the named combos you don't know yet
+		String combo = PowersCompat.teachCombo(player);
+		if (combo != null) {
+			Post.aside(player.getUUID(), Component.translatable("tidings.jaymoskingdoms.duel.combo", master.getDisplayName(), Component.translatable(combo)));
+		}
 		String kind = PowersCompat.heldKind(player);
 		if (kind.isEmpty()) {
 			return;
