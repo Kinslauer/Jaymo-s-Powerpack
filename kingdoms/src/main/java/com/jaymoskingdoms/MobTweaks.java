@@ -46,7 +46,7 @@ public final class MobTweaks {
 	}
 
 	private static void loaded(Entity entity) {
-		if (entity instanceof Zombie zombie && zombie.isBaby()) {
+		if (entity instanceof Zombie zombie && (zombie.isBaby() || zombie.getVehicle() instanceof Zombie)) {
 			weaken(zombie);
 		} else if (entity instanceof Enderman enderman) {
 			((MobAccessor)enderman).jaymoskingdoms$targets().addGoal(ENDER_ALERT_PRIORITY, new CallForHelp(enderman));
