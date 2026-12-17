@@ -2165,7 +2165,7 @@ public final class Downed {
 			}
 			if (r.ticks < need) {
 				if (r.ticks % 2 == 0) {
-					HudBar.hold(player, "reviving", r.ticks / (float) need, HudBar.GREY, Component.translatable("bar.jaymospowers.reviving", body.getDisplayName()), true);
+					HudBar.hold(player, "reviving", r.ticks / (float) need, HudBar.GREY, Component.translatable("bar.jaymospowers.reviving", com.jaymospowers.core.BodyMenu.known(player, body)), true);
 				}
 				continue;
 			}
@@ -2190,14 +2190,10 @@ public final class Downed {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.held_down", body.getDisplayName()).withStyle(ChatFormatting.GRAY));
 					continue;
 				}
-				Component eaten;
-				if (bare && !riderHorse(player, body)) {
-					eaten = Component.translatable("message.jaymospowers.downed.unfed");
-				} else if (bare) {
-					eaten = Component.translatable("message.jaymospowers.downed.rider_hands");
-				} else {
+				ItemStack eaten = ItemStack.EMPTY;
+				if (!bare) {
 					ItemStack stack = player.getInventory().getItem(slot);
-					eaten = stack.getHoverName();
+					eaten = stack.copyWithCount(1);
 					stack.consume(1, player);
 					player.getInventory().setChanged();
 				}
@@ -2211,14 +2207,19 @@ public final class Downed {
 					// (Andy, 2026-11-17) the limbs they carry, or that lie by them, are strapped on as they're got up
 					com.jaymospowers.core.Prosthetics.fitFrom(patient, player);
 				}
-				String revived = feet(body, "message.jaymospowers.downed.revived");
 				getUp(level, body);
 				MedicineSkill.broughtRound(player, body);
 				Karma.broughtRound(player, body);
 				MedicineSkill.treated(player);
 				level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.8F, 1.0F);
+				if (!eaten.isEmpty()) {
+					// what you gave them, crumbs from their mouth as they eat it
+					level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, eaten.getItem()),
+						body.getX(), body.getEyeY() - 0.1, body.getZ(), 8, 0.15, 0.1, 0.15, 0.05);
+				}
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, body.getX(), body.getY() + 0.8, body.getZ(), 10, 0.4, 0.4, 0.4, 0.0);
-				player.sendOverlayMessage(Component.translatable(revived, body.getDisplayName(), eaten).withStyle(ChatFormatting.GREEN));
+				// (Andy's pick f5, 2026-12-17) no line on screen: you see them take what you gave and eat it, and a person thanks
+				// you in their own words (Kingdoms' RescueTalk)
 				for (BiConsumer<ServerPlayer, LivingEntity> listener : BROUGHT_ROUND_LISTENERS) {
 					listener.accept(player, body);
 				}

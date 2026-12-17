@@ -141,6 +141,11 @@ public final class TalkBusy {
 		if (!(mob instanceof Villager v) || Downed.isGuard(v) || McaCompat.isGuard(v)) {
 			return null;
 		}
+		if (RescueTalk.thanking(v, player)) {
+			// (Andy's pick f2, 2026-12-17) thanking the one who got them up: only a fight or real danger in sight keeps them
+			// from it, not their own fright or watching for danger
+			return null;
+		}
 		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v)) {
 			return running(v) ? Why.DANGER : Why.WARY;
 		}

@@ -89,7 +89,65 @@ public final class RescueTalk {
 		}
 		t.data.put("cause", DownCauses.of(who));
 		gift(t);
+		settle(who, player);
 		return true;
+	}
+
+	/** Far enough off that whoever hurt them is no danger to them now (blocks). */
+	static final double HURTER_GONE = 16.0;
+
+	/**
+	 * (Andy's pick f2, 2026-12-17) Up on their feet, they don't panic at nothing: whoever hurt them is forgotten if it's
+	 * {@code player} (who just got them up), or downed, tied, dead or far off; and a fright with no danger left in sight is
+	 * over. MCA's panic lasted while whoever hurt them was within 6 blocks, so it flickered as you moved, and cut the thanks.
+	 */
+	static void settle(LivingEntity who, ServerPlayer player) {
+		if (who instanceof net.minecraft.world.entity.Mob m) {
+			var brain = m.getBrain();
+			java.util.Optional<LivingEntity> hurter = brain.getMemoryInternal(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
+			if (hurter != null && hurter.isPresent()) {
+				LivingEntity h = hurter.get();
+				if (h == player || !h.isAlive() || Downed.isDowned(h) || Captives.bound(h) || h.distanceTo(who) > HURTER_GONE) {
+					brain.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
+					brain.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY);
+				}
+			}
+		}
+		if (Frights.scared(who.getUUID()) && Emergencies.threatSeen(who) == null) {
+			Frights.calm(who.getUUID());
+		}
+	}
+
+	/**
+	 * (Andy's pick f2) {@code who} has their thanks to give {@code player}, and nothing real in sight to run from: their own
+	 * fright or watching for danger doesn't keep them from it ({@link TalkBusy}).
+	 */
+	static boolean thanking(LivingEntity who, ServerPlayer player) {
+		return TalkThreads.has(who, player, KIND) && Emergencies.threatSeen(who) == null
+			&& !(who instanceof net.minecraft.world.entity.Mob m && Conversations.danger(m, player));
+	}
+
+	/**
+	 * (Andy's pick f2) Whether {@code t}'s thanks can be put now: not with a fight on them or danger in sight. Danger in sight
+	 * the first time: "Not here!", and they get clear of it; the thanks waits till it's calm, so no hail is put to be cut.
+	 */
+	private static boolean ready(TalkThreads.Thread t, ServerPlayer player) {
+		LivingEntity who = t.who;
+		settle(who, player);
+		net.minecraft.world.phys.Vec3 threat = Emergencies.threatSeen(who);
+		boolean fight = who instanceof net.minecraft.world.entity.PathfinderMob pm && TalkBusy.fighting(pm);
+		boolean close = who instanceof net.minecraft.world.entity.Mob m && Conversations.danger(m, player);
+		if (threat == null && !fight && !close) {
+			return true;
+		}
+		if (threat != null && !t.is("not_here")) {
+			t.data.put("not_here", true);
+			TalkThreads.say(who, player, line("not_here." + tone(who), t, player));
+			if (who instanceof Villager v && who.level() instanceof ServerLevel level) {
+				Frights.scare(level, v, threat);
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -157,6 +215,21 @@ public final class RescueTalk {
 		return ItemStack.EMPTY;
 	}
 
+	/** How long after their thanks is first put to you that a talk of theirs cut off by their going down comes back (ticks). */
+	static final int COMEBACK_AFTER = 80;
+
+	/**
+	 * (Andy's pick f1, 2026-12-17: "both, one after the other") {@code who} is to thank {@code player} for getting them up:
+	 * a talk of theirs that broke off when they went down waits till they have, and a few seconds more ({@link CutTalks}).
+	 */
+	static boolean holdsComeback(LivingEntity who, ServerPlayer player, long now) {
+		TalkThreads.Thread t = TalkThreads.of(who, player);
+		if (t == null || !t.kind.equals(KIND)) {
+			return false;
+		}
+		return t.firstPutAt < 0 || now - t.firstPutAt < COMEBACK_AFTER;
+	}
+
 	// ---- the conversation ---------------------------------------------------------------------------------------------
 
 	private static String tone(LivingEntity who) {
@@ -185,8 +258,8 @@ public final class RescueTalk {
 		if (gifts.isEmpty()) {
 			return Component.translatable(KEY + "nothing");
 		}
-		ItemStack first = gifts.getFirst();
-		return first.getCount() > 1 ? Component.translatable(KEY + "count", first.getCount(), first.getHoverName()) : first.getHoverName();
+		// (Andy's pick f4, 2026-12-17) coin said as it's said aloud: "two copper bits", not "2 Copper Bit"
+		return com.jaymoskingdoms.Currencies.said(gifts);
 	}
 
 	/** (b11) What they hold out shows in their hand while the offer stands. */
@@ -288,6 +361,11 @@ public final class RescueTalk {
 		@Override
 		public boolean coldWhenWalked(TalkThreads.Thread t) {
 			return false;
+		}
+
+		@Override
+		public boolean ready(TalkThreads.Thread t, ServerPlayer player) {
+			return RescueTalk.ready(t, player);
 		}
 
 		@Override

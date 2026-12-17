@@ -82,6 +82,26 @@ public final class BodyMenu {
 	public static final String SEARCH = "jaymoskingdoms:search";
 	/** First of all, on the client: the loot gesture's press is timed whoever takes the click. */
 	static final Identifier PRESSED = JaymosPowers.id("body_menu_pressed");
+	/**
+	 * Andy (2026-12-17): the menu on a downed man he hadn't met said "Mathias" while everyone else called him "Male
+	 * Villager". The name a player knows someone by: a stranger's name stays unknown until they're introduced. Kingdoms adds
+	 * its own (Introductions.called); the first that answers wins, else the plain display name.
+	 */
+	public static final List<java.util.function.BiFunction<Player, Entity, @Nullable Component>> KNOWN_NAME = new ArrayList<>();
+
+	/** {@code e}'s name as {@code viewer} knows it ({@link #KNOWN_NAME}). */
+	public static Component known(@Nullable Player viewer, Entity e) {
+		if (viewer != null) {
+			for (java.util.function.BiFunction<Player, Entity, @Nullable Component> f : KNOWN_NAME) {
+				Component name = f.apply(viewer, e);
+				if (name != null) {
+					return name;
+				}
+			}
+		}
+		return e.getDisplayName();
+	}
+
 	/** After every other mod's use on an entity, before Downed's catch-all (which swallows the rest). */
 	static final Identifier PHASE = JaymosPowers.id("body_menu");
 	/** Before every other mod's use on an entity: a click with an empty hand is noted here, and goes on. */
@@ -92,9 +112,9 @@ public final class BodyMenu {
 	 * tick of doing it, true while it goes on (a timed one), false once done or given up (an instant one does it and says false).
 	 */
 	public record Option(String id, int order, BiPredicate<ServerPlayer, LivingEntity> offered, BiPredicate<ServerPlayer, LivingEntity> step) {
-		Component label(LivingEntity body) {
+		Component label(@Nullable Player viewer, LivingEntity body) {
 			Identifier key = Identifier.parse(id);
-			return Component.translatable("body_menu." + key.getNamespace() + "." + key.getPath(), body.getDisplayName());
+			return Component.translatable("body_menu." + key.getNamespace() + "." + key.getPath(), known(viewer, body));
 		}
 	}
 
@@ -247,12 +267,12 @@ public final class BodyMenu {
 				ServerPlayer lying = (ServerPlayer) body;
 				ItemStack fare = com.jaymospowers.core.wounds.DownedEating.fare(player, lying);
 				if (fare.isEmpty() || !com.jaymospowers.core.wounds.DownedEating.feed(lying, player, fare)) {
-					player.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.cant", lying.getDisplayName())
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.cant", known(player, lying))
 						.withStyle(net.minecraft.ChatFormatting.GRAY));
 					return false;
 				}
 				player.getInventory().setChanged();
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.fed", lying.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.fed", known(player, lying)).withStyle(net.minecraft.ChatFormatting.GRAY));
 				lying.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.fed_you", player.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
 				return false;
 			});
@@ -268,7 +288,7 @@ public final class BodyMenu {
 		});
 		add("jaymospowers:drag", 30, Carry::offersDrag, (player, body) -> {
 			if (!Carry.liftDowned(player, body)) {
-				player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", known(player, body))
 					.withStyle(net.minecraft.ChatFormatting.GRAY));
 			}
 			return false;
@@ -413,7 +433,7 @@ public final class BodyMenu {
 			return;
 		}
 		if (Carry.offersDrag(player, living) && !Carry.liftDowned(player, living)) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", known(player, body))
 				.withStyle(net.minecraft.ChatFormatting.GRAY));
 		}
 	}
@@ -492,16 +512,16 @@ public final class BodyMenu {
 		TASKS.remove(player.getUUID());
 		List<Task> options = rows(player, body);
 		if (options.isEmpty()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.body_menu.nothing", body.getDisplayName())
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.body_menu.nothing", known(player, body))
 				.withStyle(net.minecraft.ChatFormatting.GRAY));
 			return;
 		}
 		List<Row> rows = new ArrayList<>();
 		for (Task option : options) {
 			Identifier key = Identifier.parse(option.id());
-			rows.add(new Row(option.id(), Component.translatable("body_menu." + key.getNamespace() + "." + key.getPath(), body.getDisplayName())));
+			rows.add(new Row(option.id(), Component.translatable("body_menu." + key.getNamespace() + "." + key.getPath(), known(player, body))));
 		}
-		ServerPlayNetworking.send(player, new Menu(body.getId(), body.getDisplayName(), rows));
+		ServerPlayNetworking.send(player, new Menu(body.getId(), known(player, body), rows));
 	}
 
 	/** {@code id} chosen on {@code entityId}: begun, if it's still on offer. */
