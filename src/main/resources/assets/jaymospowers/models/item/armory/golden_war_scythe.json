@@ -2,5 +2,75 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "jaymospowers:item/armory/golden_war_scythe"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        55
+      ],
+      "translation": [
+        0.0,
+        9.862,
+        1.233
+      ],
+      "scale": [
+        2.096,
+        2.096,
+        2.096
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -55
+      ],
+      "translation": [
+        0.0,
+        9.862,
+        1.233
+      ],
+      "scale": [
+        2.096,
+        2.096,
+        2.096
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        2.786,
+        7.89,
+        2.786
+      ],
+      "scale": [
+        1.677,
+        1.677,
+        1.677
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        2.786,
+        7.89,
+        2.786
+      ],
+      "scale": [
+        1.677,
+        1.677,
+        1.677
+      ]
+    }
   }
 }

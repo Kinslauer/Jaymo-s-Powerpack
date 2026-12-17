@@ -18,9 +18,12 @@ import net.minecraft.world.entity.Mob;
 /**
  * Guards at attention (Andy's pick from Star Wars: Galaxy in a Cube, ideas only: its palace guard stands with its pike
  * at rest and brings it to bear when a fight starts). A humanoid mob with a polearm in hand ({@link Armed.Kind#POLE})
- * that is standing still with nobody to fight holds it upright at its side, the hand out before the shoulder so the
- * shaft stands; one that has someone to fight ({@link Mob#isAggressive}) levels it at them in both hands. Walking
- * with nothing to fight, and every swing, are left as they were. Players have their own stance ({@link ArmedPose}).
+ * that is standing still with nobody to fight holds it at rest one of three ways, picked by who it is so a row of guards
+ * varies (Andy, 2026-12-17: "they should vary through all 3"): upright at its side in one hand, the hand out before the
+ * shoulder so the shaft stands ({@link #UPRIGHT}); upright with the other hand come across onto the shaft above it
+ * ({@link #GROUNDED}); or slanted across the chest in both hands ({@link #PORT}). One that has someone to fight
+ * ({@link Mob#isAggressive}) levels it at them in both hands. Walking with nothing to fight, and every swing, are left
+ * as they were. Players have their own stance ({@link ArmedPose}).
  */
 public final class AttentionPose {
 	// ===== the knobs ================================================================================================
@@ -28,6 +31,12 @@ public final class AttentionPose {
 	static final float STILL = 0.08F;
 	/** At attention: the weapon arm (x raised ahead when negative, y turned in, z lifted out), and the other arm at the side. */
 	static final float[] UPRIGHT = {-1.42F, 0.0F, 0.12F};
+	/** Upright in both hands: the weapon arm as {@link #UPRIGHT}, the other hand across the chest onto the shaft above it. */
+	static final float[] GROUNDED = {-1.42F, 0.0F, 0.12F, -1.65F, 0.7F, 0.0F};
+	/** Port arms: the shaft slanted up across the chest, the weapon hand low at the hip and the other high at the shoulder. */
+	static final float[] PORT = {-0.75F, 0.45F, 0.0F, -1.35F, 0.85F, 0.0F};
+	/** How many ways a mob can hold its polearm at rest (one-handed upright, grounded, port arms). */
+	static final int REST_HOLDS = 3;
 	/** Levelled: the weapon arm low with the shaft pointing ahead, the other hand come across to it, and the shoulders turned. */
 	static final float[] LEVEL = {-0.4F, 0.3F, 0.0F, -0.95F, 0.75F, 0.0F};
 	static final float LEVEL_YAW = 0.3F;
@@ -101,8 +110,20 @@ public final class AttentionPose {
 			f.set(PoseBlend.HIP_YAW, -side * LEVEL_YAW);
 			f.add(PoseBlend.HEAD + 1, side * LEVEL_YAW);
 		} else {
-			f.set(mainArm, UPRIGHT[0], -side * UPRIGHT[1], side * UPRIGHT[2]);
-			f.set(otherArm, 0.0F, 0.0F, 0.0F);
+			switch (Math.floorMod(id * 31, REST_HOLDS)) {
+				case 1 -> {
+					f.set(mainArm, GROUNDED[0], -side * GROUNDED[1], side * GROUNDED[2]);
+					f.set(otherArm, GROUNDED[3], side * GROUNDED[4], -side * GROUNDED[5]);
+				}
+				case 2 -> {
+					f.set(mainArm, PORT[0], -side * PORT[1], side * PORT[2]);
+					f.set(otherArm, PORT[3], side * PORT[4], -side * PORT[5]);
+				}
+				default -> {
+					f.set(mainArm, UPRIGHT[0], -side * UPRIGHT[1], side * UPRIGHT[2]);
+					f.set(otherArm, 0.0F, 0.0F, 0.0F);
+				}
+			}
 		}
 		track.apply(h, f);
 	}

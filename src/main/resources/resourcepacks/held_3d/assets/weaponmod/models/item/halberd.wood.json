@@ -1,0 +1,76 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "weaponmod:item/halberd.wood"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        20,
+        -90,
+        55
+      ],
+      "translation": [
+        0.0,
+        3.244,
+        2.163
+      ],
+      "scale": [
+        1.838,
+        1.838,
+        1.838
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        20,
+        90,
+        -55
+      ],
+      "translation": [
+        0.0,
+        3.244,
+        2.163
+      ],
+      "scale": [
+        1.838,
+        1.838,
+        1.838
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.222,
+        3.461,
+        1.222
+      ],
+      "scale": [
+        1.352,
+        1.352,
+        1.352
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.222,
+        3.461,
+        1.222
+      ],
+      "scale": [
+        1.352,
+        1.352,
+        1.352
+      ]
+    }
+  }
+}

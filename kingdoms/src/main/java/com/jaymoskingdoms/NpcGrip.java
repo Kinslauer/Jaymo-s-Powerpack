@@ -21,6 +21,9 @@ final class NpcGrip {
 	static final float OTHER_CHANCE = 0.5F;
 	/** Weapons too light to take in both hands (Powers' {@code Grip#canTwoHand}: daggers, claws, fists). */
 	private static final String[] LIGHT = {"dagger", "knife", "dirk", "sai", "tanto", "claw"};
+	/** Words in an item's id that make it a polearm (Powers' {@code Armed#POLE_WORDS}, less a mage's plain staff). */
+	private static final String[] POLE = {"spear", "halberd", "glaive", "twinblade", "pike", "lance", "quarterstaff", "javelin", "trident",
+		"naginata", "scythe", "poleaxe", "partisan", "bardiche", "corbin", "polehammer", "pitchfork", "harpoon"};
 
 	private NpcGrip() {
 	}
@@ -52,13 +55,30 @@ final class NpcGrip {
 		PowersCompat.gripSwapped(mob, mob.getRandom().nextFloat() < OTHER_CHANCE);
 	}
 
-	/** A weapon it could hold the other way: a one-hander with the off hand empty, or a great weapon. */
+	/**
+	 * A weapon it could hold the other way: a one-hander with the off hand empty, or a great weapon. Never a polearm: an
+	 * NPC fights one in both hands, its swings with it (Andy, 2026-12-17: "every polearm swing by an NPC uses both hands").
+	 */
 	private static boolean switchable(Mob mob) {
 		ItemStack main = mob.getMainHandItem();
-		if (!Blows.weapon(main) || light(main)) {
+		if (!Blows.weapon(main) || light(main) || polearm(main)) {
 			return false;
 		}
 		return Blows.twoHanded(main) || mob.getOffhandItem().isEmpty();
+	}
+
+	/** A weapon on a long shaft (Powers' {@code Armed#POLE_WORDS}, and Kingdoms' polearms tag). */
+	static boolean polearm(ItemStack held) {
+		if (held.is(Opportunity.POLEARMS)) {
+			return true;
+		}
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).getPath();
+		for (String name : POLE) {
+			if (path.contains(name)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static boolean light(ItemStack held) {
