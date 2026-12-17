@@ -1267,8 +1267,8 @@ def main():
         if clip in LOOPS:
             converted["loop"] = LOOPS[clip]
         for out in OUT_DIRS:
-            if out == OUT_DIRS[1] and any(name.startswith("fiery_%s_" % k) for k in NOT_KITCHEN):
-                # (Vanilla+ has no katanas or longswords)
+            if out == OUT_DIRS[1] and (any(name.startswith("fiery_%s_" % k) for k in NOT_KITCHEN) or clip in ("draw", "inspect")):
+                # (Vanilla+ has no katanas or longswords, nor the draw and the inspect)
                 continue
             if out == OUT_DIRS[2] and (name.endswith("_guard_long") or name.endswith("_guard_hanging")):
                 # (the long and hanging guards are the player's guard wheel; Kingdoms' fighters stand on the three lines)
