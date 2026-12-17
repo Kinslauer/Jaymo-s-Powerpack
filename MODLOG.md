@@ -16500,3 +16500,7 @@ Built; not played.
 
 Redrew the Armory twinblade with longer, broader opposing sword blades flanking a short central leather grip.
 Refined the Armory bec de corbin (flat hammer head, long curved piercing pick, needle top spike) and Balkon's WeaponMod Legacy (MIT) halberd overrides (crescent axe blade, long spear point, compact back hook) in the vanilla 26.3 style so the two polearms read clearly apart.
+
+## 0.35.87 (2026-12-17): Stone halberd head (#3629)
+
+Fixed the held 3D stone halberd texture so the axe blade joins the top spike with the same head outline as the iron halberd.
