@@ -202,6 +202,7 @@ public final class Spirits {
 		Thessaly.register();
 		QuietOne.register();
 		SpiritExecutions.register();
+		SpiritParryStrike.register();
 		SpiritClash.register();
 		// (0.7.467) the strong strike's barrage clash
 		SpiritBarrage.register();

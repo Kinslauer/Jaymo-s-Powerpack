@@ -90,6 +90,16 @@ public final class OutOfBodyClient {
 		ghost.setYRot(player.getYRot());
 		ghost.setXRot(player.getXRot());
 		ClientPlayNetworking.send(new OutOfBody.Drift(ghost.getX(), ghost.getY(), ghost.getZ(), player.getYRot(), player.getXRot()));
+		// a Wind user's spirit out by choice slashes with its crystal blade on attack (the server keeps its rest and its hits)
+		if (player.hasAttached(OutOfBody.THROUGH)) {
+			boolean slash = false;
+			while (options.keyAttack.consumeClick()) {
+				slash = true;
+			}
+			if (slash) {
+				ClientPlayNetworking.send(new OutOfBody.Slash());
+			}
+		}
 	}
 
 	/** {@code move} with whatever part of it would carry the ghost into a block taken out, one axis at a time. */
