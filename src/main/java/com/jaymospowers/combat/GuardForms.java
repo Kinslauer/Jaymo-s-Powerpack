@@ -91,6 +91,10 @@ public final class GuardForms {
 
 	/** Whether {@code player}'s weapon in hand holds {@code form} ({@link GuardStances#LONG}, {@link GuardStances#HANGING}); both sides. */
 	public static boolean fits(Player player, int form) {
+		if (form == GuardStances.LONG && com.jaymospowers.boxing.Boxing.fists(player)) {
+			// (fists: the long guard is the kicker's, Branching, past the Bastion's low line, for one who knows it)
+			return com.jaymospowers.boxing.Boxing.known(player, com.jaymospowers.boxing.Boxing.Style.BRANCHING);
+		}
 		WeaponKind kind = WeaponKind.of(player.getMainHandItem());
 		if (kind == null) {
 			return false;

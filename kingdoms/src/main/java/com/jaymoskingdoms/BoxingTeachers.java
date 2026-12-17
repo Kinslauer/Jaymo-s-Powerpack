@@ -75,6 +75,7 @@ public final class BoxingTeachers {
 			case EMBERBORN -> "arrow_slit";
 			case STONEBORN -> "long_guard";
 			case EARTHLING -> "bastion";
+			case SYLVAN -> "branching";
 			case WARRIORBORN -> "any";
 			default -> null;
 		};

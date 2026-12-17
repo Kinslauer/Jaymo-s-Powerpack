@@ -63,6 +63,13 @@ public final class Monks {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Monks::tick);
+		// (Andy's pick, 2026-12-17) a Monk from before gets what a new one starts with, at their next login
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer player = handler.player;
+			if (Classes.classOf(player) == PlayerClass.MONK || Classes.second(player) == PlayerClass.MONK) {
+				gifts(player);
+			}
+		});
 	}
 
 	static void clear() {
@@ -70,11 +77,23 @@ public final class Monks {
 		CATCHING.clear();
 	}
 
-	/** A new Monk is taught the first of Jung's boxing styles. */
+	/**
+	 * A new Monk knows every fist and kick style (Andy, 2026-12-17: "monk should start with all fist and kick styles
+	 * unlocked and access to within"), each at level 1 and still trained up by fighting, and boxes in the Arrow Slit first.
+	 */
 	static void begin(ServerPlayer player) {
 		PowersCompat.boxingTeach(player, "arrow_slit");
+		gifts(player);
 		// a monk's vow: the head and chin shaved (Andy's hair salon pick D3)
 		HairGrowth.vow(player);
+	}
+
+	/** A Monk's standing gifts: every boxing style at level 1, and the Meditation perk (the Within is open to all; meditating there takes it). */
+	static void gifts(ServerPlayer player) {
+		PowersCompat.boxingGrantAll(player);
+		if (Learnables.giveFree(player, Skills.Perk.MEDITATION)) {
+			Skills.refresh(player);
+		}
 	}
 
 	/**

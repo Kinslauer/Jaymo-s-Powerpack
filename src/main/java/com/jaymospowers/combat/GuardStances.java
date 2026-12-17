@@ -135,7 +135,7 @@ public final class GuardStances {
 			// (Andy, 2026-12-01: "what if the scrolling changed your boxing stances instead? so the three stances align with
 			// the block stances") a boxer's line brings its style, if they know it; if not, their style guards that line
 			// (Andy, 2026-12-17) fists up with no style taken up yet take the line's one too, if they know it
-			com.jaymospowers.boxing.Boxing.use(server, boxingStyle(lineOf(to)));
+			com.jaymospowers.boxing.Boxing.use(server, boxingStyleAt(to));
 		}
 	}
 
@@ -175,6 +175,11 @@ public final class GuardStances {
 	public static com.jaymospowers.boxing.Boxing.Style boxingStyle(int line) {
 		return line == HIGH ? com.jaymospowers.boxing.Boxing.Style.ARROW_SLIT
 			: line == LOW ? com.jaymospowers.boxing.Boxing.Style.BASTION : com.jaymospowers.boxing.Boxing.Style.LONG_GUARD;
+	}
+
+	/** The boxing style a guard stance (a line or a form) brings: the long guard is Branching's (the kicker's), the rest their line's. */
+	public static com.jaymospowers.boxing.Boxing.Style boxingStyleAt(int stance) {
+		return stance == LONG ? com.jaymospowers.boxing.Boxing.Style.BRANCHING : boxingStyle(lineOf(stance));
 	}
 
 	/** {@code entity}'s guard stance (both sides): {@link #MID} for anyone without one. */

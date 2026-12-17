@@ -263,7 +263,10 @@ public final class BoxingPoses {
 	 * The elbows as {@link #apply} last posed them: each arm's fold (radians, as {@code KneeBend} takes it), and whether
 	 * it folds across the body rather than forward; both knees' fold; and the spine's, halfway down the back.
 	 */
-	public record Bends(float right, boolean rightAcross, float left, boolean leftAcross, float knees, float spine) {
+	public record Bends(float right, boolean rightAcross, float left, boolean leftAcross, float knees, float spine, float rightKnee, float leftKnee) {
+		public Bends(float right, boolean rightAcross, float left, boolean leftAcross, float knees, float spine) {
+			this(right, rightAcross, left, leftAcross, knees, spine, knees, knees);
+		}
 	}
 
 	public static final RenderStateDataKey<Bends> BENDS = RenderStateDataKey.create(() -> "jaymospowers:boxing_bends");
@@ -401,7 +404,7 @@ public final class BoxingPoses {
 		}
 		// (guard stances) a line whose style they don't know: the Z Fighter's guard, adapted to it
 		int line = com.jaymospowers.combat.GuardStances.stance(player);
-		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyle(line) != style;
+		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyleAt(line) != style;
 		// (Andy, 2026-12-17) looking the fists over: how far in (ticks), or -1
 		long began = com.jaymospowers.combat.WeaponShow.inspecting(player);
 		float inspect = began >= 0 && punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.fighting(player)
@@ -471,6 +474,7 @@ public final class BoxingPoses {
 		// the Bastion stands southpaw: its lead is the right arm; the others lead with the left
 		boolean leadRight = look.style() == Boxing.Style.BASTION;
 		TRUNK.reset();
+		KICK.reset();
 		ModelPart lead = leadRight ? model.rightArm : model.leftArm, rear = leadRight ? model.leftArm : model.rightArm;
 		float time = state.ageInTicks;
 		boolean swinging = look.punch() != null;
@@ -512,7 +516,7 @@ public final class BoxingPoses {
 					hunch(model, SLIT_BLOCK_CROUCH, SLIT_HUNCH);
 					base(model, leadRight, SLIT_SPREAD, SLIT_STAGGER, SLIT_BLOCK_KNEES, 0.0F);
 				}
-				case LONG_GUARD -> {
+				case LONG_GUARD, BRANCHING -> {
 					set(lead, leadRight, LONG_BLOCK_PITCH, LONG_BLOCK_IN);
 					set(rear, !leadRight, LONG_BLOCK_PITCH, LONG_BLOCK_IN);
 					leadElbow.forward(LONG_BLOCK_FOLD);
@@ -572,6 +576,7 @@ public final class BoxingPoses {
 		TRUNK.guardTwist = leadRight ? stood - turn : turn - stood;
 		settle(model, leadRight, leadElbow);
 		keep(state, leadRight, leadElbow, rearElbow);
+		putKick(model, state, swinging && (look.punch() == Boxing.Punch.TORNADO_KICK || look.punch() == Boxing.Punch.FLYING_SIDE_KICK));
 		return true;
 	}
 
@@ -592,8 +597,8 @@ public final class BoxingPoses {
 		}
 		com.jaymospowers.client.KneeBend.bend(h.rightArm, bends.right(), ELBOW, bends.rightAcross());
 		com.jaymospowers.client.KneeBend.bend(h.leftArm, bends.left(), ELBOW, bends.leftAcross());
-		com.jaymospowers.client.KneeBend.bend(h.rightLeg, bends.knees());
-		com.jaymospowers.client.KneeBend.bend(h.leftLeg, bends.knees());
+		com.jaymospowers.client.KneeBend.bend(h.rightLeg, bends.rightKnee());
+		com.jaymospowers.client.KneeBend.bend(h.leftLeg, bends.leftKnee());
 		com.jaymospowers.client.KneeBend.bend(h.body, bends.spine(), TORSO * 0.5F, false);
 	}
 
@@ -624,6 +629,9 @@ public final class BoxingPoses {
 				model.head.xRot += LONG_CHIN;
 				base(model, leadRight, LONG_SPREAD, LONG_STAGGER, LONG_KNEES, 0.0F);
 				return LONG_BLADE;
+			}
+			case BRANCHING -> {
+				return kickStance(model, lead, rear, leadElbow, rearElbow, leadRight, time);
 			}
 			case BASTION -> {
 				set(lead, leadRight, BASTION_LEAD_PITCH, BASTION_LEAD_IN);
@@ -696,6 +704,9 @@ public final class BoxingPoses {
 		TRUNK.ride = 1.0F - forward;
 		Boxing.Punch thrown = look.punch();
 		boolean body = thrown.body();
+		if (thrown.kick()) {
+			return kick(model, look, thrown, lead, rear, leadRight);
+		}
 		switch (thrown) {
 			case JAB, DOUBLE_JAB, BODY_JAB -> {
 				TRUNK.punching = lead;
@@ -820,10 +831,7 @@ public final class BoxingPoses {
 				rear.zRot = 0.0F;
 				homeLead(lead, leadElbow, leadRight, Math.max(tuck, hit));
 				// the feet pivot round under him and the head turns with the shoulders (spotting the foe again first)
-				float world = leadRight ? -spin : spin;
-				model.rightLeg.yRot += world;
-				model.leftLeg.yRot += world;
-				model.head.yRot += leadRight ? -Math.min(Mth.TWO_PI, spin * 1.1F) : Math.min(Mth.TWO_PI, spin * 1.1F);
+				spinBody(model, spin, leadRight);
 				bend(model, SPIN_LEAN * hit);
 				TRUNK.duck += HOOK_DUCK * Mth.sin(spin * 0.5F);
 				return spin;
@@ -908,16 +916,195 @@ public final class BoxingPoses {
 		TRUNK.duck += 0.12F * Mth.sin((1.0F - w) * Mth.PI);
 	}
 
+	/** The feet pivot round under a spinning boxer, and the head turns with the shoulders (spotting the foe again first). */
+	private static void spinBody(HumanoidModel<?> model, float spin, boolean leadRight) {
+		float world = leadRight ? -spin : spin;
+		model.rightLeg.yRot += world;
+		model.leftLeg.yRot += world;
+		float head = Math.min(Mth.TWO_PI, spin * 1.1F);
+		model.head.yRot += leadRight ? -head : head;
+	}
+
+	// ===== Branching: the kicks (Andy, 2026-12-17) ===================================================================
+	/**
+	 * Branching's stance (Andy's pick: "side-on, hands held lower, bouncing on the balls of the feet"): each arm's pitch,
+	 * turn in and fold; the feet's spread, stagger and knees, the blade (side-on), the lean; the bounce (pixels up) and
+	 * its rate.
+	 */
+	static final float KICK_LEAD_PITCH = -0.8F, KICK_LEAD_IN = 0.15F, KICK_LEAD_FOLD = -1.45F, KICK_REAR_PITCH = -0.65F, KICK_REAR_IN = 0.3F,
+		KICK_REAR_FOLD = -1.75F;
+	static final float KICK_SPREAD = 0.12F, KICK_STAGGER = 0.32F, KICK_KNEES = 0.28F, KICK_BLADE = 0.9F, KICK_LEAN = 0.04F, BOUNCE = 0.6F,
+		BOUNCE_RATE = 0.32F;
+	/**
+	 * Each kick's leg, chambered and then out, as {pitch (negative: raised ahead), turn (the toes out), out to the side,
+	 * knee fold} for a right leg (a left leg's turn and side are the other way), taken from where the stance has the leg:
+	 * the knee lifted and folded over the windup, snapped out at the punch's {@code SNAP}, folded back and set down over
+	 * the rest.
+	 */
+	static final float[] FRONT_CHAMBER = {-1.5F, 0.0F, 0.05F, 2.0F}, FRONT_OUT = {-1.5F, 0.0F, 0.05F, 0.05F};
+	static final float[] ROUND_CHAMBER = {-0.95F, 0.7F, 0.95F, 2.1F}, ROUND_OUT = {-1.35F, 0.9F, 0.35F, 0.1F};
+	static final float[] SIDE_CHAMBER = {-1.2F, 1.2F, 0.4F, 2.2F}, SIDE_OUT = {-1.45F, 1.45F, 0.2F, 0.05F};
+	static final float[] BACK_CHAMBER = {-1.1F, 0.0F, 0.1F, 2.3F}, BACK_OUT = {-1.4F, 0.0F, 0.05F, 0.05F};
+	static final float[] AXE_CHAMBER = {-2.55F, 0.0F, 0.3F, 0.0F}, AXE_OUT = {-0.55F, 0.0F, 0.1F, 0.0F};
+	static final float[] HOOK_CHAMBER = {-0.7F, 0.6F, 1.25F, 0.2F}, HOOK_OUT = {-1.3F, 0.4F, 0.1F, 1.2F};
+	static final float[] TUCK = {-1.3F, 0.0F, 0.1F, 2.3F};
+	/**
+	 * The body behind a kick: the lean back of a turning or side kick, its tip away from the kicking leg, the hips turned
+	 * with a lead kick and through with a rear one, the forward lean of a back kick (away from the foe), the tornado's
+	 * jump (pixels up), and how far the arm on the kicking side swings down for balance.
+	 */
+	static final float KICK_LEAN_BACK = 0.25F, KICK_TIP = 0.3F, KICK_LEAD_TURN = 0.45F, KICK_REAR_TURN = 0.95F, BACK_KICK_LEAN = 0.45F,
+		TORNADO_LIFT = 4.5F, KICK_ARM_DROP = 0.7F;
+
+	/** The kicking leg's pose to put on after the trunk is settled: which leg, its {pitch, turn, side, knee}, and the other's tuck, if any. */
+	private static final class Kick {
+		@Nullable ModelPart leg;
+		boolean right;
+		final float[] pose = new float[4];
+		float tuck;
+
+		void reset() {
+			leg = null;
+			tuck = 0.0F;
+		}
+	}
+
+	private static final Kick KICK = new Kick();
+
+	/** Branching's stance: side-on, the hands low, bouncing; its turn (the blade). */
+	private static float kickStance(HumanoidModel<?> model, ModelPart lead, ModelPart rear, Elbow leadElbow, Elbow rearElbow, boolean leadRight, float time) {
+		set(lead, leadRight, KICK_LEAD_PITCH, KICK_LEAD_IN);
+		set(rear, !leadRight, KICK_REAR_PITCH, KICK_REAR_IN);
+		leadElbow.forward(KICK_LEAD_FOLD);
+		rearElbow.forward(KICK_REAR_FOLD);
+		bend(model, KICK_LEAN);
+		float bounce = Math.abs(Mth.sin(time * BOUNCE_RATE));
+		TRUNK.lift += BOUNCE * bounce;
+		base(model, leadRight, KICK_SPREAD, KICK_STAGGER, KICK_KNEES, KICK_BLADE);
+		return KICK_BLADE;
+	}
+
+	/** A kick: the leg (put on after the trunk settles, {@link #KICK}), the body behind it; its turn. */
+	private static float kick(HumanoidModel<?> model, Look look, Boxing.Punch thrown, ModelPart lead, ModelPart rear, boolean leadRight) {
+		float at = look.punchAt();
+		boolean winding = look.wind() < 1.0F;
+		float coil = Mth.sin(look.wind() * Mth.HALF_PI);
+		boolean leading = thrown.lead();
+		boolean right = leading == leadRight;
+		float[] chamber, out;
+		switch (thrown) {
+			case FRONT_KICK -> {
+				chamber = FRONT_CHAMBER;
+				out = FRONT_OUT;
+			}
+			case SIDE_KICK, FLYING_SIDE_KICK -> {
+				chamber = SIDE_CHAMBER;
+				out = SIDE_OUT;
+			}
+			case BACK_KICK -> {
+				chamber = BACK_CHAMBER;
+				out = BACK_OUT;
+			}
+			case AXE_KICK -> {
+				chamber = AXE_CHAMBER;
+				out = AXE_OUT;
+			}
+			case SPINNING_HOOK_KICK -> {
+				chamber = HOOK_CHAMBER;
+				out = HOOK_OUT;
+			}
+			default -> {
+				chamber = ROUND_CHAMBER;
+				out = ROUND_OUT;
+			}
+		}
+		// how far from the stance to the chamber (c), and from the chamber out (e)
+		float c, e;
+		if (winding) {
+			c = coil;
+			e = 0.0F;
+		} else if (at < SNAP) {
+			c = 1.0F;
+			e = Mth.sin(at / SNAP * Mth.HALF_PI);
+		} else {
+			float back = (at - SNAP) / (1.0F - SNAP);
+			c = back < 0.5F ? 1.0F : 1.0F - (back - 0.5F) * 2.0F;
+			e = back < 0.5F ? 1.0F - back * 2.0F : 0.0F;
+		}
+		KICK.leg = right ? model.rightLeg : model.leftLeg;
+		KICK.right = right;
+		for (int i = 0; i < 4; i++) {
+			KICK.pose[i] = Mth.lerp(e, chamber[i], out[i]);
+		}
+		// (how far the leg is from the stance toward the kick)
+		KICK.tuck = c;
+		float spin = spin(thrown, look.wind(), at);
+		if (spin != 0.0F) {
+			spinBody(model, spin, leadRight);
+		}
+		if (thrown == Boxing.Punch.TORNADO_KICK) {
+			// the jump, the other knee tucked up under it
+			TRUNK.lift += TORNADO_LIFT * (winding ? coil : 1.0F - Math.max(0.0F, (at - SNAP) / (1.0F - SNAP)));
+		}
+		// the arm on the kicking side swings down for balance; the trunk leans back off a turning or side kick, away from the leg
+		ModelPart arm = right ? model.rightArm : model.leftArm;
+		arm.xRot = Mth.lerp(c * KICK_ARM_DROP, arm.xRot, 0.2F);
+		float heave = c * (0.5F + 0.5F * e);
+		switch (thrown) {
+			case BACK_KICK -> bend(model, BACK_KICK_LEAN * heave);
+			case FRONT_KICK, AXE_KICK -> bend(model, -KICK_LEAN_BACK * 0.5F * heave);
+			default -> {
+				bend(model, -KICK_LEAN_BACK * heave);
+				TRUNK.side += (right ? KICK_TIP : -KICK_TIP) * heave;
+			}
+		}
+		float hips = leading ? KICK_LEAD_TURN * heave : -KICK_REAR_TURN * heave;
+		return spin != 0.0F ? spin : hips;
+	}
+
+	/** After the trunk settles: the kicking leg put on, from where the stance left it by the kick's amount ({@link #KICK}). */
+	private static void putKick(HumanoidModel<?> model, HumanoidRenderState state, boolean flying) {
+		ModelPart leg = KICK.leg;
+		if (leg == null) {
+			return;
+		}
+		float c = KICK.tuck, side = KICK.right ? 1.0F : -1.0F;
+		leg.xRot = Mth.lerp(c, leg.xRot, KICK.pose[0]);
+		leg.yRot = Mth.lerp(c, leg.yRot, KICK.pose[1] * side);
+		leg.zRot = Mth.lerp(c, leg.zRot, KICK.pose[2] * side);
+		Bends bends = state.getData(BENDS);
+		if (bends != null) {
+			float knee = Mth.lerp(c, bends.knees(), KICK.pose[3]);
+			float other = flying ? Mth.lerp(c, bends.knees(), TUCK[3]) : bends.knees();
+			state.setData(BENDS, new Bends(bends.right(), bends.rightAcross(), bends.left(), bends.leftAcross(), bends.knees(), bends.spine(),
+				KICK.right ? knee : other, KICK.right ? other : knee));
+		}
+		if (flying) {
+			ModelPart tucked = KICK.right ? model.leftLeg : model.rightLeg;
+			tucked.xRot = Mth.lerp(c, tucked.xRot, TUCK[0]);
+		}
+	}
+
 	/**
 	 * How far round a spinning move has turned the boxer (radians, in the stance's own sense: positive brings the lead
 	 * shoulder on), {@code wind} through its windup and {@code at} through the punch; 0 for any other.
 	 */
 	static float spin(Boxing.@Nullable Punch punch, float wind, float at) {
-		if (punch != Boxing.Punch.SPINNING_BACKFIST) {
+		if (punch == null || !punch.turning()) {
 			return 0.0F;
 		}
 		if (wind < 1.0F) {
+			// (each turns its back on the foe over the windup)
 			return Mth.PI * (0.5F - 0.5F * Mth.cos(wind * Mth.PI));
+		}
+		if (punch == Boxing.Punch.BACK_KICK || punch == Boxing.Punch.TORNADO_KICK) {
+			// the back kick goes out with the back to the foe, then the turn comes on round home; the tornado comes round
+			// as it kicks, and lands facing
+			float hold = punch == Boxing.Punch.BACK_KICK ? SNAP : 0.0F;
+			if (at < hold) {
+				return Mth.PI;
+			}
+			return Mth.PI + Mth.PI * Mth.sin(Math.min(1.0F, (at - hold) / (punch == Boxing.Punch.BACK_KICK ? 1.0F - SNAP : SNAP)) * Mth.HALF_PI);
 		}
 		if (at < SPIN_LANDS) {
 			return Mth.PI + Mth.HALF_PI * Mth.sin(at / SPIN_LANDS * Mth.HALF_PI);

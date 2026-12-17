@@ -163,7 +163,10 @@ public final class Poise {
 		bar.lastBy = attacker.getUUID();
 		// Andy's existing exceptions stay: skeletons and baby zombies have no poise to absorb a blow.
 		float taken = target instanceof Mob && ClashPoise.of(target, attacker) <= 0 ? max
-			: impact(attacker) * (parry ? PARRY_MULTIPLIER : 1.0F) * (heavy ? HEAVY_MULTIPLIER : 1.0F);
+			: impact(attacker) * (parry ? PARRY_MULTIPLIER : 1.0F) * (heavy ? HEAVY_MULTIPLIER : 1.0F)
+				// (Branching's trade: caught on one leg mid-kick, easier to knock down)
+				* (target instanceof net.minecraft.world.entity.player.Player kicker && com.jaymospowers.boxing.Boxing.midKick(kicker)
+					? com.jaymospowers.boxing.Boxing.MID_KICK_POSTURE : 1.0F);
 		bar.left = Math.max(0.0F, bar.left - taken);
 		if (bar.left > 0.0F) {
 			sync(target, bar, max, false);
