@@ -1558,6 +1558,9 @@ public final class Mortality {
 			: "message.jaymospowers.mortality.wake." + (wake.midTurn ? "turned" : wake.turn != null ? "risen" : line);
 		player.setAttached(WAKE_LINE, woke);
 		Downed.knockOut(level, player, OUT_AFTER, false, woke, false);
+		// (Andy's wake rule, h2: "if you're out cold you should wake being carried") taken in, one of those who took them
+		// carries them the rest of the way, and they come round on his shoulder
+		WakeUp.carriedOff(player, level, at, line);
 		WOKE.put(player.getUUID(), (long) level.getServer().getTickCount() + WOKE_GRACE);
 		// (nobody wakes under attack: no enemy to mobs until they move)
 		SpawnCalm.calm(player);

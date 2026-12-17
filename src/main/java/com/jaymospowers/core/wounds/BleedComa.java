@@ -261,6 +261,7 @@ public final class BleedComa {
 		Downed.getUp(level, player);
 		if (!Downed.isDowned(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.bleed_coma.woke").withStyle(ChatFormatting.GREEN));
+			WakeUp.woke(player);
 		}
 	}
 

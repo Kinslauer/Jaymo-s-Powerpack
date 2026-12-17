@@ -323,6 +323,10 @@ public final class StoryHard {
 			// (led on a rope: the chain goes where they're led, CaptiveLeads)
 			return;
 		}
+		if (player.getVehicle() instanceof net.minecraft.world.entity.Mob carrier && !(carrier instanceof Worker w && w.factionId() != shackle.camp())) {
+			// (Andy's wake rule, h2) carried in out cold on a captor's shoulder (Powers' WakeUp): the chain waits till they're put down
+			return;
+		}
 		Vec3 anchor = Vec3.atBottomCenterOf(shackle.at());
 		// ((Andy, 2026-12-03) cut short for a day for working at it: CaptiveConduct)
 		double over = player.level() != level ? Double.MAX_VALUE : player.position().distanceTo(anchor) - CaptiveConduct.reach(player);

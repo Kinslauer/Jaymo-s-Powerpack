@@ -294,6 +294,11 @@ public final class Busts {
 		if (!player.isAlive()) {
 			return;
 		}
+		if (player.getVehicle() instanceof net.minecraft.world.entity.Mob carrier
+			&& (carrier.entityTags().contains(Gaols.TAG) || carrier instanceof Worker w && w.factionId() == f.id())) {
+			// (Andy's wake rule, h2) brought in out cold on the jailer's or a guard's shoulder (Powers' WakeUp): not out, coming in
+			return;
+		}
 		if (player.level() != level || player.position().distanceTo(Vec3.atBottomCenterOf(jail.cell())) > JAIL_REACH) {
 			// out of the cell: (Andy's picks b1, b8) how they got out doesn't matter now, the jailer's rounds or the next meal
 			// find the cell empty (or a guard saw it go), and then they're hunted ({@link Breakouts})

@@ -344,6 +344,10 @@ public final class Fainting {
 		}
 		if (t >= SWOON + OUT) {
 			MASH_HELD.remove(id);
+			if (TIPPED.remove(id) != null) {
+				// (Andy's wake rule, h2) the eyes open, and they lie on their back till they get up
+				WakeUp.woke(player);
+			}
 			return;
 		}
 		mash(player, id, t);

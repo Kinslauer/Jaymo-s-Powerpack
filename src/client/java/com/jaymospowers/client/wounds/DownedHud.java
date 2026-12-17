@@ -388,7 +388,13 @@ public final class DownedHud {
 	/** (0.18.84) Out cold: black. */
 	private static void renderBlack(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		float dark = blackBefore + (black - blackBefore) * delta.getGameTimeDeltaPartialTick(false);
-		if (dark > 0.0F) {
+		if (WakeEyes.active()) {
+			// (Andy's wake rule, h2) waking: the eyes' own flutter in place of the black's lift
+			float shut = WakeEyes.lid(delta.getGameTimeDeltaPartialTick(false));
+			if (shut > 0.0F) {
+				lids(graphics, shut);
+			}
+		} else if (dark > 0.0F) {
 			lids(graphics, dark);
 		}
 		// (0.21.42) dying mid-turn (Mortality.TURN_TINT): what they're becoming creeps in from the edges of the black, slowly
