@@ -26555,3 +26555,12 @@ Built; not played.
 - **Coin said in words**: the offer reads "two copper bits", not "2 Copper Bit".
 - **Names**: the body menu and reviving bar use the name you know them by.
 - Built; not played.
+
+## 0.22.6 (2026-12-17): heart bubbles, busy bubbles, callout bubbles (#3649)
+
+- **Hearts in the bubble** (Andy's picks a1-a3, a5): when someone's hearts for you go down, their thought bubble shows a red heart with an arrow down for about 3 s, over whatever it showed; up is a green heart with an arrow up. Only you see it. MCA's dark minus and green plus motes are gone (client `McaInteractionMotesMixin` drops entity events 15/16; `HeartPopsClient` calls `ThoughtBubblesClient.felt`). Our own angry puffs aimed at a player (a purist's sneer, a guard's shove, a snub at customs, a haggle offence, owning up to a failed quest, a ruler yielding to your stare, an angry reader) are that heart bubble now (`ThoughtBubbles.felt`). Puffs in fights, from bosses and from magic stay. Still no numbers in the world: the count stays in the talk wheel's middle.
+- **Drawn feelings** (a4): frightened "!", sleepy "z z", chatting speech marks, happy a smile, and a flame for a fire are drawn. Real things (bread, tools, errand goods) stay items.
+- **Busy first** (b1): the bubble shows what keeps them busy, the same reason as the crosshair's "busy (...)" (`TalkBusy.why`): their own weapon in a fight, "!" running from danger, a spyglass watching for it, speech marks talking with someone else, a bandage tending, a shovel for the dead, a lead for a prisoner, a bundle for loot, a clock when late. Then needs and errands as before.
+- **Callouts** (b2): a fight or hunt callout ("The biggest is mine!") shows the weapon in their hand while the words are up (`Callouts.say`); a stray line shows the beast (its spawn egg, `Strays`); a fire line shows a flame (`FireAlarm`). Asking what they're doing then answers about the stray or the fire.
+- **Door lines** (b3): "There. Somebody shut that door." and "Close the door behind you next time!" now only come when a door was really opened for the stray (new `stray.gone_door` lines); the plain "gone" lines no longer mention a door.
+- Built; not played.
