@@ -580,6 +580,8 @@ public final class Feathers {
 		}
 		// (a fighting style's trade: combat/BladeStyle)
 		rate *= com.jaymospowers.combat.BladeStyle.regen(player);
+		// (outnumbered three to one with Against the Odds: combat/AgainstTheOdds)
+		rate *= com.jaymospowers.combat.AgainstTheOdds.regen(player);
 		s.growth += rate;
 		if (s.growth >= 1.0F) {
 			int whole = (int)s.growth;
