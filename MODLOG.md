@@ -16650,3 +16650,8 @@ Built; not played.
 
 - Kingdoms' four "why you were seen" tips (light, noise, above, a face known) come up as tip cards top right (`hint_keys.txt`).
 - Built; not played.
+
+## 0.36.6 (2026-12-17): Witches feel powers' magic (#3663)
+
+- With Jaymo's Kingdoms: every magic effect a power shows (`MagicFx`) counts as magic worked there. Kingdoms' witches within 24 blocks that are after no one come to look (Andy's monster pick a6) (`KingdomsCompat.magic`).
+- Built; not played.
