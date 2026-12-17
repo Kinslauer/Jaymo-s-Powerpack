@@ -23,7 +23,7 @@ abstract class McaVerdantSkinMixin {
 	/** (0.7.304) A player, or the figure of one on MCA's creator or the life story. */
 	@Unique
 	private static boolean yours(Entity entity) {
-		return entity instanceof net.minecraft.world.entity.player.Player || entity == com.jaymoskingdoms.client.EditorFigure.current();
+		return entity instanceof net.minecraft.world.entity.player.Player || com.jaymoskingdoms.client.EditorFigure.is(entity);
 	}
 
 	@Inject(method = "getColor(Lnet/conczin/mca/client/render/VillagerVisuals;F)I", at = @At("HEAD"), cancellable = true)
@@ -63,7 +63,7 @@ abstract class McaVerdantSkinMixin {
 		}
 		// (Andy 2026-12-16) a player born an orc or a goblin (or their figure): their brood's own green, as an NPC orc's is
 		// (the tusks and marks GreenskinLooks draws were already tinted by it; the skin under them wasn't)
-		Entity whose = entity != null && entity == com.jaymoskingdoms.client.EditorFigure.current() ? minecraft.player : entity;
+		Entity whose = entity != null && com.jaymoskingdoms.client.EditorFigure.is(entity) ? minecraft.player : entity;
 		int brood = whose != null && yours(entity) ? com.jaymoskingdoms.Greenskins.skin(whose) : 0;
 		int halfOrc = brood == 0 && entity != null && yours(entity) ? com.jaymoskingdoms.client.GreenskinLooks.halfOrcSkin(entity) : 0;
 		if (brood != 0) {

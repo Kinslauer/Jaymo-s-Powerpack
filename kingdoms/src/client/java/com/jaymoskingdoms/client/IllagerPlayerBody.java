@@ -102,7 +102,7 @@ public final class IllagerPlayerBody {
 	/** From the living renderer's extractRenderState: an illager-born player's (or the story figure's) look, or none. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
 		boolean mine = Heritage.Kind.ILLAGER.key().equals(entity.getAttached(Heritage.HERITAGE))
-			&& (entity instanceof Player || EditorFigure.current() == entity);
+			&& (entity instanceof Player || EditorFigure.is(entity));
 		state.setData(KEY, mine ? new Look(IllagerBlood.pillager(entity.getUUID()), entity.getAttachedOrElse(IllagerBlood.FOLDED, false)) : null);
 	}
 

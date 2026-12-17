@@ -69,7 +69,7 @@ public final class HornkinPlayerLook {
 		boolean horned = false;
 		if (entity instanceof Player player) {
 			horned = Heritage.is(player, Heritage.Kind.HORNKIN);
-		} else if (entity == EditorFigure.current()) {
+		} else if (EditorFigure.is(entity)) {
 			Player you = Minecraft.getInstance().player;
 			horned = preview || VillagerHeritage.of(entity) == Heritage.Kind.HORNKIN || you != null && Heritage.is(you, Heritage.Kind.HORNKIN);
 		}

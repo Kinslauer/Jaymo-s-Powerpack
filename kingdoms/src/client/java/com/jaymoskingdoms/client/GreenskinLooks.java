@@ -127,11 +127,11 @@ public final class GreenskinLooks {
 	 */
 	public static int halfOrcSkin(Entity entity) {
 		Minecraft minecraft = Minecraft.getInstance();
-		boolean you = entity == minecraft.player || entity == EditorFigure.current();
+		boolean you = entity == minecraft.player || EditorFigure.is(entity);
 		if (you && previewTone >= 0.0F) {
 			return GreenskinLife.toneColor(previewTone);
 		}
-		Entity whose = entity == EditorFigure.current() ? minecraft.player : entity;
+		Entity whose = EditorFigure.is(entity) ? minecraft.player : entity;
 		return whose != null && GreenskinLife.halfOrc(whose) ? GreenskinLife.skin(whose) : 0;
 	}
 
