@@ -300,6 +300,19 @@ public final class BetterCombatClash {
 	}
 
 	/**
+	 * (2026-12-17, Andy's claw picks: the vampire's claw arts use the rakes) Plays one of the claws' rakes ({@code combat.Claws},
+	 * by its name after {@code fiery_claw_}) on {@code player}'s bare hand, the off hand's if {@code offHand}, its blow landing
+	 * in {@code impact} ticks, with the claws' three streaks. For Kingdoms' ClawArts (by reflection). False without Better Combat.
+	 */
+	public static boolean claw(ServerPlayer player, String rake, boolean offHand, int impact, double range) {
+		if (!BetterCombatWeapons.LOADED) {
+			return false;
+		}
+		Bc.claw(player, com.jaymospowers.combat.Claws.CLIPS + rake, offHand, Math.max(1, impact), range);
+		return true;
+	}
+
+	/**
 	 * Plays our launcher clip {@code animation} on {@code player} ({@code combat.Launchers}), in both hands, its blow landing in
 	 * {@code impact} ticks at {@code peak} of the clip, reaching {@code range} blocks (below 0: the held weapon's reach).
 	 * False without Better Combat, which draws it.
@@ -426,8 +439,11 @@ public final class BetterCombatClash {
 			if (pair && steered < 0 && com.jaymospowers.combat.StringPicks.picked(player, held, Fighting.blowNumber(player), blow.fourth(),
 				attacks.length + fiery(held).size()) == null) {
 				int number = Math.max(1, Fighting.blowNumber(player));
-				String clip = com.jaymospowers.combat.DualWield.clip(number, blow.fourth());
-				boolean both = com.jaymospowers.combat.DualWield.both(clip);
+				// (2026-12-17, Andy's claw picks) a claw in each hand rakes hand about and ends in the double rake (combat.Claws)
+				boolean claws = com.jaymospowers.combat.Claws.pair(player);
+				String clip = claws ? com.jaymospowers.combat.Claws.pairClip(number, blow.fourth())
+					: com.jaymospowers.combat.DualWield.clip(number, blow.fourth());
+				boolean both = claws ? clip.equals(com.jaymospowers.combat.Claws.DOUBLE) : com.jaymospowers.combat.DualWield.both(clip);
 				boolean offHand = !both && com.jaymospowers.combat.DualWield.offTurn(number);
 				ItemStack swinging = offHand ? player.getOffhandItem() : held;
 				double reach = both ? Math.max(BetterCombatWeapons.reach(player, held), BetterCombatWeapons.reach(player, player.getOffhandItem()))
@@ -655,10 +671,28 @@ public final class BetterCombatClash {
 				case "sweep" -> java.util.List.of(
 					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -5.0F),
 					new net.bettercombat.api.fx.ParticlePlacement("slash180", 0.0F, -0.25F, 0.0F, 0.0F, 0.0F, -5.0F));
+				// (2026-12-17, Andy's claw picks) three thin parallel streaks for a claw's rakes (combat.Claws); six for the double rake
+				case "rake" -> streaks("slash90", 0.0F, 45.0F, -60.0F);
+				case "rake_level" -> streaks("slash180", 0.0F, 0.0F, -5.0F);
+				case "rake_level_left" -> streaks("slash180", 0.0F, 0.0F, 175.0F);
+				case "rake_rising" -> streaks("slash90", 0.0F, 45.0F, 100.0F);
+				case "rake_double" -> {
+					java.util.List<net.bettercombat.api.fx.ParticlePlacement> both = new java.util.ArrayList<>(streaks("slash90", -0.15F, 45.0F, -60.0F));
+					both.addAll(streaks("slash90", 0.15F, 45.0F, 60.0F));
+					yield both;
+				}
 				default -> java.util.List.of();
 			};
 			return smear.isEmpty() ? net.bettercombat.network.Packets.SwingParticles.EMPTY
 				: new net.bettercombat.network.Packets.SwingParticles(smear, STEEL);
+		}
+
+		/** A claw's three parallel streaks of {@code type}, {@code x} to the side, as {@code combo_claw.json} lists them. */
+		static java.util.List<net.bettercombat.api.fx.ParticlePlacement> streaks(String type, float x, float pitch, float roll) {
+			return java.util.List.of(
+				new net.bettercombat.api.fx.ParticlePlacement(type, x - 0.07F, -0.135F, 0.0F, 0.0F, pitch, roll),
+				new net.bettercombat.api.fx.ParticlePlacement(type, x, -0.1F, 0.0F, 0.0F, pitch, roll),
+				new net.bettercombat.api.fx.ParticlePlacement(type, x + 0.07F, -0.065F, 0.0F, 0.0F, pitch, roll));
 		}
 
 		/** A thin steel-grey smear, no glow (Andy's pick), for swings no attack lists. */
@@ -678,6 +712,24 @@ public final class BetterCombatClash {
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
 				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, false, length, upswing, mirrored, 0.0F));
+			}
+		}
+
+		static void claw(ServerPlayer player, String animation, boolean offHand, int impact, double range) {
+			float upswing = 1.0F / 2.0F;
+			float length = impact / upswing;
+			boolean both = animation.equals(com.jaymospowers.combat.Claws.DOUBLE) || animation.equals(com.jaymospowers.combat.Claws.LUNGE);
+			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
+				both ? net.bettercombat.logic.AnimatedHand.TWO_HANDED : offHand ? net.bettercombat.logic.AnimatedHand.OFF_HAND
+					: net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation, length, upswing, (float)range, impact,
+				smear(com.jaymospowers.combat.Claws.shape(animation)));
+			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
+					net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(viewer, packet);
+				}
+			}
+			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, both, length, upswing, offHand && !both, (float)range));
 			}
 		}
 

@@ -237,12 +237,15 @@ public final class ClawArts {
 		}
 	}
 
-	private static void slash(ServerPlayer player, ServerLevel level, LivingEntity foe, float harm, int wounds, boolean left) {
+	private static void slash(ServerPlayer player, ServerLevel level, LivingEntity foe, float harm, int wounds, boolean left, String rake) {
 		Vec3 centre = foe.getBoundingBox().getCenter();
 		Vec3 look = player.getLookAngle();
 		Vec3 side = new Vec3(-look.z, 0.0, look.x).scale(left ? 0.7 : -0.7);
 		Fx.stroke(level, centre.add(side).add(0.0, 0.5, 0.0), centre.subtract(side).add(0.0, -0.5, 0.0), 0.25F, BLOOD);
-		player.swing(left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		// (2026-12-17, Andy's claw picks) drawn as the claws' own rakes, with their streaks (Powers' Claws); else the arm's swing
+		if (!PowersCompat.clawRake(player, rake, left, RAKE_SPACING, RAKE_REACH)) {
+			player.swing(left ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		}
 		foe.setInvulnerableTime(0);
 		boolean hit;
 		slashing = true;
@@ -262,7 +265,8 @@ public final class ClawArts {
 		// (never a player, a boss, or anything great)
 		boolean kill = foe.getMaxHealth() < REND_GREAT && !(foe instanceof Player) && !ArtKeys.great(foe)
 			&& foe.getHealth() <= foe.getMaxHealth() * REND_SHARE && !BloodLeap.weak(player);
-		slash(player, level, foe, kill ? Math.max(REND_DAMAGE, foe.getHealth() + foe.getAbsorptionAmount() + 1.0F) * REND_OVERKILL : REND_DAMAGE, REND_WOUNDS, true);
+		slash(player, level, foe, kill ? Math.max(REND_DAMAGE, foe.getHealth() + foe.getAbsorptionAmount() + 1.0F) * REND_OVERKILL : REND_DAMAGE, REND_WOUNDS, true,
+			"one_handed_rising_rip");
 		if (kill && !foe.isAlive()) {
 			player.heal(REND_HEAL);
 			Fx.blast(level, foe.getBoundingBox().getCenter(), 1.0F, BLOOD);
@@ -318,7 +322,8 @@ public final class ClawArts {
 				it.remove();
 			} else if (level.getGameTime() >= r.next) {
 				it.remove();
-				slash(r.player, level, r.target, RAKE_DAMAGE * (HeldFast.held(r.target) ? RAKE_PINNED : 1.0F), 1, r.left % 2 == 0);
+				slash(r.player, level, r.target, RAKE_DAMAGE * (HeldFast.held(r.target) ? RAKE_PINNED : 1.0F), 1, r.left % 2 == 0,
+					r.left % 2 == 0 ? "one_handed_rake_level_right" : "one_handed_rake_down");
 				if (r.left > 1) {
 					next.add(new Rake(r.player, r.target, r.left - 1, level.getGameTime() + RAKE_SPACING, r.reach));
 				}
@@ -387,6 +392,8 @@ public final class ClawArts {
 		}
 		POUNCES.remove(player.getUUID());
 		NightGifts.push(player, Vec3.ZERO);
+		// (2026-12-17, Andy's claw picks) borne down with both claws: the claws' lunging thrust (Powers' Claws)
+		PowersCompat.clawRake(player, "two_handed_lunge", false, RAKE_SPACING, POUNCE_ARRIVE);
 		target.setInvulnerableTime(0);
 		boolean hit;
 		slashing = true;

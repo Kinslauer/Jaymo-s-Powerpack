@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
  * Combat's stock swings, on whatever weapon throws them (ours, other mods', its own presets), are drawn as our hand-keyed
  * ones of the same shape as they are thrown: one-handed ones as the one-handed sword's ({@code fiery_blade_*}), two-handed
  * ones as the longsword's and the greatsword's, and a polearm's as the polearm set ({@code fiery_pole_two_handed_*}),
- * keyed in {@code tools/gen_weapon_stances.py}. Daggers, claws and fists keep theirs (a reverse grip or a fist would turn
+ * keyed in {@code tools/gen_weapon_stances.py}; a claw's as its rakes (combat.Claws). Daggers, sickles and fists keep theirs (a reverse grip or a fist would turn
  * into a sword's), as do swings with no match (the spin, the switch-blade flip, the punch). A swing whose blow lands well
  * off the middle of its clip keeps its own too, since ours land at the middle.
  */
@@ -44,6 +44,17 @@ public final class StockSwings {
 		"two_handed_slam", "pole_two_handed_slash_vertical",
 		"two_handed_slam_heavy", "pole_two_handed_slash_vertical");
 
+	/** (2026-12-17, Andy's claw picks) A claw's stock swings drawn as its rakes. */
+	private static final Map<String, String> CLAW = Map.of(
+		"one_handed_slash_horizontal_right", Claws.RAKE_RIGHT,
+		"one_handed_swipe_horizontal_right", Claws.RAKE_RIGHT,
+		"one_handed_slash_horizontal_left", Claws.RAKE_LEFT,
+		"one_handed_uppercut_right", Claws.RIP,
+		"one_handed_slam", Claws.RAKE_DOWN,
+		"one_handed_stab", Claws.RAKE_DOWN,
+		"dual_handed_stab", Claws.LUNGE,
+		"two_handed_stab_right", Claws.LUNGE);
+
 	private StockSwings() {
 	}
 
@@ -53,6 +64,10 @@ public final class StockSwings {
 			return animation;
 		}
 		WeaponKind kind = WeaponKind.of(held);
+		if (Claws.is(held)) {
+			String ours = CLAW.get(animation.substring(BC.length()));
+			return ours == null ? animation : ours;
+		}
 		if (kind == null || kind == WeaponKind.DAGGER || kind == WeaponKind.CLAW || kind == WeaponKind.FIST) {
 			return animation;
 		}
@@ -69,6 +84,9 @@ public final class StockSwings {
 
 	/** The smear shape ({@code BetterCombatClash.Bc#smear}) for one of our clips that no attack lists: its fast cuts only. */
 	public static String shape(String animation) {
+		if (Claws.ours(animation)) {
+			return Claws.shape(animation);
+		}
 		if (animation.contains("slash_horizontal_left")) {
 			return "level_left";
 		}

@@ -1,0 +1,74 @@
+{
+ "title": "Claws (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'claw' (one-handed, reach bonus -0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 5. A claw in each hand rakes hand about and ends in a double rake (combat/Claws.java). Items: fang_gauntlets, glass_gauntlet, rimeclaw.",
+ "animations": [
+  "jaymospowers:fiery_claw_one_handed_rake_down",
+  "jaymospowers:fiery_claw_one_handed_rake_level_right",
+  "jaymospowers:fiery_claw_one_handed_rake_level_left",
+  "jaymospowers:fiery_claw_one_handed_rising_rip",
+  "jaymospowers:fiery_claw_two_handed_lunge"
+ ],
+ "moves": [
+  {
+   "name": "Rake down",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_claw_one_handed_rake_down#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+  },
+  {
+   "name": "Level rake from the right",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_claw_one_handed_rake_level_right#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+  },
+  {
+   "name": "Level rake from the left",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_claw_one_handed_rake_level_left#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+  },
+  {
+   "name": "Rising rip",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_claw_one_handed_rising_rip#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+  },
+  {
+   "name": "Lunging two-claw thrust",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_claw_two_handed_lunge#5",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claw.json"
+  }
+ ]
+}

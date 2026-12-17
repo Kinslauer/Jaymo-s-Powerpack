@@ -9332,6 +9332,39 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- (Andy's claw picks, 2026-12-17) the claw arts drawn as Powers' claw rakes: BetterCombatClash.claw ----------------
+
+	private static java.lang.invoke.@Nullable MethodHandle clawRake;
+	private static boolean lookedForClawRake;
+
+	/**
+	 * Plays Powers' claw clip {@code rake} (its name after {@code fiery_claw_}) on {@code player}'s bare hand, the off hand's if
+	 * {@code offHand}, its blow {@code impact} ticks in. False without Powers or Better Combat (then swing the arm instead).
+	 */
+	static boolean clawRake(net.minecraft.server.level.ServerPlayer player, String rake, boolean offHand, int impact, double range) {
+		if (!lookedForClawRake) {
+			lookedForClawRake = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					clawRake = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.compat.BetterCombatClash"),
+						"claw", java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.server.level.ServerPlayer.class, String.class,
+							boolean.class, int.class, double.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no claw rakes", e);
+				}
+			}
+		}
+		if (clawRake == null) {
+			return false;
+		}
+		try {
+			return (boolean) clawRake.invokeExact(player, rake, offHand, impact, range);
+		} catch (Throwable e) {
+			clawRake = null;
+			return false;
+		}
+	}
+
 	// ---- weapon requirements (GearDemands): Powers' weapon kind, carry and grip ------------------------------------------
 
 	private static java.lang.invoke.@Nullable MethodHandle weaponKindOf, armedKindOf, gripTwoHanded;

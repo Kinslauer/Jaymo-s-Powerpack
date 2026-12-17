@@ -208,9 +208,21 @@ public final class MobCombat {
 	/** A pair's string (Powers' DualWield#clip): a cut from each hand, the X cross, the double sweep; and their pace. */
 	static final String[] PAIR_CLIPS = {"fiery_dual_pair_slash_vertical", "fiery_dual_pair_slash_vertical", "fiery_dual_pair_cross_vertical",
 		"fiery_dual_pair_sweep_horizontal_right"};
+	/** (Andy's claw picks, 2026-12-17) A pair of claws' string (Powers' Claws#pairClip): a rake from each hand, a level rake, the double rake. */
+	static final String[] CLAW_PAIR_CLIPS = {"fiery_claw_one_handed_rake_down", "fiery_claw_one_handed_rake_down",
+		"fiery_claw_one_handed_rake_level_right", "fiery_claw_pair_double_rake"};
 	static final double PAIR_UPSWING = 0.5;
 	/** A two-blade blow against one blade's (Powers' DualWield#bothShare with an even pair). */
 	static final double PAIR_BOTH = 1.08;
+
+	/** Whether {@code held} is a claw with Powers' rakes (Powers' Claws#is: a claw, not a sickle or a kama). */
+	static boolean claw(net.minecraft.world.item.ItemStack held) {
+		if (!"CLAW".equals(PowersCompat.weaponKind(held))) {
+			return false;
+		}
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).getPath();
+		return !path.contains("sickle") && !path.contains("kama");
+	}
 
 	public record Moves(double reach, boolean twoHanded, List<Move> attacks) {
 	}
@@ -433,11 +445,14 @@ public final class MobCombat {
 		// (2026-12-17) two blades swing a pair's string, as a player's (Powers' DualWield): a cut from each hand in turn, then
 		// the X cross with both, then the double sweep with both, landing for both blades
 		if (technique == null && sprint == null && !scripted && !red && DualBlades.dual(mob)) {
-			int place = Math.floorMod(swing.combo, PAIR_CLIPS.length);
-			boolean together = place >= 2;
+			// (a claw in each hand rakes hand about to the double rake instead)
+			boolean claws = claw(mob.getMainHandItem()) && claw(mob.getOffhandItem());
+			String[] clips = claws ? CLAW_PAIR_CLIPS : PAIR_CLIPS;
+			int place = Math.floorMod(swing.combo, clips.length);
+			boolean together = claws ? place == clips.length - 1 : place >= 2;
 			offHand = !together && offHand;
 			move = new Move(move.shape(), move.angle(), move.damage() * (together ? PAIR_BOTH : 1.0), move.reachScale(), PAIR_UPSWING,
-				move.movement(), JaymosKingdoms.MOD_ID + ":" + PAIR_CLIPS[place], move.sound(), move.volume(), move.pitch(),
+				move.movement(), JaymosKingdoms.MOD_ID + ":" + clips[place], move.sound(), move.volume(), move.pitch(),
 				move.pitchSpread(), move.needsShield(), move.needsEmptyOffhand());
 		}
 		boolean both = NpcGrip.twoHanded(mob), one = !both && NpcGrip.oneHanded(mob);
