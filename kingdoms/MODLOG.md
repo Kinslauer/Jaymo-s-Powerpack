@@ -26473,3 +26473,9 @@ Built; not played.
 Towns now raise a bathhouse: kingdoms from 20 folk, fiefdoms from 24, villages from 32. It's a stone room with three tubs along the back wall, a stove for warm water, benches, towels and barrels. Use a tub there with an empty hand (not sneaking) and pay two emeralds' worth. You come out clean of blood, grime and stench, with your worn things mended by half and your feathers rested. Towns hostile to you won't draw you a bath. There's a new loading hint.
 
 Built; not played.
+
+## 0.21.93 (2026-12-17): Riposte chains with people (#3633)
+
+Fighters can parry your riposte, depending on how skilled they are. Green fighters never manage it, trained ones sometimes do, and veterans and masters often do. When they parry it, they riposte back at you: a real riposte that winds up in 0.4 seconds, comes with the usual warning, and can be parried, so you can keep the exchange going against them. Any time a fighter parries you, you can't attack or step until the stagger wears off, but you can raise your guard straight away. Spar partners chain at their own skill. If a partner is repeating one attack, you can ask them to "Riposte when I parry", which lets you practise parrying the riposte, and later ask them to "Stop riposting". There is a new loading hint about it.
+
+Built; not played.
