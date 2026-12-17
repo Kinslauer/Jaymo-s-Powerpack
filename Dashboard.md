@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 12:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 13:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3643 spirit tablets - Jung's tablet quest (Kingdoms, 2026-12-17)
 - [ ] #3640 katana animations - Iai stays drawn until Y, drawn stance, smear, draw/inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3639 dual wield animations - hand about, X cross, double sweep (Powers, Kingdoms, 2026-12-17)
 - [ ] #3638 Horseshoes (Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3578 standing down - holster or leave combat mode to calm pets and beasts (Powers, Kingdoms, 2026-12-17)
 - [ ] #3577 Within combat at real speed (Powers, Kingdoms, 2026-12-17)
 - [ ] #3576 out cold, your keys twitch your body; nothing moves on its own (Powers, 2026-12-17)
-- [ ] #3575 battlefield looters come from nearby camps and keep your stolen gear (Kingdoms, Kitchen, 2026-12-17)
-- …and 1541 older ones.
+- …and 1542 older ones.
 
 ## Health
 
