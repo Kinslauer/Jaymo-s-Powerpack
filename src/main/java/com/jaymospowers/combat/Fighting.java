@@ -1705,7 +1705,11 @@ public final class Fighting {
 		}
 		// (a heavy that interrupts the foe's own heavy, or catches it getting up, floors it even if it was thrown lately)
 		boolean floors = heavy && (floors(target) | cleave == com.jaymospowers.core.finisher.KillingCleave.FLOOR);
-		boolean steady = target != player && steady(target) && !floors;
+		// (2026-12-17, combat.HeavyBlows) a broken posture, this blow's break too, always goes limp, a player's as well, even
+		// thrown lately; one still standing may by the weapon's heft and the Might edge, unless it was thrown lately
+		boolean broken = heavy && !floors && Poise.brokenNow(target);
+		boolean rolled = heavy && !floors && !broken && !steady(target) && HeavyBlows.rolls(player, target);
+		boolean steady = target != player && steady(target) && !floors && !broken;
 		if (steady) {
 			hold(target);
 			return;
@@ -1718,6 +1722,12 @@ public final class Fighting {
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
+		if ((broken || rolled) && HeavyBlows.throwLimp(player, target, away)) {
+			// thrown limp (dropped where it stands below 50 Might with no knockback); one that can't is staggered below
+			STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+			dropKnock(target);
+			return;
+		}
 		if (floors && target instanceof Mob mob) {
 			// it goes limp and is thrown as its ragdoll (combat.HeavyBlows); one that can't (a boss, in water) is staggered below
 			double upgrade = Mth.clamp(player.getAttributeValue(Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);

@@ -64,6 +64,7 @@ public final class FieryCombat {
 		Clash.init();
 		BeastMoments.init();
 		Poise.init();
+		HeavyBlows.init();
 		Bind.init();
 		Guard.PARRIED.register(FieryCombat::parried);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
