@@ -16161,3 +16161,24 @@ Andy (2026-12-16): "within shadowboxing should spawn an opponent to fight instea
 - Symbiote-ridden mobs get the same get-up (Kitchen), their tendrils reaching down to push and wrapping tight limp, plus the idles.
 - `core/limbs/LimbLift` (who, pace, registered for Kitchen), `client/limbs/LimbPose` (per-body timing, from the avatar extract), `WebTendrilLimbs`, `RigOctoClient.limbs`/`nanoFeet`/`burstNano`, `BackLegsLook.limbFoot`; `Downed` rise length and heave, `CrawlPose` keeps the body down while limbs plant.
 - Built; not played.
+
+## 0.35.47 (2026-12-17): charged heavies hold at the end of the wind-up (#3570)
+
+- **Charged heavies** (Andy, 2026-12-17: they "slowly go through the whole animation when they should play the start, and hold there, releasing at full speed when you let go"): with the key held, a blow's wind-up now plays at its normal pace, eases to a stop over its last couple of ticks and holds there while you charge. It no longer creeps through the motion for 2 s. Let go, it runs into the blow in 3 ticks as before, now never slower than its own pace: the hold point sits at least 3 ticks of motion before the blow. Better Combat swings, our own poses (fists, Z Fighter, Web, Chrono, ape, katana forms) and the first-person stance all follow it.
+- Before the server says it's held, your own swing plays the first ticks of its wind-up at full pace (was a 0.08x creep from the first tick), then waits for the hold.
+- The Killing Cleave's double blow still needs a 2 s charge (`HeavyHold.FULL`); there's no longer a slow creep to show when you've got there.
+- `combat/HeavyHold` (`Hold.at`/`wound`/`held`, `FULL`, `SETTLE`), `client/combat/HeavyHoldClient.Better` (`PREDICT_REACH`, `predicted`).
+- Very short blows (3 ticks or less to the hit, such as a riposte held into a heavy) can't hold far into their wind-up, and their let-go still runs a little under full pace.
+- Built; not played.
+
+## 0.35.48 (2026-12-17): out cold, the mouse orbits the view round your body (#3573)
+
+- **Orbit while unconscious**: passed out or knocked out, the mouse no longer sits still. It swings the camera round
+  your lying body (any side, from a little under its level to straight overhead), 4 blocks out and kept short of walls.
+  The body itself still doesn't turn (the 2026-11-14 ruling stands). Gone out cold in first person, the view steps
+  outside the body for it and goes back into your eyes when you come to. Out of your body as a ghost, an execution's
+  camera or an ultimate's film still have the view.
+- `client/wounds/DownedOrbit` (state, knobs), `DownedLookMixin` (feeds the mouse to it), `DownedOrbitCameraMixin`
+  (Camera TAIL, priority 1900: after Shoulder Surfing, before the execution camera).
+- Costs nothing per tick beyond one state check; one block ray (the game's own zoom check) per frame while out cold.
+- Built; not played.

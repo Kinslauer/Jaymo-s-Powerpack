@@ -408,6 +408,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.ReincarnateLink.init();
 		com.jaymospowers.client.wounds.RevivalClient.init();
 		com.jaymospowers.client.wounds.OutOfBodyClient.init();
+		com.jaymospowers.client.wounds.DownedOrbit.register();
 		com.jaymospowers.client.wounds.MedicineHud.init();
 		com.jaymospowers.client.wounds.HeartHud.init();
 		LedgeClient.init();

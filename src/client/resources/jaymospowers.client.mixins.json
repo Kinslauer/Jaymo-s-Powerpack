@@ -145,6 +145,7 @@
 		"DownedModelFeatureRendererMixin",
 		"DownedKeysMixin",
 		"DownedLookMixin",
+		"DownedOrbitCameraMixin",
 		"LimboSelfHiddenMixin",
 		"LimbKeysMixin",
 		"CarryCameraMixin",
