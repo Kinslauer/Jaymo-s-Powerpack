@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 /**
@@ -63,9 +64,11 @@ public final class ConjoinedTwins {
             return;
         }
 
-        // Make it a baby
+        // Make it a baby (zombies aren't ageable: they have their own baby flag)
         if (child instanceof AgeableMob ageable) {
             ageable.setAge(-24000); // standard baby age
+        } else if (child instanceof Zombie zombie) {
+            zombie.setBaby(true);
         }
 
         // Position at adult's location
