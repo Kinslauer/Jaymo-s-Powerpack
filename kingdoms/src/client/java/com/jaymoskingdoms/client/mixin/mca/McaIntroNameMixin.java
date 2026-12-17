@@ -19,7 +19,8 @@ abstract class McaIntroNameMixin {
 	private void jaymoskingdoms$unasked(CallbackInfoReturnable<Component> cir) {
 		VillagerEntityMCA self = (VillagerEntityMCA)(Object)this;
 		if (self.level().isClientSide() && !Introductions.knownHere(self)) {
-			cir.setReturnValue(Introductions.what(self));
+			// (Andy's refusal picks c2) or the stand-in they gave you ("The Smith", "Nobody")
+			cir.setReturnValue(Introductions.whatHere(self));
 		}
 	}
 }

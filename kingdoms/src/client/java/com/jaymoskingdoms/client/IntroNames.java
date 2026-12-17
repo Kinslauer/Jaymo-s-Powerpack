@@ -97,7 +97,8 @@ public final class IntroNames {
 			if (Introductions.knownHere(e) || e.getAttached(ZFighterFolk.PART) != null) {
 				return null;
 			}
-			return e instanceof Player ? Introductions.stranger() : Introductions.what(e);
+			// (Andy's refusal picks c2) or the stand-in they gave you
+			return e instanceof Player ? Introductions.stranger() : Introductions.whatHere(e);
 		}
 		// not about: only players and MCA's villagers keep their names from strangers
 		if (Introductions.knownHere(info.uuid)) {

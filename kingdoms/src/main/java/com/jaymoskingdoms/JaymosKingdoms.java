@@ -461,6 +461,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();
 		IntroTones.register();
+		Withholding.register();
 		// a questioning whose talk was shut lets them go (the hold ends with the talk)
 		Questioning.register();
 		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof

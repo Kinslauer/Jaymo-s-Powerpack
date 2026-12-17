@@ -116,6 +116,8 @@ public final class IntroTones {
 			return out.append(Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront.yield." + tone + "." + n,
 				Component.literal(villager.getName().getString())));
 		}
+		// (Andy's refusal picks n1) still no name: their wheel shows what you can do about it now
+		Withholding.saidNo(player, villager);
 		return out.append(Dialects.trShared(villager, "dialogue.chat.jaymoskingdoms.confront.withhold." + tone + "." + n));
 	}
 
@@ -225,6 +227,7 @@ public final class IntroTones {
 			}
 			case DOUBLE -> {
 				McaCompat.hearts(villager, player, -DOUBLED_HEARTS);
+				Withholding.saidNo(player, villager);
 				McaCompat.endTalk(player, villager);
 				ServerLevel level = player.level();
 				level.playSound(null, villager.getX(), villager.getY(), villager.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 0.85F);

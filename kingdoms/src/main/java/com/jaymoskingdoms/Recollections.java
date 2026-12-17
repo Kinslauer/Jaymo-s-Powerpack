@@ -142,7 +142,9 @@ public final class Recollections {
 			"%1$s cured %3$s of the Hollow's blight before it turned them."),
 		/** (Andy's guard-search pick g2) {@link GuardSearches#accuse}: they set a guard on you for stolen goods, and you had none. */
 		SET_GUARD_ON(-3, 45, true, true, "%1$s set a guard on you to search you for stolen goods, and you had none.",
-			"%1$s set a guard on %3$s to search them for stolen goods, and they had none.");
+			"%1$s set a guard on %3$s to search them for stolen goods, and they had none."),
+		/** (Andy's refusal picks c1) {@link Withholding}: you let it be when they wouldn't give their name, and didn't push. */
+		RESPECTED(1, 30, false, false, "%1$s asked your name, and when you wouldn't give it, let it be and didn't push.", "");
 
 		final int weight, days;
 		final boolean remark, tellable;
@@ -339,7 +341,9 @@ public final class Recollections {
 	 * doesn't use your name; until you've met (or they know you) you're "Friend" to the warm and "Stranger" to the rest.
 	 */
 	public static Component nameTo(ServerPlayer player, LivingEntity who) {
-		if (Introductions.named(who) && !(who instanceof net.minecraft.world.entity.player.Player) && !Introductions.knows(player, who)) {
+		// (Andy's refusal picks c4) one you gave your name to anyway uses it, though they've kept theirs
+		if (Introductions.named(who) && !(who instanceof net.minecraft.world.entity.player.Player) && !Introductions.knows(player, who)
+			&& !Withholding.gaveName(player, who)) {
 			return Component.translatable("identity.jaymoskingdoms.unmet." + (SharedHistory.toneNoGreed(who) == SharedHistory.Tone.SOFT ? "soft" : "plain"));
 		}
 		return knownAs(player, who);
@@ -511,6 +515,16 @@ public final class Recollections {
 			sum += TemperamentWays.sway(who, r.sway(), r.day(), day);
 		}
 		return sum;
+	}
+
+	/** {@code who} remembers {@code player} doing {@code kind} (not yet forgotten). */
+	static boolean remembers(LivingEntity who, ServerPlayer player, Kind kind) {
+		for (Recollection r : of(who, player)) {
+			if (r.type() == kind) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@code who} bears {@code player} too much ill will to chat, joke, be told a story or be hugged. */
@@ -859,6 +873,8 @@ public final class Recollections {
 		if (liked && !gift.isEmpty()) {
 			Sparks.act(player, Sparks.Act.GIFT, false);
 			remember(who, player, Kind.GIFT, gift.getHoverName());
+			// (Andy's refusal picks c3) the thing they want most, given to make a wrong right: their name, if they kept it over that
+			Withholding.gifted(who, player, gift);
 		} else if (!gift.isEmpty()) {
 			remember(who, player, Kind.REBUFFED, Component.translatable("recall.jaymoskingdoms.act.gift"));
 		}

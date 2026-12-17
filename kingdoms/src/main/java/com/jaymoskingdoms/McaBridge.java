@@ -2297,6 +2297,24 @@ final class McaBridge {
 		return true;
 	}
 
+	/**
+	 * (Andy's refusal picks c1) {@code villager}, who kept their name from {@code player}, says {@code line} and the talk carries
+	 * on as an ordinary one: MCA's main menu, with its answers, without names ({@link Withholding.Way#LET_BE}).
+	 */
+	static void mainWith(LivingEntity mob, ServerPlayer player, Component line) {
+		if (!(mob instanceof VillagerEntityMCA villager)) {
+			return;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null) {
+			villager.sendChatMessage(line, player);
+			return;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+	}
+
 	/** How many ways each forward temperament gives its name unasked ({@link #forwardOpening}). */
 	static final int FORWARD_LINES = 3;
 
