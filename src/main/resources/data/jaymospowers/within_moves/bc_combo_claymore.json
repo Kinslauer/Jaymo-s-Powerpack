@@ -3,10 +3,10 @@
  "kind": "melee",
  "about": "Better Combat category 'claymore' (two-handed, reach bonus 0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: bronze_claymore, combo_claymore, copper_claymore, diamond_claymore, golden_claymore, gravesworn, iron_claymore, netherite_claymore, steel_claymore, stone_claymore, titanforged_greatsword, wooden_claymore. Picks are saved per category, and other groups share 'claymore' with a different attack list, so a saved pick number means a different attack on them.",
  "animations": [
-  "bettercombat:two_handed_slash_horizontal_right",
-  "bettercombat:two_handed_slash_horizontal_left",
-  "bettercombat:two_handed_slam_heavy",
-  "jaymospowers:rising_cut"
+  "jaymospowers:fiery_greatblade_two_handed_slash_horizontal_right",
+  "jaymospowers:fiery_greatblade_two_handed_slash_horizontal_left",
+  "jaymospowers:fiery_greatblade_two_handed_slam_heavy",
+  "jaymospowers:fiery_greatblade_two_handed_rising_cut"
  ],
  "moves": [
   {
@@ -20,7 +20,7 @@
     "trip",
     "bleed"
    ],
-   "id": "bettercombat:two_handed_slash_horizontal_right#1",
+   "id": "jaymospowers:fiery_greatblade_two_handed_slash_horizontal_right#1",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
   },
   {
@@ -34,7 +34,7 @@
     "trip",
     "bleed"
    ],
-   "id": "bettercombat:two_handed_slash_horizontal_left#2",
+   "id": "jaymospowers:fiery_greatblade_two_handed_slash_horizontal_left#2",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
   },
   {
@@ -47,7 +47,7 @@
     "guard",
     "bleed"
    ],
-   "id": "bettercombat:two_handed_slam_heavy#3",
+   "id": "jaymospowers:fiery_greatblade_two_handed_slam_heavy#3",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
   },
   {
@@ -60,7 +60,7 @@
     "stagger",
     "bleed"
    ],
-   "id": "jaymospowers:rising_cut#4",
+   "id": "jaymospowers:fiery_greatblade_two_handed_rising_cut#4",
    "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_claymore.json"
   }
  ]

@@ -242,9 +242,9 @@ public final class FieryCombatClient {
 	private static final java.util.Set<String> LONG_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dagger", "axe",
 		"mace", "haft", "staff", "halberd", "poleaxe", "spear", "pole_one", "dual", "iai", "iai_drawn", "kendo_chudan", "kendo_jodan",
 		"kendo_gedan", "kendo_hasso", "kendo_waki", "dagger_shield", "sword_shield", "axe_shield", "mace_shield",
-		"pole_one_shield", "longsword", "longsword_one");
+		"pole_one_shield", "longsword", "longsword_one", "greatblade");
 	private static final java.util.Set<String> HANGING_CLIPS = java.util.Set.of("sword", "rapier", "greatsword", "dual", "iai", "iai_drawn",
-		"kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "sword_shield", "longsword", "longsword_one");
+		"kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki", "sword_shield", "longsword", "longsword_one", "greatblade");
 
 	/**
 	 * Andy (2026-12-14): "the default vanilla, and any other tower shields should just be held in front, they still clip
@@ -327,7 +327,8 @@ public final class FieryCombatClient {
 			case CLAW -> "claw";
 			case AXE -> both ? "haft" : "axe";
 			case MACE, HAMMER -> both ? "haft" : "mace";
-			case SWORD, GREATSWORD -> both ? "greatsword" : "sword";
+			// (2026-12-17) a real greatsword in both hands its own stance: low across the body, on the shoulder walking
+			case SWORD, GREATSWORD -> both ? kind == WeaponKind.GREATSWORD ? "greatblade" : "greatsword" : "sword";
 			case RAPIER -> weapon;
 			case STAFF -> both ? "staff" : "pole_one";
 			case POLEARM -> both ? "halberd" : "pole_one";

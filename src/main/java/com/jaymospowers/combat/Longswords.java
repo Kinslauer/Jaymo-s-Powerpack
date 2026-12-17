@@ -15,8 +15,11 @@ public final class Longswords {
 	/** The two-handed swings' clips ({@code combo_longsword.json}); the one-handed set is the same name with {@code one_handed}. */
 	public static final String TWO_HANDED = "jaymospowers:fiery_longsword_two_handed_";
 	public static final String ONE_HANDED = "jaymospowers:fiery_longsword_one_handed_";
-	/** Every swing of the set, either grip: the ones with a smear and a roll of their own. */
-	static final String SET = "jaymospowers:fiery_longsword_";
+	/**
+	 * Every swing of our own sets, either grip: the ones with a smear and a roll of their own. The longsword's, and the
+	 * greatsword's (2026-12-17, Andy's pick page: "on the shoulder while walking, held low across the body when standing").
+	 */
+	static final String[] SETS = {"jaymospowers:fiery_longsword_", "jaymospowers:fiery_greatblade_"};
 
 	private Longswords() {
 	}
@@ -41,8 +44,23 @@ public final class Longswords {
 		return animation;
 	}
 
-	/** Whether {@code animation} is one of the set's swings (either grip). */
+	/** Whether {@code animation} is one of our own sets' swings (either grip). */
 	public static boolean ours(String animation) {
-		return animation.startsWith(SET);
+		for (String set : SETS) {
+			if (animation.startsWith(set)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code stack} is a greatsword with our own set (a claymore, a zweihander: not a longsword). */
+	public static boolean great(ItemStack stack) {
+		return WeaponKind.of(stack) == WeaponKind.GREATSWORD && !is(stack);
+	}
+
+	/** Whether {@code stack} has a draw and an inspect of its own (combat.WeaponShow). */
+	public static boolean shows(ItemStack stack) {
+		return is(stack) || great(stack) || KatanaForms.isKatana(stack);
 	}
 }

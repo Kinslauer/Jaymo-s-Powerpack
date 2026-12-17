@@ -90,7 +90,8 @@ final class GameScreen extends Screen {
 		this.game.active = idle;
 		this.stakeLess.active = idle && this.state.stake() > 0;
 		this.stakeMore.active = idle && this.state.stake() < Tables.STAKES.length - 1;
-		this.deal.setMessage(Component.translatable(this.state.game() == 0 ? "table.jaymoskingdoms.roll" : "table.jaymoskingdoms.deal"));
+		this.deal.setMessage(Component.translatable(this.state.game() == 0 ? "table.jaymoskingdoms.roll"
+			: this.state.game() == 2 ? "table.jaymoskingdoms.pitch" : "table.jaymoskingdoms.deal"));
 		this.deal.active = this.state.canDeal();
 		boolean cards = this.state.game() == 1;
 		this.hit.visible = cards;
@@ -148,10 +149,22 @@ final class GameScreen extends Screen {
 			if (this.state.game() == 0) {
 				drawDie(g, cx, y + 4, c);
 				cx += 24;
+			} else if (this.state.game() == 2) {
+				drawShoe(g, cx, y + 4, c);
+				cx += 50;
 			} else {
 				drawCard(g, cx, y + 1, c);
 				cx += 22;
 			}
+		}
+	}
+
+	/** (Horseshoes) where a pitched shoe came to rest: a ringer, a leaner, close, or a miss. */
+	private void drawShoe(GuiGraphicsExtractor g, int x, int y, int value) {
+		g.fill(x, y, x + 46, y + 20, INK);
+		g.fill(x + 1, y + 1, x + 45, y + 19, value < 0 ? CARD_BACK : CARD);
+		if (value >= 0) {
+			g.centeredText(this.font, Component.translatable("table.jaymoskingdoms.shoe." + value), x + 23, y + 6, value == Tables.RINGER ? RED : INK);
 		}
 	}
 

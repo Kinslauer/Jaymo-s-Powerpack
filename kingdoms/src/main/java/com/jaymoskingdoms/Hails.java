@@ -1461,6 +1461,9 @@ public final class Hails {
 			say(level, player, mob, "greet.cold." + level.getRandom().nextInt(LINES), Speech.YELLOW);
 		} else if (tension >= TENSE) {
 			say(level, player, mob, "greet.tense." + level.getRandom().nextInt(LINES), Speech.YELLOW);
+		} else if (Brands.wary(mob, player)) {
+			// (Andy's Kingdom Come pick w5) one their court branded: greeted as the known crook they are
+			say(level, player, mob, "greet.branded." + level.getRandom().nextInt(UNKEMPT_LINES), Speech.YELLOW);
 		} else if ("bloodied".equals(unkempt)) {
 			say(level, player, mob, "greet.bloodied." + level.getRandom().nextInt(UNKEMPT_LINES), Speech.YELLOW);
 		} else if ("filthy".equals(unkempt)) {

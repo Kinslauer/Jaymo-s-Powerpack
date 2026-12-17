@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WeaponShowClient {
 	/** The stances with a draw and an inspect ({@code tools/gen_weapon_stances.py} SHOWS). */
-	static final Set<String> SHOWN = Set.of("longsword", "longsword_one", "iai_drawn", "kendo_chudan");
+	static final Set<String> SHOWN = Set.of("longsword", "longsword_one", "greatblade", "iai_drawn", "kendo_chudan");
 	/** The draw's length (ticks: its clip's 0.8 seconds). */
 	static final int DRAW_TICKS = 16;
 	/** Standing still this long out of a fight (ticks: 20 seconds) looks the weapon over by itself. */
@@ -57,7 +57,7 @@ public final class WeaponShowClient {
 		Hand hand = HANDS.get(entity);
 		long now = entity.level().getGameTime();
 		return hand != null && now - hand.drawn >= 0 && now - hand.drawn < DRAW_TICKS || WeaponShow.inspecting(entity) >= 0
-			&& (Longswords.is(entity.getMainHandItem()) || com.jaymospowers.combat.KatanaForms.isKatana(entity.getMainHandItem()));
+			&& Longswords.shows(entity.getMainHandItem());
 	}
 
 	/**
@@ -75,7 +75,7 @@ public final class WeaponShowClient {
 			HANDS.put(entity, hand);
 		} else if (now != hand.held) {
 			hand.held = now;
-			if ((Longswords.is(entity.getMainHandItem()) || com.jaymospowers.combat.KatanaForms.isKatana(entity.getMainHandItem()))) {
+			if (Longswords.shows(entity.getMainHandItem())) {
 				hand.drawn = time;
 			}
 		}
@@ -101,7 +101,7 @@ public final class WeaponShowClient {
 			return;
 		}
 		boolean standing = player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() < STILL_SPEED && !player.isUsingItem()
-			&& !player.isShiftKeyDown() && !player.isSwinging() && (Longswords.is(player.getMainHandItem()) || com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem())) && !CombatStance.fighting(player)
+			&& !player.isShiftKeyDown() && !player.isSwinging() && Longswords.shows(player.getMainHandItem()) && !CombatStance.fighting(player)
 			&& !player.isPassenger();
 		if (!standing) {
 			still = 0;

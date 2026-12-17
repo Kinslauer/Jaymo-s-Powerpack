@@ -596,6 +596,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// held before the punishment: the charge sheet, the walk in, the evidence chest, the hearing and its paper, lashes, stocks
 		LOGGER.debug("hearing attachments: {} {} {} {} {} {} {} {} {}", Hearings.SHEET, Hearings.SAW, Hearings.GONE, Hearings.HUSHED,
 			Hearings.HELD, Hearings.WELTS, Hearings.KEPT, Hearings.ESCAPES, Hearings.CROOKS);
+		LOGGER.debug("brand attachments: {}", Brands.BRANDED);
 		Hearings.register();
 		// broken out: escapes found on the rounds, freeing others, the law's ways out, cell talk, and the work that asks for it
 		LOGGER.debug("breakout attachments: {} {} {} {} {} {} {}", Breakouts.SLIPS, Breakouts.FREED, Breakouts.SPOKEN_FOR, Breakouts.CROOKS_SPOKEN,
