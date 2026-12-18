@@ -28,9 +28,16 @@
   "item.jaymoskingdoms.siege_plans.rolls": "It rolls: crouch and walk into it to push it, or lead a horse or mule up to it and use the engine to hitch them.",
   "hud.jaymoskingdoms.engine.hitched": "Hitched. It follows the horse; crouch and use it empty-handed to unhitch.",
   "hud.jaymoskingdoms.engine.unhitched": "Unhitched.",
-  "item.jaymoskingdoms.siege_plans.crew": "Crouch and use it empty-handed to call the nearest soldier of your company to crew it. The crew loads from a chest beside it, or from your pack while you're near, and shoots at monsters and at what you fight. Do it again to send them off.",
+  "item.jaymoskingdoms.siege_plans.crew": "Crouch and use it empty-handed to call the nearest soldier of your company: they build it from a chest beside it or your pack, then crew it, shooting at monsters and at what you fight. Do it again to send them off. A town's builders will also put it up for a fee.",
   "hud.jaymoskingdoms.engine.crewed": "%s goes to crew the engine.",
   "hud.jaymoskingdoms.engine.relieved": "%s leaves the engine.",
   "hud.jaymoskingdoms.engine.no_crew": "None of your company is near enough to crew it.",
-  "hud.jaymoskingdoms.engine.not_your_crew": "That crew answers to someone else."
+  "hud.jaymoskingdoms.engine.not_your_crew": "That crew answers to someone else.",
+  "hud.jaymoskingdoms.engine.builds": "%s goes to build the engine.",
+  "house_orders.jaymoskingdoms.menu.engine": "Put up my siege engine (%s)",
+  "house_orders.jaymoskingdoms.menu.engine.i_say": "Could your builders put up my siege engine?",
+  "house_orders.jaymoskingdoms.menu.engine.none": "Put up a siege engine (set its plans down nearby first)",
+  "house_orders.jaymoskingdoms.menu.engine.none.i_say": "Could your builders put up a siege engine?",
+  "house_orders.jaymoskingdoms.engine.poor": "You need %s for the builders.",
+  "house_orders.jaymoskingdoms.engine.hired": "%s's builders will put up your engine. Leave its makings in a chest beside the outline, or stay near with them in your pack."
 }
