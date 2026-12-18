@@ -83,6 +83,8 @@ public class SeveredPart extends Entity {
 	 */
 	private static final EntityDataAccessor<Integer> DRESSED = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> WEAR = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.INT);
+	/** Set down on its end by hand ({@link #standAt}): it stays upright where it was put till something moves it. */
+	private static final EntityDataAccessor<Boolean> STOOD = SynchedEntityData.defineId(SeveredPart.class, EntityDataSerializers.BOOLEAN);
 	/** Looking for room for a part that would start inside the ground: this far at a time, at most this far up, and to the side (blocks). */
 	static final double FREE_STEP = 0.05, FREE_MOST = 3.0, FREE_SIDE = 1.0;
 	/** The first, smallest step up: out of the sliver of a block a rounded position left it in (blocks). */
@@ -145,6 +147,37 @@ public class SeveredPart extends Entity {
 	static final double HIT_SPEED = 1.0, HIT_SLOWEST = 0.35;
 	/** Who threw it, while it is still flying from the throw; never saved. */
 	private @org.jspecify.annotations.Nullable UUID thrower;
+
+	/**
+	 * Andy (2026-12-18: "right clicking a skeleton limb should give you a single bone"; his picks): bodies that are bare
+	 * bone. Their limbs give bones ({@link #takeBone}) and their heads are skulls, never items. The game's skeletons
+	 * ({@code #minecraft:skeletons}), Jaymo's Kitchen's skeleton corpses and the ones named here; and any body rotted to
+	 * the bone ({@link #BARE_AT}).
+	 */
+	public static final net.minecraft.tags.TagKey<EntityType<?>> BARE_BONES = net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE,
+		JaymosPowers.id("bare_bones"));
+	private static final net.minecraft.tags.TagKey<EntityType<?>> KITCHEN_SKELETONS = net.minecraft.tags.TagKey.create(Registries.ENTITY_TYPE,
+		net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskitchen", "skeleton_corpses"));
+	/** Jaymo's Kitchen's rot this bare (its corpse wear's bare stage) and a dead body is bones: the stage its zombies rise as skeletons. */
+	static final int BARE_AT = 3;
+	/** (Andy's pick) A bare-bone limb gives this many bones, one a click, and crumbles away with the last. */
+	public static final int BONES_PER_LIMB = 2;
+	/** One click on a bone limb gives one bone: use's repeats closer together than this (ticks) are the same press. */
+	static final int BONE_PRESS_GAP = 5;
+	/**
+	 * Andy (2026-12-18, of skulls: "you should be able to throw them like rocks and they crack smash or split on impact").
+	 * A thrown skull striking something at least this fast (blocks a tick) cracks or breaks; how likely it breaks goes from
+	 * {@link #SKULL_BREAK_LEAST} at that speed to {@link #SKULL_BREAK_MOST} at {@link #SKULL_HARD}. A cracked one breaks
+	 * at the next blow.
+	 */
+	static final double SKULL_KNOCK = 0.25, SKULL_HARD = 0.9;
+	static final float SKULL_BREAK_LEAST = 0.25F, SKULL_BREAK_MOST = 0.85F;
+	/** Bones taken off this limb so far ({@link #takeBone}). */
+	private int bonesTaken;
+	/** A skull cracked by a hard landing: the next one breaks it. */
+	private boolean cracked;
+	/** Thrown and not yet come to rest: a skull cracks or breaks on what it hits ({@link #knocked}). Never saved. */
+	private boolean flying;
 
 	/** Bites until a limb, or a head, is eaten; the chance a bone is left of it, and how hard each bite tugs it. */
 	static final int BITES_LIMB = 3, BITES_HEAD = 4;
@@ -438,11 +471,9 @@ public class SeveredPart extends Entity {
 	public static final String LOOK_PROPERTY = "jaymospowers_look";
 	/** On a head item: whose head it is (their id), for whoever wants proof of a death (Jaymo's Kingdoms' hits). */
 	public static final String HEAD_OF = "head_of";
-	/** Heads that come into the pack as the game's own skull. */
+	/** Heads that come into the pack as the game's own (a skeleton's never does: {@link #bareBone}). */
 	private static final java.util.Map<String, net.minecraft.world.item.Item> SKULLS = java.util.Map.of(
 		"minecraft:zombie", net.minecraft.world.item.Items.ZOMBIE_HEAD,
-		"minecraft:skeleton", net.minecraft.world.item.Items.SKELETON_SKULL,
-		"minecraft:wither_skeleton", net.minecraft.world.item.Items.WITHER_SKELETON_SKULL,
 		"minecraft:creeper", net.minecraft.world.item.Items.CREEPER_HEAD,
 		"minecraft:piglin", net.minecraft.world.item.Items.PIGLIN_HEAD,
 		"minecraft:piglin_brute", net.minecraft.world.item.Items.PIGLIN_HEAD,
@@ -459,13 +490,14 @@ public class SeveredPart extends Entity {
 
 	/**
 	 * (Andy, 2026-12-16: "decapitated heads should be inventory items like player and mob heads are in vanilla") This head
-	 * as an item: a player's as their own player head; a zombie's, a skeleton's, a creeper's, a piglin's, a dragon's as the
-	 * game's own; a person's (a villager, MCA's, an illager, a witch, Kingdoms' folk) as a head drawn as they were. Named
-	 * for whose it was, and marked whose ({@link #HEAD_OF}). Null for a limb, one nailed up, or a beast's (they stay a
-	 * thing on the ground to carry).
+	 * as an item: a player's as their own player head; a zombie's, a creeper's, a piglin's, a dragon's as the game's own; a
+	 * person's (a villager, MCA's, an illager, a witch, Kingdoms' folk) as a head drawn as they were. Named for whose it
+	 * was, and marked whose ({@link #HEAD_OF}). Null for a limb, one nailed up, a beast's or (Andy's pick, 2026-12-18) a
+	 * skull ({@link #bareBone}): they stay a thing on the ground to carry.
 	 */
 	public net.minecraft.world.item.@org.jspecify.annotations.Nullable ItemStack asItem(ServerLevel level) {
-		if (part() != Dismember.HEAD || pinned()) {
+		// (Andy's pick, 2026-12-18) a skull stays a thing you hold, never an item
+		if (part() != Dismember.HEAD || pinned() || bareBone()) {
 			return null;
 		}
 		String type = bodyTypeId();
@@ -513,6 +545,135 @@ public class SeveredPart extends Entity {
 			net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(HEAD_OF, of));
 		}
 		return stack;
+	}
+
+	/** Whether the body it came off is bare bone ({@link #BARE_BONES}): a skeleton's, or one rotted to the bone. Both sides. */
+	public boolean bareBone() {
+		EntityType<?> type = bodyType();
+		if (type != null) {
+			var holder = type.builtInRegistryHolder();
+			if (holder.is(net.minecraft.tags.EntityTypeTags.SKELETONS) || holder.is(KITCHEN_SKELETONS) || holder.is(BARE_BONES)) {
+				return true;
+			}
+		}
+		// off a dead body Jaymo's Kitchen has rotted down to the bone (its wear's bare stage)
+		return dressed() >= 0 && (wear() >> com.jaymoskitchen.corpse.Wear.BARE & 0x7) >= BARE_AT;
+	}
+
+	/** A bare-bone arm or leg ({@link #bareBone}) lying loose: a click takes a bone off it ({@link #takeBone}). Both sides. */
+	public boolean boneLimb() {
+		int part = part();
+		return (part & (Dismember.ARMS | Dismember.LEGS)) != 0 && (part & Dismember.CLEAVES) == 0 && !pinned() && bareBone();
+	}
+
+	/** A bare-bone head ({@link #bareBone}): a skull, held and thrown like a rock, never an item. Both sides. */
+	public boolean skull() {
+		return part() == Dismember.HEAD && bareBone();
+	}
+
+	/**
+	 * Andy (2026-12-18; his picks: "One bone, and the limb stays where it is. It crumbles away after its second bone"). One
+	 * bone off this bare-bone limb into {@code taker}'s pack (at their feet if it's full), with a dry clack; with the
+	 * {@link #BONES_PER_LIMB}th the rest of it crumbles away.
+	 */
+	public void takeBone(ServerPlayer taker) {
+		if (!(this.level() instanceof ServerLevel level) || this.isRemoved()) {
+			return;
+		}
+		net.minecraft.world.item.ItemStack bone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE);
+		if (!taker.getInventory().add(bone)) {
+			taker.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		taker.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		float pitch = 1.3F + this.random.nextFloat() * 0.3F;
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.SKELETON_STEP,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, pitch);
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_HIT,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, pitch);
+		chips(level, 5, 0.06);
+		if (++this.bonesTaken >= BONES_PER_LIMB) {
+			// the last of it falls to bits where it lies
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.1F);
+			chips(level, 14, 0.1);
+			this.discard();
+			return;
+		}
+		// a jolt where it was pulled
+		this.entityData.set(STOOD, false);
+		this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.08, 0.0));
+		this.needsSync = true;
+	}
+
+	/** Splinters of bone off it (bone block chips), {@code count} of them, spread this far. */
+	private void chips(ServerLevel level, int count, double spread) {
+		level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+			net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState()), this.getX(), this.getY() + 0.1, this.getZ(), count, spread, spread * 0.6,
+			spread, 0.05);
+	}
+
+	/**
+	 * A thrown skull hit something {@code speed} fast (blocks a tick): under {@link #SKULL_KNOCK} only a knock; harder, it
+	 * cracks, or (likelier the harder, and always once cracked) breaks: smashed to shards (bone meal) or split in two
+	 * (two bones). True if it broke and is gone.
+	 */
+	private boolean knocked(ServerLevel level, double speed) {
+		if (speed < SKULL_KNOCK) {
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_HIT,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 1.2F);
+			return false;
+		}
+		float breaks = (float) Mth.clampedMap(speed, SKULL_KNOCK, SKULL_HARD, SKULL_BREAK_LEAST, SKULL_BREAK_MOST);
+		if (!this.cracked && this.random.nextFloat() >= breaks) {
+			// cracked: a sharp crack and a few chips, and the next blow breaks it
+			this.cracked = true;
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 1.5F);
+			chips(level, 6, 0.08);
+			return false;
+		}
+		boolean smash = this.random.nextBoolean();
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_BREAK,
+			net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, smash ? 0.8F : 1.0F);
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), net.minecraft.sounds.SoundEvents.SKELETON_HURT,
+			net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 0.6F);
+		chips(level, smash ? 24 : 12, smash ? 0.15 : 0.1);
+		Vec3 motion = this.getDeltaMovement();
+		if (smash) {
+			// smashed to shards
+			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, this.getX(), this.getY() + 0.1, this.getZ(),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL, 1 + this.random.nextInt(2))));
+		} else {
+			// split in two: the halves fly apart
+			float side = this.getYRot() * Mth.DEG_TO_RAD;
+			Vec3 apart = new Vec3(Mth.cos(side), 0.0, Mth.sin(side)).scale(0.12);
+			for (int half = -1; half <= 1; half += 2) {
+				net.minecraft.world.entity.item.ItemEntity piece = new net.minecraft.world.entity.item.ItemEntity(level, this.getX(), this.getY() + 0.1,
+					this.getZ(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE));
+				piece.setDeltaMovement(motion.scale(0.2).add(apart.scale(half)).add(0.0, 0.15, 0.0));
+				piece.setDefaultPickUpDelay();
+				level.addFreshEntity(piece);
+			}
+		}
+		this.discard();
+		return true;
+	}
+
+	/**
+	 * Andy's picks (2026-12-18: "Set down on the block you look at, upright and facing you"). Put down by hand at {@code at},
+	 * turned to {@code yaw}: it stands on its end (a head on its neck, a limb on its cut) till it's kicked, struck or taken.
+	 */
+	void standAt(Vec3 at, float yaw) {
+		this.setPos(at.x, at.y, at.z);
+		this.setDeltaMovement(Vec3.ZERO);
+		this.setYRot(yaw);
+		this.entityData.set(STOOD, true);
+		this.needsSync = true;
+	}
+
+	/** Whether it was set down standing ({@link #standAt}) and hasn't been moved since. */
+	public boolean stood() {
+		return this.entityData.get(STOOD);
 	}
 
 	/**
@@ -591,6 +752,10 @@ public class SeveredPart extends Entity {
 				this.entityData.set(PINNED, false);
 				this.setNoGravity(false);
 			}
+			if (stood() && !this.level().isClientSide()) {
+				this.entityData.set(STOOD, false);
+			}
+			this.flying = false;
 			carried(carrier);
 			return;
 		}
@@ -649,6 +814,13 @@ public class SeveredPart extends Entity {
 				this.verticalCollision = true;
 			}
 		}
+		if (this.flying && (this.verticalCollision || this.horizontalCollision) && this.level() instanceof ServerLevel level) {
+			// thrown and come down (or into a wall): a skull cracks, smashes or splits on it
+			this.flying = false;
+			if (skull() && knocked(level, before.length())) {
+				return;
+			}
+		}
 		if (this.verticalCollision && before.y < -0.15) {
 			// a thud and a little bounce
 			this.setDeltaMovement(this.getDeltaMovement().x, -before.y * BOUNCE, this.getDeltaMovement().z);
@@ -695,14 +867,19 @@ public class SeveredPart extends Entity {
 				// rolling along the ground, as far round as it goes
 				this.spinVel = rolling * ROLL_RATE;
 			} else {
-				// rocks to a stop, a limb lying along the ground, a head on any face (not on end, for a limb)
-				float rest = this.part() == Dismember.HEAD ? Math.round(this.spin / 90.0F) * 90.0F
+				// rocks to a stop, a limb lying along the ground, a head on any face (not on end, for a limb); one set down
+				// by hand stands upright (stood)
+				float rest = stood() ? 0.0F : this.part() == Dismember.HEAD ? Math.round(this.spin / 90.0F) * 90.0F
 					: Math.round((this.spin - 90.0F) / 180.0F) * 180.0F + 90.0F;
 				this.spinVel = (this.spinVel + Mth.wrapDegrees(rest - this.spin) * SETTLE_PULL) * SETTLE_DAMPING;
 			}
 			this.spin += this.spinVel;
 			this.lay = Mth.clamp(this.lay + (this.onGround() ? 0.34F : -0.2F), 0.0F, 1.0F);
-			if (this.onGround()) {
+			if (stood()) {
+				// facing the way it was put down
+				this.turn += Mth.wrapDegrees(-this.turn) * 0.3F;
+				this.turnTo = 0.0F;
+			} else if (this.onGround()) {
 				lie();
 			}
 		}
@@ -711,6 +888,8 @@ public class SeveredPart extends Entity {
 	/** Thrown from {@code by}'s hand ({@link Carry}): it strikes what it flies into. */
 	void hurled(Player by) {
 		this.thrower = by.getUUID();
+		this.flying = true;
+		this.entityData.set(STOOD, false);
 	}
 
 	/** In flight from a throw: the first living thing in its path this tick is struck, and it drops off it. True if it hit. */
@@ -742,6 +921,11 @@ public class SeveredPart extends Entity {
 		}
 		// it drops off what it struck, a little back the way it came
 		this.setDeltaMovement(motion.multiply(-0.2, 0.0, -0.2).add(0.0, 0.1, 0.0));
+		if (this.flying && skull()) {
+			// a skull thrown like a rock cracks, smashes or splits on what it hits
+			this.flying = false;
+			knocked(level, motion.length());
+		}
 		return true;
 	}
 
@@ -841,6 +1025,7 @@ public class SeveredPart extends Entity {
 			double mx = walker.getX() - walker.xo, mz = walker.getZ() - walker.zo;
 			double speed = Math.sqrt(mx * mx + mz * mz);
 			if (speed > KICK_MIN) {
+				this.entityData.set(STOOD, false);
 				this.setDeltaMovement(mx * KICK, KICK_UP + speed * 0.3, mz * KICK);
 				this.needsSync = true;
 				this.kickCooldown = KICK_EVERY;
@@ -947,6 +1132,7 @@ public class SeveredPart extends Entity {
 		builder.define(PINNED, false);
 		builder.define(DRESSED, -1);
 		builder.define(WEAR, 0);
+		builder.define(STOOD, false);
 	}
 
 	@Override
@@ -965,6 +1151,9 @@ public class SeveredPart extends Entity {
 		this.entityData.set(PINNED, input.getBooleanOr("Pinned", false));
 		this.entityData.set(DRESSED, input.getIntOr("Dressed", -1));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
+		this.entityData.set(STOOD, input.getBooleanOr("Stood", false));
+		this.bonesTaken = input.getIntOr("BonesTaken", 0);
+		this.cracked = input.getBooleanOr("Cracked", false);
 		this.setNoGravity(pinned());
 	}
 
@@ -992,5 +1181,14 @@ public class SeveredPart extends Entity {
 		output.putBoolean("Pinned", pinned());
 		output.putInt("Dressed", dressed());
 		output.putInt("Wear", wear());
+		if (stood()) {
+			output.putBoolean("Stood", true);
+		}
+		if (this.bonesTaken > 0) {
+			output.putInt("BonesTaken", this.bonesTaken);
+		}
+		if (this.cracked) {
+			output.putBoolean("Cracked", true);
+		}
 	}
 }

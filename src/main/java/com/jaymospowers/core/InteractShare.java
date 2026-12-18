@@ -44,7 +44,8 @@ public final class InteractShare {
 				// (Andy, 2026-12-13) holding someone, the key hauls them up over its back; otherwise the horse's menu
 				return Sling.holdsHeavable(player) ? "interact.jaymospowers.haul_up" : "interact.jaymospowers.horse_menu";
 			}
-			return entity instanceof SeveredPart ? "interact.jaymoskitchen.pick_up" : null;
+			// (Andy's picks, 2026-12-18) a bare-bone limb gives a bone, as right-click does
+			return entity instanceof SeveredPart part ? part.boneLimb() ? "interact.jaymoskitchen.take_bone" : "interact.jaymoskitchen.pick_up" : null;
 		};
 		// (a severed part goes on to Kitchen's own: the right-click of an empty hand)
 		BiPredicate<Player, Entity> entityAct = (player, entity) -> {

@@ -92,7 +92,7 @@ abstract class MinecraftUseMixin {
 			return;
 		}
 		if (sameHold) {
-			if (com.jaymoskitchen.client.corpse.TossHoldClient.holding() && player.isShiftKeyDown()) {
+			if (com.jaymoskitchen.client.corpse.TossHoldClient.holding() && player.isShiftKeyDown() != com.jaymoskitchen.client.corpse.TossHoldClient.plain()) {
 				// still winding up the throw: the server keeps count
 				ClientPlayNetworking.send(new Payloads.TossHold(true));
 			} else if (com.jaymoskitchen.client.corpse.HeaveHoldClient.holding() && !player.isShiftKeyDown()) {
@@ -139,6 +139,25 @@ abstract class MinecraftUseMixin {
 			} else {
 				ClientPlayNetworking.send(new Payloads.HeaveDragged(true));
 				com.jaymoskitchen.client.corpse.HeaveHoldClient.start();
+			}
+			ci.cancel();
+			return;
+		}
+		CorpseEntity carried = CorpseEntity.carriedBy(player);
+		if (carried != null && carried.bareRibcage()) {
+			// Andy (2026-12-18; his picks) a bare ribcage is held like a head or a limb: right-click winds up a throw that goes
+			// when it's let go, a tap a short toss; Shift + right-click sets it down on the block looked at, and at the air
+			// nothing (a butcher block, a campfire, a horse... aren't for it)
+			if (toss) {
+				Vec3 spot = jaymoskitchen$spot(hitResult);
+				if (spot != null) {
+					ClientPlayNetworking.send(Payloads.DropCarried.at(spot));
+					player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+				}
+				jaymoskitchen$swallow = true;
+			} else {
+				ClientPlayNetworking.send(new Payloads.TossHold(true));
+				com.jaymoskitchen.client.corpse.TossHoldClient.startPlain();
 			}
 			ci.cancel();
 			return;

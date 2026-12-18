@@ -1,0 +1,7 @@
+{
+  "values": [
+    { "id": "jaymoskingdoms:silver_skeleton", "required": false },
+    { "id": "jaymoskingdoms:skeleton_lord", "required": false },
+    { "id": "jaymoskingdoms:skeleton_creeper", "required": false }
+  ]
+}

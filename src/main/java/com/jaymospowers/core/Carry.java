@@ -428,6 +428,8 @@ public final class Carry {
 	private static final Map<UUID, Long> GRACE = new HashMap<>();
 	/** Let go → not before this game time can it be picked up again. Also a failed struggle's cooldown. */
 	private static final Map<UUID, Long> REGRAB = new HashMap<>();
+	/** Player → when their use last came on a bare-bone limb (game time): one bone a press ({@link SeveredPart#takeBone}). */
+	private static final Map<UUID, Long> BONE_PRESSES = new HashMap<>();
 	private static final Map<UUID, Long> STRUGGLE_READY = new HashMap<>();
 
 	/**
@@ -880,6 +882,19 @@ public final class Carry {
 		if (isCarried(target) || isCarrying(target) || target.isPassenger() || target.isVehicle()) {
 			return InteractionResult.PASS;
 		}
+		if (target instanceof SeveredPart bone && bone.boneLimb() && !player.isShiftKeyDown()) {
+			// Andy (2026-12-18: "right clicking a skeleton limb should give you a single bone"; his picks) a click on a
+			// bare-bone arm or leg takes one bone off it, one a press however long it's held; it crumbles after its last.
+			// Shift + right-click still takes the whole limb (below)
+			if (level instanceof ServerLevel server && player instanceof ServerPlayer taker) {
+				long now = server.getGameTime();
+				Long last = BONE_PRESSES.put(taker.getUUID(), now);
+				if (last == null || now - last > SeveredPart.BONE_PRESS_GAP || now < last) {
+					bone.takeBone(taker);
+				}
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (com.jaymospowers.fishing.LiveFish.isFish(target)) {
 			// (Andy, 2026-12-09: "the grab input should change from right click to F+M1 tap so it stays consistent") a live
 			// fish is grabbed by the tail with F + a tap of attack ({@link #grabFish}); right click leaves it to a bucket,
@@ -909,8 +924,9 @@ public final class Carry {
 				// small stay free to carry)
 				return InteractionResult.FAIL;
 			}
-			if (target instanceof SeveredPart && !player.isShiftKeyDown() || snatches(player, target)) {
-				// a head or a limb taken with a plain right-click is light, and a Wind user or a web slinger snatches someone up
+			if (target instanceof SeveredPart part && (!player.isShiftKeyDown() || part.boneLimb()) || snatches(player, target)) {
+				// a head or a limb taken with a plain right-click is light (a bare-bone limb with Shift + right-click: a plain one
+				// takes a bone off it), and a Wind user or a web slinger snatches someone up
 				// on the fly; (Andy's picks, 2026-12-13: "Shift + hold right-click lifts anything liftable with a short bar")
 				// everything else, animals, parts and the tail grab included, is the hold below
 				pickUp(carrier, target);
@@ -1648,6 +1664,17 @@ public final class Carry {
 			// (Andy 2026-12-16) a snatched child is only carried: never thrown
 			return;
 		}
+		if (entry.hold == PART && entry.carried instanceof SeveredPart part) {
+			// Andy (2026-12-18: "thrown with rmb or hold and placed with shift right click"; his picks) a head, a limb in the
+			// hand: right-click winds up a throw that goes when it's let go, a tap a short toss (letGoThrow), and Shift +
+			// right-click sets it down on the block looked at. No plain drop
+			if (toss) {
+				windPart(carrier);
+			} else {
+				placePart(carrier, entry, part);
+			}
+			return;
+		}
 		if (toss && entry.hold != DRAG) {
 			// (Andy, 2026-11-20) a throw is held for, not clicked; it goes when it's let go (letGoThrow)
 			woundUp(carrier, entry);
@@ -1703,25 +1730,6 @@ public final class Carry {
 			entry.placeAt = spot;
 			end(carrier, entry, Let.PLACE);
 			return;
-		}
-		if (!toss && entry.carried instanceof SeveredPart head && head.part() == Dismember.HEAD) {
-			// (0.19.62) a head set down looking at a wall goes up on it as a trophy
-			net.minecraft.world.phys.BlockHitResult wall = carrier.level().clip(new net.minecraft.world.level.ClipContext(carrier.getEyePosition(),
-				carrier.getEyePosition().add(carrier.getViewVector(1.0F).scale(TROPHY_REACH)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
-				net.minecraft.world.level.ClipContext.Fluid.NONE, carrier));
-			if (wall.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && wall.getDirection().getAxis().isHorizontal()) {
-				Vec3 out = Vec3.atLowerCornerOf(wall.getDirection().getUnitVec3i());
-				Vec3 at = wall.getLocation();
-				if (HEAD_MOUNT.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(carrier.level().getBlockState(wall.getBlockPos()).getBlock()))) {
-					// (Andy's Butchery picks) on Jaymo's Kitchen's head mount: square in the middle of the plaque
-					Vec3 middle = Vec3.atCenterOf(wall.getBlockPos());
-					at = new Vec3(out.x != 0.0 ? at.x : middle.x, middle.y, out.z != 0.0 ? at.z : middle.z);
-				}
-				end(carrier, entry, Let.SET_DOWN);
-				head.mountOn(at.add(out.scale(TROPHY_OFF_WALL)), (float) Math.toDegrees(Math.atan2(-out.x, out.z)));
-				carrier.level().playSound(null, head.getX(), head.getY(), head.getZ(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8F, 0.8F);
-				return;
-			}
 		}
 		if (!toss && entry.carried instanceof LivingEntity body) {
 			// (Andy, 2026-11-15: "other players should be able to place them on the wall") someone downed, set down looking
@@ -1830,6 +1838,14 @@ public final class Carry {
 		}
 		long now = carrier.level().getGameTime();
 		long held = wind[1] - wind[0] + (now - wind[1] <= WIND_UP_GRACE ? now - wind[1] : 0L);
+		if (entry.hold == PART && entry.carried instanceof SeveredPart) {
+			// (Andy's picks, 2026-12-18) a tap tosses it a short way, a hold throws it harder, full at THROW_TICKS
+			if (now - wind[1] <= WIND_UP_GRACE) {
+				entry.throwShare = Mth.clampedMap(held, 0L, THROW_TICKS, PART_TAP_SHARE, 1.0);
+				end(carrier, entry, Let.THROW);
+			}
+			return;
+		}
 		if (entry.hold == DRAG) {
 			// a heave's charge let go: it goes now, as far as it was charged
 			if (now - wind[1] <= WIND_UP_GRACE) {
@@ -1887,6 +1903,84 @@ public final class Carry {
 		}
 		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		return false;
+	}
+
+	/** (Andy's picks, 2026-12-18) A tap of right-click with a head or a limb in hand throws it this share of a full throw. */
+	static final double PART_TAP_SHARE = 0.5;
+
+	/** One more beat of right-click held with a head or a limb in hand: its throw's wind-up, let go in {@link #letGoThrow}. */
+	private static void windPart(ServerPlayer carrier) {
+		long now = carrier.level().getGameTime();
+		long[] wind = WIND_UPS.get(carrier.getUUID());
+		if (wind == null || now - wind[1] > WIND_UP_GRACE) {
+			wind = new long[] {now, now};
+			WIND_UPS.put(carrier.getUUID(), wind);
+		}
+		wind[1] = now;
+	}
+
+	/**
+	 * Andy's picks (2026-12-18: "Set down on the block you look at (within reach), upright and facing you. On the air,
+	 * nothing happens. A head on a head mount on a wall mounts as it does now"). Shift + right-click with a head or a limb in
+	 * hand: a head looked at a wall goes up on it ({@link #mountHead}); otherwise it's stood on the block looked at, turned
+	 * to face {@code carrier} (just off a side or under a ceiling it drops to the ground there, still upright). At the air, or
+	 * past reach, it stays in hand.
+	 */
+	private static void placePart(ServerPlayer carrier, Entry entry, SeveredPart part) {
+		if (mountHead(carrier, entry, part)) {
+			return;
+		}
+		Vec3 eye = carrier.getEyePosition();
+		net.minecraft.world.phys.BlockHitResult hit = carrier.level().clip(new net.minecraft.world.level.ClipContext(eye,
+			eye.add(carrier.getViewVector(1.0F).scale(carrier.blockInteractionRange())), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, carrier));
+		if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+			return;
+		}
+		net.minecraft.core.Direction face = hit.getDirection();
+		Vec3 at = hit.getLocation();
+		double width = part.getBbWidth() / 2.0 + 0.02;
+		Vec3 spot = switch (face) {
+			case UP -> at.add(0.0, 0.01, 0.0);
+			case DOWN -> at.add(0.0, -part.getBbHeight() - 0.02, 0.0);
+			default -> at.add(face.getStepX() * width, -part.getBbHeight() / 2.0, face.getStepZ() * width);
+		};
+		if (!carrier.level().noBlockCollision(part, part.getBoundingBox().move(spot.subtract(part.position())).deflate(1.0E-3))) {
+			carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.carry.no_room").withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		end(carrier, entry, Let.SET_DOWN);
+		part.standAt(spot, carrier.getYRot() + 180.0F);
+		ServerLevel level = carrier.level();
+		level.playSound(null, spot.x, spot.y, spot.z, part.bareBone() ? SoundEvents.BONE_BLOCK_PLACE : SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+			SoundSource.PLAYERS, 0.7F, 0.9F);
+		carrier.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+	}
+
+	/**
+	 * (0.19.62) A head set down looking at a wall goes up on it as a trophy; (Andy's Butchery picks) on Jaymo's Kitchen's
+	 * head mount, square in the middle of the plaque. False if it isn't a head or there's no wall in reach.
+	 */
+	private static boolean mountHead(ServerPlayer carrier, Entry entry, SeveredPart head) {
+		if (head.part() != Dismember.HEAD) {
+			return false;
+		}
+		net.minecraft.world.phys.BlockHitResult wall = carrier.level().clip(new net.minecraft.world.level.ClipContext(carrier.getEyePosition(),
+			carrier.getEyePosition().add(carrier.getViewVector(1.0F).scale(TROPHY_REACH)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, carrier));
+		if (wall.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || !wall.getDirection().getAxis().isHorizontal()) {
+			return false;
+		}
+		Vec3 out = Vec3.atLowerCornerOf(wall.getDirection().getUnitVec3i());
+		Vec3 at = wall.getLocation();
+		if (HEAD_MOUNT.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(carrier.level().getBlockState(wall.getBlockPos()).getBlock()))) {
+			Vec3 middle = Vec3.atCenterOf(wall.getBlockPos());
+			at = new Vec3(out.x != 0.0 ? at.x : middle.x, middle.y, out.z != 0.0 ? at.z : middle.z);
+		}
+		end(carrier, entry, Let.SET_DOWN);
+		head.mountOn(at.add(out.scale(TROPHY_OFF_WALL)), (float) Math.toDegrees(Math.atan2(-out.x, out.z)));
+		carrier.level().playSound(null, head.getX(), head.getY(), head.getZ(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8F, 0.8F);
+		return true;
 	}
 
 	private static void struggle(ServerPlayer player) {

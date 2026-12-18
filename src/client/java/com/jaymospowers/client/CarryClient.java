@@ -77,6 +77,8 @@ public final class CarryClient {
 	public static boolean tossHeld;
 	/** Dragging someone, right-click is held to charge a heave: its let-go is sent. */
 	public static boolean heaveHeld;
+	/** (Andy's picks, 2026-12-18) A head or a limb in hand, right-click held to throw it: its let-go throws (Carry.LetGo). */
+	public static boolean partThrowHeld;
 
 	private CarryClient() {
 	}
@@ -98,6 +100,16 @@ public final class CarryClient {
 				heaveHeld = false;
 			} else if (!minecraft.options.keyUse.isDown()) {
 				heaveHeld = false;
+				ClientPlayNetworking.send(new Carry.LetGo());
+				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+			}
+		}
+		if (partThrowHeld) {
+			// a head's or a limb's throw: it goes when right-click is let go; sneaking first calls it off
+			if (player == null || !Carry.isCarrying(player) || player.isShiftKeyDown()) {
+				partThrowHeld = false;
+			} else if (!minecraft.options.keyUse.isDown()) {
+				partThrowHeld = false;
 				ClientPlayNetworking.send(new Carry.LetGo());
 				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 			}
