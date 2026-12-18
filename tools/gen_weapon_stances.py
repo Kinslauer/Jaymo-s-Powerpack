@@ -261,11 +261,13 @@ stance("pole_one", NARROW,
        aim(NARROW, (-0.25, 0.2, -1.0), item=(0.1, 0.25, -1.0), left=(0.35, -0.3, -1.0)),
        "the spear-and-shield grip (Hurstwic): haft under the arm, point forward")
 # Two weapons: Marozzo's and Capo Ferro's sword and dagger, Silver's sword and dagger: the main blade forward, the
-# off-hand blade up to beat aside; on guard the off hand rises across the face to catch a high blow.
+# off-hand blade up to beat aside. On guard (Andy, 2026-12-18: the pair's guard on each line should clearly move both
+# blades) both come up before the chest, crossed in the forte's X (Marozzo's guardia di testa with the dagger crossed
+# over the sword), the hands forward where a first-person view still sees them.
 stance("dual", NARROW,
        aim(NARROW, (-0.1, 0.6, -0.8), item=(0.1, -0.3, -1.0), left=(0.1, 0.5, -0.9), left_item=(-0.1, -1.0, -0.3)),
-       aim(NARROW, (-0.15, 0.75, -0.6), item=(0.15, -0.2, -1.0), left=(0.15, -0.2, -1.0), left_item=(-1.0, -0.25, -0.1)),
-       "Marozzo, Capo Ferro and Silver: sword and dagger, the off hand up to beat aside")
+       aim(NARROW, (-0.2, 0.3, -0.93), item=(0.6, -0.3, -0.75), left=(0.2, 0.35, -0.92), left_item=(-0.7, -0.3, -0.65)),
+       "Marozzo, Capo Ferro and Silver: sword and dagger, the off hand up to beat aside; crossed to guard")
 
 
 # ---- the blocked blow and the bind -------------------------------------------------------------------------------------
@@ -548,10 +550,12 @@ GUARD_LINES = {
               dict(right=(-0.3, 0.95, -0.2), item=(0.25, 0.5, -0.85), along=12)),
     "pole_one": (NARROW, dict(right=(-0.25, -0.9, -0.35), item=(0.1, 0.35, -0.95), left=(0.3, -0.3, -0.9)),
                  dict(right=(-0.2, 0.9, -0.4), item=(0.15, 0.45, -0.9), left=(0.3, 0.3, -0.9))),
-    # both blades crossed over the head, or crossed low before the thighs
-    "dual": (NARROW, dict(right=(-0.1, -0.85, -0.5), item=(0.9, -0.1, -0.4), left=(0.1, -0.85, -0.5),
-                          left_item=(-0.9, -0.1, -0.4)),
-             dict(right=(-0.15, 0.6, -0.8), item=(0.7, 0.5, -0.5), left=(0.15, 0.6, -0.8), left_item=(-0.7, 0.5, -0.5))),
+    # both blades crossed flat over the brow, the hands up before the face (the X a blow from above drops into); low,
+    # crossed before the thighs, the points down and forward. Both hands kept forward, so a first-person view sees the
+    # cross on every line (Andy, 2026-12-18)
+    "dual": (NARROW, dict(right=(-0.1, -0.65, -0.75), item=(0.85, -0.25, -0.45), left=(0.1, -0.65, -0.75),
+                          left_item=(-0.85, -0.25, -0.45)),
+             dict(right=(-0.12, 0.42, -0.9), item=(0.55, 0.5, -0.67), left=(0.12, 0.42, -0.9), left_item=(-0.55, 0.5, -0.67))),
 }
 # the shield: high, tipped back over the brow (SHIELD_HIGH); low, dropped before the shins. The weapon stays as in the
 # middle guard.
@@ -718,8 +722,10 @@ GUARD_FORMS = {
     "poleaxe": (WIDE, dict(LONG_POLE, along=10), None),
     "spear": (NARROW, LONG_POLE, None),
     "pole_one": (NARROW, dict(right=(-0.2, 0.4, -1.0), item=(0.05, -0.05, -1.0), left=(0.3, 0.8, 0.35)), None),
-    "dual": (NARROW, dict(LONG_ONE, left=(0.15, 0.5, -0.85), left_item=(-0.2, -0.8, -0.55)),
-             dict(HANGING_ONE, left=(0.15, 0.6, -0.8), left_item=(-0.5, 0.4, -0.75))),
+    # a pair: the main point out at the face, the off blade upright by the chest to beat aside; hanging, the main hand
+    # high and its point down, the off blade held across the chest under it
+    "dual": (NARROW, dict(LONG_ONE, left=(0.25, 0.3, -0.92), left_item=(-0.25, -0.85, -0.45)),
+             dict(HANGING_ONE, left=(0.2, 0.3, -0.93), left_item=(-0.6, -0.2, -0.78))),
     "iai": (IAI, dict(LONG_ONE, left=IAI_LEFT), dict(HANGING_ONE, left=IAI_LEFT)),
 }
 for _k in KAMAE:
