@@ -94,8 +94,10 @@ public class EatGroundFoodGoal extends Goal {
 		}
 		// eat (a chicken pecks)
 		if (animal.level() instanceof ServerLevel level) {
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, target.getItem().getItem()),
-				target.getX(), target.getY() + 0.1, target.getZ(), 4, 0.1, 0.05, 0.1, 0.05);
+			if (!target.getItem().isEmpty()) {
+				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, target.getItem().getItem()),
+					target.getX(), target.getY() + 0.1, target.getZ(), 4, 0.1, 0.05, 0.1, 0.05);
+			}
 			animal.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F, animal instanceof Chicken ? 1.4F : 1.0F);
 			animal.heal(1.0F);
 			if (animal.getAge() == 0 && animal.canFallInLove() && animal.getRandom().nextInt(LOVE_CHANCE) == 0) {

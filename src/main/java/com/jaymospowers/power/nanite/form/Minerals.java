@@ -94,8 +94,10 @@ public final class Minerals {
 		player.setAttached(LAST_BITE, now);
 		player.setAttached(STORE, Math.min(MOST, has + worth));
 		final ServerLevel level = player.level();
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, held.getItem()), player.getX(), player.getEyeY() - 0.25, player.getZ(),
-			6, 0.12, 0.08, 0.12, 0.04);
+		if (!held.isEmpty()) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, held.getItem()), player.getX(), player.getEyeY() - 0.25, player.getZ(),
+				6, 0.12, 0.08, 0.12, 0.04);
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.6F, 1.5F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.5F, 1.6F);
 		held.consume(1, player);

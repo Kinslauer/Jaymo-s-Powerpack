@@ -509,7 +509,9 @@ final class Cafe {
 				v.getNavigation().stop();
 				if (random.nextInt(3) != 0) {
 					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, c.dish.getItem()), v.getX(), v.getEyeY() - 0.2, v.getZ(), 4, 0.1, 0.1, 0.1, 0.05);
+					if (!c.dish.isEmpty()) {
+						level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, c.dish.getItem()), v.getX(), v.getEyeY() - 0.2, v.getZ(), 4, 0.1, 0.1, 0.1, 0.05);
+					}
 					level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.5F, 1.0F);
 				}
 				if (now - c.ate >= EAT_TICKS) {

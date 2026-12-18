@@ -946,8 +946,10 @@ public final class WaterChores {
 	private static void drank(ServerLevel level, Errand e) {
 		swing(e);
 		level.playSound(null, e.who.getX(), e.who.getY(), e.who.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.6F, 1.0F);
-		if (e.slot != null) {
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, e.who.getItemBySlot(e.slot).getItem()), e.who.getX(), e.who.getEyeY() - 0.2,
+		// (the cup can be gone from their hand by now, as when they wring a cloth: no cup, no drops)
+		ItemStack cup = e.slot == null ? ItemStack.EMPTY : e.who.getItemBySlot(e.slot);
+		if (!cup.isEmpty()) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, cup.getItem()), e.who.getX(), e.who.getEyeY() - 0.2,
 				e.who.getZ(), 3, 0.1, 0.05, 0.1, 0.02);
 		}
 		if (e.who instanceof Villager v) {

@@ -250,7 +250,7 @@ public class LapidaryWheelEntity extends BlockEntity {
 				sound = SoundEvents.ITEM_BREAK.value();
 				volume = 0.6F;
 				pitch = 1.6F;
-				particle = new ItemParticleOption(ParticleTypes.ITEM, gem.getItem());
+				particle = gem.isEmpty() ? ParticleTypes.CRIT : new ItemParticleOption(ParticleTypes.ITEM, gem.getItem());
 				count = 8;
 			}
 			default -> {

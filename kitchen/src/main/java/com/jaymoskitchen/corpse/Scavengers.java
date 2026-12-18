@@ -973,8 +973,10 @@ public final class Scavengers {
 			hunger.eating = true;
 			if (++chew < 20) {
 				if (chew % 5 == 0 && mob.level() instanceof ServerLevel level) {
-					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, meat.getItem().getItem()),
-						meat.getX(), meat.getY() + 0.15, meat.getZ(), 4, 0.1, 0.05, 0.1, 0.06);
+					if (!meat.getItem().isEmpty()) {
+						level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, meat.getItem().getItem()),
+							meat.getX(), meat.getY() + 0.15, meat.getZ(), 4, 0.1, 0.05, 0.1, 0.06);
+					}
 					com.jaymoskitchen.sound.KitchenSounds.chew(mob, 0.7F, 0.85F);
 				}
 				return;
@@ -1103,8 +1105,9 @@ public final class Scavengers {
 			mob.getNavigation().stop();
 			hunger.eating = true;
 			if (++chew < 20) {
-				if (chew % 5 == 0 && mob.level() instanceof ServerLevel level) {
-					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, mob.level().getBlockState(pile).getBlock().asItem()),
+				net.minecraft.world.item.Item bits = mob.level().getBlockState(pile).getBlock().asItem();
+				if (chew % 5 == 0 && mob.level() instanceof ServerLevel level && bits != net.minecraft.world.item.Items.AIR) {
+					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, bits),
 						pile.getX() + 0.5, pile.getY() + 0.15, pile.getZ() + 0.5, 4, 0.1, 0.05, 0.1, 0.06);
 					com.jaymoskitchen.sound.KitchenSounds.chew(mob, 0.7F, 0.85F);
 				}

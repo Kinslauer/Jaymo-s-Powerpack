@@ -149,8 +149,10 @@ public final class HealStruggle {
 			if (s.ticks % 10 == 0) {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.5F,
 					0.7F + level.getRandom().nextFloat() * 0.2F);
-				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), player.getX(), player.getY() + 0.3, player.getZ(), 3,
-					0.2, 0.05, 0.2, 0.03);
+				if (!stack.isEmpty()) {
+					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), player.getX(), player.getY() + 0.3, player.getZ(), 3,
+						0.2, 0.05, 0.2, 0.03);
+				}
 			}
 			if (s.ticks < STRUGGLE_TICKS) {
 				if (s.ticks % 2 == 0) {
