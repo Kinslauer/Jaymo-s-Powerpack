@@ -27448,3 +27448,23 @@ Built; not played. Not checked in game: the odds over many trips, and that a fal
 - Crouch and walk into it to push it, or hitch it to a horse or mule. Nobody sits at it and there's nothing to load.
 - Your company can still help build one, but they go back to you once it's up, since there's nothing to crew.
 - Built; not played.
+
+## 0.23.0 (2026-12-18): Gun jams: "Jammed!" and friends cover you while you clear it (#3767)
+
+Andy's gun jam picks, 2026-12-18.
+- **Starting to clear a jammed gun calls "Jammed!"** in a speech bubble over your head, not in chat.
+  - An NPC clearing one calls it in its own voice, such as "Jammed. Cover me." or "It's jammed, watch my back!"
+- **Friends near you step up to cover you until it's cleared.**
+  - Anyone on your side who's free to fight comes, whatever they lean to, up to six of them.
+  - Each one stands between you and whoever is on you, and takes that foe on.
+  - It's the same cover they give a friend falling back hurt.
+  - With no one on you, nobody needs to come.
+- `TaczPerks.clearing` (heard from the TaCZ Overhaul port's jams), `BreakOff.coverJam` (cover for anyone, not only a fighter falling back), `Callouts` "jammed" lines and `lang/parts/break-off.json` changed.
+
+## 0.23.1 (2026-12-18): Gun jams: the tuning key jams TaCZ guns, Marksman and Gunslinger clear jams faster (#3767)
+
+Andy's gun jam picks, 2026-12-18.
+- **Powers' tuning key works on every TaCZ gun.** That covers the pack's own guns and the future's, and it works the same way as on the old guns: for a while each try is a click and a puff. A body with a TaCZ gun in hand now counts as armed for the key.
+- **Clearing a jammed gun is quicker for a Marksman**, at the class's reload speed. A Gunslinger is quicker again.
+- `TaczPerks` (the tuning key check on TaCZ's shot, `clearPace`, which it hands to the TaCZ Overhaul port's jams) and `GunJams.armed` changed.
+- Built; not played.

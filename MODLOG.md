@@ -17290,3 +17290,50 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 - TaCZ Overhaul port: `limb/Jams` and `JamsClient` are new. `GunJamRev173`, `GunJamClientRev173`, `ClientReloadMixin` and the tooltip changed, and the port's version is 2.1-26.3-jaymo.3.
 - Powers: `armory/OverhaulJams` is new. `FutureGuns` and `TwinGunsClient` changed.
 - Built; not played.
+
+## 0.36.65 (2026-12-18): Gun jams: the Tarkov-style clear move, its sounds, and the future's gunners clearing where you can see (#3767)
+
+Andy's gun jam picks, 2026-12-18, after the Tarkov clip he sent.
+- **Clearing a jam now shows.** One move is shared by every modern gun:
+  - The gun cants over towards you and turns its side to you.
+  - Your off hand comes up to the charging handle, the slide or the bolt, and racks it back. The gun's bolt rides back with it, and then the gun rights itself.
+  - A pistol's slide is pulled back from over the top. A pump shotgun's pump is pulled back where your hand already holds it.
+  - A feed jam drops the magazine first, racks twice, and pushes the magazine back in.
+  - Both arms keep reaching back to your shoulders while the gun turns.
+- **Others see it.** In third person your off arm comes across, racks, and drops to the magazine well on a feed jam.
+- **Sounds:**
+  - Pulling the trigger on a jammed gun gives the gun's own dry click.
+  - Others hear the click of the shot that jammed.
+  - The rack plays the gun's own charging-handle, slide or bolt sound, taken from its sound folder. A gun with none gets a crossbow click.
+  - A feed jam plays the gun's magazine out and in sounds.
+  - A failure to eject flips the stuck case out onto the ground.
+- Aiming drops while you clear.
+- **The future's gunners clear where you can see them.** Their arms rack, you hear it, and they call out as they do it.
+- TaCZ Overhaul port: `limb/JamPose` and `rev173/mixin/JamPoseMixin` and `JamArmsMixin` are new. `Jams` (`ClearShown`, `beginNpcClear`, `ON_CLEAR`), `JamsClient`, `GunJamRev173` and `GroundCasings.eject` changed, and the port's version is 2.1-26.3-jaymo.4.
+- Powers: `OverhaulJams.beginClear` (was `clearTicks`) and `FutureGuns` changed. `tools/tacz_preview.py` draws the clear (`jam_misfire`, `jam_eject` and `jam_feed` at a share of the clear).
+- Built; not played.
+
+## 0.36.66 (2026-12-18): Gun jams: every modern gun, twice as often wet, three kinds, R clears, NPCs jam too (#3767)
+
+Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on his gun jam picks page. These are the rules. The Tarkov-style clearing move and the "Jammed!" callout come next.
+- **Every modern TaCZ gun can jam.** Before, only the 305 guns in TaCZ Overhaul's catalog could. A gun missing from the catalog now wears at its kind's rate and jams like the rest.
+  - The old-world gunpack guns don't wear-jam. That covers the muskets, flintlocks, handgonne, arquebus, fire cannon and repeaters. They keep their own wet misfires and fizzles.
+- **How often:**
+  - Overhaul's numbers are unchanged. A gun above 80% condition never jams, one at 50 to 80% jams 5% of shots, and one near broken jams up to 10%.
+  - The chance doubles while the gun is wet: out in the rain, standing in water, soaked through, or under water or crawled through mud in the last two minutes. A gun in good condition still never jams.
+- **Three kinds of jam:**
+  - A misfire is the commonest.
+  - A failure to eject is less common.
+  - A feed jam is the rarest.
+  - Bolt, pump, lever and break-open guns and revolvers only ever misfire.
+  - The gun's tooltip names the kind.
+- **R clears a jam** instead of reloading. A misfire takes 0.8 s, a failure to eject 1.2 s and a feed jam 2.5 s. A Marksman clears faster, and a Gunslinger faster again.
+  - Put the gun away mid-clear and it's still jammed.
+  - T only inspects now. It used to clear the jam.
+- **Twin pistols:** a jammed pistol doesn't take its turn, so the other one fires. R clears the main one first. A jammed off-hand pistol is traded into the main hand and cleared there.
+- **The future's gunners** wear their guns with every shot and jam with the same odds. They clear in the same time, and drop the burst and duck into cover meanwhile, so a jam is a gap you can rush.
+  - Powers' tuning key, turned on one of them, stops its gun the same way it stops the old guns: each try is a click and a puff.
+- For now a jam is a dry click and the clear is a rack sound. The animated clear and the callout come in the next part.
+- TaCZ Overhaul port: `limb/Jams` and `JamsClient` are new. `GunJamRev173`, `GunJamClientRev173`, `ClientReloadMixin` and the tooltip changed, and the port's version is 2.1-26.3-jaymo.3.
+- Powers: `armory/OverhaulJams` is new. `FutureGuns` and `TwinGunsClient` changed.
+- Built; not played.
