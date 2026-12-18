@@ -471,6 +471,17 @@ public final class MobCombat {
 				move.needsEmptyOffhand());
 			sprintCarry(mob, target);
 		}
+		// (Andy's Spirit of Fight pick m9, 2026-12-18) a vindicator swings its own three blows, drawn on its own rig: the running
+		// blow coming in at a run, the counter swing just after it was struck, the swipe otherwise; never quicker than their
+		// clips' own pace allows
+		String vindicator = technique == null && !scripted && !offHand && mob.getType() == net.minecraft.world.entity.EntityTypes.VINDICATOR
+			? vindicatorBlow(mob, sprint != null) : null;
+		if (vindicator != null) {
+			int at = vindicatorAt(vindicator);
+			move = new Move(move.shape(), move.angle(), move.damage(), move.reachScale(), VINDICATOR_UPSWING[at], move.movement(),
+				vindicator, move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(), move.needsEmptyOffhand());
+			length = Math.max(length, VINDICATOR_LEAST[at]);
+		}
 		// (2026-12-17) two blades swing a pair's string, as a player's (Powers' DualWield): a cut from each hand in turn, then
 		// the X cross with both, then the double sweep with both, landing for both blades
 		if (technique == null && sprint == null && !scripted && !red && DualBlades.dual(mob)) {
@@ -563,6 +574,33 @@ public final class MobCombat {
 			mob.swingForAttack(offHand ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND);
 		}
 		mob.setAggressive(true);
+	}
+
+	/** (m9) The vindicator's blows (Spirit of Fight's clips, converted by {@code tools/sof_clips.py}): swipe, counter, running. */
+	static final String[] VINDICATOR_BLOWS = {JaymosKingdoms.MOD_ID + ":sof_vindicator_swipe", JaymosKingdoms.MOD_ID + ":sof_vindicator_counter",
+		JaymosKingdoms.MOD_ID + ":sof_vindicator_sprint"};
+	/** Where each lands (share of the clip: the axe's fall, read off the right arm's keys) and the fewest ticks it is drawn over (3/4 of its own length). */
+	static final double[] VINDICATOR_UPSWING = {0.48, 0.51, 0.44};
+	static final int[] VINDICATOR_LEAST = {18, 33, 26};
+	/** How soon after being struck a vindicator answers with the counter swing (ticks). */
+	static final int VINDICATOR_COUNTER_TICKS = 30;
+
+	/** Which of its blows a vindicator swings now. */
+	static String vindicatorBlow(Mob mob, boolean running) {
+		if (running) {
+			return VINDICATOR_BLOWS[2];
+		}
+		boolean struck = mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < VINDICATOR_COUNTER_TICKS;
+		return VINDICATOR_BLOWS[struck ? 1 : 0];
+	}
+
+	private static int vindicatorAt(String clip) {
+		for (int i = 0; i < VINDICATOR_BLOWS.length; i++) {
+			if (VINDICATOR_BLOWS[i].equals(clip)) {
+				return i;
+			}
+		}
+		return 0;
 	}
 
 	/**

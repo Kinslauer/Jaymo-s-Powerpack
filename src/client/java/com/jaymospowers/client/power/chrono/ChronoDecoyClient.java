@@ -52,6 +52,9 @@ public final class ChronoDecoyClient {
 	/** The skipped second's afterimages ({@link ChronoSkipBehind}): golden, standing where the Chrono was. */
 	static final int SKIP_TINT = 0xFFC860;
 	private static final Int2ObjectMap<Copies> SKIPS = new Int2ObjectOpenHashMap<>();
+	/** The near miss's grey afterimages (combat.NearMiss, Andy's Spirit of Fight pick m5): drawn as the skipped second's are. */
+	static final int NEAR_MISS_TINT = 0xC8C8C8;
+	private static final Int2ObjectMap<Copies> NEAR_MISSES = new Int2ObjectOpenHashMap<>();
 
 	private ChronoDecoyClient() {
 	}
@@ -74,11 +77,20 @@ public final class ChronoDecoyClient {
 		LevelRenderEvents.COLLECT_SUBMITS.register(context -> {
 			render(context, BY_OWNER, TINT);
 			render(context, SKIPS, SKIP_TINT);
+			render(context, NEAR_MISSES, NEAR_MISS_TINT);
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			BY_OWNER.clear();
 			SKIPS.clear();
+			NEAR_MISSES.clear();
 		});
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.combat.NearMiss.Ghost.TYPE, (payload, context) -> context.client().execute(() -> {
+			ClientLevel level = context.client().level;
+			if (level != null) {
+				NEAR_MISSES.put(payload.owner(), new Copies(List.of(new Vec3(payload.x(), payload.y(), payload.z())), List.of(payload.yaw()),
+					level.getGameTime() + payload.life()));
+			}
+		}));
 	}
 
 	private static void render(LevelRenderContext context, Int2ObjectMap<Copies> byOwner, int rgb) {

@@ -6,7 +6,7 @@ Source: SolarMoon's Spirit of Fight (GPL-3.0, github.com/SolarMoonQAQ/Spirit-of-
 `spark_modules/spirit_of_fight.default/animations/minecraft/entity/player/fight_skill/`. The clips are GPL, so they go
 only into Jaymo's Kingdoms (`licenses/spirit-of-fight`), never Powers or Kitchen; Powers plays them by id when Kingdoms
 is there (combat.HammerSet). Andy's picks, 2026-12-18: their hammer string, second grip's moves, carry poses and guard; the one-handed axe's
-string; both weapons' sprint and jump blows; the hammer's heavy dodges; their heavy hit reactions (h1).
+string; both weapons' sprint and jump blows; the hammer's heavy dodges; their heavy hit reactions (h1); the vindicator's combat idle, walk and three attacks (m9).
 
 What it does (the math is Fiery's converter's, ports/fiery-combat/convert_animations.py, checked against Player Animation
 Library 1.2.8's loader and renderer):
@@ -109,6 +109,35 @@ for _blow, _places in HITS.items():
         _theirs, _ours = _place if isinstance(_place, tuple) else (_place, _place)
         JOBS.append((f"sof_hit_heavy_{_blow}_{_ours}", f"../hit_animations/hit_heavy_{_blow}.json", f"hit.heavy_{_blow}.{_theirs}",
                      False, True, True, 0.0))
+
+
+# (Andy's m9) the vindicator's own: the vanilla illager rig, the body owning the torso and the arms about the neck
+VINDICATOR_BASE = "spark_modules/spirit_of_fight.default/animations/minecraft/entity/vindicator/"
+VINDICATOR_RIG = {
+    "root": (None, (0.0, 24.0, 0.0)),
+    "body": ("root", (0.0, 0.0, 0.0)),
+    "head": ("body", (0.0, 0.0, 0.0)),
+    "rightArm": ("body", (-5.0, 2.0, 0.0)),
+    "leftArm": ("body", (5.0, 2.0, 0.0)),
+    "nose": ("head", (0.0, 0.0, 0.0)),
+    "rightItem": ("rightArm", (-5.5, 10.0, 0.0)),
+    "leftItem": ("leftArm", (5.5, 10.0, 0.0)),
+    "rightLeg": ("root", (-2.0, 12.0, 0.0)),
+    "leftLeg": ("root", (2.0, 12.0, 0.0)),
+}
+VINDICATOR_PARTS = [
+    ("torso", "body", (0.0, 0.0, 0.0)), ("head", "head", (0.0, 0.0, 0.0)),
+    ("right_arm", "rightArm", (-5.0, 2.0, 0.0)), ("left_arm", "leftArm", (5.0, 2.0, 0.0)),
+    ("right_leg", "rightLeg", (-2.0, 12.0, 0.0)), ("left_leg", "leftLeg", (2.0, 12.0, 0.0)),
+    ("right_item", "rightItem", None), ("left_item", "leftItem", None),
+]
+VINDICATOR_JOBS = [
+    ("sof_vindicator_idle", "state.json", "EntityState/idle_combat", True, True, False, 0.0),
+    ("sof_vindicator_walk", "state.json", "EntityState/walk_combat", True, False, False, 0.0),
+    ("sof_vindicator_swipe", "attack.json", "attack_swipe", False, True, True, 0.0),
+    ("sof_vindicator_counter", "attack.json", "attack_counter", False, True, True, 0.0),
+    ("sof_vindicator_sprint", "attack.json", "attack_sprint", False, True, True, 0.0),
+]
 
 
 class Channel:
@@ -271,7 +300,14 @@ def main():
                 path = BASE[:BASE.rstrip("/").rfind("/") + 1] + fname[3:] if fname.startswith("../") else BASE + fname
                 files[fname] = json.loads(jar.read(path).decode("utf-8"))["animations"]
             FIERY.write(os.path.join(OUT, name + ".json"), name, convert(files[fname][clip], loops, legs, head, pitch))
-    print(f"{len(JOBS)} clips written to {os.path.relpath(OUT, ROOT)}")
+        global RIG, PARTS
+        RIG, PARTS = VINDICATOR_RIG, VINDICATOR_PARTS
+        vfiles = {}
+        for name, fname, clip, loops, legs, head, pitch in VINDICATOR_JOBS:
+            if fname not in vfiles:
+                vfiles[fname] = json.loads(jar.read(VINDICATOR_BASE + fname).decode("utf-8"))["animations"]
+            FIERY.write(os.path.join(OUT, name + ".json"), name, convert(vfiles[fname][clip], loops, legs, head, pitch))
+    print(f"{len(JOBS) + len(VINDICATOR_JOBS)} clips written to {os.path.relpath(OUT, ROOT)}")
 
 
 if __name__ == "__main__":
