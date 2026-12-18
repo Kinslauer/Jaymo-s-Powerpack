@@ -182,8 +182,9 @@ public final class CoveredRam extends SiegeEngine {
 			e -> e.isAlive() && e != by && !e.isPassengerOfSameVehicle(this) && e.getVehicle() != this
 				&& !(by instanceof Player p && Company.ownedBy(e, p)))) {
 			hit = true;
-			e.hurtServer(level, this.damageSources().mobAttack(by), BLOW);
-			e.knockback(1.2, -dir.x, -dir.z);
+			var blowSource = this.damageSources().mobAttack(by);
+			e.hurtServer(level, blowSource, BLOW);
+			e.knockback(1.2, -dir.x, -dir.z, blowSource, 0.0F);
 		}
 		level.playSound(null, head.x, head.y + 1.0, head.z, hit ? SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL,
 			hit ? 2.0F : 0.8F, 0.5F);
