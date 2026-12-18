@@ -442,6 +442,11 @@ final class McaBridge {
 		return Names.pickCitizenName(female ? Gender.FEMALE : Gender.MALE, e);
 	}
 
+	/** {@link McaCompat#hiredMercenary}. */
+	static boolean hired(Villager v) {
+		return v instanceof VillagerEntityMCA m && Learners.hired(m);
+	}
+
 	/** (0.7.211) An MCA villager's personality id ("relaxed", "crabby"...; "" for a plain one). */
 	static String personality(Villager v) {
 		return v instanceof VillagerEntityMCA m ? m.getVillagerBrain().getPersonality().getId().getPath() : "";
