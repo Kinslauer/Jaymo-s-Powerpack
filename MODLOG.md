@@ -17349,3 +17349,15 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 - **Dual-wield guard lines**: raised with F, a pair now crosses both blades on every line, hands kept forward where first person sees them: the middle guard an X before the chest, high an X flat over the brow, low an X before the thighs with the points down; the long guard puts the main point out at the face with the off blade upright by the chest, and the hanging guard (two swords) holds the off blade across the chest under the raised hand. Before, the middle guard had the main hand low and the high and low lines took the hands out of first-person view (tools/gen_weapon_stances.py dual: stance guard, GUARD_LINES, GUARD_FORMS; fiery_dual_*_guard* and the parries rebuilt from it).
 - **First person without the body view**: a pair's off-hand blade now follows the guard line preview too, eased on its own (FirstPersonCombatStance).
 - Built; not played.
+
+## 0.36.69 (2026-12-18): no copy of you left lying when struck while left for dead (#3785)
+
+- Andy (2026-12-18, clip at an Acolyte's): "my body was cloned when i respawned". He was left for dead (sure wake 1 of 2), the
+  Acolyte kept hitting his body, and the hit that ran his health out again was turned away without a word (no health given
+  back), so `Downed#limbo` caught him at none and killed him straight, without asking `Mortality`. That was a real death:
+  his Kitchen corpse fell with everything he carried, the death message went out, and he got back up as himself beside it.
+- Now every player death `Downed#limbo` catches is rolled by `Mortality` (not only a last blow, as since the 2026-12-17
+  give-up fix): one already lying on their way to waking wakes on as before (`Mortality#stillWaking`, no new black), anyone
+  else is left for dead or dies for good as any death is. Only a final death (or `death_by_cause` off) leaves a body.
+- Which save turned the hit away without giving health back isn't in the server log; this closes the hole whatever it was.
+- Built; not played.
