@@ -140,6 +140,8 @@ public abstract class SiegeEngine extends Entity {
 	/** A war party's: the enemy seat it's set down before, to batter when no foe is in reach (null on the march), and where it aims at it. */
 	@Nullable BlockPos warSeat;
 	private @Nullable Vec3 warAim;
+	/** (siege-wall-bolts) A kingdom's own, set on its walls ({@link WallEngines}): that kingdom's id, else -1. Saved. */
+	int wallFaction = -1;
 	private int crewLost;
 	private long crewNext;
 	private @Nullable LivingEntity crewMark;
@@ -289,6 +291,10 @@ public abstract class SiegeEngine extends Entity {
 		}
 		if (this.haul != null) {
 			this.warTick(level);
+			return;
+		}
+		if (this.wallFaction >= 0) {
+			this.wallTick(level);
 			return;
 		}
 		if (this.mobile() && this.finished()) {
@@ -516,6 +522,70 @@ public abstract class SiegeEngine extends Entity {
 		if (this.ready() && now >= this.crewNext && Math.abs(Mth.wrapDegrees(want - this.getYRot())) < CREW_ON_MARK) {
 			this.fire(level, operator, lay);
 			this.crewNext = now + WAR_RELOAD + level.getRandom().nextInt(WAR_JITTER);
+		}
+	}
+
+	// ---- (siege-wall-bolts) a kingdom's own, on its walls -----------------------------------------------------------------
+
+	/** Set on {@code faction}'s walls ({@link WallEngines}): whole, laid level, theirs. */
+	void setOnWall(int faction) {
+		this.wallFaction = faction;
+		this.entityData.set(BUILT, this.parts().size());
+		this.entityData.set(LAY, Mth.clamp(0.0F, this.minLay(), this.maxLay()));
+	}
+
+	public int wallFaction() {
+		return this.wallFaction;
+	}
+
+	/**
+	 * A kingdom's own engine: an archer of theirs nearby takes its seat; it's loaded from the kingdom's stores and loosed
+	 * at their foe when it can be reached. Sold off if the kingdom can no longer keep it ({@link WallEngines#keeps}).
+	 */
+	private void wallTick(ServerLevel level) {
+		long now = level.getGameTime();
+		if ((now + this.getId()) % WallEngines.UPKEEP == 0) {
+			Faction f = Factions.get(level.getServer(), this.wallFaction);
+			if (f == null || !WallEngines.keeps(level.getServer(), f)) {
+				this.ejectPassengers();
+				this.discard();
+				return;
+			}
+		}
+		PathfinderMob gunner = this.getFirstPassenger() instanceof PathfinderMob m ? m : null;
+		if (gunner == null) {
+			if ((now + this.getId()) % WallEngines.CREW_CHECK == 0) {
+				PathfinderMob near = WallEngines.archer(level, this, WallEngines.CREW_REACH);
+				if (near != null) {
+					near.startRiding(this);
+				}
+			}
+			return;
+		}
+		if (!this.ready() && now >= this.crewNext) {
+			this.crewNext = now + CREW_STEP;
+			if (!this.work(level, gunner, ItemStack.EMPTY)) {
+				this.work(level, gunner, this.warLoad());
+			}
+		}
+		LivingEntity foe = Rulers.target(gunner);
+		if (foe == null || !foe.isAlive()) {
+			return;
+		}
+		Vec3 at = foe.position().add(0.0, foe.getBbHeight() * 0.5, 0.0);
+		Vec3 from = this.muzzle(this.getYRot(), this.lay());
+		double dx = at.x - from.x, dz = at.z - from.z;
+		float want = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+		this.setYRot(this.getYRot() + Mth.clamp(Mth.wrapDegrees(want - this.getYRot()), -this.traverse(), this.traverse()));
+		Float lay = this.layFor(Math.sqrt(dx * dx + dz * dz), at.y - from.y);
+		if (lay == null) {
+			return;
+		}
+		this.entityData.set(LAY, lay);
+		if (this.ready() && now >= this.crewNext && Math.abs(Mth.wrapDegrees(want - this.getYRot())) < CREW_ON_MARK
+			&& (!this.direct() || level.clip(new ClipContext(from, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS)) {
+			this.fire(level, gunner, lay);
+			this.crewNext = now + CREW_STEP;
 		}
 	}
 
@@ -810,6 +880,10 @@ public abstract class SiegeEngine extends Entity {
 		if (player.isSpectator() || player.getVehicle() == this) {
 			return InteractionResult.PASS;
 		}
+		if (this.wallFaction >= 0) {
+			// (siege-wall-bolts) a kingdom's own: its archers' to work
+			return InteractionResult.PASS;
+		}
 		if (this.haul != null) {
 			// (siege-war-trains) a war party's: its crew's to work; with them all gone, whoever lays hands on it takes it as it stands
 			if (!SiegeTakeover.may(level, this.haul, player, hand)) {
@@ -980,7 +1054,8 @@ public abstract class SiegeEngine extends Entity {
 		level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.NEUTRAL, 0.6F, 0.8F);
 		if (this.damage >= this.health()) {
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0, this.getZ(), 12, 0.8, 0.6, 0.8, 0.02);
-			this.comeApart(level, WRECKED, false);
+			// (siege-wall-bolts) a kingdom's wall engine leaves only splinters, as its cannons do
+			this.comeApart(level, this.wallFaction >= 0 ? 0.0F : WRECKED, false);
 		}
 		return true;
 	}
@@ -1054,6 +1129,7 @@ public abstract class SiegeEngine extends Entity {
 		this.entityData.set(STEP, input.getIntOr("step", 0));
 		this.entityData.set(LAY, input.getFloatOr("lay", 45.0F));
 		this.damage = input.getFloatOr("damage", 0.0F);
+		this.wallFaction = input.getIntOr("wall_faction", -1);
 		this.hiredBy = input.getIntOr("hired_by", -1);
 		String crew = input.getStringOr("crew", ""), crewBy = input.getStringOr("crew_by", "");
 		this.crew = crew.isEmpty() || crewBy.isEmpty() ? null : UUID.fromString(crew);
@@ -1070,6 +1146,9 @@ public abstract class SiegeEngine extends Entity {
 		output.putInt("step", this.step());
 		output.putFloat("lay", this.lay());
 		output.putFloat("damage", this.damage);
+		if (this.wallFaction >= 0) {
+			output.putInt("wall_faction", this.wallFaction);
+		}
 		if (this.hiredBy >= 0) {
 			output.putInt("hired_by", this.hiredBy);
 		}

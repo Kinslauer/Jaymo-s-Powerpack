@@ -132,6 +132,12 @@ public final class BoltThrower extends SiegeEngine {
 		return this.step() >= STEPS;
 	}
 
+	/** (siege-wall-bolts) A kingdom's (or a war party's) crew brings its own bolts. */
+	@Override
+	protected ItemStack warLoad() {
+		return new ItemStack(SiegeEngines.BOLT);
+	}
+
 	@Override
 	protected boolean work(ServerLevel level, LivingEntity by, ItemStack held) {
 		if (this.step() < WINCHES) {
