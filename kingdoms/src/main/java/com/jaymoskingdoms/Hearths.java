@@ -33,6 +33,11 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
  * (Advanced Chimneys' poisons whoever breathes it) rises out instead of filling the house. A fire too deep under a
  * building for a chimney still gets {@link #FLUE_LEAST} blocks cut clear over it.</li>
  * </ul>
+ * Fires side by side (a raft's row of cooking fires, Tidal Towns') share one chimney: a fire touching one that already has
+ * its chimney gets only its hearth, and a fire whose "roof" is a neighbour's hood (stone brick from two blocks over it)
+ * gets none. Before that each fire in a row took the last one's chimney for its roof and stood its own two blocks higher,
+ * so a raft town grew walls of stone brick twenty blocks tall (Andy's clip, 2026-12-17).
+ * <p>
  * Beds, doors, chests and anything else with a block entity or two halves are left alone. Run from
  * {@code StructureStartMixin} after a chunk's pieces are placed; since a fire near a chunk edge needs blocks in the
  * next chunk, each chunk looks for fires a hearth's width round it and builds into its neighbours too, so whichever of
@@ -45,6 +50,8 @@ public final class Hearths {
 	static final int STACK = 2;
 	/** (0.7.90) With no chimney, at least this much is cut clear straight over the fire. */
 	static final int FLUE_LEAST = 2;
+	/** What {@link #roofTop} gives for a fire under another fire's chimney hood. */
+	private static final int HOODED = -2;
 
 	private Hearths() {
 	}
@@ -76,9 +83,27 @@ public final class Hearths {
 				}
 			}
 		}
+		// one chimney to a group of touching fires: the first of them (in BlockPos order) that touches none already given one
+		fires.sort(null);
+		List<BlockPos> chimneyed = new ArrayList<>();
 		for (BlockPos fire : fires) {
-			hearth(level, fire);
+			boolean shared = false;
+			for (BlockPos other : chimneyed) {
+				if (touching(fire, other)) {
+					shared = true;
+					break;
+				}
+			}
+			if (!shared) {
+				chimneyed.add(fire);
+			}
+			hearth(level, fire, !shared);
 		}
+	}
+
+	/** Whether two fires stand within a block of each other (side, corner or one step up or down). */
+	static boolean touching(BlockPos a, BlockPos b) {
+		return !a.equals(b) && Math.abs(a.getX() - b.getX()) <= 1 && Math.abs(a.getZ() - b.getZ()) <= 1 && Math.abs(a.getY() - b.getY()) <= 1;
 	}
 
 	/** A village structure: {@link Seats#village}, or any mod's structure with "village" in its id. */
@@ -91,8 +116,11 @@ public final class Hearths {
 		return state.is(BlockTags.CAMPFIRES) || state.is(BlockTags.FIRE) || state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) && state.getFluidState().isSource();
 	}
 
-	/** Builds the hearth round {@code fire}, and a chimney over it if it's under a roof. */
-	static void hearth(WorldGenLevel level, BlockPos fire) {
+	/**
+	 * Builds the hearth round {@code fire}, and (if {@code chimney}: it doesn't share a neighbour's) its flue and a chimney
+	 * over it if it's under a roof.
+	 */
+	static void hearth(WorldGenLevel level, BlockPos fire, boolean chimney) {
 		// the hearth: what catches beside it becomes stone; the floor round it too
 		for (int dx = -APRON; dx <= APRON; dx++) {
 			for (int dz = -APRON; dz <= APRON; dz++) {
@@ -118,8 +146,16 @@ public final class Hearths {
 				}
 			}
 		}
-		// (0.7.90) the flue: straight up from the fire through the roof (or FLUE_LEAST blocks, with no chimney), cut clear
+		// a fire beside one with a chimney, or already under a neighbour's hood, has the hearth only: a flue of its own would
+		// cut into that hood, a chimney of its own would stand on it
+		if (!chimney) {
+			return;
+		}
 		int top = roofTop(level, fire);
+		if (top == HOODED) {
+			return;
+		}
+		// (0.7.90) the flue: straight up from the fire through the roof (or FLUE_LEAST blocks, with no chimney), cut clear
 		int flueTop = top < 0 ? fire.getY() + FLUE_LEAST : top + STACK;
 		for (int y = fire.getY() + 1; y <= flueTop; y++) {
 			BlockPos at = new BlockPos(fire.getX(), y, fire.getZ());
@@ -157,12 +193,19 @@ public final class Hearths {
 		}
 	}
 
-	/** The top of the roof over {@code fire} (the highest block in its column within {@link #ROOF_REACH}), or -1 for open sky. */
+	/**
+	 * The top of the roof over {@code fire} (the highest block in its column within {@link #ROOF_REACH}), -1 for open sky,
+	 * or {@link #HOODED} when what stands over it is another fire's chimney: stone brick at the top and two blocks over the
+	 * fire, where a neighbour's hood starts.
+	 */
 	private static int roofTop(WorldGenLevel level, BlockPos fire) {
 		for (int y = fire.getY() + ROOF_REACH; y > fire.getY() + 1; y--) {
 			BlockPos at = new BlockPos(fire.getX(), y, fire.getZ());
 			BlockState state = level.getBlockState(at);
 			if (!state.isAir() && !state.canBeReplaced() && !state.is(BlockTags.LEAVES)) {
+				if (state.is(Blocks.STONE_BRICKS) && level.getBlockState(fire.above(2)).is(Blocks.STONE_BRICKS)) {
+					return HOODED;
+				}
 				// a fire too deep under a tall building (a tower) is left without one
 				BlockState above = level.getBlockState(at.above());
 				return above.isAir() || above.canBeReplaced() ? y : -1;

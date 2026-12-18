@@ -1677,6 +1677,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		ShipRounds.register();
 		TraderRafts.register();
 		TidalTowns.register();
+		// Towns and Towers' ships get helms (TownsTowersShips)
+		TownsTowersShips.register();
 		Anglers.register();
 		GolemLivery.register();
 		PillagerShips.register();
