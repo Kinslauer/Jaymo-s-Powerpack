@@ -562,7 +562,7 @@ final class Meetings {
 		String word = RoadWord.fight(level, what, w, l, beast, at, count);
 		// (n1) a named party that won takes its pick of the field and makes a name; one of them killed is word under their own name
 		NamedParties.victory(level, w, l, rl, beast, spilled, at);
-		String killers = rw == Role.MONSTER ? (beast.equals("wolf") ? "wolves" : "dead") : "";
+		String killers = rw == Role.MONSTER ? RoadWord.beasts(beast) : "";
 		boolean namedDied = false;
 		for (Aftermaths.Lost one : left) {
 			if (one.fate().equals(Fate.KILLED.name()) && one.kind().startsWith("named:")) {
@@ -627,7 +627,7 @@ final class Meetings {
 	/** Whether one of {@code kind} is a person (not a beast or the dead walking, nor a pack animal). */
 	static boolean person(String kind) {
 		return switch (kind) {
-			case "wolf", "zombie", "skeleton", Bands.PACK -> false;
+			case "wolf", "cat", "zombie", "skeleton", Bands.PACK -> false;
 			default -> true;
 		};
 	}

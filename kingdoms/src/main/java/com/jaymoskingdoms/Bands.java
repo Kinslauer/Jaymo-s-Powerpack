@@ -398,8 +398,11 @@ final class Bands {
 	/** Band {@code id} is no more (nobody left of it). */
 	static void drop(MinecraftServer server, String id) {
 		Map<String, Band> all = new HashMap<>(bands(server));
-		if (all.remove(id) != null) {
+		Band gone = all.remove(id);
+		if (gone != null) {
 			Factions.level(server).setAttached(BANDS, Map.copyOf(all));
+			// (l2) a beast pack's den is left empty a while
+			BoardLairs.emptied(Factions.level(server), gone);
 		}
 		LIVE.remove(id);
 		PROGRESS.remove(id);
@@ -806,6 +809,10 @@ final class Bands {
 		if (kind != BandKind.MONSTERS && evening(level)) {
 			return nightPlace(server, b, kind);
 		}
+		// (l1) beasts go to ground in a thunderstorm
+		if (kind == BandKind.MONSTERS && BoardLairs.sheltering(level, b)) {
+			return home(server, b);
+		}
 		// the dead by day: a hole to lie up in; wolves by day: their den
 		if (kind == BandKind.MONSTERS && !dark && !evening(level)) {
 			if (b.undead()) {
@@ -847,7 +854,8 @@ final class Bands {
 					}
 				}
 				case BANDITS, MONSTERS -> {
-					if (p.kind() == BoardPlaces.Kind.CAMP) {
+					// ((l1) beasts keep to their territory)
+					if (p.kind() == BoardPlaces.Kind.CAMP || kind == BandKind.MONSTERS && !BoardLairs.inTerritory(b, p)) {
 						continue;
 					}
 				}
@@ -1190,6 +1198,10 @@ final class Bands {
 			if (Board.near(level, Vec3.atBottomCenterOf(w.home().pos()), Board.APPEAR)) {
 				continue;
 			}
+			// ((l2) a den left empty stays so a while, then takes a pack only with nobody near)
+			if (w.kind() == BandKind.MONSTERS && !BoardLairs.mayFound(level, w.home())) {
+				continue;
+			}
 			List<Member> members = new ArrayList<>();
 			for (String k : BandKits.roll(w.kind(), random)) {
 				members.add(new Member(k, "", new CompoundTag(), BandKits.power(k)));
@@ -1200,6 +1212,9 @@ final class Bands {
 			String id = w.kind().key() + "-" + Long.toString(now, 36) + "-" + Integer.toString(random.nextInt(1 << 20), 36);
 			put(server, new Band(id, w.kind().key(), w.faction(), w.home().key(), w.home().pos(), w.home().pos(), w.home().pos(), w.home().key(), STAY,
 				now + random.nextInt((int)STAY_LEAST), temper, members, now, 0));
+			if (w.kind() == BandKind.MONSTERS) {
+				BoardLairs.founded(server, w.home().key(), members.size());
+			}
 			made++;
 		}
 		if (made > 0) {

@@ -29,6 +29,7 @@ import org.jspecify.annotations.Nullable;
  * a pilgrim is one of the old temples' ({@link Pilgrims#TAG}), with their tale to tell;</li>
  * <li>{@code trader}: a road trader with his mule and llamas ({@link RoadTraders}, managed: the band takes him on);</li>
  * <li>{@code named:<party>:<n>}: one of a {@link NamedParties named party}, by their own name;</li>
+ * <li>{@code cat}: a lion or a tiger where the pack has them ({@link BoardLairs#cat});</li>
  * <li>{@code wolf}: a feral wolf ({@link Wild#FERAL_WOLF}); {@code zombie}, {@code skeleton}: the night's own.</li>
  * </ul>
  */
@@ -48,6 +49,7 @@ final class BandKits {
 		return switch (kind) {
 			case "guard", "archer", "adventurer" -> 6;
 			case "bandit", "hunter", "wolf" -> 4;
+			case "cat" -> 5;
 			case "zombie", "skeleton", "hand" -> 3;
 			case "pilgrim", "trader", "carter", "envoy", "courier", "emigrant" -> 2;
 			default -> 1;
@@ -125,6 +127,12 @@ final class BandKits {
 				yield man;
 			}
 			case "wolf" -> beast(level, Wild.FERAL_WOLF != null ? Wild.FERAL_WOLF : net.minecraft.world.entity.EntityTypes.WOLF, at);
+			case "cat" -> {
+				// (a lion or a tiger, where the pack has them: BoardLairs; else a wolf)
+				EntityType<?> cat = BoardLairs.cat(random);
+				yield cat == null ? beast(level, Wild.FERAL_WOLF != null ? Wild.FERAL_WOLF : net.minecraft.world.entity.EntityTypes.WOLF, at)
+					: cat.spawn(level, at, EntitySpawnReason.EVENT) instanceof Mob m ? persistent(m) : null;
+			}
 			case "zombie" -> beast(level, net.minecraft.world.entity.EntityTypes.ZOMBIE, at);
 			case "skeleton" -> beast(level, net.minecraft.world.entity.EntityTypes.SKELETON, at);
 			// (one of a named party, as they are: NamedParties)
@@ -144,6 +152,11 @@ final class BandKits {
 			return null;
 		}
 		return McaCompat.handOver(level, folk);
+	}
+
+	private static Mob persistent(Mob m) {
+		m.setPersistenceRequired();
+		return m;
 	}
 
 	private static @Nullable Mob beast(ServerLevel level, @Nullable EntityType<? extends Mob> type, BlockPos at) {
@@ -202,10 +215,12 @@ final class BandKits {
 				// (founded with their own hands by NamedParties)
 			}
 			case MONSTERS -> {
-				boolean wolves = random.nextBoolean();
-				int n = 3 + random.nextInt(3);
+				boolean beasts = random.nextBoolean();
+				// (l1) a beast pack is wolves, or big cats now and then (a pride of two or three)
+				String beast = beasts ? BoardLairs.beast(random) : "";
+				int n = beast.equals("cat") ? 2 + random.nextInt(2) : 3 + random.nextInt(3);
 				for (int i = 0; i < n; i++) {
-					out.add(wolves ? "wolf" : random.nextInt(3) == 0 ? "skeleton" : "zombie");
+					out.add(beasts ? beast : random.nextInt(3) == 0 ? "skeleton" : "zombie");
 				}
 			}
 		}

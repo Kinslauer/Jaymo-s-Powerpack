@@ -347,6 +347,26 @@ public final class Camps {
 		return Factions.get(server, id);
 	}
 
+	/**
+	 * (Andy's A-Life pick l3) A new band claims a cleared camp's ground: a new camp of the same kind pitched at the old
+	 * one's fire (a road bandits', a plain barbarian, an orc, goblin or illager camp; not a held structure's, nor a cove).
+	 * Null if the ground won't take one now.
+	 */
+	static @Nullable Faction refound(ServerLevel level, CampData old) {
+		BlockPos at = old.center();
+		boolean bandits = IllagerSites.BANDIT.equals(old.kind());
+		int floor = old.orc() ? IllagerBuildings.floor(level, at, OrcCamps.MAX_SPREAD, OrcBuildings.CLEAR_RADIUS)
+			: old.goblin() ? IllagerBuildings.floor(level, at, GoblinVillages.MAX_SPREAD, GoblinBuildings.CLEAR_RADIUS)
+			: old.illager() ? IllagerBuildings.floor(level, at, IllagerCamps.MAX_SPREAD)
+			: BARBARIAN.equals(old.kind()) || bandits ? CampBuildings.floor(level, at, MAX_SPREAD) : Integer.MIN_VALUE;
+		if (floor == Integer.MIN_VALUE) {
+			return null;
+		}
+		return old.orc() ? OrcCamps.found(level, at, floor, old.gate()) : old.goblin() ? GoblinVillages.found(level, at, floor, old.gate())
+			: old.illager() ? IllagerCamps.found(level, at, floor, old.gate()) : bandits ? BanditCamps.found(level, at, floor, old.gate())
+			: found(level, at, floor, old.gate());
+	}
+
 	/** What a new camp's storage starts with (its land's logs, hides, meat, a few emeralds). */
 	static void stock(ServerLevel level, @Nullable Faction camp) {
 		if (camp == null || camp.holdings().storage().isEmpty()) {
