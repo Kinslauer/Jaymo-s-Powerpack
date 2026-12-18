@@ -185,6 +185,13 @@ public final class SprintAttacks {
 		if (clip == null) {
 			return false;
 		}
+		// (Andy's Spirit of Fight picks a6 and q4) a hammer or an axe swinging its set: their running blow (the hammer's
+		// shoulder ram, the axe's round swing), unless A or D is held, which throws ours
+		com.jaymospowers.combat.HammerSet.Swing theirs = com.jaymospowers.combat.HammerSet.sprint(player);
+		if (theirs != null && !player.getLastClientInput().left() && !player.getLastClientInput().right()
+			&& BetterCombatClash.setBlow(player, theirs, Math.max(1, impact))) {
+			return true;
+		}
 		boolean bare = player.getMainHandItem().isEmpty();
 		return BetterCombatClash.launcher(player, JaymosPowers.MOD_ID + ":" + clip, Math.max(1, impact), PEAK, bare ? Launchers.BARE_REACH : -1.0);
 	}
@@ -235,6 +242,11 @@ public final class SprintAttacks {
 			case 1 -> GuardStances.LOW;
 			default -> GuardStances.MID;
 		};
+		// (Andy's a6) a hammer or axe fighter runs in with that set's running blow
+		com.jaymospowers.combat.HammerSet.Swing theirs = com.jaymospowers.combat.HammerSet.sprint(mob);
+		if (theirs != null) {
+			return theirs.clip();
+		}
 		String clip = held.isEmpty() ? fist(line) : clip(held, mob.getOffhandItem());
 		return clip == null ? null : JaymosPowers.MOD_ID + ":" + clip;
 	}

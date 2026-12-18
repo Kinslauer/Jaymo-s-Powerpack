@@ -153,7 +153,7 @@ public final class CoreMotionPal {
 		// tools/gen_fight_motions.py), picked as each starts
 		com.jaymospowers.combat.Fighting.Dashed dashed = player.getAttached(com.jaymospowers.combat.Fighting.DASHED);
 		if (dashed != null && now - dashed.start() <= com.jaymospowers.combat.Fighting.dashShown(dashed.way())) {
-			return new Move(JaymosPowers.id(com.jaymospowers.combat.Fighting.dashClip(dashed.way())), "fight_dash", dashed.start(),
+			return new Move(Identifier.parse(com.jaymospowers.combat.Fighting.dashId(dashed.way())), "fight_dash", dashed.start(),
 				com.jaymospowers.combat.Fighting.dashShown(dashed.way()), false);
 		}
 		// the acrobatic's dash (Dodge#LOOK_LEGENDS): the Legends Core's evade the way it goes, over the dash as it's drawn

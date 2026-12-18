@@ -8869,5 +8869,21 @@
 			"jaymoskingdoms:hammer_set/impact_2"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.hammer_impact"
+	},
+	"axe_wield": {
+		"sounds": [
+			"jaymoskingdoms:axe_set/wield"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.axe_wield"
+	},
+	"axe_impact": {
+		"sounds": [
+			"jaymoskingdoms:axe_set/impact_1",
+			"jaymoskingdoms:axe_set/impact_2",
+			"jaymoskingdoms:axe_set/impact_3",
+			"jaymoskingdoms:axe_set/impact_4",
+			"jaymoskingdoms:axe_set/impact_5"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.axe_impact"
 	}
 }

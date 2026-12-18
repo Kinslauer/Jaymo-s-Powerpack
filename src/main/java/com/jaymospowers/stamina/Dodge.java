@@ -181,6 +181,11 @@ public final class Dodge {
 		if (!dash || spiritCarries(player) || Boolean.TRUE.equals(player.getAttached(STRETCHY))) {
 			return LOOK_OURS;
 		}
+		// (Andy's Spirit of Fight pick a8) a hammer or a war axe in hand in combat mode: every dash is their heavy dodge, shown
+		// as the fight's dashes are (combat.Fighting#clashDash), our distance and frames kept
+		if (clash && com.jaymospowers.combat.HammerSet.heavyDodge(player)) {
+			return LOOK_CLASH;
+		}
 		if (acrobatic(player)) {
 			return LOOK_LEGENDS;
 		}
@@ -481,7 +486,7 @@ public final class Dodge {
 		int look = look(player, start.dash(), start.clash(), dir.dot(facing));
 		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, kind, look));
 		com.jaymospowers.combat.Fighting.dodged(player, dir.dot(facing) > -BACKWARD_COS);
-		if (look == LOOK_CLASH && !com.jaymospowers.combat.Fighting.clashDash(player)) {
+		if (look == LOOK_CLASH && !com.jaymospowers.combat.Fighting.clashDash(player, dir)) {
 			// (its motion couldn't be played: drawn as our own)
 			player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, kind, LOOK_OURS));
 		}

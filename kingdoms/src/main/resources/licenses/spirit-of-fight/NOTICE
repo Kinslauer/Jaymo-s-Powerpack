@@ -18,10 +18,17 @@ assets/jaymoskingdoms/player_animations/:
 - sof_hammer_fall: EntityState/hammer_fall (without legs)
 - sof_hammer_guard, sof_hammer_move_guard (without legs): hammer:guard; sof_hammer_guard_high / _low and
   sof_hammer_move_guard_high / _low: the same with both arms raised 30 degrees or lowered 25 degrees
+- sof_hammer_sprint_ram, sof_hammer_jump_smash: hammer.default.sprint, hammer.default.jump
+- sof_hammer_dodge_forward, _backward, _left, _right: the hammer's dodges of those ways
+- sof_axe_chop, sof_axe_overhead, sof_axe_cuts: axe.default.combo.1, .2, .3
+- sof_axe_sprint_swing, sof_axe_jump_chop: axe.default.sprint, axe.default.jump
 
 Sounds, as they are (renamed), in assets/jaymoskingdoms/sounds/hammer_set/:
 - wield.ogg: hard_wield_1.ogg
 - impact_1.ogg, impact_2.ogg: hard_under_attack_1.ogg, hard_under_attack_2.ogg
+and in assets/jaymoskingdoms/sounds/axe_set/:
+- wield.ogg: sharp_wield_1.ogg
+- impact_1.ogg to impact_5.ogg: sharp_under_attack_1.ogg to sharp_under_attack_5.ogg
 
-The timing Jaymo's Powers gives the hammer set's blows (combat/HammerSet.java: where each lands, when the next may
-start, the whirlwind's turns, each blow's share of damage) was read from the same clips' timelines.
+The timing Jaymo's Powers gives the hammer and axe sets' blows (combat/HammerSet.java: where each lands, when the next may
+start, the whirlwind's turns and the axe's three cuts, each blow's share of damage) was read from the same clips' timelines.

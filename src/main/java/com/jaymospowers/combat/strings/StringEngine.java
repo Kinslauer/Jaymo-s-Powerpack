@@ -604,7 +604,7 @@ public final class StringEngine {
 			player.setLastHurtMob(target);
 			if (state.hammer != null) {
 				// (their heavy impact where it lands)
-				com.jaymospowers.combat.HammerSet.impact(target);
+				com.jaymospowers.combat.HammerSet.impact(player, target);
 			}
 			EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
 			if (!weapon.isEmpty() && weapon.isDamageableItem()) {
