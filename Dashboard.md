@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 16:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 16:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3770 Siege engines part 12: the siege ladder (Kingdoms, 2026-12-18)
+- [ ] #3769 Your guild's board and its name (Kingdoms, 2026-12-18)
 - [ ] #3768 A-Life word: what happens on the roads is told in the towns, and crime word is kept over a restart (Kingdoms, 2026-12-18)
 - [ ] #3767 Gun jams: the Tarkov-style clear move, its sounds, and the future's gunners clearing where you can see (Powers, Kingdoms, 2026-12-18)
 - [ ] #3766 Siege engines part 11: the mantlet (Kingdoms, 2026-12-18)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3713 Blows hit only what the weapon's path goes through (Powers, 2026-12-18)
 - [ ] #3712 Hammer slam ring and hop, set blows step you in (Powers, 2026-12-18)
 - [ ] #3711 Heavy hits play Spirit of Fight's hit reactions (Powers, Kingdoms, 2026-12-18)
-- [ ] #3710 Axe set, sprint and jump blows, heavy dodges from Spirit of Fight (Powers, Kingdoms, 2026-12-18)
-- [ ] #3709 Hammer set from Spirit of Fight: string, learnable whirlwind, carry and guard (Powers, Kingdoms, 2026-12-18)
-- …and 1663 older ones.
+- …and 1665 older ones.
 
 ## Health
 
