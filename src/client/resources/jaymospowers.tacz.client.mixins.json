@@ -10,7 +10,8 @@
 		"TaczAttachmentLaserMixin",
 		"TaczShootKeyMixin",
 		"TaczBulletAmmoClientMixin",
-		"TaczBulletAmmoAnimMixin"
+		"TaczBulletAmmoAnimMixin",
+		"TaczGunKeysMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

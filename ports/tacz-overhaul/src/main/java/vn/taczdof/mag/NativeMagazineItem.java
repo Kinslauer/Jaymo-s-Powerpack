@@ -102,107 +102,124 @@ public final class NativeMagazineItem extends Item implements FabricItem {
       return !var0.level().isClientSide() || var0.getAbilities().instabuild;
    }
 
-   public boolean overrideOtherStackedOnMe(ItemStack var1, ItemStack var2, Slot var3, ClickAction var4, Player var5, SlotAccess var6) {
-      if (!ExtrasRev104.magazine()) {
+   /**
+    * A magazine in a slot, clicked with something carried (Jaymo's pack, Andy 2026-12-18: "load and unload magazines like
+    * bundles"). Right-click with matching rounds: as many as fit go in at once. Right-click with nothing carried: a stack
+    * of its rounds comes out onto the cursor, as an item comes out of a bundle. Left-click with matching rounds still
+    * loads them one by one (MagAutoLoad).
+    */
+   public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
+      if (!ExtrasRev104.magazine() || !slot.mayPickup(player)) {
          return false;
       }
 
-      if (!var3.mayPickup(var5)) {
-         return false;
-      }
-
-      MagAutoLoad.stop(var5);
-      if (var5.level().isClientSide() && var5.getAbilities().instabuild) {
+      MagAutoLoad.stop(player);
+      if (player.level().isClientSide() && player.getAbilities().instabuild) {
          creativeLoad.stop();
       }
 
-      MagData var7 = MagData.read(var1);
-      if (var7 == null || false) {
+      MagData data = MagData.read(self);
+      if (data == null) {
          return false;
       }
 
-      if (var2.isEmpty()) {
-         if (var4 == ClickAction.SECONDARY && var7.rounds() != 0) {
-            if (mutate(var5)) {
-               unload(var1, var7, var5);
-            }
-
-            var3.setChanged();
-            return true;
-         } else {
+      if (other.isEmpty()) {
+         if (action != ClickAction.SECONDARY || data.rounds() == 0) {
             return false;
          }
-      } else {
-         if (!matches(var7, var2)) {
-            return false;
+         if (mutate(player)) {
+            carried.set(takeOut(self, data));
          }
-
-         if (var7.rounds() < var7.capacity()) {
-            if (!var5.level().isClientSide()) {
-               MagAutoLoad.start(var5, var3, var1, var2, var6);
-            } else if (var5.getAbilities().instabuild) {
-               creativeLoad.start(var5, var3, var1, var2, var6);
-            }
-         }
-
+         slot.setChanged();
          return true;
       }
-   }
 
-   public boolean overrideStackedOnOther(ItemStack var1, Slot var2, ClickAction var3, Player var4) {
-      if (!ExtrasRev104.magazine()) {
+      if (!matches(data, other)) {
          return false;
       }
 
-      if (var3 == ClickAction.SECONDARY && var2.mayPickup(var4)) {
-         MagData var5 = MagData.read(var1);
-         if (var5 != null && true && matches(var5, var2.getItem())) {
-            if (var5.rounds() < var5.capacity() && mutate(var4) && var5.valid()) {
-               ItemStack var6 = CreativeAmmoRev10.takeOne(var2, 1, 1, var4);
-               if (!var6.isEmpty()) {
-                  MagData.rounds(var1, var5.rounds() + Math.min(1, var6.getCount()));
-                  var2.setChanged();
-               }
-            }
+      if (action == ClickAction.SECONDARY) {
+         if (data.rounds() < data.capacity() && data.valid() && mutate(player)) {
+            int n = Math.min(data.capacity() - data.rounds(), other.getCount());
+            MagData.rounds(self, data.rounds() + n);
+            CreativeAmmoRev10.shrink(other, n, player);
+            carried.set(other.isEmpty() ? ItemStack.EMPTY : other);
+         }
+         slot.setChanged();
+         return true;
+      }
 
-            return true;
-         } else {
+      if (data.rounds() < data.capacity()) {
+         if (!player.level().isClientSide()) {
+            MagAutoLoad.start(player, slot, self, other, carried);
+         } else if (player.getAbilities().instabuild) {
+            creativeLoad.start(player, slot, self, other, carried);
+         }
+      }
+
+      return true;
+   }
+
+   /**
+    * A carried magazine right-clicked onto a slot, as a carried bundle is: onto matching rounds, as many as fit go in; onto
+    * an empty slot, a stack of its rounds comes out into it.
+    */
+   public boolean overrideStackedOnOther(ItemStack self, Slot slot, ClickAction action, Player player) {
+      if (!ExtrasRev104.magazine() || action != ClickAction.SECONDARY) {
+         return false;
+      }
+
+      MagData data = MagData.read(self);
+      if (data == null) {
+         return false;
+      }
+
+      ItemStack there = slot.getItem();
+      if (there.isEmpty()) {
+         ItemStack out = data.rounds() == 0 ? ItemStack.EMPTY : roundsOut(data);
+         if (out.isEmpty() || !slot.mayPlace(out)) {
             return false;
          }
-      } else {
+         if (mutate(player)) {
+            MagData.rounds(self, data.rounds() - out.getCount());
+            slot.set(out);
+         }
+         slot.setChanged();
+         return true;
+      }
+
+      if (!slot.mayPickup(player) || !matches(data, there)) {
          return false;
       }
+
+      if (data.rounds() < data.capacity() && data.valid() && mutate(player)) {
+         int want = data.capacity() - data.rounds();
+         ItemStack took = player.isCreative() ? CreativeAmmoRev10.takeOne(slot, want, want, player) : slot.safeTake(there.getCount(), want, player);
+         if (!took.isEmpty()) {
+            MagData.rounds(self, data.rounds() + (player.isCreative() ? want : took.getCount()));
+         }
+      }
+      slot.setChanged();
+      return true;
    }
 
-   private static void unload(ItemStack var0, MagData var1, Player var2) {
-      CommonAmmoIndex var3 = (CommonAmmoIndex)TimelessAPI.getCommonAmmoIndex(var1.ammo()).orElse(null);
-      if (var3 != null) {
-         int var4 = var1.rounds();
-         int var5 = Math.max(1, Math.min(64, var3.getStackSize()));
-
-         while (var4 > 0) {
-            int var6 = Math.min(var5, var4);
-            ItemStack var7 = AmmoItemBuilder.create().setId(var1.ammo()).setCount(var6).build();
-            if (var7 == null || var7.isEmpty()) {
-               break;
-            }
-
-            var2.getInventory().add(var7);
-            int var8 = var7.getCount();
-            int var9 = var6 - var8;
-            if (var8 > 0 && !var2.level().isClientSide() && NativeMagazines.drop(var2, var7)) {
-               var9 += var8;
-            }
-
-            if (var9 <= 0) {
-               break;
-            }
-
-            var4 -= var9;
-            MagData.rounds(var0, var4);
-         }
-
-         var2.getInventory().setChanged();
+   /** Takes up to a stack of {@code data}'s rounds out of {@code magazine}, as loose rounds (empty if it can't). */
+   private static ItemStack takeOut(ItemStack magazine, MagData data) {
+      ItemStack out = roundsOut(data);
+      if (!out.isEmpty()) {
+         MagData.rounds(magazine, data.rounds() - out.getCount());
       }
+      return out;
+   }
+
+   /** Up to a stack of {@code data}'s rounds as loose rounds, without taking them out yet (empty if it can't). */
+   private static ItemStack roundsOut(MagData data) {
+      CommonAmmoIndex index = (CommonAmmoIndex)TimelessAPI.getCommonAmmoIndex(data.ammo()).orElse(null);
+      if (index == null) {
+         return ItemStack.EMPTY;
+      }
+      int n = Math.min(data.rounds(), Math.max(1, Math.min(64, index.getStackSize())));
+      ItemStack out = AmmoItemBuilder.create().setId(data.ammo()).setCount(n).build();
+      return out == null ? ItemStack.EMPTY : out;
    }
 }

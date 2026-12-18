@@ -21,7 +21,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import static com.jaymospowers.client.bits.ItemShareClient.KEY_T;
 
 /** The screen keeps its container and keyboard focus while an inspected tooltip is pinned. */
 public final class TooltipInspect {
@@ -49,7 +48,7 @@ public final class TooltipInspect {
 			});
 			ScreenKeyboardEvents.allowKeyPress(screen).register((s, key) -> {
 				if (owner != s || pinned == null && typing(s)) return true;
-				if (key.key() == KEY_T && !key.hasShiftDown() && !key.hasControlDown() && !key.hasAltDown()
+				if (inspect(key) && !key.hasShiftDown() && !key.hasControlDown() && !key.hasAltDown()
 						&& (pinned != null || hovered != null)) {
 					if (!toggleDown) {
 						pinned = pinned == null ? hovered : null;
@@ -67,7 +66,7 @@ public final class TooltipInspect {
 				return false;
 			});
 			ScreenKeyboardEvents.allowKeyRelease(screen).register((s, key) -> {
-				if (key.key() == KEY_T) toggleDown = false;
+				if (inspect(key)) toggleDown = false;
 				return true;
 			});
 			ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, h, v) -> {
@@ -77,6 +76,15 @@ public final class TooltipInspect {
 			});
 			ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> owner != s || pinned == null);
 		});
+	}
+
+	/**
+	 * The Inspect key (T unless rebound; Andy, 2026-12-18: "T ... now inspects everywhere"), the same one that looks the
+	 * held weapon over in the world ({@code GunKeys}). Shift + T still shares the item ({@code ItemShareClient}).
+	 */
+	private static boolean inspect(net.minecraft.client.input.KeyEvent key) {
+		net.minecraft.client.KeyMapping mapping = com.jaymospowers.client.armory.GunKeys.inspectKey();
+		return mapping == null ? key.key() == ItemShareClient.KEY_T : !mapping.isUnbound() && mapping.matches(key);
 	}
 
 	private static void reset(Screen screen) {

@@ -153,7 +153,9 @@ public final class ActionWheelScreen extends Screen {
 		HOOD = 60,
 		// (Andy, 2026-12-18: "there should be an option for slipping the shackle in utility when you are locked up") shown only
 		// while you're in one; picked, the next ] sets you to work at it standing still (Kingdoms' StoryHard)
-		SLIP_SHACKLE = 61;
+		SLIP_SHACKLE = 61,
+		// (Andy, 2026-12-18: "also put reload on the ] wheel") with a gun in hand, as its reload key does (GunKeys)
+		RELOAD = 62;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -163,7 +165,7 @@ public final class ActionWheelScreen extends Screen {
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle", "reload"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -203,7 +205,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{MEDITATE, SLIP_SHACKLE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{MEDITATE, SLIP_SHACKLE, RELOAD, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -460,6 +462,7 @@ public final class ActionWheelScreen extends Screen {
 			case STAND_UP -> meditating(player);
 			case MEDITATE -> com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.MEDITATE);
 			case INSPECT -> com.jaymospowers.combat.WeaponShow.inspectable(player) && !com.jaymospowers.combat.CombatStance.fighting(player);
+			case RELOAD -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.GunKeys.gunInHand(local);
 			case HOOD -> hooded(player) != null;
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
@@ -788,6 +791,7 @@ public final class ActionWheelScreen extends Screen {
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
 			case INSPECT -> Items.IRON_SWORD;
+			case RELOAD -> Items.GUNPOWDER;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case STANCES -> Items.ARMOR_STAND;
 			case TOOLBELT -> Items.LEATHER_LEGGINGS;
@@ -1303,6 +1307,7 @@ public final class ActionWheelScreen extends Screen {
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
 			case INSPECT -> ClientPlayNetworking.send(new com.jaymospowers.combat.WeaponShow.Inspect());
+			case RELOAD -> com.jaymospowers.client.armory.GunKeys.reloadFromWheel();
 			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them
 			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
 			// (a String slot remembered from before it left the wheel) the character menu's Strings and Styles tab
