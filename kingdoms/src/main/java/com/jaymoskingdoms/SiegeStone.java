@@ -151,7 +151,7 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 		if (hit.getType() != HitResult.Type.MISS) {
 			BlockPos struck = ((BlockHitResult) hit).getBlockPos();
 			if (!(thrower instanceof Worker own) || !Cannonball.ownLand(level, own, struck)) {
-				Bombardment.crater(level, Vec3.atCenterOf(struck), this.breach, thrower);
+				Bombardment.crater(level, Vec3.atCenterOf(struck), this.breach, thrower, false, this.getId());
 			}
 			this.burst(level, thrower, hit.getLocation(), null, struck);
 			return;
