@@ -57,7 +57,7 @@
   "entity.jaymoskingdoms.covered_ram": "Covered Ram",
   "hud.jaymoskingdoms.engine.covered_ram.draw": "Use with an empty hand to draw the ram back",
   "item.jaymoskingdoms.mantlet_plans": "Mantlet Plans",
-  "item.jaymoskingdoms.mantlet_plans.tip": "A tall wall of planks on two wheels. Arrows, bolts and stones stop in it, so you can come up close behind it. Crouch and walk into it to push it.",
+  "item.jaymoskingdoms.mantlet_plans.tip": "A chest-high wall of planks on two wheels. Arrows, bolts and stones stop in it. Crouch behind it to hide and push it along; stand up to shoot over it.",
   "entity.jaymoskingdoms.mantlet": "Mantlet",
   "hud.jaymoskingdoms.engine.mantlet.push": "Crouch and walk into it to push it"
 }
