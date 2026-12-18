@@ -343,6 +343,7 @@ public final class FirstPersonCombatStance {
 			pose.rotateDegrees(Axis.XP, FIST_TILT);
 			pose.rotateDegrees(Axis.YP, side * FIST_TURN);
 			pose.rotateDegrees(Axis.ZP, side * FIST_ROLL);
+			lineGuard(player, right, side, pose);
 			if (hand == InteractionHand.MAIN_HAND) {
 				float wind = wind(player, partialTicks);
 				if (wind > 0.001F) {
@@ -353,6 +354,53 @@ public final class FirstPersonCombatStance {
 		}
 
 		return false;
+	}
+
+	// ---- the fists' guard on its line (Andy, 2026-12-17: "the arrow slit, bastion and long guard should be the guard poses
+	// for their respective lines"): raised with the guard key, each line holds its boxing style's guard (BoxingPoses has
+	// the body's), eased in and from line to line. A hand's shift: in toward the middle, up, back toward you (blocks),
+	// then tipped (up below 0), turned (in below 0) and rolled (as FIST_ROLL), in degrees. The lead hand is the left, but
+	// the Bastion's, which is southpaw: its lead is the right.
+	/** The Arrow Slit's (high): both gloves up before the face, the slit between them to look through. */
+	static final float[] SLIT_HAND = {0.16F, 0.2F, 0.06F, -14.0F, -10.0F, 8.0F};
+	/** The Long Guard's (middle): the lead arm out long toward the foe, the rear glove up by the chin. */
+	static final float[] LONG_LEAD = {0.12F, 0.12F, -0.2F, -10.0F, -6.0F, 0.0F}, LONG_REAR = {0.08F, 0.16F, 0.08F, -12.0F, -8.0F, 6.0F};
+	/** The Bastion's (low): the lead forearm low across the belly, the rear glove tight to the jaw. */
+	static final float[] BASTION_LEAD = {0.2F, -0.04F, 0.02F, 6.0F, -22.0F, 34.0F}, BASTION_REAR = {0.1F, 0.18F, 0.08F, -14.0F, -10.0F, 8.0F};
+	/** How fast the fists ease into a guard, out of it and from line to line (per second). */
+	static final float LINE_EASE = 16.0F;
+	/** How much of each line's guard is shown just now: high, middle, low (0 to 1 each, eased). */
+	private static final float[] lineShown = new float[3];
+	private static long lineNanos;
+
+	/**
+	 * Lays the raised guard of the fists' line over the fists' first-person framing (the hand {@code right}, {@code side} 1
+	 * or -1): the bare fists' here, and worn fist gear's or a boxer's ({@code FangGauntletsClient#firstPersonGuard}).
+	 */
+	public static void lineGuard(LocalPlayer player, boolean right, float side, PoseStack pose) {
+		boolean up = com.jaymospowers.client.boxing.BoxingPoses.guardUp(player);
+		int line = GuardStances.stance(player);
+		long now = System.nanoTime();
+		float dt = lineNanos == 0L ? 0.016F : Math.min(0.1F, (now - lineNanos) / 1.0E9F);
+		lineNanos = now;
+		float step = 1.0F - (float) Math.exp(-LINE_EASE * dt);
+		for (int i = 0; i < 3; i++) {
+			float want = up && line == (i == 0 ? GuardStances.HIGH : i == 1 ? GuardStances.MID : GuardStances.LOW) ? 1.0F : 0.0F;
+			lineShown[i] += (want - lineShown[i]) * step;
+		}
+		shift(pose, side, SLIT_HAND, lineShown[0]);
+		shift(pose, side, right ? LONG_REAR : LONG_LEAD, lineShown[1]);
+		shift(pose, side, right ? BASTION_LEAD : BASTION_REAR, lineShown[2]);
+	}
+
+	private static void shift(PoseStack pose, float side, float[] hand, float weight) {
+		if (weight < 0.001F) {
+			return;
+		}
+		pose.translate(-side * hand[0] * weight, hand[1] * weight, hand[2] * weight);
+		pose.rotateDegrees(Axis.XP, hand[3] * weight);
+		pose.rotateDegrees(Axis.YP, side * hand[4] * weight);
+		pose.rotateDegrees(Axis.ZP, side * hand[5] * weight);
 	}
 
 	/** The fist drawn back for a held blow: back toward you, out and a little up, turned out. */

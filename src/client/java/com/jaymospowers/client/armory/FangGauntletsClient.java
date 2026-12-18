@@ -267,6 +267,8 @@ public final class FangGauntletsClient {
 		poseStack.rotateDegrees(Axis.YP, side * FIRST_TURN);
 		poseStack.rotateDegrees(Axis.ZP, side * FIRST_TIP);
 		poseStack.translate(-side * FIRST_SHOULDER_X, -FIRST_SHOULDER_Y, 0.0F);
+		// (raised with the guard key: the line's boxing guard, the Arrow Slit's high, the Long Guard's middle, the Bastion's low)
+		com.jaymospowers.client.combat.FirstPersonCombatStance.lineGuard(player, right, side, poseStack);
 		return true;
 	}
 
