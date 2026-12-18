@@ -643,6 +643,10 @@ final class Hunters {
 			KitchenCompat.throwAt(o.body, home ? setDown(o.home.drop, who) : who.position());
 			if (home) {
 				BROUGHT.put(o.home.key, level.getOverworldClockTime() / 24000L);
+				// (a tavern's hunter home with the beast: the company comes out to meet them)
+				if (who instanceof net.minecraft.world.entity.npc.villager.Villager v && Adventurers.is(v)) {
+					Adventurers.welcome(level, v, true);
+				}
 			}
 		}
 		if (!o.spoils.isEmpty()) {

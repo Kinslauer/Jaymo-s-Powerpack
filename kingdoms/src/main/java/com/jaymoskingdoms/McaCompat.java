@@ -567,6 +567,7 @@ public final class McaCompat {
 			Adventurers.register();
 			AdventurerClasses.register();
 			Taverns.register();
+			TavernSounds.register();
 		}
 	}
 

@@ -8891,5 +8891,73 @@
 			"jaymoskingdoms:near_miss/perfect_dodge"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.perfect_dodge"
+	},
+	"tavern.chatter_quiet": {
+		"subtitle": "subtitles.jaymoskingdoms.tavern.chatter_quiet",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:tavern/chatter_quiet_1",
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:tavern/chatter_quiet_2",
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:tavern/chatter_quiet_3",
+				"stream": true
+			}
+		]
+	},
+	"tavern.chatter_busy": {
+		"subtitle": "subtitles.jaymoskingdoms.tavern.chatter_busy",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:tavern/chatter_busy_1",
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:tavern/chatter_busy_2",
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:tavern/chatter_busy_3",
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:tavern/chatter_busy_4",
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:tavern/chatter_busy_5",
+				"stream": true
+			}
+		]
+	},
+	"tavern.mug": {
+		"subtitle": "subtitles.jaymoskingdoms.tavern.mug",
+		"sounds": [
+			"jaymoskingdoms:tavern/mug_1",
+			"jaymoskingdoms:tavern/mug_2",
+			"jaymoskingdoms:tavern/mug_3",
+			"jaymoskingdoms:tavern/mug_4",
+			"jaymoskingdoms:tavern/mug_5",
+			"jaymoskingdoms:tavern/mug_6"
+		]
+	},
+	"tavern.hearth": {
+		"subtitle": "subtitles.jaymoskingdoms.tavern.hearth",
+		"sounds": [
+			"jaymoskingdoms:tavern/hearth_1",
+			"jaymoskingdoms:tavern/hearth_2",
+			"jaymoskingdoms:tavern/hearth_3"
+		]
+	},
+	"tavern.bell": {
+		"subtitle": "subtitles.jaymoskingdoms.tavern.bell",
+		"sounds": [
+			"jaymoskingdoms:tavern/bell_1",
+			"jaymoskingdoms:tavern/bell_2"
+		]
 	}
 }

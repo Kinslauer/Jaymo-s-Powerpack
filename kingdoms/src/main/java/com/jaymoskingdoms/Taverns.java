@@ -53,6 +53,8 @@ final class Taverns {
 	static final long HUNT_TO = 10500L;
 	/** A beast brought in from this time of day goes on the spit; the gathering's hours. */
 	static final long SPIT_FROM = 8000L, GATHER_FROM = 11500L, GATHER_TO = 15000L;
+	/** The supper bell's hour: from then the chef rings it once a day (at the yard fire instead when there's a roast). */
+	static final long SUPPER = 11000L;
 	/** One is served at most this often (ticks); a share off the spit this often. */
 	static final int SERVED = 2400, SHARE = 60;
 	static final double REACH = 2.4, HAND = 2.6, CARCASS = 12.0, GUEST = 6.0;
@@ -79,7 +81,7 @@ final class Taverns {
 		ItemStack dish = ItemStack.EMPTY;
 		long told, shared, servedAt;
 		final Set<UUID> guests = new HashSet<>();
-		long guestsDay = -1L;
+		long guestsDay = -1L, belledDay = -1L;
 
 		Tavern(String key, BoundingBox house, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> world) {
 			this.key = key;
@@ -109,6 +111,17 @@ final class Taverns {
 	/** From {@link Adventurers}: tavern {@code key} stands at {@code house} and has a company. */
 	static void known(ServerLevel level, String key, BoundingBox house) {
 		TAVERNS.computeIfAbsent(level.dimension().identifier() + "/" + key, k -> new Tavern(k, house, level.dimension()));
+	}
+
+	/** The houses of the taverns known in {@code level}. */
+	static List<BoundingBox> houses(ServerLevel level) {
+		List<BoundingBox> out = new ArrayList<>();
+		for (Tavern t : TAVERNS.values()) {
+			if (t.world == level.dimension()) {
+				out.add(t.house);
+			}
+		}
+		return out;
 	}
 
 	static boolean busy(Entity m) {
@@ -171,6 +184,7 @@ final class Taverns {
 			t.hook = t.fire == null ? null : MeatHooks.ensure(level, t.fire);
 		}
 		gather(level, t, chef, company, now, time);
+		supper(level, t, chef, company, now, time);
 		if (chef.isSleeping() || Downed.isDowned(chef) || chef.getTarget() != null || Frights.scared(chef.getUUID()) || chef.getTradingPlayer() != null
 			|| McaCompat.busy(chef)) {
 			idle(level, t, chef);
@@ -194,8 +208,8 @@ final class Taverns {
 			t.chef = v.getUUID();
 			return v;
 		}
-		// (a realm's tavern takes on its own, and an inn has its keeper: Meals, WaysideInns)
-		if (t.stove == null || TownWork.realm(level, t.stove) != null || !t.key.contains("/s")) {
+		// (a realm's tavern takes on its own, and an inn has its keeper: Meals, WaysideInns; a D&T tavern or a lodge hires one)
+		if (t.stove == null || TownWork.realm(level, t.stove) != null || !t.key.contains("/s") && !t.key.contains("/g")) {
 			return null;
 		}
 		Villager v = McaCompat.visitor(level, Vec3.atBottomCenterOf(Construction.standable(level, t.stove, 2)), Professions.COOK, false);
@@ -469,6 +483,10 @@ final class Taverns {
 		if (t.guestsDay != day) {
 			t.guestsDay = day;
 			t.guests.clear();
+			// (the bell calls them out to the fire tonight)
+			t.belledDay = day;
+			chef.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			TavernSounds.bell(level, chef);
 			say(level, chef, "gather");
 		}
 		int i = 0;
@@ -517,6 +535,30 @@ final class Taverns {
 				FED.put(v.getUUID(), now);
 				HandedFood.eat(v, share);
 			}
+		}
+	}
+
+	// ---- the supper bell ------------------------------------------------------------------------------------------------
+
+	/**
+	 * Andy's Taverns &amp; Adventurers pick h3: at supper the chef rings the bell and the company comes in to their seats, where
+	 * they're served. With a roast on the spit it's rung at the gathering instead ({@link #gather}).
+	 */
+	private static void supper(ServerLevel level, Tavern t, Villager chef, List<Villager> company, long now, long time) {
+		long day = level.getOverworldClockTime() / 24000L;
+		if (t.belledDay == day || time < SUPPER || time >= GATHER_TO || chef.isSleeping() || Downed.isDowned(chef) || chef.getTarget() != null) {
+			return;
+		}
+		BlockEntity spit = t.fire == null ? null : KitchenSpits.at(level, t.fire.above());
+		if (spit != null && KitchenSpits.roasting(spit)) {
+			return;
+		}
+		t.belledDay = day;
+		chef.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		TavernSounds.bell(level, chef);
+		say(level, chef, "supper");
+		for (Villager v : company) {
+			Adventurers.toTable(v, now);
 		}
 	}
 
