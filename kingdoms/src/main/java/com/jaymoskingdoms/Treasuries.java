@@ -61,7 +61,8 @@ public final class Treasuries {
 		}
 		// (0.7.490) the treasury is still kept in emeralds: a trade in the realm's own coin counts at its worth
 		long emeralds = worth(offer.getCostA()) + worth(offer.getCostB()) + worth(offer.getResult());
-		long toll = Math.max(TOLL_LEAST, emeralds * TOLL_PERCENT / 100);
+		// (Andy's siege picks, 2026-12-18) siege plans are the realm's own: the whole price goes in
+		long toll = SiegePlanSales.plans(offer.getResult()) ? emeralds : Math.max(TOLL_LEAST, emeralds * TOLL_PERCENT / 100);
 		Factions.update(server, owner.id(), f -> f.withTreasury(f.treasury() + toll));
 	}
 
