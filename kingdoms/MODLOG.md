@@ -26889,3 +26889,13 @@ Built; not played.
 - Cuts: the walls are drawn in code in the Deserters pattern along the bigger square, since their fixed wall pieces don't fit it; It Takes a Pillage's palisade pieces don't fit either, so only its cages are used (gate posts are ours). Armour stands and illagers from the pieces are dropped; the pieces carry no banners. Lanterns are also left out of the archery range.
 - Orc and goblin camps keep their own builds; our 5x6 hide tents stay for bandit and ruin camps, and for a barbarian camp whose land isn't made yet.
 - Built; not played.
+
+## 0.22.40 (2026-12-18): Truth folk fighting each other no longer crash the server (#3686)
+
+- **Crash fix**: the Deck server died with a StackOverflowError when two villagers or townsfolk who follow a faith were
+  at each other's throats. Asking whether one may strike the other (The Truth's "spare the innocent" rule) looked at
+  the other's target through `Mob.getTarget()`, which in 26.3 checks that target with the other's own `canAttack`, and
+  that asked the same rule back the other way, round and round.
+- `Commandments.innocent` now reads the target unchecked (`getTargetUnchecked`). No other `canAttack` rule of ours
+  reads a target.
+- Built; not reproduced in game.
