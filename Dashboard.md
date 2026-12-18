@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3759 Your own guild tavern, grown tier by tier (Kingdoms, 2026-12-18)
+- [ ] #3757 Siege engines part 8: the bombard (Kingdoms, 2026-12-18)
+- [ ] #3756 Blasts, falling trees and collapses heard far off (Powers, Kingdoms, 2026-12-18)
 - [ ] #3755 Siege engines part 7: walls crack before they break (Kingdoms, 2026-12-18)
+- [ ] #3754 Two pistols, fired from both hands (Powers, 2026-12-18)
 - [ ] #3753 Chrono leap winds up with rewind and motes (Powers, 2026-12-18)
 - [ ] #3752 Taverns' rooms people use, the adventurers' wishes, and a barkeep, pot-boy and healer (Kingdoms, 2026-12-18)
 - [ ] #3751 The repeaters on TaCZ, and no loading bar on crossbows (Powers, 2026-12-18)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3700 creative baubles need no bond, Alt with no direction backdodges (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3699 The Reaper comes out on its own (Kingdoms, 2026-12-18)
 - [ ] #3698 hidden blade - no Stealth requirement, no jamming (Kingdoms, 2026-12-18)
-- [ ] #3697 The Rime Giant and Rime Spectre guard the frost giant's holds (Kingdoms, 2026-12-18)
-- [ ] #3696 The future's rooftops: crews and camps up top, deadly streets, flashlights with beams and batteries (Powers, Kingdoms, 2026-12-18)
-- [ ] #3695 Pack optimization picks: no join and leave freezes from Distant Horizons, quieter particles, faster start (Powers, Kingdoms, 2026-12-18)
-- [ ] #3694 Vanilla+: Particle Core's async particle ticking switched off once per install (Kitchen, 2026-12-18)
-- …and 1649 older ones.
+- …and 1653 older ones.
 
 ## Health
 
