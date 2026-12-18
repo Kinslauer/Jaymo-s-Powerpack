@@ -7,7 +7,7 @@ Andy (2026-12-12): "change the launcher to a buffered crouch (shift) + attack, l
 animated unique launcher attack per weapon or power". Each clip is the Emotecraft JSON Better Combat plays, written the
 way tools/combat_animations.py writes ours (and with its helpers): the blow lands at tick 8 of 20, so it peaks at 0.4
 of the swing (`combat.Launchers#PEAK`). Every one starts low, drops the weight into the knees and comes up through the
-foe, so the foe goes up with it. The picks (2026-12-13): every weapon kind (13), every power bare-handed (12) and the
+foe, so the foe goes up with it. The picks (2026-12-13): every weapon kind (13), every power bare-handed (11) and the
 fighting styles (Boxing, the katana forms, Sword Technique, the bayonet musket) get their own; the Great Ape's is a pose
 of his own model (`ApeMoves.LAUNCH`), not a clip. Vanilla+ (Kitchen) has the same thirteen weapon launchers (the picks:
 "Vanilla+ gets the same input and weapon launchers"), written again into Kitchen's own folder for its string
@@ -345,21 +345,6 @@ def gravity():
              coil, strike, follow, BARE_GUARD, after=[(15, "EASEOUTQUAD", hold("rightArm", "head"))])
 
 
-def handofgod():
-    """Hand of God: head bowed on one knee, then the open right hand thrown up to the sky as the body rises."""
-    coil = {"rightArm": {"pitch": -0.3, "yaw": 0.1, "roll": 0.2, "z": 0.2},
-            "leftArm": {"pitch": -0.3, "yaw": -0.1, "roll": -0.2, "z": 0.2},
-            "torso": {"pitch": -0.6, "y": 1.6}, "head": {"pitch": 0.7},
-            "rightLeg": {"pitch": -1.3, "z": -1.0}, "leftLeg": {"pitch": 1.0, "z": 0.6}}
-    strike = {"rightArm": {"pitch": -3.1, "yaw": 0.05, "roll": 0.0, "z": -1.0},
-              "leftArm": {"pitch": -0.2, "yaw": -0.1, "roll": -0.7},
-              "torso": {"pitch": 0.2, "y": 0}, "head": {"pitch": -0.7},
-              "rightLeg": {"pitch": 0.0, "z": 0}, "leftLeg": {"pitch": 0.0, "z": 0}}
-    follow = {"rightArm": {"pitch": -3.14}, "torso": {"pitch": 0.3}, "head": {"pitch": -0.8}}
-    launcher("launcher_handofgod", "Launcher, Hand of God: from one knee, the open hand thrown up to the sky", coil,
-             strike, follow, BARE_GUARD, after=[(15, "EASEOUTQUAD", hold("rightArm", "head", "torso"))])
-
-
 def resonance():
     """Resonance: both palms clapped together low, then pushed up and apart as the ring goes out."""
     coil = {"rightArm": {"pitch": -0.7, "yaw": -0.6, "roll": 0.0, "z": -1.0},
@@ -533,7 +518,7 @@ def bayonet():
 WEAPONS = (dagger, claw, fist, sword, rapier, greatsword, axe, mace, hammer, staff, polearm, polehammer, spear)
 
 
-POWERS = (arsenal, chrono, cryo, darktide, gravity, handofgod, resonance, smoke, web, wind, xenoform, zfighter)
+POWERS = (arsenal, chrono, cryo, darktide, gravity, resonance, smoke, web, wind, xenoform, zfighter)
 STYLES = (boxing, katana, sword_technique, bayonet)
 
 

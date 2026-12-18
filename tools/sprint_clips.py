@@ -360,10 +360,6 @@ def gravity():
            BARE_GUARD, between=leap(0.75))
 
 
-def handofgod():
-    palm("sprint_handofgod", "Sprint attack, Hand of God: both open palms thrust out on the run", True, lift=0.2)
-
-
 def resonance():
     """Running in with the hands wide, clapped together at the foe's head."""
     gather = {"rightArm": {"pitch": -1.4, "yaw": 0.9, "roll": 0.6}, "leftArm": {"pitch": -1.4, "yaw": -0.9, "roll": -0.6},
@@ -435,7 +431,7 @@ def bayonet():
 
 WEAPONS = (dagger, claw, claw_one, fist, fist_knee, fist_shoulder, sword, katana, ninjato, rapier, greatsword, axe, mace,
            hammer, staff, polearm, polehammer, spear)
-POWERS = (arsenal, chrono, cryo, darktide, gravity, handofgod, resonance, smoke, web, wind, xenoform, zfighter)
+POWERS = (arsenal, chrono, cryo, darktide, gravity, resonance, smoke, web, wind, xenoform, zfighter)
 STYLES = (sword_technique, bayonet)
 
 

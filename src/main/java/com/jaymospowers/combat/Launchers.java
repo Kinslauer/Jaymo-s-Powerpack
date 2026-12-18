@@ -121,14 +121,13 @@ public final class Launchers {
 	private record Element(ParticleOptions burst, int count, double speed, ParticleOptions trail, SoundEvent sound, float pitch) {
 	}
 
-	/** The twelve powers' elements, by power id: each has a launcher clip of its own ({@code tools/launcher_clips.py}). */
+	/** The eleven powers' elements, by power id: each has a launcher clip of its own ({@code tools/launcher_clips.py}). */
 	private static final Map<String, Element> ELEMENTS = Map.ofEntries(
 		Map.entry("arsenal", new Element(ParticleTypes.CRIT, 18, 0.35, ParticleTypes.SWEEP_ATTACK, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8F)),
 		Map.entry("chrono", new Element(ParticleTypes.END_ROD, 14, 0.06, ParticleTypes.ELECTRIC_SPARK, SoundEvents.BELL_RESONATE, 1.6F)),
 		Map.entry("cryo", new Element(ParticleTypes.SNOWFLAKE, 24, 0.08, ParticleTypes.ITEM_SNOWBALL, SoundEvents.GLASS_BREAK, 1.3F)),
 		Map.entry("darktide", new Element(ParticleTypes.SQUID_INK, 20, 0.08, ParticleTypes.SOUL, SoundEvents.GENERIC_SPLASH, 0.6F)),
 		Map.entry("gravity", new Element(ParticleTypes.REVERSE_PORTAL, 30, 0.25, ParticleTypes.PORTAL, SoundEvents.SHULKER_SHOOT, 0.6F)),
-		Map.entry("handofgod", new Element(ParticleTypes.END_ROD, 20, 0.12, ParticleTypes.ENCHANT, SoundEvents.BEACON_ACTIVATE, 1.8F)),
 		Map.entry("resonance", new Element(ParticleTypes.SONIC_BOOM, 1, 0.0, ParticleTypes.NOTE, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4F)),
 		Map.entry("smoke", new Element(ParticleTypes.LARGE_SMOKE, 20, 0.05, ParticleTypes.CAMPFIRE_COSY_SMOKE, SoundEvents.FIRE_EXTINGUISH, 0.7F)),
 		Map.entry("web", new Element(ParticleTypes.ITEM_COBWEB, 18, 0.1, ParticleTypes.ITEM_COBWEB, SoundEvents.SLIME_SQUISH, 0.6F)),

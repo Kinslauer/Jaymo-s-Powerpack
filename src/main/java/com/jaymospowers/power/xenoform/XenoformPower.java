@@ -541,6 +541,7 @@ public final class XenoformPower implements Power {
 		com.jaymospowers.power.xenoform.nadir.NadirGrip.init();
 		com.jaymospowers.power.xenoform.nadir.NadirSnap.init();
 		com.jaymospowers.power.xenoform.nadir.NadirStar.init();
+		com.jaymospowers.power.xenoform.nadir.NadirSky.init();
 		com.jaymospowers.power.xenoform.nadir.NadirReality.init();
 		XenoDouble.init();
 		// (0.18.107, Scan B) Rime has Cryokinesis's moves lent

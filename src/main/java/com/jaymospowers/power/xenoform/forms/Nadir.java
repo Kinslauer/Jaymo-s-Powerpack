@@ -15,6 +15,7 @@ import com.jaymospowers.power.xenoform.nadir.NadirNet;
 import com.jaymospowers.power.xenoform.nadir.NadirReality;
 import com.jaymospowers.power.xenoform.nadir.NadirRift;
 import com.jaymospowers.power.xenoform.nadir.NadirRules;
+import com.jaymospowers.power.xenoform.nadir.NadirSky;
 import com.jaymospowers.power.xenoform.nadir.NadirSnap;
 import com.jaymospowers.power.xenoform.nadir.NadirStar;
 import com.jaymospowers.power.xenoform.nadir.NadirStash;
@@ -41,7 +42,8 @@ import net.minecraft.world.phys.Vec3;
  * ({@link com.jaymospowers.power.xenoform.XenoVoices}), and only to a band that has ascended and been corrupted.
  * <ul>
  * <li>R, Beacon: tap to pick a player, anywhere in the world (they show through everything, to everyone, for a
- * moment); hold for {@link #PHASE_HOLD} ticks to phase to them, whatever world they're in.</li>
+ * moment); hold for {@link #PHASE_HOLD} ticks to phase to them, whatever world they're in. Sneak + R is the
+ * Celestial Hold and sprint + R the Celestial Turn ({@link NadirSky}), once the Hand of God power's.</li>
  * <li>G, the Rift ({@link NadirRift}): tap at a creature for Recursive Drop, at nothing to blink; hold to Surface;
  * sneak + G opens the Void Pocket ({@link com.jaymospowers.power.xenoform.nadir.NadirStash}).</li>
  * <li>V, the Graviton ({@link NadirGraviton}): at a creature, Heavy Hand (tap yank, hold slam; sneaking, shove and
@@ -122,6 +124,7 @@ public final class Nadir extends XenoForm {
 		NadirGraviton.end(player, live.nadir);
 		NadirGrip.end(player);
 		NadirStar.end(player);
+		NadirSky.end(player);
 		live.nadir.clear();
 		// back to the player's own flight: creative and spectator keep theirs
 		player.getAbilities().setFlyingSpeed(NORMAL_FLY_SPEED);
@@ -164,6 +167,14 @@ public final class Nadir extends XenoForm {
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
 		if (key == PowerKey.ABILITY_1) {
+			if (down && (player.isShiftKeyDown() || player.isSprinting())) {
+				// sneak + R holds the sky still, sprint + R turns it (NadirSky): each keeps its own wait, apart from the Beacon's
+				String why = player.isShiftKeyDown() ? NadirSky.hold(player) : NadirSky.turn(player);
+				if (why != null) {
+					say(player, why);
+				}
+				return;
+			}
 			if (down) {
 				if (!ready(player, live, R)) {
 					return;
