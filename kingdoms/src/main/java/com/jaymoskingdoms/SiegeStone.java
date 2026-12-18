@@ -117,9 +117,10 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 		return new ItemStack(this.entityData.get(FIRE) && SiegeEngines.FIRE_POT != null ? SiegeEngines.FIRE_POT : Items.COBBLESTONE);
 	}
 
-	/** Whom a stone hurts: a crew's spares their own side ({@link SiegeTrain#harms}); a player's spares only the player. */
+	/** Whom a stone hurts: a crew's spares their own side ({@link SiegeTrain#harms}); a player's spares the player and their company. */
 	private static boolean harms(LivingEntity thrower, LivingEntity victim) {
-		return thrower instanceof PathfinderMob mob ? SiegeTrain.harms(mob, victim) : victim != thrower && !victim.isPassengerOfSameVehicle(thrower);
+		return thrower instanceof PathfinderMob mob ? SiegeTrain.harms(mob, victim) : victim != thrower && !victim.isPassengerOfSameVehicle(thrower)
+			&& !((thrower instanceof net.minecraft.world.entity.player.Player p) && Company.ownedBy(victim, p));
 	}
 
 	@Override

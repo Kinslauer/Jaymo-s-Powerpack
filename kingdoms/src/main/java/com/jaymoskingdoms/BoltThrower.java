@@ -62,6 +62,11 @@ public final class BoltThrower extends SiegeEngine {
 	}
 
 	@Override
+	protected boolean direct() {
+		return true;
+	}
+
+	@Override
 	public boolean mobile() {
 		return true;
 	}
@@ -128,7 +133,7 @@ public final class BoltThrower extends SiegeEngine {
 	}
 
 	@Override
-	protected boolean work(ServerLevel level, Player player, ItemStack held) {
+	protected boolean work(ServerLevel level, LivingEntity by, ItemStack held) {
 		if (this.step() < WINCHES) {
 			if (!held.isEmpty()) {
 				return false;
@@ -141,7 +146,7 @@ public final class BoltThrower extends SiegeEngine {
 		if (!held.is(SiegeEngines.BOLT)) {
 			return false;
 		}
-		held.consume(1, player);
+		held.consume(1, by);
 		this.setStep(STEPS);
 		level.playSound(null, this.getX(), this.getY() + 0.8, this.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.NEUTRAL, 1.0F, 0.6F);
 		return true;
