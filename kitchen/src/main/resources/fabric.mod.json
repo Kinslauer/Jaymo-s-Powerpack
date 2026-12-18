@@ -9,6 +9,9 @@
 	"icon": "assets/jaymoskitchen/icon.png",
 	"environment": "*",
 	"entrypoints": {
+		"preLaunch": [
+			"com.jaymoskitchen.client.compat.ParticleCorePreset"
+		],
 		"main": [
 			"com.jaymoskitchen.JaymosKitchen"
 		],
