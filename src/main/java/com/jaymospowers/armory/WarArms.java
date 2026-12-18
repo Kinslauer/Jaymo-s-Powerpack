@@ -71,5 +71,6 @@ public final class WarArms {
 			.component(DataComponents.LORE, new ItemLore(List.of(Component.translatable("item.jaymospowers.hunters_flail.hint").withStyle(ChatFormatting.GRAY)))));
 		NamedArms.init();
 		Cyclebow.init();
+		TaczRepeaters.init();
 	}
 }

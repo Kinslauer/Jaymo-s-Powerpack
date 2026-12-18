@@ -1,5 +1,6 @@
 {
   "jaymospowers.ammo.blaze_charge.name": "Blaze Charge",
+  "jaymospowers.ammo.bolt.name": "Bolts",
   "jaymospowers.ammo.cannonball.name": "Musketoon Balls",
   "jaymospowers.ammo.loose_ball.name": "Powder and Ball",
   "jaymospowers.ammo.musket_ball.name": "Musket Balls",
@@ -8,6 +9,10 @@
   "jaymospowers.gun.arquebus.name": "Arquebus",
   "jaymospowers.gun.blunderbuss.desc": "A brass flintlock with a bell mouth: a fistful of shot, deadly up close.",
   "jaymospowers.gun.blunderbuss.name": "Blunderbuss",
+  "jaymospowers.gun.box_crossbow.desc": "Forged at the Tool Forge: a box of bolts over the rail, the lever dropping the next onto the string. Its parts set how hard and true it shoots and how fast it loads.",
+  "jaymospowers.gun.box_crossbow.name": "Box-fed Crossbow",
+  "jaymospowers.gun.cyclebow.desc": "A one-handed repeating crossbow: three bolts in a turning drum, a pull of the lever between shots. Loads bolts from your pack, or a full cartridge at once.",
+  "jaymospowers.gun.cyclebow.name": "Cyclebow",
   "jaymospowers.gun.fire_cannon.desc": "The Flame Avatars' hand gun. A blaze rod goes out as a lance of fire, blaze powder as a blast up close. R to load.",
   "jaymospowers.gun.fire_cannon.name": "Fire Cannon",
   "jaymospowers.gun.flintlock_pistol.desc": "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another.",
