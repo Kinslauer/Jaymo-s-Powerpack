@@ -56,11 +56,18 @@ hoard grows from the tavern's takings (hire fees, rumours) now, and from trips' 
   reaches, shown on their card; each way taken: +10% to their class's fight move, +2 health.
 - g8 (tempers from MCA personality and leanings, bonds from `Bonds`) changes trips, so it is built with PR 4.
 
-### PR 4. Trips, raids and the fallen (g4-g6, g8)
-- Parties walk out with food from the stores; out of sight the trip is rolled against real nearby places; they walk
-  home; loot goes in a spoils barrel with a report book. No chat text.
-- Raids can kill: the body is carried home and buried, the name goes on a memorial board in the tavern.
-- You can lead them against real places only. Nothing spawned, no portal.
+### PR 4. Trips, raids and the fallen (g4-g6, g8), `TavernTrips`
+- Ask a member to take a party out (up to 4 fit members, 1000-9000 by day): to the place the talk is of
+  (`Rumours.place`) or one of the two nearest barbarian/orc/goblin camps within 640 blocks. Each needs a bite of food
+  from the house's barrels or chests. They walk out; unseen (48 blocks), they leave the world (as `CampOutings`).
+- Reckoned on return against the place (talk: 20 + 1 per 40 blocks; camp: 40 + 8 per growth) and the party (level,
+  branches, health, tempers, close pairs). Spoils from vanilla buried-treasure / pillager-outpost tables into the
+  house's barrels with a written report; a share on the takings; two wins each to survivors; survivors' bonds grow.
+- Death 4% won / 20% lost each (bold x1.3, a careful one in the party x0.6, loyal x0.75); the body is laid by the
+  door for the town's gravediggers; names kept per tavern and written on a sign headed "Fallen"/"Memorial".
+- "Come with me" (up to 6 follow, still members), "Go back to the tavern". Real places only; nothing spawned.
+- Tempers from MCA personality + `Comrades` leanings: bold, careful, greedy, steady. Bonds via `Bonds` keyed by the
+  other member's id.
 
 ### PR 5. Paths, contracts, renown, furniture (g9, g10; g11 left out)
 - The tavern's own board, fed by bounties and town quests, with MCA patrons; guild renown grows.
