@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 09:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3712 Hammer slam ring and hop, set blows step you in (Powers, 2026-12-18)
 - [ ] #3711 Heavy hits play Spirit of Fight's hit reactions (Powers, Kingdoms, 2026-12-18)
 - [ ] #3710 Axe set, sprint and jump blows, heavy dodges from Spirit of Fight (Powers, Kingdoms, 2026-12-18)
 - [ ] #3709 Hammer set from Spirit of Fight: string, learnable whirlwind, carry and guard (Powers, Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3653 talk stays on its subject (Kingdoms, 2026-12-17)
 - [ ] #3652 assassins seen, not read: a real stabbing and the town's panic (Kingdoms, 2026-12-17)
 - [ ] #3651 fists: four new moves, fuller punches, fist inspect (Powers, Kingdoms, 2026-12-17)
-- [ ] #3650 Every class starts able to wield its own weapons (Kingdoms, 2026-12-17)
-- …and 1606 older ones.
+- …and 1607 older ones.
 
 ## Health
 
