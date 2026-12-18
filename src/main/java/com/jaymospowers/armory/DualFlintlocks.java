@@ -32,22 +32,15 @@ import org.jspecify.annotations.Nullable;
  * works as WeaponMod made it. The pistols' state is WeaponMod's own (read by reflection, so
  * nothing here needs WeaponMod to load). The first-person hands rise one at a time ({@code client/armory/MusketSights}).
  * <p>
- * Our TaCZ flintlock pistol keeps the brace too (Andy, 2026-12-18: "make sure you can still dual wield"): TaCZ fires only
- * the main hand, so a moment after it's fired the loaded one in the off hand comes over to fire next, and the spent one
- * goes to the off hand and loads itself there ({@link #RELOAD_TICKS}, a musket ball out of the pack) while you shoot the
- * other. A Void Flintlock and our pistol make a pair as well. In the four-pistol string ({@link FlintlockString}) the
- * string does the swapping. Each pistol is held out in its own hand ({@code client/armory/TaczOneHand}).
+ * Our TaCZ flintlock pistols keep the brace too (Andy, 2026-12-18: "make sure you can still dual wield"): each hand's is
+ * fired from that hand in turn ({@link TwinGuns}), and an empty one loads itself as above while the other is loaded (ours
+ * with a musket ball out of the pack). A Void Flintlock and our pistol make a pair as well. Each pistol is held out in its
+ * own hand ({@code client/armory/TaczOneHand}).
  */
 public final class DualFlintlocks {
 	private static final String FLINTLOCK = "weaponmod:flintlock";
 	/** Ticks an empty pistol takes to load itself while its pair is in hand and loaded. */
 	public static final int RELOAD_TICKS = 50;
-	/**
-	 * The Void Armory's pair on TaCZ, which fires only the main hand: this many ticks after the main hand's is fired, the
-	 * loaded one in the off hand comes over to fire next (the spent one goes to the off hand and loads itself there).
-	 */
-	static final int VOID_SWAP_TICKS = 4;
-	private static final Map<Player, Integer> SWAP_WAIT = new WeakHashMap<>();
 	private static boolean looked;
 	private static @Nullable Method isReloaded, setState;
 	private static @Nullable Object reloadedState;
@@ -73,28 +66,10 @@ public final class DualFlintlocks {
 		boolean tacz = !weaponMod && !void_ && taczPistol(main) && taczPistol(off);
 		if (!player.isAlive() || player.isSpectator() || !weaponMod && !void_ && !tacz) {
 			WAITED.remove(player);
-			SWAP_WAIT.remove(player);
 			return;
 		}
 		boolean mainLoaded = weaponMod ? Boolean.TRUE.equals(loaded(main)) : tacz ? taczLoaded(main) : !ArsenalFlintlock.spent(main);
 		boolean offLoaded = weaponMod ? Boolean.TRUE.equals(loaded(off)) : tacz ? taczLoaded(off) : !ArsenalFlintlock.spent(off);
-		if ((tacz || void_ && ArsenalFlintlock.isTacz(main)) && !mainLoaded && offLoaded) {
-			if (player.getAttached(FlintlockString.STRING) != null) {
-				// the four-pistol string brings the off hand's over itself
-				SWAP_WAIT.remove(player);
-				return;
-			}
-			// TaCZ fires only the main hand: the loaded one comes over from the off hand
-			int wait = SWAP_WAIT.merge(player, 1, Integer::sum);
-			if (wait >= VOID_SWAP_TICKS) {
-				SWAP_WAIT.remove(player);
-				player.setItemInHand(InteractionHand.MAIN_HAND, off);
-				player.setItemInHand(InteractionHand.OFF_HAND, main);
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5F, 1.5F);
-			}
-			return;
-		}
-		SWAP_WAIT.remove(player);
 		int[] waited = WAITED.computeIfAbsent(player, p -> new int[2]);
 		for (int hand = 0; hand < 2; hand++) {
 			boolean mine = hand == 0 ? mainLoaded : offLoaded, pair = hand == 0 ? offLoaded : mainLoaded;

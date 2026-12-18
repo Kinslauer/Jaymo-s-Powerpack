@@ -150,7 +150,8 @@ public final class ArsenalFlintlock {
 	}
 
 	/** The Far stance's TaCZ flintlocks fired this tick, loaded again next (TaCZ takes its ball out after the shot). */
-	private static final java.util.Map<java.util.UUID, Long> REFILL = new java.util.HashMap<>();
+	/** Per player: when the Far stance's fired flintlock is loaded again, and whether it's the off hand's (0 main, 1 off). */
+	private static final java.util.Map<java.util.UUID, long[]> REFILL = new java.util.HashMap<>();
 
 	/**
 	 * {@code player} fired the TaCZ void flintlock in their main hand (TaCZ's GunFireEvent, on the server, from
@@ -160,10 +161,11 @@ public final class ArsenalFlintlock {
 		ServerLevel level = player.level();
 		boolean far = ArsenalFar.far(player);
 		float charge = far ? ArsenalFar.aimedCharge(player) : 0.0F;
-		Flintlock.fire(level, player, InteractionHand.MAIN_HAND, charge);
+		// (from the off hand when it's the second of a brace: armory/TwinGuns)
+		Flintlock.fire(level, player, com.jaymospowers.armory.TwinGuns.shotHand(), charge);
 		if (far) {
 			// the Far stance channels the next ball in: never spent
-			REFILL.put(player.getUUID(), level.getGameTime() + 1);
+			REFILL.put(player.getUUID(), new long[] {level.getGameTime() + 1, com.jaymospowers.armory.TwinGuns.shotHand() == InteractionHand.OFF_HAND ? 1 : 0});
 		}
 	}
 
@@ -180,11 +182,11 @@ public final class ArsenalFlintlock {
 				it.remove();
 				continue;
 			}
-			if (player.level().getGameTime() < entry.getValue()) {
+			if (player.level().getGameTime() < entry.getValue()[0]) {
 				continue;
 			}
 			it.remove();
-			ItemStack held = player.getMainHandItem();
+			ItemStack held = entry.getValue()[1] == 1 ? player.getOffhandItem() : player.getMainHandItem();
 			if (isTacz(held) && spent(held)) {
 				setSpent(held, false);
 			}

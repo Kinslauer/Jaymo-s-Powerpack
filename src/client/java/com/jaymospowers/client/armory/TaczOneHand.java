@@ -1,6 +1,6 @@
 package com.jaymospowers.client.armory;
 
-import com.jaymospowers.armory.DualFlintlocks;
+import com.jaymospowers.armory.TwinGuns;
 import com.jaymospowers.armory.TaczGuns;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
  * ({@code third_person_animation}, tools/gen_tacz_flintlocks.py), raises only the gun arm, out along the look, and
  * leaves the other at the side. Players and NPCs alike: TaCZ poses any humanoid holding one of its guns.
  * <p>
- * A brace, a pistol in each hand (Andy: "make sure you can still dual wield"), raises both arms, each pistol out in its own
- * hand: TaCZ would draw the off hand's gun stowed on the body instead, so {@code client/mixin/tacz/TaczOffhandPistolMixin}
+ * A brace, a pistol in each hand (Andy: "make sure you can still dual wield", "for modern guns too"), raises both arms,
+ * each pistol out in its own hand, whatever hold the pistols' own displays ask for ({@code client/mixin/tacz/TaczTwinHoldMixin}): TaCZ would draw the off hand's gun stowed on the body instead, so {@code client/mixin/tacz/TaczOffhandPistolMixin}
  * stops that and {@code client/mixin/tacz/TaczTwinPistolHandMixin} draws it in the hand ({@link #brace}).
  */
 public final class TaczOneHand {
@@ -85,8 +85,8 @@ public final class TaczOneHand {
 		}
 	}
 
-	/** A brace: one of our one-handed TaCZ pistols in each hand (the flintlock pistol, the Void Flintlock). */
+	/** A brace: a TaCZ pistol in each hand, ours or the future's ({@link TwinGuns}). */
 	public static boolean brace(ItemStack main, ItemStack off) {
-		return TaczGuns.LOADED && DualFlintlocks.taczPistol(main) && DualFlintlocks.taczPistol(off);
+		return TwinGuns.brace(main, off);
 	}
 }

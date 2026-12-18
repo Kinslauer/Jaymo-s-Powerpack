@@ -15,7 +15,10 @@
 		"TaczReloadAnimPaceMixin",
 		"TaczAimHasteClientMixin",
 		"TaczTwinPistolHandMixin",
-		"TaczOffhandPistolMixin"
+		"TaczOffhandPistolMixin",
+		"TaczTwinShootMixin",
+		"TaczTwinReloadMixin",
+		"TaczTwinHoldMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
