@@ -1,0 +1,18 @@
+{
+  "downed.jaymoskingdoms.foe_helps.0": "Not like this. Hold still.",
+  "downed.jaymoskingdoms.foe_helps.1": "I shouldn't. Gods help me, I can't leave you like this.",
+  "downed.jaymoskingdoms.foe_helps.2": "Quiet. If they see me doing this... just hold still.",
+  "downed.jaymoskingdoms.foe_scold.0": "%s! What are you doing? Leave them!",
+  "downed.jaymoskingdoms.foe_scold.1": "You'd patch up the one who fought us, %s?",
+  "downed.jaymoskingdoms.foe_scold.2": "Soft-hearted fool, %s. They'll thank you with a knife.",
+  "config.jade.plugin_jaymoskingdoms.npc_serves": "Whom people serve",
+  "serves.jaymoskingdoms.guard.fief": "Guard of the fief of %s",
+  "serves.jaymoskingdoms.guard.kingdom": "Guard of the kingdom of %s",
+  "serves.jaymoskingdoms.guard.village": "Guard of %s",
+  "serves.jaymoskingdoms.archer.fief": "Archer of the fief of %s",
+  "serves.jaymoskingdoms.archer.kingdom": "Archer of %s",
+  "serves.jaymoskingdoms.archer.village": "Archer of %s",
+  "serves.jaymoskingdoms.camp": "%s's camp",
+  "serves.jaymoskingdoms.none": "Serves no realm",
+  "serves.jaymoskingdoms.fallen": "Fallen realm: %s"
+}
