@@ -7,8 +7,14 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,12 +25,20 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -35,13 +49,20 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -61,6 +82,11 @@ import org.jspecify.annotations.Nullable;
  * <p>A crow with neither a tree nor a field (one come to a body lying out, {@code wild.HuntWays}) has no perch: it
  * circles high over the body rather than land beside it, scatters from people and monsters that come near, and goes for
  * good once the body is gone, at dusk, or after {@link #CARRION_LIFE}.
+ * <p>A wild crow (Andy's picks, 2026-12-18: "spawning naturally"): crows spawn on their own as other animals do, two to
+ * four together, in the woods, plains, meadows, taiga, savanna and swamps and on the river banks and beaches beside them
+ * ({@link #LANDS}). A wild crow lives there for good: it flits between the treetops and the ground near where it is
+ * ({@code Roam}), roosts in a tree at night, and takes off from strangers. A body lying out draws it to circle overhead
+ * ({@code wild.HuntWays}), and once the body is gone it goes back to its trees.
  * <p>A crow that shadows a player ({@link KarmaMarks}: blood on their hands, Andy's pick A1) wheels high over them by day,
  * one more for each stage of it, and goes once the blood has ebbed below it, at dusk, in rain, or when they're out of reach.
  * It never lands and never flees them: it is waiting.
@@ -104,9 +130,34 @@ public final class Crow extends Parrot {
 	static final int FIELD_SHY_LIMIT = 3;
 
 	// ---- tuning: a carrion crow (come down to a body lying out) ----
-	/** How far (blocks) it looks for a body to stay for, how long (ticks) before it first looks, and how long it stays in any case. */
-	static final double CARRION_REACH = 64.0;
+	/**
+	 * How far (blocks) it looks for a body to stay for (as far as a battlefield draws birds, HuntWays' reach), how long
+	 * (ticks) before it first looks, and how long it stays in any case.
+	 */
+	static final double CARRION_REACH = 192.0;
 	static final int CARRION_SETTLE = 200, CARRION_LIFE = 20 * 60 * 5;
+	// ---- tuning: a wild crow ----
+	/** Its spawns: the weight (a sheep is 12, a pigeon 4) and how many come together. */
+	static final int SPAWN_WEIGHT = 6, SPAWN_MIN = 2, SPAWN_MAX = 4;
+	/** A river bank or beach is crow land only with crow land this near it (blocks). */
+	static final int SHORE_LAND = 32;
+	/** How far (blocks) it looks for its next treetop or patch of ground, and how long (ticks) it tries to get there. */
+	static final int ROAM_REACH = 16, ROAM_TICKS = 200;
+	/** 1 in this many ticks a wild crow sitting still sets off somewhere new (in the air, 1 in {@link #ROAM_AIR_ODDS}). */
+	static final int ROAM_ODDS = 240, ROAM_AIR_ODDS = 10;
+	/** The share of its flits that are to a treetop (at night, all of them). */
+	static final float TREE_SHARE = 0.6F;
+	/** A body has drawn it within this many ticks: its own roaming waits. */
+	static final int DRAWN_TICKS = 40;
+	/** Where crows live (Andy's pick: not deserts, open sea, snowy peaks, jungles, caves, the Nether, End or Aether). */
+	static final List<TagKey<Biome>> LANDS = List.of(BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA, BiomeTags.IS_SAVANNA,
+		ConventionalBiomeTags.IS_PLAINS, ConventionalBiomeTags.IS_SWAMP, ConventionalBiomeTags.IS_FOREST, ConventionalBiomeTags.IS_TAIGA,
+		ConventionalBiomeTags.IS_SAVANNA, ConventionalBiomeTags.IS_BIRCH_FOREST, ConventionalBiomeTags.IS_DARK_FOREST);
+	/** River banks and beaches: crow land only beside crow land ({@link #SHORE_LAND}). */
+	static final List<TagKey<Biome>> SHORES = List.of(BiomeTags.IS_RIVER, BiomeTags.IS_BEACH);
+	/** Never crow land, whatever else it is tagged. */
+	static final List<TagKey<Biome>> NOT_LANDS = List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_OCEAN, BiomeTags.IS_DEEP_OCEAN, BiomeTags.IS_BADLANDS,
+		ConventionalBiomeTags.IS_DESERT, ConventionalBiomeTags.IS_JUNGLE, ConventionalBiomeTags.IS_MOUNTAIN_PEAK, ConventionalBiomeTags.IS_CAVE);
 	/** Jaymo's Kitchen's body lying out. */
 	private static final Identifier CORPSE = Identifier.fromNamespaceAndPath("jaymoskitchen", "corpse");
 
@@ -118,6 +169,10 @@ public final class Crow extends Parrot {
 	private final Map<UUID, Long> friends = new HashMap<>();
 	private boolean leaving;
 	private int leftTicks;
+	/** Spawned in the wild (or summoned): it lives in the land for good. */
+	private boolean wild;
+	/** When a body last drew it to circle (tick count): its own roaming waits meanwhile. */
+	private int drawnAt = -1000;
 	/** One of a day's flock on open farmland ({@link FieldCrows}), not a hanging tree's: its pecks, how often it turned back from a guarded crop, its age. */
 	private boolean field;
 	private int fed, shy, fieldAge;
@@ -138,6 +193,102 @@ public final class Crow extends Parrot {
 		TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
 			EntityType.Builder.of(Crow::new, MobCategory.CREATURE).sized(0.5F, 0.9F).clientTrackingRange(8).build(key));
 		FabricDefaultAttributeRegistry.register(TYPE, Parrot.createAttributes());
+		SpawnPlacements.register(TYPE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Crow::checkSpawn);
+		Predicate<BiomeSelectionContext> lands = context -> {
+			for (TagKey<Biome> not : NOT_LANDS) {
+				if (context.hasTag(not)) {
+					return false;
+				}
+			}
+			for (TagKey<Biome> tag : LANDS) {
+				if (context.hasTag(tag)) {
+					return true;
+				}
+			}
+			for (TagKey<Biome> tag : SHORES) {
+				if (context.hasTag(tag)) {
+					return true;
+				}
+			}
+			return context.getBiomeKey().equals(Biomes.MEADOW);
+		};
+		BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld().and(lands), MobCategory.CREATURE, TYPE, SPAWN_WEIGHT, SPAWN_MIN, SPAWN_MAX);
+	}
+
+	/** Crow land: one of {@link #LANDS} (or the meadow), never one of {@link #NOT_LANDS}. */
+	static boolean crowLand(Holder<Biome> biome) {
+		for (TagKey<Biome> not : NOT_LANDS) {
+			if (biome.is(not)) {
+				return false;
+			}
+		}
+		if (biome.is(Biomes.MEADOW)) {
+			return true;
+		}
+		for (TagKey<Biome> tag : LANDS) {
+			if (biome.is(tag)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean shore(Holder<Biome> biome) {
+		for (TagKey<Biome> tag : SHORES) {
+			if (biome.is(tag)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Where a wild crow may spawn: under the open sky in daylight, on grass, leaves or logs (the parrot's ground), and on a
+	 * river bank or beach (sand or gravel too) only with crow land within {@link #SHORE_LAND}, not beside a desert.
+	 */
+	public static boolean checkSpawn(EntityType<Crow> type, LevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+		if (!level.canSeeSky(pos) || level.getRawBrightness(pos, 0) <= 8) {
+			return false;
+		}
+		BlockState below = level.getBlockState(pos.below());
+		Holder<Biome> biome = level.getBiome(pos);
+		if (!shore(biome) || crowLand(biome)) {
+			return below.is(BlockTags.PARROTS_SPAWNABLE_ON);
+		}
+		if (!below.is(BlockTags.PARROTS_SPAWNABLE_ON) && !below.is(BlockTags.SAND) && !below.is(Blocks.GRAVEL)) {
+			return false;
+		}
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4.0;
+			if (crowLand(level.getBiome(pos.offset((int) Math.round(Math.cos(a) * SHORE_LAND), 0, (int) Math.round(Math.sin(a) * SHORE_LAND))))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason,
+			@Nullable SpawnGroupData data) {
+		if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION || reason == EntitySpawnReason.SPAWNER
+			|| reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND) {
+			this.wild = true;
+		}
+		return super.finalizeSpawn(level, difficulty, reason, data);
+	}
+
+	/** A wild crow: it lives in the land for good, and goes back to it after a body. */
+	public boolean isWild() {
+		return this.wild;
+	}
+
+	/** A body draws it to circle now (HuntWays): its own roaming waits a moment. */
+	public void drawn() {
+		this.drawnAt = this.tickCount;
+	}
+
+	private boolean drawnNow() {
+		return this.tickCount - this.drawnAt < DRAWN_TICKS;
 	}
 
 	/** A crow on {@code perch}, living off the remains at {@code hanged}. */
@@ -156,9 +307,9 @@ public final class Crow extends Parrot {
 		return this.field;
 	}
 
-	/** Come down to a body lying out: no tree and no field, so no perch to keep to. */
+	/** Come down to a body lying out: no tree and no field, so no perch to keep to (and not one that lives here). */
 	private boolean carrion() {
-		return this.hanged == null && !this.field && this.shadowing == null;
+		return this.hanged == null && !this.field && this.shadowing == null && !this.wild;
 	}
 
 	/** Shadows {@code player} for their blood (KarmaMarks): the {@code stage}th crow over them. */
@@ -216,6 +367,7 @@ public final class Crow extends Parrot {
 		this.goalSelector.addGoal(5, new Peck());
 		this.goalSelector.addGoal(5, new PeckCrops());
 		this.goalSelector.addGoal(6, new ReturnToPerch());
+		this.goalSelector.addGoal(6, new Roam());
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 	}
 
@@ -725,6 +877,92 @@ public final class Crow extends Parrot {
 		}
 	}
 
+	/**
+	 * A wild crow about its own business: now and then it flits to a treetop or a patch of open ground near it (to a tree
+	 * only at night, to roost), and sits there.
+	 */
+	private final class Roam extends Goal {
+		private @Nullable Vec3 to;
+		private int ticks;
+
+		Roam() {
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			if (!Crow.this.wild || Crow.this.leaving || Crow.this.drawnNow()
+				|| Crow.this.getRandom().nextInt(Crow.this.onGround() ? ROAM_ODDS : ROAM_AIR_ODDS) != 0) {
+				return false;
+			}
+			this.to = Crow.this.roamSpot();
+			return this.to != null;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			Vec3 at = this.to;
+			return at != null && !Crow.this.leaving && !Crow.this.drawnNow() && this.ticks < ROAM_TICKS
+				&& Crow.this.position().distanceToSqr(at) > 0.36;
+		}
+
+		@Override
+		public void start() {
+			this.ticks = 0;
+			Crow.this.replan = 0;
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void tick() {
+			Vec3 at = this.to;
+			if (at == null) {
+				return;
+			}
+			this.ticks++;
+			if (Crow.this.position().distanceToSqr(at) > 6.0) {
+				Crow.this.flyTo(at, 1.0);
+			} else {
+				// (the last blocks straight in, onto the bough or the ground)
+				Crow.this.getMoveControl().setWantedPosition(at.x, at.y, at.z, 0.8);
+			}
+		}
+
+		@Override
+		public void stop() {
+			this.to = null;
+			Crow.this.getNavigation().stop();
+		}
+	}
+
+	/** The top of a tree near it, or a patch of open ground (by day, now and then); null if none turned up. */
+	private @Nullable Vec3 roamSpot() {
+		Level level = this.level();
+		boolean night = level instanceof ServerLevel server && !FieldCrows.daylight(server);
+		boolean tree = night || this.getRandom().nextFloat() < TREE_SHARE;
+		for (int i = 0; i < 10; i++) {
+			int x = Mth.floor(this.getX()) + this.getRandom().nextInt(ROAM_REACH * 2 + 1) - ROAM_REACH;
+			int z = Mth.floor(this.getZ()) + this.getRandom().nextInt(ROAM_REACH * 2 + 1) - ROAM_REACH;
+			if (!Loaded.made(level, x, z)) {
+				continue;
+			}
+			int y = level.getHeight(tree ? Heightmap.Types.MOTION_BLOCKING : Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			BlockPos on = new BlockPos(x, y - 1, z);
+			BlockState state = level.getBlockState(on);
+			if (!state.getFluidState().isEmpty() || !level.getBlockState(on.above()).isAir()) {
+				continue;
+			}
+			if (tree ? state.is(BlockTags.LEAVES) : state.isFaceSturdy(level, on, Direction.UP)) {
+				return new Vec3(x + 0.5, y, z + 0.5);
+			}
+		}
+		return null;
+	}
+
 	// ---- the step ----
 
 	@Override
@@ -866,6 +1104,7 @@ public final class Crow extends Parrot {
 		output.store("Friends", FRIENDS, known);
 		output.putBoolean("Leaving", this.leaving);
 		output.putBoolean("Field", this.field);
+		output.putBoolean("Wild", this.wild);
 	}
 
 	@Override
@@ -884,5 +1123,6 @@ public final class Crow extends Parrot {
 		});
 		this.leaving = input.getBooleanOr("Leaving", false);
 		this.field = input.getBooleanOr("Field", false);
+		this.wild = input.getBooleanOr("Wild", false);
 	}
 }

@@ -15,6 +15,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -27,15 +29,26 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Hunter and hunted (Andy's nature picks, 2026-11-26; {@link Nature}).
  * <ul>
- * <li><b>Birds over a kill</b>: a body lying out (Jaymo's Kitchen's) draws the carrion birds within {@link #CIRCLE_DRAW}
- * to circle over it ({@link #CIRCLE_HIGH} up and higher) for as long as it lies there: they wheel round it on the wing,
- * never hanging in one spot or landing beside it; by day, where there are none, a few crows come ({@link #CROWS_COME}).
+ * <li><b>Birds over a kill</b>: a body lying out (Jaymo's Kitchen's) draws the carrion birds to circle over it
+ * ({@link #CIRCLE_HIGH} up and higher) for as long as it lies there: they wheel round it on the wing, never hanging in one
+ * spot or landing beside it. Andy's picks (2026-12-18, "more attracted to body gatherings"): bodies within
+ * {@link #GATHER} of each other are one gathering, and it draws from {@link #CIRCLE_DRAW} for one body and
+ * {@link #DRAW_PER_BODY} further for each more, up to {@link #DRAW_MOST}; a bird weighs the gatherings in its reach by
+ * their size over their distance, so a heap a little further off wins over a lone body near it. Crows come by day in
+ * dry weather only.</li>
+ * <li><b>Birds come from beyond sight</b> (same picks: "instead of spawning atop bodies"): where too few carrion birds
+ * live near a gathering for its size (1 or 2 for one body, one more for each more, up to {@link #ARRIVALS_MOST}), by day
+ * the rest come in from out of view, at least {@link #ARRIVE_FAR} off at treetop height, on the wing: a carrion bird
+ * that lives in that land if one does (a vulture, an eagle), else a crow. None is ever made at or over a body.
  * Hungry hunters within {@link #CIRCLE_SEEN} see the circling and come over.</li>
  * <li><b>Carrion birds scatter</b> (Andy, 2026-12-01: "scatter when near any humanoids or hostile mobs, for pure self
  * preservation"): a person or a monster within {@link #SCATTER_NEAR} that the bird can see puts it to flight, up and away
@@ -52,6 +65,19 @@ import org.jspecify.annotations.Nullable;
 final class HuntWays {
 	static final int STEP_EVERY = 20;
 	static final double CIRCLE_DRAW = 64.0, CIRCLE_SEEN = 48.0, CIRCLE_HIGH = 12.0, CIRCLE_RADIUS = 6.0;
+	/** Bodies this near each other (blocks) are one gathering; each more body draws birds this much further, up to this far. */
+	static final double GATHER = 12.0, DRAW_PER_BODY = 32.0, DRAW_MOST = 192.0;
+	/** A bird weighs a gathering as its bodies over (its distance + this): a near lone body doesn't beat a heap just past it. */
+	static final double WEIGH_EASE = 16.0;
+	/** Bodies lying out this near a player (blocks) are found, and carrion birds this near one are steered. */
+	static final double BODY_LOOK = 128.0, BIRD_LOOK = 160.0;
+	/** Birds come in from at least this far off (to this much further), out of every player's view, this high over the treetops. */
+	static final double ARRIVE_FAR = 64.0, ARRIVE_SPREAD = 16.0;
+	static final int ARRIVE_RISE_MIN = 4, ARRIVE_RISE_SPREAD = 5;
+	/** The most birds a gathering has come in to it, and the tries at a hidden spot for each. */
+	static final int ARRIVALS_MOST = 8, ARRIVE_TRIES = 16;
+	/** Out of a player's view: behind them (further round than this from where they look, radians) or behind the land. */
+	static final double VIEW_HALF_ANGLE = Math.toRadians(70.0);
 	/** How far ahead round the ring (radians) a circling bird is sent each time, so it never reaches its point and hangs there. */
 	static final double CIRCLE_LEAD = 1.2;
 	/** Birds are steered this often (ticks): a scattering bird reacts within half a second, a circling one turns smoothly. */
@@ -59,7 +85,6 @@ final class HuntWays {
 	/** A person or a monster this near (blocks) puts a carrion bird to flight; it makes for a spot this far off and this far up. */
 	static final double SCATTER_NEAR = 12.0, SCATTER_FAR = 16.0, SCATTER_RISE = 8.0;
 	static final long KILL_KEPT = 20L * 60 * 4;
-	static final int CROWS_COME = 3;
 	static final double KILL_NEAR = 5.0;
 	static final double FOX_LOOK = 10.0, OWL_LOOK = 16.0, STRIKE_REACH = 1.6;
 	static final double FREEZE_SEEN = 10.0, BOLT_NEAR = 4.0, BOLT_PACE = 1.8;
@@ -71,6 +96,8 @@ final class HuntWays {
 
 	/** Bodies the birds have found: when. */
 	private static final Map<Entity, Long> FOUND = new WeakHashMap<>();
+	/** Bodies that have called the birds in ({@link #arrivals}): once each. */
+	private static final Map<Entity, Boolean> CALLED = new WeakHashMap<>();
 	/** Small prey bolting: which way it's turning. */
 	private static final Map<Mob, Integer> ZIG = new WeakHashMap<>();
 
@@ -144,7 +171,7 @@ final class HuntWays {
 
 	/** A body lying out under the open sky, near {@code p}. */
 	private static List<? extends Entity> bodies(ServerLevel level, ServerPlayer p, EntityType<?> corpse) {
-		return level.getEntities(corpse, p.getBoundingBox().inflate(Nature.NEAR), e -> e.isAlive() && level.canSeeSky(e.blockPosition().above()));
+		return level.getEntities(corpse, p.getBoundingBox().inflate(BODY_LOOK), e -> e.isAlive() && level.canSeeSky(e.blockPosition().above()));
 	}
 
 	private static void kills(ServerLevel level, ServerPlayer p) {
@@ -158,7 +185,11 @@ final class HuntWays {
 			if (found == null) {
 				FOUND.put(body, now);
 				found = now;
-				birdsFind(level, body);
+			}
+			if (!CALLED.containsKey(body) && com.jaymoskingdoms.FieldCrows.daylight(level)) {
+				// (once a body, the first daylight it lies in: one found at night calls them at dawn)
+				CALLED.put(body, Boolean.TRUE);
+				arrivals(level, body);
 			}
 			if (now - found > KILL_KEPT) {
 				continue;
@@ -176,11 +207,12 @@ final class HuntWays {
 	// ---- carrion birds: scattering, and circling a body ------------------------------------------------------------
 
 	/**
-	 * Every carrion bird near a player: one with a person or a monster near scatters; else, with a body lying out within
-	 * {@link #CIRCLE_DRAW}, it circles the nearest.
+	 * Every carrion bird near a player: one with a person or a monster near scatters; else it circles the gathering of
+	 * bodies that weighs most with it ({@link #pick}). A crow circles only by day in dry weather.
 	 */
 	private static void birds() {
-		for (Mob bird : Nature.of(Nature.CARRION_BIRDS)) {
+		Map<ServerLevel, List<Gathering>> gatherings = new java.util.HashMap<>();
+		for (Mob bird : Nature.of(Nature.CARRION_BIRDS, BIRD_LOOK)) {
 			if (!(bird.level() instanceof ServerLevel level) || !Nature.free(bird) || ownCourse(bird)) {
 				continue;
 			}
@@ -189,26 +221,77 @@ final class HuntWays {
 				scatter(bird, threat);
 				continue;
 			}
-			if (bird instanceof com.jaymoskingdoms.Crow crow && crow.tempted()) {
+			if (bird instanceof com.jaymoskingdoms.Crow crow && (crow.tempted() || !com.jaymoskingdoms.FieldCrows.daylight(level))) {
 				continue;
 			}
-			// (the bodies found lying out under the open sky, see kills)
-			Entity body = null;
-			double best = CIRCLE_DRAW * CIRCLE_DRAW;
-			for (Entity e : FOUND.keySet()) {
-				if (!e.isAlive() || e.level() != level || !level.canSeeSky(e.blockPosition().above())) {
-					continue;
+			Gathering g = pick(bird, gatherings.computeIfAbsent(level, HuntWays::gatherings));
+			if (g != null) {
+				if (bird instanceof com.jaymoskingdoms.Crow crow) {
+					crow.drawn();
 				}
-				double d = e.distanceToSqr(bird);
-				if (d < best) {
-					best = d;
-					body = e;
-				}
-			}
-			if (body != null) {
-				circle(bird, body);
+				circle(bird, g.centre());
 			}
 		}
+	}
+
+	/** Bodies lying together (within {@link #GATHER} of one): how many, and the middle of them. */
+	record Gathering(int bodies, Vec3 centre) {
+		/** How far it draws carrion birds: {@link #CIRCLE_DRAW} for one body, {@link #DRAW_PER_BODY} more for each more. */
+		double reach() {
+			return Math.min(DRAW_MOST, CIRCLE_DRAW + DRAW_PER_BODY * (this.bodies - 1));
+		}
+	}
+
+	/** The bodies found lying out under the open sky in {@code level} ({@link #kills}). */
+	private static List<Entity> lyingOut(ServerLevel level) {
+		List<Entity> out = new java.util.ArrayList<>();
+		for (Entity e : FOUND.keySet()) {
+			if (e.isAlive() && e.level() == level && level.canSeeSky(e.blockPosition().above())) {
+				out.add(e);
+			}
+		}
+		return out;
+	}
+
+	/** The gathering around {@code body}: every body found within {@link #GATHER} of it. */
+	private static Gathering around(Entity body, List<Entity> all) {
+		int n = 0;
+		Vec3 sum = Vec3.ZERO;
+		for (Entity e : all) {
+			if (e.distanceToSqr(body) <= GATHER * GATHER) {
+				n++;
+				sum = sum.add(e.position());
+			}
+		}
+		return n == 0 ? new Gathering(1, body.position()) : new Gathering(n, sum.scale(1.0 / n));
+	}
+
+	/** One gathering round each body found in {@code level} (a heap counted from each of its bodies; the bird takes the best). */
+	private static List<Gathering> gatherings(ServerLevel level) {
+		List<Entity> all = lyingOut(level);
+		List<Gathering> out = new java.util.ArrayList<>(all.size());
+		for (Entity body : all) {
+			out.add(around(body, all));
+		}
+		return out;
+	}
+
+	/** The gathering in its reach that weighs most with {@code bird}: its bodies over its distance ({@link #WEIGH_EASE}). Null if none. */
+	private static @Nullable Gathering pick(Mob bird, List<Gathering> all) {
+		Gathering best = null;
+		double weight = 0.0;
+		for (Gathering g : all) {
+			double d = Math.sqrt(bird.distanceToSqr(g.centre()));
+			if (d > g.reach()) {
+				continue;
+			}
+			double w = g.bodies() / (d + WEIGH_EASE);
+			if (w > weight) {
+				weight = w;
+				best = g;
+			}
+		}
+		return best;
 	}
 
 	/** A crow minding its own tree, or flying off for good: the hunt leaves it be (its own goals fly it from strangers). */
@@ -262,12 +345,12 @@ final class HuntWays {
 	 * {@link #CIRCLE_HIGH} up to 4.5 higher, so the flock doesn't fly as one) and is sent {@link #CIRCLE_LEAD} ahead of where
 	 * it is round it, all the same way round.
 	 */
-	private static void circle(Mob bird, Entity body) {
+	private static void circle(Mob bird, Vec3 over) {
 		int id = bird.getId();
 		double r = CIRCLE_RADIUS + Math.floorMod(id, 3);
 		double h = CIRCLE_HIGH + Math.floorMod(id, 4) * 1.5;
-		double a = Math.atan2(bird.getZ() - body.getZ(), bird.getX() - body.getX()) + CIRCLE_LEAD;
-		fly(bird, body.position().add(Math.cos(a) * r, h, Math.sin(a) * r), 1.1);
+		double a = Math.atan2(bird.getZ() - over.z, bird.getX() - over.x) + CIRCLE_LEAD;
+		fly(bird, over.add(Math.cos(a) * r, h, Math.sin(a) * r), 1.1);
 	}
 
 	/** By the air's paths, or straight there if it has none (a bird sitting on the ground). */
@@ -277,24 +360,105 @@ final class HuntWays {
 		}
 	}
 
-	/** A body with no carrion birds about: by day, a few crows come down. */
-	private static void birdsFind(ServerLevel level, Entity body) {
-		for (Mob bird : Nature.of(Nature.CARRION_BIRDS)) {
-			if (bird.level() == level && bird.distanceToSqr(body) < CIRCLE_DRAW * CIRCLE_DRAW) {
+	/**
+	 * {@code body} has just been found lying out: if its gathering has fewer carrion birds about than its size calls for
+	 * (1 or 2 for one body, one more for each more, up to {@link #ARRIVALS_MOST}), by day in dry weather the rest fly in from
+	 * out of every player's view ({@link #arriveSpot}). Never at or over the body.
+	 */
+	private static void arrivals(ServerLevel level, Entity body) {
+		Gathering g = around(body, lyingOut(level));
+		int want = Math.min(ARRIVALS_MOST, g.bodies() + level.getRandom().nextInt(2));
+		double reach = g.reach();
+		int about = 0;
+		for (Mob bird : Nature.of(Nature.CARRION_BIRDS, BIRD_LOOK)) {
+			if (bird.level() == level && bird.isAlive() && !ownCourse(bird) && bird.distanceToSqr(g.centre()) <= reach * reach) {
+				about++;
+			}
+		}
+		for (int i = about; i < want; i++) {
+			Vec3 at = arriveSpot(level, g.centre());
+			if (at == null) {
 				return;
 			}
+			Mob bird = arrival(level, BlockPos.containing(at));
+			if (bird == null) {
+				return;
+			}
+			bird.snapTo(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(g.centre().z - at.z, g.centre().x - at.x)) - 90.0F, 0.0F);
+			bird.finalizeSpawn(level, level.getCurrentDifficultyAt(bird.blockPosition()), EntitySpawnReason.EVENT, null);
+			// (on the wing from the first tick, headed in: not dropped to flutter down)
+			Vec3 in = g.centre().subtract(at).multiply(1.0, 0.0, 1.0).normalize().scale(0.4);
+			bird.setDeltaMovement(in.x, 0.05, in.z);
+			level.addFreshEntity(bird);
+			circle(bird, g.centre());
 		}
-		if (level.isDarkOutside() || level.isRaining()) {
-			return;
-		}
-		for (int i = 0; i < CROWS_COME; i++) {
-			Entity crow = com.jaymoskingdoms.Crow.TYPE == null ? null : com.jaymoskingdoms.Crow.TYPE.create(level, EntitySpawnReason.EVENT);
-			if (crow != null) {
-				crow.snapTo(body.getX() + level.getRandom().nextGaussian() * 6.0, body.getY() + CIRCLE_HIGH + 6.0, body.getZ() + level.getRandom().nextGaussian() * 6.0,
-					level.getRandom().nextFloat() * 360.0F, 0.0F);
-				level.addFreshEntity(crow);
+	}
+
+	/**
+	 * A spot {@link #ARRIVE_FAR} to {@link #ARRIVE_SPREAD} further from {@code from}, a few blocks over the treetops, in
+	 * land that's loaded, and that no player near can see: behind them or behind the land. Null if none turned up.
+	 */
+	private static @Nullable Vec3 arriveSpot(ServerLevel level, Vec3 from) {
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < ARRIVE_TRIES; i++) {
+			double a = random.nextDouble() * Math.PI * 2.0;
+			double d = ARRIVE_FAR + random.nextDouble() * ARRIVE_SPREAD;
+			int x = Mth.floor(from.x + Math.cos(a) * d), z = Mth.floor(from.z + Math.sin(a) * d);
+			if (!com.jaymoskingdoms.Loaded.made(level, x, z)) {
+				continue;
+			}
+			double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + ARRIVE_RISE_MIN + random.nextInt(ARRIVE_RISE_SPREAD);
+			Vec3 at = new Vec3(x + 0.5, Math.min(y, level.getMaxY() - 2.0), z + 0.5);
+			if (unseen(level, at)) {
+				return at;
 			}
 		}
+		return null;
+	}
+
+	/** No player within {@link #BIRD_LOOK} could see {@code at}: it's behind them, or the land is in the way. */
+	private static boolean unseen(ServerLevel level, Vec3 at) {
+		double cos = Math.cos(VIEW_HALF_ANGLE);
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator() || p.position().distanceToSqr(at) > BIRD_LOOK * BIRD_LOOK) {
+				continue;
+			}
+			Vec3 eye = p.getEyePosition();
+			Vec3 to = at.subtract(eye);
+			if (to.lengthSqr() < 1.0E-4) {
+				return false;
+			}
+			if (p.getLookAngle().dot(to.normalize()) < cos) {
+				continue;
+			}
+			if (level.clip(new ClipContext(eye, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The bird that comes in at {@code at}: a carrion bird that lives in that land if one does (its biome spawns one: a
+	 * vulture, an eagle), else a crow. A crow that comes in so isn't a wild one: it goes again once the bodies are gone;
+	 * another kind stays in the land it lives in, as its own kind does.
+	 */
+	private static @Nullable Mob arrival(ServerLevel level, BlockPos at) {
+		List<EntityType<?>> native_ = new java.util.ArrayList<>();
+		var generator = level.getChunkSource().getGenerator();
+		for (net.minecraft.world.entity.MobCategory category : net.minecraft.world.entity.MobCategory.values()) {
+			for (var spawn : generator.getMobsAt(level, level.structureManager(), category, at).unwrap()) {
+				EntityType<?> type = spawn.value().type();
+				if (type.builtInRegistryHolder().is(Nature.CARRION_BIRDS) && !native_.contains(type)) {
+					native_.add(type);
+				}
+			}
+		}
+		EntityType<?> type = native_.isEmpty() ? com.jaymoskingdoms.Crow.TYPE : native_.get(level.getRandom().nextInt(native_.size()));
+		if (type == null) {
+			return null;
+		}
+		return type.create(level, EntitySpawnReason.EVENT) instanceof Mob mob ? mob : null;
 	}
 
 	/** Two hunters at one body: the smaller is driven off and goes hungry. */

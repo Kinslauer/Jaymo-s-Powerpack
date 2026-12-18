@@ -90,11 +90,16 @@ public final class Nature {
 
 	/** The loaded animals of {@code t} that are alive, in a server level, with a player near. */
 	static List<Mob> of(TagKey<EntityType<?>> t) {
+		return of(t, NEAR);
+	}
+
+	/** The loaded animals of {@code t} that are alive, in a server level, with a player within {@code near}. */
+	static List<Mob> of(TagKey<EntityType<?>> t, double near) {
 		Set<Mob> s = TRACKED.get(t);
 		if (s == null || s.isEmpty()) {
 			return List.of();
 		}
-		return s.stream().filter(m -> m.isAlive() && m.level() instanceof ServerLevel l && l.getNearestPlayer(m, NEAR) != null).toList();
+		return s.stream().filter(m -> m.isAlive() && m.level() instanceof ServerLevel l && l.getNearestPlayer(m, near) != null).toList();
 	}
 
 	/** "spring", "summer", "autumn", "winter", or null without Kitchen's seasons. */
