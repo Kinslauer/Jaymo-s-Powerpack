@@ -1006,7 +1006,7 @@ public class Gritshell extends ActingMonster {
 	}
 
 	@Override
-	protected float nextStep() {
+	protected float loadingHint() {
 		// a heavy tread: a step every block and a half of walking, as the mod's walk cycle
 		return this.moveDist + 1.5F;
 	}

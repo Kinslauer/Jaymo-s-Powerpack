@@ -332,7 +332,7 @@ public class TormentedVillagerEntity extends PathfinderMob implements GeoEntity 
     }
 
     @Override
-    protected float nextStep() {
+    protected float loadingHint() {
         return this.moveDist + STEP_DISTANCE;
     }
 

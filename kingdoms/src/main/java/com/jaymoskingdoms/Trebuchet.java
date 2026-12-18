@@ -164,7 +164,7 @@ public final class Trebuchet extends SiegeEngine {
 	}
 
 	@Override
-	protected Component nextStep() {
+	protected Component loadingHint() {
 		return Component.translatable(this.step() < WINCHES ? "hud.jaymoskingdoms.engine.trebuchet.winch"
 			: this.step() < STEPS ? "hud.jaymoskingdoms.engine.trebuchet.load" : "hud.jaymoskingdoms.engine.ready", this.step(), WINCHES);
 	}

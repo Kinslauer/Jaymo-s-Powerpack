@@ -85,7 +85,7 @@ public class OldTurtle extends ActingMonster {
 	}
 
 	@Override
-	protected float nextStep() {
+	protected float loadingHint() {
 		return this.moveDist + 2.0F;
 	}
 

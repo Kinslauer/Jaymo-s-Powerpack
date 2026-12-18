@@ -437,7 +437,7 @@ public class GhoulEntity extends AngerableGraveyardEntity implements GeoEntity {
     }
 
     @Override
-    protected float nextStep() {
+    protected float loadingHint() {
         return this.moveDist + (this.chaseTargetId != null ? CHASE_STEP_DISTANCE : WALK_STEP_DISTANCE);
     }
 

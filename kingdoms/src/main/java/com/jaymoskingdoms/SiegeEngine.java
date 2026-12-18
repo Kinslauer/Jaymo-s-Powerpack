@@ -127,7 +127,7 @@ public abstract class SiegeEngine extends Entity {
 	protected abstract boolean work(ServerLevel level, Player player, ItemStack held);
 
 	/** What its next loading step takes, for the line a player sees. */
-	protected abstract Component nextStep();
+	protected abstract Component loadingHint();
 
 	/** Looses its shot, laid at {@code lay}, by {@code by}; its steps are put back to the start after. */
 	protected abstract void loose(ServerLevel level, LivingEntity by, float lay);
@@ -195,7 +195,7 @@ public abstract class SiegeEngine extends Entity {
 	void looseBy(ServerLevel level, Player gunner) {
 		if (!this.ready() || this.getControllingPassenger() != gunner) {
 			if (this.finished()) {
-				gunner.sendOverlayMessage(this.nextStep().copy().withStyle(ChatFormatting.GRAY));
+				gunner.sendOverlayMessage(this.loadingHint().copy().withStyle(ChatFormatting.GRAY));
 			}
 			return;
 		}
@@ -239,7 +239,7 @@ public abstract class SiegeEngine extends Entity {
 			player.startRiding(this);
 			return InteractionResult.SUCCESS;
 		}
-		player.sendOverlayMessage(this.nextStep().copy().withStyle(ChatFormatting.GRAY));
+		player.sendOverlayMessage(this.loadingHint().copy().withStyle(ChatFormatting.GRAY));
 		return InteractionResult.SUCCESS;
 	}
 
