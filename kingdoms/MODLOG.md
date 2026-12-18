@@ -27329,3 +27329,73 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - Trees and buildings coming down tell Powers' FarSounds what fell, so players far off hear a crack as they give way and a thud as they land, carrying by size (about 48 blocks for a small tree, 128 for a giant).
 - Hooks: FallingTree.topple and FallSounds.givingWay (crack), FallSounds.crash and grouped landings of 6+ blocks (thud), Felled trees on the cut (Trees.felling) and on landing (FelledCompat.landed). New class FarHeard (object share jaymospowers:far_sound; without Powers, nothing).
 - Built; not played.
+
+## 0.22.90 (2026-12-18): Your own guild tavern, grown tier by tier (#3759)
+
+- A town's steward sells its guild tavern (250 emeralds' worth a tier) when nobody owns it yet: it becomes your
+  property, a shop you can keep or let, and its company stays.
+- A town that takes the guild's taverns has its builders offer tiers 1 and 2 of them among their designs.
+- Once a guild tavern is yours, its builders offer to grow it to the next tier, round the one you have: the bigger
+  tier's blocks go up where the old ones don't already match, paid in full up front (work, walk and, if you like, the
+  stores' materials), with a crate by the door for what you bring. When it's done your property grows with it and the
+  builders tell you so.
+- Your tavern stays in the town's book as its tavern, so townsfolk eat there and its adventurers' company, suppers and
+  rooms work as in the town's own.
+
+Built; not played. Not checked in game: that each grown tier lines up on the old one as the guild's own drawings do,
+and that the builders clear the old walls the bigger tier doesn't keep. A grown tavern's new kitchen may draw a new
+company while the old one still lingers; members living at your tavern come next.
+
+## 0.22.91 (2026-12-18): Siege engines part 8: the bombard (#3757)
+
+- **Bombard Plans** (three paper, gunpowder and an iron ingot; rich kingdoms' armourers sell them for 32 emeralds): five hammer strikes put up a short, thick iron gun bound in hoops on a heavy two-wheeled bed (planks, logs, then three lots of forged iron plates).
+- Loading, shown on the engine when you use it: gunpowder, then ram it home with an empty hand, then a shot, then light it. Attack from the seat to light it, or use flint and steel or a fire charge on it standing.
+- It fires the ship guns' shot, all seven kinds: round, heavy, shell, chain, grape, stone and fire. Each flies and lands as it does from a ship's gun, and the arc and landing ring follow the shot you loaded.
+- It turns slowly, lays from a little below level to 35 degrees up, and jumps back a little when it fires. It rolls: push it or hitch it to a horse or mule. Your company can crew it, taking powder and shot from a chest beside it or your pack.
+- Its shot spares your company, and cracks walls before it breaks them like the other engines.
+- Built; not played.
+
+## 0.22.92 (2026-12-18): A-Life board: one way of travelling unseen, places, roaming bands (#3758)
+
+Andy's STALKER A-Life picks b1-b7 (2026-12-18), the first of six parts.
+- **The board** (`Board`): everyone on the road out of sight is moved by one board with one set of rules. Caravans, couriers, envoys, elders, families moving house, camps' hunting parties and raiders keep their own records and business, but the board moves them on (along a King's Road where one runs, else straight), at most 24 records a tick, each one every 20 ticks with a player within 512 blocks and every 100 ticks further off (moved the more, so the pace is the same). One `[board]` line a game day in the log with the counts.
+- **Coming into sight** (b6): only with a player within 96 blocks, on loaded ground, and never where a player is looking: the spot, or up to 48 blocks back along the way they came, out of plain view; they walk in from the edge. If every spot is in plain view they wait just out of sight. Back on paper with no player within 128. (Before: each system had its own 48-112 block rules, and caravans appeared anywhere loaded.)
+- **Places** (`BoardPlaces`, b2): realm seats and villages (MCA's own too), every standing camp, the great lairs and the lost lodges, hunters' graves, exiles' cabins and evoker towers, landmarks, taverns, road inns, temples and mountain shrines, hunting grounds (a realm's hunting lodge, a hunters' watch, and two wild spots round each town and camp), mines, wells, and crossroads where two King's Roads meet away from towns. World-made dungeons and ruins have no record, so they aren't on it.
+- **Roaming bands** (`Bands`, `BandKits`, b3-b5): realm patrols (2 per kingdom, 1 per fiefdom), a band per bandit camp, hunters (every second town), pilgrims, merchants (a road trader with his beasts and hands) and adventurer parties (every fourth town), monster packs (wolves, or the dead walking; every third town). Names on paper until first seen, then their own people kept whole. A stay is a quarter to half a game day; from dusk people go to a night place (home if near, else a town, inn or tavern; bandits their camp or the wild) till morning; the dead hole up in a ruin by day, wolves at home. Choosing scores each place by what the kind likes, the leader's temper (greedy: mines and loot; dutiful: roads, wells, home; devout: shrines; timid: under a roof...) or a patrol realm's creed, the hour, rain, war (patrols toward an enemy's border, merchants and pilgrims away from the fighting) and distance, and picks at random among the best few.
+- **Joined up** (Andy's note on b1): lone walkers on paper (elders, families moving, couriers and envoys on foot) fall in with a caravan or a band of travellers going their way and keep its company; caravans out at dusk stop the night at an inn, tavern, well or crossroads on their road; patrols favour the roads where caravans are passing; hunting parties hunt at real hunting grounds; hunters' bands carry their game home and sell it into the town's stores. Hunting parties and raiders now really walk there and back on paper (before: a timer), so they're met on the way.
+- Built; not played. Unseen fights, aftermath and word come in the next parts.
+
+## 0.22.93 (2026-12-18): Gun jams: the tuning key jams TaCZ guns, Marksman and Gunslinger clear jams faster (#3760)
+
+Andy's gun jam picks, 2026-12-18.
+- **Powers' tuning key works on every TaCZ gun.** That covers the pack's own guns and the future's, and it works the same way as on the old guns: for a while each try is a click and a puff. A body with a TaCZ gun in hand now counts as armed for the key.
+- **Clearing a jammed gun is quicker for a Marksman**, at the class's reload speed. A Gunslinger is quicker again.
+- `TaczPerks` (the tuning key check on TaCZ's shot, `clearPace`, which it hands to the TaCZ Overhaul port's jams) and `GunJams.armed` changed.
+- Built; not played.
+
+## 0.22.94 (2026-12-18): Siege engines part 9: the arrow cart (#3761)
+
+- **Arrow Cart Plans** (three paper and a bow; rich kingdoms' armourers sell them for 12 emeralds): five hammer strikes put up a cart on two wheels with a rack of twelve tubes at its front (planks, logs, planks, string, a forged iron plate).
+- Loading, shown on the engine: fill the rack with arrows (as many as it still wants come off the stack you hold), then crank the springs with an empty hand. Sit at it and attack to loose all twelve at once in a spreading volley, three rows of four.
+- The arrows are plain ones and can be picked up where they land. Like any arrow they hit whoever they reach, your own people included.
+- It turns quickly, lays from a little below level to 30 degrees up, and rolls: push it or hitch it to a horse or mule. Your company can crew it, taking arrows from a chest beside it or your pack.
+- Built; not played.
+
+## 0.22.95 (2026-12-18): Your guild's members live at your tavern (#3762)
+
+- In a guild tavern you own, the adventurers of its company can be asked to join your guild and live there, for their
+  price, or for nothing once you know each other. The tavern has room for 3 members at its first tier, up to 28 at its
+  eighth, so growing it makes room for more.
+- Members don't follow you about: they keep their seat, eat and drink with the company, sleep in the tavern's beds at
+  night, and never go back to the road.
+- Hand a member a weapon, a shield or a piece of armour and they wear it, setting their own aside. Ask for it back, or
+  let them leave the guild, and it comes back to you while they put their own on again. One who dies drops what you
+  lent where they fall. The tavern's armoury kits members out as it does hired hands, and leaves lent pieces alone.
+- Members get better from the fights they win, a level at a time, never far past your own level. At each crossroads
+  of their own class's tree that their level reaches they take one way, which shows on their card, and each way makes
+  their class's move in a fight hit harder and makes them a little tougher.
+- A tavern grown to a bigger tier keeps one company, not two.
+- The "rumour" and "what would make this place better" questions now have their own spoken lines.
+
+Built; not played. Not checked in game: whether MCA ever swaps a lent piece of armour back out for one in the
+member's pack, and how members' levels (character levels) line up with class tree crossroads (class levels).

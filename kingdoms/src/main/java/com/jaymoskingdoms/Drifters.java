@@ -176,6 +176,10 @@ public final class Drifters {
 				continue;
 			}
 			Long came = v.getAttached(DRIFTER);
+			if (TavernMembers.is(v)) {
+				// (living at a player's guild tavern: TavernMembers)
+				continue;
+			}
 			if (came != null && now - came > LIFETIME_TICKS && level.getNearestPlayer(v, LEAVE_RANGE) == null) {
 				LOADED.remove(v);
 				PITCHED.remove(v.getUUID());

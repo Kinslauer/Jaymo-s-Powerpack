@@ -39,5 +39,17 @@
   "house_orders.jaymoskingdoms.menu.engine.none": "Put up a siege engine (set its plans down nearby first)",
   "house_orders.jaymoskingdoms.menu.engine.none.i_say": "Could your builders put up a siege engine?",
   "house_orders.jaymoskingdoms.engine.poor": "You need %s for the builders.",
-  "house_orders.jaymoskingdoms.engine.hired": "%s's builders will put up your engine. Leave its makings in a chest beside the outline, or stay near with them in your pack."
+  "house_orders.jaymoskingdoms.engine.hired": "%s's builders will put up your engine. Leave its makings in a chest beside the outline, or stay near with them in your pack.",
+  "item.jaymoskingdoms.bombard_plans": "Bombard Plans",
+  "item.jaymoskingdoms.bombard_plans.tip": "A short, thick iron gun on a heavy two-wheeled bed. It fires ship's shot of every kind. Load gunpowder, ram it home with an empty hand, put in the shot, then light it: attack from the seat, or use flint and steel or a fire charge on it.",
+  "entity.jaymoskingdoms.bombard": "Bombard",
+  "hud.jaymoskingdoms.engine.bombard.powder": "Load gunpowder (step 1 of 4)",
+  "hud.jaymoskingdoms.engine.bombard.ram": "Use with an empty hand to ram the powder home (step 2 of 4)",
+  "hud.jaymoskingdoms.engine.bombard.shot": "Put in a shot: round, heavy, shell, chain, grape, stone or fire (step 3 of 4)",
+  "hud.jaymoskingdoms.engine.bombard.light": "Loaded. Light it: attack from the seat, or use flint and steel or a fire charge on it (step 4 of 4)",
+  "item.jaymoskingdoms.arrow_cart_plans": "Arrow Cart Plans",
+  "item.jaymoskingdoms.arrow_cart_plans.tip": "A cart with a rack of twelve arrows on springs, loosed all at once in a spreading volley. Fill the rack with arrows, crank it with an empty hand, then sit at it and aim with your view.",
+  "entity.jaymoskingdoms.arrow_cart": "Arrow Cart",
+  "hud.jaymoskingdoms.engine.arrow_cart.fill": "Fill the rack with arrows (%s of %s)",
+  "hud.jaymoskingdoms.engine.arrow_cart.crank": "Use with an empty hand to crank the springs"
 }

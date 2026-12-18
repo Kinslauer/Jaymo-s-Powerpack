@@ -156,5 +156,16 @@
   "gui.jaymoskingdoms.house_view.bring.tip": "Hire them and fetch the wood and stone yourself, to a crate they leave on the site. Half their fee when you set the plan, half when you take the keys.",
   "gui.jaymoskingdoms.house_view.buy": "Use the town's stores (%s)",
   "gui.jaymoskingdoms.house_view.buy_none": "Use the town's stores",
-  "gui.jaymoskingdoms.house_view.buy.tip": "Hire them and have the materials taken from the town's stores at market price, added to the first half of the bill."
+  "gui.jaymoskingdoms.house_view.buy.tip": "Hire them and have the materials taken from the town's stores at market price, added to the first half of the bill.",
+  "house_orders.jaymoskingdoms.design.guild": "The guild's tavern, tier %s",
+  "house_orders.jaymoskingdoms.one.grow": "Grow the tavern to tier %s",
+  "house_orders.jaymoskingdoms.grow.words": "Tier %s goes up round the one you have: %s blocks to lay, %s for the work, paid in full now. Will you bring the materials, or shall we take them from the stores?",
+  "house_orders.jaymoskingdoms.grow.bring": "I'll bring them",
+  "house_orders.jaymoskingdoms.grow.buy": "Take them from the stores (%s)",
+  "house_orders.jaymoskingdoms.news.grown": "Your tavern's built out. Room for the whole company now, and then some.",
+  "house_orders.jaymoskingdoms.grow.ordered": "A bigger house for a bigger guild. There'll be a crate by the door for materials.",
+  "house_orders.jaymoskingdoms.grow.in_way": "Something else of ours stands where the new wings would go. That has to be settled first.",
+  "house_orders.jaymoskingdoms.one.grow.i_say": "The guild's outgrowing the place. Build it out another tier.",
+  "house_orders.jaymoskingdoms.grow.bring.i_say": "I'll fill the crate myself.",
+  "house_orders.jaymoskingdoms.grow.buy.i_say": "Use what's in your stores."
 }

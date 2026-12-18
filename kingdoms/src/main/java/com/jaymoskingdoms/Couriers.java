@@ -85,7 +85,7 @@ final class Couriers {
 	static final float PACE = 0.7F, RIDE_PACE = 1.0F;
 	static final double WALK_SPEED = 0.12, RIDE_SPEED = 0.45, HORSE_SPEED = 0.3;
 	/** Seen: put in the world when a player is this close to where they've got to, taken out when none is this close and the goal is farther than {@link #LOCAL}. */
-	static final double APPEAR = 80.0, LEAVE = 112.0, LOCAL = 48.0;
+	static final double APPEAR = Board.APPEAR, LEAVE = Board.LEAVE, LOCAL = 48.0;
 	/** Farther than this, they walk a stage of this length at a time. */
 	static final double STAGE = 32.0;
 	/** No nearer for this long (ticks), seen, and they're helped over whatever is in their way: set this far on. */
@@ -162,7 +162,34 @@ final class Couriers {
 	private Couriers() {
 	}
 
+	/** On the {@link Board}: their errands out of the world. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "courier";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			for (Errand e : errands(server).values()) {
+				if (e.out()) {
+					ServerPlayer goal = goalPlayer(Factions.level(server), e);
+					out.accept(new Board.Unseen(this, e.courier().toString(), e.at(), goal != null ? goal.blockPosition() : e.home(), "post", 1));
+				}
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Errand e = errand(level.getServer(), UUID.fromString(id));
+			if (e != null && e.out()) {
+				travel(level, e, dt);
+			}
+		}
+	};
+
 	static void register() {
+		Board.join(TRAVELLER);
 		ServerTickEvents.END_SERVER_TICK.register(Couriers::tick);
 		ServerEntityEvents.ENTITY_LOAD.register(Couriers::loaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register(Couriers::unloaded);
@@ -491,11 +518,7 @@ final class Couriers {
 				step(level, v, e);
 			}
 		}
-		for (Errand e : List.copyOf(errands(server).values())) {
-			if (e.out()) {
-				travel(level, e);
-			}
-		}
+		// (their errands out of the world are the Board's to move on)
 	}
 
 	/** Who the leg is for, if they're in the Overworld now. */
@@ -541,7 +564,7 @@ final class Couriers {
 			// (otherwise: home, waiting for whoever it's for to be about)
 			return;
 		}
-		if (d > LOCAL && !near(level, courier.position(), LEAVE)) {
+		if (d > LOCAL && Board.gone(level, courier.position())) {
 			takeOut(level, courier, e);
 			return;
 		}
@@ -591,7 +614,7 @@ final class Couriers {
 	}
 
 	/** An errand in the record: on along the road toward the one it's for (or home), back in the world if someone's near. */
-	private static void travel(ServerLevel level, Errand e) {
+	private static void travel(ServerLevel level, Errand e, int dt) {
 		if (level.getEntity(e.courier()) instanceof Villager copy && !copy.isRemoved() && e.out()) {
 			STALE.add(copy);
 		}
@@ -609,13 +632,17 @@ final class Couriers {
 			}
 			return;
 		}
-		if (near(level, at, APPEAR) && level.isPositionEntityTicking(e.at())) {
-			putBack(level, e, e.at());
+		BlockPos toward = BlockPos.containing(to);
+		BlockPos in = Board.walkIn(level, e.at(), toward);
+		if (in != null) {
+			putBack(level, e, in);
 			return;
 		}
-		double step = (e.rides() ? RIDE_SPEED : WALK_SPEED) * EVERY;
-		Vec3 ahead = Roads.ahead(level, at, BlockPos.containing(to), step);
-		Vec3 next = ahead != null ? ahead : at.add(to.subtract(at).multiply(1.0, 0.0, 1.0).scale(Math.min(1.0, step / Math.max(d, 1.0E-3))));
+		if (Board.shouldHold(level, e.at(), toward)) {
+			return;
+		}
+		// (a walking courier keeps company on the road where he finds it; a rider goes his own pace)
+		Vec3 next = Board.onward(level, "courier", e.courier().toString(), at, toward, (e.rides() ? RIDE_SPEED : WALK_SPEED) * dt, !e.rides());
 		put(level.getServer(), e.at(BlockPos.containing(next)));
 	}
 

@@ -75,6 +75,8 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	private boolean hand;
 	/** A field mortar's shell ({@link #shell}): it bursts with a shell's fireball and plume. */
 	private boolean mortar;
+	/** (siege-bombard) Out of a player's bombard (theirs, or crewed for them): it spares their company. */
+	private boolean engine;
 	/** How long it may fly (ticks). */
 	private int lifespan = MAX_LIFE;
 	/** Its burst's reach, its shove and its fall per tick (a shot kind's own, else a plain ball's). */
@@ -127,12 +129,38 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	 * ball's id. A hand gun's: 0, as before.
 	 */
 	private int wears() {
-		return this.hand ? 0 : this.getId();
+		return this.hand && !this.mortar ? 0 : this.getId();
 	}
 
 	public @Nullable ShotKind kind() {
 		int i = this.entityData.get(KIND);
 		return i < 0 || i >= ShotKind.values().length ? null : ShotKind.values()[i];
+	}
+
+	/**
+	 * (siege-bombard) A bombard's shot of {@code kind}, fired for {@code by} (the player it's theirs, or whose company crews
+	 * it) from {@code muzzle} at {@code velocity}. As a wall gun's, but it spares {@code by}'s company.
+	 */
+	static void engine(ServerLevel level, LivingEntity by, Vec3 muzzle, Vec3 velocity, ShotKind kind) {
+		Cannonball ball = new Cannonball(TYPE, level);
+		ball.setOwner(by);
+		ball.engine = true;
+		ball.entityData.set(KIND, kind.ordinal());
+		ball.damage = kind.damage;
+		ball.burstRadius = kind.burst;
+		ball.knockback = kind.knockback;
+		ball.gravity = GRAVITY * kind.gravity;
+		ball.pit = kind.crater;
+		ball.lifespan = kind == ShotKind.GRAPE ? kind.life : MAX_LIFE;
+		ball.energy = com.jaymoskingdoms.sailing.Bombardment.kineticEnergy(kind);
+		ball.setPos(muzzle);
+		ball.setDeltaMovement(velocity);
+		level.addFreshEntity(ball);
+	}
+
+	/** Whether this ball spares {@code e}: a bombard's spares its player's company. */
+	private boolean spares(LivingEntity gunner, Entity e) {
+		return this.engine && gunner instanceof net.minecraft.world.entity.player.Player p && Company.ownedBy(e, p);
 	}
 
 	/** A hand gun's ball, fired by {@code shooter} (a guard or a player) from {@code muzzle} along {@code dir}. */
@@ -195,7 +223,7 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 		}
 		Entity owner = this.getOwner();
 		// ((0.7.295) a folk gunner or an MCA archer)
-		if (!(owner instanceof LivingEntity gunner) || !(this.hand || owner instanceof PathfinderMob && owner instanceof Worker)) {
+		if (!(owner instanceof LivingEntity gunner) || !(this.hand || this.engine || owner instanceof PathfinderMob && owner instanceof Worker)) {
 			this.discard();
 			return;
 		}
@@ -215,7 +243,8 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			next = hit.getLocation();
 		}
 		EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(level, this, pos, next, new AABB(pos, next).inflate(0.6),
-			e -> e != gunner && e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && !(e instanceof Cannon) && !(e == gunner.getVehicle()), 0.3F);
+			e -> e != gunner && e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && !(e instanceof Cannon) && !(e == gunner.getVehicle())
+				&& !this.spares(gunner, e), 0.3F);
 		if (entityHit != null) {
 			this.burst(level, gunner, entityHit.getLocation(), entityHit.getEntity());
 			return;
@@ -326,7 +355,7 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			boolean harms = gunner instanceof net.minecraft.world.entity.player.Player
 				? !(victim instanceof net.minecraft.world.entity.player.Player p && p.isCreative())
 				: Javelins.harms(gunner, victim) || gunner instanceof PathfinderMob crew && SiegeTrain.crew(crew) && SiegeTrain.harms(crew, victim);
-			if (d > radius || !harms) {
+			if (d > radius || !harms || this.spares(gunner, victim)) {
 				continue;
 			}
 			float share = (float) (1.0 - d / radius);

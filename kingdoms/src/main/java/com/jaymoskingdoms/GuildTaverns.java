@@ -75,7 +75,10 @@ final class GuildTaverns {
 	}
 
 	static void register() {
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> CACHE.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			CACHE.clear();
+			GROWN.clear();
+		});
 	}
 
 	// ---- the variant --------------------------------------------------------------------------------------------------
@@ -94,6 +97,58 @@ final class GuildTaverns {
 
 	static boolean marked(long variant) {
 		return (variant & CtovHalls.MARK_BITS) == MARK;
+	}
+
+	/** The marked variant for tier {@code tier} (a player's own tavern, ordered from a town's builders: {@link HouseOrders}). */
+	static long variant(int tier) {
+		return MARK | (long)(Math.clamp(tier, 1, TIERS) - 1) << TIER_SHIFT;
+	}
+
+	/** Tier {@code tier}'s offset into tier {@code tier + 1}, which is built round it (null: not found yet), by tier. */
+	private static final Map<Integer, int[]> GROWN = new HashMap<>();
+
+	/**
+	 * Where tier {@code small}'s blocks stand in {@code big} (the next tier, which takes it in: their tiers were drawn one
+	 * round the last): the offset {dx, dy, dz} at which most of the smaller one's blocks are the same in the bigger. Looked
+	 * for on a sample of its blocks, then kept.
+	 */
+	static int[] within(int tier, Blueprint small, Blueprint big) {
+		int[] known = GROWN.get(tier);
+		if (known != null) {
+			return known;
+		}
+		Map<Long, Block> at = new HashMap<>();
+		for (Blueprint.Placement p : big.blocks()) {
+			at.put(p.offset().asLong(), p.state().getBlock());
+		}
+		List<Blueprint.Placement> sample = new ArrayList<>();
+		int every = Math.max(1, small.blocks().size() / 300);
+		for (int i = 0; i < small.blocks().size(); i += every) {
+			if (!small.blocks().get(i).state().isAir()) {
+				sample.add(small.blocks().get(i));
+			}
+		}
+		int[] best = {0, 0, 0};
+		int most = -1;
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -small.width(); dx <= big.width(); dx++) {
+				for (int dz = -small.depth(); dz <= big.depth(); dz++) {
+					int same = 0;
+					for (Blueprint.Placement p : sample) {
+						BlockPos o = p.offset();
+						if (at.get(BlockPos.asLong(o.getX() + dx, o.getY() + dy, o.getZ() + dz)) == p.state().getBlock()) {
+							same++;
+						}
+					}
+					if (same > most) {
+						most = same;
+						best = new int[] {dx, dy, dz};
+					}
+				}
+			}
+		}
+		GROWN.put(tier, best);
+		return best;
 	}
 
 	/** The tier a marked variant was staked at. */

@@ -413,7 +413,7 @@ public abstract class SiegeEngine extends Entity {
 		this.fire(level, gunner, this.lay());
 	}
 
-	private void fire(ServerLevel level, LivingEntity by, float lay) {
+	protected void fire(ServerLevel level, LivingEntity by, float lay) {
 		this.loose(level, by, lay);
 		this.setStep(0);
 		level.broadcastEntityEvent(this, LOOSED);

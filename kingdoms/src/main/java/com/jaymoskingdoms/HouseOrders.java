@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import org.jspecify.annotations.Nullable;
 
@@ -75,12 +76,17 @@ public final class HouseOrders {
 		"fishery", "mason", "butcher");
 	// ================================================================================================================
 
-	/** An order's kind: a new house, a wing added to one they built, or a house mended. */
-	static final int NEW = 0, WING = 1, MEND = 2;
+	/**
+	 * An order's kind: a new house, a wing added to one they built, a house mended, or a guild tavern of theirs grown to its
+	 * next tier round itself ({@link GuildTaverns}, Andy's Taverns &amp; Adventurers pick g1).
+	 */
+	static final int NEW = 0, WING = 1, MEND = 2, GROW = 3;
 	/** Where an order stands. */
 	static final int PLANNED = 0, BUILDING = 1, GROUNDWORK = 2, AWAITING = 3, HANDED = 4, TEARDOWN = 5, LOST = 6;
 	/** News to tell the owner when they're next near a builder (bits). */
-	static final int STAKED = 1, SHORT = 2, DONE = 4, FORFEIT = 8, MENDED = 16, CALLED_OFF = 32, NO_CELLAR = 64, MINED = 128;
+	static final int STAKED = 1, SHORT = 2, DONE = 4, FORFEIT = 8, MENDED = 16, CALLED_OFF = 32, NO_CELLAR = 64, MINED = 128, GROWN = 256;
+	/** The guild's taverns a player can order new (the bigger ones are grown into from these). */
+	static final int GUILD_NEW_TIERS = 2;
 
 	/** One order (kept on the Overworld, {@link #ORDERS}). */
 	static final class Order {
@@ -569,6 +575,12 @@ public final class HouseOrders {
 				}
 			}
 		}
+		// (the adventurers' guild's own taverns, the small ones: a player's tavern grows from there, tier by tier)
+		if (Planner.entry(f, Planner.TAVERN) != null && GuildTaverns.takes(level, f)) {
+			for (int tier = 1; tier <= GUILD_NEW_TIERS; tier++) {
+				out.add(new Design(Planner.TAVERN, GuildTaverns.variant(tier), t("design.guild", tier)));
+			}
+		}
 		String me = player.getGameProfile().name();
 		for (String name : Designs.names(server)) {
 			if (Designs.author(server, name).equalsIgnoreCase(me) && Designs.entry(Designs.PREFIX + name) != null) {
@@ -815,6 +827,10 @@ public final class HouseOrders {
 					long mend = (long)missing * perBlock(server, f, player);
 					choices.add(Menus.Choice.of(t("one.mend", missing, Money.text(f, mend)), missing > 0 && refusal(server, player, f, false) == null
 						&& Money.canPay(player, f, mend), p -> mendTerms(level, p, speaker, f, id)));
+					if (guild(o) && GuildTaverns.tierOf(o.variant) < GuildTaverns.TIERS) {
+						choices.add(Menus.Choice.of(t("one.grow", GuildTaverns.tierOf(o.variant) + 1), refusal(server, player, f, false) == null,
+							p -> growTerms(level, p, speaker, f, id)));
+					}
 				}
 				words = t(o.kind == WING ? "one.handed_wing" : "one.handed");
 			}
@@ -923,6 +939,10 @@ public final class HouseOrders {
 	static void finished(ServerLevel level, Faction f, Order o) {
 		MinecraftServer server = level.getServer();
 		HouseSites.strike(level, o);
+		if (o.kind == GROW) {
+			grew(level, f, o);
+			return;
+		}
 		if (o.kind == MEND) {
 			o.news |= MENDED;
 			Order house = get(server, o.parent);
@@ -1008,6 +1028,7 @@ public final class HouseOrders {
 			}
 		}
 		Landlord.own(level, f, o.owner, o.min, o.max, o.paid + o.travel + o.goods);
+		stand(level, f, o, null);
 		ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
 		if (owner != null && Homesteads.of(level, o.owner) == null) {
 			Homesteads.grant(owner, level, middle);
@@ -1133,6 +1154,7 @@ public final class HouseOrders {
 			give(player, key);
 			boolean home = Homesteads.of(world, player.getUUID()) == null && Homesteads.grant(player, world, middle);
 			Landlord.own(world, f, o.owner, o.min, o.max, o.fee + o.travel + o.goods);
+			stand(world, f, o, null);
 			if (o.gift) {
 				GiftHouses.handed(server, player.getUUID(), f.id(), middle);
 			}
@@ -1233,6 +1255,214 @@ public final class HouseOrders {
 		start(server, f, o, Works.PREP);
 		HouseSites.pitch(level, f, o, l);
 		say(level, speaker, player, "mend.ordered");
+	}
+
+	// ---- growing a guild tavern ---------------------------------------------------------------------------------------
+
+	/**
+	 * {@code player} bought {@code b}, the town's guild tavern ({@link Landlord}): it's kept as a handed order of theirs, so
+	 * the town's builders can grow it as they would one they'd built for them.
+	 */
+	static void adopt(ServerLevel level, Faction f, ServerPlayer player, Works.Built b) {
+		MinecraftServer server = level.getServer();
+		Order o = new Order();
+		all(server);
+		o.id = Long.toString(next++);
+		o.faction = f.id();
+		o.owner = player.getUUID();
+		o.ownerName = player.getGameProfile().name();
+		o.entry = b.entry();
+		o.variant = b.variant();
+		o.kind = NEW;
+		o.stage = HANDED;
+		o.origin = b.min();
+		o.rotation = b.rotation().orElse(Rotation.NONE).ordinal();
+		o.min = b.min();
+		o.max = b.max();
+		o.height = b.max().getY() - b.min().getY() + 1;
+		o.laid = true;
+		long key = level.getRandom().nextLong();
+		o.key = key == 0L ? 1L : key;
+		o.done = Deeds.today(server);
+		all(server).put(o.id, o);
+		save(server);
+	}
+
+	/** {@code owner}'s own guild tavern, handed over to them, that {@code at} stands in; or null ({@link TavernMembers}). */
+	static @Nullable Order guildAt(MinecraftServer server, UUID owner, BlockPos at) {
+		for (Order o : all(server).values()) {
+			if (o.stage == HANDED && o.owner.equals(owner) && guild(o) && BoundingBox.fromCorners(o.min, o.max).isInside(at)) {
+				return o;
+			}
+		}
+		return null;
+	}
+
+	/** {@code o} is a guild tavern ({@link GuildTaverns}). */
+	static boolean guild(Order o) {
+		return o.entry.equals(Planner.TAVERN) && GuildTaverns.marked(o.variant);
+	}
+
+	/**
+	 * The next tier of {@code house}, a guild tavern, laid round it as it stands: their tiers were drawn each round the
+	 * last, so the old house's blocks fall where the bigger one has the same ({@link GuildTaverns#within}). Null if
+	 * there's no bigger tier or it can't be drawn.
+	 */
+	static Planner.@Nullable Layout grown(ServerLevel level, Faction f, Order house) {
+		int tier = GuildTaverns.tierOf(house.variant);
+		if (!guild(house) || tier >= GuildTaverns.TIERS) {
+			return null;
+		}
+		Blueprint small = blueprint(level, f, house.entry, house.variant), big = blueprint(level, f, house.entry, GuildTaverns.variant(tier + 1));
+		if (small == null || big == null || small.blocks().isEmpty()) {
+			return null;
+		}
+		int[] d = GuildTaverns.within(tier, small, big);
+		Rotation r = house.rotation();
+		BlockPos p = small.blocks().getFirst().offset();
+		BlockPos q = p.offset(d[0], d[1], d[2]);
+		// (the same block of both, where it stands now and where the bigger one has it: the bigger one's corner follows)
+		BlockPos origin = house.origin.offset(Planner.turn(small, p, r)).subtract(Planner.turn(big, q, r));
+		return Planner.layout(level, f, house.entry, big, origin, r, false, false);
+	}
+
+	/** What growing costs: the blocks to lay (those not already right) and their materials, as {@link #mend} counts them. */
+	private static int growCount(ServerLevel level, Planner.Layout l, Map<Item, Integer> eighths) {
+		int n = 0;
+		for (Planner.Op op : l.ops()) {
+			BlockState there = level.getBlockState(op.pos());
+			if (op.cost() != null && there != op.state() && Construction.clearable(there)) {
+				n++;
+				eighths.merge(op.cost().item(), op.cost().eighths(), Integer::sum);
+			}
+		}
+		return n;
+	}
+
+	/** Something else (another order's site) stands where the bigger tavern would. */
+	private static boolean inTheWay(MinecraftServer server, Order house, Planner.Layout l) {
+		BoundingBox grown = BoundingBox.fromCorners(l.min(), l.max().atY(l.min().getY() + l.height()));
+		for (Order o : all(server).values()) {
+			if (o != house && !o.id.equals(house.id) && o.stage != PLANNED && o.stage != LOST && !house.id.equals(o.parent)
+				&& grown.intersects(BoundingBox.fromCorners(o.min, o.max))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void growTerms(ServerLevel level, ServerPlayer player, LivingEntity speaker, Faction f, String id) {
+		MinecraftServer server = level.getServer();
+		Order house = get(server, id);
+		Planner.Layout l = house == null ? null : grown(level, f, house);
+		if (l == null) {
+			one(level, player, speaker, f, id);
+			return;
+		}
+		if (inTheWay(server, house, l)) {
+			say(level, speaker, player, "grow.in_way");
+			return;
+		}
+		Map<Item, Integer> eighths = new LinkedHashMap<>();
+		int n = growCount(level, l, eighths);
+		long fee = (long)n * perBlock(server, f, player);
+		List<Menus.Choice> choices = new ArrayList<>();
+		choices.add(Menus.Choice.of(t("grow.bring"), p -> grow(level, p, speaker, f, id, false)));
+		choices.add(Menus.Choice.of(t("grow.buy", Money.text(f, goods(server, eighths))), p -> grow(level, p, speaker, f, id, true)));
+		choices.add(Menus.Choice.of(t("back"), p -> one(level, p, speaker, f, id)));
+		Menus.ask(player, speaker, t("grow.words", GuildTaverns.tierOf(house.variant) + 1, n, Money.text(f, fee)), choices);
+	}
+
+	/** The bigger tavern is ordered: paid in full (as a mending is), and the crew go to it. */
+	private static void grow(ServerLevel level, ServerPlayer player, LivingEntity speaker, Faction f, String id, boolean buy) {
+		MinecraftServer server = level.getServer();
+		Order house = get(server, id);
+		if (house == null || !house.owner.equals(player.getUUID()) || house.stage != HANDED || refusal(server, player, f, false) != null) {
+			return;
+		}
+		Planner.Layout l = grown(level, f, house);
+		if (l == null || inTheWay(server, house, l)) {
+			return;
+		}
+		Map<Item, Integer> eighths = new LinkedHashMap<>();
+		int n = growCount(level, l, eighths);
+		int distance = (int)Math.sqrt(Builders.depot(f).distSqr(house.origin.atY(Builders.depot(f).getY())));
+		long fee = (long)n * perBlock(server, f, player);
+		long walk = travel(distance);
+		long goods = buy ? goods(server, eighths) : 0L;
+		long due = fee + walk + goods;
+		if (!Money.charge(player, f, due)) {
+			player.sendOverlayMessage(t("plan.poor", Money.text(f, due)));
+			return;
+		}
+		toTown(server, f, due);
+		Order o = new Order();
+		o.id = Long.toString(next++);
+		o.faction = f.id();
+		o.owner = player.getUUID();
+		o.ownerName = player.getGameProfile().name();
+		o.entry = house.entry;
+		o.variant = GuildTaverns.variant(GuildTaverns.tierOf(house.variant) + 1);
+		o.kind = GROW;
+		o.parent = house.id;
+		o.buy = buy;
+		o.stage = BUILDING;
+		o.origin = l.min();
+		o.rotation = house.rotation;
+		o.height = l.height();
+		o.min = l.min();
+		o.max = l.max().atY(l.min().getY() + Math.max(0, l.height() - 1));
+		o.far = distance > NEAR;
+		o.fee = fee;
+		o.paid = fee;
+		o.travel = walk;
+		o.goods = goods;
+		o.blocks = n;
+		o.laid = true;
+		o.key = house.key;
+		o.crate = house.crate;
+		all(server).put(o.id, o);
+		start(server, f, o, Works.PREP);
+		HouseSites.pitch(level, f, o, l);
+		say(level, speaker, player, "grow.ordered");
+	}
+
+	/** {@code o}, a growing, is done: the tavern is the bigger tier now, and the town's record of the smaller one goes. */
+	private static void grew(ServerLevel level, Faction f, Order o) {
+		MinecraftServer server = level.getServer();
+		Order house = get(server, o.parent);
+		if (house != null) {
+			BlockPos oldMin = house.min, oldMax = house.max;
+			house.variant = o.variant;
+			house.origin = o.origin;
+			house.min = o.min;
+			house.max = o.max;
+			house.height = o.height;
+			house.news |= GROWN;
+			// (the property grows with it: Landlord)
+			Landlord.widen(level, house.owner, oldMin, oldMax, house.min, house.max);
+			stand(level, f, house, oldMin);
+		}
+		all(server).remove(o.id);
+		save(server);
+	}
+
+	/**
+	 * {@code o}, a player's guild tavern, stands in the town's book as one of its buildings (as the town's own tavern
+	 * would), so its suppers, its company and the townsfolk's meals find it ({@link Meals#eateries}); {@code was}, if
+	 * not null, is where the smaller tier it grew from stood, whose record it takes the place of.
+	 */
+	private static void stand(ServerLevel level, Faction f, Order o, @Nullable BlockPos was) {
+		if (!guild(o) || o.kind != NEW) {
+			return;
+		}
+		Works.update(level.getServer(), f.id(), s -> {
+			List<Works.Built> built = new ArrayList<>(s.built());
+			built.removeIf(b -> b.entry().equals(Planner.TAVERN) && GuildTaverns.marked(b.variant()) && (b.min().equals(o.min) || b.min().equals(was)));
+			built.add(new Works.Built(o.entry, o.min, o.max, java.util.Optional.of(o.rotation()), o.variant, 0L, level.getGameTime()));
+			return s.withBuilt(built);
+		});
+		Planner.forget(f.id());
 	}
 
 	// ---- the round --------------------------------------------------------------------------------------------------
@@ -1393,6 +1623,9 @@ public final class HouseOrders {
 		} else if ((o.news & MENDED) != 0) {
 			bit = MENDED;
 			key = "news.mended";
+		} else if ((o.news & GROWN) != 0) {
+			bit = GROWN;
+			key = "news.grown";
 		} else if ((o.news & NO_CELLAR) != 0) {
 			bit = NO_CELLAR;
 			key = "news.no_cellar";

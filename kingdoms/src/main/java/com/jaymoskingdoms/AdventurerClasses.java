@@ -118,9 +118,7 @@ final class AdventurerClasses {
 		v.setAttached(CLASS, cls.key());
 		v.setAttached(LEVEL, level);
 		LOADED.add(v);
-		int n = Math.min(level, COUNTED);
-		base(v.getAttribute(Attributes.MAX_HEALTH), HEALTH + n * HEALTH_A_LEVEL);
-		base(v.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE + n * DAMAGE_A_LEVEL);
+		restat(v);
 		v.setHealth(v.getMaxHealth());
 		List<ItemStack> gear = new java.util.ArrayList<>(Classes.gear(cls, cls.options.isEmpty() ? "" : cls.options.getFirst()));
 		// (Andy 2026-12-16, j12) a sellsword's weapon by class from the catalogue: a brute's warhammer, claymore or raiding axes, a
@@ -153,6 +151,19 @@ final class AdventurerClasses {
 			} else if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && v.getItemBySlot(slot).isEmpty()) {
 				keep(v, slot, piece);
 			}
+		}
+	}
+
+	/**
+	 * {@code v}'s health and blow for their level, and for the branches of their class's tree a member of a player's guild
+	 * has taken ({@link TavernMembers}).
+	 */
+	static void restat(Villager v) {
+		int n = Math.min(level(v), COUNTED);
+		base(v.getAttribute(Attributes.MAX_HEALTH), HEALTH + n * HEALTH_A_LEVEL + TavernMembers.branches(v).size() * TavernMembers.BRANCH_HEALTH);
+		base(v.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE + n * DAMAGE_A_LEVEL);
+		if (v.getHealth() > v.getMaxHealth()) {
+			v.setHealth(v.getMaxHealth());
 		}
 	}
 
@@ -199,7 +210,8 @@ final class AdventurerClasses {
 			return;
 		}
 		int n = Math.min(level(v), COUNTED);
-		float power = 2.0F + n * 0.12F;
+		// (a member's branches of their tree sharpen what their class does: TavernMembers)
+		float power = (2.0F + n * 0.12F) * (1.0F + TavernMembers.BRANCH_EDGE * TavernMembers.branches(v).size());
 		Vec3 at = foe.getBoundingBox().getCenter();
 		switch (cls) {
 			case MAGE, SORCERER, WARLOCK -> {

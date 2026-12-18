@@ -17249,3 +17249,44 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - The new sounds were made by `tools/gen_far_fall_sounds.py` from noise and tones (sounds/fall/far_crack_1-3, far_thud_1-3). Far sounds of one kind within 12 blocks of each other in half a second count as one, so a meteor's ring of blasts is a single rumble.
 - Classes: core/FarSounds (new: reach by size, the Far payload, object share jaymospowers:far_sound), mixin/FarBlastMixin (new, ServerExplosion.explode), client/sound/Blasts (far, FarSound; an explosion's own far layer is now the server's), client/sound/SoundTuning (far), client/mixin/FarSoundVolumeMixin (new), client/menu/SettingsCatalog.
 - Built; not played.
+
+## 0.36.63 (2026-12-18): Two pistols, fired from both hands (#3754)
+
+- **A pistol in each hand fires from each hand**, flintlock or modern (Andy, 2026-12-18: "yes and for modern guns too, i should be able to dual wield pistols"). Any gun TaCZ calls a pistol counts: our flintlock pistol and Void Flintlock, and the future's pistols. The cyclebow doesn't.
+  - Shots take turns: right, then left, then right. If one is empty, the other fires.
+  - The off hand's shot is TaCZ's own shot from that gun: its round, damage, ammo, rate of fire and sound. Everything tied to a shot comes with it too: the flintlock's flash and smoke at the left hand, wet misfires and Marksman perks.
+  - Before this, TaCZ only ever fired the main hand, so the pistols had to trade hands between shots.
+- **R reloads both pistols in turn.** The main one reloads first, then the two trade hands and the other reloads. If the main one is already full, R goes straight to the other. Flintlock pistols and the Void Flintlock still load themselves in the off hand while you shoot the other.
+- **Modern pistols in both hands use the one-handed hold.** Both arms come out, each holding its pistol, whatever hold the pistol normally uses.
+- **The four-pistol string with a lock-on is unchanged.**
+- **Not done yet:**
+  - In first person only the main hand's pistol is drawn. The off hand's shot is heard and its round flies, but you don't see that gun.
+  - A burst-fire pistol in the off hand fires only the first round of its burst.
+  - The off hand's shot uses the main pistol's attachments (a silencer or a laser on the main one counts for both).
+- Classes: armory/TwinGuns (new), DualFlintlocks, TaczFlintlocks, power/arsenal/ArsenalFlintlock; client/armory/TwinGunsClient (new), TaczOneHand; client/mixin/tacz/TaczTwinShootMixin, TaczTwinReloadMixin, TaczTwinHoldMixin (new).
+- Built; not played.
+
+## 0.36.64 (2026-12-18): Gun jams: every modern gun, twice as often wet, three kinds, R clears, NPCs jam too (#3760)
+
+Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on his gun jam picks page. These are the rules. The Tarkov-style clearing move and the "Jammed!" callout come next.
+- **Every modern TaCZ gun can jam.** Before, only the 305 guns in TaCZ Overhaul's catalog could. A gun missing from the catalog now wears at its kind's rate and jams like the rest.
+  - The old-world gunpack guns don't wear-jam. That covers the muskets, flintlocks, handgonne, arquebus, fire cannon and repeaters. They keep their own wet misfires and fizzles.
+- **How often:**
+  - Overhaul's numbers are unchanged. A gun above 80% condition never jams, one at 50 to 80% jams 5% of shots, and one near broken jams up to 10%.
+  - The chance doubles while the gun is wet: out in the rain, standing in water, soaked through, or under water or crawled through mud in the last two minutes. A gun in good condition still never jams.
+- **Three kinds of jam:**
+  - A misfire is the commonest.
+  - A failure to eject is less common.
+  - A feed jam is the rarest.
+  - Bolt, pump, lever and break-open guns and revolvers only ever misfire.
+  - The gun's tooltip names the kind.
+- **R clears a jam** instead of reloading. A misfire takes 0.8 s, a failure to eject 1.2 s and a feed jam 2.5 s. A Marksman clears faster, and a Gunslinger faster again.
+  - Put the gun away mid-clear and it's still jammed.
+  - T only inspects now. It used to clear the jam.
+- **Twin pistols:** a jammed pistol doesn't take its turn, so the other one fires. R clears the main one first. A jammed off-hand pistol is traded into the main hand and cleared there.
+- **The future's gunners** wear their guns with every shot and jam with the same odds. They clear in the same time, and drop the burst and duck into cover meanwhile, so a jam is a gap you can rush.
+  - Powers' tuning key, turned on one of them, stops its gun the same way it stops the old guns: each try is a click and a puff.
+- For now a jam is a dry click and the clear is a rack sound. The animated clear and the callout come in the next part.
+- TaCZ Overhaul port: `limb/Jams` and `JamsClient` are new. `GunJamRev173`, `GunJamClientRev173`, `ClientReloadMixin` and the tooltip changed, and the port's version is 2.1-26.3-jaymo.3.
+- Powers: `armory/OverhaulJams` is new. `FutureGuns` and `TwinGunsClient` changed.
+- Built; not played.

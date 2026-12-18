@@ -146,6 +146,10 @@ final class Caravans {
 			return new Caravan(this.id, this.home, this.lord, this.back, pos.immutable(), this.carts, this.guards, this.mounted, this.started, this.stopUntil, this.rig, this.trade, this.hold, this.smuggle);
 		}
 
+		Caravan resting(long stopUntil) {
+			return new Caravan(this.id, this.home, this.lord, this.back, this.at, this.carts, this.guards, this.mounted, this.started, stopUntil, this.rig, this.trade, this.hold, this.smuggle);
+		}
+
 		Caravan carts(List<Map<String, Integer>> carts) {
 			return new Caravan(this.id, this.home, this.lord, this.back, this.at, List.copyOf(carts), this.guards, this.mounted, this.started, this.stopUntil, this.rig, this.trade, this.hold, this.smuggle);
 		}
@@ -195,7 +199,38 @@ final class Caravans {
 	private Caravans() {
 	}
 
+	/** Unseen, a caravan out at dusk stops the night where it finds an inn, a tavern, a well or a crossroads this near (blocks). */
+	static final double REST_NEAR = 48.0;
+
+	/** On the {@link Board}: caravans on the road out of sight. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "caravan";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			for (Caravan c : all(server)) {
+				if (!LIVE.containsKey(c.id())) {
+					Faction home = Factions.get(server, c.home()), lord = Factions.get(server, c.lord());
+					BlockPos goal = home == null || lord == null ? c.at() : goal(server, c, home, lord);
+					out.accept(new Board.Unseen(this, Integer.toString(c.id()), c.at(), goal, "f:" + c.home(), 2 + c.carts().size() + c.guards()));
+				}
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Caravan c = get(level.getServer(), Integer.parseInt(id));
+			if (c != null && !LIVE.containsKey(c.id())) {
+				unseen(level, c, dt);
+			}
+		}
+	};
+
 	static void register() {
+		Board.join(TRAVELLER);
 		Folk.defineRole(new Folk.Role(CARTER, "carter", false, false, null, (folk, faction) -> {
 			folk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.LEAD));
 			folk.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
@@ -877,10 +912,14 @@ final class Caravans {
 
 	// ---- on the road --------------------------------------------------------------------------------------------------
 
-	/** Every caravan moved on: in the world where it's seen, in the record where it isn't. */
+	/** Every caravan in the world moved on (those out of sight are the {@link Board}'s, {@link #unseen}). */
 	private static void tick(ServerLevel level, long now) {
 		MinecraftServer server = level.getServer();
 		for (Caravan c : all(server)) {
+			Live live = LIVE.get(c.id());
+			if (live == null) {
+				continue;
+			}
 			Faction home = Factions.get(server, c.home());
 			Faction lord = Factions.get(server, c.lord());
 			if (home == null || lord == null || home.fallen() || lord.fallen() || now - c.started() > LONGEST) {
@@ -889,39 +928,61 @@ final class Caravans {
 				remove(server, c, now + gap(server, c));
 				continue;
 			}
-			BlockPos goal = goal(server, c, home, lord);
-			Live live = LIVE.get(c.id());
 			// ((0.7.490) a monster-crewed caravan on Peaceful: its crew can't stay in the world, so it stays out of sight)
-			boolean unseen = TradeRoutes.unseenCrew(level, c);
-			if (live != null && unseen) {
+			if (TradeRoutes.unseenCrew(level, c)) {
 				vanish(level, c);
-				live = null;
-			}
-			if (live != null) {
-				drive(level, c, live, goal, now);
 				continue;
 			}
-			// unseen: on along the road, or round at its end
-			if (!unseen && level.isPositionEntityTicking(c.at())) {
-				appear(level, c);
-				continue;
-			}
-			if (now < c.stopUntil()) {
-				continue;
-			}
-			Vec3 at = Vec3.atBottomCenterOf(c.at());
-			Vec3 to = Vec3.atBottomCenterOf(goal);
-			double d = at.distanceTo(to);
-			if (d <= ARRIVE) {
-				reached(level, c, now);
-				continue;
-			}
-			// ((0.7.490) a handcart, or an ogre's cart, goes slower than a horse: TradeRoutes.pace)
-			double step = ROAD_SPEED * TICK * TradeRoutes.pace(level, c);
-			Vec3 road = Roads.ahead(level, at, goal, step);
-			Vec3 next = road != null ? road : at.add(to.subtract(at).scale(Math.min(1.0, step / d)));
-			put(server, c.at(BlockPos.containing(next)));
+			drive(level, c, live, goal(server, c, home, lord), now);
 		}
+	}
+
+	/** A caravan out of sight, {@code dt} ticks on: into the world near a player, resting, round at its end, or on along the road. */
+	private static void unseen(ServerLevel level, Caravan c, int dt) {
+		MinecraftServer server = level.getServer();
+		long now = level.getGameTime();
+		Faction home = Factions.get(server, c.home());
+		Faction lord = Factions.get(server, c.lord());
+		if (home == null || lord == null || home.fallen() || lord.fallen() || now - c.started() > LONGEST) {
+			vanish(level, c);
+			remove(server, c, now + gap(server, c));
+			return;
+		}
+		BlockPos goal = goal(server, c, home, lord);
+		boolean unseen = TradeRoutes.unseenCrew(level, c);
+		if (!unseen) {
+			BlockPos in = Board.walkIn(level, c.at(), goal);
+			if (in != null) {
+				appear(level, c.at(in));
+				return;
+			}
+		}
+		if (now < c.stopUntil()) {
+			return;
+		}
+		if (!unseen && Board.shouldHold(level, c.at(), goal)) {
+			return;
+		}
+		Vec3 at = Vec3.atBottomCenterOf(c.at());
+		Vec3 to = Vec3.atBottomCenterOf(goal);
+		double d = at.distanceTo(to);
+		if (d <= ARRIVE) {
+			reached(level, c, now);
+			return;
+		}
+		// (Andy's A-Life note b1) caught out at dusk, it stops the night at an inn, a well or a crossroads on its road
+		if (Bands.evening(level) && d > REST_NEAR * 2) {
+			BoardPlaces.Place rest = BoardPlaces.nearest(server, c.at(), REST_NEAR, p -> p.kind() == BoardPlaces.Kind.INN || p.kind() == BoardPlaces.Kind.TAVERN
+				|| p.kind() == BoardPlaces.Kind.WELL || p.kind() == BoardPlaces.Kind.CROSSROADS);
+			if (rest != null) {
+				long tod = Bands.timeOfDay(level);
+				put(server, c.at(rest.pos()).resting(now + Math.floorMod(24000L + Bands.MORNING - tod, 24000L)));
+				return;
+			}
+		}
+		// ((0.7.490) a handcart, or an ogre's cart, goes slower than a horse: TradeRoutes.pace)
+		double step = ROAD_SPEED * dt * TradeRoutes.pace(level, c);
+		put(server, c.at(BlockPos.containing(Board.move(level, at, goal, step))));
 	}
 
 	/** It's reached its goal: on to the far end's business, or home and done. */
@@ -978,7 +1039,7 @@ final class Caravans {
 			return;
 		}
 		Entity lead = carts.getFirst()[1];
-		if (!level.isPositionEntityTicking(lead.blockPosition())) {
+		if (!level.isPositionEntityTicking(lead.blockPosition()) || Board.gone(level, lead.position())) {
 			// out of sight: it goes on in the record from here
 			put(server, c.at(lead.blockPosition()));
 			vanish(level, c);

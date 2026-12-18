@@ -110,7 +110,19 @@ final class Taverns {
 
 	/** From {@link Adventurers}: tavern {@code key} stands at {@code house} and has a company. */
 	static void known(ServerLevel level, String key, BoundingBox house) {
-		TAVERNS.computeIfAbsent(level.dimension().identifier() + "/" + key, k -> new Tavern(k, house, level.dimension()));
+		String id = level.dimension().identifier() + "/" + key;
+		if (!TAVERNS.containsKey(id)) {
+			// (a guild tavern grown round the old one, its kitchen somewhere new: the old one's record goes, HouseOrders)
+			TAVERNS.values().removeIf(t -> {
+				boolean within = t.world == level.dimension() && !t.house.equals(house) && house.isInside(t.house.minX(), t.house.minY(), t.house.minZ())
+					&& house.isInside(t.house.maxX(), t.house.maxY(), t.house.maxZ());
+				if (within) {
+					release(level, t);
+				}
+				return within;
+			});
+		}
+		TAVERNS.computeIfAbsent(id, k -> new Tavern(k, house, level.dimension()));
 	}
 
 	/** The stove of the tavern at {@code house}, as last looked for; null if none. */
