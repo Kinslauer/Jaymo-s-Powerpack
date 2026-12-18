@@ -26820,3 +26820,10 @@ Built; not played.
   - captors don't grow suspicious of them, go looking for them, follow their blood, or "find" them in a search begun before the capture (`GuardWatch`, `Senses`, `SearchPlans`, `BodyFound`).
 - **Hired sellswords** (scalebanes, froglins, plague bearers, the watch beast) count as captors of the camp that keeps them: a scalebane kept its old aim after the capture and shot the downed captive again and again (`CaptiveConduct.captor`).
 - Built; not played.
+
+## 0.22.33 (2026-12-18): vows refuse a kill on the press (#3675)
+
+- **Vows**: `Vows.mayFinish` (helpless, kill and downed terms) lets Powers ask before an execution's film plays. Refused, the action bar says "... Do it again, and it lets you go" (new `.again` lines, no sneaking asked, since the kill's own press is Shift's). A second press within 10 s breaks the vow, as a blow does.
+- **The Truth**: executing a foe who fought you (hurt you, or was after you, in the last 5 minutes) isn't killing (`Vows.fairEnd`, `foughtYou`). Any other killing blow still counts.
+- **Captive march**: out cold 15 s (`TakenAlive.MARCH_OUT`) instead of the whole way, then coming to on the captor's shoulder (Powers). Set down at the camp or dropped on the way, no new black (`PowersCompat.setDownCarried`).
+- Built; not played.

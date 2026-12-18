@@ -4904,3 +4904,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 
 - 26.3 crashes on an item particle built from an empty stack. Cutting boards, block boards, scavengers chewing meat or a pile that's gone, and animals eating food off the ground now skip the crumbs when there's nothing left, instead of crashing.
 - Found while fixing the Deck server crash from a villager drinking with an empty hand. Built; not played.
+
+## 0.9.55 (2026-12-18): body menu on a beaten foe (#3675)
+
+- **Interact key**: a body drawn lying downed is no longer "someone you're fighting" (`InteractKey.fighting`), so the interact prompt and body menu show on a foe you just beat or still have locked on.
+- Built; not played.
