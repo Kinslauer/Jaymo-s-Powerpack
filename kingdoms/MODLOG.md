@@ -27364,3 +27364,11 @@ Andy's STALKER A-Life picks b1-b7 (2026-12-18), the first of six parts.
 - **Roaming bands** (`Bands`, `BandKits`, b3-b5): realm patrols (2 per kingdom, 1 per fiefdom), a band per bandit camp, hunters (every second town), pilgrims, merchants (a road trader with his beasts and hands) and adventurer parties (every fourth town), monster packs (wolves, or the dead walking; every third town). Names on paper until first seen, then their own people kept whole. A stay is a quarter to half a game day; from dusk people go to a night place (home if near, else a town, inn or tavern; bandits their camp or the wild) till morning; the dead hole up in a ruin by day, wolves at home. Choosing scores each place by what the kind likes, the leader's temper (greedy: mines and loot; dutiful: roads, wells, home; devout: shrines; timid: under a roof...) or a patrol realm's creed, the hour, rain, war (patrols toward an enemy's border, merchants and pilgrims away from the fighting) and distance, and picks at random among the best few.
 - **Joined up** (Andy's note on b1): lone walkers on paper (elders, families moving, couriers and envoys on foot) fall in with a caravan or a band of travellers going their way and keep its company; caravans out at dusk stop the night at an inn, tavern, well or crossroads on their road; patrols favour the roads where caravans are passing; hunting parties hunt at real hunting grounds; hunters' bands carry their game home and sell it into the town's stores. Hunting parties and raiders now really walk there and back on paper (before: a timer), so they're met on the way.
 - Built; not played. Unseen fights, aftermath and word come in the next parts.
+
+## 0.22.93 (2026-12-18): Gun jams: the tuning key jams TaCZ guns, Marksman and Gunslinger clear jams faster (#3760)
+
+Andy's gun jam picks, 2026-12-18.
+- **Powers' tuning key works on every TaCZ gun.** That covers the pack's own guns and the future's, and it works the same way as on the old guns: for a while each try is a click and a puff. A body with a TaCZ gun in hand now counts as armed for the key.
+- **Clearing a jammed gun is quicker for a Marksman**, at the class's reload speed. A Gunslinger is quicker again.
+- `TaczPerks` (the tuning key check on TaCZ's shot, `clearPace`, which it hands to the TaCZ Overhaul port's jams) and `GunJams.armed` changed.
+- Built; not played.
