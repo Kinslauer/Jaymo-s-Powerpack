@@ -469,6 +469,18 @@ public abstract class SiegeEngine extends Entity {
 		return ItemStack.EMPTY;
 	}
 
+	/** (siege-war-ram) For an engine that isn't {@link #aimed}: whether a war party's crew should loose it now. */
+	protected boolean warLoose(ServerLevel level, PathfinderMob by) {
+		return false;
+	}
+
+	/** (siege-war-ram) A war party's, whole, its crew to be enlisted on {@link #haul}. */
+	void forWar() {
+		this.setDown(null);
+		this.haul = new Haul();
+		this.entityData.set(BUILT, this.parts().size());
+	}
+
 	/**
 	 * A war party's engine ({@link SiegeTrain}): pushed by its crew while {@link Haul#to} is set; set down, the first of them
 	 * puts it up if it came as parts (a part every {@link #BUILD_TICKS}, nothing needed), loads it from their own stores and
@@ -498,6 +510,13 @@ public abstract class SiegeEngine extends Entity {
 			if (!this.work(level, operator, ItemStack.EMPTY)) {
 				this.work(level, operator, this.warLoad());
 			}
+		}
+		if (!this.aimed()) {
+			if (this.ready() && now >= this.crewNext && this.warLoose(level, operator)) {
+				this.fire(level, operator, this.lay());
+				this.crewNext = now + CREW_STEP;
+			}
+			return;
 		}
 		if ((now + this.getId()) % CREW_LOOK == 0) {
 			double far = this.shotSpeed() * this.shotSpeed() / this.shotGravity();
