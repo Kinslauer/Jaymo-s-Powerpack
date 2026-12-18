@@ -27217,3 +27217,10 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Adventurers' lodges** (row r3): out in the wild, rarer than D&T's taverns (one in about 64 chunks across, kept 6 chunks from villages), a tier 4 or 5 guild tavern stands in the land's wood and stone, and holds a company of 8 to 10 adventurers (D&T's taverns keep 5 to 7). Plains, forests, birch and dark forests, taiga, snowy plains, savanna, desert and sparse jungle.
 - `GuildTaverns` (tier, variant mark `0x7A7E` with the tier, reskin, spots), `TavernLodges` (structure tag, `jaymoskingdoms:guild_reskin` processor), `Planner.variant`/`eligible`, `Buildings` (tavern for kingdoms, fiefdoms, villages at 24), `Adventurers` (`LODGE`), world gen `adventurers_lodge` (structure, pool, processor list, set, biome and structure tags), `tools/library_import.py` (`taverns_adventurers` source, `ta_swap`), `LIBRARY-CREDITS.md`, `library-licences/taverns_adventurers.txt`.
 - Built; not played. The lodges and the big halls haven't been seen in a world yet.
+
+## 0.22.78 (2026-12-18): siege engines, part 3: the bolt thrower (#3740)
+
+- **Bolt Thrower Plans** (paper and a crossbow; rich kingdoms' armourers sell them for 16 emeralds): five hammer strikes put it up (planks, logs, planks, two forged iron plates, string): a great crossbow on two wheels.
+- **Siege Bolts** (a forged arrow head from the Tool Station, two sticks and a feather): winch it back twice with an empty hand, lay a bolt in the channel, sit at it and attack. The bolt flies nearly flat and fast, runs through up to three people in a line (less hard each time), and stops in the first block it hits, where half the time it can be picked up again. It turns quickly to your view and lays from a little below level to 35 degrees up.
+- Classes: `BoltThrower`, `SiegeBolt`, client `BoltThrowerRenderer`, `SiegeBoltRenderer`.
+- Built; not played.
