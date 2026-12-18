@@ -5292,5 +5292,11 @@
 			"jaymospowers:gritshell/chain_hit_2"
 		],
 		"subtitle": "subtitles.jaymospowers.morning_star.chain_hit"
+	},
+	"chrono.leap_rewind": {
+		"sounds": [
+			"jaymospowers:chrono/leap_rewind"
+		],
+		"subtitle": "subtitles.jaymospowers.chrono.leap_rewind"
 	}
 }
