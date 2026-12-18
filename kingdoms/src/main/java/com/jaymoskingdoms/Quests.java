@@ -223,6 +223,8 @@ public final class Quests {
 
 	/** What {@code q} pays, paid: coins in the giver's realm's coin, its goods, and their settlement's good name ({@link Tales}, an ending). */
 	static void payOut(ServerLevel level, ServerPlayer player, Quest q) {
+		// (a job for the guild a player holds: TavernGuild)
+		TavernGuild.doneBy(player, TavernGuild.QUEST);
 		Faction f = Factions.get(level.getServer(), q.giver().faction());
 		if (q.reward().milli() > 0) {
 			Money.pay(player, f, q.reward().milli());

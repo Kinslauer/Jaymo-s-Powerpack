@@ -731,7 +731,9 @@ public final class Adventurers {
 		v.setAttached(Drifters.DRIFTER, Long.MAX_VALUE / 2);
 		v.setPersistenceRequired();
 		v.setHomeTo(table, 12);
-		AdventurerClasses.make(v, cls, AdventurerClasses.roll(level.getNearestPlayer(table.getX(), table.getY(), table.getZ(), 128.0, false) instanceof ServerPlayer p ? p : null, random));
+		// (a guild with a name draws better ones: TavernGuild)
+		AdventurerClasses.make(v, cls, AdventurerClasses.roll(level.getNearestPlayer(table.getX(), table.getY(), table.getZ(), 128.0, false) instanceof ServerPlayer p ? p : null, random)
+			+ TavernGuild.RECRUIT_LEVELS * TavernGuild.tierAt(level.getServer(), seat));
 		v.setAttached(LEAVES, now + STAY + random.nextInt(STAY_MORE));
 		LOADED.add(v);
 		if (!first) {
@@ -756,6 +758,10 @@ public final class Adventurers {
 		if (cls != null) {
 			words = TavernMembers.card(v, Component.translatable("adventurer.jaymoskingdoms.card", words, AdventurerClasses.level(v),
 				Component.translatable("class.jaymoskingdoms." + cls.key())));
+		}
+		if (TavernMembers.of(v, player) && v.getAttached(TavernMembers.MEMBER) instanceof TavernMembers.Member m) {
+			// (the guild's name, as it stands: TavernGuild)
+			words = Component.translatable("adventurer.jaymoskingdoms.guild.card", words, TavernGuild.title(player.level().getServer(), m.order()));
 		}
 		long today = v.level().getOverworldClockTime() / 24000L;
 		Map<String, Long> all = v.getAttachedOrElse(TALKED, Map.of());

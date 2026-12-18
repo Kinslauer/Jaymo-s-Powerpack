@@ -796,6 +796,16 @@ public final class Bounties {
 		level.setBlock(pos, state.setValue(BountyBoard.NOTICE, look), Block.UPDATE_CLIENTS);
 	}
 
+	/** A copy of {@code key}'s notice pinned at {@code pos} (a guild tavern's board: {@link TavernGuild}). */
+	static void post(ServerLevel level, BlockPos pos, String key) {
+		setNotice(level, pos, key);
+	}
+
+	/** The notice at {@code pos} comes off (a guild tavern's copy the town has dropped: {@link TavernGuild}). */
+	static void unpinAt(ServerLevel level, BlockPos pos) {
+		unpin(level, pos);
+	}
+
 	/** Whatever notice is on the board block at {@code pos} comes off. */
 	private static void unpin(ServerLevel level, BlockPos pos) {
 		Map<String, String> map = pinned(level);
@@ -1005,6 +1015,8 @@ public final class Bounties {
 	}
 
 	private static void pay(ServerLevel level, ServerPlayer player, LivingEntity ruler, Faction court, Bounty b, int emeralds, String how) {
+		// (a job for the guild a player holds: TavernGuild)
+		TavernGuild.doneBy(player, TavernGuild.BOUNTY);
 		remove(level.getServer(), b.key());
 		tearUp(player, b.key());
 		unpinAll(level, b.key());
