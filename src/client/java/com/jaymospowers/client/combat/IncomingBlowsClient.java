@@ -231,6 +231,27 @@ public final class IncomingBlowsClient {
 		}
 	}
 
+	/** How long (ticks) a blow's side lights on the weapon-side star (Andy's KingdomCome pick d8: 0.9 s, as theirs). */
+	static final int STAR_TICKS = 18;
+
+	/**
+	 * (Andy's KingdomCome pick d8) The side to meet the newest blow coming from {@code from} (the one locked) on, and its
+	 * colour (white, yellow or red), for the weapon-side star ({@code FlickStanceClient}): {@code {side, rgb}}, the side a
+	 * {@code Sides} one or {@code Sides.MIDDLE} for either middle side; null for none just now.
+	 */
+	public static int @org.jspecify.annotations.Nullable [] starCue(LivingEntity from) {
+		for (int i = CUES.size() - 1; i >= 0; i--) {
+			Cue cue = CUES.get(i);
+			if (cue.attacker() != from.getId() || cue.met >= 0 || now - cue.start() > Math.min(STAR_TICKS, cue.ticks() + LINGER)) {
+				continue;
+			}
+			int line = cue.line == IncomingBlows.NO_LINE ? com.jaymospowers.combat.GuardStances.MID : cue.line;
+			int rgb = cue.heavy() ? RED : cue.yellow() ? YELLOW : WHITE;
+			return new int[] {com.jaymospowers.combat.Sides.toMeet(from, line), rgb};
+		}
+		return null;
+	}
+
 	/** {@code attacker}'s blow met your guard, with {@code result}: its cue shows how ({@link #MET_TICKS}). */
 	private static void met(int attacker, int result) {
 		for (Cue cue : CUES) {
@@ -331,7 +352,7 @@ public final class IncomingBlowsClient {
 			float share = Mth.clamp(elapsed / cue.ticks(), 0.0F, 1.0F);
 			Guard.Shown shown = player.getAttached(Guard.SHOWN);
 			int keen = shown != null ? shown.keen() : 0;
-			int perfect = Guard.PERFECT_TICKS[keen] + (locked != null && locked.getId() == cue.attacker() ? Guard.LOCK_PERFECT_BONUS[keen] : 0);
+			int perfect = Guard.PERFECT_TICKS[keen];
 			boolean landed = elapsed >= cue.ticks();
 			// once it met your guard: how, and how long ago
 			float since = cue.met >= 0 ? now - cue.metAt + partial : -1.0F;

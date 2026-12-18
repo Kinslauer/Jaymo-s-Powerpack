@@ -62,12 +62,43 @@ public final class FlickStanceClient {
 
 	public static void init() {
 		ClientTickEvents.END_CLIENT_TICK.register(FlickStanceClient::tick);
+		// (Andy's KingdomCome pick d4) a perfect parry snaps the weapon to the counter's side, and readies the slow first instant
+		ClientPlayNetworking.registerGlobalReceiver(Sides.Snap.TYPE, (payload, context) -> snapped(context.client(), payload.side()));
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.combat.Guard.Parried.TYPE, (payload, context) -> {
+			LocalPlayer player = context.client().player;
+			if (payload.perfect() && player != null) {
+				slowUntil = player.level().getGameTime() + com.jaymospowers.combat.Guard.PERFECT_RIPOSTE_TICKS;
+			}
+		});
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> reset());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> reset());
 		HudElementRegistry.attachElementAfter(JaymosPowers.id("lock_on_marker"), JaymosPowers.id("weapon_side_star"), FlickStanceClient::star);
 	}
 
+	/** Until when (game time) the next blow is the riposte out of a perfect parry, its first instant held ({@link #RIPOSTE_HOLD_MS}). */
+	private static long slowUntil = Long.MIN_VALUE;
+	/** How long the riposte's body holds still as it starts (milliseconds): its first instant plays slow (Andy's pick d4). */
+	static final long RIPOSTE_HOLD_MS = 120L;
+
+	private static void snapped(Minecraft minecraft, int to) {
+		LocalPlayer player = minecraft.player;
+		if (player != null && flicking && Sides.valid(to)) {
+			side = to;
+			Sides.set(player, to);
+		}
+	}
+
+	/** From {@code FightingClient}: a blow was clicked. The first after a perfect parry starts held a moment, so its first instant plays slow. */
+	public static void blowClicked(LocalPlayer player) {
+		long now = player.level().getGameTime();
+		if (now <= slowUntil && slowUntil - now <= com.jaymospowers.combat.Guard.PERFECT_RIPOSTE_TICKS) {
+			slowUntil = Long.MIN_VALUE;
+			com.jaymospowers.client.HitStopClient.flick(player.getId(), player.getId(), RIPOSTE_HOLD_MS);
+		}
+	}
+
 	private static void reset() {
+		slowUntil = Long.MIN_VALUE;
 		flicking = false;
 		side = Sides.NONE;
 		accX = 0.0;
@@ -219,20 +250,25 @@ public final class FlickStanceClient {
 		if (!flicking || x < 0 || y < 0) {
 			return;
 		}
+		// (Andy's pick d8) the side to meet the blow coming lights in its colour (white, yellow or red), the side held stays gold
+		net.minecraft.world.entity.LivingEntity foe = LockOnClient.locked();
+		int[] cue = foe == null ? null : IncomingBlowsClient.starCue(foe);
 		for (int s = Sides.UP; s <= Sides.DOWN; s++) {
-			mark(graphics, x, y, s, s == side ? STAR_LIT : STAR_DIM);
+			boolean warned = cue != null && (cue[0] == s || cue[0] == Sides.MIDDLE && (s == Sides.LEFT || s == Sides.RIGHT));
+			int colour = warned ? 0xFF000000 | cue[1] : s == side ? STAR_LIT : STAR_DIM;
+			mark(graphics, x, y, s, colour, warned && s == side ? STAR_LIT : STAR_EDGE);
 		}
 	}
 
-	/** One mark: a small wedge on {@code s}'s side of the dot, its point outward, over a dark edge one pixel wider. */
-	private static void mark(GuiGraphicsExtractor graphics, int x, int y, int s, int colour) {
+	/** One mark: a small wedge on {@code s}'s side of the dot, its point outward, over an edge one pixel wider (gold: the side held meets the blow). */
+	private static void mark(GuiGraphicsExtractor graphics, int x, int y, int s, int colour, int edge) {
 		int dx = s == Sides.LEFT ? -1 : s == Sides.RIGHT ? 1 : 0;
 		int dy = s == Sides.UP ? -1 : s == Sides.DOWN ? 1 : 0;
 		// the wedge's base, nearest the dot
 		int bx = x + dx * STAR_REACH, by = y + dy * STAR_REACH;
 		for (int pass = 0; pass < 2; pass++) {
 			int grow = pass == 0 ? 1 : 0;
-			int fill = pass == 0 ? STAR_EDGE : colour;
+			int fill = pass == 0 ? edge : colour;
 			for (int k = -grow; k < STAR_SIZE + grow; k++) {
 				int half = Math.max(0, STAR_SIZE - 1 - k) + grow;
 				if (dy != 0) {

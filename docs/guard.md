@@ -29,6 +29,10 @@ each window configurable; it pairs with Better Combat.
     weapon on a 1 s cooldown, 2 feathers back, and your next blow on them within 2 s does 1.5x.
   - 6-12 ticks: **parry** (melee). Nothing taken, a smaller shove, 0.6 s stun, next blow within 1.25 s does 1.25x.
   - Locked onto the attacker: +2 / +4 ticks on those windows.
+  - Since Andy's KingdomCome: Combat - Continue picks (2026-12-18): perfect 0-8 ticks, parry to 18 (rank adds up to 2
+    more), a shield 8 more, no lock-on bonus; a tap of F holds the guard up through them; the guard must face the blow's
+    side or it only blocks (`Guard.facesBlow`, `Sides`); a block costs the blow's weight x (1 - the guard's
+    `blockQuality`) x 1.2, and run dry 55% of the blow comes through the broken guard.
   - Mashing: a raise within 15 ticks of the last one, which parried nothing, gets no window. A parry clears it.
 - `client/combat/GuardClient`: a small timing bar under the crosshair while the guard is up (white, gold, grey, with a
   red notch moving along), a flash when a parry lands; the lock-on lunge: locked on, with a weapon, a swing at a foe up to

@@ -44,8 +44,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Bastion</b>: a shoulder roll in place, or a slip to either side.</li>
  * </ul>
  * A blow or shot that would land within {@link #EVADE_TICKS} of the press misses. One that would land within the
- * guard's perfect-parry window of it ({@link Guard#PERFECT_TICKS}, {@link Guard#LOCK_PERFECT_BONUS} more when the
- * boxer is locked onto the attacker) is a <b>perfect evade</b>, and the next punch inside {@link #STRONG_TICKS} is the
+ * guard's perfect-parry window of it ({@link Guard#PERFECT_TICKS}; the lock-on bonus went with Andy's KingdomCome pick
+ * d2) is a <b>perfect evade</b>, and the next punch inside {@link #STRONG_TICKS} is the
  * style's strong attack: the uppercut out of a bob, the pull counter out of a pull (the longest reach in boxing and a
  * hard shove), the roll straight out of a shoulder roll (the hardest hit). A shoulder roll that isn't perfect still
  * turns the blow to a glance ({@link #GLANCE} of it) and earns a weaker straight. After a pull or a shoulder roll the
@@ -247,7 +247,7 @@ public final class BoxingEvades {
 		}
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
 		int keen = com.jaymospowers.combat.PassiveBlocks.keenTiming(player);
-		int window = Guard.PERFECT_TICKS[keen] + (attacker != null && LockOn.target(player) == attacker ? Guard.LOCK_PERFECT_BONUS[keen] : 0);
+		int window = Guard.PERFECT_TICKS[keen];
 		boolean perfect = age <= window;
 		if (attacker instanceof ServerPlayer boxer) {
 			// slipping a boxer's punch ends their row

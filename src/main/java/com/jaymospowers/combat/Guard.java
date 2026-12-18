@@ -84,8 +84,9 @@ import org.jspecify.annotations.Nullable;
  * stunned {@link #PERFECT_STUN}, a player's weapon knocked out of rhythm, feathers back, and your next blow on them
  * within {@link #PERFECT_RIPOSTE_TICKS} is a riposte ({@link #PERFECT_RIPOSTE}x). Arrows too.</li>
  * <li>Up to {@link #PARRY_TICKS} it's a parry: nothing taken, a smaller shove and stun, a lighter riposte.</li>
- * <li>Locked on (middle mouse) to the one swinging, both windows are longer ({@link #LOCK_PERFECT_BONUS},
- * {@link #LOCK_PARRY_BONUS}): watch your foe and the timing is easier.</li>
+ * <li>(Andy's KingdomCome picks d1-d3) the windows are the same for everyone ({@link #PERFECT_TICKS}), a shield's longer
+ * ({@link #SHIELD_PERFECT_BONUS}), with no lock-on bonus, and the guard must face the blow's side to parry it at all
+ * ({@link #facesBlow}).</li>
  * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) is parried only on a
  * raise timed tight to it ({@link #RED_PARRY_TICKS}, a perfect parry); any later and the guard only blocks it.</li>
  * <li>A yellow blow ({@link #UNBLOCKABLE_TAG}: a zombie's lunge, a spider's pounce) can't be blocked, only parried (the
@@ -116,11 +117,14 @@ import org.jspecify.annotations.Nullable;
 public final class Guard {
 	/**
 	 * (defence disciplines) A blow in the first this-many ticks of a raise is a perfect parry; up to the second, a parry; by
-	 * Keen Timing's rank (0 untrained, 3 the old windows: {@link PassiveBlocks#keenTiming}).
+	 * Keen Timing's rank ({@link PassiveBlocks#keenTiming}). Andy's KingdomCome: Combat - Continue picks d1/d2 (2026-12-18):
+	 * "Theirs as the base for everyone" (0.4 s perfect, then 0.5 s parry), "Rank adds up to 0.1 s on top, a shield adds
+	 * 0.4 s ({@link #SHIELD_PERFECT_BONUS}), and the lock-on bonus goes". A tap of the guard key opens them as a hold does
+	 * ({@code GuardKeyClient#TAP_TICKS}); held on past them, the guard blocks plainly.
 	 */
-	public static final int[] PERFECT_TICKS = {2, 3, 4, 5}, PARRY_TICKS = {6, 8, 10, 12};
-	/** Extra ticks on both windows against the one you're locked onto, by Keen Timing's rank. */
-	public static final int[] LOCK_PERFECT_BONUS = {1, 1, 2, 2}, LOCK_PARRY_BONUS = {2, 2, 3, 4};
+	public static final int[] PERFECT_TICKS = {8, 9, 9, 10}, PARRY_TICKS = {18, 19, 19, 20};
+	/** A shield's perfect window (and the parry window after it) this much longer (ticks; Andy's pick d2). */
+	public static final int SHIELD_PERFECT_BONUS = 8;
 	/**
 	 * Andy (2026-12-12): "can you make red attacks parryable with percise timing?" A red blow ({@link #UNPARRYABLE_TAG})
 	 * is parried only when it lands within this many ticks of the raise, by Keen Timing's rank: no more than the perfect
@@ -149,6 +153,8 @@ public final class Guard {
 	public static final float PERFECT_RIPOSTE = 1.5F;
 	/** Parry: the same, lighter. */
 	public static final int PARRY_STUN = 12, PARRY_RIPOSTE_TICKS = 25;
+	/** A perfect parry: feathers' units the parried player loses (3 feathers; Andy's KingdomCome pick d4). */
+	public static final int PERFECT_DRAIN = 3 * Feathers.SCALE;
 	/** (defence disciplines) A plain parry's feathers back. */
 	public static final int PARRY_REFUND = 2;
 	/** Feathers (halves) a shield block on its stance's line gives back ({@link #shieldMatched}). */
@@ -291,6 +297,7 @@ public final class Guard {
 		GuardStances.init();
 		Sides.init();
 		BlowLunge.init();
+		TiredArmour.init();
 		PayloadTypeRegistry.clientboundPlay().register(Parried.TYPE, Parried.CODEC);
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(item -> guardable(item) || HammerSlam.isWarhammer(item) || KnifeGuard.guards(item) || item instanceof SorasDagger
 			|| item instanceof com.jaymospowers.power.arsenal.GlassGauntlet.GauntletItem, (builder, lookup, item) ->
@@ -570,19 +577,32 @@ public final class Guard {
 		if (raise.eager || shot || red && projectile) {
 			return Timing.BLOCK;
 		}
+		if (!projectile && attacker != null && !facesBlow(player, attacker, player.getUseItem())) {
+			// (Andy's pick d3) a guard not facing the blow's side only blocks it, however well timed
+			return Timing.BLOCK;
+		}
 		int keen = PassiveBlocks.keenTiming(player);
 		if (red) {
 			// a red blow: only a raise timed tight to it parries it, and then perfectly; otherwise it's blocked as ever
 			return held <= RED_PARRY_TICKS[keen] ? Timing.PERFECT : Timing.BLOCK;
 		}
-		boolean watching = attacker != null && LockOn.target(player) == attacker;
-		if (held <= PERFECT_TICKS[keen] + (watching ? LOCK_PERFECT_BONUS[keen] : 0)) {
+		int shield = ShieldCraft.isShield(player.getUseItem()) ? SHIELD_PERFECT_BONUS : 0;
+		if (held <= PERFECT_TICKS[keen] + shield) {
 			return Timing.PERFECT;
 		}
-		if (!projectile && held <= PARRY_TICKS[keen] + (watching ? LOCK_PARRY_BONUS[keen] : 0)) {
+		if (!projectile && held <= PARRY_TICKS[keen] + shield) {
 			return Timing.PARRY;
 		}
 		return Timing.BLOCK;
+	}
+
+	/**
+	 * (Andy's KingdomCome pick d3) Whether {@code defender}'s guard, raised with {@code held}, faces the side {@code attacker}'s
+	 * blow comes from ({@link Sides#meets}): a small shield meets any side but the opposite, a great shield or a poleaxe any.
+	 */
+	public static boolean facesBlow(LivingEntity defender, LivingEntity attacker, ItemStack held) {
+		int need = Sides.toMeet(attacker, GuardStances.against(defender, attacker));
+		return Sides.meets(Sides.facing(defender), need, Sides.smallShield(held), Sides.greatShield(held) || Sides.poleaxe(held));
 	}
 
 	/**
@@ -611,6 +631,9 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
+		if (dealingThrough) {
+			return false;
+		}
 		if (deflected(player, source, amount) || autoParried(player, source, amount) || heldParried(player, source, amount)) {
 			return true;
 		}
@@ -672,11 +695,80 @@ public final class Guard {
 		// (a boxer's block costs by the blow, not by its weight: Boxing.blockCost)
 		if (melee && weaponGuard(guard) && player.isBlocking() && !(com.jaymospowers.boxing.Boxing.boxing(player)
 			? com.jaymospowers.boxing.Boxing.spend(player, com.jaymospowers.boxing.Boxing.blockCost(player))
-			: Feathers.spend(player, Math.max(BLOCK_COST_MIN, Mth.ceil(amount * (PassiveBlocks.ironGuard(player) ? IRON_GUARD_COST : BLOCK_COST_PER_DAMAGE)
-				* BladeStyle.block(player)))))) {
+			: Feathers.spend(player, blockCost(player, source.getEntity(), guard, amount)))) {
 			guardBreak(player, guard);
+			// (Andy's KingdomCome pick d5) run dry, the guard breaks and the blow comes through it at a share of its weight
+			return dryThrough(player, source, amount);
 		}
 		return false;
+	}
+
+	/**
+	 * (Andy's KingdomCome pick d5, 2026-12-18: "Theirs, through feathers: heavy blows cost more, and longswords and shields
+	 * block better than daggers") What blocking {@code attacker}'s blow of {@code amount} on {@code guard} costs
+	 * (feathers' units): the blow's weight ({@link #blowWeight}) times what the guard lets through to the arms
+	 * ({@code 1 - }{@link #blockQuality}), {@link #BLOCK_COST_SCALE} a point; Iron Guard and the blade style ease it as before.
+	 */
+	public static int blockCost(ServerPlayer player, @Nullable Entity attacker, ItemStack guard, float amount) {
+		float per = BLOCK_COST_SCALE * (PassiveBlocks.ironGuard(player) ? IRON_GUARD_COST / BLOCK_COST_PER_DAMAGE : 1.0F);
+		return Math.max(BLOCK_COST_MIN, Mth.ceil(amount * blowWeight(attacker) * (1.0F - blockQuality(guard)) * per * BladeStyle.block(player)));
+	}
+
+	/** Feathers' units a point of a blow costs blocked, before the guard's quality (a sword's, at 0.5, costs 0.6 a point as it always did). */
+	public static final float BLOCK_COST_SCALE = 1.2F;
+	/** Share of a blow (0-1) that comes through a dry guard (Andy's pick d5). */
+	public static final float DRY_THROUGH = 0.55F;
+
+	/**
+	 * How well {@code guard} takes a blow on the arms (0-1; Andy's pick d5): a shield whole, a longsword best of the blades, a
+	 * dagger or bare fists least. A first guess, unplayed.
+	 */
+	public static float blockQuality(ItemStack guard) {
+		if (ShieldCraft.isShield(guard)) {
+			return 1.0F;
+		}
+		String path = BuiltInRegistries.ITEM.getKey(guard.getItem()).getPath();
+		if (path.contains("longsword") || path.contains("bastardsword")) {
+			return 0.62F;
+		}
+		WeaponKind kind = guard.isEmpty() ? WeaponKind.FIST : WeaponKind.of(guard);
+		if (kind == null) {
+			return 0.5F;
+		}
+		return switch (kind) {
+			case GREATSWORD, POLEARM, POLEHAMMER -> 0.58F;
+			case SWORD, AXE, MACE, HAMMER -> 0.5F;
+			case RAPIER -> 0.45F;
+			case FIST, CLAW -> 0.35F;
+			case DAGGER -> 0.3F;
+			default -> 0.5F;
+		};
+	}
+
+	/** {@link #dryThrough} for a blow from {@code attacker} known only by its parts (bare fists' guard, {@code BareGuard}). True: dealt. */
+	public static boolean dryThrough(ServerPlayer player, LivingEntity attacker, float amount) {
+		DamageSource source = attacker instanceof Player p ? player.damageSources().playerAttack(p) : player.damageSources().mobAttack(attacker);
+		return dryThrough(player, source, amount);
+	}
+
+	/** While set, a dry guard's share of a blow is being dealt: {@link #met} lets it through. */
+	private static boolean dealingThrough;
+
+	/**
+	 * A blow on {@code player}'s guard as it ran dry: the blow itself is stopped (true), and {@link #DRY_THROUGH} of it dealt
+	 * again at once, past the broken guard.
+	 */
+	private static boolean dryThrough(ServerPlayer player, DamageSource source, float amount) {
+		if (dealingThrough) {
+			return false;
+		}
+		dealingThrough = true;
+		try {
+			player.hurtServer(player.level(), source, amount * DRY_THROUGH);
+		} finally {
+			dealingThrough = false;
+		}
+		return true;
 	}
 
 	/**
@@ -910,8 +1002,16 @@ public final class Guard {
 		if (link <= 1) {
 			Feathers.refund(player, perfect ? PERFECT_REFUND : PARRY_REFUND);
 		}
+		if (perfect) {
+			// (Andy's KingdomCome pick d4) the weapon snaps round to the counter's side
+			snapSide(player);
+		}
 		if (attacker == null || !attacker.isAlive()) {
 			return;
+		}
+		if (perfect && attacker instanceof ServerPlayer foe) {
+			// (Andy's KingdomCome pick d4) a perfect parry takes the wind out of the one parried (an NPC's own wind: Kingdoms)
+			Feathers.drain(foe, PERFECT_DRAIN);
 		}
 		Vec3 away = attacker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		if (away.lengthSqr() > 1.0E-4) {
@@ -959,6 +1059,19 @@ public final class Guard {
 					break;
 				}
 			}
+		}
+	}
+
+	/** (Andy's KingdomCome pick d4) A flicking player's weapon snaps to the counter's side after a perfect parry ({@link Sides#afterPerfect}). */
+	private static void snapSide(ServerPlayer player) {
+		int side = Sides.of(player);
+		if (!Sides.valid(side)) {
+			return;
+		}
+		int to = Sides.afterPerfect(side);
+		Sides.set(player, to);
+		if (ServerPlayNetworking.canSend(player, Sides.Snap.TYPE)) {
+			ServerPlayNetworking.send(player, new Sides.Snap(to));
 		}
 	}
 

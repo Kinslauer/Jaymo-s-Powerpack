@@ -64,8 +64,20 @@ public final class Dodge {
 	// ===== the knobs ================================================================================================
 	/** A dodge's kinds: the dash, the roll, and the flip in the air. */
 	public static final int DASH = 0, ROLL = 1, FLIP = 2;
-	/** Feathers (half-feathers: 6 is three icons): a dash, and a roll in all (a dash held into one pays the difference). */
-	public static final int DASH_COST = 4, COST = 6;
+	/**
+	 * Feathers' units ({@code Feathers.SCALE} a feather): a dash, and a roll in all (a dash held into one pays the difference).
+	 * Andy's KingdomCome: Combat - Continue pick d6 (2026-12-18): Left Alt stays, at that mod's cost (18% of the bar, about
+	 * 3.5 feathers); the roll still pays its two units more.
+	 */
+	public static final int DASH_COST = 11, COST = 13;
+	/**
+	 * (Andy's pick d6) Locked on in combat mode, Alt with only forward held is their short forward step: {@link #STEP_COST}
+	 * (7% of the bar), {@link #STEP_SHARE} of a dash's way, and nothing misses you for it ({@link #forwardStep}).
+	 */
+	public static final int STEP_COST = 4;
+	/** What a power's own dash or counter roll costs, "a dodge's worth" as the Alt dodge cost before Andy's pick d6 (feathers' units). */
+	public static final int POWER_COST = 6;
+	public static final double STEP_SHARE = 0.5, STEP_COS = 0.7;
 	/** A dash's and a roll's speed along the ground, tick by tick (blocks/tick): about 2.6 and 4.1 blocks. */
 	public static final double[] DASH_SPEED = {0.62, 0.58, 0.50, 0.40, 0.28, 0.16},
 		ROLL_SPEED = {0.50, 0.54, 0.52, 0.48, 0.44, 0.40, 0.36, 0.30, 0.22, 0.15, 0.10, 0.06};
@@ -467,20 +479,24 @@ public final class Dodge {
 		if (!low(player, now)) {
 			ROLLED.remove(player.getUUID());
 		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+		Vec3 dir = new Vec3(start.x(), 0.0, start.z());
+		dir = dir.lengthSqr() < 1.0E-4 ? facing.reverse() : dir.normalize();
+		// (Andy's KingdomCome pick d6) locked on, straight ahead: the short forward step, cheaper and with nothing missing you
+		boolean step = forwardStep(player, start.dash(), start.clash(), dir.dot(facing));
 		// (a landing roll is the landing's: it goes whatever came before it)
-		if (!Feathers.spend(player, cost(player, start.dash() ? DASH_COST : COST))) {
+		if (!Feathers.spend(player, cost(player, step ? STEP_COST : start.dash() ? DASH_COST : COST))) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);
 		GAP.put(player.getUUID(), start.dash() ? nextGap(player, RUNS.computeIfAbsent(player.getUUID(), id -> new java.util.ArrayDeque<>()), now) : COOLDOWN);
-		EVADES_UNTIL.put(player.getUUID(), now + (start.dash() ? EVADE_TICKS : EVADE_ROLL_TICKS));
+		if (!step) {
+			EVADES_UNTIL.put(player.getUUID(), now + (start.dash() ? EVADE_TICKS : EVADE_ROLL_TICKS));
+		}
 		if (!start.dash()) {
 			ROLLED.add(player.getUUID());
 		}
 		player.causeFoodExhaustion(EXHAUSTION);
-		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
-		Vec3 dir = new Vec3(start.x(), 0.0, start.z());
-		dir = dir.lengthSqr() < 1.0E-4 ? facing.reverse() : dir.normalize();
 		BACKWARD.put(player.getUUID(), dir.dot(facing) < BACKWARD_COS);
 		// (a landing roll with a spirit out is its pulled dash: upright)
 		int kind = start.dash() || spiritCarries(player) ? DASH : ROLL;
@@ -512,6 +528,14 @@ public final class Dodge {
 	/** What a dodge of {@code base} stamina costs {@code player} now: half under Kingdoms' Tactical Maneuver (a Ranger's tree upgrade), and {@link #quick} with quick feet. */
 	private static int cost(ServerPlayer player, int base) {
 		return quick(player, com.jaymospowers.compat.KingdomsCompat.hasEffect(player, "tactical_maneuver") ? Math.max(1, (base + 1) / 2) : base);
+	}
+
+	/**
+	 * (Andy's KingdomCome pick d6) Whether a dash ({@code dash}, in combat mode: {@code clash}) going {@code ahead} (the cosine
+	 * off where {@code player} faces) is the short forward step: locked on to someone, and near straight ahead. Both sides.
+	 */
+	public static boolean forwardStep(Player player, boolean dash, boolean clash, double ahead) {
+		return dash && clash && ahead >= STEP_COS && com.jaymospowers.core.LockOn.target(player) != null;
 	}
 
 	/**

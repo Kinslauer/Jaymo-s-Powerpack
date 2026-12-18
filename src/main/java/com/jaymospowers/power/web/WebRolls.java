@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * (0.15.5) Web and the pack's {@link Feathers} (in place of Combat Roll's charges): a web slinger gets
  * {@link #BONUS} golden feathers on top of the row, and every Spider-Sense counter ({@link WebCounter}) spends a
- * dodge's worth ({@link Dodge#COST}); without them, a dodge opens no counter.
+ * dodge's worth ({@link Dodge#POWER_COST}); without them, a dodge opens no counter.
  */
 public final class WebRolls {
 	// ===== the knobs ================================================================================================
@@ -25,11 +25,11 @@ public final class WebRolls {
 
 	/** Whether {@code player} has the feathers for a counter. */
 	static boolean has(ServerPlayer player) {
-		return Feathers.canSpend(player, Dodge.COST);
+		return Feathers.canSpend(player, Dodge.POWER_COST);
 	}
 
 	/** A counter spends them. */
 	static void spend(ServerPlayer player) {
-		Feathers.spend(player, Dodge.COST);
+		Feathers.spend(player, Dodge.POWER_COST);
 	}
 }

@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
  * {@link #BONUS} golden {@link Feathers} on top of the row, and a dodge that slips an attack is an evasion
  * (+{@link #EVASION_FLOW} Flow and an ink trail).
  * <ul>
- * <li>Dashes: every Riptide Dash (and flurry) costs a dodge's feathers ({@link Dodge#COST}), and a flurry that lands
+ * <li>Dashes: every Riptide Dash (and flurry) costs a dodge's feathers ({@link Dodge#POWER_COST}), and a flurry that lands
  * gives them back.</li>
  * <li>Evasion: within {@link #WINDOW} ticks of the dodge's start, an enemy projectile passing within
  * {@link #NEAR_PROJECTILE} or a mob that has you as its target within {@link #NEAR_MOB}, while nothing hits you, counts
@@ -38,17 +38,17 @@ final class DarktideDodges {
 
 	/** Whether {@code player} has the feathers for a dash. */
 	static boolean hasRoll(ServerPlayer player) {
-		return Feathers.canSpend(player, Dodge.COST);
+		return Feathers.canSpend(player, Dodge.POWER_COST);
 	}
 
 	/** A dash spends a dodge's feathers. */
 	static void spendRoll(ServerPlayer player) {
-		Feathers.spend(player, Dodge.COST);
+		Feathers.spend(player, Dodge.POWER_COST);
 	}
 
 	/** A landed flurry gives them back. */
 	static void refundRoll(ServerPlayer player) {
-		Feathers.refund(player, Dodge.COST);
+		Feathers.refund(player, Dodge.POWER_COST);
 	}
 
 	private static void started(ServerPlayer player) {
