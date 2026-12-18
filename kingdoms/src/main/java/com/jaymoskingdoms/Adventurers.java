@@ -284,7 +284,7 @@ public final class Adventurers {
 			if (FOES.remove(v.getUUID()) != null) {
 				v.getNavigation().stop();
 			}
-			if (Hunters.busy(v) || Taverns.busy(v) || TavernRooms.resting(v)) {
+			if (Hunters.busy(v) || Taverns.busy(v) || TavernRooms.resting(v) || tick % 20 == 0 && TavernMembers.bedtime(level, v) || v.isSleeping() && TavernMembers.is(v)) {
 				continue;
 			}
 			if (tick % 20 == 0 && leave(level, v, now)) {
@@ -639,6 +639,10 @@ public final class Adventurers {
 
 	/** {@code v}'s time is up: they take their leave and walk off. True while they're at it. */
 	private static boolean leave(ServerLevel level, Villager v, long now) {
+		if (TavernMembers.is(v)) {
+			// (a member of a player's guild lives here: TavernMembers)
+			return false;
+		}
 		long due = v.getAttachedOrElse(LEAVES, 0L);
 		if (due == 0L) {
 			v.setAttached(LEAVES, now + STAY);
@@ -684,6 +688,11 @@ public final class Adventurers {
 	/** {@code v} is in a fight of the company's. */
 	static boolean fighting(Villager v) {
 		return FOES.containsKey(v.getUUID());
+	}
+
+	/** {@code v} isn't on their way out after all (signed on to a guild: {@link TavernMembers}). */
+	static void stays(Villager v) {
+		GOING.remove(v.getUUID());
 	}
 
 	static boolean leaving(Villager v) {
@@ -744,7 +753,8 @@ public final class Adventurers {
 			kind == null ? Component.empty() : heritage(kind));
 		Classes.PlayerClass cls = AdventurerClasses.of(v);
 		if (cls != null) {
-			words = Component.translatable("adventurer.jaymoskingdoms.card", words, AdventurerClasses.level(v), Component.translatable("class.jaymoskingdoms." + cls.key()));
+			words = TavernMembers.card(v, Component.translatable("adventurer.jaymoskingdoms.card", words, AdventurerClasses.level(v),
+				Component.translatable("class.jaymoskingdoms." + cls.key())));
 		}
 		long today = v.level().getOverworldClockTime() / 24000L;
 		Map<String, Long> all = v.getAttachedOrElse(TALKED, Map.of());
@@ -753,11 +763,27 @@ public final class Adventurers {
 		int price = AdventurerClasses.price(v);
 		List<Menus.Choice> choices = new ArrayList<>();
 		choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.story"), fresh, p -> story(p, v, today)));
-		if (talks >= KNOWN) {
-			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.friend"), p -> join(p, v, 0)));
-		} else {
-			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.hire", Money.text(player, Money.worth(price))),
-				Money.canPay(player, Money.worth(price)), p -> join(p, v, price)));
+		if (TavernMembers.of(v, player)) {
+			// (one of your guild's: they live here; what you lent them, and letting them go: TavernMembers)
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.back"),
+				!v.getAttachedOrElse(TavernMembers.LENT, Map.<String, net.minecraft.world.item.ItemStack>of()).isEmpty(), p -> TavernMembers.giveBack(p, v)));
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.dismiss"), p -> TavernMembers.dismiss(p, v)));
+		} else if (!TavernMembers.is(v)) {
+			if (talks >= KNOWN) {
+				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.friend"), p -> join(p, v, 0)));
+			} else {
+				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.hire", Money.text(player, Money.worth(price))),
+					Money.canPay(player, Money.worth(price)), p -> join(p, v, price)));
+			}
+			// (Andy's Taverns & Adventurers pick g3: in your own guild tavern, sign them on to live here)
+			HouseOrders.Order mine = TavernMembers.tavernFor(player, v);
+			if (mine != null) {
+				int sign = talks >= KNOWN ? 0 : price;
+				int members = TavernMembers.members(player.level().getServer(), mine), places = TavernMembers.places(mine);
+				choices.add(Menus.Choice.of(sign == 0 ? Component.translatable("adventurer.jaymoskingdoms.member.ask.sign_free", members, places)
+					: Component.translatable("adventurer.jaymoskingdoms.member.ask.sign", Money.text(player, Money.worth(sign)), members, places),
+					members < places && (sign == 0 || Money.canPay(player, Money.worth(sign))), p -> TavernMembers.signOn(p, v, mine, sign)));
+			}
 		}
 		if (v.level() instanceof ServerLevel level) {
 			// (Andy's Taverns & Adventurers picks r4 and h4: a rumour, cheaper from the map room's teller; what they'd want here)

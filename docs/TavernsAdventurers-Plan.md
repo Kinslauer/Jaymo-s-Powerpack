@@ -48,11 +48,15 @@ hoard grows from the tavern's takings (hire fees, rumours) now, and from trips' 
   builders; then ask them to grow it to the next tier round itself (`HouseOrders` GROW orders: the tiers were drawn
   one round the last, `GuildTaverns.within` finds where the smaller one sits in the bigger), paid in full like a
   mending, with your materials or the stores'. The tavern stays in the town's book, so its company and suppers run.
-- 3b (g3, g7, g8):
-- Adventurers stay MCA people with our classes, live at your tavern, places grow with the tier, lent gear comes back.
-- Members choose branches of their own class tree; tempers from MCA personality and leanings, bonds from `Bonds`.
+- 3b (g3, g7), `TavernMembers`: an adventurer of the company in your own guild tavern signs on (their price, free once
+  known); members keep their seat, eat and drink with the company, sleep in the tavern's beds at night, never take to
+  the road; places by tier 3/5/8/12/16/20/24/28. Hand a member a weapon, shield or armour piece and they wear it,
+  setting their own aside; ask for it back or let them go and it comes back. The armoury kits members out too. Members
+  level from fights won (capped near your level) and take one way at each crossroads of their class's tree their level
+  reaches, shown on their card; each way taken: +10% to their class's fight move, +2 health.
+- g8 (tempers from MCA personality and leanings, bonds from `Bonds`) changes trips, so it is built with PR 4.
 
-### PR 4. Trips, raids and the fallen (g4-g6)
+### PR 4. Trips, raids and the fallen (g4-g6, g8)
 - Parties walk out with food from the stores; out of sight the trip is rolled against real nearby places; they walk
   home; loot goes in a spoils barrel with a report book. No chat text.
 - Raids can kill: the body is carried home and buried, the name goes on a memorial board in the tavern.
