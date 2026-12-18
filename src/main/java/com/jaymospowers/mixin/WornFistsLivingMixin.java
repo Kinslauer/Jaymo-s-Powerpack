@@ -21,14 +21,18 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class WornFistsLivingMixin {
 	@ModifyReturnValue(method = "getWeaponItem", at = @At("RETURN"))
 	private ItemStack jaymospowers$wornFists(ItemStack weapon) {
-		return weapon.isEmpty() && (Object)this instanceof Player player ? HandPlace.fists(player) : weapon;
+		if (!((Object)this instanceof Player player)) {
+			return weapon;
+		}
+		// boxing's fist gear held is only an item: a player's blow with it is a bare hand's (strapped on, it's the fist's)
+		return weapon.isEmpty() ? HandPlace.fists(player) : com.jaymospowers.boxing.BoxingGear.strapsOn(weapon) ? ItemStack.EMPTY : weapon;
 	}
 
 	@WrapOperation(method = {"startUsingItem", "updatingUsingItem", "releaseUsingItem", "onSyncedDataUpdated"}, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/LivingEntity;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack jaymospowers$guardWithFists(LivingEntity self, InteractionHand hand, Operation<ItemStack> original) {
 		ItemStack held = original.call(self, hand);
-		return held.isEmpty() && hand == InteractionHand.MAIN_HAND && self instanceof Player player ? HandPlace.fists(player) : held;
+		return held.isEmpty() && hand == InteractionHand.MAIN_HAND && self instanceof Player player ? HandPlace.guardFists(player) : held;
 	}
 
 	/** Starting to use an item tells everyone it is held: a worn one isn't. */

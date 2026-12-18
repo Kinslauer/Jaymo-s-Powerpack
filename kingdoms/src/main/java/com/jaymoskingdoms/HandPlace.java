@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
  * The Hands place of a player's harness, which holds whatever is worn on the hands: a pair of gauntlets (kept in
  * {@link Harness#WORN}), hidden blades (one or two, kept in {@link HiddenBlade#WORN}) and, with Jaymo's Powers, its web
  * shooters, fist weapons, claws and gloves (its {@code HandPlace}, which this hands Kingdoms' pieces to). One kind at a
- * time. Nothing is kept here: it is a view over each thing's own keeping.
+ * time, but for the wrists: a blade may be on one and one of Powers' boxing pieces on the other. Nothing is kept here: it is a view over each thing's own keeping.
  */
 public final class HandPlace {
 	private HandPlace() {
@@ -92,6 +92,13 @@ public final class HandPlace {
 		if (blades > 0 && !Harness.get(player, Harness.Slot.HANDS).isEmpty()) {
 			HiddenBlade.wearOnly(player, 0);
 			player.getInventory().placeItemBackInInventory(new ItemStack(HiddenBlade.ITEM, blades), Prediction.SERVER_ONLY);
+			return;
+		}
+		// a blade on a wrist one of Powers' boxing pieces wears too: the blade comes off into the pack
+		int both = HiddenBlade.bits(player) & 3 & PowersCompat.handWrists(player);
+		if (both != 0) {
+			HiddenBlade.strip(player, both);
+			player.getInventory().placeItemBackInInventory(new ItemStack(HiddenBlade.ITEM, Integer.bitCount(both)), Prediction.SERVER_ONLY);
 		}
 	}
 

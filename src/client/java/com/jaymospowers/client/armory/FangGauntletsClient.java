@@ -4,6 +4,8 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.armory.Armory;
 import com.jaymospowers.baubles.HandPlace;
 import com.jaymospowers.boxing.BoxingGear;
+import com.jaymospowers.boxing.OffhandPunch;
+import com.jaymospowers.boxing.Wrists;
 import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -57,6 +59,11 @@ import org.jspecify.annotations.Nullable;
  * {@code art/gallant_gauntlets/CREDITS.md}, the licence in {@code docs/licenses/}), its textures reskinned in our
  * colours by {@code tools/gauntlet_assets.py}. Each piece adds its own to it: the Fang Gauntlets' spikes, a cestus's
  * knuckle band, a bracer's guard over the wrist; boxing's Hand Wraps ({@link BoxingGear}) are it in bandage.
+ * <p>
+ * <b>Boxing's pieces</b> (Andy, 2026-12-18: "the bracers should look like a glove overhand like the hidden blade and you
+ * should need two of them, one per hand"): one to a wrist ({@code boxing/Wrists}), each drawn only on the arm that wears
+ * it, snug: a glove over the hand ({@code GLOVE_*}), a cestus's knuckle band on it, a bracer's cuff round the forearm the
+ * hidden blade's size ({@code CUFF_*}). A player's boxing gear held is an item in the hand, not worn.
  */
 public final class FangGauntletsClient {
 	// ===== the knobs ================================================================================================
@@ -83,22 +90,29 @@ public final class FangGauntletsClient {
 	/** The gear is shaped for a 4 pixel arm: on a slim one (3 pixels) it is this much narrower across, to sit as close. */
 	static final float SLIM_GEAR = 0.8F;
 	/** A cestus's band over the knuckles: from this far down, and this far proud. */
-	static final float KNUCKLE_TOP = 9.0F, KNUCKLE_GROW = 0.8F;
-	/** A bracer's guard over the sleeve's wrist end: from this far down the arm, this long, and this far proud. */
-	static final float BRACER_TOP = 4.0F, BRACER_GROW = 0.9F;
-	static final int BRACER_LENGTH = 3;
+	static final float KNUCKLE_TOP = 9.0F, KNUCKLE_GROW = 0.6F;
+	/**
+	 * Boxing's pieces, worn one to a hand and snug (Andy, 2026-12-18: "like a glove overhand like the hidden blade"):
+	 * a glove over the hand from this far down to the hand's end (10), this far proud (clear of a skin's sleeve layer);
+	 * a bracer's cuff round the forearm the hidden blade's size (Kingdoms' {@code HiddenBladeClient}: from this far down,
+	 * this tall, this far out round the arm and this far proud of that).
+	 */
+	static final float GLOVE_TOP = 7.0F, GLOVE_GROW = 0.35F;
+	static final float CUFF_TOP = 5.5F, CUFF_HEIGHT = 3.0F, CUFF_HALF = 2.5F, CUFF_GROW = 0.4F;
 	// ================================================================================================================
 
 	/** Bits on a render state: the right arm wears a gauntlet, the left does, and (4) they're in the guard (no attack swinging). */
 	private static final int RIGHT = 1, LEFT = 2, GUARD = 4;
 	/** More bits: a gauntlet is held, or the arms are up with a worn one; and the arms whose hand holds nothing else (the guard is theirs). */
 	private static final int IN_HAND = 8, FREE_RIGHT = 16, FREE_LEFT = 32;
+	/** And: not a player, so boxing's gear held is worn (a player straps it on a wrist; held it is an item like any other). */
+	private static final int HOLDS_WORN = 64;
 	public static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "jaymospowers:fang_gauntlets");
 
 	/** The Fang Gauntlets' shapes: the spikes are on the back of the hand, so one for each arm. */
 	private static ModelPart rightFangs, leftFangs;
-	/** The other shapes (the same on either arm): the sleeve alone, with a cestus's knuckle band, with a bracer's guard. */
-	private static ModelPart sleeve, cestus, bracer;
+	/** The other shapes (the same on either arm): the base gauntlet's sleeve alone; boxing's glove alone, with a cestus's knuckle band, with a bracer's cuff. */
+	private static ModelPart sleeve, glove, cestus, bracer;
 	/** Each kind's texture, by {@link #wornKind} less one: the Fang Gauntlets, then boxing's gear by {@link BoxingGear#wornIndex}. */
 	private static final Identifier[] TEXTURES = new Identifier[BoxingGear.WORN.length + 1];
 	/** On a render state, above the arm bits: the kind ({@link #wornKind}) on the right arm, and on the left. */
@@ -135,11 +149,32 @@ public final class FangGauntletsClient {
 		return new int[] {mainKind, offKind == 0 && off.isEmpty() ? mainKind : offKind};
 	}
 
-	/** The kinds drawn on the main hand's arm and the off hand's: what is held, else (seen) the fist weapon worn on the hands. */
+	/**
+	 * A player's held gauntlets on the main hand's arm and the off hand's (the main hand's on both while the off is empty):
+	 * the Fang Gauntlets only, as boxing's gear held is an item like any other.
+	 */
+	private static int[] heldKinds(Player player) {
+		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
+		int mainHeld = OffhandPunch.wornHeld(player, main) ? wornKind(main) : 0;
+		return new int[] {mainHeld, OffhandPunch.wornHeld(player, off) ? wornKind(off) : off.isEmpty() ? mainHeld : 0};
+	}
+
+	/**
+	 * The kinds drawn on the main hand's arm and the off hand's: a gauntlet held, else (seen) what that wrist wears
+	 * (boxing's piece, only on its own arm: {@code boxing/Wrists}), else a fist weapon worn on both hands.
+	 */
 	private static int[] kinds(Player player) {
-		int[] kinds = kinds(player.getMainHandItem(), player.getOffhandItem());
-		int worn = HandPlace.hidden(player) || HandPlace.covered(player) ? 0 : wornKind(HandPlace.fists(player));
-		return new int[] {kinds[0] == 0 ? worn : kinds[0], kinds[1] == 0 ? worn : kinds[1]};
+		int[] held = heldKinds(player);
+		int mainWorn = 0, offWorn = 0;
+		if (!HandPlace.hidden(player) && !HandPlace.covered(player)) {
+			if (Wrists.any(player)) {
+				mainWorn = wornKind(Wrists.get(player, Wrists.MAIN));
+				offWorn = wornKind(Wrists.get(player, Wrists.OFF));
+			} else {
+				mainWorn = offWorn = wornKind(HandPlace.fists(player));
+			}
+		}
+		return new int[] {held[0] != 0 ? held[0] : mainWorn, held[1] != 0 ? held[1] : offWorn};
 	}
 
 	/** Whether the arms are up in the guard: a gauntlet in the main hand, or one worn over an empty hand by a boxer or with the guard raised. */
@@ -148,8 +183,9 @@ public final class FangGauntletsClient {
 			// (out of combat mode the arms hang: no stance)
 			return false;
 		}
-		if (isGauntlets(player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player) && !HandPlace.covered(player)
-			&& isGauntlets(HandPlace.fists(player)) && (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem())) {
+		if (OffhandPunch.wornHeld(player, player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player)
+			&& !HandPlace.covered(player) && isGauntlets(HandPlace.guardFists(player))
+			&& (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem())) {
 			return true;
 		}
 		// (Andy, 2026-12-10: "punches were not animated") a bare-fisted boxer, with no gear since styles stopped needing it:
@@ -171,12 +207,15 @@ public final class FangGauntletsClient {
 		int right = mainRight ? kinds[0] : kinds[1], left = mainRight ? kinds[1] : kinds[0];
 		int bits = (right != 0 ? RIGHT : 0) | (left != 0 ? LEFT : 0);
 		ItemStack main = entity.getMainHandItem(), off = entity.getOffhandItem();
-		boolean mainFree = main.isEmpty() || isGauntlets(main), offFree = off.isEmpty() || isGauntlets(off);
+		boolean mainFree = main.isEmpty() || OffhandPunch.wornHeld(entity, main), offFree = off.isEmpty() || OffhandPunch.wornHeld(entity, off);
 		bits |= ((mainRight ? mainFree : offFree) ? FREE_RIGHT : 0) | ((mainRight ? offFree : mainFree) ? FREE_LEFT : 0);
 		boolean swinging = state.currentSwing != null && state.swingAnimation > 0.0F;
 		boolean up = entity instanceof Player player ? up(player) : kinds[0] != 0;
-		if (up || isGauntlets(main) || isGauntlets(off)) {
+		if (up || OffhandPunch.wornHeld(entity, main) || OffhandPunch.wornHeld(entity, off)) {
 			bits |= IN_HAND;
+		}
+		if (!(entity instanceof Player)) {
+			bits |= HOLDS_WORN;
 		}
 		if (up && !swinging && CombatAnimCompat.attack(entity) == null && (!entity.isUsingItem() || entity.getMainHandItem().isEmpty() && entity.getUsedItemHand() == InteractionHand.MAIN_HAND)) {
 			bits |= GUARD;
@@ -196,10 +235,20 @@ public final class FangGauntletsClient {
 		return bits != null && (bits & IN_HAND) != 0;
 	}
 
-	/** Whether the arm {@code arm} wears a gauntlet on this state (what that hand holds is then not drawn). */
+	/** Whether the arm {@code arm} wears a gauntlet on this state. */
 	public static boolean wornOn(AvatarRenderState state, HumanoidArm arm) {
 		Integer bits = state.getData(KEY);
 		return bits != null && (bits & (arm == HumanoidArm.RIGHT ? RIGHT : LEFT)) != 0;
+	}
+
+	/**
+	 * Whether {@code stack}, held on the arm {@code arm} of this state, is worn there rather than held, so isn't drawn in
+	 * the hand: the Fang Gauntlets, and boxing's gear held by someone who isn't a player.
+	 */
+	public static boolean heldIsWorn(AvatarRenderState state, HumanoidArm arm, ItemStack stack) {
+		Integer bits = state.getData(KEY);
+		return wornOn(state, arm) && (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS)
+			|| bits != null && (bits & HOLDS_WORN) != 0 && isGauntlets(stack));
 	}
 
 	/**
@@ -278,7 +327,7 @@ public final class FangGauntletsClient {
 		if (player == null) {
 			return false;
 		}
-		int[] kinds = kinds(player.getMainHandItem(), player.getOffhandItem());
+		int[] kinds = heldKinds(player);
 		if (shown.isEmpty() && kinds[0] == 0 && player.getMainHandItem().isEmpty()) {
 			// (worn over empty hands: both arms are drawn while they are up)
 			return up(player);
@@ -287,7 +336,8 @@ public final class FangGauntletsClient {
 			// (out of the stance an empty off hand isn't drawn: it stood at the screen's edge)
 			return false;
 		}
-		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && isGauntlets(shown) : kinds[1] != 0 && (shown.isEmpty() || isGauntlets(shown));
+		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && OffhandPunch.wornHeld(player, shown)
+			: kinds[1] != 0 && (shown.isEmpty() || OffhandPunch.wornHeld(player, shown));
 	}
 
 	/** The shapes and textures, made once. */
@@ -312,16 +362,23 @@ public final class FangGauntletsClient {
 		root.addOrReplaceChild("left_fangs", left, PartPose.ZERO);
 		root.addOrReplaceChild("sleeve", CubeListBuilder.create()
 			.texOffs(0, 0).addBox(-2.0F, SLEEVE_TOP, -2.0F, 4.0F, sleeveHeight, 4.0F, grow), PartPose.ZERO);
+		// boxing's pieces: the snug glove, alone (Hand Wraps), with the cestus's knuckle band, with the bracer's cuff
+		float gloveHeight = 10.0F - GLOVE_TOP;
+		CubeDeformation snug = new CubeDeformation(GLOVE_GROW);
+		root.addOrReplaceChild("glove", CubeListBuilder.create()
+			.texOffs(32, 12).addBox(-2.0F, GLOVE_TOP, -2.0F, 4.0F, gloveHeight, 4.0F, snug), PartPose.ZERO);
 		root.addOrReplaceChild("cestus", CubeListBuilder.create()
-			.texOffs(0, 0).addBox(-2.0F, SLEEVE_TOP, -2.0F, 4.0F, sleeveHeight, 4.0F, grow)
+			.texOffs(32, 12).addBox(-2.0F, GLOVE_TOP, -2.0F, 4.0F, gloveHeight, 4.0F, snug)
 			.texOffs(0, 12).addBox(-2.0F, KNUCKLE_TOP, -2.0F, 4.0F, 1.0F, 4.0F, new CubeDeformation(KNUCKLE_GROW)), PartPose.ZERO);
 		root.addOrReplaceChild("bracer", CubeListBuilder.create()
-			.texOffs(0, 0).addBox(-2.0F, SLEEVE_TOP, -2.0F, 4.0F, sleeveHeight, 4.0F, grow)
-			.texOffs(0, 18).addBox(-2.0F, BRACER_TOP, -2.0F, 4.0F, BRACER_LENGTH, 4.0F, new CubeDeformation(BRACER_GROW)), PartPose.ZERO);
+			.texOffs(32, 12).addBox(-2.0F, GLOVE_TOP, -2.0F, 4.0F, gloveHeight, 4.0F, snug)
+			.texOffs(0, 18).addBox(-CUFF_HALF, CUFF_TOP, -CUFF_HALF, CUFF_HALF * 2.0F, CUFF_HEIGHT, CUFF_HALF * 2.0F, new CubeDeformation(CUFF_GROW)),
+			PartPose.ZERO);
 		ModelPart baked = LayerDefinition.create(mesh, 64, 32).bakeRoot();
 		rightFangs = baked.getChild("right_fangs");
 		leftFangs = baked.getChild("left_fangs");
 		sleeve = baked.getChild("sleeve");
+		glove = baked.getChild("glove");
 		cestus = baked.getChild("cestus");
 		bracer = baked.getChild("bracer");
 		TEXTURES[0] = JaymosPowers.id("textures/entity/fang_gauntlets.png");
@@ -358,7 +415,7 @@ public final class FangGauntletsClient {
 			part = right ? rightFangs : leftFangs;
 		} else {
 			String shape = BoxingGear.WORN[kind - 2];
-			part = shape.endsWith("bracers") ? bracer : shape.endsWith("cestus") ? cestus : sleeve;
+			part = shape.endsWith("bracers") ? bracer : shape.endsWith("cestus") ? cestus : glove;
 		}
 		collector.submitModelPart(part, poseStack, RenderTypes.entityCutout(TEXTURES[kind - 1]), light, OverlayTexture.NO_OVERLAY, null);
 		poseStack.popPose();

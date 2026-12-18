@@ -383,6 +383,7 @@ public final class Boxing {
 	public static void init() {
 		BoxingGear.init();
 		OffhandPunch.init();
+		Wrists.init();
 		// the punch takes the left click only after every other rule has had its say (a downed or armless player, a
 		// finisher, Kingdoms' tag with a child, the fight pit, captives...), so in a later phase than theirs
 		Identifier late = JaymosPowers.id("boxing_punch");
@@ -559,6 +560,10 @@ public final class Boxing {
 	 * else in hand (a blade, a tool, a block) never boxes.
 	 */
 	public static boolean fists(Player player) {
+		if (BoxingGear.strapsOn(player.getMainHandItem())) {
+			// fist gear held is only an item, which never boxes: strapped on, it is the fist's (Wrists)
+			return false;
+		}
 		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
 		if (BoxingGear.isGear(main)) {
 			return true;
@@ -572,6 +577,9 @@ public final class Boxing {
 	 * combat mode); a Z Fighter's bare hands are his own art's, not a style's.
 	 */
 	public static boolean bareOrGear(Player player) {
+		if (BoxingGear.strapsOn(player.getMainHandItem())) {
+			return false;
+		}
 		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
 		return BoxingGear.isGear(main)
 			|| main.isEmpty() && !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
@@ -684,7 +692,7 @@ public final class Boxing {
 	 * tight guard, less the better the gear raised ({@link BoxingGear#blockCostShare}). For {@code combat/Guard}.
 	 */
 	public static float blockCost(Player boxer) {
-		return (style(boxer) == Style.ARROW_SLIT ? ARROW_SLIT_BLOCK_COST : BLOCK_COST) * BoxingGear.blockCostShare(com.jaymospowers.baubles.HandPlace.main(boxer));
+		return (style(boxer) == Style.ARROW_SLIT ? ARROW_SLIT_BLOCK_COST : BLOCK_COST) * BoxingGear.wornBlockCostShare(boxer);
 	}
 
 	/** Whether {@code target} has a guard up that {@code boxer}'s punch runs into (a block, from their front). */

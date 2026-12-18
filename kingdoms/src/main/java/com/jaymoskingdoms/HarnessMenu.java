@@ -50,7 +50,12 @@ public class HarnessMenu extends AbstractContainerMenu {
 		addStandardInventorySlots(inventory, 8, INVENTORY_Y);
 	}
 
-	/** {@code player}'s places of the harness as slots ({@link Harness.Slot} order), for another screen of theirs (HarnessWing). */
+	/** Whether {@code slot} is the server's Hands place of a harness (Powers asks, to put a boxing piece on beside another). */
+	static boolean handsSlot(Slot slot) {
+		return slot.container instanceof Worn && slot.getContainerSlot() == Worn.HANDS;
+	}
+
+		/** {@code player}'s places of the harness as slots ({@link Harness.Slot} order), for another screen of theirs (HarnessWing). */
 	static List<Slot> places(Player player) {
 		return places(player, player.level().isClientSide() ? new SimpleContainer(Harness.SLOTS) : new Worn(player));
 	}
@@ -110,6 +115,15 @@ public class HarnessMenu extends AbstractContainerMenu {
 				if (!own.hasItem() && own.mayPlace(stack)) {
 					moved = moveItemStackTo(stack, i, i + 1, false);
 				}
+			}
+			if (!moved && PowersCompat.handWristRoom(player, stack)) {
+				// a boxing piece of Powers' (or a hidden blade) goes on the free wrist beside the one worn, not in its place
+				ItemStack one = stack.split(1);
+				if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+					PowersCompat.handWear(server, one);
+				}
+				slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
+				return ItemStack.EMPTY;
 			}
 			// its place already filled (a tabard over a worn cloak, another helm): it goes on all the same, and what was
 			// there comes off into the slot it came from

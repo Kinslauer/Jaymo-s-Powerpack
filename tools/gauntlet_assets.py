@@ -128,7 +128,8 @@ def box(out, u, v, w, h, d, side, top):
 
 def worn(hand, cuff, extra):
     """64x32, for FangGauntletsClient: the sleeve (4x6x4) at (0, 0), a cestus's knuckle band (4x1x4) at (0, 12), a
-    bracer's guard (4x3x4) at (0, 18), the Fang Gauntlets' three spikes (1x7x1 each) at (32 + 8n, 0)."""
+    bracer's guard (4x3x4) at (0, 18), the Fang Gauntlets' three spikes (1x7x1 each) at (32 + 8n, 0); boxing's pieces
+    also the snug glove (4x3x4) at (32, 12), and a bracer's cuff (5x3x5) at (0, 18) in place of the guard."""
     sides, cap = load("iron_gauntlet_3d_2.png"), load("iron_gauntlet_3d_1.png")
     out = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
     side = recolour(sides, (0, 0, 4, 6), hand, 1, 4)
@@ -154,6 +155,29 @@ def worn(hand, cuff, extra):
         for x in range(guard.width):
             guard.putpixel((x, 1), ramp[1] + (255,))
     box(out, 0, 18, 4, 3, 4, guard, guard)
+    if kind in ("bandage", "studs", "straps"):
+        # boxing's pieces are worn one to a hand, snug (Andy, 2026-12-18: "like a glove overhand like the hidden
+        # blade"): a glove over the hand (4x3x4 at (32, 12)), the base's lower sleeve, and a bracer's cuff round the
+        # forearm the hidden blade's size (5x3x5 at (0, 18), over the old guard), its own material with a strap
+        glove = recolour(sides, (0, 3, 4, 6), hand, 1, 4)
+        if kind == "bandage":
+            for y in range(glove.height):
+                for x in range(glove.width):
+                    if (x + 2 * y) % 4 == 0:
+                        glove.putpixel((x, y), ramp[1] + (255,))
+        box(out, 32, 12, 4, 3, 4, glove, top)
+        # its open end round the wrist: a darker hem
+        for x in range(32, 48):
+            out.putpixel((x, 16), hand[1] + (255,))
+        if kind == "straps":
+            for y in range(18, 26):
+                for x in range(0, 20):
+                    out.putpixel((x, y), (0, 0, 0, 0))
+            cuff_side = recolour(sides, (3, 0, 8, 3), cuff, 1, 4)
+            for x in range(cuff_side.width):
+                cuff_side.putpixel((x, 1), ramp[1] + (255,))
+            cuff_top = recolour(cap, (0, 0, 4, 4), cuff, 2, 4).resize((5, 5), Image.NEAREST)
+            box(out, 0, 18, 5, 3, 5, cuff_side, cuff_top)
     if kind == "spikes":
         for n in range(3):
             for y in range(8):

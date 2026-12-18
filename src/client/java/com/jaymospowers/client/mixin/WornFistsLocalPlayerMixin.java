@@ -16,6 +16,6 @@ abstract class WornFistsLocalPlayerMixin {
 			target = "Lnet/minecraft/client/player/LocalPlayer;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack jaymospowers$guardWithFists(LocalPlayer self, InteractionHand hand, Operation<ItemStack> original) {
 		ItemStack held = original.call(self, hand);
-		return held.isEmpty() && hand == InteractionHand.MAIN_HAND ? HandPlace.fists(self) : held;
+		return held.isEmpty() && hand == InteractionHand.MAIN_HAND ? HandPlace.guardFists(self) : held;
 	}
 }

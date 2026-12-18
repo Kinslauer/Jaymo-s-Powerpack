@@ -186,6 +186,8 @@
 		"CarryUseMixin",
 		"OffhandPunchUseMixin",
 		"WornFistsLocalPlayerMixin",
+		"WristTakeOffMixin",
+		"HandPlaceCountMixin",
 		"ProneHaulUseMixin",
 		"ContainerScreenAccessor",
 		"CostumeAvatarRendererMixin",

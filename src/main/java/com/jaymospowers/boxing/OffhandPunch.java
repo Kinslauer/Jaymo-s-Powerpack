@@ -39,8 +39,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Gauntlets in the off hand, from Gallant Gauntlets' play (by Joshieman; ideas, and its art as the base of every
- * gauntlet: {@code client/armory/FangGauntletsClient}): a gauntlet (the Fang Gauntlets or boxing's fist gear) in the
- * off hand punches with a right click at someone you're fighting, on its own cooldown beside the main hand's, with its
+ * gauntlet: {@code client/armory/FangGauntletsClient}): a gauntlet in the off hand (the Fang Gauntlets held, or boxing's
+ * piece strapped on the off wrist, {@link Wrists}, with that hand empty) punches with a right click at someone you're fighting, on its own cooldown beside the main hand's, with its
  * own damage and enchantments. Only while the main hand has no right click of its own (an empty hand, a tool; not a
  * weapon raised in its guard, food, a bow), and only at a monster, a player, or a creature that's after you: a
  * villager or a horse still gets the right click they always did.
@@ -86,10 +86,29 @@ public final class OffhandPunch {
 		return BoxingGear.isGear(stack) || Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS);
 	}
 
+	/**
+	 * Whether {@code stack}, held by {@code holder}, is worn on that hand: the Fang Gauntlets always, boxing's fist gear
+	 * in the hands of someone who isn't a player, or conjured into a player's (a player straps the rest on a wrist:
+	 * {@link Wrists}).
+	 */
+	public static boolean wornHeld(net.minecraft.world.entity.LivingEntity holder, ItemStack stack) {
+		return Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS)
+			|| BoxingGear.isGear(stack) && !(holder instanceof Player && BoxingGear.strapsOn(stack));
+	}
+
+	/** The gauntlet {@code player}'s off hand punches with: Fang Gauntlets held there, else (that hand empty) the off wrist's piece. */
+	public static ItemStack offGauntlet(Player player) {
+		ItemStack off = player.getOffhandItem();
+		if (wornHeld(player, off)) {
+			return off;
+		}
+		return off.isEmpty() ? Wrists.get(player, Wrists.OFF) : ItemStack.EMPTY;
+	}
+
 	/** Whether {@code player}'s off hand would punch {@code target} on a right click (both sides ask). */
 	public static boolean canPunch(Player player, Entity target) {
 		ItemStack main = player.getMainHandItem();
-		if (player.isSpectator() || !isGauntlet(player.getOffhandItem()) || main.has(DataComponents.BLOCKS_ATTACKS)
+		if (player.isSpectator() || offGauntlet(player).isEmpty() || main.has(DataComponents.BLOCKS_ATTACKS)
 			|| main.getUseAnimation() != ItemUseAnimation.NONE || !(target instanceof LivingEntity) || !target.isAttackable()) {
 			return false;
 		}
@@ -100,7 +119,7 @@ public final class OffhandPunch {
 		if (target == null || !canPunch(player, target) || !player.isWithinEntityInteractionRange(target, REACH_SLACK)) {
 			return;
 		}
-		ItemStack gauntlet = player.getOffhandItem();
+		ItemStack gauntlet = offGauntlet(player);
 		// the gauntlet's own numbers, as if it were in the main hand: a bare hand's, plus its damage and speed
 		double[] numbers = {player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE), player.getAttributeBaseValue(Attributes.ATTACK_SPEED)};
 		gauntlet.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> {

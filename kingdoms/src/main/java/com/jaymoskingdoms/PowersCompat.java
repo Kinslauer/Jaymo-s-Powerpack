@@ -2997,8 +2997,65 @@ public final class PowersCompat {
 			hands.getField("theirsHidden").set(null, (java.util.function.Predicate<Player>) HandPlace::hidden);
 			hands.getField("theirsSleeved").set(null, (java.util.function.Predicate<Player>) HandPlace::sleeved);
 			handPlace = true;
+			try {
+				// boxing's pieces are worn one to a wrist, and a hidden blade may share the wrists with one
+				Class<?> wrists = Class.forName("com.jaymospowers.boxing.Wrists");
+				handWrists = lookup.findStatic(wrists, "bits", java.lang.invoke.MethodType.methodType(int.class, Player.class));
+				handWear = lookup.findStatic(hands, "wear", java.lang.invoke.MethodType.methodType(void.class, server, stack));
+				handWristRoom = lookup.findStatic(hands, "wristRoom", java.lang.invoke.MethodType.methodType(boolean.class, Player.class, stack));
+				hands.getField("theirsWrists").set(null, (java.util.function.ToIntFunction<Player>) player -> HiddenBlade.bits(player) & 3);
+				hands.getField("theirsWristItem").set(null, (java.util.function.Predicate<net.minecraft.world.item.ItemStack>) HiddenBlade::is);
+				hands.getField("theirsSlot").set(null, (java.util.function.Predicate<net.minecraft.world.inventory.Slot>) HarnessMenu::handsSlot);
+				hands.getField("theirsMenu").set(null,
+					(java.util.function.Predicate<net.minecraft.world.inventory.AbstractContainerMenu>) menu -> menu instanceof HarnessMenu);
+			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+				handWrists = null;
+				handWear = null;
+				handWristRoom = null;
+				JaymosKingdoms.LOGGER.debug("Jaymo's Powers wears no boxing pieces on the wrists (older Powers?)", e);
+			}
 		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't share the hands' place with Jaymo's Powers (older Powers?)", e);
+		}
+	}
+
+	/** Powers' boxing pieces on the wrists (Wrists.bits), and its HandPlace.wear; null with an older Powers. */
+	private static java.lang.invoke.@Nullable MethodHandle handWrists, handWear, handWristRoom;
+
+	/** Whether {@code stack} would go on a free wrist beside what is on the wrists (Powers' HandPlace.wristRoom); false without it. */
+	static boolean handWristRoom(Player player, net.minecraft.world.item.ItemStack stack) {
+		if (handWristRoom == null) {
+			return false;
+		}
+		try {
+			return (boolean) handWristRoom.invokeExact(player, stack);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** The wrists Powers' boxing pieces are on (1 the main, 2 the off); 0 without Powers. */
+	static int handWrists(Player player) {
+		if (handWrists == null) {
+			return 0;
+		}
+		try {
+			return (int) handWrists.invokeExact(player);
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Puts {@code stack} on beside what is on the hands where it can share (Powers' HandPlace.wear); false without it. */
+	static boolean handWear(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
+		if (handWear == null) {
+			return false;
+		}
+		try {
+			handWear.invokeExact(player, stack);
+			return true;
+		} catch (Throwable e) {
+			throw new IllegalStateException(e);
 		}
 	}
 
