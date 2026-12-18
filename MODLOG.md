@@ -17337,3 +17337,9 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 - TaCZ Overhaul port: `limb/Jams` and `JamsClient` are new. `GunJamRev173`, `GunJamClientRev173`, `ClientReloadMixin` and the tooltip changed, and the port's version is 2.1-26.3-jaymo.3.
 - Powers: `armory/OverhaulJams` is new. `FutureGuns` and `TwinGunsClient` changed.
 - Built; not played.
+
+## 0.36.67 (2026-12-18): grip switch takes a partner from the toolbelt; scrolling past your last guard does nothing (#3773)
+
+- **Grip switch and the toolbelt**: the grip switch on a weapon too light for both hands (a dagger, a claw, fists) now finds the off-hand partner on the tool belt too (both base slots and a worn belt), not only in the inventory; the same kind first, the belt's first between two alike. Switching back hangs it on the belt slot it came from (DualWield.FROM), else an empty inventory slot, else any belt slot that takes it (Toolbelt.drawToOffHand/stowOffHand).
+- **Guard scroll at the wall**: F + scroll past the last line the weapon has (high with no hanging guard, low with no long guard) takes the notch and changes, plays and shows nothing (GuardLineScroll). The short wait before a form you do have still names the line.
+- Built; not played.

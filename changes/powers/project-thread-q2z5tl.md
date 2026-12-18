@@ -1,4 +1,0 @@
-# grip switch takes a partner from the toolbelt; scrolling past your last guard does nothing
-- **Grip switch and the toolbelt**: the grip switch on a weapon too light for both hands (a dagger, a claw, fists) now finds the off-hand partner on the tool belt too (both base slots and a worn belt), not only in the inventory; the same kind first, the belt's first between two alike. Switching back hangs it on the belt slot it came from (DualWield.FROM), else an empty inventory slot, else any belt slot that takes it (Toolbelt.drawToOffHand/stowOffHand).
-- **Guard scroll at the wall**: F + scroll past the last line the weapon has (high with no hanging guard, low with no long guard) takes the notch and changes, plays and shows nothing (GuardLineScroll). The short wait before a form you do have still names the line.
-- Built; not played.

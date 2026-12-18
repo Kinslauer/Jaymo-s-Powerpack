@@ -4956,3 +4956,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 - Hints: a carried corpse now says its controls with Powers; the drag hint and Vanilla+'s carry card are updated (no more "right-click the air: drop it").
 - `corpse/CorpseEntity` (`setDownTap`, `lookedSpot`, `searchFromArms`, `dragInstead`, `tossHold` plain tap, `heaveHold` tap lets go), `corpse/CorpseMenu` rows, `net/Payloads.HeldMenu`, client `mixin/MinecraftUseMixin`, `client/corpse/CarryCard`.
 - Built; not played.
+
+## 0.9.62 (2026-12-18): scrolling past your last guard does nothing (#3773)
+
+- **Guard scroll at the wall**: F + scroll past the last line the weapon has (no hanging or long guard for it) takes the notch and changes and shows nothing (pw GuardLineScroll).
+- Built; not played.
