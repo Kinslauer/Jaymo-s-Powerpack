@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-18 17:34
+updated: 2026-12-18 18:32
 ---
 # Open PRs
 
-0 open, as of 2026-12-18 17:34. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+0 open, as of 2026-12-18 18:32. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 Nothing open.
