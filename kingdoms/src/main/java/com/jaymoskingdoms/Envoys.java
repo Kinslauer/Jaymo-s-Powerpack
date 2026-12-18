@@ -214,10 +214,38 @@ final class Envoys {
 	private static final Map<UUID, Integer> HEARING = new HashMap<>();
 
 	/** On the {@link Board}: envoys on the road out of the world. */
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "envoy";
+		}
+
+		// (Andy's A-Life pick m1) an envoy on the road can be set on: one who falls, the mission's over
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Mission m = mission(level.getServer(), Integer.parseInt(id));
+			return m == null || !onPaper(level, m) ? List.of()
+				: List.of(new Board.Fighter("envoy", Meetings.power(level, m.body(), BandKits.power("envoy")), m.from()));
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Mission m = mission(level.getServer(), Integer.parseInt(id));
+			if (m == null || !which.contains(0)) {
+				return List.of();
+			}
+			drop(level.getServer(), m.id());
+			HEARING.values().remove(m.id());
+			return List.of(new Board.Fallen("envoy", m.from(), m.body(), List.of()));
+		}
+
+		@Override
+		public void won(ServerLevel level, String id) {
+			Mission m = mission(level.getServer(), Integer.parseInt(id));
+			if (m != null && m.out()) {
+				put(level.getServer(), m.body(Meetings.grown(level, m.body())));
+			}
 		}
 
 		@Override

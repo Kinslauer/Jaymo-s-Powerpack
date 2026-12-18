@@ -147,10 +147,52 @@ final class HuntingParties {
 	private static final Map<Integer, Long> DECIDED = new HashMap<>();
 
 	/** On the {@link Board}: parties out of sight, walking out, hunting or coming home. */
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "hunting_party";
+		}
+
+		// (Andy's A-Life pick m1) a party on paper fights as bandits do
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Gone g = level.getAttachedOrElse(GONE, Map.<String, Gone>of()).get(id);
+			return g == null ? List.of() : fightersOf(level, g.bodies(), g.camp());
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Gone g = level.getAttachedOrElse(GONE, Map.<String, Gone>of()).get(id);
+			if (g == null) {
+				return List.of();
+			}
+			List<Board.Fallen> out = new ArrayList<>();
+			List<CompoundTag> kept = fallOut(g.bodies(), which, g.camp(), out);
+			offTheRoll(level.getServer(), g.camp(), out.size());
+			if (kept.isEmpty()) {
+				forget(level, id);
+			} else {
+				keep(level, id, new Gone(g.camp(), g.back(), g.at(), List.copyOf(kept), g.tip(), g.liar(), g.told(), g.leg(), g.goal()));
+			}
+			return out;
+		}
+
+		@Override
+		public void won(ServerLevel level, String id) {
+			Gone g = level.getAttachedOrElse(GONE, Map.<String, Gone>of()).get(id);
+			if (g != null) {
+				keep(level, id, new Gone(g.camp(), g.back(), g.at(), grown(level, g.bodies()), g.tip(), g.liar(), g.told(), g.leg(), g.goal()));
+			}
+		}
+
+		@Override
+		public void fled(ServerLevel level, String id) {
+			Gone g = level.getAttachedOrElse(GONE, Map.<String, Gone>of()).get(id);
+			Camps.CampData data = Camps.data(level.getServer(), g == null ? -1 : g.camp());
+			if (g != null && data != null) {
+				keep(level, id, g.moved(g.at(), Leg.BACK.ordinal(), data.center(), 0L));
+			}
 		}
 
 		@Override
@@ -563,6 +605,48 @@ final class HuntingParties {
 			}
 			case BACK -> all.put(key, g.moved(BlockPos.containing(Board.move(level, Vec3.atBottomCenterOf(g.at()), center, PAPER_SPEED * dt)), Leg.BACK.ordinal(), center, 0L));
 		}
+		level.setAttached(GONE, Map.copyOf(all));
+	}
+
+	/** (Andy's A-Life pick m1) Those at {@code which} of {@code bodies} fall on paper: {@code fallen} gets them, and the rest are returned. */
+	private static List<CompoundTag> fallOut(List<CompoundTag> bodies, List<Integer> which, int camp, List<Board.Fallen> fallen) {
+		List<CompoundTag> kept = new ArrayList<>();
+		for (int i = 0; i < bodies.size(); i++) {
+			if (which.contains(i)) {
+				fallen.add(new Board.Fallen("bandit", camp, bodies.get(i), List.of()));
+			} else {
+				kept.add(bodies.get(i));
+			}
+		}
+		return kept;
+	}
+
+	/** Camp {@code camp} lost {@code lost} of its people on the road: off its roll, places for it to fill as it grows. */
+	private static void offTheRoll(MinecraftServer server, int camp, int lost) {
+		if (lost > 0) {
+			Factions.update(server, camp, f -> f.withHoldings(f.holdings().adjust(Folk.BARBARIAN, -lost).adjustVacancy(Folk.BARBARIAN, lost)));
+		}
+	}
+
+	private static List<Board.Fighter> fightersOf(ServerLevel level, List<CompoundTag> bodies, int camp) {
+		List<Board.Fighter> out = new ArrayList<>();
+		for (CompoundTag body : bodies) {
+			out.add(new Board.Fighter("bandit", Meetings.power(level, body, BandKits.power("bandit")), camp));
+		}
+		return out;
+	}
+
+	private static List<CompoundTag> grown(ServerLevel level, List<CompoundTag> bodies) {
+		List<CompoundTag> out = new ArrayList<>();
+		for (CompoundTag body : bodies) {
+			out.add(Meetings.grown(level, body));
+		}
+		return out;
+	}
+
+	private static void keep(ServerLevel level, String key, Gone g) {
+		Map<String, Gone> all = new HashMap<>(level.getAttachedOrElse(GONE, Map.of()));
+		all.put(key, g);
 		level.setAttached(GONE, Map.copyOf(all));
 	}
 

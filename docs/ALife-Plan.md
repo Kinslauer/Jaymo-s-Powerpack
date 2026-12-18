@@ -20,6 +20,8 @@ on b1: "expand on what each can do now that all systems are connected". Main pac
    cells; friendly bands share a fire, trade, pass news. Aftermath left in the world: Kitchen corpses in their own gear
    (stripped if bandits won), downed survivors if recent, broken cart and spilled goods, crows; rots on the Kitchen
    clock; looters and bearers as for any body. Companions travelling together (b1) fight together.
+   Built: `Meetings` (`Board.Fights` on every traveller: fighters / fall / won / fled / robbed; events `board_events`,
+   captives and crooks `board_pending`), `Aftermaths` (`board_aftermaths`), `BandKits.make(level, home, goal, kind, at)`.
 3. **Word** (w1-w3): survivors, witnesses, passers-by and innkeepers tell it (hail "Any news?", bubbles between
    townsfolk, town board); ambushes and who won, a band never back, monsters seen, a camp cleared, a named person dead,
    caravan prices; word and CrimeWord survive a restart.
@@ -34,4 +36,5 @@ on b1: "expand on what each can do now that all systems are connected". Main pac
    contested spots (wells, crossroads shrines, road fires) shared or fought over; pay a caravan master or band leader to
    ride along, skip ahead by sleeping in the cart, ambushes still possible.
 
-Lore: one entry per part, waiting for Andy's OK each time (draft of part 1: /mnt/project-files/alife-picks/lore-draft.md).
+Lore: one entry per part, waiting for Andy's OK each time (part 1 "The roads are never empty" approved 2026-12-18; part 2 draft:
+/mnt/project-files/alife-picks/lore-draft-2.md).

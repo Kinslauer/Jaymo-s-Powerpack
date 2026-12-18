@@ -206,10 +206,37 @@ public final class Emigrants {
 	private static final Map<UUID, Long> CAUGHT = new HashMap<>();
 
 	/** On the {@link Board}: their roads out of the world. */
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "emigrant";
+		}
+
+		// (Andy's A-Life pick m1) one moving away, on the road, can be set on
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			return r == null || !r.out() ? List.of()
+				: List.of(new Board.Fighter("emigrant", Meetings.power(level, r.body(), BandKits.power("emigrant")), -1));
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			if (r == null || !which.contains(0)) {
+				return List.of();
+			}
+			drop(level.getServer(), r.who());
+			return List.of(new Board.Fallen("emigrant", -1, r.body(), List.of()));
+		}
+
+		@Override
+		public void won(ServerLevel level, String id) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			if (r != null && r.out()) {
+				put(level.getServer(), new Road(r.who(), r.at(), r.goal(), Meetings.grown(level, r.body())));
+			}
 		}
 
 		@Override

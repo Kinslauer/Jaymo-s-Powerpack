@@ -35,6 +35,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.item.Item;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -203,10 +204,87 @@ final class Caravans {
 	static final double REST_NEAR = 48.0;
 
 	/** On the {@link Board}: caravans on the road out of sight. */
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "caravan";
+		}
+
+		// (Andy's A-Life pick m1) its guards and carters fight on paper: a carter who falls loses his cart, its load spilled
+		// or carried off; the last cart lost, the caravan is over
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Caravan c = get(level.getServer(), Integer.parseInt(id));
+			if (c == null || LIVE.containsKey(c.id()) || c.smuggle() || c.hold() >= 0) {
+				return List.of();
+			}
+			List<Board.Fighter> out = new ArrayList<>();
+			for (int i = 0; i < c.guards(); i++) {
+				out.add(new Board.Fighter("guard", BandKits.power("guard"), c.home()));
+			}
+			for (int i = 0; i < c.carts().size(); i++) {
+				out.add(new Board.Fighter("carter", BandKits.power("carter"), c.home()));
+			}
+			return out;
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Caravan c = get(level.getServer(), Integer.parseInt(id));
+			if (c == null) {
+				return List.of();
+			}
+			List<Board.Fallen> out = new ArrayList<>();
+			int guards = c.guards();
+			List<Map<String, Integer>> carts = new ArrayList<>();
+			for (int i = 0; i < c.guards(); i++) {
+				if (which.contains(i)) {
+					guards--;
+					out.add(new Board.Fallen("guard", c.home(), new CompoundTag(), List.of()));
+				}
+			}
+			for (int i = 0; i < c.carts().size(); i++) {
+				if (which.contains(c.guards() + i)) {
+					out.add(new Board.Fallen("carter", c.home(), new CompoundTag(), stacks(c.carts().get(i))));
+				} else {
+					carts.add(c.carts().get(i));
+				}
+			}
+			if (carts.isEmpty()) {
+				lost(level, c);
+			} else {
+				put(level.getServer(), new Caravan(c.id(), c.home(), c.lord(), c.back(), c.at(), List.copyOf(carts), Math.max(0, guards), c.mounted(),
+					c.started(), c.stopUntil(), c.rig(), c.trade(), c.hold(), c.smuggle()));
+			}
+			return out;
+		}
+
+		@Override
+		public List<ItemStack> robbed(ServerLevel level, String id) {
+			Caravan c = get(level.getServer(), Integer.parseInt(id));
+			if (c == null) {
+				return List.of();
+			}
+			// (the robbers take half of every load left)
+			List<ItemStack> out = new ArrayList<>();
+			List<Map<String, Integer>> carts = new ArrayList<>();
+			for (Map<String, Integer> cart : c.carts()) {
+				Map<String, Integer> kept = new HashMap<>(), taken = new HashMap<>();
+				cart.forEach((k, v) -> {
+					int t = v / 2;
+					if (t > 0) {
+						taken.put(k, t);
+					}
+					if (v - t > 0) {
+						kept.put(k, v - t);
+					}
+				});
+				out.addAll(stacks(taken));
+				carts.add(Map.copyOf(kept));
+			}
+			put(level.getServer(), c.carts(carts));
+			return out;
 		}
 
 		@Override
@@ -748,6 +826,88 @@ final class Caravans {
 		Identifier id = Identifier.tryParse(key);
 		Item item = id == null ? null : BuiltInRegistries.ITEM.getValue(id);
 		return item == null || item == Items.AIR ? null : item;
+	}
+
+	/** A cart's load as stacks. */
+	static List<ItemStack> stacks(Map<String, Integer> load) {
+		List<ItemStack> out = new ArrayList<>();
+		for (Map.Entry<String, Integer> e : load.entrySet()) {
+			Item item = item(e.getKey());
+			int left = e.getValue();
+			while (item != null && left > 0) {
+				int n = Math.min(left, item.getDefaultMaxStackSize());
+				out.add(new ItemStack(item, n));
+				left -= n;
+			}
+		}
+		return out;
+	}
+
+	// ---- business on the road (Andy's A-Life pick m4) -------------------------------------------------------------------
+
+	/** Caravan {@code id}, met on the road, sells up to {@code most} goods out of its fullest cart: how many it sold. */
+	static int sell(ServerLevel level, int id, int most) {
+		Caravan c = get(level.getServer(), id);
+		if (c == null || c.carts().isEmpty() || c.smuggle() || c.hold() >= 0) {
+			return 0;
+		}
+		int best = 0;
+		for (int i = 1; i < c.carts().size(); i++) {
+			if (sum(c.carts().get(i)) > sum(c.carts().get(best))) {
+				best = i;
+			}
+		}
+		Map<String, Integer> cart = new HashMap<>(c.carts().get(best));
+		int sold = 0;
+		for (String k : List.copyOf(cart.keySet())) {
+			int n = Math.min(cart.get(k), most - sold);
+			if (n <= 0) {
+				break;
+			}
+			sold += n;
+			if (cart.get(k) - n > 0) {
+				cart.put(k, cart.get(k) - n);
+			} else {
+				cart.remove(k);
+			}
+		}
+		if (sold > 0) {
+			List<Map<String, Integer>> carts = new ArrayList<>(c.carts());
+			carts.set(best, Map.copyOf(cart));
+			put(level.getServer(), c.carts(carts));
+		}
+		return sold;
+	}
+
+	/** Caravan {@code id} buys {@code goods} (into its first cart): false if it can't. */
+	static boolean buy(ServerLevel level, int id, Map<String, Integer> goods) {
+		Caravan c = get(level.getServer(), id);
+		if (c == null || c.carts().isEmpty() || goods.isEmpty() || c.smuggle() || c.hold() >= 0) {
+			return false;
+		}
+		Map<String, Integer> cart = new HashMap<>(c.carts().getFirst());
+		goods.forEach((k, v) -> cart.merge(k, v, Integer::sum));
+		List<Map<String, Integer>> carts = new ArrayList<>(c.carts());
+		carts.set(0, Map.copyOf(cart));
+		put(level.getServer(), c.carts(carts));
+		return true;
+	}
+
+	/** Caravan {@code id} stops the night where it is (it shares a fire with those it met at dusk). */
+	static void restTheNight(ServerLevel level, int id) {
+		Caravan c = get(level.getServer(), id);
+		if (c == null || LIVE.containsKey(id)) {
+			return;
+		}
+		long tod = Bands.timeOfDay(level);
+		long until = level.getGameTime() + Math.floorMod(24000L + Bands.MORNING - tod, 24000L);
+		if (c.stopUntil() < until) {
+			put(level.getServer(), c.resting(until));
+		}
+	}
+
+	private static int sum(Map<String, Integer> cart) {
+		return cart.values().stream().mapToInt(Integer::intValue).sum();
 	}
 
 	// ---- delivering -------------------------------------------------------------------------------------------------
@@ -1475,7 +1635,7 @@ final class Caravans {
 	}
 
 	/** Every cart lost on the road: the caravan is over. */
-	private static void lost(ServerLevel level, Caravan c) {
+	static void lost(ServerLevel level, Caravan c) {
 		MinecraftServer server = level.getServer();
 		vanish(level, c);
 		remove(server, c, level.getGameTime() + gap(server, c));

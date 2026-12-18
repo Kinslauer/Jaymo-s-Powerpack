@@ -163,10 +163,36 @@ final class Couriers {
 	}
 
 	/** On the {@link Board}: their errands out of the world. */
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "courier";
+		}
+
+		// (Andy's A-Life pick m1) a courier on the road can be set on: what they carry is the robbers' or left lying
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Errand e = errand(level.getServer(), UUID.fromString(id));
+			return e == null || !e.out() ? List.of() : List.of(new Board.Fighter("courier", Meetings.power(level, e.body(), BandKits.power("courier")), -1));
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Errand e = errand(level.getServer(), UUID.fromString(id));
+			if (e == null || !which.contains(0)) {
+				return List.of();
+			}
+			drop(level.getServer(), e.courier());
+			return List.of(new Board.Fallen("courier", -1, e.body(), e.stack().isEmpty() ? List.of() : List.of(e.stack().copy())));
+		}
+
+		@Override
+		public void won(ServerLevel level, String id) {
+			Errand e = errand(level.getServer(), UUID.fromString(id));
+			if (e != null && e.out()) {
+				put(level.getServer(), e.body(Meetings.grown(level, e.body())));
+			}
 		}
 
 		@Override
