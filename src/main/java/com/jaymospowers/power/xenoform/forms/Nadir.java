@@ -15,6 +15,7 @@ import com.jaymospowers.power.xenoform.nadir.NadirNet;
 import com.jaymospowers.power.xenoform.nadir.NadirReality;
 import com.jaymospowers.power.xenoform.nadir.NadirRift;
 import com.jaymospowers.power.xenoform.nadir.NadirRules;
+import com.jaymospowers.power.xenoform.nadir.NadirSky;
 import com.jaymospowers.power.xenoform.nadir.NadirSnap;
 import com.jaymospowers.power.xenoform.nadir.NadirStar;
 import com.jaymospowers.power.xenoform.nadir.NadirStash;
@@ -49,8 +50,11 @@ import net.minecraft.world.phys.Vec3;
  * <li>B, the Command ({@link NadirRules}): the Rules screen, where the void writes what the world must do.</li>
  * <li>From the Hand of God mod (all rights reserved: ideas only): sprint + V at a creature, the Grip ({@link NadirGrip}:
  * held, G crushes it in, B tears it apart, let go to throw); sprint + G, the Snap to dust ({@link NadirSnap}); sneak + B
- * erases, sprint + B erases a cone ({@link NadirErase}); sneak + C pulls down the sun or moon to throw
- * ({@link NadirStar}); sprint + C, the Reality wave of another land, which goes back ({@link NadirReality}).</li>
+ * erases, sprint + B erases a cone ({@link NadirErase}); sprint + C, the Reality wave of another land, which goes back
+ * ({@link NadirReality}).</li>
+ * <li>Sneak + C at the sun or the moon, the sky ({@link NadirSky}; Andy, 2026-12-18: the Hand of God power's Celestial
+ * Hold and Turn are Nadir's): a tap holds them still, a press dragged across the sky and let go turns it, and staying on
+ * the light for a long hold pulls it down to throw ({@link NadirStar}).</li>
  * <li>C (ascended), the Three Worlds Film ({@link NadirFilm}): a short skippable film of the Overworld, the Nether and
  * the Aether flashing up behind what you look at, then a heavy blow. Only a picture: no portal, no new realm.</li>
  * </ul>
@@ -122,6 +126,7 @@ public final class Nadir extends XenoForm {
 		NadirGraviton.end(player, live.nadir);
 		NadirGrip.end(player);
 		NadirStar.end(player);
+		NadirSky.end(player);
 		live.nadir.clear();
 		// back to the player's own flight: creative and spectator keep theirs
 		player.getAbilities().setFlyingSpeed(NORMAL_FLY_SPEED);
@@ -140,9 +145,10 @@ public final class Nadir extends XenoForm {
 	/** C: the Three Worlds Film at what you look at. Nadir stays Nadir; only the move's own cooldown runs. */
 	@Override
 	public boolean onUltimate(ServerPlayer player, XenoformPower.Live live) {
-		// sneak + C, the sun or moon; sprint + C, the Reality wave: each keeps its own cooldown, apart from the film's
+		// sneak + C, the sky (NadirSky: hold, turn or the sun or moon pulled down); sprint + C, the Reality wave: each keeps
+		// its own cooldown, apart from the film's
 		if (player.isShiftKeyDown() || player.isSprinting()) {
-			String why = player.isShiftKeyDown() ? NadirStar.press(player) : NadirReality.cast(player);
+			String why = player.isShiftKeyDown() ? NadirSky.press(player) : NadirReality.cast(player);
 			if (why != null) {
 				say(player, why);
 			}
@@ -159,6 +165,15 @@ public final class Nadir extends XenoForm {
 		}
 		ultimateCooldown(player, live, NadirFilm.COOLDOWN);
 		return true;
+	}
+
+	/** C let go: a sneak + C press on the sky ends in a hold or a turn ({@link NadirSky#release}). */
+	@Override
+	public void onUltimateRelease(ServerPlayer player, XenoformPower.Live live) {
+		String why = NadirSky.release(player);
+		if (why != null) {
+			say(player, why);
+		}
 	}
 
 	@Override

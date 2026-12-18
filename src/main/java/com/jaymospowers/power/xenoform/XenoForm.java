@@ -147,6 +147,10 @@ public abstract class XenoForm {
 	public void onUltimateAgain(ServerPlayer player, XenoformPower.Live live) {
 	}
 
+	/** C let go, for a form whose C is a move ({@link #ultimateIsMove}): for moves that go by how long C was held. */
+	public void onUltimateRelease(ServerPlayer player, XenoformPower.Live live) {
+	}
+
 	/** (0.18.93) Whether {@link #onUltimateAgain} is a move of its own, taking B's place in the Ultimate's kit. */
 	public boolean ultimateHasMove() {
 		return false;

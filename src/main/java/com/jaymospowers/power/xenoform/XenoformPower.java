@@ -541,6 +541,7 @@ public final class XenoformPower implements Power {
 		com.jaymospowers.power.xenoform.nadir.NadirGrip.init();
 		com.jaymospowers.power.xenoform.nadir.NadirSnap.init();
 		com.jaymospowers.power.xenoform.nadir.NadirStar.init();
+		com.jaymospowers.power.xenoform.nadir.NadirSky.init();
 		com.jaymospowers.power.xenoform.nadir.NadirReality.init();
 		XenoDouble.init();
 		// (0.18.107, Scan B) Rime has Cryokinesis's moves lent
@@ -1212,6 +1213,8 @@ public final class XenoformPower implements Power {
 			// (patch 6) a one-off move (Nadir's Three Worlds Film): no Ultimate form, no flash of its own
 			if (down && form.onUltimate(player, live)) {
 				Mastery.used(player);
+			} else if (!down) {
+				form.onUltimateRelease(player, live);
 			}
 			return;
 		}
