@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,6 +57,9 @@ final class Sappers {
 	static final int BLAST_REACH = 4, BLAST_LOOK = 10;
 	/** How often a sapper with nothing to work on looks again (ticks). */
 	static final int LOOK_EVERY = 60;
+	/** (siege-war-ram) How far the covered ram is inched on, and how far it's turned square, each time he's seen to (blocks, degrees). */
+	static final double RAM_INCH = 0.5;
+	static final float RAM_TURN = 15.0F;
 	/** How fast he goes about it. */
 	static final double SPEED = 0.9;
 
@@ -70,6 +74,8 @@ final class Sappers {
 		final Map<Long, BlockState> before = new HashMap<>();
 		/** What he carried in his off hand before (his shield), given back when it's over. */
 		ItemStack offhand = ItemStack.EMPTY;
+		/** (siege-war-ram) The covered ram he and the other rammer push and work, in place of a log; null with a log. */
+		@Nullable UUID engine;
 
 		Sapper(UUID id, boolean ram, int kegs) {
 			this.id = id;
@@ -95,12 +101,28 @@ final class Sappers {
 			}
 		}
 		int kegs = from.treasury() < KEG_TREASURY ? 0 : (int)Math.min(KEGS, from.treasury() / KEG_COST);
+		// (siege-war-ram) against a keep's strong gate, a realm that can afford engines sends its rammers with a covered ram
+		CoveredRam wheeled = null;
+		if (party.home == null && party.target >= 0 && from.type().isRealm() && from.treasury() >= SiegeTrain.ENGINE_TREASURY && picked.size() >= RAMMERS
+			&& Factions.keep(level.getServer(), party.target) != null) {
+			PathfinderMob first = picked.getLast();
+			wheeled = new CoveredRam(CoveredRam.TYPE, level);
+			wheeled.snapTo(first.getX(), first.getY(), first.getZ(), first.getYRot(), 0.0F);
+			wheeled.forWar();
+			level.addFreshEntity(wheeled);
+			party.engines.add(wheeled.getUUID());
+		}
 		for (int i = 0; i < picked.size() && i < RAMMERS + (kegs > 0 ? 1 : 0); i++) {
 			PathfinderMob m = picked.get(picked.size() - 1 - i);
 			boolean ram = i < RAMMERS;
 			Sapper s = new Sapper(m.getUUID(), ram, ram ? 0 : kegs);
 			party.sappers.add(s);
 			s.offhand = m.getItemBySlot(EquipmentSlot.OFFHAND).copy();
+			if (ram && wheeled != null) {
+				s.engine = wheeled.getUUID();
+				SiegeTrain.enlist(party, wheeled.haul, m);
+				continue;
+			}
 			m.setItemSlot(EquipmentSlot.OFFHAND, ram ? new ItemStack(Items.SPRUCE_LOG) : new ItemStack(Items.TNT, kegs));
 			if (!ram) {
 				long cost = kegs * KEG_COST;
@@ -154,6 +176,15 @@ final class Sappers {
 			if (Rulers.target(m) != null) {
 				continue;
 			}
+			if (s.engine != null) {
+				if (level.getEntity(s.engine) instanceof CoveredRam wheeled && wheeled.isAlive() && wheeled.haul != null) {
+					wheel(level, party, s, m, wheeled, keep, goal, now);
+					continue;
+				}
+				// (siege-war-ram) the ram's broken or taken: back to a log
+				s.engine = null;
+				m.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SPRUCE_LOG));
+			}
 			if (s.aim == null || !still(level, party, s)) {
 				s.aim = null;
 				s.work = 0;
@@ -181,6 +212,58 @@ final class Sappers {
 			} else {
 				dig(level, party, s, m, now);
 			}
+		}
+	}
+
+	/**
+	 * (siege-war-ram) The first rammer still standing takes the covered ram up to what's next to break, the other pushing
+	 * with him, and sets it square to it; set down, the ram looses itself ({@link CoveredRam#warLoose}).
+	 */
+	private static void wheel(ServerLevel level, WarParties.Party party, Sapper s, PathfinderMob m, CoveredRam ram, Castle.@Nullable Keep keep,
+		BlockPos goal, long now) {
+		List<PathfinderMob> crew = ram.haul.crew(level);
+		if (crew.isEmpty() || crew.getFirst() != m) {
+			return;
+		}
+		if (s.aim == null || !still(level, party, s)) {
+			s.aim = null;
+			ram.haul.to = null;
+			if (now < s.lookAt) {
+				return;
+			}
+			s.lookAt = now + LOOK_EVERY;
+			aim(level, party, s, keep, goal, m);
+			if (s.aim == null) {
+				return;
+			}
+		}
+		Vec3 at = Vec3.atBottomCenterOf(s.aim);
+		double ox = ram.getX() - at.x, oz = ram.getZ() - at.z, off = Math.sqrt(ox * ox + oz * oz);
+		if (off < 0.01) {
+			ox = 1.0;
+			oz = 0.0;
+			off = 1.0;
+		}
+		double stand = CoveredRam.REACH - 0.3;
+		Vec3 stop = new Vec3(at.x + ox / off * stand, ram.getY(), at.z + oz / off * stand);
+		double gap = Math.sqrt(ram.distanceToSqr(stop.x, ram.getY(), stop.z));
+		if (gap >= Haul.ARRIVE) {
+			ram.haul.to = stop;
+			SiegeTrain.push(ram, crew, stop);
+			return;
+		}
+		ram.haul.to = null;
+		if (gap > 0.2) {
+			// the last of the way, inched on by hand
+			Vec3 by = new Vec3(stop.x - ram.getX(), 0.0, stop.z - ram.getZ()).normalize().scale(Math.min(gap, RAM_INCH));
+			if (level.noCollision(ram, ram.getBoundingBox().move(by))) {
+				ram.setPos(ram.getX() + by.x, ram.getY(), ram.getZ() + by.z);
+			}
+		}
+		float want = (float) (Mth.atan2(-(at.x - ram.getX()), at.z - ram.getZ()) * Mth.RAD_TO_DEG);
+		ram.setYRot(ram.getYRot() + Mth.clamp(Mth.wrapDegrees(want - ram.getYRot()), -RAM_TURN, RAM_TURN));
+		for (PathfinderMob hand : crew) {
+			hand.getLookControl().setLookAt(Vec3.atCenterOf(s.aim));
 		}
 	}
 

@@ -44,6 +44,8 @@ final class SiegeTrain {
 	static final double MANGONEL_STANDOFF = 34.0, CANNON_STANDOFF = 20.0, MORTAR_STANDOFF = 28.0;
 	/** (siege-war-trains) A trebuchet is put up this far off: beyond a bow's reach, well within its own. */
 	static final double TREBUCHET_STANDOFF = 48.0;
+	/** (siege-war-ram) A covered ram is pushed on the march to this near the seat, then its rammers take it to the gate. */
+	static final double RAM_STANDOFF = 16.0;
 	/** Where engines muster: this far behind the soldiers, this far apart. */
 	static final double MUSTER_BEHIND = 4.0, MUSTER_APART = 4.0;
 	/** Its crew push from this far behind its middle, this far to either side (blocks); set down, they keep within this of it. */
@@ -160,11 +162,15 @@ final class SiegeTrain {
 			}
 			BlockPos goal = home ? from == null ? null : from.seat() : target;
 			haul.quiet = !home && party.lull;
+			if (engine instanceof CoveredRam && !home && party.phase == WarParties.Phase.SIEGE) {
+				// (siege-war-ram) at the siege its rammers take it to the gate (Sappers#drive)
+				continue;
+			}
 			if (goal == null) {
 				haul.to = null;
 				continue;
 			}
-			double standoff = home ? WarParties.HOME_REACH : engine instanceof Cannon ? CANNON_STANDOFF
+			double standoff = home ? WarParties.HOME_REACH : engine instanceof CoveredRam ? RAM_STANDOFF : engine instanceof Cannon ? CANNON_STANDOFF
 				: engine instanceof FieldMortar ? MORTAR_STANDOFF : engine instanceof SiegeEngine ? TREBUCHET_STANDOFF : MANGONEL_STANDOFF;
 			double dx = goal.getX() + 0.5 - engine.getX(), dz = goal.getZ() + 0.5 - engine.getZ();
 			double far = Math.sqrt(dx * dx + dz * dz);
@@ -186,6 +192,7 @@ final class SiegeTrain {
 				continue;
 			}
 			haul.to = new Vec3(goal.getX() + 0.5, engine.getY(), goal.getZ() + 0.5);
+			push(engine, crew, haul.to);
 			if (engine instanceof Mangonel m) {
 				m.seat = null;
 			} else if (engine instanceof FieldMortar f) {
@@ -194,19 +201,32 @@ final class SiegeTrain {
 				e.warSeat = null;
 			}
 			engine.ejectPassengers();
-			for (int i = 0; i < crew.size(); i++) {
-				PathfinderMob hand = crew.get(i);
-				hand.setHomeTo(engine.blockPosition(), CREW_KEEP);
-				if (Rulers.target(hand) != null) {
-					continue;
-				}
-				double side = (i % 2 == 0 ? 1.0 : -1.0) * PUSH_ASIDE;
-				double x = engine.getX() - dx / far * PUSH_BEHIND - dz / far * side, z = engine.getZ() - dz / far * PUSH_BEHIND + dx / far * side;
-				if (hand.distanceToSqr(x, engine.getY(), z) > 1.0) {
-					hand.getNavigation().moveTo(x, engine.getY(), z, WarParties.MARCH_SPEED);
-				}
+		}
+	}
+
+	/** {@code engine}'s crew put behind it, to push it on toward {@code to}. */
+	static void push(Entity engine, List<PathfinderMob> crew, Vec3 to) {
+		double dx = to.x - engine.getX(), dz = to.z - engine.getZ();
+		double far = Math.max(0.01, Math.sqrt(dx * dx + dz * dz));
+		for (int i = 0; i < crew.size(); i++) {
+			PathfinderMob hand = crew.get(i);
+			hand.setHomeTo(engine.blockPosition(), CREW_KEEP);
+			if (Rulers.target(hand) != null) {
+				continue;
+			}
+			double side = (i % 2 == 0 ? 1.0 : -1.0) * PUSH_ASIDE;
+			double x = engine.getX() - dx / far * PUSH_BEHIND - dz / far * side, z = engine.getZ() - dz / far * PUSH_BEHIND + dx / far * side;
+			if (hand.distanceToSqr(x, engine.getY(), z) > 1.0) {
+				hand.getNavigation().moveTo(x, engine.getY(), z, WarParties.MARCH_SPEED);
 			}
 		}
+	}
+
+	/** (siege-war-ram) {@code hand} enlisted in {@code party}'s crews, on {@code haul}'s. */
+	static void enlist(WarParties.Party party, Haul haul, PathfinderMob hand) {
+		haul.crew.add(hand.getUUID());
+		party.crew.add(hand.getUUID());
+		CREWS.add(hand.getUUID());
 	}
 
 	/** Set down: its crew keep by it, and a gun's first hand sits to it (a mangonel's works it standing: {@link Mangonel#tick}). */
