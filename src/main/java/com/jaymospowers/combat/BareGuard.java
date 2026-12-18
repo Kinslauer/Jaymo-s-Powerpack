@@ -49,10 +49,19 @@ public final class BareGuard {
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				if (up(player)) {
+				boolean up = up(player);
+				if (up) {
 					RAISED.putIfAbsent(player.getUUID(), player.level().getGameTime());
 				} else {
 					RAISED.remove(player.getUUID());
+				}
+				// (Andy, 2026-12-17: the Arrow Slit, the Long Guard and the Bastion are "the guard poses for their respective
+				// lines") everyone who sees them is told the fists are up, so the line's guard is drawn (BoxingPoses); taken off
+				// again when they drop, never left false, which would hide a weapon's raised guard (FieryCombatClient.guarding)
+				if (up) {
+					FieryCombat.guarding(player, true);
+				} else if (player.hasAttached(FieryCombat.GUARDING)) {
+					player.removeAttached(FieryCombat.GUARDING);
 				}
 			}
 		});

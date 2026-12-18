@@ -338,9 +338,19 @@ public final class BoxingPoses {
 		// not Boxing.boxing: a player's levels are told only to that player, but the style everyone sees is only ever
 		// set to a learned one (Boxing.use), so the style and fists up (fist gear, or bare in combat mode: Boxing.fists) are enough here
 		Boxing.Style style = Boxing.style(player);
-		if (style == null || player.isSpectator() || !Boxing.fists(player)) {
+		// (Andy, 2026-12-17: "the arrow slit, bastion and long guard should be the guard poses for their respective lines")
+		// fists raised in a guard stand in the guard of the line's style: the Arrow Slit's high, the Long Guard's middle,
+		// the Bastion's low (the Branching kicker's long guard past it), whether that style is learnt or not, and for fists
+		// that box in no style yet too; the style learnt still throws the punches
+		boolean guard = guardUp(player);
+		if (player.isSpectator() || !Boxing.fists(player) || style == null && !guard) {
 			state.setData(KEY, null);
 			return;
+		}
+		int form = com.jaymospowers.combat.GuardStances.form(player);
+		Boxing.Style lineStyle = com.jaymospowers.combat.GuardStances.boxingStyleAt(form);
+		if (guard || style == null) {
+			style = lineStyle;
 		}
 		BoxingEvades.Move move = null;
 		float age = 0.0F;
@@ -397,24 +407,36 @@ public final class BoxingPoses {
 		} else {
 			punch = null;
 		}
-		if (punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.on(player)) {
+		if (punch == null && move == null && !guard && !com.jaymospowers.combat.CombatStance.on(player)) {
 			// (Andy, 2026-11-30: "you should only enter the stance within combat mode")
 			state.setData(KEY, null);
 			return;
 		}
-		// (guard stances) a line whose style they don't know: the Z Fighter's guard, adapted to it
-		int line = com.jaymospowers.combat.GuardStances.stance(player);
-		boolean adapted = com.jaymospowers.combat.GuardStances.boxingStyleAt(line) != style;
+		// (guard stances) standing on a line whose style they don't know, guard down: the Z Fighter's guard, adapted to it
+		int line = com.jaymospowers.combat.GuardStances.lineOf(form);
+		boolean adapted = !guard && lineStyle != style;
 		// (Andy, 2026-12-17) looking the fists over: how far in (ticks), or -1
 		long began = com.jaymospowers.combat.WeaponShow.inspecting(player);
-		float inspect = began >= 0 && punch == null && move == null && !player.isBlocking() && !com.jaymospowers.combat.CombatStance.fighting(player)
+		float inspect = began >= 0 && punch == null && move == null && !guard && !com.jaymospowers.combat.CombatStance.fighting(player)
 			? player.level().getGameTime() - began + partialTicks : -1.0F;
-		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, player.isBlocking(), adapted, line, inspect));
+		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, guard, adapted, line, inspect));
 		if (player == net.minecraft.client.Minecraft.getInstance().player) {
 			float spin = spin(punch, wind, punchAt) * Mth.RAD_TO_DEG;
 			localSpin = style == Boxing.Style.BASTION ? -spin : spin;
 			localSpinAt = player.level().getGameTime() + partialTicks;
 		}
+	}
+
+	/**
+	 * Whether {@code player}'s fists are raised in a guard: a held block (right click), or the guard key's bare-hands
+	 * guard ({@code combat.BareGuard}), told to everyone by {@code FieryCombat#GUARDING} and known at once on this side.
+	 */
+	public static boolean guardUp(Player player) {
+		if (player.isBlocking() || com.jaymospowers.client.combat.FieryCombatClient.guarding(player)) {
+			return true;
+		}
+		return player == net.minecraft.client.Minecraft.getInstance().player && com.jaymospowers.client.combat.FightingClient.blocking()
+			&& com.jaymospowers.combat.BareGuard.can(player) && !com.jaymospowers.combat.Tempo.guardLocked(player);
 	}
 
 	/**

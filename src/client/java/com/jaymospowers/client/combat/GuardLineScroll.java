@@ -14,7 +14,9 @@ import net.minecraft.sounds.SoundEvents;
  * hand that guards (or a power's own guard on the key: the Z Fighter's arms, the Darktide guard, Time Flow's counter, the
  * web shield; Andy, 2026-12-01: "they should too"), a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
  * stance's then, not the hotbar's or the lock-on's. Bare fists in combat mode step it too, each line bringing its boxing
- * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style"). Without the key the wheel works as it always has. The stance shows
+ * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style") and that style's guard: the Arrow
+ * Slit high, the Long Guard in the middle, the Bastion low (Andy, 2026-12-17: "I should be able to switch from arrow to
+ * bastion, and back with the wheel"). Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * half a second on that line first ({@link #FORM_AFTER_TICKS}), unless the wheel had stopped first ({@link #FRESH_SCROLL_TICKS}).
  */
@@ -112,8 +114,9 @@ public final class GuardLineScroll {
 		};
 		Component shown = Component.translatable("message.jaymospowers.guard_stance." + name);
 		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyleAt(to);
-		if (com.jaymospowers.boxing.Boxing.fists(player) && com.jaymospowers.boxing.Boxing.known(player, style)) {
-			// a boxer's line is a style too, when they know it
+		if (com.jaymospowers.boxing.Boxing.fists(player)) {
+			// a boxer's line is a style's guard too (Andy, 2026-12-17: "the arrow slit, bastion and long guard should be the
+			// guard poses for their respective lines"), learnt or not; only a learnt one changes the punches
 			shown = Component.translatable("message.jaymospowers.guard_stance.boxing", shown,
 				Component.translatable("boxing.jaymospowers.style." + style.id));
 		}
