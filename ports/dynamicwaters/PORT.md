@@ -22,7 +22,7 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   the 1.20.1 access widener and Forge `.cfg` files) left out.
 - Plain Loom build like `ports/trmt`: Minecraft 26.3, Fabric Loader 0.19.5, Fabric API 0.162.0+26.3, Loom
   1.18-SNAPSHOT, Forge Config API Port 26.3.1 (the pack already ships it), Mod Menu compile-only; version
-  `13.1.1-26.3-jaymo.1`; build output on E:\ on the home PC; Gradle wrapper from `ports/trmt`.
+  `13.1.1-26.3-jaymo.2`; build output on E:\ on the home PC; Gradle wrapper from `ports/trmt`.
 - `fabric.mod.json` written by hand (the original is generated): depends on `minecraft ~26.3`, `fabricloader >=0.19.5`,
   Fabric API and Forge Config API Port; its source link points here.
 - Access widener: `accessWidener v2 official` (26.3 has no remapping), plus three lines that open the 26.3 material
