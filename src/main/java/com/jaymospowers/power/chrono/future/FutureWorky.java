@@ -95,6 +95,65 @@ public class FutureWorky extends PathfinderMob {
 		return this.entityData.get(DATA_STATE);
 	}
 
+	/** A player it's looking after with no mech of its own (a sweeper truck's wakeup, {@link FutureWakeups}), and till when. */
+	private @Nullable UUID guideId;
+	private @Nullable BlockPos guideTo;
+	private long guideUntil, pingUntil;
+	/** It pings the way to the nearest camp this often (ticks), flying this far that way for this long. */
+	static final int PING_EVERY = 160, PING_TICKS = 30;
+	static final double PING_OUT = 6.0;
+
+	/**
+	 * Stays with {@code player} for {@code ticks} (over their shoulder, no mech needed), and every so often flies a little way
+	 * toward {@code camp} with a chime and back: the way to the living. Then it goes.
+	 */
+	void guide(net.minecraft.server.level.ServerPlayer player, @Nullable BlockPos camp, int ticks) {
+		this.guideId = player.getUUID();
+		this.guideTo = camp;
+		this.guideUntil = level().getGameTime() + ticks;
+		this.pingUntil = 0L;
+	}
+
+	/** Looking after its player this tick; false once it isn't (gone, or done: it leaves). */
+	private boolean guiding(ServerLevel level) {
+		if (this.guideId == null) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Player player = level.getPlayerByUUID(this.guideId);
+		if (player == null || !player.isAlive() || now > this.guideUntil) {
+			this.guideId = null;
+			leave(level);
+			return true;
+		}
+		this.orphanFor = 0;
+		Vec3 to;
+		if (this.guideTo != null && now % PING_EVERY == 0 && now > this.pingUntil) {
+			this.pingUntil = now + PING_TICKS;
+			level.playSound(null, getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 1.6F);
+		}
+		if (this.guideTo != null && now < this.pingUntil) {
+			Vec3 way = Vec3.atCenterOf(this.guideTo).subtract(player.position()).multiply(1.0, 0.0, 1.0);
+			way = way.lengthSqr() < 1.0 ? Vec3.ZERO : way.normalize().scale(PING_OUT);
+			to = player.position().add(way.x, 2.6, way.z);
+			getLookControl().setLookAt(Vec3.atCenterOf(this.guideTo));
+		} else {
+			double angle = this.tickCount * 0.05 + getId();
+			to = player.position().add(Math.cos(angle) * 1.4, 2.3 + Math.sin(this.tickCount * 0.11) * 0.3, Math.sin(angle) * 1.4);
+			getLookControl().setLookAt(player, 40.0F, 40.0F);
+		}
+		double y = to.y;
+		for (int i = 0; i < 6 && !level.getBlockState(BlockPos.containing(to.x, y, to.z)).isAir(); i++) {
+			y -= 1.0;
+		}
+		getMoveControl().setWantedPosition(to.x, y, to.z, distanceToSqr(player) > 64.0 ? 1.6 : 1.0);
+		byte state = now < this.pingUntil || getDeltaMovement().horizontalDistanceSqr() > 0.0009 ? STATE_FLY : STATE_WAVE;
+		if (state != state()) {
+			this.entityData.set(DATA_STATE, state);
+		}
+		return true;
+	}
+
 	/** Bound to this mech by {@link FutureOmens} when it is sent out. */
 	void follow(FutureOmen mech) {
 		this.mechId = mech.getUUID();
@@ -129,6 +188,9 @@ public class FutureWorky extends PathfinderMob {
 		if (level.dimension() != Future.FUTURE) {
 			// only ever in the future
 			leave(level);
+			return;
+		}
+		if (guiding(level)) {
 			return;
 		}
 		FutureOmen mech = mech(level);

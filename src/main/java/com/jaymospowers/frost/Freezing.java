@@ -59,7 +59,8 @@ public final class Freezing extends MobEffect {
 
 	/** Whether the cold can't touch {@code entity} at all (leather only spares the damage, so it isn't asked here). */
 	public static boolean immune(LivingEntity entity) {
-		return entity.getType().builtInRegistryHolder().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || entity.isInLava() || entity.getInBlockState().is(BlockTags.FIRE);
+		return entity.getType().builtInRegistryHolder().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES) || entity.isInLava() || entity.getInBlockState().is(BlockTags.FIRE)
+			|| com.jaymospowers.power.chrono.future.FutureWakeups.coldProof(entity);
 	}
 
 	@Override

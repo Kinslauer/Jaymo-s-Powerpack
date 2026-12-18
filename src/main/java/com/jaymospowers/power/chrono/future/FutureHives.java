@@ -127,6 +127,62 @@ public final class FutureHives {
 		return grid.clear().test(level, spot) ? spot : null;
 	}
 
+	/**
+	 * (The rooftops' "clear a hive" job) The nearest hive spot to {@code at} in the future within {@code range}, skipping
+	 * squares already looked at and found to have none; null if there's none.
+	 */
+	static @Nullable BlockPos nearestSpot(ServerLevel level, BlockPos at, double range) {
+		int cell = FUTURE_GRID.cell(), reach = Mth.ceil(range / cell);
+		int cx = Math.floorDiv(at.getX(), cell), cz = Math.floorDiv(at.getZ(), cell);
+		BlockPos best = null;
+		double bestD = range * range;
+		for (int dx = -reach; dx <= reach; dx++) {
+			for (int dz = -reach; dz <= reach; dz++) {
+				BlockPos spot = anchor(level, FUTURE_GRID, cx + dx, cz + dz);
+				if (spot == null) {
+					continue;
+				}
+				ChunkPos pos = ChunkPos.containing(spot);
+				if (level.getChunkSource().getChunkNow(pos.x(), pos.z()) instanceof LevelChunk chunk) {
+					if (Boolean.TRUE.equals(chunk.getAttached(NONE_FIT))) {
+						continue;
+					}
+					Hive hive = chunk.getAttached(HIVE);
+					if (hive != null) {
+						spot = hive.heart();
+					}
+				}
+				double d = Mth.square(spot.getX() - at.getX()) + Mth.square(spot.getZ() - at.getZ());
+				if (d < bestD) {
+					bestD = d;
+					best = spot;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Whether the hive of the square holding {@code spot} has been cleared (and is quiet now): only known with its chunk loaded. */
+	static boolean cleared(ServerLevel level, BlockPos spot) {
+		ChunkPos pos = ChunkPos.containing(spot);
+		if (!(level.getChunkSource().getChunkNow(pos.x(), pos.z()) instanceof LevelChunk chunk)) {
+			return false;
+		}
+		Hive hive = chunk.getAttached(HIVE);
+		if (hive == null) {
+			// the spot was this square's anchor; the hive's chunk is the anchor's
+			BlockPos anchor = anchor(level, FUTURE_GRID, Math.floorDiv(spot.getX(), FUTURE_GRID.cell()), Math.floorDiv(spot.getZ(), FUTURE_GRID.cell()));
+			if (anchor == null) {
+				return false;
+			}
+			ChunkPos a = ChunkPos.containing(anchor);
+			if (!(level.getChunkSource().getChunkNow(a.x(), a.z()) instanceof LevelChunk ac) || (hive = ac.getAttached(HIVE)) == null) {
+				return false;
+			}
+		}
+		return hive.quietUntil() > level.getGameTime();
+	}
+
 	/** In the future: never near a holdout's spot (this square's or a neighbour's) or the workshop. */
 	private static boolean clearInFuture(ServerLevel level, BlockPos spot) {
 		int cellX = Math.floorDiv(spot.getX(), FutureHoldouts.CELL), cellZ = Math.floorDiv(spot.getZ(), FutureHoldouts.CELL);

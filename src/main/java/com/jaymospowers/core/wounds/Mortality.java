@@ -245,8 +245,29 @@ public final class Mortality {
 	static final double HELP_RANGE = 64.0;
 
 	/** Where one out cold was taken, and the line they wake to ({@code message.jaymospowers.mortality.wake.<line>}). */
-	public record Taken(net.minecraft.core.GlobalPos at, String line) {
+	public record Taken(net.minecraft.core.GlobalPos at, String line, java.util.function.@Nullable Consumer<ServerPlayer> then) {
+		public Taken(net.minecraft.core.GlobalPos at, String line) {
+			this(at, line, null);
+		}
+
+		/** What the taker does once they're laid down there and out cold (the future's wakeups: a ride, the straps, a debt). */
+		void after(ServerPlayer player) {
+			if (this.then != null) {
+				try {
+					this.then.accept(player);
+				} catch (RuntimeException e) {
+					JaymosPowers.LOGGER.warn("A wakeup ({}) failed to finish for {}", this.line, player.getScoreboardName(), e);
+				}
+			}
+		}
 	}
+
+	/**
+	 * Wakeups of a place's own (the future's: {@code power.chrono.future.FutureWakeups}), asked before anyone else in
+	 * {@link #takenBy}: given the player out cold and whoever put them down (or null), the first to answer has them, and
+	 * its {@link Taken#then} runs once they're laid down there. Each answers only where it belongs and leaves the rest.
+	 */
+	public static final List<java.util.function.BiFunction<ServerPlayer, @Nullable Entity, @Nullable Taken>> WAKEUPS = new ArrayList<>();
 
 	/**
 	 * (0.20.83) Who takes one left for dead in (Kingdoms: a friendly village, fiefdom or kingdom near where they fell; Andy:
@@ -1147,6 +1168,16 @@ public final class Mortality {
 	 * has already done what taking them means (their things taken, the shackles on, the cell door shut).
 	 */
 	public static @Nullable Taken takenBy(ServerPlayer player, @Nullable Entity by) {
+		for (java.util.function.BiFunction<ServerPlayer, @Nullable Entity, @Nullable Taken> wakeup : WAKEUPS) {
+			try {
+				Taken taken = wakeup.apply(player, by);
+				if (taken != null && player.level().getServer().getLevel(taken.at().dimension()) != null) {
+					return taken;
+				}
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.warn("A wakeup failed to take {}", player.getScoreboardName(), e);
+			}
+		}
 		List<Entity> who = new ArrayList<>();
 		if (by != null && by != player) {
 			who.add(by);
@@ -1337,6 +1368,7 @@ public final class Mortality {
 			ServerLevel to = taken == null ? null : server.getLevel(taken.at().dimension());
 			if (to != null) {
 				wakeAt(player, to, taken.at().pos(), wake, taken.line());
+				taken.after(player);
 				return true;
 			}
 		}

@@ -569,8 +569,8 @@ public final class Feathers {
 			s.actingUntil = Math.max(s.actingUntil, now + ACT_AFTER);
 		}
 		BlockPos feet = player.blockPosition();
-		s.cold = player.getTicksFrozen() > 0
-			|| level.getBiome(feet).value().getPrecipitationAt(feet, level.getSeaLevel()) == Biome.Precipitation.SNOW;
+		s.cold = !com.jaymospowers.power.chrono.future.FutureWakeups.coldProof(player) && (player.getTicksFrozen() > 0
+			|| level.getBiome(feet).value().getPrecipitationAt(feet, level.getSeaLevel()) == Biome.Precipitation.SNOW);
 		if (now < s.concentrateUntil) {
 			drain(player, CONCENTRATE_COST);
 			return;
