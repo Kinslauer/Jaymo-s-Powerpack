@@ -4915,3 +4915,16 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 - **Bones keep rotten meat**: a body that lies until the rot is done and leaves its skeleton (CharredBones.rotted) used to hand its fresh death meat to the bones, so a duck's frame held Raw Duck (Andy's 2026-12-17 clip). Now every meat and fish in its loot, its own or carried, turns to the same number of rotten flesh first (CorpseEntity.rotFlesh, Freshness.flesh). Feathers, hides, bones and gear stay as they were.
 - **Monsters' surviving loot too**: the 1-in-10 monster whose pockets survive the rot (no skeleton to leave) drops its meat as rotten flesh as well.
 - Built; not played.
+
+## 0.9.57 (2026-12-18): Vanilla+: Particle Core's async particle ticking switched off once per install (#3694)
+
+- **Particle Core** ships in Vanilla+ with `asynchronousTicking = true`. Make Bubbles Pop spawns particles from inside a
+  particle's tick, so on Particle Core's spare threads it reached the level's random off the game thread and C2ME logged
+  "ThreadLocalRandom accessed from a different thread" until Particle Core turned async off by itself (Andy's
+  optimization picks, 2026-12-18, row v1).
+- New `client/compat/ParticleCorePreset` (preLaunch, client only): once per install, when
+  `config/particle_core_config.toml` exists, it sets `asynchronousTicking = false` and leaves culling and every other
+  option alone. Particle Core reads the file after preLaunch, so it counts from that start. Marker
+  `config/jaymoskitchen-particle-core-sync-v1`; a player's own later change is never touched.
+- Does nothing when Powers is loaded (the main pack sets this from Powers) or when Particle Core isn't installed.
+- Built; not played. Reaches Vanilla+ with the next 26.4 Kitchen jar.
