@@ -859,7 +859,8 @@ public final class Mortality {
 	/** Whether {@code player}'s death goes on (true, maybe for good) or is turned away (false: left for dead). */
 	/**
 	 * Whether {@code player}'s death goes through: its roll, as their death event would make it ({@code false}: left for
-	 * dead, and laid out to wake). For a last blow some save turned away without a word ({@link Downed#limbo}).
+	 * dead, and laid out to wake). For a death some save turned away without a word, leaving them at no health
+	 * ({@link Downed#limbo}).
 	 */
 	static boolean lets(ServerPlayer player, DamageSource source) {
 		return decide(player, source);

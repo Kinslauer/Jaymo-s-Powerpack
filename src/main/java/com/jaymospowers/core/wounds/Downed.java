@@ -2025,7 +2025,8 @@ public final class Downed {
 	/**
 	 * (0.15.130) {@code entity} is out of health but never died ({@link #limbo(MinecraftServer)}): a player who could go down
 	 * and wasn't goes down now (only straight after the blow, before their body starts to fall); anyone else gets the
-	 * death they were owed, death screen and all.
+	 * death they were owed, rolled by {@link Mortality} as any death is (left for dead, a wake going on, or final with the
+	 * death screen and all).
 	 */
 	public static void limbo(ServerLevel level, LivingEntity entity, @Nullable DamageSource source) {
 		// ((0.15.140) one who died properly is left to respawn: a player's die never sets vanilla's dead flag, so 0.15.130's
@@ -2041,14 +2042,19 @@ public final class Downed {
 		boolean down = !finishing && !isDowned(player) && downable(player) && spared(player, cause) && player.deathTime == 0 && !player.isRemoved();
 		// (so the next one can be traced: whatever turned this death away left it at none)
 		JaymosPowers.LOGGER.warn("{} was left at no health without dying (hit by {}, downed: {}); {}", player.getScoreboardName(),
-			cause.getMsgId(), isDowned(player), down ? "putting them down" : finishing ? "a last blow: Mortality decides" : "finishing the death");
+			cause.getMsgId(), isDowned(player), down ? "putting them down" : finishing ? "a last blow: Mortality decides" : "Mortality decides");
 		if (down) {
 			goDown(level, player, cause, false);
 			return;
 		}
 		forget(player);
-		if (finishing && !Mortality.lets(player, cause)) {
-			// (left for dead: Mortality has laid them out to wake, health and all)
+		// (Andy, 2026-12-18: "my body was cloned when i respawned") every death caught here is Mortality's to roll, not only a
+		// last blow: dying straight skipped the roll, so one already lying left for dead, struck again by the Acolyte that put
+		// them there, died for real. Their body fell with everything they carried while they got up again as themselves, a
+		// copy of them lying beside it. Rolled, a body on its way to waking wakes on (Mortality#stillWaking), and any other
+		// death is left for dead or final as every death is
+		if (!Mortality.lets(player, cause)) {
+			// (turned away: Mortality has laid them out to wake, health and all)
 			return;
 		}
 		player.die(cause);
