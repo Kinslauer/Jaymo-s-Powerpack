@@ -34,7 +34,7 @@ LICENCES = os.path.join(RES, "library-licences")
 CACHE = os.path.join(ROOT, "build", "library-cache")
 
 # ---- the sources ------------------------------------------------------------------------------------------------
-# slug: (pinned file URL on Modrinth's CDN, title, authors, licence, page)
+# slug: (pinned file URL on Modrinth's CDN, or CurseForge's download link for a pinned file id, title, authors, licence, page)
 SOURCES = {
     "cinchs": ("https://cdn.modrinth.com/data/seVlw9gZ/versions/CgkQLjrv/cinchsabandonedhouses-%5BUNIVERSAL-26.3%5D-2.1.0.jar",
                "Cinch's Abandoned Houses 2.1.0", "Cinchtail", "MIT", "https://modrinth.com/mod/cinchs-abandoned-houses"),
@@ -55,13 +55,16 @@ SOURCES = {
                           "Little Structures 2.1", "MatBayern, SumiiRing", "LGPL-3.0", "https://modrinth.com/mod/little-structures"),
     "sohatuy": ("https://cdn.modrinth.com/data/fr53Fo1t/versions/aWnZYxtc/medieval_structures-1.1.4.jar",
                 "Sohatuy's Medieval Structures 1.1.4", "Sohatuy", "Apache-2.0", "https://modrinth.com/mod/sohatuys-medieval-structures"),
+    # (CurseForge only, for 1.21.1: file 10022618 is tavernsandadventurers-fabric-1.21.1-0.5.0.jar)
+    "taverns_adventurers": ("https://www.curseforge.com/api/v1/mods/1740114/files/10022618/download",
+                            "Taverns & Adventurers 0.5.0", "YourLocalHyper", "MIT", "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers"),
 }
 
 # The licences' own words for the notices, taken from each jar; else the SPDX text (with the author's notice for MIT).
 SPDX = "https://raw.githubusercontent.com/spdx/license-list-data/main/text/%s.txt"
 SPDX_IDS = {"cinchs": ["MIT"], "lone_houses": ["MIT"], "towny": ["MIT"], "berezka": ["MIT"], "castles_outposts": ["MIT"],
             "battle_castles": ["Apache-2.0", "AFL-3.0"], "lost_castle": ["LGPL-3.0-only", "GPL-3.0-only"],
-            "little_structures": ["LGPL-3.0-only", "GPL-3.0-only"], "sohatuy": ["Apache-2.0"]}
+            "little_structures": ["LGPL-3.0-only", "GPL-3.0-only"], "sohatuy": ["Apache-2.0"], "taverns_adventurers": ["MIT"]}
 LICENCE_FILES = ["LICENSE", "LICENSE.txt", "LICENSE.md", "license.txt", "COPYING", "COPYING.LESSER", "LICENSE-MIT"]
 
 # ---- the picks --------------------------------------------------------------------------------------------------
@@ -115,6 +118,14 @@ for land, lands in [("plains", ["PLAINS"]), ("taiga", ["TAIGA", "SNOWY"]), ("jun
 for land, lands in [("plains", ["PLAINS"]), ("taiga", ["TAIGA", "SNOWY"])]:
     ship("sohatuy", "sohatuy_castle_" + land, "Sohatuy's %s castle" % land, "data/medieval_structures/structures/castle_%s.nbt" % land,
          [], lands, swap=True, castle=True)
+
+# Taverns & Adventurers: the guild's eight taverns, from a 21 x 25 lodge to a 50 x 39 hall with a stable and a training
+# yard (Andy's taverns pick r1, docs/TavernsAdventurers-Plan.md). On the mason's table as they are; the town builders
+# take them through GuildTaverns (by a settlement's size and wealth, in its land's wood and stone), never at random,
+# and tiers 4 and 5 stand in the wild as adventurers' lodges. The guild's own blocks are swapped (ta_swap).
+for t in range(1, 9):
+    ship("taverns_adventurers", "ta_tavern_tier%d" % t, "Adventurers' tavern, tier %d" % t, "data/adventurersguild/structure/tavern/tier%d.nbt" % t,
+         [], ["PLAINS", "TAIGA", "SNOWY"], guild=True)
 
 # Jigsaw-joined: Towny and Village's European town houses (12 shapes, 3 each with their own roof and facades) and the
 # market square well; The Lost Castle (nine pieces, joined if the whole fits the mason's table's 128 across).
@@ -768,6 +779,77 @@ def sohatuy_swap(name, props):
     raise SystemExit("Sohatuy's block with no stand-in: " + name)
 
 
+# Taverns & Adventurers' guild blocks: what stands in for each (MIT lets us change them; the change is noted).
+TA_RIGHT = {"north": (-1, 0), "east": (0, -1), "south": (1, 0), "west": (0, 1)}  # BountyBoard.right(facing): counter-clockwise
+
+
+def ta_swap(blocks):
+    """A Taverns & Adventurers tavern with our blocks: spoils barrels as barrels, the expedition board as our bounty
+    board (standing on the floor below it, the barrel under it moved along the wall), its room signs gone (their words are
+    block contents, which aren't kept), player heads as skeleton skulls, and a street entrance in front of the main door."""
+    out = {}
+    board = []
+    for (x, y, z), (name, props, nbt) in blocks.items():
+        if name == "adventurersguild:spoils_barrel":
+            out[(x, y, z)] = ("minecraft:barrel", {"facing": "up", "open": "false"}, None)
+        elif name == "adventurersguild:expedition_board":
+            board.append((x, y, z, props))
+        elif name.endswith("_wall_sign") or name.endswith("_sign"):
+            continue
+        elif name == "minecraft:player_head":
+            out[(x, y, z)] = ("minecraft:skeleton_skull", {"rotation": props.get("rotation", "0"), "powered": "false"}, None)
+        elif name == "minecraft:player_wall_head":
+            out[(x, y, z)] = ("minecraft:skeleton_wall_skull", {"facing": props.get("facing", "north"), "powered": "false"}, None)
+        elif name.startswith("adventurersguild:"):
+            raise SystemExit("Taverns & Adventurers block with no stand-in: " + name)
+        else:
+            out[(x, y, z)] = (name, props, nbt)
+
+    def clear(p):
+        return p not in out or out[p][0] in ("minecraft:air", "minecraft:barrel")
+
+    if board:
+        facing = board[0][3]["facing"]
+        rx, rz = TA_RIGHT[facing]
+        floor = min(b[1] for b in board) - 1
+        left = [b for b in board if b[3]["part"] == "bottom_left"][0]
+        # our board is three wide and two high, standing on the floor: centred on their board's left or right half
+        placed = None
+        for mid in ((left[0], left[2]), (left[0] + rx, left[2] + rz)):
+            cells = [(mid[0] + rx * (c - 1), floor + r, mid[1] + rz * (c - 1)) for c in range(3) for r in range(2)]
+            if all(clear(p) for p in cells):
+                placed = (mid, cells)
+                break
+        if placed is None:
+            raise SystemExit("no room for the bounty board by the expedition board at %s" % (left[:3],))
+        mid, cells = placed
+        moved = [p for p in cells if p in out and out[p][0] == "minecraft:barrel"]
+        for c in range(3):
+            for r in range(2):
+                p = (mid[0] + rx * (c - 1), floor + r, mid[1] + rz * (c - 1))
+                out[p] = ("jaymoskingdoms:bounty_board", {"facing": facing, "column": str(c), "row": str(r), "notice": "0"}, None)
+        for barrel in moved:
+            # along the wall past the board's end, on a floor, where nothing stands and no door opens beside it
+            for step in (-2, 2, -3, 3):
+                p = (mid[0] + rx * step, floor, mid[1] + rz * step)
+                below = out.get((p[0], p[1] - 1, p[2]))
+                by_door = any(out.get((p[0] + dx, p[1], p[2] + dz), ("",))[0].endswith("_door") for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if p not in out and below is not None and below[0] != "minecraft:air" and not by_door:
+                    out[p] = ("minecraft:barrel", {"facing": "up", "open": "false"}, None)
+                    break
+
+    # the main door: the lowest doors nearest the front (the side their path leads out of: the largest x, facing east)
+    doors = [p for p, (n, pr, _) in out.items() if n.endswith("_door") and pr.get("half") == "lower"]
+    low = min(p[1] for p in doors)
+    front_x = max(p[0] for p in doors if p[1] == low)
+    door = min((p for p in doors if p[1] == low and p[0] == front_x), key=lambda p: p[2])
+    at = (door[0] + 1, door[1] - 1, door[2])
+    there = out.get(at, ("minecraft:dirt_path", {}, None))
+    fin = there[0] + ("[" + ",".join("%s=%s" % kv for kv in sorted(there[1].items())) + "]" if there[1] else "")
+    out[at] = ("minecraft:jigsaw", {"orientation": "east_up"}, {"name": "minecraft:building_entrance", "final_state": fin})
+    return out
+
+
 def to_tag(blocks, dv, swap=False, keep_jigsaws=False):
     """Blocks (pos -> (name, props, nbt)) as a structure file: jigsaws turned to their final blocks (or kept, with only
     the entrance's name and final block, when {keep_jigsaws}), air dropped, trimmed to the corner, no block entity data."""
@@ -852,7 +934,8 @@ def main():
     for s in SHIPPED:
         j = jar(s["slug"])
         piece = Piece(j.read(s["path"]))
-        root, info = to_tag(piece_blocks(piece), piece.dv, swap=s.get("swap", False), keep_jigsaws=True)
+        blocks = ta_swap(piece_blocks(piece)) if s.get("guild") else piece_blocks(piece)
+        root, info = to_tag(blocks, piece.dv, swap=s.get("swap", False), keep_jigsaws=True)
         if root is None:
             raise SystemExit("empty: " + s["path"])
         template = write(s["slug"], s["id"], root)
@@ -862,6 +945,10 @@ def main():
             notes["sohatuy"] = ("Modded blocks swapped for vanilla ones: Quark's vertical slabs for the full block, its spruce ladder for "
                                 "a ladder, its stools and Macaw's stool chairs for slabs, Macaw's chairs for stairs, Macaw's and Sohatuy's "
                                 "tables for top slabs, More Villagers' benches for a crafting table or stonecutter. Block contents left out.")
+        if s.get("guild"):
+            notes["taverns_adventurers"] = ("The guild's own blocks swapped for ours: spoils barrels for barrels, the expedition board for "
+                                            "Jaymo's Kingdoms' bounty board, player heads for skeleton skulls; the room signs left out; a "
+                                            "street entrance marked in front of the main door.")
 
     # Towny and Village: whole town houses, three of each shape, each its own roof colour and facades
     tj = jar("towny")

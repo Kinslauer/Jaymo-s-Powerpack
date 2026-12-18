@@ -57,7 +57,8 @@ import com.jaymoskingdoms.money.Money;
  * temporary alliance forms, so you can find them eating and speaking and you can find companions to recruit from them".
  * <p>
  * A Dungeons and Taverns tavern ({@link #TAVERNS}) a player comes near has a company of adventurers in it, no two of one
- * blood, goblins and orcs among them; a realm's tavern and a wayside inn a few ({@link #FEW}). They sit together, eat and
+ * blood, goblins and orcs among them; an adventurers' lodge a bigger one ({@link #LODGE}, {@link TavernLodges}); a realm's
+ * tavern and a wayside inn a few ({@link #FEW}). They sit together, eat and
  * talk. While they're under that roof none of them, nor anyone else there, lifts a hand against another ({@link #spares}),
  * whatever their peoples make of each other; what attacks one has all of them to deal with, and so has a player who does.
  * They are {@link Drifters}: an empty hand has a word with one, and they come along for their price, or for nothing once
@@ -71,6 +72,8 @@ public final class Adventurers {
 	static final TagKey<Structure> TAVERNS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("nova_structures", "taverns"));
 	/** How many: a great tavern's company, a realm's tavern's or an inn's. How long till lost ones are made up for (ticks). */
 	static final int MANY = 5, MANY_MORE = 2, FEW = 2;
+	/** An adventurers' lodge's company ({@link TavernLodges}: the bigger companies), and up to so many more. */
+	static final int LODGE = 8, LODGE_MORE = 2;
 	static final long REFILL = 4800L;
 	/** How long one stays before going back to their adventures (ticks: half a day, and up to a day and a half more); one you've talked to, this much longer. */
 	static final int STAY = 12000, STAY_MORE = 36000, STAY_TALKED = 24000;
@@ -381,11 +384,15 @@ public final class Adventurers {
 				for (int z = cz - CHUNKS; z <= cz + CHUNKS; z++) {
 					// (only chunks made and loaded, start chunks too: hasChunk is also true of a chunk still being made, and
 					// the vanilla startsForStructure loads or makes each tavern's start chunk on the server thread)
-					for (StructureStart start : Loaded.startsForStructure(level, x, z, s -> structures.wrapAsHolder(s).is(TAVERNS))) {
-						String key = "s" + start.getChunkPos().x() + "," + start.getChunkPos().z();
+					for (StructureStart start : Loaded.startsForStructure(level, x, z,
+						s -> structures.wrapAsHolder(s).is(TAVERNS) || structures.wrapAsHolder(s).is(TavernLodges.TAG))) {
+						// (an adventurers' lodge, one piece, holds a bigger company: TavernLodges)
+						boolean lodge = structures.wrapAsHolder(start.getStructure()).is(TavernLodges.TAG);
+						String key = (lodge ? "g" : "s") + start.getChunkPos().x() + "," + start.getChunkPos().z();
 						if (start.isValid() && done.add(key) && !start.getPieces().isEmpty()) {
 							// (the tavern itself, its first pieces: not the pens and the trees about it)
-							fill(level, key, house(start), MANY + Math.floorMod(key.hashCode(), MANY_MORE + 1));
+							fill(level, key, house(start), lodge ? LODGE + Math.floorMod(key.hashCode(), LODGE_MORE + 1)
+								: MANY + Math.floorMod(key.hashCode(), MANY_MORE + 1));
 						}
 					}
 				}
