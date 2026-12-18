@@ -8,6 +8,6 @@
   "item.jaymospowers.magazine.for": "%s Magazine",
   "item.jaymospowers.magazine.rounds": "%s/%s rounds of %s",
   "item.jaymospowers.magazine.empty": "Empty (holds %s)",
-  "item.jaymospowers.magazine.hint": "Right-click rounds onto it to load it; right-click it onto its gun to swap",
+  "item.jaymospowers.magazine.hint": "Like a bundle: right-click rounds onto it to load, right-click it onto an empty slot, or with nothing held, to unload; right-click it onto its gun to swap",
   "item.jaymospowers.magazine.lore": "A future gunner counts every magazine. A dropped gun with one still in it is a gift; an empty gun is just a heavy club."
 }

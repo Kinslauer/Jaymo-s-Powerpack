@@ -56,6 +56,8 @@ public final class PowerControls {
 	/** The rail row: under the power badge (10) and the swallowed badge (11), over the nanites' hints (13). */
 	private static final int ROW = 12;
 	private static final int TEXT = 0xFFB8C4CC;
+	/** The gun's rows' keys: gunmetal brass. */
+	private static final int GUN = 0xFFD8BC84;
 	private static final int MAX_DOES = 34;
 	private static final String FILE = "jaymospowers-controls.properties", KEY_MODE = "mode";
 	private static final Pattern ARG = Pattern.compile("%(\\d+)\\$s");
@@ -202,6 +204,8 @@ public final class PowerControls {
 			KeyGuide.rig(lines, player);
 		}
 		KeyMapping[] keys = keys();
+		// (Andy's gun keys pick, 2026-12-18) with a gun out, a power key the gun has taken is Sneak + that key
+		boolean gun = com.jaymospowers.client.armory.GunKeys.active();
 		for (KeyGuide.Line line : lines) {
 			// (the nanites have their own hints, and a locked key does nothing yet)
 			if (line.locked() || line.lang().isEmpty() || line.lang().startsWith("costume.")) {
@@ -211,7 +215,9 @@ public final class PowerControls {
 			if (hud != null && add(rows, hud, keys, line.color())) {
 				continue;
 			}
-			rows.add(new Row(line.key().getString(), does(line), line.color()));
+			String name = line.key().getString();
+			KeyMapping taken = gun ? taken(name, keys) : null;
+			rows.add(new Row(taken == null ? name : name(Minecraft.getInstance().options.keyShift) + " + " + name, does(line), line.color()));
 		}
 		if (full && power != null) {
 			String prefix = "power." + power.id().getNamespace() + "." + power.id().getPath() + ".hud.";
@@ -221,7 +227,27 @@ public final class PowerControls {
 				}
 			}
 		}
+		// (Andy's pick) the gun's own keys under the power's while it's out
+		if (gun && !rows.isEmpty()) {
+			for (String[] row : com.jaymospowers.client.armory.GunKeys.gunRows()) {
+				KeyMapping mapping = KeyMapping.get(row[3]);
+				if (mapping != null) {
+					rows.add(new Row(name(mapping), cut(row[1]), GUN));
+				}
+			}
+		}
 		return rows;
+	}
+
+	/** The power key of {@code keys} with this bound name that the gun has taken just now, if any. */
+	private static @Nullable KeyMapping taken(String name, KeyMapping[] keys) {
+		for (int i = 0; i < 6; i++) {
+			KeyMapping mapping = keys[i];
+			if (mapping != null && com.jaymospowers.client.armory.GunKeys.shifted(mapping) && name(mapping).equals(name)) {
+				return mapping;
+			}
+		}
+		return null;
 	}
 
 	/** A one-row line's action: its short name, else its text cut short. */
@@ -278,16 +304,26 @@ public final class PowerControls {
 		StringBuilder out = new StringBuilder();
 		Matcher matcher = ARG.matcher(spec);
 		int from = 0;
+		boolean taken = false, sneak = false;
 		while (matcher.find()) {
 			int n = Integer.parseInt(matcher.group(1)) - 1;
 			KeyMapping mapping = n >= 0 && n < keys.length ? keys[n] : null;
 			if (mapping == null || mapping.isUnbound()) {
 				return null;
 			}
+			taken |= n < 6 && com.jaymospowers.client.armory.GunKeys.shifted(mapping);
+			sneak |= n == 10;
 			out.append(spec, from, matcher.start()).append(name(mapping));
 			from = matcher.end();
 		}
 		out.append(spec.substring(from));
+		if (taken) {
+			// with the gun out a power's own Sneak + key waits till it's put away; the plain key is Sneak + it now
+			if (sneak) {
+				return null;
+			}
+			out.insert(0, name(Minecraft.getInstance().options.keyShift) + " + ");
+		}
 		String text = out.toString();
 		Matcher named = NAMED.matcher(text);
 		StringBuilder resolved = new StringBuilder();
