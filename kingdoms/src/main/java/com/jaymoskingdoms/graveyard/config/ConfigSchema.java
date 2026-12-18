@@ -52,7 +52,7 @@ public final class ConfigSchema {
             new MobDefaults(NAMELESS_HANGED, true, 0, 0, 0, false),
             new MobDefaults("nightmare", true, 10, 1, 1, false),
             new MobDefaults("raven", true, 8, 2, 4, false),
-            new MobDefaults("reaper", false, 5, 2, 3, true),
+            new MobDefaults("reaper", true, 3, 1, 2, true),
             new MobDefaults("revenant", true, 25, 5, 8, true),
             new MobDefaults("skeleton_creeper", true, 25, 1, 4, true),
             new MobDefaults("tormented_villager", true, 0, 1, 1, false),
@@ -177,7 +177,7 @@ public final class ConfigSchema {
                 continue;
             }
 
-            String comment = mob.id().equals("reaper") ? "The reaper is off by default." : sentence(mob.id());
+            String comment = sentence(mob.id());
             Section entry = mobs.section(mob.id(), comment);
             entry.bool("enabled", mob.enabled(), "Set false to stop this mob from appearing on its own. Spawn eggs and commands still work.");
             Section spawn = entry.section("spawn", "Natural spawn. Weight 0 turns the natural spawn off. Group size is the number of mobs per spawn.");

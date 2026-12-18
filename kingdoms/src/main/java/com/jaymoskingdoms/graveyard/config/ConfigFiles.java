@@ -51,6 +51,7 @@ public final class ConfigFiles {
             return result.values();
         }
 
+        turnReaperOn(result.values(), log);
         String rewritten = ConfigWriter.write(result.values());
 
         if (rewritten.equals(normalizeLineEnds(text))) {
@@ -79,6 +80,25 @@ public final class ConfigFiles {
         reportProblems(LEGACY_FILE_NAME, result, true, log);
         write(directory, current, result.values(), log);
         return result.values();
+    }
+
+    /**
+     * The reaper used to be off by default (weight 5, groups of 2 to 3). A file that still holds exactly those old defaults
+     * was written before the reaper was turned on, so it takes the new ones; a file whose reaper anyone changed is left alone.
+     * Once rewritten, the file no longer matches, so this happens once.
+     */
+    static void turnReaperOn(ConfigValues values, ConfigLog log) {
+        String prefix = "mobs.reaper.";
+        if (values.bool(prefix + "enabled") || values.integer(prefix + "spawn.weight") != 5
+                || values.integer(prefix + "spawn.minGroup") != 2 || values.integer(prefix + "spawn.maxGroup") != 3) {
+            return;
+        }
+
+        ConfigValues defaults = ConfigValues.defaults();
+        for (String key : new String[] {"enabled", "spawn.weight", "spawn.minGroup", "spawn.maxGroup"}) {
+            values.set(prefix + key, defaults.get(prefix + key));
+        }
+        log.info("The reaper now spawns in dark forests by default; " + FILE_NAME + " takes the new reaper settings.");
     }
 
     private static void write(Path directory, Path target, ConfigValues values, ConfigLog log) {
