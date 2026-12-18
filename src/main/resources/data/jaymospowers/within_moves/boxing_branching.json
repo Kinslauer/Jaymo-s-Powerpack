@@ -1,7 +1,7 @@
 {
  "title": "Boxing: Branching (kicks)",
  "kind": "melee",
- "about": "Bare fist in combat mode or fist gear, with the style learnt (Boxing.Style#pool). Damage, speed and wind-up come from Boxing (kick every 20 to 9 ticks by level (x1.25, x1.1 more in heavy boots), wind-up 15 to 7 ticks), timing from Combo Clash. Once the style is mastered (level 10) its string can use every punch of every style known. Applies to every punch: pressure points (sneak + punch numbs a limb) and loose joint (small chance to lock a limb) from PressurePoints.java. Kicks reach 0.5 further, hit x1.35 (x1.15 more in heavy boots), cost x1.5 stamina, and a hit taken mid-kick takes double posture. A kick in the air is a flying side kick. Picks key '#fists/branching'.",
+ "about": "Bare fist in combat mode or fist gear, with the style learnt (Boxing.Style#pool). Damage comes from Boxing; speed and wind-up from FistPace (a kick every 7 to 3 ticks by Finesse x1.25, x1.1 more in heavy boots, slowed by armour worn without the Might for it), timing from Combo Clash. Once the style is mastered (level 10) its string can use every punch of every style known. Applies to every punch: pressure points (sneak + punch numbs a limb) and loose joint (small chance to lock a limb) from PressurePoints.java. Kicks reach 0.5 further, hit x1.35 (x1.15 more in heavy boots), cost x1.5 stamina, and a hit taken mid-kick takes double posture. A kick in the air is a flying side kick. Picks key '#fists/branching'.",
  "moves": [
   {
    "name": "Roundhouse",

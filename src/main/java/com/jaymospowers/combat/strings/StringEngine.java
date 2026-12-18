@@ -155,6 +155,10 @@ public final class StringEngine {
 		int struck;
 		/** How much quicker than {@link #PACE_SPEED} the weapon went as the blow started. */
 		float pace = 1.0F;
+		/** The blow under way is a fist's: its recovery after landing (ticks, {@code boxing/FistPace}), or 0. */
+		int fistRecovery;
+		/** The fist pace's part-ticks carried to the next blow, so the rhythm holds on average. */
+		float fistCarry;
 		/** The move under way, as the move data knows it (null: unknown). */
 		MoveData.@Nullable Move move;
 		/** A click waiting for its turn: its target, Jump, its key ({@link Steer}), and when it was made (game time; -1: none). */
@@ -318,11 +322,24 @@ public final class StringEngine {
 		float pace = pace(player);
 		int impact = Math.max(1, Math.round(IMPACT[speed] / pace));
 		int recovery = Math.max(1, Math.round(RECOVERY[speed] / pace));
+		// (Andy, 2026-12-18) fists go at their own pace, near vanilla's, by Finesse, armour and wind (boxing/FistPace)
+		boolean fist = com.jaymospowers.boxing.FistPace.fists(player);
+		if (fist) {
+			float cycle = com.jaymospowers.boxing.FistPace.cycle(player) + state.fistCarry;
+			int whole = Math.max(2, (int) cycle);
+			state.fistCarry = Mth.clamp(cycle - whole, 0.0F, 1.0F);
+			impact = com.jaymospowers.boxing.FistPace.impact(whole);
+			recovery = whole - impact;
+		}
 		long started = Fighting.engineBlow(player, variant, impact, recovery);
 		if (started == Long.MIN_VALUE) {
 			state.starting = false;
 			state.steer = Steer.NONE;
 			return;
+		}
+		state.fistRecovery = fist ? recovery : 0;
+		if (fist) {
+			Fighting.fistBlow(player, recovery);
 		}
 		state.index = place;
 		state.start = started;
@@ -469,7 +486,8 @@ public final class StringEngine {
 		}
 		if (struck > 0 && !Fighting.held(player)) {
 			// (after a blow that met someone the wait goes by the move it turned out to be; a heavy keeps its own)
-			Fighting.readyAt(player, now + Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace)));
+			Fighting.readyAt(player, now + (state.fistRecovery > 0 ? state.fistRecovery
+				: Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace))));
 		}
 		for (Listener listener : LISTENERS) {
 			listener.landed(player, state.move, struck);

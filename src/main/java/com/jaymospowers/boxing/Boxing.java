@@ -56,18 +56,18 @@ import org.jspecify.annotations.Nullable;
  * like a combo fighter: a click at the air or a block throws one too ({@link AirPunch}); holding the button throws no
  * more (the client swallows the held attack); a click up to {@link #BUFFER} ticks before the next is due waits its
  * turn, one at a time, and an earlier one is lost.</li>
- * <li><b>The windup</b>: a punch lands {@link #windupAt} ticks after it is thrown ({@link #WINDUP_SLOWEST} at level
- * 1, down to {@link #WINDUP_FASTEST} at level {@link #MAX_LEVEL}; its stamina is spent as it starts), on the one it was
- * aimed at if they are still in reach then; the next can't start until it has.</li>
- * <li><b>Speed</b>: one punch every {@link #interval} ticks, {@link #SLOWEST} at level 1 down to {@link #FASTEST}
- * at level {@link #MAX_LEVEL}, never quicker than the windup (which shrinks with the level to keep up). The
- * attack-speed attribute is set to match, so the game's own attack indicator shows the rhythm.</li>
+ * <li><b>Speed and windup</b> ({@link FistPace}, Andy 2026-12-18): one punch every {@link #interval} ticks, by Finesse
+ * (seven at none, three at full), slowed by armour worn without the Might to carry it; levels no longer change it. A punch
+ * lands {@link FistPace#LAND} of the way through (its stamina is spent as it starts), on the one it was aimed at if they
+ * are still in reach then; the next can't start until it has. The attack-speed attribute is set to match, so the game's
+ * own attack indicator shows the rhythm.</li>
  * <li><b>Hit immunity</b>: a boxer's punch is never swallowed by the immunity their own last punch left, so the
  * levels whose rhythm is quicker than the game's ten ticks (8 and up) really land that fast. Other weapons gain
  * nothing from it.</li>
  * <li><b>Stamina</b>: a punch costs {@link #COST_FIRST} half-feathers at level 1, down to {@link #COST_LAST} at level
- * {@link #MAX_LEVEL} (four punches to an icon). A boxer who is exhausted ({@link Feathers}) is <b>gassed</b>: one
- * punch every {@link #GASSED_INTERVAL} ticks, {@link #GASSED_CUT} weaker and never more than {@link #GASSED_CAP}.</li>
+ * {@link #MAX_LEVEL} (four punches to an icon), cut by how much quicker the pace is ({@link FistPace#windShare}). A boxer
+ * who is exhausted ({@link Feathers}) is <b>gassed</b>: half pace ({@link FistPace#GASSED}), {@link #GASSED_CUT} weaker and
+ * never more than {@link #GASSED_CAP}.</li>
  * </ul>
  * Without a style, fist gear is a plain weak weapon and none of this runs. A bare fist boxes as fist gear does, but only in
  * combat mode, so walking, digging, opening doors and freerunning with an empty hand stay as they were ({@link #fists}).
@@ -76,13 +76,6 @@ public final class Boxing {
 	// ---- tuning ----
 	/** The top level of a style: full mastery. */
 	public static final int MAX_LEVEL = 10;
-	/** Ticks between punches at level 1 and at level {@link #MAX_LEVEL} (one tick quicker a level; 7 is just under three a second). */
-	public static final int SLOWEST = 16, FASTEST = 7;
-	/**
-	 * Every punch winds up first: it lands this many ticks after it is thrown, 0.75 s at level 1 down to 0.35 s at
-	 * level {@link #MAX_LEVEL} (Andy: "shorter wind up with level"), and the next can't start until it has.
-	 */
-	public static final int WINDUP_SLOWEST = 15, WINDUP_FASTEST = 7;
 	/** A punch that comes this many ticks early still counts (lag); the rhythm is kept on average. */
 	static final int EARLY_SLACK = 2;
 	/** A basic punch, at any level. */
@@ -93,8 +86,7 @@ public final class Boxing {
 	static final double PUNCH_KNOCKBACK = 0.25;
 	/** A punch's stamina (half-feathers; two to an icon) at level 1 and at level {@link #MAX_LEVEL}. */
 	public static final float COST_FIRST = 2.0F, COST_LAST = 0.5F;
-	/** Gassed: ticks between punches, the share of the damage lost, and the most one punch can do. */
-	public static final int GASSED_INTERVAL = 32;
+	/** Gassed: the share of the damage lost, and the most one punch can do (the pace is {@link FistPace#GASSED}). */
 	public static final float GASSED_CUT = 0.45F, GASSED_CAP = 2.0F;
 	/**
 	 * (Andy's Branching picks, 2026-12-17: "half a block more reach and harder hits, but each kick costs more wind and
@@ -218,11 +210,11 @@ public final class Boxing {
 
 	/** The three styles. Their order is saved: add new ones at the end. */
 	public enum Style {
-		/** Inside pressure: jab, lead hook, cross, and round again for as long as the flurry lasts. */
+		/** Inside pressure: jab, cross, lead hook, and round again for as long as the flurry lasts. */
 		ARROW_SLIT("arrow_slit"),
-		/** Range and control: jab, jab, cross. */
+		/** Range and control: jab, cross, jab. */
 		LONG_GUARD("long_guard"),
-		/** Counters, southpaw: the right jab, and nothing else until the counters come. */
+		/** Counters, southpaw: the right jab and the left cross in turn until the counters come. */
 		BASTION("bastion"),
 		/** (Andy, 2026-12-17) Kicks, side-on and bouncing: lead roundhouse, rear roundhouse, back kick, and the tornado kick to finish. */
 		BRANCHING("branching");
@@ -233,13 +225,14 @@ public final class Boxing {
 			this.id = id;
 		}
 
-		/** The punch at {@code step} of this style's string (0 = the first). */
+		/**
+		 * The punch at {@code step} of this style's string (0 = the first). The hands take turns (Andy, 2026-12-18: "Im
+		 * throwing single right armed punches despite having two fists"): lead, rear, lead, then the finisher off the rear.
+		 */
 		public Punch punch(int step) {
 			return switch (this) {
-				// (Jung) jab, lead hook, cross, and round again
-				case ARROW_SLIT -> step % 3 == 0 ? Punch.JAB : step % 3 == 1 ? Punch.LEAD_HOOK : Punch.CROSS;
-				case LONG_GUARD -> step % 3 == 2 ? Punch.CROSS : Punch.JAB;
-				case BASTION -> Punch.JAB;
+				case ARROW_SLIT -> step % 3 == 0 ? Punch.JAB : step % 3 == 1 ? Punch.CROSS : Punch.LEAD_HOOK;
+				case LONG_GUARD, BASTION -> step % 3 == 1 ? Punch.CROSS : Punch.JAB;
 				case BRANCHING -> step % 3 == 0 ? Punch.ROUNDHOUSE : step % 3 == 1 ? Punch.REAR_ROUNDHOUSE : Punch.BACK_KICK;
 			};
 		}
@@ -612,14 +605,9 @@ public final class Boxing {
 		return !player.isCreative() && Feathers.view(player).exhausted();
 	}
 
-	/** Ticks a punch winds up for at {@code level}: {@link #WINDUP_SLOWEST} at level 1 down to {@link #WINDUP_FASTEST}. */
-	public static int windupAt(int level) {
-		return WINDUP_SLOWEST - (WINDUP_SLOWEST - WINDUP_FASTEST) * (Mth.clamp(level, 1, MAX_LEVEL) - 1) / (MAX_LEVEL - 1);
-	}
-
 	/**
 	 * How long {@code player}'s punches wind up, as everyone is told it ({@link #LOOK}, from their first punch), else
-	 * from their own level (both sides; only the player themself knows their level).
+	 * from their own pace (both sides).
 	 */
 	public static int windup(Player player) {
 		Integer look = player.getAttached(LOOK);
@@ -627,24 +615,12 @@ public final class Boxing {
 		if (told > 0) {
 			return told;
 		}
-		Style style = style(player);
-		return windupAt(style == null ? 1 : level(player, style));
+		return FistPace.impact(interval(player));
 	}
 
-	/** Ticks between punches at {@code level}: never fewer than its {@link #windupAt windup}. */
-	public static int intervalAt(int level) {
-		return Math.max(windupAt(level), SLOWEST - (SLOWEST - FASTEST) * (Mth.clamp(level, 1, MAX_LEVEL) - 1) / (MAX_LEVEL - 1));
-	}
-
-	/** Ticks between {@code player}'s punches now (their style's level, or the gassed pace). */
+	/** Ticks between {@code player}'s punches now ({@link FistPace#cycle}: Finesse, armour, kicks, wind). */
 	public static int interval(Player player) {
-		Style style = style(player);
-		if (gassed(player) || style == null) {
-			return GASSED_INTERVAL;
-		}
-		int ticks = intervalAt(level(player, style));
-		// (Branching) kicks recover slower, and slower again in heavy boots
-		return style == Style.BRANCHING ? Math.round(ticks * KICK_PACE * (heavyBoots(player) ? BOOTS_PACE : 1.0F)) : ticks;
+		return Math.max(2, Math.round(FistPace.cycle(player)));
 	}
 
 	/** Whether {@code player} kicks in heavy boots (iron and up: anything that isn't leather; Andy's pick). Both sides. */
@@ -762,10 +738,12 @@ public final class Boxing {
 		}
 		// a strong attack an evade earned comes before the string (and never when gassed)
 		BoxingEvades.Strong strong = gassed ? null : BoxingEvades.takeStrong(boxer, now);
-		Punch punch = strong != null ? strong.punch() : style.punch(state.step++);
+		// (the string's three and its finisher, so the hands keep taking turns round and round)
+		int at = state.step++ % 4;
+		Punch punch = strong != null ? strong.punch() : at == 3 ? clashFinisher(style) : style.punch(at);
 		state.last = punch;
 		// everyone is told which punch it is (and how spent the boxer is), for the poses
-		int windup = windupAt(level(boxer, style));
+		int windup = FistPace.impact(interval);
 		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << LOOK_PUNCH_SHIFT | (state.shown++ & 0xFF) << LOOK_COUNT_SHIFT
 			| windup << LOOK_WINDUP_SHIFT);
 		state.lastPunch = now;
@@ -774,7 +752,7 @@ public final class Boxing {
 			// (a strong attack costs the same at every level)
 			spend(boxer, BoxingEvades.STRONG_COST);
 		} else if (!gassed) {
-			spend(boxer, costAt(level(boxer, style)));
+			spend(boxer, costAt(level(boxer, style)) * FistPace.windShare(boxer));
 		}
 		// the windup: the blow lands in a moment ({@link #tick}, {@link #land}), if the foe is still there to hit
 		state.winding = target;
@@ -953,7 +931,7 @@ public final class Boxing {
 		if (strong != null && strong.heavy()) {
 			spend(boxer, BoxingEvades.STRONG_COST);
 		} else if (!gassed) {
-			spend(boxer, costAt(level(boxer, style)) * (punch.kick() ? KICK_COST : 1.0F));
+			spend(boxer, costAt(level(boxer, style)) * (punch.kick() ? KICK_COST : 1.0F) * FistPace.windShare(boxer));
 		}
 		state.strong = strong;
 		state.windGassed = gassed;
@@ -1082,7 +1060,9 @@ public final class Boxing {
 				player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, FATIGUE_TICKS, 0));
 			}
 			kickReach(player, boxing && style(player) == Style.BRANCHING);
-			if (!boxing && (state == null || state.applied == 0)) {
+			// (Andy, 2026-12-18) every fist fighter's attack speed shows their pace, styled or not (FistPace)
+			boolean paced = boxing || FistPace.fists(player);
+			if (!paced && (state == null || state.applied == 0)) {
 				continue;
 			}
 			if (state == null) {
@@ -1090,7 +1070,7 @@ public final class Boxing {
 				STATES.put(player.getUUID(), state);
 			}
 			// (the held item is part of it: other gear has other speeds of its own)
-			int wanted = boxing ? interval(player) << 16 | System.identityHashCode(com.jaymospowers.baubles.HandPlace.main(player).getItem()) & 0xFFFF : 0;
+			int wanted = paced ? interval(player) << 16 | System.identityHashCode(com.jaymospowers.baubles.HandPlace.main(player).getItem()) & 0xFFFF : 0;
 			if (wanted == state.applied) {
 				continue;
 			}
@@ -1100,7 +1080,7 @@ public final class Boxing {
 				continue;
 			}
 			speed.removeModifier(SPEED);
-			if (boxing) {
+			if (paced) {
 				// what the hand and the gear give by themselves, brought to one punch every interval
 				speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED, 20.0 / interval(player) - speed.getValue(),
 					AttributeModifier.Operation.ADD_VALUE));

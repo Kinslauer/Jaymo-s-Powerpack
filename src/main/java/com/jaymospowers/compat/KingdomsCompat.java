@@ -990,30 +990,40 @@ public final class KingdomsCompat {
 		return call("TinkerPerks", "implanter", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player) instanceof Boolean b && b;
 	}
 
-	private static @Nullable Object mightStat;
-	private static boolean mightLooked;
+	/** Kingdoms' {@code Stats.Stat} constants, by name, once looked up (empty without Kingdoms or if it has none). */
+	private static java.util.@Nullable Map<String, Object> statConstants;
 
 	/** {@code player}'s Might (Kingdoms' {@code Stats.value}, 0 to 100); -1 without Kingdoms. */
 	public static int might(Player player) {
+		return stat(player, "MIGHT");
+	}
+
+	/** {@code player}'s Finesse (Kingdoms' {@code Stats.value}, 0 to 100: "quicker swings"); -1 without Kingdoms. */
+	public static int finesse(Player player) {
+		return stat(player, "FINESSE");
+	}
+
+	/** {@code player}'s attribute {@code name} (a {@code Stats.Stat}, 0 to 100); -1 without Kingdoms or without that attribute. */
+	private static int stat(Player player, String name) {
 		if (!LOADED) {
 			return -1;
 		}
-		if (!mightLooked) {
-			mightLooked = true;
+		if (statConstants == null) {
+			java.util.Map<String, Object> found = new java.util.HashMap<>();
 			try {
 				for (Object stat : Class.forName("com.jaymoskingdoms.Stats$Stat").getEnumConstants()) {
-					if (((Enum<?>)stat).name().equals("MIGHT")) {
-						mightStat = stat;
-					}
+					found.put(((Enum<?>)stat).name(), stat);
 				}
 			} catch (ReflectiveOperationException | LinkageError e) {
-				mightStat = null;
+				found.clear();
 			}
+			statConstants = found;
 		}
-		if (mightStat == null) {
+		Object stat = statConstants.get(name);
+		if (stat == null) {
 			return -1;
 		}
-		Object got = call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)mightStat).getDeclaringClass()}, 0, player, mightStat);
+		Object got = call("Stats", "value", new Class<?>[] {Player.class, ((Enum<?>)stat).getDeclaringClass()}, 0, player, stat);
 		return got instanceof Integer value ? value : 0;
 	}
 

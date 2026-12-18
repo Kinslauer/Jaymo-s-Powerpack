@@ -96,6 +96,13 @@ public final class MobCombat {
 	static final double SMALL_FOE_SLACK = 1.0;
 	/** A pause between swings (ticks), on top of the swing itself. */
 	static final int RECOVERY_TICKS = 4;
+	/**
+	 * (Andy's unarmed picks, 2026-12-18: "NPC fist fighters get vanilla pace too") A bare-handed person's punch: up in this
+	 * many ticks, done a tick later, the next this many after (five in all, vanilla's full-strength punch). Andy's pick on
+	 * the line warning: "Vanilla pace, no line warning": a plain punch comes on no line and shows no star or shape, so a
+	 * guard is held, not read punch by punch (a red one still tells as ever).
+	 */
+	static final int FIST_UPSWING = 2, FIST_REST = 2;
 	/** The combo starts over after this long without a swing (ticks). */
 	static final int COMBO_RESET_TICKS = 40;
 	/** Half-width of the arc for a stab (forward box) and for an overhead (vertical plane), in degrees. */
@@ -242,6 +249,10 @@ public final class MobCombat {
 		@Nullable LivingEntity target;
 		@Nullable Move move;
 		long hitAt = -1, endsAt = -1, lastSwing = -1000;
+		/** The pause after this swing before the next (ticks): {@link #RECOVERY_TICKS}, or a punch's {@link #FIST_REST}. */
+		int rest = RECOVERY_TICKS;
+		/** A bare-handed punch at vanilla's pace ({@link #FIST_UPSWING}): no line, no tell of its own. */
+		boolean fist;
 		int combo;
 		/** (0.7.283) A plain blow ({@link #plainBlow}): one target, no Better Combat move. */
 		boolean plain;
@@ -391,7 +402,7 @@ public final class MobCombat {
 		long now = level.getGameTime();
 		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
 		// ((fighting AI patch 3, ml-crit) and never sooner than its weapon's full charge after the last: no spam)
-		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
+		if (now < swing.endsAt + swing.rest || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
 		// (a training partner repeating one attack: the same move each time, TrainingPartners)
@@ -500,6 +511,7 @@ public final class MobCombat {
 				: WeaponForms.experienced(mob) ? FEINT_CHANCE : 0.0F)) {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
+		swing.fist = false;
 		redTell(level, mob, target, red, swing, now);
 		// (Andy's pick m1, 2026-12-16) a swing a player learns tells Powers' ledger as it starts, so seeing it land, blocking
 		// it and stopping it count toward it (Learning)
@@ -510,6 +522,7 @@ public final class MobCombat {
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
+		swing.rest = RECOVERY_TICKS;
 		swing.combo++;
 		// Fiery Combat owns the shared slowdown when Powers is present; otherwise the move's own modifier remains.
 		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -549,7 +562,7 @@ public final class MobCombat {
 		}
 		long now = level.getGameTime();
 		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
-		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
+		if (now < swing.endsAt + swing.rest || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return false;
 		}
 		Move heaviest = pick(mob, moves, mob.getMainHandItem(), 0);
@@ -584,7 +597,7 @@ public final class MobCombat {
 		}
 		long now = level.getGameTime();
 		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
-		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
+		if (now < swing.endsAt + swing.rest || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
 		// (a training partner repeating one attack: the same blow each time, never red, TrainingPartners)
@@ -612,6 +625,16 @@ public final class MobCombat {
 		length = lined(length, PLAIN_UPSWING, target);
 		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * PLAIN_UPSWING));
 		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * PLAIN_UPSWING)));
+		swing.rest = RECOVERY_TICKS;
+		swing.fist = !red && !repeating && mob.getMainHandItem().isEmpty();
+		if (swing.fist) {
+			// (Andy, 2026-12-18) bare fists at vanilla's pace, on no line (a lesson's slow steps still slow a trainer down)
+			float lesson = TrainingPartners.pace(mob);
+			upswing = Math.max(1, Math.round(FIST_UPSWING * lesson));
+			length = natural = upswing + 1;
+			recovery = 1;
+			swing.rest = Math.max(1, Math.round(FIST_REST * lesson));
+		}
 		// ((st-dodge) two blades go hand after hand: the off hand's turn is the game's off-arm swing)
 		boolean offHand = DualBlades.offNext(mob);
 		// (Andy's sprint picks o3) running in bare-handed: the first blow is a fist's sprint attack (Powers' SprintAttacks)
@@ -670,7 +693,7 @@ public final class MobCombat {
 	static void flailBlow(ServerLevel level, Mob mob, LivingEntity target) {
 		long now = level.getGameTime();
 		Swing swing = SWINGS.computeIfAbsent(mob, m -> new Swing());
-		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
+		if (now < swing.endsAt + swing.rest || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
 		boolean repeating = TrainingPartners.repeating(mob);
@@ -695,10 +718,12 @@ public final class MobCombat {
 		swing.hitAt = now + Math.min(upswing, length - 1);
 		// (overhead, always: the line is the weapon's, not picked)
 		swing.line = lines(target) && PowersCompat.aimLine(mob, FLAIL_LINE, swing.hitAt + 2) ? FLAIL_LINE : Integer.MIN_VALUE;
+		swing.fist = false;
 		tellLead(level, mob, target, red, swing, now);
 		NpcDodge.incoming(target, mob, (int) (swing.hitAt - now));
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
+		swing.rest = RECOVERY_TICKS;
 		swing.combo++;
 		PowersCompat.fieryGrounded(mob, length);
 		PowersCompat.npcFlail(mob, now, swing.hitAt, target.getId());
@@ -834,7 +859,7 @@ public final class MobCombat {
 	 */
 	private static void redTell(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, long now) {
 		// (Andy, 2026-12-15) the blow's line is picked now and kept till it lands, so what it shows is true
-		swing.line = lines(target) ? PowersCompat.lineFor(mob, target, swing.hitAt + 2) : Integer.MIN_VALUE;
+		swing.line = lines(target) && !swing.fist ? PowersCompat.lineFor(mob, target, swing.hitAt + 2) : Integer.MIN_VALUE;
 		tellLead(level, mob, target, red, swing, now);
 	}
 
@@ -851,6 +876,11 @@ public final class MobCombat {
 
 	/** A swing's tell, {@code ticks} before it lands: on its line where it has one (the star, the shape, the cue), else the glint and the cue. */
 	private static void tellSwing(ServerLevel level, Mob mob, LivingEntity target, boolean red, Swing swing, int ticks) {
+		if (swing.fist && !red) {
+			// (a punch at vanilla's pace shows nothing: the blow is still known to be coming, for the guard's timing)
+			PowersCompat.tellIncoming(mob, target, ticks, false);
+			return;
+		}
 		if (swing.line != Integer.MIN_VALUE && PowersCompat.tellLine(level, mob, target, swing.line, red, ticks)) {
 			return;
 		}

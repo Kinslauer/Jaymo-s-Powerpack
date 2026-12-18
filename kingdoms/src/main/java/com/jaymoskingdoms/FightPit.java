@@ -1038,17 +1038,18 @@ public final class FightPit {
 
 	/**
 	 * The {@code step}th punch of {@code style}'s string, for every NPC boxer (the pit's and the street's): every other
-	 * round of four mixes in the style's big moves (Andy, 2026-12-17: "NPCs use the new moves too").
+	 * round of four mixes in the style's big moves (Andy, 2026-12-17: "NPCs use the new moves too"). The hands take turns,
+	 * lead then rear (Andy, 2026-12-18: "single right armed punches despite having two fists").
 	 */
 	static int stringPunch(int style, int step) {
 		boolean big = step / 4 % 2 == 1;
 		return switch (style) {
-			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its finisher); then jab, elbow, cross, hammer fist
-			case ARROW_SLIT -> (big ? new int[] {JAB, ELBOW, CROSS, HAMMER_FIST} : new int[] {JAB, LEAD_HOOK, CROSS, UPPERCUT})[step % 4];
-			// jab, jab, cross, and the long straight; then jab, jab, the superman punch and the spinning backfist
-			case LONG_GUARD -> (big ? new int[] {JAB, JAB, SUPERMAN, SPINNING_BACKFIST} : new int[] {JAB, JAB, CROSS, STRAIGHT})[step % 4];
-			// the right jab, over and over, till a counter comes; now and then an elbow, or the spinning backfist
-			case BASTION -> step % 8 == 3 ? ELBOW : step % 8 == 7 ? SPINNING_BACKFIST : JAB;
+			// jab, cross, lead hook, and the uppercut to finish (Powers' Arrow Slit string, and its finisher); then jab, cross, elbow, hammer fist
+			case ARROW_SLIT -> (big ? new int[] {JAB, CROSS, ELBOW, HAMMER_FIST} : new int[] {JAB, CROSS, LEAD_HOOK, UPPERCUT})[step % 4];
+			// jab, cross, jab, and the long straight; then jab, the superman punch, jab and the spinning backfist
+			case LONG_GUARD -> (big ? new int[] {JAB, SUPERMAN, JAB, SPINNING_BACKFIST} : new int[] {JAB, CROSS, JAB, STRAIGHT})[step % 4];
+			// the right jab and the left cross in turn till a counter comes; now and then a lead elbow, or the spinning backfist off the rear
+			case BASTION -> step % 8 == 4 ? ELBOW : step % 8 == 7 ? SPINNING_BACKFIST : step % 2 == 0 ? JAB : CROSS;
 			// lead roundhouse, rear roundhouse, back kick, the tornado to finish; then front kick, side kick, axe kick, spinning hook kick
 			case BRANCHING -> (big ? new int[] {FRONT_KICK, SIDE_KICK, AXE_KICK, SPINNING_HOOK_KICK} : new int[] {ROUNDHOUSE, REAR_ROUNDHOUSE, BACK_KICK, TORNADO_KICK})[step % 4];
 			default -> step % 2 == 0 ? JAB : CROSS;
