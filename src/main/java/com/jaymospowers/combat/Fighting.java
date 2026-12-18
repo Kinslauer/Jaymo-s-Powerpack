@@ -1394,6 +1394,8 @@ public final class Fighting {
 		if (com.jaymospowers.armory.TaczGuns.LOADED) {
 			addSet(com.jaymospowers.armory.BayonetClash.SET);
 		}
+		// (Andy's bow picks) a bow's string: shots, the limb jab and the kick (combat.BowSet; Better Combat doesn't know bows)
+		addSet(BowSet.SET);
 		if (BetterCombatWeapons.LOADED) {
 			BetterCombatClash.init();
 			addSet(BetterCombatClash.SET);

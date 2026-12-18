@@ -1,6 +1,7 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
+import com.jaymospowers.combat.BowSet;
 import com.jaymospowers.combat.CombatStance;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.Grip;
@@ -146,6 +147,14 @@ public final class FieryCombatClient {
 		Clip shown = WeaponShowClient.clip(entity, weapon == null ? null : stance(entity, weapon));
 		if (shown != null) {
 			return shown;
+		}
+		// (Andy's bow picks m1, 2026-12-18) a bow in combat mode is carried as theirs, low or in the aimed stance (BowStance);
+		// drawing it keeps the vanilla draw
+		if (weapon == null && BowSet.carries(entity) && CombatStance.fighting(entity) && !entity.isUsingItem()) {
+			boolean running = ArmedPose.running(entity);
+			String held = BowStance.clip(entity, entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004, running);
+			StanceMotion.moved(entity);
+			return new Clip(held, "stance", 0L, 1.0F, 0, entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 		}
 		String shield = weapon == null ? null : shield(entity, stance(entity, weapon));
 		boolean raised = shield != null && entity.isUsingItem()

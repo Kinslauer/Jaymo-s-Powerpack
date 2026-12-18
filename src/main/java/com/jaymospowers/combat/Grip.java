@@ -175,6 +175,10 @@ public final class Grip {
 		if (KatanaForms.sheathe(player)) {
 			return;
 		}
+		// (Andy's bow picks s1) a bow takes up or leaves the aimed stance (BowSet)
+		if (BowSet.toggle(player)) {
+			return;
+		}
 		if (DualWield.pair(player)) {
 			boolean stowed = DualWield.stow(player);
 			player.sendOverlayMessage(Component.translatable(stowed ? "message.jaymospowers.grip.stow" : "message.jaymospowers.grip.full"));

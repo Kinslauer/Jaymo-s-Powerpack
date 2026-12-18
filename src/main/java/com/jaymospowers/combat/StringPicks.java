@@ -159,6 +159,10 @@ public final class StringPicks {
 
 	/** The kind of weapon picks are kept for: Better Combat's category, else the item's id. */
 	public static String kind(ItemStack stack) {
+		// (Andy's bow picks h1) every bow shares one string
+		if (BowSet.bowItem(stack)) {
+			return BowSet.KIND;
+		}
 		String category = BetterCombatWeapons.category(stack);
 		return category != null && !category.isEmpty() ? category : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
 	}

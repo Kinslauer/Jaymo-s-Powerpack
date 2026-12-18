@@ -27,6 +27,13 @@ assets/jaymoskingdoms/player_animations/:
 - sof_vindicator_idle, sof_vindicator_walk (the walk without legs): the vindicator's EntityState/idle_combat, EntityState/walk_combat;
   sof_vindicator_swipe, sof_vindicator_counter, sof_vindicator_sprint: its attack_swipe, attack_counter, attack_sprint
   (entity/vindicator/state.json and attack.json, its illager rig recomposed the same way)
+- sof_bow_spin_shot, sof_bow_jab, sof_bow_kick, sof_bow_long_shot, sof_bow_take_aim: the bow's bow.default.combo.1 to .4
+  and bow.default.switch (bow/bow.ability.default.json)
+- sof_bow_aimed_shot, sof_bow_cartwheel_shot, sof_bow_turn_shot, sof_bow_flip_out, sof_bow_backflip_shot,
+  sof_bow_slide_shot: bow.special.combo.1 to .3, bow.special.switch, bow.special.jump, bow.special.sprint
+  (bow/bow.ability.special.json)
+- sof_bow_[aimed_]idle, _walk, _walk_back, _sprint, _jump: bow/bow.states.json's state.bow.<default|special>.land.idle,
+  .move, .move_back, .sprint and .jump (the walk, sprint and jump without legs)
 
 Sounds, as they are (renamed), in assets/jaymoskingdoms/sounds/hammer_set/:
 - wield.ogg: hard_wield_1.ogg
@@ -38,4 +45,5 @@ and in assets/jaymoskingdoms/sounds/near_miss/:
 - perfect_dodge.ogg: perfect_dodge.ogg, mixed down to mono so it fades with distance
 
 The timing Jaymo's Powers gives the hammer and axe sets' blows (combat/HammerSet.java: where each lands, when the next may
-start, the whirlwind's turns and the axe's three cuts, each blow's share of damage) was read from the same clips' timelines.
+start, the whirlwind's turns and the axe's three cuts, each blow's share of damage) was read from the same clips' timelines, and the bow set's
+(combat/BowSet.java) from the bow's.
