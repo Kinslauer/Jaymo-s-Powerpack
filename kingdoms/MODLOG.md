@@ -27567,3 +27567,11 @@ Andy's STALKER A-Life picks l1-l3 (2026-12-18), the fifth of six parts.
 - Kill its crew and it stands where it was left. Use it with an empty hand and it's yours, as it stands: if they hadn't finished putting it up, finish it with your hammer.
 - It isn't saved, like the rest of a war party's engines, and it goes home with them.
 - Built; not played.
+
+## 0.23.13 (2026-12-18): Siege engines part 15b: bolt throwers on kingdoms' walls (#3780)
+
+- A prosperous or wealthy kingdom with a keep now sets one to three bolt throwers on its walls' archer posts (the ones its cannons haven't taken), facing out.
+- One of its archers sits at each and looses bolts at whoever the archer is fighting, when the shot can be made in a straight line. If no archer is near, the kingdom hires one for it.
+- You can't sit at, crew, hitch or take apart a kingdom's bolt thrower. You can wreck it, but it leaves nothing behind.
+- If the kingdom grows poor, it sells them off.
+- Built; not played.
