@@ -165,6 +165,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.DressingsLayer.register();
 		com.jaymospowers.client.armory.LodgedLayer.register();
 		com.jaymospowers.client.armory.TaczReloadPaceClient.register();
+		// thrown soft things' marks on blocks, and ink in your face (armory.Splats)
+		com.jaymospowers.client.blood.SplatMark.init();
+		com.jaymospowers.client.armory.InkScreen.init();
 		com.jaymospowers.client.wounds.ProstheticLayer.register();
 		// brass implants: the fitting menu, and the parts drawn on the body
 		com.jaymospowers.client.implant.ImplantClient.register();
