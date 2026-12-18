@@ -66,6 +66,10 @@ public final class WakeEyes {
 
 	/** The eyes shut, to open once nothing else is on the screen. */
 	private static void shut() {
+		if (CarriedEyes.holdsEyes()) {
+			// (come round on a carrier's shoulder: the eyes are opening there, or open already)
+			return;
+		}
 		if (sinceStart <= SAME_WAKE) {
 			return;
 		}

@@ -166,7 +166,7 @@ public final class DownedHud {
 
 	/** How black the screen is now (0-1): out cold, a death turned away, a life waiting for the new character. */
 	static float darkness() {
-		return black;
+		return CarriedEyes.active() ? CarriedEyes.darkness() : black;
 	}
 
 	/**
@@ -223,6 +223,10 @@ public final class DownedHud {
 		boolean turning = player != null && player.hasAttached(com.jaymospowers.core.wounds.Mortality.TURN_TINT);
 		black = knocked ? Math.min(1.0F, black + 1.0F / (turning ? TURN_CLOSE_TICKS : BLACK_IN_TICKS))
 			: Math.max(0.0F, black - 1.0F / (line != null ? WAKE_OUT_TICKS : BLACK_OUT_TICKS));
+		if (CarriedEyes.active()) {
+			// (carried off out cold, the eyes come round on the shoulder: the black follows the lids, so nothing's left to lift)
+			black = Math.min(black, CarriedEyes.darkness());
+		}
 		if (black <= 0.0F) {
 			line = null;
 			if (held != null) {

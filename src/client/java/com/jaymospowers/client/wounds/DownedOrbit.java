@@ -45,9 +45,17 @@ public final class DownedOrbit {
 		ClientTickEvents.END_CLIENT_TICK.register(DownedOrbit::tick);
 	}
 
-	/** Whether this client's player is out cold in their body: passed out or knocked out, not drifting as a ghost. */
+	/**
+	 * Whether this client's player is out cold in their body: passed out or knocked out, not drifting as a ghost, nor carried
+	 * off over a shoulder (they look out from there, {@link CarriedEyes}).
+	 */
 	public static boolean outCold(@Nullable LocalPlayer player) {
-		return player != null && Downed.isDowned(player) && !Downed.awake(player) && !OutOfBodyClient.drifting();
+		return player != null && Downed.isDowned(player) && !Downed.awake(player) && !OutOfBodyClient.drifting() && !CarriedEyes.active();
+	}
+
+	/** Whether this view took the eyes out to orbit (the player was in first person before it). */
+	static boolean tookEyes() {
+		return on && fromEyes;
 	}
 
 	private static void tick(Minecraft minecraft) {

@@ -289,10 +289,9 @@ public final class ContextHints {
 			// (Andy, 2026-12-13) hogtied on their feet: a tap drags them too
 			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
 		}
-		if (!spare) {
-			// (while Shift + right click spares them, the search is the body menu's too)
-			list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
-		}
+		// (Andy, 2026-12-17: "I was unable to search this downed enemy") a Shift + right tap searches them even while the
+		// spare is offered: the spare is a hold (finisher.TakedownsClient), so the tap is free for the search
+		list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
 	}
 
 	/** Whether Kitchen picks this body up like an item ({@code Corpses.SHARE_HAND_SIZED}); an older Kitchen: never. */

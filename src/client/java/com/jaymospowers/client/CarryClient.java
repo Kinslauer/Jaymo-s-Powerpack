@@ -179,7 +179,9 @@ public final class CarryClient {
 		SWAY.keySet().removeIf(id -> !(level.getEntity(id) instanceof Entity e) || !Carry.isCarried(e));
 		DRAGS.keySet().removeIf(id -> !(level.getEntity(id) instanceof Entity e) || !Carry.isDragged(e));
 		// one struggle (jump, sneak, a walk key or a swing at nothing) to get free
-		if (StruggleKeys.pressed() && localCarrier(minecraft) != null && minecraft.gui.screen() == null) {
+		// (and carried in over a shoulder, coming to: CarriedEyes)
+		if (StruggleKeys.pressed() && (localCarrier(minecraft) != null || com.jaymospowers.client.wounds.CarriedEyes.ridden(minecraft.player))
+			&& minecraft.gui.screen() == null) {
 			ClientPlayNetworking.send(new Carry.Struggle());
 		}
 	}

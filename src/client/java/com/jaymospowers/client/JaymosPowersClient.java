@@ -410,6 +410,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.DownedHud.init();
 		// (Andy, 2026-12-17) the eyes opening on every wake, and lying down on the back for it
 		com.jaymospowers.client.wounds.WakeEyes.init();
+		com.jaymospowers.client.wounds.CarriedEyes.init();
 		com.jaymospowers.client.wounds.BlackoutHush.init();
 		com.jaymospowers.client.wounds.LimboHud.init();
 		com.jaymospowers.client.wounds.ReincarnateLink.init();
