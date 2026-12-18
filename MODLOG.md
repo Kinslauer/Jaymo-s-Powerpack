@@ -16870,3 +16870,11 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Classes: `boxing/OffhandPunch`, `boxing/Boxing`, `baubles/HandPlace`, `client/armory/FangGauntletsClient`,
   `client/combat/ArmedPose`, `client/mixin/FangGauntletsItemInHandLayerMixin`, `client/mixin/DismemberLivingEntityRendererMixin`.
 - Built; not played.
+
+## 0.36.28 (2026-12-18): unarmed pace by Finesse, both fists in the default strings (#3704)
+
+- **Pace** (Andy's picks): a fist fighter's punch, start to the next, now takes 7 ticks at Finesse 0 down to 3 at Finesse 100 (6 at 25, 5 at 50; vanilla is 5). The boxing style's level no longer changes speed, and Boxing no longer overwrites Kingdoms' Finesse attack speed. Worn armour past 7 points slows punches 2% a point, and each point of Might carries half a point free, so boxers stay light or strong. Branching kicks stay 25% slower (heavy boots slower again), gassed is half pace. Bare fists (styled or not), wrist pieces and fighting knuckles all count.
+- **Recovery**: a landed punch's recovery is what's left of its turn; a whiff costs twice that (no guard or dodge in it). The old 6/12-tick floor no longer holds fists back. Wind per punch is cut by the share the pace rose, so wind per second is kept; damage per punch unchanged.
+- **Both fists**: Long Guard and Bastion's default strings now alternate hands (jab, cross, jab, then the finisher; Bastion is right jab, left cross). Arrow Slit is jab, cross, lead hook. Picks and W/A/D/S steering still throw exactly what's picked. Style string texts updated.
+- Classes: new `boxing/FistPace` (cycle, armour, impact, windShare), `Boxing` (interval/windup from FistPace, string order, tick paces every fist fighter), `combat/strings/StringEngine` + `combat/Fighting` (fist recovery), `compat/KingdomsCompat.finesse`.
+- Built; not played.
