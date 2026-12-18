@@ -155,6 +155,22 @@ public final class CoveredRam extends SiegeEngine {
 		return new BlockPos[] {low, low.above()};
 	}
 
+	/** (siege-war-ram) A war party's rammers loose it once it's up to the gate: at what it can break on another realm's land. */
+	@Override
+	protected boolean warLoose(ServerLevel level, net.minecraft.world.entity.PathfinderMob by) {
+		if (this.haul == null || this.haul.to != null) {
+			return false;
+		}
+		int own = by instanceof Worker w ? w.factionId() : -1;
+		for (BlockPos pos : this.struck()) {
+			Faction there = Factions.at(level.getServer(), level, pos);
+			if (Bombardment.batterable(level, pos) && there != null && there.id() != own) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	protected boolean crewLoose(ServerLevel level, Player by) {
 		Faction own = Factions.of(level.getServer(), by.getUUID());
