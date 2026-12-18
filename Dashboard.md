@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3731 Plate carriers come only off the body (Powers, Kingdoms, 2026-12-18)
+- [ ] #3730 TaCZ reloads at your pace (Powers, Kingdoms, 2026-12-18)
+- [ ] #3729 The quickest NPC moves are for the best fighters (Kingdoms, 2026-12-18)
 - [ ] #3728 foes don't get you up, robbing reads as robbing, whom people serve (Kingdoms, 2026-12-18)
 - [ ] #3727 players twice as hard to bring down (Powers, 2026-12-18)
 - [ ] #3726 Silent world through the far-start wait (Kingdoms, 2026-12-18)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3671 No swings or item use in cutscenes or while something else has your body (Powers, Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3670 Triple wind, "feathers" renamed wind (Powers, Kingdoms, 2026-12-17)
 - [ ] #3669 guard starts in the middle, blocks sound like blocks (Powers, Kingdoms, 2026-12-17)
-- [ ] #3668 crystal spirits - projection blade slash, ghost chill (Powers, Kingdoms, 2026-12-17)
-- [ ] #3667 head stomp replaces the sword's fallen-foe finisher (Powers, 2026-12-17)
-- [ ] #3666 Fix the crash on the first swing of a sword, saber, longsword, claymore or claw (Powers, 2026-12-17)
-- …and 1622 older ones.
+- …and 1625 older ones.
 
 ## Health
 
