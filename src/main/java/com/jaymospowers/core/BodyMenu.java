@@ -78,6 +78,8 @@ public final class BodyMenu {
 	public static final String THINGS = "jaymos:body_menu_things";
 	/** Where what counts as such a body is said: a {@code Predicate<Entity>} (both sides). */
 	public static final String THING_KINDS = "jaymos:body_menu_thing_kinds";
+	/** (Andy's picks, 2026-12-18) Opens the menu on a body ({@code Object[] {ServerPlayer, Entity}}): Kitchen's Shift + right-click on one held. */
+	public static final String OPEN = "jaymos:body_menu_open";
 	/** Kingdoms' option that goes through what they carry: what the loot gesture does. */
 	public static final String SEARCH = "jaymoskingdoms:search";
 	/** First of all, on the client: the loot gesture's press is timed whoever takes the click. */
@@ -182,6 +184,8 @@ public final class BodyMenu {
 	private static final List<ThingOption> THING_OPTIONS = new ArrayList<>();
 	/** (Andy, 2026-12-13: "horses also need a menu, so you can Check their saddlebags or haul") A horse's rows ({@link Sling}). */
 	private static final List<ThingOption> HORSE_OPTIONS = new ArrayList<>();
+	/** (Andy's picks, 2026-12-18) Rows for whoever (or whatever) you hold in your arms or drag behind you, first in its menu. */
+	private static final List<ThingOption> HELD_OPTIONS = new ArrayList<>();
 	/** What counts as a body that isn't living (said by Kitchen for its dead). */
 	private static final List<java.util.function.Predicate<Entity>> KINDS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** Player → what they're doing from the menu. */
@@ -297,6 +301,34 @@ public final class BodyMenu {
 			Carry.liftChosen(player, body);
 			return false;
 		});
+		// Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks: "Set down, Throw, Drag
+		// instead"; dragged: lift them, throw them, let go). Shift + right-click opens it (Carry.OpenMenu)
+		HELD_OPTIONS.add(new ThingOption("jaymospowers:set_down", 2, (player, body) -> Carry.inArmsOf(player, body), (player, body) -> {
+			Carry.setDownChosen(player);
+			return false;
+		}));
+		HELD_OPTIONS.add(new ThingOption("jaymospowers:throw", 3, (player, body) -> Carry.inArmsOf(player, body) && Carry.offersThrow(player),
+			(player, body) -> {
+				Carry.throwChosen(player);
+				return false;
+			}));
+		HELD_OPTIONS.add(new ThingOption("jaymospowers:drag_instead", 4, (player, body) -> Carry.inArmsOf(player, body) && Carry.offersDragInstead(player),
+			(player, body) -> {
+				Carry.dragInsteadChosen(player);
+				return false;
+			}));
+		HELD_OPTIONS.add(new ThingOption("jaymospowers:lift", 5, (player, body) -> Carry.dragging(player, body), (player, body) -> {
+				Carry.liftFromDragChosen(player);
+				return false;
+			}));
+		HELD_OPTIONS.add(new ThingOption("jaymospowers:throw", 6, (player, body) -> Carry.dragging(player, body), (player, body) -> {
+			Carry.heaveChosen(player);
+			return false;
+		}));
+		HELD_OPTIONS.add(new ThingOption("jaymospowers:let_go", 7, (player, body) -> Carry.dragging(player, body), (player, body) -> {
+			Carry.letGoChosen(player);
+			return false;
+		}));
 		add("jaymospowers:pull_blade", 70, (player, body) -> player.getMainHandItem().isEmpty() && !com.jaymospowers.armory.Lodged.stuck(body).isEmpty(),
 			(player, body) -> {
 				com.jaymospowers.armory.Lodged.pullOnTap(player.level(), player, body);
@@ -337,6 +369,7 @@ public final class BodyMenu {
 			share.put(THINGS, (Consumer<Object[]>) o -> addThing((String) o[0], (Integer) o[1],
 				(BiPredicate<ServerPlayer, Entity>) o[2], (BiPredicate<ServerPlayer, Entity>) o[3]));
 			share.put(THING_KINDS, (Consumer<java.util.function.Predicate<Entity>>) KINDS::add);
+			share.put(OPEN, (Consumer<Object[]>) o -> openOn((ServerPlayer) o[0], (Entity) o[1]));
 		}
 	}
 
@@ -409,6 +442,10 @@ public final class BodyMenu {
 	/** The body {@code entityId} if {@code player} can reach it: a living one the menu is for, or a dead one ({@link #thing}). */
 	private static @Nullable Entity withinAny(ServerPlayer player, int entityId) {
 		Entity body = player.level().getEntity(entityId);
+		if (body != null && body == Carry.heldBy(player) && player.isAlive() && !Downed.isDowned(player)) {
+			// (Andy's picks, 2026-12-18) whoever you hold in your arms or drag, whatever they are
+			return body;
+		}
 		if (body == null || !(body instanceof LivingEntity living ? body(living) || horse(living) : thing(body)) || !player.isAlive() || Downed.isDowned(player)
 			|| !player.isWithinEntityInteractionRange(body, REACH_SLACK)) {
 			return null;
@@ -436,6 +473,29 @@ public final class BodyMenu {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", known(player, body))
 				.withStyle(net.minecraft.ChatFormatting.GRAY));
 		}
+	}
+
+	/**
+	 * Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks). Shift + right-click with
+	 * someone in your arms or dragged behind you ({@link Carry#heldBy}): the menu on them. Jaymo's Kitchen's bodies in your
+	 * arms or dragged come through {@link #OPEN} instead.
+	 */
+	public static void openHeld(ServerPlayer player) {
+		Entity body = Carry.heldBy(player);
+		if (body == null || player.isSpectator() || Downed.isDowned(player)) {
+			return;
+		}
+		REACHED.remove(player.getUUID());
+		show(player, body);
+	}
+
+	/** (Andy's picks, 2026-12-18) A dead body {@code player} holds or drags (Jaymo's Kitchen's, through {@link #OPEN}): its menu. */
+	static void openOn(ServerPlayer player, Entity body) {
+		if (player.isSpectator() || Downed.isDowned(player) || withinAny(player, body.getId()) == null) {
+			return;
+		}
+		REACHED.remove(player.getUUID());
+		show(player, body);
 	}
 
 	/** (Andy's picks, 2026-12-13) The interact key on a body: the menu on what can be done. True if it was one. */
@@ -484,6 +544,28 @@ public final class BodyMenu {
 	/** Every row on offer for {@code body} now, as tasks to begin: their ids and one tick of each. */
 	private static List<Task> rows(ServerPlayer player, Entity body) {
 		List<Task> list = new ArrayList<>();
+		boolean held = body == Carry.heldBy(player);
+		if (held) {
+			// (Andy's picks, 2026-12-18) held in your arms or dragged: set down, throw, drag instead (lift, throw, let go)
+			for (ThingOption option : HELD_OPTIONS) {
+				try {
+					if (option.offered().test(player, body)) {
+						list.add(new Task(body, option.id(), option.step(), player.position()));
+					}
+				} catch (RuntimeException e) {
+					JaymosPowers.LOGGER.warn("Held body menu option {} failed to say if it's offered", option.id(), e);
+				}
+			}
+		}
+		if (held && body instanceof LivingEntity living) {
+			// and their usual rows (revive, untie, pockets...), which set them down first
+			if (body(living)) {
+				for (Option option : offered(player, living)) {
+					list.add(new Task(body, option.id(), (p, e) -> Carry.putDownFor(p, e) && option.step().test(p, (LivingEntity) e), player.position()));
+				}
+			}
+			return list;
+		}
 		if (horse(body) && !body(body)) {
 			for (ThingOption option : HORSE_OPTIONS) {
 				try {

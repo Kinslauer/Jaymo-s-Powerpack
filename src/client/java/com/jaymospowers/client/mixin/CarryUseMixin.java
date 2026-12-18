@@ -20,7 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * the server, which lays them down once it's been held long enough. Dragging someone by the shoulder, a right-click
  * heaves them a little way ahead and sneak + right-click lifts them into the arms, one click each (Andy, 2026-12-04).
  * A head or a limb in the hand (Andy's picks, 2026-12-18) is thrown with plain right-click instead, a tap a short toss and
- * a hold harder, and set down with Shift + right-click.
+ * a hold harder, and set down with Shift + right-click; someone in the arms is set down with a tap and thrown with a hold,
+ * and Shift + right-click opens the body menu on them, as it does on someone dragged (a tap lets go of them, a hold heaves).
  */
 @Mixin(Minecraft.class)
 abstract class CarryUseMixin {
@@ -113,11 +114,21 @@ abstract class CarryUseMixin {
 			return;
 		}
 		boolean toss = this.player.isShiftKeyDown();
-		if (carrying != null && carrying.hold() == Carry.PART
-			&& this.player.level().getEntity(carrying.target()) instanceof com.jaymospowers.core.SeveredPart) {
+		if (toss && carrying != null && (carrying.hold() == Carry.DRAG || Carry.holdsInArms(this.player))) {
+			// Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks, dragging too): Shift +
+			// right-click opens the body menu on them (set down, throw, drag instead; lift, throw, let go), once a press
+			ClientPlayNetworking.send(new Carry.OpenMenu());
+			jaymospowers$swallow = true;
+			this.rightClickDelay = RELEASE_DELAY;
+			ci.cancel();
+			return;
+		}
+		if (carrying != null && (Carry.holdsInArms(this.player) || carrying.hold() == Carry.PART
+			&& this.player.level().getEntity(carrying.target()) instanceof com.jaymospowers.core.SeveredPart)) {
 			// Andy (2026-12-18: "thrown with rmb or hold and placed with shift right click"; his picks) a head or a limb in
 			// hand: Shift + right-click sets it down on the block looked at, once a press; right-click winds up a throw that
-			// goes when it's let go (CarryClient), a tap a short toss
+			// goes when it's let go (CarryClient), a tap a short toss. (Andy, 2026-12-18: "right click tap set down, right
+			// click hold throw") someone in your arms: the same hold, and the server tells a tap (set down) from a throw
 			if (toss) {
 				ClientPlayNetworking.send(new Carry.Release(false));
 				jaymospowers$swallow = true;
@@ -131,20 +142,14 @@ abstract class CarryUseMixin {
 			return;
 		}
 		if (carrying != null && carrying.hold() == Carry.DRAG) {
-			// Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight, shift right
-			// click is the transition into the arms". Sneaking, one click into the arms, and the rest of that press does nothing
-			// (no throw after); standing, the hold charges the heave (each repeat goes to the server, which fills the bar) and
-			// it goes when let go (CarryClient). A left click lets go
-			ClientPlayNetworking.send(new Carry.Release(toss));
+			// Andy (2026-12-04): "when dragging right click heaves them a bit infront of you, scaling with weight". The hold
+			// charges the heave (each repeat goes to the server) and it goes when let go (CarryClient); (Andy's picks,
+			// 2026-12-18) a tap lets go of them instead, and Shift + right-click is the menu (above). A left click lets go too
+			ClientPlayNetworking.send(new Carry.Release(false));
 			com.jaymospowers.client.CarryClient.tossHeld = false;
-			if (toss) {
-				jaymospowers$swallow = true;
-				this.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
-			} else {
-				jaymospowers$windingUp = true;
-				jaymospowers$tossHold = false;
-				com.jaymospowers.client.CarryClient.heaveHeld = true;
-			}
+			jaymospowers$windingUp = true;
+			jaymospowers$tossHold = false;
+			com.jaymospowers.client.CarryClient.heaveHeld = true;
 			this.rightClickDelay = RELEASE_DELAY;
 			ci.cancel();
 			return;

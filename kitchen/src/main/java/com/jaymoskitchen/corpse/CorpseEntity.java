@@ -4381,7 +4381,7 @@ public class CorpseEntity extends Entity {
 				HEAVE_HOLDS.put(player.getUUID(), hold);
 			}
 			hold[1] = now;
-			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+			if (player instanceof net.minecraft.server.level.ServerPlayer server && (!menuPresent || now - hold[0] >= TOSS_MIN_TICKS)) {
 				HudBars.hold(server, "corpse_heave", (float) heaveCharge(now - hold[0]), HudBars.GREY,
 					Component.translatable("bar.jaymoskitchen.corpse_heave"), true);
 			}
@@ -4389,6 +4389,11 @@ public class CorpseEntity extends Entity {
 		}
 		HEAVE_HOLDS.remove(player.getUUID());
 		if (hold != null && now - hold[1] <= TOSS_GRACE) {
+			if (menuPresent && now - hold[0] < TOSS_MIN_TICKS) {
+				// (Andy's picks, 2026-12-18: "tap lets go, hold heaves") with Jaymo's Powers a tap lets go of it where it lies
+				stopDrag();
+				return;
+			}
 			heaveAhead(player, heaveCharge(now - hold[0]));
 		}
 	}
@@ -4929,6 +4934,10 @@ public class CorpseEntity extends Entity {
 			return InteractionResult.SUCCESS_SERVER;
 		}
 		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.8F);
+		if (menuPresent) {
+			// (Andy's picks, 2026-12-18) the controls, once (Vanilla+ has its CarryCard)
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.carrying_controls"));
+		}
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
@@ -6282,7 +6291,8 @@ public class CorpseEntity extends Entity {
 				TOSS_HOLDS.put(player.getUUID(), hold);
 			}
 			hold[1] = now;
-			if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+			// (a plain tap is a setting down, Andy's picks: no bar till it's plainly a throw)
+			if (player instanceof net.minecraft.server.level.ServerPlayer server && (player.isShiftKeyDown() || now - hold[0] >= TOSS_MIN_TICKS)) {
 				com.jaymoskitchen.HudBars.hold(server, "corpse_toss", (now - hold[0]) / (float) TOSS_FULL_TICKS, com.jaymoskitchen.HudBars.GREY,
 					Component.translatable("bar.jaymoskitchen.corpse_toss"), true);
 			}
@@ -6298,10 +6308,90 @@ public class CorpseEntity extends Entity {
 			toss(player, Mth.clampedMap(held, 0L, TOSS_FULL_TICKS, RIBCAGE_TAP_SHARE, 1.0));
 			return;
 		}
+		if (!player.isShiftKeyDown() && held < TOSS_MIN_TICKS) {
+			// Andy (2026-12-18: "right click tap set down, right click hold throw"; his picks) a tap of plain right-click
+			setDownTap(player);
+			return;
+		}
 		if (held < TOSS_MIN_TICKS) {
 			return;
 		}
 		toss(player, Mth.clampedMap(held, TOSS_MIN_TICKS, TOSS_FULL_TICKS, TOSS_MIN_SHARE, 1.0));
+	}
+
+	/**
+	 * Andy's picks (2026-12-18: "Set down on the block you look at if it's in reach, otherwise laid down in front of you.
+	 * Laid down gently, never dropped from your arms. In the air you're told to land first"). {@code player}, carrying this,
+	 * taps right-click: set down on the block they look at (in reach), else a step in front of them. In the saddle, slung
+	 * over the horse's back as before.
+	 */
+	public void setDownTap(Player player) {
+		if (carrier() != player) {
+			return;
+		}
+		if (player.getVehicle() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+			slingOnto(player, horse);
+			return;
+		}
+		if (!player.onGround() && !player.isInWater() && !player.isPassenger()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.land_first"));
+			return;
+		}
+		Vec3 at = lookedSpot(player);
+		if (at == null) {
+			Vec3 look = player.getViewVector(1.0F);
+			Vec3 ahead = new Vec3(look.x, 0.0, look.z);
+			if (ahead.lengthSqr() < 1.0E-4) {
+				float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+				ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+			}
+			at = player.position().add(ahead.normalize().scale(SET_DOWN_AHEAD));
+		}
+		setDownAt(player, at);
+	}
+
+	/** Laid down in front of you (blocks), set down with a tap while looking at nothing in reach. */
+	static final double SET_DOWN_AHEAD = 1.0;
+
+	/**
+	 * Where a body set down on the block {@code player} looks at (in reach) lands: on its top where they look, or just off a
+	 * side (it drops to the ground there). Null for nothing in reach, or the underside of a block.
+	 */
+	public static @Nullable Vec3 lookedSpot(Player player) {
+		Vec3 eye = player.getEyePosition();
+		net.minecraft.world.phys.BlockHitResult hit = player.level().clip(new net.minecraft.world.level.ClipContext(eye,
+			eye.add(player.getViewVector(1.0F).scale(player.blockInteractionRange())), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || hit.getDirection() == net.minecraft.core.Direction.DOWN) {
+			return null;
+		}
+		net.minecraft.core.Direction face = hit.getDirection();
+		return hit.getLocation().add(face.getStepX() * 0.35, face == net.minecraft.core.Direction.UP ? 0.05 : 0.0, face.getStepZ() * 0.35);
+	}
+
+	/** (Andy's picks, 2026-12-18) The body menu's Search on a body in your arms: set down in front of you, and searched. */
+	public void searchFromArms(Player player) {
+		if (carrier() != player) {
+			return;
+		}
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 ahead = new Vec3(look.x, 0.0, look.z);
+		if (ahead.lengthSqr() < 1.0E-4) {
+			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+			ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		}
+		setDownAt(player, player.position().add(ahead.normalize().scale(SET_DOWN_AHEAD)));
+		lootGesture(player);
+	}
+
+	/** (Andy's picks, 2026-12-18) The body menu's Drag instead on a body in your arms: lowered and taken by the nearest part to drag. */
+	public void dragInstead(Player player) {
+		if (carrier() != player || !(level() instanceof ServerLevel level)) {
+			return;
+		}
+		setCarrier(null);
+		this.entityData.set(TUMBLING, false);
+		drag(level, player);
 	}
 
 	/** (Andy's picks, 2026-12-18) A tap of right-click with a bare ribcage in hand throws it this share of a full throw. */

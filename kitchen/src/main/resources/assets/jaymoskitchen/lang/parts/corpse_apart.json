@@ -1,4 +1,6 @@
 {
 	"message.jaymoskitchen.corpse.came_away": "It comes apart in your hands.",
+	"message.jaymoskitchen.corpse.carrying_controls": "Tap right-click to set it down, hold and let go to throw it, Shift + right-click for more",
+	"message.jaymoskitchen.corpse.land_first": "Get your feet on the ground before you set it down",
 	"message.jaymoskitchen.corpse.ribcage": "Tap right-click to toss it, hold and let go to throw it harder, Shift + right-click to set it down where you look"
 }

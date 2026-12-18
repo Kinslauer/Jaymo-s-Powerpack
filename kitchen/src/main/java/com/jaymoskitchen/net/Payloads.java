@@ -80,8 +80,23 @@ public final class Payloads {
 	 * ({@code toss}) is thrown, or ({@code aimed}) is set down at {@code x, y, z}, the block pointed at.
 	 */
 	/**
-	 * Client to server, carrying a corpse in your arms: sneak + right-click is held ({@code down}, sent again on each of
-	 * use's repeats) or let go (thrown then, harder the longer it was held: one throw input across the mods).
+	 * Client to server (Andy, 2026-12-18: "carried whole bodies should get the shift right click menu"; his picks): Shift +
+	 * right-click with a body in your arms or dragged behind you, with Jaymo's Powers: its body menu.
+	 */
+	public record HeldMenu() implements CustomPacketPayload {
+		public static final Type<HeldMenu> TYPE = new Type<>(JaymosKitchen.id("held_menu"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, HeldMenu> CODEC = StreamCodec.unit(new HeldMenu());
+
+		@Override
+		public Type<HeldMenu> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Client to server, carrying a corpse in your arms: right-click is held ({@code down}, sent again on each of use's
+	 * repeats) or let go. Plain (Andy's picks, 2026-12-18): a tap sets it down, a hold throws it, harder the longer it was
+	 * held. Sneaking (Vanilla+'s sneak hold): thrown.
 	 */
 	public record TossHold(boolean down) implements CustomPacketPayload {
 		public static final Type<TossHold> TYPE = new Type<>(JaymosKitchen.id("toss_hold"));
@@ -726,6 +741,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(HoldScroll.TYPE, HoldScroll.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HeaveDragged.TYPE, HeaveDragged.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TossHold.TYPE, TossHold.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(HeldMenu.TYPE, HeldMenu.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HangOn.TYPE, HangOn.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(FinishRoll.TYPE, FinishRoll.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SimUpdate.TYPE, SimUpdate.CODEC);

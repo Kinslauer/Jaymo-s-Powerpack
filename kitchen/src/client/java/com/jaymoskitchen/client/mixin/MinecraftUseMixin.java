@@ -119,23 +119,22 @@ abstract class MinecraftUseMixin {
 				&& jaymoskitchen$takesBody(player.level().getBlockState(block.getBlockPos()), false)) {
 				return;
 			}
-			// (with Jaymo's Powers' body menu) a tap on the body itself opens the menu: lift, throw, let go
-			if (!toss && CorpseEntity.menuPresent && hitResult instanceof EntityHitResult on && on.getEntity() == CorpseEntity.draggedBy(player)) {
+			// Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks, dragging matches) with
+			// Jaymo's Powers, Shift + right-click opens its menu (lift, throw, let go), a tap lets go, a hold heaves
+			if (toss && CorpseEntity.menuPresent) {
+				ClientPlayNetworking.send(new Payloads.HeldMenu());
+				jaymoskitchen$swallow = true;
+				ci.cancel();
 				return;
 			}
-			// Andy (2026-12-04): "right click heaves them a bit infront of you, scaling with weight, shift right click is the
-			// transition into the arms" (a left click lets go: DragLetGoClient). Sneaking, one click into the arms and the rest
-			// of that press does nothing; standing, the hold charges the heave and it goes when let go (HeaveHoldClient)
+			// Andy (2026-12-04): "right click heaves them a bit infront of you, scaling with weight" (a left click lets go:
+			// DragLetGoClient): the hold charges the heave and it goes when let go (HeaveHoldClient); with Powers a tap lets go
 			// Vanilla+ (Andy, 2026-12-12): "shift right click should set it down where you are looking, telling you if it is to
 			// heavy to do so" (the server says so); at the air it's laid down where it lies. A hold of right-click on it
 			// once it's lying lifts it into the arms (CorpseEntity#takeHoldTick)
 			// (Andy, 2026-12-12, "Tap opens, hold places") a sneak tap searches it instead, so the press is timed first
-			if (toss && !CorpseEntity.menuPresent) {
+			if (toss) {
 				com.jaymoskitchen.client.corpse.SneakPressClient.start(CorpseEntity.draggedBy(player), false);
-			} else if (toss) {
-				ClientPlayNetworking.send(new Payloads.DropCarried(true));
-				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
-				jaymoskitchen$swallow = true;
 			} else {
 				ClientPlayNetworking.send(new Payloads.HeaveDragged(true));
 				com.jaymoskitchen.client.corpse.HeaveHoldClient.start();
@@ -174,9 +173,6 @@ abstract class MinecraftUseMixin {
 		if (!toss && hitResult instanceof EntityHitResult entity && entity.getEntity() instanceof net.minecraft.world.entity.animal.equine.AbstractHorse) {
 			return;
 		}
-		// sneaking, held and let go, throws it a little way ahead (onto the ground, or into a cart), harder the longer it
-		// was held (Andy, 2026-12-01: one throw input everywhere); a click on a block sets it down on that spot ("dropping
-		// them where your cursor is"); a click at the air drops it from the arms
 		// (Vanilla+, Andy 2026-12-12) a sneak tap lets go of it and searches it, a sneak hold throws: timed first
 		if (toss && !CorpseEntity.menuPresent) {
 			com.jaymoskitchen.client.corpse.SneakPressClient.start(CorpseEntity.carriedBy(player), true);
@@ -184,13 +180,17 @@ abstract class MinecraftUseMixin {
 			return;
 		}
 		if (toss) {
-			ClientPlayNetworking.send(new Payloads.TossHold(true));
-			com.jaymoskitchen.client.corpse.TossHoldClient.start();
+			// Andy (2026-12-18: "carried whole bodies should get the shift right click menu"; his picks) with Jaymo's Powers:
+			// set it down, throw it, drag it instead, search it
+			ClientPlayNetworking.send(new Payloads.HeldMenu());
+			jaymoskitchen$swallow = true;
 			ci.cancel();
 			return;
 		}
-		Vec3 spot = jaymoskitchen$spot(hitResult);
-		ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(toss));
+		// Andy (2026-12-18: "right click tap set down, right click hold throw"; his picks, Vanilla+ too) the server tells them
+		// apart when it's let go: a tap sets it down on the block looked at (else in front), a hold throws it, harder the longer
+		ClientPlayNetworking.send(new Payloads.TossHold(true));
+		com.jaymoskitchen.client.corpse.TossHoldClient.startPlain();
 		ci.cancel();
 	}
 
