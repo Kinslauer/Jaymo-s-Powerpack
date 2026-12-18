@@ -1,0 +1,19 @@
+{
+  "entity.jaymoskingdoms.nethermaw": "Nethermaw",
+  "entity.jaymoskingdoms.nethermaw_segment": "Nethermaw",
+  "item.jaymoskingdoms.nethermaw_spawn_egg": "Nethermaw Spawn Egg",
+  "subtitles.jaymoskingdoms.nethermaw.call": "Nethermaw moans",
+  "subtitles.jaymoskingdoms.nethermaw.rumble": "Nethermaw rumbles",
+  "subtitles.jaymoskingdoms.nethermaw.warning": "Nethermaw roars",
+  "subtitles.jaymoskingdoms.nethermaw.grumble": "Nethermaw grumbles",
+  "subtitles.jaymoskingdoms.nethermaw.breach": "Nethermaw surfaces",
+  "commands.jaymoskingdoms.nethermaw.none": "No Nethermaw within 128 blocks",
+  "commands.jaymoskingdoms.nethermaw.state": "Nethermaw set to %s",
+  "talk.jaymoskingdoms.nethermaw.nether.0": "When the vents on its back start to smoke, get off. You've about eight breaths before it goes under, and it takes whoever's still standing on it down with it.",
+  "talk.jaymoskingdoms.nethermaw.nether.1": "Wait on the shore and the big one noses right up to you, like a ferry. It never asks where you're going, and it never waits long.",
+  "talk.jaymoskingdoms.nethermaw.nether.2": "Steel's nothing to it. I only ever saw one take notice once, when some fighter threw a blast of light at it, and even then it just sank away.",
+  "talk.jaymoskingdoms.nethermaw.nether.3": "The ember-blooded whistle at the edge of the lava and one comes to them. My cousin swears it knows their voices.",
+  "talk.jaymoskingdoms.nethermaw.surface.0": "The deep miners say the rock moves under them some nights. Not a quake. More like something big turning over in its sleep, far below.",
+  "talk.jaymoskingdoms.nethermaw.surface.1": "My grandfather said the ground under the world drifts, slow as a cart in mud, and that something down there is what pushes it along.",
+  "talk.jaymoskingdoms.nethermaw.surface.2": "You know where the magma in the deep places comes from? Old miners' saying: something down there eats the rock and leaves it behind, hot. I'd not want to be behind it."
+}
