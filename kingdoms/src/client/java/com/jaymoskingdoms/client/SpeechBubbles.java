@@ -137,7 +137,8 @@ public final class SpeechBubbles {
 
 	/**
 	 * A line over someone's head. {@code heard}: you've made it out (said to you, or overheard near enough at some moment
-	 * it showed, {@link Earshot}); till then an overheard line shows as {@link #MUFFLED}.
+	 * it showed, {@link Earshot}); till then an overheard line shows as {@link #MUFFLED}. {@code read}: it has shown as
+	 * words (the one readable bubble, {@link #pickOne}), so once it loses that place it fades out as words, not as dots.
 	 */
 	private static final class Line {
 		final String said;
@@ -145,54 +146,80 @@ public final class SpeechBubbles {
 		final List<FormattedCharSequence> rows;
 		final int color;
 		final long shownAt, until;
+		/** How long it was to stay when said (ms): it's given this again when it comes up as the one bubble late ({@link #restarted}). */
+		final long lasts;
 		final boolean toYou;
 		final int tint;
 		/** Who it's for ({@link Speech#TO_YOU} and the rest); a shout counts as said to you. */
 		final int manner;
+		/** A shout called to whoever hears it (taken as said to you, {@link #add}), not words said to you yourself. */
+		final boolean cried;
 		/** How long its last stretch fades (ms): {@link #FADE_MS}, or {@link #REPLACED_FADE_MS} once a new line took its place. */
 		final long fade;
 		boolean heard;
+		boolean read;
 
 		Line(String said, Component text, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint, boolean heard) {
-			this(said, text, rows, color, shownAt, until, toYou, tint, heard, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD);
+			this(said, text, rows, color, shownAt, until, toYou, tint, heard, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD, false);
 		}
 
 		Line(String said, Component text, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint, boolean heard,
-			int manner) {
+			int manner, boolean cried) {
 			this.said = said;
 			this.text = text;
 			this.rows = rows;
 			this.color = color;
 			this.shownAt = shownAt;
 			this.until = until;
+			this.lasts = Math.max(0L, until - shownAt);
 			this.toYou = toYou || manner == Speech.TO_YOU;
 			this.tint = tint;
 			this.manner = this.toYou ? Speech.TO_YOU : manner;
-			this.heard = heard || this.toYou;
+			this.cried = cried;
+			// (a shout isn't said to you: it still needs earshot, Andy's pick b2)
+			this.heard = heard || this.toYou && !cried;
 			this.fade = FADE_MS;
 		}
 
-		private Line(Line line, long until, long fade) {
+		private Line(Line line, long shownAt, long until, long fade) {
 			this.said = line.said;
 			this.text = line.text;
 			this.rows = line.rows;
 			this.color = line.color;
-			this.shownAt = line.shownAt;
+			this.shownAt = shownAt;
 			this.until = until;
+			this.lasts = line.lasts;
 			this.toYou = line.toYou;
 			this.tint = line.tint;
 			this.manner = line.manner;
+			this.cried = line.cried;
 			this.heard = line.heard;
+			this.read = line.read;
 			this.fade = fade;
 		}
 
 		Line until(long until) {
-			return new Line(this, until, this.fade);
+			return new Line(this, this.shownAt, until, this.fade);
 		}
 
 		/** A new line took its place: it fades out over {@link #REPLACED_FADE_MS} from now. */
 		Line replaced(long now) {
-			return new Line(this, Math.min(this.until, now + REPLACED_FADE_MS), REPLACED_FADE_MS);
+			return new Line(this, this.shownAt, Math.min(this.until, now + REPLACED_FADE_MS), REPLACED_FADE_MS);
+		}
+
+		/** (Andy's pick f4) It comes up as the one readable bubble after waiting as dots: shown from the start, for its whole time. */
+		Line restarted(long now) {
+			return new Line(this, now, Math.max(this.until, now + this.lasts), FADE_MS);
+		}
+
+		/** It showed as words and is going: it fades out as words (a new line took its place, or its time is up). */
+		boolean goingRead(long now) {
+			return this.read && (this.fade == REPLACED_FADE_MS || this.until - this.fade <= now);
+		}
+
+		/** Said to you yourself (not a shout to whoever hears), or muttered at you (Andy's pick k4). */
+		boolean forYou() {
+			return this.manner == Speech.TO_YOU && !this.cried || this.manner == Speech.MUTTER;
 		}
 
 		int panel() {
@@ -208,6 +235,29 @@ public final class SpeechBubbles {
 	/** (Dege, 2026-12-13) What overheard words look like till you make them out ({@link Earshot}): dots, one row a speaker. */
 	static final Component MUFFLED = Component.literal("\u2022 \u2022 \u2022");
 	private static final FormattedCharSequence MUFFLED_ROW = MUFFLED.getVisualOrderText();
+	/** (Andy's pick k2) A shout's dots end in a "!", so a cry can be told from talk. */
+	private static final FormattedCharSequence MUFFLED_SHOUT_ROW = Component.literal("\u2022 \u2022 \u2022 !").getVisualOrderText();
+
+	/**
+	 * Andy, 2026-12-18 (a captives' camp with seven lines readable over it at once as he slipped out of a tent): "I'd like 1
+	 * text bubble visible and readable on screen from now on, the rest show as dots until you hail to focus, or beg pardon
+	 * if it has been too long." His picks (all on the suggestion): whoever you've hailed (the lock-on, {@code
+	 * PowersCompat.softLockId}) reads, as far as you can see them ({@link #MAX_DISTANCE}), while you hold them and
+	 * {@link #FOCUS_MS} after you let go, until you hail someone else (f1, f2, b2); a talk they're in reads both sides (k1).
+	 * With nobody hailed speaking, one line on screen reads ({@link #pickOne}): the newest said to you yourself or muttered
+	 * at you (a question waiting on your answer counts, k3, k4), else the one nearest the middle of the screen of those you
+	 * could read before (a talk between people, a shout) within earshot (f1, b2). It keeps its place until it fades, unless
+	 * the one you've hailed speaks (f3); then the place passes to the next line still up, shown from its start (f4).
+	 * Everything else is dots, and Beg pardon asks for it as before (b1). Players' words always read and don't count (k5).
+	 */
+	static final long FOCUS_MS = Earshot.KNOWN_MS;
+	/** Whom you've hailed (entity id, -1 for nobody), till when (ms), and the tint of a talk they're in (k1; NO_TINT for none). */
+	private static int focusId = -1;
+	private static long focusUntil;
+	private static int focusTint = Speech.NO_TINT;
+	/** The one readable bubble's line, and whose it is (-1, null for none). */
+	private static int slotId = -1;
+	private static @Nullable Line slot;
 	/**
 	 * Entity id → the last line of theirs you saw only as dots, and its colour, for {@link #PARDON_MS}: the hail wheel's
 	 * Beg pardon asks them to say it again ({@link #pardon}).
@@ -270,7 +320,10 @@ public final class SpeechBubbles {
 
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Speech.Said.TYPE, (payload, context) -> add(payload.entityId(), payload.text(), payload.color(), payload.manner(), payload.tint()));
-		ClientTickEvents.END_CLIENT_TICK.register(client -> prune());
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			prune();
+			pickOne(client);
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SAID.clear();
 			MISSED.clear();
@@ -280,6 +333,10 @@ public final class SpeechBubbles {
 			TO_YOU.clear();
 			QUIET.clear();
 			HUD_FADE.clear();
+			focusId = -1;
+			focusTint = Speech.NO_TINT;
+			slotId = -1;
+			slot = null;
 		});
 	}
 
@@ -334,13 +391,15 @@ public final class SpeechBubbles {
 		}
 		Minecraft mc = Minecraft.getInstance();
 		Entity speaker = mc.level == null ? null : mc.level.getEntity(entityId);
+		boolean cried = false;
 		if (!toYou && manner != Speech.MUTTER && manner != Speech.CHAT && !(speaker instanceof Player) && Earshot.shout(text.getString())) {
 			// (a shout, called to whoever hears it: as words to you)
 			manner = Speech.TO_YOU;
 			toYou = true;
+			cried = true;
 		}
 		// (said aloud to no one in particular, or to someone else: only ever dots, so Beg pardon can ask, {@link #shows})
-		put(entityId, text, color, toYou, lasts, tint, manner);
+		put(entityId, text, color, toYou, lasts, tint, manner, cried);
 	}
 
 	/**
@@ -402,10 +461,14 @@ public final class SpeechBubbles {
 		QUIET.put(entityId, Util.getMillis() + QUIET_MS);
 	}
 
-	/** You've dealt with {@code entityId}: their words are followed a while ({@link Earshot#know}), and nothing of theirs is missed. */
+	/**
+	 * You've dealt with {@code entityId}: their words are followed a while ({@link Earshot#know}), nothing of theirs is
+	 * missed, and they're the one you've hailed ({@link #focus}).
+	 */
 	private static void heardOut(int entityId) {
 		Earshot.know(entityId);
 		MISSED.remove(entityId);
+		focus(entityId, Util.getMillis());
 	}
 
 	/** (Dege, 2026-12-13) The last line of {@code entityId}'s you saw only as dots, within {@link #PARDON_MS}; or null. */
@@ -422,6 +485,7 @@ public final class SpeechBubbles {
 		Minecraft mc = Minecraft.getInstance();
 		Missed m = MISSED.remove(entityId);
 		Earshot.know(entityId);
+		focus(entityId, Util.getMillis());
 		if (mc.player != null) {
 			put(mc.player.getId(), Component.translatable("hail.jaymoskingdoms.pardon"), Speech.WHITE, false, BASE_MS, Speech.NO_TINT);
 		}
@@ -473,17 +537,25 @@ public final class SpeechBubbles {
 		long by = Util.getMillis() + SETTLE_MS;
 		List<Line> kept = new ArrayList<>();
 		for (Line line : lines) {
-			kept.add(line.toYou && line.until > by ? line.until(by) : line);
+			kept.add(line.toYou && line.until > by ? swapped(line, line.until(by)) : line);
 		}
 		lines.clear();
 		lines.addAll(kept);
 	}
 
-	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint) {
-		put(entityId, text, color, toYou, lasts, tint, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD);
+	/** {@code copy} stands for {@code old} now: if {@code old} was the one readable bubble, so is {@code copy}. */
+	private static Line swapped(Line old, Line copy) {
+		if (old == slot) {
+			slot = copy;
+		}
+		return copy;
 	}
 
-	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint, int manner) {
+	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint) {
+		put(entityId, text, color, toYou, lasts, tint, toYou ? Speech.TO_YOU : tint >= 0 ? Speech.CHAT : Speech.ALOUD, false);
+	}
+
+	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint, int manner, boolean cried) {
 		Font font = Minecraft.getInstance().font;
 		long now = Util.getMillis();
 		Deque<Line> lines = SAID.computeIfAbsent(entityId, id -> new ArrayDeque<>());
@@ -497,17 +569,19 @@ public final class SpeechBubbles {
 					return;
 				}
 				it.remove();
-				lines.addLast(new Line(said, old.text, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint, old.heard,
-					old.toYou || toYou ? Speech.TO_YOU : old.manner));
+				Line again = new Line(said, old.text, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint,
+					old.heard, old.toYou || toYou ? Speech.TO_YOU : old.manner, old.cried && (cried || !toYou));
+				again.read = old.read;
+				lines.addLast(swapped(old, again));
 				return;
 			}
 		}
 		Minecraft mc = Minecraft.getInstance();
 		Entity speaker = mc.level == null ? null : mc.level.getEntity(entityId);
-		if (!shows(speaker, manner, said)) {
+		if (!shows(speaker, manner, said) && !focused(entityId, now)) {
 			// (only dots: they don't push out words still showing over the same head; Beg pardon can ask for them still)
 			for (Line old : lines) {
-				if (old.heard && shows(speaker, old.manner, old.said) && old.until - FADE_MS > now) {
+				if (old.read && old.fade == FADE_MS && old.until - FADE_MS > now) {
 					MISSED.put(entityId, new Missed(text, color, now));
 					return;
 				}
@@ -516,12 +590,12 @@ public final class SpeechBubbles {
 		// (Andy, 2026-12-15) one line at a time: the last one fades out quickly as this one takes its place
 		List<Line> kept = new ArrayList<>();
 		for (Line old : lines) {
-			kept.add(old.until > now + REPLACED_FADE_MS ? old.replaced(now) : old);
+			kept.add(old.until > now + REPLACED_FADE_MS ? swapped(old, old.replaced(now)) : old);
 		}
 		lines.clear();
 		lines.addAll(kept);
 		lines.addLast(new Line(said, text, font.split(styled(text, toYou ? Speech.TO_YOU : manner), WRAP_WIDTH), color, now, now + lasts, toYou, tint, false,
-			manner));
+			manner, cried));
 		while (lines.size() > MAX_LINES) {
 			lines.removeFirst();
 		}
@@ -602,6 +676,242 @@ public final class SpeechBubbles {
 		}
 	}
 
+	/**
+	 * (Andy's picks f1, f2, b1) You hail {@code entityId} (lock on, talk, reply, beg pardon): they're followed for
+	 * {@link #FOCUS_MS} from now. Whoever you'd hailed before loses it (their words that showed fade out), and a line of the
+	 * new one's still up that you haven't read shows at once, from its start.
+	 */
+	private static void focus(int entityId, long now) {
+		if (entityId != focusId) {
+			Deque<Line> was = focusId < 0 ? null : SAID.get(focusId);
+			if (was != null) {
+				fadeRead(was, now);
+			}
+			focusId = entityId;
+			focusTint = Speech.NO_TINT;
+			Deque<Line> lines = SAID.get(entityId);
+			if (lines != null) {
+				List<Line> kept = new ArrayList<>();
+				for (Line line : lines) {
+					kept.add(!line.read && line.fade == FADE_MS && line.until - FADE_MS > now && now - line.shownAt > RESTART_AFTER_MS ? swapped(line, line.restarted(now)) : line);
+				}
+				lines.clear();
+				lines.addAll(kept);
+			}
+		}
+		focusUntil = now + FOCUS_MS;
+	}
+
+	/** A line that has been up this long (ms) when it comes up as words is shown from its start again (Andy's pick f4). */
+	static final long RESTART_AFTER_MS = 300L;
+
+	/** Lines in {@code lines} that showed as words and still stand fade out quickly, as words ({@link Line#replaced}). */
+	private static void fadeRead(Deque<Line> lines, long now) {
+		List<Line> kept = new ArrayList<>();
+		for (Line line : lines) {
+			kept.add(line.read && line.until > now + REPLACED_FADE_MS ? swapped(line, line.replaced(now)) : line);
+		}
+		lines.clear();
+		lines.addAll(kept);
+	}
+
+	/** (Andy's picks f1, k1) {@code entityId} is the one you've hailed, or talking with them in a talk between people. */
+	private static boolean focused(int entityId, long now) {
+		if (focusId < 0 || focusUntil <= now) {
+			return false;
+		}
+		if (entityId == focusId) {
+			return true;
+		}
+		if (focusTint < 0) {
+			return false;
+		}
+		Deque<Line> lines = SAID.get(entityId);
+		if (lines != null) {
+			for (Line line : lines) {
+				if (line.manner == Speech.CHAT && line.tint == focusTint) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Whether {@code entityId} is near enough (blocks, {@link #MAX_DISTANCE}) for a hailed person's words to read. */
+	private static boolean inSight(@Nullable Entity speaker, @Nullable Entity player) {
+		return speaker != null && player != null && speaker.distanceToSqr(player) <= MAX_DISTANCE * MAX_DISTANCE;
+	}
+
+	/**
+	 * Each tick: who you've hailed (the lock-on held keeps them), and which line is the one readable bubble. A hailed
+	 * person's line up takes the place; else the line in it keeps it till its fade (or passes to the same speaker's next);
+	 * else the newest line to you, then the one nearest the middle of the screen (see {@link #FOCUS_MS}).
+	 */
+	private static void pickOne(Minecraft mc) {
+		long now = Util.getMillis();
+		if (mc.player == null || mc.level == null) {
+			slotId = -1;
+			slot = null;
+			return;
+		}
+		int locked = com.jaymoskingdoms.PowersCompat.softLockId();
+		if (locked >= 0 && locked != mc.player.getId() && !(mc.level.getEntity(locked) instanceof Player)) {
+			focus(locked, now);
+		}
+		if (focusId >= 0 && focusUntil <= now) {
+			focusId = -1;
+			focusTint = Speech.NO_TINT;
+		}
+		boolean focusSpeaks = false;
+		if (focusId >= 0) {
+			Deque<Line> lines = SAID.get(focusId);
+			if (lines != null && seen(mc, mc.level.getEntity(focusId), locked)) {
+				for (Line line : lines) {
+					if (line.until > now) {
+						focusSpeaks = true;
+						if (line.manner == Speech.CHAT && line.tint >= 0) {
+							// (k1) the talk they're in reads, both sides
+							focusTint = line.tint;
+						}
+					}
+				}
+			}
+			if (!focusSpeaks && focusTint >= 0) {
+				for (Map.Entry<Integer, Deque<Line>> e : SAID.entrySet()) {
+					if (e.getKey() != focusId && focused(e.getKey(), now) && seen(mc, mc.level.getEntity(e.getKey()), locked)) {
+						focusSpeaks = true;
+						break;
+					}
+				}
+			}
+		}
+		if (focusSpeaks) {
+			// (f3) the one you've hailed speaks: theirs is the bubble; one that showed elsewhere fades out
+			dropSlot(now);
+			return;
+		}
+		if (slot != null) {
+			Deque<Line> lines = SAID.get(slotId);
+			Entity speaker = mc.level.getEntity(slotId);
+			if (lines != null && lines.contains(slot) && slot.until - slot.fade > now && slot.fade == FADE_MS && inSight(speaker, mc.player)) {
+				return;
+			}
+			// (the same speaker's next line goes on in its place)
+			Line next = null;
+			if (lines != null && speaker != null && inSight(speaker, mc.player)) {
+				for (Line line : lines) {
+					if (line != slot && line.shownAt >= slot.shownAt && line.fade == FADE_MS && line.until - FADE_MS > now && eligible(speaker, line)) {
+						next = line;
+					}
+				}
+			}
+			slot = null;
+			slotId = -1;
+			if (next != null) {
+				slotId = speaker.getId();
+				slot = next;
+				return;
+			}
+		}
+		// (f1, f4) a fresh pick, shown from its start: the newest line to you yourself; else the nearest the screen's middle
+		Line best = null;
+		int bestId = -1;
+		boolean bestForYou = false;
+		double bestOff = Double.MAX_VALUE;
+		for (Map.Entry<Integer, Deque<Line>> e : SAID.entrySet()) {
+			Entity speaker = mc.level.getEntity(e.getKey());
+			if (speaker == null || speaker instanceof Player || !inSight(speaker, mc.player) || DialogueCinematic.with(speaker.getId())) {
+				continue;
+			}
+			double off = offCentre(mc, speaker);
+			if (off == Double.MAX_VALUE) {
+				continue;
+			}
+			for (Line line : e.getValue()) {
+				if (line.fade != FADE_MS || line.until - FADE_MS <= now || !eligible(speaker, line)) {
+					continue;
+				}
+				boolean forYou = line.forYou();
+				if (best == null || forYou && !bestForYou || forYou == bestForYou && (forYou ? line.shownAt > best.shownAt : off < bestOff)) {
+					best = line;
+					bestId = e.getKey();
+					bestForYou = forYou;
+					bestOff = off;
+				}
+			}
+		}
+		if (best != null) {
+			Deque<Line> lines = SAID.get(bestId);
+			Line chosen = best;
+			if (now - best.shownAt > RESTART_AFTER_MS && !best.read) {
+				chosen = best.restarted(now);
+				List<Line> kept = new ArrayList<>();
+				for (Line line : lines) {
+					kept.add(line == best ? chosen : line);
+				}
+				lines.clear();
+				lines.addAll(kept);
+			}
+			slotId = bestId;
+			slot = chosen;
+		}
+	}
+
+	/**
+	 * Whether the one you've hailed (or the other in their talk) speaking takes the one bubble: in sight, and on the screen
+	 * unless you're locked on them (someone hailed a minute ago speaking behind you doesn't blank the screen's words).
+	 */
+	private static boolean seen(Minecraft mc, @Nullable Entity speaker, int locked) {
+		return inSight(speaker, mc.player) && (speaker.getId() == locked || offCentre(mc, speaker) != Double.MAX_VALUE);
+	}
+
+	/** The one readable bubble goes: its words, if they showed, fade out quickly. */
+	private static void dropSlot(long now) {
+		if (slot != null) {
+			Deque<Line> lines = SAID.get(slotId);
+			if (lines != null && lines.contains(slot) && slot.read && slot.until > now + REPLACED_FADE_MS) {
+				List<Line> kept = new ArrayList<>();
+				for (Line line : lines) {
+					kept.add(line == slot ? line.replaced(now) : line);
+				}
+				lines.clear();
+				lines.addAll(kept);
+			}
+		}
+		slot = null;
+		slotId = -1;
+	}
+
+	/**
+	 * Whether {@code line} of {@code speaker}'s may be the one readable bubble: words you could read before (to you, muttered
+	 * at you, a talk between people, a shout; {@link #shows}) that you make out where you stand ({@link Earshot}, Andy's pick b2).
+	 */
+	private static boolean eligible(Entity speaker, Line line) {
+		return shows(speaker, line.manner, line.said) && (line.heard || Earshot.makesOut(speaker, line.said));
+	}
+
+	/**
+	 * How far from the middle of the screen {@code speaker}'s head is (0 at the middle, 1 at the nearer edge), or
+	 * {@link Double#MAX_VALUE} when it's off the screen.
+	 */
+	private static double offCentre(Minecraft mc, Entity speaker) {
+		Camera camera = mc.gameRenderer.mainCamera();
+		Vec3 d = speaker.getEyePosition().add(0.0, 0.6, 0.0).subtract(camera.position());
+		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
+		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
+		if (z < 0.1) {
+			return Double.MAX_VALUE;
+		}
+		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+		double aspect = mc.getWindow().getWidth() / (double)Math.max(1, mc.getWindow().getHeight());
+		double x = (d.x * left.x() + d.y * left.y() + d.z * left.z()) / (z * tan * aspect);
+		double y = (d.x * up.x() + d.y * up.y() + d.z * up.z()) / (z * tan);
+		if (Math.abs(x) > 1.05 || Math.abs(y) > 1.05) {
+			return Double.MAX_VALUE;
+		}
+		return Math.sqrt(x * x + y * y);
+	}
+
 	/** Render-state extraction: the entity's lines this frame, with their fade. */
 	public static void extract(Entity entity, EntityRenderState state, float partialTicks) {
 		Deque<Line> lines = SAID.isEmpty() ? null : SAID.get(entity.getId());
@@ -619,29 +929,38 @@ public final class SpeechBubbles {
 		List<Integer> colors = new ArrayList<>();
 		List<Integer> panels = new ArrayList<>();
 		List<Integer> rims = new ArrayList<>();
-		// (Dege, 2026-12-13) a speaker's overheard lines you can't make out show as one row of dots
-		boolean lastMuffled = false;
+		// (Dege, 2026-12-13) a speaker's overheard lines you can't make out show as one row of dots; (Andy, 2026-12-18) and
+		// so does everything but the one readable bubble, the one you've hailed, and players' words (FOCUS_MS)
+		boolean lastMuffled = false, anyDots = false;
+		boolean focusHere = focused(entity.getId(), now) && inSight(entity, Minecraft.getInstance().player);
 		for (Line line : lines) {
 			float alpha = Math.clamp((line.until - now) / (float)line.fade, 0.0F, 1.0F) * Math.clamp((now - line.shownAt) / 150.0F, 0.0F, 1.0F)
 				* (line.manner == Speech.MUTTER ? MUTTER_ALPHA : 1.0F);
 			if (alpha <= 0.02F) {
 				continue;
 			}
-			boolean dots = !shows(entity, line.manner, line.said);
-			if (!line.heard && !dots && Earshot.makesOut(entity, line.said)) {
+			boolean words = entity instanceof Player || focusHere || line == slot || line.goingRead(now);
+			if (words) {
 				line.heard = true;
-				MISSED.remove(entity.getId());
+				if (!line.read) {
+					line.read = true;
+					MISSED.remove(entity.getId());
+				}
 			}
-			if (!line.heard || dots) {
+			if (!words) {
+				anyDots = true;
 				int panel = line.panel();
 				int color = ARGB.color(alpha, line.color);
 				if (lastMuffled && panels.getLast() == panel) {
-					// (one row of dots for a run of lines: the brightest of them)
+					// (one row of dots for a run of lines: the brightest of them; a shout among them, its "!")
 					if (ARGB.alpha(color) > ARGB.alpha(colors.getLast())) {
 						colors.set(colors.size() - 1, color);
 					}
+					if (Earshot.shout(line.said)) {
+						rows.set(rows.size() - 1, MUFFLED_SHOUT_ROW);
+					}
 				} else {
-					rows.add(MUFFLED_ROW);
+					rows.add(Earshot.shout(line.said) ? MUFFLED_SHOUT_ROW : MUFFLED_ROW);
 					colors.add(color);
 					panels.add(panel);
 					rims.add(line.rim());
@@ -660,6 +979,10 @@ public final class SpeechBubbles {
 				panels.add(line.panel());
 				rims.add(line.rim());
 			}
+		}
+		if (anyDots && exclaimAge < 0 && entity instanceof net.minecraft.world.entity.LivingEntity living && AskHails.answerable(living)) {
+			// (Andy's pick k3) a question waiting on your answer that isn't the one bubble: their "!" stands over the dots
+			exclaimAge = EXCLAIM_POP_MS + 200;
 		}
 		while (rows.size() > MAX_ROWS) {
 			rows.removeFirst();
