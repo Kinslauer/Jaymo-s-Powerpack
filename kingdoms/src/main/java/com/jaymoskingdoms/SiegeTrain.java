@@ -46,6 +46,12 @@ final class SiegeTrain {
 	static final double TREBUCHET_STANDOFF = 48.0;
 	/** (siege-war-ram) A covered ram is pushed on the march to this near the seat, then its rammers take it to the gate. */
 	static final double RAM_STANDOFF = 16.0;
+	/**
+	 * (siege-war-mantlets) A realm that brings engines sends up to this many mantlets, each with this many of its archers,
+	 * pushed on the march to the far stand and in each wave up to the near one, a bowshot from the seat's walls.
+	 */
+	static final int MANTLETS = 2, MANTLET_ARCHERS = 2;
+	static final double MANTLET_FAR = 36.0, MANTLET_NEAR = 18.0;
 	/** Where engines muster: this far behind the soldiers, this far apart. */
 	static final double MUSTER_BEHIND = 4.0, MUSTER_APART = 4.0;
 	/** Its crew push from this far behind its middle, this far to either side (blocks); set down, they keep within this of it. */
@@ -135,6 +141,46 @@ final class SiegeTrain {
 		}
 	}
 
+	/**
+	 * (siege-war-mantlets) Beside the train, up to {@link #MANTLETS} mantlets set down at {@code muster} before its
+	 * soldiers, each with {@link #MANTLET_ARCHERS} of the party's archers to push it and shoot from behind it.
+	 */
+	static void mantlets(ServerLevel level, WarParties.Party party, Faction from, BlockPos goal, BlockPos muster) {
+		if (!from.type().isRealm() || from.treasury() < ENGINE_TREASURY) {
+			return;
+		}
+		List<PathfinderMob> archers = new ArrayList<>();
+		for (UUID id : party.soldiers) {
+			if (level.getEntity(id) instanceof PathfinderMob m && m instanceof Worker w && w.role() == Folk.ARCHER && !party.crew.contains(id)
+				&& !m.isPassenger() && !m.entityTags().contains(WarParties.CASTER_TAG)) {
+				archers.add(m);
+			}
+		}
+		double dx = goal.getX() - muster.getX(), dz = goal.getZ() - muster.getZ();
+		double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
+		float yaw = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+		for (int i = 0; i < MANTLETS; i++) {
+			if (archers.isEmpty() || party.soldiers.size() - party.crew.size() - 1 < MARCHERS_KEPT) {
+				return;
+			}
+			// (side by side, a little ahead of where the soldiers muster)
+			double side = (i == 0 ? 1.0 : -1.0) * MUSTER_APART;
+			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(
+				muster.getX() + dx / len * MUSTER_BEHIND - dz / len * side, muster.getY(), muster.getZ() + dz / len * MUSTER_BEHIND + dx / len * side));
+			if (!level.getFluidState(at).isEmpty() || !level.getFluidState(at.below()).isEmpty()) {
+				continue;
+			}
+			Mantlet mantlet = new Mantlet(Mantlet.TYPE, level);
+			mantlet.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+			mantlet.forWar();
+			level.addFreshEntity(mantlet);
+			for (int n = 0; n < MANTLET_ARCHERS && !archers.isEmpty() && party.soldiers.size() - party.crew.size() - 1 >= MARCHERS_KEPT; n++) {
+				enlist(party, mantlet.haul, archers.removeLast());
+			}
+			party.engines.add(mantlet.getUUID());
+		}
+	}
+
 	// ---- driving -----------------------------------------------------------------------------------------------------
 
 	/**
@@ -166,11 +212,17 @@ final class SiegeTrain {
 				// (siege-war-ram) at the siege its rammers take it to the gate (Sappers#drive)
 				continue;
 			}
+			if (engine instanceof Mantlet && haul.quiet) {
+				// (siege-war-mantlets) a lull: it's left where the wave left it
+				haul.to = null;
+				continue;
+			}
 			if (goal == null) {
 				haul.to = null;
 				continue;
 			}
-			double standoff = home ? WarParties.HOME_REACH : engine instanceof CoveredRam ? RAM_STANDOFF : engine instanceof Cannon ? CANNON_STANDOFF
+			double standoff = home ? WarParties.HOME_REACH : engine instanceof Mantlet ? party.phase == WarParties.Phase.SIEGE ? MANTLET_NEAR : MANTLET_FAR
+				: engine instanceof CoveredRam ? RAM_STANDOFF : engine instanceof Cannon ? CANNON_STANDOFF
 				: engine instanceof FieldMortar ? MORTAR_STANDOFF : engine instanceof SiegeEngine ? TREBUCHET_STANDOFF : MANGONEL_STANDOFF;
 			double dx = goal.getX() + 0.5 - engine.getX(), dz = goal.getZ() + 0.5 - engine.getZ();
 			double far = Math.sqrt(dx * dx + dz * dz);
@@ -186,6 +238,9 @@ final class SiegeTrain {
 				if (haul.quiet) {
 					// (the lull: the gun left unmanned)
 					engine.ejectPassengers();
+				} else if (engine instanceof Mantlet && !home) {
+					// (siege-war-mantlets) its archers keep behind it, from the seat, and shoot over it
+					push(engine, crew, new Vec3(goal.getX() + 0.5, engine.getY(), goal.getZ() + 0.5));
 				} else if (!home) {
 					work(engine, crew);
 				}
