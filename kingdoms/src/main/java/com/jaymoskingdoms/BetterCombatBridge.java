@@ -90,14 +90,10 @@ final class BetterCombatBridge {
 	}
 
 	private static MobCombat.Moves convert(WeaponAttributes attributes) {
-		// the reach: the weapon's own if it sets one, else a mob's base and the weapon's bonus
+		// the reach: the weapon's own if it sets one, else a mob's base and the weapon's bonus (Better Combat's helper adds the
+		// bonus itself; it was once added again here, so an NPC's spear reached 6.25). Andy, 2026-12-18: no two-handed
+		// stretch for NPCs either, so a spear reaches 4, as in a player's hands
 		double reach = PlayerAttackHelper.combineAttackRange(attributes, MobCombat.BASE_REACH);
-		if (attributes.attackRange() == 0.0) {
-			reach += attributes.rangeBonus();
-		}
-		if (attributes.isTwoHanded()) {
-			reach *= MobCombat.TWO_HANDED_REACH;
-		}
 		List<MobCombat.Move> moves = new ArrayList<>();
 		for (WeaponAttributes.Attack attack : attributes.attacks()) {
 			if (attack == null) {

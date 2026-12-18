@@ -1,6 +1,5 @@
 package com.jaymospowers.compat;
 
-import com.jaymospowers.core.TwoHanded;
 import net.bettercombat.api.WeaponAttributes;
 import net.bettercombat.logic.PlayerAttackHelper;
 import net.bettercombat.logic.WeaponRegistry;
@@ -66,8 +65,8 @@ public final class BetterCombatWeapons {
 			if (attributes == null) {
 				return 0.0;
 			}
-			double reach = attributes.attackRange() > 0.0 ? attributes.attackRange() : MOB_REACH + attributes.rangeBonus();
-			return attributes.isTwoHanded() ? reach * TwoHanded.REACH : reach;
+			// (no two-handed stretch for people: Jaymo's Kingdoms' MobCombat reaches the same)
+			return attributes.attackRange() > 0.0 ? attributes.attackRange() : MOB_REACH + attributes.rangeBonus();
 		}
 	}
 }

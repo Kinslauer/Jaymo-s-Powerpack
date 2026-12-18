@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Two-handed weapons reach further ({@link TwoHanded#REACH}). Better Combat asks this for a swing's reach on the client
+ * Two-handed weapons other than spears reach further ({@link TwoHanded#REACH}, {@link TwoHanded#stretches}). Better Combat asks this for a swing's reach on the client
  * (where the swing finds its targets) and on the server (its range check), so both sides agree.
  */
 @Mixin(value = PlayerAttackHelper.class, remap = false)
 abstract class TwoHandedReachMixin {
 	@Inject(method = "getRangeForItem", at = @At("RETURN"), cancellable = true)
 	private static void jaymospowers$twoHandedReach(Player player, ItemStack stack, CallbackInfoReturnable<Double> cir) {
-		if (TwoHanded.is(stack)) {
+		if (TwoHanded.stretches(stack)) {
 			cir.setReturnValue(cir.getReturnValue() * TwoHanded.REACH);
 		}
 	}

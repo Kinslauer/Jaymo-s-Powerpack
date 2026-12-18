@@ -10,7 +10,10 @@ import net.minecraft.world.item.ItemStack;
  * the Better Combat mixins, so only ever loaded when Better Combat is.
  */
 public final class TwoHanded {
-	/** Reach (the swing box's length and the server's hit check) times this. */
+	/**
+	 * A player's reach (the swing box's length and the server's hit check) times this, except with a spear ({@link #stretches}).
+	 * People (NPCs) don't get it.
+	 */
 	public static final double REACH = 1.25;
 	/** The swing box's width and height times this. */
 	public static final double SWEEP = 1.35;
@@ -29,6 +32,22 @@ public final class TwoHanded {
 			return attributes != null && attributes.isTwoHanded();
 		} catch (RuntimeException e) {
 			return false;
+		}
+	}
+
+	/**
+	 * Whether {@code stack} takes the {@link #REACH} stretch: two-handed and not a spear (Better Combat's category
+	 * {@code spear}). Andy, 2026-12-18: a spear's stab ends about where its drawn tip does, 4 blocks.
+	 */
+	public static boolean stretches(ItemStack stack) {
+		if (!is(stack)) {
+			return false;
+		}
+		try {
+			WeaponAttributes attributes = WeaponRegistry.getAttributes(stack);
+			return !"spear".equals(attributes.category());
+		} catch (RuntimeException e) {
+			return true;
 		}
 	}
 
