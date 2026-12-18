@@ -1,0 +1,5 @@
+# leaning while aiming - Q and E lean with a bow, crossbow, gun or javelin readied
+- **Lean while you aim** (Andy, 2026-12-18): with a bow being drawn, a loaded crossbow in hand, a TaCZ gun aimed down its sights, or a javelin, trident or spear held back, Q and E lean you out to the side without Shift, instead of dropping the weapon or opening your bag. Standing up, your feet stay planted and you walk at a sneak's pace while leaned (no sprinting). Keep the key held after the shot and you stay leaned for the next one; let go and Q and E work as usual again.
+- Hold Drop to Throw no longer hears Q while it's the lean's (sneaking with Shift held, or a ranged weapon readied), so leaning never winds up a throw of what you hold (`client/mixin/holddroptothrow/HoldDropLeanMixin`, new client mixin config).
+- `Lean.can` takes a ranged weapon in hand as well as the sneak (`Lean.readied`, `Lean.ranged`: crossbows, TaCZ guns, BOW/CROSSBOW/TRIDENT/SPEAR use animations), and a standing lean slows the walk (`lean_standing` speed modifier). `LeanClient.ownsKeys`, `aiming`, latched lean. Hint 439.
+- Built; not played.

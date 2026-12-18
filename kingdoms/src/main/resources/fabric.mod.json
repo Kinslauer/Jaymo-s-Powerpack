@@ -74,6 +74,7 @@
 		"jaymoskingdoms.holddroptothrow.mixins.json",
 		"jaymoskingdoms.fieldguide.mixins.json",
 		{ "config": "jaymoskingdoms.fieldguide.client.mixins.json", "environment": "client" },
+		{ "config": "jaymoskingdoms.holddroptothrow.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.ihg.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.spellengine.client.mixins.json", "environment": "client" },
 		{ "config": "jaymoskingdoms.combat.client.mixins.json", "environment": "client" },
