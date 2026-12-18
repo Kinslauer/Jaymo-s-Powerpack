@@ -143,6 +143,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.TwinStrike.init();
 		com.jaymospowers.combat.DashAttack.init();
 		com.jaymospowers.combat.SprintAttacks.init();
+		com.jaymospowers.combat.SetMotion.init();
 		com.jaymospowers.combat.OpenLines.init();
 		com.jaymospowers.combat.Coaching.init();
 		com.jaymospowers.combat.MasterStrike.init();

@@ -483,12 +483,16 @@ public final class StringEngine {
 		state.ownRecovery = Math.max(1, recovery);
 		state.turnPace = pace;
 		state.turns = 0;
+		// (Andy's Spirit of Fight picks m2/m3) its steps, carry and hop (combat.SetMotion)
+		com.jaymospowers.combat.SetMotion.started(player, swing, impact, pace);
 	}
 
 	/** A further turn of a blow that turns (the whirlwind): it lands again on everyone in reach, all round. */
 	private static void turn(ServerPlayer player, State state) {
 		long ready = Fighting.blowReady(player);
 		com.jaymospowers.combat.HammerSet.wield(player);
+		// (the axe's further cuts each step in, combat.SetMotion)
+		com.jaymospowers.combat.SetMotion.stepped(player, state.hammer);
 		Fighting.beforeHit(player);
 		try {
 			ServerLevel level = player.level();
@@ -518,9 +522,11 @@ public final class StringEngine {
 			return;
 		}
 		int struck = 0;
+		List<LivingEntity> met = new ArrayList<>();
 		if (state.hammer != null) {
-			// (their swing's whoosh comes with the blow, as in their timeline)
+			// (their swing's whoosh comes with the blow, as in their timeline; its step in, combat.SetMotion)
 			com.jaymospowers.combat.HammerSet.wield(player);
+			com.jaymospowers.combat.SetMotion.stepped(player, state.hammer);
 		}
 		Fighting.beforeHit(player);
 		try {
@@ -528,7 +534,12 @@ public final class StringEngine {
 			for (LivingEntity target : targets(player, state.target, false)) {
 				if (strike(level, player, state, target)) {
 					struck++;
+					met.add(target);
 				}
+			}
+			if (state.hammer == com.jaymospowers.combat.HammerSet.SLAM) {
+				// (Andy's m1 and m6) the slam's ring round where the head lands, and its dust, gust and shake
+				com.jaymospowers.combat.SetMotion.slammed(player, met, state.variant);
 			}
 		} finally {
 			// (the recovery before the next blow, combat.Tempo: a quick one after a hit, a long one after a miss)

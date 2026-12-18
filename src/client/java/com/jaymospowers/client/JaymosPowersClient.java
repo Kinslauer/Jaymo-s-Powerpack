@@ -338,6 +338,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		PowerControls.register();
 
 		ScreenShake.init();
+		com.jaymospowers.client.combat.TurnLockClient.init();
 		BlindedHud.init();
 		com.jaymospowers.client.sound.Blasts.init();
 		com.jaymospowers.client.blast.BlastFx.init();
