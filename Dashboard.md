@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,8 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3745 defending as KingdomCome: Combat - Continue (Powers, 2026-12-18)
+- [ ] #3744 Siege engines part 4: pushing and hitching (Kingdoms, 2026-12-18)
 - [ ] #3743 the Nethermaw: a lava leviathan you can ride across the Nether's lava seas (Kingdoms, 2026-12-18)
 - [ ] #3742 the adventurers' guild's taverns - eight tiers of big taverns by town size and wealth, and lodges in the wild (Kingdoms, 2026-12-18)
+- [ ] #3741 blows cost feathers, lunge in, hit stop, a new master strike (Powers, Kingdoms, 2026-12-18)
 - [ ] #3740 siege engines, part 3: the bolt thrower (Kingdoms, 2026-12-18)
 - [ ] #3739 flick the weapon's side while locked on (Powers, 2026-12-18)
 - [ ] #3738 siege engines, part 2: armourers sell plans (Kingdoms, 2026-12-18)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3687 Rotted-to-bone bodies carry rotten flesh, not fresh meat (Kitchen, 2026-12-18)
 - [ ] #3685 Barbarian camps built from Deserters Camps and It Takes a Pillage pieces (Kingdoms, 2026-12-18)
 - [ ] #3684 Slip the shackle on the ] wheel's Utility slice while you're in one (Powers, 2026-12-18)
-- [ ] #3683 Barbarian camps sleep in their tents, snore, and wake to the cry a few at a time when you slip away (Kingdoms, 2026-12-18)
-- [ ] #3682 One readable speech bubble on screen, the rest dots (Kingdoms, 2026-12-18)
-- [ ] #3681 Camp sleepers lie still and say nothing, and a Watchful captain can't see a captive slip the shackle through tent walls (Kingdoms, 2026-12-18)
-- …and 1637 older ones.
+- …and 1640 older ones.
 
 ## Health
 
