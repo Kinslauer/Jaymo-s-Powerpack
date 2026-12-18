@@ -53,7 +53,7 @@ public final class SiegeLadder {
 	static void register() {
 		ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id("siege_ladder"));
 		BLOCK = Registry.register(BuiltInRegistries.BLOCK, blockKey, new Rung(BlockBehaviour.Properties.of().strength(0.6F).sound(SoundType.LADDER)
-			.noOcclusion().pushReaction(PushReaction.DESTROY).ignitedByLava().setId(blockKey)));
+			.noOcclusion().pushReaction(PushReaction.POPPED).ignitedByLava().setId(blockKey)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("siege_ladder"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new Carried(new Item.Properties().stacksTo(4).setId(itemKey)));
 	}
