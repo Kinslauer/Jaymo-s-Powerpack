@@ -74,6 +74,7 @@ public final class SiegeEngines {
 		COVERED_RAM_PLANS = item("covered_ram_plans", p -> new Plans(p.stacksTo(1), () -> CoveredRam.TYPE, CoveredRam.PARTS, true));
 		Mantlet.register();
 		MANTLET_PLANS = item("mantlet_plans", p -> new Plans(p.stacksTo(1), () -> Mantlet.TYPE, Mantlet.PARTS, true));
+		SiegeLadder.register();
 		PayloadTypeRegistry.serverboundPlay().register(Loose.TYPE, Loose.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Loose.TYPE, (payload, context) -> {
 			Player player = context.player();
