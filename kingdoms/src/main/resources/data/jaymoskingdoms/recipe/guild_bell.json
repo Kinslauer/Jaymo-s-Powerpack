@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "B",
+    "L"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:bell",
+    "L": "minecraft:stripped_dark_oak_log"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:guild_bell"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/war_table"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/war_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/war_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/war_table",
+      "y": 270
+    }
+  }
+}

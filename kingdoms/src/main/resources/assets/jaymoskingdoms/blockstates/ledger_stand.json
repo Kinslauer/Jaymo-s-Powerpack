@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/ledger_stand"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/ledger_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/ledger_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/ledger_stand",
+      "y": 270
+    }
+  }
+}

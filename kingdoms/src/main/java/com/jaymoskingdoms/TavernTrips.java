@@ -20,6 +20,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -157,6 +158,10 @@ final class TavernTrips {
 	/** On the Overworld: each guild tavern's fallen, by its order. */
 	static final AttachmentType<Map<String, List<String>>> FALLEN = AttachmentRegistry.create(JaymosKingdoms.id("guild_fallen"),
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())));
+	/** On the Overworld: each guild tavern's chronicle of trips, oldest first, the last {@link #CHRONICLED} (the ledger stand's). */
+	static final AttachmentType<Map<String, List<Component>>> CHRONICLE = AttachmentRegistry.create(JaymosKingdoms.id("guild_chronicle"),
+		b -> b.persistent(Codec.unboundedMap(Codec.STRING, ComponentSerialization.CODEC.listOf())));
+	static final int CHRONICLED = 24;
 
 	private static final List<Walk> WALKING = new ArrayList<>();
 	private static final Set<UUID> OUT = new HashSet<>();
@@ -596,6 +601,59 @@ final class TavernTrips {
 		}
 		spoils.add(report(server, a, kind, won, party, fallen, hurt, tempers, pairs, spoils));
 		stow(level, house, door, spoils);
+		chronicle(level, a.order(), kind, a.at(), won, names);
+	}
+
+	/** A line in {@code order}'s chronicle: the day, where they went, how it went, who fell. */
+	private static void chronicle(ServerLevel level, String order, Kind kind, BlockPos at, boolean won, List<String> fell) {
+		MutableComponent line = Component.translatable("guild.jaymoskingdoms.chronicle.entry", level.getOverworldClockTime() / 24000L + 1L,
+			Component.translatable("guild.jaymoskingdoms.chronicle." + (kind == Kind.CAMP ? "camp" : "rumour")), at.getX(), at.getZ(),
+			Component.translatable("guild.jaymoskingdoms.chronicle." + (won ? "won" : "lost")));
+		if (!fell.isEmpty()) {
+			line.append(" ").append(Component.translatable("guild.jaymoskingdoms.chronicle.fell", String.join(", ", fell)));
+		}
+		Map<String, List<Component>> all = new HashMap<>(level.getAttachedOrElse(CHRONICLE, Map.of()));
+		List<Component> list = new ArrayList<>(all.getOrDefault(order, List.of()));
+		list.add(line);
+		while (list.size() > CHRONICLED) {
+			list.removeFirst();
+		}
+		all.put(order, List.copyOf(list));
+		level.setAttached(CHRONICLE, Map.copyOf(all));
+	}
+
+	/** {@code order}'s chronicle, oldest first. */
+	static List<Component> chronicle(MinecraftServer server, String order) {
+		return Factions.level(server).getAttachedOrElse(CHRONICLE, Map.<String, List<Component>>of()).getOrDefault(order, List.of());
+	}
+
+	/** Where {@code order}'s parties are bound now: those walking out, and those gone out of sight. */
+	static List<BlockPos> outTo(ServerLevel level, String order) {
+		List<BlockPos> at = new ArrayList<>();
+		for (Walk w : WALKING) {
+			if (w.order.equals(order)) {
+				at.add(w.dest.at());
+			}
+		}
+		for (Away a : Factions.level(level.getServer()).getAttachedOrElse(AWAY, Map.<String, Away>of()).values()) {
+			if (a.order().equals(order)) {
+				at.add(a.at());
+			}
+		}
+		return at;
+	}
+
+	/** Those of {@code order}'s house who are out of sight on a trip. */
+	static Set<UUID> awayFrom(MinecraftServer server, String order) {
+		Set<UUID> ids = new HashSet<>();
+		for (Away a : Factions.level(server).getAttachedOrElse(AWAY, Map.<String, Away>of()).values()) {
+			if (a.order().equals(order)) {
+				for (CompoundTag body : a.bodies()) {
+					body.read("UUID", UUIDUtil.CODEC).ifPresent(ids::add);
+				}
+			}
+		}
+		return ids;
 	}
 
 	/** Where the house meets the road: its edge nearest {@code road}, on the ground. */
