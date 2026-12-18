@@ -579,9 +579,9 @@ public final class TaczFlintlocks {
 						// (the early guns' blast goes with their ball, which Kingdoms fires: the handgonne's half a second on, and
 						// not at all if the match fizzles in the wet)
 						if (gun != null && !early(held)) {
-							// TaCZ fires only what's in the main hand
-							GunBlast.fired(who, InteractionHand.MAIN_HAND, gun);
-							if (gun == GunBlast.Gun.FLINTLOCK && who instanceof ServerPlayer player) {
+							// out of the hand it was fired from (the off hand's pistol of a brace: TwinGuns)
+							GunBlast.fired(who, TwinGuns.shotHand(), gun);
+							if (gun == GunBlast.Gun.FLINTLOCK && who instanceof ServerPlayer player && TwinGuns.shotHand() == InteractionHand.MAIN_HAND) {
 								FlintlockString.fired(player);
 							}
 						}
