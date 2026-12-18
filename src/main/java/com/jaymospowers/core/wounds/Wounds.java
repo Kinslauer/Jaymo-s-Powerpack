@@ -179,6 +179,8 @@ public final class Wounds {
 		LastHold.register();
 		// (Clouds and Bits) a blow that would kill from full health downs instead, never gibs
 		NoOneShot.register();
+		// a berry bush's thorns sting, but never down or finish anyone
+		BushPricks.register();
 		// (0.17.183) Kingdoms' Will pages: No Getting Up, No Mercy, Grim Hand, hushes, Will Over Flesh
 		WillSkill.register();
 		// (0.14.2) phase 3: broken limbs
