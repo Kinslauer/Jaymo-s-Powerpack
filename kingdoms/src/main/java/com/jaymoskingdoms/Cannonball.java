@@ -122,6 +122,14 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 	}
 
 	/** The shot kind it was loaded as, or null for a plain ball. */
+	/**
+	 * (siege-wall-wear) A wall or siege gun's shot cracks built blocks before it breaks them ({@code sailing.WallWear}): this
+	 * ball's id. A hand gun's: 0, as before.
+	 */
+	private int wears() {
+		return this.hand ? 0 : this.getId();
+	}
+
 	public @Nullable ShotKind kind() {
 		int i = this.entityData.get(KIND);
 		return i < 0 || i >= ShotKind.values().length ? null : ShotKind.values()[i];
@@ -230,7 +238,7 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 				boolean mayBore = loose && this.bored < this.bore;
 				float[] rem = new float[1];
 				if (com.jaymoskingdoms.sailing.Bombardment.breach(level, struck, move, this.energy, gunner,
-					kind == ShotKind.HEAVY, kind == ShotKind.STONE, mayBore, rem)) {
+					kind == ShotKind.HEAVY, kind == ShotKind.STONE, mayBore, rem, this.wears())) {
 					this.pierced++;
 					if (loose) {
 						this.bored++;
@@ -251,7 +259,8 @@ public final class Cannonball extends Projectile implements ItemSupplier {
 			}
 			if (canBreak) {
 				com.jaymoskingdoms.sailing.Bombardment.crater(level, Vec3.atCenterOf(struck),
-					this.pit == null ? com.jaymoskingdoms.sailing.Bombardment.FIELD : this.pit, gunner, this.mortar || this.kind() == ShotKind.SHELL);
+					this.pit == null ? com.jaymoskingdoms.sailing.Bombardment.FIELD : this.pit, gunner, this.mortar || this.kind() == ShotKind.SHELL,
+					this.wears());
 			}
 			this.burst(level, gunner, ((BlockHitResult) hit).getLocation(), null, struck);
 			return;
