@@ -130,8 +130,16 @@ public abstract class SiegeEngine extends Entity {
 	/** A soldier building it puts up a part this often (ticks), from this near (blocks). */
 	static final int BUILD_TICKS = 40;
 	static final double BUILD_REACH = 3.5;
+	/** (siege-war-trains) A war party's crew works it from this near (blocks, beyond half its width); between its shots, besides loading (ticks); how wide of the seat it throws (blocks). */
+	static final double WAR_REACH = 4.0, WAR_SEAT_SPREAD = 6.0;
+	static final int WAR_RELOAD = 60, WAR_JITTER = 60;
 	/** The soldier crewing it (or, while it's unfinished, building it), the player they answer to, and the mark they shoot at. */
 	private @Nullable UUID crew, crewBy;
+	/** (siege-war-trains) A war party's ({@link SiegeTrain}): pushed and worked by its crew, never saved. Null for a player's. */
+	@Nullable Haul haul;
+	/** A war party's: the enemy seat it's set down before, to batter when no foe is in reach (null on the march), and where it aims at it. */
+	@Nullable BlockPos warSeat;
+	private @Nullable Vec3 warAim;
 	private int crewLost;
 	private long crewNext;
 	private @Nullable LivingEntity crewMark;
@@ -277,6 +285,10 @@ public abstract class SiegeEngine extends Entity {
 			if (this.sinceLoosed < 1000) {
 				this.sinceLoosed++;
 			}
+			return;
+		}
+		if (this.haul != null) {
+			this.warTick(level);
 			return;
 		}
 		if (this.mobile() && this.finished()) {
@@ -439,6 +451,72 @@ public abstract class SiegeEngine extends Entity {
 		this.loose(level, by, lay);
 		this.setStep(0);
 		level.broadcastEntityEvent(this, LOOSED);
+	}
+
+	// ---- (siege-war-trains) a war party's: pushed and worked by its crew ------------------------------------------------
+
+	/**
+	 * What a war party's crew loads it with: they bring their own, so it costs nothing. Empty for an engine whose loading is
+	 * all winching.
+	 */
+	protected ItemStack warLoad() {
+		return ItemStack.EMPTY;
+	}
+
+	/**
+	 * A war party's engine ({@link SiegeTrain}): pushed by its crew while {@link Haul#to} is set; set down, the first of them
+	 * puts it up if it came as parts (a part every {@link #BUILD_TICKS}, nothing needed), loads it from their own stores and
+	 * looses it at the foe in reach ({@link SiegeTrain#mark}), else at the enemy's seat.
+	 */
+	private void warTick(ServerLevel level) {
+		if (this.haul.to != null) {
+			this.haul.step(level, this);
+			return;
+		}
+		PathfinderMob operator = this.haul.operator(level);
+		double reach = WAR_REACH + this.getBbWidth() * 0.5;
+		if (operator == null || operator.distanceToSqr(this) > reach * reach || Downed.isDowned(operator)) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (!this.finished()) {
+			if (now >= this.crewNext) {
+				this.crewNext = now + BUILD_TICKS;
+				this.raised(level, this.parts().get(this.built()).need());
+				operator.swing(InteractionHand.MAIN_HAND);
+			}
+			return;
+		}
+		if (!this.ready() && now >= this.crewNext) {
+			this.crewNext = now + CREW_STEP;
+			if (!this.work(level, operator, ItemStack.EMPTY)) {
+				this.work(level, operator, this.warLoad());
+			}
+		}
+		if ((now + this.getId()) % CREW_LOOK == 0) {
+			double far = this.shotSpeed() * this.shotSpeed() / this.shotGravity();
+			this.crewMark = SiegeTrain.mark(level, operator, this.position(), this.burst() * 2.0 + 3.0, far);
+			this.warAim = this.warSeat == null ? null : Vec3.atBottomCenterOf(this.warSeat).add(level.getRandom().triangle(0.0, WAR_SEAT_SPREAD), 0.0,
+				level.getRandom().triangle(0.0, WAR_SEAT_SPREAD));
+		}
+		LivingEntity mark = this.crewMark != null && this.crewMark.isAlive() ? this.crewMark : null;
+		Vec3 at = mark != null ? mark.position().add(0.0, mark.getBbHeight() * 0.5, 0.0) : this.warAim;
+		if (at == null) {
+			return;
+		}
+		Vec3 from = this.muzzle(this.getYRot(), this.lay());
+		double dx = at.x - from.x, dz = at.z - from.z;
+		float want = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+		this.setYRot(this.getYRot() + Mth.clamp(Mth.wrapDegrees(want - this.getYRot()), -this.traverse(), this.traverse()));
+		Float lay = this.layFor(Math.sqrt(dx * dx + dz * dz), at.y - from.y);
+		if (lay == null) {
+			return;
+		}
+		this.entityData.set(LAY, lay);
+		if (this.ready() && now >= this.crewNext && Math.abs(Mth.wrapDegrees(want - this.getYRot())) < CREW_ON_MARK) {
+			this.fire(level, operator, lay);
+			this.crewNext = now + WAR_RELOAD + level.getRandom().nextInt(WAR_JITTER);
+		}
 	}
 
 	// ---- its crew: one of a player's company ----------------------------------------------------------------------------
@@ -732,6 +810,17 @@ public abstract class SiegeEngine extends Entity {
 		if (player.isSpectator() || player.getVehicle() == this) {
 			return InteractionResult.PASS;
 		}
+		if (this.haul != null) {
+			// (siege-war-trains) a war party's: its crew's to work; with them all gone, whoever lays hands on it takes it as it stands
+			if (!SiegeTakeover.may(level, this.haul, player, hand)) {
+				return InteractionResult.PASS;
+			}
+			this.haul = null;
+			this.warSeat = null;
+			this.setDown(player);
+			SiegeTakeover.taken(level, this, player);
+			return InteractionResult.SUCCESS;
+		}
 		if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && player instanceof ServerPlayer sp && !this.finished()) {
 			// crouched, empty-handed at an outline: call one of your company to build it (they crew it after), or send them off
 			return this.callCrew(level, sp);
@@ -948,7 +1037,8 @@ public abstract class SiegeEngine extends Entity {
 
 	@Override
 	public boolean shouldBeSaved() {
-		return true;
+		// (siege-war-trains) a war party's is never saved, as its party isn't
+		return this.haul == null;
 	}
 
 	@Override
