@@ -364,6 +364,13 @@ final class SearchPlans {
 		if (player == null || player.level() != level || !player.isAlive() || player.isCreative() || player.isSpectator()) {
 			return false;
 		}
+		if (CaptiveConduct.spares(mob, player)) {
+			// (Andy, 2026-12-18) a search begun before they were taken, for one now in their chains: given up, quietly
+			PLANS.remove(mob);
+			t.searching = false;
+			t.spot = null;
+			return true;
+		}
 		boolean prodding = p.at != null && (p.at.kind() & COVER) != 0 && t.lookLeft >= 0 && player.position().distanceTo(p.at.at()) <= FOUND;
 		if (!prodding && player.distanceTo(mob) > FOUND) {
 			return false;

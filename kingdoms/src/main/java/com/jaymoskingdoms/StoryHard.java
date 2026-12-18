@@ -270,6 +270,8 @@ public final class StoryHard {
 	/** {@code player} woke in chains at {@code at}, held by camp {@code camp}. */
 	static void shackle(ServerPlayer player, BlockPos at, int camp) {
 		player.setAttached(SHACKLE, new Shackle(at, camp));
+		// (Andy, 2026-12-18) their fight with the camp ended when it took them: the horn's call no longer counts them a foe (CampAlarm)
+		CampAlarm.pardon(camp, player.getUUID());
 		// (0.7.584) collared and tied to a stake beside them, for all to see (Shackles)
 		Shackles.tie(player, at, player.getRandom());
 	}

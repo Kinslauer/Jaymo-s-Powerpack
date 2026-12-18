@@ -75,6 +75,8 @@ public final class BodyFound {
 		final Vec3 at;
 		long when;
 		final Set<UUID> seen = new HashSet<>();
+		/** (Andy, 2026-12-18) A captive bled here: the camp holding them (their captors know whose it is), or -1. */
+		int held = -1;
 
 		Blood(ResourceKey<Level> dim, Vec3 at, long when) {
 			this.dim = dim;
@@ -286,6 +288,9 @@ public final class BodyFound {
 			BLOOD.add(mark);
 		}
 		mark.when = now;
+		if (victim instanceof ServerPlayer captive && StoryHard.shackled(captive)) {
+			mark.held = StoryHard.shackleCamp(captive);
+		}
 		// (those who saw it shed know what it is)
 		mark.seen.add(victim.getUUID());
 		if (source.getEntity() != null) {
@@ -302,7 +307,7 @@ public final class BodyFound {
 				continue;
 			}
 			List<Mob> near = level.getEntitiesOfClass(Mob.class, new AABB(b.at, b.at).inflate(BLOOD_SEE),
-				m -> !b.seen.contains(m.getUUID()) && GuardWatch.watching(m) && NpcEyes.fighter(m));
+				m -> !b.seen.contains(m.getUUID()) && GuardWatch.watching(m) && NpcEyes.fighter(m) && (b.held < 0 || !CaptiveConduct.captor(m, b.held)));
 			if (near.isEmpty()) {
 				continue;
 			}
