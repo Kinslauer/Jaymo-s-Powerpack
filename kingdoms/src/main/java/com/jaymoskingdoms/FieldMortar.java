@@ -208,6 +208,11 @@ public final class FieldMortar extends Entity {
 		return this.placed && (this.setBy == null || this.setBy.equals(player.getUUID())) && this.haul.crew(level).isEmpty();
 	}
 
+	/** (siege-mangonel) Kept by a player: set down by one, or a war party's taken when its crew fell ({@link SiegeTakeover}). */
+	public boolean taken() {
+		return this.placed;
+	}
+
 	/** A Siege Mark's shell: lobbed from this mortar onto {@code at}, the tube turned to it. */
 	public void markShot(ServerLevel level, LivingEntity shooter, Vec3 at) {
 		Vec3 muzzle = this.position().add(0.0, MUZZLE_HEIGHT, 0.0);
@@ -238,6 +243,14 @@ public final class FieldMortar extends Entity {
 		}
 		if (player.isSpectator() || !this.haul.crew(level).isEmpty()) {
 			return InteractionResult.PASS;
+		}
+		if (!this.placed && !this.haul.crew.isEmpty()) {
+			// (siege-mangonel) a war party's, its crew all gone: whoever works it takes it, kept as a player's is
+			this.placed = true;
+			this.setBy = player.getUUID();
+			this.haul.crew.clear();
+			SiegeTakeover.taken(level, this, player);
+			return InteractionResult.SUCCESS;
 		}
 		ItemStack held = player.getItemInHand(hand);
 		long now = level.getGameTime();

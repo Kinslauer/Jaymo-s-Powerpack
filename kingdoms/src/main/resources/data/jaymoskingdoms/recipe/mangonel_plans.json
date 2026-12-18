@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:string",
+    "#minecraft:logs"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:mangonel_plans"
+  }
+}

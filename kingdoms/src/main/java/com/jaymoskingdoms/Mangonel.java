@@ -162,6 +162,16 @@ public final class Mangonel extends Entity {
 		}
 	}
 
+	/** (siege-mangonel) Its crew all gone, a player with an empty hand takes it as their own ({@link SiegeTakeover}). */
+	@Override
+	public net.minecraft.world.InteractionResult interact(Player player, net.minecraft.world.InteractionHand hand, Vec3 location) {
+		if (!(this.level() instanceof ServerLevel level)) {
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		return SiegeTakeover.may(level, this.haul, player, hand) ? SiegeTakeover.take(level, this, FieldMangonel.TYPE, player)
+			: net.minecraft.world.InteractionResult.PASS;
+	}
+
 	@Override
 	public boolean isPickable() {
 		return !this.isRemoved();
