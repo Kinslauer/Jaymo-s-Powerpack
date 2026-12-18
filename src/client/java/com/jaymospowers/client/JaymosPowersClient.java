@@ -190,8 +190,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		LockOnClient.init();
 		// (Andy's KingdomCome picks) flicking the weapon's side while locked on; its star hangs off the lock's dot
 		com.jaymospowers.client.combat.FlickStanceClient.init();
-		// (Andy, 2026-12-18) with F held, a quick flick of the view up or down steps the guard's line
-		com.jaymospowers.client.combat.GuardFlick.init();
 		// the speedster's Slow time and Mark keys (lost in a merge, put back)
 		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
 		com.jaymospowers.client.combat.GuardClient.init();

@@ -13,8 +13,7 @@ import net.minecraft.sounds.SoundEvents;
  * up for high, down for middle, so you can still scroll and target limbs"). With the guard key held and something in
  * hand that guards (or a power's own guard on the key: the Z Fighter's arms, the Darktide guard, Time Flow's counter, the
  * web shield; Andy, 2026-12-01: "they should too"), a notch up raises the guard a line (low, middle, high) and a notch down lowers it; the wheel is the
- * stance's then, not the hotbar's or the lock-on's. A quick flick of the view up or down with the key held steps it the
- * same way ({@link GuardFlick}). Without the key the wheel works as it always has. The stance shows
+ * stance's then, not the hotbar's or the lock-on's. Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * second on that line first ({@link #FORM_AFTER_TICKS}).
  */
@@ -39,7 +38,8 @@ public final class GuardLineScroll {
 	public static boolean scroll(double amount) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (amount == 0.0 || player == null || !able(minecraft, player)) {
+		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down()
+			|| !GuardKey.guards(player) && !GuardKeyClient.powerOwns(player) || !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
 			wheel = 0.0;
 			return false;
 		}
@@ -49,33 +49,13 @@ public final class GuardLineScroll {
 		}
 		int step = wheel > 0.0 ? 1 : -1;
 		wheel = 0.0;
-		step(player, step);
-		return true;
-	}
-
-	/**
-	 * Whether the guard key steps the guard's stance just now: held in combat mode, nothing open, and something in hand that
-	 * guards (or a power's own guard on the key). The wheel ({@link #scroll}) and a flick of the view ({@link GuardFlick})
-	 * both ask it.
-	 */
-	public static boolean able(Minecraft minecraft, LocalPlayer player) {
-		return minecraft.gui.screen() == null && GuardKeyClient.down()
-			&& (GuardKey.guards(player) || GuardKeyClient.powerOwns(player)) && ClientPlayNetworking.canSend(GuardStances.Step.TYPE);
-	}
-
-	/**
-	 * Steps the guard's stance a line up ({@code step} 1) or down (-1), past the high and low lines into the hanging and long
-	 * guards if the weapon holds them, and shows it: for a notch of the wheel, or a flick of the view with the guard key held
-	 * (Andy, 2026-12-18: "the view flick up or down should swap your guard too while holding f").
-	 */
-	public static void step(LocalPlayer player, int step) {
 		// (Hellish Quart picks) past the low line the long guard, past the high line the hanging guard, if the weapon holds them
 		int from = GuardStances.form(player);
 		int to = GuardStances.stepped(player, from, step);
 		if (to == from) {
 			// (Andy, 2026-12-18: "if you dont have access to hanging or long guard, then scrolling further in that direction
 			// shouldnt refresh") nothing past this line for what's in hand: the notch is taken and nothing changes or shows
-			return;
+			return true;
 		}
 		long now = player.level().getGameTime();
 		if (from != onStance) {
@@ -106,5 +86,6 @@ public final class GuardLineScroll {
 		};
 		Component shown = Component.translatable("message.jaymoskitchen.guard_stance." + name);
 		player.sendOverlayMessage(shown);
+		return true;
 	}
 }
