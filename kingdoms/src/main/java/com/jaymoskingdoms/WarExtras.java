@@ -234,6 +234,10 @@ public final class WarExtras {
 			if (slot >= 0 && (was == null || was != slot)) {
 				DRAWN.put(id, now);
 			}
+			if (TaczGuns.any(player.getMainHandItem())) {
+				// a TaCZ gun just drawn comes up to the eye in the Gunslinger's time (Jaymo's Powers reads it off the gun)
+				TaczGuns.setHaste(player.getMainHandItem(), draw(player));
+			}
 			// Sharpshooter: knelt (or crouched) and still, gun in hand
 			Vec3 at = player.position();
 			Vec3 stood = STOOD.put(id, at);

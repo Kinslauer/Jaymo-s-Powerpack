@@ -124,6 +124,26 @@ public final class TaczGuns {
 		});
 	}
 
+	/** On a TaCZ gun: what the time it takes to come up to the eye is multiplied by (Jaymo's Powers' TaczReloadPace reads it). */
+	static final String HASTE = "JaymoAimHaste";
+
+	/** Writes what the time {@code gun} takes to come up to the eye is multiplied by ({@code haste}; 1: as TaCZ has it). */
+	static void setHaste(ItemStack gun, float haste) {
+		CustomData data = gun.get(DataComponents.CUSTOM_DATA);
+		float had = data == null ? 1.0F : data.copyTag().getFloatOr(HASTE, 1.0F);
+		float want = Math.round(Math.min(1.0F, Math.max(0.1F, haste)) * 100.0F) / 100.0F;
+		if (had == want) {
+			return;
+		}
+		CustomData.update(DataComponents.CUSTOM_DATA, gun, t -> {
+			if (want == 1.0F) {
+				t.remove(HASTE);
+			} else {
+				t.putFloat(HASTE, want);
+			}
+		});
+	}
+
 	private static @org.jspecify.annotations.Nullable Class<?> bulletClass;
 	private static boolean bulletLooked;
 

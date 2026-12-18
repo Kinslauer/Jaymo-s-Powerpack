@@ -12,7 +12,8 @@
 		"TaczBulletAmmoClientMixin",
 		"TaczBulletAmmoAnimMixin",
 		"TaczGunKeysMixin",
-		"TaczReloadAnimPaceMixin"
+		"TaczReloadAnimPaceMixin",
+		"TaczAimHasteClientMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

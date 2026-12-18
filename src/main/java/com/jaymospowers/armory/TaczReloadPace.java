@@ -19,6 +19,11 @@ import org.jspecify.annotations.Nullable;
 public final class TaczReloadPace {
 	/** On a TaCZ gun's custom data: how many times as fast its reload goes (none: as TaCZ has it). */
 	public static final String KEY = "JaymoReloadPace";
+	/**
+	 * On a TaCZ gun's custom data, for a second after a Gunslinger draws it: what the time it takes to come up to the eye is
+	 * multiplied by (Kingdoms writes it and takes it off again; {@code TaczAimHasteMixin} and its client twin read it).
+	 */
+	public static final String AIM_KEY = "JaymoAimHaste";
 	/** A tick, in the milliseconds TaCZ times a reload by. */
 	private static final long TICK_MS = 50L;
 
@@ -36,6 +41,16 @@ public final class TaczReloadPace {
 		}
 		CustomData custom = gun.get(DataComponents.CUSTOM_DATA);
 		return custom == null ? 1.0F : Math.max(0.25F, custom.copyTag().getFloatOr(KEY, 1.0F));
+	}
+
+	/** The time {@code gun} takes to come up to the eye ({@code time}, as its gunpack has it), as its holder brings it up now. */
+	public static float aimTime(ItemStack gun, float time) {
+		if (!TaczGuns.LOADED || gun.isEmpty() || !"tacz".equals(BuiltInRegistries.ITEM.getKey(gun.getItem()).getNamespace())) {
+			return time;
+		}
+		CustomData custom = gun.get(DataComponents.CUSTOM_DATA);
+		float haste = custom == null ? 1.0F : custom.copyTag().getFloatOr(AIM_KEY, 1.0F);
+		return haste > 0.0F && haste < 1.0F ? time * haste : time;
 	}
 
 	/**

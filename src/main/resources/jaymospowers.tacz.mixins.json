@@ -6,7 +6,8 @@
 		"TaczLootLookupMixin",
 		"TaczBulletAmmoMixin",
 		"TaczScriptBulletAmmoMixin",
-		"TaczReloadPaceMixin"
+		"TaczReloadPaceMixin",
+		"TaczAimHasteMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
