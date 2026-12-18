@@ -198,9 +198,11 @@ public final class CampPosts {
 	 * (Andy's pick p4) A new barbarian camp's first watch post, inside its palisade by the gate, its ladder toward the fire;
 	 * kept as one of the camp's buildings so its builders add the rest up to the most.
 	 */
-	static void firstPost(ServerLevel level, Faction camp, BlockPos fire, Direction gate) {
+	static void firstPost(ServerLevel level, Faction camp, BlockPos fire, Direction gate, boolean laidOut) {
 		CampBuildings.Placer frame = new CampBuildings.Placer(fire, gate, 0);
-		CampBuildings.Placer post = new CampBuildings.Placer(frame.at(-8, 0, -7), gate.getOpposite(), 3);
+		// (a camp on the open builds' layout: just inside its gate, on the stores' side, clear of its pieces: CampLayouts)
+		CampBuildings.Placer post = new CampBuildings.Placer(laidOut ? frame.at(CampLayouts.FIRST_POST_X, 0, CampLayouts.FIRST_POST_Z) : frame.at(-8, 0, -7),
+			gate.getOpposite(), 3);
 		Blueprint bp = CampBuildings.watchPost(level, camp);
 		int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
 		for (Blueprint.Placement p : bp.blocks()) {
@@ -369,7 +371,7 @@ public final class CampPosts {
 			}
 		}
 		CampBuildings.Placer frame = new CampBuildings.Placer(fire, data.gate(), 0);
-		int out1 = CampBuildings.PALISADE_RADIUS + 2;
+		int out1 = (CampLayouts.is(level.getServer(), f.id()) ? CampLayouts.WALL : CampBuildings.PALISADE_RADIUS) + 2;
 		Vec3 outward = Vec3.atBottomCenterOf(fire.relative(data.gate(), 40));
 		out.add(new Slot(Duty.GATE, 0, ground(level, frame.at(2, 0, -out1)), null, outward));
 		if (night) {
@@ -385,7 +387,7 @@ public final class CampPosts {
 		}
 		out.addAll(seconds);
 		if (!night) {
-			BlockPos first = wallPoint(level, fire, 0);
+			BlockPos first = wallPoint(level, fire, 0, f.id());
 			out.add(new Slot(Duty.WALL, 0, first, null, Vec3.atBottomCenterOf(first)));
 			out.add(new Slot(Duty.WALL, 1, first, null, Vec3.atBottomCenterOf(first)));
 		}
@@ -452,8 +454,9 @@ public final class CampPosts {
 	}
 
 	/** Point {@code i} of the walk round the outside of the palisade. */
-	private static BlockPos wallPoint(ServerLevel level, BlockPos fire, int i) {
-		double a = Math.PI * 2.0 * i / WALL_POINTS, r = CampBuildings.PALISADE_RADIUS + WALL_OUT;
+	private static BlockPos wallPoint(ServerLevel level, BlockPos fire, int i, int camp) {
+		// (a camp on the open builds' layout walks round the whole of its square: CampLayouts#ring)
+		double a = Math.PI * 2.0 * i / WALL_POINTS, r = CampLayouts.ring(level.getServer(), camp) + WALL_OUT;
 		return ground(level, fire.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)));
 	}
 
@@ -620,14 +623,14 @@ public final class CampPosts {
 			if (lead != null && m.distanceTo(lead) > PARTNER) {
 				walk(level, m, lead.blockPosition());
 			} else if (lead == null) {
-				walk(level, m, wallPoint(level, data.center(), p.point));
+				walk(level, m, wallPoint(level, data.center(), p.point, p.camp));
 			}
 			return;
 		}
-		BlockPos to = wallPoint(level, data.center(), p.point);
+		BlockPos to = wallPoint(level, data.center(), p.point, p.camp);
 		if (m.position().distanceToSqr(Vec3.atBottomCenterOf(to)) <= AT_POINT * AT_POINT) {
 			p.point = (p.point + 1) % WALL_POINTS;
-			to = wallPoint(level, data.center(), p.point);
+			to = wallPoint(level, data.center(), p.point, p.camp);
 		}
 		walk(level, m, to);
 	}

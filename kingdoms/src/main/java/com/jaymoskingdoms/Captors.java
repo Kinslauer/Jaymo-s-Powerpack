@@ -81,7 +81,11 @@ public final class Captors {
 		}
 		ServerLevel level = Factions.level(server);
 		RandomSource random = player.getRandom();
-		BlockPos at = LifeStory.ground(level, camp.seat(), CHAIN_MIN, CHAIN_MAX, random);
+		// (Andy's bigger camps pick m3) into the camp's cage pen, where it has one (CampLayouts)
+		BlockPos at = CampLayouts.captiveSpot(level, camp.id(), random);
+		if (at == null) {
+			at = LifeStory.ground(level, camp.seat(), CHAIN_MIN, CHAIN_MAX, random);
+		}
 		if (at == null) {
 			return null;
 		}

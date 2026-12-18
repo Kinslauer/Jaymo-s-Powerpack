@@ -809,6 +809,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		HuntingParties.register();
 		// (Andy's camp posts picks) a barbarian camp's lookouts, gate, pickets and palisade walk, and its wider patrols
 		CampPosts.register();
+		CampLayouts.register();
 		CampPatrols.register();
 		// (Andy's camp raid picks) raids with the camp's own band, raids nobody sees, and the band's outings for wood, food and water
 		CampRaiders.register();

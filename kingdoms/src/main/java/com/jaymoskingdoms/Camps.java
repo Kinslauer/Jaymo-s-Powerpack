@@ -308,10 +308,16 @@ public final class Camps {
 			KingdomEvents.claim(server, fire, CLAIM_RADIUS));
 		Factions.put(server, camp);
 		int id = camp.id();
-		CampBuildings.Layout layout = CampBuildings.build(level, camp, center, floor, gate);
+		// (Andy's bigger camps picks c1-c3) pitched on the medium layout of the open builds (CampLayouts) where the land round it
+		// is made; else our own hide tents and palisade
+		CampBuildings.Layout layout = CampLayouts.landReady(level, fire) ? CampLayouts.found(level, camp, fire, gate) : null;
+		boolean laidOut = layout != null;
+		if (layout == null) {
+			layout = CampBuildings.build(level, camp, center, floor, gate);
+		}
 		Storage.register(server, id, layout.storage(), layout.depot());
 		// (Andy's camp posts pick p4) a new camp starts with one watch post, by the gate, manned from the first day (CampPosts)
-		CampPosts.firstPost(level, camp, fire, gate);
+		CampPosts.firstPost(level, camp, fire, gate, laidOut);
 		stock(level, Factions.get(server, id));
 		putData(server, id, new CampData(fire, gate, level.getGameTime(), level.getGameTime(), Production.day(server), -1L, List.of(), 0L, Map.of(),
 			BARBARIAN, 0, 0));
