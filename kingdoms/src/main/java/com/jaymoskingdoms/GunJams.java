@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Jammed guns and engines: Jaymo's Powers' tuning key (its steam town implants) turned on a gun, a cannon or an airship.
  * <ul>
- * <li>A body carrying a gun (an early gun, a musket, a musketoon, a pirate's pistol): for a while every shot it tries
+ * <li>A body carrying a gun (an early gun, a musket, a musketoon, a pirate's pistol, any TaCZ gun: Andy's gun jam picks,
+ * 2026-12-18, the future's guns too, TaczPerks and Powers' FutureGuns): for a while every shot it tries
  * misfires with a click and a puff ({@link #misfire}). A player's gun is also held still by the item's cooldown.</li>
  * <li>A cannon (a {@link ShipCannonBlock}, on land or aboard): it misfires the same way.</li>
  * <li>An airship in the air: her engine stalls ({@link Ship#jam}): nobody can steer her, she drifts and lets down, and her
@@ -134,7 +135,8 @@ public final class GunJams {
 
 	/** Whether {@code body} carries a gun: in a hand, slung, or a pirate's pistols. */
 	static boolean armed(LivingEntity body) {
-		return Sidearms.gun(body.getMainHandItem()) || Sidearms.gun(body.getOffhandItem()) || EarlyGuns.gunner(body)
+		return Sidearms.gun(body.getMainHandItem()) || Sidearms.gun(body.getOffhandItem()) || TaczGuns.any(body.getMainHandItem())
+			|| TaczGuns.any(body.getOffhandItem()) || EarlyGuns.gunner(body)
 			|| Pirates.isPirate(body);
 	}
 }

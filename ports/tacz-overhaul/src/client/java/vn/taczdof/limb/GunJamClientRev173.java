@@ -55,7 +55,14 @@ public final class GunJamClientRev173 {
       return var0 != null && var0 == owner && var0.isAlive() && var0.getInventory().getSelectedSlot() == slot && var0.getMainHandItem() == held && GunJamRev173.jammed(held);
    }
 
+   /**
+    * Overhaul's unjam by inspecting. The pack clears jams with R instead (Andy's gun jam picks, 2026-12-18: {@link Jams},
+    * the client's side in {@code JamsClient}), so Inspect on a jammed gun just inspects.
+    */
    public static boolean inspect() {
+      if (true) {
+         return false;
+      }
       LocalPlayer var0 = Minecraft.getInstance().player;
       if (var0 == null) {
          return false;
@@ -149,7 +156,7 @@ public final class GunJamClientRev173 {
             } else {
                clear(true);
             }
-         } else if (age >= nextHello) {
+         } else if (false && age >= nextHello) {
             nextHello = age + 20;
             ItemStack var1 = var0.getMainHandItem();
             if (GunJamRev173.eligible(var1)) {
