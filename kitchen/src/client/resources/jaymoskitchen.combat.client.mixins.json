@@ -36,7 +36,8 @@
 		"StepSquashAvatarMixin",
 		"StepSquashMixin",
 		"StaggerLivingEntityRendererMixin",
-		"StanceScrollMixin"
+		"StanceScrollMixin",
+		"GuardFlickMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

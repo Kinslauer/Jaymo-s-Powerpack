@@ -16,7 +16,8 @@ import net.minecraft.sounds.SoundEvents;
  * stance's then, not the hotbar's or the lock-on's. Bare fists in combat mode step it too, each line bringing its boxing
  * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style") and that style's guard: the Arrow
  * Slit high, the Long Guard in the middle, the Bastion low (Andy, 2026-12-17: "I should be able to switch from arrow to
- * bastion, and back with the wheel"). Without the key the wheel works as it always has. The stance shows
+ * bastion, and back with the wheel"). A quick flick of the view up or down with the key held steps it the same way
+ * ({@link GuardFlick}; locked on, {@link FlickStanceClient}). Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * half a second on that line first ({@link #FORM_AFTER_TICKS}), unless the wheel had stopped first ({@link #FRESH_SCROLL_TICKS}).
  */
@@ -72,10 +73,7 @@ public final class GuardLineScroll {
 	public static boolean scroll(double amount) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		// (Andy, 2026-12-17) bare fists in combat mode take the wheel too: their line is the boxing style ({@code GuardStances#set})
-		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down()
-			|| !GuardKey.guards(player) && !GuardKeyClient.powerOwns(player) && !com.jaymospowers.boxing.Boxing.fists(player)
-			|| !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
+		if (amount == 0.0 || player == null || !able(minecraft, player)) {
 			wheel = 0.0;
 			return false;
 		}
@@ -85,13 +83,37 @@ public final class GuardLineScroll {
 		}
 		int step = wheel > 0.0 ? 1 : -1;
 		wheel = 0.0;
+		step(player, step, false);
+		return true;
+	}
+
+	/**
+	 * Whether the guard key steps the guard's stance just now: held in combat mode, nothing open, and something that guards
+	 * (a weapon or shield in hand, a power's own guard on the key, or bare fists, whose line is the boxing style
+	 * ({@code GuardStances#set}); Andy, 2026-12-17). The wheel ({@link #scroll}) and a flick of the view ({@link GuardFlick},
+	 * {@link FlickStanceClient}) both ask it, and the lock-on's wheel stands aside for it.
+	 */
+	public static boolean able(Minecraft minecraft, LocalPlayer player) {
+		return minecraft.gui.screen() == null && GuardKeyClient.down()
+			&& (GuardKey.guards(player) || GuardKeyClient.powerOwns(player) || com.jaymospowers.boxing.Boxing.fists(player))
+			&& ClientPlayNetworking.canSend(GuardStances.Step.TYPE);
+	}
+
+	/**
+	 * Steps the guard's stance a line up ({@code step} 1) or down (-1), past the high and low lines into the hanging and long
+	 * guards if the weapon holds them, and shows it. {@code flick}: a flick of the view with the guard key held, not a notch
+	 * of the wheel (Andy, 2026-12-18: "the view flick up or down should swap your guard too while holding f"); a flick is
+	 * always taken on its own, so it goes past the high or low line only once the guard has stood on it
+	 * {@link #FORM_AFTER_TICKS}.
+	 */
+	public static void step(LocalPlayer player, int step, boolean flick) {
 		// (Hellish Quart picks) past the low line the long guard, past the high line the hanging guard, if the weapon holds them
 		int from = GuardStances.form(player);
 		int to = GuardStances.stepped(player, from, step);
 		if (to == from) {
 			// (Andy, 2026-12-18: "if you dont have access to hanging or long guard, then scrolling further in that direction
 			// shouldnt refresh") nothing past this line for what's in hand: the notch is taken and nothing changes or shows
-			return true;
+			return;
 		}
 		long now = player.level().getGameTime();
 		if (from != onStance) {
@@ -99,7 +121,7 @@ public final class GuardLineScroll {
 			onStance = from;
 			onSince = Long.MIN_VALUE;
 		}
-		boolean fresh = lastNotch == Long.MIN_VALUE || now < lastNotch || now - lastNotch >= FRESH_SCROLL_TICKS;
+		boolean fresh = !flick && (lastNotch == Long.MIN_VALUE || now < lastNotch || now - lastNotch >= FRESH_SCROLL_TICKS);
 		lastNotch = now;
 		if ((to == GuardStances.LONG || to == GuardStances.HANGING) && !fresh && onSince != Long.MIN_VALUE && now >= onSince
 			&& now - onSince < FORM_AFTER_TICKS) {
@@ -132,6 +154,5 @@ public final class GuardLineScroll {
 				Component.translatable("boxing.jaymospowers.style." + style.id));
 		}
 		player.sendOverlayMessage(shown);
-		return true;
 	}
 }

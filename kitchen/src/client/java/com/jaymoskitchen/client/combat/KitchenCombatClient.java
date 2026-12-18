@@ -37,6 +37,8 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.finisher.ExecutionCamera.register();
 		com.jaymoskitchen.pw.client.HandsOff.register();
 		com.jaymoskitchen.pw.client.combat.GuardKeyClient.init();
+		// (Andy, 2026-12-18) with F held, a quick flick of the view up or down steps the guard's line
+		com.jaymoskitchen.pw.client.combat.GuardFlick.init();
 		com.jaymoskitchen.pw.client.combat.GroundStabClient.init();
 		com.jaymoskitchen.pw.client.combat.CritPunchClient.init();
 		com.jaymoskitchen.pw.client.combat.IncomingBlowsClient.init();

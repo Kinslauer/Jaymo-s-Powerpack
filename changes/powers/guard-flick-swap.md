@@ -1,0 +1,5 @@
+# guard flick - F held, flick the view up or down to swap guard lines
+- **Flick to swap guards**: with F held in combat mode, a quick flick of the view up or down steps the guard's line a notch, as the wheel does (low, middle, high, then the hanging or long guard if the weapon holds it, after half a second on the high or low line). Free view: the view still turns, and only a sharp move counts (about 10 degrees within 0.15 s, then 0.25 s before the next); looking up or down slowly never swaps (`client/combat/GuardFlick`). The click and the line's name show as for the wheel (`GuardLineScroll.step`, shared with the wheel).
+- **Locked on**: with F held, an up or down mouse flick steps the line a notch instead of jumping to the high or low side, and a flick to the side must be plainly one (12 units, twice its travel up or down) before it moves the weapon to that side, so a small wobble of the mouse no longer drops a high or low guard back to the middle line (`FlickStanceClient`). Without F, flicks are as before.
+- **The wheel with F held while locked on** is always the guard's, never the lock's body aim (`LockOnClient.scroll` stands aside).
+- Built; not played.

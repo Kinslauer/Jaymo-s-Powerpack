@@ -410,7 +410,8 @@ public final class LockOnClient {
 	/**
 	 * The scroll wheel while locked: the aim moves down the target's body for a scroll down and up it for a scroll up
 	 * (head, torso, arms, legs, as its body has them), stopping at the top and bottom. True when it took the scroll (the
-	 * hotbar keeps still while locked). Sneak + the wheel stays the stance's and the ledge grab's.
+	 * hotbar keeps still while locked). Sneak + the wheel stays the stance's and the ledge grab's, and the guard key + the
+	 * wheel the guard's line ({@code GuardLineScroll}).
 	 */
 	public static boolean scroll(double yOffset) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -418,6 +419,11 @@ public final class LockOnClient {
 		LivingEntity current = target(minecraft);
 		// (0.18.57) Sneak + the wheel is the stance's (StanceScroll)
 		if (current == null || player == null || yOffset == 0.0 || minecraft.gui.screen() != null || minecraft.options.keyShift.isDown()) {
+			return false;
+		}
+		if (com.jaymospowers.client.combat.GuardLineScroll.able(minecraft, player)) {
+			// (Andy, 2026-12-18: "I would hold F and nothing happens") with the guard key held the wheel is the guard's
+			// (GuardLineScroll), whichever of the two hooks on the wheel runs first
 			return false;
 		}
 		if (soft()) {
