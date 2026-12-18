@@ -203,11 +203,15 @@ public final class Freshness {
 		}
 	}
 
+	/** It's meat or fish, raw or cooked: what rots to rotten flesh. */
+	public static boolean flesh(ItemStack stack) {
+		return stack.is(RawFood.RAW_MEATS) || stack.is(ConventionalItemTags.RAW_MEAT_FOODS) || stack.is(ConventionalItemTags.COOKED_MEAT_FOODS)
+			|| stack.is(ConventionalItemTags.RAW_FISH_FOODS) || stack.is(ConventionalItemTags.COOKED_FISH_FOODS);
+	}
+
 	/** What {@code stack} becomes once it has rotted. */
 	static ItemStack rotten(ItemStack stack) {
-		boolean flesh = stack.is(RawFood.RAW_MEATS) || stack.is(ConventionalItemTags.RAW_MEAT_FOODS) || stack.is(ConventionalItemTags.COOKED_MEAT_FOODS)
-			|| stack.is(ConventionalItemTags.RAW_FISH_FOODS) || stack.is(ConventionalItemTags.COOKED_FISH_FOODS);
-		return new ItemStack(flesh ? Items.ROTTEN_FLESH : SPOILED_FOOD, stack.getCount());
+		return new ItemStack(flesh(stack) ? Items.ROTTEN_FLESH : SPOILED_FOOD, stack.getCount());
 	}
 
 	/** Rots one stamped stack; what should be in its place, or null to leave it. Unstamped food is left for {@link #tick}. */

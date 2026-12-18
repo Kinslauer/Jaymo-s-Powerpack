@@ -169,11 +169,17 @@ public final class CharredBones {
 	/**
 	 * Andy (2026-12-17, the Flesh and Bone video: "i want it"): a body that has lain until the rot is done is bones now, not
 	 * gone. Its skeleton is left where it lay with the last scraps of flesh on it ({@link #ROTTED_SCRAPS}), still wearing
-	 * what it wore and holding what was in its pockets ("armour stays on the skeleton until you search it"). The caller
+	 * what it wore and holding what was in its pockets ("armour stays on the skeleton until you search it"), its meat
+	 * gone to rotten flesh ({@link CorpseEntity#rotFlesh}). The caller
 	 * takes the body away. Null if it has no skeleton to leave ({@link #hasSkeleton}).
 	 */
 	static @Nullable CorpseEntity rotted(ServerLevel level, CorpseEntity body) {
-		return body.isRemoved() ? null : remains(level, body, false, ROTTED_SCRAPS, true);
+		if (body.isRemoved()) {
+			return null;
+		}
+		// the meat on it rotted with it: the bones carry rotten flesh, not fresh meat
+		body.rotFlesh();
+		return remains(level, body, false, ROTTED_SCRAPS, true);
 	}
 
 	/**

@@ -4909,3 +4909,9 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 
 - **Interact key**: a body drawn lying downed is no longer "someone you're fighting" (`InteractKey.fighting`), so the interact prompt and body menu show on a foe you just beat or still have locked on.
 - Built; not played.
+
+## 0.9.56 (2026-12-18): Rotted-to-bone bodies carry rotten flesh, not fresh meat (#3687)
+
+- **Bones keep rotten meat**: a body that lies until the rot is done and leaves its skeleton (CharredBones.rotted) used to hand its fresh death meat to the bones, so a duck's frame held Raw Duck (Andy's 2026-12-17 clip). Now every meat and fish in its loot, its own or carried, turns to the same number of rotten flesh first (CorpseEntity.rotFlesh, Freshness.flesh). Feathers, hides, bones and gear stay as they were.
+- **Monsters' surviving loot too**: the 1-in-10 monster whose pockets survive the rot (no skeleton to leave) drops its meat as rotten flesh as well.
+- Built; not played.
