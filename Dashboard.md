@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3726 Silent world through the far-start wait (Kingdoms, 2026-12-18)
+- [ ] #3725 prisoners talk on a click or a greeting (Kingdoms, 2026-12-18)
+- [ ] #3721 Future survivors are dressed for their crew (Powers, Kingdoms, 2026-12-18)
 - [ ] #3720 gun keys win over powers, T inspects, rounds stack in loaded mags (Powers, 2026-12-18)
 - [ ] #3719 future crews - "you're from the past" talk (Powers, 2026-12-18)
 - [ ] #3718 road page figure shows in spectator (Kingdoms, 2026-12-18)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3664 crystal spirits - ice-blue ghosts, crystal projection and shades (Powers, Kingdoms, 2026-12-17)
 - [ ] #3663 Witches feel powers' magic (Powers, Kingdoms, 2026-12-17)
 - [ ] #3662 Stealth: bodies found, a town's alert, searches like people's, on edge after, your look remembered, word of a trespasser (Kingdoms, 2026-12-17)
-- [ ] #3661 Stealth: looking up, the two-zone view, lights going out, bodies thudding, every guard a little different (Kingdoms, Kitchen, 2026-12-17)
-- [ ] #3660 Tip cards for why you were seen (Powers, Kingdoms, 2026-12-17)
-- [ ] #3659 ] wheel: Hood on the Utility page (Powers, 2026-12-17)
-- …and 1615 older ones.
+- …and 1618 older ones.
 
 ## Health
 
