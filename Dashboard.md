@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3743 the Nethermaw: a lava leviathan you can ride across the Nether's lava seas (Kingdoms, 2026-12-18)
 - [ ] #3742 the adventurers' guild's taverns - eight tiers of big taverns by town size and wealth, and lodges in the wild (Kingdoms, 2026-12-18)
 - [ ] #3740 siege engines, part 3: the bolt thrower (Kingdoms, 2026-12-18)
 - [ ] #3739 flick the weapon's side while locked on (Powers, 2026-12-18)
@@ -29,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3736 bones and held parts - a skeleton's limb gives bones; heads, limbs and skulls tossed, thrown and stood up by hand (Powers, Kitchen, 2026-12-18)
 - [ ] #3735 siege engines, part 1: building from plans, and the trebuchet (Kingdoms, 2026-12-18)
 - [ ] #3734 splats - soft things thrown with a held Q splat where they land (Powers, Kingdoms, Kitchen, 2026-12-18)
+- [ ] #3733 The Void Armory's flintlocks on TaCZ (Powers, 2026-12-18)
 - [ ] #3732 held heads and limbs stay in the hand (Powers, 2026-12-18)
 - [ ] #3731 Plate carriers come only off the body (Powers, Kingdoms, 2026-12-18)
 - [ ] #3730 TaCZ reloads at your pace (Powers, Kingdoms, 2026-12-18)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3683 Barbarian camps sleep in their tents, snore, and wake to the cry a few at a time when you slip away (Kingdoms, 2026-12-18)
 - [ ] #3682 One readable speech bubble on screen, the rest dots (Kingdoms, 2026-12-18)
 - [ ] #3681 Camp sleepers lie still and say nothing, and a Watchful captain can't see a captive slip the shackle through tent walls (Kingdoms, 2026-12-18)
-- [ ] #3680 Barbarian camps raid with their own band, raid towns even when nobody's near, and go out for wood, food and water (Kingdoms, 2026-12-18)
-- [ ] #3679 Barbarian camps keep watch posts, a gate guard, pickets, a palisade walk and wider patrols, so fewer sit round the fire (Kingdoms, 2026-12-18)
-- …and 1635 older ones.
+- …and 1637 older ones.
 
 ## Health
 
