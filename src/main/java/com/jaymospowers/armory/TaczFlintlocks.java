@@ -11,10 +11,12 @@ import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,6 +25,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -47,7 +50,10 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * WeaponMod's bayonet muskets (one for each of its seven blade metals) become our bayonet muskets of the same metal
  * ({@link #bayonetMetal}), and Kingdoms' musketoon becomes our TaCZ musketoon (its cannonball is still Kingdoms' own,
- * fired by Kingdoms on the gun's shot), the same way and in the same places as the musket. Without TaCZ, nothing here
+ * fired by Kingdoms on the gun's shot), the same way and in the same places as the musket. Kingdoms' handgonne and
+ * arquebus (its EarlyGuns) become ours too, keeping their forging grade and Kingdoms' marks ({@link #replacement}); they
+ * load from loose gunpowder and Kingdoms' gun shot ({@link #asTaczAmmo(ItemStack, ItemStack)}, {@link #hasPowder},
+ * {@link #takePowder}), and their shot, blast and all, is Kingdoms' ({@link #early}). Without TaCZ, nothing here
  * runs and WeaponMod's guns are left alone.
  */
 public final class TaczFlintlocks {
@@ -57,6 +63,16 @@ public final class TaczFlintlocks {
 	/** Our musketoon's gun name; Kingdoms' musketoon item, which it replaces. */
 	public static final String MUSKETOON = "musketoon";
 	static final String KINGDOMS_MUSKETOON = "jaymoskingdoms:musketoon";
+	/**
+	 * Kingdoms' guns before the flintlock (its EarlyGuns), ours on TaCZ since Andy, 2026-12-18 ("make all the medieval
+	 * weapons into tacz? so that it is consistent"): Kingdoms' item ids, and the gun names they become.
+	 */
+	public static final String HANDGONNE = "handgonne", ARQUEBUS = "arquebus";
+	static final String KINGDOMS_HANDGONNE = "jaymoskingdoms:handgonne", KINGDOMS_ARQUEBUS = "jaymoskingdoms:arquebus";
+	/** What the early guns are loaded with beside a pinch of gunpowder: Kingdoms' gun shot (an iron nugget, a musket round). */
+	public static final TagKey<Item> EARLY_SHOT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("jaymoskingdoms", "gun_shot"));
+	/** The early guns' TaCZ ammo, which their shot and powder stand for ({@link #asTaczAmmo}); nobody carries it. */
+	static final String LOOSE_BALL = "loose_ball";
 	/** Our bayonet muskets' gun names, before the metal ({@code jaymospowers:musket_bayonet_iron}). */
 	public static final String BAYONET = "musket_bayonet_";
 	/** WeaponMod's bayonet metals, each a bayonet musket of ours. */
@@ -92,6 +108,8 @@ public final class TaczFlintlocks {
 				stacks.add(TaczGuns.flintlock(BAYONET + metal, 0));
 			}
 			stacks.add(TaczGuns.flintlock(MUSKETOON, 0));
+			stacks.add(TaczGuns.flintlock(HANDGONNE, 0));
+			stacks.add(TaczGuns.flintlock(ARQUEBUS, 0));
 			stacks.add(TaczGuns.flintlockAmmo("musket_ball", 1));
 			stacks.add(TaczGuns.flintlockAmmo("shot", 1));
 			stacks.add(TaczGuns.flintlockAmmo("cannonball", 1));
@@ -144,8 +162,15 @@ public final class TaczFlintlocks {
 	 */
 	private static @Nullable String kind(ItemStack stack) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-		if (KINGDOMS_MUSKETOON.equals(id.toString())) {
-			return MUSKETOON;
+		switch (id.toString()) {
+			case KINGDOMS_MUSKETOON:
+				return MUSKETOON;
+			case KINGDOMS_HANDGONNE:
+				return HANDGONNE;
+			case KINGDOMS_ARQUEBUS:
+				return ARQUEBUS;
+			default:
+				break;
 		}
 		if (!WEAPONMOD.equals(id.getNamespace())) {
 			return null;
@@ -161,9 +186,9 @@ public final class TaczFlintlocks {
 		};
 	}
 
-	/** Whether WeaponMod's (or Kingdoms') gun {@code stack} is loaded: Kingdoms' musketoon holds its ball as a charge. */
+	/** Whether WeaponMod's (or Kingdoms') gun {@code stack} is loaded: Kingdoms' musketoon and early guns hold their ball as a charge. */
 	private static boolean oldLoaded(ItemStack stack, String kind) {
-		if (MUSKETOON.equals(kind)) {
+		if (MUSKETOON.equals(kind) || HANDGONNE.equals(kind) || ARQUEBUS.equals(kind)) {
 			return !stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.EMPTY).isEmpty();
 		}
 		return Boolean.TRUE.equals(DualFlintlocks.loaded(stack));
@@ -193,7 +218,64 @@ public final class TaczFlintlocks {
 		if (stack.has(DataComponents.CUSTOM_NAME)) {
 			out.set(DataComponents.CUSTOM_NAME, stack.get(DataComponents.CUSTOM_NAME));
 		}
+		if (HANDGONNE.equals(kind) || ARQUEBUS.equals(kind)) {
+			// (an early gun off the Tool Station keeps its barrel's forging grade, which its ball's blow goes by, and whatever
+			// Kingdoms marked on it, a Gunsmith's barrel: EarlyGuns, Workshop)
+			if (stack.has(com.jaymospowers.tinkering.smithing.Smithing.GRADE)) {
+				out.set(com.jaymospowers.tinkering.smithing.Smithing.GRADE, stack.get(com.jaymospowers.tinkering.smithing.Smithing.GRADE));
+			}
+			net.minecraft.world.item.component.CustomData old = stack.get(DataComponents.CUSTOM_DATA);
+			if (old != null) {
+				net.minecraft.nbt.CompoundTag marks = old.copyTag();
+				net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, out, tag -> {
+					for (String key : marks.keySet()) {
+						if (!tag.contains(key)) {
+							tag.put(key, marks.get(key));
+						}
+					}
+				});
+			}
+		}
 		return out;
+	}
+
+	/** A pinch of gunpowder out of {@code who}'s pack for an early gun's load (none from anyone in creative). */
+	public static void takePowder(@Nullable LivingEntity who) {
+		if (!(who instanceof Player player) || player.hasInfiniteMaterials()) {
+			return;
+		}
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack stack = inventory.getItem(i);
+			if (stack.is(net.minecraft.world.item.Items.GUNPOWDER)) {
+				stack.shrink(1);
+				inventory.setChanged();
+				return;
+			}
+		}
+	}
+
+	/** Our handgonne or arquebus (Kingdoms' early guns on TaCZ): loaded with loose powder and shot, fired by Kingdoms. */
+	public static boolean early(ItemStack gun) {
+		String name = TaczGuns.flintlockName(gun);
+		return HANDGONNE.equals(name) || ARQUEBUS.equals(name);
+	}
+
+	/** Whether {@code who} has a pinch of gunpowder on them for an early gun's load (anyone in creative has). */
+	public static boolean hasPowder(LivingEntity who) {
+		if (!(who instanceof Player player)) {
+			return true;
+		}
+		if (player.hasInfiniteMaterials()) {
+			return true;
+		}
+		var inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			if (inventory.getItem(i).is(net.minecraft.world.item.Items.GUNPOWDER)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -291,6 +373,22 @@ public final class TaczFlintlocks {
 		return ball.isEmpty() ? stack : ball;
 	}
 
+	/**
+	 * What TaCZ should see for {@code stack} when it looks for rounds for {@code gun}: for our handgonne and arquebus,
+	 * Kingdoms' gun shot (an iron nugget, a musket round) as as many loose balls, the powder they need looked for apart
+	 * ({@link #hasPowder}, the TaCZ ammo mixins); for any other gun, {@link #asTaczAmmo(ItemStack)}.
+	 */
+	public static ItemStack asTaczAmmo(ItemStack stack, @Nullable ItemStack gun) {
+		if (gun == null || !TaczGuns.LOADED || !early(gun)) {
+			return asTaczAmmo(stack);
+		}
+		if (stack.isEmpty() || !stack.is(EARLY_SHOT)) {
+			return stack;
+		}
+		ItemStack ball = TaczGuns.modernAmmo(JaymosPowers.MOD_ID + ":" + LOOSE_BALL, stack.getCount());
+		return ball.isEmpty() ? stack : ball;
+	}
+
 	/** Swaps any replaced gun or shot {@code living} wears or holds; the flintlock pistol only when {@code pistols} (a player). */
 	static void replaceHeld(LivingEntity living, boolean pistols) {
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
@@ -356,6 +454,8 @@ public final class TaczFlintlocks {
 			case "blunderbuss" -> GunBlast.Gun.BLUNDERBUSS;
 			case PISTOL -> GunBlast.Gun.FLINTLOCK;
 			case MUSKETOON -> GunBlast.Gun.MUSKETOON;
+			case HANDGONNE -> GunBlast.Gun.HANDGONNE;
+			case ARQUEBUS -> GunBlast.Gun.ARQUEBUS;
 			default -> null;
 		};
 	}
@@ -379,7 +479,9 @@ public final class TaczFlintlocks {
 					if ("SERVER".equals(String.valueOf(side.invoke(fired))) && shooter.invoke(fired) instanceof LivingEntity who
 						&& who.level() instanceof ServerLevel && stack.invoke(fired) instanceof ItemStack held) {
 						GunBlast.Gun gun = gun(held);
-						if (gun != null) {
+						// (the early guns' blast goes with their ball, which Kingdoms fires: the handgonne's half a second on, and
+						// not at all if the match fizzles in the wet)
+						if (gun != null && !early(held)) {
 							// TaCZ fires only what's in the main hand
 							GunBlast.fired(who, InteractionHand.MAIN_HAND, gun);
 							if (gun == GunBlast.Gun.FLINTLOCK && who instanceof ServerPlayer player) {

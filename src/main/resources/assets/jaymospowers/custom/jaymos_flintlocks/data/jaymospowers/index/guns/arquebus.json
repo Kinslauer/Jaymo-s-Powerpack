@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.arquebus.name",
+  "display": "jaymospowers:arquebus_display",
+  "data": "jaymospowers:arquebus_data",
+  "tooltip": "jaymospowers.gun.arquebus.desc",
+  "type": "rifle",
+  "sort": 1
+}

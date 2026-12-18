@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.handgonne.name",
+  "display": "jaymospowers:handgonne_display",
+  "data": "jaymospowers:handgonne_data",
+  "tooltip": "jaymospowers.gun.handgonne.desc",
+  "type": "rifle",
+  "sort": 1
+}

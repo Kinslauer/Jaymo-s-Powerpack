@@ -211,9 +211,11 @@ public final class TaczGuns {
 	/**
 	 * How many of each of our flintlock ammo stack, as in its gunpack index ({@code tools/gen_tacz_flintlocks.py}'s AMMO).
 	 * TaCZ gives ammo that size only when it sets the ammo id itself; one made any other way (ours, a recipe) carries it
-	 * too, or it wouldn't stack at all, nor with TaCZ's. Andy, 2026-12-15: musket balls stack to 16.
+	 * too, or it wouldn't stack at all, nor with TaCZ's. Andy, 2026-12-15: musket balls stack to 16. The handgonne's and
+	 * arquebus's powder and ball ({@code loose_ball}) stack as musket balls do.
 	 */
-	static final java.util.Map<String, Integer> AMMO_STACK = java.util.Map.of("musket_ball", TaczFlintlocks.BULLET_STACK, "shot", 24, "cannonball", 8);
+	static final java.util.Map<String, Integer> AMMO_STACK = java.util.Map.of("musket_ball", TaczFlintlocks.BULLET_STACK, "shot", 24, "cannonball", 8,
+		TaczFlintlocks.LOOSE_BALL, TaczFlintlocks.BULLET_STACK);
 
 	/** {@code count} of our flintlock ammo {@code name} ({@code musket_ball}, {@code shot}); empty without TaCZ. */
 	public static ItemStack flintlockAmmo(String name, int count) {

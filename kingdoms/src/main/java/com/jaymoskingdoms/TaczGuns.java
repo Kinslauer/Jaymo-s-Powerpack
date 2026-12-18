@@ -11,8 +11,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Jaymo's flintlocks on TaCZ: a gunpack Jaymo's Powers ships (its armory/TaczGuns and TaczFlintlocks; so far the musket
- * and the blunderbuss, the bayonet muskets and the musketoon). TaCZ guns and ammo are one item each, told apart by an id in their custom data, so they're made
+ * Jaymo's flintlocks on TaCZ: a gunpack Jaymo's Powers ships (its armory/TaczGuns and TaczFlintlocks: the musket and the
+ * blunderbuss, the bayonet muskets, the musketoon, and the handgonne and arquebus of {@link EarlyGuns}). TaCZ guns and ammo are one item each, told apart by an id in their custom data, so they're made
  * and recognised here by item id: nothing of TaCZ (or Powers) is compiled against. Empty stacks when TaCZ isn't in.
  */
 public final class TaczGuns {
@@ -54,6 +54,24 @@ public final class TaczGuns {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		String id = data == null ? "" : data.copyTag().getStringOr("GunId", "");
 		return id.startsWith(OURS) ? id.substring(OURS.length()) : "";
+	}
+
+	/** Rounds in a TaCZ gun {@code stack}: its magazine and the one in its barrel. */
+	public static int rounds(ItemStack stack) {
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		if (data == null) {
+			return 0;
+		}
+		CompoundTag tag = data.copyTag();
+		return tag.getIntOr("GunCurrentAmmoCount", 0) + (tag.getBooleanOr("HasBulletInBarrel", false) ? 1 : 0);
+	}
+
+	/** Sets the rounds in a TaCZ gun {@code stack}'s magazine to {@code n} (none in its barrel). */
+	public static void setRounds(ItemStack stack, int n) {
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+			tag.putInt("GunCurrentAmmoCount", Math.max(0, n));
+			tag.remove("HasBulletInBarrel");
+		});
 	}
 
 	private static ItemStack make(String id, int n, CompoundTag tag) {

@@ -406,7 +406,7 @@ public final class RangedArts {
 				return false;
 			}
 			if (player.hasInfiniteMaterials()) {
-				weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(new ItemStack(Items.IRON_NUGGET))));
+				EarlyGuns.load(weapon, new ItemStack(Items.IRON_NUGGET));
 				return true;
 			}
 			ItemStack powder = findInPack(player, s -> s.is(Items.GUNPOWDER));
@@ -416,7 +416,7 @@ public final class RangedArts {
 			}
 			ItemStack one = shot.split(1);
 			powder.shrink(1);
-			weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(one)));
+			EarlyGuns.load(weapon, one);
 			return true;
 		}
 		if (Javelins.WEAPONMOD_LOADED && WeaponModGuns.canReload(weapon)) {
@@ -556,7 +556,7 @@ public final class RangedArts {
 	/** Spends the chambered round in {@code gun}, or real powder + shot from {@code player}'s pack. */
 	private static boolean spendGunRound(ServerLevel level, ServerPlayer player, ItemStack gun) {
 		if (EarlyGuns.loaded(gun)) {
-			gun.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+			EarlyGuns.unload(gun);
 			return true;
 		}
 		if (Javelins.WEAPONMOD_LOADED && WeaponModGuns.reloaded(gun)) {
