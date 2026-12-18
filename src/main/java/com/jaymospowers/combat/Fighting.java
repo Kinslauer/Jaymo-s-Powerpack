@@ -901,14 +901,14 @@ public final class Fighting {
 	}
 
 	/**
-	 * {@code player} flinches ({@code combat.Tempo}): no attack for {@code FLINCH_ATTACK} ticks, no guard or dodge for
-	 * {@code FLINCH_GUARD}. {@code spoiled}: the swing they were winding up is lost.
+	 * {@code player} flinches ({@code combat.Tempo}): no attack and no guard for {@code HIT_STOP} ticks (Andy's KingdomCome
+	 * pick a4), no dodge for {@code FLINCH_GUARD}. {@code spoiled}: the swing they were winding up is lost.
 	 */
 	private static void flinch(ServerPlayer player, State state, long at, boolean spoiled) {
-		if (state.ready < at + Tempo.FLINCH_ATTACK) {
-			state.ready = at + Tempo.FLINCH_ATTACK;
+		if (state.ready < at + Tempo.HIT_STOP) {
+			state.ready = at + Tempo.HIT_STOP;
 		}
-		Tempo.lockGuard(player, Tempo.FLINCH_GUARD, spoiled);
+		Tempo.lockGuard(player, Tempo.HIT_STOP, spoiled);
 		Tempo.lockDodge(player, Tempo.FLINCH_GUARD);
 		if (spoiled) {
 			Grounded.end(player);

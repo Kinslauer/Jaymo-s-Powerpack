@@ -41,14 +41,16 @@ import org.jspecify.annotations.Nullable;
  * wind-up, then strike from the opposite side key: an automatic counter only a perfect parry stops." Taught per weapon kind
  * ({@link WeaponKind}) by a school master after you beat them three times with real weapons (Kingdoms' duels); masters and
  * veterans use it too; a tight window; it costs feathers.
+ * Andy's KingdomCome: Combat - Continue pick a5 (2026-12-18): that mod's way replaces the guard-then-opposite-key one
+ * ("flick to the side their blow comes from and click in the first 0.4 s of their wind-up ... you turn their blade and
+ * hit"); still taught per weapon kind, still {@link #COST} feathers, and only a perfect parry stops it.
  * <ul>
- * <li><b>Setting it up</b> ({@link #raised}): a white blow coming at you ({@link #coming}), your weapon guard raised in the
- * first {@link #EARLY_SHARE} of its wind-up (and not later than {@link #LEAST_LEFT} ticks before it lands), on the line
- * it's coming on, with a weapon of a kind you've been taught. Reds and yellows can't be met this way.</li>
- * <li><b>Striking</b> ({@link #clicked}): before the blow lands, a blow steered by the key opposite its line: a high blow
- * answered with S, a low one with W, a middle one with A or D. It costs {@link #COST} feathers. Their blow is turned (it
- * lands on nothing) and yours lands at once, {@link #DAMAGE}x and staggering them {@link #STAGGER} ticks, unless they
- * meet it with a perfect parry: a player whose guard came up inside the perfect window, or an NPC by its
+ * <li><b>Striking</b> ({@link #clicked}): a white blow coming at you ({@link #coming}), a click within the first
+ * {@link #WINDOW} ticks of its wind-up (and before it lands), from the side it comes on ({@link #sameLine}: your flicked
+ * side, {@code Sides}, or unlocked the key held: up or W meets a high blow, down or S a low one, left, right, A or D a
+ * middle one), with a weapon of a kind you've been taught. Reds and yellows can't be met this way. Their blow is turned
+ * (it lands on nothing) and yours lands at once, {@link #DAMAGE}x and staggering them {@link #STAGGER} ticks, unless
+ * they meet it with a perfect parry: a player whose guard came up inside the perfect window, or an NPC by its
  * {@link #STOPPERS} chance.</li>
  * <li><b>NPCs</b> ({@link #npcCatches}): a school master or veteran (Kingdoms' {@link #USERS}) may meet a player's string
  * blow with one: the blow is turned and their counter comes {@link #NPC_COUNTER} ticks later, told as a blow coming at
@@ -56,9 +58,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 public final class MasterStrike {
-	/** The guard must come up in this share of the blow's wind-up, and with at least this many ticks to spare. */
-	static final double EARLY_SHARE = 0.45;
-	static final int LEAST_LEFT = 3;
+	/** The click must come within this many ticks of the blow's wind-up starting (0.4 s), and before it lands. */
+	static final int WINDOW = 8;
 	/** Feathers it costs, the counter's damage (x the striker's), and the stagger it leaves. */
 	static final int COST = 4, STAGGER = 24;
 	static final float DAMAGE = 1.5F;
@@ -80,10 +81,6 @@ public final class MasterStrike {
 	private record Coming(UUID attacker, long at, long landsAt, int line, boolean white) {
 	}
 
-	/** Set up against {@code attacker}'s blow: strike with {@code key} before {@code until}. */
-	private record Armed(UUID attacker, long until, int line) {
-	}
-
 	/** A blow turned: {@code attacker}'s on {@code victim} lands on nothing until {@code until}. */
 	private record Turned(UUID attacker, UUID victim, long until) {
 	}
@@ -93,8 +90,8 @@ public final class MasterStrike {
 	}
 
 	/**
-	 * Client → server: a click with the weapon guard up (the string ignores clicks while it's up), and the movement key held
-	 * ({@link Steer}): a master strike, if one is set up.
+	 * Client → server: a click with the weapon guard up (the string ignores clicks while it's up), and the side or key it
+	 * came from ({@link Steer}): a master strike, if a blow is coming that it meets.
 	 */
 	public record Click(int steer) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
 		public static final Type<Click> TYPE = new Type<>(JaymosPowers.id("master_strike"));
@@ -108,7 +105,6 @@ public final class MasterStrike {
 	}
 
 	private static final Map<UUID, Coming> COMING = new HashMap<>();
-	private static final Map<UUID, Armed> ARMED = new HashMap<>();
 	private static final List<Turned> TURNED = new ArrayList<>();
 	private static final List<Counter> COUNTERS = new ArrayList<>();
 	private static final Map<UUID, Long> NPC_TRIED = new HashMap<>();
@@ -128,11 +124,9 @@ public final class MasterStrike {
 		ServerTickEvents.END_SERVER_TICK.register(MasterStrike::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			COMING.remove(handler.player.getUUID());
-			ARMED.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			COMING.clear();
-			ARMED.clear();
 			TURNED.clear();
 			COUNTERS.clear();
 			NPC_TRIED.clear();
@@ -196,65 +190,42 @@ public final class MasterStrike {
 		return known != null && !known.isEmpty();
 	}
 
-	/** ({@link Guard}) {@code player}'s guard came up: early enough, on the line, it sets up a master strike. */
-	static void raised(ServerPlayer player) {
-		if (COMING.isEmpty()) {
-			return;
+	/**
+	 * ({@code StringEngine}, and a click with the guard up) {@code player} clicked to strike from {@code steer}'s side: with a
+	 * white blow coming at them in the first {@link #WINDOW} ticks of its wind-up, from its side, the master strike goes
+	 * instead of a string blow (true: the click is spent).
+	 */
+	public static boolean clicked(ServerPlayer player, int steer) {
+		if (COMING.isEmpty() || !Steer.key(steer)) {
+			return false;
 		}
-		Coming c = COMING.remove(player.getUUID());
-		if (c == null || !c.white() || !knows(player, WeaponKind.of(player.getMainHandItem()))) {
-			return;
-		}
+		Coming c = COMING.get(player.getUUID());
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
-		long windup = Math.max(1L, c.landsAt() - c.at());
-		if (now - c.at() > Math.round(windup * EARLY_SHARE) || c.landsAt() - now < LEAST_LEFT) {
-			return;
+		if (c == null || !c.white() || now - c.at() > WINDOW || now >= c.landsAt() || !knows(player, WeaponKind.of(player.getMainHandItem()))) {
+			return false;
 		}
-		if (!(level.getEntity(c.attacker()) instanceof LivingEntity attacker)) {
-			return;
+		if (!(level.getEntity(c.attacker()) instanceof LivingEntity attacker) || !attacker.isAlive()) {
+			return false;
 		}
 		Integer aimed = GuardStances.aimed(attacker);
 		int line = aimed != null ? aimed : c.line() != IncomingBlows.NO_LINE ? c.line() : GuardStances.MID;
-		if (GuardStances.stance(player) != line) {
-			return;
-		}
-		ARMED.put(player.getUUID(), new Armed(c.attacker(), c.landsAt(), line));
-	}
-
-	/**
-	 * ({@code StringEngine}) {@code player} clicked to strike, steered by {@code steer}: with a master strike set up and the
-	 * key opposite the blow's line, the strike goes instead of a string blow (true: the click is spent).
-	 */
-	public static boolean clicked(ServerPlayer player, int steer) {
-		if (ARMED.isEmpty()) {
+		if (!sameLine(line, steer) || !Feathers.canSpend(player, COST)) {
 			return false;
 		}
-		Armed armed = ARMED.get(player.getUUID());
-		ServerLevel level = player.level();
-		if (armed == null || level.getGameTime() > armed.until()) {
-			return false;
-		}
-		if (!opposite(armed.line(), steer)) {
-			return false;
-		}
-		ARMED.remove(player.getUUID());
-		if (!(level.getEntity(armed.attacker()) instanceof LivingEntity attacker) || !attacker.isAlive()
-			|| !Feathers.canSpend(player, COST)) {
-			return false;
-		}
+		COMING.remove(player.getUUID());
 		Feathers.spend(player, COST);
-		strike(level, player, attacker, armed.until());
+		strike(level, player, attacker, c.landsAt());
 		return true;
 	}
 
-	/** The key that answers a blow on {@code line}: S a high one, W a low one, A or D a middle one. */
-	static boolean opposite(int line, int steer) {
+	/** The side that meets a blow on {@code line}: W (up) a high one, S (down) a low one, A or D (left, right) a middle one. */
+	static boolean sameLine(int line, int steer) {
 		if (line == GuardStances.HIGH) {
-			return steer == Steer.S;
+			return steer == Steer.W;
 		}
 		if (line == GuardStances.LOW) {
-			return steer == Steer.W;
+			return steer == Steer.S;
 		}
 		return steer == Steer.A || steer == Steer.D;
 	}
@@ -364,9 +335,8 @@ public final class MasterStrike {
 				NPC_TRIED.values().removeIf(at -> now - at > NPC_AGAIN);
 			}
 		}
-		if (!ARMED.isEmpty() && server.getTickCount() % 20 == 0) {
+		if (!COMING.isEmpty() && server.getTickCount() % 20 == 0) {
 			long now = server.overworld().getGameTime();
-			ARMED.values().removeIf(a -> now > a.until());
 			COMING.values().removeIf(c -> now > c.landsAt());
 		}
 		if (COUNTERS.isEmpty()) {

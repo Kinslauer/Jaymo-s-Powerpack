@@ -261,7 +261,8 @@ public final class StringEngine {
 		if (!on() || !mayStrike(player)) {
 			return;
 		}
-		// (Andy's Kingdom Come pick m1) a master strike set up goes instead, struck with the key opposite the blow's line
+		// (Andy's Kingdom Come pick m1, KingdomCome: Combat - Continue pick a5) a click from the side of a blow just starting
+		// at you is a master strike instead
 		if (com.jaymospowers.combat.MasterStrike.clicked(player, steer)) {
 			return;
 		}
@@ -346,6 +347,8 @@ public final class StringEngine {
 			state.steer = Steer.NONE;
 			return;
 		}
+		// (Andy's KingdomCome: Combat - Continue pick a2) every blow costs feathers, an overhead or thrust more
+		com.jaymospowers.combat.BlowCosts.pay(player, Steer.key(state.steer) ? state.steer : fourth ? Steer.NONE : place);
 		state.fistRecovery = fist ? recovery : 0;
 		state.hammer = null;
 		state.ownRecovery = 0;
@@ -392,7 +395,8 @@ public final class StringEngine {
 			sidestep(player);
 		}
 		// (Andy's s4: W, A and D carry you a short step their way; S doesn't, and you walk on through it)
-		if (ability == null && !Fighting.lunge(player) && !Fighting.launching(player) && !Fighting.sprintAttacking(player)) {
+		if (ability == null && !Fighting.lunge(player) && !Fighting.launching(player) && !Fighting.sprintAttacking(player)
+			&& !com.jaymospowers.combat.BlowLunge.start(player)) {
 			steerStep(player, state.steer);
 		}
 		for (Listener listener : LISTENERS) {

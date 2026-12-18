@@ -137,7 +137,7 @@ public final class MobBlocks {
 		s[HIT] = now;
 		s[TOTAL] = count(mob, player);
 		s[USED] = Math.min(s[USED], s[TOTAL]);
-		if (now >= s[BROKEN] && s[USED] < s[TOTAL]) {
+		if (now >= s[BROKEN] && s[USED] < s[TOTAL] && !HitStop.stopped(mob)) {
 			s[USED]++;
 			s[CAUGHT] = now;
 			raise(mob);

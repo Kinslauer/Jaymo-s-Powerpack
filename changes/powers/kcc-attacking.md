@@ -1,0 +1,6 @@
+# blows cost feathers, lunge in, hit stop, a new master strike
+- **Every blow costs feathers** (Andy's KingdomCome: Combat - Continue pick a2): a string blow costs 1 feather, an overhead or thrust (the W and S blows) about 1.4, on top of what armour wears off a swing (BlowCosts). Run dry, blows still go. Feathers start coming back no sooner than 2 s after you last spent any (Feathers.SPENT_REGEN_DELAY), for every spend.
+- **Lunge and spacing** (a3): locked on, each blow carries you up to 1.5 blocks toward the one locked over its first 4 ticks, and you can't walk closer than about 1.5 blocks (more for someone broad); you can still circle and back off (BlowLunge, FightInputMixin). It replaces the keys' short step while locked.
+- **Being hit stops you** (a4): a blow that lands clean stops a player attacking and guarding for 0.6 s (Tempo.HIT_STOP; dodging stays at 0.15 s), and a blow that breaks a mob's poise flinches it 0.6 s.
+- **Master strike, their way** (a5): no more guard-then-opposite-key. As a white blow starts at you, click from its side in its first 0.4 s (locked on: flick up for a high blow, down for a low one, left or right for a middle one; unlocked: hold W, S, or A/D). Still taught per weapon kind by masters, 4 feathers, only a perfect parry stops it. Hint text updated.
+- Built; not played.

@@ -372,7 +372,8 @@ public final class MobShields {
 	 */
 	static boolean canRaise(Mob mob) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob) || !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
-			|| !shieldHand(mob) || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))) {
+			|| !shieldHand(mob) || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))
+			|| HitStop.stopped(mob)) {
 			return false;
 		}
 		long[] s = STATE.get(mob);

@@ -95,6 +95,11 @@ public final class Feathers {
 	/** Ticks per point regrown at the old size (it regrows {@link #SCALE} times as fast now), and the pause after a spend before regrowth starts (ticks). */
 	public static final int REGEN_TICKS = 10;
 	public static final int REGEN_DELAY = 20, REGEN_DELAY_STEP = 10, REGEN_DELAY_MAX = 60;
+	/**
+	 * However short the pause works out, regrowth starts no sooner than this after the last spend (ticks; Andy's
+	 * KingdomCome: Combat - Continue pick a2, 2026-12-18: "Feathers start coming back 2 s after you last spent any").
+	 */
+	public static final int SPENT_REGEN_DELAY = 40;
 	/** Regrowth is this many times {@link #REGEN_TICKS}' pace, and every pause before it this share as long, in a fight or out of one. */
 	public static final float CALM_REGEN = 1.5F, CALM_PAUSE = 0.5F;
 	/** Acting in a fight (a swing, a cast) holds regrowth back until this long (ticks) after it ends. */
@@ -258,7 +263,7 @@ public final class Feathers {
 		long now = player.level().getGameTime();
 		s.streak = now - s.lastSpend <= STREAK_TICKS ? s.streak + 1 : 0;
 		s.lastSpend = now;
-		s.pausedUntil = now + pause(s, Math.min(REGEN_DELAY_MAX, REGEN_DELAY + s.streak * REGEN_DELAY_STEP));
+		s.pausedUntil = now + Math.max(SPENT_REGEN_DELAY, pause(s, Math.min(REGEN_DELAY_MAX, REGEN_DELAY + s.streak * REGEN_DELAY_STEP)));
 		s.growth = 0.0F;
 		sync(player, s);
 		return true;
