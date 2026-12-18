@@ -26983,3 +26983,10 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
   are left out of fetching torches and lanterns at night: Powers hands them flashlights and switches them.
 - Classes: `NightLights` (given, isLight, bearer).
 - Built; not played.
+
+## 0.22.52 (2026-12-18): pit fighters' stance changes ease in; torn fist parry clips out (#3706)
+
+- Pit fighters hand Powers their entity id, so their guard and stance changes ease over 3 ticks as a player's do (older Powers: as before).
+- Fiery's gauntlet parry clips (torso spun off the hips) are deleted; NPCs with fist weapons parry as the claw does (Powers picks the clip).
+- Classes: `client/PitBoxerPose`.
+- Built; not played.
