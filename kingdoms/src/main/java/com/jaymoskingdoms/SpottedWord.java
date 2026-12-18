@@ -65,7 +65,8 @@ public final class SpottedWord {
 
 	/** From {@link GuardWatch}: {@code mob} sees {@code player} properly. Where they shouldn't be, the horn or a shout. */
 	static void seen(ServerLevel level, Mob mob, ServerPlayer player) {
-		if (!GuardWatch.person(mob) || player.isCreative() || player.isSpectator()) {
+		if (!GuardWatch.person(mob) || player.isCreative() || player.isSpectator() || StoryHard.shackled(player)) {
+			// ((Andy, 2026-12-18) a captive in chains is right where they're kept, not anywhere they shouldn't be)
 			return;
 		}
 		Faction camp = CampAlarm.camp(mob);
@@ -98,7 +99,8 @@ public final class SpottedWord {
 	/** From {@link Looks}: {@code mob} is set on {@code player}. One of a camp, on its ground, blows the horn if it hasn't gone. */
 	static void targeting(ServerLevel level, Mob mob, ServerPlayer player) {
 		Faction camp = CampAlarm.camp(mob);
-		if (camp != null && !CampAlarm.alert(camp.id()) && !welcome(player, camp) && CampAlarm.onGround(level.getServer(), camp, player)) {
+		if (camp != null && !CampAlarm.alert(camp.id()) && !welcome(player, camp) && !CaptiveConduct.heldBy(player, camp.id())
+			&& CampAlarm.onGround(level.getServer(), camp, player)) {
 			CampAlarm.raise(level, mob, player);
 		}
 	}

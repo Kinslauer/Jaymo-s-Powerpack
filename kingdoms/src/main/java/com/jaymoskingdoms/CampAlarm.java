@@ -217,6 +217,10 @@ public final class CampAlarm {
 			// (not a camp that sounds the horn; or one of its own: a brawl, a stray blow)
 			return;
 		}
+		if (CaptiveConduct.heldBy(attacker, camp.id())) {
+			// (its own captive lashing out: the one captor who saw deals with it, not the whole camp, CaptiveConduct)
+			return;
+		}
 		BlockPos fire = fire(server, camp);
 		if (flat(victim.position(), fire) > area(server, camp)) {
 			return;
@@ -254,7 +258,8 @@ public final class CampAlarm {
 	public static void raise(ServerLevel level, Mob member, @Nullable LivingEntity foe) {
 		MinecraftServer server = level.getServer();
 		Faction camp = campOf(server, member);
-		if (camp == null || level != Factions.level(server) || !member(member, camp.id())) {
+		if (camp == null || level != Factions.level(server) || !member(member, camp.id()) || foe != null && CaptiveConduct.heldBy(foe, camp.id())) {
+			// (its own captive, seen in the camp they're chained in, is no one to blow the horn for)
 			return;
 		}
 		long now = level.getGameTime();
@@ -266,6 +271,17 @@ public final class CampAlarm {
 		}
 		if (a.sounded < 0L) {
 			sound(level, camp, a, member, now);
+		}
+	}
+
+	/**
+	 * (Andy, 2026-12-18) {@code who} was taken captive by {@code camp}: whatever they did to it before, they're no foe of its
+	 * alert now (its own captive's misdeeds are {@link CaptiveConduct}'s).
+	 */
+	static void pardon(int camp, UUID who) {
+		Alarm a = ALARMS.get(camp);
+		if (a != null) {
+			a.foes.remove(who);
 		}
 	}
 
@@ -452,8 +468,13 @@ public final class CampAlarm {
 		}
 	}
 
-	/** A foe on the camp's ground: whoever struck it, or a monster that isn't the camp's own (its folk, a sellsword or creature it keeps) or its captive. */
+	/** A foe on the camp's ground (never its captive): whoever struck it, or a monster that isn't the camp's own (its folk, a sellsword or creature it keeps) or its captive. */
 	private static boolean foe(LivingEntity e, Alarm a, int camp) {
+		if (CaptiveConduct.heldBy(e, camp)) {
+			// (Andy, 2026-12-18: "I am no threat and they still all have a royal rumble") its own captive, in its chains, is never
+			// the alert's foe, whatever they did before they were taken; only the one captor out to kill them goes for them
+			return false;
+		}
 		if (a.foes.contains(e.getUUID())) {
 			return true;
 		}

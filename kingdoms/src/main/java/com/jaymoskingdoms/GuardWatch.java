@@ -160,6 +160,14 @@ public final class GuardWatch {
 			}
 			return;
 		}
+		if (CaptiveConduct.spares(guard, player)) {
+			// (Andy, 2026-12-18) their own captive, kept in their camp: nobody to grow suspicious of or go looking for
+			Map<UUID, Suspect> suspects = WATCH.get(guard);
+			if (suspects != null) {
+				suspects.remove(player.getUUID());
+			}
+			return;
+		}
 		Suspect s = WATCH.computeIfAbsent(guard, g -> new HashMap<>()).get(player.getUUID());
 		double reach = guard.getAttributes().hasAttribute(Attributes.FOLLOW_RANGE) ? guard.getAttributeValue(Attributes.FOLLOW_RANGE) : 16.0;
 		double seen = reach * Senses.sight(player, level, guard);

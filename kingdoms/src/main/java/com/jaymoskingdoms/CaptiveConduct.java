@@ -347,9 +347,21 @@ public final class CaptiveConduct {
 		return until != null && player.level().getGameTime() < until;
 	}
 
-	/** One who takes captives, or one of camp {@code camp}'s people. */
+	/** Whether {@code e} is a captive in camp {@code camp}'s chains (keeping their place or not). */
+	static boolean heldBy(Entity e, int camp) {
+		return camp >= 0 && e instanceof ServerPlayer player && StoryHard.shackled(player) && StoryHard.shackleCamp(player) == camp;
+	}
+
+	/**
+	 * One who takes captives, or one of camp {@code camp}'s people. (Andy, 2026-12-18, set on in chains) Or a sellsword or
+	 * creature the camp keeps ({@link CampBeasts#hiredCamp}): a hired scalebane kept the aim it had before the capture and
+	 * shot the captive down again and again, as none of the calming reached it.
+	 */
 	static boolean captor(LivingEntity who, int camp) {
 		if (Captors.sentient(who)) {
+			return true;
+		}
+		if (camp >= 0 && CampBeasts.hiredCamp(who) == camp) {
 			return true;
 		}
 		if (camp < 0 || !(who instanceof Mob mob)) {

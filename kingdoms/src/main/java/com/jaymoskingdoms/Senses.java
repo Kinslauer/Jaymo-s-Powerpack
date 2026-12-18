@@ -823,6 +823,15 @@ public final class Senses {
 		mob.setLastHurtByMob(null);
 		mob.getNavigation().stop();
 		track.blind = 0;
+		if (foe instanceof ServerPlayer held && CaptiveConduct.spares(mob, held)) {
+			// (Andy, 2026-12-18) let go of their own captive (CaptiveConduct): nobody to search for, they know where they are
+			track.searching = false;
+			track.spot = null;
+			track.heedLeft = 0;
+			track.heedAt = null;
+			SearchPlans.drop(mob);
+			return;
+		}
 		if (keepsPlace(mob)) {
 			long now = mob.level().getGameTime();
 			track.searching = false;
@@ -1225,6 +1234,11 @@ public final class Senses {
 		if (t == null || !mob.isAlive() || foeOf(mob) != null || t.searching && t.lure > loudness) {
 			return false;
 		}
+		ServerPlayer sought = who == null || mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(who);
+		if (sought != null && CaptiveConduct.spares(mob, sought)) {
+			// (Andy, 2026-12-18) word or a sound of their own captive: nothing to go and look into (their misdeeds are CaptiveConduct's)
+			return false;
+		}
 		if (!t.searching && !t.returning) {
 			// (where it was, to go back to after: Hearing)
 			t.home = mob.position();
@@ -1243,7 +1257,6 @@ public final class Senses {
 		t.lookLeft = -1;
 		mob.getNavigation().moveTo(spot.x, spot.y, spot.z, speed);
 		// (Andy's stealth picks m1, m2) a person looking for a player plans where else to look; anything else, no plan
-		ServerPlayer sought = who == null || mob.level().getServer() == null ? null : mob.level().getServer().getPlayerList().getPlayer(who);
 		if (sought != null && GuardWatch.person(mob)) {
 			if (SearchPlans.on(mob, who, spot)) {
 				// (word of them again near where it's looking already: the plan stands)

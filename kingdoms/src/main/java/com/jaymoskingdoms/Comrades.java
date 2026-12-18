@@ -157,8 +157,15 @@ public final class Comrades {
 		return t != null && t.isAlive() ? t : null;
 	}
 
-	/** {@code m} goes for {@code foe}. */
+	/**
+	 * {@code m} goes for {@code foe}. Not a captor at a captive keeping their place ({@link CaptiveConduct#spares}): a villager's
+	 * aim is set on its brain here, which no {@code canAttack} or {@code setTarget} check sees, so a camp's alarm or a search
+	 * that found them set the whole camp on a captive in chains (Andy, 2026-12-18).
+	 */
 	static void aim(Mob m, LivingEntity foe) {
+		if (CaptiveConduct.spares(m, foe)) {
+			return;
+		}
 		if (m instanceof Villager || m instanceof AbstractPiglin) {
 			m.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, foe);
 		} else {
