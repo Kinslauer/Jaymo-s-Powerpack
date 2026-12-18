@@ -286,12 +286,25 @@ public final class HiddenBlade {
 		}
 	}
 
+	/** The blades on {@code wrists} (1 the main, 2 the off) come off; what to do with them is the caller's. */
+	static void strip(ServerPlayer player, int wrists) {
+		int bits = bits(player);
+		for (int hand = MAIN; hand <= OFF; hand++) {
+			if ((wrists & 1 << hand) != 0) {
+				bits &= ~(5 << hand);
+			}
+		}
+		setBits(player, bits);
+	}
+
 	/** {@code count} blades on the wrists (0 to 2), for the harness's Hands place: those already there stay on theirs. */
 	static void wearOnly(ServerPlayer player, int count) {
 		int bits = bits(player);
 		int on = Integer.bitCount(bits & 3);
+		// (never on a wrist that wears one of Powers' boxing pieces)
+		int pieces = PowersCompat.handWrists(player);
 		for (int hand = MAIN; hand <= OFF && on < count; hand++) {
-			if ((bits & 1 << hand) == 0) {
+			if ((bits & 1 << hand) == 0 && (pieces & 1 << hand) == 0) {
 				bits |= 1 << hand;
 				on++;
 			}
@@ -305,16 +318,26 @@ public final class HiddenBlade {
 		setBits(player, bits);
 	}
 
+	/**
+	 * The wrist a blade would go on: {@code first} if it is free, else the other; -1 if neither is. A wrist is taken by a
+	 * blade, or by one of Powers' boxing pieces (Andy, 2026-12-18: a bracer on one wrist, a hidden blade on the other).
+	 */
+	static int free(Player player, int first) {
+		int taken = bits(player) & 3 | PowersCompat.handWrists(player);
+		return (taken & 1 << first) == 0 ? first : (taken & 1 << 1 - first) == 0 ? 1 - first : -1;
+	}
+
 	/** The bracer in {@code held} goes on that hand's wrist (else the other's). False if both wrists already wear one. */
 	static boolean putOn(ServerPlayer player, InteractionHand held) {
 		int first = held == InteractionHand.OFF_HAND ? OFF : MAIN;
-		int wrist = !worn(player, first) ? first : !worn(player, 1 - first) ? 1 - first : -1;
+		int wrist = free(player, first);
 		if (wrist < 0) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hidden_blade.both").withStyle(ChatFormatting.GRAY));
 			return false;
 		}
 		ItemStack on = HandPlace.get(player);
-		if (!on.isEmpty() && !is(on) && !HandPlace.clear(player)) {
+		// (a boxing piece of Powers' shares the wrists; anything else on the hands comes off)
+		if (!on.isEmpty() && !is(on) && PowersCompat.handWrists(player) == 0 && !HandPlace.clear(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hidden_blade.hands").withStyle(ChatFormatting.GRAY));
 			return false;
 		}

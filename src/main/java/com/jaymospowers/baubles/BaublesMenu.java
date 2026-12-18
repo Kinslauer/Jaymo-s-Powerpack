@@ -201,6 +201,15 @@ public class BaublesMenu extends AbstractContainerMenu {
 				slot.onQuickCraft(stack, moved);
 			}
 		} else {
+			if (HandPlace.wristRoom(player, stack)) {
+				// a boxing piece (or a hidden blade) goes on the free wrist beside the one worn, not in its place
+				ItemStack one = stack.split(1);
+				if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+					HandPlace.wear(server, one);
+				}
+				settle(slot, stack);
+				return ItemStack.EMPTY;
+			}
 			// (as in the plain inventory: blocks, and weapons for the back, are sorted rather than put on)
 			for (int i = 0; i < Baubles.SIZE; i++) {
 				Slot target = this.slots.get(i);

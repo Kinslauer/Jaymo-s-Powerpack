@@ -85,6 +85,11 @@ public final class GuardKey {
 		return player.level().isClientSide() ? localHeld : HELD.contains(player.getUUID());
 	}
 
+	/** {@code stack} as held by {@code player}: empty for boxing's fist gear, which a player straps on rather than holds. */
+	private static ItemStack held(ItemStack stack, Player player) {
+		return com.jaymospowers.boxing.BoxingGear.strapsOn(stack) ? ItemStack.EMPTY : stack;
+	}
+
 	/** Something in this hand that blocks. */
 	public static boolean blocks(ItemStack stack) {
 		return !stack.isEmpty() && stack.has(DataComponents.BLOCKS_ATTACKS);
@@ -92,7 +97,10 @@ public final class GuardKey {
 
 	/** The hand F raises a guard with: a shield in the off hand, else a blocking main hand (or, with it empty, a fist weapon worn on the hands), else a blocking off hand; null for none. */
 	public static InteractionHand guardHand(Player player) {
-		ItemStack off = player.getOffhandItem(), main = com.jaymospowers.baubles.HandPlace.main(player);
+		ItemStack off = player.getOffhandItem(), main = player.getMainHandItem();
+		// (boxing's fist gear held is only an item: strapped on, an empty hand raises it, the main wrist's or the off's)
+		main = main.isEmpty() ? com.jaymospowers.baubles.HandPlace.guardFists(player) : held(main, player);
+		off = held(off, player);
 		if (blocks(off) && !off.has(DataComponents.WEAPON)) {
 			return InteractionHand.OFF_HAND;
 		}
@@ -124,7 +132,7 @@ public final class GuardKey {
 			return false;
 		}
 		if (!player.isUsingItem() && player.isAlive() && !player.isSpectator()
-			&& !player.getCooldowns().isOnCooldown(com.jaymospowers.baubles.HandPlace.fists(player))) {
+			&& !player.getCooldowns().isOnCooldown(com.jaymospowers.baubles.HandPlace.guardFists(player))) {
 			player.startUsingItem(InteractionHand.MAIN_HAND);
 		}
 		return true;

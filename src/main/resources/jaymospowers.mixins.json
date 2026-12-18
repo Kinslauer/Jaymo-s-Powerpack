@@ -193,6 +193,7 @@
 		"StructureStateLockMixin",
 		"BaublesQuickEquipMixin",
 		"RightClickEquipMixin",
+		"HeldFistGearLivingMixin",
 		"WornFistsLivingMixin",
 		"WornFistsPlayerMixin",
 		"WornTotemMixin",

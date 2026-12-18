@@ -83,7 +83,9 @@ public final class HarnessQuickEquip {
 		ItemStack worn = hands ? HandPlace.get(player) : Harness.get(player, place);
 		// (a second hidden blade goes on beside the first)
 		boolean second = HiddenBlade.is(stack) && HiddenBlade.is(worn) && worn.getCount() < 2;
-		boolean bare = worn.isEmpty() || second;
+		// (a blade goes on beside one of Powers' boxing pieces, on the free wrist)
+		boolean beside = hands && HiddenBlade.is(stack) && PowersCompat.handWrists(player) != 0 && HiddenBlade.free(player, HiddenBlade.MAIN) >= 0;
+		boolean bare = worn.isEmpty() || second || beside;
 		if (hands && !bare && (HandPlace.locked(player) || HiddenBlade.is(stack) && HiddenBlade.is(worn))) {
 			return false;
 		}
@@ -108,8 +110,10 @@ public final class HarnessQuickEquip {
 			HeraldryWear.refused(server);
 			return false;
 		}
-		ItemStack off = second ? ItemStack.EMPTY : worn.copy();
-		if (hands) {
+		ItemStack off = second || beside ? ItemStack.EMPTY : worn.copy();
+		if (beside) {
+			PowersCompat.handWear(server, stack.copyWithCount(1));
+		} else if (hands) {
 			HandPlace.set(server, stack.copyWithCount(second ? 2 : 1));
 		} else {
 			Harness.set(server, place, stack.copyWithCount(1));

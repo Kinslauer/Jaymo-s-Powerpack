@@ -111,19 +111,34 @@ pit fighters box bare-fisted in their styles through the same poses (`BoxingPose
 
 ## Built so far: gear worn on the hands
 
-- Fist gear is **worn, not held**, the way the Fang Gauntlets are (`client/armory/FangGauntletsClient`, through its
-  mixins): the held item is hidden and the gear is drawn on the arm, for everyone and in your own first person. With
-  the off hand empty it shows on both hands.
-- **Hand Wraps**: a wrap round the hand. **Cestus**: the wrap, with a studded band over the knuckles. **Bracers**: a
-  guard up the forearm. Sizes are the `WRAP_*`, `KNUCKLE_*` and `BRACER_*` knobs there; the textures are
-  `textures/entity/boxing/<item>.png` (from `tools/boxing_assets.py`, placeholder).
-- Holding fist gear also puts the arms in the Fang Gauntlets' fists-up guard when nothing is swinging. The styles'
-  own idles and poses will replace it.
+- **One piece to a hand** (Andy, 2026-12-18: "the bracers should look like a glove overhand like the hidden blade and
+  you should need two of them, one per hand"; his picks covered all of boxing's gear). Each Hand Wrap, cestus and bracer
+  is one hand's (singular names: Hand Wrap, Leather Bracer...), and a pair is two. Recipes still make one.
+- **On and off** (`boxing/Wrists`, `boxing/FistGearItem`): use a piece in hand to strap it on that hand's wrist (the
+  other wrist if that one wears something), or put it in the Hands place (`baubles/HandPlace`), which shows the piece
+  on the main wrist first and a "2" when both wrists wear something. Sneak + use with that hand empty, aiming at
+  nothing, takes it off into the hand (`WristTakeOffMixin`). The two pieces may differ. A Kingdoms hidden blade may be
+  on one wrist and a piece on the other; gauntlets, gloves, claws and web shooters still cover both hands alone.
+- **Fighting**: each fist is its own piece's. The main wrist's piece is the weapon of a left click while that hand is
+  empty (its damage, speed, enchantments, wear, the cestus bonus to a styled punch); the off wrist's punches on a right
+  click at a foe (`OffhandPunch.offGauntlet`). Each wrist gives its own arm its armour. Held, a piece is only an item:
+  no numbers (`HeldFistGearLivingMixin`), no boxing, no guard. Fist gear a power conjures into the hands (the
+  Darktide's tide fists) is held and fought with as before (`BoxingGear.strapsOn`).
+- **Everyone else**: anyone who isn't a player and gets fist gear in the main hand gets a second of it in an empty off
+  hand (`Wrists.pairUp`), so they wear a pair and their body holds two.
+- **The look** (`client/armory/FangGauntletsClient`): drawn only on the arm that wears it, in first and third person:
+  a snug glove over the hand (`GLOVE_*`), a cestus's studded band on it (`KNUCKLE_*`), a bracer's cuff round the
+  forearm the hidden blade's size (`CUFF_*`; leather all leather, iron and steel a metal plate with a leather strap).
+  The textures are `textures/entity/boxing/<item>.png` from `tools/gauntlet_assets.py`.
+- With a piece worn and a style, the arms take the fists-up guard when nothing is swinging.
 
 ## Built so far: the block
 
-- **Right click raises a guard with fist gear.** Fist gear is a weapon, so it gets the pack's weapon guard
-  (`combat/Guard`): a block while held, and the usual parry in the first ticks of a raise.
+- **The guard key raises the worn fists** (`combat/GuardKey`): the main wrist's piece, else the off wrist's, with the
+  main hand empty; a block, and the usual parry in the first ticks of a raise. A lone piece blocks halfway between a
+  bare fist and a pair: its block cost share is the average of the two wrists, a bare wrist counting 1
+  (`BoxingGear.wornBlockCostShare`). A player's raised guard stops a blow from the front whole, so the shares below
+  only matter to those who aren't players.
 - **What it stops** is the gear's own, more with each step up (a sword's guard stops 60%):
 
   | | Hand Wraps | Leather | Iron | Steel |

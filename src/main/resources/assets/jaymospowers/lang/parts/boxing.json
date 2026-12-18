@@ -1,12 +1,12 @@
 {
   "enchantment.jaymospowers.crushing": "Crushing",
-  "item.jaymospowers.hand_wraps": "Hand Wraps",
+  "item.jaymospowers.hand_wraps": "Hand Wrap",
   "item.jaymospowers.leather_cestus": "Leather Cestus",
   "item.jaymospowers.iron_cestus": "Iron Cestus",
   "item.jaymospowers.steel_cestus": "Steel Cestus",
-  "item.jaymospowers.leather_bracers": "Leather Bracers",
-  "item.jaymospowers.iron_bracers": "Iron Bracers",
-  "item.jaymospowers.steel_bracers": "Steel Bracers",
+  "item.jaymospowers.leather_bracers": "Leather Bracer",
+  "item.jaymospowers.iron_bracers": "Iron Bracer",
+  "item.jaymospowers.steel_bracers": "Steel Bracer",
   "item.jaymospowers.cestus_studs": "Cestus Studs",
   "item.jaymospowers.steel_cestus_studs": "Steel Cestus Studs",
   "item.jaymospowers.bracer_plates": "Bracer Plates",
@@ -17,5 +17,13 @@
   "boxing.jaymospowers.style.branching": "Branching",
   "key.jaymospowers.boxing_blur": "Boxing: blur or vignette",
   "boxing.jaymospowers.hud": "%s %s",
-  "boxing.jaymospowers.hud_creative": "(creative)"
+  "boxing.jaymospowers.hud_creative": "(creative)",
+  "message.jaymospowers.wrists.full": "Both wrists already wear something",
+  "message.jaymospowers.wrists.stuck": "What you wear on your hands won't come off",
+  "item.jaymospowers.fist_gear.one_hand": "One hand's: use it to strap it on that wrist",
+  "item.jaymospowers.fist_gear.take_off": "Sneak + use with that hand empty takes it off",
+  "item.jaymospowers.fist_gear.worn": "Strapped on:",
+  "item.jaymospowers.fist_gear.damage": " %s Attack Damage",
+  "item.jaymospowers.fist_gear.speed": " %s Attack Speed",
+  "item.jaymospowers.fist_gear.armour": " +%s Armor on its arm"
 }

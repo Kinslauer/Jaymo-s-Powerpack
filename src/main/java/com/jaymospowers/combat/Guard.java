@@ -412,6 +412,10 @@ public final class Guard {
 			return keyed;
 		}
 		ItemStack inHand = player.getItemInHand(hand);
+		if (com.jaymospowers.boxing.BoxingGear.strapsOn(inHand)) {
+			// boxing's fist gear: its own use straps it on the wrist (boxing/Wrists), whatever the other hand holds
+			return InteractionResult.PASS;
+		}
 		if (!player.isSpectator() && GuardKey.blocks(inHand) && !ownUse(inHand.getItem()) && !HammerSlam.isWarhammer(inHand.getItem())) {
 			// a shield, or a weapon whose only right click is the guard, in either hand: it comes up on the guard key only
 			return InteractionResult.FAIL;

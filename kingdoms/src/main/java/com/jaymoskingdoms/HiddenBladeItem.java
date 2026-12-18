@@ -16,7 +16,7 @@ public class HiddenBladeItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
-		if (HiddenBlade.worn(player, HiddenBlade.MAIN) && HiddenBlade.worn(player, HiddenBlade.OFF)) {
+		if (HiddenBlade.free(player, HiddenBlade.MAIN) < 0) {
 			if (player instanceof ServerPlayer server) {
 				HiddenBlade.putOn(server, hand);
 			}

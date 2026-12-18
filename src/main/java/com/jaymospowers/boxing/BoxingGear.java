@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -20,9 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
- * (Jung) Fist gear: what a boxer wraps or straps on. A boxing style ({@link Boxing}) works with fist gear in the main
+ * (Jung) Fist gear: what a boxer wraps or straps on, one piece to a hand (Andy, 2026-12-18): each is strapped on a
+ * wrist ({@link Wrists}), and a pair is two. Held, a piece is only an item in the hand ({@link FistGearItem}: use it to
+ * strap it on); someone who isn't a player holds a pair, one in each hand, and fights with them held. A boxing style ({@link Boxing}) works with fist gear in the main
  * hand, and (Andy, 2026-12-09) with a bare fist in combat mode too ({@link Boxing#fists}; a Z Fighter's bare hands stay
  * his own art). The gear adds only its own: a cestus's damage, the bracers' block, right click's raised guard, its look.
  * <ul>
@@ -36,9 +40,10 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
  * like every metal weapon ({@code tinkering/WeaponParts}: the cestus's studs or the bracers' plates, and a binding, at
  * the Tool Station). No gold or diamond. Without a style, all of it is a plain weak weapon.
  *
- * <p><b>Blocking.</b> Fist gear is a weapon, so right click raises the pack's weapon guard with it ({@code combat/Guard}:
- * the block, and the parry in its first ticks). What it stops is the gear's own ({@link #blockShare}): each step up,
- * wraps to leather to iron to steel, stops more and costs a boxer less ({@link #blockCostShare}); bracers most of all.
+ * <p><b>Blocking.</b> Strapped on, the guard key raises the fists ({@code combat/GuardKey}: the block, and the parry
+ * in its first ticks). What it costs a boxer is the gear's own ({@link #blockCostShare}): each step up, wraps to leather
+ * to iron to steel, costs less; bracers least of all. A lone piece blocks halfway between a bare fist and a pair
+ * ({@link #wornBlockCostShare}).
  *
  * <p>Fist gear is whatever is in the {@code jaymospowers:boxing_gear} item tag. It is deliberately not in Kingdoms'
  * {@code form_fists} tag: with fist gear in hand, right click has to stay free for the boxer's block. The art comes
@@ -144,7 +149,9 @@ public final class BoxingGear {
 
 	private static Item item(String id, Item.Properties props) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosPowers.id(id));
-		return Registry.register(BuiltInRegistries.ITEM, key, new Item(props.setId(key)));
+		// (the held numbers are a weapon's only for someone who isn't a player; the tooltip gives the worn ones itself)
+		props.component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.ATTRIBUTE_MODIFIERS, true));
+		return Registry.register(BuiltInRegistries.ITEM, key, new FistGearItem(props.setId(key)));
 	}
 
 	/** The gear worn on the hands when held (the client draws it there), by item id; its place here is its {@link #wornIndex}. */
@@ -159,6 +166,14 @@ public final class BoxingGear {
 		Item item = stack.getItem();
 		return item == HAND_WRAPS ? 0 : item == LEATHER_CESTUS ? 1 : item == IRON_CESTUS ? 2 : item == STEEL_CESTUS ? 3
 			: item == LEATHER_BRACERS ? 4 : item == IRON_BRACERS ? 5 : item == STEEL_BRACERS ? 6 : -1;
+	}
+
+	/**
+	 * Whether {@code stack} is fist gear a player straps on a wrist ({@link Wrists}) rather than holds: any but what a
+	 * power conjures into the hands (the Darktide's tide fists), which is held and fought with as before.
+	 */
+	public static boolean strapsOn(ItemStack stack) {
+		return isGear(stack) && !stack.has(com.jaymospowers.power.arsenal.Summoned.TYPE);
 	}
 
 	/** Whether {@code stack} is fist gear. */
@@ -176,6 +191,18 @@ public final class BoxingGear {
 	public static float blockCostShare(ItemStack stack) {
 		float[] block = BLOCK.get(stack.getItem());
 		return block == null ? 1.0F : block[1];
+	}
+
+	/**
+	 * The share of a boxer's block cost left with what {@code player}'s wrists wear ({@link Wrists}): each wrist's piece,
+	 * a bare wrist a bare fist's (1), the two taken together. A pair blocks as its piece does; one piece alone halfway
+	 * between a bare fist and a pair (Andy's pick). Without pieces, what the main hand fights with ({@link #blockCostShare}).
+	 */
+	public static float wornBlockCostShare(net.minecraft.world.entity.player.Player player) {
+		if (!player.getMainHandItem().isEmpty() || !Wrists.any(player)) {
+			return blockCostShare(com.jaymospowers.baubles.HandPlace.main(player));
+		}
+		return (blockCostShare(Wrists.get(player, Wrists.MAIN)) + blockCostShare(Wrists.get(player, Wrists.OFF))) / 2.0F;
 	}
 
 	/** What {@code stack} adds to a styled punch (a cestus; 0 for anything else). */
