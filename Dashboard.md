@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 00:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 00:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3689 Fists' guard lines are the Arrow Slit, Long Guard and Bastion guards (Powers, 2026-12-18)
 - [ ] #3688 berry bushes never down you; crawling no longer bleeds you out in seconds (Powers, 2026-12-18)
 - [ ] #3687 Rotted-to-bone bodies carry rotten flesh, not fresh meat (Kitchen, 2026-12-18)
 - [ ] #3685 Barbarian camps built from Deserters Camps and It Takes a Pillage pieces (Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3631 longsword animations - own stance, swings, draw, inspect, Y grip key (Powers, Kingdoms, 2026-12-17)
 - [ ] #3630 Fight manuals and reading (Kingdoms, 2026-12-17)
 - [ ] #3628 Life round the drill yard (Kingdoms, 2026-12-17)
-- [ ] #3627 The lists: disciplines, fees and best of three (Kingdoms, 2026-12-17)
-- …and 1584 older ones.
+- …and 1585 older ones.
 
 ## Health
 
