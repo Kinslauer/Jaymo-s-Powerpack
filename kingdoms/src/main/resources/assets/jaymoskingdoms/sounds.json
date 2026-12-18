@@ -8885,5 +8885,11 @@
 			"jaymoskingdoms:axe_set/impact_5"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.axe_impact"
+	},
+	"perfect_dodge": {
+		"sounds": [
+			"jaymoskingdoms:near_miss/perfect_dodge"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.perfect_dodge"
 	}
 }

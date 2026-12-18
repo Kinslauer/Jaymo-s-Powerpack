@@ -644,6 +644,8 @@ public final class Dodge {
 			PERFECT.put(player.getUUID(), start);
 			com.jaymospowers.combat.Guard.dodgeCounter(player, foe);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.65F, 1.65F);
+			// (Andy's Spirit of Fight pick m5) the near miss: a grey afterimage and a chime, for the agile (combat.NearMiss)
+			com.jaymospowers.combat.NearMiss.slipped(player, now - start);
 		} else {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
 		}

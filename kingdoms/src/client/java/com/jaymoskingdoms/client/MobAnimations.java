@@ -107,7 +107,7 @@ public final class MobAnimations {
 			ported = animation != null;
 		}
 		if (animation == null) {
-			FieryMobAnimations.Clip clip = NpcStances.adjust(entity, FieryMobAnimations.clip(entity));
+			FieryMobAnimations.Clip clip = NpcStances.adjust(entity, vindicator(entity, FieryMobAnimations.clip(entity)));
 			if (clip != null) {
 				animation = PalMobAnimator.fiery(entity, clip, partialTicks);
 				ported = animation != null;
@@ -131,6 +131,25 @@ public final class MobAnimations {
 			illager.armPose = AbstractIllager.IllagerArmPose.ATTACKING;
 		}
 		state.setData(KEY, animation);
+	}
+
+	/** (m9) The vindicator's combat stance clips (Spirit of Fight's, converted by {@code tools/sof_clips.py}): standing, walking. */
+	static final String VINDICATOR_IDLE = "jaymoskingdoms:sof_vindicator_idle", VINDICATOR_WALK = "jaymoskingdoms:sof_vindicator_walk";
+	/** How fast its legs must go to count as walking, and the fade between the two (ticks). */
+	static final float VINDICATOR_WALKING = 0.15F;
+	static final int VINDICATOR_FADE = 4;
+
+	/**
+	 * (Andy's Spirit of Fight pick m9, 2026-12-18) An angry vindicator stands and walks in its own combat stance, the axe
+	 * ready, in place of the plain stance Fiery would give it; a guard, parry or stun Fiery chose still shows.
+	 */
+	static FieryMobAnimations.@org.jspecify.annotations.Nullable Clip vindicator(LivingEntity entity, FieryMobAnimations.@org.jspecify.annotations.Nullable Clip clip) {
+		if (entity.getType() != net.minecraft.world.entity.EntityTypes.VINDICATOR || !(entity instanceof net.minecraft.world.entity.Mob mob)
+			|| !mob.isAggressive() || clip != null && !clip.group().equals("stance")) {
+			return clip;
+		}
+		boolean walking = entity.walkAnimation.speed() > VINDICATOR_WALKING;
+		return new FieryMobAnimations.Clip(walking ? VINDICATOR_WALK : VINDICATOR_IDLE, "stance", 0L, 1.0F, VINDICATOR_FADE, false);
 	}
 
 	private static boolean emfLooked;

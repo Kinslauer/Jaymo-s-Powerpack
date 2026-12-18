@@ -16,6 +16,8 @@ public final class HammerSounds {
 	/** The axe set's: the sharp swing and the cut landing. */
 	public static final SoundEvent AXE_WIELD = sound("axe_wield");
 	public static final SoundEvent AXE_IMPACT = sound("axe_impact");
+	/** (m5) The near miss: a blow slipped at the last instant (Powers' NearMiss, Agility 20 and up). */
+	public static final SoundEvent PERFECT_DODGE = sound("perfect_dodge");
 
 	private HammerSounds() {
 	}
