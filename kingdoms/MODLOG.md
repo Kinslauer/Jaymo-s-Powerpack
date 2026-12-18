@@ -27548,3 +27548,22 @@ Andy's STALKER A-Life picks n1-n3 (2026-12-18), the fourth of six parts.
 ## 0.23.10 (2026-12-18): The guild's stores: supply crates, banded spoils barrels and the gold hoard (#3777)
 
 A Supply Crate holds three rows, and a guild party setting out takes its food from the house's crates first. Spoils Barrels come banded in iron (three rows), gold (four) or diamond (six), each made from the band below with two more of its metal; trips home put their spoils in the biggest band first. A tavern's takings now pile up as a Gold Hoard that rises four steps, each a gold block's worth, before a new pile is begun; break one for nine gold ingots a step. A hoard by a chest or barrel makes a treasury just as gold blocks do.
+
+## 0.23.11 (2026-12-18): A-Life lairs and camps: dens left empty refill only far from you, and a cleared camp's ground can be claimed again (#3778)
+
+Andy's STALKER A-Life picks l1-l3 (2026-12-18), the fifth of six parts.
+- **Territory and hours** (l1, `BoardLairs`): a board pack of wolves, or now and then big cats (Naturalist's lions and tigers or Cube Animals' tiger, where they're in the pack; a pride of two or three), keeps within 250 blocks of its den. It lies up there by day and hunts from dusk. Seen at dusk or by night, it sets on the game about it (animals within 20 blocks that nobody owns). The dead still walk by night and hole up by day. In a thunderstorm the beasts go to ground in their den.
+- **Lairs refill** (l2): a pack wiped out leaves its den empty for 3 to 7 game days. After that, a new pack takes it only with no player within 150 blocks. A pack that lost some of its own makes up one a day, on paper and with nobody within 150 blocks, up to what it was.
+- **Camps** (l3):
+  - A cleared camp stays gone. After 5 to 8 days a new band of the same kind may pitch on its ground (about three camps in five are claimed): a plain barbarian camp, road bandits, orcs, goblins or illagers. Camps held in a structure's place and coves aren't. The new camp is built when its ground is next loaded with nobody within 96 blocks (where the board's unseen travellers walk in). That's word in the towns ("there are people at the old camp again").
+  - A plain or road bandits' camp that lost people makes up one a day while nobody's within 150 blocks. They're there when the camp is next loaded, with nobody within 96 blocks to see them come.
+- Word calls big cats "a pride of big cats".
+- Lines in `lang/parts/board-lairs.json`.
+- Built; not played.
+
+## 0.23.12 (2026-12-18): Siege engines part 15a: war parties bring trebuchets (#3779)
+
+- In a great war, a realm rich enough for siege engines now brings a trebuchet as well as its mangonel (and its gun and mortar, if it keeps guns). Two soldiers carry it in parts behind the march, put it up about 48 blocks short of the enemy's seat (out of bow range), then winch, load and loose it at the nearest foe in reach, or at the seat when there's none.
+- Kill its crew and it stands where it was left. Use it with an empty hand and it's yours, as it stands: if they hadn't finished putting it up, finish it with your hammer.
+- It isn't saved, like the rest of a war party's engines, and it goes home with them.
+- Built; not played.
