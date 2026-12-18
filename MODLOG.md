@@ -17108,3 +17108,27 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 
 - **Held parts no longer jump about**: a severed head or limb in your hand (Carry.PART) was snapped by the server's position updates to where the server had your hand, a moment late and facing the server's way, so it flicked between two spots. Held, the client now ignores the server's moves (SeveredPart#createInterpolationHandler) and draws it where your hand is that frame (SeveredPart#heldAt, SeveredPartRenderer).
 - Built; not played.
+
+## 0.36.50 (2026-12-18): splats - soft things thrown with a held Q splat where they land (#3734)
+
+- **Soft throws splat** (Andy, 2026-12-18: "thrown slime should splat, so should eggs and other interactions that make sense"; his picks). Thrown with a held Q, these are gone where they land, with a splash and a sound of their own, and leave a mark on the block (top, side or underneath) that fades over one to two minutes, sooner in rain:
+  - **Slimeballs**: green splash and squelch; whoever it hits is slowed and jumps short for about 3 s (green bits drip off them); a green smear.
+  - **Honey bottles** shatter with a glass sound and stick like slime; **glass bottles** just shatter.
+  - **Ink sacs and glow ink**: a dark (or glowing) splat; a player hit in the head sees ink blots for a few seconds.
+  - **Soft food** (sweet and glow berries, melon slices, rotten flesh, raw meat and fish, spider eyes): a wet squish and a small smear. An animal that eats it is still fed instead.
+  - **Clay balls and mud**: a splat and a smear. **Magma cream** sizzles and sets whoever it hits alight for 2 s.
+- **Eggs and snowballs** were already the game's own throws: an egg cracks (1 in 8 hatch a chick) and a snowball puffs.
+- **No blow**: none of these (nor a player's egg or snowball, which used to "hurt" for nothing) angers animals or camps. A townsperson hit says something and stays wary of you for a while (Kingdoms). A snow golem's snowballs still draw monsters onto it, and a blaze still takes a snowball's hurt.
+- These no longer land in another player's bag when thrown at them; other things still do.
+- `armory/Splats` (kinds, sticky timer, `INKED` attachment, `Mark` payload), `mixin/holddroptothrow/HoldDropSplatMixin` (KKP `ThrownThing` hits), client `blood/SplatMark` (decal on any face, at most 64 at once, 32 in low-end mode; not blood: no scent, ignores the blood settings), `armory/InkScreen`. Per tick: one map walk over bodies a sticky splat holds; per frame: up to 64 quads.
+- Built; not played. Main pack only: Vanilla+ has no splats.
+
+## 0.36.51 (2026-12-18): stuck blades - thrown edges and points stick, hinder by where they went in, and come out bleeding (#3734)
+
+- **Thrown blades stick** (Andy, 2026-12-18: "Thrown bladed weapons that land should embed within targets and make it harder for them to continue fighting before removing ... i hit an npc and it bounced off"): anything with an edge or a point now stays in whoever it hurt: swords, daggers, knives, axes, spears, javelins, tridents, sickles, throwing stars. Blunt weapons still bounce off and stagger. This works from the hold-Q throw (Hold Drop to Throw KKP, which used to bounce every weapon off like a trident), the combat-mode Q throw and a thrown trident without Loyalty. A hold-Q throw needs at least half a charge to stick; the combat-mode throw always sticks. Hard armour where it lands can turn it (the helmet, chestplate or leggings there, by armour and toughness, at most 75%), and then it drops at their feet with a clank. Up to 3 per body, drawn where they went in, all dropped on death.
+- **Arms and legs** are spots of their own now: low on the body is a leg; to one side, between the legs and the head, is an arm (on bodies whose wound plan has them). They're drawn stuck in the outside of the limb and move with it.
+- **What it does until it's out**, each blade adding more: **head**: dazed as it goes in, their blows go wide (30% a blade, at most 60%), a player's view swims; **arm**: 20% weaker blows, 15% slower swings, and a player's parry comes 2 ticks late a blade; **leg**: 25% slower a blade (at most 60%), no sprinting, no dodging; **body**: a bleeding cut that won't close while it's in, and a player's wind wears down faster (twice as fast sprinting).
+- **Pulling it out** hurts and opens a bleeding cut where it was, deeper for an axe, a big blade or the head, but ends the hindrance. That goes for your own (the ] wheel's **Pull it out**, now shown only while something is stuck in you), someone else pulling it for you (empty hand, use), rescuers and captors.
+- **NPCs see to their own, by temperament**: once nobody's on them they stop and wrench it out (2 s, standing still; a hit stops them; it hurts and bleeds). The brave, the hotheaded and the spiteful (and the undead) fight on with it in until the fight's over. The timid, and wild animals, run off as it goes in, as a stagger sends them. Once out, they fight with it if their hands are empty, else drop it.
+- `armory/Lodged` (`stickThrown`, `turned`, `biting`, limb `spotFor`, `region`/`counts`/`inLeg`/`part`), new `armory/LodgedHurts`, `mixin/holddroptothrow/HoldDropLodgeMixin`, `mixin/ThrownTridentLodgeMixin`, `TakenCare.bleedPulled`, `StaggerFlight.runOff`, `Guard.timing` lag, `Dodge.canDodge`, `BrokenLegSprintMixin`, `SpinDizzyHud`, `LodgedLayer` limbs, `ActionWheelScreen` Pull it out.
+- Built; not played. Mixin targets checked against KKP 0.2.8 and 26.3's ThrownTrident bytecode.

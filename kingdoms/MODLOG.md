@@ -27180,3 +27180,13 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - Hold Drop to Throw no longer hears Q while it's the lean's (sneaking with Shift held, or a ranged weapon readied), so leaning never winds up a throw of what you hold (`client/mixin/holddroptothrow/HoldDropLeanMixin`, new client mixin config).
 - `Lean.can` takes a ranged weapon in hand as well as the sneak (`Lean.readied`, `Lean.ranged`: crossbows, TaCZ guns, BOW/CROSSBOW/TRIDENT/SPEAR use animations), and a standing lean slows the walk (`lean_standing` speed modifier). `LeanClient.ownsKeys`, `aiming`, latched lean. Hint 439.
 - Built; not played.
+
+## 0.22.73 (2026-12-18): splats - townsfolk cross at a splat (#3734)
+
+- A townsperson hit by a soft thing you threw (Powers' splats, an egg or a snowball) says something about it and stays wary of you for a while (`Splatted`: tension 1.5 up, easing off by their nature). Monsters, raiders and anyone set on you don't mind. Hint 441.
+- Built; not played.
+
+## 0.22.74 (2026-12-18): stuck blades hint - a loading hint for Powers' stuck thrown blades (#3734)
+
+- Hint 440: a blade thrown with half a charge sticks where it lands, what it does by where it went in, and Pull it out on the ] wheel (Powers' stuck blades, Andy 2026-12-18).
+- Built; not played.

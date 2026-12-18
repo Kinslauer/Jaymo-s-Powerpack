@@ -4933,3 +4933,11 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 
 - Alt with no movement key on the ground is the quick dash back; held, it rolls on back the same way, then prone. Landing rolls still go forward, and backdash then Jump still throws the backflip (`DodgeClient.tryDodge`).
 - Built; not played.
+
+## 0.9.59 (2026-12-18): stuck blades - thrown edges and points stick and hinder in Vanilla+ (#3734)
+
+- **Thrown blades stick in Vanilla+ too** (Andy's pick, 2026-12-18): anything with an edge or a point stays in whoever it hurt, from the combat-mode throw, a hold-Q throw with half a charge (Hold Drop to Throw KKP, if installed) or a thrown trident without Loyalty; blunt ones bounce as ever. Hard armour where it lands can turn it to their feet. Arms and legs are spots of their own on bodies shaped like a person's, drawn in the limb.
+- **What it does until it's out**: head: dazed, blows go wide, your view swims; arm: weaker, slower blows and a late parry; leg: a limp, no sprinting or dodging; body (no bleeding in Vanilla+): slower and weaker. Each blade adds more.
+- **Pull it out** is on the ] wheel (Skills), shown only while something is stuck in you; it hurts but ends the hindrance. Others can still pull it for you with an empty hand. NPCs wrench theirs out once nobody's on them (the undead only once the fight's over; wild animals run off first) and fight with it if their hands are empty.
+- `pw/armory/Lodged` (`stickThrown`, `turned`, `biting`, limb `spotFor`, `PullOwn`), new `pw/armory/LodgedHurts`, `pw/mixin/HoldDropLodgeMixin`, `pw/mixin/ThrownTridentLodgeMixin`, `pw/client/mixin/LodgedSprintMixin`, `pw/client/armory/LodgedSway`, `LodgedLayer` limbs, `Guard.timing`, `Dodge.canDodge`, `StaggerFlight.runOff`.
+- Built for 26.3 only; the 26.4 Kitchen branch isn't carried over. Not played.
