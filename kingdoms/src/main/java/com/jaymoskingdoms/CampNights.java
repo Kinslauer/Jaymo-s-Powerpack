@@ -796,7 +796,7 @@ public final class CampNights {
 			// ((Andy's sleep pick s1, 2026-12-18: "they should go within the tents to sleep") to a place in a tent, the chief in his
 			// great tent; one with no room left sleeps at the camp's edge, away from the fire: beds)
 			Bed bed = bedFor(level, n, m, center, hearth, i, band.size());
-			boolean there = walk(m, bed.at(), now);
+			boolean there = walk(m, bed.walk(), now);
 			if (there || now - since > BED_WALK) {
 				n.walking.remove(m);
 				if (there) {
@@ -1337,19 +1337,31 @@ public final class CampNights {
 	/** Walks {@code m} toward {@code to}; true once they're there. */
 	// ---- beds in the tents (Andy's sleep pick s1) -------------------------------------------------------------------------
 
-	/** A place to lie: where (on the floor), what to lie facing (the hay, as a pillow), and whether it's the chief's. */
-	private record Bed(Vec3 at, Vec3 face, boolean chief) {
+	/**
+	 * A place to lie: where (on the floor, or on a bed), where to walk to reach it, what to lie facing (the hay or the bed's
+	 * head, as a pillow), whether it's the chief's, and how readily it's taken (0 first: a bed or a place by the hay; 1 a
+	 * spare bed in the chief's tent; 2 a tent's floor).
+	 */
+	private record Bed(Vec3 at, Vec3 walk, Vec3 face, boolean chief, int rank) {
+		Bed(Vec3 at, Vec3 face, boolean chief) {
+			this(at, at, face, chief, 0);
+		}
 	}
 
-	/** How far from the fire a camp's tents are looked for (blocks), and up and down. */
-	static final int BEDS_OUT = CampBuildings.PALISADE_RADIUS + 2, BEDS_UP = 3;
-	/** The chief's great tent: a chest and a skull this near its hay (blocks). */
+	/** How far up and down from the fire a camp's beds are looked for. */
+	static final int BEDS_UP = 3;
+	/** The chief's great tent: a chest and a skull this near its hay or bed (blocks). */
 	static final int CHIEF_TENT = 5;
+	/** (Andy's bigger camps pick m2) A tent's floor, for those with no bed: a roof of hide this far over it at most. */
+	static final int TENT_ROOF = 6;
+	/** A bed lain on: how far over its block's floor its top is. */
+	static final double BED_TOP = 0.5625;
 
 	/**
-	 * {@code m}'s place to sleep this night: the chief's by the hay in his great tent; anyone else the nearest free place in a
-	 * hide tent (4 a tent: 2 lying against its hay at the back, 2 nearer the door); with none free, at the camp's edge away from
-	 * the fire. The hay itself can't be lain on: the tent's roof is only a person's height over the floor, so it's a pillow.
+	 * {@code m}'s place to sleep this night: the chief's in his great tent; anyone else the nearest free place (a bed in a tent,
+	 * or in our own hide tents a place by the hay), then a spare bed in the chief's tent, then a tent's floor; with none free,
+	 * at the camp's edge away from the fire. The hay itself can't be lain on: a hide tent's roof is only a person's height
+	 * over the floor, so it's a pillow.
 	 */
 	private static Bed bedFor(ServerLevel level, Night n, Mob m, BlockPos center, Vec3 hearth, int i, int of) {
 		Bed had = n.bedOf.get(m);
@@ -1357,7 +1369,7 @@ public final class CampNights {
 			return had;
 		}
 		if (n.beds == null) {
-			n.beds = beds(level, center);
+			n.beds = beds(level, center, CampLayouts.ring(level.getServer(), n.camp) + 2);
 		}
 		boolean chief = BandLeaders.isLeader(m);
 		Bed best = null;
@@ -1366,7 +1378,7 @@ public final class CampNights {
 			if (b.chief() != chief || n.bedOf.containsValue(b)) {
 				continue;
 			}
-			double d = m.position().distanceToSqr(b.at());
+			double d = m.position().distanceToSqr(b.at()) + b.rank() * 1.0E6;
 			if (d < bestD) {
 				best = b;
 				bestD = d;
@@ -1375,9 +1387,8 @@ public final class CampNights {
 		if (best == null && chief) {
 			// (a chief with no great tent of his own takes a place in a tent like the rest)
 			for (Bed b : n.beds) {
-				if (!b.chief() && !n.bedOf.containsValue(b)) {
+				if (!b.chief() && !n.bedOf.containsValue(b) && (best == null || b.rank() < best.rank())) {
 					best = b;
-					break;
 				}
 			}
 		}
@@ -1385,7 +1396,7 @@ public final class CampNights {
 			// no room in the tents: at the camp's edge, on the side away from the fire they're on
 			Vec3 out = m.position().subtract(hearth);
 			double a = out.horizontalDistanceSqr() > 1.0 ? Math.atan2(out.z, out.x) : Mth.TWO_PI * i / Math.max(1, of);
-			double r = CampBuildings.PALISADE_RADIUS - 3.0;
+			double r = CampLayouts.inner(level.getServer(), n.camp);
 			Vec3 at = ground(level, hearth.add(Math.cos(a) * r, 0.0, Math.sin(a) * r), hearth.y);
 			best = new Bed(at, hearth, false);
 		}
@@ -1393,22 +1404,78 @@ public final class CampNights {
 		return best;
 	}
 
-	/** The places to sleep in the camp's tents round {@code fire}: found from the tents themselves (hay under a hide roof). */
-	private static List<Bed> beds(ServerLevel level, BlockPos fire) {
-		List<BlockPos> hay = new ArrayList<>();
+	/**
+	 * The places to sleep in the camp's tents within {@code out} of {@code fire}, found from the tents themselves: (Andy's bigger
+	 * camps pick m2) every bed (the chief's the one by a chest and a skull, the rest of his tent's spare), a place or two on each
+	 * tent's floor beside its beds; and in our own hide tents, places by the hay under a hide roof.
+	 */
+	private static List<Bed> beds(ServerLevel level, BlockPos fire, int out) {
+		List<BlockPos> hay = new ArrayList<>(), heads = new ArrayList<>();
 		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-		for (int dx = -BEDS_OUT; dx <= BEDS_OUT; dx++) {
-			for (int dz = -BEDS_OUT; dz <= BEDS_OUT; dz++) {
+		for (int dx = -out; dx <= out; dx++) {
+			for (int dz = -out; dz <= out; dz++) {
 				for (int dy = -BEDS_UP; dy <= BEDS_UP; dy++) {
 					p.set(fire.getX() + dx, fire.getY() + dy, fire.getZ() + dz);
-					if (level.isLoaded(p) && level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.HAY_BLOCK) && roofed(level, p.above(), 2)) {
+					if (!level.isLoaded(p)) {
+						continue;
+					}
+					net.minecraft.world.level.block.state.BlockState state = level.getBlockState(p);
+					if (state.is(net.minecraft.world.level.block.Blocks.HAY_BLOCK) && roofed(level, p.above(), 2)) {
 						hay.add(p.immutable());
+					} else if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+						&& state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
+						heads.add(p.immutable());
 					}
 				}
 			}
 		}
 		List<Bed> beds = new ArrayList<>();
 		List<BlockPos> taken = new ArrayList<>();
+		// the beds: lain on from the foot, the head the pillow
+		boolean chiefHad = false;
+		heads.sort(java.util.Comparator.comparingInt(h -> h.getY()));
+		for (BlockPos h : heads) {
+			net.minecraft.core.Direction toHead = level.getBlockState(h).getValue(net.minecraft.world.level.block.BedBlock.FACING);
+			BlockPos foot = h.relative(toHead.getOpposite());
+			Vec3 at = new Vec3(foot.getX() + 0.5, foot.getY() + BED_TOP, foot.getZ() + 0.5);
+			// (an upper bunk is reached from the floor under it)
+			BlockPos stand = foot;
+			while (stand.getY() > fire.getY() - BEDS_UP && !level.getBlockState(stand.below()).isFaceSturdy(level, stand.below(), net.minecraft.core.Direction.UP)
+				&& !(level.getBlockState(stand.below()).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) {
+				stand = stand.below();
+			}
+			Vec3 walk = level.getBlockState(stand.below()).getBlock() instanceof net.minecraft.world.level.block.BedBlock ? Vec3.atBottomCenterOf(stand.below())
+				: Vec3.atBottomCenterOf(stand);
+			boolean chiefs = near(level, h, net.minecraft.world.level.block.Blocks.CHEST) && near(level, h, net.minecraft.world.level.block.Blocks.SKELETON_SKULL);
+			boolean his = chiefs && !chiefHad;
+			chiefHad |= his;
+			beds.add(new Bed(at, walk, Vec3.atCenterOf(h), his, chiefs && !his ? 1 : 0));
+			taken.add(foot);
+			taken.add(h);
+		}
+		// a tent's floor beside its beds: one place for every two beds
+		int floors = heads.size() / 2;
+		for (BlockPos h : heads) {
+			if (floors <= 0) {
+				break;
+			}
+			BlockPos spot = null;
+			for (int dx = -2; dx <= 2 && spot == null; dx++) {
+				for (int dz = -2; dz <= 2 && spot == null; dz++) {
+					for (int dy = -2; dy <= 0 && spot == null; dy++) {
+						BlockPos c = h.offset(dx, dy, dz);
+						if (tentFloor(level, c) && apart(taken, c)) {
+							spot = c;
+						}
+					}
+				}
+			}
+			if (spot != null) {
+				taken.add(spot);
+				beds.add(new Bed(Vec3.atBottomCenterOf(spot), Vec3.atBottomCenterOf(spot), Vec3.atCenterOf(h), false, 2));
+				floors--;
+			}
+		}
 		for (BlockPos h : hay) {
 			boolean chief = near(level, h, net.minecraft.world.level.block.Blocks.CHEST) && near(level, h, net.minecraft.world.level.block.Blocks.SKELETON_SKULL);
 			Vec3 pillow = Vec3.atCenterOf(h);
@@ -1446,6 +1513,13 @@ public final class CampNights {
 			}
 		}
 		return beds;
+	}
+
+	/** Room to lie on a tent's floor at {@code c}: clear there and above, firm ground under (not a bed), a hide roof over it. */
+	private static boolean tentFloor(ServerLevel level, BlockPos c) {
+		return level.isLoaded(c) && clear(level, c) && clear(level, c.above())
+			&& level.getBlockState(c.below()).isFaceSturdy(level, c.below(), net.minecraft.core.Direction.UP)
+			&& !(level.getBlockState(c.below()).getBlock() instanceof net.minecraft.world.level.block.BedBlock) && roofed(level, c.above(), TENT_ROOF);
 	}
 
 	/** Room to lie at {@code c}: clear there and above, firm ground under (not the hay), under a hide roof. */

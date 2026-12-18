@@ -634,7 +634,7 @@ final class CampBuildings {
 	}
 
 	/** The chief's hoard: silver coins (0.7.486; once emeralds), gold, iron, a saddle, a golden apple, meat. */
-	private static void stockChiefChest(ServerLevel level, BlockPos chest, RandomSource random) {
+	static void stockChiefChest(ServerLevel level, BlockPos chest, RandomSource random) {
 		if (!(level.getBlockEntity(chest) instanceof Container c)) {
 			return;
 		}

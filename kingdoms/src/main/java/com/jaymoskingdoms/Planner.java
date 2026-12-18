@@ -256,6 +256,10 @@ public final class Planner {
 				// a great hall only for a wealthy kingdom (Dege: "they gotta flaunt it somehow")
 				continue;
 			}
+			if (CampLayouts.skips(server, f, e.id())) {
+				// (Andy's bigger camps pick m4) a camp on the open builds' layout raises their tents and walls, not our hide tents
+				continue;
+			}
 			if (e.id().equals(CampPosts.PICKET)) {
 				// (Andy's camp posts pick p3) a camp's picket goes up out past its land, where CampPosts sites it: never chosen here
 				continue;
@@ -785,6 +789,8 @@ public final class Planner {
 		List<int[]> out = new ArrayList<>(WalledTowns.raised(server));
 		// (players' commissioned houses, set, going up or handed over)
 		out.addAll(HouseOrders.boxes(server));
+		// (the ground a camp on the open builds' layout keeps for the pieces it hasn't built yet: CampLayouts)
+		out.addAll(CampLayouts.reserved(level));
 		for (var e : Works.all(server).entrySet()) {
 			Faction owner = Factions.get(server, e.getKey());
 			for (Works.Built b : e.getValue().built()) {

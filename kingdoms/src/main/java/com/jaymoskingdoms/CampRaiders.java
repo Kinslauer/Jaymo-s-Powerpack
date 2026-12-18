@@ -379,7 +379,7 @@ final class CampRaiders {
 		RandomSource random = level.getRandom();
 		BlockPos at = null;
 		for (int i = 0; i < 8 && at == null; i++) {
-			double a = random.nextDouble() * Math.PI * 2.0, r = CampBuildings.PALISADE_RADIUS + 6 + random.nextInt(10);
+			double a = random.nextDouble() * Math.PI * 2.0, r = CampLayouts.ring(level.getServer(), camp.id()) + 6 + random.nextInt(10);
 			BlockPos column = fire.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r));
 			if (level.isPositionEntityTicking(column) && level.getNearestPlayer(column.getX() + 0.5, column.getY(), column.getZ() + 0.5, 16.0, false) == null) {
 				at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
@@ -404,7 +404,9 @@ final class CampRaiders {
 			}
 		}
 		if (o.target() <= -2 && !o.bodies().isEmpty()) {
-			Captives.take(level, Construction.standable(level, ground, 3), Factions.get(level.getServer(), -2 - o.target()));
+			// (Andy's bigger camps pick m3: into the cage pen, where the camp has one: CampLayouts)
+			BlockPos cell = CampLayouts.captiveSpot(level, camp.id(), level.getRandom());
+			Captives.take(level, cell != null ? cell : Construction.standable(level, ground, 3), Factions.get(level.getServer(), -2 - o.target()));
 		}
 		return true;
 	}

@@ -192,7 +192,8 @@ public final class CampAlarm {
 
 	/** Its palisade's (or grown outer wall's) radius. */
 	private static int wall(MinecraftServer server, Faction camp) {
-		return Hordes.greenskin(server, camp.id()) ? Math.max(CampBuildings.PALISADE_RADIUS, Hordes.radius(server, camp.id())) : CampBuildings.PALISADE_RADIUS;
+		// (a camp on the open builds' layout: its square's walls, CampLayouts)
+		return Hordes.greenskin(server, camp.id()) ? Math.max(CampBuildings.PALISADE_RADIUS, Hordes.radius(server, camp.id())) : CampLayouts.ring(server, camp.id());
 	}
 
 	/** How far the camp's ground reaches from its fire (blocks). */

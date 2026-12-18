@@ -2584,6 +2584,11 @@ public final class LifeStory {
 					Faction camp = by.camp();
 					place = camp.seat();
 					to = by.to();
+					// (Andy's bigger camps pick m3) in the camp's cage pen, where it has one (CampLayouts)
+					BlockPos cell = to != null ? CampLayouts.captiveSpot(level, camp.id(), random) : null;
+					if (cell != null) {
+						to = cell;
+					}
 					if (to != null) {
 						StoryHard.shackle(player, to, camp.id());
 					}

@@ -268,7 +268,7 @@ final class CampOutings {
 			return;
 		}
 		if (o.home) {
-			if (flat(lead.position(), fire) <= CampBuildings.PALISADE_RADIUS) {
+			if (flat(lead.position(), fire) <= CampLayouts.ring(level.getServer(), o.camp)) {
 				bring(level, f, data, o.kind);
 				end(o);
 				return;
@@ -396,7 +396,7 @@ final class CampOutings {
 			if (!level.isPositionEntityTicking(fire)) {
 				continue;
 			}
-			double ang = random.nextDouble() * Math.PI * 2.0, r = CampBuildings.PALISADE_RADIUS + 6 + random.nextInt(8);
+			double ang = random.nextDouble() * Math.PI * 2.0, r = CampLayouts.ring(level.getServer(), a.camp()) + 6 + random.nextInt(8);
 			BlockPos column = fire.offset((int) Math.round(Math.cos(ang) * r), 0, (int) Math.round(Math.sin(ang) * r));
 			if (!level.isPositionEntityTicking(column) || level.getNearestPlayer(column.getX() + 0.5, column.getY(), column.getZ() + 0.5, 16.0, false) != null) {
 				continue;
