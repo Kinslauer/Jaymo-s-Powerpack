@@ -41,6 +41,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -487,7 +488,7 @@ public abstract class SiegeEngine extends Entity {
 				this.crewNext = now + BUILD_TICKS;
 				Player by = this.crewBy == null ? null : level.getPlayerByUUID(this.crewBy);
 				if (this.raiseFrom(level, v, by)) {
-					v.swing(InteractionHand.MAIN_HAND);
+					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				}
 			}
 			return;
