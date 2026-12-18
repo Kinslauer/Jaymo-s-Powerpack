@@ -1,4 +1,4 @@
-Barbarian camps built from Deserters Camps and It Takes a Pillage pieces
+# Barbarian camps built from Deserters Camps and It Takes a Pillage pieces
 - New barbarian camps are laid out over a wider square (about 43 across): the fire site, the chief's great tent, a sleeping tent, a workshop tent, stores and a cage pen go down at founding, spread out so the band isn't all on top of one another.
 - As the band grows, the camp's builders add the bigger camp's pieces from storage: two more bunk tents first (band 6 and 9), then the lumber and store tents (8), the log walls with a skull-topped gate (10) and an archery range (11).
 - The pieces are copied from Deserters Camps (hisyamap, MIT) and It Takes a Pillage's cages (izofar/Faboslav, MIT); their licences sit beside the files and under licenses/. Our code places them and our band lives in them, no illagers.
