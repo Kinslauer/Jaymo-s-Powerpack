@@ -627,6 +627,8 @@ public final class BlastGore {
 	 * gibbed die rather than go down; then the death itself). Creative and spectating players never are.
 	 */
 	public static boolean gibs(LivingEntity entity, DamageSource source, float amount) {
+		// (a player on their feet takes a blast as that many times softer: PlayerToughness)
+		amount = com.jaymospowers.core.wounds.PlayerToughness.felt(entity, source, amount);
 		// (a player at full health goes down instead of dying to the one blow: NoOneShot)
 		if (NoOneShot.spared(entity, source)) {
 			return false;

@@ -624,7 +624,8 @@ public final class Dismember {
 	 * struck by hand, on a body with both legs still on. Rolls nothing and changes nothing (the last hold stands aside for it).
 	 */
 	public static boolean halvable(LivingEntity target, DamageSource source, float amount) {
-		if (!canLoseParts(target) || amount < HALVE_DAMAGE || (missing(target) & (RIGHT_LEG | LEFT_LEG)) != 0
+		// (a player on their feet is halved only by a blow that many times as hard: PlayerToughness)
+		if (!canLoseParts(target) || com.jaymospowers.core.wounds.PlayerToughness.felt(target, source, amount) < HALVE_DAMAGE || (missing(target) & (RIGHT_LEG | LEFT_LEG)) != 0
 			|| !(source.getDirectEntity() instanceof LivingEntity striker) || source.getEntity() != striker || striker == target) {
 			return false;
 		}
