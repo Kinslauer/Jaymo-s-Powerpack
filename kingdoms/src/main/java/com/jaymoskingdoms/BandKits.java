@@ -40,21 +40,35 @@ final class BandKits {
 
 	/** How strong a member of {@code kind} is reckoned on paper (for fights nobody sees). */
 	static int power(String kind) {
+		// (on the same reckoning as Meetings.power gives one who's been made: 2, two for each step of fight skill, gear)
 		return switch (kind) {
-			case "guard", "archer", "adventurer" -> 3;
-			case "bandit", "hunter", "wolf", "zombie", "skeleton" -> 2;
+			case "guard", "archer", "adventurer" -> 6;
+			case "bandit", "hunter", "wolf" -> 4;
+			case "zombie", "skeleton", "hand" -> 3;
+			case "pilgrim", "trader", "carter", "envoy", "courier", "emigrant" -> 2;
 			default -> 1;
 		};
 	}
 
 	/** A member of {@code kind} for band {@code b}, new at {@code at}; null if one can't be made here. */
 	static @Nullable Mob make(ServerLevel level, Bands.Band b, String kind, BlockPos at) {
+		return make(level, b.home(), b.goal(), kind, at);
+	}
+
+	/**
+	 * One of {@code kind}, of home faction {@code homeId} (-1: none) and going to {@code goal}, new at {@code at}; null if
+	 * one can't be made here. Also for those who fell on paper and are found ({@link Aftermaths}): a caravan's
+	 * {@code carter}, an {@code envoy} never seen.
+	 */
+	static @Nullable Mob make(ServerLevel level, int homeId, BlockPos goal, String kind, BlockPos at) {
 		RandomSource random = level.getRandom();
 		float yaw = random.nextFloat() * 360.0F;
 		Vec3 spot = Vec3.atBottomCenterOf(at);
-		Faction home = b.home() >= 0 ? Factions.get(level.getServer(), b.home()) : null;
+		Faction home = homeId >= 0 ? Factions.get(level.getServer(), homeId) : null;
 		return switch (kind) {
 			case "guard", "archer" -> home == null || home.fallen() ? null : folk(level, home, kind.equals("guard") ? Folk.GUARD : Folk.ARCHER, at, yaw);
+			case "carter" -> home == null || home.fallen() ? McaCompat.visitor(level, spot, null, false) : folk(level, home, Caravans.CARTER, at, yaw);
+			case "envoy", "courier", "emigrant", "elder" -> McaCompat.visitor(level, spot, null, false);
 			case "bandit" -> {
 				if (home == null || home.fallen()) {
 					yield null;
@@ -100,7 +114,7 @@ final class BandKits {
 				yield v;
 			}
 			case "trader" -> {
-				PathfinderMob man = RoadTraders.arrive(level, spot, yaw, null, b.goal(), RoadTraders.NEVER, true);
+				PathfinderMob man = RoadTraders.arrive(level, spot, yaw, null, goal, RoadTraders.NEVER, true);
 				if (man == null) {
 					yield McaCompat.visitor(level, spot, null, false);
 				}

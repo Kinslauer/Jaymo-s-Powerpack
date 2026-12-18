@@ -136,10 +136,28 @@ public final class Elders {
 	private static final Set<UUID> TAKING = new HashSet<>();
 
 	/** On the {@link Board}: their roads out of the world. */
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "elder";
+		}
+
+		// (Andy's A-Life pick m1) an elder on the road can be set on
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			return r == null || !r.out() ? List.of() : List.of(new Board.Fighter("elder", Meetings.power(level, r.body(), BandKits.power("elder")), -1));
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			if (r == null || !which.contains(0)) {
+				return List.of();
+			}
+			drop(level.getServer(), r.elder());
+			return List.of(new Board.Fallen("elder", -1, r.body(), List.of()));
 		}
 
 		@Override

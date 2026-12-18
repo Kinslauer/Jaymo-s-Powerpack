@@ -78,6 +78,41 @@ public final class Board {
 	}
 
 	/**
+	 * A traveller whose people can fight on paper ({@link Meetings}): who they are, and what's left of those who fall.
+	 */
+	interface Fights extends Traveller {
+		/** Record {@code id}'s people, in a fixed order for this tick. */
+		List<Fighter> fighters(ServerLevel level, String id);
+
+		/** Those at {@code which} (indexes into {@link #fighters}) fall: taken out of the record, and what's left of them. */
+		List<Fallen> fall(ServerLevel level, String id, List<Integer> which);
+
+		/** Record {@code id} won a fight: its people grow (Andy's m1: "winners' fight skill grows"). */
+		default void won(ServerLevel level, String id) {
+		}
+
+		/** Record {@code id} lost a fight and some of it got away: off it goes (a band makes for home). */
+		default void fled(ServerLevel level, String id) {
+		}
+
+		/** Record {@code id} was beaten by robbers but some got away: what they carried that's taken. */
+		default List<net.minecraft.world.item.ItemStack> robbed(ServerLevel level, String id) {
+			return List.of();
+		}
+	}
+
+	/** One who fights on paper: what they are, how strong ({@link Meetings#power}, at least 1), and their home faction (-1: none). */
+	record Fighter(String kind, int power, int home) {
+	}
+
+	/**
+	 * One who fell on paper: what they are, their home, their saved self (empty: only a name on paper, made when found), and
+	 * what they carried (a carter's load, a courier's parcel).
+	 */
+	record Fallen(String kind, int home, net.minecraft.nbt.CompoundTag body, List<net.minecraft.world.item.ItemStack> goods) {
+	}
+
+	/**
 	 * One record on paper: whose, its id among theirs, where it is and where it's going, its side ({@code "f:<id>"} for a
 	 * faction's, {@code "camp:<id>"}, {@code "wild"} and so on), and how many it is.
 	 */
@@ -196,8 +231,9 @@ public final class Board {
 		for (Unseen u : unseen) {
 			kinds.merge(u.by().kind(), 1, Integer::sum);
 		}
-		JaymosKingdoms.LOGGER.info("[board] places {} {}; on the road unseen {} {}; bands {}; {} steps, {} came into sight, {} waits out of sight today",
-			BoardPlaces.all(server).size(), BoardPlaces.counts(server), unseen.size(), kinds, Bands.count(server), steps, appeared, held);
+		JaymosKingdoms.LOGGER.info("[board] places {} {}; on the road unseen {} {}; bands {}; {} steps, {} came into sight, {} waits out of sight today; met: {}; leavings waiting {}",
+			BoardPlaces.all(server).size(), BoardPlaces.counts(server), unseen.size(), kinds, Bands.count(server), steps, appeared, held, Meetings.today(),
+			Aftermaths.all(server).size());
 		steps = appeared = held = 0;
 	}
 

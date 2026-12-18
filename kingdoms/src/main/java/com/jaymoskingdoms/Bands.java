@@ -240,10 +240,102 @@ final class Bands {
 	/** Seen leaders: their best distance to the goal so far, and when it last got better. */
 	private static final Map<String, double[]> PROGRESS = new HashMap<>();
 
-	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+	static final Board.Traveller TRAVELLER = new Board.Fights() {
 		@Override
 		public String kind() {
 			return "band";
+		}
+
+		@Override
+		public List<Board.Fighter> fighters(ServerLevel level, String id) {
+			Band b = bands(level.getServer()).get(id);
+			if (b == null || !b.out()) {
+				return List.of();
+			}
+			List<Board.Fighter> out = new ArrayList<>();
+			for (Member m : b.members()) {
+				if (!m.kind().equals(PACK)) {
+					out.add(new Board.Fighter(m.kind(), m.body().isEmpty() ? Math.max(1, m.power()) : Meetings.power(level, m.body(), m.power()), b.home()));
+				}
+			}
+			return out;
+		}
+
+		@Override
+		public List<Board.Fallen> fall(ServerLevel level, String id, List<Integer> which) {
+			Band b = bands(level.getServer()).get(id);
+			if (b == null) {
+				return List.of();
+			}
+			List<Board.Fallen> out = new ArrayList<>();
+			List<Member> next = new ArrayList<>();
+			int n = 0;
+			boolean anyone = false;
+			for (Member m : b.members()) {
+				if (m.kind().equals(PACK)) {
+					next.add(m);
+					continue;
+				}
+				if (which.contains(n++)) {
+					out.add(new Board.Fallen(m.kind(), b.home(), m.body(), List.of()));
+				} else {
+					next.add(m);
+					anyone = true;
+				}
+			}
+			if (!anyone) {
+				// (nobody left of it: a trader's beasts wander off)
+				drop(level.getServer(), id);
+			} else {
+				put(level.getServer(), b.members(next));
+			}
+			return out;
+		}
+
+		@Override
+		public void won(ServerLevel level, String id) {
+			Band b = bands(level.getServer()).get(id);
+			if (b == null) {
+				return;
+			}
+			List<Member> next = new ArrayList<>();
+			for (Member m : b.members()) {
+				if (m.kind().equals(PACK)) {
+					next.add(m);
+				} else if (m.body().isEmpty()) {
+					next.add(new Member(m.kind(), m.uuid(), m.body(), Meetings.grown(m.kind(), m.power())));
+				} else {
+					next.add(new Member(m.kind(), m.uuid(), Meetings.grown(level, m.body()), m.power()));
+				}
+			}
+			put(level.getServer(), b.members(next));
+		}
+
+		@Override
+		public void fled(ServerLevel level, String id) {
+			Band b = bands(level.getServer()).get(id);
+			if (b != null) {
+				// (beaten: back home to lick their wounds)
+				put(level.getServer(), b.going(b.homePos(), b.homeKey(), TRAVEL, 0L));
+			}
+		}
+
+		@Override
+		public List<net.minecraft.world.item.ItemStack> robbed(ServerLevel level, String id) {
+			Band b = bands(level.getServer()).get(id);
+			if (b == null || b.load() <= 0) {
+				return List.of();
+			}
+			// (hunters lose their game)
+			List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
+			for (Map.Entry<String, Integer> e : game(level, b.load()).entrySet()) {
+				net.minecraft.world.item.Item item = Caravans.item(e.getKey());
+				if (item != null) {
+					out.add(new net.minecraft.world.item.ItemStack(item, e.getValue()));
+				}
+			}
+			put(level.getServer(), b.load(0));
+			return out;
 		}
 
 		@Override
@@ -602,13 +694,35 @@ final class Bands {
 
 	/** The game a hunters' band brings into {@code f}'s stores. */
 	private static void sell(ServerLevel level, Faction f, int pieces) {
+		Caravans.deliver(level, f, game(level, pieces));
+	}
+
+	/** {@code pieces} of a hunters' band's game: meat, hides and feathers, by item id. */
+	static Map<String, Integer> game(ServerLevel level, int pieces) {
 		String[] game = {"minecraft:beef", "minecraft:porkchop", "minecraft:mutton", "minecraft:rabbit", "minecraft:leather", "minecraft:rabbit_hide",
 			"minecraft:feather"};
 		Map<String, Integer> goods = new HashMap<>();
 		for (int i = 0; i < pieces; i++) {
 			goods.merge(game[level.getRandom().nextInt(game.length)], 1, Integer::sum);
 		}
-		Caravans.deliver(level, f, goods);
+		return goods;
+	}
+
+	/**
+	 * (Andy's m4) Band {@code id} shares a fire with others met at {@code at}: it stops there till {@code until}, or (-1) the
+	 * night through.
+	 */
+	static void shareFire(ServerLevel level, String id, BlockPos at, long until) {
+		Band b = bands(level.getServer()).get(id);
+		if (b == null || !b.out()) {
+			return;
+		}
+		long tod = timeOfDay(level);
+		long end = until >= 0 ? until : level.getGameTime() + Math.floorMod(24000L + MORNING - tod, 24000L);
+		if (b.phase() == STAY && b.until() >= end) {
+			return;
+		}
+		put(level.getServer(), b.at(at).going(at, b.goalKey(), STAY, end));
 	}
 
 	/** How long a band stays where it's come to: the night through at a night place, a quarter to half a day elsewhere. */
