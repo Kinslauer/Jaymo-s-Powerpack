@@ -94,7 +94,7 @@ public final class ThiefSneak {
 	 */
 	private static boolean stabbed(LivingEntity target, ServerPlayer thief, DamageSource source) {
 		return source.getDirectEntity() == thief && source.is(DamageTypes.PLAYER_ATTACK) && !CombatArts.striking() && HiddenBlade.bladeOut(thief)
-			&& HiddenBlade.skilled(thief) && (HiddenBlade.crippled(target) || Senses.assassinable(target, thief))
+			&& (HiddenBlade.crippled(target) || Senses.assassinable(target, thief))
 			&& CombatArts.fullStrength(thief, thief.level().getGameTime());
 	}
 

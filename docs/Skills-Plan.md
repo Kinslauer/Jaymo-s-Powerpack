@@ -63,7 +63,8 @@ crippled for the duration, and hidden blade stabs deal 10x damage when attacking
 - The item (`jaymoskingdoms:hidden_blade`): a leather bracer with a spring blade. Iron durability (250), 4 attack
   damage, 2.2 attacks a second (a dagger; Better Combat dagger moves, in `light_blades`). Crafted any time:
   ` I ` / `LNL` / ` S ` (iron ingot, leather, iron nugget, string).
-- Needs Stealth level 5 (`BLADE_LEVEL`). Below it the spring jams: its blows do 1 damage and there is no leap.
+- Anyone can work it, whatever their Stealth (Andy 2026-12-18: "remove the hidden blade stealth reqs and jamming").
+  Stealth 5 still makes a bladeless drop attack a kill (`DROP_KILL_LEVEL`).
 - Leap: falling at least 4 blocks (`LEAP_MIN_FALL`) onto a living thing with the blade in either hand, you take no
   fall damage; what you would have taken (vanilla's: blocks fallen less safe fall, times the fall damage
   multiplier, rounded up) is dealt to it as your blow (crimes, witnesses and kill credit as usual), and it is
