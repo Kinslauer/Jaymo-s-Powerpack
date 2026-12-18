@@ -16842,3 +16842,10 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Curses still work in creative and show on the tooltip, but nothing clings: it always comes off, from the bauble screen, the Hands place and the wrists (`Bonds.clinging(player, stack)`).
 - **Alt with no movement key** on the ground is the quick dash back, locked on or not; held, it rolls on back the same way, then prone. Landing rolls still go forward, the safety tap and boxing's evades are unchanged, and backdash then Jump still throws the backflip (`DodgeClient.tryDodge`).
 - Built; not played.
+
+## 0.36.26 (2026-12-18): spears reach 4 blocks, NPC reach without the two-handed stretch (#3701)
+
+- Andy's spear reach picks: a spear's stab should end about where the drawn tip does. Two-handed weapons still reach 1.25 times further in your hands, except spears (Better Combat category `spear`: vanilla spears, the primitive, leaf and huntsman's spears): a spear now reaches 4 blocks (`TwoHanded.stretches`, `TwoHandedReachMixin`).
+- People's (NPCs') reach for the blow-distance damage falloff no longer takes the two-handed stretch either (`BetterCombatWeapons.mobReach`), matching Jaymo's Kingdoms' NPC reach.
+- Vanilla+ (Kitchen's copy) unchanged.
+- Built; not played.
