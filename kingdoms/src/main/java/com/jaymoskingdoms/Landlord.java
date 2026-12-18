@@ -371,7 +371,60 @@ public final class Landlord {
 		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.mine", mine), mine > 0L, p -> mine(level, p, steward, f, 0)));
 		// (its builders put up a house for you, where you choose: HouseOrders)
 		choices.add(Menus.Choice.of(Component.translatable("house_orders.jaymoskingdoms.menu.hire"), HouseOrders.builds(f), p -> HouseOrders.menu(level, p, steward, f)));
+		// (Andy's Taverns & Adventurers pick g1: the town's guild tavern, sold whole)
+		Works.Built tavern = guildTavern(level, f);
+		if (tavern != null) {
+			long price = Money.worth(tavernPrice(tavern));
+			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.tavern", GuildTaverns.tierOf(tavern.variant()), Money.text(f, price)),
+				Money.canPay(player, f, price), p -> buyTavern(level, p, steward, f)));
+		}
 		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.words." + level.getRandom().nextInt(3), f.name()), choices);
+	}
+
+	// ---- the guild's tavern -----------------------------------------------------------------------------------------
+
+	/** Emeralds' worth for each of a guild tavern's tiers. */
+	static final long TAVERN_PER_TIER = 250L;
+
+	/** {@code f}'s own guild tavern ({@link GuildTaverns}), standing and not anyone's yet; or null. */
+	static Works.@Nullable Built guildTavern(ServerLevel level, Faction f) {
+		MinecraftServer server = level.getServer();
+		for (Works.Built b : Works.of(server, f.id()).built()) {
+			if (b.entry().equals(Planner.TAVERN) && b.ruined() == 0L && GuildTaverns.marked(b.variant())
+				&& !overlaps(server, BoundingBox.fromCorners(b.min(), b.top()))) {
+				return b;
+			}
+		}
+		return null;
+	}
+
+	static long tavernPrice(Works.Built b) {
+		return TAVERN_PER_TIER * GuildTaverns.tierOf(b.variant());
+	}
+
+	/** {@code player} buys the town's guild tavern: theirs as a property (to keep, let or grow), the company with it. */
+	private static void buyTavern(ServerLevel level, ServerPlayer player, Mob steward, Faction f) {
+		MinecraftServer server = level.getServer();
+		Works.Built b = guildTavern(level, f);
+		if (b == null) {
+			say(level, player, steward, "gone");
+			return;
+		}
+		long price = tavernPrice(b);
+		if (!Money.charge(player, f, Money.worth(price))) {
+			say(level, player, steward, "poor");
+			return;
+		}
+		BoundingBox box = BoundingBox.fromCorners(b.min(), b.top());
+		long id = BlockPos.containing(box.getCenter().getX(), box.getCenter().getY(), box.getCenter().getZ()).asLong();
+		add(server, new Property(id, f.id(), true, new BlockPos(box.minX(), box.minY(), box.minZ()), new BlockPos(box.maxX(), box.maxY(), box.maxZ()), price,
+			Optional.of(player.getUUID()), Optional.empty(), 0L, -1, Optional.empty(), "", solids(level, box), 0L, Deeds.today(server),
+			player.hasInfiniteMaterials() ? 0L : Money.worth(price)));
+		// (the town's builders can grow it for them now: HouseOrders)
+		HouseOrders.adopt(level, f, player, b);
+		level.playSound(null, steward.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
+		player.sendOverlayMessage(Component.translatable("landlord.jaymoskingdoms.bought", Component.translatable("landlord.jaymoskingdoms.tavern")));
+		Speech.sayTo(level, steward, player, Component.translatable("landlord.jaymoskingdoms.tavern_sold"), Speech.WHITE);
 	}
 
 	/**

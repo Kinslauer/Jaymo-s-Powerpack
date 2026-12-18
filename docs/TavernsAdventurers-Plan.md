@@ -44,8 +44,11 @@ hoard grows from the tavern's takings (hire fees, rumours) now, and from trips' 
 - A barkeep who pours, and a pot-boy or serving girl who carries the chef's dishes to tables.
 
 ### PR 3. Your own tavern and members (g1-g3, g7, g8)
-- Buy a tavern from a steward or have town builders raise one; grow it tier by tier with materials and coin, built
-  by real builders.
+- 3a (g1, g2): buy the town's guild tavern from its steward (250 a tier), or order tier 1 or 2 from the town's
+  builders; then ask them to grow it to the next tier round itself (`HouseOrders` GROW orders: the tiers were drawn
+  one round the last, `GuildTaverns.within` finds where the smaller one sits in the bigger), paid in full like a
+  mending, with your materials or the stores'. The tavern stays in the town's book, so its company and suppers run.
+- 3b (g3, g7, g8):
 - Adventurers stay MCA people with our classes, live at your tavern, places grow with the tier, lent gear comes back.
 - Members choose branches of their own class tree; tempers from MCA personality and leanings, bonds from `Bonds`.
 

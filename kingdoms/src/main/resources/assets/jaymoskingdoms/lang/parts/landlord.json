@@ -66,5 +66,9 @@
   "landlord.jaymoskingdoms.rented.0": "A week's rent paid. Keep it paid, or you lose it.",
   "landlord.jaymoskingdoms.rented.1": "It's yours to live in while the rent is kept up.",
   "landlord.jaymoskingdoms.bought_back.0": "The town takes it back, at half.",
-  "landlord.jaymoskingdoms.bought_back.1": "Sold back. The town thanks you."
+  "landlord.jaymoskingdoms.bought_back.1": "Sold back. The town thanks you.",
+  "landlord.jaymoskingdoms.menu.tavern": "Buy the guild's tavern, tier %s (%s)",
+  "landlord.jaymoskingdoms.menu.tavern.i_say": "Would the town sell me the guild's tavern?",
+  "landlord.jaymoskingdoms.tavern": "Tavern",
+  "landlord.jaymoskingdoms.tavern_sold": "It's yours, company and all. Our builders will grow it for you when the guild needs the room."
 }
