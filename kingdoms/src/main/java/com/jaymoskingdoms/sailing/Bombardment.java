@@ -136,6 +136,8 @@ public final class Bombardment {
 		boolean embers;
 		/** How many more real blocks a shell's crater throws ({@link #THROWN}). */
 		int throwsLeft;
+		/** (siege-wall-wear) a siege engine's shot (its entity id): built blocks crack before they break ({@link WallWear}); 0: they just break. */
+		int shot;
 
 		Job(ServerLevel level, BlockPos centre, Crater crater, List<int[]> columns) {
 			this.level = level;
@@ -152,10 +154,14 @@ public final class Bombardment {
 	}
 
 	static void register() {
-		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			tick();
+			WallWear.tick(server);
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			JOBS.clear();
 			pending = 0;
+			WallWear.clear();
 		});
 	}
 
@@ -177,6 +183,15 @@ public final class Bombardment {
 	 */
 	public static boolean breach(ServerLevel level, BlockPos struck, Vec3 travelDir, float energy, Entity by, boolean heavy, boolean timberOnly,
 		boolean bore, float[] remainingOut) {
+		return breach(level, struck, travelDir, energy, by, heavy, timberOnly, bore, remainingOut, 0);
+	}
+
+	/**
+	 * As above; {@code shot}: a siege engine's shot (its entity id), so a built block it strikes only cracks until it has
+	 * been hit enough ({@link WallWear}). A crack stops the ball. 0: as before.
+	 */
+	public static boolean breach(ServerLevel level, BlockPos struck, Vec3 travelDir, float energy, Entity by, boolean heavy, boolean timberOnly,
+		boolean bore, float[] remainingOut, int shot) {
 		remainingOut[0] = 0.0F;
 		if (energy <= 0.0F || !(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			return false;
@@ -204,6 +219,11 @@ public final class Bombardment {
 		if (energy < cost) {
 			return false;
 		}
+		if (shot != 0 && !loose && !WallWear.hit(level, struck, state, shot)) {
+			// (siege-wall-wear) the wall only cracks this time
+			level.playSound(null, struck, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.2F, 0.6F + level.getRandom().nextFloat() * 0.2F);
+			return false;
+		}
 		var look = com.jaymoskingdoms.Collapse.before(level, Vec3.atCenterOf(struck), heavy ? 2.5 : 1.8);
 		// check whether the block immediately ahead along travelDir is open air (meaning this is the exit face of a wall)
 		BlockPos ahead = BlockPos.containing(struck.getX() + 0.5 + dir.x * 1.15, struck.getY() + 0.5 + dir.y * 1.15, struck.getZ() + 0.5 + dir.z * 1.15);
@@ -228,7 +248,7 @@ public final class Bombardment {
 			}
 			float ncost = soft(level, npos, nstate) ? 1.2F : Math.max(2.0F, nstate.getBlock().getExplosionResistance() * 1.1F);
 			boolean take = heavy ? left >= ncost * 0.85F : (exiting && left >= ncost && level.getRandom().nextFloat() < 0.65F);
-			if (!take) {
+			if (!take || shot != 0 && !soft(level, npos, nstate) && !WallWear.hit(level, npos, nstate, shot)) {
 				continue;
 			}
 			boolean launch = thrown < maxThrown && level.getRandom().nextFloat() < (exiting ? 0.85F : 0.45F);
@@ -254,6 +274,7 @@ public final class Bombardment {
 
 	/** Removes one block in a kinetic breach and optionally launches it as a tumbling {@link com.jaymoskingdoms.ThrownBlock}. */
 	private static void breachBlock(ServerLevel level, BlockPos pos, BlockState state, Vec3 dir, boolean forward, boolean launch) {
+		WallWear.gone(level, pos);
 		com.jaymoskingdoms.Sieges.broken(level, pos, state);
 		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
 			return;
@@ -289,6 +310,14 @@ public final class Bombardment {
 	 * water the crater is smaller ({@link #UNDERWATER_REACH}) and capped, and nothing burns or is thrown.
 	 */
 	public static void crater(ServerLevel level, Vec3 at, Crater crater, Entity by, boolean shell) {
+		crater(level, at, crater, by, shell, 0);
+	}
+
+	/**
+	 * As above; {@code shot}: a siege engine's shot (its entity id), so the built blocks in the crater only crack until
+	 * they've been hit enough, stone longer than timber ({@link WallWear}). 0: they break as before.
+	 */
+	public static void crater(ServerLevel level, Vec3 at, Crater crater, Entity by, boolean shell, int shot) {
 		if (!(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			return;
 		}
@@ -329,6 +358,7 @@ public final class Bombardment {
 		}
 		job.embers = shell && !under;
 		job.throwsLeft = shell && !under ? THROWN : 0;
+		job.shot = shot;
 		job.look = com.jaymoskingdoms.Collapse.before(level, at, crater.radius());
 		JOBS.add(job);
 		pending += columns.size();
@@ -465,8 +495,15 @@ public final class Bombardment {
 				double r = flat / c.radius(), v = dy / span;
 				if (r * r + v * v <= 1.0) {
 					if (breaks(level, pos, state, c, Math.sqrt(r * r + v * v))) {
-						remove(level, pos, state, job, job.removed++);
-						removed++;
+						if (job.shot != 0 && !soft(level, pos, state) && !WallWear.hit(level, pos, state, job.shot)) {
+							// (siege-wall-wear) cracked, not broken: it still stands, and shields what's below it
+							if (dy < 0) {
+								job.kept = true;
+							}
+						} else {
+							remove(level, pos, state, job, job.removed++);
+							removed++;
+						}
 					} else if (dy < 0 && !state.isAir() && !(state.getBlock() instanceof LiquidBlock)) {
 						// (0.7.490) a kept floor or stone below the centre shields what lies under it: no stripping beneath
 						job.kept = true;
@@ -499,6 +536,7 @@ public final class Bombardment {
 
 	private static void remove(ServerLevel level, BlockPos pos, BlockState state, Job job, int nth) {
 		Crater c = job.crater;
+		WallWear.gone(level, pos);
 		// (am-sieges) a breach in a besieged seat's walls, kept for its masons
 		com.jaymoskingdoms.Sieges.broken(level, pos, state);
 		if (com.jaymoskingdoms.WardMend.warded(level, pos) && com.jaymoskingdoms.WardMend.take(level, pos, state)) {
