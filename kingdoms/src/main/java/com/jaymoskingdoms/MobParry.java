@@ -67,6 +67,8 @@ public final class MobParry {
 	public static void register() {
 		if (MobCombat.ENABLED) {
 			ServerLivingEntityEvents.ALLOW_DAMAGE.register(MobParry::allowDamage);
+			// (Andy's KingdomCome pick a4) a clean hit stops it blocking a moment
+			HitStop.register();
 		}
 		// (defence disciplines) enemies' passive blocks
 		MobBlocks.register();
@@ -84,7 +86,7 @@ public final class MobParry {
 		}
 		long now = level.getGameTime();
 		Long last = LAST.get(mob);
-		if (!riposte && last != null && now - last < COOLDOWN_TICKS) {
+		if (!riposte && last != null && now - last < COOLDOWN_TICKS || HitStop.stopped(mob)) {
 			return true;
 		}
 		// (class trees: a Warlord's Perfect Form can't be parried, Discipline)
