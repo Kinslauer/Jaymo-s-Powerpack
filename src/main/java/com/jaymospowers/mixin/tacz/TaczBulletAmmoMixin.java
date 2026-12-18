@@ -39,10 +39,13 @@ abstract class TaczBulletAmmoMixin {
 		return TaczFlintlocks.asTaczAmmo(slot, gun);
 	}
 
-	/** An early gun doesn't start a reload without gunpowder on you. */
+	/**
+	 * An early gun doesn't start a reload without gunpowder on you; the Void Armory's flintlock is never reloaded (a spent
+	 * one is dropped for a loaded one, power/arsenal/ArsenalFlintlock).
+	 */
 	@Inject(method = "canReload", at = @At("HEAD"), cancellable = true, require = 0)
 	private void jaymospowers$noPowderNoReload(LivingEntity shooter, ItemStack gun, CallbackInfoReturnable<Boolean> cir) {
-		if (TaczFlintlocks.early(gun) && !TaczFlintlocks.hasPowder(shooter)) {
+		if (com.jaymospowers.power.arsenal.ArsenalFlintlock.isTacz(gun) || TaczFlintlocks.early(gun) && !TaczFlintlocks.hasPowder(shooter)) {
 			cir.setReturnValue(false);
 		}
 	}

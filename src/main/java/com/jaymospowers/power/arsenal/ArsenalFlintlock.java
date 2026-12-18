@@ -43,7 +43,12 @@ import net.minecraft.world.phys.Vec3;
  * thing the rift gives you, a pair every Reach. Fire one (right-click, and it goes off as you let go), drop it spent, and a fresh loaded one is
  * already in your hand: no Reach, no wait.
  * <p>(0.10.43) With TaCZ installed the pair were TaCZ guns ({@code jaymospowers:void_flintlock}); (0.15.118) Andy
- * didn't like the TaCZ flintlocks, so it's always this item now.
+ * didn't like the TaCZ flintlocks, so it was always this item. Andy, 2026-12-18 ("make all the medieval weapons into
+ * tacz, so that it is consistent"): with TaCZ in, they're our gunpack's void flintlock again ({@link #TACZ}, the belt
+ * pistol drawn in the void's colours), the power's rules kept: out of the rift loaded, never reloaded (its reload is
+ * refused, {@code TaczBulletAmmoMixin}), fired with TaCZ's trigger (its shot is this one, {@link #taczFired}, TaCZ's own
+ * a harmless puff), dropped spent for a loaded one in the hand. In the Far stance it charges while it's held up at the
+ * eye ({@link ArsenalFar}) and is never spent. This item stays for a pack without TaCZ.
  */
 public final class ArsenalFlintlock {
 	/** The shot: reach, damage (the void adds its share), how far it throws. */
@@ -54,6 +59,8 @@ public final class ArsenalFlintlock {
 	static final float PAIR_CHANCE = 0.35F;
 
 	public static Item FLINTLOCK;
+	/** The void flintlock's name in our TaCZ gunpack. */
+	public static final String TACZ = "void_flintlock";
 	/** {@code jaymospowers:spent}: this flintlock has been fired. */
 	public static DataComponentType<Boolean> SPENT;
 	/** The Void Armory has found its flintlocks (the first Reach there brings them). Saved. */
@@ -103,14 +110,85 @@ public final class ArsenalFlintlock {
 		return pair;
 	}
 
-	/** A loaded flintlock. */
+	/** A loaded flintlock: our TaCZ void flintlock with its ball in, or (without TaCZ) this item. */
 	static ItemStack fresh() {
-		return new ItemStack(FLINTLOCK);
+		ItemStack tacz = com.jaymospowers.armory.TaczGuns.LOADED ? com.jaymospowers.armory.TaczGuns.flintlock(TACZ, 1) : ItemStack.EMPTY;
+		return tacz.isEmpty() ? new ItemStack(FLINTLOCK) : tacz;
 	}
 
-	/** Whether {@code stack} is the Void Armory's flintlock. */
+	/** Whether {@code stack} is the Void Armory's flintlock, the TaCZ one or this item. */
 	public static boolean isFlintlock(ItemStack stack) {
-		return stack.is(FLINTLOCK);
+		return FLINTLOCK != null && stack.is(FLINTLOCK) || isTacz(stack);
+	}
+
+	/** Whether {@code stack} is the Void Armory's TaCZ flintlock. */
+	public static boolean isTacz(ItemStack stack) {
+		return TACZ.equals(com.jaymospowers.armory.TaczGuns.flintlockName(stack));
+	}
+
+	/** Whether the Void Armory's flintlock {@code stack} has been fired (the TaCZ one: its ball gone). */
+	public static boolean spent(ItemStack stack) {
+		return isTacz(stack) ? com.jaymospowers.armory.TaczGuns.ammo(stack) <= 0 : Boolean.TRUE.equals(stack.get(SPENT));
+	}
+
+	/** Marks the Void Armory's flintlock {@code stack} fired, or loaded again. */
+	public static void setSpent(ItemStack stack, boolean spent) {
+		if (isTacz(stack)) {
+			int in = com.jaymospowers.armory.TaczGuns.ammo(stack);
+			if (spent) {
+				while (in-- > 0) {
+					com.jaymospowers.armory.TaczGuns.spendRound(stack);
+				}
+			} else if (in <= 0) {
+				com.jaymospowers.armory.TaczGuns.loadRounds(stack, 1);
+			}
+		} else if (spent) {
+			stack.set(SPENT, true);
+		} else {
+			stack.remove(SPENT);
+		}
+	}
+
+	/** The Far stance's TaCZ flintlocks fired this tick, loaded again next (TaCZ takes its ball out after the shot). */
+	private static final java.util.Map<java.util.UUID, Long> REFILL = new java.util.HashMap<>();
+
+	/**
+	 * {@code player} fired the TaCZ void flintlock in their main hand (TaCZ's GunFireEvent, on the server, from
+	 * {@code armory/TaczFlintlocks}): the power's own shot, with what the Far stance's aim gathered.
+	 */
+	public static void taczFired(ServerPlayer player) {
+		ServerLevel level = player.level();
+		boolean far = ArsenalFar.far(player);
+		float charge = far ? ArsenalFar.aimedCharge(player) : 0.0F;
+		Flintlock.fire(level, player, InteractionHand.MAIN_HAND, charge);
+		if (far) {
+			// the Far stance channels the next ball in: never spent
+			REFILL.put(player.getUUID(), level.getGameTime() + 1);
+		}
+	}
+
+	/** Each tick: the Far stance's fired TaCZ flintlocks loaded again. */
+	static void tick(net.minecraft.server.MinecraftServer server) {
+		if (REFILL.isEmpty()) {
+			return;
+		}
+		var it = REFILL.entrySet().iterator();
+		while (it.hasNext()) {
+			var entry = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+			if (player == null) {
+				it.remove();
+				continue;
+			}
+			if (player.level().getGameTime() < entry.getValue()) {
+				continue;
+			}
+			it.remove();
+			ItemStack held = player.getMainHandItem();
+			if (isTacz(held) && spent(held)) {
+				setSpent(held, false);
+			}
+		}
 	}
 
 	/**
@@ -118,7 +196,7 @@ public final class ArsenalFlintlock {
 	 * straight into its owner's hand (it dissolves either way). Returns true if it did.
 	 */
 	public static boolean reloadOnDrop(ServerLevel level, ItemStack stack, Summoned summoned, Vec3 at) {
-		if (!stack.is(FLINTLOCK) || !Boolean.TRUE.equals(stack.get(SPENT))) {
+		if (!isFlintlock(stack) || !spent(stack)) {
 			return false;
 		}
 		ServerPlayer owner = level.getServer().getPlayerList().getPlayer(summoned.owner());
@@ -201,7 +279,7 @@ public final class ArsenalFlintlock {
 			return true;
 		}
 
-		private static void fire(ServerLevel level, Player player, InteractionHand hand, float charge) {
+		static void fire(ServerLevel level, Player player, InteractionHand hand, float charge) {
 			Vec3 eye = player.getEyePosition();
 			Vec3 dir = player.getLookAngle();
 			HitResult block = level.clip(new ClipContext(eye, eye.add(dir.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));

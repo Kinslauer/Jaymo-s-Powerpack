@@ -36,6 +36,12 @@ public final class DualFlintlocks {
 	private static final String FLINTLOCK = "weaponmod:flintlock";
 	/** Ticks an empty pistol takes to load itself while its pair is in hand and loaded. */
 	public static final int RELOAD_TICKS = 50;
+	/**
+	 * The Void Armory's pair on TaCZ, which fires only the main hand: this many ticks after the main hand's is fired, the
+	 * loaded one in the off hand comes over to fire next (the spent one goes to the off hand and loads itself there).
+	 */
+	static final int VOID_SWAP_TICKS = 4;
+	private static final Map<Player, Integer> SWAP_WAIT = new WeakHashMap<>();
 	private static boolean looked;
 	private static @Nullable Method isReloaded, setState;
 	private static @Nullable Object reloadedState;
@@ -62,8 +68,20 @@ public final class DualFlintlocks {
 			WAITED.remove(player);
 			return;
 		}
-		boolean mainLoaded = weaponMod ? Boolean.TRUE.equals(loaded(main)) : !Boolean.TRUE.equals(main.get(ArsenalFlintlock.SPENT));
-		boolean offLoaded = weaponMod ? Boolean.TRUE.equals(loaded(off)) : !Boolean.TRUE.equals(off.get(ArsenalFlintlock.SPENT));
+		boolean mainLoaded = weaponMod ? Boolean.TRUE.equals(loaded(main)) : !ArsenalFlintlock.spent(main);
+		boolean offLoaded = weaponMod ? Boolean.TRUE.equals(loaded(off)) : !ArsenalFlintlock.spent(off);
+		if (void_ && ArsenalFlintlock.isTacz(main) && !mainLoaded && offLoaded) {
+			// TaCZ fires only the main hand: the loaded one comes over from the off hand
+			int wait = SWAP_WAIT.merge(player, 1, Integer::sum);
+			if (wait >= VOID_SWAP_TICKS) {
+				SWAP_WAIT.remove(player);
+				player.setItemInHand(InteractionHand.MAIN_HAND, off);
+				player.setItemInHand(InteractionHand.OFF_HAND, main);
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5F, 1.5F);
+			}
+			return;
+		}
+		SWAP_WAIT.remove(player);
 		int[] waited = WAITED.computeIfAbsent(player, p -> new int[2]);
 		for (int hand = 0; hand < 2; hand++) {
 			boolean mine = hand == 0 ? mainLoaded : offLoaded, pair = hand == 0 ? offLoaded : mainLoaded;
@@ -85,7 +103,7 @@ public final class DualFlintlocks {
 
 	/** The Void Armory's spent flintlock, loaded again. */
 	private static boolean voidReload(ItemStack gun) {
-		gun.set(ArsenalFlintlock.SPENT, false);
+		ArsenalFlintlock.setSpent(gun, false);
 		return true;
 	}
 

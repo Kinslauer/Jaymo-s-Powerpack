@@ -55,7 +55,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * The guard key (F, the one stance button, {@link ArsenalLeaning#ownsGuardKey}) draws and charges too: held, it uses the
  * weapon in hand as right click would, and let go, it looses ({@code ArsenalStanceKeys}).
- * Guns of other mods (TaCZ) fire their own way and aren't charged.
+ * Guns of other mods (TaCZ) fire their own way and aren't charged, but the void flintlock on TaCZ charges while it's held
+ * up at the eye ({@link #aimedCharge}).
  */
 public final class ArsenalFar {
 	// ===== the knobs ================================================================================================
@@ -98,7 +99,9 @@ public final class ArsenalFar {
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(ArsenalFar::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer player && far(player)) {
+			// (the void flintlock's TaCZ round is only a puff: its shot is the power's, charged by the aim, ArsenalFlintlock)
+			if (entity instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer player && far(player)
+				&& !ArsenalFlintlock.isTacz(player.getMainHandItem())) {
 				shot(level, player, projectile);
 			}
 		});
@@ -161,6 +164,15 @@ public final class ArsenalFar {
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			long now = player.level().getGameTime();
+			if (far(player) && ArsenalFlintlock.isTacz(player.getMainHandItem()) && com.jaymospowers.armory.TaczGuns.aiming(player)) {
+				// the TaCZ void flintlock is fired with TaCZ's trigger, so it charges while it's held up at the eye
+				Hold hold = HOLDS.computeIfAbsent(player.getUUID(), id -> new Hold());
+				hold.ticks = now - hold.seen > SHOT_SLACK ? 1 : hold.ticks + 1;
+				hold.seen = now;
+				hold.crossbow = false;
+				charging(player, hold.ticks);
+				continue;
+			}
 			if (player.isUsingItem() && heldShot(player.getUseItem()) && far(player)) {
 				Hold hold = HOLDS.computeIfAbsent(player.getUUID(), id -> new Hold());
 				hold.ticks = player.getTicksUsingItem();
@@ -186,6 +198,16 @@ public final class ArsenalFar {
 				level.sendParticles(MagicFx.VOID, arrow.getX(), arrow.getY(), arrow.getZ(), 1, 0.02, 0.02, 0.02, 0.0);
 			}
 		}
+	}
+
+	/** The charge {@code player}'s aim gathered for the TaCZ void flintlock's shot now (0: none), spent with the shot. */
+	static float aimedCharge(ServerPlayer player) {
+		Hold hold = HOLDS.get(player.getUUID());
+		if (hold == null || hold.crossbow || player.level().getGameTime() - hold.seen > SHOT_SLACK) {
+			return 0.0F;
+		}
+		HOLDS.remove(player.getUUID());
+		return charge(hold.ticks);
 	}
 
 	/** While a shot charges: the bar, the purple ball at the tip, and a click as it comes full. */

@@ -202,6 +202,7 @@ public final class ArsenalPower implements Power {
 		// (0.17.3) what a gifted villager does with the Pocket Arsenal
 		ArsenalGift.init();
 		ServerTickEvents.END_SERVER_TICK.register(ArsenalPower::serverTick);
+		ServerTickEvents.END_SERVER_TICK.register(ArsenalFlintlock::tick);
 	}
 
 	@Override
