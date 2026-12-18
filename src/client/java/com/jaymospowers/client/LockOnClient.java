@@ -488,6 +488,26 @@ public final class LockOnClient {
 		}
 	}
 
+	/**
+	 * (Andy's KingdomCome pick s2) A big turn of the mouse while flicking sides ({@code FlickStanceClient}): the fight's lock
+	 * moves to the next foe that way ({@code right} or left), or lets go if there's none. True if it moved.
+	 */
+	public static boolean turnAway(boolean right) {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		LivingEntity current = locked();
+		if (player == null || current == null) {
+			return false;
+		}
+		int was = locked;
+		step(player, current, right ? 1 : -1);
+		if (locked == was) {
+			release(true);
+			return false;
+		}
+		return true;
+	}
+
 	/** The lock moves {@code steps} foes along from {@code current}: right for up, left for down; it stops at the last one. */
 	private static void step(LocalPlayer player, LivingEntity current, int steps) {
 		Minecraft minecraft = Minecraft.getInstance();

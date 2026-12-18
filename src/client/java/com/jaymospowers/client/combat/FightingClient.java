@@ -479,7 +479,9 @@ public final class FightingClient {
 			return;
 		}
 		net.minecraft.world.entity.player.Input keys = player.input.keyPresses;
-		int steer = com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
+		// (Andy's KingdomCome picks) locked on, the side the mouse flicked the weapon to is the key
+		int steer = FlickStanceClient.flicking() ? FlickStanceClient.place()
+			: com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
 		if (com.jaymospowers.combat.strings.Steer.key(steer)) {
 			ClientPlayNetworking.send(new com.jaymospowers.combat.MasterStrike.Click(steer));
 		}
@@ -494,7 +496,11 @@ public final class FightingClient {
 			: com.jaymospowers.combat.strings.StringEngine.NO_TARGET;
 		// (Andy, 2026-12-17: the movement key held at the click steers the blow: W, A, D or S; none goes on in order)
 		net.minecraft.world.entity.player.Input keys = minecraft.player.input.keyPresses;
-		int steer = com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
+		// (Andy's KingdomCome picks s1, s3) locked on in combat mode, the side the mouse flicked the weapon to steers the
+		// blow (up W, left A, right D, down S) and the keys only walk; unlocked, the keys steer as before
+		boolean flicked = FlickStanceClient.flicking();
+		int steer = flicked ? FlickStanceClient.place()
+			: com.jaymospowers.combat.strings.Steer.of(keys.forward(), keys.backward(), keys.left(), keys.right());
 		lastSteer = steer;
 		lastSteerAt = minecraft.player.level().getGameTime();
 		LocalPlayer player = minecraft.player;
@@ -504,6 +510,11 @@ public final class FightingClient {
 			sprintHeldOff = true;
 		}
 		ClientPlayNetworking.send(new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown(), steer));
+		if (flicked && !Guard.raised(player)) {
+			// (s5) the swing carries the weapon round to the other side for the next blow (with the guard up the click is a
+			// master strike's, masterStrike, and the side stays)
+			FlickStanceClient.blown();
+		}
 	}
 
 	/** When a sprint attack's carry ends and the sprint with it (game time), or {@link Long#MIN_VALUE}. */
