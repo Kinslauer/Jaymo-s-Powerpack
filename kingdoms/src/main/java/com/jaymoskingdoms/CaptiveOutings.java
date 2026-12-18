@@ -375,7 +375,7 @@ final class CaptiveOutings {
 	private static boolean fitGuard(Mob m, int camp) {
 		return m.isAlive() && !m.isRemoved() && !m.isBaby() && !m.isNoAi() && !Downed.isDowned(m) && !m.isSleeping() && !CampNights.asleep(m)
 			&& !Captives.bound(m) && Temperaments.humanoid(m) && m.getTarget() == null && CaptiveConduct.captor(m, camp) && !CaptorRounds.away(m)
-			&& !CaptorRounds.busy(m) && !Comrades.busy(m) && !CaptiveConduct.dealing(m) && !HuntingParties.out(m) && !CampNights.claimed(m)
+			&& !CaptorRounds.busy(m) && !Comrades.busy(m) && !CaptiveConduct.dealing(m) && !HuntingParties.out(m) && !CampPosts.away(m) && !CampNights.claimed(m)
 			&& !FeignSick.busy(m) && !GUARDS.contains(m);
 	}
 

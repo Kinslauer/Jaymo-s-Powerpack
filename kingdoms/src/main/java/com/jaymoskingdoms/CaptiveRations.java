@@ -152,7 +152,7 @@ final class CaptiveRations {
 	/** {@code m} is one of camp {@code camp}'s captors, on its feet, awake, fighting nobody and not busy at something else. */
 	private static boolean free(Mob m, int camp) {
 		return m.isAlive() && !m.isNoAi() && !m.isBaby() && !m.isPassenger() && !Downed.isDowned(m) && m.getTarget() == null
-			&& Comrades.target(m) == null && !m.isSleeping() && !CampNights.asleep(m) && !CaptorRounds.away(m) && !CaptorRounds.busy(m)
+			&& Comrades.target(m) == null && !m.isSleeping() && !CampNights.asleep(m) && !CaptorRounds.away(m) && !CaptorRounds.busy(m) && !CampPosts.away(m)
 			&& !CaptiveOutings.busy(m) && !CaptiveConduct.dealing(m) && !CampSuppers.eating(m) && !bringing(m)
 			&& Temperaments.humanoid(m) && CaptiveConduct.captor(m, camp);
 	}

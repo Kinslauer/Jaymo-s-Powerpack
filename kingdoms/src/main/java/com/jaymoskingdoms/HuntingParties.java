@@ -250,7 +250,8 @@ final class HuntingParties {
 	 */
 	static boolean member(Mob m, Faction f) {
 		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || m.isPassenger() || Downed.isDowned(m) || Captives.bound(m)
-			|| !Temperaments.humanoid(m) || m.getTarget() != null || Comrades.target(m) != null || MEMBERS.containsKey(m) || CampChase.tracking(m)) {
+			|| !Temperaments.humanoid(m) || m.getTarget() != null || Comrades.target(m) != null || MEMBERS.containsKey(m) || CampChase.tracking(m)
+			|| CampPosts.away(m)) {
 			return false;
 		}
 		if (f.leader().isPresent() && f.leader().get().equals(m.getUUID()) || m.hasAttached(CampNights.KEEPER) || CampNights.claimed(m)

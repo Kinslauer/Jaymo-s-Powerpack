@@ -807,6 +807,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		CampNights.register();
 		CampLoot.register();
 		HuntingParties.register();
+		// (Andy's camp posts picks) a barbarian camp's lookouts, gate, pickets and palisade walk, and its wider patrols
+		CampPosts.register();
+		CampPatrols.register();
 		// (Andy, 2026-12-03) a tracking party on a loose captive's trail, led by the watch beast
 		CampChase.register();
 		CaptorTalk.register();

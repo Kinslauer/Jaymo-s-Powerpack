@@ -256,6 +256,10 @@ public final class Planner {
 				// a great hall only for a wealthy kingdom (Dege: "they gotta flaunt it somehow")
 				continue;
 			}
+			if (e.id().equals(CampPosts.PICKET)) {
+				// (Andy's camp posts pick p3) a camp's picket goes up out past its land, where CampPosts sites it: never chosen here
+				continue;
+			}
 			if (e.id().equals(SmelteryWork.CAMP_FORGE) && (!TownSmelteries.available() || !Camps.BARBARIAN.equals(Camps.kind(server, f.id())))) {
 				// (Andy's smeltery pick w2) a rough smeltery only in a barbarian camp (Grim's or a plain one), with Powers in
 				continue;
@@ -524,6 +528,14 @@ public final class Planner {
 		// or a pattern book's ({@link Library})
 		// (or the 5x5 method's: Modules)
 		return Modules.tag(entry, Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt), attempt);
+	}
+
+	/**
+	 * Starts {@code entry} at {@code origin} (its corner at floor height), turned by {@code rotation}, on open ground chosen
+	 * elsewhere than this planner's rings (a camp's outer picket: {@link CampPosts}).
+	 */
+	static Works.Project startAt(ServerLevel level, Faction f, String entry, BlockPos origin, Rotation rotation) {
+		return start(level, f, entry, new Placing(origin, rotation, 0.0, false), -1, variant(level, f, entry, 0));
 	}
 
 	private static Works.Project start(ServerLevel level, Faction f, String entry, Placing at, int plot, long variant) {

@@ -33,6 +33,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Nor anyone under a tavern's roof at one of the adventurers there, or they at anyone ({@link com.jaymoskingdoms.Adventurers#spares}).
  * Nor a Mohknee camp and the pillager band living with it at each other ({@link com.jaymoskingdoms.MohkneeBands#spares}).
  * Nor a raid's raiders and a Night Bleeder villager who came with it at each other ({@link com.jaymoskingdoms.NpcVampires#raidSpares}).
+ * Nor one dozing at a camp's post, at anyone, till it wakes ({@link com.jaymoskingdoms.CampPosts#dozing}).
  */
 @Mixin(LivingEntity.class)
 public abstract class ThrallTargetMixin {
@@ -59,7 +60,8 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.MohkneeBands.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.NpcVampires.raidSpares((LivingEntity)(Object)this, target)
 			|| (Object)this instanceof Mob fleeing && com.jaymoskingdoms.Dread.frightened(fleeing)
-			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)) {
+			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)
+			|| com.jaymoskingdoms.CampPosts.dozing((LivingEntity)(Object)this)) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -23,7 +23,9 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -46,7 +48,7 @@ final class CampBuildings {
 	/** (GTNH patch 6) Patches of punji stakes set round the outside of the palisade (never across the gate's way), and stakes in each. */
 	static final int STAKE_PATCHES = 6, STAKES_EACH = 3;
 	/** Growth: how many of each the builders may add. */
-	static final int MAX_TENTS = 5, MAX_PALISADE = 8, MAX_WATCH_POSTS = 2, MAX_TOTEMS = 1, MAX_PENS = 2;
+	static final int MAX_TENTS = 5, MAX_PALISADE = 8, MAX_WATCH_POSTS = 3, MAX_TOTEMS = 1, MAX_PENS = 2;
 
 	private CampBuildings() {
 	}
@@ -58,6 +60,8 @@ final class CampBuildings {
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry("camp_watch_post", CampBuildings::watchPost, MAX_WATCH_POSTS, 0));
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry("camp_palisade", CampBuildings::palisade, MAX_PALISADE, 0));
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry("camp_pen", CampBuildings::pen, MAX_PENS, 0));
+		// (Andy's camp posts pick p3) a picket's lean-to, out past the camp: its builders put one up where CampPosts says, never the planner
+		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry(CampPosts.PICKET, CampBuildings::picket, CampPosts.MOST_PICKETS, 0));
 		// (Andy's smeltery pick w2) a rough smeltery in the camp's own stone, once it's grown (Planner keeps it to barbarian camps)
 		Blueprint.register(FactionType.BARBARIAN, new Blueprint.Entry(SmelteryWork.CAMP_FORGE, SmelteryWork::campForge, 1, SmelteryWork.CAMP_FORGE_FROM));
 	}
@@ -226,7 +230,10 @@ final class CampBuildings {
 	/** Where the camp's builders load: in front of the loot pile's barrels (offset in {@link #lootPile}). */
 	static final BlockPos LOOT_DEPOT = new BlockPos(3, 0, 1);
 
-	/** A watch post (3 x 3): four log legs, a ladder up the back, a plank platform with a fence railing. */
+	/**
+	 * A watch post (3 x 3): four log legs, a ladder up the middle from the front, a plank platform with a fence railing, and a
+	 * trapdoor shut over the ladder's top (Andy's camp posts pick p1: a lookout stands on it, inside the railing, day and night).
+	 */
 	static Blueprint watchPost(ServerLevel level, Faction f) {
 		Draft t = new Draft();
 		Palette p = palette(level, f);
@@ -235,16 +242,16 @@ final class CampBuildings {
 				t.set(c[0], y, c[1], p.log());
 			}
 		}
-		for (int y = 0; y <= 3; y++) {
+		for (int y = 0; y <= 4; y++) {
 			t.set(1, y, 2, p.log());
 		}
-		for (int y = 0; y <= 4; y++) {
+		for (int y = 0; y <= 3; y++) {
 			t.set(1, y, 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
 		}
+		t.set(1, 4, 1, trapdoor(p));
 		t.set(1, 4, 0, p.planks());
 		t.set(0, 4, 1, p.planks());
 		t.set(2, 4, 1, p.planks());
-		t.set(1, 4, 2, p.planks());
 		for (int x = 0; x <= 2; x++) {
 			for (int z = 0; z <= 2; z++) {
 				if (x != 1 || z != 1) {
@@ -253,6 +260,45 @@ final class CampBuildings {
 			}
 		}
 		return t.done("camp_watch_post");
+	}
+
+	/** The trapdoor that matches its palette's planks (an oak one if there's none by that name), shut, on the top half, hinged at the back. */
+	static BlockState trapdoor(Palette p) {
+		Identifier planks = BuiltInRegistries.BLOCK.getKey(p.planks().getBlock());
+		Block door = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(planks.getPath().replace("_planks", "_trapdoor")));
+		BlockState state = (door == Blocks.AIR ? Blocks.OAK_TRAPDOOR : door).defaultBlockState();
+		return state.trySetValue(TrapDoorBlock.HALF, Half.TOP).trySetValue(TrapDoorBlock.OPEN, false).trySetValue(TrapDoorBlock.FACING, Direction.NORTH);
+	}
+
+	/**
+	 * (Andy's camp posts pick p3) A picket (5 x 6): a hide lean-to on four log posts, its open side and a small fire facing out from
+	 * the camp (the front, z = 0), a bale to sleep on under it. Two of the band keep it ({@link CampPosts}).
+	 */
+	static Blueprint picket(ServerLevel level, Faction f) {
+		Draft t = new Draft();
+		Palette p = palette(level, f);
+		BlockState hide = wool(hideColour(f)), accent = wool(f.color().getName());
+		t.set(2, 0, 1, Blocks.CAMPFIRE.defaultBlockState());
+		for (int x : new int[] {0, 4}) {
+			for (int y = 0; y <= 1; y++) {
+				t.set(x, y, 3, p.log());
+			}
+			for (int y = 0; y <= 2; y++) {
+				t.set(x, y, 5, p.log());
+			}
+		}
+		for (int x = 1; x <= 3; x++) {
+			for (int y = 0; y <= 1; y++) {
+				t.set(x, y, 5, hide);
+			}
+		}
+		for (int x = 0; x <= 4; x++) {
+			t.set(x, 2, 3, hide);
+			t.set(x, 2, 4, x == 2 ? accent : hide);
+			t.set(x, 3, 5, hide);
+		}
+		t.set(1, 0, 4, Blocks.HAY_BLOCK.defaultBlockState());
+		return t.done(CampPosts.PICKET);
 	}
 
 	/** The totem (3 x 3): a cobble base, a log pole painted with the camp's colour, fence arms, a bone crown. */

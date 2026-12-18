@@ -71,6 +71,19 @@ public final class SpottedWord {
 		}
 		Faction camp = CampAlarm.camp(mob);
 		if (camp != null) {
+			if (CampPosts.posted(mob) && !welcome(player, camp) && Barbarians.prey(camp.id(), player) && !CampAlarm.alert(camp.id())) {
+				// (Andy's camp posts pick p5) one at a post (a lookout, the gate, a picket, the walk) shouts on a stranger wherever they
+				// are, and a lookout blows the horn; those of its side near hear and go to look
+				long now = level.getGameTime();
+				String key = Comrades.side(mob) + "|" + player.getUUID();
+				Long last = SHOUTED.get(key);
+				if (last == null || now - last >= AGAIN) {
+					SHOUTED.put(key, now);
+					Looks.remember(mob, player);
+					CampPosts.spotted(level, mob, player);
+					hear(level, mob, new Word(player.getUUID(), player.position(), Comrades.side(mob), 0L, now + STANDS, true), now);
+				}
+			}
 			if (!welcome(player, camp) && CampAlarm.onGround(level.getServer(), camp, player) && !CampAlarm.alert(camp.id())) {
 				Looks.remember(mob, player);
 				CampAlarm.raise(level, mob, player);

@@ -579,7 +579,7 @@ public final class WaterChores {
 	private static boolean campFree(Mob m, String side) {
 		return m.isAlive() && !m.isBaby() && !Downed.isDowned(m) && !Captives.bound(m) && Temperaments.humanoid(m) && side.equals(Comrades.side(m))
 			&& Comrades.target(m) == null && m.getTarget() == null && !Comrades.busy(m) && !m.isSleeping() && !m.isNoAi() && !m.isPassenger()
-			&& !Firesides.sitting(m) && !CampSuppers.eating(m) && !CaptorRounds.busy(m) && !CampNights.claimed(m) && !HuntingParties.out(m);
+			&& !Firesides.sitting(m) && !CampSuppers.eating(m) && !CaptorRounds.busy(m) && !CampNights.claimed(m) && !HuntingParties.out(m) && !CampPosts.away(m);
 	}
 
 	/**

@@ -310,6 +310,8 @@ public final class Camps {
 		int id = camp.id();
 		CampBuildings.Layout layout = CampBuildings.build(level, camp, center, floor, gate);
 		Storage.register(server, id, layout.storage(), layout.depot());
+		// (Andy's camp posts pick p4) a new camp starts with one watch post, by the gate, manned from the first day (CampPosts)
+		CampPosts.firstPost(level, camp, fire, gate);
 		stock(level, Factions.get(server, id));
 		putData(server, id, new CampData(fire, gate, level.getGameTime(), level.getGameTime(), Production.day(server), -1L, List.of(), 0L, Map.of(),
 			BARBARIAN, 0, 0));
