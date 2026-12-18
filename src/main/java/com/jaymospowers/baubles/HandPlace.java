@@ -144,7 +144,7 @@ public final class HandPlace {
 
 	/** Whether what is on the hands won't come off (a clinging curse). */
 	public static boolean locked(Player player) {
-		return Bonds.clinging(get(player));
+		return Bonds.clinging(player, get(player));
 	}
 
 	/**
@@ -253,7 +253,7 @@ public final class HandPlace {
 	public static boolean clearCover(ServerPlayer player) {
 		for (int tries = 0; tries < 3 && (theirsHasCover(player) || coverOn(player)); tries++) {
 			ItemStack was = get(player);
-			if (Bonds.clinging(was)) {
+			if (Bonds.clinging(player, was)) {
 				return false;
 			}
 			was = was.copy();
@@ -282,7 +282,7 @@ public final class HandPlace {
 			if (onWrists(player) >= 2) {
 				// both wrists full: the one shown comes off
 				ItemStack was = get(player);
-				if (Bonds.clinging(was)) {
+				if (Bonds.clinging(player, was)) {
 					return false;
 				}
 				was = was.copy();
@@ -306,7 +306,7 @@ public final class HandPlace {
 			if (was.isEmpty()) {
 				return true;
 			}
-			if (Bonds.clinging(was)) {
+			if (Bonds.clinging(player, was)) {
 				return false;
 			}
 			was = was.copy();

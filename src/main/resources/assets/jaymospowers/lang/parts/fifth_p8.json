@@ -1,6 +1,7 @@
 {
   "tooltip.jaymospowers.bonded": "Bonded to you (%s of %s)",
   "tooltip.jaymospowers.unbonded": "Not bonded: rest with it on you to bond. It does nothing until then.",
+  "tooltip.jaymospowers.creative_unbonded": "Not bonded, but it works for you in creative.",
   "tooltip.jaymospowers.unknown": "Its powers are not known yet. Use it a while, or have a wizard or a sage look at it.",
   "tooltip.jaymospowers.curse.clinging": "Cursed: you cannot put it down.",
   "tooltip.jaymospowers.curse.thirst": "Cursed: it drinks your blood with each kill.",

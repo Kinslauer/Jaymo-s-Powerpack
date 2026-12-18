@@ -45,7 +45,7 @@ public class ArtifactItem extends BaubleItem {
 
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
-		if (!com.jaymospowers.baubles.Bonds.unknown(stack)) {
+		if (!com.jaymospowers.baubles.Bonds.hiddenInTooltip(stack)) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.artifact." + this.id).withStyle(ChatFormatting.GOLD));
 		}
 		super.appendHoverText(stack, context, display, builder, flag);

@@ -71,19 +71,23 @@ public final class RelicCurses {
 		});
 	}
 
-	/** Whether {@code player} carries a thing under {@code curse} that is bonded to them (so the curse has shown itself). */
+	/**
+	 * Whether {@code player} carries a thing under {@code curse} that is bonded to them (so the curse has shown itself). In
+	 * creative it needn't be bonded: there every strong thing works at once, and its curse can be tried (Andy's picks,
+	 * 2026-12-18).
+	 */
 	static boolean has(ServerPlayer player, String curse) {
 		for (ItemStack stack : ItemBonds.carried(player)) {
-			if (curse.equals(ItemCurses.tag(stack)) && ItemBonds.bonded(player, stack)) {
+			if (curse.equals(ItemCurses.tag(stack)) && (player.isCreative() || ItemBonds.bonded(player, stack))) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	/** Whether {@code stack} clings to {@code player}: cursed so, and bonded to them. */
+	/** Whether {@code stack} clings to {@code player}: cursed so, and bonded to them. Nothing clings in creative. */
 	public static boolean clings(Player player, ItemStack stack) {
-		return !stack.isEmpty() && "clinging".equals(ItemCurses.tag(stack)) && ItemBonds.bonded(player, stack);
+		return !stack.isEmpty() && !player.isCreative() && "clinging".equals(ItemCurses.tag(stack)) && ItemBonds.bonded(player, stack);
 	}
 
 	private static void drink(ServerPlayer player) {
