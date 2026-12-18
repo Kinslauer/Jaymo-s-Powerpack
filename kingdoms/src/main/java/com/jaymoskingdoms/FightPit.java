@@ -77,9 +77,9 @@ public final class FightPit {
 	/**
 	 * The fight: an exchange every this many ticks (the one who leads it throws on its first tick, the other half an
 	 * exchange later, so the blows come one after another); each fighter swings with this chance; at most this many
-	 * exchanges.
+	 * exchanges. (Andy, 2026-12-18: NPC fist fighters at vanilla pace) the two trade a blow every 5 ticks, each his own every 10.
 	 */
-	static final int EXCHANGE_TICKS = 16, MOST_EXCHANGES = 240;
+	static final int EXCHANGE_TICKS = 10, MOST_EXCHANGES = 240;
 	static final float SWING_CHANCE = 0.6F;
 	/**
 	 * A villager's footwork in the fight (every tick, in place of his brain: {@link #brainStep}), by his boxing style
@@ -114,7 +114,7 @@ public final class FightPit {
 	 * A villager's blow is thrown (his arm swings, his punch winds up) and lands this many ticks later, once the punch is
 	 * at full reach; it whiffs if his man got this much further than his reach off meanwhile.
 	 */
-	public static final int PIT_WINDUP = 5;
+	public static final int PIT_WINDUP = 2;
 	static final double WHIFF_SLACK = 0.5;
 	/** A blow turned: the Long Guard covers up this often (else pulls back from it); the guard is shown this long (ticks). */
 	static final float LONG_COVER_CHANCE = 0.6F;
@@ -1038,17 +1038,18 @@ public final class FightPit {
 
 	/**
 	 * The {@code step}th punch of {@code style}'s string, for every NPC boxer (the pit's and the street's): every other
-	 * round of four mixes in the style's big moves (Andy, 2026-12-17: "NPCs use the new moves too").
+	 * round of four mixes in the style's big moves (Andy, 2026-12-17: "NPCs use the new moves too"). The hands take turns,
+	 * lead then rear (Andy, 2026-12-18: "single right armed punches despite having two fists").
 	 */
 	static int stringPunch(int style, int step) {
 		boolean big = step / 4 % 2 == 1;
 		return switch (style) {
-			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its finisher); then jab, elbow, cross, hammer fist
-			case ARROW_SLIT -> (big ? new int[] {JAB, ELBOW, CROSS, HAMMER_FIST} : new int[] {JAB, LEAD_HOOK, CROSS, UPPERCUT})[step % 4];
-			// jab, jab, cross, and the long straight; then jab, jab, the superman punch and the spinning backfist
-			case LONG_GUARD -> (big ? new int[] {JAB, JAB, SUPERMAN, SPINNING_BACKFIST} : new int[] {JAB, JAB, CROSS, STRAIGHT})[step % 4];
-			// the right jab, over and over, till a counter comes; now and then an elbow, or the spinning backfist
-			case BASTION -> step % 8 == 3 ? ELBOW : step % 8 == 7 ? SPINNING_BACKFIST : JAB;
+			// jab, cross, lead hook, and the uppercut to finish (Powers' Arrow Slit string, and its finisher); then jab, cross, elbow, hammer fist
+			case ARROW_SLIT -> (big ? new int[] {JAB, CROSS, ELBOW, HAMMER_FIST} : new int[] {JAB, CROSS, LEAD_HOOK, UPPERCUT})[step % 4];
+			// jab, cross, jab, and the long straight; then jab, the superman punch, jab and the spinning backfist
+			case LONG_GUARD -> (big ? new int[] {JAB, SUPERMAN, JAB, SPINNING_BACKFIST} : new int[] {JAB, CROSS, JAB, STRAIGHT})[step % 4];
+			// the right jab and the left cross in turn till a counter comes; now and then a lead elbow, or the spinning backfist off the rear
+			case BASTION -> step % 8 == 4 ? ELBOW : step % 8 == 7 ? SPINNING_BACKFIST : step % 2 == 0 ? JAB : CROSS;
 			// lead roundhouse, rear roundhouse, back kick, the tornado to finish; then front kick, side kick, axe kick, spinning hook kick
 			case BRANCHING -> (big ? new int[] {FRONT_KICK, SIDE_KICK, AXE_KICK, SPINNING_HOOK_KICK} : new int[] {ROUNDHOUSE, REAR_ROUNDHOUSE, BACK_KICK, TORNADO_KICK})[step % 4];
 			default -> step % 2 == 0 ? JAB : CROSS;

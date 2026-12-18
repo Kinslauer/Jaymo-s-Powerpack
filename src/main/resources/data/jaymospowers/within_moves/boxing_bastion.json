@@ -1,7 +1,7 @@
 {
  "title": "Boxing: Bastion (counters, southpaw)",
  "kind": "melee",
- "about": "Bare fist in combat mode or fist gear, with the style learnt (Boxing.Style#pool). Damage, speed and wind-up come from Boxing (punch every 16 to 7 ticks by level, wind-up 15 to 7 ticks), timing from Combo Clash. Once the style is mastered (level 10) its string can use every punch of every style known. Applies to every punch: pressure points (sneak + punch numbs a limb) and loose joint (small chance to lock a limb) from PressurePoints.java. Picks key '#fists/bastion'.",
+ "about": "Bare fist in combat mode or fist gear, with the style learnt (Boxing.Style#pool). Damage comes from Boxing; speed and wind-up from FistPace (a punch every 7 to 3 ticks by Finesse, slowed by armour worn without the Might for it; lands 40% of the way through), timing from Combo Clash. Once the style is mastered (level 10) its string can use every punch of every style known. Applies to every punch: pressure points (sneak + punch numbs a limb) and loose joint (small chance to lock a limb) from PressurePoints.java. Picks key '#fists/bastion'.",
  "moves": [
   {
    "name": "Jab",

@@ -158,6 +158,8 @@ public final class Fighting {
 		int impact;
 		long ready;
 		int variant;
+		/** A fist's blow: its own recovery after landing (ticks, boxing/FistPace), or 0 for any other blow (combat.Tempo's). */
+		int fistRecovery;
 		/** When the string last threw a blow, and until when the body is held to a blow or a dash (no other starts). */
 		long lastBlow = Long.MIN_VALUE / 2;
 		long lockUntil;
@@ -815,8 +817,10 @@ public final class Fighting {
 			return;
 		}
 		boolean heavy = held(player);
-		int recovery = met ? heavy ? Tempo.HEAVY_RECOVERY_HIT : Tempo.RECOVERY_HIT
-			: heavy ? Tempo.HEAVY_RECOVERY_MISS : Tempo.RECOVERY_MISS;
+		// (Andy's unarmed picks, 2026-12-18) a fist's blow keeps its own quick recovery, and a whiff costs twice that
+		int recovery = heavy ? met ? Tempo.HEAVY_RECOVERY_HIT : Tempo.HEAVY_RECOVERY_MISS
+			: state.fistRecovery > 0 ? met ? state.fistRecovery : Math.round(state.fistRecovery * com.jaymospowers.boxing.FistPace.MISS)
+			: met ? Tempo.RECOVERY_HIT : Tempo.RECOVERY_MISS;
 		long at = clashNow(player);
 		if (state.ready < at + recovery) {
 			state.ready = at + recovery;
@@ -1881,11 +1885,20 @@ public final class Fighting {
 		state.actionStart = at;
 		state.impact = impact;
 		state.ready = at + impact + recovery;
+		state.fistRecovery = 0;
 		state.lastBlow = at;
 		state.lockUntil = Math.max(state.lockUntil, at + impact);
 		state.variant = variant;
 		state.lastAction = at;
 		return at;
+	}
+
+	/**
+	 * The engine's blow of {@code player}'s just started ({@link #engineBlow}) is a fist's ({@code boxing/FistPace}): after it
+	 * lands, the next may go {@code recovery} ticks on (twice that after a miss), not combat.Tempo's weapon recoveries.
+	 */
+	public static void fistBlow(ServerPlayer player, int recovery) {
+		state(player).fistRecovery = Math.max(1, recovery);
 	}
 
 	/** When {@code player}'s blow under way started, or {@link Long#MIN_VALUE}: none, or it was cut. */
