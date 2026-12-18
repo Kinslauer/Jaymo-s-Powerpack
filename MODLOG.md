@@ -17001,3 +17001,9 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Heavy dodges** (a8): in combat mode, a hammer or a two-handed axe dashes with their heavy dodge clip that way (forward, back, left, right). Our distance and i-frames stay (Dodge.look, Fighting.clashDash/HEAVY, CoreMotionPal).
 - **Axe sounds**: the axe set plays their sharp swing and cut, the hammer its heavy ones (HammerSet.wield/impact).
 - Built; not played.
+
+## 0.36.36 (2026-12-18): Heavy hits play Spirit of Fight's hit reactions (#3711)
+
+- **Heavy hit clips** (Andy's Spirit of Fight picks h1 to h3): a heavy blow that leaves its target standing (a held heavy, a finisher's throw, the Killing Cleave's hold, an NPC's or monster's red blow) plays their heavy hit clip for the blow (chop, stab, swipe, upstroke), the part struck (head, body, leg; a chop to the face takes the jaw) and the side. Light hits keep our flinch; ragdolls and get-ups stay ours. combat/HitClips, Stagger.heavy, HeavyBlows.redBlow.
+- **Who**: players (CoreMotionPal) and the humanoid NPCs Kingdoms draws with Better Combat's clips. The stagger's drawn reel stands aside while a clip plays (StaggerPose).
+- Built; not played. Unchecked: MCA-look players, whose bodies MCA draws.
