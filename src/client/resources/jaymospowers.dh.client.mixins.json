@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.mixin.dh",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"DhSharedApiMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

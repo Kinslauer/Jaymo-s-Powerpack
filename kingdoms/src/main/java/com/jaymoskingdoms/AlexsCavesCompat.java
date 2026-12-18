@@ -22,9 +22,14 @@ import net.minecraft.world.phys.Vec3;
  * <li>the Primordial Caves are never kept in the Overworld: they lie under the Verdant World instead, and larger
  * ({@link PrimordialVerdant}).</li>
  * </ul>
- * Its cave maps search a square that grows with {@code cave_map_search_attempts}; the default (128000, about 23000
- * blocks out) falls short of Mohknee's land, so while it is still the default it is raised to {@link #MAP_ATTEMPTS}
- * (about 35000 blocks) once the server is up. The search runs over ticks, as before. Only new chunks are affected.
+ * Its cave maps search a square spiral: {@code cave_map_search_attempts} steps of {@code cave_map_search_width} blocks,
+ * reaching about sqrt(attempts) x width blocks out. Alex's defaults (128000 steps of 64, about 23000 blocks) fall short
+ * of Mohknee's land, so while both are still the defaults they become {@link #MAP_ATTEMPTS} steps of {@link #MAP_WIDTH}
+ * once the server is up: about 35000 blocks, as far as the 300000 steps of 64 used before, in a quarter of the steps.
+ * The search runs on the server thread, using every tick's spare time (at least 10 ms a tick) until it is done (Andy's
+ * optimization pick, 2026-12-18), so fewer steps means less of the server's time for each map. A step of 128 blocks
+ * still lands in every cave biome (about 300 blocks across, {@code cave_biome_mean_width}). Width is read once, the first
+ * time a map is used, which is after the server starts. Only new chunks are affected.
  */
 public final class AlexsCavesCompat {
 	public static final String MOD_ID = "alexscaves";
@@ -33,7 +38,11 @@ public final class AlexsCavesCompat {
 	/** Past {@link #HOME}, one cell in this many keeps its cave biome. */
 	public static final int FAR_KEEP = 2;
 	/** Alex's own default for cave_map_search_attempts, and what it becomes here. */
-	public static final int MAP_ATTEMPTS_DEFAULT = 128000, MAP_ATTEMPTS = 300000;
+	public static final int MAP_ATTEMPTS_DEFAULT = 128000, MAP_ATTEMPTS = 75000;
+	/** What this used to raise it to (with Alex's width); a config file may still hold it, and it's ours to change. */
+	private static final int MAP_ATTEMPTS_BEFORE = 300000;
+	/** Alex's own default for cave_map_search_width (blocks per step), and what it becomes here. */
+	public static final int MAP_WIDTH_DEFAULT = 64, MAP_WIDTH = 128;
 
 	private AlexsCavesCompat() {
 	}
@@ -71,9 +80,11 @@ public final class AlexsCavesCompat {
 
 	private static void longerMaps() {
 		try {
-			var attempts = com.github.alexmodguy.alexscaves.AlexsCaves.COMMON_CONFIG.caveMapSearchAttempts;
-			if (attempts.get() == MAP_ATTEMPTS_DEFAULT) {
-				attempts.set(MAP_ATTEMPTS);
+			var config = com.github.alexmodguy.alexscaves.AlexsCaves.COMMON_CONFIG;
+			if ((config.caveMapSearchAttempts.get() == MAP_ATTEMPTS_DEFAULT || config.caveMapSearchAttempts.get() == MAP_ATTEMPTS_BEFORE)
+				&& config.caveMapSearchWidth.get() == MAP_WIDTH_DEFAULT) {
+				config.caveMapSearchWidth.set(MAP_WIDTH);
+				config.caveMapSearchAttempts.set(MAP_ATTEMPTS);
 			}
 		} catch (RuntimeException | LinkageError e) {
 			JaymosKingdoms.LOGGER.warn("Could not lengthen Alex's Caves' cave map search", e);
