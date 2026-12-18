@@ -510,6 +510,7 @@ public final class FightingClient {
 			sprintHeldOff = true;
 		}
 		ClientPlayNetworking.send(new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown(), steer));
+		FlickStanceClient.blowClicked(player);
 		if (flicked && !Guard.raised(player)) {
 			// (s5) the swing carries the weapon round to the other side for the next blow (with the guard up the click is a
 			// master strike's, masterStrike, and the side stays)

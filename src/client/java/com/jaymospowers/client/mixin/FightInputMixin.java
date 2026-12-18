@@ -20,8 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(KeyboardInput.class)
 abstract class FightInputMixin extends ClientInput {
-	/** Walking speed with bare fists up, and held to a blow or dash (shares of the full). */
-	private static final float BLOCKING = 0.35F, LOCKED = 0.3F;
+	/**
+	 * Walking speed with bare fists up (Andy's KingdomCome pick d7: a held guard walks at 75%, as a raised weapon does,
+	 * {@code GuardWalkMixin}), and held to a blow or dash (shares of the full).
+	 */
+	private static final float BLOCKING = 0.75F, LOCKED = 0.3F;
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void jaymospowers$fightHold(CallbackInfo ci) {

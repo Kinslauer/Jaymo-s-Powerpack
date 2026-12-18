@@ -1,6 +1,7 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.client.JaymosPowersClient;
+import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.GuardKey;
 import com.jaymospowers.combat.Tempo;
 import com.jaymospowers.core.Powers;
@@ -141,6 +142,9 @@ public final class GuardKeyClient {
 		return DarktidePower.has(player) && DarktideWeapons.canGuard(player);
 	}
 
+	/** Until when (game time) a tap of the key keeps the guard up, through its windows (Andy's KingdomCome pick d1). */
+	private static long tapUntil = Long.MIN_VALUE;
+
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		MultiPlayerGameMode gameMode = minecraft.gameMode;
@@ -153,6 +157,14 @@ public final class GuardKeyClient {
 			// (Andy, 2026-12-17: "whenever players raise guard with F, they take the middle stance") every raise starts on the
 			// middle line, whatever guard comes up (a weapon, a shield, bare fists and their style, a power's own guard)
 			GuardLineScroll.raised(player);
+		}
+		if (pressed() && !powerOwns(player)) {
+			// (Andy's KingdomCome pick d1) a tap of F opens the windows as a hold does: the guard stays up through them
+			Guard.Shown shown = player.getAttached(Guard.SHOWN);
+			int keen = shown != null ? shown.keen() : 0;
+			InteractionHand hand = GuardKey.guardHand(player);
+			boolean shield = hand != null && com.jaymospowers.combat.ShieldCraft.isShield(player.getItemInHand(hand));
+			tapUntil = player.level().getGameTime() + Guard.PARRY_TICKS[keen] + (shield ? Guard.SHIELD_PERFECT_BONUS : 0);
 		}
 		boolean panic = pressed() && !powerOwns(player) && Tempo.panicking(player, Tempo.SHAKY_WINDOW);
 		if (pressed() && !panic && Tempo.guardLocked(player) && FightingClient.active() && !powerOwns(player)
@@ -173,7 +185,9 @@ public final class GuardKeyClient {
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
 		// (Andy, 2026-12-17: "I am unable to defend against any attack") bare fists in combat mode count too: without them the
 		// key was never held for BareGuard (FightingClient sends Fighting.Block off this), so raised fists stopped nothing
-		boolean held = (down() && (!FightingClient.active() || GuardKey.guards(player) || com.jaymospowers.combat.BareGuard.can(player)
+		long time = player.level().getGameTime();
+		boolean tapped = time < tapUntil && tapUntil - time <= Guard.PARRY_TICKS[Guard.PARRY_TICKS.length - 1] + Guard.SHIELD_PERFECT_BONUS;
+		boolean held = ((down() || tapped && live(player)) && (!FightingClient.active() || GuardKey.guards(player) || com.jaymospowers.combat.BareGuard.can(player)
 			|| com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player))
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()

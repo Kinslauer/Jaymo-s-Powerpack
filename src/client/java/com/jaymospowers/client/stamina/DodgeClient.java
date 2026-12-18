@@ -59,6 +59,8 @@ public final class DodgeClient {
 	private static boolean rolled, holding, buffered;
 	/** The dash now under way is the spirit's pull (Kingdoms' spirit-stands b9): drawn at {@link Dodge#PULL_SPEED}. */
 	private static boolean pulled;
+	/** The dash under way is the short forward step (Andy's KingdomCome pick d6). */
+	private static boolean stepping;
 	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
 	private static long backDashAt = Long.MIN_VALUE;
 	private static boolean jumpWasDown;
@@ -366,7 +368,7 @@ public final class DodgeClient {
 			ended = now;
 			return;
 		}
-		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))
+		if (kind == Dodge.DASH && holding && !stepping && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))
 			&& Dodge.spiritCarries(player)) {
 			// (Kingdoms' spirit-stands b9) no roll with a mana spirit out: it pulls you on through, upright
 			rolled = true;
@@ -375,7 +377,7 @@ public final class DodgeClient {
 			look = Dodge.LOOK_OURS;
 			sendExtend();
 			t = 0;
-		} else if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))) {
+		} else if (kind == Dodge.DASH && holding && !stepping && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))) {
 			begin(player, Dodge.ROLL, now);
 			// a vampire's held dodge goes as a cloud of bats (Kingdoms' BatCloud): no going on into prone, no tumble in view
 			cloud = com.jaymospowers.compat.KingdomsCompat.batCloudUnlocked(player);
@@ -387,7 +389,8 @@ public final class DodgeClient {
 			// (across its way a little of your own motion is kept, so a wall still turns you along it)
 			Vec3 motion = player.getDeltaMovement();
 			double across = (motion.x * -wayZ + motion.z * wayX) * 0.3;
-			player.setDeltaMovement(wayX * speeds[(int)t] - wayZ * across, motion.y, wayZ * speeds[(int)t] + wayX * across);
+			double speed = speeds[(int)t] * (stepping && kind == Dodge.DASH ? Dodge.STEP_SHARE : 1.0);
+			player.setDeltaMovement(wayX * speed - wayZ * across, motion.y, wayZ * speed + wayX * across);
 		}
 		if (kind == Dodge.ROLL && t == Dodge.ROLL_TICKS && holding && !cloud && player.onGround() && !FreerunClient.active()
 			&& !com.jaymospowers.client.CrawlTaps.prone() && com.jaymospowers.core.Crawl.canCrawl(player)) {
@@ -541,7 +544,7 @@ public final class DodgeClient {
 			cooldown = Dodge.COOLDOWN;
 			return;
 		}
-		if (!Feathers.canSpend(player, Dodge.quick(player, Dodge.DASH_COST))) {
+		if (!Feathers.canSpend(player, Dodge.quick(player, Dodge.STEP_COST))) {
 			return;
 		}
 		Input input = player.input.keyPresses;
@@ -580,6 +583,8 @@ public final class DodgeClient {
 		// a backward dash: Jump soon after it throws the backflip (tickBackflip)
 		backDashAt = !landing && dir.x * facing.x + dir.z * facing.z < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
 		boolean clash = com.jaymospowers.client.combat.FightingClient.active();
+		// (Andy's KingdomCome pick d6) locked on, straight ahead: their short forward step, half a dash's way
+		stepping = Dodge.forwardStep(player, !landing, clash, dir.x * facing.x + dir.z * facing.z);
 		look = Dodge.look(player, !landing, clash, dir.x * facing.x + dir.z * facing.z);
 		if (ClientPlayNetworking.canSend(Dodge.Start.TYPE)) {
 			ClientPlayNetworking.send(new Dodge.Start((float)dir.x, (float)dir.z, !landing, clash));

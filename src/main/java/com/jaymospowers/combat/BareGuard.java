@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>A melee blow from ahead ({@link Guard#GUARD_ANGLE}) is stopped whole, for feathers
  * ({@link Guard#BLOCK_COST_PER_DAMAGE}, at least {@link Guard#BLOCK_COST_MIN}); it fills the posture bar. Short of
  * feathers, the guard breaks ({@link Guard#breakBare}) and the blow lands.</li>
- * <li>One caught in the first {@link #PARRY_TICKS} of the raise is parried: our parry ({@link Guard#parried}), its riposte
+ * <li>One caught in the first {@link Guard#PERFECT_TICKS} of the raise (Andy's KingdomCome pick d2), on the side the
+ * blow comes from (d3, {@link Guard#facesBlow}), is parried: our parry ({@link Guard#parried}), its riposte
  * readied and Fiery's opening on the one who threw it.</li>
  * <li>A yellow blow ({@link Guard#UNBLOCKABLE_TAG}) only a parry stops; a red one ({@link Guard#UNPARRYABLE_TAG}) nothing.</li>
  * </ul>
@@ -34,8 +36,6 @@ import net.minecraft.world.phys.Vec3;
  * the key is held for this ({@code Fighting.Block}): only it knows when a power's own guard or counter takes the key.
  */
 public final class BareGuard {
-	/** How long after the raise a blow is parried outright (ticks). */
-	public static final int PARRY_TICKS = 4;
 	/** Knocked down (a kick, a bash), the fists stay down this long (ticks). */
 	public static final int KNOCKED_TICKS = 10;
 	/** Who holds the key for it (server), when each one's fists came up, and until when they're knocked down. */
@@ -118,7 +118,8 @@ public final class BareGuard {
 	/** Whether {@code player}'s fists came up so lately that a blow meeting them now is parried. */
 	public static boolean parryWindow(Player player) {
 		Long raised = RAISED.get(player.getUUID());
-		return raised != null && up(player) && player.level().getGameTime() - raised <= PARRY_TICKS;
+		// (Andy's KingdomCome pick d2) the perfect window everyone has, by Keen Timing's rank
+		return raised != null && up(player) && player.level().getGameTime() - raised <= Guard.PERFECT_TICKS[player instanceof ServerPlayer server ? PassiveBlocks.keenTiming(server) : 0];
 	}
 
 	/** Whether {@code attacker} is in front of {@code player}, where raised fists cover. */
@@ -148,7 +149,8 @@ public final class BareGuard {
 			|| source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_PROJECTILE) || !ahead(player, attacker)) {
 			return true;
 		}
-		boolean parry = parryWindow(player);
+		// (Andy's KingdomCome pick d3) fists not facing the blow's side only block it
+		boolean parry = parryWindow(player) && Guard.facesBlow(player, attacker, ItemStack.EMPTY);
 		if (Guard.unblockable(source) && !parry) {
 			return true;
 		}
@@ -180,8 +182,8 @@ public final class BareGuard {
 			com.jaymospowers.core.HitStop.hit(player, attacker, 2);
 			return true;
 		}
-		int cost = Math.max(Guard.BLOCK_COST_MIN,
-			Mth.ceil(damage * (PassiveBlocks.ironGuard(player) ? Guard.IRON_GUARD_COST : Guard.BLOCK_COST_PER_DAMAGE)));
+		// (Andy's KingdomCome pick d5) by the blow's weight and how little bare arms take of it
+		int cost = Guard.blockCost(player, attacker, ItemStack.EMPTY, damage);
 		if (!Feathers.spend(player, cost)) {
 			// (run out: the fists are beaten down and the blow comes through)
 			DOWN_UNTIL.put(player.getUUID(), player.level().getGameTime() + Guard.BREAK_STAGGER);
@@ -191,7 +193,8 @@ public final class BareGuard {
 			BlockSounds.fists(player, damage);
 			// (the cue on the crosshair shows it got past)
 			IncomingBlows.met(player, attacker, IncomingBlows.PAST);
-			return false;
+			// (Andy's KingdomCome pick d5) and a share of it through the broken guard, not the whole
+			return Guard.dryThrough(player, attacker, damage);
 		}
 		Fighting.clashFeel("BLOCK", attacker, player, Fighting.LIGHT_STOP);
 		// (Andy, 2026-12-17: "there should feedback on blocked or parried hits", then "im still hearing hit impacts instead of
