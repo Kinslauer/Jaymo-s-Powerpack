@@ -43,6 +43,9 @@ public final class SiegeTower extends SiegeEngine {
 
 	public static EntityType<SiegeTower> TYPE;
 
+	/** (siege-war-escalade) A war party's: set against the wall where it's to go up ({@link Escalade}). */
+	boolean warPlaced;
+
 	public SiegeTower(EntityType<? extends SiegeTower> type, Level level) {
 		super(type, level);
 	}
@@ -89,6 +92,11 @@ public final class SiegeTower extends SiegeEngine {
 			return InteractionResult.SUCCESS;
 		}
 		return super.interact(player, hand, location);
+	}
+
+	@Override
+	protected boolean warBuild() {
+		return this.warPlaced;
 	}
 
 	/** Solid once it's up: you stand on it, and walk into its sides as into a wall. */
