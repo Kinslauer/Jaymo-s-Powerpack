@@ -5293,6 +5293,22 @@
 		],
 		"subtitle": "subtitles.jaymospowers.morning_star.chain_hit"
 	},
+	"fall.far_crack": {
+		"sounds": [
+			"jaymospowers:fall/far_crack_1",
+			"jaymospowers:fall/far_crack_2",
+			"jaymospowers:fall/far_crack_3"
+		],
+		"subtitle": "subtitles.jaymospowers.fall.far_crack"
+	},
+	"fall.far_thud": {
+		"sounds": [
+			"jaymospowers:fall/far_thud_1",
+			"jaymospowers:fall/far_thud_2",
+			"jaymospowers:fall/far_thud_3"
+		],
+		"subtitle": "subtitles.jaymospowers.fall.far_thud"
+	},
 	"chrono.leap_rewind": {
 		"sounds": [
 			"jaymospowers:chrono/leap_rewind"

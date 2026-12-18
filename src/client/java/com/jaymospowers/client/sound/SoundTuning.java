@@ -14,6 +14,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 
 /**
  * The sound browser's settings (Andy's ImmersiveFX pick, built as our own; see {@link SoundBrowserScreen}): a volume for
@@ -41,6 +42,8 @@ public final class SoundTuning {
 	private static final Map<Identifier, Float> LEVELS = new HashMap<>();
 	private static final Map<Identifier, Heard> HEARD = new HashMap<>();
 	private static boolean thin = true;
+	/** How loud far blasts, trees and collapses play (0 to 1): the "Far sounds" setting ({@code Blasts.FarSound}). */
+	private static float far = 1.0F;
 	private static boolean loaded;
 
 	private SoundTuning() {
@@ -107,6 +110,16 @@ public final class SoundTuning {
 		save();
 	}
 
+	public static float far() {
+		load();
+		return far;
+	}
+
+	public static void setFar(float level) {
+		far = Mth.clamp(level, 0.0F, 1.0F);
+		save();
+	}
+
 	public static void resetAll() {
 		LEVELS.clear();
 		save();
@@ -167,6 +180,14 @@ public final class SoundTuning {
 					thin = Boolean.parseBoolean(value);
 					continue;
 				}
+				if (key.equals("far")) {
+					try {
+						far = Mth.clamp(Float.parseFloat(value), 0.0F, 1.0F);
+					} catch (NumberFormatException ignored) {
+						// a bad line is skipped
+					}
+					continue;
+				}
 				Identifier id = Identifier.tryParse(key);
 				if (id != null) {
 					try {
@@ -185,8 +206,9 @@ public final class SoundTuning {
 	}
 
 	private static void save() {
-		StringBuilder out = new StringBuilder("# Jaymo's Powers sound browser: id=volume (0 mutes), thin=true thins out repeats\n");
+		StringBuilder out = new StringBuilder("# Jaymo's Powers sound browser: id=volume (0 mutes), thin=true thins out repeats, far=0-1 far sounds\n");
 		out.append("thin=").append(thin).append('\n');
+		out.append("far=").append(far).append('\n');
 		for (Map.Entry<Identifier, Float> e : new TreeMap<>(LEVELS).entrySet()) {
 			out.append(e.getKey()).append('=').append(e.getValue()).append('\n');
 		}

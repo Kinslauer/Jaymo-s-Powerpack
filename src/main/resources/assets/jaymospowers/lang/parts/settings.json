@@ -99,6 +99,8 @@
 	"setting.jaymospowers.craft_wheel.tip": "Beezz Craft's crafting wheel. Same as the button in Controls.",
 	"setting.jaymospowers.thinning": "Thin out repeated sounds",
 	"setting.jaymospowers.thinning.tip": "When one sound starts many times at once, the extra ones are dropped. Same as the sound browser's switch.",
+	"setting.jaymospowers.far_sounds": "Far sounds",
+	"setting.jaymospowers.far_sounds.tip": "How loud blasts, falling trees and collapsing buildings are when heard from far away.",
 	"setting.jaymospowers.slow_beat": "Rig: Unibeam slow beat",
 	"setting.jaymospowers.slow_beat.tip": "Your game slows for a moment as your own Unibeam fires. Same as the Rig menu's switch.",
 	"setting.jaymospowers.sounds": "Sound browser",

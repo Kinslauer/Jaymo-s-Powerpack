@@ -51,6 +51,8 @@ final class SettingsCatalog {
 	/** The blood amount's and stain opacity's steps here (percent; Video Settings has them as sliders). */
 	static final int[] BLOOD = {0, 25, 50, 75, 100, 125, 150, 175, 200};
 	static final int[] OPACITY = {30, 40, 50, 60, 70, 80, 90, 100};
+	/** The far sounds' loudness steps (percent). */
+	static final int[] FAR = {0, 25, 50, 75, 100};
 	/** The hit reaction strengths to step through: none, then the gore presets' own (Light, Cinematic, Brutal). */
 	static final float[] REACTIONS = {0.0F, 0.6F, 1.0F, 1.4F};
 
@@ -228,6 +230,13 @@ final class SettingsCatalog {
 
 		// ---- sound ----
 		toggle("sound", "thinning", SoundTuning::thinning, SoundTuning::setThinning);
+		MenuTabs.setting(section("sound"), t("far_sounds"), t("far_sounds.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (int p : FAR) {
+				out.add(p == 0 ? Component.translatable("menu.jaymospowers.settings.off") : Component.literal(p + "%"));
+			}
+			return out;
+		}, () -> nearest(toFloats(FAR), SoundTuning.far() * 100.0F), i -> SoundTuning.setFar(FAR[i] / 100.0F), ALWAYS, false);
 		toggle("sound", "slow_beat", RigImpact::slowBeat, on -> {
 			if (on != RigImpact.slowBeat()) {
 				RigImpact.toggleSlowBeat();

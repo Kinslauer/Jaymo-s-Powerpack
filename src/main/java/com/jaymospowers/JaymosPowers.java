@@ -208,6 +208,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.Oddities.init();
 		com.jaymospowers.core.OffhandLanterns.init();
 		com.jaymospowers.core.Shakes.register();
+		// blasts, falling trees and collapses heard far off
+		com.jaymospowers.core.FarSounds.register();
 		com.jaymospowers.combat.NearMiss.register();
 		com.jaymospowers.core.HitStop.register();
 		// a server tick of a second or more writes what the server was doing to the log ([stall])

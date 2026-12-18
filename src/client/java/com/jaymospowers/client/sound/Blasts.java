@@ -2,12 +2,14 @@ package com.jaymospowers.client.sound;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.ScreenShake;
+import com.jaymospowers.core.FarSounds;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -36,6 +38,10 @@ import org.lwjgl.openal.EXTEfx;
  * </ul>
  * Hooked in at {@code SoundEngine.play} ({@code BlastSoundEngineMixin}); explosions tell us their size first
  * ({@code ScreenShakeExplosionMixin}).
+ * <p>
+ * A real explosion's far rumble, and a far tree's or building's crack and thud, come from the server instead
+ * ({@link FarSounds}, {@link #far}), since past 64 blocks the client never hears of the explosion at all. They wait and
+ * are dulled the same way, and play at the "Far sounds" setting ({@link FarSound}, {@link SoundTuning#far}).
  */
 public final class Blasts {
 	/** How fast sound runs (blocks a tick: about 340 m/s). */
@@ -77,6 +83,7 @@ public final class Blasts {
 	}
 
 	public static void init() {
+		ClientPlayNetworking.registerGlobalReceiver(FarSounds.Far.TYPE, (payload, context) -> far(payload));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level == null) {
 				LATER.clear();
@@ -148,7 +155,7 @@ public final class Blasts {
 	/** Whether this sound has its high end dulled by distance (a blast, or one of our layers). */
 	public static boolean muffled(SoundInstance sound) {
 		Identifier id = sound.getIdentifier();
-		return BLASTS.contains(id) || id.equals(CRACK) || id.equals(FAR) || id.equals(WHISTLE);
+		return sound instanceof FarSound || BLASTS.contains(id) || id.equals(CRACK) || id.equals(FAR) || id.equals(WHISTLE);
 	}
 
 	/** Called as a sound's channel is set up: a blast's high end is dulled by the air. */
@@ -193,7 +200,8 @@ public final class Blasts {
 		if (d < CRACK_REACH) {
 			layer(CRACK, sound.getSource(), (float)(CRACK_REACH / 16.0), (0.85F + random.nextFloat() * 0.25F) / (float)Math.sqrt(size), at, delay, random);
 		}
-		if (d > FAR_FROM) {
+		// (a real explosion's rumble is the server's, sent by its size to everyone out to its reach: FarSounds)
+		if (d > FAR_FROM && !(radius > 0.0F && FarSounds.blastReach(radius) > 0.0)) {
 			double reach = Math.min(FAR_MAX, FAR_REACH * size);
 			if (d < reach) {
 				layer(FAR, sound.getSource(), (float)(reach / 16.0), (0.8F + random.nextFloat() * 0.2F) / (float)Math.sqrt(size), at, delay, random);
@@ -219,9 +227,37 @@ public final class Blasts {
 		return false;
 	}
 
+	/**
+	 * (the server's {@link FarSounds}) A blast, tree or building far off: it plays when it would reach you, carrying
+	 * its reach, dulled by the air on the way.
+	 */
+	static void far(FarSounds.Far far) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level == null || SoundTuning.far() <= 0.0F) {
+			return;
+		}
+		Vec3 at = far.at();
+		later(delayFrom(at), () -> {
+			if (Minecraft.getInstance().level != null) {
+				SoundInstance sound = new FarSound(far.sound(), SoundSource.BLOCKS, far.reach() / 16.0F, far.pitch(),
+					RandomSource.create(minecraft.level.getRandom().nextLong()), at);
+				SEEN.add(sound);
+				Minecraft.getInstance().getSoundManager().play(sound);
+			}
+		});
+	}
+
+	/** A sound heard from far away: dulled by the air ({@link #muffled}) and played at the "Far sounds" setting. */
+	public static final class FarSound extends SimpleSoundInstance {
+		FarSound(Identifier id, SoundSource source, float volume, float pitch, RandomSource random, Vec3 at) {
+			super(id, source, volume, Mth.clamp(pitch, 0.5F, 2.0F), random, false, 0, SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false);
+		}
+	}
+
 	/** One of our layers, at the blast, reaching {@code volume * 16} blocks, after {@code delay} ticks. */
 	private static void layer(Identifier id, SoundSource source, float volume, float pitch, Vec3 at, int delay, RandomSource random) {
-		SoundInstance sound = new SimpleSoundInstance(id, source, volume, Mth.clamp(pitch, 0.5F, 2.0F),
+		SoundInstance sound = id.equals(FAR) ? new FarSound(id, source, volume, pitch, RandomSource.create(random.nextLong()), at)
+			: new SimpleSoundInstance(id, source, volume, Mth.clamp(pitch, 0.5F, 2.0F),
 			RandomSource.create(random.nextLong()), false, 0, SoundInstance.Attenuation.LINEAR, at.x, at.y, at.z, false);
 		SEEN.add(sound);
 		if (delay >= 1) {

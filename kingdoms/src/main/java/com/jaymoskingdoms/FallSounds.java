@@ -226,6 +226,10 @@ public final class FallSounds {
 		for (int i = 0; i < all.size() && i < GROUPS_PER_TICK; i++) {
 			Group g = all.get(i).group();
 			strike(all.get(i).level(), g.middle(), g.kind, g.sample, g.count, g.speed, g.fell, g.burning);
+			// a building coming down is heard far off, a block of sand isn't (FarHeard)
+			if (g.count >= FarHeard.FEWEST) {
+				FarHeard.thud(all.get(i).level(), g.middle(), g.count);
+			}
 		}
 	}
 
@@ -287,6 +291,7 @@ public final class FallSounds {
 			layers.add(EMBERS);
 		}
 		Soundscape.play(level, at, SoundSource.BLOCKS, layers.toArray(Layer[]::new));
+		FarHeard.crack(level, at, count);
 	}
 
 	/**
@@ -296,6 +301,7 @@ public final class FallSounds {
 	public static void crash(ServerLevel level, Vec3 at, BlockState wood, int logs, double speed, boolean leafy, boolean burning) {
 		Kind kind = kind(wood);
 		strike(level, at, kind == null ? Kind.WOOD : kind, wood, Math.max(1, logs), speed, FAR_FALL * hardness(speed), burning);
+		FarHeard.thud(level, at, Math.max(1, logs));
 		if (leafy) {
 			float hard = hardness(speed);
 			Soundscape.play(level, at, SoundSource.BLOCKS, Layer.of(0.5F + 0.6F * hard, 0.8F + 0.7F * hard, 0.7F, 0.95F,

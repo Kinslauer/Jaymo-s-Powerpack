@@ -225,6 +225,14 @@ public final class FelledCompat {
 			}
 		}
 		Felling.landed(level, logs, leaf);
+		// heard far off (FarHeard), from the middle of its logs
+		if (!logs.isEmpty()) {
+			Vec3 middle = Vec3.ZERO;
+			for (Vec3 log : logs) {
+				middle = middle.add(log);
+			}
+			FarHeard.thud(level, middle.scale(1.0 / logs.size()), logs.size());
+		}
 	}
 
 	/** Felled's trees in {@code level} (those loaded), for {@link TreeDeeds}. */
