@@ -48,7 +48,7 @@ public final class FieldCrows {
 	}
 
 	/** Dry weather in the daytime on this level's clock: when crows are out on the fields. */
-	static boolean daylight(ServerLevel level) {
+	public static boolean daylight(ServerLevel level) {
 		long time = Math.floorMod(level.getOverworldClockTime(), 24000L);
 		return time >= DAWN && time <= DUSK && !level.isRaining();
 	}
