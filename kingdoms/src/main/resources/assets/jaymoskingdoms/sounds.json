@@ -8892,6 +8892,77 @@
 		],
 		"subtitle": "subtitles.jaymoskingdoms.perfect_dodge"
 	},
+	"entity.nethermaw.call": {
+		"subtitle": "subtitles.jaymoskingdoms.nethermaw.call",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:nethermaw/moan_1",
+				"attenuation_distance": 40,
+				"weight": 2,
+				"stream": true
+			},
+			{
+				"name": "jaymoskingdoms:nethermaw/moan_2",
+				"attenuation_distance": 40
+			},
+			{
+				"name": "jaymoskingdoms:nethermaw/quick_moan_1",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"entity.nethermaw.quick": {
+		"subtitle": "subtitles.jaymoskingdoms.nethermaw.call",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:nethermaw/quick_moan_1",
+				"attenuation_distance": 40
+			},
+			{
+				"name": "jaymoskingdoms:nethermaw/quick_moan_2",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"entity.nethermaw.warning": {
+		"subtitle": "subtitles.jaymoskingdoms.nethermaw.warning",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:nethermaw/roar",
+				"attenuation_distance": 40,
+				"stream": true
+			}
+		]
+	},
+	"entity.nethermaw.grumble": {
+		"subtitle": "subtitles.jaymoskingdoms.nethermaw.grumble",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:nethermaw/grumble",
+				"attenuation_distance": 40,
+				"stream": true
+			}
+		]
+	},
+	"entity.nethermaw.breach": {
+		"subtitle": "subtitles.jaymoskingdoms.nethermaw.breach",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:nethermaw/moan_2",
+				"attenuation_distance": 40
+			}
+		]
+	},
+	"entity.nethermaw.rumble": {
+		"subtitle": "subtitles.jaymoskingdoms.nethermaw.rumble",
+		"sounds": [
+			{
+				"name": "jaymoskingdoms:nethermaw/rumble",
+				"attenuation_distance": 40,
+				"stream": true
+			}
+		]
+	},
 	"tavern.chatter_quiet": {
 		"subtitle": "subtitles.jaymoskingdoms.tavern.chatter_quiet",
 		"sounds": [

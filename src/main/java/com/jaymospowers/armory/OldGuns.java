@@ -28,7 +28,7 @@ public final class OldGuns {
 			return TaczGuns.ammo(stack) > 0;
 		}
 		if (ArsenalFlintlock.isFlintlock(stack)) {
-			return !Boolean.TRUE.equals(stack.get(ArsenalFlintlock.SPENT));
+			return !ArsenalFlintlock.spent(stack);
 		}
 		if ("weaponmod".equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace())) {
 			return Boolean.TRUE.equals(DualFlintlocks.loaded(stack));

@@ -421,4 +421,26 @@ public final class TaczGuns {
 		CompoundTag tag = data.copyTag();
 		return tag.getIntOr("GunCurrentAmmoCount", 0) + (tag.getBooleanOr("HasBulletInBarrel", false) ? 1 : 0);
 	}
+
+	private static @org.jspecify.annotations.Nullable Method operatorOf, isAiming;
+	private static boolean aimLooked;
+
+	/** Whether {@code who} has a TaCZ gun up at the eye (aiming down it) now, as TaCZ has it on this side. */
+	public static boolean aiming(net.minecraft.world.entity.LivingEntity who) {
+		if (!LOADED) {
+			return false;
+		}
+		try {
+			if (!aimLooked) {
+				aimLooked = true;
+				Class<?> operator = Class.forName("com.tacz.guns.api.entity.IGunOperator");
+				operatorOf = operator.getMethod("fromLivingEntity", net.minecraft.world.entity.LivingEntity.class);
+				isAiming = operator.getMethod("getSynIsAiming");
+			}
+			return operatorOf != null && isAiming != null && Boolean.TRUE.equals(isAiming.invoke(operatorOf.invoke(null, who)));
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			operatorOf = null;
+			return false;
+		}
+	}
 }

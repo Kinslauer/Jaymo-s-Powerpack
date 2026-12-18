@@ -27206,3 +27206,47 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - On the land of a prosperous or wealthy kingdom, armourers now sell Trebuchet Plans for 24 emeralds (3 before restocking), beside their usual trades. The whole price goes into that kingdom's treasury, not just the usual toll.
 - Classes: `SiegePlanSales`; `Treasuries.traded` takes the whole price for siege plans.
 - Built; not played.
+
+## 0.22.77 (2026-12-18): the adventurers' guild's taverns - eight tiers of big taverns by town size and wealth, and lodges in the wild (#3742)
+
+- **Taverns with room** (Andy, 2026-12-18: "the exact taverns we need ... and more importantly, ROOM"; his Taverns & Adventurers picks r1 to r3, plan in `docs/TavernsAdventurers-Plan.md`). The eight tavern buildings of Taverns & Adventurers (YourLocalHyper, MIT) are now masons' pattern books, from a 15 x 20 lodge to a 50 x 39 hall with a stable and a training yard (`ta_tavern_tier1` to `8`, on the mason's table). Their guild blocks are swapped for ours: spoils barrels for barrels, the expedition board for our bounty board (standing where it hung), player heads for skeleton skulls; the room signs are left out.
+- **Which tavern a town builds**: a village or fiefdom tier 2 or 3, a kingdom's town 4 or 5, a capital (a kingdom with towns under it) or a trade city 6 to 8. A poor one gets the lowest of its band, a wealthy one the highest, one between the middle (or either). The tier is chosen when the tavern is staked and kept with it. If no ground in the land takes it, the builders try a tier smaller, then the taverns from before (D&T's, a pattern book's, the 5x5 one, ours).
+- **Any settlement of 24 or more builds a tavern** (villages and fiefdoms too), no longer only a wealthy kingdom with nothing else left to build. Not camps, the Blossom land or havens, which build their own way.
+- **In the land's wood and stone**: the spruce turns into the land's wood (birch in a birch wood, dark oak in a dark forest, pale oak in a pale garden), stone bricks, cobble and their stairs, slabs and walls into its stone; banners fly the realm's colour.
+- **Seats, cook's place**: every chair drawn up to a table is a seat and the smoker a cook's place (`Spots`), so the halls too big to be looked through for spots still seat people.
+- **Adventurers' lodges** (row r3): out in the wild, rarer than D&T's taverns (one in about 64 chunks across, kept 6 chunks from villages), a tier 4 or 5 guild tavern stands in the land's wood and stone, and holds a company of 8 to 10 adventurers (D&T's taverns keep 5 to 7). Plains, forests, birch and dark forests, taiga, snowy plains, savanna, desert and sparse jungle.
+- `GuildTaverns` (tier, variant mark `0x7A7E` with the tier, reskin, spots), `TavernLodges` (structure tag, `jaymoskingdoms:guild_reskin` processor), `Planner.variant`/`eligible`, `Buildings` (tavern for kingdoms, fiefdoms, villages at 24), `Adventurers` (`LODGE`), world gen `adventurers_lodge` (structure, pool, processor list, set, biome and structure tags), `tools/library_import.py` (`taverns_adventurers` source, `ta_swap`), `LIBRARY-CREDITS.md`, `library-licences/taverns_adventurers.txt`.
+- Built; not played. The lodges and the big halls haven't been seen in a world yet.
+
+## 0.22.78 (2026-12-18): siege engines, part 3: the bolt thrower (#3740)
+
+- **Bolt Thrower Plans** (paper and a crossbow; rich kingdoms' armourers sell them for 16 emeralds): five hammer strikes put it up (planks, logs, planks, two forged iron plates, string): a great crossbow on two wheels.
+- **Siege Bolts** (a forged arrow head from the Tool Station, two sticks and a feather): winch it back twice with an empty hand, lay a bolt in the channel, sit at it and attack. The bolt flies nearly flat and fast, runs through up to three people in a line (less hard each time), and stops in the first block it hits, where half the time it can be picked up again. It turns quickly to your view and lays from a little below level to 35 degrees up.
+- Classes: `BoltThrower`, `SiegeBolt`, client `BoltThrowerRenderer`, `SiegeBoltRenderer`.
+- Built; not played.
+
+## 0.22.79 (2026-12-18): the Nethermaw: a lava leviathan you can ride across the Nether's lava seas (#3743)
+
+- **The Nethermaw**, ported from The Nethermaw by Silas Morrow (MIT, notice in `licenses/nethermaw-MIT.txt`): a passive creature about 31 blocks long with a walkable back. It cruises open lava, noses up to a shore to let folk on and off, and every few minutes gives an **8 second warning** (vents smoke, it roars and grumbles) before it dives, taking anyone still aboard down into the lava. It surfaces again elsewhere. Its model, textures, animations and sounds are the mod's; the trailer-recording camera code is left out.
+- **Where**: one surfaces 32 to 96 blocks from a player on any large enough lava sea (open lava 32 blocks round, at least 2 deep, room above), one per sea, in the Nether and in a stacked world's Nether band, in any biome. Up to 12 per world. Spawn egg (the magma cube's egg picture for now) and `/nethermaw status|dive|surface|dock|depart` for operators.
+- **Only great power hurts it**: steel and arrows do nothing (arrows glance off). A Z Fighter's ki blast, any blow from inside an ultimate's film, or one blow of 60 or more makes it flinch and grumble; it loses no health and starts its warning, then dives away. It never fights back.
+- **First sight**: the boss-intro film plays the first time one comes up near you (held while it is under, staged at its breach for everyone within 64 blocks), and once by sight while it cruises.
+- **The Emberborn's call**: an Emberborn who whistles (] wheel) standing at the edge of a lava sea in the Nether calls the nearest one (within 160 blocks) to nose up to the shore by them, or surfaces one if none is near. Once every 20 seconds.
+- **Talk**: villagers in the Nether now and then say something about it, and, rarely, folk up on the surface say what miners say about the deep rock moving. Lore.md: "The great swimmer of the lava seas" (new, for Andy to approve).
+- Carry On can't pick it up. Low-end mode thins its smoke and embers to a third.
+- Classes: `nethermaw/Nethermaws` (registry), `NethermawEntity`, `NethermawSegmentEntity` (the walkable pieces), `LavaNav`, `NethermawSpawner`, `NethermawPower` (great power, film, Emberborn call), `NethermawTalk`, `NethermawCommand`; client `nethermaw/NethermawRenderer`, `NethermawModel`, `NethermawAnimations`, `NethermawGlowLayer`, `NethermawRumbleSound`; `ShipMovementCheckMixin` also lets riders stand on its back; `Hearing` whistle hook; `BossIntroClient.DRAWN` size.
+- Built; not played.
+
+## 0.22.80 (2026-12-18): hit stop for NPCs (#3741)
+
+- **A clean hit stops NPCs blocking** (Andy's KingdomCome: Combat - Continue pick a4): a melee blow that lands clean on an NPC leaves it no parry, no caught blow and no shield raised for 0.6 s (HitStop). A blow its poise takes still gets answered at once, as before.
+- Masters' master-strike lines now say to meet the blow from its own side as it starts.
+- Built; not played.
+
+## 0.22.81 (2026-12-18): Siege engines part 4: pushing and hitching (#3744)
+
+- A bolt thrower can be moved once it's built: crouch next to it and walk into it to push it along at a crouch's pace. It swings round to the way it's pushed and rolls up slabs and paths but not full blocks.
+- Lead a horse, mule or donkey up to it and use the engine to hitch it. The engine trails behind on its shafts. Crouch and use it with an empty hand to unhitch, and the horse goes back on your lead.
+- If the horse dies or is lost, the hitch breaks and the lead drops. Taking an engine apart or wrecking it also drops the lead.
+- Trebuchets still stay where they're built. The plans' tooltip says which engines roll.
+- Built; not played.

@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
  * {@link #GUARD_BACK} ticks in (a dodge still cancels it: Andy's rule of 2026-11-29). After a miss it's
  * {@link #RECOVERY_MISS}, with no guard and no dodge ({@link #dodgeLocked}): a whiff is what gets punished. A heavy's is
  * {@link #HEAVY_RECOVERY_HIT} or {@link #HEAVY_RECOVERY_MISS}.</li>
- * <li><b>The flinch.</b> A light blow that lands on a player stops them attacking for {@link #FLINCH_ATTACK} ticks and
- * guarding or dodging for {@link #FLINCH_GUARD}: they can't out-swing the next blow, but they can always parry, block or
- * dodge it. A blow landing on them mid wind-up spoils that swing (a mob's too, {@code Fighting#struck}); in
+ * <li><b>The flinch.</b> A blow that lands on a player stops them attacking and guarding for {@link #HIT_STOP} ticks
+ * (Andy's KingdomCome: Combat - Continue pick a4, 2026-12-18: "a clean hit stops the one hit from attacking or blocking for
+ * 0.6 s ... for players and NPCs alike"), and dodging for {@link #FLINCH_GUARD}: the dodge is still there for the next. A blow landing on them mid wind-up spoils that swing (a mob's too, {@code Fighting#struck}); in
  * its release it's a trade, both land.</li>
  * <li><b>The riposte.</b> A parry ({@link Guard#PARRIED}, or bare hands' parry) makes the parrier's next blow a
  * riposte ({@link #riposteReady}): it winds up in {@link #RIPOSTE_WINDUP} ticks and nothing spoils it, but it can be
@@ -61,14 +61,16 @@ public final class Tempo {
 	public static final int GUARD_BACK = 3;
 	/** A light blow landing on a player: no attack for this long, no guard or dodge for this long (ticks). */
 	public static final int FLINCH_ATTACK = 8, FLINCH_GUARD = 3;
+	/** A blow landing clean on anyone: no attack and no guard for this long (ticks; Andy's KingdomCome pick a4). */
+	public static final int HIT_STOP = 12;
 	/**
 	 * A riposte's wind-up (ticks), and the parry's own windows for it are {@link Guard}'s riposte windows. Andy's riposte
 	 * chains pick r2 (2026-12-17): 0.4 s, with its tell like any blow, still quicker than a plain swing, and readable, so it
 	 * can be parried back ({@link RiposteChains}).
 	 */
 	public static final int RIPOSTE_WINDUP = 8;
-	/** The blow that breaks a mob's poise flinches it this long (ticks). */
-	public static final int MOB_FLINCH = 8;
+	/** The blow that breaks a mob's poise flinches it this long (ticks): the hit stop, as for players (Andy's KingdomCome pick a4). */
+	public static final int MOB_FLINCH = HIT_STOP;
 	/** A mob punishing a miss winds up this long (ticks), from up to this far past its reach (blocks). */
 	public static final int PUNISH_WINDUP = 6;
 	public static final double PUNISH_SLACK = 1.0;

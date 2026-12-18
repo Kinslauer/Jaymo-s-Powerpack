@@ -290,6 +290,7 @@ public final class Guard {
 	public static void init() {
 		GuardStances.init();
 		Sides.init();
+		BlowLunge.init();
 		PayloadTypeRegistry.clientboundPlay().register(Parried.TYPE, Parried.CODEC);
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(item -> guardable(item) || HammerSlam.isWarhammer(item) || KnifeGuard.guards(item) || item instanceof SorasDagger
 			|| item instanceof com.jaymospowers.power.arsenal.GlassGauntlet.GauntletItem, (builder, lookup, item) ->
@@ -528,7 +529,6 @@ public final class Guard {
 		raise.parried = false;
 		raise.up = true;
 		player.removeAttached(SHOWN);
-		MasterStrike.raised(player);
 		return raise;
 	}
 

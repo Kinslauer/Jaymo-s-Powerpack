@@ -17159,3 +17159,21 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Big turn switches foe**: turning the mouse about 35 degrees within a second moves the lock to the next foe that way, or lets go if there's none.
 - **The star**: four small marks round the lock's dot, the side you hold lit gold; your body leans into the side too (SidePose, guessed numbers).
 - Built; not played.
+
+## 0.36.55 (2026-12-18): The Void Armory's flintlocks on TaCZ (#3733)
+
+- With TaCZ in, the Void Armory's flintlocks are a TaCZ gun again: the **Void Flintlock**, our belt pistol drawn in the void's colours (purple-black stock, violet fittings, a purple flash in the pan), with its own shot sound (the pistol's report with a rush and a falling whine). Andy, 2026-12-18: "make all the medieval weapons into tacz".
+- The power's rules are kept. They come out of the rift loaded, a pair. They're never reloaded: R does nothing. A spent one you drop is a loaded one in your hand. The shot is the power's own: a 9 through everything in line out to 48 blocks, more when corrupted, with the void's sparks.
+- TaCZ fires only the main hand, so with one in each hand the loaded off-hand pistol comes over to fire next, a moment after the shot. The spent one goes to the off hand and loads itself there as before.
+- In the Far stance the pistol charges while you hold it up at the eye, aiming down it (it used to charge while the click was held), and it's never spent.
+- Without TaCZ, the old item is unchanged.
+- Pose sheet: art/guns/tacz/void_flintlock-poses.png. Classes: power/arsenal/ArsenalFlintlock (TACZ, isTacz, spent, setSpent, taczFired, tick), ArsenalFar (aimedCharge), armory/DualFlintlocks, TaczFlintlocks, TaczGuns.aiming, OldGuns, FlintlockDraw, mixin/tacz/TaczBulletAmmoMixin; tools/gen_tacz_flintlocks.py.
+- Built; not played.
+
+## 0.36.56 (2026-12-18): blows cost feathers, lunge in, hit stop, a new master strike (#3741)
+
+- **Every blow costs feathers** (Andy's KingdomCome: Combat - Continue pick a2): a string blow costs 1 feather, an overhead or thrust (the W and S blows) about 1.4, on top of what armour wears off a swing (BlowCosts). Run dry, blows still go. Feathers start coming back no sooner than 2 s after you last spent any (Feathers.SPENT_REGEN_DELAY), for every spend.
+- **Lunge and spacing** (a3): locked on, each blow carries you up to 1.5 blocks toward the one locked over its first 4 ticks, and you can't walk closer than about 1.5 blocks (more for someone broad); you can still circle and back off (BlowLunge, FightInputMixin). It replaces the keys' short step while locked.
+- **Being hit stops you** (a4): a blow that lands clean stops a player attacking and guarding for 0.6 s (Tempo.HIT_STOP; dodging stays at 0.15 s), and a blow that breaks a mob's poise flinches it 0.6 s.
+- **Master strike, their way** (a5): no more guard-then-opposite-key. As a white blow starts at you, click from its side in its first 0.4 s (locked on: flick up for a high blow, down for a low one, left or right for a middle one; unlocked: hold W, S, or A/D). Still taught per weapon kind by masters, 4 feathers, only a perfect parry stops it. Hint text updated.
+- Built; not played.

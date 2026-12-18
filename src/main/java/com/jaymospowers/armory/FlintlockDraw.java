@@ -80,7 +80,7 @@ public final class FlintlockDraw {
 			if (i == into || !isFlintlock(stack)) {
 				continue;
 			}
-			if (!Boolean.TRUE.equals(stack.get(ArsenalFlintlock.SPENT))) {
+			if (!ArsenalFlintlock.spent(stack)) {
 				return i;
 			}
 			if (found < 0) {
