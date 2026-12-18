@@ -26899,3 +26899,11 @@ Built; not played.
 - `Commandments.innocent` now reads the target unchecked (`getTargetUnchecked`). No other `canAttack` rule of ours
   reads a target.
 - Built; not reproduced in game.
+
+## 0.22.41 (2026-12-18): spawn-area world fixes - sunken pirate ships, raft chimney walls, nether tp link, leaf drops (#3690)
+
+- **Towns and Towers' ships float at the raised sea**: the pillager ship outpost, the ship village and the sea wreck were set at a fixed height made for the old, lower sea, so they sat 8 blocks too low, decks awash in a hole in the water. They now rise with the sea (`HighSeaStructureMixin`), and their ships get a helm at the wheel like every other ship (`TownsTowersShips`, the way Tidal Towns' are rigged). New land only: a ship already in a world stays where it is.
+- **No more stone brick walls over raft towns**: every fire in a village gets a stone hearth, and one under a roof a chimney (`Hearths`). A Tidal Towns raft's row of cooking fires took each other's chimneys for roofs, so each stood two blocks higher than the last, up to 20-block walls of stone brick over the rafts. Fires side by side now share one chimney, and no fire builds on a neighbour's hood.
+- **Signpost only finds a village you're at**: walking (or flying) over a village's waystone found it whatever the height, so a crimson Nether village far below in the stacked world was "discovered" from the sky over the sea, with a travel link. Now the stone counts only within 32 blocks up or down, in the same band of the world (`VillageWaystoneNearMixin`).
+- **Woods don't shed piles of saplings, sticks and apples**: some new land came in with its leaves marked as far from any wood, though they stood by their trunks, and those decayed until the land caught up. A leaf about to decay now looks for wood within six blocks through the leaves first, and takes its true distance if it finds some (`LeafDecayCheckMixin`). Why that land's leaves came in unmarked wasn't found.
+- Built; not played.
