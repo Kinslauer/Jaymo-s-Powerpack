@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 20:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 22:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,9 +21,17 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3685 Barbarian camps built from Deserters Camps and It Takes a Pillage pieces (Kingdoms, 2026-12-18)
+- [ ] #3684 Slip the shackle on the ] wheel's Utility slice while you're in one (Powers, 2026-12-18)
+- [ ] #3683 Barbarian camps sleep in their tents, snore, and wake to the cry a few at a time when you slip away (Kingdoms, 2026-12-18)
+- [ ] #3682 One readable speech bubble on screen, the rest dots (Kingdoms, 2026-12-18)
+- [ ] #3681 Camp sleepers lie still and say nothing, and a Watchful captain can't see a captive slip the shackle through tent walls (Kingdoms, 2026-12-18)
+- [ ] #3680 Barbarian camps raid with their own band, raid towns even when nobody's near, and go out for wood, food and water (Kingdoms, 2026-12-18)
+- [ ] #3679 Barbarian camps keep watch posts, a gate guard, pickets, a palisade walk and wider patrols, so fewer sit round the fire (Kingdoms, 2026-12-18)
 - [ ] #3678 Giving up, bleeding out and executions always end in Mortality's roll (Powers, Kingdoms, 2026-12-18)
 - [ ] #3677 Captors leave a calm captive be: no camp horn, searches or rally on their own captive; hired sellswords count as captors (Kingdoms, 2026-12-18)
 - [ ] #3676 Solid progress bars, give-up warning, /reincarnate (Powers, Kingdoms, 2026-12-18)
+- [ ] #3675 search downed foes with a tap, vows refuse a kill before the film (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3674 Item crumbs never crash on an empty stack (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3673 Within editor stands show again (Kingdoms, 2026-12-17)
 - [ ] #3672 man and woman on the life story's first page stop popping in and out (Kingdoms, 2026-12-17)
@@ -73,15 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3627 The lists: disciplines, fees and best of three (Kingdoms, 2026-12-17)
 - [ ] #3626 Against the Odds (Powers, Kingdoms, 2026-12-17)
 - [ ] #3625 A spark at the perfect-parry moment, while you learn (Powers, 2026-12-17)
-- [ ] #3623 Wounds hold back feathers (Powers, 2026-12-17)
-- [ ] #3622 Yielding in a real fight (Kingdoms, 2026-12-17)
-- [ ] #3621 Wasters (Powers, Kingdoms, 2026-12-17)
-- [ ] #3620 Blade binds (Powers, Kingdoms, 2026-12-17)
-- [ ] #3617 ground stab - dig a blade into the ground against a push (Powers, 2026-12-17)
-- [ ] #3616 ground stab - dig a blade into the ground against a push (Kitchen, 2026-12-17)
-- [ ] #3615 wall stab pose - both hands on the hilt, free look (Powers, 2026-12-17)
-- [ ] #3614 wall stab pose - both hands on the hilt, free look (Kitchen, 2026-12-17)
-- …and 1578 older ones.
+- …and 1586 older ones.
 
 ## Health
 
