@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class BoltThrower extends SiegeEngine {
 	/** Turns of the winch to draw it, then the bolt: the steps. */
-	static final int WINCHES = 2, STEPS = WINCHES + 1;
+	public static final int WINCHES = 2, STEPS = WINCHES + 1;
 	/** How high over its foot the bolt sits in the channel, and how far ahead it leaves the arms. */
 	static final double CHANNEL = 0.95, AHEAD = 0.9;
 	/** The arms' snap forward on the client: this long, then they're slack until winched. */
