@@ -1,8 +1,0 @@
-# handgonne and arquebus on TaCZ
-- **Handgonne and Arquebus** are now TaCZ guns in our flintlock gunpack, like the musket and the musketoon (Andy: "make all the medieval weapons into tacz? so that it is consistent"). New models: the handgonne is an iron tube on a pole with a hook under it and no sights, the right fist holding a linstock whose lit match hangs over the touch-hole; the arquebus is a plain long gun with a matchlock (the serpentine with its lit match, a pan cover, a long trigger lever under the wrist) and a notch-and-blade sight.
-- **Reload with R**, the whole drill: powder flask, priming, powder and ball down the muzzle, the ramrod rammed twice. 6 s for the handgonne, 4 s for the arquebus.
-- **Loose powder and a ball, as before**: an iron nugget or a musket round loads one, and only with gunpowder on you as well. A pinch of powder goes in with each ball. With no powder the HUD counts no rounds and the reload won't start.
-- **The shot**: the handgonne's match dips to the touch-hole and the priming sputters for half a second before it fires; the arquebus's serpentine drops into the pan and it fires at once. Their own sounds: the sputter, the pan's flash, and a report each.
-- Old Kingdoms handgonnes and arquebuses (held, carried, stored, on the ground, and fresh off the Tool Station) turn into the TaCZ ones, keeping their forging grade and a Gunsmith's mark.
-- Pose sheets: art/guns/tacz/handgonne-poses.png and arquebus-poses.png. Classes: armory/TaczFlintlocks (early, asTaczAmmo with the gun, hasPowder, takePowder), mixin/tacz TaczBulletAmmoMixin and TaczScriptBulletAmmoMixin, client TaczBulletAmmoClientMixin and TaczBulletAmmoAnimMixin; tools/gen_tacz_flintlocks.py.
-- Built; not played.
