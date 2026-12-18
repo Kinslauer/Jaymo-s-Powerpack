@@ -23,8 +23,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 /**
- * A mantlet, our own model in the field cannon's timber and iron ({@code cannon.png}): a tall wall of planks leaning
- * back a little on two small wheels, a slit to look through, and two props behind. It goes up part by part as it's
+ * A mantlet, our own model in the field cannon's timber and iron ({@code cannon.png}): a chest-high wall of planks
+ * leaning back a little on two small wheels, a slit to look through, and two props behind. It goes up part by part as it's
  * built (stakes alone at first).
  */
 public final class MantletRenderer extends EntityRenderer<Mantlet, MantletRenderer.State> {
@@ -96,8 +96,8 @@ public final class MantletRenderer extends EntityRenderer<Mantlet, MantletRender
 		PartDefinition frame = stage[0].addOrReplaceChild("frame", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 24.0F - WHEEL, 4.0F, LEAN, 0.0F, 0.0F));
 		for (int sx = -1; sx <= 1; sx += 2) {
 			String s = sx < 0 ? "l" : "r";
-			frame.addOrReplaceChild("upright_" + s, cube(TIMBER, sx * 12.0F - 1.0F, -28.0F, -2.0F, 2.0F, 30.0F, 2.0F), PartPose.ZERO);
-			stage[0].addOrReplaceChild("prop_" + s, cube(TIMBER, sx * 10.0F - 1.0F, -18.0F, -1.0F, 2.0F, 20.0F, 2.0F),
+			frame.addOrReplaceChild("upright_" + s, cube(TIMBER, sx * 12.0F - 1.0F, -21.0F, -2.0F, 2.0F, 23.0F, 2.0F), PartPose.ZERO);
+			stage[0].addOrReplaceChild("prop_" + s, cube(TIMBER, sx * 10.0F - 1.0F, -14.0F, -1.0F, 2.0F, 16.0F, 2.0F),
 				PartPose.offsetAndRotation(0.0F, 24.0F, -8.0F, -0.55F, 0.0F, 0.0F));
 			PartDefinition wheel = stage[0].addOrReplaceChild("wheel_" + s, CubeListBuilder.create(), PartPose.offset(sx * 14.0F, 24.0F - WHEEL, 4.0F));
 			for (int i = 0; i < 3; i++) {
@@ -105,18 +105,18 @@ public final class MantletRenderer extends EntityRenderer<Mantlet, MantletRender
 			}
 			wheel.addOrReplaceChild("hub", cube(IRON, -1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F), PartPose.ZERO);
 		}
-		frame.addOrReplaceChild("rail", cube(TIMBER, -13.0F, -28.0F, -2.0F, 26.0F, 2.0F, 2.0F), PartPose.ZERO);
+		frame.addOrReplaceChild("rail", cube(TIMBER, -13.0F, -21.0F, -2.0F, 26.0F, 2.0F, 2.0F), PartPose.ZERO);
 		stage[0].addOrReplaceChild("axle", cube(BAND, -15.0F, 24.0F - WHEEL - 1.0F, 3.0F, 30.0F, 2.0F, 2.0F), PartPose.ZERO);
 		// 1: the face, upright planks from the axle nearly to the top rail, with a slit left open at eye height
 		PartDefinition face = stage[1].addOrReplaceChild("face", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 24.0F - WHEEL, 4.0F, LEAN, 0.0F, 0.0F));
-		face.addOrReplaceChild("low", cube(TIMBER, -12.0F, -18.0F, 0.0F, 24.0F, 19.0F, 1.5F), PartPose.ZERO);
-		face.addOrReplaceChild("high", cube(TIMBER, -12.0F, -27.0F, 0.0F, 24.0F, 7.0F, 1.5F), PartPose.ZERO);
-		face.addOrReplaceChild("slit_l", cube(TIMBER, -12.0F, -20.0F, 0.0F, 8.0F, 2.0F, 1.5F), PartPose.ZERO);
-		face.addOrReplaceChild("slit_r", cube(TIMBER, 4.0F, -20.0F, 0.0F, 8.0F, 2.0F, 1.5F), PartPose.ZERO);
+		face.addOrReplaceChild("low", cube(TIMBER, -12.0F, -14.0F, 0.0F, 24.0F, 15.0F, 1.5F), PartPose.ZERO);
+		face.addOrReplaceChild("high", cube(TIMBER, -12.0F, -20.0F, 0.0F, 24.0F, 4.0F, 1.5F), PartPose.ZERO);
+		face.addOrReplaceChild("slit_l", cube(TIMBER, -12.0F, -16.0F, 0.0F, 8.0F, 2.0F, 1.5F), PartPose.ZERO);
+		face.addOrReplaceChild("slit_r", cube(TIMBER, 4.0F, -16.0F, 0.0F, 8.0F, 2.0F, 1.5F), PartPose.ZERO);
 		// 2: the second skin, cross battens on the face and an iron band along its foot
 		PartDefinition skin = stage[2].addOrReplaceChild("skin", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 24.0F - WHEEL, 4.0F, LEAN, 0.0F, 0.0F));
 		for (int i = 0; i < 3; i++) {
-			skin.addOrReplaceChild("batten_" + i, cube(TIMBER, -12.5F, -6.0F - i * 9.0F, 1.5F, 25.0F, 2.0F, 1.0F), PartPose.ZERO);
+			skin.addOrReplaceChild("batten_" + i, cube(TIMBER, -12.5F, -5.0F - i * 6.5F, 1.5F, 25.0F, 2.0F, 1.0F), PartPose.ZERO);
 		}
 		skin.addOrReplaceChild("band", cube(IRON, -12.5F, -1.0F, 1.5F, 25.0F, 2.0F, 1.0F), PartPose.ZERO);
 		return LayerDefinition.create(mesh, 128, 128);

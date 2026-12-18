@@ -18,9 +18,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * (siege-mantlet) A mantlet (our own): a tall wall of planks on two small wheels, propped from behind, with a slit to
- * look through. It's a shield to walk behind: arrows, bolts and stones that reach it stop in it (they wear it, and
- * enough of them break it up), so archers can come up close behind it. Crouch and walk into it to push it; it can be
+ * (siege-mantlet) A mantlet (our own): a chest-high wall of planks on two small wheels, propped from behind, with a
+ * slit to look through. It's a shield to walk behind: arrows, bolts and stones that reach it stop in it (they wear it,
+ * and enough of them break it up). Crouched behind it you're hidden; stand up and you can shoot over it, so archers
+ * can come up close behind it. Crouch and walk into it to push it; it can be
  * hitched to a horse or mule. Nobody sits at it and there's nothing to load or loose.
  */
 public final class Mantlet extends SiegeEngine {
@@ -38,7 +39,7 @@ public final class Mantlet extends SiegeEngine {
 		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("mantlet"));
 		TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<Mantlet>of(Mantlet::new, MobCategory.MISC)
 			.noLootTable()
-			.sized(1.8F, 2.0F)
+			.sized(1.8F, 1.45F)
 			.clientTrackingRange(10)
 			.updateInterval(2)
 			.build(key));
