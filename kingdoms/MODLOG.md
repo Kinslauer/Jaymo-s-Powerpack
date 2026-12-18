@@ -27544,3 +27544,7 @@ Andy's STALKER A-Life picks n1-n3 (2026-12-18), the fourth of six parts.
 - Mangonel Plans (crafted from paper, string and a log, or bought from a rich kingdom's armourer for 20 emeralds) set down a mangonel to build with hammer strikes: the war parties' stone thrower, on wheels. Winch the arm down twice with an empty hand, put a stone or a fire pot in the cup, sit and aim, and loose. It reaches less far than a trebuchet but can be pushed or hitched to a horse or mule, and sworn soldiers can crew it.
 - A war party's engine whose crew are all dead or downed can be taken: use it with an empty hand. Its mangonel becomes your mangonel, its field gun becomes your bombard (a kingdom's own wall guns can't be taken), and its mortar becomes your own mortar, kept like one you set down. A taken mortar no longer vanishes when the war party goes home.
 - Built; not played.
+
+## 0.23.10 (2026-12-18): The guild's stores: supply crates, banded spoils barrels and the gold hoard (#3777)
+
+A Supply Crate holds three rows, and a guild party setting out takes its food from the house's crates first. Spoils Barrels come banded in iron (three rows), gold (four) or diamond (six), each made from the band below with two more of its metal; trips home put their spoils in the biggest band first. A tavern's takings now pile up as a Gold Hoard that rises four steps, each a gold block's worth, before a new pile is begun; break one for nine gold ingots a step. A hoard by a chest or barrel makes a treasury just as gold blocks do.
