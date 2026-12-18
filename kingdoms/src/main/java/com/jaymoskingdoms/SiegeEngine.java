@@ -167,6 +167,11 @@ public abstract class SiegeEngine extends Entity {
 		return false;
 	}
 
+	/** (siege-mantlet) Whether one of your company can be called to crew it once it's up (a shield has nothing to work). */
+	protected boolean crewable() {
+		return true;
+	}
+
 	/** Whether it shoots flat at what it sees (a bolt), rather than lobbing over walls. */
 	protected boolean direct() {
 		return false;
@@ -506,6 +511,11 @@ public abstract class SiegeEngine extends Entity {
 			}
 			return;
 		}
+		if (!this.crewable()) {
+			// built: nothing to crew, so they go back to their company
+			this.relieve(level, null);
+			return;
+		}
 		if (v.getVehicle() != this) {
 			if (this.getPassengers().isEmpty() && v.distanceToSqr(this) < CREW_SIT * CREW_SIT && !Downed.isDowned(v)) {
 				v.startRiding(this);
@@ -742,7 +752,7 @@ public abstract class SiegeEngine extends Entity {
 				return InteractionResult.SUCCESS;
 			}
 		}
-		if (player.isShiftKeyDown() && held.isEmpty() && player instanceof ServerPlayer sp) {
+		if (player.isShiftKeyDown() && held.isEmpty() && player instanceof ServerPlayer sp && this.crewable()) {
 			// crouched, empty-handed: call one of your company to crew it, or send its crew off
 			return this.callCrew(level, sp);
 		}

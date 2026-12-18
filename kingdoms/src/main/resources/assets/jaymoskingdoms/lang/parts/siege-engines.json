@@ -55,5 +55,9 @@
   "item.jaymoskingdoms.covered_ram_plans": "Covered Ram Plans",
   "item.jaymoskingdoms.covered_ram_plans.tip": "A log with an iron head, slung under a roof on four wheels. Draw it back with an empty hand, then sit inside and attack to swing it at what's in front: wooden doors and gates go at once, walls crack and give way after a few blows.",
   "entity.jaymoskingdoms.covered_ram": "Covered Ram",
-  "hud.jaymoskingdoms.engine.covered_ram.draw": "Use with an empty hand to draw the ram back"
+  "hud.jaymoskingdoms.engine.covered_ram.draw": "Use with an empty hand to draw the ram back",
+  "item.jaymoskingdoms.mantlet_plans": "Mantlet Plans",
+  "item.jaymoskingdoms.mantlet_plans.tip": "A tall wall of planks on two wheels. Arrows, bolts and stones stop in it, so you can come up close behind it. Crouch and walk into it to push it.",
+  "entity.jaymoskingdoms.mantlet": "Mantlet",
+  "hud.jaymoskingdoms.engine.mantlet.push": "Crouch and walk into it to push it"
 }
