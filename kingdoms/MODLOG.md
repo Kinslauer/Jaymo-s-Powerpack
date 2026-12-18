@@ -27061,3 +27061,9 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Heart bubbles**: the heart up/down bubble shows only within 8 blocks with a clear line of sight, and never over someone you're fighting (target, hurt or hurt-by in the last 10 s, Powers lock-on). The server skips sending them for foes too (`FightFoes`, `ThoughtBubbles.felt`, `ThoughtBubblesClient`).
 - **Talk wheel**: future-world wordings for asking about work ("Got work for another gun?").
 - Built; not played.
+
+## 0.22.62 (2026-12-18): road page figure shows in spectator (#3718)
+
+- **Life story road page**: if you were in spectator when the road page opened, the preview drew no body (only the faith sigil behind it), because the player renderer hides a spectator's body. While the story draws you, you now read as not spectating, so the figure is drawn whole. Nothing else is affected.
+- `StoryFigure.unspectating` (set only around the figure's draw), new client mixin `SpectatorFigureMixin` on `Player.isSpectator`; `StoryFigure` made public for it.
+- Compiled; not played. Check: `/gamemode spectator`, then reopen the life story road page.
