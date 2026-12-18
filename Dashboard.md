@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 07:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 08:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -29,6 +29,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3699 The Reaper comes out on its own (Kingdoms, 2026-12-18)
 - [ ] #3698 hidden blade - no Stealth requirement, no jamming (Kingdoms, 2026-12-18)
 - [ ] #3697 The Rime Giant and Rime Spectre guard the frost giant's holds (Kingdoms, 2026-12-18)
+- [ ] #3696 The future's rooftops: crews and camps up top, deadly streets, flashlights with beams and batteries (Powers, Kingdoms, 2026-12-18)
 - [ ] #3695 Pack optimization picks: no join and leave freezes from Distant Horizons, quieter particles, faster start (Powers, Kingdoms, 2026-12-18)
 - [ ] #3694 Vanilla+: Particle Core's async particle ticking switched off once per install (Kitchen, 2026-12-18)
 - [ ] #3693 Boxing gear worn one piece to a hand: strap on, Hands place, snug glove look (Powers, Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3646 revived folk: no chat overlay, crumbs when fed, names only once known (Powers, Kingdoms, 2026-12-17)
 - [ ] #3645 the blow cue shows a monster's line, at full strength, round the crosshair when the lock is off screen (Powers, Kitchen, 2026-12-17)
 - [ ] #3644 Nobody spawns on roofs; idle folk walk down; wakes and starts keep off roofs (Kingdoms, 2026-12-17)
-- [ ] #3643 spirit tablets - Jung's tablet quest (Kingdoms, 2026-12-17)
-- …and 1599 older ones.
+- …and 1600 older ones.
 
 ## Health
 
