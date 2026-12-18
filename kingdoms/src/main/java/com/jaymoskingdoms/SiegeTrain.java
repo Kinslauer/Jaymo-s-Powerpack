@@ -30,6 +30,10 @@ import org.jspecify.annotations.Nullable;
  * work it through the siege, then push it home. Their shots break what they land on, the besieged's buildings
  * included (Andy: "nothing should be 'safe'"), and a mangonel with no foe in reach batters the seat itself. Kill its
  * crew and it stands silent where it was left; break it and it's gone. Engines aren't saved, as parties aren't.
+ * <p>
+ * (siege-war-trains; Andy, 2026-12-18) A great war's party brings a {@link Trebuchet} as well, carried in parts behind
+ * the march and put up {@link #TREBUCHET_STANDOFF} short of the seat by its crew, who then work it as a player's crew
+ * would ({@link SiegeEngine}): their own stones, at the foe in reach, else at the seat.
  */
 final class SiegeTrain {
 	/** Soldiers pushing each engine, and how many the party keeps marching beside them. */
@@ -38,6 +42,8 @@ final class SiegeTrain {
 	static final long ENGINE_TREASURY = 400L;
 	/** How far short of the enemy's seat each engine is set down (blocks). */
 	static final double MANGONEL_STANDOFF = 34.0, CANNON_STANDOFF = 20.0, MORTAR_STANDOFF = 28.0;
+	/** (siege-war-trains) A trebuchet is put up this far off: beyond a bow's reach, well within its own. */
+	static final double TREBUCHET_STANDOFF = 48.0;
 	/** Where engines muster: this far behind the soldiers, this far apart. */
 	static final double MUSTER_BEHIND = 4.0, MUSTER_APART = 4.0;
 	/** Its crew push from this far behind its middle, this far to either side (blocks); set down, they keep within this of it. */
@@ -58,7 +64,8 @@ final class SiegeTrain {
 	}
 
 	static @Nullable Haul haul(@Nullable Entity engine) {
-		return engine instanceof Mangonel m ? m.haul : engine instanceof Cannon c ? c.haul : engine instanceof FieldMortar f ? f.haul : null;
+		return engine instanceof Mangonel m ? m.haul : engine instanceof Cannon c ? c.haul : engine instanceof FieldMortar f ? f.haul
+			: engine instanceof SiegeEngine s ? s.haul : null;
 	}
 
 	// ---- mustering ---------------------------------------------------------------------------------------------------
@@ -76,7 +83,8 @@ final class SiegeTrain {
 		}
 		boolean guns = Muskets.afford(from, Muskets.ARM_TREASURY);
 		// 'c' a field gun, 'm' a mangonel, 'o' a mortar: guns bring a mortar beside them
-		char[] train = guns && great ? new char[] {'c', 'm', 'o'} : guns ? new char[] {'c', 'o'} : new char[] {'m'};
+		// (siege-war-trains) a great war's brings a trebuchet too, carried in parts and put up before the walls
+		char[] train = guns && great ? new char[] {'c', 'm', 'o', 't'} : guns ? new char[] {'c', 'o'} : great ? new char[] {'m', 't'} : new char[] {'m'};
 		double dx = muster.getX() - goal.getX(), dz = muster.getZ() - goal.getZ();
 		double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
 		float yaw = (float) (Mth.atan2(dx, -dz) * Mth.RAD_TO_DEG);
@@ -84,8 +92,8 @@ final class SiegeTrain {
 			if (hands.size() < CREW || party.soldiers.size() - party.crew.size() - CREW < MARCHERS_KEPT) {
 				return;
 			}
-			// (the third behind the first two)
-			double side = i == 2 ? 0.0 : (i == 0 ? 1.0 : -1.0) * MUSTER_APART, behind = i == 2 ? MUSTER_BEHIND * 2.0 : MUSTER_BEHIND;
+			// (the third behind the first two, the fourth behind it)
+			double side = i >= 2 ? 0.0 : (i == 0 ? 1.0 : -1.0) * MUSTER_APART, behind = MUSTER_BEHIND * Math.max(1, i);
 			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(
 				muster.getX() + dx / len * behind - dz / len * side, muster.getY(), muster.getZ() + dz / len * behind + dx / len * side));
 			if (!level.getFluidState(at).isEmpty() || !level.getFluidState(at.below()).isEmpty()) {
@@ -96,6 +104,13 @@ final class SiegeTrain {
 				Cannon c = Cannon.place(level, from, at, yaw);
 				c.haul = new Haul();
 				engine = c;
+			} else if (train[i] == 't') {
+				Trebuchet t = new Trebuchet(Trebuchet.TYPE, level);
+				t.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+				t.setDown(null);
+				t.haul = new Haul();
+				level.addFreshEntity(t);
+				engine = t;
 			} else if (train[i] == 'o') {
 				FieldMortar f = new FieldMortar(FieldMortar.TYPE, level);
 				f.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
@@ -150,7 +165,7 @@ final class SiegeTrain {
 				continue;
 			}
 			double standoff = home ? WarParties.HOME_REACH : engine instanceof Cannon ? CANNON_STANDOFF
-				: engine instanceof FieldMortar ? MORTAR_STANDOFF : MANGONEL_STANDOFF;
+				: engine instanceof FieldMortar ? MORTAR_STANDOFF : engine instanceof SiegeEngine ? TREBUCHET_STANDOFF : MANGONEL_STANDOFF;
 			double dx = goal.getX() + 0.5 - engine.getX(), dz = goal.getZ() + 0.5 - engine.getZ();
 			double far = Math.sqrt(dx * dx + dz * dz);
 			if (far <= standoff) {
@@ -159,6 +174,8 @@ final class SiegeTrain {
 					m.seat = home ? null : goal;
 				} else if (engine instanceof FieldMortar f) {
 					f.seat = home ? null : goal;
+				} else if (engine instanceof SiegeEngine e) {
+					e.warSeat = home ? null : goal;
 				}
 				if (haul.quiet) {
 					// (the lull: the gun left unmanned)
@@ -173,6 +190,8 @@ final class SiegeTrain {
 				m.seat = null;
 			} else if (engine instanceof FieldMortar f) {
 				f.seat = null;
+			} else if (engine instanceof SiegeEngine e) {
+				e.warSeat = null;
 			}
 			engine.ejectPassengers();
 			for (int i = 0; i < crew.size(); i++) {
@@ -237,7 +256,7 @@ final class SiegeTrain {
 	}
 
 	private static void poof(ServerLevel level, Entity engine) {
-		if (engine instanceof FieldMortar mortar && mortar.taken()) {
+		if (engine instanceof FieldMortar mortar && mortar.taken() || engine instanceof SiegeEngine s && s.haul == null) {
 			// (siege-mangonel) a player took it when its crew fell: it's theirs now
 			return;
 		}

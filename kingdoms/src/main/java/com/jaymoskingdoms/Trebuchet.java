@@ -141,6 +141,12 @@ public final class Trebuchet extends SiegeEngine {
 		return STEPS;
 	}
 
+	/** (siege-war-trains) A war party's crew brings its own stones. */
+	@Override
+	protected ItemStack warLoad() {
+		return new ItemStack(net.minecraft.world.item.Items.COBBLESTONE);
+	}
+
 	@Override
 	protected boolean work(ServerLevel level, LivingEntity by, ItemStack held) {
 		if (this.step() < WINCHES) {
