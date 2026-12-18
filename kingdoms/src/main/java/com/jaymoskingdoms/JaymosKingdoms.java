@@ -834,6 +834,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.traps.Runes.register();
 		// (0.7.573) or taken in by a village that thinks well enough of them
 		Shelter.register();
+		// (Andy, 2026-12-18: "more wakeup variety in overworld") who else finds one left for dead or out cold
+		Wakeups.register();
 		Hollows.register();
 		// (0.7.643) and the blight that turns one slowly, and the death mid-turn that finishes it
 		HollowBlight.register();

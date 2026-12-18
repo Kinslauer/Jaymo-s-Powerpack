@@ -226,6 +226,7 @@ public final class Wounds {
 		// (Andy, 2026-12-17) every wake opens the eyes slowly and leaves them lying on their back; taken out cold, carried in
 		WakeUp.register();
 		TakenCare.register();
+		Straps.register();
 		// Andy's picks E3 and E5: a minute for a reviver before a final death, and Limbo beside Reincarnate
 		Revival.register();
 		Limbo.register();

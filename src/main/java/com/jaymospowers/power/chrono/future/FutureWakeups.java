@@ -5,13 +5,13 @@ import com.jaymospowers.armory.TaczGuns;
 import com.jaymospowers.core.InWorld;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.wounds.Mortality;
+import com.jaymospowers.core.wounds.Straps;
 import com.jaymospowers.core.wounds.TakenCare;
 import com.jaymospowers.power.zfighter.ZFighterLineage;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.jaymospowers.rig.Rig;
 import com.jaymospowers.rig.RigFrame;
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -21,13 +21,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -35,9 +32,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -128,7 +122,7 @@ public final class FutureWakeups {
 	/** Spare magazines the militia hand a recruit. */
 	static final int MAGS = 3;
 	/** Heaves to get out of the lab's straps; at most one counts each this many ticks. */
-	static final int HEAVES = 12, HEAVE_GAP = 4;
+	static final int HEAVES = 12;
 	/** The troopers hunt one who broke out till they're this far (blocks) from the outpost; troopers this near them join in. */
 	static final double HUNT_CLEAR = 100.0, HUNT_NEAR = 48.0;
 	static final int HUNT_EVERY = 40;
@@ -162,9 +156,6 @@ public final class FutureWakeups {
 	/** A lab change you carry for good ({@code graft:<slot>}, {@code cold}, {@code scar}). Kept through death. */
 	public static final AttachmentType<List<String>> LAB = AttachmentRegistry.create(JaymosPowers.id("future_lab_marks"),
 		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
-	/** Strapped down in the lab: where (packed), for the client to send heaves. */
-	public static final AttachmentType<Long> STRAPPED = AttachmentRegistry.create(JaymosPowers.id("future_strapped"),
-		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
 	/** Owed the raiders and didn't pay: a party comes the next time they're in the future. Kept through death. */
 	public static final AttachmentType<Boolean> COLLECT = AttachmentRegistry.create(JaymosPowers.id("future_debt_collect"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
@@ -174,17 +165,6 @@ public final class FutureWakeups {
 	/** A pilot who stays at a camp, and an Omen that stays below it (not swept away with the roaming ones). */
 	public static final String CAMP_PILOT = "jaymospowers_camp_pilot", CAMP_OMEN = "jaymospowers_camp_omen";
 	static final Identifier SCAR_ID = JaymosPowers.id("future_lab_scar"), LIMP_ID = JaymosPowers.id("future_lab_limp");
-
-	/** The client's heave against the straps (the struggle keys). */
-	public record Heave() implements CustomPacketPayload {
-		public static final Type<Heave> TYPE = new Type<>(JaymosPowers.id("future_strap_heave"));
-		public static final StreamCodec<ByteBuf, Heave> CODEC = StreamCodec.unit(new Heave());
-
-		@Override
-		public Type<Heave> type() {
-			return TYPE;
-		}
-	}
 
 	/** An Omen carrying one to a camp. */
 	private static final class Ride {
@@ -203,8 +183,6 @@ public final class FutureWakeups {
 	}
 
 	private static final Map<UUID, Ride> RIDES = new HashMap<>();
-	/** Heaves so far against the straps, and when the last counted. */
-	private static final Map<UUID, long[]> HEAVED = new HashMap<>();
 	/** Broke out of the lab: the outpost's fire they're hunted from. */
 	private static final Map<UUID, BlockPos> HUNTS = new HashMap<>();
 	/** Said once they come round (a welcome, a debt, the Worky's question). */
@@ -215,13 +193,10 @@ public final class FutureWakeups {
 
 	static void init() {
 		Mortality.WAKEUPS.add(FutureWakeups::wake);
-		PayloadTypeRegistry.serverboundPlay().register(Heave.TYPE, Heave.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Heave.TYPE, (payload, context) -> heave(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(FutureWakeups::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.getPlayer().getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RIDES.clear();
-			HEAVED.clear();
 			HUNTS.clear();
 			ON_WAKE.clear();
 		});
@@ -229,7 +204,6 @@ public final class FutureWakeups {
 
 	private static void forget(UUID id) {
 		RIDES.remove(id);
-		HEAVED.remove(id);
 		HUNTS.remove(id);
 		ON_WAKE.remove(id);
 	}
@@ -553,8 +527,7 @@ public final class FutureWakeups {
 				p.setAttached(LAB, marks);
 				keepMarks(p);
 			}
-			p.setAttached(STRAPPED, at.asLong());
-			HEAVED.remove(p.getUUID());
+			Straps.strap(p, at, HEAVES, q -> alarm(q, at));
 			whenAwake(p, q -> q.sendOverlayMessage(Component.translatable("hud.jaymospowers.future.strapped")));
 			JaymosPowers.LOGGER.info("{} woke in a trooper outpost's lab ({})", p.getScoreboardName(), mark);
 		});
@@ -648,31 +621,16 @@ public final class FutureWakeups {
 
 	/** Strapped down in the lab (the troopers leave them be till they're out). */
 	public static boolean strapped(Entity entity) {
-		return entity instanceof Player player && player.hasAttached(STRAPPED);
+		return Straps.strapped(entity);
 	}
 
-	/** A heave against the straps: enough, and they're out, and the alarm goes up. */
-	private static void heave(ServerPlayer player) {
-		Long at = player.getAttached(STRAPPED);
-		if (at == null || !(player.level() instanceof ServerLevel level) || Downed.isDowned(player) && !Downed.awake(player)) {
+	/** Out of the lab's straps (Straps): the alarm goes up, and the outpost's troopers hunt them. */
+	private static void alarm(ServerPlayer player, BlockPos at) {
+		if (!(player.level() instanceof ServerLevel level) || level.dimension() != Future.FUTURE) {
 			return;
 		}
-		long now = level.getGameTime();
-		long[] h = HEAVED.computeIfAbsent(player.getUUID(), k -> new long[] {0L, 0L});
-		if (now - h[1] < HEAVE_GAP) {
-			return;
-		}
-		h[1] = now;
-		h[0]++;
-		level.playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.6F, 0.7F + level.getRandom().nextFloat() * 0.3F);
-		player.sendOverlayMessage(Component.translatable("hud.jaymospowers.future.straps", (int)h[0], HEAVES));
-		if (h[0] < HEAVES) {
-			return;
-		}
-		player.removeAttached(STRAPPED);
-		HEAVED.remove(player.getUUID());
-		FutureRoofs.Roof outpost = FutureRoofs.at(BlockPos.of(at));
-		BlockPos fire = outpost == null ? BlockPos.of(at) : outpost.fire();
+		FutureRoofs.Roof outpost = FutureRoofs.at(at);
+		BlockPos fire = outpost == null ? at : outpost.fire();
 		HUNTS.put(player.getUUID(), fire);
 		level.playSound(null, fire, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.0F, 1.2F);
 		level.playSound(null, fire, SoundEvents.BELL_RESONATE, SoundSource.HOSTILE, 1.5F, 1.0F);
@@ -691,24 +649,8 @@ public final class FutureWakeups {
 		JaymosPowers.LOGGER.info("{} broke out of a trooper outpost's lab", player.getScoreboardName());
 	}
 
-	/** Strapped: kept on the table. Hunted: the outpost's troopers after them till they're clear. */
+	/** Hunted: the outpost's troopers after them till they're clear. */
 	private static void hold(MinecraftServer server) {
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			Long at = player.getAttached(STRAPPED);
-			if (at == null) {
-				continue;
-			}
-			Vec3 spot = Vec3.atBottomCenterOf(BlockPos.of(at));
-			if (player.level().dimension() != Future.FUTURE || !player.isAlive()) {
-				// (left the future some other way, or died there: the straps don't follow)
-				player.removeAttached(STRAPPED);
-				continue;
-			}
-			if (player.position().distanceToSqr(spot) > 0.25) {
-				player.teleportTo(spot.x, spot.y, spot.z);
-			}
-			player.setDeltaMovement(Vec3.ZERO);
-		}
 		if (HUNTS.isEmpty() || server.getTickCount() % HUNT_EVERY != 0) {
 			return;
 		}

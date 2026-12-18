@@ -34,7 +34,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Nor a Mohknee camp and the pillager band living with it at each other ({@link com.jaymoskingdoms.MohkneeBands#spares}).
  * Nor a raid's raiders and a Night Bleeder villager who came with it at each other ({@link com.jaymoskingdoms.NpcVampires#raidSpares}).
  * Nor one dozing at a camp's post, at anyone, till it wakes ({@link com.jaymoskingdoms.CampPosts#dozing}), nor (Andy,
- * 2026-12-18) one asleep at a camp's night, till it's up ({@link com.jaymoskingdoms.CampNights#asleep}).
+ * 2026-12-18) one asleep at a camp's night, till it's up ({@link com.jaymoskingdoms.CampNights#asleep}). Nor a hedge witch
+ * who took one in, a troll owed its toll, or a wakeup's sleeper ({@link com.jaymoskingdoms.Wakeups#spares}).
  */
 @Mixin(LivingEntity.class)
 public abstract class ThrallTargetMixin {
@@ -63,7 +64,8 @@ public abstract class ThrallTargetMixin {
 			|| (Object)this instanceof Mob fleeing && com.jaymoskingdoms.Dread.frightened(fleeing)
 			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)
 			|| com.jaymoskingdoms.CampPosts.dozing((LivingEntity)(Object)this)
-			|| com.jaymoskingdoms.CampNights.asleep((LivingEntity)(Object)this)) {
+			|| com.jaymoskingdoms.CampNights.asleep((LivingEntity)(Object)this)
+			|| com.jaymoskingdoms.Wakeups.spares((LivingEntity)(Object)this, target)) {
 			cir.setReturnValue(false);
 		}
 	}

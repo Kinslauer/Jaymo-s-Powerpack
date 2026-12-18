@@ -83,5 +83,20 @@
 	"message.jaymospowers.mortality.wake.future_lab": "You wake under white light, strapped to a table. Something has been done to you.",
 	"message.jaymospowers.mortality.wake.future_recruit": "You wake among white plate and cold faces. They're fitting you with a Rig of your own.",
 	"message.jaymospowers.mortality.wake.future_raiders": "You wake to rough hands and laughter. They dug you out, and your pack feels lighter.",
-	"message.jaymospowers.mortality.wake.future_truck": "You wake in the dark of a stalled truck, your wounds bound. Something small is humming over you."
+	"message.jaymospowers.mortality.wake.future_truck": "You wake in the dark of a stalled truck, your wounds bound. Something small is humming over you.",
+	"message.jaymospowers.mortality.wake.home": "You wake in your own bed. Someone of yours found you and brought you home.",
+	"message.jaymospowers.mortality.wake.witch": "You wake on a straw cot under hanging herbs. Something bitter is drying on your wounds.",
+	"message.jaymospowers.mortality.wake.grove": "You wake under green boughs, bound in leaves and moss. Someone is humming nearby.",
+	"message.jaymospowers.mortality.wake.temple": "You wake to incense and quiet prayer. Your wounds are dressed in clean linen.",
+	"message.jaymospowers.mortality.wake.inn": "You wake in a rented bed to the smell of stew. Someone carried you in off the road.",
+	"message.jaymospowers.mortality.wake.fishers": "You wake in a fisher's bed, salt in your hair. They pulled you out of the water.",
+	"message.jaymospowers.mortality.wake.campfire": "You wake by a small fire. A stranger has bound your wounds and sits across the flames.",
+	"message.jaymospowers.mortality.wake.cart": "You wake in the back of a cart, rocking along the road among sacks and crates.",
+	"message.jaymospowers.mortality.wake.den": "You wake in a hollow that stinks of fur and old meat. Bones everywhere. Something is breathing beside you.",
+	"message.jaymospowers.mortality.wake.troll": "You wake penned in like a goat. A troll is watching you, and it wants paying.",
+	"message.jaymospowers.mortality.wake.cellar": "You wake chained in the cold dark, weak and pale. There are marks on your neck.",
+	"message.jaymospowers.mortality.wake.slab": "You wake strapped to a stone slab under a pale blue light. The dead stand along the walls.",
+	"message.jaymospowers.mortality.wake.looted": "You wake where you fell, stripped bare. Their tracks lead away.",
+	"message.jaymospowers.mortality.wake.buried": "You wake in the dark with earth pressing down on you. They buried you.",
+	"message.jaymospowers.mortality.wake.bounty": "You wake on cold stone behind bars. Someone collected the price on your head."
 }

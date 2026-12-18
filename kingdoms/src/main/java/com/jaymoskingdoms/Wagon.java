@@ -456,7 +456,9 @@ public final class Wagon extends Entity {
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return (this.kind() == CARRIAGE || this.kind() == RICKSHAW || this.kind() == CAB || this.kind() == COACH || this.kind() == SKIFF) && this.getPassengers().isEmpty();
+		// (or one found by the road and laid in a caravan's cart: Wakeups)
+		return (this.kind() == CARRIAGE || this.kind() == RICKSHAW || this.kind() == CAB || this.kind() == COACH || this.kind() == SKIFF
+			|| Wakeups.stowaway(passenger, this)) && this.getPassengers().isEmpty();
 	}
 
 	@Override
