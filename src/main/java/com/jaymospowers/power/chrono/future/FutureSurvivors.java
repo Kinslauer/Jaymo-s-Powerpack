@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.mojang.serialization.Codec;
 import java.lang.reflect.Method;
@@ -260,6 +261,7 @@ public final class FutureSurvivors {
 		}
 		FutureCrews.enlist(man, crew);
 		arm(man, random);
+		dress(man);
 		ready(man);
 		MEN.add(man);
 		return man;
@@ -277,9 +279,18 @@ public final class FutureSurvivors {
 	/** {@code man}, made elsewhere as one of them (a salvager's crewmate come down to a base), armed and counted as theirs. */
 	static Mob taken(Mob man) {
 		arm(man, man.getRandom());
+		dress(man);
 		ready(man);
 		MEN.add(man);
 		return man;
+	}
+
+	/**
+	 * Dressed for their crew (Andy, 2026-12-18: "them still being in medieval kit or naked makes no sense"): Kingdoms'
+	 * {@code FutureWear} puts one of MCA's people in their crew's clothes, now that the crew is on them. Nothing without it.
+	 */
+	private static void dress(Mob man) {
+		KingdomsCompat.call("FutureWear", "dress", new Class<?>[] {Entity.class}, null, man);
 	}
 
 	/** A fighter's toughness. */

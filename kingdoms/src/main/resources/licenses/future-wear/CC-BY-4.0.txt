@@ -1,0 +1,4 @@
+"Human Era: Vanilla Military" by BishopMCNuggets (https://modrinth.com/resourcepack/vanilla-military-guns-vehicles-soldiers)
+is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+The parts used, and what was changed, are listed in NOTICE beside this file.
