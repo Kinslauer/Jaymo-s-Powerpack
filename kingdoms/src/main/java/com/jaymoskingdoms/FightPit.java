@@ -77,9 +77,9 @@ public final class FightPit {
 	/**
 	 * The fight: an exchange every this many ticks (the one who leads it throws on its first tick, the other half an
 	 * exchange later, so the blows come one after another); each fighter swings with this chance; at most this many
-	 * exchanges.
+	 * exchanges. (Andy, 2026-12-18: NPC fist fighters at vanilla pace) the two trade a blow every 5 ticks, each his own every 10.
 	 */
-	static final int EXCHANGE_TICKS = 16, MOST_EXCHANGES = 240;
+	static final int EXCHANGE_TICKS = 10, MOST_EXCHANGES = 240;
 	static final float SWING_CHANCE = 0.6F;
 	/**
 	 * A villager's footwork in the fight (every tick, in place of his brain: {@link #brainStep}), by his boxing style
@@ -114,7 +114,7 @@ public final class FightPit {
 	 * A villager's blow is thrown (his arm swings, his punch winds up) and lands this many ticks later, once the punch is
 	 * at full reach; it whiffs if his man got this much further than his reach off meanwhile.
 	 */
-	public static final int PIT_WINDUP = 5;
+	public static final int PIT_WINDUP = 2;
 	static final double WHIFF_SLACK = 0.5;
 	/** A blow turned: the Long Guard covers up this often (else pulls back from it); the guard is shown this long (ticks). */
 	static final float LONG_COVER_CHANCE = 0.6F;
