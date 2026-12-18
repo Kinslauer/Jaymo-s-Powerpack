@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3762 Your guild's members live at your tavern (Kingdoms, 2026-12-18)
+- [ ] #3761 Siege engines part 9: the arrow cart (Kingdoms, 2026-12-18)
+- [ ] #3760 Gun jams: every modern gun, twice as often wet, three kinds, R clears, NPCs jam too (Powers, Kingdoms, 2026-12-18)
 - [ ] #3759 Your own guild tavern, grown tier by tier (Kingdoms, 2026-12-18)
+- [ ] #3758 A-Life board: one way of travelling unseen, places, roaming bands (Kingdoms, 2026-12-18)
 - [ ] #3757 Siege engines part 8: the bombard (Kingdoms, 2026-12-18)
 - [ ] #3756 Blasts, falling trees and collapses heard far off (Powers, Kingdoms, 2026-12-18)
 - [ ] #3755 Siege engines part 7: walls crack before they break (Kingdoms, 2026-12-18)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3705 Faster new land: carver biomes and Dynamic Waters' biome checks worked out once (Powers, 2026-12-18)
 - [ ] #3704 unarmed pace by Finesse, both fists in the default strings (Powers, Kingdoms, 2026-12-18)
 - [ ] #3702 Fighting knuckles, the Rimeclaw and the Glass Gauntlet worn over the fist (Powers, 2026-12-18)
-- [ ] #3701 spears reach 4 blocks, NPC reach without the two-handed stretch (Powers, Kingdoms, 2026-12-18)
-- [ ] #3700 creative baubles need no bond, Alt with no direction backdodges (Powers, Kingdoms, Kitchen, 2026-12-18)
-- [ ] #3699 The Reaper comes out on its own (Kingdoms, 2026-12-18)
-- [ ] #3698 hidden blade - no Stealth requirement, no jamming (Kingdoms, 2026-12-18)
-- …and 1653 older ones.
+- …and 1657 older ones.
 
 ## Health
 
