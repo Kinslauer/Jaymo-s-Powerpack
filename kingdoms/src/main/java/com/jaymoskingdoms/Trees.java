@@ -714,6 +714,8 @@ public final class Trees {
 		if (sink == null && cutter instanceof ServerPlayer player && FelledCompat.loaded()) {
 			int felled = FelledCompat.fell(level, cut, above, player, way);
 			if (felled > 0) {
+				// heard far off as it goes (FarHeard; its landing is FelledCompat's)
+				FarHeard.crack(level, Vec3.atCenterOf(cut), above.size());
 				return felled;
 			}
 		}

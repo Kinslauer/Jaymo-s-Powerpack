@@ -209,6 +209,7 @@
 		"ScreenShakeExplosionMixin",
 		"BlastSoundEngineMixin",
 		"BlastDeafMixin",
+		"FarSoundVolumeMixin",
 		"VariedSoundEngineMixin",
 		"SoundStallMixin",
 		"SoundTuningEngineMixin",

@@ -327,6 +327,8 @@ public final class FallingTree extends Entity {
 		tree.sink = sink;
 		level.addFreshEntity(tree);
 		level.playSound(null, cut, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.4F, 0.5F);
+		// heard far off as it goes (FarHeard; its landing is FallSounds.crash's)
+		FarHeard.crack(level, Vec3.atCenterOf(cut), logs.size());
 		return tree;
 	}
 
