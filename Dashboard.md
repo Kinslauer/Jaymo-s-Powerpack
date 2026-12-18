@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3753 Chrono leap winds up with rewind and motes (Powers, 2026-12-18)
+- [ ] #3751 The repeaters on TaCZ, and no loading bar on crossbows (Powers, 2026-12-18)
+- [ ] #3749 People hold weapon sides (KingdomCome: Combat - Continue, NPCs) (Powers, Kingdoms, 2026-12-18)
+- [ ] #3748 Siege engines part 5: your company crews them (Kingdoms, 2026-12-18)
+- [ ] #3747 Taverns that sound full: crowd talk, clinking mugs, the supper bell and a welcome at the door (Kingdoms, 2026-12-18)
+- [ ] #3746 The fire cannon on TaCZ, and a one-handed pistol (Powers, Kingdoms, 2026-12-18)
 - [ ] #3745 defending as KingdomCome: Combat - Continue (Powers, 2026-12-18)
 - [ ] #3744 Siege engines part 4: pushing and hitching (Kingdoms, 2026-12-18)
 - [ ] #3743 the Nethermaw: a lava leviathan you can ride across the Nether's lava seas (Kingdoms, 2026-12-18)
@@ -75,13 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3693 Boxing gear worn one piece to a hand: strap on, Hands place, snug glove look (Powers, Kingdoms, 2026-12-18)
 - [ ] #3692 Blades cut by chance, and no blood without a cut (Powers, 2026-12-18)
 - [ ] #3691 Wild crows, and bodies that draw birds by how many lie together (Kingdoms, 2026-12-18)
-- [ ] #3690 spawn-area world fixes - sunken pirate ships, raft chimney walls, nether tp link, leaf drops (Kingdoms, 2026-12-18)
-- [ ] #3689 Fists' guard lines are the Arrow Slit, Long Guard and Bastion guards (Powers, 2026-12-18)
-- [ ] #3688 berry bushes never down you; crawling no longer bleeds you out in seconds (Powers, 2026-12-18)
-- [ ] #3687 Rotted-to-bone bodies carry rotten flesh, not fresh meat (Kitchen, 2026-12-18)
-- [ ] #3685 Barbarian camps built from Deserters Camps and It Takes a Pillage pieces (Kingdoms, 2026-12-18)
-- [ ] #3684 Slip the shackle on the ] wheel's Utility slice while you're in one (Powers, 2026-12-18)
-- …and 1640 older ones.
+- …and 1646 older ones.
 
 ## Health
 
