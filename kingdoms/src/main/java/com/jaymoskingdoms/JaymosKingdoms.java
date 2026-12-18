@@ -321,6 +321,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		RoadWord.register();
 		NamedParties.register();
 		BoardLairs.register();
+		BoardLand.register();
+		TownCatchUp.register();
+		RideAlong.register();
 		Retinue.register();
 		Audiences.register();
 		Doorways.register();

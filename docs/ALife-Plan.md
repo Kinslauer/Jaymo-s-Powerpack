@@ -43,6 +43,10 @@ on b1: "expand on what each can do now that all systems are connected". Main pac
    outside take losses (word); off-screen realm patrol fights add war tension, fighting bandits together warms realms;
    contested spots (wells, crossroads shrines, road fires) shared or fought over; pay a caravan master or band leader to
    ride along, skip ahead by sleeping in the cart, ambushes still possible.
+   Built: `TownCatchUp` (`town_seen`; people by hour, fields, hand gatherers' stores, burials), `BoardLand` (hazard
+   shelter + losses with word `caught_*`, rival patrol clashes 25% and tension, bandits fought together ease it, wells,
+   crossroads and shrines shared or `spot_quarrel`), `RideAlong` (hails RIDE_ALONG/RIDE_SLEEP/RIDE_LEAVE, fare, waits for
+   the rider, sleep = set down 24 short with an ambush chance).
 
 Lore: one entry per part, waiting for Andy's OK each time (part 1 "The roads are never empty" approved 2026-12-18; part 2 draft:
 /mnt/project-files/alife-picks/lore-draft-2.md).
