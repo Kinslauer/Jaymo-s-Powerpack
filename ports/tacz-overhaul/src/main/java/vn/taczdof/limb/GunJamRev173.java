@@ -164,9 +164,16 @@ public final class GunJamRev173 {
       }
    }
 
+   /** Told on the client when its player pulls the trigger on a jammed gun: the dry click (JamsClient). */
+   public static volatile java.util.function.@org.jspecify.annotations.Nullable Consumer<LivingEntity> DRY;
+
    public static void shoot(GunShootEvent var0) {
       if (jammed(var0.getGunItemStack())) {
          var0.setCanceled(true);
+         java.util.function.Consumer<LivingEntity> dry = DRY;
+         if (dry != null && var0.getLogicalSide().isClient()) {
+            dry.accept(var0.getShooter());
+         }
       }
    }
 

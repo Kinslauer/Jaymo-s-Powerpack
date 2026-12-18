@@ -57,14 +57,37 @@ public final class TaczPerks {
 		paceJams();
 	}
 
-	/** Tells the TaCZ Overhaul port's jams ({@code vn.taczdof.limb.Jams#PACE}) how fast each player clears one. */
+	/**
+	 * Tells the TaCZ Overhaul port's jams ({@code vn.taczdof.limb.Jams}) how fast each player clears one ({@code PACE}), and
+	 * hears of each clear starting ({@code ON_CLEAR}: {@link #clearing}).
+	 */
 	private static void paceJams() {
 		try {
-			Class.forName("vn.taczdof.limb.Jams").getField("PACE").set(null,
+			Class<?> jams = Class.forName("vn.taczdof.limb.Jams");
+			jams.getField("PACE").set(null,
 				(java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player>) p -> p instanceof ServerPlayer sp ? clearPace(sp) : 1.0);
+			jams.getField("ON_CLEAR").set(null,
+				(java.util.function.BiConsumer<net.minecraft.world.entity.LivingEntity, Integer>) TaczPerks::clearing);
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
-			// no Overhaul port: no jams to clear
+			// no Overhaul port (or an older one): no jams to clear, or none heard of
 		}
+	}
+
+	/**
+	 * (Andy's gun jam picks, 2026-12-18) {@code who} has started clearing a jammed gun, {@code ticks} long: they call
+	 * "Jammed!" (a speech bubble, an NPC in its own voice), and friends near them step up to cover them till it's cleared
+	 * ({@link BreakOff#coverJam}).
+	 */
+	static void clearing(net.minecraft.world.entity.LivingEntity who, int ticks) {
+		if (!(who.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+			return;
+		}
+		if (who instanceof net.minecraft.world.entity.Mob mob) {
+			Callouts.say(mob, "jammed", Comrades.target(mob), true);
+		} else {
+			Speech.say(level, who, net.minecraft.network.chat.Component.translatable("comrades.jaymoskingdoms.jammed.player"), Speech.WHITE, JAM_CALL_RANGE);
+		}
+		BreakOff.coverJam(level, who, ticks);
 	}
 
 	/**
@@ -76,6 +99,9 @@ public final class TaczPerks {
 		float gunslinger = Paths.strength(player, PlayerClass.MARKSMAN, "gunslinger");
 		return pace / Math.max(0.2, 1.0 - Paths.GUNSLINGER_LOAD * gunslinger);
 	}
+
+	/** How far a "Jammed!" call carries (blocks). */
+	static final double JAM_CALL_RANGE = 24.0;
 
 	private static @Nullable Method reloadEntity, reloadGun, reloadSide, fireShooter, fireGun, fireSide, fireCancel;
 

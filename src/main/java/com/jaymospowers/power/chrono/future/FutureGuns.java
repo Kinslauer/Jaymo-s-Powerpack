@@ -382,7 +382,7 @@ public final class FutureGuns {
 		long now = level.getGameTime();
 		Long done = CLEARING.get(mob);
 		if (done == null) {
-			int ticks = Math.max(1, com.jaymospowers.armory.OverhaulJams.clearTicks(mob, held));
+			int ticks = Math.max(1, com.jaymospowers.armory.OverhaulJams.beginClear(mob, held));
 			CLEARING.put(mob, now + ticks);
 			BURST.remove(mob);
 			AIMING.remove(mob);

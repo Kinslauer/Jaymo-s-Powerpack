@@ -6,14 +6,17 @@ import com.tacz.guns.resource.index.CommonGunIndex;
 import com.tacz.guns.resource.pojo.data.gun.Bolt;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -47,7 +50,12 @@ import vn.taczdof.port.StackTag;
  * <li><b>Clearing</b>: R on a jammed gun ({@link ClearJam}) clears it in the kind's time ({@link #CLEAR_TICKS}), quicker by
  * the pace the pack gives ({@link #PACE}: a Marksman, a Gunslinger). Inspect no longer clears.</li>
  * <li><b>NPCs</b> firing a TaCZ gun through the pack's own code wear it and jam with the same odds ({@link #npcShot}), and
- * take the same time to clear it ({@link #clearTicks}).</li>
+ * take the same time to clear it ({@link #beginNpcClear}).</li>
+ * <li><b>Seen and heard</b>: each clear is sent to whoever can see the one clearing ({@link ClearShown}), whose clients draw
+ * the shared clear move (JamPose, first and third person) and play the gun's rack, the magazine out and in, and the
+ * stuck case flipping out. Others hear the dry click of the shot that jammed; you hear yours when you pull the trigger
+ * on the jammed gun. The pack hears of each clear starting ({@link #ON_CLEAR}: Jaymo's Kingdoms calls "Jammed!" and has
+ * companions cover you).</li>
  * </ul>
  * The jam lives on the gun ({@code TaCZOverhaulJam173}: 0 none, else its kind), so a jammed gun picked up stays jammed.
  */
@@ -71,6 +79,11 @@ public final class Jams {
 	 * TaczPerks): a Marksman's quick hands, more for a Gunslinger.
 	 */
 	public static volatile ToDoubleFunction<Player> PACE = player -> 1.0;
+	/**
+	 * Told when someone starts clearing a jam, with how long it takes (ticks). Jaymo's Kingdoms sets it by reflection (its
+	 * TaczPerks): the "Jammed!" call and companions stepping up to cover.
+	 */
+	public static volatile @Nullable BiConsumer<LivingEntity, Integer> ON_CLEAR;
 	/** More ways a shooter counts as wet, set by the pack (null: none). */
 	public static volatile @Nullable Predicate<LivingEntity> WET;
 
@@ -85,6 +98,7 @@ public final class Jams {
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(ClearJam.TYPE, ClearJam.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ClearJam.TYPE, (payload, context) -> start(context.player()));
+		PayloadTypeRegistry.clientboundPlay().register(ClearShown.TYPE, ClearShown.CODEC);
 	}
 
 	/** The TaCZ gun id of {@code stack}, or "". */
@@ -194,8 +208,9 @@ public final class Jams {
 		int kind = pick(gun, random);
 		StackTag.putInt(gun, GunJamRev173.TAG, kind);
 		if (shooter.level() instanceof ServerLevel level) {
-			// the dry click of a gun that didn't cycle
-			level.playSound(null, shooter.getX(), shooter.getEyeY(), shooter.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.6F, 1.6F);
+			// the dry click of a gun that didn't cycle, for everyone else (a player hears their own on the next pull)
+			level.playSound(shooter instanceof Player player ? player : null, shooter.getX(), shooter.getEyeY(), shooter.getZ(),
+				SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.6F, 1.6F);
 		}
 		return kind;
 	}
@@ -229,15 +244,54 @@ public final class Jams {
 		return Math.max(FASTEST_CLEAR, (int) Math.round(CLEAR_TICKS[kind] / pace));
 	}
 
-	/** {@code gun}'s jam cleared, by {@code by}: the rack of the action. */
+	/**
+	 * An NPC starts clearing {@code gun}: shown to those nearby as a player's clear is, and the pack told. Answers how long it
+	 * takes (ticks; 0 if it isn't jammed); the NPC clears it ({@link #clear}) when that's up. Jaymo's Powers calls it by
+	 * reflection.
+	 */
+	public static int beginNpcClear(LivingEntity who, ItemStack gun) {
+		int ticks = clearTicks(who, gun);
+		if (ticks > 0) {
+			began(who, kind(gun), ticks);
+		}
+		return ticks;
+	}
+
+	/** A clear of a jam of {@code kind} begun by {@code who}, taking {@code ticks}: shown, and the pack told. */
+	private static void began(LivingEntity who, int kind, int ticks) {
+		show(who, kind, ticks);
+		BiConsumer<LivingEntity, Integer> hook = ON_CLEAR;
+		if (hook != null) {
+			try {
+				hook.accept(who, ticks);
+			} catch (RuntimeException | LinkageError e) {
+				ON_CLEAR = null;
+			}
+		}
+	}
+
+	/** {@code who}'s clear (a jam of {@code kind}, {@code ticks} long; 0 ticks: called off) sent to everyone who can see it. */
+	static void show(LivingEntity who, int kind, int ticks) {
+		if (who.level().isClientSide()) {
+			return;
+		}
+		ClearShown shown = new ClearShown(who.getId(), kind, ticks);
+		for (ServerPlayer watcher : PlayerLookup.tracking(who)) {
+			if (watcher != who && ServerPlayNetworking.canSend(watcher, ClearShown.TYPE)) {
+				ServerPlayNetworking.send(watcher, shown);
+			}
+		}
+		if (who instanceof ServerPlayer self && ServerPlayNetworking.canSend(self, ClearShown.TYPE)) {
+			ServerPlayNetworking.send(self, shown);
+		}
+	}
+
+	/** {@code gun}'s jam cleared, by {@code by}: the rack of the action (heard on the clients, with the clear move). */
 	public static void clear(LivingEntity by, ItemStack gun) {
 		if (kind(gun) == NONE) {
 			return;
 		}
 		StackTag.putInt(gun, GunJamRev173.TAG, NONE);
-		if (by.level() instanceof ServerLevel level) {
-			level.playSound(null, by.getX(), by.getEyeY(), by.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.PLAYERS, 0.7F, 1.5F);
-		}
 		if (by instanceof Player player) {
 			player.getInventory().setChanged();
 		}
@@ -255,7 +309,9 @@ public final class Jams {
 			return;
 		}
 		long now = player.level().getGameTime();
-		CLEARING.put(player, new Clearing(gun, player.getInventory().getSelectedSlot(), now + clearTicks(player, gun)));
+		int ticks = clearTicks(player, gun);
+		CLEARING.put(player, new Clearing(gun, player.getInventory().getSelectedSlot(), now + ticks));
+		began(player, kind(gun), ticks);
 	}
 
 	/** Each server tick of a player: a clear going on, and water or mud on the guns in hand. */
@@ -266,6 +322,7 @@ public final class Jams {
 			if (!player.isAlive() || player.getMainHandItem() != going.gun || player.getInventory().getSelectedSlot() != going.slot) {
 				// put away or dropped mid-clear: it's still jammed
 				CLEARING.remove(player);
+				show(player, NONE, 0);
 			} else if (now >= going.done) {
 				CLEARING.remove(player);
 				clear(player, going.gun);
@@ -295,6 +352,19 @@ public final class Jams {
 	}
 
 	private record Clearing(ItemStack gun, int slot, long done) {
+	}
+
+	/** {@code entity} clearing a jam of {@code kind} over {@code ticks} from now; 0 ticks: the clear called off (server to client). */
+	public record ClearShown(int entity, int kind, int ticks) implements CustomPacketPayload {
+		public static final Type<ClearShown> TYPE = new Type<>(Identifier.parse("taczoverhaul:clear_shown"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ClearShown> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, ClearShown::entity, ByteBufCodecs.VAR_INT, ClearShown::kind, ByteBufCodecs.VAR_INT, ClearShown::ticks,
+			ClearShown::new);
+
+		@Override
+		public Type<ClearShown> type() {
+			return TYPE;
+		}
 	}
 
 	/** R pressed on a jammed gun (client to server). */

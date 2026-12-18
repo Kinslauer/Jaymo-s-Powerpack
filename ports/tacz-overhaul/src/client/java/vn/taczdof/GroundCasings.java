@@ -293,6 +293,13 @@ public final class GroundCasings {
       );
    }
 
+   /** A spent case flipping out of {@code gun} in {@code shooter}'s hands, as after a shot (a jam's stuck case, cleared). */
+   public static void eject(LivingEntity shooter, ItemStack gun) {
+      if (world != null && !failed) {
+         spawn(shooter, gun, shooter.getYRot());
+      }
+   }
+
    private static void spawn(LivingEntity var0, ItemStack var1, float var2) {
       try {
          IGun var3 = IGun.getIGunOrNull(var1);

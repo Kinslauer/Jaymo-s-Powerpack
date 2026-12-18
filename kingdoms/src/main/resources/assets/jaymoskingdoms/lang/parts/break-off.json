@@ -25,5 +25,14 @@
 	"comrades.jaymoskingdoms.back.quiet.1": "Coming back in...",
 	"comrades.jaymoskingdoms.lead.hold.0": "Stand fast, %s! Not one step!",
 	"comrades.jaymoskingdoms.lead.hold.1": "Hold, %s! A little longer!",
-	"comrades.jaymoskingdoms.lead.hold.2": "Nobody runs yet! Hold the line!"
+	"comrades.jaymoskingdoms.lead.hold.2": "Nobody runs yet! Hold the line!",
+	"comrades.jaymoskingdoms.jammed.bold.0": "Jammed! Keep them off me!",
+	"comrades.jaymoskingdoms.jammed.bold.1": "Gun's stuck, cover me!",
+	"comrades.jaymoskingdoms.jammed.warm.0": "It's jammed, watch my back!",
+	"comrades.jaymoskingdoms.jammed.warm.1": "Jammed! Give me a moment!",
+	"comrades.jaymoskingdoms.jammed.steady.0": "Jammed. Cover me.",
+	"comrades.jaymoskingdoms.jammed.steady.1": "Clearing a jam.",
+	"comrades.jaymoskingdoms.jammed.quiet.0": "It's stuck... cover me...",
+	"comrades.jaymoskingdoms.jammed.quiet.1": "Jammed... hold on...",
+	"comrades.jaymoskingdoms.jammed.player": "Jammed!"
 }

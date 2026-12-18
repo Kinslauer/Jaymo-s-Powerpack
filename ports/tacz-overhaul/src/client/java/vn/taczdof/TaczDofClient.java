@@ -12,6 +12,7 @@ import vn.taczdof.limb.MagCheckClient;
 import vn.taczdof.limb.WeaponConditionRev172;
 import vn.taczdof.mag.MagControlClient;
 import vn.taczdof.mag.MagCreativeLoad;
+import vn.taczdof.limb.JamsClient;
 import vn.taczdof.mag.MagazineClient;
 import vn.taczdof.port.GunFired;
 
@@ -23,8 +24,10 @@ public final class TaczDofClient implements ClientModInitializer {
       MagControlClient.register();
       MagCreativeLoad.register();
       GroundCasings.register();
+      JamsClient.register();
       ClientTickEvents.END_CLIENT_TICK.register(client -> {
          GunFired.drainClient();
+         JamsClient.tick(client);
          LocalPlayer player = client.player;
          if (player != null) {
             WeaponConditionRev172.clientCondition(player);
