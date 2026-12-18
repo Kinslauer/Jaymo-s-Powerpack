@@ -22,11 +22,15 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ValueInput;
@@ -63,6 +67,24 @@ public abstract class SiegeEngine extends Entity {
 	static final float TAKEN_APART = 0.75F, WRECKED = 0.25F;
 	/** How much of its health one mending strike puts back. */
 	static final float MEND = 0.2F;
+	/**
+	 * Pushing a rolling engine ({@link #mobile}): a player crouched this near its side (blocks) and walking into it moves it
+	 * along with them, at most this far a tick; it swings round this far a tick toward the way it's pushed, if that's
+	 * within {@link #PUSH_SWING} of the way it faces (or the way it faces away).
+	 */
+	static final double PUSH_REACH = 1.0, PUSH_MOST = 0.12;
+	static final float PUSH_TURN = 2.0F, PUSH_SWING = 60.0F;
+	/** How far up a pushed engine rolls (a slab or a path, not a full block), and how hard it falls. */
+	static final float PUSH_STEP = 0.6F;
+	static final double FALL = 0.08;
+	/** A horse or mule led on a lead this near the player (blocks) can be hitched to it. */
+	static final double HITCH_REACH = 10.0;
+	/** How far behind its horse's middle it trails, past its own half-width (blocks). */
+	static final double HITCH_GAP = 1.6;
+	/** Its horse gone this long (ticks: dead, or never found again), it's unhitched and the lead dropped. */
+	static final int HORSE_LOST = 200;
+	/** Its horse further than this (blocks) breaks the hitch. */
+	static final double HITCH_SNAP = 24.0;
 
 	/** What a part takes: {@code count} of what {@code test} accepts; named {@code hud.jaymoskingdoms.engine.need.<key>}. */
 	public record Need(String key, int count, Predicate<ItemStack> test, Item back) {
@@ -77,6 +99,13 @@ public abstract class SiegeEngine extends Entity {
 
 	private @Nullable UUID owner;
 	private float damage;
+	/** The horse or mule it's hitched to; null if none. */
+	private @Nullable UUID horse;
+	private @Nullable Entity horseCache;
+	private int horseLost;
+	/** Who pushed it last tick, and where they stood. */
+	private int pusher = -1;
+	private @Nullable Vec3 pusherWas;
 	/** Client side: ticks since it last loosed. */
 	public int sinceLoosed = 1000;
 
@@ -85,6 +114,11 @@ public abstract class SiegeEngine extends Entity {
 	}
 
 	// ---- what each engine says about itself ---------------------------------------------------------------------------
+
+	/** Whether it rolls: pushed on foot, or hitched to a horse or mule. The great ones stay where they're built. */
+	public boolean mobile() {
+		return false;
+	}
 
 	/** Its parts, in the order they go up. */
 	public abstract List<Part> parts();
@@ -178,17 +212,144 @@ public abstract class SiegeEngine extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (!(this.level() instanceof ServerLevel)) {
+		if (!(this.level() instanceof ServerLevel level)) {
 			if (this.sinceLoosed < 1000) {
 				this.sinceLoosed++;
 			}
 			return;
 		}
-		if (this.getControllingPassenger() instanceof Player gunner) {
+		if (this.mobile() && this.finished()) {
+			this.roll(level);
+		}
+		if (this.horse == null && this.getControllingPassenger() instanceof Player gunner) {
 			float turn = Mth.clamp(Mth.wrapDegrees(gunner.getYRot() - this.getYRot()), -this.traverse(), this.traverse());
 			this.setYRot(this.getYRot() + turn);
 			this.entityData.set(LAY, Mth.clamp(-gunner.getXRot(), this.minLay(), this.maxLay()));
 		}
+	}
+
+	// ---- rolling: pushed on foot, or drawn by a horse ---------------------------------------------------------------------
+
+	/** Its horse, if it's hitched to one that's about. */
+	private @Nullable Entity horse(ServerLevel level) {
+		if (this.horse == null) {
+			return null;
+		}
+		if (this.horseCache == null || this.horseCache.isRemoved() || !this.horse.equals(this.horseCache.getUUID())) {
+			this.horseCache = level.getEntity(this.horse);
+		}
+		return this.horseCache;
+	}
+
+	private void roll(ServerLevel level) {
+		if (this.horse != null) {
+			Entity horse = this.horse(level);
+			this.horseLost = horse == null || !horse.isAlive() ? this.horseLost + 1 : 0;
+			if (horse != null && (!horse.isAlive() || horse.distanceToSqr(this) > HITCH_SNAP * HITCH_SNAP) || this.horseLost > HORSE_LOST) {
+				this.unhitch(level, null);
+			} else if (horse != null && horse.isAlive()) {
+				this.trail(horse);
+			}
+			return;
+		}
+		Vec3 push = Vec3.ZERO;
+		Player by = null;
+		if (this.getPassengers().isEmpty()) {
+			for (Player p : level.getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(PUSH_REACH, 0.5, PUSH_REACH),
+				p -> p.isAlive() && !p.isSpectator() && p.getVehicle() == null && p.isShiftKeyDown())) {
+				if (by == null || p.getId() == this.pusher) {
+					by = p;
+				}
+			}
+		}
+		if (by != null && by.getId() == this.pusher && this.pusherWas != null) {
+			Vec3 moved = new Vec3(by.getX() - this.pusherWas.x, 0.0, by.getZ() - this.pusherWas.z);
+			Vec3 toward = new Vec3(this.getX() - by.getX(), 0.0, this.getZ() - by.getZ());
+			if (moved.lengthSqr() > 1.0E-4 && moved.dot(toward) > 0.0) {
+				push = moved.length() > PUSH_MOST ? moved.normalize().scale(PUSH_MOST) : moved;
+			}
+		}
+		this.pusher = by == null ? -1 : by.getId();
+		this.pusherWas = by == null ? null : by.position();
+		if (push.lengthSqr() > 0.0) {
+			// it swings round to the way it's pushed, nose first or tail first, whichever is nearer
+			float way = (float) (Mth.atan2(-push.x, push.z) * Mth.RAD_TO_DEG);
+			float off = Mth.wrapDegrees(way - this.getYRot());
+			float back = Mth.wrapDegrees(off + 180.0F);
+			float turn = Math.abs(off) < PUSH_SWING ? off : Math.abs(back) < PUSH_SWING ? back : 0.0F;
+			this.setYRot(this.getYRot() + Mth.clamp(turn, -PUSH_TURN, PUSH_TURN));
+		}
+		if (push.lengthSqr() > 0.0 || !this.onGround() || this.tickCount % 10 == 0) {
+			double fall = this.onGround() ? -FALL : this.getDeltaMovement().y - FALL;
+			this.move(MoverType.SELF, new Vec3(push.x, fall, push.z));
+			this.setDeltaMovement(0.0, this.onGround() ? 0.0 : fall * 0.98, 0.0);
+		}
+	}
+
+	@Override
+	public float maxUpStep() {
+		return this.mobile() && this.horse == null ? PUSH_STEP : 0.0F;
+	}
+
+	/** Drawn along behind {@code horse} on its shafts, swinging round behind it on a turn, as a wagon is ({@link Wagon#trail}). */
+	private void trail(Entity horse) {
+		double hitch = this.getBbWidth() * 0.5 + HITCH_GAP;
+		Vec3 here = this.position();
+		Vec3 to = horse.position();
+		Vec3 flat = new Vec3(to.x - here.x, 0.0, to.z - here.z);
+		double len = flat.length();
+		if (len > hitch + 6.0) {
+			Vec3 back = Vec3.directionFromRotation(0.0F, horse.getYRot()).scale(-hitch);
+			this.snapTo(to.x + back.x, Wagon.ground(this.level(), to.x + back.x, to.y, to.z + back.z), to.z + back.z, horse.getYRot(), 0.0F);
+			return;
+		}
+		if (len > hitch) {
+			Vec3 dir = flat.scale(1.0 / len);
+			double x = to.x - dir.x * hitch, z = to.z - dir.z * hitch;
+			double y = Wagon.ground(this.level(), x, Mth.lerp(0.35, here.y, to.y), z);
+			this.setPos(x, Math.abs(y - here.y) > 2.0 ? y : Mth.lerp(0.5, here.y, y), z);
+			this.setYRot((float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90.0F);
+		}
+	}
+
+	/** The horse or mule {@code player} leads on a lead nearby, if any (not a llama). */
+	private static @Nullable AbstractHorse led(ServerLevel level, Player player) {
+		for (AbstractHorse h : level.getEntitiesOfClass(AbstractHorse.class, player.getBoundingBox().inflate(HITCH_REACH),
+			h -> h.isAlive() && h.getLeashHolder() == player && h.getType() != EntityType.LLAMA && h.getType() != EntityType.TRADER_LLAMA)) {
+			return h;
+		}
+		return null;
+	}
+
+	private void hitch(ServerLevel level, Player player, AbstractHorse horse) {
+		horse.removeLeash();
+		this.horse = horse.getUUID();
+		this.horseCache = horse;
+		this.horseLost = 0;
+		this.ejectPassengers();
+		level.playSound(null, this.getX(), this.getY() + 0.5, this.getZ(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 1.0F, 1.0F);
+		player.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.hitched").withStyle(ChatFormatting.GRAY));
+	}
+
+	/** Unhitched: its horse back on {@code by}'s lead, or (no one there, or the horse gone) the lead dropped. */
+	private void unhitch(ServerLevel level, @Nullable Player by) {
+		Entity horse = this.horse(level);
+		if (by != null && horse instanceof Leashable led && horse.isAlive() && !led.isLeashed()) {
+			led.setLeashedTo(by, true);
+		} else {
+			this.drop(level, new ItemStack(Items.LEAD));
+		}
+		this.horse = null;
+		this.horseCache = null;
+		this.horseLost = 0;
+		level.playSound(null, this.getX(), this.getY() + 0.5, this.getZ(), SoundEvents.LEAD_UNTIED, SoundSource.NEUTRAL, 1.0F, 1.0F);
+		if (by != null) {
+			by.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.unhitched").withStyle(ChatFormatting.GRAY));
+		}
+	}
+
+	public boolean hitched() {
+		return this.horse != null;
 	}
 
 	/** Its gunner looses it (the attack key, sitting at it). */
@@ -232,6 +393,17 @@ public abstract class SiegeEngine extends Entity {
 			return InteractionResult.SUCCESS;
 		}
 		ItemStack held = player.getMainHandItem();
+		if (this.mobile()) {
+			if (this.horse != null && player.isShiftKeyDown() && held.isEmpty()) {
+				this.unhitch(level, player);
+				return InteractionResult.SUCCESS;
+			}
+			AbstractHorse led = this.horse == null ? led(level, player) : null;
+			if (led != null) {
+				this.hitch(level, player, led);
+				return InteractionResult.SUCCESS;
+			}
+		}
 		if (!player.isShiftKeyDown() && this.step() < this.steps() && this.work(level, player, held)) {
 			return InteractionResult.SUCCESS;
 		}
@@ -314,6 +486,9 @@ public abstract class SiegeEngine extends Entity {
 		}
 		if (plans) {
 			this.drop(level, new ItemStack(this.plans()));
+		}
+		if (this.horse != null) {
+			this.unhitch(level, null);
 		}
 		this.ejectPassengers();
 		this.discard();
@@ -411,6 +586,8 @@ public abstract class SiegeEngine extends Entity {
 		this.entityData.set(STEP, input.getIntOr("step", 0));
 		this.entityData.set(LAY, input.getFloatOr("lay", 45.0F));
 		this.damage = input.getFloatOr("damage", 0.0F);
+		String horse = input.getStringOr("horse", "");
+		this.horse = horse.isEmpty() ? null : UUID.fromString(horse);
 		String owner = input.getStringOr("owner", "");
 		this.owner = owner.isEmpty() ? null : UUID.fromString(owner);
 	}
@@ -421,6 +598,9 @@ public abstract class SiegeEngine extends Entity {
 		output.putInt("step", this.step());
 		output.putFloat("lay", this.lay());
 		output.putFloat("damage", this.damage);
+		if (this.horse != null) {
+			output.putString("horse", this.horse.toString());
+		}
 		if (this.owner != null) {
 			output.putString("owner", this.owner.toString());
 		}

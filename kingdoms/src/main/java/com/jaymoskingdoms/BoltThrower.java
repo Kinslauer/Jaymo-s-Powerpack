@@ -62,6 +62,11 @@ public final class BoltThrower extends SiegeEngine {
 	}
 
 	@Override
+	public boolean mobile() {
+		return true;
+	}
+
+	@Override
 	public float health() {
 		return 60.0F;
 	}
