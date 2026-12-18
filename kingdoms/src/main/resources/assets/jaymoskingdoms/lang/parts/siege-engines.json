@@ -59,5 +59,9 @@
   "item.jaymoskingdoms.mantlet_plans": "Mantlet Plans",
   "item.jaymoskingdoms.mantlet_plans.tip": "A chest-high wall of planks on two wheels. Arrows, bolts and stones stop in it. Crouch behind it to hide and push it along; stand up to shoot over it.",
   "entity.jaymoskingdoms.mantlet": "Mantlet",
-  "hud.jaymoskingdoms.engine.mantlet.push": "Crouch and walk into it to push it"
+  "hud.jaymoskingdoms.engine.mantlet.push": "Crouch and walk into it to push it",
+  "item.jaymoskingdoms.siege_ladder": "Siege Ladder",
+  "block.jaymoskingdoms.siege_ladder": "Siege Ladder",
+  "item.jaymoskingdoms.siege_ladder.tip": "One long ladder. Use it on a wall's face and it stands from the ground to a rung past the top, up to twelve high. Break any rung to take it back. From the top of the wall, use it with an empty hand to push it over.",
+  "hud.jaymoskingdoms.siege_ladder.no_fit": "It won't stand there: it needs firm ground at its foot and a wall no more than eleven high"
 }
