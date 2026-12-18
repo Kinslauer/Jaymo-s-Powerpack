@@ -17103,3 +17103,8 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - A Gunslinger's gun just drawn comes up to the eye quicker: Kingdoms writes the haste on the gun for that second (`JaymoAimHaste`), and TaCZ's aim time is cut by it on the server and on your screen.
 - Classes: armory/TaczReloadPace, mixin/tacz/TaczAimHasteMixin, client mixin/tacz/TaczAimHasteClientMixin, mixin/tacz/TaczReloadPaceMixin, client armory/TaczReloadPaceClient, client mixin/tacz/TaczReloadAnimPaceMixin.
 - Built; not played.
+
+## 0.36.49 (2026-12-18): held heads and limbs stay in the hand (#3732)
+
+- **Held parts no longer jump about**: a severed head or limb in your hand (Carry.PART) was snapped by the server's position updates to where the server had your hand, a moment late and facing the server's way, so it flicked between two spots. Held, the client now ignores the server's moves (SeveredPart#createInterpolationHandler) and draws it where your hand is that frame (SeveredPart#heldAt, SeveredPartRenderer).
+- Built; not played.
