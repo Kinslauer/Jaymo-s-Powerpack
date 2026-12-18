@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.monsters.frost.FrostGiant;
 import com.jaymoskingdoms.monsters.frost.FrostGiants;
+import com.jaymoskingdoms.soulslike.RimeGiant;
+import com.jaymoskingdoms.soulslike.RimeSpectre;
+import com.jaymoskingdoms.soulslike.Souls;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +13,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -18,7 +22,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -27,6 +34,7 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,7 +44,9 @@ import org.jspecify.annotations.Nullable;
  * near a player now and then, the way {@link TrollHolds} raises a hold ({@link Loaded}, away from every realm's land, apart from
  * the others), and remembered in {@link #ARENAS}. The cave is a room of ice and stone cut into the rock with a way in from
  * the pass, pillars of ice, icicles, a heap of bones and barrels of what the giant has taken from those who went by; the giant
- * is in it, and does not leave its neighbourhood.
+ * is in it, and does not leave its neighbourhood. While the giant lives, its hold keeps frost guards: a Rime Giant and two
+ * Rime Spectres come out in the cave now and then, one at a time, while a player is near and none of them is left
+ * ({@link #guard}). They come from nowhere else but their eggs.
  */
 public final class FrostArenas {
 	// ---- tuning ----
@@ -57,6 +67,12 @@ public final class FrostArenas {
 	static final int HOME = 26;
 	static final ResourceKey<LootTable> BARREL_LOOT = ResourceKey.create(Registries.LOOT_TABLE, JaymosKingdoms.id("chests/frost_giant_hold"));
 	static final TagKey<Biome> HAS_FROST_GIANT = TagKey.create(Registries.BIOME, JaymosKingdoms.id("has_frost_giant"));
+	/** How often (ticks) each hold's frost guards are seen to, and how many of each it keeps. */
+	static final int GUARD_TICKS = 600, GUARD_GIANTS = 1, GUARD_SPECTRES = 2;
+	/** The guards come out only with a player this near the hold (blocks), and never with one this near where they come out. */
+	static final int GUARD_WAKE = 96, GUARD_HIDE = 16;
+	/** How far round the hold's middle (blocks) its giant and its guards are counted. */
+	static final int GUARD_COUNT = HOME + 8;
 	/** The reason, for the log. */
 	static final String REASON = "the cave is the giant's hold over a frozen pass, and whoever goes by must go by it";
 
@@ -75,6 +91,9 @@ public final class FrostArenas {
 		ServerLevel level = Factions.level(server);
 		if (level.getGameTime() % RISE_TICKS == 0 && level.getDifficulty() != Difficulty.PEACEFUL && level.getRandom().nextFloat() < RISE_CHANCE) {
 			rise(level);
+		}
+		if (level.getGameTime() % GUARD_TICKS == 0 && level.getDifficulty() != Difficulty.PEACEFUL) {
+			guard(level);
 		}
 	}
 
@@ -107,6 +126,60 @@ public final class FrostArenas {
 			if (site != null && free(level, site.floor) && build(level, site, random)) {
 				return;
 			}
+		}
+	}
+
+	/**
+	 * Each hold near a player keeps its frost guards: while its frost giant lives, a Rime Giant comes out in the cave if it has
+	 * none, else a Rime Spectre if it has fewer than two. One at a time, so a cleared hold fills again slowly; a hold whose
+	 * giant is dead keeps none.
+	 */
+	private static void guard(ServerLevel level) {
+		RandomSource random = level.getRandom();
+		for (long held : level.getAttachedOrElse(ARENAS, List.<Long>of())) {
+			BlockPos middle = BlockPos.of(held);
+			if (!level.isPositionEntityTicking(middle) || !Raids.playerNear(level, middle, GUARD_WAKE)) {
+				continue;
+			}
+			AABB hold = new AABB(middle).inflate(GUARD_COUNT);
+			if (level.getEntitiesOfClass(FrostGiant.class, hold, Entity::isAlive).isEmpty()) {
+				continue;
+			}
+			if (level.getEntitiesOfClass(RimeGiant.class, hold, Entity::isAlive).size() < GUARD_GIANTS) {
+				post(level, Souls.RIME_GIANT, middle, true, random);
+			} else if (level.getEntitiesOfClass(RimeSpectre.class, hold, Entity::isAlive).size() < GUARD_SPECTRES) {
+				// a spectre drifts through the rock after whoever it hunts, so it isn't kept: it fades once nobody is near
+				post(level, Souls.RIME_SPECTRE, middle, false, random);
+			}
+		}
+	}
+
+	/** One guard of {@code type} on the cave's floor, on clear ice out of a player's sight, kept to the hold. */
+	private static <T extends PathfinderMob> void post(ServerLevel level, EntityType<T> type, BlockPos middle, boolean kept, RandomSource random) {
+		int spread = ROOM - 2;
+		for (int i = 0; i < TRIES; i++) {
+			BlockPos at = middle.offset(random.nextInt(spread * 2 + 1) - spread, 0, random.nextInt(spread * 2 + 1) - spread);
+			if (!level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir() || !level.getBlockState(at.above(2)).isAir()
+				|| !level.getBlockState(at.below()).isSolid() || Raids.playerNear(level, at, GUARD_HIDE)) {
+				continue;
+			}
+			T mob = type.create(level, EntitySpawnReason.EVENT);
+			if (mob == null) {
+				return;
+			}
+			mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			// a ward rope or a Staff of Suppression near the cave keeps them away, as it keeps any monster
+			if (com.jaymoskingdoms.blossomland.Wards.turnsAway(level, mob) || com.jaymoskingdoms.bomd.EndArena.wardTurnsAway(level, mob)) {
+				mob.discard();
+				return;
+			}
+			mob.setHomeTo(middle, HOME);
+			if (kept) {
+				mob.setPersistenceRequired();
+			}
+			level.addFreshEntity(mob);
+			JaymosKingdoms.LOGGER.info("Frost guard {} at the hold at {}", BuiltInRegistries.ENTITY_TYPE.getKey(type), middle);
+			return;
 		}
 	}
 
