@@ -155,6 +155,12 @@ public final class FieryCombatClient {
 		}
 		// (2026-12-15) a long or hanging guard held after the guard came down keeps its pose (GuardForms.HELD)
 		boolean guard = guarding(entity) || raised || com.jaymospowers.combat.GuardForms.held(entity);
+		// (Andy's Spirit of Fight picks a9/a10, 2026-12-18) a hammer in both hands is carried and guarded as theirs (HammerStance)
+		boolean hammer = shield == null && com.jaymospowers.combat.HammerSet.swings(entity);
+		if (!guard && hammer && ArmedPose.running(entity) && !(entity instanceof Player p && com.jaymospowers.core.Stance.low(p) && p.isCrouching())) {
+			StanceMotion.moved(entity);
+			return new Clip(HammerStance.RUN, "stance", 0L, 1.0F, 0, entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+		}
 		if (!guard && (ArmedPose.running(entity) || entity instanceof Player p && com.jaymospowers.core.Stance.low(p) && p.isCrouching())) {
 			StanceMotion.moved(entity);
 			return null;
@@ -167,6 +173,16 @@ public final class FieryCombatClient {
 			StanceMotion.moved(entity);
 			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + (heldInFront(entity.getOffhandItem()) ? "" : line(entity, shield)) : "_pose");
 			return new Clip("jaymospowers:" + held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
+		}
+		if (hammer) {
+			// (their clips: no windup or recovery of ours between, a blow's own clip ends back in their carry)
+			String held = HammerStance.clip(entity, guard, moving, guard ? line(entity, stance) : "");
+			if (!moving && !guard) {
+				StanceMotion.settled(entity, stance, held);
+			} else {
+				StanceMotion.moved(entity);
+			}
+			return new Clip(held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
 		}
 		if (!guard && StanceMotion.recovering(entity, stance) != null) {
 			// (2026-12-12) out of the blow: from its follow-through back into the stance (StanceMotion)
@@ -189,7 +205,8 @@ public final class FieryCombatClient {
 	 */
 	static @Nullable Clip windup(Player player) {
 		String id = StanceMotion.windup(player);
-		return id == null ? null : new Clip("jaymospowers:" + id, "windup", StanceMotion.windupAt(player), 1.0F, 0,
+		// (the hammer set's clips wind up in themselves)
+		return id == null || com.jaymospowers.combat.HammerSet.swings(player) ? null : new Clip("jaymospowers:" + id, "windup", StanceMotion.windupAt(player), 1.0F, 0,
 			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 	}
 

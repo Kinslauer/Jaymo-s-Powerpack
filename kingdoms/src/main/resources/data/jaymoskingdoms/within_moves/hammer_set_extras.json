@@ -1,0 +1,66 @@
+{
+ "title": "Extra picks: hammer set moves, then the heavy set (Fiery greatsword swings)",
+ "kind": "melee",
+ "about": "Appended after the hammer set's string (hammer_set) for hammers held in both hands: the overhead chop and the three-turn whirlwind from Spirit of Fight's second grip, learnt by seeing or stopping them (Andy's q1), then Fiery's greatsword swings as before. The whirlwind lands on every turn, on all about you.",
+ "moves": [
+  {
+   "name": "Overhead hammer chop",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "dent"
+   ],
+   "id": "jaymoskingdoms:sof_hammer_overhead",
+   "source": "tools/sof_clips.py (Spirit of Fight's hammer, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/HammerSet.java"
+  },
+  {
+   "name": "Three-turn whirlwind",
+   "speed": "heavy",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "jaymoskingdoms:sof_hammer_whirl",
+   "source": "tools/sof_clips.py (Spirit of Fight's hammer, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/HammerSet.java"
+  },
+  {
+   "name": "Fiery greatsword swing 1",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_greatsword_attack_1",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  },
+  {
+   "name": "Fiery greatsword swing 2",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_greatsword_attack_2",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  },
+  {
+   "name": "Fiery greatsword swing 3",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_greatsword_attack_3",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  }
+ ]
+}

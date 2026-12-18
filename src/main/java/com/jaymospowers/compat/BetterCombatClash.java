@@ -176,6 +176,10 @@ public final class BetterCombatClash {
 	 * after a weapon's own Better Combat attacks; a string left on default never throws them.
 	 */
 	record Fiery(String clip, int peak, float length) {
+		/** Its animation's id: ours unless it names its own (the hammer set's learnt moves, in Kingdoms). */
+		String id() {
+			return clip.indexOf(':') >= 0 ? clip : JaymosPowers.MOD_ID + ":" + clip;
+		}
 	}
 
 	private static final java.util.List<Fiery> FIERY_SWORD = java.util.List.of(new Fiery("fiery_sword_attack_1", 9, 25.83F),
@@ -196,11 +200,22 @@ public final class BetterCombatClash {
 	private static final java.util.List<Fiery> FIERY_SWORD_QUART = java.util.stream.Stream.concat(FIERY_SWORD.stream(), QUART.stream()).toList();
 	private static final java.util.List<Fiery> FIERY_RAPIER_QUART = java.util.stream.Stream.concat(FIERY_RAPIER.stream(), QUART.stream()).toList();
 
+	/**
+	 * (Andy's Spirit of Fight picks, 2026-12-18) a hammer's extra picks: the hammer set's moves to learn (combat.HammerSet),
+	 * then Fiery's greatsword swings as before.
+	 */
+	private static final java.util.List<Fiery> HAMMER_EXTRAS = java.util.stream.Stream.concat(
+		com.jaymospowers.combat.HammerSet.LEARNT.stream().map(swing -> new Fiery(swing.clip(), Math.round(swing.hit()), swing.length())),
+		FIERY_GREATSWORD.stream()).toList();
+
 	/** The Fiery swings offered for {@code stack}'s kind of weapon, by the family Vanilla+ gives it ({@code CombatMode#family}). */
 	static java.util.List<Fiery> fiery(ItemStack stack) {
 		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(stack);
 		if (kind == null) {
 			return java.util.List.of();
+		}
+		if (com.jaymospowers.combat.HammerSet.hammer(stack)) {
+			return HAMMER_EXTRAS;
 		}
 		return switch (kind) {
 			case SWORD -> FIERY_SWORD_QUART;
@@ -215,6 +230,7 @@ public final class BetterCombatClash {
 	static String fieryGroup(java.util.List<Fiery> extras) {
 		return extras == FIERY_SWORD_QUART ? "fiery_sword_quart" : extras == FIERY_RAPIER_QUART ? "fiery_rapier_quart"
 			: extras == FIERY_GREATSWORD ? "fiery_greatsword" : extras == FIERY_RAPIER ? "fiery_rapier"
+			: extras == HAMMER_EXTRAS ? "hammer_set_extras"
 			: "";
 	}
 
@@ -273,7 +289,7 @@ public final class BetterCombatClash {
 		}
 		java.util.List<java.util.Map.Entry<String, Float>> out = new java.util.ArrayList<>();
 		for (Fiery extra : fiery(stack)) {
-			out.add(java.util.Map.entry(JaymosPowers.MOD_ID + ":" + extra.clip(), extra.length() <= 0.0F ? 0.4F : extra.peak() / extra.length()));
+			out.add(java.util.Map.entry(extra.id(), extra.length() <= 0.0F ? 0.4F : extra.peak() / extra.length()));
 		}
 		return out;
 	}
@@ -372,6 +388,10 @@ public final class BetterCombatClash {
 			if (attacks == null) {
 				return java.util.List.of();
 			}
+			if (com.jaymospowers.combat.HammerSet.hammer(stack)) {
+				// (Andy's Spirit of Fight picks) a hammer's own string is the hammer set's
+				attacks = hammerAttacks();
+			}
 			java.util.List<String> out = new java.util.ArrayList<>(attacks.length);
 			for (net.bettercombat.api.WeaponAttributes.Attack attack : attacks) {
 				out.add(attack.animation() == null ? "" : attack.animation());
@@ -379,7 +399,7 @@ public final class BetterCombatClash {
 			if (!out.isEmpty()) {
 				// (then Fiery's, as extra picks)
 				for (Fiery extra : fiery(stack)) {
-					out.add(JaymosPowers.MOD_ID + ":" + extra.clip());
+					out.add(extra.id());
 				}
 			}
 			return out;
@@ -396,6 +416,13 @@ public final class BetterCombatClash {
 			net.bettercombat.api.WeaponAttributes.Attack[] attacks = attributes == null ? null : attributes.attacks();
 			if (attacks == null || attacks.length == 0) {
 				return null;
+			}
+			// (Andy's Spirit of Fight picks) a hammer in both hands swings the hammer set (combat.HammerSet); in one hand, on
+			// the grip switch, its own attacks as before, and the picks (made for the set's list) wait for both hands again
+			boolean hammer = com.jaymospowers.combat.HammerSet.hammer(held);
+			boolean hammerSet = hammer && com.jaymospowers.combat.HammerSet.swings(player);
+			if (hammerSet) {
+				attacks = hammerAttacks();
 			}
 			// (the Within) the blow under way, for those learning moves by seeing and stopping them (com.jaymospowers.combat.Learning):
 			// one of the weapon's own unless it's one of the picked swings below
@@ -482,15 +509,22 @@ public final class BetterCombatClash {
 			net.bettercombat.api.WeaponAttributes.Attack attack;
 			// (Weapon Forms: the attack picked for this place of the string, com.jaymospowers.combat.StringPicks)
 			java.util.List<Fiery> extras = fiery(held);
-			Integer picked = com.jaymospowers.combat.StringPicks.picked(player, held, Fighting.blowNumber(player), blow.fourth(),
-				attacks.length + extras.size());
+			Integer picked = hammer && !hammerSet ? null : com.jaymospowers.combat.StringPicks.picked(player, held, Fighting.blowNumber(player),
+				blow.fourth(), attacks.length + extras.size());
 			if (picked != null && picked >= attacks.length) {
-				// one of Fiery's swings, at its own pace: its blow comes through as the string's lands
 				Fiery extra = extras.get(picked - attacks.length);
+				com.jaymospowers.combat.HammerSet.Swing learnt = hammerSet ? com.jaymospowers.combat.HammerSet.of(extra.id()) : null;
+				if (learnt != null) {
+					// (a hammer set's move learnt and picked, at its own timing)
+					double share = hammer(player, held, learnt, blow);
+					com.jaymospowers.combat.moves.MoveData.thrown(player, fieryGroup(extras), picked - attacks.length);
+					return share;
+				}
+				// one of Fiery's swings, at its own pace: its blow comes through as the string's lands
 				int impact = Math.max(1, blow.impact());
-				com.jaymospowers.combat.Learning.swung(player, JaymosPowers.MOD_ID + ":" + extra.clip(), blow.fourth(), impact, extra.peak());
+				com.jaymospowers.combat.Learning.swung(player, extra.id(), blow.fourth(), impact, extra.peak());
 				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
-				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
+				send(player, extra.id(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));
 				com.jaymospowers.combat.moves.MoveData.thrown(player, fieryGroup(extras), picked - attacks.length);
 				// (Hellish Quart picks) the wrist cut and the hanging blow (combat.QuartCuts)
@@ -525,6 +559,12 @@ public final class BetterCombatClash {
 			if (animation == null || animation.isEmpty()) {
 				return null;
 			}
+			com.jaymospowers.combat.HammerSet.Swing swing = hammerSet && stock == null ? com.jaymospowers.combat.HammerSet.of(animation) : null;
+			if (swing != null) {
+				double share = hammer(player, held, swing, blow);
+				com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player, names(attacks), index);
+				return share;
+			}
 			int impact = Math.max(1, blow.impact());
 			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 			float length = impact / upswing;
@@ -541,6 +581,42 @@ public final class BetterCombatClash {
 		 * What {@code place} (a movement key's, {@code combat.strings.Steer}) of a weapon's string throws left on default:
 		 * one of {@code attacks} (by its place among them, the finisher left out), or a stock swing drawn from the first.
 		 */
+		/** The hammer set's string (combat.HammerSet#STRING) as Better Combat attacks, made once. */
+		private static net.bettercombat.api.WeaponAttributes.Attack @Nullable [] hammerAttacks;
+
+		static net.bettercombat.api.WeaponAttributes.Attack[] hammerAttacks() {
+			if (hammerAttacks == null) {
+				java.util.List<com.jaymospowers.combat.HammerSet.Swing> string = com.jaymospowers.combat.HammerSet.STRING;
+				net.bettercombat.api.WeaponAttributes.Attack[] out = new net.bettercombat.api.WeaponAttributes.Attack[string.size()];
+				for (int i = 0; i < out.length; i++) {
+					com.jaymospowers.combat.HammerSet.Swing swing = string.get(i);
+					out[i] = new net.bettercombat.api.WeaponAttributes.Attack(null, net.bettercombat.api.WeaponAttributes.HitBoxShape.FORWARD_BOX,
+						swing.share(), 1.0F, 1.0F, 0.0, swing.upswing(), swing.clip(), null, null, java.util.List.of());
+				}
+				hammerAttacks = out;
+			}
+			return hammerAttacks;
+		}
+
+		/**
+		 * Throws the hammer set's {@code swing} (combat.HammerSet): at their own timing quickened by Might (Andy's q3), the
+		 * clip played whole so it lands as the blow does, and for the whirlwind each turn landing again. Its damage share.
+		 */
+		static double hammer(ServerPlayer player, ItemStack held, com.jaymospowers.combat.HammerSet.Swing swing, ClashMoveSet.Blow blow) {
+			int ourImpact = Math.max(1, blow.impact());
+			long start = Fighting.blowStart(player);
+			int ourRecovery = start == Long.MIN_VALUE ? ourImpact : (int) Math.max(1L, Fighting.blowReady(player) - start - ourImpact);
+			float pace = com.jaymospowers.combat.HammerSet.paced(player, swing, ourImpact, ourRecovery);
+			int impact = Math.max(1, Math.round(swing.hit() * pace));
+			int recovery = Math.max(1, Math.round(swing.recover() * pace));
+			com.jaymospowers.combat.strings.StringEngine.retime(player, swing, impact, recovery, pace);
+			com.jaymospowers.combat.Learning.swung(player, com.jaymospowers.combat.HammerSet.LEARNT.contains(swing) ? swing.clip() : null,
+				blow.fourth(), impact, Math.round(swing.hit()));
+			float upswing = swing.upswing();
+			send(player, swing.clip(), true, false, impact / upswing, upswing, impact, BetterCombatWeapons.reach(player, held));
+			return swing.share();
+		}
+
 		static com.jaymospowers.combat.strings.Steer.Shaped steered(net.bettercombat.api.WeaponAttributes.Attack[] attacks, @Nullable String category,
 			int place) {
 			int finisher = finisher(attacks);
@@ -567,6 +643,9 @@ public final class BetterCombatClash {
 				return null;
 			}
 			net.bettercombat.api.WeaponAttributes.Attack[] attacks = attributes == null ? null : attributes.attacks();
+			if (attacks != null && attacks.length > 0 && com.jaymospowers.combat.HammerSet.hammer(stack)) {
+				attacks = hammerAttacks();
+			}
 			return attacks == null || attacks.length == 0 ? null : steered(attacks, attributes.category(), place);
 		}
 

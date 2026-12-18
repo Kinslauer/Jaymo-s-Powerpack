@@ -281,6 +281,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LooseWood.register();
 		// falling blocks strike with their material's sound, by how hard and far they came down
 		FallSounds.register();
+		// Spirit of Fight's hammer swing and impact, for Powers' hammer set (Andy's pick b3, 2026-12-18)
+		HammerSounds.register();
 		// a wood's sticks, saplings and apples nobody threw go after a minute (a burning wood drops hundreds)
 		Windfall.register();
 		// 0.7.588: mob griefing always on (Andy)
