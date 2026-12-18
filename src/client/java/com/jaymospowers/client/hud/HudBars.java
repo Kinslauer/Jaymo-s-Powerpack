@@ -20,17 +20,17 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the bars the server sends ({@link HudBar}) in the execution bars' look ({@code FinisherClient.bars}): black frames,
- * a faint track, a fill that brightens once full. Holds, marks and contests go under the crosshair (the {@code BELOW} zone,
- * under the execution bars), gauges over the hotbar (the {@code FOCUS} zone, nearest the action-bar line).
+ * Draws the bars the server sends ({@link HudBar}): a black frame, a faint track, a fill that brightens once full. Andy
+ * (2026-12-17): "these segmented bars need to be continuous": a hold and a gauge are each one solid bar now, filling
+ * smoothly, where they were three and five framed pieces filling in turn (as Kitchen's own bars already were for Vanilla+).
+ * Holds, marks and contests go under the crosshair (the {@code BELOW} zone, under the execution bars), gauges over the
+ * hotbar (the {@code FOCUS} zone, nearest the action-bar line).
  * <p>A bar goes once it stops being sent: a hold a little after its last word (how long depends on how often it came), a
  * gauge, mark count or contest after {@link #SHOWN_TICKS}, as an action-bar line used to.
  */
 public final class HudBars {
-	/** Holds: three bars, each this wide (gui pixels), this tall, this far apart (the execution bars' sizes). */
-	static final int HOLD_BARS = 3, HOLD_W = 14, BAR_H = 3, GAP = 3;
-	/** Gauges: five segments, each this wide. */
-	static final int GAUGE_SEGS = 5, GAUGE_W = 10;
+	/** The bars' sizes (gui pixels): a hold's and a gauge's width (what their old pieces spanned), and every bar's height. */
+	static final int HOLD_W = 48, GAUGE_W = 62, BAR_H = 3;
 	/** Marks: each this big, this far from the next. */
 	static final int MARK = 5, MARK_PITCH = 6;
 	/** A contest's bar: this wide. */
@@ -141,49 +141,41 @@ public final class HudBars {
 		}
 	}
 
-	/** Bars of {@code w} each, filling in turn, each bright once full; the frame round each. */
-	private static void segments(GuiGraphicsExtractor graphics, int x, int y, int n, int w, float fill, int[] tint) {
-		// (Andy: "the third bar on every meter, never truly fills". (1 - 2 * (1/3)) / (1/3) comes to 0.99999994 in floats, so
-		// the last bar of a full meter stayed in its filling colour: scale the fill up instead, which a full meter keeps whole)
-		float scaled = fill * n;
-		for (int i = 0; i < n; i++, x += w + GAP) {
-			float share = Mth.clamp(scaled - i, 0.0F, 1.0F);
-			graphics.fill(x - 1, y - 1, x + w + 1, y + BAR_H + 1, BACK);
-			graphics.fill(x, y, x + w, y + BAR_H, EMPTY);
-			int filled = Math.round(w * share);
-			if (filled > 0) {
-				graphics.fill(x, y, x + filled, y + BAR_H, share >= 1.0F ? tint[1] : tint[0]);
-			}
+	/** One solid bar {@code w} wide in its frame, filled {@code fill} of the way, bright once full. */
+	private static void solid(GuiGraphicsExtractor graphics, int x, int y, int w, float fill, int[] tint) {
+		graphics.fill(x - 1, y - 1, x + w + 1, y + BAR_H + 1, BACK);
+		graphics.fill(x, y, x + w, y + BAR_H, EMPTY);
+		int filled = fill >= 1.0F ? w : Math.round(w * fill);
+		if (filled > 0) {
+			graphics.fill(x, y, x + filled, y + BAR_H, fill >= 1.0F ? tint[1] : tint[0]);
 		}
 	}
 
 	private static void hold(GuiGraphicsExtractor graphics, Font font, String id, Bar bar, float fill) {
-		int bars = HOLD_BARS * HOLD_W + (HOLD_BARS - 1) * GAP;
-		int w = Math.max(bars + 2, bar.caption == null ? 0 : font.width(bar.caption));
+		int w = Math.max(HOLD_W + 2, bar.caption == null ? 0 : font.width(bar.caption));
 		int[] at = HudZones.place(HudZones.BELOW, id, 21, w, BAR_H + 2 + (bar.caption == null ? 0 : 11));
 		if (at == null) {
 			return;
 		}
 		int cx = at[0] + w / 2;
-		segments(graphics, cx - bars / 2, at[1] + 1, HOLD_BARS, HOLD_W, fill, bar.tint());
+		solid(graphics, cx - HOLD_W / 2, at[1] + 1, HOLD_W, fill, bar.tint());
 		if (bar.caption != null) {
 			HudStyle.centred(graphics, font, bar.caption, cx, at[1] + BAR_H + 4, CAPTION);
 		}
 	}
 
 	private static void gauge(GuiGraphicsExtractor graphics, Font font, String id, Bar bar, float fill) {
-		int segs = GAUGE_SEGS * GAUGE_W + (GAUGE_SEGS - 1) * GAP;
 		int left = bar.caption == null ? 0 : font.width(bar.caption) + 4, right = bar.number == null ? 0 : font.width(bar.number) + 4;
-		int[] at = HudZones.place(HudZones.FOCUS, id, 5, left + segs + 2 + right, 9);
+		int[] at = HudZones.place(HudZones.FOCUS, id, 5, left + GAUGE_W + 2 + right, 9);
 		if (at == null) {
 			return;
 		}
 		if (bar.caption != null) {
 			HudStyle.text(graphics, font, bar.caption, at[0], at[1], CAPTION);
 		}
-		segments(graphics, at[0] + left + 1, at[1] + 3, GAUGE_SEGS, GAUGE_W, fill, bar.tint());
+		solid(graphics, at[0] + left + 1, at[1] + 3, GAUGE_W, fill, bar.tint());
 		if (bar.number != null) {
-			HudStyle.text(graphics, font, bar.number, at[0] + left + segs + 2 + 4, at[1], CAPTION);
+			HudStyle.text(graphics, font, bar.number, at[0] + left + GAUGE_W + 2 + 4, at[1], CAPTION);
 		}
 	}
 
