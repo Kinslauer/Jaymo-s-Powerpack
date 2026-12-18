@@ -27250,3 +27250,42 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - If the horse dies or is lost, the hitch breaks and the lead drops. Taking an engine apart or wrecking it also drops the lead.
 - Trebuchets still stay where they're built. The plans' tooltip says which engines roll.
 - Built; not played.
+
+## 0.22.82 (2026-12-18): Fire cannon and NPC pistols on TaCZ (#3746)
+
+- **The fire cannon** is Jaymo's Powers' TaCZ fire cannon when TaCZ is in, for Flame Avatars and the player alike. The lance and blast are still Kingdoms' own, fired when TaCZ's shot goes off, and a player's charge (rod or powder) picks which.
+- **NPC pistols are our TaCZ flintlock pistol**: pirates, crewmen and gunners carry the player's gun, and the Workshop sells it (it sold WeaponMod's before). Their shots share the player's numbers: a ball of 10 (was 6), a reload of 2.45 s with up to 0.8 s of fumbling (was 4.5 to 7 s), the wet misfire one time in three, and the TaCZ pistol's own report. Andy, 2026-12-18.
+- Classes: FireCannon (stack, taczFired), TaczPerks, Pirates (pistol, isPistol, shoot), Crewmen, Workshop, nether/AvatarClasses.
+- Built; not played.
+
+## 0.22.83 (2026-12-18): Siege engines part 5: your company crews them (#3748)
+
+- Crouch and use a finished siege engine with an empty hand to call the nearest soldier of your company (within 24 blocks). They walk over, take the seat, and work it: winching, loading and firing.
+- The crew loads from a chest or barrel beside the engine first, then from your pack while you're within 32 blocks.
+- They shoot at what you last struck, at their own foe, or else at the nearest monster in reach. A bolt thrower's crew only shoots at what it can see. They never aim at you or your company, and your shots (yours or your crew's) no longer hurt your company.
+- They keep at it until they're killed or sent off. Crouch and use the engine again, or give them any other order on the orders screen.
+- Sitting at an engine now needs an empty hand without crouching.
+- Built; not played.
+
+## 0.22.84 (2026-12-18): Taverns that sound full: crowd talk, clinking mugs, the supper bell and a welcome at the door (#3747)
+
+- A tavern with a company now sounds like one: the talk of the people inside, quiet with a few and a crowd's roar with
+  six or more (louder the more there are), mugs set down where people really sit, and its lit hearths crackling. It's
+  all round you inside and fades from the walls as you walk away. Our own Creative Commons 0 recordings.
+- A town's tavern and an adventurers' lodge hold about one adventurer for every two chairs, up to 12 in the biggest
+  guild halls. Bigger companies see newcomers come in off the road sooner.
+- When a newcomer walks in, the nearest of the company get up, go to meet them and call out; a tavern hunter back
+  with the beast gets a bigger welcome.
+- At supper the chef rings a hand bell and the company comes in to their seats to be served (with a roast on the
+  spit, the bell calls everyone out to the fire instead).
+- Adventurers' lodges now hire their own chef, as D&T taverns do.
+- New: TavernSounds; Taverns (supper bell, houses, lodge chef), Adventurers (company by chairs, welcome, toTable), Hunters (homecoming welcome). Sounds credited in sounds/tavern/CREDITS.txt.
+- Built; not played.
+
+## 0.22.85 (2026-12-18): NPCs read your sides and tire (KingdomCome: Combat - Continue, NPCs) (#3749)
+
+- **Parries follow the sides** (Andy's pick n1): a fighter's parry goes by how its guard's side meets your blow. Facing it, as ever; a side beside it, 0.7 as often; the opposite side, 0.1 as often. A small shield faces any side but the opposite, a great shield or a poleaxe every side.
+- **They read repeats**: throw from the same side again and again and each blow adds 0.07 to its parry odds, up to 0.45, fading over about 9 seconds; a blow from another side starts it over.
+- **They move their sides**: green fighters now and then swap sides on a whim; trained and better ones move to cover the side your middle blows keep coming from, a beat late, by the same habits as their guard line.
+- **Fight wind** (pick n2): the NPC stamina pool now pays for fighting too. A blow costs it 1.2 (a red one 1.6), a parry 3, a blow caught on its blade or shield 0.6 of the damage, a roll 11 (a player's dodge now); your perfect parry takes 9. Under half, it parries less, down to 0.3 as often at empty; run dry, its guard breaks (shield knocked aside, no catches) until it has its breath back. No standing executions: people still go down as before.
+- Built; not played.

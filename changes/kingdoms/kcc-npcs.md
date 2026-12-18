@@ -1,6 +1,0 @@
-# NPCs read your sides and tire (KingdomCome: Combat - Continue, NPCs)
-- **Parries follow the sides** (Andy's pick n1): a fighter's parry goes by how its guard's side meets your blow. Facing it, as ever; a side beside it, 0.7 as often; the opposite side, 0.1 as often. A small shield faces any side but the opposite, a great shield or a poleaxe every side.
-- **They read repeats**: throw from the same side again and again and each blow adds 0.07 to its parry odds, up to 0.45, fading over about 9 seconds; a blow from another side starts it over.
-- **They move their sides**: green fighters now and then swap sides on a whim; trained and better ones move to cover the side your middle blows keep coming from, a beat late, by the same habits as their guard line.
-- **Fight wind** (pick n2): the NPC stamina pool now pays for fighting too. A blow costs it 1.2 (a red one 1.6), a parry 3, a blow caught on its blade or shield 0.6 of the damage, a roll 11 (a player's dodge now); your perfect parry takes 9. Under half, it parries less, down to 0.3 as often at empty; run dry, its guard breaks (shield knocked aside, no catches) until it has its breath back. No standing executions: people still go down as before.
-- Built; not played.
