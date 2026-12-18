@@ -432,12 +432,16 @@ public final class Commandments {
 		return hand.has(DataComponents.WEAPON) || hand.getItem() instanceof BowItem || hand.getItem() instanceof CrossbowItem;
 	}
 
-	/** Innocent of {@code by}: a villager or a townsman, unarmed, no criminal, outlaw or blood-drinker, not at {@code by}. */
+	/**
+	 * Innocent of {@code by}: a villager or a townsman, unarmed, no criminal, outlaw or blood-drinker, not at {@code by}.
+	 * Reads the victim's target unchecked: {@code Mob.getTarget()} asks the victim's own {@code canAttack}, which comes back
+	 * here through {@link #spares}, so two Truth folk at each other recursed until the server's stack overflowed.
+	 */
 	static boolean innocent(LivingEntity victim, @Nullable Entity by) {
 		if (!villagerLike(victim) || Crooks.fairGame(victim, by) || Outlaws.is(victim) || Vampires.isVampire(victim)) {
 			return false;
 		}
-		if (victim instanceof Mob m && by != null && m.getTarget() == by || by != null && victim.getLastHurtByMob() == by) {
+		if (victim instanceof Mob m && by != null && m.getTargetUnchecked() == by || by != null && victim.getLastHurtByMob() == by) {
 			return false;
 		}
 		return victim.isBaby() || !armed(victim);
