@@ -17249,3 +17249,19 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - The new sounds were made by `tools/gen_far_fall_sounds.py` from noise and tones (sounds/fall/far_crack_1-3, far_thud_1-3). Far sounds of one kind within 12 blocks of each other in half a second count as one, so a meteor's ring of blasts is a single rumble.
 - Classes: core/FarSounds (new: reach by size, the Far payload, object share jaymospowers:far_sound), mixin/FarBlastMixin (new, ServerExplosion.explode), client/sound/Blasts (far, FarSound; an explosion's own far layer is now the server's), client/sound/SoundTuning (far), client/mixin/FarSoundVolumeMixin (new), client/menu/SettingsCatalog.
 - Built; not played.
+
+## 0.36.63 (2026-12-18): Two pistols, fired from both hands (#3754)
+
+- **A pistol in each hand fires from each hand**, flintlock or modern (Andy, 2026-12-18: "yes and for modern guns too, i should be able to dual wield pistols"). Any gun TaCZ calls a pistol counts: our flintlock pistol and Void Flintlock, and the future's pistols. The cyclebow doesn't.
+  - Shots take turns: right, then left, then right. If one is empty, the other fires.
+  - The off hand's shot is TaCZ's own shot from that gun: its round, damage, ammo, rate of fire and sound. Everything tied to a shot comes with it too: the flintlock's flash and smoke at the left hand, wet misfires and Marksman perks.
+  - Before this, TaCZ only ever fired the main hand, so the pistols had to trade hands between shots.
+- **R reloads both pistols in turn.** The main one reloads first, then the two trade hands and the other reloads. If the main one is already full, R goes straight to the other. Flintlock pistols and the Void Flintlock still load themselves in the off hand while you shoot the other.
+- **Modern pistols in both hands use the one-handed hold.** Both arms come out, each holding its pistol, whatever hold the pistol normally uses.
+- **The four-pistol string with a lock-on is unchanged.**
+- **Not done yet:**
+  - In first person only the main hand's pistol is drawn. The off hand's shot is heard and its round flies, but you don't see that gun.
+  - A burst-fire pistol in the off hand fires only the first round of its burst.
+  - The off hand's shot uses the main pistol's attachments (a silencer or a laser on the main one counts for both).
+- Classes: armory/TwinGuns (new), DualFlintlocks, TaczFlintlocks, power/arsenal/ArsenalFlintlock; client/armory/TwinGunsClient (new), TaczOneHand; client/mixin/tacz/TaczTwinShootMixin, TaczTwinReloadMixin, TaczTwinHoldMixin (new).
+- Built; not played.
