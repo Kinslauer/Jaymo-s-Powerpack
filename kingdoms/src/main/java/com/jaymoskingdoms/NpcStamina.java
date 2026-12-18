@@ -59,6 +59,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Fleet fighters</b>: "some guards can be just as fast as you, making you forced to stay and fight, unless you arent wearing
  * as much armor or you have more stamina". A fighting NPC (guards, archers, rulers, the Cordon, MCA's guards) with
  * {@link #FLEET_FROM} Endurance or more sprints {@link #FLEET_SHARE} faster: a chasing guard about as fast as a sprinting player.
+ * Only a veteran or master ({@link FightSkill}) runs that fast (Andy's fast-NPC pick r4, 2026-12-18): a green or trained one with
+ * the Endurance sprints as the rest.
  * Armour tires the player's sprint (Powers' {@code Exertion}), so the lighter or the longer-winded one gets away.</li>
  * <li><b>The pool</b>: {@link #MAX} (a minute of sprinting at {@link #SPRINT_COST} a tick), and a point more for each
  * {@link Stats#STAMINA_EVERY} of the NPC's Endurance ({@link #endurance}), at most {@link #ENDURANCE_MAX}, as a player's bar.</li>
@@ -311,7 +313,9 @@ public final class NpcStamina {
 			}
 		}
 		if (running != mob.isSprinting()) {
-			run(mob, running, s.fleet);
+			// (Andy's fast-NPC pick r4, 2026-12-18) the full-speed run takes the Endurance and a veteran's skill or better: green
+			// and trained fighters always run a little slower than a player's sprint
+			run(mob, running, s.fleet && FightSkill.atLeast(mob, FightSkill.VETERAN));
 		}
 		s.running = running;
 		if (s.winded && !s.undead && now < s.windedUntil && (now / STEP) % 4 == 0) {

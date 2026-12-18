@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link MobCombat#light}), on its feet and on the ground.</li>
  * <li><b>A blow it sees coming</b> ({@link #incoming}): an NPC's swing winding up at it (Better Combat's, a plain blow) or the game's melee
  * blow coming due ({@code MeleeAttackGoalMixin}, MCA's melee task): if the swinger is in front of it ({@link #SEEN_ANGLE}) it reads
- * the blow {@link #READ_CHANCE} of the time and rolls {@link #ROLL_LEAD} ticks before it lands, out of its reach. A blow that comes at
+ * the blow {@link #READ_CHANCE} of the time (by its fight step: a green one never rolls) and rolls {@link #ROLL_LEAD} ticks before it lands, out of its reach. A blow that comes at
  * once is rolled out of as it comes (and misses).</li>
  * <li><b>A player's blow</b> has no wind-up to read, so it is rolled out of as it lands (no damage), on the same rules.</li>
  * <li>One roll every {@link #ROLL_COOLDOWN} ticks, only where there's ground all the way it's carried ({@link #ROLL_REACH}: never off
@@ -46,14 +46,21 @@ import org.jspecify.annotations.Nullable;
  * The old sidestep in {@link MobCombat} leaves dodgers to this.
  */
 public final class NpcDodge {
-	/** The chance a blow it sees coming is read and rolled out of; the most it may be off its front (degrees). */
-	static final float READ_CHANCE = 0.5F;
+	/**
+	 * The chance a blow it sees coming is read and rolled out of, by its {@link FightSkill} step (Andy's fast-NPC pick r1,
+	 * 2026-12-18: "green never roll", trained 1 blow in 5, veterans 1 in 3, masters half); the most it may be off its front (degrees).
+	 */
+	static final float[] READ_CHANCE = {0.0F, 0.2F, 0.33F, 0.5F};
 	static final double SEEN_ANGLE = 75.0;
 	/** It rolls this long (ticks) before the blow lands; a blow is read once in this long (ticks). */
 	public static final int ROLL_LEAD = 3;
 	static final int READ_GAP = 12;
-	/** The roll's push (blocks a tick), its hop, and how much of it is back from the blow (the rest is to the side). */
-	static final double ROLL_SPEED = 0.7, ROLL_UP = 0.25, ROLL_BACK = 0.6;
+	/**
+	 * The roll's push (blocks a tick) by step (pick r1: trained about 9 blocks a second, veterans 11, masters 14), its hop, and how
+	 * much of it is back from the blow (the rest is to the side).
+	 */
+	static final double[] ROLL_SPEED = {0.0, 0.45, 0.55, 0.7};
+	static final double ROLL_UP = 0.25, ROLL_BACK = 0.6;
 	/** It stays low this long (ticks); the least time between two rolls (ticks). */
 	static final int ROLL_TICKS = 7, ROLL_COOLDOWN = 70;
 	/** How far the push carries it, the landing's slide with it (blocks); a wall closer than this stops a roll too short to take. */
@@ -102,6 +109,19 @@ public final class NpcDodge {
 		return (Assassins.revealed(mob) || bandit(mob)) && MobCombat.light(mob);
 	}
 
+	/**
+	 * (Andy's fast-NPC pick r1, 2026-12-18: the quickest moves are for the best fighters) a dodger who has the skill to roll: trained
+	 * or better. A green one (an unskilled bandit) neither rolls nor sidesteps ({@code MobCombat} leaves every dodger to this).
+	 */
+	static boolean rolls(Mob mob) {
+		return dodger(mob) && FightSkill.atLeast(mob, FightSkill.TRAINED);
+	}
+
+	/** {@link #READ_CHANCE} at {@code mob}'s step. */
+	private static float readChance(Mob mob) {
+		return READ_CHANCE[FightSkill.of(mob)];
+	}
+
 	/** Whether it can roll just now. */
 	private static boolean able(Mob mob) {
 		return mob.isAlive() && mob.onGround() && !mob.isPassenger() && !mob.isSleeping() && !mob.isInWater() && !mob.isInLava() && !Downed.isDowned(mob)
@@ -132,7 +152,7 @@ public final class NpcDodge {
 	 * dodger that sees it may roll out of it, {@link #ROLL_LEAD} before. True if it has rolled now (a blow due now then misses).
 	 */
 	public static boolean incoming(LivingEntity target, LivingEntity attacker, int ticks) {
-		if (!(target instanceof Mob dodger) || !(dodger.level() instanceof ServerLevel level) || Downed.isDowned(target) || !dodger(dodger)) {
+		if (!(target instanceof Mob dodger) || !(dodger.level() instanceof ServerLevel level) || Downed.isDowned(target) || !rolls(dodger)) {
 			return false;
 		}
 		long now = level.getGameTime();
@@ -142,7 +162,7 @@ public final class NpcDodge {
 		}
 		s.readOf = attacker;
 		s.readUntil = now + Math.max(0, ticks) + READ_GAP;
-		if (!able(dodger) || !sees(dodger, attacker) || dodger.getRandom().nextFloat() >= READ_CHANCE) {
+		if (!able(dodger) || !sees(dodger, attacker) || dodger.getRandom().nextFloat() >= readChance(dodger)) {
 			return false;
 		}
 		if (ticks <= ROLL_LEAD) {
@@ -156,12 +176,12 @@ public final class NpcDodge {
 	/** A player's blow lands on a dodger (no wind-up to read): it may roll out of it as it comes, and the blow misses. */
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
 		if (!(entity instanceof Mob dodger) || !(entity.level() instanceof ServerLevel level) || !(source.getEntity() instanceof Player player)
-			|| source.getDirectEntity() != player || source.isCreativePlayer() || !dodger(dodger)) {
+			|| source.getDirectEntity() != player || source.isCreativePlayer() || !rolls(dodger)) {
 			return true;
 		}
 		long now = level.getGameTime();
 		State s = STATES.computeIfAbsent(dodger, m -> new State());
-		if (now < s.ready || dodger.hurtTime > 0 || !able(dodger) || !sees(dodger, player) || dodger.getRandom().nextFloat() >= READ_CHANCE) {
+		if (now < s.ready || dodger.hurtTime > 0 || !able(dodger) || !sees(dodger, player) || dodger.getRandom().nextFloat() >= readChance(dodger)) {
 			return true;
 		}
 		return !roll(level, dodger, player, now);
@@ -210,7 +230,8 @@ public final class NpcDodge {
 		// (it knows who swung at it, as if struck: it turns on them, and a disguise would be off)
 		dodger.setLastHurtByMob(from);
 		dodger.getNavigation().stop();
-		dodger.setDeltaMovement(dir.x * ROLL_SPEED, ROLL_UP, dir.z * ROLL_SPEED);
+		double speed = ROLL_SPEED[FightSkill.of(dodger)];
+		dodger.setDeltaMovement(dir.x * speed, ROLL_UP, dir.z * speed);
 		dodger.syncVelocity = true;
 		// (low through the roll: the crouch shows on every humanoid body)
 		dodger.setPose(Pose.CROUCHING);
