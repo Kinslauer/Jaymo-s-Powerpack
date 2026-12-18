@@ -631,14 +631,9 @@ def packModsNoCf = [
 	// (Turbo for Distant Horizons left the same day it came, 2026-12-01: its far land, built from the world's noise, came
 	// out as flat red and blue sheets and tall grey walls, most likely because Dynamic Waters wires its own density
 	// functions into the overworld's noise router. Distant Horizons alone builds far land from real chunks.)
-	// Distant Horizons SeedGen 0.9.1 (all rights reserved; shipped unchanged): the faster, optimized terrain generator
-	// behind Distant Horizons' far land. Distant Horizons is client-only in this pack (notOnServer), so this is what
-	// players' clients run with it; on a server it loads, but its Distant Horizons hook only finds a warning (there is
-	// no Distant Horizons on the server). Andy, 2026-12-05: "the problem is seed gen should be installed"; the jar
-	// hand-copied to the Deck server was wiped when a deploy swapped the whole mods folder, so it ships with the pack
-	// now. 0.9.1 for 26.3 Fabric (Modrinth 7hGTqcL4); once its CurseForge 26.3 file id is looked up, move it into
-	// packMods.
-	[dep: "maven.modrinth:distant-horizons-seedgen:7hGTqcL4", cf: null],
+	// (Distant Horizons SeedGen left 2026-12-18, Andy's optimization pick: on joining the Deck it froze the game 10 to 23
+	// seconds on 8 of 9 joins, building a copy of the world generator it then couldn't use ("could not read worldgen data",
+	// then "SeedGen is off for this server"). Its mod id, seedrenderer, is in removedIdsFromProfile.)
 	// Grim Kingdoms, Vanilla Edition (all rights reserved; "feel free to add to any modpack"): castles, citadels and
 	// ruins from vanilla blocks. Server-side worldgen, so the server having it is what counts. No CurseForge page found.
 	[dep: "maven.modrinth:grim-kingdoms-lost-structures-ruins-vanilla-edition:Hn8zuckE", cf: null],
@@ -1211,7 +1206,7 @@ def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-",
 // 26.3 build of Antique Atlas or Ember's Atlas)
 def removedIdsFromProfile = ["xaerominimap", "xaeroworldmap", "tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
 	"grassiergrass", "punchy", "punchy_moves", "punchy_expressions", "ragdollified", "ragdollifiedreactions",
-	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire", "dhturbo"]
+	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire", "dhturbo", "seedrenderer"]
 // a jar's fabric.mod.json (null if it isn't a Fabric mod): the profile's CurseForge file names differ from the pack's
 def modJson = { File jar ->
 	try {
