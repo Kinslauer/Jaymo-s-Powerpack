@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 07:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 07:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3704 unarmed pace by Finesse, both fists in the default strings (Powers, Kingdoms, 2026-12-18)
 - [ ] #3702 Fighting knuckles, the Rimeclaw and the Glass Gauntlet worn over the fist (Powers, 2026-12-18)
 - [ ] #3701 spears reach 4 blocks, NPC reach without the two-handed stretch (Powers, Kingdoms, 2026-12-18)
 - [ ] #3700 creative baubles need no bond, Alt with no direction backdodges (Powers, Kingdoms, Kitchen, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3644 Nobody spawns on roofs; idle folk walk down; wakes and starts keep off roofs (Kingdoms, 2026-12-17)
 - [ ] #3643 spirit tablets - Jung's tablet quest (Kingdoms, 2026-12-17)
 - [ ] #3642 every weapon's swings drawn with our own animations (Powers, Kingdoms, 2026-12-17)
-- [ ] #3641 sword and saber animations - bigger one-handed cuts, smear, draw/inspect (Powers, Kingdoms, 2026-12-17)
-- …and 1597 older ones.
+- …and 1598 older ones.
 
 ## Health
 
