@@ -246,7 +246,11 @@ public final class TaczGuns {
 		return gun(Identifier.fromNamespaceAndPath("tacz", name), rounds);
 	}
 
-	/** {@code count} rounds of TaCZ ammo {@code id} ({@code tacz:9mm}, or ours: {@code jaymospowers:musket_ball}); empty without TaCZ. */
+	/**
+	 * {@code count} rounds of TaCZ ammo {@code id} ({@code tacz:9mm}, or ours: {@code jaymospowers:musket_ball}); empty
+	 * without TaCZ. They stack as high as TaCZ's index says for that ammo ({@link #ammoStack}): TaCZ's ammo item stacks to
+	 * 1 unless whoever makes the rounds sets it (Andy, 2026-12-18: the future's .308s each took a slot of their own).
+	 */
 	public static ItemStack modernAmmo(String id, int count) {
 		Item item = LOADED ? BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("tacz", "ammo")) : Items.AIR;
 		if (item == Items.AIR) {
@@ -256,7 +260,68 @@ public final class TaczGuns {
 		tag.putString("AmmoId", id);
 		ItemStack stack = new ItemStack(item, count);
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+		int size = ammoStack(id);
+		if (size > 0) {
+			stack.set(DataComponents.MAX_STACK_SIZE, size);
+		}
 		return stack;
+	}
+
+	/** Stack sizes read from TaCZ's ammo index, by ammo id (0: none there). */
+	private static final java.util.Map<String, Integer> INDEX_STACK = new java.util.concurrent.ConcurrentHashMap<>();
+	private static @org.jspecify.annotations.Nullable Method commonAmmoIndex, indexStackSize;
+	private static boolean indexLooked;
+
+	/**
+	 * How high TaCZ ammo {@code id} stacks: ours by {@link #AMMO_STACK}, the rest by TaCZ's own ammo index (its
+	 * {@code stack_size}: the .308 48, 9mm 60, 12 gauge 36). 0 if it's in neither, or TaCZ's index can't be read yet
+	 * (before its data loads), and then nothing's remembered, so it's asked again.
+	 */
+	public static int ammoStack(String id) {
+		String prefix = JaymosPowers.MOD_ID + ":";
+		if (id.startsWith(prefix)) {
+			return AMMO_STACK.getOrDefault(id.substring(prefix.length()), 0);
+		}
+		Integer known = INDEX_STACK.get(id);
+		if (known != null) {
+			return known;
+		}
+		Identifier ammo = LOADED ? Identifier.tryParse(id) : null;
+		if (ammo == null) {
+			return 0;
+		}
+		try {
+			if (!indexLooked) {
+				indexLooked = true;
+				Class<?> api = Class.forName("com.tacz.guns.api.TimelessAPI");
+				commonAmmoIndex = api.getMethod("getCommonAmmoIndex", Identifier.class);
+				indexStackSize = Class.forName("com.tacz.guns.resource.index.CommonAmmoIndex").getMethod("getStackSize");
+			}
+			if (commonAmmoIndex == null || indexStackSize == null) {
+				return 0;
+			}
+			Object index = ((java.util.Optional<?>) commonAmmoIndex.invoke(null, ammo)).orElse(null);
+			if (index == null) {
+				return 0;
+			}
+			int size = Math.max(1, Math.min(99, (Integer) indexStackSize.invoke(index)));
+			INDEX_STACK.put(id, size);
+			return size;
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't read TaCZ's stack size for {}; TaCZ's rounds made by us stack to 1", id, e);
+			// (once: it won't read better next time)
+			commonAmmoIndex = null;
+			return 0;
+		}
+	}
+
+	/** The ammo id of loose TaCZ rounds {@code stack} ({@code tacz:308}), or "" if it isn't loose TaCZ rounds. */
+	public static String looseAmmoId(ItemStack stack) {
+		if (!LOADED || stack.isEmpty() || !BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(Identifier.fromNamespaceAndPath(NAMESPACE, "ammo"))) {
+			return "";
+		}
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data == null ? "" : data.copyTag().getStringOr("AmmoId", "");
 	}
 
 	/** The TaCZ gun id in {@code stack}'s custom data, or "". */

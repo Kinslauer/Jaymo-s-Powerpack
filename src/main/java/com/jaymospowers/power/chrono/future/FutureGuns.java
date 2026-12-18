@@ -266,23 +266,16 @@ public final class FutureGuns {
 		return TaczGuns.ammo(mob.getMainHandItem()) <= 0 && mob.getAttachedOrElse(SPARE, 0) <= 0;
 	}
 
-	/** The spare rounds it never fired. */
+	/** The spare rounds it never fired: full magazines for its gun, the rest loose ({@link GunGear#packed}). */
 	private static void dropAmmo(ServerLevel level, Mob mob) {
 		Gun gun = ARMED.containsKey(mob) ? ARMED.get(mob) : held(mob);
 		int spare = mob.getAttachedOrElse(SPARE, 0);
 		if (gun == null || gun.ammo.isEmpty() || spare <= 0) {
 			return;
 		}
-		// in stacks: it may carry several
-		while (spare > 0) {
-			ItemStack ammo = TaczGuns.modernAmmo(gun.ammo, 1);
-			if (ammo.isEmpty()) {
-				return;
-			}
-			int n = Math.min(spare, ammo.getMaxStackSize());
-			ammo.setCount(n);
-			mob.spawnAtLocation(level, ammo);
-			spare -= n;
+		// (Andy, 2026-12-18) in full loaded magazines for its gun, what's left over loose
+		for (ItemStack stack : GunGear.packed(gun, spare)) {
+			mob.spawnAtLocation(level, stack);
 		}
 	}
 
@@ -412,20 +405,29 @@ public final class FutureGuns {
 		}
 	}
 
-	/** Rounds for {@code gun} in {@code stack}: its own kind of ammo, or what's loaded in a gun that takes it. */
+	/** Rounds for {@code gun} in {@code stack}: its own kind of ammo, an Overhaul magazine of it, or what's loaded in a gun that takes it. */
 	private static int rounds(ItemStack stack, Gun gun) {
 		if (gun.ammo.equals(ammoId(stack))) {
 			return stack.getCount();
+		}
+		if (gun.ammo.equals(GunGear.overhaulAmmo(stack))) {
+			// a loaded magazine the dead dropped (GunGear#packed): its rounds
+			return GunGear.overhaulRounds(stack);
 		}
 		Gun other = BY_ID.get(TaczGuns.gunId(stack));
 		return other != null && other.ammo.equals(gun.ammo) ? TaczGuns.ammo(stack) : 0;
 	}
 
-	/** Takes up to {@code max} rounds for {@code gun} out of {@code stack} (shrinking it, or emptying a dropped gun). */
+	/** Takes up to {@code max} rounds for {@code gun} out of {@code stack} (shrinking it, or emptying a dropped magazine or gun). */
 	private static int loot(ItemStack stack, Gun gun, int max) {
 		if (gun.ammo.equals(ammoId(stack))) {
 			int took = Math.min(max, stack.getCount());
 			stack.shrink(took);
+			return took;
+		}
+		if (gun.ammo.equals(GunGear.overhaulAmmo(stack))) {
+			int took = Math.min(max, GunGear.overhaulRounds(stack));
+			GunGear.setOverhaulRounds(stack, GunGear.overhaulRounds(stack) - took);
 			return took;
 		}
 		int took = 0;

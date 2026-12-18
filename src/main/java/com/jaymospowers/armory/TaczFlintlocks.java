@@ -279,12 +279,15 @@ public final class TaczFlintlocks {
 	}
 
 	/**
-	 * Our flintlock ammo {@code stack} with its proper stack size ({@link TaczGuns#flintlockAmmo}), if it lacks it: one
-	 * crafted before musket balls stacked, or made where TaCZ's index said otherwise. Null if it's right, or isn't ours,
+	 * Loose TaCZ rounds {@code stack} with their proper stack size ({@link TaczGuns#ammoStack}), if they lack it: our
+	 * flintlock ammo crafted before musket balls stacked, or made where TaCZ's index said otherwise, and TaCZ's own rounds
+	 * the future handed out before they stacked. Null if it's right, or isn't ours,
 	 * or holds more than the size (a stack can't be bigger than its size, so that waits for {@link #splitOverstacked}).
 	 */
 	static @Nullable ItemStack resized(ItemStack stack) {
-		int size = TaczGuns.flintlockAmmoStack(TaczGuns.flintlockAmmoName(stack));
+		// (Andy, 2026-12-18) TaCZ's own rounds made by us too: the future's dropped and given ones sat one to a slot
+		String ammo = TaczGuns.looseAmmoId(stack);
+		int size = ammo.isEmpty() ? 0 : TaczGuns.ammoStack(ammo);
 		if (size <= 0 || stack.getCount() > size || stack.getMaxStackSize() == size) {
 			return null;
 		}
@@ -319,6 +322,29 @@ public final class TaczFlintlocks {
 			while (!rest.isEmpty()) {
 				inventory.placeItemBackInInventory(rest.split(size), net.minecraft.util.Prediction.SERVER_ONLY);
 			}
+		}
+	}
+
+	/**
+	 * Loose TaCZ rounds in {@code inventory} gathered into as few stacks as they fit: rounds mended to stack
+	 * ({@link #resized}) still lie one to a slot until they're put together.
+	 */
+	static void mergeLoose(Container inventory) {
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack into = inventory.getItem(i);
+			if (TaczGuns.looseAmmoId(into).isEmpty() || into.getCount() >= into.getMaxStackSize()) {
+				continue;
+			}
+			for (int j = i + 1; j < inventory.getContainerSize() && into.getCount() < into.getMaxStackSize(); j++) {
+				ItemStack from = inventory.getItem(j);
+				if (!from.isEmpty() && ItemStack.isSameItemSameComponents(into, from)) {
+					int n = Math.min(from.getCount(), into.getMaxStackSize() - into.getCount());
+					into.grow(n);
+					from.shrink(n);
+					inventory.setItem(j, from.isEmpty() ? ItemStack.EMPTY : from);
+				}
+			}
+			inventory.setItem(i, into);
 		}
 	}
 
@@ -394,6 +420,7 @@ public final class TaczFlintlocks {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			replaceIn(player.getInventory());
 			splitOverstacked(player);
+			mergeLoose(player.getInventory());
 			replaceHeld(player, true);
 			replaceIn(player.getEnderChestInventory());
 			// whatever container the player has open (a chest, a barrel, a villager's or a horse's inventory)

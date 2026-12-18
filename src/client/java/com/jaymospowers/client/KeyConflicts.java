@@ -59,8 +59,13 @@ final class KeyConflicts {
 	 * v21: Andy (2026-12-16) put the new Wheel pick key ({@code MeditateClient}) on Left Ctrl and chose that the moves
 	 * reading the sprint key work while you're running instead ({@code Running}). The game's sprint comes off Left Ctrl
 	 * on to Right Ctrl, so toggle sprint still has a key; a double tap of W sprints as ever.
+	 * v22: Andy (2026-12-18): "/ should be the default way to open chat, T is unbound from chat and now inspects
+	 * everywhere. including the held weapon." Chat goes on /, the command key that sat there comes off (/ opens chat,
+	 * where a / starts a command anyway), and TaCZ's gun inspect comes off H (the character menu) on to T beside our
+	 * Inspect key ({@code GunKeys}). TaCZ's crawl comes off C, the ascended ability (his pick: the gun keeps R, G, V and Z
+	 * from the powers while it's out, not C).
 	 */
-	private static final String MARKER = "jaymospowers-keys-v21";
+	private static final String MARKER = "jaymospowers-keys-v22";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -98,7 +103,11 @@ final class KeyConflicts {
 		Map.entry("key.scholar.import_book", new Move("key.keyboard.f6", "key.keyboard.unknown")),
 		Map.entry("key.jaymospowers.toolbelt", new Move("key.keyboard.caps.lock", "key.keyboard.tab")),
 		Map.entry("key.playerlist", new Move("key.keyboard.tab", "key.keyboard.unknown")),
-		Map.entry("key.sprint", new Move("key.keyboard.left.control", "key.keyboard.right.control")));
+		Map.entry("key.sprint", new Move("key.keyboard.left.control", "key.keyboard.right.control")),
+		Map.entry("key.chat", new Move("key.keyboard.t", "key.keyboard.slash")),
+		Map.entry("key.command", new Move("key.keyboard.slash", "key.keyboard.unknown")),
+		Map.entry("key.tacz.inspect.desc", new Move("key.keyboard.h", "key.keyboard.t")),
+		Map.entry("key.tacz.crawl.desc", new Move("key.keyboard.c", "key.keyboard.unknown")));
 
 	/**
 	 * Bump to set JEI's hover keys again. v1 (0.11.15): showRecipe had come unbound in Andy's profile. v2 (0.11.31):

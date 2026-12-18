@@ -8,5 +8,10 @@
   "identity.jaymoskingdoms.cultist": "Cultist",
   "identity.jaymoskingdoms.greenskin_mod": "Jaymo's Kingdoms",
   "identity.jaymoskingdoms.bandit": "the Bandit",
-  "identity.jaymoskingdoms.pirate": "the Pirate"
+  "identity.jaymoskingdoms.pirate": "the Pirate",
+  "identity.jaymoskingdoms.unknown_male": "Unknown Male",
+  "identity.jaymoskingdoms.unknown_female": "Unknown Female",
+  "identity.jaymoskingdoms.frostborn": "Frostborn",
+  "identity.jaymoskingdoms.android": "Android",
+  "identity.jaymoskingdoms.gynoid": "Gynoid"
 }

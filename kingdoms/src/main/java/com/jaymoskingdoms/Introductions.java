@@ -240,6 +240,11 @@ public final class Introductions {
 	 * villager"), anyone else what MCA calls them.
 	 */
 	public static Component what(Entity e) {
+		String future = FutureLabels.of(e);
+		if (future != null) {
+			// (Andy 2026-12-18) the future's people: "Unknown Male", "Unknown Female", "Frostborn", "Android", "Gynoid"
+			return FutureLabels.label(e, future);
+		}
 		if (CordonMen.rank(e) != null) {
 			return Component.translatable("identity.jaymoskingdoms.cultist");
 		}
@@ -267,10 +272,22 @@ public final class Introductions {
 	 * who go by their part and skip the stranger's page, and anyone whose name isn't kept at all ({@link #named}).
 	 */
 	public static Component called(@Nullable Player viewer, Entity e) {
-		if (knows(viewer, e) || e.getAttached(ZFighterFolk.PART) != null) {
+		if (FutureLabels.android(e)) {
+			// (Andy's pick n2) an android goes by what it is, always
+			return what(e);
+		}
+		if (knows(viewer, e) || partNamed(e)) {
 			return e.getDisplayName();
 		}
 		return e instanceof Player ? stranger() : whatTo(viewer, e);
+	}
+
+	/**
+	 * {@code e} is one of Powers' Z Fighter characters at their post, who go by their part without being introduced; the
+	 * future's people never do (Andy 2026-12-18: "Unknown Male", "Unknown Female", {@link FutureLabels}).
+	 */
+	public static boolean partNamed(Entity e) {
+		return e.getAttached(ZFighterFolk.PART) != null && FutureLabels.of(e) == null;
 	}
 
 	/** {@code viewer} knows the name of whoever has the id {@code id} (when they may not be about: a seat at a table). */

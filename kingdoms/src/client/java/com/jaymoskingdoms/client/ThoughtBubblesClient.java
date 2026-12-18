@@ -46,6 +46,13 @@ public final class ThoughtBubblesClient {
 	 * over whatever their bubble showed for its few seconds, and it's yours alone (the change is sent only to you).
 	 */
 	private static final Map<Integer, Entry> FELT = new HashMap<>();
+	/**
+	 * (Andy's picks h2, h3, 2026-12-18) The ids of those this player is fighting ({@link com.jaymoskingdoms.FightFoes}): no
+	 * bubble of any kind over them, so nothing sits over your target.
+	 */
+	private static java.util.Set<Integer> foes = java.util.Set.of();
+	/** (Andy's pick h1) A heart bubble shows only this near (blocks), and only if you can see them. */
+	static final double HEART_RANGE = 8.0;
 
 	/** Pixel art for the drawn icons (Andy's pick a4): each letter a colour ({@link #paint}), '.' nothing. */
 	private static final String[] HEART_DOWN = {
@@ -119,9 +126,12 @@ public final class ThoughtBubblesClient {
 				ACTIVE.put(payload.entityId(), new Entry(payload.icon(), now, payload.ticks(), payload.item()));
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.FightFoes.Foes.TYPE,
+			(payload, context) -> foes = java.util.Set.copyOf(payload.ids()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ACTIVE.clear();
 			FELT.clear();
+			foes = java.util.Set.of();
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKingdoms.id("thought_bubbles"), ThoughtBubblesClient::draw);
 	}
@@ -155,8 +165,11 @@ public final class ThoughtBubblesClient {
 		long now = mc.level.getGameTime();
 		FELT.values().removeIf(e -> now - e.born >= e.life || now < e.born);
 		// (a heart bubble stands over whatever the bubble showed: those under it wait)
+		java.util.Set<Integer> hearts = new java.util.HashSet<>();
 		for (Map.Entry<Integer, Entry> felt : FELT.entrySet()) {
-			draw(graphics, mc, felt.getKey(), felt.getValue(), now, partial);
+			if (heartSeen(mc, felt.getKey()) && draw(graphics, mc, felt.getKey(), felt.getValue(), now, partial)) {
+				hearts.add(felt.getKey());
+			}
 		}
 
 		for (Iterator<Map.Entry<Integer, Entry>> it = ACTIVE.entrySet().iterator(); it.hasNext();) {
@@ -167,29 +180,37 @@ public final class ThoughtBubblesClient {
 				it.remove();
 				continue;
 			}
-			if (!FELT.containsKey(mapEntry.getKey())) {
+			if (!hearts.contains(mapEntry.getKey())) {
 				draw(graphics, mc, mapEntry.getKey(), entry, now, partial);
 			}
 		}
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, Minecraft mc, int entityId, Entry entry, long now, float partial) {
+	/** (Andy's pick h1) A heart bubble over {@code entityId} shows: they're within {@link #HEART_RANGE} and in sight. */
+	private static boolean heartSeen(Minecraft mc, int entityId) {
+		Entity entity = mc.level.getEntity(entityId);
+		return entity != null && mc.player != null && entity.distanceToSqr(mc.player) <= HEART_RANGE * HEART_RANGE
+			&& mc.player.hasLineOfSight(entity);
+	}
+
+	/** Draws {@code entry} over {@code entityId}; false if it isn't drawn (gone, too far, someone you're fighting...). */
+	private static boolean draw(GuiGraphicsExtractor graphics, Minecraft mc, int entityId, Entry entry, long now, float partial) {
 		float age = now - entry.born + partial;
-		if (age >= entry.life) {
-			return;
+		if (age >= entry.life || foes.contains(entityId)) {
+			return false;
 		}
 		Entity entity = mc.level.getEntity(entityId);
 		if (entity == null || !entity.isAlive() || DialogueCinematic.hidesPlayer(entity)) {
-			return;
+			return false;
 		}
 		if (mc.player != null && entity.distanceToSqr(mc.player) > 24.0 * 24.0) {
-			return;
+			return false;
 		}
 		float bob = Mth.sin(age * 0.16F) * 0.05F;
 		Vec3 worldPos = entity.getPosition(partial).add(0.0, entity.getBbHeight() + 0.72 + bob, 0.0);
 		int[] xy = HeartPopsClient.toScreen(mc, graphics, worldPos);
 		if (xy == null) {
-			return;
+			return false;
 		}
 		// (in over a few ticks and out over the last few, however long it's held up)
 		float fade = Math.min(1.0F, Math.min(age / 6.0F, (entry.life - age) / 8.0F));
@@ -221,16 +242,17 @@ public final class ThoughtBubblesClient {
 					graphics.fill(cx - 6 + i * 5, cy - 1, cx - 4 + i * 5, cy + 1, dot);
 				}
 			}
-			return;
+			return true;
 		}
 		String[] art = art(entry.icon);
 		if (art != null) {
 			// (Andy's pick a4) feelings drawn, not stood for by an item
 			paint(graphics, art, cx, cy, alpha, rimColour(entry.icon));
-			return;
+			return true;
 		}
 		Item iconItem = iconItem(entry.icon, entry.item);
 		graphics.item(com.jaymoskingdoms.Crude.stack(iconItem), cx - 8, cy - 8);
+		return true;
 	}
 
 	/** The drawn icon for {@code icon}, or null where it shows an item. */

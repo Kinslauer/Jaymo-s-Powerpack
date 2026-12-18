@@ -17040,3 +17040,24 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Bows now have a string in the Within. The aimed shot, cartwheel shot, turning shot, backflip shot and sliding shot can be put in it once you've learnt them by watching an archer throw them or by stopping them; a backflip shot picked there still needs 20 Agility.
 - The clips are in Jaymo's Kingdoms; without it, bows fight as before.
 - Built; not played.
+
+## 0.36.41 (2026-12-18): future crews - "you're from the past" talk (#3719)
+
+- **They expect you to know**: the rooftop crews (holdouts, militia, raiders) take every stranger for one of the city's own. Ask them anything a city person would know and you get a puzzled answer and nothing more ("It's the roof. Our roof. Did a biter knock your head in?").
+- **New questions** under "Ask about the city": what happened to the city, where the dead come from, who the ones in white plate are, what the machines are, who the other crews are, what year it is (plus "What is this place?"). Each has a puzzled answer, a real answer and a short guarded one, in each crew's voice.
+- **Telling them**: "I'm not from here" is there from the first talk (you say "I'm from before all this. Long before."). After two puzzled answers from one person they ask "Where did you even come from?": "The past" tells them, "Around." dodges and leaves them puzzled.
+- **How they take it**: militia doubt it but stay practical, raiders laugh and ask about old stashes, holdouts are stunned and curious. All believe you; trust doesn't change. Everyone at that camp knows from then on; other camps still expect you to know.
+- **Wary folk** who don't trust you yet can now be asked and told, and answer short and guarded. Trade and work still wait for trust.
+- **Once they know**, about half of them ask what the world was like before, and remember it. Before they know, they sometimes remark on old-world kit (plate, a blade, a bow, a flintlock).
+- The Omen pilots, the Maw's holdouts and the troopers stay as they were.
+- `FutureStrangers` (new), `FutureSurvivors.talk`, lang `chrono_strangers.json`. Built; not played.
+
+## 0.36.42 (2026-12-18): gun keys win over powers, T inspects, rounds stack in loaded mags (#3720)
+
+- **Rounds stack**: every TaCZ round now stacks to TaCZ's own size for it (.308 48, 5.56 and 9mm 60, 12 gauge 36); `TaczGuns.modernAmmo` never set it, so future rounds took a slot each. Loose rounds already about get mended so they stack (`TaczFlintlocks` sweep, matching loose stacks merge).
+- **Loaded mags**: future gunners' drops and militia rifle kits come packed in that gun's full Overhaul magazines, leftovers loose (`GunGear.packed`); a gun with no Overhaul mags gets loose rounds. Scavenging gunners take rounds out of dropped mags too.
+- **Mags like bundles** (ours and Overhaul's): right-click rounds onto a mag to load as many as fit; right-click a mag onto an empty slot, or with nothing held, to take a stack out.
+- **Gun keys win** (`GunKeys`): with a TaCZ gun in the main hand (flintlocks and blunderbusses too) and a power or a Rig, R reloads, G changes fire mode, V is melee/zoom and Z attachments. Sneak + that key is the power's plain key, without crouching; the power's own Sneak + key waits until the gun is away. Rebound keys that share nothing are left alone.
+- **T inspects**: chat moves to /, the command key comes off /, TaCZ's inspect moves H -> T and its crawl comes off C (KeyConflicts v22). A new Inspect key on T looks over a held melee weapon and pins hover boxes in screens.
+- The top-left key list shows the power's taken keys as Shift + key and the gun's keys under them while a gun is out; Reload is on the ] wheel's Utility slice with a gun in hand.
+- Built; not played.

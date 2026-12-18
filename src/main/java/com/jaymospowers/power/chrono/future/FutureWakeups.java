@@ -481,7 +481,7 @@ public final class FutureWakeups {
 		});
 	}
 
-	/** A rifle the militia carry, loaded, and a few magazines' rounds. */
+	/** A rifle the militia carry, loaded, and a few loaded magazines for it. */
 	private static List<ItemStack> rifle(RandomSource random) {
 		FutureGuns.Gun[] rifles = java.util.Arrays.stream(FutureGuns.MODERN).filter(g -> g.kind() == FutureGuns.RIFLE).toArray(FutureGuns.Gun[]::new);
 		FutureGuns.Gun pick = rifles[random.nextInt(rifles.length)];
@@ -489,17 +489,8 @@ public final class FutureWakeups {
 		ItemStack gun = TaczGuns.modernGun(pick.id().substring("tacz:".length()), pick.magazine());
 		if (!gun.isEmpty()) {
 			kit.add(gun);
-			int rounds = pick.magazine() * MAGS;
-			while (rounds > 0) {
-				ItemStack ammo = TaczGuns.modernAmmo(pick.ammo(), 1);
-				if (ammo.isEmpty()) {
-					break;
-				}
-				int n = Math.min(rounds, ammo.getMaxStackSize());
-				ammo.setCount(n);
-				kit.add(ammo);
-				rounds -= n;
-			}
+			// (Andy, 2026-12-18) in full loaded magazines for it, not loose rounds (loose only if it takes none)
+			kit.addAll(GunGear.packed(pick, pick.magazine() * MAGS));
 		}
 		return kit;
 	}
