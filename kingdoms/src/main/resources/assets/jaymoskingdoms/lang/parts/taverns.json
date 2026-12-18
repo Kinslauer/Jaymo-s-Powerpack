@@ -137,5 +137,15 @@
   "adventurer.jaymoskingdoms.trip.book.all_home": "Everyone came home.",
   "adventurer.jaymoskingdoms.trip.book.fallen": "We lost %s. We carried them home.",
   "adventurer.jaymoskingdoms.trip.book.brought": "Brought back:",
-  "adventurer.jaymoskingdoms.trip.book.nothing": "We brought back nothing worth the name."
+  "adventurer.jaymoskingdoms.trip.book.nothing": "We brought back nothing worth the name.",
+  "adventurer.jaymoskingdoms.guild.card": "%1$s. The guild is %2$s.",
+  "adventurer.jaymoskingdoms.guild.renown.0": "unknown",
+  "adventurer.jaymoskingdoms.guild.renown.1": "known",
+  "adventurer.jaymoskingdoms.guild.renown.2": "respected",
+  "adventurer.jaymoskingdoms.guild.renown.3": "famed",
+  "adventurer.jaymoskingdoms.guild.renown.4": "legendary",
+  "adventurer.jaymoskingdoms.guild.rose": "Did you hear? They're saying our guild is %s now. Drinks on the house!",
+  "adventurer.jaymoskingdoms.guild.patron.0": "There. If your lot want work, there's work.",
+  "adventurer.jaymoskingdoms.guild.patron.1": "Saves walking to the square. The guild's board, is it?",
+  "adventurer.jaymoskingdoms.guild.patron.2": "Somebody here will want this one, I'd think."
 }

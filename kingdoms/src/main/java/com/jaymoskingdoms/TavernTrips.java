@@ -558,7 +558,10 @@ final class TavernTrips {
 		BoundingBox house = o == null ? BoundingBox.fromCorners(a.home(), a.home()) : BoundingBox.fromCorners(o.min, o.max);
 		BlockPos door = door(level, house, road);
 		if (won) {
-			TavernRooms.take(level, a.home(), SHARE + SHARE_EACH * (party.size() + fallen.size()));
+			// (more for a guild with a name: TavernGuild)
+			float named = 1.0F + TavernGuild.PAY_SHARE * TavernGuild.tier(server, a.order());
+			TavernRooms.take(level, a.home(), (long)((SHARE + SHARE_EACH * (party.size() + fallen.size())) * named));
+			TavernGuild.done(server, a.order(), kind == Kind.CAMP ? TavernGuild.RAID : TavernGuild.TRIP);
 		}
 		// ---- the fallen, carried home
 		List<String> names = new ArrayList<>();

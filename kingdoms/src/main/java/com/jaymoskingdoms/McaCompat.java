@@ -572,6 +572,7 @@ public final class McaCompat {
 			TavernStaff.register();
 			TavernMembers.register();
 			TavernTrips.register();
+			TavernGuild.register();
 		}
 	}
 
