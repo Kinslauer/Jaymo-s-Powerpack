@@ -1,6 +1,7 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.mojang.serialization.Codec;
 import java.lang.reflect.Method;
@@ -260,6 +261,7 @@ public final class FutureSurvivors {
 		}
 		FutureCrews.enlist(man, crew);
 		arm(man, random);
+		dress(man);
 		ready(man);
 		MEN.add(man);
 		return man;
@@ -277,9 +279,18 @@ public final class FutureSurvivors {
 	/** {@code man}, made elsewhere as one of them (a salvager's crewmate come down to a base), armed and counted as theirs. */
 	static Mob taken(Mob man) {
 		arm(man, man.getRandom());
+		dress(man);
 		ready(man);
 		MEN.add(man);
 		return man;
+	}
+
+	/**
+	 * Dressed for their crew (Andy, 2026-12-18: "them still being in medieval kit or naked makes no sense"): Kingdoms'
+	 * {@code FutureWear} puts one of MCA's people in their crew's clothes, now that the crew is on them. Nothing without it.
+	 */
+	private static void dress(Mob man) {
+		KingdomsCompat.call("FutureWear", "dress", new Class<?>[] {Entity.class}, null, man);
 	}
 
 	/** A fighter's toughness. */
@@ -577,17 +588,33 @@ public final class FutureSurvivors {
 			say(level, player, survivor, "marked");
 			return true;
 		}
+		// (the rooftop crews expect a stranger to know the city, till told they're from the past: FutureStrangers)
+		FutureCrews.Crew crew = FutureStrangers.crew(level, survivor);
 		if (!trustedBy(player, survivor) && !FutureCampLife.owes(player, survivor)) {
-			ZFighterNpcs.ask(player, survivor, line(level, survivor, MawHoldouts.in(level) && MawHoldouts.warriorborn(player) ? "wary_warrior" : "wary"), List.of());
+			Component wary = line(level, survivor, MawHoldouts.in(level) && MawHoldouts.warriorborn(player) ? "wary_warrior" : "wary");
+			List<ZFighterNpcs.Option> guarded = new ArrayList<>();
+			if (crew != null) {
+				// (they'll answer a question, short and guarded, and hear you out; trade and work wait for trust)
+				guarded.add(ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.place", true,
+					() -> FutureStrangers.answer(level, player, survivor, crew, false, "place")));
+				FutureStrangers.options(level, player, survivor, crew, false, guarded);
+			}
+			ZFighterNpcs.ask(player, survivor, wary, guarded);
 			return true;
 		}
 		List<ZFighterNpcs.Option> options = new ArrayList<>();
 		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.trade", true, () -> FutureSurvivorMachines.trade(player, survivor)));
-		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.place", true,
-			() -> ZFighterNpcs.ask(player, survivor, line(level, survivor, "place"), List.of())));
+		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.place", true, crew != null
+			? () -> FutureStrangers.answer(level, player, survivor, crew, true, "place")
+			: () -> ZFighterNpcs.ask(player, survivor, line(level, survivor, "place"), List.of())));
 		// (the rooftops) a camp's leader has work; a crew that trusts you enough takes you in
 		FutureCampLife.options(level, player, survivor, options);
-		ZFighterNpcs.ask(player, survivor, line(level, survivor, "greet"), options);
+		Component greet = line(level, survivor, "greet");
+		if (crew != null) {
+			FutureStrangers.options(level, player, survivor, crew, true, options);
+			greet = FutureStrangers.greeting(level, player, survivor, crew, greet);
+		}
+		ZFighterNpcs.ask(player, survivor, greet, options);
 		return true;
 	}
 

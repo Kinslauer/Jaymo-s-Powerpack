@@ -75,6 +75,9 @@ public final class AskHails {
 			HELD.remove(payload.entityId());
 			put(payload);
 		});
+		// (a talk you started, by a click or a greeting: their answer opens in the talk box at once, as the next step of a talk
+		// you're in does; Andy 2026-12-18)
+		ClientPlayNetworking.registerGlobalReceiver(TalkNet.Opens.TYPE, (payload, context) -> answeredInBox(payload.entityId()));
 		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.CutTalks.Note.TYPE, (payload, context) -> {
 			if (payload.back()) {
 				back(payload.entityId());

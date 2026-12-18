@@ -519,8 +519,10 @@ public final class Downed {
 		double best = Double.MAX_VALUE;
 		double reach = HELP_RANGE * Temperaments.RANGE_KIND / 100.0;
 		// (Andy, 2026-12-09, his downed-rescue pick) one who ran from them for danger comes back first, once it's clear
+		// (Andy's pick r1, 2026-12-18) and never one of the side that downed a player while that fight is on (DownedFoes)
 		if (Rescue.runner(level, body) instanceof Villager back && canHelp(back, body) && !HELPING.containsKey(back) && !declined(body, back)
-			&& (player != null ? Temperaments.helpsPlayer(level, back, player, place) : Temperaments.tendsMob(level, back, body, kin))) {
+			&& (player != null ? !DownedFoes.keepsAway(level, back, player) && Temperaments.helpsPlayer(level, back, player, place)
+				: Temperaments.tendsMob(level, back, body, kin))) {
 			helper = back;
 			best = -Double.MAX_VALUE;
 		}
@@ -532,7 +534,8 @@ public final class Downed {
 			// someone who knows and likes the player
 			double rank = player != null ? TemperamentWays.helperRank(v, d) - (friend(v, player) ? 1.0E7 : 0.0) : d;
 			if (rank < best && d <= range * range
-				&& (player != null ? Temperaments.helpsPlayer(level, v, player, place) : Temperaments.tendsMob(level, v, body, kin))) {
+				&& (player != null ? !DownedFoes.keepsAway(level, v, player) && Temperaments.helpsPlayer(level, v, player, place)
+					: Temperaments.tendsMob(level, v, body, kin))) {
 				best = rank;
 				helper = v;
 			}
@@ -551,7 +554,10 @@ public final class Downed {
 		HELPING.put(helper, body);
 		Rescue.seenTo(body);
 		level.playSound(null, helper.getX(), helper.getY(), helper.getZ(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 1.0F, 1.2F);
-		if (player != null) {
+		if (player != null && DownedFoes.foe(helper, player)) {
+			// (Andy's pick r2) a kindhearted foe, come back once it's calm: it costs them, and their side says so
+			DownedFoes.comesAnyway(level, helper, player);
+		} else if (player != null) {
 			Temperaments.comes(level, helper, player);
 		}
 	}
@@ -583,6 +589,7 @@ public final class Downed {
 		if (tending.job != null) {
 			// (Andy, 2026-12-09) danger first: carrying them off, or fighting over them (Rescue)
 			helper.setShiftKeyDown(false);
+			HandProps.drop(helper);
 			Rescue.Step step = Rescue.step(level, helper, body, tending.job);
 			if (step == Rescue.Step.LEAVE) {
 				untend(body);
@@ -602,6 +609,7 @@ public final class Downed {
 		}
 		if (helper.distanceToSqr(body) > TEND_REACH * TEND_REACH) {
 			helper.setShiftKeyDown(false);
+			HandProps.drop(helper);
 			if (body.tickCount % 10 == 0 || gotDown) {
 				// (Andy's pick) a friend hurries
 				if (tending.friend) {
@@ -636,6 +644,8 @@ public final class Downed {
 		helper.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		helper.getLookControl().setLookAt(body.getX(), body.getY() + 0.2, body.getZ());
 		helper.setShiftKeyDown(true);
+		// (Andy's pick r4, 2026-12-18) working with a bandage in hand (a camp's folk a rag)
+		HandProps.hold(helper, Barbarians.isCampVillager(helper) ? HandProps.RAG : HandProps.LINEN);
 		if (++tending.ticks % 25 == 0) {
 			helper.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			level.sendParticles(ParticleTypes.HEART, body.getX(), body.getY() + 0.6, body.getZ(), 1, 0.3, 0.1, 0.3, 0.0);
@@ -674,6 +684,7 @@ public final class Downed {
 		if (tending != null) {
 			Villager helper = tending.helper;
 			HELPING.remove(helper);
+			HandProps.drop(helper);
 			if (PowersCompat.npcDragging(helper) == body) {
 				PowersCompat.npcLetGo(helper);
 			}

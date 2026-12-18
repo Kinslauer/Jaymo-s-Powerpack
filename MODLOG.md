@@ -17040,3 +17040,59 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Bows now have a string in the Within. The aimed shot, cartwheel shot, turning shot, backflip shot and sliding shot can be put in it once you've learnt them by watching an archer throw them or by stopping them; a backflip shot picked there still needs 20 Agility.
 - The clips are in Jaymo's Kingdoms; without it, bows fight as before.
 - Built; not played.
+
+## 0.36.41 (2026-12-18): future crews - "you're from the past" talk (#3719)
+
+- **They expect you to know**: the rooftop crews (holdouts, militia, raiders) take every stranger for one of the city's own. Ask them anything a city person would know and you get a puzzled answer and nothing more ("It's the roof. Our roof. Did a biter knock your head in?").
+- **New questions** under "Ask about the city": what happened to the city, where the dead come from, who the ones in white plate are, what the machines are, who the other crews are, what year it is (plus "What is this place?"). Each has a puzzled answer, a real answer and a short guarded one, in each crew's voice.
+- **Telling them**: "I'm not from here" is there from the first talk (you say "I'm from before all this. Long before."). After two puzzled answers from one person they ask "Where did you even come from?": "The past" tells them, "Around." dodges and leaves them puzzled.
+- **How they take it**: militia doubt it but stay practical, raiders laugh and ask about old stashes, holdouts are stunned and curious. All believe you; trust doesn't change. Everyone at that camp knows from then on; other camps still expect you to know.
+- **Wary folk** who don't trust you yet can now be asked and told, and answer short and guarded. Trade and work still wait for trust.
+- **Once they know**, about half of them ask what the world was like before, and remember it. Before they know, they sometimes remark on old-world kit (plate, a blade, a bow, a flintlock).
+- The Omen pilots, the Maw's holdouts and the troopers stay as they were.
+- `FutureStrangers` (new), `FutureSurvivors.talk`, lang `chrono_strangers.json`. Built; not played.
+
+## 0.36.42 (2026-12-18): gun keys win over powers, T inspects, rounds stack in loaded mags (#3720)
+
+- **Rounds stack**: every TaCZ round now stacks to TaCZ's own size for it (.308 48, 5.56 and 9mm 60, 12 gauge 36); `TaczGuns.modernAmmo` never set it, so future rounds took a slot each. Loose rounds already about get mended so they stack (`TaczFlintlocks` sweep, matching loose stacks merge).
+- **Loaded mags**: future gunners' drops and militia rifle kits come packed in that gun's full Overhaul magazines, leftovers loose (`GunGear.packed`); a gun with no Overhaul mags gets loose rounds. Scavenging gunners take rounds out of dropped mags too.
+- **Mags like bundles** (ours and Overhaul's): right-click rounds onto a mag to load as many as fit; right-click a mag onto an empty slot, or with nothing held, to take a stack out.
+- **Gun keys win** (`GunKeys`): with a TaCZ gun in the main hand (flintlocks and blunderbusses too) and a power or a Rig, R reloads, G changes fire mode, V is melee/zoom and Z attachments. Sneak + that key is the power's plain key, without crouching; the power's own Sneak + key waits until the gun is away. Rebound keys that share nothing are left alone.
+- **T inspects**: chat moves to /, the command key comes off /, TaCZ's inspect moves H -> T and its crawl comes off C (KeyConflicts v22). A new Inspect key on T looks over a held melee weapon and pins hover boxes in screens.
+- The top-left key list shows the power's taken keys as Shift + key and the gun's keys under them while a gun is out; Reload is on the ] wheel's Utility slice with a gun in hand.
+- Built; not played.
+
+## 0.36.43 (2026-12-18): Future survivors are dressed for their crew (#3721)
+
+- A survivor made for a crew (militia, raiders, holdouts), or a salvager's crewmate come down to a holdout, asks Kingdoms to dress it in its crew's clothes once the crew is on it (`FutureSurvivors.dress`, Kingdoms' `FutureWear`). Nothing changes without Kingdoms.
+- Built; not played.
+
+## 0.36.44 (2026-12-18): handgonne and arquebus on TaCZ (#3724)
+
+- **Handgonne and Arquebus** are now TaCZ guns in our flintlock gunpack, like the musket and the musketoon (Andy: "make all the medieval weapons into tacz? so that it is consistent"). New models: the handgonne is an iron tube on a pole with a hook under it and no sights, the right fist holding a linstock whose lit match hangs over the touch-hole; the arquebus is a plain long gun with a matchlock (the serpentine with its lit match, a pan cover, a long trigger lever under the wrist) and a notch-and-blade sight.
+- **Reload with R**, the whole drill: powder flask, priming, powder and ball down the muzzle, the ramrod rammed twice. 6 s for the handgonne, 4 s for the arquebus.
+- **Loose powder and a ball, as before**: an iron nugget or a musket round loads one, and only with gunpowder on you as well. A pinch of powder goes in with each ball. With no powder the HUD counts no rounds and the reload won't start.
+- **The shot**: the handgonne's match dips to the touch-hole and the priming sputters for half a second before it fires; the arquebus's serpentine drops into the pan and it fires at once. Their own sounds: the sputter, the pan's flash, and a report each.
+- Old Kingdoms handgonnes and arquebuses (held, carried, stored, on the ground, and fresh off the Tool Station) turn into the TaCZ ones, keeping their forging grade and a Gunsmith's mark.
+- Pose sheets: art/guns/tacz/handgonne-poses.png and arquebus-poses.png. Classes: armory/TaczFlintlocks (early, asTaczAmmo with the gun, hasPowder, takePowder), mixin/tacz TaczBulletAmmoMixin and TaczScriptBulletAmmoMixin, client TaczBulletAmmoClientMixin and TaczBulletAmmoAnimMixin; tools/gen_tacz_flintlocks.py.
+- Built; not played.
+
+## 0.36.45 (2026-12-18): Downed crawlers stop spinning and wandering into water (#3722)
+
+- A downed NPC crawling away from a foe now keeps the spot it picked while that foe stays put (it used to pick a new random spot every second and swing round to it), only picks dry ground, and turns at most 8 degrees a tick while it crawls. Andy's clip: a downed body on an island shore spun on the spot and was flung out over the water. `DownedCrawl` (`KEEP_SPOT_MOVED`, `DRY_TRIES`, `CRAWL_TURN`).
+- Built; not played.
+
+## 0.36.46 (2026-12-18): players twice as hard to bring down (#3727)
+
+- **Twice as tough** (Andy's picks): every hit on a player on their feet lands at half once armour and enchantments have taken their share, after the Hearth tier's cap and Kingdoms' Toughness, so it takes twice the hits to bring you down. Hearts look the same and heal the same. Player against player too.
+- **The whole body**: the halved hit is what lands on the struck part, so breaks, the head or body blacking out, severing, cuts opening, being cut in half and blast gibs all need blows twice as hard. Realistic mode's limb breaks too.
+- **Harm on its own clock keeps its pace**: bleeding, hunger, thirst, drowning, cold, heat, parasites, old age and being crushed in a wall (tag `jaymospowers:keeps_pace`), plus the void and `/kill`. Falls, fire, lava, poison, blasts and powers are halved.
+- **Once you're down nothing changes**: downed health, the 3-heart killing blow, the third blow, executions and burning are as before.
+- **Server setting** `player_toughness` in `config/jaymospowers-server.properties` (default 2.0; 1.0 = as before; 0.25 to 10), added to existing files on the next start.
+- Classes: `core/wounds/PlayerToughness`, `PlayerToughnessMixin` (Player.actuallyHurt, after getDamageAfterMagicAbsorb); Wounds, Dismember.halvable, BlastGore.gibs, ZFighterRealism.
+- Built; not played.
+
+## 0.36.47 (2026-12-18): Plate carriers come only off the body (#3731)
+
+- A gunner's or a Maw holdout's plate carrier never drops on its own now: it's taken by looting the body (Andy's pick, 2026-12-18). With Kingdoms and Armor Model API it's drawn as a 3D olive carrier, same item and stats.
+- Built; not played.

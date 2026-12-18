@@ -120,6 +120,13 @@ public final class MobCombat {
 	static final double DODGE_SIDE = 0.55, DODGE_BACK = 0.2, DODGE_UP = 0.22;
 	static final int DODGE_COOLDOWN = 60;
 	/**
+	 * (Andy's fast-NPC pick r2, 2026-12-18: the quickest moves are for the best fighters) by {@link FightSkill} step: a green
+	 * fighter never sidesteps; a trained one's hop is this share of {@link #DODGE_SIDE} (about 7 blocks a second); a master
+	 * sidesteps this much more often than its role's chance.
+	 */
+	static final double DODGE_TRAINED_SHARE = 0.64;
+	static final float DODGE_MASTER_MORE = 0.05F;
+	/**
 	 * The sidestep for the MCA villagers who fight in leather (the Huntsman's rangers, ship crews): their chance. Anyone,
 	 * folk or villager, wearing a piece of plate (armour outside {@code #jaymoskingdoms:light_armor}) never sidesteps,
 	 * as a player in plate can't slip a blow stepping back.
@@ -194,6 +201,11 @@ public final class MobCombat {
 	 * at tick 8 of 20), and the push of the run carrying it in (blocks a tick).
 	 */
 	static final double SPRINT_UPSWING = 0.4, SPRINT_PUSH = 0.45;
+	/**
+	 * (Andy's fast-NPC pick r3, 2026-12-18) the run's carry by {@link FightSkill} step: a green fighter swings with no lunge, a
+	 * trained one lunges at two thirds, veterans and masters in full.
+	 */
+	static final double[] SPRINT_PUSH_SHARE = {0.0, 2.0 / 3.0, 1.0, 1.0};
 
 	/** (FightSkill) The share of blows out of a bind a trained fighter or better throws as the bind's technique. */
 	static final float BIND_SHARE = 0.5F;
@@ -872,7 +884,11 @@ public final class MobCombat {
 		if (room <= 0.0 || to.lengthSqr() < 1.0E-4) {
 			return;
 		}
-		Vec3 push = to.normalize().scale(Math.min(SPRINT_PUSH, room * 0.5));
+		double share = SPRINT_PUSH_SHARE[FightSkill.of(mob)];
+		if (share <= 0.0) {
+			return;
+		}
+		Vec3 push = to.normalize().scale(Math.min(SPRINT_PUSH * share, room * 0.5));
 		mob.setDeltaMovement(push.x, mob.getDeltaMovement().y, push.z);
 		mob.syncVelocity = true;
 	}
@@ -1562,19 +1578,26 @@ public final class MobCombat {
 		if (!mob.onGround() || mob.isPassenger() || swinging(mob) || mob.hurtTime > 0 || !light(mob)) {
 			return true;
 		}
+		// (Andy's fast-NPC pick r2, 2026-12-18) a green fighter takes the blow
+		int step = FightSkill.of(mob);
+		if (step < FightSkill.TRAINED) {
+			return true;
+		}
 		long now = level.getGameTime();
 		Long last = DODGED.get(mob);
 		if (last != null && now - last < DODGE_COOLDOWN) {
 			return true;
 		}
-		if (mob.getRandom().nextFloat() >= (folk != null ? dodgeChance(folk) : DODGE_LIGHT_VILLAGER)) {
+		float chance = (folk != null ? dodgeChance(folk) : DODGE_LIGHT_VILLAGER) + (step >= FightSkill.MASTER ? DODGE_MASTER_MORE : 0.0F);
+		if (mob.getRandom().nextFloat() >= chance) {
 			return true;
 		}
 		DODGED.put(mob, now);
 		Vec3 away = new Vec3(mob.getX() - player.getX(), 0.0, mob.getZ() - player.getZ());
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, mob.getYRot()).reverse() : away.normalize();
 		Vec3 side = new Vec3(-away.z, 0.0, away.x).scale(mob.getRandom().nextBoolean() ? 1.0 : -1.0);
-		mob.setDeltaMovement(side.scale(DODGE_SIDE).add(away.scale(DODGE_BACK)).add(0.0, DODGE_UP, 0.0));
+		double hop = step == FightSkill.TRAINED ? DODGE_TRAINED_SHARE : 1.0;
+		mob.setDeltaMovement(side.scale(DODGE_SIDE * hop).add(away.scale(DODGE_BACK * hop)).add(0.0, DODGE_UP, 0.0));
 		mob.syncVelocity = true;
 		mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.NEUTRAL, 1.0F, 1.2F);

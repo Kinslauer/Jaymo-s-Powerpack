@@ -107,6 +107,8 @@
 		"HeldInputMixin",
 		"HandsOffActionsMixin",
 		"HandsOffKeysMixin",
+		"GunKeysMixin",
+		"KeyMappingRawAccess",
 		"HeldInputOverlayMixin",
 		"SceneBlackOverlayMixin",
 		"HintCardOverlayMixin",

@@ -189,6 +189,7 @@
 		"HammerChargeBlockMixin",
 		"WoundsHurtMixin",
 		"WoundsPlayerHurtMixin",
+		"PlayerToughnessMixin",
 		"WoundsRegenMixin",
 		"StructureStateLockMixin",
 		"BaublesQuickEquipMixin",

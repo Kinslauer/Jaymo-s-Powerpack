@@ -68,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Magazines.</b> One for each gun, holding what that gun really holds (Andy, 2026-11-17: "they should all be the
  * real capacity", snipers too). Right-click rounds onto one to load it; right-click it onto its gun to swap: the gun
  * takes its rounds and the magazine takes the gun's. TaCZ's own reload from loose rounds still works.</li>
- * <li><b>Plate carrier.</b> Chest armour some gunners wear and may drop.</li>
+ * <li><b>Plate carrier.</b> Chest armour some gunners wear, taken only by looting their bodies; with Kingdoms and Armor Model API it is drawn as a 3D carrier ({@code FutureGearClient}).</li>
  * </ul>
  */
 public final class GunGear {
@@ -91,8 +91,8 @@ public final class GunGear {
 	static final int LIGHT_LEVEL = 12, LIGHT_TICKS = 8;
 	/** Empty magazines stack this high; tracer rounds this high. */
 	static final int MAGAZINE_STACK = 6, TRACER_STACK = 16;
-	/** A gunner wears a carrier this often and drops it this often. */
-	static final float CARRIER_CHANCE = 0.25F, CARRIER_DROP = 0.1F;
+	/** A gunner wears a carrier this often; it never drops on its own, it is taken by looting the body (Andy, 2026-12-18). */
+	static final float CARRIER_CHANCE = 0.25F, CARRIER_DROP = 0.0F;
 	/** A dead gunner drops a magazine for its gun this often (loaded up to this share); tracer rounds this often (1 up to this many). */
 	static final float MAGAZINE_DROP = 0.25F, MAGAZINE_FILL = 0.5F, TRACER_DROP = 0.15F;
 	static final int TRACER_DROP_MAX = 4;
@@ -185,6 +185,55 @@ public final class GunGear {
 		stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 		fill(stack, gun.ammo(), rounds, 0);
 		return stack;
+	}
+
+	/**
+	 * {@code rounds} of {@code gun}'s ammo as they're handed out (Andy, 2026-12-18: "come inside loaded mags not loose
+	 * rounds", only full ones, the rest loose): as many full TaCZ Overhaul magazines for it as they fill, and what's left
+	 * over as loose rounds, in stacks. A gun that takes no Overhaul magazine (a shotgun, a tube or clip loader, or with
+	 * Overhaul's magazines off) gets them all loose. Empty without TaCZ or ammo.
+	 */
+	static List<ItemStack> packed(FutureGuns.Gun gun, int rounds) {
+		List<ItemStack> out = new java.util.ArrayList<>();
+		if (gun.ammo().isEmpty() || rounds <= 0) {
+			return out;
+		}
+		ItemStack full = overhaulMagazine(gun, Integer.MAX_VALUE);
+		int capacity = full.isEmpty() ? 0 : intIn(full, "Capacity");
+		if (capacity > 0) {
+			for (; rounds >= capacity; rounds -= capacity) {
+				out.add(out.isEmpty() ? full : full.copy());
+			}
+		}
+		while (rounds > 0) {
+			ItemStack loose = TaczGuns.modernAmmo(gun.ammo(), 1);
+			if (loose.isEmpty()) {
+				break;
+			}
+			int n = Math.min(rounds, loose.getMaxStackSize());
+			loose.setCount(n);
+			out.add(loose);
+			rounds -= n;
+		}
+		return out;
+	}
+
+	/** TaCZ Overhaul's magazine item: its gun, ammo and rounds are in its custom data (GunId, AmmoId, Rounds). */
+	static final net.minecraft.resources.Identifier OVERHAUL_MAGAZINE = net.minecraft.resources.Identifier.fromNamespaceAndPath("taczoverhaul", "magazine");
+
+	/** The ammo id an Overhaul magazine {@code stack} holds ({@code tacz:308}), or "" if it isn't one. */
+	static String overhaulAmmo(ItemStack stack) {
+		return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(OVERHAUL_MAGAZINE) ? stringIn(stack, "AmmoId") : "";
+	}
+
+	/** The rounds in an Overhaul magazine {@code stack}. */
+	static int overhaulRounds(ItemStack stack) {
+		return intIn(stack, "Rounds");
+	}
+
+	/** Leaves {@code rounds} in an Overhaul magazine {@code stack}. */
+	static void setOverhaulRounds(ItemStack stack, int rounds) {
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt("Rounds", Math.max(0, rounds)));
 	}
 
 	private static boolean overhaulLooked;
@@ -387,6 +436,19 @@ public final class GunGear {
 			String ammo = roundsOf(other);
 			FutureGuns.Gun gun = gunOf(self);
 			int rounds = intIn(self, ROUNDS);
+			if (other.isEmpty() && gun != null && rounds > 0 && self.getCount() == 1) {
+				// (Andy, 2026-12-18: "like bundles") nothing carried: a stack of its rounds comes out onto the cursor
+				ItemStack out = TaczGuns.modernAmmo(gun.ammo(), 1);
+				if (out.isEmpty()) {
+					return false;
+				}
+				out.setCount(Math.min(rounds, out.getMaxStackSize()));
+				fill(self, gun.ammo(), rounds - out.getCount(), intIn(self, TRACERS));
+				access.set(out);
+				slot.setChanged();
+				player.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 1.2F);
+				return true;
+			}
 			if (ammo.isEmpty() || gun == null || !ammo.equals(gun.ammo())) {
 				return false;
 			}
@@ -421,7 +483,11 @@ public final class GunGear {
 			ItemStack gun = slot.getItem();
 			FutureGuns.Gun known = FutureGuns.BY_ID.get(TaczGuns.gunId(gun));
 			int rounds = intIn(self, ROUNDS);
-			if (known == null || known != gunOf(self)) {
+			FutureGuns.Gun mine = gunOf(self);
+			if (mine != null && known == null) {
+				return bundleOnto(self, mine, rounds, slot, player);
+			}
+			if (known == null || known != mine) {
 				return false;
 			}
 			int had = intIn(gun, "GunCurrentAmmoCount"), hadTracers = intIn(gun, TRACERS), tracers = intIn(self, TRACERS);
@@ -438,6 +504,41 @@ public final class GunGear {
 			}
 			slot.setChanged();
 			player.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8F, 1.4F);
+			return true;
+		}
+
+		/**
+		 * (Andy, 2026-12-18: "like bundles") carried and right-clicked onto its gun's loose rounds: as many as fit go in;
+		 * onto an empty slot: a stack of its rounds comes out into it.
+		 */
+		private static boolean bundleOnto(ItemStack self, FutureGuns.Gun gun, int rounds, Slot slot, Player player) {
+			ItemStack there = slot.getItem();
+			if (there.isEmpty()) {
+				ItemStack out = rounds > 0 ? TaczGuns.modernAmmo(gun.ammo(), 1) : ItemStack.EMPTY;
+				if (out.isEmpty()) {
+					return false;
+				}
+				out.setCount(Math.min(rounds, out.getMaxStackSize()));
+				if (!slot.mayPlace(out)) {
+					return false;
+				}
+				fill(self, gun.ammo(), rounds - out.getCount(), intIn(self, TRACERS));
+				slot.set(out);
+				player.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 1.2F);
+				return true;
+			}
+			if (!gun.ammo().equals(roundsOf(there))) {
+				return false;
+			}
+			int n = Math.min(gun.magazine() - rounds, there.getCount());
+			if (n > 0) {
+				ItemStack took = slot.safeTake(there.getCount(), n, player);
+				if (!took.isEmpty()) {
+					fill(self, gun.ammo(), rounds + took.getCount(), intIn(self, TRACERS));
+					player.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 1.2F);
+				}
+			}
+			slot.setChanged();
 			return true;
 		}
 

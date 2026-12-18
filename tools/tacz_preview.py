@@ -453,6 +453,11 @@ def positioned(geo, node, scale=(1.0, 1.0, 1.0)):
 	return mul(m, tr(0, -1.5, 0))
 
 
+# Where the "lock" close-up is centred (a Bedrock point on the gun): a flintlock's cock, frizzen and pan; a caller can move
+# it (gen_tacz_flintlocks puts it on the handgonne's touch-hole)
+LOCK_CENTRE = (-1.5, 10.5, 1.5)
+
+
 def render_view(geo, tex, pose, view, size, fov=70.0, display_scale=None):
 	w, h = size
 	img = Image.new("RGBA", size, (150, 172, 196, 255))
@@ -486,7 +491,7 @@ def render_view(geo, tex, pose, view, size, fov=70.0, display_scale=None):
 			centre(canvas, w, h)
 		else:
 			rest = Pose()
-			p = point_on(geo, rest, "gun", (-1.5, 10.5, 1.5), m)
+			p = point_on(geo, rest, "gun", LOCK_CENTRE, m)
 			x, y = canvas.project(p)
 			canvas.quads = [(d, [(a + w / 2 - x, b + h / 2 - y) for a, b in pts], c, f) for d, pts, c, f in canvas.quads]
 	else:

@@ -854,6 +854,16 @@ public final class TemperamentWays {
 		int said = 0;
 		for (LivingEntity e : near) {
 			Temperaments.Temperament t = of(e);
+			if (t != null && DownedFoes.foe(e, player)) {
+				// (Andy's pick r3, 2026-12-18) one of the side that downed them: a foe's word by temperament ("Stay down."; a
+				// laugh from the spiteful), never the worried lines, which are for those not fighting them
+				say(level, e, player, DownedFoes.downedLine(t), t == Temperaments.Temperament.HOTHEADED || t == Temperaments.Temperament.SPITEFUL
+					? Speech.RED : Speech.WHITE);
+				if (++said >= DOWN_SPEAKERS) {
+					break;
+				}
+				continue;
+			}
 			if (t == null || t == Temperaments.Temperament.SPITEFUL) {
 				// (a spiteful one jeers in their own time: Temperaments#jeer)
 				continue;

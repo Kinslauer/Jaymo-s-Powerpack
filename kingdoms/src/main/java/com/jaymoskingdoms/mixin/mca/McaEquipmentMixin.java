@@ -37,6 +37,10 @@ abstract class McaEquipmentMixin {
 
 	@Redirect(method = "equipBestArmor", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/VillagerEntityMCA;setItemSlot(Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)V"))
 	private void jaymoskingdoms$belowTheCrown(VillagerEntityMCA villager, EquipmentSlot slot, ItemStack stack) {
+		// (and the future's people keep their helmets, carriers and masks on: FutureWear)
+		if (com.jaymoskingdoms.FutureWear.keeps(villager, slot)) {
+			return;
+		}
 		// (and a guard's issue is their settlement's: Templar plate, the settler's gear, a gunner's harness)
 		// (and a realm's knight puts on its plate and harness)
 		// (and a realm's militia wear its levy leather: Ranks)
@@ -77,7 +81,9 @@ abstract class McaEquipmentMixin {
 	@Redirect(method = "start(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;J)V", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/VillagerEntityMCA;setItemSlot(Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)V"))
 	private void jaymoskingdoms$issueStays(VillagerEntityMCA villager, EquipmentSlot slot, ItemStack stack) {
 		// (nor is a new shield handed to one with a shield on its back: DualBlades)
-		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
+		// (nor the future's people's gear taken off: FutureWear)
+		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.FutureWear.keeps(villager, slot)
+			&& !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
 			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
 			// (a weapon or shield its hands give up off duty is put by on its body, not lost: Holsters)
 			villager.setItemSlot(slot, com.jaymoskingdoms.Holsters.change(villager, slot, Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, stack))));

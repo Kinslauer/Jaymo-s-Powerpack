@@ -27061,3 +27061,103 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Heart bubbles**: the heart up/down bubble shows only within 8 blocks with a clear line of sight, and never over someone you're fighting (target, hurt or hurt-by in the last 10 s, Powers lock-on). The server skips sending them for foes too (`FightFoes`, `ThoughtBubbles.felt`, `ThoughtBubblesClient`).
 - **Talk wheel**: future-world wordings for asking about work ("Got work for another gun?").
 - Built; not played.
+
+## 0.22.62 (2026-12-18): road page figure shows in spectator (#3718)
+
+- **Life story road page**: if you were in spectator when the road page opened, the preview drew no body (only the faith sigil behind it), because the player renderer hides a spectator's body. While the story draws you, you now read as not spectating, so the figure is drawn whole. Nothing else is affected.
+- `StoryFigure.unspectating` (set only around the figure's draw), new client mixin `SpectatorFigureMixin` on `Player.isSpectator`; `StoryFigure` made public for it.
+- Compiled; not played. Check: `/gamemode spectator`, then reopen the life story road page.
+
+## 0.22.63 (2026-12-18): The future's people wear their crew's clothes (#3721)
+
+- Andy (2026-12-18): the future's survivors "still being in medieval kit or naked makes no sense". They used to keep MCA's own clothes (medieval, or bare-looking); now each crew wears its own, one colour per crew (his picks on the tactical gear picks page):
+  - **Militia**: one olive camo field uniform, the man's and the woman's cut, sleeves down or rolled, with field boots (from BishopMCNuggets' Human Era: Vanilla Military, CC BY 4.0).
+  - **Raiders**: street clothes all in black (a hoodie with the hood up, a leather jacket, a tracksuit with a red stripe, a long coat with a red scarf), and now and then a suit taken off the dead (black and red assault gear, black with orange goggles; seb's SCP Armour, CC0, renamed).
+  - **Holdouts**: everyday clothes in plain worn colours (a flannel shirt, a grey hoodie, a canvas jacket, a knit jumper, work overalls, a rain parka); about 1 in 4 wears a working suit instead: a hazmat suit (TheZombie42's The Wasteland, MIT), a medic's whites (SCP Armour, its blood spatter washed out), a fire suit, an old khaki uniform (SCP Armour) or an old tan or brown field uniform (CeoOfGoogle's Create: Clothes, MIT).
+- Survivors already in a world change into their crew's clothes when they next load; new ones are dressed as soon as they join their crew. Clothes locked in MCA's editor are left alone.
+- `FutureWear` (the lists, and `dress`, which Powers calls once a survivor has its crew), `ZFighterFolk.outfits` (survivors now have outfits), `McaBridge.fit`; art drawn by `tools/gen_future_wear.py` from `art/future-wear/`; credits in `licenses/future-wear/` and LICENSE section 4.
+- A new loading hint.
+- The helmets, plate carriers, masks and other worn 3D pieces come in the next PR.
+- Built; not played.
+
+## 0.22.64 (2026-12-18): Silent world through the far-start wait (#3726)
+
+- **Loading hold is silent**: the world's sounds (mobs, blocks, weather, ambience, the body) now stay muted through the whole "Your story is being written" hold, including the far-start wait, the land coming in and Begin Journey, not only while the character is made. Andy heard a shimmering spell sound looping every 5 seconds behind the far-start screen. The narrator, music, buttons and voice chat are still heard.
+- `StorySilence.held()` also counts `StoryHoldScreen.holding()`.
+- Built; not played.
+
+## 0.22.65 (2026-12-18): prisoners talk on a click or a greeting (#3725)
+
+- **Right-click a captive in chains** (camps, dungeons, pirate coves), plain or sneaking: their talk opens at once. They
+  say who they are, where they were taken from and which way it lies, then the card (Take me there, Free all, Carry,
+  Not now). Nothing is decided until you pick, so they still can't be freed by accident. The old "Wait! Hear me out
+  first" begging line and its 2-second dead time are gone (`Captives`).
+- **Greet a captive** on the hail wheel while you're free: they greet you back by temperament (warm, wary, or bitter,
+  and bitter to one who's mocked them), then ask you to take them home in the same talk box. The greeting wins their
+  trust as any kind word does (`PrisonTalk.greetedFree`).
+- **The box opens the moment you click**: a talk you start (a click or a greeting) now opens the talk box straight away,
+  with their line as its first words, instead of waiting over their head as a hail for a second right-click
+  (`TalkNet.Opens`, `Menus.askNow`, client `AskHails`). Questions someone comes over to ask you still arrive as hails.
+- **Gagged captives** open on the "Pull the gag out" choice, by click or by greeting.
+- **Fellow prisoners in a realm's cells**: held there yourself, a plain right-click on one gets their low talk (they turn
+  and talk quietly; sour if you've mocked them) instead of their everyday menu. The Plot topic stays on the hail wheel
+  (`CellTalk.clicked`).
+- **In chains yourself in a camp**: unchanged. A right-click hushes you and they talk low; Greet answers low too.
+- Built; not played.
+
+## 0.22.66 (2026-12-18): handgonne and arquebus on TaCZ (#3724)
+
+- With TaCZ and Jaymo's Powers in, the **handgonne and arquebus** are Powers' TaCZ guns in everyone's hands. Realm guards are issued the TaCZ ones, and weaponsmiths stock them. Kingdoms' own items stay only for a pack without TaCZ.
+- A player's TaCZ handgonne or arquebus still fires Kingdoms' ball, with the same blow and the forging grade's share. The handgonne fires half a second after the click (sooner for a Gunslinger just after the draw), the arquebus at once. Each shot throws your aim up and shoves you back as before. In the rain or water, or with soaked powder, it fizzles and the round stays in. A jammed gun clicks, and the round stays in too.
+- The report is the gun's own sound from the gunpack, for players and guards alike.
+- Marksman perks on the TaCZ ones come in the next patch.
+- Classes: EarlyGuns (hookTacz, taczFired, touchOff, Rung.stack, load/unload), TaczGuns (rounds, setRounds), PowersCompat.gunSound, Workshop, RangedArts.
+- Built; not played.
+
+## 0.22.67 (2026-12-18): Walkers' path help skips downed bodies (#3722)
+
+- `PathNavigationMixin` no longer runs `Unstick` (hops and the water heave), `GapJumps`, `Climbing` or `Passages` for a downed body crawling its own path (Powers' `DownedCrawl`). The heave out of the water and the stuck-hop were what flung the downed NPC on the shore into the air. `Unstick.State.reset` is public for this.
+- Built; not played.
+
+## 0.22.68 (2026-12-18): foes don't get you up, robbing reads as robbing, whom people serve (#3728)
+
+- **Foes keep away while you're down**: nobody from the side that downed you comes to tend you while that fight is on.
+  That means anyone who hit you or whom you hit, anyone of their side (a realm's or camp's people, a band; a guard of no
+  realm only near the fight) and anyone who just robbed you. Others still come by temperament. A fight is forgotten
+  5 minutes after the last blow (`DownedFoes`, `Downed.findHelper`).
+- **A kindhearted foe** never comes while the fight is on. Once it's been calm a minute, with none of theirs fighting
+  near, they may come back and patch you up ("Not like this. Hold still."), and the nearest of their side scolds them
+  (`DownedFoes.comesAnyway`).
+- **Foe lines as you go down**: the side that downed you says a foe's word by temperament ("Stay down.", "That's that,
+  then.", a laugh from the spiteful). The worried lines ("Someone's down! Fetch help!") come only from people not
+  fighting you (`TemperamentWays.downed`).
+- **Mugging reads as robbing**: the robber kneels at your belt and pack, not by your head. He pulls each thing out, holds
+  it up a moment in his free hand, then tucks it away, with the rustle as before. Struck down with it in hand, he drops
+  it (`Muggings`).
+- **Tenders work with a bandage in hand** (a camp's folk a rag), only while kneeling, never kept or dropped (`HandProps`).
+- **Jade shows whom someone serves**, under their name: "Guard of the fief of X", "Archer of X", "X's camp",
+  "Serves no realm", "Fallen realm: X". It shows only once you know their colours (been in their land or camp, or seen
+  one of their guards close) or they've told you (introduced). Townsfolk show nothing (`Allegiances`, `JadeNpcServe`).
+- Built; not played.
+
+## 0.22.69 (2026-12-18): The future's people wear helmets, carriers, masks and vests (#3731)
+
+- Andy's picks on the tactical gear picks page (2026-12-18): 3D worn pieces over the crews' clothes, one colour per crew, future only, taken only by looting the body. Sixteen pieces, drawn by Armor Model API:
+  - **Militia**, olive (full kit): every one wears a helmet (about 3 in 10 with night vision) and a plate carrier or, about 1 in 5, a pack rig; about 1 in 8 is a sergeant in a field helmet and vest instead.
+  - **Raiders**, black: a balaclava (about half) or a goggled helmet, and an odd vest over their street clothes (a plate carrier, a chest rig, an aramid vest or a covert vest, or none); about 1 in 12 is a heavy in a breaching helmet and vest. A raider handed Powers' green carrier gets a black one instead.
+  - **Holdouts**, odd pieces now and then: an old gas mask or a respirator, a padded vest or a covert vest. One in a hazmat suit always has the gas mask on.
+- None of it drops when its wearer dies: loot the body. It isn't made anywhere, sold or in a creative tab, and JEI leaves it out (with Powers' plate carrier). MCA's own dressing leaves it on them.
+- Powers' plate carrier (same item, same stats) is now drawn as the militia's 3D olive carrier.
+- From M1klos' Military Armor (Apache 2.0), Rupyber Studios' FBI and SWAT Armors (GPL v3), GF2022's TAC GEAR (MIT) and Jqshuv's Kevlar (MIT): renamed, recoloured, lettering painted out. `FutureGear`, `FutureWear.gear`/`keeps`, `McaEquipmentMixin`, `FutureGearClient`, `FutureGearJei`; skins by `tools/gen_future_gear.py` from `art/future-gear/`; credits in `licenses/future-gear/` and LICENSE section 4.
+- A new loading hint.
+- Built; not played.
+
+## 0.22.70 (2026-12-18): The quickest NPC moves are for the best fighters (#3729)
+
+- Andy's picks after a starter foe darted about far too fast. Every burst move now goes by the fighter's step (`FightSkill`):
+- **Rolls** (`NpcDodge`): a green bandit never rolls. Trained read 1 blow in 5 and roll at about 9 blocks a second, veterans 1 in 3 at 11, masters half at 14 (as before).
+- **Sidesteps** (`MobCombat`): a green fighter never sidesteps. Trained keep their role's chance with a smaller hop (about 7 blocks a second), veterans as before, masters 5% more often.
+- **The running blow's lunge** (`MobCombat.sprintCarry`): none for green, two thirds for trained, full for veterans and masters.
+- **Full-speed running** (`NpcStamina`): Endurance 60 and a veteran's skill or better; green and trained fighters always run a little slower than a player's sprint.
+- **A top speed for each step** (`TopSpeeds`, `EntityTopSpeedMixin`): no person's own move carries it faster than 6 blocks a second green, 9 trained, 11 veteran, 14 master, raised by the same share as a Speed potion, power or stat raises its speed. It's cut on the tick a move pushes off the ground, so a roll, lunge, step-in blow, archer's leap or sprint-jump carries no more through the air. Knockback, blasts, throws, launches, path leaps over gaps (sent off already airborne), riding, water and lava are never cut.
+- Built; not played.
