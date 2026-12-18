@@ -1288,6 +1288,16 @@ public final class HouseOrders {
 		save(server);
 	}
 
+	/** {@code owner}'s own guild tavern, handed over to them, that {@code at} stands in; or null ({@link TavernMembers}). */
+	static @Nullable Order guildAt(MinecraftServer server, UUID owner, BlockPos at) {
+		for (Order o : all(server).values()) {
+			if (o.stage == HANDED && o.owner.equals(owner) && guild(o) && BoundingBox.fromCorners(o.min, o.max).isInside(at)) {
+				return o;
+			}
+		}
+		return null;
+	}
+
 	/** {@code o} is a guild tavern ({@link GuildTaverns}). */
 	static boolean guild(Order o) {
 		return o.entry.equals(Planner.TAVERN) && GuildTaverns.marked(o.variant);

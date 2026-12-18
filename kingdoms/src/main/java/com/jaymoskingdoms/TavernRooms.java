@@ -354,13 +354,17 @@ final class TavernRooms {
 
 	private static final EquipmentSlot[] ARMS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
 
-	/** Companions taken on by a player, in the house, take what's better out of its armoury and leave theirs in its place. */
+	/** Companions taken on by a player and members of a player's guild ({@link TavernMembers}), in the house, take what's better out of its armoury and leave theirs in its place. */
 	private static void armory(ServerLevel level, BoundingBox house, Found f) {
 		if (!(level.getBlockEntity(f.armory()) instanceof Container box)) {
 			return;
 		}
-		for (Villager v : level.getEntitiesOfClass(Villager.class, AABB.of(house), v -> v.isAlive() && McaCompat.hiredMercenary(v) && !Downed.isDowned(v))) {
+		for (Villager v : level.getEntitiesOfClass(Villager.class, AABB.of(house), v -> v.isAlive() && (McaCompat.hiredMercenary(v) || TavernMembers.is(v)) && !Downed.isDowned(v))) {
 			for (EquipmentSlot slot : ARMS) {
+				if (TavernMembers.lent(v, slot)) {
+					// (what a player lent a member stays on them)
+					continue;
+				}
 				ItemStack worn = v.getItemBySlot(slot);
 				int pick = -1;
 				for (int i = 0; i < box.getContainerSize(); i++) {
