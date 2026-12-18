@@ -59,10 +59,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.61) Captives to rescue: villagers held in chains in barbarian, illager, goblin, orc and pirate camps, and now and
  * then in a dungeon (a monster spawner's mossy room), each taken from the nearest settlement. Bound, they can't move and
- * nothing harms them (no monster even sees them); they cry for help when anyone comes near. A plain right-click only
- * gets them begging you to hear them out (Andy: "just right clicking shouldnt accept their request. you have to know
- * where theyre going"): sneak and right-click to talk ({@link #talk}), and they tell you who they are, where they were
- * taken from and which way it lies, and ask you to take them there. Say yes and you break their chains: they follow you,
+ * nothing harms them (no monster even sees them); they cry for help when anyone comes near. Right-click them (plain or
+ * sneaking) or greet them, and their talk opens at once ({@link #talk}; Andy 2026-12-18: "right clicking or greeting a
+ * prisoner should start the talk"): they tell you who they are, where they were taken from and which way it lies, and
+ * ask you to take them there. Nothing is settled until you pick an answer (Andy: "just right clicking shouldnt accept
+ * their request. you have to know where theyre going"). Say yes and you break their chains: they follow you,
  * and once you've brought them into their home settlement they're home safe, they reward you, and the whole place knows
  * what you did ({@link Deeds}). Say not now and they stay in their chains. A gagged one can only mumble until you pull
  * the gag out (on the same talk card). Leave them too far behind for too long and they make their own way. A camp
@@ -96,8 +97,6 @@ public final class Captives {
 	static final long LOST_TICKS = 600L, ESCORT_TICKS = 3L * 24000L;
 	/** How often captives think (ticks); how often camps and dungeons are looked at for new ones. */
 	static final int THINK = 20, LOOK = 200;
-	/** A plain right-click on a captive gets them begging you to talk first, at most this often (ticks). */
-	static final long WAIT_GAP = 40L;
 	/** Past {@link Directions#FAR}, how far home is, in paces, is rounded to this. */
 	static final int FAR_ROUND = 50;
 	/** (0.7.100) Who a captive is at home: one of its folk, one of its guards, or kin of its ruler (rolled when they're taken). */
@@ -172,7 +171,7 @@ public final class Captives {
 
 	private static final Set<Villager> LOADED = new HashSet<>();
 	private static final Set<BlockPos> SPAWNERS = new HashSet<>();
-	private static final Map<UUID, Long> PLEADED = new HashMap<>(), LOST = new HashMap<>(), WAITED = new HashMap<>();
+	private static final Map<UUID, Long> PLEADED = new HashMap<>(), LOST = new HashMap<>();
 
 	private Captives() {
 	}
@@ -222,15 +221,12 @@ public final class Captives {
 				// ((Andy, 2026-12-03) with the camp about, their chain is worked loose by holding use on them: PrisonTalk)
 				return InteractionResult.SUCCESS;
 			}
-			if (!sp.isShiftKeyDown()) {
-				if (sp.getMainHandItem().is(Gags.RAG) && !Gags.gagged(v)) {
-					// a rag gag goes on (Gags)
-					return InteractionResult.PASS;
-				}
-				// a plain right-click never frees them: they beg you to hear them out first
-				hearMeOut(server, sp, v);
-				return InteractionResult.SUCCESS;
+			if (!sp.isShiftKeyDown() && sp.getMainHandItem().is(Gags.RAG) && !Gags.gagged(v)) {
+				// a rag gag goes on (Gags)
+				return InteractionResult.PASS;
 			}
+			// (Andy 2026-12-18: "right clicking or greeting a prisoner should start the talk") a right-click, plain or
+			// sneaking, opens their talk at once; nothing is decided until you pick, so they still can't be freed by accident
 			talk(server, sp, v);
 			return InteractionResult.SUCCESS;
 		});
@@ -247,7 +243,6 @@ public final class Captives {
 			SPAWNERS.clear();
 			PLEADED.clear();
 			LOST.clear();
-			WAITED.clear();
 		});
 	}
 
@@ -477,32 +472,24 @@ public final class Captives {
 
 	// ---- talking, freeing and leading home ----------------------------------------------------------------------------
 
-	/** A plain right-click: the captive turns to {@code player} and begs them to talk first (a speech bubble, no chat). */
-	private static void hearMeOut(ServerLevel level, ServerPlayer player, Villager v) {
-		face(v, player);
-		long now = level.getGameTime();
-		Long last = WAITED.get(v.getUUID());
-		if (last != null && now - last < WAIT_GAP) {
-			return;
-		}
-		WAITED.put(v.getUUID(), now);
-		PLEADED.put(v.getUUID(), now);
-		boolean gagged = Gags.gagged(v);
-		Speech.tell(level, v, player, Component.translatable(gagged ? "speech.jaymoskingdoms.gagged"
-			: Oddities.line("talk.jaymoskingdoms.deed.rescue.wait", level.getRandom())), gagged ? Speech.WHITE : Speech.YELLOW);
-		level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 1.0F);
-	}
-
 	/**
-	 * Sneak and right-click a captive in chains: they say who they are, where they were taken from (by name, how far and
+	 * Right-click a captive in chains, or greet them ({@link PrisonTalk}): the talk box opens on them at once. They say who they are, where they were taken from (by name, how far and
 	 * which way from here) and ask to be taken there. Take them, and their chains are broken ({@link #free}); not now, and
 	 * they stay as they are. A gagged one only mumbles, and the one thing to do is pull the gag out, then they talk.
 	 */
 	static void talk(ServerLevel level, ServerPlayer player, Villager v) {
+		talk(level, player, v, null);
+	}
+
+	/**
+	 * {@link #talk}, with {@code greeting} said first (their answer to your Greet, {@link PrisonTalk}); the ask follows it in
+	 * the same box.
+	 */
+	static void talk(ServerLevel level, ServerPlayer player, Villager v, @Nullable Component greeting) {
 		face(v, player);
 		PLEADED.put(v.getUUID(), level.getGameTime());
 		if (Gags.gagged(v)) {
-			Menus.ask(player, v, Component.translatable("speech.jaymoskingdoms.gagged"), List.of(
+			Menus.askNow(player, v, Component.translatable("speech.jaymoskingdoms.gagged"), List.of(), List.of(
 				Menus.Choice.of(Component.translatable("talk.jaymoskingdoms.captive.ungag"), p -> {
 					if (bound(v) && Gags.gagged(v)) {
 						Gags.ungag(v, p);
@@ -575,7 +562,11 @@ public final class Captives {
 					level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.9F);
 				}
 			})));
-		Menus.ask(player, v, words, choices);
+		if (greeting != null) {
+			Menus.askNow(player, v, greeting, List.of(words), choices);
+		} else {
+			Menus.askNow(player, v, words, List.of(), choices);
+		}
 	}
 
 	/** The other captives still in chains within {@link #GROUP_RANGE} of {@code v}. */
@@ -968,7 +959,6 @@ public final class Captives {
 		v.removeAttached(CELLARED);
 		LOADED.remove(v);
 		PLEADED.remove(v.getUUID());
-		WAITED.remove(v.getUUID());
 	}
 
 	/** Left behind (or too long on the road): they go their own way, still grateful. */

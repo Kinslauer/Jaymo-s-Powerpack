@@ -74,6 +74,17 @@ final class Menus {
 			labels, enabled, rest));
 	}
 
+	/**
+	 * {@link #ask}, for a talk {@code player} started themselves (they clicked or greeted {@code speaker}): the talk box opens
+	 * on it the moment it arrives ({@link TalkNet.Opens}), not as a hail waiting to be clicked.
+	 */
+	static void askNow(ServerPlayer player, LivingEntity speaker, Component words, List<Component> more, List<Choice> choices) {
+		if (ServerPlayNetworking.canSend(player, TalkNet.Opens.TYPE)) {
+			ServerPlayNetworking.send(player, new TalkNet.Opens(speaker.getId()));
+		}
+		ask(player, speaker, Introductions.called(player, speaker), words, more, choices);
+	}
+
 	/** {@code choices} are now what {@code player}'s next answer to {@code speaker} picks from (a talk card, or IllagerCard). */
 	static void open(ServerPlayer player, LivingEntity speaker, List<Choice> choices) {
 		List<Consumer<ServerPlayer>> actions = new ArrayList<>();
