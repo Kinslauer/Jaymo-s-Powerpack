@@ -72,6 +72,7 @@ public final class FightStances {
 	static void register() {
 		FightSkill.register();
 		NpcGuardLines.register();
+		NpcSides.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
 	}
 

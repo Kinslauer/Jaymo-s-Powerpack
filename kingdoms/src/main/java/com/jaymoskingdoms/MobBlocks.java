@@ -137,9 +137,11 @@ public final class MobBlocks {
 		s[HIT] = now;
 		s[TOTAL] = count(mob, player);
 		s[USED] = Math.min(s[USED], s[TOTAL]);
-		if (now >= s[BROKEN] && s[USED] < s[TOTAL] && !HitStop.stopped(mob)) {
+		if (now >= s[BROKEN] && s[USED] < s[TOTAL] && !HitStop.stopped(mob) && !NpcStamina.winded(mob)) {
 			s[USED]++;
 			s[CAUGHT] = now;
+			// (Andy's KingdomCome pick n2) a caught blow costs it wind (NpcStamina): run dry, its guard breaks
+			NpcStamina.block(mob, amount);
 			raise(mob);
 			show(level, mob, player, discipline(mob));
 			return amount * (1.0F - SHARE);

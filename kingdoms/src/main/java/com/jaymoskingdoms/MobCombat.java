@@ -461,6 +461,8 @@ public final class MobCombat {
 	 */
 	private static void start(ServerLevel level, Mob mob, LivingEntity target, Moves moves, Move move, boolean red, Swing swing, long now, boolean offHand) {
 		int length = swingTicks(mob);
+		// (Andy's KingdomCome pick n2) every blow costs it a little wind, a red one more (NpcStamina); a tired one still swings
+		NpcStamina.spend(mob, red ? NpcStamina.RED_BLOW_COST : NpcStamina.BLOW_COST);
 		// (FightSkill) a fighter who knows its weapon answers a bind with the manuals' technique (Powers' Bind), drawn
 		// whole-body and landing a little harder: trained and up, half the time
 		// (a Within opponent throwing your string throws its swings as set: no technique in their place)
