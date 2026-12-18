@@ -20,6 +20,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.Leashable;
@@ -315,7 +316,7 @@ public abstract class SiegeEngine extends Entity {
 	/** The horse or mule {@code player} leads on a lead nearby, if any (not a llama). */
 	private static @Nullable AbstractHorse led(ServerLevel level, Player player) {
 		for (AbstractHorse h : level.getEntitiesOfClass(AbstractHorse.class, player.getBoundingBox().inflate(HITCH_REACH),
-			h -> h.isAlive() && h.getLeashHolder() == player && h.getType() != EntityType.LLAMA && h.getType() != EntityType.TRADER_LLAMA)) {
+			h -> h.isAlive() && h.getLeashHolder() == player && h.getType() != EntityTypes.LLAMA && h.getType() != EntityTypes.TRADER_LLAMA)) {
 			return h;
 		}
 		return null;
