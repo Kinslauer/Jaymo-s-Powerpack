@@ -26857,3 +26857,10 @@ Built; not played.
 - **The Watchful captain**: a camp captain with the Watchful trait (or Never Sleeps, at night) used to see any sneaking player within 14 blocks with no sight check at all: through tent walls, behind him, even asleep. Slipping the shackle means sneaking, so he saw the captive working at it and went for them the moment it came off, and the camp joined in. Now he leaves his own camp's behaving captives alone. He sees nothing while he's asleep, and otherwise only what he could really see: in his line of sight and by the light, the way guards see. He still sees sneakers half again further than others. A blood tracker captain no longer smells out his own camp's captives either.
 - Where the camp sleeps (inside the tents), the slip-the-shackle option in Utility, and how the camp notices an escape are on Andy's picks page and come in a later PR.
 - Built; not played.
+
+## 0.22.37 (2026-12-18): One readable speech bubble on screen, the rest dots (#3682)
+
+- **One bubble** (Andy, 2026-12-18, picks f1-f4, k1-k5, b1-b3): over people's heads only one line on screen reads at a time; everyone else shows dots. Whoever you hail (lock on, or talk, reply, beg pardon) reads, as far as you can see them (24 blocks), while you hold them and 2 minutes after, until you hail someone else; a talk between two people they're in reads both sides. With nobody hailed speaking, the newest line said to you (or muttered at you, or a question waiting on your answer) reads; else the one nearest the middle of the screen of the lines you could read before (a talk between people, a shout) within earshot. It keeps its place until it fades unless the one you hailed speaks; then the place passes to the next line still up, shown from its start. Lines that showed fade out as words when they lose the place.
+- A shout's dots end in "!"; someone waiting on your answer who isn't the readable bubble keeps a "!" over their dots. Beg pardon works as before. Other players' words always read.
+- `SpeechBubbles` (pickOne, focus, focused, eligible, offCentre, Line.read/cried/restarted).
+- Built; not played.
