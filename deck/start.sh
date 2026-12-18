@@ -42,9 +42,10 @@ else
 	echo "(Not keeping the Deck awake: started outside the desktop session. Keep it plugged in with sleep off.)"
 fi
 
-# 8 GB is the most the Deck can hold: it has ~15 GB, and the server uses about 2.5 GB beyond its heap.
+# 6 GB heap (Andy's optimization pick, 2026-12-18): at 8 GB the Deck (~15 GB) was 2.7 GB into swap while the server
+# used only about 3 GB of its heap, and a server swapped out freezes. The server uses about 2.5 GB beyond its heap.
 # A fixed heap (Xms = Xmx) with tuned G1 keeps GC pauses short at this size.
-$INHIBIT jdk/bin/java -Xms8G -Xmx8G -XX:+UseG1GC -XX:MaxGCPauseMillis=130 -XX:+ParallelRefProcEnabled -XX:+DisableExplicitGC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:SurvivorRatio=32 -XX:MaxTenuringThreshold=1 -XX:+PerfDisableSharedMem -jar fabric-server-launch.jar nogui
+$INHIBIT jdk/bin/java -Xms6G -Xmx6G -XX:+UseG1GC -XX:MaxGCPauseMillis=130 -XX:+ParallelRefProcEnabled -XX:+DisableExplicitGC -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:SurvivorRatio=32 -XX:MaxTenuringThreshold=1 -XX:+PerfDisableSharedMem -jar fabric-server-launch.jar nogui
 
 if [ -n "$PLAYIT_PID" ]; then
 	kill "$PLAYIT_PID" 2>/dev/null
