@@ -17015,3 +17015,9 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Steps** (m3): each hammer and axe set blow steps you in as theirs does, each of the axe's three cuts too; the slam and the whirlwind carry you forward. Hold S or Shift to stay in place.
 - **Slam feel** (m6): a ring of ground dust that size, a dust wave running out ahead, a gust at the head, the mace's ground smash and a bigger shake.
 - Built; not played.
+
+## 0.36.38 (2026-12-18): Blows hit only what the weapon's path goes through (#3713)
+
+- **Weapon-path hits** (Andy's Spirit of Fight picks m4 and q5, "build it for every weapon now"): a string blow no longer takes in a cone in front. It takes in what its weapon passes through, read from the swing it's drawn with. A thrust (stab, lunge, jab, the hammer's ram) hits along where you look; a chop (overhead, slam, vertical cut, uppercut) hits a narrow upright plane ahead down to the ground; a sweep (horizontal cut, swipe, hook, anything else) goes 80 degrees round each way at body height, reaching the side it starts from first and the far side up to 4 ticks later. combat/strings/SwingPath, StringEngine.
+- A swing that misses on screen misses, and the lock-on no longer pulls a blow onto a foe off its path. The whirlwind's turns still take in everyone round about. NPCs' own swings are unchanged.
+- Built; not played.
