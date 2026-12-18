@@ -356,6 +356,11 @@ public final class Bash {
 		}
 		// (the client keeps the guard down for KICK_RECOVERY ticks: BashClient)
 		kick(player);
+		// (Andy's Spirit of Fight pick q2, 2026-12-18) with a hammer in combat mode the kick swaps the grip as it lands, as
+		// their stance swap does; the grip switch alone still does it with no kick
+		if (CombatStance.on(player) && HammerSet.hammer(player.getMainHandItem())) {
+			Grip.toggle(player);
+		}
 	}
 
 	// ---- the moves -------------------------------------------------------------------------------------------------------

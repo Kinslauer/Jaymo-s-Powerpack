@@ -8856,5 +8856,18 @@
 			"jaymoskingdoms:gritshell/step_3"
 		],
 		"subtitle": "subtitles.jaymoskingdoms.gritshell.step"
+	},
+	"hammer_wield": {
+		"sounds": [
+			"jaymoskingdoms:hammer_set/wield"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.hammer_wield"
+	},
+	"hammer_impact": {
+		"sounds": [
+			"jaymoskingdoms:hammer_set/impact_1",
+			"jaymoskingdoms:hammer_set/impact_2"
+		],
+		"subtitle": "subtitles.jaymoskingdoms.hammer_impact"
 	}
 }

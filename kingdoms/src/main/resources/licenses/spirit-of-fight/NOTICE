@@ -1,0 +1,27 @@
+Jaymo's Kingdoms ports animations and sounds from Spirit of Fight by SolarMoon
+(https://github.com/SolarMoonQAQ/Spirit-of-Fight, branch 1.21.1-neoforge; https://modrinth.com/mod/HJyANn6k), a
+NeoForge 1.21.1 mod for Minecraft built on Spark Core. Taken from its release jar SpiritOfFight-1.21.1-0.0.2.jar.
+
+Licence: its GitHub repository and its Modrinth page give its licence as the GNU General Public License v3 (Modrinth:
+GPL-3.0-or-later), and Jaymo's Kingdoms uses these files under the GNU GPL v3 (LICENSE, beside this file); Jaymo's
+Kingdoms' own Java code is GNU GPL v3 too. The jar's own neoforge.mods.toml says "MIT"; the stricter licence is the one
+followed here. Nothing of it goes into Jaymo's Powers or Jaymo's Kitchen: Powers only plays these clips and sounds by
+their ids when Kingdoms is installed.
+
+Animations, converted (tools/sof_clips.py: their Spark Core Bedrock rig recomposed onto Player Animation Library's
+player parts, Catmull-Rom keys sampled every 0.05 s, the Molang timelines left out) into
+assets/jaymoskingdoms/player_animations/:
+- sof_hammer_chop, sof_hammer_ram_thrust, sof_hammer_slam: hammer.default.combo.1, .2, .3
+- sof_hammer_swipe, sof_hammer_overhead, sof_hammer_whirl: hammer.special.combo.1, .2, .3
+- sof_hammer_idle, sof_hammer_walk, sof_hammer_walk_back, sof_hammer_sprint, sof_hammer_jump:
+  state.hammer.default.land.idle, .move, .move_back, .sprint, state.hammer.default.jump (the walking ones without legs)
+- sof_hammer_fall: EntityState/hammer_fall (without legs)
+- sof_hammer_guard, sof_hammer_move_guard (without legs): hammer:guard; sof_hammer_guard_high / _low and
+  sof_hammer_move_guard_high / _low: the same with both arms raised 30 degrees or lowered 25 degrees
+
+Sounds, as they are (renamed), in assets/jaymoskingdoms/sounds/hammer_set/:
+- wield.ogg: hard_wield_1.ogg
+- impact_1.ogg, impact_2.ogg: hard_under_attack_1.ogg, hard_under_attack_2.ogg
+
+The timing Jaymo's Powers gives the hammer set's blows (combat/HammerSet.java: where each lands, when the next may
+start, the whirlwind's turns, each blow's share of damage) was read from the same clips' timelines.

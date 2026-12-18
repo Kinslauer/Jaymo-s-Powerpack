@@ -62,6 +62,8 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   the Sun Herald, the Void Sovereign and its void wraiths (code, models, animations, textures), the Ruined Capital and
   the three sanctums, their blocks and items (art in kingdoms/art/<boss>/); the Frost, Tide and Magma Titans and their
   shrines; the Titan armour model and skins; and the trade cities' templates, blocks and art.
+- Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/spirit-of-fight/): the hammer set's animations (converted to
+  Player Animation Library clips) and its swing and impact sounds, from SolarMoon's Spirit of Fight (GPL v3).
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/incoming/): the thrown blast debris code (thrown blocks, their
   ejecta law and tumbling look) and the blast smoke (cloud model, ground dust, ejecta and the smoke and fireball frames
   in textures/particle/blast), ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3).

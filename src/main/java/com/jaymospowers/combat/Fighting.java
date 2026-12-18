@@ -1893,6 +1893,18 @@ public final class Fighting {
 	}
 
 	/**
+	 * The blow of {@code player}'s just started ({@link #engineBlow}) lands {@code impact} ticks from its start instead, the
+	 * next ready {@code recovery} after that: a set with its own timing (combat.HammerSet), as it throws the blow.
+	 */
+	public static void retime(ServerPlayer player, int impact, int recovery) {
+		State state = state(player);
+		long at = state.actionStart;
+		state.impact = Math.max(1, impact);
+		state.ready = at + state.impact + Math.max(1, recovery);
+		state.lockUntil = Math.max(state.lockUntil, at + state.impact);
+	}
+
+	/**
 	 * The engine's blow of {@code player}'s just started ({@link #engineBlow}) is a fist's ({@code boxing/FistPace}): after it
 	 * lands, the next may go {@code recovery} ticks on (twice that after a miss), not combat.Tempo's weapon recoveries.
 	 */

@@ -182,6 +182,13 @@ public final class StringEngine {
 		long keptUntil = Long.MIN_VALUE;
 		/** The blow under way is an ability thrown from its place ({@code AbilityPlaces}): it lands no blow of its own. */
 		boolean ability;
+		/** The blow under way is one of the hammer set's (combat.HammerSet, {@link #retime}), or null. */
+		com.jaymospowers.combat.HammerSet.@Nullable Swing hammer;
+		/** Its recovery after landing on someone (ticks), set with its timing, or 0: the move's own. */
+		int ownRecovery;
+		/** How much of their own pace its turns go at ({@link #retime}), and how many further turns have landed. */
+		float turnPace = 1.0F;
+		int turns;
 
 		/** Nothing under way, waiting or kept: the tick passes it by. */
 		boolean idle() {
@@ -338,6 +345,9 @@ public final class StringEngine {
 			return;
 		}
 		state.fistRecovery = fist ? recovery : 0;
+		state.hammer = null;
+		state.ownRecovery = 0;
+		state.turns = 0;
 		if (fist) {
 			Fighting.fistBlow(player, recovery);
 		}
@@ -418,6 +428,13 @@ public final class StringEngine {
 				}
 			}
 		}
+		if (state.landed && state.hammer != null && state.start != Long.MIN_VALUE && state.landedAt != Long.MIN_VALUE
+			&& state.turns < state.hammer.turns().length
+			&& now - state.landedAt >= Math.round(state.hammer.turns()[state.turns] * state.turnPace)) {
+			// (the whirlwind) it lands again on each turn round, on all about it
+			state.turns++;
+			turn(player, state);
+		}
 		if (state.landed && state.start != Long.MIN_VALUE && now >= Fighting.blowReady(player)) {
 			// its recovery is over: the fight's state lets go of it
 			Fighting.blowOver(player, state.start);
@@ -451,6 +468,40 @@ public final class StringEngine {
 		state.index = -1;
 	}
 
+	/**
+	 * The blow being started is {@code swing} of the hammer set (combat.HammerSet), thrown at {@code pace} of its own
+	 * timing: it lands {@code impact} ticks from its start, the next may start {@code recovery} after it lands on someone,
+	 * and its further turns come round at the same pace. Only while a blow is being started.
+	 */
+	public static void retime(ServerPlayer player, com.jaymospowers.combat.HammerSet.Swing swing, int impact, int recovery, float pace) {
+		State state = STATES.get(player.getUUID());
+		if (state == null || !state.starting) {
+			return;
+		}
+		Fighting.retime(player, impact, recovery);
+		state.hammer = swing;
+		state.ownRecovery = Math.max(1, recovery);
+		state.turnPace = pace;
+		state.turns = 0;
+	}
+
+	/** A further turn of a blow that turns (the whirlwind): it lands again on everyone in reach, all round. */
+	private static void turn(ServerPlayer player, State state) {
+		long ready = Fighting.blowReady(player);
+		com.jaymospowers.combat.HammerSet.wield(player);
+		Fighting.beforeHit(player);
+		try {
+			ServerLevel level = player.level();
+			for (LivingEntity target : targets(player, NO_TARGET, true)) {
+				strike(level, player, state, target);
+			}
+		} finally {
+			Fighting.afterHit(player);
+		}
+		// (a turn lands no sooner end to the blow than the first did)
+		Fighting.readyAt(player, Math.max(ready, Fighting.blowReady(player)));
+	}
+
 	// ---- the blow landing -------------------------------------------------------------------------------------------
 
 	/** The blow comes through: on everyone it takes in, in front within reach, the one locked onto or aimed at first. */
@@ -467,10 +518,14 @@ public final class StringEngine {
 			return;
 		}
 		int struck = 0;
+		if (state.hammer != null) {
+			// (their swing's whoosh comes with the blow, as in their timeline)
+			com.jaymospowers.combat.HammerSet.wield(player);
+		}
 		Fighting.beforeHit(player);
 		try {
 			ServerLevel level = player.level();
-			for (LivingEntity target : targets(player, state.target)) {
+			for (LivingEntity target : targets(player, state.target, false)) {
 				if (strike(level, player, state, target)) {
 					struck++;
 				}
@@ -486,7 +541,7 @@ public final class StringEngine {
 		}
 		if (struck > 0 && !Fighting.held(player)) {
 			// (after a blow that met someone the wait goes by the move it turned out to be; a heavy keeps its own)
-			Fighting.readyAt(player, now + (state.fistRecovery > 0 ? state.fistRecovery
+			Fighting.readyAt(player, now + (state.fistRecovery > 0 ? state.fistRecovery : state.ownRecovery > 0 ? state.ownRecovery
 				: Math.max(1, Math.round(RECOVERY[speed(state.move)] / state.pace))));
 		}
 		for (Listener listener : LISTENERS) {
@@ -547,6 +602,10 @@ public final class StringEngine {
 				return false;
 			}
 			player.setLastHurtMob(target);
+			if (state.hammer != null) {
+				// (their heavy impact where it lands)
+				com.jaymospowers.combat.HammerSet.impact(target);
+			}
 			EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
 			if (!weapon.isEmpty() && weapon.isDamageableItem()) {
 				weapon.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
@@ -654,7 +713,7 @@ public final class StringEngine {
 	 * within reach, most in front first, at most {@link #MOST_STRUCK}. A bystander the swing passes over
 	 * ({@code combat.StrayBlows}) and, locked on, anyone but the locked foe ({@code combat.LockedSwings}) are left out.
 	 */
-	private static List<LivingEntity> targets(ServerPlayer player, int aimed) {
+	private static List<LivingEntity> targets(ServerPlayer player, int aimed, boolean around) {
 		ItemStack held = player.getMainHandItem();
 		double reach = Math.max(player.entityInteractionRange(), BetterCombatWeapons.LOADED && !held.isEmpty()
 			? BetterCombatWeapons.reach(player, held) : 0.0) + REACH_SLACK;
@@ -662,15 +721,15 @@ public final class StringEngine {
 		Vec3 look = player.getLookAngle();
 		List<LivingEntity> out = new ArrayList<>();
 		LivingEntity locked = com.jaymospowers.core.LockOn.target(player);
-		if (locked != null && fits(player, locked, eye, look, reach)) {
+		if (locked != null && fits(player, locked, eye, look, reach, around)) {
 			out.add(locked);
 		}
 		if (aimed != NO_TARGET && player.level().getEntity(aimed) instanceof LivingEntity living && !out.contains(living)
-			&& fits(player, living, eye, look, reach) && com.jaymospowers.combat.LockedSwings.strikes(player, living)) {
+			&& fits(player, living, eye, look, reach, around) && com.jaymospowers.combat.LockedSwings.strikes(player, living)) {
 			out.add(living);
 		}
 		List<LivingEntity> near = new ArrayList<>(player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
-			e -> !out.contains(e) && fits(player, e, eye, look, reach) && com.jaymospowers.combat.LockedSwings.strikes(player, e)
+			e -> !out.contains(e) && fits(player, e, eye, look, reach, around) && com.jaymospowers.combat.LockedSwings.strikes(player, e)
 				&& !com.jaymospowers.combat.StrayBlows.spared(player, e)));
 		near.sort((a, b) -> Double.compare(facing(b, eye, look), facing(a, eye, look)));
 		for (LivingEntity e : near) {
@@ -688,7 +747,7 @@ public final class StringEngine {
 		return to.lengthSqr() < 1.0E-6 ? 1.0 : to.normalize().dot(look);
 	}
 
-	private static boolean fits(ServerPlayer player, LivingEntity target, Vec3 eye, Vec3 look, double reach) {
+	private static boolean fits(ServerPlayer player, LivingEntity target, Vec3 eye, Vec3 look, double reach, boolean around) {
 		if (target == player || !target.isAlive() || target.isSpectator() || !target.isPickable() || target.isPassengerOfSameVehicle(player)
 			|| target instanceof net.minecraft.world.entity.decoration.ArmorStand && target.isInvisible()) {
 			return false;
@@ -699,7 +758,7 @@ public final class StringEngine {
 			return false;
 		}
 		Vec3 to = box.getCenter().subtract(eye);
-		if (to.lengthSqr() > 1.0E-4 && to.normalize().dot(look) < CONE_COS && !box.inflate(0.3).contains(eye.add(look.scale(Math.min(reach, to.length()))))) {
+		if (!around && to.lengthSqr() > 1.0E-4 && to.normalize().dot(look) < CONE_COS && !box.inflate(0.3).contains(eye.add(look.scale(Math.min(reach, to.length()))))) {
 			return false;
 		}
 		return player.hasLineOfSight(target);
