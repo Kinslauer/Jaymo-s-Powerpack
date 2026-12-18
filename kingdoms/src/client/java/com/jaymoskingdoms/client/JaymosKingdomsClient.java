@@ -109,6 +109,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.FieldMortar.TYPE, FieldMortarRenderer::new);
 		// the siege engines players build: their models, the gunner's loose and the arc of the shot
 		EntityRenderers.register(com.jaymoskingdoms.Trebuchet.TYPE, TrebuchetRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.BoltThrower.TYPE, BoltThrowerRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.SiegeBolt.TYPE, SiegeBoltRenderer::new);
 		SiegeEngineClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.SiegeStone.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.6F, false));
 		// (0.7.326) the clockwork golem
