@@ -31,6 +31,8 @@ He picked all 21 rows of the pick page (https://claude.ai/artifact/Ujz3ogerHK3JE
   company. D&T taverns keep the small companies.
 
 ### PR 2. Bustle (r4, h1-h5)
+Built in two halves: 2a = h1 sound, h2 company size, h3 arrivals/welcome/supper bell (plus a chef for lodges);
+2b = h5 barkeep and pot-boy, r4 rooms, h4 wishes.
 - Rooms as places: chef in the kitchen, healer in the infirmary (hurt heal twice as fast in its beds), rumour-teller
   in the map room (cheaper rumours), companions re-arm at the armoury, a hoard that grows block by block.
 - Our own tavern ambience from CC0 recordings; the crowd sound swells with the head count, mugs clink at taken tables.

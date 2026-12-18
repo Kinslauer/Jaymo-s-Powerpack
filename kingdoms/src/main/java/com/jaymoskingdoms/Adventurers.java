@@ -74,6 +74,14 @@ public final class Adventurers {
 	static final int MANY = 5, MANY_MORE = 2, FEW = 2;
 	/** An adventurers' lodge's company ({@link TavernLodges}: the bigger companies), and up to so many more. */
 	static final int LODGE = 8, LODGE_MORE = 2;
+	/**
+	 * Andy's Taverns &amp; Adventurers pick h2: a realm's tavern and a lodge hold about one for every {@link #PER_SEAT} chairs,
+	 * up to {@link #BIGGEST} (their few, or the lodge's number, at least). D&amp;T taverns and inns keep theirs.
+	 */
+	static final int PER_SEAT = 2, BIGGEST = 12;
+	/** Those inside come to the door for a newcomer within this far of their table, and this many of them; more for a homecoming. */
+	static final double WELCOME_AT = 7.0, WELCOMED_BY = 24.0;
+	static final int WELCOMERS = 2, WELCOMERS_HOME = 4;
 	static final long REFILL = 4800L;
 	/** How long one stays before going back to their adventures (ticks: half a day, and up to a day and a half more); one you've talked to, this much longer. */
 	static final int STAY = 12000, STAY_MORE = 36000, STAY_TALKED = 24000;
@@ -149,6 +157,7 @@ public final class Adventurers {
 			ANSWERS_DUE.clear();
 			SAT.clear();
 			GOING.clear();
+			NEW.clear();
 		});
 		Identifier first = JaymosKingdoms.id("adventurer_talk");
 		UseEntityCallback.EVENT.addPhaseOrdering(first, Event.DEFAULT_PHASE);
@@ -287,6 +296,10 @@ public final class Adventurers {
 
 	private static void table(ServerLevel level, Villager v, long now) {
 		Place place = v.getAttached(PLACE);
+		if (NEW.contains(v.getUUID()) && v.position().distanceToSqr(Vec3.atCenterOf(place.table())) < WELCOME_AT * WELCOME_AT) {
+			NEW.remove(v.getUUID());
+			welcome(level, v, false);
+		}
 		long move = MOVES.computeIfAbsent(v.getUUID(), id -> now + SIT + v.getRandom().nextInt(SIT));
 		Vec3 table = Vec3.atBottomCenterOf(place.table());
 		if (GroundSeats.sitting(v)) {
@@ -313,6 +326,51 @@ public final class Adventurers {
 		if (stair ? GroundSeats.sitOn(v, place.seat(), 0.5, chair.getValue(StairBlock.FACING).getOpposite().toYRot()) : GroundSeats.sitDown(v, table)) {
 			SAT.add(v.getUUID());
 			MOVES.put(v.getUUID(), now + SIT + v.getRandom().nextInt(SIT));
+		}
+	}
+
+	/** Newcomers off the road who haven't come in yet. */
+	private static final Set<UUID> NEW = new HashSet<>();
+
+	/** {@code v} comes in to their seat now (the supper bell: {@link Taverns}). */
+	static void toTable(Villager v, long now) {
+		if (is(v) && !Hunters.busy(v) && !leaving(v) && !fighting(v)) {
+			MOVES.put(v.getUUID(), now + SIT + v.getRandom().nextInt(SIT));
+		}
+	}
+
+	/**
+	 * Andy's Taverns &amp; Adventurers pick h3: those of the company nearest {@code comer} get up, go to meet them and call out
+	 * (speech bubbles), then go back to their seats; a newcomer off the road says hello. {@code home}: one of their own back
+	 * from the hunt (or, later, a party back from a trip), and more of them come out for it.
+	 */
+	static void welcome(ServerLevel level, Villager comer, boolean home) {
+		long now = level.getGameTime();
+		List<Villager> by = new ArrayList<>();
+		for (Villager v : LOADED) {
+			if (v != comer && v.level() == level && v.isAlive() && is(v) && !v.isSleeping() && !Downed.isDowned(v) && !fighting(v) && !leaving(v)
+				&& !Hunters.busy(v) && !Taverns.busy(v) && !McaCompat.busy(v) && v.distanceToSqr(comer) < WELCOMED_BY * WELCOMED_BY) {
+				by.add(v);
+			}
+		}
+		by.sort(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(comer)));
+		RandomSource random = level.getRandom();
+		int most = home ? WELCOMERS_HOME : WELCOMERS;
+		for (int i = 0; i < Math.min(most, by.size()); i++) {
+			Villager v = by.get(i);
+			GroundSeats.standUp(v);
+			// (a stretch of the legs: back to their seat after it)
+			MOVES.put(v.getUUID(), now + STROLL);
+			SAT.add(v.getUUID());
+			BehaviorUtils.setWalkAndLookTargetMemories(v, comer, 0.55F, 2);
+			v.getLookControl().setLookAt(comer, 30.0F, 30.0F);
+			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			if (i < 2) {
+				say(level, v, "welcome." + (home ? "home." : "new.") + random.nextInt(4));
+			}
+		}
+		if (!home && !by.isEmpty()) {
+			say(level, comer, "arrive." + random.nextInt(4));
 		}
 	}
 
@@ -392,7 +450,7 @@ public final class Adventurers {
 						if (start.isValid() && done.add(key) && !start.getPieces().isEmpty()) {
 							// (the tavern itself, its first pieces: not the pens and the trees about it)
 							fill(level, key, house(start), lodge ? LODGE + Math.floorMod(key.hashCode(), LODGE_MORE + 1)
-								: MANY + Math.floorMod(key.hashCode(), MANY_MORE + 1));
+								: MANY + Math.floorMod(key.hashCode(), MANY_MORE + 1), lodge);
 						}
 					}
 				}
@@ -402,13 +460,13 @@ public final class Adventurers {
 				if (f != null && !f.fallen() && f.type() != FactionType.BARBARIAN) {
 					for (Meals.Eatery e : Meals.eateries(level, f)) {
 						if (e.tavern() && e.counter().closerThan(player.blockPosition(), NEAR) && done.add("t" + e.counter().asLong())) {
-							fill(level, "t" + e.counter().asLong(), BoundingBox.fromCorners(e.built().min(), e.built().top()), FEW);
+							fill(level, "t" + e.counter().asLong(), BoundingBox.fromCorners(e.built().min(), e.built().top()), FEW, true);
 						}
 					}
 				}
 				for (WaysideInns.Inn inn : level.getAttachedOrElse(WaysideInns.INNS, Map.<String, WaysideInns.Inn>of()).values()) {
 					if (inn.at() != Roads.NONE && BlockPos.of(inn.at()).closerThan(player.blockPosition(), NEAR) && done.add("i" + inn.at())) {
-						fill(level, "i" + inn.at(), BoundingBox.fromCorners(BlockPos.of(inn.at()).offset(-6, -1, -6), BlockPos.of(inn.at()).offset(6, 4, 6)), FEW);
+						fill(level, "i" + inn.at(), BoundingBox.fromCorners(BlockPos.of(inn.at()).offset(-6, -1, -6), BlockPos.of(inn.at()).offset(6, 4, 6)), FEW, false);
 					}
 				}
 			}
@@ -427,8 +485,12 @@ public final class Adventurers {
 		return best;
 	}
 
-	/** Tavern {@code key}'s company, if it's due: as many of {@code most} as are missing, each of a blood not there yet. */
-	private static void fill(ServerLevel level, String key, BoundingBox house, int most) {
+	/**
+	 * Tavern {@code key}'s company, if it's due: as many of {@code most} as are missing, each of a blood not there yet; with
+	 * {@code bySeats}, as many as the house's chairs hold ({@link #PER_SEAT}) if that's more. A bigger company's door sees
+	 * more comings and goings: one comes in off the road that much sooner.
+	 */
+	private static void fill(ServerLevel level, String key, BoundingBox house, int most, boolean bySeats) {
 		long now = level.getGameTime();
 		Taverns.known(level, key, house);
 		if (now < level.getAttachedOrElse(SEEN, Map.<String, Long>of()).getOrDefault(key, 0L)
@@ -463,6 +525,9 @@ public final class Adventurers {
 		Collections.shuffle(classes, new java.util.Random(random.nextLong()));
 		int made = 0;
 		List<BlockPos> chairs = chairs(level, house);
+		if (bySeats) {
+			most = Math.max(most, Math.min(BIGGEST, chairs.size() / PER_SEAT));
+		}
 		chairs.removeAll(taken);
 		while (count < most && !kinds.isEmpty() && !classes.isEmpty() && !chairs.isEmpty() && (first || made == 0)) {
 			// a table: a chair, and those near it
@@ -499,7 +564,7 @@ public final class Adventurers {
 			JaymosKingdoms.LOGGER.debug("No room for adventurers in the tavern at {}", house.getCenter());
 		}
 		Map<String, Long> seen = new HashMap<>(level.getAttachedOrElse(SEEN, Map.of()));
-		seen.put(key, now + (made == 0 && count < most ? 6000L : REFILL));
+		seen.put(key, now + (made == 0 && count < most ? 6000L : REFILL * MANY / Math.max(MANY, most)));
 		level.setAttached(SEEN, Map.copyOf(seen));
 	}
 
@@ -578,6 +643,7 @@ public final class Adventurers {
 		ServerPlayer near = level.getNearestPlayer(v, GONE) instanceof ServerPlayer p ? p : null;
 		if ((far > GONE * 0.7 || now - since > LEAVING) && (near == null || !near.hasLineOfSight(v) || now - since > LEAVING * 2L)) {
 			GOING.remove(v.getUUID());
+			NEW.remove(v.getUUID());
 			LOADED.remove(v);
 			McaCompat.vanish(v);
 			return true;
@@ -642,6 +708,9 @@ public final class Adventurers {
 		AdventurerClasses.make(v, cls, AdventurerClasses.roll(level.getNearestPlayer(table.getX(), table.getY(), table.getZ(), 128.0, false) instanceof ServerPlayer p ? p : null, random));
 		v.setAttached(LEAVES, now + STAY + random.nextInt(STAY_MORE));
 		LOADED.add(v);
+		if (!first) {
+			NEW.add(v.getUUID());
+		}
 		return true;
 	}
 
