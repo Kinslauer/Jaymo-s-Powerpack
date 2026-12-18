@@ -9,5 +9,6 @@
   "message.jaymoskingdoms.early_gun.tier.handgonne": "A handgonne's barrel is past you yet. (World tier: Borderlands)",
   "message.jaymoskingdoms.early_gun.tier.arquebus": "An arquebus's barrel is past you yet. (World tier: Wildlands)",
   "message.jaymoskingdoms.knowledge.locked.pattern": "You can't read an old piece's making yet. (Knowledge 2: an Ogre King)",
-  "item.jaymoskingdoms.worn_relic.lore": "Dug out of old ground, worn through. Mend it with iron at an anvil, or take it apart at a Drafting Table."
+  "item.jaymoskingdoms.worn_relic.lore": "Dug out of old ground, worn through. Mend it with iron at an anvil, or take it apart at a Drafting Table.",
+  "message.jaymoskingdoms.flintlock.wet": "A flash in the pan. The powder's wet."
 }

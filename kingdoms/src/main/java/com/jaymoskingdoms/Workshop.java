@@ -198,9 +198,53 @@ public final class Workshop {
 		return direct instanceof Projectile && direct != player && (armed(player) || player.getMainHandItem().is(Items.CROSSBOW));
 	}
 
-	/** Whether {@code shot} came out of a gun (an early gun's ball, or a WeaponMod bullet), whatever its shooter holds by the time it lands. */
+	/**
+	 * Whether {@code shot} came out of a gun (an early gun's ball, a WeaponMod bullet, or any TaCZ gun's), whatever its
+	 * shooter holds by the time it lands.
+	 */
 	private static boolean bullet(@Nullable Entity shot) {
-		return shot instanceof GunBall || shot instanceof AbstractArrow arrow && arrow.getWeaponItem() != null && arrow.getWeaponItem().is(ClassPerks.GUNS);
+		return shot instanceof GunBall || TaczGuns.bullet(shot)
+			|| shot instanceof AbstractArrow arrow && arrow.getWeaponItem() != null && arrow.getWeaponItem().is(ClassPerks.GUNS);
+	}
+
+	/**
+	 * How many times as fast {@code player} reloads {@code gun} on TaCZ, every gun alike: a Marksman's
+	 * {@link ClassPerks#MARKSMAN_RELOAD} and practice ({@link #loadRate}), the Ranger's harness ({@link FrontierPerks#reload});
+	 * short of what the gun asks, slower ({@link WeaponNeeds#SHORT_PACE}). The same sum as WeaponMod's guns had
+	 * ({@link WeaponModGuns#quicker}).
+	 */
+	static double gunPace(ServerPlayer player, ItemStack gun) {
+		double faster = (Classes.is(player, PlayerClass.MARKSMAN) ? ClassPerks.MARKSMAN_RELOAD : 0.0) + FrontierPerks.reload(player);
+		double rate = Math.max(1.0, loadRate(player));
+		if (GearDemands.shortWith(player, gun)) {
+			rate /= WeaponNeeds.SHORT_PACE;
+		}
+		return rate / Math.max(0.2, 1.0 - faster);
+	}
+
+	/**
+	 * A Marksman's aim assist: {@code dir} from {@code eye}, bent to the nearest living thing near its line within
+	 * {@link ClassPerks#MARKSMAN_AIM_REACH} (a cone of {@link ClassPerks#MARKSMAN_AIM_DEGREES}, wider for Steady Aim and a
+	 * Gunslinger's draw) that {@code shooter} can see; else {@code dir} as it was.
+	 */
+	static Vec3 assist(ServerLevel level, ServerPlayer shooter, Vec3 eye, Vec3 dir) {
+		double cosLimit = Math.cos(Math.toRadians(ClassPerks.MARKSMAN_AIM_DEGREES + aimDegrees(shooter)));
+		LivingEntity best = null;
+		double bestCos = cosLimit;
+		AABB box = new AABB(eye, eye.add(dir.scale(ClassPerks.MARKSMAN_AIM_REACH))).inflate(4.0);
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != shooter && e.isAlive() && !e.isSpectator() && !e.isAlliedTo(shooter))) {
+			Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
+			double d = to.length();
+			if (d < 1.0 || d > ClassPerks.MARKSMAN_AIM_REACH) {
+				continue;
+			}
+			double cos = to.dot(dir) / d;
+			if (cos > bestCos && shooter.hasLineOfSight(target)) {
+				bestCos = cos;
+				best = target;
+			}
+		}
+		return best == null ? dir : best.getBoundingBox().getCenter().subtract(eye).normalize();
 	}
 
 	/** How many times as fast {@code user} reloads a gun: a Marksman's practice ({@link ClassTrees#practice}), 1 for anyone else. */
@@ -260,7 +304,7 @@ public final class Workshop {
 		if (material.is(Items.IRON_INGOT)) {
 			return LONG;
 		}
-		if (material.is(Items.COPPER_INGOT) && BuiltInRegistries.ITEM.getKey(gun.getItem()).getPath().contains("blunderbuss")) {
+		if (material.is(Items.COPPER_INGOT) && (BuiltInRegistries.ITEM.getKey(gun.getItem()).getPath().contains("blunderbuss") || TaczGuns.is(gun, "blunderbuss"))) {
 			return CHOKED;
 		}
 		return material.is(ItemTags.SWORDS) ? BAYONETED : null;
@@ -445,6 +489,8 @@ public final class Workshop {
 
 	/** A shot the Workshop has already looked at (saved with it). */
 	private static final String FIRED_TAG = "jaymoskingdoms_shot_fired";
+	/** A Marksman's TaCZ shot, and one fired from a crouch (saved with it): its blow is raised as it lands. */
+	private static final String MARKSMAN_TAG = "jaymoskingdoms_marksman_shot", CROUCHED_TAG = "jaymoskingdoms_crouched_shot";
 
 	private static void loaded(Entity entity, ServerLevel level) {
 		if (entity instanceof AbstractArrow arrow) {
@@ -474,6 +520,16 @@ public final class Workshop {
 		}
 		// (class trees) a Sharpshooter's settled shot: dead along the eye, and a quarter further
 		v = WarExtras.sharpshot(shooter, v);
+		if (TaczGuns.bullet(shot) && Classes.is(shooter, PlayerClass.MARKSMAN) && v.lengthSqr() > 0.0) {
+			// a Marksman's TaCZ shot, as WeaponMod's guns had it (WeaponModGuns): bent to the mark, further, and (from a
+			// crouch) harder, the blow raised as it lands (dealt)
+			double speed = v.length();
+			v = assist(level, shooter, shot.position(), v.scale(1.0 / speed)).scale(speed * (1.0 + ClassPerks.MARKSMAN_RANGE));
+			if (shooter.isShiftKeyDown()) {
+				shot.addTag(CROUCHED_TAG);
+			}
+			shot.addTag(MARKSMAN_TAG);
+		}
 		if (v != shot.getDeltaMovement()) {
 			shot.setDeltaMovement(v);
 		}
@@ -505,6 +561,10 @@ public final class Workshop {
 		if (bullet(direct) && Classes.is(player, PlayerClass.MARKSMAN)) {
 			// (scaling audit) a Marksman's own shot from a gun grows with their class level
 			amount *= 1.0F + GUN_SHARE * ClassTrees.level(player, PlayerClass.MARKSMAN);
+		}
+		if (direct != null && direct.entityTags().contains(MARKSMAN_TAG)) {
+			// a Marksman's TaCZ shot hits harder, from a crouch harder again (WeaponMod's guns raised theirs as they flew)
+			amount *= 1.0F + (float) (ClassPerks.MARKSMAN_DAMAGE + (direct.entityTags().contains(CROUCHED_TAG) ? ClassPerks.MARKSMAN_STEADY : 0.0));
 		}
 		if (steady(player) && ClassTrees.has(player, AIM) > 0) {
 			amount *= 1.0F + STEADY_DAMAGE * ClassTrees.power(player, AIM);
@@ -577,10 +637,11 @@ public final class Workshop {
 		}
 	}
 
-	/** The loaded gun in {@code player}'s hands, if any (an early gun, or WeaponMod's). */
+	/** The loaded gun in {@code player}'s hands, if any (an early gun, WeaponMod's, or any TaCZ gun with a round in). */
 	private static @Nullable ItemStack loadedGun(Player player) {
 		for (ItemStack stack : List.of(player.getMainHandItem(), player.getOffhandItem())) {
-			if (gun(stack) && (EarlyGuns.loaded(stack) || Javelins.WEAPONMOD_LOADED && WeaponModGuns.reloaded(stack))) {
+			if (gun(stack) && (EarlyGuns.loaded(stack) || TaczGuns.any(stack) && TaczGuns.rounds(stack) > 0
+				|| Javelins.WEAPONMOD_LOADED && WeaponModGuns.reloaded(stack))) {
 				return stack;
 			}
 		}
@@ -593,6 +654,9 @@ public final class Workshop {
 		}
 		if (EarlyGuns.loaded(gun)) {
 			EarlyGuns.unload(gun);
+		} else if (TaczGuns.any(gun)) {
+			// one round out of a TaCZ gun's magazine
+			TaczGuns.spend(gun);
 		} else if (Javelins.WEAPONMOD_LOADED) {
 			WeaponModGuns.unload(gun);
 		}

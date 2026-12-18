@@ -1051,6 +1051,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the guns before the musket (handgonne, arquebus) and the realms' gunners, by their purse
 		GunBall.register();
 		EarlyGuns.register();
+		TaczPerks.register();
 		// guns and airships a tuning key jams (Jaymo's Powers' implants)
 		GunJams.register();
 		// worn old armour under the ruins' sand, and the old battlefields
