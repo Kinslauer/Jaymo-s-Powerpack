@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "jaymoskingdoms:block/gold_hoard",
+    "gold": "jaymoskingdoms:block/gold_hoard"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "south": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "west": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "east": {
+          "uv": [
+            2,
+            14,
+            14,
+            16
+          ],
+          "texture": "#gold"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#gold"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        4
+      ],
+      "to": [
+        11,
+        4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            12,
+            12,
+            14
+          ],
+          "texture": "#gold"
+        },
+        "south": {
+          "uv": [
+            4,
+            12,
+            11,
+            14
+          ],
+          "texture": "#gold"
+        },
+        "west": {
+          "uv": [
+            4,
+            12,
+            12,
+            14
+          ],
+          "texture": "#gold"
+        },
+        "east": {
+          "uv": [
+            4,
+            12,
+            12,
+            14
+          ],
+          "texture": "#gold"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            11,
+            12
+          ],
+          "texture": "#gold"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            11,
+            12
+          ],
+          "texture": "#gold"
+        }
+      }
+    }
+  ]
+}

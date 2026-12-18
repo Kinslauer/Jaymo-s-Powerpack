@@ -44,6 +44,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -337,11 +338,22 @@ final class TavernTrips {
 	/** Whether the house's barrels and chests hold {@code n} bites of food; and, unless {@code look}, takes them. */
 	private static boolean provision(ServerLevel level, BoundingBox house, int n, boolean look) {
 		int found = 0;
+		// (the supply crates first: GuildStores)
+		List<Container> crates = new ArrayList<>(), boxes = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(house.minX(), house.minY(), house.minZ(), house.maxX(), house.maxY(), house.maxZ())) {
-			if (!(level.getBlockEntity(p) instanceof Container box) || !(level.getBlockState(p).getBlock() instanceof BarrelBlock
-				|| level.getBlockState(p).getBlock() instanceof net.minecraft.world.level.block.ChestBlock)) {
+			BlockState state = level.getBlockState(p);
+			if (!(level.getBlockEntity(p) instanceof Container box)) {
 				continue;
 			}
+			if (GuildStores.supply(state)) {
+				crates.add(box);
+			} else if (state.getBlock() instanceof BarrelBlock || state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock
+				|| GuildStores.spoilsRows(state) > 0) {
+				boxes.add(box);
+			}
+		}
+		crates.addAll(boxes);
+		for (Container box : crates) {
 			for (int i = 0; i < box.getContainerSize() && found < n; i++) {
 				ItemStack s = box.getItem(i);
 				if (s.has(DataComponents.FOOD)) {
@@ -668,12 +680,15 @@ final class TavernTrips {
 		List<Container> barrels = new ArrayList<>();
 		if (Loaded.made(level, house.minX(), house.minZ(), house.maxX(), house.maxZ())) {
 			for (BlockPos p : BlockPos.betweenClosed(house.minX(), house.minY(), house.minZ(), house.maxX(), house.maxY(), house.maxZ())) {
-				if (level.getBlockState(p).getBlock() instanceof BarrelBlock && level.getBlockEntity(p) instanceof Container box) {
+				BlockState state = level.getBlockState(p);
+				if ((state.getBlock() instanceof BarrelBlock || GuildStores.spoilsRows(state) > 0) && level.getBlockEntity(p) instanceof Container box) {
 					barrels.add(box);
 				}
 			}
 		}
-		barrels.sort(java.util.Comparator.comparingInt(TavernTrips::free).reversed());
+		// (the banded spoils barrels first, the biggest band first: GuildStores; then the emptiest)
+		barrels.sort(java.util.Comparator.<Container>comparingInt(b -> b instanceof net.minecraft.world.level.block.entity.BlockEntity e
+			? GuildStores.spoilsRows(e.getBlockState()) : 0).thenComparingInt(TavernTrips::free).reversed());
 		for (ItemStack s : spoils) {
 			ItemStack rest = s.copy();
 			for (Container box : barrels) {

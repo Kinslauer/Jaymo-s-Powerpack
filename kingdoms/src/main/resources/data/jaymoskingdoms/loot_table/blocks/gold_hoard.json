@@ -1,0 +1,72 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 9,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "jaymoskingdoms:gold_hoard",
+                  "properties": {
+                    "pile": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 18,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "jaymoskingdoms:gold_hoard",
+                  "properties": {
+                    "pile": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 27,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "jaymoskingdoms:gold_hoard",
+                  "properties": {
+                    "pile": "3"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 36,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "jaymoskingdoms:gold_hoard",
+                  "properties": {
+                    "pile": "4"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:blocks/gold_hoard"
+}

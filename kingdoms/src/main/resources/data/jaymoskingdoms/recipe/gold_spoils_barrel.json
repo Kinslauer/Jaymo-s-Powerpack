@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G",
+    "B",
+    "G"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "B": "jaymoskingdoms:iron_spoils_barrel"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:gold_spoils_barrel"
+  }
+}

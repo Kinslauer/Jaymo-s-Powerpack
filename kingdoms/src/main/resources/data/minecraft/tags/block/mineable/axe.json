@@ -188,6 +188,10 @@
     "jaymoskingdoms:bouldershroom_stem",
     "jaymoskingdoms:guild_bell",
     "jaymoskingdoms:ledger_stand",
-    "jaymoskingdoms:war_table"
+    "jaymoskingdoms:war_table",
+    "jaymoskingdoms:iron_spoils_barrel",
+    "jaymoskingdoms:gold_spoils_barrel",
+    "jaymoskingdoms:diamond_spoils_barrel",
+    "jaymoskingdoms:supply_crate"
   ]
 }
