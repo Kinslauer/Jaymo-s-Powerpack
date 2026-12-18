@@ -409,14 +409,17 @@ public final class Workshop {
 		}
 		MerchantOffers offers = smith.getOffers();
 		List<ItemStack> wares = new ArrayList<>();
-		wares.add(new ItemStack(EarlyGuns.Rung.HANDGONNE.item));
-		wares.add(new ItemStack(EarlyGuns.Rung.ARQUEBUS.item));
+		// (the TaCZ ones with TaCZ in)
+		wares.add(EarlyGuns.Rung.HANDGONNE.stack());
+		wares.add(EarlyGuns.Rung.ARQUEBUS.stack());
 		BuiltInRegistries.ITEM.getOptional(Identifier.parse("weaponmod:flintlock")).ifPresent(i -> wares.add(new ItemStack(i)));
 		BuiltInRegistries.ITEM.getOptional(Identifier.parse("weaponmod:musket")).ifPresent(i -> wares.add(new ItemStack(i)));
 		boolean changed = false;
 		for (ItemStack ware : wares) {
-			if (offers.stream().noneMatch(o -> o.getResult().is(ware.getItem()))) {
-				String path = BuiltInRegistries.ITEM.getKey(ware.getItem()).getPath();
+			// (every TaCZ gun is the one item: told apart by its gun id)
+			if (offers.stream().noneMatch(o -> ItemStack.isSameItemSameComponents(o.getResult(), ware))) {
+				EarlyGuns.Rung rung = EarlyGuns.Rung.of(ware);
+				String path = rung != null ? rung.id() : BuiltInRegistries.ITEM.getKey(ware.getItem()).getPath();
 				int price = switch (path) {
 					case "handgonne" -> HANDGONNE_PRICE;
 					case "arquebus" -> ARQUEBUS_PRICE;
@@ -589,7 +592,7 @@ public final class Workshop {
 			return;
 		}
 		if (EarlyGuns.loaded(gun)) {
-			gun.remove(DataComponents.CHARGED_PROJECTILES);
+			EarlyGuns.unload(gun);
 		} else if (Javelins.WEAPONMOD_LOADED) {
 			WeaponModGuns.unload(gun);
 		}

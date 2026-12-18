@@ -1,6 +1,6 @@
 """Jaymo's flintlocks as a TaCZ gunpack, all our own work (models, texture, sounds, animations): the musket, the
-blunderbuss and the flintlock pistol so far (the bayonet musket, the musketoon, the handgonne, the arquebus and the Void
-Armory's flintlocks follow in later patches, each added to GUNS here). TaCZ's default pack is CC BY-NC-ND: nothing of
+blunderbuss, the flintlock pistol, the bayonet muskets, the musketoon, and the guns before the flintlock, Kingdoms'
+handgonne and arquebus (the Void Armory's flintlocks follow in a later patch, added to GUNS here). TaCZ's default pack is CC BY-NC-ND: nothing of
 it is copied or changed. Our guns only name, the way every gunpack does, TaCZ's built-in default rifle movement
 ("use_default_animation": "rifle", the pistol's "pistol": walking, running, drawing and putting away move the root
 only), its default state machine and its default third-person pose ("third_person_animation": "default").
@@ -241,7 +241,11 @@ def lock(m):
     m.box("hammer", hx - 0.0625, 11.0, 2.25, hx + 0.4375, 11.25, 4.0, "gunmetal_dark")
     m.box("hammer", hx, 11.25, 2.0, hx + 0.375, 11.625, 2.75, "flint")
     m.box("hammer", hx - 0.0625, 11.625, 2.375, hx + 0.4375, 11.875, 3.75, "gunmetal_dark")
-    # what the shot shows, hidden in the stock at rest (moved out and grown by the shot's animation)
+    pan_effects(m)
+
+
+def pan_effects(m):
+    """What the shot shows at the pan, hidden in the stock at rest (moved out and grown by the shot's animation)."""
     m.bone("pan_spark", "gun", (0.0, 9.0, 1.0))
     for (sx, sy, sz) in ((-0.25, 0.25, 0.0), (0.25, -0.125, 0.25), (0.0, 0.375, -0.375), (-0.375, -0.25, 0.375),
                          (0.125, 0.0, -0.125), (0.375, 0.25, -0.25)):
@@ -389,6 +393,142 @@ def musketoon_model():
     return m, s
 
 
+# ---- the guns before the flintlock (Kingdoms' EarlyGuns) -------------------------------------------------------------
+# Their bones take the flintlock's names, so the hold, the shot and the drill below drive them the same way at their own
+# angles (Spec.lock says which: "flint", "match" or "touch"): on the arquebus's matchlock "hammer" is the serpentine (an
+# S-shaped lever on its pivot behind the pan, the match's lit end in its jaws, which falls forward into the pan as the
+# trigger lever is squeezed and springs back up when it's let go) and "frizzen" the pan's cover; on the handgonne
+# "hammer" is the linstock in the right fist (its match dipped to the touch-hole for the shot) and "pan_powder" the
+# priming heaped on the touch-hole.
+SERP_PIVOT = (-1.5625, 8.75, 4.5)
+SERP_FALL = 45.0        # degrees the serpentine falls from rest to put the match in the pan
+SERP_LIFT = 12.0        # how far back it's lifted to trim the match while loading
+COVER_OPEN = 100.0      # degrees the pan's cover swings forward off the pan
+TOUCH_HOLE = (0.0, 11.5, -14.5)  # the handgonne's touch-hole, on top of the breech
+LINSTOCK_DIP = 5.5      # degrees the linstock turns in the fist to put the match on the touch-hole
+
+
+def matchlock(m):
+    """The arquebus's lock on the right side: plate, pan and fence, the pan's cover (hinged in front), the serpentine at
+    rest with the match through its jaws (the lit end forward, the cord trailing back), and the flash and smoke the shot
+    shows at the pan."""
+    x = LOCK_X
+    m.box("lock", x - 0.125, 8.25, -1.5, x, 9.875, 5.5, "gunmetal", INF)
+    m.box("lock", x - 0.625, 9.625, 0.75, x, 9.875, 1.75, "gunmetal_dark", INF)
+    m.box("lock", x - 0.625, 9.625, 1.75, x - 0.125, 10.25, 2.0, "gunmetal", INF)
+    # the pan's cover, swung on its pivot in front of the pan, with a little tab to push it by
+    m.bone("frizzen", "gun", FRIZZEN_HINGE)
+    m.box("frizzen", x - 0.625, 9.875, 0.5, x, 10.0, 1.75, "gunmetal")
+    m.box("frizzen", x - 0.5, 9.875, 0.25, x - 0.125, 10.125, 0.5, "gunmetal_dark")
+    m.bone("pan_powder", "gun", PAN)
+    m.box("pan_powder", x - 0.5, 9.75, 0.875, x - 0.125, 9.875, 1.625, "powder", 0.01)
+    # the serpentine: its hub on the pivot, the arm up and over, the jaws holding the match above and behind the pan
+    m.bone("hammer", "gun", SERP_PIVOT)
+    hx = x - 0.625
+    m.box("hammer", hx, 8.375, 4.125, hx + 0.375, 9.125, 4.875, "gunmetal_dark")
+    m.box("hammer", hx, 9.125, 4.25, hx + 0.375, 11.75, 4.75, "gunmetal_dark")
+    m.box("hammer", hx, 11.75, 3.75, hx + 0.375, 12.25, 4.75, "gunmetal_dark")
+    m.box("hammer", hx - 0.0625, 11.75, 3.125, hx + 0.4375, 12.625, 3.75, "gunmetal_dark")
+    # the match: through the jaws, its cord trailing back and hanging down behind the lock, its lit end forward
+    m.box("hammer", hx + 0.0625, 11.875, 2.625, hx + 0.3125, 12.125, 5.5, "horn")
+    m.box("hammer", hx + 0.0625, 10.25, 5.25, hx + 0.3125, 11.875, 5.5, "horn")
+    m.box("hammer", hx + 0.0625, 11.875, 2.375, hx + 0.3125, 12.125, 2.625, "flash")
+    pan_effects(m)
+
+
+def arquebus_model():
+    """The arquebus: a long iron barrel on a straight walnut stock, a matchlock on the right, a long trigger lever under
+    the wrist (no guard: a matchlock's tricker is squeezed up against the stock), a front blade and a notched rear sight
+    on the tang, a ramrod in its pipes. Shorter and plainer than the musket that came after it."""
+    s = Spec(muzzle=-40.0, fore_end=-33.0, butt_end=18.0, butt_low=4.0, bands=(-31.0, -20.0), rod_tail=-5.0, lock="match",
+             iron_view=(0, BORE + 1.3, 15.5), cart_mat="horn", pipe_mat="gunmetal",
+             cock_point=(SERP_PIVOT[0] - 0.25, 12.0, 4.25))
+    m = Model("jaymos_arquebus")
+    frame(m, s)
+    m.box("barrel", -0.875, 9.125, -8.0, 0.875, 10.875, 2.5, "gunmetal")
+    m.box("barrel", -0.75, 9.25, s.muzzle + 0.5, 0.75, 10.75, -8.0, "gunmetal")
+    m.box("barrel", -0.8125, 9.1875, s.muzzle, 0.8125, 10.8125, s.muzzle + 0.5, "gunmetal_dark", faces={"north": "bore"},
+          grid=False)
+    m.box("barrel", -0.5, 10.375, 2.5, 0.5, 10.875, 6.0, "gunmetal")
+    # the sights: a blade by the muzzle, and a notch on the tang (two posts with the gap between)
+    m.box("barrel", -0.125, 10.75, s.muzzle + 1.5, 0.125, 11.25, s.muzzle + 2.25, "gunmetal_dark", INF)
+    m.box("barrel", -0.5, 10.875, 3.25, -0.125, 11.375, 3.625, "gunmetal_dark")
+    m.box("barrel", 0.125, 10.875, 3.25, 0.5, 11.375, 3.625, "gunmetal_dark")
+    stock(m, s)
+    for z in s.bands:
+        m.box("furniture", -1.0625, 7.9375, z - 0.25, 1.0625, 10.9375, z + 0.25, "gunmetal", grid=False)
+    m.box("furniture", -1.0625, 7.9375, s.fore_end - 0.5, 1.0625, 9.6875, s.fore_end, "gunmetal", grid=False)
+    # the trigger lever: hung under the lock section, running back under the wrist; and the side plate on the left
+    m.box("furniture", -0.125, 6.25, 3.5, 0.125, 7.25, 4.0, "gunmetal_dark")
+    m.box("furniture", -0.25, 5.75, 3.25, 0.25, 6.25, 10.5, "gunmetal", INF)
+    m.box("furniture", -0.25, 5.25, 10.0, 0.25, 5.75, 10.5, "gunmetal", INF)
+    m.box("furniture", 1.125, 8.25, -1.0, 1.25, 9.5, 4.5, "gunmetal", INF)
+    m.box("furniture", -1.25, s.butt_low - 0.125, s.butt_end, 1.25, 9.625, s.butt_end + 0.375, "gunmetal", INF)
+    matchlock(m)
+    ramrod(m, s)
+    return m, s
+
+
+def handgonne_model():
+    """The handgonne: a short, fat iron tube with a ring at the muzzle and at the breech, a touch-hole on top of the
+    breech, a hook hung under the barrel (to catch on a wall for the kick), socketed onto a long wooden pole tucked under
+    the arm, and capped with iron at its end. No sights. In the right fist, round the pole, the linstock: a stick running
+    forward over the barrel, the slow match clamped in its fork, lit, hanging over the touch-hole. The ramrod rides
+    in two straps under the barrel."""
+    s = Spec(muzzle=-30.0, fore_end=-13.0, butt_end=26.0, butt_low=9.125, bands=(), rod_tail=-12.0, lock="touch",
+             rod_head=-28.0, rod_y=7.875, ram_deep=14.0, pipe_zs=(-23.0, -16.0), pipe_top=8.5,
+             rgrip=(0.0, 9.25, 6.0), lgrip=(0.0, 8.25, -10.0), pan_point=TOUCH_HOLE, cart_mat="horn", cart_at=(-20.0, 9.25),
+             pipe_mat="gunmetal_dark",
+             idle_view=(2.75, 14.75, 13.25), iron_view=(0.375, BORE + 4.0, 14.5), hand3p=(0, 9.25, 6.0), ground=(0, 9.0, -2.0))
+    m = Model("jaymos_handgonne")
+    frame(m, s)
+    # the tube: rings at the breech and the muzzle (its face the bore), a middle ring, the touch-hole's dish on top
+    m.box("barrel", -1.5, 8.5, s.muzzle + 1.0, 1.5, 11.5, -13.0, "gunmetal")
+    m.box("barrel", -1.75, 8.25, s.muzzle, 1.75, 11.75, s.muzzle + 1.0, "gunmetal_dark", faces={"north": "bore"})
+    m.box("barrel", -1.625, 8.375, -22.25, 1.625, 11.625, -21.25, "gunmetal_dark")
+    m.box("barrel", -1.75, 8.25, -14.5, 1.75, 11.75, -13.0, "gunmetal_dark")
+    m.box("barrel", -0.5, 11.5, -15.25, 0.5, 11.75, -14.25, "bore")
+    # the hook under the barrel, and the socket the pole goes into
+    m.box("barrel", -0.375, 6.75, -25.0, 0.375, 8.5, -24.25, "gunmetal_dark")
+    m.box("barrel", -0.375, 6.75, -24.25, 0.375, 7.375, -23.0, "gunmetal_dark")
+    m.box("barrel", -1.125, 8.875, -13.0, 1.125, 11.125, -10.0, "gunmetal")
+    # the pole, its iron cap at the end
+    m.box("stock", -0.875, 9.125, -10.0, 0.875, 10.875, s.butt_end, "walnut")
+    m.box("furniture", -1.0, 9.0, s.butt_end, 1.0, 11.0, s.butt_end + 0.75, "gunmetal", INF)
+    # the linstock in the right fist: the stick rising forward over the barrel, its fork, the match hanging from it
+    m.bone("hammer", "gun", s.rgrip)
+    rise = 10.5
+    # (a cube's turn runs the other way from rot_x's in TaCZ's part space, y down: -rise lifts the front)
+    m.box("hammer", -0.375, 10.875, -15.0, 0.0, 11.25, 7.0, "walnut_dark", rot=(-rise, 0, 0), pivot=s.rgrip)
+    tip = rot_x((-0.1875, 11.0625, -15.0), s.rgrip, rise)
+    tx, ty, tz = (round(v * 8) / 8 for v in tip)
+    m.box("hammer", tx - 0.25, ty - 0.125, tz - 0.5, tx + 0.25, ty + 0.375, tz, "gunmetal_dark")
+    # the match: down from the fork towards the touch-hole, its lit end glowing
+    m.box("hammer", tx - 0.125, ty - 1.0, tz - 0.375, tx + 0.125, ty - 0.125, tz - 0.125, "horn")
+    m.box("hammer", tx - 0.125, ty - 1.25, tz - 0.375, tx + 0.125, ty - 1.0, tz - 0.125, "flash")
+    s.ember = (tx, ty - 1.125, tz - 0.25)
+    # (no pan cover; the priming heaped on the touch-hole)
+    m.bone("frizzen", "gun", TOUCH_HOLE)
+    m.bone("pan_powder", "gun", TOUCH_HOLE)
+    m.box("pan_powder", -0.375, 11.75, -15.125, 0.375, 11.875, -14.375, "powder", 0.01)
+    touch_effects(m)
+    ramrod(m, s)
+    return m, s
+
+
+def touch_effects(m):
+    """The spark, flash and smoke of the handgonne's touch-hole, buried in the breech at rest (moved out by the shot)."""
+    m.bone("pan_spark", "gun", (0.0, 10.0, -14.5))
+    for (sx, sy, sz) in ((-0.25, 0.25, 0.0), (0.25, -0.125, 0.25), (0.0, 0.375, -0.375), (-0.375, -0.25, 0.375),
+                         (0.125, 0.0, -0.125), (0.375, 0.25, -0.25)):
+        m.box("pan_spark", sx - 0.125, 10.0 + sy - 0.125, -14.5 + sz - 0.125, sx + 0.125, 10.0 + sy + 0.125, -14.5 + sz + 0.125, "spark")
+    m.bone("pan_flash", "gun", (0.0, 9.75, -14.5))
+    m.box("pan_flash", -0.5, 9.25, -15.0, 0.5, 10.25, -14.0, "flash")
+    m.box("pan_flash", -0.375, 10.25, -14.875, 0.375, 10.75, -14.125, "spark")
+    m.bone("pan_smoke", "gun", (0.0, 9.75, -14.5))
+    m.box("pan_smoke", -0.625, 9.25, -15.0, 0.625, 10.375, -14.0, "smoke")
+
+
 def rot_x(p, pivot, deg):
     """Point p turned deg about the x axis through pivot, as Bedrock turns a cube (y up, z south)."""
     a = math.radians(deg)
@@ -437,16 +577,19 @@ def pistol_model():
 
 def ramrod(m, s):
     """The rod in its channel under the barrel (its own bone, pivot at the head by the muzzle), and its two pipes."""
-    head = s.fore_end - 4.0 if s.fore_end < -30 else s.fore_end - 3.0
+    # (the handgonne's rides under its barrel: its head, its pipes and how far it goes down the bore are its own)
+    head = getattr(s, "rod_head", None) or (s.fore_end - 4.0 if s.fore_end < -30 else s.fore_end - 3.0)
     s.rod_head = head
     s.rod_len = s.rod_tail - head
-    s.rod_y = 7.875
-    m.bone("ramrod", "gun", (0.0, s.rod_y, head))
-    m.box("ramrod", -0.25, 7.625, head, 0.25, 8.125, s.rod_tail, "gunmetal_dark")
-    m.box("ramrod", -0.3125, 7.5625, head - 0.5, 0.3125, 8.1875, head, "gunmetal", grid=False)
-    for f in (0.35, 0.75):
-        z = q(round((s.fore_end + (-2.0 - s.fore_end) * f) * 8) / 8)
-        m.box("furniture", -0.375, 7.5, z - 0.5, 0.375, 8.0, z + 0.5, "brass", INF)
+    s.rod_y = getattr(s, "rod_y", 7.875)
+    y = s.rod_y
+    m.bone("ramrod", "gun", (0.0, y, head))
+    m.box("ramrod", -0.25, y - 0.25, head, 0.25, y + 0.25, s.rod_tail, "gunmetal_dark")
+    m.box("ramrod", -0.3125, y - 0.3125, head - 0.5, 0.3125, y + 0.3125, head, "gunmetal", grid=False)
+    pipes = getattr(s, "pipe_zs", None) or [q(round((s.fore_end + (-2.0 - s.fore_end) * f) * 8) / 8) for f in (0.35, 0.75)]
+    top = getattr(s, "pipe_top", y + 0.125)
+    for z in pipes:
+        m.box("furniture", -0.375, y - 0.375, z - 0.5, 0.375, top, z + 0.5, getattr(s, "pipe_mat", "brass"), INF)
 
 
 def frame(m, s):
@@ -467,10 +610,13 @@ def frame(m, s):
     m.bone("lefthand_pos", "lefthand", (6, 8, 0))
     # the cartridge the left hand brings up in the reload, buried in the butt at rest
     # (the pistol's, buried in its lock section)
-    cz, cy = (2.0, 8.0) if getattr(s, "pistol", False) else (16.0, 7.0)
+    # (the pistol's, buried in its lock section; the handgonne's, in its barrel)
+    cz, cy = getattr(s, "cart_at", None) or ((2.0, 8.0) if getattr(s, "pistol", False) else (16.0, 7.0))
     m.bone("cartridge", "root", (0, cy, cz))
-    m.box("cartridge", -0.375, cy - 0.75, cz - 0.5, 0.375, cy + 0.75, cz + 0.25, "paper")
-    m.box("cartridge", -0.3125, cy + 0.75, cz - 0.4375, 0.3125, cy + 1.0, cz + 0.1875, "paper", grid=False)
+    # (the early guns' is a powder flask of horn)
+    cm = getattr(s, "cart_mat", "paper")
+    m.box("cartridge", -0.375, cy - 0.75, cz - 0.5, 0.375, cy + 0.75, cz + 0.25, cm)
+    m.box("cartridge", -0.3125, cy + 0.75, cz - 0.4375, 0.3125, cy + 1.0, cz + 0.1875, "walnut_dark" if cm != "paper" else "paper", grid=False)
     # the eye: at the hip a little behind and above the wrist; aiming, along the top of the barrel to the front sight
     idle = getattr(s, "idle_view", (2.75, 12.5, 15.5))
     m.bone("camera", pivot=idle)
@@ -815,7 +961,15 @@ def grip_points(s):
     the gun bone; the pistol's left hand holds nothing)."""
     if pistol(s):
         return rot_x((0.0, 6.25, 6.25), GRIP_PIVOT, GRIP_RAKE), None
+    # (the handgonne's: the right fist round the pole with the linstock, the left under the socket)
+    if getattr(s, "rgrip", None):
+        return s.rgrip, s.lgrip
     return (0.0, 7.0, 8.25), (0.0, 7.4, -13.0 if s.muzzle < -40 else -9.0)
+
+
+def lock_kind(s):
+    """"flint" (the flintlocks), "match" (the arquebus's matchlock) or "touch" (the handgonne, fired by hand)."""
+    return getattr(s, "lock", "flint")
 
 
 def right_arm(s):
@@ -831,11 +985,14 @@ def idle_bones(rig, s, empty):
         lr, lp = solve_hand(rig.geo, False, LEFT_REST[0], LEFT_REST[1], LEFT_REST[2], rig.base, pose)
     else:
         lr, lp = solve_hand(rig.geo, False, point(rig.geo, pose, "gun", lgrip, rig.base), *LEFT_ARM_HIP, rig.base, pose)
+    # (a matchlock's serpentine springs back up as the trigger is let go, and the linstock is lifted off the touch-hole:
+    # only the pan's cover stays open and the priming gone)
+    kind = lock_kind(s)
     bones = {
         "righthand": {"rotation": [r4(x) for x in rr], "position": [r4(x) for x in rp], "scale": ARM_SCALE},
         "lefthand": {"rotation": [r4(x) for x in lr], "position": [r4(x) for x in lp], "scale": ARM_SCALE},
-        "hammer": {"rotation": [COCK_FALL, 0, 0] if empty else [0, 0, 0]},
-        "frizzen": {"rotation": [FRIZZEN_OPEN, 0, 0] if empty else [0, 0, 0]},
+        "hammer": {"rotation": [COCK_FALL, 0, 0] if empty and kind == "flint" else [0, 0, 0]},
+        "frizzen": {"rotation": [FRIZZEN_OPEN if kind == "flint" else COVER_OPEN, 0, 0] if empty and kind != "touch" else [0, 0, 0]},
         # the spent pan is empty: its priming sunk out of sight
         "pan_powder": {"position": [0, -0.5, 0] if empty else [0, 0, 0]},
         "constraint": {"rotation": [0.2, 0.2, 0.1], "position": [0.1, 0.1, 0.2]},
@@ -850,10 +1007,14 @@ FLASH_OUT = [PAN[0] - 0.25, PAN[1] - 8.5 + 0.75, PAN[2] - 1.25]
 SMOKE_OUT = [PAN[0] - 0.5, PAN[1] - 8.5 + 1.5, PAN[2] - 2.5]
 
 
-def shoot(kick):
+def shoot(kick, s=None):
     """Added on top of the held pose (static_bolt_caught takes over as the round goes: cock down, pan open), so the cock
     and frizzen are keyed from where full cock and a shut pan are, relative to that, back to nothing: the cock falls,
     strikes, the frizzen flies open, the spark showers into the pan and the priming flashes, then the kick."""
+    if s is not None and lock_kind(s) == "match":
+        return shoot_match(kick)
+    if s is not None and lock_kind(s) == "touch":
+        return shoot_touch(kick)
     k = kick
     hide = [0, 0, 0]
     return {"animation_length": 0.9, "bones": {
@@ -877,6 +1038,72 @@ def shoot(kick):
     }}
 
 
+def shoot_match(kick):
+    """The arquebus: the trigger lever squeezed, the serpentine swings forward and puts the lit match in the pan, the
+    priming flashes (the charge goes off with it: its report and its blast are the server's, Kingdoms' EarlyGuns, so a
+    damp pan that only flashes shows just this), and it springs back up. Keyed from rest, not from the spent pose (the
+    serpentine is at rest in both), so a shot that doesn't take still looks right."""
+    k = kick
+    hide = [0, 0, 0]
+    return {"animation_length": 0.9, "bones": {
+        "hammer": {"rotation": keys([(0, [0, 0, 0]), (0.05, [SERP_FALL, 0, 0]), (0.16, [SERP_FALL, 0, 0]), (0.3, [0, 0, 0])], False)},
+        "pan_flash": {"position": keys([(0, hide), (0.049, hide), (0.05, FLASH_OUT), (0.18, [FLASH_OUT[0] - 0.5, FLASH_OUT[1] + 1.0, FLASH_OUT[2]]),
+                                        (0.181, hide)], False),
+                      "scale": keys([(0, [1, 1, 1]), (0.05, [0.5, 0.5, 0.5]), (0.08, [1.9, 2.3, 1.9]), (0.18, [0.6, 0.8, 0.6])], False)},
+        "pan_smoke": {"position": keys([(0, hide), (0.079, hide), (0.08, SMOKE_OUT), (0.7, [SMOKE_OUT[0] - 1.5, SMOKE_OUT[1] + 4.0, SMOKE_OUT[2] + 1.0]),
+                                        (0.701, hide)], False),
+                      "scale": keys([(0, [1, 1, 1]), (0.08, [0.6, 0.6, 0.6]), (0.35, [1.8, 1.8, 1.8]), (0.7, [2.6, 2.4, 2.6])], False)},
+        # (a small settle: the kick itself, the aim thrown up and the shove, is the server's)
+        "root": {"rotation": keys([(0, [0, 0, 0]), (0.06, [0, 0, 0]), (0.1, [4 * k, -1.0 * k, -2 * k]), (0.25, [2 * k, -0.4, -0.8]),
+                                   (0.9, [0, 0, 0])]),
+                 "position": keys([(0, [0, 0, 0]), (0.06, [0, 0, 0]), (0.1, [0, 0.3 * k, 1.8 * k]), (0.25, [0, 0.15, 0.7]),
+                                   (0.9, [0, 0, 0])])},
+    }}
+
+
+# where the handgonne's touch-hole shows its spark, flash and smoke, from where they lie buried in the breech
+TOUCH_SPARK = [0.0, 1.875, -0.25]
+TOUCH_FLASH = [0.0, 2.25, -0.25]
+TOUCH_SMOKE = [0.0, 2.5, -0.25]
+TOUCH_TIME = 0.5  # seconds from the click to the shot (Kingdoms' EarlyGuns.Rung.HANDGONNE.touch, 10 ticks)
+
+
+def shoot_touch(kick):
+    """The handgonne: the linstock dips its match to the touch-hole, the priming sputters and hisses for half a second
+    while the match is held there, then it flashes up out of the hole (the charge goes off with it: the report, the blast
+    and the kick are the server's) and the match is lifted away. If the priming doesn't take, it only sputters."""
+    k = kick
+    hide = [0, 0, 0]
+    t = TOUCH_TIME
+    sparks = [(0, hide), (0.119, hide)]
+    scale = [(0, [1, 1, 1])]
+    rnd = random.Random(5)
+    at = 0.12
+    while at < t:
+        sparks.append((round(at, 3), [TOUCH_SPARK[0] + rnd.uniform(-0.15, 0.15), TOUCH_SPARK[1] + rnd.uniform(-0.1, 0.3),
+                                      TOUCH_SPARK[2] + rnd.uniform(-0.15, 0.15)]))
+        scale.append((round(at, 3), [rnd.uniform(0.4, 0.9)] * 3))
+        at += 0.05
+    sparks += [(t + 0.06, [TOUCH_SPARK[0], TOUCH_SPARK[1] + 0.75, TOUCH_SPARK[2]]), (t + 0.061, hide)]
+    scale += [(t, [1.4, 1.4, 1.4]), (t + 0.06, [1.0, 1.0, 1.0])]
+    return {"animation_length": 1.3, "bones": {
+        "hammer": {"rotation": keys([(0, [0, 0, 0]), (0.12, [LINSTOCK_DIP, 0, 0]), (t + 0.04, [LINSTOCK_DIP, 0, 0]),
+                                     (t + 0.25, [-2.0, 0, 0]), (t + 0.45, [0, 0, 0])], False)},
+        "pan_spark": {"position": keys(sparks, False), "scale": keys(scale, False)},
+        "pan_flash": {"position": keys([(0, hide), (t - 0.001, hide), (t, TOUCH_FLASH), (t + 0.14, [TOUCH_FLASH[0], TOUCH_FLASH[1] + 1.5, TOUCH_FLASH[2]]),
+                                        (t + 0.141, hide)], False),
+                      "scale": keys([(0, [1, 1, 1]), (t, [0.5, 0.5, 0.5]), (t + 0.03, [1.6, 2.6, 1.6]), (t + 0.14, [0.6, 0.9, 0.6])], False)},
+        "pan_smoke": {"position": keys([(0, hide), (0.119, hide), (0.12, TOUCH_SMOKE), (t, [TOUCH_SMOKE[0], TOUCH_SMOKE[1] + 0.75, TOUCH_SMOKE[2]]),
+                                        (t + 0.7, [TOUCH_SMOKE[0] - 1.0, TOUCH_SMOKE[1] + 4.5, TOUCH_SMOKE[2] + 1.0]), (t + 0.701, hide)], False),
+                      "scale": keys([(0, [1, 1, 1]), (0.12, [0.3, 0.3, 0.3]), (t, [0.6, 0.7, 0.6]), (t + 0.3, [1.9, 1.9, 1.9]),
+                                     (t + 0.7, [2.6, 2.4, 2.6])], False)},
+        "root": {"rotation": keys([(0, [0, 0, 0]), (t + 0.01, [0, 0, 0]), (t + 0.05, [4 * k, -1.0 * k, -2 * k]), (t + 0.2, [2 * k, -0.4, -0.8]),
+                                   (t + 0.8, [0, 0, 0])]),
+                 "position": keys([(0, [0, 0, 0]), (t + 0.01, [0, 0, 0]), (t + 0.05, [0, 0.3 * k, 2.2 * k]), (t + 0.2, [0, 0.15, 0.8]),
+                                   (t + 0.8, [0, 0, 0])])},
+    }}
+
+
 TILT_PAN, TILT_BORE, TILT_TOP = [0.12, -0.2, -0.5], [-0.35, 0.3, -1.0], [-0.7, 0.7, 0.25]
 UP_MUZZLE, UP_BORE, UP_TOP = [0.04, 0.02, -0.58], [-0.06, 1.0, 0.1], [0.3, 0.0, -1.0]
 MOUTH = [0.06, -0.15, -0.5]   # where the cartridge is bitten open: low in front of the face, so the arm stays clear
@@ -891,16 +1118,18 @@ def reload(rig, s, length):
 
     m = rig
     rgrip, lgrip = grip_points(s)
+    kind = lock_kind(s)
     # where the gun goes, solved from where it should be seen (view space: x right, y up, -z ahead):
     # half-cocking and priming, the lock rolled up towards you at the lower right, the muzzle off to the left
-    tilt_rot, tilt_pos = solve_gun(m.geo, m.base, PAN, TILT_PAN, TILT_BORE, TILT_TOP)
+    # (the handgonne's touch-hole)
+    tilt_rot, tilt_pos = solve_gun(m.geo, m.base, getattr(s, "pan_point", PAN), TILT_PAN, TILT_BORE, TILT_TOP)
     # loading, the gun up on end in front of you, its muzzle just below your eyes, the lock side towards you
     up_rot, up_pos = solve_gun(m.geo, m.base, (0.0, BORE, s.muzzle), UP_MUZZLE, UP_BORE, UP_TOP)
     zero = [0, 0, 0]
     # ramrod moves (in the gun's frame): drawn clear of its pipes, turned head-down, rammed, and back
     out_z = -(s.rod_len + 1.0)
     bore_dy = BORE - s.rod_y
-    ram_deep = s.rod_len - 2.0
+    ram_deep = getattr(s, "ram_deep", s.rod_len - 2.0)
     gun_keys = [
         (0.0, zero, zero), (T(0.35), tilt_rot, tilt_pos), (T(1.05), tilt_rot, tilt_pos), (T(1.45), up_rot, up_pos),
         (T(3.4), up_rot, up_pos), (T(3.75), tilt_rot, tilt_pos), (T(3.95), zero, zero), (r4(length), zero, zero)]
@@ -918,9 +1147,10 @@ def reload(rig, s, length):
     muzzle = (0.0, BORE, s.muzzle + 0.5)
     rod_grip = (0.0, s.rod_y, s.rod_tail - 3.0)    # the rod's far end, where the hand takes it to draw and ram
     rod_head = (0.0, s.rod_y, s.rod_head - 0.25)
-    pan = (PAN[0] - 0.5, PAN[1] + 0.25, PAN[2])
-    hammer = (TUMBLER[0] - 0.25, TUMBLER[1] + 2.0, TUMBLER[2] + 0.5)
-    mouth = MOUTH
+    pan = (PAN[0] - 0.5, PAN[1] + 0.25, PAN[2]) if kind != "touch" else (0.0, TOUCH_HOLE[1] + 0.75, TOUCH_HOLE[2])
+    hammer = getattr(s, "cock_point", (TUMBLER[0] - 0.25, TUMBLER[1] + 2.0, TUMBLER[2] + 0.5))
+    # (the early guns have no cartridge to bite: their powder is poured from a flask, held up by the lock to prime)
+    mouth = MOUTH if kind == "flint" else FLASK_UP
 
     # right hand: on the wrist, thumb to the cock (half-cock), then up the barrel to steady the gun on end, on the
     # rod to draw and ram it, back to the wrist for full cock
@@ -971,6 +1201,8 @@ def reload(rig, s, length):
     ]
     if pistol(s):
         right, left = pistol_reload_hands(s, T, rgrip, hammer, pan, muzzle, rod_head, rod_grip, mouth)
+    elif kind == "touch":
+        right, left = handgonne_reload_hands(s, T, rgrip, lgrip, pan, muzzle, rod_head, rod_grip, mouth)
     drill.right, drill.left = right, left
     # the cartridge rides in the left fist from the pouch to the muzzle, then is gone down the barrel
     cart = m.geo.bones["cartridge"].pivot
@@ -990,11 +1222,7 @@ def reload(rig, s, length):
     hide = [0, 0, 0]
     bones = {
         **drill.bones(),
-        # cock: down from the shot, back to half-cock, then full cock at the end
-        "hammer": {"rotation": keys([(0, [COCK_FALL, 0, 0]), (T(0.3), [COCK_FALL, 0, 0]), (T(0.38), [COCK_FALL - HALF_COCK, 0, 0]),
-                                     (T(3.82), [COCK_FALL - HALF_COCK, 0, 0]), (T(3.9), [0, 0, 0])], False)},
-        # frizzen: open from the shot, shut once the pan is primed
-        "frizzen": {"rotation": keys([(0, [FRIZZEN_OPEN, 0, 0]), (T(1.02), [FRIZZEN_OPEN, 0, 0]), (T(1.1), [0, 0, 0])], False)},
+        **lock_reload_keys(kind, T),
         "pan_powder": {"position": keys([(0, [0, -0.5, 0]), (T(0.85), [0, -0.5, 0]), (T(0.98), [0, 0, 0])], False)},
         "cartridge": {"position": keys(cart_pos, False), "scale": keys(cart_scale, False)},
         "pan_spark": {"position": {"0": hide}}, "pan_flash": {"position": {"0": hide}}, "pan_smoke": {"position": {"0": hide}},
@@ -1005,8 +1233,65 @@ def reload(rig, s, length):
     sounds = {T(0.36): "half_cock", T(0.62): "cartridge", T(0.92): "prime", T(1.1): "frizzen", T(1.55): "pour",
               T(2.08): "rod_draw", T(2.72): "ram", T(2.92): "ram", T(3.1): "rod_draw", T(3.4): "rod_home",
               T(3.9): "cock"}
+    if kind != "flint":
+        # (a flask unstoppered, not a cartridge torn; the handgonne has no lock to set)
+        sounds[T(0.62)] = "flask"
+        if kind == "touch":
+            for t in (T(0.36), T(1.1), T(3.9)):
+                del sounds[t]
     return {"animation_length": r4(length), "loop": "hold_on_last_frame", "bones": bones,
             "sound_effects": {f"{t:.4g}": {"effect": f"{NS}:flintlock/{n}"} for t, n in sorted(sounds.items())}}
+
+
+FLASK_UP = [0.12, -0.3, -0.55]  # the powder flask held up by the lock, low before you, to prime the pan
+
+
+def lock_reload_keys(kind, T):
+    """The lock through the drill: a flintlock's cock down from the shot, back to half-cock, then full cock at the end,
+    its frizzen open until the pan is primed; a matchlock's serpentine lifted back to trim the match and set down again,
+    its pan's cover open until the priming is in; nothing on the handgonne (the linstock stays in the right fist)."""
+    if kind == "flint":
+        return {"hammer": {"rotation": keys([(0, [COCK_FALL, 0, 0]), (T(0.3), [COCK_FALL, 0, 0]), (T(0.38), [COCK_FALL - HALF_COCK, 0, 0]),
+                                             (T(3.82), [COCK_FALL - HALF_COCK, 0, 0]), (T(3.9), [0, 0, 0])], False)},
+                "frizzen": {"rotation": keys([(0, [FRIZZEN_OPEN, 0, 0]), (T(1.02), [FRIZZEN_OPEN, 0, 0]), (T(1.1), [0, 0, 0])], False)}}
+    if kind == "match":
+        return {"hammer": {"rotation": keys([(0, [0, 0, 0]), (T(0.3), [0, 0, 0]), (T(0.38), [-SERP_LIFT, 0, 0]),
+                                             (T(3.82), [-SERP_LIFT, 0, 0]), (T(3.9), [0, 0, 0])], False)},
+                "frizzen": {"rotation": keys([(0, [COVER_OPEN, 0, 0]), (T(1.02), [COVER_OPEN, 0, 0]), (T(1.1), [0, 0, 0])], False)}}
+    return {"hammer": {"rotation": [0, 0, 0]}}
+
+
+def handgonne_reload_hands(s, T, rgrip, lgrip, touch, muzzle, rod_head, rod_grip, flask):
+    """The handgonne's drill: the right fist keeps the pole and the linstock throughout (the gun goes where the drill
+    puts it); the left hand leaves the barrel for the flask, sprinkles priming on the touch-hole, pours the charge down
+    the muzzle, draws the rod from its straps and rams twice, stows it, and goes back under the barrel."""
+    arm, r_in = RIGHT_ARM_HIP[0], [-0.6, 0.75, 0.0]
+    right = [(0.0, ("gun", rgrip), arm, r_in), (T(4.0), ("gun", rgrip), arm, r_in)]
+    l_arm, l_in = LEFT_ARM_HIP
+    rod, rod_in = [0.3, 0.9, -0.6], [0.6, 0.0, 0.8]
+    ram, ram_in = [0.2, 0.7, -0.8], [0.6, 0.0, 0.8]
+    left = [
+        (0.0, ("gun", lgrip), l_arm, l_in),
+        (T(0.35), ("gun", lgrip), l_arm, l_in),
+        (T(0.5), [0.1, -0.55, -0.5], [0.3, 0.6, -0.6], [0.0, 0.5, 0.8]),
+        (T(0.68), flask, [0.35, 0.5, -0.6], [0.0, 0.3, 1.0]),
+        (T(0.9), ("gun", touch), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
+        (T(1.05), ("gun", touch), [0.3, 0.3, -1.0], [0.0, 1.0, 0.3]),
+        (T(1.45), ("gun", muzzle), [0.25, 0.25, -1.0], [-1.0, 0.2, 0.0]),
+        (T(1.8), ("gun", muzzle), [0.25, 0.25, -1.0], [-1.0, 0.2, 0.0]),
+        (T(2.05), ("ramrod", rod_head), [0.4, 0.5, -1.0], rod_in),
+        (T(2.2), ("ramrod", rod_grip), rod, rod_in),
+        (T(2.6), ("ramrod", rod_grip), rod, rod_in),
+        (T(2.72), ("ramrod", rod_grip), ram, ram_in),
+        (T(2.82), ("ramrod", rod_grip), rod, rod_in),
+        (T(2.92), ("ramrod", rod_grip), ram, ram_in),
+        (T(3.05), ("ramrod", rod_grip), rod, rod_in),
+        (T(3.2), ("ramrod", rod_grip), rod, rod_in),
+        (T(3.4), ("ramrod", rod_head), [0.4, 0.5, -1.0], rod_in),
+        (T(3.75), ("gun", lgrip), l_arm, l_in),
+        (T(4.0), ("gun", lgrip), l_arm, l_in),
+    ]
+    return right, left
 
 
 def pistol_reload_hands(s, T, rgrip, hammer, pan, muzzle, rod_head, rod_grip, mouth):
@@ -1053,19 +1338,24 @@ def inspect(rig, s, empty):
     base = idle_bones(rig, s, empty)
     zero = [0, 0, 0]
     # the lock rolled up to you at the lower right, then a turn to sight along the barrel, and back to the hip
-    lock_r, lock_p = solve_gun(rig.geo, rig.base, PAN, [0.1, -0.16, -0.5], [-0.45, 0.2, -1.0], [-0.75, 0.6, 0.3])
-    look_r, look_p = solve_gun(rig.geo, rig.base, PAN, [0.08, -0.15, -0.48], [-0.5, 0.25, -1.0], [-0.6, 0.75, 0.25])
-    side_r, side_p = solve_gun(rig.geo, rig.base, PAN, [0.0, -0.2, -0.55], [-0.15, 0.05, -1.0], [0.3, 1.0, 0.0])
+    kind = lock_kind(s)
+    at = getattr(s, "pan_point", PAN)
+    lock_r, lock_p = solve_gun(rig.geo, rig.base, at, [0.1, -0.16, -0.5], [-0.45, 0.2, -1.0], [-0.75, 0.6, 0.3])
+    look_r, look_p = solve_gun(rig.geo, rig.base, at, [0.08, -0.15, -0.48], [-0.5, 0.25, -1.0], [-0.6, 0.75, 0.25])
+    side_r, side_p = solve_gun(rig.geo, rig.base, at, [0.0, -0.2, -0.55], [-0.15, 0.05, -1.0], [0.3, 1.0, 0.0])
     drill = Drill(rig, 2.6, [(0.0, zero, zero), (0.45, lock_r, lock_p), (1.6, look_r, look_p), (2.1, side_r, side_p),
                              (2.6, zero, zero)])
     rgrip, lgrip = grip_points(s)
-    cock = (TUMBLER[0] - 0.25, TUMBLER[1] + 2.0, TUMBLER[2] + 0.5)
+    cock = getattr(s, "cock_point", (TUMBLER[0] - 0.25, TUMBLER[1] + 2.0, TUMBLER[2] + 0.5))
     r_in, l_in = [-0.6, 0.75, 0.0], LEFT_ARM_HIP[1]
     # the right thumb goes up to try the cock, then back to the wrist; the left hand stays under the forestock
     drill.right = [(0.0, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in), (0.8, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in),
                    (0.95, ("gun", cock), [-0.3, 0.05, -1.0], r_in), (1.15, ("gun", cock), [-0.3, 0.05, -1.0], r_in),
                    (1.35, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in), (2.6, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in)]
     drill.left = [(0.0, ("gun", lgrip), LEFT_ARM_HIP[0], l_in), (2.6, ("gun", lgrip), LEFT_ARM_HIP[0], l_in)] if lgrip else []
+    if kind == "touch":
+        # (the handgonne: the fist keeps the pole and the linstock; the match blown on, the touch-hole looked at)
+        drill.right = [(0.0, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in), (2.6, ("gun", rgrip), RIGHT_ARM_HIP[0], r_in)]
     if pistol(s):
         # the pistol: the right fist keeps the grip, the left thumb comes up from the side to try the cock
         arm, p_in = PISTOL_RIGHT
@@ -1074,11 +1364,13 @@ def inspect(rig, s, empty):
         drill.right = [(0.0, ("gun", rgrip), arm, p_in), (2.6, ("gun", rgrip), arm, p_in)]
         drill.left = [(0.0, rest, rest_arm, rest_in), (0.75, rest, rest_arm, rest_in), (0.95, ("gun", cock), thumb, thumb_in),
                       (1.15, ("gun", cock), thumb, thumb_in), (1.4, rest, rest_arm, rest_in), (2.6, rest, rest_arm, rest_in)]
-    hammer = [COCK_FALL, 0, 0] if empty else [0, 0, 0]
-    frizzen = [FRIZZEN_OPEN, 0, 0] if empty else [0, 0, 0]
+    hammer = [COCK_FALL, 0, 0] if empty and kind == "flint" else [0, 0, 0]
+    frizzen = [FRIZZEN_OPEN if kind == "flint" else COVER_OPEN, 0, 0] if empty and kind != "touch" else [0, 0, 0]
+    # (the serpentine and the linstock are tried the other way: lifted, not pressed)
+    tried = [hammer[0] - 4 if kind == "flint" else -4, 0, 0]
     return {"animation_length": 2.6, "loop": "hold_on_last_frame", "bones": {
         **drill.bones(),
-        "hammer": {"rotation": keys([(0, hammer), (1.0, hammer), (1.06, [hammer[0] - 4, 0, 0]), (1.14, hammer)], False)},
+        "hammer": {"rotation": keys([(0, hammer), (1.0, hammer), (1.06, tried), (1.14, hammer)], False)},
         "frizzen": {"rotation": keys([(0, frizzen), (1.35, frizzen), (1.42, [frizzen[0] + 3, 0, 0]), (1.5, frizzen)], False)},
         "pan_powder": base["pan_powder"], "constraint": base["constraint"],
         **({"cartridge": {"scale": [0, 0, 0]}} if pistol(s) else {}),
@@ -1193,7 +1485,7 @@ def animations(model, s, g):
     rig = Rig(model)
     idle = {"animation_length": 0.05, "bones": idle_bones(rig, s, False)}
     spent = {"animation_length": 0.05, "bones": idle_bones(rig, s, True)}
-    anims = {"static_idle": idle, "static_bolt_caught": spent, "shoot": shoot(g["kick"]),
+    anims = {"static_idle": idle, "static_bolt_caught": spent, "shoot": shoot(g["kick"], s),
              "reload_empty": reload(rig, s, g["reload"][1] - 0.05), "inspect": inspect(rig, s, False),
              "inspect_empty": inspect(rig, s, True)}
     if g.get("melee_clips"):
@@ -1283,6 +1575,13 @@ def ammo_icon(kind):
         for cx, cy in ((21, 20), (25, 13)):
             dr.ellipse((cx - 4, cy - 4, cx + 4, cy + 4), fill=(104, 108, 116, 255), outline=(44, 46, 52, 255))
             dr.ellipse((cx - 2, cy - 2, cx, cy), fill=(170, 174, 182, 255))
+    elif kind == "loose_ball":
+        # a heap of black powder and a ball beside it
+        dr.polygon([(3, 27), (9, 15), (15, 13), (21, 18), (24, 27)], fill=(48, 46, 50, 255), outline=(22, 22, 26, 255))
+        for gx, gy in ((8, 22), (13, 18), (17, 23), (11, 25), (19, 20)):
+            dr.point((gx, gy), fill=(96, 94, 98, 255))
+        dr.ellipse((19, 10, 29, 20), fill=(104, 108, 116, 255), outline=(44, 46, 52, 255))
+        dr.ellipse((21, 12, 24, 15), fill=(170, 174, 182, 255))
     elif kind == "cannonball":
         # a heavy iron ball with a powder bag beside it
         dr.rounded_rectangle((3, 12, 13, 28), 3, fill=(196, 180, 140, 255), outline=(96, 84, 60, 255))
@@ -1452,7 +1751,43 @@ SOUNDS = {
     "dry_fire": lambda: click(23), "flesh_hit": lambda: hit(24, False), "head_hit": lambda: hit(25, True),
     "musketoon_shoot": lambda: shot(False, True, 1.35), "musketoon_shoot_3p": lambda: shot(True, True, 1.35),
     "bayonet_thrust": lambda: thrust(26),
+    # the early guns: TaCZ's own shot sound is only the lock's (the match at the touch-hole, the serpentine into the pan),
+    # since the charge may not take; the report is the server's, played as the gun's "fire" sound when it does
+    "handgonne_shoot": lambda: sputter(27, TOUCH_TIME), "handgonne_fire": lambda: report(True, 1.15, 28),
+    "arquebus_shoot": lambda: pan_flash(29), "arquebus_fire": lambda: report(False, 1.0, 30),
+    "flask": lambda: mix(click(31), delay(pour(32, 0.3), 0.08)),
 }
+
+
+def sputter(seed, secs):
+    """A slow match at a touch-hole: the priming spits and hisses, crackling, for {@code secs}, then flares up."""
+    n = int((secs + 0.25) * RATE)
+    rnd = random.Random(seed)
+    hiss = highpass(noise(n, seed), 0.35)
+    crackle = [1.0 if rnd.random() < 0.08 else 0.35 for _ in range(n)]
+    build = [0.25 + 0.75 * min(1.0, i / (secs * RATE)) for i in range(n)]
+    flare_at = int(secs * RATE)
+    flare = [math.exp(-max(0, i - flare_at) / (0.05 * RATE)) * (1.0 if i >= flare_at else 0.0) * 2.2 for i in range(n)]
+    tail = [math.exp(-max(0, i - flare_at) / (0.08 * RATE)) if i >= flare_at else 1.0 for i in range(n)]
+    return [h * (c * b + f) * t * 0.8 for h, c, b, f, t in zip(hiss, crackle, build, flare, tail)]
+
+
+def pan_flash(seed):
+    """The serpentine snapping into the pan and the priming going up with a whoosh."""
+    n = int(0.3 * RATE)
+    whoosh = [x * e * 1.4 for x, e in zip(lowpass(noise(n, seed), 0.25), env(n, 150, 0.06 * RATE))]
+    return mix(scale(click(seed + 1), 0.7), delay(whoosh, 0.03))
+
+
+def report(heavy, size, seed):
+    """The charge going off: shot()'s boom, thump, crack and rolling tail without the flint and the pan before it."""
+    n = int(1.4 * size * RATE)
+    body = lowpass(noise(n, seed), 0.11 if heavy else 0.16)
+    boom = [b * e * 4 for b, e in zip(body, env(n, 30, (0.32 if heavy else 0.24) * size * RATE))]
+    crack = [x * e for x, e in zip(noise(n, seed + 1), env(n, 5, 0.025 * RATE))]
+    thump = [math.sin(2 * math.pi * (42 if heavy else 52) / size * i / RATE) * math.exp(-i / (0.15 * size * RATE)) for i in range(n)]
+    tail = lowpass([x * e for x, e in zip(noise(n, seed + 2), env(n, 2000, 0.6 * size * RATE))], 0.03)
+    return mix(boom, scale(thump, 0.9), scale(tail, 1.6), scale(crack, 0.55 if heavy else 0.75))
 
 
 def thrust(seed):
@@ -1523,6 +1858,21 @@ GUNS = {
         "aim_time": 0.4, "zoom": 1.25, "sound": "musketoon", "flash": 1.9, "melee_clips": True,
     },
 }
+# Kingdoms' handgonne and arquebus (EarlyGuns), the guns before the flintlock: loaded with R from loose gunpowder and a
+# ball (an iron nugget or a musket round, Kingdoms' gun_shot tag; Jaymo's Powers' TaCZ ammo mixins count them as this
+# gunpack's "loose_ball" and take a pinch of powder with each, Andy 2026-12-18: "loose gunpowder plus a ball, as now"),
+# the drill taking 6 s and 4 s as their old hold-to-load did. Their ball is Kingdoms' own (its GunBall, its forging grade's
+# blow, fired by Kingdoms' hook on the gun's shot, the handgonne's half a second after the click as its match takes), so
+# TaCZ's round is a harmless puff, its flash and kick nothing (the report, the blast and the kick are the server's).
+# The handgonne has no sights: aiming only brings it up under the eye, roughly. The arquebus has a notch and a blade.
+for _name, _model, _reload, _weight, _aim, _zoom, _view in (("handgonne", handgonne_model, (5.6, 6.0), 4.2, 0.45, 1.05, None),
+                                                              ("arquebus", arquebus_model, (3.7, 4.0), 3.8, 0.35, 1.3, None)):
+    GUNS[_name] = {
+        "model": _model, "type": "rifle", "ammo": "loose_ball", "pellets": 1, "damage": 0.0,
+        "falloff": [("infinite", 0.0)], "speed": 20, "gravity": 0.0, "life": 0.02, "knockback": 0.0,
+        "reload": _reload, "inacc": (2.5, 3.5, 2.0, 1.5, 0.8), "recoil": (0.0, 0.0), "weight": _weight, "kick": 0.8,
+        "aim_time": _aim, "zoom": _zoom, "sound": _name, "no_flash": True, "fire_sound": True,
+    }
 # The bayonet muskets, one gun to each metal (see METALS): the musket's shot, reload and handling, with the blade's
 # weight a tenth more on the draw and the aim (Andy: "a touch slower to raise and aim"), and TaCZ's melee key a thrust
 # with the blade for the metal's blow, 3 blocks out.
@@ -1536,11 +1886,13 @@ for _metal, (_blade, _dark, _hit) in METALS.items():
                                                                "prep": 0.12}},
     }
 AMMO = {"musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
-        "cannonball": {"stack": 8, "tracer": "#FFE2B0"}}
+        "cannonball": {"stack": 8, "tracer": "#FFE2B0"}, "loose_ball": {"stack": 16, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
          "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close."),
          "flintlock_pistol": ("Flintlock Pistol", "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another."),
-         "musketoon": ("Musketoon", "A short, fat flintlock that throws a cannonball: a slow load, a heavy kick, and a hole where it lands.")}
+         "musketoon": ("Musketoon", "A short, fat flintlock that throws a cannonball: a slow load, a heavy kick, and a hole where it lands."),
+         "handgonne": ("Handgonne", "An iron tube on a pole, touched off with a lit match: loose powder and a ball, no sights, and half a second's hiss before it fires. Not in the rain."),
+         "arquebus": ("Arquebus", "A matchlock: squeeze the lever and the lit match drops into the pan. Loose powder and a ball, a notch to aim by. Not in the rain.")}
 for _metal in METALS:
     NAMES[f"musket_bayonet_{_metal}"] = (f"{_metal.capitalize()} Bayonet Musket",
                                          "A musket with a blade fixed at its muzzle: fire once, then fight with the steel.")
@@ -1576,13 +1928,16 @@ def display(name, g):
         "animation": f"{NS}:{g.get('anim', name)}", "use_default_animation": "pistol" if g["type"] == "pistol" else "rifle",
         "third_person_animation": "default",
         "transform": {"scale": {"thirdperson": [0.55, 0.55, 0.55], "ground": [0.55, 0.55, 0.55], "fixed": [0.9, 0.9, 0.9]}},
-        "muzzle_flash": {"texture": f"{NS}:flash/flintlock_flash", "scale": g.get("flash", {"blunderbuss": 1.5, "flintlock_pistol": 0.9}.get(name, 1.2))},
+        **({} if g.get("no_flash") else {"muzzle_flash": {"texture": f"{NS}:flash/flintlock_flash",
+                                                          "scale": g.get("flash", {"blunderbuss": 1.5, "flintlock_pistol": 0.9}.get(name, 1.2))}}),
         "iron_zoom": g["zoom"], "zoom_model_fov": 40,
         "sounds": {"draw": f"{NS}:flintlock/draw", "put_away": f"{NS}:flintlock/put_away",
                    "shoot": f"{NS}:flintlock/{snd}_shoot", "shoot_3p": f"{NS}:flintlock/{snd}_shoot_3p",
                    "dry_fire": f"{NS}:flintlock/dry_fire", "fire_select": f"{NS}:flintlock/half_cock",
                    "head_hit": f"{NS}:flintlock/head_hit", "flesh_hit": f"{NS}:flintlock/flesh_hit",
-                   "melee_stock": f"{NS}:flintlock/ram", **sounds_more},
+                   "melee_stock": f"{NS}:flintlock/ram", **sounds_more,
+                   # (the early guns: their shot's report, played by the server when the charge takes, TaczGuns.gunSound)
+                   **({"fire": f"{NS}:flintlock/{snd}_fire", "shoot_3p": f"{NS}:flintlock/{snd}_shoot"} if g.get("fire_sound") else {})},
     }
 
 
@@ -1628,6 +1983,56 @@ def renders(name):
         ("On the ground", "ground:static_idle@0"),
         ("Right side", "side:static_idle@0"),
     ]
+    kind = lock_kind(g["model"]()[1])
+    if kind == "match":
+        poses = [
+            ("Idle at the hip (loaded: serpentine up, match lit, pan covered)", "fp:static_idle@0"),
+            ("Aiming: the notch on the tang and the blade at the muzzle", "aim:static_idle@0"),
+            ("Held, seen from outside: right fist on the wrist, left under the forestock", "out:static_idle@0"),
+            ("Lock, loaded: serpentine up, lit match in its jaws, the pan's cover shut", "lock:static_idle@0"),
+            ("Fire 0.03 s: the lever squeezed, the serpentine swinging down", f"lock:{spent}+shoot@0.03"),
+            ("Fire 0.06 s: the match in the pan, the priming flashes", f"lock:{spent}+shoot@0.06"),
+            ("Fire 0.2 s: pan smoke", f"lock:{spent}+shoot@0.2"),
+            ("Fire 0.5 s: the serpentine back up, the pan open and empty", f"lock:{spent}+shoot@0.5"),
+            ("Fire 0.1 s at the hip", f"fp:{spent}+shoot@0.1"),
+            ("Reload: serpentine lifted back, the match trimmed", f"out:{rl}{0.37 * s:.3f}"),
+            ("Reload: the powder flask up by the lock", f"out:{rl}{0.7 * s:.3f}"),
+            ("Reload: priming the pan", f"out:{rl}{0.97 * s:.3f}"),
+            ("Reload: gun on end, powder and ball down the muzzle", f"out:{rl}{1.7 * s:.3f}"),
+            ("Reload: ramrod drawn", f"out:{rl}{2.36 * s:.3f}"),
+            ("Reload: ramming", f"out:{rl}{2.72 * s:.3f}"),
+            ("Reload: ramming, first person", f"fp:{rl}{2.72 * s:.3f}"),
+            ("Reload: back to the hip, serpentine set", f"out:{rl}{3.88 * s:.3f}"),
+            ("Inspect: the lock turned up to you", "fp:inspect@1.0"),
+            ("Third person (TaCZ's rifle pose; approximate)", "tp:static_idle@0"),
+            ("On the ground", "ground:static_idle@0"),
+            ("Right side", "side:static_idle@0"),
+        ]
+    elif kind == "touch":
+        t = TOUCH_TIME
+        poses = [
+            ("Idle at the hip (loaded: priming on the touch-hole, match lit)", "fp:static_idle@0"),
+            ("Aiming: no sights, just brought up under the eye", "aim:static_idle@0"),
+            ("Held, seen from outside: right fist round the pole and the linstock, left under the socket", "out:static_idle@0"),
+            ("Touch-hole, loaded: the priming heaped on it, the match over it", "lock:static_idle@0"),
+            ("Fire 0.12 s: the match down on the touch-hole", f"lock:{spent}+shoot@0.12"),
+            ("Fire 0.3 s: the priming sputters", f"lock:{spent}+shoot@0.3"),
+            (f"Fire {t + 0.03:.2f} s: it takes, flashing up out of the hole", f"lock:{spent}+shoot@{t + 0.03:.3f}"),
+            (f"Fire {t + 0.4:.2f} s: the match lifted away, smoke", f"lock:{spent}+shoot@{t + 0.4:.3f}"),
+            ("Fire 0.3 s at the hip: match on the touch-hole", f"fp:{spent}+shoot@0.3"),
+            (f"Fire {t + 0.06:.2f} s at the hip: the shot", f"fp:{spent}+shoot@{t + 0.06:.3f}"),
+            ("Reload: the powder flask out", f"out:{rl}{0.7 * s:.3f}"),
+            ("Reload: priming the touch-hole", f"out:{rl}{0.97 * s:.3f}"),
+            ("Reload: muzzle up, powder and ball down it", f"out:{rl}{1.7 * s:.3f}"),
+            ("Reload: ramrod drawn from its straps", f"out:{rl}{2.36 * s:.3f}"),
+            ("Reload: ramming", f"out:{rl}{2.72 * s:.3f}"),
+            ("Reload: ramming, first person", f"fp:{rl}{2.72 * s:.3f}"),
+            ("Reload: back under the arm", f"out:{rl}{3.88 * s:.3f}"),
+            ("Inspect: the touch-hole turned up to you", "fp:inspect@1.0"),
+            ("Third person (TaCZ's rifle pose; approximate)", "tp:static_idle@0"),
+            ("On the ground", "ground:static_idle@0"),
+            ("Right side", "side:static_idle@0"),
+        ]
     if g["type"] == "pistol":
         d, p = g["draw"], g["put_away"]
         held = "Held, seen from outside: right fist round the grip, the left hand down at the side"
@@ -1651,6 +2056,8 @@ def renders(name):
                   ("Run-through 0.3 s: the lunge, first person", "fp:static_idle@0+melee_bayonet_1@0.3"),
                   ("Run-through 0.42 s: the blade twisted", "out:static_idle@0+melee_bayonet_1@0.42"),
                   ("Spent, the bayonet fixed (cock down, pan open)", f"fp:{spent}")]
+    # (the close-up on the lock: the handgonne's on its touch-hole)
+    tp.LOCK_CENTRE = (0.0, 12.0, -14.5) if kind == "touch" else (-1.5, 10.5, 1.5)
     disp = tp.load_json(os.path.join(A, "display", "guns", f"{name}_display.json"))
     geo = tp.Geo(os.path.join(A, "geo_models", "gun", f"{g.get('geo', name)}_geo.json"))
     tex = Image.open(os.path.join(A, "textures", "gun", "uv", f"{g.get('texture', 'flintlocks')}.png")).convert("RGBA")
@@ -1805,6 +2212,7 @@ def main(argv):
     lang[f"{NS}.ammo.musket_ball.name"] = "Musket Balls"
     lang[f"{NS}.ammo.shot.name"] = "Shot"
     lang[f"{NS}.ammo.cannonball.name"] = "Musketoon Balls"
+    lang[f"{NS}.ammo.loose_ball.name"] = "Powder and Ball"
     dump(os.path.join(A, "lang", "en_us.json"), dict(sorted(lang.items())))
     for path, recipe in recipes().items():
         dump(os.path.join(DATA, path), recipe)
@@ -1813,10 +2221,12 @@ def main(argv):
             path = os.path.join(A, "tacz_sounds", "flintlock", f"{name}.ogg")
             os.makedirs(os.path.dirname(path), exist_ok=True)
             write_ogg(path, make())
+    only = [a[len("--only="):].split(",") for a in argv if a.startswith("--only=")]
     for name in GUNS:
-        if GUNS[name].get("metal") in (None, "iron"):
+        if GUNS[name].get("metal") in (None, "iron") and (not only or name in only[0]):
             print(renders(name))
-    print(metal_strip())
+    if not only:
+        print(metal_strip())
 
 
 if __name__ == "__main__":

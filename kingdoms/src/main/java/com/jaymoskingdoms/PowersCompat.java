@@ -1660,6 +1660,36 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle gunSound;
+	private static boolean lookedForGunSound;
+
+	/**
+	 * One of a TaCZ gun's own sounds ({@code fire}: a key of its gunpack display's "sounds"), for {@code gunId}
+	 * ({@code jaymospowers:handgonne}), heard by everyone within {@code range} of {@code from}: Jaymo's Powers'
+	 * {@code TaczGuns.gunSound}. False without Powers or TaCZ, and the caller plays its own.
+	 */
+	public static boolean gunSound(LivingEntity from, String gunId, String sound, int range, float volume, float pitch) {
+		if (!lookedForGunSound) {
+			lookedForGunSound = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					gunSound = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.armory.TaczGuns"), "gunSound",
+						java.lang.invoke.MethodType.methodType(boolean.class, LivingEntity.class, String.class, String.class, int.class, float.class, float.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' TaCZ gun sounds", e);
+				}
+			}
+		}
+		if (gunSound == null) {
+			return false;
+		}
+		try {
+			return (boolean) gunSound.invoke(from, gunId, sound, range, volume, pitch);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code Blueprints.stack(String, int)} and {@code Blueprints.shapeOf(ItemStack)}. */
 	private static java.lang.invoke.@Nullable MethodHandle blueprintStack, blueprintShape;
 	private static boolean lookedForBlueprints;

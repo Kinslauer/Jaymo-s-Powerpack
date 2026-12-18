@@ -56,6 +56,13 @@ import org.jspecify.annotations.Nullable;
  * Station ({@code tinkering/WeaponParts}); the anvil refuses the handgonne's below the {@link Rung#tier} world tier
  * Borderlands, the arquebus's below Wildlands ({@link #gate}). The musket waits for Dread (the item tags
  * {@code jaymoskingdoms:tier_gate/*}).</li>
+ * <li><b>On TaCZ</b> (Andy, 2026-12-18: "make all the medieval weapons into tacz? so that it is consistent"): with TaCZ
+ * and Jaymo's Powers in, both are Powers' TaCZ guns ({@link TaczGuns}, the gunpack's {@code handgonne} and {@code arquebus})
+ * in everyone's hands, and this item only stands in a pack without TaCZ (Powers swaps any that turns up, the Tool
+ * Station's too, keeping its forging grade). A player loads one with TaCZ's reload, its whole drill (6 s and 4 s), from the
+ * same loose powder and ball, and fires it with the click; the shot is still this one ({@link #taczFired}): the handgonne's
+ * a half second after the click while its match sputters at the touch-hole, the arquebus's at once, its ball the same
+ * {@link GunBall} and blow, its grade's, and it fizzles in the wet or jams just as here, the round kept.</li>
  * <li><b>The realms' guards</b> (Andy: "each tier of realm in terms of wealth has guards equipped with one. now the
  * richest would be considered 1000 gold"): about one guard in {@link Muskets#SHARE} of every standing realm carries the
  * gun its purse runs to ({@link #issue}): handgonnes in a poor kingdom and in every fiefdom, arquebuses in a prosperous
@@ -115,11 +122,17 @@ public final class EarlyGuns {
 
 		static @Nullable Rung of(ItemStack stack) {
 			for (Rung rung : values()) {
-				if (stack.is(rung.item)) {
+				if (stack.is(rung.item) || TaczGuns.is(stack, rung.id())) {
 					return rung;
 				}
 			}
 			return null;
+		}
+
+		/** One to hand out: Powers' TaCZ gun with TaCZ in, else Kingdoms' own. */
+		ItemStack stack() {
+			ItemStack gun = TaczGuns.gun(this.id());
+			return gun.isEmpty() ? new ItemStack(this.item) : gun;
 		}
 	}
 
@@ -165,11 +178,40 @@ public final class EarlyGuns {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(EarlyGuns::tick);
+		ServerTickEvents.END_SERVER_TICK.register(EarlyGuns::touchOff);
 		gate();
+		hookTacz();
 	}
 
+	/** Whether {@code stack}, an early gun, has its charge in: a TaCZ one a round, Kingdoms' own its ball as a charge. */
 	static boolean loaded(ItemStack stack) {
+		if (taczGun(stack)) {
+			return TaczGuns.rounds(stack) > 0;
+		}
 		return !stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY).isEmpty();
+	}
+
+	/** Whether {@code stack} is one of the early guns on TaCZ. */
+	static boolean taczGun(ItemStack stack) {
+		return TaczGuns.is(stack, Rung.HANDGONNE.id()) || TaczGuns.is(stack, Rung.ARQUEBUS.id());
+	}
+
+	/** Puts {@code ball} (with its powder, taken by the caller) into the early gun {@code stack}. */
+	static void load(ItemStack stack, ItemStack ball) {
+		if (taczGun(stack)) {
+			TaczGuns.setRounds(stack, 1);
+		} else {
+			stack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(List.of(ball)));
+		}
+	}
+
+	/** Spends the charge in the early gun {@code stack}. */
+	static void unload(ItemStack stack) {
+		if (taczGun(stack)) {
+			TaczGuns.setRounds(stack, 0);
+		} else {
+			stack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
+		}
 	}
 
 	/** Whether {@code mob} has a handgonne or an arquebus in hand. */
@@ -226,9 +268,13 @@ public final class EarlyGuns {
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 8, 0.12, 0.12, 0.12, 0.03);
 			level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 3, 0.06, 0.06, 0.06, 0.02);
 		}
-		// (class trees) a Muffled barrel: a cough, not a bang
-		level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.GENERIC_EXPLODE.value(),
-			shooter instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, muffled ? 0.15F : 1.1F, rung.pitch + level.getRandom().nextFloat() * 0.2F);
+		// (class trees) a Muffled barrel: a cough, not a bang; on TaCZ, the gun's own report (its gunpack's "fire" sound)
+		float pitch = rung.pitch + level.getRandom().nextFloat() * 0.2F;
+		if (!taczGun(gun) || !PowersCompat.gunSound(shooter, TaczGuns.OURS + rung.id(), "fire", REPORT_RANGE, muffled ? 0.15F : 1.0F,
+			0.9F + level.getRandom().nextFloat() * 0.2F)) {
+			level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.GENERIC_EXPLODE.value(),
+				shooter instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, muffled ? 0.15F : 1.1F, pitch);
+		}
 		if (!muffled) {
 			Deafened.blast(level, muzzle, Deafened.MUZZLE);
 		}
@@ -264,7 +310,7 @@ public final class EarlyGuns {
 		if (worth >= Wealth.WEALTHY || Muskets.isMusket(held) && worth >= Wealth.WEALTHY * KEEP) {
 			return Issue.MUSKET;
 		}
-		if (worth >= Wealth.PROSPEROUS || held.is(Rung.ARQUEBUS.item) && worth >= Wealth.PROSPEROUS * KEEP) {
+		if (worth >= Wealth.PROSPEROUS || Rung.of(held) == Rung.ARQUEBUS && worth >= Wealth.PROSPEROUS * KEEP) {
 			return Issue.ARQUEBUS;
 		}
 		return Issue.HANDGONNE;
@@ -293,6 +339,12 @@ public final class EarlyGuns {
 			case MUSKET -> guard instanceof Folk ? null : Muskets.musket();
 			case NONE -> null;
 		};
+		// (an early gun is the TaCZ one when TaCZ is in)
+		@Nullable Rung rung = switch (issue) {
+			case HANDGONNE -> Rung.HANDGONNE;
+			case ARQUEBUS -> Rung.ARQUEBUS;
+			default -> null;
+		};
 		boolean musket = issue == Issue.MUSKET;
 		boolean has = guard instanceof Folk ? holds(guard) : gunner(guard);
 		if (want == null) {
@@ -308,10 +360,11 @@ public final class EarlyGuns {
 			return;
 		}
 		// (a musket is the TaCZ one when TaCZ is in: WeaponMod's is swapped for it)
-		if (has && (musket ? Muskets.current(guard.getMainHandItem()) : guard.getMainHandItem().is(want))) {
+		if (has && (musket ? Muskets.current(guard.getMainHandItem()) : rung != null && Rung.of(guard.getMainHandItem()) == rung
+			&& taczGun(guard.getMainHandItem()) == TaczGuns.LOADED)) {
 			return;
 		}
-		guard.setItemSlot(EquipmentSlot.MAINHAND, musket ? Muskets.musketStack() : new ItemStack(want));
+		guard.setItemSlot(EquipmentSlot.MAINHAND, musket ? Muskets.musketStack() : rung != null ? rung.stack() : new ItemStack(want));
 		guard.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		guard.setDropChance(EquipmentSlot.MAINHAND, DROP);
 		guard.addTag(ISSUED);
@@ -373,6 +426,112 @@ public final class EarlyGuns {
 			fire(level, guard, guard.getMainHandItem(), rung, to.add(0.0, 0.5 * GunBall.GRAVITY * time * time, 0.0).subtract(from).normalize(),
 				rung.guardDamage, ShotSense.spread(guard, foe, rung.furthest));
 		}
+	}
+
+	// ---- on TaCZ ----------------------------------------------------------------------------------------------------------
+
+	/** How far (blocks) a TaCZ early gun's report is heard. */
+	static final int REPORT_RANGE = 96;
+
+	/** A handgonne whose match is at the touch-hole: whose, and when it goes off (game time). */
+	private record Touched(ServerPlayer player, Rung rung, long at) {
+	}
+
+	private static final List<Touched> TOUCHED = new java.util.ArrayList<>();
+
+	/** TaCZ's gun fire, heard by reflection (nothing of TaCZ is compiled against): a player's TaCZ early gun clicked. */
+	private static void hookTacz() {
+		if (!TaczGuns.LOADED) {
+			return;
+		}
+		try {
+			Class<?> event = Class.forName("com.tacz.guns.api.event.common.GunFireEvent");
+			Class<?> callback = Class.forName("com.tacz.guns.api.event.common.GunFireEvent$Callback");
+			Method shooter = event.getMethod("getShooter"), stack = event.getMethod("getGunItemStack"), side = event.getMethod("getLogicalSide"),
+				cancel = event.getMethod("setCanceled", boolean.class);
+			Object listener = Proxy.newProxyInstance(EarlyGuns.class.getClassLoader(), new Class<?>[] {callback}, (proxy, method, args) -> {
+				if (method.getDeclaringClass() == Object.class) {
+					return switch (method.getName()) {
+						case "hashCode" -> System.identityHashCode(proxy);
+						case "equals" -> proxy == args[0];
+						default -> "EarlyGuns";
+					};
+				}
+				try {
+					Object fired = args[0];
+					if ("SERVER".equals(String.valueOf(side.invoke(fired))) && shooter.invoke(fired) instanceof ServerPlayer who
+						&& who.level() instanceof ServerLevel level && stack.invoke(fired) instanceof ItemStack held && taczGun(held)
+						&& !taczFired(level, who, held)) {
+						cancel.invoke(fired, true);
+					}
+				} catch (ReflectiveOperationException | RuntimeException e) {
+					// never get in the way of the shot itself
+				}
+				return null;
+			});
+			@SuppressWarnings("unchecked")
+			net.fabricmc.fabric.api.event.Event<Object> hook = (net.fabricmc.fabric.api.event.Event<Object>) event.getField("CALLBACK").get(null);
+			hook.register(listener);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't hook TaCZ's gun fire for the handgonne's and arquebus's shot: {}", e.toString());
+		}
+	}
+
+	/**
+	 * A player's TaCZ handgonne or arquebus was clicked (its round not yet spent; TaCZ's own shot is a harmless puff, its
+	 * sound only the lock's). Jammed, or wet: false, and TaCZ is told to call it off, so the round stays in (the match
+	 * sputters or the pan flashes, and that's all). Else the shot goes: the arquebus's now, the handgonne's once its match
+	 * has been at the touch-hole {@link Rung#touch} ticks ({@link #touchOff}).
+	 */
+	static boolean taczFired(ServerLevel level, ServerPlayer player, ItemStack gun) {
+		Rung rung = Rung.of(gun);
+		if (rung == null) {
+			return true;
+		}
+		if (GunJams.jammed(player)) {
+			GunJams.misfire(level, player);
+			return false;
+		}
+		if (wet(player)) {
+			fizzle(level, player);
+			return false;
+		}
+		// (class trees) a Gunslinger's match comes down twice as fast just after the draw
+		int touch = Math.round(rung.touch * WarExtras.draw(player));
+		if (touch <= 0) {
+			taczShot(level, player, gun, rung);
+		} else {
+			TOUCHED.add(new Touched(player, rung, level.getGameTime() + touch));
+		}
+		return true;
+	}
+
+	/** The handgonnes whose match has taken go off, if they're still in hand (one put away or dropped is wasted). */
+	private static void touchOff(MinecraftServer server) {
+		if (TOUCHED.isEmpty()) {
+			return;
+		}
+		for (Iterator<Touched> it = TOUCHED.iterator(); it.hasNext();) {
+			Touched t = it.next();
+			if (!(t.player().level() instanceof ServerLevel level) || level.getGameTime() < t.at() && !t.player().isRemoved()) {
+				continue;
+			}
+			it.remove();
+			ItemStack held = t.player().getMainHandItem();
+			if (t.player().isAlive() && !t.player().isRemoved() && taczGun(held) && Rung.of(held) == t.rung()) {
+				taczShot(level, t.player(), held, t.rung());
+			}
+		}
+	}
+
+	/** Out of {@code player}'s TaCZ early gun: the ball, the report and blast, the kick up and the shove back. */
+	private static void taczShot(ServerLevel level, ServerPlayer player, ItemStack gun, Rung rung) {
+		fire(level, player, gun, rung, player.getLookAngle(), rung.damage, 1.0F);
+		player.setXRot(player.getXRot() - rung.kick);
+		Vec3 back = player.getLookAngle().scale(-rung.recoil);
+		player.push(back.x, 0.05, back.z);
+		player.syncVelocity = true;
+		player.awardStat(Stats.ITEM_USED.get(gun.getItem()));
 	}
 
 	// ---- the ladder at Jaymo's Tinkering's Smithing Anvil (reached by reflection: Kingdoms runs without Powers) -------------
