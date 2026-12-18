@@ -17061,3 +17061,8 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **T inspects**: chat moves to /, the command key comes off /, TaCZ's inspect moves H -> T and its crawl comes off C (KeyConflicts v22). A new Inspect key on T looks over a held melee weapon and pins hover boxes in screens.
 - The top-left key list shows the power's taken keys as Shift + key and the gun's keys under them while a gun is out; Reload is on the ] wheel's Utility slice with a gun in hand.
 - Built; not played.
+
+## 0.36.43 (2026-12-18): Future survivors are dressed for their crew (#3721)
+
+- A survivor made for a crew (militia, raiders, holdouts), or a salvager's crewmate come down to a holdout, asks Kingdoms to dress it in its crew's clothes once the crew is on it (`FutureSurvivors.dress`, Kingdoms' `FutureWear`). Nothing changes without Kingdoms.
+- Built; not played.
