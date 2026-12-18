@@ -576,9 +576,18 @@ public final class StringEngine {
 			}
 			return;
 		}
+		if (com.jaymospowers.combat.BowSet.shot(state.hammer)) {
+			// (Andy's bow picks b2) a shot of the bow's string looses its arrow and strikes nothing up close
+			com.jaymospowers.combat.BowSet.loose(player);
+			state.struck = 0;
+			for (Listener listener : LISTENERS) {
+				listener.landed(player, state.move, 0);
+			}
+			return;
+		}
 		int struck = 0;
 		List<LivingEntity> met = new ArrayList<>();
-		if (state.hammer != null) {
+		if (state.hammer != null && !com.jaymospowers.combat.BowSet.bow(state.hammer)) {
 			// (their swing's whoosh comes with the blow, as in their timeline; its step in, combat.SetMotion)
 			com.jaymospowers.combat.HammerSet.wield(player);
 			com.jaymospowers.combat.SetMotion.stepped(player, state.hammer);
@@ -679,7 +688,7 @@ public final class StringEngine {
 				return false;
 			}
 			player.setLastHurtMob(target);
-			if (state.hammer != null) {
+			if (state.hammer != null && !com.jaymospowers.combat.BowSet.bow(state.hammer)) {
 				// (their heavy impact where it lands)
 				com.jaymospowers.combat.HammerSet.impact(player, target);
 			}

@@ -137,6 +137,10 @@ public final class SprintAttacks {
 			&& com.jaymospowers.core.LockOn.target(player) != null) {
 			return "sprint_bayonet";
 		}
+		if (BowSet.carries(player)) {
+			// (Andy's bow picks s3) the bow's sliding shot, thrown by BowSet (no clip of this name)
+			return "sprint_bow";
+		}
 		if (held.isEmpty()) {
 			Power power = Launchers.power(player);
 			return power != null ? "sprint_" + power.id().getPath() : fist(GuardStances.stance(player));
@@ -190,6 +194,12 @@ public final class SprintAttacks {
 		com.jaymospowers.combat.HammerSet.Swing theirs = com.jaymospowers.combat.HammerSet.sprint(player);
 		if (theirs != null && !player.getLastClientInput().left() && !player.getLastClientInput().right()
 			&& BetterCombatClash.setBlow(player, theirs, Math.max(1, impact))) {
+			return true;
+		}
+		// (Andy's bow picks s3) a bow's sliding shot (a jab with no arrow to hand)
+		com.jaymospowers.combat.HammerSet.Swing bow = BowSet.sprint(player);
+		if (bow != null) {
+			BowSet.throwSwing(player, bow, Math.max(1, impact));
 			return true;
 		}
 		boolean bare = player.getMainHandItem().isEmpty();

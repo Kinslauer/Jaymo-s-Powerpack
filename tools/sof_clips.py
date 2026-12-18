@@ -6,7 +6,7 @@ Source: SolarMoon's Spirit of Fight (GPL-3.0, github.com/SolarMoonQAQ/Spirit-of-
 `spark_modules/spirit_of_fight.default/animations/minecraft/entity/player/fight_skill/`. The clips are GPL, so they go
 only into Jaymo's Kingdoms (`licenses/spirit-of-fight`), never Powers or Kitchen; Powers plays them by id when Kingdoms
 is there (combat.HammerSet). Andy's picks, 2026-12-18: their hammer string, second grip's moves, carry poses and guard; the one-handed axe's
-string; both weapons' sprint and jump blows; the hammer's heavy dodges; their heavy hit reactions (h1); the vindicator's combat idle, walk and three attacks (m9).
+string; both weapons' sprint and jump blows; the hammer's heavy dodges; their heavy hit reactions (h1); the vindicator's combat idle, walk and three attacks (m9); the bow's set (Andy's bow picks).
 
 What it does (the math is Fiery's converter's, ports/fiery-combat/convert_animations.py, checked against Player Animation
 Library 1.2.8's loader and renderer):
@@ -96,6 +96,31 @@ JOBS = [
     ("sof_axe_cuts", "axe/axe.skill.default.json", "axe.default.combo.3", False, True, False, 0.0),
     ("sof_axe_sprint_swing", "axe/axe.skill.default.json", "axe.default.sprint", False, True, False, 0.0),
     ("sof_axe_jump_chop", "axe/axe.skill.default.json", "axe.default.jump", False, True, False, 0.0),
+    # the bow's string (Andy's bow picks b1): the spin shot, the limb jab, the spinning kick, the spin and long shot
+    ("sof_bow_spin_shot", "bow/bow.ability.default.json", "bow.default.combo.1", False, True, True, 0.0),
+    ("sof_bow_jab", "bow/bow.ability.default.json", "bow.default.combo.2", False, True, False, 0.0),
+    ("sof_bow_kick", "bow/bow.ability.default.json", "bow.default.combo.3", False, True, True, 0.0),
+    ("sof_bow_long_shot", "bow/bow.ability.default.json", "bow.default.combo.4", False, True, True, 0.0),
+    # the aimed stance (s1): the hop that takes it up (and shoots), its three shots, the backflip back out (and shoots)
+    ("sof_bow_take_aim", "bow/bow.ability.default.json", "bow.default.switch", False, True, False, 0.0),
+    ("sof_bow_aimed_shot", "bow/bow.ability.special.json", "bow.special.combo.1", False, True, False, 0.0),
+    ("sof_bow_cartwheel_shot", "bow/bow.ability.special.json", "bow.special.combo.2", False, True, True, 0.0),
+    ("sof_bow_turn_shot", "bow/bow.ability.special.json", "bow.special.combo.3", False, True, True, 0.0),
+    ("sof_bow_flip_out", "bow/bow.ability.special.json", "bow.special.switch", False, True, True, 0.0),
+    # the backflip shot in the air (s2) and the sliding shot at a run (s3)
+    ("sof_bow_backflip_shot", "bow/bow.ability.special.json", "bow.special.jump", False, True, True, 0.0),
+    ("sof_bow_slide_shot", "bow/bow.ability.special.json", "bow.special.sprint", False, True, False, 0.0),
+    # carried in combat mode, in either stance (m1)
+    ("sof_bow_idle", "bow/bow.states.json", "state.bow.default.land.idle", True, True, False, 0.0),
+    ("sof_bow_walk", "bow/bow.states.json", "state.bow.default.land.move", True, False, False, 0.0),
+    ("sof_bow_walk_back", "bow/bow.states.json", "state.bow.default.land.move_back", True, False, False, 0.0),
+    ("sof_bow_sprint", "bow/bow.states.json", "state.bow.default.land.sprint", True, False, False, 0.0),
+    ("sof_bow_jump", "bow/bow.states.json", "state.bow.default.jump", False, False, False, 0.0),
+    ("sof_bow_aimed_idle", "bow/bow.states.json", "state.bow.special.land.idle", True, True, False, 0.0),
+    ("sof_bow_aimed_walk", "bow/bow.states.json", "state.bow.special.land.move", True, False, False, 0.0),
+    ("sof_bow_aimed_walk_back", "bow/bow.states.json", "state.bow.special.land.move_back", True, False, False, 0.0),
+    ("sof_bow_aimed_sprint", "bow/bow.states.json", "state.bow.special.land.sprint", True, False, False, 0.0),
+    ("sof_bow_aimed_jump", "bow/bow.states.json", "state.bow.special.jump", False, False, False, 0.0),
 ]
 
 # their heavy hit reactions (Andy's h1: heavy hits play theirs, by the blow, the part struck and the side; light hits keep
