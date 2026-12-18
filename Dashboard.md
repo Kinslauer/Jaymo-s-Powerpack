@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 09:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3710 Axe set, sprint and jump blows, heavy dodges from Spirit of Fight (Powers, Kingdoms, 2026-12-18)
 - [ ] #3709 Hammer set from Spirit of Fight: string, learnable whirlwind, carry and guard (Powers, Kingdoms, 2026-12-18)
 - [ ] #3708 Overworld wakeups: who else finds you (Powers, Kingdoms, 2026-12-18)
 - [ ] #3707 Hand of God folded into Nadir (Powers, Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3651 fists: four new moves, fuller punches, fist inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3650 Every class starts able to wield its own weapons (Kingdoms, 2026-12-17)
 - [ ] #3649 heart bubbles, busy bubbles, callout bubbles (Kingdoms, 2026-12-17)
-- [ ] #3648 a raised guard stops a blow from the front on any line; plain monsters pick lines at random (Powers, Kitchen, 2026-12-17)
-- …and 1604 older ones.
+- …and 1605 older ones.
 
 ## Health
 
