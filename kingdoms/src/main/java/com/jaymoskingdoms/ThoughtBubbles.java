@@ -177,7 +177,9 @@ public final class ThoughtBubbles {
 	 * counted for it (a sneer, a shove, a snub): the heart bubble over their head, for {@code player} alone.
 	 */
 	public static void felt(ServerPlayer player, net.minecraft.world.entity.Entity who, boolean down) {
-		if (who.level() == player.level() && ServerPlayNetworking.canSend(player, Bubble.TYPE)) {
+		// (Andy's picks h1, h2, 2026-12-18) none over someone you're fighting, or out of the client's heart range
+		if (who.level() == player.level() && ServerPlayNetworking.canSend(player, Bubble.TYPE)
+			&& !(who instanceof LivingEntity living && FightFoes.fighting(player, living))) {
 			ServerPlayNetworking.send(player, new Bubble(who.getId(), down ? HEARTS_DOWN : HEARTS_UP, FELT_TICKS, ""));
 		}
 	}
@@ -239,7 +241,7 @@ public final class ThoughtBubbles {
 				if (shown >= MOST) {
 					break;
 				}
-				if (!attending(player, v) || !met(player, v)) {
+				if (!attending(player, v) || !met(player, v) || FightFoes.fighting(player, v)) {
 					continue;
 				}
 				Event icon = iconOf(level, v, player);
