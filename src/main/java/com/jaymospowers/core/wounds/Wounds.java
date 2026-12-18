@@ -849,6 +849,10 @@ public final class Wounds {
 			return;
 		}
 		if (Downed.isDowned(victim)) {
+			// a blade on someone lying down may still open a cut (Andy, 2026-12-18: a chance, and blood only with a cut)
+			if (!blocked) {
+				Bleeding.onDownedHit(victim, source, taken);
+			}
 			// (0.14.1) down: the hits are the health's alone (head and body kept), so only the health running out ends them
 			settle(victim);
 			return;
@@ -901,7 +905,7 @@ public final class Wounds {
 		}
 		// (0.14.4) a blade, a shot or claws that cut deep enough opens a bleeding cut
 		if (!blocked && victim.isAlive()) {
-			Bleeding.onHit(victim, plan, source, landed, was, points);
+			Bleeding.onHit(victim, plan, source, landed, was, points, taken);
 			// a lock-on aimed leg slows, an aimed arm weakens
 			if (hit.aimed() && landed != null) {
 				LockOnRegions.onAimedHit(victim, source, landed, loss);

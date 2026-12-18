@@ -338,8 +338,8 @@ public final class BleedOut {
 			&& !com.jaymospowers.core.Carry.isCarried(living);
 		share(living, left, full);
 		// (Dege's pick: a player only bleeds out with an open cut or a stump; bind them all and the meter stops where it is.
-		// A downed mob pours as it always has.)
-		boolean bleeding = !(living instanceof Player) || com.jaymospowers.core.wounds.Bleeding.bleeding(living) != 0;
+		// Andy, 2026-12-18, "there should be no bleeding without a cut": a downed mob the same.)
+		boolean bleeding = com.jaymospowers.core.wounds.Bleeding.bleeding(living) != 0;
 		if (living instanceof ServerPlayer player) {
 			meter(player, bleeding);
 		}

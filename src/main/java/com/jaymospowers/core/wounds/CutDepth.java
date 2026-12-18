@@ -6,6 +6,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How deep a blade bites: shallow for wood and stone, normal for iron, gold and copper (and anything unknown), deep for
@@ -30,6 +31,16 @@ public final class CutDepth {
 		if (weapon == null || weapon.isEmpty()) {
 			return NORMAL;
 		}
+		int depth = material(weapon);
+		int sharp = EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), weapon);
+		return Math.min(DEEP, depth + (sharp > 0 ? 1 : 0));
+	}
+
+	/** The depth {@code weapon}'s edge cuts to by what it's made of alone, Sharpness aside ({@link #NORMAL} for an empty hand). */
+	public static int material(@Nullable ItemStack weapon) {
+		if (weapon == null || weapon.isEmpty()) {
+			return NORMAL;
+		}
 		String path = BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath();
 		int depth = NORMAL;
 		for (String word : SHALLOW_WORDS) {
@@ -42,8 +53,7 @@ public final class CutDepth {
 				depth = DEEP;
 			}
 		}
-		int sharp = EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), weapon);
-		return Math.min(DEEP, depth + (sharp > 0 ? 1 : 0));
+		return depth;
 	}
 
 	/** {@link #BLEED_FROM} for {@code weapon}'s depth (1 for no weapon). */

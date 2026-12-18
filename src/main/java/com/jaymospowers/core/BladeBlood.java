@@ -67,13 +67,6 @@ public final class BladeBlood {
 	 * (downed or dying counts as none), along a curve this steep (1 = straight; more holds it low until they're well hurt).
 	 */
 	static final float FULL_HEALTH_BLOOD = 0.3F, NO_HEALTH_BLOOD = 1.2F, HEALTH_CURVE = 1.5F;
-	/**
-	 * (0.20.51) The badly hurt bleed as they go: under this share of their health, someone near a player drips now and then
-	 * (checked every {@link #WOUNDED_EVERY} ticks, at most this chance, rising as they near none), from this far up them.
-	 */
-	static final float WOUNDED_HEALTH = 0.4F, WOUNDED_DRIP_CHANCE = 0.7F;
-	static final int WOUNDED_EVERY = 20;
-	static final double WOUNDED_RANGE = 32.0, WOUNDED_DRIP_FROM = 0.55;
 	/** How fast the drops fly: this, plus this much for each drop in the spray. */
 	static final double SPRAY_SPEED = 0.09, SPEED_PER_DROP = 0.005;
 	/** Crushed to death: this many drops this fast, a pool this big, and this many flecks of gore thrown out, this fast. */
@@ -136,18 +129,23 @@ public final class BladeBlood {
 		Bloodied.init();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(BladeBlood::afterDamage);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((target, source, damage) -> {
-			hit(target, source, damage);
+			hit(target, source, damage, true);
 			return true;
 		});
-		// (0.20.51) the badly hurt drip as they go
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % WOUNDED_EVERY == 0) {
-				for (ServerLevel level : server.getAllLevels()) {
-					wounded(level);
-				}
+		// a killing blade or shot bleeds, once it's a death and not a fall to the ground (Downed)
+		ServerLivingEntityEvents.AFTER_DEATH.register((target, source) -> {
+			Killing blow = KILLING.remove(target);
+			if (blow != null && blow.source() == source) {
+				cutBlood(target, source, blow.damage());
 			}
 		});
 	}
+
+	/** A blade's or shot's blow that would kill, held till it does ({@code AFTER_DEATH}): it bleeds then. */
+	private record Killing(DamageSource source, float damage) {
+	}
+
+	private static final Map<LivingEntity, Killing> KILLING = new WeakHashMap<>();
 
 	/**
 	 * (0.20.51) Andy: "skeletons currently drop bone pngs when hit, they should be debris splinter particles if anything".
@@ -226,37 +224,24 @@ public final class BladeBlood {
 		return FULL_HEALTH_BLOOD + (NO_HEALTH_BLOOD - FULL_HEALTH_BLOOD) * hurt;
 	}
 
-	/** (0.20.51) Those near a player and under {@link #WOUNDED_HEALTH} drip, more often the nearer they are to none. */
-	private static void wounded(ServerLevel level) {
-		if (level.players().isEmpty()) {
-			return;
-		}
-		java.util.Set<LivingEntity> seen = new java.util.HashSet<>();
-		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
-			for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(WOUNDED_RANGE), LivingEntity::isAlive)) {
-				if (!seen.add(body) || !bleeds(body) || body.isInWater() || com.jaymospowers.core.wounds.Downed.isDowned(body)
-					|| body instanceof net.minecraft.world.entity.player.Player p && (p.isCreative() || p.isSpectator())) {
-					continue;
-				}
-				float left = body.getHealth() / Math.max(body.getMaxHealth(), 1.0F);
-				if (left < WOUNDED_HEALTH && level.getRandom().nextFloat() < WOUNDED_DRIP_CHANCE * (1.0F - left / WOUNDED_HEALTH)) {
-					drip(level, body, WOUNDED_DRIP_FROM, false);
-				}
-			}
-		}
-	}
-
 	private static TagKey<EntityType<?>> tag(String path) {
 		return TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id(path));
 	}
 
 	private static void afterDamage(LivingEntity target, DamageSource source, float baseDamage, float damage, boolean blocked) {
 		if (!blocked) {
-			hit(target, source, damage);
+			hit(target, source, damage, false);
 		}
 	}
 
-	private static void hit(LivingEntity target, DamageSource source, float damage) {
+	/**
+	 * A blow landed on {@code target} ({@code dying}: one about to kill it, which may yet only down it). Bone, sparks and
+	 * goo fly at once. Blood is a cut's: Andy (2026-12-18), "there should be no bleeding without a cut", and "every blade
+	 * should have a percentage chance to open a cut rather than every hit bleeding". On a body with parts, the blow's cut
+	 * decides ({@code Bleeding#onHit}, which calls {@link #cutBlood}); on one without, a blade rolls the same chance here.
+	 * A heavy blunt blow only bruises. A killing blade or shot bleeds as it kills.
+	 */
+	private static void hit(LivingEntity target, DamageSource source, float damage, boolean dying) {
 		// A stomp supplies its own small splat after the lethal hit.
 		if (target.entityTags().contains("jaymoskingdoms.squashed")) {
 			return;
@@ -271,35 +256,59 @@ public final class BladeBlood {
 		if (heavyBlunt(source, damage)) {
 			// (0.15.117) a killing one crushes a spider (Kitchen)
 			Crushing.mark(target);
-			if (blunt(target, damage)) {
-				Bloodied.struck(target, source, damage, color(target));
-				wetHit(target, damage);
-			}
-			return;
 		}
 		ItemStack weapon = source.getWeaponItem();
-		if (weapon != null && Dismember.blade(weapon)) {
-			if (com.jaymospowers.combat.FireSear.sears(target, source)) {
-				// a hot blade's wound throws flames, not blood (FireSear), and the blade stays clean
-				com.jaymospowers.combat.FireSear.flare(target, damage);
-				return;
-			}
-			if (spray(target, damage, 1.0F)) {
-				Bloodied.struck(target, source, damage, color(target));
-				wetHit(target, damage);
-			}
+		boolean blade = weapon != null && Dismember.blade(weapon);
+		if (blade && com.jaymospowers.combat.FireSear.sears(target, source)) {
+			// a hot blade's wound throws flames, not blood (FireSear), and the blade stays clean
+			com.jaymospowers.combat.FireSear.flare(target, damage);
 			return;
 		}
 		// (0.20.41) an arrow or bullet (not a fireball or a snowball)
-		if (source.getDirectEntity() instanceof Projectile projectile && projectile != source.getEntity() && pierces(projectile)) {
+		boolean shot = source.getDirectEntity() instanceof Projectile projectile && projectile != source.getEntity() && pierces(projectile);
+		if (!blade && !shot) {
+			return;
+		}
+		if (dying) {
+			KILLING.put(target, new Killing(source, damage));
+			return;
+		}
+		if (cutByParts(target)) {
+			return;
+		}
+		if (shot || com.jaymospowers.core.wounds.Bleeding.cutsWhole(target, source, damage)) {
+			cutBlood(target, source, damage);
+		}
+	}
+
+	/** Whether {@code target}'s cuts open on its parts ({@code Wounds}), so a blow's blood waits on its cut there. */
+	private static boolean cutByParts(LivingEntity target) {
+		com.jaymospowers.core.wounds.BodyPlan plan = com.jaymospowers.core.wounds.BodyPlan.of(target);
+		return plan != null && plan != com.jaymospowers.core.wounds.BodyPlan.SIMPLE
+			&& !(target instanceof net.minecraft.world.entity.player.Player player && (player.isCreative() || player.isSpectator()));
+	}
+
+	/**
+	 * The blood of a blow that cut {@code target} (or landed on a cut already open): an arrow's or bullet's through it,
+	 * a heavy blow's spray and pools, any other blade's spray; the weapon bloodied and a wet sound.
+	 */
+	public static void cutBlood(LivingEntity target, DamageSource source, float damage) {
+		if (damage <= 0.0F) {
+			return;
+		}
+		boolean bled;
+		if (source.getDirectEntity() instanceof Projectile projectile && projectile != source.getEntity()) {
 			Vec3 dir = projectile.getDeltaMovement();
 			if (dir.lengthSqr() < 1.0E-6 && source.getEntity() != null) {
 				dir = target.position().subtract(source.getEntity().position());
 			}
-			if (shot(target, dir, damage, bullet(projectile))) {
-				Bloodied.struck(target, source, damage, color(target));
-				wetHit(target, damage);
-			}
+			bled = pierces(projectile) ? shot(target, dir, damage, bullet(projectile)) : spray(target, damage, 1.0F);
+		} else {
+			bled = heavyBlunt(source, damage) ? blunt(target, damage) : spray(target, damage, 1.0F);
+		}
+		if (bled) {
+			Bloodied.struck(target, source, damage, color(target));
+			wetHit(target, damage);
 		}
 	}
 
