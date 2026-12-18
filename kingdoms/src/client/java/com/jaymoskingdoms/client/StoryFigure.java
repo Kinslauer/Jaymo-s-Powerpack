@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * the server: client attachments aren't synced, a client swing isn't sent, and equipping on the client makes no
  * sound), then put back.
  */
-final class StoryFigure {
+public final class StoryFigure {
 	/** How long one slow look from side to side takes (ms), and how far it turns (a fraction of the box's width each way). */
 	static final long TURN_MS = 9000L;
 	/** How far (in GUI pixels from the box's centre) the slow look sweeps to each side: about 25 degrees of head turn. */
@@ -505,7 +505,11 @@ final class StoryFigure {
 			int size = Math.max(10, (int)((y1 - y0) * SCALE));
 			// (Andy, 2026-11-12) the chained road's figure in its irons
 			StoryChains.drawing = scenes.contains("road.chained") ? target : null;
+			// (Andy 2026-12-18, "model disappeared" on the road page while in spectator) a spectator is drawn as a bare head
+			// at most, so you are drawn as if you weren't spectating, only for this draw (SpectatorFigureMixin)
+			unspectating = target;
 			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x0, y0, x1, y1, size, 0.0625F, lookX, lookY, target);
+			unspectating = null;
 			StoryChains.drawing = null;
 			for (int h = 0; h < 2; h++) {
 				if (dropped[h] != null) {
@@ -517,6 +521,7 @@ final class StoryFigure {
 			}
 		} finally {
 			StoryChains.drawing = null;
+			unspectating = null;
 			if (using) {
 				target.stopUsingItem();
 			}
@@ -554,6 +559,9 @@ final class StoryFigure {
 		graphics.item(stack, 0, 0);
 		graphics.pose().popMatrix();
 	}
+
+	/** The figure being drawn this moment, which reads as not spectating (SpectatorFigureMixin); null otherwise. */
+	public static @Nullable Object unspectating;
 
 	private static @Nullable AttachmentType<Integer> missing;
 	private static boolean lookedForMissing;
