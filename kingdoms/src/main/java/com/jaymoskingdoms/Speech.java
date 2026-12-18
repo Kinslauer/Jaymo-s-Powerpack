@@ -364,6 +364,11 @@ public final class Speech {
 			// shushed by the one they follow (the ] wheel's Shush): keeping quiet
 			return;
 		}
+		if (speaker instanceof net.minecraft.world.entity.Mob sleeper && (CampNights.asleep(sleeper) || sleeper.isSleeping())) {
+			// (Andy, 2026-12-18: "NOONE IN THE CAMP WAS ACTUALLY ASLEEP, THEY WERE STILL MOVING AND SPEAKING ON THE GROUND")
+			// asleep, at a camp's night or post or in a bed: nothing said till they're woken (waking clears it first)
+			return;
+		}
 		// a villager's cry ("Help! Thief!") is something they'll tell you about if you ask what's wrong (Outcry)
 		Outcry.cried(speaker, words);
 		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(range))) {

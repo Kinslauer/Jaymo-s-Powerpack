@@ -521,7 +521,7 @@ public final class CampPosts {
 				if (s.duty() == Duty.PICKET && night && s.slot() % 2 == 1 && !CampAlarm.alert(p.camp)) {
 					// the second at a picket sleeps under the lean-to by night
 					GroundSeats.sitDown(m, s.face());
-					m.setAttached(CampNights.ASLEEP, CampNights.LIE);
+					CampNights.lay(m, CampNights.LIE);
 					p.asleep = true;
 					p.dozeUntil = Long.MAX_VALUE;
 					return;
@@ -584,7 +584,7 @@ public final class CampPosts {
 		if (!GroundSeats.sitDown(m, p.place.face())) {
 			return;
 		}
-		m.setAttached(CampNights.ASLEEP, CampNights.DOZE);
+		CampNights.lay(m, CampNights.DOZE);
 		p.asleep = true;
 		p.dozeUntil = now + DOZE_LEAST + level.getRandom().nextInt(DOZE_MORE + 1);
 	}

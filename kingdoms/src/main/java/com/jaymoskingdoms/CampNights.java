@@ -43,6 +43,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -191,7 +192,9 @@ public final class CampNights {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(CampNights::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> holdStill());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			STILL.clear();
 			NIGHTS.clear();
 			ALERT.clear();
 			DRUNK.clear();
@@ -228,6 +231,59 @@ public final class CampNights {
 	/** {@code e} is asleep (lying down or dozing) at a camp's night. */
 	public static boolean asleep(LivingEntity e) {
 		return e.hasAttached(ASLEEP);
+	}
+
+	/**
+	 * {@code m} falls asleep ({@link #LIE} or {@link #DOZE}) where it is, and stays put till woken. (Andy, 2026-12-18: "NOONE IN
+	 * THE CAMP WAS ACTUALLY ASLEEP, THEY WERE STILL MOVING AND SPEAKING ON THE GROUND") The lying is only drawn; its brain went
+	 * on turning it about and walking it off, so it's held still every tick ({@link #holdStill}), and it says nothing
+	 * ({@link Speech}).
+	 */
+	static void lay(Mob m, int kind) {
+		m.setAttached(ASLEEP, kind);
+		m.getNavigation().stop();
+		STILL.put(m, new Still(m.yBodyRot, m.getX(), m.getZ()));
+	}
+
+	/** Where a sleeper lies and which way it faces. */
+	private record Still(float yaw, double x, double z) {
+	}
+
+	/** Those asleep at a camp's night or post, held still till they wake. */
+	private static final Map<Mob, Still> STILL = new java.util.WeakHashMap<>();
+	/** How far a sleeper may be shoved before it's set back where it lay (blocks). */
+	static final double STILL_DRIFT = 0.6;
+
+	/** Every tick: sleepers don't turn, look about or walk off; one shoved off where it lay is set back. */
+	private static void holdStill() {
+		if (STILL.isEmpty()) {
+			return;
+		}
+		STILL.entrySet().removeIf(e -> {
+			Mob m = e.getKey();
+			if (m.isRemoved() || !m.isAlive() || !asleep(m)) {
+				return true;
+			}
+			Still at = e.getValue();
+			m.getNavigation().stop();
+			if (m instanceof Villager v) {
+				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+				v.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+			}
+			m.setYRot(at.yaw());
+			m.setYBodyRot(at.yaw());
+			m.setYHeadRot(at.yaw());
+			m.setXRot(0.0F);
+			if (!m.isPassenger()) {
+				Vec3 v = m.getDeltaMovement();
+				m.setDeltaMovement(0.0, Math.min(0.0, v.y), 0.0);
+				double dx = m.getX() - at.x(), dz = m.getZ() - at.z();
+				if (dx * dx + dz * dz > STILL_DRIFT * STILL_DRIFT) {
+					m.teleportTo(at.x(), m.getY(), at.z());
+				}
+			}
+			return false;
+		});
 	}
 
 	/** {@code m} walks the beat: he sees only what's in front of him. */
@@ -579,7 +635,7 @@ public final class CampNights {
 					if (walk(m, ground(level, anchor.add(KEEPER_BY, 0.0, 0.0), anchor.y), now) || now - since > BED_WALK) {
 						n.walking.remove(m);
 						GroundSeats.sitDown(m, anchor);
-						m.setAttached(ASLEEP, DOZE);
+						lay(m, DOZE);
 					}
 				}
 				continue;
@@ -651,7 +707,7 @@ public final class CampNights {
 		if (!GroundSeats.sitting(m)) {
 			GroundSeats.sitDown(m, toward);
 		}
-		m.setAttached(ASLEEP, LIE);
+		lay(m, LIE);
 		CLAIMED.add(m);
 		n.walking.remove(m);
 	}
@@ -687,7 +743,7 @@ public final class CampNights {
 			m.getNavigation().stop();
 			if (!asleep(m)) {
 				GroundSeats.sitDown(m, anchor);
-				m.setAttached(ASLEEP, DOZE);
+				lay(m, DOZE);
 			}
 			return;
 		}

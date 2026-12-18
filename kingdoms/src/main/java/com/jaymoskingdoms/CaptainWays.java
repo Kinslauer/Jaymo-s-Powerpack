@@ -80,6 +80,8 @@ public final class CaptainWays {
 	static final int READ_AFTER = 2, READ_TICKS = 200;
 	/** A blood tracker smells a bleeding player this far; a watchful one sees a sneaking or unseen one this far. */
 	static final double TRACK_RANGE = 32.0, WATCH_RANGE = 14.0;
+	/** How much further than others a watchful one sees a sneaker ({@link Senses#notices}'s range). */
+	static final double WATCHFUL_SIGHT = 1.5;
 	/** A pack leader's wolves: how many, how far they spawn, how long they stay (ticks). */
 	static final int PACK_SIZE = 2, PACK_TICKS = 1200;
 	static final double PACK_SPREAD = 4.0;
@@ -622,13 +624,19 @@ public final class CaptainWays {
 				return;
 			}
 		}
-		if (!tracker && !watchful) {
+		if (!tracker && !watchful || CampNights.asleep(mob) || mob.isSleeping()) {
+			// ((Andy, 2026-12-18) asleep at his camp's night, he neither sees nor smells anyone)
 			return;
 		}
-		double reach = tracker ? TRACK_RANGE : WATCH_RANGE;
-		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(reach), p -> MobCombat.foe(mob, p))) {
+		double reach = tracker ? TRACK_RANGE : WATCH_RANGE * WATCHFUL_SIGHT;
+		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, mob.getBoundingBox().inflate(reach),
+			p -> MobCombat.foe(mob, p) && !CaptiveConduct.spares(mob, p))) {
+			// ((Andy, 2026-12-18: "as soon as i slipped shackle the whole camp saw me") he saw a sneaker within 14 blocks through
+			// tent walls, asleep or not, so he saw a captive working at the shackle and went for them the moment it came off.
+			// Now he leaves his camp's own captives be, and sees only what he really could: in sight, by the light, by how well
+			// they hide (Senses, as guards see), only further than others)
 			boolean smelt = tracker && PowersCompat.cuts(p) > 0;
-			boolean seen = watchful && mob.distanceTo(p) <= WATCH_RANGE && (p.isShiftKeyDown() || p.isInvisible());
+			boolean seen = watchful && (p.isShiftKeyDown() || p.isInvisible()) && Senses.notices(mob, p, WATCH_RANGE * WATCHFUL_SIGHT);
 			if (smelt || seen) {
 				mob.setTarget(p);
 				Speech.say(level, mob, Dialects.tr(mob, "talk.jaymoskingdoms.captain.ways." + (smelt ? "blood_tracker." : "watchful.") + mob.getRandom().nextInt(LINES),
