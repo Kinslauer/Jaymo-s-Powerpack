@@ -75,8 +75,13 @@ hoard grows from the tavern's takings (hire fees, rumours) now, and from trips' 
   minutes); copies come down when the town's board drops them. Renown per tavern: trip 2, raid 3, bounty paid to its
   master 3, quest paid 1; Unknown 0, Known 10, Respected 30, Famed 70, Legendary 150. Each step: +1 level for
   adventurers coming in, +25% trip pay; a member says it aloud; members' cards show it.
-- 5b: guild furniture with our own art and names: bell, ledger stand (roster, chronicle, memorial), war table (rumour
-  places and parties out), supply crate, banded spoils barrels, gold hoard. No charter.
+- 5b-1 `GuildFurniture`: three crafted pieces with our own art. Guild bell (iron, bell, stripped dark oak log): calls the
+  house's company to their seats. Ledger stand (spruce planks, book and quill, spruce log): a fresh written ledger each
+  use, the old copy torn up: name and renown, places, the roll (class, level, ways taken, "out on the road"), the
+  chronicle of the last 24 trips (day, kind, where, won or lost, who fell) and the memorial. War table (ink, map, dark
+  oak planks, sticks): a map round the house, red cross for the rumour place, red marks for camps, white points for
+  parties out. Bell rings for any tavern; ledger and map only in your own guild tavern.
+- 5b-2: supply crate, banded spoils barrels (iron, gold, diamond), gold hoard. No charter.
 
 ## Lore
 Each PR adds a Lore.md paragraph and waits for Andy's OK on it.

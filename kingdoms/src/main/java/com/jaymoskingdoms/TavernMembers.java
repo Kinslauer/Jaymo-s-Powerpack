@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -98,6 +99,9 @@ final class TavernMembers {
 	/** On the Overworld: each guild tavern's members, by its order. */
 	static final AttachmentType<Map<String, List<UUID>>> ROLL = AttachmentRegistry.create(JaymosKingdoms.id("guild_roll"),
 		b -> b.persistent(Codec.unboundedMap(Codec.STRING, UUIDUtil.CODEC.listOf())));
+	/** On the Overworld: each member's line on the ledger's roll as last seen (name, class, level, ways), for when they're out of reach. */
+	static final AttachmentType<Map<UUID, Component>> NAMES = AttachmentRegistry.create(JaymosKingdoms.id("guild_roll_names"),
+		b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, ComponentSerialization.CODEC)));
 
 	private static final Set<Villager> LOADED = Collections.newSetFromMap(new IdentityHashMap<>());
 	/** Those put to bed here (woken in the morning here; MCA's own sleepers are left to it). */
@@ -202,6 +206,10 @@ final class TavernMembers {
 		Map<String, List<UUID>> all = new HashMap<>(roll(server));
 		List<UUID> list = new ArrayList<>(all.getOrDefault(m.order(), List.of()));
 		list.remove(v.getUUID());
+		Map<UUID, Component> names = new HashMap<>(Factions.level(server).getAttachedOrElse(NAMES, Map.of()));
+		if (names.remove(v.getUUID()) != null) {
+			Factions.level(server).setAttached(NAMES, Map.copyOf(names));
+		}
 		if (list.isEmpty()) {
 			all.remove(m.order());
 		} else {
@@ -219,6 +227,45 @@ final class TavernMembers {
 	/** Members it has; places it has (by its tier). */
 	static int members(MinecraftServer server, HouseOrders.Order o) {
 		return roll(server).getOrDefault(o.id, List.of()).size();
+	}
+
+	/** The members of {@code order}'s tavern, in the order they signed on. */
+	static List<UUID> rollOf(MinecraftServer server, String order) {
+		return roll(server).getOrDefault(order, List.of());
+	}
+
+	/** Member {@code v}'s line on the roll: their name, class and level, and how many ways they've taken. */
+	private static Component lineOf(Villager v) {
+		PlayerClass cls = AdventurerClasses.of(v);
+		Component what = cls == null ? Component.translatable("guild.jaymoskingdoms.ledger.no_class")
+			: Component.translatable("class.jaymoskingdoms." + cls.key());
+		int ways = branches(v).size();
+		return ways == 0 ? Component.translatable("guild.jaymoskingdoms.ledger.member", v.getName(), what, AdventurerClasses.level(v))
+			: Component.translatable("guild.jaymoskingdoms.ledger.member.ways", v.getName(), what, AdventurerClasses.level(v), ways);
+	}
+
+	/** {@code v}'s line kept for the ledger. */
+	static void note(Villager v) {
+		if (!(v.level() instanceof ServerLevel level) || !is(v)) {
+			return;
+		}
+		ServerLevel home = Factions.level(level.getServer());
+		Map<UUID, Component> names = new HashMap<>(home.getAttachedOrElse(NAMES, Map.of()));
+		names.put(v.getUUID(), lineOf(v));
+		home.setAttached(NAMES, Map.copyOf(names));
+	}
+
+	/** Member {@code id}'s line on the roll: as they are, if they're about; as last seen, if not; "out" if they're away on a trip. */
+	static Component line(MinecraftServer server, UUID id, Set<UUID> away) {
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.getEntity(id) instanceof Villager v && is(v)) {
+				note(v);
+				return lineOf(v);
+			}
+		}
+		Component kept = Factions.level(server).getAttachedOrElse(NAMES, Map.<UUID, Component>of()).get(id);
+		Component line = kept == null ? Component.translatable("guild.jaymoskingdoms.ledger.unknown") : kept;
+		return away.contains(id) ? Component.translatable("guild.jaymoskingdoms.ledger.out", line) : line;
 	}
 
 	static int places(HouseOrders.Order o) {
@@ -243,6 +290,7 @@ final class TavernMembers {
 		all.put(o.id, List.copyOf(list));
 		setRoll(server, all);
 		LOADED.add(v);
+		note(v);
 		Adventurers.stays(v);
 		McaCompat.hearts(v, player, 5);
 		level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -481,6 +529,7 @@ final class TavernMembers {
 		v.setAttached(AdventurerClasses.LEVEL, lv + 1);
 		String took = branch(v);
 		AdventurerClasses.restat(v);
+		note(v);
 		Fx.ring(level, v.position(), 1.0F, 0xFFD966);
 		level.playSound(null, v.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.6F, 1.2F);
 		Component words = took == null ? Component.translatable("adventurer.jaymoskingdoms.member.level." + level.getRandom().nextInt(3), lv + 1)

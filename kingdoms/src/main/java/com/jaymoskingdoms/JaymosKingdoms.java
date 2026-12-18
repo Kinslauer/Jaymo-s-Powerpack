@@ -146,6 +146,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Library.register();
 		// the adventurers' guild's taverns in towns, and its lodges in the wild
 		GuildTaverns.register();
+		GuildFurniture.register();
 		TavernLodges.register();
 		// (0.7.488) schematic files: uploads from players' computers, the mason's table, plans given to settlements
 		LOGGER.debug("commission attachment: {}", Commissions.COMMISSIONS);

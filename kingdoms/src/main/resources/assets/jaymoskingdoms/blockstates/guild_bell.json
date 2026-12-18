@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskingdoms:block/guild_bell"
+    },
+    "facing=east": {
+      "model": "jaymoskingdoms:block/guild_bell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/guild_bell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/guild_bell",
+      "y": 270
+    }
+  }
+}

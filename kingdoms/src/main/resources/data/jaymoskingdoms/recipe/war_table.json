@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IMI",
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "I": "minecraft:ink_sac",
+    "M": "minecraft:map",
+    "P": "minecraft:dark_oak_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:war_table"
+  }
+}
