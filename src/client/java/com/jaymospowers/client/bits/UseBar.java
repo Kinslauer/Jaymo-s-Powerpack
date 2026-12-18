@@ -10,16 +10,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 
 /**
  * Use bar: eating, drinking, brushing, sounding a horn, drawing a bow, loading a crossbow and winding up a trident put a thin
  * bar under the crosshair (the HUD's BELOW zone, the same flat frame, track and fill as every charge bar) that fills as the
- * use goes on. A drawn bow, a loaded crossbow and a wound-up trident turn it white. Holding a shield up, looking down a
+ * use goes on. A drawn bow and a wound-up trident turn it white. Holding a shield up, looking down a
  * spyglass and the other uses that go on as long as you hold them have no end to fill towards, so they show nothing.
- * Nor do the black-powder guns, loading or held ready ({@code OldGuns}).
+ * Nor do the black-powder guns, loading or held ready ({@code OldGuns}), nor a crossbow loading.
  */
 public final class UseBar {
 	// ===== the knobs ================================================================================================
@@ -50,11 +49,15 @@ public final class UseBar {
 			return;
 		}
 		ItemUseAnimation how = stack.getUseAnimation();
+		if (how == ItemUseAnimation.CROSSBOW) {
+			// (nor the crossbows: Andy, 2026-12-18, the repeaters went onto TaCZ and the rest stay crossbows, without the
+			// loading bar, like the guns)
+			return;
+		}
 		int total;
 		switch (how) {
 			case EAT, DRINK, BRUSH, TOOT_HORN -> total = stack.getUseDuration(player);
 			case BOW -> total = BOW_TICKS;
-			case CROSSBOW -> total = CrossbowItem.getChargeDuration(stack, player);
 			case TRIDENT -> total = TRIDENT_TICKS;
 			default -> total = 0;
 		}
@@ -62,7 +65,7 @@ public final class UseBar {
 			return;
 		}
 		float share = Mth.clamp((player.getTicksUsingItem() + delta.getGameTimeDeltaPartialTick(false)) / total, 0.0F, 1.0F);
-		boolean charge = how == ItemUseAnimation.BOW || how == ItemUseAnimation.CROSSBOW || how == ItemUseAnimation.TRIDENT;
+		boolean charge = how == ItemUseAnimation.BOW || how == ItemUseAnimation.TRIDENT;
 		int color = charge && share >= 1.0F ? FULL : how == ItemUseAnimation.EAT ? FOOD : how == ItemUseAnimation.DRINK ? DRINK : OTHER;
 		int frame = 2;
 		int[] at = HudZones.place(HudZones.BELOW, "jaymospowers:use_bar", ROW, WIDTH + frame, HudStyle.BAR_H + frame);

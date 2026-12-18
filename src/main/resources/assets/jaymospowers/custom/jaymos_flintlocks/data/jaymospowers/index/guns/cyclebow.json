@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.cyclebow.name",
+  "display": "jaymospowers:cyclebow_display",
+  "data": "jaymospowers:cyclebow_data",
+  "tooltip": "jaymospowers.gun.cyclebow.desc",
+  "type": "pistol",
+  "sort": 1
+}
