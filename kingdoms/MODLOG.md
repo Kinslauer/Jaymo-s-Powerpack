@@ -27190,3 +27190,13 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 
 - Hint 440: a blade thrown with half a charge sticks where it lands, what it does by where it went in, and Pull it out on the ] wheel (Powers' stuck blades, Andy 2026-12-18).
 - Built; not played.
+
+## 0.22.75 (2026-12-18): siege engines, part 1: building from plans, and the trebuchet (#3735)
+
+- **Trebuchet Plans** (paper, string and a log): use them on open, level ground and the trebuchet's outline is staked out. Strike it with any hammer, the next part's material in your other hand, and it goes up part by part: rails, cross beams, uprights, braces, the iron axle (forged iron Large Plates from the Tool Station), the arm, the counterweight box, its stones, the sling, the winch. Ten strikes in all. The action bar names what the next part needs; the plans' tooltip lists the whole.
+- **Loading**: use it with an empty hand four times to winch the arm down, then put a stone or a **Fire Pot** (flower pot, coal and string) in the sling. Each step shows on the engine itself as the arm comes down and the load sits in the sling.
+- **Aiming**: sneak-use (or use with an empty hand once it's loaded) to sit at it. It turns slowly to your view, your pitch sets the release, and a faint arc with a landing ring shows where it will land. Attack to loose. A stone breaks walls like the war parties' mangonel stones, only harder; a fire pot bursts into fire.
+- **Damage and mending**: it wears under hits, mends 20% a strike with planks, logs or a forged iron plate in your other hand, and wrecked it leaves a quarter of its materials. Sneak and strike it with a hammer to take it apart for three quarters back and the plans.
+- A player's stone digs its crater by the same rules as a player's ship gun.
+- Classes: `SiegeEngine` (the base every engine shares), `SiegeEngines` (plans, needs, the loose packet), `Trebuchet`, `SiegeStone` (now also thrown by players and as fire pots), client `TrebuchetRenderer`, `SiegeEngineClient` (attack to loose, the arc).
+- Built; not played.
