@@ -7,9 +7,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,28 +36,8 @@ public final class WeaponModGuns {
 		if (speed <= 0.0) {
 			return;
 		}
-		Vec3 dir = v.scale(1.0 / speed);
-		Vec3 eye = shot.position();
-		// (class trees) Steady Aim widens it, standing still and crouched
-		double cosLimit = Math.cos(Math.toRadians(ClassPerks.MARKSMAN_AIM_DEGREES + Workshop.aimDegrees(shooter)));
-		LivingEntity best = null;
-		double bestCos = cosLimit;
-		AABB box = new AABB(eye, eye.add(dir.scale(ClassPerks.MARKSMAN_AIM_REACH))).inflate(4.0);
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != shooter && e.isAlive() && !e.isSpectator() && !e.isAlliedTo(shooter))) {
-			Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
-			double d = to.length();
-			if (d < 1.0 || d > ClassPerks.MARKSMAN_AIM_REACH) {
-				continue;
-			}
-			double cos = to.dot(dir) / d;
-			if (cos > bestCos && shooter.hasLineOfSight(target)) {
-				bestCos = cos;
-				best = target;
-			}
-		}
-		if (best != null) {
-			dir = best.getBoundingBox().getCenter().subtract(eye).normalize();
-		}
+		// (class trees) Steady Aim widens it, standing still and crouched (Workshop#assist)
+		Vec3 dir = Workshop.assist(level, shooter, shot.position(), v.scale(1.0 / speed));
 		shot.setDeltaMovement(dir.scale(speed * (1.0 + ClassPerks.MARKSMAN_RANGE)));
 		// (0.7.184) Steady Aim: fired from a crouch, harder again
 		double bonus = ClassPerks.MARKSMAN_DAMAGE + (shooter.isShiftKeyDown() ? ClassPerks.MARKSMAN_STEADY : 0.0);

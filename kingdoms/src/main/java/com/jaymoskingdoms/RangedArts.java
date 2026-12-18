@@ -419,6 +419,10 @@ public final class RangedArts {
 			EarlyGuns.load(weapon, one);
 			return true;
 		}
+		if (TaczGuns.any(weapon)) {
+			// a TaCZ gun's own reload, done at once (TaczPerks): its rounds taken from the pack as TaCZ takes them
+			return TaczPerks.rushReload(player, weapon);
+		}
 		if (Javelins.WEAPONMOD_LOADED && WeaponModGuns.canReload(weapon)) {
 			return WeaponModGuns.reloadReal(level, player, weapon);
 		}
@@ -558,6 +562,10 @@ public final class RangedArts {
 		if (EarlyGuns.loaded(gun)) {
 			EarlyGuns.unload(gun);
 			return true;
+		}
+		if (TaczGuns.any(gun)) {
+			// a TaCZ gun fires what's in it: a round out of its magazine
+			return TaczGuns.spend(gun) || player.hasInfiniteMaterials();
 		}
 		if (Javelins.WEAPONMOD_LOADED && WeaponModGuns.reloaded(gun)) {
 			WeaponModGuns.unload(gun);

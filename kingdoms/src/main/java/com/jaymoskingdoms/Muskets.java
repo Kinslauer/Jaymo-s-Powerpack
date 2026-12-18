@@ -41,10 +41,13 @@ final class Muskets {
 	static final int CHECK = 100;
 	/** He fires from this far to this far (blocks). */
 	static final double NEAREST = 3.0, FURTHEST = 26.0;
-	/** Reloading takes this long (ticks), plus up to {@link #JITTER} more. */
-	static final int RELOAD = 120, JITTER = 40;
-	/** A ball hits for this much (WeaponMod's own musket hits for 20; a Dread musketeer hits for 18). */
-	static final float DAMAGE = 18.0F;
+	/**
+	 * Reloading takes this long (ticks), plus up to {@link #JITTER} more: the player's TaCZ musket's reload, 3.2 s
+	 * (tools/gen_tacz_flintlocks.py's GUNS), the same gun in the same hands (Andy, 2026-12-18), give or take a fumble.
+	 */
+	static final int RELOAD = 64, JITTER = 16;
+	/** A ball hits for this much: the player's TaCZ musket's ball (and WeaponMod's own musket's), the same gun. */
+	static final float DAMAGE = 20.0F;
 	/** How fast the ball flies, and how wide it may stray. */
 	static final float SPEED = 4.0F, SPREAD = 2.5F;
 
@@ -162,6 +165,11 @@ final class Muskets {
 			GunJams.misfire(level, folk);
 			return;
 		}
+		// a wet pan flashes and nothing more, as a player's flintlock does (TaczPerks): his ball stays in
+		if (TaczPerks.wetMisfire(folk)) {
+			TaczPerks.flash(level, folk);
+			return;
+		}
 		// a ball from his pouch: none left, no shot till he restocks (MobAmmo)
 		if (!MobAmmo.spend(folk, MobAmmo.Kind.SHOT)) {
 			return;
@@ -188,7 +196,12 @@ final class Muskets {
 		Vec3 muzzle = folk.getEyePosition().add(new Vec3(dx, dy, dz).normalize().scale(1.1));
 		level.sendParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.1, 0.1, 0.1, 0.02);
 		level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 2, 0.05, 0.05, 0.05, 0.01);
-		level.playSound(null, folk.getX(), folk.getY(), folk.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
-			0.9F, 1.7F + level.getRandom().nextFloat() * 0.2F);
+		// on TaCZ, the musket's own report, as the player's sounds to those around
+		String gun = TaczGuns.name(folk.getMainHandItem());
+		if (!PowersCompat.gunSound(folk, TaczGuns.OURS + (gun.isEmpty() ? "musket" : gun), "shoot_3p", EarlyGuns.REPORT_RANGE, 1.0F,
+			0.9F + level.getRandom().nextFloat() * 0.2F)) {
+			level.playSound(null, folk.getX(), folk.getY(), folk.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
+				0.9F, 1.7F + level.getRandom().nextFloat() * 0.2F);
+		}
 	}
 }

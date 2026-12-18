@@ -242,9 +242,10 @@ public final class Powderheads {
 	private static boolean marksman(Villager v, ServerPlayer player, SimpleContainer pack) {
 		boolean blunderbuss = false, gun = false;
 		for (ItemStack s : player.getInventory().getNonEquipmentItems()) {
-			if (s.is(ClassPerks.GUNS)) {
+			// (a TaCZ gun of the future's needs no powder: only ours, the black-powder ones, count)
+			if (s.is(ClassPerks.GUNS) && (!TaczGuns.any(s) || !TaczGuns.name(s).isEmpty())) {
 				gun = true;
-				blunderbuss |= BuiltInRegistries.ITEM.getKey(s.getItem()).equals(BLUNDERBUSS);
+				blunderbuss |= BuiltInRegistries.ITEM.getKey(s.getItem()).equals(BLUNDERBUSS) || TaczGuns.is(s, "blunderbuss");
 			}
 		}
 		if (!gun || player.distanceTo(v) > 8.0) {

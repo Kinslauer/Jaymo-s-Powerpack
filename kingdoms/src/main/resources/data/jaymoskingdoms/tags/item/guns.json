@@ -36,6 +36,10 @@
     "jaymoskingdoms:musketoon",
     "jaymoskingdoms:fire_cannon",
     "jaymoskingdoms:handgonne",
-    "jaymoskingdoms:arquebus"
+    "jaymoskingdoms:arquebus",
+    {
+      "id": "tacz:modern_kinetic_gun",
+      "required": false
+    }
   ]
 }
