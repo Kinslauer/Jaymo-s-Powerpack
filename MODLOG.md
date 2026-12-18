@@ -16732,3 +16732,19 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17).
 - When one ends, a button still held stays dead until you let go, and every click is swallowed for 2 more seconds (`HandsOff.GRACE_MS`).
 - Struggles still count a swing at nothing (`StruggleKeys` reads attack as it really is). The ultimate film's skip reads the real keys too (`HandsOff.raw`).
 - Built; not played.
+
+## 0.36.15 (2026-12-18): Item crumbs never crash on an empty stack (#3674)
+
+- 26.3 crashes on an item particle built from an empty stack. Effects that show crumbs or chips from a stack that can empty while they play now skip the crumbs instead: drafting table, dinosaur eating, thrown gravity rocks, nanite mineral bites, mortar strokes, gem chips on the lapidary wheel (sparks instead), eating, self-revive and patching up while downed.
+- Found while fixing the Deck server crash from a villager drinking with an empty hand. Built; not played.
+
+## 0.36.16 (2026-12-18): Solid progress bars, give-up warning, /reincarnate (#3676)
+
+- **Bars**: every hold bar (giving up, bled dry, reviving, getting up, lifting) and every gauge over the hotbar is one
+  solid bar that fills smoothly, not three or five pieces filling in turn (Andy: "these segmented bars need to be
+  continuous"). Counted squares (chops, tugs) and contests are unchanged. `client.hud.HudBars`.
+- **/reincarnate [player]** (ops, and the single-player owner, as /unlockall): ends the character for good whatever the
+  rolls: the black, the death screen's Reincarnate, then the wipe and a new life. Works down, carried or left for dead;
+  not on one already being made anew or in Limbo. /deadcharacters shows it as "ended by /reincarnate". `Reincarnate`.
+- A giving-up or bleed-out death that something refuses outright is now logged with who it was credited to. `Downed.finish`.
+- Built; not played.

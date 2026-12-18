@@ -26790,3 +26790,18 @@ Built; not played.
 - `McaShoulderSurfingBodyMixin`.
 - Checked in a cloud dev game with Powers, Kingdoms, Kitchen, MCA, Better Combat and the body-drawing mods: the stands were
   invisible before (armour and sword only) and show after. Not played in the full pack.
+
+## 0.22.29 (2026-12-18): Fix the Deck server crash when a villager drinks with an empty hand (#3674)
+
+- **Crash** (Deck server, 2026-12-17 7:37 PM ET, "Exception in server tick loop"): `WaterChores.drank` made drink drops from whatever the villager held in the errand's hand slot. When they wrung a wet cloth that slot was already empty, and 26.3 refuses to build an item particle from nothing ("Item must be non-empty"), which stopped the whole server.
+- They still drink (sound, thirst gone); the drops only show when there's a cup in their hand.
+- The same empty-item guard now sits on every other server effect here that shows crumbs or chips from a stack that can run out while it plays: guard meals, café dishes, camp suppers, handed food, whale cuts, spear pins.
+- Built; not played. The Deck needs the new Kingdoms jar.
+
+## 0.22.30 (2026-12-18): Giving up works as a captive (#3676)
+
+- **Giving up and bleeding out land again for a downed captive** (Andy: "i did give up 3 times and nothing happened"):
+  the death is dealt as a last blow from whoever felled you, and a captor (or anyone who leaves a downed player lying:
+  townsfolk, golems, barbarians taking you alive) had their blows held back, so the bar filled and emptied with you still
+  lying there. A death being let come (Powers' finishing mark) now goes through. `Downed`.
+- Built; not played.
