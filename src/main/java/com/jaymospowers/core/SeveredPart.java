@@ -851,13 +851,7 @@ public class SeveredPart extends Entity {
 
 	/** Carried: it hangs from the carrier's right hand, swinging a little as they go (both sides, so it stays put). */
 	private void carried(Player carrier) {
-		float yaw = carrier.yBodyRot * Mth.DEG_TO_RAD;
-		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
-		Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
-		double hang = (part() == Dismember.HEAD ? HEAD_HANG : LIMB_HANG) * bodyHeight() / 1.8 + MIDDLE;
-		// the hand follows the carrier's size (a child, a giant form)
-		double size = carrier.getScale();
-		Vec3 at = carrier.position().add(right.scale(HAND_RIGHT * size)).add(ahead.scale(HAND_AHEAD * size)).add(0.0, HAND_UP * size - hang, 0.0);
+		Vec3 at = heldAt(carrier, 1.0F);
 		this.setPos(at.x, at.y, at.z);
 		this.setDeltaMovement(Vec3.ZERO);
 		this.setYRot(carrier.yBodyRot);
@@ -869,6 +863,40 @@ public class SeveredPart extends Entity {
 			this.spinO = this.spin;
 			this.spin = Mth.sin(stride * 0.6662F) * CARRY_SWAY * Math.min(1.0F, carrier.walkAnimation.speed() * 2.0F + 0.15F);
 		}
+	}
+
+	/**
+	 * Where it hangs from {@code carrier}'s right hand, {@code partial} of the way from last tick to this one (1 = now): the
+	 * carrier's body facing and position at that moment, so a frame drawn between ticks has it in the hand, not where the
+	 * hand was a tick ago. Either side.
+	 */
+	public Vec3 heldAt(Player carrier, float partial) {
+		float yaw = Mth.rotLerp(partial, carrier.yBodyRotO, carrier.yBodyRot) * Mth.DEG_TO_RAD;
+		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
+		double hang = (part() == Dismember.HEAD ? HEAD_HANG : LIMB_HANG) * bodyHeight() / 1.8 + MIDDLE;
+		// the hand follows the carrier's size (a child, a giant form)
+		double size = carrier.getScale();
+		return carrier.getPosition(partial).add(right.scale(HAND_RIGHT * size)).add(ahead.scale(HAND_AHEAD * size))
+			.add(0.0, HAND_UP * size - hang, 0.0);
+	}
+
+	/**
+	 * Andy (2026-12-18, clip 13-01-29: "the limbs glitch when held"): a part in someone's hand is put there by each side on
+	 * its own every tick ({@link #carried}), but the server's moves still reached the clients and snapped it to where the
+	 * server had the hand (a tick or more ago, by the server's idea of which way the carrier's body faced), so it jumped
+	 * between two places every frame or two. Held, the client's own answer wins; loose, the server's moves come through as
+	 * ever.
+	 */
+	@Override
+	protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
+		return new net.minecraft.world.entity.InterpolationHandler.NoOpInterpolationHandler() {
+			@Override
+			public boolean interpolateTo(net.minecraft.world.entity.@org.jspecify.annotations.Nullable PositionPath position, float yRot,
+				float xRot, boolean hasRotation) {
+				return Carry.carrierOf(SeveredPart.this) != null;
+			}
+		};
 	}
 
 	/** Carried off in a bird's talons: it hangs this far below the bird's feet (blocks). */
