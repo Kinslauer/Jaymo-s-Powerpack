@@ -925,7 +925,7 @@ public final class Tables {
 		}
 		Entity e = t.level.getEntity(who);
 		if (e != null) {
-			return Introductions.knows(viewer, e) || e.getAttached(ZFighterFolk.PART) != null ? s.name : Introductions.called(viewer, e).getString();
+			return Introductions.knows(viewer, e) && !FutureLabels.android(e) || Introductions.partNamed(e) ? s.name : Introductions.called(viewer, e).getString();
 		}
 		return (s.player != null ? Introductions.stranger() : Component.translatable("entity.minecraft.villager")).getString();
 	}

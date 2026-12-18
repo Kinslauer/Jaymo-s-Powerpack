@@ -18,7 +18,7 @@ abstract class McaIntroNameMixin {
 	@Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
 	private void jaymoskingdoms$unasked(CallbackInfoReturnable<Component> cir) {
 		VillagerEntityMCA self = (VillagerEntityMCA)(Object)this;
-		if (self.level().isClientSide() && !Introductions.knownHere(self)) {
+		if (self.level().isClientSide() && (!Introductions.knownHere(self) || com.jaymoskingdoms.FutureLabels.android(self))) {
 			// (Andy's refusal picks c2) or the stand-in they gave you ("The Smith", "Nobody")
 			cir.setReturnValue(Introductions.whatHere(self));
 		}
