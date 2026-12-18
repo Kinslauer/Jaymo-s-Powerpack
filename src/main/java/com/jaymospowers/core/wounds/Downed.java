@@ -2000,15 +2000,23 @@ public final class Downed {
 			return;
 		}
 		DamageSource cause = source != null ? source : FELLED_BY.getOrDefault(player, level.damageSources().generic());
-		boolean down = !isDowned(player) && downable(player) && spared(player, cause) && player.deathTime == 0 && !player.isRemoved();
+		// (Andy, 2026-12-17, a captive at Yrskrot: a Scalebane sellsword's execution and his own give-up each left him at none,
+		// and he was put down again a dozen times over) a death being let come (given up, bled out, an execution: finish) is
+		// never turned into another downing: whatever turned it away, it's Mortality's to roll, as any death is
+		boolean finishing = FINISHING.contains(player);
+		boolean down = !finishing && !isDowned(player) && downable(player) && spared(player, cause) && player.deathTime == 0 && !player.isRemoved();
 		// (so the next one can be traced: whatever turned this death away left it at none)
 		JaymosPowers.LOGGER.warn("{} was left at no health without dying (hit by {}, downed: {}); {}", player.getScoreboardName(),
-			cause.getMsgId(), isDowned(player), down ? "putting them down" : "finishing the death");
+			cause.getMsgId(), isDowned(player), down ? "putting them down" : finishing ? "a last blow: Mortality decides" : "finishing the death");
 		if (down) {
 			goDown(level, player, cause, false);
 			return;
 		}
 		forget(player);
+		if (finishing && !Mortality.lets(player, cause)) {
+			// (left for dead: Mortality has laid them out to wake, health and all)
+			return;
+		}
 		player.die(cause);
 	}
 

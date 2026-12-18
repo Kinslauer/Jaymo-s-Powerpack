@@ -235,7 +235,9 @@ public final class CaptiveConduct {
 		// (Andy, 2026-11-14) "before they end it": the killing blow on a doomed captive, already down, takes the shackle off
 		// with them; their death isn't a capture (Captors#take asks executed)
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
-			if (entity instanceof ServerPlayer player && doomed(player) && Downed.isDowned(player)) {
+			// (Powers' last blow lifts the downed mark before it lands: its finishing tag says they were lying there)
+			if (entity instanceof ServerPlayer player && doomed(player)
+				&& (Downed.isDowned(player) || player.entityTags().contains("jaymospowers.finishing"))) {
 				EXECUTED.put(player.getUUID(), player.level().getGameTime() + EXECUTED_TICKS);
 				StoryHard.release(player);
 				forget(player);
