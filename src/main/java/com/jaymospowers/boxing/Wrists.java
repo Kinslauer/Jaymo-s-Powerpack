@@ -187,7 +187,7 @@ public final class Wrists {
 		if (piece.isEmpty()) {
 			return;
 		}
-		if (Bonds.clinging(piece)) {
+		if (Bonds.clinging(player, piece)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.wrists.stuck").withStyle(ChatFormatting.GRAY));
 			return;
 		}

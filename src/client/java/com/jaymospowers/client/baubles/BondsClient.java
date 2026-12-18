@@ -14,6 +14,8 @@ public final class BondsClient {
 	}
 
 	public static void init() {
+		// tooltips have no player of their own: the one looking is ours (creative shows unknown things' powers)
+		Bonds.viewer = () -> Minecraft.getInstance().player;
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			if (!Bonds.needs(stack)) {
 				return;
@@ -24,16 +26,19 @@ public final class BondsClient {
 			}
 			if (Bonds.bonded(player, stack)) {
 				lines.add(Component.translatable("tooltip.jaymospowers.bonded", Bonds.bonds(player).size(), Bonds.MOST).withStyle(ChatFormatting.LIGHT_PURPLE));
+			} else if (player.isCreative()) {
+				lines.add(Component.translatable("tooltip.jaymospowers.creative_unbonded").withStyle(ChatFormatting.DARK_GRAY));
 			} else {
 				lines.add(Component.translatable("tooltip.jaymospowers.unbonded").withStyle(ChatFormatting.DARK_GRAY));
 			}
-			addCurse(stack, lines);
+			addCurse(player, stack, lines);
 		});
 	}
 
-	private static void addCurse(ItemStack stack, java.util.List<Component> lines) {
+	/** A curse's line once it has shown itself; in creative always, since it works there unbonded (to be tried). */
+	private static void addCurse(Player player, ItemStack stack, java.util.List<Component> lines) {
 		String curse = Bonds.curse(stack);
-		if (curse != null && Bonds.curseShown(stack) && (Bonds.has(stack, Bonds.BOND) || Bonds.has(stack, Bonds.KNOWN))) {
+		if (curse != null && (player.isCreative() || Bonds.curseShown(stack) && (Bonds.has(stack, Bonds.BOND) || Bonds.has(stack, Bonds.KNOWN)))) {
 			lines.add(Component.translatable("tooltip.jaymospowers.curse." + curse).withStyle(ChatFormatting.DARK_RED));
 		}
 	}

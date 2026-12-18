@@ -119,8 +119,13 @@ public final class SentientBlades {
 
 	/** The lines a known blade's lore adds: its name and what it wants. */
 	static List<Component> lore(ItemStack stack) {
+		return lore(stack, false);
+	}
+
+	/** {@link #lore(ItemStack)}, or with {@code evenUnknown} the lines a blade not yet known will show once it is. */
+	static List<Component> lore(ItemStack stack, boolean evenUnknown) {
 		String purpose = will(stack);
-		if (purpose == null || ItemBonds.unknown(stack)) {
+		if (purpose == null || !evenUnknown && ItemBonds.unknown(stack)) {
 			return List.of();
 		}
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -137,7 +142,7 @@ public final class SentientBlades {
 	/** Whether {@code player} holds a blade with a will, bonded to them. */
 	static boolean wields(ServerPlayer player) {
 		ItemStack held = player.getMainHandItem();
-		return will(held) != null && ItemBonds.bonded(player, held);
+		return will(held) != null && ItemBonds.works(player, held);
 	}
 
 	// ---- what it says ------------------------------------------------------------------------------------------------
@@ -156,7 +161,7 @@ public final class SentientBlades {
 		long now = server.overworld().getGameTime();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ItemStack blade = player.getMainHandItem();
-			if (will(blade) == null || !ItemBonds.bonded(player, blade) || !player.isAlive()) {
+			if (will(blade) == null || !ItemBonds.works(player, blade) || !player.isAlive()) {
 				continue;
 			}
 			Mood m = MOODS.computeIfAbsent(player.getUUID(), k -> new Mood());
@@ -189,7 +194,7 @@ public final class SentientBlades {
 	private static void struck(ServerPlayer player, LivingEntity victim) {
 		ItemStack blade = player.getMainHandItem();
 		String purpose = will(blade);
-		if (purpose == null || !ItemBonds.bonded(player, blade)) {
+		if (purpose == null || !ItemBonds.works(player, blade)) {
 			return;
 		}
 		boolean wrong = switch (purpose) {
@@ -207,7 +212,7 @@ public final class SentientBlades {
 	private static void killed(ServerPlayer player, LivingEntity victim, DamageSource source) {
 		ItemStack blade = player.getMainHandItem();
 		String purpose = will(blade);
-		if (purpose == null || !ItemBonds.bonded(player, blade)) {
+		if (purpose == null || !ItemBonds.works(player, blade)) {
 			return;
 		}
 		boolean pleasing = switch (purpose) {

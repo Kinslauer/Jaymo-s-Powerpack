@@ -165,9 +165,31 @@ public final class Bonds {
 		return false;
 	}
 
-	/** Whether this stack does anything for {@code player}: it needs no bond, or they are bonded to it. */
+	/**
+	 * Whether this stack does anything for {@code player}: it needs no bond, they are bonded to it, or they are in creative
+	 * (Andy, 2026-12-18: "when in creative all baubles should unlock without the req"). Creative writes no bond: back in
+	 * survival an unbonded thing waits for its rest again.
+	 */
 	public static boolean works(Player player, ItemStack stack) {
-		return !needs(stack) || bonded(player, stack);
+		return !needs(stack) || player.isCreative() || bonded(player, stack);
+	}
+
+	/**
+	 * Who is looking at a tooltip just now: the local player on a client ({@code BondsClient} sets it), else nobody.
+	 * Tooltips have no player of their own, and a player in creative sees what an unknown thing does.
+	 */
+	public static java.util.function.Supplier<@Nullable Player> viewer = () -> null;
+
+	/**
+	 * Whether a tooltip keeps {@code stack}'s powers hidden: it is {@link #unknown} and the one looking isn't in creative
+	 * (creative shows it without making it known, so back in survival it is hidden again).
+	 */
+	public static boolean hiddenInTooltip(ItemStack stack) {
+		if (!unknown(stack)) {
+			return false;
+		}
+		Player looking = viewer.get();
+		return looking == null || !looking.isCreative();
 	}
 
 	/** Whether {@code stack}'s powers are still hidden: a found thing no one has studied or used long enough. */
@@ -279,6 +301,14 @@ public final class Bonds {
 		return "clinging".equals(curse(stack)) && has(stack, BOND);
 	}
 
+	/**
+	 * Whether {@code stack} won't come off {@code player}: it {@link #clinging clings}, and they aren't in creative, where
+	 * nothing clings (Andy's pick, 2026-12-18: curses still work there to be tried, but it always comes off).
+	 */
+	public static boolean clinging(Player player, ItemStack stack) {
+		return !player.isCreative() && clinging(stack);
+	}
+
 	/** Lets go of the bond {@code id}. A clinging curse refuses. Returns whether it was let go. */
 	public static boolean unbond(ServerPlayer player, UUID id) {
 		List<Bond> bonds = new ArrayList<>(bonds(player));
@@ -293,7 +323,7 @@ public final class Bonds {
 		}
 		for (ItemStack stack : carried(player)) {
 			if (id.equals(idOf(stack))) {
-				if (clinging(stack)) {
+				if (clinging(player, stack)) {
 					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.5F);
 					return false;
 				}

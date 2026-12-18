@@ -320,6 +320,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		WeaponDeedsTooltips.register();
 		// what a weapon asks of its wielder and how it grows with them (GearDemands)
 		GearDemandsTooltips.register();
+		CreativeRelicTooltips.register();
 		// the dog: its whistle wheel, tricks drawn, looks (DogTricks, Hounds)
 		com.jaymoskingdoms.client.dog.DogTricksClient.register();
 		FamiliarClient.register();

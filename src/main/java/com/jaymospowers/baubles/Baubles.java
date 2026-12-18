@@ -578,7 +578,8 @@ public final class Baubles {
 		for (ItemStack stack : saved) {
 			if (!stack.isEmpty() && Bonds.works(player, stack)) {
 				stack.getItem().inventoryTick(stack, player.level(), player, null);
-				if (Bonds.needs(stack) && player.tickCount % Bonds.USE_STEP == 0 && Bonds.use(stack, Bonds.USE_STEP)) {
+				// (wear only counts toward knowing it while bonded: creative's unbonded wear makes nothing known for good)
+				if (Bonds.needs(stack) && Bonds.bonded(player, stack) && player.tickCount % Bonds.USE_STEP == 0 && Bonds.use(stack, Bonds.USE_STEP)) {
 					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9F, 1.3F);
 					mirror(player, saved);
 				}

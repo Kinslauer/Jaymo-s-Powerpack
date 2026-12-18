@@ -284,6 +284,24 @@ public final class Relics {
 			.orElse(ItemStack.EMPTY);
 	}
 
+	/**
+	 * What an unknown relic does, as its lore will say once it is known (its passive, what that does, a sentient blade's name
+	 * and will): a player in creative sees these lines on the tooltip without making it known (Andy's picks, 2026-12-18).
+	 * Empty for a relic already known, and for anything else.
+	 */
+	public static List<Component> unknownLines(ItemStack stack) {
+		Passive passive = passive(stack);
+		if (passive == null || !ItemBonds.unknown(stack)) {
+			return List.of();
+		}
+		List<Component> lines = new ArrayList<>();
+		lines.add(Component.translatable("relic.jaymoskingdoms.passive", Component.translatable("relic.jaymoskingdoms." + passive.key()))
+			.withStyle(ChatFormatting.GOLD));
+		lines.add(Component.translatable("relic.jaymoskingdoms." + passive.key() + ".desc").withStyle(ChatFormatting.GRAY));
+		lines.addAll(SentientBlades.lore(stack, true));
+		return lines;
+	}
+
 	/** The passive a stack carries, if it's a relic. */
 	static @Nullable Passive passive(@Nullable ItemStack stack) {
 		if (stack == null || stack.isEmpty()) {

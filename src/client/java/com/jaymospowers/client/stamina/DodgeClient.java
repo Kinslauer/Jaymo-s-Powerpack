@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The dodge on this side (see {@link Dodge}): the Dodge key (Left Alt). It goes the way the movement keys point, any way, at
- * once, and the server is told. One press: let go before {@link Dodge#ROLL_HOLD_TICKS} it's the dash; held, the dash goes on
+ * The dodge on this side (see {@link Dodge}): the Dodge key (Left Alt). It goes the way the movement keys point, any way
+ * (back with none held), at once, and the server is told. One press: let go before {@link Dodge#ROLL_HOLD_TICKS} it's the dash; held, the dash goes on
  * into the roll (once, till you're back upright); still held as the roll comes onto its feet you go on down into prone. A
  * press in a dodge's last {@link #BUFFER} ticks of cooldown is kept and goes as it ends, so dashes run into each other.
  * <p>It's the same in combat mode: on the ground its own dash no longer answers ({@code ClientCombatMixin}); in the
@@ -547,10 +547,11 @@ public final class DodgeClient {
 		Input input = player.input.keyPresses;
 		float forward = (input.forward() ? 1.0F : 0.0F) - (input.backward() ? 1.0F : 0.0F);
 		float strafe = (input.left() ? 1.0F : 0.0F) - (input.right() ? 1.0F : 0.0F);
-		boolean locked = com.jaymospowers.client.LockOnClient.locked() != null;
 		if (forward == 0.0F && strafe == 0.0F) {
-			// nothing held: back when locked on to a foe, forward otherwise (and always on landing)
-			forward = landing || !locked ? 1.0F : -1.0F;
+			// (Andy, 2026-12-18: "pressing alt wihtout a movement input should always do the quick backdodge ... hold should
+			// still roll as now") nothing held: the quick dash back, locked on or not; held, it goes on into the roll back
+			// along the same way, then prone. A landing roll still goes forward.
+			forward = landing ? 1.0F : -1.0F;
 		}
 		// the movement keys turned to the world by the player's facing (as vanilla's own input is)
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;

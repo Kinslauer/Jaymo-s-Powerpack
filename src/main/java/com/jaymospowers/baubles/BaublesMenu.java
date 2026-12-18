@@ -56,7 +56,7 @@ public class BaublesMenu extends AbstractContainerMenu {
 
 				@Override
 				public boolean mayPickup(Player player) {
-					return !Bonds.clinging(this.getItem());
+					return !Bonds.clinging(player, this.getItem());
 				}
 
 				@Override

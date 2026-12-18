@@ -89,7 +89,7 @@ public class BaubleItem extends Item {
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
 		builder.accept(Component.translatable("item.jaymospowers.bauble.slot", this.slotName()).withStyle(ChatFormatting.GRAY));
-		if (Bonds.unknown(stack)) {
+		if (Bonds.hiddenInTooltip(stack)) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.unknown").withStyle(ChatFormatting.DARK_PURPLE));
 			return;
 		}
