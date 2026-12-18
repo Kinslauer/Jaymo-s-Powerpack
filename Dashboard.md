@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3734 splats - soft things thrown with a held Q splat where they land (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3732 held heads and limbs stay in the hand (Powers, 2026-12-18)
 - [ ] #3731 Plate carriers come only off the body (Powers, Kingdoms, 2026-12-18)
 - [ ] #3730 TaCZ reloads at your pace (Powers, Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3674 Item crumbs never crash on an empty stack (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3673 Within editor stands show again (Kingdoms, 2026-12-17)
 - [ ] #3672 man and woman on the life story's first page stop popping in and out (Kingdoms, 2026-12-17)
-- [ ] #3671 No swings or item use in cutscenes or while something else has your body (Powers, Kingdoms, Kitchen, 2026-12-17)
-- …and 1627 older ones.
+- …and 1628 older ones.
 
 ## Health
 
