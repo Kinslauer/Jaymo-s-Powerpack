@@ -27030,3 +27030,12 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Clips**: 25 heavy hit reactions from SolarMoon's Spirit of Fight (GPL v3), converted by tools/sof_clips.py; credit in licenses/spirit-of-fight.
 - **NPCs**: MobCombat.hitClip plays one on a humanoid NPC for everyone watching, as its swings are drawn (Powers' HitClips calls it).
 - Built; not played.
+
+## 0.22.58 (2026-12-18): Vindicators fight with Spirit of Fight's moves (#3714)
+
+- An angry vindicator stands and walks in its own combat stance, axe ready, instead of the plain stance. Guards, parries and stuns still show as before.
+- Its blows are its own three: a swipe; a counter swing when it was struck in the last moment and a half; a running blow when it charges in.
+- Each blow is never drawn quicker than three quarters of its clip's own pace.
+- New sound: the near miss chime (Spirit of Fight's perfect-dodge sound) for Powers' near miss.
+- Spirit of Fight's licence notice lists the new clips and the sound.
+- Built; not played.

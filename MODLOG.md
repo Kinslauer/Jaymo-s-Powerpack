@@ -17021,3 +17021,10 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Weapon-path hits** (Andy's Spirit of Fight picks m4 and q5, "build it for every weapon now"): a string blow no longer takes in a cone in front. It takes in what its weapon passes through, read from the swing it's drawn with. A thrust (stab, lunge, jab, the hammer's ram) hits along where you look; a chop (overhead, slam, vertical cut, uppercut) hits a narrow upright plane ahead down to the ground; a sweep (horizontal cut, swipe, hook, anything else) goes 80 degrees round each way at body height, reaching the side it starts from first and the far side up to 4 ticks later. combat/strings/SwingPath, StringEngine.
 - A swing that misses on screen misses, and the lock-on no longer pulls a blow onto a foe off its path. The whirlwind's turns still take in everyone round about. NPCs' own swings are unchanged.
 - Built; not played.
+
+## 0.36.39 (2026-12-18): The near miss for the agile (#3714)
+
+- A dodge started in the last moment before a blow lands (the perfect dodge that readies the dodge counter) now leaves a grey afterimage where you stood and rings a chime, if you have 20 Agility or more.
+- The chime is Spirit of Fight's perfect-dodge sound when Kingdoms is installed, the amethyst chime without it.
+- The dodge counter itself is unchanged.
+- Built; not played.
