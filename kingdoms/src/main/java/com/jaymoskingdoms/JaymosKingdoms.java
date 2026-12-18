@@ -565,6 +565,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TierHiding.register();
 		// a realm's smiths sell better-forged gear to those it thinks well of (with Jaymo's Powers)
 		GradedTrades.register();
+		// (Andy, 2026-12-18) and a rich kingdom's armourers sell siege engine plans
+		SiegePlanSales.register();
 		// 0.7.85: a disarmed guard draws a sidearm or goes for a weapon on the ground
 		Rearm.register();
 		// ranged NPCs' sidearms, and what they carry shown on their bodies
