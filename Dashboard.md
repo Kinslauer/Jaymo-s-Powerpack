@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 16:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 17:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3782 Siege engines part 15c: war parties bring a covered ram to strong gates (Kingdoms, 2026-12-18)
 - [ ] #3781 A-Life towns and the land: towns catch up when you arrive, storms send bands to shelter, rival patrols clash, and you can pay to ride with a caravan (Kingdoms, 2026-12-18)
 - [ ] #3780 Siege engines part 15b: bolt throwers on kingdoms' walls (Kingdoms, 2026-12-18)
 - [ ] #3779 Siege engines part 15a: war parties bring trebuchets (Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3723 leaning while aiming - Q and E lean with a bow, crossbow, gun or javelin readied (Kingdoms, 2026-12-18)
 - [ ] #3722 Downed crawlers stop spinning and wandering into water (Powers, Kingdoms, 2026-12-18)
 - [ ] #3721 Future survivors are dressed for their crew (Powers, Kingdoms, 2026-12-18)
-- [ ] #3720 gun keys win over powers, T inspects, rounds stack in loaded mags (Powers, 2026-12-18)
-- …and 1674 older ones.
+- …and 1675 older ones.
 
 ## Health
 
