@@ -577,7 +577,7 @@ public final class FutureSurvivors {
 			say(level, player, survivor, "marked");
 			return true;
 		}
-		if (!trustedBy(player, survivor)) {
+		if (!trustedBy(player, survivor) && !FutureCampLife.owes(player, survivor)) {
 			ZFighterNpcs.ask(player, survivor, line(level, survivor, MawHoldouts.in(level) && MawHoldouts.warriorborn(player) ? "wary_warrior" : "wary"), List.of());
 			return true;
 		}

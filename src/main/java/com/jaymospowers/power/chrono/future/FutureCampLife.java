@@ -130,13 +130,19 @@ public final class FutureCampLife {
 	/** The leader's and the crew's own options in a trusted player's talk with {@code survivor}. */
 	static void options(ServerLevel level, ServerPlayer player, LivingEntity survivor, List<ZFighterNpcs.Option> options) {
 		FutureCrews.Crew crew = FutureCrews.of(survivor);
-		if (crew == null || !crew.people() || MawHoldouts.in(level) || !survivor.entityTags().contains(LEADER)) {
+		// (a Frostborn recruit takes work from any trooper at an outpost; a crew's from its leader)
+		boolean trooperWork = FutureTroopers.is(survivor) && FutureWakeups.recruit(player);
+		if (!trooperWork && (crew == null || !crew.people() || MawHoldouts.in(level) || !survivor.entityTags().contains(LEADER))) {
 			return;
 		}
 		FutureRoofs.Roof roof = FutureRoofs.at(survivor.blockPosition());
 		Long key = roof == null ? null : FutureRoofs.keyOf(roof.fire());
 		Job job = player.getAttached(JOB);
 		if (job != null && level.getGameTime() > job.until()) {
+			if ("debt".equals(job.kind())) {
+				// (the raiders' debt gone unpaid: they mark you and send for it)
+				FutureWakeups.lapse(level, player, job);
+			}
 			player.removeAttached(JOB);
 			job = null;
 		}
@@ -144,18 +150,25 @@ public final class FutureCampLife {
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.camp.option.work", true, () -> give(level, player, survivor, roof, key)));
 		} else if (key != null && job.camp() == key) {
 			Job held = job;
-			if (held.done() || "fetch".equals(held.kind()) && count(player, held.item()) >= held.need()) {
+			if (held.done() || ("fetch".equals(held.kind()) || "debt".equals(held.kind())) && count(player, held.item()) >= held.need()) {
 				options.add(ZFighterNpcs.Option.of("talk.jaymospowers.camp.option.done", true, () -> pay(level, player, survivor, held)));
 			} else {
 				options.add(ZFighterNpcs.Option.of("talk.jaymospowers.camp.option.again", true, () -> ZFighterNpcs.ask(player, survivor, ask(level, held, roof), List.of())));
 			}
 		}
-		if (FutureCrews.mayJoin(player, crew)) {
+		if (crew != null && FutureCrews.mayJoin(player, crew)) {
 			options.add(ZFighterNpcs.Option.of("talk.jaymospowers.camp.option.join", true, () -> {
 				FutureCrews.join(player, crew);
 				ZFighterNpcs.ask(player, survivor, FutureSurvivors.line(level, survivor, "joined"), List.of());
 			}));
 		}
+	}
+
+	/** {@code player} owes {@code survivor}'s crew (the raiders who dug them out): their leader will hear them out to be paid. */
+	static boolean owes(Player player, LivingEntity survivor) {
+		Job job = player.getAttached(JOB);
+		return job != null && "debt".equals(job.kind()) && survivor.entityTags().contains(LEADER)
+			&& FutureCrews.of(survivor) == FutureCrews.Crew.RAIDERS;
 	}
 
 	/** The leader gives {@code player} a job, by what there is near: a hive, a raid to hold, a camp to walk one of theirs to, else a fetch. */
@@ -204,20 +217,25 @@ public final class FutureCampLife {
 		};
 	}
 
-	private static Component itemName(String id) {
+	static Component itemName(String id) {
 		Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
 		return item.getName(new ItemStack(item));
 	}
 
 	/** The job's done: the fetched things taken, trust and kit given. */
 	private static void pay(ServerLevel level, ServerPlayer player, LivingEntity leader, Job job) {
-		if ("fetch".equals(job.kind())) {
+		if ("fetch".equals(job.kind()) || "debt".equals(job.kind())) {
 			if (count(player, job.item()) < job.need()) {
 				return;
 			}
 			take(player, job.item(), job.need());
 		}
 		player.removeAttached(JOB);
+		if ("debt".equals(job.kind())) {
+			// (what you owed the raiders who dug you out: paid, and nothing more for it)
+			FutureWakeups.paid(level, player, leader);
+			return;
+		}
 		FutureCrews.Crew crew = FutureCrews.of(leader);
 		if (crew != null) {
 			FutureCrews.earn(level, player, crew, REWARD, leader);

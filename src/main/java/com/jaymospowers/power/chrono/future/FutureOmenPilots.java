@@ -169,7 +169,7 @@ public final class FutureOmenPilots {
 		}
 		if (server.getTickCount() % SWEEP_EVERY == 0) {
 			for (Villager pilot : future.getEntities(EntityTypeTest.forClass(Villager.class), e -> e.isAlive() && pilot(e))) {
-				if (future.getNearestPlayer(pilot, GONE_FAR) == null) {
+				if (future.getNearestPlayer(pilot, GONE_FAR) == null && !pilot.entityTags().contains(FutureWakeups.CAMP_PILOT)) {
 					WATCHES.remove(pilot.getUUID());
 					NEXT_TELL.remove(pilot.getUUID());
 					pilot.discard();

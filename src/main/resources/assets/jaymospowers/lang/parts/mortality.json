@@ -77,5 +77,11 @@
 	"message.jaymospowers.pull.snapped": "You snap the shaft off short.",
 	"message.jaymospowers.pull.hold": "A blade won't snap. Hold to work it out.",
 	"message.jaymospowers.pull.nothing": "Nothing is stuck in you.",
-	"message.jaymospowers.pull.ready": "Hold use to pull it out, tap to snap it off."
+	"message.jaymospowers.pull.ready": "Hold use to pull it out, tap to snap it off.",
+	"message.jaymospowers.mortality.wake.future_omen": "You wake to the thud of great steps under you. You're strapped into a seat high on a war machine's back, and it is walking.",
+	"message.jaymospowers.mortality.wake.future_militia": "You wake on a roof among armed strangers. Someone has dressed your wounds and left a rifle by your hand.",
+	"message.jaymospowers.mortality.wake.future_lab": "You wake under white light, strapped to a table. Something has been done to you.",
+	"message.jaymospowers.mortality.wake.future_recruit": "You wake among white plate and cold faces. They're fitting you with a Rig of your own.",
+	"message.jaymospowers.mortality.wake.future_raiders": "You wake to rough hands and laughter. They dug you out, and your pack feels lighter.",
+	"message.jaymospowers.mortality.wake.future_truck": "You wake in the dark of a stalled truck, your wounds bound. Something small is humming over you."
 }

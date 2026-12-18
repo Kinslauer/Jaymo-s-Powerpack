@@ -127,6 +127,7 @@ public final class TakenOut {
 		Downed.knockOut(to, player, Mortality.OUT_AFTER, false, woke, false);
 		// (Andy's wake rule, h2) and carried the rest of the way by one of those who took them: they come round on his shoulder
 		WakeUp.carriedOff(player, to, at, taken.line());
+		taken.after(player);
 		to.playSound(null, at, SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.8F);
 		JaymosPowers.LOGGER.info("{} was taken while out cold ({}) to {}", player.getScoreboardName(), taken.line(), at.toShortString());
 	}

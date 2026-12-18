@@ -33,4 +33,20 @@
 - Classes: `FutureCrews`, `FutureRoofs`, `FutureRaids`, `FutureStreets`, `FutureCampLife`, `FutureItems` (new);
   `FutureHoldouts`, `FutureSurvivors`, `FutureSurvivorMachines`, `FutureTroopers`, `FutureFolk`, `FutureHives`,
   `FutureMachines`, `FutureFlashlights`, `Future`; client `FlashlightBeams` (new), `ChronoPowerClient`.
+- **Future wakeups** (`FutureWakeups`, Andy's picks): left for dead or knocked out cold in the future with no other
+  player within 64 blocks, someone pulls you off the street (a new `Mortality.WAKEUPS` hook, asked before captors, cells
+  and villages; `Mortality.Taken` can carry what happens once you're laid down). A trooper who downed you takes you to
+  its lab, a raider digs you out; otherwise it's a roll of what has a camp loaded within 260 blocks, leaning to the crew
+  camped nearest: an Omen carries you in its spare seat through a pack of the dead to a holdout camp (30-60 s awake,
+  you can shoot), its pilot stays there and the holdouts start at 18 trust; the militia take you in with a rifle, three
+  mags' rounds and 18 trust (raiders -4); the Frostborn lab straps you down on an outpost roof with your gear in two
+  barrels and a lasting change (a grafted Hail Rig piece bound to you, cold-proof skin, or a scar: 1 heart less and a
+  10% limp), 12 heaves to get free, then the alarm and a hunt till you're 100 blocks clear (Frostborn-blooded players
+  roll half and half into a cadet's wake instead: a whole Hail Rig, troopers don't shoot them on sight and give them
+  work, the other crews start at -6); the raiders keep a quarter of your things in their stores and want batteries,
+  iron or bread in 2 days, or they mark you and send a party; a stalled sweeper truck (built of blocks: the trucks had
+  no model in the game) with your wounds dressed and a Worky that asks if you're okay, follows you a minute and chimes
+  the way to the nearest camp. Cold-proofing: `Freezing.immune`, `Feathers`' cold, and `FutureColdProofMixin` on
+  `LivingEntity.canFreeze`. Client `StrapStruggle` sends the heaves. Per tick: a loop over players for the straps (an
+  attachment check each), the Omen ride only while one is riding; marks and debts every 5 s.
 - Built; not played.

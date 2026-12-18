@@ -167,6 +167,7 @@ public final class Future {
 		FutureStreets.init();
 		FutureRaids.init();
 		FutureCampLife.init();
+		FutureWakeups.init();
 		FutureAndroids.init();
 		TinkererWorkshop.init();
 		FutureSurvivorMachines.init();

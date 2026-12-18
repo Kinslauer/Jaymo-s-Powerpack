@@ -165,7 +165,8 @@ public final class FutureCrews {
 	/** {@code player} is {@code crew}'s enemy: marked by them, or carrying the armband of a crew they fight. */
 	public static boolean marked(Player player, Crew crew) {
 		if (crew == Crew.TROOPERS) {
-			return true;
+			// (a Frostborn recruit wears their colours)
+			return joined(player) != Crew.TROOPERS;
 		}
 		if (trust(player, crew) < 0) {
 			return true;
