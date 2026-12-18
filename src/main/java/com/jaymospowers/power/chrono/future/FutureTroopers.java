@@ -139,7 +139,8 @@ public final class FutureTroopers {
 				return InteractionResult.PASS;
 			}
 			// no talk with a soldier at war with everyone: a bark, and the click goes no further (MCA's menu stays shut)
-			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp && level instanceof ServerLevel server) {
+			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer sp && level instanceof ServerLevel server
+				&& !FutureWakeups.recruitTalk(sp, (LivingEntity)entity)) {
 				Component bark = Component.translatable("talk.jaymospowers.trooper.bark." + (1 + server.getRandom().nextInt(BARKS)));
 				// (a bubble over them with Kingdoms, never chat)
 				com.jaymospowers.core.InWorld.say(entity, bark, 0xFFFFFF, 8.0, Component.translatable("talk.jaymospowers.zfighter.says", entity.getDisplayName(), bark));
@@ -276,6 +277,8 @@ public final class FutureTroopers {
 
 	/** A step of its fight: keep or find a target, close in or hold at range, fire; with none, wander now and then. */
 	private static void step(ServerLevel level, Mob man) {
+		// a light in the dark, under the palm
+		FutureFlashlights.npc(level, man);
 		LivingEntity target = man.getTarget();
 		if (!fair(man, target)) {
 			target = nearest(level, man);
@@ -313,7 +316,8 @@ public final class FutureTroopers {
 
 	/** The nearest it can see of what it fights: players, and the androids, mechs, Omens and dead ({@link FutureTrooper#hostileTo}). */
 	private static @Nullable LivingEntity nearest(ServerLevel level, Mob man) {
-		return FutureFolk.nearest(level, man, FutureTrooper.FOLLOW, e -> e instanceof Player || FutureTrooper.hostileTo(e), FutureTroopers::is);
+		return FutureFolk.nearest(level, man, FutureTrooper.FOLLOW,
+			e -> e instanceof Player p && !FutureWakeups.strapped(p) && !FutureWakeups.recruit(p) || FutureTrooper.hostileTo(e), FutureTroopers::is);
 	}
 
 	/** The palm blast, the Rig's own: an instant beam from the right palm (both bodies). */

@@ -153,6 +153,7 @@ public final class Future {
 		ServerTickEvents.END_SERVER_TICK.register(Future::waiting);
 		ServerTickEvents.END_SERVER_TICK.register(FutureStart::tick);
 		FutureGuns.init();
+		FutureItems.init();
 		FutureFlashlights.init();
 		FutureMachines.init();
 		FutureOmens.init();
@@ -162,6 +163,11 @@ public final class Future {
 		FutureOmenPilots.init();
 		FutureTroopers.init();
 		FutureSurvivors.init();
+		FutureRoofs.init();
+		FutureStreets.init();
+		FutureRaids.init();
+		FutureCampLife.init();
+		FutureWakeups.init();
 		FutureAndroids.init();
 		TinkererWorkshop.init();
 		FutureSurvivorMachines.init();

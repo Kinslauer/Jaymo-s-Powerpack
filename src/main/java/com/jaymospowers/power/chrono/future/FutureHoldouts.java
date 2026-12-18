@@ -67,8 +67,17 @@ public final class FutureHoldouts {
 	public static final AttachmentType<Holdout> HOLDOUT = AttachmentRegistry.create(JaymosPowers.id("future_holdout"),
 		builder -> builder.persistent(Holdout.CODEC));
 	/** On a square's spot chunk: looked at, and no building there would do (so it isn't looked at again). */
-	public static final AttachmentType<Boolean> NONE_FIT = AttachmentRegistry.create(JaymosPowers.id("future_holdout_none"),
+	public static final AttachmentType<Boolean> NONE_FIT = AttachmentRegistry.create(JaymosPowers.id("future_holdout_none_2"),
 		builder -> builder.persistent(Codec.BOOL));
+	/**
+	 * The old mark of a square looked at and passed over, kept registered only so saved chunks still read. It was set
+	 * wherever moss carpets on the street failed the camp's check ({@link #clear} took a carpet for a wall), which was most
+	 * of the city: every square is looked at again under {@link #NONE_FIT}.
+	 */
+	public static final AttachmentType<Boolean> OLD_NONE_FIT = AttachmentRegistry.create(JaymosPowers.id("future_holdout_none"),
+		builder -> builder.persistent(Codec.BOOL));
+	/** Thinner than this (blocks) is walked over, not round: a carpet, a snow layer, a pressure plate. */
+	static final double THIN = 0.2;
 
 	/** The squares' size (blocks), and the share of them with a holdout. */
 	static final int CELL = 256;
@@ -136,6 +145,8 @@ public final class FutureHoldouts {
 				Holdout holdout = chunk.getAttached(HOLDOUT);
 				if (holdout != null) {
 					keep(level, chunk, holdout, player);
+					// (the rooftops) its people have taken to the roof over it too
+					FutureRoofs.overHoldout(level, chunk, holdout);
 				} else if (!Boolean.TRUE.equals(chunk.getAttached(NONE_FIT)) && ready(level, pos)) {
 					raise(level, chunk, spot);
 				}
@@ -252,9 +263,14 @@ public final class FutureHoldouts {
 		return level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP) && clear(level, floor.above()) && clear(level, floor.above(2));
 	}
 
+	/** Room to stand in at {@code pos}: nothing to bump into (a carpet or other thin cover is stood on), and no water. */
 	static boolean clear(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
-		return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
+		if (!state.getFluidState().isEmpty()) {
+			return false;
+		}
+		net.minecraft.world.phys.shapes.VoxelShape shape = state.getCollisionShape(level, pos);
+		return shape.isEmpty() || shape.max(Direction.Axis.Y) <= THIN;
 	}
 
 	/** A floor column inside a building at street level (a roof well over it). */

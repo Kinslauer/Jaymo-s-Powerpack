@@ -81,7 +81,9 @@ public class FutureTrooper extends PathfinderMob implements RangedAttackMob {
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		// whoever hurts one draws its squad; a trooper's stray blast doesn't turn another on it
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this, FutureTrooper.class).setAlertOthers(FutureTrooper.class));
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+		// (players on sight, but not one strapped down in their lab or one of their own recruits: FutureWakeups)
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+			(target, level) -> !(target instanceof Player p) || !FutureWakeups.strapped(p) && !FutureWakeups.recruit(p)));
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, SCAN_EVERY, true, false,
 			(target, level) -> hostileTo(target)));
 	}

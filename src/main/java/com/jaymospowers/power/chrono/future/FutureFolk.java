@@ -34,6 +34,21 @@ final class FutureFolk {
 
 	/** With nothing to fight: now and then (one step in {@code chance}) a walk to somewhere within {@code range}. */
 	static void wander(ServerLevel level, Mob man, int chance, double range, double speed) {
+		if (man.hasHome()) {
+			// (an outpost's) kept to its post: back to it when strayed, and wandering only round it
+			net.minecraft.core.BlockPos home = man.getHomePosition();
+			double r = Math.min(range, man.getHomeRadius());
+			if (man.distanceToSqr(home.getX() + 0.5, home.getY(), home.getZ() + 0.5) > Mth.square(r + 2.0)) {
+				man.getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, speed);
+				return;
+			}
+			if (man.getNavigation().isDone() && man.getRandom().nextInt(chance) == 0) {
+				double x = home.getX() + 0.5 + (man.getRandom().nextDouble() * 2.0 - 1.0) * r;
+				double z = home.getZ() + 0.5 + (man.getRandom().nextDouble() * 2.0 - 1.0) * r;
+				man.getNavigation().moveTo(x, home.getY(), z, speed);
+			}
+			return;
+		}
 		if (man.getNavigation().isDone() && man.getRandom().nextInt(chance) == 0) {
 			double x = man.getX() + (man.getRandom().nextDouble() * 2.0 - 1.0) * range;
 			double z = man.getZ() + (man.getRandom().nextDouble() * 2.0 - 1.0) * range;
@@ -45,6 +60,10 @@ final class FutureFolk {
 	/** {@code target} is still worth fighting: alive, here, within {@code follow}, not on {@code own} side, and not a player out of the fight. */
 	static boolean fair(Mob man, @Nullable LivingEntity target, double follow, Predicate<Entity> own) {
 		if (target == null || !target.isAlive() || target.level() != man.level() || man.distanceTo(target) > follow || own.test(target)) {
+			return false;
+		}
+		if (man.hasHome() && target.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(man.getHomePosition())) > Mth.square(FutureSurvivors.LEASH)) {
+			// (an outpost's) never drawn off far from its post
 			return false;
 		}
 		return !(target instanceof Player p) || !p.isCreative() && !p.isSpectator();

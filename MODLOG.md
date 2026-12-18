@@ -16870,3 +16870,78 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Classes: `boxing/OffhandPunch`, `boxing/Boxing`, `baubles/HandPlace`, `client/armory/FangGauntletsClient`,
   `client/combat/ArmedPose`, `client/mixin/FangGauntletsItemInHandLayerMixin`, `client/mixin/DismemberLivingEntityRendererMixin`.
 - Built; not played.
+
+## 0.36.28 (2026-12-18): unarmed pace by Finesse, both fists in the default strings (#3704)
+
+- **Pace** (Andy's picks): a fist fighter's punch, start to the next, now takes 7 ticks at Finesse 0 down to 3 at Finesse 100 (6 at 25, 5 at 50; vanilla is 5). The boxing style's level no longer changes speed, and Boxing no longer overwrites Kingdoms' Finesse attack speed. Worn armour past 7 points slows punches 2% a point, and each point of Might carries half a point free, so boxers stay light or strong. Branching kicks stay 25% slower (heavy boots slower again), gassed is half pace. Bare fists (styled or not), wrist pieces and fighting knuckles all count.
+- **Recovery**: a landed punch's recovery is what's left of its turn; a whiff costs twice that (no guard or dodge in it). The old 6/12-tick floor no longer holds fists back. Wind per punch is cut by the share the pace rose, so wind per second is kept; damage per punch unchanged.
+- **Both fists**: Long Guard and Bastion's default strings now alternate hands (jab, cross, jab, then the finisher; Bastion is right jab, left cross). Arrow Slit is jab, cross, lead hook. Picks and W/A/D/S steering still throw exactly what's picked. Style string texts updated.
+- Classes: new `boxing/FistPace` (cycle, armour, impact, windShare), `Boxing` (interval/windup from FistPace, string order, tick paces every fist fighter), `combat/strings/StringEngine` + `combat/Fighting` (fist recovery), `compat/KingdomsCompat.finesse`.
+- Built; not played.
+
+## 0.36.29 (2026-12-18): Faster new land: carver biomes and Dynamic Waters' biome checks worked out once (#3705)
+
+- **Carvers**: our stacked world generator (Custom Chunks) hands each layer no region, so vanilla's per-chunk carver
+  biome cache was skipped and every chunk asked the climate noise again for all 17x17 neighbours (76 CPU seconds in the
+  Deck pregen profile of 2,209 chunks). The answers are now kept per world generator and random state and reused
+  (`core/CarverBiomes`, `mixin/customchunks/CarverBiomeCacheMixin`).
+- **Dynamic Waters** (our MPL port, now 13.1.1-26.3-jaymo.2): its river-mouth and ocean checks asked the climate noise
+  for the same spots over and over (177 CPU seconds in the same profile). `ClimateAccess` now keeps one answer per 4x4
+  column and height, kept apart for "generating rivers" or not, and dropped with the world; samplers are kept for up to
+  4 random states so stacked layers don't remake them.
+- Both answers are the same as before, so nothing in the world changes. Built; not played. The pregen is measured again
+  on the Deck once this is there (Andy's pick).
+
+## 0.36.30 (2026-12-18): The future's rooftops: crews and camps up top, deadly streets, flashlights with beams and batteries (#3696)
+
+- **Holdouts now show up.** Moss carpets on the street counted as walls, so nearly every holdout's camp check failed,
+  and a failure was remembered for good. Thin cover (carpets, snow layers) is walked over now, and every square that
+  was passed over is looked at again (`FutureHoldouts.NONE_FIT` has a new id; the old one stays registered).
+- **Rooftop camps** (`FutureRoofs`, Andy's picks): about one per 128-block square, on the nearest flat roof 7+ high.
+  Three crews of survivors (holdouts, militia, raiders) and Frostborn trooper outposts. Each camp: fire, sandbag and
+  scrap edge, crew-coloured tarps over beds, a lookout on a crate, rain catchers, planters, stores, a radio, the crew's
+  banner, a rope pulley, a signal fire lit at night, a notice board lectern, Butterfingers turrets, plank/rope/ladder
+  bridges to the roofs round it, a ladder up that stops 4 above the street, the ground floor barricaded, the top floor
+  lived in, a stash under a moss carpet, and painted warning signs on the street walls. 15% are found already overrun
+  (burnt tarps, skulls, the dead still up there, the last entries on the board). Old holdouts get a roof camp too.
+- **Crews** (`FutureCrews`): trust per crew (the holdouts keep the old survivor trust), killing a crew's enemies where
+  they see it earns with them, joining at 36 trust gives the crew's armband (placeholder icon: dyed rabbit hide, an art
+  agent should draw one), and its enemies treat you as theirs while you carry it. Raiders fight the holdouts and militia,
+  troopers fight everyone, holdouts and militia leave each other be.
+- **Raids** (`FutureRaids`): about once a day within 150 blocks of a player (twice as often on a blood moon) a crew
+  crosses a bridge to a camp it raids, with a flare and shouts; defenders may cut the bridge; the camp holds or changes
+  hands. A camp with nobody left goes to the dead (if they're up there) or stands empty; cleared, the crew you stand best
+  with moves in half a day later.
+- **Camp life** (`FutureCampLife`): leaders give jobs (clear the nearest hive, fetch, hold off a coming raid, escort one
+  of theirs to a friendly camp) paid in trust and kit; the board shows the rooftops' news nearest first; radios relay
+  other camps' whereabouts, news or static.
+- **Deadly streets** (`FutureStreets`): packs of 3-6 dead come up streets out of sight (cap 16 by day, 26 at night,
+  40 on a blood moon, within 64 blocks); pack dead with no player near go. On a blood moon, the dead packed 5 deep at a
+  wall under someone they want climb it.
+- **Flashlights** (`FutureFlashlights`, `client/power/chrono/FlashlightBeams`): a visible shaft and a pool of light
+  where it lands, up to 30 blocks, for everyone holding a lit one; off hand under a gun rides the gun. Batteries are
+  Butterfingers' jacket cells: a charge lasts 10 minutes lit, shown as the item's bar; sneak + use puts a cell in.
+  Survivors and troopers switch theirs on at night and in dark rooms. Per frame: one block ray per beam (16 at most
+  within 64 blocks), 24 small quads each; low-end mode draws only the pool. Per tick: nothing new every tick; the camp,
+  street, raid and job checks run with the hordes' 2-second check per player.
+- Troopers with a home (an outpost's) keep to it (`FutureFolk`).
+- Classes: `FutureCrews`, `FutureRoofs`, `FutureRaids`, `FutureStreets`, `FutureCampLife`, `FutureItems` (new);
+  `FutureHoldouts`, `FutureSurvivors`, `FutureSurvivorMachines`, `FutureTroopers`, `FutureFolk`, `FutureHives`,
+  `FutureMachines`, `FutureFlashlights`, `Future`; client `FlashlightBeams` (new), `ChronoPowerClient`.
+- **Future wakeups** (`FutureWakeups`, Andy's picks): left for dead or knocked out cold in the future with no other
+  player within 64 blocks, someone pulls you off the street (a new `Mortality.WAKEUPS` hook, asked before captors, cells
+  and villages; `Mortality.Taken` can carry what happens once you're laid down). A trooper who downed you takes you to
+  its lab, a raider digs you out; otherwise it's a roll of what has a camp loaded within 260 blocks, leaning to the crew
+  camped nearest: an Omen carries you in its spare seat through a pack of the dead to a holdout camp (30-60 s awake,
+  you can shoot), its pilot stays there and the holdouts start at 18 trust; the militia take you in with a rifle, three
+  mags' rounds and 18 trust (raiders -4); the Frostborn lab straps you down on an outpost roof with your gear in two
+  barrels and a lasting change (a grafted Hail Rig piece bound to you, cold-proof skin, or a scar: 1 heart less and a
+  10% limp), 12 heaves to get free, then the alarm and a hunt till you're 100 blocks clear (Frostborn-blooded players
+  roll half and half into a cadet's wake instead: a whole Hail Rig, troopers don't shoot them on sight and give them
+  work, the other crews start at -6); the raiders keep a quarter of your things in their stores and want batteries,
+  iron or bread in 2 days, or they mark you and send a party; a stalled sweeper truck (built of blocks: the trucks had
+  no model in the game) with your wounds dressed and a Worky that asks if you're okay, follows you a minute and chimes
+  the way to the nearest camp. Cold-proofing: `Freezing.immune`, `Feathers`' cold, and `FutureColdProofMixin` on
+  `LivingEntity.canFreeze`. Client `StrapStruggle` sends the heaves. Per tick: a loop over players for the straps (an
+  attachment check each), the Omen ride only while one is riding; marks and debts every 5 s.
+- Built; not played.

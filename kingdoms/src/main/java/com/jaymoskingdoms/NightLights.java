@@ -250,6 +250,10 @@ public final class NightLights {
 		if (stack.isEmpty()) {
 			return 0;
 		}
+		if (flashlight(stack)) {
+			// (Illuminated's flashlight, the future's light) bright while it's switched on
+			return stack.getComponents().keySet().stream().anyMatch(t -> FLASHLIGHT_ON.equals(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(t))) ? POLE_LIGHT : 0;
+		}
 		if (isPole(stack)) {
 			return POLE_LIGHT;
 		}
@@ -258,7 +262,16 @@ public final class NightLights {
 	}
 
 	static boolean isLight(ItemStack stack) {
-		return given(stack) > 0;
+		// a flashlight counts switched off too: whoever carries one (the future's survivors and troopers) switches it themselves
+		return given(stack) > 0 || flashlight(stack);
+	}
+
+	/** Illuminated's flashlight, and its on switch. */
+	static final Identifier FLASHLIGHT = Identifier.fromNamespaceAndPath("illuminated", "flashlight"),
+		FLASHLIGHT_ON = Identifier.fromNamespaceAndPath("illuminated", "on");
+
+	static boolean flashlight(ItemStack stack) {
+		return !stack.isEmpty() && FLASHLIGHT.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
 	}
 
 	private static @Nullable Item pole() {
@@ -278,7 +291,9 @@ public final class NightLights {
 
 	/** Who carries a light: a grown villager, folk or pillager, alive, who doesn't see in the dark. */
 	private static boolean bearer(PathfinderMob mob) {
-		return (mob instanceof Villager || mob instanceof Folk || mob instanceof Pillager) && mob.isAlive() && !mob.isBaby();
+		return (mob instanceof Villager || mob instanceof Folk || mob instanceof Pillager) && mob.isAlive() && !mob.isBaby()
+			// (the future's survivors and troopers carry flashlights, switched by Powers' FutureFlashlights)
+			&& !mob.entityTags().contains("jaymospowers_future_survivor") && !mob.entityTags().contains("jaymospowers_frostborn_trooper");
 	}
 
 	/** A guard or archer keeping the night watch: awake and not off duty (a realm's MCA guards have their evenings). */
