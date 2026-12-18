@@ -213,10 +213,42 @@ final class Envoys {
 	/** The mission each player is hearing now. */
 	private static final Map<UUID, Integer> HEARING = new HashMap<>();
 
+	/** On the {@link Board}: envoys on the road out of the world. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "envoy";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			ServerLevel level = Factions.level(server);
+			for (Mission m : book(server).missions().values()) {
+				if (onPaper(level, m)) {
+					out.accept(new Board.Unseen(this, Integer.toString(m.id()), m.at(), m.leg() == BACK ? m.home() : m.goal(), "f:" + m.from(), 1));
+				}
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Mission m = mission(level.getServer(), Integer.parseInt(id));
+			if (m != null && onPaper(level, m)) {
+				run(level, m, dt);
+			}
+		}
+	};
+
+	/** {@code m}'s envoy is on the road out of the world: the board moves them. */
+	private static boolean onPaper(ServerLevel level, Mission m) {
+		return m.leg() != WAIT && entity(level, m) == null;
+	}
+
 	private Envoys() {
 	}
 
 	static void register() {
+		Board.join(TRAVELLER);
 		ServerTickEvents.END_SERVER_TICK.register(Envoys::tick);
 		ServerEntityEvents.ENTITY_LOAD.register(Envoys::loaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register(Envoys::unloaded);
@@ -640,12 +672,14 @@ final class Envoys {
 			daily(server, level);
 		}
 		for (Mission m : List.copyOf(book(server).missions().values())) {
-			run(level, m);
+			if (!onPaper(level, m)) {
+				run(level, m, EVERY);
+			}
 		}
 	}
 
-	/** One look at {@code m}. */
-	private static void run(ServerLevel level, Mission m) {
+	/** One look at {@code m}, {@code dt} ticks on. */
+	private static void run(ServerLevel level, Mission m, int dt) {
 		MinecraftServer server = level.getServer();
 		Faction from = Factions.get(server, m.from()), to = Factions.get(server, m.to());
 		Treaties.Kind kind = m.kindOf();
@@ -676,17 +710,20 @@ final class Envoys {
 		}
 		if (v == null) {
 			// (in the record: in the world if someone's near, else on along the road)
-			if (near(level, here, Couriers.APPEAR) && level.isPositionEntityTicking(m.at())) {
-				appear(level, m, m.at());
+			BlockPos in = Board.walkIn(level, m.at(), target);
+			if (in != null) {
+				appear(level, m, in);
 				return;
 			}
-			double step = (m.rides() ? Couriers.RIDE_SPEED : Couriers.WALK_SPEED) * EVERY;
-			Vec3 ahead = Roads.ahead(level, here, target, step);
-			Vec3 next = ahead != null ? ahead : here.add(aim.subtract(here).multiply(1.0, 0.0, 1.0).scale(Math.min(1.0, step / Math.max(d, 1.0E-3))));
+			if (Board.shouldHold(level, m.at(), target)) {
+				return;
+			}
+			// (a walking envoy keeps company on the road where they find it; a rider goes their own pace)
+			Vec3 next = Board.onward(level, "envoy", Integer.toString(m.id()), here, target, (m.rides() ? Couriers.RIDE_SPEED : Couriers.WALK_SPEED) * dt, !m.rides());
 			put(server, m.at(BlockPos.containing(next)));
 			return;
 		}
-		if (d > Couriers.LOCAL && !near(level, here, Couriers.LEAVE)) {
+		if (d > Couriers.LOCAL && Board.gone(level, here)) {
 			takeOut(level, v, m);
 			return;
 		}
@@ -749,13 +786,13 @@ final class Envoys {
 	/** At the far court: waiting to be heard (or to give up). */
 	private static void waiting(ServerLevel level, Mission m, @Nullable Villager v, Faction from, Faction to, Kind kind, double d, long now) {
 		MinecraftServer server = level.getServer();
-		if (v == null && near(level, Vec3.atBottomCenterOf(m.at()), Couriers.APPEAR) && level.isPositionEntityTicking(m.at())) {
+		if (v == null && Board.near(level, Vec3.atBottomCenterOf(m.at()), Board.APPEAR) && level.isPositionEntityTicking(m.at())) {
 			// (a player is near: the envoy is there in the hall)
 			if (appear(level, m, m.goal()) != null) {
 				return;
 			}
 		}
-		if (v != null && !near(level, v.position(), Couriers.LEAVE)) {
+		if (v != null && Board.gone(level, v.position())) {
 			takeOut(level, v, m);
 			v = null;
 			Mission cur = mission(server, m.id());

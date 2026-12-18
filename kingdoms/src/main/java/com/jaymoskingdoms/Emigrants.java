@@ -106,7 +106,7 @@ public final class Emigrants {
 	/** Nobody this close: they pack and go unseen, at once. */
 	static final double UNSEEN = 48.0;
 	/** On the road: put in the world this close to a player, taken out of it with nobody this close. */
-	static final double APPEAR = 80.0, LEAVE = 112.0;
+	static final double APPEAR = Board.APPEAR, LEAVE = Board.LEAVE;
 	/** Their pace unseen (blocks a tick); seen, this share of their speed; a waypoint this far ahead; arrived this close. */
 	static final double ROAD_SPEED = 0.12, WALK_SPEED = 0.55, WAYPOINT = 16.0, ARRIVE = 12.0;
 	/** Stuck this long (ticks), seen, and they're helped this far on. */
@@ -205,10 +205,36 @@ public final class Emigrants {
 	/** (0.7.221) Stopped at the gate: when (not saved; a restart lets them try again). */
 	private static final Map<UUID, Long> CAUGHT = new HashMap<>();
 
+	/** On the {@link Board}: their roads out of the world. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "emigrant";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			for (Road r : roads(server).values()) {
+				if (r.out()) {
+					out.accept(new Board.Unseen(this, r.who().toString(), r.at(), r.goal(), "folk", 1));
+				}
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			if (r != null && r.out()) {
+				travel(level, r, dt);
+			}
+		}
+	};
+
 	private Emigrants() {
 	}
 
 	static void register() {
+		Board.join(TRAVELLER);
 		ServerEntityEvents.ENTITY_LOAD.register(Emigrants::loaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register(Emigrants::unloaded);
 		ServerTickEvents.END_SERVER_TICK.register(Emigrants::tick);
@@ -462,11 +488,7 @@ public final class Emigrants {
 				decide(level, v);
 			}
 		}
-		for (Road road : List.copyOf(roads(server).values())) {
-			if (road.out()) {
-				travel(level, road);
-			}
-		}
+		// (their roads out of the world are the Board's to move on)
 	}
 
 	/** Whether {@code v} has had enough, and if so, off they go (with their household). */
@@ -709,7 +731,7 @@ public final class Emigrants {
 			arrived(level, v, m);
 			return;
 		}
-		if (!near(level, v.position(), LEAVE)) {
+		if (Board.gone(level, v.position())) {
 			takeOut(level, v, road);
 			return;
 		}
@@ -758,7 +780,7 @@ public final class Emigrants {
 	}
 
 	/** One on the road in the record: on along it, back in the world near a player, or arrived. */
-	private static void travel(ServerLevel level, Road road) {
+	private static void travel(ServerLevel level, Road road, int dt) {
 		if (level.getEntity(road.who()) instanceof Villager copy && !copy.isRemoved()) {
 			STALE.add(copy);
 		}
@@ -773,13 +795,15 @@ public final class Emigrants {
 			}
 			return;
 		}
-		if (near(level, at, APPEAR) && level.isPositionEntityTicking(road.at())) {
-			putBack(level, road, road.at());
+		BlockPos in = Board.walkIn(level, road.at(), road.goal());
+		if (in != null) {
+			putBack(level, road, in);
 			return;
 		}
-		double stepLength = ROAD_SPEED * CHECK_EVERY;
-		Vec3 ahead = Roads.ahead(level, at, road.goal(), stepLength);
-		Vec3 next = ahead != null ? ahead : at.add(goal.subtract(at).multiply(1.0, 0.0, 1.0).scale(Math.min(1.0, stepLength / d)));
+		if (Board.shouldHold(level, road.at(), road.goal())) {
+			return;
+		}
+		Vec3 next = Board.onward(level, "emigrant", road.who().toString(), at, road.goal(), ROAD_SPEED * dt, true);
 		put(level.getServer(), road.at(BlockPos.containing(next)));
 	}
 

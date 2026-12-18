@@ -83,7 +83,7 @@ public final class GreatLairs {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> cache = null);
 	}
 
-	private static List<Lair> all(MinecraftServer server) {
+	static List<Lair> all(MinecraftServer server) {
 		if (cache == null) {
 			cache = new ArrayList<>(Factions.level(server).getAttachedOrElse(LAIRS, List.<Lair>of()));
 		}

@@ -1,0 +1,37 @@
+# A-Life: the world goes on without you
+
+Andy's ask (2026-12-18): "research how the stalker series handles ... npc activities? its called a life in that they operate
+the world with or without you". Research doc (Claude Doc): https://claude.ai/artifact/FCAwM3Jxi6VrVWPeeeTTNz. Picks page:
+https://claude.ai/artifact/NafZKDfk5jG4qqH1AqBM6F (db picks/andy). Andy took every suggestion (option 0); his only note,
+on b1: "expand on what each can do now that all systems are connected". Main pack only (Kingdoms, with Kitchen bodies).
+
+## The six parts (o1), one PR each, in this order
+1. **The board** (b1-b7): `Board` (one way of travelling unseen: move, walk in out of sight at 96, back on paper at
+   128, budget 24 a tick, near 20 t / far 100 t, daily `[board]` line), `BoardPlaces` (places from the records we keep),
+   `Bands` + `BandKits` (patrols, adventurers, bandits, hunters, pilgrims, merchants, monster packs; stays, night
+   places, scoring by kind, temper/creed, hour, rain, war, distance). Caravans, Couriers, Envoys, Elders, Emigrants,
+   HuntingParties and CampRaiders are `Board.Traveller`s now. b1 cross-system: lone walkers keep company
+   (`Board.onward`), caravans rest the night at inns/wells/crossroads, patrols favour caravan roads, hunting parties
+   go to board hunting grounds, hunters' bands sell game home (`Caravans.deliver`).
+2. **Meetings and aftermath** (m1-m4, a1-a2): two records within ~24 blocks on paper fight in rounds (power from each
+   member's fight skill, Valor rank, gear; losers fall one at a time, downed; winners' skill grows); bandits ambush
+   caravans/travellers/pilgrims, patrols hunt bandits and monster packs, realms at war hit each other's patrols,
+   monster packs hunt in their hours; bandits rob and leave or take captive, monsters kill, patrols arrest bandits to the
+   cells; friendly bands share a fire, trade, pass news. Aftermath left in the world: Kitchen corpses in their own gear
+   (stripped if bandits won), downed survivors if recent, broken cart and spilled goods, crows; rots on the Kitchen
+   clock; looters and bearers as for any body. Companions travelling together (b1) fight together.
+3. **Word** (w1-w3): survivors, witnesses, passers-by and innkeepers tell it (hail "Any news?", bubbles between
+   townsfolk, town board); ambushes and who won, a band never back, monsters seen, a camp cleared, a named person dead,
+   caravan prices; word and CrimeWord survive a restart.
+4. **Named parties** (n1-n3): 6-12 named adventurers / sellswords / Valor folk parties a world (more by world tier),
+   replaced after a wipe; meet them in towns, find them dead, hear of them; talk, trade, travel with, hire like drifters;
+   rivals may turn on you.
+5. **Lairs and camps** (l1-l3): wolves/big cats keep territory and hunt dusk/night, undead by night, beasts shelter in
+   storms; cleared lair empty 3-7 days then refills only with no player within ~150; destroyed camp stays gone but a new
+   band may claim the ground; camps regrow lost people slowly, unseen.
+6. **Towns and the land** (c1-c5): town rolled forward on load; storms/blood moons/quakes send bands to shelter, caught
+   outside take losses (word); off-screen realm patrol fights add war tension, fighting bandits together warms realms;
+   contested spots (wells, crossroads shrines, road fires) shared or fought over; pay a caravan master or band leader to
+   ride along, skip ahead by sleeping in the cart, ambushes still possible.
+
+Lore: one entry per part, waiting for Andy's OK each time (draft of part 1: /mnt/project-files/alife-picks/lore-draft.md).

@@ -60,7 +60,7 @@ public final class Elders {
 	/** Nobody within this far may see them set off (blocks). */
 	static final double UNSEEN = 64.0;
 	/** On the road: put in the world when a player is this close to where they've got to, taken out when none is this close. */
-	static final double APPEAR = 80.0, LEAVE = 112.0;
+	static final double APPEAR = Board.APPEAR, LEAVE = Board.LEAVE;
 	/** Their pace unseen (blocks a tick: an old walker's, slower than a caravan's); seen, they walk at this share of their speed. */
 	static final double ROAD_SPEED = 0.1, WALK_SPEED = 0.6;
 	/** Seen, they make for a point this far ahead on their road; arrived this close. */
@@ -135,10 +135,36 @@ public final class Elders {
 	/** Elders being taken out of the world by us just now (so their unloading isn't taken for the chunk's). */
 	private static final Set<UUID> TAKING = new HashSet<>();
 
+	/** On the {@link Board}: their roads out of the world. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "elder";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			for (Road r : roads(server).values()) {
+				if (r.out()) {
+					out.accept(new Board.Unseen(this, r.elder().toString(), r.at(), r.goal(), "folk", 1));
+				}
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Road r = road(level.getServer(), UUID.fromString(id));
+			if (r != null && r.out()) {
+				travel(level, r, dt);
+			}
+		}
+	};
+
 	private Elders() {
 	}
 
 	static void register() {
+		Board.join(TRAVELLER);
 		ServerEntityEvents.ENTITY_LOAD.register(Elders::loaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register(Elders::unloaded);
 		ServerTickEvents.END_SERVER_TICK.register(Elders::tick);
@@ -303,11 +329,7 @@ public final class Elders {
 				step(level, elder);
 			}
 		}
-		for (Road road : List.copyOf(roads(server).values())) {
-			if (road.out()) {
-				travel(level, road);
-			}
-		}
+		// (their roads out of the world are the Board's to move on)
 	}
 
 	/** An elder in the world: at home or away, perhaps off; on the road, walking on. */
@@ -348,7 +370,7 @@ public final class Elders {
 			elder.setAttached(JOURNEY, j.phase(AWAY, level.getGameTime() + days(elder, AWAY_DAYS_MIN, AWAY_DAYS_MAX)));
 			return;
 		}
-		if (!near(level, elder.position(), LEAVE) && !following(elder)) {
+		if (Board.gone(level, elder.position()) && !following(elder)) {
 			takeOut(level, elder, road);
 			return;
 		}
@@ -383,8 +405,8 @@ public final class Elders {
 			next.z, WALK_SPEED);
 	}
 
-	/** A road in the record: on along it, back in the world if someone's near, or arrived. */
-	private static void travel(ServerLevel level, Road road) {
+	/** A road in the record, {@code dt} ticks on: on along it (with company where they find it), back in the world if someone's near, or arrived. */
+	private static void travel(ServerLevel level, Road road, int dt) {
 		if (level.getEntity(road.elder()) instanceof PathfinderMob copy && !copy.isRemoved()) {
 			STALE.add(copy);
 		}
@@ -399,13 +421,15 @@ public final class Elders {
 			}
 			return;
 		}
-		if (near(level, at, APPEAR) && level.isPositionEntityTicking(road.at())) {
-			putBack(level, road, road.at());
+		BlockPos in = Board.walkIn(level, road.at(), road.goal());
+		if (in != null) {
+			putBack(level, road, in);
 			return;
 		}
-		double step = ROAD_SPEED * CHECK_EVERY;
-		Vec3 ahead = Roads.ahead(level, at, road.goal(), step);
-		Vec3 next = ahead != null ? ahead : at.add(goal.subtract(at).multiply(1.0, 0.0, 1.0).scale(Math.min(1.0, step / d)));
+		if (Board.shouldHold(level, road.at(), road.goal())) {
+			return;
+		}
+		Vec3 next = Board.onward(level, "elder", road.elder().toString(), at, road.goal(), ROAD_SPEED * dt, true);
 		put(level.getServer(), road.at(BlockPos.containing(next)));
 	}
 

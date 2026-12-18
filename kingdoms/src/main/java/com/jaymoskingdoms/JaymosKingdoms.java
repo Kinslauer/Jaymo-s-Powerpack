@@ -312,6 +312,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.184) before Retinue, Pickpocket and Quests: sneak-using your own child with an earned blood waiting
 		Lineage.register();
 		Elders.register();
+		Board.register();
+		Bands.register();
 		Retinue.register();
 		Audiences.register();
 		Doorways.register();

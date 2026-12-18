@@ -63,8 +63,10 @@ final class HuntingParties {
 	static final int HUNT_LEAST = 1800, HUNT_MORE = 1800, LONGEST = 12000;
 	/** How long the way out, and the way home, are reckoned to take (ticks) when gone unseen. */
 	static final int WALK_TICKS = 1200;
-	/** Unseen: no player this near any of them (blocks), and the lead this far out from the camp. */
-	static final double UNSEEN = 48.0, OUT_FAR = 40.0;
+	/** Unseen: no player this near any of them (blocks: the {@link Board}'s), and the lead this far out from the camp. */
+	static final double UNSEEN = Board.LEAVE, OUT_FAR = 40.0;
+	/** Their pace on paper (blocks a tick), and a hunting ground on the board this far from the camp at most (blocks). */
+	static final double PAPER_SPEED = 0.08, GROUND_FAR = 240.0;
 	/** A lone player: seen this near (blocks), with no other player this near them. */
 	static final double SPOT = 32.0, LONE = 24.0;
 	/** Game they hunt, this near (blocks). */
@@ -106,8 +108,11 @@ final class HuntingParties {
 		}
 	}
 
-	/** A party gone on unseen: which camp, when they're back, where they left the world, themselves, and any tip they went after. */
-	record Gone(int camp, long back, BlockPos at, List<CompoundTag> bodies, int tip, String liar, String told) {
+	/**
+	 * A party gone on unseen (on the {@link Board}): which camp, when their hunt is over, where they are, themselves, any tip
+	 * they went after, which leg they're on ({@link Leg#ordinal}) and where that leg goes.
+	 */
+	record Gone(int camp, long back, BlockPos at, List<CompoundTag> bodies, int tip, String liar, String told, int leg, BlockPos goal) {
 		static final Codec<Gone> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("camp").forGetter(Gone::camp),
 				Codec.LONG.fieldOf("back").forGetter(Gone::back),
@@ -115,8 +120,14 @@ final class HuntingParties {
 				CompoundTag.CODEC.listOf().fieldOf("bodies").forGetter(Gone::bodies),
 				Codec.INT.optionalFieldOf("tip", 0).forGetter(Gone::tip),
 				Codec.STRING.optionalFieldOf("liar", "").forGetter(Gone::liar),
-				Codec.STRING.optionalFieldOf("told", "").forGetter(Gone::told))
+				Codec.STRING.optionalFieldOf("told", "").forGetter(Gone::told),
+				Codec.INT.optionalFieldOf("leg", 2).forGetter(Gone::leg),
+				BlockPos.CODEC.optionalFieldOf("goal", BlockPos.ZERO).forGetter(Gone::goal))
 			.apply(i, Gone::new));
+
+		Gone moved(BlockPos at, int leg, BlockPos goal, long back) {
+			return new Gone(this.camp, back, at.immutable(), this.bodies, this.tip, this.liar, this.told, leg, goal.immutable());
+		}
 	}
 
 	/** A tip of a caravan that's really on the road, or one made up. */
@@ -135,10 +146,35 @@ final class HuntingParties {
 	/** Camp id → the day it was last thought about going out. */
 	private static final Map<Integer, Long> DECIDED = new HashMap<>();
 
+	/** On the {@link Board}: parties out of sight, walking out, hunting or coming home. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "hunting_party";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			for (Gone g : Factions.level(server).getAttachedOrElse(GONE, Map.<String, Gone>of()).values()) {
+				out.accept(new Board.Unseen(this, Integer.toString(g.camp()), g.at(), g.leg() == Leg.HUNT.ordinal() ? g.at() : g.goal(), "camp:" + g.camp(),
+					g.bodies().size()));
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Gone g = level.getAttachedOrElse(GONE, Map.<String, Gone>of()).get(id);
+			if (g != null) {
+				onPaper(level, id, g, dt);
+			}
+		}
+	};
+
 	private HuntingParties() {
 	}
 
 	static void register() {
+		Board.join(TRAVELLER);
 		ServerTickEvents.END_SERVER_TICK.register(HuntingParties::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			OUT.clear();
@@ -160,7 +196,6 @@ final class HuntingParties {
 		long now = level.getGameTime();
 		long clock = level.getOverworldClockTime();
 		long dayTime = clock % 24000L;
-		comeBack(level, now);
 		for (Party p : new ArrayList<>(OUT.values())) {
 			step(level, p, now);
 		}
@@ -232,6 +267,19 @@ final class HuntingParties {
 			: random.nextDouble() * Math.PI * 2.0;
 		double r = GROUND_MIN + random.nextInt(GROUND_MORE + 1);
 		BlockPos ground = center.offset((int)Math.round(Math.cos(angle) * r), 0, (int)Math.round(Math.sin(angle) * r));
+		if (toward == null) {
+			// (Andy's A-Life note b1) a real hunting ground on the board, where there's one within reach
+			List<BoardPlaces.Place> grounds = new ArrayList<>();
+			for (BoardPlaces.Place g : BoardPlaces.all(level.getServer())) {
+				double d = g.dist(center);
+				if (g.kind() == BoardPlaces.Kind.HUNTING && d >= GROUND_MIN && d <= GROUND_FAR) {
+					grounds.add(g);
+				}
+			}
+			if (!grounds.isEmpty()) {
+				ground = grounds.get(random.nextInt(grounds.size())).pos();
+			}
+		}
 		Party p = new Party(camp, ground, Leg.OUT, now);
 		p.legUntil = now + LONGEST;
 		for (int i = 0; i < going && i < band.size(); i++) {
@@ -435,17 +483,13 @@ final class HuntingParties {
 		return true;
 	}
 
-	/** Taken out of the world where they are, to come back at the time they would have walked home. */
+	/** Taken out of the world where they are, onto the {@link Board}: they go on with their leg on paper. */
 	private static void goUnseen(ServerLevel level, Party p, long now) {
 		Mob lead = p.lead();
-		if (lead == null) {
+		Camps.CampData data = Camps.data(level.getServer(), p.camp);
+		if (lead == null || data == null) {
 			return;
 		}
-		long left = switch (p.leg) {
-			case OUT -> WALK_TICKS + HUNT_LEAST + level.getRandom().nextInt(HUNT_MORE + 1) + WALK_TICKS;
-			case HUNT -> Math.max(0L, p.legUntil - now) + WALK_TICKS;
-			case BACK -> WALK_TICKS / 2;
-		};
 		List<CompoundTag> bodies = new ArrayList<>();
 		List<Mob> kept = new ArrayList<>();
 		for (Mob m : p.members) {
@@ -463,71 +507,98 @@ final class HuntingParties {
 		for (Mob m : kept) {
 			m.discard();
 		}
+		BlockPos goal = p.leg == Leg.BACK ? data.center() : p.ground;
+		long back = p.leg == Leg.HUNT ? p.legUntil : 0L;
 		Map<String, Gone> gone = new HashMap<>(level.getAttachedOrElse(GONE, Map.of()));
-		gone.put(Integer.toString(p.camp), new Gone(p.camp, now + left, at, List.copyOf(bodies), p.tip, p.liar == null ? "" : p.liar.toString(),
-			p.told == null ? "" : p.told.toString()));
+		gone.put(Integer.toString(p.camp), new Gone(p.camp, back, at, List.copyOf(bodies), p.tip, p.liar == null ? "" : p.liar.toString(),
+			p.told == null ? "" : p.told.toString(), p.leg.ordinal(), goal));
 		level.setAttached(GONE, Map.copyOf(gone));
 	}
 
-	/** Parties gone unseen whose time is up come back into the world where they left it, and walk the rest of the way home. */
-	private static void comeBack(ServerLevel level, long now) {
-		Map<String, Gone> all = level.getAttachedOrElse(GONE, Map.of());
-		if (all.isEmpty()) {
+	/** A party on paper, {@code dt} ticks on: into the world near a player, on along its leg, hunting, or home. */
+	private static void onPaper(ServerLevel level, String key, Gone g, int dt) {
+		MinecraftServer server = level.getServer();
+		long now = level.getGameTime();
+		Camps.CampData data = Camps.data(server, g.camp());
+		Faction f = Factions.get(server, g.camp());
+		if (data == null || f == null || f.fallen()) {
+			// (nothing to come home to: they're gone for good)
+			forget(level, key);
 			return;
 		}
-		Map<String, Gone> left = new HashMap<>(all);
-		boolean changed = false;
-		for (Map.Entry<String, Gone> e : all.entrySet()) {
-			Gone g = e.getValue();
-			if (now < g.back()) {
-				continue;
-			}
-			Camps.CampData data = Camps.data(level.getServer(), g.camp());
-			Faction f = Factions.get(level.getServer(), g.camp());
-			if (data == null || f == null || f.fallen()) {
-				// (nothing to come home to: they're gone for good)
-				left.remove(e.getKey());
-				changed = true;
-				continue;
-			}
-			BlockPos center = data.center();
-			// back where they left the world, out of a player's sight; or, long overdue with the camp in play, at its edge
-			BlockPos at = g.at();
-			boolean overdue = now - g.back() > WALK_TICKS * 2L;
-			if (!level.isPositionEntityTicking(at) || level.getNearestPlayer(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, LONE, false) != null) {
-				if (!overdue || !level.isPositionEntityTicking(center)) {
-					continue;
-				}
-				at = Construction.standable(level, center, 4);
-			}
-			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-			Party p = new Party(g.camp(), ground, Leg.BACK, now);
-			p.tip = g.tip();
-			p.liar = uuid(g.liar());
-			p.told = uuid(g.told());
-			for (CompoundTag body : g.bodies()) {
-				Entity loaded = EntityType.loadEntityRecursive(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), body), level,
-					EntitySpawnReason.LOAD, x -> {
-						x.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, x.getYRot(), x.getXRot());
-						return x;
-					});
-				if (loaded instanceof Mob m && level.getEntity(m.getUUID()) == null && level.addFreshEntity(m)) {
-					p.members.add(m);
-					MEMBERS.put(m, p);
-				}
-			}
-			left.remove(e.getKey());
-			changed = true;
-			if (!p.members.isEmpty()) {
-				OUT.put(g.camp(), p);
-				if (overdue && at.closerThan(center, BAND * 0.25)) {
+		BlockPos center = data.center();
+		Leg leg = g.leg() >= 0 && g.leg() < Leg.values().length ? Leg.values()[g.leg()] : Leg.BACK;
+		BlockPos goal = leg == Leg.BACK ? center : g.goal();
+		if (leg == Leg.BACK && Board.flat(g.at(), center) <= BAND * 0.25) {
+			// home: back into the world at the camp once it's loaded
+			if (level.isPositionEntityTicking(center)) {
+				Party p = putBack(level, key, g, Construction.standable(level, center, 4), Leg.BACK, center);
+				if (p != null) {
 					home(level, p, f, center);
 				}
 			}
+			return;
 		}
-		if (changed) {
-			level.setAttached(GONE, Map.copyOf(left));
+		BlockPos in = Board.walkIn(level, g.at(), goal);
+		if (in != null) {
+			putBack(level, key, g, in, leg, goal);
+			return;
 		}
+		if (Board.shouldHold(level, g.at(), goal)) {
+			return;
+		}
+		Map<String, Gone> all = new HashMap<>(level.getAttachedOrElse(GONE, Map.of()));
+		switch (leg) {
+			case OUT -> {
+				if (Board.flat(g.at(), goal) <= ARRIVE) {
+					all.put(key, g.moved(g.at(), Leg.HUNT.ordinal(), goal, now + HUNT_LEAST + level.getRandom().nextInt(HUNT_MORE + 1)));
+				} else {
+					all.put(key, g.moved(BlockPos.containing(Board.move(level, Vec3.atBottomCenterOf(g.at()), goal, PAPER_SPEED * dt)), Leg.OUT.ordinal(), goal, 0L));
+				}
+			}
+			case HUNT -> {
+				if (now >= g.back()) {
+					all.put(key, g.moved(g.at(), Leg.BACK.ordinal(), center, 0L));
+				}
+			}
+			case BACK -> all.put(key, g.moved(BlockPos.containing(Board.move(level, Vec3.atBottomCenterOf(g.at()), center, PAPER_SPEED * dt)), Leg.BACK.ordinal(), center, 0L));
+		}
+		level.setAttached(GONE, Map.copyOf(all));
+	}
+
+	private static void forget(ServerLevel level, String key) {
+		Map<String, Gone> all = new HashMap<>(level.getAttachedOrElse(GONE, Map.of()));
+		if (all.remove(key) != null) {
+			level.setAttached(GONE, Map.copyOf(all));
+		}
+	}
+
+	/** Party {@code g} back in the world at {@code at}, on {@code leg} toward {@code goal}; the party, or null if none of them could be. */
+	private static @Nullable Party putBack(ServerLevel level, String key, Gone g, BlockPos at, Leg leg, BlockPos goal) {
+		long now = level.getGameTime();
+		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+		Party p = new Party(g.camp(), leg == Leg.BACK ? ground : goal, leg, now);
+		p.legUntil = leg == Leg.HUNT ? g.back() : now + LONGEST;
+		p.tip = g.tip();
+		p.liar = uuid(g.liar());
+		p.told = uuid(g.told());
+		for (CompoundTag body : g.bodies()) {
+			Entity loaded = EntityType.loadEntityRecursive(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), body), level,
+				EntitySpawnReason.LOAD, x -> {
+					x.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, x.getYRot(), x.getXRot());
+					return x;
+				});
+			if (loaded instanceof Mob m && level.getEntity(m.getUUID()) == null && level.addFreshEntity(m)) {
+				p.members.add(m);
+				MEMBERS.put(m, p);
+			}
+		}
+		forget(level, key);
+		if (p.members.isEmpty()) {
+			return null;
+		}
+		OUT.put(g.camp(), p);
+		return p;
 	}
 
 	// ---- home ------------------------------------------------------------------------------------------------------

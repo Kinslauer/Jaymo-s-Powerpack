@@ -52,8 +52,10 @@ final class CampRaiders {
 	static final int EVERY = 20;
 	/** Always left at camp. */
 	static final int KEEP_HOME = 2;
-	/** Out of sight: no player this near (blocks). */
-	static final double UNSEEN = 48.0;
+	/** Out of sight: no player this near (blocks: the {@link Board}'s). */
+	static final double UNSEEN = Board.LEAVE;
+	/** At the town they raid, or home at the camp, this near (blocks). */
+	static final double ARRIVE = 16.0;
 	/** A raid nobody sees: ticks per block there and back, the plunder, what each brings, the chance of a captive and of each falling. */
 	static final double TICKS_PER_BLOCK = 6.0;
 	static final int PLUNDER_TICKS = 2400, LOOT_PER_RAIDER = 32;
@@ -62,14 +64,23 @@ final class CampRaiders {
 	static final float PACE = 0.6F;
 	static final int LEAVE_MOST = 1200;
 
-	/** Out of the world: on a raid nobody sees ({@code target} >= 0), or home from one and waiting for the camp to load. */
-	record Out(int camp, int target, long back, List<CompoundTag> bodies) {
+	/**
+	 * Out of the world, on the {@link Board}: on a raid nobody sees ({@code target} >= 0), or home from one ({@code -1}, or
+	 * {@code -2 - town} with a villager in chains); when the plunder is over ({@code back}, 0 while they're not at it yet),
+	 * themselves, and where they are.
+	 */
+	record Out(int camp, int target, long back, List<CompoundTag> bodies, BlockPos at) {
 		static final Codec<Out> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.fieldOf("camp").forGetter(Out::camp),
 				Codec.INT.fieldOf("target").forGetter(Out::target),
 				Codec.LONG.fieldOf("back").forGetter(Out::back),
-				CompoundTag.CODEC.listOf().fieldOf("bodies").forGetter(Out::bodies))
+				CompoundTag.CODEC.listOf().fieldOf("bodies").forGetter(Out::bodies),
+				BlockPos.CODEC.optionalFieldOf("at", BlockPos.ZERO).forGetter(Out::at))
 			.apply(i, Out::new));
+
+		Out at(BlockPos at) {
+			return new Out(this.camp, this.target, this.back, this.bodies, at.immutable());
+		}
 	}
 
 	/** On the overworld: a key ({@code camp/n}) → band members out of the world. */
@@ -82,10 +93,37 @@ final class CampRaiders {
 
 	private static final Map<Mob, Leaving> LEAVING = new WeakHashMap<>();
 
+	/** On the {@link Board}: raiders on paper, there and back. */
+	static final Board.Traveller TRAVELLER = new Board.Traveller() {
+		@Override
+		public String kind() {
+			return "raiders";
+		}
+
+		@Override
+		public void each(MinecraftServer server, java.util.function.Consumer<Board.Unseen> out) {
+			for (Map.Entry<String, Out> e : Factions.level(server).getAttachedOrElse(OUT, Map.<String, Out>of()).entrySet()) {
+				Out o = e.getValue();
+				if (!o.bodies().isEmpty()) {
+					out.accept(new Board.Unseen(this, e.getKey(), where(server, o), goal(server, o), "camp:" + o.camp(), o.bodies().size()));
+				}
+			}
+		}
+
+		@Override
+		public void step(ServerLevel level, String id, int dt) {
+			Out o = level.getAttachedOrElse(OUT, Map.<String, Out>of()).get(id);
+			if (o != null && !o.bodies().isEmpty()) {
+				onPaper(level, id, o, dt);
+			}
+		}
+	};
+
 	private CampRaiders() {
 	}
 
 	static void register() {
+		Board.join(TRAVELLER);
 		ServerTickEvents.END_SERVER_TICK.register(CampRaiders::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LEAVING.clear());
 	}
@@ -189,6 +227,8 @@ final class CampRaiders {
 
 	/** {@code bodies} out of the world till {@code back}: on a raid on {@code target}, or (-1) only on their way home. */
 	private static @Nullable String stash(ServerLevel level, int camp, int target, long back, List<Mob> who) {
+		Camps.CampData data = Camps.data(level.getServer(), camp);
+		BlockPos at = !who.isEmpty() ? who.getFirst().blockPosition() : data != null ? data.center() : BlockPos.ZERO;
 		List<CompoundTag> bodies = new ArrayList<>();
 		for (Mob m : who) {
 			TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
@@ -202,7 +242,7 @@ final class CampRaiders {
 		}
 		Map<String, Out> all = new HashMap<>(level.getAttachedOrElse(OUT, Map.of()));
 		String key = camp + "/" + level.getGameTime() + "/" + level.getRandom().nextInt(1 << 20);
-		all.put(key, new Out(camp, target, back, List.copyOf(bodies)));
+		all.put(key, new Out(camp, target, back, List.copyOf(bodies), at));
 		level.setAttached(OUT, Map.copyOf(all));
 		return key;
 	}
@@ -218,7 +258,7 @@ final class CampRaiders {
 		m.discard();
 		List<CompoundTag> bodies = new ArrayList<>(o.bodies());
 		bodies.add(out.buildResult());
-		all.put(key, new Out(o.camp(), o.target(), o.back(), List.copyOf(bodies)));
+		all.put(key, new Out(o.camp(), o.target(), o.back(), List.copyOf(bodies), o.bodies().isEmpty() ? m.blockPosition() : o.at()));
 		level.setAttached(OUT, Map.copyOf(all));
 	}
 
@@ -235,7 +275,8 @@ final class CampRaiders {
 			return false;
 		}
 		long now = level.getGameTime();
-		long back = now + (long) (Raids.horizontal(camp.seat(), target.seat()) * 2.0 * TICKS_PER_BLOCK) + PLUNDER_TICKS;
+		// (on the board they walk there for real, on paper; the plunder's clock starts when they get there)
+		long back = 0L;
 		List<Mob> gone = new ArrayList<>(), walking = new ArrayList<>();
 		for (Mob m : party) {
 			(unseen(level, m) ? gone : walking).add(m);
@@ -260,39 +301,99 @@ final class CampRaiders {
 		for (Map.Entry<Mob, Leaving> e : new ArrayList<>(LEAVING.entrySet())) {
 			leave(level, e.getKey(), e.getValue(), now);
 		}
-		Map<String, Out> all = level.getAttachedOrElse(OUT, Map.of());
-		if (all.isEmpty()) {
+		// (those out of the world are the Board's: onPaper)
+	}
+
+	/** Where {@code o} is (an old record with no place: at its camp). */
+	private static BlockPos where(MinecraftServer server, Out o) {
+		if (!o.at().equals(BlockPos.ZERO)) {
+			return o.at();
+		}
+		Camps.CampData data = Camps.data(server, o.camp());
+		return data != null ? data.center() : BlockPos.ZERO;
+	}
+
+	/** Where {@code o} is going: the town it raids, else home. */
+	private static BlockPos goal(MinecraftServer server, Out o) {
+		Faction target = o.target() >= 0 ? Factions.get(server, o.target()) : null;
+		if (target != null) {
+			return target.seat();
+		}
+		Camps.CampData data = Camps.data(server, o.camp());
+		return data != null ? data.center() : o.at();
+	}
+
+	/** Raiders on paper, {@code dt} ticks on: on their way, at the plunder, home, or into the world near a player. */
+	private static void onPaper(ServerLevel level, String key, Out o, int dt) {
+		MinecraftServer server = level.getServer();
+		long now = level.getGameTime();
+		Faction camp = Factions.get(server, o.camp());
+		Camps.CampData data = Camps.data(server, o.camp());
+		Map<String, Out> all = new HashMap<>(level.getAttachedOrElse(OUT, Map.of()));
+		if (camp == null || camp.fallen() || data == null) {
+			all.remove(key);
+			level.setAttached(OUT, Map.copyOf(all));
 			return;
 		}
-		Map<String, Out> left = new HashMap<>(all);
-		boolean changed = false;
-		for (Map.Entry<String, Out> e : all.entrySet()) {
-			Out o = e.getValue();
-			if (now < o.back()) {
-				continue;
-			}
-			Faction camp = Factions.get(server, o.camp());
-			Camps.CampData data = Camps.data(server, o.camp());
-			if (camp == null || camp.fallen() || data == null) {
-				left.remove(e.getKey());
-				changed = true;
-				continue;
-			}
-			if (o.target() >= 0) {
-				// the raid's done: what they took, who they lost; then they're only on their way home
-				Out home = plundered(level, camp, o);
-				left.put(e.getKey(), home);
-				changed = true;
-				continue;
-			}
+		if (o.target() >= 0 && Factions.get(server, o.target()) == null) {
+			// (the town is gone: home)
+			o = new Out(o.camp(), -1, 0L, o.bodies(), where(server, o));
+		}
+		BlockPos at = where(server, o), goal = goal(server, o);
+		boolean there = Board.flat(at, goal) <= ARRIVE;
+		if (o.target() < 0 && there) {
+			// home: back into the world at the camp's edge once it's loaded
 			if (arrive(level, camp, data, o)) {
-				left.remove(e.getKey());
-				changed = true;
+				all.remove(key);
+				level.setAttached(OUT, Map.copyOf(all));
+			}
+			return;
+		}
+		if (o.target() >= 0 && there) {
+			// at the town: the plunder, on paper (nobody's near enough to see it, or they'd be in the world)
+			if (o.back() == 0L) {
+				all.put(key, new Out(o.camp(), o.target(), now + PLUNDER_TICKS, o.bodies(), at));
+			} else if (now >= o.back()) {
+				all.put(key, plundered(level, camp, o).at(at));
+			} else {
+				return;
+			}
+			level.setAttached(OUT, Map.copyOf(all));
+			return;
+		}
+		BlockPos in = Board.walkIn(level, at, goal);
+		if (in != null) {
+			walkIn(level, key, o, in, goal);
+			return;
+		}
+		if (Board.shouldHold(level, at, goal)) {
+			return;
+		}
+		all.put(key, o.at(BlockPos.containing(Board.move(level, Vec3.atBottomCenterOf(at), goal, dt / TICKS_PER_BLOCK))));
+		level.setAttached(OUT, Map.copyOf(all));
+	}
+
+	/** Raiders on paper come into the world at {@code in} and walk on toward {@code goal}; back on paper once out of sight. */
+	private static void walkIn(ServerLevel level, String key, Out o, BlockPos in, BlockPos goal) {
+		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, in);
+		long now = level.getGameTime();
+		List<CompoundTag> left = new ArrayList<>();
+		for (CompoundTag body : o.bodies()) {
+			Entity loaded = EntityType.loadEntityRecursive(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), body), level,
+				EntitySpawnReason.LOAD, x -> {
+					x.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, x.getYRot(), x.getXRot());
+					return x;
+				});
+			if (loaded instanceof Mob m && level.getEntity(m.getUUID()) == null && level.addFreshEntity(m)) {
+				m.addTag(TAG);
+				LEAVING.put(m, new Leaving(o.camp(), goal, key, now));
+			} else {
+				left.add(body);
 			}
 		}
-		if (changed) {
-			level.setAttached(OUT, Map.copyOf(left));
-		}
+		Map<String, Out> all = new HashMap<>(level.getAttachedOrElse(OUT, Map.of()));
+		all.put(key, new Out(o.camp(), o.target(), o.back(), List.copyOf(left), ground));
+		level.setAttached(OUT, Map.copyOf(all));
 	}
 
 	/** Walking off: once out of sight they're at the muster (a raid the player may see) or out of the world (one nobody sees). */
@@ -303,6 +404,15 @@ final class CampRaiders {
 			return;
 		}
 		if (m.getTarget() != null || Comrades.target(m) != null) {
+			return;
+		}
+		Out mine = l.raidKey() == null ? null : level.getAttachedOrElse(OUT, Map.<String, Out>of()).get(l.raidKey());
+		Camps.CampData home = Camps.data(level.getServer(), l.camp());
+		if (mine != null && mine.target() < 0 && home != null && Board.flat(m.blockPosition(), home.center()) <= ARRIVE) {
+			// (walked home in sight of someone: back to the camp's ways)
+			LEAVING.remove(m);
+			home(level, Factions.get(level.getServer(), l.camp()), m);
+			homeDone(level, l.raidKey(), mine);
 			return;
 		}
 		if (unseen(level, m) || now - l.since() > LEAVE_MOST) {
@@ -325,6 +435,26 @@ final class CampRaiders {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, goal, PACE, 1);
 		} else if (m.getNavigation().isDone()) {
 			m.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.0);
+		}
+	}
+
+	/** The last of raiders {@code key} walked home in sight: the record's done, with any captive they brought brought in. */
+	private static void homeDone(ServerLevel level, String key, Out o) {
+		if (!o.bodies().isEmpty()) {
+			return;
+		}
+		for (Leaving l : LEAVING.values()) {
+			if (key.equals(l.raidKey())) {
+				return;
+			}
+		}
+		Map<String, Out> all = new HashMap<>(level.getAttachedOrElse(OUT, Map.of()));
+		all.remove(key);
+		level.setAttached(OUT, Map.copyOf(all));
+		Camps.CampData data = Camps.data(level.getServer(), o.camp());
+		if (o.target() <= -2 && data != null) {
+			BlockPos cell = CampLayouts.captiveSpot(level, o.camp(), level.getRandom());
+			Captives.take(level, cell != null ? cell : Construction.standable(level, data.center(), 3), Factions.get(level.getServer(), -2 - o.target()));
 		}
 	}
 
@@ -367,7 +497,7 @@ final class CampRaiders {
 			JaymosKingdoms.LOGGER.info("{} came back from {} with {} taken, {} lost", camp.name(), target.name(), taken, fell);
 		}
 		// (a villager in chains now and then: brought in once they're home, CAPTIVE_CHANCE)
-		return new Out(camp.id(), target != null && random.nextFloat() < CAPTIVE_CHANCE ? -2 - target.id() : -1, o.back(), List.copyOf(survivors));
+		return new Out(camp.id(), target != null && random.nextFloat() < CAPTIVE_CHANCE ? -2 - target.id() : -1, 0L, List.copyOf(survivors), o.at());
 	}
 
 	/** Home from far off: back into the world at the camp's edge, out of sight, with any captive they brought. True once done. */
