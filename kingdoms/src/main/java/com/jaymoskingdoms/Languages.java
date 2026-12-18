@@ -394,6 +394,10 @@ public final class Languages {
 			// (a cry of pain or a snore is not a line: it plays as MCA sends it)
 			return false;
 		}
+		if (speaker instanceof Villager sleeper && CampNights.asleep(sleeper)) {
+			// (Andy, 2026-12-18) asleep at a camp's night or post: no lines, only a snore
+			return true;
+		}
 		// (0.7.569) one line at a time per villager, and per listener (VoiceGate)
 		int now = level.getServer().getTickCount();
 		if (VoiceGate.busy(speaker, now)) {
