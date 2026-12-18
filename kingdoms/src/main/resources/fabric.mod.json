@@ -16,7 +16,7 @@
 		"client": ["com.jaymoskingdoms.client.JaymosKingdomsClient"],
 		"server": ["com.jaymoskingdoms.JaymosKingdomsServer"],
 		"jade": ["com.jaymoskingdoms.client.compat.JadeIntroductions"],
-		"jei_mod_plugin": ["com.jaymoskingdoms.client.compat.TierJei", "com.jaymoskingdoms.client.compat.ClassJei"],
+		"jei_mod_plugin": ["com.jaymoskingdoms.client.compat.TierJei", "com.jaymoskingdoms.client.compat.ClassJei", "com.jaymoskingdoms.client.compat.FutureGearJei"],
 		"voicechat": ["com.jaymoskingdoms.VoiceRange", "com.jaymoskingdoms.ChangelingVoices"]
 	},
 	"mixins": [

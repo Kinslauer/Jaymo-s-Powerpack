@@ -188,6 +188,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Armory.register();
 		FrontierArmour.register();
 		OfficerArmour.register();
+		// the future's people's helmets, carriers, masks and vests (FutureWear dresses them)
+		FutureGear.register();
 		FrontierWear.register();
 		FrontierPerks.register();
 		// the late-medieval harness: its pieces, the slots they go in, visors, and who wears and sells it
