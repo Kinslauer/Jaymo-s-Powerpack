@@ -75,7 +75,7 @@ public final class ZFighterFolk {
 	public static final String TROOPER_TAG = "jaymospowers_frostborn_trooper", TROOPER_KIND = "frostborn_trooper";
 	/**
 	 * Powers' survivors of the future (Los Perrito's people who never left, in their holdouts): people of MCA's own, in
-	 * MCA's own clothes, who fight the dead, the troopers and the androids on Powers' say; they can be hurt and killed,
+	 * their crew's clothes ({@link FutureWear}), who fight the dead, the troopers and the androids on Powers' say; they can be hurt and killed,
 	 * and stay in the world ({@link #survivor}).
 	 */
 	public static final String SURVIVOR_TAG = "jaymospowers_future_survivor", SURVIVOR_KIND = "future_survivor";
@@ -374,8 +374,12 @@ public final class ZFighterFolk {
 	/** Their outfits ({@link Uniforms#zfighter}), or null for anyone else. */
 	static @Nullable List<String> outfits(Entity e) {
 		String kind = kind(e);
-		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
-		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind)
+		if (SURVIVOR_KIND.equals(kind)) {
+			// a survivor wears their crew's clothes (Andy, 2026-12-18: "medieval kit or naked makes no sense")
+			return FutureWear.outfits(e);
+		}
+		// (an Omen's pilot keeps MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
+		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || ANDROID_KIND.equals(kind)
 			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}

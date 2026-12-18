@@ -87,7 +87,7 @@ public final class Uniforms {
 	}
 
 	/** {@code path_0} to {@code path_<n-1>}. */
-	private static List<String> ids(String path, int n) {
+	static List<String> ids(String path, int n) {
 		List<String> out = new ArrayList<>();
 		for (int i = 0; i < n; i++) {
 			out.add(id(path + "_" + i));

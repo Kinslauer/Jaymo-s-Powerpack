@@ -1,0 +1,26 @@
+The future's people's clothes in Jaymo's Kingdoms (assets/jaymoskingdoms/skins/clothing/future/, drawn by
+kingdoms/tools/gen_future_wear.py from the files in kingdoms/art/future-wear/) take parts of these works. Each keeps
+its own licence; the licence texts and notices are beside this file.
+
+- Human Era: Vanilla Military, by BishopMCNuggets (https://modrinth.com/resourcepack/vanilla-military-guns-vehicles-soldiers),
+  under Creative Commons Attribution 4.0 International (CC-BY-4.0.txt). Used: the camo jacket and trousers, the man's
+  and the woman's (its optifine/cit/armor/modern/camo/camo_male.png and camo_female.png). Changed: taken off its sheet
+  into MCA's clothing layout, the head and balaclava left off, the woman's slim arms widened to MCA's, the hands left
+  bare, field boots painted on, and a copy of each with the sleeves rolled to the elbow
+  (skins/clothing/future/militia_0 to militia_3).
+
+- SCP Armour, by seb (Smallbrainrat on Modrinth, https://modrinth.com/mod/scp-armour), given to the public domain under
+  CC0 1.0 (CC0-1.0.txt; its jar's own mods.toml names MCreator's default, the Academic Free License 3.0). Used: the
+  "alpha" and "ntf" suits (raider_4, raider_5) and the "medic", "fireeaters" and "soviet" suits (holdout_suit_1 to
+  holdout_suit_3), all renamed. Changed: moved from the armour layers into MCA's clothing layout, the left limbs
+  mirrored from the right; the medic's blood spatter washed back to the suit's white; no SCP names or marks are used.
+
+- The Wasteland (The Wasteland Reworked), by TheZombie42 (https://modrinth.com/mod/the-wasteland), under the MIT
+  licence (LICENSE-the-wasteland.txt). Used: the hazmat suit (holdout_suit_0). Changed: moved from its armour layers
+  into MCA's clothing layout.
+
+- Create: Clothes, by CeoOfGoogle (https://modrinth.com/mod/create-clothes, https://github.com/CeoOfGoogle1/CreateClothes),
+  under the MIT licence (LICENSE-create-clothes.txt). Used: the desert and dirt uniforms with the brown boots
+  (holdout_suit_4, holdout_suit_5). Changed: moved from the armour layers into MCA's clothing layout, the cap left off.
+
+The other future clothes (militia's none; raider_0 to raider_3, holdout_0 to holdout_5) are drawn by the tool itself.
