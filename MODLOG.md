@@ -17007,3 +17007,11 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Heavy hit clips** (Andy's Spirit of Fight picks h1 to h3): a heavy blow that leaves its target standing (a held heavy, a finisher's throw, the Killing Cleave's hold, an NPC's or monster's red blow) plays their heavy hit clip for the blow (chop, stab, swipe, upstroke), the part struck (head, body, leg; a chop to the face takes the jaw) and the side. Light hits keep our flinch; ragdolls and get-ups stay ours. combat/HitClips, Stagger.heavy, HeavyBlows.redBlow.
 - **Who**: players (CoreMotionPal) and the humanoid NPCs Kingdoms draws with Better Combat's clips. The stagger's drawn reel stands aside while a clip plays (StaggerPose).
 - Built; not played. Unchecked: MCA-look players, whose bodies MCA draws.
+
+## 0.36.37 (2026-12-18): Hammer slam ring and hop, set blows step you in (#3712)
+
+- **Slam ring** (Andy's Spirit of Fight pick m1): the hammer's slam finisher hits everyone in the fight within 2.5 blocks of where the head lands for half the blow, and they stumble. The one it lands on takes it whole; your own side and bystanders are spared. Axes stay single-target. combat/SetMotion.
+- **Slam hop** (m2): the slam hops you about a block forward, and from the hop to the blow you can't turn your facing (client TurnLockClient, TurnLockMixin). A dash still cuts the wind-up.
+- **Steps** (m3): each hammer and axe set blow steps you in as theirs does, each of the axe's three cuts too; the slam and the whirlwind carry you forward. Hold S or Shift to stay in place.
+- **Slam feel** (m6): a ring of ground dust that size, a dust wave running out ahead, a gust at the head, the mace's ground smash and a bigger shake.
+- Built; not played.
