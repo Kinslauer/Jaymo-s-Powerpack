@@ -33,7 +33,8 @@ public final class SiegePlanSales {
 	/** Each engine's plans and their price in emeralds. */
 	static Map<Item, Integer> prices() {
 		return Map.of(SiegeEngines.TREBUCHET_PLANS, 24, SiegeEngines.BOLT_THROWER_PLANS, 16, SiegeEngines.BOMBARD_PLANS, 32, SiegeEngines.ARROW_CART_PLANS, 12,
-			SiegeEngines.COVERED_RAM_PLANS, 20, SiegeEngines.MANTLET_PLANS, 6);
+			SiegeEngines.COVERED_RAM_PLANS, 20, SiegeEngines.MANTLET_PLANS, 6,
+			SiegeEngines.SIEGE_TOWER_PLANS, 40);
 	}
 
 	static void register() {

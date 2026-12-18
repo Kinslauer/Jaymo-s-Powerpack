@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:ladder",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:siege_tower_plans"
+  }
+}
