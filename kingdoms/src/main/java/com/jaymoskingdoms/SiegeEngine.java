@@ -152,6 +152,19 @@ public abstract class SiegeEngine extends Entity {
 		return false;
 	}
 
+	/** Whether it's laid and loosed at a mark far off (a thrower or a gun); a ram strikes only what's before it. */
+	public boolean aimed() {
+		return true;
+	}
+
+	/**
+	 * (siege-covered-ram) For an engine that isn't {@link #aimed}: whether its crew should loose it now, at what's in front
+	 * of it, for {@code by} (the player it answers to).
+	 */
+	protected boolean crewLoose(ServerLevel level, Player by) {
+		return false;
+	}
+
 	/** Whether it shoots flat at what it sees (a bolt), rather than lobbing over walls. */
 	protected boolean direct() {
 		return false;
@@ -505,6 +518,13 @@ public abstract class SiegeEngine extends Entity {
 		if (!this.ready() && now >= this.crewNext) {
 			this.crewNext = now + CREW_STEP;
 			this.crewLoad(level, v, by);
+		}
+		if (!this.aimed()) {
+			if (this.ready() && now >= this.crewNext && this.crewLoose(level, by)) {
+				this.fire(level, by, this.lay());
+				this.crewNext = now + CREW_STEP;
+			}
+			return;
 		}
 		if ((now + this.getId()) % CREW_LOOK == 0) {
 			this.crewMark = this.crewFind(level, v, by);

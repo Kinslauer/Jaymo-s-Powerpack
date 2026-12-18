@@ -272,6 +272,40 @@ public final class Bombardment {
 		return true;
 	}
 
+	/**
+	 * (siege-covered-ram) A ram's blow {@code blow} (a number of its own, so each blow counts once) on the block at
+	 * {@code pos}, driving along {@code dir}: a built block cracks until it's been struck enough ({@link WallWear}),
+	 * wooden doors, gates, trapdoors, fences and loose ground go at once (an iron door cracks like stone). True if it broke. Nothing if the blow is a mob's and
+	 * mob griefing is off, or the block is one no shot may break.
+	 */
+	public static boolean batter(ServerLevel level, BlockPos pos, Vec3 dir, Entity by, int blow) {
+		if (!(by instanceof Player) && !level.getGameRules().get(GameRules.MOB_GRIEFING) || !com.jaymoskingdoms.Loaded.made(level, pos)) {
+			return false;
+		}
+		BlockState state = level.getBlockState(pos);
+		if (state.isAir() || state.getBlock() instanceof LiquidBlock || !allowed(level, pos, state)) {
+			return false;
+		}
+		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5 - dir.x * 0.5, pos.getY() + 0.5, pos.getZ() + 0.5 - dir.z * 0.5,
+			12, 0.3, 0.3, 0.3, 0.15);
+		boolean once = soft(level, pos, state) || state.is(BlockTags.WOODEN_DOORS) || state.is(BlockTags.FENCE_GATES)
+			|| state.is(BlockTags.WOODEN_TRAPDOORS) || state.is(BlockTags.WOODEN_FENCES);
+		if (!once && !WallWear.hit(level, pos, state, blow)) {
+			return false;
+		}
+		var look = com.jaymoskingdoms.Collapse.before(level, Vec3.atCenterOf(pos), 1.8);
+		level.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 1.4F, 0.7F);
+		breachBlock(level, pos, state, dir, true, false);
+		com.jaymoskingdoms.Collapse.after(look);
+		return true;
+	}
+
+	/** Whether a ram's blow would do anything to the block at {@code pos}: a block no shot is barred from. */
+	public static boolean batterable(Level level, BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		return !state.isAir() && !(state.getBlock() instanceof LiquidBlock) && allowed(level, pos, state);
+	}
+
 	/** Removes one block in a kinetic breach and optionally launches it as a tumbling {@link com.jaymoskingdoms.ThrownBlock}. */
 	private static void breachBlock(ServerLevel level, BlockPos pos, BlockState state, Vec3 dir, boolean forward, boolean launch) {
 		WallWear.gone(level, pos);

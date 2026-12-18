@@ -51,5 +51,9 @@
   "item.jaymoskingdoms.arrow_cart_plans.tip": "A cart with a rack of twelve arrows on springs, loosed all at once in a spreading volley. Fill the rack with arrows, crank it with an empty hand, then sit at it and aim with your view.",
   "entity.jaymoskingdoms.arrow_cart": "Arrow Cart",
   "hud.jaymoskingdoms.engine.arrow_cart.fill": "Fill the rack with arrows (%s of %s)",
-  "hud.jaymoskingdoms.engine.arrow_cart.crank": "Use with an empty hand to crank the springs"
+  "hud.jaymoskingdoms.engine.arrow_cart.crank": "Use with an empty hand to crank the springs",
+  "item.jaymoskingdoms.covered_ram_plans": "Covered Ram Plans",
+  "item.jaymoskingdoms.covered_ram_plans.tip": "A log with an iron head, slung under a roof on four wheels. Draw it back with an empty hand, then sit inside and attack to swing it at what's in front: wooden doors and gates go at once, walls crack and give way after a few blows.",
+  "entity.jaymoskingdoms.covered_ram": "Covered Ram",
+  "hud.jaymoskingdoms.engine.covered_ram.draw": "Use with an empty hand to draw the ram back"
 }

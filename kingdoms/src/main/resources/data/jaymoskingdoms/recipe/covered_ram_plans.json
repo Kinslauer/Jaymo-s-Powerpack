@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:iron_ingot",
+    "#minecraft:logs"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:covered_ram_plans"
+  }
+}

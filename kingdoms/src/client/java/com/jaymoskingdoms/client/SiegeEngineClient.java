@@ -53,7 +53,8 @@ public final class SiegeEngineClient {
 	private static void arc(LevelRenderContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
-		if (level == null || minecraft.player == null || !(minecraft.player.getVehicle() instanceof SiegeEngine engine) || !engine.finished()) {
+		if (level == null || minecraft.player == null || !(minecraft.player.getVehicle() instanceof SiegeEngine engine) || !engine.finished()
+			|| !engine.aimed()) {
 			return;
 		}
 		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
