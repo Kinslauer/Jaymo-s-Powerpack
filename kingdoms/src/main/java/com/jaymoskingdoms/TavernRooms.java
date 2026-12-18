@@ -61,8 +61,9 @@ import org.jspecify.annotations.Nullable;
  * rumour-teller, and sells rumours there for less ({@link Adventurers}).</li>
  * <li>Armoury (a chest or barrel by a smithing table, a grindstone or an armour stand, or one named "Armoury"): companions
  * taken on by a player re-arm out of it when they're in the house, leaving what they had in its place.</li>
- * <li>Treasury (gold blocks by a chest or barrel): the tavern's takings (hire fees, rumours) are piled up there, a block of
- * gold for every {@link #HOARD_STEP} coins' worth.</li>
+ * <li>Treasury (gold blocks or a guild's gold hoard by a chest or barrel): the tavern's takings (hire fees, rumours) are
+ * piled up there, a gold block's worth for every {@link #HOARD_STEP} coins: a hoard rises a step, up to four, and a new
+ * pile begun is a hoard ({@link GuildStores}).</li>
  * </ul>
  * An adventurer's wish comes from their MCA personality and they say it when asked. When the house has it they stay longer
  * and fight better.
@@ -168,7 +169,7 @@ final class TavernRooms {
 				maps.add(at);
 			} else if (s.is(Blocks.BOOKSHELF) || s.is(Blocks.CHISELED_BOOKSHELF)) {
 				books.add(at);
-			} else if (s.is(Blocks.CHEST) || s.is(Blocks.TRAPPED_CHEST) || s.is(Blocks.BARREL)) {
+			} else if (s.is(Blocks.CHEST) || s.is(Blocks.TRAPPED_CHEST) || s.is(Blocks.BARREL) || GuildStores.store(s)) {
 				boxes.add(at);
 				if (armory == null && level.getBlockEntity(at) instanceof Nameable n && n.getCustomName() != null) {
 					String name = n.getCustomName().getString().toLowerCase(Locale.ROOT);
@@ -178,7 +179,7 @@ final class TavernRooms {
 				}
 			} else if (s.is(Blocks.SMITHING_TABLE) || s.is(Blocks.GRINDSTONE)) {
 				smiths.add(at);
-			} else if (s.is(Blocks.GOLD_BLOCK)) {
+			} else if (s.is(Blocks.GOLD_BLOCK) || GuildStores.hoard(s)) {
 				gold.add(at);
 			}
 		}
@@ -425,6 +426,16 @@ final class TavernRooms {
 	/** One more block on the hoard: beside or on top of the pile, on something solid, inside the house. */
 	private static boolean grow(ServerLevel level, BoundingBox house, Found f) {
 		BlockPos first = f.at().get(Room.TREASURY);
+		// (a guild's hoard rises before a new pile is begun: GuildStores)
+		for (BlockPos h : f.hoard()) {
+			BlockState was = level.getBlockState(h);
+			if (GuildStores.hoard(was) && was.getValue(GuildStores.PILE) < GuildStores.PILES) {
+				level.setBlock(h, was.setValue(GuildStores.PILE, was.getValue(GuildStores.PILE) + 1), Block.UPDATE_ALL);
+				level.playSound(null, h, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.8F, 1.4F);
+				level.sendParticles(ParticleTypes.WAX_ON, h.getX() + 0.5, h.getY() + 0.8, h.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.0);
+				return true;
+			}
+		}
 		BlockPos best = null;
 		for (BlockPos h : f.hoard()) {
 			for (Direction d : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP}) {
@@ -441,7 +452,7 @@ final class TavernRooms {
 		if (best == null) {
 			return false;
 		}
-		level.setBlock(best, Blocks.GOLD_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+		level.setBlock(best, GuildStores.HOARD.defaultBlockState(), Block.UPDATE_ALL);
 		level.playSound(null, best, SoundEvents.METAL_PLACE, SoundSource.BLOCKS, 0.8F, 1.2F);
 		level.sendParticles(ParticleTypes.WAX_ON, best.getX() + 0.5, best.getY() + 0.8, best.getZ() + 0.5, 6, 0.3, 0.2, 0.3, 0.0);
 		List<BlockPos> hoard = new ArrayList<>(f.hoard());

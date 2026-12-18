@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "D",
+    "B",
+    "D"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "B": "jaymoskingdoms:gold_spoils_barrel"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:diamond_spoils_barrel"
+  }
+}

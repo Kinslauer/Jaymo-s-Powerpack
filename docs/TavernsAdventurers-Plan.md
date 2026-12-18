@@ -81,7 +81,10 @@ hoard grows from the tavern's takings (hire fees, rumours) now, and from trips' 
   chronicle of the last 24 trips (day, kind, where, won or lost, who fell) and the memorial. War table (ink, map, dark
   oak planks, sticks): a map round the house, red cross for the rumour place, red marks for camps, white points for
   parties out. Bell rings for any tavern; ledger and map only in your own guild tavern.
-- 5b-2: supply crate, banded spoils barrels (iron, gold, diamond), gold hoard. No charter.
+- 5b-2 `GuildStores`: supply crate (3 rows; a party's food comes from crates first), spoils barrels banded in iron (3
+  rows, barrel + 2 iron), gold (4 rows, + 2 gold) and diamond (6 rows, + 2 diamonds); trips stow spoils in the biggest
+  band first, then plain barrels. Gold hoard: piles 1-4, each a gold block's worth; counts as treasury gold, takings
+  raise a hoard before starting a new pile, new piles are hoards; broken = 9 gold ingots a step. No charter.
 
 ## Lore
 Each PR adds a Lore.md paragraph and waits for Andy's OK on it.

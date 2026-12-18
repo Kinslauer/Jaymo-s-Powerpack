@@ -171,5 +171,9 @@
   "guild.jaymoskingdoms.chronicle.lost": "They came back beaten",
   "guild.jaymoskingdoms.chronicle.fell": "Fell: %s.",
   "guild.jaymoskingdoms.war_map": "War Table Map",
-  "guild.jaymoskingdoms.war_map.lore": "Crosses for talk, red for camps, white for parties out"
+  "guild.jaymoskingdoms.war_map.lore": "Crosses for talk, red for camps, white for parties out",
+  "container.jaymoskingdoms.iron_spoils_barrel": "Iron-Banded Spoils Barrel",
+  "container.jaymoskingdoms.gold_spoils_barrel": "Gold-Banded Spoils Barrel",
+  "container.jaymoskingdoms.diamond_spoils_barrel": "Diamond-Banded Spoils Barrel",
+  "container.jaymoskingdoms.supply_crate": "Supply Crate"
 }

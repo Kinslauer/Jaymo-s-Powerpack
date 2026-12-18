@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "pile=1": {
+      "model": "jaymoskingdoms:block/gold_hoard_1"
+    },
+    "pile=2": {
+      "model": "jaymoskingdoms:block/gold_hoard_2"
+    },
+    "pile=3": {
+      "model": "jaymoskingdoms:block/gold_hoard_3"
+    },
+    "pile=4": {
+      "model": "jaymoskingdoms:block/gold_hoard_4"
+    }
+  }
+}

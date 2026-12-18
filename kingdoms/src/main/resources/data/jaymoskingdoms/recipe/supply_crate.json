@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:supply_crate"
+  }
+}

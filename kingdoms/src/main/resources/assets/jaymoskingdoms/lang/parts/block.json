@@ -113,5 +113,10 @@
   "block.jaymoskingdoms.menu_board": "Menu Board",
   "block.jaymoskingdoms.guild_bell": "Guild Bell",
   "block.jaymoskingdoms.ledger_stand": "Ledger Stand",
-  "block.jaymoskingdoms.war_table": "War Table"
+  "block.jaymoskingdoms.war_table": "War Table",
+  "block.jaymoskingdoms.iron_spoils_barrel": "Iron-Banded Spoils Barrel",
+  "block.jaymoskingdoms.gold_spoils_barrel": "Gold-Banded Spoils Barrel",
+  "block.jaymoskingdoms.diamond_spoils_barrel": "Diamond-Banded Spoils Barrel",
+  "block.jaymoskingdoms.supply_crate": "Supply Crate",
+  "block.jaymoskingdoms.gold_hoard": "Gold Hoard"
 }
