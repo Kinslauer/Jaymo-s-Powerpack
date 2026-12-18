@@ -29,7 +29,7 @@ through MCP config plus Mojang's mappings. Then every part was rewritten for Fab
 |---|---|---|
 | Magazines | Real magazine items (`taczoverhaul:magazine`) for every magazine-fed gun. Reloads come only from magazines you carry. A reload hands back the old magazine with the rounds it still held (reload escrow), so no ammo is lost or duplicated. Load and unload magazines in the inventory. A picker opens on holding Reload, and you scroll it to choose a magazine. Clip and shotgun feeds keep TaCZ's own reloads. | `mag/`, `MagControlClient`, `MagazineClient` |
 | Magazine models | A magazine item shows the gun's own magazine, cut out of the gun's model, with its rounds. | `MagazineClient` (a Refabricated `DynamicItemRenderer`) |
-| Weapon condition | Guns wear as they fire. Worn guns kick harder and jam. Inspect clears a jam. There is a condition bar on gun slots and a condition line in the tooltip. | `limb/`, `rev173`–`rev175` mixins, `ConditionBarRev177` |
+| Weapon condition | Guns wear as they fire. Worn guns kick harder and jam. There is a condition bar on gun slots and a condition line in the tooltip. | `limb/`, `rev173`–`rev175` mixins, `ConditionBarRev177` |
 | Ballistics | Rounds chip blocks, which stay damaged (persistent block damage), punch through soft materials, breach doors (shotguns) and leave cracks. Hit decals and impact sprites mark the impacts. | `vn/persistentballistics`, `BulletHoleVisualMixin`, `PelletDecals` |
 | Casings | Spent casings fly out and lie on the ground for a while. | `GroundCasings` |
 | Free aim | The gun moves inside the screen before the view turns. | `FreeAim*` |
@@ -38,6 +38,12 @@ through MCP config plus Mojang's mappings. Then every part was rewritten for Fab
 
 ## Pack decisions
 
+- **Jams are the pack's** (Andy's gun jam picks, 2026-12-18; `limb/Jams`, `JamsClient`):
+  - Every TaCZ gun can jam, not only the ones in Overhaul's catalog, except the pack's own old-world gunpack guns. Those keep their own wet misfires.
+  - A wet gun jams twice as often: rain, standing water, soaked through, or under water or crawled through mud in the last two minutes.
+  - There are three kinds: misfire, failure to eject and feed jam. Guns worked by hand and revolvers only misfire.
+  - R clears a jam in that kind's time. Inspect no longer clears, so T only inspects.
+  - NPCs that fire through the pack's code wear their guns and jam the same way.
 - **The TaCZ crosshair stays on.** Overhaul hides it by default; the pack keeps it, as it had it before. It can be
   turned off in the settings.
 - **The future's dead drop Overhaul magazines.** Jaymo's Powers (`GunGear.overhaulMagazine`) calls `MagData.loot` by

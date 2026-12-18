@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.Classes.PlayerClass;
 import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
@@ -27,6 +28,10 @@ import org.jspecify.annotations.Nullable;
  * {@link #WET_MISFIRE} (the pan flashes, the charge stays in); under water it never fires. A Marksman's Dry Powder takes in
  * the wet, not under water. Guards' muskets fail the same ({@link Muskets}).</li>
  * <li><b>The fire cannon</b>: its lance or blast is {@link FireCannon}'s, fired on TaCZ's shot.</li>
+ * <li><b>The tuning key</b> (Andy's gun jam picks, 2026-12-18): a body whose guns Powers' tuning key jammed ({@link GunJams})
+ * can't fire any TaCZ gun either till it wears off; each try clicks and puffs.</li>
+ * <li><b>Clearing a jam</b> (the TaCZ Overhaul port's jams): a Marksman's quick hands clear it faster, a Gunslinger's
+ * faster still ({@link #clearPace}).</li>
  * </ul>
  * Marksman perks for TaCZ guns are the Workshop's own ({@code #jaymoskingdoms:guns} takes in every TaCZ gun).
  */
@@ -49,6 +54,27 @@ public final class TaczPerks {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> RUSHED.clear());
 		TaczGuns.listen("com.tacz.guns.api.event.common.GunReloadEvent", TaczPerks::reloading);
 		TaczGuns.listen("com.tacz.guns.api.event.common.GunFireEvent", TaczPerks::firing);
+		paceJams();
+	}
+
+	/** Tells the TaCZ Overhaul port's jams ({@code vn.taczdof.limb.Jams#PACE}) how fast each player clears one. */
+	private static void paceJams() {
+		try {
+			Class.forName("vn.taczdof.limb.Jams").getField("PACE").set(null,
+				(java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player>) p -> p instanceof ServerPlayer sp ? clearPace(sp) : 1.0);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// no Overhaul port: no jams to clear
+		}
+	}
+
+	/**
+	 * How many times as fast {@code player} clears a jammed gun: a Marksman by the class's quicker reload, a Gunslinger by
+	 * its quicker loading on top.
+	 */
+	static double clearPace(ServerPlayer player) {
+		double pace = Classes.is(player, PlayerClass.MARKSMAN) ? 1.0 / (1.0 - ClassPerks.MARKSMAN_RELOAD) : 1.0;
+		float gunslinger = Paths.strength(player, PlayerClass.MARKSMAN, "gunslinger");
+		return pace / Math.max(0.2, 1.0 - Paths.GUNSLINGER_LOAD * gunslinger);
 	}
 
 	private static @Nullable Method reloadEntity, reloadGun, reloadSide, fireShooter, fireGun, fireSide, fireCancel;
@@ -94,7 +120,11 @@ public final class TaczPerks {
 				|| !(shooter.level() instanceof ServerLevel level) || !(fireGun.invoke(event) instanceof ItemStack gun)) {
 				return;
 			}
-			if (TaczGuns.flintlock(gun) && wetMisfire(shooter)) {
+			if (GunJams.jammed(shooter)) {
+				// (gun jam picks) the tuning key's jam holds every gun, TaCZ's too
+				fireCancel.invoke(event, true);
+				GunJams.misfire(level, shooter);
+			} else if (TaczGuns.flintlock(gun) && wetMisfire(shooter)) {
 				fireCancel.invoke(event, true);
 				flash(level, shooter);
 			} else if (TaczGuns.is(gun, FireCannon.TACZ) && shooter instanceof net.minecraft.world.entity.player.Player player) {

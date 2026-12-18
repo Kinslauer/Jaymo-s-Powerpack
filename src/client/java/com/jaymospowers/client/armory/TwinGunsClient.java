@@ -129,7 +129,9 @@ public final class TwinGunsClient {
 			return null;
 		}
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
-		if (!loaded(off) || !offNext && loaded(main) || busy(player)) {
+		// a jammed gun doesn't take its turn (the other fires) until R clears it
+		if (!loaded(off) || com.jaymospowers.armory.OverhaulJams.jammed(off) || !offNext && loaded(main) && !com.jaymospowers.armory.OverhaulJams.jammed(main)
+			|| busy(player)) {
 			return null;
 		}
 		long now = System.currentTimeMillis();
@@ -197,7 +199,13 @@ public final class TwinGunsClient {
 			return false;
 		}
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
-		boolean offShort = !TwinGuns.full(off) && !loadsItself(off);
+		if (com.jaymospowers.armory.OverhaulJams.jammed(main)) {
+			// R clears the main pistol's jam first (the Overhaul port's own reload hook)
+			chain = false;
+			return false;
+		}
+		// a jammed off pistol is traded into the main hand, where R clears it
+		boolean offShort = !TwinGuns.full(off) && !loadsItself(off) || com.jaymospowers.armory.OverhaulJams.jammed(off);
 		if (!TwinGuns.full(main)) {
 			chain = offShort;
 			return false;

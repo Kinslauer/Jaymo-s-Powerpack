@@ -354,9 +354,48 @@ public final class FutureGuns {
 			reload(level, mob, gun);
 			return;
 		}
-		if (shoot(level, mob, foe, gun, d, sight)) {
-			TaczGuns.spendRound(mob.getMainHandItem());
+		// (gun jam picks) a jammed gun is cleared first, taking as long as a player takes: a gap to rush
+		if (clearing(level, mob, foe)) {
+			return;
 		}
+		if (shoot(level, mob, foe, gun, d, sight)) {
+			ItemStack held = mob.getMainHandItem();
+			TaczGuns.spendRound(held);
+			// it wears as a player's gun does, and may jam
+			com.jaymospowers.armory.OverhaulJams.npcShot(mob, held);
+		}
+	}
+
+	/** Gunners clearing a jammed gun → when it's done (game time). */
+	private static final Map<Mob, Long> CLEARING = new WeakHashMap<>();
+
+	/**
+	 * (Andy's gun jam picks, 2026-12-18) {@code mob}'s gun is jammed: it clears it (the kind's time, as for a player), its burst
+	 * dropped and in cover if it has some. Answers true while it's busy at it.
+	 */
+	private static boolean clearing(ServerLevel level, Mob mob, LivingEntity foe) {
+		ItemStack held = mob.getMainHandItem();
+		if (!com.jaymospowers.armory.OverhaulJams.jammed(held)) {
+			CLEARING.remove(mob);
+			return false;
+		}
+		long now = level.getGameTime();
+		Long done = CLEARING.get(mob);
+		if (done == null) {
+			int ticks = Math.max(1, com.jaymospowers.armory.OverhaulJams.clearTicks(mob, held));
+			CLEARING.put(mob, now + ticks);
+			BURST.remove(mob);
+			AIMING.remove(mob);
+			FutureCover.reload(level, mob, foe, ticks);
+			return true;
+		}
+		if (now < done) {
+			return true;
+		}
+		CLEARING.remove(mob);
+		com.jaymospowers.armory.OverhaulJams.clear(mob, held);
+		NEXT.put(mob, now + AIM_TICKS);
+		return true;
 	}
 
 	/**
@@ -531,6 +570,14 @@ public final class FutureGuns {
 			int wait = kind.reload + level.getRandom().nextInt(30);
 			NEXT.put(mob, now + wait);
 			FutureCover.reload(level, mob, foe, wait);
+		}
+		// (gun jam picks) Powers' tuning key, turned on it (Jaymo's Kingdoms' GunJams): a click and a puff, no shot
+		if (Boolean.TRUE.equals(com.jaymospowers.compat.KingdomsCompat.call("GunJams", "jammed",
+			new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, mob))) {
+			com.jaymospowers.compat.KingdomsCompat.call("GunJams", "misfire",
+				new Class<?>[] {ServerLevel.class, Vec3.class, net.minecraft.world.entity.Entity.class}, null, level,
+				mob.getEyePosition().add(mob.getLookAngle().scale(0.6)), null);
+			return false;
 		}
 		fire(level, mob, foe, gun);
 		return true;

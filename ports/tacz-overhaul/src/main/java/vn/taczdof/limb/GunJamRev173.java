@@ -32,9 +32,11 @@ public final class GunJamRev173 {
       if (!ready) {
          PayloadTypeRegistry.serverboundPlay().register(Request.TYPE, Request.CODEC);
          ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) -> accept(context.player(), request));
+         Jams.init();
          PlayerTickEvent.END.register(event -> {
             if (!event.getEntity().level().isClientSide()) {
                serverTick(event.getEntity());
+               Jams.serverTick(event.getEntity());
             }
          });
          com.tacz.guns.api.event.common.GunShootEvent.CALLBACK.register(GunJamRev173::shoot);
@@ -53,13 +55,14 @@ public final class GunJamRev173 {
       }
    }
 
+   /** Whether the gun can jam: every TaCZ gun but the pack's old-world ones ({@link Jams#eligible}). */
    static boolean eligible(ItemStack var0) {
-      return var0 != null && UnjamClipsRev173.contains(id(var0)) && !WeaponConditionRev172.external(var0);
+      return Jams.eligible(var0);
    }
 
    public static boolean jammed(ItemStack var0) {
       try {
-         return var0 != null && StackTag.get(var0) != null && StackTag.get(var0).getIntOr("TaCZOverhaulJam173", 0) == 1 && !WeaponConditionRev172.external(var0);
+         return Jams.kind(var0) != Jams.NONE && !WeaponConditionRev172.external(var0);
       } catch (RuntimeException | LinkageError var2) {
          return false;
       }
@@ -86,8 +89,12 @@ public final class GunJamRev173 {
       return var2;
    }
 
+   /**
+    * Overhaul's own unjam by inspecting, which the pack no longer uses (Andy's gun jam picks, 2026-12-18: R clears a jam,
+    * {@link Jams}; T only inspects). Requests from it are ignored.
+    */
    static synchronized void accept(Player var0, GunJamRev173.Request var1) {
-      if (var0.isAlive()) {
+      if (false && var0.isAlive()) {
          GunJamRev173.Session var2 = observe(var0);
          ItemStack var3 = var2.stack;
          if (var2.id.hashCode() == var1.gunHash && eligible(var3)) {
@@ -150,17 +157,10 @@ public final class GunJamRev173 {
       }
    }
 
+   /** A player's shot: the gun may jam ({@link Jams#afterShot}). */
    static synchronized void afterShot(LivingEntity var0, ItemStack var1) {
-      if (ready && var0 instanceof Player var2 && eligible(var1) && !jammed(var1)) {
-         GunJamRev173.Session var3 = observe(var2);
-         if (var3.stack == var1) {
-            if (UnjamClipsRev173.heavy(var3.id) || var3.supported && var3.age <= var3.lease) {
-               float var4 = ConditionMathRev172.jamRisk(ConditionMathRev172.fraction(WeaponConditionRev172.wear(var1)));
-               if (var4 > 0.0F && rng.nextFloat() < var4) {
-                  setJam(var1, true);
-               }
-            }
-         }
+      if (ready && var0 instanceof Player) {
+         Jams.afterShot(var0, var1);
       }
    }
 

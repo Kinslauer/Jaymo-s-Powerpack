@@ -225,8 +225,9 @@ public final class WeaponConditionRev172 {
          if (var2) {
             boolean var5 = GunJamRev173.eligible(var1);
             boolean var6 = GunJamRev173.jammed(var1);
+            int kind = Jams.kind(var1);
             String var7 = var6
-               ? (GunRepairRev174.heavy(var1) ? " §cJammed" : " §cJammed")
+               ? (kind == Jams.FEED ? " §cJammed: feed jam (R)" : kind == Jams.EJECT ? " §cJammed: failure to eject (R)" : " §cJammed: misfire (R)")
                : (!var5 ? " (unavailable)" : (GunRepairRev174.heavy(var1) ? "" : ""));
             lines
                .add(
