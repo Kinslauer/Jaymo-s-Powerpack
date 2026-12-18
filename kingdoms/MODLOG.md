@@ -27533,3 +27533,8 @@ Andy's STALKER A-Life picks n1-n3 (2026-12-18), the fourth of six parts.
 - A hired drifter of any board band now leaves that band (before, the band kept steering them).
 - Lines in `lang/parts/named-parties.json`.
 - Built; not played.
+
+## 0.23.8 (2026-12-18): a pair's guard moves both blades on every line (#3776)
+
+- **Dual-wield guard lines**: Kingdoms' copies of the pair's clips rebuilt as in Powers: both blades crossed on every line (fiery_dual_*_guard*, parries).
+- Built; not played.

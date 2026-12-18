@@ -4961,3 +4961,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 
 - **Guard scroll at the wall**: F + scroll past the last line the weapon has (no hanging or long guard for it) takes the notch and changes and shows nothing (pw GuardLineScroll).
 - Built; not played.
+
+## 0.9.63 (2026-12-18): a pair's guard moves both blades on every line (#3776)
+
+- **Dual-wield guard lines**: the pair's clips rebuilt as in Powers: both blades crossed on every line (middle before the chest, high over the brow, low before the thighs), long and hanging with the off blade up by the chest (fiery_dual_*_guard*, parries).
+- Built; not played.

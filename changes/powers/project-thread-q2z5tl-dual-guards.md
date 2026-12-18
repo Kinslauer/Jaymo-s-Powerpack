@@ -1,4 +1,0 @@
-# a pair's guard moves both blades on every line
-- **Dual-wield guard lines**: raised with F, a pair now crosses both blades on every line, hands kept forward where first person sees them: the middle guard an X before the chest, high an X flat over the brow, low an X before the thighs with the points down; the long guard puts the main point out at the face with the off blade upright by the chest, and the hanging guard (two swords) holds the off blade across the chest under the raised hand. Before, the middle guard had the main hand low and the high and low lines took the hands out of first-person view (tools/gen_weapon_stances.py dual: stance guard, GUARD_LINES, GUARD_FORMS; fiery_dual_*_guard* and the parries rebuilt from it).
-- **First person without the body view**: a pair's off-hand blade now follows the guard line preview too, eased on its own (FirstPersonCombatStance).
-- Built; not played.
