@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S#S",
+    "SSS",
+    "S#S"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "#": "minecraft:string"
+  },
+  "result": {
+    "id": "jaymoskingdoms:siege_ladder"
+  }
+}
