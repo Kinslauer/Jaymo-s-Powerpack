@@ -26941,3 +26941,18 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - Holds already raised get their guards too. Each one coming out is written in the server log ("Frost guard ... at the hold at ...").
 - `FrostArenas.guard`, `FrostArenas.post`.
 - Built by the PR checks only; not played.
+
+## 0.22.46 (2026-12-18): hidden blade - no Stealth requirement, no jamming (#3698)
+
+- Andy: "remove the hidden blade stealth reqs and jamming." Anyone wearing a hidden blade can spring it, leap with it (From Above with Powers) and land its 10x stabs on crippled or unaware foes, whatever their Stealth. The "spring jams in your clumsy hands" message, its click and the "Needs Stealth level 5" tooltip line are gone (`HiddenBlade.skilled`, `BLADE_LEVEL` removed).
+- Sneak attacks and backstabs no longer skip a player holding the bracer, and a Thief's burst gives way to the blade's stab for everyone (`Senses`, `ThiefSneak`).
+- Kept: Stealth 5 still makes a drop attack without a blade a kill (`DROP_KILL_LEVEL`).
+- The jam key stays listed in Powers' `hint_keys.txt` (unused now, harmless) so this PR stays Kingdoms-only.
+- Built; not played.
+
+## 0.22.47 (2026-12-18): The Reaper comes out on its own (#3699)
+
+- **Reaper**: it now spawns in dark forests and dead lands in the dark, one or two at a time, rarer than ghouls (weight 3, The Graveyard wrote 5 with groups of 2 to 3). Until now it came only from its egg, because The Graveyard shipped it switched off.
+- Existing `config/graveyard/graveyard.json5` files that still hold the old reaper settings take the new ones once, with a log line; a reaper entry anyone changed by hand is left alone. Setting `mobs.reaper.enabled` to false still turns it off.
+- `ConfigSchema` (reaper defaults), `ConfigFiles.turnReaperOn`.
+- Built by the PR checks only; not played.
