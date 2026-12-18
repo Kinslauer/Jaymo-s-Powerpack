@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 05:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3693 Boxing gear worn one piece to a hand: strap on, Hands place, snug glove look (Powers, Kingdoms, 2026-12-18)
+- [ ] #3692 Blades cut by chance, and no blood without a cut (Powers, 2026-12-18)
 - [ ] #3691 Wild crows, and bodies that draw birds by how many lie together (Kingdoms, 2026-12-18)
 - [ ] #3690 spawn-area world fixes - sunken pirate ships, raft chimney walls, nether tp link, leaf drops (Kingdoms, 2026-12-18)
 - [ ] #3689 Fists' guard lines are the Arrow Slit, Long Guard and Bastion guards (Powers, 2026-12-18)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3635 Poaching (Kingdoms, 2026-12-17)
 - [ ] #3634 Filthy or bloodied, folk treat you worse (Kingdoms, 2026-12-17)
 - [ ] #3633 Riposte chains (Powers, Kingdoms, 2026-12-17)
-- [ ] #3632 A bath (Powers, Kingdoms, 2026-12-17)
-- [ ] #3631 longsword animations - own stance, swings, draw, inspect, Y grip key (Powers, Kingdoms, 2026-12-17)
-- …and 1587 older ones.
+- …and 1589 older ones.
 
 ## Health
 
