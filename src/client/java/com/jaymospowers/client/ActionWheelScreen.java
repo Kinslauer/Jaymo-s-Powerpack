@@ -93,6 +93,8 @@ public final class ActionWheelScreen extends Screen {
 	static final String LIE_DOWN_USE = "jaymoskingdoms:floor_wheel_lie";
 	/** Kingdoms' share: whether the player is illager-born (a {@code Predicate<Player>}) and the arms-folded gesture (a {@code Runnable}). */
 	static final String FOLD_ARMS_HAS = "jaymoskingdoms:fold_arms_has", FOLD_ARMS_USE = "jaymoskingdoms:fold_arms_use";
+	/** Kingdoms' share: whether the player is in a camp's shackle (a {@code Predicate<Player>}), and setting to work at it (a {@code Runnable}). */
+	static final String SLIP_SHACKLE_HAS = "jaymoskingdoms:slip_shackle_has", SLIP_SHACKLE_USE = "jaymoskingdoms:slip_shackle_use";
 	/**
 	 * Kingdoms' share: whether the player's blood sees in the dark (a {@code Predicate<Player>}), switching its grey screen on
 	 * or off (a {@code Runnable}), and what the switch says now (a {@code Supplier<Component>}).
@@ -148,7 +150,10 @@ public final class ActionWheelScreen extends Screen {
 		INSPECT = 59,
 		// (Andy, 2026-12-17, the stealth picks: "is there a ] option to move/remove the hood? add one if not to utility please")
 		// lowers a cloak's hood onto the back or takes a costume's hood off, and back again, as the mask key does
-		HOOD = 60;
+		HOOD = 60,
+		// (Andy, 2026-12-18: "there should be an option for slipping the shackle in utility when you are locked up") shown only
+		// while you're in one; picked, the next ] sets you to work at it standing still (Kingdoms' StoryHard)
+		SLIP_SHACKLE = 61;
 	// (the Takedowns window's slot, 57, is gone: Andy, 2026-12-17, kill and spare are Shift + left and right click,
 	// client.finisher.TakedownsClient; a remembered 57 is read as nothing, and its place in IDS is only a gap)
 	private static final int TAKEDOWNS_GONE = 57;
@@ -158,7 +163,7 @@ public final class ActionWheelScreen extends Screen {
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
 		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu",
-		"takedowns_gone", "meditate", "inspect", "hood"};
+		"takedowns_gone", "meditate", "inspect", "hood", "slip_shackle"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -198,7 +203,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{MEDITATE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{MEDITATE, SLIP_SHACKLE, HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, HOOD, INSPECT, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -423,6 +428,9 @@ public final class ActionWheelScreen extends Screen {
 			case HERITAGE -> heritage(player) != null;
 			case CLASS_ABILITY -> hasClass(player);
 			case LIE_DOWN -> FabricLoader.getInstance().getObjectShare().get(LIE_DOWN_USE) instanceof Runnable;
+			case SLIP_SHACKLE -> FabricLoader.getInstance().getObjectShare().get(SLIP_SHACKLE_HAS) instanceof java.util.function.Predicate<?> has
+				&& FabricLoader.getInstance().getObjectShare().get(SLIP_SHACKLE_USE) instanceof Runnable
+				&& ((java.util.function.Predicate<Object>) has).test(player);
 			case FOLD_ARMS -> FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_HAS) instanceof java.util.function.Predicate<?> has
 				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
 				&& ((java.util.function.Predicate<Object>) has).test(player);
@@ -804,6 +812,7 @@ public final class ActionWheelScreen extends Screen {
 			case STAND_UP -> Items.LEATHER_BOOTS;
 			case LIE_DOWN -> Items.CAMPFIRE;
 			case FOLD_ARMS -> Items.CROSSBOW;
+			case SLIP_SHACKLE -> Items.IRON_CHAIN;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
@@ -1341,6 +1350,11 @@ public final class ActionWheelScreen extends Screen {
 			case FOLD_ARMS -> {
 				if (FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable fold) {
 					fold.run();
+				}
+			}
+			case SLIP_SHACKLE -> {
+				if (FabricLoader.getInstance().getObjectShare().get(SLIP_SHACKLE_USE) instanceof Runnable slip) {
+					slip.run();
 				}
 			}
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
