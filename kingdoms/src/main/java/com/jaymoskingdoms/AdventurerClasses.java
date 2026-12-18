@@ -81,7 +81,7 @@ final class AdventurerClasses {
 			for (Villager v : List.copyOf(LOADED)) {
 				if (v.isRemoved() || !v.isAlive()) {
 					LOADED.remove(v);
-				} else if (!Adventurers.is(v) && !Downed.isDowned(v) && v.level() instanceof ServerLevel level) {
+				} else if ((!Adventurers.is(v) || TavernTrips.led(v)) && !Downed.isDowned(v) && v.level() instanceof ServerLevel level) {
 					LivingEntity foe = Comrades.target(v);
 					if (foe != null && foe.isAlive()) {
 						act(level, v, foe);
@@ -191,8 +191,9 @@ final class AdventurerClasses {
 	private static List<LivingEntity> friends(ServerLevel level, Villager v) {
 		List<LivingEntity> out = new ArrayList<>();
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(NEAR), LivingEntity::isAlive)) {
-			boolean ours = e == v || Adventurers.is(v) && e instanceof LivingEntity l && Adventurers.is(l)
-				|| !Adventurers.is(v) && (e instanceof ServerPlayer p && p.getUUID().equals(McaCompat.following(v))
+			boolean home = Adventurers.is(v) && !TavernTrips.led(v);
+			boolean ours = e == v || home && e instanceof LivingEntity l && Adventurers.is(l)
+				|| !home && (e instanceof ServerPlayer p && p.getUUID().equals(McaCompat.following(v))
 					|| e instanceof Mob m && Comrades.side(m).equals(Comrades.side(v)));
 			if (ours) {
 				out.add(e);

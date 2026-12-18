@@ -206,7 +206,7 @@ public final class Adventurers {
 
 	/** {@code mob} is in a fight of the company's: {@link #tick} moves it, and its brain waits ({@link Workers#step}). */
 	static boolean brainStep(Mob mob) {
-		return FOES.containsKey(mob.getUUID()) || GOING.containsKey(mob.getUUID()) || Taverns.busy(mob);
+		return FOES.containsKey(mob.getUUID()) || GOING.containsKey(mob.getUUID()) || Taverns.busy(mob) || mob instanceof Villager v && TavernTrips.out(v);
 	}
 
 	/** Whoever is at one of {@code v}'s company, or about to be: a monster after someone under their roof, or anyone who has struck one of them. */
@@ -270,7 +270,8 @@ public final class Adventurers {
 				FOES.remove(v.getUUID());
 				continue;
 			}
-			if (Downed.isDowned(v) || PowersCompat.carried(v)) {
+			if (Downed.isDowned(v) || PowersCompat.carried(v) || TavernTrips.out(v) || TavernTrips.led(v)) {
+				// (or a member of a player's guild setting out on a trip, or following them: TavernTrips)
 				FOES.remove(v.getUUID());
 				continue;
 			}
@@ -767,6 +768,14 @@ public final class Adventurers {
 			// (one of your guild's: they live here; what you lent them, and letting them go: TavernMembers)
 			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.back"),
 				!v.getAttachedOrElse(TavernMembers.LENT, Map.<String, net.minecraft.world.item.ItemStack>of()).isEmpty(), p -> TavernMembers.giveBack(p, v)));
+			// (Andy's Taverns & Adventurers picks g4 and g6: a trip, or come along with you: TavernTrips)
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.trip"), !TavernTrips.led(v), p -> TavernTrips.ask(p, v)));
+			if (TavernTrips.led(v)) {
+				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.home"), p -> TavernTrips.home(p, v)));
+			} else {
+				choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.follow"), TavernTrips.following(player) < TavernTrips.FOLLOWERS,
+					p -> TavernTrips.follow(p, v)));
+			}
 			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.member.ask.dismiss"), p -> TavernMembers.dismiss(p, v)));
 		} else if (!TavernMembers.is(v)) {
 			if (talks >= KNOWN) {

@@ -370,6 +370,26 @@ final class TavernMembers {
 		}
 	}
 
+	/** The order of {@code v}'s tavern, while they're a member and it's still their guild's; null otherwise. */
+	static HouseOrders.@Nullable Order orderOf(MinecraftServer server, Villager v) {
+		Member m = v.getAttached(MEMBER);
+		return m == null || house(server, m) == null ? null : HouseOrders.get(server, m.order());
+	}
+
+	/** Member {@code v} fell on a trip ({@link TavernTrips}): off the roll, and what they were lent dropped by them. */
+	static void fell(ServerLevel level, Villager v) {
+		for (EquipmentSlot slot : EquipmentSlot.values()) {
+			if (lent(v, slot) && !v.getItemBySlot(slot).isEmpty()) {
+				v.spawnAtLocation(level, v.getItemBySlot(slot).copy());
+				v.setItemSlot(slot, ItemStack.EMPTY);
+			}
+		}
+		unroll(level.getServer(), v);
+		v.removeAttached(MEMBER);
+		v.removeAttached(LENT);
+		LOADED.remove(v);
+	}
+
 	/** The house of member {@code m}'s tavern, while it's still their guild's; null otherwise. */
 	private static @Nullable BoundingBox house(MinecraftServer server, Member m) {
 		HouseOrders.Order o = HouseOrders.get(server, m.order());
@@ -446,7 +466,7 @@ final class TavernMembers {
 	// ---- levels and paths --------------------------------------------------------------------------------------------
 
 	/** Member {@code v} won a fight: a level when they've won enough (and aren't past their guild master by more than a little). */
-	private static void won(ServerLevel level, Villager v) {
+	static void won(ServerLevel level, Villager v) {
 		Member m = v.getAttached(MEMBER);
 		ServerPlayer owner = m == null ? null : level.getServer().getPlayerList().getPlayer(m.owner());
 		int lv = AdventurerClasses.level(v);
