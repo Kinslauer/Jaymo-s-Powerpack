@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.mixin;
 
 import com.jaymoskingdoms.Climbing;
+import com.jaymoskingdoms.Downed;
 import com.jaymoskingdoms.GapJumps;
 import com.jaymoskingdoms.Passages;
 import com.jaymoskingdoms.Unstick;
@@ -45,11 +46,21 @@ abstract class PathNavigationMixin {
 	/** At the head: the game's tick returns early once a path is walked out, which is when it has given out. */
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void jaymoskingdoms$shortOf(CallbackInfo ci) {
+		if (Downed.isDowned(this.mob)) {
+			// a downed body crawling its own path (Jaymo's Powers' DownedCrawl ticks it by hand): none of the walkers' help
+			return;
+		}
 		Unstick.shortOf(this.mob, (PathNavigation) (Object) this, this.jaymoskingdoms$unstick, this.speedModifier, this.reachRange);
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void jaymoskingdoms$unstick(CallbackInfo ci) {
+		if (Downed.isDowned(this.mob)) {
+			// (Andy, 2026-12-18: a downed NPC on the shore "spinning on the ground and goes flying") a crawler is not hopped loose,
+			// heaved up out of the water, sent leaping a gap or up a ladder, or through doors: it only crawls
+			this.jaymoskingdoms$unstick.reset();
+			return;
+		}
 		Unstick.tick(this.mob, (PathNavigation) (Object) this, this.jaymoskingdoms$unstick, this.speedModifier, this.reachRange);
 		GapJumps.tick(this.mob, (PathNavigation) (Object) this, this.jaymoskingdoms$gapJumps, this.speedModifier);
 		// a fighter climbs the ladder its path takes, and opens the doors on it

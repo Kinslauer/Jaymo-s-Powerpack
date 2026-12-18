@@ -50,7 +50,7 @@ public final class Unstick {
 		int still;
 		final WayClear.State way = new WayClear.State();
 
-		void reset() {
+		public void reset() {
 			this.from = null;
 			this.still = 0;
 		}

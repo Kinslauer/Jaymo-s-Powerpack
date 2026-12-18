@@ -55,11 +55,21 @@ public final class DownedCrawl {
 	static final int ALLY_TEND_TICKS = 200, ALLY_WORK_TICKS = 25;
 	/** A crawling zombie stops this near its prey (blocks): close enough to bite. */
 	static final double HUNT_REACH = 1.3;
+	/**
+	 * (Andy, 2026-12-18: a downed NPC "spinning on the ground") A crawler keeps the spot it's crawling for until it gets
+	 * there, its path gives out, or the fight moves this far (blocks); it tries this many spots for one on dry ground; and
+	 * it turns no faster than this (degrees a tick), hauling itself round on its arms.
+	 */
+	static final double KEEP_SPOT_MOVED = 4.0;
+	static final int DRY_TRIES = 4;
+	static final float CRAWL_TURN = 8.0F;
 
 	/** One downed mob's thinking. Not saved: after a reload it thinks again. */
 	private static final class State {
 		@Nullable LivingEntity threat, ally;
 		@Nullable Vec3 away;
+		/** Where the fight was when it picked {@link #away}. */
+		@Nullable Vec3 threatAt;
 		/** The friend kneeling to it just now, and how long they've been at it (ticks). */
 		@Nullable Mob kneeling;
 		int tended;
@@ -188,25 +198,63 @@ public final class DownedCrawl {
 			return;
 		}
 		LivingEntity ally = ally(level, mob, threat);
+		if (ally == null && threat != null && keepsSpot(mob, s, threat)) {
+			// still on its way to the spot it picked, and the fight is where it was: it doesn't turn for a new one every second
+			s.ally = null;
+			return;
+		}
 		s.threat = threat;
 		s.ally = ally;
 		s.away = null;
+		s.threatAt = null;
 		if (ally != null) {
 			if (mob.distanceToSqr(ally) > ALLY_REACH * ALLY_REACH) {
 				mob.getNavigation().moveTo(ally, Downed.crawlPace(mob));
 			}
 		} else if (threat != null && mob instanceof PathfinderMob crawler) {
-			Vec3 away = DefaultRandomPos.getPosAway(crawler, FLEE_DISTANCE, FLEE_HEIGHT, threat.position());
+			Vec3 away = dryAway(level, crawler, threat.position());
 			if (away != null && mob.getNavigation().moveTo(away.x, away.y, away.z, Downed.crawlPace(mob))) {
 				s.away = away;
+				s.threatAt = threat.position();
 			}
 		}
 	}
 
-	/** One tick of crawling along the path it has: the path, then its legs (the AI that would do this is off). */
+	/** Whether the crawler is still on its way to the spot it picked away from {@code threat}, and that spot still serves. */
+	private static boolean keepsSpot(Mob mob, State s, LivingEntity threat) {
+		return s.away != null && s.threat == threat && s.threatAt != null && !mob.getNavigation().isDone()
+			&& threat.position().distanceToSqr(s.threatAt) < KEEP_SPOT_MOVED * KEEP_SPOT_MOVED;
+	}
+
+	/** A spot away from {@code from} on dry ground (nobody crawls off into a lake to get clear), or null. */
+	private static @Nullable Vec3 dryAway(ServerLevel level, PathfinderMob crawler, Vec3 from) {
+		for (int i = 0; i < DRY_TRIES; i++) {
+			Vec3 away = DefaultRandomPos.getPosAway(crawler, FLEE_DISTANCE, FLEE_HEIGHT, from);
+			if (away == null) {
+				continue;
+			}
+			net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(away);
+			if (level.getFluidState(at).isEmpty() && level.getFluidState(at.below()).isEmpty()) {
+				return away;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * One tick of crawling along the path it has: the path, then its legs (the AI that would do this is off). A walker's
+	 * legs turn it up to a quarter turn a tick; a body dragging itself on its arms comes round slowly ({@link #CRAWL_TURN}).
+	 */
 	private static void crawl(Mob mob) {
+		float was = mob.getYRot();
 		mob.getNavigation().tick();
 		mob.getMoveControl().tick();
+		float turned = Mth.wrapDegrees(mob.getYRot() - was);
+		if (Math.abs(turned) > CRAWL_TURN) {
+			float yaw = was + Math.copySign(CRAWL_TURN, turned);
+			mob.setYRot(yaw);
+			mob.yBodyRot = yaw;
+		}
 	}
 
 	/** Turns the body toward ({@code to}) or away from a point. */
