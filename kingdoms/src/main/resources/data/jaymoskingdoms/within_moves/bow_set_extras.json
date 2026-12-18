@@ -1,0 +1,58 @@
+{
+ "title": "Extra picks: bow set moves",
+ "kind": "melee",
+ "about": "Appended after the bow set's string (bow_set) for bows: the aimed stance's shots, the backflip shot and the sliding shot, learnt by watching an archer throw them or stopping them (Andy's h1). Each looses an arrow at full draw. A backflip shot picked for a string still needs 20 Agility.",
+ "moves": [
+  {
+   "name": "Aimed shot",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [],
+   "id": "jaymoskingdoms:sof_bow_aimed_shot#1",
+   "source": "tools/sof_clips.py (Spirit of Fight's bow, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/BowSet.java"
+  },
+  {
+   "name": "Cartwheel shot",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [],
+   "id": "jaymoskingdoms:sof_bow_cartwheel_shot#2",
+   "source": "tools/sof_clips.py (Spirit of Fight's bow, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/BowSet.java"
+  },
+  {
+   "name": "Turning shot",
+   "speed": "heavy",
+   "footing": "turn",
+   "props": [],
+   "hits": [],
+   "id": "jaymoskingdoms:sof_bow_turn_shot#3",
+   "source": "tools/sof_clips.py (Spirit of Fight's bow, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/BowSet.java"
+  },
+  {
+   "name": "Backflip shot",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "jaymoskingdoms:sof_bow_backflip_shot#4",
+   "source": "tools/sof_clips.py (Spirit of Fight's bow, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/BowSet.java"
+  },
+  {
+   "name": "Sliding shot",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [],
+   "id": "jaymoskingdoms:sof_bow_slide_shot#5",
+   "source": "tools/sof_clips.py (Spirit of Fight's bow, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/BowSet.java"
+  }
+ ]
+}

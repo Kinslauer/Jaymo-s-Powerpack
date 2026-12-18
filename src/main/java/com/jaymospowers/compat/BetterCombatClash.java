@@ -218,8 +218,15 @@ public final class BetterCombatClash {
 		com.jaymospowers.combat.HammerSet.LEARNT.stream().map(swing -> new Fiery(swing.clip(), Math.round(swing.hit()), swing.length())),
 		FIERY_GREATSWORD.stream()).toList();
 
+	/** (Andy's bow picks h1, 2026-12-18) a bow's extra picks: the bow set's moves to learn (combat.BowSet). */
+	private static final java.util.List<Fiery> BOW_EXTRAS = com.jaymospowers.combat.BowSet.LEARNT.stream()
+		.map(swing -> new Fiery(swing.clip(), Math.round(swing.hit()), swing.length())).toList();
+
 	/** The Fiery swings offered for {@code stack}'s kind of weapon, by the family Vanilla+ gives it ({@code CombatMode#family}). */
 	static java.util.List<Fiery> fiery(ItemStack stack) {
+		if (com.jaymospowers.combat.BowSet.bowItem(stack)) {
+			return BOW_EXTRAS;
+		}
 		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(stack);
 		if (kind == null) {
 			return java.util.List.of();
@@ -241,6 +248,7 @@ public final class BetterCombatClash {
 		return extras == FIERY_SWORD_QUART ? "fiery_sword_quart" : extras == FIERY_RAPIER_QUART ? "fiery_rapier_quart"
 			: extras == FIERY_GREATSWORD ? "fiery_greatsword" : extras == FIERY_RAPIER ? "fiery_rapier"
 			: extras == HAMMER_EXTRAS ? "hammer_set_extras"
+			: extras == BOW_EXTRAS ? "bow_set_extras"
 			: "";
 	}
 
@@ -274,6 +282,10 @@ public final class BetterCombatClash {
 	 * a weapon it doesn't know). Either side.
 	 */
 	public static java.util.List<String> attacks(ItemStack stack) {
+		// (Andy's bow picks h1) a bow's string is the bow set's (combat.BowSet), its own blows then the moves to learn
+		if (com.jaymospowers.combat.BowSet.bowItem(stack)) {
+			return com.jaymospowers.combat.BowSet.PICKS;
+		}
 		return BetterCombatWeapons.LOADED && !stack.isEmpty() ? Bc.attacks(stack) : java.util.List.of();
 	}
 
@@ -389,6 +401,11 @@ public final class BetterCombatClash {
 		int own = own(stack);
 		if (index < 0 || index >= all.size()) {
 			return null;
+		}
+		// (Andy's bow picks h1) the bow set's own blows, then its moves to learn
+		if (com.jaymospowers.combat.BowSet.bowItem(stack)) {
+			return index < own ? com.jaymospowers.combat.moves.MoveData.move("bow_set", index)
+				: com.jaymospowers.combat.moves.MoveData.move("bow_set_extras", index - own);
 		}
 		// (Andy's Spirit of Fight picks) a set's blows first by its own group, the axe's own swings after them by theirs
 		java.util.List<com.jaymospowers.combat.HammerSet.Swing> set = com.jaymospowers.combat.HammerSet.string(stack);

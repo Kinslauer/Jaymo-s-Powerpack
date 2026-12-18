@@ -199,7 +199,7 @@ public final class SprintAttacks {
 		// (Andy's bow picks s3) a bow's sliding shot (a jab with no arrow to hand)
 		com.jaymospowers.combat.HammerSet.Swing bow = BowSet.sprint(player);
 		if (bow != null) {
-			BowSet.throwSwing(player, bow, Math.max(1, impact));
+			BowSet.throwSwing(player, bow, Math.max(1, impact), false);
 			return true;
 		}
 		boolean bare = player.getMainHandItem().isEmpty();

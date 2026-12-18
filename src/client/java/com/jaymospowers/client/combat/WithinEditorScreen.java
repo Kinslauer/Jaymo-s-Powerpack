@@ -308,6 +308,11 @@ public final class WithinEditorScreen extends Screen {
 				return shaped.index();
 			}
 		}
+		// (a bow's set, combat.BowSet: its string by place, the jab again on S, the long shot to finish)
+		if (com.jaymospowers.combat.BowSet.bowItem(sample(player))) {
+			com.jaymospowers.combat.HammerSet.Swing swing = com.jaymospowers.combat.BowSet.STRING.get(Math.clamp(place, 0, StringPicks.FINISHER));
+			return com.jaymospowers.combat.BowSet.OWN.indexOf(swing);
+		}
 		// (a hammer's or axe's set, combat.HammerSet: its string comes first, its finisher the last of it)
 		java.util.List<com.jaymospowers.combat.HammerSet.Swing> set = com.jaymospowers.combat.HammerSet.string(sample(player));
 		int string = set == null ? own : Math.min(own, set.size());

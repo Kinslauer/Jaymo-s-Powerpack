@@ -53,6 +53,11 @@ import org.jspecify.annotations.Nullable;
  * its top.</li>
  * <li><b>At a run</b> (s3): the sprint attack is a low slide that shoots, the run carrying you on ({@code SprintAttacks}).</li>
  * </ul>
+ * <b>Picks</b> (h1): the bow's own four blows ({@link #OWN}) and, once learnt by watching an archer throw them or stopping
+ * them ({@code Learning}), the aimed stance's shots, the backflip and the slide ({@link #LEARNT}) can be put in the bow's
+ * string in the Within, as the hammer's extras ({@code StringPicks}, {@code BetterCombatClash#attacks}). A place left on
+ * default throws the stance's own blow.
+ * <p>
  * Crossbows aren't bows here: they keep the string's plain blows.
  */
 public final class BowSet {
@@ -76,6 +81,14 @@ public final class BowSet {
 	/** The string's places by key (W, A, D, S: {@code Steer}), then the finisher; in order with no key, W, A, D. */
 	public static final List<Swing> STRING = List.of(SPIN_SHOT, JAB, KICK, JAB, LONG_SHOT);
 	public static final List<Swing> AIMED_STRING = List.of(AIMED_SHOT, CARTWHEEL_SHOT, AIMED_SHOT, AIMED_SHOT, TURN_SHOT);
+	/** The bow's own blows, its picks' first places ({@code BetterCombatClash#attacks}): always open. */
+	public static final List<Swing> OWN = List.of(SPIN_SHOT, JAB, KICK, LONG_SHOT);
+	/** The moves learnt and put in a string (Andy's h1), offered after {@link #OWN}. */
+	public static final List<Swing> LEARNT = List.of(AIMED_SHOT, CARTWHEEL_SHOT, TURN_SHOT, BACKFLIP_SHOT, SLIDE_SHOT);
+	/** Every pick's animation, in pick order: {@link #OWN}, then {@link #LEARNT}. */
+	public static final List<String> PICKS = java.util.stream.Stream.concat(OWN.stream(), LEARNT.stream()).map(Swing::clip).toList();
+	/** The picks key every bow's string is kept under ({@code StringPicks#kind}). */
+	public static final String KIND = "bow";
 	/** The blows that loose an arrow rather than strike. */
 	static final List<Swing> SHOTS = List.of(SPIN_SHOT, LONG_SHOT, AIMED_SHOT, CARTWHEEL_SHOT, TURN_SHOT, BACKFLIP_SHOT, SLIDE_SHOT,
 		TAKE_AIM, FLIP_OUT);
@@ -118,7 +131,7 @@ public final class BowSet {
 				player.push(0.0, FLIP_LIFT, 0.0);
 				player.needsSync = true;
 			}
-			throwSwing(player, swing, blow.impact());
+			throwSwing(player, swing, blow.impact(), blow.fourth());
 			return blow.outOfDash() && player.onGround() ? Fighting.LUNGE : Fighting.THROWN;
 		}
 
@@ -158,6 +171,11 @@ public final class BowSet {
 		return KINGDOMS && holder.getMainHandItem().getItem() instanceof BowItem;
 	}
 
+	/** Whether {@code stack} is a bow the set fights with (not a crossbow), with Kingdoms there. Either side. */
+	public static boolean bowItem(ItemStack stack) {
+		return KINGDOMS && stack.getItem() instanceof BowItem;
+	}
+
 	/** Whether {@code body} is in the aimed stance (either side). */
 	public static boolean aimed(LivingEntity body) {
 		return Boolean.TRUE.equals(body.getAttached(AIMED));
@@ -193,6 +211,15 @@ public final class BowSet {
 			place = keyed >= 0 ? keyed : Math.floorMod(Fighting.blowNumber(player) - 1, 3);
 		}
 		Swing swing = string.get(Math.clamp(place, 0, string.size() - 1));
+		// (Andy's h1) a move picked for this place of the bow's string, if it's theirs to throw (StringPicks#open)
+		Integer picked = StringPicks.picked(player, player.getMainHandItem(), Fighting.blowNumber(player), fourth, PICKS.size());
+		if (picked != null) {
+			Swing chosen = picked < OWN.size() ? OWN.get(picked) : LEARNT.get(picked - OWN.size());
+			// (a backflip shot still asks for the Agility the air's does, s2)
+			if (chosen != BACKFLIP_SHOT || com.jaymospowers.core.Agility.points(player) >= AGILITY) {
+				swing = chosen;
+			}
+		}
 		// (Andy's b2) no arrow to hand: the shot is a limb jab instead
 		return shot(swing) && !armed(player) ? JAB : swing;
 	}
@@ -207,7 +234,7 @@ public final class BowSet {
 	 * Throws {@code swing} as the string's blow being started: at their timing quickened by Finesse (b4), the clip played
 	 * whole so it lands or shoots as the blow does.
 	 */
-	static void throwSwing(ServerPlayer player, Swing swing, int blowImpact) {
+	static void throwSwing(ServerPlayer player, Swing swing, int blowImpact, boolean fourth) {
 		int ourImpact = Math.max(1, blowImpact);
 		long start = Fighting.blowStart(player);
 		int ourRecovery = start == Long.MIN_VALUE ? ourImpact : (int) Math.max(1L, Fighting.blowReady(player) - start - ourImpact);
@@ -215,6 +242,8 @@ public final class BowSet {
 		int impact = Math.max(1, Math.round(swing.hit() * pace));
 		int recovery = Math.max(1, Math.round(swing.recover() * pace));
 		com.jaymospowers.combat.strings.StringEngine.retime(player, swing, impact, recovery, pace);
+		// (h1) a learnt move thrown is told to Learning, so those watching count it toward it as they would an archer's
+		Learning.swung(player, LEARNT.contains(swing) ? swing.clip() : null, fourth, impact, Math.round(swing.hit()));
 		com.jaymospowers.compat.BetterCombatClash.launcher(player, swing.clip(), impact, swing.upswing(), shot(swing) ? SHOT_REACH : REACH);
 	}
 
