@@ -26915,3 +26915,12 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Gatherings** (HuntWays): bodies within 12 blocks of each other are one gathering. One body draws carrion birds from 64 blocks; each more body adds 32, up to 192. A bird picks the gathering that weighs most for it (bodies over distance + 16), so a heap a little further off beats a lone body near it, and it circles the middle of the heap. Crows circle only by day in dry weather. Bodies are now found within 128 blocks of a player, and birds steered within 160.
 - **No birds made over bodies**: the 3 crows made 18 blocks above each new body are gone. The first daylight a body lies in, if its gathering has fewer carrion birds about than it calls for (1 or 2 for one body, one more for each more, up to 8), the rest come in from 64 to 80 blocks off, a few blocks over the treetops, where no player can see them (behind them or behind the land), already flying in. Each is a carrion bird that spawns in that land (a vulture, an eagle) if one does, else a crow. A crow that comes in this way still leaves once the bodies are gone.
 - Built; not played.
+
+## 0.22.43 (2026-12-18): Hidden blade shares the wrists with one of Powers' boxing pieces (#3693)
+
+- A hidden blade can go on one wrist with a Powers boxing piece (wrap, cestus, bracer) on the other (Andy's pick):
+  strapping a blade on, the Hands place, shift-clicks and the harness screen all put it on the free wrist instead of
+  taking the piece off. A blade found on a wrist a piece also wears comes off into the pack.
+- Classes: `HiddenBlade` (free, strip, wearOnly skips Powers' wrists), `HiddenBladeItem`, `HandPlace.settle`,
+  `HarnessQuickEquip`, `HarnessMenu` (handsSlot, quick-move beside), `PowersCompat` (wrists hooks).
+- Built; not played.
