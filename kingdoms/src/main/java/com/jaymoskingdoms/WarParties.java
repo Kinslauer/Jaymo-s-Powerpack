@@ -150,6 +150,8 @@ final class WarParties {
 		boolean strongGate;
 		/** (am-sappers) Its sappers ({@link Sappers}). */
 		final List<Sappers.Sapper> sappers = new ArrayList<>();
+		/** (siege-war-escalade) A great war's ladders and tower ({@link Escalade}), or null. */
+		Escalade.@Nullable State escalade;
 		/** (am-homeraid) The homestead it marches on, and whose, instead of a realm's seat ({@link HomeRaids}). */
 		@Nullable BlockPos home;
 		@Nullable UUID homeOwner;
@@ -342,6 +344,8 @@ final class WarParties {
 		SiegeTrain.mantlets(level, party, from, target.seat(), muster);
 		// (am-sappers) and its sappers, with their ram and kegs
 		Sappers.muster(level, party, from);
+		// (siege-war-escalade) a great war's, its ladders and tower
+		Escalade.muster(level, party, from, target.seat(), muster, great);
 		// (Andy's noble tyrant, q25) the women see it off
 		NobleTyrants.seeOff(level, from, muster);
 		Banners.tell(level, target.seat(), war, Component.translatable("message.jaymoskingdoms.war.party", from.name(), target.name())
@@ -442,7 +446,8 @@ final class WarParties {
 		for (Party party : ACTIVE.values()) {
 			if (party.soldiers.contains(mob.getUUID())) {
 				// ((am-sieges) in a lull the party walks him back to its camp; (am-sappers) a sapper at his work is the party's too)
-				return (party.phase != Phase.SIEGE || party.lull || SiegeTrain.pushing(level, party, mob) || Sappers.busy(party, mob))
+				return (party.phase != Phase.SIEGE || party.lull || SiegeTrain.pushing(level, party, mob) || Sappers.busy(party, mob)
+					|| Escalade.busy(party, mob))
 					&& !party.holders.contains(mob.getUUID())
 					&& !Rulers.foeNear(level, mob);
 			}
@@ -1078,7 +1083,7 @@ final class WarParties {
 		List<PathfinderMob> out = new ArrayList<>();
 		for (UUID id : squad) {
 			if (level.getEntity(id) instanceof PathfinderMob m && m.isAlive() && m instanceof Worker && !party.holders.contains(id)
-				&& !party.crew.contains(id) && SiegeTrain.serving(level, party, m) == null && !Sappers.busy(party, m)
+				&& !party.crew.contains(id) && SiegeTrain.serving(level, party, m) == null && !Sappers.busy(party, m) && !Escalade.busy(party, m)
 				&& (fightingToo || Rulers.target(m) == null) && !BreakOff.away(m)) {
 				out.add(m);
 			}

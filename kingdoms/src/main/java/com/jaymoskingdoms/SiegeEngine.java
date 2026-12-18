@@ -471,6 +471,11 @@ public abstract class SiegeEngine extends Entity {
 		return ItemStack.EMPTY;
 	}
 
+	/** (siege-war-escalade) Whether a war party's crew may put it up where it's set down now. */
+	protected boolean warBuild() {
+		return true;
+	}
+
 	/** (siege-war-ram) For an engine that isn't {@link #aimed}: whether a war party's crew should loose it now. */
 	protected boolean warLoose(ServerLevel level, PathfinderMob by) {
 		return false;
@@ -500,6 +505,9 @@ public abstract class SiegeEngine extends Entity {
 		}
 		long now = level.getGameTime();
 		if (!this.finished()) {
+			if (!this.warBuild()) {
+				return;
+			}
 			if (now >= this.crewNext) {
 				this.crewNext = now + BUILD_TICKS;
 				this.raised(level, this.parts().get(this.built()).need());
