@@ -26976,3 +26976,10 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Pit boxers' strings** alternate hands: Arrow Slit jab, cross, lead hook, uppercut; Long Guard jab, cross, jab, straight; Bastion jab/cross with its elbow and spinning backfist.
 - Classes: `MobCombat` (FIST_UPSWING, FIST_REST, Swing.rest/fist), `FightPit.stringPunch`.
 - Built; not played.
+
+## 0.22.51 (2026-12-18): Flashlights count as a carried light; the future's people carry their own (#3696)
+
+- Illuminated's flashlight is a carried light (bright while on) for NPC sight, and the future's survivors and troopers
+  are left out of fetching torches and lanterns at night: Powers hands them flashlights and switches them.
+- Classes: `NightLights` (given, isLight, bearer).
+- Built; not played.
