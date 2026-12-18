@@ -1,5 +1,6 @@
 package com.jaymospowers.client.armory;
 
+import com.jaymospowers.armory.DualFlintlocks;
 import com.jaymospowers.armory.TaczGuns;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
@@ -7,14 +8,18 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * A pistol held out in the one hand, seen from outside (Andy, 2026-12-18: "rework the model so it is smaller and fits in
  * one hand, right now the third person model holds it with two"): TaCZ's own third-person holds bring both arms up to
  * every gun, so this one, registered with TaCZ's {@code ThirdPersonManager} by the name our gunpack's pistols ask for
  * ({@code third_person_animation}, tools/gen_tacz_flintlocks.py), raises only the gun arm, out along the look, and
- * leaves the other at the side (free for the second pistol of a brace). Players and NPCs alike: TaCZ poses any humanoid
- * holding one of its guns.
+ * leaves the other at the side. Players and NPCs alike: TaCZ poses any humanoid holding one of its guns.
+ * <p>
+ * A brace, a pistol in each hand (Andy: "make sure you can still dual wield"), raises both arms, each pistol out in its own
+ * hand: TaCZ would draw the off hand's gun stowed on the body instead, so {@code client/mixin/tacz/TaczOffhandPistolMixin}
+ * stops that and {@code client/mixin/tacz/TaczTwinPistolHandMixin} draws it in the hand ({@link #brace}).
  */
 public final class TaczOneHand {
 	/** The name our pistols' displays give their third-person hold. */
@@ -66,14 +71,22 @@ public final class TaczOneHand {
 		float pitch = Mth.lerp(aim, HOLD_PITCH, AIM_PITCH);
 		float in = Mth.lerp(aim, HOLD_IN, AIM_IN);
 		// (TaCZ puts the gun in the main hand: a left-handed shooter holds it out in the left)
-		if (who.getMainArm() == HumanoidArm.LEFT) {
+		boolean leftMain = who.getMainArm() == HumanoidArm.LEFT;
+		boolean twin = brace(who.getMainHandItem(), who.getOffhandItem());
+		if (leftMain || twin) {
 			left.xRot = head.xRot - pitch;
 			left.yRot = head.yRot + in;
 			left.zRot = 0.0F;
-		} else {
+		}
+		if (!leftMain || twin) {
 			right.xRot = head.xRot - pitch;
 			right.yRot = head.yRot - in;
 			right.zRot = 0.0F;
 		}
+	}
+
+	/** A brace: one of our one-handed TaCZ pistols in each hand (the flintlock pistol, the Void Flintlock). */
+	public static boolean brace(ItemStack main, ItemStack off) {
+		return TaczGuns.LOADED && DualFlintlocks.taczPistol(main) && DualFlintlocks.taczPistol(off);
 	}
 }

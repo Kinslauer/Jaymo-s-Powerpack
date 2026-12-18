@@ -31,6 +31,12 @@ import org.jspecify.annotations.Nullable;
  * of a pair is loaded again while you fire the other. One flintlock alone, or with anything else in the other hand,
  * works as WeaponMod made it. The pistols' state is WeaponMod's own (read by reflection, so
  * nothing here needs WeaponMod to load). The first-person hands rise one at a time ({@code client/armory/MusketSights}).
+ * <p>
+ * Our TaCZ flintlock pistol keeps the brace too (Andy, 2026-12-18: "make sure you can still dual wield"): TaCZ fires only
+ * the main hand, so a moment after it's fired the loaded one in the off hand comes over to fire next, and the spent one
+ * goes to the off hand and loads itself there ({@link #RELOAD_TICKS}, a musket ball out of the pack) while you shoot the
+ * other. A Void Flintlock and our pistol make a pair as well. In the four-pistol string ({@link FlintlockString}) the
+ * string does the swapping. Each pistol is held out in its own hand ({@code client/armory/TaczOneHand}).
  */
 public final class DualFlintlocks {
 	private static final String FLINTLOCK = "weaponmod:flintlock";
@@ -63,14 +69,21 @@ public final class DualFlintlocks {
 	private static void tick(ServerPlayer player) {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 		boolean weaponMod = isFlintlock(main) && isFlintlock(off);
-		boolean void_ = ArsenalFlintlock.isFlintlock(main) && ArsenalFlintlock.isFlintlock(off);
-		if (!player.isAlive() || player.isSpectator() || !weaponMod && !void_) {
+		boolean void_ = !weaponMod && ArsenalFlintlock.isFlintlock(main) && ArsenalFlintlock.isFlintlock(off);
+		boolean tacz = !weaponMod && !void_ && taczPistol(main) && taczPistol(off);
+		if (!player.isAlive() || player.isSpectator() || !weaponMod && !void_ && !tacz) {
 			WAITED.remove(player);
+			SWAP_WAIT.remove(player);
 			return;
 		}
-		boolean mainLoaded = weaponMod ? Boolean.TRUE.equals(loaded(main)) : !ArsenalFlintlock.spent(main);
-		boolean offLoaded = weaponMod ? Boolean.TRUE.equals(loaded(off)) : !ArsenalFlintlock.spent(off);
-		if (void_ && ArsenalFlintlock.isTacz(main) && !mainLoaded && offLoaded) {
+		boolean mainLoaded = weaponMod ? Boolean.TRUE.equals(loaded(main)) : tacz ? taczLoaded(main) : !ArsenalFlintlock.spent(main);
+		boolean offLoaded = weaponMod ? Boolean.TRUE.equals(loaded(off)) : tacz ? taczLoaded(off) : !ArsenalFlintlock.spent(off);
+		if ((tacz || void_ && ArsenalFlintlock.isTacz(main)) && !mainLoaded && offLoaded) {
+			if (player.getAttached(FlintlockString.STRING) != null) {
+				// the four-pistol string brings the off hand's over itself
+				SWAP_WAIT.remove(player);
+				return;
+			}
 			// TaCZ fires only the main hand: the loaded one comes over from the off hand
 			int wait = SWAP_WAIT.merge(player, 1, Integer::sum);
 			if (wait >= VOID_SWAP_TICKS) {
@@ -95,10 +108,47 @@ public final class DualFlintlocks {
 			}
 			waited[hand] = 0;
 			ItemStack gun = hand == 0 ? main : off;
-			if (weaponMod ? reload(gun) : voidReload(gun)) {
+			if (weaponMod ? reload(gun) : tacz ? taczReload(player, gun) : voidReload(gun)) {
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
 			}
 		}
+	}
+
+	/** Our TaCZ flintlock pistol, or the Void Armory's TaCZ flintlock: the one-handed guns of a brace. */
+	public static boolean taczPistol(ItemStack stack) {
+		return FlintlockString.isPistol(stack) || ArsenalFlintlock.isTacz(stack);
+	}
+
+	/** A TaCZ pistol of a brace with its shot in (the Void Armory's: not spent). */
+	private static boolean taczLoaded(ItemStack stack) {
+		return ArsenalFlintlock.isTacz(stack) ? !ArsenalFlintlock.spent(stack) : TaczGuns.ammo(stack) > 0;
+	}
+
+	/**
+	 * A spent TaCZ pistol of a brace loaded again in its hand: the Void Armory's by its power, ours with a musket ball
+	 * (or WeaponMod's Musket Round) out of {@code player}'s pack, none taken in creative. False with none to load.
+	 */
+	private static boolean taczReload(ServerPlayer player, ItemStack gun) {
+		if (ArsenalFlintlock.isTacz(gun)) {
+			return voidReload(gun);
+		}
+		if (!player.hasInfiniteMaterials()) {
+			var inventory = player.getInventory();
+			int slot = -1;
+			for (int i = 0; i < inventory.getContainerSize() && slot < 0; i++) {
+				ItemStack stack = inventory.getItem(i);
+				if (!stack.isEmpty() && "musket_ball".equals(TaczGuns.flintlockAmmoName(TaczFlintlocks.asTaczAmmo(stack, gun)))) {
+					slot = i;
+				}
+			}
+			if (slot < 0) {
+				return false;
+			}
+			inventory.getItem(slot).shrink(1);
+			inventory.setChanged();
+		}
+		TaczGuns.loadRounds(gun, 1);
+		return true;
 	}
 
 	/** The Void Armory's spent flintlock, loaded again. */

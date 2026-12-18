@@ -548,7 +548,10 @@ TPR_YAW = 70
 
 def third_person(canvas, geo, tex, pose, view, display_scale, hold="default"):
 	# camera: 3.2 blocks back, at chest height, looking at the player from the front-right
-	# ("tpr": from the right, behind the shoulder, to see the gun hand)
+	# ("tpr": from the right, behind the shoulder, to see the gun hand; "tpb"/"tprb": the same with a pistol in each
+	# hand, a brace, both held out: TaczOneHand and TaczTwinPistolHandMixin)
+	brace = view in ("tpb", "tprb") and hold == HOLD_ONE_HAND
+	view = {"tpb": "tp", "tprb": "tpr"}.get(view, view)
 	yaw = math.radians(-125 if view == "tp" else TPR_YAW if view == "tpr" else -90)
 	cam = mul(tr(0, -0.15, -3.3), mul(rx(math.radians(12)), mul(ry(yaw), tr(0, -1.4, 0))))
 	if view == "ground":
@@ -567,7 +570,7 @@ def third_person(canvas, geo, tex, pose, view, display_scale, hold="default"):
 	arms = {"right": ((-5, 22, 0), (-90.0, -8.0, 0.0)), "left": ((5, 22, 0), (-82.0, 38.0, 0.0))}
 	if hold == HOLD_ONE_HAND:
 		# Jaymo's Powers' one-handed hold (TaczOneHand): the right arm out straight, the left down at the side
-		arms = {"right": ((-5, 22, 0), (-88.0, -4.0, 0.0)), "left": ((5, 22, 0), (0.0, 0.0, -4.0))}
+		arms = {"right": ((-5, 22, 0), (-88.0, -4.0, 0.0)), "left": ((5, 22, 0), (-88.0, 4.0, 0.0) if brace else (0.0, 0.0, -4.0))}
 	for side, (piv, (ax, ay, az)) in arms.items():
 		m = mul(cam, tr(piv[0] / 16, piv[1] / 16, piv[2] / 16))
 		# a ModelPart turns z-y-x; its x and y here are the y-down part's, so negate for y up
@@ -575,13 +578,13 @@ def third_person(canvas, geo, tex, pose, view, display_scale, hold="default"):
 		x0 = -3 if side == "right" else -1
 		draw_box(canvas, m, (x0 / 16, -10 / 16, -2 / 16), ((x0 + 4) / 16, 2 / 16, 2 / 16),
 				 lambda f, u, v: (60, 90, 140, 255) if v < 0.5 else (196, 150, 112, 255), lambda f: (1, 3))
-		if side == "right":
+		if side == "right" or brace:
 			# ItemInHandLayer: the arm's own transform, then rotate x -90, y 180, translate (1/16 left for the right
-			# hand... (-1/16 for the right arm), 2/16, -10/16) in the y-down part; here y up
+			# hand... (-1/16 for the right arm, +1/16 for the left), 2/16, -10/16) in the y-down part; here y up
 			hand = mul(m, sc(1, -1, 1))
 			hand = mul(hand, rx(math.radians(-90)))
 			hand = mul(hand, ry(math.pi))
-			hand = mul(hand, tr(-1 / 16, 2 / 16, -10 / 16))
+			hand = mul(hand, tr((-1 if side == "right" else 1) / 16, 2 / 16, -10 / 16))
 			# TaCZ's modern_kinetic_gun item model draws itself (builtin): its display context transform is the
 			# vanilla default for a 3D item, then renderByItem (centred on the block: -0.5)
 			hand = mul(hand, tr(-0.5, -0.5, -0.5))
