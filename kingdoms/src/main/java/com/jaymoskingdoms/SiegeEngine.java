@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -25,6 +26,15 @@ import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.Container;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -85,6 +95,18 @@ public abstract class SiegeEngine extends Entity {
 	static final int HORSE_LOST = 200;
 	/** Its horse further than this (blocks) breaks the hitch. */
 	static final double HITCH_SNAP = 24.0;
+	/**
+	 * A crew from the player's company ({@link Company}): called from this far (blocks), it sits at the engine from this
+	 * near, does one loading step every {@link #CREW_STEP} ticks, looks for a mark every {@link #CREW_LOOK}, and fires when
+	 * it's laid within {@link #CREW_ON_MARK} degrees. It loads from a chest beside the engine ({@link #CREW_STORE}), else from
+	 * the pack of the player it answers to, if they're this near ({@link #CREW_PACK}).
+	 */
+	static final double CREW_CALL = 24.0, CREW_SIT = 2.5, CREW_PACK = 32.0;
+	static final int CREW_STEP = 20, CREW_LOOK = 20, CREW_STORE = 2, CREW_LOST = 200;
+	static final float CREW_ON_MARK = 2.0F;
+	/** Its mark is sought this far up and down (blocks), and the owner's own foe counts this long after they hit it (ticks). */
+	static final double CREW_HEIGHT = 24.0;
+	static final int OWNER_FOE = 200;
 
 	/** What a part takes: {@code count} of what {@code test} accepts; named {@code hud.jaymoskingdoms.engine.need.<key>}. */
 	public record Need(String key, int count, Predicate<ItemStack> test, Item back) {
@@ -103,6 +125,11 @@ public abstract class SiegeEngine extends Entity {
 	private @Nullable UUID horse;
 	private @Nullable Entity horseCache;
 	private int horseLost;
+	/** The soldier crewing it, the player they answer to, and the mark they shoot at. */
+	private @Nullable UUID crew, crewBy;
+	private int crewLost;
+	private long crewNext;
+	private @Nullable LivingEntity crewMark;
 	/** Who pushed it last tick, and where they stood. */
 	private int pusher = -1;
 	private @Nullable Vec3 pusherWas;
@@ -117,6 +144,11 @@ public abstract class SiegeEngine extends Entity {
 
 	/** Whether it rolls: pushed on foot, or hitched to a horse or mule. The great ones stay where they're built. */
 	public boolean mobile() {
+		return false;
+	}
+
+	/** Whether it shoots flat at what it sees (a bolt), rather than lobbing over walls. */
+	protected boolean direct() {
 		return false;
 	}
 
@@ -158,7 +190,7 @@ public abstract class SiegeEngine extends Entity {
 	 * A player at it with {@code held} for its next loading step ({@link #step()}): does the step and says true, or says
 	 * false if {@code held} isn't what that step takes.
 	 */
-	protected abstract boolean work(ServerLevel level, Player player, ItemStack held);
+	protected abstract boolean work(ServerLevel level, LivingEntity by, ItemStack held);
 
 	/** What its next loading step takes, for the line a player sees. */
 	protected abstract Component loadingHint();
@@ -220,6 +252,9 @@ public abstract class SiegeEngine extends Entity {
 		}
 		if (this.mobile() && this.finished()) {
 			this.roll(level);
+		}
+		if (this.crew != null) {
+			this.crewTick(level);
 		}
 		if (this.horse == null && this.getControllingPassenger() instanceof Player gunner) {
 			float turn = Mth.clamp(Mth.wrapDegrees(gunner.getYRot() - this.getYRot()), -this.traverse(), this.traverse());
@@ -360,9 +395,192 @@ public abstract class SiegeEngine extends Entity {
 			}
 			return;
 		}
-		this.loose(level, gunner, this.lay());
+		this.fire(level, gunner, this.lay());
+	}
+
+	private void fire(ServerLevel level, LivingEntity by, float lay) {
+		this.loose(level, by, lay);
 		this.setStep(0);
 		level.broadcastEntityEvent(this, LOOSED);
+	}
+
+	// ---- its crew: one of a player's company ----------------------------------------------------------------------------
+
+	public boolean crewed() {
+		return this.crew != null;
+	}
+
+	/** {@code player}'s nearest soldier who isn't crewing an engine already, if one is near enough to call. */
+	private @Nullable Villager callable(ServerLevel level, ServerPlayer player) {
+		List<SiegeEngine> engines = level.getEntitiesOfClass(SiegeEngine.class, this.getBoundingBox().inflate(CREW_CALL * 3.0), SiegeEngine::crewed);
+		Villager best = null;
+		for (Villager v : level.getEntitiesOfClass(Villager.class, this.getBoundingBox().inflate(CREW_CALL),
+			v -> v.isAlive() && Company.ownedBy(v, player) && !v.isPassenger() && !Downed.isDowned(v))) {
+			if (engines.stream().noneMatch(e -> v.getUUID().equals(e.crew)) && (best == null || v.distanceToSqr(this) < best.distanceToSqr(this))) {
+				best = v;
+			}
+		}
+		return best;
+	}
+
+	/** {@code v} is told to crew it: they hold at the engine (a {@link Followers} order, so another order sends them off). */
+	private void crewWith(ServerLevel level, Villager v, ServerPlayer by) {
+		Followers.take(v, by, Followers.HOLD);
+		v.setAttached(Followers.ORDER, new Followers.Order(Followers.HOLD, by.getUUID(), this.blockPosition().asLong()));
+		this.crew = v.getUUID();
+		this.crewBy = by.getUUID();
+		this.crewLost = 0;
+		this.crewMark = null;
+		by.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.crewed", v.getDisplayName()).withStyle(ChatFormatting.GRAY));
+	}
+
+	/** Its crew goes: off the seat, and (if {@code by} sent them) back to following {@code by}. */
+	private void relieve(ServerLevel level, @Nullable ServerPlayer by) {
+		Entity c = this.crew == null ? null : level.getEntity(this.crew);
+		if (c != null && c.getVehicle() == this) {
+			c.stopRiding();
+		}
+		if (by != null && c instanceof Villager v && v.isAlive()) {
+			Followers.take(v, by, Followers.FOLLOW);
+			by.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.relieved", v.getDisplayName()).withStyle(ChatFormatting.GRAY));
+		}
+		this.crew = null;
+		this.crewBy = null;
+		this.crewMark = null;
+	}
+
+	private void crewTick(ServerLevel level) {
+		Entity c = level.getEntity(this.crew);
+		if (c == null) {
+			if (++this.crewLost > CREW_LOST) {
+				this.relieve(level, null);
+			}
+			return;
+		}
+		this.crewLost = 0;
+		Followers.Order order = c.getAttached(Followers.ORDER);
+		if (!(c instanceof Villager v) || !v.isAlive() || !Company.soldier(v) || order == null || order.kind() != Followers.HOLD
+			|| order.at() != this.blockPosition().asLong() || this.horse != null) {
+			// dead, gone from the company, or given another order (sent off)
+			this.relieve(level, null);
+			return;
+		}
+		if (v.getVehicle() != this) {
+			if (this.getPassengers().isEmpty() && v.distanceToSqr(this) < CREW_SIT * CREW_SIT && !Downed.isDowned(v)) {
+				v.startRiding(this);
+			}
+			return;
+		}
+		Player by = this.crewBy == null ? null : level.getPlayerByUUID(this.crewBy);
+		if (by == null || !by.isAlive()) {
+			return;
+		}
+		long now = level.getGameTime();
+		if (!this.ready() && now >= this.crewNext) {
+			this.crewNext = now + CREW_STEP;
+			this.crewLoad(level, v, by);
+		}
+		if ((now + this.getId()) % CREW_LOOK == 0) {
+			this.crewMark = this.crewFind(level, v, by);
+		}
+		LivingEntity mark = this.crewMark;
+		if (mark == null || !mark.isAlive()) {
+			return;
+		}
+		Vec3 at = mark.position().add(0.0, mark.getBbHeight() * 0.5, 0.0);
+		Vec3 from = this.muzzle(this.getYRot(), this.lay());
+		double dx = at.x - from.x, dz = at.z - from.z;
+		float want = (float) (Mth.atan2(-dx, dz) * Mth.RAD_TO_DEG);
+		this.setYRot(this.getYRot() + Mth.clamp(Mth.wrapDegrees(want - this.getYRot()), -this.traverse(), this.traverse()));
+		Float lay = this.layFor(Math.sqrt(dx * dx + dz * dz), at.y - from.y);
+		if (lay == null) {
+			this.crewMark = null;
+			return;
+		}
+		this.entityData.set(LAY, lay);
+		if (this.ready() && Math.abs(Mth.wrapDegrees(want - this.getYRot())) < CREW_ON_MARK) {
+			// the player it answers to throws it in law: their shots, their blast rules, and their company spared
+			this.fire(level, by, lay);
+			this.crewNext = now + CREW_STEP;
+		}
+	}
+
+	/** The lay (degrees) that puts its shot {@code flat} blocks off and {@code up} higher: the low arc if it can, else the high; null if out of reach. */
+	private @Nullable Float layFor(double flat, double up) {
+		double v = this.shotSpeed(), g = this.shotGravity();
+		double root = v * v * v * v - g * (g * flat * flat + 2.0 * up * v * v);
+		if (root < 0.0 || flat < 1.0) {
+			return null;
+		}
+		for (double sign : new double[] {-1.0, 1.0}) {
+			float lay = (float) (Math.atan((v * v + sign * Math.sqrt(root)) / (g * flat)) * Mth.RAD_TO_DEG);
+			if (lay >= this.minLay() && lay <= this.maxLay()) {
+				return lay;
+			}
+		}
+		return null;
+	}
+
+	/** Its crew's mark: the foe {@code by} last struck, the crewman's own foe, else the nearest monster in reach; never {@code by} nor their company. */
+	private @Nullable LivingEntity crewFind(ServerLevel level, Villager v, Player by) {
+		double near = this.burst() * 2.0 + 3.0;
+		LivingEntity owners = by.getLastHurtMob();
+		if (owners != null && by.tickCount - by.getLastHurtMobTimestamp() < OWNER_FOE && this.markable(level, owners, by, near)) {
+			return owners;
+		}
+		LivingEntity own = Rulers.target(v);
+		if (own != null && this.markable(level, own, by, near)) {
+			return own;
+		}
+		double far = this.shotSpeed() * this.shotSpeed() / this.shotGravity();
+		LivingEntity best = null;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(this.position(), this.position()).inflate(far, CREW_HEIGHT, far),
+			e -> e instanceof Enemy && this.markable(level, e, by, near))) {
+			if (best == null || e.distanceToSqr(this) < best.distanceToSqr(this)) {
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	private boolean markable(ServerLevel level, LivingEntity e, Player by, double near) {
+		if (!e.isAlive() || e.isSpectator() || e == by || Company.ownedBy(e, by) || e.getVehicle() == this) {
+			return false;
+		}
+		Vec3 from = this.muzzle(this.getYRot(), this.lay());
+		Vec3 at = e.position().add(0.0, e.getBbHeight() * 0.5, 0.0);
+		double dx = at.x - from.x, dz = at.z - from.z;
+		if (dx * dx + dz * dz < near * near || this.layFor(Math.sqrt(dx * dx + dz * dz), at.y - from.y) == null) {
+			return false;
+		}
+		return !this.direct() || level.clip(new ClipContext(from, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+	}
+
+	/** One loading step by its crew: a winch needs nothing; a load comes from a chest beside it, else from {@code by}'s pack if they're near. */
+	private void crewLoad(ServerLevel level, Villager v, Player by) {
+		if (this.work(level, v, ItemStack.EMPTY)) {
+			return;
+		}
+		for (BlockPos p : BlockPos.betweenClosed(this.blockPosition().offset(-CREW_STORE, -1, -CREW_STORE), this.blockPosition().offset(CREW_STORE, 1, CREW_STORE))) {
+			BlockEntity be = level.getBlockEntity(p);
+			if (be instanceof Container store && this.loadFrom(level, v, store)) {
+				store.setChanged();
+				return;
+			}
+		}
+		if (by.distanceToSqr(this) < CREW_PACK * CREW_PACK) {
+			this.loadFrom(level, v, by.getInventory());
+		}
+	}
+
+	private boolean loadFrom(ServerLevel level, Villager v, Container store) {
+		for (int i = 0; i < store.getContainerSize(); i++) {
+			ItemStack stack = store.getItem(i);
+			if (!stack.isEmpty() && this.work(level, v, stack)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
@@ -400,14 +618,35 @@ public abstract class SiegeEngine extends Entity {
 			}
 			AbstractHorse led = this.horse == null ? led(level, player) : null;
 			if (led != null) {
+				if (this.crew != null) {
+					this.relieve(level, null);
+				}
 				this.hitch(level, player, led);
 				return InteractionResult.SUCCESS;
 			}
 		}
+		if (player.isShiftKeyDown() && held.isEmpty() && player instanceof ServerPlayer sp) {
+			// crouched, empty-handed: call one of your company to crew it, or send its crew off
+			if (this.crew != null) {
+				if (sp.getUUID().equals(this.crewBy)) {
+					this.relieve(level, sp);
+				} else {
+					sp.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.not_your_crew").withStyle(ChatFormatting.GRAY));
+				}
+				return InteractionResult.SUCCESS;
+			}
+			Villager v = this.horse == null ? this.callable(level, sp) : null;
+			if (v != null) {
+				this.crewWith(level, v, sp);
+			} else {
+				sp.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.no_crew").withStyle(ChatFormatting.GRAY));
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (!player.isShiftKeyDown() && this.step() < this.steps() && this.work(level, player, held)) {
 			return InteractionResult.SUCCESS;
 		}
-		if ((held.isEmpty() || player.isShiftKeyDown()) && this.getPassengers().isEmpty()) {
+		if (held.isEmpty() && this.getPassengers().isEmpty()) {
 			player.startRiding(this);
 			return InteractionResult.SUCCESS;
 		}
@@ -489,6 +728,9 @@ public abstract class SiegeEngine extends Entity {
 		}
 		if (this.horse != null) {
 			this.unhitch(level, null);
+		}
+		if (this.crew != null) {
+			this.relieve(level, null);
 		}
 		this.ejectPassengers();
 		this.discard();
@@ -586,6 +828,9 @@ public abstract class SiegeEngine extends Entity {
 		this.entityData.set(STEP, input.getIntOr("step", 0));
 		this.entityData.set(LAY, input.getFloatOr("lay", 45.0F));
 		this.damage = input.getFloatOr("damage", 0.0F);
+		String crew = input.getStringOr("crew", ""), crewBy = input.getStringOr("crew_by", "");
+		this.crew = crew.isEmpty() || crewBy.isEmpty() ? null : UUID.fromString(crew);
+		this.crewBy = this.crew == null ? null : UUID.fromString(crewBy);
 		String horse = input.getStringOr("horse", "");
 		this.horse = horse.isEmpty() ? null : UUID.fromString(horse);
 		String owner = input.getStringOr("owner", "");
@@ -600,6 +845,10 @@ public abstract class SiegeEngine extends Entity {
 		output.putFloat("damage", this.damage);
 		if (this.horse != null) {
 			output.putString("horse", this.horse.toString());
+		}
+		if (this.crew != null && this.crewBy != null) {
+			output.putString("crew", this.crew.toString());
+			output.putString("crew_by", this.crewBy.toString());
 		}
 		if (this.owner != null) {
 			output.putString("owner", this.owner.toString());

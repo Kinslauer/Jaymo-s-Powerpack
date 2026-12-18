@@ -164,6 +164,7 @@ public final class SiegeEngines {
 			builder.accept(Component.translatable("item.jaymoskingdoms.siege_plans.tip").withStyle(ChatFormatting.GRAY));
 			String id = BuiltInRegistries.ITEM.getKey(this).getPath();
 			builder.accept(Component.translatable("item.jaymoskingdoms." + id + ".tip").withStyle(ChatFormatting.GRAY));
+			builder.accept(Component.translatable("item.jaymoskingdoms.siege_plans.crew").withStyle(ChatFormatting.GRAY));
 			if (this.rolls) {
 				builder.accept(Component.translatable("item.jaymoskingdoms.siege_plans.rolls").withStyle(ChatFormatting.GRAY));
 			}

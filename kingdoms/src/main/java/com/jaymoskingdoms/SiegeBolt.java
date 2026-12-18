@@ -92,9 +92,10 @@ public final class SiegeBolt extends Projectile {
 		this.xRotO = this.getXRot();
 	}
 
-	/** Whom it hurts: a crew's spares their own side ({@link SiegeTrain#harms}); a player's spares only the player. */
+	/** Whom it hurts: a crew's spares their own side ({@link SiegeTrain#harms}); a player's spares the player and their company. */
 	private static boolean harms(LivingEntity by, LivingEntity victim) {
-		return by instanceof PathfinderMob mob ? SiegeTrain.harms(mob, victim) : victim != by && !victim.isPassengerOfSameVehicle(by);
+		return by instanceof PathfinderMob mob ? SiegeTrain.harms(mob, victim) : victim != by && !victim.isPassengerOfSameVehicle(by)
+			&& !((by instanceof net.minecraft.world.entity.player.Player p) && Company.ownedBy(victim, p));
 	}
 
 	@Override

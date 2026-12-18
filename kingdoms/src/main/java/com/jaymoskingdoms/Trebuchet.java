@@ -142,7 +142,7 @@ public final class Trebuchet extends SiegeEngine {
 	}
 
 	@Override
-	protected boolean work(ServerLevel level, Player player, ItemStack held) {
+	protected boolean work(ServerLevel level, LivingEntity by, ItemStack held) {
 		if (this.step() < WINCHES) {
 			if (!held.isEmpty()) {
 				return false;
@@ -156,7 +156,7 @@ public final class Trebuchet extends SiegeEngine {
 		if (!fire && !SiegeEngines.stone(held)) {
 			return false;
 		}
-		held.consume(1, player);
+		held.consume(1, by);
 		this.entityData.set(LOAD, fire ? FIRE : STONE);
 		this.setStep(STEPS);
 		level.playSound(null, this.getX(), this.getY() + 0.5, this.getZ(), SoundEvents.STONE_PLACE, SoundSource.NEUTRAL, 1.0F, 0.8F);
