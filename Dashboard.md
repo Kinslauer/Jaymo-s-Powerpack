@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-17 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-17 20:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3678 Giving up, bleeding out and executions always end in Mortality's roll (Powers, Kingdoms, 2026-12-18)
+- [ ] #3677 Captors leave a calm captive be: no camp horn, searches or rally on their own captive; hired sellswords count as captors (Kingdoms, 2026-12-18)
 - [ ] #3676 Solid progress bars, give-up warning, /reincarnate (Powers, Kingdoms, 2026-12-18)
 - [ ] #3674 Item crumbs never crash on an empty stack (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3673 Within editor stands show again (Kingdoms, 2026-12-17)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3616 ground stab - dig a blade into the ground against a push (Kitchen, 2026-12-17)
 - [ ] #3615 wall stab pose - both hands on the hilt, free look (Powers, 2026-12-17)
 - [ ] #3614 wall stab pose - both hands on the hilt, free look (Kitchen, 2026-12-17)
-- [ ] #3613 Named combos (Powers, Kingdoms, 2026-12-17)
-- …and 1577 older ones.
+- …and 1578 older ones.
 
 ## Health
 
