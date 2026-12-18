@@ -339,6 +339,20 @@ public final class Carry {
 			return TYPE;
 		}
 	}
+	/**
+	 * Client → server (Andy, 2026-12-18: "carried whole bodies should get the shift right click menu"; his picks): Shift +
+	 * right-click with someone in your arms or dragged behind you opens the body menu on them ({@link BodyMenu#openHeld}).
+	 */
+	public record OpenMenu() implements CustomPacketPayload {
+		public static final Type<OpenMenu> TYPE = new Type<>(JaymosPowers.id("carry_open_menu"));
+		public static final StreamCodec<ByteBuf, OpenMenu> CODEC = StreamCodec.unit(new OpenMenu());
+
+		@Override
+		public Type<OpenMenu> type() {
+			return TYPE;
+		}
+	}
+
 
 	/** Client → server: a carried player jumps to get free. */
 	public record Struggle() implements CustomPacketPayload {
@@ -392,6 +406,8 @@ public final class Carry {
 		net.minecraft.core.@Nullable BlockPos placeAt;
 		/** Where someone downed is being set to sit against a wall ({@link Let#PLACE}, {@link DownedLie#propSpot}). */
 		@Nullable Vec3 propAt;
+		/** (Andy's picks, 2026-12-18) Where a tap of right-click lays them down: on the block looked at ({@link Let#LAY}), or null for in front. */
+		@Nullable Vec3 layAt;
 		/** Only a Wind user could pick this up (a villager): if they stop being one, it's dropped. */
 		final boolean windOnly;
 		/** Only a web slinger could pick this up (a villager, a zombie...): if they stop being one, it's dropped. */
@@ -588,6 +604,8 @@ public final class Carry {
 		ServerPlayNetworking.registerGlobalReceiver(LetGo.TYPE, (payload, ctx) -> letGoThrow(ctx.player()));
 		PayloadTypeRegistry.serverboundPlay().register(DropDrag.TYPE, DropDrag.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(DropDrag.TYPE, (payload, ctx) -> letGoDrag(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(OpenMenu.TYPE, OpenMenu.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(OpenMenu.TYPE, (payload, ctx) -> BodyMenu.openHeld(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggle(ctx.player()));
 		UseEntityCallback.EVENT.register(Carry::onUseEntity);
 		UseEntityCallback.EVENT.addPhaseOrdering(WIND_GRAB_PHASE, Event.DEFAULT_PHASE);
@@ -1675,6 +1693,23 @@ public final class Carry {
 			}
 			return;
 		}
+		if (toss && inArms(entry)) {
+			// Andy (2026-12-18: "right click tap set down, right click hold throw"; his picks) someone in your arms: right-click
+			// held winds up, and what it does is told when it's let go (letGoThrow): a tap sets them down, a hold throws.
+			// (Andy, 2026-11-29) a hold someone else takes comes first: cutting a tied body free in your arms
+			for (java.util.function.BiPredicate<ServerPlayer, Entity> use : HELD_USES) {
+				try {
+					if (use.test(carrier, entry.carried)) {
+						HELD_USED.add(carrier.getUUID());
+						return;
+					}
+				} catch (RuntimeException e) {
+					JaymosPowers.LOGGER.warn("A carry's held use failed for {}", entry.carried, e);
+				}
+			}
+			windPart(carrier);
+			return;
+		}
 		if (toss && entry.hold != DRAG) {
 			// (Andy, 2026-11-20) a throw is held for, not clicked; it goes when it's let go (letGoThrow)
 			woundUp(carrier, entry);
@@ -1833,6 +1868,10 @@ public final class Carry {
 	private static void letGoThrow(ServerPlayer carrier) {
 		Entry entry = CARRIES.get(carrier.getUUID());
 		long[] wind = WIND_UPS.remove(carrier.getUUID());
+		if (HELD_USED.remove(carrier.getUUID())) {
+			// the hold went to something else (a tied body cut free in your arms)
+			return;
+		}
 		if (entry == null || wind == null) {
 			return;
 		}
@@ -1847,10 +1886,30 @@ public final class Carry {
 			return;
 		}
 		if (entry.hold == DRAG) {
-			// a heave's charge let go: it goes now, as far as it was charged
+			// a heave's charge let go: it goes now, as far as it was charged; (Andy's picks, 2026-12-18: "tap lets go, hold
+			// heaves") a tap lets go of them where they lie
 			if (now - wind[1] <= WIND_UP_GRACE) {
-				heave(carrier, entry, heaveCharge(held));
+				if (held < TAP_TICKS) {
+					letGoDrag(carrier);
+				} else {
+					heave(carrier, entry, heaveCharge(held));
+				}
 			}
+			return;
+		}
+		if (inArms(entry)) {
+			// Andy's picks (2026-12-18: "Hold winds up, let go throws: harder the longer, full at 1 s. Let go before a quarter
+			// second and it's a tap (set down). For a person, the hold must pass half a second before it's a throw")
+			if (now - wind[1] > WIND_UP_GRACE) {
+				return;
+			}
+			int tap = keptSafe(entry.carried) ? PERSON_TAP_TICKS : TAP_TICKS;
+			if (held < tap || entry.snatched || CarryBlock.holdsContents(entry.carried)) {
+				setDown(carrier, entry);
+				return;
+			}
+			entry.throwShare = Mth.clampedMap(held, tap, THROW_TICKS, THROW_MIN_SHARE, 1.0);
+			end(carrier, entry, Let.THROW);
 			return;
 		}
 		if (now - entry.since < THROW_READY || held < THROW_MIN_TICKS) {
@@ -1903,6 +1962,180 @@ public final class Carry {
 		}
 		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		return false;
+	}
+
+	/**
+	 * (Andy's picks, 2026-12-18) Right-click let go sooner than this (ticks) with a body in your arms is a tap: it sets them
+	 * down; a person ({@link #keptSafe}) takes {@link #PERSON_TAP_TICKS}, so a slow tap never throws them. Dragging, a tap lets go.
+	 */
+	public static final int TAP_TICKS = 5, PERSON_TAP_TICKS = 10;
+	/** Carriers whose right-click hold went to a held use ({@link #HELD_USES}): its let-go does nothing. */
+	private static final Set<UUID> HELD_USED = new java.util.HashSet<>();
+
+	/**
+	 * Whether {@code entry} is a body held in the arms (Andy's picks, 2026-12-18: tap sets down, hold throws, Shift + right
+	 * click opens the menu): anyone or anything carried, not a head or a limb in the hand, a block, a fish or a tail grab,
+	 * nor someone dragged.
+	 */
+	private static boolean inArms(Entry entry) {
+		return entry.hold != DRAG && entry.hold != PART && entry.hold != BLOCK && !CarryBlock.is(entry.carried)
+			&& !com.jaymospowers.fishing.LiveFish.isFish(entry.carried);
+	}
+
+	/** Whether {@code player} holds someone in their arms ({@link #inArms}), both for the client's clicks and the menu. */
+	public static boolean holdsInArms(Player player) {
+		Carrying carrying = player.getAttached(CARRYING);
+		if (carrying == null || carrying.hold() == DRAG || carrying.hold() == PART || carrying.hold() == BLOCK) {
+			return false;
+		}
+		Entity held = player.level().getEntity(carrying.target());
+		return held != null && !CarryBlock.is(held) && !com.jaymospowers.fishing.LiveFish.isFish(held);
+	}
+
+	/** What {@code player} holds in their arms or drags (by {@link Carry}), for the body menu ({@link BodyMenu#openHeld}); null for none. */
+	public static @Nullable Entity heldBy(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry != null && (inArms(entry) || entry.hold == DRAG) ? entry.carried : null;
+	}
+
+	/** Whether {@code player} holds {@code body} in their arms (not dragged). */
+	public static boolean inArmsOf(ServerPlayer player, Entity body) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry != null && entry.carried == body && inArms(entry);
+	}
+
+	/** Whether {@code player} drags {@code body}. */
+	public static boolean dragging(ServerPlayer player, Entity body) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry != null && entry.carried == body && entry.hold == DRAG;
+	}
+
+	/**
+	 * Andy's picks (2026-12-18: "Set down on the block you look at if it's in reach, otherwise laid down in front of you.
+	 * Laid down gently, never dropped from your arms. In the air you're told to land first"). Someone downed set down at a
+	 * wall still sits against it. True if they were set down.
+	 */
+	static boolean setDown(ServerPlayer carrier, Entry entry) {
+		if (!carrier.onGround() && !carrier.isInWater() && !carrier.isPassenger()) {
+			carrier.sendOverlayMessage(Component.translatable("message.jaymospowers.carry.land_first", entry.carried.getDisplayName())
+				.withStyle(ChatFormatting.GRAY));
+			return false;
+		}
+		if (entry.carried instanceof LivingEntity body) {
+			Vec3 spot = DownedLie.propSpot(carrier, body);
+			if (spot != null) {
+				entry.propAt = spot;
+				end(carrier, entry, Let.PLACE);
+				DownedLie.prop(body, false);
+				return true;
+			}
+		}
+		Vec3 eye = carrier.getEyePosition();
+		net.minecraft.world.phys.BlockHitResult hit = carrier.level().clip(new net.minecraft.world.level.ClipContext(eye,
+			eye.add(carrier.getViewVector(1.0F).scale(carrier.blockInteractionRange())), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+			net.minecraft.world.level.ClipContext.Fluid.NONE, carrier));
+		entry.layAt = null;
+		if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+			net.minecraft.core.Direction face = hit.getDirection();
+			Vec3 at = hit.getLocation();
+			Vec3 spot = face == net.minecraft.core.Direction.UP ? at.add(0.0, 0.05, 0.0)
+				: face == net.minecraft.core.Direction.DOWN ? null
+				: at.add(face.getStepX() * (entry.carried.getBbWidth() / 2.0 + 0.1), 0.0, face.getStepZ() * (entry.carried.getBbWidth() / 2.0 + 0.1));
+			if (spot != null && carrier.level().noCollision(entry.carried, entry.carried.getBoundingBox().move(spot.subtract(entry.carried.position())))) {
+				entry.layAt = spot;
+			}
+		}
+		end(carrier, entry, Let.LAY);
+		return true;
+	}
+
+	/** (Andy's picks, 2026-12-18) The body menu's Set down on someone in {@code player}'s arms ({@link #setDown}). */
+	public static boolean setDownChosen(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry != null && inArms(entry) && setDown(player, entry);
+	}
+
+	/** (Andy's picks, 2026-12-18) The body menu's Throw: someone in your arms thrown as far as a full wind-up throws them. */
+	public static boolean throwChosen(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry == null || !inArms(entry) || entry.snatched || CarryBlock.holdsContents(entry.carried)) {
+			return false;
+		}
+		entry.throwShare = 1.0;
+		end(player, entry, Let.THROW);
+		return true;
+	}
+
+	/** Whether the body menu offers Throw on what {@code player} holds in their arms. */
+	public static boolean offersThrow(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry != null && inArms(entry) && !entry.snatched && !CarryBlock.holdsContents(entry.carried);
+	}
+
+	/** Whether the body menu offers Drag instead on what {@code player} holds in their arms: someone downed or held fast. */
+	public static boolean offersDragInstead(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		return entry != null && inArms(entry) && entry.carried instanceof LivingEntity body && !entry.snatched
+			&& (draggable(body) || heldFast(body) && dragShaped(body)) && !GravityWeight.lightens(player) && !flying(player);
+	}
+
+	/** (Andy's picks, 2026-12-18) The body menu's Drag instead: lowered from your arms and taken by the shoulder. */
+	public static boolean dragInsteadChosen(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry == null || !offersDragInstead(player)) {
+			return false;
+		}
+		Entity body = entry.carried;
+		end(player, entry, Let.SET_DOWN);
+		REGRAB.remove(body.getUUID());
+		drag(player, body);
+		return true;
+	}
+
+	/** (Andy's picks, 2026-12-18) The body menu's Lift on someone {@code player} drags: up into the arms (as the old Shift + right-click did). */
+	public static boolean liftFromDragChosen(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry == null || entry.hold != DRAG) {
+			return false;
+		}
+		hoist(player, entry);
+		return true;
+	}
+
+	/** The body menu's Throw on someone {@code player} drags: heaved as far as a full charge goes. */
+	public static boolean heaveChosen(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry == null || entry.hold != DRAG) {
+			return false;
+		}
+		heave(player, entry, 1.0);
+		return true;
+	}
+
+	/** The body menu's Let go on someone {@code player} drags: left where they lie. */
+	public static boolean letGoChosen(ServerPlayer player) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry == null || entry.hold != DRAG) {
+			return false;
+		}
+		letGoDrag(player);
+		return true;
+	}
+
+	/**
+	 * The body menu's own rows on someone in {@code player}'s arms or dragged (revive, untie...) set them down (or let go)
+	 * first (Andy's picks, 2026-12-18). False if they couldn't be (in the air): the row isn't begun.
+	 */
+	public static boolean putDownFor(ServerPlayer player, Entity body) {
+		Entry entry = CARRIES.get(player.getUUID());
+		if (entry == null || entry.carried != body) {
+			return true;
+		}
+		if (entry.hold == DRAG) {
+			letGoDrag(player);
+			return true;
+		}
+		return inArms(entry) && setDown(player, entry);
 	}
 
 	/** (Andy's picks, 2026-12-18) A tap of right-click with a head or a limb in hand throws it this share of a full throw. */
@@ -2145,6 +2378,11 @@ public final class Carry {
 				at = up;
 			}
 			carried.setAttached(THROWN, now);
+		}
+		if (how == Let.LAY && entry.layAt != null) {
+			// (Andy's picks, 2026-12-18) on the block looked at, set down by a tap
+			at = entry.layAt;
+			velocity = Vec3.ZERO;
 		}
 		if (how == Let.PLACE && entry.propAt != null) {
 			// sat against the wall it was set down at (DownedLie#propSpot)

@@ -25,7 +25,8 @@ import net.minecraft.util.Util;
 public final class CarryCard {
 	private static final int WIDTH = 170, PAD = 6, MARGIN = 4, STAY_MS = 9000, FADE_MS = 300;
 	private static final String[] DRAG = {"heave", "search", "set_down", "let_go", "butcher"};
-	private static final String[] CARRY = {"set_down", "drop", "search", "throw", "butcher"};
+	/** (Andy's picks, 2026-12-18: a tap sets it down, a hold throws; no drop at the air any more) */
+	private static final String[] CARRY = {"set_down", "throw", "search", "butcher"};
 	/** What the card shows: 0 nothing, 1 dragging, 2 carrying. */
 	private static int showing;
 	private static long since;
