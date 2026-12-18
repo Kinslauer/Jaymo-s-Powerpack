@@ -27289,3 +27289,10 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **They move their sides**: green fighters now and then swap sides on a whim; trained and better ones move to cover the side your middle blows keep coming from, a beat late, by the same habits as their guard line.
 - **Fight wind** (pick n2): the NPC stamina pool now pays for fighting too. A blow costs it 1.2 (a red one 1.6), a parry 3, a blow caught on its blade or shield 0.6 of the damage, a roll 11 (a player's dodge now); your perfect parry takes 9. Under half, it parries less, down to 0.3 as often at empty; run dry, its guard breaks (shield knocked aside, no catches) until it has its breath back. No standing executions: people still go down as before.
 - Built; not played.
+
+## 0.22.86 (2026-12-18): Siege engines part 6: soldiers and town builders put engines up (#3750)
+
+- Crouch and use a siege engine's outline with an empty hand to call the nearest soldier of your company. They build it a part at a time, then stay on as its crew.
+- A town's builders will put up your engine too. Ask the steward or foreman for "Put up my siege engine": a coin for each part still to go, paid into the town's treasury. It takes your nearest unfinished engine within 96 blocks of whoever you asked. One engine a town at a time.
+- Either way the makings come from a chest beside the outline, else from your pack while you're within 32 blocks. With nothing to use, they wait.
+- Built; not played.
