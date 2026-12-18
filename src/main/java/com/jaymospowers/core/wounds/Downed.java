@@ -1372,13 +1372,27 @@ public final class Downed {
 	 * comes off for each press still to go, so the last one brings them round there and then.
 	 */
 	static long mashedLeft(long left, int length) {
+		return mashedLeft(left, length, mashPresses(length));
+	}
+
+	/** {@link #mashedLeft(long, int)}, taking {@code need} presses in all. */
+	static long mashedLeft(long left, int length, int need) {
 		if (left <= 0L) {
 			return 0L;
 		}
 		// presses still to go, from how far the bar has come (time passing counts toward it too)
-		int need = mashPresses(length);
 		int toGo = Math.max(1, (int) Math.ceil(need * Math.min(1.0, left / (double) length) - 1.0E-6));
 		return left * (toGo - 1) / toGo;
+	}
+
+	/** Out cold {@code ticks} from now, however long was left ({@link CarriedOut}: lengthened for a carry, cut short on a set-down). */
+	static void knockFor(ServerPlayer player, int ticks) {
+		Long knocked = player.getAttached(KNOCKED);
+		if (knocked == null) {
+			return;
+		}
+		player.setAttached(KNOCKED, (player.level().getGameTime() + ticks) << 1 | (knocked & 1L));
+		MASH_LENGTH.put(player.getUUID(), Math.max(1, ticks));
 	}
 
 	/** (0.14.4) A knock-out's end: they come round (still down if they were before it, else up). True if it ended just now. */
@@ -1743,6 +1757,21 @@ public final class Downed {
 				return;
 			}
 			if (player.hasAttached(Mortality.WAKE_LINE)) {
+				if (CarriedOut.carried(player)) {
+					// (Andy, 2026-12-17: "it shouldnt be said anywhere but you can spam shift while carried to wake up") carried
+					// off out cold, spamming sneak brings them round sooner: no bar, no line
+					boolean press = player.isShiftKeyDown() && MASH_HELD.add(player.getUUID());
+					if (!player.isShiftKeyDown()) {
+						MASH_HELD.remove(player.getUUID());
+					}
+					if (press) {
+						long until = knocked >> 1;
+						long left = until - now;
+						int length = MASH_LENGTH.computeIfAbsent(player.getUUID(), id -> (int) Math.max(1L, Math.min(Integer.MAX_VALUE, left)));
+						player.setAttached(KNOCKED, now + mashedLeft(left, length, CarriedOut.MASH) << 1 | (knocked & 1L));
+					}
+					return;
+				}
 				// a scene's black (a death turned away, a turning, the descent below): its own time, its own line, no mashing
 				MASH_HELD.remove(player.getUUID());
 				return;
@@ -1777,6 +1806,11 @@ public final class Downed {
 			return;
 		}
 		stopRising(player);
+		if (CarriedOut.carried(player)) {
+			// (carried off by a captor, a guard or a spider: their keys are struggles on the shoulder, CarriedOut, never a giving up)
+			GIVING_UP.remove(player.getUUID());
+			return;
+		}
 		// giving up: sneak held (server side, from the player's input). (0.21.39) Let go, the bar stays where it is (Andy:
 		// "every meter should work this way"); it's only emptied when they're up again or gone
 		boolean sneaking = held;

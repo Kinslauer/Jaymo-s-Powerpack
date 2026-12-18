@@ -91,8 +91,17 @@ public final class Vows {
 	/** What the Truth forbids everyone sworn to it, and its Warlocks. */
 	static final Set<String> TRUTH = Set.of("kill");
 
+	/** How long after a foe last fought you their execution is still no killing to the Truth (ticks). */
+	static final int FOUGHT_TICKS = 6000;
+	/** How long an execution, once let begin on a foe who fought you, has to land its last blow (ticks). */
+	static final int FAIR_END_TICKS = 1200;
+
 	private static final Map<String, Long> REFUSED = new HashMap<>();
 	private static final Map<String, Long> LAPSED = new HashMap<>();
+	/** "player/foe": when the foe last fought the player (hurt them, or was struck while after them). */
+	private static final Map<String, Long> FOUGHT = new HashMap<>();
+	/** "player/foe": until when the player's execution of a foe who fought them is no killing to the Truth. */
+	private static final Map<String, Long> FAIR_END = new HashMap<>();
 
 	private Vows() {
 	}
@@ -101,6 +110,12 @@ public final class Vows {
 	static void register() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> !(source.getEntity() instanceof ServerPlayer player)
 			|| victim == player || struck(player, victim, source, amount));
+		// (Andy's pick, 2026-12-17: "Executing a foe who fought you doesn't count as killing for the Truth") who came at whom
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, baseDamage, damage, blocked) -> {
+			if (victim instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity foe && foe != player) {
+				fought(player, foe);
+			}
+		});
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> !(player instanceof ServerPlayer sp)
 			|| !(level instanceof ServerLevel server) || breaking(sp, server, pos, state, entity));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -124,6 +139,8 @@ public final class Vows {
 	static void clear() {
 		REFUSED.clear();
 		LAPSED.clear();
+		FOUGHT.clear();
+		FAIR_END.clear();
 	}
 
 	// ---- the vow ------------------------------------------------------------------------------------------------------
@@ -195,10 +212,43 @@ public final class Vows {
 			return false;
 		}
 		if ((victim instanceof Mob || victim instanceof net.minecraft.world.entity.player.Player) && !victim.is(EntityTypeTags.UNDEAD)
-			&& !allows(player, "kill", false, ".again")) {
+			&& !fairEnd(player, victim) && !allows(player, "kill", false, ".again")) {
 			return false;
 		}
 		return !Downed.isDowned(victim) || allows(player, "downed", false, ".again");
+	}
+
+	/**
+	 * Whether finishing {@code victim} is no killing to the Truth: {@code player} is sworn to it (the Truth binds their kill
+	 * term) and the victim fought them, lately ({@link #foughtYou}). Andy's pick (2026-12-17): "Executing a foe who fought you
+	 * doesn't count as killing for the Truth". The execution then has {@link #FAIR_END_TICKS} for its last blow to land
+	 * ({@link #struck}). Any other killing blow still counts.
+	 */
+	private static boolean fairEnd(ServerPlayer player, LivingEntity victim) {
+		Vow vow = vow(player, "kill");
+		if (vow == null || vow.kind() != Kind.TRUTH || !foughtYou(player, victim)) {
+			return false;
+		}
+		FAIR_END.put(player.getUUID() + "/" + victim.getUUID(), player.level().getGameTime() + FAIR_END_TICKS);
+		return true;
+	}
+
+	/** Whether {@code foe} fought {@code player}: it's after them, hurt them, or was struck while after them, in the last {@link #FOUGHT_TICKS}. */
+	static boolean foughtYou(ServerPlayer player, LivingEntity foe) {
+		if (provoked(player, foe)) {
+			return true;
+		}
+		Long at = FOUGHT.get(player.getUUID() + "/" + foe.getUUID());
+		return at != null && player.level().getGameTime() - at <= FOUGHT_TICKS;
+	}
+
+	/** {@code foe} fought {@code player} just now. */
+	private static void fought(ServerPlayer player, LivingEntity foe) {
+		long now = player.level().getGameTime();
+		if (FOUGHT.size() > 2048) {
+			FOUGHT.values().removeIf(at -> now - at > FOUGHT_TICKS);
+		}
+		FOUGHT.put(player.getUUID() + "/" + foe.getUUID(), now);
 	}
 
 	/** {@link #allows}, the refusal's line ending {@code again} (how to break the vow: "", ".choose" or ".again"). */
@@ -266,11 +316,14 @@ public final class Vows {
 		if (amount >= victim.getHealth() && Paladins.helpless(player, victim) && !allows(player, "helpless")) {
 			return false;
 		}
+		boolean provoked = provoked(player, victim);
+		if (provoked) {
+			fought(player, victim);
+		}
 		if (amount >= victim.getHealth() && (victim instanceof Mob || victim instanceof net.minecraft.world.entity.player.Player)
-			&& !victim.is(EntityTypeTags.UNDEAD) && !allows(player, "kill")) {
+			&& !victim.is(EntityTypeTags.UNDEAD) && !fairEnding(player, victim) && !allows(player, "kill")) {
 			return false;
 		}
-		boolean provoked = provoked(player, victim);
 		if (!provoked && Paladins.unprovoked(player, victim) && !allows(player, "unprovoked")) {
 			return false;
 		}
@@ -290,6 +343,20 @@ public final class Vows {
 			return false;
 		}
 		return provoked || !(Downed.isGuard(victim) || Rulers.is(victim)) || allows(player, "guard");
+	}
+
+	/** Whether this blow is the last of an execution {@link #fairEnd} let begin (the Truth's kill term passes it). */
+	private static boolean fairEnding(ServerPlayer player, LivingEntity victim) {
+		String key = player.getUUID() + "/" + victim.getUUID();
+		Long until = FAIR_END.get(key);
+		if (until == null) {
+			return false;
+		}
+		if (player.level().getGameTime() > until) {
+			FAIR_END.remove(key);
+			return false;
+		}
+		return true;
 	}
 
 	/** Whether {@code victim} came at {@code player} first: it's after them, or hurt them a moment ago. */

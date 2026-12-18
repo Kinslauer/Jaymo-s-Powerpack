@@ -85,6 +85,7 @@
 		"YoungLivingMixin",
 		"KnockApartMixin",
 		"DownedStillMixin",
+		"OutColdRideMixin",
 		"LiftedStillMixin",
 		"MobKnockbackMixin",
 		"YoungSpawnMixin",

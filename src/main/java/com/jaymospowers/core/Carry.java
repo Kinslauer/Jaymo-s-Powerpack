@@ -1897,9 +1897,25 @@ public final class Carry {
 				break;
 			}
 		}
+		if (player.hasAttached(com.jaymospowers.core.wounds.Downed.KNOCKED)) {
+			// (out cold: nothing to struggle with, and nothing said; sneak spammed is the hidden way round, CarriedOut)
+			return;
+		}
 		if (entry == null) {
+			if (com.jaymospowers.core.wounds.WakeUp.carried(player)) {
+				// (carried in over a shoulder, WakeUp: struggled free once the eyes are open)
+				com.jaymospowers.core.wounds.WakeUp.struggle(player);
+				return;
+			}
 			// out of step: tell the client it's free
 			ServerPlayNetworking.send(player, new Self(-1));
+			return;
+		}
+		if (entry.npc != null && com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+			// (Andy's picks, 2026-12-17) a captor's shoulder, awake: enough struggling close together and he drops them
+			if (com.jaymospowers.core.wounds.CarriedOut.struggled(player)) {
+				endNpc(entry);
+			}
 			return;
 		}
 		long now = player.level().getGameTime();

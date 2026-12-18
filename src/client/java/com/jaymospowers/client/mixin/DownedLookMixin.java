@@ -17,6 +17,11 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 abstract class DownedLookMixin {
 	@ModifyArg(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"), index = 0)
 	private double jaymospowers$outColdYaw(double yaw) {
+		if (com.jaymospowers.client.wounds.CarriedEyes.active()) {
+			// (carried off out cold: the head turns a little, never the body)
+			com.jaymospowers.client.wounds.CarriedEyes.turn(yaw, 0.0);
+			return 0.0;
+		}
 		if (DownedOrbit.outCold(Minecraft.getInstance().player)) {
 			DownedOrbit.turn(yaw, 0.0);
 			return 0.0;
@@ -26,6 +31,10 @@ abstract class DownedLookMixin {
 
 	@ModifyArg(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"), index = 1)
 	private double jaymospowers$outColdPitch(double pitch) {
+		if (com.jaymospowers.client.wounds.CarriedEyes.active()) {
+			com.jaymospowers.client.wounds.CarriedEyes.turn(0.0, pitch);
+			return 0.0;
+		}
 		if (DownedOrbit.outCold(Minecraft.getInstance().player)) {
 			DownedOrbit.turn(0.0, pitch);
 			return 0.0;

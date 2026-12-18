@@ -58,13 +58,18 @@ public final class TakenAlive {
 	static final int CLAIM_LINES = 5, BIND_LINES = 5;
 	static final double SAY_RANGE = 16.0;
 
-	/** The march (Andy, 2026-12-03): how long the black lasts at most (ticks), how near the camp's seat is there (blocks). */
+	/** The march (Andy, 2026-12-03): how long it lasts at most (ticks), how near the camp's seat is there (blocks). */
 	static final int MARCH_TICKS = 20 * 60 * 5;
 	static final double MARCH_THERE = 10.0, MARCH_HOP = 24.0;
 	/** A march that gets nowhere this long (ticks), this far (blocks), is finished in the black. */
 	static final int MARCH_STUCK = 300;
 	static final double MARCH_STUCK_MOVE = 1.5;
-	/** How long the black lasts once they're set down (ticks): at the camp, or dropped on the way. */
+	/**
+	 * How long the black lasts on the march (ticks): the line's time, then the eyes come open little by little on the
+	 * captor's shoulder (Andy's picks, 2026-12-17; Powers' {@code CarriedOut}).
+	 */
+	static final int MARCH_OUT = 20 * 15;
+	/** At most this much of the black is left once they're set down (ticks): at the camp, or dropped on the way. */
 	static final int MARCH_TAIL = 60, DROPPED_TAIL = 40;
 	/** How often (ticks) the footfalls of the march come through the black. */
 	static final int MARCH_STEP = 11;
@@ -251,7 +256,7 @@ public final class TakenAlive {
 		// so allies can come after them; Powers' shoulder carry, and the black with the march heard through it)
 		Faction camp = Captors.campOf(level.getServer(), binder, player.blockPosition());
 		if (camp != null && !camp.fallen() && camp.seat() != null && PowersCompat.npcLift(binder, player)) {
-			if (PowersCompat.sceneOut(player, "message.jaymoskingdoms.taken_alive.march", MARCH_TICKS)) {
+			if (PowersCompat.sceneOut(player, "message.jaymoskingdoms.taken_alive.march", MARCH_OUT)) {
 				claim.camp = camp.id();
 				claim.darkSince = now;
 				claim.stuckSince = now;
@@ -326,7 +331,7 @@ public final class TakenAlive {
 		if (binder.blockPosition().closerThan(seat, MARCH_THERE) || now - claim.darkSince > MARCH_TICKS - 200) {
 			PowersCompat.npcLetGo(binder);
 			carryOff(player, claim);
-			PowersCompat.knockOut(level, player, MARCH_TAIL);
+			PowersCompat.setDownCarried(player, MARCH_TAIL);
 			return true;
 		}
 		if (claim.stuckAt == null || binder.position().distanceTo(claim.stuckAt) > MARCH_STUCK_MOVE) {
@@ -336,7 +341,7 @@ public final class TakenAlive {
 			// (stuck on the way: the rest of it happens in the black)
 			PowersCompat.npcLetGo(binder);
 			carryOff(player, claim);
-			PowersCompat.knockOut(level, player, MARCH_TAIL);
+			PowersCompat.setDownCarried(player, MARCH_TAIL);
 			return true;
 		}
 		if (binder.getNavigation().isDone() || now % 100L == 0L) {
@@ -353,9 +358,12 @@ public final class TakenAlive {
 		return false;
 	}
 
-	/** Dropped on the way: they lie where they fell, downed, and the black lifts soon after. */
+	/**
+	 * Dropped on the way (struck down, set on, struggled free): they lie where they fell, downed, the lids open as they were
+	 * (still out cold, the black lifts soon after).
+	 */
 	private static void dropped(ServerLevel level, ServerPlayer player) {
-		PowersCompat.knockOut(level, player, DROPPED_TAIL);
+		PowersCompat.setDownCarried(player, DROPPED_TAIL);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.taken_alive.dropped").withStyle(ChatFormatting.GRAY));
 		JaymosKingdoms.LOGGER.info("{} was dropped on the way to the camp", player.getScoreboardName());
 	}

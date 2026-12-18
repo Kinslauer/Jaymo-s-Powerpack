@@ -154,6 +154,7 @@
 		"LimboSelfHiddenMixin",
 		"LimbKeysMixin",
 		"CarryCameraMixin",
+		"CarriedEyesHudMixin",
 		"BodyWeightCameraMixin",
 		"ProneCameraMixin",
 		"MountClimbCameraMixin",

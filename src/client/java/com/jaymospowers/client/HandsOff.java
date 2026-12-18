@@ -102,7 +102,7 @@ public final class HandsOff {
 			return false;
 		}
 		return UltimateCinematic.filming() || BeamCinematic.running() || com.jaymospowers.client.finisher.ExecutionCamera.running()
-			|| com.jaymospowers.client.wounds.WakeEyes.active() || afk()
+			|| com.jaymospowers.client.wounds.WakeEyes.active() || com.jaymospowers.client.wounds.CarriedEyes.active() || afk()
 			|| Carry.isCarried(self) || Carry.netted(self) || Carry.bound(self) || ExecutionLock.locked(self);
 	}
 

@@ -5690,6 +5690,37 @@ public final class PowersCompat {
 		}
 	}
 
+	private static java.lang.invoke.@Nullable MethodHandle setDownCarried;
+	private static boolean setDownLooked;
+
+	/**
+	 * One carried off out cold is set down, or dropped on the way (Powers' {@code CarriedOut.setDown}: no black, the lids
+	 * open from where they were; still out cold, at most {@code tail} ticks of it left). An older Powers: out cold
+	 * {@code tail} ticks, as before. False without Powers.
+	 */
+	public static boolean setDownCarried(net.minecraft.server.level.ServerPlayer player, int tail) {
+		if (!setDownLooked) {
+			setDownLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					setDownCarried = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.CarriedOut"),
+						"setDown", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' CarriedOut.setDown (older Powers?)", e);
+				}
+			}
+		}
+		if (setDownCarried == null) {
+			return knockOut(player.level(), player, tail);
+		}
+		try {
+			setDownCarried.invoke(player, tail);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	private static java.lang.invoke.@Nullable MethodHandle turnOut;
 	private static boolean turnOutLooked;
 

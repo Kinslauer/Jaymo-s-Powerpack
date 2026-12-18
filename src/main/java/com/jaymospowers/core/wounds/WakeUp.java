@@ -52,8 +52,11 @@ public final class WakeUp {
 	static final double CARRIER_FIND = 24.0;
 	/** The longest a carry lasts (ticks), whatever holds it up: then they're laid down where the carrier stands. */
 	static final int CARRY_MOST = 20 * 45;
-	/** Awake on the carrier's shoulder this long (ticks) at the place before they're laid down. */
-	static final int SET_DOWN_AFTER = 40;
+	/**
+	 * Awake on the carrier's shoulder this long (ticks) at the place before they're laid down: the eyes coming open
+	 * ({@link CarriedOut}, Andy's picks 2026-12-17: "Little by little over about 20 s").
+	 */
+	static final int SET_DOWN_AFTER = CarriedOut.OPENING_TICKS;
 	/** Within this (blocks) of the place, the carrier has brought them (or as near as he can get). */
 	static final double THERE = 3.0;
 	/** Standing this long (ticks) without getting nearer, the carrier is as near as he can get. */
@@ -155,6 +158,8 @@ public final class WakeUp {
 		carrier.setTarget(null);
 		carrier.getNavigation().stop();
 		CARRIED.put(player.getUUID(), new Carrying(carrier.getUUID(), level, at.immutable(), level.getGameTime()));
+		// (Andy's picks, 2026-12-17) the same coming-to as every carry: out cold for the line's time, then the eyes open on the way
+		Downed.knockFor(player, CarriedOut.OUT_TICKS);
 		level.playSound(null, carrier.getX(), carrier.getY(), carrier.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.8F);
 		JaymosPowers.LOGGER.info("{} is carried in ({}) by {}", player.getScoreboardName(), line, carrier.getName().getString());
 		return true;
@@ -247,6 +252,14 @@ public final class WakeUp {
 				it.remove();
 				setDown(player, there ? c.to : null);
 			}
+		}
+	}
+
+	/** {@code player} struggles on the shoulder ({@code Carry}'s struggle keys): enough of it, and they're dropped where they are. */
+	public static void struggle(ServerPlayer player) {
+		if (CARRIED.containsKey(player.getUUID()) && CarriedOut.struggled(player)) {
+			CARRIED.remove(player.getUUID());
+			setDown(player, null);
 		}
 	}
 
