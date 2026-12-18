@@ -75,8 +75,9 @@ public final class BleedOut {
 	static final int TRIES = 4;
 	/**
 	 * Andy (2026-12-04): "few hits shouldn't drain you instantly". The share of a stain's size a player's blood pays for it
-	 * ({@link #spill}, {@link #seep}): a blow's spray on one still on their feet, and what seeps from them on their feet or
-	 * down (a cut's drip, a crawl's smear, the drops let fall while carried), is mostly splash, not their store. Only blows
+	 * ({@link #spill}, {@link #seep}): a blow's spray on one still on their feet, and what seeps from them on their feet (a
+	 * cut's drip), is mostly splash, not their store; what seeps from them downed (a crawl's smear, the drops let fall while
+	 * carried) costs none of it, the pour counting for it. Only blows
 	 * on a downed player pay in full (Andy, of a body hacked on the ground: no more blood than fits in one body), and the
 	 * downed pour ({@link #DRAIN_SHARE}) is the real bleeding out. Mobs pay in full, so a corpse holds what it always did.
 	 */
@@ -188,9 +189,19 @@ public final class BleedOut {
 
 	/**
 	 * As {@link #spill}, for what seeps from {@code body} rather than a blow's spray: a cut's drip, a crawl's smear, a drop let
-	 * fall while carried. A player pays {@link #SPLASH_SHARE} of it, on their feet or down.
+	 * fall while carried. A player on their feet pays {@link #SPLASH_SHARE} of it. A downed player pays nothing for it: what
+	 * seeps from them is the pour the Bleeding out meter already counts ({@link #DRAIN_SHARE}), so it shows while they have
+	 * blood left and costs them none of it.
+	 * <p>
+	 * Andy (2026-12-17): "why did i instant bleed out when i went down?". Each block crawled once cost a downed player about
+	 * 7% of their blood in smears, on top of the meter's pour, with or without an open cut: going down already low
+	 * from the fight ({@link #FEET_KEEP}), three or four blocks of crawl took them to {@link #OUT_SHARE} and they passed out
+	 * within seconds, with no Bleeding out meter shown.
 	 */
 	public static float seep(LivingEntity body, float amount) {
+		if (body instanceof Player && Downed.isDowned(body)) {
+			return amount <= 0.0F || dry(body) ? 0.0F : amount;
+		}
 		return pay(body, amount, body instanceof Player ? SPLASH_SHARE : 1.0F);
 	}
 
