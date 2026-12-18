@@ -37,6 +37,8 @@ abstract class DownedLivingEntityRendererMixin {
 		com.jaymospowers.client.wounds.HangingLimbPose.extract(entity, state, partialTicks);
 		// a polearm held upright at rest and levelled at a foe, and fighting stances for humanoid NPCs
 		com.jaymospowers.client.combat.AttentionPose.extract(entity, state, partialTicks);
+		// (Andy's KingdomCome pick s4) a player's flicked weapon side, on the body
+		com.jaymospowers.client.combat.SidePose.extract(entity, state, partialTicks);
 		com.jaymospowers.client.combat.ArmedPose.extractMob(entity, state, partialTicks);
 		// (Fiery beasts) a beast's wind-up, hard-hit rock, parried recoil, stun and its answer after
 		com.jaymospowers.client.combat.BeastMomentsClient.extract(entity, state, partialTicks);

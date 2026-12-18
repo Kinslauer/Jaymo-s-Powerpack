@@ -1,0 +1,5 @@
+# flick the weapon's side while locked on
+- **Flick stances** (Andy's KingdomCome: Combat - Continue picks s1-s5; that mod's ideas and numbers, our own code): in combat mode, locked on to a foe, the mouse no longer turns the view (the lock holds it). A short flick puts your weapon up, left, right or down, and your next click throws the blow from there: up is the W blow on the high line, left the A blow, right the D blow (middle line), down the S blow on the low line. Unlocked, the movement keys steer blows as before. After each blow the weapon flips to the other side (right to left, left to right, up to left, down to right), so clicking on chains blows from alternate sides. The guard follows the side's line (with bare fists that is also the boxing style, as the wheel's lines are).
+- **Big turn switches foe**: turning the mouse about 35 degrees within a second moves the lock to the next foe that way, or lets go if there's none.
+- **The star**: four small marks round the lock's dot, the side you hold lit gold; your body leans into the side too (SidePose, guessed numbers).
+- Built; not played.

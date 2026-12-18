@@ -152,6 +152,7 @@
 		"DownedModelFeatureRendererMixin",
 		"DownedKeysMixin",
 		"DownedLookMixin",
+		"FlickLookMixin",
 		"DownedOrbitCameraMixin",
 		"OutColdTwitchKeysMixin",
 		"LimboSelfHiddenMixin",

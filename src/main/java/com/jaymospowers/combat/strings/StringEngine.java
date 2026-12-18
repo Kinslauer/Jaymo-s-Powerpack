@@ -778,7 +778,8 @@ public final class StringEngine {
 			case Steer.D -> 90.0F;
 			default -> Float.NaN;
 		};
-		if (Float.isNaN(turn) || !player.onGround()) {
+		if (Float.isNaN(turn) || !player.onGround() || com.jaymospowers.combat.Sides.of(player) != com.jaymospowers.combat.Sides.NONE) {
+			// (a flicked side's blow takes no sideways step: the side is the mouse's, not the feet's)
 			return;
 		}
 		Vec3 way = Vec3.directionFromRotation(0.0F, player.getYRot() + turn);

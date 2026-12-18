@@ -237,6 +237,10 @@ public final class GuardStances {
 	public static int playerLine(Player player, LivingEntity victim) {
 		if (com.jaymospowers.core.LockOn.target(player) == victim && com.jaymospowers.core.LockOnRegions.aimedLimb(player, victim) == null) {
 			int steer = com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
+			if (Sides.of(player) != Sides.NONE && com.jaymospowers.combat.strings.Steer.key(steer)) {
+				// (Andy's KingdomCome pick s3) a flicked side: up the high line, down the low, left and right the middle
+				return steer == com.jaymospowers.combat.strings.Steer.W ? HIGH : steer == com.jaymospowers.combat.strings.Steer.S ? LOW : MID;
+			}
 			if (steer == com.jaymospowers.combat.strings.Steer.S) {
 				return player.getXRot() > THRUST_LOW_PITCH ? LOW : HIGH;
 			}

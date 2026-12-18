@@ -182,6 +182,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
+		// (Andy's KingdomCome picks) flicking the weapon's side while locked on; its star hangs off the lock's dot
+		com.jaymospowers.client.combat.FlickStanceClient.init();
 		// the speedster's Slow time and Mark keys (lost in a merge, put back)
 		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
 		com.jaymospowers.client.combat.GuardClient.init();

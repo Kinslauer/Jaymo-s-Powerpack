@@ -54,6 +54,11 @@ public final class GuardLineScroll {
 		wheel = 0.0;
 		onStance = GuardStances.MID;
 		onSince = player.level().getGameTime();
+		if (FlickStanceClient.flicking()) {
+			// (Andy's KingdomCome picks) flicking sides, the guard comes up on the side's line, as it is
+			onStance = GuardStances.form(player);
+			return;
+		}
 		if (GuardStances.form(player) != GuardStances.MID || com.jaymospowers.boxing.Boxing.fists(player)) {
 			// (bare fists: the server puts the middle line's style, the Long Guard, back up too, GuardStances#set)
 			if (ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
@@ -102,6 +107,7 @@ public final class GuardLineScroll {
 			// told the server, and set here at once so the guard and the swings follow without waiting for the sync
 			ClientPlayNetworking.send(new GuardStances.Step(to));
 			GuardStances.set(player, to);
+			FlickStanceClient.lineStepped(to);
 			player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HANGING ? 1.6F : to == GuardStances.HIGH ? 1.4F
 				: to == GuardStances.LONG ? 0.65F : to == GuardStances.LOW ? 0.8F : 1.1F);
 		}
