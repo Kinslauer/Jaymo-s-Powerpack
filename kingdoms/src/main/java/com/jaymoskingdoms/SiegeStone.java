@@ -8,6 +8,8 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -41,6 +43,8 @@ import org.jspecify.annotations.Nullable;
  * it smashes a {@link #BREACH} out of whatever is there, the besieged's walls, roofs and players' builds included (cobble
  * and stone brick give at its middle); only its own realm's land is spared, and what no shot breaks
  * ({@link Bombardment}: chests, obsidian; nothing while mob griefing is off). Drawn as a cobblestone. Never saved.
+ * A player's siege engine throws it too ({@link #thrown}, {@link Trebuchet}): harder, and as a fire pot that sets fires where
+ * it lands and sets alight those it hurts.
  */
 public final class SiegeStone extends Projectile implements ItemSupplier {
 	/** How fast it leaves the cup and how fast it falls (blocks per tick, per tick). */
@@ -55,8 +59,13 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 	static final Bombardment.Crater BREACH = new Bombardment.Crater(2.2, 1, 2, 7.0F, Bombardment.Strip.STRUCTURES, 16, false);
 
 	public static EntityType<SiegeStone> TYPE;
+	/** Drawn as a fire pot ({@link SiegeEngines#FIRE_POT}) rather than a cobblestone. */
+	private static final EntityDataAccessor<Boolean> FIRE = SynchedEntityData.defineId(SiegeStone.class, EntityDataSerializers.BOOLEAN);
 
 	private int life;
+	/** Its blow and the breach it leaves: a mangonel's unless a player's engine threw it ({@link #thrown}). */
+	private float damage = DAMAGE;
+	private Bombardment.Crater breach = BREACH;
 
 	public SiegeStone(EntityType<? extends SiegeStone> type, Level level) {
 		super(type, level);
@@ -83,13 +92,34 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 		level.addFreshEntity(stone);
 	}
 
+	/**
+	 * A stone (or a fire pot, {@code fire}) thrown by a player's siege engine ({@link SiegeEngine}) or a crew working one:
+	 * {@code damage} to what it lands on and the burst round it, and {@code breach} where it strikes.
+	 */
+	static void thrown(ServerLevel level, LivingEntity thrower, Vec3 cup, Vec3 velocity, float damage, Bombardment.Crater breach, boolean fire) {
+		SiegeStone stone = new SiegeStone(TYPE, level);
+		stone.setOwner(thrower);
+		stone.damage = damage;
+		stone.breach = breach;
+		stone.entityData.set(FIRE, fire);
+		stone.setPos(cup);
+		stone.setDeltaMovement(velocity);
+		level.addFreshEntity(stone);
+	}
+
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		builder.define(FIRE, false);
 	}
 
 	@Override
 	public ItemStack getItem() {
-		return new ItemStack(Items.COBBLESTONE);
+		return new ItemStack(this.entityData.get(FIRE) && SiegeEngines.FIRE_POT != null ? SiegeEngines.FIRE_POT : Items.COBBLESTONE);
+	}
+
+	/** Whom a stone hurts: a crew's spares their own side ({@link SiegeTrain#harms}); a player's spares only the player. */
+	private static boolean harms(LivingEntity thrower, LivingEntity victim) {
+		return thrower instanceof PathfinderMob mob ? SiegeTrain.harms(mob, victim) : victim != thrower && !victim.isPassengerOfSameVehicle(thrower);
 	}
 
 	@Override
@@ -100,7 +130,8 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (!(this.getOwner() instanceof PathfinderMob thrower) || !(thrower instanceof Worker || thrower instanceof com.jaymoskingdoms.reaped.Reaped) || ++this.life > MAX_LIFE) {
+		if (!(this.getOwner() instanceof LivingEntity thrower) || !(thrower instanceof Worker || thrower instanceof com.jaymoskingdoms.reaped.Reaped
+			|| thrower instanceof net.minecraft.world.entity.player.Player) || ++this.life > MAX_LIFE) {
 			this.discard();
 			return;
 		}
@@ -111,7 +142,7 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 			next = hit.getLocation();
 		}
 		EntityHitResult entityHit = this.life <= GRACE_TICKS ? null : ProjectileUtil.getEntityHitResult(level, this, pos, next, new AABB(pos, next).inflate(0.6),
-			e -> e instanceof LivingEntity living && e.isAlive() && !e.isSpectator() && SiegeTrain.harms(thrower, living), 0.3F);
+			e -> e instanceof LivingEntity living && e.isAlive() && !e.isSpectator() && harms(thrower, living), 0.3F);
 		if (entityHit != null) {
 			this.burst(level, thrower, entityHit.getLocation(), entityHit.getEntity(), null);
 			return;
@@ -119,7 +150,7 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 		if (hit.getType() != HitResult.Type.MISS) {
 			BlockPos struck = ((BlockHitResult) hit).getBlockPos();
 			if (!(thrower instanceof Worker own) || !Cannonball.ownLand(level, own, struck)) {
-				Bombardment.crater(level, Vec3.atCenterOf(struck), BREACH, thrower);
+				Bombardment.crater(level, Vec3.atCenterOf(struck), this.breach, thrower);
 			}
 			this.burst(level, thrower, hit.getLocation(), null, struck);
 			return;
@@ -133,16 +164,20 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 		this.setDeltaMovement(move.add(0.0, -GRAVITY, 0.0));
 	}
 
-	private void burst(ServerLevel level, PathfinderMob thrower, Vec3 at, @Nullable Entity direct, @Nullable BlockPos struck) {
+	private void burst(ServerLevel level, LivingEntity thrower, Vec3 at, @Nullable Entity direct, @Nullable BlockPos struck) {
+		boolean fire = this.entityData.get(FIRE);
 		DamageSource source = this.damageSources().thrown(this, thrower);
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(BURST_RADIUS),
 			e -> e.isAlive() && !e.isSpectator())) {
 			double d = victim == direct ? 0.0 : victim.getBoundingBox().getCenter().distanceTo(at);
-			if (d > BURST_RADIUS || !SiegeTrain.harms(thrower, victim)) {
+			if (d > BURST_RADIUS || !harms(thrower, victim)) {
 				continue;
 			}
 			float share = (float) (1.0 - d / BURST_RADIUS);
-			victim.hurtServer(level, source, DAMAGE * (BURST_SHARE + (1.0F - BURST_SHARE) * share));
+			victim.hurtServer(level, source, this.damage * (BURST_SHARE + (1.0F - BURST_SHARE) * share));
+			if (fire) {
+				victim.igniteForSeconds(com.jaymoskingdoms.sailing.ShipShot.FIRE_SECONDS);
+			}
 			double resist = 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
 			Vec3 away = victim.position().subtract(at);
 			if (resist > 0.0 && away.lengthSqr() > 1.0E-4) {
@@ -152,7 +187,8 @@ public final class SiegeStone extends Projectile implements ItemSupplier {
 			}
 		}
 		// it shatters (rubble, stone dust, the ground thrown up: drawn by each client) and is felt round about
-		com.jaymoskingdoms.sailing.ImpactFx.hit(level, at, com.jaymoskingdoms.sailing.ImpactFx.Look.STONE, BURST_RADIUS, struck);
+		com.jaymoskingdoms.sailing.ImpactFx.hit(level, at, fire ? com.jaymoskingdoms.sailing.ImpactFx.Look.FIRE : com.jaymoskingdoms.sailing.ImpactFx.Look.STONE,
+			BURST_RADIUS, struck);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 3.0F, 0.5F);
 		// and a deep thud under the crack
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.HOSTILE, 2.0F, 0.6F);

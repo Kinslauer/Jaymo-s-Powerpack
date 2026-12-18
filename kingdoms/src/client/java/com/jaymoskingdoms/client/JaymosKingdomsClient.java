@@ -107,6 +107,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// a war party's mangonel and its stone
 		EntityRenderers.register(com.jaymoskingdoms.Mangonel.TYPE, MangonelRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.FieldMortar.TYPE, FieldMortarRenderer::new);
+		// the siege engines players build: their models, the gunner's loose and the arc of the shot
+		EntityRenderers.register(com.jaymoskingdoms.Trebuchet.TYPE, TrebuchetRenderer::new);
+		SiegeEngineClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.SiegeStone.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.6F, false));
 		// (0.7.326) the clockwork golem
 		EntityRenderers.register(com.jaymoskingdoms.ClockworkGolem.TYPE, ClockworkGolemRenderer::new);
