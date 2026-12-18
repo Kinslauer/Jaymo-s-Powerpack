@@ -27242,3 +27242,11 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **A clean hit stops NPCs blocking** (Andy's KingdomCome: Combat - Continue pick a4): a melee blow that lands clean on an NPC leaves it no parry, no caught blow and no shield raised for 0.6 s (HitStop). A blow its poise takes still gets answered at once, as before.
 - Masters' master-strike lines now say to meet the blow from its own side as it starts.
 - Built; not played.
+
+## 0.22.81 (2026-12-18): Siege engines part 4: pushing and hitching (#3744)
+
+- A bolt thrower can be moved once it's built: crouch next to it and walk into it to push it along at a crouch's pace. It swings round to the way it's pushed and rolls up slabs and paths but not full blocks.
+- Lead a horse, mule or donkey up to it and use the engine to hitch it. The engine trails behind on its shafts. Crouch and use it with an empty hand to unhitch, and the horse goes back on your lead.
+- If the horse dies or is lost, the hitch breaks and the lead drops. Taking an engine apart or wrecking it also drops the lead.
+- Trebuchets still stay where they're built. The plans' tooltip says which engines roll.
+- Built; not played.
