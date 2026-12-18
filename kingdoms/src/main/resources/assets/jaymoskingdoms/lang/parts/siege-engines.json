@@ -24,5 +24,8 @@
   "entity.jaymoskingdoms.bolt_thrower": "Bolt Thrower",
   "entity.jaymoskingdoms.siege_bolt": "Siege Bolt",
   "hud.jaymoskingdoms.engine.bolt_thrower.winch": "Use with an empty hand to winch it back (%s of %s)",
-  "hud.jaymoskingdoms.engine.bolt_thrower.load": "Lay a siege bolt in the channel"
+  "hud.jaymoskingdoms.engine.bolt_thrower.load": "Lay a siege bolt in the channel",
+  "item.jaymoskingdoms.siege_plans.rolls": "It rolls: crouch and walk into it to push it, or lead a horse or mule up to it and use the engine to hitch them.",
+  "hud.jaymoskingdoms.engine.hitched": "Hitched. It follows the horse; crouch and use it empty-handed to unhitch.",
+  "hud.jaymoskingdoms.engine.unhitched": "Unhitched."
 }
