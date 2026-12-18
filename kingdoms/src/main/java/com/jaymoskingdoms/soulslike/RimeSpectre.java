@@ -39,8 +39,8 @@ import net.minecraft.world.phys.Vec3;
  * The Rime Spectre, a floating ghost of frost: Soulslike Weaponry's {@code RimeSpectre}, rewritten. It drifts through walls
  * and the ground, chills everyone within six blocks of it, and now and then hangs still and breathes a beam of frost at its
  * foe that chills and nicks all along it, then drifts about near them till it can breathe again. Only magic hurts it in
- * full; any other blow does a tenth. Here it's always hostile (the original's taming, sitting and following come with
- * Frostmourne, a Powers weapon, that calls it up).
+ * full; any other blow does a tenth. Here it's always hostile, and comes out as a guard of the frost giant's holds
+ * ({@code FrostArenas}); the original's taming, sitting and following came with Frostmourne, a weapon not ported.
  */
 public class RimeSpectre extends Monster implements GeoEntity {
 	static final double HEALTH = 10.0, ARMOR = 0.0, DAMAGE = 10.0, SPEED = 0.5, FOLLOW = 20.0;

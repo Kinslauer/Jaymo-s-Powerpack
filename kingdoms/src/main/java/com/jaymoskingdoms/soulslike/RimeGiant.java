@@ -38,7 +38,8 @@ import net.minecraft.world.level.Level;
  * The Rime Giant, a hulking giant of ice: Soulslike Weaponry's {@code FrostGiant}, rewritten (and renamed, as Kingdoms has a
  * frost giant of its own). It lumbers at its foe and brings both fists down on the ground, striking everyone round it and
  * chilling whoever it hits. Fire hurts it twice over and frost not at all; at its death it shatters in a burst of ice. Here
- * it's always hostile (the original's taming, sitting and following come with Frostmourne, a Powers weapon, that calls it up).
+ * it's always hostile, and comes out as a guard of the frost giant's holds ({@code FrostArenas}); the original's taming,
+ * sitting and following came with Frostmourne, a weapon not ported.
  */
 public class RimeGiant extends Monster implements GeoEntity {
 	static final double HEALTH = 50.0, ARMOR = 8.0, DAMAGE = 14.0, SPEED = 0.2, FOLLOW = 30.0;

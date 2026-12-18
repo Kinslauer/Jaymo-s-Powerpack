@@ -71,8 +71,8 @@ import net.minecraft.world.level.material.PushReaction;
  * <li>The Fallen Icon ({@link FallenIcon}), called at the Old Moon Altar with Essence of Eventide, who rises again as the
  * Harbinger of Moonlight: his moonlight waves ({@link Moonveil}), holy moonlight pillars ({@link MoonlightPillar}), the shots he
  * swallows and throws back ({@link AbsorbedShots}), and the Remnants he raises.</li>
- * <li>The Rime Giant ({@link RimeGiant}, their Frost Giant) and the Rime Spectre ({@link RimeSpectre}), that Frostmourne calls
- * up, with their frost ({@link Frost}).</li>
+ * <li>The Rime Giant ({@link RimeGiant}, their Frost Giant) and the Rime Spectre ({@link RimeSpectre}), with their frost
+ * ({@link Frost}), that guard the frost giant's holds ({@code FrostArenas#guard}).</li>
  * <li>The Invading Forlorn ({@link EvilForlorn}), glowing red as it hunts players through the Nether, and the Soulmass
  * ({@link Soulmass}), that the Soul Reaper calls up.</li>
  * <li>The Corrupt Altar ({@code worldgen/structure/corrupt_altar}), a ruined quartz court on the plains and savannas round an
