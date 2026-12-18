@@ -37,6 +37,14 @@ public final class LodgedLayer {
 	static final float[][] BACK_SPOTS = {{-1.5F, 5.0F, 2.0F, 20.0F, -15.0F}, {2.5F, 8.0F, 2.0F, -25.0F, 10.0F}, {-4.0F, 3.0F, -1.0F, 35.0F, 30.0F}};
 	/** The chest (on the body), the face and the back of the head (on the head: y down from the neck, so up is negative). */
 	static final float[] CHEST = {1.0F, 4.5F, -2.0F, -15.0F, 10.0F}, FACE = {0.5F, -4.5F, -4.0F, 10.0F, -10.0F}, NAPE = {-0.5F, -5.0F, 4.0F, -15.0F, 10.0F};
+	/**
+	 * The limbs (on the arm or the leg: x across, y down from the shoulder or the hip; then the turn that points the blade
+	 * in from the outside of the limb, and how it leans). The right limbs' outsides face -x, the left ones' +x.
+	 */
+	static final float[] ARM_R = {-3.0F, 5.5F, 0.0F, 180.0F, -20.0F}, ARM_L = {3.0F, 5.5F, 0.0F, 0.0F, 20.0F},
+		LEG_R = {-2.0F, 4.5F, 0.0F, 180.0F, 15.0F}, LEG_L = {2.0F, 4.5F, 0.0F, 0.0F, -15.0F};
+	/** A limb's blade is smaller again. */
+	static final float LIMB_SIZE = 0.5F;
 	/** Their size (a head's smaller), and how far the middle stands out of the skin (blocks, along the blade). */
 	static final float SIZE = 0.7F, HEAD_SIZE = 0.55F, OUT = 0.12F;
 	/** On a body that isn't a humanoid's: how far apart they stand along the back (shares of its width), and how they lean. */
@@ -107,6 +115,10 @@ public final class LodgedLayer {
 			}
 			HumanoidModel<S> model = this.getParentModel();
 			for (Stuck stuck : items) {
+				if (Lodged.region(stuck.spot()) == Lodged.ARM || Lodged.region(stuck.spot()) == Lodged.LEG) {
+					limb(poseStack, collector, lightCoords, model, stuck);
+					continue;
+				}
 				boolean head = stuck.spot() == Lodged.FACE || stuck.spot() == Lodged.NAPE;
 				// from in front, the blade points the other way: into the chest or the face
 				boolean front = stuck.spot() == Lodged.FACE || stuck.spot() == Lodged.CHEST;
@@ -132,6 +144,35 @@ public final class LodgedLayer {
 				poseStack.popPose();
 			}
 		}
+	}
+
+	/** One stuck in an arm or a leg: in from the outside of the limb, moving with it. */
+	static <S extends HumanoidRenderState> void limb(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidModel<S> model,
+		Stuck stuck) {
+		float[] spot = switch (stuck.spot()) {
+			case Lodged.ARM_R -> ARM_R;
+			case Lodged.ARM_L -> ARM_L;
+			case Lodged.LEG_R -> LEG_R;
+			default -> LEG_L;
+		};
+		var part = switch (stuck.spot()) {
+			case Lodged.ARM_R -> model.rightArm;
+			case Lodged.ARM_L -> model.leftArm;
+			case Lodged.LEG_R -> model.rightLeg;
+			default -> model.leftLeg;
+		};
+		poseStack.pushPose();
+		model.root().translateAndRotate(poseStack);
+		part.translateAndRotate(poseStack);
+		poseStack.translate(spot[0] / 16.0F, spot[1] / 16.0F, spot[2] / 16.0F);
+		// as the trunk's: upright item space, the sprite's tip turned in (here across, into the limb's outside), then leant
+		poseStack.scale(-LIMB_SIZE, -LIMB_SIZE, LIMB_SIZE);
+		poseStack.rotateDegrees(Axis.YP, spot[3]);
+		poseStack.rotateDegrees(Axis.XP, spot[4]);
+		poseStack.rotateDegrees(Axis.ZP, -45.0F);
+		poseStack.translate(-OUT / LIMB_SIZE, 0.0F, 0.0F);
+		stuck.item().submit(poseStack, collector, lightCoords, OverlayTexture.NO_OVERLAY, 0);
+		poseStack.popPose();
 	}
 
 	/** Any other body: standing out of the top of its back, tip down in it. */

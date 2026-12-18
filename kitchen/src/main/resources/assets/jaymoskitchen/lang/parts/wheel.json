@@ -22,6 +22,8 @@
 	"screen.jaymoskitchen.action_wheel.combat.on": "Combat mode is on: pick it again to stand down. (The grave key does the same.)",
 	"screen.jaymoskitchen.action_wheel.expressions": "Expressions",
 	"screen.jaymoskitchen.action_wheel.expressions.desc": "Scary, flirty, funny and calm ones, played to everyone who can see you.",
+	"screen.jaymoskitchen.action_wheel.pull_out": "Pull it out",
+	"screen.jaymoskitchen.action_wheel.pull_out.desc": "Wrench out the last blade stuck in you. It hurts, but it stops slowing and weakening you.",
 	"screen.jaymoskitchen.action_wheel.grip": "Grip",
 	"screen.jaymoskitchen.action_wheel.grip.desc": "Take a one-handed weapon in both hands (slower, harder), or a great weapon in one with Strength II or more.",
 	"screen.jaymoskitchen.action_wheel.grip.on": "You hold your weapons in the other grip: pick it again to go back.",

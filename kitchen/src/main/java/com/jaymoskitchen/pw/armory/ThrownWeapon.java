@@ -155,11 +155,10 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 				HitReactions.side(living, this.position()));
 			Tempo.daze(living, BONK_DAZE);
 		}
-		// a weapon that bites and leaves what it struck alive stays in it, where it struck (Lodged)
+		// a weapon that bites and leaves what it struck alive stays in it, where it struck, or hard armour turns it to their
+		// feet (Lodged)
 		if (hurt && this.pickup != AbstractArrow.Pickup.DISALLOWED && entity instanceof LivingEntity living
-			&& Lodged.thrownIn(living, this.getPickupItemStackOrigin(), hitResult.getLocation(), this.getDeltaMovement())) {
-			this.playSound(SoundEvents.TRIDENT_HIT, 0.8F, 0.9F);
-			this.discard();
+			&& Lodged.stickThrown(this, living, this.getPickupItemStackOrigin(), hitResult.getLocation(), this.getDeltaMovement())) {
 			return;
 		}
 		if (entity.projectileReceivesSideEffectsOnHit(hurt)) {

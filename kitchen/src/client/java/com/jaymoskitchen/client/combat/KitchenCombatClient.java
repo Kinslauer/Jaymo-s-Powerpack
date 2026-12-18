@@ -30,6 +30,7 @@ public final class KitchenCombatClient {
 		net.minecraft.client.renderer.entity.EntityRenderers.register(com.jaymoskitchen.pw.armory.ThrownWeapon.TYPE,
 			com.jaymoskitchen.pw.client.armory.ThrownWeaponRenderer::new);
 		com.jaymoskitchen.pw.client.armory.LodgedLayer.register();
+		com.jaymoskitchen.pw.client.armory.LodgedSway.init();
 		com.jaymoskitchen.pw.client.finisher.FinisherPose.register();
 		com.jaymoskitchen.pw.client.finisher.FinisherClient.register();
 		// the execution camera's cuts round an execution (yours, or one done to you)

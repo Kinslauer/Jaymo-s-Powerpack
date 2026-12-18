@@ -443,6 +443,8 @@ public final class ActionWheelScreen extends Screen {
 			case ARSENAL_STANCES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.stancesAvailable(local);
 			case TIDE_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.formsAvailable(local);
 			case SOUL_MENU -> com.jaymospowers.power.darktide.DarktidePower.has(player) && com.jaymospowers.power.darktide.DarktidePower.corrupted(player);
+			// (Andy's pick, 2026-12-18: only while something is stuck in you)
+			case PULL_OUT -> player.getArrowCount() > 0 || !com.jaymospowers.armory.Lodged.stuck(player).isEmpty();
 			case HOLD_WOUND -> com.jaymospowers.core.wounds.Bleeding.bleeding(player) != 0 || com.jaymospowers.core.wounds.WoundHold.holding(player);
 			case ARSENAL_TRAVEL -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.available(local);
 			case ARSENAL_WING -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalWingScreen.available(local);

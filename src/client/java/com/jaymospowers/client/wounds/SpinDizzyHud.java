@@ -55,7 +55,9 @@ public final class SpinDizzyHud {
 			sinceWarble = WARBLE_TICKS;
 			return;
 		}
-		float target = Downed.isDowned(player) ? 0.0F : SpinDizzy.woozy(player);
+		float spin = Downed.isDowned(player) ? 0.0F : SpinDizzy.woozy(player);
+		// a blade stuck in the head swims the view too (LodgedHurts), without the spin's warble
+		float target = Downed.isDowned(player) ? 0.0F : Math.max(spin, com.jaymospowers.armory.LodgedHurts.headSway(player));
 		woozy = target > woozy ? Math.min(target, woozy + EASE) : Math.max(target, woozy - EASE);
 		if (woozy <= 0.0F) {
 			sinceWarble = WARBLE_TICKS;
@@ -65,7 +67,9 @@ public final class SpinDizzyHud {
 		float t = player.tickCount;
 		player.setYRot(player.getYRot() + Mth.sin(t * 0.15F) * YAW_SWAY * woozy);
 		player.setXRot(Mth.clamp(player.getXRot() + Mth.sin(t * 0.09F + 1.0F) * PITCH_SWAY * woozy, -90.0F, 90.0F));
-		if (++sinceWarble >= WARBLE_TICKS) {
+		if (spin <= 0.0F) {
+			sinceWarble = WARBLE_TICKS;
+		} else if (++sinceWarble >= WARBLE_TICKS) {
 			sinceWarble = 0;
 			player.level().playLocalSound(player, SoundEvents.PORTAL_AMBIENT, SoundSource.PLAYERS,
 				Mth.lerp(woozy, WARBLE_QUIET, WARBLE_LOUD), Mth.lerp(woozy, WARBLE_HIGH, WARBLE_LOW));
