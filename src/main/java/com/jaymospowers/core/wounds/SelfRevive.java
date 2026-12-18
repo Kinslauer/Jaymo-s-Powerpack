@@ -155,8 +155,10 @@ public final class SelfRevive {
 			if (e.ticks % 4 == 0) {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.5F,
 					0.9F + level.getRandom().nextFloat() * 0.2F);
-				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), player.getX(), player.getEyeY() - 0.1, player.getZ(), 3,
-					0.1, 0.05, 0.1, 0.05);
+				if (!stack.isEmpty()) {
+					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), player.getX(), player.getEyeY() - 0.1, player.getZ(), 3,
+						0.1, 0.05, 0.1, 0.05);
+				}
 			}
 			int need = MedicineSkill.ticks(player, EAT_TICKS);
 			if (e.ticks < need) {

@@ -162,8 +162,10 @@ public final class DownedEating {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), drink ? SoundEvents.GENERIC_DRINK.value() : SoundEvents.GENERIC_EAT.value(),
 					SoundSource.PLAYERS, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 				if (!drink) {
-					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), player.getX(), player.getEyeY() - 0.1, player.getZ(), 3,
-						0.1, 0.05, 0.1, 0.05);
+					if (!stack.isEmpty()) {
+						level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), player.getX(), player.getEyeY() - 0.1, player.getZ(), 3,
+							0.1, 0.05, 0.1, 0.05);
+					}
 				}
 			}
 			int need = need(player, stack);

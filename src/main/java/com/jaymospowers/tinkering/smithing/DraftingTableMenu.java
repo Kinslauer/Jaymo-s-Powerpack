@@ -136,8 +136,10 @@ public class DraftingTableMenu extends AbstractContainerMenu {
 		if (apart) {
 			access.execute((level, pos) -> {
 				if (level instanceof ServerLevel server) {
-					server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, subject.getItem()), pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
-						12, 0.2, 0.05, 0.2, 0.06);
+					if (!subject.isEmpty()) {
+						server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, subject.getItem()), pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
+							12, 0.2, 0.05, 0.2, 0.06);
+					}
 				}
 				level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, 0.8F, 0.9F);
 			});

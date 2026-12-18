@@ -222,7 +222,9 @@ public class MortarEntity extends BlockEntity {
 		float volume = judged == BrewQuality.PERFECT ? 0.7F : judged == BrewQuality.GOOD ? 0.5F : 0.6F;
 		float pitch = judged == BrewQuality.PERFECT ? 1.5F : judged == BrewQuality.GOOD ? 1.1F : 0.6F;
 		server.playSound(null, worldPosition, sound, SoundSource.BLOCKS, volume, pitch);
-		server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, contents.getItem()), x, y, z, 6, 0.12, 0.05, 0.12, 0.04);
+		if (!contents.isEmpty()) {
+			server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, contents.getItem()), x, y, z, 6, 0.12, 0.05, 0.12, 0.04);
+		}
 		if (judged == BrewQuality.PERFECT) {
 			server.sendParticles(ParticleTypes.CRIT, x, y + 0.2, z, 4, 0.12, 0.1, 0.12, 0.05);
 		}

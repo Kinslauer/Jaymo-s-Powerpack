@@ -388,7 +388,9 @@ public final class GravityRocks {
 			return true;
 		}
 		if (t % 2 == 0) {
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, thrown.stack().getItem()), to.x, to.y, to.z, 2, 0.1, 0.1, 0.1, 0.01);
+			if (!thrown.stack().isEmpty()) {
+				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, thrown.stack().getItem()), to.x, to.y, to.z, 2, 0.1, 0.1, 0.1, 0.01);
+			}
 		}
 		return false;
 	}

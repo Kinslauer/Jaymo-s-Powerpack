@@ -538,7 +538,9 @@ public final class SpearForms {
 			}
 		}
 		if (now % PIN_SHOW == 0) {
-			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, pin.spear.getItem()), foe.getX(), foe.getY(0.3), foe.getZ(), 3, 0.2, 0.2, 0.2, 0.02);
+			if (!pin.spear.isEmpty()) {
+				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, pin.spear.getItem()), foe.getX(), foe.getY(0.3), foe.getZ(), 3, 0.2, 0.2, 0.2, 0.02);
+			}
 			level.sendParticles(ParticleTypes.CRIT, foe.getX(), foe.getY(0.5), foe.getZ(), 3, 0.3, 0.3, 0.3, 0.05);
 		}
 	}

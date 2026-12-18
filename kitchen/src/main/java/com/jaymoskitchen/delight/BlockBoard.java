@@ -89,8 +89,10 @@ public final class BlockBoard {
 			return;
 		}
 		ItemStack knife = player.getItemInHand(knifeHand);
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food.getItem()), pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
-			8, 0.15, 0.05, 0.15, 0.05);
+		if (!food.isEmpty()) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food.getItem()), pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
+				8, 0.15, 0.05, 0.15, 0.05);
+		}
 		food.consume(1, player);
 		for (ItemStack piece : pieces) {
 			Block.popResourceFromFace(level, pos, Direction.UP, piece);

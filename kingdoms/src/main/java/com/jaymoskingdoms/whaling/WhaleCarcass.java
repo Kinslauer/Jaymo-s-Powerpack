@@ -260,7 +260,9 @@ public final class WhaleCarcass extends Entity {
 		held.hurtAndBreak(1, player, hand);
 		ItemStack cut = this.cut(left);
 		Vec3 at = location.add(this.position());
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, cut.getItem()), at.x, at.y + 0.3, at.z, 12, 0.3, 0.2, 0.3, 0.08);
+		if (!cut.isEmpty()) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, cut.getItem()), at.x, at.y + 0.3, at.z, 12, 0.3, 0.2, 0.3, 0.08);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.0F, 0.5F + this.random.nextFloat() * 0.2F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.PLAYERS, 0.8F, 0.6F);
 		if (!player.addItem(cut)) {
@@ -311,8 +313,10 @@ public final class WhaleCarcass extends Entity {
 		}
 		ItemStack cut = this.cut(left);
 		out.add(cut);
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, cut.getItem()), this.getX(), this.getY() + HEIGHT, this.getZ(), 12,
-			this.getBbWidth() * 0.3, 0.2, this.getBbWidth() * 0.3, 0.08);
+		if (!cut.isEmpty()) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, cut.getItem()), this.getX(), this.getY() + HEIGHT, this.getZ(), 12,
+				this.getBbWidth() * 0.3, 0.2, this.getBbWidth() * 0.3, 0.08);
+		}
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.NEUTRAL, 1.0F,
 			0.5F + this.random.nextFloat() * 0.2F);
 		if (left <= 0) {
