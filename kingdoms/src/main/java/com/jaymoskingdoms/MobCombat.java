@@ -335,6 +335,24 @@ public final class MobCombat {
 	}
 
 	/**
+	 * (Powers' {@code HitClips}, Andy's Spirit of Fight pick h2, 2026-12-18) Plays the heavy hit clip {@code clip} on
+	 * {@code body}, stretched over {@code length} ticks, for everyone watching, as its swings are drawn: only on the humanoids
+	 * drawn with Better Combat's clips ({@link #humanoid}). True if it was sent.
+	 */
+	public static boolean hitClip(net.minecraft.world.entity.LivingEntity body, String clip, int length) {
+		if (!(body instanceof Mob mob) || !humanoid(mob) || !(mob.level() instanceof net.minecraft.server.level.ServerLevel)) {
+			return false;
+		}
+		MobSwing packet = new MobSwing(mob.getId(), clip, Math.max(1, length), 0.5F);
+		for (ServerPlayer player : PlayerLookup.tracking(mob)) {
+			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
+				ServerPlayNetworking.send(player, packet);
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Humanoid melee mobs that can carry a weapon: our folk, zombies (and their kin), illagers, skeletons, piglins, and
 	 * (0.7.283) MCA's villagers (guards, crews, rulers, the gifted, brawlers), whose own melee task hands its blows over in
 	 * {@code McaMeleeSwingMixin}.

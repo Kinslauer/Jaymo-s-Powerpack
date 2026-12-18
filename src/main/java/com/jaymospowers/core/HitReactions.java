@@ -109,6 +109,17 @@ public final class HitReactions {
 		com.jaymospowers.combat.Stagger.onHit(victim, source, strength, side);
 	}
 
+	/** The part of {@code body} the flinch sent this tick was for ({@link #onHit}), or null if none was sent this tick. */
+	public static @Nullable BodyPart struckNow(LivingEntity body) {
+		Sent last = LAST.get(body);
+		if (last == null || last.at() != body.level().getGameTime()) {
+			return null;
+		}
+		BodyPart[] parts = BodyPart.values();
+		int at = last.flinch().part();
+		return at >= 0 && at < parts.length ? parts[at] : null;
+	}
+
 	/** {@code body}'s {@code part} snaps back from something at {@code from} that did it no harm (a parry's jolt), {@code strength} 0-1. */
 	public static void jolt(LivingEntity body, BodyPart part, float strength, @Nullable Vec3 from) {
 		if (body.level() instanceof ServerLevel level && strength > 0.0F) {
