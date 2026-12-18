@@ -70,6 +70,8 @@
 	"menu.jaymospowers.reincarnate.yes": "Reincarnate",
 	"menu.jaymospowers.reincarnate.no": "Not yet",
 	"message.jaymospowers.reincarnate.not_now": "You can't reincarnate right now.",
+	"commands.jaymospowers.reincarnate.already": "%s is already between lives.",
+	"commands.jaymospowers.reincarnate.done_for": "Ended %s's character for good: they'll be born anew.",
 	"message.jaymospowers.pull.arrow": "You work the arrow out whole.",
 	"message.jaymospowers.pull.broke": "The shaft snaps as it comes. The head came with it, at least.",
 	"message.jaymospowers.pull.snapped": "You snap the shaft off short.",

@@ -684,6 +684,7 @@ public final class DeadCharacters {
 	private static Component how(String how) {
 		return switch (how) {
 			case Reincarnate.CHOSEN -> Component.translatable("commands.jaymospowers.dead_characters.how.chosen");
+			case Reincarnate.COMMANDED -> Component.translatable("commands.jaymospowers.dead_characters.how.commanded");
 			case "replaced" -> Component.translatable("commands.jaymospowers.dead_characters.how.replaced");
 			case "other" -> Component.translatable("commands.jaymospowers.dead_characters.how.other");
 			default -> Component.translatable("commands.jaymospowers.dead_characters.how.died", how.replace('_', ' '));

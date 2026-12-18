@@ -7,6 +7,7 @@
 	"commands.jaymospowers.dead_characters.click": "Click to put %s in the chat",
 	"commands.jaymospowers.dead_characters.how.died": "died (%s)",
 	"commands.jaymospowers.dead_characters.how.chosen": "chose to reincarnate",
+	"commands.jaymospowers.dead_characters.how.commanded": "ended by /reincarnate",
 	"commands.jaymospowers.dead_characters.how.other": "lost in the Other World",
 	"commands.jaymospowers.dead_characters.how.replaced": "set aside by a restore",
 	"commands.jaymospowers.dead_characters.none": "No dead characters are kept yet.",

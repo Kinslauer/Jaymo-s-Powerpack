@@ -20,10 +20,10 @@ import org.jspecify.annotations.Nullable;
  * them all in that style." Every progress bar that was a line of {@code |...}, {@code [===---]} or squares on the action bar
  * is sent here instead, and drawn by the client ({@code client.hud.HudBars}) the way the execution bars are:
  * <ul>
- * <li>{@link #hold}: something you keep doing (reviving, lifting, untying): three framed bars under the crosshair, filling
- * in turn, a short caption under them.</li>
- * <li>{@link #gauge}: a level that rises and falls (ink, heat, fuel): one bar in five segments over the hotbar, its label at
- * the left and its number at the right.</li>
+ * <li>{@link #hold}: something you keep doing (reviving, lifting, untying): one solid framed bar under the crosshair,
+ * filling smoothly, a short caption under it.</li>
+ * <li>{@link #gauge}: a level that rises and falls (ink, heat, fuel): one solid bar over the hotbar, its label at the left
+ * and its number at the right.</li>
  * <li>{@link #marks}: a count (chops into a tree, tugs on a stake): one framed square per mark, red once all are in.</li>
  * <li>{@link #tug}: a contest (Will clash): your gold against their red, the line between them where it stands.</li>
  * </ul>
