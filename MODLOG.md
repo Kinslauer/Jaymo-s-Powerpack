@@ -16769,3 +16769,9 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17).
 - **Why** (Andy, 2026-12-18): "there should also be an option for slipping the shackle in utility when you are locked up".
 - A Slip the shackle slot (an iron chain) shows on the Utility slice only while you're in a camp's shackle. Pick it, then press ] or Wheel pick, and Jaymo's Kingdoms sets you to work at it standing still (its rules: in the dark or while the camp is away, nobody watching, no light on you). Needs Kingdoms with the matching change; without it the slot never shows.
 - Built; not played.
+
+## 0.36.20 (2026-12-18): berry bushes never down you; crawling no longer bleeds you out in seconds (#3688)
+
+- **Berry bushes** (Andy 2026-12-17, "bushes shouldnt be able to prick you to death"): their thorns still sting anyone pushing through, but never take a body below one heart, so they can't down it, and they leave anyone already downed alone (before, they downed you, then pricked you on and on as you crawled until you were finished). Players, people and animals alike. `core/wounds/BushPricks` (ALLOW_DAMAGE on `DamageTypes.SWEET_BERRY_BUSH`).
+- **"Instant bleed-out" when going down** (Andy 2026-12-17 clips 23-10 and 23-31): every block a downed player crawled laid a smear that cost about 7% of their blood, on top of the Bleeding out meter's pour and whether or not they had an open cut. Going down already near half blood from the fight, 3 or 4 blocks of crawl reached 30% and they passed out within seconds, with no meter shown. Now what seeps from a downed player (crawl smears, drops while carried, a cut's drip) still shows but costs nothing: the meter's pour is the bleeding out. Blows on a downed player still pay in full (Andy's earlier ruling). `core/blood/BleedOut.seep`.
+- Built; not played.
