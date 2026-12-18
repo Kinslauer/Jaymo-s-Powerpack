@@ -505,7 +505,7 @@ public final class Ranks {
 		return held(pack, stack) != null;
 	}
 
-	private static boolean weapon(ItemStack stack) {
+	static boolean weapon(ItemStack stack) {
 		return stack.has(DataComponents.WEAPON) || ranged(stack);
 	}
 
@@ -517,7 +517,7 @@ public final class Ranks {
 	 * Whether {@code piece} is better in {@code slot} than {@code worn}: more armour (and toughness), a weapon that hits
 	 * harder (or any weapon over a thing that isn't one), a banner for a leader's hand, the realm's shield over a plain one.
 	 */
-	private static boolean better(LivingEntity e, EquipmentSlot slot, ItemStack piece, ItemStack worn) {
+	static boolean better(LivingEntity e, EquipmentSlot slot, ItemStack piece, ItemStack worn) {
 		if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
 			return value(piece, Attributes.ARMOR, 0.0, slot) + value(piece, Attributes.ARMOR_TOUGHNESS, 0.0, slot)
 				> value(worn, Attributes.ARMOR, 0.0, slot) + value(worn, Attributes.ARMOR_TOUGHNESS, 0.0, slot);

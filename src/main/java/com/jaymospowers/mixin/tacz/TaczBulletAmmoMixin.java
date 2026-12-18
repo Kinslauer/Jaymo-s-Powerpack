@@ -36,7 +36,7 @@ abstract class TaczBulletAmmoMixin {
 	@ModifyExpressionValue(method = "findAndExtractInventoryAmmo", require = 0,
 		at = @At(value = "INVOKE", target = "Lcn/sh1rocu/tacz/util/itemhandler/IItemHandler;getStackInSlot(I)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack jaymospowers$bulletAsBallTaken(ItemStack slot, @Local(argsOnly = true) ItemStack gun) {
-		return TaczFlintlocks.asTaczAmmo(slot, gun);
+		return TaczFlintlocks.asTaczAmmoTaken(slot, gun);
 	}
 
 	/**

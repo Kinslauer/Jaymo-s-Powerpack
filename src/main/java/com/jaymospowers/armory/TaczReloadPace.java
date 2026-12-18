@@ -40,7 +40,12 @@ public final class TaczReloadPace {
 			return 1.0F;
 		}
 		CustomData custom = gun.get(DataComponents.CUSTOM_DATA);
-		return custom == null ? 1.0F : Math.max(0.25F, custom.copyTag().getFloatOr(KEY, 1.0F));
+		if (custom == null) {
+			return 1.0F;
+		}
+		// (Kingdoms' pace for the body reloading it, times the gun's own: a repeater's, TaczRepeaters)
+		net.minecraft.nbt.CompoundTag tag = custom.copyTag();
+		return Math.max(0.25F, tag.getFloatOr(KEY, 1.0F) * tag.getFloatOr(TaczRepeaters.PACE_KEY, 1.0F));
 	}
 
 	/** The time {@code gun} takes to come up to the eye ({@code time}, as its gunpack has it), as its holder brings it up now. */

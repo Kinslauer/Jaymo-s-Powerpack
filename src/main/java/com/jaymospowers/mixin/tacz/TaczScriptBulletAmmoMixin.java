@@ -1,6 +1,7 @@
 package com.jaymospowers.mixin.tacz;
 
 import com.jaymospowers.armory.TaczFlintlocks;
+import com.jaymospowers.armory.TaczRepeaters;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -35,9 +36,21 @@ abstract class TaczScriptBulletAmmoMixin {
 	@org.spongepowered.asm.mixin.Unique
 	private int[] jaymospowers$blazeBefore;
 
-	@Inject(method = "consumeAmmoFromPlayer", at = @At("HEAD"), require = 0)
+	/** What bolts the shooter carried as a repeater's reload began to take its rounds ({@link TaczRepeaters#before}). */
+	@org.spongepowered.asm.mixin.Unique
+	private java.util.@org.jspecify.annotations.Nullable List<ItemStack> jaymospowers$boltsBefore;
+
+	@Inject(method = "consumeAmmoFromPlayer", at = @At("HEAD"), cancellable = true, require = 0)
 	private void jaymospowers$blazeBefore(int needed, CallbackInfoReturnable<Integer> cir) {
 		this.jaymospowers$blazeBefore = TaczFlintlocks.fireCannon(this.itemStack) ? TaczFlintlocks.blaze(this.shooter) : null;
+		// an empty cyclebow takes a full cartridge's three at once, in its order
+		int fromCartridge = TaczRepeaters.fromCartridge(this.itemStack, this.shooter, needed);
+		if (fromCartridge > 0) {
+			this.jaymospowers$blazeBefore = null;
+			cir.setReturnValue(fromCartridge);
+			return;
+		}
+		this.jaymospowers$boltsBefore = TaczRepeaters.before(this.itemStack, this.shooter);
 	}
 
 	@Inject(method = "consumeAmmoFromPlayer", at = @At("RETURN"), require = 0)
@@ -51,5 +64,10 @@ abstract class TaczScriptBulletAmmoMixin {
 			TaczFlintlocks.noteCharge(this.itemStack, this.shooter, this.jaymospowers$blazeBefore);
 		}
 		this.jaymospowers$blazeBefore = null;
+		// a repeater's: which bolts went in, in order, noted on the gun
+		if (taken != null && taken > 0 && this.jaymospowers$boltsBefore != null) {
+			TaczRepeaters.after(this.itemStack, this.shooter, this.jaymospowers$boltsBefore);
+		}
+		this.jaymospowers$boltsBefore = null;
 	}
 }

@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.box_crossbow.name",
+  "display": "jaymospowers:box_crossbow_display",
+  "data": "jaymospowers:box_crossbow_data",
+  "tooltip": "jaymospowers.gun.box_crossbow.desc",
+  "type": "rifle",
+  "sort": 1
+}

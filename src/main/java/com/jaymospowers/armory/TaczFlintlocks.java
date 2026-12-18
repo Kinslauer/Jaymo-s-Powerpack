@@ -120,6 +120,7 @@ public final class TaczFlintlocks {
 			stacks.add(TaczGuns.flintlock(HANDGONNE, 0));
 			stacks.add(TaczGuns.flintlock(FIRE_CANNON, 0));
 			stacks.add(TaczGuns.flintlock(ARQUEBUS, 0));
+			stacks.add(TaczGuns.flintlock(TaczRepeaters.CYCLEBOW, 0));
 			stacks.add(TaczGuns.flintlockAmmo("musket_ball", 1));
 			stacks.add(TaczGuns.flintlockAmmo("shot", 1));
 			stacks.add(TaczGuns.flintlockAmmo("cannonball", 1));
@@ -163,7 +164,8 @@ public final class TaczFlintlocks {
 
 	/** Whether {@code stack} is WeaponMod's musket, blunderbuss, flintlock pistol, bayonet musket or shot, or Kingdoms' musketoon, which ours replace. */
 	public static boolean replaced(ItemStack stack) {
-		return LOADED && !stack.isEmpty() && kind(stack) != null;
+		return LOADED && !stack.isEmpty() && (kind(stack) != null || Cyclebow.CYCLEBOW != null && stack.is(Cyclebow.CYCLEBOW)
+			|| stack.getItem() instanceof com.jaymospowers.tinkering.ranged.BoxCrossbowItem);
 	}
 
 	/**
@@ -217,6 +219,11 @@ public final class TaczFlintlocks {
 		ItemStack resized = resized(stack);
 		if (resized != null) {
 			return resized;
+		}
+		// the repeaters: the cyclebow, and a forged box crossbow (riding in the TaCZ one, TaczRepeaters)
+		ItemStack repeater = TaczRepeaters.replacement(stack);
+		if (repeater != null) {
+			return repeater;
 		}
 		String kind = kind(stack);
 		if (kind == null) {
@@ -429,6 +436,10 @@ public final class TaczFlintlocks {
 	 * ({@link #hasPowder}, the TaCZ ammo mixins); for any other gun, {@link #asTaczAmmo(ItemStack)}.
 	 */
 	public static ItemStack asTaczAmmo(ItemStack stack, @Nullable ItemStack gun) {
+		if (gun != null && TaczGuns.LOADED && TaczRepeaters.repeater(gun)) {
+			// a repeater's rounds: any bolt, and (asked only whether there are any) a cyclebow's full cartridge
+			return TaczRepeaters.asAmmo(stack, gun, false);
+		}
 		if (gun != null && TaczGuns.LOADED && fireCannon(gun)) {
 			// the fire cannon's rounds: a blaze rod or blaze powder
 			if (!stack.is(net.minecraft.world.item.Items.BLAZE_ROD) && !stack.is(net.minecraft.world.item.Items.BLAZE_POWDER)) {
@@ -445,6 +456,14 @@ public final class TaczFlintlocks {
 		}
 		ItemStack ball = TaczGuns.modernAmmo(JaymosPowers.MOD_ID + ":" + LOOSE_BALL, stack.getCount());
 		return ball.isEmpty() ? stack : ball;
+	}
+
+	/** {@link #asTaczAmmo(ItemStack, ItemStack)} for TaCZ taking the rounds out: a cartridge is never taken that way. */
+	public static ItemStack asTaczAmmoTaken(ItemStack stack, @Nullable ItemStack gun) {
+		if (gun != null && TaczGuns.LOADED && TaczRepeaters.repeater(gun)) {
+			return TaczRepeaters.asAmmo(stack, gun, true);
+		}
+		return asTaczAmmo(stack, gun);
 	}
 
 	/** Swaps any replaced gun or shot {@code living} wears or holds; the flintlock pistol only when {@code pistols} (a player). */
@@ -476,6 +495,10 @@ public final class TaczFlintlocks {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			// (at a tinker table a box crossbow stays the forged one, to be mended or modified: TaczRepeaters)
+			if (TaczRepeaters.atTable(player)) {
+				continue;
+			}
 			replaceIn(player.getInventory());
 			splitOverstacked(player);
 			mergeLoose(player.getInventory());
@@ -525,6 +548,7 @@ public final class TaczFlintlocks {
 			Class<?> event = Class.forName("com.tacz.guns.api.event.common.GunFireEvent");
 			Class<?> callback = Class.forName("com.tacz.guns.api.event.common.GunFireEvent$Callback");
 			Method shooter = event.getMethod("getShooter"), stack = event.getMethod("getGunItemStack"), side = event.getMethod("getLogicalSide");
+			Method cancel = event.getMethod("setCanceled", boolean.class);
 			Object listener = Proxy.newProxyInstance(TaczFlintlocks.class.getClassLoader(), new Class<?>[] {callback}, (proxy, method, args) -> {
 				if (method.getDeclaringClass() == Object.class) {
 					return switch (method.getName()) {
@@ -537,6 +561,15 @@ public final class TaczFlintlocks {
 					Object fired = args[0];
 					if ("SERVER".equals(String.valueOf(side.invoke(fired))) && shooter.invoke(fired) instanceof LivingEntity who
 						&& who.level() instanceof ServerLevel && stack.invoke(fired) instanceof ItemStack held) {
+						if (TaczRepeaters.repeater(held)) {
+							// the repeaters: the bolt that went in flies (a box crossbow worn through doesn't shoot)
+							if (TaczRepeaters.broken(held)) {
+								cancel.invoke(fired, true);
+							} else {
+								TaczRepeaters.fired(who, held);
+							}
+							return null;
+						}
 						if (com.jaymospowers.power.arsenal.ArsenalFlintlock.isTacz(held) && who instanceof ServerPlayer player) {
 							// the Void Armory's flintlock: the power's own shot (its blast and the void's sparks with it)
 							com.jaymospowers.power.arsenal.ArsenalFlintlock.taczFired(player);

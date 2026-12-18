@@ -1519,7 +1519,338 @@ def holster(rig, s, length, drawing):
             "bones": {**drill.bones(), "cartridge": {"scale": [0, 0, 0]}}}
 
 
+# ---- the cyclebow (Jaymo's Powers' armory/Cyclebow) ------------------------------------------------------------------
+# Andy, 2026-12-18: "move only the repeaters" to TaCZ. The one-handed repeating crossbow: the pistol's raked grip and
+# lock section, a walnut tiller forward to the prod, a revolving drum of three chambers over the rail (its bottom
+# chamber's bolt lies on the rail before the nut, the other two show their heads at the drum's face), a short prod of horn
+# with brass tips and its string (drawn back to the nut while it's spanned, straight between the tips when it's slack),
+# and the spanning lever down the right side. TaCZ's round is a puff (damage 0); the bolt is Jaymo's Powers' own,
+# loosed on TaCZ's shot (armory/TaczCyclebow).
+DRUM_AXIS = (0.0, 11.75, -6.5)
+NUT_Z = -3.5
+PROD_Z = -16.5
+TIP_X = 9.25
+LEVER_PIVOT = (-1.375, 9.25, 3.0)
+# the string half from a tip to the middle: slack it lies straight across (TIP_X long); spanned it's turned back to the
+# nut and stretched (STRING_SPAN degrees about y, STRING_STRETCH times as long)
+LIMB_BEND = 9.0  # degrees each limb is drawn back while spanned
+
+
+def string_span(s):
+    """Degrees a string half turns back from straight across to reach the nut, and how many times as long it gets."""
+    return math.degrees(math.atan2(s.nut_z - s.prod_z, s.tip_x)), math.hypot(s.nut_z - s.prod_z, s.tip_x) / s.tip_x
+CHAMBER_R = 1.5
+
+
+def cyclebow_model():
+    s = Spec(muzzle=PROD_Z - 0.5, fore_end=PROD_Z, butt_end=8.0, butt_low=2.0, bands=(), rod_tail=-3.0, pistol=True,
+             cyclebow=True, idle_view=(5.0, 15.5, 25.0), iron_view=(0, 14.375, 15.0), tip_x=TIP_X, prod_z=PROD_Z,
+             nut_z=NUT_Z, lever_pivot=LEVER_PIVOT, lever_front=-9.0, drum=True, load_point=(0.0, DRUM_AXIS[1] - CHAMBER_R, -9.5),
+             hand3p=rot_x((0.0, 5.5, 6.25), GRIP_PIVOT, GRIP_RAKE), ground=(0, 5.5, -5.0), fixed_z=-5.0)
+    m = Model("jaymos_cyclebow")
+    frame(m, s)
+    # the stock: the lock section, the grip raked back below it (the pistol's), and the tiller forward to the prod
+    m.box("stock", -1.125, 7.25, -2.0, 1.125, 10.25, 5.0, "walnut")
+    m.box("stock", -1.0, 2.0, 5.0, 1.0, 9.5, 7.75, "walnut", rot=(GRIP_RAKE, 0, 0), pivot=GRIP_PIVOT,
+          faces={"down": "walnut_dark"})
+    m.box("stock", -0.875, 8.0, PROD_Z + 0.75, 0.875, 9.75, -2.0, "walnut", faces={"north": "walnut_dark"})
+    # the rail the bolt lies in, the nut that holds the string, and the drum's bracket on the tiller
+    m.box("barrel", -0.375, 9.75, PROD_Z + 0.75, 0.375, 10.0, NUT_Z, "gunmetal_dark")
+    m.box("barrel", -0.625, 9.75, NUT_Z, 0.625, 10.875, NUT_Z + 1.0, "gunmetal")
+    m.box("barrel", -1.25, 9.25, -9.5, -1.0, 12.25, -3.5, "gunmetal")
+    m.box("barrel", 1.0, 9.25, -9.5, 1.25, 12.25, -3.5, "gunmetal")
+    # the rear sight on the drum's bracket and the front post on the prod
+    m.box("barrel", -0.375, 13.75, -3.75, 0.375, 14.25, -3.25, "gunmetal_dark")
+    m.box("barrel", -0.125, 10.625, PROD_Z - 0.375, 0.125, 14.375, PROD_Z + 0.125, "brass", INF)
+    # furniture: the brass butt cap, the trigger guard and trigger, the side plate on the left
+    m.box("furniture", -1.125, 1.5, 4.875, 1.125, 2.25, 7.875, "brass", INF, rot=(GRIP_RAKE, 0, 0), pivot=GRIP_PIVOT)
+    m.box("furniture", -0.25, 5.75, 1.0, 0.25, 6.125, 4.75, "brass", INF)
+    m.box("furniture", -0.25, 6.125, 1.0, 0.25, 7.25, 1.375, "brass", INF)
+    m.box("furniture", -0.25, 6.125, 4.375, 0.25, 7.25, 4.75, "brass", INF)
+    m.box("furniture", -0.125, 6.375, 2.5, 0.125, 7.25, 2.875, "gunmetal_dark")
+    m.box("furniture", 1.125, 8.25, -1.0, 1.25, 9.5, 4.0, "brass", INF)
+    # the drum: an iron barrel of three chambers turning about the bore's line, brass bands at each end
+    ax, ay, az = DRUM_AXIS
+    m.bone("drum", "gun", DRUM_AXIS)
+    m.box("drum", -1.5, ay - 1.5, -9.0, 1.5, ay + 1.5, -4.0, "gunmetal_dark")
+    m.box("drum", -1.875, ay - 0.875, -8.75, 1.875, ay + 0.875, -4.25, "gunmetal_dark")
+    m.box("drum", -0.875, ay - 1.875, -8.75, 0.875, ay + 1.875, -4.25, "gunmetal_dark")
+    for z in (-9.25, -4.0):
+        m.box("drum", -1.625, ay - 1.625, z, 1.625, ay + 1.625, z + 0.25, "brass", INF)
+    # the two chambers above the bottom one: their bolts' heads and shafts showing at the drum's face
+    for i, deg in ((2, 120.0), (3, 240.0)):
+        cx = round(-CHAMBER_R * math.sin(math.radians(deg)) * 8) / 8
+        cy = round((ay - CHAMBER_R * math.cos(math.radians(deg))) * 8) / 8
+        name = f"chamber_{i}"
+        m.bone(name, "drum", (cx, cy, -9.5))
+        m.box(name, cx - 0.1875, cy - 0.1875, -10.25, cx + 0.1875, cy + 0.1875, -9.25, "walnut_dark", grid=False)
+        m.box(name, cx - 0.3125, cy - 0.3125, -11.0, cx + 0.3125, cy + 0.3125, -10.25, "gunmetal", grid=False)
+    # the bolt on the rail, in the bottom chamber, its fletching at the nut
+    m.bone("rail_bolt", "gun", (0.0, 10.1875, NUT_Z))
+    m.box("rail_bolt", -0.1875, 10.0, PROD_Z + 2.0, 0.1875, 10.375, NUT_Z, "walnut_dark", grid=False)
+    m.box("rail_bolt", -0.3125, 9.9375, PROD_Z + 1.0, 0.3125, 10.4375, PROD_Z + 2.0, "gunmetal", grid=False)
+    m.box("rail_bolt", -0.5, 10.125, NUT_Z - 2.0, 0.5, 10.25, NUT_Z - 0.25, "paper")
+    m.box("rail_bolt", -0.0625, 10.375, NUT_Z - 2.0, 0.0625, 10.875, NUT_Z - 0.25, "paper", grid=False)
+    # the prod across the front, its horn limbs out to brass tips, and the string's two halves from the tips
+    m.bone("prod", "gun", (0.0, 9.875, PROD_Z))
+    m.box("prod", -1.5, 9.25, PROD_Z - 0.75, 1.5, 10.5, PROD_Z + 0.5, "gunmetal")
+    for side, sx in (("r", -1.0), ("l", 1.0)):
+        limb = f"limb_{side}"
+        m.bone(limb, "prod", (sx * 1.5, 9.875, PROD_Z))
+        lo, hi = sorted((sx * 1.5, sx * (TIP_X - 0.25)))
+        m.box(limb, lo, 9.5, PROD_Z - 0.375, hi, 10.25, PROD_Z + 0.375, "horn")
+        lo, hi = sorted((sx * (TIP_X - 0.25), sx * (TIP_X + 0.25)))
+        m.box(limb, lo, 9.375, PROD_Z - 0.5, hi, 10.375, PROD_Z + 0.5, "brass", INF)
+        string = f"string_{side}"
+        m.bone(string, limb, (sx * TIP_X, 9.875, PROD_Z + 0.5))
+        lo, hi = sorted((sx * TIP_X, 0.0))
+        m.box(string, lo, 9.8125, PROD_Z + 0.4375, hi, 9.9375, PROD_Z + 0.5625, "paper", grid=False)
+    # the spanning lever down the right side, its handle hanging below the tiller at the front
+    m.bone("lever", "gun", LEVER_PIVOT)
+    lx, ly, lz = LEVER_PIVOT
+    m.box("lever", lx - 0.25, ly - 0.25, -9.0, lx, ly + 0.25, lz, "gunmetal")
+    m.box("lever", lx - 0.375, ly - 1.5, -9.5, lx, ly - 0.25, -8.75, "gunmetal_dark")
+    return m, s
+
+
+# ---- the box-fed crossbow (Jaymo's Powers' tinkering/ranged/BoxCrossbow) ---------------------------------------------
+# Andy, 2026-12-18: "move only the repeaters", and it keeps its forged parts (armory/TaczRepeaters carries the forged one
+# inside). A two-handed crossbow on the long guns' walnut stock: a long tiller, the bolt's rail along it, an iron-bound
+# box of bolts over the rail with its lid hinged at the back, the bolt dropped from it onto the rail in front of the nut,
+# a broad prod of horn with brass tips, and the lever down the right side that drops the next bolt and draws the string.
+BOX_LID_OPEN = 75.0
+
+
+def box_crossbow_model():
+    s = Spec(muzzle=-30.5, fore_end=-30.0, butt_end=19.0, butt_low=3.0, bands=(), rod_tail=-4.0, crossbow=True,
+             iron_view=(0, 15.375, 17.0), tip_x=12.5, prod_z=-29.5, nut_z=-1.5, lever_pivot=(-1.375, 8.75, 4.0),
+             lever_front=-13.0, load_point=(0.0, 14.5, -8.0))
+    m = Model("jaymos_box_crossbow")
+    frame(m, s)
+    stock(m, s)
+    furniture(m, s)
+    # the rail and the nut on the lock section
+    m.box("barrel", -0.375, 9.625, s.prod_z + 0.75, 0.375, 9.875, s.nut_z, "gunmetal_dark")
+    m.box("barrel", -0.625, 9.625, s.nut_z, 0.625, 10.75, s.nut_z + 1.0, "gunmetal")
+    # the box over the rail on two iron cheeks: walnut, bound in iron, its front open on the rail
+    m.box("barrel", -1.375, 9.625, -13.5, -1.125, 11.0, -4.0, "gunmetal")
+    m.box("barrel", 1.125, 9.625, -13.5, 1.375, 11.0, -4.0, "gunmetal")
+    m.box("barrel", -1.125, 10.625, -13.0, 1.125, 14.25, -4.5, "walnut_dark")
+    for z in (-13.25, -9.0, -4.75):
+        m.box("barrel", -1.25, 10.5, z, 1.25, 14.375, z + 0.5, "gunmetal", INF)
+    # the rear sight on the lid's hinge block and the front post on the prod
+    m.box("barrel", -0.375, 14.25, -4.5, 0.375, 15.25, -3.75, "gunmetal_dark")
+    m.box("barrel", -0.125, 10.375, s.prod_z - 0.25, 0.125, 15.375, s.prod_z + 0.25, "brass", INF)
+    # the lid, hinged at the back of the box
+    m.bone("box_lid", "gun", (0.0, 14.375, -4.75))
+    m.box("box_lid", -1.25, 14.375, -13.25, 1.25, 14.75, -4.75, "walnut")
+    m.box("box_lid", -0.375, 14.75, -12.75, 0.375, 15.0, -12.0, "gunmetal")
+    # two bolts' heads showing at the box's front, over the one on the rail
+    for i, y in ((2, 12.0), (3, 13.25)):
+        name = f"chamber_{i}"
+        m.bone(name, "gun", (0.0, y, -13.0))
+        m.box(name, -0.1875, y - 0.1875, -14.0, 0.1875, y + 0.1875, -13.0, "walnut_dark", grid=False)
+        m.box(name, -0.3125, y - 0.3125, -14.75, 0.3125, y + 0.3125, -14.0, "gunmetal", grid=False)
+    # the bolt on the rail, its fletching at the nut
+    m.bone("rail_bolt", "gun", (0.0, 10.0, s.nut_z))
+    m.box("rail_bolt", -0.1875, 9.875, -20.0, 0.1875, 10.25, s.nut_z, "walnut_dark", grid=False)
+    m.box("rail_bolt", -0.3125, 9.8125, -21.0, 0.3125, 10.3125, -20.0, "gunmetal", grid=False)
+    m.box("rail_bolt", -0.5, 10.0, s.nut_z - 2.0, 0.5, 10.125, s.nut_z - 0.25, "paper")
+    m.box("rail_bolt", -0.0625, 10.25, s.nut_z - 2.0, 0.0625, 10.75, s.nut_z - 0.25, "paper", grid=False)
+    # the prod, its limbs, and the string's halves from the tips; an iron stirrup at the front
+    m.bone("prod", "gun", (0.0, 9.0, s.prod_z))
+    m.box("prod", -1.75, 8.25, s.prod_z - 0.75, 1.75, 9.75, s.prod_z + 0.75, "gunmetal")
+    m.box("prod", -1.25, 4.5, s.prod_z - 1.0, -0.875, 8.25, s.prod_z - 0.625, "gunmetal")
+    m.box("prod", 0.875, 4.5, s.prod_z - 1.0, 1.25, 8.25, s.prod_z - 0.625, "gunmetal")
+    m.box("prod", -1.25, 4.125, s.prod_z - 1.0, 1.25, 4.5, s.prod_z - 0.625, "gunmetal")
+    for side, sx in (("r", -1.0), ("l", 1.0)):
+        limb = f"limb_{side}"
+        m.bone(limb, "prod", (sx * 1.75, 9.0, s.prod_z))
+        lo, hi = sorted((sx * 1.75, sx * (s.tip_x - 0.25)))
+        m.box(limb, lo, 8.5, s.prod_z - 0.5, hi, 9.5, s.prod_z + 0.5, "horn")
+        lo, hi = sorted((sx * (s.tip_x - 0.25), sx * (s.tip_x + 0.25)))
+        m.box(limb, lo, 8.375, s.prod_z - 0.625, hi, 9.625, s.prod_z + 0.625, "brass", INF)
+        string = f"string_{side}"
+        m.bone(string, limb, (sx * s.tip_x, 9.0, s.prod_z + 0.625))
+        lo, hi = sorted((sx * s.tip_x, 0.0))
+        m.box(string, lo, 8.9375, s.prod_z + 0.5625, hi, 9.0625, s.prod_z + 0.6875, "paper", grid=False)
+    # the lever down the right side, its handle hanging below the tiller in front of the box
+    m.bone("lever", "gun", s.lever_pivot)
+    lx, ly, lz = s.lever_pivot
+    m.box("lever", lx - 0.25, ly - 0.25, s.lever_front, lx, ly + 0.25, lz, "gunmetal")
+    m.box("lever", lx - 0.375, ly - 1.75, s.lever_front - 0.5, lx, ly - 0.25, s.lever_front + 0.25, "gunmetal_dark")
+    return m, s
+
+
+def cyclebow_strings(s, spanned):
+    """The string halves and limbs for a spanned or slack string (keys on top of the model's slack rest)."""
+    STRING_SPAN, STRING_STRETCH = string_span(s)
+    if not spanned:
+        return {"string_r": {"rotation": [0, 0, 0], "scale": [1, 1, 1]}, "string_l": {"rotation": [0, 0, 0], "scale": [1, 1, 1]},
+                "limb_r": {"rotation": [0, 0, 0]}, "limb_l": {"rotation": [0, 0, 0]}}
+    return {"string_r": {"rotation": [0, -CYCLE_SIGN * (STRING_SPAN - LIMB_BEND), 0], "scale": [r4(STRING_STRETCH), 1, 1]},
+            "string_l": {"rotation": [0, CYCLE_SIGN * (STRING_SPAN - LIMB_BEND), 0], "scale": [r4(STRING_STRETCH), 1, 1]},
+            "limb_r": {"rotation": [0, -CYCLE_SIGN * LIMB_BEND, 0]}, "limb_l": {"rotation": [0, CYCLE_SIGN * LIMB_BEND, 0]}}
+
+
+# which way about y turns a string half back toward the nut (Bedrock's y rotation as TaCZ applies it; checked on the
+# pose sheet)
+CYCLE_SIGN = 1.0
+
+
+def cyclebow_loads(chambers, rail):
+    shown, hidden = [1, 1, 1], [0, 0, 0]
+    return {"chamber_2": {"scale": shown if chambers >= 1 else hidden}, "chamber_3": {"scale": shown if chambers >= 2 else hidden},
+            "rail_bolt": {"scale": shown if rail else hidden}}
+
+
+def cyclebow_hold(rig, s):
+    """The right fist round the grip (the pistol's), the left hand down at the side."""
+    base = idle_bones(rig, s, False)
+    return {"righthand": base["righthand"], "lefthand": base["lefthand"], "constraint": base["constraint"],
+            "cartridge": {"scale": [0, 0, 0]}}
+
+
+def cyclebow_shoot(s, kick):
+    """On top of the held pose: the bolt leaves the rail, the limbs flick forward and back, the lever swings down and up
+    to turn the drum (the box crossbow's: to drop the next bolt out of the box) and draw the next bolt onto the rail, and
+    the kick (light: no powder)."""
+    STRING_SPAN, STRING_STRETCH = string_span(s)
+    k = kick
+    away = [0, 0, -40]
+    return {"animation_length": 0.9, "bones": {
+        "rail_bolt": {"position": keys([(0, [0, 0, 0]), (0.04, away), (0.5, away), (0.501, [0, 0, 0])], False),
+                      "scale": keys([(0, [1, 1, 1]), (0.04, [1, 1, 1]), (0.041, [0, 0, 0]), (0.62, [0, 0, 0]),
+                                     (0.621, [1, 1, 1])], False)},
+        "limb_r": {"rotation": keys([(0, [0, 0, 0]), (0.03, [0, CYCLE_SIGN * LIMB_BEND, 0]), (0.08, [0, -CYCLE_SIGN * 2.0, 0]),
+                                     (0.14, [0, 0, 0])], False)},
+        "limb_l": {"rotation": keys([(0, [0, 0, 0]), (0.03, [0, -CYCLE_SIGN * LIMB_BEND, 0]), (0.08, [0, CYCLE_SIGN * 2.0, 0]),
+                                     (0.14, [0, 0, 0])], False)},
+        "string_r": {"rotation": keys([(0, [0, 0, 0]), (0.03, [0, CYCLE_SIGN * (STRING_SPAN - LIMB_BEND), 0]), (0.55, [0, CYCLE_SIGN * (STRING_SPAN - LIMB_BEND), 0]),
+                                       (0.68, [0, 0, 0])], False),
+                     "scale": keys([(0, [1, 1, 1]), (0.03, [r4(1 / STRING_STRETCH), 1, 1]), (0.55, [r4(1 / STRING_STRETCH), 1, 1]),
+                                    (0.68, [1, 1, 1])], False)},
+        "string_l": {"rotation": keys([(0, [0, 0, 0]), (0.03, [0, -CYCLE_SIGN * (STRING_SPAN - LIMB_BEND), 0]), (0.55, [0, -CYCLE_SIGN * (STRING_SPAN - LIMB_BEND), 0]),
+                                       (0.68, [0, 0, 0])], False),
+                     "scale": keys([(0, [1, 1, 1]), (0.03, [r4(1 / STRING_STRETCH), 1, 1]), (0.55, [r4(1 / STRING_STRETCH), 1, 1]),
+                                    (0.68, [1, 1, 1])], False)},
+        "lever": {"rotation": keys([(0, [0, 0, 0]), (0.3, [0, 0, 0]), (0.48, [38, 0, 0]), (0.68, [0, 0, 0])])},
+        **({"drum": {"rotation": keys([(0, [0, 0, 0]), (0.36, [0, 0, 0]), (0.6, [0, 0, 120]), (0.601, [0, 0, 0])], False)}}
+           if getattr(s, "drum", False) else {}),
+        "root": {"rotation": keys([(0, [0, 0, 0]), (0.03, [3 * k, -0.6 * k, -1.2 * k]), (0.18, [1.2 * k, 0, 0]), (0.5, [0, 0, 0]),
+                                   (0.56, [-1.0, 0, 0.6]), (0.75, [0, 0, 0])]),
+                 "position": keys([(0, [0, 0, 0]), (0.03, [0, 0.2 * k, 1.2 * k]), (0.2, [0, 0.1, 0.4]), (0.9, [0, 0, 0])])},
+        "camera": {"rotation": keys([(0, [0, 0, 0]), (0.04, [0.8 * k, 0.2, -0.4]), (0.3, [0, 0, 0])])},
+    }, "sound_effects": {"0.42": {"effect": f"{NS}:flintlock/cyclebow_lever"}}}
+
+
+def cyclebow_reload(rig, s, length, inserts, span):
+    """{@code inserts} bolts pressed into the drum's face one after another by the left hand from the pouch at the belt
+    (the gun turned up and over to it, the right fist keeping the grip), the drum given a turn after each; then, if
+    {@code span}, the lever pulled down and back up to draw the string to the nut, which brings the last onto the rail."""
+    T = lambda f: r4(length * f)
+    zero = [0, 0, 0]
+    rgrip, lgrip = grip_points(s)
+    face = s.load_point
+    handle = (s.lever_pivot[0] - 0.25, s.lever_pivot[1] - 1.0, s.lever_front)
+    up_r, up_p = solve_gun(rig.geo, rig.base, face, [0.06, -0.2, -0.85], [-0.25, 0.45, -1.0], [-0.55, 0.8, 0.2])
+    end = 0.9 if span else 0.95
+    gun = [(0.0, zero, zero), (T(0.12), up_r, up_p), (T(end), up_r, up_p), (T(1.0), zero, zero)]
+    arm, r_in = PISTOL_RIGHT if pistol(s) else RIGHT_ARM_HIP
+    right = [(0.0, ("gun", rgrip), arm, r_in), (T(1.0), ("gun", rgrip), arm, r_in)]
+    # (the one-handed cyclebow's left hand comes up from the side; the box crossbow's leaves the forestock and goes back)
+    rest, rest_arm, rest_in = LEFT_REST if pistol(s) else (("gun", lgrip), LEFT_ARM_HIP[0], LEFT_ARM_HIP[1])
+    pouch, pouch_arm, pouch_in = [0.25, -0.75, -0.45], [0.1, -0.4, -1.0], [0.0, 1.0, 0.2]
+    press, press_in = [0.25, 0.25, -1.0], [-0.6, 0.6, 0.4]
+    pull, pull_in = [0.1, 0.2, -1.0], [-0.9, 0.3, 0.0]
+    left = [(0.0, rest, rest_arm, rest_in), (T(0.08), rest, rest_arm, rest_in)]
+    bones = {}
+    sounds = {}
+    span_f = 0.72 if span else 1.0
+    step = (span_f - 0.12) / max(1, inserts)
+    for i in range(inserts):
+        f0 = 0.12 + step * i
+        left += [(T(f0 + step * 0.15), pouch, pouch_arm, pouch_in), (T(f0 + step * 0.55), ("gun", face), press, press_in),
+                 (T(f0 + step * 0.75), ("gun", (face[0], face[1], face[2] + 1.0)), press, press_in)]
+        sounds[T(f0 + step * 0.72)] = "cyclebow_bolt"
+    # which bolt shows as each goes in: the chambers over the bottom one, then the bottom's on the rail
+    order = ["chamber_2", "chamber_3", "rail_bolt"][:inserts]
+    if not span:
+        # (a part-loaded gun's string is still spanned, with a bolt on the rail)
+        bones["rail_bolt"] = {"scale": [1, 1, 1]}
+    for i, name in enumerate(order):
+        t_in = T(0.12 + step * i + step * 0.72)
+        bones[name] = {"scale": keys([(0, [0, 0, 0]), (t_in, [0, 0, 0]), (r4(t_in + 0.01), [1, 1, 1])], False)}
+    if getattr(s, "drum", False):
+        # the drum turned a little after each bolt
+        drum = [(0, [0, 0, 0])]
+        for i in range(inserts):
+            t_in = T(0.12 + step * i + step * 0.75)
+            drum += [(t_in, [0, 0, 0]), (r4(t_in + 0.06), [0, 0, 14]), (r4(t_in + 0.14), [0, 0, 0])]
+        bones["drum"] = {"rotation": keys(drum, False)}
+    else:
+        # the box's lid thrown open for the bolts, and shut on them
+        bones["box_lid"] = {"rotation": keys([(0, [0, 0, 0]), (T(0.1), [0, 0, 0]), (T(0.16), [-BOX_LID_OPEN, 0, 0]),
+                                             (T(span_f - 0.04), [-BOX_LID_OPEN, 0, 0]), (T(span_f), [0, 0, 0])], False)}
+        sounds[T(0.13)] = "cyclebow_bolt"
+    if span:
+        left += [(T(0.78), ("gun", handle), pull, pull_in), (T(0.86), ("gun", handle), [0.1, -0.1, -1.0], pull_in),
+                 (T(0.9), ("gun", handle), pull, pull_in)]
+        bones["lever"] = {"rotation": keys([(0, [0, 0, 0]), (T(0.79), [0, 0, 0]), (T(0.85), [38, 0, 0]), (T(0.9), [0, 0, 0])])}
+        slack, drawn = cyclebow_strings(s, False), cyclebow_strings(s, True)
+        for name in ("string_r", "string_l", "limb_r", "limb_l"):
+            ch = {"rotation": keys([(0, slack[name]["rotation"]), (T(0.83), slack[name]["rotation"]),
+                                    (T(0.86), drawn[name]["rotation"])], False)}
+            if "scale" in drawn[name]:
+                ch["scale"] = keys([(0, slack[name]["scale"]), (T(0.83), slack[name]["scale"]), (T(0.86), drawn[name]["scale"])], False)
+            bones[name] = ch
+        sounds[T(0.8)] = "cyclebow_lever"
+    else:
+        bones.update(cyclebow_strings(s, True))
+    left += [(T(1.0), rest, rest_arm, rest_in)]
+    drill = Drill(rig, length, gun, right=right, left=left)
+    return {"animation_length": r4(length), "bones": {**drill.bones(), **bones, "cartridge": {"scale": [0, 0, 0]}},
+            "sound_effects": {f"{t:.4g}": {"effect": f"{NS}:flintlock/{n}"} for t, n in sorted(sounds.items())}}
+
+
+def cyclebow_inspect(rig, s, empty):
+    """The drum (the box) turned up to you, then a look along the rail, and back."""
+    zero = [0, 0, 0]
+    rgrip, lgrip = grip_points(s)
+    face = s.load_point
+    look_r, look_p = solve_gun(rig.geo, rig.base, face, [0.08, -0.16, -0.8], [-0.5, 0.25, -1.0], [-0.7, 0.65, 0.3])
+    side_r, side_p = solve_gun(rig.geo, rig.base, face, [0.0, -0.2, -0.85], [-0.15, 0.05, -1.0], [0.3, 1.0, 0.0])
+    drill = Drill(rig, 2.4, [(0.0, zero, zero), (0.5, look_r, look_p), (1.4, look_r, look_p), (1.9, side_r, side_p), (2.4, zero, zero)])
+    arm, r_in = PISTOL_RIGHT if pistol(s) else RIGHT_ARM_HIP
+    rest, rest_arm, rest_in = LEFT_REST if pistol(s) else (("gun", lgrip), LEFT_ARM_HIP[0], LEFT_ARM_HIP[1])
+    drill.right = [(0.0, ("gun", rgrip), arm, r_in), (2.4, ("gun", rgrip), arm, r_in)]
+    drill.left = [(0.0, rest, rest_arm, rest_in), (2.4, rest, rest_arm, rest_in)]
+    turn = {"drum": {"rotation": keys([(0, [0, 0, 0]), (0.8, [0, 0, 0]), (1.1, [0, 0, 40]), (1.2, [0, 0, 36])], False)}} \
+        if getattr(s, "drum", False) else {"box_lid": {"rotation": keys([(0, [0, 0, 0]), (0.8, [0, 0, 0]), (0.95, [-30, 0, 0]),
+                                                                        (1.3, [-30, 0, 0]), (1.45, [0, 0, 0])], False)}}
+    return {"animation_length": 2.4, "loop": "hold_on_last_frame", "bones": {
+        **drill.bones(), **cyclebow_strings(s, not empty), **cyclebow_loads(0 if empty else 2, not empty), **turn,
+        "cartridge": {"scale": [0, 0, 0]}},
+        "sound_effects": {"0": {"effect": f"{NS}:flintlock/draw"}, "0.9": {"effect": f"{NS}:flintlock/cyclebow_bolt"},
+                          "2.0": {"effect": f"{NS}:flintlock/draw"}}}
+
+
+def cyclebow_animations(model, s, g):
+    rig = Rig(model)
+    hold = cyclebow_hold(rig, s)
+    idle = {"animation_length": 0.05, "bones": {**hold, **cyclebow_strings(s, True), **cyclebow_loads(2, True)}}
+    spent = {"animation_length": 0.05, "bones": {**hold, **cyclebow_strings(s, False), **cyclebow_loads(0, False)}}
+    return {"format_version": "1.8.0", "animations": {
+        "static_idle": idle, "static_bolt_caught": spent, "shoot": cyclebow_shoot(s, g["kick"]),
+        "reload_empty": cyclebow_reload(rig, s, g["reload"][1] - 0.05, 3, True),
+        "reload_tactical": cyclebow_reload(rig, s, g["tactical"][1] - 0.05, 2, False),
+        "inspect": cyclebow_inspect(rig, s, False), "inspect_empty": cyclebow_inspect(rig, s, True),
+        **({"draw": holster(rig, s, g["draw"], True), "put_away": holster(rig, s, g["put_away"], False)} if pistol(s) else {})}}
+
+
 def animations(model, s, g):
+    if getattr(s, "cyclebow", False) or getattr(s, "crossbow", False):
+        return cyclebow_animations(model, s, g)
     rig = Rig(model)
     idle = {"animation_length": 0.05, "bones": idle_bones(rig, s, False)}
     spent = {"animation_length": 0.05, "bones": idle_bones(rig, s, True)}
@@ -1620,6 +1951,12 @@ def ammo_icon(kind):
             dr.point((gx, gy), fill=(96, 94, 98, 255))
         dr.ellipse((19, 10, 29, 20), fill=(104, 108, 116, 255), outline=(44, 46, 52, 255))
         dr.ellipse((21, 12, 24, 15), fill=(170, 174, 182, 255))
+    elif kind == "bolt":
+        # two crossbow bolts, crossed: walnut shafts, iron heads, paper fletching
+        for (x0, y0, x1, y1) in ((5, 27, 25, 7), (9, 28, 28, 11)):
+            dr.line((x0, y0, x1, y1), fill=(80, 50, 32, 255), width=2)
+            dr.polygon([(x1, y1), (x1 - 5, y1 + 2), (x1 - 2, y1 + 5)], fill=(104, 112, 124, 255), outline=(44, 46, 52, 255))
+            dr.line((x0, y0, x0 + 4, y0 - 4), fill=(212, 202, 172, 255), width=4)
     elif kind == "blaze_charge":
         # a blaze rod and a heap of its powder
         dr.polygon([(3, 28), (8, 19), (14, 17), (19, 22), (21, 28)], fill=(232, 150, 40, 255), outline=(150, 80, 20, 255))
@@ -1823,7 +2160,26 @@ SOUNDS = {
     "flask": lambda: mix(click(31), delay(pour(32, 0.3), 0.08)),
     "void_pistol_shoot": lambda: void_shot(False), "void_pistol_shoot_3p": lambda: void_shot(True),
     "fire_cannon_shoot": lambda: fire_roar(False), "fire_cannon_shoot_3p": lambda: fire_roar(True),
+    "cyclebow_shoot": lambda: twang(33, False), "cyclebow_shoot_3p": lambda: twang(33, True),
+    "cyclebow_lever": lambda: ratchet(34), "cyclebow_bolt": lambda: mix(scrape(35, 0.18), delay(click(36), 0.15)),
 }
+
+
+def twang(seed, distant):
+    """A crossbow loosed: the string's slap and its low hum dying away, the prod's knock, and the bolt's hiss leaving."""
+    n = int(0.6 * RATE)
+    hum = [(math.sin(2 * math.pi * 96 * i / RATE) + 0.5 * math.sin(2 * math.pi * 192 * i / RATE)
+            + 0.25 * math.sin(2 * math.pi * 291 * i / RATE)) * math.exp(-i / (0.09 * RATE)) * 0.6 for i in range(n)]
+    slap = [x * e * 1.6 for x, e in zip(lowpass(noise(n, seed), 0.2), env(n, 10, 0.02 * RATE))]
+    hiss = [x * e * 0.5 for x, e in zip(highpass(noise(n, seed + 1), 0.3), env(n, 200, 0.08 * RATE))]
+    out = mix(slap, hum, delay(hiss, 0.01)[:n], scale(click(seed + 2), 0.8))
+    return lowpass(out, 0.3) if distant else out
+
+
+def ratchet(seed):
+    """The spanning lever pulled down: a run of pawl clicks, then the nut catching the string."""
+    parts = [delay(scale(click(seed + i), 0.55), 0.04 * i) for i in range(6)]
+    return mix(*parts, delay(thud(seed + 9), 0.27))
 
 
 def sputter(seed, secs):
@@ -1970,7 +2326,26 @@ GUNS["fire_cannon"] = {
     "palette": "fire", "ammo": "blaze_charge", "reload": (2.3, 2.5), "sound": "fire_cannon", "melee_clips": False,
     "recoil": (3.0, 1.0), "kick": 1.2, "no_flash": True,
 }
-AMMO = {"musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "blaze_charge": {"stack": 16, "tracer": "#FF9628"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
+# Jaymo's Powers' cyclebow (armory/Cyclebow): one-handed, three bolts in its drum, each bolt the real one loaded (its
+# kind, its oil) loosed by Jaymo's Powers on TaCZ's shot (armory/TaczCyclebow), so TaCZ's round is a puff. Its old
+# timings: a shot a second (the lever's cycle), 0.8 s a bolt loaded by hand and the last with the span 1.3 s (2.9 s from
+# empty), the cartridge's three at once in 1.4 s (TaczCyclebow hurries an empty reload to it).
+GUNS["cyclebow"] = {
+    "model": cyclebow_model, "type": "pistol", "ammo": "bolt", "pellets": 1, "damage": 0.0, "mag": 3, "rpm": 60,
+    "falloff": [("infinite", 0.0)], "speed": 20, "gravity": 0.0, "life": 0.02, "knockback": 0.0,
+    "reload": (2.7, 2.9), "tactical": (1.5, 1.75), "inacc": (3.0, 4.0, 2.5, 2.0, 1.0), "recoil": (2.0, 0.8), "weight": 2.0,
+    "kick": 0.6, "aim_time": 0.2, "zoom": 1.2, "sound": "cyclebow", "draw": 0.35, "put_away": 0.3, "no_flash": True,
+}
+# The box-fed crossbow (tinkering/ranged/BoxCrossbow): five bolts a load, one on the string and four in the box; a load
+# twice a crossbow's (2.5 s at a draw speed of 1: its forged parts speed or slow it, armory/TaczRepeaters), the lever back
+# in 0.4 s between shots. Its bolts are loosed by Jaymo's Powers, hard and true as its parts make it.
+GUNS["box_crossbow"] = {
+    "model": box_crossbow_model, "type": "rifle", "ammo": "bolt", "pellets": 1, "damage": 0.0, "mag": 5, "rpm": 150,
+    "falloff": [("infinite", 0.0)], "speed": 20, "gravity": 0.0, "life": 0.02, "knockback": 0.0,
+    "reload": (2.3, 2.5), "tactical": (1.5, 1.7), "inacc": (2.5, 3.5, 2.0, 1.5, 0.6), "recoil": (2.5, 1.0), "weight": 3.4,
+    "kick": 0.7, "aim_time": 0.3, "zoom": 1.25, "sound": "cyclebow", "no_flash": True,
+}
+AMMO = {"bolt": {"stack": 64, "tracer": "#FFE2B0"}, "musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "blaze_charge": {"stack": 16, "tracer": "#FF9628"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
         "cannonball": {"stack": 8, "tracer": "#FFE2B0"}, "loose_ball": {"stack": 16, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
          "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close."),
@@ -1978,6 +2353,8 @@ NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long rel
          "musketoon": ("Musketoon", "A short, fat flintlock that throws a cannonball: a slow load, a heavy kick, and a hole where it lands."),
          "handgonne": ("Handgonne", "An iron tube on a pole, touched off with a lit match: loose powder and a ball, no sights, and half a second's hiss before it fires. Not in the rain."),
          "fire_cannon": ("Fire Cannon", "The Flame Avatars' hand gun. A blaze rod goes out as a lance of fire, blaze powder as a blast up close. R to load."),
+         "box_crossbow": ("Box-fed Crossbow", "Forged at the Tool Forge: a box of bolts over the rail, the lever dropping the next onto the string. Its parts set how hard and true it shoots and how fast it loads."),
+         "cyclebow": ("Cyclebow", "A one-handed repeating crossbow: three bolts in a turning drum, a pull of the lever between shots. Loads bolts from your pack, or a full cartridge at once."),
          "void_flintlock": ("Void Flintlock", "Out of the rift, loaded. Fire it, drop it, and a loaded one is already in your hand."),
          "arquebus": ("Arquebus", "A matchlock: squeeze the lever and the lit match drops into the pan. Loose powder and a ball, a notch to aim by. Not in the rain.")}
 for _metal in METALS:
@@ -1988,14 +2365,15 @@ for _metal in METALS:
 def gun_data(g):
     inacc = dict(zip(("stand", "move", "sneak", "lie", "aim"), g["inacc"]))
     return {
-        "ammo": f"{NS}:{g['ammo']}", "ammo_amount": 1, "extended_mag_ammo_amount": [1, 1, 1], "bolt": "open_bolt",
-        "rpm": 60, "fire_mode": ["semi"],
+        "ammo": f"{NS}:{g['ammo']}", "ammo_amount": g.get("mag", 1), "extended_mag_ammo_amount": [g.get("mag", 1)] * 3,
+        "bolt": "open_bolt", "rpm": g.get("rpm", 60), "fire_mode": ["semi"],
         "bullet": {"life": g.get("life", 1.0), "bullet_amount": g["pellets"], "damage": g["damage"], "tracer_count_interval": 0,
                    "extra_damage": {"armor_ignore": 0.2, "head_shot_multiplier": 1.6, "damage_adjust": [
                        {"distance": d, "damage": v} for d, v in g["falloff"]]},
                    "speed": g["speed"], "gravity": g["gravity"], "knockback": g.get("knockback", 0.6), "friction": 0.03,
                    "ignite": False, "pierce": 1},
-        "reload": {"type": "magazine", "feed": {"empty": g["reload"][0]}, "cooldown": {"empty": g["reload"][1]}},
+        "reload": {"type": "magazine", "feed": {"empty": g["reload"][0], **({"tactical": g["tactical"][0]} if "tactical" in g else {})},
+                   "cooldown": {"empty": g["reload"][1], **({"tactical": g["tactical"][1]} if "tactical" in g else {})}},
         "draw_time": g.get("draw", 0.6), "put_away_time": g.get("put_away", 0.45), "aim_time": g["aim_time"], "sprint_time": 0.3,
         "weight": g["weight"], "movement_speed": {"base": 0.0, "aim": -0.3, "reload": -0.25},
         "crawl_recoil_multiplier": 0.5, "recoil": recoil(*g["recoil"]), "inaccuracy": inacc,
@@ -2082,7 +2460,31 @@ def renders(name):
         ("Right side", "side:static_idle@0"),
     ]
     kind = lock_kind(g["model"]()[1])
-    if kind == "match":
+    if getattr(g["model"]()[1], "cyclebow", False) or getattr(g["model"]()[1], "crossbow", False):
+        L, Lt = g["reload"][1] - 0.05, g["tactical"][1] - 0.05
+        rt = "static_idle@0+reload_tactical@"
+        poses = [
+            ("Idle at the hip (spanned, a bolt on the rail, more behind it)", "fp:static_idle@0"),
+            ("Aiming: the rear notch and the post on the prod", "aim:static_idle@0"),
+            ("Held, seen from outside", "out:static_idle@0"),
+            ("Fire 0.03 s: the bolt gone, the string forward", "out:static_idle@0+shoot@0.03"),
+            ("Fire 0.48 s: the lever down, the next bolt coming", "out:static_idle@0+shoot@0.48"),
+            ("Fire 0.75 s: spanned again, the next bolt on the rail", "out:static_idle@0+shoot@0.75"),
+            ("Spent (slack, empty)", f"out:{spent}"),
+            ("Reload from empty: a bolt from the pouch", f"out:{rl}{L * 0.18:.3f}"),
+            ("Reload from empty: pressed in", f"out:{rl}{L * 0.3:.3f}"),
+            ("Reload from empty: the third in", f"fp:{rl}{L * 0.7:.3f}"),
+            ("Reload from empty: the lever pulled to span", f"out:{rl}{L * 0.85:.3f}"),
+            ("Reload from empty: done", f"out:{rl}{L * 0.99:.3f}"),
+            ("Topping up (tactical): a bolt in", f"out:{rt}{Lt * 0.45:.3f}"),
+            ("Inspect: the drum (the box) turned up to you", "fp:inspect@1.2"),
+            *([("Draw 0.2 s", f"out:draw@{g['draw'] * 0.55:.3f}"),
+               ("Third person from the right: held out in the one hand", "tpr:static_idle@0")] if "draw" in g
+              else [("Third person (TaCZ's rifle pose; approximate)", "tp:static_idle@0")]),
+            ("On the ground", "ground:static_idle@0"),
+            ("Right side (slack, as the model rests)", "side:static_idle@0"),
+        ]
+    elif kind == "match":
         poses = [
             ("Idle at the hip (loaded: serpentine up, match lit, pan covered)", "fp:static_idle@0"),
             ("Aiming: the notch on the tang and the blade at the muzzle", "aim:static_idle@0"),
@@ -2131,7 +2533,7 @@ def renders(name):
             ("On the ground", "ground:static_idle@0"),
             ("Right side", "side:static_idle@0"),
         ]
-    if g["type"] == "pistol":
+    if g["type"] == "pistol" and "tactical" not in g:
         d, p = g["draw"], g["put_away"]
         held = "Held, seen from outside: right fist round the grip, the left hand down at the side"
         poses = [(held if lbl.startswith("Held") else lbl.replace("TaCZ's rifle pose", "held out in the one hand"), v)
@@ -2315,6 +2717,7 @@ def main(argv):
     lang[f"{NS}.ammo.cannonball.name"] = "Musketoon Balls"
     lang[f"{NS}.ammo.loose_ball.name"] = "Powder and Ball"
     lang[f"{NS}.ammo.blaze_charge.name"] = "Blaze Charge"
+    lang[f"{NS}.ammo.bolt.name"] = "Bolts"
     dump(os.path.join(A, "lang", "en_us.json"), dict(sorted(lang.items())))
     for path, recipe in recipes().items():
         dump(os.path.join(DATA, path), recipe)

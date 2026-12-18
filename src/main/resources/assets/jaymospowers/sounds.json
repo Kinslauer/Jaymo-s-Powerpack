@@ -5308,5 +5308,11 @@
 			"jaymospowers:fall/far_thud_3"
 		],
 		"subtitle": "subtitles.jaymospowers.fall.far_thud"
+	},
+	"chrono.leap_rewind": {
+		"sounds": [
+			"jaymospowers:chrono/leap_rewind"
+		],
+		"subtitle": "subtitles.jaymospowers.chrono.leap_rewind"
 	}
 }

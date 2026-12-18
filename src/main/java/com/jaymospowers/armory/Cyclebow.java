@@ -157,7 +157,7 @@ public final class Cyclebow {
 	}
 
 	/** Lines naming the bolts in the chambers, the first to fire first. */
-	static void describe(List<ItemStackTemplate> bolts, Consumer<Component> builder) {
+	public static void describe(List<ItemStackTemplate> bolts, Consumer<Component> builder) {
 		for (int i = 0; i < bolts.size(); i++) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.cyclebow.chamber", i + 1, bolts.get(i).create().getHoverName())
 				.withStyle(ChatFormatting.DARK_GRAY));

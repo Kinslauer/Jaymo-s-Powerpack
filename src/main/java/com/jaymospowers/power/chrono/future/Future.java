@@ -47,9 +47,9 @@ import org.jspecify.annotations.Nullable;
  * ({@code jaymospowers:future}, Los Perrito, built from a downloaded city map; see {@link LosPerrito}).
  * <ul>
  * <li>Sneak+B (Fast Forward), for any Chrono user past the starter who has killed their echo for good (in the Nether,
- * since 0.10.111; {@link #ECHO_SLAIN}): you, and every player within
- * {@link #COMPANION_RADIUS} blocks, leap to the future. Sneak+B there brings you (and those near you) back to where
- * you left.</li>
+ * since 0.10.111; {@link #ECHO_SLAIN}): a 3 s wind-up of rewind and spilling motes ({@link FutureWindUp}), then you
+ * and every living thing inside the motes leap to the future. Sneak+B there brings you (and everything in your motes)
+ * back to where you left. {@code /future go} still takes players within {@link #COMPANION_RADIUS} at once.</li>
  * <li>There's no other way home: only a Chrono's leap back, or dying (you wake at your own spawn as usual). Anyone
  * who goes forward without a Chrono stays until they die. A life story's "lost in time" newcomer ({@link #strand}) is
  * the exception: they stay until they leave by their own leap, and dying only wakes them in the future again
@@ -141,6 +141,7 @@ public final class Future {
 			LosPerrito.stop();
 			READY_AT.clear();
 			ECHO_DUE.clear();
+			FutureWindUp.clear();
 			STORY_FREE.clear();
 			FutureRuins.clear();
 		});
@@ -150,6 +151,7 @@ public final class Future {
 		ServerTickEvents.END_SERVER_TICK.register(FutureRuins::tick);
 		ServerTickEvents.END_SERVER_TICK.register(FutureFerals::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Future::echoes);
+		ServerTickEvents.END_SERVER_TICK.register(FutureWindUp::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Future::waiting);
 		ServerTickEvents.END_SERVER_TICK.register(FutureStart::tick);
 		FutureGuns.init();
@@ -178,12 +180,23 @@ public final class Future {
 
 	// ---------------------------------------------------------------- the leap
 
-	/** Sneak+B: into the future, or back from it, with everyone close by. */
+	/** Sneak+B: wind up a leap into the future, or back from it, for everyone inside the motes; again while winding, let it go. */
 	public static void leap(ServerPlayer player) {
+		// winding up already: Sneak+B again lets it go, with no recharge spent
+		if (FutureWindUp.winding(player)) {
+			FutureWindUp.cancel(player);
+			return;
+		}
 		// (not from inside a wormhole's film: that trip lands by itself)
 		if (!com.jaymospowers.power.chrono.ChronoWormhole.inTrip(player) && allowed(player)) {
-			go(player, companions(player));
+			// 3 s of rewind and spilling motes, then everyone inside them leaps ({@link FutureWindUp})
+			FutureWindUp.start(player);
 		}
+	}
+
+	/** Starts {@code leader}'s leap recharge from {@code now}. */
+	static void recharge(ServerPlayer leader, long now) {
+		READY_AT.put(leader.getUUID(), now + LEAP_COOLDOWN);
 	}
 
 	/**
@@ -505,7 +518,7 @@ public final class Future {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.future.returned").withStyle(ChatFormatting.GOLD));
 	}
 
-	private static void burst(ServerLevel level, Vec3 at) {
+	static void burst(ServerLevel level, Vec3 at) {
 		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1.0, at.z, 40, 0.4, 0.9, 0.4, 0.05);
 		level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y + 1.0, at.z, 30, 0.3, 0.8, 0.3, 0.06);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.8F, 0.6F);

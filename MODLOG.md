@@ -17189,3 +17189,52 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Warnings on the star** (d8): the side to meet a blow from the one locked lights on the weapon-side star for 0.9 s in its white, yellow or red; gold-edged when your side already meets it.
 - **Tired armour** (d9): below half a row of feathers, armour and toughness fall off evenly to two-thirds at empty.
 - Built; not played.
+
+## 0.36.58 (2026-12-18): The fire cannon on TaCZ, and a one-handed pistol (#3746)
+
+- With TaCZ in, Kingdoms' **fire cannon** is a TaCZ gun: the musketoon's frame in red iron with a blackened blaze chamber and glowing slits, and its own roar. Andy, 2026-12-18: "make all the medieval weapons into tacz".
+- You load it with R. It takes a blaze rod (a lance of fire) or blaze powder (a blast up close) out of your pack, as before, and the gun remembers which went in. Old fire cannons in your inventory swap to the new one and keep their charge.
+- **The flintlock pistol is held in one hand** in third person (Andy: "rework the model so it is smaller and fits in one hand, right now the third person model holds it with two"). The gun arm comes up along the look and the other hangs free, for the second pistol of a brace. The pistol is also drawn smaller in the hand and on the ground, about two thirds of the forearm. The Void Flintlock does the same. NPCs holding one get the same hold.
+- **Two pistols at once still works** (Andy: "make sure you can still dual wield"). With a pistol in each hand, both arms come up, each holding its own pistol out. TaCZ used to stow the second pistol on the body instead.
+  - Pistols in a pair fire one after the other: a moment after the main hand's shot, the loaded one in the off hand comes over to fire next.
+  - The spent one, now in the off hand, loads itself after 2.5 s with a musket ball from your pack while you shoot the other.
+  - A Void Flintlock can pair with a flintlock pistol.
+  - The four-pistol string with a lock-on works as before and still does its own swapping.
+  - In first person you see only the pistol that fires next.
+- Pose sheets: art/guns/tacz/fire_cannon-poses.png, flintlock_pistol-poses.png, void_flintlock-poses.png. Classes: armory/TaczFlintlocks (FIRE_CANNON, fireCannon, blaze, noteCharge), mixin/tacz/TaczScriptBulletAmmoMixin, client/armory/TaczOneHand (new), armory/DualFlintlocks, client/mixin/tacz/TaczTwinPistolHandMixin + TaczOffhandPistolMixin (new); tools/gen_tacz_flintlocks.py, tools/tacz_preview.py.
+- Built; not played.
+
+## 0.36.59 (2026-12-18): People hold weapon sides (KingdomCome: Combat - Continue, NPCs) (#3749)
+
+- **People hold sides** (Andy's pick n1): a person holding a guard line now holds its weapon on a side and shows it on the body, as a flicking player does: up for a high guard, down for a low one, left or right on the middle.
+- **Their blows come from a side**: each blow a person throws comes from its side (an overhead from up, a low cut from down, a middle blow from the side it holds) and flips it after, as yours do. Flicking, you must face that side to parry, and the star lights it.
+- Built; not played.
+
+## 0.36.60 (2026-12-18): The repeaters on TaCZ, and no loading bar on crossbows (#3751)
+
+- With TaCZ in, the **cyclebow** and the **box-fed crossbow** are TaCZ guns, loaded with R from the bolts in your pack. Andy, 2026-12-18: "move only the repeaters". The other crossbows stay crossbows.
+- The bolt that flies is still the bolt you put in: its kind and its oil, first in is first out, and you can pick it up where it lands.
+- **Cyclebow**: held in one hand, with a three-bolt drum that a lever turns between shots. An empty reload takes 2.9 s. A full cartridge on you fills an empty drum twice as fast, in the cartridge's order, and the empty cartridge stays with you.
+- **Box-fed crossbow**: holds five bolts in its box. It **keeps its forged parts** (Andy's pick: "TaCZ gun keeping its forged parts"):
+  - You still build it at the Tool Forge.
+  - Its materials still set how hard and true it shoots, how fast it reloads (draw speed and Quick Charge), Multishot, its traits and its wear.
+  - It shows its durability and won't shoot once broken.
+  - At a tinker table, enchanting table, anvil or grindstone it turns back into the forged crossbow, to be mended, modified or enchanted as before. It goes back onto TaCZ once you close the table.
+- Old cyclebows and box crossbows in your inventory swap over and keep the bolts that were in them.
+- **No loading bar** over the hotbar for any crossbow any more.
+- Not done yet:
+  - The box crossbow looks the same whatever it's made of.
+  - Its rate of fire doesn't follow its draw speed (only its reload does).
+  - Its traits' on-hit effects don't fire when you hit something with it in melee.
+  - Plain crossbows don't reload with R.
+- Pose sheets: art/guns/tacz/cyclebow-poses.png, box_crossbow-poses.png. Classes: armory/TaczRepeaters (new), TaczFlintlocks, TaczReloadPace, mixin/tacz/TaczBulletAmmoMixin + TaczScriptBulletAmmoMixin, client/armory/TaczRepeatersClient (new), client/bits/UseBar; tools/gen_tacz_flintlocks.py.
+- Built; not played.
+
+## 0.36.61 (2026-12-18): Chrono leap winds up with rewind and motes (#3753)
+
+- **Sneak+B (Fast Forward)** no longer leaps at once. For 3 s time rewinds round you: a tape-rewind sound that speeds up, with chimes rising faster and higher, while gold motes spill from you, few at first and more and more toward the end. Each mote hangs where it fell, so you can walk, sprint or Overclock to lay a trail over a bigger area (up to 600 motes).
+- When the 3 s are up, **every living thing** within 2.5 blocks of any mote (players, villagers, animals, monsters, mounts) leaps with you, into the future or, from it, home. Everyone lands round you in the same spread they stood in (the nearest spot with room to stand, else the ground's top).
+- **Sneak+B again** while it winds lets it go: nothing leaps and no recharge is spent. The 60 s recharge starts when the leap goes. Getting downed, dying or changing dimension also stops it.
+- Everyone nearby sees the motes and hears the rewind. The Overclock wormhole's leap and `/future go` are unchanged.
+- Classes: new `power/chrono/future/FutureWindUp`; `Future.leap` starts or cancels it. Sound `chrono.leap_rewind` (CC0, Freesound 329715 by Ornitorrinco, credit in `sounds/chrono/CREDITS.txt`).
+- Built and compiled; not played.
