@@ -148,7 +148,7 @@ public final class CampPosts {
 
 	/** {@code m} is at a post or out on a patrol ({@link CampPatrols}): not to be called on at camp. */
 	static boolean away(Mob m) {
-		return ON.containsKey(m) || CampPatrols.out(m);
+		return ON.containsKey(m) || CampPatrols.out(m) || CampRaiders.leaving(m) || CampOutings.out(m);
 	}
 
 	/** {@code m} keeps a post that watches: a lookout, the gate, a picket, the palisade walk. */
@@ -180,7 +180,7 @@ public final class CampPosts {
 	/** Free to be sent to a post: not out, not at a fight, not the keeper of the chains, nor at the camp's doings with its captives. */
 	private static boolean free(Mob m, Faction f) {
 		return !ON.containsKey(m) && !m.isPassenger() && m.getTarget() == null && Comrades.target(m) == null && !HuntingParties.out(m)
-			&& !CampPatrols.out(m) && !CampChase.tracking(m) && !m.hasAttached(CampNights.KEEPER) && !CampNights.claimed(m) && !CaptorRounds.busy(m)
+			&& !CampPatrols.out(m) && !CampRaiders.leaving(m) && !CampOutings.out(m) && !CampChase.tracking(m) && !m.hasAttached(CampNights.KEEPER) && !CampNights.claimed(m) && !CaptorRounds.busy(m)
 			&& !CaptiveOutings.busy(m) && !CampSuppers.eating(m) && !Comrades.busy(m) && !(f.leader().isPresent() && f.leader().get().equals(m.getUUID()));
 	}
 
@@ -287,7 +287,8 @@ public final class CampPosts {
 			Mob m = e.getKey();
 			Slot still = wanted.get(p.place.key());
 			long due = p.place.duty() == Duty.WALL ? turn : shift;
-			if (!bandMember(m, f.id()) || m.level() != level || still == null || p.shift != due || HuntingParties.out(m) || CampPatrols.out(m)) {
+			if (!bandMember(m, f.id()) || m.level() != level || still == null || p.shift != due || HuntingParties.out(m) || CampPatrols.out(m)
+				|| CampRaiders.leaving(m) || CampOutings.out(m)) {
 				release(level, m, p);
 				continue;
 			}

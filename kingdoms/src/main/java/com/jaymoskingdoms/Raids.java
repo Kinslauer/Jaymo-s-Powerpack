@@ -53,6 +53,8 @@ final class Raids {
 	static final float SUMMER_RAIDS = 1.5F, WINTER_RAIDS = 0.4F;
 	/** (0.7.490) The raid chance's factor for a camp that can't feed its folk ({@link HordeEconomy#hungry}). */
 	static final float HUNGRY_RAIDS = 3.0F;
+	/** (Andy's camp raid pick r2) The raid chance's factor for a camp raiding with its own band that's short of food: a little likelier. */
+	static final float BAND_HUNGRY_RAIDS = 1.5F;
 	static final long COOLDOWN_TICKS = 48000L;
 	/** The same settlement isn't raided again for this long (ticks: a day), by any camp. */
 	static final long TARGET_COOLDOWN_TICKS = 24000L;
@@ -127,6 +129,8 @@ final class Raids {
 		/** Whether the band passed the remembered approach and whether it has noted its own way in. */
 		boolean pastWay;
 		boolean wayNoted;
+		/** (r1) Where it mustered, for band members who join it late. */
+		@Nullable BlockPos muster;
 
 		Raid(int camp, int target, long now) {
 			this.camp = camp;
@@ -213,10 +217,13 @@ final class Raids {
 		long now = level.getGameTime();
 		RandomSource random = level.getRandom();
 		for (Faction camp : Factions.all(server, FactionType.BARBARIAN)) {
-			if (camp.fallen() || camp.leader().isEmpty() || raiding(camp.id())) {
+			if (camp.fallen() || camp.leader().isEmpty() || raiding(camp.id()) || CampRaiders.raidingUnseen(server, camp.id())) {
 				continue;
 			}
 			Camps.CampData data = Camps.data(server, camp.id());
+			// ((Andy's camp raid picks r1-r3) a plain barbarian camp raids with its own band, may go every day, a little likelier
+			// short of food, and raids even where nobody sees: CampRaiders)
+			boolean band = CampPosts.kept(server, camp.id());
 			// ((0.7.490) a hungry greenskin camp raids twice as often, and a hungry goblin village raids at all)
 			boolean hungry = data != null && (data.orc() || data.goblin()) && HordeEconomy.hungry(server, camp.id());
 			// ((0.7.491) a greenskin realm on the warpath: it and its vassals all go for the one target, often)
@@ -225,7 +232,7 @@ final class Raids {
 			// ((medieval picks) a mountain goblin village, fed, still swarms down on the north)
 			boolean horde = data != null && data.goblin() && !hungry && warpath == null && mountainGoblins(level, camp);
 			if (data == null || data.clearedAt() >= 0 || IllagerSites.noRaids(server, camp.id()) || SkyPirates.KIND.equals(data.kind())
-				|| now - data.lastRaid() < (warpath != null ? COOLDOWN_TICKS / 4 : hungry ? COOLDOWN_TICKS / 2 : COOLDOWN_TICKS)
+				|| now - data.lastRaid() < (warpath != null ? COOLDOWN_TICKS / 4 : hungry || band ? COOLDOWN_TICKS / 2 : COOLDOWN_TICKS)
 				|| (data.illager() && level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) || data.goblin() && !hungry && warpath == null && !horde) {
 				// (goblin villages don't raid: they're somewhere to go, unless they're starving or their king calls, or they're the mountains')
 				continue;
@@ -234,11 +241,68 @@ final class Raids {
 			// ((0.7.530) a wall and a watchtower put raiders off; a horde on the warpath isn't)
 			float chance = warpath != null ? HordeCity.RAID_CHANCE
 				: Moons.raidChance(server, RAID_CHANCE) * seasonFactor(level) * (hungry ? HUNGRY_RAIDS : horde ? HORDE_RAIDS : 1.0F)
-					* TownProjects.raidFactor(server, target);
+					* (band && shortOfFood(level, camp, data) ? BAND_HUNGRY_RAIDS : 1.0F) * TownProjects.raidFactor(server, target);
 			if (target != null && random.nextFloat() < chance) {
 				start(level, camp, target);
+			} else if (target == null && band) {
+				// (r3) nobody near any town in reach: it may go all the same, where no one sees
+				Faction unseen = unseenTarget(server, level, camp);
+				float odds = Moons.raidChance(server, RAID_CHANCE) * seasonFactor(level) * (shortOfFood(level, camp, data) ? BAND_HUNGRY_RAIDS : 1.0F);
+				if (unseen != null && random.nextFloat() < odds * TownProjects.raidFactor(server, unseen)) {
+					CampRaiders.raidUnseen(level, camp, unseen, partySize(camp.holdings().count(Folk.BARBARIAN)));
+				}
 			}
 		}
+	}
+
+	/** (r2) A camp that raids with its own band is short of food: less in its larder than one meal for each of its raiders. */
+	private static boolean shortOfFood(ServerLevel level, Faction camp, Camps.CampData data) {
+		return level.isPositionEntityTicking(data.center()) && CampLarder.count(level, data.center(), CampLarder::food) < camp.holdings().count(Folk.BARBARIAN);
+	}
+
+	/** A plain camp's party for a band of {@code band} raiders. */
+	static int partySize(int band) {
+		return Math.min(PARTY_MAX, PARTY_BASE + band / PARTY_PER);
+	}
+
+	/** (r3) The nearest settlement within {@link #REACH} of {@code camp} with no player near it, not raided lately nor under raid. */
+	private static @Nullable Faction unseenTarget(MinecraftServer server, ServerLevel level, Faction camp) {
+		long now = level.getGameTime();
+		Faction best = null;
+		double bestDist = REACH * REACH;
+		for (Faction f : Factions.all(server)) {
+			if (f.fallen() || f.type() == FactionType.BARBARIAN || now - RAIDED.getOrDefault(f.id(), -TARGET_COOLDOWN_TICKS) < TARGET_COOLDOWN_TICKS) {
+				continue;
+			}
+			double d = horizontal(f.seat(), camp.seat());
+			if (d >= bestDist || playerNear(level, f.seat(), PLAYER_RANGE) || ACTIVE.values().stream().anyMatch(r -> r.target == f.id())) {
+				continue;
+			}
+			best = f;
+			bestDist = d;
+		}
+		return best;
+	}
+
+	/** (r3) {@code camp} raided {@code target} out of anyone's sight just now. */
+	static void noteUnseen(ServerLevel level, Faction camp, Faction target, long now) {
+		RAIDED.put(target.id(), now);
+		Camps.noteRaid(level.getServer(), camp.id(), now);
+	}
+
+	/**
+	 * (r1) {@code m}, one of {@code camp}'s band who walked off to its raid, is out of sight: at the muster and on the raid's roll,
+	 * if the raid is still going there. False if it isn't.
+	 */
+	static boolean joined(ServerLevel level, int camp, Mob m) {
+		Raid raid = ACTIVE.get(camp);
+		Faction target = raid == null ? null : Factions.get(level.getServer(), raid.target);
+		if (raid == null || raid.phase == Phase.RETURN || raid.muster == null || target == null) {
+			return false;
+		}
+		CampRaiders.toMuster(level, m, target, raid.muster);
+		raid.party.add(m.getUUID());
+		return true;
 	}
 
 	/** The nearest standing settlement within {@link #REACH} of {@code camp} that has a player near it and hasn't been raided lately. */
@@ -333,7 +397,16 @@ final class Raids {
 			return false;
 		}
 		long now = level.getGameTime();
+		// ((Andy's camp raid pick r1) a plain barbarian camp's party is its own band, walking out of the camp: CampRaiders)
+		boolean ownBand = CampPosts.kept(server, camp.id());
+		Camps.CampData campData = Camps.data(server, camp.id());
+		List<Mob> drafted = ownBand && campData != null ? CampRaiders.draft(level, camp, campData.center(), partySize(camp.holdings().count(Folk.BARBARIAN)))
+			: List.of();
+		if (ownBand && drafted.isEmpty()) {
+			return false;
+		}
 		Raid raid = new Raid(camp.id(), target.id(), now);
+		raid.muster = muster;
 		ACTIVE.put(camp.id(), raid);
 		RAIDED.put(target.id(), now);
 		// (0.7.530) a watchtower warns players near the town where the party musters
@@ -351,6 +424,12 @@ final class Raids {
 		boolean horde = !warpath && mountainGoblins(level, camp) && northern(level, target);
 		int size = warpath ? Math.min(HordeCity.PARTY_MAX, PARTY_BASE + HordeCity.PARTY_EXTRA + band / PARTY_PER)
 			: horde ? Math.min(HORDE_MAX, PARTY_BASE + HORDE_EXTRA + band / PARTY_PER) : Math.min(PARTY_MAX, PARTY_BASE + band / PARTY_PER);
+		if (ownBand) {
+			for (Mob m : CampRaiders.setOut(level, camp, target, muster, drafted)) {
+				raid.party.add(m.getUUID());
+			}
+			size = 0;
+		}
 		for (int i = 0; i < size; i++) {
 			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, muster.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
 			Mob member = member(level, camp, i, at, target.seat(), RAID_HOME_RADIUS, true);
@@ -490,6 +569,10 @@ final class Raids {
 		if (camp == null || camp.fallen()) {
 			// (its chief is dead: see scatter)
 			end(level, raid, party, null);
+			return;
+		}
+		if (party.isEmpty() && raid.phase != Phase.RETURN && CampRaiders.leavingFor(raid.camp)) {
+			// ((r1) its band is still walking out of the camp: they join it at the muster once out of sight)
 			return;
 		}
 		if (party.isEmpty()) {
@@ -682,6 +765,10 @@ final class Raids {
 		} else if (!load.isEmpty()) {
 			raider.spawnAtLocation(level, load);
 		}
+		if (CampRaiders.home(level, camp, raider)) {
+			// ((r1) one of the camp's own band: back to it, not out of the world)
+			return;
+		}
 		// ((0.7.295) a villager out of MCA's family tree too)
 		McaCompat.vanish(raider);
 	}
@@ -710,7 +797,8 @@ final class Raids {
 	 * roster: {@code folk}); a player who killed him earns the target's thanks.
 	 */
 	static void raiderDied(ServerLevel level, LivingEntity raider, int camp, DamageSource source, boolean folk) {
-		if (folk && !(raider instanceof Worker sailor && Pirates.offRoster(sailor.role()))) {
+		if (folk && !(raider instanceof Worker sailor && Pirates.offRoster(sailor.role())) && !raider.entityTags().contains(CampRaiders.TAG)) {
+			// ((r1) one of the camp's own band who falls is gone until it grows again: its loss stands)
 			// ((0.7.42) a pirate gunner in a landing party was never on the roster)
 			UNDO.add(new int[] {camp, raider instanceof Worker f ? f.role() : Folk.BARBARIAN});
 		}
@@ -761,6 +849,10 @@ final class Raids {
 				ItemStack load = takeCarried(raider);
 				if (!load.isEmpty()) {
 					raider.spawnAtLocation(level, load);
+				}
+				if (CampRaiders.home(level, Factions.get(level.getServer(), camp), raider)) {
+					// ((r1) one of the camp's own band runs home, not out of the world)
+					continue;
 				}
 				level.sendParticles(ParticleTypes.POOF, raider.getX(), raider.getY() + 1.0, raider.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
 				McaCompat.vanish(raider);
