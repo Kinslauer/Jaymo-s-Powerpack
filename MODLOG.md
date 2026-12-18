@@ -16763,3 +16763,9 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17).
 - **Coming to while carried off out cold** (Andy's picks): every carry of one out cold (a camp's captive march, captors, cells, shelter, lairs) blacks out for 15 s with its line, the line fades, then the eyes open little by little over about 20 s as curved lids (slit, shut, wider slit, shut, half open), dim and blurred at first, sound muffled while they're shut, drooping shut now and then until set down (`client/wounds/CarriedEyes`). First person over the carrier's shoulder, bobbing with his steps; the mouse turns the head up to 60 degrees each way, never the body. HUD hidden, no swings. Once awake, 8 quick struggles (Jump, sneak, a walk key) and he drops you (`CarriedOut.struggled`, `WakeUp.struggle`). Set down or dropped: no black, the lids open from where they were, no second wake flutter.
 - Carried in (`WakeUp.carriedOff`) now stays out cold 15 s and is held 20 s awake at the place before being laid down; no sneak dismount while out cold (`OutColdRideMixin`); no giving up while carried by a non-player.
 - Built; not played.
+
+## 0.36.19 (2026-12-18): Slip the shackle on the ] wheel's Utility slice while you're in one (#3684)
+
+- **Why** (Andy, 2026-12-18): "there should also be an option for slipping the shackle in utility when you are locked up".
+- A Slip the shackle slot (an iron chain) shows on the Utility slice only while you're in a camp's shackle. Pick it, then press ] or Wheel pick, and Jaymo's Kingdoms sets you to work at it standing still (its rules: in the dark or while the camp is away, nobody watching, no light on you). Needs Kingdoms with the matching change; without it the slot never shows.
+- Built; not played.
