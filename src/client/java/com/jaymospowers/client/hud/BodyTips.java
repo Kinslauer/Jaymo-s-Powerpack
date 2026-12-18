@@ -18,7 +18,8 @@ import net.minecraft.world.phys.EntityHitResult;
  * comes up, one {@link TipCard} says how it works: someone down in front of you (the body menu on a tap of use, the drag on
  * a hold, the revive), someone you could execute (a hold of attack), someone you stand behind unseen with a weapon in hand
  * (the stealth kill), a lasso in your hand (throw, hogtie, then the menu),
- * a live maggot (taken for bait with a tap of use), yourself webbed up (tearing free), your first fishing line out (Alt zooms alone then; reeling and letting go), yourself downed (getting up), and yourself downed with a wall beside you (sitting up against it and rising up it). Each
+ * a live maggot (taken for bait with a tap of use), the first head or limb in your hand (tossed, thrown, set down) and the
+ * first skeleton's limb looked at (a bone a press; Andy's picks, 2026-12-18), yourself webbed up (tearing free), your first fishing line out (Alt zooms alone then; reeling and letting go), yourself downed (getting up), and yourself downed with a wall beside you (sitting up against it and rising up it). Each
  * is shown once per player, flagged {@code body_tip.<player uuid>.<part>} in {@code config/jaymospowers-client.properties};
  * one waits until the card before it is gone, as {@link UiTips}' do. Keys are named by their bindings.
  */
@@ -67,6 +68,18 @@ public final class BodyTips {
 		if (!shown(player, "fishing") && com.jaymospowers.client.SneakZoom.lineOut(player)) {
 			// (Andy, 2026-11-26) the first line out: Alt zooms alone while fishing, and how a fight goes
 			offer(player, "fishing", key("key.jaymospowers.dodge"), key("key.use"), key("key.sneak"));
+			return;
+		}
+		if (!shown(player, "held_part") && player.getAttached(com.jaymospowers.core.Carry.CARRYING) instanceof com.jaymospowers.core.Carry.Carrying held
+			&& player.level().getEntity(held.target()) instanceof com.jaymospowers.core.SeveredPart) {
+			// (Andy's picks, 2026-12-18) the first head or limb taken in hand: tossed, thrown, set down
+			offer(player, "held_part", key("key.use"), key("key.sneak"));
+			return;
+		}
+		if (!shown(player, "bone_limb") && minecraft.hitResult instanceof EntityHitResult bone
+			&& bone.getEntity() instanceof com.jaymospowers.core.SeveredPart limb && limb.boneLimb() && player.isWithinEntityInteractionRange(limb, 1.0)) {
+			// the first skeleton's limb looked at: a bone a press
+			offer(player, "bone_limb", key("key.use"), key("key.sneak"));
 			return;
 		}
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && body != player

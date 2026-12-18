@@ -3027,6 +3027,11 @@ public class CorpseEntity extends Entity {
 		// loose: held, it's taken hold of (dragged, or a small one taken up by the neck) at DRAG_HOLD_TICKS; a tap is the
 		// search, the arrows or the loot, worked out once the press is let go (tickPress). Sneak + a hold still lifts it into
 		// your arms (below)
+		if (held.isEmpty() && !player.isShiftKeyDown() && hook() == null && bareRibcage() && !isHeavy() && touchGap(player) <= LIFT_GAP) {
+			// (Andy's picks, 2026-12-18) a bare ribcage is up in one hand at once, like a head or a limb
+			carry(level, player);
+			return InteractionResult.SUCCESS_SERVER;
+		}
 		if (held.isEmpty() && !player.isShiftKeyDown() && hook() == null) {
 			return press(level, player);
 		}
@@ -3154,7 +3159,7 @@ public class CorpseEntity extends Entity {
 			player.sendOverlayMessage(Component.translatable(isHeavy() ? "message.jaymoskitchen.corpse.too_heavy" : "message.jaymoskitchen.corpse.too_far"));
 			return false;
 		}
-		boolean pocket = kind != CorpseKind.PLAYER && fitsInPocket();
+		boolean pocket = kind != CorpseKind.PLAYER && oneHanded();
 		// (Andy, 2026-12-10: the load bars come off the lifting actions, as in Jaymo's Powers' own lifts: no bar while you take hold)
 		if (held < DRAG_HOLD_TICKS) {
 			return true;
@@ -3176,7 +3181,7 @@ public class CorpseEntity extends Entity {
 	 * to lift is dragged instead, and they're told; rotten through or bare bone, a lifted limb comes away.
 	 */
 	private void takeUp(ServerLevel level, Player player, boolean lift) {
-		if (kind != CorpseKind.PLAYER && fitsInPocket()) {
+		if (kind != CorpseKind.PLAYER && oneHanded()) {
 			carry(level, player);
 			return;
 		}
@@ -4917,6 +4922,12 @@ public class CorpseEntity extends Entity {
 		}
 		setCarrier(player);
 		this.entityData.set(TUMBLING, false);
+		if (bareRibcage()) {
+			// (Andy's picks, 2026-12-18) up by the spine in one hand, held like a head or a limb
+			play(level, SoundEvents.SKELETON_STEP, 0.8F);
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.ribcage"));
+			return InteractionResult.SUCCESS_SERVER;
+		}
 		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.8F);
 		return InteractionResult.SUCCESS_SERVER;
 	}
@@ -5872,9 +5883,22 @@ public class CorpseEntity extends Entity {
 		return smallCache;
 	}
 
-	/** (0.5.50) Carried in one hand, by the neck (see {@link #fitsInPocket}). */
+	/** (0.5.50) Carried in one hand, by the neck (see {@link #fitsInPocket}); a bare ribcage by its spine ({@link #bareRibcage}). */
 	public boolean oneHanded() {
-		return fitsInPocket();
+		return fitsInPocket() || bareRibcage();
+	}
+
+	/**
+	 * Andy (2026-12-18: "the torso and head should work as is but stay solid in hand"; his picks: "A bare ribcage (no skull,
+	 * no limbs left) is taken in one hand like a part: right-click picks it up at once, held by the spine"). A skeleton's
+	 * body, or one rotted to the bone, with its skull and all four limbs gone. Only with Jaymo's Powers (its held parts'
+	 * controls: {@link #menuPresent}). Both sides.
+	 */
+	public boolean bareRibcage() {
+		if (!menuPresent || isPlayerCorpse() || (missing() & ALL_PARTS) != ALL_PARTS || !comesApart()) {
+			return false;
+		}
+		return kind == CorpseKind.SKELETON || Wear.get(wear(), Wear.BARE) >= BONES_AT_BARE;
 	}
 
 	/**
@@ -6269,11 +6293,19 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		long held = now - hold[0];
+		if (bareRibcage()) {
+			// (Andy's picks, 2026-12-18) held like a part: a tap tosses it a short way, a hold throws it harder
+			toss(player, Mth.clampedMap(held, 0L, TOSS_FULL_TICKS, RIBCAGE_TAP_SHARE, 1.0));
+			return;
+		}
 		if (held < TOSS_MIN_TICKS) {
 			return;
 		}
 		toss(player, Mth.clampedMap(held, TOSS_MIN_TICKS, TOSS_FULL_TICKS, TOSS_MIN_SHARE, 1.0));
 	}
+
+	/** (Andy's picks, 2026-12-18) A tap of right-click with a bare ribcage in hand throws it this share of a full throw. */
+	static final double RIBCAGE_TAP_SHARE = 0.5;
 
 	/** (0.5.76) A tossed body's speed along the look (b/t) and its lift; brawn's share; a person's bulk (w x w x h). */
 	static final double TOSS_SPEED = 0.5, TOSS_LIFT = 0.14, TOSS_BRAWN = 0.2, PERSON_BULK = 0.6 * 0.6 * 1.8;
