@@ -211,7 +211,7 @@ public final class Planner {
 			&& Economy.atPeace(level.getServer(), f) && Economy.healthy(level, f);
 	}
 
-	/** (0.5.27) Built only when the rest is (and the wall waits for nothing on its account): see {@link #eligible}. */
+	/** The tavern: any settlement of {@link GuildTaverns#MIN_SIZE} or more builds one (Andy's taverns pick r2). */
 	static final String TAVERN = "tavern";
 
 	/** The catalogue entries it may build next (in growth order), whatever the site. */
@@ -226,7 +226,6 @@ public final class Planner {
 				out.add(e);
 			}
 		}
-		Blueprint.Entry tavern = null;
 		for (Blueprint.Entry e : Blueprint.catalogue(f.type())) {
 			// (0.5.11) the wall goes up as a whole, round everything, once the rest is built ({@link Enclosure})
 			if (Enclosure.piece(e.id())) {
@@ -272,10 +271,6 @@ public final class Planner {
 				// a bank only where there's the trade for it: a market, and wealth or the Coin creed
 				continue;
 			}
-			if (e.id().equals(TAVERN)) {
-				tavern = size >= e.minPopulation() && works.count(e.id()) < e.max() ? e : null;
-				continue;
-			}
 			// (0.7.490) a haven's works by its blood and its size ({@link HavenGrowth})
 			if (size >= e.minPopulation() && works.count(e.id()) < HavenGrowth.max(server, f, e.id(), Focus.max(server, f, e.id(), e.max())) && seen.add(e.id())) {
 				out.add(e);
@@ -284,10 +279,6 @@ public final class Planner {
 				// if necessary": while its people outnumber its beds, another house past the growth order's count, first)
 				out.add(0, e);
 			}
-		}
-		// (0.5.27) a tavern only for a wealthy kingdom with room to spare: nothing else of its own is still to build
-		if (tavern != null && out.isEmpty() && Wealth.atLeast(server, f, Wealth.Tier.WEALTHY)) {
-			out.add(tavern);
 		}
 		return out;
 	}
@@ -531,7 +522,9 @@ public final class Planner {
 		// (0.7.629) or Dungeons and Taverns' ({@link DntBuildings})
 		// or a pattern book's ({@link Library})
 		// (or the 5x5 method's: Modules)
-		return Modules.tag(entry, Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt), attempt);
+		// (a tavern's first two tries: the adventurers' guild's, at the settlement's tier: GuildTaverns)
+		return GuildTaverns.tag(level, f, entry,
+			Modules.tag(entry, Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt), attempt), attempt);
 	}
 
 	/**

@@ -34,6 +34,9 @@ These buildings are copied from the mods below under their own licences, with th
 - **Sohatuy's Medieval Structures 1.1.4** by Sohatuy (Apache-2.0), https://modrinth.com/mod/sohatuys-medieval-structures: Sohatuy's plains tavern, Sohatuy's taiga tavern, Sohatuy's jungle tavern, Sohatuy's savanna tavern, Sohatuy's plains castle, Sohatuy's taiga castle.
   Changed: saved as plain structure files, air and structure voids left out, block contents (chests, signs) left out. Modded blocks swapped for vanilla ones: Quark's vertical slabs for the full block, its spruce ladder for a ladder, its stools and Macaw's stool chairs for slabs, Macaw's chairs for stairs, Macaw's and Sohatuy's tables for top slabs, More Villagers' benches for a crafting table or stonecutter. Block contents left out.
   Licence text: library-licences/sohatuy.txt.
+- **Taverns & Adventurers 0.5.0** by YourLocalHyper (MIT), https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers: Adventurers' tavern, tier 1, Adventurers' tavern, tier 2, Adventurers' tavern, tier 3, Adventurers' tavern, tier 4, Adventurers' tavern, tier 5, Adventurers' tavern, tier 6, Adventurers' tavern, tier 7, Adventurers' tavern, tier 8.
+  Changed: saved as plain structure files, air and structure voids left out, block contents (chests, signs) left out. The guild's own blocks swapped for ours: spoils barrels for barrels, the expedition board for Jaymo's Kingdoms' bounty board, player heads for skeleton skulls; the room signs left out; a street entrance marked in front of the main door.
+  Licence text: library-licences/taverns_adventurers.txt.
 
 ## Read from mods already in the pack (not copied)
 

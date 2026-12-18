@@ -109,14 +109,17 @@ final class Buildings {
 			town(type, "wall", Buildings::wall, 24, 56);
 			town(type, "tower", Buildings::tower, 8, 56);
 		}
-		// (0.5.27) only a wealthy kingdom with room to spare builds a tavern ({@link Planner#eligible})
-		Blueprint.register(FactionType.KINGDOM, new Blueprint.Entry("tavern",
-			// (0.7.629) Dungeons and Taverns' own tavern house when it's installed and the variant's marked ({@link DntBuildings})
-			(level, faction, variant) -> DntBuildings.draw(level, faction, variant, "tavern", () -> {
-				// (or one by the 5x5 method, when the variant's marked for it: Modules)
-				Blueprint modular = Modules.draw(level, faction, variant, "tavern");
-				return modular != null ? modular : tavern(Kit.of(level, faction, variant, variant), Planner.size(faction));
-			}), 1, 26));
+		// any town, village or fiefdom of 24 or more builds a tavern (Andy's taverns pick r2): the adventurers' guild's, at
+		// its tier ({@link GuildTaverns})
+		for (FactionType type : new FactionType[] {FactionType.KINGDOM, FactionType.FIEFDOM, FactionType.VILLAGE}) {
+			Blueprint.register(type, new Blueprint.Entry("tavern", (level, faction, variant) -> GuildTaverns.draw(level, faction, variant, () ->
+				// (0.7.629) Dungeons and Taverns' own tavern house when it's installed and the variant's marked ({@link DntBuildings})
+				DntBuildings.draw(level, faction, variant, "tavern", () -> {
+					// (or one by the 5x5 method, when the variant's marked for it: Modules)
+					Blueprint modular = Modules.draw(level, faction, variant, "tavern");
+					return modular != null ? modular : tavern(Kit.of(level, faction, variant, variant), Planner.size(faction));
+				})), 1, GuildTaverns.MIN_SIZE));
+		}
 		if (DntBuildings.loaded()) {
 			// (0.7.629) buildings only Dungeons and Taverns draws
 			for (FactionType type : new FactionType[] {FactionType.KINGDOM, FactionType.FIEFDOM}) {

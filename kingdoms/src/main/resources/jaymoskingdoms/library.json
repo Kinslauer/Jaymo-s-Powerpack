@@ -562,6 +562,126 @@
    "castle": true
   },
   {
+   "id": "ta_tavern_tier1",
+   "name": "Adventurers' tavern, tier 1",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier1",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier2",
+   "name": "Adventurers' tavern, tier 2",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier2",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier3",
+   "name": "Adventurers' tavern, tier 3",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier3",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier4",
+   "name": "Adventurers' tavern, tier 4",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier4",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier5",
+   "name": "Adventurers' tavern, tier 5",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier5",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier6",
+   "name": "Adventurers' tavern, tier 6",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier6",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier7",
+   "name": "Adventurers' tavern, tier 7",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier7",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
+   "id": "ta_tavern_tier8",
+   "name": "Adventurers' tavern, tier 8",
+   "source": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier8",
+   "kinds": [],
+   "lands": [
+    "PLAINS",
+    "TAIGA",
+    "SNOWY"
+   ],
+   "author": "YourLocalHyper",
+   "licence": "MIT",
+   "link": "https://www.curseforge.com/minecraft/mc-mods/taverns-and-adventurers",
+   "from": "Taverns & Adventurers 0.5.0"
+  },
+  {
    "id": "towny_square_1",
    "name": "Town house (square) 1",
    "source": "jaymoskingdoms:library/towny/towny_square_1",

@@ -1,0 +1,24 @@
+{
+  "name": "jaymoskingdoms:adventurers_lodge",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "processors": "jaymoskingdoms:adventurers_lodge",
+        "projection": "rigid",
+        "location": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier4"
+      },
+      "weight": 1
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "processors": "jaymoskingdoms:adventurers_lodge",
+        "projection": "rigid",
+        "location": "jaymoskingdoms:library/taverns_adventurers/ta_tavern_tier5"
+      },
+      "weight": 1
+    }
+  ]
+}
