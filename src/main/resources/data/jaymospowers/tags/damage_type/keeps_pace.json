@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:starve",
+    "minecraft:drown",
+    "minecraft:freeze",
+    "minecraft:in_wall",
+    "minecraft:cramming",
+    "minecraft:dry_out",
+    "jaymospowers:bleeding",
+    {"id": "jaymoskitchen:dehydration", "required": false},
+    {"id": "jaymoskitchen:heatstroke", "required": false},
+    {"id": "jaymoskitchen:parasite", "required": false},
+    {"id": "jaymoskingdoms:old_age", "required": false}
+  ]
+}

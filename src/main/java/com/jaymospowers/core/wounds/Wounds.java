@@ -906,7 +906,8 @@ public final class Wounds {
 		}
 		// (0.14.4) a blade, a shot or claws that cut deep enough opens a bleeding cut
 		if (!blocked && victim.isAlive()) {
-			Bleeding.onHit(victim, plan, source, landed, was, points, taken);
+			// (a player's toughness divides the blow the cut is judged on, as it did the hit: PlayerToughness)
+			Bleeding.onHit(victim, plan, source, landed, was, points, PlayerToughness.felt(victim, source, taken));
 			// a lock-on aimed leg slows, an aimed arm weakens
 			if (hit.aimed() && landed != null) {
 				LockOnRegions.onAimedHit(victim, source, landed, loss);

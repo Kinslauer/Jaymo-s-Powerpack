@@ -53,6 +53,9 @@ public final class ZFighterRealism {
 	static final String PVP_CAP_SETTING = "pvp_ability_cap";
 	/** {@code gore_bosses=true}: bosses can be gibbed by the gore that ends a body outright (a head-to-toe split); off by default, they take the damage only. */
 	static final String GORE_BOSSES_SETTING = "gore_bosses";
+	/** {@code player_toughness}: how many times as hard to bring down every player is (2.0, the default; 1.0 as before; {@code PlayerToughness}). */
+	static final String TOUGHNESS_SETTING = "player_toughness";
+	static final float TOUGHNESS_DEFAULT = 2.0F, TOUGHNESS_LEAST = 0.25F, TOUGHNESS_MOST = 10.0F;
 
 	/** What a ki attack and any other blow do (multiplied). */
 	static final float KI_DAMAGE = 2.0F;
@@ -76,6 +79,7 @@ public final class ZFighterRealism {
 	private static float finalOdds = 1.0F;
 	private static float pvpAbilityCap;
 	private static boolean goreBosses;
+	private static float playerToughness = TOUGHNESS_DEFAULT;
 	private static final Map<UUID, Float> LAST_HEALTH = new HashMap<>();
 
 	private ZFighterRealism() {
@@ -94,9 +98,10 @@ public final class ZFighterRealism {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
-			if (realistic && !blocked && damageTaken >= BREAK_MIN && source.getEntity() instanceof LivingEntity attacker && attacker != entity
+			// (a player's toughness divides the blow for its breaks too: PlayerToughness)
+			if (realistic && !blocked && com.jaymospowers.core.wounds.PlayerToughness.felt(entity, source, damageTaken) >= BREAK_MIN && source.getEntity() instanceof LivingEntity attacker && attacker != entity
 				&& fight(entity, source) && entity.isAlive()) {
-				injure(entity, attacker, damageTaken);
+				injure(entity, attacker, com.jaymospowers.core.wounds.PlayerToughness.felt(entity, source, damageTaken));
 			}
 		});
 	}
@@ -110,6 +115,11 @@ public final class ZFighterRealism {
 	/** The share of a player's full health one ability hit from another player may take (0: no cap). */
 	public static float pvpAbilityCap() {
 		return pvpAbilityCap;
+	}
+
+	/** How many times as hard to bring down every player is ({@code player_toughness}; {@code core/wounds/PlayerToughness}). */
+	public static float playerToughness() {
+		return playerToughness;
 	}
 
 	public static boolean afterlife() {
@@ -226,9 +236,15 @@ public final class ZFighterRealism {
 					pvpAbilityCap = 0.0F;
 				}
 				goreBosses = "true".equalsIgnoreCase(properties.getProperty(GORE_BOSSES_SETTING, "false").trim());
+				try {
+					playerToughness = Math.clamp(Float.parseFloat(properties.getProperty(TOUGHNESS_SETTING, Float.toString(TOUGHNESS_DEFAULT)).trim()),
+						TOUGHNESS_LEAST, TOUGHNESS_MOST);
+				} catch (NumberFormatException e) {
+					playerToughness = TOUGHNESS_DEFAULT;
+				}
 				if (properties.getProperty(AFTERLIFE_SETTING) == null || properties.getProperty(DEATH_SETTING) == null
 					|| properties.getProperty(ODDS_SETTING) == null || properties.getProperty(PVP_CAP_SETTING) == null
-					|| properties.getProperty(GORE_BOSSES_SETTING) == null) {
+					|| properties.getProperty(GORE_BOSSES_SETTING) == null || properties.getProperty(TOUGHNESS_SETTING) == null) {
 					save();
 				}
 			} else {
@@ -238,6 +254,7 @@ public final class ZFighterRealism {
 				finalOdds = 1.0F;
 				pvpAbilityCap = 0.0F;
 				goreBosses = false;
+				playerToughness = TOUGHNESS_DEFAULT;
 				save();
 			}
 		} catch (IOException e) {
@@ -254,6 +271,7 @@ public final class ZFighterRealism {
 		properties.setProperty(ODDS_SETTING, Float.toString(finalOdds));
 		properties.setProperty(PVP_CAP_SETTING, Float.toString(pvpAbilityCap));
 		properties.setProperty(GORE_BOSSES_SETTING, Boolean.toString(goreBosses));
+		properties.setProperty(TOUGHNESS_SETTING, Float.toString(playerToughness));
 		try {
 			Files.createDirectories(file.getParent());
 			try (Writer writer = Files.newBufferedWriter(file)) {
@@ -264,7 +282,10 @@ public final class ZFighterRealism {
 					+ "death_by_cause=false turns off death by cause (a death's chance to be final, else waking left for dead; default true), "
 					+ "final_odds scales those chances (default 1.0). "
 					+ "pvp_ability_cap is the most of a player's full health one ability hit from another player may take (0.25 = a quarter; 0 = no cap, the default). "
-					+ "gore_bosses=true lets bosses be split head to toe like anyone else (default false: they take the damage only).");
+					+ "gore_bosses=true lets bosses be split head to toe like anyone else (default false: they take the damage only). "
+					+ "player_toughness is how many times as hard to bring down every player is: each hit on a player on their feet lands at "
+					+ "1/player_toughness after armour, except bleeding, hunger, thirst, drowning, cold and heat (default 2.0; 1.0 = as before; "
+					+ TOUGHNESS_LEAST + " to " + TOUGHNESS_MOST + ").");
 			}
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.warn("Couldn't write {}", file, e);
