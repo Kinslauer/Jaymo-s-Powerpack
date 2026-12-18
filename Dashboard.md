@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 11:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3716 Archers fight up close with the bow (Kingdoms, 2026-12-18)
 - [ ] #3715 A bow that fights up close (Powers, Kingdoms, 2026-12-18)
 - [ ] #3714 The near miss for the agile (Powers, Kingdoms, 2026-12-18)
 - [ ] #3713 Blows hit only what the weapon's path goes through (Powers, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3657 speakeasy hidden ways in (Kingdoms, 2026-12-17)
 - [ ] #3656 happenings shown in the world, not in chat (with Kingdoms) (Powers, 2026-12-17)
 - [ ] #3655 Branching: a kicking style, and Monks know every style (Powers, Kingdoms, 2026-12-17)
-- [ ] #3654 happenings told in the world, not in chat (Kingdoms, 2026-12-17)
-- …and 1610 older ones.
+- …and 1611 older ones.
 
 ## Health
 
