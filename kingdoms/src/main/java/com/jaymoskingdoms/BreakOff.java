@@ -143,12 +143,12 @@ public final class BreakOff {
 	}
 
 	private static final class Cover {
-		final Mob ward;
+		final LivingEntity ward;
 		final LivingEntity foe;
 		final long until;
 		boolean walking;
 
-		Cover(Mob ward, LivingEntity foe, long until) {
+		Cover(LivingEntity ward, LivingEntity foe, long until) {
 			this.ward = ward;
 			this.foe = foe;
 			this.until = until;
@@ -157,6 +157,8 @@ public final class BreakOff {
 
 	private static final Map<Mob, State> STATES = new WeakHashMap<>();
 	private static final Map<Mob, Cover> COVERS = new WeakHashMap<>();
+	/** Someone clearing a jammed gun, covered by their friends until then (game time). */
+	private static final Map<LivingEntity, Long> JAMMED = new WeakHashMap<>();
 	/** Not before (game time): after coming back, or fighting on cornered. */
 	private static final Map<Mob, Long> NOT_BEFORE = new WeakHashMap<>();
 	/** Vanilla illagers given the goals already (folk add them themselves). */
@@ -227,7 +229,7 @@ public final class BreakOff {
 	}
 
 	/** On its feet and in this fight: alive, here, not downed, not a creative or spectating player. */
-	private static boolean valid(@Nullable LivingEntity e, Mob m) {
+	private static boolean valid(@Nullable LivingEntity e, LivingEntity m) {
 		return e != null && e.isAlive() && !e.isRemoved() && e.level() == m.level() && !Downed.isDowned(e)
 			&& !(e instanceof Player p && (p.isCreative() || p.isSpectator()));
 	}
@@ -303,7 +305,7 @@ public final class BreakOff {
 	}
 
 	/** Whoever is on {@code m}: its foe, whoever struck it lately, and every mob set on it; on their feet, not its side. */
-	private static List<LivingEntity> threats(ServerLevel level, Mob m, @Nullable LivingEntity foe) {
+	private static List<LivingEntity> threats(ServerLevel level, LivingEntity m, @Nullable LivingEntity foe) {
 		List<LivingEntity> out = new ArrayList<>();
 		String mine = Comrades.side(m);
 		if (valid(foe, m) && foe.distanceToSqr(m) < THREAT_RANGE * THREAT_RANGE) {
@@ -738,6 +740,42 @@ public final class BreakOff {
 	 * How many came.
 	 */
 	private static int cover(ServerLevel level, Mob ward, List<LivingEntity> threats, long now) {
+		return cover(level, ward, threats, now, COVER_TICKS, false);
+	}
+
+	/**
+	 * (Andy's gun jam picks, 2026-12-18) {@code who} is clearing a jammed gun for {@code ticks}: every friend of theirs near
+	 * enough to fight (whatever they lean to; the nearest {@link #COVER_MAX}) steps between them and whoever is on them until
+	 * it's cleared. How many came (none with no one on them).
+	 */
+	public static int coverJam(ServerLevel level, LivingEntity who, int ticks) {
+		LivingEntity foe = who instanceof Mob m ? Comrades.target(m) : who.getLastHurtMob();
+		List<LivingEntity> threats = threats(level, who, foe);
+		if (threats.isEmpty()) {
+			return 0;
+		}
+		long now = level.getGameTime();
+		JAMMED.put(who, now + ticks);
+		return cover(level, who, threats, now, ticks + 10, true);
+	}
+
+	/** Whether {@code ward} still wants covering: falling back, or clearing a jam. */
+	private static boolean warded(LivingEntity ward, long now) {
+		if (ward instanceof Mob m && STATES.containsKey(m)) {
+			return true;
+		}
+		Long until = JAMMED.get(ward);
+		if (until == null) {
+			return false;
+		}
+		if (now > until || !ward.isAlive()) {
+			JAMMED.remove(ward);
+			return false;
+		}
+		return true;
+	}
+
+	private static int cover(ServerLevel level, LivingEntity ward, List<LivingEntity> threats, long now, int ticks, boolean anyone) {
 		List<LivingEntity> chasers = new ArrayList<>();
 		for (LivingEntity t : threats) {
 			if (t instanceof Mob chaser && Comrades.target(chaser) == ward) {
@@ -762,7 +800,7 @@ public final class BreakOff {
 		chasers.sort((a, b) -> Double.compare(a.distanceToSqr(ward), b.distanceToSqr(ward)));
 		String side = Comrades.side(ward);
 		List<Mob> friends = level.getEntitiesOfClass(Mob.class, ward.getBoundingBox().inflate(COVER_NEAR), a -> a != ward
-			&& a.distanceToSqr(ward) <= COVER_NEAR * COVER_NEAR && coverer(level, a) && Comrades.side(a).equals(side));
+			&& a.distanceToSqr(ward) <= COVER_NEAR * COVER_NEAR && (anyone ? jamCoverer(level, a) : coverer(level, a)) && Comrades.side(a).equals(side));
 		friends.sort((a, b) -> Double.compare(a.distanceToSqr(ward), b.distanceToSqr(ward)));
 		int came = 0;
 		for (Mob a : friends) {
@@ -770,7 +808,7 @@ public final class BreakOff {
 				break;
 			}
 			LivingEntity foe = chasers.get(came % chasers.size());
-			COVERS.put(a, new Cover(ward, foe, now + COVER_TICKS));
+			COVERS.put(a, new Cover(ward, foe, now + ticks));
 			Comrades.aim(a, foe);
 			came++;
 		}
@@ -785,8 +823,13 @@ public final class BreakOff {
 		return l.has(Comrades.Leaning.GUARD) || l.has(Comrades.Leaning.MEDIC);
 	}
 
+	/** Any friend free to fight steps up for someone clearing a jam. */
+	private static boolean jamCoverer(ServerLevel level, Mob a) {
+		return !STATES.containsKey(a) && !COVERS.containsKey(a) && able(level, a) && !Comrades.busy(a);
+	}
+
 	/** Where a cover stands: just in front of the one falling back, toward the foe. */
-	private static Vec3 between(Mob ward, LivingEntity foe) {
+	private static Vec3 between(LivingEntity ward, LivingEntity foe) {
 		Vec3 to = foe.position().subtract(ward.position());
 		double d = Math.sqrt(to.horizontalDistanceSqr());
 		if (d < 1.0E-3) {
@@ -801,7 +844,7 @@ public final class BreakOff {
 		if (c == null) {
 			return false;
 		}
-		if (now > c.until || !STATES.containsKey(c.ward) || !(a.level() instanceof ServerLevel level) || !able(level, a) || !valid(c.foe, a)) {
+		if (now > c.until || !warded(c.ward, now) || !(a.level() instanceof ServerLevel level) || !able(level, a) || !valid(c.foe, a)) {
 			COVERS.remove(a);
 			return false;
 		}

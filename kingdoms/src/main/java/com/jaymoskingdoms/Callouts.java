@@ -74,7 +74,8 @@ public final class Callouts {
 		LINES.put("won", 3);
 		VOICED.add("won");
 		// break off and mend: falling back, cover me, back in, and a leader telling his band to hold (BreakOff; lang/parts/break-off.json)
-		for (String k : new String[] {"fallback", "cover", "back"}) {
+		// (a gun jam's call while clearing it: TaczPerks)
+		for (String k : new String[] {"fallback", "cover", "back", "jammed"}) {
 			LINES.put(k, 2);
 			VOICED.add(k);
 		}

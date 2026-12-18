@@ -19,7 +19,9 @@
 		"InspectMixin",
 		"InspectPlay181",
 		"InspectRunnerAudio199",
-		"InspectShoot199"
+		"InspectShoot199",
+		"JamArmsMixin",
+		"JamPoseMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

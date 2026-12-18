@@ -44,6 +44,9 @@ through MCP config plus Mojang's mappings. Then every part was rewritten for Fab
   - There are three kinds: misfire, failure to eject and feed jam. Guns worked by hand and revolvers only misfire.
   - R clears a jam in that kind's time. Inspect no longer clears, so T only inspects.
   - NPCs that fire through the pack's code wear their guns and jam the same way.
+  - Clearing is shown to everyone near (`Jams.ClearShown`). Their clients draw one shared clear move on any gun's model in
+    first person (`limb/JamPose`, after TaCZ poses the model: `rev173/mixin/JamPoseMixin`), rack the off arm in third person
+    (`JamArmsMixin`), and play the gun's own rack and magazine sounds, plus a case flipping out of a failure to eject.
 - **The TaCZ crosshair stays on.** Overhaul hides it by default; the pack keeps it, as it had it before. It can be
   turned off in the settings.
 - **The future's dead drop Overhaul magazines.** Jaymo's Powers (`GunGear.overhaulMagazine`) calls `MagData.loot` by

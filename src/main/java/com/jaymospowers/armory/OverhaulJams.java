@@ -16,7 +16,7 @@ public final class OverhaulJams {
 	/** On a TaCZ gun's custom data: its jam (0 none; 1 misfire, 2 failure to eject, 3 feed jam). */
 	public static final String KEY = "TaCZOverhaulJam173";
 
-	private static @Nullable Method npcShot, clearTicks, clear;
+	private static @Nullable Method npcShot, beginClear, clear;
 	private static boolean looked;
 
 	private OverhaulJams() {
@@ -38,10 +38,10 @@ public final class OverhaulJams {
 			try {
 				Class<?> jams = Class.forName("vn.taczdof.limb.Jams");
 				npcShot = jams.getMethod("npcShot", LivingEntity.class, ItemStack.class);
-				clearTicks = jams.getMethod("clearTicks", LivingEntity.class, ItemStack.class);
+				beginClear = jams.getMethod("beginNpcClear", LivingEntity.class, ItemStack.class);
 				clear = jams.getMethod("clear", LivingEntity.class, ItemStack.class);
 			} catch (ReflectiveOperationException | LinkageError e) {
-				npcShot = clearTicks = clear = null;
+				npcShot = beginClear = clear = null;
 			}
 		}
 		return npcShot != null;
@@ -60,13 +60,16 @@ public final class OverhaulJams {
 		}
 	}
 
-	/** How long {@code who} takes to clear {@code gun}'s jam (ticks; 0 if it isn't jammed or there's no port). */
-	public static int clearTicks(LivingEntity who, ItemStack gun) {
+	/**
+	 * {@code who} starts clearing {@code gun}'s jam: those nearby see the clear move and hear it, and the "Jammed!" call goes up.
+	 * Answers how long it takes (ticks; 0 if it isn't jammed or there's no port); {@link #clear} when that's up.
+	 */
+	public static int beginClear(LivingEntity who, ItemStack gun) {
 		if (!look() || !jammed(gun)) {
 			return 0;
 		}
 		try {
-			return (int) clearTicks.invoke(null, who, gun);
+			return (int) beginClear.invoke(null, who, gun);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return 0;
 		}

@@ -175,6 +175,8 @@ class Pose:
 		self.offset = {}
 		self.rot = {}
 		self.scale = {}
+		# a turn added after the animation's (the jam clear's cant on the root), as a matrix
+		self.extra = {}
 
 	def layer(self, anim, t, blend):
 		for name, chans in anim.get("bones", {}).items():
@@ -199,16 +201,283 @@ class Pose:
 				self.scale[name] = s
 
 
-def build_pose(anims, layers):
-	"""layers: [(name, t)]: the first and static_bolt_caught and main-track ones replace, shoot and the movement ones add."""
+def build_pose(anims, layers, geo=None, style=0):
+	"""layers: [(name, t)]: the first and static_bolt_caught and main-track ones replace, shoot and the movement ones add;
+	jam_misfire, jam_eject and jam_feed at a share of the clear (0 to 1) add the pack's jam clear (JamPose) on top."""
 	pose = Pose()
 	for i, (name, t) in enumerate(layers):
+		if name.startswith("jam_"):
+			jam_pose(geo, pose, {"jam_misfire": 1, "jam_eject": 2, "jam_feed": 3}[name], t, style)
+			continue
 		anim = anims.get(name)
 		if anim is None:
 			raise SystemExit(f"no animation {name}")
 		blend = name == "shoot" or name.startswith(("walk", "run", "idle"))
 		pose.layer(anim, t, blend)
 	return pose
+
+
+# ---- the jam clear (the port's client/limb/JamPose, the same sums) ---------------------------------------------------
+
+JAM_CANT, JAM_TURN = 38.0, 14.0
+JAM_TRAVEL_SHARE, JAM_TRAVEL_MIN, JAM_TRAVEL_MAX = 0.12, 0.02, 0.1
+JAM_OVER_TOP, JAM_MAG_DROP = 0.035, 0.2
+JAM_SHOULDER = 0.6
+JAM_RACK = [r"^(?!.*carry).*(charg|pull_handle|bolthandle|bolt_pull|^handle$|_handle$).*", r"^slide$",
+			r"^(?!.*(release|lock)).*slide.*", r"^pump$|.*_pump$", r"^bolt$",
+			r"^(?!.*(release|cover|rotate|fix|in_bolt)).*bolt.*", r"^hammer$"]
+
+
+def ease(t, a, b):
+	if t <= a:
+		return 0.0
+	if t >= b:
+		return 1.0
+	x = (t - a) / (b - a)
+	return x * x * (3.0 - 2.0 * x)
+
+
+def bump(t, a, b, c, d):
+	return ease(t, a, b) * (1.0 - ease(t, c, d))
+
+
+def jam_phases(kind, t):
+	"""(cant, reach rack, reach magazine, rack, drop, magazine hidden) at t, as JamPose.Phases.at."""
+	if kind == 3:
+		reach_mag = max(bump(t, 0.10, 0.20, 0.30, 0.36), bump(t, 0.62, 0.70, 0.82, 0.90))
+		reach_rack = bump(t, 0.30, 0.38, 0.62, 0.70)
+		drop = bump(t, 0.20, 0.30, 0.72, 0.82)
+		rack = bump(t, 0.40, 0.46, 0.48, 0.53) + bump(t, 0.54, 0.59, 0.60, 0.65)
+		return bump(t, 0.0, 0.12, 0.88, 1.0), reach_rack, reach_mag, rack, drop, drop > 0.98 and reach_rack > 0.5
+	return bump(t, 0.0, 0.2, 0.8, 1.0), bump(t, 0.15, 0.32, 0.62, 0.8), 0.0, bump(t, 0.36, 0.47, 0.5, 0.6), 0.0, False
+
+
+def jam_chain(geo, pose, name):
+	"""From the root's space to the bone's (the root left out), as JamPose.chain."""
+	m = ident()
+	path = geo.path(name)
+	names = [b.name for b in path]
+	start = names.index("root") + 1 if "root" in names else 0
+	for b in path[start:]:
+		x, y, z = geo.local(b)
+		m = mul(m, tr(*pose.offset.get(b.name, [0.0, 0.0, 0.0])))
+		m = mul(m, tr(x / 16.0, y / 16.0, z / 16.0))
+		m = mul(m, mul(rz(b.rotation[2]), mul(ry(b.rotation[1]), rx(b.rotation[0]))))
+		r = pose.rot.get(b.name)
+		if r:
+			m = mul(m, euler_rot(*r))
+		if b.name in pose.extra:
+			m = mul(m, pose.extra[b.name])
+		m = mul(m, sc(*pose.scale.get(b.name, [1.0, 1.0, 1.0])))
+	return m
+
+
+def jam_pos(geo, pose, name):
+	return list(apply(jam_chain(geo, pose, name), (0.0, 0.0, 0.0)))
+
+
+def jam_arm_point(right, along):
+	"""A point on the first-person arm's middle line in its hand bone, as draw_arm draws it: JamPose.armPoint (9 = the fist,
+	-2 = the arm's top, towards the shoulder)."""
+	side = -1.0 if right else 1.0
+	m = mul(rz(math.pi), mul(tr(side * 5 / 16.0, 2 / 16.0, 0.0), rz(-0.1 * side)))
+	return list(apply(m, (side / 16.0, along / 16.0, 0.0)))
+
+
+def jam_fist(right=False):
+	return jam_arm_point(right, 9.0)
+
+
+def mat3(m):
+	return [[m[i][j] for j in range(3)] for i in range(3)]
+
+
+def mat4(r):
+	return [[r[0][0], r[0][1], r[0][2], 0], [r[1][0], r[1][1], r[1][2], 0], [r[2][0], r[2][1], r[2][2], 0], [0, 0, 0, 1]]
+
+
+def rotation_to(a, b):
+	"""The shortest turn taking unit a onto unit b (4x4)."""
+	cx = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+	s = math.sqrt(sum(v * v for v in cx))
+	c = max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b))))
+	if s < 1e-6:
+		return ident()
+	return axis_angle([v / s for v in cx], math.atan2(s, c))
+
+
+def unit(v):
+	n = math.sqrt(sum(x * x for x in v))
+	return [x / n for x in v] if n > 1e-9 else list(v)
+
+
+def jam_middle(geo, pose, name):
+	"""The middle of what the bone and the bones under it draw (as the model has them), as JamPose.middle: a bone's pivot
+	needn't be anywhere near its cubes."""
+	lo, hi = [1e9] * 3, [-1e9] * 3
+	todo = [geo.bones[name]]
+	while todo:
+		bone = todo.pop()
+		todo.extend(bone.children)
+		for c in bone.cubes:
+			o, sz = c["origin"], c["size"]
+			for i in range(3):
+				lo[i] = min(lo[i], o[i])
+				hi[i] = max(hi[i], o[i] + sz[i])
+	if lo[0] > hi[0]:
+		return jam_pos(geo, pose, name)
+	px, py, pz = geo.bones[name].pivot
+	cx, cy, cz = [(a + b) * 0.5 for a, b in zip(lo, hi)]
+	return list(apply(jam_chain(geo, pose, name), ((cx - px) / 16.0, (py - cy) / 16.0, (cz - pz) / 16.0)))
+
+
+def inv3(m):
+	a = [[m[i][j] for j in range(3)] for i in range(3)]
+	det = (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+		   + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+	if abs(det) < 1e-12:
+		return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+	c = [[(a[(j + 1) % 3][(i + 1) % 3] * a[(j + 2) % 3][(i + 2) % 3] - a[(j + 1) % 3][(i + 2) % 3] * a[(j + 2) % 3][(i + 1) % 3]) / det
+		  for j in range(3)] for i in range(3)]
+	return c
+
+
+def jam_nudge(geo, pose, name, by):
+	if sum(v * v for v in by) < 1e-10:
+		return
+	local = list(by)
+	parent = geo.bones[name].parent
+	if parent and parent != "root":
+		inv = inv3(jam_chain(geo, pose, parent))
+		local = [sum(inv[i][k] * by[k] for k in range(3)) for i in range(3)]
+	o = pose.offset.get(name, [0.0, 0.0, 0.0])
+	pose.offset[name] = [o[i] + local[i] for i in range(3)]
+
+
+def axis_angle(axis, a):
+	x, y, z = axis
+	c, s, t = math.cos(a), math.sin(a), 1 - math.cos(a)
+	return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y, 0], [t * x * y + s * z, t * y * y + c, t * y * z - s * x, 0],
+			[t * x * z - s * y, t * y * z + s * x, t * z * z + c, 0], [0, 0, 0, 1]]
+
+
+def jam_style(assets, gun):
+	"""0 a long gun, 1 a pistol, 2 a pump (a manual shotgun), from the gun's index and data files: JamPose's style."""
+	data = os.path.join(os.path.dirname(os.path.dirname(os.path.normpath(assets))), "data", os.path.basename(os.path.normpath(assets)))
+	try:
+		index = open(os.path.join(data, "index", "guns", gun + ".json")).read()
+		kind = re.search(r'"type"\s*:\s*"(\w+)"', index).group(1)
+	except (OSError, AttributeError):
+		return 0
+	try:
+		bolt = re.search(r'"bolt"\s*:\s*"(\w+)"', open(os.path.join(data, "data", "guns", gun + "_data.json")).read()).group(1)
+	except (OSError, AttributeError):
+		bolt = ""
+	return 1 if kind == "pistol" else 2 if kind == "shotgun" and bolt == "manual_action" else 0
+
+
+def jam_shoulder(geo, pose, name, right):
+	"""Where the arm drawn on the hand bone comes from (JAM_SHOULDER back up it from the fist), as JamPose.shoulder."""
+	m = jam_chain(geo, pose, name)
+	fist = apply(m, jam_fist(right))
+	arm = unit([t - f for t, f in zip(apply(m, jam_arm_point(right, -2.0)), fist)])
+	return [f + a * JAM_SHOULDER for f, a in zip(fist, arm)]
+
+
+def jam_aim(geo, pose, name, right, target, shoulder, q, centre):
+	"""The arm on the hand bone turned about its fist to reach back to its shoulder once the gun is canted by q about
+	centre, its fist then put at target (before the cant): JamPose.aim."""
+	m = jam_chain(geo, pose, name)
+	fist = apply(m, jam_fist(right))
+	arm = unit([t - f for t, f in zip(apply(m, jam_arm_point(right, -2.0)), fist)])
+	seen = [c + v for c, v in zip(centre, apply(q, [x - c for x, c in zip(target, centre)]))]
+	qt = [[q[j][i] for j in range(3)] for i in range(3)]
+	want = [sum(qt[i][k] * (shoulder[k] - seen[k]) for k in range(3)) for i in range(3)]
+	if sum(v * v for v in want) < 1e-8:
+		return
+	r3 = mat3(rotation_to(arm, unit(want)))
+	node = mat3(m)
+	ni = inv3(node)
+	local = [[sum(ni[i][a] * sum(r3[a][b] * node[b][j] for b in range(3)) for a in range(3)) for j in range(3)] for i in range(3)]
+	pose.extra[name] = mul(pose.extra.get(name, ident()), mat4(local))
+	now = list(apply(jam_chain(geo, pose, name), jam_fist(right)))
+	jam_nudge(geo, pose, name, [a - b for a, b in zip(target, now)])
+
+
+def jam_pose(geo, pose, kind, t, style=0):
+	"""The jam clear at share t of it, added to the pose (JamPose.apply)."""
+	b = geo.bones
+	if "lefthand_pos" not in b or "righthand_pos" not in b or "root" not in b:
+		return
+	names = list(b)
+	rack = None
+	for pat in JAM_RACK:
+		for n in names:
+			if re.match(pat, n.lower()):
+				rack = n
+				break
+		if rack:
+			break
+	bolt = next((n for n in names if n.lower() == "bolt" and n != rack), None)
+	if bolt and rack and (rack in [x.name for x in geo.path(bolt)] or bolt in [x.name for x in geo.path(rack)]):
+		bolt = None
+	muzzle = "muzzle_pos" if "muzzle_pos" in b else ("muzzle_flash" if "muzzle_flash" in b else None)
+	cant, reach_rack, reach_mag, racked, drop, mag_hidden = jam_phases(kind, t)
+	grip = jam_pos(geo, pose, "righthand_pos")
+	hand = list(apply(jam_chain(geo, pose, "lefthand_pos"), jam_fist()))
+	shoulder = jam_shoulder(geo, pose, "lefthand_pos", False)
+	grip_fist = list(apply(jam_chain(geo, pose, "righthand_pos"), jam_fist(True)))
+	grip_shoulder = jam_shoulder(geo, pose, "righthand_pos", True)
+	muz = jam_pos(geo, pose, muzzle) if muzzle else [grip[0], grip[1], grip[2] - 0.5]
+	up = [0.0, -1.0, 0.0]
+	back = [g - m for g, m in zip(grip, muz)]
+	length = math.sqrt(sum(v * v for v in back))
+	d = sum(x * y for x, y in zip(back, up))
+	back = [x - u * d for x, u in zip(back, up)]
+	bl = math.sqrt(sum(v * v for v in back))
+	if length < 1e-4 or bl < 1e-4:
+		return
+	back = [v / bl for v in back]
+	travel = min(max(length * JAM_TRAVEL_SHARE, JAM_TRAVEL_MIN), JAM_TRAVEL_MAX)
+	pull = [v * travel * racked for v in back]
+	if rack and style == 2:
+		hold = [h + p for h, p in zip(hand, pull)]
+		jam_nudge(geo, pose, rack, pull)
+	elif rack:
+		hold = [p + q for p, q in zip(jam_middle(geo, pose, rack), pull)]
+		jam_nudge(geo, pose, rack, pull)
+		hold = [h + u * JAM_OVER_TOP * (1.0 if style == 1 else 0.5) for h, u in zip(hold, up)]
+	else:
+		hold = [(g + h) * 0.5 + u * JAM_OVER_TOP + p for g, h, u, p in zip(grip, hand, up, pull)]
+	if bolt:
+		jam_nudge(geo, pose, bolt, pull)
+	dropped = [-u * JAM_MAG_DROP * drop for u in up]
+	mag_at = [p + q for p, q in zip(jam_middle(geo, pose, "magazine") if "magazine" in b else hand, dropped)]
+	if "magazine" in b:
+		jam_nudge(geo, pose, "magazine", dropped)
+		if mag_hidden:
+			pose.scale["magazine"] = [0.0, 0.0, 0.0]
+	move = [(h - c) * reach_rack + (m - c) * reach_mag for h, m, c in zip(hold, mag_at, hand)]
+	jam_nudge(geo, pose, "lefthand_pos", move)
+	q = mul(axis_angle(up, math.radians(JAM_TURN * cant)), axis_angle(back, math.radians(JAM_CANT * cant)))
+	centre = [(g + m) * 0.5 for g, m in zip(grip, muz)]
+	# both arms still reach back to their shoulders, which don't cant with the gun
+	jam_aim(geo, pose, "lefthand_pos", False, [c + m for c, m in zip(hand, move)], shoulder, q, centre)
+	jam_aim(geo, pose, "righthand_pos", True, grip_fist, grip_shoulder, q, centre)
+	if cant > 0:
+		turned = apply(q, centre)
+		shift = [c - u for c, u in zip(centre, turned)]
+		root = b["root"]
+		own = mul(rz(root.rotation[2]), mul(ry(root.rotation[1]), rx(root.rotation[0])))
+		r = pose.rot.get("root")
+		if r:
+			own = mul(own, euler_rot(*r))
+		if "root" in pose.extra:
+			own = mul(own, pose.extra["root"])
+		shift = list(apply(own, shift))
+		o = pose.offset.get("root", [0.0, 0.0, 0.0])
+		pose.offset["root"] = [o[i] + shift[i] for i in range(3)]
+		pose.extra["root"] = mul(pose.extra.get("root", ident()), q)
 
 
 # ---- drawing --------------------------------------------------------------------------------------------------------
@@ -339,6 +608,8 @@ def render_part(canvas, geo, bone, m, pose, tex, hide, arm_skin):
 	r = pose.rot.get(bone.name)
 	if r:
 		m = mul(m, euler_rot(*r))
+	if bone.name in pose.extra:
+		m = mul(m, pose.extra[bone.name])
 	s = pose.scale.get(bone.name, [1.0, 1.0, 1.0])
 	m = mul(m, sc(*s))
 	if bone.name in ("righthand_pos", "lefthand_pos"):
@@ -511,6 +782,8 @@ def point_on(geo, pose, bone, p, m):
 		r = pose.rot.get(b.name)
 		if r:
 			m = mul(m, euler_rot(*r))
+		if b.name in pose.extra:
+			m = mul(m, pose.extra[b.name])
 		m = mul(m, sc(*pose.scale.get(b.name, [1.0, 1.0, 1.0])))
 	px, py, pz = geo.bones[bone].pivot
 	return apply(m, ((p[0] - px) / 16.0, (py - p[1]) / 16.0, (p[2] - pz) / 16.0))
@@ -628,7 +901,7 @@ def main(argv):
 	frames = []
 	for spec in specs:
 		view, layers = parse(spec)
-		pose = build_pose(anims, layers or [("static_idle", 0)])
+		pose = build_pose(anims, layers or [("static_idle", 0)], geo, jam_style(assets, gun))
 		img = render_view(geo, tex, pose, view, (480, 270), zoom_fov if view == "aim" else 70.0, scales,
 						  display.get("third_person_animation", "default"))
 		frames.append((spec, img))
