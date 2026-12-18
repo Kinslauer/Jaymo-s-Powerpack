@@ -82,6 +82,8 @@ public final class Adventurers {
 	/** Those inside come to the door for a newcomer within this far of their table, and this many of them; more for a homecoming. */
 	static final double WELCOME_AT = 7.0, WELCOMED_BY = 24.0;
 	static final int WELCOMERS = 2, WELCOMERS_HOME = 4;
+	/** A rumour's price (emeralds' worth); from the rumour-teller in a map room ({@link TavernRooms}). */
+	static final int RUMOUR = 4, RUMOUR_TOLD = 2;
 	static final long REFILL = 4800L;
 	/** How long one stays before going back to their adventures (ticks: half a day, and up to a day and a half more); one you've talked to, this much longer. */
 	static final int STAY = 12000, STAY_MORE = 36000, STAY_TALKED = 24000;
@@ -282,7 +284,7 @@ public final class Adventurers {
 			if (FOES.remove(v.getUUID()) != null) {
 				v.getNavigation().stop();
 			}
-			if (Hunters.busy(v) || Taverns.busy(v)) {
+			if (Hunters.busy(v) || Taverns.busy(v) || TavernRooms.resting(v)) {
 				continue;
 			}
 			if (tick % 20 == 0 && leave(level, v, now)) {
@@ -299,6 +301,20 @@ public final class Adventurers {
 		if (NEW.contains(v.getUUID()) && v.position().distanceToSqr(Vec3.atCenterOf(place.table())) < WELCOME_AT * WELCOME_AT) {
 			NEW.remove(v.getUUID());
 			welcome(level, v, false);
+		}
+		// the rumour-teller keeps the map room by day (TavernRooms)
+		Vec3 post = TavernRooms.post(level, v);
+		if (post != null) {
+			GroundSeats.standUp(v);
+			if (v.position().distanceToSqr(post) > 1.5 * 1.5) {
+				BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(post), 0.5F, 0);
+				return;
+			}
+			BlockPos lectern = TavernRooms.lectern(level, v);
+			if (lectern != null) {
+				v.getLookControl().setLookAt(lectern.getX() + 0.5, lectern.getY() + 1.0, lectern.getZ() + 0.5);
+			}
+			return;
 		}
 		long move = MOVES.computeIfAbsent(v.getUUID(), id -> now + SIT + v.getRandom().nextInt(SIT));
 		Vec3 table = Vec3.atBottomCenterOf(place.table());
@@ -743,9 +759,37 @@ public final class Adventurers {
 			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.hire", Money.text(player, Money.worth(price))),
 				Money.canPay(player, Money.worth(price)), p -> join(p, v, price)));
 		}
+		if (v.level() instanceof ServerLevel level) {
+			// (Andy's Taverns & Adventurers picks r4 and h4: a rumour, cheaper from the map room's teller; what they'd want here)
+			int rumour = TavernRooms.teller(level, v) ? RUMOUR_TOLD : RUMOUR;
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.rumour", Money.text(player, Money.worth(rumour))),
+				Money.canPay(player, Money.worth(rumour)), p -> rumour(p, v, rumour)));
+			choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.wish"),
+				p -> Speech.sayTo(level, v, p, TavernRooms.wishWords(level, v), Speech.WHITE)));
+		}
 		choices.add(Menus.Choice.of(Component.translatable("adventurer.jaymoskingdoms.ask.leave"), p -> {
 		}));
 		Menus.ask(player, v, words, choices);
+	}
+
+	/** A rumour of a real place near the tavern, for {@code price}; nothing asked if they've heard of nothing. */
+	private static void rumour(ServerPlayer player, VillagerEntityMCA v, int price) {
+		if (!is(v) || !(v.level() instanceof ServerLevel level)) {
+			return;
+		}
+		BlockPos at = Rumours.place(level, v.blockPosition());
+		if (at == null) {
+			Speech.sayTo(level, v, player, Component.translatable("adventurer.jaymoskingdoms.rumour.none"), Speech.WHITE);
+			return;
+		}
+		if (!Money.charge(player, Money.worth(price))) {
+			return;
+		}
+		TavernRooms.take(level, v.blockPosition(), Money.worth(price));
+		Speech.tell(level, v, player, Component.translatable("adventurer.jaymoskingdoms.rumour.told." + level.getRandom().nextInt(3), Rumours.words(v.position(), at)),
+			Speech.GOLD);
+		// (pointed there by someone: if they go, the place's film may say its name)
+		com.jaymoskingdoms.films.PlaceIntros.toldOf(player, at);
 	}
 
 	private static void story(ServerPlayer player, VillagerEntityMCA v, long today) {
@@ -772,6 +816,8 @@ public final class Adventurers {
 				return;
 			}
 			Money.charge(player, Money.worth(price));
+			// (the fee is the guild's: it goes on the tavern's hoard, TavernRooms)
+			TavernRooms.take(level, v.blockPosition(), Money.worth(price));
 		}
 		GroundSeats.standUp(v);
 		v.clearHome();

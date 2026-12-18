@@ -113,6 +113,26 @@ final class Taverns {
 		TAVERNS.computeIfAbsent(level.dimension().identifier() + "/" + key, k -> new Tavern(k, house, level.dimension()));
 	}
 
+	/** The stove of the tavern at {@code house}, as last looked for; null if none. */
+	static @Nullable BlockPos stoveOf(BoundingBox house) {
+		for (Tavern t : TAVERNS.values()) {
+			if (t.house.equals(house)) {
+				return t.stove;
+			}
+		}
+		return null;
+	}
+
+	/** Whether {@code house} is a wayside inn's (its keeper does for it: no tavern staff). */
+	static boolean inn(BoundingBox house) {
+		for (Tavern t : TAVERNS.values()) {
+			if (t.house.equals(house)) {
+				return t.key.contains("/i");
+			}
+		}
+		return false;
+	}
+
 	/** The houses of the taverns known in {@code level}. */
 	static List<BoundingBox> houses(ServerLevel level) {
 		List<BoundingBox> out = new ArrayList<>();
@@ -223,7 +243,12 @@ final class Taverns {
 		return v;
 	}
 
+	/** The chef's stove: the kitchen's if the house has one ({@link TavernRooms}), else a smoker before any other. */
 	private static @Nullable BlockPos stove(ServerLevel level, BoundingBox house) {
+		BlockPos kitchen = TavernRooms.of(level, house).at().get(TavernRooms.Room.KITCHEN);
+		if (kitchen != null && !level.canSeeSky(kitchen.above())) {
+			return kitchen;
+		}
 		BlockPos best = null;
 		for (BlockPos p : BlockPos.betweenClosed(house.minX(), house.minY(), house.minZ(), house.maxX(), house.maxY(), house.maxZ())) {
 			BlockState s = level.getBlockState(p);
@@ -293,6 +318,13 @@ final class Taverns {
 					t.dish = TownWork.serve(level, t.stove);
 					if (t.dish.isEmpty()) {
 						break;
+					}
+					// (the pot-boy or serving girl takes it, and the chef stays at the stove: TavernStaff)
+					if (TavernStaff.carry(level, t.house, v, t.dish)) {
+						t.dish = ItemStack.EMPTY;
+						FED.put(v.getUUID(), now);
+						t.servedAt = now;
+						return;
 					}
 					t.serving = v.getUUID();
 					BUSY.add(chef.getUUID());

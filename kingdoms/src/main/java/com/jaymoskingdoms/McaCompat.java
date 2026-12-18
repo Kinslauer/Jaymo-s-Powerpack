@@ -568,6 +568,8 @@ public final class McaCompat {
 			AdventurerClasses.register();
 			Taverns.register();
 			TavernSounds.register();
+			TavernRooms.register();
+			TavernStaff.register();
 		}
 	}
 
@@ -719,6 +721,11 @@ public final class McaCompat {
 	/** {@link RoadTraders}: with MCA, a road trader tagged {@code tags} at {@code at}, already in the world; null without MCA. */
 	static net.minecraft.world.entity.@Nullable PathfinderMob roadTrader(ServerLevel level, net.minecraft.world.phys.Vec3 at, float yaw, List<String> tags) {
 		return LOADED ? McaBridge.roadTrader(level, at, yaw, tags) : null;
+	}
+
+	/** {@code v} is taken on by a player just now (MCA's mercenary); never without MCA. */
+	static boolean hiredMercenary(net.minecraft.world.entity.npc.villager.Villager v) {
+		return LOADED && McaBridge.hired(v);
 	}
 
 	/** (0.7.299) A visitor for the day ({@link Visitors}) at {@code at}: MCA's villager with MCA, else the game's; already in the world, or null. */
