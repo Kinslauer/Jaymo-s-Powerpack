@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 07:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 12:12). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3699 The Reaper comes out on its own (Kingdoms, 2026-12-18)
+- [ ] #3698 hidden blade - no Stealth requirement, no jamming (Kingdoms, 2026-12-18)
 - [ ] #3697 The Rime Giant and Rime Spectre guard the frost giant's holds (Kingdoms, 2026-12-18)
 - [ ] #3695 Pack optimization picks: no join and leave freezes from Distant Horizons, quieter particles, faster start (Powers, Kingdoms, 2026-12-18)
 - [ ] #3694 Vanilla+: Particle Core's async particle ticking switched off once per install (Kitchen, 2026-12-18)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3640 katana animations - Iai stays drawn until Y, drawn stance, smear, draw/inspect (Powers, Kingdoms, 2026-12-17)
 - [ ] #3639 dual wield animations - hand about, X cross, double sweep (Powers, Kingdoms, 2026-12-17)
 - [ ] #3638 Horseshoes (Kingdoms, 2026-12-17)
-- [ ] #3637 greatsword animations - own stance, swings, shoulder carry, draw, inspect (Powers, Kingdoms, 2026-12-17)
-- [ ] #3636 Branded (Kingdoms, 2026-12-17)
-- …and 1592 older ones.
+- …and 1594 older ones.
 
 ## Health
 
