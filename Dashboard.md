@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3755 Siege engines part 7: walls crack before they break (Kingdoms, 2026-12-18)
 - [ ] #3753 Chrono leap winds up with rewind and motes (Powers, 2026-12-18)
 - [ ] #3752 Taverns' rooms people use, the adventurers' wishes, and a barkeep, pot-boy and healer (Kingdoms, 2026-12-18)
 - [ ] #3751 The repeaters on TaCZ, and no loading bar on crossbows (Powers, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3696 The future's rooftops: crews and camps up top, deadly streets, flashlights with beams and batteries (Powers, Kingdoms, 2026-12-18)
 - [ ] #3695 Pack optimization picks: no join and leave freezes from Distant Horizons, quieter particles, faster start (Powers, Kingdoms, 2026-12-18)
 - [ ] #3694 Vanilla+: Particle Core's async particle ticking switched off once per install (Kitchen, 2026-12-18)
-- [ ] #3693 Boxing gear worn one piece to a hand: strap on, Hands place, snug glove look (Powers, Kingdoms, 2026-12-18)
-- …and 1648 older ones.
+- …and 1649 older ones.
 
 ## Health
 
