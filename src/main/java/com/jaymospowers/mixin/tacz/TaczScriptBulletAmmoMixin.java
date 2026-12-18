@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * TaCZ's gun scripts ask whether there's ammo to use the same way: a WeaponMod bullet counts there too, and Kingdoms' gun
  * shot for our handgonne and arquebus ({@link TaczBulletAmmoMixin}). A reload's rounds are taken out through the script
- * too ({@code consumeAmmoFromPlayer}): when one goes into an early gun, so does a pinch of the shooter's gunpowder.
+ * too ({@code consumeAmmoFromPlayer}): when one goes into an early gun, so does a pinch of the shooter's gunpowder; when a
+ * fire cannon's goes in, which it was (a blaze rod or blaze powder) is marked on the gun.
  */
 @Pseudo
 @Mixin(targets = "com.tacz.guns.item.ModernKineticGunScriptAPI", remap = false)
@@ -30,11 +31,25 @@ abstract class TaczScriptBulletAmmoMixin {
 		return TaczFlintlocks.asTaczAmmo(slot, this.itemStack);
 	}
 
+	/** What blaze the shooter carried as a fire cannon's reload began to take its round ({@link TaczFlintlocks#blaze}). */
+	@org.spongepowered.asm.mixin.Unique
+	private int[] jaymospowers$blazeBefore;
+
+	@Inject(method = "consumeAmmoFromPlayer", at = @At("HEAD"), require = 0)
+	private void jaymospowers$blazeBefore(int needed, CallbackInfoReturnable<Integer> cir) {
+		this.jaymospowers$blazeBefore = TaczFlintlocks.fireCannon(this.itemStack) ? TaczFlintlocks.blaze(this.shooter) : null;
+	}
+
 	@Inject(method = "consumeAmmoFromPlayer", at = @At("RETURN"), require = 0)
 	private void jaymospowers$powderToo(int needed, CallbackInfoReturnable<Integer> cir) {
 		Integer taken = cir.getReturnValue();
 		if (taken != null && taken > 0 && TaczFlintlocks.early(this.itemStack)) {
 			TaczFlintlocks.takePowder(this.shooter);
 		}
+		// a fire cannon's round: the rod or the powder, marked on the gun for Kingdoms to fire
+		if (taken != null && taken > 0 && this.jaymospowers$blazeBefore != null) {
+			TaczFlintlocks.noteCharge(this.itemStack, this.shooter, this.jaymospowers$blazeBefore);
+		}
+		this.jaymospowers$blazeBefore = null;
 	}
 }

@@ -456,14 +456,20 @@ public final class Workshop {
 		// (the TaCZ ones with TaCZ in)
 		wares.add(EarlyGuns.Rung.HANDGONNE.stack());
 		wares.add(EarlyGuns.Rung.ARQUEBUS.stack());
-		BuiltInRegistries.ITEM.getOptional(Identifier.parse("weaponmod:flintlock")).ifPresent(i -> wares.add(new ItemStack(i)));
+		// (the flintlock pistol: Jaymo's Powers' TaCZ one with TaCZ in, the player's own and every NPC's)
+		ItemStack pistol = TaczGuns.LOADED ? TaczGuns.gun(Pirates.TACZ_PISTOL) : ItemStack.EMPTY;
+		if (pistol.isEmpty()) {
+			BuiltInRegistries.ITEM.getOptional(Identifier.parse("weaponmod:flintlock")).ifPresent(i -> wares.add(new ItemStack(i)));
+		} else {
+			wares.add(pistol);
+		}
 		BuiltInRegistries.ITEM.getOptional(Identifier.parse("weaponmod:musket")).ifPresent(i -> wares.add(new ItemStack(i)));
 		boolean changed = false;
 		for (ItemStack ware : wares) {
 			// (every TaCZ gun is the one item: told apart by its gun id)
 			if (offers.stream().noneMatch(o -> ItemStack.isSameItemSameComponents(o.getResult(), ware))) {
 				EarlyGuns.Rung rung = EarlyGuns.Rung.of(ware);
-				String path = rung != null ? rung.id() : BuiltInRegistries.ITEM.getKey(ware.getItem()).getPath();
+				String path = rung != null ? rung.id() : TaczGuns.is(ware, Pirates.TACZ_PISTOL) ? "flintlock" : BuiltInRegistries.ITEM.getKey(ware.getItem()).getPath();
 				int price = switch (path) {
 					case "handgonne" -> HANDGONNE_PRICE;
 					case "arquebus" -> ARQUEBUS_PRICE;

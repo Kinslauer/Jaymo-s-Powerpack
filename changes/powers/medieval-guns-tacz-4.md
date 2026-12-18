@@ -1,0 +1,6 @@
+# The fire cannon on TaCZ, and a one-handed pistol
+- With TaCZ in, Kingdoms' **fire cannon** is a TaCZ gun: the musketoon's frame in red iron with a blackened blaze chamber and glowing slits, and its own roar. Andy, 2026-12-18: "make all the medieval weapons into tacz".
+- You load it with R. It takes a blaze rod (a lance of fire) or blaze powder (a blast up close) out of your pack, as before, and the gun remembers which went in. Old fire cannons in your inventory swap to the new one and keep their charge.
+- **The flintlock pistol is held in one hand** in third person (Andy: "rework the model so it is smaller and fits in one hand, right now the third person model holds it with two"). The gun arm comes up along the look and the other hangs free, for the second pistol of a brace. The pistol is also drawn smaller in the hand and on the ground, about two thirds of the forearm. The Void Flintlock does the same. NPCs holding one get the same hold.
+- Pose sheets: art/guns/tacz/fire_cannon-poses.png, flintlock_pistol-poses.png, void_flintlock-poses.png. Classes: armory/TaczFlintlocks (FIRE_CANNON, fireCannon, blaze, noteCharge), mixin/tacz/TaczScriptBulletAmmoMixin, client/armory/TaczOneHand (new); tools/gen_tacz_flintlocks.py, tools/tacz_preview.py.
+- Built; not played.

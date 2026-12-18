@@ -73,6 +73,15 @@ public final class TaczFlintlocks {
 	public static final TagKey<Item> EARLY_SHOT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("jaymoskingdoms", "gun_shot"));
 	/** The early guns' TaCZ ammo, which their shot and powder stand for ({@link #asTaczAmmo}); nobody carries it. */
 	static final String LOOSE_BALL = "loose_ball";
+	/**
+	 * Kingdoms' fire cannon (the Flame Avatars' gun), ours on TaCZ since the same day: Kingdoms' item id, the gun name,
+	 * its TaCZ ammo (which a blaze rod or blaze powder stands for, {@link #asTaczAmmo}; nobody carries it), and the mark
+	 * on the gun of which went in ({@link #CHARGE_KEY}: {@code rod}, a lance of fire, or {@code powder}, a blast), which
+	 * Kingdoms' FireCannon fires.
+	 */
+	public static final String FIRE_CANNON = "fire_cannon";
+	static final String KINGDOMS_FIRE_CANNON = "jaymoskingdoms:fire_cannon", BLAZE_CHARGE = "blaze_charge";
+	public static final String CHARGE_KEY = "JaymoFireCharge";
 	/** Our bayonet muskets' gun names, before the metal ({@code jaymospowers:musket_bayonet_iron}). */
 	public static final String BAYONET = "musket_bayonet_";
 	/** WeaponMod's bayonet metals, each a bayonet musket of ours. */
@@ -109,6 +118,7 @@ public final class TaczFlintlocks {
 			}
 			stacks.add(TaczGuns.flintlock(MUSKETOON, 0));
 			stacks.add(TaczGuns.flintlock(HANDGONNE, 0));
+			stacks.add(TaczGuns.flintlock(FIRE_CANNON, 0));
 			stacks.add(TaczGuns.flintlock(ARQUEBUS, 0));
 			stacks.add(TaczGuns.flintlockAmmo("musket_ball", 1));
 			stacks.add(TaczGuns.flintlockAmmo("shot", 1));
@@ -169,6 +179,8 @@ public final class TaczFlintlocks {
 				return HANDGONNE;
 			case KINGDOMS_ARQUEBUS:
 				return ARQUEBUS;
+			case KINGDOMS_FIRE_CANNON:
+				return FIRE_CANNON;
 			default:
 				break;
 		}
@@ -188,7 +200,7 @@ public final class TaczFlintlocks {
 
 	/** Whether WeaponMod's (or Kingdoms') gun {@code stack} is loaded: Kingdoms' musketoon and early guns hold their ball as a charge. */
 	private static boolean oldLoaded(ItemStack stack, String kind) {
-		if (MUSKETOON.equals(kind) || HANDGONNE.equals(kind) || ARQUEBUS.equals(kind)) {
+		if (MUSKETOON.equals(kind) || HANDGONNE.equals(kind) || ARQUEBUS.equals(kind) || FIRE_CANNON.equals(kind)) {
 			return !stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.EMPTY).isEmpty();
 		}
 		return Boolean.TRUE.equals(DualFlintlocks.loaded(stack));
@@ -217,6 +229,12 @@ public final class TaczFlintlocks {
 		}
 		if (stack.has(DataComponents.CUSTOM_NAME)) {
 			out.set(DataComponents.CUSTOM_NAME, stack.get(DataComponents.CUSTOM_NAME));
+		}
+		if (FIRE_CANNON.equals(kind) && oldLoaded(stack, kind)) {
+			// (what it was loaded with goes with it: powder is a blast, a rod a lance)
+			boolean powder = stack.getOrDefault(DataComponents.CHARGED_PROJECTILES, net.minecraft.world.item.component.ChargedProjectiles.EMPTY)
+				.contains(net.minecraft.world.item.Items.BLAZE_POWDER);
+			net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, out, tag -> tag.putString(CHARGE_KEY, powder ? "powder" : "rod"));
 		}
 		if (HANDGONNE.equals(kind) || ARQUEBUS.equals(kind)) {
 			// (an early gun off the Tool Station keeps its barrel's forging grade, which its ball's blow goes by, and whatever
@@ -253,6 +271,38 @@ public final class TaczFlintlocks {
 				return;
 			}
 		}
+	}
+
+	/** Our fire cannon (Kingdoms' on TaCZ): loaded with blaze, its lance or blast fired by Kingdoms. */
+	public static boolean fireCannon(ItemStack gun) {
+		return FIRE_CANNON.equals(TaczGuns.flintlockName(gun));
+	}
+
+	/** How many blaze rods and how much blaze powder {@code who} carries (to tell which a reload took). */
+	public static int[] blaze(@Nullable LivingEntity who) {
+		int[] out = new int[2];
+		if (who instanceof Player player) {
+			var inventory = player.getInventory();
+			for (int i = 0; i < inventory.getContainerSize(); i++) {
+				ItemStack stack = inventory.getItem(i);
+				if (stack.is(net.minecraft.world.item.Items.BLAZE_ROD)) {
+					out[0] += stack.getCount();
+				} else if (stack.is(net.minecraft.world.item.Items.BLAZE_POWDER)) {
+					out[1] += stack.getCount();
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * A reload of the fire cannon {@code gun} took its round: what {@code who} carried before ({@link #blaze}) against now
+	 * says which went in, marked on the gun ({@link #CHARGE_KEY}; a rod when nothing was taken, in creative).
+	 */
+	public static void noteCharge(ItemStack gun, @Nullable LivingEntity who, int[] before) {
+		int[] now = blaze(who);
+		String charge = now[1] < before[1] && now[0] >= before[0] ? "powder" : "rod";
+		net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.putString(CHARGE_KEY, charge));
 	}
 
 	/** Our handgonne or arquebus (Kingdoms' early guns on TaCZ): loaded with loose powder and shot, fired by Kingdoms. */
@@ -379,6 +429,14 @@ public final class TaczFlintlocks {
 	 * ({@link #hasPowder}, the TaCZ ammo mixins); for any other gun, {@link #asTaczAmmo(ItemStack)}.
 	 */
 	public static ItemStack asTaczAmmo(ItemStack stack, @Nullable ItemStack gun) {
+		if (gun != null && TaczGuns.LOADED && fireCannon(gun)) {
+			// the fire cannon's rounds: a blaze rod or blaze powder
+			if (!stack.is(net.minecraft.world.item.Items.BLAZE_ROD) && !stack.is(net.minecraft.world.item.Items.BLAZE_POWDER)) {
+				return stack;
+			}
+			ItemStack charge = TaczGuns.modernAmmo(JaymosPowers.MOD_ID + ":" + BLAZE_CHARGE, stack.getCount());
+			return charge.isEmpty() ? stack : charge;
+		}
 		if (gun == null || !TaczGuns.LOADED || !early(gun)) {
 			return asTaczAmmo(stack);
 		}
@@ -456,6 +514,7 @@ public final class TaczFlintlocks {
 			case MUSKETOON -> GunBlast.Gun.MUSKETOON;
 			case HANDGONNE -> GunBlast.Gun.HANDGONNE;
 			case ARQUEBUS -> GunBlast.Gun.ARQUEBUS;
+			case FIRE_CANNON -> GunBlast.Gun.FIRE_CANNON;
 			default -> null;
 		};
 	}
