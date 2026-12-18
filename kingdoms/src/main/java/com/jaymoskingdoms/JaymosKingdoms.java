@@ -251,6 +251,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (2026-12-17) what's taken off a player is marked theirs, and whoever has it can be met again; robbed where you fell
 		TakenGear.register();
 		Muggings.register();
+		DownedFoes.register();
+		HandProps.register();
+		Allegiances.register();
 		DevCommands.register();
 		// 0.5.2: the mine the builders dig first (it wraps their brain; Debris wraps it in turn) and its attachment
 		LOGGER.debug("mine attachment: {}", Mines.MINES);
