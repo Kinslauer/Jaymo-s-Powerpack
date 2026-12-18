@@ -17076,3 +17076,8 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Old Kingdoms handgonnes and arquebuses (held, carried, stored, on the ground, and fresh off the Tool Station) turn into the TaCZ ones, keeping their forging grade and a Gunsmith's mark.
 - Pose sheets: art/guns/tacz/handgonne-poses.png and arquebus-poses.png. Classes: armory/TaczFlintlocks (early, asTaczAmmo with the gun, hasPowder, takePowder), mixin/tacz TaczBulletAmmoMixin and TaczScriptBulletAmmoMixin, client TaczBulletAmmoClientMixin and TaczBulletAmmoAnimMixin; tools/gen_tacz_flintlocks.py.
 - Built; not played.
+
+## 0.36.45 (2026-12-18): Downed crawlers stop spinning and wandering into water (#3722)
+
+- A downed NPC crawling away from a foe now keeps the spot it picked while that foe stays put (it used to pick a new random spot every second and swing round to it), only picks dry ground, and turns at most 8 degrees a tick while it crawls. Andy's clip: a downed body on an island shore spun on the spot and was flung out over the water. `DownedCrawl` (`KEEP_SPOT_MOVED`, `DRY_TRIES`, `CRAWL_TURN`).
+- Built; not played.

@@ -27113,3 +27113,8 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - Marksman perks on the TaCZ ones come in the next patch.
 - Classes: EarlyGuns (hookTacz, taczFired, touchOff, Rung.stack, load/unload), TaczGuns (rounds, setRounds), PowersCompat.gunSound, Workshop, RangedArts.
 - Built; not played.
+
+## 0.22.67 (2026-12-18): Walkers' path help skips downed bodies (#3722)
+
+- `PathNavigationMixin` no longer runs `Unstick` (hops and the water heave), `GapJumps`, `Climbing` or `Passages` for a downed body crawling its own path (Powers' `DownedCrawl`). The heave out of the water and the stuck-hop were what flung the downed NPC on the shore into the air. `Unstick.State.reset` is public for this.
+- Built; not played.
