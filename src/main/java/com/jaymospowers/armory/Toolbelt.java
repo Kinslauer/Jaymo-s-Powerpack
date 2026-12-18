@@ -195,6 +195,77 @@ public final class Toolbelt {
 		return stored;
 	}
 
+	/**
+	 * Takes belt slot {@code slot}'s thing (numbered as in {@link #all}) into {@code player}'s empty off hand: the partner the
+	 * grip switch draws for a weapon too light for both hands ({@code combat.DualWield}; Andy, 2026-12-18: "GRIP switching
+	 * doesnt account for weapons in the toolbelt"). False if the off hand isn't empty or the slot has nothing to give.
+	 */
+	public static boolean drawToOffHand(ServerPlayer player, int slot) {
+		if (!player.getOffhandItem().isEmpty() || slot < 0) {
+			return false;
+		}
+		if (slot < BASE) {
+			List<ItemStack> base = base(player);
+			ItemStack stored = base.get(slot);
+			if (stored.isEmpty()) {
+				return false;
+			}
+			base.set(slot, ItemStack.EMPTY);
+			setBase(player, base);
+			player.setItemInHand(InteractionHand.OFF_HAND, stored);
+			player.containerMenu.broadcastChanges();
+			return true;
+		}
+		List<ItemStack> tools = ToolBeltCompat.tools(player);
+		if (slot - BASE >= tools.size() || tools.get(slot - BASE).isEmpty()) {
+			return false;
+		}
+		// (the belt mod's own swap, into the off hand)
+		ToolBeltCompat.swap(player, slot - BASE, InteractionHand.OFF_HAND);
+		return !player.getOffhandItem().isEmpty();
+	}
+
+	/**
+	 * Hangs {@code player}'s off-hand thing on the belt: on slot {@code prefer} (numbered as in {@link #all}; -1 for none) if
+	 * that is empty and takes it, else on the first empty slot that does. The slot it went on, or -1 when nowhere.
+	 */
+	public static int stowOffHand(ServerPlayer player, int prefer) {
+		ItemStack off = player.getOffhandItem();
+		if (off.isEmpty()) {
+			return -1;
+		}
+		List<ItemStack> all = all(player);
+		if (prefer >= 0 && prefer < all.size() && all.get(prefer).isEmpty() && hangs(player, prefer, off)) {
+			hangOff(player, prefer);
+			return player.getOffhandItem().isEmpty() ? prefer : -1;
+		}
+		for (int i = 0; i < all.size(); i++) {
+			if (all.get(i).isEmpty() && hangs(player, i, off)) {
+				hangOff(player, i);
+				return player.getOffhandItem().isEmpty() ? i : -1;
+			}
+		}
+		return -1;
+	}
+
+	/** Whether empty belt slot {@code slot} would take {@code stack}. */
+	private static boolean hangs(Player player, int slot, ItemStack stack) {
+		return slot < BASE ? fits(stack) : ToolBeltCompat.holds(stack) && !Baubles.hipItem(stack) && !ToolBeltCompat.hipItemIn(player, slot - BASE);
+	}
+
+	/** Puts the off hand's thing on empty belt slot {@code slot}. */
+	private static void hangOff(ServerPlayer player, int slot) {
+		if (slot < BASE) {
+			List<ItemStack> base = base(player);
+			base.set(slot, player.getOffhandItem());
+			player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			setBase(player, base);
+			player.containerMenu.broadcastChanges();
+		} else {
+			ToolBeltCompat.swap(player, slot - BASE, InteractionHand.OFF_HAND);
+		}
+	}
+
 	/** A base slot: its thing to hand (a shield to the off hand) and the held thing into it, or the held thing into it when empty. */
 	private static void baseSlot(ServerPlayer player, int slot) {
 		List<ItemStack> base = base(player);

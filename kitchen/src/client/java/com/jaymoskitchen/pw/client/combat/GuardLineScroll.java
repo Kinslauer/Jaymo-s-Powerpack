@@ -52,6 +52,11 @@ public final class GuardLineScroll {
 		// (Hellish Quart picks) past the low line the long guard, past the high line the hanging guard, if the weapon holds them
 		int from = GuardStances.form(player);
 		int to = GuardStances.stepped(player, from, step);
+		if (to == from) {
+			// (Andy, 2026-12-18: "if you dont have access to hanging or long guard, then scrolling further in that direction
+			// shouldnt refresh") nothing past this line for what's in hand: the notch is taken and nothing changes or shows
+			return true;
+		}
 		long now = player.level().getGameTime();
 		if (from != onStance) {
 			// (put there some other way, or before this session: it has had its time)
