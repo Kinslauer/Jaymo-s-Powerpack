@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 12:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3720 gun keys win over powers, T inspects, rounds stack in loaded mags (Powers, 2026-12-18)
 - [ ] #3719 future crews - "you're from the past" talk (Powers, 2026-12-18)
 - [ ] #3718 road page figure shows in spectator (Kingdoms, 2026-12-18)
 - [ ] #3717 future folk labels - Unknown Male/Female, Frostborn, Android/Gynoid; hearts only close (Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3661 Stealth: looking up, the two-zone view, lights going out, bodies thudding, every guard a little different (Kingdoms, Kitchen, 2026-12-17)
 - [ ] #3660 Tip cards for why you were seen (Powers, Kingdoms, 2026-12-17)
 - [ ] #3659 ] wheel: Hood on the Utility page (Powers, 2026-12-17)
-- [ ] #3658 claws rake: their own set, pairs, streaks, draw and inspect (Powers, Kingdoms, 2026-12-17)
-- …and 1614 older ones.
+- …and 1615 older ones.
 
 ## Health
 
