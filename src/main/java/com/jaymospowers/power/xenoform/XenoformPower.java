@@ -1213,6 +1213,8 @@ public final class XenoformPower implements Power {
 			// (patch 6) a one-off move (Nadir's Three Worlds Film): no Ultimate form, no flash of its own
 			if (down && form.onUltimate(player, live)) {
 				Mastery.used(player);
+			} else if (!down) {
+				form.onUltimateRelease(player, live);
 			}
 			return;
 		}

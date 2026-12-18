@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Nadir's Star (sneak + C, looking at the sun or the moon), from the Hand of God mod (ideas only; it is All Rights
- * Reserved): Nadir reaches up and pulls the light down out of the sky. It comes down over {@link #PULL_TICKS} and hangs
+ * Nadir's Star (sneak + C held on the sun or the moon, {@link NadirSky}), from the Hand of God mod (ideas only; it is
+ * All Rights Reserved): Nadir reaches up and pulls the light down out of the sky. It comes down over {@link #PULL_TICKS} and hangs
  * over the hand, a ball of burning gold (the sun) or cold silver (the moon); press sneak + C again and it is thrown
  * where you look. Where it lands it strikes like our largest meteor (Andy, 2026-11-25: "the sun and moon throw should
  * deal damage equivalent to the largest meteor or spirit bomb"): {@link GravityMeteor#fullStrike}, the crater stays.
@@ -105,8 +105,9 @@ public final class NadirStar {
 		if (now < next) {
 			return "star_wait";
 		}
-		if (!level.dimensionType().hasSkyLight() || !level.canSeeSky(player.blockPosition().above())) {
-			return "star_no_sky";
+		String why = looking(player);
+		if (why != null) {
+			return why;
 		}
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
@@ -115,15 +116,35 @@ public final class NadirStar {
 		double cos = Math.cos(Math.toRadians(AIM_DEGREES));
 		boolean sunSeen = sun.y > ABOVE_HORIZON && sun.dot(look) >= cos;
 		boolean moonSeen = moon.y > ABOVE_HORIZON && moon.dot(look) >= cos;
-		if (!sunSeen && !moonSeen) {
-			return "star_none";
-		}
 		boolean isSun = sunSeen && (!moonSeen || sun.dot(look) >= moon.dot(look));
 		Vec3 from = eye.add((isSun ? sun : moon).scale(SKY_DISTANCE));
 		STARS.put(player.getUUID(), new Star(player.getUUID(), isSun, level, from, now));
 		level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2.0F, 0.4F);
 		level.playSound(null, eye.x, eye.y, eye.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.8F, 0.5F);
 		return null;
+	}
+
+	/**
+	 * Whether {@code player} is out under the sky looking at the sun or the moon (above the horizon, within
+	 * {@link #AIM_DEGREES}): null if so, else the message key that says why not ({@code star_no_sky}, {@code star_none}).
+	 */
+	public static @Nullable String looking(ServerPlayer player) {
+		ServerLevel level = player.level();
+		if (!level.dimensionType().hasSkyLight() || !level.canSeeSky(player.blockPosition().above())) {
+			return "star_no_sky";
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 sun = skyward(level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye));
+		Vec3 moon = skyward(level.environmentAttributes().getValue(EnvironmentAttributes.MOON_ANGLE, eye));
+		double cos = Math.cos(Math.toRadians(AIM_DEGREES));
+		boolean seen = sun.y > ABOVE_HORIZON && sun.dot(look) >= cos || moon.y > ABOVE_HORIZON && moon.dot(look) >= cos;
+		return seen ? null : "star_none";
+	}
+
+	/** Whether {@code player} has a sun or moon of theirs out (coming down, held or thrown): sneak + C is its. */
+	public static boolean out(ServerPlayer player) {
+		return STARS.containsKey(player.getUUID());
 	}
 
 	/**

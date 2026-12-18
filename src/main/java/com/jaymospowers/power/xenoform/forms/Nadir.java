@@ -42,8 +42,7 @@ import net.minecraft.world.phys.Vec3;
  * ({@link com.jaymospowers.power.xenoform.XenoVoices}), and only to a band that has ascended and been corrupted.
  * <ul>
  * <li>R, Beacon: tap to pick a player, anywhere in the world (they show through everything, to everyone, for a
- * moment); hold for {@link #PHASE_HOLD} ticks to phase to them, whatever world they're in. Sneak + R is the
- * Celestial Hold and sprint + R the Celestial Turn ({@link NadirSky}), once the Hand of God power's.</li>
+ * moment); hold for {@link #PHASE_HOLD} ticks to phase to them, whatever world they're in.</li>
  * <li>G, the Rift ({@link NadirRift}): tap at a creature for Recursive Drop, at nothing to blink; hold to Surface;
  * sneak + G opens the Void Pocket ({@link com.jaymospowers.power.xenoform.nadir.NadirStash}).</li>
  * <li>V, the Graviton ({@link NadirGraviton}): at a creature, Heavy Hand (tap yank, hold slam; sneaking, shove and
@@ -51,8 +50,11 @@ import net.minecraft.world.phys.Vec3;
  * <li>B, the Command ({@link NadirRules}): the Rules screen, where the void writes what the world must do.</li>
  * <li>From the Hand of God mod (all rights reserved: ideas only): sprint + V at a creature, the Grip ({@link NadirGrip}:
  * held, G crushes it in, B tears it apart, let go to throw); sprint + G, the Snap to dust ({@link NadirSnap}); sneak + B
- * erases, sprint + B erases a cone ({@link NadirErase}); sneak + C pulls down the sun or moon to throw
- * ({@link NadirStar}); sprint + C, the Reality wave of another land, which goes back ({@link NadirReality}).</li>
+ * erases, sprint + B erases a cone ({@link NadirErase}); sprint + C, the Reality wave of another land, which goes back
+ * ({@link NadirReality}).</li>
+ * <li>Sneak + C at the sun or the moon, the sky ({@link NadirSky}; Andy, 2026-12-18: the Hand of God power's Celestial
+ * Hold and Turn are Nadir's): a tap holds them still, a press dragged across the sky and let go turns it, and staying on
+ * the light for a long hold pulls it down to throw ({@link NadirStar}).</li>
  * <li>C (ascended), the Three Worlds Film ({@link NadirFilm}): a short skippable film of the Overworld, the Nether and
  * the Aether flashing up behind what you look at, then a heavy blow. Only a picture: no portal, no new realm.</li>
  * </ul>
@@ -143,9 +145,10 @@ public final class Nadir extends XenoForm {
 	/** C: the Three Worlds Film at what you look at. Nadir stays Nadir; only the move's own cooldown runs. */
 	@Override
 	public boolean onUltimate(ServerPlayer player, XenoformPower.Live live) {
-		// sneak + C, the sun or moon; sprint + C, the Reality wave: each keeps its own cooldown, apart from the film's
+		// sneak + C, the sky (NadirSky: hold, turn or the sun or moon pulled down); sprint + C, the Reality wave: each keeps
+		// its own cooldown, apart from the film's
 		if (player.isShiftKeyDown() || player.isSprinting()) {
-			String why = player.isShiftKeyDown() ? NadirStar.press(player) : NadirReality.cast(player);
+			String why = player.isShiftKeyDown() ? NadirSky.press(player) : NadirReality.cast(player);
 			if (why != null) {
 				say(player, why);
 			}
@@ -164,17 +167,18 @@ public final class Nadir extends XenoForm {
 		return true;
 	}
 
+	/** C let go: a sneak + C press on the sky ends in a hold or a turn ({@link NadirSky#release}). */
+	@Override
+	public void onUltimateRelease(ServerPlayer player, XenoformPower.Live live) {
+		String why = NadirSky.release(player);
+		if (why != null) {
+			say(player, why);
+		}
+	}
+
 	@Override
 	public void onKey(ServerPlayer player, XenoformPower.Live live, PowerKey key, boolean down) {
 		if (key == PowerKey.ABILITY_1) {
-			if (down && (player.isShiftKeyDown() || player.isSprinting())) {
-				// sneak + R holds the sky still, sprint + R turns it (NadirSky): each keeps its own wait, apart from the Beacon's
-				String why = player.isShiftKeyDown() ? NadirSky.hold(player) : NadirSky.turn(player);
-				if (why != null) {
-					say(player, why);
-				}
-				return;
-			}
 			if (down) {
 				if (!ready(player, live, R)) {
 					return;
