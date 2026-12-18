@@ -4948,3 +4948,11 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 - Only with Jaymo's Powers (its held parts work the same way); Vanilla+ is unchanged.
 - `corpse/CorpseEntity` (`bareRibcage`, `oneHanded`, `takeUp`, `tossHold` tap share, pickup hint `message.jaymoskitchen.corpse.ribcage`), client `mixin/MinecraftUseMixin`, `client/corpse/TossHoldClient.startPlain`.
 - Built; not played.
+
+## 0.9.61 (2026-12-18): carried bodies - a corpse in your arms is set down with a tap and thrown with a hold (#3737)
+
+- **A corpse in your arms** (Andy's picks, 2026-12-18): tap right-click to set it down on the block you look at (in reach), else in front of you, never dropped; in the air you're told to land first; in the saddle it's slung over the horse as before. Hold right-click and let go to throw it, harder the longer, full at 1 s (under a quarter second is a tap). A butcher block, meat hook, campfire, great spit, butcher villager or horse still takes it with a tap. Vanilla+ gets the same tap and hold; its Shift tap (put down and search) and Shift hold (throw) stay.
+- **With Jaymo's Powers, Shift + right-click** opens the body menu on a corpse in your arms: Search (set down in front of you and searched), Set down, Drag instead, Throw. On one you're dragging: Lift, Throw, Let go, as before (it used to be a tap on the body). Dragging with Powers: a tap of right-click lets go, a hold heaves.
+- Hints: a carried corpse now says its controls with Powers; the drag hint and Vanilla+'s carry card are updated (no more "right-click the air: drop it").
+- `corpse/CorpseEntity` (`setDownTap`, `lookedSpot`, `searchFromArms`, `dragInstead`, `tossHold` plain tap, `heaveHold` tap lets go), `corpse/CorpseMenu` rows, `net/Payloads.HeldMenu`, client `mixin/MinecraftUseMixin`, `client/corpse/CarryCard`.
+- Built; not played.
