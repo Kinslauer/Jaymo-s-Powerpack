@@ -237,6 +237,10 @@ final class SiegeTrain {
 	}
 
 	private static void poof(ServerLevel level, Entity engine) {
+		if (engine instanceof FieldMortar mortar && mortar.taken()) {
+			// (siege-mangonel) a player took it when its crew fell: it's theirs now
+			return;
+		}
 		level.sendParticles(ParticleTypes.POOF, engine.getX(), engine.getY() + 1.0, engine.getZ(), 12, 0.6, 0.6, 0.6, 0.02);
 		engine.ejectPassengers();
 		engine.discard();

@@ -253,6 +253,12 @@ public abstract class SiegeEngine extends Entity {
 		this.entityData.set(LAY, (this.minLay() + this.maxLay()) * 0.5F);
 	}
 
+	/** (siege-mangonel) Taken whole from an abandoned war party's engine by {@code by} ({@link SiegeTakeover}). */
+	void takenOver(Player by) {
+		this.setDown(by);
+		this.entityData.set(BUILT, this.parts().size());
+	}
+
 	public @Nullable UUID owner() {
 		return this.owner;
 	}

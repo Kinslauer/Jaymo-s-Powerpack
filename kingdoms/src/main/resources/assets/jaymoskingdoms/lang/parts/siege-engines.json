@@ -68,5 +68,11 @@
   "item.jaymoskingdoms.siege_tower_plans.tip": "A timber tower six blocks high, built where it's needed: two blocks out from a wall. Use it with an empty hand to climb the ladder inside to its top, then walk off onto the wall. Use it again from the top to climb back down.",
   "entity.jaymoskingdoms.siege_tower": "Siege Tower",
   "hud.jaymoskingdoms.engine.siege_tower.climb": "Use with an empty hand to climb to the top",
-  "hud.jaymoskingdoms.engine.siege_tower.blocked": "There's no room on top"
+  "hud.jaymoskingdoms.engine.siege_tower.blocked": "There's no room on top",
+  "item.jaymoskingdoms.mangonel_plans": "Mangonel Plans",
+  "item.jaymoskingdoms.mangonel_plans.tip": "A stone thrower on wheels: lighter than a trebuchet and shorter reaching, but it can be pushed or hitched. Winch the arm down, put a stone or a fire pot in the cup, and loose.",
+  "entity.jaymoskingdoms.field_mangonel": "Mangonel",
+  "hud.jaymoskingdoms.engine.field_mangonel.winch": "Use with an empty hand to winch the arm down (%s of %s)",
+  "hud.jaymoskingdoms.engine.field_mangonel.load": "Put a stone or a fire pot in the cup",
+  "hud.jaymoskingdoms.engine.taken": "The %s is yours now"
 }

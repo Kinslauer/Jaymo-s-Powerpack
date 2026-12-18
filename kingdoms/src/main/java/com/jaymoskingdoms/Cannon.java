@@ -375,6 +375,16 @@ public final class Cannon extends Entity {
 		return this.position().add(new Vec3(0.0, 0.0, -1.6).yRot(-this.getYRot() * Mth.DEG_TO_RAD));
 	}
 
+	/** (siege-mangonel) A war party's field gun, its crew all gone and no one on it: a player with an empty hand takes it as their own bombard ({@link SiegeTakeover}). A kingdom's own is never taken. */
+	@Override
+	public net.minecraft.world.InteractionResult interact(Player player, net.minecraft.world.InteractionHand hand, Vec3 location) {
+		if (!(this.level() instanceof ServerLevel level)) {
+			return net.minecraft.world.InteractionResult.SUCCESS;
+		}
+		return this.haul != null && this.getPassengers().isEmpty() && SiegeTakeover.may(level, this.haul, player, hand)
+			? SiegeTakeover.take(level, this, Bombard.TYPE, player) : net.minecraft.world.InteractionResult.PASS;
+	}
+
 	@Override
 	public boolean isPickable() {
 		return !this.isRemoved();

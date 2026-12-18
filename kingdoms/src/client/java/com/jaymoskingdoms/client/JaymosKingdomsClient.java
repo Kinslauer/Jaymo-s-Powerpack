@@ -116,6 +116,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.CoveredRam.TYPE, CoveredRamRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.Mantlet.TYPE, MantletRenderer::new);
 		EntityRenderers.register(com.jaymoskingdoms.SiegeTower.TYPE, SiegeTowerRenderer::new);
+		EntityRenderers.register(com.jaymoskingdoms.FieldMangonel.TYPE, FieldMangonelRenderer::new);
 		SiegeEngineClient.register();
 		EntityRenderers.register(com.jaymoskingdoms.SiegeStone.TYPE, context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.6F, false));
 		// (0.7.326) the clockwork golem
