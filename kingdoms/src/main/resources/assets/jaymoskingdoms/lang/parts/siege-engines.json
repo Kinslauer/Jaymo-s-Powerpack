@@ -63,5 +63,10 @@
   "item.jaymoskingdoms.siege_ladder": "Siege Ladder",
   "block.jaymoskingdoms.siege_ladder": "Siege Ladder",
   "item.jaymoskingdoms.siege_ladder.tip": "One long ladder. Use it on a wall's face and it stands from the ground to a rung past the top, up to twelve high. Break any rung to take it back. From the top of the wall, use it with an empty hand to push it over.",
-  "hud.jaymoskingdoms.siege_ladder.no_fit": "It won't stand there: it needs firm ground at its foot and a wall no more than eleven high"
+  "hud.jaymoskingdoms.siege_ladder.no_fit": "It won't stand there: it needs firm ground at its foot and a wall no more than eleven high",
+  "item.jaymoskingdoms.siege_tower_plans": "Siege Tower Plans",
+  "item.jaymoskingdoms.siege_tower_plans.tip": "A timber tower six blocks high, built where it's needed: two blocks out from a wall. Use it with an empty hand to climb the ladder inside to its top, then walk off onto the wall. Use it again from the top to climb back down.",
+  "entity.jaymoskingdoms.siege_tower": "Siege Tower",
+  "hud.jaymoskingdoms.engine.siege_tower.climb": "Use with an empty hand to climb to the top",
+  "hud.jaymoskingdoms.engine.siege_tower.blocked": "There's no room on top"
 }
