@@ -17096,3 +17096,10 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 
 - A gunner's or a Maw holdout's plate carrier never drops on its own now: it's taken by looting the body (Andy's pick, 2026-12-18). With Kingdoms and Armor Model API it's drawn as a 3D olive carrier, same item and stats.
 - Built; not played.
+
+## 0.36.48 (2026-12-18): TaCZ reloads at your pace (#3730)
+
+- A TaCZ gun's reload can run quicker or slower than its gunpack says. Kingdoms writes the pace on the gun as the reload starts (`JaymoReloadPace`): a Marksman's quicker reload, the Ranger's harness, Speed Load, slower when you're short of what the gun asks. The server moves the reload's start a little each tick, so the rounds go in that much sooner. On your screen the gun's animations run at the same pace while the reload lasts.
+- A Gunslinger's gun just drawn comes up to the eye quicker: Kingdoms writes the haste on the gun for that second (`JaymoAimHaste`), and TaCZ's aim time is cut by it on the server and on your screen.
+- Classes: armory/TaczReloadPace, mixin/tacz/TaczAimHasteMixin, client mixin/tacz/TaczAimHasteClientMixin, mixin/tacz/TaczReloadPaceMixin, client armory/TaczReloadPaceClient, client mixin/tacz/TaczReloadAnimPaceMixin.
+- Built; not played.

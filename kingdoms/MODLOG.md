@@ -27161,3 +27161,15 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - **Full-speed running** (`NpcStamina`): Endurance 60 and a veteran's skill or better; green and trained fighters always run a little slower than a player's sprint.
 - **A top speed for each step** (`TopSpeeds`, `EntityTopSpeedMixin`): no person's own move carries it faster than 6 blocks a second green, 9 trained, 11 veteran, 14 master, raised by the same share as a Speed potion, power or stat raises its speed. It's cut on the tick a move pushes off the ground, so a roll, lunge, step-in blow, archer's leap or sprint-jump carries no more through the air. Knockback, blasts, throws, launches, path leaps over gaps (sent off already airborne), riding, water and lava are never cut.
 - Built; not played.
+
+## 0.22.71 (2026-12-18): One set of gun rules for every TaCZ gun (#3730)
+
+- **Marksman perks count every TaCZ gun**: our flintlocks, the handgonne and arquebus, and the future's modern guns (Andy, 2026-12-18). `#jaymoskingdoms:guns` now takes in `tacz:modern_kinetic_gun`. That brings in the class's trained weapon, Marksman XP, Steady Aim, Called Shot, Quick Shot, Precision, Speed Load's kill count, the shot's growth with Marksman level, the Workshop's gun parts and the ranged weapon arts.
+- **A Marksman's TaCZ shot** works as WeaponMod's guns did. It bends to the nearest foe near your line, flies half again as fast (so further), and hits 40% harder, or 65% fired from a crouch. A Sharpshooter's settled shot, Long Barrel and Choke work on them too.
+- **Reloads go at your pace**: a Marksman reloads 35% quicker, plus their practice; the Ranger's harness reloads quicker; anyone short of what the gun asks reloads slower. It's the same sum WeaponMod's guns had. Speed Load and the ranged arts' at-once reload run TaCZ's own reload twelve times as fast. Rounds come out of your pack as TaCZ takes them, and the gun spins.
+- **A Gunslinger's quick draw on TaCZ guns**: for a second after the draw, the gun comes up to the eye in half the time (Jaymo's Powers reads it off the gun).
+- **A wet flintlock misfires** one time in three: musket, bayonet muskets, blunderbuss, flintlock pistol and musketoon, in rain, standing in water or soaked through. The pan flashes and the charge stays in. It never fires under water. A Marksman's Dry Powder takes in the wet, but not under water.
+- **Guards' muskets share the player's numbers**: a ball of 20 (was 18), a reload of 3.2 s with up to 0.8 s of fumbling (was 6 to 8 s), the same wet misfire, and the TaCZ musket's own report.
+- Powderheads only offer powder for black-powder guns, not the future's.
+- Classes: TaczPerks (new), TaczGuns (any, flintlock, spend, setPace, setHaste, bullet, reload, listen), WarExtras, Workshop (gunPace, assist), WeaponModGuns, Muskets, RangedArts, Powderheads.
+- Built; not played.
