@@ -575,7 +575,10 @@ public final class FightingClient {
 	 */
 	private static boolean launcherShift(Minecraft minecraft, LocalPlayer player, long now) {
 		return active() && minecraft.gui.screen() == null && airTicks == 0 && player.onGround() && !player.isPassenger()
-			&& (minecraft.options.keyShift.isDown() || now - shiftPressedAt <= LAUNCHER_WINDOW) && !yieldsAttack() && !steering(player);
+			// (a Shift never pressed yet is Long.MIN_VALUE: now minus it overflowed below the window, so every click before the
+			// first Shift of a session was the launcher)
+			&& (minecraft.options.keyShift.isDown() || shiftPressedAt != Long.MIN_VALUE && now - shiftPressedAt <= LAUNCHER_WINDOW)
+			&& !yieldsAttack() && !steering(player);
 	}
 
 	/**

@@ -121,7 +121,7 @@ def fist_shoulder():
               "torso": {"pitch": 0.45, "yaw": 0.7}, "head": {"pitch": -0.2, "yaw": -0.6}, "rightLeg": {"pitch": 0.6},
               "leftLeg": {"pitch": -0.7}, "body": {"y": -0.15, "pitch": 0.2}}
     strike = {"rightArm": {"pitch": -0.3, "roll": 0.2}, "leftArm": {"pitch": -0.5, "yaw": 0.8, "roll": -0.2, "z": -1.0},
-              "torso": {"pitch": 0.55, "yaw": 0.85}, "head": {"pitch": -0.3, "yaw": -0.7}, "rightLeg": {"pitch": 0.9},
+              "torso": {"pitch": 0.55, "yaw": 0.785}, "head": {"pitch": -0.3, "yaw": -0.7}, "rightLeg": {"pitch": 0.9},
               "leftLeg": {"pitch": -0.9}, "body": {"y": -0.1, "pitch": 0.3}}
     follow = {"torso": {"pitch": 0.4, "yaw": 0.6}, "body": {"y": 0, "pitch": 0.15}}
     sprint("sprint_fist_shoulder", "Sprint attack, bare hands (low): the shoulder charge", gather, strike, follow,

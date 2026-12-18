@@ -983,7 +983,7 @@
         "easing": "EASEOUTQUAD",
         "turn": 0,
         "torso": {
-          "yaw": 0.85
+          "yaw": 0.785
         }
       },
       {

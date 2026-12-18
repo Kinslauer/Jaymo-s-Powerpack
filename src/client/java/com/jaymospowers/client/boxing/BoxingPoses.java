@@ -92,7 +92,13 @@ public final class BoxingPoses {
 	 * A punch lasts this long (ticks), whatever the game's own arm swing does; a straight one is at full reach this
 	 * far through (it snaps out and comes home slower).
 	 */
-	static final float PUNCH_TICKS = 6.0F, SNAP = 0.4F;
+	static final float PUNCH_TICKS = 5.0F, SNAP = 0.4F;
+	/**
+	 * (Andy's pick, 2026-12-18, after the Boxing M1 footage: "snap out in about 2 ticks, home in 2 to 3") A punch lasts
+	 * {@link #PUNCH_TICKS} (at full reach {@link #SNAP} of the way in: 2 ticks), shorter when the punches come quicker than
+	 * that (the gap since the last one, down to this), so a quick boxer's poses never fall behind his blows.
+	 */
+	static final float QUICKEST_PUNCH = 3.0F;
 	/**
 	 * Before it goes, a punch winds up for {@link Boxing#windup} ticks: a straight punch's arm draws back this share
 	 * of its reach (and the body coils the other way by as much of its turn); a hook's arm rises out wide while the
@@ -111,7 +117,7 @@ public final class BoxingPoses {
 	 * (Jung: "animations don't awkwardly cancel mid-frame") A punch told while the last one is still coming home waits for
 	 * it to come most of the way home, and winds up quicker to land on time; its windup is never shown shorter than this (ticks).
 	 */
-	static final float LEAST_WINDUP = 2.0F;
+	static final float LEAST_WINDUP = 0.5F;
 	/**
 	 * How far home a punch comes before the next may take over (a share of its way back), so a quick flurry neither
 	 * cuts a punch off at full reach nor falls behind the blows.
@@ -213,6 +219,29 @@ public final class BoxingPoses {
 	static final float THIGH = 6.0F, SHIN = 6.0F;
 	/** Gassed: the hands dropped, the shoulders' heave (pixels, radians a tick), the slump. */
 	static final float GASSED_PITCH = -0.45F, GASSED_IN = 0.15F, GASSED_FOLD = -0.5F, HEAVE = 0.6F, HEAVE_RATE = 0.3F, SLUMP = 0.18F;
+	/**
+	 * (Andy's picks, 2026-12-18) Walking in the stance: the game's stride rate, how much of its stride is kept (short steps),
+	 * and the dip into the knees (radians) with the feet furthest apart.
+	 */
+	static final float WALK_RATE = 0.6662F, SHORT_STEPS = 0.4F, WALK_DIP = 0.1F;
+	/**
+	 * Sprinting: the low running guard. Both upper arms' pitch and turn in, the elbows folded so the fists ride at the chest,
+	 * how far each arm pumps with the stride (radians, against the leg on its side), and the lean into the run.
+	 */
+	static final float RUN_PITCH = -0.75F, RUN_IN = 0.2F, RUN_FOLD = -1.85F, RUN_PUMP = 0.35F, RUN_LEAN = 0.3F;
+	/**
+	 * (Andy's pick, 2026-12-18: "the torso disconnects often") The upper body turns as one piece about the hips: never more
+	 * than this (radians, 45 degrees) off them. A punch that turns it further brings the hips round with it, the feet
+	 * pivoting under them.
+	 */
+	static final float MOST_TWIST = 0.785F;
+	/** How much of a punch's turn the hips take with it (the rest is the upper body's own, about them). */
+	static final float HIPS_FOLLOW = 0.4F;
+	/**
+	 * (Andy's pick, 2026-12-18: "everything eases ~3 ticks") A change of stance (guard up or down, into the run or out of it,
+	 * a line's style, gassed) and coming into the stance or out of it ease over this many ticks from what was drawn.
+	 */
+	static final float EASE_TICKS = 3.0F;
 	// ================================================================================================================
 
 	/**
@@ -222,7 +251,7 @@ public final class BoxingPoses {
 	 * {@code moveAge}: ticks since the evade began.
 	 */
 	public record Look(Boxing.Style style, int spent, Boxing.@Nullable Punch punch, float wind, float punchAt, boolean heavy, BoxingEvades.@Nullable Move move,
-		float moveAge, boolean blocking, boolean adapted, int line, float inspect) {
+		float moveAge, boolean blocking, boolean adapted, int line, float inspect, boolean run, int id) {
 	}
 
 	// ===== a line whose style isn't known: the Z Fighter's guard, adapted to it ======================================
@@ -243,15 +272,15 @@ public final class BoxingPoses {
 	 * began (game ticks) and how long its windup is shown for. Only the server's word starts a punch's pose (every click
 	 * of a boxer's asks for one, at a foe or at the air), so the pose is always the punch the string chose.
 	 */
-	private record Thrown(int look, Boxing.@Nullable Punch punch, float at, float windup, @Nullable Thrown before) {
-		/** When its pose is over: the windup, then the punch. */
+	private record Thrown(int look, Boxing.@Nullable Punch punch, float at, float windup, float length, float told, @Nullable Thrown before) {
+		/** When its pose is over: the windup, then the punch ({@code length} ticks). */
 		float end() {
-			return at + windup + PUNCH_TICKS;
+			return at + windup + length;
 		}
 
 		/** When the next punch may take over: once this one has reached and is {@link #HOME_FIRST} of the way home. */
 		float handover() {
-			return at + windup + PUNCH_TICKS * (SNAP + (1.0F - SNAP) * HOME_FIRST);
+			return at + windup + length * (SNAP + (1.0F - SNAP) * HOME_FIRST);
 		}
 	}
 
@@ -270,6 +299,33 @@ public final class BoxingPoses {
 	}
 
 	public static final RenderStateDataKey<Bends> BENDS = RenderStateDataKey.create(() -> "jaymospowers:boxing_bends");
+
+	// ===== easing (Andy's pick, 2026-12-18: "everything eases ~3 ticks") ==============================================
+	/** A boxer drawn without an entity to keep its easing by (an older caller of {@link #npc}). */
+	public static final int NO_TRACK = Integer.MIN_VALUE;
+	/** A pose as drawn: each part's place and turn (head, body, arms, legs), then the elbows', knees' and spine's folds and the arms' across. */
+	private static final int PART_SLOTS = 36, FOLDS = 6, POSE_SLOTS = PART_SLOTS + FOLDS + 2;
+	/** A track's mode while it eases out of the stance, and when it is out. */
+	private static final int LEAVING = -2, OUT = -1;
+
+	/** One boxer's easing: what is shown (its {@link #mode}), since when, what it eases from, and what was last drawn. */
+	private static final class Track {
+		int mode = OUT;
+		float changedAt, lastAt = -1000.0F, frame = Float.NaN;
+		float @Nullable [] from;
+		final float[] last = new float[POSE_SLOTS];
+		long seen = System.nanoTime();
+	}
+
+	/** By entity id. Render thread only; pruned of boxers not drawn for {@link #FORGET_NANOS}. */
+	private static final java.util.Map<Integer, Track> TRACKS = new java.util.HashMap<>();
+	private static final long FORGET_NANOS = 5_000_000_000L;
+
+	/** A boxer just out of the stance: the pose last drawn, and how far it has eased off (0 to 1). */
+	public record Fade(float[] from, float amount) {
+	}
+
+	public static final RenderStateDataKey<Fade> FADE = RenderStateDataKey.create(() -> "jaymospowers:boxing_fade");
 
 	/** One arm's elbow while a pose is worked out: its fold, and whether that is across the body (then positive is in toward it). */
 	/**
@@ -331,20 +387,30 @@ public final class BoxingPoses {
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
 		// the elbows are set again by apply, if it poses this one
 		state.setData(BENDS, null);
+		state.setData(FADE, null);
 		if (!(entity instanceof Player player)) {
 			state.setData(KEY, null);
 			return;
 		}
+		float age = entity.tickCount + partialTicks;
 		// not Boxing.boxing: a player's levels are told only to that player, but the style everyone sees is only ever
 		// set to a learned one (Boxing.use), so the style and fists up (fist gear, or bare in combat mode: Boxing.fists) are enough here
 		Boxing.Style style = Boxing.style(player);
 		// (Andy, 2026-12-17: "the arrow slit, bastion and long guard should be the guard poses for their respective lines")
 		// fists raised in a guard stand in the guard of the line's style: the Arrow Slit's high, the Long Guard's middle,
 		// the Bastion's low (the Branching kicker's long guard past it), whether that style is learnt or not, and for fists
-		// that box in no style yet too; the style learnt still throws the punches
+		// that box in no style yet too; the style learnt still throws the punches. (2026-12-18) Fists with no style stand in
+		// the line's stance with the guard down as well, and throw their plain punches from it (Boxing.plainThrow): the
+		// gauntlet clips they had spun the torso off the hips.
 		boolean guard = guardUp(player);
-		if (player.isSpectator() || !Boxing.fists(player) || style == null && !guard) {
-			state.setData(KEY, null);
+		if (player.isSpectator() || !Boxing.fists(player)) {
+			leave(state, player.getId(), age, false);
+			return;
+		}
+		if (CombatAnimCompat.attack(player) != null) {
+			// (Andy's pick, 2026-12-18) a Better Combat clip on the body (a sprint attack, a launcher, a knee): the stance
+			// lets go of it whole, so the two never pose the body at once
+			leave(state, player.getId(), age, true);
 			return;
 		}
 		int form = com.jaymospowers.combat.GuardStances.form(player);
@@ -353,16 +419,16 @@ public final class BoxingPoses {
 			style = lineStyle;
 		}
 		BoxingEvades.Move move = null;
-		float age = 0.0F;
+		float moveAge = 0.0F;
 		boolean slipped = false;
 		Long moved = player.getAttached(BoxingEvades.MOVED);
 		if (moved != null) {
 			int index = (int)(moved & 7);
-			age = player.level().getGameTime() - (moved >> 3) + partialTicks;
-			if (index >= 1 && index <= BoxingEvades.Move.values().length && age >= 0.0F) {
+			moveAge = player.level().getGameTime() - (moved >> 3) + partialTicks;
+			if (index >= 1 && index <= BoxingEvades.Move.values().length && moveAge >= 0.0F) {
 				BoxingEvades.Move made = BoxingEvades.Move.values()[index - 1];
-				slipped = age < HEAVY_HOOK_TICKS && (made == BoxingEvades.Move.SLIP_LEFT || made == BoxingEvades.Move.SLIP_RIGHT);
-				if (age < MOVE_TICKS) {
+				slipped = moveAge < HEAVY_HOOK_TICKS && (made == BoxingEvades.Move.SLIP_LEFT || made == BoxingEvades.Move.SLIP_RIGHT);
+				if (moveAge < MOVE_TICKS) {
 					move = made;
 				}
 			}
@@ -374,20 +440,23 @@ public final class BoxingPoses {
 		Integer told = player.getAttached(Boxing.LOOK);
 		int seen = told == null ? 0 : told >> 2;
 		float now = player.level().getGameTime() + partialTicks;
-		// (the pose's windup ends a little before the server's, so the punch is at full reach as the blow lands)
-		float windup = Boxing.windup(player) - SNAP * PUNCH_TICKS;
 		if (THROWN.size() > 512) {
 			THROWN.clear();
 		}
 		Thrown thrown = THROWN.get(player.getId());
 		if (thrown == null) {
 			// first seen: whatever it last threw is long over
-			thrown = new Thrown(seen, null, now - 1000.0F, windup, null);
+			thrown = new Thrown(seen, null, now - 1000.0F, LEAST_WINDUP, PUNCH_TICKS, now - 1000.0F, null);
 			THROWN.put(player.getId(), thrown);
 		} else if (thrown.look() != seen) {
+			// as long as the punches come, shorter when they come quicker (QUICKEST_PUNCH)
+			float length = Mth.clamp(now - thrown.told(), QUICKEST_PUNCH, PUNCH_TICKS);
+			// (the pose's windup ends a little before the server's, so the punch is at full reach as the blow lands)
+			float windup = Boxing.windup(player) - SNAP * length;
 			float start = Math.max(now, thrown.handover());
 			// (the one before is kept only while it still has to finish)
-			thrown = new Thrown(seen, Boxing.shownPunch(player), start, Math.max(LEAST_WINDUP, now + windup - start), start > now ? thrown : null);
+			thrown = new Thrown(seen, Boxing.shownPunch(player), start, Math.max(LEAST_WINDUP, now + windup - start), length, now,
+				start > now ? thrown : null);
 			THROWN.put(player.getId(), thrown);
 		}
 		if (now < thrown.at() && thrown.before() != null) {
@@ -403,13 +472,13 @@ public final class BoxingPoses {
 			&& !(player instanceof net.minecraft.client.player.AbstractClientPlayer dasher && (com.jaymospowers.client.combat.FightingClient.dashing(dasher)
 				|| com.jaymospowers.client.stamina.EvadePose.holdsBody(dasher)))) {
 			wind = Math.min(1.0F, since / thrown.windup());
-			punchAt = Math.max(0.0F, (since - thrown.windup()) / PUNCH_TICKS);
+			punchAt = Math.max(0.0F, (since - thrown.windup()) / thrown.length());
 		} else {
 			punch = null;
 		}
 		if (punch == null && move == null && !guard && !com.jaymospowers.combat.CombatStance.on(player)) {
 			// (Andy, 2026-11-30: "you should only enter the stance within combat mode")
-			state.setData(KEY, null);
+			leave(state, player.getId(), age, false);
 			return;
 		}
 		// (guard stances) standing on a line whose style they don't know, guard down: the Z Fighter's guard, adapted to it
@@ -419,7 +488,10 @@ public final class BoxingPoses {
 		long began = com.jaymospowers.combat.WeaponShow.inspecting(player);
 		float inspect = began >= 0 && punch == null && move == null && !guard && !com.jaymospowers.combat.CombatStance.fighting(player)
 			? player.level().getGameTime() - began + partialTicks : -1.0F;
-		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, age, guard, adapted, line, inspect));
+		// (Andy's pick, 2026-12-18) sprinting on the ground with the guard down: the low running guard
+		boolean run = player.isSprinting() && !guard && player.onGround();
+		state.setData(KEY, new Look(style, Boxing.spent(player), punch, wind, punchAt, slipped, move, moveAge, guard, adapted, line, inspect, run,
+			player.getId()));
 		if (player == net.minecraft.client.Minecraft.getInstance().player) {
 			float spin = spin(punch, wind, punchAt) * Mth.RAD_TO_DEG;
 			localSpin = style == Boxing.Style.BASTION ? -spin : spin;
@@ -448,6 +520,12 @@ public final class BoxingPoses {
 	 * (not a humanoid model, or nothing to show) and the caller goes on as before.
 	 */
 	public static boolean npc(Object model, Object state, int style, int punch, float since, float windup, int move, float moveAge, boolean blocking) {
+		return npc(model, state, style, punch, since, windup, move, moveAge, blocking, NO_TRACK);
+	}
+
+	/** {@link #npc}, for the entity {@code id}: its changes of stance ease in as a player's do ({@link #EASE_TICKS}). */
+	public static boolean npc(Object model, Object state, int style, int punch, float since, float windup, int move, float moveAge, boolean blocking,
+		int id) {
 		if (!(model instanceof HumanoidModel<?> humanoid) || !(state instanceof HumanoidRenderState humanoidState)
 			|| style < 0 || style >= Boxing.Style.values().length) {
 			return false;
@@ -466,7 +544,7 @@ public final class BoxingPoses {
 			? BoxingEvades.Move.values()[move] : null;
 		int line = shown == Boxing.Style.ARROW_SLIT ? com.jaymospowers.combat.GuardStances.HIGH
 			: shown == Boxing.Style.BASTION ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
-		humanoidState.setData(KEY, new Look(shown, Boxing.FRESH, thrown, wind, punchAt, false, made, moveAge, blocking, false, line, -1.0F));
+		humanoidState.setData(KEY, new Look(shown, Boxing.FRESH, thrown, wind, punchAt, false, made, moveAge, blocking, false, line, -1.0F, false, id));
 		return apply(humanoid, humanoidState);
 	}
 
@@ -486,13 +564,30 @@ public final class BoxingPoses {
 	public static boolean apply(HumanoidModel<?> model, HumanoidRenderState state) {
 		Look look = state.getData(KEY);
 		if (look == null) {
+			// (a boxer just out of the stance: it eases off over EASE_TICKS)
+			fadeOut(model, state);
 			return false;
 		}
-		if (state.isFallFlying || state.swimAmount > 0.0F || state.isVisuallySwimming || state.isPassenger || CombatAnimCompat.firstPersonPass(state)
-			|| state instanceof AvatarRenderState avatar && PoseTakeover.posedOtherwise(avatar)
-			|| state.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null) {
+		if (CombatAnimCompat.firstPersonPass(state)) {
 			return true;
 		}
+		if (state.isFallFlying || state.swimAmount > 0.0F || state.isVisuallySwimming || state.isPassenger
+			|| state instanceof AvatarRenderState avatar && PoseTakeover.posedOtherwise(avatar)
+			|| state.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null
+			// (Andy's pick, 2026-12-18) a clip on the body (a broken posture, a rebound, a stun): the stance lets go of it whole
+			|| Boolean.TRUE.equals(state.getData(com.jaymospowers.client.combat.FieryCombatClient.SHOWN))) {
+			// (what comes back after it eases in afresh)
+			drop(look.id());
+			return true;
+		}
+		float[] vanilla = capture(model, null);
+		pose(model, state, look);
+		ease(model, state, look, vanilla);
+		return true;
+	}
+
+	/** The boxer {@code look} is, on {@code model}: stance or guard, punch, evade, the walk and the run. */
+	private static void pose(HumanoidModel<?> model, HumanoidRenderState state, Look look) {
 		// the Bastion stands southpaw: its lead is the right arm; the others lead with the left
 		boolean leadRight = look.style() == Boxing.Style.BASTION;
 		TRUNK.reset();
@@ -511,6 +606,15 @@ public final class BoxingPoses {
 		// how far the lead shoulder is turned forward (radians), added up from the stance, the punch and the evade
 		float turn = 0.0F;
 		Elbow leadElbow = new Elbow(), rearElbow = new Elbow();
+		// (Andy's pick, 2026-12-18: "the sprint and movement is not smooth") walking, the stance keeps its feet: short steps
+		// (the game's own stride, cut down), the lead foot still ahead, a light dip into the knees as the feet pass apart, the
+		// guard steady (no arm swing). Sprinting with the guard down: the low running guard, full strides.
+		float pace = Math.min(1.0F, state.walkAnimationSpeed), stride = Mth.cos(state.walkAnimationPos * WALK_RATE) * pace;
+		boolean running = look.run() && !look.blocking() && !look.adapted() && look.spent() != Boxing.GASSED;
+		if (!running) {
+			model.rightLeg.xRot *= SHORT_STEPS;
+			model.leftLeg.xRot *= SHORT_STEPS;
+		}
 		if (look.spent() == Boxing.GASSED && !swinging) {
 			// spent: the hands drop and the shoulders heave
 			float heave = Mth.sin(time * HEAVE_RATE) * HEAVE;
@@ -524,7 +628,7 @@ public final class BoxingPoses {
 			model.head.xRot += SLUMP;
 			settle(model, leadRight, leadElbow);
 			keep(state, leadRight, leadElbow, rearElbow);
-			return true;
+			return;
 		}
 		if (look.adapted()) {
 			zGuard(model, look.line(), lead, rear, leadElbow, rearElbow, leadRight, look.blocking());
@@ -561,15 +665,28 @@ public final class BoxingPoses {
 					base(model, leadRight, BASTION_SPREAD, BASTION_STAGGER, BASTION_KNEES, BASTION_BLADE);
 				}
 			}
+		} else if (running) {
+			runGuard(model, lead, rear, leadElbow, rearElbow, leadRight, stride);
 		} else {
 			turn += stance(model, look.style(), lead, rear, leadElbow, rearElbow, leadRight, time);
 			if (look.inspect() >= 0.0F && !swinging && look.move() == null) {
 				inspect(model, look.inspect(), lead, rear, leadElbow, rearElbow, leadRight);
 			}
 		}
+		if (!running && TRUNK.based) {
+			// the walk's dip: deepest with the feet furthest apart, up as they pass
+			TRUNK.duck += WALK_DIP * pace * (1.0F - Math.abs(Mth.sin(state.walkAnimationPos * WALK_RATE)));
+		}
 		float stood = turn;
 		if (swinging && !look.blocking()) {
-			turn += punch(model, look, lead, rear, leadElbow, rearElbow, leadRight);
+			float thrown = punch(model, look, lead, rear, leadElbow, rearElbow, leadRight);
+			turn += thrown;
+			if (!look.punch().turning()) {
+				// (Andy's pick, 2026-12-18, the Boxing M1 footage) the hips go round with the shoulders, a share of the punch's
+				// turn, the feet pivoting under them: the body turns as one piece rather than wringing at the waist
+				model.rightLeg.yRot += (leadRight ? -thrown : thrown) * HIPS_FOLLOW;
+				model.leftLeg.yRot += (leadRight ? -thrown : thrown) * HIPS_FOLLOW;
+			}
 		}
 		if (look.move() != null) {
 			// out and back over the evade's few ticks
@@ -599,7 +716,163 @@ public final class BoxingPoses {
 		settle(model, leadRight, leadElbow);
 		keep(state, leadRight, leadElbow, rearElbow);
 		putKick(model, state, swinging && (look.punch() == Boxing.Punch.TORNADO_KICK || look.punch() == Boxing.Punch.FLYING_SIDE_KICK));
-		return true;
+	}
+
+	/** What is shown, as far as easing goes: the style, a guard, the adapted guard's line, gassed and the run. */
+	private static int mode(Look look) {
+		boolean gassed = look.spent() == Boxing.GASSED && look.punch() == null;
+		return look.style().ordinal() | (look.adapted() ? 1 : 0) << 3 | (look.blocking() ? 1 : 0) << 4 | (gassed ? 1 : 0) << 5
+			| (look.run() ? 1 : 0) << 6 | (look.adapted() ? look.line() + 2 : 0) << 7;
+	}
+
+	/**
+	 * After {@link #pose}: what {@code look}'s boxer is drawn as eases over {@link #EASE_TICKS} from what was drawn when it
+	 * last changed (a guard raised or dropped, into the run, a new line's style), or from {@code vanilla} (the model as the
+	 * game posed it) coming into the stance. A punch, an evade and the walk run on their own curves and aren't eased.
+	 */
+	private static void ease(HumanoidModel<?> model, HumanoidRenderState state, Look look, float[] vanilla) {
+		if (look.id() == NO_TRACK) {
+			return;
+		}
+		float time = state.ageInTicks;
+		Track track = track(look.id());
+		int mode = mode(look);
+		if (track.frame != time) {
+			// (once a frame: a model drawn again this frame, the layers' or the armour's, eases the same way)
+			track.frame = time;
+			if (track.mode != mode) {
+				track.from = track.mode >= 0 && time - track.lastAt <= EASE_TICKS ? track.last.clone() : null;
+				track.mode = mode;
+				track.changedAt = time;
+			}
+		}
+		float amount = (time - track.changedAt) / EASE_TICKS;
+		if (amount < 1.0F) {
+			blend(model, state, track.from != null ? track.from : vanilla, smooth(amount));
+		}
+		capture(model, state.getData(BENDS), track.last);
+		track.lastAt = time;
+	}
+
+	/**
+	 * A boxer out of the stance this frame ({@link #extract}): nothing posed; unless {@code letGo} (something else has the
+	 * body now, a clip or a takeover), what was last drawn eases off over {@link #EASE_TICKS} ({@link #FADE}).
+	 */
+	private static void leave(HumanoidRenderState state, int id, float age, boolean letGo) {
+		state.setData(KEY, null);
+		Track track = TRACKS.get(id);
+		if (track == null || track.mode == OUT) {
+			return;
+		}
+		if (letGo || track.mode != LEAVING && age - track.lastAt > EASE_TICKS) {
+			track.mode = OUT;
+			return;
+		}
+		if (track.mode != LEAVING) {
+			track.mode = LEAVING;
+			track.from = track.last.clone();
+			track.changedAt = age;
+		}
+		float amount = (age - track.changedAt) / EASE_TICKS;
+		if (amount >= 1.0F || track.from == null) {
+			track.mode = OUT;
+			return;
+		}
+		state.setData(FADE, new Fade(track.from, smooth(amount)));
+	}
+
+	/** Something else took the body from {@code id}'s boxer: when the stance comes back it eases in afresh. */
+	private static void drop(int id) {
+		Track track = TRACKS.get(id);
+		if (track != null) {
+			track.mode = OUT;
+		}
+	}
+
+	/** The pose a boxer just out of the stance last had, eased off toward the model as it is now ({@link #FADE}). */
+	private static void fadeOut(HumanoidModel<?> model, HumanoidRenderState state) {
+		Fade fade = state.getData(FADE);
+		if (fade == null) {
+			return;
+		}
+		blend(model, state, fade.from(), fade.amount());
+	}
+
+	private static Track track(int id) {
+		long now = System.nanoTime();
+		if (TRACKS.size() > 64) {
+			TRACKS.values().removeIf(each -> now - each.seen > FORGET_NANOS);
+		}
+		Track track = TRACKS.computeIfAbsent(id, key -> new Track());
+		track.seen = now;
+		return track;
+	}
+
+	private static float smooth(float x) {
+		x = Mth.clamp(x, 0.0F, 1.0F);
+		return x * x * (3.0F - 2.0F * x);
+	}
+
+	private static ModelPart[] parts(HumanoidModel<?> model) {
+		return new ModelPart[] {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
+	}
+
+	/** {@code model}'s parts and {@code bends} as a pose (into {@code into}, or a new one). */
+	private static float[] capture(HumanoidModel<?> model, @Nullable Bends bends) {
+		return capture(model, bends, new float[POSE_SLOTS]);
+	}
+
+	private static float[] capture(HumanoidModel<?> model, @Nullable Bends bends, float[] into) {
+		int i = 0;
+		for (ModelPart part : parts(model)) {
+			into[i++] = part.x;
+			into[i++] = part.y;
+			into[i++] = part.z;
+			into[i++] = part.xRot;
+			into[i++] = part.yRot;
+			into[i++] = part.zRot;
+		}
+		into[i++] = bends == null ? 0.0F : bends.right();
+		into[i++] = bends == null ? 0.0F : bends.left();
+		into[i++] = bends == null ? 0.0F : bends.knees();
+		into[i++] = bends == null ? 0.0F : bends.spine();
+		into[i++] = bends == null ? 0.0F : bends.rightKnee();
+		into[i++] = bends == null ? 0.0F : bends.leftKnee();
+		into[i++] = bends != null && bends.rightAcross() ? 1.0F : 0.0F;
+		into[i] = bends != null && bends.leftAcross() ? 1.0F : 0.0F;
+		return into;
+	}
+
+	/** Puts on {@code model} (and the state's folds) {@code amount} of the way from the pose {@code from} to the model as it is. */
+	private static void blend(HumanoidModel<?> model, HumanoidRenderState state, float[] from, float amount) {
+		int i = 0;
+		for (ModelPart part : parts(model)) {
+			part.x = Mth.lerp(amount, from[i++], part.x);
+			part.y = Mth.lerp(amount, from[i++], part.y);
+			part.z = Mth.lerp(amount, from[i++], part.z);
+			part.xRot = turnLerp(amount, from[i++], part.xRot);
+			part.yRot = turnLerp(amount, from[i++], part.yRot);
+			part.zRot = turnLerp(amount, from[i++], part.zRot);
+		}
+		Bends now = state.getData(BENDS);
+		float[] to = new float[FOLDS];
+		if (now != null) {
+			to = new float[] {now.right(), now.left(), now.knees(), now.spine(), now.rightKnee(), now.leftKnee()};
+		}
+		boolean rightAcross = now != null ? amount >= 0.5F ? now.rightAcross() : from[PART_SLOTS + FOLDS] > 0.5F : from[PART_SLOTS + FOLDS] > 0.5F;
+		boolean leftAcross = now != null ? amount >= 0.5F ? now.leftAcross() : from[PART_SLOTS + FOLDS + 1] > 0.5F : from[PART_SLOTS + FOLDS + 1] > 0.5F;
+		float[] folds = new float[FOLDS];
+		for (int f = 0; f < FOLDS; f++) {
+			folds[f] = Mth.lerp(amount, from[PART_SLOTS + f], to[f]);
+		}
+		state.setData(BENDS, new Bends(folds[0], rightAcross, folds[1], leftAcross, folds[2], folds[3], folds[4], folds[5]));
+	}
+
+	/** An angle {@code amount} of the way from {@code a} to {@code b}, the short way round. */
+	private static float turnLerp(float amount, float a, float b) {
+		float d = b - a;
+		d -= Mth.TWO_PI * Math.round(d / Mth.TWO_PI);
+		return a + d * amount;
 	}
 
 	/** Leaves the elbows on the state for {@link #bendLimbs} and the worn gear. An arm's own across is toward the body: +X for the right arm, which is a negative fold. */
@@ -673,6 +946,20 @@ public final class BoxingPoses {
 			}
 		}
 		return 0.0F;
+	}
+
+	/**
+	 * The low running guard: both fists up at the chest, pumping with the stride (each arm against the leg on its side, as
+	 * anyone's does running), square to the way he runs, leaning into it. The legs keep the game's own full stride.
+	 */
+	private static void runGuard(HumanoidModel<?> model, ModelPart lead, ModelPart rear, Elbow leadElbow, Elbow rearElbow, boolean leadRight,
+		float stride) {
+		float right = -stride * RUN_PUMP, left = stride * RUN_PUMP;
+		set(lead, leadRight, RUN_PITCH + (leadRight ? right : left), RUN_IN);
+		set(rear, !leadRight, RUN_PITCH + (leadRight ? left : right), RUN_IN);
+		leadElbow.forward(RUN_FOLD);
+		rearElbow.forward(RUN_FOLD);
+		bend(model, RUN_LEAN);
 	}
 
 	/** The Z Fighter's crossed forearms held at {@code line} (a boxer on a line whose style they don't know); tighter and lower in a block. */
@@ -1291,6 +1578,14 @@ public final class BoxingPoses {
 	 */
 	private static void settle(HumanoidModel<?> model, boolean leadRight, Elbow leadElbow) {
 		Trunk t = TRUNK;
+		// the hips turn with the feet; the upper body is never more than MOST_TWIST off them: past it, the hips come round
+		// too (the feet pivoting on the balls, as a cross or a hook pivots the back foot)
+		float hips = (t.based ? (leadRight ? -t.blade : t.blade) * FEET_TURN : 0.0F) + (model.rightLeg.yRot + model.leftLeg.yRot) * 0.5F;
+		float off = t.twist - hips, past = off - Mth.clamp(off, -MOST_TWIST, MOST_TWIST);
+		if (past != 0.0F) {
+			model.rightLeg.yRot += past;
+			model.leftLeg.yRot += past;
+		}
 		float knees = t.knees + t.duck;
 		float sink = t.based || t.duck != 0.0F ? (THIGH + SHIN) * (1.0F - Mth.cos(knees) * Mth.cos(t.stagger) * Mth.cos(t.spread)) : 0.0F;
 		if (t.based || t.duck != 0.0F) {
@@ -1403,14 +1698,14 @@ public final class BoxingPoses {
 	}
 
 	/**
-	 * A crouch with a rounded back: the body leans {@code crouch} forward on the whole, its upper half {@code hunch}
-	 * further forward than its lower (the fold of the spine, halfway down, is returned for {@link #bendLimbs}); the
-	 * legs stay under the hips, and the head is left as it is, up.
+	 * A crouch with a rounded back: the body leans {@code crouch} forward, and half the {@code hunch} more, in one piece
+	 * about the hips (no fold of the spine: 0 is returned for {@link #bendLimbs}); the legs stay under the hips, and the
+	 * head is left as it is, up.
 	 */
 	private static float hunch(HumanoidModel<?> model, float crouch, float hunch) {
-		TRUNK.pitch += crouch - hunch * 0.5F;
-		TRUNK.curl += hunch;
-		return -hunch;
+		// (Andy's pick, 2026-12-18) one piece: the rounded back is leant over whole, never folded halfway down the spine
+		TRUNK.pitch += crouch + hunch * 0.5F;
+		return 0.0F;
 	}
 
 	/**

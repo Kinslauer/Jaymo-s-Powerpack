@@ -883,7 +883,7 @@ public final class Boxing {
 	/**
 	 * Andy (2026-11-29): Boxing's three styles go into the 4-hit string ({@link BoxingClash}). Its timing, reach
 	 * and wind-up are the string's; the style picks the punch. The first three blows step through the style's own string
-	 * (the Arrow Slit's jab, lead hook, cross; the Long Guard's jab, jab, cross; the Bastion's right jab), picking up where
+	 * (the Arrow Slit's jab, cross, lead hook; the Long Guard's and the Bastion's jab, cross, jab), picking up where
 	 * the last left off (a pause of {@link #STRING_RESET} starts it again), and the fourth is the style's finisher
 	 * ({@link #clashFinisher}). A strong attack an evade earned still comes first. Each punch costs its stamina, gassed is
 	 * still gassed, and it lands as a boxer's punch does: its damage is Boxing's (levels never add any), and the evades,
@@ -936,6 +936,40 @@ public final class Boxing {
 		state.strong = strong;
 		state.windGassed = gassed;
 		state.clashStrong = strong;
+		return punch;
+	}
+
+	/** The plain punches of fists with no style learnt ({@link #plainThrow}): what a movement key's shape picks from. */
+	static final java.util.List<Punch> PLAIN_POOL = java.util.List.of(Punch.JAB, Punch.CROSS, Punch.LEAD_HOOK, Punch.REAR_HOOK, Punch.UPPERCUT);
+
+	/**
+	 * (Andy, 2026-12-18: "remove whatever disjointed animations there are and replace with the new ones") Fists that box in
+	 * no style yet ({@link #fists} without {@link #boxing}) throw the string as plain punches drawn by the boxer's own
+	 * poses, in place of the spinning gauntlet clips they had: jab and cross by turns (both fists), a movement key's shape
+	 * (W a jab, A the lead hook, D the rear hook, S the cross), and the rear uppercut to finish. Told to everyone by
+	 * {@link #LOOK} as a style's punches are; their damage, reach and stamina stay the string's plain blow's.
+	 */
+	static Punch plainThrow(ServerPlayer boxer, boolean fourth, int windup) {
+		State state = STATES.computeIfAbsent(boxer.getUUID(), id -> new State());
+		long now = boxer.level().getGameTime();
+		if (now - state.lastPunch > STRING_RESET) {
+			state.step = 0;
+		}
+		state.queued = -1;
+		state.winding = -1;
+		int keyed = fourth ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(boxer);
+		Punch steered = keyed < 0 ? null : com.jaymospowers.combat.strings.Steer.punch(PLAIN_POOL, keyed);
+		Punch punch = fourth ? Punch.UPPERCUT : steered != null ? steered : state.step % 2 == 0 ? Punch.JAB : Punch.CROSS;
+		if (!fourth) {
+			state.step++;
+		}
+		state.last = punch;
+		state.strong = null;
+		state.clashStrong = null;
+		state.windGassed = false;
+		boxer.setAttached(LOOK, (gassed(boxer) ? GASSED : FRESH) | punch.ordinal() + 1 << LOOK_PUNCH_SHIFT | (state.shown++ & 0xFF) << LOOK_COUNT_SHIFT
+			| Mth.clamp(windup, 1, 31) << LOOK_WINDUP_SHIFT);
+		state.lastPunch = now;
 		return punch;
 	}
 
@@ -1008,7 +1042,8 @@ public final class Boxing {
 	private static void breath(ServerPlayer player, boolean boxing) {
 		Integer look = player.getAttached(LOOK);
 		if (!boxing) {
-			if (look != null) {
+			// (fists with no style throw plain punches told the same way, plainThrow: theirs stays while they're up)
+			if (look != null && !fists(player)) {
 				player.removeAttached(LOOK);
 			}
 			return;

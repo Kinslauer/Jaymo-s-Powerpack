@@ -87,14 +87,19 @@ public final class FieryCombatClient {
 		}
 		String weapon = weapon(entity);
 		Pose pose = pose(entity);
+		// (Andy, 2026-12-18: "the torso disconnects often") a player's fists in a fight are posed whole by the boxer's own
+		// poses (client.boxing.BoxingPoses): no gauntlet stance, guard or parry clip on the body under them (a broken
+		// posture, a rebound or a stun still plays, and the boxer's poses let go of the body for it)
+		boolean boxer = "gauntlet".equals(weapon) && entity instanceof Player fists && com.jaymospowers.boxing.Boxing.fists(fists);
 		if (active(entity, pose)) {
 			String action = pose.action();
-			if (weapon != null && (action.equals("parry") || action.equals("perfect_parry"))) {
+			if (weapon != null && !boxer && (action.equals("parry") || action.equals("perfect_parry"))) {
 				int variant = parry(entity, pose);
 				// (2026-12-12) the eleven stances of our own parry their own way (tools/gen_weapon_stances.py, Andy's pick: "an axe
 				// hooks the blow aside and a spear turns it with the haft"); Fiery's four keep theirs
 				String held = stance(entity, weapon);
-				String parried = StanceMotion.OURS.contains(held) ? held : weapon;
+				// (Andy, 2026-12-18) Fiery's gauntlet parries spun the torso off the hips and came out: fists parry as the claw does
+				String parried = StanceMotion.OURS.contains(held) ? held : "gauntlet".equals(weapon) ? "claw" : weapon;
 				return new Clip("jaymospowers:fiery_" + parried + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
@@ -117,6 +122,9 @@ public final class FieryCombatClient {
 			if (action.equals("stunned") || action.equals("recoil") || action.equals("clash_draw")) {
 				return new Clip("jaymospowers:fiery_stunned", action, pose.at(), action.equals("stunned") ? 1.0F : 1.5F, 2, false);
 			}
+		}
+		if (boxer) {
+			return null;
 		}
 		if (entity instanceof Player player) {
 			boolean swinging = CombatAnimCompat.attack(player) != null || player.isSwinging();
