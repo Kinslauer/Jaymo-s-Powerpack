@@ -6,7 +6,6 @@ import com.jaymospowers.combat.Sides;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +16,7 @@ import net.minecraft.world.entity.player.Player;
  * the lock's dot). A player flicking sides ({@link Sides}) carries their stance that way, laid over whatever stance they
  * stand in: the shoulders turned and the weapon arm drawn up for a blow from the left or right, both arms up for one from
  * above, the body sunk and the arms low for one from below. Off while they swing or guard. Small and eased; the numbers
- * are a first guess, unplayed.
+ * are a first guess, unplayed. People holding a side show it the same way (Andy's pick n1).
  */
 public final class SidePose {
 	// ===== the knobs ================================================================================================
@@ -31,7 +30,7 @@ public final class SidePose {
 	static final float SPEED = 1.2F;
 	// ================================================================================================================
 
-	/** On a player's render state: who, the side held ({@link Sides#NONE}: eases out), which hand holds the weapon. */
+	/** On a fighter's render state: who, the side held ({@link Sides#NONE}: eases out), which hand holds the weapon. */
 	public record Held(int id, int side, boolean right) {
 	}
 
@@ -43,21 +42,22 @@ public final class SidePose {
 
 	/** From the living renderer's extractRenderState. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
-		if (!(entity instanceof Player player)) {
+		int side = Sides.of(entity);
+		if (!(entity instanceof Player) && side == Sides.NONE && BLEND.peek(entity.getId()) == null) {
+			// (Andy's pick n1: people show their side too; one with none and nothing easing out costs nothing)
 			state.setData(KEY, null);
 			return;
 		}
-		int side = Sides.of(player);
-		if (side != Sides.NONE && (!player.isAlive() || player.isUsingItem() || player.isSwinging() || FieryCombatClient.guarding(player)
-			|| CombatAnimCompat.attack(player) != null)) {
+		if (side != Sides.NONE && (!entity.isAlive() || entity.isUsingItem() || entity.isSwinging() || FieryCombatClient.guarding(entity)
+			|| CombatAnimCompat.attack(entity) != null)) {
 			side = Sides.NONE;
 		}
-		state.setData(KEY, new Held(player.getId(), side, player.getMainArm() == HumanoidArm.RIGHT));
+		state.setData(KEY, new Held(entity.getId(), side, entity.getMainArm() == HumanoidArm.RIGHT));
 	}
 
 	/** Right after a model is animated. */
 	public static void applyModel(Model<?> m, Object s) {
-		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof AvatarRenderState state)) {
+		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof LivingEntityRenderState state)) {
 			return;
 		}
 		Held held = state.getData(KEY);

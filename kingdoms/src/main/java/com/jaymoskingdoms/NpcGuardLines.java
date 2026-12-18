@@ -26,6 +26,9 @@ import net.minecraft.world.entity.player.Player;
  * <li>{@link FightSkill#MASTER}: they also read your aim, moving to cover where you're looking to strike before you do.</li>
  * <li>{@link FightSkill#TRAINED} and up bite on a feint (Andy's a4): they move at once to the line it showed, which leaves the
  * others open for your real blow.</li>
+ * <li>Sides (Andy's KingdomCome pick n1, 2026-12-18): on the middle line they hold the weapon on their left or right (Powers'
+ * {@code Sides}, which flips it with each blow they throw). Green ones now and then swap it on a whim; trained and up move
+ * it to cover the side your middle blows keep coming from, by the same habits as the line ({@link NpcSides} has the parry).</li>
  * </ul>
  */
 final class NpcGuardLines {
@@ -71,6 +74,9 @@ final class NpcGuardLines {
 		int pending = NONE;
 		long pendingAt, nextFidget = Long.MIN_VALUE, nextRead, lastHitAt = Long.MIN_VALUE / 2, movedAt;
 		int lastHitLine = NONE, running, bitAt = NONE;
+		/** (n1) The middle side your blows came from last, how many running, and a move to cover it on its way. */
+		int lastHitSide = NONE, sideRunning, pendingSide = NONE;
+		long lastSideAt = Long.MIN_VALUE / 2, pendingSideAt;
 
 		State(Habit habit) {
 			this.habit = habit;
@@ -107,6 +113,10 @@ final class NpcGuardLines {
 			s.pending = NONE;
 			s.movedAt = now;
 		}
+		if (s.pendingSide != NONE && now >= s.pendingSideAt) {
+			PowersCompat.sideCover(mob, s.pendingSide);
+			s.pendingSide = NONE;
+		}
 		if (step == FightSkill.GREEN) {
 			// (the untrained hold theirs; some change it now and then on a whim)
 			if (s.nextFidget == Long.MIN_VALUE) {
@@ -114,8 +124,13 @@ final class NpcGuardLines {
 			} else if (now >= s.nextFidget) {
 				s.nextFidget = now + fidgetEvery(h);
 				if (mob.getRandom().nextFloat() < h.fidget() * FIDGET_CHANCE) {
-					int other = mob.getRandom().nextInt(2) == 0 ? -1 : 1;
-					s.line = Math.floorMod(s.line + other + 1, 3) - 1;
+					if (s.line == MID && mob.getRandom().nextBoolean()) {
+						// (n1) or the weapon to its other side, on the same line
+						PowersCompat.sideCover(mob, mob.getRandom().nextBoolean() ? PowersCompat.SIDE_LEFT : PowersCompat.SIDE_RIGHT);
+					} else {
+						int other = mob.getRandom().nextInt(2) == 0 ? -1 : 1;
+						s.line = Math.floorMod(s.line + other + 1, 3) - 1;
+					}
 					s.movedAt = now;
 				}
 			}
@@ -173,12 +188,36 @@ final class NpcGuardLines {
 		s.running = line == s.lastHitLine && now - s.lastHitAt <= RUNNING ? s.running + 1 : 1;
 		s.lastHitLine = line;
 		s.lastHitAt = now;
+		if (step != FightSkill.GREEN && line == MID) {
+			cover(mob, s, attacker, step, now);
+		}
 		if (step == FightSkill.GREEN || line == s.line || s.pending != NONE) {
 			return;
 		}
 		int needed = HITS_LEAST[step] + Math.round(s.habit.hits() * HITS_MORE[step]);
 		if (s.running >= needed && mob.getRandom().nextFloat() >= Mth.lerp(s.habit.stubborn(), STUBBORN_LEAST[step], STUBBORN_MOST[step])) {
 			move(s, line, step, now);
+		}
+	}
+
+	/**
+	 * (n1) A middle blow came at a trained fighter: hit from one side a few times running, it moves its weapon to cover that
+	 * side, a beat late (or not at all, if stubborn), by the same habits as its line.
+	 */
+	private static void cover(Mob mob, State s, LivingEntity attacker, int step, long now) {
+		int side = PowersCompat.sideAgainst(mob, attacker);
+		if (side != PowersCompat.SIDE_LEFT && side != PowersCompat.SIDE_RIGHT) {
+			return;
+		}
+		s.sideRunning = side == s.lastHitSide && now - s.lastSideAt <= RUNNING ? s.sideRunning + 1 : 1;
+		s.lastHitSide = side;
+		s.lastSideAt = now;
+		int needed = HITS_LEAST[step] + Math.round(s.habit.hits() * HITS_MORE[step]);
+		if (s.pendingSide == NONE && s.sideRunning >= needed
+			&& mob.getRandom().nextFloat() >= Mth.lerp(s.habit.stubborn(), STUBBORN_LEAST[step], STUBBORN_MOST[step])) {
+			int least = LAG_LEAST[step], most = Math.max(least, LAG_MOST[step]);
+			s.pendingSide = side;
+			s.pendingSideAt = now + least + Math.round(s.habit.lag() * (most - least));
 		}
 	}
 

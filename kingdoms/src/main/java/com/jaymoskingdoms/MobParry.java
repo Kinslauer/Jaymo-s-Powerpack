@@ -29,6 +29,10 @@ import net.minecraft.world.phys.Vec3;
  * <li>A riposte is parried by fight skill alone ({@link #RIPOSTE_PARRY}), and answered with a riposte.</li>
  * <li>No parry from behind, nor against an axe (it knocks the guard aside), a two-handed weapon's blow, or the Combat
  * Arts' area blows.</li>
+ * <li>(Andy's KingdomCome picks n1/n2, 2026-12-18) Its odds follow how its guard's side meets your blow's and how far it has
+ * read a side you keep throwing from ({@link NpcSides}): a blow from a side beside its guard is parried in the raised
+ * window only now and then, one from the opposite side seldom. A tired fighter parries less, a winded one not at all
+ * ({@link NpcStamina#parryShare}), and each parry costs it wind.</li>
  * </ul>
  */
 public final class MobParry {
@@ -85,6 +89,8 @@ public final class MobParry {
 			return true;
 		}
 		long now = level.getGameTime();
+		// (n1) one more blow from the side you threw from last, or a new side: read before anything can turn it
+		NpcSides.blowAt(mob, player, now);
 		Long last = LAST.get(mob);
 		if (!riposte && last != null && now - last < COOLDOWN_TICKS || HitStop.stopped(mob)) {
 			return true;
@@ -100,7 +106,8 @@ public final class MobParry {
 			return true;
 		}
 		if (riposte) {
-			if (player instanceof net.minecraft.server.level.ServerPlayer sp && mob.getRandom().nextFloat() < RIPOSTE_PARRY[FightSkill.of(mob)]) {
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp
+				&& mob.getRandom().nextFloat() < RIPOSTE_PARRY[FightSkill.of(mob)] * NpcStamina.parryShare(mob)) {
 				LAST.put(mob, now);
 				parried(level, mob, player, true);
 				PowersCompat.npcRiposte(mob, sp, true);
@@ -109,8 +116,14 @@ public final class MobParry {
 			return true;
 		}
 		long raised = MobShields.raisedFor(mob);
-		boolean parry = raised >= 0 && raised <= GUARD_WINDOW + (open < 0 ? COVERED_WINDOW : 0)
-			|| raised < 0 && mob.getRandom().nextFloat() < chance(mob) * (open < 0 ? COVERED_GAIN : 1.0F);
+		// (n1) its guard's side against your blow's, and how far it has read you; (n2) its wind
+		float side = NpcSides.share(mob, player), read = NpcSides.pressure(mob, now), wind = NpcStamina.parryShare(mob);
+		boolean parry;
+		if (raised >= 0 && raised <= GUARD_WINDOW + (open < 0 ? COVERED_WINDOW : 0)) {
+			parry = mob.getRandom().nextFloat() < Math.min(1.0F, side + read) * wind;
+		} else {
+			parry = raised < 0 && mob.getRandom().nextFloat() < (chance(mob) * (open < 0 ? COVERED_GAIN : 1.0F) * side + read) * wind;
+		}
 		if (!parry) {
 			return true;
 		}
@@ -159,6 +172,8 @@ public final class MobParry {
 		}
 		PowersCompat.fieryParry(mob, player, false);
 		FighterPosture.parried(level, mob);
+		// (Andy's KingdomCome pick n2) a parry costs it a little wind
+		NpcStamina.spend(mob, NpcStamina.PARRY_COST);
 		// (defence disciplines) its own parry gives its blocks back
 		MobBlocks.parried(mob);
 		MobShields.drop(mob);

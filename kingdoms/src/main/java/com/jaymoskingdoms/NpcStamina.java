@@ -74,8 +74,13 @@ import org.jspecify.annotations.Nullable;
  * for {@link #STOOP_TICKS} (stunned, crouched), even mid-fight: an opening. Never a leader (a boss would spend a stun resistance).</li>
  * <li><b>Rolls</b>: a bandit's or an assassin's roll out of a blow ({@link NpcDodge}) costs {@link #ROLL_COST}, a player's dodge;
  * no roll while winded or with less than that left.</li>
- * <li><b>Parries</b>: a player's parry of its blow takes {@link #PARRIED_COST} from it (the player gets their own stamina back,
- * as ever: Powers' {@code Guard}).</li>
+ * <li><b>Parries</b>: a player's parry of its blow takes {@link #PARRIED_COST} from it, a perfect one
+ * {@link #PERFECT_PARRIED_COST} (the player gets their own stamina back, as ever: Powers' {@code Guard}).</li>
+ * <li><b>The fight wind</b> (Andy's KingdomCome pick n2, 2026-12-18: "a hidden fight wind for NPCs: blows, blocks and dodges
+ * spend it, a tired foe perfect-parries less and its guard breaks. No standing executions"): each blow it throws
+ * ({@link #BLOW_COST}, {@link #RED_BLOW_COST}), each it parries ({@link #PARRY_COST}) and each caught on its blade or
+ * shield ({@link #block}) spends from the same pool; under {@link #TIRED_FROM} it parries less ({@link #parryShare}), and
+ * run dry its guard breaks till it has its breath back. A tired foe still goes down as ever, never executed standing.</li>
  * </ul>
  * An NPC is looked at every {@link #STEP} ticks while its AI runs (so only near players), and kept here only while it's sprinting
  * or its pool isn't full: a rested NPC costs a single check. The pool isn't saved: an NPC loads rested.
@@ -100,8 +105,19 @@ public final class NpcStamina {
 	static final float CALM_PAUSE = 0.5F;
 	/** Swinging or casting in a fight holds regrowth back till this long (ticks) after. */
 	static final int ACT_AFTER = 10;
-	/** A roll out of a blow costs this (a player's dodge); a player's parry of its blow costs it this. */
-	public static final float ROLL_COST = 6.0F, PARRIED_COST = 5.0F;
+	/**
+	 * A roll out of a blow costs this (a player's dodge, Powers' {@code Dodge}: Andy's KingdomCome pick d6 made it theirs); a
+	 * player's parry of its blow costs it this, a perfect one this (a player's own perfect-parried blow, Powers' {@code Guard}).
+	 */
+	public static final float ROLL_COST = 11.0F, PARRIED_COST = 5.0F, PERFECT_PARRIED_COST = 9.0F;
+	/**
+	 * (Andy's KingdomCome pick n2: a hidden fight wind) A blow it throws costs this, a red one this (0.4 of a player's: their
+	 * mobs' share), and a blow it parries this. A blow caught on its blade or its raised shield costs this share of the blow's
+	 * damage (at least {@link #BLOCK_LEAST}).
+	 */
+	public static final float BLOW_COST = 1.2F, RED_BLOW_COST = 1.6F, PARRY_COST = 3.0F, BLOCK_SHARE = 0.6F, BLOCK_LEAST = 1.0F;
+	/** Under this share of its pool its parries come less often, down to {@link #TIRED_LEAST} times as often when empty. */
+	static final float TIRED_FROM = 0.5F, TIRED_LEAST = 0.3F;
 	/** Run dry: slowed this long (ticks), and no sprint until the pool is this share full again. */
 	static final int WINDED_TICKS = 60;
 	static final float RECOVER_SHARE = 0.3F;
@@ -141,9 +157,9 @@ public final class NpcStamina {
 
 	static void register() {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
-		PowersCompat.onParry((player, attacker) -> {
+		PowersCompat.onParry((player, attacker, perfect) -> {
 			if (attacker instanceof Mob mob && runner(mob)) {
-				spend(mob, PARRIED_COST);
+				spend(mob, perfect ? PERFECT_PARRIED_COST : PARRIED_COST);
 			}
 		});
 	}
@@ -250,6 +266,30 @@ public final class NpcStamina {
 		if (s.left <= 0.0F && !s.winded) {
 			windOut(level, mob, s, now);
 		}
+	}
+
+	/** (n2) A blow of {@code damage} caught on its blade or shield: {@link #BLOCK_SHARE} of it from its wind. */
+	public static void block(Mob mob, float damage) {
+		spend(mob, Math.max(BLOCK_LEAST, damage * BLOCK_SHARE));
+	}
+
+	/**
+	 * (n2) How its wind holds its parries back: 1 with {@link #TIRED_FROM} or more left, falling to {@link #TIRED_LEAST} as it
+	 * empties, none at all winded.
+	 */
+	public static float parryShare(Mob mob) {
+		if (!runner(mob)) {
+			return 1.0F;
+		}
+		State s = STATES.get(mob);
+		if (s == null) {
+			return 1.0F;
+		}
+		if (s.winded) {
+			return 0.0F;
+		}
+		float share = s.max <= 0.0F ? 1.0F : s.left / s.max;
+		return share >= TIRED_FROM ? 1.0F : TIRED_LEAST + (1.0F - TIRED_LEAST) * share / TIRED_FROM;
 	}
 
 	private static State state(Mob mob) {
@@ -485,6 +525,11 @@ public final class NpcStamina {
 			run(mob, false, false);
 		}
 		mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, WINDED_TICKS, 0, false, false, false));
+		// (Andy's KingdomCome pick n2) out of wind, its guard breaks: a raised one knocked aside, its blade's catches gone, and
+		// none raised again till it has its breath back (MobShields, MobBlocks, MobParry)
+		if (!MobShields.disable(level, mob, WINDED_TICKS / 20.0F)) {
+			MobBlocks.broken(mob);
+		}
 		if (!s.undead) {
 			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_BREATH, mob.getSoundSource(), 0.8F,
 				mob.isBaby() ? 1.4F : 0.85F + mob.getRandom().nextFloat() * 0.15F);

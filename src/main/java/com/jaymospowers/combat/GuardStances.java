@@ -206,12 +206,14 @@ public final class GuardStances {
 			if (body.hasAttached(NPC_LINE)) {
 				body.removeAttached(NPC_LINE);
 			}
+			Sides.npcLine(body, line);
 			return;
 		}
 		Integer now = body.getAttached(NPC_LINE);
 		if (now == null || now != line) {
 			body.setAttached(NPC_LINE, line);
 		}
+		Sides.npcLine(body, line);
 	}
 
 	/** Whether {@code body} is a person holding a guard line ({@link #NPC_LINE}). */
@@ -404,6 +406,8 @@ public final class GuardStances {
 	/** {@code mob}'s coming blow is on {@code line} until {@code until} (game time). */
 	public static void aim(LivingEntity mob, int line, long until) {
 		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
+		// (Andy's KingdomCome pick n1) a person's blow comes from a side, shown on it, and flips it
+		Sides.npcBlow(mob, Mth.clamp(line, LOW, HIGH), until);
 	}
 
 	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */

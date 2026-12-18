@@ -507,6 +507,81 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- sides (Powers' Sides: a weapon held up, left, right or down; Andy's KingdomCome pick n1) ----
+	private static boolean lookedForSides;
+	private static java.lang.invoke.@Nullable MethodHandle sideMatch, sideAgainst, sideCover;
+
+	private static void sidesLookup() {
+		if (lookedForSides) {
+			return;
+		}
+		lookedForSides = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> c = Class.forName("com.jaymospowers.combat.Sides");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			java.lang.invoke.MethodType pair = java.lang.invoke.MethodType.methodType(int.class, LivingEntity.class, LivingEntity.class);
+			sideMatch = lookup.findStatic(c, "match", pair);
+			sideAgainst = lookup.findStatic(c, "sideAgainst", pair);
+			sideCover = lookup.findStatic(c, "npcCover", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			sideMatch = null;
+			sideAgainst = null;
+			sideCover = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no weapon sides", e);
+		}
+	}
+
+	/** Powers' {@code Sides} values: up, left, right, down; a middle blow with no side told. */
+	public static final int SIDE_UP = 0, SIDE_LEFT = 1, SIDE_RIGHT = 2, SIDE_DOWN = 3, SIDE_MIDDLE = -2;
+
+	/**
+	 * (Powers' {@code Sides#match}) How {@code defender}'s guard meets {@code attacker}'s blow: 1 it faces its side, -1 the
+	 * opposite side, 0 a side beside it; {@link Integer#MIN_VALUE} without Powers.
+	 */
+	public static int sideMatch(LivingEntity defender, LivingEntity attacker) {
+		sidesLookup();
+		if (sideMatch == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) sideMatch.invokeExact(defender, attacker);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/**
+	 * (Powers' {@code Sides#sideAgainst}) The side {@code attacker}'s blow comes from as {@code defender} sees it ({@link #SIDE_UP}
+	 * and on, {@link #SIDE_MIDDLE}); {@link Integer#MIN_VALUE} without Powers.
+	 */
+	public static int sideAgainst(LivingEntity defender, LivingEntity attacker) {
+		sidesLookup();
+		if (sideAgainst == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int) sideAgainst.invokeExact(defender, attacker);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/** (Powers' {@code Sides#npcCover}) {@code body} holds its middle guard on {@code side} ({@link #SIDE_LEFT} or {@link #SIDE_RIGHT}). */
+	public static void sideCover(LivingEntity body, int side) {
+		sidesLookup();
+		if (sideCover == null) {
+			return;
+		}
+		try {
+			sideCover.invokeExact(body, side);
+		} catch (Throwable e) {
+			// (no side)
+		}
+	}
+
 	// ---- guard gaps (Powers' OpenLines: a miss, a winded breather, a feint open someone up) ----
 	private static boolean lookedForGaps;
 	private static java.lang.invoke.@Nullable MethodHandle openAll, whiffed, feintLine;
@@ -5578,6 +5653,17 @@ public final class PowersCompat {
 	 */
 	@SuppressWarnings("unchecked")
 	public static void onParry(java.util.function.BiConsumer<net.minecraft.server.level.ServerPlayer, @Nullable LivingEntity> listener) {
+		onParry((player, attacker, perfect) -> listener.accept(player, attacker));
+	}
+
+	/** A parry heard ({@link #onParry(ParryHeard)}): who parried, whose blow (or null), and whether it was a perfect one. */
+	@FunctionalInterface
+	public interface ParryHeard {
+		void heard(net.minecraft.server.level.ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect);
+	}
+
+	/** {@link #onParry(java.util.function.BiConsumer)}, told whether each parry was a perfect one. */
+	public static void onParry(ParryHeard listener) {
 		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 			return;
 		}
@@ -5586,7 +5672,8 @@ public final class PowersCompat {
 			Object event = Class.forName("com.jaymospowers.combat.Guard").getField("PARRIED").get(null);
 			Object proxy = java.lang.reflect.Proxy.newProxyInstance(parry.getClassLoader(), new Class<?>[] {parry}, (self, method, args) -> {
 				if ("parried".equals(method.getName()) && args != null && args.length >= 2) {
-					listener.accept((net.minecraft.server.level.ServerPlayer)args[0], (LivingEntity)args[1]);
+					listener.heard((net.minecraft.server.level.ServerPlayer)args[0], (LivingEntity)args[1],
+						args.length >= 3 && args[2] instanceof Boolean perfect && perfect);
 					return null;
 				}
 				return switch (method.getName()) {

@@ -117,7 +117,9 @@ public final class MobShields {
 		long now = level.getGameTime();
 		long[] s = state(mob);
 		s[SEEN] = now;
-		if (now < s[DISABLED] || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)) {
+		// (Andy's KingdomCome pick n2) out of wind, no guard till it has its breath back (NpcStamina)
+		if (now < s[DISABLED] || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || FightStances.breathing(mob)
+			|| NpcStamina.winded(mob)) {
 			if (raised) {
 				lower(mob, s, now);
 			}
@@ -276,6 +278,11 @@ public final class MobShields {
 		if (blocks == null) {
 			return;
 		}
+		// (Andy's KingdomCome pick n2) a blow taken on it costs it wind; run dry, that breaks its guard (NpcStamina)
+		NpcStamina.block(mob, damage);
+		if (!mob.isUsingItem()) {
+			return;
+		}
 		if (seconds > 0.0F) {
 			disable(level, mob, seconds);
 			ShieldSense.onDisabled(level, mob);
@@ -373,7 +380,7 @@ public final class MobShields {
 	static boolean canRaise(Mob mob) {
 		if (!mob.isAlive() || mob.isPassenger() || mob.isSleeping() || Downed.isDowned(mob) || Arrests.busy(mob) || !mob.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
 			|| !shieldHand(mob) || MobCombat.swinging(mob) || ShieldSense.isBroken(mob) || CreedTactics.shieldsDown(mob) || strikes(mob, Rulers.target(mob))
-			|| HitStop.stopped(mob)) {
+			|| HitStop.stopped(mob) || NpcStamina.winded(mob)) {
 			return false;
 		}
 		long[] s = STATE.get(mob);

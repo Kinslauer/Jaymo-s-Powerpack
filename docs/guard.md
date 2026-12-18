@@ -33,6 +33,9 @@ each window configurable; it pairs with Better Combat.
     more), a shield 8 more, no lock-on bonus; a tap of F holds the guard up through them; the guard must face the blow's
     side or it only blocks (`Guard.facesBlow`, `Sides`); a block costs the blow's weight x (1 - the guard's
     `blockQuality`) x 1.2, and run dry 55% of the blow comes through the broken guard.
+  - People hold sides too (pick n1): `GuardStances.npcLine`/`aim` call `Sides.npcLine`/`npcBlow`, so a person's guard
+    shows a side and each blow it throws comes from one and flips it; your parry must face it like a player's. Kingdoms
+    reads `Sides.match`/`sideAgainst` for its parry odds (`NpcSides`) and moves sides with `Sides.npcCover`.
   - Mashing: a raise within 15 ticks of the last one, which parried nothing, gets no window. A parry clears it.
 - `client/combat/GuardClient`: a small timing bar under the crosshair while the guard is up (white, gold, grey, with a
   red notch moving along), a flash when a parry lands; the lock-on lunge: locked on, with a weapon, a swing at a foe up to
