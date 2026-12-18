@@ -102,7 +102,9 @@ final class Bands {
 		HUNTERS(new double[] {1, 1, 0, 0, 0, 0, 1, 0, 4, 0, 0, 0}, 400.0, true, 0.12),
 		PILGRIMS(new double[] {1, 1, 0, 0, 2, 0, 2, 5, 0, 0, 1, 0}, 2000.0, false, 0.1),
 		MERCHANTS(new double[] {3, 3, 0, 0, 0, 2, 2, 1, 0, 1, 1, 1}, 1500.0, false, 0.1),
-		MONSTERS(new double[] {0, 0, 0, 2, 0, 0, 0, 0, 3, 0, 0, 1}, 400.0, true, 0.15);
+		MONSTERS(new double[] {0, 0, 0, 2, 0, 0, 0, 0, 3, 0, 0, 1}, 400.0, true, 0.15),
+		/** A named party ({@link NamedParties}): the whole land, town to tavern to ruin; founded by NamedParties, not here. */
+		NAMED(new double[] {3, 2, 2, 2, 2, 3, 2, 1, 1, 1, 0, 1}, 2500.0, false, 0.12);
 
 		/** What it likes, by {@link BoardPlaces.Kind}; how far it goes; whether that's from home (else from where it is); its pace unseen. */
 		final double[] weights;
@@ -287,7 +289,8 @@ final class Bands {
 				// (nobody left of it: a trader's beasts wander off; its home waits for it in vain, Andy's w2)
 				drop(level.getServer(), id);
 				BandKind k = b.kindOf();
-				if (k != null && k != BandKind.BANDITS && k != BandKind.MONSTERS) {
+				// (a named party's end is word of its own: NamedParties)
+				if (k != null && k != BandKind.BANDITS && k != BandKind.MONSTERS && k != BandKind.NAMED) {
 					RoadWord.neverBack(level, k.key(), b.home(), b.homePos());
 				}
 			} else {
@@ -400,6 +403,23 @@ final class Bands {
 		}
 		LIVE.remove(id);
 		PROGRESS.remove(id);
+	}
+
+	/**
+	 * {@code e} leaves its band for good (hired away, {@link Drifters#takeOn}): out of the record, the band going on
+	 * without them.
+	 */
+	static void leave(MinecraftServer server, Entity e) {
+		String id = e.getAttached(BAND_OF);
+		if (id == null) {
+			return;
+		}
+		e.removeAttached(BAND_OF);
+		Band b = bands(server).get(id);
+		Member m = b == null ? null : member(b, e.getUUID());
+		if (m != null) {
+			settle(server, replace(b, m, null));
+		}
 	}
 
 	/** The band {@code e} belongs to, if it's one of a board band's people. */
@@ -694,6 +714,9 @@ final class Bands {
 		}
 		long until = stayUntil(level, next, place);
 		put(server, next.going(next.goal(), next.goalKey(), STAY, until));
+		if (kind == BandKind.NAMED) {
+			NamedParties.arrived(level, next, place);
+		}
 	}
 
 	/** The game a hunters' band brings into {@code f}'s stores. */
@@ -832,6 +855,13 @@ final class Bands {
 					if (enemy) {
 						w *= 0.2;
 					}
+				}
+				case NAMED -> {
+					// (a camp only a bandits' one; an enemy's town not for a party fighting for a realm)
+					if (p.kind() == BoardPlaces.Kind.CAMP && !BanditCamps.is(server, p.faction()) || enemy && p.kind().town()) {
+						continue;
+					}
+					w *= NamedParties.weight(server, b, p);
 				}
 				default -> {
 				}
@@ -1016,6 +1046,11 @@ final class Bands {
 			arrive(level, b.at(lead.blockPosition()), kind);
 			return;
 		}
+		if (kind == BandKind.NAMED && NamedParties.waiting(level, b, lead)) {
+			// (a named party waits for the one walking with it)
+			PROGRESS.remove(b.id());
+			return;
+		}
 		double[] best = PROGRESS.computeIfAbsent(b.id(), id -> new double[] {Double.MAX_VALUE, now});
 		if (d < best[0] - 1.0) {
 			best[0] = d;
@@ -1129,7 +1164,9 @@ final class Bands {
 	/** Missing bands founded at home, a few at a time, out of everyone's sight. */
 	private static void found(ServerLevel level) {
 		MinecraftServer server = level.getServer();
-		Map<String, Band> all = bands(server);
+		// (named parties are NamedParties' to found, and don't count against the land's own bands)
+		Map<String, Band> all = new HashMap<>(bands(server));
+		all.values().removeIf(b -> b.kindOf() == BandKind.NAMED);
 		if (all.size() >= MOST) {
 			return;
 		}
