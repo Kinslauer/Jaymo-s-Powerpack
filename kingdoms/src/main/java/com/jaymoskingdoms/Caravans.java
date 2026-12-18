@@ -253,6 +253,11 @@ final class Caravans {
 			}
 			if (carts.isEmpty()) {
 				lost(level, c);
+				Faction home = Factions.get(level.getServer(), c.home());
+				if (home != null) {
+					// (Andy's w2) its town waits for it in vain
+					RoadWord.neverBack(level, "caravan", c.home(), home.seat());
+				}
 			} else {
 				put(level.getServer(), new Caravan(c.id(), c.home(), c.lord(), c.back(), c.at(), List.copyOf(carts), Math.max(0, guards), c.mounted(),
 					c.started(), c.stopUntil(), c.rig(), c.trade(), c.hold(), c.smuggle()));
@@ -975,6 +980,10 @@ final class Caravans {
 		if (home != null && lord != null && !c.smuggle() && c.hold() < 0) {
 			// (a town wanting a horse for its mill buys one off the caravan: MillHorses)
 			MillHorses.caravanCame(level, c.back() ? home : lord, goal(server, c, home, lord));
+			// (Andy's A-Life pick w2) word of what it's brought in, and that it's going cheap there
+			if (!c.back()) {
+				RoadWord.caravanIn(level, home, lord, goal(server, c, home, lord), c.carts());
+			}
 		}
 		if (c.smuggle()) {
 			// (a smuggler at the far city, or home again)

@@ -868,6 +868,8 @@ public final class Camps {
 			updateData(server, camp.id(), d -> d.withCleared(now, rot));
 		}
 		JaymosKingdoms.LOGGER.info("The camp of {} is cleared ({} blocks to rot)", camp.name(), rot.size());
+		// (Andy's A-Life pick w2) word of it goes round the towns near
+		RoadWord.campCleared(level, camp, center);
 	}
 
 	/** A cleared camp rots a little more (while it's loaded; time away counts). The fire goes out first; the palisade stays. */

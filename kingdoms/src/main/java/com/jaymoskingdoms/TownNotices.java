@@ -71,6 +71,8 @@ final class TownNotices {
 	static final float FAR_CHANCE = 0.25F;
 	/** (0.7.424) The chance a notice is a piece of the world's news, when the board's town has heard some it hasn't up. */
 	static final float TIDINGS_CHANCE = 0.6F;
+	/** (Andy's A-Life pick w1) The chance a notice is word from the road, when the board's town has heard some it hasn't up. */
+	static final float WORD_CHANCE = 0.4F;
 	/** (0.7.220) A Help wanted notice's kind. */
 	static final int HELP = -2;
 	/** A notice of paid work ({@link BoardWork}): its kind. */
@@ -266,6 +268,10 @@ final class TownNotices {
 			Tale tale = Tale.get(p[1].substring(5));
 			return tale == null || !tale.by().equals("notice") ? null : new N(p[1], TALE, "", 0, 0, 0);
 		}
+		if (p[1].startsWith("word.")) {
+			// (Andy's A-Life pick w1) word from the road, while it's kept
+			return RoadWord.get(p[1].substring(5)) == null ? null : N.news(p[1]);
+		}
 		if (p[1].startsWith("tidings.")) {
 			// (0.7.424) the world's news, while it's kept
 			return Post.posted(p[1].substring(8)) == null ? null : N.news(p[1]);
@@ -318,6 +324,13 @@ final class TownNotices {
 	 * (0.7.424) or a piece of news the town of the board at {@code board} has heard.
 	 */
 	static @Nullable String pick(Villager poster, Set<String> up, long now, RandomSource random, long board) {
+		if (random.nextFloat() < WORD_CHANCE && poster.level() instanceof ServerLevel road) {
+			// (Andy's A-Life pick w1) word from the road the town has heard
+			RoadWord.Word word = RoadWord.postable(road.getServer(), board, up);
+			if (word != null) {
+				return "town|word." + word.id() + "|" + board + "|" + now;
+			}
+		}
 		if (random.nextFloat() < TIDINGS_CHANCE && poster.level() instanceof ServerLevel heard) {
 			Post.Posted news = Post.postable(heard.getServer(), board, up);
 			if (news != null) {
@@ -407,6 +420,9 @@ final class TownNotices {
 		if (n.key().startsWith("tidings.")) {
 			return Component.translatable("quest.jaymoskingdoms.town.tidings.title");
 		}
+		if (n.key().startsWith("word.")) {
+			return Component.translatable("quest.jaymoskingdoms.town.word.title");
+		}
 		if (n.work()) {
 			return BoardWork.title(n.key());
 		}
@@ -437,7 +453,8 @@ final class TownNotices {
 			: n.work() ? BoardWork.lore(n.key())
 			: n.jail() ? JailQuests.noticeLore(n.key())
 			: Component.translatable("quest.jaymoskingdoms.town." + n.key() + ".text");
-		List<Component> lines = new ArrayList<>(news != null ? Post.wrap(news.line()) : List.of(words));
+		RoadWord.Word word = n.key().startsWith("word.") ? RoadWord.get(level.getServer(), n.key().substring(5)) : null;
+		List<Component> lines = new ArrayList<>(news != null ? Post.wrap(news.line()) : word != null ? Post.wrap(word.line(0)) : List.of(words));
 		Tale tale = n.tale();
 		if (tale != null) {
 			// (its own words, and whose hand they're in)

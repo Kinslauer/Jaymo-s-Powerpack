@@ -552,16 +552,27 @@ final class Meetings {
 			all.addAll(bring);
 			level.setAttached(PENDING, List.copyOf(all));
 		}
+		String what = rw == Role.MONSTER ? "mauled" : rl == Role.MONSTER ? "beasts_slain" : rw == Role.CAMP ? "ambush"
+			: rl == Role.CAMP ? "bandits_hunted" : "border_clash";
+		// (w1, w2) word of it goes out from here; someone of name dead is word of its own
+		String word = RoadWord.fight(level, what, w, l, beast, at, count);
+		for (Aftermaths.Lost one : left) {
+			if (one.fate().equals(Fate.KILLED.name()) && person(one.kind()) && !one.body().isEmpty()) {
+				Entity dead = load(level, one.body());
+				if (dead != null && (dead.hasCustomName() || McaCompat.isMca(dead))) {
+					RoadWord.namedDead(level, dead.getName().getString(), rw == Role.MONSTER ? (beast.equals("wolf") ? "wolves" : "dead") : "", at);
+					break;
+				}
+			}
+		}
 		if (!left.isEmpty() || !spilled.isEmpty()) {
-			Aftermaths.leave(level, at, left, spilled, cart, beast, w.by().kind(), now);
+			Aftermaths.leave(level, at, left, spilled, cart, beast, w.by().kind(), now, word);
 		}
 		for (Part p : winners) {
 			if (p.down().size() < p.people().size()) {
 				p.fights().won(level, p.u().id());
 			}
 		}
-		String what = rw == Role.MONSTER ? "mauled" : rl == Role.MONSTER ? "beasts_slain" : rw == Role.CAMP ? "ambush"
-			: rl == Role.CAMP ? "bandits_hunted" : "border_clash";
 		note(level, new Event(now, what, at, name(level.getServer(), w), w.side(), name(level.getServer(), l), l.side(), count));
 		fights++;
 		fell += count;
