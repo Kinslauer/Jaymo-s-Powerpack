@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "jaymospowers:arrow_head",
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:siege_bolt"
+  }
+}
