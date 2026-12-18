@@ -27323,3 +27323,9 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - A cannonball that only cracks a wall stops there; once the block gives way it punches through as before.
 - Cracks mend if nothing hits the block for five minutes, and on a restart.
 - Built; not played.
+
+## 0.22.89 (2026-12-18): Falling trees and collapses heard far off (#3756)
+
+- Trees and buildings coming down tell Powers' FarSounds what fell, so players far off hear a crack as they give way and a thud as they land, carrying by size (about 48 blocks for a small tree, 128 for a giant).
+- Hooks: FallingTree.topple and FallSounds.givingWay (crack), FallSounds.crash and grouped landings of 6+ blocks (thud), Felled trees on the cut (Trees.felling) and on landing (FelledCompat.landed). New class FarHeard (object share jaymospowers:far_sound; without Powers, nothing).
+- Built; not played.

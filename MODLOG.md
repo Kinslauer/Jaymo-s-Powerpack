@@ -17238,3 +17238,14 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Everyone nearby sees the motes and hears the rewind. The Overclock wormhole's leap and `/future go` are unchanged.
 - Classes: new `power/chrono/future/FutureWindUp`; `Future.leap` starts or cancels it. Sound `chrono.leap_rewind` (CC0, Freesound 329715 by Ornitorrinco, credit in `sounds/chrono/CREDITS.txt`).
 - Built and compiled; not played.
+
+## 0.36.62 (2026-12-18): Blasts, falling trees and collapses heard far off (#3756)
+
+- Andy, 2026-12-18, with a clip of a blast bringing down a stand of trees: "an explosion and tree felling like this should be heard from this many blocks away". Before this, an explosion was heard only within 64 blocks, because the server tells only those players it happened, and a falling tree within 16 to 38.
+- **Explosions carry by size**: a creeper about 96 blocks, TNT about 160, the biggest (a charged creeper, a meteor) up to 256. Players from 20 blocks out to that hear the long far rumble. Tiny ones (wind charges, fireballs) carry no farther than before.
+- **Falling trees and collapsing buildings carry by how much comes down**: a small tree about 48 blocks, a big one 96, a giant 128. Far off you hear a new low **crack** as a trunk or wall gives way and a deep **thud** as it lands. Our falling trees, Felled's chopped trees and Kingdoms' collapses all count. A building's landing carries only when 6 or more blocks come down together, so a dropping sand block doesn't.
+- Far sounds take time to reach you (about 17 blocks a tick), so you see the tree fall first. The air dulls their top end, the same as blasts already were. Sound Physics Remastered muffles them behind hills and in caves, as it does every sound; no occlusion of our own on top.
+- Settings > Sound > **Far sounds**: off, 25%, 50%, 75% or 100%.
+- The new sounds were made by `tools/gen_far_fall_sounds.py` from noise and tones (sounds/fall/far_crack_1-3, far_thud_1-3). Far sounds of one kind within 12 blocks of each other in half a second count as one, so a meteor's ring of blasts is a single rumble.
+- Classes: core/FarSounds (new: reach by size, the Far payload, object share jaymospowers:far_sound), mixin/FarBlastMixin (new, ServerExplosion.explode), client/sound/Blasts (far, FarSound; an explosion's own far layer is now the server's), client/sound/SoundTuning (far), client/mixin/FarSoundVolumeMixin (new), client/menu/SettingsCatalog.
+- Built; not played.
