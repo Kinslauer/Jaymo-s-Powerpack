@@ -475,6 +475,14 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.79: every other heritage's look (Heartlander and Warrior-born aside)
 		HeritageLooks.register();
 		IllagerPlayerBody.register();
+		// ((Andy's slip pick u1, 2026-12-18) Jaymo's Powers' ] wheel: Slip the shackle, in Utility, only while you're in one)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:slip_shackle_has",
+			(java.util.function.Predicate<net.minecraft.world.entity.player.Player>) player -> com.jaymoskingdoms.StoryHard.shackledHere(player));
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:slip_shackle_use", (Runnable) () -> {
+			if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymoskingdoms.StoryHard.SlipShackle.TYPE)) {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymoskingdoms.StoryHard.SlipShackle());
+			}
+		});
 		ManaClient.register();
 		PupfishGlow.register();
 		// 0.7.415: the moon-cursed's red screen under a blood moon

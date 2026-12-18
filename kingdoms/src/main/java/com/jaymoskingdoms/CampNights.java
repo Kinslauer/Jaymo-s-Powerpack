@@ -173,6 +173,13 @@ public final class CampNights {
 		long beastTried = Long.MIN_VALUE, jugAt;
 		final Map<UUID, Long> barked = new HashMap<>();
 		long seen;
+		/** Where its captives are held (or were: an empty chain), the middle of them. */
+		Vec3 anchor = Vec3.ZERO;
+		/** (Andy's sleep pick s1) The places to sleep in its tents, found once a night, and who has which. */
+		@Nullable List<Bed> beds;
+		final Map<Mob, Bed> bedOf = new IdentityHashMap<>();
+		/** (Andy's escape pick e1) Till when the cry that a captive is loose is still going round: a fight doesn't wake all at once. */
+		long cryUntil = Long.MIN_VALUE;
 
 		Night(int camp) {
 			this.camp = camp;
@@ -195,6 +202,7 @@ public final class CampNights {
 		ServerTickEvents.END_SERVER_TICK.register(server -> holdStill());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STILL.clear();
+			ROUSE.clear();
 			NIGHTS.clear();
 			ALERT.clear();
 			DRUNK.clear();
@@ -254,8 +262,87 @@ public final class CampNights {
 	/** How far a sleeper may be shoved before it's set back where it lay (blocks). */
 	static final double STILL_DRIFT = 0.6;
 
-	/** Every tick: sleepers don't turn, look about or walk off; one shoved off where it lay is set back. */
+	/** (Andy's sleep pick s2) A sleeper lying down snores now and then: looked at this often (ticks), this likely each time. */
+	static final int SNORE_EVERY = 40;
+	static final float SNORE_CHANCE = 0.25F;
+
+	/** (s2) A snore: MCA's for its villagers, a deep breath for anyone else. */
+	private static void snore(Mob m) {
+		net.minecraft.sounds.SoundEvent sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
+			.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("mca", McaCompat.female(m) ? "villager.female.snore" : "villager.male.snore"))
+			.orElse(null);
+		float pitch = 0.9F + m.getRandom().nextFloat() * 0.2F;
+		if (sound == null) {
+			sound = SoundEvents.FOX_SLEEP;
+			pitch *= 0.6F;
+		}
+		m.level().playSound(null, m.getX(), m.getY(), m.getZ(), sound, SoundSource.NEUTRAL, 0.35F, pitch);
+	}
+
+	/** (Andy's escape picks e1, e2) The cry that a captive is loose: within this of it, all get up at once (blocks). */
+	static final double CRY_NEAR = 16.0;
+	/** (e2) How long one woken by the cry takes to get up and take up a weapon (ticks: 2 to 4 s); (e1) how long the cry takes to reach the rest. */
+	static final int RISE_LEAST = 40, RISE_MORE = 40, CRY_SPREAD = 1200;
+
+	/** One the cry will get up: its camp, and when. */
+	private record Rouse(int camp, long at) {
+	}
+
+	private static final Map<Mob, Rouse> ROUSE = new java.util.WeakHashMap<>();
+
+	/**
+	 * (Andy's escape picks e1, e2, 2026-12-18) One of camp {@code camp} has seen a captive loose and cries it at {@code at}:
+	 * those asleep within {@link #CRY_NEAR} get up after 2 to 4 seconds, the rest of the camp's sleepers as it reaches them over
+	 * the next minute. Those at a post are left to their post.
+	 */
+	static void cry(ServerLevel level, int camp, Vec3 at) {
+		long now = level.getGameTime();
+		RandomSource random = level.getRandom();
+		Night n = NIGHTS.get(camp);
+		if (n != null) {
+			n.cryUntil = now + CRY_SPREAD + RISE_LEAST + RISE_MORE + EVERY * 2;
+		}
+		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(BAND), m -> ofCamp(m, camp) && (asleep(m) || m.isSleeping())
+			&& !CampPosts.posted(m))) {
+			long rise = now + RISE_LEAST + random.nextInt(RISE_MORE + 1) + (m.distanceToSqr(at) > CRY_NEAR * CRY_NEAR ? random.nextInt(CRY_SPREAD) : 0);
+			Rouse was = ROUSE.get(m);
+			if (was == null || was.at() > rise) {
+				ROUSE.put(m, new Rouse(camp, rise));
+			}
+		}
+	}
+
+	/** (e2) {@code m} gets up at the cry: off the ground or out of bed, looking about, not lying down again this night. */
+	private static void rouse(Mob m, int camp) {
+		m.removeAttached(ASLEEP);
+		GroundSeats.standUp(m);
+		if (m.isSleeping()) {
+			m.stopSleeping();
+		}
+		STILL.remove(m);
+		long now = m.level().getGameTime();
+		Night n = NIGHTS.get(camp);
+		if (n != null) {
+			n.woken.put(m, now + ALARM_TICKS);
+		}
+		if (m.level() instanceof ServerLevel level && level.getRandom().nextInt(2) == 0) {
+			say(level, m, "woken", Speech.WHITE);
+		}
+	}
+
+	/** Every tick: sleepers don't turn, look about or walk off; one shoved off where it lay is set back. Those the cry has reached get up. */
 	private static void holdStill() {
+		if (!ROUSE.isEmpty()) {
+			for (Map.Entry<Mob, Rouse> e : new ArrayList<>(ROUSE.entrySet())) {
+				Mob m = e.getKey();
+				if (m.isRemoved() || !m.isAlive()) {
+					ROUSE.remove(m);
+				} else if (m.level().getGameTime() >= e.getValue().at()) {
+					ROUSE.remove(m);
+					rouse(m, e.getValue().camp());
+				}
+			}
+		}
 		if (STILL.isEmpty()) {
 			return;
 		}
@@ -269,6 +356,9 @@ public final class CampNights {
 			if (m instanceof Villager v) {
 				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 				v.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+			}
+			if (m.getAttachedOrElse(ASLEEP, 0) == LIE && (m.level().getGameTime() + m.getId()) % SNORE_EVERY == 0L && m.getRandom().nextFloat() < SNORE_CHANCE) {
+				snore(m);
 			}
 			m.setYRot(at.yaw());
 			m.setYBodyRot(at.yaw());
@@ -447,17 +537,47 @@ public final class CampNights {
 		long dayTime = level.getOverworldClockTime() % 24000L;
 		DRUNK.values().removeIf(until -> until <= now);
 		Map<Integer, List<ServerPlayer>> held = new HashMap<>();
+		Map<Integer, List<Vec3>> chains = new HashMap<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (player.isAlive() && !player.isSpectator() && player.level() == level && StoryHard.shackled(player)) {
 				int camp = StoryHard.shackleCamp(player);
 				if (camp >= 0) {
 					held.computeIfAbsent(camp, k -> new ArrayList<>()).add(player);
+					StoryHard.Shackle s = player.getAttached(StoryHard.SHACKLE);
+					chains.computeIfAbsent(camp, k -> new ArrayList<>()).add(s != null ? Vec3.atBottomCenterOf(s.at()) : player.position());
 				}
+			}
+		}
+		// ((Andy's escape pick e1, 2026-12-18: "as soon as i slipped shackle the whole camp saw me") the night went on only while
+		// someone was held: the last shackle off, it ended and every sleeper stood up at once. It goes on round an empty chain the
+		// camp hasn't missed yet, and while the cry is going round)
+		for (Map.Entry<Integer, List<BlockPos>> e : StoryHard.looseChains().entrySet()) {
+			held.computeIfAbsent(e.getKey(), k -> new ArrayList<>());
+			for (BlockPos at : e.getValue()) {
+				chains.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(Vec3.atBottomCenterOf(at));
+			}
+		}
+		for (Night n : NIGHTS.values()) {
+			if (now < n.cryUntil) {
+				held.computeIfAbsent(n.camp, k -> new ArrayList<>());
 			}
 		}
 		for (Map.Entry<Integer, List<ServerPlayer>> e : held.entrySet()) {
 			Night n = NIGHTS.computeIfAbsent(e.getKey(), Night::new);
 			n.seen = now;
+			List<Vec3> at = chains.get(e.getKey());
+			if (at != null && !at.isEmpty()) {
+				double x = 0.0, y = 0.0, z = 0.0;
+				for (Vec3 v : at) {
+					x += v.x;
+					y += v.y;
+					z += v.z;
+				}
+				n.anchor = new Vec3(x / at.size(), y / at.size(), z / at.size());
+			}
+			if (n.anchor == Vec3.ZERO) {
+				continue;
+			}
 			step(level, n, e.getValue(), now, dayTime);
 		}
 		for (Night n : new ArrayList<>(NIGHTS.values())) {
@@ -477,7 +597,7 @@ public final class CampNights {
 		}
 		Camps.CampData data = Camps.data(level.getServer(), n.camp);
 		BlockPos center = data != null ? data.center() : f.seat();
-		Vec3 anchor = anchor(players);
+		Vec3 anchor = n.anchor;
 		List<Mob> band = level.getEntitiesOfClass(Mob.class, new AABB(BlockPos.containing(anchor)).inflate(BAND), m -> member(m, n.camp));
 		boolean drunk = drinking(n.camp, now);
 		boolean fight = false;
@@ -487,7 +607,8 @@ public final class CampNights {
 				break;
 			}
 		}
-		if (fight) {
+		if (fight && now >= n.cryUntil) {
+			// ((e1) while the cry that a captive's loose goes round, the camp is woken by it, a few at a time: cry)
 			n.alarmUntil = now + ALARM_TICKS;
 		}
 		boolean night = now >= n.alarmUntil && (drunk ? dayTime >= BED_DRUNK || dayTime < WAKE_DRUNK : dayTime >= BED && dayTime < DAWN);
@@ -509,20 +630,6 @@ public final class CampNights {
 		beast(level, n, players, anchor, now);
 	}
 
-	/** The middle of the captives held at a camp. */
-	private static Vec3 anchor(List<ServerPlayer> players) {
-		double x = 0.0, y = 0.0, z = 0.0;
-		for (ServerPlayer p : players) {
-			StoryHard.Shackle s = p.getAttached(StoryHard.SHACKLE);
-			Vec3 at = s != null ? Vec3.atBottomCenterOf(s.at()) : p.position();
-			x += at.x;
-			y += at.y;
-			z += at.z;
-		}
-		int k = Math.max(1, players.size());
-		return new Vec3(x / k, y / k, z / k);
-	}
-
 	/** {@code player} is still to be searched this dawn (or being searched). */
 	static boolean searching(ServerPlayer player) {
 		for (Night n : NIGHTS.values()) {
@@ -533,10 +640,14 @@ public final class CampNights {
 		return false;
 	}
 
-	/** One of camp {@code camp}'s band: grown, a person, theirs, not downed or bound. */
+	/** One of camp {@code camp}'s band at hand for the night: {@link #ofCamp}, and not off at a post, a hunt or a captive's outing. */
 	private static boolean member(Mob m, int camp) {
-		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m) || !Temperaments.humanoid(m)
-			|| HuntingParties.out(m) || CaptiveOutings.busy(m) || CampPosts.away(m)) {
+		return ofCamp(m, camp) && !HuntingParties.out(m) && !CaptiveOutings.busy(m) && !CampPosts.away(m);
+	}
+
+	/** One of camp {@code camp}'s people, wherever they are about it: grown, a person, theirs, not downed or bound. */
+	static boolean ofCamp(Mob m, int camp) {
+		if (!m.isAlive() || m.isRemoved() || m.isBaby() || m.isNoAi() || Downed.isDowned(m) || Captives.bound(m) || !Temperaments.humanoid(m)) {
 			return false;
 		}
 		Faction f = Factions.get(m.level().getServer(), camp);
@@ -553,6 +664,8 @@ public final class CampNights {
 		boolean late = dayTime >= MIDNIGHT || dayTime < DUSK_FROM;
 		if (!n.sleeping) {
 			n.sleeping = true;
+			n.beds = null;
+			n.bedOf.clear();
 			n.watch = null;
 			n.second = late;
 			n.toCheck.clear();
@@ -562,8 +675,26 @@ public final class CampNights {
 				say(level, caller, drunk ? "bed_drunk" : "bed", Speech.WHITE);
 			}
 		}
+		// ((Andy's sleep pick s4, 2026-12-18) a captain who never sleeps takes the watch himself, all night, and lies down for no one)
+		Mob sleepless = null;
+		for (Mob m : band) {
+			if (Captains.has(m, Captains.Trait.NEVER_SLEEPS)) {
+				sleepless = m;
+				break;
+			}
+		}
+		if (sleepless != null && n.watch != sleepless) {
+			if (n.watch != null) {
+				Mob off = n.watch;
+				release(n, off);
+				lieDown(level, n, off, hearth);
+			}
+			n.watch = sleepless;
+			n.second = true;
+			up(n, sleepless);
+		}
 		// the watch: one up, walking the beat; at midnight he wakes another and lies down
-		if (n.watch != null && (!band.contains(n.watch) || n.watch.getTarget() != null)) {
+		if (n.watch != null && n.watch != sleepless && (!band.contains(n.watch) || n.watch.getTarget() != null)) {
 			lieDown(level, n, n.watch, hearth);
 			n.watch = null;
 		}
@@ -613,7 +744,7 @@ public final class CampNights {
 				continue;
 			}
 			if (m == n.watch) {
-				beat(level, n, m, anchor, now, drunk && late, random);
+				beat(level, n, m, anchor, now, drunk && late && m != sleepless, random);
 				continue;
 			}
 			if (m == n.guard) {
@@ -662,10 +793,16 @@ public final class CampNights {
 			}
 			CLAIMED.add(m);
 			long since = n.walking.computeIfAbsent(m, k -> now);
-			Vec3 bed = fire != null ? Firesides.ringSeat(level, fire, i, band.size()) : hearth.add(Mth.cos(i) * 3.0, 0.0, Mth.sin(i) * 3.0);
-			if (walk(m, bed, now) || now - since > BED_WALK) {
+			// ((Andy's sleep pick s1, 2026-12-18: "they should go within the tents to sleep") to a place in a tent, the chief in his
+			// great tent; one with no room left sleeps at the camp's edge, away from the fire: beds)
+			Bed bed = bedFor(level, n, m, center, hearth, i, band.size());
+			boolean there = walk(m, bed.at(), now);
+			if (there || now - since > BED_WALK) {
 				n.walking.remove(m);
-				lieDown(level, n, m, hearth);
+				if (there) {
+					m.teleportTo(bed.at().x, bed.at().y, bed.at().z);
+				}
+				lieDown(level, n, m, bed.face());
 			}
 		}
 	}
@@ -1198,6 +1335,162 @@ public final class CampNights {
 	// ---- helpers -----------------------------------------------------------------------------------------------------
 
 	/** Walks {@code m} toward {@code to}; true once they're there. */
+	// ---- beds in the tents (Andy's sleep pick s1) -------------------------------------------------------------------------
+
+	/** A place to lie: where (on the floor), what to lie facing (the hay, as a pillow), and whether it's the chief's. */
+	private record Bed(Vec3 at, Vec3 face, boolean chief) {
+	}
+
+	/** How far from the fire a camp's tents are looked for (blocks), and up and down. */
+	static final int BEDS_OUT = CampBuildings.PALISADE_RADIUS + 2, BEDS_UP = 3;
+	/** The chief's great tent: a chest and a skull this near its hay (blocks). */
+	static final int CHIEF_TENT = 5;
+
+	/**
+	 * {@code m}'s place to sleep this night: the chief's by the hay in his great tent; anyone else the nearest free place in a
+	 * hide tent (4 a tent: 2 lying against its hay at the back, 2 nearer the door); with none free, at the camp's edge away from
+	 * the fire. The hay itself can't be lain on: the tent's roof is only a person's height over the floor, so it's a pillow.
+	 */
+	private static Bed bedFor(ServerLevel level, Night n, Mob m, BlockPos center, Vec3 hearth, int i, int of) {
+		Bed had = n.bedOf.get(m);
+		if (had != null) {
+			return had;
+		}
+		if (n.beds == null) {
+			n.beds = beds(level, center);
+		}
+		boolean chief = BandLeaders.isLeader(m);
+		Bed best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Bed b : n.beds) {
+			if (b.chief() != chief || n.bedOf.containsValue(b)) {
+				continue;
+			}
+			double d = m.position().distanceToSqr(b.at());
+			if (d < bestD) {
+				best = b;
+				bestD = d;
+			}
+		}
+		if (best == null && chief) {
+			// (a chief with no great tent of his own takes a place in a tent like the rest)
+			for (Bed b : n.beds) {
+				if (!b.chief() && !n.bedOf.containsValue(b)) {
+					best = b;
+					break;
+				}
+			}
+		}
+		if (best == null) {
+			// no room in the tents: at the camp's edge, on the side away from the fire they're on
+			Vec3 out = m.position().subtract(hearth);
+			double a = out.horizontalDistanceSqr() > 1.0 ? Math.atan2(out.z, out.x) : Mth.TWO_PI * i / Math.max(1, of);
+			double r = CampBuildings.PALISADE_RADIUS - 3.0;
+			Vec3 at = ground(level, hearth.add(Math.cos(a) * r, 0.0, Math.sin(a) * r), hearth.y);
+			best = new Bed(at, hearth, false);
+		}
+		n.bedOf.put(m, best);
+		return best;
+	}
+
+	/** The places to sleep in the camp's tents round {@code fire}: found from the tents themselves (hay under a hide roof). */
+	private static List<Bed> beds(ServerLevel level, BlockPos fire) {
+		List<BlockPos> hay = new ArrayList<>();
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int dx = -BEDS_OUT; dx <= BEDS_OUT; dx++) {
+			for (int dz = -BEDS_OUT; dz <= BEDS_OUT; dz++) {
+				for (int dy = -BEDS_UP; dy <= BEDS_UP; dy++) {
+					p.set(fire.getX() + dx, fire.getY() + dy, fire.getZ() + dz);
+					if (level.isLoaded(p) && level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.HAY_BLOCK) && roofed(level, p.above(), 2)) {
+						hay.add(p.immutable());
+					}
+				}
+			}
+		}
+		List<Bed> beds = new ArrayList<>();
+		List<BlockPos> taken = new ArrayList<>();
+		for (BlockPos h : hay) {
+			boolean chief = near(level, h, net.minecraft.world.level.block.Blocks.CHEST) && near(level, h, net.minecraft.world.level.block.Blocks.SKELETON_SKULL);
+			Vec3 pillow = Vec3.atCenterOf(h);
+			// against the hay
+			BlockPos by = null;
+			for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+				BlockPos c = h.relative(d);
+				if (floor(level, c) && apart(taken, c)) {
+					by = c;
+					break;
+				}
+			}
+			if (by == null) {
+				continue;
+			}
+			taken.add(by);
+			beds.add(new Bed(Vec3.atBottomCenterOf(by), pillow, chief));
+			if (chief) {
+				// (the chief sleeps alone in his)
+				continue;
+			}
+			// and one nearer the door
+			BlockPos door = null;
+			for (int dx = -3; dx <= 3 && door == null; dx++) {
+				for (int dz = -3; dz <= 3 && door == null; dz++) {
+					BlockPos c = h.offset(dx, 0, dz);
+					if (Math.max(Math.abs(dx), Math.abs(dz)) >= 2 && floor(level, c) && apart(taken, c)) {
+						door = c;
+					}
+				}
+			}
+			if (door != null) {
+				taken.add(door);
+				beds.add(new Bed(Vec3.atBottomCenterOf(door), pillow, false));
+			}
+		}
+		return beds;
+	}
+
+	/** Room to lie at {@code c}: clear there and above, firm ground under (not the hay), under a hide roof. */
+	private static boolean floor(ServerLevel level, BlockPos c) {
+		return level.isLoaded(c) && clear(level, c) && clear(level, c.above())
+			&& level.getBlockState(c.below()).isFaceSturdy(level, c.below(), net.minecraft.core.Direction.UP)
+			&& !level.getBlockState(c.below()).is(net.minecraft.world.level.block.Blocks.HAY_BLOCK) && roofed(level, c.above(), 3);
+	}
+
+	private static boolean clear(ServerLevel level, BlockPos c) {
+		return level.getBlockState(c).getCollisionShape(level, c).isEmpty() && level.getFluidState(c).isEmpty();
+	}
+
+	/** Wool (a tent's hide) within {@code most} blocks over {@code from}, nothing solid between. */
+	private static boolean roofed(ServerLevel level, BlockPos from, int most) {
+		for (int k = 1; k <= most; k++) {
+			BlockPos up = from.above(k);
+			if (level.getBlockState(up).is(net.minecraft.tags.BlockTags.WOOL)) {
+				return true;
+			}
+			if (!clear(level, up)) {
+				return false;
+			}
+		}
+		return false;
+	}
+
+	private static boolean apart(List<BlockPos> taken, BlockPos c) {
+		for (BlockPos t : taken) {
+			if (Math.max(Math.abs(t.getX() - c.getX()), Math.abs(t.getZ() - c.getZ())) < 2 && Math.abs(t.getY() - c.getY()) <= 1) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static boolean near(ServerLevel level, BlockPos at, net.minecraft.world.level.block.Block block) {
+		for (BlockPos c : BlockPos.betweenClosed(at.offset(-CHIEF_TENT, -1, -CHIEF_TENT), at.offset(CHIEF_TENT, 3, CHIEF_TENT))) {
+			if (level.getBlockState(c).is(block)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static boolean walk(Mob m, Vec3 to, long now) {
 		if (m.position().distanceToSqr(to) <= ARRIVE * ARRIVE) {
 			m.getNavigation().stop();

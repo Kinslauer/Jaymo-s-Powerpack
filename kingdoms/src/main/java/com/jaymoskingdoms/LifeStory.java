@@ -4653,7 +4653,7 @@ public final class LifeStory {
 				continue;
 			}
 			for (Folk folk : player.level().getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(HUNT_RADIUS))) {
-				if (folk.factionId() == e.getValue().camp && Barbarians.isRaider(folk) && folk.getTarget() == null && CampChase.spots(folk, player)) {
+				if (folk.factionId() == e.getValue().camp && Barbarians.isRaider(folk) && folk.getTarget() == null && !CampNights.asleep(folk) && CampChase.spots(folk, player)) {
 					folk.setTarget(player);
 				}
 			}

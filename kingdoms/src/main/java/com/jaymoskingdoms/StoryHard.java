@@ -29,6 +29,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -117,7 +118,9 @@ public final class StoryHard {
 
 	/** On a player who woke in chains: held there till the shackle is picked or slipped. Saved, kept through death. */
 	static final AttachmentType<Shackle> SHACKLE = AttachmentRegistry.create(JaymosKingdoms.id("story_shackle"),
-		builder -> builder.persistent(Shackle.CODEC).copyOnDeath());
+		builder -> builder.persistent(Shackle.CODEC).copyOnDeath()
+			// ((Andy's slip pick u1) the ] wheel's Slip the shackle shows only while you're in it: your own client knows)
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(Shackle.CODEC), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
 	/** On an evicted player: the realm (id) that put them out, till they hold work or a bed there. Saved, kept through death. */
 	static final AttachmentType<Integer> EVICTED = AttachmentRegistry.create(JaymosKingdoms.id("story_evicted"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
@@ -130,6 +133,22 @@ public final class StoryHard {
 	/** Player → ticks spent perfectly still and sneaking at night; where they stood at the last look. */
 	private static final Map<UUID, Integer> SLIPPING = new HashMap<>();
 	private static final Map<UUID, Vec3> STOOD = new HashMap<>();
+	/** (Andy's slip pick u1) Those working at the shackle from the ] wheel's Slip the shackle: no need to hold sneak. */
+	private static final Set<UUID> SLIP_ARMED = new java.util.HashSet<>();
+	/** (u1) A light this bright on a captive's face (block light), or one in their hand, stops them working at it. */
+	static final int SLIP_LIT = 7;
+
+	/** (Andy's slip pick u1, 2026-12-18) The ] wheel's Slip the shackle: work at it standing still till it's off, or stopped. */
+	public record SlipShackle() implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<SlipShackle> TYPE = new Type<>(JaymosKingdoms.id("slip_shackle"));
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, SlipShackle> CODEC =
+			net.minecraft.network.codec.StreamCodec.unit(new SlipShackle());
+
+		@Override
+		public Type<SlipShackle> type() {
+			return TYPE;
+		}
+	}
 	/** Who got loose and the camp hasn't missed yet: where they were chained, which camp, and when it stops caring (server tick). */
 	private static final Map<UUID, Loose> LOOSE = new HashMap<>();
 
@@ -154,6 +173,8 @@ public final class StoryHard {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(StoryHard::tick);
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(SlipShackle.TYPE, SlipShackle.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(SlipShackle.TYPE, (payload, context) -> armSlip(context.player()));
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (!(player instanceof ServerPlayer sp) || !(level instanceof ServerLevel) || hand != InteractionHand.MAIN_HAND
 				|| !Lockpicking.isPick(sp.getMainHandItem())) {
@@ -209,6 +230,7 @@ public final class StoryHard {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			SLIPPING.clear();
+			SLIP_ARMED.clear();
 			STOOD.clear();
 			LOOSE.clear();
 			PEARLED.clear();
@@ -222,6 +244,7 @@ public final class StoryHard {
 
 	private static void forget(UUID id) {
 		SLIPPING.remove(id);
+		SLIP_ARMED.remove(id);
 		STOOD.remove(id);
 		PEARLED.remove(id);
 		LAST_AT.remove(id);
@@ -363,12 +386,30 @@ public final class StoryHard {
 		}
 		Vec3 before = STOOD.put(player.getUUID(), player.position());
 		boolean still = before != null && before.distanceToSqr(player.position()) < 0.0004;
+		boolean armed = SLIP_ARMED.contains(player.getUUID());
+		if (armed) {
+			// ((Andy's slip pick u1) from the ] wheel: standing still will do, no sneak held; moving, being seen or a light on
+			// them stops it, and it's picked again to start over)
+			String stop = before != null && !still ? "moved" : CaptiveConduct.caughtAtIt(player) ? "seen" : lit(player) ? "lit"
+				: !(level.isDarkOutside() || CaptorRounds.open(player)) ? "day" : null;
+			if (stop != null) {
+				SLIP_ARMED.remove(player.getUUID());
+				SLIPPING.remove(player.getUUID());
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slip_stop." + stop).withStyle(ChatFormatting.GRAY));
+				return;
+			}
+			if (before == null) {
+				// (just picked: where they stand now is where they must keep still)
+				return;
+			}
+		}
 		// ((Andy, 2026-12-03) or by day while the camp is off at a round, so long as nobody sees: CaptorRounds)
 		// ((Andy, 2026-12-03) and by night only out of anyone's sight: the camp asleep, the watch looking the other way, the
 		// watch beast won over or not looking: CampNights)
-		boolean cover = player.isShiftKeyDown() && still && (level.isDarkOutside() || CaptorRounds.open(player)) && !CaptiveConduct.caughtAtIt(player);
+		boolean cover = (player.isShiftKeyDown() || armed) && still && (level.isDarkOutside() || CaptorRounds.open(player)) && !CaptiveConduct.caughtAtIt(player);
 		if (!cover) {
 			SLIPPING.remove(player.getUUID());
+			SLIP_ARMED.remove(player.getUUID());
 			return;
 		}
 		int held = SLIPPING.merge(player.getUUID(), SLIP_CHECK, Integer::sum);
@@ -377,6 +418,35 @@ public final class StoryHard {
 			return;
 		}
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slipping", held * 100 / SLIP_TICKS).withStyle(ChatFormatting.GRAY));
+	}
+
+	/** (u1) Whether {@code player} is in a shackle, on either side: the client knows its own (the ] wheel's Slip the shackle). */
+	public static boolean shackledHere(Player player) {
+		return player.hasAttached(SHACKLE);
+	}
+
+	/** (u1) From the ] wheel: {@code player} sets to work at their shackle, standing still. */
+	private static void armSlip(ServerPlayer player) {
+		if (!player.hasAttached(SHACKLE)) {
+			return;
+		}
+		SLIP_ARMED.add(player.getUUID());
+		SLIPPING.remove(player.getUUID());
+		STOOD.remove(player.getUUID());
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hard.chains.slip_start").withStyle(ChatFormatting.GRAY));
+	}
+
+	/** (u1) A light on {@code player}: a lamp or fire near enough to light their face, or one in their own hand. */
+	private static boolean lit(ServerPlayer player) {
+		if (player.level().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, BlockPos.containing(player.getEyePosition())) >= SLIP_LIT) {
+			return true;
+		}
+		for (ItemStack held : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
+			if (held.getItem() instanceof net.minecraft.world.item.BlockItem block && block.getBlock().defaultBlockState().getLightEmission() >= SLIP_LIT) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -392,6 +462,7 @@ public final class StoryHard {
 		player.removeAttached(SHACKLE);
 		Shackles.untie(player);
 		SLIPPING.remove(player.getUUID());
+		SLIP_ARMED.remove(player.getUUID());
 		STOOD.remove(player.getUUID());
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.0F, 0.9F);
@@ -424,22 +495,24 @@ public final class StoryHard {
 		if (!player.isAlive() || player.isSpectator()) {
 			return;
 		}
-		Folk saw = null;
+		// ((Andy's escape pick e1, 2026-12-18) only one of the camp who's awake and really sees them (in sight, by the light and
+		// how well they hide, as guards see: Senses) or sees the empty chain raises the cry; anyone of the band, not only Folk)
+		Mob saw = null;
 		if (player.level() == level) {
-			for (Folk folk : level.getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(LOOSE_SIGHT))) {
-				if (folk.isAlive() && folk.factionId() == loose.camp() && !folk.isSleeping() && !CampNights.asleep(folk) && Exposure.sees(folk, player, LOOSE_SIGHT)) {
-					saw = folk;
+			for (Mob m : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(LOOSE_SIGHT), m -> CampNights.ofCamp(m, loose.camp()))) {
+				if (!m.isSleeping() && !CampNights.asleep(m) && Senses.notices(m, player, LOOSE_SIGHT)) {
+					saw = m;
 					break;
 				}
 			}
 		}
 		if (saw == null) {
 			Vec3 chain = Vec3.atCenterOf(loose.at());
-			for (Folk folk : level.getEntitiesOfClass(Folk.class, new net.minecraft.world.phys.AABB(loose.at()).inflate(EMPTY_CHAIN_SIGHT))) {
-				if (folk.isAlive() && folk.factionId() == loose.camp() && !folk.isSleeping() && !CampNights.asleep(folk) && folk.getEyePosition().distanceToSqr(chain) <= EMPTY_CHAIN_SIGHT * EMPTY_CHAIN_SIGHT
-					&& level.clip(new net.minecraft.world.level.ClipContext(folk.getEyePosition(), chain, net.minecraft.world.level.ClipContext.Block.VISUAL,
-						net.minecraft.world.level.ClipContext.Fluid.NONE, folk)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
-					saw = folk;
+			for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(loose.at()).inflate(EMPTY_CHAIN_SIGHT), m -> CampNights.ofCamp(m, loose.camp()))) {
+				if (!m.isSleeping() && !CampNights.asleep(m) && m.getEyePosition().distanceToSqr(chain) <= EMPTY_CHAIN_SIGHT * EMPTY_CHAIN_SIGHT
+					&& level.clip(new net.minecraft.world.level.ClipContext(m.getEyePosition(), chain, net.minecraft.world.level.ClipContext.Block.VISUAL,
+						net.minecraft.world.level.ClipContext.Fluid.NONE, m)).getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+					saw = m;
 					break;
 				}
 			}
@@ -449,9 +522,23 @@ public final class StoryHard {
 		}
 		LOOSE.remove(player.getUUID());
 		LifeStory.startHunt(server, player, loose.camp());
+		// ((e1, e2) the cry wakes those near at once, slow to get up; the rest of the camp over the next minute: CampNights)
+		CampNights.cry(level, loose.camp(), saw.position());
 		Speech.say(level, saw, Dialects.trShared(saw, "speech.jaymoskingdoms.hard.loose." + level.getRandom().nextInt(LOOSE_LINES)), Speech.RED, LOOSE_SIGHT);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hard.chains.hunted").withStyle(ChatFormatting.GRAY));
 		JaymosKingdoms.LOGGER.info("{}'s escape was seen by camp {}", player.getScoreboardName(), loose.camp());
+	}
+
+	/**
+	 * (Andy's escape pick e1) The empty chains of those loose from each camp's chains whom it hasn't missed yet: that camp's night
+	 * goes on round them ({@link CampNights}), so its sleepers don't all get up the moment the last shackle comes off.
+	 */
+	static Map<Integer, List<BlockPos>> looseChains() {
+		Map<Integer, List<BlockPos>> out = new HashMap<>();
+		for (Loose l : LOOSE.values()) {
+			out.computeIfAbsent(l.camp(), k -> new java.util.ArrayList<>()).add(l.at());
+		}
+		return out;
 	}
 
 	/** Those loose from camp {@code camp}'s chains whom it hasn't missed yet. */
