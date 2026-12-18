@@ -66,7 +66,7 @@ final class RoadWord {
 	/**
 	 * A piece of word: what ({@code ambush}, {@code bandits_hunted}, {@code border_clash}, {@code mauled},
 	 * {@code beasts_slain}, {@code never_back}, {@code monsters_seen}, {@code camp_cleared}, {@code named_dead},
-	 * {@code caravan_in}), who (a board kind or a name) and where they're from, the other side and where they're from, the
+	 * {@code caravan_in}; of {@link NamedParties}: {@code party_in}, {@code made_name}, {@code made_name_war}, {@code party_wiped}), who (a board kind or a name) and where they're from, the other side and where they're from, the
 	 * place it's near (a town's name, or empty: the open road), where and when, and how many fell.
 	 */
 	record Word(String id, String what, String who, String whoFrom, String other, String otherFrom, String near, BlockPos at, long time,
@@ -165,12 +165,16 @@ final class RoadWord {
 	/** (From {@link Meetings}) word of a fight: who won, who lost, where, how many fell. */
 	static String fight(ServerLevel level, String what, Board.Unseen winner, Board.Unseen loser, String beast, BlockPos at, int fell) {
 		MinecraftServer server = level.getServer();
-		String w = kind(server, winner, beast), l = kind(server, loser, beast);
+		String w = kindOf(server, winner, beast), l = kindOf(server, loser, beast);
 		return word(level, what, w, from(server, winner.side()), l, from(server, loser.side()), at, fell);
 	}
 
-	/** What {@code u} is called in word: its board kind, a band by its own kind, a pack of beasts by theirs. */
-	private static String kind(MinecraftServer server, Board.Unseen u, String beast) {
+	/** What {@code u} is called in word: its board kind, a band by its own kind, a pack of beasts by theirs, a named party by its name. */
+	static String kindOf(MinecraftServer server, Board.Unseen u, String beast) {
+		String named = u.by().kind().equals("band") ? NamedParties.wordName(server, u.id()) : null;
+		if (named != null) {
+			return named;
+		}
 		String name = Meetings.name(server, u);
 		if (name.equals("band:monsters")) {
 			return beast.equals("wolf") ? "wolves" : "dead";
@@ -375,7 +379,7 @@ final class RoadWord {
 	/** Whether word is good news or bad to a town's folk. */
 	private static String answer(Word w) {
 		return switch (w.what()) {
-			case "bandits_hunted", "beasts_slain", "camp_cleared", "caravan_in" -> "good";
+			case "bandits_hunted", "beasts_slain", "camp_cleared", "caravan_in", "made_name", "made_name_war", "party_in" -> "good";
 			default -> "bad";
 		};
 	}

@@ -331,7 +331,11 @@ public final class Drifters {
 			return InteractionResult.PASS;
 		}
 		VillagerEntityMCA v = (VillagerEntityMCA)entity;
-		int cost = v.hasAttached(AdventurerClasses.CLASS) ? AdventurerClasses.price(v) : Veterans.price(v);
+		// (one of a named party: not its leader, nor for a rival; and a party of name costs more, NamedParties)
+		if (NamedParties.refusesHire(server, v, sp)) {
+			return InteractionResult.SUCCESS;
+		}
+		int cost = NamedParties.price(v, v.hasAttached(AdventurerClasses.CLASS) ? AdventurerClasses.price(v) : Veterans.price(v));
 		if (!v.isAlive() || !Money.canPay(sp, Money.worth(cost))) {
 			Speech.sayTo(server, v, sp, Component.translatable("speech.jaymoskingdoms.drifter.short", Money.text(sp, Money.worth(cost))), Speech.WHITE);
 			return InteractionResult.SUCCESS;
@@ -356,6 +360,9 @@ public final class Drifters {
 		// (hired, they never go back to the drifter pool: no cap, no moving along)
 		v.removeAttached(DRIFTER);
 		LOADED.remove(v);
+		// (one of a board band's, a named party's above all, leaves it for you: Bands, NamedParties)
+		NamedParties.hired(server.getServer(), v, sp);
+		Bands.leave(server.getServer(), v);
 		PITCHED.remove(v.getUUID());
 		if (cost > 0) {
 			sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.drifter.hired", v.getName(), cost).withStyle(ChatFormatting.GRAY), true);

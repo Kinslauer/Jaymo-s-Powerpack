@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
  * <li>{@code hunter}, {@code pilgrim}, {@code hand}: travellers (MCA visitors) with a bow, a staff's look, a sword;
  * a pilgrim is one of the old temples' ({@link Pilgrims#TAG}), with their tale to tell;</li>
  * <li>{@code trader}: a road trader with his mule and llamas ({@link RoadTraders}, managed: the band takes him on);</li>
+ * <li>{@code named:<party>:<n>}: one of a {@link NamedParties named party}, by their own name;</li>
  * <li>{@code wolf}: a feral wolf ({@link Wild#FERAL_WOLF}); {@code zombie}, {@code skeleton}: the night's own.</li>
  * </ul>
  */
@@ -40,6 +41,9 @@ final class BandKits {
 
 	/** How strong a member of {@code kind} is reckoned on paper (for fights nobody sees). */
 	static int power(String kind) {
+		if (kind.startsWith("named:")) {
+			return NamedParties.power(kind);
+		}
 		// (on the same reckoning as Meetings.power gives one who's been made: 2, two for each step of fight skill, gear)
 		return switch (kind) {
 			case "guard", "archer", "adventurer" -> 6;
@@ -123,7 +127,8 @@ final class BandKits {
 			case "wolf" -> beast(level, Wild.FERAL_WOLF != null ? Wild.FERAL_WOLF : net.minecraft.world.entity.EntityTypes.WOLF, at);
 			case "zombie" -> beast(level, net.minecraft.world.entity.EntityTypes.ZOMBIE, at);
 			case "skeleton" -> beast(level, net.minecraft.world.entity.EntityTypes.SKELETON, at);
-			default -> null;
+			// (one of a named party, as they are: NamedParties)
+			default -> kind.startsWith("named:") ? NamedParties.make(level, kind, at) : null;
 		};
 	}
 
@@ -192,6 +197,9 @@ final class BandKits {
 				for (int i = 0; i < n; i++) {
 					out.add("adventurer");
 				}
+			}
+			case NAMED -> {
+				// (founded with their own hands by NamedParties)
 			}
 			case MONSTERS -> {
 				boolean wolves = random.nextBoolean();

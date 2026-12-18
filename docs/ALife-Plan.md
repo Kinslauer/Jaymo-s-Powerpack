@@ -30,6 +30,9 @@ on b1: "expand on what each can do now that all systems are connected". Main pac
 4. **Named parties** (n1-n3): 6-12 named adventurers / sellswords / Valor folk parties a world (more by world tier),
    replaced after a wipe; meet them in towns, find them dead, hear of them; talk, trade, travel with, hire like drifters;
    rivals may turn on you.
+   Built: `NamedParties` (`named_parties`; band kind `NAMED`, members `named:<party>:<n>` made by name with MCA's
+   wayfarer maker; goals glory/coin/war/road weight `Bands.choose`; `Meetings` victory/killed; hails PARTY_WHO,
+   PARTY_TRADE, PARTY_WALK, PARTY_PART; hire through `Drifters.use`, `Bands.leave` on hire).
 5. **Lairs and camps** (l1-l3): wolves/big cats keep territory and hunt dusk/night, undead by night, beasts shelter in
    storms; cleared lair empty 3-7 days then refills only with no player within ~150; destroyed camp stays gone but a new
    band may claim the ground; camps regrow lost people slowly, unseen.

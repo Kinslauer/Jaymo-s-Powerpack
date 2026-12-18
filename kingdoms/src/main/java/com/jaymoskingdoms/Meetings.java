@@ -231,7 +231,7 @@ final class Meetings {
 					case PATROL -> Role.PATROL;
 					case BANDITS -> Role.CAMP;
 					case MONSTERS -> Role.MONSTER;
-					case ADVENTURERS -> Role.ADVENTURER;
+					case ADVENTURERS, NAMED -> Role.ADVENTURER;
 					case HUNTERS, PILGRIMS, MERCHANTS -> Role.TRAVELLER;
 				};
 			}
@@ -267,6 +267,10 @@ final class Meetings {
 			return ra != rb;
 		}
 		if (ra == Role.PATROL && rb == Role.PATROL) {
+			return Wars.enemies(level.getServer(), home(a.side()), home(b.side()));
+		}
+		// (a named party fighting for a realm at war takes on the enemy's patrols: NamedParties)
+		if (ra == Role.PATROL && rb == Role.ADVENTURER || ra == Role.ADVENTURER && rb == Role.PATROL) {
 			return Wars.enemies(level.getServer(), home(a.side()), home(b.side()));
 		}
 		return false;
@@ -556,11 +560,20 @@ final class Meetings {
 			: rl == Role.CAMP ? "bandits_hunted" : "border_clash";
 		// (w1, w2) word of it goes out from here; someone of name dead is word of its own
 		String word = RoadWord.fight(level, what, w, l, beast, at, count);
+		// (n1) a named party that won takes its pick of the field and makes a name; one of them killed is word under their own name
+		NamedParties.victory(level, w, l, rl, beast, spilled, at);
+		String killers = rw == Role.MONSTER ? (beast.equals("wolf") ? "wolves" : "dead") : "";
+		boolean namedDied = false;
 		for (Aftermaths.Lost one : left) {
+			if (one.fate().equals(Fate.KILLED.name()) && one.kind().startsWith("named:")) {
+				namedDied |= NamedParties.killed(level, one.kind(), killers, at);
+			}
+		}
+		for (Aftermaths.Lost one : namedDied ? List.<Aftermaths.Lost>of() : left) {
 			if (one.fate().equals(Fate.KILLED.name()) && person(one.kind()) && !one.body().isEmpty()) {
 				Entity dead = load(level, one.body());
 				if (dead != null && (dead.hasCustomName() || McaCompat.isMca(dead))) {
-					RoadWord.namedDead(level, dead.getName().getString(), rw == Role.MONSTER ? (beast.equals("wolf") ? "wolves" : "dead") : "", at);
+					RoadWord.namedDead(level, dead.getName().getString(), killers, at);
 					break;
 				}
 			}
@@ -656,7 +669,7 @@ final class Meetings {
 					pay(level, band.home(), band.load());
 					done = true;
 				}
-			} else if (k == Bands.BandKind.ADVENTURERS || k == Bands.BandKind.MERCHANTS || k == Bands.BandKind.PILGRIMS || k == Bands.BandKind.PATROL) {
+			} else if (k == Bands.BandKind.ADVENTURERS || k == Bands.BandKind.NAMED || k == Bands.BandKind.MERCHANTS || k == Bands.BandKind.PILGRIMS || k == Bands.BandKind.PATROL) {
 				// the caravan sells them provisions and goods, for coin to its home
 				int sold = Caravans.sell(level, id, 1 + random.nextInt(SELL_MOST));
 				if (sold > 0) {
