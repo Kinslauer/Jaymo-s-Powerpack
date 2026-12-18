@@ -12,7 +12,7 @@
     "stagger",
     "dent"
    ],
-   "id": "jaymoskingdoms:sof_hammer_overhead",
+   "id": "jaymoskingdoms:sof_hammer_overhead#1",
    "source": "tools/sof_clips.py (Spirit of Fight's hammer, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/HammerSet.java"
   },
   {
@@ -23,7 +23,7 @@
    "hits": [
     "stagger"
    ],
-   "id": "jaymoskingdoms:sof_hammer_whirl",
+   "id": "jaymoskingdoms:sof_hammer_whirl#2",
    "source": "tools/sof_clips.py (Spirit of Fight's hammer, GPL-3.0, licenses/spirit-of-fight); thrown by src/main/java/com/jaymospowers/combat/HammerSet.java"
   },
   {
