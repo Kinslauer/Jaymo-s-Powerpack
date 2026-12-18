@@ -163,6 +163,11 @@ public final class BetterCombatClash {
 		return DRAWN.get(player.getUUID());
 	}
 
+	/** A new blow of {@code player}'s starts ({@code Fighting#ownSwing}): the last one's swing is forgotten till this one's is drawn. */
+	public static void forget(ServerPlayer player) {
+		DRAWN.remove(player.getUUID());
+	}
+
 	/** The blow under way rolls the view as it lands, if it is drawn with one of our own sets (combat.Longswords). */
 	private static void rolls(ServerPlayer player) {
 		String drawn = DRAWN.get(player.getUUID());

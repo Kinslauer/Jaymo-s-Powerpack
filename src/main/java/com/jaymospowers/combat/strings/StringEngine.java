@@ -189,10 +189,12 @@ public final class StringEngine {
 		/** How much of their own pace its turns go at ({@link #retime}), and how many further turns have landed. */
 		float turnPace = 1.0F;
 		int turns;
+		/** Those a sweep reaches after the first, still to be struck: each with the time (the fight's clock) it gets there (SwingPath). */
+		final List<Pending> pending = new ArrayList<>();
 
 		/** Nothing under way, waiting or kept: the tick passes it by. */
 		boolean idle() {
-			return this.landed && this.start == Long.MIN_VALUE && this.index < 0 && this.bufferedAt < 0L && !this.early;
+			return this.landed && this.start == Long.MIN_VALUE && this.index < 0 && this.bufferedAt < 0L && !this.early && this.pending.isEmpty();
 		}
 	}
 
@@ -403,12 +405,19 @@ public final class StringEngine {
 		return Mth.clamp((float) player.getAttributeValue(Attributes.ATTACK_SPEED) / PACE_SPEED, PACE_MIN, PACE_MAX);
 	}
 
+	/** One a sweep reaches after the first it met: who, when (the fight's clock), for the blow that started then, and its path. */
+	private record Pending(LivingEntity target, long at, long blow, SwingPath.Path path) {
+	}
+
 	private static void tick(ServerPlayer player) {
 		State state = STATES.get(player.getUUID());
 		if (state == null || state.idle()) {
 			return;
 		}
 		long now = Fighting.clashNow(player);
+		if (!state.pending.isEmpty()) {
+			reach(player, state, now);
+		}
 		if (!state.landed) {
 			if (Fighting.blowStart(player) != state.start) {
 				// cut short before it landed (a dodge, a dash, a feint, a flinch, a daze, a move): the string keeps its place
@@ -487,6 +496,52 @@ public final class StringEngine {
 		com.jaymospowers.combat.SetMotion.started(player, swing, impact, pace);
 	}
 
+	/**
+	 * The sweep under way reaches those it hadn't yet ({@link SwingPath#delay}): each is struck when it gets to them, if
+	 * they're still on its path and in reach. A blow cut short (a dodge, the next blow) reaches nobody more.
+	 */
+	private static void reach(ServerPlayer player, State state, long now) {
+		long going = Fighting.blowStart(player);
+		if (going != Long.MIN_VALUE && going != state.pending.get(0).blow()) {
+			// (the next blow has started: this one's sweep is over)
+			state.pending.clear();
+			return;
+		}
+		List<LivingEntity> due = new ArrayList<>();
+		SwingPath.Path path = state.pending.get(0).path();
+		for (java.util.Iterator<Pending> it = state.pending.iterator(); it.hasNext();) {
+			Pending p = it.next();
+			if (now >= p.at()) {
+				it.remove();
+				due.add(p.target());
+			}
+		}
+		if (due.isEmpty()) {
+			return;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getLookAngle();
+		double reach = reach(player);
+		Fighting.beforeHit(player);
+		try {
+			ServerLevel level = player.level();
+			for (LivingEntity target : due) {
+				if (fits(player, target, eye, look, reach, true) && SwingPath.on(player, target, path, eye, look) && strike(level, player, state, target)) {
+					state.struck++;
+				}
+			}
+		} finally {
+			Fighting.afterHit(player);
+		}
+	}
+
+	/** {@code player}'s blow's reach (blocks): the weapon's, with the string's slack. */
+	private static double reach(ServerPlayer player) {
+		ItemStack held = player.getMainHandItem();
+		return Math.max(player.entityInteractionRange(), BetterCombatWeapons.LOADED && !held.isEmpty()
+			? BetterCombatWeapons.reach(player, held) : 0.0) + REACH_SLACK;
+	}
+
 	/** A further turn of a blow that turns (the whirlwind): it lands again on everyone in reach, all round. */
 	private static void turn(ServerPlayer player, State state) {
 		long ready = Fighting.blowReady(player);
@@ -531,7 +586,18 @@ public final class StringEngine {
 		Fighting.beforeHit(player);
 		try {
 			ServerLevel level = player.level();
-			for (LivingEntity target : targets(player, state.target, false)) {
+			// (Andy's m4/q5) what the weapon's path takes in: all at once for a thrust or a chop, a sweep going round to the rest
+			SwingPath.Path path = SwingPath.of(player);
+			List<LivingEntity> taken = targets(player, state.target, false, path);
+			Vec3 look = player.getLookAngle();
+			double first = taken.isEmpty() ? 0.0 : SwingPath.share(player, taken.get(0), path, look);
+			state.pending.clear();
+			for (LivingEntity target : taken) {
+				int later = SwingPath.delay(player, target, path, look, first);
+				if (later > 0) {
+					state.pending.add(new Pending(target, now + later, state.start, path));
+					continue;
+				}
 				if (strike(level, player, state, target)) {
 					struck++;
 					met.add(target);
@@ -725,22 +791,31 @@ public final class StringEngine {
 	 * ({@code combat.StrayBlows}) and, locked on, anyone but the locked foe ({@code combat.LockedSwings}) are left out.
 	 */
 	private static List<LivingEntity> targets(ServerPlayer player, int aimed, boolean around) {
-		ItemStack held = player.getMainHandItem();
-		double reach = Math.max(player.entityInteractionRange(), BetterCombatWeapons.LOADED && !held.isEmpty()
-			? BetterCombatWeapons.reach(player, held) : 0.0) + REACH_SLACK;
+		return targets(player, aimed, around, null);
+	}
+
+	/**
+	 * As {@link #targets(ServerPlayer, int, boolean)}, taking in only those on the weapon's {@code path} ({@link SwingPath}; null:
+	 * the old cone in front): the lock and the aim no longer pull a blow onto a foe off its path, and a sweep's are in the
+	 * order it reaches them.
+	 */
+	private static List<LivingEntity> targets(ServerPlayer player, int aimed, boolean around, SwingPath.@Nullable Path path) {
+		double reach = reach(player);
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
+		boolean anyway = around || path != null;
+		java.util.function.Predicate<LivingEntity> inPath = e -> path == null || around || SwingPath.on(player, e, path, eye, look);
 		List<LivingEntity> out = new ArrayList<>();
 		LivingEntity locked = com.jaymospowers.core.LockOn.target(player);
-		if (locked != null && fits(player, locked, eye, look, reach, around)) {
+		if (locked != null && fits(player, locked, eye, look, reach, anyway) && inPath.test(locked)) {
 			out.add(locked);
 		}
 		if (aimed != NO_TARGET && player.level().getEntity(aimed) instanceof LivingEntity living && !out.contains(living)
-			&& fits(player, living, eye, look, reach, around) && com.jaymospowers.combat.LockedSwings.strikes(player, living)) {
+			&& fits(player, living, eye, look, reach, anyway) && inPath.test(living) && com.jaymospowers.combat.LockedSwings.strikes(player, living)) {
 			out.add(living);
 		}
 		List<LivingEntity> near = new ArrayList<>(player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
-			e -> !out.contains(e) && fits(player, e, eye, look, reach, around) && com.jaymospowers.combat.LockedSwings.strikes(player, e)
+			e -> !out.contains(e) && fits(player, e, eye, look, reach, anyway) && inPath.test(e) && com.jaymospowers.combat.LockedSwings.strikes(player, e)
 				&& !com.jaymospowers.combat.StrayBlows.spared(player, e)));
 		near.sort((a, b) -> Double.compare(facing(b, eye, look), facing(a, eye, look)));
 		for (LivingEntity e : near) {
@@ -748,6 +823,10 @@ public final class StringEngine {
 				break;
 			}
 			out.add(e);
+		}
+		if (path != null && path.shape() == SwingPath.Shape.SWEEP) {
+			// (a sweep meets them in the order it goes round)
+			out.sort((a, b) -> SwingPath.order(player, path, look, a, b));
 		}
 		return out;
 	}

@@ -1302,6 +1302,10 @@ public final class Fighting {
 		player.removeAttached(DASHED);
 		// (the Within: whichever set throws this blow says which move it is, combat.moves.MoveData)
 		com.jaymospowers.combat.moves.MoveData.clear(player);
+		if (BetterCombatWeapons.LOADED) {
+			// (the swing it's drawn with says the blow's path, strings.SwingPath: none yet for this one)
+			BetterCombatClash.forget(player);
+		}
 		player.removeAttached(HeavyHold.HOLD);
 		Long jumped = JUMP_FINISHER.get(id);
 		boolean fourth = startingVariant >= FOURTH;
