@@ -196,6 +196,8 @@ public final class Stagger {
 		}
 		level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.9F,
 			0.7F + level.getRandom().nextFloat() * 0.15F);
+		// (Andy's Spirit of Fight pick h1) their heavy hit clip for the blow, the part struck and the side (combat.HitClips)
+		HitClips.heavy(victim, by);
 		return true;
 	}
 

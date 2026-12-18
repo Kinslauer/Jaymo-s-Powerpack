@@ -149,6 +149,14 @@ public final class CoreMotionPal {
 				return core(flip, "flip", pose.start(), pose.ticks(), false);
 			}
 		}
+		// (Andy's Spirit of Fight pick h1) a heavy blow's hit reaction, their clip for the blow, the part and the side (combat.HitClips)
+		com.jaymospowers.combat.HitClips.Shown hit = com.jaymospowers.combat.HitClips.showing(player);
+		if (hit != null) {
+			Identifier id = Identifier.tryParse(hit.clip());
+			if (id != null) {
+				return new Move(id, "hit", hit.start(), hit.ticks(), false);
+			}
+		}
 		// combat mode's dashes and the evasive (combat.Fighting: the air dash, the forward dodge, the hop out of a stun;
 		// tools/gen_fight_motions.py), picked as each starts
 		com.jaymospowers.combat.Fighting.Dashed dashed = player.getAttached(com.jaymospowers.combat.Fighting.DASHED);

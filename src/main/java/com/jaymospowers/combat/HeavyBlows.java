@@ -139,11 +139,13 @@ public final class HeavyBlows {
 	 * Kingdoms'): it rolls {@link #chance}, as a player's heavy does (Andy's pick: "everyone the same", NPCs on NPCs too).
 	 */
 	static void redBlow(Mob attacker, LivingEntity victim) {
-		if (!(victim.level() instanceof ServerLevel) || KitchenCompat.limp(victim) || KitchenCompat.limpMob(victim)
-			|| victim.getRandom().nextFloat() >= chance(attacker, victim)) {
+		if (!(victim.level() instanceof ServerLevel) || KitchenCompat.limp(victim) || KitchenCompat.limpMob(victim)) {
 			return;
 		}
-		throwLimp(attacker, victim, away(attacker, victim));
+		if (victim.getRandom().nextFloat() >= chance(attacker, victim) || !throwLimp(attacker, victim, away(attacker, victim))) {
+			// (Andy's Spirit of Fight pick h1) left on its feet: their heavy hit clip (combat.HitClips)
+			HitClips.heavy(victim, attacker);
+		}
 	}
 
 	/** Flat along the ground from {@code from} to {@code to} (one block long), or {@code from}'s facing if they stand together. */

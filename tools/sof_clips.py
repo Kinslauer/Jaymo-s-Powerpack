@@ -6,7 +6,7 @@ Source: SolarMoon's Spirit of Fight (GPL-3.0, github.com/SolarMoonQAQ/Spirit-of-
 `spark_modules/spirit_of_fight.default/animations/minecraft/entity/player/fight_skill/`. The clips are GPL, so they go
 only into Jaymo's Kingdoms (`licenses/spirit-of-fight`), never Powers or Kitchen; Powers plays them by id when Kingdoms
 is there (combat.HammerSet). Andy's picks, 2026-12-18: their hammer string, second grip's moves, carry poses and guard; the one-handed axe's
-string; both weapons' sprint and jump blows; the hammer's heavy dodges.
+string; both weapons' sprint and jump blows; the hammer's heavy dodges; their heavy hit reactions (h1).
 
 What it does (the math is Fiery's converter's, ports/fiery-combat/convert_animations.py, checked against Player Animation
 Library 1.2.8's loader and renderer):
@@ -97,6 +97,18 @@ JOBS = [
     ("sof_axe_sprint_swing", "axe/axe.skill.default.json", "axe.default.sprint", False, True, False, 0.0),
     ("sof_axe_jump_chop", "axe/axe.skill.default.json", "axe.default.jump", False, True, False, 0.0),
 ]
+
+# their heavy hit reactions (Andy's h1: heavy hits play theirs, by the blow, the part struck and the side; light hits keep
+# our flinch): from the player's hit_animations/, a path starting "../" being beside fight_skill/
+HITS = {"chop": ["jaw", "head_left", "head_right", "body_left", "body_right", ("leg_left2", "leg_left"), "leg_right"],
+        "stab": ["head_left", "head_right", "body_left", "body_right", "leg_left", "leg_right"],
+        "swipe": ["head_left", "head_right", "body_left", "body_right", "leg_left", "leg_right"],
+        "upstroke": ["head_left", "head_right", "body_left", "body_right", "leg_left", "leg_right"]}
+for _blow, _places in HITS.items():
+    for _place in _places:
+        _theirs, _ours = _place if isinstance(_place, tuple) else (_place, _place)
+        JOBS.append((f"sof_hit_heavy_{_blow}_{_ours}", f"../hit_animations/hit_heavy_{_blow}.json", f"hit.heavy_{_blow}.{_theirs}",
+                     False, True, True, 0.0))
 
 
 class Channel:
@@ -256,7 +268,8 @@ def main():
         files = {}
         for name, fname, clip, loops, legs, head, pitch in JOBS:
             if fname not in files:
-                files[fname] = json.loads(jar.read(BASE + fname).decode("utf-8"))["animations"]
+                path = BASE[:BASE.rstrip("/").rfind("/") + 1] + fname[3:] if fname.startswith("../") else BASE + fname
+                files[fname] = json.loads(jar.read(path).decode("utf-8"))["animations"]
             FIERY.write(os.path.join(OUT, name + ".json"), name, convert(files[fname][clip], loops, legs, head, pitch))
     print(f"{len(JOBS)} clips written to {os.path.relpath(OUT, ROOT)}")
 

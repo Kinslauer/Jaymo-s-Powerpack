@@ -22,6 +22,8 @@ assets/jaymoskingdoms/player_animations/:
 - sof_hammer_dodge_forward, _backward, _left, _right: the hammer's dodges of those ways
 - sof_axe_chop, sof_axe_overhead, sof_axe_cuts: axe.default.combo.1, .2, .3
 - sof_axe_sprint_swing, sof_axe_jump_chop: axe.default.sprint, axe.default.jump
+- sof_hit_heavy_<chop|stab|swipe|upstroke>_<head|body|leg>_<left|right> and sof_hit_heavy_chop_jaw: the player's
+  hit_animations/hit_heavy_*.json clips of those names (their chop's "leg_left2" as leg_left)
 
 Sounds, as they are (renamed), in assets/jaymoskingdoms/sounds/hammer_set/:
 - wield.ogg: hard_wield_1.ogg

@@ -47,6 +47,12 @@ public final class StaggerPose {
 			state.setData(KEY, null);
 			return;
 		}
+		com.jaymospowers.combat.HitClips.Shown hit = entity.getAttached(com.jaymospowers.combat.HitClips.SHOWN);
+		if (hit != null && hit.start() == reel.start()) {
+			// (their heavy hit clip plays this reel: combat.HitClips)
+			state.setData(KEY, null);
+			return;
+		}
 		float p = (entity.level().getGameTime() - reel.start() + partialTicks) / reel.ticks();
 		state.setData(KEY, p >= 0.0F && p < 1.0F ? new Reeling(p, reel.side()) : null);
 	}

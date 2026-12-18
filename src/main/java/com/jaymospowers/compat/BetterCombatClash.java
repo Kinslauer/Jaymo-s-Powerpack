@@ -158,6 +158,11 @@ public final class BetterCombatClash {
 		}
 	};
 
+	/** The swing {@code player}'s blow under way (or last) was drawn with, or null. Server. */
+	public static @Nullable String drawn(ServerPlayer player) {
+		return DRAWN.get(player.getUUID());
+	}
+
 	/** The blow under way rolls the view as it lands, if it is drawn with one of our own sets (combat.Longswords). */
 	private static void rolls(ServerPlayer player) {
 		String drawn = DRAWN.get(player.getUUID());
