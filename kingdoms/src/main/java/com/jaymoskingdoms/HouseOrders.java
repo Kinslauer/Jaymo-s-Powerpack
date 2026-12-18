@@ -525,6 +525,8 @@ public final class HouseOrders {
 			choices.add(Menus.Choice.of(t("menu.gift"), refusal(server, player, f, true) == null, p -> designs(level, p, speaker, f, new Ask(NEW, "", true), 0)));
 		}
 		choices.add(Menus.Choice.of(t("menu.mine", mine), mine > 0L, p -> mine(level, p, speaker, f, 0)));
+		// (2026-12-18) a siege engine put up, a coin a part (SiegeBuilders)
+		choices.add(SiegeBuilders.choice(level, player, speaker, f));
 		Component words = why == null ? t("words." + level.getRandom().nextInt(3), f.name()) : t("why." + why, f.name());
 		Menus.ask(player, speaker, words, choices);
 	}

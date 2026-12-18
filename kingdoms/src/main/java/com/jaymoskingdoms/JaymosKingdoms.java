@@ -1065,6 +1065,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FieldMortar.register();
 		// (Andy, 2026-12-18: Siegeworks' engines, our own) the siege engines players build: the trebuchet first
 		SiegeEngines.register();
+		SiegeBuilders.register();
 		com.jaymoskingdoms.powder.Explosives.register();
 		// the Flame Avatars' Tinkerers' gun (nether/AvatarClasses)
 		FireCannon.register();
