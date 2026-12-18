@@ -60,11 +60,11 @@ public final class SiegeEngines {
 
 	static void register() {
 		Trebuchet.register();
-		TREBUCHET_PLANS = item("trebuchet_plans", p -> new Plans(p.stacksTo(1), () -> Trebuchet.TYPE, Trebuchet.PARTS));
+		TREBUCHET_PLANS = item("trebuchet_plans", p -> new Plans(p.stacksTo(1), () -> Trebuchet.TYPE, Trebuchet.PARTS, false));
 		FIRE_POT = item("fire_pot", p -> new Tipped(p.stacksTo(16), "item.jaymoskingdoms.fire_pot.tip"));
 		BoltThrower.register();
 		SiegeBolt.register();
-		BOLT_THROWER_PLANS = item("bolt_thrower_plans", p -> new Plans(p.stacksTo(1), () -> BoltThrower.TYPE, BoltThrower.PARTS));
+		BOLT_THROWER_PLANS = item("bolt_thrower_plans", p -> new Plans(p.stacksTo(1), () -> BoltThrower.TYPE, BoltThrower.PARTS, true));
 		BOLT = item("siege_bolt", p -> new Tipped(p.stacksTo(16), "item.jaymoskingdoms.siege_bolt.tip"));
 		PayloadTypeRegistry.serverboundPlay().register(Loose.TYPE, Loose.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Loose.TYPE, (payload, context) -> {
@@ -147,11 +147,15 @@ public final class SiegeEngines {
 	public static final class Plans extends Item {
 		private final java.util.function.Supplier<EntityType<? extends SiegeEngine>> type;
 		private final java.util.List<SiegeEngine.Part> parts;
+		/** Whether the engine rolls ({@link SiegeEngine#mobile}), for its tooltip. */
+		private final boolean rolls;
 
-		Plans(Item.Properties properties, java.util.function.Supplier<EntityType<? extends SiegeEngine>> type, java.util.List<SiegeEngine.Part> parts) {
+		Plans(Item.Properties properties, java.util.function.Supplier<EntityType<? extends SiegeEngine>> type, java.util.List<SiegeEngine.Part> parts,
+			boolean rolls) {
 			super(properties);
 			this.type = type;
 			this.parts = parts;
+			this.rolls = rolls;
 		}
 
 		@Override
@@ -160,6 +164,9 @@ public final class SiegeEngines {
 			builder.accept(Component.translatable("item.jaymoskingdoms.siege_plans.tip").withStyle(ChatFormatting.GRAY));
 			String id = BuiltInRegistries.ITEM.getKey(this).getPath();
 			builder.accept(Component.translatable("item.jaymoskingdoms." + id + ".tip").withStyle(ChatFormatting.GRAY));
+			if (this.rolls) {
+				builder.accept(Component.translatable("item.jaymoskingdoms.siege_plans.rolls").withStyle(ChatFormatting.GRAY));
+			}
 			// what it takes in all, in the order it first goes up
 			java.util.Map<String, Integer> takes = new java.util.LinkedHashMap<>();
 			for (SiegeEngine.Part part : this.parts) {
