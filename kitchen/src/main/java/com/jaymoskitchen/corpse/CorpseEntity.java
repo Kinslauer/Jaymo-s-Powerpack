@@ -2730,7 +2730,8 @@ public class CorpseEntity extends Entity {
 				// (0.4.48) what made it a creeper is all that's left of it
 				spawnAtLocation(level, new ItemStack(Items.GUNPOWDER, CREEPER_POWDER_MIN + random.nextInt(CREEPER_POWDER_MAX - CREEPER_POWDER_MIN + 1)), 0.2F);
 			} else if (isHostile() && random.nextFloat() < HOSTILE_LOOT_CHANCE) {
-				// once in a while what it had survives the rot
+				// once in a while what it had survives the rot (its meat doesn't)
+				rotFlesh();
 				dropLoot(level);
 			} else {
 				spawnAtLocation(level, new ItemStack(Items.ROTTEN_FLESH, 1 + random.nextInt(2)), 0.2F);
@@ -5342,6 +5343,20 @@ public class CorpseEntity extends Entity {
 	/** (0.5.20) How big the mob was against its kind (a scaled one's scale), 1 if it can't be told. */
 	float bodyScale() {
 		return rebuild() instanceof LivingEntity mob ? mob.getScale() : 1.0F;
+	}
+
+	/**
+	 * It has rotted away: the meat and fish in its loot (its own, as a duck's raw duck, or carried) are rotten flesh now.
+	 * Andy (2026-12-17): "rotted to bone corpses should have rotted meat on their corpses. not the fresh duck i found on a
+	 * skeleton". The rest (feathers, hides, bones, gear) keeps.
+	 */
+	void rotFlesh() {
+		for (int i = 0; i < loot.size(); i++) {
+			ItemStack stack = loot.get(i);
+			if (!stack.isEmpty() && !stack.is(Items.ROTTEN_FLESH) && com.jaymoskitchen.fresh.Freshness.flesh(stack)) {
+				loot.set(i, new ItemStack(Items.ROTTEN_FLESH, stack.getCount()));
+			}
+		}
 	}
 
 	/** (0.5.20) Its loot, taken out of it (for a body that's gone some other way: see SpiderCrush#crushCorpse). */
