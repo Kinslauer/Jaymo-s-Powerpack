@@ -374,11 +374,18 @@ public final class HandPlace {
 
 	/**
 	 * Whether what is worn on the hands is under something else just now (Fang Gauntlets held, webbed fists), so isn't
-	 * drawn. Boxing's gear held isn't worn: it is an item in the hand like any other.
+	 * drawn. Boxing's gear held isn't worn: it is an item in the hand like any other. Of the weapons worn over the fist
+	 * ({@link OffhandPunch#overFist}), fighting knuckles cover nothing (a bar over the fingers: what the hand wears shows
+	 * under them), and a one-handed piece (the Rimeclaw, the Glass Gauntlet: {@link OffhandPunch#oneHand}) only its own
+	 * hand, drawn over what is worn there, so the other hand's piece still shows.
 	 */
 	public static boolean covered(Player player) {
-		return OffhandPunch.wornHeld(player, player.getMainHandItem()) || OffhandPunch.wornHeld(player, player.getOffhandItem())
+		return covers(player, player.getMainHandItem()) || covers(player, player.getOffhandItem())
 			|| Boolean.TRUE.equals(player.getAttached(WebStrength.FISTS));
+	}
+
+	private static boolean covers(Player player, ItemStack held) {
+		return OffhandPunch.wornHeld(player, held) && !OffhandPunch.oneHand(held) && OffhandPunch.knuckles(held) < 0;
 	}
 
 	// ---- fist weapons worn -------------------------------------------------------------------------------------------

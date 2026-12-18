@@ -568,6 +568,10 @@ public final class Boxing {
 		if (BoxingGear.isGear(main)) {
 			return true;
 		}
+		if (OffhandPunch.knuckles(main) >= 0) {
+			// (Andy, 2026-12-18) Kingdoms' fighting knuckles box as bare fists do: in combat mode, with their own numbers
+			return com.jaymospowers.combat.CombatStance.on(player);
+		}
 		return main.isEmpty() && com.jaymospowers.combat.CombatStance.on(player)
 			&& !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
 	}
@@ -581,7 +585,7 @@ public final class Boxing {
 			return false;
 		}
 		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
-		return BoxingGear.isGear(main)
+		return BoxingGear.isGear(main) || OffhandPunch.knuckles(main) >= 0
 			|| main.isEmpty() && !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
 	}
 

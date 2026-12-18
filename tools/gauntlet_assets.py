@@ -6,7 +6,7 @@ that base for all our gauntlet or fist weapons. except the hidden blade".
 
 From the base (art/gallant_gauntlets/iron_gauntlet*.png) it writes, for the Fang Gauntlets (armory/Armory), boxing's
 fist gear (boxing/BoxingGear: Hand Wraps, the cestus, the bracers) and the Glass Gauntlet's claws-out form
-(power/arsenal/GlassGauntlet):
+(power/arsenal/GlassGauntlet), and how the Rimeclaw and Kingdoms' fighting knuckles look over the fist:
   - the inventory icon (textures/item/...), the base's 16x16 gauntlet recoloured: the hand in one material, the cuff
     in another, plus the piece's own marks (spikes, studs, straps, bandage turns);
   - how it looks worn (textures/entity/fang_gauntlets.png, textures/entity/boxing/<item>.png, 64x32, for
@@ -43,8 +43,21 @@ PIECES = [
     ("item/boxing/leather_bracers", "entity/boxing/leather_bracers", LEATHER, LEATHER, ("straps", LEATHER)),
     ("item/boxing/iron_bracers", "entity/boxing/iron_bracers", LEATHER, IRON, ("straps", LEATHER)),
     ("item/boxing/steel_bracers", "entity/boxing/steel_bracers", LEATHER, STEEL, ("straps", LEATHER)),
-    ("item/glass_gauntlet", None, GLASS, GLASS, ("spikes", GLASS)),
+    ("item/glass_gauntlet", "entity/glass_gauntlet", GLASS, GLASS, ("spikes", GLASS)),
 ]
+
+# Kingdoms' fighting knuckles, worn over the fist (Andy, 2026-12-18): their own item pictures' colours
+KNUCKLE_RAMPS = {
+    "wooden": [(50, 32, 20), (74, 50, 32), (110, 78, 44), (143, 106, 60), (180, 144, 90)],
+    "stone": [(50, 50, 50), (74, 74, 74), (110, 110, 110), (140, 140, 140), (176, 176, 176)],
+    "iron": [(60, 60, 60), (90, 90, 90), (154, 154, 154), (200, 200, 200), (242, 242, 242)],
+    "steel": [(40, 46, 56), (60, 68, 80), (106, 118, 134), (151, 164, 180), (214, 224, 234)],
+    "netherite": [(20, 17, 19), (30, 26, 28), (58, 50, 54), (78, 68, 72), (122, 110, 112)],
+}
+# the Rimeclaw's colours, off its item picture: the frosted hide, the ice of its claws, the dark strap
+FROST = [(20, 26, 38), (134, 154, 180), (176, 194, 214), (226, 236, 246), (240, 246, 252)]
+ICE = [(20, 26, 38), (64, 160, 196), (120, 220, 236), (160, 232, 244), (236, 252, 255)]
+STRAP = [(30, 22, 18), (52, 38, 30), (74, 54, 44), (96, 72, 58), (120, 92, 74)]
 
 # where the base icon's knuckles are: the studs sit along them, the spikes run out from them up and to the right
 KNUCKLES = [(10, 4), (11, 5), (12, 6), (13, 7)]
@@ -186,6 +199,43 @@ def worn(hand, cuff, extra):
     return out
 
 
+def knuckles(ramp):
+    """64x32, for FangGauntletsClient: fighting knuckles over a bare fist. The band round the fingers (4x2x4) at (0, 0),
+    the bar across the knuckles (2x1x5) at (0, 8), and a stud of the ridge on it (1x1x1) at (0, 16)."""
+    sides = load("iron_gauntlet_3d_2.png")
+    out = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    band = recolour(sides, (0, 0, 4, 2), ramp, 1, 3)
+    box(out, 0, 0, 4, 2, 4, band, band)
+    bar = recolour(sides, (0, 2, 4, 4), ramp, 2, 4)
+    box(out, 0, 8, 2, 1, 5, bar, bar)
+    stud = Image.new("RGBA", (1, 1), ramp[4] + (255,))
+    box(out, 0, 16, 1, 1, 1, stud, stud)
+    return out
+
+
+def rimeclaw():
+    """64x32, for FangGauntletsClient: the snow giant's paw over hand and wrist. The frosted gauntlet (4x5x4) at (0, 0),
+    the dark strap round the wrist (4x1x4) at (0, 10), three ice claws (1x6x1 each) at (32 + 8n, 0), the thumb's ice
+    claw (1x4x1) at (32, 12)."""
+    sides, cap = load("iron_gauntlet_3d_2.png"), load("iron_gauntlet_3d_1.png")
+    out = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    hide = recolour(sides, (0, 0, 4, 5), FROST, 2, 4)
+    # the item picture's grey-blue flecks in the hide
+    for (x, y) in [(1, 1), (3, 3), (0, 4)]:
+        hide.putpixel((x, y), FROST[1] + (255,))
+    box(out, 0, 0, 4, 5, 4, hide, recolour(cap, (0, 0, 4, 4), FROST, 2, 4))
+    strap = recolour(sides, (0, 0, 4, 1), STRAP, 1, 3)
+    box(out, 0, 10, 4, 1, 4, strap, strap)
+    for n in range(3):
+        for y in range(8):
+            for x in range(4):
+                out.putpixel((32 + 8 * n + x, y), (ICE[1] if y < 2 else ICE[4] if x == 1 else ICE[2]) + (255,))
+    for y in range(6):
+        for x in range(4):
+            out.putpixel((32 + x, 12 + y), (ICE[1] if y < 1 else ICE[4] if x == 1 else ICE[2]) + (255,))
+    return out
+
+
 def save(img, rel):
     path = os.path.join(ASSETS, rel + ".png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -219,6 +269,9 @@ def main():
         if worn_path:
             save(worn(hand, cuff, extra), worn_path)
     held("glass_gauntlet", GLASS)
+    for metal, ramp in KNUCKLE_RAMPS.items():
+        save(knuckles(ramp), "entity/fist_weapons/" + metal + "_knuckles")
+    save(rimeclaw(), "entity/fist_weapons/rimeclaw")
 
 
 if __name__ == "__main__":

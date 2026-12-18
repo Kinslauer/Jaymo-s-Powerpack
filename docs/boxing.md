@@ -132,6 +132,27 @@ pit fighters box bare-fisted in their styles through the same poses (`BoxingPose
   The textures are `textures/entity/boxing/<item>.png` from `tools/gauntlet_assets.py`.
 - With a piece worn and a style, the arms take the fists-up guard when nothing is swinging.
 
+## Built so far: weapons worn over the fist
+
+- Andy, 2026-12-18: "fighting knuckles and the rimeclaw are held like items, when they should be animated overfist".
+  Kingdoms' fighting knuckles (wood to netherite), the Rimeclaw and the Glass Gauntlet (`OffhandPunch.overFist`) stay
+  weapons in the hand, with their own moves, numbers, skills and arts, but are drawn on the fist as the Fang Gauntlets
+  are, the held item hidden, first and third person, on everyone (NPCs' humanoid bodies too, the MCA look included).
+- Knuckles are a pair: held in the main hand they are on both fists while the off hand is empty. The Rimeclaw and the
+  Glass Gauntlet are one piece (`OffhandPunch.oneHand`), on the hand that holds it; in the guard the empty other hand
+  comes up as a bare fist.
+- In the off hand any of them punches or claws on a right click at a foe (`OffhandPunch.offGauntlet`).
+- In combat mode the arms come up in the fists' guard. Knuckles box as bare fists do (`Boxing.fists`, `bareOrGear`):
+  with a style, its stance, punches, block and guard lines. The Rimeclaw and the Glass Gauntlet keep the clawed guard
+  when raised (`combat/ParryPose`). Otherwise the swings are Better Combat's fist and claw combos.
+- The look (`client/armory/FangGauntletsClient`): knuckles a band round the bare fingers with a bar and a ridge of four
+  studs across the knuckles (`KNUCKLE_BAND_*`, `KNUCKLE_BAR_*`, `KNUCKLE_STUD_*`), over whatever that wrist wears; the
+  Rimeclaw a frosted gauntlet with a dark strap, three ice claws past the knuckles and an ice thumb claw (`RIME_*`);
+  the Glass Gauntlet the base gauntlet in volcanic glass, with the Fang Gauntlets' claws out or none with its hand open.
+  Textures `textures/entity/fist_weapons/*.png` and `textures/entity/glass_gauntlet.png` from `tools/gauntlet_assets.py`.
+- The Artifacts-style Hands bauble once called Iron Knuckles is now Heavy Knuckle-Rings, so it isn't mixed up with
+  Kingdoms' Iron Fighting Knuckles.
+
 ## Built so far: the block
 
 - **The guard key raises the worn fists** (`combat/GuardKey`): the main wrist's piece, else the off wrist's, with the
@@ -249,6 +270,10 @@ Nothing from the plan. See the open points below.
 15. Hold Hand Wraps, each cestus and each pair of bracers, third person (F5) and first person: the item is not in
     the hand; it is on the hands (both, with the off hand empty; only the main hand with something in the off hand).
 16. A second player sees the same. The Fang Gauntlets still look as they did.
+16a. Hold each fighting knuckle, the Rimeclaw and the Glass Gauntlet (both ways), first and third person: no held item;
+    knuckles on both fists (off hand empty), the Rimeclaw and the Glass Gauntlet on the holding hand only. In combat
+    mode the arms come up in the guard; with a style, knuckles throw the style's punches. An NPC monk with knuckles shows
+    them on its fists.
 17. Right click with Hand Wraps: the guard comes up. A zombie's hit from the front does half; with steel bracers,
     15%. From behind, all of it.
 18. With a style, each blocked hit takes one feather icon (one and a half in Arrow Slit); with steel bracers, less.
