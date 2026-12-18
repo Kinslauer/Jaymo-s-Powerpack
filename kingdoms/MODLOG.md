@@ -27010,3 +27010,10 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
   held), then, still on your feet, press jump before the foe comes down to spring up after it (with a second jump or a
   power that flies). Lang only (combo-clash.json).
 - Built; not played.
+
+## 0.22.55 (2026-12-18): Spirit of Fight hammer clips and sounds for Powers' hammer set (#3709)
+
+- **Clips**: 18 hammer clips from SolarMoon's Spirit of Fight (GPL v3), converted by tools/sof_clips.py: the string, the overhead chop and whirlwind, carry poses, guard lines. Credit in licenses/spirit-of-fight.
+- **Sounds**: their heavy swing and impact (HammerSounds: hammer_wield, hammer_impact).
+- Within move groups hammer_set and hammer_set_extras; loading hint 433.
+- Built; not played.
