@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 13:26). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,8 +21,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3728 foes don't get you up, robbing reads as robbing, whom people serve (Kingdoms, 2026-12-18)
+- [ ] #3727 players twice as hard to bring down (Powers, 2026-12-18)
 - [ ] #3726 Silent world through the far-start wait (Kingdoms, 2026-12-18)
 - [ ] #3725 prisoners talk on a click or a greeting (Kingdoms, 2026-12-18)
+- [ ] #3724 handgonne and arquebus on TaCZ (Powers, Kingdoms, 2026-12-18)
+- [ ] #3722 Downed crawlers stop spinning and wandering into water (Powers, Kingdoms, 2026-12-18)
 - [ ] #3721 Future survivors are dressed for their crew (Powers, Kingdoms, 2026-12-18)
 - [ ] #3720 gun keys win over powers, T inspects, rounds stack in loaded mags (Powers, 2026-12-18)
 - [ ] #3719 future crews - "you're from the past" talk (Powers, 2026-12-18)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3668 crystal spirits - projection blade slash, ghost chill (Powers, Kingdoms, 2026-12-17)
 - [ ] #3667 head stomp replaces the sword's fallen-foe finisher (Powers, 2026-12-17)
 - [ ] #3666 Fix the crash on the first swing of a sword, saber, longsword, claymore or claw (Powers, 2026-12-17)
-- [ ] #3665 Bloody showcase - our blood in block pixels, streak drops, jets, sliders (Powers, Kingdoms, Kitchen, 2026-12-17)
-- [ ] #3664 crystal spirits - ice-blue ghosts, crystal projection and shades (Powers, Kingdoms, 2026-12-17)
-- [ ] #3663 Witches feel powers' magic (Powers, Kingdoms, 2026-12-17)
-- [ ] #3662 Stealth: bodies found, a town's alert, searches like people's, on edge after, your look remembered, word of a trespasser (Kingdoms, 2026-12-17)
-- …and 1618 older ones.
+- …and 1622 older ones.
 
 ## Health
 
