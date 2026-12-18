@@ -85,6 +85,20 @@ METALS = {
 }
 
 
+# The Void Armory's flintlock (Andy, 2026-12-18: the power's pistols on TaCZ "with a void look"): the belt pistol drawn
+# out of the rift, its walnut gone to a purple-black like the void's own, the brass a cold violet, the steel near black,
+# and the pan's flash the void's purple.
+VOID_BASE = {**BASE, "walnut": (40, 24, 54), "walnut_dark": (24, 14, 34), "gunmetal": (60, 52, 80), "gunmetal_dark": (36, 30, 52),
+             "brass": (152, 112, 214), "flint": (72, 54, 98), "spark": (226, 170, 255), "flash": (196, 96, 250),
+             "bore": (14, 8, 22)}
+PALETTES = {"void": VOID_BASE}
+
+
+def gun_base(g):
+    """The colours {@code g} is drawn in: a bayonet's metal, a palette of its own (the void's), or the plain atlas."""
+    return metal_base(g["metal"]) if "metal" in g else PALETTES[g["palette"]] if "palette" in g else BASE
+
+
 def metal_base(metal):
     """BASE with the blade rows in {@code metal}."""
     blade, dark, _ = METALS[metal]
@@ -123,6 +137,11 @@ def atlas(base=None):
                     n = rnd.randint(-30, 5)
                 elif mat == "flash":
                     t = (y % 8) / 7.0
+                    if base["flash"] != BASE["flash"]:
+                        # a flash of another colour (the void's): its own, darkening the same way
+                        r2, g2, b2 = int(r + (255 - r) * (1 - t) * 0.6), int(g + (255 - g) * (1 - t) * 0.6), int(b + (255 - b) * (1 - t) * 0.4)
+                        img.putpixel((x, y0 + y), (clamp(r2), clamp(g2 + n), clamp(b2), 255))
+                        continue
                     r2, g2, b2 = 248, int(210 - 110 * t), int(110 - 70 * t)
                     img.putpixel((x, y0 + y), (clamp(r2), clamp(g2 + n), clamp(b2), 255))
                     continue
@@ -1687,6 +1706,16 @@ def shot(distant, heavy, size=1.0):
     return mix(*parts)
 
 
+def void_shot(distant):
+    """The Void Armory's pistol: the belt pistol's shot with the rift in it, a low rush drawn in under the boom and a
+    falling whine as it closes."""
+    base = shot(distant, False, 0.7)
+    n = int(0.9 * RATE)
+    rush = lowpass([x * e for x, e in zip(noise(n, 33), env(n, int(0.12 * RATE), 0.35 * RATE))], 0.04)
+    whine = [math.sin(2 * math.pi * (620 - 380 * i / n) * i / RATE) * math.exp(-i / (0.25 * RATE)) * 0.18 for i in range(n)]
+    return mix(scale(base, 0.85), scale(rush, 2.2 if not distant else 1.4), delay(scale(whine, 0.5 if distant else 1.0), 0.04))
+
+
 def scrape(seed, secs=0.4):
     n = int(secs * RATE)
     band = highpass(lowpass(noise(n, seed), 0.35), 0.12)
@@ -1756,6 +1785,7 @@ SOUNDS = {
     "handgonne_shoot": lambda: sputter(27, TOUCH_TIME), "handgonne_fire": lambda: report(True, 1.15, 28),
     "arquebus_shoot": lambda: pan_flash(29), "arquebus_fire": lambda: report(False, 1.0, 30),
     "flask": lambda: mix(click(31), delay(pour(32, 0.3), 0.08)),
+    "void_pistol_shoot": lambda: void_shot(False), "void_pistol_shoot_3p": lambda: void_shot(True),
 }
 
 
@@ -1885,6 +1915,15 @@ for _metal, (_blade, _dark, _hit) in METALS.items():
                                                                "range_angle": 25, "damage": _hit, "knockback": 0.4,
                                                                "prep": 0.12}},
     }
+# The Void Armory's flintlock: the belt pistol out of the rift, the power's rules kept (armory/TaczFlintlocks and
+# power/arsenal/ArsenalFlintlock): it comes loaded, is never reloaded (its ball is the musket's only so TaCZ has one to
+# name: Jaymo's Powers stops the reload), a spent one dropped is a loaded one in the hand. Its shot is the power's own (a
+# 9 through everything in line, the void's share more), fired on TaCZ's, so TaCZ's round is a harmless puff.
+GUNS["void_flintlock"] = {
+    **GUNS["flintlock_pistol"], "geo": "flintlock_pistol", "anim": "flintlock_pistol", "texture": "flintlocks_void", "palette": "void",
+    "damage": 0.0, "falloff": [("infinite", 0.0)], "speed": 20, "gravity": 0.0, "life": 0.02, "knockback": 0.0,
+    "sound": "void_pistol", "no_flash": True,
+}
 AMMO = {"musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
         "cannonball": {"stack": 8, "tracer": "#FFE2B0"}, "loose_ball": {"stack": 16, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
@@ -1892,6 +1931,7 @@ NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long rel
          "flintlock_pistol": ("Flintlock Pistol", "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another."),
          "musketoon": ("Musketoon", "A short, fat flintlock that throws a cannonball: a slow load, a heavy kick, and a hole where it lands."),
          "handgonne": ("Handgonne", "An iron tube on a pole, touched off with a lit match: loose powder and a ball, no sights, and half a second's hiss before it fires. Not in the rain."),
+         "void_flintlock": ("Void Flintlock", "Out of the rift, loaded. Fire it, drop it, and a loaded one is already in your hand."),
          "arquebus": ("Arquebus", "A matchlock: squeeze the lever and the lit match drops into the pan. Loose powder and a ball, a notch to aim by. Not in the rain.")}
 for _metal in METALS:
     NAMES[f"musket_bayonet_{_metal}"] = (f"{_metal.capitalize()} Bayonet Musket",
@@ -2187,11 +2227,12 @@ def main(argv):
             f"pack.{NS}.jaymos_flintlocks.desc": "Black-powder guns for Jaymo's Powers."}
     for metal in METALS:
         save(os.path.join(A, "textures", "gun", "uv", f"flintlocks_{metal}.png"), atlas(metal_base(metal)))
+    for palette, colours in PALETTES.items():
+        save(os.path.join(A, "textures", "gun", "uv", f"flintlocks_{palette}.png"), atlas(colours))
     shared = set()
     for name, g in GUNS.items():
         m, s = g["model"]()
-        base = metal_base(g["metal"]) if "metal" in g else BASE
-        save(os.path.join(A, "textures", "gun", "slot", f"{name}.png"), side_view(m, (64, 64), 2, base=base))
+        save(os.path.join(A, "textures", "gun", "slot", f"{name}.png"), side_view(m, (64, 64), 2, base=gun_base(g)))
         save(os.path.join(A, "textures", "gun", "hud", f"{name}.png"), side_view(m, (384, 128), 6, (235, 235, 235, 230)))
         # (the bayonet muskets share one model and one set of animations)
         if g.get("geo", name) not in shared:

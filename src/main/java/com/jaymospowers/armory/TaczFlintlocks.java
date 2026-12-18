@@ -478,6 +478,11 @@ public final class TaczFlintlocks {
 					Object fired = args[0];
 					if ("SERVER".equals(String.valueOf(side.invoke(fired))) && shooter.invoke(fired) instanceof LivingEntity who
 						&& who.level() instanceof ServerLevel && stack.invoke(fired) instanceof ItemStack held) {
+						if (com.jaymospowers.power.arsenal.ArsenalFlintlock.isTacz(held) && who instanceof ServerPlayer player) {
+							// the Void Armory's flintlock: the power's own shot (its blast and the void's sparks with it)
+							com.jaymospowers.power.arsenal.ArsenalFlintlock.taczFired(player);
+							return null;
+						}
 						GunBlast.Gun gun = gun(held);
 						// (the early guns' blast goes with their ball, which Kingdoms fires: the handgonne's half a second on, and
 						// not at all if the match fizzles in the wet)
