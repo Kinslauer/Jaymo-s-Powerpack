@@ -27511,3 +27511,7 @@ Built; not played. Not checked in game: patrons finding their way in through eve
 - Use it with an empty hand to climb to the top. Use it again from the top to climb back down behind it. If something blocks the top, it says so on screen.
 - Your company can help build one, but they go back to you once it's up, since there's nothing to crew.
 - Built; not played.
+
+## 0.23.6 (2026-12-18): The guild's furniture: bell, ledger stand and war table (#3771)
+
+Three new pieces for a guild tavern, each made at a crafting table. Ring the Guild Bell and everyone staying in the house comes in to their seats. Use the Ledger Stand in your own guild's house for a fresh Guild Ledger: the guild's name and renown, how many places are taken, the roll of members (their trade, level and the ways they've taken, and who's out on the road), a chronicle of the last trips (where, won or lost, who fell) and the names of the fallen. Use the War Table for a map of the land round the house, with a red cross where the talk is of treasure, red marks on camps in reach and white points where your parties are out. A new ledger or map replaces the old one in your pack.
