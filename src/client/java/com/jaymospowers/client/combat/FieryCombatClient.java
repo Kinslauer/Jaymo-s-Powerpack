@@ -156,7 +156,7 @@ public final class FieryCombatClient {
 		// (2026-12-15) a long or hanging guard held after the guard came down keeps its pose (GuardForms.HELD)
 		boolean guard = guarding(entity) || raised || com.jaymospowers.combat.GuardForms.held(entity);
 		// (Andy's Spirit of Fight picks a9/a10, 2026-12-18) a hammer in both hands is carried and guarded as theirs (HammerStance)
-		boolean hammer = shield == null && com.jaymospowers.combat.HammerSet.swings(entity);
+		boolean hammer = shield == null && com.jaymospowers.combat.HammerSet.swings(entity) && com.jaymospowers.combat.HammerSet.hammer(entity.getMainHandItem());
 		if (!guard && hammer && ArmedPose.running(entity) && !(entity instanceof Player p && com.jaymospowers.core.Stance.low(p) && p.isCrouching())) {
 			StanceMotion.moved(entity);
 			return new Clip(HammerStance.RUN, "stance", 0L, 1.0F, 0, entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
@@ -205,7 +205,7 @@ public final class FieryCombatClient {
 	 */
 	static @Nullable Clip windup(Player player) {
 		String id = StanceMotion.windup(player);
-		// (the hammer set's clips wind up in themselves)
+		// (the hammer and axe sets' clips wind up in themselves)
 		return id == null || com.jaymospowers.combat.HammerSet.swings(player) ? null : new Clip("jaymospowers:" + id, "windup", StanceMotion.windupAt(player), 1.0F, 0,
 			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 	}

@@ -5,7 +5,8 @@
 Source: SolarMoon's Spirit of Fight (GPL-3.0, github.com/SolarMoonQAQ/Spirit-of-Fight, Modrinth HJyANn6k), the jar's
 `spark_modules/spirit_of_fight.default/animations/minecraft/entity/player/fight_skill/`. The clips are GPL, so they go
 only into Jaymo's Kingdoms (`licenses/spirit-of-fight`), never Powers or Kitchen; Powers plays them by id when Kingdoms
-is there (combat.HammerSet). Andy's picks, 2026-12-18: their hammer string, second grip's moves, carry poses and guard.
+is there (combat.HammerSet). Andy's picks, 2026-12-18: their hammer string, second grip's moves, carry poses and guard; the one-handed axe's
+string; both weapons' sprint and jump blows; the hammer's heavy dodges.
 
 What it does (the math is Fiery's converter's, ports/fiery-combat/convert_animations.py, checked against Player Animation
 Library 1.2.8's loader and renderer):
@@ -81,6 +82,20 @@ JOBS = [
     ("sof_hammer_move_guard", "fightskill_hammer.json", "hammer:guard", True, False, False, 0.0),
     ("sof_hammer_move_guard_high", "fightskill_hammer.json", "hammer:guard", True, False, False, -30.0),
     ("sof_hammer_move_guard_low", "fightskill_hammer.json", "hammer:guard", True, False, False, 25.0),
+    # the sprint and jump blows (Andy's a6, a7): the hammer's running shoulder ram and leaping smash
+    ("sof_hammer_sprint_ram", "hammer/hammer.ability.default.json", "hammer.default.sprint", False, True, False, 0.0),
+    ("sof_hammer_jump_smash", "hammer/hammer.ability.default.json", "hammer.default.jump", False, True, False, 0.0),
+    # the heavy dodges, four ways, for a hammer or a war axe in hand (Andy's a8)
+    ("sof_hammer_dodge_forward", "hammer/hammer.ability.default.json", "hammer.default.dodge.forward", False, True, True, 0.0),
+    ("sof_hammer_dodge_backward", "hammer/hammer.ability.default.json", "hammer.default.dodge.backward", False, True, True, 0.0),
+    ("sof_hammer_dodge_left", "hammer/hammer.ability.default.json", "hammer.default.dodge.left", False, True, True, 0.0),
+    ("sof_hammer_dodge_right", "hammer/hammer.ability.default.json", "hammer.default.dodge.right", False, True, True, 0.0),
+    # the one-handed axe's string (Andy's a5): two chops, then the three cuts as its finisher; its sprint and jump blows
+    ("sof_axe_chop", "axe/axe.skill.default.json", "axe.default.combo.1", False, True, False, 0.0),
+    ("sof_axe_overhead", "axe/axe.skill.default.json", "axe.default.combo.2", False, True, False, 0.0),
+    ("sof_axe_cuts", "axe/axe.skill.default.json", "axe.default.combo.3", False, True, False, 0.0),
+    ("sof_axe_sprint_swing", "axe/axe.skill.default.json", "axe.default.sprint", False, True, False, 0.0),
+    ("sof_axe_jump_chop", "axe/axe.skill.default.json", "axe.default.jump", False, True, False, 0.0),
 ]
 
 

@@ -228,9 +228,24 @@ public final class Fighting {
 		builder -> builder.syncWith(Dashed.CODEC, AttachmentSyncPredicate.all()));
 	/** A dash's ways (as the client sends them), and the evasive's hop back. */
 	public static final int FRONT = 0, BACK = 1, LEFT = 2, RIGHT = 3, EVASIVE = 4;
+	/**
+	 * (Andy's Spirit of Fight pick a8) A heavy dodge's ways are these past a dash's ({@code HEAVY + FRONT} and the rest): a
+	 * hammer's or war axe's dash drawn with their heavy dodge clip that way, our distance and frames kept.
+	 */
+	public static final int HEAVY = 8;
+	private static final String[] HEAVY_CLIPS = {"sof_hammer_dodge_forward", "sof_hammer_dodge_backward", "sof_hammer_dodge_left",
+		"sof_hammer_dodge_right"};
 
-	/** The clip shown for a dash or the evasive {@code way} ({@link Dashed}). */
+	/** The clip shown for a dash or the evasive {@code way} ({@link Dashed}), with its namespace. */
+	public static String dashId(int way) {
+		return way >= HEAVY ? "jaymoskingdoms:" + dashClip(way) : JaymosPowers.MOD_ID + ":" + dashClip(way);
+	}
+
+	/** The clip shown for a dash or the evasive {@code way} ({@link Dashed}), its name only ({@link #dashId} has its namespace). */
 	public static String dashClip(int way) {
+		if (way >= HEAVY) {
+			return HEAVY_CLIPS[Math.clamp(way - HEAVY, 0, HEAVY_CLIPS.length - 1)];
+		}
 		return switch (way) {
 			case BACK -> "fight_dash_back";
 			case LEFT -> "fight_dash_left";
@@ -242,7 +257,8 @@ public final class Fighting {
 
 	/** How long a {@link Dashed} of this way is shown (ticks). */
 	public static int dashShown(int way) {
-		return way == EVASIVE ? EVASIVE_SHOWN : DASH_SHOWN;
+		// (a heavy dodge is shown over the whole dash as it's drawn)
+		return way >= HEAVY ? com.jaymospowers.stamina.Dodge.DASH_TICKS : way == EVASIVE ? EVASIVE_SHOWN : DASH_SHOWN;
 	}
 
 	// ---- the client's asks ----
@@ -1636,10 +1652,18 @@ public final class Fighting {
 
 	/**
 	 * {@code player}'s forward dash on the ground in combat mode (our own dodge, {@code Dodge#LOOK_CLASH}) shows the fight's
-	 * forward dash motion for everyone ({@code fight_dash_front}). Always true: it can always be shown.
+	 * forward dash motion for everyone ({@code fight_dash_front}); with a hammer or a war axe in hand, any dash going
+	 * {@code dir} shows their heavy dodge that way (Andy's a8, {@link #HEAVY}). Always true: it can always be shown.
 	 */
-	public static boolean clashDash(ServerPlayer player) {
-		player.setAttached(DASHED, new Dashed(player.level().getGameTime(), FRONT));
+	public static boolean clashDash(ServerPlayer player, net.minecraft.world.phys.Vec3 dir) {
+		int way = FRONT;
+		if (HammerSet.heavyDodge(player)) {
+			net.minecraft.world.phys.Vec3 facing = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, player.getYRot());
+			// (the right of where they face: forward turned a quarter clockwise seen from above)
+			double along = dir.x * facing.x + dir.z * facing.z, right = -dir.x * facing.z + dir.z * facing.x;
+			way = HEAVY + (Math.abs(along) >= Math.abs(right) ? along >= 0.0 ? FRONT : BACK : right >= 0.0 ? RIGHT : LEFT);
+		}
+		player.setAttached(DASHED, new Dashed(player.level().getGameTime(), way));
 		return true;
 	}
 

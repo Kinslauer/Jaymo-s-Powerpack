@@ -7,12 +7,15 @@ import net.minecraft.sounds.SoundEvent;
 
 /**
  * Spirit of Fight's hammer sounds (SolarMoon, GPL-3.0, {@code licenses/spirit-of-fight}; Andy's pick b3, 2026-12-18: their
- * sounds come into Kingdoms): the heavy swing and the heavy impact. Jaymo's Powers' hammer set (combat.HammerSet) plays
- * them by id as its blows go and land.
+ * sounds come into Kingdoms): the heavy swing and the heavy impact, and the axe's sharp swing and cut. Jaymo's Powers'
+ * hammer and axe sets (combat.HammerSet) play them by id as their blows go and land.
  */
 public final class HammerSounds {
 	public static final SoundEvent WIELD = sound("hammer_wield");
 	public static final SoundEvent IMPACT = sound("hammer_impact");
+	/** The axe set's: the sharp swing and the cut landing. */
+	public static final SoundEvent AXE_WIELD = sound("axe_wield");
+	public static final SoundEvent AXE_IMPACT = sound("axe_impact");
 
 	private HammerSounds() {
 	}
