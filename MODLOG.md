@@ -16958,3 +16958,11 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - Test-only `BoxingShots` client game test photographs it (`BOXING_SHOTS=1 gradlew runClientGametest`).
 - Classes: `client/boxing/BoxingPoses` (extract, pose, ease, runGuard, settle), `boxing/Boxing.plainThrow`, `boxing/BoxingClash`, `combat/Fighting` (PLAIN), `compat/BetterCombatClash`, `client/combat/FieryCombatClient`, `client/armory/FangGauntletsClient.up`, `client/combat/FightingClient.launcherShift`.
 - Built; seen only in the cloud test client.
+
+## 0.36.32 (2026-12-18): Overworld wakeups: who else finds you (#3708)
+
+- **Found** (Andy: "We need more wakeup variety in overworld too"): `Mortality.FOUND`, asked after the village shelter for one left for dead (not a boss's spared, not turned), and after captors/cells for one out cold (`TakenOut`). Kingdoms fills it (its wakeups). `Mortality.wakeCause` lets Kingdoms see what left them for dead (drowning, sea...).
+- **Straps** (`core.wounds.Straps`): the Frostborn lab's straps made shared, so a necromancer's slab or a vampire's chain can use them too; `FutureWakeups` and the client's `StrapStruggle` moved onto it. Lang `hud.jaymospowers.straps` / `.free` (was `hud.jaymospowers.future.straps`).
+- **Kind folk dress you**: `TakenCare.tendTaken` now tends any wake line whose keeper Kingdoms named (`keptBy`), to the village standard unless jailed or captured.
+- 15 new wake lines (`message.jaymospowers.mortality.wake.<home|witch|grove|temple|inn|fishers|campfire|cart|den|troll|cellar|slab|looted|buried|bounty>`).
+- Built; not played.
