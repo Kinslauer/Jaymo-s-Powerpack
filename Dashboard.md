@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 08:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 08:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3708 Overworld wakeups: who else finds you (Powers, Kingdoms, 2026-12-18)
+- [ ] #3707 Hand of God folded into Nadir (Powers, Kingdoms, 2026-12-18)
 - [ ] #3706 unarmed animations: torn clips out, plain fists box, stance walk and running guard, easing (Powers, Kingdoms, 2026-12-18)
 - [ ] #3705 Faster new land: carver biomes and Dynamic Waters' biome checks worked out once (Powers, 2026-12-18)
 - [ ] #3704 unarmed pace by Finesse, both fists in the default strings (Powers, Kingdoms, 2026-12-18)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3649 heart bubbles, busy bubbles, callout bubbles (Kingdoms, 2026-12-17)
 - [ ] #3648 a raised guard stops a blow from the front on any line; plain monsters pick lines at random (Powers, Kitchen, 2026-12-17)
 - [ ] #3647 gunners stand and aim (Kingdoms, 2026-12-17)
-- [ ] #3646 revived folk: no chat overlay, crumbs when fed, names only once known (Powers, Kingdoms, 2026-12-17)
-- [ ] #3645 the blow cue shows a monster's line, at full strength, round the crosshair when the lock is off screen (Powers, Kitchen, 2026-12-17)
-- …and 1601 older ones.
+- …and 1603 older ones.
 
 ## Health
 
