@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 16:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3779 Siege engines part 15a: war parties bring trebuchets (Kingdoms, 2026-12-18)
+- [ ] #3778 A-Life lairs and camps: dens left empty refill only far from you, and a cleared camp's ground can be claimed again (Kingdoms, 2026-12-18)
+- [ ] #3776 a pair's guard moves both blades on every line (Powers, Kingdoms, Kitchen, 2026-12-18)
+- [ ] #3775 Siege engines, part 14: the mangonel, and taking abandoned engines (Kingdoms, 2026-12-18)
 - [ ] #3774 A-Life named parties: adventurers, sellswords and Valor folk with names travel the whole land (Kingdoms, 2026-12-18)
 - [ ] #3773 grip switch takes a partner from the toolbelt; scrolling past your last guard does nothing (Powers, Kitchen, 2026-12-18)
 - [ ] #3772 Siege engines part 13: the siege tower (Kingdoms, 2026-12-18)
@@ -77,11 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3720 gun keys win over powers, T inspects, rounds stack in loaded mags (Powers, 2026-12-18)
 - [ ] #3719 future crews - "you're from the past" talk (Powers, 2026-12-18)
 - [ ] #3718 road page figure shows in spectator (Kingdoms, 2026-12-18)
-- [ ] #3717 future folk labels - Unknown Male/Female, Frostborn, Android/Gynoid; hearts only close (Kingdoms, 2026-12-18)
-- [ ] #3716 Archers fight up close with the bow (Kingdoms, 2026-12-18)
-- [ ] #3715 A bow that fights up close (Powers, Kingdoms, 2026-12-18)
-- [ ] #3714 The near miss for the agile (Powers, Kingdoms, 2026-12-18)
-- …and 1668 older ones.
+- …and 1672 older ones.
 
 ## Health
 
