@@ -1,7 +1,7 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.FutureLabels;
 import com.jaymoskingdoms.Introductions;
-import com.jaymoskingdoms.ZFighterFolk;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -94,7 +94,7 @@ public final class IntroNames {
 		}
 		Entity e = mc.level == null ? null : mc.level.getEntity(info.uuid);
 		if (e != null) {
-			if (Introductions.knownHere(e) || e.getAttached(ZFighterFolk.PART) != null) {
+			if (Introductions.knownHere(e) && !FutureLabels.android(e) || Introductions.partNamed(e)) {
 				return null;
 			}
 			// (Andy's refusal picks c2) or the stand-in they gave you

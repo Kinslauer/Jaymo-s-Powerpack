@@ -28,6 +28,10 @@ public final class TalkWheel {
 		LocalPlayer self = Minecraft.getInstance().player;
 		String base = PREFIX + answer;
 		Language language = Language.getInstance();
+		if (self != null && self.level().dimension() == com.jaymoskingdoms.FutureLabels.FUTURE && language.has(base + ".future.v.0")) {
+			// (Andy's pick n5, 2026-12-18) up on the future's rooftops you ask as one of them would, not after "this town"
+			return oneOf(answer + ".future", base + ".future", language);
+		}
 		if (self != null) {
 			Heritage.Kind heritage = Heritage.of(self);
 			if (heritage != null && language.has(base + "." + heritage.key())) {
@@ -41,19 +45,24 @@ public final class TalkWheel {
 		if (language.has(base + ".v.0")) {
 			// (Andy 2026-12-15, his note on pick b2) a line with several ways of saying it (taking your leave): a different
 			// one from the last each time
-			int n = 0;
-			while (language.has(base + ".v." + n)) {
-				n++;
-			}
-			int last = LAST.getOrDefault(answer, -1);
-			int pick = n == 1 ? 0 : java.util.concurrent.ThreadLocalRandom.current().nextInt(n - (last >= 0 && last < n ? 1 : 0));
-			if (n > 1 && last >= 0 && last < n && pick >= last) {
-				pick++;
-			}
-			LAST.put(answer, pick);
-			return Component.translatable(base + ".v." + pick);
+			return oneOf(answer, base, language);
 		}
 		return language.has(base) ? Component.translatable(base) : null;
+	}
+
+	/** One of the ways of saying {@code base} ({@code base.v.0}, {@code base.v.1}...), not the one used last for {@code key}. */
+	private static Component oneOf(String key, String base, Language language) {
+		int n = 0;
+		while (language.has(base + ".v." + n)) {
+			n++;
+		}
+		int last = LAST.getOrDefault(key, -1);
+		int pick = n == 1 ? 0 : java.util.concurrent.ThreadLocalRandom.current().nextInt(n - (last >= 0 && last < n ? 1 : 0));
+		if (n > 1 && last >= 0 && last < n && pick >= last) {
+			pick++;
+		}
+		LAST.put(key, pick);
+		return Component.translatable(base + ".v." + pick);
 	}
 
 	/** The way of saying each many-ways line used last. */
