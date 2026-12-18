@@ -307,6 +307,12 @@ public final class PrisonTalk {
 			signal(player);
 			return;
 		}
+		if (act == Hails.Act.GREET && !StoryHard.shackled(player) && Captives.bound(v)) {
+			// (Andy 2026-12-18: "right clicking or greeting a prisoner should start the talk") greeted by one who's free, they
+			// greet you back and their talk opens (a gagged one's on pulling the gag out)
+			greetedFree(level, player, v, random);
+			return;
+		}
 		if (Gags.gagged(v)) {
 			Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.gagged"), Speech.WHITE);
 			return;
@@ -378,6 +384,34 @@ public final class PrisonTalk {
 		} else if (liking < 0) {
 			trust(v, player, -1);
 		}
+	}
+
+	/**
+	 * Greeted by {@code player}, who is free: they greet you back by their temperament (warm, wary or bitter, and bitter to
+	 * one who's mocked them), then ask you to take them home, all in the talk box ({@link Captives#talk}). The greeting wins
+	 * their trust as any kind word does.
+	 */
+	private static void greetedFree(ServerLevel level, ServerPlayer player, Villager v, RandomSource random) {
+		if (Gags.gagged(v)) {
+			Captives.talk(level, player, v);
+			return;
+		}
+		long now = level.getGameTime();
+		long[] last = LAST.computeIfAbsent(v.getUUID(), k -> new HashMap<>()).computeIfAbsent(player.getUUID(), k -> new long[] {-1L, 0L});
+		boolean again = last[0] == Hails.Act.GREET.ordinal() && now - last[1] < Hails.AGAIN_TICKS;
+		last[0] = Hails.Act.GREET.ordinal();
+		last[1] = now;
+		boolean mocked = trust(v, player, 0) < 0;
+		String how = mocked ? "bitter" : switch (Temperaments.of(v)) {
+			case KINDHEARTED, CHEERFUL, DEVOUT, BRAVE -> "warm";
+			case HOTHEADED, SPITEFUL, GLOOMY -> "bitter";
+			case null, default -> "wary";
+		};
+		if (!again && !mocked) {
+			trust(v, player, 1);
+			heart(level, player, v);
+		}
+		Captives.talk(level, player, v, Component.translatable("hail.jaymoskingdoms.prison.free." + how + "." + random.nextInt(LINES)));
 	}
 
 	/** When do they look away? What the captive has seen of the camp's day. */

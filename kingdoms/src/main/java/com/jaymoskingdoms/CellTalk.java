@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -12,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -73,6 +76,17 @@ final class CellTalk {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(CellTalk::tick);
+		// (Andy 2026-12-18: "right clicking or greeting a prisoner should start the talk"; his pick p5) a plain right-click on a
+		// fellow prisoner, held here yourself, gets their low talk as a fellow captive's in a camp does, not their everyday
+		// menu: they turn to you and talk quietly, and the hail wheel's Plot topic is where the rest is said
+		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (world.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp) || sp.isShiftKeyDown()
+				|| !(world instanceof ServerLevel level) || !(entity instanceof Villager v) || !talks(sp, v)) {
+				return InteractionResult.PASS;
+			}
+			clicked(level, sp, v);
+			return InteractionResult.SUCCESS;
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			STIRRED.clear();
 			INFORMED.clear();
@@ -127,6 +141,17 @@ final class CellTalk {
 	static boolean comes(Villager v, ServerPlayer player) {
 		Long until = RUNS.getOrDefault(v.getUUID(), Map.of()).get(player.getUUID());
 		return until != null && until >= v.level().getGameTime() || PrisonTalk.together(v, player);
+	}
+
+	/** A plain right-click on {@code v}, a fellow prisoner: they turn to {@code player} and talk low (gagged, they only mumble). */
+	static void clicked(ServerLevel level, ServerPlayer player, Villager v) {
+		Captives.face(v, player);
+		v.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (Gags.gagged(v)) {
+			Speech.sayTo(level, v, player, Component.translatable("speech.jaymoskingdoms.gagged"), Speech.WHITE);
+			return;
+		}
+		say(level, player, v, (PrisonTalk.trust(v, player, 0) < 0 ? "hush.sour." : "hush.") + level.getRandom().nextInt(LINES), Speech.WHITE);
 	}
 
 	// ---- their answers -------------------------------------------------------------------------------------------------

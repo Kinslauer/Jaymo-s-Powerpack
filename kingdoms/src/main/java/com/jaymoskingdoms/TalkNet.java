@@ -93,11 +93,29 @@ public final class TalkNet {
 		}
 	}
 
+	/**
+	 * Server → player: the next {@link Ask} from {@code entityId} is one the player started (a click on them, a greeting), so
+	 * the talk box opens on it at once instead of waiting over their head as a hail. Andy (2026-12-18): "right clicking or
+	 * greeting a prisoner should start the talk, i had to shift click and wait". A question someone comes to you with still
+	 * never opens by itself.
+	 */
+	public record Opens(int entityId) implements CustomPacketPayload {
+		public static final Type<Opens> TYPE = new Type<>(JaymosKingdoms.id("talk_opens"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Opens> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeVarInt(p.entityId), buf -> new Opens(buf.readVarInt()));
+
+		@Override
+		public Type<Opens> type() {
+			return TYPE;
+		}
+	}
+
 	private TalkNet() {
 	}
 
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Ask.TYPE, Ask.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Opens.TYPE, Opens.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Answer.TYPE, Answer.CODEC);
 		AskTopics.register();
 		IllagerCard.register();
