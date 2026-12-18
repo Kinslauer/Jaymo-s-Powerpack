@@ -26956,3 +26956,9 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - Existing `config/graveyard/graveyard.json5` files that still hold the old reaper settings take the new ones once, with a log line; a reaper entry anyone changed by hand is left alone. Setting `mobs.reaper.enabled` to false still turns it off.
 - `ConfigSchema` (reaper defaults), `ConfigFiles.turnReaperOn`.
 - Built by the PR checks only; not played.
+
+## 0.22.48 (2026-12-18): creative: relics need no bond, curses never cling (#3700)
+
+- In creative, found relics and sentient blades work without a bond (through Powers' bonds): a blade's voice, likes and hates too (`SentientBlades`). Relic curses still bite, but a clinging one comes off (`RelicCurses`).
+- An unknown relic's tooltip in creative adds what it does under its "unknown" lore, without making it known (`CreativeRelicTooltips`, `Relics.unknownLines`).
+- Built; not played.

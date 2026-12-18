@@ -4928,3 +4928,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
   `config/jaymoskitchen-particle-core-sync-v1`; a player's own later change is never touched.
 - Does nothing when Powers is loaded (the main pack sets this from Powers) or when Particle Core isn't installed.
 - Built; not played. Reaches Vanilla+ with the next 26.4 Kitchen jar.
+
+## 0.9.58 (2026-12-18): Alt with no direction backdodges (Vanilla+) (#3700)
+
+- Alt with no movement key on the ground is the quick dash back; held, it rolls on back the same way, then prone. Landing rolls still go forward, and backdash then Jump still throws the backflip (`DodgeClient.tryDodge`).
+- Built; not played.
