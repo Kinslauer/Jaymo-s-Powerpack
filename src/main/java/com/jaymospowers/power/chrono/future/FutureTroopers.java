@@ -276,6 +276,8 @@ public final class FutureTroopers {
 
 	/** A step of its fight: keep or find a target, close in or hold at range, fire; with none, wander now and then. */
 	private static void step(ServerLevel level, Mob man) {
+		// a light in the dark, under the palm
+		FutureFlashlights.npc(level, man);
 		LivingEntity target = man.getTarget();
 		if (!fair(man, target)) {
 			target = nearest(level, man);

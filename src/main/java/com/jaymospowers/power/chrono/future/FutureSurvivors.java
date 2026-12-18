@@ -198,6 +198,24 @@ public final class FutureSurvivors {
 		return trust(player) < 0;
 	}
 
+	/** {@code player} is marked by {@code man}'s crew (a holdout's, a pilot's: the old trust; under the Maw, the Maw's). */
+	static boolean markedBy(Player player, LivingEntity man) {
+		FutureCrews.Crew crew = FutureCrews.of(man);
+		return crew == null || crew == FutureCrews.Crew.HOLDOUT || MawHoldouts.in(player.level()) ? marked(player) || crew == FutureCrews.Crew.HOLDOUT
+			&& FutureCrews.marked(player, crew) : FutureCrews.marked(player, crew);
+	}
+
+	/** {@code man}'s crew trusts {@code player}. */
+	static boolean trustedBy(Player player, LivingEntity man) {
+		FutureCrews.Crew crew = FutureCrews.of(man);
+		return crew == null || crew == FutureCrews.Crew.HOLDOUT || MawHoldouts.in(player.level()) ? trusted(player) : FutureCrews.trusted(player, crew);
+	}
+
+	/** {@code a} and {@code b}, both survivors (or pilots), are on the same side: their crews don't fight. */
+	static boolean friends(Entity a, Entity b) {
+		return !FutureCrews.hostile(FutureCrews.of(a), FutureCrews.of(b));
+	}
+
 	/** The holdout's survivors within {@code range} of {@code at}. */
 	static List<Mob> near(ServerLevel level, BlockPos at, double range) {
 		return level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at).inflate(range), FutureSurvivors::tagged);
@@ -210,6 +228,11 @@ public final class FutureSurvivors {
 	 * is MCA and Kingdoms, else a plain villager. Null if neither could be made.
 	 */
 	static @Nullable Mob make(ServerLevel level, Vec3 at, float yaw, BlockPos home) {
+		return make(level, at, yaw, home, FutureCrews.Crew.HOLDOUT);
+	}
+
+	/** The same, one of {@code crew}'s. */
+	static @Nullable Mob make(ServerLevel level, Vec3 at, float yaw, BlockPos home, FutureCrews.Crew crew) {
 		RandomSource random = level.getRandom();
 		Mob man = null;
 		if (spawn != null) {
@@ -235,6 +258,7 @@ public final class FutureSurvivors {
 			}
 			man = plain;
 		}
+		FutureCrews.enlist(man, crew);
 		arm(man, random);
 		ready(man);
 		MEN.add(man);
@@ -308,6 +332,11 @@ public final class FutureSurvivors {
 			// a salvager's crewmate on the wrecks: MawCrew walks them
 			return;
 		}
+		// (the rooftops) the camp's lights after dark, a lookout at his post, one being seen across to another camp
+		FutureFlashlights.npc(level, man);
+		if (FutureCampLife.escort(level, man)) {
+			return;
+		}
 		if (MawHoldouts.in(level)) {
 			// under the Maw: a sealed helm outside the wall, off inside it
 			MawHoldouts.dress(man);
@@ -318,6 +347,9 @@ public final class FutureSurvivors {
 			man.setTarget(target);
 		}
 		Vec3 home = man.hasHome() ? Vec3.atBottomCenterOf(man.getHomePosition()) : man.position();
+		if (target == null && FutureCampLife.post(man)) {
+			return;
+		}
 		if (target == null) {
 			if (FutureGuns.held(man) != null && man.distanceToSqr(home) < AT_HOME * AT_HOME) {
 				// the holdout's stores keep a gunner in rounds
@@ -354,7 +386,7 @@ public final class FutureSurvivors {
 
 	/** {@code target} is still worth fighting: alive, here, near enough to it and to its home, and an enemy. */
 	private static boolean fair(ServerLevel level, Mob man, @Nullable LivingEntity target) {
-		if (target == null || !target.isAlive() || target.level() != man.level() || man.distanceTo(target) > FIGHT_RANGE * 1.5 || is(target)) {
+		if (target == null || !target.isAlive() || target.level() != man.level() || man.distanceTo(target) > FIGHT_RANGE * 1.5 || is(target) && friends(man, target)) {
 			return false;
 		}
 		if (man.hasHome() && target.distanceToSqr(Vec3.atBottomCenterOf(man.getHomePosition())) > LEASH * LEASH) {
@@ -370,9 +402,11 @@ public final class FutureSurvivors {
 				return false;
 			}
 			Map<UUID, Long> grudges = GRUDGES.get(man.getUUID());
-			return marked(p) || grudges != null && grudges.getOrDefault(p.getUUID(), 0L) > level.getGameTime();
+			return markedBy(p, man) || grudges != null && grudges.getOrDefault(p.getUUID(), 0L) > level.getGameTime();
 		}
-		return e instanceof Zombie || FutureAndroids.is(e) || e instanceof FutureMech && !(e instanceof FutureRig) || FutureTroopers.is(e);
+		// (the crews of the rooftops: a crew they fight, FutureCrews#hostile)
+		return e instanceof Zombie || FutureAndroids.is(e) || e instanceof FutureMech && !(e instanceof FutureRig) || FutureTroopers.is(e)
+			|| is(e) && !friends(man, e);
 	}
 
 	/** The nearest enemy it can see, within reach of home. */
@@ -434,9 +468,20 @@ public final class FutureSurvivors {
 				MEN.remove(dead);
 				NEXT_BLOW.remove(dead.getUUID());
 			}
-			Mob witness = nearestSurvivor(level, dead.position(), dead);
-			earn(level, player, KILLED, witness);
+			FutureCrews.Crew lost = FutureCrews.of(dead);
+			Mob witness = nearestOf(level, dead.position(), dead, lost);
+			FutureCrews.earn(level, player, lost == null ? FutureCrews.Crew.HOLDOUT : lost, KILLED, witness);
 			alert(level, dead, player);
+			// (the crews: one of their enemies' people down, where they saw it, is help)
+			for (FutureCrews.Crew rival : FutureCrews.Crew.values()) {
+				if (rival.people() && FutureCrews.hostile(rival, lost)) {
+					Mob seen = nearestOf(level, dead.position(), dead, rival);
+					if (seen != null) {
+						boolean helped = dead instanceof Mob dm && dm.getTarget() == seen || seen.getTarget() == dead;
+						FutureCrews.earn(level, player, rival, FutureCrews.RIVAL_KILL + (helped ? HELP_BONUS : 0), seen);
+					}
+				}
+			}
 			return;
 		}
 		int worth = dead instanceof Zombie ? DEAD_KILL : FutureAndroids.is(dead) ? ANDROID_KILL
@@ -458,7 +503,23 @@ public final class FutureSurvivors {
 				}
 			}
 		}
-		earn(level, player, worth + (helped ? HELP_BONUS : 0), witness);
+		FutureCrews.Crew crew = FutureCrews.of(witness);
+		FutureCrews.earn(level, player, crew == null ? FutureCrews.Crew.HOLDOUT : crew, worth + (helped ? HELP_BONUS : 0), witness);
+	}
+
+	/** The nearest of {@code crew}'s survivors within {@link #WITNESS} of {@code at}, other than {@code not}. */
+	private static @Nullable Mob nearestOf(ServerLevel level, Vec3 at, @Nullable Entity not, FutureCrews.@Nullable Crew crew) {
+		Mob best = null;
+		double bestD = WITNESS * WITNESS;
+		for (Mob s : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at, at).inflate(WITNESS),
+			e -> e != not && is(e) && FutureCrews.of(e) == crew)) {
+			double d = s.distanceToSqr(at);
+			if (d < bestD) {
+				bestD = d;
+				best = s;
+			}
+		}
+		return best;
 	}
 
 	/** The nearest survivor (or pilot) within {@link #WITNESS} of {@code at}, other than {@code not}. */
@@ -484,14 +545,16 @@ public final class FutureSurvivors {
 			if (player.isCreative() || player.isSpectator()) {
 				return;
 			}
-			earn(level, player, HURT, victim);
+			FutureCrews.Crew crew = FutureCrews.of(victim);
+			FutureCrews.earn(level, player, crew == null ? FutureCrews.Crew.HOLDOUT : crew, HURT, victim);
 		}
 		alert(level, victim, by);
 	}
 
 	/** Every survivor near {@code victim} turns on {@code by} (a player: for {@link #GRUDGE} ticks). */
 	private static void alert(ServerLevel level, LivingEntity victim, LivingEntity by) {
-		for (Mob m : level.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(FIGHT_RANGE), FutureSurvivors::tagged)) {
+		FutureCrews.Crew crew = FutureCrews.of(victim);
+		for (Mob m : level.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(FIGHT_RANGE), m -> tagged(m) && FutureCrews.of(m) == crew)) {
 			if (by instanceof Player) {
 				GRUDGES.computeIfAbsent(m.getUUID(), k -> new HashMap<>()).put(by.getUUID(), level.getGameTime() + GRUDGE);
 			}
@@ -510,18 +573,21 @@ public final class FutureSurvivors {
 		if (!survivor.isAlive() || survivor.level() != player.level() || !(player.level() instanceof ServerLevel level)) {
 			return false;
 		}
-		if (marked(player)) {
+		if (markedBy(player, survivor)) {
 			say(level, player, survivor, "marked");
 			return true;
 		}
-		if (!trusted(player)) {
-			ZFighterNpcs.ask(player, survivor, line(level, MawHoldouts.in(level) && MawHoldouts.warriorborn(player) ? "wary_warrior" : "wary"), List.of());
+		if (!trustedBy(player, survivor)) {
+			ZFighterNpcs.ask(player, survivor, line(level, survivor, MawHoldouts.in(level) && MawHoldouts.warriorborn(player) ? "wary_warrior" : "wary"), List.of());
 			return true;
 		}
-		ZFighterNpcs.ask(player, survivor, line(level, "greet"), List.of(
-			ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.trade", true, () -> FutureSurvivorMachines.trade(player, survivor)),
-			ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.place", true,
-				() -> ZFighterNpcs.ask(player, survivor, line(level, "place"), List.of()))));
+		List<ZFighterNpcs.Option> options = new ArrayList<>();
+		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.trade", true, () -> FutureSurvivorMachines.trade(player, survivor)));
+		options.add(ZFighterNpcs.Option.of("talk.jaymospowers.survivor.option.place", true,
+			() -> ZFighterNpcs.ask(player, survivor, line(level, survivor, "place"), List.of())));
+		// (the rooftops) a camp's leader has work; a crew that trusts you enough takes you in
+		FutureCampLife.options(level, player, survivor, options);
+		ZFighterNpcs.ask(player, survivor, line(level, survivor, "greet"), options);
 		return true;
 	}
 
@@ -531,9 +597,18 @@ public final class FutureSurvivors {
 		return Component.translatable("talk.jaymospowers." + who + "." + key + "." + (1 + level.getRandom().nextInt(LINES)));
 	}
 
+	/** One of the wordings of {@code speaker}'s crew's line (the militia and raiders have their own; the holdouts the old). */
+	static Component line(ServerLevel level, LivingEntity speaker, String key) {
+		FutureCrews.Crew crew = FutureCrews.of(speaker);
+		if (MawHoldouts.in(level) || crew == null || crew == FutureCrews.Crew.HOLDOUT || "wary_warrior".equals(key) || "walker".equals(key)) {
+			return line(level, key);
+		}
+		return Component.translatable("talk.jaymospowers." + crew.id + "." + key + "." + (1 + level.getRandom().nextInt(LINES)));
+	}
+
 	/** {@code survivor} says one of its {@code key} lines to {@code player}. */
 	static void say(ServerLevel level, ServerPlayer player, LivingEntity survivor, String key) {
-		Component words = line(level, key);
+		Component words = line(level, survivor, key);
 		// (a bubble over them with Kingdoms, never chat)
 		com.jaymospowers.core.InWorld.say(survivor, words, 0xFFFFFF, 8.0, Component.translatable("talk.jaymospowers.zfighter.says", survivor.getDisplayName(), words));
 	}

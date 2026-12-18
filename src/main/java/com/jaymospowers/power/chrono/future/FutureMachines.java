@@ -78,6 +78,10 @@ public final class FutureMachines {
 		FutureOmens.check(level, player);
 		FutureRigs.check(level, player);
 		FutureHoldouts.check(level, player);
+		FutureRoofs.check(level, player);
+		FutureStreets.check(level, player);
+		FutureRaids.check(level, player);
+		FutureCampLife.check(level, player);
 		TinkererWorkshop.check(level, player);
 		if (random.nextInt(PATROL_CHANCE) == 0
 			&& level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(NEAR), m -> m.isAlive() && FutureAndroids.is(m)).size() < ANDROID_CAP) {

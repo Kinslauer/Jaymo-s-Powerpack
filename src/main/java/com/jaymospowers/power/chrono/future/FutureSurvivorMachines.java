@@ -253,7 +253,7 @@ public final class FutureSurvivorMachines {
 
 	/** Opens the survivors' trade screen for a player they trust (with mechs and rail once {@link #ARMS} is reached). */
 	public static void trade(ServerPlayer player, LivingEntity survivor) {
-		if (!FutureSurvivors.trusted(player) || !(player.level() instanceof ServerLevel level)) {
+		if (!FutureSurvivors.trustedBy(player, survivor) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
 		if (MawHoldouts.in(level)) {

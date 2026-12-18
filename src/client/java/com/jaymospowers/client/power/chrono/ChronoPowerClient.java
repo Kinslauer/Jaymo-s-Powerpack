@@ -119,6 +119,7 @@ public final class ChronoPowerClient implements PowerClient {
 		ChronoFlickerClient.init();
 		MuzzleFlashParticle.register();
 		FutureDeadLooks.register();
+		FlashlightBeams.init();
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ChronoSpaceCue::render);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(ChronoPromptMarks::render);
 	}
