@@ -26875,3 +26875,17 @@ Built; not played.
 - **Who notices you're gone**: only one of the camp who's awake and really sees you (in sight, by the light and how well you hide, as guards see), or who sees the empty chain, raises the cry. Any of the camp's people count now, villagers and the posts included. The cry wakes those within 16 blocks, who take 2 to 4 seconds to get up and take up a weapon. The rest of the camp wakes over the next minute as it reaches them. The hunt goes on as before (raiders and trackers until the day's out). A fight while the cry is going round no longer wakes the whole camp at once, and no one still asleep is set on you or swings at anyone.
 - **Slip the shackle from the wheel** (with Jaymo's Powers' new Utility slot): pick Slip the shackle, then press ] or Wheel pick, and you work at it standing still, with no need to hold sneak. The same 5 seconds and the same rules as now apply: in the dark or while the camp is off at a round, and not while one of them is watching you. Moving, being watched, or a light on you (a lamp near your face or one in your hand) stops it, and a line tells you which. Sneaking still works as before.
 - Built; not played.
+
+## 0.22.39 (2026-12-18): Barbarian camps built from Deserters Camps and It Takes a Pillage pieces (#3685)
+
+- New barbarian camps are laid out over a wider square (about 43 across): the fire site, the chief's great tent, a sleeping tent, a workshop tent, stores and a cage pen go down at founding, spread out so the band isn't all on top of one another.
+- As the band grows, the camp's builders add the bigger camp's pieces from storage: two more bunk tents first (band 6 and 9), then the lumber and store tents (8), the log walls with a skull-topped gate (10) and an archery range (11).
+- The pieces are copied from Deserters Camps (hisyamap, MIT) and It Takes a Pillage's cages (izofar/Faboslav, MIT); their licences sit beside the files and under licenses/. Our code places them and our band lives in them, no illagers.
+- Wool, carpets, beds and banners become hides: white to brown, grey to black, blue to the camp's colour. Oak follows the camp's wood, deepslate becomes cobblestone.
+- The magician tent is the chief's great tent: his chest (stocked as before), barrels and skulls in place of the bookshelves.
+- Sleepers use the real beds, nearest first; the chief takes the bed by his chest and skulls, his tent's spare beds go to the next in rank, then tent floors, then the camp's edge. Upper bunks are reached from the bunk below.
+- Captives are held in the cage pen across the fire from the chief's tent, still chained, so slipping the shackle and the night watch work as now. Cage doors are wooden and the levers and lanterns are gone so a slipped captive can get out in the dark.
+- Posts, the gate watch, wall walks, raids and outings use the wider square on these camps.
+- Cuts: the walls are drawn in code in the Deserters pattern along the bigger square, since their fixed wall pieces don't fit it; It Takes a Pillage's palisade pieces don't fit either, so only its cages are used (gate posts are ours). Armour stands and illagers from the pieces are dropped; the pieces carry no banners. Lanterns are also left out of the archery range.
+- Orc and goblin camps keep their own builds; our 5x6 hide tents stay for bandit and ruin camps, and for a barbarian camp whose land isn't made yet.
+- Built; not played.
