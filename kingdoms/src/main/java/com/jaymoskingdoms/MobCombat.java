@@ -672,15 +672,21 @@ public final class MobCombat {
 		if (CloseBows.drawsInstead(level, mob, target, now)) {
 			return;
 		}
+		// (Andy's bow picks n1, 2026-12-18) a bow's swipe is Spirit of Fight's limb jab, then its kick, at their pace or slower
+		String bowSwipe = CloseBows.swipeClip(mob);
+		double share = bowSwipe != null ? CloseBows.swipeUpswing(bowSwipe) : PLAIN_UPSWING;
 		boolean red = TrainingPartners.red(mob, !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob));
 		int length = swingTicks(mob);
+		if (bowSwipe != null) {
+			length = Math.max(length, CloseBows.swipeLeast(bowSwipe));
+		}
 		if (red && !small(target)) {
-			length = redLength(length, PLAIN_UPSWING, mob);
+			length = redLength(length, share, mob);
 		}
 		int natural = length;
-		length = lined(length, PLAIN_UPSWING, target);
-		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * PLAIN_UPSWING));
-		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * PLAIN_UPSWING)));
+		length = lined(length, share, target);
+		int upswing = small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(length * share));
+		int recovery = natural - (small(target) ? MIN_UPSWING_TICKS : Math.max(MIN_UPSWING_TICKS, (int) Math.round(natural * share)));
 		swing.rest = RECOVERY_TICKS;
 		swing.fist = !red && !repeating && mob.getMainHandItem().isEmpty();
 		if (swing.fist) {
@@ -709,7 +715,7 @@ public final class MobCombat {
 		swing.endsAt = length > natural ? Math.min(now + length, swing.hitAt + Math.max(1, recovery)) : now + length;
 		swing.lastSwing = now;
 		PowersCompat.fieryGrounded(mob, length);
-		String animation = sprint != null ? sprint : mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
+		String animation = sprint != null ? sprint : bowSwipe != null ? bowSwipe : mob.getMainHandItem().isEmpty() ? (swing.combo % 3 == 2 ? UPPERCUT : PUNCH) : CUT;
 		swing.combo++;
 		if (sprint != null) {
 			sprintCarry(mob, target);
@@ -719,7 +725,7 @@ public final class MobCombat {
 			mob.setAggressive(true);
 			return;
 		}
-		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) (sprint != null ? SPRINT_UPSWING : PLAIN_UPSWING));
+		MobSwing packet = new MobSwing(mob.getId(), animation, length, (float) (sprint != null ? SPRINT_UPSWING : share));
 		boolean animated = false;
 		for (ServerPlayer player : offHand ? List.<ServerPlayer>of() : PlayerLookup.tracking(mob)) {
 			if (ServerPlayNetworking.canSend(player, MobSwing.TYPE)) {
