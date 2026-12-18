@@ -27002,3 +27002,11 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - Kind ones dress your wounds (Powers' TakenCare); the injury still applies. Overworld and its sky and sea bands only.
 - Hooks: `ThrallTargetMixin` asks `Wakeups.spares`; `Wagon.canAddPassenger` lets a stowaway into a cart; `PowersCompat.tellFound/wakeCause/strap`. Lang part `wakeups.json`.
 - Built; not played. Not tried: riding a cart while out cold, and the builds (hut, vault, pen, grave) on rough ground.
+
+## 0.22.54 (2026-12-18): launcher hint gives today's input (#3707)
+
+- **Loading hint 395** (air combo) said to hold jump while winding up a heavy blow to launch, the input from before the
+  launcher moved to Shift + attack. It now says: in combat mode, Shift and attack together on the ground (no W/A/D/S
+  held), then, still on your feet, press jump before the foe comes down to spring up after it (with a second jump or a
+  power that flies). Lang only (combo-clash.json).
+- Built; not played.
