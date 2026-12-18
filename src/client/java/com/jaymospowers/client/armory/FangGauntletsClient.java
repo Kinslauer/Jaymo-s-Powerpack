@@ -28,7 +28,11 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -36,6 +40,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -64,6 +69,15 @@ import org.jspecify.annotations.Nullable;
  * should need two of them, one per hand"): one to a wrist ({@code boxing/Wrists}), each drawn only on the arm that wears
  * it, snug: a glove over the hand ({@code GLOVE_*}), a cestus's knuckle band on it, a bracer's cuff round the forearm the
  * hidden blade's size ({@code CUFF_*}). A player's boxing gear held is an item in the hand, not worn.
+ * <p>
+ * <b>Weapons worn over the fist</b> (Andy, 2026-12-18: "fighting knuckles and the rimeclaw are held like items, when they
+ * should be animated overfist"; {@code boxing/OffhandPunch#overFist}): Kingdoms' fighting knuckles, the Rimeclaw and the
+ * Glass Gauntlet stay weapons in the hand, but are drawn on the fist as the Fang Gauntlets are, the held item hidden,
+ * with the same guard. Knuckles are a pair (on both fists while the off hand is empty, as the Fang Gauntlets); the
+ * Rimeclaw and the Glass Gauntlet are one piece, on the hand that holds it. Knuckles are a bar over the bare fingers with
+ * a ridge of studs ({@code KNUCKLE_BAR_*}); the Rimeclaw a frosted gauntlet with a strap, three ice claws and an ice thumb
+ * claw ({@code RIME_*}); the Glass Gauntlet the base gauntlet in volcanic glass, with the Fang Gauntlets' claws out or
+ * none with its hand open. Everyone's, NPCs' too (any humanoid body, the MCA look included).
  */
 public final class FangGauntletsClient {
 	// ===== the knobs ================================================================================================
@@ -99,6 +113,21 @@ public final class FangGauntletsClient {
 	 */
 	static final float GLOVE_TOP = 7.0F, GLOVE_GROW = 0.35F;
 	static final float CUFF_TOP = 5.5F, CUFF_HEIGHT = 3.0F, CUFF_HALF = 2.5F, CUFF_GROW = 0.4F;
+	/**
+	 * Fighting knuckles over a bare fist: a band round the fingers from this far down to the hand's end (10), this far
+	 * proud; the bar across the knuckles on the fist's end, its bottom this far down, this far proud; the ridge's four
+	 * studs on the bar, this far in from its ends along the fist and this far apart.
+	 */
+	static final float KNUCKLE_BAND_TOP = 8.0F, KNUCKLE_BAND_GROW = 0.45F, KNUCKLE_BAR_TOP = 9.6F, KNUCKLE_BAR_GROW = 0.15F,
+		KNUCKLE_STUD_START = -2.3F, KNUCKLE_STUD_GAP = 1.2F;
+	/**
+	 * The Rimeclaw: the frosted gauntlet from this far down to the hand's end, this far proud; the strap this far down,
+	 * this far proud; its ice claws from this far down to their tips (the outer two a little shorter), this wide, thick
+	 * and apart, their inner face this far out from the arm's middle; and the thumb claw, this long, out of the front.
+	 */
+	static final float RIME_TOP = 5.0F, RIME_GROW = 0.6F, RIME_STRAP_TOP = 5.6F, RIME_STRAP_GROW = 0.8F, RIME_CLAW_TOP = 8.5F,
+		RIME_CLAW_TIP = 15.0F, RIME_CLAW_WIDTH = 0.9F, RIME_CLAW_THICK = 0.7F, RIME_CLAW_GAP = 1.3F, RIME_CLAW_OUT = 2.5F,
+		RIME_THUMB_TOP = 8.0F, RIME_THUMB_LENGTH = 3.5F;
 	// ================================================================================================================
 
 	/** Bits on a render state: the right arm wears a gauntlet, the left does, and (4) they're in the guard (no attack swinging). */
@@ -108,13 +137,22 @@ public final class FangGauntletsClient {
 	/** And: not a player, so boxing's gear held is worn (a player straps it on a wrist; held it is an item like any other). */
 	private static final int HOLDS_WORN = 64;
 	public static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "jaymospowers:fang_gauntlets");
+	/** What is worn under fighting knuckles held (a wrist's boxing piece), each arm's kind at {@link #RIGHT_SHIFT} and {@link #LEFT_SHIFT}. */
+	private static final RenderStateDataKey<Integer> UNDER = RenderStateDataKey.create(() -> "jaymospowers:fist_under");
 
 	/** The Fang Gauntlets' shapes: the spikes are on the back of the hand, so one for each arm. */
 	private static ModelPart rightFangs, leftFangs;
 	/** The other shapes (the same on either arm): the base gauntlet's sleeve alone; boxing's glove alone, with a cestus's knuckle band, with a bracer's cuff. */
 	private static ModelPart sleeve, glove, cestus, bracer;
-	/** Each kind's texture, by {@link #wornKind} less one: the Fang Gauntlets, then boxing's gear by {@link BoxingGear#wornIndex}. */
-	private static final Identifier[] TEXTURES = new Identifier[BoxingGear.WORN.length + 1];
+	/** Fighting knuckles' kind (one per material, {@code OffhandPunch.knuckles}), the Rimeclaw's, the Glass Gauntlet's claws out and open. */
+	private static final int KNUCKLES = BoxingGear.WORN.length + 2, RIMECLAW = KNUCKLES + 5, GLASS_CLAWS = RIMECLAW + 1, GLASS_OPEN = GLASS_CLAWS + 1;
+	/** The shapes of the weapons worn over the fist: knuckles, and the Rimeclaw on either arm (the thumb is on the inside). */
+	private static ModelPart knuckles, rightRime, leftRime;
+	/**
+	 * Each kind's texture, by {@link #wornKind} less one: the Fang Gauntlets, then boxing's gear by {@link BoxingGear#wornIndex},
+	 * then the weapons worn over the fist.
+	 */
+	private static final Identifier[] TEXTURES = new Identifier[GLASS_OPEN];
 	/** On a render state, above the arm bits: the kind ({@link #wornKind}) on the right arm, and on the left. */
 	private static final int RIGHT_SHIFT = 8, LEFT_SHIFT = 16, KIND_MASK = 0xFF;
 
@@ -123,45 +161,70 @@ public final class FangGauntletsClient {
 
 	public static void init() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
-			if (renderer instanceof AvatarRenderer<?> avatar) {
-				helper.register(new Layer(avatar));
+			// (players' bodies, and every humanoid NPC's: MCA's villagers are a humanoid model too)
+			if (renderer instanceof AvatarRenderer<?> || renderer.getModel() instanceof HumanoidModel<?>) {
+				helper.register(layer(renderer));
 			}
 		});
 	}
 
-	/** Whether {@code stack} is worn on the hands when held: the Fang Gauntlets, or boxing's fist gear. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static Layer<?> layer(net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?, ?> renderer) {
+		return new Layer((RenderLayerParent) renderer);
+	}
+
+	/** Whether {@code stack} is worn on the hands when held: the Fang Gauntlets, boxing's fist gear, or a weapon worn over the fist. */
 	public static boolean isGauntlets(ItemStack stack) {
 		return wornKind(stack) != 0;
 	}
 
-	/** Which piece {@code stack} is worn as: 0 not worn, 1 the Fang Gauntlets, else boxing's gear (its {@link BoxingGear#wornIndex} plus two). */
+	/**
+	 * Which piece {@code stack} is worn as: 0 not worn, 1 the Fang Gauntlets, boxing's gear (its {@link BoxingGear#wornIndex}
+	 * plus two), then the weapons worn over the fist ({@link #KNUCKLES} on).
+	 */
 	private static int wornKind(ItemStack stack) {
 		if (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS)) {
 			return 1;
 		}
 		int boxing = BoxingGear.wornIndex(stack);
-		return boxing < 0 ? 0 : boxing + 2;
+		if (boxing >= 0) {
+			return boxing + 2;
+		}
+		int knuckle = OffhandPunch.knuckles(stack);
+		if (knuckle >= 0) {
+			return KNUCKLES + knuckle;
+		}
+		if (com.jaymospowers.power.arsenal.GlassGauntlet.is(stack)) {
+			return com.jaymospowers.power.arsenal.GlassGauntlet.fight(stack) ? GLASS_CLAWS : GLASS_OPEN;
+		}
+		return com.jaymospowers.power.arsenal.GlassGauntlet.clawed(stack) ? RIMECLAW : 0;
 	}
 
-	/** The kinds worn on the main hand's arm and the off hand's: the off hand's own piece, else the main hand's while it's empty. */
+	/** The kind a piece held in the main hand puts on an empty off hand too: a pair's (not the Rimeclaw's or the Glass Gauntlet's, one piece each). */
+	private static int pairKind(ItemStack main, int kind) {
+		return OffhandPunch.oneHand(main) ? 0 : kind;
+	}
+
+	/** The kinds worn on the main hand's arm and the off hand's: the off hand's own piece, else a pair in the main hand while it's empty. */
 	private static int[] kinds(ItemStack main, ItemStack off) {
 		int mainKind = wornKind(main), offKind = wornKind(off);
-		return new int[] {mainKind, offKind == 0 && off.isEmpty() ? mainKind : offKind};
+		return new int[] {mainKind, offKind == 0 && off.isEmpty() ? pairKind(main, mainKind) : offKind};
 	}
 
 	/**
-	 * A player's held gauntlets on the main hand's arm and the off hand's (the main hand's on both while the off is empty):
-	 * the Fang Gauntlets only, as boxing's gear held is an item like any other.
+	 * A player's held gauntlets on the main hand's arm and the off hand's (a pair in the main hand on both while the off is
+	 * empty): the Fang Gauntlets and the weapons worn over the fist, as boxing's gear held is an item like any other.
 	 */
 	private static int[] heldKinds(Player player) {
 		ItemStack main = player.getMainHandItem(), off = player.getOffhandItem();
 		int mainHeld = OffhandPunch.wornHeld(player, main) ? wornKind(main) : 0;
-		return new int[] {mainHeld, OffhandPunch.wornHeld(player, off) ? wornKind(off) : off.isEmpty() ? mainHeld : 0};
+		return new int[] {mainHeld, OffhandPunch.wornHeld(player, off) ? wornKind(off) : off.isEmpty() ? pairKind(main, mainHeld) : 0};
 	}
 
 	/**
 	 * The kinds drawn on the main hand's arm and the off hand's: a gauntlet held, else (seen) what that wrist wears
-	 * (boxing's piece, only on its own arm: {@code boxing/Wrists}), else a fist weapon worn on both hands.
+	 * (boxing's piece, only on its own arm: {@code boxing/Wrists}), else a fist weapon worn on both hands. Then, on each,
+	 * what is worn under fighting knuckles held there (0 if none).
 	 */
 	private static int[] kinds(Player player) {
 		int[] held = heldKinds(player);
@@ -174,7 +237,14 @@ public final class FangGauntletsClient {
 				mainWorn = offWorn = wornKind(HandPlace.fists(player));
 			}
 		}
-		return new int[] {held[0] != 0 ? held[0] : mainWorn, held[1] != 0 ? held[1] : offWorn};
+		// (fighting knuckles held leave the hand bare under them: what that wrist wears is drawn under them, UNDER)
+		return new int[] {held[0] != 0 ? held[0] : mainWorn, held[1] != 0 ? held[1] : offWorn,
+			knuckle(held[0]) ? mainWorn : 0, knuckle(held[1]) ? offWorn : 0};
+	}
+
+	/** Whether {@code kind} is fighting knuckles' (a bar over the bare fingers, drawn over whatever that hand wears). */
+	private static boolean knuckle(int kind) {
+		return kind >= KNUCKLES && kind < RIMECLAW;
 	}
 
 	/** Whether the arms are up in the guard: a gauntlet in the main hand, or one worn over an empty hand by a boxer or with the guard raised. */
@@ -199,8 +269,26 @@ public final class FangGauntletsClient {
 		com.jaymospowers.client.boxing.BoxingPoses.extract(entity, state, partialTicks);
 		com.jaymospowers.client.baubles.HandFit.extract(entity, state);
 		int[] kinds = entity instanceof Player player ? kinds(player) : kinds(entity.getMainHandItem(), entity.getOffhandItem());
+		boolean up = entity instanceof Player player ? up(player) : kinds[0] != 0;
+		extract(entity, state, kinds, up);
+	}
+
+	/**
+	 * From every living renderer's extractRenderState, for an NPC's humanoid body (a player's is the avatar renderer's,
+	 * {@link #extract}): the pieces on its hands. Its stance is its own ({@code combat/ArmedPose}'s fists for a fight).
+	 */
+	public static void extractNpc(LivingEntity entity, LivingEntityRenderState state) {
+		if (entity instanceof Avatar || !(state instanceof HumanoidRenderState)) {
+			return;
+		}
+		int[] kinds = kinds(entity.getMainHandItem(), entity.getOffhandItem());
+		extract(entity, state, kinds, false);
+	}
+
+	private static void extract(LivingEntity entity, LivingEntityRenderState state, int[] kinds, boolean up) {
 		if (kinds[0] == 0 && kinds[1] == 0) {
 			state.setData(KEY, null);
+			state.setData(UNDER, null);
 			return;
 		}
 		boolean mainRight = entity.getMainArm() == HumanoidArm.RIGHT;
@@ -209,8 +297,7 @@ public final class FangGauntletsClient {
 		ItemStack main = entity.getMainHandItem(), off = entity.getOffhandItem();
 		boolean mainFree = main.isEmpty() || OffhandPunch.wornHeld(entity, main), offFree = off.isEmpty() || OffhandPunch.wornHeld(entity, off);
 		bits |= ((mainRight ? mainFree : offFree) ? FREE_RIGHT : 0) | ((mainRight ? offFree : mainFree) ? FREE_LEFT : 0);
-		boolean swinging = state.currentSwing != null && state.swingAnimation > 0.0F;
-		boolean up = entity instanceof Player player ? up(player) : kinds[0] != 0;
+		boolean swinging = state instanceof ArmedEntityRenderState armed && armed.currentSwing != null && armed.swingAnimation > 0.0F;
 		if (up || OffhandPunch.wornHeld(entity, main) || OffhandPunch.wornHeld(entity, off)) {
 			bits |= IN_HAND;
 		}
@@ -221,6 +308,8 @@ public final class FangGauntletsClient {
 			bits |= GUARD;
 		}
 		state.setData(KEY, bits | right << RIGHT_SHIFT | left << LEFT_SHIFT);
+		int underRight = kinds.length < 4 ? 0 : mainRight ? kinds[2] : kinds[3], underLeft = kinds.length < 4 ? 0 : mainRight ? kinds[3] : kinds[2];
+		state.setData(UNDER, underRight == 0 && underLeft == 0 ? null : underRight << RIGHT_SHIFT | underLeft << LEFT_SHIFT);
 	}
 
 	/** Whether the guard is on this state (for PoseTakeover: Entity Model Features pauses so it holds). */
@@ -236,18 +325,18 @@ public final class FangGauntletsClient {
 	}
 
 	/** Whether the arm {@code arm} wears a gauntlet on this state. */
-	public static boolean wornOn(AvatarRenderState state, HumanoidArm arm) {
+	public static boolean wornOn(EntityRenderState state, HumanoidArm arm) {
 		Integer bits = state.getData(KEY);
 		return bits != null && (bits & (arm == HumanoidArm.RIGHT ? RIGHT : LEFT)) != 0;
 	}
 
 	/**
 	 * Whether {@code stack}, held on the arm {@code arm} of this state, is worn there rather than held, so isn't drawn in
-	 * the hand: the Fang Gauntlets, and boxing's gear held by someone who isn't a player.
+	 * the hand: the Fang Gauntlets and the weapons worn over the fist, and boxing's gear held by someone who isn't a player.
 	 */
-	public static boolean heldIsWorn(AvatarRenderState state, HumanoidArm arm, ItemStack stack) {
+	public static boolean heldIsWorn(EntityRenderState state, HumanoidArm arm, ItemStack stack) {
 		Integer bits = state.getData(KEY);
-		return wornOn(state, arm) && (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS)
+		return wornOn(state, arm) && (Armory.FANG_GAUNTLETS != null && stack.is(Armory.FANG_GAUNTLETS) || OffhandPunch.overFist(stack)
 			|| bits != null && (bits & HOLDS_WORN) != 0 && isGauntlets(stack));
 	}
 
@@ -272,7 +361,9 @@ public final class FangGauntletsClient {
 		float turn = Mth.clamp(state.yRot * Mth.DEG_TO_RAD, -0.5F, 0.5F) * 0.5F;
 		for (int side = 0; side < 2; side++) {
 			boolean right = side == 0;
-			if ((bits & (right ? RIGHT : LEFT)) == 0 || (bits & (right ? FREE_RIGHT : FREE_LEFT)) == 0) {
+			if ((bits & (right ? FREE_RIGHT : FREE_LEFT)) == 0) {
+				// (a hand holding something else keeps it as it is; an empty one comes up as a fist beside a one-handed
+				// piece, the Rimeclaw or the Glass Gauntlet, as beside a pair)
 				continue;
 			}
 			ModelPart arm = right ? model.rightArm : model.leftArm;
@@ -332,9 +423,10 @@ public final class FangGauntletsClient {
 			// (worn over empty hands: both arms are drawn while they are up)
 			return up(player);
 		}
-		if (hand == InteractionHand.OFF_HAND && shown.isEmpty() && !up(player)) {
-			// (out of the stance an empty off hand isn't drawn: it stood at the screen's edge)
-			return false;
+		if (hand == InteractionHand.OFF_HAND && shown.isEmpty()) {
+			// (out of the stance an empty off hand isn't drawn: it stood at the screen's edge; in it, it comes up as a fist,
+			// bare beside a one-handed piece, the Rimeclaw or the Glass Gauntlet)
+			return up(player);
 		}
 		return hand == InteractionHand.MAIN_HAND ? kinds[0] != 0 && OffhandPunch.wornHeld(player, shown)
 			: kinds[1] != 0 && (shown.isEmpty() || OffhandPunch.wornHeld(player, shown));
@@ -374,6 +466,33 @@ public final class FangGauntletsClient {
 			.texOffs(32, 12).addBox(-2.0F, GLOVE_TOP, -2.0F, 4.0F, gloveHeight, 4.0F, snug)
 			.texOffs(0, 18).addBox(-CUFF_HALF, CUFF_TOP, -CUFF_HALF, CUFF_HALF * 2.0F, CUFF_HEIGHT, CUFF_HALF * 2.0F, new CubeDeformation(CUFF_GROW)),
 			PartPose.ZERO);
+		// the weapons worn over the fist: knuckles (a band round the fingers, the bar over the knuckles, its ridge of studs)
+		CubeListBuilder knuckle = CubeListBuilder.create()
+			.texOffs(0, 0).addBox(-2.0F, KNUCKLE_BAND_TOP, -2.0F, 4.0F, 2.0F, 4.0F, new CubeDeformation(KNUCKLE_BAND_GROW))
+			.texOffs(0, 8).addBox(-1.0F, KNUCKLE_BAR_TOP, -2.5F, 2.0F, 1.0F, 5.0F, new CubeDeformation(KNUCKLE_BAR_GROW));
+		for (int stud = 0; stud < 4; stud++) {
+			knuckle.texOffs(0, 16).addBox(-0.5F, KNUCKLE_BAR_TOP + 1.0F, KNUCKLE_STUD_START + stud * KNUCKLE_STUD_GAP, 1.0F, 1.0F, 1.0F,
+				new CubeDeformation(-0.1F));
+		}
+		root.addOrReplaceChild("knuckles", knuckle, PartPose.ZERO);
+		// the Rimeclaw: the frosted gauntlet, its strap, three ice claws past the knuckles on the back of the hand (-x on the
+		// right arm), and the thumb's claw out of the front, on the inside
+		for (int side = 0; side < 2; side++) {
+			boolean onRight = side == 0;
+			CubeListBuilder rime = CubeListBuilder.create()
+				.texOffs(0, 0).addBox(-2.0F, RIME_TOP, -2.0F, 4.0F, 10.0F - RIME_TOP, 4.0F, new CubeDeformation(RIME_GROW))
+				.texOffs(0, 10).addBox(-2.0F, RIME_STRAP_TOP, -2.0F, 4.0F, 1.0F, 4.0F, new CubeDeformation(RIME_STRAP_GROW));
+			float[] rimeTips = {RIME_CLAW_TIP - CLAW_SIDE_SHORTER, RIME_CLAW_TIP, RIME_CLAW_TIP - CLAW_SIDE_SHORTER};
+			for (int claw = 0; claw < 3; claw++) {
+				float z = (claw - 1) * RIME_CLAW_GAP - RIME_CLAW_WIDTH / 2.0F;
+				float x = onRight ? -RIME_CLAW_OUT - RIME_CLAW_THICK : RIME_CLAW_OUT;
+				rime.texOffs(32 + claw * 8, 0).mirror(!onRight).addBox(x, RIME_CLAW_TOP, z, RIME_CLAW_THICK, rimeTips[claw] - RIME_CLAW_TOP, RIME_CLAW_WIDTH)
+					.mirror(false);
+			}
+			float thumbX = onRight ? 0.6F : -0.6F - RIME_CLAW_WIDTH;
+			rime.texOffs(32, 12).addBox(thumbX, RIME_THUMB_TOP, -2.0F - RIME_GROW - RIME_CLAW_THICK, RIME_CLAW_WIDTH, RIME_THUMB_LENGTH, RIME_CLAW_THICK);
+			root.addOrReplaceChild(onRight ? "right_rime" : "left_rime", rime, PartPose.ZERO);
+		}
 		ModelPart baked = LayerDefinition.create(mesh, 64, 32).bakeRoot();
 		rightFangs = baked.getChild("right_fangs");
 		leftFangs = baked.getChild("left_fangs");
@@ -381,10 +500,19 @@ public final class FangGauntletsClient {
 		glove = baked.getChild("glove");
 		cestus = baked.getChild("cestus");
 		bracer = baked.getChild("bracer");
+		knuckles = baked.getChild("knuckles");
+		rightRime = baked.getChild("right_rime");
+		leftRime = baked.getChild("left_rime");
 		TEXTURES[0] = JaymosPowers.id("textures/entity/fang_gauntlets.png");
 		for (int i = 0; i < BoxingGear.WORN.length; i++) {
 			TEXTURES[i + 1] = JaymosPowers.id("textures/entity/boxing/" + BoxingGear.WORN[i] + ".png");
 		}
+		String[] metals = {"wooden", "stone", "iron", "steel", "netherite"};
+		for (int i = 0; i < metals.length; i++) {
+			TEXTURES[KNUCKLES + i - 1] = JaymosPowers.id("textures/entity/fist_weapons/" + metals[i] + "_knuckles.png");
+		}
+		TEXTURES[RIMECLAW - 1] = JaymosPowers.id("textures/entity/fist_weapons/rimeclaw.png");
+		TEXTURES[GLASS_CLAWS - 1] = TEXTURES[GLASS_OPEN - 1] = JaymosPowers.id("textures/entity/glass_gauntlet.png");
 	}
 
 	/** One piece of {@code kind} ({@link #wornKind}), on the arm the pose stack is at (its pivot). */
@@ -411,8 +539,15 @@ public final class FangGauntletsClient {
 			poseStack.scale(SLIM_GEAR, 1.0F, 1.0F);
 		}
 		ModelPart part;
-		if (kind == 1) {
+		if (kind == 1 || kind == GLASS_CLAWS) {
+			// (the Glass Gauntlet's claws are the Fang Gauntlets' shape in glass; open-handed it is the base sleeve alone)
 			part = right ? rightFangs : leftFangs;
+		} else if (kind == GLASS_OPEN) {
+			part = sleeve;
+		} else if (kind == RIMECLAW) {
+			part = right ? rightRime : leftRime;
+		} else if (kind >= KNUCKLES) {
+			part = knuckles;
 		} else {
 			String shape = BoxingGear.WORN[kind - 2];
 			part = shape.endsWith("bracers") ? bracer : shape.endsWith("cestus") ? cestus : glove;
@@ -436,24 +571,27 @@ public final class FangGauntletsClient {
 		}
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM, kind, 0.0F, false, null);
+		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
+		submit(poseStack, collector, light, right, slim, kinds[mainArm ? 2 : 3], 0.0F, false, null);
+		submit(poseStack, collector, light, right, slim, kind, 0.0F, false, null);
 		poseStack.popPose();
 	}
 
 	/** Draws the gauntlets on the hands as the arms are posed now. */
-	static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {
-		Layer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
+	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
+		Layer(RenderLayerParent<S, HumanoidModel<S>> renderer) {
 			super(renderer);
 		}
 
 		@Override
-		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 			@Nullable Integer bits = state.getData(KEY);
 			if (bits == null || state.isInvisible) {
 				return;
 			}
-			PlayerModel body = this.getParentModel();
-			boolean slim = state.skin.model() == PlayerModelType.SLIM;
+			HumanoidModel<S> body = this.getParentModel();
+			AvatarRenderState avatar = state instanceof AvatarRenderState player ? player : null;
+			boolean slim = avatar != null && avatar.skin.model() == PlayerModelType.SLIM;
 			for (int side = 0; side < 2; side++) {
 				boolean right = side == 0;
 				ModelPart arm = right ? body.rightArm : body.leftArm;
@@ -467,7 +605,12 @@ public final class FangGauntletsClient {
 				float fold = bends == null ? 0.0F : right ? bends.right() : bends.left();
 				boolean across = bends != null && (right ? bends.rightAcross() : bends.leftAcross());
 				int kind = bits >> (right ? RIGHT_SHIFT : LEFT_SHIFT) & KIND_MASK;
-				FangGauntletsClient.submit(poseStack, collector, lightCoords, right, slim, kind, fold, across, state);
+				Integer under = state.getData(UNDER);
+				if (under != null) {
+					FangGauntletsClient.submit(poseStack, collector, lightCoords, right, slim, under >> (right ? RIGHT_SHIFT : LEFT_SHIFT) & KIND_MASK, fold,
+						across, avatar);
+				}
+				FangGauntletsClient.submit(poseStack, collector, lightCoords, right, slim, kind, fold, across, avatar);
 				poseStack.popPose();
 			}
 		}

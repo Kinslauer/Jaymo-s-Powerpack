@@ -180,7 +180,9 @@ public final class ArmedPose {
 		// a vanilla spear keeps the game's own pose, held out ahead (and Better Combat's two-handed polearm hold over it):
 		// our polearm stance stood it upright at the side like any held stick
 		// (a player's grip: a sword in both hands is held as a great weapon, a great weapon in one as a sword, Grip)
-		Armed.Kind kind = heldOut(main) ? null : entity instanceof net.minecraft.world.entity.player.Player ? com.jaymospowers.combat.Grip.kind(entity) : Armed.kind(main);
+		// (a weapon worn over the fist, fighting knuckles or a claw, takes the fist guard: FangGauntletsClient)
+		Armed.Kind kind = heldOut(main) || com.jaymospowers.boxing.OffhandPunch.overFist(main) ? null
+			: entity instanceof net.minecraft.world.entity.player.Player ? com.jaymospowers.combat.Grip.kind(entity) : Armed.kind(main);
 		if (kind == null && entity instanceof net.minecraft.world.entity.player.Player zf && com.jaymospowers.power.zfighter.ZFighterKiWeapon.wielded(zf)
 			&& !com.jaymospowers.power.zfighter.ZFighterGuard.guarding(zf)) {
 			// a Z Fighter's ki weapon is a weapon in the hand: the blade one-handed, the scythe and the lance as polearms
@@ -250,7 +252,8 @@ public final class ArmedPose {
 		}
 		ItemStack main = mob.getMainHandItem();
 		boolean right = mob.getMainArm() == HumanoidArm.RIGHT;
-		Armed.Kind kind = heldOut(main) ? null : Armed.kind(main);
+		// (fighting knuckles and claws are worn over the fist: the fists' stance, below)
+		Armed.Kind kind = heldOut(main) || com.jaymospowers.boxing.OffhandPunch.overFist(main) ? null : Armed.kind(main);
 		long now = mob.level().getGameTime();
 		Armed.Cut special = kind == null ? null : mob.getAttached(Armed.CUT);
 		if (special != null && (now - special.start() >= special.ticks() || now < special.start())) {
