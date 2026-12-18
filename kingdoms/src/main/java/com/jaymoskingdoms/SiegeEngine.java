@@ -126,7 +126,12 @@ public abstract class SiegeEngine extends Entity {
 	private @Nullable UUID horse;
 	private @Nullable Entity horseCache;
 	private int horseLost;
-	/** The soldier crewing it, the player they answer to, and the mark they shoot at. */
+	/** The town whose builders were hired to put it up ({@link SiegeBuilders}); -1 if none. */
+	private int hiredBy = -1;
+	/** A soldier building it puts up a part this often (ticks), from this near (blocks). */
+	static final int BUILD_TICKS = 40;
+	static final double BUILD_REACH = 3.5;
+	/** The soldier crewing it (or, while it's unfinished, building it), the player they answer to, and the mark they shoot at. */
 	private @Nullable UUID crew, crewBy;
 	private int crewLost;
 	private long crewNext;
@@ -256,6 +261,14 @@ public abstract class SiegeEngine extends Entity {
 		}
 		if (this.crew != null) {
 			this.crewTick(level);
+		}
+		if (this.hiredBy >= 0) {
+			if (this.finished()) {
+				SiegeBuilders.done(this, this.hiredBy);
+				this.hiredBy = -1;
+			} else {
+				SiegeBuilders.wanted(this, this.hiredBy);
+			}
 		}
 		if (this.horse == null && this.getControllingPassenger() instanceof Player gunner) {
 			float turn = Mth.clamp(Mth.wrapDegrees(gunner.getYRot() - this.getYRot()), -this.traverse(), this.traverse());
@@ -432,7 +445,7 @@ public abstract class SiegeEngine extends Entity {
 		this.crewBy = by.getUUID();
 		this.crewLost = 0;
 		this.crewMark = null;
-		by.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.crewed", v.getDisplayName()).withStyle(ChatFormatting.GRAY));
+		by.sendOverlayMessage(Component.translatable(this.finished() ? "hud.jaymoskingdoms.engine.crewed" : "hud.jaymoskingdoms.engine.builds", v.getDisplayName()).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Its crew goes: off the seat, and (if {@code by} sent them) back to following {@code by}. */
@@ -464,6 +477,19 @@ public abstract class SiegeEngine extends Entity {
 			|| order.at() != this.blockPosition().asLong() || this.horse != null) {
 			// dead, gone from the company, or given another order (sent off)
 			this.relieve(level, null);
+			return;
+		}
+		if (!this.finished()) {
+			// still going up: they build it, a part at a time, then stay on as its crew
+			long now = level.getGameTime();
+			double reach = BUILD_REACH + this.getBbWidth() * 0.5;
+			if (now >= this.crewNext && v.distanceToSqr(this) < reach * reach && !Downed.isDowned(v)) {
+				this.crewNext = now + BUILD_TICKS;
+				Player by = this.crewBy == null ? null : level.getPlayerByUUID(this.crewBy);
+				if (this.raiseFrom(level, v, by)) {
+					v.swing(InteractionHand.MAIN_HAND);
+				}
+			}
 			return;
 		}
 		if (v.getVehicle() != this) {
@@ -557,6 +583,71 @@ public abstract class SiegeEngine extends Entity {
 		return !this.direct() || level.clip(new ClipContext(from, at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
 	}
 
+	public int hiredBy() {
+		return this.hiredBy;
+	}
+
+	/** A town's builders are hired to put it up. */
+	void hire(int faction) {
+		this.hiredBy = faction;
+	}
+
+	/**
+	 * Its next part put up by {@code by} (a soldier or a town's builder), from a chest beside it, else from {@code pack}'s
+	 * pack if they're near; false if that part's makings aren't to be had (or it's finished).
+	 */
+	boolean raiseFrom(ServerLevel level, LivingEntity by, @Nullable Player pack) {
+		if (this.finished()) {
+			return false;
+		}
+		Need need = this.parts().get(this.built()).need();
+		for (BlockPos p : BlockPos.betweenClosed(this.blockPosition().offset(-CREW_STORE - 1, -1, -CREW_STORE - 1),
+			this.blockPosition().offset(CREW_STORE + 1, 1, CREW_STORE + 1))) {
+			if (level.getBlockEntity(p) instanceof Container store && take(store, need)) {
+				store.setChanged();
+				this.raised(level, need);
+				return true;
+			}
+		}
+		if (pack != null && pack.distanceToSqr(this) < CREW_PACK * CREW_PACK && take(pack.getInventory(), need)) {
+			this.raised(level, need);
+			return true;
+		}
+		return false;
+	}
+
+	/** {@code need}'s makings taken out of {@code store}, across its slots; false (nothing taken) if there aren't enough. */
+	private static boolean take(Container store, Need need) {
+		int have = 0;
+		for (int i = 0; i < store.getContainerSize(); i++) {
+			ItemStack stack = store.getItem(i);
+			if (!stack.isEmpty() && need.test().test(stack)) {
+				have += stack.getCount();
+			}
+		}
+		if (have < need.count()) {
+			return false;
+		}
+		int left = need.count();
+		for (int i = 0; i < store.getContainerSize() && left > 0; i++) {
+			ItemStack stack = store.getItem(i);
+			if (!stack.isEmpty() && need.test().test(stack)) {
+				int n = Math.min(left, stack.getCount());
+				stack.shrink(n);
+				left -= n;
+			}
+		}
+		return true;
+	}
+
+	private void raised(ServerLevel level, Need need) {
+		this.entityData.set(BUILT, this.built() + 1);
+		this.struck(level, need);
+		if (this.finished()) {
+			level.playSound(null, this.getX(), this.getY() + 1.0, this.getZ(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.7F, 0.8F);
+		}
+	}
+
 	/** One loading step by its crew: a winch needs nothing; a load comes from a chest beside it, else from {@code by}'s pack if they're near. */
 	private void crewLoad(ServerLevel level, Villager v, Player by) {
 		if (this.work(level, v, ItemStack.EMPTY)) {
@@ -606,6 +697,10 @@ public abstract class SiegeEngine extends Entity {
 		if (player.isSpectator() || player.getVehicle() == this) {
 			return InteractionResult.PASS;
 		}
+		if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty() && player instanceof ServerPlayer sp && !this.finished()) {
+			// crouched, empty-handed at an outline: call one of your company to build it (they crew it after), or send them off
+			return this.callCrew(level, sp);
+		}
 		if (!this.finished()) {
 			player.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.next_part", this.parts().get(this.built()).need().name())
 				.withStyle(ChatFormatting.GRAY));
@@ -628,21 +723,7 @@ public abstract class SiegeEngine extends Entity {
 		}
 		if (player.isShiftKeyDown() && held.isEmpty() && player instanceof ServerPlayer sp) {
 			// crouched, empty-handed: call one of your company to crew it, or send its crew off
-			if (this.crew != null) {
-				if (sp.getUUID().equals(this.crewBy)) {
-					this.relieve(level, sp);
-				} else {
-					sp.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.not_your_crew").withStyle(ChatFormatting.GRAY));
-				}
-				return InteractionResult.SUCCESS;
-			}
-			Villager v = this.horse == null ? this.callable(level, sp) : null;
-			if (v != null) {
-				this.crewWith(level, v, sp);
-			} else {
-				sp.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.no_crew").withStyle(ChatFormatting.GRAY));
-			}
-			return InteractionResult.SUCCESS;
+			return this.callCrew(level, sp);
 		}
 		if (!player.isShiftKeyDown() && this.step() < this.steps() && this.work(level, player, held)) {
 			return InteractionResult.SUCCESS;
@@ -652,6 +733,25 @@ public abstract class SiegeEngine extends Entity {
 			return InteractionResult.SUCCESS;
 		}
 		player.sendOverlayMessage(this.loadingHint().copy().withStyle(ChatFormatting.GRAY));
+		return InteractionResult.SUCCESS;
+	}
+
+	/** Crouched and empty-handed at it: one of {@code sp}'s company called to it (to build, then crew), or its crew sent off. */
+	private InteractionResult callCrew(ServerLevel level, ServerPlayer sp) {
+		if (this.crew != null) {
+			if (sp.getUUID().equals(this.crewBy)) {
+				this.relieve(level, sp);
+			} else {
+				sp.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.not_your_crew").withStyle(ChatFormatting.GRAY));
+			}
+			return InteractionResult.SUCCESS;
+		}
+		Villager v = this.horse == null ? this.callable(level, sp) : null;
+		if (v != null) {
+			this.crewWith(level, v, sp);
+		} else {
+			sp.sendOverlayMessage(Component.translatable("hud.jaymoskingdoms.engine.no_crew").withStyle(ChatFormatting.GRAY));
+		}
 		return InteractionResult.SUCCESS;
 	}
 
@@ -829,6 +929,7 @@ public abstract class SiegeEngine extends Entity {
 		this.entityData.set(STEP, input.getIntOr("step", 0));
 		this.entityData.set(LAY, input.getFloatOr("lay", 45.0F));
 		this.damage = input.getFloatOr("damage", 0.0F);
+		this.hiredBy = input.getIntOr("hired_by", -1);
 		String crew = input.getStringOr("crew", ""), crewBy = input.getStringOr("crew_by", "");
 		this.crew = crew.isEmpty() || crewBy.isEmpty() ? null : UUID.fromString(crew);
 		this.crewBy = this.crew == null ? null : UUID.fromString(crewBy);
@@ -844,6 +945,9 @@ public abstract class SiegeEngine extends Entity {
 		output.putInt("step", this.step());
 		output.putFloat("lay", this.lay());
 		output.putFloat("damage", this.damage);
+		if (this.hiredBy >= 0) {
+			output.putInt("hired_by", this.hiredBy);
+		}
 		if (this.horse != null) {
 			output.putString("horse", this.horse.toString());
 		}
