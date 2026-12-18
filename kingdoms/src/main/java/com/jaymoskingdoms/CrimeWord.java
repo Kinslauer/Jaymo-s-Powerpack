@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * The player is never told in chat that they've been reported: they find out from the runner's cry, townsfolk gossiping about
  * them by name ({@link Theft#gossip}), a copy of a bounty notice by post, and the law when it comes for them.
- * Runners, tales and road news are not saved: a restart lets them go.
+ * (Andy's A-Life pick w3) Runners, those holding the word, tales and road news are saved ({@link #KEPT}): a restart doesn't let
+ * them go. A runner or holder takes up again once they're loaded.
  *
  * <p>Andy's busy-fighting picks (2026-12-08, a villager he'd struck walked at him, "busy (fighting)", both in the scrap and
  * on the way to the guard): r1, the runner is one who saw it and isn't in the scrap ({@link #pick}); if everyone who saw it
@@ -93,7 +94,7 @@ final class CrimeWord {
 		boolean asked, shushed;
 		long holdUntil, saidAt = -SHOVE_SAY_GAP;
 
-		Runner(ServerLevel level, Mob who, Mob guard, UUID player, int faction, String cry, Theft.Weight weight, long until) {
+		Runner(ServerLevel level, Mob who, @Nullable Mob guard, UUID player, int faction, String cry, Theft.Weight weight, long until) {
 			this.level = level;
 			this.who = who;
 			this.guard = guard;
@@ -122,17 +123,129 @@ final class CrimeWord {
 	private static final List<Tale> TALES = new ArrayList<>();
 	private static final List<News> NEWS = new ArrayList<>();
 
+	// ---- kept over a restart (Andy's A-Life pick w3) ---------------------------------------------------------------------
+
+	/** A tale, a road's news, or one on their way to tell (a runner, or one holding the word), as saved. */
+	private record Kept(String kind, String dim, String who, String player, int faction, int from, String cry, String weight, int hops, long at) {
+		static final com.mojang.serialization.Codec<Kept> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+				com.mojang.serialization.Codec.STRING.fieldOf("kind").forGetter(Kept::kind),
+				com.mojang.serialization.Codec.STRING.optionalFieldOf("dim", "").forGetter(Kept::dim),
+				com.mojang.serialization.Codec.STRING.optionalFieldOf("who", "").forGetter(Kept::who),
+				com.mojang.serialization.Codec.STRING.fieldOf("player").forGetter(Kept::player),
+				com.mojang.serialization.Codec.INT.fieldOf("faction").forGetter(Kept::faction),
+				com.mojang.serialization.Codec.INT.optionalFieldOf("from", -1).forGetter(Kept::from),
+				com.mojang.serialization.Codec.STRING.optionalFieldOf("cry", "").forGetter(Kept::cry),
+				com.mojang.serialization.Codec.STRING.optionalFieldOf("weight", "LIGHT").forGetter(Kept::weight),
+				com.mojang.serialization.Codec.INT.optionalFieldOf("hops", 0).forGetter(Kept::hops),
+				com.mojang.serialization.Codec.LONG.fieldOf("at").forGetter(Kept::at))
+			.apply(i, Kept::new));
+	}
+
+	/** On the Overworld: the word of crimes still going about, saved so a restart doesn't let it go. */
+	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<Kept>> KEPT = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+		JaymosKingdoms.id("crime_word"), builder -> builder.persistent(Kept.CODEC.listOf()));
+	/** Kept every this often (ticks), and when the server stops. */
+	static final int KEEP_EVERY = 600;
+	/** Runners and holders from before a restart, waiting for their chunk to load; given up this long after their time (ticks). */
+	static final long RESTORE_LONGEST = 24000L;
+	private static final List<Kept> RESTORING = new ArrayList<>();
+
 	private CrimeWord() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(CrimeWord::tick);
+		ServerLifecycleEvents.SERVER_STARTED.register(CrimeWord::restore);
+		ServerLifecycleEvents.SERVER_STOPPING.register(CrimeWord::keep);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RUNNERS.clear();
 			WAITING.clear();
 			TALES.clear();
 			NEWS.clear();
+			RESTORING.clear();
 		});
+	}
+
+	private static String dim(ServerLevel level) {
+		return level.dimension().identifier().toString();
+	}
+
+	private static @Nullable ServerLevel level(MinecraftServer server, String dim) {
+		for (ServerLevel l : server.getAllLevels()) {
+			if (dim(l).equals(dim)) {
+				return l;
+			}
+		}
+		return null;
+	}
+
+	/** Everything going about now, saved on the Overworld. */
+	private static void keep(MinecraftServer server) {
+		List<Kept> out = new ArrayList<>();
+		for (Tale t : TALES) {
+			out.add(new Kept("tale", dim(t.level()), t.teller().toString(), t.player().toString(), t.faction(), -1, t.cry(), "LIGHT", t.hops(), t.at()));
+		}
+		for (News n : NEWS) {
+			out.add(new Kept("news", "", "", n.player().toString(), n.faction(), n.from(), "", "LIGHT", 0, n.at()));
+		}
+		for (Runner r : RUNNERS) {
+			out.add(new Kept("runner", dim(r.level), r.who.getStringUUID(), r.player.toString(), r.faction, -1, r.cry, r.weight.name(), 0, r.until));
+		}
+		for (Waiting x : WAITING) {
+			out.add(new Kept("waiting", dim(x.level()), x.who().getStringUUID(), x.player().toString(), x.faction(), -1, x.cry(), x.weight().name(), 0,
+				x.since()));
+		}
+		out.addAll(RESTORING);
+		Factions.level(server).setAttached(KEPT, List.copyOf(out));
+	}
+
+	/** What was going about when the server last stopped, going about again. */
+	private static void restore(MinecraftServer server) {
+		for (Kept k : Factions.level(server).getAttachedOrElse(KEPT, List.<Kept>of())) {
+			try {
+				UUID player = UUID.fromString(k.player());
+				switch (k.kind()) {
+					case "tale" -> {
+						ServerLevel level = level(server, k.dim());
+						if (level != null) {
+							TALES.add(new Tale(level, UUID.fromString(k.who()), player, k.faction(), k.cry(), k.hops(), k.at()));
+						}
+					}
+					case "news" -> NEWS.add(new News(player, k.from(), k.faction(), k.at()));
+					default -> RESTORING.add(k);
+				}
+			} catch (IllegalArgumentException e) {
+				// (a bad entry: let it go)
+			}
+		}
+	}
+
+	/** Runners and holders from before a restart back at it, once they're loaded. */
+	private static void restoring(MinecraftServer server, long now) {
+		for (Iterator<Kept> it = RESTORING.iterator(); it.hasNext();) {
+			Kept k = it.next();
+			ServerLevel level = level(server, k.dim());
+			Theft.Weight weight;
+			try {
+				weight = Theft.Weight.valueOf(k.weight());
+			} catch (IllegalArgumentException e) {
+				weight = Theft.Weight.LIGHT;
+			}
+			if (level == null || now > k.at() + RESTORE_LONGEST + (k.kind().equals("waiting") ? WAIT_MOST : 0L)) {
+				it.remove();
+				continue;
+			}
+			if (!(level.getEntity(UUID.fromString(k.who())) instanceof Mob who) || !who.isAlive()) {
+				continue;
+			}
+			it.remove();
+			UUID player = UUID.fromString(k.player());
+			if (k.kind().equals("runner")) {
+				RUNNERS.add(new Runner(level, who, null, player, k.faction(), k.cry(), weight, k.at()));
+			} else {
+				WAITING.add(new Waiting(level, who, player, k.faction(), k.cry(), weight, k.at()));
+			}
+		}
 	}
 
 	// ---- the runner ----------------------------------------------------------------------------------------------------
@@ -529,6 +642,12 @@ final class CrimeWord {
 
 	private static void tick(MinecraftServer server) {
 		long now = server.overworld().getGameTime();
+		if (now % 20 == 3 && !RESTORING.isEmpty()) {
+			restoring(server, now);
+		}
+		if (now % KEEP_EVERY == 0) {
+			keep(server);
+		}
 		if (!RUNNERS.isEmpty() && now % 5 == 0) {
 			runners(server, now);
 		}

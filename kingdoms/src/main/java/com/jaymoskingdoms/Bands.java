@@ -284,8 +284,12 @@ final class Bands {
 				}
 			}
 			if (!anyone) {
-				// (nobody left of it: a trader's beasts wander off)
+				// (nobody left of it: a trader's beasts wander off; its home waits for it in vain, Andy's w2)
 				drop(level.getServer(), id);
+				BandKind k = b.kindOf();
+				if (k != null && k != BandKind.BANDITS && k != BandKind.MONSTERS) {
+					RoadWord.neverBack(level, k.key(), b.home(), b.homePos());
+				}
 			} else {
 				put(level.getServer(), b.members(next));
 			}

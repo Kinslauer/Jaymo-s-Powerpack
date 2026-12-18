@@ -272,7 +272,9 @@ public final class Hails {
 		 * (Andy's riposte chains pick n3) a partner repeating one attack: riposte each time I parry it, or stop doing so
 		 * ({@link TrainingPartners}, Powers' {@code RiposteChains}). Last again.
 		 */
-		TRAIN_RIPOSTE(Topic.TRAIN), TRAIN_NO_RIPOSTE(Topic.TRAIN);
+		TRAIN_RIPOSTE(Topic.TRAIN), TRAIN_NO_RIPOSTE(Topic.TRAIN),
+		/** (Andy's A-Life pick w1) "Any news?": word from the road, to anyone who's heard some ({@link RoadWord}). Last again. */
+		ASK_NEWS(Topic.KNOW);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -573,7 +575,9 @@ public final class Hails {
 			// (one who saw your crime, to keep quiet at your hearing; the jailer, while you're held: Hearings)
 			| Hearings.offered(player, who)
 			// (the cells' ways out: the jailer, a prisoner, the ruler, one a prisoner named: Breakouts, JailQuests)
-			| Breakouts.offered(player, who);
+			| Breakouts.offered(player, who)
+			// (word from the road, to anyone who's heard some: RoadWord)
+			| RoadWord.offered(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -1237,6 +1241,7 @@ public final class Hails {
 			}
 			case HAND_OVER -> Scraps.handOver(level, player, mob);
 			case ASK_HEARD -> RumourChains.ask(level, player, mob);
+			case ASK_NEWS -> RoadWord.tell(level, player, mob);
 			case BOAST -> Boasts.boast(level, player, mob);
 			case CONFESS -> Confessions.confess(level, player, mob);
 			case ASK_STAY -> Wayfarers.ask(level, player, mob);
@@ -1303,7 +1308,8 @@ public final class Hails {
 		Act.WAYFARER_TRAIN, Act.WAYFARER_MAKE_UP, Act.WAYFARER_MEND, Act.WAYFARER_TALE, Act.WAYFARER_HUNT, Act.ASK_DOING, Act.ASK_ROOM,
 		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
-		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT);
+		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
+		Act.ASK_NEWS);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 

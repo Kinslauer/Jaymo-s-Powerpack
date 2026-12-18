@@ -25,6 +25,8 @@ on b1: "expand on what each can do now that all systems are connected". Main pac
 3. **Word** (w1-w3): survivors, witnesses, passers-by and innkeepers tell it (hail "Any news?", bubbles between
    townsfolk, town board); ambushes and who won, a band never back, monsters seen, a camp cleared, a named person dead,
    caravan prices; word and CrimeWord survive a restart.
+   Built: `RoadWord` (`road_word`, distance delay SETS_OUT 1200 + 10 t/block within 900, innkeepers half, SAW on survivors,
+   hail ASK_NEWS, townsfolk chats, TownNotices `town|word.<id>|...`), `CrimeWord.KEPT` (`crime_word`).
 4. **Named parties** (n1-n3): 6-12 named adventurers / sellswords / Valor folk parties a world (more by world tier),
    replaced after a wipe; meet them in towns, find them dead, hear of them; talk, trade, travel with, hire like drifters;
    rivals may turn on you.

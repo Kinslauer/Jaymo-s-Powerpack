@@ -37,6 +37,7 @@ import org.jspecify.annotations.Nullable;
  * <li>the goods that weren't carried off, spilled; a broken cart where a carter fell: its dead horse, and its boards and
  * staves on the ground (there's no broken-cart model to put there);</li>
  * <li>crows come to the bodies by day on their own ({@code wild.HuntWays}).</li>
+ * <li>the downed who come round know the word of it first-hand ({@link RoadWord#SAW}).</li>
  * </ul>
  * From then on it's the world's: it rots on the Kitchen clock (counted from when it's found), and looters and bearers deal
  * with it as with any body (a2). A record nobody came near in {@link #FORGET} ticks is forgotten.
@@ -66,7 +67,7 @@ final class Aftermaths {
 	}
 
 	/** A fight's leavings: where and when, the fallen, goods spilled, a cart broken, the kind of beast that won (or ""), the winners' board kind. */
-	record Aftermath(BlockPos at, long when, List<Lost> lost, List<ItemStack> goods, boolean cart, String beast, String winner) {
+	record Aftermath(BlockPos at, long when, List<Lost> lost, List<ItemStack> goods, boolean cart, String beast, String winner, String word) {
 		static final Codec<Aftermath> CODEC = RecordCodecBuilder.create(i -> i.group(
 				BlockPos.CODEC.fieldOf("at").forGetter(Aftermath::at),
 				Codec.LONG.fieldOf("when").forGetter(Aftermath::when),
@@ -74,7 +75,8 @@ final class Aftermaths {
 				ItemStack.CODEC.listOf().optionalFieldOf("goods", List.of()).forGetter(Aftermath::goods),
 				Codec.BOOL.optionalFieldOf("cart", false).forGetter(Aftermath::cart),
 				Codec.STRING.optionalFieldOf("beast", "").forGetter(Aftermath::beast),
-				Codec.STRING.optionalFieldOf("winner", "").forGetter(Aftermath::winner))
+				Codec.STRING.optionalFieldOf("winner", "").forGetter(Aftermath::winner),
+				Codec.STRING.optionalFieldOf("word", "").forGetter(Aftermath::word))
 			.apply(i, Aftermath::new));
 	}
 
@@ -90,7 +92,8 @@ final class Aftermaths {
 	}
 
 	/** A fight's leavings at {@code at}, to be found. */
-	static void leave(ServerLevel level, BlockPos at, List<Lost> lost, List<ItemStack> goods, boolean cart, String beast, String winner, long now) {
+	static void leave(ServerLevel level, BlockPos at, List<Lost> lost, List<ItemStack> goods, boolean cart, String beast, String winner, long now,
+		String word) {
 		List<ItemStack> kept = new ArrayList<>();
 		for (ItemStack s : goods) {
 			if (!s.isEmpty()) {
@@ -98,7 +101,7 @@ final class Aftermaths {
 			}
 		}
 		List<Aftermath> all = new ArrayList<>(level.getAttachedOrElse(LEFT, List.of()));
-		all.add(new Aftermath(at.immutable(), now, List.copyOf(lost), List.copyOf(kept), cart, beast, winner));
+		all.add(new Aftermath(at.immutable(), now, List.copyOf(lost), List.copyOf(kept), cart, beast, winner, word));
 		while (all.size() > MOST) {
 			all.removeFirst();
 		}
@@ -176,6 +179,10 @@ final class Aftermaths {
 				kill(level, living, a.beast());
 			} else {
 				PowersCompat.knockOut(level, living, (int)Math.max(600L, DOWN_FOR - age));
+				if (!a.word().isEmpty()) {
+					// (Andy's w1) one who was there tells of it first-hand
+					living.setAttached(RoadWord.SAW, a.word());
+				}
 			}
 		}
 		for (ItemStack s : a.goods()) {
