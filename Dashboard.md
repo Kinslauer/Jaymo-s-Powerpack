@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3738 siege engines, part 2: armourers sell plans (Kingdoms, 2026-12-18)
+- [ ] #3737 carried bodies - tap sets down, hold throws, Shift + right-click opens the body menu (Powers, Kitchen, 2026-12-18)
 - [ ] #3736 bones and held parts - a skeleton's limb gives bones; heads, limbs and skulls tossed, thrown and stood up by hand (Powers, Kitchen, 2026-12-18)
+- [ ] #3735 siege engines, part 1: building from plans, and the trebuchet (Kingdoms, 2026-12-18)
 - [ ] #3734 splats - soft things thrown with a held Q splat where they land (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3732 held heads and limbs stay in the hand (Powers, 2026-12-18)
 - [ ] #3731 Plate carriers come only off the body (Powers, Kingdoms, 2026-12-18)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3678 Giving up, bleeding out and executions always end in Mortality's roll (Powers, Kingdoms, 2026-12-18)
 - [ ] #3677 Captors leave a calm captive be: no camp horn, searches or rally on their own captive; hired sellswords count as captors (Kingdoms, 2026-12-18)
 - [ ] #3676 Solid progress bars, give-up warning, /reincarnate (Powers, Kingdoms, 2026-12-18)
-- [ ] #3675 search downed foes with a tap, vows refuse a kill before the film (Powers, Kingdoms, Kitchen, 2026-12-18)
-- [ ] #3674 Item crumbs never crash on an empty stack (Powers, Kingdoms, Kitchen, 2026-12-18)
-- [ ] #3673 Within editor stands show again (Kingdoms, 2026-12-17)
-- …and 1629 older ones.
+- …and 1632 older ones.
 
 ## Health
 
