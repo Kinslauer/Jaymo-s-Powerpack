@@ -118,9 +118,16 @@ public final class BloodSmears {
 		ServerTickEvents.END_SERVER_TICK.register(BloodSmears::tick);
 	}
 
-	/** A downed body this tick (crawling, dragged, or lying): smears behind it as it moves. */
+	/** A downed body this tick (crawling, dragged, or lying): smears behind it as it moves, while a cut or stump is open. */
 	public static void downed(ServerLevel level, LivingEntity body) {
 		if (!BladeBlood.bleeds(body)) {
+			return;
+		}
+		if (com.jaymospowers.core.wounds.Bleeding.bleeding(body) == 0) {
+			// Andy (2026-12-17/18): "there should be no bleeding without a cut": with no cut or stump open, no trail and
+			// no drops (and a fresh streak once one opens)
+			LAST.remove(body);
+			DRIPS.remove(body);
 			return;
 		}
 		if (com.jaymospowers.core.Carry.isCarried(body) && !com.jaymospowers.core.Carry.isDragged(body)) {

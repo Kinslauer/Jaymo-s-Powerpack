@@ -66,6 +66,27 @@ public final class Bleeding {
 	 * each level lowers {@link #BLEED_FROM} by this much, to no less than {@link #SHARP_BLEED_FROM_MIN}.
 	 */
 	public static final float SHARPNESS_BLEED_FROM = 0.3F, SHARP_BLEED_FROM_MIN = 0.5F;
+	/**
+	 * Andy (2026-12-18): "every blade should have a percentage chance to open a cut rather than every hit bleeding". A blow
+	 * heavy enough to cut opens one only this often, by the kind of blade (any other blade {@link #BLADE_CHANCE}; a
+	 * zombie's claws {@link #CLAWS_CHANCE}; a spiked or barbed weapon that isn't a blade {@link #SPIKED_CHANCE}), plus
+	 * {@link #WEIGHT_CHANCE} for each health point the blow took over the least and {@link #SHARP_CHANCE} a level of
+	 * Sharpness, times {@link #DEPTH_CHANCE} by what its edge is made of ({@link CutDepth#material}), never above
+	 * {@link #CUT_CHANCE_MAX}. Shots aren't rolled: one past the least cuts every time.
+	 */
+	static final Map<com.jaymospowers.combat.WeaponKind, Float> KIND_CHANCE = Map.of(
+		com.jaymospowers.combat.WeaponKind.DAGGER, 0.30F,
+		com.jaymospowers.combat.WeaponKind.RAPIER, 0.30F,
+		com.jaymospowers.combat.WeaponKind.SWORD, 0.35F,
+		com.jaymospowers.combat.WeaponKind.POLEARM, 0.35F,
+		com.jaymospowers.combat.WeaponKind.SPEAR, 0.35F,
+		com.jaymospowers.combat.WeaponKind.CLAW, 0.40F,
+		com.jaymospowers.combat.WeaponKind.AXE, 0.45F,
+		com.jaymospowers.combat.WeaponKind.GREATSWORD, 0.50F);
+	static final float BLADE_CHANCE = 0.35F, CLAWS_CHANCE = 0.30F, SPIKED_CHANCE = 0.35F;
+	static final float WEIGHT_CHANCE = 0.04F, SHARP_CHANCE = 0.06F, CUT_CHANCE_MAX = 0.9F;
+	/** By {@link CutDepth}: shallow (wood, stone, flint, bone), normal, deep (diamond, netherite, obsidian). */
+	static final float[] DEPTH_CHANCE = {0.7F, 1.0F, 1.3F};
 	/** (0.14.4) A cut's loss every {@link #BLEED_TICKS}, and a severed stump's. */
 	public static final float BLEED_DAMAGE = 0.5F, STUMP_BLEED = 1.0F;
 	/** (0.14.4) How often the bleeding bleeds (ticks), and how long a cut stays open by itself. */
@@ -409,8 +430,14 @@ public final class Bleeding {
 
 	// ---- opening and closing ----------------------------------------------------------------------------------------------
 
-	/** (0.14.4) A routed hit ({@link Wounds}): a blade's, a shot's or a zombie's claws that took enough from the part it landed on opens a cut there. */
-	static void onHit(LivingEntity victim, BodyPlan plan, DamageSource source, @Nullable BodyPart landed, float[] was, float[] now) {
+	/**
+	 * (0.14.4) A routed hit ({@link Wounds}): a blade's, a shot's or a zombie's claws that took enough from the part it
+	 * landed on may open a cut there. Andy (2026-12-18): "every blade should have a percentage chance to open a cut rather
+	 * than every hit bleeding": a blade, claws or a spiked weapon rolls {@link #cutChance}; a shot past the least still cuts
+	 * every time. And "there should be no bleeding without a cut": the blow shows blood ({@link BladeBlood#cutBlood}) only
+	 * where it leaves a cut or a stump open on the part it landed on.
+	 */
+	static void onHit(LivingEntity victim, BodyPlan plan, DamageSource source, @Nullable BodyPart landed, float[] was, float[] now, float damage) {
 		if (landed == null || plan == BodyPlan.SIMPLE) {
 			return;
 		}
@@ -423,11 +450,8 @@ public final class Bleeding {
 			return;
 		}
 		ItemStack weapon = source.getWeaponItem();
-		int sharpness = weapon == null || !(victim.level() instanceof ServerLevel level) ? 0
-			: EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), weapon);
-		float bleedFrom = sharpness > 0 ? Math.max(SHARP_BLEED_FROM_MIN, BLEED_FROM - SHARPNESS_BLEED_FROM * sharpness) : BLEED_FROM;
-		// a deeper blade opens a cut at a lighter blow, a shallow one wants a harder
-		bleedFrom *= CutDepth.bleedFromScale(victim.level(), weapon);
+		int sharpness = sharpness(victim, weapon);
+		float bleedFrom = bleedFrom(victim, weapon, sharpness);
 		Entity direct = source.getDirectEntity();
 		// a heavy, barbed or spiked weapon, or a barbed head, rends: its cuts are likelier to bleed heavily
 		boolean rends = direct instanceof Projectile ? direct.entityTags().contains(TEARS) || direct.entityTags().contains(BROADHEAD_TAG) : rends(weapon);
@@ -441,11 +465,15 @@ public final class Bleeding {
 				opening = null;
 			}
 			maybeHeavy(victim, landed, was[index] - now[index], true);
+			if ((bleeding(victim) & Breaks.bit(landed)) != 0) {
+				BladeBlood.cutBlood(victim, source, damage);
+			}
 			return;
 		}
-		if (index < 0 || was[index] - now[index] < bleedFrom) {
+		if (index < 0) {
 			return;
 		}
+		float loss = was[index] - now[index];
 		Entity by = source.getEntity();
 		if (direct != null && direct.entityTags().contains(NARROW)) {
 			return;
@@ -466,17 +494,112 @@ public final class Bleeding {
 		}
 		int bit = Breaks.bit(landed);
 		boolean fresh = (bleeding(victim) & bit) == 0;
-		opening = by;
-		try {
-			open(victim, landed, by instanceof Zombie);
-		} finally {
-			opening = null;
+		if (loss >= bleedFrom && (direct instanceof Projectile
+			|| victim.getRandom().nextFloat() < cutChance(weapon, blade, claws, sharpness, loss - bleedFrom))) {
+			opening = by;
+			try {
+				open(victim, landed, by instanceof Zombie);
+			} finally {
+				opening = null;
+			}
+			maybeHeavy(victim, landed, loss, rends);
+			// a blade that just opened a bleeding cut shows it (Andy, 2026-12-01)
+			if (fresh && blade && (bleeding(victim) & bit) != 0 && by instanceof LivingEntity striker) {
+				com.jaymospowers.core.blood.CutBurst.burst(victim, striker, loss);
+			}
 		}
-		maybeHeavy(victim, landed, was[index] - now[index], rends);
-		// a blade that just opened a bleeding cut shows it (Andy, 2026-12-01)
-		if (fresh && blade && (bleeding(victim) & bit) != 0 && by instanceof LivingEntity striker) {
-			com.jaymospowers.core.blood.CutBurst.burst(victim, striker, was[index] - now[index]);
+		// a blow that opened a cut, or landed on one already open, draws blood; one that cut nothing shows none
+		if ((bleeding(victim) & bit) != 0) {
+			BladeBlood.cutBlood(victim, source, damage);
 		}
+	}
+
+	/**
+	 * A blade's, claws' or spiked weapon's blow on someone lying downed ({@link Wounds} routes no parts then): it rolls
+	 * {@link #cutChance} like any other and opens its cut on the body. Blood only where that cut opened or the body already
+	 * bleeds. Shots past the least cut every time, as on their feet.
+	 */
+	static void onDownedHit(LivingEntity victim, DamageSource source, float damage) {
+		if (damage <= 0.0F || !bleeds(victim) || com.jaymospowers.combat.FireSear.sears(victim, source)) {
+			return;
+		}
+		BodyPlan plan = BodyPlan.of(victim);
+		if (plan == null || plan == BodyPlan.SIMPLE || plan.index(BodyPart.BODY) < 0) {
+			return;
+		}
+		ItemStack weapon = source.getWeaponItem();
+		Entity direct = source.getDirectEntity();
+		Entity by = source.getEntity();
+		if (direct != null && direct.entityTags().contains(NARROW)) {
+			return;
+		}
+		int sharpness = sharpness(victim, weapon);
+		boolean blade = weapon != null && (Dismember.blade(weapon) || sharpness > 0);
+		boolean claws = by instanceof Zombie && direct == by;
+		boolean rends = direct instanceof Projectile ? direct.entityTags().contains(TEARS) || direct.entityTags().contains(BROADHEAD_TAG) : rends(weapon);
+		if (!blade && !claws && !(direct instanceof Projectile) && !rends
+			|| blade && com.jaymospowers.combat.Blows.nearHilt(victim, source)
+			|| !(direct instanceof Projectile) && armourTurns(victim, BodyPart.BODY, weapon, claws)) {
+			return;
+		}
+		float bleedFrom = bleedFrom(victim, weapon, sharpness);
+		if (damage >= bleedFrom && (direct instanceof Projectile
+			|| victim.getRandom().nextFloat() < cutChance(weapon, blade, claws, sharpness, damage - bleedFrom))) {
+			opening = by;
+			try {
+				open(victim, BodyPart.BODY, by instanceof Zombie);
+			} finally {
+				opening = null;
+			}
+			maybeHeavy(victim, BodyPart.BODY, damage, rends);
+		}
+		if (bleeding(victim) != 0) {
+			BladeBlood.cutBlood(victim, source, damage);
+		}
+	}
+
+	/**
+	 * A blade's blow on a body with no parts to cut (a fish, a slime, a creeper: {@link BodyPlan#SIMPLE}) or none we know:
+	 * whether it "cuts", by the same roll, so it draws blood ({@link BladeBlood}). Nothing is left open on it.
+	 */
+	public static boolean cutsWhole(LivingEntity victim, DamageSource source, float damage) {
+		ItemStack weapon = source.getWeaponItem();
+		int sharpness = sharpness(victim, weapon);
+		float bleedFrom = bleedFrom(victim, weapon, sharpness);
+		return damage >= bleedFrom && victim.getRandom().nextFloat() < cutChance(weapon, true, false, sharpness, damage - bleedFrom);
+	}
+
+	/** {@code weapon}'s Sharpness level (0 for none or off the server). */
+	private static int sharpness(LivingEntity victim, @Nullable ItemStack weapon) {
+		return weapon == null || !(victim.level() instanceof ServerLevel level) ? 0
+			: EnchantmentHelper.getItemEnchantmentLevel(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS), weapon);
+	}
+
+	/** The least a blow of {@code weapon} must take from a part to cut it: Sharpness and a deeper edge lower it. */
+	private static float bleedFrom(LivingEntity victim, @Nullable ItemStack weapon, int sharpness) {
+		float bleedFrom = sharpness > 0 ? Math.max(SHARP_BLEED_FROM_MIN, BLEED_FROM - SHARPNESS_BLEED_FROM * sharpness) : BLEED_FROM;
+		// a deeper blade opens a cut at a lighter blow, a shallow one wants a harder
+		return bleedFrom * CutDepth.bleedFromScale(victim.level(), weapon);
+	}
+
+	/**
+	 * The chance a blow heavy enough to cut ({@code over} health points past the least) opens one: its kind's
+	 * ({@link #KIND_CHANCE}), more for each point over, each level of Sharpness and a keener edge, never above
+	 * {@link #CUT_CHANCE_MAX}.
+	 */
+	static float cutChance(@Nullable ItemStack weapon, boolean blade, boolean claws, int sharpness, float over) {
+		float chance;
+		if (claws && !blade) {
+			chance = CLAWS_CHANCE;
+		} else if (!blade) {
+			chance = SPIKED_CHANCE;
+		} else {
+			com.jaymospowers.combat.WeaponKind kind = weapon == null ? null : com.jaymospowers.combat.WeaponKind.of(weapon);
+			chance = kind == null ? BLADE_CHANCE : KIND_CHANCE.getOrDefault(kind, BLADE_CHANCE);
+		}
+		chance += WEIGHT_CHANCE * Math.max(over, 0.0F) + SHARP_CHANCE * sharpness;
+		chance *= DEPTH_CHANCE[CutDepth.material(weapon)];
+		return Math.min(CUT_CHANCE_MAX, chance);
 	}
 
 	/**
