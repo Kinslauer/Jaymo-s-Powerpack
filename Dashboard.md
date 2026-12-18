@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,7 +22,9 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3753 Chrono leap winds up with rewind and motes (Powers, 2026-12-18)
+- [ ] #3752 Taverns' rooms people use, the adventurers' wishes, and a barkeep, pot-boy and healer (Kingdoms, 2026-12-18)
 - [ ] #3751 The repeaters on TaCZ, and no loading bar on crossbows (Powers, 2026-12-18)
+- [ ] #3750 Siege engines part 6: soldiers and town builders put engines up (Kingdoms, 2026-12-18)
 - [ ] #3749 People hold weapon sides (KingdomCome: Combat - Continue, NPCs) (Powers, Kingdoms, 2026-12-18)
 - [ ] #3748 Siege engines part 5: your company crews them (Kingdoms, 2026-12-18)
 - [ ] #3747 Taverns that sound full: crowd talk, clinking mugs, the supper bell and a welcome at the door (Kingdoms, 2026-12-18)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3695 Pack optimization picks: no join and leave freezes from Distant Horizons, quieter particles, faster start (Powers, Kingdoms, 2026-12-18)
 - [ ] #3694 Vanilla+: Particle Core's async particle ticking switched off once per install (Kitchen, 2026-12-18)
 - [ ] #3693 Boxing gear worn one piece to a hand: strap on, Hands place, snug glove look (Powers, Kingdoms, 2026-12-18)
-- [ ] #3692 Blades cut by chance, and no blood without a cut (Powers, 2026-12-18)
-- [ ] #3691 Wild crows, and bodies that draw birds by how many lie together (Kingdoms, 2026-12-18)
-- …and 1646 older ones.
+- …and 1648 older ones.
 
 ## Health
 
