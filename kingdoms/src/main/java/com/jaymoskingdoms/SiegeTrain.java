@@ -212,6 +212,10 @@ final class SiegeTrain {
 				// (siege-war-ram) at the siege its rammers take it to the gate (Sappers#drive)
 				continue;
 			}
+			if (engine instanceof SiegeTower && !home && party.phase == WarParties.Phase.SIEGE) {
+				// (siege-war-escalade) at the siege it's taken to the wall (Escalade#drive)
+				continue;
+			}
 			if (engine instanceof Mantlet && haul.quiet) {
 				// (siege-war-mantlets) a lull: it's left where the wave left it
 				haul.to = null;
@@ -222,7 +226,7 @@ final class SiegeTrain {
 				continue;
 			}
 			double standoff = home ? WarParties.HOME_REACH : engine instanceof Mantlet ? party.phase == WarParties.Phase.SIEGE ? MANTLET_NEAR : MANTLET_FAR
-				: engine instanceof CoveredRam ? RAM_STANDOFF : engine instanceof Cannon ? CANNON_STANDOFF
+				: engine instanceof SiegeTower ? Escalade.TOWER_STANDOFF : engine instanceof CoveredRam ? RAM_STANDOFF : engine instanceof Cannon ? CANNON_STANDOFF
 				: engine instanceof FieldMortar ? MORTAR_STANDOFF : engine instanceof SiegeEngine ? TREBUCHET_STANDOFF : MANGONEL_STANDOFF;
 			double dx = goal.getX() + 0.5 - engine.getX(), dz = goal.getZ() + 0.5 - engine.getZ();
 			double far = Math.sqrt(dx * dx + dz * dz);

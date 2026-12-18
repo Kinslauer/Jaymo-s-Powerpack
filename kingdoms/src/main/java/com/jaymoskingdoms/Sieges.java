@@ -148,6 +148,7 @@ public final class Sieges {
 		asks(level, party, target);
 		if (!party.lull) {
 			Sappers.drive(level, party, from, goal, now);
+			Escalade.drive(level, party, target, goal, now);
 			if (now - party.waveAt < WAVE_TICKS) {
 				return false;
 			}
@@ -438,6 +439,7 @@ public final class Sieges {
 		party.siegeEnded = true;
 		ASKS.values().removeIf(a -> a.party() == party);
 		Sappers.end(level, party);
+		Escalade.end(level, party);
 		// (what's left unmended when it's over stays broken)
 		for (Map.Entry<Long, BlockState> e : party.breaches.entrySet()) {
 			SiegeScars.breachDone(BlockPos.of(e.getKey()), e.getValue(), false);
