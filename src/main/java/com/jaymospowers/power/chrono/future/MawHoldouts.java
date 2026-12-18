@@ -694,7 +694,7 @@ public final class MawHoldouts {
 			RandomSource random = level.getRandom();
 			carrier.setDamageValue(Mth.floor(carrier.getMaxDamage() * (WORN_MIN + random.nextFloat() * (WORN_MAX - WORN_MIN))));
 			man.setItemSlot(EquipmentSlot.CHEST, carrier);
-			man.setDropChance(EquipmentSlot.CHEST, 0.05F);
+			man.setDropChance(EquipmentSlot.CHEST, 0.0F);
 		}
 		return man;
 	}

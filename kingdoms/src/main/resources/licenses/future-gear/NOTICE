@@ -1,0 +1,31 @@
+The future's people's gear in Jaymo's Kingdoms (models in assets/jaymoskingdoms/geo/future/, skins in
+assets/jaymoskingdoms/textures/armor/future/ and icons in assets/jaymoskingdoms/textures/item/, painted by
+kingdoms/tools/gen_future_gear.py from the files in kingdoms/art/future-gear/) takes parts of these works. Each keeps its
+own licence; the licence texts are beside this file. None of their names, flags, insignia or lettering is used: every
+piece is renamed and the lettering is painted out.
+
+- M1klos' Military Armor (miklos_military_armor_r 1.1.0, https://modrinth.com/mod/miklos-military-armor), under the
+  Apache License 2.0 as its Modrinth page gives it (LICENSE-apache-2.0.txt; its jar's mods.toml names MCreator's
+  default, the Academic Free License 3.0). Used, renamed: helmet_pasgt_m81_woodland (militia_helmet),
+  helmet_lshz_emr_nvg (night_vision_helmet), vest_plate_carrier_green_upgraded (plate_carrier, the look of Powers'
+  plate carrier), ttsko_chestplate_backpack (field_pack_rig), balaclava_black (balaclava),
+  helmet_zsh1_without_visor_black_goggles (goggled_helmet), vest_plate_carrier_black (black_plate_carrier),
+  vest_lifchik (chest_rig), gp5_gasmask (old_gas_mask) and vest_6b3 (padded_vest): their textures and item icons.
+  Changed: its Java models converted to Bedrock geometry for Armor Model API (field_pack_rig without the shirt and
+  sleeves under it); the militia's pieces recoloured from their woodland, EMR and TTsKO camo to one olive, the
+  raiders' chest rig to black; the icons cropped and brought down to 32 pixels.
+
+- FBI and SWAT Armors, by Rupyber Studios (Pyrix25633, Ruken) (https://github.com/Pyrix25633/Fabric-FbiAndSwatArmors,
+  26.3-1.1.0-fabric), under the GNU General Public License v3 (LICENSE-gpl-3.0.txt). Jaymo's Kingdoms' own code is
+  GNU GPL v3 as well; nothing of it goes into Jaymo's Powers or Jaymo's Kitchen. Used: its armor1 model
+  (field_kit.geo.json) with the green FBI skin fbi1 (sergeant_helmet, sergeant_vest) and the SWAT skin swat1
+  (breaching_helmet, breaching_vest), and the icons fbi_helmet, fbi_bulletproof_vest, swat_helmet and
+  swat_bulletproof_vest. Changed: the lettering painted out; the green recoloured to the militia's olive, the navy
+  to black; only the helmet and vest are used.
+
+- TAC GEAR, by GF2022 (0.7.1), under the MIT licence (LICENSE-tac-gear.txt). Used: the gas mask (respirator) and the
+  civil vest (covert_vest), their models, skins and icons. Changed: the civil vest's per-face UVs written as the box
+  UVs they already followed (Armor Model API reads box UVs only).
+
+- Kevlar, by Jqshuv (jkevlar 1.2.0), under the MIT licence (LICENSE-kevlar.txt). Used: kevlar__layer_1 (aramid_vest)
+  and the composite_light_vest icon. Changed: recoloured to black; drawn on a plain vest model made here.

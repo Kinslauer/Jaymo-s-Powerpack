@@ -1,3 +1,20 @@
 {
-  "gui.jaymoskingdoms.story.hint.437": "In the future you can tell the rooftop crews apart by their clothes: the militia all in olive camo, the raiders all in black, and the holdouts in everyday clothes, now and then a hazmat or fire suit."
+  "gui.jaymoskingdoms.story.hint.437": "In the future you can tell the rooftop crews apart by their clothes: the militia all in olive camo, the raiders all in black, and the holdouts in everyday clothes, now and then a hazmat or fire suit.",
+  "gui.jaymoskingdoms.story.hint.438": "The future's helmets, plate carriers, masks and vests never fall off the people who wear them. Loot the body to take them.",
+  "item.jaymoskingdoms.militia_helmet": "Militia Helmet",
+  "item.jaymoskingdoms.night_vision_helmet": "Night Vision Helmet",
+  "item.jaymoskingdoms.field_pack_rig": "Field Pack Rig",
+  "item.jaymoskingdoms.sergeant_helmet": "Sergeant's Helmet",
+  "item.jaymoskingdoms.sergeant_vest": "Sergeant's Vest",
+  "item.jaymoskingdoms.balaclava": "Balaclava",
+  "item.jaymoskingdoms.goggled_helmet": "Goggled Helmet",
+  "item.jaymoskingdoms.black_plate_carrier": "Black Plate Carrier",
+  "item.jaymoskingdoms.chest_rig": "Chest Rig",
+  "item.jaymoskingdoms.aramid_vest": "Aramid Vest",
+  "item.jaymoskingdoms.breaching_helmet": "Breaching Helmet",
+  "item.jaymoskingdoms.breaching_vest": "Breaching Vest",
+  "item.jaymoskingdoms.old_gas_mask": "Old Gas Mask",
+  "item.jaymoskingdoms.respirator": "Respirator",
+  "item.jaymoskingdoms.padded_vest": "Padded Vest",
+  "item.jaymoskingdoms.covert_vest": "Covert Vest"
 }

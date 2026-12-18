@@ -68,7 +68,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Magazines.</b> One for each gun, holding what that gun really holds (Andy, 2026-11-17: "they should all be the
  * real capacity", snipers too). Right-click rounds onto one to load it; right-click it onto its gun to swap: the gun
  * takes its rounds and the magazine takes the gun's. TaCZ's own reload from loose rounds still works.</li>
- * <li><b>Plate carrier.</b> Chest armour some gunners wear and may drop.</li>
+ * <li><b>Plate carrier.</b> Chest armour some gunners wear, taken only by looting their bodies; with Kingdoms and Armor Model API it is drawn as a 3D carrier ({@code FutureGearClient}).</li>
  * </ul>
  */
 public final class GunGear {
@@ -91,8 +91,8 @@ public final class GunGear {
 	static final int LIGHT_LEVEL = 12, LIGHT_TICKS = 8;
 	/** Empty magazines stack this high; tracer rounds this high. */
 	static final int MAGAZINE_STACK = 6, TRACER_STACK = 16;
-	/** A gunner wears a carrier this often and drops it this often. */
-	static final float CARRIER_CHANCE = 0.25F, CARRIER_DROP = 0.1F;
+	/** A gunner wears a carrier this often; it never drops on its own, it is taken by looting the body (Andy, 2026-12-18). */
+	static final float CARRIER_CHANCE = 0.25F, CARRIER_DROP = 0.0F;
 	/** A dead gunner drops a magazine for its gun this often (loaded up to this share); tracer rounds this often (1 up to this many). */
 	static final float MAGAZINE_DROP = 0.25F, MAGAZINE_FILL = 0.5F, TRACER_DROP = 0.15F;
 	static final int TRACER_DROP_MAX = 4;

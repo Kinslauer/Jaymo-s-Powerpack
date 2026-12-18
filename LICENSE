@@ -67,6 +67,10 @@ These keep their own licences, which ship beside them. Nothing in this notice li
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/future-wear/): the future's people's clothes, from
   BishopMCNuggets' Human Era: Vanilla Military (CC BY 4.0), seb's SCP Armour (CC0), TheZombie42's The Wasteland (MIT)
   and CeoOfGoogle's Create: Clothes (MIT); what was taken and changed is in its NOTICE.
+- Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/future-gear/): the future's people's helmets, carriers, masks
+  and vests, from M1klos' Military Armor (Apache 2.0), Rupyber Studios' FBI and SWAT Armors (GPL v3), GF2022's TAC GEAR
+  (MIT) and Jqshuv's Kevlar (MIT), renamed, recoloured and their lettering painted out; what was taken and changed is in
+  its NOTICE.
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/incoming/): the thrown blast debris code (thrown blocks, their
   ejecta law and tumbling look) and the blast smoke (cloud model, ground dust, ejecta and the smoke and fireball frames
   in textures/particle/blast), ported from ZentixUA's Incoming: Air Strikes & Nukes (GPL v3).

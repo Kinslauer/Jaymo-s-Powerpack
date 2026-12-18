@@ -1282,6 +1282,11 @@ final class McaBridge {
 		}
 	}
 
+	/** {@link FutureWear#gear}: the clothes {@code e} has on, if it's one of MCA's villagers, or "". */
+	static String clothes(net.minecraft.world.entity.Entity e) {
+		return e instanceof VillagerEntityMCA villager ? villager.getClothes() : "";
+	}
+
 	/**
 	 * (Z Fighter beat sheet O1) {@link OtherWorldFolk#look}: how {@code e} looked (an MCA villager's genes, clothes, hair and
 	 * dye, gender and blood), kept so one of the dead can stand in the Other World as they were. Empty for anyone else.
