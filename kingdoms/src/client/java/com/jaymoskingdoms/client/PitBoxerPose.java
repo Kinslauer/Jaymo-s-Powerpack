@@ -23,7 +23,7 @@ public final class PitBoxerPose {
 	/** The style, the punch (-1 none), ticks since it was thrown, the evade (-1 none), ticks since it began, and 1 while covering. */
 	static final RenderStateDataKey<float[]> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:pit_boxer");
 
-	private static boolean looked;
+	private static boolean looked, tracked;
 	private static @Nullable MethodHandle npc, npcClear;
 
 	private PitBoxerPose() {
@@ -41,8 +41,9 @@ public final class PitBoxerPose {
 			return;
 		}
 		float now = entity.level().getGameTime() + partialTicks;
+		// (the last: the entity's id, its bits, so Powers eases its changes of stance as a player's)
 		state.setData(KEY, new float[] {boxer.style(), boxer.punch(), now - boxer.punchAt(), boxer.move(), now - boxer.moveAt(),
-			now - boxer.coverAt() < FightPit.COVER_TICKS ? 1.0F : 0.0F});
+			now - boxer.coverAt() < FightPit.COVER_TICKS ? 1.0F : 0.0F, Float.intBitsToFloat(entity.getId())});
 	}
 
 	/** As the model is posed (ModelPoses and the layers' pose): the boxer, through Powers. */
@@ -56,8 +57,11 @@ public final class PitBoxerPose {
 			return;
 		}
 		try {
-			boolean unused = (boolean)handle.invoke((Object)model, state, (int)data[0], (int)data[1], data[2], (float)FightPit.PIT_WINDUP,
-				(int)data[3], data[4], data[5] > 0.5F);
+			boolean unused = tracked
+				? (boolean)handle.invoke((Object)model, state, (int)data[0], (int)data[1], data[2], (float)FightPit.PIT_WINDUP,
+					(int)data[3], data[4], data[5] > 0.5F, Float.floatToRawIntBits(data[6]))
+				: (boolean)handle.invoke((Object)model, state, (int)data[0], (int)data[1], data[2], (float)FightPit.PIT_WINDUP,
+					(int)data[3], data[4], data[5] > 0.5F);
 		} catch (Throwable e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't pose a pit fighter through Jaymo's Powers' boxing", e);
 			npc = null;
@@ -81,8 +85,16 @@ public final class PitBoxerPose {
 			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
 				try {
 					Class<?> poses = Class.forName("com.jaymospowers.client.boxing.BoxingPoses");
-					npc = MethodHandles.publicLookup().findStatic(poses, "npc", MethodType.methodType(boolean.class, Object.class, Object.class,
-						int.class, int.class, float.class, float.class, int.class, float.class, boolean.class));
+					try {
+						// (newer Powers: with the entity's id, for its easing)
+						npc = MethodHandles.publicLookup().findStatic(poses, "npc", MethodType.methodType(boolean.class, Object.class, Object.class,
+							int.class, int.class, float.class, float.class, int.class, float.class, boolean.class, int.class));
+						tracked = true;
+					} catch (NoSuchMethodException older) {
+						npc = MethodHandles.publicLookup().findStatic(poses, "npc", MethodType.methodType(boolean.class, Object.class, Object.class,
+							int.class, int.class, float.class, float.class, int.class, float.class, boolean.class));
+						tracked = false;
+					}
 					npcClear = MethodHandles.publicLookup().findStatic(poses, "npcClear", MethodType.methodType(void.class, Object.class));
 				} catch (ReflectiveOperationException | LinkageError e) {
 					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' boxing poses for pit fighters (older Powers?)", e);

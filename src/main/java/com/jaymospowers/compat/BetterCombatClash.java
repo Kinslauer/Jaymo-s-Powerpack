@@ -184,8 +184,8 @@ public final class BetterCombatClash {
 		new Fiery("fiery_greatsword_attack_2", 12, 32.5F), new Fiery("fiery_greatsword_attack_3", 15, 37.5F));
 	private static final java.util.List<Fiery> FIERY_RAPIER = java.util.List.of(new Fiery("fiery_rapier_attack_1", 7, 25.0F),
 		new Fiery("fiery_rapier_attack_2", 5, 19.17F), new Fiery("fiery_rapier_attack_3", 6, 25.0F), new Fiery("fiery_rapier_attack_4", 4, 20.0F));
-	private static final java.util.List<Fiery> FIERY_GAUNTLET = java.util.List.of(new Fiery("fiery_gauntlet_attack_1", 4, 24.17F),
-		new Fiery("fiery_gauntlet_attack_2", 3, 24.17F), new Fiery("fiery_gauntlet_attack_3", 3, 24.17F), new Fiery("fiery_gauntlet_attack_4", 3, 24.17F));
+	// (Andy, 2026-12-18: "remove whatever disjointed animations there are") Fiery's gauntlet swings spun the torso round
+	// off the hips: fist weapons and claws offer no extra picks now, only their own attacks
 
 	/**
 	 * (Hellish Quart picks, 2026-12-12) the wrist cut and the hanging blow, our own clips, offered after Fiery's to swords
@@ -207,7 +207,7 @@ public final class BetterCombatClash {
 			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> FIERY_GREATSWORD;
 			case RAPIER -> FIERY_RAPIER_QUART;
 			case SPEAR, DAGGER -> FIERY_RAPIER;
-			case FIST, CLAW -> FIERY_GAUNTLET;
+			case FIST, CLAW -> java.util.List.of();
 		};
 	}
 
@@ -215,7 +215,7 @@ public final class BetterCombatClash {
 	static String fieryGroup(java.util.List<Fiery> extras) {
 		return extras == FIERY_SWORD_QUART ? "fiery_sword_quart" : extras == FIERY_RAPIER_QUART ? "fiery_rapier_quart"
 			: extras == FIERY_GREATSWORD ? "fiery_greatsword" : extras == FIERY_RAPIER ? "fiery_rapier"
-			: extras == FIERY_GAUNTLET ? "fiery_gauntlet" : "";
+			: "";
 	}
 
 	/**

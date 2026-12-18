@@ -1382,32 +1382,31 @@ public final class Fighting {
 	}
 
 	/**
-	 * The plain blows, for whatever no other set throws: bare fists (Fiery Combat's gauntlet swings, as Vanilla+ throws them)
-	 * and anything else in hand (its sword swings), round and round the string. Andy's pick (2026-12-16): "use Vanilla+'s
-	 * motions". Drawn by Better Combat's player ({@link BetterCombatClash#launcher}); without it, the arm's own swing.
+	 * The plain blows, for whatever no other set throws: anything in hand (Fiery Combat's sword swings, as Vanilla+ throws
+	 * them), round and round the string. Andy's pick (2026-12-16): "use Vanilla+'s motions". Drawn by Better Combat's player
+	 * ({@link BetterCombatClash#launcher}); without it, the arm's own swing. Bare fists aren't here: they box
+	 * ({@code boxing.BoxingClash}, plain punches without a style) since Fiery's spinning gauntlet clips came out (Andy,
+	 * 2026-12-18: "remove whatever disjointed animations there are"); bare hands that don't box (a Z Fighter's, when his
+	 * own set passes) get the arm's own swing.
 	 */
 	private static final ClashMoveSet PLAIN = new ClashMoveSet() {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
-			boolean bare = player.getMainHandItem().isEmpty();
-			String[] clips = bare ? PLAIN_FISTS : PLAIN_SWORD;
-			int[] peaks = bare ? PLAIN_FIST_PEAKS : PLAIN_SWORD_PEAKS;
-			float[] lengths = bare ? PLAIN_FIST_LENGTHS : PLAIN_SWORD_LENGTHS;
+			if (player.getMainHandItem().isEmpty()) {
+				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				return blow.outOfDash() && player.onGround() ? LUNGE : THROWN;
+			}
 			// (steered by a movement key, combat.strings.Steer: the light clip of the key's place)
 			int keyed = blow.fourth() ? -1 : com.jaymospowers.combat.strings.StringEngine.steeredPlace(player);
-			int at = blow.fourth() ? clips.length - 1 : Math.floorMod(keyed >= 0 ? keyed : blowNumber(player) - 1, clips.length - 1);
-			if (!BetterCombatClash.launcher(player, JaymosPowers.MOD_ID + ":" + clips[at], Math.max(1, blow.impact()), peaks[at] / lengths[at],
-				bare ? Launchers.BARE_REACH : -1.0)) {
+			int at = blow.fourth() ? PLAIN_SWORD.length - 1 : Math.floorMod(keyed >= 0 ? keyed : blowNumber(player) - 1, PLAIN_SWORD.length - 1);
+			if (!BetterCombatClash.launcher(player, JaymosPowers.MOD_ID + ":" + PLAIN_SWORD[at], Math.max(1, blow.impact()),
+				PLAIN_SWORD_PEAKS[at] / PLAIN_SWORD_LENGTHS[at], -1.0)) {
 				player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			}
 			return blow.outOfDash() && player.onGround() ? LUNGE : THROWN;
 		}
 	};
 	/** The plain blows' clips (Fiery Combat's, ported with permission: licenses/fiery-combat), each one's peak and length (ticks). */
-	private static final String[] PLAIN_FISTS = {"fiery_gauntlet_attack_1", "fiery_gauntlet_attack_2", "fiery_gauntlet_attack_3",
-		"fiery_gauntlet_attack_4"};
-	private static final int[] PLAIN_FIST_PEAKS = {4, 3, 3, 3};
-	private static final float[] PLAIN_FIST_LENGTHS = {24.17F, 24.17F, 24.17F, 24.17F};
 	private static final String[] PLAIN_SWORD = {"fiery_sword_attack_1", "fiery_sword_attack_2", "fiery_sword_attack_3"};
 	private static final int[] PLAIN_SWORD_PEAKS = {9, 7, 7};
 	private static final float[] PLAIN_SWORD_LENGTHS = {25.83F, 25.83F, 25.83F};
