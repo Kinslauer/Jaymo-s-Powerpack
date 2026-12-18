@@ -8,61 +8,53 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:gold_ingot",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 9,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskingdoms:gold_hoard",
-                  "properties": {
-                    "pile": "1"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "jaymoskingdoms:gold_hoard",
+                "state": {
+                  "pile": "1"
                 }
-              ]
+              },
+              "count": 9
             },
             {
-              "function": "minecraft:set_count",
-              "count": 18,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskingdoms:gold_hoard",
-                  "properties": {
-                    "pile": "2"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "jaymoskingdoms:gold_hoard",
+                "state": {
+                  "pile": "2"
                 }
-              ]
+              },
+              "count": 18
             },
             {
-              "function": "minecraft:set_count",
-              "count": 27,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskingdoms:gold_hoard",
-                  "properties": {
-                    "pile": "3"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "jaymoskingdoms:gold_hoard",
+                "state": {
+                  "pile": "3"
                 }
-              ]
+              },
+              "count": 27
             },
             {
-              "function": "minecraft:set_count",
-              "count": 36,
-              "conditions": [
-                {
-                  "condition": "minecraft:block_state_property",
-                  "block": "jaymoskingdoms:gold_hoard",
-                  "properties": {
-                    "pile": "4"
-                  }
+              "type": "minecraft:set_count",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "jaymoskingdoms:gold_hoard",
+                "state": {
+                  "pile": "4"
                 }
-              ]
+              },
+              "count": 36
             }
-          ]
+          ],
+          "name": "minecraft:gold_ingot"
         }
       ],
       "rolls": 1
