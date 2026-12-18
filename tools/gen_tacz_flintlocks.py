@@ -91,7 +91,11 @@ METALS = {
 VOID_BASE = {**BASE, "walnut": (40, 24, 54), "walnut_dark": (24, 14, 34), "gunmetal": (60, 52, 80), "gunmetal_dark": (36, 30, 52),
              "brass": (152, 112, 214), "flint": (72, 54, 98), "spark": (226, 170, 255), "flash": (196, 96, 250),
              "bore": (14, 8, 22)}
-PALETTES = {"void": VOID_BASE}
+# Kingdoms' fire cannon in its own colours, the Firecannon of Frontier Armaments' (MIT) red: a crimson barrel, its bands and
+# the cap dark iron, the stock a lighter wood, and the blaze chamber's glow ("flash") the fire's orange.
+FIRE_BASE = {**BASE, "gunmetal": (196, 30, 52), "gunmetal_dark": (132, 8, 22), "brass": (66, 64, 64), "walnut": (150, 92, 32),
+             "walnut_dark": (104, 62, 24), "bore": (24, 12, 10), "flash": (255, 150, 40)}
+PALETTES = {"void": VOID_BASE, "fire": FIRE_BASE}
 
 
 def gun_base(g):
@@ -409,6 +413,21 @@ def musketoon_model():
     furniture(m, s)
     lock(m)
     ramrod(m, s)
+    return m, s
+
+
+def fire_cannon_model():
+    """Kingdoms' fire cannon (the Flame Avatars' Tinkerers' gun, which burns blaze instead of powder and ball) on the
+    musketoon's frame, which was drawn from the same Firecannon: drawn in the fire's red (FIRE_BASE), with a blaze chamber
+    on the breech in front of the lock, its slits glowing, where the rod or the powder burns."""
+    m, s = musketoon_model()
+    m.ident = "jaymos_fire_cannon"
+    # the chamber: an iron box round the breech, a glowing grate along each side and on top
+    m.box("barrel", -1.625, 8.625, -8.25, 1.625, 11.375, -3.75, "brass")
+    for x0, x1 in ((-1.75, -1.625), (1.625, 1.75)):
+        for z in (-7.5, -6.25, -5.0):
+            m.box("barrel", x0, 9.25, z, x1, 10.75, z + 0.5, "flash", grid=False)
+    m.box("barrel", -0.75, 11.375, -7.25, 0.75, 11.5, -4.75, "flash", grid=False)
     return m, s
 
 
@@ -1601,6 +1620,11 @@ def ammo_icon(kind):
             dr.point((gx, gy), fill=(96, 94, 98, 255))
         dr.ellipse((19, 10, 29, 20), fill=(104, 108, 116, 255), outline=(44, 46, 52, 255))
         dr.ellipse((21, 12, 24, 15), fill=(170, 174, 182, 255))
+    elif kind == "blaze_charge":
+        # a blaze rod and a heap of its powder
+        dr.polygon([(3, 28), (8, 19), (14, 17), (19, 22), (21, 28)], fill=(232, 150, 40, 255), outline=(150, 80, 20, 255))
+        dr.line((14, 27, 26, 5), fill=(255, 196, 64, 255), width=4)
+        dr.line((14, 27, 26, 5), fill=(236, 120, 24, 255), width=1)
     elif kind == "cannonball":
         # a heavy iron ball with a powder bag beside it
         dr.rounded_rectangle((3, 12, 13, 28), 3, fill=(196, 180, 140, 255), outline=(96, 84, 60, 255))
@@ -1716,6 +1740,18 @@ def void_shot(distant):
     return mix(scale(base, 0.85), scale(rush, 2.2 if not distant else 1.4), delay(scale(whine, 0.5 if distant else 1.0), 0.04))
 
 
+def fire_roar(distant):
+    """The fire cannon: the lock's strike, then not a bang but a roar of blaze, a rushing low flame that dies away
+    crackling."""
+    n = int(1.3 * RATE)
+    strike = [x * e for x, e in zip(highpass(noise(int(0.03 * RATE), 34), 0.4), env(int(0.03 * RATE), 5, 200))]
+    roar = lowpass([x * e for x, e in zip(noise(n, 35), env(n, int(0.04 * RATE), 0.45 * RATE))], 0.03 if distant else 0.07)
+    crackle = [x * (1.0 if (i // 300) % 7 == 0 else 0.15) * math.exp(-i / (0.5 * RATE)) for i, x in enumerate(highpass(noise(n, 36), 0.3))]
+    thump = [math.sin(2 * math.pi * 48 * i / RATE) * math.exp(-i / (0.12 * RATE)) for i in range(n)]
+    return mix(scale(strike, 0.5), delay(scale(roar, 5.0), 0.04), delay(scale(thump, 0.7), 0.04),
+               delay(scale(crackle, 0.25 if distant else 0.5), 0.1))
+
+
 def scrape(seed, secs=0.4):
     n = int(secs * RATE)
     band = highpass(lowpass(noise(n, seed), 0.35), 0.12)
@@ -1786,6 +1822,7 @@ SOUNDS = {
     "arquebus_shoot": lambda: pan_flash(29), "arquebus_fire": lambda: report(False, 1.0, 30),
     "flask": lambda: mix(click(31), delay(pour(32, 0.3), 0.08)),
     "void_pistol_shoot": lambda: void_shot(False), "void_pistol_shoot_3p": lambda: void_shot(True),
+    "fire_cannon_shoot": lambda: fire_roar(False), "fire_cannon_shoot_3p": lambda: fire_roar(True),
 }
 
 
@@ -1924,13 +1961,23 @@ GUNS["void_flintlock"] = {
     "damage": 0.0, "falloff": [("infinite", 0.0)], "speed": 20, "gravity": 0.0, "life": 0.02, "knockback": 0.0,
     "sound": "void_pistol", "no_flash": True,
 }
-AMMO = {"musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
+# Kingdoms' fire cannon (Andy, 2026-12-18: "make all the medieval weapons into tacz"): the musketoon's handling, loaded
+# with R from a blaze rod (a lance of fire) or blaze powder (a blast up close), taken out of the pack as before (Jaymo's
+# Powers' TaCZ ammo mixins count them as this gunpack's "blaze_charge" and note which went in). Its shot is Kingdoms' own
+# (its FireCannon's lance or blast, fired on TaCZ's), so TaCZ's round is a harmless puff; the roar is TaCZ's sound.
+GUNS["fire_cannon"] = {
+    **GUNS["musketoon"], "model": fire_cannon_model, "geo": "fire_cannon", "anim": "fire_cannon", "texture": "flintlocks_fire",
+    "palette": "fire", "ammo": "blaze_charge", "reload": (2.3, 2.5), "sound": "fire_cannon", "melee_clips": False,
+    "recoil": (3.0, 1.0), "kick": 1.2, "no_flash": True,
+}
+AMMO = {"musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "blaze_charge": {"stack": 16, "tracer": "#FF9628"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
         "cannonball": {"stack": 8, "tracer": "#FFE2B0"}, "loose_ball": {"stack": 16, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
          "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close."),
          "flintlock_pistol": ("Flintlock Pistol", "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another."),
          "musketoon": ("Musketoon", "A short, fat flintlock that throws a cannonball: a slow load, a heavy kick, and a hole where it lands."),
          "handgonne": ("Handgonne", "An iron tube on a pole, touched off with a lit match: loose powder and a ball, no sights, and half a second's hiss before it fires. Not in the rain."),
+         "fire_cannon": ("Fire Cannon", "The Flame Avatars' hand gun. A blaze rod goes out as a lance of fire, blaze powder as a blast up close. R to load."),
          "void_flintlock": ("Void Flintlock", "Out of the rift, loaded. Fire it, drop it, and a loaded one is already in your hand."),
          "arquebus": ("Arquebus", "A matchlock: squeeze the lever and the lit match drops into the pan. Loose powder and a ball, a notch to aim by. Not in the rain.")}
 for _metal in METALS:
@@ -1959,6 +2006,12 @@ def gun_data(g):
     }
 
 
+# a pistol's third-person hold (registered with TaCZ by Jaymo's Powers' armory/TaczOneHand) and its size in the hand and
+# on the ground: 24 pixels from muzzle to butt cap drawn at a third, about two thirds of the forearm it's held out on
+ONE_HAND = tp.HOLD_ONE_HAND
+PISTOL_3P, PISTOL_GROUND = 0.34, 0.4
+
+
 def display(name, g):
     snd = g["sound"]
     sounds_more = {"melee_push": f"{NS}:flintlock/bayonet_thrust", "melee_bayonet": f"{NS}:flintlock/bayonet_thrust"} if g.get("blade") else {}
@@ -1966,8 +2019,13 @@ def display(name, g):
         "model": f"{NS}:gun/{g.get('geo', name)}_geo", "texture": f"{NS}:gun/uv/{g.get('texture', 'flintlocks')}",
         "hud": f"{NS}:gun/hud/{name}", "slot": f"{NS}:gun/slot/{name}",
         "animation": f"{NS}:{g.get('anim', name)}", "use_default_animation": "pistol" if g["type"] == "pistol" else "rifle",
-        "third_person_animation": "default",
-        "transform": {"scale": {"thirdperson": [0.55, 0.55, 0.55], "ground": [0.55, 0.55, 0.55], "fixed": [0.9, 0.9, 0.9]}},
+        # (a pistol: held out in the one hand, the other free, drawn the size of a belt pistol beside the arm; Andy,
+        # 2026-12-18: "rework the model so it is smaller and fits in one hand, right now the third person model holds it
+        # with two". The hold is Jaymo's Powers' own, armory/TaczOneHand; without it TaCZ falls back to its default)
+        "third_person_animation": ONE_HAND if g["type"] == "pistol" else "default",
+        "transform": {"scale": {"thirdperson": [PISTOL_3P] * 3 if g["type"] == "pistol" else [0.55, 0.55, 0.55],
+                                "ground": [PISTOL_GROUND] * 3 if g["type"] == "pistol" else [0.55, 0.55, 0.55],
+                                "fixed": [0.9, 0.9, 0.9]}},
         **({} if g.get("no_flash") else {"muzzle_flash": {"texture": f"{NS}:flash/flintlock_flash",
                                                           "scale": g.get("flash", {"blunderbuss": 1.5, "flintlock_pistol": 0.9}.get(name, 1.2))}}),
         "iron_zoom": g["zoom"], "zoom_model_fov": 40,
@@ -2076,7 +2134,7 @@ def renders(name):
     if g["type"] == "pistol":
         d, p = g["draw"], g["put_away"]
         held = "Held, seen from outside: right fist round the grip, the left hand down at the side"
-        poses = [(held if lbl.startswith("Held") else lbl.replace("TaCZ's rifle pose", "TaCZ's default pose"), v)
+        poses = [(held if lbl.startswith("Held") else lbl.replace("TaCZ's rifle pose", "held out in the one hand"), v)
                  for lbl, v in poses]
         poses += [
             (f"Draw {d * 0.2:.2f} s: up from the holster across the body", f"out:draw@{d * 0.2:.3f}"),
@@ -2084,6 +2142,7 @@ def renders(name):
             (f"Draw {d * 0.55:.2f} s, first person", f"fp:draw@{d * 0.55:.3f}"),
             (f"Put away {p * 0.6:.2f} s: back down to the holster", f"out:{spent}+put_away@{p * 0.6:.3f}"),
             ("Aimed, seen from outside", "out:static_idle@0"),
+            ("Third person from the right: held out in the one hand", "tpr:static_idle@0"),
             ("Spent at the hip (cock down, pan open)", f"fp:{spent}"),
         ]
     if g.get("melee_clips"):
@@ -2111,7 +2170,8 @@ def renders(name):
     for i, (label, spec) in enumerate(poses):
         view, layers = tp.parse(spec)
         pose = tp.build_pose(anims, layers)
-        img = tp.render_view(geo, tex, pose, view, (w, h), float(disp["zoom_model_fov"]) if view == "aim" else 70.0, scales)
+        img = tp.render_view(geo, tex, pose, view, (w, h), float(disp["zoom_model_fov"]) if view == "aim" else 70.0, scales,
+                             disp.get("third_person_animation", "default"))
         x, y = (i % cols) * w, (i // cols) * (h + 22)
         sheet.paste(img.convert("RGB"), (x, y + 22))
         dr.text((x + 8, y + 5), label, fill=(236, 236, 236))
@@ -2254,6 +2314,7 @@ def main(argv):
     lang[f"{NS}.ammo.shot.name"] = "Shot"
     lang[f"{NS}.ammo.cannonball.name"] = "Musketoon Balls"
     lang[f"{NS}.ammo.loose_ball.name"] = "Powder and Ball"
+    lang[f"{NS}.ammo.blaze_charge.name"] = "Blaze Charge"
     dump(os.path.join(A, "lang", "en_us.json"), dict(sorted(lang.items())))
     for path, recipe in recipes().items():
         dump(os.path.join(DATA, path), recipe)

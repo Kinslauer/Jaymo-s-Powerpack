@@ -26,6 +26,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>A wet pan</b>: one of our flintlocks fired in rain, standing in water or soaked through misfires one time in
  * {@link #WET_MISFIRE} (the pan flashes, the charge stays in); under water it never fires. A Marksman's Dry Powder takes in
  * the wet, not under water. Guards' muskets fail the same ({@link Muskets}).</li>
+ * <li><b>The fire cannon</b>: its lance or blast is {@link FireCannon}'s, fired on TaCZ's shot.</li>
  * </ul>
  * Marksman perks for TaCZ guns are the Workshop's own ({@code #jaymoskingdoms:guns} takes in every TaCZ gun).
  */
@@ -89,11 +90,16 @@ public final class TaczPerks {
 				fireSide = type.getMethod("getLogicalSide");
 				fireCancel = type.getMethod("setCanceled", boolean.class);
 			}
-			if ("SERVER".equals(String.valueOf(fireSide.invoke(event))) && fireShooter.invoke(event) instanceof LivingEntity shooter
-				&& shooter.level() instanceof ServerLevel level && fireGun.invoke(event) instanceof ItemStack gun && TaczGuns.flintlock(gun)
-				&& wetMisfire(shooter)) {
+			if (!"SERVER".equals(String.valueOf(fireSide.invoke(event))) || !(fireShooter.invoke(event) instanceof LivingEntity shooter)
+				|| !(shooter.level() instanceof ServerLevel level) || !(fireGun.invoke(event) instanceof ItemStack gun)) {
+				return;
+			}
+			if (TaczGuns.flintlock(gun) && wetMisfire(shooter)) {
 				fireCancel.invoke(event, true);
 				flash(level, shooter);
+			} else if (TaczGuns.is(gun, FireCannon.TACZ) && shooter instanceof net.minecraft.world.entity.player.Player player) {
+				// the fire cannon's lance or blast is Kingdoms' own, TaCZ's round only a puff
+				FireCannon.taczFired(level, player, gun);
 			}
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Couldn't read TaCZ's shot: {}", e.toString());

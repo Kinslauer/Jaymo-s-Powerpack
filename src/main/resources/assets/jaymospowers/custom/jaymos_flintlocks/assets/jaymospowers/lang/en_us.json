@@ -1,4 +1,5 @@
 {
+  "jaymospowers.ammo.blaze_charge.name": "Blaze Charge",
   "jaymospowers.ammo.cannonball.name": "Musketoon Balls",
   "jaymospowers.ammo.loose_ball.name": "Powder and Ball",
   "jaymospowers.ammo.musket_ball.name": "Musket Balls",
@@ -7,6 +8,8 @@
   "jaymospowers.gun.arquebus.name": "Arquebus",
   "jaymospowers.gun.blunderbuss.desc": "A brass flintlock with a bell mouth: a fistful of shot, deadly up close.",
   "jaymospowers.gun.blunderbuss.name": "Blunderbuss",
+  "jaymospowers.gun.fire_cannon.desc": "The Flame Avatars' hand gun. A blaze rod goes out as a lance of fire, blaze powder as a blast up close. R to load.",
+  "jaymospowers.gun.fire_cannon.name": "Fire Cannon",
   "jaymospowers.gun.flintlock_pistol.desc": "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another.",
   "jaymospowers.gun.flintlock_pistol.name": "Flintlock Pistol",
   "jaymospowers.gun.handgonne.desc": "An iron tube on a pole, touched off with a lit match: loose powder and a ball, no sights, and half a second's hiss before it fires. Not in the rain.",

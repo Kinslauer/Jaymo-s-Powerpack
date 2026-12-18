@@ -64,8 +64,13 @@ public final class Pirates {
 	static final double SIGHT = 32.0;
 	/** Pistols (gunners and captains): from this far to this far, this often (ticks, plus up to the jitter), this hard. */
 	static final double PISTOL_NEAREST = 3.0, PISTOL_FURTHEST = 22.0;
-	static final int PISTOL_RELOAD = 90, PISTOL_JITTER = 50;
-	static final float PISTOL_DAMAGE = 6.0F, PISTOL_SPEED = 3.2F, PISTOL_SPREAD = 4.0F;
+	/**
+	 * A pistol's reload (ticks, plus up to {@link #PISTOL_JITTER}) and ball: the player's TaCZ flintlock pistol's, 2.45 s and
+	 * a ball of 10 (tools/gen_tacz_flintlocks.py's GUNS), the same gun in the same hands (Andy, 2026-12-18), give or take a
+	 * fumble.
+	 */
+	static final int PISTOL_RELOAD = 49, PISTOL_JITTER = 16;
+	static final float PISTOL_DAMAGE = 10.0F, PISTOL_SPEED = 3.2F, PISTOL_SPREAD = 4.0F;
 	/** A bombardier's health and blows (his cutlass, when a foe gets close). */
 	static final double BOMBARDIER_HEALTH = 24.0, BOMBARDIER_DAMAGE = 3.5;
 	/** He lobs from this far to this far (closer, he draws his cutlass), and backs off from a foe nearer than {@link #BOMB_BACK_OFF}. */
@@ -183,14 +188,27 @@ public final class Pirates {
 		return stack;
 	}
 
+	/** Jaymo's Powers' TaCZ flintlock pistol's gun name. */
+	static final String TACZ_PISTOL = "flintlock_pistol";
+
 	/**
-	 * A flintlock pistol (WeaponMod's), or a crossbow without it (for the look; they fire it themselves). (0.7.172) No
-	 * longer Jaymo's Powers' TaCZ one: Andy didn't like the TaCZ flintlocks.
+	 * A flintlock pistol: Jaymo's Powers' TaCZ one, the player's own (Andy, 2026-12-18: "make all the medieval weapons into
+	 * tacz", every NPC given it); without TaCZ, WeaponMod's, or a crossbow without that (for the look; they fire it
+	 * themselves). (Since 0.7.172 they'd carried WeaponMod's: Andy didn't like the TaCZ flintlocks then.)
 	 */
 	static ItemStack pistol() {
+		ItemStack tacz = TaczGuns.LOADED ? TaczGuns.gun(TACZ_PISTOL) : ItemStack.EMPTY;
+		if (!tacz.isEmpty()) {
+			return tacz;
+		}
 		Item gun = Javelins.WEAPONMOD_LOADED
 			? BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Javelins.WEAPONMOD, "flintlock")) : Items.AIR;
 		return new ItemStack(gun == Items.AIR ? Items.CROSSBOW : gun);
+	}
+
+	/** Whether {@code stack} is the pistol sailors carry ({@link #pistol}), whichever it is. */
+	static boolean isPistol(ItemStack stack) {
+		return TaczGuns.is(stack, TACZ_PISTOL) || !TaczGuns.any(stack) && stack.is(pistol().getItem());
 	}
 
 	/** A pirate captain's name, the same every time for the same seed. */
@@ -335,6 +353,11 @@ public final class Pirates {
 
 	/** A pistol ball at {@code foe} (sparing his own side, as javelins do); (0.7.267) nobody parries it. */
 	static void shoot(ServerLevel level, PathfinderMob folk, LivingEntity foe) {
+		// a wet pan flashes and nothing more, as a player's flintlock does (TaczPerks): his ball stays in
+		if (TaczPerks.wetMisfire(folk)) {
+			TaczPerks.flash(level, folk);
+			return;
+		}
 		// a ball from his pouch: none left, no shot till he restocks (MobAmmo)
 		if (!MobAmmo.spend(folk, MobAmmo.Kind.SHOT)) {
 			return;
@@ -358,8 +381,12 @@ public final class Pirates {
 		Vec3 muzzle = folk.getEyePosition().add(new Vec3(dx, dy, dz).normalize().scale(0.9));
 		level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.08, 0.08, 0.08, 0.02);
 		level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 1, 0.03, 0.03, 0.03, 0.01);
-		level.playSound(null, folk.getX(), folk.getY(), folk.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
-			0.6F, 1.9F + level.getRandom().nextFloat() * 0.2F);
+		// on TaCZ, the pistol's own report, as the player's sounds to those around
+		if (!PowersCompat.gunSound(folk, TaczGuns.OURS + TACZ_PISTOL, "shoot_3p", EarlyGuns.REPORT_RANGE, 1.0F,
+			0.9F + level.getRandom().nextFloat() * 0.2F)) {
+			level.playSound(null, folk.getX(), folk.getY(), folk.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
+				0.6F, 1.9F + level.getRandom().nextFloat() * 0.2F);
+		}
 	}
 
 	/**

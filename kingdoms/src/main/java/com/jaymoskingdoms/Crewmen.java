@@ -378,10 +378,10 @@ public final class Crewmen {
 		if (!combatant(role)) {
 			return;
 		}
-		ItemStack pistol = Pirates.pistol();
-		if (mob.getMainHandItem().is(pistol.getItem()) || mob.getOffhandItem().is(pistol.getItem())) {
+		if (Pirates.isPistol(mob.getMainHandItem()) || Pirates.isPistol(mob.getOffhandItem())) {
 			return;
 		}
+		ItemStack pistol = Pirates.pistol();
 		if (mob.getOffhandItem().isEmpty()) {
 			mob.setItemSlot(EquipmentSlot.OFFHAND, pistol);
 		} else if (mob.getMainHandItem().isEmpty()) {
@@ -421,7 +421,7 @@ public final class Crewmen {
 			return true;
 		}
 		Pirates.shoot(level, mob, foe);
-		mob.swing(mob.getOffhandItem().is(Pirates.pistol().getItem()) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
+		mob.swing(Pirates.isPistol(mob.getOffhandItem()) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND,
 			net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		brace[0]--;
 		brace[1] = brace[0] > 0 ? now + BRACE_GAP + level.getRandom().nextInt(BRACE_GAP_JITTER + 1)
@@ -805,7 +805,7 @@ public final class Crewmen {
 			return;
 		}
 		ItemStack held = mob.getMainHandItem();
-		if ((held.getItem() instanceof BowItem || held.getItem() instanceof CrossbowItem) && !held.is(Pirates.pistol().getItem()) && now >= ready[1] && d >= BOW_NEAREST && d <= BOW_FURTHEST
+		if ((held.getItem() instanceof BowItem || held.getItem() instanceof CrossbowItem) && !Pirates.isPistol(held) && now >= ready[1] && d >= BOW_NEAREST && d <= BOW_FURTHEST
 			&& mob.hasLineOfSight(foe)) {
 			ready[1] = now + BOW_RELOAD + level.getRandom().nextInt(BOW_JITTER + 1);
 			loose(level, mob, held, foe);

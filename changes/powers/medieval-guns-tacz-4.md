@@ -1,0 +1,12 @@
+# The fire cannon on TaCZ, and a one-handed pistol
+- With TaCZ in, Kingdoms' **fire cannon** is a TaCZ gun: the musketoon's frame in red iron with a blackened blaze chamber and glowing slits, and its own roar. Andy, 2026-12-18: "make all the medieval weapons into tacz".
+- You load it with R. It takes a blaze rod (a lance of fire) or blaze powder (a blast up close) out of your pack, as before, and the gun remembers which went in. Old fire cannons in your inventory swap to the new one and keep their charge.
+- **The flintlock pistol is held in one hand** in third person (Andy: "rework the model so it is smaller and fits in one hand, right now the third person model holds it with two"). The gun arm comes up along the look and the other hangs free, for the second pistol of a brace. The pistol is also drawn smaller in the hand and on the ground, about two thirds of the forearm. The Void Flintlock does the same. NPCs holding one get the same hold.
+- **Two pistols at once still works** (Andy: "make sure you can still dual wield"). With a pistol in each hand, both arms come up, each holding its own pistol out. TaCZ used to stow the second pistol on the body instead.
+  - Pistols in a pair fire one after the other: a moment after the main hand's shot, the loaded one in the off hand comes over to fire next.
+  - The spent one, now in the off hand, loads itself after 2.5 s with a musket ball from your pack while you shoot the other.
+  - A Void Flintlock can pair with a flintlock pistol.
+  - The four-pistol string with a lock-on works as before and still does its own swapping.
+  - In first person you see only the pistol that fires next.
+- Pose sheets: art/guns/tacz/fire_cannon-poses.png, flintlock_pistol-poses.png, void_flintlock-poses.png. Classes: armory/TaczFlintlocks (FIRE_CANNON, fireCannon, blaze, noteCharge), mixin/tacz/TaczScriptBulletAmmoMixin, client/armory/TaczOneHand (new), armory/DualFlintlocks, client/mixin/tacz/TaczTwinPistolHandMixin + TaczOffhandPistolMixin (new); tools/gen_tacz_flintlocks.py, tools/tacz_preview.py.
+- Built; not played.

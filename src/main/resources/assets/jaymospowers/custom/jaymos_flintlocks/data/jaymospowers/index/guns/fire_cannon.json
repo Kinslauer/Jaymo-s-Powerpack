@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.fire_cannon.name",
+  "display": "jaymospowers:fire_cannon_display",
+  "data": "jaymospowers:fire_cannon_data",
+  "tooltip": "jaymospowers.gun.fire_cannon.desc",
+  "type": "rifle",
+  "sort": 1
+}

@@ -236,6 +236,6 @@ public final class AvatarClasses {
 		}
 		player.setAttached(ARMED, true);
 		Speech.tell(level, avatar, player, Component.translatable("message.jaymoskingdoms.avatar.cannon"), Speech.GOLD);
-		player.getInventory().placeItemBackInInventory(new ItemStack(FireCannon.ITEM), net.minecraft.util.Prediction.SERVER_ONLY);
+		player.getInventory().placeItemBackInInventory(FireCannon.stack(), net.minecraft.util.Prediction.SERVER_ONLY);
 	}
 }

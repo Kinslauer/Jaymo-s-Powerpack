@@ -57,6 +57,10 @@ import net.minecraft.world.phys.Vec3;
  * ({@link MobAmmo.Kind#BLAZE}): a shot at a foe from {@link #NEAREST} to {@link #FURTHEST}, a blast at one nearer, then
  * {@link #AVATAR_RELOAD} ticks loading. One who falls leaves his where he lies.</li>
  * </ul>
+ * <p>On TaCZ (Andy, 2026-12-18: "make all the medieval weapons into tacz"), it's Jaymo's Powers' TaCZ fire cannon
+ * ({@link #TACZ}) in everyone's hands: loaded with R from a blaze rod or blaze powder (Powers marks which on the gun), and
+ * its lance or blast still this class's, fired on TaCZ's shot ({@link #taczFired}), TaCZ's own round a harmless puff and
+ * its roar TaCZ's sound. This item stays for a pack without TaCZ.
  */
 public final class FireCannon {
 	/** A player holds use this long (ticks) to load it; after a shot or a load it can't be used for {@link #SETTLE}. */
@@ -87,6 +91,8 @@ public final class FireCannon {
 	static final ResourceKey<DamageType> BLAST = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosKingdoms.id("fire_blast"));
 
 	public static Item ITEM;
+	/** Jaymo's Powers' TaCZ fire cannon's gun name, and the mark on it of what it's loaded with ({@code rod} or {@code powder}). */
+	static final String TACZ = "fire_cannon", CHARGE_KEY = "JaymoFireCharge";
 
 	/** The avatars carrying one, and when each may fire next (game time). */
 	private static final Map<PathfinderMob, Long> GUNNERS = new WeakHashMap<>();
@@ -111,7 +117,32 @@ public final class FireCannon {
 
 	/** Whether {@code mob} carries one. */
 	public static boolean holds(LivingEntity mob) {
-		return ITEM != null && mob.getMainHandItem().is(ITEM);
+		return ITEM != null && mob.getMainHandItem().is(ITEM) || TaczGuns.is(mob.getMainHandItem(), TACZ);
+	}
+
+	/** A fire cannon for an avatar's hands, loaded: the TaCZ one when TaCZ is in. */
+	public static ItemStack stack() {
+		ItemStack tacz = TaczGuns.LOADED ? TaczGuns.gun(TACZ) : ItemStack.EMPTY;
+		return tacz.isEmpty() ? new ItemStack(ITEM) : tacz;
+	}
+
+	/**
+	 * A player's TaCZ fire cannon went off (TaCZ's GunFireEvent, on the server; {@link TaczPerks}): its lance, or its blast if
+	 * blaze powder went in, along the eye, and the kick. The mark of what was in is taken off with the round.
+	 */
+	static void taczFired(ServerLevel level, Player player, ItemStack gun) {
+		net.minecraft.world.item.component.CustomData data = gun.get(DataComponents.CUSTOM_DATA);
+		boolean powder = data != null && "powder".equals(data.copyTag().getStringOr(CHARGE_KEY, ""));
+		net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, gun, tag -> tag.remove(CHARGE_KEY));
+		// (a player's fire spares nobody but those in creative)
+		Predicate<LivingEntity> harms = victim -> !(victim instanceof Player p && p.isCreative());
+		if (powder) {
+			blast(level, player, gun, player.getLookAngle(), harms);
+		} else {
+			lance(level, player, gun, player.getLookAngle(), harms);
+		}
+		player.setXRot(player.getXRot() - KICK);
+		player.awardStat(Stats.ITEM_USED.get(gun.getItem()));
 	}
 
 	// ---- the two shots -----------------------------------------------------------------------------------------------------
@@ -121,6 +152,15 @@ public final class FireCannon {
 	}
 
 	private static void report(ServerLevel level, LivingEntity shooter, ItemStack gun, Vec3 muzzle) {
+		boolean tacz = TaczGuns.is(gun, TACZ);
+		if (tacz && shooter instanceof Player) {
+			// (a player's TaCZ cannon: TaCZ roars it, and Jaymo's Powers puts out its flame)
+			return;
+		}
+		if (tacz && PowersCompat.gunFired(shooter, gun) && PowersCompat.gunSound(shooter, TaczGuns.OURS + TACZ, "shoot_3p", EarlyGuns.REPORT_RANGE, 1.0F,
+			0.9F + level.getRandom().nextFloat() * 0.2F)) {
+			return;
+		}
 		if (!PowersCompat.gunFired(shooter, gun)) {
 			level.sendParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 14, 0.1, 0.1, 0.1, 0.04);
 			level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 6, 0.1, 0.1, 0.1, 0.02);
@@ -199,7 +239,7 @@ public final class FireCannon {
 
 	/** A Flame Avatar takes up a fire cannon (whatever it held put away) and its few charges. */
 	public static void arm(ServerLevel level, PathfinderMob avatar) {
-		avatar.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ITEM));
+		avatar.setItemSlot(EquipmentSlot.MAINHAND, stack());
 		avatar.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		// (one who's killed leaves his gun where he falls, whole)
 		avatar.setDropChance(EquipmentSlot.MAINHAND, DROP);
