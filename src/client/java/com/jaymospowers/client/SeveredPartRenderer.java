@@ -103,6 +103,16 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		state.displayFireAnimation = false;
 		state.hidden = entity == Minecraft.getInstance().getCameraEntity();
 		state.yaw = entity.getYRot() + Mth.rotLerp(partialTicks, entity.turnO, entity.turn);
+		net.minecraft.world.entity.player.Player carrier = com.jaymospowers.core.Carry.carrierOf(entity);
+		if (carrier != null) {
+			// in a hand: where the hand is this frame, not lerped from where it was a tick ago (the part may tick before its
+			// carrier does, and then trails it by a tick: see SeveredPart#heldAt)
+			net.minecraft.world.phys.Vec3 at = entity.heldAt(carrier, partialTicks);
+			state.x = at.x;
+			state.y = at.y;
+			state.z = at.z;
+			state.yaw = Mth.rotLerp(partialTicks, carrier.yBodyRotO, carrier.yBodyRot);
+		}
 		state.lay = Mth.lerp(partialTicks, entity.layO, entity.lay);
 		state.snow = snow(entity);
 		state.spin = Mth.lerp(partialTicks, entity.spinO, entity.spin);
