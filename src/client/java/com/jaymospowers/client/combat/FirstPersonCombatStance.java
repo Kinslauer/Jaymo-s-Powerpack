@@ -70,10 +70,12 @@ public final class FirstPersonCombatStance {
 	/** A held blow's draw-back: ticks to fully cocked (after the tick that tells a held key from a click), and how fast the shown share follows (per second). */
 	static final float WIND_TICKS = 6.0F, WIND_FOLLOW = 22.0F;
 
-	private static long lastNanos, windNanos;
+	private static final long[] LAST_NANOS = new long[2];
+	private static long windNanos;
 	/** The draw-back shown just now (0 to 1), eased toward the held blow's. */
 	private static float windShown;
-	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
+	/** The framing shown just now, per hand (main, off): x, y, z, pitch, yaw, roll. */
+	private static final float[][] CUR = new float[2][6];
 
 	/** Use the same decision for the camera body's arms and the separate vanilla hands pass. */
 	public static boolean bodyMelee(LocalPlayer player) {
@@ -226,8 +228,10 @@ public final class FirstPersonCombatStance {
 			tRoll = 6.0F;
 		}
 
-		// Subtle High / Mid / Low guard-stance preview on the main weapon
-		if (hand == InteractionHand.MAIN_HAND) {
+		// Subtle High / Mid / Low guard-stance preview on the main weapon, and on a pair's off-hand blade too (Andy,
+		// 2026-12-18: a pair's guard should clearly move both blades on each line)
+		boolean pair = com.jaymospowers.combat.DualWield.pair(player);
+		if (hand == InteractionHand.MAIN_HAND || pair) {
 			int stance = GuardStances.form(player);
 			if (stance == GuardStances.HANGING) {
 				// (Hellish Quart picks) the hanging guard: the hand high, the point dropped across
@@ -249,6 +253,8 @@ public final class FirstPersonCombatStance {
 				tPitch += 16.0F;
 				tRoll -= 12.0F;
 			}
+		}
+		if (hand == InteractionHand.MAIN_HAND) {
 			// Mid-fight Q throw wind-up, or a held blow's (HeavyHold): cock the weapon back and up-outward
 			float wind = Math.max(WeaponThrowClient.windup(partialTicks), FirstPersonCompat.bodyShown() ? 0.0F : wind(player, partialTicks));
 			if (wind > 0.001F) {
@@ -262,20 +268,23 @@ public final class FirstPersonCombatStance {
 			}
 		}
 
-		if (hand == InteractionHand.MAIN_HAND) {
-			float alpha = smoothStep();
-			curX = Mth.lerp(alpha, curX, tx);
-			curY = Mth.lerp(alpha, curY, ty);
-			curZ = Mth.lerp(alpha, curZ, tz);
-			curPitch = Mth.lerp(alpha, curPitch, tPitch);
-			curYaw = Mth.lerp(alpha, curYaw, tYaw);
-			curRoll = Mth.lerp(alpha, curRoll, tRoll);
-			tx = curX;
-			ty = curY;
-			tz = curZ;
-			tPitch = curPitch;
-			tYaw = curYaw;
-			tRoll = curRoll;
+		if (hand == InteractionHand.MAIN_HAND || pair) {
+			// each hand eased on its own (a pair's off hand follows the lines too)
+			int h = hand == InteractionHand.MAIN_HAND ? 0 : 1;
+			float[] cur = CUR[h];
+			float alpha = smoothStep(h);
+			cur[0] = Mth.lerp(alpha, cur[0], tx);
+			cur[1] = Mth.lerp(alpha, cur[1], ty);
+			cur[2] = Mth.lerp(alpha, cur[2], tz);
+			cur[3] = Mth.lerp(alpha, cur[3], tPitch);
+			cur[4] = Mth.lerp(alpha, cur[4], tYaw);
+			cur[5] = Mth.lerp(alpha, cur[5], tRoll);
+			tx = cur[0];
+			ty = cur[1];
+			tz = cur[2];
+			tPitch = cur[3];
+			tYaw = cur[4];
+			tRoll = cur[5];
 		}
 
 		// a blow on your guard, or yours turned by one (BlockJolt)
@@ -433,10 +442,10 @@ public final class FirstPersonCombatStance {
 		return windShown;
 	}
 
-	private static float smoothStep() {
+	private static float smoothStep(int hand) {
 		long now = System.nanoTime();
-		float dt = lastNanos == 0L ? 0.016F : Math.min(0.1F, (now - lastNanos) / 1.0E9F);
-		lastNanos = now;
+		float dt = LAST_NANOS[hand] == 0L ? 0.016F : Math.min(0.1F, (now - LAST_NANOS[hand]) / 1.0E9F);
+		LAST_NANOS[hand] = now;
 		return 1.0F - (float)Math.exp(-SMOOTH * dt);
 	}
 }
