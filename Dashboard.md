@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 15:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 16:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3765 Your guild's trips, the fallen, and leading them yourself (Kingdoms, 2026-12-18)
+- [ ] #3764 A-Life meetings: fights, fires and trade out of sight, and what's left behind (Kingdoms, 2026-12-18)
+- [ ] #3763 Siege engines part 10: the covered ram (Kingdoms, 2026-12-18)
 - [ ] #3762 Your guild's members live at your tavern (Kingdoms, 2026-12-18)
 - [ ] #3761 Siege engines part 9: the arrow cart (Kingdoms, 2026-12-18)
 - [ ] #3760 Gun jams: every modern gun, twice as often wet, three kinds, R clears, NPCs jam too (Powers, Kingdoms, 2026-12-18)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3708 Overworld wakeups: who else finds you (Powers, Kingdoms, 2026-12-18)
 - [ ] #3707 Hand of God folded into Nadir (Powers, Kingdoms, 2026-12-18)
 - [ ] #3706 unarmed animations: torn clips out, plain fists box, stance walk and running guard, easing (Powers, Kingdoms, 2026-12-18)
-- [ ] #3705 Faster new land: carver biomes and Dynamic Waters' biome checks worked out once (Powers, 2026-12-18)
-- [ ] #3704 unarmed pace by Finesse, both fists in the default strings (Powers, Kingdoms, 2026-12-18)
-- [ ] #3702 Fighting knuckles, the Rimeclaw and the Glass Gauntlet worn over the fist (Powers, 2026-12-18)
-- …and 1657 older ones.
+- …and 1660 older ones.
 
 ## Health
 
