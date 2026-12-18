@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Trebuchet extends SiegeEngine {
 	/** Turns of the winch to bring the arm down, then the load: the steps. */
-	static final int WINCHES = 4, STEPS = WINCHES + 1;
+	public static final int WINCHES = 4, STEPS = WINCHES + 1;
 	/** How fast the stone leaves the sling (blocks per tick); it falls as a mangonel's stone does. */
 	static final double SPEED = 2.0;
 	/** Its stone's blow and breach, and a fire pot's. */
