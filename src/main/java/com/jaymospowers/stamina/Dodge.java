@@ -369,8 +369,9 @@ public final class Dodge {
 	 * ({@link Crawl#crawling}; Andy, 2026-11-28: "you shouldnt be able to dash while prone").
 	 */
 	public static boolean canDodge(Player player) {
+		// (no dodging on a leg with a blade stuck in it: Lodged)
 		return player.onGround() && Ledge.canHang(player) && !Ledge.onLedge(player) && !player.isUsingItem() && Breaks.legsUsable(player)
-			&& !Crawl.crawling(player);
+			&& !Crawl.crawling(player) && !com.jaymospowers.armory.Lodged.inLeg(player);
 	}
 
 	/**

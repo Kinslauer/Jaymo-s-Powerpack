@@ -552,7 +552,9 @@ public final class Guard {
 		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
 		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
 		// (guard stances: a longer window on the line the stance covers, a shorter one on the line it leaves open)
-		return timing(player, attacker, projectile, shot(direct), held - GuardStances.parryShift(player, source));
+		// (a blade stuck in an arm makes the guard slower: the parry comes late, LodgedHurts)
+		return timing(player, attacker, projectile, shot(direct), held - GuardStances.parryShift(player, source)
+			+ com.jaymoskitchen.pw.armory.LodgedHurts.guardLag(player));
 	}
 
 	/** {@link #timing(ServerPlayer, DamageSource, int)} for a blow known by its parts ({@code shot}: a gun's, never parried). */

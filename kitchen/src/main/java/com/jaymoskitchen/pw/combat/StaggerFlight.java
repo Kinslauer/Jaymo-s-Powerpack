@@ -104,6 +104,11 @@ public final class StaggerFlight {
 		return !FLIGHTS.isEmpty() && FLIGHTS.containsKey(mob) && mob.isAlive() && !DarktideStatus.stunned(mob) && !Downed.isDowned(mob);
 	}
 
+	/** {@code mob} runs off from {@code by} to heal, as a broken stagger sends it (a wild animal with a blade stuck in it). */
+	public static boolean runOff(ServerLevel level, Mob mob, @Nullable LivingEntity by) {
+		return start(level, mob, by, false);
+	}
+
 	/**
 	 * {@code mob} breaks and runs from {@code by} (null: from where it stands): to die alone ({@code hole}) or to heal. One
 	 * already running to heal that is now dying goes to its hole instead. False if it can't run (it isn't a walker).

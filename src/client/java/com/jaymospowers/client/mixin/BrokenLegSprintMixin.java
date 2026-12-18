@@ -9,13 +9,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A broken leg stops a sprint on your own client too ({@link Breaks#NO_SPRINT}, from the server's reading of it), so the
- * sprint never starts and snaps back, as it did when only the server stopped it.
+ * sprint never starts and snaps back, as it did when only the server stopped it. So does a blade stuck in a leg (Lodged).
  */
 @Mixin(LocalPlayer.class)
 abstract class BrokenLegSprintMixin {
 	@Inject(method = "isSprintingPossible", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$brokenLeg(boolean allowedInWater, CallbackInfoReturnable<Boolean> cir) {
-		if (((LocalPlayer) (Object) this).hasAttached(Breaks.NO_SPRINT)) {
+		LocalPlayer self = (LocalPlayer) (Object) this;
+		if (self.hasAttached(Breaks.NO_SPRINT) || com.jaymospowers.armory.Lodged.inLeg(self)) {
 			cir.setReturnValue(false);
 		}
 	}

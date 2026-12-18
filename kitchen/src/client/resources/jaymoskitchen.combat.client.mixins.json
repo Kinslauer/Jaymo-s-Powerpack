@@ -4,6 +4,7 @@
 	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"LodgedSprintMixin",
 		"ArmedAvatarRendererMixin",
 		"GuiFigureMixin",
 		"ArmedModelFeatureRendererMixin",

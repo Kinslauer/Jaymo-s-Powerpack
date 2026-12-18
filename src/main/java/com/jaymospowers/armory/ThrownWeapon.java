@@ -370,13 +370,12 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 				}
 			}
 		}
-		// a weapon that bites and leaves what it struck alive stays in it, where it struck (Lodged): not one that comes back to
-		// the hand, a copy nobody may take up (a twin baton), or one out of the Pocket Arsenal's rift
+		// a weapon that bites and leaves what it struck alive stays in it, where it struck, or hard armour turns it to their
+		// feet (Lodged): not one that comes back to the hand, a copy nobody may take up (a twin baton), or one out of the
+		// Pocket Arsenal's rift. The combat-mode throw always has the charge to stick.
 		if (hurt && !this.comesBack && this.pickup != AbstractArrow.Pickup.DISALLOWED && !com.jaymospowers.power.arsenal.Summoned.is(this.getPickupItemStackOrigin())
-			&& entity instanceof LivingEntity living && Lodged.thrownIn(living, this.getPickupItemStackOrigin(), hitResult.getLocation(),
+			&& entity instanceof LivingEntity living && Lodged.stickThrown(this, living, this.getPickupItemStackOrigin(), hitResult.getLocation(),
 			this.getDeltaMovement())) {
-			this.playSound(SoundEvents.TRIDENT_HIT, 0.8F, 0.9F);
-			this.discard();
 			return;
 		}
 		if (hurt && this.glance(entity)) {

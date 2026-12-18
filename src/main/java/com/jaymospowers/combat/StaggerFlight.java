@@ -106,6 +106,14 @@ public final class StaggerFlight {
 	}
 
 	/**
+	 * {@code mob} runs off from {@code by} to heal, as a broken stagger sends it (a timid one with a blade stuck in it,
+	 * {@code LodgedHurts}). False if it can't run.
+	 */
+	public static boolean runOff(ServerLevel level, Mob mob, @Nullable LivingEntity by) {
+		return start(level, mob, by, false);
+	}
+
+	/**
 	 * {@code mob} breaks and runs from {@code by} (null: from where it stands): to die alone ({@code hole}) or to heal. One
 	 * already running to heal that is now dying goes to its hole instead. False if it can't run (it isn't a walker).
 	 */

@@ -50,10 +50,12 @@ final class ActionWheelScreen extends Screen {
 		TIE_HAIR = 23,
 		// (Andy, 2026-12-12: "a new stance skill on the wheel that you save strings to... in the ] menu allows for it to swap
 		// mid fight") saved strings, worn and swapped from a small wheel of their own (client.combat.StanceWheelScreen)
-		STANCES = 24;
+		STANCES = 24,
+		// (Andy's pick, 2026-12-18) a blade stuck in you out, shown only while one is (armory.Lodged)
+		PULL_OUT = 25;
 	private static final String[] IDS = {"sit", "wave", "taunt", "clap", "whistle", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "combat", "grip", "weapon_string", "lie_down", "shadowbox", "stance_view",
-		"climb_view", "run_fov", "exec_camera", "gore", "tie_hair", "stances"};
+		"climb_view", "run_fov", "exec_camera", "gore", "tie_hair", "stances", "pull_out"};
 
 	/** The two slices, clockwise from the top. */
 	private static final int SKILLS = 0, GESTURES = 1;
@@ -69,7 +71,7 @@ final class ActionWheelScreen extends Screen {
 	private static final int POINTER = NIGHT ? 0xFFE0E0E0 : 0xFF404040;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
-		{COMBAT, GRIP, WEAPON_STRING, STANCES, STANCE_VIEW, CLIMB_VIEW, RUN_FOV, EXEC_VIEW, GORE_VIEW},
+		{COMBAT, GRIP, WEAPON_STRING, STANCES, PULL_OUT, STANCE_VIEW, CLIMB_VIEW, RUN_FOV, EXEC_VIEW, GORE_VIEW},
 		{SIT, LIE_DOWN, SHADOWBOX, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, TIE_HAIR, EXPRESSIONS}};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
@@ -124,6 +126,7 @@ final class ActionWheelScreen extends Screen {
 	private static boolean usable(Player player, int slot) {
 		return switch (slot) {
 			case WEAPON_STRING, STANCES -> StringPicks.canPick(player);
+			case PULL_OUT -> !com.jaymoskitchen.pw.armory.Lodged.stuck(player).isEmpty();
 			default -> true;
 		};
 	}
@@ -171,6 +174,7 @@ final class ActionWheelScreen extends Screen {
 		return switch (slot) {
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
+			case PULL_OUT -> Items.ARROW;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case STANCES -> Items.ARMOR_STAND;
 			case SIT -> Items.OAK_STAIRS;
@@ -357,6 +361,8 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> CombatModeClient.toggle();
 			// the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymoskitchen.pw.combat.Grip.Switch());
+			// the last blade stuck in you out: it hurts, but ends what it was doing to you (armory.Lodged)
+			case PULL_OUT -> ClientPlayNetworking.send(new com.jaymoskitchen.pw.armory.Lodged.PullOwn());
 			// the Strings screen: pick the blows of every string (combat.StringPicks)
 			case WEAPON_STRING -> {
 				if (player instanceof LocalPlayer local && StringPicks.canPick(local)) {

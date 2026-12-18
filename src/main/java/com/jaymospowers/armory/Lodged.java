@@ -2,6 +2,7 @@ package com.jaymospowers.armory;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.finisher.Finishers;
+import com.jaymospowers.core.wounds.BodyPart;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,7 +31,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.jspecify.annotations.Nullable;
@@ -59,6 +64,13 @@ import net.minecraft.world.phys.Vec3;
  * Through {@link #STAB_THROUGH}, Executioner {@link #EXECUTIONER}, each shrinking with the bladed kills you've made
  * ({@link #KILLS}). It stays standing in the body until you go and take it.</li>
  * </ul>
+ * Andy (2026-12-18, a clip of a dagger bouncing off an NPC): "Thrown bladed weapons that land should embed within targets
+ * and make it harder for them to continue fighting before removing." His picks: anything with an edge or a point sticks
+ * ({@link #biting}), from either throw (Hold Drop to Throw KKP's hold-Q too, {@code HoldDropLodgeMixin}, and a trident),
+ * once the throw had half a charge; hard armour where it lands can turn it ({@link #turned}), and then it drops at their
+ * feet. It hinders by where it went in ({@link LodgedHurts}): the head, an arm ({@link #ARM_L}, {@link #ARM_R}), a leg
+ * ({@link #LEG_L}, {@link #LEG_R}) or the body. Pulling one out ends that and leaves a bleeding cut, deeper for a big blade
+ * or the head ({@code TakenCare.bleedPulled}).
  */
 public final class Lodged {
 	/** Most weapons stuck in one body. */
@@ -81,11 +93,26 @@ public final class Lodged {
 
 	/** Where each stuck weapon sits ({@link #spotFor}), one for each in {@link #LODGED}; a missing one sits where its place in line says. */
 	public static final int BACK = -1, CHEST = 3, FACE = 4, NAPE = 5;
+	/** The limbs' spots: the left and right arm, the left and right leg (only on bodies that have them, {@link #spotFor}). */
+	public static final int ARM_L = 6, ARM_R = 7, LEG_L = 8, LEG_R = 9;
+	/** What a spot is part of ({@link #region}): the head, an arm, a leg, the trunk. */
+	public static final int HEAD = 0, ARM = 1, LEG = 2, TRUNK = 3;
 	/** Words in an item's name that make a thrown weapon bite and stay in (besides the axes). */
 	static final String[] BITING_WORDS = {"dagger", "knife", "kunai", "hatchet", "cleaver", "tomahawk", "throwing_axe", "throwing_star",
 		"shuriken", "sickle", "claw_hammer"};
+	/** Words for a point or an edge in a weapon's name, for those {@code Dismember.blade} doesn't know by tag (unless it's blunt). */
+	static final String[] POINT_WORDS = {"spear", "javelin", "pike", "lance", "trident", "harpoon", "dart", "glaive", "halberd", "scythe",
+		"sword", "blade", "katana", "rapier", "sabre", "saber", "scimitar", "machete", "dirk", "stiletto", "tanto", "shiv"};
 	/** A thrown weapon that struck at or above this share of the body's height struck the head. */
 	static final float HEAD_FROM = 0.78F;
+	/** Under this share of the body's height it struck a leg (on a body that has legs). */
+	static final float LEG_UNDER = 0.4F;
+	/** This far to one side of the middle (blocks, across the body), between the legs and the head, it struck an arm. */
+	static final double ARM_OUT = 0.18;
+	/** A throw sticks only with at least this much of a full charge behind it (Hold Drop to Throw's hold-Q). */
+	public static final float STICK_CHARGE = 0.5F;
+	/** Hard armour where it lands turns it: this much chance per point of armour, per point of toughness, and at most. */
+	static final float TURN_ARMOR = 0.03F, TURN_TOUGHNESS = 0.1F, TURN_MOST = 0.75F;
 
 	/** What's stuck in a body (shown to everyone). */
 	public static final AttachmentType<List<ItemStack>> LODGED = AttachmentRegistry.create(JaymosPowers.id("lodged"),
@@ -107,6 +134,7 @@ public final class Lodged {
 	}
 
 	public static void init() {
+		LodgedHurts.init();
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof LivingEntity body) {
 				unlodgeArrows(body);
@@ -179,7 +207,48 @@ public final class Lodged {
 		spots.add(spot);
 		body.setAttached(LODGED, List.copyOf(stuck));
 		body.setAttached(SPOTS, List.copyOf(spots));
+		LodgedHurts.track(body);
 		return true;
+	}
+
+	/** What {@code spot} is part of: {@link #HEAD}, {@link #ARM}, {@link #LEG} or {@link #TRUNK} (the back, the chest). */
+	public static int region(int spot) {
+		return switch (spot) {
+			case FACE, NAPE -> HEAD;
+			case ARM_L, ARM_R -> ARM;
+			case LEG_L, LEG_R -> LEG;
+			default -> TRUNK;
+		};
+	}
+
+	/** How many weapons are stuck in {@code body}'s {@link #region}s, by region (head, arm, leg, trunk). Either side (synced). */
+	public static int[] counts(LivingEntity body) {
+		int[] counts = new int[4];
+		List<ItemStack> stuck = stuck(body);
+		if (stuck.isEmpty()) {
+			return counts;
+		}
+		for (int spot : spots(body, stuck.size())) {
+			counts[region(spot)]++;
+		}
+		return counts;
+	}
+
+	/** Whether something is stuck in one of {@code body}'s legs (no sprinting, no dodging). Either side. */
+	public static boolean inLeg(LivingEntity body) {
+		return counts(body)[LEG] > 0;
+	}
+
+	/** The body part {@code spot} is in, for the wound pulling it leaves (the trunk for the back and the chest). */
+	public static BodyPart part(int spot) {
+		return switch (spot) {
+			case FACE, NAPE -> BodyPart.HEAD;
+			case ARM_L -> BodyPart.LEFT_ARM;
+			case ARM_R -> BodyPart.RIGHT_ARM;
+			case LEG_L -> BodyPart.LEFT_LEG;
+			case LEG_R -> BodyPart.RIGHT_LEG;
+			default -> BodyPart.BODY;
+		};
 	}
 
 	/** Where the first {@code count} weapons stuck in {@code body} sit (a missing one, or one past a cleared list, at {@link #BACK}). */
@@ -276,17 +345,24 @@ public final class Lodged {
 		public boolean head() {
 			return spot == FACE || spot == NAPE;
 		}
+
+		/** The body part it sat in ({@link Lodged#part}). */
+		public BodyPart part() {
+			return Lodged.part(this.spot);
+		}
 	}
 
 	/** {@code player} pulls the last weapon stuck in {@code body} free. */
 	private static void pull(ServerLevel level, Player player, LivingEntity body) {
-		ItemStack out = takeLast(body);
-		if (out.isEmpty()) {
+		Pulled pulled = takeOne(body);
+		if (pulled == null) {
 			return;
 		}
-		player.setItemInHand(InteractionHand.MAIN_HAND, out);
+		player.setItemInHand(InteractionHand.MAIN_HAND, pulled.stack());
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		body.hurtServer(level, level.damageSources().playerAttack(player), PULL_HURT);
+		// (Andy's pick: pulling it hurts and opens a bleeding cut, deeper for a big blade or the head, but ends the hindrance)
+		com.jaymospowers.core.wounds.TakenCare.bleedPulled(body, pulled);
 		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.8F, 0.7F);
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, body.getX(), body.getY(0.6), body.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
 		if (body instanceof Mob mob) {
@@ -295,18 +371,74 @@ public final class Lodged {
 	}
 
 	/**
-	 * A thrown weapon struck {@code body} and left it alive, at {@code hit}, flying {@code way}: one that bites stays in,
-	 * where it struck. Not in someone in creative or spectator, nor in a body that has no flesh to hold it (an armour stand).
+	 * A thrown weapon ({@code thrown}, carrying {@code weapon}) struck {@code body} and left it alive, at {@code hit}, flying
+	 * {@code way}: one that bites stays in where it struck, or hard armour there turns it and it drops at their feet. Either
+	 * way the thrown one is gone and this is true; false leaves it to bounce off as before (it doesn't bite, there's no room,
+	 * or nothing is there to hold it). Not in someone in creative or spectator, nor in a body that has no flesh to hold it
+	 * (an armour stand).
 	 */
-	static boolean thrownIn(LivingEntity body, ItemStack weapon, Vec3 hit, Vec3 way) {
-		if (!body.isAlive() || !biting(weapon) || body instanceof net.minecraft.world.entity.decoration.ArmorStand
-			|| body instanceof Player player && (player.isCreative() || player.isSpectator())) {
+	public static boolean stickThrown(Entity thrown, LivingEntity body, ItemStack weapon, Vec3 hit, Vec3 way) {
+		if (!(body.level() instanceof ServerLevel level) || !body.isAlive() || !biting(weapon) || weapon.is(ItemTags.ARROWS)
+			|| body instanceof net.minecraft.world.entity.decoration.ArmorStand
+			|| body instanceof Player player && (player.isCreative() || player.isSpectator()) || stuck(body).size() >= MOST) {
 			return false;
 		}
-		return lodge(body, weapon, spotFor(body, hit, way));
+		int spot = spotFor(body, hit, way);
+		if (turned(body, spot)) {
+			ItemEntity dropped = new ItemEntity(level, body.getX(), body.getY() + 0.2, body.getZ(), weapon.copyWithCount(1));
+			dropped.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1, 0.15, (level.getRandom().nextDouble() - 0.5) * 0.1);
+			dropped.setDefaultPickUpDelay();
+			level.addFreshEntity(dropped);
+			level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.ANVIL_LAND, SoundSource.NEUTRAL, 0.3F, 1.8F);
+			level.sendParticles(ParticleTypes.CRIT, hit.x, hit.y, hit.z, 6, 0.1, 0.1, 0.1, 0.2);
+			thrown.discard();
+			return true;
+		}
+		if (!lodge(body, weapon, spot)) {
+			return false;
+		}
+		level.playSound(null, hit.x, hit.y, hit.z, SoundEvents.TRIDENT_HIT, SoundSource.NEUTRAL, 0.8F, 0.9F);
+		LodgedHurts.struck(level, body, spot, thrown instanceof net.minecraft.world.entity.projectile.Projectile projectile
+			&& projectile.getOwner() instanceof LivingEntity by ? by : null);
+		thrown.discard();
+		return true;
 	}
 
-	/** Whether a thrown {@code stack} bites into what it strikes and stays: the axes, and blades and claws by their names. */
+	/**
+	 * Whether hard armour where {@code spot} is turns what struck {@code body} there: the piece worn on that part (a helmet,
+	 * a chestplate for the trunk and arms, leggings), by its armour and its toughness ({@link #TURN_ARMOR},
+	 * {@link #TURN_TOUGHNESS}, at most {@link #TURN_MOST}). Nothing worn there turns nothing.
+	 */
+	static boolean turned(LivingEntity body, int spot) {
+		EquipmentSlot slot = switch (region(spot)) {
+			case HEAD -> EquipmentSlot.HEAD;
+			case LEG -> EquipmentSlot.LEGS;
+			default -> EquipmentSlot.CHEST;
+		};
+		ItemStack worn = body.getItemBySlot(slot);
+		if (worn.isEmpty()) {
+			return false;
+		}
+		double[] hard = new double[2];
+		worn.forEachModifier(slot, (attribute, modifier) -> {
+			if (modifier.operation() != AttributeModifier.Operation.ADD_VALUE) {
+				return;
+			}
+			if (attribute.is(Attributes.ARMOR)) {
+				hard[0] += modifier.amount();
+			} else if (attribute.is(Attributes.ARMOR_TOUGHNESS)) {
+				hard[1] += modifier.amount();
+			}
+		});
+		float chance = Math.min(TURN_MOST, (float) (hard[0] * TURN_ARMOR + hard[1] * TURN_TOUGHNESS));
+		return chance > 0.0F && body.getRandom().nextFloat() < chance;
+	}
+
+	/**
+	 * Whether a thrown {@code stack} bites into what it strikes and stays: anything with an edge or a point (Andy's pick:
+	 * swords, daggers, knives, axes, spears, javelins, tridents, sickles, throwing stars), and the old biters by name (a
+	 * claw hammer); a blunt weapon bounces off and staggers as ever.
+	 */
 	public static boolean biting(ItemStack stack) {
 		if (stack.isEmpty()) {
 			return false;
@@ -320,17 +452,47 @@ public final class Lodged {
 				return true;
 			}
 		}
+		if (com.jaymospowers.core.wounds.Knockout.isBlunt(stack)) {
+			return false;
+		}
+		if (com.jaymospowers.core.Dismember.blade(stack) || stack.is(ItemTags.SPEARS) || stack.is(Items.TRIDENT)
+			|| KnifeGuard.isKnife(stack.getItem()) || KnifeGuard.isSpear(stack.getItem())) {
+			return true;
+		}
+		for (String word : POINT_WORDS) {
+			if (path.contains(word)) {
+				return true;
+			}
+		}
 		return false;
 	}
 
-	/** Where something flying {@code way} that struck {@code body} at {@code hit} sits: the head or the trunk, from in front or behind. */
+	/**
+	 * Where something flying {@code way} that struck {@code body} at {@code hit} sits: the head (the face or the back of
+	 * it); low down, a leg, and to one side between, an arm (on a body that has them, by its wounds' body plan); else the
+	 * trunk, from in front or behind.
+	 */
 	static int spotFor(LivingEntity body, Vec3 hit, Vec3 way) {
 		double yaw = Math.toRadians(body.yBodyRot);
 		double forwardX = -Math.sin(yaw), forwardZ = Math.cos(yaw);
 		// flying against the way it faces: it came from in front
 		boolean front = way.x * forwardX + way.z * forwardZ < 0.0;
-		boolean head = hit.y >= body.getY() + body.getBbHeight() * HEAD_FROM;
-		return head ? front ? FACE : NAPE : front ? CHEST : BACK;
+		double up = (hit.y - body.getY()) / Math.max(0.1, body.getBbHeight());
+		if (up >= HEAD_FROM) {
+			return front ? FACE : NAPE;
+		}
+		// across the body: its own right is to the right of the way it faces
+		double rightX = -Math.cos(yaw), rightZ = -Math.sin(yaw);
+		double across = (hit.x - body.getX()) * rightX + (hit.z - body.getZ()) * rightZ;
+		com.jaymospowers.core.wounds.BodyPlan plan = com.jaymospowers.core.wounds.BodyPlan.of(body);
+		if (plan != null && up < LEG_UNDER && plan.index(BodyPart.LEFT_LEG) >= 0 && plan.index(BodyPart.RIGHT_LEG) >= 0) {
+			return across >= 0.0 ? LEG_R : LEG_L;
+		}
+		if (plan != null && Math.abs(across) > ARM_OUT * body.getBbWidth() / 0.6 && plan.index(BodyPart.LEFT_ARM) >= 0
+			&& plan.index(BodyPart.RIGHT_ARM) >= 0) {
+			return across > 0.0 ? ARM_R : ARM_L;
+		}
+		return front ? CHEST : BACK;
 	}
 
 	/** Called as a mob finishes spawning: a natural zombie may rise with a weapon in it. */

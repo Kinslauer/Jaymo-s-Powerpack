@@ -418,7 +418,7 @@ public final class TakenCare {
 		}
 		List<ItemStack> out = new ArrayList<>();
 		for (Lodged.Pulled pulled : Lodged.takeAll(body)) {
-			Bleeding.open(body, pulled.head() ? BodyPart.HEAD : BodyPart.BODY, false);
+			Bleeding.open(body, pulled.part(), false);
 			out.add(pulled.stack());
 			if (leave && body.level() instanceof ServerLevel level) {
 				ItemEntity item = new ItemEntity(level, body.getX(), body.getY() + 0.2, body.getZ(), pulled.stack());
@@ -489,15 +489,23 @@ public final class TakenCare {
 			return;
 		}
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-		BodyPart part = pulled.head() ? BodyPart.HEAD : BodyPart.BODY;
+		BodyPart part = pulled.part();
 		Wounds.hurtPart(player, part, pulled.head() ? HEAD_HURT : BLADE_HURT, null);
-		Bleeding.openPulled(player, part, big(pulled.stack()) ? BIG_BLADE_LAYERS : SMALL_BLADE_LAYERS);
+		bleedPulled(player, pulled);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.8F, 0.7F);
 		level.sendParticles(net.minecraft.core.particles.ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY(0.6), player.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
 		give(player, pulled.stack());
 	}
 
 	/** An axe, a sword or a great blade (Andy: "more bleed for axes or daggers/larger blades"); a knife or a dart is small. */
+	/**
+	 * A blade just pulled out of {@code body} (by them, by someone else, or wrenched out by an NPC itself): a bleeding cut
+	 * where it was, deeper ({@link #BIG_BLADE_LAYERS}) for an axe, a big blade or the head (Andy's pick, 2026-12-18).
+	 */
+	public static void bleedPulled(LivingEntity body, Lodged.Pulled pulled) {
+		Bleeding.openPulled(body, pulled.part(), big(pulled.stack()) || pulled.head() ? BIG_BLADE_LAYERS : SMALL_BLADE_LAYERS);
+	}
+
 	private static boolean big(ItemStack stack) {
 		return stack.is(ItemTags.AXES) || stack.is(ItemTags.SWORDS) || Bleeding.rends(stack);
 	}
