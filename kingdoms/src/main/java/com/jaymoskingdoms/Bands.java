@@ -425,6 +425,31 @@ final class Bands {
 		}
 	}
 
+	/**
+	 * (A-Life c5, {@link RideAlong}) Band {@code b}, in the world, is set down about {@code to} (its people a few blocks apart,
+	 * on the ground there): someone riding with it slept the way. False if none of it is in the world.
+	 */
+	static boolean carry(ServerLevel level, Band b, Vec3 to) {
+		boolean any = false;
+		int n = 0;
+		for (Member m : b.members()) {
+			if (!m.inWorld() || !(level.getEntity(UUID.fromString(m.uuid())) instanceof Mob mob) || !mob.isAlive()) {
+				continue;
+			}
+			double a = n++ * 1.3;
+			BlockPos spot = BlockPos.containing(to.x + Math.cos(a) * 3.0, to.y, to.z + Math.sin(a) * 3.0);
+			BlockPos ground = Construction.standable(level, level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot), 3);
+			mob.getNavigation().stop();
+			mob.teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5);
+			any = true;
+		}
+		if (any) {
+			put(level.getServer(), b.at(BlockPos.containing(to)));
+			PROGRESS.remove(b.id());
+		}
+		return any;
+	}
+
 	/** The band {@code e} belongs to, if it's one of a board band's people. */
 	static @Nullable Band of(Entity e) {
 		String id = e.getAttached(BAND_OF);
@@ -805,8 +830,8 @@ final class Bands {
 	static BoardPlaces.@Nullable Place choose(ServerLevel level, Band b, BandKind kind) {
 		MinecraftServer server = level.getServer();
 		boolean dark = night(level);
-		// people at dusk: a night place
-		if (kind != BandKind.MONSTERS && evening(level)) {
+		// people at dusk, or in a great storm, a blood moon or a quake (BoardLand, Andy's c2): a night place
+		if (kind != BandKind.MONSTERS && (evening(level) || BoardLand.hazard(level, b.at()) != null)) {
 			return nightPlace(server, b, kind);
 		}
 		// (l1) beasts go to ground in a thunderstorm
@@ -954,7 +979,7 @@ final class Bands {
 	}
 
 	/** At dusk: home if near, else the nearest roof (bandits: their camp, else out in the wild). */
-	private static BoardPlaces.@Nullable Place nightPlace(MinecraftServer server, Band b, BandKind kind) {
+	static BoardPlaces.@Nullable Place nightPlace(MinecraftServer server, Band b, BandKind kind) {
 		BoardPlaces.Place home = home(server, b);
 		if (home != null && home.dist(b.at()) <= NIGHT_HOME) {
 			return home;
@@ -1054,8 +1079,8 @@ final class Bands {
 			arrive(level, b.at(lead.blockPosition()), kind);
 			return;
 		}
-		if (kind == BandKind.NAMED && NamedParties.waiting(level, b, lead)) {
-			// (a named party waits for the one walking with it)
+		if (kind == BandKind.NAMED && NamedParties.waiting(level, b, lead) || RideAlong.holds(level, RideAlong.BAND, b.id(), lead)) {
+			// (a named party waits for the one walking with it; any band for one who paid to ride along: RideAlong)
 			PROGRESS.remove(b.id());
 			return;
 		}

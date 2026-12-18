@@ -200,10 +200,15 @@ final class Meetings {
 				}
 				MET.put(pair, now);
 				try {
+					// (Andy's c4) a well, a crossroads shrine, a road's fire: bands of different sides stop at it together; mostly
+					// they share it, now and then they fall out over it
+					BoardPlaces.Place spot = BoardLand.contested(server, mid);
 					if (hostile(level, a, ra, b, rb)) {
-						busy.addAll(fight(level, a, ra, b, rb, mid, busy));
+						busy.addAll(fight(level, a, ra, b, rb, mid, busy, null));
+					} else if (spot != null && BoardLand.quarrel(level, a, ra, b, rb)) {
+						busy.addAll(fight(level, a, ra, b, rb, mid, busy, BoardLand.QUARREL));
 					} else if (friends(server, a, ra, b, rb)) {
-						gather(level, a, ra, b, rb, mid);
+						gather(level, a, ra, b, rb, mid, spot != null);
 						busy.add(a.key());
 						busy.add(b.key());
 					}
@@ -267,7 +272,8 @@ final class Meetings {
 			return ra != rb;
 		}
 		if (ra == Role.PATROL && rb == Role.PATROL) {
-			return Wars.enemies(level.getServer(), home(a.side()), home(b.side()));
+			// (Andy's c3) rival realms' patrols come to blows now and then too, short of war
+			return Wars.enemies(level.getServer(), home(a.side()), home(b.side())) || BoardLand.rivalsClash(level, home(a.side()), home(b.side()));
 		}
 		// (a named party fighting for a realm at war takes on the enemy's patrols: NamedParties)
 		if (ra == Role.PATROL && rb == Role.ADVENTURER || ra == Role.ADVENTURER && rb == Role.PATROL) {
@@ -440,6 +446,14 @@ final class Meetings {
 		return out;
 	}
 
+	private static List<String> sides(List<Part> side) {
+		List<String> out = new ArrayList<>();
+		for (Part p : side) {
+			out.add(p.u().side());
+		}
+		return out;
+	}
+
 	private static int power(List<Part> side) {
 		int n = 0;
 		for (Part p : side) {
@@ -460,7 +474,8 @@ final class Meetings {
 	}
 
 	/** {@code a} and {@code b} fight it out on paper at {@code at}: the keys of every record in it (empty if it didn't come to it). */
-	private static List<String> fight(ServerLevel level, Board.Unseen a, Role ra, Board.Unseen b, Role rb, BlockPos at, Set<String> busy) {
+	private static List<String> fight(ServerLevel level, Board.Unseen a, Role ra, Board.Unseen b, Role rb, BlockPos at, Set<String> busy,
+		@Nullable String as) {
 		List<Part> sa = side(level, a, ra, b, busy), sb = side(level, b, rb, a, busy);
 		if (sa.isEmpty() || sb.isEmpty()) {
 			return List.of();
@@ -556,7 +571,7 @@ final class Meetings {
 			all.addAll(bring);
 			level.setAttached(PENDING, List.copyOf(all));
 		}
-		String what = rw == Role.MONSTER ? "mauled" : rl == Role.MONSTER ? "beasts_slain" : rw == Role.CAMP ? "ambush"
+		String what = as != null ? as : rw == Role.MONSTER ? "mauled" : rl == Role.MONSTER ? "beasts_slain" : rw == Role.CAMP ? "ambush"
 			: rl == Role.CAMP ? "bandits_hunted" : "border_clash";
 		// (w1, w2) word of it goes out from here; someone of name dead is word of its own
 		String word = RoadWord.fight(level, what, w, l, beast, at, count);
@@ -587,6 +602,8 @@ final class Meetings {
 			}
 		}
 		note(level, new Event(now, what, at, name(level.getServer(), w), w.side(), name(level.getServer(), l), l.side(), count));
+		// (Andy's c3) realms' patrols coming to blows sour their realms; realms' people beating off bandits together warm them
+		BoardLand.fought(level, what, sides(sa), ra, sides(sb), rb);
 		fights++;
 		fell += count;
 		JaymosKingdoms.LOGGER.debug("[board] {} {} beat {} {} near {} {}: {} fell, {} records in it", w.by().kind(), w.id(), l.by().kind(), l.id(),
@@ -634,14 +651,15 @@ final class Meetings {
 
 	// ---- friends (m4) ---------------------------------------------------------------------------------------------------
 
-	private static void gather(ServerLevel level, Board.Unseen a, Role ra, Board.Unseen b, Role rb, BlockPos at) {
+	private static void gather(ServerLevel level, Board.Unseen a, Role ra, Board.Unseen b, Role rb, BlockPos at, boolean spot) {
 		MinecraftServer server = level.getServer();
 		long now = level.getGameTime();
 		RandomSource random = level.getRandom();
 		boolean aBand = a.by().kind().equals("band"), bBand = b.by().kind().equals("band");
 		boolean dusk = Bands.evening(level);
-		if (aBand && bBand || dusk) {
-			// a fire shared: bands stop together a while, and anyone met at dusk stops the night where they are
+		if (aBand && bBand || dusk || spot && (aBand || bBand)) {
+			// a fire shared: bands stop together a while, and anyone met at dusk stops the night where they are; at a well, a
+			// shrine, a crossroads fire (c4), a band stops a while with whoever it meets there
 			long until = now + FIRE_LEAST + random.nextInt((int)FIRE_MORE + 1);
 			for (Board.Unseen u : List.of(a, b)) {
 				if (u.by().kind().equals("band")) {
@@ -680,6 +698,21 @@ final class Meetings {
 			}
 			if (done) {
 				note(level, new Event(now, "trade", at, name(server, caravan), caravan.side(), name(server, other), other.side(), 0));
+				trades++;
+			}
+		}
+		// (c4) at a well, a shrine or a crossroads fire, hunters sell their game to the band they share it with (paid at home)
+		if (spot && aBand && bBand) {
+			Bands.Band x = Bands.bands(server).get(a.id()), y = Bands.bands(server).get(b.id());
+			Bands.Band hunters = x != null && x.kindOf() == Bands.BandKind.HUNTERS && x.load() > 0 ? x
+				: y != null && y.kindOf() == Bands.BandKind.HUNTERS && y.load() > 0 ? y : null;
+			Bands.Band buyer = hunters == x ? y : x;
+			Bands.BandKind bk = buyer == null ? null : buyer.kindOf();
+			if (hunters != null && bk != null && bk != Bands.BandKind.MONSTERS && bk != Bands.BandKind.BANDITS && bk != Bands.BandKind.HUNTERS) {
+				Bands.put(server, hunters.load(0));
+				pay(level, hunters.home(), hunters.load());
+				Board.Unseen h = hunters == x ? a : b, o = hunters == x ? b : a;
+				note(level, new Event(now, "trade", at, name(server, h), h.side(), name(server, o), o.side(), 0));
 				trades++;
 			}
 		}

@@ -1257,6 +1257,16 @@ final class Caravans {
 			}
 			return;
 		}
+		if (waitsForRider(level, c.id(), carts.getFirst()[0])) {
+			// (A-Life c5) one riding with it has fallen behind: the column stands for them
+			for (Entity[] cart : carts) {
+				HEADING.put(cart[0].getUUID(), cart[0].position());
+			}
+			for (PathfinderMob g : guards) {
+				HEADING.remove(g.getUUID());
+			}
+			return;
+		}
 		// ((0.7.490) any player keeping it company on the road is an escort: only while it is moving, not while it stands loading)
 		TradeRoutes.escort(level, c, lead);
 		if (d <= ARRIVE) {
@@ -1784,6 +1794,105 @@ final class Caravans {
 	/** One of a caravan's carters or guards (no one on its fiefdom's roster): (0.7.294) a folk or a villager. */
 	static boolean isCaravanFolk(Worker folk) {
 		return TASK.equals(folk.task());
+	}
+
+	/** (A-Life c5, {@link RideAlong}) The caravan in the world that {@code e} is one of (a carter, horse, cart or guard), or -1. */
+	static int liveOf(Entity e) {
+		if (!e.entityTags().contains(TAG)) {
+			return -1;
+		}
+		for (String tag : e.entityTags()) {
+			if (tag.startsWith(TAG_OF)) {
+				String rest = tag.substring(TAG_OF.length());
+				int dot = rest.indexOf('.');
+				try {
+					int id = Integer.parseInt(dot < 0 ? rest : rest.substring(0, dot));
+					Live live = LIVE.get(id);
+					return live != null && live.stamp.equals(tag) ? id : -1;
+				} catch (NumberFormatException x) {
+					return -1;
+				}
+			}
+		}
+		return -1;
+	}
+
+	/** (A-Life c5) Where caravan {@code id} is bound just now, or null if it's no more. */
+	static @Nullable BlockPos bound(MinecraftServer server, int id) {
+		Caravan c = get(server, id);
+		Faction home = c == null ? null : Factions.get(server, c.home());
+		Faction lord = c == null ? null : Factions.get(server, c.lord());
+		return c == null || home == null || lord == null ? null : goal(server, c, home, lord);
+	}
+
+	/** (A-Life c5) The first of caravan {@code id}'s carters in the world, up and about; null if none. */
+	static @Nullable Entity master(ServerLevel level, int id) {
+		Live live = LIVE.get(id);
+		if (live == null) {
+			return null;
+		}
+		for (UUID[] ids : live.carts) {
+			Entity carter = level.getEntity(ids[0]);
+			if (carter != null && carter.isAlive()) {
+				return carter;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * (A-Life c5, {@link RideAlong}) Caravan {@code id}, in the world, is set down about {@code to}: its carts in a column
+	 * behind it toward {@code from}, its guards beside them (someone riding with it slept the way). False if it isn't in the
+	 * world.
+	 */
+	static boolean carry(ServerLevel level, int id, Vec3 from, Vec3 to) {
+		Live live = LIVE.get(id);
+		Caravan c = get(level.getServer(), id);
+		if (live == null || c == null) {
+			return false;
+		}
+		Vec3 flat = new Vec3(from.x - to.x, 0.0, from.z - to.z);
+		Vec3 back = flat.lengthSqr() > 1.0E-3 ? flat.normalize() : new Vec3(1.0, 0.0, 0.0);
+		Vec3 right = new Vec3(-back.z, 0.0, back.x);
+		int i = 0;
+		Vec3 last = to;
+		for (UUID[] ids : live.carts) {
+			Entity carter = level.getEntity(ids[0]), horse = level.getEntity(ids[1]), wagon = level.getEntity(ids[2]);
+			if (carter == null || !carter.isAlive() || horse == null || !horse.isAlive() || wagon == null || wagon.isRemoved()) {
+				continue;
+			}
+			Vec3 spot = to.add(back.scale(i++ * 5.0));
+			BlockPos at = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot)), 3);
+			Cavalry.teleport(carter, at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+			if (horse != carter && carter.getVehicle() != horse) {
+				horse.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+			}
+			if (wagon != horse) {
+				wagon.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, horse.getYRot(), 0.0F);
+			}
+			last = Vec3.atBottomCenterOf(at);
+		}
+		int g = 0;
+		for (UUID uuid : live.guards) {
+			if (level.getEntity(uuid) instanceof PathfinderMob guard && guard.isAlive()) {
+				Vec3 spot = to.add(back.scale((g / 2) * 5.0)).add(right.scale(g % 2 == 0 ? 3.0 : -3.0));
+				g++;
+				BlockPos at = Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot)), 3);
+				Cavalry.teleport(guard, at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+			}
+		}
+		if (i == 0) {
+			return false;
+		}
+		put(level.getServer(), c.at(BlockPos.containing(to)));
+		live.best = Double.MAX_VALUE;
+		live.improvedAt = level.getGameTime();
+		return true;
+	}
+
+	/** (A-Life c5, {@link RideAlong}) Whether caravan {@code id} stands for one riding with it to catch up. */
+	private static boolean waitsForRider(ServerLevel level, int id, Entity lead) {
+		return RideAlong.holds(level, RideAlong.CARAVAN, Integer.toString(id), lead);
 	}
 
 	/** A caravan folk, horse or cart loaded from disk that isn't its caravan's now (left in a chunk that unloaded): gone. */
