@@ -62,7 +62,7 @@ import net.minecraft.world.phys.Vec3;
  * your own wounds and those of every creature within {@code BLOOM_HEAL_RADIUS} (they mend {@code BLOOM_HEAL} every
  * {@code BLOOM_HEAL_EVERY} ticks meanwhile).</li>
  * <li>Sneak+R, Put it back as it was (all four abilities unlocked): mark a space, then turn it back ({@link ChronoMend}).</li>
- * <li>Sneak+B, Fast Forward (0.10.111): you and everyone close by leap to the ruined future and back
+ * <li>Sneak+B, Fast Forward (0.10.111): 3 s of rewind and spilling motes, then you and everything inside them leap to the ruined future and back
  * ({@link com.jaymospowers.power.chrono.future.Future}).</li>
  * </ul>
  * The HUD is fed by {@link ChronoSync}.
