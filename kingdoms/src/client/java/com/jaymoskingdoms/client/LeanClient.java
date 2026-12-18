@@ -28,11 +28,19 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 
 /**
  * The client's half of leaning ({@link Lean}): the two keys (Q and E, only while sneaking, crouched or kneeling with Shift held:
  * without it Q still drops and E still opens the inventory), what the server is told, and how far each player has leaned just now, eased so the body and the
  * view swing out and back. The camera ({@code CameraLeanMixin}) and every player's model ({@code AvatarLeanMixin}) read it.
+ * <p>
+ * With a ranged weapon readied (Andy, 2026-12-18: "the lean is for ranged combat too") the keys are the lean's without Shift:
+ * while a bow or crossbow is drawn, a loaded crossbow is in hand, a gun is aimed down its sights, or a javelin or spear is held
+ * back ({@link #aiming}), and after the shot for as long as the key that leaned stays held ({@link #latched}), so a held Q
+ * never drops or throws the weapon. Hold Drop to Throw's own reading of Q is kept off it ({@code HoldDropLeanMixin}).
  * <p>
  * The local player's lean follows the keys at once; everyone else's follows the attachment the server syncs.
  * <p>
@@ -74,6 +82,11 @@ public final class LeanClient {
 	private static final Map<EntityRenderState, float[]> STATES = new WeakHashMap<>();
 	/** What the server was last told. */
 	private static int sent;
+	/** A lean begun with a ranged weapon readied, kept while its key stays held and the weapon stays in hand. */
+	private static boolean latched;
+	/** TaCZ's {@code IClientPlayerGunOperator.fromLocalPlayer} and {@code isAim}, looked up once; null without TaCZ. */
+	private static MethodHandle taczOperator, taczIsAim;
+	private static boolean lookedForTacz;
 	/** Jaymo's Powers' {@code KneeBend.bend(ModelPart, float)}, if it's there. */
 	private static MethodHandle kneeBend;
 	private static boolean lookedForKnee;
@@ -91,6 +104,7 @@ public final class LeanClient {
 			AMOUNTS.clear();
 			STATES.clear();
 			sent = 0;
+			latched = false;
 		});
 	}
 
@@ -103,10 +117,66 @@ public final class LeanClient {
 		return minecraft.options.keyShift.isDown();
 	}
 
-	/** Shift held, a lean key press is the lean's: the drop and the inventory don't hear it (before the game reads its keys). */
+	/**
+	 * Whether Q and E are the lean's just now, not the drop's and the inventory's: Shift held while sneaking, a ranged weapon
+	 * readied ({@link #aiming}), or a lean begun that way still held ({@link #latched}). Read live, so it holds for Hold Drop to
+	 * Throw's tick whichever of the two runs first.
+	 */
+	public static boolean ownsKeys() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.gui.screen() != null) {
+			return false;
+		}
+		return player.isShiftKeyDown() && shiftHeld(minecraft) || Lean.readied(player) && (latched || aiming(player));
+	}
+
+	/**
+	 * Whether {@code player} has a ranged weapon drawn or aimed: a bow or crossbow being drawn, a javelin or spear held back
+	 * ({@link Lean#ranged}, in use), a loaded crossbow in hand, or a TaCZ gun aimed down its sights.
+	 */
+	public static boolean aiming(LocalPlayer player) {
+		if (player.isUsingItem() && Lean.ranged(player.getUseItem())) {
+			return true;
+		}
+		for (ItemStack held : new ItemStack[] {player.getMainHandItem(), player.getOffhandItem()}) {
+			if (held.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(held)) {
+				return true;
+			}
+		}
+		return taczAim(player);
+	}
+
+	private static boolean taczAim(LocalPlayer player) {
+		if (!lookedForTacz) {
+			lookedForTacz = true;
+			if (FabricLoader.getInstance().isModLoaded("tacz")) {
+				try {
+					Class<?> operator = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
+					taczOperator = MethodHandles.publicLookup().findStatic(operator, "fromLocalPlayer", MethodType.methodType(operator, LocalPlayer.class));
+					taczIsAim = MethodHandles.publicLookup().findVirtual(operator, "isAim", MethodType.methodType(boolean.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't reach TaCZ's aiming for leaning", e);
+					taczOperator = null;
+				}
+			}
+		}
+		if (taczOperator == null) {
+			return false;
+		}
+		try {
+			Object operator = taczOperator.invoke(player);
+			return operator != null && (boolean) taczIsAim.invoke(operator);
+		} catch (Throwable e) {
+			taczOperator = null;
+			return false;
+		}
+	}
+
+	/** A lean key press that is the lean's ({@link #ownsKeys}): the drop and the inventory don't hear it (before the game reads its keys). */
 	private static void claimKeys(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || minecraft.gui.screen() != null || !player.isShiftKeyDown() || !shiftHeld(minecraft)) {
+		if (player == null || !ownsKeys()) {
 			return;
 		}
 		boolean used = left.isDown() || right.isDown();
@@ -132,8 +202,16 @@ public final class LeanClient {
 			return;
 		}
 		int want = 0;
-		if (minecraft.gui.screen() == null && Lean.can(me) && shiftHeld(minecraft)) {
+		boolean keyDown = left.isDown() || right.isDown();
+		// a lean begun with a ranged weapon readied lasts while its key is held and the weapon is in hand, shot or not
+		boolean sneakLean = me.isShiftKeyDown() && shiftHeld(minecraft);
+		latched = minecraft.gui.screen() == null && !sneakLean && keyDown && Lean.readied(me) && (latched || aiming(me));
+		if (minecraft.gui.screen() == null && Lean.can(me) && (sneakLean || latched)) {
 			want = (right.isDown() ? 1 : 0) - (left.isDown() ? 1 : 0);
+		}
+		if (want != 0 && !me.isShiftKeyDown() && me.isSprinting()) {
+			// (leaning standing up is at a walk)
+			me.setSprinting(false);
 		}
 		if (want != sent && ClientPlayNetworking.canSend(Lean.Want.TYPE)) {
 			ClientPlayNetworking.send(new Lean.Want(want));

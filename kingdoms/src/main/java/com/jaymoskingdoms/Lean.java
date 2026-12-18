@@ -15,11 +15,19 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,6 +47,12 @@ import net.minecraft.world.phys.Vec3;
  * stepping round; while it leans its eye is out there for its line of sight ({@code mixin.fifth.LeanSightMixin}) and its
  * shots, and everyone sees the pose. It straightens up when it moves off, loses its foe or goes down.
  * <p>
+ * Leaning is for shooting too (Andy, 2026-12-18: "when readying a bow or ranged weapon, pressing q or e should only lean, not drop
+ * weapon or inventory like when crouching. the lean is for ranged combat too"): with a ranged weapon {@link #readied} (a bow or
+ * crossbow, a gun, a javelin or spear held back to throw) a player leans standing up, feet planted, without the sneak. The client
+ * decides when the keys are the lean's (drawn or aimed, and held on after the shot: client/LeanClient); here a lean is allowed
+ * while such a weapon is in hand, and a standing lean slows the walk to a sneak's pace ({@link #STANDING_PACE}).
+ * <p>
  * Shots: every projectile a leaning player or NPC looses (arrows, bolts, EarlyGuns' balls, WeaponMod's and TaCZ's bullets, which
  * are all projectile entities with their owner set) is moved out to the leaned eye as it enters the world, unless a block
  * stands in the way.
@@ -55,6 +69,12 @@ public final class Lean {
 	static final double NEAR_EYE_SQR = 2.25;
 	/** A moved shot stops this short of a wall (blocks). */
 	static final double WALL_GAP = 0.15;
+
+	/** A player leaning standing up walks at a sneak's pace: this much is taken off their speed (as the sneak's 0.3 leaves). */
+	static final double STANDING_PACE = -0.7;
+	private static final Identifier STANDING_SLOW = JaymosKingdoms.id("lean_standing");
+	/** TaCZ's gun items ({@code com.tacz.guns.api.item.IGun}), null without TaCZ. */
+	private static final Class<?> TACZ_GUN = taczGun();
 
 	/** -1 leaning left, 1 leaning right, absent upright. Not saved. */
 	public static final AttachmentType<Integer> DIR = AttachmentRegistry.create(JaymosKingdoms.id("lean"),
@@ -112,10 +132,42 @@ public final class Lean {
 		}
 	}
 
-	/** Whether {@code player} may lean just now: sneaking on their feet and nothing else going on with the body. */
+	/**
+	 * Whether {@code player} may lean just now: sneaking, or with a ranged weapon in hand ({@link #readied}), on their feet and
+	 * nothing else going on with the body.
+	 */
 	public static boolean can(Player player) {
-		return player.isShiftKeyDown() && player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSwimming()
+		return (player.isShiftKeyDown() || readied(player)) && player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isSwimming()
 			&& !player.isFallFlying() && !player.isSleeping() && !player.getAbilities().flying && !Downed.isDowned(player);
+	}
+
+	/** Whether {@code player} holds a ranged weapon in either hand, drawn or not ({@link #ranged}). */
+	public static boolean readied(Player player) {
+		return ranged(player.getItemInHand(InteractionHand.MAIN_HAND)) || ranged(player.getItemInHand(InteractionHand.OFF_HAND));
+	}
+
+	/**
+	 * Whether {@code stack} is a ranged weapon a lean goes with: drawn like a bow or a crossbow, held back to throw like a trident
+	 * or a javelin, held out like a spear, or a gun (every TaCZ gun, ours on TaCZ included; the musket draws like a bow).
+	 */
+	public static boolean ranged(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (stack.getItem() instanceof CrossbowItem || TACZ_GUN != null && TACZ_GUN.isInstance(stack.getItem())) {
+			return true;
+		}
+		ItemUseAnimation use = stack.getUseAnimation();
+		return use == ItemUseAnimation.BOW || use == ItemUseAnimation.CROSSBOW || use == ItemUseAnimation.TRIDENT
+			|| use == ItemUseAnimation.SPEAR;
+	}
+
+	private static Class<?> taczGun() {
+		try {
+			return Class.forName("com.tacz.guns.api.item.IGun");
+		} catch (ClassNotFoundException | LinkageError e) {
+			return null;
+		}
 	}
 
 	/**
@@ -152,11 +204,26 @@ public final class Lean {
 		}
 	}
 
-	/** A player who can no longer lean stands up straight; so does an NPC that moved off, lost its foe or went down. */
+	/**
+	 * A player who can no longer lean stands up straight; so does an NPC that moved off, lost its foe or went down. A player
+	 * leaning standing up walks at a sneak's pace and doesn't sprint.
+	 */
 	private static void tick(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (player.hasAttached(DIR) && !can(player)) {
 				player.removeAttached(DIR);
+			}
+			boolean standing = player.hasAttached(DIR) && !player.isShiftKeyDown();
+			AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+			if (speed != null) {
+				if (standing && !speed.hasModifier(STANDING_SLOW)) {
+					speed.addTransientModifier(new AttributeModifier(STANDING_SLOW, STANDING_PACE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+				} else if (!standing && speed.hasModifier(STANDING_SLOW)) {
+					speed.removeModifier(STANDING_SLOW);
+				}
+			}
+			if (standing && player.isSprinting()) {
+				player.setSprinting(false);
 			}
 		}
 		if (LEANING.isEmpty()) {
