@@ -36,6 +36,9 @@ on b1: "expand on what each can do now that all systems are connected". Main pac
 5. **Lairs and camps** (l1-l3): wolves/big cats keep territory and hunt dusk/night, undead by night, beasts shelter in
    storms; cleared lair empty 3-7 days then refills only with no player within ~150; destroyed camp stays gone but a new
    band may claim the ground; camps regrow lost people slowly, unseen.
+   Built: `BoardLairs` (`board_lairs` dens: cap, empty-until, last grow; `camp_owed`/`camp_owed_at`; big cats member
+   kind `cat`; territory 250 and storm shelter in `Bands.choose`; den empty 3-7 days via `Bands.drop`; `Camps.refound`
+   for a claim, word `camp_claimed`).
 6. **Towns and the land** (c1-c5): town rolled forward on load; storms/blood moons/quakes send bands to shelter, caught
    outside take losses (word); off-screen realm patrol fights add war tension, fighting bandits together warms realms;
    contested spots (wells, crossroads shrines, road fires) shared or fought over; pay a caravan master or band leader to

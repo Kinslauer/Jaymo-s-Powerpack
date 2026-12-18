@@ -771,7 +771,7 @@ public final class NamedParties {
 			keep(p, field.remove(random.nextInt(field.size())));
 		}
 		switch (role) {
-			case MONSTER -> keep(p, beast.equals("wolf") ? new ItemStack(Items.LEATHER, 1 + random.nextInt(3)) : new ItemStack(Items.BONE, 2 + random.nextInt(3)));
+			case MONSTER -> keep(p, beast.equals("wolf") || beast.equals("cat") ? new ItemStack(Items.LEATHER, 1 + random.nextInt(3)) : new ItemStack(Items.BONE, 2 + random.nextInt(3)));
 			case CAMP -> {
 				keep(p, new ItemStack(Items.IRON_INGOT, 1 + random.nextInt(2)));
 				keep(p, new ItemStack(Items.ARROW, 4 + random.nextInt(5)));

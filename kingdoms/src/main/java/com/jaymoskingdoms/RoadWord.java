@@ -177,9 +177,18 @@ final class RoadWord {
 		}
 		String name = Meetings.name(server, u);
 		if (name.equals("band:monsters")) {
-			return beast.equals("wolf") ? "wolves" : "dead";
+			return beasts(beast);
 		}
 		return name.startsWith("band:") ? name.substring(5) : name;
+	}
+
+	/** What a pack of {@code beast} (a member kind: wolf, cat, zombie, skeleton) is called in word. */
+	static String beasts(String beast) {
+		return switch (beast) {
+			case "wolf" -> "wolves";
+			case "cat" -> "big_cats";
+			default -> "dead";
+		};
 	}
 
 	/** The faction a side ({@code "f:3"}, {@code "camp:7"}) is from, by name; empty for none. */
@@ -396,7 +405,7 @@ final class RoadWord {
 			Faction town = Tales.nearest(server, b.at(), null, false);
 			if (town != null && Math.sqrt(town.seat().distSqr(b.at())) <= MONSTERS_SEEN) {
 				SEEN.put(b.id(), day);
-				word(level, "monsters_seen", b.undead() ? "dead" : "wolves", "", "", "", b.at(), b.members().size());
+				word(level, "monsters_seen", beasts(b.members().isEmpty() ? "" : b.members().getFirst().kind()), "", "", "", b.at(), b.members().size());
 			}
 		}
 	}
