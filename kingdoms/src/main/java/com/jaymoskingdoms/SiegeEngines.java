@@ -53,7 +53,7 @@ public final class SiegeEngines {
 	public static final SiegeEngine.Need STONES = new SiegeEngine.Need("stones", 16, SiegeEngines::stone, Items.COBBLESTONE);
 	public static final SiegeEngine.Need IRON = new SiegeEngine.Need("iron", 2, SiegeEngines::ironFitting, Items.IRON_INGOT);
 
-	public static Item TREBUCHET_PLANS, FIRE_POT;
+	public static Item TREBUCHET_PLANS, FIRE_POT, BOLT_THROWER_PLANS, BOLT;
 
 	private SiegeEngines() {
 	}
@@ -62,6 +62,10 @@ public final class SiegeEngines {
 		Trebuchet.register();
 		TREBUCHET_PLANS = item("trebuchet_plans", p -> new Plans(p.stacksTo(1), () -> Trebuchet.TYPE, Trebuchet.PARTS));
 		FIRE_POT = item("fire_pot", p -> new Tipped(p.stacksTo(16), "item.jaymoskingdoms.fire_pot.tip"));
+		BoltThrower.register();
+		SiegeBolt.register();
+		BOLT_THROWER_PLANS = item("bolt_thrower_plans", p -> new Plans(p.stacksTo(1), () -> BoltThrower.TYPE, BoltThrower.PARTS));
+		BOLT = item("siege_bolt", p -> new Tipped(p.stacksTo(16), "item.jaymoskingdoms.siege_bolt.tip"));
 		PayloadTypeRegistry.serverboundPlay().register(Loose.TYPE, Loose.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Loose.TYPE, (payload, context) -> {
 			Player player = context.player();

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:paper",
+    "minecraft:crossbow"
+  ],
+  "result": {
+    "id": "jaymoskingdoms:bolt_thrower_plans"
+  }
+}

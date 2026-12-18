@@ -16,5 +16,13 @@
   "hud.jaymoskingdoms.engine.no_room": "Not enough open ground here",
   "hud.jaymoskingdoms.engine.ready": "Ready. Sit at it and attack to loose",
   "hud.jaymoskingdoms.engine.trebuchet.winch": "Use with an empty hand to winch it down (%s of %s)",
-  "hud.jaymoskingdoms.engine.trebuchet.load": "Put a stone or a fire pot in the sling"
+  "hud.jaymoskingdoms.engine.trebuchet.load": "Put a stone or a fire pot in the sling",
+  "item.jaymoskingdoms.bolt_thrower_plans": "Bolt Thrower Plans",
+  "item.jaymoskingdoms.bolt_thrower_plans.tip": "A great crossbow on two wheels. Winch it back, lay a siege bolt in the channel, then sit at it and aim with your view.",
+  "item.jaymoskingdoms.siege_bolt": "Siege Bolt",
+  "item.jaymoskingdoms.siege_bolt.tip": "Shot from a bolt thrower. It runs through up to three in a line and can sometimes be pulled out of where it lands.",
+  "entity.jaymoskingdoms.bolt_thrower": "Bolt Thrower",
+  "entity.jaymoskingdoms.siege_bolt": "Siege Bolt",
+  "hud.jaymoskingdoms.engine.bolt_thrower.winch": "Use with an empty hand to winch it back (%s of %s)",
+  "hud.jaymoskingdoms.engine.bolt_thrower.load": "Lay a siege bolt in the channel"
 }
