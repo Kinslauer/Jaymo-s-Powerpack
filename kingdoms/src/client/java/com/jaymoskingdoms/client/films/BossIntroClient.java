@@ -105,9 +105,11 @@ public final class BossIntroClient {
 	/**
 	 * Creatures drawn far bigger than their hit box: their drawn size (width, height in blocks) and how far their middle is
 	 * above their feet, so every shot is set back from what you see, not from the box. Halcyon is a 100 block whale on a 6
-	 * block box: framed by the box the creature's shot sat inside her.
+	 * block box: framed by the box the creature's shot sat inside her. The Nethermaw is some 31 blocks long on an 8 block box,
+	 * its back standing about 11 blocks over its feet, which sit under the lava.
 	 */
-	static final Map<String, double[]> DRAWN = Map.of("jaymospowers:halcyon", new double[] {100.0, 30.0, -15.0});
+	static final Map<String, double[]> DRAWN = Map.of("jaymospowers:halcyon", new double[] {100.0, 30.0, -15.0},
+		"jaymoskingdoms:nethermaw", new double[] {31.0, 11.0, 3.0});
 	/** A creature this big (blocks) is never filmed from nearer than this share of its size, whatever the gap to you. */
 	static final double HUGE = 12.0, HUGE_CLEAR = 0.8;
 	static final int BREACH_LEAD = 12;

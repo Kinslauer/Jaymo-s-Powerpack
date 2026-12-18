@@ -555,6 +555,8 @@ public final class Hearing {
 				Curiosity.whistled(player);
 				// (the horse whistle, now the wheel's Whistle: Andy, "freeing that bind")
 				com.jaymoskingdoms.equestrian.Bonding.whistled(player);
+				// an Emberborn at a lava sea calls a Nethermaw over
+				com.jaymoskingdoms.nethermaw.NethermawPower.whistled(player);
 			}
 			case "clap" -> {
 				if (heard) {
