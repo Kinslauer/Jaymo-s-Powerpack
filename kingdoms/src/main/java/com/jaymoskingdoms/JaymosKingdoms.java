@@ -1085,6 +1085,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.107) the pirate bombardiers' dynamite (the thrown stick and the item)
 		Dynamite.register();
 		Cannons.register();
+		// (siege-wall-bolts) prosperous kingdoms' bolt throwers on their walls
+		WallEngines.register();
 		LOGGER.debug("caravan attachments: {} {}", Caravans.CARAVANS, Carriages.BOUGHT);
 		Caravans.register();
 		// (0.7.13) roaming pillager and merchant caravans (our own take on Pillager Caravans) and their attachment
