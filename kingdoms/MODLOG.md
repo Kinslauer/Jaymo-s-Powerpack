@@ -27200,3 +27200,9 @@ Andy's picks on the Carrion birds page (2026-12-18): "birds spawn atop bodies an
 - A player's stone digs its crater by the same rules as a player's ship gun.
 - Classes: `SiegeEngine` (the base every engine shares), `SiegeEngines` (plans, needs, the loose packet), `Trebuchet`, `SiegeStone` (now also thrown by players and as fire pots), client `TrebuchetRenderer`, `SiegeEngineClient` (attack to loose, the arc).
 - Built; not played.
+
+## 0.22.76 (2026-12-18): siege engines, part 2: armourers sell plans (#3738)
+
+- On the land of a prosperous or wealthy kingdom, armourers now sell Trebuchet Plans for 24 emeralds (3 before restocking), beside their usual trades. The whole price goes into that kingdom's treasury, not just the usual toll.
+- Classes: `SiegePlanSales`; `Treasuries.traded` takes the whole price for siege plans.
+- Built; not played.
