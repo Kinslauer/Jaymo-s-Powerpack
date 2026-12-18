@@ -338,6 +338,8 @@ final class WarParties {
 			return null;
 		}
 		SiegeTrain.muster(level, party, from, target.seat(), muster, great);
+		// (siege-war-mantlets) its archers with mantlets to come on behind
+		SiegeTrain.mantlets(level, party, from, target.seat(), muster);
 		// (am-sappers) and its sappers, with their ram and kegs
 		Sappers.muster(level, party, from);
 		// (Andy's noble tyrant, q25) the women see it off
