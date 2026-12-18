@@ -350,9 +350,17 @@ public final class InteractKey {
 		BLOWS.put(id, ticks);
 	}
 
-	/** Someone you're fighting: struck lately either way, or so other mods say ({@link #FIGHTING}). Never outlined. */
+	/**
+	 * Someone you're fighting: struck lately either way, or so other mods say ({@link #FIGHTING}). Never outlined. Not one
+	 * beaten and lying down ({@link #LYING}): the fight with them is over, and the key opens their body menu (Andy,
+	 * 2026-12-17: "I was unable to search this downed enemy", the blows of a moment ago and the lock-on still on him).
+	 */
 	@SuppressWarnings("unchecked")
 	static boolean fighting(Entity entity) {
+		if (FabricLoader.getInstance().getObjectShare().get(LYING) instanceof java.util.function.Function<?, ?> lying
+			&& ((java.util.function.Function<Entity, double[]>) lying).apply(entity) != null) {
+			return false;
+		}
 		Integer blow = BLOWS.get(entity.getId());
 		if (blow != null && ticks - blow <= FIGHT_TICKS) {
 			return true;

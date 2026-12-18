@@ -2,6 +2,7 @@ package com.jaymospowers.client.finisher;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.Takedowns;
+import com.jaymospowers.core.BodyMenu;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -34,8 +35,9 @@ import org.jspecify.annotations.Nullable;
  * once it's filled ({@link #OUT_TICKS}) and one down is put out cold, one posture broken swept to the ground and the same,
  * one who never saw you taken in Quiet Word's choke hold or choked out, or your power's takedown (Chrono, Web) goes at your
  * lock-on foe further off. Held on to {@link #QUESTION_TICKS} (the picks: "Shift + right hold (0.5 s) questions them"),
- * one down is held for questioning instead, with a questioning perk. On someone down this is all Shift + right click does
- * while it's offered: reviving them is the body menu's (Andy's card, 2026-12-17).</li>
+ * one down is held for questioning instead, with a questioning perk. On someone down this is all a held Shift + right click
+ * does while it's offered: reviving them is the body menu's (Andy's card, 2026-12-17). A tap, let go before the hold fills,
+ * searches them (the body menu's loot gesture), as Shift + right tap loots a corpse.</li>
  * </ul>
  * The server decides what it is. While the right click is the spare's, until it's let go, it uses nothing else
  * ({@link #ownsUse}, from {@code HeldInputMixin}).
@@ -126,6 +128,11 @@ public final class TakedownsClient {
 		return lookedAt(player, Takedowns.ASK_RANGE);
 	}
 
+	/** Whether a Shift + right tap on {@code body} searches them (the body menu's loot gesture: one down, tied or fainted, an empty hand). */
+	private static boolean searchable(LocalPlayer player, @Nullable LivingEntity body) {
+		return body != null && player.getMainHandItem().isEmpty() && BodyMenu.body(body);
+	}
+
 	/** Whether the spare's short hold has something for {@code body}: put out cold or choked close by, or the power's takedown in range. */
 	private static boolean out(LocalPlayer player, LivingEntity body) {
 		return Finishers.outColdTakedown(player, body) || Takedowns.powerTakedown(player) && body.distanceTo(player) <= Takedowns.ASK_RANGE;
@@ -153,6 +160,10 @@ public final class TakedownsClient {
 				// let go: filled, and short of the questioning, it's put out cold (or whatever the short hold does there)
 				if (held >= OUT_TICKS && out) {
 					ClientPlayNetworking.send(new Finishers.Takedown(spareOn, false, false));
+				} else if (held <= BodyMenu.TAP_TICKS && searchable(player, body)) {
+					// (Andy, 2026-12-17: "I was unable to search this downed enemy") a tap isn't the spare, which is a
+					// hold: it's the loot gesture's, as Shift + right tap is on any corpse, straight to what they carry
+					ClientPlayNetworking.send(new BodyMenu.Loot(spareOn));
 				}
 				spareOn = -1;
 			} else if (question && held >= QUESTION_TICKS || !question && held >= OUT_TICKS) {

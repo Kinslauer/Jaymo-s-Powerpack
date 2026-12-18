@@ -177,6 +177,32 @@ public final class Vows {
 
 	/** {@link #allows}, where a second try needn't be made sneaking ({@code sneak} false: a choice made in a menu). */
 	static boolean allows(ServerPlayer player, String term, boolean sneak) {
+		return allows(player, term, sneak, sneak ? "" : ".choose");
+	}
+
+	/**
+	 * Whether {@code player} may finish {@code victim} (Powers' executions, stealth kills and standing finishers), asked on
+	 * the press before anything plays: the vows a killing blow on them would break ({@link #struck}'s helpless, kill and
+	 * downed terms). Refused, the action bar says so at once and no film plays (Andy, 2026-12-17: the whole execution played
+	 * and then "failed", the Truth refusing its last blow); pressed again within {@link #AGAIN_TICKS}, the vow is broken on
+	 * purpose and the finisher goes ahead. No sneaking asked for the second try: the kill's own press is already Shift's.
+	 */
+	public static boolean mayFinish(ServerPlayer player, LivingEntity victim) {
+		if (victim == player || !victim.isAlive()) {
+			return true;
+		}
+		if (Paladins.helpless(player, victim) && !allows(player, "helpless", false, ".again")) {
+			return false;
+		}
+		if ((victim instanceof Mob || victim instanceof net.minecraft.world.entity.player.Player) && !victim.is(EntityTypeTags.UNDEAD)
+			&& !allows(player, "kill", false, ".again")) {
+			return false;
+		}
+		return !Downed.isDowned(victim) || allows(player, "downed", false, ".again");
+	}
+
+	/** {@link #allows}, the refusal's line ending {@code again} (how to break the vow: "", ".choose" or ".again"). */
+	private static boolean allows(ServerPlayer player, String term, boolean sneak, String again) {
 		Vow vow = vow(player, term);
 		if (vow == null || player.isCreative() || player.isSpectator()) {
 			return true;
@@ -205,7 +231,7 @@ public final class Vows {
 		}
 		Component whose = vow.kind() == Kind.OATH ? Component.translatable("option.jaymoskingdoms.oath." + vow.what()) : patronName(vow.what());
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.vow.refused." + vow.kind().name().toLowerCase(java.util.Locale.ROOT)
-			+ (sneak ? "" : ".choose"), whose, Component.translatable("message.jaymoskingdoms.vow.term." + term)).withStyle(ChatFormatting.GOLD));
+			+ again, whose, Component.translatable("message.jaymoskingdoms.vow.term." + term)).withStyle(ChatFormatting.GOLD));
 		return false;
 	}
 

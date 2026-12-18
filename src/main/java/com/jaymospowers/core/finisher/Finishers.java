@@ -1152,6 +1152,9 @@ public final class Finishers {
 	 * Off that spot by more than a little: the walk in starts, and the move begins once they're there; else it begins now.
 	 */
 	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		if (pressedKill(kind) && !vowsAllow(player, body)) {
+			return;
+		}
 		Vec3 spot = standSpot(level, player, body, kind);
 		if (spot != null) {
 			double dx = spot.x - player.getX(), dz = spot.z - player.getZ();
@@ -1170,6 +1173,22 @@ public final class Finishers {
 			face(player, aimedAt(body, kind));
 		}
 		play(level, player, body, kind);
+	}
+
+	/** A kill set off by a press (not a questioning hold, a knockout, a drop attack or the Killing Cleave's, which come of a blow). */
+	private static boolean pressedKill(Kind kind) {
+		return !kind.questioning() && !kind.knockout() && !kind.drop() && !kind.cleave();
+	}
+
+	/**
+	 * Whether {@code player}'s vows let them finish {@code body} (Kingdoms' {@code Vows.mayFinish}: the Truth, an oath of
+	 * Mercy, a pact against blows on the downed), asked on the press, before anything plays. Refused, the action bar says
+	 * why and nothing plays; the same press again breaks the vow on purpose. Andy (2026-12-17): the execution played out
+	 * on one out cold, then "failed", because the Truth refused only its last blow.
+	 */
+	static boolean vowsAllow(ServerPlayer player, LivingEntity body) {
+		return !Boolean.FALSE.equals(com.jaymospowers.compat.KingdomsCompat.call("Vows", "mayFinish",
+			new Class<?>[] {ServerPlayer.class, LivingEntity.class}, true, player, body));
 	}
 
 	/** Each tick: the walks in. There: the move begins. Out of time: put on the spot if it's free, and begun. Gone: called off. */
@@ -1497,7 +1516,9 @@ public final class Finishers {
 		ItemStack stack = player.getMainHandItem();
 		boolean suit = stack.isEmpty() && com.jaymospowers.power.web.WebExecutions.applies(player);
 		if (suit) {
-			com.jaymospowers.power.web.WebExecutions.begin(level, player, body);
+			if (vowsAllow(player, body)) {
+				com.jaymospowers.power.web.WebExecutions.begin(level, player, body);
+			}
 			return;
 		}
 		if (stack.isEmpty() && com.jaymospowers.power.zfighter.ZFighterExecutions.applies(player)) {
@@ -1560,6 +1581,10 @@ public final class Finishers {
 
 	/** The press on one whose posture is broken: a standing finisher, or a sweep to the ground and the usual one after. */
 	static void finishBroken(ServerLevel level, ServerPlayer player, LivingEntity body) {
+		if (!vowsAllow(player, body)) {
+			// (refused before the sweep, too: nobody's knocked down for a kill that won't come)
+			return;
+		}
 		Kind standing = standingKind(level, player);
 		if (standing != null && (com.jaymospowers.core.wounds.Mortality.boss(body) || !com.jaymospowers.core.wounds.Tripped.sweepable(body)
 			|| level.getRandom().nextFloat() < STANDING_CHANCE)) {
