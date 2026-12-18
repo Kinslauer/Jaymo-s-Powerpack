@@ -79,6 +79,10 @@ public final class TakenOut {
 				continue;
 			}
 			Mortality.Taken taken = Mortality.takenBy(player, null);
+			if (taken == null) {
+				// (Andy, 2026-12-18) or something else finds them lying there: a beast, a vampire, looters, kind folk near by
+				taken = Mortality.found(player, null);
+			}
 			if (taken != null) {
 				take(player, taken);
 			}
@@ -97,6 +101,9 @@ public final class TakenOut {
 			return false;
 		}
 		Mortality.Taken taken = Mortality.takenBy(player, null);
+		if (taken == null) {
+			taken = Mortality.found(player, null);
+		}
 		if (taken == null) {
 			return false;
 		}

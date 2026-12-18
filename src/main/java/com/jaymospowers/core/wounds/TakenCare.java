@@ -148,7 +148,10 @@ public final class TakenCare {
 			case "sheltered", "jailed", "captured" -> {
 			}
 			default -> {
-				return;
+				// (Andy, 2026-12-18: "the kind ones dress it") another wakeup's kind folk, if Kingdoms named them
+				if (!KEPT.containsKey(player.getUUID())) {
+					return;
+				}
 			}
 		}
 		String keeper = keeper(player, line);
@@ -160,7 +163,7 @@ public final class TakenCare {
 			return;
 		}
 		float most = player.getMaxHealth();
-		mendTo(player, camp(keeper) ? Math.min(CAMP_HEALTH, most) : most * ("sheltered".equals(line) ? VILLAGE_HEALTH : CELLS_HEALTH));
+		mendTo(player, camp(keeper) ? Math.min(CAMP_HEALTH, most) : most * ("jailed".equals(line) || "captured".equals(line) ? CELLS_HEALTH : VILLAGE_HEALTH));
 		com.jaymospowers.core.blood.BleedOut.atLeast(player, KEPT_BLOOD);
 		if (camp(keeper)) {
 			feed(player);

@@ -79,6 +79,11 @@ public final class Captors {
 		if (camp == null || camp.fallen() || camp.seat() == null) {
 			return null;
 		}
+		// (Andy, 2026-12-18) or sold on to an orc camp's slave pens
+		Faction sold = Wakeups.soldOn(player, camp);
+		if (sold != null) {
+			camp = sold;
+		}
 		ServerLevel level = Factions.level(server);
 		RandomSource random = player.getRandom();
 		// (Andy's bigger camps pick m3) into the camp's cage pen, where it has one (CampLayouts)

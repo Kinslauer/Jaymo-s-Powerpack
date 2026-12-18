@@ -7299,6 +7299,81 @@ public final class PowersCompat {
 		}
 	}
 
+	/**
+	 * Tells Powers' death by cause ({@code Mortality.FOUND}) who else finds one left for dead or out cold, and where they wake
+	 * ({@link Wakeups#find}): the place and the wake's line. Nothing without Powers (or an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	static void tellFound(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.@Nullable Entity,
+		java.util.Map.@Nullable Entry<net.minecraft.core.GlobalPos, String>> found) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.wounds.Mortality").getField("FOUND").get(null);
+			((java.util.List<java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,
+				java.util.Map.Entry<net.minecraft.core.GlobalPos, String>>>)list).add(found);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Mortality.FOUND (older Powers?)", e);
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle wakeCause, strap;
+	private static boolean wakeCauseLooked, strapLooked;
+
+	/** What left {@code player} for dead (Powers' {@code Mortality.wakeCause}: {@code drowning}, {@code sea}...), or null. Null without Powers. */
+	static @Nullable String wakeCause(net.minecraft.world.entity.player.Player player) {
+		if (!wakeCauseLooked) {
+			wakeCauseLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					wakeCause = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Mortality"),
+						"wakeCause", java.lang.invoke.MethodType.methodType(String.class, net.minecraft.world.entity.player.Player.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Mortality.wakeCause (older Powers?)", e);
+				}
+			}
+		}
+		if (wakeCause == null) {
+			return null;
+		}
+		try {
+			return (String)wakeCause.invoke(player);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Straps {@code player} down at {@code at} (Powers' {@code core.wounds.Straps}): {@code heaves} heaves of the struggle keys
+	 * and they're out, then {@code free} runs. False without Powers (nothing is done).
+	 */
+	static boolean strap(net.minecraft.server.level.ServerPlayer player, net.minecraft.core.BlockPos at, int heaves,
+		java.util.function.@Nullable Consumer<net.minecraft.server.level.ServerPlayer> free) {
+		if (!strapLooked) {
+			strapLooked = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					strap = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.wounds.Straps"), "strap",
+						java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerPlayer.class, net.minecraft.core.BlockPos.class, int.class,
+							java.util.function.Consumer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Straps (older Powers?)", e);
+				}
+			}
+		}
+		if (strap == null) {
+			return false;
+		}
+		try {
+			strap.invoke(player, at, heaves, free);
+			return true;
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't strap {} down", player.getScoreboardName(), e);
+			return false;
+		}
+	}
+
 	/** (0.7.525) Hands Powers' death by cause what a kill may turn one into ({@link Hollows}); nothing without Powers (or an older one). */
 	@SuppressWarnings("unchecked")
 	static void tellTurnings(java.util.function.BiFunction<net.minecraft.server.level.ServerPlayer, net.minecraft.world.entity.Entity,

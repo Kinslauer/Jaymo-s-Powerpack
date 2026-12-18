@@ -270,6 +270,33 @@ public final class Mortality {
 	public static final List<java.util.function.BiFunction<ServerPlayer, @Nullable Entity, @Nullable Taken>> WAKEUPS = new ArrayList<>();
 
 	/**
+	 * Andy (2026-12-18): "We need more wakeup variety in overworld too". Who else finds one left for dead, or out cold, and
+	 * where they wake (Kingdoms' wakeups: home in their own bed, a hedge witch's hut, a druid's grove, a temple's infirmary, a
+	 * wayside inn, fisherfolk, a drifter's campfire, a caravan's cart, a beast's den, a troll's pen, a vampire's cellar, a
+	 * necromancer's slab, looted, buried for dead, sold on, taken in on a bounty), asked after {@link #SHELTERS} as one left
+	 * for dead finds no other place, and after {@link #takenBy} for one out cold. Given the player and whoever put them down
+	 * (or null); the first to answer has them wake at the place with the line ({@code message.jaymospowers.mortality.wake.<line>}).
+	 * Whoever answers has already done what finding them means (their gear moved, a debt owed, the straps on). JDK and game
+	 * types only, so Kingdoms can add to it by reflection.
+	 */
+	public static final List<java.util.function.BiFunction<ServerPlayer, @Nullable Entity, java.util.Map.@Nullable Entry<net.minecraft.core.GlobalPos, String>>> FOUND = new ArrayList<>();
+
+	/** Who of {@link #FOUND} finds {@code player} (put down by {@code by}, or null), or null: nobody. */
+	static @Nullable Taken found(ServerPlayer player, @Nullable Entity by) {
+		for (java.util.function.BiFunction<ServerPlayer, @Nullable Entity, java.util.Map.@Nullable Entry<net.minecraft.core.GlobalPos, String>> finder : FOUND) {
+			try {
+				java.util.Map.Entry<net.minecraft.core.GlobalPos, String> at = finder.apply(player, by);
+				if (at != null && player.level().getServer().getLevel(at.getKey().dimension()) != null) {
+					return new Taken(at.getKey(), at.getValue());
+				}
+			} catch (RuntimeException e) {
+				JaymosPowers.LOGGER.warn("A wakeup failed to find {}", player.getScoreboardName(), e);
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * (0.20.83) Who takes one left for dead in (Kingdoms: a friendly village, fiefdom or kingdom near where they fell; Andy:
 	 * "taken in by a village or nearby villagers"), asked after {@link #CAPTORS}. Given the player and whoever downed them (or
 	 * null); the first to name a place has them carried there, their wounds dressed and their breaks splinted.
@@ -520,6 +547,12 @@ public final class Mortality {
 		REBIRTHS.remove(player.getUUID());
 		// ((0.20.117) and the black of a new life, if it had begun)
 		player.removeAttached(REBORNING);
+	}
+
+	/** What left {@code player} for dead ({@code drowning}, {@code fall}, a beast's bite...), or null if they don't lie so. Kingdoms asks this by reflection. */
+	public static @Nullable String wakeCause(Player player) {
+		Wake wake = WAKES.get(player.getUUID());
+		return wake == null ? null : wake.cause.key();
 	}
 
 	/** (0.20.50) Whether {@code player} lies left for dead, waiting to wake somewhere. */
@@ -1421,6 +1454,15 @@ public final class Mortality {
 					wakeAt(player, to, into.pos(), wake, "sheltered");
 					return true;
 				}
+			}
+		}
+		// (Andy, 2026-12-18) or found by someone else, or carried off by something, where they fell
+		if (wake.turn == null && wake.tries == 0 && wake.far == null && wake.cause != Cause.BOSS) {
+			Taken found = found(player, wake.by);
+			ServerLevel to = found == null ? null : server.getLevel(found.at().dimension());
+			if (to != null) {
+				wakeAt(player, to, found.at().pos(), wake, found.line());
+				return true;
 			}
 		}
 		if (wake.cause == Cause.FALL) {
