@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 14:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3742 the adventurers' guild's taverns - eight tiers of big taverns by town size and wealth, and lodges in the wild (Kingdoms, 2026-12-18)
+- [ ] #3740 siege engines, part 3: the bolt thrower (Kingdoms, 2026-12-18)
 - [ ] #3739 flick the weapon's side while locked on (Powers, 2026-12-18)
 - [ ] #3738 siege engines, part 2: armourers sell plans (Kingdoms, 2026-12-18)
 - [ ] #3737 carried bodies - tap sets down, hold throws, Shift + right-click opens the body menu (Powers, Kitchen, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3681 Camp sleepers lie still and say nothing, and a Watchful captain can't see a captive slip the shackle through tent walls (Kingdoms, 2026-12-18)
 - [ ] #3680 Barbarian camps raid with their own band, raid towns even when nobody's near, and go out for wood, food and water (Kingdoms, 2026-12-18)
 - [ ] #3679 Barbarian camps keep watch posts, a gate guard, pickets, a palisade walk and wider patrols, so fewer sit round the fire (Kingdoms, 2026-12-18)
-- [ ] #3678 Giving up, bleeding out and executions always end in Mortality's roll (Powers, Kingdoms, 2026-12-18)
-- …and 1634 older ones.
+- …and 1635 older ones.
 
 ## Health
 
