@@ -17091,3 +17091,8 @@ Andy's picks from the optimization video audit (2026-12-18), measured in his Pri
 - **Server setting** `player_toughness` in `config/jaymospowers-server.properties` (default 2.0; 1.0 = as before; 0.25 to 10), added to existing files on the next start.
 - Classes: `core/wounds/PlayerToughness`, `PlayerToughnessMixin` (Player.actuallyHurt, after getDamageAfterMagicAbsorb); Wounds, Dismember.halvable, BlastGore.gibs, ZFighterRealism.
 - Built; not played.
+
+## 0.36.47 (2026-12-18): Plate carriers come only off the body (#3731)
+
+- A gunner's or a Maw holdout's plate carrier never drops on its own now: it's taken by looting the body (Andy's pick, 2026-12-18). With Kingdoms and Armor Model API it's drawn as a 3D olive carrier, same item and stats.
+- Built; not played.
