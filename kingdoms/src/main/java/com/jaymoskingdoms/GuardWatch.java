@@ -103,10 +103,11 @@ public final class GuardWatch {
 		return mob instanceof Villager && NpcEyes.fighter(mob);
 	}
 
-	/** A person who fights ({@link #person}) keeping watch now: awake, up, after no one and not in the middle of an arrest. */
+	/** A person who fights ({@link #person}) keeping watch now: awake (not dozing at a post either), up, after no one and not in the middle of an arrest. */
 	static boolean watching(Mob mob) {
+		// ((Andy's camp posts pick p5) nor asleep or dozing at a camp's night or post: CampNights, CampPosts)
 		return person(mob) && mob.isAlive() && !mob.isNoAi() && !mob.isSleeping() && !mob.isBaby() && !Downed.isDowned(mob)
-			&& Comrades.target(mob) == null && !Arrests.busy(mob);
+			&& Comrades.target(mob) == null && !Arrests.busy(mob) && !CampNights.asleep(mob);
 	}
 
 	private static boolean suspectable(ServerPlayer player) {
