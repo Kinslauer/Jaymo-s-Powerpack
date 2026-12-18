@@ -4899,3 +4899,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 
 - Same as Powers' (Andy 2026-12-17): while the execution camera has the view, attack and use read as up and nothing swings, digs, uses, eats or places (`pw/client/HandsOff`, `HandsOffKeysMixin`, `HandsOffActionsMixin`). When it ends, a held button stays dead until you let go, and clicks are swallowed for 2 more seconds. Off with Powers loaded, like the rest of `pw`.
 - Built; not played.
+
+## 0.9.54 (2026-12-18): Item crumbs never crash on an empty stack (#3674)
+
+- 26.3 crashes on an item particle built from an empty stack. Cutting boards, block boards, scavengers chewing meat or a pile that's gone, and animals eating food off the ground now skip the crumbs when there's nothing left, instead of crashing.
+- Found while fixing the Deck server crash from a villager drinking with an empty hand. Built; not played.

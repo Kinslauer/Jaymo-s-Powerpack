@@ -5,5 +5,4 @@
   - no one is set on a captive their captors spare by any rally or order (`Comrades.aim`);
   - captors don't grow suspicious of them, go looking for them, follow their blood, or "find" them in a search begun before the capture (`GuardWatch`, `Senses`, `SearchPlans`, `BodyFound`).
 - **Hired sellswords** (scalebanes, froglins, plague bearers, the watch beast) count as captors of the camp that keeps them: a scalebane kept its old aim after the capture and shot the downed captive again and again (`CaptiveConduct.captor`).
-- **Server crash fix**: a villager finishing a drink with nothing left in hand crashed the server ("Item must be non-empty", `WaterChores.drank`).
 - Built; not played.

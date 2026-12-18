@@ -201,7 +201,9 @@ public final class GuardMeals {
 		ATE.put(guard.getUUID(), now);
 		guard.removeEffect(MobEffects.WEAKNESS);
 		guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food.getItem()), guard.getX(), guard.getEyeY() - 0.2, guard.getZ(), 8, 0.15, 0.1, 0.15, 0.05);
+		if (!food.isEmpty()) {
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, food.getItem()), guard.getX(), guard.getEyeY() - 0.2, guard.getZ(), 8, 0.15, 0.1, 0.15, 0.05);
+		}
 		level.playSound(null, guard.getX(), guard.getY(), guard.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.8F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 	}
 }

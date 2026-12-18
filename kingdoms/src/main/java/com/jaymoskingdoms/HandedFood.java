@@ -86,8 +86,10 @@ public final class HandedFood {
 			mob.getNavigation().stop();
 			if (t % BITE_EVERY == 0) {
 				mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, e.food.getItem()), mob.getX(), mob.getEyeY() - 0.2, mob.getZ(),
-					5, 0.12, 0.08, 0.12, 0.04);
+				if (!e.food.isEmpty()) {
+					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, e.food.getItem()), mob.getX(), mob.getEyeY() - 0.2, mob.getZ(),
+						5, 0.12, 0.08, 0.12, 0.04);
+				}
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.6F,
 					0.9F + level.getRandom().nextFloat() * 0.2F);
 			}

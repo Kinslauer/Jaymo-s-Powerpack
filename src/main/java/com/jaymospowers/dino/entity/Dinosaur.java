@@ -976,7 +976,9 @@ public class Dinosaur extends TamableAnimal implements PlayerRideableJumping {
       this.playSound((SoundEvent)DinoSounds.EAT, this.getSoundVolume() * 0.8F, this.getVoicePitch());
       if (this.level() instanceof ServerLevel sl) {
          Vec3 at = this.mouthPosition();
-         sl.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), at.x, at.y, at.z, 8, 0.15, 0.1, 0.15, 0.05);
+         if (!stack.isEmpty()) {
+            sl.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), at.x, at.y, at.z, 8, 0.15, 0.1, 0.15, 0.05);
+         }
       }
    }
 

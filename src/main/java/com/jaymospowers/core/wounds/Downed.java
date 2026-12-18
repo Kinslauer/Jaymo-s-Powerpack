@@ -1429,7 +1429,12 @@ public final class Downed {
 		entity.addTag(FINISHING_TAG);
 		try {
 			entity.setInvulnerableTime(0);
-			entity.hurtServer(level, source, Float.MAX_VALUE);
+			if (!entity.hurtServer(level, source, Float.MAX_VALUE) && entity.isAlive()) {
+				// (Andy, 2026-12-17: gave up three times "and nothing happened") something refused the blow outright: say what,
+				// so a death that won't come can be found in the log (Kingdoms' captors holding their blows was this)
+				JaymosPowers.LOGGER.warn("{}'s last blow (by {}) was refused: still alive and down", entity.getName().getString(),
+					by == null ? "nobody" : by.getName().getString());
+			}
 		} finally {
 			entity.removeTag(FINISHING_TAG);
 			FINISHING.remove(entity);

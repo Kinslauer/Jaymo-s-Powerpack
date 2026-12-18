@@ -85,6 +85,8 @@ public final class Downed {
 	 * gives it a linen bandage's heal (Wounds phase 4).
 	 */
 	public static final String BANDAGED_TAG = "jaymospowers_bandaged";
+	/** Powers' mark on one whose death is being let come (given up, bled out, an execution: its {@code Downed.FINISHING_TAG}). */
+	static final String FINISHING_TAG = "jaymospowers.finishing";
 	/**
 	 * On one whose weapons a player took ({@link #disarm}): from then on they hold only what they own (an MCA villager's
 	 * pack), so nothing hands them a fresh blade or shield out of thin air for the next tap to take again.
@@ -142,7 +144,10 @@ public final class Downed {
 				return true;
 			}
 			if (isDowned(entity)) {
-				if (source.getEntity() instanceof Mob mob && holdsFire(mob, entity)) {
+				// (Andy, 2026-12-17: "i did give up 3 times and nothing happened") not a death they let come: giving up and
+				// bleeding out on the brink are dealt as a last blow from whoever felled them, and a captor who felled them
+				// held it back every time, so the bar filled and emptied with them still lying there (Powers' finishing tag)
+				if (source.getEntity() instanceof Mob mob && !entity.entityTags().contains(FINISHING_TAG) && holdsFire(mob, entity)) {
 					// (Tiv: they leave a downed player lying there) a swing or an arrow already on its way lands for nothing,
 					// here, before Powers' three-heart blow could finish them; and it lets go of them
 					letGo(mob, entity);

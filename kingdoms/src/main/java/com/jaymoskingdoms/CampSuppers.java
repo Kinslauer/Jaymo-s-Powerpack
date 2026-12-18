@@ -309,7 +309,9 @@ public final class CampSuppers {
 			if (dish != null && (s.ticks + i * 7) % BITE < EVERY) {
 				m.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				level.playSound(null, m.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.HOSTILE, 0.5F, 0.9F + m.getRandom().nextFloat() * 0.2F);
-				level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, dish.getItem()), m.getX(), m.getEyeY() - 0.1, m.getZ(), 4, 0.1, 0.1, 0.1, 0.05);
+				if (!dish.isEmpty()) {
+					level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, dish.getItem()), m.getX(), m.getEyeY() - 0.1, m.getZ(), 4, 0.1, 0.1, 0.1, 0.05);
+				}
 			}
 		}
 		if (s.ticks % 40 == 0 && !level.getBlockState(s.fire).is(net.minecraft.tags.BlockTags.CAMPFIRES)) {
