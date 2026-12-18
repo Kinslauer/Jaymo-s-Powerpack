@@ -26805,3 +26805,8 @@ Built; not played.
   townsfolk, golems, barbarians taking you alive) had their blows held back, so the bar filled and emptied with you still
   lying there. A death being let come (Powers' finishing mark) now goes through. `Downed`.
 - Built; not played.
+
+## 0.22.31 (2026-12-18): A doomed captive's execution counts (#3678)
+
+- Captors who end a doomed captive (CaptiveConduct) now see it: Powers lifts the downed mark just before the last blow lands, so the captive was never counted as executed, kept the shackle and could be taken captive again by that same death. Powers' finishing tag now counts as lying there.
+- Built; not played.

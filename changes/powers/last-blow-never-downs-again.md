@@ -1,5 +1,0 @@
-# Giving up, bleeding out and executions always end in Mortality's roll
-- **Bug** (Deck, 2026-12-17, Andy as a captive at Yrskrot): a Scalebane sellsword's execution and his own give-ups each landed (the server log shows the blow) and left him at no health, but a save somewhere turned the death away without giving any health back. The no-health catch then put him down again, a dozen times in six minutes, so giving up "did nothing" and the execution never ended.
-- A last blow (give-up, bleed-out, an execution) left at no health now goes to Mortality's roll as any death does: left for dead and laid out to wake (sure wakes, captivity and all), or the death itself. It is never turned into another downing. The log line says "a last blow: Mortality decides" when this happens, so the save that turned it away can still be traced.
-- The 3.4E38 in those log lines is just the size of the last blow (as much as the game can hold), as it always is.
-- Built; not played. The save that turned the death away is still unknown (none of ours that the code shows fits; it may be another mod).
