@@ -1,0 +1,20 @@
+{
+  "item.jaymoskingdoms.siege_plans.tip": "Use on open, level ground to mark out the engine. Then strike its outline with a hammer, the next part's material in your other hand, until it stands. Sneak and strike to take it apart.",
+  "item.jaymoskingdoms.trebuchet_plans": "Trebuchet Plans",
+  "item.jaymoskingdoms.trebuchet_plans.tip": "A great counterweight thrower. It stays where it's built. Winch it down, put a stone or a fire pot in the sling, then sit at it and aim with your view.",
+  "item.jaymoskingdoms.fire_pot": "Fire Pot",
+  "item.jaymoskingdoms.fire_pot.tip": "Load it in a thrower's sling. It bursts into fire where it lands.",
+  "entity.jaymoskingdoms.trebuchet": "Trebuchet",
+  "hud.jaymoskingdoms.engine.need": "%s %s",
+  "hud.jaymoskingdoms.engine.need.logs": "logs",
+  "hud.jaymoskingdoms.engine.need.planks": "planks",
+  "hud.jaymoskingdoms.engine.need.rope": "string",
+  "hud.jaymoskingdoms.engine.need.stones": "cobblestone or other stone",
+  "hud.jaymoskingdoms.engine.need.iron": "forged iron plates (Tool Station)",
+  "hud.jaymoskingdoms.engine.next_part": "Next: %s in your other hand, then strike with a hammer",
+  "hud.jaymoskingdoms.engine.mend": "Hold planks, logs or a forged iron plate in your other hand to mend it",
+  "hud.jaymoskingdoms.engine.no_room": "Not enough open ground here",
+  "hud.jaymoskingdoms.engine.ready": "Ready. Sit at it and attack to loose",
+  "hud.jaymoskingdoms.engine.trebuchet.winch": "Use with an empty hand to winch it down (%s of %s)",
+  "hud.jaymoskingdoms.engine.trebuchet.load": "Put a stone or a fire pot in the sling"
+}

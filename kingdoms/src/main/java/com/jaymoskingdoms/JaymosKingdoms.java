@@ -1061,6 +1061,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SiegeStone.register();
 		// the field mortar a gun-keeping realm's war party brings beside its gun, and a player's own
 		FieldMortar.register();
+		// (Andy, 2026-12-18: Siegeworks' engines, our own) the siege engines players build: the trebuchet first
+		SiegeEngines.register();
 		com.jaymoskingdoms.powder.Explosives.register();
 		// the Flame Avatars' Tinkerers' gun (nether/AvatarClasses)
 		FireCannon.register();
