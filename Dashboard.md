@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3793 Sealed Nanite suits no longer freeze the server beside new land (Powers, 2026-12-19)
+- [ ] #3792 Ask the way to their home; freed captives can be lost and ask a local (Kingdoms, 2026-12-19)
+- [ ] #3791 The Unlit: a sect holds The Graveyard's crypts (Kingdoms, 2026-12-19)
 - [ ] #3790 Still corpses rest easy on the server (Kitchen, 2026-12-19)
 - [ ] #3789 Belt keys with no belt worn name no lock (Powers, Kingdoms, 2026-12-19)
 - [ ] #3788 New-world lag fixes: pregen save, lodges, crocodiles, signposts (Kingdoms, 2026-12-19)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3734 splats - soft things thrown with a held Q splat where they land (Powers, Kingdoms, Kitchen, 2026-12-18)
 - [ ] #3733 The Void Armory's flintlocks on TaCZ (Powers, 2026-12-18)
 - [ ] #3732 held heads and limbs stay in the hand (Powers, 2026-12-18)
-- [ ] #3731 Plate carriers come only off the body (Powers, Kingdoms, 2026-12-18)
-- [ ] #3730 TaCZ reloads at your pace (Powers, Kingdoms, 2026-12-18)
-- [ ] #3729 The quickest NPC moves are for the best fighters (Kingdoms, 2026-12-18)
-- …and 1683 older ones.
+- …and 1686 older ones.
 
 ## Health
 
