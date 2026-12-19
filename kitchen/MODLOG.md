@@ -4990,3 +4990,8 @@ Built; not played.
 - **Limp mob boxes follow the drawn ragdoll**: each client tick a limp, moving mob's box is put where its body is drawn (under the torso, on its lowest point; on the ground the server's step lift is kept) and the game's easing toward its older position is dropped (`ClientRagdolls.followBodies`). Andy's clip had a thrown villager drawn 3.2 blocks from its box, so crosshair, lock-on and the follow-up aimed at empty air.
 - **Vanilla+ air combo** gets the same as the main pack: half-second hang at the top of each throw with you held beside it, follow-up spring aimed at the top of the launch, and a juggle blow tugs you to within 1.5 blocks (`pw.mortal.AirCombo`, `pw.client.jump.EnemyStepClient`).
 - Built; not played.
+
+## 0.9.68 (2026-12-19): Cooking stations take you again after a dropped connection (#3830)
+
+- Losing the connection (or being kicked) in the chop, roast, stir, sear or smoke screen left that cooking session open on the server, so every station said "station gone" until a restart. The session is now dropped when you leave, like the other cooking sessions already were (`Minigames`, `Sear`, `Smoke` `forget`, disconnect hook in `JaymosKitchen`).
+- Built by PR checks; not played.
