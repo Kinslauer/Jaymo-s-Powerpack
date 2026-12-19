@@ -121,6 +121,7 @@ final class SettingsCatalog {
 		shake("access");
 		toggle("access", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
 		colourBlind("access");
+		cueSize("access");
 		// wheels held or tapped open, and which films take the camera (Andy's accessibility picks, 2026-12-19)
 		choice("access", "wheels", new String[] {"hold", "tap"}, () -> com.jaymospowers.client.WheelMode.tap() ? 1 : 0,
 			i -> com.jaymospowers.client.WheelMode.setTap(i == 1), ALWAYS, false);
@@ -187,6 +188,7 @@ final class SettingsCatalog {
 
 		// ---- the HUD and hints ----
 		toggle("hud", "hints", TipCard::enabled, TipCard::setEnabled);
+		cueSize("hud");
 		toggle("hud", "auto_hud", AutoHudToggle::on, AutoHudToggle::set, AutoHudToggle::available, false);
 		String[] styles = new String[AimCrosshair.Style.values().length];
 		for (AimCrosshair.Style s : AimCrosshair.Style.values()) {
@@ -293,6 +295,12 @@ final class SettingsCatalog {
 				WoundColours.toggle();
 			}
 		});
+	}
+
+	/** The Blow warning size (Andy's pick i3, 2026-12-19): Normal, Large or Largest ({@link com.jaymospowers.client.combat.CueSize}). */
+	private static void cueSize(String section) {
+		choice(section, "cue_size", new String[] {"normal", "large", "largest"}, com.jaymospowers.client.combat.CueSize::size,
+			com.jaymospowers.client.combat.CueSize::setSize, ALWAYS, false);
 	}
 
 	/** The game's own Accessibility settings (subtitles, text backgrounds, the narrator), back to this page after. */

@@ -5059,3 +5059,10 @@ Built; not played.
 - The action wheel and the dodge key work when bound to a mouse button (pw `HeldKeys`).
 - Left Alt only dodges (and gets up from a ragdoll) while Dodge is bound to it (pw `DodgeClient`, `LimpController`).
 - Built; not played.
+
+## 0.9.80 (2026-12-19): accessibility 3 - shot warnings (#3871)
+
+- Andy's Game Accessibility Guidelines picks (2026-12-19), last of three; Vanilla+ gets the shot warnings.
+- Whoever has drawn on you (a bow or trident fully drawn, a loaded crossbow) shows a steady white glow at your screen's edge from their side, with one small dot where a blow's chevron would be, until they shoot (pw `ShotWarnings`, `IncomingBlowsClient.shots`).
+- (No Blow warning size here: Kitchen has no settings page.)
+- Built; not played.

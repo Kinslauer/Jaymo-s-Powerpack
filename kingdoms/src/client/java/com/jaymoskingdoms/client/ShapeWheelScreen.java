@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
  * a favourite, so it sits at the top; let go with sneak held to call a wild beast of that kind instead (Pack Leader). Scroll for
  * more than {@link #PER_PAGE}. Laid out like the horse wheel; it doesn't pause, and the world stays in view.
  */
-final class ShapeWheelScreen extends Screen {
+final class ShapeWheelScreen extends Screen implements com.jaymoskingdoms.client.WheelTap.Wheel {
 	private static final int RADIUS = 70, TILE = 26, DEAD_ZONE = 24, PER_PAGE = 12, INFO_W = 230, INFO_H = 30;
 	private static final int ACCENT = 0xFF7BE87B, STAR = Ui.GOLD;
 
@@ -64,9 +64,14 @@ final class ShapeWheelScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return KeyMappingHelper.getBoundKeyOf(this.key);
+	}
+
+	@Override
 	public void tick() {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(this.key);
-		if (com.jaymoskingdoms.client.HeldKeys.up(bound)) {
+		if (com.jaymoskingdoms.client.WheelTap.letGo(bound)) {
 			choose();
 		}
 		LocalPlayer player = this.minecraft.player;

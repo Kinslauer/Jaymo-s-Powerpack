@@ -80,6 +80,7 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Pounce.init();
 		com.jaymoskitchen.pw.combat.HuskBurrow.init();
 		com.jaymoskitchen.pw.combat.IncomingBlows.init();
+		com.jaymoskitchen.pw.combat.ShotWarnings.init();
 		com.jaymoskitchen.pw.combat.Crowds.init();
 		com.jaymoskitchen.pw.combat.HitStreak.init();
 		com.jaymoskitchen.pw.combat.ShieldVault.init();

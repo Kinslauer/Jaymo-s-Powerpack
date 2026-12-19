@@ -17618,3 +17618,16 @@ hordes, like the city".
 - **Holds bound to a mouse button work**: wheels and menus that close on letting go, Sneak-zoom, the dodge key, ready moves, meditate, the Chrono rewind hold, the symbiote screen and the nanite wheel read mouse buttons as well as keys now (`HeldKeys`, through SDL like the game). Mouse button names in move hints (LMB/RMB/MMB) were off by one and are fixed.
 - **Left Alt** only dodges while Dodge is bound to it; rebinding Dodge frees Left Alt.
 - Built; not played.
+
+## 0.37.4 (2026-12-19): Hide Lightning Flashes softens our flashes too (#3870)
+
+- **Hide Lightning Flashes** (Options, Accessibility): while it's on, our flashes act as the Flashes setting's Soft at least (no whiteout over two-thirds, impact frames one soft dark beat, no fast blinking), even with Flashes on Full. Off and Soft are kept as set. The Settings page still shows your own choice.
+- FlashSettings.effective is the setting as it acts.
+- Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.37.5 (2026-12-19): accessibility 3 - blow warning size, shot warnings (#3871)
+
+- Andy's Game Accessibility Guidelines picks (2026-12-19), last of three.
+- **Blow warning size** (Settings > Accessibility, and HUD and hints): Normal, Large (1.5 times) or Largest (twice). Grows the mark round the lock dot or the crosshair, the red lock dot in combat mode (3, 5 or 7 pixels across), and strengthens the edge glow for a blow from out of view by the same share (`CueSize`).
+- **Shots at you**: whoever has drawn on you shows a steady white glow at your screen's edge from their side, with one small dot where a blow's chevron would be, from full draw until they shoot: a bow or trident fully drawn, a loaded crossbow, a gunner taking aim, a gun up at the eye. A mob counts when you're its target, a player when they look straight at you. Checked every 4 ticks for each player within 48 blocks, sent only when it changes (`ShotWarnings`, `IncomingBlowsClient.shots`, `FutureGuns.aiming`).
+- Built; not played.

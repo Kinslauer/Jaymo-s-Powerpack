@@ -4,5 +4,9 @@
 	"setting.jaymoskitchen.films.own": "Only my own",
 	"setting.jaymoskitchen.films.none": "None",
 	"options.jaymoskitchen.films": "Films",
-	"options.jaymoskitchen.films.tooltip": "Whether an execution's film takes the camera: All or Only my own play it, None leaves it out (the execution still happens). The Skip Film key ends it."
+	"options.jaymoskitchen.films.tooltip": "Whether an execution's film takes the camera: All or Only my own play it, None leaves it out (the execution still happens). The Skip Film key ends it.",
+	"setting.jaymoskitchen.wheels.hold": "Hold to open",
+	"setting.jaymoskitchen.wheels.tap": "Tap to open",
+	"options.jaymoskitchen.wheels": "Wheels",
+	"options.jaymoskitchen.wheels.tooltip": "Hold to open: the ] wheel stays open while you hold ]. Tap to open: once it opens it stays open after you let go, until you pick, tap ] again, or press Escape."
 }

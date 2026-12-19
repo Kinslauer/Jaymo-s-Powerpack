@@ -28333,3 +28333,15 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - Struggles (nets, webs, roots, holds, ropes and lassos, fangs) and the blood fever/wolf seizure take a held key as steady heaves, four a second (`StruggleClient`, `SeizureClient`). Nothing new on screen.
 - Holds bound to a mouse button work for the shape and horse wheels, class keys, bar key drive and dragon keys (`HeldKeys`).
 - Built; not played.
+
+## 0.23.71 (2026-12-19): Colour-blind colours reach the Seismic Sense and plan ghosts (#3869)
+
+- **Colour-blind colours** (Powers' switch, on the Settings page's Accessibility section): a Stoneborn's Seismic Sense outlines hostile creatures vermillion, the rest sky blue and players reddish purple, in place of red, green and orange (ore keeps its gold). Laid plans' ghosts show a missing block sky blue, a wrong one reddish purple and an extra one yellow, in place of pale blue, red and orange.
+- ColourBlind reads Powers' WoundColours.on by method handle; without Powers, colours are as designed.
+- Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.23.72 (2026-12-19): accessibility 3 - speech size and reading time (#3871)
+
+- Andy's Game Accessibility Guidelines picks (2026-12-19), last of three.
+- Two rows on the Settings page, under HUD and hints and under Accessibility: **Speech size** (Normal, Large, Larger: the bubbles over people's heads 1.25 or 1.5 times as big) and **Reading time** (Normal, Slower, Slowest: every line stays up 1.5 or 2 times as long, and Beg pardon can bring back a missed line for that much longer) (`SpeechSettings`, `SpeechBubbles`).
+- Built; not played.
