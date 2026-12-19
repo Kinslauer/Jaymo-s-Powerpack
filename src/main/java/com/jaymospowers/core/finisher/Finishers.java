@@ -2517,7 +2517,8 @@ public final class Finishers {
 		if (kind.stealth()) {
 			// each weapon's stealth kill is as loud as the weapon (StealthArms): heard by Kingdoms' listeners, and a loud one
 			// is no Into the Dark
-			StealthArms.Family family = StealthArms.family(player);
+			// (the rock's kill uses the rock up on its last blow, before this: an empty hand would read as silent hands)
+			StealthArms.Family family = kind == Kind.S_ROCK ? StealthArms.Family.ROCK : StealthArms.family(player);
 			StealthArms.noise(player, family);
 			if (family.loudness == StealthArms.Loudness.LOUD) {
 				player.addTag(STEALTH_KILL_LOUD_TAG);
