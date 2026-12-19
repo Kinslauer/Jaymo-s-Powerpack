@@ -1,0 +1,8 @@
+name = "Jaymo's Kitchen"
+filename = "jaymos-kitchen-0.9.81.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/jaymos-kitchen-0.9.81-1b73be689489.jar"
+hash-format = "sha256"
+hash = "4d4c91374c9f7ebe80a42693fdb10d78839c11752740ba633e4f9b04bd4b1559"

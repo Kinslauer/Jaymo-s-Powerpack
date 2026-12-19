@@ -1,0 +1,13 @@
+name = "MC Hub KKP"
+filename = "mc-hub-kkp-1804700-9964261.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "33a19ad4660ffdf64df4af60d184f62cd35bfe6c"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9964261
+project-id = 1804700

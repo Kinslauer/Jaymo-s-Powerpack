@@ -1,0 +1,13 @@
+name = "VECTOR BOTS"
+filename = "butterfingers-1674395-9886805.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "37b5cfababc8ef73c3f62d2c0a52a0f4c529e477"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9886805
+project-id = 1674395
