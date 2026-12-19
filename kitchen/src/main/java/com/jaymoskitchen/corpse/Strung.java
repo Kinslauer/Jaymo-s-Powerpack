@@ -39,6 +39,9 @@ public final class Strung {
 	}
 
 	public static void register() {
+		// a lead tied to a body and waiting for a post is let go when its player leaves (else kept until the server stops)
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> TIED.remove(handler.player.getUUID()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> TIED.clear());
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			ItemStack held = player.getItemInHand(hand);
 			UUID body = TIED.get(player.getUUID());
