@@ -603,9 +603,14 @@ final class Breakouts {
 
 	/** {@code crook} let out by the law (a fine paid, a pardon begged, their name cleared): up the stair, owing whoever did it. */
 	static void release(ServerLevel level, PathfinderMob crook, Faction f, @Nullable ServerPlayer by) {
+		Hearings.Crook held = Hearings.crook(level.getServer(), crook.getUUID());
 		JailQuests.freed(level, crook, by);
 		forgetSpoken(level.getServer(), crook.getUUID());
 		Hearings.upTheStair(level, crook, f);
+		if (held != null && FieldRansoms.CRIME.equals(held.crime())) {
+			// (Andy's a3) a knight let go: home to their own realm
+			FieldRansoms.homeward(level, crook);
+		}
 		if (by != null) {
 			Uprisings.owe(crook, by);
 			Recollections.remember(crook, by, Recollections.Kind.FREED, Component.literal(f.name()));
@@ -976,7 +981,8 @@ final class Breakouts {
 			}
 			try {
 				if (level.getEntity(UUID.fromString(e.getKey())) instanceof PathfinderMob crook && crook.isAlive() && !Arrests.held(crook)) {
-					long fine = c.until() > 0L ? Money.worth((long)StoryHard.fine(c.until() - now))
+					// ((Andy's field-battle pick a3) a knight held for ransom: the ransom)
+					long fine = FieldRansoms.CRIME.equals(c.crime()) ? Money.worth(c.notoriety()) : c.until() > 0L ? Money.worth((long)StoryHard.fine(c.until() - now))
 						: Money.worth(CROOK_FINE + (long)CROOK_FINE_PER * c.notoriety());
 					out.add(new Prisoner(crook, null, crook.getDisplayName(), fine));
 				}
@@ -1026,6 +1032,8 @@ final class Breakouts {
 			Speech.GOLD);
 		level.playSound(null, jailer.getX(), jailer.getY(), jailer.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 0.6F, 1.4F);
 		if (p.crook() != null && Hearings.heldCrook(p.crook())) {
+			// (Andy's field-battle pick a3) a ransom paid goes to the captors' chest
+			FieldRansoms.paid(level, p.crook(), f);
 			release(level, p.crook(), f, player);
 		} else if (p.player() != null && Busts.jailed(p.player())) {
 			Busts.letOut(level, p.player());

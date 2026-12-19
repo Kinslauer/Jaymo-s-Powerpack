@@ -850,9 +850,9 @@ public final class FieldHeralds {
 	 * sellsword, reputation), a share of the spoils from the loser's chest, a step up the ranks if they fought well, and the
 	 * one who did most the enemy's banner.
 	 */
-	static void reward(ServerLevel level, Battle b, int winner, @Nullable Live live) {
+	static @Nullable String reward(ServerLevel level, Battle b, int winner, @Nullable Live live) {
 		if (live == null || live.fought.isEmpty()) {
-			return;
+			return null;
 		}
 		MinecraftServer server = level.getServer();
 		List<ServerPlayer> won = new ArrayList<>();
@@ -868,7 +868,7 @@ public final class FieldHeralds {
 			}
 		}
 		if (won.isEmpty()) {
-			return;
+			return null;
 		}
 		Faction side = Factions.get(server, b.host(winner).lead), loser = Factions.get(server, b.host(1 - winner).lead);
 		if (b.host(1 - winner).has(FieldBattles.H_DEAD) || b.kind() == FieldBattles.K_REBELLION) {
@@ -922,5 +922,7 @@ public final class FieldHeralds {
 			banner.set(DataComponents.CUSTOM_NAME, Component.translatable("item.jaymoskingdoms.field_banner", loser.name()).withStyle(ChatFormatting.GOLD));
 			Quests.give(best, banner);
 		}
+		// (Andy's a2: the one the bards sing of)
+		return best == null ? null : best.getName().getString();
 	}
 }
