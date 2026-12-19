@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,12 +21,14 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3825 The Maw's roadside district: an old service station, emptied and wrecked (Powers, 2026-12-19)
 - [ ] #3824 The steel works: where the richest steel realm keeps its steel blueprint (Kingdoms, 2026-12-19)
 - [ ] #3823 The high citadels: a living capital on a hill of white temples, on the warm coasts (Kingdoms, 2026-12-19)
 - [ ] #3822 Guards take a killer standing by the body; a town searching for a killer is hushed (Kingdoms, 2026-12-19)
 - [ ] #3821 Guards wear their gear on duty, night or day; the jailer sleeps in the guard room (Kingdoms, 2026-12-19)
 - [ ] #3820 Ochanlu, the ruined stepped city in the jungle, cleared of its dead and taken back by its heirs (Kingdoms, 2026-12-19)
 - [ ] #3819 Carried over the shoulder as a ragdoll (Powers, Kingdoms, 2026-12-19)
+- [ ] #3818 Field battles: engines and field works (Kingdoms, 2026-12-19)
 - [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
 - [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
 - [ ] #3815 early guns load from any nugget (Powers, 2026-12-19)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3765 Your guild's trips, the fallen, and leading them yourself (Kingdoms, 2026-12-18)
 - [ ] #3764 A-Life meetings: fights, fires and trade out of sight, and what's left behind (Kingdoms, 2026-12-18)
 - [ ] #3763 Siege engines part 10: the covered ram (Kingdoms, 2026-12-18)
-- [ ] #3762 Your guild's members live at your tavern (Kingdoms, 2026-12-18)
-- [ ] #3761 Siege engines part 9: the arrow cart (Kingdoms, 2026-12-18)
-- …and 1688 older ones.
+- …and 1690 older ones.
 
 ## Health
 
