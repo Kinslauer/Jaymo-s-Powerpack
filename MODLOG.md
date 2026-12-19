@@ -17376,3 +17376,8 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 - **No camera pull out of combat mode**: the dot follows them across the screen as you turn; out of the zone for 1.5 s, the hail lets go. Combat mode's lock is unchanged.
 - **Through grates and walls** (core/HailSight): iron bars and other grates, fences and gates, chains, glass and panes, leaves, open doors and trapdoors no longer block the hail or the social lock (client and server). A wall one block thick within 6 blocks is heard through: the dot there is a hollow ring. Kingdoms reads the same test through the object share `jaymospowers:hail_sight`.
 - LockOnClient (hold, snap, snapTarget, toScreen, hailable), core/LockOn (social lock's sight), core/HailSight. Built; not played.
+
+## 0.36.72 (2026-12-19): Belt keys with no belt worn name no lock (#3789)
+
+- Belt: Throw (a mouse side button by default) did nothing useful with no belt on, yet named the Thrower lock and set a nearby villager remarking "Learn it first" (Andy's clips 2026-12-18, pick r1). Now with no belt worn the throw key does nothing and the next-throwable key only says no belt is worn (`Belt`).
+- Built; not played.
