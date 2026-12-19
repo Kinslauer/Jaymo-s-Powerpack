@@ -1,0 +1,162 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:polished_andesite"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:jungle_planks"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:rooted_dirt"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:terracotta"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:stripped_jungle_wood[axis=y]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:jungle_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:jungle_slab[type=bottom,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一               ",
+   "一               ",
+   "一               ",
+   "一               ",
+   "一               ",
+   "一               ",
+   "        丁丁丁丂丂丂  ",
+   "      七丁丁丁丂丂丂丂丂丁",
+   "      丁丁丁丂丂丂丂丂丂 ",
+   "     七丁丁丂丂丄丂丂丂丂 ",
+   "    七丁丁丁丂丂丂丂丂丂丂 ",
+   "   七七丁丁丂丂丄丂丂丂丂丂 ",
+   "  七七七丁丁丂丅丂丂丂丁丁  ",
+   "七七七丁丁丁丁丅丅丂丂丁丁   ",
+   "七七七丁丁丁丅丅丄丂丁丁丁   ",
+   "丁丁丁丁丅丅丅丅丂丁丁丁    "
+  ],
+  [
+   "丆               ",
+   "丆               ",
+   "丆               ",
+   "丆               ",
+   "丆               ",
+   "万               ",
+   "丈               ",
+   "         丂      ",
+   "        丁丂丂     ",
+   "       丁丂丂丄丂丂丂丂 ",
+   "      丁丁丂丂丂丂丂丂  ",
+   "     丁丁丂丂丅丂丂丂丂  ",
+   "    丁丁丁丂丂丂丂丂丂丂  ",
+   "  七丁丁丁丁丂丅丂丂丂丁   ",
+   " 七丁丁丁丁丂丅丂丂丁丁丁   ",
+   "丁丁丁丁丂丂丅丂丂丁丁丁    "
+  ],
+  [
+   "三               ",
+   "上               ",
+   "上               ",
+   "上               ",
+   "三               ",
+   "三               ",
+   "三               ",
+   "                ",
+   "                ",
+   "        丂丂      ",
+   "       丂丂丂丂     ",
+   "      丂丂丂丅丂     ",
+   "      丂丂丂丂丂     ",
+   "    丁丁丂丂丅丂丂     ",
+   "   丁丁丂丂丅丂丂丁     ",
+   "  丁丁丂丂丅丂丂丁丁     "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

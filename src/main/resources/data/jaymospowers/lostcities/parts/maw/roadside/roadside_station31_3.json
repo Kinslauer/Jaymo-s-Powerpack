@@ -1,0 +1,158 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:diorite_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:smooth_quartz_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:andesite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:smooth_quartz_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:andesite_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:diorite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:diorite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:diorite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:andesite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    一           ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "      丁         ",
+   "     一          ",
+   "    一           ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "        丂       ",
+   "       一        ",
+   "      七         ",
+   "     一          ",
+   "    丄           ",
+   "   丂            ",
+   "  丅             "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "        丆       ",
+   "       丂        ",
+   "      丅         ",
+   "     丅          ",
+   "    一           ",
+   "   丆            ",
+   "  丂             "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    万           ",
+   "   丄            ",
+   "  丈             "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    三           ",
+   "                ",
+   "                "
+  ]
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:diorite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:andesite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:jungle_planks"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:jungle_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    一           ",
+   "   一丁一          ",
+   "    一           ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丂           ",
+   "   丂丂丂          ",
+   "    丂           ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丂           ",
+   "    丂           ",
+   "                ",
+   " 丂丂 七 丂丂        ",
+   "                ",
+   "    丂           "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丂           ",
+   "                ",
+   "                ",
+   "                ",
+   "丂   七   丂       ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丂           ",
+   "                ",
+   "                ",
+   "                ",
+   "丂   七   丂       ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丂           ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    七    丂      ",
+   "                ",
+   "                "
+  ]
+ ]
+}

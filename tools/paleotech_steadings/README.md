@@ -27,3 +27,14 @@ takes every column of its box (`whole_box`), keeps of the land's own ground only
 under in the game by `ReadySteadings`' `underfill`), leaves air out (`no_air`) and leaves out buildings the box would
 halve (`erase`). The files keep
 the map's own data version: the game brings their blocks up to date when it reads them.
+
+Powers' Maw takes the Nuclear Hideout's service station as Lost Cities pieces instead of a structure file (Lost Cities
+builds the Maw and can't place structure files):
+
+    python3 cut3d.py "<Nuclear Hideout>" area/nuclear -40 30 60 110 140 230
+    python3 lc_parts.py roadside_station.json   # the station as a 5x5-chunk multibuilding + the Maw's roadside district
+
+`lc_parts.py` writes 16x16 parts six blocks high a floor, each with its own palette, the buildings and the
+multibuilding, then the district's city style and its place in the Maw's world style. Re-run it after
+`tools/pomkot_maw_port.py`, which writes the Maw's world style afresh. Credits in
+`src/main/resources/licenses/paleotech/CREDITS.md`.

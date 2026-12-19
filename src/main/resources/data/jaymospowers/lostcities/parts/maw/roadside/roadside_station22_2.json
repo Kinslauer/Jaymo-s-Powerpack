@@ -1,0 +1,342 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:spruce_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:spruce_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:polished_blackstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:acacia_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:acacia_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:jungle_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:mud_brick_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:acacia_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:jungle_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:warped_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:mud_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:tinted_glass"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:waxed_oxidized_cut_copper_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:warped_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:green_terracotta"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:prismarine_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:green_wool"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:spruce_trapdoor[facing=east,half=top,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:spruce_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:spruce_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丗",
+    "block": "minecraft:acacia_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丘",
+    "block": "minecraft:jungle_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丙",
+    "block": "minecraft:mud_brick_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "业",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丛",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "东",
+    "block": "minecraft:bone_block[axis=x]"
+   },
+   {
+    "char": "丝",
+    "block": "minecraft:smooth_quartz_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丞",
+    "block": "minecraft:acacia_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丟",
+    "block": "minecraft:warped_trapdoor[facing=east,half=top,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丠",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "両",
+    "block": "minecraft:polished_blackstone_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丢",
+    "block": "minecraft:polished_blackstone_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丣",
+    "block": "minecraft:spruce_wall_sign[facing=west,waterlogged=false]"
+   },
+   {
+    "char": "两",
+    "block": "minecraft:light_blue_terracotta"
+   },
+   {
+    "char": "严",
+    "block": "minecraft:magenta_terracotta"
+   },
+   {
+    "char": "並",
+    "block": "minecraft:polished_blackstone_wall[east=low,north=low,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丧",
+    "block": "minecraft:polished_blackstone_wall[east=low,north=none,south=low,up=true,waterlogged=false,west=low]"
+   },
+   {
+    "char": "丨",
+    "block": "minecraft:polished_blackstone_wall[east=tall,north=none,south=none,up=true,waterlogged=false,west=low]"
+   },
+   {
+    "char": "丩",
+    "block": "minecraft:spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "个",
+    "block": "minecraft:spruce_wall_sign[facing=north,waterlogged=false]"
+   },
+   {
+    "char": "丫",
+    "block": "minecraft:spruce_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丬",
+    "block": "minecraft:spruce_trapdoor[facing=west,half=bottom,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "中",
+    "block": "minecraft:spruce_wall_sign[facing=east,waterlogged=false]"
+   },
+   {
+    "char": "丮",
+    "block": "minecraft:polished_blackstone_wall[east=tall,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丯",
+    "block": "minecraft:light_gray_terracotta"
+   },
+   {
+    "char": "丰",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丱",
+    "block": "minecraft:polished_blackstone_wall[east=tall,north=none,south=tall,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "串",
+    "block": "minecraft:cobbled_deepslate_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丳",
+    "block": "minecraft:cobbled_deepslate_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "临",
+    "block": "minecraft:dripstone_block"
+   },
+   {
+    "char": "丵",
+    "block": "minecraft:polished_blackstone_wall[east=low,north=none,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丶",
+    "block": "minecraft:polished_blackstone_brick_wall[east=tall,north=low,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丷",
+    "block": "minecraft:polished_blackstone_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "     一丁丁一丁      ",
+   "  丂  丁   丁      ",
+   "七丄丄丅丆万万丈三上下丌    ",
+   "     不 不        ",
+   "     丁   丁不     ",
+   "不    不不 不       ",
+   "与丏丏丈与丏丏丐丑丏丏丒    ",
+   "       丐        ",
+   "       丐        ",
+   "       丐        ",
+   "丐丐丐丐丐丐专丐且       ",
+   "  丕    丕        ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     世世一世世      ",
+   "  丂  一   世      ",
+   "丗丗丘丙丙丙业丛丛丛丛丗    ",
+   "东东东丝丝丝丝丝丝丝丝丞    ",
+   "东丝丝丝丝丝丝丝丝丝丝与丟   ",
+   "丝丝丝丝丝丝丝丝丝丝丝与    ",
+   "业业业业业业业业业业业业    ",
+   "丐丐丐丐丐丐丐         ",
+   "      丐丐        ",
+   "丐丐丐丐丐丐丐         ",
+   " 丐 丐 丐 专        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     丠   丠      ",
+   "  両             ",
+   "  丢             ",
+   "  丢 丣两两两严两      ",
+   "  丢 丣两   两      ",
+   "  並丧丨严   严      ",
+   " 丐 丐 丐 丐两两      ",
+   "丐丐丐丐丐丐丐         ",
+   "      丐丐        ",
+   "丐 丐丐丐丐丐         ",
+   " 丐 丐 丐 专        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     丩   丩      ",
+   "                ",
+   "        个个      ",
+   "     两两丫丬两中     ",
+   "     严   两      ",
+   "    丮丯   丯      ",
+   " 丐 丐 丐 丐两严      ",
+   "丐丐丐丐丐 丐         ",
+   " 丐  丐 丐丐        ",
+   "丐 丐 丐 专         ",
+   " 丐 丐 专 丰        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "     个 个个       ",
+   "    丣两两丫丬两      ",
+   "     丯   严      ",
+   "    丱丯   严      ",
+   " 专 丐丐丐丐丐两丯      ",
+   "丐丐丐丐丐丐丐丐        ",
+   "丐丐丐丐丐丐丐         ",
+   "丐丐丐丐丐丐丐         ",
+   "丐丐丐丐专专丰丰        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "    串串串串串串串     ",
+   "    丳丳丳丳丳丳丳     ",
+   "    丳丳丳丳丳丳丳     ",
+   "     严严临临严      ",
+   "     丯   丯      ",
+   "    丵临   丯      ",
+   "    丶丯两两两丯      ",
+   "   丷            ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

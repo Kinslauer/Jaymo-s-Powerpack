@@ -1,0 +1,198 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:light_gray_concrete"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:andesite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:stripped_spruce_log[axis=y]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:birch_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:birch_planks"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:smooth_quartz"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:birch_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:spruce_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:birch_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=true,waterlogged=false,west=true]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:stone_slab[type=double,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一一一一一一一一一一一一一一一一",
+   "一一一丁一一一一一一一一一一一一",
+   "一一丂丁丁一一一一一一一一一一一",
+   "一一一一一丁一一一一一一一一一一",
+   "一一一一丁丁一一一一一一一一一一",
+   "一一一一一丁丁一一一一一一一一一",
+   "一一一一一丁一一一一一一一一一一",
+   "一一一一一一一一一丁一一一一一一",
+   "一一一一一一一一一丁丁一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一"
+  ],
+  [
+   "                ",
+   "                ",
+   "  七             ",
+   "   七            ",
+   "    七丄          ",
+   "   丅  丄         ",
+   "      丆         ",
+   "        丄       ",
+   "         丄      ",
+   "   万丈万    七     ",
+   "   三 三          ",
+   "   三 三          ",
+   "   三 三          ",
+   "   三上三          ",
+   "   三 三          ",
+   "   下丈下 一一一一     "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   丅            ",
+   "      丌         ",
+   "                ",
+   "                ",
+   "                ",
+   "   万丈万          ",
+   "   三 三          ",
+   "   三 三          ",
+   "   三上三          ",
+   "   下丈下          ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   丅            ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   万丈万          ",
+   "   三 三          ",
+   "   三上三          ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   不            ",
+   "   与            ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   万丈万          ",
+   "   三上三          ",
+   "   丏丈丏          ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "   丅            ",
+   "                ",
+   "  丐丑丒           ",
+   "    与           ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   万专万          ",
+   "   三 三          ",
+   "   丏丈丏          "
+  ]
+ ]
+}

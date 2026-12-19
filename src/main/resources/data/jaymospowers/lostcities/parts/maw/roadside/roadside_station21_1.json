@@ -1,0 +1,210 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:stripped_mangrove_wood[axis=x]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:stripped_mangrove_wood[axis=z]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:polished_andesite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:basalt[axis=y]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:polished_andesite"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:smooth_stone"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:stone_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:polished_andesite_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:polished_andesite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:basalt[axis=z]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:tuff"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:jungle_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:stone"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:acacia_wood[axis=z]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:polished_andesite_stairs[facing=north,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:jungle_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=bottom,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   " 一一丁丁           ",
+   "丂    丁丁  七      ",
+   "七丄丄丄丄七七丁七丅      ",
+   "丄丄丄丄丄丄丆丂 丅万丈丈丅丅丅",
+   "丄丄丄丄丄丄丄 丂丅丅丅丅丅丅丅",
+   "丄丄丄丄丄丄丄丄丆丆丆丆丆丆丆丅",
+   "丄丄丄丄丄丄丄丄丄丄丄丄丄丄丄丅",
+   "丄丄丄丄丄丄丄丄丄丄丄丄丄丄丄丅",
+   "丄丄丄丄丄丄丄丄丄丄丄丄丄丄丄丅"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "        七       ",
+   "七三三三三七七七丅       ",
+   "丅丅丅丅丅丅丅丅丁上      ",
+   " 下丆丆下   丂七      ",
+   "丌丌丌丌丌丌丌丌丌丂不不与与丏丏",
+   "丌丌丌丌丌丌丌丌万丂丂丂丂丂丂丂",
+   "丌丌丌丐丌万万万万万万丐万丂丏丂",
+   "丑丌丌丌丌丌丌丌丌丌丐万丐丁与丂",
+   "丑丑丑丑丌丌丌丌丌丌丌丐丐丁丏丂",
+   "丑丑丑丑丑丑丑丌丌丌丌丌丒丁与丂"
+  ],
+  [
+   "  专             ",
+   "                ",
+   "                ",
+   "                ",
+   "       七        ",
+   "七七七七七七七丅        ",
+   "丅丅丅丅丅丅丅丁上       ",
+   "七  丅   一七       ",
+   "丅丅丅丅丅丅丅丅上三      ",
+   "丅丅丅丅丅丅丅丅上上      ",
+   "          且丕丕世世世",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "  丅             ",
+   "                ",
+   "      七         ",
+   "七七七七七七丅         ",
+   "丅丅丅丅丅丅一上        ",
+   "丅丅    一七        ",
+   "丅丅丅丅丅丅丅上三       ",
+   "丅丅丅丅丅丅丅上上       ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "  丅  七          ",
+   "七七专七七丅          ",
+   "丅丅丅丅丅丁上         ",
+   "     一七         ",
+   "丅丅丅丅丅丅上三        ",
+   "丅丅丅丅丅丅上上        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "一丅丅丅丁上          ",
+   "丂 丅上一七          ",
+   "丅丅丅丅丅上三         ",
+   "丅丅丅丅丅上上         ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

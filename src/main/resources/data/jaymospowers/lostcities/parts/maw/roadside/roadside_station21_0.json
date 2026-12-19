@@ -1,0 +1,342 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:cyan_terracotta"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:gray_concrete_powder"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:polished_diorite"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:terracotta"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:basalt[axis=y]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:dead_brain_coral_block"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:smooth_stone"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:basalt[axis=z]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:stripped_mangrove_wood[axis=x]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:stripped_mangrove_wood[axis=z]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:deepslate_tiles"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:polished_deepslate"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:red_carpet"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:cyan_carpet"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:diorite_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:quartz_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:quartz_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:diorite_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:andesite_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:green_carpet"
+   },
+   {
+    "char": "丗",
+    "block": "minecraft:smooth_quartz_stairs[facing=east,half=bottom,shape=outer_right,waterlogged=false]"
+   },
+   {
+    "char": "丘",
+    "block": "minecraft:smooth_quartz_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丙",
+    "block": "minecraft:polished_andesite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "业",
+    "block": "minecraft:light_gray_stained_glass"
+   },
+   {
+    "char": "丛",
+    "block": "minecraft:deepslate_tile_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "东",
+    "block": "minecraft:polished_deepslate_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丝",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "丞",
+    "block": "minecraft:light_gray_concrete_powder"
+   },
+   {
+    "char": "丟",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "丠",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=false,up=false,west=true]"
+   },
+   {
+    "char": "両",
+    "block": "minecraft:smooth_quartz_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丢",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "丣",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=false,west=true]"
+   },
+   {
+    "char": "两",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "严",
+    "block": "minecraft:diorite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "並",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=false,south=false,up=false,west=true]"
+   },
+   {
+    "char": "丧",
+    "block": "minecraft:polished_andesite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丨",
+    "block": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丩",
+    "block": "minecraft:brown_stained_glass"
+   },
+   {
+    "char": "个",
+    "block": "minecraft:iron_chain[axis=y,waterlogged=false]"
+   },
+   {
+    "char": "丫",
+    "block": "minecraft:polished_andesite_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丬",
+    "block": "minecraft:polished_andesite_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "中",
+    "block": "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丮",
+    "block": "minecraft:stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丯",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "丰",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=true,south=false,up=true,west=true]"
+   },
+   {
+    "char": "丱",
+    "block": "minecraft:light_gray_wool"
+   },
+   {
+    "char": "串",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=true,south=true,up=true,west=true]"
+   },
+   {
+    "char": "丳",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=true,west=false]"
+   },
+   {
+    "char": "临",
+    "block": "minecraft:light_gray_concrete"
+   },
+   {
+    "char": "丵",
+    "block": "minecraft:birch_fence_gate[facing=west,in_wall=false,open=true,powered=false]"
+   },
+   {
+    "char": "丶",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=false,south=false,up=true,west=true]"
+   },
+   {
+    "char": "丷",
+    "block": "minecraft:hanging_roots[waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一一丁丁一丁一一丂丂丂丂丂丂丂丂",
+   "一一丁丁一一一一丂丂丂丂丂丂丂丂",
+   "一一丁丁一一一一一丂丂丂丂丂丂丂",
+   "一一丁一一一一一一丂丂丂丂丂丂丂",
+   "丁一一一一一一一一一丂丂丂丂丂丂",
+   "丁一一一一一一一一一丂丂丂丂丂丂",
+   "丁一一一一一一一一一一丂丂丂丂丂",
+   "七一一一一一一一一一一丂丂丂丂丂",
+   "一一一一一一一一一一一一一一丂丂",
+   "一丄丅丄丅一一一一一一一一一丂丂",
+   "丄丅丄丅丄丅一一一一一一一一丂丂",
+   "丅丄丅丄丅丄丅一一一一一一一丂丂",
+   "丄丅丄丅丄丅丄丅丅丅丅丆万丆丈丂",
+   "丅丄丅丄丅丄丅丄丅丄丅丈丆丈三丂",
+   "丄丅丄丅丄丅丄丅丄丅丈丆万丅丄丂",
+   "丅丄丅丄丅丄丅丄丅丄丅丈丆丄丆丂"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   " 上上下丌           ",
+   "上上上上上丌上         ",
+   "上    上下下  不   与 ",
+   "      上丌  不   不 ",
+   "       上上上上上 丌上上",
+   "丏   丐   丌上上    上",
+   "  丑丑丒          上",
+   "  专且丕          上",
+   "     世      丗丘 上"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   " 丙丙丙丙           ",
+   "丙 业业 丙丙         ",
+   "       丙  丛   东 ",
+   "       丙  不   与 ",
+   "        丙丙丝丙 丙丞丞",
+   "         业丟    丞",
+   "  丑丒丒          丠",
+   "  且专且          丞",
+   "            両両 丞"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "  业             ",
+   "      业         ",
+   "          不   与 ",
+   "          丢   丣 ",
+   "         业两    丞",
+   "  严両両          並",
+   "  両両严          並",
+   "               並"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   " 丧丧丧丨           ",
+   "丧业 丩丩丧丧         ",
+   "     业 丧        ",
+   "      业丧  东   东 ",
+   "   个    丧丧丢丫丧丬丣 ",
+   "         业两     ",
+   "               丞",
+   "               中",
+   "               中"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   " 丧丧丨丨           ",
+   "丮丯丯丯丯丨丧         ",
+   "丯丨丨丨丨丯丯丧        ",
+   "丨丨丨丨丨丨丯丧  与   与 ",
+   "丨  个 丨丨丯丧丧丰丱丞串丳临",
+   "丨   个丨丨丨丯丯丯丨丨丨丨临",
+   " 丨    丨丨丨丨丨丨 丨丨丱",
+   " 丵    丨丨丨丨   中丨丶",
+   "       丨    丷丷丨丶"
+  ]
+ ]
+}
