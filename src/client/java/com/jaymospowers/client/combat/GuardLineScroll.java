@@ -16,7 +16,8 @@ import net.minecraft.sounds.SoundEvents;
  * stance's then, not the hotbar's or the lock-on's. Bare fists in combat mode step it too, each line bringing its boxing
  * style (Andy, 2026-12-17: "also bare-handed, where the line is your boxing style") and that style's guard: the Arrow
  * Slit high, the Long Guard in the middle, the Bastion low (Andy, 2026-12-17: "I should be able to switch from arrow to
- * bastion, and back with the wheel"). Without the key the wheel works as it always has. The stance shows
+ * bastion, and back with the wheel"). Locked on, a flick up or down with the key held puts it straight on the high or low
+ * line ({@link #flickTo}). Without the key the wheel works as it always has. The stance shows
  * over the hotbar as it changes, and on the guard itself. The long and hanging guards past the low and high lines take a
  * half a second on that line first ({@link #FORM_AFTER_TICKS}), unless the wheel had stopped first ({@link #FRESH_SCROLL_TICKS}).
  */
@@ -47,7 +48,7 @@ public final class GuardLineScroll {
 
 	/**
 	 * The guard key has just raised a guard: it starts on the middle line (Andy, 2026-12-17: "whenever players raise guard
-	 * with F, they take the middle stance"), told the server and set here at once. Nothing is shown: the line is named only
+	 * with F, they take the middle stance"; 2026-12-18, flicking sides too), told the server and set here at once. Nothing is shown: the line is named only
 	 * as you scroll (Andy's pick s-show).
 	 */
 	public static void raised(LocalPlayer player) {
@@ -55,9 +56,9 @@ public final class GuardLineScroll {
 		onStance = GuardStances.MID;
 		onSince = player.level().getGameTime();
 		if (FlickStanceClient.flicking()) {
-			// (Andy's KingdomCome picks) flicking sides, the guard comes up on the side's line, as it is
-			onStance = GuardStances.form(player);
-			return;
+			// (Andy, 2026-12-18: "every time f is pressed a middle guard should be brought") flicking sides too: the weapon
+			// comes to a middle side (the one it was on, if left or right), and the guard up on the middle line
+			FlickStanceClient.lineStepped(GuardStances.MID);
 		}
 		if (GuardStances.form(player) != GuardStances.MID || com.jaymospowers.boxing.Boxing.fists(player)) {
 			// (bare fists: the server puts the middle line's style, the Long Guard, back up too, GuardStances#set)
@@ -72,10 +73,7 @@ public final class GuardLineScroll {
 	public static boolean scroll(double amount) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		// (Andy, 2026-12-17) bare fists in combat mode take the wheel too: their line is the boxing style ({@code GuardStances#set})
-		if (amount == 0.0 || player == null || minecraft.gui.screen() != null || !GuardKeyClient.down()
-			|| !GuardKey.guards(player) && !GuardKeyClient.powerOwns(player) && !com.jaymospowers.boxing.Boxing.fists(player)
-			|| !ClientPlayNetworking.canSend(GuardStances.Step.TYPE)) {
+		if (amount == 0.0 || player == null || !able(minecraft, player)) {
 			wheel = 0.0;
 			return false;
 		}
@@ -109,13 +107,50 @@ public final class GuardLineScroll {
 		if (to != from) {
 			onStance = to;
 			onSince = now;
-			// told the server, and set here at once so the guard and the swings follow without waiting for the sync
-			ClientPlayNetworking.send(new GuardStances.Step(to));
-			GuardStances.set(player, to);
-			FlickStanceClient.lineStepped(to);
-			player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HANGING ? 1.6F : to == GuardStances.HIGH ? 1.4F
-				: to == GuardStances.LONG ? 0.65F : to == GuardStances.LOW ? 0.8F : 1.1F);
+			put(player, to);
 		}
+		show(player, to);
+		return true;
+	}
+
+	/**
+	 * Whether the guard key steps the guard's stance just now: held in combat mode, nothing open, and something that guards
+	 * (a weapon or shield in hand, a power's own guard on the key, or bare fists, whose line is the boxing style
+	 * ({@code GuardStances#set}); Andy, 2026-12-17). The wheel ({@link #scroll}) and a locked-on flick
+	 * ({@link FlickStanceClient}) both ask it, and the lock-on's wheel stands aside for it.
+	 */
+	public static boolean able(Minecraft minecraft, LocalPlayer player) {
+		return minecraft.gui.screen() == null && GuardKeyClient.down()
+			&& (GuardKey.guards(player) || GuardKeyClient.powerOwns(player) || com.jaymospowers.boxing.Boxing.fists(player))
+			&& ClientPlayNetworking.canSend(GuardStances.Step.TYPE);
+	}
+
+	/**
+	 * From {@link FlickStanceClient}: locked on with the guard key held, a flick up or down puts the guard straight on the
+	 * high or low line (Andy's picks, 2026-12-18: "straight to the end", never the long or hanging guard), with the wheel's
+	 * click and name. Already on that line (a hanging guard on the high line too), nothing changes or shows.
+	 */
+	public static void flickTo(LocalPlayer player, int line) {
+		if (GuardStances.lineOf(GuardStances.form(player)) == line) {
+			return;
+		}
+		onStance = line;
+		onSince = player.level().getGameTime();
+		put(player, line);
+		show(player, line);
+	}
+
+	/** Puts the guard on {@code to}: told the server, and set here at once so the guard and the swings follow without waiting for the sync. */
+	private static void put(LocalPlayer player, int to) {
+		ClientPlayNetworking.send(new GuardStances.Step(to));
+		GuardStances.set(player, to);
+		FlickStanceClient.lineStepped(to);
+		player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HANGING ? 1.6F : to == GuardStances.HIGH ? 1.4F
+			: to == GuardStances.LONG ? 0.65F : to == GuardStances.LOW ? 0.8F : 1.1F);
+	}
+
+	/** Names the stance over the hotbar (a boxer's with its style). */
+	private static void show(LocalPlayer player, int to) {
 		String name = switch (to) {
 			case GuardStances.HANGING -> "hanging";
 			case GuardStances.HIGH -> "high";
@@ -132,6 +167,5 @@ public final class GuardLineScroll {
 				Component.translatable("boxing.jaymospowers.style." + style.id));
 		}
 		player.sendOverlayMessage(shown);
-		return true;
 	}
 }

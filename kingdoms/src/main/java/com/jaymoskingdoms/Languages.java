@@ -123,6 +123,8 @@ public final class Languages {
 		Pedlars.WARES_ANSWER, Pedlars.TRIBUTE_ANSWER, ForestRangers.CLOAK_ANSWER, ForestRangers.CHARM_ANSWER,
 		// (0.7.254) thanks need no words
 		SharedHistory.THANK, SharedHistory.THANK_FED,
+		// (Andy's pick l6) a shrug at what they said
+		Replies.ANSWER_PREFIX + Replies.FOREIGN,
 		// (0.7.449) why they came over: they can show you
 		ComingOver.ANSWER,
 		// the Elder's offer: a neck bared or a back turned says it plainly
@@ -131,6 +133,17 @@ public final class Languages {
 
 	/** Learning: what speaking a tongue takes; what each stretch among its speakers and each trade with one adds. */
 	public static final int FLUENT = 100;
+	/**
+	 * (Andy's pick l5, 2026-12-18) Halfway to fluent, wordy talk opens (questions, quests, hiring, chat), as with the
+	 * illager tongue ({@link IllagerTongue#TALK_FROM}); what they say is still heard word by word until {@link #FLUENT}.
+	 */
+	public static final int TALK_FROM = 50;
+	/**
+	 * (Andy's picks l1-l3) A line heard word by word ({@link TongueWords}): args the tongue's id, the hearer's points, the
+	 * line, and gibberish for a client without the mod (the keys' English text). {@link #FOREIGN_LINE} under
+	 * {@link #TALK_FROM}, where nothing said can be answered ({@code Replies.FOREIGN}); {@link #PARTIAL_LINE} from there.
+	 */
+	public static final String FOREIGN_LINE = "language.jaymoskingdoms.foreign_line", PARTIAL_LINE = "language.jaymoskingdoms.partial_line";
 	/**
 	 * (Accent) Learning goes on past fluent: at {@link #NATIVE} you sound born to it. The locals remark on your accent from
 	 * {@link #ACCENT_FROM} points (a stumbling try at their words) until then, by tier: halting, broken, thick, slight.
@@ -345,6 +358,11 @@ public final class Languages {
 		return player.isCreative() || player.isSpectator() || points(player, t) >= FLUENT;
 	}
 
+	/** (Andy's pick l5) Whether {@code player} knows enough of {@code t} to talk in it at all ({@link #TALK_FROM}). */
+	public static boolean talks(ServerPlayer player, Tongue t) {
+		return player.isCreative() || player.isSpectator() || points(player, t) >= TALK_FROM;
+	}
+
 	/** Sworn to a realm that speaks {@code t}: you live among them. */
 	private static boolean sworn(ServerPlayer player, Tongue t) {
 		MinecraftServer server = player.level().getServer();
@@ -352,11 +370,23 @@ public final class Languages {
 		return mine != null && of(server, mine) == t;
 	}
 
-	/** Whether {@code player} and {@code speaker} understand each other (always, with anyone who isn't townsfolk). */
+	/**
+	 * Whether {@code player} and {@code speaker} can talk (always, with anyone who isn't townsfolk): from halfway into their
+	 * tongue ({@link #talks}), though until fluent their words are still heard word by word ({@link #followsAll}).
+	 */
 	public static boolean understands(ServerPlayer player, Entity speaker) {
+		return knowsEnough(player, speaker, false);
+	}
+
+	/** Whether {@code player} follows every word {@code speaker} says: {@link #understands}, and fluent in their tongue. */
+	public static boolean followsAll(ServerPlayer player, Entity speaker) {
+		return knowsEnough(player, speaker, true);
+	}
+
+	private static boolean knowsEnough(ServerPlayer player, Entity speaker, boolean every) {
 		Tongue t = of(speaker);
 		// (an old-tongued knight speaks the common speech of old, which anyone follows: OldKnights)
-		return t == null || Dialects.old(speaker) || speaks(player, t) || (speaker instanceof Villager v && McaCompat.family(v, player))
+		return t == null || Dialects.old(speaker) || (every ? speaks(player, t) : talks(player, t)) || (speaker instanceof Villager v && McaCompat.family(v, player))
 			// (a tongue-speaker companion by you puts it into words you know: docs/Pawn-Plan.md row G2)
 			|| Specialties.translated(player)
 			// (a banded camp's barbarian has picked up the illager tongue, which this player can talk in: MohkneeBands)
@@ -514,6 +544,10 @@ public final class Languages {
 	 * gibberish in the speaker's tongue (the same line always comes out the same).
 	 */
 	public static Component heard(ServerPlayer player, Entity speaker, Component words) {
+		if (alreadyHeard(words)) {
+			// (put into what this player hears once already: a line passed on to be said)
+			return words;
+		}
 		if (Dialects.goblin(speaker) || Dialects.goblinLine(words)) {
 			// (a goblin: broken English anyone can follow, Dialects.broken)
 			return Dialects.broken(words);
@@ -530,12 +564,43 @@ public final class Languages {
 			// (an illager: their own tongue, learned bit by bit, IllagerTongue)
 			return IllagerTongue.heard(player, speaker, words);
 		}
-		if (understands(player, speaker)) {
+		if (followsAll(player, speaker)) {
 			// (most townsfolk never learned their letters, and talk country: Dialects.rustic)
 			return Dialects.rustic(speaker) ? Dialects.rustic(words) : words;
 		}
-		remind(player, speaker, false);
-		return garble(of(speaker), speaker.getUUID().hashCode() * 31L + words.toString().hashCode());
+		Tongue t = of(speaker);
+		if (t == null || gesture(words)) {
+			// (done rather than said: anyone sees it)
+			return words;
+		}
+		boolean talks = understands(player, speaker);
+		if (!talks) {
+			remind(player, speaker, false);
+		}
+		// (Andy 2026-12-18, picks l1-l4: word by word, more as they learn, never whole sentences and then gibberish again)
+		return Component.translatable(talks ? PARTIAL_LINE : FOREIGN_LINE, t.id(), Integer.toString(Math.max(0, points(player, t))),
+			Dialects.rustic(speaker) ? Dialects.rustic(words) : words,
+			garble(t, speaker.getUUID().hashCode() * 31L + words.toString().hashCode())).withStyle(ChatFormatting.ITALIC);
+	}
+
+	/** Whether {@code words} were already put into what one player hears (a line heard word by word, an illager's). */
+	public static boolean alreadyHeard(Component words) {
+		return words.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+			&& (tc.getKey().equals(PARTIAL_LINE) || tc.getKey().equals(FOREIGN_LINE) || tc.getKey().equals(IllagerTongue.PARTIAL));
+	}
+
+	/**
+	 * Whether {@code words} are something done, not said (a narrated {@code *gesture*} or a wordless line, by its key):
+	 * seen by anyone, whatever their tongue (Andy's pick l4).
+	 */
+	static boolean gesture(Component words) {
+		if (words.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc) {
+			String key = tc.getKey();
+			return key.contains("wordless") || key.contains(".gesture.") || key.endsWith(".gesture")
+				// (the answer to a shrug at what they said: Replies.FOREIGN)
+				|| key.startsWith("talk_reply.jaymoskingdoms." + Replies.FOREIGN + ".");
+		}
+		return false;
 	}
 
 	/** A line of gibberish in {@code t}. */
@@ -557,17 +622,6 @@ public final class Languages {
 		}
 		line.append(random.nextInt(4) == 0 ? "?" : random.nextInt(3) == 0 ? "!" : ".");
 		return Component.literal(line.toString()).withStyle(ChatFormatting.ITALIC);
-	}
-
-	/** (A fellow captive teaching you, PrisonTalk) one word of {@code t}, the same for the same {@code seed}. */
-	static String word(Tongue t, long seed) {
-		RandomSource random = RandomSource.create(seed);
-		StringBuilder word = new StringBuilder();
-		int n = 2 + random.nextInt(2);
-		for (int s = 0; s < n; s++) {
-			word.append(t.syllables[random.nextInt(t.syllables.length)]);
-		}
-		return word.toString();
 	}
 
 	/** {@code speaker} answers a foreigner who tried something that takes words: they say they don't understand ({@link #notUnderstood}). */
@@ -686,6 +740,10 @@ public final class Languages {
 		} else if (after >= FLUENT && before < FLUENT) {
 			player.sendSystemMessage(Component.translatable("language.jaymoskingdoms.fluent", t.title()).withStyle(ChatFormatting.GOLD));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+		} else if (after >= TALK_FROM && before < TALK_FROM) {
+			// (Andy's pick l5) halfway: they'll talk with you now, though words still slip past
+			player.sendSystemMessage(Component.translatable("language.jaymoskingdoms.talk_from", t.title()).withStyle(ChatFormatting.GOLD));
+			player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4F, 1.0F);
 		} else if (after < FLUENT && after / PROGRESS_STEP > before / PROGRESS_STEP) {
 			player.sendOverlayMessage(Component.translatable("language.jaymoskingdoms.progress", t.title(), after).withStyle(ChatFormatting.AQUA));
 		}

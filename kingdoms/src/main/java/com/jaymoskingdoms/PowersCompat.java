@@ -6312,6 +6312,36 @@ public final class PowersCompat {
 		}
 	}
 
+	/** {@link #hailSight}: no blocks stopping sight or words between, a thin wall close by, or neither. */
+	public static final int SIGHT_CLEAR = 2, SIGHT_WALL = 1, SIGHT_NONE = 0;
+	private static java.util.function.@Nullable ToIntBiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity> hailSight;
+	private static boolean lookedForHailSight;
+
+	/**
+	 * (Andy 2026-12-18) How {@code to} stands from {@code from} for a hail, by Powers' {@code HailSight}, so the dot and who
+	 * hears you agree: {@link #SIGHT_CLEAR} past see-through blocks (bars, grates, fences, glass, leaves, open doors),
+	 * {@link #SIGHT_WALL} through one block of wall within 6 blocks (heard, not seen), else {@link #SIGHT_NONE}. Without
+	 * Powers: Minecraft's line of sight, clear or none.
+	 */
+	@SuppressWarnings("unchecked")
+	public static int hailSight(net.minecraft.world.entity.Entity from, net.minecraft.world.entity.Entity to) {
+		if (!lookedForHailSight) {
+			lookedForHailSight = true;
+			Object shared = FabricLoader.getInstance().getObjectShare().get("jaymospowers:hail_sight");
+			if (shared instanceof java.util.function.ToIntBiFunction<?, ?> f) {
+				hailSight = (java.util.function.ToIntBiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity>) f;
+			}
+		}
+		if (hailSight != null) {
+			try {
+				return hailSight.applyAsInt(from, to);
+			} catch (RuntimeException e) {
+				JaymosKingdoms.LOGGER.debug("Jaymo's Powers' hail sight failed", e);
+			}
+		}
+		return from instanceof net.minecraft.world.entity.LivingEntity living && living.hasLineOfSight(to) ? SIGHT_CLEAR : SIGHT_NONE;
+	}
+
 	/** Client side: the id of the one Powers' social lock holds (out of combat mode, {@link Hails}), or -1. */
 	public static int softLockId() {
 		lookForLock();

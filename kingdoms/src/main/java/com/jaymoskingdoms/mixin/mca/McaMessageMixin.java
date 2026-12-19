@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (0.7.20) What an MCA villager says to a player who doesn't speak their tongue ({@link Languages}) reaches them as
  * words they don't know (the same gibberish our own speech bubbles show).
  * (0.7.203) So does the line at the top of their talk menu (the menu itself offers a foreigner only gestures).
+ * (Andy 2026-12-18) Word by word until fluent: the words learned show, the rest stay theirs ({@link com.jaymoskingdoms.TongueWords}).
  * A goblin's lines, to anyone, come in its broken English ({@link com.jaymoskingdoms.Dialects#broken}).
  * (0.7.67) To a masked player ({@link com.jaymoskingdoms.Identities}), the player's names are swapped for the costume's.
  */
@@ -37,7 +38,7 @@ abstract class McaMessageMixin {
 			Entity speaker = jaymoskingdoms$talkingTo(player);
 			// (Andy, 2026-11-19) and a goblin's, in its broken English (Languages.heard, Dialects.broken)
 			if (speaker != null && (com.jaymoskingdoms.Dialects.goblin(speaker) || com.jaymoskingdoms.Dialects.old(speaker) || com.jaymoskingdoms.Dialects.rustic(speaker)
-				|| !Languages.understands(player, speaker))) {
+				|| !Languages.followsAll(player, speaker))) {
 				ci.cancel();
 				jaymoskingdoms$garbling = true;
 				try {
@@ -69,7 +70,8 @@ abstract class McaMessageMixin {
 		if (speaker != null && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
 			com.jaymoskingdoms.Speech.overheard(level, speaker, player, message.message(), com.jaymoskingdoms.Speech.WHITE);
 		}
-		if (speaker == null || Languages.understands(player, speaker) && !com.jaymoskingdoms.Dialects.goblin(speaker) && !com.jaymoskingdoms.Dialects.old(speaker)
+		// (Andy's picks l1-l3, 2026-12-18: until fluent their words are heard word by word, Languages.heard)
+		if (speaker == null || Languages.followsAll(player, speaker) && !com.jaymoskingdoms.Dialects.goblin(speaker) && !com.jaymoskingdoms.Dialects.old(speaker)
 			&& !com.jaymoskingdoms.Dialects.rustic(speaker)) {
 			if (message != original) {
 				ci.cancel();

@@ -491,6 +491,9 @@ public final class PrisonTalk {
 		PENDING.add(new Pending(v, StoryHard.shackleCamp(player), now + STIR_DELAY));
 	}
 
+	/** The two words each teaching line shows ({@code hail.jaymoskingdoms.prison.teach.<n>}), in English. */
+	static final String[][] TEACH_WORDS = {{"fire", "chain"}, {"eat", "sleep"}, {"quiet", "you"}};
+
 	/** Teach me their words: a few of them, slowly, pointed at. */
 	private static void teach(ServerLevel level, ServerPlayer player, Villager v, RandomSource random) {
 		Languages.Tongue t = Languages.of(v);
@@ -505,10 +508,12 @@ public final class PrisonTalk {
 			return;
 		}
 		taught.put(player.getUUID(), now);
-		long seed = v.getUUID().getLeastSignificantBits() ^ now;
-		// (said slowly and plainly: you follow it even before you speak the tongue)
-		Speech.sayPlainly(level, v, player, Component.translatable("hail.jaymoskingdoms.prison.teach." + random.nextInt(LINES),
-			Languages.word(t, seed), Languages.word(t, seed * 31L + 7L)), Speech.WHITE);
+		// (pointed at and mimed, so you follow it before you speak a word of the tongue; and (Andy 2026-12-18) the very words
+		// you'll hear them say, TongueWords#foreign)
+		int lesson = random.nextInt(LINES);
+		String[] words = TEACH_WORDS[lesson % TEACH_WORDS.length];
+		Speech.sayPlainly(level, v, player, Component.translatable("hail.jaymoskingdoms.prison.teach." + lesson,
+			TongueWords.foreign(t, words[0]), TongueWords.foreign(t, words[1])), Speech.WHITE);
 		Languages.learn(player, t, TEACH_POINTS);
 		trust(v, player, 1);
 	}

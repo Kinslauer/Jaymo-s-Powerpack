@@ -297,12 +297,14 @@ public final class TreeLocks {
 
 	/**
 	 * (Andy: "they comment that they had to learn, so canonically everyone has to do these things") a villager or townsman
-	 * near who can see you says so, in words anyone follows: they had to learn it too.
+	 * near who can see you says so: they had to learn it too. (Andy's pick l4, 2026-12-18) In their own tongue, heard word by
+	 * word as you learn it ({@link Speech#sayPlainly}).
 	 */
 	private static void remark(ServerPlayer player, Lock lock) {
-		if (!seen(lock) || Conversations.busy(player) || Handshakes.awaited(player)) {
+		if (!seen(lock) || Conversations.busy(player) || Handshakes.awaited(player) || Menus.asking(player)) {
 			// (Andy 2026-12-17) nothing anyone could see, or you're in a talk or a greeting: a remark would land in it as their
-			// answer ("Didn't anyone teach you?" said to a held-out hand)
+			// answer ("Didn't anyone teach you?" said to a held-out hand); (Andy 2026-12-18, pick r2) nor with a talk box
+			// open on someone (a chained captive's plea took "Learn it first, friend. We all did." as its own line)
 			return;
 		}
 		ServerLevel level = player.level();
@@ -316,6 +318,8 @@ public final class TreeLocks {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(REMARK_RANGE),
 			e -> (e instanceof Villager || e instanceof Folk) && e.isAlive() && !e.isSleeping() && !e.isBaby()
 				&& !(e instanceof net.minecraft.world.entity.Mob m && (m.isAggressive() || Conversations.busy(m) || Handshakes.engaged(m)))
+				// (pick r2: not a captive in chains, nor anyone down)
+				&& !Captives.bound(e) && !Downed.isDowned(e)
 				// (one who wants nothing to do with you doesn't stop to tell you everyone learns)
 				&& !(e instanceof Villager v && Introductions.wary(player, v)))) {
 			double d = e.distanceToSqr(player);

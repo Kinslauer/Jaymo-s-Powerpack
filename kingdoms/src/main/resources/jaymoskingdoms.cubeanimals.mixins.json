@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.cubeanimals",
 	"plugin": "com.jaymoskingdoms.mixin.cubeanimals.CubeAnimalsMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["MannequinAnimalHolderMixin"],
+	"mixins": ["MannequinAnimalHolderMixin", "CrocodileLeaveWaterMixin", "CrocodileMoveToWaterMixin", "CrocodileSwimAroundMixin"],
 	"injectors": { "defaultRequire": 0 }
 }

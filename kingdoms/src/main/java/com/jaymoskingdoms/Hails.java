@@ -471,8 +471,9 @@ public final class Hails {
 	 * downed, {@link BubbleTalk#hearsDowned}).
 	 */
 	static boolean within(ServerPlayer player, LivingEntity who) {
+		// ((Andy 2026-12-18) through bars, grates, glass and open doors, and a wall one block thick close by: PowersCompat#hailSight)
 		if (!who.isAlive() || who == player || who.level() != player.level() || player.distanceTo(who) > RANGE + SLACK
-			|| !player.hasLineOfSight(who)) {
+			|| PowersCompat.hailSight(player, who) == PowersCompat.SIGHT_NONE) {
 			return false;
 		}
 		if (who instanceof Player other) {
@@ -1121,9 +1122,9 @@ public final class Hails {
 			return;
 		}
 		JaymosKingdoms.LOGGER.info("Hail {} from {} to {} ignored: they can't hear it (downed {}, alive {}, same level {}, distance {}, "
-				+ "line of sight {}, sleeping {}, no AI {}, captive {}, thrall {}, humanoid {})", act.key(), from, to, Downed.isDowned(player),
+				+ "hail sight {}, sleeping {}, no AI {}, captive {}, thrall {}, humanoid {})", act.key(), from, to, Downed.isDowned(player),
 			who.isAlive(), who.level() == player.level(), String.format(java.util.Locale.ROOT, "%.1f", player.distanceTo(who)),
-			player.hasLineOfSight(who), who.isSleeping(), who instanceof Mob m && m.isNoAi(), who.hasAttached(Captives.CAPTIVE),
+			PowersCompat.hailSight(player, who), who.isSleeping(), who instanceof Mob m && m.isNoAi(), who.hasAttached(Captives.CAPTIVE),
 			Thralls.isThrall(who), Temperaments.humanoid(who));
 	}
 

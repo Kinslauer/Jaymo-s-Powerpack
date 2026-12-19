@@ -3,9 +3,12 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
@@ -48,10 +51,27 @@ final class TavernLodges {
 			if (current == null) {
 				return null;
 			}
-			Holder<Biome> biome = level.getBiome(origin);
+			Holder<Biome> biome = biomeAt(level, origin);
 			Palette land = Palette.of(biome);
 			return new StructureTemplate.StructureBlockInfo(current.pos(), GuildTaverns.reskin(current.state(), GuildTaverns.wood(biome, land), land),
 				current.nbt());
+		}
+
+		/**
+		 * The land's biome at the piece's corner. While the world is being made, the corner can lie outside the chunks
+		 * the game has handed over for this step, and asking the region there throws (on 2026-12-18 six of a new
+		 * world's chunks failed so): there it comes from the world's biome source, as an unmade chunk's would. Inside,
+		 * it is read from that one chunk, not blended with its neighbours, which may be outside too.
+		 */
+		private static Holder<Biome> biomeAt(LevelReader level, BlockPos pos) {
+			if (!(level instanceof WorldGenRegion region)) {
+				return level.getBiome(pos);
+			}
+			int qx = QuartPos.fromBlock(pos.getX()), qy = QuartPos.fromBlock(pos.getY()), qz = QuartPos.fromBlock(pos.getZ());
+			if (region.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))) {
+				return region.getNoiseBiome(qx, qy, qz);
+			}
+			return region.getUncachedNoiseBiome(qx, qy, qz);
 		}
 
 		@Override
