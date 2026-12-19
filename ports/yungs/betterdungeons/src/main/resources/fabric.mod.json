@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "betterdungeons",
+  "version": "${version}",
+  "name": "YUNG's Better Dungeons",
+  "description": "A complete redesign of Minecraft's dungeons! Ported to 26.3 for Jaymo's Powers (ports/yungs/PORT.md); the original is YUNGNICKYOUNG's, LGPL-3.0.",
+  "authors": [
+    "YUNGNICKYOUNG",
+    "Acarii"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/yungs-better-dungeons-fabric",
+    "sources": "https://github.com/Kinslauer/Jaymo-s-Powerpack/tree/master/ports/yungs",
+    "issues": "https://github.com/YUNG-GANG/YUNGs-Mods/issues",
+    "discord": "discord.gg/rns3beq"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yungnickyoung.minecraft.betterdungeons.BetterDungeonsFabric"
+    ],
+    "modmenu": [
+      "com.yungnickyoung.minecraft.betterdungeons.config.gui.BDModMenu"
+    ]
+  },
+  "mixins": [
+    "betterdungeons.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "~26.3",
+    "cloth-config2": ">=26.3.0",
+    "java": ">=25",
+    "yungsapi": ">=6.1.3"
+  },
+  "custom": {
+    "catalogue": {
+      "icon": {
+        "image": "catalogue_icon.png"
+      },
+      "banner": "logo.png",
+      "background": "catalogue_background.png"
+    }
+  }
+}

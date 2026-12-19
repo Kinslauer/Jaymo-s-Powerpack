@@ -1136,6 +1136,23 @@ tasks.register("buildTempestra", GradleBuild) {
 }
 def tempestraLibs = file(file("E:/").exists() ? "E:/tempestra-port-build/libs" : "ports/tempestra/build/libs")
 def tempestraJar = fileTree(tempestraLibs) { include "tempestra-${tempestraProps.mod_version}.jar" }.builtBy("buildTempestra")
+// YUNG's Better Dungeons, Better Ocean Monuments and Extras, with YUNG's API (LGPL-3.0, by YUNGNICKYOUNG;
+// github.com/YUNG-GANG/YUNGs-Mods): dungeons rebuilt as catacombs, skeleton and spider dungeons and nether keeps, ocean
+// monuments rebuilt with new rooms, and small desert and swamp ruins, wells and obelisks. Picked for grander places to
+// find (Andy, 2026-12-19, "Port the ones that fit now"); their mineshafts, strongholds, temples, witch huts, bridges, End
+// island and Nether fortresses were left out because the pack has its own. The newest builds are 26.1.2, so ports/yungs
+// is that source ported to 26.3 (changes and cuts in ports/yungs/PORT.md), built by the pack tasks like TRMT.
+def yungsProps = new Properties()
+file("ports/yungs/gradle.properties").withInputStream { yungsProps.load(it) }
+tasks.register("buildYungs", GradleBuild) {
+	dir = file("ports/yungs")
+	tasks = ["build"]
+}
+def yungsJar = files(["api": "yungsapi", "betterdungeons": "betterdungeons", "betteroceanmonuments": "betteroceanmonuments",
+	"yungsextras": "yungsextras"].collect { sub, name ->
+	def libs = file(file("E:/").exists() ? "E:/yungs-port-build/${sub}/libs" : "ports/yungs/${sub}/build/libs")
+	fileTree(libs) { include "${name}-${yungsProps.getProperty(sub + '_version')}${yungsProps.port_suffix}.jar" }
+}).builtBy("buildYungs")
 // on CurseForge but not on a maven we use: the jar sits in libs/ (git-ignored, copied from the Jaymo's Kitchen
 // profile) and the CurseForge import downloads it by id. Not loaded in the dev game (too heavy for quick tests).
 def localPackMods = [
@@ -1327,6 +1344,7 @@ tasks.register("modpackMods", Sync) {
 	from trmtJar
 	from dwJar
 	from tempestraJar
+	from yungsJar
 	from lukiJar
 	from planeshiftJar
 	from integratedVillagesJar
@@ -1353,7 +1371,8 @@ tasks.register("checkPackMods") {
 	// (Planeshift ships patched from ports/planeshift, not from a maven: One Dimension needs it)
 	def jars = configurations.packJars.plus(configurations.serverOnlyJars).plus(localPackJars).plus(mcaJar).plus(integratedVillagesJar).plus(planeshiftJar)
 	def loaderJars = configurations.packCheckLoader
-	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src"]
+	def own = ["src", "kingdoms/src", "kitchen/src", "ports/trmt/src", "ports/dynamicwaters/src", "ports/tempestra/src", "ports/tacz-overhaul/src",
+		"ports/yungs/api/src", "ports/yungs/betterdungeons/src", "ports/yungs/betteroceanmonuments/src", "ports/yungs/yungsextras/src"]
 		.collect { file("$it/main/resources/fabric.mod.json") }.findAll { it.exists() }
 	def mcVersion = project.minecraft_version
 	def loaderVersion = project.loader_version
@@ -1478,6 +1497,8 @@ tasks.register("curseforgePack", Zip) {
 		from trmtJar
 		from dwJar
 		from tempestraJar
+		from yungsJar
+	from yungsJar
 		from lukiJar
 		from planeshiftJar
 		from integratedVillagesJar
@@ -1497,7 +1518,7 @@ def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizo
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
 tasks.register("packwizList") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildYungs", "buildTaczOverhaul"
 	def out = layout.buildDirectory.file("packwiz-list.json")
 	outputs.file out
 	outputs.upToDateWhen { false }
@@ -1528,7 +1549,7 @@ tasks.register("packwizList") {
 		fetched(configurations.serverOnlyJars, "server")
 		// ours and our ports: uploaded to the repo's tester-pack release
 		([tasks.named("jar").get().archiveFile.get().asFile] + kitchenShipJar.files + mcaJar.files + kingdomsJar.files +
-			trmtJar.files + dwJar.files + tempestraJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
+			trmtJar.files + dwJar.files + tempestraJar.files + yungsJar.files + lukiJar.files + planeshiftJar.files + taczOverhaulJar.files + integratedVillagesJar.files).each { mods << [file: it.absolutePath, from: "release", side: side(it)] }
 		// on CurseForge only: downloaded through CurseForge by its ids
 		localPackMods.each { mods << [file: file(it.file).absolutePath, from: "curseforge", cf: it.cf, side: side(file(it.file))] }
 		out.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson([
@@ -1572,6 +1593,7 @@ tasks.register("serverMods", Sync) {
 	from trmtJar
 	from dwJar
 	from tempestraJar
+	from yungsJar
 	from lukiJar
 	from planeshiftJar
 	from integratedVillagesJar
@@ -1588,7 +1610,7 @@ def profileMods = [new File("E:/CurseForge/Instances/Jaymo's Powers/mods"),
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")].find { it.isDirectory() } ?:
 	new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/Jaymo's Powers/mods")
 tasks.register("profileMods") {
-	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildTaczOverhaul"
+	dependsOn "jar", "buildKitchen", "buildKingdoms", "buildTrmt", "buildDynamicWaters", "buildTempestra", "buildYungs", "buildTaczOverhaul"
 	onlyIf { profileMods.isDirectory() }
 	doLast {
 		def wanted = [[jar: tasks.named("jar").get().archiveFile.get().asFile, prefix: "jaymos-powers-"]]
@@ -1598,6 +1620,7 @@ tasks.register("profileMods") {
 		trmtJar.files.each { wanted << [jar: it, prefix: "trmt-"] }
 		dwJar.files.each { wanted << [jar: it, prefix: "dynamicwaters-"] }
 		tempestraJar.files.each { wanted << [jar: it, prefix: "tempestra-"] }
+		yungsJar.files.each { wanted << [jar: it, prefix: it.name.substring(0, it.name.indexOf('-') + 1)] }
 		lukiJar.files.each { wanted << [jar: it, prefix: "lukis-grand-capitals-"] }
 		planeshiftJar.files.each { wanted << [jar: it, prefix: "planeshift-"] }
 		integratedVillagesJar.files.each { wanted << [jar: it, prefix: "integrated_villages-"] }
@@ -1774,6 +1797,8 @@ dependencies {
 	gametestMods "maven.modrinth:tacz-refabricated-unofficial-port:3BP2Kc1r"
 	gametestMods "maven.modrinth:forge-config-api-port:JpKvrr9J"
 	gametestMods taczOverhaulJar
+	// (so a test run loads the YUNG's port: its mixins and worldgen data fail the start if 26.3 changed under them)
+	gametestMods yungsJar
 }
 // (Kitchen as built from kitchen/ when it has been, as the pack ships it; else the jar in libs/)
 def kitchenBuilt = file("kitchen/build/libs/jaymos-kitchen-${kitchenSourceProps.version}.jar")

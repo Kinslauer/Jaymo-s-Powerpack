@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "yungsapi",
+  "version": "${version}",
+  "name": "YUNG's API",
+  "description": "API Library for YUNG's minecraft mods. Ported to 26.3 for Jaymo's Powers (ports/yungs/PORT.md); the original is YUNGNICKYOUNG's, LGPL-3.0.",
+  "authors": [
+    "YUNGNICKYOUNG"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/yungs-api-fabric",
+    "discord": "discord.gg/rns3beq",
+    "sources": "https://github.com/Kinslauer/Jaymo-s-Powerpack/tree/master/ports/yungs",
+    "issues": "https://github.com/YUNG-GANG/YUNGs-Mods/issues"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yungnickyoung.minecraft.yungsapi.YungsApiFabric"
+    ]
+  },
+  "mixins": [
+    "yungsapi.mixins.json",
+    "yungsapi_fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "~26.3"
+  },
+  "custom": {
+    "catalogue": {
+      "icon": {
+        "image": "catalogue_icon.png"
+      },
+      "banner": "logo.png",
+      "background": "catalogue_background.png"
+    },
+    "modmenu": {
+      "badges": [
+        "library"
+      ]
+    }
+  }
+}

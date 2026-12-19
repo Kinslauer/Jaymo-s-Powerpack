@@ -1,0 +1,74 @@
+// YUNG's API and three of YUNG's mods, ported to 26.3 (PORT.md). One Loom project per mod; the mods compile against
+// the api project.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+}
+
+subprojects {
+	apply plugin: 'net.fabricmc.fabric-loom'
+
+	version = project.property("${project.name}_version") + project.port_suffix
+	group = 'com.yungnickyoung.minecraft'
+	base { archivesName = project.name == 'api' ? 'yungsapi' : project.name }
+
+	// build output outside OneDrive on the home PC, like Kitchen and Kingdoms
+	if (file("E:/").exists()) {
+		layout.buildDirectory = file("E:/yungs-port-build/${project.name}")
+	}
+
+	repositories {
+		exclusiveContent {
+			forRepository { maven { url = "https://api.modrinth.com/maven" } }
+			filter { includeGroup "maven.modrinth" }
+		}
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${project.minecraft_version}"
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		// the same Cloth Config and Mod Menu files the pack ships
+		implementation "maven.modrinth:cloth-config:${project.cloth_config_version}"
+		compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+		implementation "org.reflections:reflections:${project.reflections_version}"
+		implementation "org.javassist:javassist:${project.javassist_version}"
+	}
+
+	processResources {
+		inputs.property "version", project.version
+		filesMatching("fabric.mod.json") {
+			expand "version": inputs.properties.version
+		}
+	}
+
+	tasks.withType(JavaCompile).configureEach {
+		it.options.release = 25
+		it.options.encoding = 'UTF-8'
+		it.options.compilerArgs += ['-Xmaxerrs', '3000']
+	}
+
+	java {
+		sourceCompatibility = JavaVersion.VERSION_25
+		targetCompatibility = JavaVersion.VERSION_25
+	}
+
+	jar {
+		from("LICENSE") { rename { "${it}_${project.base.archivesName.get()}" } }
+		from(rootProject.file("PORT.md")) { rename { "PORT_${project.base.archivesName.get()}.md" } }
+	}
+}
+
+project(':api') {
+	dependencies {
+		include "org.reflections:reflections:${project.reflections_version}"
+		include "org.javassist:javassist:${project.javassist_version}"
+	}
+}
+
+['betterdungeons', 'betteroceanmonuments', 'yungsextras'].each { name ->
+	project(":${name}") {
+		dependencies {
+			implementation project(':api')
+		}
+	}
+}
