@@ -953,6 +953,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SeatCompounds.register();
 		LostCastles.register();
 		ReadySteadings.register();
+		HauntedManors.register();
 		CastleSeizures.register();
 		// village mods 6, small structures: the tree sites (the hollow oak's hermit, the lookout's bandits, the hanging
 		// tree's crows) and the changing maze under a necromancer's crypt (their attachments load with them)

@@ -328,6 +328,11 @@ public final class Crowns {
 
 	/** (gb-tent) {@link #found}, at {@code at} (a homestead's tent: {@link Homesteads}). */
 	static @Nullable Component found(ServerPlayer player, @Nullable String name, BlockPos at) {
+		return found(player, name, at, false);
+	}
+
+	/** {@link #found} at {@code at}; {@code deeded}: by a manor's deed, which is the right to it, at no cost ({@link HauntedManors}). */
+	static @Nullable Component found(ServerPlayer player, @Nullable String name, BlockPos at, boolean deeded) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = Factions.level(server);
 		if (player.level() != level) {
@@ -339,7 +344,8 @@ public final class Crowns {
 		if (name != null && Factions.byName(server, name) != null) {
 			return Component.translatable("message.jaymoskingdoms.crown.name_taken", name);
 		}
-		Faction near = Factions.realmNear(server, at, KingdomEvents.CAPITAL_SPACING);
+		// (a deed's manor stands near its heirs' towns by right: only a town at the door stops it)
+		Faction near = deeded ? null : Factions.realmNear(server, at, KingdomEvents.CAPITAL_SPACING);
 		if (near == null) {
 			near = Factions.near(server, at, KingdomEvents.TOWN_RADIUS);
 		}
@@ -347,14 +353,14 @@ public final class Crowns {
 			return Component.translatable("message.jaymoskingdoms.crown.too_near", near.name(), KingdomEvents.CAPITAL_SPACING);
 		}
 		// (0.7.498) coins, coin stacks, purses (worn too) and bundles all count, and a creative player pays nothing
-		if (!Money.charge(player, Money.worth(FOUND_COST))) {
+		if (!deeded && !Money.charge(player, Money.worth(FOUND_COST))) {
 			return Component.translatable("message.jaymoskingdoms.crown.found_cost", FOUND_COST, Money.count(player) / Money.UNIT);
 		}
 		Faction k = KingdomEvents.found(level, at, null);
 		if (name != null) {
 			Factions.update(server, k.id(), f -> f.withName(name));
 		}
-		Faction founded = Factions.update(server, k.id(), f -> f.withTreasury(f.treasury() + FOUND_COST));
+		Faction founded = deeded ? Factions.get(server, k.id()) : Factions.update(server, k.id(), f -> f.withTreasury(f.treasury() + FOUND_COST));
 		crown(server, founded == null ? k : founded, player.getUUID());
 		Firsts.founded(player);
 		Faction done = Factions.get(server, k.id());

@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/fen_manor",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "templates": ["jaymoskingdoms:fen_manor/fen_manor"],
+  "ground": [4],
+  "wet": true
+}

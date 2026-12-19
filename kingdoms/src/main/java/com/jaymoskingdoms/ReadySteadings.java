@@ -110,20 +110,22 @@ final class ReadySteadings {
 			settingsCodec(i),
 			Identifier.CODEC.listOf().fieldOf("templates").forGetter(s -> s.templates),
 			Codec.INT.listOf().fieldOf("ground").forGetter(s -> s.ground),
-			Codec.BOOL.optionalFieldOf("river", false).forGetter(s -> s.river)
+			Codec.BOOL.optionalFieldOf("river", false).forGetter(s -> s.river),
+			Codec.BOOL.optionalFieldOf("wet", false).forGetter(s -> s.wet)
 		).apply(i, Site::new));
 
 		/** The templates one is drawn from; how high the ground stands in each (its own y). */
 		final List<Identifier> templates;
 		final List<Integer> ground;
-		/** Wants a stream close by. */
-		final boolean river;
+		/** Wants a stream close by; may stand in shallow water (a swamp's: {@link HauntedManors}). */
+		final boolean river, wet;
 
-		public Site(StructureSettings settings, List<Identifier> templates, List<Integer> ground, boolean river) {
+		public Site(StructureSettings settings, List<Identifier> templates, List<Integer> ground, boolean river, boolean wet) {
 			super(settings);
 			this.templates = List.copyOf(templates);
 			this.ground = List.copyOf(ground);
 			this.river = river;
+			this.wet = wet;
 		}
 
 		@Override
@@ -146,7 +148,7 @@ final class ReadySteadings {
 			int mx = chunk.getMiddleBlockX(), mz = chunk.getMiddleBlockZ();
 			BlockPos corner = new BlockPos(mx - size.getX() / 2, 0, mz - size.getZ() / 2);
 			BoundingBox foot = template.getBoundingBox(settings(rotation, size), corner);
-			int floor = level(context, foot);
+			int floor = level(context, foot, this.wet);
 			if (floor == Integer.MIN_VALUE) {
 				return Optional.empty();
 			}
@@ -170,15 +172,15 @@ final class ReadySteadings {
 		}
 	}
 
-	/** The ground's middle height (first free block) under {@code foot}, if level enough and dry; else MIN_VALUE. */
-	private static int level(Structure.GenerationContext context, BoundingBox foot) {
+	/** The ground's middle height (first free block) under {@code foot}, if level enough and dry (or {@code wet}); else MIN_VALUE. */
+	private static int level(Structure.GenerationContext context, BoundingBox foot, boolean wet) {
 		ChunkGenerator generator = context.chunkGenerator();
 		List<Integer> heights = new ArrayList<>();
 		int step = Math.max(6, Math.max(foot.getXSpan(), foot.getZSpan()) / 6);
 		for (int x = foot.minX(); x <= foot.maxX(); x += step) {
 			for (int z = foot.minZ(); z <= foot.maxZ(); z += step) {
 				int h = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-				if (!generator.getBaseColumn(x, z, context.heightAccessor(), context.randomState()).getBlock(h - 1).getFluidState().isEmpty()) {
+				if (!wet && !generator.getBaseColumn(x, z, context.heightAccessor(), context.randomState()).getBlock(h - 1).getFluidState().isEmpty()) {
 					return Integer.MIN_VALUE;
 				}
 				heights.add(h);
@@ -223,6 +225,11 @@ final class ReadySteadings {
 		Piece(StructureTemplateManager manager, CompoundTag tag) {
 			super(PIECE, tag, manager, id -> settings(Rotation.values()[Math.floorMod(tag.getIntOr("rotation", 0), Rotation.values().length)],
 				manager.getOrCreate(id).getSize()));
+		}
+
+		/** The template it was cut from ({@code ns:path}). */
+		String id() {
+			return this.templateName;
 		}
 
 		@Override
