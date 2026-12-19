@@ -4,6 +4,8 @@
   "talk.jaymoskingdoms.captive.ask.kin": "Listen to me. My kin rule %1$s, and they'll pay well to have me back. It's %2$s to the %3$s. Will you break these chains and take me home?",
   "talk.jaymoskingdoms.captive.ask.homeless": "There's nothing left of my home. Take me to any town that'll have me. The nearest is %1$s, %2$s to the %3$s.",
   "talk.jaymoskingdoms.captive.ask.nowhere": "I've nowhere left to go. Get me out of these chains and take me to any town with walls and a watch. I'll follow you.",
+  "talk.jaymoskingdoms.captive.gesture": "*They rattle their chains at you, point away to the %s, then press a hand to their chest.*",
+  "talk.jaymoskingdoms.captive.gesture.nowhere": "*They rattle their chains at you and look at you, pleading.*",
   "talk.jaymoskingdoms.captive.take": "Break the chains and take them home to %s",
   "talk.jaymoskingdoms.captive.take.any": "Break the chains and take them to a town (%s is nearest)",
   "talk.jaymoskingdoms.captive.take.nowhere": "Break the chains and take them to any town",

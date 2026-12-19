@@ -39,6 +39,12 @@ public final class Replies {
 	public static final String REBUFF = "rebuff", DANGER = "danger", WEATHER = "weather", WORK = "work", REST = "rest", FOOD = "food",
 		QUESTION = "question", GESTURE = "gesture", GREET = "greet", ABOUT_YOU = "about_you", GENERAL = "general";
 	/**
+	 * (Andy's pick l6, 2026-12-18: Elvis asked something in the Southern tongue, and "Answer them" was offered) A line in
+	 * a tongue the player can't yet talk in ({@link Languages#FOREIGN_LINE}): the reply is a shrug, and they answer it with
+	 * a gesture ({@code talk_reply.jaymoskingdoms.foreign.<tone>}), seen by anyone.
+	 */
+	public static final String FOREIGN = "foreign";
+	/**
 	 * (Andy 2026-12-17: "too often will villagers say ... 'it's not much i just like having someone to tell' when [it doesn't]
 	 * make sense") Their own answer to a reply: nothing new was said, so the wheel has no reply to it ({@link #topicOf}).
 	 */
@@ -70,6 +76,7 @@ public final class Replies {
 	private static final Map<UUID, java.util.function.Consumer<ServerPlayer>> OFFERS = new HashMap<>();
 
 	static {
+		register(new Topic(FOREIGN, k -> k.equals(Languages.FOREIGN_LINE), w -> false, null));
 		register(new Topic(REBUFF, k -> k.contains("greet.negative"), words("hmph", "ugh", "meh", "go away", "leave me alone", "bother someone else",
 			"what now", "you again", "misfortune", "what do you want", "what is it", "stares you down", "*grunts"), null));
 		register(new Topic(DANGER, k -> false, words("creeper", "zombie", "skeleton", "spider", "monster", "undead", "pillager", "illager", "raid",

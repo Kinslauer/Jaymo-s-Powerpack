@@ -126,16 +126,18 @@ public final class Speech {
 	}
 
 	/**
-	 * {@code speaker} says {@code words} to {@code player} alone, slowly and simply enough to follow in any tongue: a
-	 * local remarking on a learner's accent ({@link Languages}), the family that takes a farmhand in ({@link FarmhandWake}).
+	 * {@code speaker} says {@code words} to {@code player} alone, slowly and simply, with a gesture: a local remarking on a
+	 * learner's accent ({@link Languages}), the family that takes a farmhand in ({@link FarmhandWake}). (Andy's pick l4,
+	 * 2026-12-18) The gesture is seen by anyone; the words are heard word by word like any others ({@link Languages#heard}).
 	 * Everyone near sees it in the speaker's tongue ({@link #overheard}).
 	 */
 	public static void sayPlainly(ServerLevel level, Entity speaker, ServerPlayer player, Component words, int color) {
 		if (speaker instanceof IronGolem) {
 			return;
 		}
-		// (plain, but a goblin's still broken: Dialects.broken)
-		Component plain = Dialects.voiced(speaker, words);
+		// (Andy's pick l4, 2026-12-18: the gesture in *stars* or (brackets) is seen by anyone, but the words are still theirs,
+		// heard word by word as the player learns the tongue: Languages.heard; a goblin's still broken, Dialects.broken)
+		Component plain = Languages.heard(player, speaker, words);
 		LastWords.heard(speaker, player, plain);
 		LastWords.toYou(speaker, player, plain);
 		if (ServerPlayNetworking.canSend(player, Said.TYPE)) {
