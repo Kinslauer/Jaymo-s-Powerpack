@@ -119,6 +119,8 @@ public final class Hearings {
 	/** The escort: how far the rope reaches, how hard it pulls, how far is past snapping; how long before he gives up walking it. */
 	static final double LEAD_REACH = 3.0, LEAD_PULL = 0.12, LEAD_PULL_MOST = 0.45, LEAD_SNAP = 12.0, ARRIVE = 3.0;
 	static final long ESCORT_TICKS = 20L * 150, FETCH_TICKS = 20L * 30;
+	/** (carry pick c6) Off a guard's shoulder this soon (ticks) after struggling is struggling free of him. */
+	static final long STRUGGLED_TICKS = 40L;
 	/** The pace of a guard leading someone. */
 	static final double LEAD_SPEED = 0.9;
 	static final float VILLAGER_SPEED = 0.6F;
@@ -289,7 +291,8 @@ public final class Hearings {
 		final int realm;
 		final BlockPos to;
 		final long until;
-		final boolean carried;
+		/** Over the guard's shoulder (Powers' carry); false once they're roped and led instead. */
+		boolean carried;
 
 		Escort(UUID player, PathfinderMob guard, int realm, BlockPos to, long until, boolean carried) {
 			this.player = player;
@@ -767,7 +770,12 @@ public final class Hearings {
 		guard.setTarget(null);
 		guard.getNavigation().stop();
 		if (carried) {
-			player.startRiding(guard, true, true);
+			// (Andy's carry pick c1, 2026-12-19: "you need to be ragdolled overshoulder, not sitting on them") over the guard's
+			// shoulder, limp, as rescuers and captors carry: Powers' own carry, drawn as a ragdoll
+			if (!PowersCompat.npcLift(guard, player)) {
+				put(level, player, f, guard);
+				return;
+			}
 		} else {
 			player.setAttached(Lasso.HOLDER, guard.getId());
 		}
@@ -1169,8 +1177,8 @@ public final class Hearings {
 
 	private static void untie(ServerPlayer player, Escort e) {
 		if (e.carried) {
-			if (player.getVehicle() == e.guard) {
-				player.stopRiding();
+			if (PowersCompat.npcDragging(e.guard) == player) {
+				PowersCompat.npcLetGo(e.guard);
 			}
 		} else {
 			player.removeAttached(Lasso.HOLDER);
@@ -1205,10 +1213,28 @@ public final class Hearings {
 			double pace = player.distanceTo(guard) > 5.0 ? LEAD_SPEED * 0.6 : LEAD_SPEED;
 			walk(guard, e.to, pace);
 		}
-		if (e.carried) {
-			if (player.getVehicle() != guard) {
-				player.startRiding(guard, true, true);
+		if (e.carried && PowersCompat.npcDragging(guard) != player) {
+			// off the guard's shoulder
+			if (!Downed.isDowned(player)) {
+				// (Andy's carry pick c7) come round on the way: set down, roped, and led the rest of it
+				e.carried = false;
+				player.setAttached(Lasso.HOLDER, guard.getId());
+				say(level, guard, "taken.came_round", Speech.RED);
+				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.hearing.came_round").withStyle(ChatFormatting.GRAY));
+			} else if (now - PowersCompat.struggledFreeAt(player) <= STRUGGLED_TICKS) {
+				// (Andy's carry pick c6) struggled off his shoulder: loose, and wanted for defying them
+				say(level, guard, "taken.struggled", Speech.RED);
+				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hearing.struggled_free").withStyle(ChatFormatting.YELLOW));
+				escaped(player, f);
+				Theft.arrest(player, level, f, Theft.HUNT_TICKS);
+				return false;
+			} else if (!PowersCompat.npcLift(guard, player)) {
+				// slipped off some other way (a ledge, a door) and can't be taken up again: straight in
+				put(level, player, f, guard);
+				return false;
 			}
+		}
+		if (e.carried) {
 			return true;
 		}
 		lead(level, player, guard, now);

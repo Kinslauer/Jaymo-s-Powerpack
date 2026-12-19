@@ -8456,7 +8456,7 @@ public final class PowersCompat {
 	}
 
 	/** Powers' {@code Carry.npcDrag(Mob, LivingEntity)}, {@code Carry.npcLetGo(Mob)} and {@code Carry.npcDragging(Mob)}. */
-	private static java.lang.invoke.@Nullable MethodHandle npcDrag, npcLetGo, npcDragging, npcLift;
+	private static java.lang.invoke.@Nullable MethodHandle npcDrag, npcLetGo, npcDragging, npcLift, npcSnatch, struggledFreeAt;
 	private static boolean lookedForDrag;
 
 	private static void lookForDrag() {
@@ -8485,6 +8485,61 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			// (an older Powers: they drag instead)
 			npcLift = null;
+		}
+		try {
+			Class<?> carry = Class.forName("com.jaymospowers.core.Carry");
+			npcSnatch = lookup.findStatic(carry, "npcSnatch", java.lang.invoke.MethodType.methodType(boolean.class,
+				net.minecraft.world.entity.Mob.class, LivingEntity.class));
+			struggledFreeAt = lookup.findStatic(carry, "struggledFreeAt", java.lang.invoke.MethodType.methodType(long.class,
+				net.minecraft.world.entity.Entity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			npcSnatch = struggledFreeAt = null;
+		}
+	}
+
+	/**
+	 * (Andy's carry pick c4) {@code carrier} (a raider) snatches {@code body} awake over its shoulder, kicking and beating at
+	 * its back, drawn as Powers' shoulder carry; {@link #npcLetGo} sets them down. False without Powers, or if it can't be.
+	 */
+	public static boolean npcSnatch(net.minecraft.world.entity.Mob carrier, LivingEntity body) {
+		lookForDrag();
+		try {
+			return npcSnatch != null && (boolean) npcSnatch.invoke(carrier, body);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle holderOf;
+	private static boolean lookedForHolder;
+
+	/** Whoever has {@code body} up or in tow, a player or a mob (Powers' {@code Carry.holderOf}); null if nobody, or without Powers. */
+	public static @Nullable LivingEntity holderOf(net.minecraft.world.entity.Entity body) {
+		if (!lookedForHolder) {
+			lookedForHolder = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					holderOf = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.Carry"), "holderOf",
+						java.lang.invoke.MethodType.methodType(LivingEntity.class, net.minecraft.world.entity.Entity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					holderOf = null;
+				}
+			}
+		}
+		try {
+			return holderOf == null ? null : (LivingEntity) holderOf.invoke(body);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** (Andy's carry pick c6) When {@code body} last struggled free of a mob's shoulder (game time), or -1. */
+	public static long struggledFreeAt(net.minecraft.world.entity.Entity body) {
+		lookForDrag();
+		try {
+			return struggledFreeAt == null ? -1L : (long) struggledFreeAt.invoke(body);
+		} catch (Throwable e) {
+			return -1L;
 		}
 	}
 
