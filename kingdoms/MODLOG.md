@@ -28294,3 +28294,10 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Where.** In plains, sunflower plains, meadows, forests, flower forests, birch forests and taiga, at most one in every 80 by 80 chunks, where the land allows, never close to a village. The ground under the whole town has to be fairly level.
 - **A living capital.** The first time a player comes within about 112 blocks, a new realm is founded there. Its ruler takes the throne in the castle, with guards, archers and builders, and its storehouse is in the town. The builders grow the realm's town around it as they do anywhere else. If a kingdom already stands nearby, the castle becomes one of its fiefdoms instead. The whole castle and town are kept from the builders' tearing down.
 - **Taken out.** The map's working End portal and Nether portal inside the castle are gone (their frames stay, the End frames empty). Stone with silverfish in it is plain stone. Every chest is empty.
+
+## 0.23.65 (2026-12-19): Reduced motion stills quakes, the Last Bell and the lean roll (#3859)
+
+- **Earthquakes and the Last Bell's visions** (CalamitiesClient.shake): Reduced motion stops the view rattling and rolling, and the screen shake slider on the Settings page scales it (it used to shake at full strength whatever they were set to).
+- **Leaning** (CameraLeanMixin): with Reduced motion on, the eye still moves out to the side, but the view no longer rolls with the body.
+- New MotionPrefs reads Powers' Reduced motion and shake strength; without Powers, motion is as designed.
+- Andy's accessibility picks (2026-12-19). Built; not played.
