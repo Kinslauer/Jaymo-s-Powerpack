@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 14:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 16:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3879 Punches show in first person (First-person Model body) (Powers, 2026-12-19)
+- [ ] #3877 A quieter web crosshair and combat lock marks you can follow (Powers, Kitchen, 2026-12-19)
 - [ ] #3874 Vanilla+: the ] wheel can stay open without holding ] (Kitchen, 2026-12-19)
 - [ ] #3873 The shape and horse wheels follow Powers' Wheels setting (Kingdoms, 2026-12-19)
 - [ ] #3872 Wheels can stay open without holding a key (Powers, 2026-12-19)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3814 Field battles in wars: two hosts in formation in the open field (Kingdoms, 2026-12-19)
 - [ ] #3813 Cells - a stair door, a jailer who walks the stair, whip floggings (Kingdoms, 2026-12-19)
 - [ ] #3812 People look after themselves, and a town mourns its dead (Kingdoms, 2026-12-19)
-- [ ] #3811 Hitting back is self-defence; a Hollow is a monster (Kingdoms, 2026-12-19)
-- [ ] #3810 Air combo: foes hang at the top, you stay in reach (Powers, Kitchen, 2026-12-19)
-- …and 1734 older ones.
+- …and 1736 older ones.
 
 ## Health
 
