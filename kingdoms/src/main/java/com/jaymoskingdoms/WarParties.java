@@ -240,7 +240,9 @@ final class WarParties {
 				String key = key(war.id(), side);
 				// (0.7.224) a great war's parties go twice as often
 				long cooldown = GreatWars.great(server, war) ? COOLDOWN_TICKS / 2 : COOLDOWN_TICKS;
-				if (ACTIVE.containsKey(key) || now - LAST.getOrDefault(key, -cooldown) < cooldown || random.nextFloat() >= Tempers.warChance(server, side, PARTY_CHANCE)) {
+				if (ACTIVE.containsKey(key) || now - LAST.getOrDefault(key, -cooldown) < cooldown || random.nextFloat() >= Tempers.warChance(server, side, PARTY_CHANCE)
+					// (field battles) not while a battle of the war is coming (the march is its host's), nor while the side that lost one rests
+					|| FieldBattles.holds(server, war.id(), side, now)) {
 					continue;
 				}
 				send(level, war, side, false);
@@ -440,6 +442,11 @@ final class WarParties {
 	 */
 	static boolean villagerStep(ServerLevel level, Worker w) {
 		PathfinderMob mob = w.mob();
+		Boolean field = FieldBattles.step(level, w);
+		if (field != null) {
+			// (field battles) one of a battle's soldiers: the battle moves him
+			return field;
+		}
 		if (mob instanceof Folk || Rulers.target(mob) != null || mob.isSleeping() || McaCompat.busy(mob) || Downed.isDowned(mob)) {
 			return false;
 		}
@@ -1227,6 +1234,10 @@ final class WarParties {
 
 	/** A soldier loaded: if his party is over (or was lost to a restart), he goes home next tick. */
 	static void loaded(Entity entity) {
+		if (FieldBattles.member(entity.getUUID())) {
+			// (one of a field battle's, in its field)
+			return;
+		}
 		if (entity.entityTags().contains(CART_TAG)) {
 			for (Party party : ACTIVE.values()) {
 				if (entity.getUUID().equals(party.carter) || entity.getUUID().equals(party.horse) || entity.getUUID().equals(party.wagon)) {

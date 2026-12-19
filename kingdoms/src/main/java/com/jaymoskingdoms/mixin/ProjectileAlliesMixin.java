@@ -18,6 +18,16 @@ abstract class ProjectileAlliesMixin {
 	@Inject(method = "canHitEntity", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$overTheWall(Entity entity, CallbackInfoReturnable<Boolean> cir) {
 		Projectile self = (Projectile) (Object) this;
+		if (!self.level().isClientSide()) {
+			// (field battles) a battle's volleys pass over the shooters' own host, but for the odd one that falls short among them
+			Boolean field = com.jaymoskingdoms.FieldBattles.shot(self, entity);
+			if (field != null) {
+				if (!field) {
+					cir.setReturnValue(false);
+				}
+				return;
+			}
+		}
 		if (!self.level().isClientSide() && (Formations.spares(self.getOwner(), entity) || com.jaymoskingdoms.CampBeasts.spares(self.getOwner(), entity)
 			|| com.jaymoskingdoms.Golemworks.atPeace(self.getOwner(), entity))) {
 			cir.setReturnValue(false);

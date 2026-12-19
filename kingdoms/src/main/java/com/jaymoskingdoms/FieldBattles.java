@@ -1,0 +1,1924 @@
+package com.jaymoskingdoms;
+
+import com.jaymoskingdoms.WarData.War;
+import com.jaymoskingdoms.equestrian.Breed;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * (Andy's field-battle picks, 2026-12-19) Two hosts in the open field. While a war is on, now and then one side's host
+ * marches and the other's comes out to meet it on open ground between their seats, on the defender's side
+ * ({@link #plan}): word goes ahead of them ({@link RoadWord}, so the town boards have it), they camp a few hundred blocks
+ * apart the evening before ({@link #CAMP_BACK}: tents, a fire, a banner, sentries a player can pick off), and at first
+ * light they fight. Win, and the attacker's march goes on to its siege ({@link WarParties#send}); lose, and that side
+ * can't march for {@link #REST_TICKS}. A won field counts for more than its kills ({@link #WIN_KILLS}), and a commander
+ * brought down counts as a leader killed.
+ *
+ * <p><b>Seen or not.</b> With a player within {@link #REAL_RANGE} of the field (and it ticking) the battle is fought for
+ * real ({@link Live}): both hosts draw up in line {@link #HALF_GAP}x2 apart, foot in the middle (each realm's own stretch),
+ * archers behind, horse on both wings, the commander mounted behind the centre with his banner; the archers loose together
+ * on the horn, arcing over their own line (now and then one falls short, {@link #STRAY_ONE_IN}); the attacker's foot
+ * advance at a walk to the drums, close with a roar, and the lines fight it out holding their places; the horse wait on
+ * the wings for the lines to meet (or the other side's horse to go) and charge; reserves come up from behind as the line
+ * thins. Nerve goes with losses: about half gone, or a third with the commander down (less if they were flanked), and the
+ * host breaks and runs home, the winners' riders cutting down stragglers; then the winners finish some of the downed by
+ * their creed and take some captive, and the rest are left where they lie. Unseen, it's fought on paper
+ * ({@link #round}), and its fallen are left on the field for whoever comes ({@link Aftermaths}). A player who comes near
+ * while it's on paper finds it under way with what's left; one who walks off folds it back onto paper.
+ *
+ * <p>Battles are saved ({@link #BOOK}); the soldiers in the field aren't (after a restart they're mustered again from
+ * what's left). Kingdoms only, no fighter cap and no hour it must stop by (Andy's s2, w7).
+ */
+public final class FieldBattles {
+	// ---- when and where ---------------------------------------------------------------------------------------------
+	/** How often wars are looked at for a battle (ticks); the first one this long after the war starts; then one every this long (half in a great war). */
+	static final int CHECK = 200;
+	static final long FIRST_AFTER = 2400L, EVERY_TICKS = 72000L;
+	/** The loser can't march for this long (ticks). */
+	static final long REST_TICKS = 72000L;
+	/** Word goes out at least this long before they camp (ticks). */
+	static final long GATHER_TICKS = 2400L;
+	/** Dusk (they camp) and first light (they fight), by the clock's time of day; a camp lasts at most this long whatever the clock does (ticks). */
+	static final long DUSK = 11200L, FIRST_LIGHT = 23400L, MORNING_END = 1000L, CAMP_MOST = 14000L;
+	/** The field: on the line between the seats, this far from the defender's (or at the middle if nearer), never this near a settlement. */
+	static final double FIELD_FROM_DEFENDER = 0.35, FIELD_MIN = 96.0, SETTLEMENT_CLEAR = 96.0;
+	/** Looking for the flattest open ground about it: this far either way, at this step; the field sampled this far out along and across. */
+	static final int SEARCH = 40, SEARCH_STEP = 10, FIELD_ALONG = 40, FIELD_ACROSS = 24, SAMPLE = 8;
+	// ---- the hosts --------------------------------------------------------------------------------------------------
+	/** A host's size: ordinary {@code 12 + army/4} kept to 12-20, a great war's {@code 25 + army/4} kept to 25-40; reserves a third more. */
+	static final int MEDIUM_MIN = 12, MEDIUM_MAX = 20, LARGE_MIN = 25, LARGE_MAX = 40, ARMY_PER = 4, RESERVE_PART = 3;
+	/** Of a host: this part archers; horse by wealth (prosperous, wealthy); sellswords a great war's host takes from its chest. */
+	static final float ARCHERS = 0.3F, RIDERS_PROSPEROUS = 0.15F, RIDERS_WEALTHY = 0.25F;
+	static final int MERCS = 6;
+	// ---- drawn up ---------------------------------------------------------------------------------------------------
+	/** The lines start this far either side of the field's middle; the camps this far back. */
+	static final double HALF_GAP = 35.0, CAMP_BACK = 110.0;
+	/** A foot block's men; blocks this wide; archers this far behind the foot; horse this far out beyond the foot; commander, reserves this far back. */
+	static final int BLOCK_MEN = 10;
+	static final double BLOCK_WIDE = Formations.LINE_WIDTH * Formations.SPACING + 2.0, ARCHERS_BACK = 7.0, WING_OUT = 9.0, WING_BACK = 3.0,
+		COMMANDER_BACK = 13.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0;
+	// ---- the fight --------------------------------------------------------------------------------------------------
+	/** Real with a player this near the field; folded back onto paper with none this near. */
+	static final double REAL_RANGE = 160.0, FOLD_RANGE = 256.0;
+	/** Live battles are driven this often (ticks); this many soldiers put in the field a step. */
+	static final int TICK = 10, SPAWN_PER_STEP = 8;
+	/** Drawing up takes at least this long after the last one is in the field (ticks). */
+	static final long DRAW_TICKS = 160L;
+	/** Volleys: this many before the advance, this often (ticks), each archer's shot this fast at most; one shot in this many falls among friends. */
+	static final int OPENING_VOLLEYS = 3, STRAY_ONE_IN = 10;
+	static final long VOLLEY_EVERY = 80L, ADVANCE_VOLLEY_EVERY = 100L;
+	static final float SHOT_MAX = 3.0F, SHOT_SPREAD = 5.0F;
+	/** The advance: this far a step (blocks); the drums this often (ticks); a host out-shot by this much advances too. */
+	static final double ADVANCE_STEP = 0.5;
+	static final long DRUM_EVERY = 60L;
+	static final float OUTSHOT = 0.7F;
+	/** The lines close with a roar this near, and stop closing this near. */
+	static final double CLOSE_GAP = 10.0, MEET_GAP = 2.0;
+	/** A soldier fights for himself with a foe this near, whatever his place. */
+	static final double SELF_DEFENCE = 4.0;
+	/** The horse go when the lines meet, the other side's horse go, or this long after the volleys began (ticks). */
+	static final long HORSE_WAIT = 800L;
+	/** Flanked: an enemy rider this near one of a host's own. */
+	static final double FLANK_NEAR = 6.0;
+	/** Reserves come up when a host's men in the field fall below this part of those put there. */
+	static final float RESERVE_AT = 0.6F;
+	/** Nerve: a host breaks at this part fallen; this with its commander down; this less if it was flanked. */
+	static final float BREAK = 0.5F, BREAK_NO_COMMANDER = 0.33F, FLANKED = 0.08F;
+	/** The rout: the winners' horse ride down stragglers this long, within this (ticks, blocks); then the winners see to the downed. */
+	static final long ROUT_TICKS = 400L;
+	static final double CHASE = 32.0;
+	/** Fleeing or going home: gone once out of sight with no player this near (or with none in sight of the field at all). */
+	static final double GONE_RANGE = 48.0;
+	/** Captives the winners take at most; how long after the battle those still in the field are looked after (ticks). */
+	static final int CAPTIVES = 3;
+	static final long WIND_DOWN = 24000L, LIVE_MOST = 24000L;
+	// ---- on paper ---------------------------------------------------------------------------------------------------
+	/** A paper round this often (ticks); the first rounds are volleys; losses a round. */
+	static final long ROUND_TICKS = 100L;
+	static final int VOLLEY_ROUNDS = 2;
+	static final float VOLLEY_LOSS = 0.12F, MELEE_LOSS = 0.07F, COMMANDER_FALLS = 0.04F, ROUT_LOSS = 0.6F;
+	/** Fallen left on the field on paper: at most this many. */
+	static final int LEFT_MOST = 24;
+	// ---- the score ----------------------------------------------------------------------------------------------------
+	/** A won field counts as this many more kills (twice in a great war). */
+	static final int WIN_KILLS = 5;
+	// ---- camps ------------------------------------------------------------------------------------------------------
+	static final int SENTRIES = 3, TENTS = 3;
+	static final double SENTRY_RING = 8.0;
+	/** A ruler riding out to lead: taken only with no player this near them. */
+	static final double RULER_UNSEEN = 64.0;
+	/** Tags: a shot that falls short among friends; a ruler out leading their host. */
+	public static final String STRAY_TAG = "jaymoskingdoms.stray_shot", RULER_TAG = "jaymoskingdoms.field_ruler";
+
+	static final int GATHER = 0, CAMP = 1, FIGHT = 2;
+	static final int F_REFINED = 1, F_GREAT = 2;
+	static final int H_COMMANDER_DOWN = 1, H_FLANKED = 2, H_CAMPED = 4, H_RULER = 8;
+
+	/** One realm's men in a host, still standing (on paper): its own stretch of the line (a vassal's men are their overlord's). */
+	static final class Band {
+		final int realm;
+		int foot, archers, riders;
+
+		Band(int realm, int foot, int archers, int riders) {
+			this.realm = realm;
+			this.foot = foot;
+			this.archers = archers;
+			this.riders = riders;
+		}
+
+		int standing() {
+			return this.foot + this.archers + this.riders;
+		}
+
+		static final Codec<Band> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.INT.fieldOf("realm").forGetter(b -> b.realm),
+				Codec.INT.fieldOf("foot").forGetter(b -> b.foot),
+				Codec.INT.fieldOf("archers").forGetter(b -> b.archers),
+				Codec.INT.fieldOf("riders").forGetter(b -> b.riders))
+			.apply(i, Band::new));
+	}
+
+	/** One side's host: its principal, the realm that leads it, its bands, reserves still back, how many it started with and has lost. */
+	static final class Host {
+		final int side, lead;
+		final List<Band> bands;
+		int reserve, start, fallen, casters, flags;
+
+		Host(int side, int lead, List<Band> bands, int reserve, int start, int fallen, int casters, int flags) {
+			this.side = side;
+			this.lead = lead;
+			this.bands = new ArrayList<>(bands);
+			this.reserve = reserve;
+			this.start = start;
+			this.fallen = fallen;
+			this.casters = casters;
+			this.flags = flags;
+		}
+
+		boolean has(int flag) {
+			return (this.flags & flag) != 0;
+		}
+
+		void set(int flag) {
+			this.flags |= flag;
+		}
+
+		int standing() {
+			int n = this.reserve;
+			for (Band b : this.bands) {
+				n += b.standing();
+			}
+			return n;
+		}
+
+		int archers() {
+			int n = 0;
+			for (Band b : this.bands) {
+				n += b.archers;
+			}
+			return n;
+		}
+
+		int riders() {
+			int n = 0;
+			for (Band b : this.bands) {
+				n += b.riders;
+			}
+			return n;
+		}
+
+		/** Fallen this far (0-1) breaks it. */
+		float breaksAt() {
+			return (this.has(H_COMMANDER_DOWN) ? BREAK_NO_COMMANDER : BREAK) - (this.has(H_FLANKED) ? FLANKED : 0.0F);
+		}
+
+		boolean broken() {
+			return this.start > 0 && this.fallen >= this.start * this.breaksAt();
+		}
+
+		static final Codec<Host> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.INT.fieldOf("side").forGetter(h -> h.side),
+				Codec.INT.fieldOf("lead").forGetter(h -> h.lead),
+				Band.CODEC.listOf().fieldOf("bands").forGetter(h -> h.bands),
+				Codec.INT.optionalFieldOf("reserve", 0).forGetter(h -> h.reserve),
+				Codec.INT.fieldOf("start").forGetter(h -> h.start),
+				Codec.INT.optionalFieldOf("fallen", 0).forGetter(h -> h.fallen),
+				Codec.INT.optionalFieldOf("casters", 0).forGetter(h -> h.casters),
+				Codec.INT.optionalFieldOf("flags", 0).forGetter(h -> h.flags))
+			.apply(i, Host::new));
+	}
+
+	/** A battle: its war, the attacking and defending realms, where, which way the attacker faces, its clock, its hosts (attacker's first). */
+	static final class Battle {
+		final int id, war, from, target;
+		BlockPos field;
+		float yaw;
+		final long planned;
+		long phaseAt;
+		int phase, flags;
+		String word;
+		final Host a, d;
+		int round, winner;
+
+		Battle(int id, int war, int from, int target, BlockPos field, float yaw, long planned, long phaseAt, int phase, int flags, String word,
+			Host a, Host d, int round, int winner) {
+			this.id = id;
+			this.war = war;
+			this.from = from;
+			this.target = target;
+			this.field = field;
+			this.yaw = yaw;
+			this.planned = planned;
+			this.phaseAt = phaseAt;
+			this.phase = phase;
+			this.flags = flags;
+			this.word = word;
+			this.a = a;
+			this.d = d;
+			this.round = round;
+			this.winner = winner;
+		}
+
+		Host host(int h) {
+			return h == 0 ? this.a : this.d;
+		}
+
+		boolean great() {
+			return (this.flags & F_GREAT) != 0;
+		}
+
+		/** The way host {@code h} faces. */
+		float facing(int h) {
+			return h == 0 ? this.yaw : Mth.wrapDegrees(this.yaw + 180.0F);
+		}
+
+		/** Where host {@code h}'s front stands to start, and where it camps. */
+		Vec3 line(int h) {
+			return Vec3.atBottomCenterOf(this.field).subtract(Formations.facing(this.facing(h)).scale(HALF_GAP));
+		}
+
+		Vec3 camp(int h) {
+			return Vec3.atBottomCenterOf(this.field).subtract(Formations.facing(this.facing(h)).scale(CAMP_BACK));
+		}
+
+		static final Codec<Battle> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.INT.fieldOf("id").forGetter(b -> b.id),
+				Codec.INT.fieldOf("war").forGetter(b -> b.war),
+				Codec.INT.fieldOf("from").forGetter(b -> b.from),
+				Codec.INT.fieldOf("target").forGetter(b -> b.target),
+				BlockPos.CODEC.fieldOf("field").forGetter(b -> b.field),
+				Codec.FLOAT.fieldOf("yaw").forGetter(b -> b.yaw),
+				Codec.LONG.fieldOf("planned").forGetter(b -> b.planned),
+				Codec.LONG.fieldOf("phase_at").forGetter(b -> b.phaseAt),
+				Codec.INT.fieldOf("phase").forGetter(b -> b.phase),
+				Codec.INT.optionalFieldOf("flags", 0).forGetter(b -> b.flags),
+				Codec.STRING.optionalFieldOf("word", "").forGetter(b -> b.word),
+				Host.CODEC.fieldOf("a").forGetter(b -> b.a),
+				Host.CODEC.fieldOf("d").forGetter(b -> b.d),
+				Codec.INT.optionalFieldOf("round", 0).forGetter(b -> b.round),
+				Codec.INT.optionalFieldOf("winner", -1).forGetter(b -> b.winner))
+			.apply(i, Battle::new));
+	}
+
+	/** Battles planned or under way; when each war may next have one ("war"); until when each side of a war rests ("war|side"). */
+	static final class Book {
+		final List<Battle> battles;
+		final Map<String, Long> next, rest;
+		int nextId;
+
+		Book(List<Battle> battles, Map<String, Long> next, Map<String, Long> rest, int nextId) {
+			this.battles = new ArrayList<>(battles);
+			this.next = new HashMap<>(next);
+			this.rest = new HashMap<>(rest);
+			this.nextId = nextId;
+		}
+
+		static final Codec<Book> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Battle.CODEC.listOf().optionalFieldOf("battles", List.of()).forGetter(b -> b.battles),
+				Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("next", Map.of()).forGetter(b -> b.next),
+				Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("rest", Map.of()).forGetter(b -> b.rest),
+				Codec.INT.optionalFieldOf("next_id", 0).forGetter(b -> b.nextId))
+			.apply(i, Book::new));
+	}
+
+	/** On the Overworld. Saved. */
+	static final AttachmentType<Book> BOOK = AttachmentRegistry.create(JaymosKingdoms.id("field_battles"), b -> b.persistent(Book.CODEC));
+
+	// ---- in the world -------------------------------------------------------------------------------------------------
+
+	static final int FOOT = 0, ARCHER = 1, RIDER = 2, COMMANDER = 3, CASTER = 4, SENTRY = 5, RESERVE = 6;
+	static final int DRAW = 0, VOLLEYS = 1, ADVANCE = 2, MELEE = 3, ROUT = 4, AFTER = 5;
+
+	/** Where a block of a host stands: so far to the right of the host's front middle, so far back; its kind. */
+	record Slot(int host, int kind, double right, double back) {
+	}
+
+	/** A soldier in the field: his host, band and kind, his slot; fallen (counted), fled or going home, charging, a foe at him. */
+	static final class Unit {
+		final UUID id;
+		final int host, band, kind;
+		int slot;
+		boolean fallen, leaving, charging, pressed;
+		@Nullable BlockPos last;
+
+		Unit(UUID id, int host, int band, int kind, int slot) {
+			this.id = id;
+			this.host = host;
+			this.band = band;
+			this.kind = kind;
+			this.slot = slot;
+		}
+	}
+
+	record Pending(int host, int band, int kind, int slot) {
+	}
+
+	/** A battle fought where it's seen (or its camps' sentries, or its winding down after). Not saved. */
+	static final class Live {
+		final int id;
+		final List<Unit> units = new ArrayList<>();
+		final Map<UUID, Unit> byId = new HashMap<>();
+		final List<Slot> slots = new ArrayList<>();
+		final Deque<Pending> queue = new ArrayDeque<>();
+		final Vec3[] front = new Vec3[2];
+		final boolean[] advancing = new boolean[2], closed = new boolean[2], charged = new boolean[2], reserved = new boolean[2];
+		final int[] put = new int[2];
+		/** Whether a host has put its war elephant in the field. */
+		final boolean[] elephant = new boolean[2];
+		int stage = DRAW, volleys, loser = -1, reserveSlot0 = -1, reserveSlot1 = -1;
+		long stageAt, lastPut, nextVolley, nextDrum, began, doneAt = -1;
+		/** A camp's sentries only, not the battle. */
+		boolean camp;
+		/** Over: those still about go home. */
+		boolean done;
+
+		Live(int id, long now) {
+			this.id = id;
+			this.stageAt = now;
+			this.began = now;
+		}
+	}
+
+	private static final Map<Integer, Live> LIVE = new HashMap<>();
+	/** Who is in which battle's field: soldier → battle. */
+	private static final Map<UUID, Integer> MEMBERS = new HashMap<>();
+	/** Rulers loaded still out from a battle lost to a restart (sent home next tick). */
+	private static final List<PathfinderMob> HOME_RULERS = new ArrayList<>();
+
+	private FieldBattles() {
+	}
+
+	static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(FieldBattles::tick);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof PathfinderMob ruler && entity.entityTags().contains(RULER_TAG) && !MEMBERS.containsKey(entity.getUUID())) {
+				HOME_RULERS.add(ruler);
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LIVE.clear();
+			MEMBERS.clear();
+			HOME_RULERS.clear();
+		});
+	}
+
+	private static Book book(ServerLevel level) {
+		Book book = level.getAttached(BOOK);
+		if (book == null) {
+			book = new Book(List.of(), Map.of(), Map.of(), 0);
+			level.setAttached(BOOK, book);
+		}
+		return book;
+	}
+
+	private static void save(ServerLevel level, Book book) {
+		level.setAttached(BOOK, book);
+	}
+
+	// ---- for the rest of the pack -------------------------------------------------------------------------------------
+
+	/** {@code id} is in a battle's field (WarParties leaves him be). */
+	static boolean member(UUID id) {
+		return MEMBERS.containsKey(id);
+	}
+
+	/**
+	 * (WarParties) {@code side} of {@code war} sends no party now: a battle of the war is coming or under way (the march is
+	 * the battle's), or the side lost its last and is resting.
+	 */
+	static boolean holds(MinecraftServer server, int war, int side, long now) {
+		Book book = book(Factions.level(server));
+		for (Battle b : book.battles) {
+			if (b.war == war) {
+				return true;
+			}
+		}
+		return now < book.rest.getOrDefault(war + "|" + side, Long.MIN_VALUE);
+	}
+
+	/** (Skirmishes) {@code player} is near a battle being fought: its music plays. */
+	public static boolean heard(ServerPlayer player) {
+		for (Live live : LIVE.values()) {
+			if (live.camp || live.done || live.stage >= AFTER) {
+				continue;
+			}
+			for (int h = 0; h < 2; h++) {
+				Vec3 front = live.front[h];
+				if (front != null && Math.hypot(player.getX() - front.x, player.getZ() - front.z) < REAL_RANGE * 0.6) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * (ProjectileAlliesMixin) Whether {@code shot}, loosed by someone in a battle's field, hits {@code target}: false for one
+	 * of the shooter's own host (over their heads), true for one that falls short among them ({@link #STRAY_TAG}); null if
+	 * it isn't a battle's shot at one of its own (the usual rules).
+	 */
+	public static @Nullable Boolean shot(Projectile shot, Entity target) {
+		Entity owner = shot.getOwner();
+		if (owner == null || owner == target) {
+			return null;
+		}
+		Integer battle = MEMBERS.get(owner.getUUID());
+		if (battle == null || !battle.equals(MEMBERS.get(target.getUUID()))) {
+			return null;
+		}
+		Live live = LIVE.get(battle);
+		Unit a = live == null ? null : unit(live, owner.getUUID()), b = live == null ? null : unit(live, target.getUUID());
+		if (a == null || b == null || a.host != b.host) {
+			return null;
+		}
+		return shot.entityTags().contains(STRAY_TAG);
+	}
+
+	/**
+	 * (WarParties.villagerStep) For one of a battle's soldiers: true while the battle moves him (drawing up, the advance,
+	 * horse waiting, the archers' volleys, fleeing, going home); false while he fights for himself; null for one not in a
+	 * battle.
+	 */
+	static @Nullable Boolean step(ServerLevel level, Worker w) {
+		Integer battle = MEMBERS.get(w.mob().getUUID());
+		if (battle == null) {
+			return null;
+		}
+		Live live = LIVE.get(battle);
+		Unit u = live == null ? null : unit(live, w.mob().getUUID());
+		if (u == null || Downed.isDowned(w.mob())) {
+			return false;
+		}
+		return held(live, u);
+	}
+
+	/** (Workers) {@code mob}, a ruler, is out leading a host. */
+	static boolean ridesOut(PathfinderMob mob) {
+		return mob.entityTags().contains(RULER_TAG) && MEMBERS.containsKey(mob.getUUID());
+	}
+
+	/** (Workers) A ruler out leading a host: held by the battle as its commander (false while fighting for themselves). */
+	static boolean rulerStep(ServerLevel level, Worker w) {
+		Boolean held = step(level, w);
+		return held != null && held;
+	}
+
+	private static boolean held(Live live, Unit u) {
+		if (u.leaving) {
+			return true;
+		}
+		if (u.pressed || u.fallen) {
+			return false;
+		}
+		if (live.camp) {
+			// (a camp's sentry walks his round as a guard does)
+			return false;
+		}
+		return switch (u.kind) {
+			case COMMANDER -> true;
+			case RIDER -> !u.charging;
+			case ARCHER -> !live.closed[u.host];
+			default -> !live.closed[u.host];
+		};
+	}
+
+	private static @Nullable Unit unit(Live live, UUID id) {
+		return live.byId.get(id);
+	}
+
+	// ---- the clock --------------------------------------------------------------------------------------------------
+
+	private static void tick(MinecraftServer server) {
+		ServerLevel level = Factions.level(server);
+		long now = level.getGameTime();
+		if (!HOME_RULERS.isEmpty()) {
+			List<PathfinderMob> rulers = List.copyOf(HOME_RULERS);
+			HOME_RULERS.clear();
+			for (PathfinderMob ruler : rulers) {
+				if (ruler.isAlive()) {
+					rulerHome(level, ruler);
+				}
+			}
+		}
+		if (now % CHECK == 7) {
+			plan(server, level, now);
+		}
+		if (now % TICK != 3) {
+			return;
+		}
+		Book book = book(level);
+		boolean changed = false;
+		for (Iterator<Battle> it = book.battles.iterator(); it.hasNext(); ) {
+			Battle b = it.next();
+			try {
+				if (drive(level, book, b, now)) {
+					it.remove();
+				}
+			} catch (RuntimeException e) {
+				JaymosKingdoms.LOGGER.warn("[field] battle {} failed and was given up", b.id, e);
+				end(level, b, false);
+				it.remove();
+			}
+			changed = true;
+		}
+		if (changed) {
+			save(level, book);
+		}
+		// the fields of battles over: those still about go home
+		for (Live live : List.copyOf(LIVE.values())) {
+			if (live.done) {
+				windDown(level, live, now);
+			}
+		}
+	}
+
+	// ---- planning -----------------------------------------------------------------------------------------------------
+
+	/** Each war under way with no battle coming gets one when its time comes. */
+	private static void plan(MinecraftServer server, ServerLevel level, long now) {
+		Book book = book(level);
+		boolean changed = false;
+		for (War war : WarData.wars(server)) {
+			if (!war.active() || Wars.joined(server, war) || book.battles.stream().anyMatch(b -> b.war == war.id())) {
+				continue;
+			}
+			long next = book.next.getOrDefault(Integer.toString(war.id()), war.startsAt() + FIRST_AFTER);
+			if (now < next) {
+				continue;
+			}
+			Battle b = battle(server, level, book, war, now);
+			// (none possible now: tried again in a while)
+			book.next.put(Integer.toString(war.id()), now + (b == null ? EVERY_TICKS / 8 : EVERY_TICKS));
+			if (b != null) {
+				book.battles.add(b);
+			}
+			changed = true;
+		}
+		// (forget what's kept for wars that are over)
+		changed |= book.next.keySet().removeIf(k -> WarData.war(server, Integer.parseInt(k)) == null);
+		changed |= book.rest.entrySet().removeIf(e -> now >= e.getValue());
+		if (changed) {
+			save(level, book);
+		}
+	}
+
+	/**
+	 * A battle of {@code war}: the side ahead marches (the war's attacker to start with, or when even) from its realm nearest
+	 * the other side, on the nearest of the other's; its field on the line between their seats, on the defender's side.
+	 */
+	private static @Nullable Battle battle(MinecraftServer server, ServerLevel level, Book book, War war, long now) {
+		boolean first = !book.next.containsKey(Integer.toString(war.id()));
+		int side = first || war.attacker().score() >= war.defender().score() ? war.attacker().principal() : war.defender().principal();
+		int enemy = Wars.otherSide(war, side);
+		Faction from = null, target = null;
+		double best = Double.MAX_VALUE;
+		for (Faction f : Wars.members(server, side)) {
+			for (Faction t : Wars.members(server, enemy)) {
+				if (f.id() == t.id() || Wars.onSide(server, t.id(), side)) {
+					continue;
+				}
+				double d = Raids.horizontal(f.seat(), t.seat());
+				if (d < best && d < Raids.NO_ROAD) {
+					best = d;
+					from = f;
+					target = t;
+				}
+			}
+		}
+		if (from == null || target == null) {
+			return null;
+		}
+		Vec3 a = Vec3.atBottomCenterOf(from.seat()), d = Vec3.atBottomCenterOf(target.seat());
+		double length = Math.sqrt(best);
+		if (length < 8.0) {
+			return null;
+		}
+		Vec3 toward = a.subtract(d).normalize();
+		double out = length < FIELD_MIN * 2.0 ? length / 2.0 : Math.max(FIELD_MIN, Math.min(length * FIELD_FROM_DEFENDER, length - FIELD_MIN));
+		Vec3 spot = d.add(toward.scale(out));
+		BlockPos field = BlockPos.containing(spot.x, d.y, spot.z);
+		float yaw = Formations.yawTo(a, d);
+		boolean great = GreatWars.great(server, war);
+		int id = book.nextId++;
+		Host attackers = host(server, level, war, side, from, great), defenders = host(server, level, war, enemy, target, great);
+		if (attackers.start <= 0 || defenders.start <= 0) {
+			return null;
+		}
+		Battle b = new Battle(id, war.id(), from.id(), target.id(), field, yaw, now, now, GATHER, great ? F_GREAT : 0, "", attackers, defenders, 0, -1);
+		refine(level, b);
+		// (Andy's w5) word goes ahead of them, and the town boards have it; the horns are heard at both seats
+		b.word = RoadWord.word(level, "battle_gathering", "@" + from.name(), "", "@" + target.name(), "", b.field, 0);
+		for (Faction f : new Faction[] {from, target}) {
+			for (ServerPlayer p : Raids.players(level, f.seat(), Raids.ANNOUNCE_RANGE)) {
+				level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2.0F, 0.8F);
+			}
+		}
+		JaymosKingdoms.LOGGER.info("[field] {} ({}) marches on {} ({}): battle {} at {}", from.name(), attackers.start, target.name(), defenders.start, id, b.field);
+		return b;
+	}
+
+	/** {@code side}'s host, led out by {@code lead}: its size by its army, in bands by realm (pledged realms their own). */
+	private static Host host(MinecraftServer server, ServerLevel level, War war, int side, Faction lead, boolean great) {
+		int army = Wars.army(server, side);
+		int size = great ? Mth.clamp(LARGE_MIN + army / ARMY_PER, LARGE_MIN, LARGE_MAX) : Mth.clamp(MEDIUM_MIN + army / ARMY_PER, MEDIUM_MIN, MEDIUM_MAX);
+		size += Tempers.warExtra(lead);
+		int mercs = great ? GreatWars.draftMercs(server, war, side, MERCS) : 0;
+		// each realm at the head of its own share: the principal (with its vassals), and each realm pledged to it
+		Map<Integer, Integer> troops = new HashMap<>();
+		int all = 0;
+		for (Faction f : Wars.members(server, side)) {
+			int own = f.id() != side && f.overlord() < 0 ? f.id() : side;
+			int n = f.holdings().count(Folk.GUARD) + f.holdings().count(Folk.ARCHER) + 1;
+			troops.merge(own, n, Integer::sum);
+			all += n;
+		}
+		List<Band> bands = new ArrayList<>();
+		int given = 0;
+		List<Integer> realms = new ArrayList<>(troops.keySet());
+		realms.sort((x, y) -> x == side ? -1 : y == side ? 1 : Integer.compare(troops.get(y), troops.get(x)));
+		for (int i = 0; i < realms.size(); i++) {
+			int realm = realms.get(i);
+			Faction f = Factions.get(server, realm);
+			if (f == null) {
+				continue;
+			}
+			int n = i == realms.size() - 1 ? size - given : Math.round(size * troops.get(realm) / (float)Math.max(1, all));
+			n = Math.max(0, Math.min(n, size - given));
+			given += n;
+			if (realm == side) {
+				n += mercs;
+			}
+			if (n <= 0) {
+				continue;
+			}
+			float horse = Wealth.atLeast(server, f, Wealth.Tier.WEALTHY) ? RIDERS_WEALTHY : Wealth.atLeast(server, f, Wealth.Tier.PROSPEROUS) ? RIDERS_PROSPEROUS : 0.0F;
+			int riders = Math.round(n * horse), archers = Math.round(n * ARCHERS);
+			bands.add(new Band(realm, Math.max(0, n - riders - archers), archers, riders));
+		}
+		int start = 0;
+		for (Band b : bands) {
+			start += b.standing();
+		}
+		int reserve = start / RESERVE_PART;
+		int casters = Math.min(WarParties.CASTERS_MAX, Math.max(0, lead.holdings().count(Sorcery.WIZARD) + lead.holdings().count(Sorcery.NECROMANCER) - 1));
+		int flags = great ? H_RULER : 0;
+		return new Host(side, lead.id(), bands, reserve, start + reserve, 0, casters, flags);
+	}
+
+	/**
+	 * (Andy's w3) The flattest open ground about the planned field, once its land is there to look at: not water, not thick
+	 * wood, not steep, clear of every settlement. Stays where it was planned if nothing better is found.
+	 */
+	private static void refine(ServerLevel level, Battle b) {
+		if ((b.flags & F_REFINED) != 0) {
+			return;
+		}
+		BlockPos c = b.field;
+		int reach = SEARCH + FIELD_ALONG + SAMPLE;
+		if (!Loaded.made(level, c.getX() - reach, c.getZ() - reach, c.getX() + reach, c.getZ() + reach)) {
+			return;
+		}
+		b.flags |= F_REFINED;
+		MinecraftServer server = level.getServer();
+		Vec3 ahead = Formations.facing(b.yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
+		BlockPos best = null;
+		double bestScore = Double.MAX_VALUE;
+		for (int dx = -SEARCH; dx <= SEARCH; dx += SEARCH_STEP) {
+			for (int dz = -SEARCH; dz <= SEARCH; dz += SEARCH_STEP) {
+				BlockPos at = c.offset(dx, 0, dz);
+				if (nearSettlement(server, at)) {
+					continue;
+				}
+				int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, wood = 0, wet = 0;
+				for (int along = -FIELD_ALONG; along <= FIELD_ALONG; along += SAMPLE * 2) {
+					for (int across = -FIELD_ACROSS; across <= FIELD_ACROSS; across += SAMPLE * 2) {
+						BlockPos p = BlockPos.containing(at.getX() + ahead.x * along + right.x * across, 0, at.getZ() + ahead.z * along + right.z * across);
+						BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
+						int top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, p).getY();
+						lo = Math.min(lo, ground.getY());
+						hi = Math.max(hi, ground.getY());
+						if (top > ground.getY() + 2) {
+							wood++;
+						}
+						if (!level.getFluidState(ground.below()).isEmpty() || !level.getFluidState(ground).isEmpty()) {
+							wet++;
+						}
+					}
+				}
+				double score = (hi - lo) + wood * 3.0 + wet * 50.0 + Math.hypot(dx, dz) * 0.05;
+				if (score < bestScore) {
+					bestScore = score;
+					best = at;
+				}
+			}
+		}
+		if (best != null) {
+			b.field = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, best);
+		}
+	}
+
+	private static boolean nearSettlement(MinecraftServer server, BlockPos at) {
+		for (Faction f : Factions.all(server)) {
+			if (!f.fallen() && Raids.horizontal(f.seat(), at) < SETTLEMENT_CLEAR * SETTLEMENT_CLEAR) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ---- driving ------------------------------------------------------------------------------------------------------
+
+	/** Drives {@code b} on; true once it's over (taken off the book). */
+	private static boolean drive(ServerLevel level, Book book, Battle b, long now) {
+		MinecraftServer server = level.getServer();
+		War war = WarData.war(server, b.war);
+		Faction from = Factions.get(server, b.from), target = Factions.get(server, b.target);
+		if (war == null || !war.active() || from == null || target == null || from.fallen() || target.fallen()) {
+			// (the war is over, or a side gone: everyone goes home)
+			end(level, b, false);
+			return true;
+		}
+		long tod = Bands.timeOfDay(level);
+		switch (b.phase) {
+			case GATHER -> {
+				if (now % CHECK == 3) {
+					refine(level, b);
+				}
+				if (now - b.phaseAt >= GATHER_TICKS && tod >= DUSK && tod < FIRST_LIGHT) {
+					b.phase = CAMP;
+					b.phaseAt = now;
+				}
+			}
+			case CAMP -> {
+				if (now % CHECK == 3) {
+					refine(level, b);
+				}
+				camps(level, b, now);
+				if (now - b.phaseAt >= TICK * 6 && (tod >= FIRST_LIGHT || tod < MORNING_END) || now - b.phaseAt > CAMP_MOST) {
+					// (Andy's w6) first light: they march out of their camps onto the field
+					breakCamps(level, b);
+					b.phase = FIGHT;
+					b.phaseAt = now;
+					b.round = 0;
+				}
+			}
+			default -> {
+				return fight(level, book, b, now);
+			}
+		}
+		return false;
+	}
+
+	// ---- the camps ---------------------------------------------------------------------------------------------------
+
+	/** (Andy's w6) The evening before: with a player near a camp, its tents, fire and banner put up (once), and its sentries out. */
+	private static void camps(ServerLevel level, Battle b, long now) {
+		Live live = LIVE.get(b.id);
+		for (int h = 0; h < 2; h++) {
+			Host host = b.host(h);
+			Vec3 at = b.camp(h);
+			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+			if (!Board.near(level, at, REAL_RANGE) || !level.isPositionEntityTicking(ground)) {
+				continue;
+			}
+			Faction f = Factions.get(level.getServer(), host.lead);
+			if (f == null) {
+				continue;
+			}
+			if (!host.has(H_CAMPED) && !Board.inPlainView(level, ground)) {
+				pitch(level, ground, b.facing(h), f.styleColor(level.getServer()));
+				host.set(H_CAMPED);
+			}
+			if (!host.has(H_CAMPED)) {
+				continue;
+			}
+			if (live == null) {
+				live = new Live(b.id, now);
+				live.camp = true;
+				LIVE.put(b.id, live);
+			}
+			int h0 = h;
+			boolean out = live.units.stream().anyMatch(u -> u.host == h0);
+			Band band = host.bands.isEmpty() ? null : host.bands.getFirst();
+			if (out || band == null || band.foot <= 0 || Board.inPlainView(level, ground)) {
+				continue;
+			}
+			// its sentries: some of its foot, on the watch round the camp
+			for (int i = 0; i < Math.min(SENTRIES, band.foot); i++) {
+				double turn = Math.PI * 2.0 * i / SENTRIES;
+				BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+					BlockPos.containing(at.x + Math.cos(turn) * SENTRY_RING, at.y, at.z + Math.sin(turn) * SENTRY_RING));
+				Worker w = WarParties.soldier(level, f, spot, (float)Math.toDegrees(turn), ground);
+				if (w == null) {
+					continue;
+				}
+				w.mob().setHomeTo(ground, (int)SENTRY_RING + 4);
+				enlist(live, new Unit(w.mob().getUUID(), h, 0, SENTRY, -1));
+			}
+		}
+		if (live != null && live.camp) {
+			// a sentry picked off is one fewer in the line come morning
+			for (Unit u : live.units) {
+				Entity e = level.getEntity(u.id);
+				if (!u.fallen && (e == null ? gone(level, u) : !e.isAlive() || Downed.isDowned(e))) {
+					fall(level, b, live, u);
+				} else if (e != null) {
+					u.last = e.blockPosition();
+				}
+			}
+		}
+	}
+
+	/** At first light the sentries go to the field: those out of sight join their host there (still counted in it). */
+	private static void breakCamps(ServerLevel level, Battle b) {
+		Live live = LIVE.get(b.id);
+		if (live == null || !live.camp) {
+			return;
+		}
+		live.camp = false;
+		live.done = true;
+		live.doneAt = level.getGameTime();
+		for (Unit u : live.units) {
+			u.leaving = true;
+		}
+		LIVE.remove(b.id);
+		LIVE.put(-1 - b.id, live);
+		for (Unit u : live.units) {
+			MEMBERS.put(u.id, -1 - b.id);
+		}
+	}
+
+	/** A camp at {@code ground}: a few tents of its colour, a fire before them, and its banner. Only into empty air: nothing is knocked down for it. */
+	private static void pitch(ServerLevel level, BlockPos ground, float yaw, DyeColor color) {
+		Block wool = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(color.getName() + "_wool"));
+		Block banner = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(color.getName() + "_banner"));
+		Vec3 ahead = Formations.facing(yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
+		for (int t = 0; t < TENTS; t++) {
+			double side = (t - (TENTS - 1) / 2.0) * 6.0;
+			BlockPos base = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				BlockPos.containing(ground.getX() + right.x * side - ahead.x * 4.0, ground.getY(), ground.getZ() + right.z * side - ahead.z * 4.0));
+			tent(level, base, ahead, wool);
+		}
+		place(level, ground, Blocks.CAMPFIRE.defaultBlockState());
+		BlockPos flag = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+			BlockPos.containing(ground.getX() - ahead.x * 2.0 + right.x * 3.0, ground.getY(), ground.getZ() - ahead.z * 2.0 + right.z * 3.0));
+		place(level, flag, banner.defaultBlockState());
+	}
+
+	/** An A-frame tent four long, its door toward {@code ahead}: a ridge of wool, its two sides sloping to the ground. */
+	private static void tent(ServerLevel level, BlockPos base, Vec3 ahead, Block wool) {
+		boolean alongX = Math.abs(ahead.x) > Math.abs(ahead.z);
+		BlockState w = wool.defaultBlockState();
+		for (int l = -1; l <= 2; l++) {
+			BlockPos row = alongX ? base.offset(-l, 0, 0) : base.offset(0, 0, -l);
+			for (int s = -2; s <= 2; s++) {
+				int up = 2 - Math.abs(s);
+				BlockPos p = alongX ? row.offset(0, up, s) : row.offset(s, up, 0);
+				place(level, p, w);
+			}
+		}
+	}
+
+	private static void place(ServerLevel level, BlockPos p, BlockState state) {
+		if (!level.getBlockState(p).canBeReplaced() || !level.getFluidState(p).isEmpty()) {
+			return;
+		}
+		boolean standing = state.is(Blocks.CAMPFIRE) || state.getBlock() instanceof net.minecraft.world.level.block.AbstractBannerBlock;
+		if (standing && !level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) {
+			return;
+		}
+		// (a tent's sloping side may hang over the ground's dips)
+		level.setBlock(p, state, Block.UPDATE_ALL);
+	}
+
+	// ---- the fight ---------------------------------------------------------------------------------------------------
+
+	/** The battle: real while a player is near enough to see it, else on paper. True once it's over. */
+	private static boolean fight(ServerLevel level, Book book, Battle b, long now) {
+		Live live = LIVE.get(b.id);
+		Vec3 field = Vec3.atBottomCenterOf(b.field);
+		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.field);
+		if (live != null && !live.done) {
+			if (!Board.near(level, field, FOLD_RANGE) || now - live.began > LIVE_MOST) {
+				// (everyone walked off: it goes on on paper with what's left)
+				fold(level, live);
+				// (its paper rounds go on from here, not all at once to catch up)
+				b.phaseAt = now - (long)b.round * ROUND_TICKS;
+				return false;
+			}
+			return live(level, book, b, live, now);
+		}
+		if (Board.near(level, field, REAL_RANGE) && level.isPositionEntityTicking(ground)
+			&& level.isPositionEntityTicking(BlockPos.containing(b.line(0))) && level.isPositionEntityTicking(BlockPos.containing(b.line(1)))) {
+			refine(level, b);
+			b.flags |= F_REFINED;
+			muster(level, b, now);
+			return false;
+		}
+		if (now - b.phaseAt < (long)b.round * ROUND_TICKS) {
+			return false;
+		}
+		round(level, b);
+		int loser = b.a.broken() && b.d.broken() ? (b.a.fallen / (float)b.a.start >= b.d.fallen / (float)b.d.start ? 0 : 1)
+			: b.a.broken() ? 0 : b.d.broken() ? 1 : -1;
+		if (loser < 0 && b.a.standing() > 0 && b.d.standing() > 0) {
+			return false;
+		}
+		if (loser < 0) {
+			loser = b.a.standing() <= 0 ? 0 : 1;
+		}
+		paperRout(level, b, loser);
+		decide(level, book, b, 1 - loser, null);
+		return true;
+	}
+
+	/** (Andy's w4) A paper round: volleys first, then the lines at it; the side with more power deals more. */
+	private static void round(ServerLevel level, Battle b) {
+		RandomSource random = level.getRandom();
+		b.round++;
+		Host a = b.a, d = b.d;
+		for (Host h : new Host[] {a, d}) {
+			// reserves come up as the line thins
+			if (h.reserve > 0 && h.standing() - h.reserve < h.start * RESERVE_AT && !h.bands.isEmpty()) {
+				h.bands.getFirst().foot += h.reserve;
+				h.reserve = 0;
+			}
+		}
+		double lossA, lossD;
+		if (b.round <= VOLLEY_ROUNDS) {
+			lossA = d.archers() * VOLLEY_LOSS;
+			lossD = a.archers() * VOLLEY_LOSS;
+		} else {
+			lossA = power(d) * MELEE_LOSS;
+			lossD = power(a) * MELEE_LOSS;
+			for (Host h : new Host[] {a, d}) {
+				if (!h.has(H_COMMANDER_DOWN) && random.nextFloat() < COMMANDER_FALLS) {
+					h.set(H_COMMANDER_DOWN);
+				}
+			}
+			if (b.round == VOLLEY_ROUNDS + 2) {
+				// the side with more horse turns the other's flank
+				if (a.riders() > d.riders()) {
+					d.set(H_FLANKED);
+				} else if (d.riders() > a.riders()) {
+					a.set(H_FLANKED);
+				}
+			}
+		}
+		lose(a, lossA * (0.6 + random.nextDouble() * 0.8), random);
+		lose(d, lossD * (0.6 + random.nextDouble() * 0.8), random);
+	}
+
+	private static double power(Host h) {
+		double p = 0.0;
+		for (Band b : h.bands) {
+			p += b.foot + b.archers * 0.7 + b.riders * 1.8;
+		}
+		p += h.casters * 3.0;
+		return h.has(H_COMMANDER_DOWN) ? p : p * 1.15;
+	}
+
+	/** {@code h} loses about {@code loss} men: mostly foot, then archers and horse. */
+	private static void lose(Host h, double loss, RandomSource random) {
+		int n = (int)loss + (random.nextDouble() < loss - (int)loss ? 1 : 0);
+		for (int i = 0; i < n; i++) {
+			Band band = null;
+			int total = 0;
+			for (Band b : h.bands) {
+				total += b.standing();
+			}
+			if (total <= 0) {
+				return;
+			}
+			int pick = random.nextInt(total);
+			for (Band b : h.bands) {
+				if (pick < b.standing()) {
+					band = b;
+					break;
+				}
+				pick -= b.standing();
+			}
+			if (band == null) {
+				return;
+			}
+			float r = random.nextFloat();
+			if (r < 0.7F && band.foot > 0 || band.archers <= 0 && band.riders <= 0) {
+				band.foot = Math.max(0, band.foot - 1);
+			} else if (r < 0.85F && band.archers > 0 || band.riders <= 0) {
+				band.archers--;
+			} else {
+				band.riders--;
+			}
+			h.fallen++;
+		}
+	}
+
+	/** The loser on paper breaks: the winners' horse ride some of them down. */
+	private static void paperRout(ServerLevel level, Battle b, int loser) {
+		Host lost = b.host(loser), won = b.host(1 - loser);
+		lose(lost, Math.min(lost.standing() * 0.3, won.riders() * ROUT_LOSS), level.getRandom());
+		// (Andy's w4) the field left with its dead and downed, for whoever comes by
+		List<Aftermaths.Lost> left = new ArrayList<>();
+		RandomSource random = level.getRandom();
+		GreatWars.Creed creed = creed(level, won.lead);
+		for (int h = 0; h < 2; h++) {
+			Host host = b.host(h);
+			for (int i = 0; i < host.fallen && left.size() < LEFT_MOST * (h + 1) / 2; i++) {
+				Band band = host.bands.isEmpty() ? null : host.bands.get(random.nextInt(host.bands.size()));
+				int realm = band == null ? host.lead : band.realm;
+				boolean killed = random.nextFloat() < (h == loser ? 0.3F + finishing(creed) : 0.3F);
+				left.add(new Aftermaths.Lost(random.nextFloat() < ARCHERS ? "archer" : "guard", realm, new net.minecraft.nbt.CompoundTag(),
+					(killed ? Meetings.Fate.KILLED : Meetings.Fate.DOWNED).name(), false));
+			}
+		}
+		Aftermaths.leave(level, b.field, left, List.of(), false, "", "", level.getGameTime(), b.word);
+	}
+
+	// ---- the battle seen ----------------------------------------------------------------------------------------------
+
+	/** Puts both hosts in the field as they stand now (with what's left of them, if it was under way on paper). */
+	private static void muster(ServerLevel level, Battle b, long now) {
+		Live old = LIVE.remove(b.id);
+		if (old != null) {
+			// (a camp's sentries: off home, the host comes as a whole)
+			old.done = true;
+			old.doneAt = now;
+			for (Unit u : old.units) {
+				u.leaving = true;
+			}
+			LIVE.put(-1 - b.id, old);
+			for (Unit u : old.units) {
+				MEMBERS.put(u.id, -1 - b.id);
+			}
+		}
+		Live live = new Live(b.id, now);
+		LIVE.put(b.id, live);
+		for (int h = 0; h < 2; h++) {
+			Host host = b.host(h);
+			live.front[h] = b.line(h);
+			int feet = 0, bows = 0, horse = 0;
+			for (Band band : host.bands) {
+				feet += band.foot;
+				bows += band.archers;
+				horse += band.riders;
+			}
+			// the foot across the front, each realm's own stretch; the archers behind; the horse on the wings; the commander behind the middle
+			List<int[]> footBlocks = new ArrayList<>(), bowBlocks = new ArrayList<>();
+			for (int bi = 0; bi < host.bands.size(); bi++) {
+				Band band = host.bands.get(bi);
+				for (int left = band.foot; left > 0; left -= BLOCK_MEN) {
+					footBlocks.add(new int[] {bi, Math.min(BLOCK_MEN, left)});
+				}
+				for (int left = band.archers; left > 0; left -= BLOCK_MEN) {
+					bowBlocks.add(new int[] {bi, Math.min(BLOCK_MEN, left)});
+				}
+			}
+			double half = Math.max(1, footBlocks.size()) * BLOCK_WIDE / 2.0;
+			for (int i = 0; i < footBlocks.size(); i++) {
+				int slot = slot(live, h, FOOT, (i - (footBlocks.size() - 1) / 2.0) * BLOCK_WIDE, 0.0);
+				for (int n = 0; n < footBlocks.get(i)[1]; n++) {
+					live.queue.add(new Pending(h, footBlocks.get(i)[0], FOOT, slot));
+				}
+			}
+			for (int i = 0; i < bowBlocks.size(); i++) {
+				int slot = slot(live, h, ARCHER, (i - (bowBlocks.size() - 1) / 2.0) * BLOCK_WIDE, ARCHERS_BACK);
+				for (int n = 0; n < bowBlocks.get(i)[1]; n++) {
+					live.queue.add(new Pending(h, bowBlocks.get(i)[0], ARCHER, slot));
+				}
+			}
+			int leftWing = slot(live, h, RIDER, -(half + WING_OUT), WING_BACK), rightWing = slot(live, h, RIDER, half + WING_OUT, WING_BACK);
+			int turn = 0;
+			for (int bi = 0; bi < host.bands.size(); bi++) {
+				for (int n = 0; n < host.bands.get(bi).riders; n++) {
+					live.queue.add(new Pending(h, bi, RIDER, turn++ % 2 == 0 ? leftWing : rightWing));
+				}
+			}
+			int command = slot(live, h, COMMANDER, 0.0, COMMANDER_BACK);
+			if (!host.has(H_COMMANDER_DOWN)) {
+				live.queue.addFirst(new Pending(h, 0, COMMANDER, command));
+			}
+			for (int n = 0; n < host.casters; n++) {
+				live.queue.add(new Pending(h, 0, CASTER, command));
+			}
+			if (h == 0) {
+				live.reserveSlot0 = slot(live, h, RESERVE, 0.0, RESERVE_BACK);
+			} else {
+				live.reserveSlot1 = slot(live, h, RESERVE, 0.0, RESERVE_BACK);
+			}
+			JaymosKingdoms.LOGGER.debug("[field] battle {} host {}: {} foot, {} archers, {} horse, {} back", b.id, h, feet, bows, horse, host.reserve);
+		}
+		// the horns: both hosts are drawing up
+		horn(level, live.front[0], 0.8F);
+		horn(level, live.front[1], 0.7F);
+	}
+
+	private static int slot(Live live, int host, int kind, double right, double back) {
+		live.slots.add(new Slot(host, kind, right, back));
+		return live.slots.size() - 1;
+	}
+
+	/** Where {@code slot} stands now: from its host's front. */
+	private static Vec3 anchor(Battle b, Live live, Slot slot) {
+		float yaw = b.facing(slot.host());
+		Vec3 ahead = Formations.facing(yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
+		return live.front[slot.host()].add(right.scale(slot.right())).subtract(ahead.scale(slot.back()));
+	}
+
+	/** Drives a battle being seen. True once it's over. */
+	private static boolean live(ServerLevel level, Book book, Battle b, Live live, long now) {
+		spawn(level, b, live, now);
+		look(level, b, live);
+		switch (live.stage) {
+			case DRAW -> {
+				if (live.queue.isEmpty() && now - live.lastPut >= DRAW_TICKS) {
+					stage(live, VOLLEYS, now);
+					live.nextVolley = now;
+				}
+			}
+			case VOLLEYS -> {
+				volley(level, b, live, now, VOLLEY_EVERY);
+				if (live.volleys >= OPENING_VOLLEYS) {
+					// (Andy's f2) the attacker's foot go forward at a walk, and the defender's too if they're being out-shot
+					live.advancing[0] = true;
+					live.advancing[1] = b.d.archers() < b.a.archers() * OUTSHOT;
+					stage(live, ADVANCE, now);
+				}
+			}
+			case ADVANCE -> {
+				volley(level, b, live, now, ADVANCE_VOLLEY_EVERY);
+				advance(level, b, live, now);
+			}
+			case MELEE -> advance(level, b, live, now);
+			default -> {
+			}
+		}
+		if (live.stage >= VOLLEYS && live.stage <= MELEE) {
+			horse(level, b, live, now);
+			reserves(level, b, live, now);
+		}
+		drill(level, b, live);
+		if (live.stage < ROUT) {
+			int loser = b.a.broken() && b.d.broken() ? (b.a.fallen / (float)b.a.start >= b.d.fallen / (float)b.d.start ? 0 : 1)
+				: b.a.broken() ? 0 : b.d.broken() ? 1 : -1;
+			if (loser < 0 && live.queue.isEmpty() && (alive(live, 0) == 0 || alive(live, 1) == 0) && live.stage > DRAW) {
+				loser = alive(live, 0) == 0 ? 0 : 1;
+			}
+			if (loser >= 0) {
+				rout(level, b, live, loser, now);
+			}
+		} else if (live.stage == ROUT) {
+			chase(level, live);
+			if (now - live.stageAt >= ROUT_TICKS) {
+				stage(live, AFTER, now);
+				after(level, b, live);
+				decide(level, book, b, 1 - live.loser, live);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void stage(Live live, int stage, long now) {
+		live.stage = stage;
+		live.stageAt = now;
+	}
+
+	/** Up to {@link #SPAWN_PER_STEP} more of the hosts put in the field, at their blocks' places. */
+	private static void spawn(ServerLevel level, Battle b, Live live, long now) {
+		MinecraftServer server = level.getServer();
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < SPAWN_PER_STEP && !live.queue.isEmpty(); i++) {
+			Pending p = live.queue.poll();
+			Host host = b.host(p.host());
+			Band band = p.band() < host.bands.size() ? host.bands.get(p.band()) : null;
+			Faction f = Factions.get(server, band != null ? band.realm : host.lead);
+			if (f == null || f.fallen()) {
+				f = Factions.get(server, host.lead);
+			}
+			if (f == null) {
+				continue;
+			}
+			Slot slot = live.slots.get(p.slot());
+			Vec3 at = anchor(b, live, slot);
+			float yaw = b.facing(p.host());
+			Vec3 ahead = Formations.facing(yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
+			Vec3 spot = at.add(right.scale((random.nextDouble() - 0.5) * BLOCK_WIDE * 0.8)).subtract(ahead.scale(random.nextDouble() * 3.0));
+			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot));
+			BlockPos goal = BlockPos.containing(b.line(1 - p.host()));
+			PathfinderMob mob = switch (p.kind()) {
+				case ARCHER -> archer(level, f, ground, yaw);
+				case CASTER -> caster(level, f, ground);
+				case COMMANDER -> commander(level, b, host, f, ground, yaw);
+				default -> {
+					Worker w = WarParties.soldier(level, f, ground, yaw, goal);
+					yield w == null ? null : w.mob();
+				}
+			};
+			if (mob == null) {
+				continue;
+			}
+			mob.setHomeTo(ground, Raids.RAID_HOME_RADIUS);
+			if (p.kind() == RIDER && mob instanceof Worker w) {
+				// (Andy's s3) the horse: knights on destriers, horse archers on coursers; one rich desert realm's war elephant
+				boolean elephant = !live.elephant[p.host()] && Wealth.atLeast(server, f, Wealth.Tier.WEALTHY) && Cavalry.elephantLand(Climate.at(level, f.seat()));
+				if (elephant) {
+					live.elephant[p.host()] = true;
+					Cavalry.mount(level, w, f, true, Climate.at(level, f.seat()) == Climate.SNOWY ? Breed.WOOLLY_MAMMOTH : Breed.WAR_ELEPHANT);
+				} else if (random.nextInt(3) == 0) {
+					// a horse archer: one of the archers, mounted
+					Worker bow = archerWorker(level, f, ground, yaw);
+					if (bow != null) {
+						McaCompat.vanish(mob);
+						mob = bow.mob();
+						mob.setHomeTo(ground, Raids.RAID_HOME_RADIUS);
+						Cavalry.mount(level, bow, f, true);
+					} else {
+						Cavalry.mount(level, w, f, true);
+					}
+				} else {
+					Cavalry.mount(level, w, f, true);
+				}
+			}
+			live.put[p.host()]++;
+			live.lastPut = now;
+			enlist(live, new Unit(mob.getUUID(), p.host(), p.band(), p.kind(), p.slot()));
+		}
+	}
+
+	private static void enlist(Live live, Unit u) {
+		live.units.add(u);
+		live.byId.put(u.id, u);
+		MEMBERS.put(u.id, live.id);
+	}
+
+	private static @Nullable PathfinderMob archer(ServerLevel level, Faction f, BlockPos at, float yaw) {
+		Worker w = archerWorker(level, f, at, yaw);
+		return w == null ? null : w.mob();
+	}
+
+	/** One of {@code f}'s archers for the field: a folk archer handed over to MCA as its archer. */
+	private static @Nullable Worker archerWorker(ServerLevel level, Faction f, BlockPos at, float yaw) {
+		Folk folk = JaymosKingdoms.FOLK.create(level, EntitySpawnReason.EVENT);
+		if (folk == null) {
+			return null;
+		}
+		folk.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+		folk.setup(Folk.ARCHER, f, at, Raids.RAID_HOME_RADIUS);
+		if (!level.addFreshEntity(folk)) {
+			return null;
+		}
+		PathfinderMob mob = McaCompat.handOver(level, folk);
+		if (!(mob instanceof Worker w) || !mob.isAlive()) {
+			return null;
+		}
+		w.setTask(WarParties.TASK);
+		return w;
+	}
+
+	/** One of the realm's court casters, if there's one about its seat it can spare (as a war party takes them). */
+	private static @Nullable PathfinderMob caster(ServerLevel level, Faction f, BlockPos at) {
+		List<Worker> casters = WarParties.casters(level, f);
+		for (Worker c : casters) {
+			if (MEMBERS.containsKey(c.mob().getUUID())) {
+				continue;
+			}
+			PathfinderMob mob = c.mob();
+			mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, mob.getYRot(), 0.0F);
+			mob.addTag(WarParties.CASTER_TAG);
+			return mob;
+		}
+		return null;
+	}
+
+	/**
+	 * (Andy's s4) The host's commander: in a great war its ruler rides out (when about the seat and nobody sees them go),
+	 * else its best soldier, a leader on horseback with the banner.
+	 */
+	private static @Nullable PathfinderMob commander(ServerLevel level, Battle b, Host host, Faction f, BlockPos at, float yaw) {
+		Faction lead = Factions.get(level.getServer(), host.lead);
+		if (host.has(H_RULER) && lead != null) {
+			PathfinderMob ruler = Rulers.of(level, lead);
+			if (ruler instanceof Worker w && !MEMBERS.containsKey(ruler.getUUID()) && !Downed.isDowned(ruler) && !ruler.isPassenger()
+				&& Raids.players(level, ruler.blockPosition(), RULER_UNSEEN).isEmpty()) {
+				ruler.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+				ruler.addTag(RULER_TAG);
+				Cavalry.mount(level, w, lead, true);
+				return ruler;
+			}
+		}
+		Worker w = WarParties.soldier(level, f, at, yaw, BlockPos.containing(b.line(1 - (host == b.a ? 0 : 1))));
+		if (w == null) {
+			return null;
+		}
+		Ranks.lead(w.mob());
+		Cavalry.mount(level, w, f, true);
+		return w.mob();
+	}
+
+	/** Who's still on their feet in the field; the fallen counted (dead, downed, or gone). */
+	private static void look(ServerLevel level, Battle b, Live live) {
+		List<Unit> standing = new ArrayList<>();
+		List<Entity> bodies = new ArrayList<>();
+		for (Unit u : live.units) {
+			if (u.fallen || u.leaving) {
+				continue;
+			}
+			Entity e = level.getEntity(u.id);
+			if (e == null ? gone(level, u) : !e.isAlive() || Downed.isDowned(e)) {
+				fall(level, b, live, u);
+				continue;
+			}
+			if (e != null) {
+				u.last = e.blockPosition();
+				standing.add(u);
+				bodies.add(e);
+			}
+		}
+		// a foe at him: he fights for himself
+		for (int i = 0; i < standing.size(); i++) {
+			Unit u = standing.get(i);
+			Entity e = bodies.get(i);
+			u.pressed = false;
+			for (int j = 0; j < standing.size(); j++) {
+				if (standing.get(j).host != u.host && bodies.get(j).distanceToSqr(e) < SELF_DEFENCE * SELF_DEFENCE) {
+					u.pressed = true;
+					break;
+				}
+			}
+		}
+	}
+
+	/** {@code u} isn't loaded where he was last seen, though the land there is: he's gone (dead, or taken out of the world). */
+	private static boolean gone(ServerLevel level, Unit u) {
+		return u.last != null && level.isPositionEntityTicking(u.last);
+	}
+
+	/** {@code u} fell: one fewer in his band. */
+	private static void fall(ServerLevel level, Battle b, Live live, Unit u) {
+		u.fallen = true;
+		Host host = b.host(u.host);
+		if (u.kind == COMMANDER) {
+			host.set(H_COMMANDER_DOWN);
+			return;
+		}
+		if (u.kind == CASTER) {
+			host.casters = Math.max(0, host.casters - 1);
+			host.fallen++;
+			return;
+		}
+		Band band = u.band < host.bands.size() ? host.bands.get(u.band) : null;
+		if (band != null) {
+			switch (u.kind) {
+				case ARCHER -> band.archers = Math.max(0, band.archers - 1);
+				case RIDER -> band.riders = Math.max(0, band.riders - 1);
+				default -> band.foot = Math.max(0, band.foot - 1);
+			}
+		}
+		host.fallen++;
+	}
+
+	private static int alive(Live live, int host) {
+		int n = 0;
+		for (Unit u : live.units) {
+			if (u.host == host && !u.fallen && !u.leaving) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** (Andy's f4) On the horn, a host's archers loose together, arcing over their own line at the other's foot. */
+	private static void volley(ServerLevel level, Battle b, Live live, long now, long every) {
+		if (now < live.nextVolley || gap(b, live) <= CLOSE_GAP + 4.0) {
+			return;
+		}
+		live.nextVolley = now + every;
+		live.volleys++;
+		RandomSource random = level.getRandom();
+		for (int h = 0; h < 2; h++) {
+			List<LivingEntity> marks = new ArrayList<>();
+			for (Unit u : live.units) {
+				if (u.host != h && !u.fallen && !u.leaving && (u.kind == FOOT || u.kind == RESERVE) && level.getEntity(u.id) instanceof LivingEntity e) {
+					marks.add(e);
+				}
+			}
+			if (marks.isEmpty()) {
+				continue;
+			}
+			boolean loosed = false;
+			for (Unit u : live.units) {
+				if (u.host != h || u.kind != ARCHER || u.fallen || u.leaving || u.pressed || !(level.getEntity(u.id) instanceof PathfinderMob archer)
+					|| !Formations.archer(archer)) {
+					continue;
+				}
+				loose(level, archer, marks.get(random.nextInt(marks.size())), random);
+				loosed = true;
+			}
+			if (loosed) {
+				horn(level, live.front[h], 1.3F);
+			}
+		}
+	}
+
+	/** One arrow from {@code archer} high over toward {@code mark}; now and then one that falls short among friends. */
+	private static void loose(ServerLevel level, PathfinderMob archer, LivingEntity mark, RandomSource random) {
+		Arrow arrow = new Arrow(level, archer, new ItemStack(Items.ARROW), null);
+		double dx = mark.getX() - archer.getX(), dz = mark.getZ() - archer.getZ();
+		double flat = Math.sqrt(dx * dx + dz * dz);
+		boolean stray = random.nextInt(STRAY_ONE_IN) == 0;
+		double reach = stray ? flat * (0.3 + random.nextDouble() * 0.3) : flat;
+		// at about forty degrees, fast enough to carry (a little more than drag-free, for the air)
+		double angle = Math.toRadians(40.0);
+		float speed = (float)Math.min(SHOT_MAX, Math.sqrt(reach * 0.05 / Math.sin(2.0 * angle)) * 1.12);
+		double up = Math.tan(angle) * flat;
+		arrow.shoot(dx, up, dz, speed, SHOT_SPREAD);
+		arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+		if (stray) {
+			arrow.addTag(STRAY_TAG);
+		}
+		level.addFreshEntity(arrow);
+		archer.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		level.playSound(null, archer.getX(), archer.getY(), archer.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.HOSTILE, 1.0F, 0.9F + random.nextFloat() * 0.2F);
+	}
+
+	/** How far apart the two fronts are, along the attacker's way. */
+	private static double gap(Battle b, Live live) {
+		Vec3 ahead = Formations.facing(b.facing(0));
+		return live.front[1].subtract(live.front[0]).dot(ahead);
+	}
+
+	/** (Andy's f2) The advancing foot walk forward in rank to the drums, and close with a roar. */
+	private static void advance(ServerLevel level, Battle b, Live live, long now) {
+		double gap = gap(b, live);
+		if (gap > MEET_GAP) {
+			double step = Math.min(ADVANCE_STEP, (gap - MEET_GAP) / ((live.advancing[0] ? 1 : 0) + (live.advancing[1] ? 1 : 0) + 0.0001));
+			for (int h = 0; h < 2; h++) {
+				if (live.advancing[h] || live.closed[h]) {
+					Vec3 ahead = Formations.facing(b.facing(h));
+					Vec3 next = live.front[h].add(ahead.scale(step));
+					BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(next));
+					live.front[h] = new Vec3(next.x, ground.getY(), next.z);
+				}
+			}
+		}
+		if (live.stage == ADVANCE && now >= live.nextDrum) {
+			live.nextDrum = now + DRUM_EVERY;
+			for (int h = 0; h < 2; h++) {
+				if (live.advancing[h]) {
+					Vec3 at = live.front[h];
+					level.playSound(null, at.x, at.y, at.z, WarDrums.DRUM, SoundSource.HOSTILE, (float)(WarDrums.REACH / 16.0), 0.95F + level.getRandom().nextFloat() * 0.1F);
+				}
+			}
+		}
+		if (live.stage == ADVANCE && gap <= CLOSE_GAP) {
+			// the shout, and they're at it
+			for (int h = 0; h < 2; h++) {
+				live.closed[h] = true;
+				Vec3 at = live.front[h];
+				level.playSound(null, at.x, at.y, at.z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 3.0F, 0.6F + h * 0.1F);
+			}
+			live.advancing[0] = true;
+			stage(live, MELEE, now);
+		}
+	}
+
+	/**
+	 * (Andy's f2) The horse wait on the wings, then charge when the lines meet, when the other side's horse go, or when
+	 * they've waited long enough: at the archers first, then the horse, then the commander, then whoever's nearest. A host
+	 * whose flank they reach is flanked.
+	 */
+	private static void horse(ServerLevel level, Battle b, Live live, long now) {
+		for (int h = 0; h < 2; h++) {
+			if (live.charged[h] || !(live.closed[h] || live.charged[1 - h] || now - live.stageAt >= HORSE_WAIT && live.stage >= ADVANCE)) {
+				continue;
+			}
+			live.charged[h] = true;
+			boolean any = false;
+			for (Unit u : live.units) {
+				if (u.host != h || u.kind != RIDER || u.fallen || u.leaving || !(level.getEntity(u.id) instanceof PathfinderMob rider)) {
+					continue;
+				}
+				LivingEntity mark = mark(level, live, rider, 1 - h);
+				if (mark != null) {
+					u.charging = true;
+					Comrades.aim(rider, mark);
+					any = true;
+				}
+			}
+			if (any) {
+				horn(level, live.front[h], 0.6F);
+			}
+		}
+		for (int h = 0; h < 2; h++) {
+			if (!live.charged[1 - h] || b.host(h).has(H_FLANKED)) {
+				continue;
+			}
+			for (Unit u : live.units) {
+				if (u.host != 1 - h || !u.charging || u.fallen || !(level.getEntity(u.id) instanceof LivingEntity rider)) {
+					continue;
+				}
+				boolean reached = false;
+				for (Unit o : live.units) {
+					if (o.host == h && !o.fallen && (o.kind == ARCHER || o.kind == FOOT) && level.getEntity(o.id) instanceof LivingEntity e
+						&& e.distanceToSqr(rider) < FLANK_NEAR * FLANK_NEAR) {
+						reached = true;
+						break;
+					}
+				}
+				if (reached) {
+					b.host(h).set(H_FLANKED);
+					break;
+				}
+			}
+		}
+	}
+
+	/** Whom a charging rider of the other side goes for: archers, then horse, then the commander, then the nearest. */
+	private static @Nullable LivingEntity mark(ServerLevel level, Live live, LivingEntity rider, int host) {
+		for (int kind : new int[] {ARCHER, RIDER, COMMANDER, FOOT}) {
+			LivingEntity best = null;
+			double bestD = Double.MAX_VALUE;
+			for (Unit u : live.units) {
+				if (u.host != host || u.kind != kind || u.fallen || u.leaving || !(level.getEntity(u.id) instanceof LivingEntity e)) {
+					continue;
+				}
+				double d = e.distanceToSqr(rider);
+				if (d < bestD) {
+					bestD = d;
+					best = e;
+				}
+			}
+			if (best != null) {
+				return best;
+			}
+		}
+		return null;
+	}
+
+	/** (Andy's s1) Reserves come up from behind as a host's line thins. */
+	private static void reserves(ServerLevel level, Battle b, Live live, long now) {
+		for (int h = 0; h < 2; h++) {
+			Host host = b.host(h);
+			if (live.reserved[h] || host.reserve <= 0 || live.put[h] <= 0 || alive(live, h) >= live.put[h] * RESERVE_AT) {
+				continue;
+			}
+			live.reserved[h] = true;
+			int slot = h == 0 ? live.reserveSlot0 : live.reserveSlot1;
+			if (host.bands.isEmpty() || slot < 0) {
+				continue;
+			}
+			host.bands.getFirst().foot += host.reserve;
+			for (int n = 0; n < host.reserve; n++) {
+				live.queue.add(new Pending(h, 0, RESERVE, slot));
+			}
+			host.reserve = 0;
+			horn(level, live.front[h], 1.0F);
+		}
+	}
+
+	/** Each block kept in its place about its host's front (Formations' line); the reserve's coming up behind the foot. */
+	private static void drill(ServerLevel level, Battle b, Live live) {
+		for (int s = 0; s < live.slots.size(); s++) {
+			Slot slot = live.slots.get(s);
+			List<PathfinderMob> members = new ArrayList<>();
+			for (Unit u : live.units) {
+				if (u.slot == s && !u.fallen && !u.leaving && !u.charging && level.getEntity(u.id) instanceof PathfinderMob m) {
+					members.add(m);
+				}
+			}
+			// walked to their places while the battle holds them (drawing up, the advance, horse waiting), by their own feet once at it
+			boolean steer = slot.kind() == COMMANDER || slot.kind() == RIDER || !live.closed[slot.host()];
+			if (members.isEmpty()) {
+				continue;
+			}
+			Slot where = slot;
+			if (slot.kind() == RESERVE && live.stage >= VOLLEYS) {
+				// they come up close behind the foot to fill its gaps
+				where = new Slot(slot.host(), RESERVE, 0.0, RESERVE_UP);
+			}
+			Vec3 anchor = anchor(b, live, where);
+			int shape = slot.kind() == COMMANDER ? Formations.COLUMN : Formations.LINE;
+			Formations.drill(level, members, shape, anchor, b.facing(slot.host()), steer, anchor);
+		}
+	}
+
+	/** (Andy's f5) A host breaks: everyone still on their feet runs for home; the winners blow their horns. */
+	private static void rout(ServerLevel level, Battle b, Live live, int loser, long now) {
+		live.loser = loser;
+		stage(live, ROUT, now);
+		for (Unit u : live.units) {
+			if (u.host == loser && !u.fallen && level.getEntity(u.id) instanceof PathfinderMob m) {
+				u.leaving = true;
+				u.charging = false;
+				Comrades.stand(m);
+			}
+		}
+		horn(level, live.front[1 - loser], 1.0F);
+		horn(level, live.front[1 - loser], 1.2F);
+	}
+
+	/** The rout: the fleeing run home; the winners' horse ride down those near; their foot hold (they don't chase far). */
+	private static void chase(ServerLevel level, Live live) {
+		for (Unit u : live.units) {
+			if (u.host != 1 - live.loser || u.kind != RIDER || u.fallen || !(level.getEntity(u.id) instanceof PathfinderMob rider)) {
+				continue;
+			}
+			LivingEntity near = null;
+			double best = CHASE * CHASE;
+			for (Unit o : live.units) {
+				if (o.host == live.loser && o.leaving && !o.fallen && level.getEntity(o.id) instanceof LivingEntity e && !Downed.isDowned(e)) {
+					double d = e.distanceToSqr(rider);
+					if (d < best) {
+						best = d;
+						near = e;
+					}
+				}
+			}
+			if (near != null) {
+				u.charging = true;
+				Comrades.aim(rider, near);
+			}
+		}
+		for (Unit u : live.units) {
+			if (u.leaving && level.getEntity(u.id) instanceof PathfinderMob m) {
+				leave(level, live, u, m);
+			}
+		}
+	}
+
+	/**
+	 * (Andy's f6) After: the winners finish some of the downed by their creed (none for chivalry and faith, most for
+	 * blood) and take a few captive; the rest are left where they lie.
+	 */
+	private static void after(ServerLevel level, Battle b, Live live) {
+		int winner = 1 - live.loser;
+		Host won = b.host(winner);
+		GreatWars.Creed creed = creed(level, won.lead);
+		RandomSource random = level.getRandom();
+		PathfinderMob by = null;
+		for (Unit u : live.units) {
+			if (u.host == winner && !u.fallen && !u.leaving && level.getEntity(u.id) instanceof PathfinderMob m) {
+				by = m;
+				break;
+			}
+		}
+		int taken = 0;
+		for (Unit u : live.units) {
+			if (u.host != live.loser || !(level.getEntity(u.id) instanceof LivingEntity body) || !body.isAlive() || !Downed.isDowned(body)
+				|| body.entityTags().contains(RULER_TAG)) {
+				continue;
+			}
+			Faction home = Factions.get(level.getServer(), u.band < b.host(live.loser).bands.size() ? b.host(live.loser).bands.get(u.band).realm : b.host(live.loser).lead);
+			if (taken < CAPTIVES && body instanceof Villager v && home != null && (u.kind == COMMANDER || random.nextInt(3) == 0)) {
+				// taken captive: on their feet in chains, out of the battle
+				PowersCompat.getUp(level, v);
+				if (v instanceof Worker w) {
+					w.setTask("");
+				}
+				MEMBERS.remove(u.id);
+				u.leaving = false;
+				u.fallen = true;
+				Captives.hold(level, v, home);
+				taken++;
+				continue;
+			}
+			if (by != null && random.nextFloat() < finishing(creed)) {
+				PowersCompat.executeBy(level, body, by);
+			}
+		}
+	}
+
+	/** How many of the downed a winner of {@code creed} finishes. */
+	private static float finishing(GreatWars.@Nullable Creed creed) {
+		if (creed == null) {
+			return 0.15F;
+		}
+		return switch (creed) {
+			case CHIVALRY, FAITH -> 0.0F;
+			case CROWN, COIN -> 0.15F;
+			case CONQUEST -> 0.35F;
+			case BLOOD -> 0.6F;
+		};
+	}
+
+	private static GreatWars.@Nullable Creed creed(ServerLevel level, int realm) {
+		Faction f = Factions.get(level.getServer(), realm);
+		return f == null ? null : GreatWars.creed(level.getServer(), f);
+	}
+
+	/** Everyone walked off: the soldiers out of sight go (they're counted on paper still), and it goes on on paper. */
+	private static void fold(ServerLevel level, Live live) {
+		for (Unit u : live.units) {
+			if (!u.fallen && level.getEntity(u.id) instanceof PathfinderMob m) {
+				goHome(level, m);
+			}
+			MEMBERS.remove(u.id);
+		}
+		LIVE.remove(live.id);
+	}
+
+	/** The battle decided: the score, the loser's rest, the word, and (the attacker won) the march goes on to its siege. */
+	private static void decide(ServerLevel level, Book book, Battle b, int winner, @Nullable Live live) {
+		MinecraftServer server = level.getServer();
+		long now = level.getGameTime();
+		b.winner = winner;
+		Host won = b.host(winner), lost = b.host(1 - winner);
+		// (Andy's w8) a won field counts for more than its kills; a commander brought down, as a leader killed
+		int bonus = b.great() ? WIN_KILLS * 2 : WIN_KILLS;
+		Wars.credit(server, b.war, won.side, lost.fallen + bonus, lost.has(H_COMMANDER_DOWN) ? 1 : 0, 0, 0);
+		Wars.credit(server, b.war, lost.side, won.fallen, won.has(H_COMMANDER_DOWN) ? 1 : 0, 0, 0);
+		book.rest.put(b.war + "|" + lost.side, now + REST_TICKS);
+		War war = WarData.war(server, b.war);
+		if (war != null && GreatWars.great(server, war)) {
+			book.next.put(Integer.toString(b.war), now + EVERY_TICKS / 2);
+		} else {
+			book.next.put(Integer.toString(b.war), now + EVERY_TICKS);
+		}
+		Faction w = Factions.get(server, won.lead), l = Factions.get(server, lost.lead);
+		RoadWord.word(level, "battle_won", "@" + (w == null ? "?" : w.name()), "", "@" + (l == null ? "?" : l.name()), "", b.field, won.fallen + lost.fallen);
+		JaymosKingdoms.LOGGER.info("[field] battle {} won by {} ({} fell, {} fell){}", b.id, w == null ? "?" : w.name(), won.fallen, lost.fallen,
+			live != null ? " (seen)" : "");
+		if (live != null) {
+			live.done = true;
+			live.doneAt = now;
+		}
+		if (winner == 0 && war != null && war.active()) {
+			// (Andy's w1) the attacker's march goes on to the siege
+			WarParties.send(level, war, won.side, false);
+		}
+	}
+
+	/** The battle given up (its war over): everyone in the field goes home. */
+	private static void end(ServerLevel level, Battle b, boolean decided) {
+		Live live = LIVE.get(b.id);
+		if (live != null) {
+			live.done = true;
+			live.doneAt = level.getGameTime();
+		}
+		Live camp = LIVE.get(-1 - b.id);
+		if (camp != null) {
+			camp.done = true;
+		}
+	}
+
+	/** After a battle: those still on their feet go home, the downed when they come round; forgotten when none are left. */
+	private static void windDown(ServerLevel level, Live live, long now) {
+		boolean any = false;
+		for (Unit u : live.units) {
+			if (!MEMBERS.containsKey(u.id)) {
+				continue;
+			}
+			Entity e = level.getEntity(u.id);
+			if (e == null) {
+				if (gone(level, u) || now - live.doneAt > WIND_DOWN) {
+					MEMBERS.remove(u.id);
+				} else {
+					any = true;
+				}
+				continue;
+			}
+			if (!(e instanceof PathfinderMob m) || !m.isAlive()) {
+				MEMBERS.remove(u.id);
+				continue;
+			}
+			any = true;
+			if (Downed.isDowned(m)) {
+				continue;
+			}
+			u.leaving = true;
+			u.charging = false;
+			leave(level, live, u, m);
+		}
+		if (!any || now - live.doneAt > WIND_DOWN) {
+			for (Unit u : live.units) {
+				MEMBERS.remove(u.id);
+			}
+			LIVE.values().remove(live);
+		}
+	}
+
+	/** {@code m} walks off from the field toward home; gone once no player is near him or he's out of sight. */
+	private static void leave(ServerLevel level, Live live, Unit u, PathfinderMob m) {
+		if (Downed.isDowned(m)) {
+			return;
+		}
+		if (!Board.near(level, m.position(), REAL_RANGE)
+			|| !Board.near(level, m.position(), GONE_RANGE) && !Board.inPlainView(level, m.blockPosition()) && level.getGameTime() - live.stageAt > ROUT_TICKS / 2) {
+			goHome(level, m);
+			MEMBERS.remove(u.id);
+			u.fallen = true;
+			return;
+		}
+		Vec3 back = m.position().subtract(u.last == null ? m.position() : Vec3.atCenterOf(u.last));
+		Vec3 away = live.front[u.host] == null ? back : m.position().subtract(live.front[1 - u.host] == null ? m.position() : live.front[1 - u.host]);
+		Vec3 dir = new Vec3(away.x, 0.0, away.z);
+		if (dir.lengthSqr() < 1.0E-4) {
+			dir = Formations.facing(m.getYRot()).scale(-1.0);
+		}
+		Vec3 to = m.position().add(dir.normalize().scale(16.0));
+		BlockPos goal = Loaded.made(level, BlockPos.containing(to)) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(to))
+			: BlockPos.containing(to);
+		if (m.getNavigation().isDone() || level.getGameTime() % (TICK * 4) == 3) {
+			m.getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 1.2);
+		}
+	}
+
+	/** {@code m} out of the world, as a war party's soldier going home; a court caster or a ruler back home. */
+	private static void goHome(ServerLevel level, PathfinderMob m) {
+		if (m.entityTags().contains(RULER_TAG)) {
+			rulerHome(level, m);
+			return;
+		}
+		if (WarParties.homeCaster(level, m)) {
+			return;
+		}
+		Cavalry.dismiss(m);
+		level.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1.0, m.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
+		McaCompat.vanish(m);
+	}
+
+	/** A ruler back from the field: off their horse and home to their hall. */
+	private static void rulerHome(ServerLevel level, PathfinderMob ruler) {
+		ruler.removeTag(RULER_TAG);
+		MEMBERS.remove(ruler.getUUID());
+		Entity horse = Cavalry.horse(ruler);
+		ruler.stopRiding();
+		if (horse != null) {
+			McaCompat.vanish(horse);
+		}
+		Faction f = ruler instanceof Worker w ? Factions.get(level.getServer(), w.factionId()) : null;
+		if (f != null) {
+			Castle.Keep keep = Factions.keep(level.getServer(), f.id());
+			BlockPos hall = keep != null ? keep.hall() : f.seat();
+			ruler.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, ruler.getYRot(), 0.0F);
+		}
+	}
+
+	/** A horn call heard about {@code at}. */
+	private static void horn(ServerLevel level, @Nullable Vec3 at, float pitch) {
+		if (at != null) {
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 6.0F, pitch);
+		}
+	}
+}

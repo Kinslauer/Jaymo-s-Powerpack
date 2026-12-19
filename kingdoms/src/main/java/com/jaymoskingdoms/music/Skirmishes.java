@@ -89,7 +89,9 @@ public final class Skirmishes {
 			blows = hurt || hit;
 			duel = hurt && by instanceof Player || hit && struck instanceof Player;
 		}
-		boolean engaged = after > 0 || blows;
+		// (field battles) near a battle being fought: its music, whoever is after you
+		boolean battle = player.isAlive() && !player.isSpectator() && com.jaymoskingdoms.FieldBattles.heard(player);
+		boolean engaged = after > 0 || blows || battle;
 		if (fight == null && !engaged) {
 			return;
 		}
@@ -102,7 +104,7 @@ public final class Skirmishes {
 		}
 		// a moment's calm keeps the fight (and its music) going until CALM has passed
 		long since = fight == null ? now : fight.since(), last = engaged ? now : fight.last();
-		boolean on = fight != null && fight.on() || after >= CROWD || duel || blows && now - since >= LASTS;
+		boolean on = fight != null && fight.on() || after >= CROWD || duel || battle || blows && now - since >= LASTS;
 		long told = fight == null ? Long.MIN_VALUE : fight.told();
 		if (on && (fight == null || !fight.on() || now - told >= REPEAT_TICKS) && ServerPlayNetworking.canSend(player, Play.TYPE)) {
 			ServerPlayNetworking.send(player, new Play(true));

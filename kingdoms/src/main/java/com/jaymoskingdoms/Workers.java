@@ -259,6 +259,10 @@ public final class Workers {
 			// a harbour's shipwright with a ship on his slip: at the work by day (Shipyards)
 			return true;
 		}
+		if (Rulers.leaderRole(w.role()) && FieldBattles.ridesOut(mob)) {
+			// (field battles) a ruler out leading their host in a great war: the battle moves them
+			return FieldBattles.rulerStep(level, w);
+		}
 		if (Rulers.leaderRole(w.role()) && w instanceof Enlisted e) {
 			// (0.7.138) a realm's ruler, one of its villagers: their day at court and on their round
 			return Rulers.step(level, e);

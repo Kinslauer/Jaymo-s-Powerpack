@@ -1,0 +1,8 @@
+{
+  "word.jaymoskingdoms.battle_gathering.0": "%1$s's host is on the march against %2$s. They'll meet in the field %3$s, mark me.",
+  "word.jaymoskingdoms.battle_gathering.1": "Two armies gathering %3$s, they say. %1$s against %2$s. Keep off that ground come morning.",
+  "word.jaymoskingdoms.battle_gathering.2": "%2$s is calling its men out to stop %1$s %3$s. There'll be a battle there by first light.",
+  "word.jaymoskingdoms.battle_won.0": "%1$s beat %2$s in the field %3$s. %4$s fell, they say.",
+  "word.jaymoskingdoms.battle_won.1": "The battle %3$s went to %1$s. %2$s's line broke and ran.",
+  "word.jaymoskingdoms.battle_won.2": "Did you hear? %1$s and %2$s fought it out %3$s. %1$s held the field, and %4$s never got up."
+}
