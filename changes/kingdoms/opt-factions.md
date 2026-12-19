@@ -1,0 +1,3 @@
+# Realm lookups use a table instead of walking every realm
+- Nothing changes in play. Finding a realm by its id, and finding whose land a block is in, no longer walks every realm in the world (and boxes a number for each one's claim list) on every call: each is a table, made from the stored list of realms the second time it's asked in the same list and made again whenever a realm changes. Where two realms claim one chunk the answer is the same one as before (the first in list order whose band matches). Adding or changing a realm works as it did (`Factions`, `JaymosKingdoms`).
+- Built by PR checks; not played.
