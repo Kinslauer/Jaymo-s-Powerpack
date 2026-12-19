@@ -41,7 +41,8 @@ roosts, Dungeons and Taverns).
 - **Mixins** re-targeted where 26.3 moved them: the magma, delta and vine blockers inject into the new
   `place(WorldGenLevel, ChunkGenerator, RandomSource, BlockPos)`; the basalt blocker into
   `SteppedColumnClusterFeature.canPlaceAt` (an instance method now); the pool weight mixin also names `lambda$static$0`.
-- **Data.** Structure spawn overrides use `count` (an int provider) in place of `minCount`/`maxCount`. Loot tables use
+- **Data.** Block states in processor lists are written `{"id", "properties"}` (was `Name`/`Properties`).
+  Structure spawn overrides use `count` (an int provider) in place of `minCount`/`maxCount`. Loot tables use
   `modifier` (one, or a list) and `condition` in place of `functions` and `conditions`, with `type` in place of
   `function`; `set_components` potions became `set_potion`. Advancements' `player` condition is a single condition
   with the `minecraft:location` entity predicate. Better Ocean Monuments' map tag is now
