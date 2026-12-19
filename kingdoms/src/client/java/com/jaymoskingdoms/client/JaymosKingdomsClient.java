@@ -303,6 +303,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.82: the world tier screen (from the skill screen, or its own key)
 		TierScreen.register();
 		FollowersScreen.register();
+		HostOrdersScreen.register();
 		QuickOrderKeys.register();
 		// (medieval picks) who holds what, on Xaero's Minimap when it's loaded
 		XaeroRealms.register();

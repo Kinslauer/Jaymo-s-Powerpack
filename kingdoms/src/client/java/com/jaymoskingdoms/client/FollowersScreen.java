@@ -50,6 +50,11 @@ public final class FollowersScreen extends Screen {
 			KeyMapping.Category.register(JaymosKingdoms.id("followers"))));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			while (key.consumeClick()) {
+				if (minecraft.player != null && minecraft.gui.screen() == null && HostOrdersScreen.leading()) {
+					// (Andy's field-battle pick p3) leading a host in the field: its orders
+					HostOrdersScreen.open();
+					continue;
+				}
 				if (minecraft.player != null && minecraft.gui.screen() == null && ClientPlayNetworking.canSend(Followers.Give.TYPE)) {
 					if (!com.jaymoskingdoms.TreeLocks.check(minecraft.player, com.jaymoskingdoms.TreeLocks.Lock.ORDERS)) {
 						// (Andy's skill-tree locks) the orders are learned: Command

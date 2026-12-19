@@ -97,7 +97,7 @@ public final class FieldBattles {
 	/** A foot block's men; blocks this wide; archers this far behind the foot; horse this far out beyond the foot; commander, reserves this far back. */
 	static final int BLOCK_MEN = 10;
 	static final double BLOCK_WIDE = Formations.LINE_WIDTH * Formations.SPACING + 2.0, ARCHERS_BACK = 7.0, WING_OUT = 9.0, WING_BACK = 3.0,
-		COMMANDER_BACK = 18.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0;
+		COMMANDER_BACK = 18.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0, ARCHERS_FALL_BACK = 10.0;
 	// ---- the fight --------------------------------------------------------------------------------------------------
 	/** Real with a player this near the field; folded back onto paper with none this near. */
 	static final double REAL_RANGE = 160.0, FOLD_RANGE = 256.0;
@@ -278,9 +278,11 @@ public final class FieldBattles {
 		String word;
 		final Host a, d;
 		int round, winner;
+		/** (FieldHeralds) Players asked, and the side and part each took (by their id); a led host's orders ("o0", "o1"). */
+		final Map<String, Integer> players;
 
 		Battle(int id, int war, int from, int target, BlockPos field, float yaw, long planned, long phaseAt, int phase, int flags, String word,
-			Host a, Host d, int round, int winner) {
+			Host a, Host d, int round, int winner, Map<String, Integer> players) {
 			this.id = id;
 			this.war = war;
 			this.from = from;
@@ -296,6 +298,7 @@ public final class FieldBattles {
 			this.d = d;
 			this.round = round;
 			this.winner = winner;
+			this.players = new HashMap<>(players);
 		}
 
 		Host host(int h) {
@@ -335,7 +338,8 @@ public final class FieldBattles {
 				Host.CODEC.fieldOf("a").forGetter(b -> b.a),
 				Host.CODEC.fieldOf("d").forGetter(b -> b.d),
 				Codec.INT.optionalFieldOf("round", 0).forGetter(b -> b.round),
-				Codec.INT.optionalFieldOf("winner", -1).forGetter(b -> b.winner))
+				Codec.INT.optionalFieldOf("winner", -1).forGetter(b -> b.winner),
+				Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("players", Map.of()).forGetter(b -> b.players))
 			.apply(i, Battle::new));
 	}
 
@@ -380,6 +384,8 @@ public final class FieldBattles {
 		/** (a crewman) the engine he works. */
 		@Nullable UUID engine;
 		boolean fallen, leaving, charging, pressed;
+		/** (FieldHeralds) on his way to ask a player which side they're on. */
+		boolean herald;
 		@Nullable BlockPos last;
 		/** (a rider, FieldCavalry) his part in the charge and since when, his charge built, where he rides through to, his horse, whether it bolted, whom he rode down and until when. */
 		int ride;
@@ -427,6 +433,12 @@ public final class FieldBattles {
 		final boolean[] elephant = new boolean[2];
 		int stage = DRAW, volleys, loser = -1, reserveSlot0 = -1, reserveSlot1 = -1;
 		long stageAt, lastPut, nextVolley, nextDrum, began, doneAt = -1;
+		/** (FieldHeralds) Each host's parts' orders from a player leading it (-1: the captain's); players who took a side, and their people, by host; whose people are placed; who was there while it was fought; how many each downed; who downed each host's commander; companies placed per host. */
+		final int[][] orders = {{-1, -1, -1, -1}, {-1, -1, -1, -1}};
+		final Map<UUID, Integer> sides = new HashMap<>(), company = new HashMap<>(), downs = new HashMap<>();
+		final java.util.Set<UUID> placed = new java.util.HashSet<>(), fought = new java.util.HashSet<>();
+		final UUID[] commanderBy = new UUID[2];
+		final int[] companies = new int[2];
 		/** A camp's sentries only, not the battle. */
 		boolean camp;
 		/** Over: those still about go home. */
@@ -523,12 +535,19 @@ public final class FieldBattles {
 			return null;
 		}
 		Integer battle = MEMBERS.get(owner.getUUID());
-		if (battle == null || !battle.equals(MEMBERS.get(target.getUUID()))) {
+		if (battle == null || !battle.equals(MEMBERS.get(target.getUUID())) && !(target instanceof LivingEntity && LIVE.get(battle) != null
+			&& FieldHeralds.sideIn(LIVE.get(battle), target.getUUID()) >= 0)) {
 			return null;
 		}
 		Live live = LIVE.get(battle);
-		Unit a = live == null ? null : unit(live, owner.getUUID()), b = live == null ? null : unit(live, target.getUUID());
-		if (a == null || b == null || a.host != b.host) {
+		Unit a = live == null ? null : unit(live, owner.getUUID());
+		if (a == null) {
+			return null;
+		}
+		// (a player who took this side, or one of their people, counts as one of its own: Andy's p1-p4)
+		Unit b = unit(live, target.getUUID());
+		int host = b != null ? b.host : FieldHeralds.sideIn(live, target.getUUID());
+		if (host != a.host) {
 			return null;
 		}
 		return shot.entityTags().contains(STRAY_TAG);
@@ -564,6 +583,10 @@ public final class FieldBattles {
 	}
 
 	private static boolean held(Live live, Unit u) {
+		if (u.herald && !u.fallen && !u.leaving) {
+			// (walked to a player by FieldHeralds)
+			return true;
+		}
 		if (u.leaving || u.charging && !u.fallen) {
 			// (a charging rider rides where he's sent: FieldCavalry)
 			return true;
@@ -578,7 +601,8 @@ public final class FieldBattles {
 		return switch (u.kind) {
 			case COMMANDER, CREW -> true;
 			case RIDER -> live.stage < ROUT;
-			case ARCHER -> !live.closed[u.host];
+			// (Andy's p3: archers ordered to charge draw and go in)
+			case ARCHER -> !live.closed[u.host] && live.orders[u.host][FieldHeralds.ARCHERS] != FieldHeralds.CHARGE;
 			// ((Andy's c3) spearmen with horse coming at them stand braced)
 			default -> !live.closed[u.host] || FieldCavalry.setNow(live, u, live.now);
 		};
@@ -586,6 +610,16 @@ public final class FieldBattles {
 
 	private static @Nullable Unit unit(Live live, UUID id) {
 		return live.byId.get(id);
+	}
+
+	/** (FieldHeralds) Battle {@code id}'s field (or camp) where it's seen, or null. */
+	static @Nullable Live liveOf(int id) {
+		return LIVE.get(id);
+	}
+
+	/** (FieldHeralds) The battles planned or under way. */
+	static List<Battle> battles(MinecraftServer server) {
+		return book(Factions.level(server)).battles;
 	}
 
 	/** (FieldCavalry) {@code id}'s place in {@code live}, or null. */
@@ -719,7 +753,7 @@ public final class FieldBattles {
 		if (attackers.start <= 0 || defenders.start <= 0) {
 			return null;
 		}
-		Battle b = new Battle(id, war.id(), from.id(), target.id(), field, yaw, now, now, GATHER, great ? F_GREAT : 0, "", attackers, defenders, 0, -1);
+		Battle b = new Battle(id, war.id(), from.id(), target.id(), field, yaw, now, now, GATHER, great ? F_GREAT : 0, "", attackers, defenders, 0, -1, Map.of());
 		refine(level, b);
 		// (Andy's w5) word goes ahead of them, and the town boards have it; the horns are heard at both seats
 		b.word = RoadWord.word(level, "battle_gathering", "@" + from.name(), "", "@" + target.name(), "", b.field, 0);
@@ -887,6 +921,10 @@ public final class FieldBattles {
 			return true;
 		}
 		long tod = Bands.timeOfDay(level);
+		if (b.phase != GATHER) {
+			// (Andy's p1-p4) heralds to the players near, their people placed, a led host's orders kept
+			FieldHeralds.step(level, b, LIVE.get(b.id), now);
+		}
 		switch (b.phase) {
 			case GATHER -> {
 				if (now % CHECK == 3) {
@@ -1507,7 +1545,8 @@ public final class FieldBattles {
 		Integer battle = MEMBERS.get(operator.getUUID());
 		Live live = battle == null ? null : LIVE.get(battle);
 		Unit me = live == null ? null : unit(live, operator.getUUID());
-		if (me == null || me.engine == null) {
+		if (me == null || me.engine == null || !FieldHeralds.looses(live, me.host, FieldHeralds.ENGINES)) {
+			// ((Andy's p3) or its engines are told to hold)
 			return null;
 		}
 		Entity engine = level.getEntity(me.engine);
@@ -1607,6 +1646,8 @@ public final class FieldBattles {
 			}
 		}
 		live.now = now;
+		// (Andy's p3) a host a player leads does as they order
+		FieldHeralds.apply(level, b, live, now);
 		FieldCavalry.looseHorses(level, live);
 		if (live.stage >= VOLLEYS && live.stage <= MELEE) {
 			// (Andy's c1-c3) the horse on the wings: charges round the line, wheeling back, re-forming; spears set against them
@@ -1796,6 +1837,8 @@ public final class FieldBattles {
 			}
 			Entity e = level.getEntity(u.id);
 			if (e == null ? gone(level, u) : !e.isAlive() || Downed.isDowned(e)) {
+				// (Andy's p5) one a player struck down counts for them
+				FieldHeralds.credit(live, u, e);
 				fall(level, b, live, u);
 				continue;
 			}
@@ -1817,6 +1860,8 @@ public final class FieldBattles {
 				}
 			}
 		}
+		// (Andy's p1-p4) and those at a player who took a side, or at their people, go for them
+		FieldHeralds.look(level, live, standing, bodies);
 	}
 
 	/** {@code u} isn't loaded where he was last seen, though the land there is: he's gone (dead, or taken out of the world). */
@@ -1873,7 +1918,8 @@ public final class FieldBattles {
 					marks.add(e);
 				}
 			}
-			if (marks.isEmpty()) {
+			FieldHeralds.marks(level, live, h, marks);
+			if (marks.isEmpty() || !FieldHeralds.looses(live, h, FieldHeralds.ARCHERS)) {
 				continue;
 			}
 			boolean loosed = false;
@@ -1991,7 +2037,7 @@ public final class FieldBattles {
 			Slot slot = live.slots.get(s);
 			List<PathfinderMob> members = new ArrayList<>();
 			for (Unit u : live.units) {
-				if (u.slot == s && !u.fallen && !u.leaving && !u.charging && !(u.kind == RIDER && live.stage >= ROUT)
+				if (u.slot == s && !u.fallen && !u.leaving && !u.charging && !u.herald && !(u.kind == RIDER && live.stage >= ROUT)
 					&& level.getEntity(u.id) instanceof PathfinderMob m) {
 					members.add(m);
 				}
@@ -2005,6 +2051,9 @@ public final class FieldBattles {
 			if (slot.kind() == RESERVE && live.stage >= VOLLEYS) {
 				// they come up close behind the foot to fill its gaps
 				where = new Slot(slot.host(), RESERVE, 0.0, RESERVE_UP);
+			} else if (slot.kind() == ARCHER && live.orders[slot.host()][FieldHeralds.ARCHERS] == FieldHeralds.FALL_BACK) {
+				// (Andy's p3) the archers drawn back behind the line
+				where = new Slot(slot.host(), ARCHER, slot.right(), slot.back() + ARCHERS_FALL_BACK);
 			}
 			Vec3 anchor = anchor(b, live, where);
 			int shape = slot.kind() == COMMANDER ? Formations.COLUMN : Formations.LINE;
@@ -2159,6 +2208,9 @@ public final class FieldBattles {
 		RoadWord.word(level, "battle_won", "@" + (w == null ? "?" : w.name()), "", "@" + (l == null ? "?" : l.name()), "", b.field, won.fallen + lost.fallen);
 		JaymosKingdoms.LOGGER.info("[field] battle {} won by {} ({} fell, {} fell){}", b.id, w == null ? "?" : w.name(), won.fallen, lost.fallen,
 			live != null ? " (seen)" : "");
+		// (Andy's p5) those who fought on the winning side rewarded
+		FieldHeralds.reward(level, b, winner, live);
+		FieldHeralds.over(server, b);
 		if (live != null) {
 			live.done = true;
 			live.doneAt = now;
@@ -2171,6 +2223,7 @@ public final class FieldBattles {
 
 	/** The battle given up (its war over): everyone in the field goes home. */
 	private static void end(ServerLevel level, Battle b, boolean decided) {
+		FieldHeralds.over(level.getServer(), b);
 		Live live = LIVE.get(b.id);
 		if (live != null) {
 			live.done = true;

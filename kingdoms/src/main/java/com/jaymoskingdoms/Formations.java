@@ -180,6 +180,10 @@ public final class Formations {
 		if (kind < LINE || kind > AUTO_TOGGLE || !player.isAlive() || player.isSpectator() || !TreeLocks.check(player, TreeLocks.Lock.ORDERS)) {
 			return;
 		}
+		if (FieldHeralds.formationOrder(player, kind)) {
+			// (Andy's field-battle pick p3) leading a host in the field: the keys order its parts
+			return;
+		}
 		// (class trees) an order given: the Warlord's
 		ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
 		ServerLevel level = player.level();
@@ -261,6 +265,22 @@ public final class Formations {
 		if (speaker != null) {
 			Callouts.say(speaker, said, player, true);
 		}
+	}
+
+	/**
+	 * (FieldHeralds, Andy's field-battle pick p4) {@code player}'s people near fall into a line at {@code at}, facing
+	 * {@code yaw}, and hold it: their own place in a host's line, theirs to order from then on. Who fell in.
+	 */
+	static List<Villager> lineAt(ServerLevel level, ServerPlayer player, Vec3 at, float yaw) {
+		Formation f = form(level, player, LINE, FORMED.get(player.getUUID()));
+		if (f == null) {
+			return List.of();
+		}
+		f.anchor = at;
+		f.yaw = yaw;
+		f.held = true;
+		f.charging = false;
+		return List.copyOf(f.members);
 	}
 
 	/** {@code player}'s people near fall into {@code shape} (joining {@code f}, if they have one): null if nobody would. */
