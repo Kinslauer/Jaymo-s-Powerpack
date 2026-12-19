@@ -56,6 +56,14 @@ public final class MotionSettings {
 	}
 
 	/**
+	 * The game's Darkness Effect slider (Options, Accessibility), 0 to 1: how much our darkening edges breathe and throb
+	 * (Andy's accessibility picks, 2026-12-19). At 0 they hold steady at their middle strength, as the game's Darkness effect stops pulsing.
+	 */
+	public static float darknessPulse() {
+		return net.minecraft.client.Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
+	}
+
+	/**
 	 * The game's Distortion Effects slider (Options, Accessibility), 0 to 1. Our own warps follow it (Andy's accessibility picks, 2026-12-19): the
 	 * view's sways from being drunk, dizzy, feverish or in withdrawal, and the hazes and pulsing washes over the screen.
 	 * A wash that tells you something (a headache, a toxin load, mana sickness) keeps a steady faint tint at 0, as the game

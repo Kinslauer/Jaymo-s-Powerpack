@@ -266,7 +266,8 @@ final class WebSymbioteDread {
 			beat = age >= 0 ? Math.abs(Mth.cos(fraction * Mth.PI)) : 0;
 			beat *= beat;
 		}
-		float pulse = 1.0F - PULSE_DEPTH + PULSE_DEPTH * beat * beat;
+		// the game's Darkness Effect slider calms the breathing to a steady edge (Andy's accessibility picks, 2026-12-19)
+		float pulse = 1.0F - PULSE_DEPTH + PULSE_DEPTH * Mth.lerp(com.jaymospowers.client.MotionSettings.darknessPulse(), 0.5F, beat * beat);
 		int alpha = (int)(VIGNETTE_ALPHA * strength * pulse);
 		int depth = Math.max(8, (int)(Math.min(width, height) * VIGNETTE_DEPTH * (0.9F + 0.1F * pulse)));
 		int step = Math.max(1, depth / VIGNETTE_STEPS);
