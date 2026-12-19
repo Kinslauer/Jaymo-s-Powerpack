@@ -127,8 +127,8 @@ public final class Butchers {
 	private static final int STORE_REACH = 4;
 	/** Marks the blade put in a butcher's hand for the hook's work, so only that is taken back. */
 	private static final String WORK_MARK = "jaymoskitchen_work";
-	/** Carcasses a butcher couldn't get to (fenced in, out of reach): left for someone else. */
-	private static final Set<UUID> UNREACHABLE = new HashSet<>();
+	/** Carcasses a butcher couldn't get to (fenced in, out of reach), and the block each lay on: left until moved. */
+	private static final java.util.Map<UUID, BlockPos> UNREACHABLE = new java.util.HashMap<>();
 	/** Where the cuts of town work go (Jaymo's Kingdoms sets this by reflection: the butcher's town's stores). */
 	private static java.util.function.@Nullable BiFunction<Villager, ItemStack, ItemStack> stock;
 
@@ -182,7 +182,26 @@ public final class Butchers {
 	private Butchers() {
 	}
 
+	/** A carcass a butcher couldn't get to, still lying where he gave up on it (moved since: it's tried again). */
+	private static boolean unreachable(CorpseEntity c) {
+		BlockPos at = UNREACHABLE.get(c.getUUID());
+		if (at == null) {
+			return false;
+		}
+		if (at.equals(c.blockPosition())) {
+			return true;
+		}
+		UNREACHABLE.remove(c.getUUID());
+		return false;
+	}
+
 	public static void register() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> UNREACHABLE.clear());
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof CorpseEntity && entity.isRemoved() && entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy()) {
+				UNREACHABLE.remove(entity.getUUID());
+			}
+		});
 		UseEntityCallback.EVENT.register(Butchers::onUse);
 		ServerTickEvents.END_SERVER_TICK.register(Butchers::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
@@ -719,7 +738,7 @@ public final class Butchers {
 					body.handTo(butcher);
 					job = job.next(OUT);
 				} else if (job.ticks() > FETCH_TICKS) {
-					UNREACHABLE.add(body.getUUID());
+					UNREACHABLE.put(body.getUUID(), body.blockPosition());
 					endTownJob(butcher);
 					return;
 				}
@@ -823,7 +842,7 @@ public final class Butchers {
 		}
 		CorpseEntity carcass = null;
 		for (CorpseEntity c : level.getEntitiesOfClass(CorpseEntity.class, new net.minecraft.world.phys.AABB(hook).inflate(FETCH_REACH),
-			c -> !c.isRemoved() && townCarcass(c) && !claimed.contains(c.getUUID()) && !UNREACHABLE.contains(c.getUUID()))) {
+			c -> !c.isRemoved() && townCarcass(c) && !claimed.contains(c.getUUID()) && !unreachable(c))) {
 			if (carcass == null || c.distanceToSqr(butcher) < carcass.distanceToSqr(butcher)) {
 				carcass = c;
 			}
