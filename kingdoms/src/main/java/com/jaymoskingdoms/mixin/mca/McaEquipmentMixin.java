@@ -35,6 +35,18 @@ abstract class McaEquipmentMixin {
 		}
 	}
 
+	/**
+	 * (Andy, 2026-12-19, picks g1-g5) Whether a guard wears his gear is ours to say, not only MCA's working hours: on duty
+	 * day or night, off duty only once he's home, the heavy pieces off when he lies down ({@link com.jaymoskingdoms.GuardDuty}).
+	 */
+	@Redirect(method = {"checkExtraStartConditions(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;)Z",
+		"start(Lnet/minecraft/server/level/ServerLevel;Lnet/conczin/mca/entity/VillagerEntityMCA;J)V"},
+		at = @At(value = "INVOKE", target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"))
+	private boolean jaymoskingdoms$onDuty(java.util.function.Predicate<Object> condition, Object villager) {
+		boolean mca = condition.test(villager);
+		return villager instanceof VillagerEntityMCA v ? com.jaymoskingdoms.GuardDuty.wears(v, mca) : mca;
+	}
+
 	@Redirect(method = "equipBestArmor", at = @At(value = "INVOKE", target = "Lnet/conczin/mca/entity/VillagerEntityMCA;setItemSlot(Lnet/minecraft/world/entity/EquipmentSlot;Lnet/minecraft/world/item/ItemStack;)V"))
 	private void jaymoskingdoms$belowTheCrown(VillagerEntityMCA villager, EquipmentSlot slot, ItemStack stack) {
 		// (and the future's people keep their helmets, carriers and masks on: FutureWear)

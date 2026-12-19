@@ -24,5 +24,8 @@
   "gaol.jaymoskingdoms.found_jailer.1": "He's dead down here! Guards! To the cells!",
   "gaol.jaymoskingdoms.found_jailer.2": "Murder in the cells! Raise the alarm!",
   "message.jaymoskingdoms.gaol.unbarred": "Nobody keeps the cells of %s just now: the door to the stair has been left unbarred for you.",
-  "message.jaymoskingdoms.gaol.suspect": "You were found down in the cells of %s by the jailer's body. They take you for his killer."
+  "message.jaymoskingdoms.gaol.suspect": "You were found down in the cells of %s by the jailer's body. They take you for his killer.",
+  "gaol.jaymoskingdoms.jailer.woken.0": "Mm? What? Who's making that racket?",
+  "gaol.jaymoskingdoms.jailer.woken.1": "A man can't get an hour's sleep down here...",
+  "gaol.jaymoskingdoms.jailer.woken.2": "Alright, alright, I'm up. What is it?"
 }
