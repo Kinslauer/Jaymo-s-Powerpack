@@ -17386,3 +17386,8 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 
 - Wearing a sealed Nanite suit beside land that's still being made no longer freezes the server for seconds (6.4 s and 2.7 s on the Deck's new world): the suit looks for a Nanite Chamber only in land that's already loaded (`NaniteChamber.near`).
 - Built; not played.
+
+## 0.36.74 (2026-12-19): Server log names the datapack functions that cost the most (#3794)
+
+- Every 5 minutes the server log gets one `[functions]` line: how much of the time datapack functions took, and the 12 costliest functions with their run counts, so the pack behind datapack lag can be named (`core/FunctionTimes`, `mixin/freeze/FunctionTimesMixin` on `ServerFunctionManager.execute`). Nothing is written while functions took under 0.1 s in the window.
+- Built; not played.
