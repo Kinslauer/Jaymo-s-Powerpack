@@ -314,6 +314,14 @@ public final class Captives {
 		LOADED.add(v);
 	}
 
+	/** (FieldRansoms) {@code v} out of their chains and no longer a captive to bring home: taken on to the captors' cells. */
+	static void unhold(Villager v) {
+		bind(v, false);
+		v.removeAttached(CAPTIVE);
+		LOADED.remove(v);
+		PLEADED.remove(v.getUUID());
+	}
+
 	/**
 	 * (Andy's pick m4, 2026-12-16) {@code v}, one of the villagers Mineshafts Reimagined puts in a shaft the diggers hold
 	 * ({@code mineshafts/ShaftFolk}), held there in chains as taken from the nearest settlement far enough off. False

@@ -2306,13 +2306,29 @@ public final class FieldBattles {
 				break;
 			}
 		}
-		int taken = 0;
+		int taken = 0, ransomed = 0;
+		Faction captor = Factions.get(level.getServer(), won.lead);
+		boolean ransoming = captor != null && FieldRansoms.may(level.getServer(), b, winner);
 		for (Unit u : live.units) {
 			if (u.host != live.loser || !(level.getEntity(u.id) instanceof LivingEntity body) || !body.isAlive() || !Downed.isDowned(body)
 				|| body.entityTags().contains(RULER_TAG)) {
 				continue;
 			}
 			Faction home = Factions.get(level.getServer(), u.band < b.host(live.loser).bands.size() ? b.host(live.loser).bands.get(u.band).realm : b.host(live.loser).lead);
+			if (ransoming && body instanceof Villager v && home != null && ransomed < FieldRansoms.MOST
+				&& (u.kind == COMMANDER || u.kind == RIDER && random.nextFloat() < FieldRansoms.RIDER_TAKEN)) {
+				// (Andy's a3) the commander and some of the knights taken for ransom: in chains here, then on to the captors' cells
+				PowersCompat.getUp(level, v);
+				if (v instanceof Worker w) {
+					w.setTask("");
+				}
+				MEMBERS.remove(u.id);
+				u.leaving = false;
+				u.fallen = true;
+				FieldRansoms.take(level, v, captor, home, u.kind == COMMANDER, b.great());
+				ransomed++;
+				continue;
+			}
 			if (taken < CAPTIVES && body instanceof Villager v && home != null && (u.kind == COMMANDER || random.nextInt(3) == 0)) {
 				// taken captive: on their feet in chains, out of the battle
 				PowersCompat.getUp(level, v);
@@ -2397,7 +2413,9 @@ public final class FieldBattles {
 		JaymosKingdoms.LOGGER.info("[field] battle {} won by {} ({} fell, {} fell){}", b.id, w == null ? "?" : w.name(), won.fallen, lost.fallen,
 			live != null ? " (seen)" : "");
 		// (Andy's p5) those who fought on the winning side rewarded
-		FieldHeralds.reward(level, b, winner, live);
+		String hero = FieldHeralds.reward(level, b, winner, live);
+		// (Andy's a1-a2) the field remembered: an old battlefield in time, and the big ones sung of in the taverns
+		FieldLegacy.record(level, b, winner, w == null ? "?" : w.name(), l == null ? "?" : l.name(), won.fallen + lost.fallen, hero);
 		FieldHeralds.over(server, b);
 		if (live != null) {
 			live.done = true;

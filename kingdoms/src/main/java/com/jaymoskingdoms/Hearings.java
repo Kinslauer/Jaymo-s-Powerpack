@@ -1876,6 +1876,27 @@ public final class Hearings {
 			level.getGameTime() + CROOK_DAYS * 24000L));
 	}
 
+	/**
+	 * (FieldRansoms, Andy's field-battle pick a3) {@code knight}, taken in a field battle, shut in one of {@code f}'s cells
+	 * for ransom: {@code price} (in the crook's notoriety's place) until {@code due}, when their own realm pays it if it can.
+	 */
+	static void holdRansom(ServerLevel level, PathfinderMob knight, Faction f, int price, long due) {
+		BlockPos stand = Gaols.lockUpMob(level, f, knight);
+		Vec3 c = Vec3.atBottomCenterOf(stand);
+		knight.getNavigation().stop();
+		knight.teleportTo(c.x, c.y, c.z);
+		knight.setPersistenceRequired();
+		putCrook(level.getServer(), knight.getUUID(), new Crook(f.id(), FieldRansoms.CRIME, price, 0L, Optional.empty(), Optional.empty(), stand, due));
+	}
+
+	/** (FieldRansoms) {@code id}, held for ransom, kept another while: until {@code due}. */
+	static void ransomDue(MinecraftServer server, UUID id, long due) {
+		Crook c = crook(server, id);
+		if (c != null) {
+			putCrook(server, id, new Crook(c.realm(), c.crime(), c.notoriety(), c.hearing(), c.bringer(), c.fixed(), c.cell(), due));
+		}
+	}
+
 	/** {@code crook} goes up out of the cells (pardoned, sent into exile, or let out): set down by the trapdoor (or the seat). */
 	static void upTheStair(ServerLevel level, PathfinderMob crook, Faction f) {
 		BlockPos door = door(level, f);
@@ -1914,6 +1935,11 @@ public final class Hearings {
 				continue;
 			}
 			if (Arrests.held(crook)) {
+				continue;
+			}
+			if (FieldRansoms.CRIME.equals(c.crime())) {
+				// (Andy's field-battle pick a3) a knight held for ransom: kept till it's paid
+				FieldRansoms.held(level, crook, f, c, now);
 				continue;
 			}
 			if (c.until() > 0L) {
