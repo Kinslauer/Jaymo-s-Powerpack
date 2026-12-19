@@ -334,7 +334,8 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		WebSuitGrowth.shift(parent, state);
 		ModelPart arm = s.side() > 0 ? parent.rightArm : parent.leftArm;
 		boolean hulk = WebSuitGrowth.bigBody(state);
-		boolean slim = state.skin != null && state.skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
+		// (the arm as it's drawn: MCA's look is wide whatever the skin)
+		boolean slim = com.jaymospowers.client.BodyFit.slim(parent, state);
 		float handX = -s.side() * (slim ? 0.5F : 1.0F);
 		// (the red strain's slender body has longer, thinner arms: WebSlender)
 		boolean slender = hulk && WebSuitGrowth.slender(state);
@@ -464,7 +465,7 @@ public final class WebMorphLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		WebSuitGrowth.shift(parent, state);
 		ModelPart arm = g.side() > 0 ? parent.rightArm : parent.leftArm;
 		boolean hulk = WebSuitGrowth.bigBody(state);
-		boolean slim = state.skin != null && state.skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
+		boolean slim = com.jaymospowers.client.BodyFit.slim(parent, state);
 		float age = g.age();
 		int light = state.lightCoords;
 		// x mirrored for the left arm: the courses are written for the right (model -x)

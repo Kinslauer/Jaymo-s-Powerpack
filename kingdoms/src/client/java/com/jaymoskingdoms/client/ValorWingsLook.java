@@ -33,7 +33,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.PlayerModelType;
 
 /**
  * (0.7.410) A Skyward Valor's wings ({@link ValorWings}), drawn on whoever has them out: the Valor's own look (iron plates,
@@ -186,7 +185,8 @@ public final class ValorWingsLook {
 			// wound round the arms, fading as they draw up off them
 			if (unfurl < 1.0F) {
 				boolean armoured = !state.chestEquipment.isEmpty();
-				boolean slim = state instanceof AvatarRenderState avatar && avatar.skin.model() == PlayerModelType.SLIM;
+				// (the arms as they're drawn: MCA's look is wide whatever the skin)
+				boolean slim = state instanceof AvatarRenderState avatar && BodyFit.slim(avatar);
 				int a = armoured ? 1 : 0, s = slim ? 1 : 0;
 				if (this.sleeves[a][s] == null) {
 					this.sleeves[a][s] = new SleevesModel(this::getParentModel, armoured, slim);

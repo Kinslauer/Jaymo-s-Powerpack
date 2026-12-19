@@ -49,8 +49,11 @@ import org.jspecify.annotations.Nullable;
 public final class UnderArmourLayer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
 	/** How far the suit sits out from the skin (model pixels): over it, under a chestplate's 1.0. */
 	static final float SIT = 0.3F;
-	/** How far a haubergeon sits out: over the doublet. */
-	static final float MAIL_SIT = 0.5F;
+	/**
+	 * How far a haubergeon sits out: over the doublet, and off the leggings' 0.5 (it sat at their very depth, so the two
+	 * fought where they met at the waist and hips; and a ki glow's 0.45 a little way in).
+	 */
+	static final float MAIL_SIT = 0.47F;
 	static final ModelLayerLocation LAYER = new ModelLayerLocation(JaymosKingdoms.id("under_armour"), "main");
 	static final ModelLayerLocation MAIL_LAYER = new ModelLayerLocation(JaymosKingdoms.id("under_armour_mail"), "main");
 	/**

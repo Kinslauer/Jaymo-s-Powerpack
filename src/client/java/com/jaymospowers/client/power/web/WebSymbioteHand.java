@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.player.PlayerModelType;
 
 /**
  * The suit in first person: the hand you see is sleeved in it too (swollen with Living Armor), the same models as
@@ -53,8 +52,9 @@ public final class WebSymbioteHand {
 			bulkWide = model(0.35F, false);
 			bulkSlim = model(0.35F, true);
 		}
-		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
 		boolean rightArm = arm == source.rightArm;
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		boolean slim = com.jaymospowers.client.BodyFit.slimHand(player, arm, rightArm);
 		boolean intermediary = WebSymbiote.armored(player) && !armor;
 		com.jaymospowers.power.web.WebSymbioteStrain strain = com.jaymospowers.power.web.WebSymbioteStrains.of(player);
 		float age = player.tickCount + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);

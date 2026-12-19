@@ -33,7 +33,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -241,7 +240,8 @@ public final class HoodedCloakLayer {
 				return;
 			}
 			// (posed as it is drawn: Model.setupAnim)
-			Model model = model(state.skin != null && state.skin.model() == PlayerModelType.SLIM);
+			// (the arms as they're drawn: MCA's look is wide whatever the skin)
+			Model model = model(com.jaymospowers.client.BodyFit.slim(this.getParentModel(), state));
 			collector.submitModel(model, state, poseStack, RenderTypes.entityCutout(texture), lightCoords, OverlayTexture.NO_OVERLAY, -1,
 				null, state.outlineColor);
 		}

@@ -767,7 +767,8 @@ public final class RigSuit {
 			wideHand = new Suit(false, () -> source, Rig.Piece.ARMS.ordinal());
 			slimHand = new Suit(true, () -> source, Rig.Piece.ARMS.ordinal());
 		}
-		Suit suit = slimArm(arm, player.getSkin().model() == PlayerModelType.SLIM) ? slimHand : wideHand;
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		Suit suit = com.jaymospowers.client.BodyFit.slimHand(player, arm, arm == source.rightArm) ? slimHand : wideHand;
 		boolean right = arm == source.rightArm;
 		ModelPart sleeve = suit.hand(arm, right);
 		ItemStack stack = player.getItemBySlot(Rig.Piece.ARMS.slot);

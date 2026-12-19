@@ -76,7 +76,8 @@ final class WebSymbioteLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
-		boolean slim = state.skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
+		// (the arms as they're drawn: MCA's look is wide whatever the skin)
+		boolean slim = com.jaymospowers.client.BodyFit.slim(this.getParentModel(), state);
 		// (watching for the end of a meal in any form, so it licks its chops after)
 		WebHulk.noteMeal(state);
 		WebSuitGrowth.Growth growth = state.getData(WebSuitGrowth.KEY);

@@ -181,7 +181,8 @@ public final class ImplantLayer {
 		if (hands == null) {
 			hands = new Worn(() -> source);
 		}
-		boolean slimArms = player.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		boolean slimArms = com.jaymospowers.client.BodyFit.slimHand(player, arm, right);
 		int colour = 0xFF000000 | Implants.shownFinish(player, slot).colour;
 		handPiece(hands.get(right ? 1 : 2, slimArms), right, arm, poseStack, collector, light, texture(kind), colour);
 		if ((bladesOut(player) & (right ? 1 : 2)) != 0) {

@@ -52,6 +52,17 @@ final class McaLookModels {
 		}
 	}
 
+	/** Whether MCA draws the body with {@code state} as its villager look (its arms then always wide). */
+	static boolean villagerBody(Object state) {
+		return state instanceof net.conczin.mca.client.render.VillagerStateHolder holder && holder.mca$isVillagerRendererActive();
+	}
+
+	/** Whether MCA draws this player's own first-person hand (its wide villager arm), as its AvatarRenderer mixin decides. */
+	static boolean drawsHand(java.util.UUID player, boolean right) {
+		return net.conczin.mca.MCAClient.isPlayerRendererAllowed() && net.conczin.mca.MCAClient.renderArms(player, right ? "right_arm" : "left_arm")
+			&& net.conczin.mca.MCAClient.getPlayerData(player).isPresent();
+	}
+
 	/** Whether the body drawn with {@code state} is a woman's, by MCA's genes (StrongBodyLook: a woman carries less bulk). */
 	static boolean female(Object state) {
 		if (!(state instanceof net.conczin.mca.client.render.VillagerStateHolder holder) || !holder.mca$isGeneticsRendererActive()) {

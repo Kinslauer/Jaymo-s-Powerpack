@@ -61,7 +61,9 @@ public class GloveArtifactRenderer extends ArtifactRenderer {
     }
 
     private static PlayerModelType getModelType(LivingEntityRenderState renderState) {
-        return renderState instanceof AvatarRenderState avatarRenderState ? avatarRenderState.skin.model() : PlayerModelType.WIDE;
+        // (the arms as they're drawn: MCA's villager look is wide whatever the Mojang skin)
+        return renderState instanceof AvatarRenderState avatarRenderState && com.jaymospowers.client.BodyFit.slim(avatarRenderState)
+            ? PlayerModelType.SLIM : PlayerModelType.WIDE;
     }
 
     private static HumanoidArm getArm(HumanoidRenderState renderState, int slotIndex) {

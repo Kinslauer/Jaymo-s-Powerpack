@@ -40,7 +40,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -418,7 +417,8 @@ public final class WornLooks {
 			if (shown == null || state.isInvisible) {
 				return;
 			}
-			boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
+			// (the arms as they're drawn: MCA's look is wide whatever the skin)
+			boolean slim = com.jaymospowers.client.BodyFit.slim(this.getParentModel(), state);
 			Identifier[] slots = shown.slots();
 			for (int i = 0; i < slots.length; i++) {
 				Look look = slots[i] == null ? null : LOOKS.get(slots[i]);

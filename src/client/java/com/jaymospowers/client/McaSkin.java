@@ -38,6 +38,33 @@ final class McaSkin {
 		return parent instanceof PlayerEntityExtendedModel<?>;
 	}
 
+	/** MCA draws the body with this render state as its villager look (wide arms, posed from its skin layer's copy). */
+	static boolean villagerBody(Object state) {
+		return state instanceof net.conczin.mca.client.render.VillagerStateHolder holder && holder.mca$isVillagerRendererActive();
+	}
+
+	/**
+	 * {@code model} posed as MCA poses its own layers for this state: the copy of the body's pose its skin layer took when
+	 * it was submitted (MCA's PlayerEntityExtendedModel.setupAnim does the same). False if MCA isn't drawing this body.
+	 */
+	static boolean poseLikeBody(Object state, net.minecraft.client.model.HumanoidModel<?> model) {
+		if (!villagerBody(state)) {
+			return false;
+		}
+		net.conczin.mca.client.render.HumanoidModelPose pose = ((net.conczin.mca.client.render.VillagerStateHolder) state).mca$getHumanoidModelPose();
+		if (pose == null) {
+			return false;
+		}
+		pose.applyTo(model);
+		return true;
+	}
+
+	/** MCA draws this player's own first-person hand (its wide villager arm), as its AvatarRenderer mixin decides. */
+	static boolean drawsHand(java.util.UUID player, boolean right) {
+		return net.conczin.mca.MCAClient.isPlayerRendererAllowed() && net.conczin.mca.MCAClient.renderArms(player, right ? "right_arm" : "left_arm")
+			&& net.conczin.mca.MCAClient.getPlayerData(player).isPresent();
+	}
+
 	static @Nullable PlayerModel marks(PlayerModel parent) {
 		if (!(parent instanceof PlayerEntityExtendedModel<?> player)) {
 			return null;
