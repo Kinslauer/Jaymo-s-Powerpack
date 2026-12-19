@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * reads is shown to it through {@link TaczFlintlocks#asTaczAmmo(ItemStack, ItemStack)}, so WeaponMod's bullet (the Musket
  * Round, which Kingdoms hands out) counts as our musket ball and loads our muskets and pistols from wherever it is on
  * you; what's taken out of the slot is still the bullet. Andy, 2026-12-15. Our handgonne and arquebus load the same way
- * from Kingdoms' gun shot (an iron nugget, a musket round), and only with a pinch of gunpowder on you too: without it a
- * reload doesn't start (the powder itself is taken as the round goes in, {@code TaczScriptBulletAmmoMixin}). Andy,
- * 2026-12-18. The HUD's count and the client's own check are in the client mixins. Skipped when TaCZ isn't there or its
+ * from any nugget or a musket round, and only with a pinch of gunpowder on you too: without it a reload doesn't start
+ * (the powder itself is taken as the round goes in, {@code TaczScriptBulletAmmoMixin}). Andy, 2026-12-18; any nugget,
+ * and the blunderbuss from a nugget and a pinch of powder as well as from its shot, Andy, 2026-12-19. The HUD's count and the client's own check are in the client mixins. Skipped when TaCZ isn't there or its
  * code has changed.
  */
 @Pseudo
@@ -47,7 +47,15 @@ abstract class TaczBulletAmmoMixin {
 	private void jaymospowers$noPowderNoReload(LivingEntity shooter, ItemStack gun, CallbackInfoReturnable<Boolean> cir) {
 		if (com.jaymospowers.power.arsenal.ArsenalFlintlock.isTacz(gun) || TaczFlintlocks.early(gun) && !TaczFlintlocks.hasPowder(shooter)) {
 			cir.setReturnValue(false);
+			return;
 		}
+		// (whose rounds the slot-by-slot look goes through: a blunderbuss counts a nugget only with powder on them)
+		TaczFlintlocks.loading(gun, shooter);
+	}
+
+	@Inject(method = "canReload", at = @At("RETURN"), require = 0)
+	private void jaymospowers$reloadLooked(LivingEntity shooter, ItemStack gun, CallbackInfoReturnable<Boolean> cir) {
+		TaczFlintlocks.loading(null, null);
 	}
 
 	/** Nor has it any ammo to speak of without it. */
@@ -55,6 +63,13 @@ abstract class TaczBulletAmmoMixin {
 	private void jaymospowers$noPowderNoAmmo(LivingEntity shooter, ItemStack gun, boolean needCheckAmmo, CallbackInfoReturnable<Boolean> cir) {
 		if (needCheckAmmo && TaczFlintlocks.early(gun) && !TaczFlintlocks.hasPowder(shooter)) {
 			cir.setReturnValue(false);
+			return;
 		}
+		TaczFlintlocks.loading(gun, shooter);
+	}
+
+	@Inject(method = "hasInventoryAmmo", at = @At("RETURN"), require = 0)
+	private void jaymospowers$ammoLooked(LivingEntity shooter, ItemStack gun, boolean needCheckAmmo, CallbackInfoReturnable<Boolean> cir) {
+		TaczFlintlocks.loading(null, null);
 	}
 }

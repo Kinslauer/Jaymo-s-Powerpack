@@ -13,9 +13,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * TaCZ's gun scripts ask whether there's ammo to use the same way: a WeaponMod bullet counts there too, and Kingdoms' gun
- * shot for our handgonne and arquebus ({@link TaczBulletAmmoMixin}). A reload's rounds are taken out through the script
- * too ({@code consumeAmmoFromPlayer}): when one goes into an early gun, so does a pinch of the shooter's gunpowder; when a
+ * TaCZ's gun scripts ask whether there's ammo to use the same way: a WeaponMod bullet counts there too, and any nugget or
+ * musket round for our handgonne and arquebus, and a nugget for the blunderbuss ({@link TaczBulletAmmoMixin}). A reload's
+ * rounds are taken out through the script too ({@code consumeAmmoFromPlayer}): when one goes into an early gun, or a
+ * nugget into a blunderbuss, so does a pinch of the shooter's gunpowder; when a
  * fire cannon's goes in, which it was (a blaze rod or blaze powder) is marked on the gun.
  */
 @Pseudo
@@ -29,8 +30,12 @@ abstract class TaczScriptBulletAmmoMixin {
 	@ModifyExpressionValue(method = "lambda$hasAmmoToConsume$0", require = 0,
 		at = @At(value = "INVOKE", target = "Lcn/sh1rocu/tacz/util/itemhandler/IItemHandler;getStackInSlot(I)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack jaymospowers$bulletAsBall(ItemStack slot) {
-		return TaczFlintlocks.asTaczAmmo(slot, this.itemStack);
+		return TaczFlintlocks.asTaczAmmo(slot, this.itemStack, this.shooter);
 	}
+
+	/** How many nuggets the shooter carried as a blunderbuss's reload began to take its round (one taken: powder too). */
+	@org.spongepowered.asm.mixin.Unique
+	private int jaymospowers$nuggetsBefore = -1;
 
 	/** What blaze the shooter carried as a fire cannon's reload began to take its round ({@link TaczFlintlocks#blaze}). */
 	@org.spongepowered.asm.mixin.Unique
@@ -51,14 +56,24 @@ abstract class TaczScriptBulletAmmoMixin {
 			return;
 		}
 		this.jaymospowers$boltsBefore = TaczRepeaters.before(this.itemStack, this.shooter);
+		// (the look through the shooter's slots for the round: TaczBulletAmmoMixin, a blunderbuss's nugget wanting powder)
+		this.jaymospowers$nuggetsBefore = TaczFlintlocks.blunderbuss(this.itemStack) ? TaczFlintlocks.nuggets(this.shooter) : -1;
+		TaczFlintlocks.loading(this.itemStack, this.shooter);
 	}
 
 	@Inject(method = "consumeAmmoFromPlayer", at = @At("RETURN"), require = 0)
 	private void jaymospowers$powderToo(int needed, CallbackInfoReturnable<Integer> cir) {
 		Integer taken = cir.getReturnValue();
+		TaczFlintlocks.loading(null, null);
 		if (taken != null && taken > 0 && TaczFlintlocks.early(this.itemStack)) {
 			TaczFlintlocks.takePowder(this.shooter);
 		}
+		// a blunderbuss loaded from a nugget, not its shot: the pinch of powder behind it
+		if (taken != null && taken > 0 && this.jaymospowers$nuggetsBefore >= 0
+			&& TaczFlintlocks.nuggets(this.shooter) < this.jaymospowers$nuggetsBefore) {
+			TaczFlintlocks.takePowder(this.shooter);
+		}
+		this.jaymospowers$nuggetsBefore = -1;
 		// a fire cannon's round: the rod or the powder, marked on the gun for Kingdoms to fire
 		if (taken != null && taken > 0 && this.jaymospowers$blazeBefore != null) {
 			TaczFlintlocks.noteCharge(this.itemStack, this.shooter, this.jaymospowers$blazeBefore);
