@@ -41,6 +41,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register(fold, (stack, context, flag, lines) -> Ui.foldTooltip(stack, lines));
 		// (captive escapes) Powers' kneel stands aside for a captive curled up faking sick
 		FeignPose.init();
+		// the shape and horse wheels follow Powers' Wheels setting: held or tapped open (Andy's accessibility picks, 2026-12-19)
+		WheelTap.init();
 		// the pale grove joins the Nether's biomes once every mod's main entrypoint has run
 		com.jaymoskingdoms.blossomland.BlossomWilds.addBiomes();
 		com.jaymoskingdoms.wild.nest.SilkDeeps.place();
