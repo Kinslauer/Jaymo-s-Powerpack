@@ -18,6 +18,11 @@ import org.spongepowered.asm.mixin.injection.At;
  * stops at half as wide again, which big speeds go far past, so halving the widening alone would leave them at the stop.
  * Plain sprinting and anything that narrows the view are left as they are. Works on the target the camera eases to, after
  * every change to {@code getFieldOfViewModifier}.
+ * <p>
+ * But a blow's own slow-down (Fiery's committed swing, {@code Grounded}: a fist keeps 40% of your pace while it's thrown,
+ * a two-handed weapon 10%) isn't counted: the game read it as the view's speed too and closed the view in by up to
+ * half on every swing, pushing a boxer's fists off the screen in first person (Andy, 2026-12-19: "unarmed attacks are not
+ * visible in first person") and pumping the view in and out through a string.
  */
 @Mixin(Camera.class)
 abstract class SpeedFovMixin {
@@ -36,6 +41,7 @@ abstract class SpeedFovMixin {
 		if (!(this.minecraft.getCameraEntity() instanceof AbstractClientPlayer player)) {
 			return modifier;
 		}
+		modifier = jaymospowers$withoutSwingSlow(player, modifier);
 		float plain = (player.getAbilities().flying ? FLYING : 1.0F) * (player.isSprinting() ? SPRINTING : 1.0F);
 		if (player.isUsingItem() && player.getUseItem().is(Items.BOW)) {
 			// (vanilla's own squeeze as a bow is drawn)
@@ -46,5 +52,20 @@ abstract class SpeedFovMixin {
 			return modifier;
 		}
 		return Math.min(plain + (modifier - plain) * KEPT, Math.max(WIDEST, plain));
+	}
+
+	/** {@code modifier} as the game would give it without the blow's slow-down ({@code Grounded#swingSlow}). */
+	private float jaymospowers$withoutSwingSlow(AbstractClientPlayer player, float modifier) {
+		double slow = com.jaymospowers.combat.Grounded.swingSlow(player);
+		float scale = this.minecraft.options.fovEffectScale().get().floatValue();
+		float walking = player.getAbilities().getWalkingSpeed();
+		if (slow >= 0.0 || slow <= -1.0 || scale <= 0.0F || walking == 0.0F || player.isScoping()) {
+			return modifier;
+		}
+		// vanilla: the view's modifier is (speed / walking + 1) / 2 times the rest, eased toward 1 by the effects scale
+		float pace = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) / walking;
+		float unslowed = pace / (float) (1.0 + slow);
+		float raw = 1.0F + (modifier - 1.0F) / scale;
+		return Mth.lerp(scale, 1.0F, raw * (unslowed + 1.0F) / (pace + 1.0F));
 	}
 }

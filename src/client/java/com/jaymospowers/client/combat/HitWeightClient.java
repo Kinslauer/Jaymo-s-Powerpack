@@ -177,17 +177,25 @@ public final class HitWeightClient {
 	/** With the hurt bob: the finishing push moves the view in a touch. */
 	public static void applyCamera(PoseStack poseStack, float partialTicks) {
 		heavyCamera(poseStack, partialTicks);
+		float depth = push(partialTicks);
+		if (depth > 0.0F) {
+			poseStack.translate(0.0F, 0.0F, depth);
+		}
+	}
+
+	/**
+	 * How far the finishing push has moved the view in just now (blocks, 0 when it isn't): your own body drawn in first
+	 * person stays where it stands, so a boxer's fists are brought along with it ({@code BoxingFirstPerson}).
+	 */
+	public static float push(float partialTicks) {
 		if (pushTicks <= 0) {
-			return;
+			return 0.0F;
 		}
 		float age = pushAge + partialTicks;
 		float k = age < PUSH_IN ? age / PUSH_IN : (1.0F - (age - PUSH_IN) / Math.max(1.0F, pushTicks - PUSH_IN));
 		k = Mth.clamp(k, 0.0F, 1.0F);
-		float depth = pushDepth * k * k * Math.min(1.0F, ScreenShake.intensity())
-			* (com.jaymospowers.client.MotionSettings.reduced() ? com.jaymospowers.client.MotionSettings.REDUCED_SHARE : 1.0F);
-		if (depth > 0.0F) {
-			poseStack.translate(0.0F, 0.0F, depth);
-		}
+		return Math.max(0.0F, pushDepth * k * k * Math.min(1.0F, ScreenShake.intensity())
+			* (com.jaymospowers.client.MotionSettings.reduced() ? com.jaymospowers.client.MotionSettings.REDUCED_SHARE : 1.0F));
 	}
 
 	/** Tilt back as the arm loads, pass through level on release and settle after contact. */
