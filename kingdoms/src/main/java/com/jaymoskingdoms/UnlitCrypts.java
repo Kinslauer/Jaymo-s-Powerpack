@@ -196,6 +196,21 @@ public final class UnlitCrypts {
 		return out;
 	}
 
+	/** Every place they hold or held, altars too, on the Overworld. */
+	static List<Held> held(ServerLevel level) {
+		return all(Factions.level(level.getServer()));
+	}
+
+	/** (the rite done, {@link UnlitRite}) The dead brought in to every crypt are spent. */
+	static void spend(ServerLevel level) {
+		ServerLevel world = Factions.level(level.getServer());
+		for (Held h : all(world)) {
+			if (h.bodies() > 0) {
+				put(world, new Held(h.key(), h.altar(), h.rite(), h.chest(), h.lock(), h.cells(), h.people(), h.fallen(), h.cleared(), h.times(), 0));
+			}
+		}
+	}
+
 	/** {@code n} more of the dead brought in to {@code key}'s crypt. */
 	static void brought(ServerLevel level, long key, int n) {
 		ServerLevel world = Factions.level(level.getServer());

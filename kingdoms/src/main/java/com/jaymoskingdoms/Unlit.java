@@ -335,6 +335,11 @@ public final class Unlit {
 			McaBridge.arm(v, EquipmentSlot.OFFHAND, new ItemStack(Items.BOOK));
 			v.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
 		}
+		if (rank == Rank.DEACON) {
+			// (h3) the censer swung before them, dropped with their reading list when they fall
+			McaBridge.arm(v, EquipmentSlot.OFFHAND, UnlitRite.censer());
+			v.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+		}
 		if (rank == Rank.DEACON || rank == Rank.HIEROPHANT) {
 			McaBridge.arm(v, EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
 			v.setDropChance(EquipmentSlot.CHEST, 0.0F);
@@ -412,6 +417,12 @@ public final class Unlit {
 			}
 			if (rank == Rank.HIEROPHANT) {
 				hierophantTick(level, m);
+			}
+			if (rank == Rank.DEACON && (m.tickCount + m.getId()) % 8 == 0) {
+				// (the censer's grave-incense)
+				float yaw = m.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
+				level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, m.getX() + net.minecraft.util.Mth.cos(yaw) * 0.4,
+					m.getY() + 0.9, m.getZ() + net.minecraft.util.Mth.sin(yaw) * 0.4, 1, 0.03, 0.05, 0.03, 0.005);
 			}
 			if ((m.tickCount + m.getId()) % LOOK_EVERY != 0) {
 				continue;
@@ -715,6 +726,11 @@ public final class Unlit {
 		}
 		if (rank == Rank.BONEREADER) {
 			m.spawnAtLocation(level, notes(level.getRandom().nextInt(NOTES)));
+		}
+		if (rank == Rank.DEACON) {
+			// (h1, h3) the reading list that leads to the rite, and the censer
+			m.spawnAtLocation(level, UnlitRite.list(holds == null ? 0L : holds));
+			m.spawnAtLocation(level, UnlitRite.censer());
 		}
 	}
 

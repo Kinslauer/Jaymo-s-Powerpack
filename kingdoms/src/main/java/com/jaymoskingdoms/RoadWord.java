@@ -67,7 +67,7 @@ final class RoadWord {
 	 * A piece of word: what ({@code ambush}, {@code bandits_hunted}, {@code border_clash}, {@code mauled},
 	 * {@code beasts_slain}, {@code never_back}, {@code monsters_seen}, {@code camp_cleared}, {@code named_dead},
 	 * {@code caravan_in}; of {@link NamedParties}: {@code party_in}, {@code made_name}, {@code made_name_war}, {@code party_wiped}; of the Unlit: {@code unlit_missing}, {@code candles_seen},
-	 * {@code grave_robbed}), who (a board kind or a name) and where they're from, the other side and where they're from, the
+	 * {@code grave_robbed}, {@code unlit_master}, {@code unlit_master_fallen}), who (a board kind or a name) and where they're from, the other side and where they're from, the
 	 * place it's near (a town's name, or empty: the open road), where and when, and how many fell.
 	 */
 	record Word(String id, String what, String who, String whoFrom, String other, String otherFrom, String near, BlockPos at, long time,
@@ -389,7 +389,7 @@ final class RoadWord {
 	/** Whether word is good news or bad to a town's folk. */
 	private static String answer(Word w) {
 		return switch (w.what()) {
-			case "bandits_hunted", "beasts_slain", "camp_cleared", "caravan_in", "made_name", "made_name_war", "party_in" -> "good";
+			case "bandits_hunted", "beasts_slain", "camp_cleared", "caravan_in", "made_name", "made_name_war", "party_in", "unlit_master_fallen" -> "good";
 			default -> "bad";
 		};
 	}
