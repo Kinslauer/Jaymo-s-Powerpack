@@ -1,0 +1,11 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/high_citadel",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "templates": ["jaymoskingdoms:high_citadel/citadel"],
+  "ground": [2],
+  "coast": true,
+  "underfill": true
+}

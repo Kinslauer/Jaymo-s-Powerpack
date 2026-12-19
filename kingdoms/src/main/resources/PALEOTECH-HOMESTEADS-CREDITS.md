@@ -11,19 +11,23 @@ Four of **PaleoTech**'s Simple Starters maps, by **PaleoTech**:
 - **Forgotten Manor**, https://www.curseforge.com/minecraft/worlds/forgotten-manor-an-abandoned-haunted-halloween
   (CurseForge file 7435289, "SSs_Forgotten_Manor_Java.zip"): `fen_manor/fen_manor.nbt`.
 
-One of PaleoTech's World Wonders maps, built by **PaleoTech** with **SevenScroll** (its houses by **featxeven**):
+Two of PaleoTech's World Wonders maps, built by **PaleoTech** with **SevenScroll** (the jungle city's houses by
+**featxeven**):
 - **Chichen Itza (World Wonders series)**, https://www.curseforge.com/minecraft/worlds/chichen-itza-world-wonders-series-mayan-jungle
   (CurseForge file 6128098): `old_jungle_city/pyramid.nbt`, `old_jungle_city/warriors.nbt`,
   `old_jungle_city/ballcourt.nbt` and `old_jungle_city/hamlet.nbt`. In the game and the lore the city has our own
   name; the real place's name is never used.
+- **Acropolis of Athens (World Wonders, Java)**, https://www.curseforge.com/minecraft/worlds/world-wonders-acropolis-of-athens-paleotech
+  (CurseForge file 6891662, "WWsTheAcropolisofAthensJavaUpdated"): `high_citadel/citadel.nbt`. In the game and the lore
+  it is one of "the high citadels"; the real place's name is never used.
 
 Licence: All Rights Reserved on CurseForge. Used with PaleoTech's permission: PaleoTech approved Fall Hall for this pack
 (2026-11-19), and Andy confirmed on 2026-12-19 that the permission covers PaleoTech's other maps, those built with SevenScroll and
 featxeven included.
 
 Shipped as the `jaymoskingdoms:ranch_steading`, `jaymoskingdoms:windmill_steading` and `jaymoskingdoms:mountain_mill`
-homesteads (`ReadySteadings`), as the haunted `jaymoskingdoms:fen_manor` (`HauntedManors`), and as the ruined `jaymoskingdoms:old_jungle_city`
-(`JungleCities`).
+homesteads (`ReadySteadings`), as the haunted `jaymoskingdoms:fen_manor` (`HauntedManors`), as the ruined `jaymoskingdoms:old_jungle_city`
+(`JungleCities`), and as the living `jaymoskingdoms:high_citadel` (`HighCitadels`).
 
 What we changed:
 - Cut each homestead alone out of its map: Rustic Farm's barn, fields and corral (x -1072 to -996, y 58 to 91,
@@ -33,10 +37,14 @@ What we changed:
   The jungle city's four buildings, each with its paved ground: the stepped pyramid (x -50 to 23, y 63 to 112, z -292
   to -218), the colonnaded temple (x 105 to 166, y 61 to 104, z -370 to -290), the ball court (x -265 to -174, y 62 to
   98, z -402 to -262) and the hamlet of round houses (x 0 to 85, y 60 to 100, z -630 to -550), set closer together.
+  The citadel's hill with everything on it (x -168 to 91, y 80 to 171, z -135 to 64): the hill's own rock kept only as
+  its top three blocks (the game fills stone under them as it places the hill), the buildings on its southern foot and
+  the theatre past them left out (they stand outside what one structure can hold), the hill's eastern end cut short.
   The map's land round them, its terracing, river, lake and everything past two blocks from the buildings' grounds are
   left out.
 - Trees standing mostly outside the grounds taken out (the mill and the manor keep their own trees whole).
-- Chests, barrels and furnaces emptied; the fish and the manor's stray witch, creeper, cow and sheep left out. Paintings, item frames, the armour stand, and the ranch's
+- Chests, barrels and furnaces emptied; the fish, the manor's stray witch, creeper, cow and sheep, and the citadel's
+  zombies, skeletons, creepers and spiders left out; the citadel's statues (armour stands) kept. Paintings, item frames, the armour stand, and the ranch's
   two horses and two camels kept.
 - A villager added for each household: a stablehand and a farmer at the ranch, a miller at each windmill, a miller and
   a fisherman at the mill.

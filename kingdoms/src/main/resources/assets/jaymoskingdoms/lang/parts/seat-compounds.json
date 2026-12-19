@@ -3,5 +3,6 @@
   "message.jaymoskingdoms.lost_castle.fiefdom": "The lord of %s raises the banner of %s over a lost castle won back from its garrison: a new fiefdom.",
   "message.jaymoskingdoms.fen_manor.fiefdom": "%s rises in a fen manor's old halls, its haunting laid: the heirs of %s are home at last.",
   "message.jaymoskingdoms.manor_deed.inside": "This deed is to a fen manor. Use it inside the house, once it's quiet.",
-  "message.jaymoskingdoms.jungle_city.fiefdom": "%s rises in Ochanlu, the old stepped city, its dead laid to rest: the heirs of %s are home at last."
+  "message.jaymoskingdoms.jungle_city.fiefdom": "%s rises in Ochanlu, the old stepped city, its dead laid to rest: the heirs of %s are home at last.",
+  "message.jaymoskingdoms.high_citadel.fiefdom": "%s rises in a high citadel on the warm coast, its white halls lived in again: a fiefdom of %s."
 }

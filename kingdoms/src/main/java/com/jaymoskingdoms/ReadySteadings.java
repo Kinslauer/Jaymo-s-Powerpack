@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.Item;
@@ -23,10 +24,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -70,6 +75,8 @@ final class ReadySteadings {
 	static final int CITY_REACH = 124;
 	/** A mill's stream: a river this near (blocks) the mill's middle, looked for on two rings. */
 	static final int STREAM_NEAR = 24, STREAM_FAR = 48;
+	/** A coast's sea or shore: this near (blocks) a coastal site's middle, looked for on two rings. */
+	static final int COAST_NEAR = 96, COAST_FAR = 176;
 
 	public static StructureType<Site> TYPE;
 	public static StructurePieceType PIECE;
@@ -121,7 +128,9 @@ final class ReadySteadings {
 			Codec.BOOL.optionalFieldOf("river", false).forGetter(s -> s.river),
 			Codec.BOOL.optionalFieldOf("wet", false).forGetter(s -> s.wet),
 			Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(s -> s.parts),
-			Codec.FLOAT.optionalFieldOf("integrity", 1.0F).forGetter(s -> s.integrity)
+			Codec.FLOAT.optionalFieldOf("integrity", 1.0F).forGetter(s -> s.integrity),
+			Codec.BOOL.optionalFieldOf("coast", false).forGetter(s -> s.coast),
+			Codec.BOOL.optionalFieldOf("underfill", false).forGetter(s -> s.underfill)
 		).apply(i, Site::new));
 
 		/** The templates one is drawn from; how high the ground stands in each (its own y). */
@@ -134,9 +143,11 @@ final class ReadySteadings {
 		final List<Part> parts;
 		/** Below 1: a ruin, each block standing with this chance, and its stone mossed and cracked. */
 		final float integrity;
+		/** Wants the sea or a shore close by ({@link HighCitadels}); its land's own ground is cut to a skin, filled under as it's placed (a hill). */
+		final boolean coast, underfill;
 
 		public Site(StructureSettings settings, List<Identifier> templates, List<Integer> ground, boolean river, boolean wet, List<Part> parts,
-			float integrity) {
+			float integrity, boolean coast, boolean underfill) {
 			super(settings);
 			this.templates = List.copyOf(templates);
 			this.ground = List.copyOf(ground);
@@ -144,6 +155,8 @@ final class ReadySteadings {
 			this.wet = wet;
 			this.parts = List.copyOf(parts);
 			this.integrity = integrity;
+			this.coast = coast;
+			this.underfill = underfill;
 		}
 
 		@Override
@@ -169,7 +182,7 @@ final class ReadySteadings {
 			int mx = chunk.getMiddleBlockX(), mz = chunk.getMiddleBlockZ();
 			BlockPos corner = new BlockPos(mx - size.getX() / 2, 0, mz - size.getZ() / 2);
 			BoundingBox foot = template.getBoundingBox(settings(rotation, size, 1.0F), corner);
-			int floor = level(context, foot, this.wet);
+			int floor = level(context, foot, this.wet, this.underfill ? CITY_SLOPE : MAX_SLOPE);
 			if (floor == Integer.MIN_VALUE) {
 				return Optional.empty();
 			}
@@ -181,9 +194,12 @@ final class ReadySteadings {
 			if (this.river && !stream(context, mx, y, mz)) {
 				return Optional.empty();
 			}
+			if (this.coast && !ring(context, mx, y, mz, COAST_NEAR, COAST_FAR, BiomeTags.IS_OCEAN, BiomeTags.IS_BEACH)) {
+				return Optional.empty();
+			}
 			BlockPos origin = corner.atY(floor - 1 - ground);
 			StructurePiecesBuilder pieces = new StructurePiecesBuilder();
-			pieces.addPiece(new Piece(manager, id, origin, rotation, this.integrity));
+			pieces.addPiece(new Piece(manager, id, origin, rotation, this.integrity, this.underfill));
 			return Optional.of(new GenerationStub(new BlockPos(mx, floor, mz), com.mojang.datafixers.util.Either.right(pieces)));
 		}
 
@@ -201,6 +217,9 @@ final class ReadySteadings {
 			int y = context.chunkGenerator().getFirstOccupiedHeight(mx, mz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
 			Holder<Biome> here = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(mx), QuartPos.fromBlock(y), QuartPos.fromBlock(mz));
 			if (here.is(BiomeTags.IS_RIVER) || here.is(BiomeTags.IS_OCEAN) || here.is(BiomeTags.IS_BEACH)) {
+				return Optional.empty();
+			}
+			if (this.coast && !ring(context, mx, y, mz, COAST_NEAR, COAST_FAR, BiomeTags.IS_OCEAN, BiomeTags.IS_BEACH)) {
 				return Optional.empty();
 			}
 			List<Part> all = this.parts;
@@ -227,7 +246,7 @@ final class ReadySteadings {
 				if (part == all.getFirst()) {
 					middleFloor = floor;
 				}
-				pieces.addPiece(new Piece(manager, part.template(), corner.atY(floor - 1 - part.ground()), rotation, this.integrity));
+				pieces.addPiece(new Piece(manager, part.template(), corner.atY(floor - 1 - part.ground()), rotation, this.integrity, this.underfill));
 			}
 			return Optional.of(new GenerationStub(new BlockPos(mx, middleFloor, mz), com.mojang.datafixers.util.Either.right(pieces)));
 		}
@@ -274,11 +293,17 @@ final class ReadySteadings {
 
 	/** Whether a river runs within {@link #STREAM_FAR} of the mill's middle (eight points on each of two rings). */
 	private static boolean stream(Structure.GenerationContext context, int mx, int y, int mz) {
-		for (int r : new int[] {STREAM_NEAR, STREAM_FAR}) {
+		return ring(context, mx, y, mz, STREAM_NEAR, STREAM_FAR, BiomeTags.IS_RIVER, BiomeTags.IS_RIVER);
+	}
+
+	/** Whether land of either tag lies on one of two rings ({@code near}, {@code far} blocks) round the middle, eight points each. */
+	private static boolean ring(Structure.GenerationContext context, int mx, int y, int mz, int near, int far, TagKey<Biome> one, TagKey<Biome> other) {
+		for (int r : new int[] {near, far}) {
 			for (int k = 0; k < 8; k++) {
 				double a = Math.PI / 4.0 * k;
 				int x = mx + (int)Math.round(Math.cos(a) * r), z = mz + (int)Math.round(Math.sin(a) * r);
-				if (context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(BiomeTags.IS_RIVER)) {
+				Holder<Biome> b = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
+				if (b.is(one) || b.is(other)) {
 					return true;
 				}
 			}
@@ -309,16 +334,20 @@ final class ReadySteadings {
 	/** The homestead itself: its template as cut (its household and animals are the template's own entities). */
 	public static final class Piece extends TemplateStructurePiece {
 		private final float integrity;
+		/** The template's ground is a skin: every column is filled with stone from the box's floor up to it. */
+		private final boolean underfill;
 
-		Piece(StructureTemplateManager manager, Identifier id, BlockPos origin, Rotation rotation, float integrity) {
+		Piece(StructureTemplateManager manager, Identifier id, BlockPos origin, Rotation rotation, float integrity, boolean underfill) {
 			super(PIECE, 0, manager, id, id.toString(), settings(rotation, manager.getOrCreate(id).getSize(), integrity), origin);
 			this.integrity = integrity;
+			this.underfill = underfill;
 		}
 
 		Piece(StructureTemplateManager manager, CompoundTag tag) {
 			super(PIECE, tag, manager, id -> settings(Rotation.values()[Math.floorMod(tag.getIntOr("rotation", 0), Rotation.values().length)],
 				manager.getOrCreate(id).getSize(), tag.getFloatOr("integrity", 1.0F)));
 			this.integrity = tag.getFloatOr("integrity", 1.0F);
+			this.underfill = tag.getBooleanOr("underfill", false);
 		}
 
 		/** The template it was cut from ({@code ns:path}). */
@@ -331,6 +360,35 @@ final class ReadySteadings {
 			super.addAdditionalSaveData(context, tag);
 			tag.putInt("rotation", this.placeSettings.getRotation().ordinal());
 			tag.putFloat("integrity", this.integrity);
+			tag.putBoolean("underfill", this.underfill);
+		}
+
+		@Override
+		public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBox,
+			ChunkPos chunk, BlockPos reference) {
+			super.postProcess(level, structures, generator, random, chunkBox, chunk, reference);
+			if (!this.underfill) {
+				return;
+			}
+			// (the beard cleared the box: each column's open air from its floor up to the template's skin is filled, so a hill stands solid)
+			BoundingBox box = this.getBoundingBox();
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			BlockState stone = Blocks.STONE.defaultBlockState();
+			for (int x = Math.max(box.minX(), chunkBox.minX()); x <= Math.min(box.maxX(), chunkBox.maxX()); x++) {
+				for (int z = Math.max(box.minZ(), chunkBox.minZ()); z <= Math.min(box.maxZ(), chunkBox.maxZ()); z++) {
+					int skin = Integer.MIN_VALUE;
+					for (int y = box.minY(); y <= box.maxY(); y++) {
+						BlockState here = level.getBlockState(at.set(x, y, z));
+						if (!here.isAir() && here.getFluidState().isEmpty() && !here.canBeReplaced()) {
+							skin = y;
+							break;
+						}
+					}
+					for (int y = box.minY(); y < skin; y++) {
+						level.setBlock(at.set(x, y, z), stone, Block.UPDATE_CLIENTS);
+					}
+				}
+			}
 		}
 
 		@Override
