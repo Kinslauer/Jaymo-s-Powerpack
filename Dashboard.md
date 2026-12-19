@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 07:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 08:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,13 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3854 House commissions keep their town loaded only while someone's near (Kingdoms, 2026-12-19)
+- [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
+- [ ] #3851 Small Kingdoms lists are emptied when they're done with (Kingdoms, 2026-12-19)
+- [ ] #3850 The sea swell is off in low-end mode (Kingdoms, 2026-12-19)
+- [ ] #3848 Tree stumps and chopped logs keep their pieces instead of rebuilding them every frame (Kingdoms, 2026-12-19)
+- [ ] #3847 Realm lookups use a table instead of walking every realm (Kingdoms, 2026-12-19)
+- [ ] #3846 Nanite folk's fighting no longer walks every entity each tick (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3845 YUNG's dungeons, ocean monuments and desert and swamp ruins (Powers, Kingdoms, 2026-12-19)
 - [ ] #3844 Soul summons out of sight still count, and can be gathered back (Powers, 2026-12-19)
 - [ ] #3843 Town butchers try again for a carcass once it's moved (Kitchen, 2026-12-19)
@@ -74,14 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3792 Ask the way to their home; freed captives can be lost and ask a local (Kingdoms, 2026-12-19)
 - [ ] #3791 The Unlit: a sect holds The Graveyard's crypts (Kingdoms, 2026-12-19)
 - [ ] #3790 Still corpses rest easy on the server (Kitchen, 2026-12-19)
-- [ ] #3789 Belt keys with no belt worn name no lock (Powers, Kingdoms, 2026-12-19)
-- [ ] #3788 New-world lag fixes: pregen save, lodges, crocodiles, signposts (Kingdoms, 2026-12-19)
-- [ ] #3787 hold middle mouse to hail, hails through grates and thin walls (Powers, Kingdoms, 2026-12-19)
-- [ ] #3786 guard flick - locked on, F held, flick up or down for high or low guard (Powers, 2026-12-18)
-- [ ] #3785 no copy of you left lying when struck while left for dead (Powers, 2026-12-18)
-- [ ] #3784 Siege engines part 15e: ladders and a siege tower in great wars (Kingdoms, 2026-12-18)
-- [ ] #3783 Siege engines part 15d: archers advance behind mantlets (Kingdoms, 2026-12-18)
-- …and 1708 older ones.
+- …and 1715 older ones.
 
 ## Health
 
