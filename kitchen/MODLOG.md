@@ -5045,3 +5045,9 @@ Built; not played.
 
 - **High Contrast** (Options, Accessibility): with it on, our menu panels (UiStyle, Ui, KitchenUi) are solid with a white edge instead of see-through, and HUD plates (HudStyle.plate: chips, bars' backs, text plates) are nearly solid with a solid rim: the piece's own colour when ready, mid grey otherwise. With it off nothing changes.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.9.78 (2026-12-19): Vanilla+: the execution film can be skipped or turned off (#3867)
+
+- **Skip Film** (a new key in Controls, Backspace) ends the execution camera's film; **Films** (Options, Accessibility: All / Only my own / None) leaves it out with None. The execution itself still happens.
+- Kitchen's copy of Powers' FilmPrefs, off with Powers installed (Reason uses Powers' own).
+- Andy's accessibility picks (2026-12-19). Built; not played.
