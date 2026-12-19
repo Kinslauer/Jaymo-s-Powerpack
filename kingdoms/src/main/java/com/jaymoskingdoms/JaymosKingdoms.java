@@ -479,6 +479,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Theft.register();
 		ForestRangers.register();
 		Retaliation.register();
+		SelfDefence.register();
 		// (Andy, 2026-12-01) greeting, complimenting and antagonizing whoever the social lock holds, and the tension it makes
 		Hails.register();
 		HolsterCalm.register();

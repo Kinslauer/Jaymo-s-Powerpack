@@ -984,7 +984,8 @@ public final class Frights {
 	 */
 	private static boolean menace(ServerLevel level, @Nullable Mob to, int town, Mob m) {
 		if (m instanceof Villager) {
-			return WarParties.againstSide(level.getServer(), m, town);
+			// (and a Hollow fighting: hit-back pick a3)
+			return WarParties.againstSide(level.getServer(), m, town) || HollowCaptains.is(m) && frightful(m);
 		}
 		if (m instanceof IronGolem) {
 			return false;

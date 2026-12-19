@@ -169,6 +169,14 @@ final class HeldBack {
 		ASSAULTS.put(player.getUUID(), new long[] {f.id(), now + ASSAULT_TICKS});
 	}
 
+	/** (hit-back pick a5, from {@link Retaliation}) {@code player}'s blow in realm {@code realm} was on one who had it coming: forgotten. */
+	static void pardon(ServerPlayer player, int realm) {
+		long[] blow = ASSAULTS.get(player.getUUID());
+		if (blow != null && blow[0] == realm) {
+			ASSAULTS.remove(player.getUUID());
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (!STRUCK.isEmpty()) {
 			for (UUID id : STRUCK) {

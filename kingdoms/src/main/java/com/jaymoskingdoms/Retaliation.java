@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -107,6 +108,23 @@ final class Retaliation {
 	/** Player → the brawl they started. */
 	private static final Map<UUID, Brawl> BRAWLS = new HashMap<>();
 
+	/**
+	 * (hit-back pick a5) An assault on the record: by whom, on whom, in which realm, when. Looked at again for
+	 * {@link #RECHECK_TICKS}: if the one struck turns out to have been fair game, it's undone ({@link #undo}).
+	 */
+	private record Assault(UUID player, UUID victim, Component name, int realm, long at) {
+	}
+
+	/** How long (ticks) an assault may still be undone; how often the record is looked at. */
+	static final long RECHECK_TICKS = 20L * 60 * 10;
+	static final int RECHECK_EVERY = 20;
+	/** Blows back that were no assault are logged once per pair this often (ticks). */
+	static final long LOG_GAP = 20L * 10;
+
+	private static final List<Assault> ASSAULTS = new ArrayList<>();
+	/** "player|victim" → when a blow between them was last logged as no assault. */
+	private static final Map<String, Long> LOGGED = new HashMap<>();
+
 	private Retaliation() {
 	}
 
@@ -119,7 +137,13 @@ final class Retaliation {
 			return payOff(sp, level, who) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Retaliation::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> BRAWLS.clear());
+		ServerTickEvents.END_SERVER_TICK.register(Retaliation::recheck);
+		ServerLivingEntityEvents.AFTER_DEATH.register(Retaliation::died);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			BRAWLS.clear();
+			ASSAULTS.clear();
+			LOGGED.clear();
+		});
 	}
 
 	/** {@code who} is in a brawl with someone just now (they leave chores, fires and tending to others). */
@@ -231,9 +255,19 @@ final class Retaliation {
 		if (!fighter(victim) || Theft.rioting(victim)) {
 			return;
 		}
-		if (victim instanceof Mob m && Comrades.target(m) == player) {
+		String fair = SelfDefence.why(victim, player);
+		if (fair != null) {
 			// (Andy 2026-12-02, Grigory) they're already at you with their own arms: hitting back is no new scrap, and they don't
-			// stop to square up and shout "you want a fight?" at the one they came at
+			// stop to square up and shout "you want a fight?" at the one they came at. (Andy's hit-back picks a1-a2, 2026-12-19)
+			// nor is it ever an assault, or anyone else's fight, when they hurt you first, are set on you by any of our fights
+			// (a Hollow, a vampire, a caster), or are fair game (an outlaw, a vampire shown, a werewolf turned): SelfDefence
+			String key = player.getUUID() + "|" + victim.getUUID();
+			Long last = LOGGED.get(key);
+			if (last == null || now - last > LOG_GAP) {
+				LOGGED.put(key, now);
+				LOGGED.values().removeIf(t -> now - t > LOG_GAP * 6);
+				JaymosKingdoms.LOGGER.info("[brawl] {} struck {}: no assault, {}", player.getScoreboardName(), victim.getName().getString(), fair);
+			}
 			return;
 		}
 		if (brawl == null && TemperamentWays.answersShove(player, victim)) {
@@ -269,6 +303,7 @@ final class Retaliation {
 				}
 				Theft.commit(player, level, f, Theft.Crime.ASSAULT, null, false, all);
 				HeldBack.assaulted(player, f, now);
+				assault(player, victim, f, now, all.size(), "struck one who ran");
 			}
 			return;
 		}
@@ -291,6 +326,7 @@ final class Retaliation {
 			return;
 		}
 		say(level, victim, "square");
+		List<String> joiners = new ArrayList<>();
 		int joined = 0;
 		for (LivingEntity w : seen) {
 			if (joined >= ASSIST_MOST) {
@@ -303,8 +339,12 @@ final class Retaliation {
 					mob.setAggressive(true);
 				}
 				joined++;
+				joiners.add(w.getName().getString());
 			}
 		}
+		// (hit-back pick a6) who struck whom first, and who joined
+		JaymosKingdoms.LOGGER.info("[brawl] {} struck {} ({}); joined: {}", player.getScoreboardName(), victim.getName().getString(),
+			victim.getUUID().equals(brawl.first) ? "first struck" : "in the brawl", joiners.isEmpty() ? "nobody" : String.join(", ", joiners));
 		if (f != null && !Theft.exempt(player, f)) {
 			// the one struck saw it, whichever way they faced
 			List<LivingEntity> all = new ArrayList<>(seen);
@@ -314,7 +354,18 @@ final class Retaliation {
 			Theft.commit(player, level, f, Theft.Crime.ASSAULT, null, false, all);
 			// (0.7.570) downed in the fight, they're taken in for it, not cut down
 			HeldBack.assaulted(player, f, now);
+			assault(player, victim, f, now, all.size(), victim.getUUID().equals(brawl.first) ? "struck first" : "struck in the brawl");
+		} else {
+			JaymosKingdoms.LOGGER.info("[brawl] {} struck {}: no assault, {}", player.getScoreboardName(), victim.getName().getString(),
+				f == null ? "no realm's law here" : "exempt from " + f.name());
 		}
+	}
+
+	/** (hit-back pick a6) An assault on the record, logged with why it counted, and kept to look at again ({@link #recheck}). */
+	private static void assault(ServerPlayer player, LivingEntity victim, Faction f, long now, int witnesses, String how) {
+		ASSAULTS.add(new Assault(player.getUUID(), victim.getUUID(), victim.getName().copy(), f.id(), now));
+		JaymosKingdoms.LOGGER.info("[brawl] {} assaulted {} in {}: {}, seen by {}, none of hurt-them-first, set-on-them or fair game", player.getScoreboardName(),
+			victim.getName().getString(), f.name(), how, witnesses);
 	}
 
 	/**
@@ -547,5 +598,76 @@ final class Retaliation {
 				it.remove();
 			}
 		}
+	}
+
+	// ---- wrong brawls undone (hit-back pick a5) ---------------------------------------------------------------------------
+
+	/** The assaults on the record are looked at again: one on someone who has turned out to be fair game is undone. */
+	private static void recheck(MinecraftServer server) {
+		if (ASSAULTS.isEmpty()) {
+			return;
+		}
+		ServerLevel level = Factions.level(server);
+		long now = level.getGameTime();
+		if (now % RECHECK_EVERY != 0) {
+			return;
+		}
+		for (Iterator<Assault> it = ASSAULTS.iterator(); it.hasNext();) {
+			Assault a = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(a.player());
+			if (player == null || now - a.at() > RECHECK_TICKS) {
+				it.remove();
+				continue;
+			}
+			if (!(level.getEntity(a.victim()) instanceof LivingEntity victim) || !victim.isAlive()) {
+				continue;
+			}
+			String fair = SelfDefence.fairGame(victim, player);
+			if (fair != null) {
+				it.remove();
+				undo(level, player, a, fair);
+			}
+		}
+	}
+
+	/** One struck has died: shown at the last for what they were (a vampire slain, a Hollow), the assault on them is undone. */
+	private static void died(LivingEntity dead, net.minecraft.world.damagesource.DamageSource source) {
+		if (ASSAULTS.isEmpty() || !(dead.level() instanceof ServerLevel level) || level != Factions.level(level.getServer())) {
+			return;
+		}
+		for (Iterator<Assault> it = ASSAULTS.iterator(); it.hasNext();) {
+			Assault a = it.next();
+			ServerPlayer player = a.victim().equals(dead.getUUID()) ? level.getServer().getPlayerList().getPlayer(a.player()) : null;
+			if (player == null) {
+				continue;
+			}
+			String fair = SelfDefence.fairGame(dead, player);
+			if (fair == null && Vampires.isVampire(dead) && !VampirePlayers.dhampir(dead)) {
+				// (a vampire slain is known for one: Vampires names it to the realm)
+				fair = "a vampire slain";
+			}
+			it.remove();
+			if (fair != null) {
+				undo(level, player, a, fair);
+			}
+		}
+	}
+
+	/**
+	 * {@code player}'s assault {@code a} was on one who had it coming: the brawl over it ends, it comes off their charge sheet,
+	 * and nobody holds them for it ({@link HeldBack#pardon}, {@link Hearings#pardon}).
+	 */
+	private static void undo(ServerLevel level, ServerPlayer player, Assault a, String fair) {
+		Brawl brawl = BRAWLS.get(player.getUUID());
+		if (brawl != null && brawl.first.equals(a.victim())) {
+			end(level, player, brawl, null);
+		}
+		Faction f = Factions.get(level.getServer(), a.realm());
+		if (f != null) {
+			HeldBack.pardon(player, f.id());
+			Hearings.pardon(level, player, f, Theft.Crime.ASSAULT.cry);
+		}
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.retaliation.cleared", a.name()).withStyle(ChatFormatting.GRAY));
+		JaymosKingdoms.LOGGER.info("[brawl] {}'s assault on {} undone: {}", player.getScoreboardName(), a.name().getString(), fair);
 	}
 }

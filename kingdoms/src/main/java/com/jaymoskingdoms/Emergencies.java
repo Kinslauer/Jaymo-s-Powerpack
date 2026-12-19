@@ -192,6 +192,10 @@ public final class Emergencies {
 		}
 		LivingEntity prey = Comrades.target(m);
 		if (prey == null) {
+			// (a Hollow keeps its foe to itself: HollowCaptains#foeOf)
+			prey = HollowCaptains.foeOf(m);
+		}
+		if (prey == null) {
 			prey = eating(m);
 		}
 		return prey != null && prey.isAlive() && prey.distanceToSqr(at) < HUNTING_NEAR * HUNTING_NEAR || seen(level, eye, m);
@@ -239,7 +243,9 @@ public final class Emergencies {
 
 	/** A monster (not a person: a war's or a camp's people are the realms' business) that frightens folk. */
 	private static boolean monster(LivingEntity e) {
-		return e instanceof Mob m && !(m instanceof Folk) && !(m instanceof net.minecraft.world.entity.npc.villager.AbstractVillager) && Frights.frightful(m);
+		// (a Hollow in a villager's body is a monster: hit-back pick a3)
+		return e instanceof Mob m && (HollowCaptains.is(m) || !(m instanceof Folk) && !(m instanceof net.minecraft.world.entity.npc.villager.AbstractVillager))
+			&& Frights.frightful(m);
 	}
 
 	/** {@code foe} is a monster going for a person other than {@code guard}. */
@@ -248,6 +254,9 @@ public final class Emergencies {
 			return false;
 		}
 		LivingEntity prey = ((Mob) foe).getTarget();
+		if (prey == null) {
+			prey = HollowCaptains.foeOf(foe);
+		}
 		if (prey == null) {
 			prey = eating((Mob) foe);
 		}

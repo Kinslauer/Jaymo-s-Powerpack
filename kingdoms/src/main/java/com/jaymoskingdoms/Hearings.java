@@ -1964,4 +1964,50 @@ public final class Hearings {
 			}
 		}
 	}
+
+	// ---- a charge withdrawn (hit-back pick a5) ------------------------------------------------------------------------
+
+	/**
+	 * (From {@link Retaliation}) One count of {@code cry} against {@code player} in {@code f} is withdrawn: the one they struck
+	 * had it coming. With nothing else on {@code f}'s sheet, a guard walking or carrying them in lets them go where they are,
+	 * and one held for a hearing is heard at once (the court finds nothing stands, and they walk free).
+	 */
+	static void pardon(ServerLevel level, ServerPlayer player, Faction f, String cry) {
+		Map<String, List<Charge>> all = new HashMap<>(player.getAttachedOrElse(SHEET, Map.of()));
+		String key = Integer.toString(f.id());
+		List<Charge> list = new ArrayList<>(all.getOrDefault(key, List.of()));
+		for (int i = 0; i < list.size(); i++) {
+			Charge c = list.get(i);
+			if (c.cry().equals(cry)) {
+				if (c.count() > 1) {
+					list.set(i, new Charge(c.cry(), c.count() - 1, c.witnesses(), c.evidence(), c.weight(), c.last()));
+				} else {
+					list.remove(i);
+				}
+				break;
+			}
+		}
+		if (list.isEmpty()) {
+			all.remove(key);
+		} else {
+			all.put(key, List.copyOf(list));
+		}
+		player.setAttached(SHEET, Map.copyOf(all));
+		if (!list.isEmpty()) {
+			return;
+		}
+		Escort e = ESCORTS.get(player.getUUID());
+		if (e != null && e.realm == f.id()) {
+			ESCORTS.remove(player.getUUID());
+			untie(player, e);
+			e.guard.getNavigation().stop();
+			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hearing.pardoned.walk", f.name()).withStyle(ChatFormatting.YELLOW));
+			return;
+		}
+		Held h = player.getAttached(HELD);
+		if (h != null && h.realm() == f.id() && !HEARINGS.containsKey(player.getUUID())) {
+			player.setAttached(HELD, new Held(h.realm(), clock(level.getServer()), h.bribed()));
+			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.hearing.pardoned.held", f.name()).withStyle(ChatFormatting.YELLOW));
+		}
+	}
 }

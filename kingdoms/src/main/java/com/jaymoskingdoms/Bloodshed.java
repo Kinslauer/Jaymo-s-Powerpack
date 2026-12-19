@@ -153,9 +153,10 @@ public final class Bloodshed {
 		return e instanceof Player p ? !p.isCreative() && !p.isSpectator() : e instanceof AbstractVillager || e instanceof Folk;
 	}
 
-	/** A mob whose blows on a person count: not a person itself, a pet, or a golem. */
+	/** A mob whose blows on a person count: not a person itself (a Hollow's body isn't one), a pet, or a golem. */
 	static boolean preys(Mob m) {
-		return !(m instanceof AbstractVillager || m instanceof Folk || m instanceof AbstractGolem || m instanceof TamableAnimal t && t.isTame());
+		// (a Hollow is a villager's body, but no person: hit-back pick a3)
+		return HollowCaptains.is(m) || !(m instanceof AbstractVillager || m instanceof Folk || m instanceof AbstractGolem || m instanceof TamableAnimal t && t.isTame());
 	}
 
 	/** Whether {@code e} hurt a person within {@link #MEMORY}: a foe to the guards, a fright to the rest. */
@@ -164,7 +165,12 @@ public final class Bloodshed {
 			return false;
 		}
 		Long at = STRUCK.get(m);
-		return at != null && m.level().getGameTime() - at <= MEMORY;
+		if (at != null && m.level().getGameTime() - at <= MEMORY) {
+			return true;
+		}
+		// (Andy's hit-back pick a3, 2026-12-19) a Hollow fighting in town is a monster: the timid run, guards and the brave go for it
+		LivingEntity foe = HollowCaptains.foeOf(m);
+		return foe != null && person(foe);
 	}
 
 	/** A beast people run from on sight: grown, wild and loose. */

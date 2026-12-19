@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import com.jaymoskingdoms.Classes.PlayerClass;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -170,6 +171,8 @@ public final class HollowCaptains {
 	private static final Map<java.util.UUID, long[]> BOWS = new HashMap<>();
 	/** When each caster or mender may next use his class's gift (game time). */
 	private static final Map<java.util.UUID, Long> NEXT = new HashMap<>();
+	/** Each Pallid fighting just now, and its foe ({@link #foeOf}). */
+	private static final Map<Mob, LivingEntity> FOES = new java.util.WeakHashMap<>();
 
 	private HollowCaptains() {
 	}
@@ -788,6 +791,12 @@ public final class HollowCaptains {
 			return true;
 		}
 		LivingEntity foe = foe(level, mob);
+		// (kept for the town and the law to see: SelfDefence, Bloodshed)
+		if (foe == null) {
+			FOES.remove(mob);
+		} else {
+			FOES.put(mob, foe);
+		}
 		army(level, mob, foe);
 		if (foe == null) {
 			if (mob.isUsingItem()) {
@@ -811,6 +820,15 @@ public final class HollowCaptains {
 		}
 		ability(level, mob, foe, cls);
 		return true;
+	}
+
+	/**
+	 * Whom the Pallid {@code e} is fighting just now ({@link #step} keeps its foe to itself, never a brain target), or null.
+	 * Andy (2026-12-19): the Hollow Salih fireballed him in Ardenstead and the town took his blow back for an assault.
+	 */
+	public static @Nullable LivingEntity foeOf(Entity e) {
+		LivingEntity foe = e instanceof Mob m ? FOES.get(m) : null;
+		return foe != null && foe.isAlive() && e.isAlive() && !Downed.isDowned((LivingEntity) e) ? foe : null;
 	}
 
 	/** Who they go for: whoever hurt them lately, else the nearest player they can see within their sight (as the dead do). */

@@ -438,6 +438,12 @@ public final class Vampires {
 		return net.minecraft.util.Mth.clamp((since - PALLOR_FROM) / (float)(PALLOR_FULL - PALLOR_FROM), 0.0F, 1.0F);
 	}
 
+	/** Whom {@code e} is hunting just now (a world vampire's chase, {@link Hunt}), or null. */
+	static @Nullable UUID prey(Entity e) {
+		Hunt h = HUNTS.get(e.getUUID());
+		return h == null ? null : h.prey;
+	}
+
 	/** A vampire that has shown itself tonight: guards go for it, villagers run. */
 	public static boolean exposed(Entity e) {
 		Long night = EXPOSED.get(e.getUUID());
