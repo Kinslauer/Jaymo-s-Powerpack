@@ -381,6 +381,14 @@ public final class FieldBattles {
 		@Nullable UUID engine;
 		boolean fallen, leaving, charging, pressed;
 		@Nullable BlockPos last;
+		/** (a rider, FieldCavalry) his part in the charge and since when, his charge built, where he rides through to, his horse, whether it bolted, whom he rode down and until when. */
+		int ride;
+		long rideAt;
+		float charge;
+		@Nullable Vec3 through;
+		@Nullable UUID horse;
+		boolean bolted;
+		final Map<UUID, Long> hitAt = new HashMap<>();
 
 		Unit(UUID id, int host, int band, int kind, int slot) {
 			this.id = id;
@@ -407,6 +415,10 @@ public final class FieldBattles {
 		final Vec3[] front = new Vec3[2];
 		final boolean[] advancing = new boolean[2], closed = new boolean[2], charged = new boolean[2], reserved = new boolean[2];
 		final int[] put = new int[2];
+		/** (FieldCavalry) when each host's horse may next charge; until when each foot block has its spears set; the time now. */
+		final long[] nextCharge = new long[2];
+		final Map<Integer, Long> setUntil = new HashMap<>();
+		long now;
 		/** The engines in the field, and whose; those already counted lost. */
 		final List<UUID> engines = new ArrayList<>();
 		final List<Integer> engineHost = new ArrayList<>();
@@ -552,7 +564,8 @@ public final class FieldBattles {
 	}
 
 	private static boolean held(Live live, Unit u) {
-		if (u.leaving) {
+		if (u.leaving || u.charging && !u.fallen) {
+			// (a charging rider rides where he's sent: FieldCavalry)
 			return true;
 		}
 		if (u.pressed || u.fallen) {
@@ -564,13 +577,19 @@ public final class FieldBattles {
 		}
 		return switch (u.kind) {
 			case COMMANDER, CREW -> true;
-			case RIDER -> !u.charging;
+			case RIDER -> live.stage < ROUT;
 			case ARCHER -> !live.closed[u.host];
-			default -> !live.closed[u.host];
+			// ((Andy's c3) spearmen with horse coming at them stand braced)
+			default -> !live.closed[u.host] || FieldCavalry.setNow(live, u, live.now);
 		};
 	}
 
 	private static @Nullable Unit unit(Live live, UUID id) {
+		return live.byId.get(id);
+	}
+
+	/** (FieldCavalry) {@code id}'s place in {@code live}, or null. */
+	static @Nullable Unit unitOf(Live live, UUID id) {
 		return live.byId.get(id);
 	}
 
@@ -590,6 +609,14 @@ public final class FieldBattles {
 		}
 		if (now % CHECK == 7) {
 			plan(server, level, now);
+		}
+		if (now % FieldCavalry.STEP == 0) {
+			// (Andy's c2) the horse running down whoever is in the way
+			for (Live live : LIVE.values()) {
+				if (!live.camp && !live.done && live.stage >= VOLLEYS && live.stage <= ROUT) {
+					FieldCavalry.runDown(level, live, now);
+				}
+			}
 		}
 		if (now % TICK != 3) {
 			return;
@@ -1414,7 +1441,7 @@ public final class FieldBattles {
 	}
 
 	/** Host {@code h}'s foot block with the fewest on their feet. */
-	private static int thinnest(Live live, int h) {
+	static int thinnest(Live live, int h) {
 		int best = -1, fewest = Integer.MAX_VALUE;
 		for (int s = 0; s < live.slots.size(); s++) {
 			Slot slot = live.slots.get(s);
@@ -1544,7 +1571,7 @@ public final class FieldBattles {
 	}
 
 	/** Where {@code slot} stands now: from its host's front. */
-	private static Vec3 anchor(Battle b, Live live, Slot slot) {
+	static Vec3 anchor(Battle b, Live live, Slot slot) {
 		float yaw = b.facing(slot.host());
 		Vec3 ahead = Formations.facing(yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
 		return live.front[slot.host()].add(right.scale(slot.right())).subtract(ahead.scale(slot.back()));
@@ -1579,8 +1606,11 @@ public final class FieldBattles {
 			default -> {
 			}
 		}
+		live.now = now;
+		FieldCavalry.looseHorses(level, live);
 		if (live.stage >= VOLLEYS && live.stage <= MELEE) {
-			horse(level, b, live, now);
+			// (Andy's c1-c3) the horse on the wings: charges round the line, wheeling back, re-forming; spears set against them
+			FieldCavalry.wings(level, b, live, now);
 			reserves(level, b, live, now);
 		}
 		drill(level, b, live);
@@ -1664,7 +1694,7 @@ public final class FieldBattles {
 				boolean elephant = !live.elephant[p.host()] && Wealth.atLeast(server, f, Wealth.Tier.WEALTHY) && Cavalry.elephantLand(Climate.at(level, f.seat()));
 				if (elephant) {
 					live.elephant[p.host()] = true;
-					Cavalry.mount(level, w, f, true, Climate.at(level, f.seat()) == Climate.SNOWY ? Breed.WOOLLY_MAMMOTH : Breed.WAR_ELEPHANT);
+					FieldCavalry.mount(level, w, f, Climate.at(level, f.seat()) == Climate.SNOWY ? Breed.WOOLLY_MAMMOTH : Breed.WAR_ELEPHANT);
 				} else if (random.nextInt(3) == 0) {
 					// a horse archer: one of the archers, mounted
 					Worker bow = archerWorker(level, f, ground, yaw);
@@ -1672,12 +1702,12 @@ public final class FieldBattles {
 						McaCompat.vanish(mob);
 						mob = bow.mob();
 						mob.setHomeTo(ground, Raids.RAID_HOME_RADIUS);
-						Cavalry.mount(level, bow, f, true);
+						FieldCavalry.mount(level, bow, f, null);
 					} else {
-						Cavalry.mount(level, w, f, true);
+						FieldCavalry.mount(level, w, f, null);
 					}
 				} else {
-					Cavalry.mount(level, w, f, true);
+					FieldCavalry.mount(level, w, f, null);
 				}
 			}
 			live.put[p.host()]++;
@@ -1923,77 +1953,15 @@ public final class FieldBattles {
 		}
 	}
 
-	/**
-	 * (Andy's f2) The horse wait on the wings, then charge when the lines meet, when the other side's horse go, or when
-	 * they've waited long enough: at the archers first, then the horse, then the commander, then whoever's nearest. A host
-	 * whose flank they reach is flanked.
-	 */
-	private static void horse(ServerLevel level, Battle b, Live live, long now) {
-		for (int h = 0; h < 2; h++) {
-			if (live.charged[h] || !(live.closed[h] || live.charged[1 - h] || now - live.stageAt >= HORSE_WAIT && live.stage >= ADVANCE)) {
-				continue;
-			}
-			live.charged[h] = true;
-			boolean any = false;
-			for (Unit u : live.units) {
-				if (u.host != h || u.kind != RIDER || u.fallen || u.leaving || !(level.getEntity(u.id) instanceof PathfinderMob rider)) {
-					continue;
-				}
-				LivingEntity mark = mark(level, live, rider, 1 - h);
-				if (mark != null) {
-					u.charging = true;
-					Comrades.aim(rider, mark);
-					any = true;
-				}
-			}
-			if (any) {
-				horn(level, live.front[h], 0.6F);
+	/** Half the width of host {@code h}'s foot line, from its blocks. */
+	static double halfWidth(Live live, int h) {
+		double half = BLOCK_WIDE / 2.0;
+		for (Slot slot : live.slots) {
+			if (slot.host() == h && slot.kind() == FOOT) {
+				half = Math.max(half, Math.abs(slot.right()) + BLOCK_WIDE / 2.0);
 			}
 		}
-		for (int h = 0; h < 2; h++) {
-			if (!live.charged[1 - h] || b.host(h).has(H_FLANKED)) {
-				continue;
-			}
-			for (Unit u : live.units) {
-				if (u.host != 1 - h || !u.charging || u.fallen || !(level.getEntity(u.id) instanceof LivingEntity rider)) {
-					continue;
-				}
-				boolean reached = false;
-				for (Unit o : live.units) {
-					if (o.host == h && !o.fallen && (o.kind == ARCHER || o.kind == FOOT) && level.getEntity(o.id) instanceof LivingEntity e
-						&& e.distanceToSqr(rider) < FLANK_NEAR * FLANK_NEAR) {
-						reached = true;
-						break;
-					}
-				}
-				if (reached) {
-					b.host(h).set(H_FLANKED);
-					break;
-				}
-			}
-		}
-	}
-
-	/** Whom a charging rider of the other side goes for: archers, then horse, then the commander, then the nearest. */
-	private static @Nullable LivingEntity mark(ServerLevel level, Live live, LivingEntity rider, int host) {
-		for (int kind : new int[] {ARCHER, RIDER, COMMANDER, FOOT}) {
-			LivingEntity best = null;
-			double bestD = Double.MAX_VALUE;
-			for (Unit u : live.units) {
-				if (u.host != host || u.kind != kind || u.fallen || u.leaving || !(level.getEntity(u.id) instanceof LivingEntity e)) {
-					continue;
-				}
-				double d = e.distanceToSqr(rider);
-				if (d < bestD) {
-					bestD = d;
-					best = e;
-				}
-			}
-			if (best != null) {
-				return best;
-			}
-		}
-		return null;
+		return half;
 	}
 
 	/** (Andy's s1) Reserves come up from behind as a host's line thins. */
@@ -2023,7 +1991,8 @@ public final class FieldBattles {
 			Slot slot = live.slots.get(s);
 			List<PathfinderMob> members = new ArrayList<>();
 			for (Unit u : live.units) {
-				if (u.slot == s && !u.fallen && !u.leaving && !u.charging && level.getEntity(u.id) instanceof PathfinderMob m) {
+				if (u.slot == s && !u.fallen && !u.leaving && !u.charging && !(u.kind == RIDER && live.stage >= ROUT)
+					&& level.getEntity(u.id) instanceof PathfinderMob m) {
 					members.add(m);
 				}
 			}
@@ -2076,7 +2045,9 @@ public final class FieldBattles {
 				}
 			}
 			if (near != null) {
-				u.charging = true;
+				// (his own mind rides them down)
+				u.charging = false;
+				u.ride = FieldCavalry.FORM;
 				Comrades.aim(rider, near);
 			}
 		}
@@ -2284,6 +2255,7 @@ public final class FieldBattles {
 		if (WarParties.homeCaster(level, m)) {
 			return;
 		}
+		FieldCavalry.dismiss(m);
 		Cavalry.dismiss(m);
 		level.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1.0, m.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
 		McaCompat.vanish(m);
@@ -2307,7 +2279,7 @@ public final class FieldBattles {
 	}
 
 	/** A horn call heard about {@code at}. */
-	private static void horn(ServerLevel level, @Nullable Vec3 at, float pitch) {
+	static void horn(ServerLevel level, @Nullable Vec3 at, float pitch) {
 		if (at != null) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 6.0F, pitch);
 		}
