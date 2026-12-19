@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 04:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 04:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3803 The wild lost castle: a garrisoned castle far out, a cartographer's map, a fief or a crown once cleared (Kingdoms, 2026-12-19)
 - [ ] #3802 Grand castles: a castle beside every new capital, pattern-book castles in castle towns, portal room a vault (Kingdoms, 2026-12-19)
 - [ ] #3801 Quiet places that aren't the Unlit's (Kingdoms, 2026-12-19)
 - [ ] #3800 The Unlit's places (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3743 the Nethermaw: a lava leviathan you can ride across the Nether's lava seas (Kingdoms, 2026-12-18)
 - [ ] #3742 the adventurers' guild's taverns - eight tiers of big taverns by town size and wealth, and lodges in the wild (Kingdoms, 2026-12-18)
 - [ ] #3741 blows cost feathers, lunge in, hit stop, a new master strike (Powers, Kingdoms, 2026-12-18)
-- [ ] #3740 siege engines, part 3: the bolt thrower (Kingdoms, 2026-12-18)
-- …and 1667 older ones.
+- …and 1668 older ones.
 
 ## Health
 
