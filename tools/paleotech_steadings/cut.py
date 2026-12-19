@@ -26,6 +26,9 @@ if 'foot_extra' in cfg:
     for (fx0, fx1, fz0, fz1) in cfg['foot_extra']:
         foot[fz0-ZA:fz1-ZA, fx0-XA:fx1-XA] = True
 wide = ndimage.binary_dilation(foot, iterations=MARGIN)
+if cfg.get('whole_box'):
+    # (a hill with its buildings: every column of the box, the hillside too)
+    wide[:] = True
 if cfg.get('one_piece', True):
     # (only the build's own grounds: stray poles and trees standing off by themselves are left out)
     lab0, n0 = ndimage.label(ndimage.binary_closing(wide, iterations=3) | wide)
@@ -74,12 +77,30 @@ def state_tag(s):
         t['Properties' if OLD else 'properties'] = Compound({k: String(v) for k, v in (kv.split('=') for kv in m.group(2).split(','))})
     return t
 dropped = {}
+# 'shell': of the land's own ground only its top few blocks are kept (the game fills under them, ReadySteadings' underfill);
+# 'no_air': air is left out (the beard clears the box)
+SHELL = cfg.get('shell'); NO_AIR = cfg.get('no_air', False)
+keep = np.ones(sub.shape, bool)
+if SHELL is not None:
+    soft = np.array([s0.split('[')[0] in ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air', 'minecraft:water')
+                     or bool(re.search(r'(leaves|_log|_wood|grass|fern|flower|bush|vine|sapling|tulip|poppy|dandelion|orchid|allium|bluet|daisy|cornflower|lily|rose|peony|lilac|sunflower|snow)$', s0.split('[')[0]))
+                     for s0 in states])
+    ground = ~soft[sub] & ~bsub
+    Hh = sub.shape[0]
+    surf = np.where(ground.any(0), Hh - 1 - np.argmax(ground[::-1], 0), -1)
+    ys = np.arange(Hh)[:, None, None]
+    keep = ~(ground & (ys < surf[None] - SHELL))
+# 'erase': boxes [x0, x1, z0, z1] whose built blocks are left out (a building the cut would halve)
+for (ex0, ex1, ez0, ez1) in cfg.get('erase', []):
+    keep[:, max(0, ez0-ZA):max(0, ez1-ZA), max(0, ex0-XA):max(0, ex1-XA)] &= ~bsub[:, max(0, ez0-ZA):max(0, ez1-ZA), max(0, ex0-XA):max(0, ex1-XA)]
 for y in range(H):
     for z in range(D):
         for x in range(W):
-            if not wide[z, x]:
+            if not wide[z, x] or not keep[y, z, x]:
                 continue
             i = int(sub[y, z, x]); s = states[i]
+            if NO_AIR and s.split('[')[0] in ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'):
+                continue
             if name(i) in DROP:
                 dropped[name(i)] = dropped.get(name(i), 0) + 1; s = 'minecraft:air'
             if s not in pid:

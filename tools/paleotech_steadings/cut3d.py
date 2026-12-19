@@ -40,6 +40,7 @@ ents = []
 edir = os.path.join(world, 'entities') if os.path.isdir(os.path.join(world, 'entities')) else os.path.join(world, 'dimensions/minecraft/overworld/entities')
 import nbtlib
 for path in glob.glob(os.path.join(edir, 'r.*.mca')):
+    if os.path.getsize(path) < 8192: continue  # (an empty region file: no chunks)
     for c in chunks(path):
         for e in c.get('Entities', []):
             p = [float(v) for v in e['Pos']]

@@ -1,0 +1,159 @@
+package com.jaymoskingdoms;
+
+import com.mojang.serialization.Codec;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The high citadels of the warm coasts (Andy's grand castle pick w7, 2026-12-19: "a living capital for a warm-coast
+ * realm"). PaleoTech's and SevenScroll's hill citadel of white temples, cut whole with its rock
+ * ({@code PALEOTECH-HOMESTEADS-CREDITS.md}): the great columned temple, the gateway hall, the shrines and gardens on the
+ * hilltop and its paths winding up the slopes, the hill standing solid under them ({@link ReadySteadings.Site} with
+ * {@code underfill}). It rises in savannas and deserts, only where the sea or a shore lies close
+ * ({@code jaymoskingdoms:high_citadel}: {@code coast}), and never by a village.
+ * <ul>
+ * <li><b>A living capital</b>: the first time a player comes near, a realm is founded there (no other within
+ * {@link KingdomEvents#CAPITAL_SPACING}), its throne in the citadel's own halls (no castle raised beside it:
+ * {@link KingdomEvents#foundIn}), its king, guards and archers, its storehouse and builders, who grow the realm's town
+ * round the hill's foot as any other (their land's pattern books: the warm coasts' white houses).</li>
+ * <li>Where a realm stands near already, the citadel is that kingdom's fiefdom ({@link GrimSites#foundFief}); where none
+ * has room for one, it waits.</li>
+ * <li>The whole hill is kept from the builders' tearing down ({@link Holds}).</li>
+ * </ul>
+ * State per citadel (by its start's chunk) in the level attachment {@code high_citadels}.
+ */
+final class HighCitadels {
+	static final Identifier ID = JaymosKingdoms.id("high_citadel");
+	/** A player this near the citadel's middle (blocks) founds it; starts are looked for this far round each player. */
+	static final double WAKE = 112.0;
+	static final int LOOK = 176, CHECK_TICKS = 40;
+	static final int FOUNDED = -1, NO_SEAT = -2;
+
+	static final AttachmentType<Map<String, Integer>> STATE = AttachmentRegistry.create(JaymosKingdoms.id("high_citadels"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)));
+
+	private HighCitadels() {
+	}
+
+	static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(HighCitadels::tick);
+	}
+
+	/** A high citadel's start (its seat is the citadel itself, no castle beside it). */
+	static boolean is(StructureStart start) {
+		return start.getPieces().stream().anyMatch(p -> p instanceof ReadySteadings.Piece rp && rp.id().contains("high_citadel"));
+	}
+
+	private static void tick(MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		if (level.getGameTime() % CHECK_TICKS != 0 || level.players().isEmpty()) {
+			return;
+		}
+		Registry<Structure> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		Structure citadel = structures.getValue(ID);
+		if (citadel == null) {
+			return;
+		}
+		Set<Long> seen = new HashSet<>();
+		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator()) {
+				continue;
+			}
+			int px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4, r = LOOK >> 4;
+			for (int cx = px - r; cx <= px + r; cx++) {
+				for (int cz = pz - r; cz <= pz + r; cz++) {
+					for (StructureStart start : Loaded.startsForStructure(level, cx, cz, s -> s == citadel)) {
+						if (seen.add(start.getChunkPos().pack())) {
+							look(level, start);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private static void look(ServerLevel level, StructureStart start) {
+		String key = Long.toString(start.getChunkPos().pack());
+		if (level.getAttachedOrElse(STATE, Map.of()).containsKey(key)) {
+			return;
+		}
+		BoundingBox box = start.getBoundingBox();
+		BlockPos middle = box.getCenter();
+		if (nearest(level, middle) > WAKE || !Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ()) || !level.isPositionEntityTicking(middle)) {
+			return;
+		}
+		MinecraftServer server = level.getServer();
+		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle);
+		Faction founded;
+		if (Factions.realmNear(server, top, KingdomEvents.CAPITAL_SPACING) == null) {
+			founded = KingdomEvents.foundIn(level, top, start);
+		} else {
+			Faction lord = lord(server, top);
+			if (lord == null) {
+				// (a realm stands near and none has room for a fiefdom: it waits, and is looked at again later)
+				return;
+			}
+			founded = GrimSites.foundFief(level, start, "high_citadel", lord, "message.jaymoskingdoms.high_citadel.fiefdom");
+		}
+		if (founded == null) {
+			JaymosKingdoms.LOGGER.info("The high citadel at {} has no hall fit for a seat", middle);
+			put(level, key, NO_SEAT);
+			return;
+		}
+		for (StructurePiece piece : start.getPieces()) {
+			Holds.guard(server, founded.id(), piece.getBoundingBox());
+		}
+		put(level, key, FOUNDED);
+		JaymosKingdoms.LOGGER.info("The high citadel at {} is {}'s ({})", middle, founded.name(), founded.type());
+	}
+
+	/** The nearest kingdom within {@link GrimSites#RANGE} with room for another fiefdom, or null. */
+	private static @Nullable Faction lord(MinecraftServer server, BlockPos at) {
+		Faction best = null;
+		double bestD = GrimSites.RANGE * GrimSites.RANGE;
+		for (Faction f : Factions.all(server)) {
+			if (f.fallen() || f.type() != FactionType.KINGDOM || GrimSites.count(server, f, true) >= GrimSites.FIEFS_PER_KINGDOM) {
+				continue;
+			}
+			double d = f.seat().distSqr(at);
+			if (d <= bestD) {
+				best = f;
+				bestD = d;
+			}
+		}
+		return best;
+	}
+
+	private static void put(ServerLevel level, String key, int state) {
+		Map<String, Integer> states = new HashMap<>(level.getAttachedOrElse(STATE, Map.of()));
+		states.put(key, state);
+		level.setAttached(STATE, Map.copyOf(states));
+	}
+
+	private static double nearest(ServerLevel level, BlockPos at) {
+		double best = Double.MAX_VALUE;
+		for (ServerPlayer p : level.players()) {
+			double dx = p.getX() - at.getX(), dz = p.getZ() - at.getZ();
+			best = Math.min(best, Math.sqrt(dx * dx + dz * dz));
+		}
+		return best;
+	}
+}
