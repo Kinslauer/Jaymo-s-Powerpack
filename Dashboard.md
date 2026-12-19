@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,9 +21,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3819 Carried over the shoulder as a ragdoll (Powers, Kingdoms, 2026-12-19)
+- [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
 - [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
 - [ ] #3815 early guns load from any nugget (Powers, 2026-12-19)
 - [ ] #3814 Field battles in wars: two hosts in formation in the open field (Kingdoms, 2026-12-19)
+- [ ] #3813 Cells - a stair door, a jailer who walks the stair, whip floggings (Kingdoms, 2026-12-19)
 - [ ] #3812 People look after themselves, and a town mourns its dead (Kingdoms, 2026-12-19)
 - [ ] #3811 Hitting back is self-defence; a Hollow is a monster (Kingdoms, 2026-12-19)
 - [ ] #3810 Air combo: foes hang at the top, you stay in reach (Powers, Kitchen, 2026-12-19)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3758 A-Life board: one way of travelling unseen, places, roaming bands (Kingdoms, 2026-12-18)
 - [ ] #3757 Siege engines part 8: the bombard (Kingdoms, 2026-12-18)
 - [ ] #3756 Blasts, falling trees and collapses heard far off (Powers, Kingdoms, 2026-12-18)
-- [ ] #3755 Siege engines part 7: walls crack before they break (Kingdoms, 2026-12-18)
-- [ ] #3754 Two pistols, fired from both hands (Powers, 2026-12-18)
-- [ ] #3753 Chrono leap winds up with rewind and motes (Powers, 2026-12-18)
-- …and 1680 older ones.
+- …and 1683 older ones.
 
 ## Health
 
