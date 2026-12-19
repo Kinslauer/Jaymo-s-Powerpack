@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.xenoform;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.power.xenoform.BandFlash;
 import com.jaymospowers.power.xenoform.XenoNet;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -17,7 +18,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Someone's band flashed in your sight ({@link BandFlash}, on the server): the screen whites out in bright green light for
  * {@link BandFlash#TICKS}, held full for the first part and fading after. It's weaker further off and when you're looking
- * away. On everyone's screen, whatever their own power.
+ * away. On everyone's screen, whatever their own power. With the Flashes setting ({@link FlashSettings}) on Soft or Off it
+ * blinds just as long but in a deep green, not a bright whiteout.
  */
 public final class BandFlashHud {
 	/** The whiteout's colours: near white at its height, the band's green as it fades. */
@@ -26,6 +28,8 @@ public final class BandFlashHud {
 	static final float HOT_WHITE = 0.85F;
 	/** Its opacity at full strength, and the share of its time it holds before fading. */
 	static final float PEAK_ALPHA = 0.95F, HOLD = 0.4F;
+	/** With the Flashes setting on Soft or Off, the cover is drawn this bright (of its colour): dark, not a whiteout. */
+	static final float TAMED_SHADE = 0.3F;
 	/** Strength: full within this many blocks, down to {@link #FAR_STRENGTH} at the flash's reach; looking away keeps this much of it. */
 	static final double NEAR = 4.0;
 	static final float FAR_STRENGTH = 0.6F, AWAY_STRENGTH = 0.45F;
@@ -75,6 +79,13 @@ public final class BandFlashHud {
 		int r = (int)Mth.lerp(t, hot(glow >> 16 & 0xFF), glow >> 16 & 0xFF);
 		int g = (int)Mth.lerp(t, hot(glow >> 8 & 0xFF), glow >> 8 & 0xFF);
 		int b = (int)Mth.lerp(t, hot(glow & 0xFF), glow & 0xFF);
+		if (FlashSettings.tamed()) {
+			// (the Flashes setting on Soft or Off) it still blinds as long, but as a deep glow, never a bright whiteout:
+			// it's how the band blinds players, so it isn't taken away
+			r = (int)(r * TAMED_SHADE);
+			g = (int)(g * TAMED_SHADE);
+			b = (int)(b * TAMED_SHADE);
+		}
 		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | r << 16 | g << 8 | b);
 	}
 

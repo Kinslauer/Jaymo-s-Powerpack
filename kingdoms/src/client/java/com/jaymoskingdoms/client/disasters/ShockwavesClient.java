@@ -65,6 +65,9 @@ public final class ShockwavesClient {
 
 	private static final List<Wave> WAVES = new ArrayList<>();
 	private static float flash, flashBefore;
+	/** Powers' {@code FlashSettings#flashShare}, once looked up (null: Powers isn't here). */
+	private static java.lang.reflect.Method flashShare;
+	private static boolean flashShareLooked;
 
 	private ShockwavesClient() {
 	}
@@ -225,6 +228,34 @@ public final class ShockwavesClient {
 		if (a <= 0.005F) {
 			return;
 		}
-		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(Math.round(Math.min(1.0F, a) * 255.0F), 0xFFFFFF));
+		a = tamed(Math.min(1.0F, a));
+		if (a <= 0.005F) {
+			return;
+		}
+		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(Math.round(a * 255.0F), 0xFFFFFF));
+	}
+
+	/**
+	 * The flash as this player has chosen to see it (Andy's accessibility pick b1, 2026-12-19): Jaymo's Powers' Flashes
+	 * setting, by reflection ({@code FlashSettings#flashShare}: as is, at most two-thirds on Soft, none on Off); as is
+	 * without Powers.
+	 */
+	private static float tamed(float share) {
+		if (flashShare == null && !flashShareLooked) {
+			flashShareLooked = true;
+			try {
+				flashShare = Class.forName("com.jaymospowers.client.FlashSettings").getMethod("flashShare", float.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				flashShare = null;
+			}
+		}
+		if (flashShare == null) {
+			return share;
+		}
+		try {
+			return (float)flashShare.invoke(null, share);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return share;
+		}
 	}
 }

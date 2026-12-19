@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.client.LockOnClient;
 import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.combat.Guard;
@@ -34,7 +35,8 @@ import org.joml.Vector3fc;
 /**
  * The incoming-blow cue on this side (see {@link IncomingBlows}): for a player's swing, the star at their weapon hand and
  * the warning sound (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
- * it. Yellow: can't be blocked, parry it or dodge. Red: too heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
+ * it. Violet (yellow until Andy's accessibility picks, 2026-12-19): can't be blocked, parry it or dodge, its mark drawn as two
+ * strokes. Red: too heavy, block or dodge. Gold, the mark thicker, in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
  * the guard while it's gold for a perfect parry; any time before that is still a parry. The close is brought forward by
  * your own ping (up to {@link #MAX_PING_TICKS}), since your guard reaches the server that much later.
  * <p>
@@ -117,6 +119,10 @@ public final class IncomingBlowsClient {
 	static final int MAX_CUES = 6;
 	/** Ping compensation is capped at this (ticks). */
 	static final int MAX_PING_TICKS = 4;
+	/**
+	 * The cue's colours. {@code YELLOW} is the unblockable blow's, violet since Andy's accessibility picks (2026-12-19, b2:
+	 * its old yellow was nearly the parry window's gold); the name stays for {@link AttackTells#YELLOW_TELL_COLOR}.
+	 */
 	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = 0xFFC940, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
 	/** A blow landing this soon (ticks) after another's pulses; the pulse's period (ticks) and the ring's size (pixels). */
 	static final int CLOSE_TICKS = 6, PULSE_PERIOD = 4, RING = 4;
@@ -131,13 +137,17 @@ public final class IncomingBlowsClient {
 	private static final float[][] DOWN = {{-2.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 0.0F}, {2.0F, -1.0F}};
 	/** A straight line across, for a middle blow (Andy, 2026-12-16: "return it to straight line"). */
 	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
-	/** The mark round the lock, as pixel offsets from it ({x, y} pairs, y down): its line and its dark edge. */
-	private static final int[][] LOW_ARC = arc(true, NEAR_RADIUS), LOW_ARC_EDGE = edgeOf(LOW_ARC);
-	private static final int[][] HIGH_ARC = arc(false, NEAR_RADIUS), HIGH_ARC_EDGE = edgeOf(HIGH_ARC);
-	private static final int[][] MID_LINE = midLine(NEAR_HALF_LINE, NEAR_DOT_GAP), MID_LINE_EDGE = edgeOf(MID_LINE);
-	private static final int[][] CROSS_LOW = arc(true, CROSS_RADIUS), CROSS_LOW_EDGE = edgeOf(CROSS_LOW);
-	private static final int[][] CROSS_HIGH = arc(false, CROSS_RADIUS), CROSS_HIGH_EDGE = edgeOf(CROSS_HIGH);
-	private static final int[][] CROSS_MID = midLine(CROSS_HALF_LINE, CROSS_GAP), CROSS_MID_EDGE = edgeOf(CROSS_MID);
+	/**
+	 * Andy's accessibility picks (2026-12-19, b2 and b3): in the parry window the mark is {@link #WINDOW_THICK} pixels thick,
+	 * not {@link #NEAR_THICK}, as well as gold; an unblockable blow's mark is two strokes, each {@link #DOUBLE_THICK} thick
+	 * ({@link #WINDOW_THICK} / 2 in the window) with a pixel between, so it reads apart from the rest by its shape too.
+	 */
+	static final int WINDOW_THICK = 4, DOUBLE_THICK = 1;
+	/**
+	 * The mark round the lock (or the crosshair), as pixel offsets from it ({x, y} pairs, y down): its line and its dark
+	 * edge, made once for each line, place and look ({@link #mark}).
+	 */
+	private static final java.util.Map<Integer, int[][][]> MARKS = new java.util.HashMap<>();
 	/** A player's swing (its line told, not shown beside a star) gathers into its chevron from this share of its way in, set by the second. */
 	static final float TOLD_FORM_FROM = 0.3F, TOLD_FORM_TO = 0.75F;
 	/** How long the cue shows how the blow met your guard (ticks), and the colour of a block. */
@@ -236,7 +246,7 @@ public final class IncomingBlowsClient {
 
 	/**
 	 * (Andy's KingdomCome pick d8) The side to meet the newest blow coming from {@code from} (the one locked) on, and its
-	 * colour (white, yellow or red), for the weapon-side star ({@code FlickStanceClient}): {@code {side, rgb}}, the side a
+	 * colour (white, violet or red), for the weapon-side star ({@code FlickStanceClient}): {@code {side, rgb}}, the side a
 	 * {@code Sides} one or {@code Sides.MIDDLE} for either middle side; null for none just now.
 	 */
 	public static int @org.jspecify.annotations.Nullable [] starCue(LivingEntity from) {
@@ -246,7 +256,7 @@ public final class IncomingBlowsClient {
 				continue;
 			}
 			int line = cue.line == IncomingBlows.NO_LINE ? com.jaymospowers.combat.GuardStances.MID : cue.line;
-			int rgb = cue.heavy() ? RED : cue.yellow() ? YELLOW : WHITE;
+			int rgb = CombatColours.shown(cue.heavy() ? RED : cue.yellow() ? YELLOW : WHITE);
 			return new int[] {com.jaymospowers.combat.Sides.toMeet(from, line), rgb};
 		}
 		return null;
@@ -356,23 +366,29 @@ public final class IncomingBlowsClient {
 			boolean landed = elapsed >= cue.ticks();
 			// once it met your guard: how, and how long ago
 			float since = cue.met >= 0 ? now - cue.metAt + partial : -1.0F;
+			// the parry window (Andy's accessibility pick b2, 2026-12-19: an unblockable blow shows its window too, since a
+			// parry is its only answer short of a dodge)
+			boolean window = cue.met < 0 && !landed && !cue.heavy() && cue.ticks() - elapsed <= perfect;
 			int rgb;
 			if (cue.met >= 0) {
 				rgb = metColor(cue.met);
 			} else if (cue.heavy()) {
 				rgb = RED;
+			} else if (window) {
+				rgb = GOLD;
 			} else if (cue.yellow()) {
 				// can't be blocked: parry it in the window or dodge it
 				rgb = YELLOW;
-			} else if (landed) {
-				rgb = WHITE;
 			} else {
-				rgb = cue.ticks() - elapsed <= perfect ? GOLD : WHITE;
+				rgb = WHITE;
 			}
+			rgb = CombatColours.shown(rgb);
+			// (the Flashes setting on Soft or Off: the landed cue holds steady, and a pulse beats no faster than about three
+			// times a second)
 			int alpha = cue.met >= 0 ? Math.round(255.0F * Mth.clamp(1.0F - since / MET_TICKS, 0.0F, 1.0F))
-				: landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
+				: landed ? (FlashSettings.tamed() || ((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
 			// a second blow close behind another pulses: a dot bigger every other beat, and a ring round the middle one
-			boolean pulse = cue.met < 0 && !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
+			boolean pulse = cue.met < 0 && !landed && second(cue) && FlashSettings.blinkLit((long) elapsed, PULSE_PERIOD / 2);
 			// the blow's line shape, as far as it has gathered beside the star (none: the dots stay as they are); a player's
 			// swing, its line told, gathers as it comes
 			float form = TellShapeParticle.formed(cue.attacker(), partial);
@@ -390,11 +406,12 @@ public final class IncomingBlowsClient {
 				// its told line from the start, whole and at full strength (a line not known shows as the middle one)
 				int near = cue.line != IncomingBlows.NO_LINE ? cue.line : form < 0.0F ? GuardStances.MID : line;
 				int strength = cue.met >= 0 || landed ? alpha : 255;
-				nearMark(graphics, near, rgb, Math.round(strength * (pulse ? 0.4F : 1.0F)), onScreen, w, h);
+				nearMark(graphics, near, rgb, Math.round(strength * (pulse ? 0.4F : 1.0F)), onScreen, window, cue.yellow() && cue.met < 0, w, h);
 			} else {
 				float[] way = way(attacker, eye, yaw, partial, w, h);
-				long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / BOLT_FLICKER);
-				atEdge(graphics, xs, ys, shape, way[0], way[1], w, h, cue.met >= 0 ? 1.0F : share, form, rgb, alpha, pulse, elapsed,
+				// (the Flashes setting on Soft or Off: the lightning holds each shape longer)
+				long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / Math.max(BOLT_FLICKER, FlashSettings.tamed() ? FlashSettings.SOFT_HALF_TICKS : 0));
+				atEdge(graphics, xs, ys, shape, way[0], way[1], w, h, cue.met >= 0 ? 1.0F : share, form, rgb, alpha, pulse, window, elapsed,
 					sense && cue.met < 0 ? seed : -1L, cue.met, since);
 			}
 		}
@@ -443,28 +460,24 @@ public final class IncomingBlowsClient {
 		ring(graphics, x, y, half + 1, alpha / 2 << 24 | SHADOW);
 		ring(graphics, x, y, half, alpha << 24 | rgb);
 		if (result == IncomingBlows.PERFECT) {
-			ring(graphics, x, y, Math.round(half * 1.5F), alpha << 24 | GOLD);
+			ring(graphics, x, y, Math.round(half * 1.5F), alpha << 24 | CombatColours.shown(GOLD));
 		}
 	}
 
 	/**
 	 * The cue round the lock mark ({@link LockOnClient#markX}), or round the crosshair when that's off the screen
 	 * ({@code onLock} false): a semicircle under it for a low blow, over it for a high one, a short line through it for a
-	 * middle one, in {@code rgb} on a faint dark edge.
+	 * middle one, in {@code rgb} on a faint dark edge; thicker in the parry window ({@code window}), two strokes for an
+	 * unblockable blow ({@code doubled}).
 	 */
-	private static void nearMark(GuiGraphicsExtractor graphics, int line, int rgb, int alpha, boolean onLock, int w, int h) {
+	private static void nearMark(GuiGraphicsExtractor graphics, int line, int rgb, int alpha, boolean onLock, boolean window, boolean doubled,
+		int w, int h) {
 		if (alpha <= 2) {
 			return;
 		}
 		int mx = onLock ? LockOnClient.markX : w / 2, my = onLock ? LockOnClient.markY : h / 2;
-		int[][] shape, edge;
-		if (onLock) {
-			shape = line == GuardStances.HIGH ? HIGH_ARC : line == GuardStances.LOW ? LOW_ARC : MID_LINE;
-			edge = line == GuardStances.HIGH ? HIGH_ARC_EDGE : line == GuardStances.LOW ? LOW_ARC_EDGE : MID_LINE_EDGE;
-		} else {
-			shape = line == GuardStances.HIGH ? CROSS_HIGH : line == GuardStances.LOW ? CROSS_LOW : CROSS_MID;
-			edge = line == GuardStances.HIGH ? CROSS_HIGH_EDGE : line == GuardStances.LOW ? CROSS_LOW_EDGE : CROSS_MID_EDGE;
-		}
+		int[][][] mark = mark(line, onLock, window, doubled);
+		int[][] shape = mark[0], edge = mark[1];
 		int edgeArgb = alpha / 2 << 24 | SHADOW, argb = Math.min(255, alpha) << 24 | rgb;
 		for (int[] p : edge) {
 			graphics.fill(mx + p[0], my + p[1], mx + p[0] + 1, my + p[1] + 1, edgeArgb);
@@ -474,10 +487,32 @@ public final class IncomingBlowsClient {
 		}
 	}
 
-	/** The semicircle's pixels, {@code radius} out and {@link #NEAR_THICK} thick: under the mark ({@code low}) or over it. */
-	private static int[][] arc(boolean low, int radius) {
-		java.util.LinkedHashSet<Long> set = new java.util.LinkedHashSet<>();
-		for (int r = radius; r < radius + NEAR_THICK; r++) {
+	/**
+	 * The mark for {@code line} round the lock ({@code onLock}) or the crosshair, in the parry window ({@code window}) or
+	 * not, one stroke or two ({@code doubled}): {@code {pixels, dark edge}}.
+	 */
+	private static int[][][] mark(int line, boolean onLock, boolean window, boolean doubled) {
+		int key = (line + 1) * 8 + (onLock ? 4 : 0) + (window ? 2 : 0) + (doubled ? 1 : 0);
+		return MARKS.computeIfAbsent(key, k -> {
+			int thick = doubled ? (window ? WINDOW_THICK / 2 : DOUBLE_THICK) : window ? WINDOW_THICK : NEAR_THICK;
+			java.util.LinkedHashSet<Long> set = new java.util.LinkedHashSet<>();
+			int strokes = doubled ? 2 : 1;
+			for (int s = 0; s < strokes; s++) {
+				int out = s * (thick + 1);
+				if (line == GuardStances.HIGH || line == GuardStances.LOW) {
+					arc(set, line == GuardStances.LOW, (onLock ? NEAR_RADIUS : CROSS_RADIUS) + out, thick);
+				} else {
+					midLine(set, onLock ? NEAR_HALF_LINE : CROSS_HALF_LINE, onLock ? NEAR_DOT_GAP : CROSS_GAP, out, thick);
+				}
+			}
+			int[][] shape = unpack(set);
+			return new int[][][] {shape, edgeOf(shape)};
+		});
+	}
+
+	/** Adds the semicircle's pixels to {@code set}: {@code radius} out and {@code thick} thick, under the mark ({@code low}) or over it. */
+	private static void arc(java.util.Set<Long> set, boolean low, int radius, int thick) {
+		for (int r = radius; r < radius + thick; r++) {
 			for (int a = 0; a <= 180; a++) {
 				double t = Math.toRadians(a);
 				int x = (int) Math.round(r * Math.cos(t));
@@ -485,20 +520,20 @@ public final class IncomingBlowsClient {
 				set.add(pack(x, y));
 			}
 		}
-		return unpack(set);
 	}
 
-	/** The middle line's pixels, {@link #NEAR_THICK} thick, leaving {@code gap} clear each side of the middle. */
-	private static int[][] midLine(int half, int gap) {
-		java.util.LinkedHashSet<Long> set = new java.util.LinkedHashSet<>();
-		for (int y = 0; y < NEAR_THICK; y++) {
+	/**
+	 * Adds the middle line's pixels to {@code set}: {@code thick} thick, from {@code down} pixels below the mark's middle,
+	 * leaving {@code gap} clear each side of the middle.
+	 */
+	private static void midLine(java.util.Set<Long> set, int half, int gap, int down, int thick) {
+		for (int y = down; y < down + thick; y++) {
 			for (int x = -half; x <= half; x++) {
 				if (Math.abs(x) > gap) {
 					set.add(pack(x, y));
 				}
 			}
 		}
-		return unpack(set);
 	}
 
 	/** The pixels round {@code shape} (touching it, corners too) that aren't part of it: its dark edge. */
@@ -577,10 +612,11 @@ public final class IncomingBlowsClient {
 	 * and full as the blow lands (stronger while it pulses), and the blow's arrow (upright) {@link #EDGE_SHAPE_IN} in from
 	 * the edge as its line is known. {@code seed} 0 or more: a danger sense's cue, stronger, with the white flash as it
 	 * starts and the lightning ({@code seed} picks its shape). {@code result} 0 or more: the blow met your guard
-	 * {@code since} ticks ago, and the arrow shows how ({@link #met}).
+	 * {@code since} ticks ago, and the arrow shows how ({@link #met}). In the parry window ({@code window}) the arrow's dots
+	 * swell as a pulse's do, as the mark thickens by the lock.
 	 */
 	private static void atEdge(GuiGraphicsExtractor graphics, float[] xs, float[] ys, float[][] shape, float dx, float dy, int w, int h,
-		float share, float form, int rgb, int alpha, boolean pulse, float elapsed, long seed, int result, float since) {
+		float share, float form, int rgb, int alpha, boolean pulse, boolean window, float elapsed, long seed, int result, float since) {
 		boolean sense = seed >= 0L;
 		float t = edge(dx, dy, w, h, 0.0F);
 		float px = w / 2.0F + dx * t, py = h / 2.0F + dy * t;
@@ -591,7 +627,8 @@ public final class IncomingBlowsClient {
 		vignette(graphics, px, py, side, dx, dy, w, h, rgb, Math.round((sense ? SENSE_ALPHA : VIGNETTE_ALPHA) * strength), depth);
 		if (sense) {
 			if (elapsed < FLASH_TICKS) {
-				vignette(graphics, px, py, side, dx, dy, w, h, WHITE, Math.round(FLASH_ALPHA * (1.0F - elapsed / FLASH_TICKS)), depth);
+				// (the Flashes setting: at most two-thirds on Soft, none on Off)
+				vignette(graphics, px, py, side, dx, dy, w, h, WHITE, FlashSettings.flashAlpha(Math.round(FLASH_ALPHA * (1.0F - elapsed / FLASH_TICKS))), depth);
 			}
 			bolts(graphics, px, py, side, dx, dy, w, h, rgb, Math.round(BOLT_ALPHA * Math.min(1.0F, strength + 0.3F)), depth, seed);
 		}
@@ -603,7 +640,7 @@ public final class IncomingBlowsClient {
 				ys[i] = sy + shape[i][1] * SHAPE_GAP;
 			}
 			met(graphics, xs, ys, result, since, rgb, Math.round(alpha * form));
-			dots(graphics, xs, ys, rgb, Math.round(alpha * form), pulse);
+			dots(graphics, xs, ys, rgb, Math.round(alpha * form), pulse || window);
 		}
 	}
 

@@ -95,7 +95,8 @@ public final class TellShapeParticle extends SingleQuadParticle {
 		this.zd = 0.0;
 		this.gravity = 0.0F;
 		this.hasPhysics = false;
-		int color = shape.color();
+		// (the Colour-blind colours switch)
+		int color = CombatColours.shown(shape.color());
 		this.setColor((color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F);
 		Vec3 at = this.at(0.0F);
 		this.setPos(at.x, at.y, at.z);

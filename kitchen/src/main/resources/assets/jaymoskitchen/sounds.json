@@ -15,11 +15,13 @@
     "subtitle": "subtitles.jaymoskitchen.block.skillet.sizzle"
   },
   "item.skillet.attack.strong": {
+    "subtitle": "subtitles.jaymoskitchen.skillet.strong",
     "sounds": [
       "jaymoskitchen:block/skillet/attack_strong"
     ]
   },
   "item.skillet.attack.weak": {
+    "subtitle": "subtitles.jaymoskitchen.skillet.weak",
     "sounds": [
       "jaymoskitchen:block/skillet/attack_weak"
     ]
@@ -329,6 +331,7 @@
     ]
   },
   "guard.parry": {
+    "subtitle": "subtitles.jaymoskitchen.guard.parry",
     "sounds": [
       {
         "name": "jaymoskitchen:guard/parry_1"
@@ -339,6 +342,7 @@
     ]
   },
   "impact.crisp": {
+    "subtitle": "subtitles.jaymoskitchen.impact.crisp",
     "sounds": [
       {
         "name": "jaymoskitchen:impact/crisp_1",
@@ -359,6 +363,7 @@
     ]
   },
   "impact.low": {
+    "subtitle": "subtitles.jaymoskitchen.impact.low",
     "sounds": [
       {
         "name": "jaymoskitchen:impact/low_1",
@@ -485,66 +490,79 @@
     ]
   },
   "fiery.metal_clash": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.metal_clash",
     "sounds": [
       "jaymoskitchen:fiery/metal_clash"
     ]
   },
   "fiery.metal_guard": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.metal_guard",
     "sounds": [
       "jaymoskitchen:fiery/metal_guard"
     ]
   },
   "fiery.slam_impact": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.slam_impact",
     "sounds": [
       "jaymoskitchen:fiery/slam_impact"
     ]
   },
   "fiery.weapon_light": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.weapon_light",
     "sounds": [
       "jaymoskitchen:fiery/weapon/light"
     ]
   },
   "fiery.weapon_medium": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.weapon_medium",
     "sounds": [
       "jaymoskitchen:fiery/weapon/medium"
     ]
   },
   "fiery.weapon_heavy": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.weapon_heavy",
     "sounds": [
       "jaymoskitchen:fiery/weapon/heavy"
     ]
   },
   "fiery.slash_1": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.slash",
     "sounds": [
       "jaymoskitchen:fiery/hit/slash_hit1"
     ]
   },
   "fiery.slash_2": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.slash",
     "sounds": [
       "jaymoskitchen:fiery/hit/slash_hit2"
     ]
   },
   "fiery.slash_3": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.slash",
     "sounds": [
       "jaymoskitchen:fiery/hit/slash_hit3"
     ]
   },
   "fiery.blunt_1": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.blunt",
     "sounds": [
       "jaymoskitchen:fiery/hit/blunt_hit1"
     ]
   },
   "fiery.blunt_2": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.blunt",
     "sounds": [
       "jaymoskitchen:fiery/hit/blunt_hit2"
     ]
   },
   "fiery.blunt_3": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.blunt",
     "sounds": [
       "jaymoskitchen:fiery/hit/blunt_hit3"
     ]
   },
   "fiery.blunt_4": {
+    "subtitle": "subtitles.jaymoskitchen.fiery.blunt",
     "sounds": [
       "jaymoskitchen:fiery/hit/blunt_hit_hard"
     ]
@@ -623,6 +641,22 @@
         "type": "event",
         "volume": 0.5,
         "pitch": 1.6
+      }
+    ]
+  },
+  "tell.drum_heavy": {
+    "subtitle": "subtitles.jaymoskitchen.tell.heavy",
+    "sounds": [
+      {
+        "name": "minecraft:note/bd"
+      }
+    ]
+  },
+  "tell.drum_unblockable": {
+    "subtitle": "subtitles.jaymoskitchen.tell.unblockable",
+    "sounds": [
+      {
+        "name": "minecraft:note/bd"
       }
     ]
   }

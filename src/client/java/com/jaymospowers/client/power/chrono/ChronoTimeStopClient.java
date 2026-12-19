@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.chrono;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.power.chrono.ChronoTimeStopSync;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -134,7 +135,8 @@ public final class ChronoTimeStopClient {
 			}
 		}
 		if (flash > 0) {
-			int a = Math.round(170 * flash / (float) FLASH);
+			// (the Flashes setting: at most two-thirds on Soft, none on Off)
+			int a = FlashSettings.flashAlpha(Math.round(170 * flash / (float) FLASH));
 			graphics.fill(0, 0, width, height, ARGB.color(a, 0xFFF4D8));
 		}
 	}

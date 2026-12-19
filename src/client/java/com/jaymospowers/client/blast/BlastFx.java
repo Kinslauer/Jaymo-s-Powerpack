@@ -1,6 +1,7 @@
 package com.jaymospowers.client.blast;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.client.ScreenShake;
 import com.jaymospowers.client.sound.Blasts;
@@ -353,7 +354,8 @@ public final class BlastFx {
 			return;
 		}
 		float left = Mth.clamp((flashTicks - delta.getGameTimeDeltaPartialTick(false)) / FLASH_TICKS, 0.0F, 1.0F);
-		int alpha = Mth.clamp((int)(FLASH_ALPHA * flashStrength * left * left * 255.0F), 0, 255);
+		// (the Flashes setting: at most two-thirds on Soft, none on Off)
+		int alpha = Mth.clamp((int)(FlashSettings.flash(FLASH_ALPHA * flashStrength * left * left) * 255.0F), 0, 255);
 		if (alpha > 0) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | FLASH_COLOUR);
 		}

@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.power.zfighter.ZFighterSensesNet;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -30,12 +31,16 @@ import net.minecraft.util.RandomSource;
  * with a few white streaks across the black. A client setting, on by default, turns it off completely: nothing is
  * drawn and an incoming flash is dropped. The setting is the line {@code impact_frames=true} in
  * {@code config/jaymospowers-client.properties}, and the (unbound) Controls entry "Toggle impact frames" flips it in game.
+ * The Flashes setting ({@link FlashSettings}) on Soft makes it one soft dark beat with dim streaks (no white frame); Off
+ * drops it.
  */
 public final class ZFighterImpactFramesClient {
 	/** Game ticks each of the two frames shows (a tick is 50 ms). */
 	static final int PHASE_TICKS = 1;
 	/** The black frame's white streaks. */
 	static final int STREAKS = 14;
+	/** With the Flashes setting on Soft: the one dark beat (black at about half strength) and its streaks (dim white). */
+	static final int SOFT_DARK = 0x88000000, SOFT_STREAKS = 0x66FFFFFF;
 	static final String FILE = "jaymospowers-client.properties";
 	static final String SETTING = "impact_frames";
 
@@ -120,23 +125,36 @@ public final class ZFighterImpactFramesClient {
 	}
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		if (flashFrom < 0L || !enabled()) {
+		if (flashFrom < 0L || !enabled() || FlashSettings.mode() == FlashSettings.OFF) {
 			return;
 		}
 		long into = ticks - flashFrom;
 		int width = graphics.guiWidth();
 		int height = graphics.guiHeight();
+		if (FlashSettings.tamed()) {
+			// (the Flashes setting on Soft) one soft dark beat with its streaks, no white frame, over both frames' time
+			if (into < 2L * PHASE_TICKS) {
+				graphics.fill(0, 0, width, height, SOFT_DARK);
+				streaks(graphics, width, height, SOFT_STREAKS);
+			}
+			return;
+		}
 		if (into < PHASE_TICKS) {
 			graphics.fill(0, 0, width, height, 0xFFFFFFFF);
 		} else if (into < 2L * PHASE_TICKS) {
 			graphics.fill(0, 0, width, height, 0xFF000000);
-			RandomSource random = RandomSource.create(seed);
-			for (int i = 0; i < STREAKS; i++) {
-				int y = random.nextInt(height);
-				int x = random.nextInt(width);
-				int length = width / 4 + random.nextInt(width / 2);
-				graphics.fill(Math.max(0, x - length / 2), y, Math.min(width, x + length / 2), y + 1 + random.nextInt(2), 0xFFFFFFFF);
-			}
+			streaks(graphics, width, height, 0xFFFFFFFF);
+		}
+	}
+
+	/** The dark frame's streaks across the screen, in {@code argb}. */
+	private static void streaks(GuiGraphicsExtractor graphics, int width, int height, int argb) {
+		RandomSource random = RandomSource.create(seed);
+		for (int i = 0; i < STREAKS; i++) {
+			int y = random.nextInt(height);
+			int x = random.nextInt(width);
+			int length = width / 4 + random.nextInt(width / 2);
+			graphics.fill(Math.max(0, x - length / 2), y, Math.min(width, x + length / 2), y + 1 + random.nextInt(2), argb);
 		}
 	}
 }

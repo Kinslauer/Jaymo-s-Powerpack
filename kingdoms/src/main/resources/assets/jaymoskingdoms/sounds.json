@@ -1,5 +1,6 @@
 {
 	"beaver_ambient": {
+		"subtitle": "subtitles.jaymoskingdoms.beaver_ambient",
 		"sounds": [
 			"jaymoskingdoms:entity/beaver_ambient"
 		]
@@ -53,6 +54,7 @@
 		]
 	},
 	"voice.narrator.born.sub": {
+		"subtitle": "story.jaymoskingdoms.born.sub",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:voice/narrator/born_sub",
@@ -61,6 +63,7 @@
 		]
 	},
 	"voice.narrator.raised.sub": {
+		"subtitle": "story.jaymoskingdoms.raised.sub",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:voice/narrator/raised_sub",
@@ -69,6 +72,7 @@
 		]
 	},
 	"voice.narrator.childhood.sub": {
+		"subtitle": "story.jaymoskingdoms.childhood.sub",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:voice/narrator/childhood_sub",
@@ -77,6 +81,7 @@
 		]
 	},
 	"voice.narrator.youth.sub": {
+		"subtitle": "story.jaymoskingdoms.youth.sub",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:voice/narrator/youth_sub",
@@ -85,6 +90,7 @@
 		]
 	},
 	"voice.narrator.turn.sub": {
+		"subtitle": "story.jaymoskingdoms.turn.sub",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:voice/narrator/turn_sub",
@@ -533,6 +539,7 @@
 		]
 	},
 	"voice.narrator.summary.end": {
+		"subtitle": "gui.jaymoskingdoms.story.summary_sub",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:voice/narrator/summary_end",
@@ -951,6 +958,7 @@
 		]
 	},
 	"spirit.barrage_rush": {
+		"subtitle": "subtitles.jaymoskingdoms.spirit.barrage_rush",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:spirit/barrage_rush"
@@ -958,6 +966,7 @@
 		]
 	},
 	"spirit.barrage_draw": {
+		"subtitle": "subtitles.jaymoskingdoms.spirit.barrage_draw",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:spirit/barrage_draw"
@@ -5268,6 +5277,7 @@
 		]
 	},
 	"bard.bonfire": {
+		"subtitle": "subtitles.jaymoskingdoms.bard.plays",
 		"sounds": [
 			{
 				"name": "minecraft:music/bonfire",
@@ -5278,6 +5288,7 @@
 		]
 	},
 	"bard.now_we_feast": {
+		"subtitle": "subtitles.jaymoskingdoms.bard.plays",
 		"sounds": [
 			{
 				"name": "minecraft:music/now_we_feast",
@@ -5288,6 +5299,7 @@
 		]
 	},
 	"bard.celebration": {
+		"subtitle": "subtitles.jaymoskingdoms.bard.plays",
 		"sounds": [
 			{
 				"name": "minecraft:music/celebration",
@@ -5298,6 +5310,7 @@
 		]
 	},
 	"bard.tam_lin": {
+		"subtitle": "subtitles.jaymoskingdoms.bard.plays",
 		"sounds": [
 			{
 				"name": "minecraft:music/tam_lin",
@@ -6070,6 +6083,7 @@
 		]
 	},
 	"saints.stegonaut_grumble1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_grumble1",
@@ -6080,6 +6094,7 @@
 		]
 	},
 	"saints.stegonaut_grumble2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_grumble2",
@@ -6090,6 +6105,7 @@
 		]
 	},
 	"saints.stegonaut_grumble3": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_grumble3",
@@ -6100,6 +6116,7 @@
 		]
 	},
 	"saints.stegonaut_flex": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.flex",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_flex",
@@ -6110,6 +6127,7 @@
 		]
 	},
 	"saints.stegonaut_bite": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.bite",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_bite",
@@ -6120,6 +6138,7 @@
 		]
 	},
 	"saints.stegonaut_chin_slam": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.slam",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_chin_slam",
@@ -6130,6 +6149,7 @@
 		]
 	},
 	"saints.stegonaut_slam": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.slam",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_slam",
@@ -6140,6 +6160,7 @@
 		]
 	},
 	"saints.stegonaut_slam2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.slam",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_slam2",
@@ -6150,6 +6171,7 @@
 		]
 	},
 	"saints.stegonaut_ground_eating": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.ground_eat",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_ground_eating",
@@ -6160,6 +6182,7 @@
 		]
 	},
 	"saints.stegonaut_ground_eating_cancel": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.ground_eat_stop",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_ground_eating_cancel",
@@ -6170,6 +6193,7 @@
 		]
 	},
 	"saints.stegonaut_ground_eating_shoot": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.spit_rock",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_ground_eating_shoot",
@@ -6180,6 +6204,7 @@
 		]
 	},
 	"saints.stegonaut_die": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.die",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_die",
@@ -6189,6 +6214,7 @@
 		]
 	},
 	"saints.stegonaut_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.hurt",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_hurt",
@@ -6199,6 +6225,7 @@
 		]
 	},
 	"saints.stegonaut_eat": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.eat",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_eat",
@@ -6209,6 +6236,7 @@
 		]
 	},
 	"saints.stegonaut_step": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.stegonaut.step",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/stegonaut/stegonaut_step",
@@ -6218,6 +6246,7 @@
 		]
 	},
 	"saints.atroxiia_grumble1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_grumble1",
@@ -6228,6 +6257,7 @@
 		]
 	},
 	"saints.atroxiia_grumble2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_grumble2",
@@ -6238,6 +6268,7 @@
 		]
 	},
 	"saints.atroxiia_grumble3": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_grumble3",
@@ -6248,6 +6279,7 @@
 		]
 	},
 	"saints.atroxiia_investigating": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.sniff",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_investigating",
@@ -6258,6 +6290,7 @@
 		]
 	},
 	"saints.atroxiia_flex": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.flex",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_flex",
@@ -6268,6 +6301,7 @@
 		]
 	},
 	"saints.atroxiia_slam": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.slam",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_slam",
@@ -6278,6 +6312,7 @@
 		]
 	},
 	"saints.atroxiia_underwater_bite": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.bite",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_underwater_bite",
@@ -6288,6 +6323,7 @@
 		]
 	},
 	"saints.atroxiia_swipe": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.swipe",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_swipe",
@@ -6298,6 +6334,7 @@
 		]
 	},
 	"saints.atroxiia_precise_strike": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.strike",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_precise_strike",
@@ -6308,6 +6345,7 @@
 		]
 	},
 	"saints.atroxiia_gungnir_stab": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.stab",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_gungnir_stab",
@@ -6318,6 +6356,7 @@
 		]
 	},
 	"saints.atroxiia_slither": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.slither",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_slither",
@@ -6328,6 +6367,7 @@
 		]
 	},
 	"saints.atroxiia_devastating_sweep": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.sweep",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_devastating_sweep",
@@ -6338,6 +6378,7 @@
 		]
 	},
 	"saints.atroxiia_helheim_quake1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.quake",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_helheim_quake1",
@@ -6348,6 +6389,7 @@
 		]
 	},
 	"saints.atroxiia_helheim_quake2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.quake",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_helheim_quake2",
@@ -6358,6 +6400,7 @@
 		]
 	},
 	"saints.atroxiia_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.hurt",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_hurt",
@@ -6368,6 +6411,7 @@
 		]
 	},
 	"saints.atroxiia_die": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.die",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_die",
@@ -6378,6 +6422,7 @@
 		]
 	},
 	"saints.atroxiia_eat": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.eat",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_eat",
@@ -6388,6 +6433,7 @@
 		]
 	},
 	"saints.atroxiia_step": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.atroxiia.step",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/atroxiia/atroxiia_step",
@@ -6397,6 +6443,7 @@
 		]
 	},
 	"saints.varasuchus_bucking": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.buck",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_bucking",
@@ -6407,6 +6454,7 @@
 		]
 	},
 	"saints.varasuchus_grumble1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_grumble1",
@@ -6417,6 +6465,7 @@
 		]
 	},
 	"saints.varasuchus_grumble2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_grumble2",
@@ -6427,6 +6476,7 @@
 		]
 	},
 	"saints.varasuchus_grumble3": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_grumble3",
@@ -6437,6 +6487,7 @@
 		]
 	},
 	"saints.varasuchus_investigating": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.sniff",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_investigating",
@@ -6447,6 +6498,7 @@
 		]
 	},
 	"saints.varasuchus_phase1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.rage",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase1",
@@ -6457,6 +6509,7 @@
 		]
 	},
 	"saints.varasuchus_phase2_start": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.fury",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_start",
@@ -6467,6 +6520,7 @@
 		]
 	},
 	"saints.varasuchus_phase2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.fury",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2",
@@ -6477,6 +6531,7 @@
 		]
 	},
 	"saints.varasuchus_phase2_end": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.fury",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_end",
@@ -6487,6 +6542,7 @@
 		]
 	},
 	"saints.varasuchus_roar": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.roar",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_roar",
@@ -6497,6 +6553,7 @@
 		]
 	},
 	"saints.varasuchus_claw": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.claw",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_claw",
@@ -6507,6 +6564,7 @@
 		]
 	},
 	"saints.varasuchus_tail_swipe": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.tail",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_tail_swipe",
@@ -6517,6 +6575,7 @@
 		]
 	},
 	"saints.varasuchus_tail_attack": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.tail",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_tail_attack",
@@ -6527,6 +6586,7 @@
 		]
 	},
 	"saints.varasuchus_phase2_dash": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.dash",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_dash",
@@ -6537,6 +6597,7 @@
 		]
 	},
 	"saints.varasuchus_bite1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.bite",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_bite1",
@@ -6547,6 +6608,7 @@
 		]
 	},
 	"saints.varasuchus_bite2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.bite",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_bite2",
@@ -6557,6 +6619,7 @@
 		]
 	},
 	"saints.varasuchus_slash_barrage": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.barrage",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_slash_barrage",
@@ -6567,6 +6630,7 @@
 		]
 	},
 	"saints.varasuchus_phase1_underwater": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.rage",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase1_underwater",
@@ -6577,6 +6641,7 @@
 		]
 	},
 	"saints.varasuchus_phase2_underwater": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.fury",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_phase2_underwater",
@@ -6587,6 +6652,7 @@
 		]
 	},
 	"saints.varasuchus_horngore": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.gore",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_horngore",
@@ -6597,6 +6663,7 @@
 		]
 	},
 	"saints.varasuchus_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.hurt",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_hurt",
@@ -6607,6 +6674,7 @@
 		]
 	},
 	"saints.varasuchus_die": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.die",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_die",
@@ -6617,6 +6685,7 @@
 		]
 	},
 	"saints.varasuchus_eat": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.eat",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_eat",
@@ -6627,6 +6696,7 @@
 		]
 	},
 	"saints.varasuchus_flex": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.flex",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_flex",
@@ -6637,6 +6707,7 @@
 		]
 	},
 	"saints.varasuchus_flex2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.flex",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_flex2",
@@ -6647,6 +6718,7 @@
 		]
 	},
 	"saints.varasuchus_guarding": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.guard",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_guarding",
@@ -6657,6 +6729,7 @@
 		]
 	},
 	"saints.varasuchus_parry": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.parry",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_parry",
@@ -6667,6 +6740,7 @@
 		]
 	},
 	"saints.varasuchus_step": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.varasuchus.step",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/varasuchus/varasuchus_step",
@@ -6676,6 +6750,7 @@
 		]
 	},
 	"saints.ignivorus_bite": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.bite",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bite",
@@ -6686,6 +6761,7 @@
 		]
 	},
 	"saints.ignivorus_wing_swipe": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.swipe",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_wing_swipe",
@@ -6696,6 +6772,7 @@
 		]
 	},
 	"saints.ignivorus_bulldozing": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.bulldoze",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bulldozing",
@@ -6706,6 +6783,7 @@
 		]
 	},
 	"saints.ignivorus_bulldozer_enter": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.bulldoze",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bulldozer_enter",
@@ -6716,6 +6794,7 @@
 		]
 	},
 	"saints.ignivorus_bulldozer_exit": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.bulldoze",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_bulldozer_exit",
@@ -6726,6 +6805,7 @@
 		]
 	},
 	"saints.ignivorus_body_slam": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.slam",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_body_slam",
@@ -6736,6 +6816,7 @@
 		]
 	},
 	"saints.ignivorus_impact": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.impact",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_impact",
@@ -6746,6 +6827,7 @@
 		]
 	},
 	"saints.ignivorus_leap": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.leap",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_leap",
@@ -6756,6 +6838,7 @@
 		]
 	},
 	"saints.ignivorus_roar": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.roar",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_roar",
@@ -6766,6 +6849,7 @@
 		]
 	},
 	"saints.ignivorus_flex": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.flex",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_flex",
@@ -6776,6 +6860,7 @@
 		]
 	},
 	"saints.ignivorus_magma_pillar": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.magma",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_magma_pillar",
@@ -6786,6 +6871,7 @@
 		]
 	},
 	"saints.ignivorus_phase2_enter": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.fury",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_phase2_enter",
@@ -6796,6 +6882,7 @@
 		]
 	},
 	"saints.ignivorus_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.hurt",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_hurt",
@@ -6806,6 +6893,7 @@
 		]
 	},
 	"saints.ignivorus_die": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.die",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_die",
@@ -6816,6 +6904,7 @@
 		]
 	},
 	"saints.ignivorus_fire_breath_start": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.fire",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_fire_breath_start",
@@ -6826,6 +6915,7 @@
 		]
 	},
 	"saints.ignivorus_fire_breathing": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.fire",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_fire_breathing",
@@ -6836,6 +6926,7 @@
 		]
 	},
 	"saints.ignivorus_yol": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.shout",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_yol",
@@ -6846,6 +6937,7 @@
 		]
 	},
 	"saints.ignivorus_toor_shul": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.shout",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_toor_shul",
@@ -6856,6 +6948,7 @@
 		]
 	},
 	"saints.ignivorus_fire_breath_end": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.fire",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_fire_breath_end",
@@ -6866,6 +6959,7 @@
 		]
 	},
 	"saints.ignivorus_level1_charge": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.charge",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level1_charge",
@@ -6876,6 +6970,7 @@
 		]
 	},
 	"saints.ignivorus_level1_shoots": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.shoot",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level1_shoots",
@@ -6886,6 +6981,7 @@
 		]
 	},
 	"saints.ignivorus_level2_charge": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.charge",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level2_charge",
@@ -6896,6 +6992,7 @@
 		]
 	},
 	"saints.ignivorus_level2_shoots": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.shoot",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level2_shoots",
@@ -6906,6 +7003,7 @@
 		]
 	},
 	"saints.ignivorus_level3_charge": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.charge",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level3_charge",
@@ -6916,6 +7014,7 @@
 		]
 	},
 	"saints.ignivorus_level3_shoots": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.shoot",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_level3_shoots",
@@ -6926,6 +7025,7 @@
 		]
 	},
 	"saints.ignivorus_grumble1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_grumble1",
@@ -6936,6 +7036,7 @@
 		]
 	},
 	"saints.ignivorus_grumble2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_grumble2",
@@ -6946,6 +7047,7 @@
 		]
 	},
 	"saints.ignivorus_grumble3": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_grumble3",
@@ -6956,6 +7058,7 @@
 		]
 	},
 	"saints.ignivorus_takeoff": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.takeoff",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_takeoff",
@@ -6966,6 +7069,7 @@
 		]
 	},
 	"saints.ignivorus_flap": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.flap",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_flap",
@@ -6976,6 +7080,7 @@
 		]
 	},
 	"saints.ignivorus_investigating": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.sniff",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_investigating",
@@ -6986,6 +7091,7 @@
 		]
 	},
 	"saints.ignivorus_skyfall": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.skyfall",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_skyfall",
@@ -6996,6 +7102,7 @@
 		]
 	},
 	"saints.ignivorus_skyfall_air": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.skyfall",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_skyfall_air",
@@ -7006,6 +7113,7 @@
 		]
 	},
 	"saints.ignivorus_skyfall_phase2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.skyfall",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_skyfall_phase2",
@@ -7016,6 +7124,7 @@
 		]
 	},
 	"saints.ignivorus_ultimate_start": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.ultimate",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_start",
@@ -7026,6 +7135,7 @@
 		]
 	},
 	"saints.ignivorus_ultimate_start_air": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.ultimate",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_start_air",
@@ -7036,6 +7146,7 @@
 		]
 	},
 	"saints.ignivorus_ultimate": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.ultimate",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate",
@@ -7046,6 +7157,7 @@
 		]
 	},
 	"saints.ignivorus_ultimate_air": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.ultimate",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_air",
@@ -7056,6 +7168,7 @@
 		]
 	},
 	"saints.ignivorus_ultimate_end": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.ultimate",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_end",
@@ -7066,6 +7179,7 @@
 		]
 	},
 	"saints.ignivorus_ultimate_end_air": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.ultimate",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_ultimate_end_air",
@@ -7076,6 +7190,7 @@
 		]
 	},
 	"saints.ignivorus_stomp": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.stomp",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_stomp",
@@ -7086,6 +7201,7 @@
 		]
 	},
 	"saints.ignivorus_landed": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.land",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_landed",
@@ -7096,6 +7212,7 @@
 		]
 	},
 	"saints.ignivorus_phase2_landed": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.land",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_phase2_landed",
@@ -7106,6 +7223,7 @@
 		]
 	},
 	"saints.ignivorus_eat": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.eat",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_eat",
@@ -7115,6 +7233,7 @@
 		]
 	},
 	"saints.ignivorus_phase2_exit": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.fury",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_phase2_exit",
@@ -7125,6 +7244,7 @@
 		]
 	},
 	"saints.ignivorus_step": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.ignivorus.step",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/ignivorus/ignivorus_step",
@@ -7134,6 +7254,7 @@
 		]
 	},
 	"saints.raevyx_dive_loop": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.dive",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_dive",
@@ -7144,6 +7265,7 @@
 		]
 	},
 	"saints.raevyx_dive_impact": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.impact",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_dive_impact",
@@ -7154,6 +7276,7 @@
 		]
 	},
 	"saints.raevyx_grumble_1": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_grumble1",
@@ -7164,6 +7287,7 @@
 		]
 	},
 	"saints.raevyx_grumble_2": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_grumble2",
@@ -7174,6 +7298,7 @@
 		]
 	},
 	"saints.raevyx_grumble_3": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.grumble",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_grumble3",
@@ -7184,6 +7309,7 @@
 		]
 	},
 	"saints.raevyx_investigating": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.sniff",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_investigating",
@@ -7194,6 +7320,7 @@
 		]
 	},
 	"saints.raevyx_takeoff": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.takeoff",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_takeoff",
@@ -7204,6 +7331,7 @@
 		]
 	},
 	"saints.raevyx_eat": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.eat",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_eat",
@@ -7214,6 +7342,7 @@
 		]
 	},
 	"saints.raevyx_lightning_beam_start": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.lightning",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_lightning_beam_start",
@@ -7224,6 +7353,7 @@
 		]
 	},
 	"saints.raevyx_lightning_beaming": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.lightning",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_lightning_beaming",
@@ -7234,6 +7364,7 @@
 		]
 	},
 	"saints.raevyx_lightning_beam_stop": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.lightning",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_lightning_beam_stop",
@@ -7244,6 +7375,7 @@
 		]
 	},
 	"saints.raevyx_roar": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.roar",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_roar",
@@ -7254,6 +7386,7 @@
 		]
 	},
 	"saints.raevyx_flex": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.flex",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_flex",
@@ -7264,6 +7397,7 @@
 		]
 	},
 	"saints.raevyx_bite": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.bite",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_bite",
@@ -7274,6 +7408,7 @@
 		]
 	},
 	"saints.raevyx_horngore": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.gore",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_horngore",
@@ -7284,6 +7419,7 @@
 		]
 	},
 	"saints.raevyx_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.hurt",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_hurt",
@@ -7294,6 +7430,7 @@
 		]
 	},
 	"saints.raevyx_die": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.die",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_die",
@@ -7304,6 +7441,7 @@
 		]
 	},
 	"saints.raevyx_flap": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.flap",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_flap",
@@ -7314,6 +7452,7 @@
 		]
 	},
 	"saints.raevyx_summon_storm": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.storm",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_summon_storm",
@@ -7324,6 +7463,7 @@
 		]
 	},
 	"saints.raevyx_summon_storm_air": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.storm",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_summon_storm_air",
@@ -7334,6 +7474,7 @@
 		]
 	},
 	"saints.raevyx_landed": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.land",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_landed",
@@ -7344,6 +7485,7 @@
 		]
 	},
 	"saints.raevyx_dodge": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.dodge",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_dodge",
@@ -7354,6 +7496,7 @@
 		]
 	},
 	"saints.raevyx_dash": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.dash",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_dash",
@@ -7364,6 +7507,7 @@
 		]
 	},
 	"saints.raevyx_ground_rend": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.rend",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_ground_rend",
@@ -7374,6 +7518,7 @@
 		]
 	},
 	"saints.raevyx_step": {
+		"subtitle": "subtitles.jaymoskingdoms.saints.raevyx.step",
 		"sounds": [
 			{
 				"name": "jaymoskingdoms:saints/raevyx/raevyx_step",
