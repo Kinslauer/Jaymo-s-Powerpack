@@ -41,7 +41,7 @@ import net.minecraft.world.item.Items;
  * on the dark UI, {@link UiStyle#NIGHT}), the dark wheel on the Reason look. All pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
  * with a short hitstop and a ripple; the Reason look adds the light: glow, gradient rims, a lit slice.
  */
-final class ActionWheelScreen extends Screen {
+final class ActionWheelScreen extends Screen implements WheelMode.Wheel {
 	/** The slots, by the number kept for a tap. */
 	private static final int SIT = 0, WAVE = 1, TAUNT = 2, CLAP = 3, WHISTLE = 4, SNAP = 5, SHUSH = 6, CHEER = 7, BOW = 8, LAUGH = 9,
 		BIRD_CALL = 10, STOMP = 11, EXPRESSIONS = 12, COMBAT = 13, GRIP = 14, WEAPON_STRING = 15, LIE_DOWN = 16,
@@ -217,10 +217,15 @@ final class ActionWheelScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return released ? null : KeyMappingHelper.getBoundKeyOf(key);
+	}
+
+	@Override
 	public void tick() {
 		// let go of ]: open what's pointed at, or take it (polled, in case the release went elsewhere)
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (!released && com.jaymoskitchen.pw.client.HeldKeys.up(bound)) {
+		if (!released && WheelMode.letGo(bound)) {
 			letGo();
 		}
 		LocalPlayer player = minecraft.player;

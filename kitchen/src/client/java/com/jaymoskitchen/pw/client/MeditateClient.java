@@ -31,6 +31,8 @@ public final class MeditateClient {
 		shadow = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskitchen.shadowbox", InputConstants.KEY_I, JaymosPowersClient.CATEGORY));
 		sit = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskitchen.sit", InputConstants.KEY_RBRACKET, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(MeditateClient::tick);
+		// the ] wheel held or tapped open (Andy's accessibility picks, 2026-12-19)
+		WheelMode.init();
 	}
 
 	private static void tick(Minecraft minecraft) {
