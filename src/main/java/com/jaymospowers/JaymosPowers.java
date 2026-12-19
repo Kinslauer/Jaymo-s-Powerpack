@@ -214,6 +214,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.HitStop.register();
 		// a server tick of a second or more writes what the server was doing to the log ([stall])
 		com.jaymospowers.core.StallWatch.register();
+		com.jaymospowers.core.FunctionTimes.register();
 		com.jaymospowers.core.HitReactions.register();
 		com.jaymospowers.core.KillMoment.register();
 		com.jaymospowers.core.GroundCracks.register();
