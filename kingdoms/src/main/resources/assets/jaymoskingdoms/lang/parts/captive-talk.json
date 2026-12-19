@@ -26,5 +26,10 @@
   "talk.jaymoskingdoms.deed.rescue.later.9": "Go, then. But come back, I beg you.",
   "talk.jaymoskingdoms.deed.rescue.later.10": "You'd leave me in chains? ...Fine. Come back.",
   "talk.jaymoskingdoms.deed.rescue.later.11": "Don't let them move me before you return.",
-  "gui.jaymoskingdoms.story.hint.159": "A captive in chains won't come with you on a plain click. Sneak and talk to them first: they'll tell you where they were taken from and which way it lies, and you choose whether to take them home."
+  "gui.jaymoskingdoms.story.hint.159": "A captive in chains won't come with you on a plain click. Sneak and talk to them first: they'll tell you where they were taken from and which way it lies, and you choose whether to take them home.",
+  "talk.jaymoskingdoms.captive.ask.folk.lost": "They dragged me off from %1$s and chained me here. They brought me so far I don't know which way home lies. Please, break these chains and help me find my way back to %1$s.",
+  "talk.jaymoskingdoms.captive.ask.guard.lost": "I stand the watch at %1$s. They took me on patrol and marched me for days. I couldn't tell you which way it is from here. Get me out, help me find %1$s, and the watch won't forget it.",
+  "talk.jaymoskingdoms.captive.ask.kin.lost": "Listen to me. My kin rule %1$s, and they'll pay well to have me back. But I was carried here blind, I don't know the way. Will you break these chains and help me get home?",
+  "talk.jaymoskingdoms.captive.ask.royal.lost": "Look at me. I am the rightful ruler of %1$s, and something wears my face on my throne. They brought me so far I don't know my own realm's road. Break these chains and get me home, and you'll be rewarded as no one ever was.",
+  "talk.jaymoskingdoms.captive.gesture.lost": "*They rattle their chains at you, look about them helplessly, then press a hand to their chest.*"
 }

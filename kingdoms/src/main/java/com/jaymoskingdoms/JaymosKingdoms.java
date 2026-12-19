@@ -1339,6 +1339,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Promises.register();
 		// (0.7.454) asking the way in town
 		Directions.register();
+		// (Andy 2026-12-18, picks h1-h4) Ask the Way: Your Home, and freed captives who've lost their way
+		HomeWay.register();
 		// (0.7.498) emeralds or coin: asked, and said unasked
 		MoneyTalk.register();
 		Rescues.register();
@@ -1867,6 +1869,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Awakening picks) the Cordon, who hunt the awakened (and its courts' attachment), and awakened strangers on the road
 		Cordon.register();
 		CordonMen.register();
+		Unlit.register();
+		UnlitCrypts.register();
 		AwakenedStrangers.register();
 		// the Wither's coming: the sky stays dark while one lives, it wrecks what was built first, and its fight
 		com.jaymoskingdoms.wither.WitherFight.register();

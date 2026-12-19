@@ -212,7 +212,7 @@ public final class TalkBusy {
 
 	/** What one of the people is, in a word: "cultist" (the Cordon), "guard", "soldier", their trade, else what they are ("villager", "orc"). */
 	private static String role(net.minecraft.world.entity.Mob m) {
-		if (CordonMen.rank(m) != null) {
+		if (CordonMen.rank(m) != null || Unlit.rank(m) != null) {
 			return "cultist";
 		}
 		if (Downed.isGuard(m) || m instanceof PathfinderMob pm && McaCompat.isGuard(pm)) {

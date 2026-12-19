@@ -262,5 +262,6 @@
   "gui.button.costume_mend": "Mend My Costume",
   "gui.jaymoskingdoms.mason.look": "Look at it",
   "gui.jaymoskingdoms.mason.look.tip": "Shows the picked design or pattern book as a model you can turn and cut open floor by floor.",
-  "gui.jaymoskingdoms.mason.look.why": "Pick a design on this world or a pattern book. Your own files show once drawn on a plan."
+  "gui.jaymoskingdoms.mason.look.why": "Pick a design on this world or a pattern book. Your own files show once drawn on a plan.",
+  "gui.button.way.home": "Your Home"
 }

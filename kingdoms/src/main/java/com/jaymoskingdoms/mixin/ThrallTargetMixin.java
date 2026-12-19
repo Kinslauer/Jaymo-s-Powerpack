@@ -35,7 +35,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Nor a raid's raiders and a Night Bleeder villager who came with it at each other ({@link com.jaymoskingdoms.NpcVampires#raidSpares}).
  * Nor one dozing at a camp's post, at anyone, till it wakes ({@link com.jaymoskingdoms.CampPosts#dozing}), nor (Andy,
  * 2026-12-18) one asleep at a camp's night, till it's up ({@link com.jaymoskingdoms.CampNights#asleep}). Nor a hedge witch
- * who took one in, a troll owed its toll, or a wakeup's sleeper ({@link com.jaymoskingdoms.Wakeups#spares}).
+ * who took one in, a troll owed its toll, or a wakeup's sleeper ({@link com.jaymoskingdoms.Wakeups#spares}). Nor the
+ * Unlit and their thralls at each other, the downed, a captive or one they let pass ({@link com.jaymoskingdoms.Unlit#spares}).
  */
 @Mixin(LivingEntity.class)
 public abstract class ThrallTargetMixin {
@@ -65,7 +66,8 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.forms.Lasso.pinned((LivingEntity)(Object)this)
 			|| com.jaymoskingdoms.CampPosts.dozing((LivingEntity)(Object)this)
 			|| com.jaymoskingdoms.CampNights.asleep((LivingEntity)(Object)this)
-			|| com.jaymoskingdoms.Wakeups.spares((LivingEntity)(Object)this, target)) {
+			|| com.jaymoskingdoms.Wakeups.spares((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.Unlit.spares((LivingEntity)(Object)this, target)) {
 			cir.setReturnValue(false);
 		}
 	}

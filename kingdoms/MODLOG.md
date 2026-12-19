@@ -27650,3 +27650,40 @@ Andy's STALKER A-Life picks c1-c5 (2026-12-18), the last of six parts.
 - **"Learn it first"** (pick r2): the skill-tree remark is never made with a talk box open, nor by a captive in chains or anyone down.
 - Loading hint 6 says how tongues are learned. Written letters in a tongue (tales) are unchanged: still unreadable until fluent.
 - Built; not played.
+
+## 0.23.21 (2026-12-19): The Unlit: a sect holds The Graveyard's crypts (#3791)
+
+- **Who they are**: the Unlit, Lantern Warden keepers who put their own lanterns out. MCA people in soot robes and bone masks (four shades a rank, `tools/gen_unlit_outfits.py`), with The Graveyard's corrupted illagers as their thralls. They speak the tongue of the land they were born in; their rites are in the Illager tongue, read word by word as you learn it.
+- **Ranks by world tier** (as the Cordon's): Acolytes (bone dagger) from the start, Bonereaders (read the dead: a line of grave-light that harms a little, slows, weakens and marks) from the Borderlands, Gravewrights (raise up to 3 bound dead that crumble when he falls) from the Wildlands, Deacons (rally the rest at half health) and the Hierophant from the Dread. The Hierophant holds The Graveyard's altars: a boss with a bar who learns your harm like the Arbiter, bursts and staggers when overloaded, and raises the dead.
+- **Crypts are held, not mob farms**: the first time a player comes near a crypt it is manned once (ranks by that player's tier, a few thralls, each at a post). Its thrall spawners are taken out and `crypt.json` no longer refills acolytes and corrupted illagers. A crypt whose garrison is all down is cleared; after 3 days it is taken back only if another crypt of theirs still stands within 1200 blocks. Altars are manned once a Dread-tier player comes near.
+- **Cells and captives**: 2 cells (3 from the Wildlands) cut into a crypt's walls behind locked spruce doors; whoever leads the crypt (a Deacon first) carries the "Crypt cell key" and drops it when they fall. One or two people taken from the nearest settlement wait in them, a scholar or priest more often than not, freed and taken home like any captive.
+- **How they treat you**: they fight anyone in their way (players, villagers, and the Cordon, their rivals, whose patrols now fight them too) but never the downed: the lone downed are carried to a free cell, a player shackled there with their books and Chronicle pages taken to the rite room's chest, a villager held as a captive. High malice, a corrupted power or the Ash Whisperer's oath lets you pass (they say so), till you strike one.
+- **The crypt dressed**: its great hall is a rite room (bones laid out, a ring of lit candles, a chest of stolen notes), bed rolls in the side rooms, a lit candle by each post.
+- **What they carry**: Acolytes bone daggers and now and then a Chronicle page, Bonereaders a scholar's stolen notes, the leader the cell key.
+- `Unlit`, `UnlitCrypts`; hooks in `Comrades.side`, `ThrallTargetMixin`, `Uniforms`, `Retaliation`, `Introductions`, `TalkBusy`, `BossBars`, `LivingEntityHurtMixin`, `CordonMen`; lang part `unlit.json`; loading hint 442 (and HINTS now shows 441 too, which was written but never shown).
+- Built; not played. Costs: one look round each player every 5 s for crypt/altar starts (as Catacombs); manning scans a crypt's pieces once; each of the sect looks every 10 ticks.
+
+## 0.23.22 (2026-12-19): Ask the way to their home; freed captives can be lost and ask a local (#3792)
+
+Andy (2026-12-18): "you should be able to ask them the way to their home, there is a chance they dont know". His picks h1-h4.
+
+- Ask the Way has a new row, Your Home, for anyone (`HomeWay`, `Directions.Place.HOME`).
+  - In their own town they point you to their house, or walk you there like any other place, with lines of their own
+    ("My house? Come, I'll show you.", "Here we are. This is where I live.").
+  - Away from home (past 192 blocks from their bed: a freed captive, a wayfarer, someone met on the road) they tell you
+    which way their home town lies and how far, and turn to point. A lone house with no town is told as such. One with no
+    home at all says so.
+- A freed captive can be lost (h2): sure of the way within 300 blocks of home, less and less likely farther out, and only
+  1 in 10 past 1500; a child is sure only within 64 blocks and a fifth as likely past that. Each one's sense of direction
+  is fixed, so asked again nearer home they know the land, and while following you they say so of their own accord
+  ("Wait, I know these hills!"). A lost captive's plea in chains names home but not the way, and the take choice stays.
+- Lost and brought into any town not their own (h3), they ask the nearest grown local, who answers, and then they tell
+  you the way. A local knows the towns of their own realm and any within 1500 blocks of their town; one who doesn't say
+  so, and the captive tries the next town.
+- No shared tongue (h4): Your Home works without one (`Languages.SIMPLE_COMMANDS`). They turn and point, shown as a
+  `*gesture*` anyone follows, and the rest is in their tongue, heard word by word. Below fluency the gesture comes first
+  for anyone part-heard too. Other places on Ask the Way still need a shared tongue.
+- Lang: `directions.json` (`directions.jaymoskingdoms.home.*`), `captive-talk.json` (`captive.ask.<who>.lost`,
+  `captive.gesture.lost`), `gui.json` (`gui.button.way.home`). `tools/check_lang_keys.py` families for both.
+
+Built; not played.

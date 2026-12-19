@@ -1560,7 +1560,7 @@ final class McaBridge {
 		return make.spawn(EntitySpawnReason.EVENT);
 	}
 
-	/** {@link CordonMen#make}: a grown MCA guard of no realm at {@code at}, already in the world, or null. */
+	/** {@link CordonMen#make}, {@link Unlit#make}: a grown MCA guard of no realm at {@code at}, already in the world, or null. */
 	static @Nullable Villager cordonGuard(ServerLevel level, Vec3 at) {
 		VillagerEntityMCA v = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withProfession(ProfessionsMCA.GUARD)
 			.spawn(EntitySpawnReason.EVENT);

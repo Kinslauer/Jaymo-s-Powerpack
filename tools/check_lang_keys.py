@@ -58,6 +58,11 @@ FAMILIES = [
 	('cut_in.jaymoskingdoms.{0}.{1}.{2}', [['cut', 'left'], ['proud', 'hotheaded'], ['0', '1', '2']]),
 	('talk_open.jaymoskingdoms.matter.{0}', [['0', '1', '2', '3']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['thank_help', 'help_me', 'manage', 'watch_out', 'leave_me'], ['0', '1', '2', '3']]),
+	# Directions/HomeWay: Your Home on Ask the Way, nextInt(LINES = 3)
+	('directions.jaymoskingdoms.home.{0}.{1}', [['point', 'close', 'guide', 'arrive', 'rest', 'chat', 'walk.on', 'walk.far', 'walk.never',
+		'away', 'away.house', 'lost', 'gone', 'none', 'ask_local', 'local.knows', 'local.unknown', 'learned', 'learned.none', 'recognise'],
+		['0', '1', '2']]),
+	('talk.jaymoskingdoms.captive.ask.{0}.lost', [['folk', 'guard', 'kin', 'royal']]),
 	# CaptorTalk: captive questions and the guards' and sellswords' replies.
 	('hail.jaymoskingdoms.act.{0}', [['ask_rules', 'ask_gear']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['ask_rules', 'ask_gear'], ['0', '1', '2', '3']]),
@@ -67,6 +72,14 @@ FAMILIES = [
 		enum_names('kingdoms/src/main/java/com/jaymoskingdoms/CutTalks.java', 'Cause'), ['0', '1']]),
 	('cut_talk.jaymoskingdoms.you_ok.{0}.{1}', [['warm', 'cold', 'guard'], ['0', '1']]),
 	('cut_talk.jaymoskingdoms.something.{0}', [enum_names('kingdoms/src/main/java/com/jaymoskingdoms/CutTalks.java', 'Cause')]),
+	# Unlit: their lines (say: kind, nextInt(n)), the Hierophant's learned harms (CaptainWays.Cause), ranks, stolen notes
+	('speech.jaymoskingdoms.unlit.idle.{0}', [['0', '1', '2', '3', '4', '5']]),
+	('speech.jaymoskingdoms.unlit.rite.{0}', [['0', '1', '2', '3', '4']]),
+	('speech.jaymoskingdoms.unlit.spot.{0}', [['0', '1', '2', '3']]),
+	('speech.jaymoskingdoms.unlit.{0}.{1}', [['take', 'pass'], ['0', '1', '2']]),
+	('speech.jaymoskingdoms.unlit.learned.{0}', [['fire', 'shot', 'blunt', 'blade', 'magic', 'beast']]),
+	('identity.jaymoskingdoms.unlit.{0}', [['acolyte', 'bonereader', 'gravewright', 'deacon', 'hierophant']]),
+	('book.jaymoskingdoms.unlit_notes.{0}.{1}', [['0', '1', '2'], ['0', '1']]),
 ]
 
 # <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)

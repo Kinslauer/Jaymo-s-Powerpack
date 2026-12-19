@@ -248,6 +248,11 @@ public final class Introductions {
 		if (CordonMen.rank(e) != null) {
 			return Component.translatable("identity.jaymoskingdoms.cultist");
 		}
+		Unlit.Rank unlit = Unlit.rank(e);
+		if (unlit != null) {
+			// (one of the Unlit, by rank: "Unlit acolyte", "Unlit deacon")
+			return Component.translatable("identity.jaymoskingdoms.unlit." + unlit.key());
+		}
 		Heritage.Kind brood = Greenskins.of(e);
 		if (brood == Heritage.Kind.ORC) {
 			return Component.translatable("identity.jaymoskingdoms.orc_name");

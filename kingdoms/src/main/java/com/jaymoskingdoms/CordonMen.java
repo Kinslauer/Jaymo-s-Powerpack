@@ -275,6 +275,13 @@ public final class CordonMen {
 				if (heretic != null) {
 					Comrades.aim(m, heretic);
 					target = heretic;
+				} else {
+					// (Andy's pick w3) their rivals the Unlit, whose raising of the dead is a theft from the Ash Whisperer
+					LivingEntity rival = rival(level, m);
+					if (rival != null) {
+						Comrades.aim(m, rival);
+						target = rival;
+					}
 				}
 			}
 			Long court = m.getAttached(COURT);
@@ -294,7 +301,21 @@ public final class CordonMen {
 		}
 	}
 
-	/** The nearest heretic {@code m} can see, within {@link #HUNT_RANGE}; null for none. */
+	/** The nearest of the Unlit or their thralls {@code m} can see, within {@link #HUNT_RANGE}; null for none. */
+	private static @Nullable LivingEntity rival(ServerLevel level, Mob m) {
+		LivingEntity best = null;
+		double bestD = HUNT_RANGE * HUNT_RANGE;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, m.getBoundingBox().inflate(HUNT_RANGE),
+			e -> e.isAlive() && Unlit.sect(e) && !Downed.isDowned(e))) {
+			double d = e.distanceToSqr(m);
+			if (d < bestD && m.hasLineOfSight(e)) {
+				best = e;
+				bestD = d;
+			}
+		}
+		return best;
+	}
+
 	/** (from {@link Retaliation#struck}) {@code player} struck {@code m}, one of the Cordon: it sets on them with its weapon. */
 	static void struck(ServerPlayer player, Mob m) {
 		PROVOKED.put(m, new Provoked(player.getUUID(), m.level().getGameTime() + PROVOKED_TICKS));
@@ -316,6 +337,7 @@ public final class CordonMen {
 		return player;
 	}
 
+	/** The nearest heretic {@code m} can see, within {@link #HUNT_RANGE}; null for none. */
 	private static @Nullable ServerPlayer heretic(ServerLevel level, Mob m) {
 		ServerPlayer best = null;
 		double bestD = HUNT_RANGE * HUNT_RANGE;
