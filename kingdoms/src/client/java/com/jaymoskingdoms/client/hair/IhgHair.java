@@ -229,18 +229,21 @@ public final class IhgHair {
 			return;
 		}
 		if (carrier != null) {
-			JOBS.put(state, new Job(hair, bangs, r, g, b, swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, upright));
+			JOBS.put(state, new Job(hair, bangs, r, g, b, swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, upright,
+				e == null ? 0 : e.getId()));
 			submit(collector, carrier, state, pose, light);
 			return;
 		}
 		HairPhysics.Pose sway = swaying != null
 			? HairPhysics.update(swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
 			: new HairPhysics.Pose();
+		HairFit.Frame frame = new HairFit.Frame(model, headScale(model), state);
+		int who = e == null ? 0 : e.getId();
+		float age = state.ageInTicks;
 		pose.pushPose();
 		onHead(model, pose, false);
-		sway.setFrame(model.head, model.body, upright);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE), (p, consumer) -> {
-			hair.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, sway);
+			HairFit.render(hair, sway, frame, upright, who, age, p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b);
 			bangs.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b);
 		});
 		pose.popPose();
@@ -252,15 +255,21 @@ public final class IhgHair {
 	 * root out, so the hair does too, unless {@code withRoot} and the model isn't one of MCA's.
 	 */
 	private static void onHead(HumanoidModel<?> model, PoseStack pose, boolean withRoot) {
-		if (model instanceof CommonVillagerModel<?> mca) {
-			float head = mca.getDimensions().getHead();
-			if (head > 0.0F && head != 1.0F) {
+		if (model instanceof CommonVillagerModel<?>) {
+			float head = headScale(model);
+			if (head != 1.0F) {
 				pose.scale(head, head, head);
 			}
 		} else if (withRoot) {
 			model.root().translateAndRotate(pose);
 		}
 		model.head.translateAndRotate(pose);
+	}
+
+	/** How much bigger than the body {@code model}'s head is drawn (MCA's child heads, {@link #onHead}). */
+	private static float headScale(HumanoidModel<?> model) {
+		float head = model instanceof CommonVillagerModel<?> mca ? mca.getDimensions().getHead() : 1.0F;
+		return head > 0.0F ? head : 1.0F;
 	}
 
 	/**
@@ -272,10 +281,12 @@ public final class IhgHair {
 		final float r, g, b, partialTick, ageInTicks;
 		final @Nullable AbstractClientPlayer swaying;
 		final boolean upright;
+		/** Whose hair (an entity id): how far it is swung clear of the body carries over between frames ({@link HairFit}). */
+		final int who;
 		HairPhysics.@Nullable Pose sway;
 
 		Job(JsonHairModel hair, JsonHairModel bangs, float r, float g, float b, @Nullable AbstractClientPlayer swaying, float partialTick,
-			float ageInTicks, boolean upright) {
+			float ageInTicks, boolean upright, int who) {
 			this.hair = hair;
 			this.bangs = bangs;
 			this.r = r;
@@ -285,6 +296,7 @@ public final class IhgHair {
 			this.partialTick = partialTick;
 			this.ageInTicks = ageInTicks;
 			this.upright = upright;
+			this.who = who;
 		}
 
 		/**
@@ -546,10 +558,12 @@ public final class IhgHair {
 			return;
 		}
 		HairPhysics.Pose sway = job.sway(h.head.xRot);
+		// the body as it is posed now: the hair is laid round it, not through it
+		HairFit.Frame frame = new HairFit.Frame(h, headScale(h), state instanceof HumanoidRenderState humanoid ? humanoid : null);
 		pose.pushPose();
 		onHead(h, pose, true);
-		sway.setFrame(h.head, h.body, job.upright);
-		job.hair.render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r, job.g, job.b, sway);
+		HairFit.render(job.hair, sway, frame, job.upright, job.who, job.ageInTicks, pose.last(), buffer, light, OverlayTexture.NO_OVERLAY,
+			job.r, job.g, job.b);
 		job.bangs.render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r, job.g, job.b);
 		pose.popPose();
 	}
