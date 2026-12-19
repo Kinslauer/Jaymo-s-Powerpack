@@ -28358,3 +28358,12 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
   `minecraft:map_color` component; explorer maps are now their own items. The cartographer's lost castle map trade now
   gives a `minecraft:woodland_mansion_map` (the same dark map colour the trade asked for) still named "Lost Castle Map".
 - Data only. Checked against 26.3's own cartographer trades; not booted with the full pack here.
+
+## 0.23.75 (2026-12-19): lag picks: Field Guide remembers page ids, Valor senses check boxes nothing (#3878)
+
+- **Field Guide** works out a page id from strings for whatever is under the crosshair every tick a player can scan, and
+  for a Ranger (naked-eye scanning) that's every tick: 2.8 s of Andy's Dec 19 profile. A block, item or mob kind's id is
+  now worked out once and remembered (mixin/fieldguide/FieldGuideEntryIdCacheMixin). Nothing changes in play.
+- **Valor senses**: the sensed, shot and vampire sets are plain int sets, so the glow check run for every entity every
+  tick no longer boxes a number (client/ValorClient).
+- Built; not played.
