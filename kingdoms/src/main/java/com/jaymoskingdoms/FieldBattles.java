@@ -127,6 +127,8 @@ public final class FieldBattles {
 	static final float RESERVE_AT = 0.6F;
 	/** Nerve: a host breaks at this part fallen; this with its commander down; this less if it was flanked. */
 	static final float BREAK = 0.5F, BREAK_NO_COMMANDER = 0.33F, FLANKED = 0.08F;
+	/** (Andy's o6) A horde day's dead break only once this much of them is down. */
+	static final float DEAD_BREAK = 0.85F;
 	/** The rout: the winners' horse ride down stragglers this long, within this (ticks, blocks); then the winners see to the downed. */
 	static final long ROUT_TICKS = 400L;
 	static final double CHASE = 32.0;
@@ -174,6 +176,8 @@ public final class FieldBattles {
 	static final int H_COMMANDER_DOWN = 1, H_FLANKED = 2, H_CAMPED = 4, H_RULER = 8, H_WORKS = 16;
 	/** (FieldMusters) A host of risers in townsfolk's clothes and tools; a crowd with no formation, its chief at its front. */
 	static final int H_REBELS = 32, H_CROWD = 64;
+	/** (FieldMusters, Andy's o6) A horde day's dead: no realm of theirs, zombies and skeletons. */
+	static final int H_DEAD = 128;
 	/**
 	 * (Andy's o1-o7, FieldMusters) What a battle is ({@link Battle#kind}, kept in its flags): one of a war; a greenskin
 	 * warhost; two camps' feud; a rising; an illager hold's army; a haven and a purist realm; a horde day; one called.
@@ -271,6 +275,10 @@ public final class FieldBattles {
 
 		/** Fallen this far (0-1) breaks it. */
 		float breaksAt() {
+			if (this.has(H_DEAD)) {
+				// ((Andy's o6) the dead don't lose heart: they come on till nearly all are down)
+				return DEAD_BREAK;
+			}
 			return (this.has(H_COMMANDER_DOWN) ? BREAK_NO_COMMANDER : BREAK) - (this.has(H_FLANKED) ? FLANKED : 0.0F);
 		}
 
@@ -1835,7 +1843,10 @@ public final class FieldBattles {
 				continue;
 			}
 			PathfinderMob mob;
-			if (!f.type().isRealm() && f.type() != FactionType.VILLAGE) {
+			if (host.has(H_DEAD)) {
+				// (Andy's o6) the dead of a horde day
+				mob = FieldMusters.dead(level, p.kind(), ground, yaw, goal);
+			} else if (!f.type().isRealm() && f.type() != FactionType.VILLAGE) {
 				// (Andy's o1-o2) a camp's: its own kind, a chief at its head
 				mob = FieldMusters.member(level, b, host, p.kind(), f, ground, yaw, goal, live.put[p.host()]);
 			} else {
@@ -2078,7 +2089,8 @@ public final class FieldBattles {
 					|| !Formations.archer(archer)) {
 					continue;
 				}
-				loose(level, archer, marks.get(random.nextInt(marks.size())), random);
+				// ((Andy's o6) fire against the dead)
+				loose(level, archer, marks.get(random.nextInt(marks.size())), random, b.host(1 - h).has(H_DEAD));
 				loosed = true;
 			}
 			if (loosed) {
@@ -2088,7 +2100,7 @@ public final class FieldBattles {
 	}
 
 	/** One arrow from {@code archer} high over toward {@code mark}; now and then one that falls short among friends. */
-	private static void loose(ServerLevel level, PathfinderMob archer, LivingEntity mark, RandomSource random) {
+	private static void loose(ServerLevel level, PathfinderMob archer, LivingEntity mark, RandomSource random, boolean fire) {
 		Arrow arrow = new Arrow(level, archer, new ItemStack(Items.ARROW), null);
 		double dx = mark.getX() - archer.getX(), dz = mark.getZ() - archer.getZ();
 		double flat = Math.sqrt(dx * dx + dz * dz);
@@ -2102,6 +2114,9 @@ public final class FieldBattles {
 		arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
 		if (stray) {
 			arrow.addTag(STRAY_TAG);
+		}
+		if (fire) {
+			arrow.igniteForSeconds(100.0F);
 		}
 		level.addFreshEntity(arrow);
 		archer.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);

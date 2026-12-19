@@ -4,6 +4,7 @@ import com.jaymoskingdoms.FieldBattles.Band;
 import com.jaymoskingdoms.FieldBattles.Battle;
 import com.jaymoskingdoms.FieldBattles.Book;
 import com.jaymoskingdoms.FieldBattles.Host;
+import com.jaymoskingdoms.beasts.Beasts;
 import com.jaymoskingdoms.inhabitants.fts.Froglin;
 import com.jaymoskingdoms.inhabitants.fts.Fts;
 import com.jaymoskingdoms.monsters.Monsters;
@@ -18,6 +19,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
@@ -42,6 +45,15 @@ import org.jspecify.annotations.Nullable;
  * feet) takes to the field the next morning against the tyrant's host, the player who raised it leading the risers;
  * win, and the crown is theirs as if the tyrant fell; lose, and it's broken. A fiefdom that rises in a great war
  * declares its own war ({@link GreatWars}), and so meets its old lord's host in the field as any war's side does.</li>
+ * <li><b>Before the walls</b> (o4): an illager hold's raid on a realm half the time comes as its army (vindicators in
+ * front, pillagers' crossbows behind, its evoker, a ravager, a redstone golem or two) drawn up before the walls, the
+ * realm's host out to meet it; the illagers win and the raid goes in.</li>
+ * <li><b>Haven and purists</b> (o5): once a purist realm and a haven have struck at each other twice
+ * ({@link BorderClashes}), the next clash is a field battle between their hosts.</li>
+ * <li><b>Horde days</b> (o6): as a horde day dawns, each realm with a player near draws its host up outside its walls
+ * against the dead (zombies, skeletons behind; fire arrows, no charge into them; the dead don't break till nearly all
+ * are down).</li>
+ * <li><b>Challenges</b> (o7, {@link FieldChallenges}): a lord plants a banner in the open and names a foe and a day.</li>
  * </ul>
  */
 final class FieldMusters {
@@ -65,6 +77,24 @@ final class FieldMusters {
 	/** (o3) A rising goes to the field with this many risers still on their feet at dawn; its field this far out from the seat. */
 	static final int RISING_LEAST = 6, RISING_MAX = 30;
 	static final double RISING_OUT = 140.0;
+	/** (o4) An illager hold's raid is met before the walls this often; it needs this many fighters; one such field per hold this often at most. */
+	static final float WALLS_FIELD = 0.5F;
+	static final int WALLS_LEAST = 8, WALLS_MIN = 12, WALLS_MAX = 30, WALLS_GOLEMS_AT = 20;
+	static final long WALLS_REST = 72000L;
+	/** (o4) Its field this far out from the realm's seat, toward the hold. */
+	static final double WALLS_OUT = 64.0;
+	/** (o5) The clash after this many is a field battle; the winner takes this part of the loser's chest. */
+	static final int CLASHES_TO_FIELD = 2;
+	static final float CLASH_TAKE = 0.1F;
+	/** (o6) Realms with a player this near their seat draw up against the dead; their field this far out; the dead come half again as many. */
+	static final double HORDE_PLAYER = 256.0, HORDE_OUT = 80.0;
+	static final float DEAD_MORE = 1.5F;
+	/** (o6) One of the dead in this many a husk; one in this many of their archers a stray. */
+	static final int HUSK_ONE_IN = 4, STRAY_ONE_IN = 4;
+	/** (o7) A challenge's winner takes this part of the loser's chest (a camp beaten gives up its hoard's share as a feud's). */
+	static final float CHALLENGE_TAKE = 0.1F;
+	/** (o4) Set while a won field's raid goes in, so it isn't met in the field again. */
+	private static boolean raiding;
 	/** What risers take up when their trade gives them nothing. */
 	private static final net.minecraft.world.item.Item[] ARMS = {Items.IRON_AXE, Items.STONE_AXE, Items.IRON_HOE, Items.STONE_SWORD, Items.IRON_SWORD,
 		Items.WOODEN_SHOVEL};
@@ -201,11 +231,11 @@ final class FieldMusters {
 		return b != null;
 	}
 
-	private static int pair(int a, int b) {
+	static int pair(int a, int b) {
 		return Math.min(a, b) * 4096 + Math.max(a, b);
 	}
 
-	private static int fighters(MinecraftServer server, Faction camp) {
+	static int fighters(MinecraftServer server, Faction camp) {
 		return Camps.orc(server, camp.id()) ? OrcCamps.fighters(camp) : Camps.goblin(server, camp.id()) ? GoblinVillages.goblins(camp)
 			: Camps.illager(server, camp.id()) ? Illagers.fighters(camp) : camp.holdings().count(Folk.BARBARIAN);
 	}
@@ -250,6 +280,118 @@ final class FieldMusters {
 		return true;
 	}
 
+	/**
+	 * (o4, from {@link Raids#start}) Illager hold {@code camp} would raid {@code target}, a realm: now and then its army is
+	 * drawn up before the walls instead, and the realm's host comes out to meet it. True if a field battle was booked.
+	 */
+	static boolean beforeWalls(ServerLevel level, Faction camp, Faction target) {
+		MinecraftServer server = level.getServer();
+		if (raiding || !Camps.illager(server, camp.id()) || !target.type().isRealm() || level.getRandom().nextFloat() >= WALLS_FIELD) {
+			return false;
+		}
+		int fighters = Illagers.fighters(camp);
+		Book book = FieldBattles.book(level);
+		long now = level.getGameTime();
+		if (fighters < WALLS_LEAST || FieldBattles.booked(server, FieldBattles.K_ILLAGER, camp.id())
+			|| now < book.next.getOrDefault("i|" + camp.id(), Long.MIN_VALUE)) {
+			return false;
+		}
+		Host a = campHost(server, 0, camp, Mth.clamp(WALLS_MIN + fighters / 2, WALLS_MIN, WALLS_MAX));
+		int army = target.holdings().count(Folk.GUARD) + target.holdings().count(Folk.ARCHER);
+		Host d = FieldBattles.realmHost(server, 1, target, Mth.clamp(FieldBattles.MEDIUM_MIN + army / 4, FieldBattles.MEDIUM_MIN, FieldBattles.MEDIUM_MAX), false);
+		// (before the walls: out from the realm's seat toward the hold, the illagers facing the town)
+		Vec3 seat = Vec3.atBottomCenterOf(target.seat()), hold = Vec3.atBottomCenterOf(camp.seat());
+		Vec3 toward = new Vec3(hold.x - seat.x, 0.0, hold.z - seat.z);
+		if (toward.lengthSqr() < 1.0) {
+			return false;
+		}
+		Vec3 spot = seat.add(toward.normalize().scale(Math.min(WALLS_OUT, toward.length() / 2.0)));
+		Battle b = FieldBattles.call(level, FieldBattles.K_ILLAGER, camp.id(), camp, target, a, d, false, BlockPos.containing(spot),
+			Formations.yawTo(hold, seat));
+		if (b != null) {
+			book.next.put("i|" + camp.id(), now + WALLS_REST);
+			FieldBattles.save(level, book);
+		}
+		return b != null;
+	}
+
+	/**
+	 * A camp's host for the field: its fighters a quarter archers; an illager hold's with its evoker, a ravager and a redstone
+	 * golem (two in a big one), a greenskin camp's with an ogre.
+	 */
+	static Host campHost(MinecraftServer server, int side, Faction camp, int size) {
+		Map<String, Integer> kit = new HashMap<>();
+		if (Camps.illager(server, camp.id())) {
+			kit.put("g", Illagers.fighters(camp) >= WALLS_GOLEMS_AT ? 2 : 1);
+			kit.put("r", 1);
+			kit.put("e", 1);
+		} else if (Hordes.greenskin(server, camp.id())) {
+			kit.put("o", 1);
+		}
+		int archers = size / 4, reserve = size / FieldBattles.RESERVE_PART;
+		return new Host(side, camp.id(), List.of(new Band(camp.id(), size - archers, archers, 0)), reserve, size + reserve, 0, 0, 0, 0, kit);
+	}
+
+	/**
+	 * (o5, from {@link BorderClashes#start}) {@code from} would strike at {@code target} (a purist realm and a haven): once
+	 * they've struck at each other {@link #CLASHES_TO_FIELD} times, this one is a field battle between their hosts. True if
+	 * it was booked (no party sets out, then).
+	 */
+	static boolean clash(ServerLevel level, Faction from, Faction target) {
+		MinecraftServer server = level.getServer();
+		int ref = pair(from.id(), target.id());
+		Book book = FieldBattles.book(level);
+		String key = "hc|" + ref;
+		long struck = book.next.getOrDefault(key, 0L);
+		if (struck < CLASHES_TO_FIELD || FieldBattles.booked(server, FieldBattles.K_HAVEN, ref)) {
+			if (!FieldBattles.booked(server, FieldBattles.K_HAVEN, ref)) {
+				book.next.put(key, struck + 1);
+				FieldBattles.save(level, book);
+			}
+			return false;
+		}
+		int armyA = from.holdings().count(Folk.GUARD) + from.holdings().count(Folk.ARCHER);
+		int armyD = target.holdings().count(Folk.GUARD) + target.holdings().count(Folk.ARCHER);
+		Host a = FieldBattles.realmHost(server, 0, from, Mth.clamp(FieldBattles.MEDIUM_MIN + armyA / 4, FieldBattles.MEDIUM_MIN, FieldBattles.MEDIUM_MAX), false);
+		Host d = FieldBattles.realmHost(server, 1, target, Mth.clamp(FieldBattles.MEDIUM_MIN + armyD / 4, FieldBattles.MEDIUM_MIN, FieldBattles.MEDIUM_MAX), false);
+		Battle b = FieldBattles.call(level, FieldBattles.K_HAVEN, ref, from, target, a, d, false, null, 0.0F);
+		if (b == null) {
+			return false;
+		}
+		// (counted afresh after it)
+		book.next.put(key, 0L);
+		FieldBattles.save(level, book);
+		return true;
+	}
+
+	/** (o6, from {@link HordeDays}) A horde day dawns: each realm with a player near draws up its host outside its walls against the dead. */
+	static void hordeDay(MinecraftServer server) {
+		ServerLevel level = Factions.level(server);
+		RandomSource random = level.getRandom();
+		for (Faction f : Factions.all(server)) {
+			if (f.fallen() || !f.type().isRealm() || FieldBattles.booked(server, FieldBattles.K_HORDE, f.id())
+				|| !Raids.playerNear(level, f.seat(), HORDE_PLAYER)) {
+				continue;
+			}
+			int army = f.holdings().count(Folk.GUARD) + f.holdings().count(Folk.ARCHER);
+			int size = Mth.clamp(FieldBattles.MEDIUM_MIN + army / 4, FieldBattles.MEDIUM_MIN, FieldBattles.MEDIUM_MAX);
+			Host realm = FieldBattles.realmHost(server, 0, f, size, false);
+			int dead = Math.round(realm.start * DEAD_MORE), bows = dead / 5;
+			Host horde = new Host(1, f.id(), List.of(new Band(f.id(), dead - bows, bows, 0)), 0, dead, 0, 0, FieldBattles.H_DEAD | FieldBattles.H_CROWD, 0);
+			// (outside its walls, the realm's host facing out at the dead)
+			float yaw = random.nextFloat() * 360.0F;
+			Vec3 out = Vec3.atBottomCenterOf(f.seat()).add(Formations.facing(yaw).scale(HORDE_OUT));
+			Battle b = FieldBattles.call(level, FieldBattles.K_HORDE, f.id(), f, f, realm, horde, false, BlockPos.containing(out), yaw);
+			if (b != null) {
+				// (the dead are already coming: no night's camp before it)
+				b.phase = FieldBattles.FIGHT;
+				b.phaseAt = level.getGameTime();
+				b.round = 0;
+				FieldBattles.save(level, FieldBattles.book(level));
+			}
+		}
+	}
+
 	// ---- in the field ---------------------------------------------------------------------------------------------------
 
 	/** (FieldBattles.drive) Whether battle {@code b} (not a war's) still has its sides. */
@@ -262,6 +404,9 @@ final class FieldMusters {
 			case FieldBattles.K_WARHOST -> standing(server, from.id());
 			case FieldBattles.K_FEUD -> standing(server, from.id()) && standing(server, target.id());
 			case FieldBattles.K_REBELLION -> Uprisings.inField(server, from.id());
+			case FieldBattles.K_ILLAGER -> standing(server, from.id());
+			case FieldBattles.K_HAVEN, FieldBattles.K_HORDE -> true;
+			case FieldBattles.K_CHALLENGE -> (from.type().isRealm() || standing(server, from.id())) && (target.type().isRealm() || standing(server, target.id()));
 			default -> false;
 		};
 	}
@@ -296,11 +441,24 @@ final class FieldMusters {
 		return mob;
 	}
 
-	/** (FieldBattles.spawn) One of a host's beasts: a war barrel, an ogre or a froglin, of its camp. */
+	/** (FieldBattles.spawn) One of a host's beasts: a war barrel, an ogre or a froglin of its camp; an illager hold's evoker, ravager or redstone golem. */
 	static @Nullable PathfinderMob beast(ServerLevel level, Battle b, Host host, char letter, BlockPos at, float yaw) {
 		int camp = host.lead;
+		if (letter == 'r' || letter == 'e') {
+			Faction hold = Factions.get(level.getServer(), camp);
+			Mob m = hold == null ? null : Illagers.spawn(level, hold, letter == 'r' ? Illagers.RAVAGER : Illagers.EVOKER, at, at, Raids.RAID_HOME_RADIUS, true);
+			if (m instanceof PathfinderMob mob) {
+				mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+				return mob;
+			}
+			if (m != null) {
+				m.discard();
+			}
+			return null;
+		}
 		PathfinderMob beast = switch (letter) {
 			case 'b' -> WarBarrel.field(level, camp, at, yaw);
+			case 'g' -> Beasts.REDSTONE_GOLEM == null ? null : Beasts.REDSTONE_GOLEM.create(level, EntitySpawnReason.EVENT);
 			case 'o' -> Monsters.OGRE == null ? null : Monsters.OGRE.create(level, EntitySpawnReason.EVENT);
 			case 'f' -> Fts.FROGLIN == null ? null : Fts.FROGLIN.create(level, EntitySpawnReason.EVENT);
 			default -> null;
@@ -321,6 +479,29 @@ final class FieldMusters {
 			level.addFreshEntity(beast);
 		}
 		return beast;
+	}
+
+	/** (FieldBattles.spawn, o6) One of a horde day's dead, of {@code kind}: zombies (now and then a husk) in front, skeletons behind, an armoured one to lead. */
+	static @Nullable PathfinderMob dead(ServerLevel level, int kind, BlockPos at, float yaw, BlockPos goal) {
+		RandomSource random = level.getRandom();
+		EntityType<? extends PathfinderMob> type = kind == FieldBattles.ARCHER ? random.nextInt(STRAY_ONE_IN) == 0 ? EntityTypes.STRAY : EntityTypes.SKELETON
+			: random.nextInt(HUSK_ONE_IN) == 0 ? EntityTypes.HUSK : EntityTypes.ZOMBIE;
+		PathfinderMob mob = type.create(level, EntitySpawnReason.EVENT);
+		if (mob == null) {
+			return null;
+		}
+		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+		mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
+		if (kind == FieldBattles.COMMANDER) {
+			// (the one at their front: in a dead knight's iron)
+			mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+			mob.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+		}
+		mob.setPersistenceRequired();
+		mob.setHomeTo(goal, Raids.RAID_HOME_RADIUS);
+		level.addFreshEntity(mob);
+		return mob;
 	}
 
 	/** (o3) A riser in the field: in their own clothes, with what their trade would take up. */
@@ -359,10 +540,7 @@ final class FieldMusters {
 				}
 			}
 			case FieldBattles.K_FEUD -> {
-				Faction won = winner == 0 ? from : target, lost = winner == 0 ? target : from;
-				long take = (long)(lost.treasury() * FEUD_TAKE);
-				Factions.update(server, lost.id(), f -> f.withTreasury(Math.max(0L, f.treasury() - take)));
-				Factions.update(server, won.id(), f -> f.withTreasury(f.treasury() + take));
+				take(server, winner == 0 ? from : target, winner == 0 ? target : from, FEUD_TAKE);
 			}
 			case FieldBattles.K_REBELLION -> {
 				if (winner == 0) {
@@ -371,9 +549,42 @@ final class FieldMusters {
 					Uprisings.fieldLost(level, from);
 				}
 			}
+			case FieldBattles.K_ILLAGER -> {
+				// (o4) the hold's dead are off its roster; won, and its raid goes in over the field
+				lose(server, from, b.host(0).fallen);
+				if (winner == 0 && level.isPositionEntityTicking(target.seat())) {
+					raiding = true;
+					try {
+						Raids.start(level, from, target);
+					} finally {
+						raiding = false;
+					}
+				}
+			}
+			case FieldBattles.K_HAVEN -> take(server, winner == 0 ? from : target, winner == 0 ? target : from, CLASH_TAKE);
+			case FieldBattles.K_CHALLENGE -> FieldChallenges.decided(level, b, winner, now);
 			default -> {
 			}
 		}
+	}
+
+	/** {@code won} takes {@code part} of {@code lost}'s chest. */
+	static void take(MinecraftServer server, Faction won, Faction lost, float part) {
+		long take = (long)(lost.treasury() * part);
+		Factions.update(server, lost.id(), f -> f.withTreasury(Math.max(0L, f.treasury() - take)));
+		Factions.update(server, won.id(), f -> f.withTreasury(f.treasury() + take));
+	}
+
+	/** (o4) An illager hold's {@code fallen} in the field off its roster: its crossbowmen and axemen as they come. */
+	static void lose(MinecraftServer server, Faction hold, int fallen) {
+		if (!Camps.illager(server, hold.id()) || fallen <= 0) {
+			return;
+		}
+		Factions.update(server, hold.id(), f -> {
+			int axes = Math.min(f.holdings().count(Illagers.VINDICATOR), fallen / (Raids.PILLAGERS_PER_VINDICATOR + 1));
+			int bows = Math.min(f.holdings().count(Illagers.PILLAGER), fallen - axes);
+			return f.withHoldings(f.holdings().adjust(Illagers.VINDICATOR, -axes).adjust(Illagers.PILLAGER, -bows));
+		});
 	}
 
 	/** The word a battle of {@code b}'s kind goes into the road as: gathering, or won by host {@code winner} ({@code -1}: gathering). */
@@ -382,10 +593,17 @@ final class FieldMusters {
 			case FieldBattles.K_WARHOST -> "warhost";
 			case FieldBattles.K_FEUD -> "feud";
 			case FieldBattles.K_REBELLION -> "rising";
+			case FieldBattles.K_ILLAGER -> "walls";
+			case FieldBattles.K_HAVEN -> "haven";
+			case FieldBattles.K_HORDE -> "horde";
+			case FieldBattles.K_CHALLENGE -> "challenge";
 			default -> "battle";
 		};
 		if (winner < 0) {
 			return kind + "_gathering";
+		}
+		if (b.kind() == FieldBattles.K_HORDE) {
+			return winner == 0 ? "horde_held" : "horde_won";
 		}
 		return b.kind() == FieldBattles.K_REBELLION ? winner == 0 ? "rising_won" : "rising_broken" : kind + "_won";
 	}

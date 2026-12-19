@@ -194,9 +194,9 @@ public final class FieldHeralds {
 		return -1;
 	}
 
-	/** Whether a realm's sworn stand with {@code host} (not a rising against it). */
+	/** Whether a realm's sworn stand with {@code host} (not a rising against it, nor the dead come to its walls). */
 	private static boolean sides(Host host) {
-		return !host.has(FieldBattles.H_REBELS);
+		return !host.has(FieldBattles.H_REBELS) && !host.has(FieldBattles.H_DEAD);
 	}
 
 	private static boolean in(Host host, int realm) {
@@ -324,6 +324,13 @@ public final class FieldHeralds {
 				return;
 			}
 			h = asked0 ? 1 : asked1 ? 0 : horizontal(p.position(), b.camp(0)) <= horizontal(p.position(), b.camp(1)) ? 0 : 1;
+			if (b.host(h).has(FieldBattles.H_DEAD)) {
+				// ((Andy's o6) the dead send no heralds: only the living side asks)
+				if ((v & (h == 0 ? ASKED_1 : ASKED_0)) != 0) {
+					return;
+				}
+				h = 1 - h;
+			}
 		}
 		Unit best = null;
 		PathfinderMob bestMob = null;
@@ -864,6 +871,10 @@ public final class FieldHeralds {
 			return;
 		}
 		Faction side = Factions.get(server, b.host(winner).lead), loser = Factions.get(server, b.host(1 - winner).lead);
+		if (b.host(1 - winner).has(FieldBattles.H_DEAD) || b.kind() == FieldBattles.K_REBELLION) {
+			// ((the dead have no chest nor banner; nor do risers, nor the realm itself against its own))
+			loser = null;
+		}
 		long spoils = 0;
 		if (loser != null) {
 			spoils = Math.min((long)(loser.treasury() * SPOILS_PART), b.great() ? SPOILS_MOST * 2 : SPOILS_MOST);
