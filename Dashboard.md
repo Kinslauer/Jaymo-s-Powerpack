@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 04:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 04:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3806 Newcomers fill empty homes, and travellers stay where there's room (Kingdoms, 2026-12-19)
 - [ ] #3805 Castles seized by bandits or a pretender, and taken back (Kingdoms, 2026-12-19)
 - [ ] #3804 Old age spaced out, and arrests that put people first (Kingdoms, 2026-12-19)
 - [ ] #3803 The wild lost castle: a garrisoned castle far out, a cartographer's map, a fief or a crown once cleared (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3746 The fire cannon on TaCZ, and a one-handed pistol (Powers, Kingdoms, 2026-12-18)
 - [ ] #3745 defending as KingdomCome: Combat - Continue (Powers, 2026-12-18)
 - [ ] #3744 Siege engines part 4: pushing and hitching (Kingdoms, 2026-12-18)
-- [ ] #3743 the Nethermaw: a lava leviathan you can ride across the Nether's lava seas (Kingdoms, 2026-12-18)
-- …and 1670 older ones.
+- …and 1671 older ones.
 
 ## Health
 
