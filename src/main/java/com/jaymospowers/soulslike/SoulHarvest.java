@@ -36,7 +36,8 @@ public final class SoulHarvest {
 	/** How near summons must be to be gathered back (blocks). */
 	static final double GATHER_RANGE = 8.0;
 
-	private record Summon(UUID id, int cost) {
+	/** {@code until}: the overworld game time its {@link #SUMMON_LIFE} runs out. */
+	private record Summon(UUID id, int cost, long until) {
 	}
 
 	private static final Map<UUID, List<Summon>> SUMMONS = new HashMap<>();
@@ -47,6 +48,14 @@ public final class SoulHarvest {
 	static void init() {
 		SOULS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("souls_harvested"),
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (!SUMMONS.isEmpty()) {
+				UUID id = entity.getUUID();
+				for (List<Summon> list : SUMMONS.values()) {
+					list.removeIf(s -> s.id().equals(id));
+				}
+			}
+		});
 	}
 
 	static int of(ItemStack stack) {
@@ -69,10 +78,25 @@ public final class SoulHarvest {
 
 	private static List<Summon> living(ServerPlayer player) {
 		List<Summon> list = SUMMONS.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
-		if (player.level() instanceof ServerLevel level) {
-			list.removeIf(s -> !(level.getEntity(s.id()) instanceof LivingEntity e) || !e.isAlive());
+		net.minecraft.server.MinecraftServer server = player.level().getServer();
+		if (server != null) {
+			// gone only when it dies (init's death hook), is gathered, or its hour is up: one in another dimension or an
+			// unloaded chunk still counts toward the cap and can be gathered back once you're near it again
+			long now = server.overworld().getGameTime();
+			list.removeIf(s -> now >= s.until() || dead(server, s.id()));
 		}
 		return list;
+	}
+
+	/** Whether the summon {@code id} is found dead or removed in a loaded level (not found anywhere: unloaded, so not dead). */
+	private static boolean dead(net.minecraft.server.MinecraftServer server, UUID id) {
+		for (ServerLevel level : server.getAllLevels()) {
+			Entity e = level.getEntity(id);
+			if (e != null) {
+				return e.isRemoved() || !(e instanceof LivingEntity living) || !living.isAlive();
+			}
+		}
+		return false;
 	}
 
 	/** Raises {@code kind} for {@code player} at {@code x, y, z}, costing {@code cost} souls if it's gathered back; the summon, or null. */
@@ -82,7 +106,7 @@ public final class SoulHarvest {
 		}
 		Entity summon = SoulsMagic.summon(player, kind, x, y, z, bonusHealth, bonusAttack, SUMMON_LIFE);
 		if (summon != null) {
-			living(player).add(new Summon(summon.getUUID(), cost));
+			living(player).add(new Summon(summon.getUUID(), cost, player.level().getServer().overworld().getGameTime() + SUMMON_LIFE));
 		}
 		return summon;
 	}
@@ -98,6 +122,7 @@ public final class SoulHarvest {
 			if (e != null && e.distanceTo(player) <= GATHER_RANGE) {
 				level.sendParticles(ParticleTypes.SOUL, e.getX(), e.getY() + 1.0, e.getZ(), 20, 0.3, 0.6, 0.3, 0.05);
 				e.discard();
+				living(player).remove(s);
 				souls += s.cost();
 				count++;
 			}
