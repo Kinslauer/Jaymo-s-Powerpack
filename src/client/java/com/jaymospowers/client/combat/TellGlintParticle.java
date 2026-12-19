@@ -57,6 +57,8 @@ public final class TellGlintParticle extends SingleQuadParticle {
 		this.fullSize = SIZE * scale;
 		this.quadSize = this.fullSize;
 		this.lifetime = (windup > 0 ? windup : AttackTells.WINDUP) + LIFE_PAST;
+		// (the Colour-blind colours switch)
+		color = CombatColours.shown(color);
 		this.setColor((color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F);
 		this.alpha = 1.0F;
 		this.roll = 0.0F; // the star and its heart turn together

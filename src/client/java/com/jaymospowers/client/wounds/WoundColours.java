@@ -15,7 +15,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * the wounds doll ({@link WoundsHud}) and the body screen ({@link BodyScreen}) in colours that read for colour-blind
  * players (Okabe and Ito's: sky blue whole, yellow, orange, vermillion), with a mark on each state as well as a colour:
  * one dot a little hurt, two badly, a row of three nearly gone. A festering mark turns blue. Kept per player in the config
- * folder.
+ * folder. Since Andy's accessibility pick b4 (2026-12-19) the same switch also sets the fight's colours
+ * ({@code client/combat/CombatColours}).
  */
 public final class WoundColours {
 	/** Colour-blind colours by fraction: above 0.75, 0.5-0.75, 0.25-0.5, above 0 (RGB). */

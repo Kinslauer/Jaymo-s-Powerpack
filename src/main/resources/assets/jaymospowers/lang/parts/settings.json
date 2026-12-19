@@ -15,6 +15,11 @@
 	"setting.jaymospowers.low_end.tip": "Shaders off and lighter graphics, for weaker computers. Same as /lowend.",
 	"setting.jaymospowers.reduced_motion": "Reduced motion",
 	"setting.jaymospowers.reduced_motion.tip": "No camera kicks, rattles or kill moments, and smaller hit reactions. Same as the button in Video Settings.",
+	"setting.jaymospowers.flashes": "Flashes",
+	"setting.jaymospowers.flashes.tip": "Full: every flash as made. Soft: no whiteout over two-thirds, impact frames as one soft dark beat, nothing flickering faster than about three times a second. Off: no flashes at all; warnings stay, steady.",
+	"setting.jaymospowers.flashes.full": "Full",
+	"setting.jaymospowers.flashes.soft": "Soft",
+	"setting.jaymospowers.flashes.off": "Off",
 	"setting.jaymospowers.screen_motion": "Screen motion",
 	"setting.jaymospowers.screen_motion.tip": "Screens that move on slide to their next page or step, and a window that hands over to the next one flashes gold. Off, they change at once.",
 	"setting.jaymospowers.shake": "Screen shake",
@@ -49,8 +54,8 @@
 	"setting.jaymospowers.blood.heavy": "Heavy",
 	"setting.jaymospowers.streamer_safe": "Streamer safe",
 	"setting.jaymospowers.streamer_safe.tip": "Blood as grey dust, no severed parts, and wound marks hidden.",
-	"setting.jaymospowers.wound_colours": "Colour-blind wound colours",
-	"setting.jaymospowers.wound_colours.tip": "The body panel in colours that read for colour-blind players, with marks as well. Same as the button under the body screen.",
+	"setting.jaymospowers.wound_colours": "Colour-blind colours",
+	"setting.jaymospowers.wound_colours.tip": "Colours that colour-blind players can tell apart: the body panel (with marks too), the attack stars, the blow warnings and how a blow met your guard. Same as the button under the body screen.",
 	"setting.jaymospowers.hints": "Hints and tip cards",
 	"setting.jaymospowers.hints.tip": "The cards in the top right and the hint boxes. Same as /hints and the Notices page's button.",
 	"setting.jaymospowers.auto_hud": "Auto HUD hiding",
@@ -110,5 +115,7 @@
 	"setting.jaymospowers.nanites": "Nanite settings",
 	"setting.jaymospowers.nanites.tip": "The nanites' own menu.",
 	"setting.jaymospowers.blood_opacity": "Blood opacity",
-	"setting.jaymospowers.blood_opacity.tip": "How see-through blood stains on the ground, walls and in water are, 30 to 100%. Same as the slider in Video Settings."
+	"setting.jaymospowers.blood_opacity.tip": "How see-through blood stains on the ground, walls and in water are, 30 to 100%. Same as the slider in Video Settings.",
+	"setting.jaymospowers.game_accessibility": "The game's accessibility settings...",
+	"setting.jaymospowers.game_accessibility.tip": "Subtitles, text backgrounds, the narrator and the rest of the game's own Accessibility settings."
 }

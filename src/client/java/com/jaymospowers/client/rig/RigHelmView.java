@@ -136,7 +136,8 @@ final class RigHelmView {
 		Vec3 me = player.getBoundingBox().getCenter();
 		int cx = w / 2, cy = h / 2;
 		double ring = Math.min(w, h) * ARROW_RING;
-		boolean blink = (player.tickCount / 3) % 2 == 0;
+		// (the Flashes setting on Soft or Off: no quicker than about three times a second)
+		boolean blink = com.jaymospowers.client.FlashSettings.blinkLit(player.tickCount, 3);
 		for (Projectile projectile : player.level().getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(PROJECTILE_REACH),
 			p -> p.isAlive() && p.getOwner() != player && !p.onGround())) {
 			Vec3 to = me.subtract(projectile.position());

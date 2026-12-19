@@ -83,8 +83,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Andy (2026-11-26): "i really like the lunge the necrophages do, that should extend to our zombies and husks, and they
  * should be telegraphed with a yellow indicator spark, meaning you should dodge or parry, but you cant block. so now
- * there will be three teirs of attack, white, yellow and red". The third tier is yellow ({@link #YELLOW_TELL_COLOR}, a gold
- * star, and a ping between the white bell and the red drum): a blow that can't be blocked ({@link Guard#UNBLOCKABLE_TAG}),
+ * there will be three teirs of attack, white, yellow and red". The third tier is "yellow" ({@link #YELLOW_TELL_COLOR}: a violet
+ * star since Andy's accessibility picks, 2026-12-19, as its old gold read the same as the parry window's; and a ping between the white bell and the red drum): a blow that can't be blocked ({@link Guard#UNBLOCKABLE_TAG}),
  * only parried in its window or dodged. Mobs throw yellow blows in their leaps ({@link Pounce}, {@link LungeGoal}); other
  * code calls {@link #yellow} or {@link #tellYellow} for the star and the ping.
  * <p>
@@ -145,7 +145,7 @@ public final class AttackTells {
 	static final double LUNGE_SPEED = 0.25;
 	/** A blow this heavy (attack damage), or from a body this wide (blocks), may come red. */
 	public static final double HEAVY_DAMAGE = 10.0, HEAVY_WIDTH = 1.35;
-	public static final int TELL_COLOR = 0xFFFFFF, HEAVY_TELL_COLOR = 0xE02020, YELLOW_TELL_COLOR = 0xF2C230;
+	public static final int TELL_COLOR = 0xFFFFFF, HEAVY_TELL_COLOR = 0xE02020, YELLOW_TELL_COLOR = 0xB57BFF;
 	public static final float TELL_SIZE = 1.2F;
 	/** (0.20.4) The star's size (1 = about a block across), a heavy blow's, and its white heart's share. */
 	public static final float GLINT_SIZE = 0.8F, HEAVY_GLINT_SIZE = 1.1F, YELLOW_GLINT_SIZE = 0.95F, CORE_SHARE = 0.45F;
@@ -165,6 +165,12 @@ public final class AttackTells {
 	public static final float GRUNT_PITCH_LEAST = 0.85F, GRUNT_PITCH_MOST = 1.05F, GRUNT_VOLUME_LEAST = 0.75F, GRUNT_VOLUME_MOST = 0.95F;
 	public static final float DRUM_PITCH_LEAST = 0.6F, DRUM_PITCH_MOST = 0.8F, DRUM_VOLUME_LEAST = 0.7F, DRUM_VOLUME_MOST = 0.9F;
 	public static final float YELLOW_DRUM_PITCH_LEAST = 0.9F, YELLOW_DRUM_PITCH_MOST = 1.1F, YELLOW_DRUM_VOLUME = 0.4F;
+	/**
+	 * The heavy and the yellow blow's drums: the note block's bass drum, as our own sounds so the game's subtitles say
+	 * "Heavy blow coming" and "Unblockable blow coming", not "Note Block plays" (Andy's accessibility pick b5, 2026-12-19).
+	 */
+	public static final SoundEvent HEAVY_DRUM = SoundEvent.createVariableRangeEvent(JaymosPowers.id("tell.drum_heavy")),
+		YELLOW_DRUM = SoundEvent.createVariableRangeEvent(JaymosPowers.id("tell.drum_unblockable"));
 	/** How far (blocks) round a tell with no body given its striker is looked for, by the edge of its box. */
 	static final double STRIKER_REACH = 1.5;
 
@@ -191,10 +197,10 @@ public final class AttackTells {
 		if (weight == HEAVY) {
 			voices.add(new Voice(Seize.GRUNT, Mth.lerp(random.nextFloat(), GRUNT_VOLUME_LEAST, GRUNT_VOLUME_MOST),
 				Mth.lerp(random.nextFloat(), GRUNT_PITCH_LEAST, GRUNT_PITCH_MOST)));
-			voices.add(new Voice(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), Mth.lerp(random.nextFloat(), DRUM_VOLUME_LEAST, DRUM_VOLUME_MOST),
+			voices.add(new Voice(HEAVY_DRUM, Mth.lerp(random.nextFloat(), DRUM_VOLUME_LEAST, DRUM_VOLUME_MOST),
 				Mth.lerp(random.nextFloat(), DRUM_PITCH_LEAST, DRUM_PITCH_MOST)));
 		} else if (weight == YELLOW) {
-			voices.add(new Voice(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), YELLOW_DRUM_VOLUME,
+			voices.add(new Voice(YELLOW_DRUM, YELLOW_DRUM_VOLUME,
 				Mth.lerp(random.nextFloat(), YELLOW_DRUM_PITCH_LEAST, YELLOW_DRUM_PITCH_MOST)));
 		}
 		return voices;

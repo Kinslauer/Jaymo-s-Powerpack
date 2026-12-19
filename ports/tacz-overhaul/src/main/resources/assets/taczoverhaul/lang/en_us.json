@@ -1,5 +1,13 @@
 {
   "key.taczoverhaul.open": "Open TaCZ Overhaul Settings",
   "key.categories.taczoverhaul": "TaCZ Overhaul",
-  "taczoverhaul.tab.magazines": "Magazines"
+  "taczoverhaul.tab.magazines": "Magazines",
+  "subtitles.taczoverhaul.wood": "Bullet hits wood",
+  "subtitles.taczoverhaul.stone": "Bullet hits stone",
+  "subtitles.taczoverhaul.metal": "Bullet hits metal",
+  "subtitles.taczoverhaul.glass": "Bullet hits glass",
+  "subtitles.taczoverhaul.soil": "Bullet hits earth",
+  "subtitles.taczoverhaul.soft": "Bullet hits something soft",
+  "subtitles.taczoverhaul.breath_inhale": "Breath held",
+  "subtitles.taczoverhaul.breath_exhale": "Breath let out"
 }

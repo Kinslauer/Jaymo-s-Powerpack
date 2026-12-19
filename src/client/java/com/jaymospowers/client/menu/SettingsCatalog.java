@@ -2,6 +2,7 @@ package com.jaymospowers.client.menu;
 
 import com.jaymospowers.client.AimCrosshair;
 import com.jaymospowers.client.CraftWheelSettings;
+import com.jaymospowers.client.FlashSettings;
 import com.jaymospowers.client.GreatHelmView;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.client.MotionSettings;
@@ -113,6 +114,16 @@ final class SettingsCatalog {
 	}
 
 	static void init() {
+		// ---- accessibility (Andy's pick b6, 2026-12-19): the same switches as in their own sections below, together at the
+		// top so a player who needs them finds them; and the game's own Accessibility settings ----
+		reducedMotion("access");
+		flashes("access");
+		shake("access");
+		toggle("access", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
+		colourBlind("access");
+		toggle("access", "hints", TipCard::enabled, TipCard::setEnabled);
+		link("access", "game_accessibility", SettingsCatalog::openGameAccessibility, ALWAYS);
+
 		// ---- the look ----
 		choice("look", "texture_look", new String[] {"reason", "vanilla"}, () -> TextureLook.vanilla() ? 1 : 0,
 			i -> TextureLook.set(Minecraft.getInstance(), i == 1), ALWAYS, true);
@@ -121,15 +132,10 @@ final class SettingsCatalog {
 		toggle("look", "low_end", LowEndMode::on, on -> LowEndMode.set(Minecraft.getInstance(), on));
 
 		// ---- camera and motion ----
-		toggle("motion", "reduced_motion", MotionSettings::reduced, MotionSettings::setReduced);
+		reducedMotion("motion");
+		flashes("motion");
 		toggle("motion", "screen_motion", com.jaymospowers.client.ui.ScreenMotion::on, com.jaymospowers.client.ui.ScreenMotion::set);
-		MenuTabs.setting(section("motion"), t("shake"), t("shake.tip"), () -> {
-			List<Component> out = new ArrayList<>();
-			for (int p : SHAKE) {
-				out.add(p == 0 ? Component.translatable("menu.jaymospowers.settings.off") : Component.literal(p + "%"));
-			}
-			return out;
-		}, () -> nearest(toFloats(SHAKE), ScreenShake.percent()), i -> ScreenShake.setPercent(SHAKE[i]), ALWAYS, false);
+		shake("motion");
 		choice("motion", "hit_reactions", new String[] {"none", "light", "normal", "strong"}, () -> nearest(REACTIONS, MotionSettings.reactionScale()),
 			i -> MotionSettings.setReactionScale(REACTIONS[i]), ALWAYS, false);
 		toggle("motion", "crit_punch", CritPunchClient::on, CritPunchClient::set);
@@ -169,11 +175,7 @@ final class SettingsCatalog {
 			return out;
 		}, () -> nearest(toFloats(OPACITY), BloodSettings.opacity()), i -> BloodSettings.setOpacity(OPACITY[i]), ALWAYS, false);
 		toggle("blood", "streamer_safe", BloodSettings::streamerSafe, BloodSettings::setStreamerSafe);
-		toggle("blood", "wound_colours", WoundColours::on, on -> {
-			if (on != WoundColours.on()) {
-				WoundColours.toggle();
-			}
-		});
+		colourBlind("blood");
 
 		// ---- the HUD and hints ----
 		toggle("hud", "hints", TipCard::enabled, TipCard::setEnabled);
@@ -255,6 +257,40 @@ final class SettingsCatalog {
 			|| player().permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
 		choice("testing", "unlock_all", new String[] {"go"}, () -> 0, i -> command("unlockall"), op, false);
 		choice("testing", "unlock_all_undo", new String[] {"go"}, () -> 0, i -> command("unlockall undo"), op, false);
+	}
+
+	private static void reducedMotion(String section) {
+		toggle(section, "reduced_motion", MotionSettings::reduced, MotionSettings::setReduced);
+	}
+
+	/** The Flashes setting (Andy's pick b1, 2026-12-19): Full, Soft or Off ({@link FlashSettings}). */
+	private static void flashes(String section) {
+		choice(section, "flashes", new String[] {"full", "soft", "off"}, FlashSettings::mode, FlashSettings::setMode, ALWAYS, false);
+	}
+
+	private static void shake(String section) {
+		MenuTabs.setting(section(section), t("shake"), t("shake.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (int p : SHAKE) {
+				out.add(p == 0 ? Component.translatable("menu.jaymospowers.settings.off") : Component.literal(p + "%"));
+			}
+			return out;
+		}, () -> nearest(toFloats(SHAKE), ScreenShake.percent()), i -> ScreenShake.setPercent(SHAKE[i]), ALWAYS, false);
+	}
+
+	/** Colour-blind colours (Andy's pick b4, 2026-12-19): the wounds panel's and the fight's, one switch ({@link WoundColours}). */
+	private static void colourBlind(String section) {
+		toggle(section, "wound_colours", WoundColours::on, on -> {
+			if (on != WoundColours.on()) {
+				WoundColours.toggle();
+			}
+		});
+	}
+
+	/** The game's own Accessibility settings (subtitles, text backgrounds, the narrator), back to this page after. */
+	private static void openGameAccessibility() {
+		Minecraft minecraft = Minecraft.getInstance();
+		minecraft.gui.setScreen(new net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen(new SettingsScreen(), minecraft.options));
 	}
 
 	/** Sends {@code command} as the player (the server checks who may). */
