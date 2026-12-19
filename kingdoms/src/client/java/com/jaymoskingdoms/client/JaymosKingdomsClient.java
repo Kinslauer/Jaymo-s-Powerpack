@@ -231,6 +231,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		HordePoses.register();
 		// (0.7.290) a Rubber-folk swallowing: the rubber over the foe, the swell after
 		RubberEngulf.register();
+		// the level's entities walked once a frame for the effects drawn over them
+		FrameEntities.register();
 		ShackleTether.register();
 		StoneSenseClient.register();
 		ScreenGlowClient.register();

@@ -5,6 +5,7 @@ import com.jaymoskingdoms.JaymosKingdoms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -42,6 +43,13 @@ public final class BbBodies {
 
 	private static final Map<String, BodyModel> MODELS = new HashMap<>();
 
+	/** A body's string taken apart: its kind, what it last did, and the tick it did it ({@code timed}: there is one). */
+	private record Parsed(String source, String kind, String act, long at, boolean timed) {
+	}
+
+	/** Each villager's body string as last taken apart, taken apart again only when it changes. */
+	private static final Map<LivingEntity, Parsed> PARSED = new WeakHashMap<>();
+
 	private BbBodies() {
 	}
 
@@ -52,18 +60,29 @@ public final class BbBodies {
 			state.setData(KEY, null);
 			return;
 		}
-		String[] bits = body.split("\\|");
-		String act = "";
+		Parsed parsed = PARSED.get(entity);
+		if (parsed == null || !body.equals(parsed.source())) {
+			parsed = parse(body);
+			PARSED.put(entity, parsed);
+		}
 		float since = Float.MAX_VALUE;
+		if (parsed.timed()) {
+			since = (entity.level().getGameTime() - parsed.at() + partialTicks) / 20.0F;
+		}
+		state.setData(KEY, new Body(parsed.kind(), parsed.act(), since, entity.getHealth() <= entity.getMaxHealth() * ENRAGED_BELOW));
+	}
+
+	/** {@code body} ("kind", or "kind|act|tick") taken apart; an act whose tick doesn't read is dropped. */
+	private static Parsed parse(String body) {
+		String[] bits = body.split("\\|");
 		if (bits.length == 3) {
-			act = bits[1];
 			try {
-				since = (entity.level().getGameTime() - Long.parseLong(bits[2]) + partialTicks) / 20.0F;
+				return new Parsed(body, bits[0], bits[1], Long.parseLong(bits[2]), true);
 			} catch (NumberFormatException e) {
-				act = "";
+				// (no act, as when there is none)
 			}
 		}
-		state.setData(KEY, new Body(bits[0], act, since, entity.getHealth() <= entity.getMaxHealth() * ENRAGED_BELOW));
+		return new Parsed(body, bits[0], "", 0L, false);
 	}
 
 	/** The model {@code state} is drawn with in place of the renderer's, or null. */

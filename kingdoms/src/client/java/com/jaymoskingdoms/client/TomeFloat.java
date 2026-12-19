@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -104,8 +103,8 @@ public final class TomeFloat {
 		long now = Util.getMillis();
 		PoseStack pose = context.poseStack();
 		// players' books, and (TomeCasters) the folk who fight with one
-		for (Entity entity : minecraft.level.entitiesForRendering()) {
-			if (!(entity instanceof LivingEntity player) || player.isInvisibleTo(minecraft.player)
+		for (LivingEntity player : FrameEntities.living(minecraft.level)) {
+			if (player.isInvisibleTo(minecraft.player)
 				|| !(player instanceof Player) && !player.hasAttached(Tomes.AFLOAT) && !player.hasAttached(Tomes.AFLOAT_OFF)) {
 				continue;
 			}

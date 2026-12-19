@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -96,6 +98,13 @@ public final class HeritageFaces {
 	/** Each body's skin colour as MCA last drew it, by entity id. */
 	private static final Map<Integer, Integer> SKIN = new ConcurrentHashMap<>();
 
+	/** A body's look key as last worked out, and the heritage and variant it was worked out from. */
+	private record Known(String heritage, @Nullable String variant, @Nullable String key) {
+	}
+
+	/** Each body's look key, worked out again only when its heritage or variant changes. */
+	private static final Map<LivingEntity, Known> KEYS = new WeakHashMap<>();
+
 	private HeritageFaces() {
 	}
 
@@ -152,6 +161,22 @@ public final class HeritageFaces {
 		if (type == EntityTypes.ZOMBIE || type == EntityTypes.HUSK || type == EntityTypes.DROWNED || ZOMBIE_PLAYER.equals(EntityType.getKey(type))) {
 			return ZOMBIE;
 		}
+		String heritage = entity.getAttached(Heritage.HERITAGE);
+		if (heritage == null) {
+			// (a body drawn from saved data carries its blood in its tags, VillagerHeritage#of: worked out each time)
+			return workOut(entity);
+		}
+		String variant = entity.getAttached(HeritageVariants.VARIANT);
+		Known known = KEYS.get(entity);
+		if (known == null || !heritage.equals(known.heritage()) || !Objects.equals(variant, known.variant())) {
+			known = new Known(heritage, variant, workOut(entity));
+			KEYS.put(entity, known);
+		}
+		return known.key();
+	}
+
+	/** {@link #key} from the heritage and variant themselves. */
+	private static @Nullable String workOut(LivingEntity entity) {
 		HeritageVariants.Variant variant = HeritageVariants.of(entity);
 		if (variant != null) {
 			return "v:" + variant.key();

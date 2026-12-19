@@ -188,8 +188,8 @@ public final class NetRender {
 		Vec3 camera = cameraState.pos;
 		long now = level.getGameTime();
 
-		for (Entity entity : level.entitiesForRendering()) {
-			if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isSpectator() || living.isInvisible()) {
+		for (LivingEntity living : FrameEntities.living(level)) {
+			if (!living.isAlive() || living.isSpectator() || living.isInvisible()) {
 				continue;
 			}
 			if (living.position().distanceToSqr(camera) > RANGE_SQ) {

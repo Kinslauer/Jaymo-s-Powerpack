@@ -53,11 +53,8 @@ public final class ShackleTether {
 		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		CameraRenderState cameraState = context.levelState().cameraRenderState;
 		Vec3 camera = cameraState.pos;
-		for (net.minecraft.world.entity.Entity entity : level.entitiesForRendering()) {
-			// (a hogtied villager tied off on a post wears its rope too, CaptiveLeads)
-			if (!(entity instanceof net.minecraft.world.entity.LivingEntity player)) {
-				continue;
-			}
+		// (a hogtied villager tied off on a post wears its rope too, CaptiveLeads)
+		for (net.minecraft.world.entity.LivingEntity player : FrameEntities.living(level)) {
 			if (com.jaymoskingdoms.Gags.gagged(player) && !player.isSpectator() && !player.isInvisible()
 				&& !(player == minecraft.player && cameraState.isFirstPerson) && player.position().distanceToSqr(camera) < 48.0 * 48.0) {
 				gag(context, level, player, camera, partialTick);

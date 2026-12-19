@@ -135,8 +135,8 @@ public final class ReaperClient {
 		double now = level.getGameTime() + partial;
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
-		for (Entity e : level.entitiesForRendering()) {
-			if (!(e instanceof LivingEntity keeper) || keeper.distanceToSqr(camera) > VIEW_RANGE * VIEW_RANGE) {
+		for (LivingEntity keeper : com.jaymoskingdoms.client.FrameEntities.living(level)) {
+			if (keeper.distanceToSqr(camera) > VIEW_RANGE * VIEW_RANGE) {
 				continue;
 			}
 			Reaper.State state = keeper.getAttached(Reaper.REAPER);

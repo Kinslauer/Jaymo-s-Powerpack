@@ -257,8 +257,8 @@ public final class SpiritManifest {
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		Entity cameraEntity = minecraft.getCameraEntity();
 		boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
-		for (Entity e : level.entitiesForRendering()) {
-			if (!(e instanceof LivingEntity entity) || entity.distanceToSqr(camera) > VIEW_RANGE * VIEW_RANGE) {
+		for (LivingEntity entity : com.jaymoskingdoms.client.FrameEntities.living(level)) {
+			if (entity.distanceToSqr(camera) > VIEW_RANGE * VIEW_RANGE) {
 				continue;
 			}
 			float grue = grueBody(entity);
@@ -325,8 +325,8 @@ public final class SpiritManifest {
 	}
 
 	private static boolean anySpirit(ClientLevel level) {
-		for (Entity e : level.entitiesForRendering()) {
-			if (e instanceof LivingEntity living && (living.getAttached(Spirits.SPIRIT) != null || grueBody(living) > 0.0F)) {
+		for (LivingEntity living : com.jaymoskingdoms.client.FrameEntities.living(level)) {
+			if (living.getAttached(Spirits.SPIRIT) != null || grueBody(living) > 0.0F) {
 				return true;
 			}
 		}
