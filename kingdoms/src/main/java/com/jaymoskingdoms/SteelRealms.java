@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -112,6 +113,11 @@ public final class SteelRealms {
 		return steel;
 	}
 
+	/** Whether {@code f} is the richest kingdom standing and a steel realm (it raises the steel works: {@link SteelWorks}). */
+	static boolean richestSteel(MinecraftServer server, Faction f) {
+		return steel(server, f) && richest(server, Factions.level(server).getGameTime()) == f.id();
+	}
+
 	/** The richest kingdom standing ({@link Wealth#worth}), or -1. */
 	private static int richest(MinecraftServer server, long now) {
 		if (now - richestAt < FRESH && now >= richestAt) {
@@ -146,7 +152,10 @@ public final class SteelRealms {
 		return false;
 	}
 
-	/** Every so often: a steel realm whose smiths have no blueprint draws one up for the first of them, when it may. */
+	/**
+	 * Every so often: a steel realm whose smiths have no blueprint draws one up for the first of them, when it may. A realm
+	 * with steel works keeps it in the works' strongbox instead ({@link SteelWorks#stow}).
+	 */
 	private static void keep(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
@@ -155,6 +164,13 @@ public final class SteelRealms {
 		}
 		for (Faction f : Factions.all(server, FactionType.KINGDOM)) {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat()) || !steel(server, f)) {
+				continue;
+			}
+			BlockPos strongbox = SteelWorks.strongbox(level, f);
+			if (strongbox != null) {
+				if (SteelWorks.stow(level, strongbox, blueprint(f), now >= NEXT_COPY.getOrDefault(f.id(), Long.MIN_VALUE))) {
+					NEXT_COPY.put(f.id(), now + RECOPY);
+				}
 				continue;
 			}
 			List<Villager> smiths = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(Economy.POPULATION_RANGE),

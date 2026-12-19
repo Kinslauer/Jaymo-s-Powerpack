@@ -11,6 +11,7 @@ Python 3 with `nbtlib numpy scipy pillow`; reads the maps' chunks with `../fall_
     python3 cut3d.py "<Forgotten Manor>" area/manor -160 40 -180 -20 120 -50
     python3 cut3d.py "<Chichen Itza>" area/chichen -460 55 -760 300 150 -80
     python3 cut3d.py "<Acropolis (Java)>" area/acropolis -180 50 -140 240 180 200
+    python3 cut3d.py "<Steampunk Isle>" area/steampunk 20 30 20 190 160 185
     # 2. which blocks were built (badlands terracotta, snow and flowers count as grown)
     python3 built2.py area/rustic   # and breeze, mill, chichen
     # 3. the build alone as a structure file, then its household by the beds
@@ -18,6 +19,7 @@ Python 3 with `nbtlib numpy scipy pillow`; reads the maps' chunks with `../fall_
     python3 cut.py fen_manor.json                                 # the haunted manor: no household
     python3 cut.py city_pyramid.json   # and city_warriors, city_ballcourt, city_hamlet: the old jungle city's buildings
     python3 cut.py high_citadel.json   # the high citadel: the whole hill (whole_box), its rock as a skin (shell), no air
+    python3 cut.py steel_works.json    # the steel works: the factory and its glasshouse from its hilltop floor up
 
 Each `.json` gives the build's box, its plinth (`bottom`), its floor, what to keep (`keep_ents`: the ranch's horses and
 camels; `keep_trees`: the mill's own trees, trunks built of walls and fences) and its household (`folk`). A hill's cut
