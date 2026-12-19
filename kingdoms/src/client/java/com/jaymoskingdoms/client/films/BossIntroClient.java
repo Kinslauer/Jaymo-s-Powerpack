@@ -185,6 +185,11 @@ public final class BossIntroClient {
 		ClientPlayNetworking.send(new BossIntros.State(boss, BossIntros.State.BEGAN));
 	}
 
+	/** A move's progress, cut (held, then its end from halfway) with Reduced motion on (Andy's accessibility picks, 2026-12-19). */
+	private static double cut(double s) {
+		return com.jaymoskingdoms.client.MotionPrefs.filmCut((float)s);
+	}
+
 	private static void seen(Entity it) {
 		bossAt = feet(it, it.position());
 		wide = drawn != null ? drawn[0] : Math.max(0.6, it.getBbWidth());
@@ -205,6 +210,8 @@ public final class BossIntroClient {
 			boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
 			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
+			// Powers' skip key, and a Films setting that leaves out films you only witness (Andy's accessibility picks, 2026-12-19)
+			skipped |= com.jaymoskingdoms.client.MotionPrefs.filmSkipped() || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(false);
 			handsBefore = hands;
 			// (a fall is filmed through the creature's death: the camera stays where it was last seen)
 			boolean gone = mode != BossIntros.Play.DEATH && (it == null || it instanceof LivingEntity living && !living.isAlive());
@@ -289,7 +296,7 @@ public final class BossIntroClient {
 		Vec3 look;
 		if (mode != BossIntros.Play.INTRO) {
 			// (a turn or a fall is the creature's own shot from first frame to last)
-			Vec3[] hero = hero(self, feet, axis, across, gap, Math.min(0.999, t / length));
+			Vec3[] hero = hero(self, feet, axis, across, gap, Math.min(0.999, cut(t / length)));
 			pos = hero[0];
 			look = hero[1];
 		} else {
@@ -297,26 +304,26 @@ public final class BossIntroClient {
 			Vec3 ahead = Vec3.directionFromRotation(self.getViewXRot(partialTicks), self.getViewYRot(partialTicks));
 			if (k < OUT_END) {
 				// out of your eyes to the ground in front of it, turning from where you looked to it
-				double s = smooth(k / OUT_END);
+				double s = cut(smooth(k / OUT_END));
 				Vec3[] hero = hero(self, feet, axis, across, gap, 0.0);
 				pos = bowed(eyes, hero[0], s);
 				look = eyes.add(lookedAt.scale(Math.max(8.0, eyes.distanceTo(body)))).lerp(hero[1], smooth(s / TURN_SHARE));
 			} else if (k < HERO_END) {
 				// the creature alone, pushing in; it roars
-				Vec3[] hero = hero(self, feet, axis, across, gap, (k - OUT_END) / (HERO_END - OUT_END));
+				Vec3[] hero = hero(self, feet, axis, across, gap, cut((k - OUT_END) / (HERO_END - OUT_END)));
 				pos = hero[0];
 				look = hero[1];
 			} else {
 				Vec3 shoulder = clipped(self, eyes, eyes.add(axis.scale(-SHOULDER_BACK)).add(across.scale(SHOULDER_SIDE)).add(0.0, SHOULDER_UP, 0.0));
 				if (k < BACK_END) {
 					// back the same side to over your shoulder, still on it
-					double s = smooth((k - HERO_END) / (BACK_END - HERO_END));
+					double s = cut(smooth((k - HERO_END) / (BACK_END - HERO_END)));
 					Vec3[] hero = hero(self, feet, axis, across, gap, 1.0);
 					pos = bowed(hero[0], shoulder, s);
 					look = hero[1].lerp(body, smooth(s * 2.0));
 				} else {
 					// into your eyes, looking where you look (at it)
-					double s = smooth((k - BACK_END) / (1.0 - BACK_END));
+					double s = cut(smooth((k - BACK_END) / (1.0 - BACK_END)));
 					pos = shoulder.lerp(eyes, s);
 					look = body.lerp(eyes.add(ahead.scale(Math.max(8.0, eyes.distanceTo(body)))), s);
 				}
@@ -326,7 +333,7 @@ public final class BossIntroClient {
 		double shake = 0.0;
 		float since = t - roarAt;
 		if (!calm && since >= 0.0F && since < SHAKE_TICKS) {
-			shake = SHAKE * (1.0 - since / SHAKE_TICKS) * Math.min(1.0, since / 3.0);
+			shake = SHAKE * (1.0 - since / SHAKE_TICKS) * Math.min(1.0, since / 3.0) * com.jaymoskingdoms.client.MotionPrefs.shake();
 			pos = pos.add(Math.sin(t * 2.7) * shake, Math.sin(t * 3.9 + 1.0) * shake, Math.cos(t * 3.1) * shake);
 		}
 		nearEyes = pos.distanceToSqr(eyes) < HIDE_NEAR * HIDE_NEAR;

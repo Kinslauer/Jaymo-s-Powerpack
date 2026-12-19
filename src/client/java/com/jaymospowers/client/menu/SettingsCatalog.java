@@ -134,6 +134,9 @@ final class SettingsCatalog {
 			i -> MotionSettings.setReactionScale(REACTIONS[i]), ALWAYS, false);
 		toggle("motion", "crit_punch", CritPunchClient::on, CritPunchClient::set);
 		toggle("motion", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
+		// which films take the camera (Andy's accessibility picks, 2026-12-19); also in Options, Accessibility
+		choice("motion", "films", new String[] {"all", "own", "none"}, () -> com.jaymospowers.client.FilmPrefs.mode().ordinal(),
+			i -> com.jaymospowers.client.FilmPrefs.setMode(com.jaymospowers.client.FilmPrefs.Mode.values()[i]), ALWAYS, false);
 		choice("motion", "boxing_blur", new String[] {"blur", "vignette"}, () -> BoxingClient.vignette() ? 1 : 0, i -> BoxingClient.setVignette(i == 1),
 			ALWAYS, false);
 		toggle("motion", "helm_view", GreatHelmView::on, GreatHelmView::set);

@@ -103,13 +103,16 @@ public final class BeamCinematic {
 			other = state.opponent();
 			linger = LINGER;
 			if (!running && !swung) {
-				// (Z5) a new clash: the swing, once
-				running = true;
+				// (Z5) a new clash: the swing, once (unless the Films setting leaves it out: Andy's accessibility picks, 2026-12-19)
 				swung = true;
-				swing = 0;
-				viewBefore = minecraft.options.getCameraType();
-				nextShot(self.getRandom());
-			} else if (running && ++swing >= BeamClash.INTRO_TICKS) {
+				if (com.jaymospowers.client.FilmPrefs.allows(true)) {
+					com.jaymospowers.client.FilmPrefs.drain();
+					running = true;
+					swing = 0;
+					viewBefore = minecraft.options.getCameraType();
+					nextShot(self.getRandom());
+				}
+			} else if (running && (++swing >= BeamClash.INTRO_TICKS || com.jaymospowers.client.FilmPrefs.skipped())) {
 				// back in your eyes: the bars go and the struggle is yours
 				stop(minecraft);
 			}
@@ -177,6 +180,11 @@ public final class BeamCinematic {
 		if (swung) {
 			// (Z5) the swing: out of your eyes, a wide arc round the knot, and back in, looking where you look
 			float u = Mth.clamp((swing + partialTicks) / BeamClash.INTRO_TICKS, 0.0F, 1.0F);
+			if (com.jaymospowers.client.MotionSettings.reduced()) {
+				// Reduced motion: a cut out to the wide shot, held, and a cut back in, in place of the swing (Andy's accessibility
+				// picks, 2026-12-19)
+				u = u < 0.15F || u > 0.85F ? 0.0F : 0.5F;
+			}
 			float out = Mth.sin(u * Mth.PI);
 			out = out * out * (3.0F - 2.0F * out);
 			double arc = Math.toRadians((u - 0.5) * 120.0) * side;
@@ -193,7 +201,7 @@ public final class BeamCinematic {
 			d = d.normalize();
 			return new double[] {at.x, at.y, at.z, Math.toDegrees(Math.atan2(-d.x, d.z)), Math.toDegrees(-Math.asin(Mth.clamp(d.y, -1.0, 1.0)))};
 		}
-		float t = Mth.clamp((shotTicks + partialTicks) / shotLength, 0.0F, 1.0F);
+		float t = com.jaymospowers.client.FilmPrefs.cut(Mth.clamp((shotTicks + partialTicks) / shotLength, 0.0F, 1.0F));
 		float eased = t * t * (3.0F - 2.0F * t);
 		double wide = Math.max(6.0, apart * 0.75 + 4.0);
 		Vec3 pos;

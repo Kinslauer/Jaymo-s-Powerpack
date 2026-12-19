@@ -2461,6 +2461,10 @@ public final class LoreFilmClient {
 		}
 		// (a tape being made is never cut short)
 		f.skip = minecraft.options.keyShift.isDown() && f.rec == null ? f.skip + 1 : 0;
+		// Powers' skip key (Skip Film) does what holding sneak does (Andy's accessibility picks, 2026-12-19)
+		if (f.rec == null && com.jaymoskingdoms.client.MotionPrefs.filmSkipped()) {
+			f.skip = SKIP_HOLD;
+		}
 		if (f.skip == SKIP_HOLD && f.tick < f.length - FADE) {
 			f.tick = f.length - FADE;
 		}

@@ -41,6 +41,11 @@ public final class ChronoKillShot {
 				// (one blow that killed several is one shot: starting it again would snap the view back out)
 				return;
 			}
+			if (!com.jaymospowers.client.FilmPrefs.allows(true)) {
+				// the Films setting leaves it out (Andy's accessibility picks, 2026-12-19)
+				return;
+			}
+			com.jaymospowers.client.FilmPrefs.drain();
 			fell = new Vec3(payload.x(), payload.y(), payload.z());
 			began = now;
 			cut = Float.NaN;
@@ -58,7 +63,7 @@ public final class ChronoKillShot {
 		float t = now - began;
 		if (player == null || t < -2.0F || t >= ChronoFlow.KILL_SHOT_TICKS || !player.isAlive() || player.position().distanceToSqr(fell) > 400.0
 			|| minecraft.getCameraEntity() != player || minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK
-			|| UltimateCinematic.filming() || BeamCinematic.running()) {
+			|| UltimateCinematic.filming() || BeamCinematic.running() || com.jaymospowers.client.FilmPrefs.skipped()) {
 			fell = null;
 			return null;
 		}
@@ -67,6 +72,8 @@ public final class ChronoKillShot {
 		}
 		float share = Mth.clamp(Math.min(t / IN, (ChronoFlow.KILL_SHOT_TICKS - t) / OUT), 0.0F, 1.0F);
 		share = share * share * (3.0F - 2.0F * share);
+		// Reduced motion: it cuts in and out instead of gliding (FilmPrefs#cut)
+		share = com.jaymospowers.client.FilmPrefs.cut(share);
 		if (!Float.isNaN(cut)) {
 			share *= 1.0F - Mth.clamp((now - cut) / CUT, 0.0F, 1.0F);
 		}

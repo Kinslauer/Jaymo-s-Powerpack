@@ -91,6 +91,15 @@ public final class HandshakeCinematic {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
 		HandshakePose.Hand hand = self == null ? null : HandshakePose.hand(self.getId());
+		// the Films setting and the skip key leave it out: the hands still shake (Andy's accessibility picks, 2026-12-19)
+		if (running && MotionPrefs.filmSkipped()) {
+			skippedSince = since;
+			stop(minecraft);
+		}
+		if (hand != null && hand.state() == Handshakes.Hand.SHAKING && (hand.since() == skippedSince || !MotionPrefs.filmAllows(true))) {
+			hand = null;
+			linger = 0;
+		}
 		if (hand != null && hand.state() == Handshakes.Hand.SHAKING) {
 			if (!running) {
 				running = true;
@@ -126,6 +135,9 @@ public final class HandshakeCinematic {
 			bars = 0.0F;
 		}
 	}
+
+	/** The shake whose film was skipped (its start), so it isn't filmed again. */
+	private static long skippedSince = Long.MIN_VALUE;
 
 	private static void stop(Minecraft minecraft) {
 		if (running && viewBefore != null) {

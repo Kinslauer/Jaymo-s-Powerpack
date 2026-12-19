@@ -48,7 +48,12 @@ public final class RigSuitUpCamera {
 		RigMoves.Move move = self == null ? null : RigMoves.get(self);
 		boolean on = self != null && move != null && filmed(move.kind()) && !UltimateCinematic.filming() && self.hurtTime == 0
 			&& minecraft.level != null && minecraft.level.getGameTime() - move.start() < RigMoves.length(move.kind()) && start != -2L - move.start();
+		// the Films setting and the skip key leave it out (skipped: not filmed again, as when hurt); its camera swings round
+		// you, so Reduced motion keeps your own view (Andy's accessibility picks, 2026-12-19)
+		on &= com.jaymospowers.client.FilmPrefs.allows(true) && !com.jaymospowers.client.MotionSettings.reduced()
+			&& !(start >= 0L && com.jaymospowers.client.FilmPrefs.skipped());
 		if (on && start != move.start()) {
+			com.jaymospowers.client.FilmPrefs.drain();
 			start = move.start();
 			down = move.kind() == RigMoves.SUITDOWN;
 			if (viewBefore == null && minecraft.options.getCameraType().isFirstPerson()) {

@@ -1,0 +1,6 @@
+# Every film can be skipped, a Films setting, and Reduced motion cuts instead of sweeping
+- **Skip Film** (Backspace, the old "Skip Ultimate Cinematic" key, kept as bound) now ends every film that takes the camera: ultimates, the beam battle's swing, executions, the Rig's roundhouse and suit-up, Time Flow's kill shot, the kill moment and the Z Fighter's scene shots, and Kingdoms' films.
+- **Films: All / Only my own / None** (Settings page, Camera and motion; and Options, Accessibility): Only my own plays films of what you do yourself (your ultimate, execution, handshake, clash) and leaves out ones you only witness (someone else's ultimate, a boss's or a place's entrance, a Z Fighter arrival); None plays none. The moment always happens (the wormhole still lands, the boss still arrives).
+- **Reduced motion**: a moving shot holds its start and cuts to its end halfway (ultimates, the beam battle's later shots, Time Flow's kill shot); the beam battle's swing becomes a cut out to the wide shot and back; the Rig's spin and suit-up keep your own view, since a spin can't be cut.
+- FilmPrefs (new) holds the key, the setting and the cut; FilmsAccessibilityMixin adds the button to Options, Accessibility.
+- Andy's accessibility picks (2026-12-19). Built; not played.
