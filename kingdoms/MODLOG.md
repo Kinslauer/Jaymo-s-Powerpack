@@ -28235,3 +28235,11 @@ More field battles outside wars, on the same drawing up, camps, volleys, charges
 - **Horde days.** As a horde day dawns, each realm with a player within 256 blocks of its seat draws its host up 80 blocks outside its walls against the dead. The dead come half again as many as the realm's host: zombies (now and then a husk) with skeletons and strays behind, led by one in iron. The realm's archers loose fire arrows, and its horse never charges into the horde. The dead don't break until nearly all of them are down. The fight starts at once, with no night's camp. No spoils or banner come from the dead, and the dead send no heralds.
 - **A lord's challenge.** A lord or ruler who plants a banner in their realm's colours in the open (not within 96 blocks of any settlement, and not as a war claim) brings a herald of their realm walking up. He asks whom to call out: the nearest realms at war with yours, or camps within 600 blocks. Then he asks when: tomorrow at first light, or in three days. The field is where the banner stands, and you lead your host. The foe comes if its host is at least half the size of yours. If it won't come, it loses face: the word goes round, a war counts it for your side as a won field's credit, and you gain a little standing. A challenge fought in a war counts as any battle of that war. Outside a war, the winner takes a tenth of the loser's chest.
 - Players sworn to a realm aren't asked by the dead's side either (the dead send no heralds).
+
+## 0.23.56 (2026-12-19): Free blows, settled logs and the gift-eater look only at the mobs that matter (#3846)
+
+- Nothing changes in play.
+- Free blows (breaking off, polearms holding the line) look only at the loaded mobs that can strike at all, instead of every entity in every level each tick, and reuse last tick's map rather than making a new one (`Opportunity`).
+- Walking into a settled log looks only round the settled trees, instead of at every entity in the level every four ticks (`SettledTrees`).
+- The gift-eater looks for a gifted villager to eat from with a search for villagers within his reach, not a walk over every entity (`GiftEaters`).
+- Built by PR checks; not played.

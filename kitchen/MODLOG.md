@@ -5005,3 +5005,8 @@ Built; not played.
 
 - A carcass a butcher once failed to reach (fenced in, out of reach) was skipped by every butcher for the rest of the session, even after you dragged it into the open, and the list of such carcasses only grew. A butcher now skips it only while it still lies where he gave up; moved, it's fetched again. The list is cleared when the body is gone or the server stops (`corpse/Butchers`).
 - Built by PR checks; not played.
+
+## 0.9.71 (2026-12-19): NPCs' shoves and kicks at each other look only at mobs (#3846)
+
+- Nothing changes in play. The look a few times a second for NPCs close enough to shove, kick or bash the NPC they're fighting goes over the loaded mobs only, not every entity in every dimension (items, corpses, arrows) (`pw/combat/Bash`, Vanilla+).
+- Built by PR checks; not played.
