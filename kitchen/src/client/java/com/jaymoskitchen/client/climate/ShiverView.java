@@ -13,7 +13,8 @@ import net.minecraft.util.RandomSource;
  * three to five tiny quick in-and-out twitches, then a pause of one to three seconds, bigger and more often the colder
  * you are; and while a burst runs the camera trembles a little side to side. A hard shiver also keeps a faint tremble
  * between bursts. The twitch follows the game's FOV Effects slider and the tremble its Distortion Effects slider, so
- * either can be turned down or off. The field of view goes through {@code ShiverFovMixin}, the tremble through
+ * either can be turned down or off; Reduced motion stops both, and the screen shake strength scales the tremble
+ * ({@link com.jaymoskitchen.client.MotionPrefs}). The field of view goes through {@code ShiverFovMixin}, the tremble through
  * {@code ShiverCameraMixin}.
  */
 public final class ShiverView {
@@ -87,7 +88,7 @@ public final class ShiverView {
 	/** The field of view {@code fov}, narrowed by the twitch. */
 	public static float fov(float fov, float partialTicks) {
 		float s = strength(partialTicks);
-		if (s <= 0.0F) {
+		if (s <= 0.0F || com.jaymoskitchen.client.MotionPrefs.reduced()) {
 			return fov;
 		}
 		float depth = s <= 1.0F ? LIGHT_TWITCH * s : Mth.lerp(s - 1.0F, LIGHT_TWITCH, HARD_TWITCH);
@@ -105,7 +106,8 @@ public final class ShiverView {
 		boolean bursting = twitchesLeft > 0;
 		float amount = bursting ? (s <= 1.0F ? LIGHT_TREMBLE * s : Mth.lerp(s - 1.0F, LIGHT_TREMBLE, HARD_TREMBLE))
 			: Math.max(0.0F, s - 1.0F) * HARD_IDLE_TREMBLE;
-		amount *= minecraft.options.screenEffectScale().get().floatValue();
+		// Distortion Effects, Reduced motion and the shake strength all scale it (Andy's accessibility picks, 2026-12-19)
+		amount *= minecraft.options.screenEffectScale().get().floatValue() * com.jaymoskitchen.client.MotionPrefs.shake();
 		if (amount <= 0.0F) {
 			return;
 		}
