@@ -69,7 +69,7 @@ public final class WheelMode {
 		if (!tap()) {
 			return HeldKeys.up(key);
 		}
-		Screen screen = Minecraft.getInstance().screen;
+		Screen screen = Minecraft.getInstance().gui.screen();
 		Set<InputConstants.Key> pressed = screen == null ? null : PRESSED.get(screen);
 		return pressed != null && HeldKeys.up(key) && pressed.remove(key);
 	}
