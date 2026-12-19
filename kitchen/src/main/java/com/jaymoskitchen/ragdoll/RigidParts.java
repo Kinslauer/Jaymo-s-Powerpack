@@ -91,6 +91,8 @@ final class RigidParts {
 	/** How close ahead of a block a piston moves a part must be to be carried (blocks). */
 	private static final double PISTON_AHEAD = 0.3;
 	private boolean grounded;
+	/** Some part in water last step, none in lava and none carried by a current: it can float still (see {@link #afloat}). */
+	private boolean afloat;
 	/** A person's trunk or head on something (not just the feet): down, the fall over. */
 	private boolean trunkDown;
 	/** Being tipped over (see {@link #topple}): the speed it was given is its fall, not a knock. */
@@ -598,6 +600,14 @@ final class RigidParts {
 		return grounded;
 	}
 
+	/**
+	 * Whether the body floats in water no current carries (last step): held up by the water as the ground would hold it,
+	 * so once it stops moving it may sleep like a body lying on the ground.
+	 */
+	boolean afloat() {
+		return afloat;
+	}
+
 	/** Parts the body has lost (see RagdollBody#setLost): their boxes shrink to nothing and weigh next to nothing. */
 	void setLost(boolean[] lost) {
 		for (int part = 1; part < parts.length; part++) {
@@ -1024,6 +1034,7 @@ final class RigidParts {
 	private void fluids(RagdollBody body, RagdollWorld rw) {
 		boolean person = rig.shape == RagdollRig.Shape.HUMANOID;
 		boolean trunkWet = false;
+		boolean inWater = false, carried = false;
 		for (int i = 0; i < parts.length; i++) {
 			Body b = parts[i];
 			double h = b.halfHeight();
@@ -1046,6 +1057,7 @@ final class RigidParts {
 				+ (rw.fluid(b.x, b.y + h, b.z) != RagdollWorld.AIR ? 1 : 0);
 			under /= 3.0;
 			if (kind == RagdollWorld.LAVA) {
+				carried = true;
 				b.lift = LAVA_LIFT * under;
 				b.fluidDrag = LAVA_DRAG * under;
 				b.fluidSpinDrag = LAVA_SPIN_DRAG * under;
@@ -1055,15 +1067,18 @@ final class RigidParts {
 				b.fluidDrag = WATER_DRAG * under;
 				b.fluidSpinDrag = WATER_SPIN_DRAG * under;
 				trunkWet |= i == 0 && under > 0.0;
+				inWater = true;
 				// carried round by the current, up a soul sand column, down over magma
 				if (rw.current(b.x, b.y, b.z, flow) || rw.current(b.x, b.y - h, b.z, flow)) {
 					b.flowX = flow[0];
 					b.flowY = flow[1];
 					b.flowZ = flow[2];
+					carried |= flow[0] != 0.0 || flow[1] != 0.0 || flow[2] != 0.0;
 				}
 			}
 			island.wake();
 		}
+		afloat = inWater && !carried;
 		if (person && trunkWet) {
 			faceDown();
 		}
