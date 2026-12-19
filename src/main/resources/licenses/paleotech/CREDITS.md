@@ -32,3 +32,21 @@ What was taken and what was changed:
   packed ice now (now and then blue ice), every floor is snow, and the top is a solid ice roof: a plain cave in ice.
 - The piston door and its redstone are gone; a soul fire is set on the floor near the middle. Chests are empty (the
   game stocks them). The map's entities are not carried.
+
+**Seaside Plaza** ("PaleoTech Plaza"), by **PaleoTech**, a world on CurseForge (the `PaleoTech_Plaza_Java.zip` world,
+Minecraft 1.21.8). Same licence and permission as above.
+
+Shipped as `data/jaymospowers/structure/strand/part_0.nbt`, `part_1.nbt` and `part_2.nbt`, the Strand, a ruined seaside
+district of the Chrono future just past the city (`power/chrono/future/FutureStrand`). Cut with
+`tools/paleotech_steadings/cut.py strand_0.json` (and `strand_1`, `strand_2`). In the game and the lore it is only the
+Strand; the map's name is never used.
+
+What was taken and what was changed:
+- The whole seafront: the row of shops, the hall over the square, the tram road, the beach, the fairground pier and
+  the sea round it, a 650 by 267 block stretch from the seabed up. The jungle hill behind the shops is left out (the
+  ruined city stands there instead), and of the land's own ground only its top three blocks are kept.
+- The signs that named the map or thanked its subscribers are blank, the welcome sign names the Strand, and signed
+  dates and names are wiped. Campfires are out, mob spawners and barriers are gone, chests and barrels are empty (the
+  game stocks some of them), and the diamond, emerald and heart of the sea are taken out of their frames.
+- In the game it decays like the rest of the future (broken glass, dead lights, moss, wrecked cars) and the dead nest
+  in its shops.

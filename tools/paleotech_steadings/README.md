@@ -45,3 +45,14 @@ Powers' Frostborn den (the Chrono future) is the Fortress map's rooms under its 
     python3 ice_den.py frost_den.json   # writes src/main/resources/data/jaymospowers/structure/frost_den.nbt
 
 It prints the shaft's column and floor; `FrostDens`' SHAFT_X, SHAFT_Z and SHAFT_STAND must match them.
+
+Powers' Strand (the Chrono future) is the Seaside Plaza map's whole seafront, cut in three pieces (a structure's
+pieces only reach eight chunks from its start):
+
+    python3 cut3d.py "<PaleoTech Plaza>" area/plaza -270 30 -40 400 160 250
+    python3 built2.py area/plaza
+    python3 cut.py strand_0.json && python3 cut.py strand_1.json && python3 cut.py strand_2.json
+
+`north` keeps, north of its line, only the build's own footprint in its boxes (the hall; the shops' backs), so the
+jungle hill behind is left to the world; `sign_text`, `unlit` and `frame_strip` wipe signs, put out campfires and empty
+frames. `FutureStrand`'s PART_X, PART_W, HEIGHT and DEPTH must match the pieces' boxes.

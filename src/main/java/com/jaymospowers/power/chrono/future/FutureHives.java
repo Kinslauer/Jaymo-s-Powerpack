@@ -106,7 +106,13 @@ public final class FutureHives {
 	 * ({@link MawHoldouts#HIVES}).
 	 */
 	record Grid(int cell, int margin, float chance, long salt, java.util.function.BiPredicate<ServerLevel, BlockPos> clear,
-		java.util.function.BiPredicate<ServerLevel, ChunkPos> ready) {
+		java.util.function.BiPredicate<ServerLevel, ChunkPos> ready,
+		java.util.function.@Nullable BiFunction<Integer, Integer, @Nullable BlockPos> fixed) {
+		/** (Spots at random in each square; with {@code fixed}, a square's spot is the one it gives, or none: the Strand's.) */
+		Grid(int cell, int margin, float chance, long salt, java.util.function.BiPredicate<ServerLevel, BlockPos> clear,
+			java.util.function.BiPredicate<ServerLevel, ChunkPos> ready) {
+			this(cell, margin, chance, salt, clear, ready, null);
+		}
 	}
 
 	/** Los Perrito's: the holdouts' squares, never near a holdout's spot or the workshop, on ground the ruins have had. */
@@ -115,6 +121,10 @@ public final class FutureHives {
 
 	/** The spot of the square ({@code cellX}, {@code cellZ}) on {@code grid}, or null if that square has no hive. */
 	static @Nullable BlockPos anchor(ServerLevel level, Grid grid, int cellX, int cellZ) {
+		if (grid.fixed() != null) {
+			BlockPos fixed = grid.fixed().apply(cellX, cellZ);
+			return fixed != null && grid.clear().test(level, fixed) ? fixed : null;
+		}
 		long h = level.getSeed() ^ cellX * 0x632BE59BD9B4E019L ^ cellZ * 0x85157AF5L ^ grid.salt();
 		RandomSource random = RandomSource.create(h);
 		if (random.nextFloat() >= grid.chance()) {
@@ -184,7 +194,7 @@ public final class FutureHives {
 	}
 
 	/** In the future: never near a holdout's spot (this square's or a neighbour's) or the workshop. */
-	private static boolean clearInFuture(ServerLevel level, BlockPos spot) {
+	static boolean clearInFuture(ServerLevel level, BlockPos spot) {
 		int cellX = Math.floorDiv(spot.getX(), FutureHoldouts.CELL), cellZ = Math.floorDiv(spot.getZ(), FutureHoldouts.CELL);
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {

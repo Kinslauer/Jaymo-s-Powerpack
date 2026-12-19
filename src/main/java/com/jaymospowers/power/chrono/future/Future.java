@@ -175,6 +175,7 @@ public final class Future {
 		FutureSurvivorMachines.init();
 		StrikeTeams.init();
 		FutureCities.init();
+		FutureStrand.init();
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> register(dispatcher));
 	}
 

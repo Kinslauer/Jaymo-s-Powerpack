@@ -156,7 +156,7 @@ public final class FutureHoldouts {
 
 	/** The ground round {@code pos} is loaded, and the ruins have had their way with it (so they won't undo the camp). */
 	static boolean ready(ServerLevel level, ChunkPos pos) {
-		if (!FutureCities.LOADED && !FutureRuins.onIsland(pos)) {
+		if (!FutureCities.LOADED && !FutureRuins.onIsland(pos) && !FutureStrand.covers(pos)) {
 			return false;
 		}
 		for (int dx = -LOADED_ROUND; dx <= LOADED_ROUND; dx++) {
