@@ -1198,5 +1198,9 @@
   "message.jaymoskingdoms.hollow.turned.skeleton": "You feel light. Too light. There's very little left of you to feel.",
   "message.jaymoskingdoms.hollow.turned.wraith": "The cold went in and never came out. Your edges blur.",
   "message.jaymoskingdoms.hollow.turned.pallid": "The dead took you with them, a little way. You came back grey.",
-  "message.jaymoskingdoms.retaliation.talked_down": "You talked the one you struck out of it. The rest let it go too."
+  "message.jaymoskingdoms.retaliation.talked_down": "You talked the one you struck out of it. The rest let it go too.",
+  "message.jaymoskingdoms.seized.bandits": "Masked bandits have seized the castle of %s! The band of %s holds its hall, and its ruler holds out in the cellar under the throne.",
+  "message.jaymoskingdoms.seized.pretender": "A pretender and his sellswords have seized the castle of %s! The band of %s holds its hall, and its ruler holds out in the cellar under the throne.",
+  "message.jaymoskingdoms.seized.retaken": "The castle of %s is taken back, and its ruler sits the throne again.",
+  "message.jaymoskingdoms.seized.bought_off": "%s has bought its castle back from the band of %s, at a heavy price."
 }
