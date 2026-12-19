@@ -17618,3 +17618,9 @@ hordes, like the city".
 - **Holds bound to a mouse button work**: wheels and menus that close on letting go, Sneak-zoom, the dodge key, ready moves, meditate, the Chrono rewind hold, the symbiote screen and the nanite wheel read mouse buttons as well as keys now (`HeldKeys`, through SDL like the game). Mouse button names in move hints (LMB/RMB/MMB) were off by one and are fixed.
 - **Left Alt** only dodges while Dodge is bound to it; rebinding Dodge frees Left Alt.
 - Built; not played.
+
+## 0.37.4 (2026-12-19): Hide Lightning Flashes softens our flashes too (#3870)
+
+- **Hide Lightning Flashes** (Options, Accessibility): while it's on, our flashes act as the Flashes setting's Soft at least (no whiteout over two-thirds, impact frames one soft dark beat, no fast blinking), even with Flashes on Full. Off and Soft are kept as set. The Settings page still shows your own choice.
+- FlashSettings.effective is the setting as it acts.
+- Andy's accessibility picks (2026-12-19). Built; not played.
