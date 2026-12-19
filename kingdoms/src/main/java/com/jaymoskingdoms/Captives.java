@@ -156,6 +156,8 @@ public final class Captives {
 
 	/** On a villager: they're a captive (bound or being led home). Saved. */
 	static final AttachmentType<Captive> CAPTIVE = AttachmentRegistry.create(JaymosKingdoms.id("captive"), builder -> builder.persistent(Captive.CODEC));
+	/** (Andy 2026-12-18, picks h2 and h3) On a captive: they know the way home from here on (they knew the land, or asked a local, {@link HomeWay}). Saved. */
+	static final AttachmentType<Boolean> KNOWS_WAY = AttachmentRegistry.create(JaymosKingdoms.id("knows_way_home"), builder -> builder.persistent(Codec.BOOL));
 	/** On a villager while in chains: synced, so clients know a right-click goes to us (and opens no MCA screen). */
 	public static final AttachmentType<Boolean> BOUND = AttachmentRegistry.create(JaymosKingdoms.id("bound"),
 		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
@@ -516,9 +518,15 @@ public final class Captives {
 				case ROYAL -> "royal";
 				default -> "folk";
 			};
-			words = Component.translatable("talk.jaymoskingdoms.captive.ask." + who, home.name(), far(v, home), Directions.heading(v.position(), Vec3.atCenterOf(home.seat())));
 			take = Component.translatable("talk.jaymoskingdoms.captive.take", home.name());
-			pointed = Directions.heading(v.position(), Vec3.atCenterOf(home.seat()));
+			Vec3 seat = Vec3.atCenterOf(home.seat());
+			if (HomeWay.knows(v, HomeWay.flat(v.position(), seat))) {
+				words = Component.translatable("talk.jaymoskingdoms.captive.ask." + who, home.name(), far(v, home), Directions.heading(v.position(), seat));
+				pointed = Directions.heading(v.position(), seat);
+			} else {
+				// (Andy's pick h2) taken too far to know the way from here: they name home, but can't say which way it lies
+				words = Component.translatable("talk.jaymoskingdoms.captive.ask." + who + ".lost", home.name());
+			}
 		} else {
 			// (their home is gone, or they were taken from nowhere: any town that will have them will do)
 			Faction near = nearestSettlement(level.getServer(), v.blockPosition());
@@ -572,8 +580,8 @@ public final class Captives {
 			more.add(words);
 		}
 		if (!Languages.understands(player, v)) {
-			more.add(pointed == null ? Component.translatable("talk.jaymoskingdoms.captive.gesture.nowhere")
-				: Component.translatable("talk.jaymoskingdoms.captive.gesture", pointed));
+			more.add(pointed != null ? Component.translatable("talk.jaymoskingdoms.captive.gesture", pointed)
+				: Component.translatable(home != null ? "talk.jaymoskingdoms.captive.gesture.lost" : "talk.jaymoskingdoms.captive.gesture.nowhere"));
 		}
 		Menus.askNow(player, v, greeting != null ? greeting : words, more, choices);
 	}
@@ -768,6 +776,10 @@ public final class Captives {
 		if (now - c.since() >= ESCORT_TICKS) {
 			lose(v, p);
 			return;
+		}
+		if (!homeless) {
+			// (Andy's picks h2, h3) lost on the way: they know the land as it nears, or ask a local in a town you bring them to
+			HomeWay.onTheWay(level, v, home, here, p, now);
 		}
 		if (v.getVehicle() == p || Doubles.leads(level, v, home, p)) {
 			// (carried home on their rescuer, or led by the one whose life they stole)

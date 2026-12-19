@@ -53,6 +53,9 @@ import org.jspecify.annotations.Nullable;
  * walks you ({@link #whyNot}: a post, dislike, work in hand, a child after dark, a grown one turning in); every refusal
  * and every walk cut short says why ({@code nowalk.*}, {@code stop.*}) and points the rest of the way; a word now and
  * then on the way; and at the end the one you came for turns to greet you, followed if they'd moved off.
+ * <p>(Andy 2026-12-18, picks h1-h4) And Your Home: in their own town they point or walk you to their house, away from it
+ * they tell you which way their town lies, and a freed captive may not know ({@link HomeWay}). That one needs no shared
+ * tongue: they point, and the rest is heard word by word ({@link Languages#SIMPLE_COMMANDS}).
  */
 public final class Directions {
 	/** MCA's command from a place on Interact's Ask the Way page ({@code way.<place>}). */
@@ -111,7 +114,9 @@ public final class Directions {
 		NEWS("news"),
 		/** (Andy's water picks a1 and a3) the town's well, and the nearest spring ({@link Wells}) */
 		WELL("well"),
-		SPRING("spring");
+		SPRING("spring"),
+		/** (Andy 2026-12-18, h1) their own home ({@link HomeWay}) */
+		HOME(HomeWay.KEY);
 
 		final String key;
 		final List<ResourceKey<VillagerProfession>> jobs;
@@ -203,6 +208,11 @@ public final class Directions {
 		return v.isAlive() && !Crewmen.tagged(v);
 	}
 
+	/** {@code v} turns and points at {@code at} for a moment ({@link HomeWay}). */
+	static void pointAt(Villager v, Vec3 at) {
+		POINTING.put(v, new Point(at, v.level().getGameTime() + POINT_TICKS));
+	}
+
 	/** {@code v} is walking someone somewhere or pointing the way (their day's routine leaves them be). */
 	static boolean guiding(Villager v) {
 		return LEADS.containsKey(v) || POINTING.containsKey(v);
@@ -230,6 +240,13 @@ public final class Directions {
 		if (place == Place.NEWS) {
 			return news(level, v, random);
 		}
+		if (place == Place.HOME) {
+			// (away from home, or with none: which way it lies, or that they don't know)
+			Component away = HomeWay.answer(level, player, v, random);
+			if (away != null) {
+				return away;
+			}
+		}
 		Found found = find(level, v, place);
 		if (found == null) {
 			return Component.translatable("directions.jaymoskingdoms.none." + place.key);
@@ -240,12 +257,18 @@ public final class Directions {
 		if (Liars.lies(v, Liars.Kind.LEAD)) {
 			// a false lead: pointed the wrong way, and a sharp ear hears it in the telling
 			Liars.tell(player, v, Liars.Kind.LEAD);
-			return point(v, Liars.misdirect(found, v), random, "point");
+			return point(v, place, Liars.misdirect(found, v), random, "point");
 		}
 		double far = Math.sqrt(found.pos().distToCenterSqr(v.position()));
 		boolean asleep = found.who() instanceof PathfinderMob m && m.isSleeping();
+		if (place == Place.HOME && !Languages.understands(player, v)) {
+			// (h4) no shared tongue: they turn and point at their house, and the rest is in their tongue
+			Component told = point(v, place, found, random, "point");
+			return HomeWay.gestured(player, v, Component.translatable("directions.jaymoskingdoms.home.gesture",
+				heading(v.position(), Vec3.atCenterOf(found.pos()))), told);
+		}
 		if (far <= POINT_ONLY || asleep) {
-			return point(v, found, random, asleep ? "asleep" : "point");
+			return point(v, place, found, random, asleep ? "asleep" : "point");
 		}
 		// (Andy 2026-12-09) one who won't walk you says why, then points the way
 		String why = far > GUIDE_RANGE ? "far" : whyNot(level, v, player);
@@ -256,9 +279,9 @@ public final class Directions {
 			// (g1) their "Follow me" is the last word of the talk: no going back to the wheel, they set off as you step away
 			Conversations.ends(player, v);
 			level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 1.0F, v.isBaby() ? 1.4F : 1.0F);
-			return Component.translatable(line("guide", random), found.name());
+			return Component.translatable(line(place, "guide", random), found.name());
 		}
-		return Component.translatable(line("nowalk." + why, random)).append(" ").append(point(v, found, random, "point"));
+		return Component.translatable(line("nowalk." + why, random)).append(" ").append(point(v, place, found, random, "point"));
 	}
 
 	/**
@@ -308,14 +331,14 @@ public final class Directions {
 		"following", "staying", "riding", "playing", "grieving", "sheltering");
 
 	/** They turn to face it; what they say of where it is. */
-	private static Component point(Villager v, Found found, RandomSource random, String kind) {
+	private static Component point(Villager v, Place place, Found found, RandomSource random, String kind) {
 		Vec3 at = Vec3.atCenterOf(found.pos());
 		POINTING.put(v, new Point(at, v.level().getGameTime() + POINT_TICKS));
 		double far = Math.sqrt(found.pos().distToCenterSqr(v.position()));
 		if (far <= POINT_ONLY) {
-			return Component.translatable(line("close", random), found.name());
+			return Component.translatable(line(place, "close", random), found.name());
 		}
-		return Component.translatable(line(kind, random), found.name(), distance(far), heading(v.position(), at));
+		return Component.translatable(line(place, kind, random), found.name(), distance(far), heading(v.position(), at));
 	}
 
 	/** What's New?: the newest building they've put up (when, and where), or what's going up now, or nothing. */
@@ -387,6 +410,10 @@ public final class Directions {
 				return new Found(Wells.middle(b), null, Component.translatable(Wells.fouled(level, b)
 					? "directions.jaymoskingdoms.the.fouled_well" : "directions.jaymoskingdoms.the.well"));
 			}
+			case HOME -> {
+				// (h1) in their own town: their house (HomeWay.answer has told of it when they're away)
+				return HomeWay.house(level, v);
+			}
 			case SPRING -> {
 				BlockPos rock = Wells.nearestSpring(level, v.blockPosition(), Wells.SPRING_FAR);
 				return rock == null ? null : new Found(rock.above(), null, Component.translatable("directions.jaymoskingdoms.the.spring"));
@@ -440,6 +467,15 @@ public final class Directions {
 
 	private static String line(String kind, RandomSource random) {
 		return "directions.jaymoskingdoms." + kind + "." + random.nextInt(LINES);
+	}
+
+	/** Lines of their own for showing you their house ({@code directions.jaymoskingdoms.home.<kind>.N}). */
+	private static final java.util.Set<String> HOME_KINDS = java.util.Set.of("point", "close", "guide", "arrive", "rest", "chat",
+		"walk.on", "walk.far", "walk.never");
+
+	/** {@link #line(String, RandomSource)}, in the words for {@code place}: their own house has its own. */
+	private static String line(Place place, String kind, RandomSource random) {
+		return place == Place.HOME && HOME_KINDS.contains(kind) ? line("home." + kind, random) : line(kind, random);
 	}
 
 	/** A speech bubble over them, for the asker alone. */
@@ -603,7 +639,7 @@ public final class Directions {
 			// (g7) a word on the way: what you're passing, or of the one you're going to
 			lead.chatted = now + random.nextInt(CHAT_TICKS / 2);
 			Component passing = passing(level, v, lead);
-			say(v, player, passing != null ? passing
+			say(v, player, passing != null ? passing : lead.place == Place.HOME ? Component.translatable(line(Place.HOME, "chat", random))
 				: Component.translatable("directions.jaymoskingdoms.chat." + random.nextInt(CHAT_LINES), lead.name));
 		}
 		return true;
@@ -676,7 +712,7 @@ public final class Directions {
 			POINTING.put(v, new Point(m.position(), level.getGameTime() + POINT_TICKS));
 			return;
 		}
-		say(v, player, Component.translatable(line("arrive", random), lead.name));
+		say(v, player, Component.translatable(line(lead.place, "arrive", random), lead.name));
 		POINTING.put(v, new Point(to, level.getGameTime() + POINT_TICKS));
 	}
 
@@ -694,11 +730,11 @@ public final class Directions {
 		switch (part) {
 			case "on" -> {
 				Conversations.ends(player, v);
-				McaCompat.talkSay(v, player, Component.translatable(line("walk.on", random), lead.name));
+				McaCompat.talkSay(v, player, Component.translatable(line(lead.place, "walk.on", random), lead.name));
 			}
 			case "far" -> {
 				Vec3 to = Vec3.atCenterOf(lead.to);
-				McaCompat.talkSay(v, player, Component.translatable(line("walk.far", random), lead.name,
+				McaCompat.talkSay(v, player, Component.translatable(line(lead.place, "walk.far", random), lead.name,
 					distance(to.distanceTo(v.position())), heading(v.position(), to)));
 			}
 			case "never" -> {
@@ -706,7 +742,7 @@ public final class Directions {
 				OpenTopics.close(v, player);
 				v.getNavigation().stop();
 				v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-				McaCompat.talkSay(v, player, Component.translatable(line("walk.never", random), lead.name));
+				McaCompat.talkSay(v, player, Component.translatable(line(lead.place, "walk.never", random), lead.name));
 			}
 			default -> {
 			}
@@ -717,7 +753,7 @@ public final class Directions {
 	private static boolean stop(Villager v, ServerPlayer player, Lead lead, RandomSource random, String why) {
 		v.getNavigation().stop();
 		v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-		Component rest = point(v, new Found(lead.to, null, lead.name), random, "rest");
+		Component rest = point(v, lead.place, new Found(lead.to, null, lead.name), random, "rest");
 		say(v, player, Component.translatable(line("stop." + why, random)).append(" ").append(rest));
 		return false;
 	}
