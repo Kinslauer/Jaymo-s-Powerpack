@@ -52,16 +52,59 @@ public final class NanoNpcs {
 		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 	/** How long each risen body has been down on the ground, clear of walls (ticks). */
 	private static final java.util.Map<Integer, Integer> GROUNDED = new java.util.HashMap<>();
+	/**
+	 * The nanite bodies loaded in any level, so the fighting tick needn't walk every entity: filled as they load (looked at
+	 * at the end of the level's tick, once everything that tags a body as it comes in, such as Kingdoms' heritage, has had
+	 * its turn), and by a look over the whole level every {@link #RESCAN_EVERY} ticks for those given a nanite tag later on.
+	 */
+	private static final java.util.Set<Mob> BODIES = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+	/** The mobs come into a level since its last tick, to be looked at for nanite tags. */
+	private static final java.util.Set<Mob> FRESH = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+	/** How often the whole level is looked over for bodies tagged after they loaded (ticks). */
+	static final int RESCAN_EVERY = 20;
 
 	private NanoNpcs() {
 	}
 
 	public static void init() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob) {
+				FRESH.add(mob);
+			}
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			FRESH.remove(entity);
+			BODIES.remove(entity);
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			if (!FRESH.isEmpty()) {
+				for (java.util.Iterator<Mob> it = FRESH.iterator(); it.hasNext();) {
+					final Mob mob = it.next();
+					if (mob.level() == level) {
+						it.remove();
+						if (mob.isAlive() && nanite(mob)) {
+							BODIES.add(mob);
+						}
+					}
+				}
+			}
+			if (level.getGameTime() % RESCAN_EVERY == 0) {
+				for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+					if (entity instanceof Mob mob && mob.isAlive() && nanite(mob)) {
+						BODIES.add(mob);
+					}
+				}
+			}
+			if (BODIES.isEmpty()) {
+				return;
+			}
 			// gathered first: a blow that kills drops loot and experience, which joins the world mid-walk
 			final java.util.List<Mob> fighters = new java.util.ArrayList<>();
-			for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
-				if (entity instanceof Mob mob && mob.isAlive() && nanite(mob)) {
+			for (java.util.Iterator<Mob> it = BODIES.iterator(); it.hasNext();) {
+				final Mob mob = it.next();
+				if (mob.isRemoved() || !nanite(mob)) {
+					it.remove();
+				} else if (mob.level() == level && mob.isAlive()) {
 					fighters.add(mob);
 				}
 			}
@@ -71,7 +114,11 @@ public final class NanoNpcs {
 				}
 			}
 		});
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> GROUNDED.clear());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			GROUNDED.clear();
+			BODIES.clear();
+			FRESH.clear();
+		});
 	}
 
 	/** One tick of a nanite body's fighting: the long punch, a barrage after it, and (Swarm folk) rising over a wall. */
