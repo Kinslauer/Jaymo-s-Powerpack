@@ -50,6 +50,12 @@ public final class HurtCauseHud {
 	static final int CAUSE_GAP_TICKS = 200;
 	/** The lines' row in the zone under the crosshair ({@link HudZones#BELOW}: after the hold bars' 21), and how far apart they are (pixels). */
 	static final int ROW = 30, LINE_GAP = 10;
+	/**
+	 * In combat mode (Andy's pick k7, 2026-12-19) the lines sit twice as far under the middle as {@link #ROW} puts them, clear
+	 * of the lock's arrows, and the red side mark round the crosshair isn't drawn (the blood on the screen's edge already
+	 * shows the side a blow came from).
+	 */
+	static final int COMBAT_ROW = ROW * 2 + HudZones.BELOW_TOP;
 	/** Their colour. */
 	static final int LINE_RGB = 0xFF5050;
 	/** A side mark stays this long (ticks), and sits this far out from the crosshair, this wide (degrees) and this thick (pixels). */
@@ -179,7 +185,8 @@ public final class HurtCauseHud {
 				width = Math.max(width, font.width(line.text()));
 			}
 			// (the zone under the crosshair, after the hold bars: it keeps clear of the bars, the guard and the rest)
-			int[] at = HudZones.place(HudZones.BELOW, "jaymospowers:hurt_cause", ROW, width, LINES.size() * LINE_GAP - 1);
+			int row = com.jaymospowers.client.combat.FightingClient.active() ? COMBAT_ROW : ROW;
+			int[] at = HudZones.place(HudZones.BELOW, "jaymospowers:hurt_cause", row, width, LINES.size() * LINE_GAP - 1);
 			if (at != null) {
 				int mid = at[0] + width / 2, y = at[1];
 				for (Line line : LINES) {
@@ -191,7 +198,7 @@ public final class HurtCauseHud {
 				}
 			}
 		}
-		if (HudZones.hidden()) {
+		if (HudZones.hidden() || com.jaymospowers.client.combat.FightingClient.active()) {
 			return;
 		}
 		float yaw = player.getViewYRot(partial);

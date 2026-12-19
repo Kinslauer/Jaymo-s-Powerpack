@@ -602,16 +602,76 @@ public final class WebPowerClient implements PowerClient {
 
 	private static final int RETICLE_LIVE = 0xFFFFFFFF;
 	private static final int RETICLE_ASSIST = 0xFFF06A72;
-	private static final int RETICLE_NONE = 0x50FFFFFF;
 	private static final int RETICLE_ATTACHED = 0xFFE0303A;
 	/** A creature, player or corpse an R/G web would stick to. */
 	private static final int RETICLE_TARGET = 0xFFFFD040;
+	/** Something the tendrils can take. */
+	private static final int RETICLE_GRAB = 0xFFE02020;
+	/**
+	 * How far out the corner ticks sit (gui pixels): clear of the plain crosshair's arms (vanilla's reach 7 from the middle),
+	 * so the two never touch (Andy's pick w1, 2026-12-19).
+	 */
+	static final int RETICLE_REACH = 11;
 
-	/** Something the tendrils can take: the crosshair goes red. */
-	private static void grabMark(GuiGraphicsExtractor graphics, int cx, int cy) {
-		graphics.fill(cx - 5, cy, cx + 6, cy + 1, 0xFFE02020);
-		graphics.fill(cx, cy - 5, cx + 1, cy + 6, 0xFFE02020);
-		graphics.outline(cx - 3, cy - 3, 7, 7, 0xC0E02020);
+	/**
+	 * Andy (2026-12-19, "the crosshair with web is too busy"; picks w1 to w3): Web's mark is one thing, the four corner ticks
+	 * round your usual crosshair, and what it means is told by their colour alone: white a web anchor in reach, pink an
+	 * assisted one, red while a web holds (a swing or a pull), gold a creature, player or corpse an R or G web would stick
+	 * to, and red one the tendrils would grab. No diamond and no second cross on top any more. On foot the anchor's white
+	 * and pink show only while a web key (R, G, V, or Z) is held; gold and red show on foot too. None of it in combat mode
+	 * (pick c5), nor while you're downed, out cold or carried.
+	 */
+	private int reticleColour(LocalPlayer player) {
+		if (!reticleUp(player)) {
+			return 0;
+		}
+		if (grabAim != null) {
+			return RETICLE_GRAB;
+		}
+		if (webAim != null) {
+			return RETICLE_TARGET;
+		}
+		if (swing.attached() || swing.pull != null) {
+			return RETICLE_ATTACHED;
+		}
+		if (preview == null || player.onGround() && !webKeyHeld()) {
+			return 0;
+		}
+		return preview.assisted() ? RETICLE_ASSIST : RETICLE_LIVE;
+	}
+
+	/** Whether any of Web's marks can show: out of combat mode, and not downed, knocked out, fainted or carried. */
+	private static boolean reticleUp(LocalPlayer player) {
+		return !com.jaymospowers.client.combat.FightingClient.active() && !com.jaymospowers.core.wounds.Downed.isDowned(player)
+			&& com.jaymospowers.core.wounds.Downed.awake(player) && !com.jaymospowers.core.wounds.Fainting.is(player)
+			&& !com.jaymospowers.core.Carry.isCarried(player);
+	}
+
+	/** A web key held: R or G (the webs), V (the loaded move) or Z (the zip). */
+	private static boolean webKeyHeld() {
+		net.minecraft.client.KeyMapping mode = JaymosPowersClient.modeKey();
+		return JaymosPowersClient.keyMapping(PowerKey.ABILITY_1).isDown() || JaymosPowersClient.keyMapping(PowerKey.ABILITY_2).isDown()
+			|| JaymosPowersClient.keyMapping(PowerKey.ABILITY_3).isDown() || mode != null && mode.isDown();
+	}
+
+	/**
+	 * Whether Web's ticks are gold or red now (a creature in a web's reach, or one the tendrils would grab): the action hint
+	 * beside the crosshair ({@code ContextHints}) stands aside then (Andy's pick w4, 2026-12-19).
+	 */
+	public static boolean ticksLit(@Nullable LocalPlayer player) {
+		if (player == null || INSTANCE.grabAim == null && (INSTANCE.webAim == null || !isActive(player))) {
+			return false;
+		}
+		return reticleUp(player) && (isActive(player) || com.jaymospowers.power.web.WebSymbiote.isBonded(player));
+	}
+
+	/** The four corner ticks round the middle, in {@code color}. */
+	private static void ticks(GuiGraphicsExtractor graphics, int color) {
+		int cx = graphics.guiWidth() / 2, cy = graphics.guiHeight() / 2, r = RETICLE_REACH;
+		corner(graphics, cx - r, cy - r, 1, 1, color);
+		corner(graphics, cx + r, cy - r, -1, 1, color);
+		corner(graphics, cx - r, cy + r, 1, -1, color);
+		corner(graphics, cx + r, cy + r, -1, -1, color);
 	}
 
 	/**
@@ -622,8 +682,8 @@ public final class WebPowerClient implements PowerClient {
 		if (isActive(player) || !com.jaymospowers.power.web.WebSymbiote.isBonded(player)) {
 			return;
 		}
-		if (INSTANCE.grabAim != null && !com.jaymospowers.client.combat.FightingClient.active()) {
-			grabMark(graphics, graphics.guiWidth() / 2, graphics.guiHeight() / 2);
+		if (INSTANCE.grabAim != null && reticleUp(player)) {
+			ticks(graphics, RETICLE_GRAB);
 		}
 		WebSymbioteClient.renderHud(graphics, player);
 	}
@@ -631,45 +691,11 @@ public final class WebPowerClient implements PowerClient {
 	@Override
 	public void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta, LocalPlayer player) {
 		Minecraft minecraft = Minecraft.getInstance();
-		int cx = graphics.guiWidth() / 2;
-		int cy = graphics.guiHeight() / 2;
 
-		// anchor reticle: four corner ticks around the crosshair; none of it in combat mode (Andy 2026-12-19, pick c5: only
-		// the lock's arrows and the blow warnings there)
-		boolean reticle = !com.jaymospowers.client.combat.FightingClient.active();
-		int color;
-		int r;
-		if (swing.attached() || swing.pull != null) {
-			color = RETICLE_ATTACHED;
-			r = 5;
-		} else if (preview == null) {
-			// nothing in reach: no box at all
-			color = 0;
-			r = 7;
-		} else {
-			color = preview.assisted() ? RETICLE_ASSIST : RETICLE_LIVE;
-			r = 6;
-		}
-		if (reticle) {
-			corner(graphics, cx - r, cy - r, 1, 1, color);
-			corner(graphics, cx + r, cy - r, -1, 1, color);
-			corner(graphics, cx - r, cy + r, 1, -1, color);
-			corner(graphics, cx + r, cy + r, -1, -1, color);
-		}
-		if (webAim != null && reticle) {
-			// a creature, player or corpse in reach of a web: the crosshair lights up, a diamond round it
-			int lit = RETICLE_TARGET;
-			graphics.fill(cx - 4, cy, cx + 5, cy + 1, lit);
-			graphics.fill(cx, cy - 4, cx + 1, cy + 5, lit);
-			for (int i = 0; i <= 7; i++) {
-				graphics.fill(cx - 7 + i, cy - i, cx - 6 + i, cy - i + 1, lit);
-				graphics.fill(cx - 7 + i, cy + i, cx - 6 + i, cy + i + 1, lit);
-				graphics.fill(cx + 7 - i, cy - i, cx + 8 - i, cy - i + 1, lit);
-				graphics.fill(cx + 7 - i, cy + i, cx + 8 - i, cy + i + 1, lit);
-			}
-		}
-		if (grabAim != null && reticle) {
-			grabMark(graphics, cx, cy);
+		// Web's mark: the four corner ticks round the crosshair, their colour saying what a web would do (reticleColour)
+		int color = reticleColour(player);
+		if (color != 0) {
+			ticks(graphics, color);
 		}
 
 		// cooldown chips right of the hotbar (same corner and style as Wind Control's)

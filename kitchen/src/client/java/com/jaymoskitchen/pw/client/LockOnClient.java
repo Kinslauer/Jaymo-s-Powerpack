@@ -101,6 +101,15 @@ public final class LockOnClient {
 	static final double SCROLL_STEP = 1.0;
 	/** The social lock's dot: its half size in pixels (a dot 3 across), and its colour unless Kingdoms tints it. */
 	static final int DOT = 1;
+	/**
+	 * A fight's dot follows the body part it's on with this lag (milliseconds, the time constant): all but there in three
+	 * times it (Andy's pick k4, 2026-12-19: "catching up within about a tenth of a second").
+	 */
+	static final float STEADY_MS = 35.0F;
+	/** Where a fight's dot is drawn (gliding after the body part), on whom, and when it was last moved. */
+	private static float steadyX = -1.0F, steadyY = -1.0F;
+	private static int steadyFor = -1;
+	private static long steadyAt;
 	static final int DOT_COLOR = 0xFFFFFFFF;
 	/** The dot's outline, so it shows on snow and sky. */
 	static final int DOT_EDGE = 0x90000000;
@@ -495,6 +504,7 @@ public final class LockOnClient {
 		markX = -1;
 		markY = -1;
 		if (target == null || player == null) {
+			steadyX = steadyY = -1.0F;
 			return;
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
@@ -506,6 +516,7 @@ public final class LockOnClient {
 		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
 		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
 		if (z < 0.1) {
+			steadyX = steadyY = -1.0F;
 			return;
 		}
 		double x = d.x * left.x() + d.y * left.y() + d.z * left.z();
@@ -514,6 +525,25 @@ public final class LockOnClient {
 		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		int sx = (int)(w / 2.0 * (1.0 - x / z / (tan * w / h)));
 		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
+		if (!soft()) {
+			// (Andy 2026-12-19, his pick k4 for Reason, and o1: Vanilla+ too) a fight's dot glides after the body part rather
+			// than snapping to it each frame, so it doesn't shake with the foe's swings and steps
+			long nowMs = net.minecraft.util.Util.getMillis();
+			if (target.getId() != steadyFor || steadyX < 0.0F) {
+				steadyFor = target.getId();
+				steadyX = sx;
+				steadyY = sy;
+			} else {
+				float k = 1.0F - (float) Math.exp(-Math.max(0L, nowMs - steadyAt) / STEADY_MS);
+				steadyX += (sx - steadyX) * k;
+				steadyY += (sy - steadyY) * k;
+			}
+			steadyAt = nowMs;
+			sx = Math.round(steadyX);
+			sy = Math.round(steadyY);
+		} else {
+			steadyX = steadyY = -1.0F;
+		}
 		markX = sx;
 		markY = sy;
 		// Andy (Vanilla+, 2026-12-10: "remove the torso label on the lockon? since theres no hails it can just use the dot"):

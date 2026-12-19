@@ -23,14 +23,22 @@ import net.minecraft.world.item.ProjectileWeaponItem;
  * Flicking the weapon's side with the mouse ({@link Sides}; Andy's KingdomCome: Combat - Continue picks, 2026-12-18). In
  * combat mode, locked on to a foe, the mouse no longer turns the view, which the lock holds on them: a short flick puts
  * the weapon up, left, right or down ({@link #THRESHOLD}, then {@link #COOLDOWN_TICKS} before the next), and the next
- * click throws the blow from there (s1, s3). A big turn ({@link #SWITCH_DEGREES} within {@link #SWITCH_TICKS}) moves the
- * lock to the next foe that way, or lets go if there's none (s2). After each blow the side flips (s5). The side shows as a
- * star of four small marks round the lock's dot, the one held lit (s4), and on the body ({@link SidePose}). With the guard
- * key held, a flick up or down puts the guard on the high or low line with the wheel's click and name
- * ({@link GuardLineScroll#flickTo}), and a flick to the side has to be a plain one ({@link #GUARDED_SIDE_THRESHOLD}).
+ * click throws the blow from there (s1, s3). After each blow the side flips (s5). The side shows as a star of four arrows
+ * round the lock's dot (s4), and on the body ({@link SidePose}). With the guard key held, a flick up or down puts the guard
+ * on the high or low line with the wheel's click and name ({@link GuardLineScroll#flickTo}), and a flick to the side has
+ * to be a plain one ({@link #GUARDED_SIDE_THRESHOLD}).
+ * <p>
+ * Andy (2026-12-19, "combat's crosshair elements are too hard to follow"; his picks k1, k2, k5): the arrows are solid
+ * light grey with a dark outline, {@link #STAR_SIZE} long and {@link #STAR_REACH} out (both grow with the Blow warning
+ * size, {@link CueSize}). Colour on them only ever means a blow coming, in the blow's own colours (white parry it, violet
+ * can't be blocked, red too heavy, gold now, then how it met your guard: {@link IncomingBlowsClient#starCue}); the side
+ * you hold shows by shape instead, its arrow bigger ({@link #HELD_GROW}) and a pixel further out ({@link #HELD_OUT}). And
+ * the mouse no longer moves the lock: a big turn used to hand it to the next foe that way, or let it go with nobody there
+ * (his KingdomCome pick s2), which a busy mouse in a fight did by accident. In combat mode only the scroll wheel moves the
+ * lock between foes ({@code LockOnClient}).
  *
- * <p>Costs: a few adds per mouse move and per tick while locked in combat mode, and four tiny fills a frame for the star;
- * nothing otherwise.
+ * <p>Costs: a few adds per mouse move and per tick while locked in combat mode, and a few dozen small fills a frame for
+ * the star; nothing otherwise.
  */
 public final class FlickStanceClient {
 	// ===== the knobs ================================================================================================
@@ -46,24 +54,19 @@ public final class FlickStanceClient {
 	static final int COOLDOWN_TICKS = 5;
 	/** What's left of the mouse's unflicked travel each tick (a slow drift never adds up to a flick). */
 	static final double DECAY = 0.7;
-	/** A turn this big (degrees of yaw) within this many ticks moves the lock on (s2). */
-	static final float SWITCH_DEGREES = 35.0F;
-	static final int SWITCH_TICKS = 20;
-	/** Degrees of yaw per unit of the turn (as {@code Entity.turn} takes it). */
-	static final double DEGREES_PER_UNIT = 0.15;
-	/** The star: its marks' distance from the lock's dot, and their size, in GUI pixels. */
-	static final int STAR_REACH = 8, STAR_SIZE = 3;
-	static final int STAR_LIT = 0xFFFFC94A, STAR_DIM = 0x70FFFFFF, STAR_EDGE = 0x90000000;
+	/**
+	 * The star: its arrows' distance from the lock's dot and their length, in GUI pixels at the Normal Blow warning size;
+	 * the held side's arrow this much longer and this much further out.
+	 */
+	static final int STAR_REACH = 10, STAR_SIZE = 5, HELD_GROW = 2, HELD_OUT = 1;
+	/** The arrows' own colour (a light grey, clear of a white warning) and their outline. */
+	static final int STAR_GREY = 0xFFAEB4BB, STAR_EDGE = 0xC0000000;
 	// ================================================================================================================
 
 	private static boolean flicking;
 	private static int side = Sides.NONE;
 	private static double accX, accY;
 	private static long cooldownUntil = Long.MIN_VALUE;
-	/** Yaw turned (degrees) in each of the last {@link #SWITCH_TICKS} ticks, and in this one so far. */
-	private static final float[] TURNED = new float[SWITCH_TICKS];
-	private static int turnedAt;
-	private static float turning;
 
 	private FlickStanceClient() {
 	}
@@ -112,8 +115,6 @@ public final class FlickStanceClient {
 		accX = 0.0;
 		accY = 0.0;
 		cooldownUntil = Long.MIN_VALUE;
-		java.util.Arrays.fill(TURNED, 0.0F);
-		turning = 0.0F;
 	}
 
 	/** Whether the mouse flicks sides just now: combat mode, locked on, nothing open, no bow or gun out. */
@@ -155,7 +156,6 @@ public final class FlickStanceClient {
 			return units;
 		}
 		accX += units;
-		turning += (float)(units * DEGREES_PER_UNIT);
 		flick();
 		return 0.0;
 	}
@@ -242,8 +242,6 @@ public final class FlickStanceClient {
 			flicking = want;
 			accX = 0.0;
 			accY = 0.0;
-			java.util.Arrays.fill(TURNED, 0.0F);
-			turning = 0.0F;
 			if (player != null) {
 				// starting: the side of the guard's line as it is; stopping: none
 				pick(player, want ? Sides.fromLine(GuardStances.stance(player), Sides.NONE) : Sides.NONE, false);
@@ -255,47 +253,38 @@ public final class FlickStanceClient {
 		}
 		accX *= DECAY;
 		accY *= DECAY;
-		TURNED[turnedAt] = turning;
-		turnedAt = (turnedAt + 1) % SWITCH_TICKS;
-		turning = 0.0F;
-		float sum = 0.0F;
-		for (float turned : TURNED) {
-			sum += turned;
-		}
-		if (Math.abs(sum) >= SWITCH_DEGREES) {
-			java.util.Arrays.fill(TURNED, 0.0F);
-			// (s2) a big turn: on to the next foe that way, or the lock lets go if there's none
-			LockOnClient.turnAway(sum > 0.0F);
-		}
 	}
 
-	/** The star round the lock's dot: four small marks, the side held lit. */
+	/** The star round the lock's dot: four arrows, the side held bigger, the side to meet a blow in its colour. */
 	private static void star(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		int x = LockOnClient.markX, y = LockOnClient.markY;
 		if (!flicking || x < 0 || y < 0) {
 			return;
 		}
-		// (Andy's pick d8) the side to meet the blow coming lights in its colour (white, yellow or red), the side held stays gold
+		// (Andy's pick d8) the side to meet the blow coming lights in the blow's colour; colour means nothing else here
 		net.minecraft.world.entity.LivingEntity foe = LockOnClient.locked();
-		int[] cue = foe == null ? null : IncomingBlowsClient.starCue(foe);
+		int[] cue = foe == null ? null : IncomingBlowsClient.starCue(foe, delta.getGameTimeDeltaPartialTick(false));
+		int reach = CueSize.px(STAR_REACH), size = CueSize.px(STAR_SIZE);
 		for (int s = Sides.UP; s <= Sides.DOWN; s++) {
 			boolean warned = cue != null && (cue[0] == s || cue[0] == Sides.MIDDLE && (s == Sides.LEFT || s == Sides.RIGHT));
-			int colour = warned ? 0xFF000000 | cue[1] : s == side ? STAR_LIT : STAR_DIM;
-			mark(graphics, x, y, s, colour, warned && s == side ? STAR_LIT : STAR_EDGE);
+			boolean held = s == side;
+			mark(graphics, x, y, s, warned ? cue[1] : STAR_GREY, held ? reach + HELD_OUT : reach, held ? size + HELD_GROW : size);
 		}
 	}
 
-	/** One mark: a small wedge on {@code s}'s side of the dot, its point outward, over an edge one pixel wider (gold: the side held meets the blow). */
-	private static void mark(GuiGraphicsExtractor graphics, int x, int y, int s, int colour, int edge) {
+	/** One arrow: a wedge {@code size} long on {@code s}'s side of the dot, {@code reach} out, its point outward, over an outline. */
+	private static void mark(GuiGraphicsExtractor graphics, int x, int y, int s, int colour, int reach, int size) {
 		int dx = s == Sides.LEFT ? -1 : s == Sides.RIGHT ? 1 : 0;
 		int dy = s == Sides.UP ? -1 : s == Sides.DOWN ? 1 : 0;
 		// the wedge's base, nearest the dot
-		int bx = x + dx * STAR_REACH, by = y + dy * STAR_REACH;
+		int bx = x + dx * reach, by = y + dy * reach;
+		// the outline keeps the arrow's own fade (a warning fading out after the blow)
+		int edge = (int) ((STAR_EDGE >>> 24) * ((colour >>> 24) / 255.0F)) << 24 | STAR_EDGE & 0xFFFFFF;
 		for (int pass = 0; pass < 2; pass++) {
 			int grow = pass == 0 ? 1 : 0;
 			int fill = pass == 0 ? edge : colour;
-			for (int k = -grow; k < STAR_SIZE + grow; k++) {
-				int half = Math.max(0, STAR_SIZE - 1 - k) + grow;
+			for (int k = -grow; k < size + grow; k++) {
+				int half = Math.max(0, size - 1 - k) + grow;
 				if (dy != 0) {
 					int row = by + dy * k;
 					graphics.fill(bx - half, row, bx + half + 1, row + 1, fill);

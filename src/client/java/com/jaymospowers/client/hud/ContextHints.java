@@ -149,6 +149,11 @@ public final class ContextHints {
 			// beside the crosshair on one still standing
 			now = List.of();
 		}
+		if (!now.isEmpty() && com.jaymospowers.client.power.web.WebPowerClient.ticksLit(minecraft.player)) {
+			// (Andy 2026-12-19, pick w4) Web's ticks gold or red (a web or the tendrils would take what's aimed at): the list
+			// stands aside, so only the one mark is by the crosshair
+			now = List.of();
+		}
 		StringBuilder sig = new StringBuilder();
 		for (String[] line : now) {
 			sig.append(String.join(",", line)).append(';');
