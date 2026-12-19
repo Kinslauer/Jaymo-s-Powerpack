@@ -1,11 +1,15 @@
 package com.jaymospowers.power.chrono.future;
 
 import com.jaymospowers.JaymosPowers;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,6 +36,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
@@ -143,11 +148,19 @@ public final class FutureStrand {
 	public static final class Starts implements StructurePlacement {
 		static final Starts INSTANCE = new Starts();
 
+		/** Conditions FrozenLib's structure API hands this placement; any that says no keeps the Strand from starting. */
+		private volatile List<Supplier<Boolean>> conditions = List.of();
+
 		private Starts() {
 		}
 
 		@Override
 		public boolean isStructureChunk(ChunkGeneratorStructureState state, int sourceX, int sourceZ) {
+			for (Supplier<Boolean> condition : this.conditions) {
+				if (!condition.get()) {
+					return false;
+				}
+			}
 			for (int i = 0; i < PART_X.length; i++) {
 				ChunkPos part = start(partBox(i)), bay = start(bayBox(i));
 				if (part.x() == sourceX && part.z() == sourceZ || bay.x() == sourceX && bay.z() == sourceZ) {
@@ -160,6 +173,23 @@ public final class FutureStrand {
 		@Override
 		public MapCodec<? extends StructurePlacement> codec() {
 			return STARTS_CODEC;
+		}
+
+		// FrozenLib (in the pack, for Luna Slimes) gives every StructurePlacement its StructureSetAndPlacementInterface,
+		// whose methods throw an AssertionError unless the placement class has its own; vanilla's get them from FrozenLib's
+		// mixin on AbstractSpreadingStructurePlacement. FrozenLib calls them on every structure set while the datapacks
+		// load, so without these three (matched by name, FrozenLib isn't on our compile path) the server won't start.
+
+		public void frozenLib$addGenerationConditions(List<Supplier<Boolean>> added) {
+			this.conditions = List.copyOf(added);
+		}
+
+		public List<Supplier<Boolean>> frozenLib$getGenerationConditions() {
+			return this.conditions;
+		}
+
+		/** The Strand's starts are fixed spots, so other structure sets' exclusion zones don't move them. */
+		public void frozenLib$addExclusions(List<Pair<Holder<StructureSet>, Integer>> exclusions) {
 		}
 	}
 
