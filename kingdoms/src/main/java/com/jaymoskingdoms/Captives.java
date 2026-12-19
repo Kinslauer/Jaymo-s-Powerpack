@@ -506,6 +506,9 @@ public final class Captives {
 			home = null;
 		}
 		Component words, take;
+		// (Andy 2026-12-18, pick c1: a captive who doesn't share your tongue still pleads, in theirs, heard word by word as
+		// you learn it (Menus, Languages.heard); and rattles the chains and points the way home, which anyone follows)
+		Component pointed = null;
 		if (home != null) {
 			String who = switch (c.standingIndex()) {
 				case GUARD -> "guard";
@@ -515,12 +518,14 @@ public final class Captives {
 			};
 			words = Component.translatable("talk.jaymoskingdoms.captive.ask." + who, home.name(), far(v, home), Directions.heading(v.position(), Vec3.atCenterOf(home.seat())));
 			take = Component.translatable("talk.jaymoskingdoms.captive.take", home.name());
+			pointed = Directions.heading(v.position(), Vec3.atCenterOf(home.seat()));
 		} else {
 			// (their home is gone, or they were taken from nowhere: any town that will have them will do)
 			Faction near = nearestSettlement(level.getServer(), v.blockPosition());
 			if (near != null) {
 				words = Component.translatable("talk.jaymoskingdoms.captive.ask.homeless", near.name(), far(v, near), Directions.heading(v.position(), Vec3.atCenterOf(near.seat())));
 				take = Component.translatable("talk.jaymoskingdoms.captive.take.any", near.name());
+				pointed = Directions.heading(v.position(), Vec3.atCenterOf(near.seat()));
 			} else {
 				words = Component.translatable("talk.jaymoskingdoms.captive.ask.nowhere");
 				take = Component.translatable("talk.jaymoskingdoms.captive.take.nowhere");
@@ -562,11 +567,15 @@ public final class Captives {
 					level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 1.0F, 0.9F);
 				}
 			})));
+		List<Component> more = new ArrayList<>();
 		if (greeting != null) {
-			Menus.askNow(player, v, greeting, List.of(words), choices);
-		} else {
-			Menus.askNow(player, v, words, List.of(), choices);
+			more.add(words);
 		}
+		if (!Languages.understands(player, v)) {
+			more.add(pointed == null ? Component.translatable("talk.jaymoskingdoms.captive.gesture.nowhere")
+				: Component.translatable("talk.jaymoskingdoms.captive.gesture", pointed));
+		}
+		Menus.askNow(player, v, greeting != null ? greeting : words, more, choices);
 	}
 
 	/** The other captives still in chains within {@link #GROUP_RANGE} of {@code v}. */

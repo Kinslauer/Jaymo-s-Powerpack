@@ -65,12 +65,14 @@ final class Menus {
 			enabled.add(c.enabled());
 		}
 		open(player, speaker, choices);
-		// (a goblin says it in its broken English: Dialects.broken)
+		// (a goblin says it in its broken English, Dialects.broken; and (Andy 2026-12-18, a captive who spoke only the Southern
+		// tongue begged him in full English) one whose tongue the player doesn't speak says it in theirs, heard word by word
+		// as the player learns it: Languages.heard)
 		List<Component> rest = new ArrayList<>();
 		for (Component line : more) {
-			rest.add(Dialects.voiced(speaker, line));
+			rest.add(Languages.heard(player, speaker, line));
 		}
-		ServerPlayNetworking.send(player, new TalkNet.Ask(speaker.getId(), title, Dialects.voiced(speaker, words),
+		ServerPlayNetworking.send(player, new TalkNet.Ask(speaker.getId(), title, Languages.heard(player, speaker, words),
 			labels, enabled, rest));
 	}
 

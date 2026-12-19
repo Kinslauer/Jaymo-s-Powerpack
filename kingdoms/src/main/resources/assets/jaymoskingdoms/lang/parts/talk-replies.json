@@ -10,6 +10,7 @@
   "dialogue.main.jaymoskingdoms_reply.gesture": "Ask what's up",
   "dialogue.main.jaymoskingdoms_reply.about_you": "What do you mean?",
   "dialogue.main.jaymoskingdoms_reply.general": "Is that so?",
+  "dialogue.main.jaymoskingdoms_reply.foreign": "Shrug",
 
   "talkwheel.jaymoskingdoms.jaymoskingdoms_reply.danger": "I'll keep an eye out. Have you seen any about? Where?",
   "talkwheel.jaymoskingdoms.jaymoskingdoms_reply.weather": "Aye. Think it'll hold?",
@@ -22,6 +23,13 @@
   "talkwheel.jaymoskingdoms.jaymoskingdoms_reply.gesture": "Something on your mind?",
   "talkwheel.jaymoskingdoms.jaymoskingdoms_reply.about_you": "Of me? What do you mean by that?",
   "talkwheel.jaymoskingdoms.jaymoskingdoms_reply.general": "Is that so? Go on.",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_reply.foreign": "*You shrug and spread your hands.*",
+  "talk_reply.jaymoskingdoms.foreign.gentle": "*They smile, point to themselves, then to you, and give a little wave.*",
+  "talk_reply.jaymoskingdoms.foreign.sharp": "*They roll their eyes and wave the question away.*",
+  "talk_reply.jaymoskingdoms.foreign.timid": "*They nod quickly, as if that settles it, and look at their feet.*",
+  "talk_reply.jaymoskingdoms.foreign.odd": "*They try again, slower, drawing a shape in the air with one finger. It doesn't help.*",
+  "talk_reply.jaymoskingdoms.foreign.child": "*They giggle and copy your shrug, hands spread wide.*",
+  "talk_reply.jaymoskingdoms.foreign.cold": "*They sigh through their nose and look away.*",
 
   "talk_reply.jaymoskingdoms.danger.seen.gentle": "I saw a %2$s off to the %3$s not long ago, %1$s. Mind yourself out there.",
   "talk_reply.jaymoskingdoms.danger.seen.sharp": "There's a %2$s to the %3$s. Go and see to it, if you're so keen.",

@@ -41,6 +41,11 @@ public final class Belt {
 	}
 
 	public static void cycle(ServerPlayer player) {
+		if (worn(player).isEmpty()) {
+			// (Andy's pick r1, 2026-12-18) no belt on: say so, but name no lock (nobody remarks on a skill you weren't using)
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.belt.none").withStyle(ChatFormatting.GRAY));
+			return;
+		}
 		if (!com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.THROWER)) {
 			// (Andy's skill-tree locks) the belt of throwables is learned: Thrower
 			return;
@@ -74,7 +79,9 @@ public final class Belt {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		Long last = LAST_THROW.get(player.getUUID());
-		if (last != null && now - last < Throwables.THROW_COOLDOWN || player.isSpectator() || !com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.THROWER)) {
+		// (Andy's pick r1, 2026-12-18) no belt on: nothing to throw, and no lock named for it
+		if (last != null && now - last < Throwables.THROW_COOLDOWN || player.isSpectator() || worn(player).isEmpty()
+			|| !com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.THROWER)) {
 			return;
 		}
 		ItemStack belt = worn(player).copy();
