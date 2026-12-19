@@ -17381,3 +17381,8 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 
 - Belt: Throw (a mouse side button by default) did nothing useful with no belt on, yet named the Thrower lock and set a nearby villager remarking "Learn it first" (Andy's clips 2026-12-18, pick r1). Now with no belt worn the throw key does nothing and the next-throwable key only says no belt is worn (`Belt`).
 - Built; not played.
+
+## 0.36.73 (2026-12-19): Sealed Nanite suits no longer freeze the server beside new land (#3793)
+
+- Wearing a sealed Nanite suit beside land that's still being made no longer freezes the server for seconds (6.4 s and 2.7 s on the Deck's new world): the suit looks for a Nanite Chamber only in land that's already loaded (`NaniteChamber.near`).
+- Built; not played.
