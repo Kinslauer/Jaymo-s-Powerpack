@@ -17591,3 +17591,8 @@ hordes, like the city".
 - **Subtitles**: the heavy and unblockable warning drums say "Heavy blow coming" / "Unblockable blow coming" (their own sounds, `AttackTells.HEAVY_DRUM`/`YELLOW_DRUM`), not "Note Block plays"; parries, guard clangs, impacts, weapon swings and hits, Halcyon and the cube animals all have subtitles now. Music is left without.
 - **Accessibility** section at the top of the Settings page: Reduced motion, Flashes, Screen shake, Impact frames, Colour-blind colours, Hints, and a link to the game's own Accessibility settings (subtitles, text background, narrator).
 - Built; not played.
+
+## 0.37.0 (2026-12-19): Menus and HUD plates follow High Contrast (#3865)
+
+- **High Contrast** (Options, Accessibility): with it on, our menu panels (UiStyle, Ui, KitchenUi) are solid with a white edge instead of see-through, and HUD plates (HudStyle.plate: chips, bars' backs, text plates) are nearly solid with a solid rim: the piece's own colour when ready, mid grey otherwise. With it off nothing changes.
+- Andy's accessibility picks (2026-12-19). Built; not played.
