@@ -34,5 +34,9 @@
   "talk_busy.jaymoskingdoms.fight.named.0": "No time, %1$s, there's %2$s to deal with!",
   "talk_busy.jaymoskingdoms.fight.named.1": "Not now, %1$s! Can't you see I've %2$s on me?",
   "talk_busy.jaymoskingdoms.fight.you.0": "Talk? You know full well what with, %1$s: you!",
-  "talk_busy.jaymoskingdoms.fight.you.1": "We're in the middle of it, you and me! Put your hands down or put them up!"
+  "talk_busy.jaymoskingdoms.fight.you.1": "We're in the middle of it, you and me! Put your hands down or put them up!",
+  "talk_busy.jaymoskingdoms.hiding.0": "Get down, %s! Don't let them see you.",
+  "talk_busy.jaymoskingdoms.hiding.1": "Shh! Not now, not here.",
+  "talk_busy.jaymoskingdoms.snap.hiding.0": "You'll get us both killed, %s! Keep your voice down!",
+  "talk_busy.jaymoskingdoms.snap.hiding.1": "I'm not coming out, %s. Not till it's over."
 }

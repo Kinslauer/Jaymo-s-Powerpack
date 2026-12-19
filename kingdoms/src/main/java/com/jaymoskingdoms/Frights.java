@@ -225,6 +225,49 @@ public final class Frights {
 		FRIGHTS.remove(villager);
 	}
 
+	/**
+	 * (Andy's picks c3 and c4, 2026-12-19) It panics at the bloodshed at {@code from} ({@link Panics}) and runs to hide at
+	 * {@code to} until {@code until}: its own child near it goes along, always. A fright it's in already keeps its spot.
+	 */
+	static void panic(ServerLevel level, Villager v, BlockPos to, Vec3 from, long until) {
+		Fright had = FRIGHTS.get(v.getUUID());
+		if (had != null && !had.cover()) {
+			if (had.until() < until) {
+				FRIGHTS.put(v.getUUID(), new Fright(had.to(), had.child(), until, false, had.speed(), had.from() != null ? had.from() : from, had.heard()));
+			}
+			return;
+		}
+		UUID child = had != null ? had.child() : null;
+		if (child == null) {
+			Villager own = ownChild(level, v);
+			child = own == null ? null : own.getUUID();
+		}
+		level.playSound(null, v.blockPosition(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 0.7F, 1.3F);
+		Fright fright = new Fright(to, child, until, false, SPEED, from, false);
+		FRIGHTS.put(v.getUUID(), fright);
+		flee(level, v, fright);
+	}
+
+	/** It keeps hiding (or running) where it is till {@code until}, if it's frightened: its spot isn't changed. */
+	static void hold(UUID villager, long until) {
+		Fright had = FRIGHTS.get(villager);
+		if (had != null && !had.cover() && had.until() < until) {
+			FRIGHTS.put(villager, new Fright(had.to(), had.child(), until, false, had.speed(), had.from(), had.heard()));
+		}
+	}
+
+	/** Where it's running to or hiding at, frightened; null if it isn't. */
+	static @Nullable BlockPos runningTo(UUID villager) {
+		Fright f = FRIGHTS.get(villager);
+		return f != null && !f.cover() ? f.to() : null;
+	}
+
+	/** The child it's taking along, if it's frightened and has one. */
+	static @Nullable UUID taking(UUID villager) {
+		Fright f = FRIGHTS.get(villager);
+		return f != null && !f.cover() ? f.child() : null;
+	}
+
 	/** Where it's going in out of the rain or the night ({@link #cover}); null if it isn't, or is frightened instead. */
 	static @Nullable BlockPos covering(UUID villager) {
 		Fright f = FRIGHTS.get(villager);
