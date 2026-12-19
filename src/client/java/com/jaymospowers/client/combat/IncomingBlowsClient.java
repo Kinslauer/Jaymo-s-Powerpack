@@ -62,7 +62,9 @@ import org.joml.Vector3fc;
  * faint middle dash): the shapes are 2 pixels thick and at full strength from the moment the wind-up starts, gold in the
  * parry window, and round the crosshair when the lock's mark is off the screen. A second blow close behind blinks it;
  * once the blow meets your guard it flashes steel, gold, white or red and fades (no rings, no breaking apart). The shapes
- * below are the edge cue's only.</li>
+ * below are the edge cue's only. (Andy's pick k3, 2026-12-19: one warning per blow.) While the weapon-side star's arrows
+ * are up round the lock's dot, they carry all of this ({@link #starCue}) and this mark isn't drawn; it shows when they
+ * can't, as when the lock's dot is off the screen.</li>
  * <li>Every other blow (anyone else's): at the screen's edge. A foe on
  * the screen shows on the edge it's toward from the middle; one off the screen (or right in the middle) shows round it
  * like a compass, as the crosshair's dots were (top: in front of you, bottom: behind, the sides: left and right).</li>
@@ -253,25 +255,64 @@ public final class IncomingBlowsClient {
 		}
 	}
 
-	/** How long (ticks) a blow's side lights on the weapon-side star (Andy's KingdomCome pick d8: 0.9 s, as theirs). */
-	static final int STAR_TICKS = 18;
-
 	/**
-	 * (Andy's KingdomCome pick d8) The side to meet the newest blow coming from {@code from} (the one locked) on, and its
-	 * colour (white, violet or red), for the weapon-side star ({@code FlickStanceClient}): {@code {side, rgb}}, the side a
-	 * {@code Sides} one or {@code Sides.MIDDLE} for either middle side; null for none just now.
+	 * (Andy's KingdomCome pick d8, then his pick k3, 2026-12-19: "just the arrows") The side to meet the newest blow coming
+	 * from {@code from} (the one locked) on, and its colour, for the weapon-side star ({@code FlickStanceClient}), which is
+	 * now the only warning of that foe's blows while it's up ({@link #arrowsWarn}): so it tells everything the mark by the
+	 * dot did. Lit the whole wind-up in the blow's colour (white parry it, violet can't be blocked, red too heavy), gold in
+	 * the parry window, blinking when a second blow comes close behind, flashing on a moment after the blow ({@link #LINGER});
+	 * once the blow met your guard, how (steel blocked, gold parried, white perfect, red past it), fading over
+	 * {@link #MET_TICKS}. {@code {side, argb}}: the side a {@code Sides} one or {@code Sides.MIDDLE} for either middle side;
+	 * null for none just now.
 	 */
-	public static int @org.jspecify.annotations.Nullable [] starCue(LivingEntity from) {
+	public static int @org.jspecify.annotations.Nullable [] starCue(LivingEntity from, float partial) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null) {
+			return null;
+		}
 		for (int i = CUES.size() - 1; i >= 0; i--) {
 			Cue cue = CUES.get(i);
-			if (cue.attacker() != from.getId() || cue.met >= 0 || now - cue.start() > Math.min(STAR_TICKS, cue.ticks() + LINGER)) {
+			if (cue.attacker() != from.getId()) {
 				continue;
 			}
-			int line = cue.line == IncomingBlows.NO_LINE ? com.jaymospowers.combat.GuardStances.MID : cue.line;
-			int rgb = CombatColours.shown(cue.heavy() ? RED : cue.yellow() ? YELLOW : WHITE);
-			return new int[] {com.jaymospowers.combat.Sides.toMeet(from, line), rgb};
+			float elapsed = now - cue.start() + partial;
+			boolean landed = elapsed >= cue.ticks();
+			int rgb, alpha;
+			if (cue.met >= 0) {
+				float since = now - cue.metAt + partial;
+				if (since > MET_TICKS) {
+					continue;
+				}
+				rgb = metColor(cue.met);
+				alpha = Math.round(255.0F * Mth.clamp(1.0F - since / MET_TICKS, 0.0F, 1.0F));
+			} else {
+				if (elapsed > cue.ticks() + LINGER) {
+					continue;
+				}
+				Guard.Shown shown = player.getAttached(Guard.SHOWN);
+				int perfect = Guard.PERFECT_TICKS[shown != null ? shown.keen() : 0];
+				boolean window = !landed && !cue.heavy() && cue.ticks() - elapsed <= perfect;
+				rgb = cue.heavy() ? RED : window ? GOLD : cue.yellow() ? YELLOW : WHITE;
+				boolean pulse = !landed && second(cue) && FlashSettings.blinkLit((long) elapsed, PULSE_PERIOD / 2);
+				alpha = landed ? (FlashSettings.tamed() || ((int) elapsed & 1) == 0 ? 255 : 90) : pulse ? 100 : 255;
+			}
+			// the line as the mark by the dot had it: told, else the shape the foe's blow forms, else the middle
+			int line = cue.line;
+			if (line == IncomingBlows.NO_LINE) {
+				line = TellShapeParticle.formed(cue.attacker(), partial) < 0.0F ? GuardStances.MID : TellShapeParticle.line(cue.attacker());
+			}
+			return new int[] {com.jaymospowers.combat.Sides.toMeet(from, line), alpha << 24 | CombatColours.shown(rgb)};
 		}
 		return null;
+	}
+
+	/**
+	 * Whether the weapon-side star's arrows warn of {@code attacker}'s blows just now (Andy's pick k3, 2026-12-19): the one
+	 * locked, its dot on the screen and the star up. Then the mark by the dot isn't drawn as well.
+	 */
+	private static boolean arrowsWarn(int attacker, boolean onScreen) {
+		LivingEntity locked = LockOnClient.locked();
+		return onScreen && locked != null && locked.getId() == attacker && FlickStanceClient.flicking();
 	}
 
 	/** {@code attacker}'s blow met your guard, with {@code result}: its cue shows how ({@link #MET_TICKS}). */
@@ -449,7 +490,9 @@ public final class IncomingBlowsClient {
 				// its told line from the start, whole and at full strength (a line not known shows as the middle one)
 				int near = cue.line != IncomingBlows.NO_LINE ? cue.line : form < 0.0F ? GuardStances.MID : line;
 				int strength = cue.met >= 0 || landed ? alpha : 255;
-				nearMark(graphics, near, rgb, Math.round(strength * (pulse ? 0.4F : 1.0F)), onScreen, window, cue.yellow() && cue.met < 0, w, h);
+				if (!arrowsWarn(cue.attacker(), onScreen)) {
+					nearMark(graphics, near, rgb, Math.round(strength * (pulse ? 0.4F : 1.0F)), onScreen, window, cue.yellow() && cue.met < 0, w, h);
+				}
 			} else {
 				float[] way = way(attacker, eye, yaw, partial, w, h);
 				// (the Flashes setting on Soft or Off: the lightning holds each shape longer)

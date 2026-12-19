@@ -134,10 +134,22 @@ public final class LockOnClient {
 	 * Andy (2026-12-17): in combat mode the hotbar keeps still and "a notch locks onto the foe nearest your crosshair, and
 	 * more notches step to the next foe (up to the right, down to the left)". How long after a scroll's lock (or its last
 	 * step) more notches step between foes ({@link #stepUntil}); after that the wheel picks the body region, as any lock's does.
+	 * Andy (2026-12-19, pick k5): in combat mode this is the only way the lock moves between foes; a big turn of the mouse
+	 * no longer hands it on or lets it go ({@code FlickStanceClient}).
 	 */
 	static final long STEP_MS = 700L;
 	/** How far round from the crosshair a scroll's lock looks for a foe (the cosine: the half in front). */
 	static final double FOE_COSINE = 0.0;
+	/**
+	 * Combat mode's dot follows the body part it's on with this lag (milliseconds, the time constant): about two thirds of
+	 * the way there in this long, all but there in three times it (Andy's pick k4, 2026-12-19: "catching up within about a
+	 * tenth of a second").
+	 */
+	static final float STEADY_MS = 35.0F;
+	/** Where combat mode's dot is drawn (gliding after the body part), on whom, and when it was last moved. */
+	private static float steadyX = -1.0F, steadyY = -1.0F;
+	private static int steadyFor = -1;
+	private static long steadyAt;
 	/** The lock's dot: its half size in pixels (a dot 3 across), white out of combat mode, red in it. */
 	static final int DOT = 1;
 	static final int DOT_COLOR = 0xFFFFFFFF, FIGHT_DOT = 0xFFFF3A2E;
@@ -636,26 +648,6 @@ public final class LockOnClient {
 		}
 	}
 
-	/**
-	 * (Andy's KingdomCome pick s2) A big turn of the mouse while flicking sides ({@code FlickStanceClient}): the fight's lock
-	 * moves to the next foe that way ({@code right} or left), or lets go if there's none. True if it moved.
-	 */
-	public static boolean turnAway(boolean right) {
-		Minecraft minecraft = Minecraft.getInstance();
-		LocalPlayer player = minecraft.player;
-		LivingEntity current = locked();
-		if (player == null || current == null) {
-			return false;
-		}
-		int was = locked;
-		step(player, current, right ? 1 : -1);
-		if (locked == was) {
-			release(true);
-			return false;
-		}
-		return true;
-	}
-
 	/** The lock moves {@code steps} foes along from {@code current}: right for up, left for down; it stops at the last one. */
 	private static void step(LocalPlayer player, LivingEntity current, int steps) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -817,6 +809,7 @@ public final class LockOnClient {
 		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		if (target == null) {
 			glideFor = -1;
+			steadyX = steadyY = -1.0F;
 			if (holding) {
 				// (Andy 2026-12-18) the hail dot, held on nobody: at the crosshair
 				drawnX = w / 2.0F;
@@ -835,10 +828,30 @@ public final class LockOnClient {
 		double[] at = toScreen(camera, centre, w, h);
 		if (at == null) {
 			drawnX = drawnY = -1.0F;
+			steadyX = steadyY = -1.0F;
 			return;
 		}
 		int sx = (int) at[0];
 		int sy = (int) at[1];
+		if (!soft()) {
+			// (Andy 2026-12-19, pick k4) combat mode's dot and its arrows glide after the body part rather than snapping to it
+			// each frame, so they don't shake with the foe's swings and steps
+			long nowMs = net.minecraft.util.Util.getMillis();
+			if (target.getId() != steadyFor || steadyX < 0.0F) {
+				steadyFor = target.getId();
+				steadyX = (float) at[0];
+				steadyY = (float) at[1];
+			} else {
+				float k = 1.0F - (float) Math.exp(-Math.max(0L, nowMs - steadyAt) / STEADY_MS);
+				steadyX += ((float) at[0] - steadyX) * k;
+				steadyY += ((float) at[1] - steadyY) * k;
+			}
+			steadyAt = nowMs;
+			sx = Math.round(steadyX);
+			sy = Math.round(steadyY);
+		} else {
+			steadyX = steadyY = -1.0F;
+		}
 		markX = sx;
 		markY = sy;
 		if (soft()) {
