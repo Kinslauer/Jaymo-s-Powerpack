@@ -49,6 +49,9 @@ public final class SeaSwell {
 	private static BlockPos lookedAt = BlockPos.ZERO;
 	private static long lookedTick = Long.MIN_VALUE;
 	private static Level lookedLevel;
+	/** Low-end mode (Powers' {@code LowEndMode}, by reflection), read again once a second rather than every frame. */
+	private static boolean lowEnd;
+	private static long lowEndRead = Long.MIN_VALUE;
 
 	private SeaSwell() {
 	}
@@ -71,6 +74,14 @@ public final class SeaSwell {
 		}
 		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		long tick = level.getGameTime();
+		if (tick < lowEndRead || tick - lowEndRead >= 20) {
+			lowEndRead = tick;
+			lowEnd = com.jaymoskingdoms.client.disasters.CloudDecks.lowEnd();
+		}
+		if (lowEnd) {
+			// (Andy's audit pick 5) low-end mode: no swell sheet over the water, the sea is flat
+			return;
+		}
 		look(level, BlockPos.containing(camera.x, sea, camera.z), sea, tick);
 		if (OPEN.isEmpty()) {
 			return;
