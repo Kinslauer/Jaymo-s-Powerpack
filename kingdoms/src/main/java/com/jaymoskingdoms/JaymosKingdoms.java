@@ -949,6 +949,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// kingdoms' seats the world generates whole: a castle with its square, garden, barracks and homes round it
 		SeatCompounds.register();
 		LostCastles.register();
+		CastleSeizures.register();
 		// village mods 6, small structures: the tree sites (the hollow oak's hermit, the lookout's bandits, the hanging
 		// tree's crows) and the changing maze under a necromancer's crypt (their attachments load with them)
 		TreeSites.register();
@@ -1422,6 +1423,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		BellTime.register();
 		GuardBeats.register();
 		HomelessNights.register();
+		Newcomers.register();
 		// (Andy's Homesteads picks, 2026-12-10) farmstead households get a day of their own, and go to market
 		Steadings.register();
 		SteadingTrips.register();

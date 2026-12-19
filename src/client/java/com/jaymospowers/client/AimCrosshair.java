@@ -139,6 +139,10 @@ public final class AimCrosshair {
 		// vanilla's (centred) crosshair steps aside whenever ours is up, and in third person it's never shown
 		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, old -> (graphics, delta) -> {
 			Minecraft minecraft = Minecraft.getInstance();
+			if (cleared(minecraft.player)) {
+				// (Andy 2026-12-19) combat mode with no bow or gun: no plus and no attack-strength bar, only the lock's arrows
+				return;
+			}
 			if (!takesOver(minecraft)) {
 				// vanilla's shrinks with the zoom too, around the middle of the screen
 				float scale = zoomShrinks() && minecraft.player != null ? zoomScale(minecraft) : 1.0F;
@@ -203,6 +207,26 @@ public final class AimCrosshair {
 		if (player != null && armed(player)) {
 			render(graphics, delta);
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-19: "when in combat mode, i only want to see the arrow crosshair and indicators") In combat mode the
+	 * crosshair is gone unless a bow, crossbow, trident or gun is in hand: the lock's red dot and its four arrows
+	 * ({@code FlickStanceClient}) and the blow warnings are all that's left by the middle. With one that shoots it keeps
+	 * its aiming crosshair, but never the attack-strength bar ({@link #barShown}).
+	 */
+	public static boolean cleared(@Nullable LocalPlayer player) {
+		return player != null && com.jaymospowers.client.combat.FightingClient.active() && !shoots(player);
+	}
+
+	/** Whether {@code player} holds something that shoots, in either hand. */
+	private static boolean shoots(LocalPlayer player) {
+		return ranged(player.getMainHandItem()) || ranged(player.getOffhandItem());
+	}
+
+	/** The attack-strength bar under ours: as the game's setting has it, and never in combat mode (Andy's pick c4). */
+	private static boolean barShown(Minecraft minecraft) {
+		return minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR && !com.jaymospowers.client.combat.FightingClient.active();
 	}
 
 	/** A weapon in hand: a blade, axe, spear, mace, one of the Armory's, a fighting tool, or anything that shoots. */
@@ -284,7 +308,7 @@ public final class AimCrosshair {
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (player == null || showing <= 0 || BeamCinematic.running() || UltimateCinematic.filming() || !takesOver(minecraft)) {
+		if (player == null || showing <= 0 || BeamCinematic.running() || UltimateCinematic.filming() || !takesOver(minecraft) || cleared(player)) {
 			return;
 		}
 		int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2;
@@ -308,7 +332,7 @@ public final class AimCrosshair {
 			graphics.blit(RenderPipelines.CROSSHAIR, style.texture, -7, -7, 0.0F, 0.0F, 15, 15, 15, 15);
 		}
 		graphics.pose().popMatrix();
-		if (minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
+		if (barShown(minecraft)) {
 			float charge = player.getAttackStrengthScale(0.0F);
 			// vanilla's sits 9 below the middle; a smaller or zoomed-down crosshair pulls it up to stay close
 			int left = x - 8, top = y + Math.min(9, Math.round(style.half * scale) + 3);
