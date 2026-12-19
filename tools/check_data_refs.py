@@ -131,6 +131,66 @@ for ns, root in MODS.items():
 		if '/equipment/' in f and '/assets/' in f and isinstance(d, dict) and not d.get('layers'):
 			problems.append(f'{f}: equipment look with no layers (delete the file if the armour has its own model)')
 
+def nbt_root(path):
+	"""A structure template's root compound (gzipped NBT), as plain Python values."""
+	import gzip, io, struct
+	raw = open(path, 'rb').read()
+	try:
+		raw = gzip.decompress(raw)
+	except OSError:
+		pass
+	f = io.BytesIO(raw)
+
+	def num(fmt, size):
+		return struct.unpack(fmt, f.read(size))[0]
+
+	def payload(t):
+		if t in (1, 2, 3, 4, 5, 6):
+			fmt, size = {1: ('>b', 1), 2: ('>h', 2), 3: ('>i', 4), 4: ('>q', 8), 5: ('>f', 4), 6: ('>d', 8)}[t]
+			return num(fmt, size)
+		if t == 7:
+			return f.read(num('>i', 4))
+		if t == 8:
+			return f.read(num('>H', 2)).decode('utf-8', 'replace')
+		if t == 9:
+			et = f.read(1)[0]
+			return [payload(et) for _ in range(num('>i', 4))]
+		if t == 10:
+			d = {}
+			while True:
+				t2 = f.read(1)[0]
+				if t2 == 0:
+					return d
+				k = f.read(num('>H', 2)).decode('utf-8', 'replace')
+				d[k] = payload(t2)
+		if t == 11:
+			return [num('>i', 4) for _ in range(num('>i', 4))]
+		if t == 12:
+			return [num('>q', 8) for _ in range(num('>i', 4))]
+		raise ValueError(f'unknown tag {t}')
+
+	t = f.read(1)[0]
+	f.read(num('>H', 2))
+	return payload(t)
+
+
+# A structure template saved at DataVersion 5006 or later must name its block states {id, properties}: the game's fixer
+# only upgrades older templates, so {Name, Properties} at 5006+ is read as all air (2026-12-19: every written start and
+# every smalls/ design stood as nothing but the air it dug, and a newcomer woke in the lake the way-hut was dug out of).
+for ns, root in MODS.items():
+	for f in glob.glob(f'{root}/*/resources/data/**/structure/**/*.nbt', recursive=True):
+		try:
+			d = nbt_root(f)
+		except Exception as e:
+			problems.append(f'{f}: not a readable structure template ({e})')
+			continue
+		if not isinstance(d, dict) or d.get('DataVersion', 0) < 5006:
+			continue
+		pals = d.get('palettes') or ([d['palette']] if 'palette' in d else [])
+		if any(isinstance(s, dict) and 'Name' in s and 'id' not in s for pal in pals for s in pal):
+			problems.append(f'{f}: DataVersion {d["DataVersion"]} with {{"Name", "Properties"}} block states reads as all air in 26.3 '
+				'(write {"id", "properties"}, or save it at the DataVersion it was made in)')
+
 for p in problems:
 	print(p)
 print(f'Data references: {len(problems)} problem(s).')

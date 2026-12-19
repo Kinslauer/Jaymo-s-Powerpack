@@ -85,9 +85,11 @@ def template(g):
         key = (name, tuple(sorted(props.items())))
         if key not in index:
             index[key] = len(palette)
-            st = {"Name": Tag(nbt.STRING, name)}
+            # (from DataVersion 5006 a block state is {id, properties}: the old {Name, Properties} with this DataVersion
+            # isn't upgraded by the game's fixer, so every block of the template read as air)
+            st = {"id": Tag(nbt.STRING, name)}
             if props:
-                st["Properties"] = Tag(nbt.COMPOUND, {k: Tag(nbt.STRING, v) for k, v in sorted(props.items())})
+                st["properties"] = Tag(nbt.COMPOUND, {k: Tag(nbt.STRING, v) for k, v in sorted(props.items())})
             palette.append(Tag(nbt.COMPOUND, st))
         b = {"pos": Tag(nbt.LIST, (nbt.INT, [Tag(nbt.INT, x), Tag(nbt.INT, y), Tag(nbt.INT, z)])), "state": Tag(nbt.INT, index[key])}
         if data is not None:
