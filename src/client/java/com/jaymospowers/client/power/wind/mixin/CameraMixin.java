@@ -47,8 +47,8 @@ abstract class CameraMixin {
 		if (offsets != null) {
 			this.setRotation(this.yRot + offsets[0], Math.clamp(this.xRot + offsets[1], -90.0F, 90.0F));
 		}
-		// hovering: the view rides the swaying body, a fraction of a degree and a little bob
-		float[] hover = WindHoverSway.viewOffsets(this.minecraft, partialTicks);
+		// hovering: the view rides the swaying body, a fraction of a degree and a little bob (not with Reduced motion on)
+		float[] hover = com.jaymospowers.client.MotionSettings.reduced() ? null : WindHoverSway.viewOffsets(this.minecraft, partialTicks);
 		if (hover != null) {
 			this.setRotation(this.yRot + hover[0], Math.clamp(this.xRot + hover[1], -90.0F, 90.0F));
 			this.setPosition(this.position.add(0.0, hover[2], 0.0));

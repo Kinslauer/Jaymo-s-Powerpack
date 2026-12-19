@@ -5,7 +5,8 @@ import net.minecraft.util.Mth;
 
 /**
  * Purely visual camera effects for the local flyer: shakes (take-off, sonic boom, impacts; through the shared
- * {@link ScreenShake}), a steady tremble at sonic speed, and a speed FOV boost. Applied by {@code CameraMixin} and
+ * {@link ScreenShake}), a steady tremble at sonic speed (stilled by Reduced motion, scaled by the shake strength), and a
+ * speed FOV boost. Applied by {@code CameraMixin} and
  * {@code AbstractClientPlayerMixin}; the player's real aim is never touched.
  */
 public final class WindCamera {
@@ -47,7 +48,8 @@ public final class WindCamera {
 
 	/** {yaw, pitch} offsets in degrees for this frame (the tremble), or null when the camera is still. */
 	public static float[] offsets(float partialTicks) {
-		float amplitude = tremble;
+		// Reduced motion stills it, and the screen shake strength scales it (Andy's accessibility picks, 2026-12-19)
+		float amplitude = com.jaymospowers.client.MotionSettings.reduced() ? 0.0F : tremble * ScreenShake.intensity();
 		if (amplitude < 0.01F) {
 			return null;
 		}

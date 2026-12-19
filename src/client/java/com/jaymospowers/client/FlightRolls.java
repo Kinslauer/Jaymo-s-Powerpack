@@ -159,10 +159,13 @@ public final class FlightRolls {
 		poseStack.translate(0.0F, -middle, 0.0F);
 	}
 
-	/** The first-person view turns over with the roll. */
+	/**
+	 * The first-person view turns over with the roll. Not with Reduced motion on: the roll and its slide still happen, the
+	 * view stays level (Andy's accessibility picks, 2026-12-19).
+	 */
 	public static void applyCamera(PoseStack poseStack, float partialTicks) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.player == null || !minecraft.options.getCameraType().isFirstPerson()) {
+		if (minecraft.player == null || !minecraft.options.getCameraType().isFirstPerson() || MotionSettings.reduced()) {
 			return;
 		}
 		Float angle = angle(minecraft.player, partialTicks);
