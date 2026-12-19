@@ -563,6 +563,12 @@ public final class BoxingPoses {
 	 */
 	public static boolean apply(HumanoidModel<?> model, HumanoidRenderState state) {
 		Look look = state.getData(KEY);
+		if (com.jaymospowers.client.PosedCopy.of(model)) {
+			// MCA's villager look: each of its layer models loads the body's pose as it was captured, this stance already in
+			// it (the body's own pass above posed it), and every move here is laid on from where the model stands, so a second
+			// pass leant, lifted and turned the boxer twice over
+			return look != null;
+		}
 		if (look == null) {
 			// (a boxer just out of the stance: it eases off over EASE_TICKS)
 			fadeOut(model, state);
@@ -583,6 +589,10 @@ public final class BoxingPoses {
 		float[] vanilla = capture(model, null);
 		pose(model, state, look);
 		ease(model, state, look, vanilla);
+		if (com.jaymospowers.client.power.web.FirstPersonCompat.isCameraBody(state)) {
+			// your own body seen from your eyes (First-person Model): the fists brought into the view, the punch onto your aim
+			BoxingFirstPerson.frame(model, state, TRUNK.punching, look.punch(), Math.max(0.0F, drive(look)));
+		}
 		return true;
 	}
 

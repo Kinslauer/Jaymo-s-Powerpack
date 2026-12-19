@@ -75,6 +75,16 @@ public final class Grounded {
 		}
 	}
 
+	/**
+	 * The share of its pace {@code body} has taken off just now by a blow under way (the swing's slow-down: -0.6 for fists,
+	 * as {@code ADD_MULTIPLIED_TOTAL}), or 0. Both sides: the attribute's modifiers are sent to the client.
+	 */
+	public static double swingSlow(LivingEntity body) {
+		AttributeInstance attribute = body.getAttribute(Attributes.MOVEMENT_SPEED);
+		AttributeModifier modifier = attribute == null ? null : attribute.getModifier(SPEED);
+		return modifier == null ? 0.0 : modifier.amount();
+	}
+
 	public static void end(LivingEntity body) {
 		body.removeAttached(UNTIL);
 		AttributeInstance attribute = body.getAttribute(Attributes.MOVEMENT_SPEED);
