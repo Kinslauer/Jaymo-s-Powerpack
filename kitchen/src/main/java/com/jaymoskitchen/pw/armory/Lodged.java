@@ -183,15 +183,16 @@ public final class Lodged {
 			return;
 		}
 		ItemStack out = takeLast(player);
-		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		player.hurtServer(level, level.damageSources().generic(), PULL_HURT);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.8F, 0.7F);
-		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY(0.6), player.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
+		// the blade is in hand (or the pack) before the pull hurts: a pull that kills drops it with the rest of their things
 		if (player.getMainHandItem().isEmpty()) {
 			player.setItemInHand(InteractionHand.MAIN_HAND, out);
 		} else if (!player.getInventory().add(out)) {
 			player.drop(out, false, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
+		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		player.hurtServer(level, level.damageSources().generic(), PULL_HURT);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 0.8F, 0.7F);
+		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, player.getX(), player.getY(0.6), player.getZ(), 3, 0.2, 0.2, 0.2, 0.1);
 	}
 
 	/** Where the first {@code count} weapons stuck in {@code body} sit (a missing one, or one past a cleared list, at {@link #BACK}). */
