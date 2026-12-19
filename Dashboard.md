@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 08:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 08:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -27,6 +27,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
 - [ ] #3851 Small Kingdoms lists are emptied when they're done with (Kingdoms, 2026-12-19)
 - [ ] #3850 The sea swell is off in low-end mode (Kingdoms, 2026-12-19)
+- [ ] #3849 Seven effects share one walk over the level's mobs each frame, and bodies and faces are worked out once (Kingdoms, 2026-12-19)
 - [ ] #3848 Tree stumps and chopped logs keep their pieces instead of rebuilding them every frame (Kingdoms, 2026-12-19)
 - [ ] #3847 Realm lookups use a table instead of walking every realm (Kingdoms, 2026-12-19)
 - [ ] #3846 Nanite folk's fighting no longer walks every entity each tick (Powers, Kingdoms, Kitchen, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3795 Unlit night processions, word in villages, and talking with them (Kingdoms, 2026-12-19)
 - [ ] #3794 Server log names the datapack functions that cost the most (Powers, 2026-12-19)
 - [ ] #3793 Sealed Nanite suits no longer freeze the server beside new land (Powers, 2026-12-19)
-- [ ] #3792 Ask the way to their home; freed captives can be lost and ask a local (Kingdoms, 2026-12-19)
-- …and 1717 older ones.
+- …and 1718 older ones.
 
 ## Health
 
