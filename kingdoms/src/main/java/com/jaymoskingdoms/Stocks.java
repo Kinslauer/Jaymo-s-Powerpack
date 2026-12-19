@@ -46,6 +46,13 @@ public final class Stocks {
 	private Stocks() {
 	}
 
+	/** The server stopped: nobody is in the stocks (else, in singleplayer, the next world opened would hold them at this one's spot). */
+	static void clear() {
+		PINNED.clear();
+		NEXT_THROW.clear();
+		NEXT_JEER.clear();
+	}
+
 	/** Whether {@code player} is in the stocks just now. */
 	static boolean in(Player player) {
 		return PINNED.containsKey(player.getUUID());

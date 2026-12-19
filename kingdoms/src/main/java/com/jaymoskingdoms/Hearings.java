@@ -408,6 +408,7 @@ public final class Hearings {
 			TAKING.clear();
 			YIELDING.clear();
 			RULER_WAS.clear();
+			Stocks.clear();
 		});
 	}
 
