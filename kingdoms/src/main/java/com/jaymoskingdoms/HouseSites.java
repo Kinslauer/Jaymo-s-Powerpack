@@ -124,11 +124,12 @@ final class HouseSites {
 	}
 
 	/**
-	 * A builder on commission {@code o} keeps the land round him loaded, so the walk to a far site never stops: while he's
-	 * awake and a player is near him or near the site he's working for.
+	 * A builder on commission {@code o} (null: abed at home with one on) keeps the land round him loaded, so the walk to a
+	 * far site never stops: while he's awake and a player is near him or near the site he's working for.
 	 */
-	static void keepBuilder(ServerLevel level, Worker b, HouseOrders.Order o) {
-		if (b.ticksAlive() % 20 == 0 && !b.mob().isSleeping() && (playerNear(level, b.blockPosition()) || playerNear(level, middle(o)))) {
+	static void keepBuilder(ServerLevel level, Worker b, HouseOrders.@Nullable Order o) {
+		if (b.ticksAlive() % 20 == 0 && !b.mob().isSleeping()
+			&& (playerNear(level, b.blockPosition()) || o != null && playerNear(level, middle(o)))) {
 			level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(b.blockPosition()), BUILDER_RADIUS);
 		}
 	}
@@ -509,9 +510,10 @@ final class HouseSites {
 		}
 		HouseOrders.Order o = campOf(level, w);
 		if (o == null) {
-			// (abed at home, with a commission on: his land stays loaded, so he's up and off to it at dawn)
+			// (abed at home, with a commission on: asleep, he no longer holds his land loaded (Andy's audit pick 1); a player
+			// near loads it anyway, and he's up and off to it at dawn)
 			if (busy(level.getServer(), w.factionId())) {
-				keepBuilder(level, w);
+				keepBuilder(level, w, null);
 			}
 			return false;
 		}
