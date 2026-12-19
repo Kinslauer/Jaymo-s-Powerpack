@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -81,7 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3741 blows cost feathers, lunge in, hit stop, a new master strike (Powers, Kingdoms, 2026-12-18)
 - [ ] #3740 siege engines, part 3: the bolt thrower (Kingdoms, 2026-12-18)
 - [ ] #3739 flick the weapon's side while locked on (Powers, 2026-12-18)
-- …and 1693 older ones.
+- …and 1666 older ones.
 
 ## Health
 
