@@ -17369,3 +17369,10 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 - **F always brings a middle guard**: pressing F while locked on now puts the guard on the middle line too, the weapon on its left or right side (it used to keep the flicked side's line) (`GuardLineScroll.raised`).
 - **The wheel with F held while locked on** is always the guard's, never the lock's body aim (`LockOnClient.scroll` stands aside).
 - Built; not played.
+
+## 0.36.71 (2026-12-19): hold middle mouse to hail, hails through grates and thin walls (#3787)
+
+- **Hold to hail** (Andy 2026-12-18, out of combat mode): holding middle mouse shows a white dot at the crosshair that snaps to the nearest one you can hail (people, players, folk, awake animals, foes stopped to talk; not monsters, sleepers, the downed or anyone fighting you) within 14 blocks and inside a circle round the crosshair 30% of the screen wide. It glides over in a tenth of a second and keeps to the one it's on until someone is clearly nearer. Whoever it rests on is held at once, so the hail wheel stands beside the dot while you hold; letting go keeps them held, and letting go on nobody lets any hail go. A tap is a short hold; with nobody to hail in the zone, a tap on a monster near the crosshair still locks it and turns combat mode on. No ring is drawn.
+- **No camera pull out of combat mode**: the dot follows them across the screen as you turn; out of the zone for 1.5 s, the hail lets go. Combat mode's lock is unchanged.
+- **Through grates and walls** (core/HailSight): iron bars and other grates, fences and gates, chains, glass and panes, leaves, open doors and trapdoors no longer block the hail or the social lock (client and server). A wall one block thick within 6 blocks is heard through: the dot there is a hollow ring. Kingdoms reads the same test through the object share `jaymospowers:hail_sight`.
+- LockOnClient (hold, snap, snapTarget, toScreen, hailable), core/LockOn (social lock's sight), core/HailSight. Built; not played.
