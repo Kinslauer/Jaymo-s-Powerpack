@@ -79,6 +79,7 @@ public final class FutureMachines {
 		FutureRigs.check(level, player);
 		FutureHoldouts.check(level, player);
 		FutureRoofs.check(level, player);
+		FrostDens.check(level, player);
 		FutureStreets.check(level, player);
 		FutureRaids.check(level, player);
 		FutureCampLife.check(level, player);

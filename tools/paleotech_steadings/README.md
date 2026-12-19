@@ -38,3 +38,10 @@ builds the Maw and can't place structure files):
 multibuilding, then the district's city style and its place in the Maw's world style. Re-run it after
 `tools/pomkot_maw_port.py`, which writes the Maw's world style afresh. Credits in
 `src/main/resources/licenses/paleotech/CREDITS.md`.
+
+Powers' Frostborn den (the Chrono future) is the Fortress map's rooms under its crystal dome, made over as a cave in ice:
+
+    python3 cut3d.py "<Fortress>" area/fortress 20 -64 -70 150 200 40
+    python3 ice_den.py frost_den.json   # writes src/main/resources/data/jaymospowers/structure/frost_den.nbt
+
+It prints the shaft's column and floor; `FrostDens`' SHAFT_X, SHAFT_Z and SHAFT_STAND must match them.
