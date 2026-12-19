@@ -697,13 +697,20 @@ public final class SeatCompounds {
 		private final String book;
 		private final BlockPos origin;
 		private final Rotation rotation;
+		/** Someone's lived-in seat ({@link Library#lived}); false: a wild castle, as its builders left it ({@link LostCastles}). */
+		private final boolean lived;
 
 		BookCastle(String book, BlockPos origin, Rotation rotation, int w, int d, int h) {
+			this(book, origin, rotation, w, d, h, true);
+		}
+
+		BookCastle(String book, BlockPos origin, Rotation rotation, int w, int d, int h, boolean lived) {
 			super(BOOK, 0, new BoundingBox(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + w - 1, origin.getY() + h - 1 + HEADROOM,
 				origin.getZ() + d - 1));
 			this.book = book;
 			this.origin = origin;
 			this.rotation = rotation;
+			this.lived = lived;
 		}
 
 		BookCastle(CompoundTag tag) {
@@ -711,13 +718,19 @@ public final class SeatCompounds {
 			this.book = tag.getStringOr("book", "");
 			this.origin = BlockPos.of(tag.getLongOr("origin", 0L));
 			this.rotation = Rotation.values()[Math.floorMod(tag.getIntOr("rotation", 0), Rotation.values().length)];
+			this.lived = tag.getBooleanOr("lived", true);
+		}
+
+		/** Book {@code b}'s castle as a lived-in seat ({@link #at(Structure.GenerationContext, Library.Book, ChunkPos, double, boolean)}). */
+		static @Nullable BookCastle at(Structure.GenerationContext context, Library.Book b, ChunkPos middle, double toward) {
+			return at(context, b, middle, toward, true);
 		}
 
 		/**
 		 * Book {@code b}'s castle centred on {@code middle}, its gate turned toward {@code toward} (an angle), on the ground
 		 * there; null if it can't be read, is wider than {@link GrandSeats#BOOK_SIDE}, or the ground is too steep or wet.
 		 */
-		static @Nullable BookCastle at(Structure.GenerationContext context, Library.Book b, ChunkPos middle, double toward) {
+		static @Nullable BookCastle at(Structure.GenerationContext context, Library.Book b, ChunkPos middle, double toward, boolean lived) {
 			Blueprint bp = Library.whole(context.structureTemplateManager(), b);
 			if (bp == null || bp.width() > GrandSeats.BOOK_SIDE || bp.depth() > GrandSeats.BOOK_SIDE) {
 				return null;
@@ -731,7 +744,7 @@ public final class SeatCompounds {
 			if (floor == Integer.MIN_VALUE) {
 				return null;
 			}
-			return new BookCastle(b.id(), new BlockPos(ox, floor, oz), rotation, size[0], size[1], bp.height());
+			return new BookCastle(b.id(), new BlockPos(ox, floor, oz), rotation, size[0], size[1], bp.height(), lived);
 		}
 
 		/** Its floor (the ground's middle height under {@code foot}) if level enough and dry; else MIN_VALUE. */
@@ -766,6 +779,7 @@ public final class SeatCompounds {
 			tag.putString("book", this.book);
 			tag.putLong("origin", this.origin.asLong());
 			tag.putInt("rotation", this.rotation.ordinal());
+			tag.putBoolean("lived", this.lived);
 		}
 
 		@Override
@@ -797,7 +811,7 @@ public final class SeatCompounds {
 					frames.add(p);
 				}
 				if (p.getX() >= x0 && p.getX() <= x1 && p.getZ() >= z0 && p.getZ() <= z1) {
-					here.put(p, Library.lived(pl.state()).rotate(this.rotation));
+					here.put(p, (this.lived ? Library.lived(pl.state()) : pl.state()).rotate(this.rotation));
 				}
 			}
 			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -835,8 +849,12 @@ public final class SeatCompounds {
 			}
 			for (Map.Entry<BlockPos, BlockState> e : here.entrySet()) {
 				level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS);
+				// (a wild castle's chests and barrels hold what its last lords left: LostCastles)
+				if (!this.lived && (e.getValue().is(Blocks.CHEST) || e.getValue().is(Blocks.BARREL) || e.getValue().is(Blocks.TRAPPED_CHEST))) {
+					net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, random, e.getKey(), LostCastles.LOOT);
+				}
 			}
-			if (!frames.isEmpty() && chunkBox.isInside(Library.vaultMiddle(frames))) {
+			if (this.lived && !frames.isEmpty() && chunkBox.isInside(Library.vaultMiddle(frames))) {
 				Library.vault(level, frames);
 			}
 		}

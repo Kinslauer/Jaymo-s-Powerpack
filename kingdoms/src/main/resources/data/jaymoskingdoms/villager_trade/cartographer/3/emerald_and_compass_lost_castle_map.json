@@ -1,0 +1,41 @@
+{
+  "additional_wants": {
+    "id": "minecraft:compass"
+  },
+  "given_item_modifier": [
+    {
+      "type": "minecraft:exploration_map",
+      "decoration": "minecraft:red_x",
+      "destination": "#jaymoskingdoms:on_lost_castle_maps",
+      "search_radius": 100,
+      "skip_existing_chunks": true
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:map_id": {}
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:discard"
+      }
+    }
+  ],
+  "gives": {
+    "id": "minecraft:filled_map",
+    "components": {
+      "minecraft:item_name": {
+        "translate": "item.jaymoskingdoms.lost_castle_map"
+      },
+      "minecraft:map_color": 5393476
+    }
+  },
+  "max_uses": 12,
+  "reputation_discount": 0.2,
+  "wants": {
+    "count": 14,
+    "id": "minecraft:emerald"
+  },
+  "xp": 10
+}

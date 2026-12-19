@@ -287,6 +287,16 @@ public final class KingdomEvents {
 	 * village's own buildings if {@code capital} is in a village, else a castle of a random kind: operators only)
 	 */
 	static Faction found(ServerLevel level, BlockPos capital, Castle.@Nullable Kind kind) {
+		// a cleared lost castle claimed with a crown: its hall the throne room (LostCastles)
+		StructureStart lost = kind == null ? LostCastles.claimable(level, capital) : null;
+		if (lost != null) {
+			LostCastles.settle(level, lost);
+			Faction k = foundIn(level, capital, lost);
+			if (k != null) {
+				LostCastles.crowned(level, lost);
+				return k;
+			}
+		}
 		Seats.Found village = Seats.structureAt(level, capital, Seats::village);
 		StructureStart start = village.status() == Seats.Status.FOUND ? village.start() : null;
 		if (kind == null && start != null) {
@@ -330,7 +340,8 @@ public final class KingdomEvents {
 			return null;
 		}
 		Faction kingdom = create(level, bell);
-		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean);
+		// (a castle town, or a wild lost castle a player claims: the castle there is the seat)
+		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean || p instanceof SeatCompounds.BookCastle);
 		Castle.Keep keep = castleTown ? null : GrandSeats.beside(level, kingdom, bell, village.getBoundingBox());
 		Seats.Room store = pick.store();
 		String seatName;

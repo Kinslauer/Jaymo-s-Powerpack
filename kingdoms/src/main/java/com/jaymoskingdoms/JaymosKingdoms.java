@@ -946,6 +946,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.savage.Savage.register();
 		// kingdoms' seats the world generates whole: a castle with its square, garden, barracks and homes round it
 		SeatCompounds.register();
+		LostCastles.register();
 		// village mods 6, small structures: the tree sites (the hollow oak's hermit, the lookout's bandits, the hanging
 		// tree's crows) and the changing maze under a necromancer's crypt (their attachments load with them)
 		TreeSites.register();
