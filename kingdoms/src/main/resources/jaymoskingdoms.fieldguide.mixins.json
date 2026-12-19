@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.fieldguide",
 	"plugin": "com.jaymoskingdoms.mixin.fieldguide.FieldGuideMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["FieldGuideUnlockMixin", "FieldGuideScanMixin"],
+	"mixins": ["FieldGuideUnlockMixin", "FieldGuideScanMixin", "FieldGuideEntryIdCacheMixin"],
 	"injectors": { "defaultRequire": 0 }
 }

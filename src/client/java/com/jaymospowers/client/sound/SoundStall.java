@@ -20,8 +20,12 @@ import net.minecraft.client.sounds.ChannelAccess;
  * stuck thread. So a stuck sound thread costs a moment of silence, not a frozen game. Logged once a session.
  */
 public final class SoundStall {
-	/** How long a sound may wait for its channel. A frame at 20 frames a second; far above what a healthy one takes. */
-	private static final long WAIT_MS = 50L;
+	/**
+	 * How long a sound may wait for its channel: far above the under-a-millisecond a healthy sound thread takes. It was 50
+	 * ms, a whole frame at 20 frames a second; Andy's spark profile of 2026-12-19 (Z6TOyWNoRh, a PC short of memory)
+	 * still spent 4 s of 200 in these waits, a stutter each, so it's 10 ms now (his pick).
+	 */
+	private static final long WAIT_MS = 10L;
 
 	/** A channel asked for that hasn't come yet, after its wait ran out. Read and written on the game's thread. */
 	private static CompletableFuture<ChannelAccess.ChannelHandle> pending;

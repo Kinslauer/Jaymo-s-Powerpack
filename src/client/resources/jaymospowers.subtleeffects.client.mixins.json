@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.mixin.subtleeffects",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"NoGeysersMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

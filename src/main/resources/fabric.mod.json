@@ -80,6 +80,7 @@
 		"jaymospowers.interactic.mixins.json",
 		{ "config": "jaymospowers.beezz.client.mixins.json", "environment": "client" },
 		{ "config": "jaymospowers.interactic.client.mixins.json", "environment": "client" },
+		{ "config": "jaymospowers.subtleeffects.client.mixins.json", "environment": "client" },
 		"jaymospowers.holddroptothrow.mixins.json",
 		{ "config": "jaymospowers.holddroptothrow.client.mixins.json", "environment": "client" },
 		"jaymospowers.alexscaves.mixins.json",
