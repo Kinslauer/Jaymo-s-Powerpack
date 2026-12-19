@@ -249,6 +249,9 @@ public final class ManaClient extends RenderLayer<AvatarRenderState, PlayerModel
 		if (sick > 0) {
 			// (0.7.244) sickly grey-green, pulsing
 			float pulse = 0.75F + 0.25F * Mth.sin((player.tickCount + delta.getGameTimeDeltaPartialTick(false)) * SICK_PULSE);
+			// the game's Distortion Effects slider calms it to a steady faint wash at 0 (Andy's accessibility picks, 2026-12-19)
+			float distortion = Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+			pulse = distortion * pulse + (1.0F - distortion) * 0.35F;
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.colorFromFloat(SICK_WASH * sick * pulse, 0.45F, 0.55F, 0.4F));
 			float e = Math.min(1.0F, SICK_EDGE * sick * pulse);
 			graphics.blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0.0F, 0.0F, graphics.guiWidth(), graphics.guiHeight(), graphics.guiWidth(),

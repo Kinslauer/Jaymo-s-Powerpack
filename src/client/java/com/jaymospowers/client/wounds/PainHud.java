@@ -142,7 +142,8 @@ public final class PainHud {
 		float head = WoundsHud.part(0);
 		if (head <= com.jaymospowers.core.wounds.PartStrain.LOW && !Pain.dulled(player) && !Downed.isDowned(player)) {
 			float swell = 0.5F + 0.5F * Mth.sin(ticks * HEADACHE_THROB);
-			int alpha = (int) (HEADACHE_ALPHA * swell * swell);
+			// a steady faint ache at Distortion Effects 0 (Andy's accessibility picks, 2026-12-19)
+			int alpha = (int) (HEADACHE_ALPHA * com.jaymospowers.client.MotionSettings.telling(swell * swell));
 			graphics.fill(0, 0, w, h, alpha << 24 | HEADACHE);
 			edges(graphics, w, h, edge, alpha, HEADACHE);
 		}
