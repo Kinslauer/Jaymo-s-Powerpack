@@ -223,7 +223,8 @@ public final class Cannon extends Entity {
 		}
 		// ((0.7.295) a villager's foe is its brain's)
 		LivingEntity foe = Rulers.target(gunner);
-		if (this.haul != null && (foe == null || !foe.isAlive())) {
+		if (this.haul != null && (foe == null || !foe.isAlive() || FieldBattles.crewman(gunner))) {
+			// ((field battles) a battle's gun always takes its mark from the battle: FieldBattles#engineMark)
 			// a field gun at a siege finds its own mark when its gunner has none
 			if ((now + this.getId()) % CREW_CHECK == 0) {
 				this.mark = SiegeTrain.mark(level, gunner, this.position(), NEAREST, FURTHEST);

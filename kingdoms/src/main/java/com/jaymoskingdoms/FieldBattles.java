@@ -97,7 +97,7 @@ public final class FieldBattles {
 	/** A foot block's men; blocks this wide; archers this far behind the foot; horse this far out beyond the foot; commander, reserves this far back. */
 	static final int BLOCK_MEN = 10;
 	static final double BLOCK_WIDE = Formations.LINE_WIDTH * Formations.SPACING + 2.0, ARCHERS_BACK = 7.0, WING_OUT = 9.0, WING_BACK = 3.0,
-		COMMANDER_BACK = 13.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0;
+		COMMANDER_BACK = 18.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0;
 	// ---- the fight --------------------------------------------------------------------------------------------------
 	/** Real with a player this near the field; folded back onto paper with none this near. */
 	static final double REAL_RANGE = 160.0, FOLD_RANGE = 256.0;
@@ -143,6 +143,22 @@ public final class FieldBattles {
 	// ---- the score ----------------------------------------------------------------------------------------------------
 	/** A won field counts as this many more kills (twice in a great war). */
 	static final int WIN_KILLS = 5;
+	// ---- engines and field works ----------------------------------------------------------------------------------------
+	/**
+	 * (Andy's e1-e2) Engines a host brings: none below {@link SiegeTrain#ENGINE_TREASURY}; else 1, 2 with this much in the
+	 * lead realm's treasury; a great war's 3, 4, 5 at these.
+	 */
+	static final long TWO_ENGINES = 1500L, FOUR_ENGINES = 2500L, FIVE_ENGINES = 4000L;
+	/** The engines stand this far behind the front, this far apart; their earth bank this far before them; the commander behind them. */
+	static final double ENGINES_BACK = 14.0, ENGINES_APART = 8.0, BANK_AHEAD = 2.0;
+	/** Field works: stakes this far before the archers, a mantlet to each archer block this far before it. */
+	static final double STAKES_AHEAD = 2.0, MANTLET_AHEAD = 1.5;
+	/** (Andy's e4) An engine holds fire at anyone with one of its own side this near (blocks): a mixed melee. */
+	static final double MIXED = 5.0;
+	/** Who stands this near one in the enemy's ranks counts toward how thick they are there. */
+	static final double PACKED = 3.0;
+	/** On paper an engine is worth this much power, and adds this much to its side's volleys. */
+	static final float ENGINE_POWER = 2.5F, ENGINE_VOLLEY = 0.4F;
 	// ---- camps ------------------------------------------------------------------------------------------------------
 	static final int SENTRIES = 3, TENTS = 3;
 	static final double SENTRY_RING = 8.0;
@@ -153,7 +169,7 @@ public final class FieldBattles {
 
 	static final int GATHER = 0, CAMP = 1, FIGHT = 2;
 	static final int F_REFINED = 1, F_GREAT = 2;
-	static final int H_COMMANDER_DOWN = 1, H_FLANKED = 2, H_CAMPED = 4, H_RULER = 8;
+	static final int H_COMMANDER_DOWN = 1, H_FLANKED = 2, H_CAMPED = 4, H_RULER = 8, H_WORKS = 16;
 
 	/** One realm's men in a host, still standing (on paper): its own stretch of the line (a vassal's men are their overlord's). */
 	static final class Band {
@@ -183,9 +199,9 @@ public final class FieldBattles {
 	static final class Host {
 		final int side, lead;
 		final List<Band> bands;
-		int reserve, start, fallen, casters, flags;
+		int reserve, start, fallen, casters, flags, engines;
 
-		Host(int side, int lead, List<Band> bands, int reserve, int start, int fallen, int casters, int flags) {
+		Host(int side, int lead, List<Band> bands, int reserve, int start, int fallen, int casters, int flags, int engines) {
 			this.side = side;
 			this.lead = lead;
 			this.bands = new ArrayList<>(bands);
@@ -194,6 +210,7 @@ public final class FieldBattles {
 			this.fallen = fallen;
 			this.casters = casters;
 			this.flags = flags;
+			this.engines = engines;
 		}
 
 		boolean has(int flag) {
@@ -245,7 +262,8 @@ public final class FieldBattles {
 				Codec.INT.fieldOf("start").forGetter(h -> h.start),
 				Codec.INT.optionalFieldOf("fallen", 0).forGetter(h -> h.fallen),
 				Codec.INT.optionalFieldOf("casters", 0).forGetter(h -> h.casters),
-				Codec.INT.optionalFieldOf("flags", 0).forGetter(h -> h.flags))
+				Codec.INT.optionalFieldOf("flags", 0).forGetter(h -> h.flags),
+				Codec.INT.optionalFieldOf("engines", 0).forGetter(h -> h.engines))
 			.apply(i, Host::new));
 	}
 
@@ -347,7 +365,7 @@ public final class FieldBattles {
 
 	// ---- in the world -------------------------------------------------------------------------------------------------
 
-	static final int FOOT = 0, ARCHER = 1, RIDER = 2, COMMANDER = 3, CASTER = 4, SENTRY = 5, RESERVE = 6;
+	static final int FOOT = 0, ARCHER = 1, RIDER = 2, COMMANDER = 3, CASTER = 4, SENTRY = 5, RESERVE = 6, CREW = 7;
 	static final int DRAW = 0, VOLLEYS = 1, ADVANCE = 2, MELEE = 3, ROUT = 4, AFTER = 5;
 
 	/** Where a block of a host stands: so far to the right of the host's front middle, so far back; its kind. */
@@ -357,8 +375,10 @@ public final class FieldBattles {
 	/** A soldier in the field: his host, band and kind, his slot; fallen (counted), fled or going home, charging, a foe at him. */
 	static final class Unit {
 		final UUID id;
-		final int host, band, kind;
-		int slot;
+		final int host, band;
+		int kind, slot;
+		/** (a crewman) the engine he works. */
+		@Nullable UUID engine;
 		boolean fallen, leaving, charging, pressed;
 		@Nullable BlockPos last;
 
@@ -371,7 +391,10 @@ public final class FieldBattles {
 		}
 	}
 
-	record Pending(int host, int band, int kind, int slot) {
+	record Pending(int host, int band, int kind, int slot, int engine) {
+		Pending(int host, int band, int kind, int slot) {
+			this(host, band, kind, slot, -1);
+		}
 	}
 
 	/** A battle fought where it's seen (or its camps' sentries, or its winding down after). Not saved. */
@@ -384,6 +407,10 @@ public final class FieldBattles {
 		final Vec3[] front = new Vec3[2];
 		final boolean[] advancing = new boolean[2], closed = new boolean[2], charged = new boolean[2], reserved = new boolean[2];
 		final int[] put = new int[2];
+		/** The engines in the field, and whose; those already counted lost. */
+		final List<UUID> engines = new ArrayList<>();
+		final List<Integer> engineHost = new ArrayList<>();
+		final java.util.Set<UUID> enginesLost = new java.util.HashSet<>();
 		/** Whether a host has put its war elephant in the field. */
 		final boolean[] elephant = new boolean[2];
 		int stage = DRAW, volleys, loser = -1, reserveSlot0 = -1, reserveSlot1 = -1;
@@ -536,7 +563,7 @@ public final class FieldBattles {
 			return false;
 		}
 		return switch (u.kind) {
-			case COMMANDER -> true;
+			case COMMANDER, CREW -> true;
 			case RIDER -> !u.charging;
 			case ARCHER -> !live.closed[u.host];
 			default -> !live.closed[u.host];
@@ -723,7 +750,40 @@ public final class FieldBattles {
 		int reserve = start / RESERVE_PART;
 		int casters = Math.min(WarParties.CASTERS_MAX, Math.max(0, lead.holdings().count(Sorcery.WIZARD) + lead.holdings().count(Sorcery.NECROMANCER) - 1));
 		int flags = great ? H_RULER : 0;
-		return new Host(side, lead.id(), bands, reserve, start + reserve, 0, casters, flags);
+		return new Host(side, lead.id(), bands, reserve, start + reserve, 0, casters, flags, engines(lead, great));
+	}
+
+	/** (Andy's e2) How many engines {@code lead}'s host brings, by its treasury. */
+	static int engines(Faction lead, boolean great) {
+		long t = lead.treasury();
+		if (!lead.type().isRealm() || t < SiegeTrain.ENGINE_TREASURY) {
+			return 0;
+		}
+		return great ? t >= FIVE_ENGINES ? 5 : t >= FOUR_ENGINES ? 4 : 3 : t >= TWO_ENGINES ? 2 : 1;
+	}
+
+	/**
+	 * (Andy's e1) The engines {@code lead} brings, in order ('c' field gun, 'b' bombard, 'o' mortar, 'v' bolt thrower,
+	 * 'a' arrow cart, 'm' mangonel): bolt throwers and arrow carts for any realm that can pay, a
+	 * field gun and a mortar first for one that keeps guns, a bombard for the richest, and a mangonel; never a trebuchet
+	 * (that's for sieges).
+	 */
+	static List<Character> train(MinecraftServer server, Faction lead, int count) {
+		List<Character> kinds = new ArrayList<>();
+		boolean guns = Muskets.afford(lead, Muskets.ARM_TREASURY);
+		if (guns) {
+			kinds.add('c');
+			if (Wealth.atLeast(server, lead, Wealth.Tier.WEALTHY)) {
+				kinds.add('b');
+			}
+			kinds.add('o');
+		}
+		kinds.add('v');
+		kinds.add('a');
+		kinds.add('m');
+		kinds.add('v');
+		kinds.add('a');
+		return kinds.subList(0, Math.min(count, kinds.size()));
 	}
 
 	/**
@@ -846,6 +906,8 @@ public final class FieldBattles {
 			if (f == null) {
 				continue;
 			}
+			// (Andy's e3) the field works go up the night before
+			works(level, b, live, h);
 			if (!host.has(H_CAMPED) && !Board.inPlainView(level, ground)) {
 				pitch(level, ground, b.facing(h), f.styleColor(level.getServer()));
 				host.set(H_CAMPED);
@@ -1007,8 +1069,8 @@ public final class FieldBattles {
 		}
 		double lossA, lossD;
 		if (b.round <= VOLLEY_ROUNDS) {
-			lossA = d.archers() * VOLLEY_LOSS;
-			lossD = a.archers() * VOLLEY_LOSS;
+			lossA = d.archers() * VOLLEY_LOSS + d.engines * ENGINE_VOLLEY;
+			lossD = a.archers() * VOLLEY_LOSS + a.engines * ENGINE_VOLLEY;
 		} else {
 			lossA = power(d) * MELEE_LOSS;
 			lossD = power(a) * MELEE_LOSS;
@@ -1035,7 +1097,7 @@ public final class FieldBattles {
 		for (Band b : h.bands) {
 			p += b.foot + b.archers * 0.7 + b.riders * 1.8;
 		}
-		p += h.casters * 3.0;
+		p += h.casters * 3.0 + h.engines * ENGINE_POWER;
 		return h.has(H_COMMANDER_DOWN) ? p : p * 1.15;
 	}
 
@@ -1123,11 +1185,13 @@ public final class FieldBattles {
 				bows += band.archers;
 				horse += band.riders;
 			}
+			// (Andy's e1-e2) its engines behind the archers, each with its crew from the lead band's foot
+			int crews = engines(level, b, live, h);
 			// the foot across the front, each realm's own stretch; the archers behind; the horse on the wings; the commander behind the middle
 			List<int[]> footBlocks = new ArrayList<>(), bowBlocks = new ArrayList<>();
 			for (int bi = 0; bi < host.bands.size(); bi++) {
 				Band band = host.bands.get(bi);
-				for (int left = band.foot; left > 0; left -= BLOCK_MEN) {
+				for (int left = band.foot - (bi == 0 ? crews : 0); left > 0; left -= BLOCK_MEN) {
 					footBlocks.add(new int[] {bi, Math.min(BLOCK_MEN, left)});
 				}
 				for (int left = band.archers; left > 0; left -= BLOCK_MEN) {
@@ -1166,11 +1230,312 @@ public final class FieldBattles {
 			} else {
 				live.reserveSlot1 = slot(live, h, RESERVE, 0.0, RESERVE_BACK);
 			}
-			JaymosKingdoms.LOGGER.debug("[field] battle {} host {}: {} foot, {} archers, {} horse, {} back", b.id, h, feet, bows, horse, host.reserve);
+			// (Andy's e3) its field works, if they weren't put up the night before
+			works(level, b, live, h);
+			JaymosKingdoms.LOGGER.debug("[field] battle {} host {}: {} foot, {} archers, {} horse, {} back, {} engines", b.id, h, feet, bows, horse, host.reserve,
+				host.engines);
 		}
 		// the horns: both hosts are drawing up
 		horn(level, live.front[0], 0.8F);
 		horn(level, live.front[1], 0.7F);
+	}
+
+	/**
+	 * (Andy's e1-e2) Host {@code h}'s engines set down behind its archers, from its start line (they stay where they're
+	 * set), and their crews queued (two each, out of the lead band's foot). Returns how many crewmen.
+	 */
+	private static int engines(ServerLevel level, Battle b, Live live, int h) {
+		Host host = b.host(h);
+		Faction lead = Factions.get(level.getServer(), host.lead);
+		if (lead == null || host.engines <= 0 || host.bands.isEmpty()) {
+			return 0;
+		}
+		List<Character> kinds = train(level.getServer(), lead, host.engines);
+		float yaw = b.facing(h);
+		Vec3 ahead = Formations.facing(yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
+		int crews = 0, spare = Math.max(0, host.bands.getFirst().foot - 1);
+		for (int i = 0; i < kinds.size(); i++) {
+			if (spare - crews < SiegeTrain.CREW) {
+				break;
+			}
+			Vec3 at = b.line(h).add(right.scale((i - (kinds.size() - 1) / 2.0) * ENGINES_APART)).subtract(ahead.scale(ENGINES_BACK));
+			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+			if (!level.getFluidState(ground).isEmpty() || !level.getFluidState(ground.below()).isEmpty()) {
+				continue;
+			}
+			Entity engine = engine(level, kinds.get(i), lead, ground, yaw);
+			if (engine == null) {
+				continue;
+			}
+			live.engines.add(engine.getUUID());
+			live.engineHost.add(h);
+			for (int n = 0; n < SiegeTrain.CREW; n++) {
+				live.queue.add(new Pending(h, 0, CREW, -1, live.engines.size() - 1));
+				crews++;
+			}
+		}
+		return crews;
+	}
+
+	/** One engine of {@code kind} ({@link #train}) of {@code f}'s, set down at {@code at} facing {@code yaw}, for a crew. */
+	private static @Nullable Entity engine(ServerLevel level, char kind, Faction f, BlockPos at, float yaw) {
+		switch (kind) {
+			case 'c' -> {
+				Cannon c = Cannon.place(level, f, at, yaw);
+				c.haul = new Haul();
+				return c;
+			}
+			case 'o' -> {
+				FieldMortar m = new FieldMortar(FieldMortar.TYPE, level);
+				m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+				return level.addFreshEntity(m) ? m : null;
+			}
+			case 'm' -> {
+				Mangonel m = new Mangonel(Mangonel.TYPE, level);
+				m.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+				return level.addFreshEntity(m) ? m : null;
+			}
+			default -> {
+				SiegeEngine e = kind == 'b' ? new Bombard(Bombard.TYPE, level) : kind == 'a' ? new ArrowCart(ArrowCart.TYPE, level)
+					: new BoltThrower(BoltThrower.TYPE, level);
+				e.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+				e.forWar();
+				return level.addFreshEntity(e) ? e : null;
+			}
+		}
+	}
+
+	/**
+	 * (Andy's e3) Host {@code h}'s field works, once, about its start line: a staggered row of stakes before each archer
+	 * block (a man slips between them, a horse can't), a mantlet before it, and a low earth bank before each engine. Only
+	 * into empty air, never on water; out of sight of any player. They stay after the battle.
+	 */
+	private static void works(ServerLevel level, Battle b, @Nullable Live live, int h) {
+		Host host = b.host(h);
+		Vec3 line = b.line(h);
+		BlockPos mid = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(line));
+		if (host.has(H_WORKS) || !level.isPositionEntityTicking(mid) || Board.inPlainView(level, mid)) {
+			return;
+		}
+		host.set(H_WORKS);
+		float yaw = b.facing(h);
+		Vec3 ahead = Formations.facing(yaw), right = new Vec3(-ahead.z, 0.0, ahead.x);
+		int bowBlocks = 0;
+		for (Band band : host.bands) {
+			bowBlocks += (band.archers + BLOCK_MEN - 1) / BLOCK_MEN;
+		}
+		BlockState stake = Blocks.SPRUCE_FENCE.defaultBlockState();
+		for (int i = 0; i < bowBlocks; i++) {
+			double across = (i - (bowBlocks - 1) / 2.0) * BLOCK_WIDE;
+			Vec3 row = line.add(right.scale(across)).subtract(ahead.scale(ARCHERS_BACK - STAKES_AHEAD));
+			for (int k = -(int)(BLOCK_WIDE / 2.0); k <= (int)(BLOCK_WIDE / 2.0); k += 2) {
+				// (staggered: every other one a step forward)
+				Vec3 at = row.add(right.scale(k)).add(ahead.scale((k / 2) % 2 == 0 ? 0.0 : 1.0));
+				BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+				if (level.getFluidState(ground.below()).isEmpty()) {
+					place(level, ground, stake);
+				}
+			}
+			Vec3 front = line.add(right.scale(across)).subtract(ahead.scale(ARCHERS_BACK - MANTLET_AHEAD));
+			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(front));
+			if (level.getFluidState(ground).isEmpty() && level.getFluidState(ground.below()).isEmpty()) {
+				Mantlet mantlet = new Mantlet(Mantlet.TYPE, level);
+				mantlet.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, yaw, 0.0F);
+				mantlet.forWar();
+				level.addFreshEntity(mantlet);
+			}
+		}
+		BlockState earth = Blocks.COARSE_DIRT.defaultBlockState();
+		for (int i = 0; i < host.engines; i++) {
+			Vec3 at = line.add(right.scale((i - (host.engines - 1) / 2.0) * ENGINES_APART)).subtract(ahead.scale(ENGINES_BACK - BANK_AHEAD));
+			for (int k = -2; k <= 2; k++) {
+				BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at.add(right.scale(k))));
+				if (level.getFluidState(ground.below()).isEmpty() && level.getBlockState(ground.below()).isFaceSturdy(level, ground.below(), net.minecraft.core.Direction.UP)) {
+					place(level, ground, earth);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Each crewman keeps by his engine, the first of them at it (a gun's sits to it); one whose engine was broken or taken
+	 * (by a player of his own side, who mans it now, or one of the other) goes into the line with the foot. A host's engine
+	 * lost is one fewer on paper.
+	 */
+	private static void crews(ServerLevel level, Battle b, Live live) {
+		Map<UUID, List<PathfinderMob>> at = new HashMap<>();
+		for (Unit u : live.units) {
+			if (u.kind != CREW || u.fallen || u.leaving || u.engine == null || !(level.getEntity(u.id) instanceof PathfinderMob hand)) {
+				continue;
+			}
+			Entity engine = level.getEntity(u.engine);
+			Haul haul = SiegeTrain.haul(engine);
+			if (engine == null || engine.isRemoved() || haul == null || !haul.crew.contains(u.id)) {
+				lose(b, live, u.engine);
+				SiegeTrain.release(u.id);
+				u.engine = null;
+				u.kind = FOOT;
+				u.slot = thinnest(live, u.host);
+				continue;
+			}
+			hand.setHomeTo(engine.blockPosition(), SiegeTrain.CREW_KEEP);
+			if (!hand.isPassenger() && hand.distanceToSqr(engine) > 9.0 && hand.getNavigation().isDone()) {
+				hand.getNavigation().moveTo(engine.getX(), engine.getY(), engine.getZ(), 1.0);
+			}
+			at.computeIfAbsent(u.engine, k -> new ArrayList<>()).add(hand);
+		}
+		for (Map.Entry<UUID, List<PathfinderMob>> e : at.entrySet()) {
+			Entity engine = level.getEntity(e.getKey());
+			if (engine != null) {
+				SiegeTrain.work(engine, e.getValue());
+			}
+		}
+		// an engine broken where its crew are all down still counts lost
+		for (int i = 0; i < live.engines.size(); i++) {
+			UUID id = live.engines.get(i);
+			if (!live.enginesLost.contains(id) && level.getEntity(id) == null && !at.containsKey(id)) {
+				BlockPos spot = BlockPos.containing(b.line(live.engineHost.get(i)));
+				if (level.isPositionEntityTicking(spot)) {
+					lose(b, live, id);
+				}
+			}
+		}
+	}
+
+	private static void lose(Battle b, Live live, @Nullable UUID engine) {
+		if (engine == null || !live.enginesLost.add(engine)) {
+			return;
+		}
+		int i = live.engines.indexOf(engine);
+		if (i >= 0) {
+			Host host = b.host(live.engineHost.get(i));
+			host.engines = Math.max(0, host.engines - 1);
+		}
+	}
+
+	/** Host {@code h}'s foot block with the fewest on their feet. */
+	private static int thinnest(Live live, int h) {
+		int best = -1, fewest = Integer.MAX_VALUE;
+		for (int s = 0; s < live.slots.size(); s++) {
+			Slot slot = live.slots.get(s);
+			if (slot.host() != h || slot.kind() != FOOT) {
+				continue;
+			}
+			int n = 0;
+			for (Unit u : live.units) {
+				if (u.slot == s && !u.fallen && !u.leaving) {
+					n++;
+				}
+			}
+			if (n < fewest) {
+				fewest = n;
+				best = s;
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * (Andy's e5, SiegeTakeover) Whether {@code player} may man the battle engine {@code haul} belongs to though its crew
+	 * still stand: a player sworn to a realm on its side. Its crew step aside into the line ({@link #crews}).
+	 */
+	static boolean mans(ServerLevel level, Haul haul, net.minecraft.world.entity.player.Player player) {
+		MinecraftServer server = level.getServer();
+		Faction theirs = Factions.of(server, player.getUUID());
+		if (theirs == null) {
+			return false;
+		}
+		Book book = book(Factions.level(server));
+		for (UUID id : haul.crew) {
+			Integer battle = MEMBERS.get(id);
+			Live live = battle == null ? null : LIVE.get(battle);
+			Unit u = live == null ? null : unit(live, id);
+			if (u == null || u.kind != CREW) {
+				continue;
+			}
+			for (Battle b : book.battles) {
+				if (b.id == live.id && Wars.onSide(server, theirs.id(), b.host(u.host).side)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** (SiegeTrain.mark, Cannon) {@code mob} crews an engine in a battle's field. */
+	static boolean crewman(LivingEntity mob) {
+		Integer battle = MEMBERS.get(mob.getUUID());
+		Live live = battle == null ? null : LIVE.get(battle);
+		Unit u = live == null ? null : unit(live, mob.getUUID());
+		return u != null && u.kind == CREW;
+	}
+
+	/**
+	 * (Andy's e4) What an engine in a battle's field, worked by {@code operator}, shoots at, between {@code near} and
+	 * {@code far} of {@code from}: a bolt thrower at the other side's horse, then its commander; an arrow cart where its
+	 * ranks are thickest; a gun, mortar, bombard or mangonel at the other side's engine crews first, then its thickest ranks.
+	 * Never at anyone with one of the operator's own side close by (a mixed melee): null then, and it holds its fire.
+	 */
+	static @Nullable LivingEntity engineMark(ServerLevel level, PathfinderMob operator, Vec3 from, double near, double far) {
+		Integer battle = MEMBERS.get(operator.getUUID());
+		Live live = battle == null ? null : LIVE.get(battle);
+		Unit me = live == null ? null : unit(live, operator.getUUID());
+		if (me == null || me.engine == null) {
+			return null;
+		}
+		Entity engine = level.getEntity(me.engine);
+		List<LivingEntity> foes = new ArrayList<>(), ours = new ArrayList<>();
+		List<Unit> foeUnits = new ArrayList<>();
+		for (Unit u : live.units) {
+			if (u.fallen || u.leaving || !(level.getEntity(u.id) instanceof LivingEntity e) || !e.isAlive() || Downed.isDowned(e)) {
+				continue;
+			}
+			if (u.host == me.host) {
+				ours.add(e);
+			} else {
+				double dx = e.getX() - from.x, dz = e.getZ() - from.z, flat = dx * dx + dz * dz;
+				if (flat >= near * near && flat <= far * far) {
+					foes.add(e);
+					foeUnits.add(u);
+				}
+			}
+		}
+		LivingEntity best = null;
+		double bestScore = -Double.MAX_VALUE;
+		boolean bolt = engine instanceof BoltThrower, cart = engine instanceof ArrowCart;
+		for (int i = 0; i < foes.size(); i++) {
+			LivingEntity e = foes.get(i);
+			boolean mixed = false;
+			for (LivingEntity o : ours) {
+				if (o.distanceToSqr(e) < MIXED * MIXED) {
+					mixed = true;
+					break;
+				}
+			}
+			if (mixed) {
+				continue;
+			}
+			int kind = foeUnits.get(i).kind;
+			int packed = 0;
+			for (LivingEntity o : foes) {
+				if (o != e && o.distanceToSqr(e) < PACKED * PACKED) {
+					packed++;
+				}
+			}
+			double score;
+			if (bolt) {
+				score = (kind == RIDER ? 1000.0 : kind == COMMANDER ? 500.0 : 0.0) - e.distanceToSqr(from) * 0.001;
+			} else if (cart) {
+				score = packed * 10.0 - e.distanceToSqr(from) * 0.001;
+			} else {
+				score = (kind == CREW ? 1000.0 : 0.0) + packed * 10.0 - e.distanceToSqr(from) * 0.001;
+			}
+			if (score > bestScore) {
+				bestScore = score;
+				best = e;
+			}
+		}
+		return best;
 	}
 
 	private static int slot(Live live, int host, int kind, double right, double back) {
@@ -1189,6 +1554,7 @@ public final class FieldBattles {
 	private static boolean live(ServerLevel level, Book book, Battle b, Live live, long now) {
 		spawn(level, b, live, now);
 		look(level, b, live);
+		crews(level, b, live);
 		switch (live.stage) {
 			case DRAW -> {
 				if (live.queue.isEmpty() && now - live.lastPut >= DRAW_TICKS) {
@@ -1279,6 +1645,20 @@ public final class FieldBattles {
 				continue;
 			}
 			mob.setHomeTo(ground, Raids.RAID_HOME_RADIUS);
+			if (p.kind() == CREW) {
+				// (Andy's e1) on his engine's crew
+				UUID engine = p.engine() >= 0 && p.engine() < live.engines.size() ? live.engines.get(p.engine()) : null;
+				Haul haul = engine == null ? null : SiegeTrain.haul(level.getEntity(engine));
+				if (haul != null) {
+					SiegeTrain.crewField(haul, mob);
+				}
+				Unit u = new Unit(mob.getUUID(), p.host(), p.band(), haul != null ? CREW : FOOT, haul != null ? -1 : thinnest(live, p.host()));
+				u.engine = haul != null ? engine : null;
+				live.put[p.host()]++;
+				live.lastPut = now;
+				enlist(live, u);
+				continue;
+			}
 			if (p.kind() == RIDER && mob instanceof Worker w) {
 				// (Andy's s3) the horse: knights on destriers, horse archers on coursers; one rich desert realm's war elephant
 				boolean elephant = !live.elephant[p.host()] && Wealth.atLeast(server, f, Wealth.Tier.WEALTHY) && Cavalry.elephantLand(Climate.at(level, f.seat()));
@@ -1769,7 +2149,16 @@ public final class FieldBattles {
 
 	/** Everyone walked off: the soldiers out of sight go (they're counted on paper still), and it goes on on paper. */
 	private static void fold(ServerLevel level, Live live) {
+		for (UUID id : live.engines) {
+			// (its engines with it: they're put back when it's seen again, as many as are left)
+			Entity engine = level.getEntity(id);
+			if (engine != null && SiegeTrain.haul(engine) != null) {
+				engine.ejectPassengers();
+				engine.discard();
+			}
+		}
 		for (Unit u : live.units) {
+			SiegeTrain.release(u.id);
 			if (!u.fallen && level.getEntity(u.id) instanceof PathfinderMob m) {
 				goHome(level, m);
 			}
@@ -1840,6 +2229,7 @@ public final class FieldBattles {
 			}
 			if (!(e instanceof PathfinderMob m) || !m.isAlive()) {
 				MEMBERS.remove(u.id);
+				SiegeTrain.release(u.id);
 				continue;
 			}
 			any = true;
@@ -1853,6 +2243,7 @@ public final class FieldBattles {
 		if (!any || now - live.doneAt > WIND_DOWN) {
 			for (Unit u : live.units) {
 				MEMBERS.remove(u.id);
+				SiegeTrain.release(u.id);
 			}
 			LIVE.values().remove(live);
 		}
