@@ -93,6 +93,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>A false shrine</b> (p9): a wayside shrine with candles burning to draw travellers in, and a hatch behind it down to a
  * holding pit (now and then with someone in it).</li>
  * </ul>
+ * The same rising raises the quiet places that aren't the sect's (p10-p13, {@link LostPlaces}), anywhere they fit.
  */
 final class UnlitPlaces {
 	/** How often (ticks) one may rise near a player, the chance each time, and how many kinds are tried. */
@@ -125,14 +126,24 @@ final class UnlitPlaces {
 	enum Kind {
 		BROKEN_PROCESSION("broken_procession", false), SCHOLAR_CAMP("scholar_camp", false), ROBBED_GRAVEYARD("robbed_graveyard", false),
 		STOPPING_HOUSE("stopping_house", false), GALLOWS_HILL("gallows_hill", true), BONE_MILL("bone_mill", true),
-		TAKEN_DOOR("taken_door", false), HELD_CHAPEL("held_chapel", false), FALSE_SHRINE("false_shrine", false);
+		TAKEN_DOOR("taken_door", false), HELD_CHAPEL("held_chapel", false), FALSE_SHRINE("false_shrine", false),
+		// (p10-p13: not the sect's, {@link LostPlaces}, anywhere they fit)
+		LAST_STAND("last_stand", false, false), WASHED_BRIDGE("washed_bridge", false, false), FALLEN_DIG("fallen_dig", false, false),
+		PLAGUE_HOUSE("plague_house", false, false);
 
 		final String id;
 		final boolean rare;
+		/** One of the sect's (b3: only near their crypts). */
+		final boolean sect;
 
 		Kind(String id, boolean rare) {
+			this(id, rare, true);
+		}
+
+		Kind(String id, boolean rare, boolean sect) {
 			this.id = id;
 			this.rare = rare;
+			this.sect = sect;
 		}
 
 		static @Nullable Kind of(String id) {
@@ -181,7 +192,7 @@ final class UnlitPlaces {
 		return new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
 	}
 
-	private static void mark(ServerLevel level, BlockPos at, Kind kind) {
+	static void mark(ServerLevel level, BlockPos at, Kind kind) {
 		Map<String, String> next = new HashMap<>(sites(level));
 		next.put(at.getX() + "," + at.getY() + "," + at.getZ(), kind.id);
 		level.setAttached(SITES, Map.copyOf(next));
@@ -230,11 +241,12 @@ final class UnlitPlaces {
 
 	private static void rise(ServerLevel level) {
 		List<ServerPlayer> players = level.players().stream().filter(p -> !p.isSpectator() && Stacked.at(level, p.blockPosition(), Level.OVERWORLD)).toList();
-		if (players.isEmpty() || UnlitCrypts.standing(level).isEmpty()) {
+		if (players.isEmpty()) {
 			return;
 		}
 		RandomSource random = level.getRandom();
-		List<Kind> order = new ArrayList<>(List.of(Kind.values()));
+		boolean crypts = !UnlitCrypts.standing(level).isEmpty();
+		List<Kind> order = new ArrayList<>(List.of(Kind.values()).stream().filter(k -> crypts || !k.sect).toList());
 		Collections.shuffle(order, new java.util.Random(random.nextLong()));
 		ServerPlayer player = players.get(random.nextInt(players.size()));
 		for (int i = 0; i < TRIES && i < order.size(); i++) {
@@ -261,6 +273,10 @@ final class UnlitPlaces {
 			case TAKEN_DOOR -> takenDoor(level, player, random);
 			case HELD_CHAPEL -> heldChapel(level, player, random);
 			case FALSE_SHRINE -> falseShrine(level, player, random);
+			case LAST_STAND -> LostPlaces.lastStand(level, player, random);
+			case WASHED_BRIDGE -> LostPlaces.washedBridge(level, player, random);
+			case FALLEN_DIG -> LostPlaces.fallenDig(level, player, random);
+			case PLAGUE_HOUSE -> LostPlaces.plagueHouse(level, player, random);
 		};
 	}
 
@@ -1186,7 +1202,7 @@ final class UnlitPlaces {
 	}
 
 	/** The land's door, from its planks. */
-	private static BlockState woodDoor(Palette pal) {
+	static BlockState woodDoor(Palette pal) {
 		return named(pal.planks(), "_planks", "_door", Blocks.SPRUCE_DOOR);
 	}
 
@@ -1270,8 +1286,69 @@ final class UnlitPlaces {
 		}
 
 		static Draw at(ServerLevel level, BlockPos at, Direction facing, RandomSource random) {
-			BlockPos anchor = at.atY(VillageStyles.groundY(level, at.getX(), at.getZ()));
+			return fixed(level, at.atY(VillageStyles.groundY(level, at.getX(), at.getZ())), facing, random);
+		}
+
+		/** As {@link #at}, its anchor {@code anchor} itself (not moved to the ground there). */
+		static Draw fixed(ServerLevel level, BlockPos anchor, Direction facing, RandomSource random) {
 			return new Draw(level, new CampBuildings.Placer(anchor, facing, 0), random, Palette.at(level, anchor));
+		}
+
+		/** The world point at local (x, y, z), where block (0, 0, 0) spans 0..1 on each: its middle is (0.5, y, 0.5). */
+		Vec3 local(double x, double y, double z) {
+			Direction right = this.p.facing().getClockWise(), back = this.p.facing().getOpposite();
+			Vec3 c = Vec3.atBottomCenterOf(this.p.anchor());
+			return c.add(right.getStepX() * (x - 0.5) + back.getStepX() * (z - 0.5), y, right.getStepZ() * (x - 0.5) + back.getStepZ() * (z - 0.5));
+		}
+
+		/** The world direction a local one points ({@code NORTH} is the front). */
+		Direction world(Direction local) {
+			return switch (local) {
+				case EAST -> this.p.facing().getClockWise();
+				case SOUTH -> this.p.facing().getOpposite();
+				case WEST -> this.p.facing().getCounterClockWise();
+				default -> this.p.facing();
+			};
+		}
+
+		/** A display's turn (radians) to face local {@code dir}. */
+		float yaw(Direction dir) {
+			return (float) Math.toRadians(-this.world(dir).toYRot());
+		}
+
+		/** An entity's turn (degrees) to face local {@code dir}. */
+		float yawDegrees(Direction dir) {
+			return this.world(dir).toYRot();
+		}
+
+		void stuck(ItemStack stack, Vec3 at, float yaw, float tilt) {
+			this.lying(stack, at, yaw, tilt, 0.7F);
+		}
+
+		void stuck(ItemStack stack, Vec3 at, float yaw, float tilt, float scale) {
+			this.lying(stack, at, yaw, tilt, scale);
+		}
+
+		/** A board of {@code planks} nailed across at {@code at}, turned {@code yaw}, aslant by {@code roll}. */
+		void board(BlockState planks, Vec3 at, float yaw, float roll) {
+			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, this.level);
+			d.setBlockState(planks);
+			Quaternionf turn = new Quaternionf().rotateY(yaw).rotateZ(roll);
+			d.setTransformation(new Transformation(new Vector3f(-0.7F, -0.08F, -0.04F).rotate(turn), turn, new Vector3f(1.4F, 0.16F, 0.08F), new Quaternionf()));
+			d.setPos(at.x, at.y, at.z);
+			d.addTag(PROP_TAG);
+			this.level.addFreshEntity(d);
+		}
+
+		/** A body wrapped in a white shroud, lying along {@code yaw} at {@code at}. */
+		void shroud(Vec3 at, float yaw) {
+			Display.BlockDisplay d = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, this.level);
+			d.setBlockState(Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
+			Quaternionf turn = new Quaternionf().rotateY(yaw);
+			d.setTransformation(new Transformation(new Vector3f(-0.3F, 0.0F, -0.85F).rotate(turn), turn, new Vector3f(0.6F, 0.3F, 1.7F), new Quaternionf()));
+			d.setPos(at.x, at.y, at.z);
+			d.addTag(PROP_TAG);
+			this.level.addFreshEntity(d);
 		}
 
 		BlockPos at(int x, int y, int z) {
