@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3821 Guards wear their gear on duty, night or day; the jailer sleeps in the guard room (Kingdoms, 2026-12-19)
+- [ ] #3820 Ochanlu, the ruined stepped city in the jungle, cleared of its dead and taken back by its heirs (Kingdoms, 2026-12-19)
 - [ ] #3819 Carried over the shoulder as a ragdoll (Powers, Kingdoms, 2026-12-19)
 - [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
 - [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3760 Gun jams: every modern gun, twice as often wet, three kinds, R clears, NPCs jam too (Powers, Kingdoms, 2026-12-18)
 - [ ] #3759 Your own guild tavern, grown tier by tier (Kingdoms, 2026-12-18)
 - [ ] #3758 A-Life board: one way of travelling unseen, places, roaming bands (Kingdoms, 2026-12-18)
-- [ ] #3757 Siege engines part 8: the bombard (Kingdoms, 2026-12-18)
-- [ ] #3756 Blasts, falling trees and collapses heard far off (Powers, Kingdoms, 2026-12-18)
-- …and 1683 older ones.
+- …and 1685 older ones.
 
 ## Health
 
