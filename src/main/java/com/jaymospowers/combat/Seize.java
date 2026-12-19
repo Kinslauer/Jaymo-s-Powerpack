@@ -583,7 +583,8 @@ public final class Seize {
 					// (Andy, 2026-12-08: "remove the progress bar for combat actions like grab": the reach shows it, no bar)
 					continue;
 				}
-				if (!landing(holder, foe) || HELD_FOES.contains(foe.getUUID()) || Carry.isCarried(foe) || foe.isPassenger()) {
+				// held(holder): grabbed themselves while their hands were drawn back, so the grab can't land (or both would hold each other)
+				if (!landing(holder, foe) || HELD_FOES.contains(foe.getUUID()) || held(holder) || Carry.isCarried(foe) || foe.isPassenger()) {
 					// it got away: the hands close on air
 					GrabLog.LOG.info("[grab] powers: {} misses {} at {}: in reach {}, already held {}, carried {}, riding {}",
 						holder.getName().getString(), GrabLog.who(foe), GrabLog.at(foe.position()), landing(holder, foe),
