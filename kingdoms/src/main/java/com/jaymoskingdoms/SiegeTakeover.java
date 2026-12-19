@@ -25,7 +25,8 @@ final class SiegeTakeover {
 
 	/** Whether {@code player} may take an engine with this crew: its crew all gone, and the player's hand empty. */
 	static boolean may(ServerLevel level, Haul haul, Player player, InteractionHand hand) {
-		return !player.isSpectator() && haul.crew(level).isEmpty() && player.getItemInHand(hand).isEmpty();
+		// ((field battles) a battle's engine, for a player of its own side: its crew step aside for them, FieldBattles#mans)
+		return !player.isSpectator() && (haul.crew(level).isEmpty() || FieldBattles.mans(level, haul, player)) && player.getItemInHand(hand).isEmpty();
 	}
 
 	/** {@code old} replaced where it stands by a finished engine of {@code type}, {@code player}'s own. */

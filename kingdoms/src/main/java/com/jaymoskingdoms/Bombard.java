@@ -154,6 +154,16 @@ public final class Bombard extends SiegeEngine {
 		return STEPS;
 	}
 
+	/** (field battles) A war crew brings its own powder and round shot (rammed with an empty hand between). */
+	@Override
+	protected ItemStack warLoad() {
+		return switch (this.step()) {
+			case 0 -> new ItemStack(Items.GUNPOWDER);
+			case RAMMED -> new ItemStack(com.jaymoskingdoms.sailing.ShotKind.ROUND.item());
+			default -> ItemStack.EMPTY;
+		};
+	}
+
 	@Override
 	protected boolean work(ServerLevel level, LivingEntity by, ItemStack held) {
 		double y = this.getY() + TRUNNION;

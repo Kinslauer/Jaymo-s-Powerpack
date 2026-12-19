@@ -288,8 +288,19 @@ final class SiegeTrain {
 		CREWS.add(hand.getUUID());
 	}
 
+	/** (field battles) {@code hand} on {@code haul}'s crew, for a battle's engine ({@link FieldBattles}). */
+	static void crewField(Haul haul, PathfinderMob hand) {
+		haul.crew.add(hand.getUUID());
+		CREWS.add(hand.getUUID());
+	}
+
+	/** (field battles) {@code id} no longer crews an engine. */
+	static void release(UUID id) {
+		CREWS.remove(id);
+	}
+
 	/** Set down: its crew keep by it, and a gun's first hand sits to it (a mangonel's works it standing: {@link Mangonel#tick}). */
-	private static void work(Entity engine, List<PathfinderMob> crew) {
+	static void work(Entity engine, List<PathfinderMob> crew) {
 		for (PathfinderMob hand : crew) {
 			hand.setHomeTo(engine.blockPosition(), CREW_KEEP);
 		}
@@ -356,6 +367,10 @@ final class SiegeTrain {
 	 * player his realm counts a foe) in that band; or null.
 	 */
 	static @Nullable LivingEntity mark(ServerLevel level, PathfinderMob operator, Vec3 from, double near, double far) {
+		if (FieldBattles.crewman(operator)) {
+			// (field battles) a battle's engine: at what its kind is for, never into a mixed melee
+			return FieldBattles.engineMark(level, operator, from, near, far);
+		}
 		LivingEntity foe = Rulers.target(operator);
 		if (foe != null && foe.isAlive() && inBand(from, foe, near, far)) {
 			return foe;

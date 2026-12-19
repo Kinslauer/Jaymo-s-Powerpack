@@ -143,6 +143,12 @@ public final class ArrowCart extends SiegeEngine {
 		return STEPS;
 	}
 
+	/** (field battles) A war crew brings its own arrows, a rack at a time. */
+	@Override
+	protected ItemStack warLoad() {
+		return new ItemStack(Items.ARROW, RACK);
+	}
+
 	@Override
 	protected boolean work(ServerLevel level, LivingEntity by, ItemStack held) {
 		if (this.step() == 0) {
