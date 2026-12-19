@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 20:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3799 Unlit's reading list, rite and censer (Kingdoms, 2026-12-19)
 - [ ] #3798 Adventurers' lodges no longer break the chunks they stand in (for real this time) (Kingdoms, 2026-12-19)
 - [ ] #3797 Guard lines follow the wheel at once, and their name stays true (Powers, Kitchen, 2026-12-19)
 - [ ] #3795 Unlit night processions, word in villages, and talking with them (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3739 flick the weapon's side while locked on (Powers, 2026-12-18)
 - [ ] #3738 siege engines, part 2: armourers sell plans (Kingdoms, 2026-12-18)
 - [ ] #3737 carried bodies - tap sets down, hold throws, Shift + right-click opens the body menu (Powers, Kitchen, 2026-12-18)
-- [ ] #3736 bones and held parts - a skeleton's limb gives bones; heads, limbs and skulls tossed, thrown and stood up by hand (Powers, Kitchen, 2026-12-18)
-- …and 1690 older ones.
+- …and 1691 older ones.
 
 ## Health
 
