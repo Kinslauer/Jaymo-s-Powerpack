@@ -28326,3 +28326,10 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Reduced motion**: a boss entrance cuts between its shots instead of flying, and its roar's shake follows Reduced motion and the shake strength.
 - MotionPrefs reads Powers' FilmPrefs by method handle; without Powers, films play as before.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.23.70 (2026-12-19): accessibility 2 - hold a key instead of mashing, mouse-button holds (#3868)
+
+- Andy's Game Accessibility Guidelines picks (2026-12-19), second of three.
+- Struggles (nets, webs, roots, holds, ropes and lassos, fangs) and the blood fever/wolf seizure take a held key as steady heaves, four a second (`StruggleClient`, `SeizureClient`). Nothing new on screen.
+- Holds bound to a mouse button work for the shape and horse wheels, class keys, bar key drive and dragon keys (`HeldKeys`).
+- Built; not played.
