@@ -28248,3 +28248,13 @@ More field battles outside wars, on the same drawing up, camps, volleys, charges
 
 - Nothing changes in play. Finding a realm by its id, and finding whose land a block is in, no longer walks every realm in the world (and boxes a number for each one's claim list) on every call: each is a table, made from the stored list of realms the second time it's asked in the same list and made again whenever a realm changes. Where two realms claim one chunk the answer is the same one as before (the first in list order whose band matches). Adding or changing a realm works as it did (`Factions`, `JaymosKingdoms`).
 - Built by PR checks; not played.
+
+## 0.23.58 (2026-12-19): The sea swell is off in low-end mode (#3850)
+
+- With low-end mode on, the swell sheet drawn over open sea (an 88 by 88 block see-through layer on top of the water) is no longer drawn, so the sea is flat there. With it off, nothing changes (`client/SeaSwell`).
+- Built by PR checks; not played.
+
+## 0.23.59 (2026-12-19): Small Kingdoms lists are emptied when they're done with (#3851)
+
+- When the server stops, named parties' last places, who was heard out when, waiting talk offers, persuasion tries and haggled deals are now cleared, so none of them carry into the next world opened in singleplayer. A gaol stair walker that dies or unloads mid-walk no longer leaves an entry behind (`NamedParties`, `Replies`, `Persuasion`, `GaolStair`, `JaymosKingdoms`). Nothing changes in play.
+- Built by PR checks; not played.
