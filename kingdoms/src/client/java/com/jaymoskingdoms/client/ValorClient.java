@@ -6,8 +6,7 @@ import com.jaymoskingdoms.Valor;
 import com.jaymoskingdoms.ValorWings;
 import com.jaymoskingdoms.Vampires;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.HashSet;
-import java.util.Set;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -52,7 +51,8 @@ public final class ValorClient {
 	private static final Identifier VIGNETTE = Identifier.withDefaultNamespace("textures/misc/vignette.png");
 	private static KeyMapping key;
 	private static int held = -1;
-	private static final Set<Integer> SENSED = new HashSet<>(), SHOTS = new HashSet<>(), VAMPIRES = new HashSet<>();
+	/** Entity ids that glow for Senses. Plain int sets: {@link #sensed} runs for every entity every tick, so it boxes nothing. */
+	private static final IntOpenHashSet SENSED = new IntOpenHashSet(), SHOTS = new IntOpenHashSet(), VAMPIRES = new IntOpenHashSet();
 	/** The last rank seen (-1 without Valor), the pulse left (ticks) and its colour. */
 	private static int lastRank = -2;
 	/** (0.7.410) A Skyward Valor's wings: jump held last tick, when it was last tapped in the air. */

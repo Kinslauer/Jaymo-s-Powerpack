@@ -14,7 +14,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
 /**
- * Three other mods' settings from Andy's optimization picks (2026-12-18), measured in his Prism logs (Jaymo's stall watch,
+ * Other mods' settings from Andy's optimization picks (2026-12-18 and 2026-12-19), measured in his Prism logs (Jaymo's stall watch,
  * Dec 12 to 18), each set once per install:
  * <ul>
  * <li><b>Particle Core</b> ticks particles on spare threads. Make Bubbles Pop and Subtle Effects spawn new particles from
@@ -29,6 +29,10 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * start.</li>
  * <li><b>Distant Horizons</b> worker threads from 8 to 4 (only lowered, never raised): it shares the CPU with the game
  * and C2ME, and its threads were part of the freeze on leaving a world.</li>
+ * <li><b>Soft Imprints</b> (Andy's pick, 2026-12-19, spark profile Z6TOyWNoRh): in first person it draws the player's
+ * whole body a second time to find where the feet touch (3.6% of the main thread), and it followed every mob out to 257
+ * blocks, its maximum. Now mobs within {@value #IMPRINT_RANGE} blocks, at most {@value #IMPRINT_MOBS} of them, and the
+ * body snapshot every {@value #IMPRINT_SNAPSHOT} frames instead of 12. Only lowered, never raised.</li>
  * </ul>
  * Only these keys are written; the rest of each file, and the player's later changes in each mod's settings, are left
  * alone. A mod whose file doesn't exist yet (a new install) is done on a later start, once the mod has written it:
@@ -37,11 +41,14 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 public final class PerformancePreset implements PreLaunchEntrypoint {
 	/** Bump to apply again. Holds one line per mod already done. */
 	private static final String MARKER = "jaymospowers-performance-v1";
-	private static final String MODERNFIX = "modernfix", PARTICLE_CORE = "particle_core", DISTANT_HORIZONS = "distanthorizons";
+	private static final String MODERNFIX = "modernfix", PARTICLE_CORE = "particle_core", DISTANT_HORIZONS = "distanthorizons",
+		SOFT_IMPRINTS = "softimprints";
 	private static final String DYNAMIC_ENTITY_RENDERERS = "mixin.perf.dynamic_entity_renderers";
 	private static final String TEMPERATURE_COPY = "mixin.perf.remove_biome_temperature_cache";
 	/** Distant Horizons' worker threads are lowered to this when set higher. */
 	static final int DH_THREADS = 4;
+	/** Soft Imprints: blocks out to which mobs are tracked, how many, and every how many frames the body is snapshot. */
+	static final int IMPRINT_RANGE = 48, IMPRINT_MOBS = 24, IMPRINT_SNAPSHOT = 20;
 
 	@Override
 	public void onPreLaunch() {
@@ -79,15 +86,23 @@ public final class PerformancePreset implements PreLaunchEntrypoint {
 					done.add(DISTANT_HORIZONS);
 				}
 			}
+			if (loader.isModLoaded(SOFT_IMPRINTS) && !done.contains(SOFT_IMPRINTS)) {
+				Path file = dir.resolve("softimprints").resolve("softimprints-client.toml");
+				if (Files.exists(file) && Files.readString(file).contains("entities_track_range")) {
+					Files.writeString(file, softImprints(Files.readString(file)));
+					done.add(SOFT_IMPRINTS);
+				}
+			}
 			if (done.size() != before) {
 				List<String> out = new ArrayList<>(List.of("# Jaymo's Powers set these mods' performance settings once (ModernFix: mob "
 					+ "renderers built when first seen, its temperature copy off; Particle Core: off-thread ticking off; Distant "
-					+ "Horizons: at most " + DH_THREADS + " worker threads). Delete this file to do it again."));
+					+ "Horizons: at most " + DH_THREADS + " worker threads; Soft Imprints: mobs within " + IMPRINT_RANGE + " blocks, at most "
+					+ IMPRINT_MOBS + ", body snapshot every " + IMPRINT_SNAPSHOT + " frames). Delete this file to do it again."));
 				out.addAll(done);
 				write(marker, out);
 			}
 		} catch (IOException e) {
-			JaymosPowers.LOGGER.warn("Couldn't set up the performance settings of ModernFix, Particle Core or Distant Horizons", e);
+			JaymosPowers.LOGGER.warn("Couldn't set up the performance settings of ModernFix, Particle Core, Distant Horizons or Soft Imprints", e);
 		}
 	}
 
@@ -103,6 +118,27 @@ public final class PerformancePreset implements PreLaunchEntrypoint {
 		while (m.find()) {
 			int threads = Integer.parseInt(m.group(2));
 			m.appendReplacement(out, Matcher.quoteReplacement(m.group(1) + Math.min(threads, DH_THREADS)));
+		}
+		m.appendTail(out);
+		return out.toString();
+	}
+
+	/**
+	 * The Soft Imprints config with its tracking range and mob count lowered to {@link #IMPRINT_RANGE} and
+	 * {@link #IMPRINT_MOBS}, and its body snapshot interval raised to {@link #IMPRINT_SNAPSHOT} frames, each only if that
+	 * makes it cheaper; every other line as it was.
+	 */
+	static String softImprints(String toml) {
+		toml = setInt(toml, "entities_track_range", v -> Math.min(v, IMPRINT_RANGE));
+		toml = setInt(toml, "max_track_entities", v -> Math.min(v, IMPRINT_MOBS));
+		return setInt(toml, "imprint_snapshot_interval", v -> Math.max(v, IMPRINT_SNAPSHOT));
+	}
+
+	private static String setInt(String toml, String key, java.util.function.IntUnaryOperator change) {
+		Matcher m = Pattern.compile("(?m)^([ \\t]*" + Pattern.quote(key) + "[ \\t]*=[ \\t]*)(\\d+)[ \\t]*$").matcher(toml);
+		StringBuilder out = new StringBuilder();
+		while (m.find()) {
+			m.appendReplacement(out, Matcher.quoteReplacement(m.group(1) + change.applyAsInt(Integer.parseInt(m.group(2)))));
 		}
 		m.appendTail(out);
 		return out.toString();
