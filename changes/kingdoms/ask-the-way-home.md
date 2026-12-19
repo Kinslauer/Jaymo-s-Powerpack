@@ -1,3 +1,5 @@
+# Ask the way to their home; freed captives can be lost and ask a local
+
 Andy (2026-12-18): "you should be able to ask them the way to their home, there is a chance they dont know". His picks h1-h4.
 
 - Ask the Way has a new row, Your Home, for anyone (`HomeWay`, `Directions.Place.HOME`).
