@@ -280,6 +280,7 @@ public final class WrittenStarts {
 			feet = Vec3.atBottomCenterOf(new BlockPos(place.getX(), origin.getY() + def.ground() + 1, place.getZ()));
 			JaymosKingdoms.LOGGER.warn("Written start {} has no spawn mark; waking at its middle", def.id());
 		}
+		feet = wakeSpot(level, feet, box);
 		// (where they woke, for those who wake in a shared start after them)
 		marks.put("spawn", BlockPos.containing(feet).asLong());
 		Placed placed = new Placed(def.id(), place.asLong(), Map.copyOf(marks), Map.copyOf(gates), yaw);
@@ -368,7 +369,7 @@ public final class WrittenStarts {
 					for (int x = box.minX(); x <= box.maxX() && lo != Integer.MIN_VALUE; x++) {
 						for (int z = box.minZ(); z <= box.maxZ(); z++) {
 							int y = WaysideInns.groundY(level, x, z);
-							if (y == Integer.MIN_VALUE) {
+							if (y == Integer.MIN_VALUE || !dryUnder(level, x, y, z, ground)) {
 								lo = Integer.MIN_VALUE;
 								break;
 							}
@@ -391,6 +392,60 @@ public final class WrittenStarts {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether the ground at {@code x, y, z} is land and not a frozen lake or sea: its top isn't ice, and nothing down to the
+	 * build's bottom layer ({@code ground} under it, where a cellar is dug) is wet. Ice is level and counts as natural
+	 * ground for an inn's footing, so a hut was set down on a frozen lake (2026-12-19), its cellar dug into the water.
+	 */
+	static boolean dryUnder(ServerLevel level, int x, int y, int z, int ground) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, y, z);
+		if (level.getBlockState(at).is(BlockTags.ICE)) {
+			return false;
+		}
+		for (int i = 0; i <= ground; i++) {
+			at.setY(y - i);
+			if (!level.getFluidState(at).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Where to wake in a raised build: {@code feet} if a body can stand there (dry, room for head, something solid to stand
+	 * on); else the nearest such spot inside {@code box}, middle layers first; else {@code feet}. So a newcomer never wakes
+	 * in water or in a wall, whatever went wrong with the build (2026-12-19: one with none of its blocks woke in a lake).
+	 */
+	static Vec3 wakeSpot(ServerLevel level, Vec3 feet, BoundingBox box) {
+		BlockPos at = BlockPos.containing(feet);
+		if (standable(level, at)) {
+			return feet;
+		}
+		BlockPos best = null;
+		double bestDist = Double.MAX_VALUE;
+		for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			double d = p.distSqr(at);
+			if (d < bestDist && standable(level, p)) {
+				best = p.immutable();
+				bestDist = d;
+			}
+		}
+		if (best == null) {
+			JaymosKingdoms.LOGGER.warn("Written start: nowhere dry to stand in the build at {}; waking at {}", box.getCenter(), at);
+			return feet;
+		}
+		JaymosKingdoms.LOGGER.warn("Written start: {} isn't dry standing room; waking at {} in the build instead", at, best);
+		return Vec3.atBottomCenterOf(best);
+	}
+
+	/** A body can stand at {@code feet}: it and the block over it are open and dry, and the block under it holds them up. */
+	private static boolean standable(ServerLevel level, BlockPos feet) {
+		BlockPos head = feet.above(), under = feet.below();
+		return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getFluidState(feet).isEmpty()
+			&& level.getBlockState(head).getCollisionShape(level, head).isEmpty() && level.getFluidState(head).isEmpty()
+			&& level.getBlockState(under).isFaceSturdy(level, under, Direction.UP);
 	}
 
 	/** Requests every unloaded chunk overlapping {@code box} (with its 1-block margin) from {@code wanted}. */
