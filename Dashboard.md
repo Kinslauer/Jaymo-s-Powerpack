@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 18:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3786 guard flick - locked on, F held, flick up or down for high or low guard (Powers, 2026-12-18)
 - [ ] #3785 no copy of you left lying when struck while left for dead (Powers, 2026-12-18)
 - [ ] #3784 Siege engines part 15e: ladders and a siege tower in great wars (Kingdoms, 2026-12-18)
 - [ ] #3783 Siege engines part 15d: archers advance behind mantlets (Kingdoms, 2026-12-18)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3727 players twice as hard to bring down (Powers, 2026-12-18)
 - [ ] #3726 Silent world through the far-start wait (Kingdoms, 2026-12-18)
 - [ ] #3725 prisoners talk on a click or a greeting (Kingdoms, 2026-12-18)
-- [ ] #3724 handgonne and arquebus on TaCZ (Powers, Kingdoms, 2026-12-18)
-- …and 1678 older ones.
+- …and 1679 older ones.
 
 ## Health
 
