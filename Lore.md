@@ -1180,6 +1180,8 @@ Kingdoms come only from Epic villages. Grim keeps and citadels are fiefs or alli
 
 **The high citadels** (Claude's placement for Andy's grand castle pick w7, PR #3823; Andy approved 2026-12-19). On the warm coasts a few white hills rise over the sea, crowned with columned temples. Kings sit their thrones there still, and their towns spill down to the shore.
 
+**The crown castles** (Claude's placement for Andy's grand castle pick w1, tiao04's The Kingdom, PR #3858; Andy approved 2026-12-19). A few castles in the green country were never anyone's ruin. They stand whole: four round towers, a moat fed from the hill above, a long hall where fire and water run side by side in troughs of iron and gold, and a small town at the gate, all waiting for a crown. The first company to find one rarely leaves it empty. A ruler takes the hall, the guards take the walls, and the builders start on the streets the castle always seemed to expect. Where a kingdom is already near, its lord sends a household to hold it for them.
+
 **The steel works** (Claude's placement for Andy's grand castle pick m3, PaleoTech's Steampunk Isle, PR #3824; Andy approved 2026-12-19). A realm that grows rich on steel builds a works to match: smokestacks, a glasshouse and a strongbox high under the roof. The blueprint for its steel is kept there, not in any smith's pocket, and a thief who wants it has to climb.
 
 **Who rules.** A realm has its king or queen (crowned, with regalia), its lords, barons, counts and vassals, its elders and foremen, its court wizard and sometimes a court necromancer, and its guards, archers and King's Guard. A weak, poor ruler can be stared down into yielding the crown. Rulers and guards are ordinary people of the realm with names, families and tempers.
