@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,13 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
+- [ ] #3815 early guns load from any nugget (Powers, 2026-12-19)
+- [ ] #3814 Field battles in wars: two hosts in formation in the open field (Kingdoms, 2026-12-19)
+- [ ] #3812 People look after themselves, and a town mourns its dead (Kingdoms, 2026-12-19)
+- [ ] #3811 Hitting back is self-defence; a Hollow is a monster (Kingdoms, 2026-12-19)
+- [ ] #3810 Air combo: foes hang at the top, you stay in reach (Powers, Kitchen, 2026-12-19)
+- [ ] #3809 Ready-made homesteads from PaleoTech's maps: a ranch, windmills and a mountain mill (Kingdoms, 2026-12-19)
 - [ ] #3808 Townsfolk panic and hide when there's bloodshed (Kingdoms, 2026-12-19)
 - [ ] #3807 Combat mode crosshair cleared: lock dot and arrows only (Powers, Kitchen, 2026-12-19)
 - [ ] #3806 Newcomers fill empty homes, and travellers stay where there's room (Kingdoms, 2026-12-19)
@@ -74,14 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3755 Siege engines part 7: walls crack before they break (Kingdoms, 2026-12-18)
 - [ ] #3754 Two pistols, fired from both hands (Powers, 2026-12-18)
 - [ ] #3753 Chrono leap winds up with rewind and motes (Powers, 2026-12-18)
-- [ ] #3752 Taverns' rooms people use, the adventurers' wishes, and a barkeep, pot-boy and healer (Kingdoms, 2026-12-18)
-- [ ] #3751 The repeaters on TaCZ, and no loading bar on crossbows (Powers, 2026-12-18)
-- [ ] #3750 Siege engines part 6: soldiers and town builders put engines up (Kingdoms, 2026-12-18)
-- [ ] #3749 People hold weapon sides (KingdomCome: Combat - Continue, NPCs) (Powers, Kingdoms, 2026-12-18)
-- [ ] #3748 Siege engines part 5: your company crews them (Kingdoms, 2026-12-18)
-- [ ] #3747 Taverns that sound full: crowd talk, clinking mugs, the supper bell and a welcome at the door (Kingdoms, 2026-12-18)
-- [ ] #3746 The fire cannon on TaCZ, and a one-handed pistol (Powers, Kingdoms, 2026-12-18)
-- …and 1673 older ones.
+- …and 1680 older ones.
 
 ## Health
 
