@@ -27,6 +27,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -44,6 +45,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -196,10 +198,24 @@ public final class NaniteChamber {
 
 	/** Whether {@code player} stands at a Nanite Chamber (within {@link #NEAR} blocks): any chamber, full or empty. */
 	public static boolean near(final Player player) {
+		// (only loaded land is looked at: on 2026-12-18 the suit's seal asked this beside land still being made, and
+		// reading a block there loaded its chunk while the whole server waited 6.4 s)
+		final Level level = player.level();
 		final BlockPos at = player.blockPosition();
-		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-NEAR, -2, -NEAR), at.offset(NEAR, 2, NEAR))) {
-			if (player.level().getBlockState(pos).is(Chambers.CHAMBER_BLOCK)) {
-				return true;
+		final int minX = at.getX() - NEAR, maxX = at.getX() + NEAR, minZ = at.getZ() - NEAR, maxZ = at.getZ() + NEAR;
+		for (int cx = SectionPos.blockToSectionCoord(minX); cx <= SectionPos.blockToSectionCoord(maxX); cx++) {
+			for (int cz = SectionPos.blockToSectionCoord(minZ); cz <= SectionPos.blockToSectionCoord(maxZ); cz++) {
+				final LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+				if (chunk == null) {
+					continue;
+				}
+				final int x0 = Math.max(minX, SectionPos.sectionToBlockCoord(cx)), x1 = Math.min(maxX, SectionPos.sectionToBlockCoord(cx, 15));
+				final int z0 = Math.max(minZ, SectionPos.sectionToBlockCoord(cz)), z1 = Math.min(maxZ, SectionPos.sectionToBlockCoord(cz, 15));
+				for (BlockPos pos : BlockPos.betweenClosed(x0, at.getY() - 2, z0, x1, at.getY() + 2, z1)) {
+					if (chunk.getBlockState(pos).is(Chambers.CHAMBER_BLOCK)) {
+						return true;
+					}
+				}
 			}
 		}
 		return false;
