@@ -1,3 +1,4 @@
 {
-  "message.jaymoskingdoms.seat.fiefdom": "The lord of %s raises the banner of %s over a castle and its town: a new fiefdom."
+  "message.jaymoskingdoms.seat.fiefdom": "The lord of %s raises the banner of %s over a castle and its town: a new fiefdom.",
+  "message.jaymoskingdoms.lost_castle.fiefdom": "The lord of %s raises the banner of %s over a lost castle won back from its garrison: a new fiefdom."
 }

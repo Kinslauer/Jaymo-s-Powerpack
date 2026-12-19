@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    {"id": "structures:pillager_castle", "required": false}
+    {
+      "id": "structures:pillager_castle",
+      "required": false
+    },
+    "jaymoskingdoms:lost_castle"
   ]
 }

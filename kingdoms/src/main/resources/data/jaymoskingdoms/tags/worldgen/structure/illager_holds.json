@@ -3,6 +3,10 @@
   "values": [
     "#jaymoskingdoms:illager_sites",
     "minecraft:pillager_outpost",
-    {"id": "structures:pillager_castle", "required": false}
+    {
+      "id": "structures:pillager_castle",
+      "required": false
+    },
+    "jaymoskingdoms:lost_castle"
   ]
 }
