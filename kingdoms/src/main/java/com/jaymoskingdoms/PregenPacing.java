@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.mixin.ChunkMapUnloadsInvoker;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,10 +33,14 @@ import org.popcraft.chunky.api.ChunkyAPI;
  * hard edge of land still being made). {@link #MARKER} in the world folder says it was started, so a restart carries on
  * the saved task (Powers' ChunkyCompat continues it) instead of starting again. It runs while people play; the pause
  * above gives way to them.</li>
- * <li><b>Flat memory.</b> While a task runs, the world is saved with a flush every {@link #FLUSH_EVERY_TICKS}, as
- * {@code save-all flush} does. Calcite's benchmark found Fabric with Chunky put off unloading chunks while its ticks
- * were behind, its heap growing past 14 GB in under 7 minutes, and a flush every 2 minutes held it at 3 to 4.5 GB for
- * an 8% slower run. The Deck's server has a 5 GB heap.</li>
+ * <li><b>Flat memory.</b> Calcite's benchmark found Fabric with Chunky put off unloading chunks while its ticks were
+ * behind, its heap growing past 14 GB in under 7 minutes, and a {@code save-all flush} every 2 minutes held it at 3 to
+ * 4.5 GB. On the Deck that flush froze the server 18 to 26 s each time, and on a new world (2026-12-18) one never ended:
+ * a flush waits for every chunk still being made, and the watchdog shut the server after 180 s. So (Andy's pick, the
+ * same day) every {@link #FLUSH_EVERY_TICKS} while a task runs, and only when nobody is on and the heap is past
+ * {@link #HEAP_SHARE} of its most, the world is saved as an autosave saves it (chunks still being made are left for
+ * later) and the chunk map is given {@link #UNLOAD_MILLIS} to unload what it has put off. Nothing waits on a chunk.
+ * The restarted run held 4 of 6 GB without any flush.</li>
  * </ul>
  * Chunky is optional: with it absent this does nothing, and its classes are only touched in {@link Api}.
  */
@@ -48,8 +53,12 @@ public final class PregenPacing {
 	static final int RESUME_AFTER_TICKS = 100;
 	/** How long (ticks) a paused task that won't carry on is tried again before it's given up on. */
 	static final int GIVE_UP_AFTER_TICKS = 20 * 60;
-	/** How often (ticks) the world is saved with a flush while a task runs: Calcite's 2 minutes. */
+	/** How often (ticks) the heap is looked at while a task runs, for a save and unload: Calcite's 2 minutes. */
 	static final int FLUSH_EVERY_TICKS = 20 * 120;
+	/** The share of the heap's most that must be in use before a save and unload is worth a pause. */
+	static final double HEAP_SHARE = 0.75;
+	/** How long (ms) the chunk map is given, each level, to unload the chunks it has put off. */
+	static final long UNLOAD_MILLIS = 200;
 
 	/** Half-width (blocks) of the square made ahead round a new world's spawn. */
 	static final int RADIUS = 3000;
@@ -129,9 +138,32 @@ public final class PregenPacing {
 			lastFlush = now;
 		} else if (now - lastFlush >= FLUSH_EVERY_TICKS) {
 			lastFlush = now;
-			// (as save-all flush: suppress the log lines, flush to disk, save even where saving is off)
-			server.saveEverything(true, true, true);
+			if (server.getPlayerList().getPlayerCount() == 0 && heapShare() > HEAP_SHARE) {
+				lighten(server);
+			}
 		}
+	}
+
+	/** How much of the heap's most is in use now. */
+	private static double heapShare() {
+		Runtime runtime = Runtime.getRuntime();
+		long max = runtime.maxMemory();
+		return max <= 0 || max == Long.MAX_VALUE ? 0.0 : (double) (runtime.totalMemory() - runtime.freeMemory()) / max;
+	}
+
+	/**
+	 * Saves the world as an autosave does and lets each level unload what it has put off, for {@link #UNLOAD_MILLIS}.
+	 * Not a flush: that waits on every chunk still being made, and one that never finished took the server down.
+	 */
+	private static void lighten(MinecraftServer server) {
+		double before = heapShare();
+		// (suppress the log lines, no flush, save even where saving is off)
+		server.saveEverything(true, false, true);
+		for (ServerLevel level : server.getAllLevels()) {
+			long until = System.nanoTime() + UNLOAD_MILLIS * 1_000_000L;
+			((ChunkMapUnloadsInvoker) level.getChunkSource().chunkMap).jaymoskingdoms$processUnloads(() -> System.nanoTime() < until);
+		}
+		JaymosKingdoms.LOGGER.info("Saved and unloaded while Chunky runs with nobody on: heap was {}% of its most", Math.round(before * 100));
 	}
 
 	/** Starts the overworld's pre-generation round its spawn, unless this world has had it started already. */
