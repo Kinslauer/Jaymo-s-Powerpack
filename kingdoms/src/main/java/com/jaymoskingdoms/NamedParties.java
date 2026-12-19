@@ -263,7 +263,11 @@ public final class NamedParties {
 		ServerTickEvents.END_SERVER_TICK.register(NamedParties::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(NamedParties::died);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> struck(victim, source));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MET.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			MET.clear();
+			// (else, in singleplayer, the next world opened would place a party's word at this world's spots)
+			LAST_AT.clear();
+		});
 	}
 
 	// ---- the record -----------------------------------------------------------------------------------------------------
