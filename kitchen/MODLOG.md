@@ -5032,3 +5032,11 @@ Built; not played.
 
 - **Drunkenness** (DrunkSway): the view's sway scales with the game's Distortion Effects slider, and stops at 0%. Both packs.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.9.76 (2026-12-19): accessibility 1 - violet unblockable cues, parry window marks, subtitles (#3866)
+
+- Andy's Game Accessibility Guidelines picks (2026-12-19), first of three; Vanilla+ gets the parts that apply.
+- Unblockable blows are violet, not yellow, their mark two strokes, and they turn gold in the parry window too; every mark is 4 px thick in the window (pw `IncomingBlowsClient`, `AttackTells`).
+- The heavy and unblockable warning drums have their own subtitles; combat sounds and the skillet have subtitles. Every Kitchen sound has one now.
+- (No Flashes or colour-blind setting here: Kitchen has no settings page.)
+- Built; not played.

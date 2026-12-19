@@ -28306,3 +28306,10 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 
 - **Mana sickness** (ManaClient): the sickly grey-green wash stops pulsing and settles to a steady faint wash as the game's Distortion Effects slider goes down.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.23.67 (2026-12-19): accessibility 1 - shockwave flash follows the Flashes setting, subtitles for every sound (#3866)
+
+- Andy's Game Accessibility Guidelines picks (2026-12-19), first of three.
+- The shockwave flash follows Powers' new Flashes setting (Soft: at most two-thirds; Off: none) (`ShockwavesClient.tamed`).
+- Subtitles for every Kingdoms sound that had none: saints and dragons, beavers, spirit barrage, bard tunes ("Bard plays"), the life-story narrator's heard-only lines. Music and voice lines whose words already show are left without.
+- Built; not played.
