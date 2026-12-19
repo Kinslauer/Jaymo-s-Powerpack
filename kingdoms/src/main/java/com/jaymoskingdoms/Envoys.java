@@ -771,7 +771,7 @@ final class Envoys {
 			best[1] = now;
 			return;
 		}
-		if (now % 20 == 0 || v.getNavigation().isDone()) {
+		if (level.getServer().getTickCount() % 20 == 0 || v.getNavigation().isDone()) {
 			walk(level, v, target, aim, d);
 		}
 	}
@@ -827,7 +827,7 @@ final class Envoys {
 			if (cur != null) {
 				m = cur;
 			}
-		} else if (v != null && d > HALL_RADIUS * 2 && now % 20 == 0) {
+		} else if (v != null && d > HALL_RADIUS * 2 && level.getServer().getTickCount() % 20 == 0) {
 			BehaviorUtils.setWalkAndLookTargetMemories(v, Construction.standable(level, m.goal(), 3), Couriers.PACE, 1);
 		}
 		if (now < m.until()) {

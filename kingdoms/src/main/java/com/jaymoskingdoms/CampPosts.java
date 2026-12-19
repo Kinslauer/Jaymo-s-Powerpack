@@ -581,7 +581,7 @@ public final class CampPosts {
 
 	/** At night, now and then, one on watch nods off where they stand ({@link #dozing}). */
 	private static void mayDoze(ServerLevel level, Mob m, Post p, long now) {
-		if (p.asleep || now % ASSIGN_EVERY != 0 || CampAlarm.alert(p.camp) || level.getRandom().nextFloat() >= DOZE_CHANCE) {
+		if (p.asleep || level.getServer().getTickCount() % ASSIGN_EVERY != 0 || CampAlarm.alert(p.camp) || level.getRandom().nextFloat() >= DOZE_CHANCE) {
 			return;
 		}
 		if (!GroundSeats.sitDown(m, p.place.face())) {

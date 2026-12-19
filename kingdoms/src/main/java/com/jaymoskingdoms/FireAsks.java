@@ -127,7 +127,7 @@ final class FireAsks {
 		if (!a.sat) {
 			if (c.position().distanceTo(a.seat) <= SAT_NEAR) {
 				a.sat = GroundSeats.sitDown(c, a.seat.add(a.seat.subtract(Vec3.atBottomCenterOf(a.fire))));
-			} else if (now % 40 == 0) {
+			} else if (level.getServer().getTickCount() % 40 == 0) {
 				c.getNavigation().moveTo(a.seat.x, a.seat.y, a.seat.z, 0.7);
 			}
 			return true;

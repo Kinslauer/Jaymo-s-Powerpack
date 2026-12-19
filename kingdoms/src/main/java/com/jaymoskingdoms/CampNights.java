@@ -1128,7 +1128,7 @@ public final class CampNights {
 		}
 		CLAIMED.add(s);
 		if (s.distanceToSqr(player) > SEARCH_REACH * SEARCH_REACH) {
-			if (s.getNavigation().isDone() || now % 40L == 0L) {
+			if (s.getNavigation().isDone() || level.getServer().getTickCount() % 40L == 0L) {
 				s.getNavigation().moveTo(player, 0.8);
 			}
 			return;
@@ -1573,7 +1573,7 @@ public final class CampNights {
 		if (GroundSeats.sitting(m)) {
 			GroundSeats.standUp(m);
 		}
-		if (m.getNavigation().isDone() || now % 40L == 0L) {
+		if (m.getNavigation().isDone() || m.level().getServer().getTickCount() % 40L == 0L) {
 			m.getNavigation().moveTo(to.x, to.y, to.z, 0.6);
 		}
 		return false;

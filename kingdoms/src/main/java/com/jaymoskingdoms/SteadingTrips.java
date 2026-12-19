@@ -391,7 +391,7 @@ final class SteadingTrips {
 
 	/** Every grown member of a steading with a trade has trips from now on. */
 	private static void enlist(ServerLevel level) {
-		if (level.getGameTime() % (CHECK_EVERY * 10L) != 0) {
+		if (level.getServer().getTickCount() % (CHECK_EVERY * 10L) != 0) {
 			return;
 		}
 		for (Steadings.Steading s : Steadings.all()) {
@@ -532,7 +532,7 @@ final class SteadingTrips {
 			best[1] = now;
 			return;
 		}
-		if (now % 20 == 0 || v.getNavigation().isDone()) {
+		if (level.getServer().getTickCount() % 20 == 0 || v.getNavigation().isDone()) {
 			// (on foot or in the saddle, by the King's Roads where they run: as the couriers go)
 			Couriers.walk(level, v, null, goal, d);
 		}

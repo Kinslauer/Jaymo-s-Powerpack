@@ -485,7 +485,7 @@ public final class Horsemanship {
 					}
 				}
 			}
-			if (now % 1200 == 0) {
+			if (server.getTickCount() % 1200 == 0) {
 				SPUR_READY.values().removeIf(t -> t < now);
 				HIT.values().removeIf(t -> t < now - 20);
 			}

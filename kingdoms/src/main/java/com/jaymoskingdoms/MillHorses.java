@@ -393,7 +393,7 @@ final class MillHorses {
 			// (no one to lead it, or it's taking too long: it knows the way)
 			unrope(horse, job);
 			drop(level, job);
-			if (horse.getNavigation().isDone() || now % 100 == 0) {
+			if (horse.getNavigation().isDone() || level.getServer().getTickCount() % 100 == 0) {
 				horse.getNavigation().moveTo(at.x, at.y, at.z, 0.9);
 			}
 			return false;
