@@ -548,16 +548,24 @@ public final class TownTroubles {
 
 	/** {@code v}, a villager of {@code home}, has been carried off to {@code at}: their town is missing one of its own. */
 	static void missing(ServerLevel level, Faction home, Villager v, BlockPos at) {
-		Faction camp = null;
+		missing(level, home, v, at, true);
+	}
+
+	/**
+	 * As above; {@code camp} false: no barbarian camp is named as the one that has them, and {@code at} is only where they
+	 * were last seen (the Unlit's crypts are never told: {@link UnlitCrypts#missed}).
+	 */
+	static void missing(ServerLevel level, Faction home, Villager v, BlockPos at, boolean camp) {
+		Faction holder = null;
 		double bestD = MISSING_CAMP_RANGE * MISSING_CAMP_RANGE;
-		for (Faction c : Factions.all(level.getServer(), FactionType.BARBARIAN)) {
+		for (Faction c : camp ? Factions.all(level.getServer(), FactionType.BARBARIAN) : List.<Faction>of()) {
 			double d = c.seat().distSqr(at);
 			if (!c.fallen() && d < bestD) {
-				camp = c;
+				holder = c;
 				bestD = d;
 			}
 		}
-		String data = v.getUUID() + "|" + v.getName().getString().replace('|', ' ') + "|" + at.getX() + "|" + at.getY() + "|" + at.getZ() + "|" + (camp == null ? -1 : camp.id());
+		String data = v.getUUID() + "|" + v.getName().getString().replace('|', ' ') + "|" + at.getX() + "|" + at.getY() + "|" + at.getZ() + "|" + (holder == null ? -1 : holder.id());
 		event(level.getServer(), home.id(), MISSING, data);
 	}
 

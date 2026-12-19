@@ -253,6 +253,22 @@ public final class Graves {
 		return null;
 	}
 
+	/**
+	 * (the Unlit's processions, {@link UnlitProcessions}) The mounds within {@code range} of {@code at} laid on day {@code since}
+	 * or after, nearest first.
+	 */
+	static List<BlockPos> fresh(ServerLevel level, Vec3 at, double range, long since) {
+		List<BlockPos> out = new ArrayList<>();
+		for (Grave g : all(level)) {
+			BlockPos pos = BlockPos.of(g.pos);
+			if (g.day >= since && Vec3.atCenterOf(pos).distanceToSqr(at) <= range * range) {
+				out.add(pos);
+			}
+		}
+		out.sort(java.util.Comparator.comparingDouble(p -> Vec3.atCenterOf(p).distanceToSqr(at)));
+		return out;
+	}
+
 	/** Every so often: a mound that is gone (replaced, not broken) brings its body up. */
 	private static void watch(MinecraftServer server) {
 		if (server.getTickCount() % WATCH_EVERY != 0) {

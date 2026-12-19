@@ -282,9 +282,14 @@ public final class Hails {
 		PARTY_WHO(Topic.KNOW), PARTY_TRADE(Topic.FRIENDLY), PARTY_WALK(Topic.FRIENDLY), PARTY_PART(Topic.CALM),
 		/**
 		 * (Andy's A-Life pick c5) a caravan's carter or guard, a band's leader: can I ride with you, wake me when we're
-		 * there, I'll get down here ({@link RideAlong}). Last again; two words of acts are 128 at most.
+		 * there, I'll get down here ({@link RideAlong}). Last again.
 		 */
-		RIDE_ALONG(Topic.FRIENDLY), RIDE_SLEEP(Topic.CALM), RIDE_LEAVE(Topic.CALM);
+		RIDE_ALONG(Topic.FRIENDLY), RIDE_SLEEP(Topic.CALM), RIDE_LEAVE(Topic.CALM),
+		/**
+		 * (Andy's Unlit pick d7) to one of the Unlit, as one who walks near their road: let me out of your cell, and I've one
+		 * for you, to sell ({@link UnlitTalk}). Last again; these fill the two words of acts (128): another act needs a third.
+		 */
+		UNLIT_FREE(Topic.CALM), UNLIT_SELL(Topic.KNOW);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -592,7 +597,9 @@ public final class Hails {
 			// (one of a named party on the road: NamedParties)
 			| NamedParties.offered(player, who)
 			// (riding with a caravan or a band: RideAlong)
-			| RideAlong.offered(player, who);
+			| RideAlong.offered(player, who)
+			// (one of the Unlit, to one who walks near their road: UnlitTalk)
+			| UnlitTalk.offered(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
 		if (SharedBeds.bedCallOffered(player, who)) {
 			moment |= Act.COME_TO_BED.hiBit();
@@ -1264,6 +1271,8 @@ public final class Hails {
 			case RIDE_ALONG -> RideAlong.along(level, player, mob);
 			case RIDE_SLEEP -> RideAlong.sleep(level, player, mob);
 			case RIDE_LEAVE -> RideAlong.leave(level, player, mob);
+			case UNLIT_FREE -> UnlitTalk.free(level, player, mob);
+			case UNLIT_SELL -> UnlitTalk.sell(level, player, mob);
 			case BOAST -> Boasts.boast(level, player, mob);
 			case CONFESS -> Confessions.confess(level, player, mob);
 			case ASK_STAY -> Wayfarers.ask(level, player, mob);
@@ -1331,7 +1340,8 @@ public final class Hails {
 		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
-		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE);
+		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
+		Act.UNLIT_FREE, Act.UNLIT_SELL);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 
