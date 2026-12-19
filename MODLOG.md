@@ -17542,3 +17542,8 @@ Andy's grand castle pick k2 (2026-12-19): "Port the ones that fit now".
 
 - Nothing changes in play. The Mad Tinkerer and the Swarm folk long-punch, barrage and rise over walls as before; the server keeps a list of the nanite bodies loaded instead of looking over every entity in the world each tick to find them, and looks the whole world over once a second only for a body given a nanite tag after it came in (such a body can start fighting the nanites' way up to a second after it's tagged) (`power/nanite/server/NanoNpcs`).
 - Built by PR checks; not played.
+
+## 0.36.94 (2026-12-19): Small Powers lists are emptied when they're done with (#3852)
+
+- A player leaving drops their grab lockout and "too strong" note (`combat/Seize`), the Ruinblade's omnivamp wait (`soulslike/BossArms`) and the Bloodletter's life steal wait (`soulslike/HolyArms`); the wither skull count toward a charged skull is kept over a rejoin and cleared when the server stops (`soulslike/DarkArms`). Leaving a server or world releases the painted face textures, which are painted again from the skin when needed (`client/face/PlayerFaces`). Nothing changes in play.
+- Built by PR checks; not played.
