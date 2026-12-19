@@ -612,6 +612,10 @@ public final class Approaches {
 			// (Andy's pick f1) nor by the town's dead, or where one of them was killed today
 			return false;
 		}
+		if (!forced && TownAlert.hushed(level, player.blockPosition())) {
+			// (Andy's jail pick b2) nor while the town's searching for a killer, till the body's taken away
+			return false;
+		}
 		if (!forced) {
 			Long next = NEXT.get(id);
 			if (next == null) {

@@ -1137,7 +1137,7 @@ public final class Handshakes {
 		}
 		if (now < next || Conversations.busy(player) || Menus.asking(player) || COMERS.containsKey(id) || GREETINGS.containsKey(id) || shaking(id) || !can(player) || player.isPassenger()
 			|| player.containerMenu != player.inventoryMenu || Identities.masked(player) || Approaches.engaged(id) || Approaches.fighting(player)
-			|| Approaches.night(level) || level.getRandom().nextFloat() > COME_CHANCE) {
+			|| Approaches.night(level) || TownAlert.hushed(level, player.blockPosition()) || level.getRandom().nextFloat() > COME_CHANCE) {
 			return;
 		}
 		long today = Deeds.today(level.getServer());

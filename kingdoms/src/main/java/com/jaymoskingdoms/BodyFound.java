@@ -199,7 +199,12 @@ public final class BodyFound {
 	private static void found(ServerLevel level, Mob finder, Entity body, long now, boolean dead) {
 		FOUND.put(body.getUUID(), now);
 		Vec3 at = body.position();
-		Speech.say(level, finder, Component.translatable("wary.jaymoskingdoms.body." + finder.getRandom().nextInt(BODY_LINES)), Speech.RED, WITH * 2.0);
+		Faction f = finder instanceof Worker w && w.factionId() >= 0 ? Factions.get(level.getServer(), w.factionId()) : null;
+		boolean realm = f != null && !f.fallen() && f.type().isRealm();
+		// (Andy's jail picks b1, b3) a guard who sees who'd have done it points them out (that's his cry) and comes to take them
+		if (!(dead && realm && BodySuspects.accuse(level, finder, body, f))) {
+			Speech.say(level, finder, Component.translatable("wary.jaymoskingdoms.body." + finder.getRandom().nextInt(BODY_LINES)), Speech.RED, WITH * 2.0);
+		}
 		String side = Comrades.side(finder);
 		List<Mob> come = new ArrayList<>(List.of(finder));
 		List<Mob> friends = level.getEntitiesOfClass(Mob.class, finder.getBoundingBox().inflate(WITH),
@@ -212,8 +217,10 @@ public final class BodyFound {
 				SearchPlans.plan(m, t, at, null, null, false);
 			}
 		}
-		Faction f = finder instanceof Worker w && w.factionId() >= 0 ? Factions.get(level.getServer(), w.factionId()) : null;
-		if (f != null && !f.fallen() && f.type().isRealm()) {
+		if (dead) {
+			BodySuspects.searching(come, now);
+		}
+		if (realm) {
 			TownAlert.raise(level, f, at, dead ? body.getUUID() : null);
 		} else {
 			CampAlarm.raise(level, finder, null);
