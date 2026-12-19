@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link #bayonetMetal}), and Kingdoms' musketoon becomes our TaCZ musketoon (its cannonball is still Kingdoms' own,
  * fired by Kingdoms on the gun's shot), the same way and in the same places as the musket. Kingdoms' handgonne and
  * arquebus (its EarlyGuns) become ours too, keeping their forging grade and Kingdoms' marks ({@link #replacement}); they
- * load from loose gunpowder and Kingdoms' gun shot ({@link #asTaczAmmo(ItemStack, ItemStack)}, {@link #hasPowder},
+ * load from loose gunpowder and any nugget or musket round ({@link #asTaczAmmo(ItemStack, ItemStack)}, {@link #hasPowder},
  * {@link #takePowder}), and their shot, blast and all, is Kingdoms' ({@link #early}). Without TaCZ, nothing here
  * runs and WeaponMod's guns are left alone.
  */
@@ -71,6 +71,19 @@ public final class TaczFlintlocks {
 	static final String KINGDOMS_HANDGONNE = "jaymoskingdoms:handgonne", KINGDOMS_ARQUEBUS = "jaymoskingdoms:arquebus";
 	/** What the early guns are loaded with beside a pinch of gunpowder: Kingdoms' gun shot (an iron nugget, a musket round). */
 	public static final TagKey<Item> EARLY_SHOT = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("jaymoskingdoms", "gun_shot"));
+	/** Every nugget, by the common tag (mods' own nuggets are caught by their name too, {@link #nugget}). */
+	static final TagKey<Item> NUGGETS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets"));
+	/** The blunderbuss's gun name: it loads its shot, or any nugget with a pinch of gunpowder ({@link #asTaczAmmo}). */
+	public static final String BLUNDERBUSS = "blunderbuss";
+	/**
+	 * Who TaCZ is looking through for rounds right now, for the gun it is loading (set by the TaCZ ammo mixins around the
+	 * calls that look, whose slot-by-slot lambdas don't know the shooter): a blunderbuss counts a nugget only while they've
+	 * gunpowder to go with it.
+	 */
+	private static final ThreadLocal<@Nullable Loader> LOADER = new ThreadLocal<>();
+
+	private record Loader(ItemStack gun, LivingEntity who) {
+	}
 	/** The early guns' TaCZ ammo, which their shot and powder stand for ({@link #asTaczAmmo}); nobody carries it. */
 	static final String LOOSE_BALL = "loose_ball";
 	/**
@@ -318,6 +331,66 @@ public final class TaczFlintlocks {
 		return HANDGONNE.equals(name) || ARQUEBUS.equals(name);
 	}
 
+	/**
+	 * Whether {@code stack} is a ball for a gun loaded with loose powder: any nugget (Andy, 2026-12-19: "it should take any
+	 * nugget, same with the blunderbuss"), by the common tag or by name, or Kingdoms' gun shot (a musket round).
+	 */
+	public static boolean isBall(ItemStack stack) {
+		return !stack.isEmpty() && (stack.is(EARLY_SHOT) || isBullet(stack) || nugget(stack));
+	}
+
+	/** Whether {@code stack} is a nugget of anything: in the common tag, or named one (mods' own nuggets aren't all tagged). */
+	public static boolean nugget(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (stack.is(NUGGETS)) {
+			return true;
+		}
+		String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+		return path.endsWith("_nugget") || path.equals("nugget");
+	}
+
+	/** The blunderbuss, which loads its shot, or a nugget and a pinch of gunpowder. */
+	public static boolean blunderbuss(ItemStack gun) {
+		return BLUNDERBUSS.equals(TaczGuns.flintlockName(gun));
+	}
+
+	/** Whether a reload of {@code gun} may take a nugget and a pinch of gunpowder: the early guns and the blunderbuss. */
+	public static boolean loosePowder(ItemStack gun) {
+		return early(gun) || blunderbuss(gun);
+	}
+
+	/** {@code who} is having their rounds looked through for {@code gun} ({@link #LOADER}); null when it's over. */
+	public static void loading(@Nullable ItemStack gun, @Nullable LivingEntity who) {
+		if (gun == null || who == null) {
+			LOADER.remove();
+		} else {
+			LOADER.set(new Loader(gun, who));
+		}
+	}
+
+	/** Who TaCZ is looking through for {@code gun}'s rounds, if a TaCZ ammo mixin said ({@link #loading}). */
+	static @Nullable LivingEntity loader(ItemStack gun) {
+		Loader now = LOADER.get();
+		return now != null && now.gun() == gun ? now.who() : null;
+	}
+
+	/** How many nuggets ({@link #nugget}) {@code who} carries: to tell whether a blunderbuss's reload took one. */
+	public static int nuggets(@Nullable LivingEntity who) {
+		int n = 0;
+		if (who instanceof Player player) {
+			var inventory = player.getInventory();
+			for (int i = 0; i < inventory.getContainerSize(); i++) {
+				ItemStack stack = inventory.getItem(i);
+				if (nugget(stack)) {
+					n += stack.getCount();
+				}
+			}
+		}
+		return n;
+	}
+
 	/** Whether {@code who} has a pinch of gunpowder on them for an early gun's load (anyone in creative has). */
 	public static boolean hasPowder(LivingEntity who) {
 		if (!(who instanceof Player player)) {
@@ -431,11 +504,22 @@ public final class TaczFlintlocks {
 	}
 
 	/**
-	 * What TaCZ should see for {@code stack} when it looks for rounds for {@code gun}: for our handgonne and arquebus,
-	 * Kingdoms' gun shot (an iron nugget, a musket round) as as many loose balls, the powder they need looked for apart
-	 * ({@link #hasPowder}, the TaCZ ammo mixins); for any other gun, {@link #asTaczAmmo(ItemStack)}.
+	 * What TaCZ should see for {@code stack} when it looks for rounds for {@code gun}: for our handgonne and arquebus, any
+	 * nugget or musket round ({@link #isBall}) as as many loose balls, the powder they need looked for apart
+	 * ({@link #hasPowder}, the TaCZ ammo mixins); for the blunderbuss, any nugget as its shot while whoever is being looked
+	 * through ({@link #loader}) has gunpowder; for any other gun, {@link #asTaczAmmo(ItemStack)}.
 	 */
 	public static ItemStack asTaczAmmo(ItemStack stack, @Nullable ItemStack gun) {
+		return asTaczAmmo(stack, gun, gun == null ? null : loader(gun));
+	}
+
+	/** {@link #asTaczAmmo(ItemStack, ItemStack)} for {@code who}'s rounds (null: whoever it is, as if they had powder). */
+	public static ItemStack asTaczAmmo(ItemStack stack, @Nullable ItemStack gun, @Nullable LivingEntity who) {
+		if (gun != null && TaczGuns.LOADED && nugget(stack) && blunderbuss(gun) && (who == null || hasPowder(who))) {
+			// (Andy, 2026-12-19: the blunderbuss takes any nugget too, a pinch of powder behind it)
+			ItemStack shot = TaczGuns.flintlockAmmo("shot", stack.getCount());
+			return shot.isEmpty() ? stack : shot;
+		}
 		if (gun != null && TaczGuns.LOADED && TaczRepeaters.repeater(gun)) {
 			// a repeater's rounds: any bolt, and (asked only whether there are any) a cyclebow's full cartridge
 			return TaczRepeaters.asAmmo(stack, gun, false);
@@ -451,7 +535,7 @@ public final class TaczFlintlocks {
 		if (gun == null || !TaczGuns.LOADED || !early(gun)) {
 			return asTaczAmmo(stack);
 		}
-		if (stack.isEmpty() || !stack.is(EARLY_SHOT)) {
+		if (!isBall(stack)) {
 			return stack;
 		}
 		ItemStack ball = TaczGuns.modernAmmo(JaymosPowers.MOD_ID + ":" + LOOSE_BALL, stack.getCount());

@@ -2348,15 +2348,15 @@ GUNS["box_crossbow"] = {
 AMMO = {"bolt": {"stack": 64, "tracer": "#FFE2B0"}, "musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "blaze_charge": {"stack": 16, "tracer": "#FF9628"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
         "cannonball": {"stack": 8, "tracer": "#FFE2B0"}, "loose_ball": {"stack": 16, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
-         "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close."),
+         "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, or any nugget and a pinch of gunpowder, deadly up close."),
          "flintlock_pistol": ("Flintlock Pistol", "A belt pistol: one ball, quick to draw. Carry four, and fire them one after another."),
          "musketoon": ("Musketoon", "A short, fat flintlock that throws a cannonball: a slow load, a heavy kick, and a hole where it lands."),
-         "handgonne": ("Handgonne", "An iron tube on a pole, touched off with a lit match: loose powder and a ball, no sights, and half a second's hiss before it fires. Not in the rain."),
+         "handgonne": ("Handgonne", "An iron tube on a pole, touched off with a lit match: a pinch of gunpowder and any nugget for a ball, no sights, and half a second's hiss before it fires. Not in the rain."),
          "fire_cannon": ("Fire Cannon", "The Flame Avatars' hand gun. A blaze rod goes out as a lance of fire, blaze powder as a blast up close. R to load."),
          "box_crossbow": ("Box-fed Crossbow", "Forged at the Tool Forge: a box of bolts over the rail, the lever dropping the next onto the string. Its parts set how hard and true it shoots and how fast it loads."),
          "cyclebow": ("Cyclebow", "A one-handed repeating crossbow: three bolts in a turning drum, a pull of the lever between shots. Loads bolts from your pack, or a full cartridge at once."),
          "void_flintlock": ("Void Flintlock", "Out of the rift, loaded. Fire it, drop it, and a loaded one is already in your hand."),
-         "arquebus": ("Arquebus", "A matchlock: squeeze the lever and the lit match drops into the pan. Loose powder and a ball, a notch to aim by. Not in the rain.")}
+         "arquebus": ("Arquebus", "A matchlock: squeeze the lever and the lit match drops into the pan. A pinch of gunpowder and any nugget for a ball, a notch to aim by. Not in the rain.")}
 for _metal in METALS:
     NAMES[f"musket_bayonet_{_metal}"] = (f"{_metal.capitalize()} Bayonet Musket",
                                          "A musket with a blade fixed at its muzzle: fire once, then fight with the steel.")

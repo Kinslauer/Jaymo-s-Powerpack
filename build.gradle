@@ -1738,8 +1738,8 @@ jar {
 }
 
 // (Nanotech Body pick Z4) Game tests for the nanite body and what grew out of it: gradlew runGametest starts a bare server
-// with Powers and only the mods it needs (Kitchen, Cooking for Blockheads, Balm, GeckoLib, Trinkets, and the two its
-// mixins always work on), runs every test in
+// with Powers and only the mods it needs (Kitchen, Cooking for Blockheads, Balm, GeckoLib, Trinkets, the two its
+// mixins always work on, and TaCZ with the Overhaul port for the gun tests), runs every test in
 // src/gametest (entrypoint "fabric-gametest") and stops, failing if one did. The whole dev pack isn't loaded: it doesn't
 // start on its own (MC2 Interactive Foliage wants Sway), and a bare server is quick enough for every PR (pr-checks.yml).
 sourceSets {
@@ -1766,6 +1766,10 @@ dependencies {
 	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
 	// (the dev game's Minecraft has its interfaces injected into Avatar, so it can't start without it)
 	gametestMods "maven.modrinth:player-animation-library:xJ30QmpE"
+	// (EarlyGunTests: our TaCZ guns' reloads, as the pack has them, with the Overhaul port; TaCZ needs Forge Config API Port)
+	gametestMods "maven.modrinth:tacz-refabricated-unofficial-port:3BP2Kc1r"
+	gametestMods "maven.modrinth:forge-config-api-port:JpKvrr9J"
+	gametestMods taczOverhaulJar
 }
 // (Kitchen as built from kitchen/ when it has been, as the pack ships it; else the jar in libs/)
 def kitchenBuilt = file("kitchen/build/libs/jaymos-kitchen-${kitchenSourceProps.version}.jar")

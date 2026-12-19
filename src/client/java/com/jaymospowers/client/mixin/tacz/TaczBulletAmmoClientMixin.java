@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 /**
  * The client's side of {@code mixin/tacz/TaczBulletAmmoMixin}: TaCZ's HUD counts the rounds you carry for the gun in
  * hand, and its animations ask whether there's any to load, each looking at your inventory slot by slot. A WeaponMod
- * bullet counts as our musket ball there too, and Kingdoms' gun shot as our handgonne's and arquebus's loose balls
- * while you've gunpowder to go with it ({@link TaczFlintlocks#asTaczAmmo(ItemStack, ItemStack)}). Skipped when TaCZ isn't there or its
+ * bullet counts as our musket ball there too, and any nugget or musket round as our handgonne's and arquebus's loose
+ * balls (a nugget as the blunderbuss's shot) while you've gunpowder to go with it ({@link TaczFlintlocks#asTaczAmmo(ItemStack, ItemStack)}). Skipped when TaCZ isn't there or its
  * code has changed.
  */
 @Pseudo
@@ -27,6 +27,6 @@ abstract class TaczBulletAmmoClientMixin {
 		if (TaczFlintlocks.early(gun) && !TaczFlintlocks.hasPowder(inventory.player)) {
 			return ItemStack.EMPTY;
 		}
-		return TaczFlintlocks.asTaczAmmo(slot, gun);
+		return TaczFlintlocks.asTaczAmmo(slot, gun, inventory.player);
 	}
 }
