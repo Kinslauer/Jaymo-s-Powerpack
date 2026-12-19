@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 16:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,8 +21,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3881 Written starts and the small structures stand at last (their blocks were read as air) (Kingdoms, 2026-12-19)
 - [ ] #3880 Grab live fish with right-click or the interact key (Powers, 2026-12-19)
 - [ ] #3879 Punches show in first person (First-person Model body) (Powers, 2026-12-19)
+- [ ] #3878 lag picks from Andy's Dec 19 spark profile: shorter sound waits, no geysers, lighter Soft Imprints (Powers, Kingdoms, 2026-12-19)
 - [ ] #3877 A quieter web crosshair and combat lock marks you can follow (Powers, Kitchen, 2026-12-19)
 - [ ] #3874 Vanilla+: the ] wheel can stay open without holding ] (Kitchen, 2026-12-19)
 - [ ] #3873 The shape and horse wheels follow Powers' Wheels setting (Kingdoms, 2026-12-19)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
 - [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
 - [ ] #3815 early guns load from any nugget (Powers, 2026-12-19)
-- [ ] #3814 Field battles in wars: two hosts in formation in the open field (Kingdoms, 2026-12-19)
-- [ ] #3813 Cells - a stair door, a jailer who walks the stair, whip floggings (Kingdoms, 2026-12-19)
-- …and 1737 older ones.
+- …and 1739 older ones.
 
 ## Health
 
