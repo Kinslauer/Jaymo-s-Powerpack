@@ -128,7 +128,11 @@ public final class Busts {
 			player.removeAttached(JAILED);
 			Gaols.open(level, jail.cell());
 			player.removeAttached(Hearings.HELD);
-			Hearings.giveBack(level, player, Factions.get(level.getServer(), jail.realm()));
+			Faction f = Factions.get(level.getServer(), jail.realm());
+			Hearings.giveBack(level, player, f);
+			if (f != null) {
+				Gaols.release(level, f, player);
+			}
 		}
 	}
 
@@ -288,6 +292,8 @@ public final class Busts {
 				Gaols.open(level, jail.cell());
 				Hearings.giveBack(level, player, f);
 				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.bust.released", f.name()).withStyle(ChatFormatting.YELLOW));
+				// (Andy's pick j2) and the jailer sees them up the stair
+				Gaols.release(level, f, player);
 			}
 			return;
 		}

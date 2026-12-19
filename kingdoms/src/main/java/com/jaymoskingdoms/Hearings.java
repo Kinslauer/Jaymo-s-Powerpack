@@ -1648,12 +1648,19 @@ public final class Hearings {
 				return true;
 			}
 			PathfinderMob by = h.jailer != null && h.jailer.isAlive() ? h.jailer : null;
+			if (by != null) {
+				// (Andy's pick w1) the court's whip, off the guard-room wall
+				CourtWhips.take(level, by, g);
+			}
 			lash(level, player, by);
 			h.lashesLeft--;
 			h.lashesGiven++;
 			h.next = now + LASH_GAP;
 			if (h.lashesLeft == 0) {
 				lashed(level, player, h.lashesGiven);
+				if (by != null) {
+					CourtWhips.putBack(level, by);
+				}
 			}
 			return true;
 		}
@@ -1661,18 +1668,13 @@ public final class Hearings {
 		return false;
 	}
 
-	/** One lash: it hurts, never past {@link #LASH_SPARES}. */
+	/** One lash of the whip ({@link CourtWhips}: the arm over, the crack, the flinch): it hurts, never past {@link #LASH_SPARES}. */
 	static void lash(ServerLevel level, LivingEntity body, @Nullable LivingEntity by) {
-		if (by != null) {
-			if (by instanceof Mob mob) {
-				mob.getLookControl().setLookAt(body, 30.0F, 30.0F);
-			}
-			by.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		}
+		CourtWhips.lash(level, by, body);
 		if (body.getHealth() > LASH_SPARES) {
 			body.hurtServer(level, by != null ? level.damageSources().mobAttack(by) : level.damageSources().generic(), LASH_HURT);
 		}
-		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, SoundSource.PLAYERS, 1.0F, 0.7F);
+		CourtWhips.flinch(body, by);
 	}
 
 	/** After {@code lashes}: slow and weak a while, and welts on the back until they heal (h8). */
@@ -1748,6 +1750,10 @@ public final class Hearings {
 		Deeds.done(player, "cells.served");
 		player.sendSystemMessage(Component.translatable(g.pit() ? "message.jaymoskingdoms.hearing.free.village" : "message.jaymoskingdoms.hearing.free",
 			f.name()).withStyle(ChatFormatting.YELLOW));
+		if (!g.pit()) {
+			// (Andy's pick j2) the stair door is the jailer's: he sees them up and out
+			Gaols.release(level, f, player);
+		}
 	}
 
 	// ---- crooks held (h1) --------------------------------------------------------------------------------------------

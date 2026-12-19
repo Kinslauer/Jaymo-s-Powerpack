@@ -829,15 +829,19 @@ public final class NobleTyrants {
 			}
 			Entity by = level.getEntity(fl.by());
 			if (by instanceof Mob m) {
-				m.getLookControl().setLookAt(p, 30.0F, 30.0F);
-				m.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+				// (Andy's pick w2) a whip from the realm's stores, put back after
+				CourtWhips.take(level, m, null);
 			}
+			CourtWhips.lash(level, by instanceof LivingEntity l ? l : null, p);
 			if (p.getHealth() > FLOG_SPARES) {
 				p.hurtServer(level, by instanceof LivingEntity l ? level.damageSources().mobAttack(l) : level.damageSources().generic(), FLOG_DAMAGE);
 			}
-			level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1.0F, 0.9F);
+			CourtWhips.flinch(p, by instanceof LivingEntity l ? l : null);
 			if (fl.left() <= 1) {
 				FLOGS.remove(i);
+				if (by instanceof Mob m) {
+					CourtWhips.putBack(level, m);
+				}
 			} else {
 				FLOGS.set(i, new Flog(fl.player(), fl.by(), fl.left() - 1, level.getGameTime() + FLOG_GAP));
 			}

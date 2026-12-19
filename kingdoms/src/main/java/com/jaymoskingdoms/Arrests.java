@@ -778,16 +778,19 @@ final class Arrests {
 				return false;
 			}
 			case FLOG -> {
-				guard.getLookControl().setLookAt(crook, 30.0F, 30.0F);
-				guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+				// (Andy's pick w2) with a whip: the court's off its wall, else one from the realm's stores, put back after
+				CourtWhips.take(level, guard, a.court ? Gaols.known(level.getServer(), f.id()) : null);
+				CourtWhips.lash(level, guard, crook);
 				if (crook.getHealth() > FLOG_SPARES) {
 					crook.hurtServer(level, level.damageSources().mobAttack(guard), FLOG_DAMAGE);
 				}
+				CourtWhips.flinch(crook, guard);
 				level.playSound(null, crook.getX(), crook.getY(), crook.getZ(), SoundEvents.VILLAGER_HURT, SoundSource.NEUTRAL, 1.0F, 1.0F);
 				if (++a.blows < FLOG_BLOWS) {
 					a.next = now + FLOG_GAP;
 					return true;
 				}
+				CourtWhips.putBack(level, guard);
 				say(level, crook, "flogged");
 				if (a.court) {
 					Hearings.upTheStair(level, crook, f);

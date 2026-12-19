@@ -98,7 +98,7 @@
   "message.jaymoskingdoms.hearing.rest": "You lie down on the straw and wait...",
   "message.jaymoskingdoms.hearing.paid": "You paid %s in amercement.",
   "message.jaymoskingdoms.hearing.days": "%s days in %s's cells.",
-  "message.jaymoskingdoms.hearing.free": "You're free to leave %s's cells. The stair's behind you.",
+  "message.jaymoskingdoms.hearing.free": "You're free to leave %s's cells. The jailer will walk you up the stair.",
   "message.jaymoskingdoms.hearing.free.village": "You're free to go from %s.",
   "message.jaymoskingdoms.hearing.stocks": "You're put in %2$s's stocks for %1$s minutes.",
   "message.jaymoskingdoms.hearing.stocks_done": "The stocks are opened. You can go.",

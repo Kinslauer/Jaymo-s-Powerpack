@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -76,6 +77,17 @@ import org.jspecify.annotations.Nullable;
  * can lift it like anything else. A lost key is cut again the next morning. Whoever holds the key opens a cell door with it,
  * prisoner or not; a prisoner who walks out before their time is breaking out, as before ({@link Busts}). The straw bed is a
  * place to lie down, not a place to wake up: it never sets where you come back.
+ *
+ * <p><b>The stair door</b> (Andy, 2026-12-19: "the jail was disconnected from the stairwell, and i couldnt leave if i wanted
+ * to without breaking blocks"; his picks j1 to j3, s1, s2 and k1 on the jail and guards page). The court's west wall had
+ * gone up over the doorway the stair shaft cut, so every cell block was sealed from its stair. There's an iron door there
+ * now ({@link #fitStairDoor}, put into the old blocks too the next time anyone is near) that only the cells' own people
+ * open: the jailer lets a visitor through, and sees one let go up the stair and out of the trapdoor ({@link #release}); a
+ * key to the cells turns in it, and a pick opens it. The jailer walks the real stair and its ladder ({@link GaolStair}),
+ * and is only put at his desk when he's been stuck forty seconds where no player can see. A jailer killed is replaced the
+ * next morning, the cells unwatched till then; killed in his cells, whoever of the realm comes down next finds him: the cry,
+ * the bell, guards down to search, and a prisoner out of their cell (else one just let go, still down there) taken for his
+ * killer. The cell key works from the hand, the pack or a key ring.
  */
 public final class Gaols {
 	// ---- the layout (blocks, from the stair shaft's middle at the court floor) -------------------------------------
@@ -103,11 +115,11 @@ public final class Gaols {
 	/** How often the realms are looked over (ticks); how near a player must be to the seat; how near the seat a guard is named. */
 	static final int SWEEP = 100;
 	static final double PLAYER_NEAR = 96.0, NAME_RANGE = 48.0, JAILER_RANGE = 160.0;
-	/** How often he's driven (ticks), his pace, how close is there; how long he may take going down before he's put there. */
+	/** How often he's driven (ticks), his pace, how close is there (going down the stair: GaolStair); rounds, and a walk given up after. */
 	static final int DRIVE = 20;
 	static final float WALK = 0.5F;
 	static final double ARRIVE = 2.2;
-	static final long DOWN_TICKS = 20L * 40, ROUNDS_EVERY = 20L * 180, STEP_GIVE_UP = 20L * 30;
+	static final long ROUNDS_EVERY = 20L * 180, STEP_GIVE_UP = 20L * 30;
 	/** Meals: morning and evening (time of day, each this long a window); bread and water this close to a prisoner. */
 	static final long MORNING = 1000L, EVENING = 12000L, MEAL_WINDOW = 2000L;
 	static final double HAND_REACH = 4.0;
@@ -234,7 +246,88 @@ public final class Gaols {
 		BlockPos dock() {
 			return this.at.offset(COURT_X + 5, 0, 0);
 		}
+
+		// ---- the stair (GaolStair) ----
+
+		/** The ring cell of the stair shaft under the trapdoor. */
+		int hatchRing() {
+			for (int i = 0; i < RING.length; i++) {
+				if (this.at.getX() + RING[i][0] == this.hatch.getX() && this.at.getZ() + RING[i][1] == this.hatch.getZ()) {
+					return i;
+				}
+			}
+			return 0;
+		}
+
+		/** How many steps the turning stair has. */
+		int steps() {
+			return this.hatch.getY() - 2 - this.at.getY();
+		}
+
+		/** Which of the shaft's east ring cells the way into the court leaves from (the first two steps are never there). */
+		int stairDoorDz() {
+			int t = this.hatchRing(), n = this.steps();
+			int s1 = Math.floorMod(t - n + 1, RING.length), s2 = Math.floorMod(t - n + 2, RING.length);
+			for (int dz : new int[] {0, -1, 1}) {
+				int i = ringIndex(1, dz);
+				if (i != s1 && i != s2) {
+					return dz;
+				}
+			}
+			return 0;
+		}
+
+		/** (Andy's pick j2) The lower half of the iron door at the foot of the stair, into the court. */
+		BlockPos stairDoor() {
+			return this.at.offset(2, 0, this.stairDoorDz());
+		}
+
+		/** Before the stair door, on the stair's side and on the court's. */
+		BlockPos shaftSide() {
+			return this.at.offset(1, 0, this.stairDoorDz());
+		}
+
+		BlockPos courtSide() {
+			return this.at.offset(3, 0, this.stairDoorDz());
+		}
+
+		/** Standing on the last step, at the foot of the ladder under the trapdoor. */
+		BlockPos ladderFoot() {
+			int[] r = RING[this.hatchRing()];
+			return new BlockPos(this.at.getX() + r[0], this.hatch.getY() - 2, this.at.getZ() + r[1]);
+		}
+
+		/** Standing on the step before the last: beside the ladder, out of the way of anyone on it. */
+		BlockPos ladderNext() {
+			int[] r = RING[Math.floorMod(this.hatchRing() - 1, RING.length)];
+			return new BlockPos(this.at.getX() + r[0], this.hatch.getY() - 3, this.at.getZ() + r[1]);
+		}
+
+		/** (Andy's pick w1) Where the court's whip hangs: in a frame on the guard room's north wall, by the key hook. */
+		BlockPos whipSpot() {
+			return this.at.offset(GUARD_X + 5, 1, -ROOM_HALF);
+		}
+
+		/** Where {@code p} is: up above, in the stair shaft (the stair door's own block counted in), or in the cells. */
+		Where where(Vec3 p) {
+			double cx = this.at.getX() + 0.5, cz = this.at.getZ() + 0.5;
+			if (Math.abs(p.x - cx) <= 1.7 && Math.abs(p.z - cz) <= 1.7 && p.y >= this.at.getY() - 0.6 && p.y < this.hatch.getY() - 0.9) {
+				return Where.SHAFT;
+			}
+			if (!this.pit() && this.box().contains(p) && p.y < this.at.getY() + ROOM_H) {
+				if (p.x >= this.at.getX() + 2.5) {
+					return Where.INSIDE;
+				}
+				if (p.x >= this.at.getX() + 2.0 && Math.abs(p.z - (this.at.getZ() + this.stairDoorDz() + 0.5)) < 0.8) {
+					return Where.SHAFT;
+				}
+			}
+			return Where.ABOVE;
+		}
 	}
+
+	/** Up above (anywhere outside), in the stair shaft, or in the cells (the court, the guard room, the corridor, the cells). */
+	enum Where { ABOVE, SHAFT, INSIDE }
 
 	/** On the Overworld: every realm's cells (and every village's pit), by faction id. Saved. */
 	static final AttachmentType<Map<String, Gaol>> GAOLS = AttachmentRegistry.create(JaymosKingdoms.id("gaols"),
@@ -243,8 +336,29 @@ public final class Gaols {
 	static final AttachmentType<Long> KEY_GONE = AttachmentRegistry.create(JaymosKingdoms.id("jailer_key_gone"),
 		builder -> builder.persistent(Codec.LONG));
 
-	/** CALLED: down the corridor to one cell (a prisoner's scene, a wall heard dug at, a cellmate telling on someone: {@link Breakouts}). */
-	private enum Duty { DOWN, POST, ROUNDS_OUT, ROUNDS_BACK, MEAL, CALLED }
+	/**
+	 * CALLED: down the corridor to one cell (a prisoner's scene, a wall heard dug at, a cellmate telling on someone:
+	 * {@link Breakouts}). LEAD: seeing one let go up the stair and out of the trapdoor (Andy's pick j2). DOOR: letting a
+	 * visitor through the stair door.
+	 */
+	private enum Duty { DOWN, POST, ROUNDS_OUT, ROUNDS_BACK, MEAL, CALLED, LEAD, DOOR }
+
+	/** On the Overworld: realms whose jailer died, and the day (the next is named the morning after, Andy's pick s1). Saved. */
+	static final AttachmentType<Map<String, Long>> JAILER_GONE = AttachmentRegistry.create(JaymosKingdoms.id("jailer_gone"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG)));
+	/** On the Overworld: where a jailer was killed in his cells, not found yet (Andy's pick s2), by realm. Saved. */
+	static final AttachmentType<Map<String, BlockPos>> JAILER_BODY = AttachmentRegistry.create(JaymosKingdoms.id("jailer_body"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, BlockPos.CODEC)));
+
+	/** (j2) Seeing one let go up: how long at most, how far ahead he'll get before he waits, the trapdoor held this long. */
+	static final long LEAD_MOST = 20L * 150, HATCH_WAIT = 20L * 45, WAIT_SAY = 20L * 10;
+	static final double LEAD_AHEAD = 7.0;
+	/** One let go with no jailer about: the stair door left unbarred this long. Let go counts this long (a suspect, s2). */
+	static final long UNBARRED = 20L * 60, LET_OUT_TICKS = 20L * 60 * 10;
+	/** (s2) Seen from this far, the dead jailer is found; this many guards come down to search the cells, for this long. */
+	static final double FIND_BODY = 14.0, VISITOR_NEAR = 1.6;
+	static final int SEARCHERS = 3;
+	static final long SEARCH_STAY = 20L * 60, SEARCH_MOST = 20L * 60 * 5;
 
 	/** What a jailer is about (not saved: he starts at his post). */
 	private static final class Jailer {
@@ -256,11 +370,34 @@ public final class Gaols {
 		int called = -1;
 		String why = "";
 		long there = -1L;
+		/** LEAD: whom he's seeing up, how far on (0: up the stair; 1: at the top, the trapdoor held open), since, last word. */
+		@Nullable UUID lead;
+		int leadStage;
+		long leadSince, said;
 	}
+
+	/** A guard sent down to search the cells (s2): whose, how far on (0 down, 1 searching, 2 back up), till when. */
+	private static final class Search {
+		final int realm;
+		final long started;
+		int stage;
+		long until;
+
+		Search(int realm, long started) {
+			this.realm = realm;
+			this.started = started;
+		}
+	}
+
+	private static final Map<UUID, Search> SEARCHING = new HashMap<>();
+	/** Players let go from the cells, and till when they count as just let go (Andy's picks j2, s2). */
+	private static final Map<UUID, Long> LET_OUT = new HashMap<>();
 
 	private static final Map<UUID, Jailer> JAILERS = new HashMap<>();
 	/** Cell doors opened to let someone out, and when they swing shut (game time), by door. */
 	private static final Map<BlockPos, Long> SHUTTING = new HashMap<>();
+	/** Realms whose trapdoor is held open (the jailer seeing someone out). */
+	private static final java.util.Set<Integer> HATCH_HELD = new java.util.HashSet<>();
 
 	private Gaols() {
 	}
@@ -292,6 +429,14 @@ public final class Gaols {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			JAILERS.clear();
 			SHUTTING.clear();
+			HATCH_HELD.clear();
+			SEARCHING.clear();
+			LET_OUT.clear();
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity.entityTags().contains(TAG) && entity instanceof Worker w && entity.level() instanceof ServerLevel level) {
+				died(level, entity, w.factionId());
+			}
 		});
 	}
 
@@ -504,6 +649,94 @@ public final class Gaols {
 		}
 	}
 
+	// ---- the door at the foot of the stair (Andy's pick j2) -----------------------------------------------------------
+
+	/**
+	 * The iron door between the stair and the court, put in where it's missing: dug with the cells, and (Andy's pick j1) in
+	 * every cell block dug before it, whose doorway the court's wall had covered, the next time anyone is near. Nobody opens
+	 * it by hand: the jailer lets people through ({@link #openStair}), a key to the cells turns in it, a pick can open it.
+	 */
+	static void fitStairDoor(ServerLevel level, Gaol g) {
+		if (g.pit()) {
+			return;
+		}
+		BlockPos low = g.stairDoor();
+		if (!level.isLoaded(low) || level.getBlockState(low).is(Blocks.IRON_DOOR)) {
+			return;
+		}
+		if (!level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new AABB(low).expandTowards(0.0, 1.0, 0.0), e -> !e.isSpectator()).isEmpty()) {
+			// (not on top of someone standing in the doorway)
+			return;
+		}
+		BlockState iron = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST).setValue(DoorBlock.OPEN, false);
+		set(level, low.getX(), low.getY(), low.getZ(), iron.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+		set(level, low.getX(), low.getY() + 1, low.getZ(), iron.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+		// (both sides of it clear, whatever the old wall left)
+		for (BlockPos side : new BlockPos[] {g.shaftSide(), g.courtSide()}) {
+			for (int dy = 0; dy < 2; dy++) {
+				BlockPos p = side.above(dy);
+				if (!level.getBlockState(p).isAir() && level.getBlockState(p).isCollisionShapeFullBlock(level, p) && level.getBlockEntity(p) == null) {
+					level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+		}
+		JaymosKingdoms.LOGGER.info("Put the stair door into {}'s cells at {}", g.realm(), low);
+	}
+
+	/** The stair door swings open for {@code ticks} (kept open while it's opened again), then shuts by itself. */
+	static void openStair(ServerLevel level, Gaol g, long ticks) {
+		if (g.pit()) {
+			return;
+		}
+		BlockPos d = g.stairDoor();
+		if (!level.getBlockState(d).is(Blocks.IRON_DOOR)) {
+			return;
+		}
+		if (!level.getBlockState(d).getValue(DoorBlock.OPEN)) {
+			setDoor(level, d, true);
+			level.playSound(null, d, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+			level.playSound(null, d, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 1.3F);
+		}
+		long until = level.getGameTime() + ticks;
+		Long was = SHUTTING.get(d);
+		if (was == null || was < until) {
+			SHUTTING.put(d, until);
+		}
+	}
+
+	/** {@code g}'s cells whose stair door {@code pos} is part of, or null. */
+	static @Nullable Gaol stairAt(ServerLevel level, BlockPos pos) {
+		for (Gaol g : all(level.getServer()).values()) {
+			if (!g.pit() && (pos.equals(g.stairDoor()) || pos.equals(g.stairDoor().above()))) {
+				return g;
+			}
+		}
+		return null;
+	}
+
+	/** The stair door left open (a pick, a key): it stays open till it's shut. */
+	static void unbar(ServerLevel level, Gaol g) {
+		BlockPos d = g.stairDoor();
+		setDoor(level, d, true);
+		SHUTTING.remove(d);
+		level.playSound(null, d, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+	}
+
+	/** The trapdoor at the top of {@code g}'s stair opened or shut. */
+	static void setHatch(ServerLevel level, Gaol g, boolean open) {
+		BlockPos t = g.hatch().below();
+		BlockState state = level.getBlockState(t);
+		if (state.hasProperty(BlockStateProperties.OPEN) && state.getValue(BlockStateProperties.OPEN) != open) {
+			level.setBlock(t, state.setValue(BlockStateProperties.OPEN, open), Block.UPDATE_CLIENTS);
+			level.playSound(null, t, open ? SoundEvents.WOODEN_TRAPDOOR_OPEN : SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 1.0F);
+		}
+	}
+
+	/** Whether the trapdoor of {@code realm}'s stair is being held open (the jailer seeing someone out). */
+	static boolean hatchHeld(int realm) {
+		return HATCH_HELD.contains(realm);
+	}
+
 	// ---- the key ---------------------------------------------------------------------------------------------------------
 
 	/** A key to {@code g}'s cells. */
@@ -522,11 +755,28 @@ public final class Gaols {
 		return id != null && id == g.key();
 	}
 
-	/** {@code player} turns the cell key in the door at {@code pos}: it swings open, or shut. False if it's no cell door or they hold no key to it. */
+	/**
+	 * {@code player} turns the cell key in the door at {@code pos}: it swings open, or shut. (Andy's pick k1) The key works
+	 * from the hand, the pack or a key ring, as its tooltip says. The stair door takes it too. False if it's no door of the
+	 * cells or they carry no key to it.
+	 */
 	static boolean useKey(ServerPlayer player, BlockPos pos) {
 		ServerLevel level = player.level();
+		Gaol stair = stairAt(level, pos);
+		if (stair != null) {
+			if (!Locks.holdsKey(player, stair.key())) {
+				return false;
+			}
+			BlockPos d = stair.stairDoor();
+			boolean open = level.getBlockState(d).is(Blocks.IRON_DOOR) && level.getBlockState(d).getValue(DoorBlock.OPEN);
+			setDoor(level, d, !open);
+			SHUTTING.remove(d);
+			level.playSound(null, d, open ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.9F);
+			level.playSound(null, d, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.6F, 1.4F);
+			return true;
+		}
 		At at = doorAt(level, pos);
-		if (at == null || !isKey(player.getMainHandItem(), at.gaol())) {
+		if (at == null || !Locks.holdsKey(player, at.gaol().key())) {
 			return false;
 		}
 		BlockPos d = at.gaol().door(at.cell());
@@ -579,7 +829,7 @@ public final class Gaols {
 	static boolean call(ServerLevel level, Faction f, int cell, String why) {
 		PathfinderMob jailer = jailerOf(level, f);
 		Jailer j = jailer == null ? null : JAILERS.get(jailer.getUUID());
-		if (j == null || j.duty == Duty.DOWN || Hearings.busy(jailer) || Downed.isDowned(jailer) || jailer.getTarget() != null) {
+		if (j == null || j.duty == Duty.DOWN || j.duty == Duty.LEAD || Hearings.busy(jailer) || Downed.isDowned(jailer) || jailer.getTarget() != null) {
 			return false;
 		}
 		if (j.duty == Duty.CALLED && j.there < 0L) {
@@ -594,10 +844,10 @@ public final class Gaols {
 		return true;
 	}
 
-	/** Whether {@code player} holds a key to the cells whose door is at {@code pos} (in their main hand). */
+	/** Whether {@code player} carries a key to the cells whose door is at {@code pos} (hand, pack or key ring: Andy's pick k1). */
 	static boolean holdsKeyTo(ServerPlayer player, BlockPos pos) {
 		At at = doorAt(player.level(), pos);
-		return at != null && isKey(player.getMainHandItem(), at.gaol());
+		return at != null && Locks.holdsKey(player, at.gaol().key());
 	}
 
 	// ---- digging the cells -------------------------------------------------------------------------------------------------
@@ -828,12 +1078,9 @@ public final class Gaols {
 		// the court
 		int c0 = cx + COURT_X;
 		room(level, pal, random, c0, c0 + ROOM_LEN - 1, cz - ROOM_HALF, cz + ROOM_HALF, y, y + ROOM_H - 1, pal.floor());
-		// (the shaft's east wall is the court's west wall: its doorway is cut again)
-		for (int dz = -1; dz <= 1; dz++) {
-			if (level.getBlockState(new BlockPos(cx + 2, y, cz + dz)).isAir()) {
-				set(level, cx + 2, y, cz + dz, Blocks.AIR.defaultBlockState());
-			}
-		}
+		// (the shaft's east wall is the court's west wall: the court's walls went up over the doorway the shaft cut, which
+		// left every cell block sealed off from its stair; Andy, 2026-12-19. The way through is the iron door, Andy's pick j2)
+		fitStairDoor(level, g);
 		// the bench: a raised seat on the north side under the realm's banner, the rail before it, the lectern, the benches
 		for (int dx = 2; dx <= 4; dx++) {
 			set(level, c0 + dx, y, cz - ROOM_HALF, pal.trim());
@@ -872,6 +1119,7 @@ public final class Gaols {
 			Locks.put(level, half, new Locks.Fitted(g.key(), Locks.kind(g.key()), Locks.FORGED_LEVEL + 1, f.id(), true, false));
 		}
 		bed(level, g0 + ROOM_LEN - 3, y, cz + ROOM_HALF, Direction.EAST, byName("red_bed"));
+		// (Andy's pick w1) the court's whip, in its frame by the key hook (CourtWhips hangs it)
 		hangLantern(level, g0 + 3, y + ROOM_H - 1, cz);
 		// the doors: court to guard room, guard room to the corridor
 		BlockState door = byName(woodName(pal) + "_door");
@@ -1068,9 +1316,15 @@ public final class Gaols {
 				dug = true;
 			}
 			if (g != null && !g.pit()) {
+				// (Andy's pick j1) the stair door, wherever the court's wall had covered the doorway
+				fitStairDoor(level, g);
+				long clock = server.overworld().getOverworldClockTime();
+				CourtWhips.keep(level, g, Math.floorDiv(clock, 24000L), Math.floorMod(clock, 24000L));
 				jailer(level, f, g, now);
+				bodyFound(level, f, g);
 			}
 		}
+		LET_OUT.values().removeIf(until -> until < now);
 	}
 
 	/** Whether anyone is serving time in {@code f}'s cells. */
@@ -1098,6 +1352,18 @@ public final class Gaols {
 			}
 		}
 		if (jailer == null) {
+			// (Andy's pick s1) a jailer killed: the realm names another the next morning; till then the cells go unwatched
+			Map<String, Long> gone = level.getAttachedOrElse(JAILER_GONE, Map.of());
+			Long lost = gone.get(Integer.toString(f.id()));
+			if (lost != null) {
+				long clock = level.getServer().overworld().getOverworldClockTime();
+				if (Math.floorDiv(clock, 24000L) <= lost || Math.floorMod(clock, 24000L) < MORNING) {
+					return;
+				}
+				Map<String, Long> left = new HashMap<>(gone);
+				left.remove(Integer.toString(f.id()));
+				level.setAttached(JAILER_GONE, Map.copyOf(left));
+			}
 			Vec3 seat = Vec3.atBottomCenterOf(f.seat());
 			List<Worker> guards = Workers.near(level, new AABB(f.seat()).inflate(NAME_RANGE),
 				w -> w.mob().isAlive() && w.factionId() == f.id() && w.role() == Folk.GUARD && !w.mob().entityTags().contains(Headsmen.TAG)
@@ -1111,7 +1377,8 @@ public final class Gaols {
 			jailer.setPersistenceRequired();
 			give(level, jailer, key(g, f));
 			Jailer j = new Jailer();
-			j.duty = g.box().contains(jailer.position()) ? Duty.POST : Duty.DOWN;
+			// (Andy's pick j3) one named up above walks down to his post
+			j.duty = g.where(jailer.position()) == Where.INSIDE ? Duty.POST : Duty.DOWN;
 			j.since = now;
 			j.nextRounds = now + ROUNDS_EVERY;
 			JAILERS.put(jailer.getUUID(), j);
@@ -1124,7 +1391,8 @@ public final class Gaols {
 			fresh.nextRounds = now + ROUNDS_EVERY;
 			return fresh;
 		});
-		if (j.duty != Duty.DOWN && !g.box().inflate(2.0).contains(jailer.position()) && !Downed.isDowned(jailer) && jailer.getTarget() == null) {
+		if (j.duty != Duty.DOWN && j.duty != Duty.LEAD && j.duty != Duty.DOOR && g.where(jailer.position()) != Where.INSIDE && !Downed.isDowned(jailer)
+			&& jailer.getTarget() == null && !GaolStair.climbing(jailer)) {
 			// strayed out (or never went down): back to his post
 			j.duty = Duty.DOWN;
 			j.since = now;
@@ -1170,8 +1438,11 @@ public final class Gaols {
 		NpcPockets.slip(mob, NpcPockets.SLOTS - 1, true);
 	}
 
-	/** Every jailer at his work. */
+	/** Every jailer at his work, and every guard sent down to search the cells. */
 	private static void drive(ServerLevel level, long now) {
+		if (!SEARCHING.isEmpty()) {
+			searchers(level, now);
+		}
 		if (JAILERS.isEmpty()) {
 			return;
 		}
@@ -1195,24 +1466,301 @@ public final class Gaols {
 			if (g == null || g.pit()) {
 				continue;
 			}
+			letThrough(level, f, g, jailer);
 			step(level, f, g, jailer, e.getValue(), now, time, day);
+		}
+	}
+
+	// ---- the stair door's comings and goings (Andy's picks j2, j3) ----------------------------------------------------
+
+	/**
+	 * {@code player} is let go from {@code f}'s cells (heard and freed, their days served, a writ): the jailer sees them up
+	 * the stair and out of the trapdoor (Andy's pick j2). With no jailer about, the stair door is left unbarred a while.
+	 */
+	static void release(ServerLevel level, Faction f, ServerPlayer player) {
+		Gaol g = known(level.getServer(), f.id());
+		if (g == null || g.pit()) {
+			return;
+		}
+		long now = level.getGameTime();
+		LET_OUT.put(player.getUUID(), now + LET_OUT_TICKS);
+		PathfinderMob jailer = jailerOf(level, f);
+		Jailer j = jailer == null ? null : JAILERS.get(jailer.getUUID());
+		if (jailer == null || j == null || Downed.isDowned(jailer) || jailer.getTarget() != null) {
+			openStair(level, g, UNBARRED);
+			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.gaol.unbarred", f.name()).withStyle(ChatFormatting.GRAY));
+			return;
+		}
+		j.duty = Duty.LEAD;
+		j.lead = player.getUUID();
+		j.leadStage = 0;
+		j.leadSince = now;
+		j.since = now;
+		j.said = now;
+		GaolStair.forget(jailer);
+		say(level, jailer, "lead");
+	}
+
+	/** (j2) One step of seeing someone up: up the stair, waiting for them when they lag; at the top, the trapdoor held open. */
+	private static void lead(ServerLevel level, Gaol g, PathfinderMob jailer, Jailer j, long now) {
+		ServerPlayer p = j.lead == null ? null : level.getServer().getPlayerList().getPlayer(j.lead);
+		if (p == null || !p.isAlive() || p.level() != level || Busts.jailed(p) || Hearings.held(p) || now - j.leadSince > LEAD_MOST) {
+			endLead(level, g, jailer, j, now);
+			return;
+		}
+		Where at = g.where(p.position());
+		if (j.leadStage == 0) {
+			if (at == Where.ABOVE) {
+				// (up and out ahead of him)
+				endLead(level, g, jailer, j, now);
+				return;
+			}
+			if (at == Where.INSIDE) {
+				// (the door stays open behind him till they're through)
+				openStair(level, g, SHUT_AFTER);
+			}
+			if (jailer.distanceTo(p) > LEAD_AHEAD && !GaolStair.climbing(jailer)) {
+				jailer.getNavigation().stop();
+				jailer.getLookControl().setLookAt(p, 30.0F, 30.0F);
+				if (now - j.said > WAIT_SAY) {
+					j.said = now;
+					say(level, jailer, "wait");
+				}
+				return;
+			}
+			if (GaolStair.go(level, g, jailer, g.ladderNext(), WALK)) {
+				j.leadStage = 1;
+				j.since = now;
+				HATCH_HELD.add(g.realm());
+				setHatch(level, g, true);
+				say(level, jailer, "hatch");
+			}
+			return;
+		}
+		// at the top of the stair, beside the ladder, the trapdoor held open till they're out
+		jailer.getNavigation().stop();
+		jailer.getLookControl().setLookAt(p, 30.0F, 30.0F);
+		setHatch(level, g, true);
+		if (at == Where.ABOVE || now - j.since > HATCH_WAIT) {
+			endLead(level, g, jailer, j, now);
+		}
+	}
+
+	/** Done seeing them up: the trapdoor shut, and back down to his desk. */
+	private static void endLead(ServerLevel level, Gaol g, PathfinderMob jailer, Jailer j, long now) {
+		if (HATCH_HELD.remove(g.realm()) && !GaolStair.climbing(jailer)) {
+			setHatch(level, g, false);
+		}
+		j.lead = null;
+		j.leadStage = 0;
+		j.duty = Duty.DOWN;
+		j.since = now;
+		GaolStair.forget(jailer);
+	}
+
+	/** A player waiting at either side of the stair door whom the jailer lets through (not held, not out of a cell, not wanted here). */
+	private static @Nullable ServerPlayer visitor(ServerLevel level, Faction f, Gaol g) {
+		long now = level.getGameTime();
+		if (level.getBlockState(g.stairDoor()).is(Blocks.IRON_DOOR) && level.getBlockState(g.stairDoor()).getValue(DoorBlock.OPEN)) {
+			return null;
+		}
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator() || !p.isAlive()) {
+				continue;
+			}
+			Vec3 at = p.position();
+			boolean waiting = at.distanceTo(Vec3.atBottomCenterOf(g.shaftSide())) <= VISITOR_NEAR || at.distanceTo(Vec3.atBottomCenterOf(g.courtSide())) <= VISITOR_NEAR;
+			if (waiting && mayPass(level, f, p, now)) {
+				return p;
+			}
+		}
+		return null;
+	}
+
+	/** Whether the jailer lets {@code p} through the stair door: not held, not wanted here, not out of a cell (unless he was paid to look away). */
+	private static boolean mayPass(ServerLevel level, Faction f, ServerPlayer p, long now) {
+		if (Busts.jailed(p) || Hearings.held(p) || Theft.wanted(p, f.id())) {
+			return false;
+		}
+		return !Breakouts.outOf(level.getServer(), p.getUUID(), f.id()) || Breakouts.lookedAway(level.getServer(), p.getUUID(), now);
+	}
+
+	/** The realm's own people (a guard, a crook let go and not on the run) at the stair door: the jailer has it opened for them. */
+	private static void letThrough(ServerLevel level, Faction f, Gaol g, PathfinderMob jailer) {
+		AABB door = new AABB(g.stairDoor()).inflate(1.6, 0.5, 1.6);
+		List<Worker> by = Workers.near(level, door, w -> w.mob() != jailer && w.mob().isAlive() && w.factionId() == f.id()
+			&& !Hearings.heldCrook(w.mob()) && !w.mob().hasAttached(Breakouts.FREED) && !Breakouts.outOf(level.getServer(), w.mob().getUUID(), f.id()));
+		if (!by.isEmpty()) {
+			openStair(level, g, SHUT_AFTER);
+		}
+	}
+
+	// ---- a jailer killed (Andy's picks s1, s2) -----------------------------------------------------------------------
+
+	/** {@code jailer} of realm {@code realm} died: the next is named the morning after; killed in his cells, he lies to be found. */
+	private static void died(ServerLevel level, net.minecraft.world.entity.LivingEntity jailer, int realm) {
+		JAILERS.remove(jailer.getUUID());
+		if (jailer instanceof PathfinderMob pm) {
+			GaolStair.forget(pm);
+		}
+		String key = Integer.toString(realm);
+		long day = Math.floorDiv(level.getServer().overworld().getOverworldClockTime(), 24000L);
+		ServerLevel world = Factions.level(level.getServer());
+		Map<String, Long> gone = new HashMap<>(world.getAttachedOrElse(JAILER_GONE, Map.of()));
+		gone.put(key, day);
+		world.setAttached(JAILER_GONE, Map.copyOf(gone));
+		Gaol g = known(level.getServer(), realm);
+		if (g != null && !g.pit() && level == world && g.where(jailer.position()) != Where.ABOVE) {
+			Map<String, BlockPos> bodies = new HashMap<>(world.getAttachedOrElse(JAILER_BODY, Map.of()));
+			bodies.put(key, jailer.blockPosition());
+			world.setAttached(JAILER_BODY, Map.copyOf(bodies));
+		}
+		HATCH_HELD.remove(realm);
+	}
+
+	/** (s2) Whoever of the realm's people comes down next and sees where the jailer lies finds him. */
+	private static void bodyFound(ServerLevel level, Faction f, Gaol g) {
+		BlockPos body = level.getAttachedOrElse(JAILER_BODY, Map.<String, BlockPos>of()).get(Integer.toString(f.id()));
+		if (body == null || !level.isLoaded(body)) {
+			return;
+		}
+		Vec3 spot = Vec3.atCenterOf(body);
+		for (Worker w : Workers.near(level, new AABB(body).inflate(FIND_BODY), w -> w.mob().isAlive() && w.factionId() == f.id() && !Downed.isDowned(w.mob())
+			&& !Hearings.heldCrook(w.mob()) && !w.mob().hasAttached(Breakouts.FREED))) {
+			Mob m = w.mob();
+			if (g.where(m.position()) == Where.ABOVE || level.clip(new net.minecraft.world.level.ClipContext(m.getEyePosition(), spot,
+				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, m)).getType()
+				!= net.minecraft.world.phys.HitResult.Type.MISS) {
+				continue;
+			}
+			found(level, f, g, m);
+			return;
+		}
+	}
+
+	/** The jailer found dead: the cry, the bell, the first suspect taken for his killer, and guards down to search the cells. */
+	private static void found(ServerLevel level, Faction f, Gaol g, Mob finder) {
+		Map<String, BlockPos> bodies = new HashMap<>(level.getAttachedOrElse(JAILER_BODY, Map.of()));
+		bodies.remove(Integer.toString(f.id()));
+		level.setAttached(JAILER_BODY, Map.copyOf(bodies));
+		Speech.say(level, finder, Component.translatable("gaol.jaymoskingdoms.found_jailer." + level.getRandom().nextInt(LINES)), Speech.RED, SPEECH * 2.0);
+		BlockPos bell = WarAlert.findBell(level, f.seat());
+		BlockPos at = bell != null ? bell : f.seat();
+		level.playSound(null, at, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3.0F, 0.9F);
+		ServerPlayer suspect = suspect(level, f, g);
+		if (suspect != null) {
+			Hearings.note(suspect, f, "murder", Hearings.HEAVY, List.of(finder), false);
+			Theft.arrest(suspect, level, f, Theft.HUNT_TICKS * 3);
+			Busts.charge(suspect, f, "murder");
+			suspect.sendSystemMessage(Component.translatable("message.jaymoskingdoms.gaol.suspect", f.name()).withStyle(ChatFormatting.RED));
+			AlarmBells.alarm(level, f, suspect);
+		}
+		if (finder instanceof PathfinderMob pm) {
+			// (and a cell left empty is found with him)
+			Breakouts.looked(level, f, g, pm);
+		}
+		sendSearchers(level, f, g, finder);
+	}
+
+	/** (s2) The first suspect: a prisoner out of their cell, else one just let go who's still down there; null if neither. */
+	private static @Nullable ServerPlayer suspect(ServerLevel level, Faction f, Gaol g) {
+		ServerPlayer best = null;
+		int rank = Integer.MAX_VALUE;
+		long now = level.getGameTime();
+		for (ServerPlayer p : level.players()) {
+			if (p.isSpectator() || !p.isAlive() || g.where(p.position()) == Where.ABOVE) {
+				continue;
+			}
+			Busts.Jail jail = p.getAttached(Busts.JAILED);
+			int r;
+			if (jail != null && jail.realm() == f.id() && g.cellOf(p.blockPosition()) != g.cellOf(jail.cell()) && !Hearings.outOfCell(p)
+				|| Breakouts.outOf(level.getServer(), p.getUUID(), f.id())) {
+				r = 0;
+			} else if (LET_OUT.getOrDefault(p.getUUID(), 0L) > now) {
+				r = 1;
+			} else {
+				continue;
+			}
+			if (r < rank) {
+				rank = r;
+				best = p;
+			}
+		}
+		return best;
+	}
+
+	/** (s2) Guards from the town go down to search the cells, then come back up. */
+	private static void sendSearchers(ServerLevel level, Faction f, Gaol g, Mob finder) {
+		long now = level.getGameTime();
+		int sent = 0;
+		for (Worker w : Workers.near(level, new AABB(f.seat()).inflate(NAME_RANGE + 16.0), w -> w.mob().isAlive() && w.factionId() == f.id()
+			&& w.role() == Folk.GUARD && w.mob() != finder && !w.mob().entityTags().contains(TAG) && !Downed.isDowned(w.mob()))) {
+			Mob m = w.mob();
+			if (sent >= SEARCHERS || !(m instanceof PathfinderMob) || m.getTarget() != null || Arrests.busy(m) || Hearings.busy(m) || SEARCHING.containsKey(m.getUUID())) {
+				continue;
+			}
+			SEARCHING.put(m.getUUID(), new Search(f.id(), now));
+			sent++;
+		}
+	}
+
+	/** The searchers at it: down the stair, along the cells a while, and back up. */
+	private static void searchers(ServerLevel level, long now) {
+		for (Iterator<Map.Entry<UUID, Search>> it = SEARCHING.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Search> e = it.next();
+			Search s = e.getValue();
+			Gaol g = known(level.getServer(), s.realm);
+			if (!(level.getEntity(e.getKey()) instanceof PathfinderMob m) || !m.isAlive() || g == null || g.pit() || now - s.started > SEARCH_MOST) {
+				it.remove();
+				continue;
+			}
+			if (m.getTarget() != null || Downed.isDowned(m) || GaolStair.climbing(m)) {
+				continue;
+			}
+			switch (s.stage) {
+				case 0 -> {
+					if (GaolStair.go(level, g, m, g.corridorEnd(), WALK)) {
+						s.stage = 1;
+						s.until = now + SEARCH_STAY;
+					}
+				}
+				case 1 -> {
+					if (now >= s.until) {
+						s.stage = 2;
+						GaolStair.forget(m);
+					} else if (m.getNavigation().isDone() && level.getRandom().nextInt(3) == 0 && g.cells() > 0) {
+						walk(m, g.before(level.getRandom().nextInt(g.cells())));
+					}
+				}
+				default -> {
+					if (GaolStair.go(level, g, m, g.hatch(), WALK)) {
+						GaolStair.forget(m);
+						it.remove();
+					}
+				}
+			}
 		}
 	}
 
 	private static void step(ServerLevel level, Faction f, Gaol g, PathfinderMob jailer, Jailer j, long now, long time, long day) {
 		switch (j.duty) {
 			case DOWN -> {
-				// to the trapdoor by the seat, and down
-				BlockPos hatch = g.hatch();
-				if (jailer.distanceToSqr(Vec3.atBottomCenterOf(hatch)) <= ARRIVE * ARRIVE * 2 || now - j.since > DOWN_TICKS) {
-					Vec3 post = Vec3.atBottomCenterOf(g.post());
-					level.playSound(null, hatch, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.8F, 1.0F);
-					jailer.getNavigation().stop();
-					jailer.teleportTo(post.x, post.y, post.z);
+				// (Andy's pick j3) to the trapdoor by the seat, down its ladder and the stair, through the door, to his desk
+				if (GaolStair.go(level, g, jailer, g.post(), WALK)) {
 					j.duty = Duty.POST;
 					j.since = now;
+				}
+			}
+			case LEAD -> lead(level, g, jailer, j, now);
+			case DOOR -> {
+				// (j2) a visitor at the stair door: he goes and lets them through
+				if (jailer.distanceToSqr(Vec3.atBottomCenterOf(g.courtSide())) <= GaolStair.NEAR * GaolStair.NEAR || now - j.since > STEP_GIVE_UP) {
+					openStair(level, g, SHUT_AFTER * 2);
+					say(level, jailer, "door");
+					j.duty = Duty.ROUNDS_BACK;
+					j.since = now;
 				} else {
-					walk(jailer, hatch);
+					walk(jailer, g.courtSide());
 				}
 			}
 			case POST -> {
@@ -1239,6 +1787,11 @@ public final class Gaols {
 					}
 					// (Andy's pick b8) so do his rounds, and a wall dug at
 					Breakouts.looked(level, f, g, jailer);
+					return;
+				}
+				if (visitor(level, f, g) != null) {
+					j.duty = Duty.DOOR;
+					j.since = now;
 					return;
 				}
 				if (jailer.distanceToSqr(Vec3.atBottomCenterOf(g.post())) > ARRIVE * ARRIVE) {
