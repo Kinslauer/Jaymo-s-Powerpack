@@ -17,6 +17,7 @@ import com.jaymoskitchen.net.Payloads;
 import com.jaymoskitchen.quiver.Quivers;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -422,6 +423,14 @@ public class JaymosKitchen implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.MinigameFinish.TYPE,
 			(payload, ctx) -> com.jaymoskitchen.cooking.Minigames.finish(ctx.player(), payload.a(), payload.b(), payload.c(), payload.d()));
 		ServerTickEvents.END_SERVER_TICK.register(Kitchen::tick);
+		// The screen's Abandon never arrives when the connection drops, so these sessions would block every station
+		// ("station gone") until a restart; Kitchen's own sessions are dropped the same way in Kitchen.tick.
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			java.util.UUID id = handler.player.getUUID();
+			com.jaymoskitchen.cooking.Minigames.forget(id);
+			Sear.forget(id);
+			Smoke.forget(id);
+		});
 		com.jaymoskitchen.corpse.RodFall.register();
 		ServerTickEvents.END_SERVER_TICK.register(Quivers::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Grill::tick);

@@ -64,6 +64,11 @@ public final class Smoke {
 		return scorchTicks <= PERFECT_SCORCH && coldTicks <= PERFECT_COLD ? Quality.PERFECT : Quality.GOOD;
 	}
 
+	/** A cook who left the server mid-game: drop the session without a dish, so the stations take them on rejoin. */
+	public static void forget(UUID player) {
+		SESSIONS.remove(player);
+	}
+
 	public static boolean isSmoking(ServerPlayer player) {
 		return SESSIONS.containsKey(player.getUUID());
 	}

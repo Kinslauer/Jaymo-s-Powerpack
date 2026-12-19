@@ -60,6 +60,11 @@ public final class Sear {
 		return Quality.GOOD;
 	}
 
+	/** A cook who left the server mid-game: drop the session without a dish, so the stations take them on rejoin. */
+	public static void forget(UUID player) {
+		SESSIONS.remove(player);
+	}
+
 	public static boolean isSearing(ServerPlayer player) {
 		return SESSIONS.containsKey(player.getUUID());
 	}
