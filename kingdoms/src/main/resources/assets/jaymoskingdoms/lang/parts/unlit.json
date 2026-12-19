@@ -88,5 +88,14 @@
   "word.jaymoskingdoms.unlit_master_fallen.2": "Light a candle tonight. The master of the crypts %3$s is dead and gone.",
   "gui.jaymoskingdoms.story.hint.442": "The crypts under the old graveyards are held. Go down alone, and if you fall there you may wake behind a locked door.",
   "gui.jaymoskingdoms.story.hint.443": "If you see candles walking on the road at night, stay with others. They only take the ones alone.",
-  "gui.jaymoskingdoms.story.hint.444": "A Deacon of the Unlit carries a reading list. Read it right and it shows where their rite is readied."
+  "gui.jaymoskingdoms.story.hint.444": "A Deacon of the Unlit carries a reading list. Read it right and it shows where their rite is readied.",
+  "book.jaymoskingdoms.unlit_page.0.0": "Third night camped in sight of the hill. The candles came out of it again at dusk, a whole line of them, and went off toward the town. I counted seven. The ground over the stair is warm. Tomorrow I go down.",
+  "book.jaymoskingdoms.unlit_page.1.0": "They don't use the common tongue among themselves. The tall one reads the bones and writes down what they say. If I can get his book I'll know what they mean to wake. Someone is outside the tent.",
+  "book.jaymoskingdoms.unlit_page.2.0": "For whoever finds this: the Warden's door on the hill is theirs now. I watched them break his lanterns. Don't light a candle out here. They come to the light.",
+  "book.jaymoskingdoms.unlit_ledger.0.0": "Brought in this month: four from the road, two from the mill town, one child (sold on). One got away at the wood's edge. The bearers are to be whipped.",
+  "book.jaymoskingdoms.unlit_ledger.0.1": "Paid out: six to the drover for a traveller asleep in his cart. Ten for the scholar, as agreed. Two for a body, fresh. Don't pay the gravedigger again. He talks.",
+  "book.jaymoskingdoms.unlit_ledger.0.2": "One night here, no more. Chain them to the posts, not the door. The Hierophant wants the learned ones first. The rest go to the cells until the count is made.",
+  "book.jaymoskingdoms.unlit_ledger.1.0": "Bodies in this quarter: eleven from the burying grounds, three from the road. The count still stands short. The rite wants nine at one door.",
+  "book.jaymoskingdoms.unlit_ledger.1.1": "Keep the shrine by the road burning every night. They come for the Warden's light and find ours. Empty the pit before dawn.",
+  "book.jaymoskingdoms.unlit_ledger.1.2": "The chapel on the rise still burns its candles. The keeper's dead, and someone else lights them now. Leave it. A light that won't go out frightens them more than we do."
 }

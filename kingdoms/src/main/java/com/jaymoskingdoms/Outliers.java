@@ -99,7 +99,9 @@ final class Outliers {
 		FARMHOUSE("farmhouse"), SHEPHERD("shepherd"), WOODCUTTER("woodcutter"), TRADING_POST("trading_post"), VILLAGE_TOWER("village_tower"),
 		LOOKOUT("illager_lookout"), EVOKER_TOWER("evoker_tower"), EXILE_CABIN("exile_cabin"),
 		ALCHEMIST_HOUSE("alchemist_house"), HUNTER_WATCH("hunter_watch"), SILVER_MINE("silver_mine"), MOUNTAIN_SHRINE("mountain_shrine"),
-		HUNTER_GRAVE("hunter_grave"), LOST_LODGE("lost_lodge");
+		HUNTER_GRAVE("hunter_grave"), LOST_LODGE("lost_lodge"),
+		// (the Unlit's places, {@link UnlitPlaces}: raised by their own rising, kept here so the two keep apart)
+		UNLIT_PLACE("unlit_place");
 
 		final String id;
 
@@ -196,6 +198,7 @@ final class Outliers {
 		}
 		RandomSource random = level.getRandom();
 		List<Kind> order = new ArrayList<>(List.of(Kind.values()));
+		order.remove(Kind.UNLIT_PLACE);
 		Collections.shuffle(order, new java.util.Random(random.nextLong()));
 		for (int i = 0; i < TRIES && i < order.size(); i++) {
 			ServerPlayer player = players.get(random.nextInt(players.size()));
@@ -213,6 +216,7 @@ final class Outliers {
 				// (RPG classes patch 2) the hunters' graves by the roads and the lost lodges' halls
 				case HUNTER_GRAVE -> HunterGraves.grave(level, player, random);
 				case LOST_LODGE -> HunterGraves.lodge(level, player, random);
+				case UNLIT_PLACE -> false;
 			};
 			if (built) {
 				return;
