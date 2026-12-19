@@ -17631,3 +17631,10 @@ hordes, like the city".
 - **Blow warning size** (Settings > Accessibility, and HUD and hints): Normal, Large (1.5 times) or Largest (twice). Grows the mark round the lock dot or the crosshair, the red lock dot in combat mode (3, 5 or 7 pixels across), and strengthens the edge glow for a blow from out of view by the same share (`CueSize`).
 - **Shots at you**: whoever has drawn on you shows a steady white glow at your screen's edge from their side, with one small dot where a blow's chevron would be, from full draw until they shoot: a bow or trident fully drawn, a loaded crossbow, a gunner taking aim, a gun up at the eye. A mob counts when you're its target, a player when they look straight at you. Checked every 4 ticks for each player within 48 blocks, sent only when it changes (`ShotWarnings`, `IncomingBlowsClient.shots`, `FutureGuns.aiming`).
 - Built; not played.
+
+## 0.37.6 (2026-12-19): Wheels can stay open without holding a key (#3872)
+
+- New Wheels setting (Accessibility on the Settings page, and in Options, Accessibility): Hold to open, as before, or Tap to open. With Tap, a wheel stays open after you let go of its key; click a slice, tap the key again to take what you point at, or press Escape.
+- Covers the ] wheel, the Rig's, the Z Fighter's form menu and wheel, Gravity's rocks, the symbiote's, Web's, the nanites', and Arsenal's travel and wing wheels. A key whose tap does something of its own (] repeats your last pick) still opens its wheel on a short press. The weapon wheel already stays open on a tap; the toolbelt stays as it is, since its tap is the quick swap.
+- Films is also on the Accessibility section now, beside Wheels.
+- Built; not played.
