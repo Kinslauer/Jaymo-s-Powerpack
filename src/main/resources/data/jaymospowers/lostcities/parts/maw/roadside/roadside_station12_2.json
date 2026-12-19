@@ -1,0 +1,210 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:red_sandstone_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:acacia_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:jungle_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:mud_brick_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:tinted_glass"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:acacia_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:mud_brick_wall[east=low,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:waxed_oxidized_cut_copper_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:green_terracotta"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:spruce_trapdoor[facing=west,half=top,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:spruce_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:acacia_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:jungle_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:acacia_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:stripped_birch_wood[axis=x]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:smooth_sandstone"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:bone_block[axis=x]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:mud_brick_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:smooth_quartz_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:green_wool"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:coarse_dirt"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "           一丁丂丂七",
+   "             丄  ",
+   "            丄  丅",
+   "            丄丄丄 ",
+   "           丆万丈丈三",
+   "             丈  ",
+   "             丈  ",
+   "             丈  ",
+   "            上丈丈丈",
+   "             下  ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "            丌丌不丌",
+   "           丌与丏丏丐",
+   "           不与丏丐丑",
+   "           不丒专专专",
+   "            且丈且且",
+   "              丈丈",
+   "             丈丈 ",
+   "              丈 ",
+   "             丈 丈",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "             丕 丈",
+   "              丈丈",
+   "             丈丈 ",
+   "              丈 ",
+   "             丈 丈",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "             世 丕",
+   "              丈丈",
+   "              丈 ",
+   "              丈 ",
+   "             丈 丈",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "             世世世",
+   "             世丈丈",
+   "              丈丈",
+   "              丈丈",
+   "             丈丈丈",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

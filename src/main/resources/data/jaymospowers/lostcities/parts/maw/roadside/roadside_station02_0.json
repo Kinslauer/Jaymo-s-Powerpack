@@ -1,0 +1,150 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:spruce_wall_sign[facing=west,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:andesite_wall[east=low,north=none,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:andesite_wall[east=low,north=low,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:dark_oak_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:dark_oak_fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一一一一一一一一一一一一一一一丁",
+   "一一一一一一一一一一一一一一丂丂",
+   "一一一一一一一一一一一一一一丁一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一丂",
+   "一一一一一一一一一一一一一一一丂",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一"
+  ],
+  [
+   "                ",
+   "                ",
+   "               丂",
+   "               丂",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "               七",
+   "               七",
+   "               丄",
+   "               丅",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "               丆",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "               万",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

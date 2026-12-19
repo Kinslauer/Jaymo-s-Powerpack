@@ -1,0 +1,602 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:polished_deepslate"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:basalt[axis=y]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:smooth_stone"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:terracotta"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:polished_diorite"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:cyan_terracotta"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:acacia_wood[axis=z]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:gray_concrete_powder"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:gray_wool"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:light_blue_terracotta"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:chest[facing=north,type=left,waterlogged=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:chest[facing=north,type=right,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:diorite_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:quartz_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:diorite_wall[east=none,north=low,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:red_carpet"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:quartz_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:diorite_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丗",
+    "block": "minecraft:stripped_mangrove_wood[axis=x]"
+   },
+   {
+    "char": "丘",
+    "block": "minecraft:diorite_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "丙",
+    "block": "minecraft:green_carpet"
+   },
+   {
+    "char": "业",
+    "block": "minecraft:mangrove_door[facing=north,half=lower,hinge=left,open=true,powered=false]"
+   },
+   {
+    "char": "丛",
+    "block": "minecraft:mangrove_door[facing=north,half=lower,hinge=right,open=false,powered=false]"
+   },
+   {
+    "char": "东",
+    "block": "minecraft:bookshelf"
+   },
+   {
+    "char": "丝",
+    "block": "minecraft:smooth_stone_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丞",
+    "block": "minecraft:coal_block"
+   },
+   {
+    "char": "丟",
+    "block": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丠",
+    "block": "minecraft:enchanting_table"
+   },
+   {
+    "char": "両",
+    "block": "minecraft:dripstone_block"
+   },
+   {
+    "char": "丢",
+    "block": "minecraft:anvil[facing=south]"
+   },
+   {
+    "char": "丣",
+    "block": "minecraft:granite"
+   },
+   {
+    "char": "两",
+    "block": "minecraft:mangrove_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "严",
+    "block": "minecraft:stripped_spruce_wood[axis=y]"
+   },
+   {
+    "char": "並",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丧",
+    "block": "minecraft:stonecutter[facing=west]"
+   },
+   {
+    "char": "丨",
+    "block": "minecraft:mangrove_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丩",
+    "block": "minecraft:spruce_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "个",
+    "block": "minecraft:prismarine_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丫",
+    "block": "minecraft:mangrove_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丬",
+    "block": "minecraft:blast_furnace[facing=east,lit=false]"
+   },
+   {
+    "char": "中",
+    "block": "minecraft:warped_fence_gate[facing=east,in_wall=true,open=true,powered=false]"
+   },
+   {
+    "char": "丮",
+    "block": "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丯",
+    "block": "minecraft:warped_fence_gate[facing=west,in_wall=true,open=true,powered=false]"
+   },
+   {
+    "char": "丰",
+    "block": "minecraft:mangrove_door[facing=east,half=lower,hinge=left,open=false,powered=false]"
+   },
+   {
+    "char": "丱",
+    "block": "minecraft:spruce_trapdoor[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "串",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=false,up=false,west=true]"
+   },
+   {
+    "char": "丳",
+    "block": "minecraft:diorite_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "临",
+    "block": "minecraft:andesite_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丵",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "丶",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=true,south=true,up=false,west=false]"
+   },
+   {
+    "char": "丷",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=true,south=true,up=false,west=false]"
+   },
+   {
+    "char": "丸",
+    "block": "minecraft:light_gray_concrete_powder"
+   },
+   {
+    "char": "丹",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "为",
+    "block": "minecraft:mangrove_door[facing=north,half=upper,hinge=left,open=true,powered=false]"
+   },
+   {
+    "char": "主",
+    "block": "minecraft:mangrove_door[facing=north,half=upper,hinge=right,open=false,powered=false]"
+   },
+   {
+    "char": "丼",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=true,south=true,up=false,west=true]"
+   },
+   {
+    "char": "丽",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=false,up=false,west=false]"
+   },
+   {
+    "char": "举",
+    "block": "minecraft:heavy_weighted_pressure_plate[power=0]"
+   },
+   {
+    "char": "丿",
+    "block": "minecraft:brewing_stand[has_bottle_0=false,has_bottle_1=false,has_bottle_2=false]"
+   },
+   {
+    "char": "乀",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "乁",
+    "block": "minecraft:furnace[facing=east,lit=false]"
+   },
+   {
+    "char": "乂",
+    "block": "minecraft:prismarine_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "乃",
+    "block": "minecraft:cobbled_deepslate_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "乄",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "久",
+    "block": "minecraft:mangrove_door[facing=east,half=upper,hinge=left,open=false,powered=false]"
+   },
+   {
+    "char": "乆",
+    "block": "minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "乇",
+    "block": "minecraft:diorite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "么",
+    "block": "minecraft:smooth_quartz_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "义",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=false,south=false,up=false,west=true]"
+   },
+   {
+    "char": "乊",
+    "block": "minecraft:chest[facing=north,type=single,waterlogged=false]"
+   },
+   {
+    "char": "之",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "乌",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=false,west=false]"
+   },
+   {
+    "char": "乍",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=true,south=true,up=false,west=false]"
+   },
+   {
+    "char": "乎",
+    "block": "minecraft:andesite_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "乏",
+    "block": "minecraft:light_gray_wool"
+   },
+   {
+    "char": "乐",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "乑",
+    "block": "minecraft:polished_andesite_stairs[facing=south,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "乒",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=false,west=true]"
+   },
+   {
+    "char": "乓",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "乔",
+    "block": "minecraft:mangrove_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "乕",
+    "block": "minecraft:cobbled_deepslate_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "乖",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "乗",
+    "block": "minecraft:polished_andesite_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "乘",
+    "block": "minecraft:diorite_wall[east=none,north=low,south=low,up=false,waterlogged=false,west=none]"
+   },
+   {
+    "char": "乙",
+    "block": "minecraft:diorite_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=low]"
+   },
+   {
+    "char": "乚",
+    "block": "minecraft:andesite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "乛",
+    "block": "minecraft:light_gray_concrete"
+   },
+   {
+    "char": "乜",
+    "block": "minecraft:warped_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "九",
+    "block": "minecraft:crafting_table"
+   },
+   {
+    "char": "乞",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "也",
+    "block": "minecraft:birch_fence_gate[facing=east,in_wall=false,open=true,powered=false]"
+   },
+   {
+    "char": "习",
+    "block": "minecraft:birch_fence_gate[facing=west,in_wall=false,open=true,powered=false]"
+   },
+   {
+    "char": "乡",
+    "block": "minecraft:stone_brick_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "乢",
+    "block": "minecraft:prismarine_wall[east=tall,north=none,south=tall,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "乣",
+    "block": "minecraft:warped_fence_gate[facing=north,in_wall=true,open=false,powered=false]"
+   },
+   {
+    "char": "乤",
+    "block": "minecraft:prismarine_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "乥",
+    "block": "minecraft:andesite_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "书",
+    "block": "minecraft:warped_fence_gate[facing=west,in_wall=true,open=false,powered=false]"
+   },
+   {
+    "char": "乧",
+    "block": "minecraft:warped_fence_gate[facing=east,in_wall=true,open=false,powered=false]"
+   },
+   {
+    "char": "乨",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=false,south=false,up=true,west=true]"
+   },
+   {
+    "char": "乩",
+    "block": "minecraft:tuff"
+   },
+   {
+    "char": "乪",
+    "block": "minecraft:stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "乫",
+    "block": "minecraft:polished_deepslate_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "乬",
+    "block": "minecraft:iron_chain[axis=y,waterlogged=false]"
+   },
+   {
+    "char": "乭",
+    "block": "minecraft:hanging_roots[waterlogged=false]"
+   },
+   {
+    "char": "乮",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=false,south=true,up=true,west=true]"
+   },
+   {
+    "char": "乯",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=true,west=false]"
+   },
+   {
+    "char": "买",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=true,south=true,up=true,west=false]"
+   },
+   {
+    "char": "乱",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=false,up=true,west=true]"
+   },
+   {
+    "char": "乲",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=true,west=true]"
+   },
+   {
+    "char": "乳",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=false,up=true,west=true]"
+   },
+   {
+    "char": "乴",
+    "block": "minecraft:cobbled_deepslate_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "乵",
+    "block": "minecraft:cobbled_deepslate_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "乶",
+    "block": "minecraft:cobbled_deepslate_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "乷",
+    "block": "minecraft:stone_brick_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=low]"
+   },
+   {
+    "char": "乸",
+    "block": "minecraft:andesite_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=low]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一丁丁丁丂七丄丅丆丅丆丅丆丅丆丅",
+   "丁丁丁丁丂丄丅丆丅丆丅丆丅丆丅丆",
+   "丁丁丁丁丂七丆丅丆丅丆丅丆丅丆丅",
+   "丁丁丁丁丂丄丅丆丅丆丅丆丅丆丅丆",
+   "丁丁丁丁丂丅丆丅丆丅丆丅丆丅丆丅",
+   "万丈丈丁丅丆丅丆丅丆丅丁丁丁丁丁",
+   "三万丈丁丆万丆万丆万丆丁三万万万",
+   "丁万万丈丁万三丈丈上下丁三万丁丁",
+   "丁万万丈丁万丈万万丈上丁万丁丁万",
+   "丁万万万丁丈万三万丈丈丁丁万丁丁",
+   "丁万万丈丁万万万万万丈丁丁万万三",
+   "丁丁丁丁丈三万万万万万丁万万万三",
+   "丁丁万丁丈万万万万丈三丁丁万万三",
+   "丁万万万三万上丈万丈丈丁丁丁万丁",
+   "丁丁万万万三丈万万万丈丁万万丁丁",
+   "丁万丁万万三万三万丈上丈万万丁丁"
+  ],
+  [
+   " 丌不与         丏丐丐",
+   "丑丌不与丒      专 且且丕",
+   "丑丌不与            ",
+   "丑丌不与世           ",
+   "丑丑丑丗丘       丏丏丐丐",
+   "   丑      丙丑丑丑丑丑",
+   "   丑丑丑丑丑业丛丑丑东东东东",
+   "    丝丞丞   丟丑东   ",
+   "    丝丞    丟丑东 丠 ",
+   "    両     丢丑东   ",
+   "    丣     两丑严並严严",
+   "   丑    丧 丨丑丩  丩",
+   "   丑      丨丑    ",
+   "      个  个丫丑丬   ",
+   "      中丮丮丯 丑    ",
+   "      中丮丮丯 丰    "
+  ],
+  [
+   "丱丌不与         丐丐丐",
+   "串丌不与丳        且丕临",
+   "串丌不与            ",
+   "串丌不与            ",
+   "丵丶丷丸丘       丏丐丐丏",
+   "   丸       丹丸丶丶丶",
+   "   丵丸丸丶丸为主丼丽东 东 ",
+   "    丝丞举   丿串东   ",
+   "    丝举      东   ",
+   "    丝      丸东   ",
+   "    両     两串严並严严",
+   "   乀      丝串丩  丩",
+   "   丸      丝串乁   ",
+   "    丟 乂  乂丫串乃   ",
+   "    丟      乄    ",
+   "    丟      久    "
+  ],
+  [
+   "乆丌不与         乇乇么",
+   "义丌乊乊丳        么乇乇",
+   "丸丌不与            ",
+   "义丌不与            ",
+   "之乌乍丸丘       丐丐丏乎",
+   "   乏       乐丸乌乌乌",
+   "   丸丸乌乌 乑乑乒丸东   ",
+   "    両举丟丟丟  丸东   ",
+   "    丝      丸    ",
+   "    丝       东   ",
+   "    丝      丸严並严严",
+   "   乓      乔义丩  丩",
+   "   丸      乔义乕   ",
+   "    両 乂  乂 义乃   ",
+   "    丝      乖    ",
+   "    丝      乗    "
+  ],
+  [
+   "义丌不与            ",
+   "义丌不与乘           ",
+   " 丌不与世           ",
+   "义丌不与世           ",
+   "之乌乍乏乙       么乇乇乚",
+   "   乛       乐乏丸乌乌",
+   "   乏乒乌丸乛 丸乌乏    ",
+   "   乜丣  九   乏    ",
+   "   乜丟      乛    ",
+   "   乜丟      乛    ",
+   "   乜丝      丸 乞 严",
+   "   丸  也  习 丸   丩",
+   "           义乡   ",
+   "   乜丝 乢乣乣乤 丸乥   ",
+   "   乜丝 书  乧 义    ",
+   "   乜両 书  乧 串    "
+  ],
+  [
+   "乨乩乪 乫丟乬丟  丟丮    ",
+   "丸乩乪 乫 丟乭丟丟      ",
+   "乛乩乪 乫丟  丟丟    丟丟",
+   "乨乩乪 乫丟也  习乭  丟丟丟",
+   "乮乯买乫乫丟丟丟丟乭  丟丟 丟",
+   "   万丟丟丟丟丟丟丟乱乛乛乯乯",
+   "   乛乲丸丸乛乏 丸乛    ",
+   "   丸一一万万乩一万乨    ",
+   "   乳一一乩乩乩乩三乨  乴乴",
+   "   乳一乩乩乩乩乩乩乨  乴乴",
+   "   乳乩乩乩乩乩乩一乨 乞乵乶",
+   "   乏乩乩乩乩乩一一乨  乵乵",
+   "   乛乩乩乩乩一三一乨乷   ",
+   "   丸乩乩乩乩乩乩一乨乸   ",
+   "   乳乩乩乩乩乩乩一乨    ",
+   "   乳一乩乩乩乩乩万丸    "
+  ]
+ ]
+}

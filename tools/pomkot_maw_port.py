@@ -16,6 +16,8 @@ kept as they are; this only changes what would not load or would not fit the Maw
 
 Run from the project root with a clone of the repo:
     python3 -I tools/pomkot_maw_port.py <path to>/pomkots-world
+Then re-run tools/paleotech_steadings/lc_parts.py roadside_station.json: this clears the Maw's assets, and that puts
+back the roadside district (PaleoTech's service station) and its place in the world style.
 """
 import json
 import os

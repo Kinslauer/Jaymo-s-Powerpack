@@ -1,0 +1,190 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:cobbled_deepslate_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:cobbled_deepslate_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:cobbled_deepslate_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:polished_blackstone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:dripstone_block"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:polished_blackstone_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:polished_blackstone_brick_wall[east=tall,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:light_gray_terracotta"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:light_blue_terracotta"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:magenta_terracotta"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:stone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:stone"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:polished_blackstone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:stone_stairs[facing=south,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:stone_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:stone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:stone_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "                ",
+   "    一一一一一一一     ",
+   "    丁丂丁丁丁丂丁  七  ",
+   "     丄   丄  丅   ",
+   "  丆丆万丈三三三上 七    ",
+   "  下丌丆           ",
+   "   下丆           ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "               七",
+   "              不 ",
+   "                ",
+   "  丌与一一一一一一一     ",
+   "    丌一一一一一一不    ",
+   "     丏丁丁丁丁丁     ",
+   "     丌          ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "  丐丌            ",
+   "    丌           ",
+   "   不 丌          ",
+   "  七  丑          ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   下            ",
+   "    丌           ",
+   "     下          ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

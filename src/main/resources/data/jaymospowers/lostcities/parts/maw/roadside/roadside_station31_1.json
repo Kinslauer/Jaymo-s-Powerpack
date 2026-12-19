@@ -1,0 +1,186 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:polished_andesite"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:andesite_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:birch_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:birch_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:spruce_fence[east=false,north=true,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:diorite_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:jungle_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:smooth_quartz"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "一丁 丂            ",
+   "    丂           ",
+   "                ",
+   "                ",
+   "                ",
+   "七               ",
+   "七               ",
+   "七               ",
+   "七   丄           ",
+   "七  丅丆丅          ",
+   "七  万丆万          "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   丈            ",
+   " 丂 三            ",
+   "                ",
+   "    一丁          ",
+   "                ",
+   "                ",
+   "上               ",
+   "上               ",
+   "上               ",
+   "下   丌           ",
+   "下               ",
+   "下               "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   丂            ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "不               ",
+   "不               ",
+   "不               ",
+   "与   丄           ",
+   "与               ",
+   "丏               "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "   丂            ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丌           ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丌           ",
+   "                ",
+   "                "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "    丐           ",
+   "                ",
+   "                "
+  ]
+ ]
+}

@@ -1,0 +1,302 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:acacia_wood[axis=z]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:cyan_terracotta"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:gray_concrete_powder"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:brown_concrete_powder"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:jungle_planks"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:terracotta"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:prismarine_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:mangrove_door[facing=east,half=lower,hinge=right,open=false,powered=false]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:red_terracotta"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:iron_bars[east=false,north=true,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:iron_bars[east=true,north=true,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:iron_bars[east=false,north=false,south=true,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:iron_bars[east=true,north=true,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:prismarine_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:mangrove_door[facing=east,half=upper,hinge=right,open=false,powered=false]"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:mushroom_stem[down=true,east=false,north=true,south=true,up=false,west=false]"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:light_gray_concrete_powder"
+   },
+   {
+    "char": "丗",
+    "block": "minecraft:spruce_wall_sign[facing=west,waterlogged=false]"
+   },
+   {
+    "char": "丘",
+    "block": "minecraft:dripstone_block"
+   },
+   {
+    "char": "丙",
+    "block": "minecraft:polished_andesite_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "业",
+    "block": "minecraft:mushroom_stem[down=false,east=true,north=true,south=false,up=false,west=true]"
+   },
+   {
+    "char": "丛",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=false,south=true,up=false,west=true]"
+   },
+   {
+    "char": "东",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=false,west=false]"
+   },
+   {
+    "char": "丝",
+    "block": "minecraft:light_gray_concrete"
+   },
+   {
+    "char": "丞",
+    "block": "minecraft:light_gray_wool"
+   },
+   {
+    "char": "丟",
+    "block": "minecraft:iron_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丠",
+    "block": "minecraft:iron_bars[east=false,north=false,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "両",
+    "block": "minecraft:warped_trapdoor[facing=west,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丢",
+    "block": "minecraft:granite"
+   },
+   {
+    "char": "丣",
+    "block": "minecraft:prismarine_wall[east=tall,north=tall,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "两",
+    "block": "minecraft:warped_fence_gate[facing=south,in_wall=true,open=false,powered=false]"
+   },
+   {
+    "char": "严",
+    "block": "minecraft:prismarine_wall[east=none,north=tall,south=none,up=true,waterlogged=false,west=tall]"
+   },
+   {
+    "char": "並",
+    "block": "minecraft:mushroom_stem[down=true,east=true,north=false,south=false,up=false,west=true]"
+   },
+   {
+    "char": "丧",
+    "block": "minecraft:iron_block"
+   },
+   {
+    "char": "丨",
+    "block": "minecraft:grindstone[face=wall,facing=east]"
+   },
+   {
+    "char": "丩",
+    "block": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "char": "个",
+    "block": "minecraft:tuff"
+   },
+   {
+    "char": "丫",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=false,south=true,up=true,west=true]"
+   },
+   {
+    "char": "丬",
+    "block": "minecraft:mushroom_stem[down=false,east=false,north=true,south=true,up=true,west=false]"
+   },
+   {
+    "char": "中",
+    "block": "minecraft:iron_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一一丁丁丁丂丁七七七丄丄丁一一一",
+   "一丂丁一丁七七七七  一丁丁一一",
+   "一一丁一一一一一一一一一丂一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一丅丅一一一一",
+   "一一一一一一一一一丅丅丅丅一一一",
+   "一一一一一一一一一丅丅丅丅丅丅丅",
+   "一一一一一一丅丅丅丅丅丅丅丅丅丅",
+   "一一一一一一一丆丆万万万万万丅丅",
+   "一一一一一一丆丆丆万万万万万万万",
+   "一一一一一丆丆丆丆丆丆万万万万万",
+   "一一一一一一丆丆一丆丆一万万万万",
+   "一一一一一一一一一一一一一万万万",
+   "一一一一一一一一一一一一一万万万"
+  ],
+  [
+   "      丈  丈 三    ",
+   "   上       上    ",
+   "   上上下上上上上上上    ",
+   "       丌        ",
+   "       丌        ",
+   "       不与 一     ",
+   "        丏一丅丅    ",
+   "        一丅丅丅丅   ",
+   "        一丅丅丅丅丅丅丅",
+   "      丅丅丅丅丅丅丅丅丅丅",
+   "     一一一丆丆丆丆丆丆丅丅",
+   "     一一丆丆丆丆丆丆丆万万",
+   "     丆丆丆丆丆丆丆丆丆万万",
+   "      丆一一一一一一丆丆丆",
+   "          一一一丆一丆",
+   "             一一一"
+  ],
+  [
+   "    丐 丑  丑 丒    ",
+   "   专       专    ",
+   "   且丕 世丕丕丕世世    ",
+   "       丌        ",
+   "      丗丌        ",
+   "      丗不与       ",
+   "        不与      ",
+   "        丗丌 丅丅   ",
+   "        丗丏丅丅丅丅丅丅",
+   "      一丅丅丅丅丅丅丅丅丅",
+   "     一一一一一丆一一一丅丅",
+   "     一丆丆丆丆丆丆一丆丆丆",
+   "     丆丆丆丆丆丆丆丆丆丆丆",
+   "            丆丆丆丆",
+   "            一一一一",
+   "             一一一"
+  ],
+  [
+   "    丘 丑  丑 丙    ",
+   "   世       业    ",
+   "   丛东丝丞东东东世     ",
+   "     丟丟         ",
+   "                ",
+   "                ",
+   "        丗丠      ",
+   "        丗丌      ",
+   "         丌      ",
+   "        一一一一一   ",
+   "      丆一一一一一一一一丅",
+   "      丆丆丆丆丆一一一一丆",
+   "      丆丆丆丆丆丆丆丆丆丆",
+   "             丆丆丆",
+   "              一丆",
+   "                "
+  ],
+  [
+   "   両丢 丣两两严 並    ",
+   "   丞       世    ",
+   "   丛东东 东东东世     ",
+   "     丧丨         ",
+   "                ",
+   "                ",
+   "                ",
+   "         丠      ",
+   "         丌      ",
+   "         丌      ",
+   "        丆一丆  一一一",
+   "        丆丆丆丆一一一一",
+   "           丆丆丆丆丆",
+   "               丆",
+   "                ",
+   "                "
+  ],
+  [
+   "   世丁丩丁个个个个世    ",
+   "    丁丩丁丩丁个个     ",
+   "   丫丬丬丬丬丬世 丝    ",
+   "     中中         ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "             丆一丆",
+   "             丆丆丆",
+   "               丆",
+   "                ",
+   "                "
+  ]
+ ]
+}

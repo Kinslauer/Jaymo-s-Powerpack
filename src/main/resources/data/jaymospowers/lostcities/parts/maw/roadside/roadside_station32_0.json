@@ -1,0 +1,186 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:coarse_dirt"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:brown_concrete_powder"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:terracotta"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:jungle_planks"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:spruce_wall_sign[facing=north,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:iron_bars[east=false,north=false,south=true,waterlogged=false,west=true]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:iron_bars[east=true,north=true,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:iron_bars[east=true,north=false,south=true,waterlogged=false,west=true]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:spruce_fence_gate[facing=west,in_wall=false,open=true,powered=false]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:rooted_dirt"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:iron_bars[east=true,north=true,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:dark_oak_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:smooth_stone"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:spruce_wall_sign[facing=east,waterlogged=false]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:spruce_wall_sign[facing=south,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一一一一一一一一一一",
+   "一一一一一一一丁丂七七七七一一一",
+   "一一一一一一丁丁丁七七七丂丂一一",
+   "一一一一一一丁丁丁丂丂丂丂丂丂七",
+   "一一一一一丁丁丁丁丂丂丂丂丂丂七",
+   "一一一丁丁丁丁丁丁丂丂丂丂丂丂丂",
+   "一一丁丁丁丁丁丁丁丂丂丂丂丂丂丂",
+   "一一丁丁丁丁丁丁丂丂丂丂丂丂丂丂",
+   "一一丁丁丁丁丁丂丂丂丂丂丂丂丂丂",
+   "一丁丁丁丁丁丁丂丂丂丂丂丂丂丂丂",
+   "丁丁丁丁丁丁丁丂丂丂丂丂丂丂丂丂",
+   "丁丁丁丁丁丁丂丂丂丂丂丂丂丂丂丂",
+   "丁丁丁丁丁丂丂丂丂丂丂丂丂丂丂丂",
+   "丁丁丁丁丂丂丂丂丂丂丂丂丂丂丂丂",
+   "丁丁丂丂丂丂丂丂丂丂丂丂丂丂丂丂"
+  ],
+  [
+   "      一一一一一     ",
+   "     一一一一一      ",
+   "    一一丁丁七一七七七一一 ",
+   " 丄丄一一一丁丁丁一一七七一一一",
+   "丅丅丅一一一丁丁丁一七七七七七一",
+   "   一一丁丁丁丁丂丂丂丂丂七七",
+   "  一丁丁丁丁丁丁丂丂丂丂丂七七",
+   " 一丁丁丁丁丁丁丁丂丂丂丂丂七七",
+   " 一丁丁丁丁丁丁丂丂丂丂丂丂丂丂",
+   " 一丁丁丁丁丁丂丂丂丂丂丂丂丂丂",
+   " 丁丁丁丁丁丁丂丂丂丂丂丂丂丂七",
+   "丁丁丁丁丁丁丁丂丂丂丂丂丂丂丂七",
+   "丁丁丁丁丁丁丂丂丂丂丂丂丂丂丂七",
+   "丁丁丁丁丁丂丂丂丂丂丂丂丂丂丂丂",
+   "丁丁丁丁丂丂丂丂丂丂丂丂丂丂丂丂",
+   "丁丁丂丂丂丂丂丂丂丂七七七丂丂丂"
+  ],
+  [
+   "                ",
+   "        一一      ",
+   "      丁丁一一一七七   ",
+   "丄 丄丄  丁丁丁一一七七七  ",
+   "丅丅丅丆 一丁丁丁一一七七七七一",
+   "   万丈丁丁丁丁丂丂丂七七七一",
+   "    丁丁丁丁丁丂丂丂丂七七七",
+   "   丁丁丁丁丁丁丂丂丂丂七七七",
+   "   丁丁丁丁丁丂丂丂丂丂丂七七",
+   "  丁丁丁丁丁丂丂丂丂丂丂丂丂七",
+   "  丁丁丁丁丁丂丂丂丂丂丂丂七七",
+   "  丁丁丁丁丁丂丂丂丂丂丂丂七七",
+   " 丁丁丁丁丁丂丂丂丂丂丂丂丂七七",
+   "丁丁丁丁丁丂丂丂丂丂丂丂丂七七一",
+   "丁丁丁丁丂丂丂丂丂丂七七七七七一",
+   "丁丁丂丂丂丂丂丂丂七七七一七一一"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "三               ",
+   "  上丆   丁丁一七七七七七 ",
+   "   万丅丈丁丁丁七下下七七七 ",
+   "     丌丁丁丁七下下下七七七",
+   "     丁丁丁丂丂丂丂丂七七七",
+   "     丁丁丁丂丂丂丂丂丂七七",
+   "  不 丁丁丁丂丂丂丂丂丂丂七七",
+   "    丁丁丁丂丂丂丂丂丂丂七七",
+   "  丁丁丁丁丂丂丂丂丂丂丂丂七七",
+   "  丁丁丁丁丂丂丂丂丂丂丂七七一",
+   "丁丁丁丁丁丂丂丂丂丂丂丂七七七一",
+   "丁丁丁丂丂丂丂丂丂丂七七七七一一",
+   "丁丂丂丂丂丂丂丂丂七七一一一一一"
+  ],
+  [
+   "                ",
+   "                ",
+   "丄               ",
+   "与丏              ",
+   "丐   丄丄  一七七七七七七 ",
+   "   上丅丆  七七七下七七七 ",
+   "     万丁丁七七七下下七七七",
+   "      丁丁七七下下下七七七",
+   "      丁七下丂丂丂丂下七七",
+   "  不 丁丁一丂丂丂丂丂丂下七七",
+   "    丁丁一丂丂丂丂丂丂下七七",
+   "   丁丁丁丂丂丂丂丂丂丂下七七",
+   "  丁丁丁七丂丂丂丂丂丂七七七七",
+   "丁丁丁丁七七丂丂丂丂丂七七七七 ",
+   "丁七丂丂丂丂丂丂丂丂七七七七七 ",
+   "丁七丂丂丂丂丂丂丂七七七    "
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "与               ",
+   "     丄          ",
+   "    上丆  七 七下下下七 ",
+   "     万丁一七七七下下下七 ",
+   "      丁一七七下下下下七七",
+   "      七七七下下下下下七 ",
+   "    丁一一七下丂丂丂下下七 ",
+   "    丁一七七下丂丂下下下下 ",
+   "   丁丁七七丂丂丂丂下下下下 ",
+   "  丁丁七七七丂丂丂下下七七  ",
+   "一一一七七七七丂丂丂下七七七  ",
+   "七一七七七七丂丂丂丂下七七七  ",
+   "七七七丂丂丂丂丂丂丂七七    "
+  ]
+ ]
+}

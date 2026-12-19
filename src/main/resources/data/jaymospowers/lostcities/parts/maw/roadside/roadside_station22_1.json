@@ -1,0 +1,386 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:basalt[axis=y]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:polished_andesite"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:cobbled_deepslate_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:cobbled_deepslate_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:spruce_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:stone"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:tuff"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:acacia_wood[axis=z]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:jungle_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:stripped_mangrove_wood[axis=z]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:stripped_mangrove_wood[axis=x]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:polished_blackstone_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:polished_andesite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:spruce_planks"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:brown_concrete_powder"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:terracotta"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:polished_blackstone"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=false,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丗",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丘",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丙",
+    "block": "minecraft:polished_blackstone_wall[east=none,north=none,south=tall,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "业",
+    "block": "minecraft:dripstone_block"
+   },
+   {
+    "char": "丛",
+    "block": "minecraft:polished_andesite_stairs[facing=east,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "东",
+    "block": "minecraft:polished_andesite_stairs[facing=west,half=top,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丝",
+    "block": "minecraft:mud_brick_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丞",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "丟",
+    "block": "minecraft:warped_trapdoor[facing=east,half=bottom,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丠",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=true,waterlogged=false,west=true]"
+   },
+   {
+    "char": "両",
+    "block": "minecraft:prismarine_wall[east=none,north=low,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丢",
+    "block": "minecraft:polished_blackstone_wall[east=none,north=none,south=low,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丣",
+    "block": "minecraft:bone_block[axis=x]"
+   },
+   {
+    "char": "两",
+    "block": "minecraft:smooth_sandstone"
+   },
+   {
+    "char": "严",
+    "block": "minecraft:stripped_birch_wood[axis=x]"
+   },
+   {
+    "char": "並",
+    "block": "minecraft:light_gray_terracotta"
+   },
+   {
+    "char": "丧",
+    "block": "minecraft:stone_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丨",
+    "block": "minecraft:stone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丩",
+    "block": "minecraft:mud_brick_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "个",
+    "block": "minecraft:prismarine_wall[east=none,north=none,south=none,up=true,waterlogged=false,west=none]"
+   },
+   {
+    "char": "丫",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=true,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丬",
+    "block": "minecraft:spruce_fence_gate[facing=south,in_wall=false,open=false,powered=false]"
+   },
+   {
+    "char": "中",
+    "block": "minecraft:spruce_fence[east=false,north=false,south=true,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丮",
+    "block": "minecraft:spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]"
+   },
+   {
+    "char": "丯",
+    "block": "minecraft:spruce_fence_gate[facing=west,in_wall=false,open=false,powered=false]"
+   },
+   {
+    "char": "丰",
+    "block": "minecraft:acacia_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丱",
+    "block": "minecraft:acacia_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "串",
+    "block": "minecraft:mud_brick_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丳",
+    "block": "minecraft:acacia_trapdoor[facing=west,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "临",
+    "block": "minecraft:waxed_oxidized_cut_copper_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丵",
+    "block": "minecraft:waxed_oxidized_cut_copper_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]"
+   },
+   {
+    "char": "丶",
+    "block": "minecraft:jungle_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丷",
+    "block": "minecraft:warped_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丸",
+    "block": "minecraft:tinted_glass"
+   },
+   {
+    "char": "丹",
+    "block": "minecraft:iron_trapdoor[facing=east,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "为",
+    "block": "minecraft:spruce_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "主",
+    "block": "minecraft:warped_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丼",
+    "block": "minecraft:spruce_trapdoor[facing=north,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "丽",
+    "block": "minecraft:spruce_trapdoor[facing=east,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "举",
+    "block": "minecraft:skeleton_wall_skull[facing=south,powered=false]"
+   },
+   {
+    "char": "丿",
+    "block": "minecraft:spruce_trapdoor[facing=south,half=top,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "乀",
+    "block": "minecraft:spruce_trapdoor[facing=south,half=top,open=true,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "乁",
+    "block": "minecraft:spruce_fence_gate[facing=north,in_wall=false,open=false,powered=false]"
+   },
+   {
+    "char": "乂",
+    "block": "minecraft:spruce_fence[east=true,north=false,south=false,waterlogged=false,west=true]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "一一一一一一一一一一一一一一一丁",
+   "一一一一一一一一一一一一一一一丁",
+   "一一一一一一一一一一一一一一一丁",
+   "一一一一一一一一一一一一一一一丁",
+   "一一一一一一一一一一一一一一一丁",
+   "丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁丁",
+   "丂七           丄  ",
+   "七七              ",
+   "七               ",
+   "                ",
+   "  丅    丅        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "丆丆丆丆丆丆丆丆丆万万万丈三上三",
+   "丆丆丆丆丆丆万万万万万万下三上三",
+   "丆丆丆万万万万万万万万下丈三丌不",
+   "万万万万万万万万万丈下丈丈不丌三",
+   "万万与与万与丈与丈下丈下丈三丌三",
+   "三三三三三丏三三三三三三三三丏丏",
+   "              上上",
+   "                ",
+   "                ",
+   "                ",
+   "  丅    丅        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     丅   丅      ",
+   "  丐             ",
+   "上上丑丑丑上上  丌丌     ",
+   "丒丒专且且专且丕丕  丑    ",
+   "专     且丕丕  丑    ",
+   "专     且丕丕世 丑    ",
+   "丑丑丑丑丑丑丑  丗丗    丘",
+   "                ",
+   "                ",
+   "                ",
+   "  丅    丅        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     丅   丅      ",
+   "  丙             ",
+   "业业业业丁丁业上丛丁东丝    ",
+   "专专且且且专且丕丕 丞丞    ",
+   "专     且丕丕 丞丞丟   ",
+   "且     且丕丕丠丞丞    ",
+   "丁丁丁丁丁丁丁丑丛丁东両    ",
+   "                ",
+   "                ",
+   "                ",
+   "  丅    丅        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     丅   丅      ",
+   "  丢             ",
+   "丣丣两两两严並丧丨丨丨丩    ",
+   "专且且且专专且丞丞丞丞丑    ",
+   "且     且丞丞丞丞丑丟   ",
+   "且     且丞丞丞丞丑    ",
+   "丆丆丆丆丆丆丆丧丨丨丨个    ",
+   "                ",
+   "                ",
+   "                ",
+   "  丅    丅        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ],
+  [
+   "     丫丬丬丬中      ",
+   "  丐  丮   丯      ",
+   "丰丰丱串丰丳临丵丶丷丶丩    ",
+   " 丸 丸丸丸丸丸丸丸 丹    ",
+   "且且且且且丒且为 丯 丹    ",
+   "    丸   丸 丸丹    ",
+   "主主临丞主主临丵主主主个    ",
+   "丼为丼为丼为丼丽   举    ",
+   "丿为丿为丿为乀为        ",
+   "丼为丼为丼为丼为        ",
+   "乁乁乂乁乁乁乁世        ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                "
+  ]
+ ]
+}

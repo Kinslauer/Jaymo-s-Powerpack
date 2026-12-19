@@ -1,0 +1,274 @@
+{
+ "xsize": 16,
+ "zsize": 16,
+ "palette": {
+  "palette": [
+   {
+    "char": "一",
+    "block": "minecraft:stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丁",
+    "block": "minecraft:stripped_mangrove_wood[axis=y]"
+   },
+   {
+    "char": "丂",
+    "block": "minecraft:acacia_wood[axis=z]"
+   },
+   {
+    "char": "七",
+    "block": "minecraft:polished_andesite_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丄",
+    "block": "minecraft:smooth_stone_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丅",
+    "block": "minecraft:polished_andesite"
+   },
+   {
+    "char": "丆",
+    "block": "minecraft:stone_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "万",
+    "block": "minecraft:acacia_wood[axis=x]"
+   },
+   {
+    "char": "丈",
+    "block": "minecraft:smooth_stone"
+   },
+   {
+    "char": "三",
+    "block": "minecraft:oak_planks"
+   },
+   {
+    "char": "上",
+    "block": "minecraft:stripped_mangrove_wood[axis=x]"
+   },
+   {
+    "char": "下",
+    "block": "minecraft:basalt[axis=y]"
+   },
+   {
+    "char": "丌",
+    "block": "minecraft:mangrove_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "不",
+    "block": "minecraft:stone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "与",
+    "block": "minecraft:jungle_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丏",
+    "block": "minecraft:stripped_mangrove_wood[axis=z]"
+   },
+   {
+    "char": "丐",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丑",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "丒",
+    "block": "minecraft:tuff"
+   },
+   {
+    "char": "专",
+    "block": "minecraft:acacia_wood[axis=y]"
+   },
+   {
+    "char": "且",
+    "block": "minecraft:stone"
+   },
+   {
+    "char": "丕",
+    "block": "minecraft:polished_andesite_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "世",
+    "block": "minecraft:polished_andesite_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丗",
+    "block": "minecraft:jungle_slab[type=double,waterlogged=false]"
+   },
+   {
+    "char": "丘",
+    "block": "minecraft:jungle_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丙",
+    "block": "minecraft:waxed_oxidized_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "业",
+    "block": "minecraft:waxed_exposed_cut_copper_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "丛",
+    "block": "minecraft:iron_bars[east=true,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "东",
+    "block": "minecraft:iron_bars[east=false,north=false,south=false,waterlogged=false,west=true]"
+   },
+   {
+    "char": "丝",
+    "block": "minecraft:nether_brick_fence[east=false,north=false,south=false,waterlogged=false,west=false]"
+   },
+   {
+    "char": "丞",
+    "block": "minecraft:waxed_oxidized_cut_copper"
+   },
+   {
+    "char": "丟",
+    "block": "minecraft:rail[shape=south_east,waterlogged=false]"
+   },
+   {
+    "char": "丠",
+    "block": "minecraft:rail[shape=south_west,waterlogged=false]"
+   },
+   {
+    "char": "両",
+    "block": "minecraft:rail[shape=north_east,waterlogged=false]"
+   },
+   {
+    "char": "丢",
+    "block": "minecraft:rail[shape=north_west,waterlogged=false]"
+   },
+   {
+    "char": "丣",
+    "block": "minecraft:smooth_stone_slab[type=top,waterlogged=false]"
+   },
+   {
+    "char": "两",
+    "block": "minecraft:iron_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]"
+   },
+   {
+    "char": "严",
+    "block": "minecraft:smooth_stone_slab[type=bottom,waterlogged=false]"
+   },
+   {
+    "char": "並",
+    "block": "minecraft:iron_trapdoor[facing=south,half=bottom,open=false,powered=false,waterlogged=false]"
+   }
+  ]
+ },
+ "slices": [
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "           一   丁",
+   "           丂七七丁七",
+   "  丄丄丅丆丅丆丆万万丅七七丁丈",
+   "  丄三丅丅丅丅丅丅丅丅上丁丈下",
+   "  丅三丈丈丈丈丈丈丈丈丈丈下下",
+   "  丅三下下下下下下下下下下下下",
+   "丌丌丌丅下下下下下下下下下下下下",
+   "丌 不丅下下下下下下下下下下下下"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "            七   ",
+   "            丆七七七",
+   "           不上丅丅丅",
+   "           与丏   ",
+   "  丐丐丐丑丑丐与与与丁万万丒专",
+   "  丐丁丁丁丁丁丁丁丁专丒丒丒丒",
+   "  丑丁万专万万丒专专丒丒丒丒丒",
+   "  与丁专万丒丒丒丒丒丒丒丒丒且",
+   "   丁专丒丒丒丒丒丒丒丒丒且且",
+   "   丁丒丒丒丒丒丒丒丒丒丒且且"
+  ],
+  [
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "             七  ",
+   "             丕七七",
+   "            世上丅丅",
+   "            丑丏 七",
+   "           丗世丅丅丅",
+   "           丘世丅丅丅",
+   "  丙丙丙丙业业业丘丘     ",
+   "  丙             ",
+   "  丙             ",
+   "  丘     丅丅 丅丅   ",
+   "        丅丅 丅丅   ",
+   "   丛东丝   世  世   "
+  ],
+  [
+   "                ",
+   "                ",
+   "              七 ",
+   "              丅七",
+   "             世上丅",
+   "             丐丏丅",
+   "            丞世丅丅",
+   "            业世丅丅",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "        丟丠 丟丠   ",
+   "        両丢 両丢   ",
+   "  丛东 丝          "
+  ],
+  [
+   "               丣",
+   "               丄",
+   "              世上",
+   "              丑上",
+   "             丞世丅",
+   "             丙世丅",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "  两             ",
+   " 丛东             "
+  ],
+  [
+   "               严",
+   "               丑",
+   "              丗世",
+   "              业世",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   "                ",
+   " 两              ",
+   " 並              "
+  ]
+ ]
+}

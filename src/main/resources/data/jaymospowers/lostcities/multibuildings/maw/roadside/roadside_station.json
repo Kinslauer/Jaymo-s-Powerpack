@@ -1,0 +1,41 @@
+{
+ "dimx": 5,
+ "dimz": 5,
+ "buildings": [
+  [
+   "jaymospowers:maw/roadside/roadside_station00",
+   "jaymospowers:maw/roadside/roadside_station01",
+   "jaymospowers:maw/roadside/roadside_station02",
+   "jaymospowers:maw/roadside/roadside_station03",
+   "jaymospowers:maw/roadside/roadside_station04"
+  ],
+  [
+   "jaymospowers:maw/roadside/roadside_station10",
+   "jaymospowers:maw/roadside/roadside_station11",
+   "jaymospowers:maw/roadside/roadside_station12",
+   "jaymospowers:maw/roadside/roadside_station13",
+   "jaymospowers:maw/roadside/roadside_station14"
+  ],
+  [
+   "jaymospowers:maw/roadside/roadside_station20",
+   "jaymospowers:maw/roadside/roadside_station21",
+   "jaymospowers:maw/roadside/roadside_station22",
+   "jaymospowers:maw/roadside/roadside_station23",
+   "jaymospowers:maw/roadside/roadside_station24"
+  ],
+  [
+   "jaymospowers:maw/roadside/roadside_station30",
+   "jaymospowers:maw/roadside/roadside_station31",
+   "jaymospowers:maw/roadside/roadside_station32",
+   "jaymospowers:maw/roadside/roadside_station33",
+   "jaymospowers:maw/roadside/roadside_station34"
+  ],
+  [
+   "jaymospowers:maw/roadside/roadside_station40",
+   "jaymospowers:maw/roadside/roadside_station41",
+   "jaymospowers:maw/roadside/roadside_station42",
+   "jaymospowers:maw/roadside/roadside_station43",
+   "jaymospowers:maw/roadside/roadside_station44"
+  ]
+ ]
+}
