@@ -17391,3 +17391,10 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 
 - Every 5 minutes the server log gets one `[functions]` line: how much of the time datapack functions took, and the 12 costliest functions with their run counts, so the pack behind datapack lag can be named (`core/FunctionTimes`, `mixin/freeze/FunctionTimesMixin` on `ServerFunctionManager.execute`). Nothing is written while functions took under 0.1 s in the window.
 - Built; not played.
+
+## 0.36.75 (2026-12-19): Guard lines follow the wheel at once, and their name stays true (#3797)
+
+- A quick scroll through the guard lines no longer snaps the body back a line. Before, the server's answer to each step arrived a step behind and set the guard back to where it had just been, so the hotbar said "Low guard" while you still stood in the high one (and the next notch stepped from the wrong line). Your own steps now stand for a second, until the server has caught up.
+- While the guard's name shows over the hotbar, the name changes if the guard moves to another line some other way: a blow carrying the weapon round to a side, a perfect parry's counter side, or raising the guard with F (middle).
+
+Built; not played.

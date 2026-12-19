@@ -4973,3 +4973,9 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 - Sleeping bodies in still water check the water round them once a second instead of every tick; a body in a current, or one that's knocked, reacts at once as before.
 - `RigidParts`/`RagdollBody`: a body in water that no current or lava moves counts as settled (`afloat`), so it can sleep; `CorpseEntity.updateFluidInteraction` re-reads the fluid every 20 ticks while asleep and unpushed.
 - Built; not played.
+
+## 0.9.65 (2026-12-19): Guard lines follow the wheel at once (#3797)
+
+- A quick scroll through the guard lines no longer snaps the body back a line. Before, the server's answer to each step arrived a step behind and set the guard back to where it had just been, so the hotbar named one line while the body stood in another. Your own steps now stand for a second, until the server has caught up.
+
+Built; not played.
