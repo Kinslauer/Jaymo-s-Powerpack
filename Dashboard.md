@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3795 Unlit night processions, word in villages, and talking with them (Kingdoms, 2026-12-19)
 - [ ] #3794 Server log names the datapack functions that cost the most (Powers, 2026-12-19)
 - [ ] #3793 Sealed Nanite suits no longer freeze the server beside new land (Powers, 2026-12-19)
 - [ ] #3792 Ask the way to their home; freed captives can be lost and ask a local (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3736 bones and held parts - a skeleton's limb gives bones; heads, limbs and skulls tossed, thrown and stood up by hand (Powers, Kitchen, 2026-12-18)
 - [ ] #3735 siege engines, part 1: building from plans, and the trebuchet (Kingdoms, 2026-12-18)
 - [ ] #3734 splats - soft things thrown with a held Q splat where they land (Powers, Kingdoms, Kitchen, 2026-12-18)
-- [ ] #3733 The Void Armory's flintlocks on TaCZ (Powers, 2026-12-18)
-- …and 1687 older ones.
+- …and 1688 older ones.
 
 ## Health
 
