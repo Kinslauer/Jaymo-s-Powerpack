@@ -43,7 +43,40 @@ public final class GuardLineScroll {
 	private static int onStance = GuardStances.MID;
 	private static long onSince = Long.MIN_VALUE;
 
+	/**
+	 * How long (ticks) the stance's name stays over the hotbar, as the game shows any such line. While it shows, a guard
+	 * put on another line some other way (a blow carrying the weapon round to a side, a perfect parry's counter side, the
+	 * guard key bringing the middle guard) renames it (Andy, 2026-12-18: "the screen will say low guard but the player is
+	 * still in high and vice versa").
+	 */
+	static final int SHOWN_TICKS = 60;
+	/** The stance named over the hotbar, and the game time it was named ({@link Long#MIN_VALUE}: none showing). */
+	private static int shownStance = GuardStances.MID;
+	private static long shownAt = Long.MIN_VALUE;
+
 	private GuardLineScroll() {
+	}
+
+	public static void init() {
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(GuardLineScroll::tick);
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> shownAt = Long.MIN_VALUE);
+	}
+
+	/** Keeps the name over the hotbar true while it shows: the guard on another line now is named instead, without the click. */
+	private static void tick(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || shownAt == Long.MIN_VALUE) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		if (now < shownAt || now - shownAt >= SHOWN_TICKS) {
+			shownAt = Long.MIN_VALUE;
+			return;
+		}
+		int form = GuardStances.form(player);
+		if (form != shownStance) {
+			show(player, form);
+		}
 	}
 
 	/**
@@ -167,5 +200,7 @@ public final class GuardLineScroll {
 				Component.translatable("boxing.jaymospowers.style." + style.id));
 		}
 		player.sendOverlayMessage(shown);
+		shownStance = to;
+		shownAt = player.level().getGameTime();
 	}
 }

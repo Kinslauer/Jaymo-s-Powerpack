@@ -120,11 +120,40 @@ public final class GuardStances {
 		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> set(context.player(), payload.stance()));
 	}
 
+	/**
+	 * Andy (2026-12-18): "the screen will say low guard but the player is still in high and vice versa, it isnt responsive
+	 * enough". The player's own client puts the guard on its line the moment it steps (the wheel, a flick, the guard key),
+	 * then the server echoes each step back. Over a quick scroll those echoes came in a step behind and set the guard back
+	 * where it had just been, so the body went back to the line before while the name over the hotbar showed the new one
+	 * (and the next notch stepped from the old one). For {@link #HOLD_TICKS} after a step on the client, that step
+	 * stands over what the server last sent; by then the server's echo of the last step has come in.
+	 */
+	static final int HOLD_TICKS = 20;
+	/** The client's own player whose guard stepped last ({@link #set} on the client side), its stance, and until when it holds (client game time). */
+	private static java.lang.ref.WeakReference<Player> steppedBy = new java.lang.ref.WeakReference<>(null);
+	private static int ownStance;
+	private static long steppedUntil = Long.MIN_VALUE;
+
+	/** The stance stepped to on this client, if {@code player} is the one who stepped it and it still holds ({@link #HOLD_TICKS}), else null. */
+	private static @Nullable Integer ownStep(Player player) {
+		if (!player.level().isClientSide() || steppedBy.get() != player) {
+			return null;
+		}
+		long now = player.level().getGameTime();
+		return now < steppedUntil && steppedUntil - now <= HOLD_TICKS ? ownStance : null;
+	}
+
 	/** Puts {@code player}'s guard on {@code stance} (clamped to the three lines and the two forms, if the weapon holds them). */
 	public static void set(Player player, int stance) {
 		int to = Mth.clamp(stance, LOW, HANGING);
 		if (to > HIGH && !GuardForms.fits(player, to)) {
 			to = to == LONG ? MID : HIGH;
+		}
+		if (player.level().isClientSide()) {
+			// (the client's own step: it stands over the server's echoes of the steps before it, HOLD_TICKS)
+			steppedBy = new java.lang.ref.WeakReference<>(player);
+			ownStance = to;
+			steppedUntil = player.level().getGameTime() + HOLD_TICKS;
 		}
 		if (to == MID) {
 			player.removeAttached(STANCE);
@@ -165,7 +194,10 @@ public final class GuardStances {
 		if (!(entity instanceof Player player)) {
 			return MID;
 		}
-		Integer stance = player.getAttached(STANCE);
+		Integer stance = ownStep(player);
+		if (stance == null) {
+			stance = player.getAttached(STANCE);
+		}
 		int form = stance == null ? MID : Mth.clamp(stance, LOW, HANGING);
 		// (a form the weapon in hand doesn't hold stands on its line)
 		return form > HIGH && !GuardForms.fits(player, form) ? lineOf(form) : form;
@@ -188,7 +220,10 @@ public final class GuardStances {
 			Integer line = entity == null ? null : entity.getAttached(NPC_LINE);
 			return line == null ? MID : line;
 		}
-		Integer stance = player.getAttached(STANCE);
+		Integer stance = ownStep(player);
+		if (stance == null) {
+			stance = player.getAttached(STANCE);
+		}
 		return stance == null ? MID : lineOf(stance);
 	}
 
