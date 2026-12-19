@@ -91,6 +91,8 @@ public final class BossBars {
 			|| ZombieHordes.captain(entity)
 			// (Awakening pick) the Cordon's Arbiter in its Court of Judgment
 			|| entity instanceof CordonFolk cordon && cordon.rank() == Cordon.Rank.ARBITER || CordonMen.arbiter(entity)
+			// the Unlit's Hierophant at its altar
+			|| Unlit.hierophant(entity)
 			// a great foe that fights in stages (the Elemental Titans)
 			|| entity instanceof com.jaymoskingdoms.bosses.StagedBoss;
 	}

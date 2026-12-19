@@ -78,6 +78,14 @@ public final class Uniforms {
 		return ids("cordon/" + rank);
 	}
 
+	/**
+	 * The Unlit's robes for a rank ({@link Unlit}): soot robes, a bone mask on the hat layer over the face, the rank's marks
+	 * (drawn by {@code kingdoms/tools/gen_unlit_outfits.py}).
+	 */
+	static List<String> unlit(String rank) {
+		return ids("unlit/" + rank);
+	}
+
 	private static String id(String path) {
 		return PREFIX + path + ".png";
 	}
@@ -134,6 +142,11 @@ public final class Uniforms {
 		if (cordon != null) {
 			// one of the Cordon, in their rank's robes
 			return cordon;
+		}
+		List<String> unlit = Unlit.outfits(villager);
+		if (unlit != null) {
+			// one of the Unlit, in their rank's robes and bone mask
+			return unlit;
 		}
 		List<String> road = RoadTraders.outfits(villager);
 		if (road != null) {
