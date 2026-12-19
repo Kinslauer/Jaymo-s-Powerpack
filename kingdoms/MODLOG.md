@@ -28243,3 +28243,8 @@ More field battles outside wars, on the same drawing up, camps, volleys, charges
 - Walking into a settled log looks only round the settled trees, instead of at every entity in the level every four ticks (`SettledTrees`).
 - The gift-eater looks for a gifted villager to eat from with a search for villagers within his reach, not a walk over every entity (`GiftEaters`).
 - Built by PR checks; not played.
+
+## 0.23.57 (2026-12-19): Realm lookups use a table instead of walking every realm (#3847)
+
+- Nothing changes in play. Finding a realm by its id, and finding whose land a block is in, no longer walks every realm in the world (and boxes a number for each one's claim list) on every call: each is a table, made from the stored list of realms the second time it's asked in the same list and made again whenever a realm changes. Where two realms claim one chunk the answer is the same one as before (the first in list order whose band matches). Adding or changing a realm works as it did (`Factions`, `JaymosKingdoms`).
+- Built by PR checks; not played.
