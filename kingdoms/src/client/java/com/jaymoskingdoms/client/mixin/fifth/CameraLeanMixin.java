@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Leaning ({@link Lean}), in first person: the eye moves out to the side (stopping short of a wall) and the view rolls with the
- * tilt of the body. In third person the model does the leaning and the camera stays.
+ * tilt of the body (not with Reduced motion on, {@link com.jaymoskingdoms.client.MotionPrefs}). In third person the model does the leaning and the camera stays.
  */
 @Mixin(Camera.class)
 abstract class CameraLeanMixin {
@@ -61,6 +61,10 @@ abstract class CameraLeanMixin {
 			out = hit.getLocation().subtract(at).subtract(out.normalize().scale(LeanClient.CAMERA_GAP));
 		}
 		this.setPosition(at.add(out));
+		if (com.jaymoskingdoms.client.MotionPrefs.reduced()) {
+			// Reduced motion: the eye still moves out, the view doesn't roll (Andy's accessibility picks, 2026-12-19)
+			return;
+		}
 		// roll about the view's own axis (vanilla's rotation is yaw and pitch only), then refresh the up and left vectors
 		this.rotation.rotateZ((float)Math.toRadians(-amount * Lean.ROLL));
 		new Vector3f(0.0F, 1.0F, 0.0F).rotate(this.rotation, this.up);
