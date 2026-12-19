@@ -32,6 +32,29 @@ public final class McaLooks {
 		return mca != null ? mca : parent;
 	}
 
+	/**
+	 * Whether MCA draws the body with this render state (the villager look). Its arms are then always wide (4 pixels,
+	 * whatever the player's Mojang skin is), and posed from the copy of the body its skin layer took ({@link #poseLikeBody}).
+	 */
+	public static boolean villagerBody(Object state) {
+		return MCA && McaSkin.villagerBody(state);
+	}
+
+	/**
+	 * Something drawn on a player as a model of its own, posed as MCA's look is: call it at the end of that model's
+	 * setupAnim. A model that only runs setupAnim from the render state misses whatever posed the body as it was submitted
+	 * (Better Combat's animations, held poses), which MCA's look carries, and comes apart from the body it's on. True if
+	 * it took MCA's pose: the model is then a {@link PosedCopy} this draw (our poses are in that copy already).
+	 */
+	public static boolean poseLikeBody(Object state, net.minecraft.client.model.HumanoidModel<?> model) {
+		return MCA && McaSkin.poseLikeBody(state, model);
+	}
+
+	/** Whether your own first-person hand is MCA's villager arm (always wide), not the game's own skin arm. */
+	public static boolean drawsHand(java.util.UUID player, boolean right) {
+		return MCA && McaSkin.drawsHand(player, right);
+	}
+
 	/** Glowing eyes: on a player MCA draws, MCA's own eye pixels lit {@code color}; else {@code fromSkin}. */
 	public static Identifier faceEyes(AvatarRenderState state, PlayerModel parent, int color, Supplier<Identifier> fromSkin) {
 		if (MCA && McaSkin.draws(parent)) {

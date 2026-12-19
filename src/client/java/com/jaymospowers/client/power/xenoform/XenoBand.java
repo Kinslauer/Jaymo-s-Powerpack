@@ -308,7 +308,7 @@ public final class XenoBand {
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
 		dress(player);
-		submitOnArm(poseStack, collector, light, player.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM);
+		submitOnArm(poseStack, collector, light, com.jaymospowers.client.BodyFit.slimHand(player, arm, false));
 		undress();
 		poseStack.popPose();
 	}
@@ -343,7 +343,7 @@ public final class XenoBand {
 			poseStack.pushPose();
 			model.leftArm.translateAndRotate(poseStack);
 			dress(state);
-			XenoBand.submitOnArm(poseStack, collector, lightCoords, state.skin != null && state.skin.model() == net.minecraft.world.entity.player.PlayerModelType.SLIM,
+			XenoBand.submitOnArm(poseStack, collector, lightCoords, com.jaymospowers.client.BodyFit.slim(model, state),
 				state.chestEquipment != null && !state.chestEquipment.isEmpty());
 			undress();
 			poseStack.popPose();

@@ -418,7 +418,8 @@ public final class CostumeClient {
 			// these never re-run a wearer's animation (only the arm's own pose is copied below)
 			handModels = new CostumeModels.Set(() -> source);
 		}
-		boolean slim = CostumeBody.slimArm(arm, player.getSkin().model() == PlayerModelType.SLIM);
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		boolean slim = com.jaymospowers.client.BodyFit.slimHand(player, arm, arm == source.rightArm);
 		CostumeModels.Worn suit = handModels.suit(design.cut(), slim);
 		ModelPart sleeve = arm == source.rightArm ? suit.rightArm : suit.leftArm;
 		sleeve.loadPose(arm.storePose());

@@ -41,7 +41,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -572,7 +571,8 @@ public final class FangGauntletsClient {
 		}
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
+		// (the arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		boolean slim = com.jaymospowers.client.BodyFit.slimHand(player, arm, right);
 		submit(poseStack, collector, light, right, slim, kinds[mainArm ? 2 : 3], 0.0F, false, null);
 		submit(poseStack, collector, light, right, slim, kind, 0.0F, false, null);
 		poseStack.popPose();
@@ -592,7 +592,8 @@ public final class FangGauntletsClient {
 			}
 			HumanoidModel<S> body = this.getParentModel();
 			AvatarRenderState avatar = state instanceof AvatarRenderState player ? player : null;
-			boolean slim = avatar != null && avatar.skin.model() == PlayerModelType.SLIM;
+			// (a player's arm as it's drawn: MCA's look is wide whatever the skin)
+			boolean slim = avatar != null && com.jaymospowers.client.BodyFit.slim(body, avatar);
 			for (int side = 0; side < 2; side++) {
 				boolean right = side == 0;
 				ModelPart arm = right ? body.rightArm : body.leftArm;

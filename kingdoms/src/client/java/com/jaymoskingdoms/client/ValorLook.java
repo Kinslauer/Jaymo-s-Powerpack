@@ -29,7 +29,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.PlayerModelType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -48,8 +47,11 @@ import org.jspecify.annotations.Nullable;
  * on MCA villagers and our own folk alike, and on your own first-person arm.
  */
 public final class ValorLook {
-	/** The shell's growth past the skin: bare (past the sleeves), over a chestplate (past armour). */
-	static final float BARE = 0.35F, ARMOURED = 1.08F;
+	/**
+	 * The shell's growth past the skin: bare (past the sleeves), over a chestplate (past armour). Bare is off 0.35, where a
+	 * costume's suit sits ({@code CostumeModels.SUIT_GROW}) and the two fought, and clear of the Z Fighter's fur (0.36).
+	 */
+	static final float BARE = 0.38F, ARMOURED = 1.08F;
 	/** The King's lines' beat: how fast, how deep; their least brightness (a dark soul colour still shows). */
 	static final float BEAT_SPEED = 0.15F, BEAT = 0.25F, GLOW_FLOOR = 0.75F;
 	/** A Hunter's coated eyes. */
@@ -147,7 +149,8 @@ public final class ValorLook {
 			if (coat == null || state.isInvisible) {
 				return;
 			}
-			this.shells.submit(poseStack, collector, lightCoords, state, coat, state.skin.model() == PlayerModelType.SLIM);
+			// (the arms as they're drawn: MCA's look is wide whatever the skin)
+			this.shells.submit(poseStack, collector, lightCoords, state, coat, BodyFit.slim(this.getParentModel(), state));
 			if (coat.hunter() && !PowersCover.face(state)) {
 				// (0.7.609) on MCA's face and pose when MCA draws the player (VampireLooks#faceEyes)
 				Identifier eyes = VampireLooks.faceEyes(state, this.getParentModel(), HUNTER_EYES, McaEyes.Paint.WHOLE, () -> VampireLooks.glowingEyes(
@@ -252,7 +255,8 @@ public final class ValorLook {
 		if (coat == null) {
 			return;
 		}
-		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		boolean slim = BodyFit.slimHand(player, arm, arm == source.rightArm);
 		int s = slim ? 1 : 0;
 		if (HANDS[s] == null) {
 			HANDS[s] = new PlayerModel(LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(BARE), slim), 64, 64).bakeRoot(), slim);

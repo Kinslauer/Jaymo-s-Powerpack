@@ -29,7 +29,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,6 +37,13 @@ import org.jspecify.annotations.Nullable;
  * strands creep and the wrap breathes, and swells with a punch; drying up, it shrivels off from the knuckles back. Third
  * person is a player's model with only the wrap on its arms, so every pose and bent elbow carries it; first person has it
  * on your own hand.
+ * <p>
+ * Andy (2026-12-19, a clip): "my webbed fists keep clipping through the model, they should sit over hand proud like
+ * gauntlets". The wrap is fitted to the arm as it is actually drawn ({@code BodyFit}: MCA's look
+ * is always wide, whatever the Mojang skin), posed as MCA poses its look ({@code McaLooks.poseLikeBody}: the arms the
+ * body had when it was submitted, swings and held poses included, where re-posing from the render state alone left the
+ * wrap a beat and a pixel off the fist), and stands clear of everything else on the arm: the skin's sleeve layer, MCA's
+ * clothes and, over armour or the harness, the armour's sleeve ({@code OVER_SLEEVE}).
  */
 public final class WebFistsClient {
 	// ===== the knobs ================================================================================================
@@ -45,8 +51,13 @@ public final class WebFistsClient {
 	static final float GROW_TICKS = 9.0F, FADE_TICKS = 10.0F;
 	/** The bands, wrist to knuckles: where each starts down the arm (pixels below the shoulder); the hand ends at 10. */
 	static final float[] BAND = {4.0F, 6.0F, 8.0F, 10.0F};
-	/** How proud of the arm the matted web and the loose strands over it sit (pixels). */
-	static final float MAT_GROW = 0.5F, STRAND_GROW = 0.75F;
+	/**
+	 * How proud of the arm the matted web and the loose strands over it sit (pixels): past a skin's sleeve layer (a quarter
+	 * pixel) and MCA's clothes (a sixteenth), as the gauntlets sit; the knuckle band balled this much prouder still.
+	 */
+	static final float MAT_GROW = 0.6F, STRAND_GROW = 0.85F, KNUCKLE_BALL = 0.15F;
+	/** Over a sleeve of armour (a pixel proud of the arm) or the harness: the whole wrap this much prouder again. */
+	static final float OVER_SLEEVE = 0.6F;
 	/** A band coming on: how loose it starts (share wider) and how far it spins (radians). */
 	static final float LOOSE = 0.7F, SPIN = 2.4F;
 	/** The wrap's breath, and its swell with a punch (shares). */
@@ -138,25 +149,37 @@ public final class WebFistsClient {
 			handWide = new Wrap(false);
 			handSlim = new Wrap(true);
 		}
-		Wrap wrap = player.getSkin().model() == PlayerModelType.SLIM ? handSlim : handWide;
-		wrap.wind(fists);
+		boolean right = arm == source.rightArm;
+		// (the arm as it's drawn: MCA's own villager arm when it draws your hand, wide whatever your skin)
+		Wrap wrap = com.jaymospowers.client.BodyFit.slimHand(player, arm, right) ? handSlim : handWide;
+		// (no armour on a first-person hand)
+		wrap.wind(fists, false);
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		for (ModelPart band : arm == source.rightArm ? wrap.right : wrap.left) {
+		for (ModelPart band : right ? wrap.right : wrap.left) {
 			collector.submitModelPart(band, poseStack, RenderTypes.entityCutout(FRAMES[fists.frame()]), light, OverlayTexture.NO_OVERLAY, null);
 		}
 		poseStack.popPose();
 	}
 
 	/** A player's model with nothing on it but the wrap, round the ends of its arms. */
-	static final class Wrap extends PlayerModel {
+	static final class Wrap extends PlayerModel implements com.jaymospowers.client.PosedCopy.Holder {
 		final ModelPart[] right = new ModelPart[BAND.length - 1], left = new ModelPart[BAND.length - 1];
+		/** The same bands, over a sleeve of armour. */
+		final ModelPart[] rightOver = new ModelPart[BAND.length - 1], leftOver = new ModelPart[BAND.length - 1];
+		/**
+		 * Whether it took the pose of MCA's look this draw, so poses already in that copy aren't laid on again: ours ask
+		 * {@link #carriesPose}, Kingdoms' read MCA's own flag by this name (its {@code McaLookModels.posedByMca}).
+		 */
+		private boolean receivesDeferredAnimationPose;
 
 		Wrap(boolean slim) {
 			super(bake(slim), slim);
 			for (int i = 0; i < this.right.length; i++) {
 				this.right[i] = this.rightArm.getChild("band_" + i);
 				this.left[i] = this.leftArm.getChild("band_" + i);
+				this.rightOver[i] = this.rightArm.getChild("over_" + i);
+				this.leftOver[i] = this.leftArm.getChild("over_" + i);
 			}
 		}
 
@@ -174,38 +197,51 @@ public final class WebFistsClient {
 			PartDefinition arm = root.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.offset(pivot, 2.0F, 0.0F));
 			arm.addOrReplaceChild(sleeve, CubeListBuilder.create(), PartPose.ZERO);
 			for (int i = 0; i < BAND.length - 1; i++) {
-				// (each band a hair prouder than the last, so they don't flicker where they overlap; the loose strands'
-				// sheet is the texture's lower half)
-				float proud = 0.04F * i, tall = BAND[i + 1] - BAND[i];
-				arm.addOrReplaceChild("band_" + i, CubeListBuilder.create()
-					.texOffs(i * 18, 0).addBox(x, BAND[i], -2.0F, width, tall, 4.0F, new CubeDeformation(MAT_GROW + proud))
-					.texOffs(i * 18, 16).addBox(x, BAND[i], -2.0F, width, tall, 4.0F, new CubeDeformation(STRAND_GROW + proud)), PartPose.ZERO);
+				// (each band a hair prouder than the last, so they don't flicker where they overlap, the knuckles' the most;
+				// the loose strands' sheet is the texture's lower half)
+				float proud = 0.04F * i + (i == BAND.length - 2 ? KNUCKLE_BALL : 0.0F), tall = BAND[i + 1] - BAND[i];
+				for (int over = 0; over < 2; over++) {
+					float more = proud + over * OVER_SLEEVE;
+					arm.addOrReplaceChild((over == 0 ? "band_" : "over_") + i, CubeListBuilder.create()
+						.texOffs(i * 18, 0).addBox(x, BAND[i], -2.0F, width, tall, 4.0F, new CubeDeformation(MAT_GROW + more))
+						.texOffs(i * 18, 16).addBox(x, BAND[i], -2.0F, width, tall, 4.0F, new CubeDeformation(STRAND_GROW + more)), PartPose.ZERO);
+				}
 			}
 		}
 
 		@Override
 		public void setupAnim(AvatarRenderState state) {
 			super.setupAnim(state);
+			// (the arms MCA's look is drawn with, if it's this body's look: as the body was posed when it was submitted)
+			this.receivesDeferredAnimationPose = com.jaymospowers.client.McaLooks.poseLikeBody(state, this);
 			this.head.visible = false;
 			this.body.visible = false;
 			this.rightLeg.visible = false;
 			this.leftLeg.visible = false;
 			Fists fists = state.getData(KEY);
-			this.wind(fists == null ? new Fists(0.0F, 0.0F, 0) : fists);
+			this.wind(fists == null ? new Fists(0.0F, 0.0F, 0) : fists, com.jaymospowers.client.baubles.HandFit.sleeved(state));
 		}
 
-		/** Each band in turn, wrist first: spun on loose, drawn tight. */
-		void wind(Fists fists) {
+		@Override
+		public boolean carriesPose() {
+			return this.receivesDeferredAnimationPose;
+		}
+
+		/** Each band in turn, wrist first: spun on loose, drawn tight; the ones over a sleeve of armour if {@code over}. */
+		void wind(Fists fists, boolean over) {
 			for (int i = 0; i < this.right.length; i++) {
 				float t = Mth.clamp(fists.grown() * this.right.length - i, 0.0F, 1.0F);
 				float open = (1.0F - t) * (1.0F - t);
-				place(this.right[i], t, 1.0F + fists.swell() + LOOSE * open, SPIN * open);
-				place(this.left[i], t, 1.0F + fists.swell() + LOOSE * open, -SPIN * open);
+				float wide = 1.0F + fists.swell() + LOOSE * open;
+				place(this.right[i], t, wide, SPIN * open, !over);
+				place(this.left[i], t, wide, -SPIN * open, !over);
+				place(this.rightOver[i], t, wide, SPIN * open, over);
+				place(this.leftOver[i], t, wide, -SPIN * open, over);
 			}
 		}
 
-		private static void place(ModelPart band, float t, float wide, float spin) {
-			band.visible = t > 0.0F;
+		private static void place(ModelPart band, float t, float wide, float spin, boolean shown) {
+			band.visible = shown && t > 0.0F;
 			band.xScale = wide;
 			band.zScale = wide;
 			band.yRot = t >= 1.0F ? 0.0F : spin;
@@ -225,7 +261,8 @@ public final class WebFistsClient {
 			if (fists == null || state.isInvisible) {
 				return;
 			}
-			Wrap wrap = state.skin.model() == PlayerModelType.SLIM ? this.slim : this.wide;
+			// (fitted to the arm as it's drawn: MCA's look is wide whatever the skin)
+			Wrap wrap = com.jaymospowers.client.BodyFit.slim(this.getParentModel(), state) ? this.slim : this.wide;
 			wrap.setupAnim(state);
 			collector.order(1).submitModel(wrap, state, poseStack, RenderTypes.entityCutout(FRAMES[fists.frame()]), lightCoords,
 				LivingEntityRenderer.getOverlayCoords(state, 0.0F), state.outlineColor);

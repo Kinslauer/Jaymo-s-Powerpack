@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -138,7 +137,8 @@ final class WebGooGlobs {
 			}
 		}
 		goo.fresh = false;
-		boolean slim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
+		// (the arms as they're drawn: MCA's look is wide whatever the skin)
+		boolean slim = com.jaymospowers.client.BodyFit.slim(model, state);
 		// (the red strain's slender body: its globs are the suit's skin, the big body's hide isn't on it)
 		boolean bulk = tendrils.armor() && !WebSuitGrowth.slender(state);
 		Float flailAt = state.getData(WebSymbioteClient.FLAIL);

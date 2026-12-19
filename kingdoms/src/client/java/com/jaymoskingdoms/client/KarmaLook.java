@@ -23,7 +23,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelType;
 
 /**
  * Your deeds show on you (Andy's pick A1; the server's {@link KarmaMarks#MARKS}): Karma's three weights and an impure
@@ -91,7 +90,8 @@ public final class KarmaLook extends RenderLayer<AvatarRenderState, PlayerModel>
 		if (marks == null || marks == 0 || player.isInvisible()) {
 			return;
 		}
-		boolean slim = player.getSkin().model() == PlayerModelType.SLIM;
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		boolean slim = BodyFit.slimHand(player, arm, arm == source.rightArm);
 		int s = slim ? 1 : 0;
 		if (HANDS[s] == null) {
 			HANDS[s] = new PlayerModel(LayerDefinition.create(PlayerModel.createMesh(new CubeDeformation(SHELL), slim), 64, 64).bakeRoot(), slim);

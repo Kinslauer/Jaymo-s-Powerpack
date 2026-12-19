@@ -23,7 +23,8 @@ public final class HandFit {
 		state.setData(SLEEVED, entity instanceof Player player && HandPlace.theirsSleeved.test(player) ? Boolean.TRUE : null);
 	}
 
-	private static boolean sleeved(HumanoidRenderState state) {
+	/** Whether armour or the harness covers the arms: what's worn on the hands must sit past it. */
+	public static boolean sleeved(HumanoidRenderState state) {
 		return !state.chestEquipment.isEmpty() || state.getData(SLEEVED) != null;
 	}
 

@@ -31,7 +31,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.HitResult;
 
 /**
@@ -151,7 +150,7 @@ public final class WebShootersClient {
 		int hand = right == (player.getMainArm() == HumanoidArm.RIGHT) ? WebNet.MAIN : WebNet.OFF;
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM, load.fluid(hand), null);
+		submit(poseStack, collector, light, right, com.jaymospowers.client.BodyFit.slimHand(player, arm, right), load.fluid(hand), null);
 		poseStack.popPose();
 	}
 
@@ -201,7 +200,8 @@ public final class WebShootersClient {
 				return;
 			}
 			PlayerModel body = this.getParentModel();
-			boolean slim = state.skin.model() == PlayerModelType.SLIM;
+			// (the arm as it's drawn: MCA's look is wide whatever the skin)
+			boolean slim = com.jaymospowers.client.BodyFit.slim(body, state);
 			boolean mainRight = state.mainArm == HumanoidArm.RIGHT;
 			for (int side = 0; side < 2; side++) {
 				boolean right = side == 0;

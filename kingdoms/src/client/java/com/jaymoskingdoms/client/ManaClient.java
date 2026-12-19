@@ -56,8 +56,11 @@ public final class ManaClient extends RenderLayer<AvatarRenderState, PlayerModel
 	public static final Identifier TEXTURE = JaymosKingdoms.id("textures/entity/mana_glow.png");
 	/** Mana's blue. */
 	public static final int COLOR = 0x5A9CFF;
-	/** How far out each shell sits (model pixels) and how bright it is at full mana, inside out: fainter than the ki glow. */
-	public static final float[] SHELLS = {0.4F, 0.85F, 1.4F};
+	/**
+	 * How far out each shell sits (model pixels) and how bright it is at full mana, inside out: fainter than the ki glow.
+	 * The first off 0.4, where the doublet and mail sit on an MCA body ({@code McaUnderArmour.SIT}), which it flickered against.
+	 */
+	public static final float[] SHELLS = {0.42F, 0.85F, 1.4F};
 	public static final float[] SHELL_LIGHT = {0.2F, 0.11F, 0.05F};
 	/**
 	 * (0.7.244) The resting glow, as a share of the shells' light: a little for anyone attuned, more for every step of

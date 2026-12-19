@@ -36,7 +36,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.HitResult;
 
 /**
@@ -360,7 +359,8 @@ public final class HiddenBladeClient {
 		}
 		poseStack.pushPose();
 		arm.translateAndRotate(poseStack);
-		submit(poseStack, collector, light, right, player.getSkin().model() == PlayerModelType.SLIM,
+		// (your arm as it's drawn: MCA's villager arm, when it draws your hand, is wide whatever your skin)
+		submit(poseStack, collector, light, right, BodyFit.slimHand(player, arm, right),
 			sprung(player, wrist, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)), false);
 		poseStack.popPose();
 	}
@@ -379,7 +379,8 @@ public final class HiddenBladeClient {
 			}
 			float[] sprung = state.getData(SPRUNG);
 			PlayerModel body = this.getParentModel();
-			boolean slim = state.skin.model() == PlayerModelType.SLIM;
+			// (the arms as they're drawn: MCA's look is wide whatever the skin)
+			boolean slim = BodyFit.slim(body, state);
 			for (int side = 0; side < 2; side++) {
 				boolean right = side == 0;
 				int wrist = wrist(right, state.mainArm);
