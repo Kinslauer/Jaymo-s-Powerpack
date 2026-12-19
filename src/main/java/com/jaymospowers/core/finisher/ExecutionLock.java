@@ -144,6 +144,10 @@ public final class ExecutionLock {
 			LOCKS.clear();
 			LATER.clear();
 		});
+		// a victim who logs out mid-execution: the executioner can't find them to release them, so the lock (holding both
+		// entities) would sit here until the server stops
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+			LOCKS.remove(handler.player.getUUID()));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (LATER.isEmpty()) {
 				return;
