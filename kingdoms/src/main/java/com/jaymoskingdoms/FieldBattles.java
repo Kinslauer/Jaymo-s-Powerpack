@@ -31,6 +31,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -97,7 +98,8 @@ public final class FieldBattles {
 	/** A foot block's men; blocks this wide; archers this far behind the foot; horse this far out beyond the foot; commander, reserves this far back. */
 	static final int BLOCK_MEN = 10;
 	static final double BLOCK_WIDE = Formations.LINE_WIDTH * Formations.SPACING + 2.0, ARCHERS_BACK = 7.0, WING_OUT = 9.0, WING_BACK = 3.0,
-		COMMANDER_BACK = 18.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0, ARCHERS_FALL_BACK = 10.0;
+		COMMANDER_BACK = 18.0, RESERVE_BACK = 26.0, RESERVE_UP = 4.0, ARCHERS_FALL_BACK = 10.0, CHIEF_AHEAD = 3.0, BEASTS_AHEAD = 5.0,
+		CROWD_WIDE = 16.0, CROWD_DEEP = 8.0, CROWD_STRAY = 4.0;
 	// ---- the fight --------------------------------------------------------------------------------------------------
 	/** Real with a player this near the field; folded back onto paper with none this near. */
 	static final double REAL_RANGE = 160.0, FOLD_RANGE = 256.0;
@@ -170,6 +172,13 @@ public final class FieldBattles {
 	static final int GATHER = 0, CAMP = 1, FIGHT = 2;
 	static final int F_REFINED = 1, F_GREAT = 2;
 	static final int H_COMMANDER_DOWN = 1, H_FLANKED = 2, H_CAMPED = 4, H_RULER = 8, H_WORKS = 16;
+	/** (FieldMusters) A host of risers in townsfolk's clothes and tools; a crowd with no formation, its chief at its front. */
+	static final int H_REBELS = 32, H_CROWD = 64;
+	/**
+	 * (Andy's o1-o7, FieldMusters) What a battle is ({@link Battle#kind}, kept in its flags): one of a war; a greenskin
+	 * warhost; two camps' feud; a rising; an illager hold's army; a haven and a purist realm; a horde day; one called.
+	 */
+	static final int K_WAR = 0, K_WARHOST = 1, K_FEUD = 2, K_REBELLION = 3, K_ILLAGER = 4, K_HAVEN = 5, K_HORDE = 6, K_CHALLENGE = 7, KIND_SHIFT = 8;
 
 	/** One realm's men in a host, still standing (on paper): its own stretch of the line (a vassal's men are their overlord's). */
 	static final class Band {
@@ -200,8 +209,14 @@ public final class FieldBattles {
 		final int side, lead;
 		final List<Band> bands;
 		int reserve, start, fallen, casters, flags, engines;
+		/** (FieldMusters) Beasts and the like it brings, by letter ('b' war barrel, 'o' ogre, 'f' froglin, 'g' redstone golem, 'r' ravager), still standing. */
+		final Map<String, Integer> kit;
 
 		Host(int side, int lead, List<Band> bands, int reserve, int start, int fallen, int casters, int flags, int engines) {
+			this(side, lead, bands, reserve, start, fallen, casters, flags, engines, Map.of());
+		}
+
+		Host(int side, int lead, List<Band> bands, int reserve, int start, int fallen, int casters, int flags, int engines, Map<String, Integer> kit) {
 			this.side = side;
 			this.lead = lead;
 			this.bands = new ArrayList<>(bands);
@@ -211,6 +226,15 @@ public final class FieldBattles {
 			this.casters = casters;
 			this.flags = flags;
 			this.engines = engines;
+			this.kit = new HashMap<>(kit);
+		}
+
+		int beasts() {
+			int n = 0;
+			for (int v : this.kit.values()) {
+				n += Math.max(0, v);
+			}
+			return n;
 		}
 
 		boolean has(int flag) {
@@ -263,7 +287,8 @@ public final class FieldBattles {
 				Codec.INT.optionalFieldOf("fallen", 0).forGetter(h -> h.fallen),
 				Codec.INT.optionalFieldOf("casters", 0).forGetter(h -> h.casters),
 				Codec.INT.optionalFieldOf("flags", 0).forGetter(h -> h.flags),
-				Codec.INT.optionalFieldOf("engines", 0).forGetter(h -> h.engines))
+				Codec.INT.optionalFieldOf("engines", 0).forGetter(h -> h.engines),
+				Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("kit", Map.of()).forGetter(h -> h.kit))
 			.apply(i, Host::new));
 	}
 
@@ -307,6 +332,10 @@ public final class FieldBattles {
 
 		boolean great() {
 			return (this.flags & F_GREAT) != 0;
+		}
+
+		int kind() {
+			return (this.flags >> KIND_SHIFT) & 15;
 		}
 
 		/** The way host {@code h} faces. */
@@ -369,7 +398,7 @@ public final class FieldBattles {
 
 	// ---- in the world -------------------------------------------------------------------------------------------------
 
-	static final int FOOT = 0, ARCHER = 1, RIDER = 2, COMMANDER = 3, CASTER = 4, SENTRY = 5, RESERVE = 6, CREW = 7;
+	static final int FOOT = 0, ARCHER = 1, RIDER = 2, COMMANDER = 3, CASTER = 4, SENTRY = 5, RESERVE = 6, CREW = 7, BEAST = 8;
 	static final int DRAW = 0, VOLLEYS = 1, ADVANCE = 2, MELEE = 3, ROUT = 4, AFTER = 5;
 
 	/** Where a block of a host stands: so far to the right of the host's front middle, so far back; its kind. */
@@ -383,6 +412,8 @@ public final class FieldBattles {
 		int kind, slot;
 		/** (a crewman) the engine he works. */
 		@Nullable UUID engine;
+		/** (a beast, FieldMusters) its letter in its host's kit. */
+		char beast;
 		boolean fallen, leaving, charging, pressed;
 		/** (FieldHeralds) on his way to ask a player which side they're on. */
 		boolean herald;
@@ -474,7 +505,7 @@ public final class FieldBattles {
 		});
 	}
 
-	private static Book book(ServerLevel level) {
+	static Book book(ServerLevel level) {
 		Book book = level.getAttached(BOOK);
 		if (book == null) {
 			book = new Book(List.of(), Map.of(), Map.of(), 0);
@@ -483,7 +514,7 @@ public final class FieldBattles {
 		return book;
 	}
 
-	private static void save(ServerLevel level, Book book) {
+	static void save(ServerLevel level, Book book) {
 		level.setAttached(BOOK, book);
 	}
 
@@ -548,7 +579,8 @@ public final class FieldBattles {
 		Unit b = unit(live, target.getUUID());
 		int host = b != null ? b.host : FieldHeralds.sideIn(live, target.getUUID());
 		if (host != a.host) {
-			return null;
+			// ((Andy's o3) the other host's, even of the same realm: a rising's)
+			return host >= 0 ? Boolean.TRUE : null;
 		}
 		return shot.entityTags().contains(STRAY_TAG);
 	}
@@ -704,7 +736,9 @@ public final class FieldBattles {
 			changed = true;
 		}
 		// (forget what's kept for wars that are over)
-		changed |= book.next.keySet().removeIf(k -> WarData.war(server, Integer.parseInt(k)) == null);
+		changed |= book.next.keySet().removeIf(k -> k.chars().allMatch(Character::isDigit) && WarData.war(server, Integer.parseInt(k)) == null);
+		// (Andy's o1-o7) battles outside wars: greenskin warhosts (the rest are called by what sets them off)
+		changed |= FieldMusters.plan(server, level, book, now);
 		changed |= book.rest.entrySet().removeIf(e -> now >= e.getValue());
 		if (changed) {
 			save(level, book);
@@ -764,6 +798,72 @@ public final class FieldBattles {
 		}
 		JaymosKingdoms.LOGGER.info("[field] {} ({}) marches on {} ({}): battle {} at {}", from.name(), attackers.start, target.name(), defenders.start, id, b.field);
 		return b;
+	}
+
+	/**
+	 * (FieldMusters, Andy's o1-o7) Books a battle outside a war: {@code from}'s host {@code a} meets {@code target}'s
+	 * {@code d} at {@code field} (null: on the line between their seats, on the target's side), the attacker facing
+	 * {@code yaw} there. {@code ref} is what it's about (kept negative in the war's place, so no war takes it for its own).
+	 * Word goes ahead of it as of a war's. Null if there's no field to be had.
+	 */
+	static @Nullable Battle call(ServerLevel level, int kind, int ref, Faction from, Faction target, Host a, Host d, boolean great,
+		@Nullable BlockPos field, float yaw) {
+		Book book = book(level);
+		long now = level.getGameTime();
+		if (field == null) {
+			Vec3 fa = Vec3.atBottomCenterOf(from.seat()), fd = Vec3.atBottomCenterOf(target.seat());
+			double length = fa.distanceTo(fd);
+			if (length < 8.0 || length >= Raids.NO_ROAD) {
+				return null;
+			}
+			double out = length < FIELD_MIN * 2.0 ? length / 2.0 : Math.max(FIELD_MIN, Math.min(length * FIELD_FROM_DEFENDER, length - FIELD_MIN));
+			Vec3 spot = fd.add(fa.subtract(fd).normalize().scale(out));
+			field = BlockPos.containing(spot.x, fd.y, spot.z);
+			yaw = Formations.yawTo(fa, fd);
+		}
+		if (a.start <= 0 || d.start <= 0) {
+			return null;
+		}
+		int id = book.nextId++;
+		Battle b = new Battle(id, -2 - ref, from.id(), target.id(), field, yaw, now, now, GATHER, (great ? F_GREAT : 0) | kind << KIND_SHIFT, "", a, d, 0, -1,
+			Map.of());
+		refine(level, b);
+		b.word = RoadWord.word(level, FieldMusters.word(b, -1), "@" + from.name(), "", "@" + target.name(), "", b.field, 0);
+		book.battles.add(b);
+		save(level, book);
+		JaymosKingdoms.LOGGER.info("[field] {} ({}) against {} ({}): battle {} (kind {}) at {}", from.name(), a.start, target.name(), d.start, id, kind, b.field);
+		return b;
+	}
+
+	/** (FieldMusters) Whether a battle of {@code kind} about {@code ref} is booked or under way. */
+	static boolean booked(MinecraftServer server, int kind, int ref) {
+		for (Battle b : book(Factions.level(server)).battles) {
+			if (b.kind() == kind && b.war == -2 - ref) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** (FieldMusters) Whether {@code a}'s and {@code b}'s bands are out against each other in a battle (any kind but a war's). */
+	static boolean against(MinecraftServer server, int a, int b) {
+		for (Battle x : book(Factions.level(server)).battles) {
+			if (x.kind() != K_WAR && (x.from == a && x.target == b || x.from == b && x.target == a)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** (FieldMusters) One realm's host on its own (no war's pledges): {@code size} men, archers and horse by its wealth. */
+	static Host realmHost(MinecraftServer server, int side, Faction lead, int size, boolean great) {
+		size += Tempers.warExtra(lead);
+		float horse = Wealth.atLeast(server, lead, Wealth.Tier.WEALTHY) ? RIDERS_WEALTHY : Wealth.atLeast(server, lead, Wealth.Tier.PROSPEROUS) ? RIDERS_PROSPEROUS : 0.0F;
+		int riders = Math.round(size * horse), archers = Math.round(size * ARCHERS);
+		List<Band> bands = List.of(new Band(lead.id(), Math.max(0, size - riders - archers), archers, riders));
+		int reserve = size / RESERVE_PART;
+		int casters = Math.min(WarParties.CASTERS_MAX, Math.max(0, lead.holdings().count(Sorcery.WIZARD) + lead.holdings().count(Sorcery.NECROMANCER) - 1));
+		return new Host(side, lead.id(), bands, reserve, size + reserve, 0, casters, great ? H_RULER : 0, engines(lead, great));
 	}
 
 	/** {@code side}'s host, led out by {@code lead}: its size by its army, in bands by realm (pledged realms their own). */
@@ -913,9 +1013,9 @@ public final class FieldBattles {
 	/** Drives {@code b} on; true once it's over (taken off the book). */
 	private static boolean drive(ServerLevel level, Book book, Battle b, long now) {
 		MinecraftServer server = level.getServer();
-		War war = WarData.war(server, b.war);
+		War war = b.kind() == K_WAR ? WarData.war(server, b.war) : null;
 		Faction from = Factions.get(server, b.from), target = Factions.get(server, b.target);
-		if (war == null || !war.active() || from == null || target == null || from.fallen() || target.fallen()) {
+		if (b.kind() != K_WAR ? !FieldMusters.valid(server, b) : war == null || !war.active() || from == null || target == null || from.fallen() || target.fallen()) {
 			// (the war is over, or a side gone: everyone goes home)
 			end(level, b, false);
 			return true;
@@ -1163,6 +1263,11 @@ public final class FieldBattles {
 			p += b.foot + b.archers * 0.7 + b.riders * 1.8;
 		}
 		p += h.casters * 3.0 + h.engines * ENGINE_POWER;
+		for (Map.Entry<String, Integer> e : h.kit.entrySet()) {
+			// ((Andy's o1, o4) its beasts: a froglin as a man, an ogre or a ravager as four, a war barrel or a redstone golem as six)
+			char letter = e.getKey().isEmpty() ? 'f' : e.getKey().charAt(0);
+			p += Math.max(0, e.getValue()) * (letter == 'f' ? 1.0 : letter == 'o' || letter == 'r' ? 4.0 : 6.0);
+		}
 		return h.has(H_COMMANDER_DOWN) ? p : p * 1.15;
 	}
 
@@ -1283,7 +1388,17 @@ public final class FieldBattles {
 					live.queue.add(new Pending(h, bi, RIDER, turn++ % 2 == 0 ? leftWing : rightWing));
 				}
 			}
-			int command = slot(live, h, COMMANDER, 0.0, COMMANDER_BACK);
+			// ((Andy's o2) a crowd's chief at its front)
+			int command = slot(live, h, COMMANDER, 0.0, host.has(H_CROWD) ? -CHIEF_AHEAD : COMMANDER_BACK);
+			// (Andy's o1, o4) its beasts: the great ones before the line, the small on the wings
+			int before = slot(live, h, BEAST, 0.0, -BEASTS_AHEAD), wingL = slot(live, h, BEAST, -(half + WING_OUT), 0.0), wingR = slot(live, h, BEAST, half + WING_OUT, 0.0);
+			int side = 0;
+			for (Map.Entry<String, Integer> e : host.kit.entrySet()) {
+				char letter = e.getKey().isEmpty() ? 'f' : e.getKey().charAt(0);
+				for (int n = 0; n < e.getValue(); n++) {
+					live.queue.add(new Pending(h, 0, BEAST, letter == 'f' ? (side++ % 2 == 0 ? wingL : wingR) : before, letter));
+				}
+			}
 			if (!host.has(H_COMMANDER_DOWN)) {
 				live.queue.addFirst(new Pending(h, 0, COMMANDER, command));
 			}
@@ -1379,7 +1494,10 @@ public final class FieldBattles {
 		Host host = b.host(h);
 		Vec3 line = b.line(h);
 		BlockPos mid = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(line));
-		if (host.has(H_WORKS) || !level.isPositionEntityTicking(mid) || Board.inPlainView(level, mid)) {
+		Faction works = Factions.get(level.getServer(), host.lead);
+		if (host.has(H_WORKS) || works == null || !works.type().isRealm() || host.has(H_REBELS) || !level.isPositionEntityTicking(mid)
+			|| Board.inPlainView(level, mid)) {
+			// ((a camp's band or a rising's townsfolk put up no works))
 			return;
 		}
 		host.set(H_WORKS);
@@ -1703,17 +1821,40 @@ public final class FieldBattles {
 			Vec3 spot = at.add(right.scale((random.nextDouble() - 0.5) * BLOCK_WIDE * 0.8)).subtract(ahead.scale(random.nextDouble() * 3.0));
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(spot));
 			BlockPos goal = BlockPos.containing(b.line(1 - p.host()));
-			PathfinderMob mob = switch (p.kind()) {
-				case ARCHER -> archer(level, f, ground, yaw);
-				case CASTER -> caster(level, f, ground);
-				case COMMANDER -> commander(level, b, host, f, ground, yaw);
-				default -> {
-					Worker w = WarParties.soldier(level, f, ground, yaw, goal);
-					yield w == null ? null : w.mob();
+			if (p.kind() == BEAST) {
+				// (Andy's o1, o4) a war barrel, an ogre, a froglin, a redstone golem, a ravager: in the field with its host
+				char letter = (char)p.engine();
+				PathfinderMob beast = FieldMusters.beast(level, b, host, letter, ground, yaw);
+				if (beast != null) {
+					Unit u = new Unit(beast.getUUID(), p.host(), p.band(), BEAST, p.slot());
+					u.beast = letter;
+					live.put[p.host()]++;
+					live.lastPut = now;
+					enlist(live, u);
 				}
-			};
+				continue;
+			}
+			PathfinderMob mob;
+			if (!f.type().isRealm() && f.type() != FactionType.VILLAGE) {
+				// (Andy's o1-o2) a camp's: its own kind, a chief at its head
+				mob = FieldMusters.member(level, b, host, p.kind(), f, ground, yaw, goal, live.put[p.host()]);
+			} else {
+				mob = switch (p.kind()) {
+					case ARCHER -> archer(level, f, ground, yaw);
+					case CASTER -> caster(level, f, ground);
+					case COMMANDER -> commander(level, b, host, f, ground, yaw);
+					default -> {
+						Worker w = WarParties.soldier(level, f, ground, yaw, goal);
+						yield w == null ? null : w.mob();
+					}
+				};
+			}
 			if (mob == null) {
 				continue;
+			}
+			if (host.has(H_REBELS) && p.kind() != CASTER) {
+				// (Andy's o3) the risers come in their own clothes, with what their trade took up
+				FieldMusters.rebel(level, mob);
 			}
 			mob.setHomeTo(ground, Raids.RAID_HOME_RADIUS);
 			if (p.kind() == CREW) {
@@ -1856,6 +1997,10 @@ public final class FieldBattles {
 			for (int j = 0; j < standing.size(); j++) {
 				if (standing.get(j).host != u.host && bodies.get(j).distanceToSqr(e) < SELF_DEFENCE * SELF_DEFENCE) {
 					u.pressed = true;
+					if (e instanceof Mob m && bodies.get(j) instanceof LivingEntity foe && Comrades.target(m) == null) {
+						// ((Andy's o1-o3) whoever he'd not go for by himself, a rising's own townsmen, a camp's rivals: the one at him)
+						Comrades.aim(m, foe);
+					}
 					break;
 				}
 			}
@@ -1873,6 +2018,11 @@ public final class FieldBattles {
 	private static void fall(ServerLevel level, Battle b, Live live, Unit u) {
 		u.fallen = true;
 		Host host = b.host(u.host);
+		if (u.kind == BEAST) {
+			// (a beast down is one fewer of it; it doesn't break the host's nerve)
+			host.kit.computeIfPresent(String.valueOf(u.beast), (k, v) -> Math.max(0, v - 1));
+			return;
+		}
 		if (u.kind == COMMANDER) {
 			host.set(H_COMMANDER_DOWN);
 			return;
@@ -2056,8 +2206,26 @@ public final class FieldBattles {
 				where = new Slot(slot.host(), ARCHER, slot.right(), slot.back() + ARCHERS_FALL_BACK);
 			}
 			Vec3 anchor = anchor(b, live, where);
+			if (b.host(slot.host()).has(H_CROWD) && slot.kind() != COMMANDER) {
+				// (Andy's o2) a crowd: each about the place as he likes, no ranks
+				if (steer) {
+					crowd(members, anchor);
+				}
+				continue;
+			}
 			int shape = slot.kind() == COMMANDER ? Formations.COLUMN : Formations.LINE;
 			Formations.drill(level, members, shape, anchor, b.facing(slot.host()), steer, anchor);
+		}
+	}
+
+	/** A crowd's men each walked to his own spot about {@code anchor} (the same each time), when he's strayed from it. */
+	private static void crowd(List<PathfinderMob> members, Vec3 anchor) {
+		for (PathfinderMob m : members) {
+			long h = m.getUUID().getLeastSignificantBits();
+			double x = anchor.x + ((h & 0xFF) / 255.0 - 0.5) * CROWD_WIDE, z = anchor.z + (((h >> 8) & 0xFF) / 255.0 - 0.5) * CROWD_DEEP;
+			if (m.distanceToSqr(x, m.getY(), z) > CROWD_STRAY * CROWD_STRAY && (m.getNavigation().isDone() || m.tickCount % 40 == 0)) {
+				m.getNavigation().moveTo(x, anchor.y, z, 0.9);
+			}
 		}
 	}
 
@@ -2193,19 +2361,24 @@ public final class FieldBattles {
 		long now = level.getGameTime();
 		b.winner = winner;
 		Host won = b.host(winner), lost = b.host(1 - winner);
-		// (Andy's w8) a won field counts for more than its kills; a commander brought down, as a leader killed
-		int bonus = b.great() ? WIN_KILLS * 2 : WIN_KILLS;
-		Wars.credit(server, b.war, won.side, lost.fallen + bonus, lost.has(H_COMMANDER_DOWN) ? 1 : 0, 0, 0);
-		Wars.credit(server, b.war, lost.side, won.fallen, won.has(H_COMMANDER_DOWN) ? 1 : 0, 0, 0);
-		book.rest.put(b.war + "|" + lost.side, now + REST_TICKS);
-		War war = WarData.war(server, b.war);
-		if (war != null && GreatWars.great(server, war)) {
-			book.next.put(Integer.toString(b.war), now + EVERY_TICKS / 2);
+		War war = b.kind() == K_WAR ? WarData.war(server, b.war) : null;
+		if (b.kind() == K_WAR) {
+			// (Andy's w8) a won field counts for more than its kills; a commander brought down, as a leader killed
+			int bonus = b.great() ? WIN_KILLS * 2 : WIN_KILLS;
+			Wars.credit(server, b.war, won.side, lost.fallen + bonus, lost.has(H_COMMANDER_DOWN) ? 1 : 0, 0, 0);
+			Wars.credit(server, b.war, lost.side, won.fallen, won.has(H_COMMANDER_DOWN) ? 1 : 0, 0, 0);
+			book.rest.put(b.war + "|" + lost.side, now + REST_TICKS);
+			if (war != null && GreatWars.great(server, war)) {
+				book.next.put(Integer.toString(b.war), now + EVERY_TICKS / 2);
+			} else {
+				book.next.put(Integer.toString(b.war), now + EVERY_TICKS);
+			}
 		} else {
-			book.next.put(Integer.toString(b.war), now + EVERY_TICKS);
+			// (Andy's o1-o7) what it settles, outside a war
+			FieldMusters.decided(level, book, b, winner, now);
 		}
 		Faction w = Factions.get(server, won.lead), l = Factions.get(server, lost.lead);
-		RoadWord.word(level, "battle_won", "@" + (w == null ? "?" : w.name()), "", "@" + (l == null ? "?" : l.name()), "", b.field, won.fallen + lost.fallen);
+		RoadWord.word(level, FieldMusters.word(b, winner), "@" + (w == null ? "?" : w.name()), "", "@" + (l == null ? "?" : l.name()), "", b.field, won.fallen + lost.fallen);
 		JaymosKingdoms.LOGGER.info("[field] battle {} won by {} ({} fell, {} fell){}", b.id, w == null ? "?" : w.name(), won.fallen, lost.fallen,
 			live != null ? " (seen)" : "");
 		// (Andy's p5) those who fought on the winning side rewarded
