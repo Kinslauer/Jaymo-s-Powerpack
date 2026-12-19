@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3790 Still corpses rest easy on the server (Kitchen, 2026-12-19)
+- [ ] #3789 Belt keys with no belt worn name no lock (Powers, Kingdoms, 2026-12-19)
+- [ ] #3788 New-world lag fixes: pregen save, lodges, crocodiles, signposts (Kingdoms, 2026-12-19)
 - [ ] #3787 hold middle mouse to hail, hails through grates and thin walls (Powers, Kingdoms, 2026-12-19)
 - [ ] #3786 guard flick - locked on, F held, flick up or down for high or low guard (Powers, 2026-12-18)
 - [ ] #3785 no copy of you left lying when struck while left for dead (Powers, 2026-12-18)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3731 Plate carriers come only off the body (Powers, Kingdoms, 2026-12-18)
 - [ ] #3730 TaCZ reloads at your pace (Powers, Kingdoms, 2026-12-18)
 - [ ] #3729 The quickest NPC moves are for the best fighters (Kingdoms, 2026-12-18)
-- [ ] #3728 foes don't get you up, robbing reads as robbing, whom people serve (Kingdoms, 2026-12-18)
-- [ ] #3727 players twice as hard to bring down (Powers, 2026-12-18)
-- [ ] #3726 Silent world through the far-start wait (Kingdoms, 2026-12-18)
-- …and 1680 older ones.
+- …and 1683 older ones.
 
 ## Health
 
