@@ -28264,3 +28264,9 @@ More field battles outside wars, on the same drawing up, camps, volleys, charges
 - A player's house commission kept its site and the town's storehouse loaded (every villager in them ticking) with nobody there, and each builder kept his own chunk loaded even asleep. Now the land is kept loaded only while a player is within 128 blocks of the site, the storehouse or the builder, never while the commission is stalled waiting for materials, and never by a sleeping builder (`HouseSites`, `Construction`).
 - A house goes up only while someone's near; it carries on where it stopped when you come back.
 - Built by PR checks; not played.
+
+## 0.23.61 (2026-12-19): Tree stumps and chopped logs keep their pieces instead of rebuilding them every frame (#3848)
+
+- Looks exactly the same: the same model pieces in the same order (picked by the same seed), the same bark and end-grain textures, the same tint and light.
+- Less work per frame near felled trees: each stump or chopped log in view no longer looks up its biome, makes a new list, seeds a new random and collects its model's pieces every frame. They're worked out once and kept until its log, its model (after a resource reload) or its place changes; a stump that's broken, unloaded or left behind with its world drops out on its own (`ChoppedLogRenderer`).
+- Built by PR checks; not played.
