@@ -154,8 +154,20 @@ public final class Ui {
 			window(graphics, x, y, w, h);
 			return;
 		}
+		if (highContrast()) {
+			// the game's High Contrast (Options, Accessibility): a solid panel with a bright edge (Andy's accessibility picks, 2026-12-19)
+			graphics.fill(x, y, x + w, y + h, 0xFF000000 | fill);
+			graphics.outline(x, y, w, h, 0xFFFFFFFF);
+			graphics.fill(x, y, x + w, y + 2, 0xFF000000 | accent);
+			return;
+		}
 		graphics.fill(x, y, x + w, y + h, fill);
 		graphics.fill(x, y, x + w, y + 2, accent);
+	}
+
+	/** Whether the game's High Contrast option is on (Options, Accessibility). */
+	public static boolean highContrast() {
+		return net.minecraft.client.Minecraft.getInstance().options.highContrast().get();
 	}
 
 	/** The thin gold of {@link #frame}. */

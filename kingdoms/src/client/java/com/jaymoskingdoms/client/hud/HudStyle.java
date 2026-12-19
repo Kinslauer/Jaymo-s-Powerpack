@@ -38,6 +38,12 @@ public final class HudStyle {
 
 	/** A plate with an optional rim (0: none). */
 	public static void plate(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int fill, int rim) {
+		if (net.minecraft.client.Minecraft.getInstance().options.highContrast().get()) {
+			// the game's High Contrast (Options, Accessibility): a nearly solid plate, its rim bright (Andy's accessibility picks, 2026-12-19)
+			graphics.fill(x, y, x + w, y + h, 0xE0000000 | (fill & 0xFFFFFF));
+			graphics.outline(x, y, w, h, rim == 0 || rim == RIM_DIM || rim == LOCKED_RIM ? 0xFF808080 : opaque(rim) | 0xFF000000);
+			return;
+		}
 		graphics.fill(x, y, x + w, y + h, fill);
 		if (rim != 0) {
 			graphics.outline(x, y, w, h, rim);
