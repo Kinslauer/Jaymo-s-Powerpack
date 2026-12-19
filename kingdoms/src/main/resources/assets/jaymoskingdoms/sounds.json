@@ -9030,5 +9030,11 @@
 			"jaymoskingdoms:tavern/bell_1",
 			"jaymoskingdoms:tavern/bell_2"
 		]
+	},
+	"whip_crack": {
+		"subtitle": "subtitles.jaymoskingdoms.whip_crack",
+		"sounds": [
+			"jaymoskingdoms:gaol/whip_crack"
+		]
 	}
 }

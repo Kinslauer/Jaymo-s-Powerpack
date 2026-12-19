@@ -65,7 +65,9 @@ abstract class McaEquipmentMixin {
 		// (and the pack's blade or bow it took in hand for this fight: WeaponSense)
 		// (and a dodger's hands while it has gear on its back: never a second shield, DualBlades)
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
-			&& !com.jaymoskingdoms.WeaponSense.keeps(villager, slot) && !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack)) {
+			&& !com.jaymoskingdoms.WeaponSense.keeps(villager, slot) && !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack)
+			// (and a flogger's whip, while the flogging lasts: CourtWhips)
+			&& !com.jaymoskingdoms.CourtWhips.keeps(villager, slot)) {
 			// (a recruit is armed only from their pack: Ranks; a settlement's guard with the blade it paid for: GuardKit)
 			// (and one a player disarmed only from their pack too: Downed)
 			// (and what it held is put by, not lost, and a put-by blade of the same kind comes back to hand: Holsters)
@@ -84,7 +86,8 @@ abstract class McaEquipmentMixin {
 		// (nor the future's people's gear taken off: FutureWear)
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.FutureWear.keeps(villager, slot)
 			&& !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
-			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
+			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)
+			&& !com.jaymoskingdoms.CourtWhips.keeps(villager, slot)) {
 			// (a weapon or shield its hands give up off duty is put by on its body, not lost: Holsters)
 			villager.setItemSlot(slot, com.jaymoskingdoms.Holsters.change(villager, slot, Downed.owned(villager, slot, com.jaymoskingdoms.Ranks.owned(villager, stack))));
 		}
@@ -94,7 +97,8 @@ abstract class McaEquipmentMixin {
 	private void jaymoskingdoms$handStays(VillagerEntityMCA villager, InteractionHand hand, ItemStack stack) {
 		EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
 		if (!FrontierWear.keeps(villager, slot, villager.isGuard()) && !com.jaymoskingdoms.Ranks.keeps(villager, slot, stack)
-			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)) {
+			&& !com.jaymoskingdoms.DualBlades.keeps(villager, slot, stack) && !com.jaymoskingdoms.Parasols.keepsHand(villager, slot, stack)
+			&& !com.jaymoskingdoms.CourtWhips.keeps(villager, slot)) {
 			// (off duty, the hands empty: what they held is put by on the body, not lost: Holsters)
 			villager.setItemInHand(hand, com.jaymoskingdoms.Holsters.change(villager, slot, stack));
 		}

@@ -263,6 +263,18 @@ final class Breakouts {
 		return null;
 	}
 
+	/** Whether {@code id} is out of a cell of {@code realm}'s (and not found yet, or hunted). */
+	static boolean outOf(MinecraftServer server, UUID id, int realm) {
+		Slip s = slips(server).get(id.toString());
+		return s != null && s.realm() == realm;
+	}
+
+	/** Whether the jailer was paid to look the other way while {@code id} goes (Gaols lets them through the stair door). */
+	static boolean lookedAway(MinecraftServer server, UUID id, long now) {
+		Slip s = slips(server).get(id.toString());
+		return s != null && !s.found() && s.notBefore() > now;
+	}
+
 	/** Whether {@code pos} is in cell {@code cell} of {@code g} (a village's pit: by its spot). */
 	static boolean inCell(Gaols.Gaol g, int cell, BlockPos pos) {
 		return g.pit() ? pos.distSqr(g.at()) <= 4.0 : g.cellOf(pos) == cell;
@@ -664,6 +676,16 @@ final class Breakouts {
 		BlockPos pos = hit.getBlockPos();
 		if (!level.getBlockState(pos).is(Blocks.IRON_DOOR)) {
 			return InteractionResult.PASS;
+		}
+		Gaols.Gaol stair = Gaols.stairAt(level, pos);
+		if (stair != null) {
+			// (Andy's pick j2) the door at the foot of the stair picks like a cell's, and stays open
+			if (!KneelFirst.ready(sp, "lock")) {
+				return InteractionResult.FAIL;
+			}
+			BlockPos low = stair.stairDoor();
+			Lockpicking.startGame(sp, low, Lockpicking.Kind.PIN, StoryHard.CELL_LEVEL, low.asLong() ^ 0x5717D00L, () -> Gaols.unbar(level, stair));
+			return InteractionResult.SUCCESS;
 		}
 		Gaols.At at = Gaols.doorAt(level, pos);
 		Gaols.Gaol g = at != null ? at.gaol() : null;

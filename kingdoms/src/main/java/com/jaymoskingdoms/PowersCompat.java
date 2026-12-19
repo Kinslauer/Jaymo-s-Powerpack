@@ -430,6 +430,32 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- a body's flinch (Powers' HitReactions: the part struck twitches; CourtWhips' lashes) ----
+	private static boolean lookedForTwitch;
+	private static java.lang.invoke.@Nullable MethodHandle hitTwitch;
+
+	/** {@code body} flinches from {@code by}'s blow, at least a clear twitch, whatever harm it did. Nothing without Powers. */
+	static void twitch(LivingEntity body, @Nullable LivingEntity by) {
+		if (!lookedForTwitch) {
+			lookedForTwitch = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					hitTwitch = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.HitReactions"), "twitch",
+						java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no HitReactions.twitch", e);
+				}
+			}
+		}
+		if (hitTwitch != null) {
+			try {
+				hitTwitch.invoke(body, by);
+			} catch (Throwable t) {
+				JaymosKingdoms.LOGGER.debug("HitReactions.twitch failed", t);
+			}
+		}
+	}
+
 	// ---- guard lines (Powers' GuardStances: people hold a high, middle or low guard; NpcGuardLines) ----
 	private static boolean lookedForGuardLines;
 	private static java.lang.invoke.@Nullable MethodHandle npcLine, lineAgainst, lineOpenness;

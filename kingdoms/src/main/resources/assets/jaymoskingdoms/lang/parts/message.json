@@ -788,7 +788,7 @@
   "message.jaymoskingdoms.bust.sentence": "Caught by %s's guard for %s: you're sentenced to %s.",
   "message.jaymoskingdoms.bust.confiscated": "They take your contraband (%s).",
   "message.jaymoskingdoms.bust.cells": "You're thrown in the cells for %s minutes. Dig out and you're an outlaw.",
-  "message.jaymoskingdoms.bust.released": "Your time is served. %s's guards let you out.",
+  "message.jaymoskingdoms.bust.released": "Your time is served. %s's jailer lets you out and walks you up the stair.",
   "message.jaymoskingdoms.bust.escaped": "You've broken out of %s's cells. Every guard there wants you now.",
   "message.jaymoskingdoms.bust.time": "In the cells: %s:%s left",
   "message.jaymoskingdoms.bust.yielding": "Yielding to the guard...",
