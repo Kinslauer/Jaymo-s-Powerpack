@@ -180,6 +180,7 @@
     {
       "id": "hearthstead:ruins_viking",
       "required": false
-    }
+    },
+    "jaymoskingdoms:fen_manor"
   ]
 }

@@ -297,6 +297,15 @@ public final class KingdomEvents {
 				return k;
 			}
 		}
+		// a laid fen manor claimed with its deed: the house the seat (HauntedManors)
+		StructureStart manor = kind == null ? HauntedManors.claimable(level, capital) : null;
+		if (manor != null) {
+			Faction k = foundIn(level, capital, manor);
+			if (k != null) {
+				HauntedManors.crowned(level, manor);
+				return k;
+			}
+		}
 		Seats.Found village = Seats.structureAt(level, capital, Seats::village);
 		StructureStart start = village.status() == Seats.Status.FOUND ? village.start() : null;
 		if (kind == null && start != null) {
@@ -340,8 +349,9 @@ public final class KingdomEvents {
 			return null;
 		}
 		Faction kingdom = create(level, bell);
-		// (a castle town, or a wild lost castle a player claims: the castle there is the seat)
-		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean || p instanceof SeatCompounds.BookCastle);
+		// (a castle town, a wild lost castle or a fen manor a player claims: the castle or house there is the seat)
+		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean || p instanceof SeatCompounds.BookCastle)
+			|| HauntedManors.manor(village);
 		Castle.Keep keep = castleTown ? null : GrandSeats.beside(level, kingdom, bell, village.getBoundingBox());
 		Seats.Room store = pick.store();
 		String seatName;

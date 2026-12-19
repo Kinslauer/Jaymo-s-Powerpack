@@ -1,0 +1,22 @@
+{
+ "area": "area/manor",
+ "out": "fen_manor.nbt",
+ "origin": [
+  -160,
+  40,
+  -180
+ ],
+ "box": [
+  -136,
+  -84,
+  -146,
+  -88
+ ],
+ "bottom": 58,
+ "top": 107,
+ "floor": 64,
+ "margin": 3,
+ "data_version": 3847,
+ "keep_trees": true,
+ "folk": []
+}
