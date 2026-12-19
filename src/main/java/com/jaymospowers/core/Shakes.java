@@ -32,9 +32,10 @@ public final class Shakes {
 
 	/**
 	 * Server → client: shake your screen. {@code strength} in degrees at the peak, over {@code ticks}; {@code from} the
-	 * spot it came from (the view is kicked away from it), or null for a shake from nowhere in particular.
+	 * spot it came from (the view is kicked away from it), or null for a shake from nowhere in particular. {@code hurt}: a
+	 * blow the player took ({@code Impacts}), which the game's Damage Tilt slider scales on their side (Andy's accessibility picks, 2026-12-19).
 	 */
-	public record Shake(float strength, int ticks, Vec3 from) implements CustomPacketPayload {
+	public record Shake(float strength, int ticks, Vec3 from, boolean hurt) implements CustomPacketPayload {
 		public static final Type<Shake> TYPE = new Type<>(JaymosPowers.id("screen_shake"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Shake> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -44,8 +45,9 @@ public final class Shakes {
 				if (p.from != null) {
 					Vec3.STREAM_CODEC.encode(buf, p.from);
 				}
+				buf.writeBoolean(p.hurt);
 			},
-			buf -> new Shake(buf.readFloat(), buf.readVarInt(), buf.readBoolean() ? Vec3.STREAM_CODEC.decode(buf) : null));
+			buf -> new Shake(buf.readFloat(), buf.readVarInt(), buf.readBoolean() ? Vec3.STREAM_CODEC.decode(buf) : null, buf.readBoolean()));
 
 		@Override
 		public Type<Shake> type() {
@@ -73,8 +75,13 @@ public final class Shakes {
 	}
 
 	public static void send(ServerPlayer player, float strength, int ticks, Vec3 from) {
+		send(player, strength, ticks, from, false);
+	}
+
+	/** As {@link #send(ServerPlayer, float, int, Vec3)}; {@code hurt} for a blow the player took (see {@link Shake}). */
+	public static void send(ServerPlayer player, float strength, int ticks, Vec3 from, boolean hurt) {
 		if (strength > 0.02F) {
-			ServerPlayNetworking.send(player, new Shake(strength, Math.clamp(ticks, 1, MAX_TICKS), from));
+			ServerPlayNetworking.send(player, new Shake(strength, Math.clamp(ticks, 1, MAX_TICKS), from, hurt));
 		}
 	}
 
