@@ -625,6 +625,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Gaols.register();
 		GaolStair.register();
 		CourtWhips.register();
+		GuardDuty.register();
 		// held before the punishment: the charge sheet, the walk in, the evidence chest, the hearing and its paper, lashes, stocks
 		LOGGER.debug("hearing attachments: {} {} {} {} {} {} {} {} {}", Hearings.SHEET, Hearings.SAW, Hearings.GONE, Hearings.HUSHED,
 			Hearings.HELD, Hearings.WELTS, Hearings.KEPT, Hearings.ESCAPES, Hearings.CROOKS);

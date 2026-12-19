@@ -303,6 +303,11 @@ public final class Gaols {
 			return new BlockPos(this.at.getX() + r[0], this.hatch.getY() - 3, this.at.getZ() + r[1]);
 		}
 
+		/** (Andy's pick g5) The head of the jailer's bed in the guard room, where he sleeps the night. */
+		BlockPos bed() {
+			return this.at.offset(GUARD_X + ROOM_LEN - 2, 0, ROOM_HALF);
+		}
+
 		/** (Andy's pick w1) Where the court's whip hangs: in a frame on the guard room's north wall, by the key hook. */
 		BlockPos whipSpot() {
 			return this.at.offset(GUARD_X + 5, 1, -ROOM_HALF);
@@ -339,9 +344,9 @@ public final class Gaols {
 	/**
 	 * CALLED: down the corridor to one cell (a prisoner's scene, a wall heard dug at, a cellmate telling on someone:
 	 * {@link Breakouts}). LEAD: seeing one let go up the stair and out of the trapdoor (Andy's pick j2). DOOR: letting a
-	 * visitor through the stair door.
+	 * visitor through the stair door. SLEEP: in the guard room's bed for the night, after the evening meal (Andy's pick g5).
 	 */
-	private enum Duty { DOWN, POST, ROUNDS_OUT, ROUNDS_BACK, MEAL, CALLED, LEAD, DOOR }
+	private enum Duty { DOWN, POST, ROUNDS_OUT, ROUNDS_BACK, MEAL, CALLED, LEAD, DOOR, SLEEP }
 
 	/** On the Overworld: realms whose jailer died, and the day (the next is named the morning after, Andy's pick s1). Saved. */
 	static final AttachmentType<Map<String, Long>> JAILER_GONE = AttachmentRegistry.create(JaymosKingdoms.id("jailer_gone"),
@@ -359,6 +364,9 @@ public final class Gaols {
 	static final double FIND_BODY = 14.0, VISITOR_NEAR = 1.6;
 	static final int SEARCHERS = 3;
 	static final long SEARCH_STAY = 20L * 60, SEARCH_MOST = 20L * 60 * 5;
+	/** (g5) He lies down from this close to his bed; woken by a noise, he's up this long before he goes back to it. */
+	static final double SLEEP_REACH = 2.5;
+	static final long WOKEN_STAY = 20L * 60;
 
 	/** What a jailer is about (not saved: he starts at his post). */
 	private static final class Jailer {
@@ -374,6 +382,9 @@ public final class Gaols {
 		@Nullable UUID lead;
 		int leadStage;
 		long leadSince, said;
+		/** SLEEP: whether he lay down (so up again means woken); up after a noise, he goes back to bed after this. */
+		boolean abed;
+		long wokeUntil;
 	}
 
 	/** A guard sent down to search the cells (s2): whose, how far on (0 down, 1 searching, 2 back up), till when. */
@@ -818,7 +829,16 @@ public final class Gaols {
 	static boolean walking(ServerLevel level, Faction f) {
 		PathfinderMob jailer = jailerOf(level, f);
 		Jailer j = jailer == null ? null : JAILERS.get(jailer.getUUID());
-		return j != null && j.duty != Duty.POST && j.duty != Duty.DOWN;
+		return j != null && j.duty != Duty.POST && j.duty != Duty.DOWN && j.duty != Duty.SLEEP;
+	}
+
+	/**
+	 * (Andy's pick g5) Whether {@code who} is a jailer gone to bed for the night: the brain's schedule (a guard's day is
+	 * work till late, a night guard's work all night) doesn't get him up again ({@code VillagerWakeMixin}).
+	 */
+	public static boolean keptAsleep(net.minecraft.world.entity.LivingEntity who) {
+		Jailer j = JAILERS.get(who.getUUID());
+		return j != null && j.duty == Duty.SLEEP;
 	}
 
 	/**
@@ -835,6 +855,10 @@ public final class Gaols {
 		if (j.duty == Duty.CALLED && j.there < 0L) {
 			// (on his way to one already)
 			return j.called == cell;
+		}
+		if (j.duty == Duty.SLEEP) {
+			// (g5) a call wakes him: he gets up grumbling and goes
+			wake(level, jailer, j);
 		}
 		j.duty = Duty.CALLED;
 		j.called = cell;
@@ -1471,6 +1495,11 @@ public final class Gaols {
 		}
 	}
 
+	/** Whether {@code mob} is a guard sent down to search the cells (on duty: GuardDuty). */
+	static boolean searching(net.minecraft.world.entity.Entity mob) {
+		return SEARCHING.containsKey(mob.getUUID());
+	}
+
 	// ---- the stair door's comings and goings (Andy's picks j2, j3) ----------------------------------------------------
 
 	/**
@@ -1491,6 +1520,9 @@ public final class Gaols {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.gaol.unbarred", f.name()).withStyle(ChatFormatting.GRAY));
 			return;
 		}
+		if (j.duty == Duty.SLEEP) {
+			wake(level, jailer, j);
+		}
 		j.duty = Duty.LEAD;
 		j.lead = player.getUUID();
 		j.leadStage = 0;
@@ -1499,6 +1531,68 @@ public final class Gaols {
 		j.said = now;
 		GaolStair.forget(jailer);
 		say(level, jailer, "lead");
+	}
+
+	/** (Andy's pick g5) After the evening meal: when it's dark, abed till morning; a call or a noise gets him up. */
+	static boolean bedtime(long time) {
+		return time >= EVENING + MEAL_WINDOW || time < MORNING;
+	}
+
+	/** (g5) One step of the jailer's night: to his bed and into it; up at morning, or when something wakes him. */
+	private static void sleep(ServerLevel level, Gaol g, PathfinderMob jailer, Jailer j, long now, long time) {
+		if (!bedtime(time) || Downed.isDowned(jailer) || jailer.getTarget() != null) {
+			// morning (or a fight): up, and the day's rounds start fresh
+			if (jailer.isSleeping()) {
+				jailer.stopSleeping();
+			}
+			j.abed = false;
+			j.duty = Duty.POST;
+			j.since = now;
+			j.nextRounds = now + ROUNDS_EVERY;
+			return;
+		}
+		if (j.abed && !jailer.isSleeping()) {
+			// woken by something (a chest's creak, footsteps: ChestNoise speaks for those): up a while, then back to bed
+			if (!ChestNoise.roused(jailer)) {
+				say(level, jailer, "woken");
+			}
+			j.abed = false;
+			j.duty = Duty.POST;
+			j.since = now;
+			j.wokeUntil = now + WOKEN_STAY;
+			return;
+		}
+		if (jailer.isSleeping()) {
+			return;
+		}
+		BlockPos bed = g.bed();
+		BlockState state = level.getBlockState(bed);
+		boolean usable = state.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+			&& !state.getValue(net.minecraft.world.level.block.BedBlock.OCCUPIED);
+		if (!usable || now - j.since > STEP_GIVE_UP * 2) {
+			// (no bed, or someone in it, or he can't get to it: he dozes at his desk instead, awake)
+			j.duty = Duty.POST;
+			j.since = now;
+			j.wokeUntil = now + WOKEN_STAY * 10;
+			return;
+		}
+		if (jailer.distanceToSqr(Vec3.atBottomCenterOf(bed)) <= SLEEP_REACH * SLEEP_REACH) {
+			jailer.getNavigation().stop();
+			jailer.startSleeping(bed);
+			j.abed = true;
+		} else {
+			walk(jailer, bed);
+		}
+	}
+
+	/** (g5) {@code jailer} is got out of bed by a call or one let go: he grumbles and goes. */
+	private static void wake(ServerLevel level, PathfinderMob jailer, Jailer j) {
+		if (jailer.isSleeping()) {
+			jailer.stopSleeping();
+		}
+		j.abed = false;
+		j.wokeUntil = level.getGameTime() + WOKEN_STAY;
+		say(level, jailer, "woken");
 	}
 
 	/** (j2) One step of seeing someone up: up the stair, waiting for them when they lag; at the top, the trapdoor held open. */
@@ -1587,6 +1681,11 @@ public final class Gaols {
 
 	/** The realm's own people (a guard, a crook let go and not on the run) at the stair door: the jailer has it opened for them. */
 	private static void letThrough(ServerLevel level, Faction f, Gaol g, PathfinderMob jailer) {
+		Jailer j = JAILERS.get(jailer.getUUID());
+		if (j != null && j.duty == Duty.SLEEP) {
+			// (g5) asleep: nobody lets them through till morning, unless they wake him
+			return;
+		}
 		AABB door = new AABB(g.stairDoor()).inflate(1.6, 0.5, 1.6);
 		List<Worker> by = Workers.near(level, door, w -> w.mob() != jailer && w.mob().isAlive() && w.factionId() == f.id()
 			&& !Hearings.heldCrook(w.mob()) && !w.mob().hasAttached(Breakouts.FREED) && !Breakouts.outOf(level.getServer(), w.mob().getUUID(), f.id()));
@@ -1752,6 +1851,7 @@ public final class Gaols {
 				}
 			}
 			case LEAD -> lead(level, g, jailer, j, now);
+			case SLEEP -> sleep(level, g, jailer, j, now, time);
 			case DOOR -> {
 				// (j2) a visitor at the stair door: he goes and lets them through
 				if (jailer.distanceToSqr(Vec3.atBottomCenterOf(g.courtSide())) <= GaolStair.NEAR * GaolStair.NEAR || now - j.since > STEP_GIVE_UP) {
@@ -1777,6 +1877,13 @@ public final class Gaols {
 						say(level, jailer, "meal");
 						return;
 					}
+				}
+				if (bedtime(time) && now >= j.wokeUntil && !Hearings.busy(jailer) && jailer.getTarget() == null && !Downed.isDowned(jailer)) {
+					// (Andy's pick g5) after the evening meal he turns in, in the guard room's bed
+					j.duty = Duty.SLEEP;
+					j.abed = false;
+					j.since = now;
+					return;
 				}
 				if (now >= j.nextRounds) {
 					j.nextRounds = now + ROUNDS_EVERY;
