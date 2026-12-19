@@ -4966,3 +4966,10 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 
 - **Dual-wield guard lines**: the pair's clips rebuilt as in Powers: both blades crossed on every line (middle before the chest, high over the brow, low before the thighs), long and hanging with the off blade up by the chest (fiery_dual_*_guard*, parries).
 - Built; not played.
+
+## 0.9.64 (2026-12-19): Still corpses rest easy on the server (#3790)
+
+- A body lying still in calm water now floats asleep instead of being nudged awake every tick, so a lake full of corpses no longer costs the server time.
+- Sleeping bodies in still water check the water round them once a second instead of every tick; a body in a current, or one that's knocked, reacts at once as before.
+- `RigidParts`/`RagdollBody`: a body in water that no current or lava moves counts as settled (`afloat`), so it can sleep; `CorpseEntity.updateFluidInteraction` re-reads the fluid every 20 ticks while asleep and unpushed.
+- Built; not played.
