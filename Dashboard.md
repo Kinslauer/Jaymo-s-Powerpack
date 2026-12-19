@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 13:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 14:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3874 Vanilla+: the ] wheel can stay open without holding ] (Kitchen, 2026-12-19)
+- [ ] #3873 The shape and horse wheels follow Powers' Wheels setting (Kingdoms, 2026-12-19)
 - [ ] #3871 accessibility 3 - blow warning size, shot warnings (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3870 Hide Lightning Flashes softens our flashes too (Powers, 2026-12-19)
 - [ ] #3869 Colour-blind colours reach the Seismic Sense and plan ghosts (Kingdoms, 2026-12-19)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3811 Hitting back is self-defence; a Hollow is a monster (Kingdoms, 2026-12-19)
 - [ ] #3810 Air combo: foes hang at the top, you stay in reach (Powers, Kitchen, 2026-12-19)
 - [ ] #3809 Ready-made homesteads from PaleoTech's maps: a ranch, windmills and a mountain mill (Kingdoms, 2026-12-19)
-- [ ] #3808 Townsfolk panic and hide when there's bloodshed (Kingdoms, 2026-12-19)
-- [ ] #3807 Combat mode crosshair cleared: lock dot and arrows only (Powers, Kitchen, 2026-12-19)
-- …and 1731 older ones.
+- …and 1733 older ones.
 
 ## Health
 
