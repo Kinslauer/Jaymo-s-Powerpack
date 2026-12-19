@@ -185,6 +185,8 @@ final class Banners {
 			}
 			return;
 		}
+		// (Andy's field-battle pick o7) planted in the open by a lord: a challenge to be carried
+		FieldChallenges.planted(level, player, mine, pos, color);
 	}
 
 	/**

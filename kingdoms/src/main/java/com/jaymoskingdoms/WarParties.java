@@ -442,6 +442,10 @@ final class WarParties {
 	 */
 	static boolean villagerStep(ServerLevel level, Worker w) {
 		PathfinderMob mob = w.mob();
+		if (FieldChallenges.walking(mob)) {
+			// (Andy's field-battle pick o7) a herald come to carry a lord's challenge: walked to them
+			return true;
+		}
 		Boolean field = FieldBattles.step(level, w);
 		if (field != null) {
 			// (field battles) one of a battle's soldiers: the battle moves him

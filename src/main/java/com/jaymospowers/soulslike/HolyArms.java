@@ -47,6 +47,9 @@ public final class HolyArms {
 	}
 
 	static void init() {
+		// the life steal's wait, one entry a player, else kept for everyone who ever swung it
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BLOOD.remove(handler.player.getUUID()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> BLOOD.clear());
 		LIT = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("souls_lit"),
 			net.minecraft.core.component.DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC).build());
 		BLOODLETTER = weapon("bloodletter", BossArms.CRIMSON, 8, 1.6F, false, new SoulsWeapon.Moves()

@@ -11,13 +11,16 @@ import com.jaymoskitchen.pw.power.darktide.DarktideStatus;
 import com.jaymoskitchen.pw.stamina.Feathers;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -199,6 +202,8 @@ public final class Bash {
 	private static final Map<Mob, Long> NPC_NEXT = new WeakHashMap<>();
 	/** Since when each fighter has held its guard up (game time). */
 	private static final Map<LivingEntity, Long> GUARD_SINCE = new WeakHashMap<>();
+	/** Every mob loaded, so the look for NPCs at each other skips the rest (items, corpses, arrows...) rather than walking every entity. */
+	private static final Set<Mob> MOBS = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private Bash() {
 	}
@@ -226,6 +231,12 @@ public final class Bash {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> charge(context.player(), payload.what()));
 		ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (payload, context) -> playerKick(context.player()));
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob) {
+				MOBS.add(mob);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> MOBS.remove(entity));
 		ServerTickEvents.END_SERVER_TICK.register(Bash::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!blocked && taken > 0.0F && source.getEntity() instanceof LivingEntity && CHARGING.containsKey(entity)) {
@@ -241,6 +252,7 @@ public final class Bash {
 			NPC_MOVES.clear();
 			NPC_NEXT.clear();
 			GUARD_SINCE.clear();
+			MOBS.clear();
 		});
 	}
 
@@ -650,12 +662,18 @@ public final class Bash {
 			return;
 		}
 		// NPCs at each other (Andy, 2026-12-02: "why not each other?"): every fighter whose foe isn't a player, a few times a second
-		for (ServerLevel level : server.getAllLevels()) {
-			for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
-				if (entity instanceof Mob mob && mob.getTarget() instanceof LivingEntity foe && !(foe instanceof Player)
-					&& foe.level() == level && mob.distanceToSqr(foe) <= NPC_REACH * NPC_REACH && fighter(mob, foe)) {
-					respond(level, mob, foe);
-				}
+		// (gathered first: a move that kills can bring a mob into the world mid-walk)
+		List<Mob> near = new ArrayList<>();
+		for (Mob mob : MOBS) {
+			if (mob.getTarget() instanceof LivingEntity foe && !(foe instanceof Player) && foe.level() == mob.level()
+				&& mob.distanceToSqr(foe) <= NPC_REACH * NPC_REACH) {
+				near.add(mob);
+			}
+		}
+		for (Mob mob : near) {
+			if (mob.level() instanceof ServerLevel level && mob.getTarget() instanceof LivingEntity foe && !(foe instanceof Player)
+				&& foe.level() == level && mob.distanceToSqr(foe) <= NPC_REACH * NPC_REACH && fighter(mob, foe)) {
+				respond(level, mob, foe);
 			}
 		}
 	}

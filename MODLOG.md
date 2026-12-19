@@ -17522,3 +17522,43 @@ Andy's grand castle pick k2 (2026-12-19): "Port the ones that fit now".
 - The Master of the Abyss (Demon Lord), Z Fighter tyrants, Future mechs and Sky Tears kept their boss bar on your screen after you died, went to another dimension, or their chunk unloaded; it stayed until the boss died or you logged out. They now drop it when you stop seeing them, as the Aether bosses already did (`stopSeenByPlayer`).
 - The room and fight bars (ruin bosses, Reef King, web hive boss, Z Fighter invasions, Malgrin) now take off anyone who died or left the level (`core/BossBars.prune`).
 - Built by PR checks; not played.
+
+## 0.36.90 (2026-12-19): Quicksoil's speed cap costs less each tick (#3838)
+
+- The server's quicksoil check gathered every entity within 48 blocks of each player into a new set every tick, in every dimension, to slow the rare fast one on quicksoil. The search now keeps only entities on the ground and moving faster than the cap, so a normal tick builds nothing (`aether/QuicksoilSpeed`). Nothing changes in play.
+- Built by PR checks; not played.
+
+## 0.36.91 (2026-12-19): The caravan's sleeping giant snores again (#3840)
+
+- The sleeping giant on a Z Fighter caravan escort was meant to snore every 2 seconds but, in most sessions, never did: the check used the world's game time inside a walk paced by the server's tick count. It now uses the server's tick count (`power/zfighter/ZFighterEscorts`).
+- Built by PR checks; not played.
+
+## 0.36.92 (2026-12-19): Soul summons out of sight still count, and can be gathered back (#3844)
+
+- Soul Harvest forgot any summon not in your current dimension or in a loaded chunk: it could no longer be gathered back for its souls when you returned, and it stopped counting toward the 50-summon cap. Summons now leave the list only when they die, are gathered, or their hour is up (`soulslike/SoulHarvest`).
+- Built by PR checks; not played.
+
+## 0.36.93 (2026-12-19): Nanite folk's fighting no longer walks every entity each tick (#3846)
+
+- Nothing changes in play. The Mad Tinkerer and the Swarm folk long-punch, barrage and rise over walls as before; the server keeps a list of the nanite bodies loaded instead of looking over every entity in the world each tick to find them, and looks the whole world over once a second only for a body given a nanite tag after it came in (such a body can start fighting the nanites' way up to a second after it's tagged) (`power/nanite/server/NanoNpcs`).
+- Built by PR checks; not played.
+
+## 0.36.94 (2026-12-19): Small Powers lists are emptied when they're done with (#3852)
+
+- A player leaving drops their grab lockout and "too strong" note (`combat/Seize`), the Ruinblade's omnivamp wait (`soulslike/BossArms`) and the Bloodletter's life steal wait (`soulslike/HolyArms`); the wither skull count toward a charged skull is kept over a rejoin and cleared when the server stops (`soulslike/DarkArms`). Leaving a server or world releases the painted face textures, which are painted again from the skin when needed (`client/face/PlayerFaces`). Nothing changes in play.
+- Built by PR checks; not played.
+
+## 0.36.95 (2026-12-19): The Strand: a ruined seaside district past Los Perrito (#3857)
+
+Andy's grand castle pick m2 (2026-12-19): "The future: a ruined seaside district on the coast past Los Perrito, with
+hordes, like the city".
+- Just south of the city map's edge in the Chrono future (32 blocks past it, around x 0, z 1568) stands the Strand:
+  PaleoTech's Seaside Plaza seafront, 650 blocks of it. A row of about 25 shops, the hall over the square, the old tram
+  road, the beach, and the fairground pier out over a drowned bay. The ruined city runs right up to the shops' backs.
+- It decays like the city does: broken glass, dead lights, moss, wrecked cars. Some of its barrels and chests hold the
+  city's household goods, food or scrap.
+- Three dead hives always nest in its row of shops (and the city's own hives can turn up there too), so waves of the
+  dead come at anyone who goes there, as in the city.
+- World generation: it appears in futures whose chunks there haven't been made yet. Credits in
+  `licenses/paleotech/CREDITS.md`.
+- Built; not played.

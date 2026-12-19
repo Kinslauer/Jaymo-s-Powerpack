@@ -52,6 +52,22 @@ public final class PlayerFaces {
 
 	/** Per skin: its painted faces (index {@link #index}), or an empty array when its eyes can't be found. */
 	private static final Map<Identifier, Identifier[]> PAINTED = new HashMap<>();
+	private static boolean hooked;
+
+	/** Releases every painted face texture and forgets them (they're painted again from the skin when next needed). */
+	private static void forget() {
+		for (Identifier[] faces : PAINTED.values()) {
+			if (faces == null) {
+				continue;
+			}
+			for (Identifier id : faces) {
+				if (id != null) {
+					Minecraft.getInstance().getTextureManager().release(id);
+				}
+			}
+		}
+		PAINTED.clear();
+	}
 	private static int made;
 	/** Per entity id: when it last looked about, and which way its pupils went. */
 	private static final Map<Integer, long[]> LOOKED = new HashMap<>();
@@ -60,6 +76,11 @@ public final class PlayerFaces {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		if (!hooked) {
+			hooked = true;
+			// leaving a server or world: the painted faces (six textures a skin) are let go, else every skin ever seen stays in memory
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(PlayerFaces::forget));
+		}
 		if (!(entity instanceof Player player) || !(state instanceof AvatarRenderState avatar) || state.deathTime > 0.0F
 			|| com.jaymoskitchen.client.corpse.ClosedEyes.closed(state)) {
 			state.setData(KEY, null);

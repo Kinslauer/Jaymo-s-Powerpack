@@ -1,7 +1,10 @@
 package com.jaymoskingdoms;
 
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -10,6 +13,7 @@ import java.util.UUID;
 import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +34,15 @@ public final class Factions {
 	static final AttachmentType<Map<String, Castle.Keep>> KEEPS = AttachmentRegistry.create(JaymosKingdoms.id("keeps"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Castle.Keep.CODEC)));
 
+	/** The lookup tables of the stored list last read (see {@link Index}). */
+	private static volatile @Nullable Index index;
+
 	private Factions() {
+	}
+
+	static void register() {
+		// (the tables hold the old world's factions until the next lookup; a world closed lets them go now)
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> index = null);
 	}
 
 	public static Castle.@Nullable Keep keep(MinecraftServer server, int id) {
@@ -64,12 +76,21 @@ public final class Factions {
 	}
 
 	public static @Nullable Faction get(MinecraftServer server, int id) {
-		for (Faction f : all(server)) {
-			if (f.id() == id) {
-				return f;
+		List<Faction> all = all(server);
+		Index index = index(all);
+		Int2ObjectOpenHashMap<Faction> byId = index.byId;
+		if (byId == null) {
+			if (index.idReads++ == 0) {
+				for (Faction f : all) {
+					if (f.id() == id) {
+						return f;
+					}
+				}
+				return null;
 			}
+			byId = index.byId();
 		}
-		return null;
+		return byId.get(id);
 	}
 
 	public static @Nullable Faction byName(MinecraftServer server, String name) {
@@ -111,13 +132,96 @@ public final class Factions {
 			return null;
 		}
 		ChunkPos chunk = ChunkPos.containing(pos);
-		for (Faction f : all(server)) {
-			// (in a stacked world a realm's land is its own band's: the ground under a sky kingdom is not its land)
-			if (f.claims(chunk) && Stacked.band(server, f.seat().getY()) == Stacked.band(server, pos.getY())) {
+		List<Faction> all = all(server);
+		Index index = index(all);
+		Long2ObjectOpenHashMap<Faction[]> byChunk = index.byChunk;
+		if (byChunk == null) {
+			if (index.chunkReads++ == 0) {
+				for (Faction f : all) {
+					// (in a stacked world a realm's land is its own band's: the ground under a sky kingdom is not its land)
+					if (f.claims(chunk) && Stacked.band(server, f.seat().getY()) == Stacked.band(server, pos.getY())) {
+						return f;
+					}
+				}
+				return null;
+			}
+			byChunk = index.byChunk();
+		}
+		Faction[] claimants = byChunk.get(chunk.pack());
+		if (claimants == null) {
+			return null;
+		}
+		int band = Stacked.band(server, pos.getY());
+		for (Faction f : claimants) {
+			if (Stacked.band(server, f.seat().getY()) == band) {
 				return f;
 			}
 		}
 		return null;
+	}
+
+	/** The tables for {@code all}, the stored list (new ones whenever the list stored has changed). */
+	private static Index index(List<Faction> all) {
+		Index i = index;
+		if (i == null || i.list != all) {
+			i = new Index(all);
+			index = i;
+		}
+		return i;
+	}
+
+	/**
+	 * Lookup tables for one stored list of factions: by id for {@link #get}, by claimed chunk for {@link #at}. Every
+	 * change stores a new list ({@link #put}; a load reads a new one), and the stored lists are never changed in place,
+	 * so tables kept against the very list they were made from can't go stale. Each table is made on the second lookup
+	 * of its kind in the same list (the first walks the list as before): {@link #update} reads and stores at once, and a
+	 * run of updates would otherwise make tables only to throw them away. Built off to the side and published whole, so a
+	 * read from another thread at worst makes its own.
+	 */
+	private static final class Index {
+		final List<Faction> list;
+		volatile int idReads;
+		volatile int chunkReads;
+		volatile @Nullable Int2ObjectOpenHashMap<Faction> byId;
+		volatile @Nullable Long2ObjectOpenHashMap<Faction[]> byChunk;
+
+		Index(List<Faction> list) {
+			this.list = list;
+		}
+
+		/** Id → faction (the first in the list with that id, as the walk found it). */
+		Int2ObjectOpenHashMap<Faction> byId() {
+			Int2ObjectOpenHashMap<Faction> map = new Int2ObjectOpenHashMap<>(this.list.size());
+			for (Faction f : this.list) {
+				if (!map.containsKey(f.id())) {
+					map.put(f.id(), f);
+				}
+			}
+			this.byId = map;
+			return map;
+		}
+
+		/** Packed chunk → the standing factions claiming it, in list order (the walk took the first in the right band). */
+		Long2ObjectOpenHashMap<Faction[]> byChunk() {
+			Long2ObjectOpenHashMap<Faction[]> map = new Long2ObjectOpenHashMap<>();
+			for (Faction f : this.list) {
+				if (f.fallen()) {
+					continue;
+				}
+				for (long chunk : f.claims()) {
+					Faction[] claimants = map.get(chunk);
+					if (claimants == null) {
+						map.put(chunk, new Faction[] {f});
+					} else if (claimants[claimants.length - 1] != f) {
+						Faction[] more = Arrays.copyOf(claimants, claimants.length + 1);
+						more[claimants.length] = f;
+						map.put(chunk, more);
+					}
+				}
+			}
+			this.byChunk = map;
+			return map;
+		}
 	}
 
 	/**

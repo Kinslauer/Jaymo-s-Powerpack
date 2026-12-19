@@ -1,0 +1,11 @@
+{
+  "structures": [
+    {
+      "structure": "jaymospowers:strand",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "jaymospowers:strand_starts"
+  }
+}

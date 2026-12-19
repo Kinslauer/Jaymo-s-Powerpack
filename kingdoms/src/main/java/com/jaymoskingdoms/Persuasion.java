@@ -63,6 +63,12 @@ public final class Persuasion {
 	private static final Map<UUID, Deal> DEALS = new HashMap<>();
 	private static final Map<String, Long> TRIED = new HashMap<>();
 
+	/** The server stopped: deals and tries don't carry into the next world opened (JaymosKingdoms). */
+	static void clear() {
+		DEALS.clear();
+		TRIED.clear();
+	}
+
 	private Persuasion() {
 	}
 

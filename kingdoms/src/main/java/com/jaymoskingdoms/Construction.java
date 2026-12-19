@@ -278,7 +278,7 @@ public final class Construction {
 		HouseOrders.Order order = order(level, l);
 		if (order != null) {
 			// (out at a far site, the land round him stays loaded)
-			HouseSites.keepBuilder(level, b);
+			HouseSites.keepBuilder(level, b, order);
 		}
 		BlockPos home = order != null && order.far ? p.origin() : Builders.depot(f);
 		if (!job.working || !home.equals(job.home)) {

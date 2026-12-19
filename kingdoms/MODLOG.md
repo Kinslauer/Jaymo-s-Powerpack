@@ -28199,3 +28199,82 @@ As a host musters for a field battle (its camp the evening before, or drawing up
 - The pack's ocean monuments are now YUNG's rebuilt ones (Better Ocean Monuments), and the base game's no longer
   appear. When the Explorer wayfarer names an ocean monument, it is now one of those.
 - Built; not played.
+
+## 0.23.51 (2026-12-19): Timers that only worked in some sessions now work every session (#3839)
+
+- Twenty checks ran inside a handler paced by the server's tick count but tested the world's game time. The two clocks are a fixed, random distance apart each session, so these mostly never fired: steading folk never set out on trade trips, a companion never walked to its seat by the fire (so never asked), vampire mobs never went to their coffins, camp lookouts never dozed, camp work parties never swung or made a sound, a steading's larder chests were read once per session, an envoy who drifted far from the far court's hall was never walked back, a beaten rival's "downed" line never played, and Ki and horsemanship clean-ups never ran. A searching MCA guard's patrol kept pulling it off the search. Envoys, couriers, camp searchers, captors, vigil keepers, mill horses, steading travellers and alerted guards lost their regular re-path toward a moving target. Each now tests the server's tick count, the clock its handler is paced by.
+- `SteadingTrips`, `FireAsks`, `creatures/OldRules`, `GuardWatch`, `Steadings`, `Envoys`, `TwoStrangers`, `KiArts`, `equestrian/Horsemanship`, `CampNights`, `CaptorRounds`, `Vigils`, `MillHorses`, `Couriers`, `TownAlert`, `CampPosts`, `CampOutings`.
+- Built by PR checks; not played.
+
+## 0.23.52 (2026-12-19): A hearing's end sends only its own realm's ruler back up (#3841)
+
+- When one player's hearing ended (or they logged off mid-hearing), every ruler sitting on any bench was sent back, even with another player's hearing, another realm's hearing or a crook's court still going there; that ruler then wasn't brought back for the rest of it. Rulers on the bench are now kept by realm, and one goes back only when no player's hearing and no crook's court is left in that realm (`Hearings`, `Arrests.inCourt`).
+- Built by PR checks; not played.
+
+## 0.23.53 (2026-12-19): Leaving a world while in the stocks no longer pins you in the next one (#3842)
+
+- Singleplayer: quitting to the title screen while in the stocks kept you on the stocks list, so the next world you opened in the same game teleported you to the old stocks' spot every tick and blocked attacking, using and breaking until its time ran out. The stocks are now emptied when the server stops (`Stocks.clear`).
+- Built by PR checks; not played.
+
+## 0.23.54 (2026-12-19): Field battles outside wars: greenskin warhosts, camp feuds and risings (#3833)
+
+Field battles now happen outside wars too, on the same drawing up, camps, volleys, charges and rout.
+
+- **Greenskin warhosts.** A greenskin camp at tier 3 or more sends a warhost at the nearest realm every few days (sooner at the top tier): its orcs or goblins, with a goblin band of the same tribe beside an orc camp's, goblin war barrels, ogres and froglins in front and on the wings. The realm comes out to meet it. If the warhost wins, the realm pays part of its chest and a raid goes in after it. If it loses, the camp takes a long while to send another.
+- **Camp feuds.** When a camp would raid a rival camp, half the time the two bands meet in the open instead: two crowds with no ranks and their chiefs at the front. The winner takes a share of the loser's hoard. While they're out against each other, the two camps treat each other as foes.
+- **Risings that last the night.** A rising in a tyrant's realm that still has six or more risers on their feet at dawn no longer just breaks. It takes to the field the next morning against the tyrant's host, out of the town, with the player who raised it leading the risers. The risers come in their own clothes, carrying what their trade would take up. If they win, the crown is the player's, as if the tyrant fell. If they lose, the rising is broken as before. A fiefdom that rises in a great war already declares its own war, so it meets its old lord's host in the field as any side in a war does.
+- Either side's foot now goes for the man at them even when he's of their own realm (a rising) or a beast. Arrows from the other host hit, whatever the realm.
+- Players sworn to a realm are not asked to join a rising against it. Illagers in the field don't swell their hold's roster.
+
+## 0.23.55 (2026-12-19): Field battles outside wars: illager holds, havens and purists, horde days, challenges (#3855)
+
+More field battles outside wars, on the same drawing up, camps, volleys, charges and rout.
+
+- **Before the walls.** When an illager hold would raid a realm, half the time its army draws up before the walls instead, about 64 blocks out from the seat toward the hold. Vindicators stand in front with pillagers' crossbows behind, plus its evoker, a ravager and a redstone golem (two in a big hold). The realm's host comes out to meet it. If the illagers win, the raid goes in. The hold's fallen come off its roster either way. A hold fights at most one such field every few days.
+- **Havens and purists.** Once a purist realm and a haven have struck at each other twice, the next clash is a field battle between their two hosts. The winner takes a tenth of the loser's chest. The count then starts again.
+- **Horde days.** As a horde day dawns, each realm with a player within 256 blocks of its seat draws its host up 80 blocks outside its walls against the dead. The dead come half again as many as the realm's host: zombies (now and then a husk) with skeletons and strays behind, led by one in iron. The realm's archers loose fire arrows, and its horse never charges into the horde. The dead don't break until nearly all of them are down. The fight starts at once, with no night's camp. No spoils or banner come from the dead, and the dead send no heralds.
+- **A lord's challenge.** A lord or ruler who plants a banner in their realm's colours in the open (not within 96 blocks of any settlement, and not as a war claim) brings a herald of their realm walking up. He asks whom to call out: the nearest realms at war with yours, or camps within 600 blocks. Then he asks when: tomorrow at first light, or in three days. The field is where the banner stands, and you lead your host. The foe comes if its host is at least half the size of yours. If it won't come, it loses face: the word goes round, a war counts it for your side as a won field's credit, and you gain a little standing. A challenge fought in a war counts as any battle of that war. Outside a war, the winner takes a tenth of the loser's chest.
+- Players sworn to a realm aren't asked by the dead's side either (the dead send no heralds).
+
+## 0.23.56 (2026-12-19): Free blows, settled logs and the gift-eater look only at the mobs that matter (#3846)
+
+- Nothing changes in play.
+- Free blows (breaking off, polearms holding the line) look only at the loaded mobs that can strike at all, instead of every entity in every level each tick, and reuse last tick's map rather than making a new one (`Opportunity`).
+- Walking into a settled log looks only round the settled trees, instead of at every entity in the level every four ticks (`SettledTrees`).
+- The gift-eater looks for a gifted villager to eat from with a search for villagers within his reach, not a walk over every entity (`GiftEaters`).
+- Built by PR checks; not played.
+
+## 0.23.57 (2026-12-19): Realm lookups use a table instead of walking every realm (#3847)
+
+- Nothing changes in play. Finding a realm by its id, and finding whose land a block is in, no longer walks every realm in the world (and boxes a number for each one's claim list) on every call: each is a table, made from the stored list of realms the second time it's asked in the same list and made again whenever a realm changes. Where two realms claim one chunk the answer is the same one as before (the first in list order whose band matches). Adding or changing a realm works as it did (`Factions`, `JaymosKingdoms`).
+- Built by PR checks; not played.
+
+## 0.23.58 (2026-12-19): The sea swell is off in low-end mode (#3850)
+
+- With low-end mode on, the swell sheet drawn over open sea (an 88 by 88 block see-through layer on top of the water) is no longer drawn, so the sea is flat there. With it off, nothing changes (`client/SeaSwell`).
+- Built by PR checks; not played.
+
+## 0.23.59 (2026-12-19): Small Kingdoms lists are emptied when they're done with (#3851)
+
+- When the server stops, named parties' last places, who was heard out when, waiting talk offers, persuasion tries and haggled deals are now cleared, so none of them carry into the next world opened in singleplayer. A gaol stair walker that dies or unloads mid-walk no longer leaves an entry behind (`NamedParties`, `Replies`, `Persuasion`, `GaolStair`, `JaymosKingdoms`). Nothing changes in play.
+- Built by PR checks; not played.
+
+## 0.23.60 (2026-12-19): House commissions keep their town loaded only while someone's near (#3854)
+
+- A player's house commission kept its site and the town's storehouse loaded (every villager in them ticking) with nobody there, and each builder kept his own chunk loaded even asleep. Now the land is kept loaded only while a player is within 128 blocks of the site, the storehouse or the builder, never while the commission is stalled waiting for materials, and never by a sleeping builder (`HouseSites`, `Construction`).
+- A house goes up only while someone's near; it carries on where it stopped when you come back.
+- Built by PR checks; not played.
+
+## 0.23.61 (2026-12-19): Tree stumps and chopped logs keep their pieces instead of rebuilding them every frame (#3848)
+
+- Looks exactly the same: the same model pieces in the same order (picked by the same seed), the same bark and end-grain textures, the same tint and light.
+- Less work per frame near felled trees: each stump or chopped log in view no longer looks up its biome, makes a new list, seeds a new random and collects its model's pieces every frame. They're worked out once and kept until its log, its model (after a resource reload) or its place changes; a stump that's broken, unloaded or left behind with its world drops out on its own (`ChoppedLogRenderer`).
+- Built by PR checks; not played.
+
+## 0.23.62 (2026-12-19): Field battles: old battlefields, bards' songs, knights held for ransom (#3856)
+
+What a field battle leaves behind.
+
+- **The field stays as it ended.** The dead and the downed lie where they fell, the stakes, mantlets and banks of the field works stay up, and any engine left standing stays where it is. Three days later, once nobody is looking at it, the ground turns into an old battlefield: patches of trampled earth and gravel along where the lines met (one patch, plus one more for every six who fell, up to six), with suspicious gravel or sand under them to brush up (bones, arrowheads, nails of mail, worn armour). The soul fire lantern plays its echo there, as at any old battlefield.
+- **Bards sing of the big ones.** Every battle's word already goes round the roads and the town boards. A battle in a great war, or one where twelve or more fell, is sung of too. For ten days after, a tavern's bard within 2000 blocks sometimes sings it over their tune, verse by verse: who won, who lost, where, how many fell, and the player who did most there (the one who took the banner). Horde days and risings have their own songs.
+- **Knights and commanders held for ransom.** When a realm beats a realm in the field (not its own risers, and not the dead), the winners take the loser's commander and about half its downed knights (its horse), at most four, for ransom. They're chained on the field at first, and a player can break their chains and bring them home as any captive. Once nobody is looking (and at least half a minute after the battle), they're taken on into the winning realm's cells. A commander's ransom is 40 coins and a knight's is 15 (double in a great war). Anyone can pay it to the jailer (it shows as their fine, and the coin goes into the captors' chest), beg the ruler to let them go, or break them out as any prisoner. When the ransom falls due five days on, their own realm pays it if its chest will bear it. If not, it's asked again two days later, and after three unpaid waits they're let go for nothing. Let out, a knight walks off toward home.

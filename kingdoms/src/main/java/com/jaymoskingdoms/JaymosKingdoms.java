@@ -43,6 +43,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.281) first, so a use or hit another listener answers still counts: villagers just dealt with don't teleport
 		Attention.register();
 		ChunkReads.register();
+		Factions.register();
 		PregenPacing.register();
 		FantasyArmorCompat.register();
 		Headsmen.register();
@@ -320,6 +321,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Aftermaths.register();
 		FieldBattles.register();
 		FieldHeralds.register();
+		FieldChallenges.register();
+		FieldRansoms.register();
+		FieldLegacy.register();
 		RoadWord.register();
 		NamedParties.register();
 		BoardLairs.register();
@@ -1926,6 +1930,8 @@ public final class JaymosKingdoms implements ModInitializer {
 			Wardens.clear();
 			Crowns.clear();
 			Focus.clear();
+			Replies.clear();
+			Persuasion.clear();
 		});
 	}
 }

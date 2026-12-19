@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
@@ -11,7 +12,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,8 +26,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Turning your back costs you, and polearms hold the line (fifth edition's opportunity attacks and the Polearm Master
@@ -59,6 +64,13 @@ public final class Opportunity {
 
 	/** Last tick's distance between each striker and the one they could strike (by their ids). */
 	private static Map<Long, Double> last = new HashMap<>();
+	/** The map before {@link #last}, emptied and filled again each tick rather than made new. */
+	private static Map<Long, Double> spare = new HashMap<>();
+	/**
+	 * The loaded mobs that can strike at all (those with attack damage, which a body's kind fixes), so the tick needn't
+	 * walk every entity in every level.
+	 */
+	private static final Set<Mob> STRIKERS = Collections.newSetFromMap(new WeakHashMap<>());
 	/** When each striker last took a free blow (game time), by id. */
 	private static final Map<Integer, Long> STRUCK = new HashMap<>();
 
@@ -66,10 +78,18 @@ public final class Opportunity {
 	}
 
 	static void register() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
+				STRIKERS.add(mob);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> STRIKERS.remove(entity));
 		ServerTickEvents.END_SERVER_TICK.register(Opportunity::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			last.clear();
+			spare.clear();
 			STRUCK.clear();
+			STRIKERS.clear();
 		});
 	}
 
@@ -79,11 +99,19 @@ public final class Opportunity {
 	}
 
 	private static void tick(MinecraftServer server) {
-		Map<Long, Double> now = new HashMap<>();
+		Map<Long, Double> now = spare;
+		now.clear();
+		// gathered first: a blow that kills can drop things or bring others into the world mid-walk
+		List<Mob> after = new ArrayList<>();
+		for (Mob mob : STRIKERS) {
+			if (mob.isAlive() && mob.getTarget() instanceof LivingEntity foe && foe.isAlive()) {
+				after.add(mob);
+			}
+		}
 		for (ServerLevel level : server.getAllLevels()) {
 			long time = level.getGameTime();
-			for (Entity e : level.getAllEntities()) {
-				if (e instanceof Mob mob && mob.isAlive() && mob.getTarget() instanceof LivingEntity foe && foe.isAlive() && melee(mob)) {
+			for (Mob mob : after) {
+				if (mob.level() == level && mob.isAlive() && mob.getTarget() instanceof LivingEntity foe && foe.isAlive() && melee(mob)) {
 					pair(level, time, now, mob, foe);
 				}
 			}
@@ -97,6 +125,7 @@ public final class Opportunity {
 				}
 			}
 		}
+		spare = last;
 		last = now;
 		if (STRUCK.size() > 512) {
 			STRUCK.clear();

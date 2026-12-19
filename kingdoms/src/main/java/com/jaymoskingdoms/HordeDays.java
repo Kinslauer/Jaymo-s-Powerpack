@@ -107,6 +107,10 @@ public final class HordeDays {
 		}
 		if (now != shown) {
 			shown = now;
+			if (now) {
+				// (Andy's field-battle pick o6) the kingdoms draw their hosts up outside their walls against the dead
+				FieldMusters.hordeDay(server);
+			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				ServerPlayNetworking.send(player, new Sync(now));
 			}

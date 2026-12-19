@@ -69,6 +69,8 @@ final class GaolStair {
 	}
 
 	static void register() {
+		// a walker that dies or unloads mid-walk without being called off leaves nothing behind
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> PROGRESS.remove(entity.getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(GaolStair::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CLIMBS.clear();

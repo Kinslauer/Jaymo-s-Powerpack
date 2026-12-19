@@ -145,10 +145,9 @@ final class GiftEaters {
 	private static void first(ServerLevel level, PathfinderMob mob) {
 		RandomSource random = level.getRandom();
 		List<AbstractVillager> known = new ArrayList<>(), others = new ArrayList<>();
-		for (Entity e : level.getAllEntities()) {
-			if (e instanceof AbstractVillager v && v.isAlive() && !v.isBaby() && v.distanceTo(mob) <= SEARCH && PowersCompat.gift(v) != null && !Captains.is(v)) {
-				(metBySomeone(level, v) ? known : others).add(v);
-			}
+		for (AbstractVillager v : level.getEntitiesOfClass(AbstractVillager.class, mob.getBoundingBox().inflate(SEARCH),
+			folk -> folk.isAlive() && !folk.isBaby() && folk.distanceTo(mob) <= SEARCH && PowersCompat.gift(folk) != null && !Captains.is(folk))) {
+			(metBySomeone(level, v) ? known : others).add(v);
 		}
 		List<AbstractVillager> from = known.isEmpty() ? others : known;
 		if (!from.isEmpty()) {

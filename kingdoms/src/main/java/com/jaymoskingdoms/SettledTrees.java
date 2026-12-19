@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -17,11 +19,11 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -92,6 +94,11 @@ public final class SettledTrees {
 
 	/** Every put log of a settled tree in a loaded chunk, by where it is. */
 	private static final Map<ServerLevel, Long2ObjectMap<Key>> INDEX = new WeakHashMap<>();
+	/**
+	 * Round each settled tree in a loaded chunk (by id), the room in which someone could be walking into one of its put logs:
+	 * {@link #shoves} looks only in these, not at every entity.
+	 */
+	private static final Map<ServerLevel, Map<String, AABB>> NEAR = new WeakHashMap<>();
 
 	private SettledTrees() {
 	}
@@ -128,14 +135,24 @@ public final class SettledTrees {
 	private static void index(ServerLevel level, long chunk, Tree tree) {
 		Long2ObjectMap<Key> index = index(level);
 		Key key = new Key(chunk, tree.id(), tree.logs().size());
+		AABB near = null;
 		for (Log log : tree.logs()) {
 			if (log.placed() != null) {
 				index.put(log.pos().asLong(), key);
+				near = near == null ? new AABB(log.pos()) : near.minmax(new AABB(log.pos()));
 			}
+		}
+		if (near != null) {
+			// one walking into a log has the block just ahead of their feet or waist in it: their box is within this of it
+			NEAR.computeIfAbsent(level, l -> new HashMap<>()).put(tree.id(), near.inflate(1.0, 2.0, 1.0));
 		}
 	}
 
 	private static void unindex(ServerLevel level, Tree tree) {
+		Map<String, AABB> near = NEAR.get(level);
+		if (near != null) {
+			near.remove(tree.id());
+		}
 		Long2ObjectMap<Key> index = INDEX.get(level);
 		if (index == null) {
 			return;
@@ -293,12 +310,17 @@ public final class SettledTrees {
 	 */
 	private static void shoves(ServerLevel level) {
 		Long2ObjectMap<Key> index = INDEX.get(level);
-		if (index == null || index.isEmpty()) {
+		Map<String, AABB> near = NEAR.get(level);
+		if (index == null || index.isEmpty() || near == null || near.isEmpty()) {
 			return;
 		}
-		for (Entity entity : level.getAllEntities()) {
-			if (!(entity instanceof LivingEntity e) || !e.isAlive() || e.isSpectator() || e.noPhysics || e.isPassenger() || !e.onGround()
-				|| e.isSwimming() || e.isSleeping()) {
+		// gathered first (once each, where trees lie close): waking a tree changes what's kept as it goes
+		LinkedHashSet<LivingEntity> about = new LinkedHashSet<>();
+		for (AABB box : new ArrayList<>(near.values())) {
+			about.addAll(level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive));
+		}
+		for (LivingEntity e : about) {
+			if (!e.isAlive() || e.isSpectator() || e.noPhysics || e.isPassenger() || !e.onGround() || e.isSwimming() || e.isSleeping()) {
 				continue;
 			}
 			Vec3 way = FallingTree.pushing(e);

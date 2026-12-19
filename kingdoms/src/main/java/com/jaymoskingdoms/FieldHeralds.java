@@ -187,11 +187,16 @@ public final class FieldHeralds {
 			return -1;
 		}
 		for (int h = 0; h < 2; h++) {
-			if (in(b.host(h), f.id()) || f.overlord() >= 0 && in(b.host(h), f.overlord())) {
+			if (sides(b.host(h)) && (in(b.host(h), f.id()) || f.overlord() >= 0 && in(b.host(h), f.overlord()))) {
 				return h;
 			}
 		}
 		return -1;
+	}
+
+	/** Whether a realm's sworn stand with {@code host} (not a rising against it, nor the dead come to its walls). */
+	private static boolean sides(Host host) {
+		return !host.has(FieldBattles.H_REBELS) && !host.has(FieldBattles.H_DEAD);
 	}
 
 	private static boolean in(Host host, int realm) {
@@ -209,7 +214,7 @@ public final class FieldHeralds {
 	/** (p3) {@code player} may lead host {@code h}: a lord of its realm or the ruler of one of its realms, sworn to it. */
 	static boolean mayLead(MinecraftServer server, Battle b, int h, UUID player) {
 		Faction f = Factions.of(server, player);
-		if (f == null || !in(b.host(h), f.id())) {
+		if (f == null || !sides(b.host(h)) || !in(b.host(h), f.id())) {
 			return false;
 		}
 		return Crowns.rules(server, f, player) || Wars.isLord(f, player);
@@ -319,6 +324,13 @@ public final class FieldHeralds {
 				return;
 			}
 			h = asked0 ? 1 : asked1 ? 0 : horizontal(p.position(), b.camp(0)) <= horizontal(p.position(), b.camp(1)) ? 0 : 1;
+			if (b.host(h).has(FieldBattles.H_DEAD)) {
+				// ((Andy's o6) the dead send no heralds: only the living side asks)
+				if ((v & (h == 0 ? ASKED_1 : ASKED_0)) != 0) {
+					return;
+				}
+				h = 1 - h;
+			}
 		}
 		Unit best = null;
 		PathfinderMob bestMob = null;
@@ -838,9 +850,9 @@ public final class FieldHeralds {
 	 * sellsword, reputation), a share of the spoils from the loser's chest, a step up the ranks if they fought well, and the
 	 * one who did most the enemy's banner.
 	 */
-	static void reward(ServerLevel level, Battle b, int winner, @Nullable Live live) {
+	static @Nullable String reward(ServerLevel level, Battle b, int winner, @Nullable Live live) {
 		if (live == null || live.fought.isEmpty()) {
-			return;
+			return null;
 		}
 		MinecraftServer server = level.getServer();
 		List<ServerPlayer> won = new ArrayList<>();
@@ -856,9 +868,13 @@ public final class FieldHeralds {
 			}
 		}
 		if (won.isEmpty()) {
-			return;
+			return null;
 		}
 		Faction side = Factions.get(server, b.host(winner).lead), loser = Factions.get(server, b.host(1 - winner).lead);
+		if (b.host(1 - winner).has(FieldBattles.H_DEAD) || b.kind() == FieldBattles.K_REBELLION) {
+			// ((the dead have no chest nor banner; nor do risers, nor the realm itself against its own))
+			loser = null;
+		}
 		long spoils = 0;
 		if (loser != null) {
 			spoils = Math.min((long)(loser.treasury() * SPOILS_PART), b.great() ? SPOILS_MOST * 2 : SPOILS_MOST);
@@ -906,5 +922,7 @@ public final class FieldHeralds {
 			banner.set(DataComponents.CUSTOM_NAME, Component.translatable("item.jaymoskingdoms.field_banner", loser.name()).withStyle(ChatFormatting.GOLD));
 			Quests.give(best, banner);
 		}
+		// (Andy's a2: the one the bards sing of)
+		return best == null ? null : best.getName().getString();
 	}
 }

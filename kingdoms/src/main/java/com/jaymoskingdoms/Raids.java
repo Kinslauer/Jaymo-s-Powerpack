@@ -389,6 +389,11 @@ final class Raids {
 
 	/** Musters {@code camp}'s war party on {@code target}'s land and sends it in. False if there was nowhere loaded to muster. */
 	static boolean start(ServerLevel level, Faction camp, Faction target) {
+		if (FieldMusters.feud(level, camp, target) || FieldMusters.beforeWalls(level, camp, target)) {
+			// (Andy's field-battle picks o2, o4) a camp's feud with another met in the open instead, as a field battle; an
+			// illager hold's army met before the walls
+			return true;
+		}
 		MinecraftServer server = level.getServer();
 		RandomSource random = level.getRandom();
 		boolean pirates = Camps.pirate(server, camp.id());

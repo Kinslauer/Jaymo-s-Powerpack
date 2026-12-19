@@ -118,6 +118,9 @@ public final class FutureFerals {
 			}
 		}
 		FutureHives.tick(level, maw ? MawHoldouts.HIVES : FutureHives.FUTURE_GRID);
+		if (!maw) {
+			FutureHives.tick(level, FutureStrand.HIVES);
+		}
 	}
 
 	/** Every gunner near a player fires if it can (each keeps its own reload). */

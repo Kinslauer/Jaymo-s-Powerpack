@@ -5,6 +5,8 @@ import com.jaymoskingdoms.WoodVolume;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -22,9 +24,12 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -62,6 +67,47 @@ public final class ChoppedLogRenderer<T extends BlockEntity & ChoppedLog.Carved>
 	/** The side a face looks out of, by its axis and which way. */
 	private static final Direction[][] SIDES = {{Direction.WEST, Direction.EAST}, {Direction.DOWN, Direction.UP}, {Direction.NORTH, Direction.SOUTH}};
 
+	/**
+	 * What each log's drawing needs that only changes when the log does: its model's parts (picked by the same seed every
+	 * time), each side's texture, its grain's axis, and the biome where it stands. Kept here, not rebuilt every frame;
+	 * weak keys, so a log that's gone (broken, unloaded, a world left) drops out on its own.
+	 */
+	private final Map<BlockEntity, Parts> parts = new WeakHashMap<>();
+
+	/**
+	 * One log's kept drawing, good while its log, its model (new after a resource reload) and its place are the same.
+	 * Holds nothing that leads back to the log or its world, so the weak key can still let go.
+	 */
+	private static final class Parts {
+		final BlockState log;
+		final BlockStateModel model;
+		final BlockPos pos;
+		final List<BlockStateModelPart> list;
+		/** Each side's texture (by {@link Direction#ordinal}), or null if a side has none (drawn whole instead). */
+		final TextureAtlasSprite @Nullable [] sprites;
+		final int axis;
+		final boolean cutout;
+		/** The biome where it stands, looked up the first frame it's drawn in a world. */
+		@Nullable Holder<Biome> biome;
+
+		Parts(BlockState log, BlockStateModel model, BlockPos pos) {
+			this.log = log;
+			this.model = model;
+			this.pos = pos.immutable();
+			List<BlockStateModelPart> collected = new ArrayList<>();
+			model.collectParts(RandomSource.create(log.getSeed(pos)), collected);
+			this.list = List.copyOf(collected);
+			TextureAtlasSprite[] found = new TextureAtlasSprite[6];
+			this.sprites = sprites(this.list, found) ? found : null;
+			this.axis = log.hasProperty(ChoppedLog.AXIS) ? log.getValue(ChoppedLog.AXIS).ordinal() : 1;
+			this.cutout = model.hasMaterialFlag(1);
+		}
+
+		boolean fits(BlockState log, BlockStateModel model, BlockPos pos) {
+			return this.log == log && this.model == model && this.pos.equals(pos);
+		}
+	}
+
 	public ChoppedLogRenderer(BlockEntityRendererProvider.Context context) {
 	}
 
@@ -74,11 +120,29 @@ public final class ChoppedLogRenderer<T extends BlockEntity & ChoppedLog.Carved>
 	public void extractRenderState(T log, State state, float partialTicks, Vec3 camera,
 		ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
 		BlockEntityRenderer.super.extractRenderState(log, state, partialTicks, camera, breakProgress);
-		state.block.blockState = log.log();
-		state.block.blockPos = log.getBlockPos();
-		state.block.randomSeedPos = log.getBlockPos();
+		BlockState logState = log.log();
+		BlockPos pos = log.getBlockPos();
+		state.block.blockState = logState;
+		state.block.blockPos = pos;
+		state.block.randomSeedPos = pos;
+		Parts kept = null;
+		if (logState.getRenderShape() == RenderShape.MODEL) {
+			BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(logState);
+			kept = this.parts.get(log);
+			if (kept == null || !kept.fits(logState, model, pos)) {
+				kept = new Parts(logState, model, pos);
+				this.parts.put(log, kept);
+			}
+		}
 		if (log.getLevel() instanceof ClientLevel level) {
-			state.block.biome = level.getBiome(log.getBlockPos());
+			if (kept == null) {
+				state.block.biome = level.getBiome(pos);
+			} else {
+				if (kept.biome == null) {
+					kept.biome = level.getBiome(pos);
+				}
+				state.block.biome = kept.biome;
+			}
 			state.block.cardinalLighting = level.cardinalLighting();
 			state.block.lightEngine = level.getLightEngine();
 		}
@@ -89,30 +153,28 @@ public final class ChoppedLogRenderer<T extends BlockEntity & ChoppedLog.Carved>
 		state.topped = topping != null;
 		if (topping != null) {
 			state.topping.blockState = topping;
-			state.topping.blockPos = log.getBlockPos();
-			state.topping.randomSeedPos = log.getBlockPos();
+			state.topping.blockPos = pos;
+			state.topping.randomSeedPos = pos;
 			state.topping.biome = state.block.biome;
 			state.topping.cardinalLighting = state.block.cardinalLighting;
 			state.topping.lightEngine = state.block.lightEngine;
 			state.toppingY = log.toppingY();
 		}
-		if (log.log().getRenderShape() != RenderShape.MODEL) {
+		if (kept == null) {
 			return;
 		}
-		BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(log.log());
-		List<BlockStateModelPart> parts = new ArrayList<>();
-		model.collectParts(RandomSource.create(log.log().getSeed(log.getBlockPos())), parts);
-		if (!log.wood().whole() && log.getLevel() instanceof ClientLevel level && sprites(parts, state.sprites)) {
+		if (!log.wood().whole() && log.getLevel() instanceof ClientLevel level && kept.sprites != null) {
+			System.arraycopy(kept.sprites, 0, state.sprites, 0, kept.sprites.length);
 			state.faces = log.wood().faces();
-			state.axis = log.log().hasProperty(ChoppedLog.AXIS) ? log.log().getValue(ChoppedLog.AXIS).ordinal() : 1;
+			state.axis = kept.axis;
 			for (Direction side : Direction.values()) {
-				state.light[side.ordinal()] = LightCoordsUtil.getLightCoords(level, log.getBlockPos().relative(side));
+				state.light[side.ordinal()] = LightCoordsUtil.getLightCoords(level, pos.relative(side));
 			}
 		} else if (breakProgress != null) {
 			// (the game draws a block's cracks on its own model, empty here: so a swing in progress cracks the log)
-			state.cracks = List.copyOf(parts);
+			state.cracks = kept.list;
 			state.crackStage = breakProgress.progress();
-			state.cutout = model.hasMaterialFlag(1);
+			state.cutout = kept.cutout;
 		}
 	}
 
