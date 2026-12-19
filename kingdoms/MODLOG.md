@@ -27993,3 +27993,11 @@ Andy's field-battle picks, part 1 of 6 (2026-12-19): "two groups in formation wi
 - **Wrong brawls undone**: if someone you struck turns out to be fair game within 10 minutes (shown as a vampire, turned, slain as one), the brawl ends, the assault comes off your record, a guard taking you in lets you go, and a held hearing comes at once with nothing standing (`Hearings.pardon`, `HeldBack.pardon`).
 - Server log: `[brawl]` lines for who struck whom first, who joined, and why it was or wasn't an assault.
 - Built; not played.
+
+## 0.23.37 (2026-12-19): worn pieces fit MCA's wide arms; no more flicker between layers (#3816)
+
+- Hidden blades, Karma and Valor looks and Valor wings size from the arm as drawn (MCA looks always have wide arms), so
+  skin no longer pokes through at the hand (client BodyFit, McaLookModels.villagerBody / drawsHand).
+- Flicker between layers at the same depth moved apart: haubergeon under armour 0.5 -> 0.47 (leggings sit at 0.5), mana
+  shell 0.4 -> 0.42 (under-armour), bare Valor 0.35 -> 0.38 (costume suits).
+- Built; not played in game.

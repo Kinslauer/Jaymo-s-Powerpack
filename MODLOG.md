@@ -17416,3 +17416,14 @@ Built; not played.
 - **Air tug**: a juggle blow pulls you toward the foe to within 1.5 blocks over 4 ticks (`AirCombo.tug`), still at least the old hover up.
 - **Web Slinger's swing ends in reach**: the swing-up and pendulum kicks bend off their circle toward a spot 1.5 blocks short of the foe and level with its feet, and let go rising as the foe rises; no more lift past it onto roofs (`WebUptilt.tick`, `LEVEL_GAP`). The kick always lands.
 - Built; not played.
+
+## 0.36.78 (2026-12-19): webbed fists sit over the hand; everything on a body fits the arm as drawn (#3816)
+
+- **Webbed fists**: the web wrap now sits proud over the hand like a gauntlet, in first and third person, and stays on the
+  fist mid-punch instead of lagging behind it. With an MCA look it takes the arm's real pose, and it grows a size over a
+  chestplate sleeve instead of hiding inside it.
+- **MCA looks always have wide arms**: worn pieces sized from the Mojang skin's slim arms sat a pixel inside the hand and
+  skin showed through. Fang gauntlets, knuckles, gloves, web shooters, implants, worn looks, goo globs, web morph and
+  symbiote looks, xeno bands, hooded cloaks, costumes' and rig suits' first-person hands now size from the arm as drawn
+  (BodyFit.slim / slimHand, McaLooks.villagerBody / poseLikeBody / drawsHand).
+- Built; renders checked; not played in game.
