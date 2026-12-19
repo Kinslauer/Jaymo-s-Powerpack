@@ -28345,3 +28345,8 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - Andy's Game Accessibility Guidelines picks (2026-12-19), last of three.
 - Two rows on the Settings page, under HUD and hints and under Accessibility: **Speech size** (Normal, Large, Larger: the bubbles over people's heads 1.25 or 1.5 times as big) and **Reading time** (Normal, Slower, Slowest: every line stays up 1.5 or 2 times as long, and Beg pardon can bring back a missed line for that much longer) (`SpeechSettings`, `SpeechBubbles`).
 - Built; not played.
+
+## 0.23.73 (2026-12-19): The shape and horse wheels follow Powers' Wheels setting (#3873)
+
+- With Wheels set to Tap to open (Powers' Settings page, Accessibility, or Options, Accessibility), the shape wheel and the horse wheel stay open after you let go of their key; click a slice, tap the key again to take what you point at, or press Escape. With Hold to open, or without Powers, they work as before.
+- Built; not played.

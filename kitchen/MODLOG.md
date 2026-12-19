@@ -5066,3 +5066,8 @@ Built; not played.
 - Whoever has drawn on you (a bow or trident fully drawn, a loaded crossbow) shows a steady white glow at your screen's edge from their side, with one small dot where a blow's chevron would be, until they shoot (pw `ShotWarnings`, `IncomingBlowsClient.shots`).
 - (No Blow warning size here: Kitchen has no settings page.)
 - Built; not played.
+
+## 0.9.81 (2026-12-19): Vanilla+: the ] wheel can stay open without holding ] (#3874)
+
+- New Wheels button in Options, Accessibility: Hold to open, as before, or Tap to open. With Tap, the ] wheel stays open after you let go of ]; click a slice, tap ] again to take what you point at, or press Escape. A tap of ] still repeats your last pick, so the wheel opens on a short press. Vanilla+'s copy of Powers' Wheels setting; off with Powers installed.
+- Built; not played.
