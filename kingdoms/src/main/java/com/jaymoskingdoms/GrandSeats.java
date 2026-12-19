@@ -84,6 +84,15 @@ final class GrandSeats {
 	static final int FOOTING = 16;
 	/** A castle wider than this (either way) is passed over: it wouldn't fit beside a village. */
 	static final int MAX_SIDE = 112;
+	/**
+	 * A castle beside a new capital's town ({@link #beside}): at most this share of the town's widest span across (and
+	 * never more than a pattern book's castle may be, {@link #BOOK_SIDE}), at least {@link #BESIDE_MIN} however small the
+	 * town; castles {@link #BIGGEST} across or more are tried first where one fits (The Lost Castle for the biggest towns).
+	 */
+	static final double BESIDE_SHARE = 0.75;
+	static final int BESIDE_MIN = 40, BIGGEST = 96;
+	/** The widest a pattern book's castle may be (The Lost Castle is 116). */
+	static final int BOOK_SIDE = MAX_SIDE + 16;
 
 	private GrandSeats() {
 	}
@@ -120,7 +129,7 @@ final class GrandSeats {
 		// the jungle's fortress first; elsewhere any of them
 		List<java.util.function.Supplier<Castle.Keep>> order = new ArrayList<>();
 		for (Holder.Reference<Structure> holder : options) {
-			order.add(() -> raise(level, kingdom, bell, holder));
+			order.add(() -> raise(level, kingdom, bell, holder, MAX_SIDE, 0));
 		}
 		for (Library.Book b : books) {
 			order.add(() -> Library.raise(level, kingdom, bell, b));
@@ -137,7 +146,54 @@ final class GrandSeats {
 		return null;
 	}
 
-	private static Castle.@Nullable Keep raise(ServerLevel level, Faction kingdom, BlockPos bell, Holder.Reference<Structure> holder) {
+	/**
+	 * A castle raised beside a new capital's town (Andy's castle picks, 2026-12-19: "a real castle is raised beside every
+	 * new capital ... picked by land and sized to fit; the town's church stays a church"): one of {@link #CHOICES} or the
+	 * pattern books' castles for the land, at most {@link #BESIDE_SHARE} of {@code town}'s widest span across, its site
+	 * looked for out past the town's edge if the land nearer is built on. The biggest that fit are tried first in a big
+	 * town; the rest in a random order. Returns its keep (its throne set, as {@link #build}'s), or null if none would
+	 * stand, for the town's largest building instead ({@link KingdomEvents#foundIn}).
+	 */
+	static Castle.@Nullable Keep beside(ServerLevel level, Faction kingdom, BlockPos bell, BoundingBox town) {
+		RandomSource random = level.getRandom();
+		Palette land = Palette.at(level, bell);
+		int span = Math.max(town.getXSpan(), town.getZSpan());
+		int maxSide = Math.min(BOOK_SIDE, Math.max(BESIDE_MIN, (int)(span * BESIDE_SHARE)));
+		int reach = span / 2;
+		record Try(int side, java.util.function.Supplier<Castle.@Nullable Keep> raise) {
+		}
+		List<Try> order = new ArrayList<>();
+		for (Holder.Reference<Structure> holder : suited(level, land)) {
+			// (a mod's castle's size is known only once laid out: tried among the rest)
+			order.add(new Try(0, () -> raise(level, kingdom, bell, holder, Math.min(MAX_SIDE, maxSide), reach)));
+		}
+		for (Library.Book b : Library.castles(level.getServer(), land)) {
+			Blueprint bp = Library.whole(level.getServer(), b);
+			if (bp != null && bp.width() <= maxSide && bp.depth() <= maxSide) {
+				order.add(new Try(Math.max(bp.width(), bp.depth()), () -> Library.raise(level, kingdom, bell, b, maxSide, reach)));
+			}
+		}
+		if (land != Palette.JUNGLE) {
+			java.util.Collections.shuffle(order, new java.util.Random(random.nextLong()));
+		}
+		// (stable: the biggest that fit first, each kept in its shuffled place among its own)
+		order.sort(java.util.Comparator.comparing((Try t) -> t.side() < BIGGEST));
+		for (Try t : order) {
+			Castle.Keep keep = t.raise().get();
+			if (keep != null) {
+				return keep;
+			}
+		}
+		JaymosKingdoms.LOGGER.info("No castle of the {} land up to {} across would stand beside the town at {}", land, maxSide, bell);
+		return null;
+	}
+
+	/**
+	 * Raises structure {@code holder} as {@code kingdom}'s seat beside {@code bell}, if at most {@code maxSide} across, its
+	 * site looked for out to at least {@code reach} from the bell; null if it won't generate or is too big.
+	 */
+	private static Castle.@Nullable Keep raise(ServerLevel level, Faction kingdom, BlockPos bell, Holder.Reference<Structure> holder, int maxSide,
+		int reach) {
 		String id = holder.key().identifier().toString();
 		StructureStart start = generate(level, holder, ChunkPos.containing(bell));
 		if (start == null && Stacked.overworldGround(level).generator() != level.getChunkSource().getGenerator()) {
@@ -161,13 +217,14 @@ final class GrandSeats {
 		}
 		List<StructurePiece> built = pieces.stream().filter(piece -> !terrain(Seats.name(piece))).toList();
 		BoundingBox core = StructurePiece.createBoundingBox(built.stream());
-		if (core.getXSpan() > MAX_SIDE || core.getZSpan() > MAX_SIDE) {
-			JaymosKingdoms.LOGGER.info("The {} is too big for a seat ({} by {})", id, core.getXSpan(), core.getZSpan());
+		if (core.getXSpan() > maxSide || core.getZSpan() > maxSide) {
+			JaymosKingdoms.LOGGER.info("The {} is too big for this seat ({} by {}, {} at most)", id, core.getXSpan(), core.getZSpan(), maxSide);
 			return null;
 		}
 		// the flattest land beside the village big enough for it; then the castle is moved there, its first piece's foot on the floor
 		int half = Math.max(core.getXSpan(), core.getZSpan()) / 2 + SITE_MARGIN;
-		Castle.Site site = Castle.site(level, bell, half, half + SITE_CLEARANCE, half + SITE_CLEARANCE + SITE_REACH, 0.0);
+		int min = half + SITE_CLEARANCE;
+		Castle.Site site = Castle.site(level, bell, half, min, Math.max(min + SITE_REACH, reach + half + SITE_CLEARANCE), 0.0);
 		BlockPos mid = core.getCenter();
 		int dx = site.center().getX() - mid.getX(), dz = site.center().getZ() - mid.getZ();
 		int dy = site.floor() - pieces.getFirst().getBoundingBox().minY();

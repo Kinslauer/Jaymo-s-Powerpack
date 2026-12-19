@@ -52,6 +52,9 @@ final class Castle {
 	/** {@code CITADEL}: a seat built from nothing (a grand seat, else the citadel); {@code WALLED}: the citadel itself. */
 	enum Kind { KEEP, CASTLE, TOWER, CITADEL, WALLED }
 
+	/** A site with a player standing on it (or this near its edge) counts this much worse: a seat is never raised over anyone. */
+	static final int PLAYER_CLEARANCE = 6;
+	static final double PLAYER_PENALTY = 2000.0;
 	/** Looks for a site this far from the bell; watchtowers this far out. */
 	static final int SITE_MIN = 20, SITE_MAX = 48, TOWER_MIN = 56, TOWER_MAX = 88;
 	static final int WATCHTOWERS = 3;
@@ -91,6 +94,10 @@ final class Castle {
 					}
 					Direction facing = Direction.getApproximateNearest(bell.getX() - center.getX(), 0, bell.getZ() - center.getZ());
 					Site site = score(level, center, facing, halfWidth);
+					if (peopled(level, center, halfWidth + PLAYER_CLEARANCE)) {
+						// (never raised over a player: they'd be walled in)
+						site = new Site(site.center(), site.facing(), site.floor(), site.score() + PLAYER_PENALTY);
+					}
 					if (best == null || site.score < best.score) {
 						best = site;
 					}
@@ -101,6 +108,16 @@ final class Castle {
 			}
 		}
 		throw new IllegalStateException("no candidates");
+	}
+
+	/** A player within {@code half} (square) of {@code center}. */
+	private static boolean peopled(ServerLevel level, BlockPos center, int half) {
+		for (var p : level.players()) {
+			if (Math.abs(p.getBlockX() - center.getX()) <= half && Math.abs(p.getBlockZ() - center.getZ()) <= half) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static Site score(ServerLevel level, BlockPos center, Direction facing, int half) {

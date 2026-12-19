@@ -55,6 +55,8 @@ public final class KingdomEvents {
 	static final int TOWN_RADIUS = 64;
 	/** Land claimed around a new capital: a square this many chunks out each way. */
 	static final int CLAIM_RADIUS = 6;
+	/** Land claimed round a castle raised beside a new capital's town (chunks out each way: The Lost Castle is 116 across). */
+	static final int CASTLE_CLAIM = 4;
 	/** Guards on foot (two in the hall, the rest at the gate and about the town); an archer on every post. */
 	static final int GUARDS = 8;
 	/** Reputation changes. */
@@ -312,23 +314,53 @@ public final class KingdomEvents {
 	 * a throne, a panic room and archers on the roofs round it ({@link Seats#keep}); another building is the storehouse
 	 * ({@link Storehouse#adopt}; open ground if none will do). Both are kept from the builders ({@link Holds}), who grow
 	 * the town from there. Null (and nothing founded) if no building in the village has a floor under a roof.
+	 * <p>
+	 * Since Andy's castle picks (2026-12-19), a real castle is raised beside the town for the seat instead
+	 * ({@link GrandSeats#beside}: picked by the land, sized to the town), unless the town has one at its heart already (a
+	 * castle town, {@link SeatCompounds}); the town's buildings stay as they are (its church a church), and its largest
+	 * other than a church becomes the storehouse. Only where no castle will stand does the largest building take the seat.
 	 */
 	static @Nullable Faction foundIn(ServerLevel level, BlockPos bell, StructureStart village) {
 		MinecraftServer server = level.getServer();
 		// (0.5.1: the largest building is the king's, a church no more than any other)
-		Seats.Pick pick = Seats.pick(level, Seats.buildings(village), bell, false);
+		List<Seats.Building> buildings = Seats.buildings(village);
+		Seats.Pick pick = Seats.pick(level, buildings, bell, false);
 		if (pick == null) {
 			JaymosKingdoms.LOGGER.info("The village at {} has no building fit for a seat", bell);
 			return null;
 		}
 		Faction kingdom = create(level, bell);
-		Castle.Keep keep = Seats.keep(level, kingdom, pick.seat(), bell, true, true);
+		boolean castleTown = village.getPieces().stream().anyMatch(p -> p instanceof SeatCompounds.Clean);
+		Castle.Keep keep = castleTown ? null : GrandSeats.beside(level, kingdom, bell, village.getBoundingBox());
+		Seats.Room store = pick.store();
+		String seatName;
+		boolean raised = keep != null;
+		if (raised) {
+			// the town's own buildings all stay its own: the storehouse in its largest that isn't a church
+			Seats.Pick plain = Seats.pick(level, buildings.stream().filter(b -> !b.church()).toList(), bell, false);
+			store = plain != null ? plain.seat() : null;
+			seatName = "castle beside it";
+			// (the castle may stand past the town's own land: the land round it is the realm's too)
+			List<Long> more = claim(server, keep.hall(), CASTLE_CLAIM);
+			Factions.update(server, kingdom.id(), x -> {
+				java.util.Set<Long> claims = new java.util.LinkedHashSet<>(x.claims());
+				claims.addAll(more);
+				return x.withClaims(List.copyOf(claims));
+			});
+			Faction claimed = Factions.get(server, kingdom.id());
+			if (claimed != null) {
+				kingdom = claimed;
+			}
+		} else {
+			keep = Seats.keep(level, kingdom, pick.seat(), bell, true, true);
+			Holds.guard(server, kingdom.id(), pick.seat().box());
+			seatName = pick.seat().name();
+		}
 		Factions.putKeep(server, kingdom.id(), keep);
-		Holds.guard(server, kingdom.id(), pick.seat().box());
 		kingdom = man(level, kingdom, keep);
 		Faction stored = Factions.get(server, kingdom.id());
-		BlockPos depot = pick.store() != null ? Storehouse.adopt(level, stored, pick.store(), null) : null;
-		if (depot == null) {
+		BlockPos depot = store != null ? Storehouse.adopt(level, stored, store, null) : null;
+		if (depot == null && !raised) {
 			depot = Storehouse.adopt(level, stored, pick.seat(), keep.throne());
 		}
 		if (depot == null) {
@@ -336,7 +368,7 @@ public final class KingdomEvents {
 		}
 		settle(level, Factions.get(server, kingdom.id()), village, bell);
 		JaymosKingdoms.LOGGER.info("Kingdom of {} founded at {} in its village's {} (throne {}, panic room {}, {} archers' posts)", kingdom.name(), bell,
-			pick.seat().name(), keep.throne(), keep.cellar(), keep.posts().size());
+			seatName, keep.throne(), keep.cellar(), keep.posts().size());
 		return Factions.get(server, kingdom.id());
 	}
 
