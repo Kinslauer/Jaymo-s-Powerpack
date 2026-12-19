@@ -23,12 +23,11 @@
     }
   ],
   "gives": {
-    "id": "minecraft:filled_map",
+    "id": "minecraft:woodland_mansion_map",
     "components": {
       "minecraft:item_name": {
         "translate": "item.jaymoskingdoms.lost_castle_map"
-      },
-      "minecraft:map_color": 5393476
+      }
     }
   },
   "max_uses": 12,
