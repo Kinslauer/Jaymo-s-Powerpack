@@ -17596,3 +17596,9 @@ hordes, like the city".
 
 - **High Contrast** (Options, Accessibility): with it on, our menu panels (UiStyle, Ui, KitchenUi) are solid with a white edge instead of see-through, and HUD plates (HudStyle.plate: chips, bars' backs, text plates) are nearly solid with a solid rim: the piece's own colour when ready, mid grey otherwise. With it off nothing changes.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.37.1 (2026-12-19): Darkening edges follow the Darkness Effect slider (#3864)
+
+- **Darkness Effect** (Options, Accessibility): the pain edges' throb (PainHud) and the symbiote dread's breathing dark edge (WebSymbioteDread) hold steady at their middle strength as the slider goes to 0%, as the game's own Darkness effect stops pulsing. They never vanish, since they warn you.
+- MotionSettings.darknessPulse reads the slider.
+- Andy's accessibility picks (2026-12-19). Built; not played.
