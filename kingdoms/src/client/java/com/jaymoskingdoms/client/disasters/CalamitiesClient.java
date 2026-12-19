@@ -318,6 +318,8 @@ public final class CalamitiesClient {
 
 	/** (Stage 3) Rattles the view by the quake (with the hurt bob, so your aim never moves). */
 	public static void shake(com.mojang.blaze3d.vertex.PoseStack pose, float partialTicks) {
+		// Reduced motion stills it, and the shake strength scales it (Andy's accessibility picks, 2026-12-19)
+		float quake = CalamitiesClient.quake * com.jaymoskingdoms.client.MotionPrefs.shake();
 		if (quake <= 0.02F) {
 			return;
 		}
