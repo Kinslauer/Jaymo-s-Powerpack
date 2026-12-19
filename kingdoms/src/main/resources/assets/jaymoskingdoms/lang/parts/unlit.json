@@ -72,6 +72,21 @@
   "word.jaymoskingdoms.grave_robbed.0": "A grave was dug up %3$s. A fresh one. The body's gone.",
   "word.jaymoskingdoms.grave_robbed.1": "Someone opened a new grave %3$s in the night. Who takes the dead?",
   "word.jaymoskingdoms.grave_robbed.2": "They found a grave open %3$s this morning. Empty, and candle wax on the stones.",
+  "item.jaymoskingdoms.unlit_reading_list": "A Deacon's reading list",
+  "item.jaymoskingdoms.unlit_reading_list.lore.0": "Names of the dead, and where each lies. One place underlined twice.",
+  "item.jaymoskingdoms.unlit_reading_list.lore.1": "Use it to work out where.",
+  "item.jaymoskingdoms.unlit_marked_map": "Map marked from a reading list",
+  "item.jaymoskingdoms.unlit_marked_map.lore": "Where the Unlit ready their rite.",
+  "item.jaymoskingdoms.unlit_censer": "Deacon's censer",
+  "item.jaymoskingdoms.unlit_censer.lore": "A Lantern Warden's lantern, the wick cut, black incense smoking in it.",
+  "message.jaymoskingdoms.unlit.list_struck": "Every place on the list is struck through.",
+  "word.jaymoskingdoms.unlit_master.0": "Did you hear the bell last night? Folk %3$s say something old got up out of the ground.",
+  "word.jaymoskingdoms.unlit_master.1": "There's a light gone out %3$s that won't come back. Something walks there now, and the dead walk with it.",
+  "word.jaymoskingdoms.unlit_master.2": "The priests won't say it, but everyone heard the toll. Whatever they were waking %3$s, it's awake.",
+  "word.jaymoskingdoms.unlit_master_fallen.0": "The thing that rose %3$s is down. Somebody put it back in the ground.",
+  "word.jaymoskingdoms.unlit_master_fallen.1": "No more dead on the roads at night. They say the old one %3$s was finished.",
+  "word.jaymoskingdoms.unlit_master_fallen.2": "Light a candle tonight. The master of the crypts %3$s is dead and gone.",
   "gui.jaymoskingdoms.story.hint.442": "The crypts under the old graveyards are held. Go down alone, and if you fall there you may wake behind a locked door.",
-  "gui.jaymoskingdoms.story.hint.443": "If you see candles walking on the road at night, stay with others. They only take the ones alone."
+  "gui.jaymoskingdoms.story.hint.443": "If you see candles walking on the road at night, stay with others. They only take the ones alone.",
+  "gui.jaymoskingdoms.story.hint.444": "A Deacon of the Unlit carries a reading list. Read it right and it shows where their rite is readied."
 }
