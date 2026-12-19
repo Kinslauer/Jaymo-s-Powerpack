@@ -17496,3 +17496,8 @@ Andy's grand castle pick k2 (2026-12-19): "Port the ones that fit now".
   `ports/yungs/PORT.md`. His other mods were left out because the pack already has its own mineshafts, strongholds,
   temples, witch huts, bridges, End island and Nether fortresses.
 - Built; not played. Worldgen, so it shows in new chunks only.
+
+## 0.36.85 (2026-12-19): A grabbed body is let go when its holder leaves (#3832)
+
+- If a player holding a mob limp disconnected, timed out or changed dimension, the mob was never let go and hung frozen where the hands were until its chunk unloaded. The hold's end now finds the body in any loaded level and lets it go (`combat/Seize`).
+- Built by PR checks; not played.

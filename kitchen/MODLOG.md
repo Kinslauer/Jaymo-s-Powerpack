@@ -4995,3 +4995,8 @@ Built; not played.
 
 - Losing the connection (or being kicked) in the chop, roast, stir, sear or smoke screen left that cooking session open on the server, so every station said "station gone" until a restart. The session is now dropped when you leave, like the other cooking sessions already were (`Minigames`, `Sear`, `Smoke` `forget`, disconnect hook in `JaymosKitchen`).
 - Built by PR checks; not played.
+
+## 0.9.69 (2026-12-19): Pulling a stuck blade out of yourself no longer loses it if the pull kills you (#3831)
+
+- Vanilla+: the blade now goes to your hand (or pack) before the pull's 2 damage, so a pull that kills you drops it with the rest of your things instead of putting it in a dead player's inventory (`pw/armory/Lodged.pullOwn`).
+- Built by PR checks; not played.
