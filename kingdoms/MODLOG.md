@@ -27713,3 +27713,8 @@ Built; not played.
 - Loading hint 443. `UnlitProcessions`, `UnlitTalk`; `Unlit.look` (procession prey, no post), `UnlitCrypts`
   (bodies, missed, cellOf/open/shut), `Graves.fresh`, `TownTroubles.missing(..., camp)`, `Hails.Act.UNLIT_FREE/UNLIT_SELL`.
 - Built; not played. MCA's own night schedule may pull at the walkers (they're steered by walk targets every quarter second).
+
+## 0.23.24 (2026-12-19): Adventurers' lodges no longer break the chunks they stand in (for real this time) (#3798)
+
+- The last fix still asked the chunk for the lodge corner's biome when it lay close by, and that chunk isn't always ready: two of the Deck's new-world chunks failed again. While land is being made, the lodge's wood and stone now always come from the world's biome source, which never needs a chunk (`TavernLodges.Reskin.biomeAt`).
+- Built; not played.
