@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 07:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 07:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,20 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3845 YUNG's dungeons, ocean monuments and desert and swamp ruins (Powers, Kingdoms, 2026-12-19)
+- [ ] #3844 Soul summons out of sight still count, and can be gathered back (Powers, 2026-12-19)
+- [ ] #3843 Town butchers try again for a carcass once it's moved (Kitchen, 2026-12-19)
+- [ ] #3842 Leaving a world while in the stocks no longer pins you in the next one (Kingdoms, 2026-12-19)
+- [ ] #3841 A hearing's end sends only its own realm's ruler back up (Kingdoms, 2026-12-19)
+- [ ] #3840 The caravan's sleeping giant snores again (Powers, 2026-12-19)
+- [ ] #3839 Timers that only worked in some sessions now work every session (Kingdoms, 2026-12-19)
+- [ ] #3838 Quicksoil's speed cap costs less each tick (Powers, 2026-12-19)
+- [ ] #3837 Boss bars go away when you die, change dimension or the boss unloads (Powers, 2026-12-19)
+- [ ] #3836 Execution locks are dropped when the victim logs out (Powers, 2026-12-19)
+- [ ] #3835 The rock stealth kill is heard even with your last rock (Powers, 2026-12-19)
+- [ ] #3834 Two players can't end up holding each other (Powers, 2026-12-19)
+- [ ] #3832 A grabbed body is let go when its holder leaves (Powers, 2026-12-19)
+- [ ] #3831 Pulling a stuck blade out of yourself no longer loses it if the pull kills you (Kitchen, 2026-12-19)
+- [ ] #3830 Cooking stations take you again after a dropped connection (Kitchen, 2026-12-19)
 - [ ] #3829 The Frostborn's dens under the ruins of the future (Powers, 2026-12-19)
 - [ ] #3827 Moog's End Structures in the pack (Powers, 2026-12-19)
 - [ ] #3826 Field battles: cavalry charges, set spears and loose horses (Kingdoms, 2026-12-19)
@@ -67,21 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3785 no copy of you left lying when struck while left for dead (Powers, 2026-12-18)
 - [ ] #3784 Siege engines part 15e: ladders and a siege tower in great wars (Kingdoms, 2026-12-18)
 - [ ] #3783 Siege engines part 15d: archers advance behind mantlets (Kingdoms, 2026-12-18)
-- [ ] #3782 Siege engines part 15c: war parties bring a covered ram to strong gates (Kingdoms, 2026-12-18)
-- [ ] #3781 A-Life towns and the land: towns catch up when you arrive, storms send bands to shelter, rival patrols clash, and you can pay to ride with a caravan (Kingdoms, 2026-12-18)
-- [ ] #3780 Siege engines part 15b: bolt throwers on kingdoms' walls (Kingdoms, 2026-12-18)
-- [ ] #3779 Siege engines part 15a: war parties bring trebuchets (Kingdoms, 2026-12-18)
-- [ ] #3778 A-Life lairs and camps: dens left empty refill only far from you, and a cleared camp's ground can be claimed again (Kingdoms, 2026-12-18)
-- [ ] #3776 a pair's guard moves both blades on every line (Powers, Kingdoms, Kitchen, 2026-12-18)
-- [ ] #3775 Siege engines, part 14: the mangonel, and taking abandoned engines (Kingdoms, 2026-12-18)
-- [ ] #3774 A-Life named parties: adventurers, sellswords and Valor folk with names travel the whole land (Kingdoms, 2026-12-18)
-- [ ] #3773 grip switch takes a partner from the toolbelt; scrolling past your last guard does nothing (Powers, Kitchen, 2026-12-18)
-- [ ] #3772 Siege engines part 13: the siege tower (Kingdoms, 2026-12-18)
-- [ ] #3770 Siege engines part 12: the siege ladder (Kingdoms, 2026-12-18)
-- [ ] #3769 Your guild's board and its name (Kingdoms, 2026-12-18)
-- [ ] #3768 A-Life word: what happens on the roads is told in the towns, and crime word is kept over a restart (Kingdoms, 2026-12-18)
-- [ ] #3767 Gun jams: the Tarkov-style clear move, its sounds, and the future's gunners clearing where you can see (Powers, Kingdoms, 2026-12-18)
-- …and 1694 older ones.
+- …and 1708 older ones.
 
 ## Health
 
