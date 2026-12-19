@@ -116,7 +116,7 @@ public final class FutureRuins {
 			return;
 		}
 		ChunkPos pos = chunk.getPos();
-		if (!FutureCities.LOADED && (generated || !onIsland(pos))) {
+		if (!FutureCities.LOADED && (generated || !onIsland(pos)) && !FutureStrand.covers(pos)) {
 			// open sea beyond the map: nothing to ruin (with Lost Cities, its streets decay like the island's)
 			chunk.setAttached(RUINED, true);
 			chunk.setAttached(MOSSED, true);

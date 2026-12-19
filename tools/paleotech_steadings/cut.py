@@ -29,6 +29,14 @@ wide = ndimage.binary_dilation(foot, iterations=MARGIN)
 if cfg.get('whole_box'):
     # (a hill with its buildings: every column of the box, the hillside too)
     wide[:] = True
+if 'north' in cfg:
+    # (north of this line only the build's own footprint inside these boxes: the land behind it is left to the world)
+    nz = max(0, cfg['north']['z'] - ZA)
+    keepn = np.zeros_like(wide)
+    for (kx0, kx1, kz0, kz1) in cfg['north']['keep']:
+        keepn[max(0, kz0-ZA):max(0, kz1-ZA), max(0, kx0-XA):max(0, kx1-XA)] = True
+    wide[:nz] = (ndimage.binary_dilation(foot, iterations=MARGIN) & keepn)[:nz]
+    foot &= wide
 if cfg.get('one_piece', True):
     # (only the build's own grounds: stray poles and trees standing off by themselves are left out)
     lab0, n0 = ndimage.label(ndimage.binary_closing(wide, iterations=3) | wide)
@@ -77,6 +85,20 @@ def state_tag(s):
         t['Properties' if OLD else 'properties'] = Compound({k: String(v) for k, v in (kv.split('=') for kv in m.group(2).split(','))})
     return t
 dropped = {}
+# 'unlit': campfires go out; 'sign_text': a sign side with any of 'blank' in it is wiped, 'replace' swaps a whole line;
+# 'frame_strip': these items are taken out of item frames
+UNLIT = cfg.get('unlit', False)
+SIGNS = cfg.get('sign_text', {})
+FRAME_STRIP = set(cfg.get('frame_strip', []))
+def fix_sign(tag):
+    for side in ('front_text', 'back_text'):
+        if side not in tag or 'messages' not in tag[side]:
+            continue
+        msgs = [str(m) for m in tag[side]['messages']]
+        msgs = [SIGNS.get('replace', {}).get(m, m) for m in msgs]
+        if any(b in m for m in msgs for b in SIGNS.get('blank', [])):
+            msgs = [''] * len(msgs)
+        tag[side]['messages'] = List[String]([String(m) for m in msgs])
 # 'shell': of the land's own ground only its top few blocks are kept (the game fills under them, ReadySteadings' underfill);
 # 'no_air': air is left out (the beard clears the box)
 SHELL = cfg.get('shell'); NO_AIR = cfg.get('no_air', False)
@@ -101,6 +123,8 @@ for y in range(H):
             i = int(sub[y, z, x]); s = states[i]
             if NO_AIR and s.split('[')[0] in ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'):
                 continue
+            if UNLIT and name(i) in ('minecraft:campfire', 'minecraft:soul_campfire') and 'lit=true' in s:
+                s = s.replace('lit=true', 'lit=false')
             if name(i) in DROP:
                 dropped[name(i)] = dropped.get(name(i), 0) + 1; s = 'minecraft:air'
             if s not in pid:
@@ -117,6 +141,8 @@ for y in range(H):
                 # walls (a block with data is placed after everything else, so a rail resting on a stove would drop)
                 if str(be['id']) in EMPTIED and 'CustomName' not in tag:
                     tag = None
+                if tag is not None and 'sign' in str(be['id']) and SIGNS:
+                    fix_sign(tag)
                 if tag is not None:
                     b['nbt'] = tag
             blocks.append(b)
@@ -133,6 +159,8 @@ for e in extra['ents']:
     if eid not in KEEP_ENTS or not wide[int(p[2]) - ZA, int(p[0]) - XA]:
         skipped[eid] = skipped.get(eid, 0) + 1; continue
     tag = Compound(e); tag.pop('UUID', None)
+    if 'Item' in tag and str(tag['Item'].get('id')) in FRAME_STRIP:
+        tag.pop('Item')
     for k in ('Leash', 'leash', 'Owner', 'Brain', 'Motion'):
         tag.pop(k, None)
     rel = [p[0] - XA, p[1] - BOTTOM, p[2] - ZA]

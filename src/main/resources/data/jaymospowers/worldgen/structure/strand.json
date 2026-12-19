@@ -1,0 +1,7 @@
+{
+  "type": "jaymospowers:strand",
+  "biomes": ["jaymospowers:future_ruins"],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}
