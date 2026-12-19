@@ -55,6 +55,14 @@ public final class MotionSettings {
 		save();
 	}
 
+	/**
+	 * The game's Darkness Effect slider (Options, Accessibility), 0 to 1: how much our darkening edges breathe and throb
+	 * (Andy's accessibility picks, 2026-12-19). At 0 they hold steady at their middle strength, as the game's Darkness effect stops pulsing.
+	 */
+	public static float darknessPulse() {
+		return net.minecraft.client.Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
+	}
+
 	/** What the hit reactions are multiplied by right now: the player's share, cut down when Reduced motion is on. */
 	public static float reactionNow() {
 		return reactionScale() * (reduced() ? REDUCED_SHARE : 1.0F);

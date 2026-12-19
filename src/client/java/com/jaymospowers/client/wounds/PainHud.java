@@ -124,7 +124,8 @@ public final class PainHud {
 		float vital = vital();
 		if (vital < PAIN_FROM && !Pain.dulled(player)) {
 			float how = Mth.clamp(1.0F - vital / PAIN_FROM, 0.0F, 1.0F);
-			float throb = 0.7F + 0.3F * Mth.sin(ticks * PAIN_THROB);
+			// the game's Darkness Effect slider calms the throb to a steady edge (Andy's accessibility picks, 2026-12-19)
+			float throb = 0.7F + 0.3F * Mth.lerp(com.jaymospowers.client.MotionSettings.darknessPulse(), 0.5F, Mth.sin(ticks * PAIN_THROB));
 			edges(graphics, w, h, (int) (edge * (0.6F + 0.4F * how)), (int) (PAIN_ALPHA * how * throb), PAIN);
 		}
 		if (vital < CRITICAL_FROM && !Downed.isDowned(player) && sinceBeat < BEAT_FADE_TICKS) {
