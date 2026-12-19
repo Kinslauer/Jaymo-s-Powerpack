@@ -17568,3 +17568,16 @@ hordes, like the city".
 - **Wind flight**: the steady tremble at sonic speed now stops with Reduced motion and scales with the screen shake strength (its take-off, boom and impact shakes already did). The view's sway while hovering stops with Reduced motion too.
 - **Barrel rolls** (FlightRolls): with Reduced motion on, the roll and its slide still happen, but your first-person view stays level instead of turning over.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.36.97 (2026-12-19): A blow you take kicks your view only as much as Damage Tilt allows (#3862)
+
+- **Damage Tilt** (Options, Accessibility): the shake of a blow you take (Impacts) and the flinch kick of your own body (HitReactionsClient) now scale with the game's Damage Tilt slider, so at 0% a hit no longer jerks your view. Shakes from blasts, powers and blows you deal are unchanged.
+- Shakes.Shake carries a new hurt flag (sent by Impacts for a blow taken); ScreenShake.damageTilt reads the slider.
+- Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.36.98 (2026-12-19): Our warps and hazes follow the Distortion Effects slider (#3863)
+
+- **Distortion Effects** (Options, Accessibility) now scales: spinning-dizzy roll, withdrawal shakes, gear fever's waver, poppy haze, fever shimmer and the boxing blur (all gone at 0%).
+- The washes that tell you something keep a steady faint tint at 0% instead of throbbing: the headache, a toxin load and the Darktide field. The game does the same for nausea.
+- MotionSettings.distortion and MotionSettings.telling read the slider.
+- Andy's accessibility picks (2026-12-19). Built; not played.

@@ -5021,3 +5021,14 @@ Built; not played.
 - **Shivering** (ShiverView): Reduced motion now stops both the view's twitch and its tremble, and the screen shake strength scales the tremble. Before, only the game's FOV Effects and Distortion Effects sliders reached them.
 - New MotionPrefs reads Powers' Reduced motion and shake strength in Reason, and Kitchen's own (Video Settings) in Vanilla+.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.9.74 (2026-12-19): Vanilla+: a blow you take kicks your view only as much as Damage Tilt allows (#3862)
+
+- **Damage Tilt** (Options, Accessibility): the shake of a blow you take (Impacts) and the flinch kick of your own body (HitReactionsClient) now scale with the game's Damage Tilt slider, so at 0% a hit no longer jerks your view. Shakes from blasts, powers and blows you deal are unchanged.
+- Shakes.Shake carries a new hurt flag (sent by Impacts for a blow taken); ScreenShake.damageTilt reads the slider.
+- Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.9.75 (2026-12-19): Drunk sway follows the Distortion Effects slider (#3863)
+
+- **Drunkenness** (DrunkSway): the view's sway scales with the game's Distortion Effects slider, and stops at 0%. Both packs.
+- Andy's accessibility picks (2026-12-19). Built; not played.

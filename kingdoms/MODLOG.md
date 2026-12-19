@@ -28301,3 +28301,8 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Leaning** (CameraLeanMixin): with Reduced motion on, the eye still moves out to the side, but the view no longer rolls with the body.
 - New MotionPrefs reads Powers' Reduced motion and shake strength; without Powers, motion is as designed.
 - Andy's accessibility picks (2026-12-19). Built; not played.
+
+## 0.23.66 (2026-12-19): Mana sickness follows the Distortion Effects slider (#3863)
+
+- **Mana sickness** (ManaClient): the sickly grey-green wash stops pulsing and settles to a steady faint wash as the game's Distortion Effects slider goes down.
+- Andy's accessibility picks (2026-12-19). Built; not played.
