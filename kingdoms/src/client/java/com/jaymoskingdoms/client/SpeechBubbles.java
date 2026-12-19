@@ -478,7 +478,7 @@ public final class SpeechBubbles {
 	/** (Dege, 2026-12-13) The last line of {@code entityId}'s you saw only as dots, within {@link #PARDON_MS}; or null. */
 	static @Nullable Component missed(int entityId) {
 		Missed m = MISSED.get(entityId);
-		return m == null || Util.getMillis() - m.at() > PARDON_MS ? null : m.text();
+		return m == null || Util.getMillis() - m.at() > SpeechSettings.reading(PARDON_MS) ? null : m.text();
 	}
 
 	/**
@@ -560,6 +560,8 @@ public final class SpeechBubbles {
 	}
 
 	private static void put(int entityId, Component text, int color, boolean toYou, long lasts, int tint, int manner, boolean cried) {
+		// (the Reading time setting, Andy's accessibility pick i4: every line stays up longer by its share, SpeechSettings)
+		lasts = SpeechSettings.reading(lasts);
 		Font font = Minecraft.getInstance().font;
 		long now = Util.getMillis();
 		Deque<Line> lines = SAID.computeIfAbsent(entityId, id -> new ArrayDeque<>());
@@ -666,7 +668,7 @@ public final class SpeechBubbles {
 		});
 		HUD_FADE.keySet().removeIf(id -> !SAID.containsKey(id) && !EXCLAIMED.containsKey(id));
 		if (!MISSED.isEmpty()) {
-			MISSED.values().removeIf(m -> now - m.at() > PARDON_MS);
+			MISSED.values().removeIf(m -> now - m.at() > SpeechSettings.reading(PARDON_MS));
 		}
 		if (!REPEATS.isEmpty()) {
 			// (a begged pardon answered: the missed line again, to you)
@@ -1041,8 +1043,10 @@ public final class SpeechBubbles {
 		}
 		// the words' size, as submit works it out from how far they are
 		double rowsTall = n * (font.lineHeight + 1);
-		Vec3 words = tag.add(0.0, NAME_TAG_TOP + NAME_TAG_GAP + rowsTall * SCALE / 2.0, 0.0);
-		double scale = SCALE * Math.min(1.0, words.distanceTo(camera.position()) / FULL_SIZE_FROM);
+		// (the Speech size setting, Andy's accessibility pick i4: the bubble drawn bigger, SpeechSettings)
+		float sized = SCALE * SpeechSettings.sizeScale();
+		Vec3 words = tag.add(0.0, NAME_TAG_TOP + NAME_TAG_GAP + rowsTall * sized / 2.0, 0.0);
+		double scale = sized * Math.min(1.0, words.distanceTo(camera.position()) / FULL_SIZE_FROM);
 		// their box in the world: from the name tag's top up past every row (and the "!"), padding and tail round them
 		double foot = tag.y + NAME_TAG_TOP + NAME_TAG_GAP;
 		double bottom = foot - (PANEL_PAD_Y + TAIL) * scale;
@@ -1111,10 +1115,10 @@ public final class SpeechBubbles {
 		double away = Math.sqrt(state.distanceToCameraSq);
 		if (camera.pos != null) {
 			Vec3 words = new Vec3(state.x, state.y, state.z).add(bubble.attachment())
-				.add(0.0, NAME_TAG_TOP + NAME_TAG_GAP + n * (font.lineHeight + 1) * SCALE / 2.0, 0.0);
+				.add(0.0, NAME_TAG_TOP + NAME_TAG_GAP + n * (font.lineHeight + 1) * SCALE * SpeechSettings.sizeScale() / 2.0, 0.0);
 			away = words.distanceTo(camera.pos);
 		}
-		float scale = SCALE * (float)Math.min(1.0, away / FULL_SIZE_FROM);
+		float scale = SCALE * SpeechSettings.sizeScale() * (float)Math.min(1.0, away / FULL_SIZE_FROM);
 		// (the bottom row's foot just above the name tag; rows are drawn from their top, down; a bubble's padding and tail
 		// under words to you go above the name tag too)
 		boolean tailed = n > 0 && bubble.panels().get(n - 1) != NO_PANEL;

@@ -181,6 +181,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.SafeFall.init();
 		com.jaymospowers.core.HeldAloft.init();
 		com.jaymospowers.combat.IncomingBlows.init();
+		// (Andy's accessibility pick i5) whoever has drawn on you shows on your screen's edge
+		com.jaymospowers.combat.ShotWarnings.init();
 		com.jaymospowers.combat.Crowds.init();
 		// (0.21.22, Rivals patch 8) the hit streak's quick kill, and vaulting a shield
 		com.jaymospowers.combat.HitStreak.init();
