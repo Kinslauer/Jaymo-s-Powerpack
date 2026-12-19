@@ -1,0 +1,8 @@
+{
+	"key.jaymoskitchen.skip_film": "Skip Film",
+	"setting.jaymoskitchen.films.all": "All",
+	"setting.jaymoskitchen.films.own": "Only my own",
+	"setting.jaymoskitchen.films.none": "None",
+	"options.jaymoskitchen.films": "Films",
+	"options.jaymoskitchen.films.tooltip": "Whether an execution's film takes the camera: All or Only my own play it, None leaves it out (the execution still happens). The Skip Film key ends it."
+}

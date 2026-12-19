@@ -4,9 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.power.xenoform.XenoMorph;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.client.sound.SceneMusic;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -14,7 +12,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -102,7 +99,6 @@ public final class UltimateCinematic {
 		VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
 		VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS};
 
-	private static @Nullable KeyMapping skipKey;
 	/** Your own film (camera and HUD), or someone else's near you (bars only). */
 	private static boolean running, witness;
 	/** (0.18.106) Your own film plays after you died, before the death screen (it waits, {@code DeathScreenFilmMixin}). */
@@ -122,8 +118,8 @@ public final class UltimateCinematic {
 	}
 
 	static void init() {
-		skipKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.skip_cinematic", InputConstants.KEY_BACKSPACE,
-			JaymosPowersClient.CATEGORY));
+		// the skip key is every film's now (FilmPrefs)
+		FilmPrefs.init();
 		ClientPlayNetworking.registerGlobalReceiver(UltimateFilm.Play.TYPE, (payload, context) -> start(context.client(), payload));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.isPaused()) {
@@ -177,6 +173,15 @@ public final class UltimateCinematic {
 				return;
 			}
 		}
+		if (self != null && !FilmPrefs.allows(!play.witness())) {
+			// the Films setting leaves this one out (Andy's accessibility picks, 2026-12-19): the moment still happens, the
+			// wormhole's trip landing at once as if skipped
+			if (!play.witness() && (play.shot() == UltimateFilm.WORMHOLE || play.shot() == UltimateFilm.DRAG)) {
+				com.jaymospowers.client.power.chrono.ChronoWormholeArt.begin(self, play.shot(), play.ticks(), play.at(), play.target());
+				com.jaymospowers.client.power.chrono.ChronoWormholeArt.end();
+			}
+			return;
+		}
 		if (self == null || BeamCinematic.running() || filming() && (play.witness() || play.shot() == UltimateFilm.MORPH && play.caster() != self.getId())) {
 			// a beam battle keeps its own film, and your own isn't cut short by someone else's
 			return;
@@ -208,18 +213,14 @@ public final class UltimateCinematic {
 			com.jaymospowers.client.power.chrono.ChronoWormholeArt.begin(self, shot, length, at, target);
 		}
 		// presses from before it started don't skip it
-		while (skipKey != null && skipKey.consumeClick()) {
-		}
+		FilmPrefs.drain();
 	}
 
 	private static void tick(Minecraft minecraft) {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
 		if (running) {
-			boolean skipped = false;
-			while (skipKey != null && skipKey.consumeClick()) {
-				skipped = true;
-			}
+			boolean skipped = FilmPrefs.skipped();
 			if (!witness && self != null) {
 				// acting, or being hit, takes the view back at once
 				// (read as they are: HandsOff has them dead to everything else while the film runs)
@@ -276,7 +277,8 @@ public final class UltimateCinematic {
 			near = NEAR;
 			return null;
 		}
-		float t = Mth.clamp((age + partialTicks) / length, 0.0F, 1.0F);
+		// Reduced motion: each move held at its start, then cut to its end (FilmPrefs#cut)
+		float t = FilmPrefs.cut(Mth.clamp((age + partialTicks) / length, 0.0F, 1.0F));
 		Shot now = shotAt(self, partialTicks, t);
 		if (now == null) {
 			near = NEAR;

@@ -63,6 +63,8 @@ public final class ExecutionCamera {
 	}
 
 	public static void register() {
+		// its skip key and Films setting (Vanilla+'s copy of Powers' FilmPrefs)
+		com.jaymoskitchen.pw.client.FilmPrefs.init();
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (!minecraft.isPaused()) {
 				tick(minecraft);
@@ -106,12 +108,22 @@ public final class ExecutionCamera {
 		// (Andy, 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the
 		// fight") one with other foes still about plays in the usual view, HUD and all: Finishers#lastInFight
 		boolean on = now != null && finish.film() && t >= 0.0F && t < now.length && level.getEntity(finish.target()) != null;
+		// the Films setting and the skip key (Andy's accessibility picks, 2026-12-19): a skipped one stays skipped to its end
+		if (now == null) {
+			skippedOne = false;
+		} else if (running && com.jaymoskitchen.pw.client.FilmPrefs.skipped()) {
+			skippedOne = true;
+		}
+		on &= !skippedOne && com.jaymoskitchen.pw.client.FilmPrefs.allows(true);
 		if (!on) {
 			if (running) {
 				stop(minecraft);
 			}
 		} else {
 			if (!running || executor.getId() != executorId || finish.target() != targetId || now != kind) {
+				if (!running) {
+					com.jaymoskitchen.pw.client.FilmPrefs.drain();
+				}
 				running = true;
 				executorId = executor.getId();
 				targetId = finish.target();
@@ -136,6 +148,9 @@ public final class ExecutionCamera {
 			bars = 0.0F;
 		}
 	}
+
+	/** The execution under way was skipped (the skip key): no film for it, to its end. */
+	private static boolean skippedOne;
 
 	private static void stop(Minecraft minecraft) {
 		running = false;

@@ -73,6 +73,7 @@
 		"BloodItemOverlayMixin",
 		"BloodVideoSettingsMixin",
 		"MotionVideoSettingsMixin",
+		"FilmsAccessibilityMixin",
 		"PickupControlsMixin",
 		"CraftWheelControlsMixin",
 		"HitPoseModelFeatureRendererMixin",

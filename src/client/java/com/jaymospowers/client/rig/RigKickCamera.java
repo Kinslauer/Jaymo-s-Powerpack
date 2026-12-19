@@ -35,13 +35,24 @@ public final class RigKickCamera {
 	private RigKickCamera() {
 	}
 
+	/** The spin whose film was skipped (its move's start), so it isn't filmed again. */
+	private static long skippedAt = Long.MIN_VALUE;
+
 	/** Every client tick (RigClient). */
 	static void tick(Minecraft minecraft) {
 		LocalPlayer self = minecraft.player;
 		RigMoves.Move move = self == null ? null : RigMoves.get(self);
 		boolean on = self != null && move != null && move.kind() == RigMoves.ROUNDHOUSE && !UltimateCinematic.filming()
 			&& minecraft.level != null && minecraft.level.getGameTime() - move.start() < RigMoves.ROUNDHOUSE_TICKS - END_EARLY;
+		// the Films setting and the skip key leave it out; a spin can't be cut, so Reduced motion keeps your own view
+		// (Andy's accessibility picks, 2026-12-19)
+		if (on && start == move.start() && com.jaymospowers.client.FilmPrefs.skipped()) {
+			skippedAt = move.start();
+		}
+		on &= move != null && move.start() != skippedAt && com.jaymospowers.client.FilmPrefs.allows(true)
+			&& !com.jaymospowers.client.MotionSettings.reduced();
 		if (on && start != move.start()) {
+			com.jaymospowers.client.FilmPrefs.drain();
 			start = move.start();
 			side = Prosthetics.hasRig(self, Dismember.RIGHT_LEG) || !Prosthetics.hasRig(self, Dismember.LEFT_LEG) ? 1.0F : -1.0F;
 			if (viewBefore == null && minecraft.options.getCameraType().isFirstPerson()) {

@@ -106,7 +106,7 @@
 	"message.jaymospowers.wheel_pick.cleared": "Cleared: nothing readied, and %s sprints again till you pick on the ] wheel",
 	"message.jaymospowers.wheel_pick.empty": "Nothing was readied: %s sprints till you pick on the ] wheel",
 	"message.jaymospowers.wheel_pick.none": "Nothing readied: hold ] to pick something",
-	"key.jaymospowers.skip_cinematic": "Skip Ultimate Cinematic",
+	"key.jaymospowers.skip_cinematic": "Skip Film",
 	"screen.jaymospowers.passive": "(always)",
 	"message.jaymospowers.carry.carrying_fish": "Click to shake it, hold left-click to kill it, right-click water to let it go, sneak + hold right-click and let go to throw",
 	"message.jaymospowers.carry.by_tail": "Held by the tail: click to shake out what it holds, hold left-click to kill it, right-click to set it down, sneak + hold right-click and let go to throw",

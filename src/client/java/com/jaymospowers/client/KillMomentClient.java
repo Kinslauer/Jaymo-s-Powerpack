@@ -41,9 +41,10 @@ public final class KillMomentClient {
 	}
 
 	private static void begin(Minecraft minecraft) {
-		if (MotionSettings.reduced() || minecraft.level == null || minecraft.player == null || start != 0L) {
+		if (MotionSettings.reduced() || !FilmPrefs.allows(true) || minecraft.level == null || minecraft.player == null || start != 0L) {
 			return;
 		}
+		FilmPrefs.drain();
 		TickRateManager rate = minecraft.level.tickRateManager();
 		start = Util.getMillis();
 		if (rate.tickrate() > SLOW_RATE) {
@@ -57,7 +58,8 @@ public final class KillMomentClient {
 		if (start == 0L) {
 			return;
 		}
-		if (minecraft.level == null || MotionSettings.reduced() || Util.getMillis() - start >= SLOW_MS) {
+		// the skip key ends it at once (Andy's accessibility picks, 2026-12-19)
+		if (minecraft.level == null || MotionSettings.reduced() || Util.getMillis() - start >= SLOW_MS || FilmPrefs.skipped()) {
 			restore(minecraft);
 		}
 	}

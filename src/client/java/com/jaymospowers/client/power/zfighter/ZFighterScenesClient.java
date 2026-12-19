@@ -300,6 +300,12 @@ public final class ZFighterScenesClient {
 	private static void tick(Minecraft minecraft) {
 		barsO = bars;
 		LocalPlayer self = minecraft.player;
+		// the skip key, or a Films setting that leaves out shots of what you only see, breaks out of a scene shot as three steps
+		// would (Andy's accessibility picks, 2026-12-19)
+		if ((arrival >= 0 || orbit >= 0 || vista >= 0 || low >= 0 || rise >= 0)
+			&& (com.jaymospowers.client.FilmPrefs.skipped() || !com.jaymospowers.client.FilmPrefs.allows(false))) {
+			steps = BREAK_STEPS;
+		}
 		if (sense >= 0 && ++sense >= SENSE_TICKS) {
 			sense = -1;
 		}

@@ -29,6 +29,7 @@
 		"ImpactPostMixin",
 		"LimbPickMixin",
 		"MotionVideoSettingsMixin",
+		"FilmsAccessibilityMixin",
 		"PoseLayersLivingEntityRendererMixin",
 		"PostChainGuardMixin",
 		"ScreenShakeMixin",

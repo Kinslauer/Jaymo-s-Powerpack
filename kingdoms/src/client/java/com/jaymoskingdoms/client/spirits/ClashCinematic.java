@@ -130,6 +130,15 @@ public final class ClashCinematic {
 		Barrage bar = self == null || minecraft.level == null ? null : self.getAttached(SpiritBarrage.BARRAGE);
 		Barrage barNow = bar != null && !bar.over() ? bar : null;
 		boolean viewer = false;
+		// the Films setting and the skip key leave the camera out: the clash goes on in your own view (Andy's accessibility picks, 2026-12-19)
+		if (running && com.jaymoskingdoms.client.MotionPrefs.filmSkipped()) {
+			skippedSince = since;
+		}
+		long start = now != null ? now.start() : barNow != null ? barNow.start() : Long.MIN_VALUE;
+		if (start == skippedSince || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(true)) {
+			now = null;
+			barNow = null;
+		}
 		if (self != null && (now != null || barNow != null)) {
 			if (!running) {
 				running = true;
@@ -199,6 +208,9 @@ public final class ClashCinematic {
 			bars = 0.0F;
 		}
 	}
+
+	/** The clash whose film was skipped (its start), so it isn't filmed again. */
+	private static long skippedSince = Long.MIN_VALUE;
 
 	private static void stop(Minecraft minecraft) {
 		if (running && viewBefore != null) {

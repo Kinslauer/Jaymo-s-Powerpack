@@ -296,6 +296,8 @@ public final class PlaceIntroClient {
 			boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
 			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
+			// Powers' skip key, and a Films setting that leaves out films you only witness (Andy's accessibility picks, 2026-12-19)
+			skipped |= com.jaymoskingdoms.client.MotionPrefs.filmSkipped() || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(false);
 			handsBefore = hands;
 			// (held still for its first second: a key already down as it began doesn't end it)
 			boolean walking = tick >= HOLD_TICKS && (minecraft.options.keyUp.isDown() || minecraft.options.keyDown.isDown() || minecraft.options.keyLeft.isDown()
