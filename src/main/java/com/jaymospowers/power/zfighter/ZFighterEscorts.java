@@ -401,8 +401,8 @@ public final class ZFighterEscorts {
 		if (found instanceof Mob giant && giant.isNoAi() && giant.isAlive()) {
 			if (player.isSprinting() && player.distanceTo(giant) <= GIANT_WAKES) {
 				wake(giant, player);
-			} else if (level.getGameTime() % 40 == 0) {
-				// snoring
+			} else if (level.getServer().getTickCount() % 40 == 0) {
+				// snoring (on the server's tick count, the clock this walk is paced by: game time would line up only some sessions)
 				level.playSound(null, giant.getX(), giant.getEyeY(), giant.getZ(), SoundEvents.RAVAGER_AMBIENT, SoundSource.HOSTILE, 1.5F, 0.4F);
 			}
 		}
