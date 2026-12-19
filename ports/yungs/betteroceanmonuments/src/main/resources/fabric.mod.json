@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "betteroceanmonuments",
+  "version": "${version}",
+  "name": "YUNG's Better Ocean Monuments",
+  "description": "A complete redesign of Minecraft's ocean monuments! Ported to 26.3 for Jaymo's Powers (ports/yungs/PORT.md); the original is YUNGNICKYOUNG's, LGPL-3.0.",
+  "authors": [
+    "YUNGNICKYOUNG",
+    "Tera"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/yungs-better-ocean-monuments-fabric",
+    "sources": "https://github.com/Kinslauer/Jaymo-s-Powerpack/tree/master/ports/yungs",
+    "issues": "https://github.com/YUNG-GANG/YUNGs-Mods/issues",
+    "discord": "discord.gg/rns3beq"
+  },
+  "license": "LGPL-3.0-only",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.yungnickyoung.minecraft.betteroceanmonuments.BetterOceanMonumentsFabric"
+    ],
+    "modmenu": [
+      "com.yungnickyoung.minecraft.betteroceanmonuments.config.gui.BOMModMenu"
+    ]
+  },
+  "mixins": [
+    "betteroceanmonuments.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "fabric-api": "*",
+    "minecraft": "~26.3",
+    "cloth-config2": ">=26.3.0",
+    "java": ">=25",
+    "yungsapi": ">=6.1.3"
+  },
+  "custom": {
+    "catalogue": {
+      "icon": {
+        "image": "catalogue_icon.png"
+      },
+      "banner": "logo.png",
+      "background": "catalogue_background.png"
+    }
+  }
+}

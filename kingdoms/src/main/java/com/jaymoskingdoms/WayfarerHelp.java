@@ -338,6 +338,10 @@ public final class WayfarerHelp {
 	 * ("structure_tag:village", "biome_tag:is_jungle").
 	 */
 	static @Nullable BlockPos find(ServerLevel level, BlockPos from, String key) {
+		// (the pack's Better Ocean Monuments stops the base game's monuments; its own are on the monument maps' tag)
+		if (key.equals("structure:monument")) {
+			key = "structure_tag:on_ocean_monument_maps";
+		}
 		String id = key.substring(key.indexOf(':') + 1);
 		if (key.startsWith("structure_tag:")) {
 			Optional<HolderSet.Named<Structure>> tag = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
