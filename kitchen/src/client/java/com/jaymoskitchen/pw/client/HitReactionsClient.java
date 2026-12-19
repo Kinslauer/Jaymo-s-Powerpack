@@ -87,7 +87,8 @@ public final class HitReactionsClient {
 		}
 		HITS.put(flinch.entity(), new Hit(parts[flinch.part()], Math.min(1.0F, flinch.strength() * scale), flinch.side(), Util.getMillis()));
 		if (flinch.entity() == minecraft.player.getId() && !MotionSettings.reduced()) {
-			ScreenShake.add(SELF_SHAKE * flinch.strength(), 6, null);
+			// the game's Damage Tilt slider scales the kick of a blow you take (Andy's accessibility picks, 2026-12-19)
+			ScreenShake.add(SELF_SHAKE * flinch.strength() * ScreenShake.damageTilt(), 6, null);
 		}
 	}
 

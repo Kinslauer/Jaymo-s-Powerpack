@@ -17562,3 +17562,9 @@ hordes, like the city".
 - World generation: it appears in futures whose chunks there haven't been made yet. Credits in
   `licenses/paleotech/CREDITS.md`.
 - Built; not played.
+
+## 0.36.96 (2026-12-19): Reduced motion stills the flier's tremble, hover sway and barrel roll view (#3861)
+
+- **Wind flight**: the steady tremble at sonic speed now stops with Reduced motion and scales with the screen shake strength (its take-off, boom and impact shakes already did). The view's sway while hovering stops with Reduced motion too.
+- **Barrel rolls** (FlightRolls): with Reduced motion on, the roll and its slide still happen, but your first-person view stays level instead of turning over.
+- Andy's accessibility picks (2026-12-19). Built; not played.

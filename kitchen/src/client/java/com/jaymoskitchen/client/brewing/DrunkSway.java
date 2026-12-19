@@ -47,8 +47,10 @@ public final class DrunkSway {
 			return;
 		}
 		time += 1.0F;
-		float yaw = Math.min(MAX_YAW, level * YAW_PER_POINT) * Mth.sin(time * YAW_SPEED);
-		float pitch = Math.min(MAX_YAW / 2.0F, level * PITCH_PER_POINT) * Mth.sin(time * PITCH_SPEED + 1.0F);
+		// the game's Distortion Effects slider scales the sway (Andy's accessibility picks, 2026-12-19)
+		float distortion = minecraft.options.screenEffectScale().get().floatValue();
+		float yaw = Math.min(MAX_YAW, level * YAW_PER_POINT) * Mth.sin(time * YAW_SPEED) * distortion;
+		float pitch = Math.min(MAX_YAW / 2.0F, level * PITCH_PER_POINT) * Mth.sin(time * PITCH_SPEED + 1.0F) * distortion;
 		player.setYRot(player.getYRot() + (yaw - lastYaw));
 		player.setXRot(Mth.clamp(player.getXRot() + (pitch - lastPitch), -90.0F, 90.0F));
 		lastYaw = yaw;

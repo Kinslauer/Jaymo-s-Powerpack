@@ -63,6 +63,25 @@ public final class MotionSettings {
 		return net.minecraft.client.Minecraft.getInstance().options.darknessEffectScale().get().floatValue();
 	}
 
+	/**
+	 * The game's Distortion Effects slider (Options, Accessibility), 0 to 1. Our own warps follow it (Andy's accessibility picks, 2026-12-19): the
+	 * view's sways from being drunk, dizzy, feverish or in withdrawal, and the hazes and pulsing washes over the screen.
+	 * A wash that tells you something (a headache, a toxin load, mana sickness) keeps a steady faint tint at 0, as the game
+	 * keeps a green tint for nausea ({@link #telling}).
+	 */
+	public static float distortion() {
+		return net.minecraft.client.Minecraft.getInstance().options.screenEffectScale().get().floatValue();
+	}
+
+	/** A telling wash's strength: {@code pulse} (its throb, 0 to 1) as designed at full Distortion, a steady third of it at 0. */
+	public static float telling(float pulse) {
+		float d = distortion();
+		return d * pulse + (1.0F - d) * TELLING_FLOOR;
+	}
+
+	/** What a telling wash keeps at Distortion 0, of its full strength. */
+	public static final float TELLING_FLOOR = 0.35F;
+
 	/** What the hit reactions are multiplied by right now: the player's share, cut down when Reduced motion is on. */
 	public static float reactionNow() {
 		return reactionScale() * (reduced() ? REDUCED_SHARE : 1.0F);

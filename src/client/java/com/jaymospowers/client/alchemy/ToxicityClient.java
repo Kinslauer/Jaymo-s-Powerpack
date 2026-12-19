@@ -70,7 +70,8 @@ public final class ToxicityClient {
 		if (shade < 0.01F) {
 			return;
 		}
-		int alpha = Mth.clamp(Math.round(TINT_ALPHA * shade), 0, 255);
+		// fainter (never gone) as the game's Distortion Effects slider goes down (Andy's accessibility picks, 2026-12-19)
+		int alpha = Mth.clamp(Math.round(TINT_ALPHA * shade * com.jaymospowers.client.MotionSettings.telling(1.0F)), 0, 255);
 		graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24 | TINT_COLOUR);
 	}
 

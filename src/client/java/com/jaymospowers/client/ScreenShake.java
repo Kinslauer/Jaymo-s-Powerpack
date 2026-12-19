@@ -99,10 +99,18 @@ public final class ScreenShake {
 		}
 	}
 
+	/**
+	 * The game's Damage Tilt slider (Options, Accessibility), 0 to 1: a blow you take shakes your view only as much as it
+	 * lets the game's own hurt tilt (Andy's accessibility picks, 2026-12-19).
+	 */
+	public static float damageTilt() {
+		return net.minecraft.client.Minecraft.getInstance().options.damageTiltStrength().get().floatValue();
+	}
+
 	static void init() {
 		// (0.20.56) one from far off waits for its sound to arrive (see Blasts)
 		ClientPlayNetworking.registerGlobalReceiver(Shakes.Shake.TYPE, (payload, context) -> com.jaymospowers.client.sound.Blasts.later(
-			com.jaymospowers.client.sound.Blasts.shakeDelay(payload.from()), () -> add(payload.strength(), payload.ticks(), payload.from())));
+			com.jaymospowers.client.sound.Blasts.shakeDelay(payload.from()), () -> add(payload.strength() * (payload.hurt() ? damageTilt() : 1.0F), payload.ticks(), payload.from())));
 		ClientTickEvents.END_CLIENT_TICK.register(ScreenShake::tick);
 		intensity = percent() / 100.0F;
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(ClientCommands.literal("shake")

@@ -239,7 +239,8 @@ public final class DarktideFx {
 		int width = graphics.guiWidth();
 		int height = graphics.guiHeight();
 		if (fieldTint > 0.0F) {
-			int alpha = (int) (fieldTint * 0x28);
+			// fainter (never gone) as the game's Distortion Effects slider goes down (Andy's accessibility picks, 2026-12-19)
+			int alpha = (int) (fieldTint * 0x28 * com.jaymospowers.client.MotionSettings.telling(1.0F));
 			graphics.fill(0, 0, width, height, alpha << 24 | FIELD_COLOR);
 		}
 		if (shadeSun > 0.0F) {

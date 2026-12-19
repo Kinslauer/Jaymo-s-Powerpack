@@ -52,7 +52,7 @@ public final class Impacts {
 	/** This tick's strongest hit for each player (a sweep or a blast that hits ten things is one shake). */
 	private static final Map<ServerPlayer, Pending> HITS = new HashMap<>();
 
-	private record Pending(float strength, Vec3 from) {
+	private record Pending(float strength, Vec3 from, boolean hurt) {
 	}
 
 	private Impacts() {
@@ -61,7 +61,7 @@ public final class Impacts {
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(Impacts::afterDamage);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			HITS.forEach((player, hit) -> Shakes.send(player, hit.strength, hit.from));
+			HITS.forEach((player, hit) -> Shakes.send(player, hit.strength, Shakes.ticksFor(hit.strength), hit.from, hit.hurt));
 			HITS.clear();
 		});
 	}
@@ -138,7 +138,7 @@ public final class Impacts {
 		// one camera response per blow (docs/LookAndFeel-Plan.md f3): a blow of the string kicks both cameras itself (Fighting#clashFeel, core.HitStop)
 		boolean clash = com.jaymospowers.combat.Fighting.landingOn(victim);
 		if (victim instanceof ServerPlayer player && !clash) {
-			hit(player, Mth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from);
+			hit(player, Mth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from, true);
 		}
 		Vec3 struck = victim.getBoundingBox().getCenter();
 		if (attacker instanceof ServerPlayer player && player != victim && !clash) {
@@ -159,9 +159,14 @@ public final class Impacts {
 	}
 
 	private static void hit(ServerPlayer player, float strength, Vec3 from) {
+		hit(player, strength, from, false);
+	}
+
+	/** {@code hurt}: a blow this player took, scaled by their Damage Tilt slider (see {@link Shakes.Shake}). */
+	private static void hit(ServerPlayer player, float strength, Vec3 from, boolean hurt) {
 		Pending was = HITS.get(player);
 		if (was == null || was.strength < strength) {
-			HITS.put(player, new Pending(strength, from));
+			HITS.put(player, new Pending(strength, from, hurt));
 		}
 	}
 }

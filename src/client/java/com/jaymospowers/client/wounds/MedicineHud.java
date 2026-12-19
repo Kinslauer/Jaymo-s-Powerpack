@@ -64,8 +64,10 @@ public final class MedicineHud {
 		if (minecraft.gui.screen() != null) {
 			return;
 		}
-		float yaw = SHAKE * Mth.sin(ticks * SHAKE_SPEED) * Mth.sin(ticks * 0.37F);
-		float pitch = SHAKE * 0.6F * Mth.sin(ticks * SHAKE_SPEED * 1.3F + 1.0F);
+		// the shakes follow the game's Distortion Effects slider (Andy's accessibility picks, 2026-12-19)
+		float shake = SHAKE * com.jaymospowers.client.MotionSettings.distortion();
+		float yaw = shake * Mth.sin(ticks * SHAKE_SPEED) * Mth.sin(ticks * 0.37F);
+		float pitch = shake * 0.6F * Mth.sin(ticks * SHAKE_SPEED * 1.3F + 1.0F);
 		player.setYRot(player.getYRot() + (yaw - lastYaw));
 		player.setXRot(Mth.clamp(player.getXRot() + (pitch - lastPitch), -90.0F, 90.0F));
 		lastYaw = yaw;
@@ -96,11 +98,12 @@ public final class MedicineHud {
 		}
 		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		if (Pain.poppied(player)) {
-			int alpha = (int) (HAZE_ALPHA * (0.75F + 0.25F * Mth.sin(ticks * 0.05F)));
+			// the hazes follow the game's Distortion Effects slider (Andy's accessibility picks, 2026-12-19)
+			int alpha = (int) (HAZE_ALPHA * (0.75F + 0.25F * Mth.sin(ticks * 0.05F)) * com.jaymospowers.client.MotionSettings.distortion());
 			graphics.fill(0, 0, w, h, alpha << 24 | HAZE);
 		}
 		if (Bleeding.festering(player) != 0) {
-			int alpha = (int) (FEVER_ALPHA * (0.5F + 0.5F * Mth.sin(ticks * 0.21F)));
+			int alpha = (int) (FEVER_ALPHA * (0.5F + 0.5F * Mth.sin(ticks * 0.21F)) * com.jaymospowers.client.MotionSettings.distortion());
 			graphics.fill(0, 0, w, h, Mth.clamp(alpha, 0, 255) << 24 | FEVER);
 		}
 		Long jolt = player.getAttached(Pain.JOLT);
