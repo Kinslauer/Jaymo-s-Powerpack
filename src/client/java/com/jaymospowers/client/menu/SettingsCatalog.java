@@ -121,6 +121,11 @@ final class SettingsCatalog {
 		shake("access");
 		toggle("access", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
 		colourBlind("access");
+		// wheels held or tapped open, and which films take the camera (Andy's accessibility picks, 2026-12-19)
+		choice("access", "wheels", new String[] {"hold", "tap"}, () -> com.jaymospowers.client.WheelMode.tap() ? 1 : 0,
+			i -> com.jaymospowers.client.WheelMode.setTap(i == 1), ALWAYS, false);
+		choice("access", "films", new String[] {"all", "own", "none"}, () -> com.jaymospowers.client.FilmPrefs.mode().ordinal(),
+			i -> com.jaymospowers.client.FilmPrefs.setMode(com.jaymospowers.client.FilmPrefs.Mode.values()[i]), ALWAYS, false);
 		toggle("access", "hints", TipCard::enabled, TipCard::setEnabled);
 		link("access", "game_accessibility", SettingsCatalog::openGameAccessibility, ALWAYS);
 

@@ -34,7 +34,7 @@ import net.minecraft.world.item.Items;
  * to open a radial with Pocket Dimension, Places (Standing Portals), Mark here, Surface, and (for escaped Emberborn)
  * the Nether / Pocket rift flip. Void Arsenal's Footwork Z (Vanish) passes straight through without delay.
  */
-public final class ArsenalTravelScreen extends Screen {
+public final class ArsenalTravelScreen extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	/** Held this long (ticks), Z opens the Travel wheel instead of tapping Pocket Dimension. */
 	static final int HOLD_TICKS = 6;
 	private static final int RADIUS = 62;
@@ -180,10 +180,15 @@ public final class ArsenalTravelScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.modeKey());
+	}
+
+	@Override
 	public void tick() {
 		// let go of Z: take what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.modeKey());
-		if (bound != null && com.jaymospowers.client.HeldKeys.up(bound)) {
+		if (bound != null && com.jaymospowers.client.WheelMode.letGo(bound)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

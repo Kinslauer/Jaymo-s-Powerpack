@@ -34,7 +34,7 @@ import net.minecraft.world.item.Items;
  * around it; carry on out to one and let go. Only available entries and nonempty groups appear. A group's tile has a lit rim
  * when it holds what J uses now, and a lit strip when one of its switches is on.
  */
-public final class RigMenuScreen extends Screen {
+public final class RigMenuScreen extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 	private final int[][] entriesByGroup = new int[GROUPS.length][];
 
@@ -324,10 +324,15 @@ public final class RigMenuScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
+	}
+
+	@Override
 	public void tick() {
 		// let go of the key: use what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key key = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
-		if (key != null && com.jaymospowers.client.HeldKeys.up(key)) {
+		if (key != null && com.jaymospowers.client.WheelMode.letGo(key)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

@@ -37,7 +37,7 @@ import net.minecraft.world.item.Items;
  * Crawl, Consume, Spike Burst and Shroud clockwise. The three switches that were ring tiles (Mask, Tendrils, Collect)
  * are a row of small chips inside the ring under the bond line, with the Mind chip under them.
  */
-public final class WebSymbioteScreen extends Screen {
+public final class WebSymbioteScreen extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	/** Ring radius and segment tile size; the inner ring, and the dead zone inside it (no pick but the chips). */
 	private static final int RADIUS = 66;
 	private static final int TILE = 26;
@@ -113,10 +113,15 @@ public final class WebSymbioteScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(WebSymbioteClient.menuKey);
+	}
+
+	@Override
 	public void tick() {
 		// let go of the key: use what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key key = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(WebSymbioteClient.menuKey);
-		if (key != null && com.jaymospowers.client.HeldKeys.up(key)) {
+		if (key != null && com.jaymospowers.client.WheelMode.letGo(key)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

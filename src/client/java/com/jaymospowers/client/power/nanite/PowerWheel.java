@@ -53,7 +53,7 @@ import org.jspecify.annotations.Nullable;
  * along the top): one for each part of you they work on (armor, hands, landing, blast). Picking one there switches it on
  * or off; switching one on switches off anything on the same part it can't go with (Sharpness and Smite, say).
  */
-public final class PowerWheel extends Screen {
+public final class PowerWheel extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	/**
 	 * One thing on the wheel: what it's called, what it does, why it won't work right now (or null), its picture, and using
 	 * it; for a suit enchantment, whether it's on ({@code lit}, null for everything else) and what picking it does.
@@ -182,6 +182,11 @@ public final class PowerWheel extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return this.held ? KeyMappingHelper.getBoundKeyOf(NanoInput.WHEEL_KEY) : null;
+	}
+
+	@Override
 	public void tick() {
 		this.ticks++;
 		if (this.openerHeld && this.opener != null) {
@@ -209,7 +214,7 @@ public final class PowerWheel extends Screen {
 		this.slots = this.tabs.get(this.tab).slots();
 		if (this.held) {
 			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(NanoInput.WHEEL_KEY);
-			if (com.jaymospowers.client.HeldKeys.up(bound)) {
+			if (com.jaymospowers.client.WheelMode.letGo(bound)) {
 				this.letGo();
 			}
 		}
