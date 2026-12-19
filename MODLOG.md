@@ -17638,3 +17638,13 @@ hordes, like the city".
 - Covers the ] wheel, the Rig's, the Z Fighter's form menu and wheel, Gravity's rocks, the symbiote's, Web's, the nanites', and Arsenal's travel and wing wheels. A key whose tap does something of its own (] repeats your last pick) still opens its wheel on a short press. The weapon wheel already stays open on a tap; the toolbelt stays as it is, since its tap is the quick swap.
 - Films is also on the Accessibility section now, beside Wheels.
 - Built; not played.
+
+## 0.37.7 (2026-12-19): The server starts again with the Strand in (FrozenLib crash on load) (#3875)
+
+- **Fix**: the dedicated server stopped while loading datapacks ("Failed to load datapacks", `AssertionError` in
+  FrozenLib's `StructureSetAndPlacementInterface.frozenLib$addGenerationConditions`). FrozenLib (in the pack for Luna
+  Slimes) injects that interface into every `StructurePlacement` but gives real methods only to
+  `AbstractSpreadingStructurePlacement`; the Strand's own placement (`FutureStrand.Starts`, from #3857) implements
+  `StructurePlacement` directly, so FrozenLib's throwing defaults ran. `Starts` now has the three methods itself
+  (matched by name, FrozenLib isn't on our compile path) and honours any generation conditions FrozenLib hands it.
+- Built; descriptors checked with javap against FrozenLib 3.0.3. Not booted with the full pack here.
