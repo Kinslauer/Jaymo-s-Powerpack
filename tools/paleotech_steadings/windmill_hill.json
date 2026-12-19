@@ -1,0 +1,26 @@
+{
+ "area": "area/breeze",
+ "out": "windmill_hill.nbt",
+ "origin": [
+  -5,
+  40,
+  -135
+ ],
+ "box": [
+  34,
+  84,
+  -120,
+  -66
+ ],
+ "bottom": 111,
+ "top": 172,
+ "floor": 117,
+ "margin": 2,
+ "data_version": 3698,
+ "folk": [
+  {
+   "profession": "jaymoskingdoms:miller",
+   "type": "minecraft:plains"
+  }
+ ]
+}

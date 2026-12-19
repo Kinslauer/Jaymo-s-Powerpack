@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/ranch_steading",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "templates": ["jaymoskingdoms:ready_steadings/ranch"],
+  "ground": [5],
+  "river": false
+}

@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/mountain_mill",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "templates": ["jaymoskingdoms:ready_steadings/mountain_mill"],
+  "ground": [7],
+  "river": true
+}

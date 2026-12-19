@@ -72,6 +72,9 @@
     {
       "id": "structures:medium_house",
       "required": false
-    }
+    },
+    "jaymoskingdoms:ranch_steading",
+    "jaymoskingdoms:windmill_steading",
+    "jaymoskingdoms:mountain_mill"
   ]
 }

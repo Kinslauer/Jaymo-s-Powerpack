@@ -1,0 +1,18 @@
+# PaleoTech homesteads cutter
+
+How the ready-made homesteads in `kingdoms/src/main/resources/data/jaymoskingdoms/structure/ready_steadings/` were cut
+from PaleoTech's maps (credits and changes in `kingdoms/src/main/resources/PALEOTECH-HOMESTEADS-CREDITS.md`). Needs
+Python 3 with `nbtlib numpy scipy pillow`; reads the maps' chunks with `../fall_hall/anvil.py`.
+
+    # 1. each map's blocks round its build (unzip the map first; old maps keep their chunks in region/)
+    python3 cut3d.py "<Rustic Farm>"   area/rustic -1090 30 440 -930 110 605
+    python3 cut3d.py "<Blooming Breeze>" area/breeze -5 40 -135 135 175 92
+    python3 cut3d.py "<Mountain Mill>" area/mill -75 40 -155 130 165 55
+    # 2. which blocks were built (badlands terracotta, snow and flowers count as grown)
+    python3 built2.py area/rustic   # and breeze, mill
+    # 3. the build alone as a structure file, then its household by the beds
+    python3 cut.py ranch.json && python3 add_folk.py ranch.json   # and windmill_hill, windmill_slope, mountain_mill
+
+Each `.json` gives the build's box, its plinth (`bottom`), its floor, what to keep (`keep_ents`: the ranch's horses and
+camels; `keep_trees`: the mill's own trees, trunks built of walls and fences) and its household (`folk`). The files keep
+the map's own data version: the game brings their blocks up to date when it reads them.

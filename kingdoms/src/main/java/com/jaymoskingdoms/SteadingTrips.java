@@ -653,6 +653,12 @@ final class SteadingTrips {
 		}
 		HomesteadTrades trade = HomesteadTrades.of(v);
 		Predicate<ItemStack> make = trade != null ? trade.goods() : SteadingTrips::farmGoods;
+		// (a ready-made mill's miller grinds the grain brought home last time, and takes the flour: ReadySteadings)
+		Item flour = ReadySteadings.millersFlour(v);
+		if (flour != null) {
+			ReadySteadings.grind(level, s, v, flour);
+			make = x -> x.is(flour);
+		}
 		List<ItemStack> goods = new ArrayList<>();
 		int room = GOODS_MOST;
 		Faction realm = to.realm() > 0 ? Factions.get(level.getServer(), to.realm()) : null;
@@ -744,6 +750,14 @@ final class SteadingTrips {
 			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.7F, 1.0F);
 		}
 		List<ItemStack> bought = new ArrayList<>();
+		// (a ready-made mill's miller takes home the grain of a town with no mill of its own, to grind: ReadySteadings)
+		if (ReadySteadings.millersFlour(v) != null && realm != null && !Mills.has(level.getServer(), realm) && Storage.loaded(level, realm)) {
+			int spare = Math.min(GOODS_MOST, Storage.count(level, realm, Items.WHEAT) - Millers.WHEAT_KEEP);
+			ItemStack grain = spare > 0 ? Storage.take(level, realm, Items.WHEAT, spare) : ItemStack.EMPTY;
+			if (!grain.isEmpty()) {
+				bought.add(grain);
+			}
+		}
 		Steadings.Steading home = Steadings.get(j.steading());
 		boolean lowLarder = home == null || !Storage.loaded(level, home.faction()) || Storage.food(level, home.faction()) < LARDER_LOW;
 		if (lowLarder) {

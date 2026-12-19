@@ -1,0 +1,34 @@
+{
+ "area": "area/rustic",
+ "out": "ranch.nbt",
+ "origin": [
+  -1090,
+  30,
+  440
+ ],
+ "box": [
+  -1072,
+  -995,
+  482,
+  594
+ ],
+ "bottom": 58,
+ "top": 92,
+ "floor": 63,
+ "margin": 2,
+ "data_version": 4440,
+ "keep_ents": [
+  "minecraft:horse",
+  "minecraft:camel"
+ ],
+ "folk": [
+  {
+   "profession": "jaymoskingdoms:stablehand",
+   "type": "minecraft:savanna"
+  },
+  {
+   "profession": "minecraft:farmer",
+   "type": "minecraft:savanna"
+  }
+ ]
+}

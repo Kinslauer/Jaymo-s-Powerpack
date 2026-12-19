@@ -1,0 +1,10 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/windmill_steading",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "templates": ["jaymoskingdoms:ready_steadings/windmill_hill", "jaymoskingdoms:ready_steadings/windmill_slope"],
+  "ground": [6, 5],
+  "river": false
+}
