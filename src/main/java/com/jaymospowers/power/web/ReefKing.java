@@ -469,6 +469,7 @@ public final class ReefKing {
 		if (king.tickCount % 10 != 0) {
 			return;
 		}
+		com.jaymospowers.core.BossBars.prune(fight.bar, level);
 		for (ServerPlayer player : level.players()) {
 			boolean near = player.distanceToSqr(king) <= SEEN * SEEN;
 			if (near && !fight.bar.getPlayers().contains(player)) {

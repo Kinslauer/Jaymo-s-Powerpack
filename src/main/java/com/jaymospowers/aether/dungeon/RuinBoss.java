@@ -87,6 +87,7 @@ public final class RuinBoss {
 			ServerBossEvent bar = BARS.computeIfAbsent(boss.getUUID(),
 				id -> new ServerBossEvent(id, boss.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS));
 			bar.setProgress(boss.getHealth() / boss.getMaxHealth());
+			com.jaymospowers.core.BossBars.prune(bar, level);
 			boolean anyone = false;
 			for (ServerPlayer player : level.players()) {
 				boolean inside = !player.isSpectator() && player.isAlive() && room.isInside(player.blockPosition());

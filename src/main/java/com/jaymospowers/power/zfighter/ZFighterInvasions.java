@@ -538,6 +538,7 @@ public final class ZFighterInvasions {
 		inv.bar.setProgress(Math.max(0.0F, Math.min(1.0F, progress)));
 		inv.bar.setName(title(inv.theme, inv.kingdom, inv.wave));
 		Vec3 c = Vec3.atBottomCenterOf(inv.seat);
+		com.jaymospowers.core.BossBars.prune(inv.bar, inv.level);
 		for (ServerPlayer player : inv.level.players()) {
 			boolean near = player.distanceToSqr(c) <= (BOUNDARY + 48.0) * (BOUNDARY + 48.0);
 			if (near && !inv.bar.getPlayers().contains(player)) {

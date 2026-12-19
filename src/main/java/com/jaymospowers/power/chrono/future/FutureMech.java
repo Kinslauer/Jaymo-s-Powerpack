@@ -325,6 +325,13 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 	}
 
 	@Override
+	public void stopSeenByPlayer(ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		// out of tracking (died, another dimension, out of range, or it unloaded): its bar goes with it; near again, it's back
+		this.bar.removePlayer(player);
+	}
+
+	@Override
 	public void remove(RemovalReason reason) {
 		bar.removeAllPlayers();
 		super.remove(reason);

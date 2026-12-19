@@ -487,6 +487,7 @@ public final class WebHiveBoss {
 		if (boss.tickCount % 10 != 0) {
 			return;
 		}
+		com.jaymospowers.core.BossBars.prune(fight.bar, level);
 		for (ServerPlayer player : level.players()) {
 			boolean near = player.distanceToSqr(boss) <= SEEN * SEEN;
 			if (near && !fight.bar.getPlayers().contains(player)) {

@@ -426,6 +426,15 @@ public class ZFighterRogue extends Monster {
 	}
 
 	@Override
+	public void stopSeenByPlayer(ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		// out of tracking (died, another dimension, out of range, or he unloaded): his bar goes with it; near again, it's back
+		if (this.bar != null) {
+			this.bar.removePlayer(player);
+		}
+	}
+
+	@Override
 	public void remove(RemovalReason reason) {
 		if (this.bar != null) {
 			this.bar.removeAllPlayers();
