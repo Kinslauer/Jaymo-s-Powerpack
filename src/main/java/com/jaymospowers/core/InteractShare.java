@@ -23,6 +23,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>(Andy, 2026-12-13) On a horse, the key hauls up whoever you hold (carried or dragged) over its back ({@link Sling}),
  * and otherwise opens its menu: haul up, take down, check saddlebags, ride.</li>
  * <li>A severed head or limb is picked up (the plain right-click of an empty hand: {@link Carry}).</li>
+ * <li>(Andy, 2026-12-19: "you should be able to grab live fish right out of the water, with the interact key or right
+ * click") With a bare hand, a live fish is taken by the tail ({@link Carry#grabFish}), as right-click and F + a tap take it.</li>
  * <li>With sneak, a Cooking for Blockheads oven's door opens ({@link BlockChoice#openOvenDoor}).</li>
  * <li>A fire user (Emberborn blood, a Pyre: {@link com.jaymospowers.power.ember.RunningHot#user}) lights a candle with no
  * flame on them: "fire sorcerers or anyone with fire abilities dont need a fire on them, they can conjure it".</li>
@@ -44,6 +46,10 @@ public final class InteractShare {
 				// (Andy, 2026-12-13) holding someone, the key hauls them up over its back; otherwise the horse's menu
 				return Sling.holdsHeavable(player) ? "interact.jaymospowers.haul_up" : "interact.jaymospowers.horse_menu";
 			}
+			if (com.jaymospowers.fishing.LiveFish.liftable(entity) && player.getMainHandItem().isEmpty() && !Carry.isCarrying(player)
+				&& !Carry.isCarried(entity)) {
+				return "interact.jaymospowers.grab_fish";
+			}
 			// (Andy's picks, 2026-12-18) a bare-bone limb gives a bone, as right-click does
 			return entity instanceof SeveredPart part ? part.boneLimb() ? "interact.jaymoskitchen.take_bone" : "interact.jaymoskitchen.pick_up" : null;
 		};
@@ -51,6 +57,11 @@ public final class InteractShare {
 		BiPredicate<Player, Entity> entityAct = (player, entity) -> {
 			if (!(player instanceof ServerPlayer server)) {
 				return false;
+			}
+			if (com.jaymospowers.fishing.LiveFish.isFish(entity)) {
+				// (a fish it can't take, slipped off or out of reach: nothing else)
+				Carry.grabFish(server, entity);
+				return true;
 			}
 			if (BodyMenu.horse(entity) && !BodyMenu.body(entity) && Sling.menuFor(player, entity)) {
 				if (Sling.offersHaulUp(server, entity)) {

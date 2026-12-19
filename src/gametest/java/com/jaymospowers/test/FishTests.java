@@ -152,6 +152,62 @@ public final class FishTests {
 		helper.succeed();
 	}
 
+	/**
+	 * Andy (2026-12-19): "you should be able to grab live fish right out of the water, with the interact key or right
+	 * click". The right-click goes through every mod's use hook, as a real one does, so one that takes it first shows here.
+	 */
+	@GameTest
+	public void aBareHandsRightClickGrabsAFish(final GameTestHelper helper) {
+		water(helper);
+		final LivingEntity fish = catfish(helper, new BlockPos(1, 1, 1));
+		((net.minecraft.world.entity.Mob) fish).setNoAi(true);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		lookAt(helper, player, new Vec3(3.2, 3.0, 1.5), fish.getBoundingBox().getCenter());
+		final net.minecraft.world.InteractionResult result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
+			.interact(player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND, fish, null);
+		check(helper, Carry.inArms(player) == fish, "a right-click with a bare hand grabs the fish (the hooks said %s)", result);
+		final Carry.Carrying carrying = player.getAttached(Carry.CARRYING);
+		check(helper, carrying != null && carrying.hold() == Carry.PART, "hung from the right hand");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRightClickWithABucketLeavesTheFishToIt(final GameTestHelper helper) {
+		water(helper);
+		final LivingEntity fish = catfish(helper, new BlockPos(1, 1, 1));
+		((net.minecraft.world.entity.Mob) fish).setNoAi(true);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.WATER_BUCKET));
+		lookAt(helper, player, new Vec3(3.2, 3.0, 1.5), fish.getBoundingBox().getCenter());
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
+			.interact(player, helper.getLevel(), net.minecraft.world.InteractionHand.MAIN_HAND, fish, null);
+		check(helper, Carry.inArms(player) == null, "a bucket in hand isn't a grab");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theInteractKeyGrabsAFish(final GameTestHelper helper) {
+		water(helper);
+		final LivingEntity fish = catfish(helper, new BlockPos(1, 1, 1));
+		((net.minecraft.world.entity.Mob) fish).setNoAi(true);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		lookAt(helper, player, new Vec3(3.2, 3.0, 1.5), fish.getBoundingBox().getCenter());
+		final Object[] provider = (Object[]) net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymospowers:interact");
+		check(helper, provider != null, "Powers shares its interact key words");
+		@SuppressWarnings("unchecked")
+		final String label = ((java.util.function.BiFunction<net.minecraft.world.entity.player.Player, net.minecraft.world.entity.Entity, String>) provider[0])
+			.apply(player, fish);
+		check(helper, "interact.jaymospowers.grab_fish".equals(label), "the key's prompt on a fish is Grab, not %s", label);
+		@SuppressWarnings("unchecked")
+		final boolean done = ((java.util.function.BiPredicate<net.minecraft.world.entity.player.Player, net.minecraft.world.entity.Entity>) provider[1])
+			.test(player, fish);
+		check(helper, done && Carry.inArms(player) == fish, "the key grabs it");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void aSmallFishIsDrawnAsFarAsItsBubblesShow(final GameTestHelper helper) {
 		// (Andy, 2026-12-09, of the bubbles and boils: "they should be visible") a perch's box is 0.2 across: the game alone

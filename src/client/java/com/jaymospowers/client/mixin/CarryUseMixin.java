@@ -61,6 +61,32 @@ abstract class CarryUseMixin {
 	 */
 	private static boolean jaymospowers$swallow;
 
+	/**
+	 * A right-click that grabs a fish rather than going on: a bare hand, free arms, no sneak (Shift + right-click at the air
+	 * takes off a wrist piece or lets a percher down), nothing under the crosshair but the air,
+	 * the water or what lies under water (a riverbed, a bank's side), and a live fish in front within a grab
+	 * ({@link com.jaymospowers.fishing.LiveFish#inReach}). Any other block and any entity keep their own right-click.
+	 */
+	private static boolean jaymospowers$grabsFish(LocalPlayer player, net.minecraft.world.phys.@Nullable HitResult hit) {
+		if (!player.getMainHandItem().isEmpty() || player.isShiftKeyDown() || player.isSpectator() || Carry.isCarried(player) || player.isPassenger()
+			|| hit instanceof net.minecraft.world.phys.EntityHitResult) {
+			return false;
+		}
+		if (hit instanceof net.minecraft.world.phys.BlockHitResult block && block.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+			net.minecraft.world.level.block.state.BlockState state = player.level().getBlockState(block.getBlockPos());
+			net.minecraft.world.level.block.Block kind = state.getBlock();
+			if (!player.level().getFluidState(block.getBlockPos().relative(block.getDirection())).is(net.minecraft.tags.FluidTags.WATER)
+				&& !state.getFluidState().is(net.minecraft.tags.FluidTags.WATER) || state.hasBlockEntity()
+				|| kind instanceof net.minecraft.world.level.block.DoorBlock || kind instanceof net.minecraft.world.level.block.TrapDoorBlock
+				|| kind instanceof net.minecraft.world.level.block.FenceGateBlock || kind instanceof net.minecraft.world.level.block.ButtonBlock
+				|| kind instanceof net.minecraft.world.level.block.LeverBlock) {
+				// (dry ground, or a door, a chest or a lever at the water's edge: the click is theirs)
+				return false;
+			}
+		}
+		return com.jaymospowers.fishing.LiveFish.inReach(player) != null;
+	}
+
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$letGo(CallbackInfo ci) {
 		if (this.player == null) {
@@ -84,6 +110,15 @@ abstract class CarryUseMixin {
 					this.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 					this.rightClickDelay = RELEASE_DELAY;
 				}
+				ci.cancel();
+				return;
+			}
+			if (!sameHold && jaymospowers$grabsFish(this.player, this.hitResult)) {
+				// (Andy, 2026-12-19: "you should be able to grab live fish right out of the water, with the interact key or
+				// right click") a bare hand at the water with a live fish in front: it's taken by the tail (LiveFish.Grab; the
+				// rest of the hold keeps it, see below). A fish under the crosshair goes by the right-click's own use (Carry)
+				ClientPlayNetworking.send(com.jaymospowers.fishing.LiveFish.Grab.INSTANCE);
+				this.rightClickDelay = RELEASE_DELAY;
 				ci.cancel();
 			}
 			return;

@@ -50,6 +50,10 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-12-13): "hold left mouse to kill it, so you can stop fish flopping". Hung so, attack is
  * {@link com.jaymospowers.core.TailHold}'s, as for a small animal held by the tail: a click shakes it, a hold kills it
  * ({@link #whack}).
+ * <p>
+ * Andy (2026-12-19): "you should be able to grab live fish right out of the water, with the interact key or right click".
+ * With a bare hand, right-click on a live fish (or at the water with one in front, {@link Grab}) and the interact key's
+ * "Grab" take it by the tail too, as F + a tap does. A bucket, a net or a rod in hand keeps right-click for itself.
  */
 public final class LiveFish {
 	/** A fish is quick to grab, and from a little further off than an animal (blocks between the two). */
@@ -76,6 +80,23 @@ public final class LiveFish {
 		}
 	}
 
+	/**
+	 * Client → server (Andy, 2026-12-19: "you should be able to grab live fish right out of the water, with the interact key
+	 * or right click"): a bare hand's right-click at the water, the air or a riverbed with a live fish in front but not under
+	 * the crosshair; the fish aimed at, or the nearest in front, is taken by the tail ({@link Carry#grabFish}). A fish under
+	 * the crosshair is grabbed by the right-click's own use ({@code Carry}).
+	 */
+	public record Grab() implements CustomPacketPayload {
+		public static final Grab INSTANCE = new Grab();
+		public static final Type<Grab> TYPE = new Type<>(com.jaymospowers.JaymosPowers.id("fish_grab"));
+		public static final StreamCodec<ByteBuf, Grab> CODEC = StreamCodec.unit(INSTANCE);
+
+		@Override
+		public Type<Grab> type() {
+			return TYPE;
+		}
+	}
+
 	/** Fish held up out of the pack: the item each one was. */
 	private static final Map<UUID, ItemStack> FROM_PACK = new HashMap<>();
 	/** How long each held fish has been out of the water (ticks). */
@@ -92,6 +113,13 @@ public final class LiveFish {
 	static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Whack.TYPE, Whack.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Whack.TYPE, (payload, context) -> whack(context.player()));
+		PayloadTypeRegistry.serverboundPlay().register(Grab.TYPE, Grab.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Grab.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (player.isAlive() && !player.isSpectator() && !Carry.isCarrying(player)) {
+				Carry.grabFish(player);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(LiveFish::tick);
 		// before the players are saved: what's held up goes back in the pack
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -126,9 +154,9 @@ public final class LiveFish {
 	/**
 	 * The live fish {@code player} would grab: the first one along the crosshair within {@link #AIM_REACH} (its box widened
 	 * by {@link #AIM_SLACK}, a fish being small), else the nearest one in front within {@link #GRAB_CONE} degrees and a
-	 * grab's reach ({@link #GRAB_GAP}).
+	 * grab's reach ({@link #GRAB_GAP}). Both sides (the client asks before it sends {@link Grab}).
 	 */
-	public static @Nullable Entity inReach(ServerPlayer player) {
+	public static @Nullable Entity inReach(net.minecraft.world.entity.player.Player player) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
 		AABB around = player.getBoundingBox().inflate(AIM_REACH + 1.0);
