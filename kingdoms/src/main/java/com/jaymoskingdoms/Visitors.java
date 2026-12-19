@@ -273,10 +273,11 @@ public final class Visitors {
 		}
 	}
 
-	/** The parties due at {@code f} today: up to its {@link #appeal}, at random. */
+	/** The parties due at {@code f} today: one to its {@link #appeal}, at random. */
 	private static int draw(ServerLevel level, Faction f, long day) {
 		int appeal = appeal(level, f, day);
-		return appeal <= 0 ? 0 : level.getRandom().nextInt(appeal + 1);
+		// (Andy, 2026-12-19: "people should be traveling constantly": a town at peace always gets someone)
+		return appeal <= 0 ? 0 : 1 + level.getRandom().nextInt(appeal);
 	}
 
 	/** What draws visitors to {@code f}: one to start, and one each for a cookhouse, a tavern, a prosperous realm, cheap food; two for a festival; one less for dear food. */
@@ -402,6 +403,9 @@ public final class Visitors {
 		if (leaving) {
 			cleanupStay(level, v);
 			ROAMING.remove(v.getUUID());
+			if (!LEAVING.containsKey(v.getUUID()) && !UPSET.contains(v.getUUID()) && staysOn(level, v, visit)) {
+				return;
+			}
 			long since = LEAVING.computeIfAbsent(v.getUUID(), k -> now);
 			if (since == now && !UPSET.contains(v.getUUID()) && random.nextInt(3) == 0) {
 				say(level, v, "leave", random, Component.empty());
@@ -633,6 +637,51 @@ public final class Visitors {
 			return new Roam(Construction.standable(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column), 3), now, linger, false);
 		}
 		return new Roam(Construction.standable(level, f.seat().offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4), 3), now, linger, true);
+	}
+
+	/**
+	 * Setting off home, a party whose town has a free bed for each of them may stay for good ({@link Newcomers#stays}): Andy
+	 * (2026-12-19), "people should be traveling constantly, staying if there is room". Weighed once a party, as the first of
+	 * them sets off; whether {@code v} stayed.
+	 */
+	private static boolean staysOn(ServerLevel level, Villager v, Visit visit) {
+		Faction f = Factions.get(level.getServer(), visit.faction());
+		if (f == null) {
+			return false;
+		}
+		List<Villager> party = new ArrayList<>();
+		for (Villager o : LOADED) {
+			Visit ov = o.getAttached(VISIT);
+			if (o.isAlive() && ov != null && ov.faction() == visit.faction() && ov.day() == visit.day() && ov.from().equals(visit.from())) {
+				if (LEAVING.containsKey(o.getUUID()) || UPSET.contains(o.getUUID())) {
+					// (the party's already been weighed, or one of them is set on going)
+					return false;
+				}
+				party.add(o);
+			}
+		}
+		if (party.isEmpty() || !Newcomers.stays(level, f, v, party)) {
+			return false;
+		}
+		for (Villager o : party) {
+			settle(o);
+		}
+		return true;
+	}
+
+	/** A visitor who's staying on: one of the townsfolk now, no longer a visitor. */
+	private static void settle(Villager v) {
+		if (v.level() instanceof ServerLevel level) {
+			cleanupStay(level, v);
+		}
+		UUID id = v.getUUID();
+		LOADED.remove(v);
+		ROAMING.remove(id);
+		LEAVING.remove(id);
+		GREETED.remove(id);
+		SPENT.remove(id);
+		UPSET.remove(id);
+		v.removeAttached(VISIT);
 	}
 
 	/** A visitor's gone home: out of the world, and out of MCA's books. */
