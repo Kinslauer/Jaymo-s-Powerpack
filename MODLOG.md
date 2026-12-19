@@ -17501,3 +17501,24 @@ Andy's grand castle pick k2 (2026-12-19): "Port the ones that fit now".
 
 - If a player holding a mob limp disconnected, timed out or changed dimension, the mob was never let go and hung frozen where the hands were until its chunk unloaded. The hold's end now finds the body in any loaded level and lets it go (`combat/Seize`).
 - Built by PR checks; not played.
+
+## 0.36.86 (2026-12-19): Two players can't end up holding each other (#3834)
+
+- If you were grabbed during your own grab's wind-up, your grab still landed, so both players held each other and neither could act. A grab now closes on air when its holder has been grabbed since the press (`combat/Seize`).
+- Built by PR checks; not played.
+
+## 0.36.87 (2026-12-19): The rock stealth kill is heard even with your last rock (#3835)
+
+- The rock stealth kill used the rock up before working out how loud it was, so with your last rock it counted as bare hands and Kingdoms heard nothing. It now always counts as a rock (quiet, heard close by) (`core/finisher/Finishers`).
+- Built by PR checks; not played.
+
+## 0.36.88 (2026-12-19): Execution locks are dropped when the victim logs out (#3836)
+
+- A downed player who disconnected while a mob was executing them left the lock (with both entities) in memory until the server stopped. It's now dropped on disconnect (`core/finisher/ExecutionLock`). Nothing changes in play.
+- Built by PR checks; not played.
+
+## 0.36.89 (2026-12-19): Boss bars go away when you die, change dimension or the boss unloads (#3837)
+
+- The Master of the Abyss (Demon Lord), Z Fighter tyrants, Future mechs and Sky Tears kept their boss bar on your screen after you died, went to another dimension, or their chunk unloaded; it stayed until the boss died or you logged out. They now drop it when you stop seeing them, as the Aether bosses already did (`stopSeenByPlayer`).
+- The room and fight bars (ruin bosses, Reef King, web hive boss, Z Fighter invasions, Malgrin) now take off anyone who died or left the level (`core/BossBars.prune`).
+- Built by PR checks; not played.
