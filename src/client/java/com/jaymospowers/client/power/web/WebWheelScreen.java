@@ -29,7 +29,7 @@ import net.minecraft.world.item.Items;
  * out like the Z Fighter's technique wheel, clockwise from the top; a lit strip under what's on V now. It doesn't pause,
  * and the world stays in view.
  */
-public final class WebWheelScreen extends Screen {
+public final class WebWheelScreen extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	private static final int RADIUS = 62;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
@@ -97,10 +97,15 @@ public final class WebWheelScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(vKey());
+	}
+
+	@Override
 	public void tick() {
 		// let go of V: take what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(vKey());
-		if (bound != null && com.jaymospowers.client.HeldKeys.up(bound)) {
+		if (bound != null && com.jaymospowers.client.WheelMode.letGo(bound)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

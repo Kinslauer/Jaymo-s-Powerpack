@@ -32,7 +32,7 @@ import net.minecraft.sounds.SoundSource;
  * <p>(0.17.196) Andy: "Spirit bomb should move to the menu too, only activated by the tap when selected". Its tile (last,
  * once he knows it) hands C to the bomb: tap to raise, tap to throw, then C is the forms' again. Any form's tile takes it back.
  */
-public final class ZFighterFormMenu extends Screen {
+public final class ZFighterFormMenu extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	/** Held this long (ticks), C opens the menu instead of tapping. */
 	static final int HOLD_TICKS = 6;
 	private static final int RADIUS = 62;
@@ -128,10 +128,15 @@ public final class ZFighterFormMenu extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.ultimateKey());
+	}
+
+	@Override
 	public void tick() {
 		// let go of C: take what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.ultimateKey());
-		if (bound != null && com.jaymospowers.client.HeldKeys.up(bound)) {
+		if (bound != null && com.jaymospowers.client.WheelMode.letGo(bound)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

@@ -66,7 +66,7 @@ import org.jspecify.annotations.Nullable;
  * on the dark UI, {@link UiStyle#NIGHT}), the dark wheel on the Reason look. All pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
  * with a short hitstop and a ripple; the Reason look adds the light: glow, gradient rims, a lit slice.
  */
-public final class ActionWheelScreen extends Screen {
+public final class ActionWheelScreen extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
 	/**
@@ -897,10 +897,15 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return released ? null : KeyMappingHelper.getBoundKeyOf(key);
+	}
+
+	@Override
 	public void tick() {
 		// let go of ]: open what's pointed at, or take it (polled, in case the release went elsewhere)
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (!released && com.jaymospowers.client.HeldKeys.up(bound)) {
+		if (!released && com.jaymospowers.client.WheelMode.letGo(bound)) {
 			letGo();
 		}
 		LocalPlayer player = minecraft.player;

@@ -106,6 +106,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
 		com.jaymospowers.client.bits.TooltipInspect.init();
+		// wheels that open on a tap and stay open (Andy's accessibility picks, 2026-12-19)
+		WheelMode.init();
 		com.jaymospowers.client.bits.PullApartClient.init();
 		com.jaymospowers.client.bits.BurningBodies.init();
 		// the Verdant World's sky: the blue giant and its ring

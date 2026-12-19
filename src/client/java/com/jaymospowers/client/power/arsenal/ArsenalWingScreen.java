@@ -27,7 +27,7 @@ import net.minecraft.world.item.Items;
  * go of the key over a slice (or click) and the order goes ({@link ArsenalWing.Order}); the middle cancels. It doesn't
  * pause.
  */
-public final class ArsenalWingScreen extends Screen {
+public final class ArsenalWingScreen extends Screen implements com.jaymospowers.client.WheelMode.Wheel {
 	private static final int RADIUS = 60;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 22;
@@ -73,10 +73,15 @@ public final class ArsenalWingScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(key);
+	}
+
+	@Override
 	public void tick() {
 		// let go of the key: the picked order goes (polled, in case the release went elsewhere)
 		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(key);
-		if (bound != null && com.jaymospowers.client.HeldKeys.up(bound)) {
+		if (bound != null && com.jaymospowers.client.WheelMode.letGo(bound)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
