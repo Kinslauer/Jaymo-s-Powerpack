@@ -114,7 +114,9 @@ public final class Languages {
 		// (0.7.454) goods pointed at and emeralds held out, from the Interact page now (InteractActions)
 		InteractActions.COMMAND + InteractActions.WARES, InteractActions.COMMAND + InteractActions.TRIBUTE,
 		"trade", "gift", "follow", "stay", "move", "ridehorse", "pick_up", "inventory", "armor",
-		"slap");
+		"slap",
+		// (Andy's pick h4, 2026-12-18) the way to their home: they point, and the rest is in their tongue (HomeWay)
+		Directions.COMMAND + HomeWay.KEY);
 	/** MCA's talk menu: what can be done without words (a hug, a kiss, rock-paper-scissors, (0.7.204) a handshake), and the greetings that lead to it. */
 	static final Set<String> SIMPLE_ANSWERS = Set.of("hug", "kiss", "rock_paper_scissor", Introductions.HANDSHAKE,
 		// (0.7.424) a blade pressed closer, a hand let go, the blow: no words needed

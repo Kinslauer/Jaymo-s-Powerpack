@@ -58,6 +58,11 @@ FAMILIES = [
 	('cut_in.jaymoskingdoms.{0}.{1}.{2}', [['cut', 'left'], ['proud', 'hotheaded'], ['0', '1', '2']]),
 	('talk_open.jaymoskingdoms.matter.{0}', [['0', '1', '2', '3']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['thank_help', 'help_me', 'manage', 'watch_out', 'leave_me'], ['0', '1', '2', '3']]),
+	# Directions/HomeWay: Your Home on Ask the Way, nextInt(LINES = 3)
+	('directions.jaymoskingdoms.home.{0}.{1}', [['point', 'close', 'guide', 'arrive', 'rest', 'chat', 'walk.on', 'walk.far', 'walk.never',
+		'away', 'away.house', 'lost', 'gone', 'none', 'ask_local', 'local.knows', 'local.unknown', 'learned', 'learned.none', 'recognise'],
+		['0', '1', '2']]),
+	('talk.jaymoskingdoms.captive.ask.{0}.lost', [['folk', 'guard', 'kin', 'royal']]),
 	# CaptorTalk: captive questions and the guards' and sellswords' replies.
 	('hail.jaymoskingdoms.act.{0}', [['ask_rules', 'ask_gear']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['ask_rules', 'ask_gear'], ['0', '1', '2', '3']]),

@@ -1339,6 +1339,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Promises.register();
 		// (0.7.454) asking the way in town
 		Directions.register();
+		// (Andy 2026-12-18, picks h1-h4) Ask the Way: Your Home, and freed captives who've lost their way
+		HomeWay.register();
 		// (0.7.498) emeralds or coin: asked, and said unasked
 		MoneyTalk.register();
 		Rescues.register();
