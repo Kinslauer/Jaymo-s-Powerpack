@@ -65,6 +65,14 @@ final class KingdomsSettings {
 		toggle(setting, section, "microphone", VoiceEars::enabled, VoiceEars::setEnabled, VoiceEars::possible);
 		toggle(setting, section, "cuddle_shot", CuddleClient::shotOn, CuddleClient::setShot, () -> true);
 		toggle(setting, section, "cuddle_hearts", CuddleClient::heartsOn, CuddleClient::setHearts, () -> true);
+		// (Andy's accessibility pick i4, 2026-12-19) under Powers' HUD and hints, and its Accessibility section too
+		for (String under : new String[] {"access", "hud"}) {
+			Component powers = Component.translatable("menu.jaymospowers.settings.section." + under);
+			add(setting, powers, "speech_size", choices("speech_size", "normal", "large", "larger"), SpeechSettings::size, SpeechSettings::setSize,
+				() -> true);
+			add(setting, powers, "reading_time", choices("reading_time", "normal", "slower", "slowest"), SpeechSettings::reading,
+				SpeechSettings::setReading, () -> true);
+		}
 	}
 
 	private static void toggle(Method setting, Component section, String key, BooleanSupplier on, Consumer<Boolean> set, BooleanSupplier shown) {

@@ -864,9 +864,11 @@ public final class LockOnClient {
 		}
 		glideFor = -1;
 		drawnX = drawnY = -1.0F;
-		// one small red dot in combat mode (Andy, 2026-12-15)
-		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
-		graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, FIGHT_DOT);
+		// one small red dot in combat mode (Andy, 2026-12-15); bigger with the Blow warning size setting (Andy's accessibility
+		// pick i3: 3 pixels across, 5 on Large, 7 on Largest)
+		int dot = DOT + com.jaymospowers.client.combat.CueSize.size();
+		graphics.fill(sx - dot - 1, sy - dot - 1, sx + dot + 2, sy + dot + 2, DOT_EDGE);
+		graphics.fill(sx - dot, sy - dot, sx + dot + 1, sy + dot + 1, FIGHT_DOT);
 		// a region picked on the wheel shows its name a moment; it fades a moment later (SHOWN_MS). A new target alone no
 		// longer does (Andy 2026-12-19, pick c1: by the middle only the dot, its arrows and the blow warnings)
 		long now = net.minecraft.util.Util.getMillis();

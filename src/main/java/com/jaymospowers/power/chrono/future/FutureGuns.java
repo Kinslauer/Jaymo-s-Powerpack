@@ -279,6 +279,11 @@ public final class FutureGuns {
 		}
 	}
 
+	/** Whether {@code mob} is taking aim at its next burst just now (its red glint and click given, the shot not yet fired). */
+	public static boolean aiming(Mob mob) {
+		return AIMING.containsKey(mob);
+	}
+
 	/** Every couple of ticks for a gunner: fire at its target when loaded, in range and in sight, a burst at a time. */
 	public static void tick(ServerLevel level, Mob mob) {
 		try {

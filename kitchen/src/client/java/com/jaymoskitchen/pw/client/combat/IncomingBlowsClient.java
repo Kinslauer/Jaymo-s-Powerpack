@@ -147,6 +147,13 @@ public final class IncomingBlowsClient {
 	 * edge, made once for each line, place and look ({@link #mark}).
 	 */
 	private static final java.util.Map<Integer, int[][][]> MARKS = new java.util.HashMap<>();
+	/**
+	 * Shots at you (Andy's accessibility pick i5): who has drawn on you just now, as the server last said
+	 * ({@link com.jaymoskitchen.pw.combat.ShotWarnings}); their glow's colour (white, as a blow you can meet) and its strength as a share of a blow's.
+	 */
+	private static final List<Integer> SHOTS = new java.util.ArrayList<>();
+	static final int SHOT = WHITE;
+	static final float SHOT_GLOW = 0.8F;
 	/** A player's swing (its line told, not shown beside a star) gathers into its chevron from this share of its way in, set by the second. */
 	static final float TOLD_FORM_FROM = 0.3F, TOLD_FORM_TO = 0.75F;
 	/** How long the cue shows how the blow met your guard (ticks), and the colour of a block. */
@@ -211,6 +218,11 @@ public final class IncomingBlowsClient {
 		ClientPlayNetworking.registerGlobalReceiver(AttackTells.Called.TYPE, (payload, context) -> {
 			TellGlintParticle.calledOff(payload.owner());
 			CUES.removeIf(cue -> cue.attacker() == payload.owner());
+		});
+		// (Andy's accessibility pick i5) whoever has drawn on you just now
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskitchen.pw.combat.ShotWarnings.Aimed.TYPE, (payload, context) -> {
+			SHOTS.clear();
+			SHOTS.addAll(payload.shooters());
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(IncomingBlowsClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("incoming_blows"), IncomingBlowsClient::draw);
@@ -277,6 +289,7 @@ public final class IncomingBlowsClient {
 		now++;
 		if (minecraft.level == null) {
 			CUES.clear();
+			SHOTS.clear();
 			return;
 		}
 		for (Iterator<Cue> it = CUES.iterator(); it.hasNext(); ) {
@@ -287,6 +300,34 @@ public final class IncomingBlowsClient {
 			if (!showing || attacker == null) {
 				it.remove();
 			}
+		}
+	}
+
+	/**
+	 * Shots at you (Andy's accessibility pick i5, 2026-12-19, {@link com.jaymoskitchen.pw.combat.ShotWarnings}): for each one
+	 * drawn on you, a steady glow at the screen's edge from their side, with one small dot {@link #EDGE_SHAPE_IN} in from it
+	 * where a blow's chevron would be, from full draw until they shoot. (A blow coming from the same one shows its own cue instead.)
+	 */
+	private static void shots(GuiGraphicsExtractor graphics, Minecraft minecraft, Vec3 eye, float yaw, float partial, int w, int h) {
+		if (SHOTS.isEmpty() || minecraft.level == null) {
+			return;
+		}
+		int glow = Math.round(VIGNETTE_ALPHA * SHOT_GLOW);
+		int half = DOT_SIZE / 2 + 1;
+		for (int id : SHOTS) {
+			Entity shooter = minecraft.level.getEntity(id);
+			if (shooter == null || CUES.stream().anyMatch(cue -> cue.attacker() == id)) {
+				continue;
+			}
+			float[] way = way(shooter, eye, yaw, partial, w, h);
+			float dx = way[0], dy = way[1];
+			float t = edge(dx, dy, w, h, 0.0F);
+			boolean side = Math.abs(dx) * (h / 2.0F) > Math.abs(dy) * (w / 2.0F);
+			vignette(graphics, w / 2.0F + dx * t, h / 2.0F + dy * t, side, dx, dy, w, h, SHOT, glow, VIGNETTE_DEPTH);
+			float ts = edge(dx, dy, w, h, EDGE_SHAPE_IN);
+			int x = Math.round(w / 2.0F + dx * ts), y = Math.round(h / 2.0F + dy * ts);
+			graphics.fill(x - half - 1, y - half - 1, x + half + 2, y + half + 2, 0xC0000000 | SHADOW);
+			graphics.fill(x - half, y - half, x + half + 1, y + half + 1, 0xFF000000 | SHOT);
 		}
 	}
 
@@ -314,13 +355,14 @@ public final class IncomingBlowsClient {
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (CUES.isEmpty() || player == null || minecraft.level == null) {
+		if (CUES.isEmpty() && SHOTS.isEmpty() || player == null || minecraft.level == null) {
 			return;
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		float yaw = player.getViewYRot(partial);
 		Vec3 eye = player.getEyePosition(partial);
+		shots(graphics, minecraft, eye, yaw, partial, w, h);
 		LivingEntity locked = LockOnClient.locked();
 		// the lock's mark this frame (drawn before the crosshair, so before this), if it's on the screen; off it (or behind
 		// you), the near mark sits round the crosshair instead

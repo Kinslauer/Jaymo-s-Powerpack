@@ -15,5 +15,15 @@
   "setting.jaymoskingdoms.cuddle_shot": "Shared bed close shot",
   "setting.jaymoskingdoms.cuddle_shot.tip": "The close shot while you lie with someone. Same as /cuddle shot.",
   "setting.jaymoskingdoms.cuddle_hearts": "Shared bed hearts",
-  "setting.jaymoskingdoms.cuddle_hearts.tip": "Hearts rising off a shared bed. Same as /cuddle hearts."
+  "setting.jaymoskingdoms.cuddle_hearts.tip": "Hearts rising off a shared bed. Same as /cuddle hearts.",
+  "setting.jaymoskingdoms.speech_size": "Speech size",
+  "setting.jaymoskingdoms.speech_size.tip": "How big the speech bubbles over people's heads are drawn.",
+  "setting.jaymoskingdoms.speech_size.normal": "Normal",
+  "setting.jaymoskingdoms.speech_size.large": "Large",
+  "setting.jaymoskingdoms.speech_size.larger": "Larger",
+  "setting.jaymoskingdoms.reading_time": "Reading time",
+  "setting.jaymoskingdoms.reading_time.tip": "How long a spoken line stays up over someone's head (Slower 1.5 times, Slowest twice), and how long Beg pardon can bring back one you missed.",
+  "setting.jaymoskingdoms.reading_time.normal": "Normal",
+  "setting.jaymoskingdoms.reading_time.slower": "Slower",
+  "setting.jaymoskingdoms.reading_time.slowest": "Slowest"
 }
