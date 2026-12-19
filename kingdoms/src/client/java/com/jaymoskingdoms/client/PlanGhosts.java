@@ -374,7 +374,8 @@ public final class PlanGhosts {
 			instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
 			for (int i = 0; i < pos.length; i++) {
 				boolean ghost = kinds[i] == KIND_MISSING;
-				instance.setColor(ghost ? MISSING : kinds[i] == KIND_WRONG ? WRONG : EXTRA);
+				// in colour-blind colours when that switch is on (Andy's accessibility picks, 2026-12-19)
+				instance.setColor(ColourBlind.plan(ghost ? MISSING : kinds[i] == KIND_WRONG ? WRONG : EXTRA, MISSING, WRONG, EXTRA));
 				PoseStack.Pose p = pose.copy();
 				// a ghost a hair small, so it doesn't flicker against what's beside it; a tint a hair large, over the block
 				float inset = ghost ? 0.01F : -0.01F;

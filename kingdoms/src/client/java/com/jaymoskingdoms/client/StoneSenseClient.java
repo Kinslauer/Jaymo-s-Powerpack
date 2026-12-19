@@ -60,7 +60,8 @@ public final class StoneSenseClient {
 	/** The colour {@code entity} is felt in on this screen now, or -1. */
 	public static int colour(Entity entity) {
 		Felt felt = CREATURES.get(entity.getId());
-		return felt == null || entity.level().getGameTime() > felt.until ? -1 : felt.colour;
+		// in colour-blind colours when that switch is on (Andy's accessibility picks, 2026-12-19)
+		return felt == null || entity.level().getGameTime() > felt.until ? -1 : ColourBlind.stone(felt.colour);
 	}
 
 	/** Whether {@code entity} is felt through the walls on this screen. */
@@ -94,7 +95,7 @@ public final class StoneSenseClient {
 				if (entity == null) {
 					continue;
 				}
-				int color = ARGB.color(alpha(e.getValue().until - now), e.getValue().colour);
+				int color = ARGB.color(alpha(e.getValue().until - now), ColourBlind.stone(e.getValue().colour));
 				Vec3 to = entity.getPosition(partialTick).add(0.0, entity.getBbHeight() * 0.5, 0.0).subtract(camera);
 				segment(buffer, pose, chest, to, color, width);
 			}
