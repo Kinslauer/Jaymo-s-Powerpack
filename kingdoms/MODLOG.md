@@ -28193,3 +28193,9 @@ Andy's field-battle picks, part 3 of 6 (2026-12-19), c1-c4.
 ## 0.23.49 (2026-12-19): Field battles: your part in them (#3828)
 
 As a host musters for a field battle (its camp the evening before, or drawing up on the field), a herald comes to the players near. Sworn to that side, you take a place in the line, ride with the horse (a horse is lent from the realm's stables if you have none) or keep away, which costs a little standing. Not sworn, someone from each side comes in turn, as at sieges: sell your sword for coin now and a share of the spoils, turn that side down, or stay out and be left alone. A lord of the realm or a ruler of one of its realms may lead the host: the Orders key then opens the host's orders (the whole host, foot, archers, horse or engines: hold, advance, loose, charge, fall back, or leave it to the captain), and the formation keys give them too (the shape key picks the part). Those who take your orders come with you and hold their own place at the end of the line. The enemy's foot and archers treat you and your people as foes, your own side's arrows go over your head, and whoever you bring down counts for you. Win, and everyone who fought there gets standing with their side (reputation for a sellsword), a share of the loser's chest, a step up the ranks for anyone who brought down three or the enemy commander, and the one who did most takes the enemy's banner.
+
+## 0.23.50 (2026-12-19): The Explorer points to the rebuilt ocean monuments (#3845)
+
+- The pack's ocean monuments are now YUNG's rebuilt ones (Better Ocean Monuments), and the base game's no longer
+  appear. When the Explorer wayfarer names an ocean monument, it is now one of those.
+- Built; not played.
