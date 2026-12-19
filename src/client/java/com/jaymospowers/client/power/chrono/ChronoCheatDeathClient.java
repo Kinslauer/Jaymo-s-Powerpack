@@ -79,7 +79,7 @@ public final class ChronoCheatDeathClient {
 	/** Whether Rewind's key (R by default) is held right now. */
 	private static boolean rDown() {
 		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.keyMapping(PowerKey.ABILITY_1));
-		return key.getType() == InputConstants.Type.KEYBOARD && key.getValue() >= 0 && InputConstants.isKeyDown(key.getValue());
+		return com.jaymospowers.client.HeldKeys.down(key);
 	}
 
 	/** Whether Respawn Recap should be playing its replay as our rewind now. */

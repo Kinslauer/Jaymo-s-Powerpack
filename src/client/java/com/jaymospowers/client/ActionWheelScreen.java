@@ -900,7 +900,7 @@ public final class ActionWheelScreen extends Screen {
 	public void tick() {
 		// let go of ]: open what's pointed at, or take it (polled, in case the release went elsewhere)
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (!released && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		if (!released && com.jaymospowers.client.HeldKeys.up(bound)) {
 			letGo();
 		}
 		LocalPlayer player = minecraft.player;

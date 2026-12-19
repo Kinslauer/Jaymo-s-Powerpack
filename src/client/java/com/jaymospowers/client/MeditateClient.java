@@ -93,10 +93,10 @@ final class MeditateClient {
 		}
 	}
 
-	/** Whether {@code mapping}'s own key is held down right now (a keyboard key; a mouse button counts as not). */
+	/** Whether {@code mapping}'s own key or mouse button is held down right now. */
 	private static boolean ownKeyDown(KeyMapping mapping) {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
-		return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+		return com.jaymospowers.client.HeldKeys.down(bound);
 	}
 
 	/** A press of the Wheel pick key: a prompted wheel option, else the picked ability held as its key, else the last pick. */

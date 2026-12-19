@@ -12,7 +12,8 @@ import net.minecraft.network.chat.MutableComponent;
 /**
  * The blade bind on this side ({@link BladeBind}, Andy's Kingdom Come pick m3): while you're bound, every click of attack is a
  * push ({@link BladeBind.Mash}) and not a blow ({@link #mash}), and the action bar shows the tug: your blade's way gold, theirs
- * grey, with "Mash attack" under it.
+ * grey, with "Mash attack" under it. Attack held down pushes too, one each {@link com.jaymospowers.core.HeldMash#EVERY} ticks
+ * after the click (Andy's accessibility pick i1, 2026-12-19).
  */
 public final class BladeBindClient {
 	/** Cells either side of the middle in the tug line. */
@@ -23,6 +24,8 @@ public final class BladeBindClient {
 	private static boolean bound;
 	private static float lead;
 	private static int quiet;
+	/** Ticks attack has been held while bound (0: up). */
+	private static int heldFor;
 
 	private BladeBindClient() {
 	}
@@ -40,6 +43,13 @@ public final class BladeBindClient {
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (bound && ++quiet > STALE) {
 				bound = false;
+			}
+			// attack held down, bound: a steady push
+			if (!bound || minecraft.gui.screen() != null || !com.jaymospowers.client.HandsOff.raw(minecraft.options.keyAttack)) {
+				heldFor = 0;
+			} else if (++heldFor > com.jaymospowers.core.HeldMash.EVERY) {
+				heldFor = 1;
+				mash();
 			}
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> bound = false);

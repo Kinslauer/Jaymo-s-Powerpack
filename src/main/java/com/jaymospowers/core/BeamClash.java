@@ -296,6 +296,8 @@ public final class BeamClash {
 		long lastTap = Long.MIN_VALUE / 2;
 		/** When X was let go (a tap in progress), or -1 while held. */
 		long releasedAt = -1;
+		/** A fired beam's side: X is held down (its presses are taps, and held on it taps steadily). */
+		boolean down;
 		float push;
 		/** This side's power level (its steady push over {@link #BASE_PUSH}) as of last tick; 0 before the first. */
 		float power;
@@ -459,6 +461,7 @@ public final class BeamClash {
 		long now = player.level().getGameTime();
 		if (side.fired()) {
 			// a fired beam runs on by itself: every press is a tap
+			side.down = down;
 			if (down) {
 				tap(player, clash, side, now);
 			}
@@ -769,6 +772,14 @@ public final class BeamClash {
 		// a release that outlasts the grace is letting go (a fired beam isn't held)
 		aOn &= clash.a.fired() || clash.a.releasedAt < 0 || now - clash.a.releasedAt <= GRACE_TICKS;
 		bOn &= clash.b.fired() || clash.b.releasedAt < 0 || now - clash.b.releasedAt <= GRACE_TICKS;
+		// (Andy's accessibility pick i1, 2026-12-19) X held down taps steadily, one each HeldMash.EVERY ticks, a middling pace
+		// (quick tapping still pushes harder)
+		for (Side side : new Side[] {clash.a, clash.b}) {
+			boolean held = side.npc == null && (side.fired() ? side.down : side.releasedAt < 0);
+			if (held && now - side.lastTap >= HeldMash.EVERY && (side == clash.a ? a : b) instanceof ServerPlayer player) {
+				tap(player, clash, side, now);
+			}
+		}
 		Vec3 ea = a.getEyePosition(), eb = b.getEyePosition();
 		Vec3 ab = eb.subtract(ea);
 		double apart = ab.length();

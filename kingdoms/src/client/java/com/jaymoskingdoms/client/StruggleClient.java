@@ -22,11 +22,18 @@ import net.minecraft.world.phys.HitResult;
  * hold of its own open to heaves ({@link Struggles#HEAVING}: a pin, a rope, fangs), every fresh
  * press of jump, sneak or a walk key, and every swing at nothing (a swing that lands on someone is only a weak blow), sends a
  * heave. The server counts at most one each {@link Struggles#GAP} ticks. The bar sits in the focus band.
+ * <p>
+ * Andy's accessibility pick i1 (2026-12-19): a struggle key held down heaves again each {@link #HOLD_EVERY} ticks, a
+ * middling pace, so nobody has to hammer a key. Nothing new is said on screen.
  */
 public final class StruggleClient {
 	private static final int BAR_W = 120, BAR_H = 5;
 	/** Which of the struggle keys were down last tick (so only a fresh press heaves). */
 	private static boolean[] was = new boolean[0];
+	/** A struggle key held down heaves again this often (ticks): four a second. */
+	static final int HOLD_EVERY = 5;
+	/** Ticks a struggle key has been held since the last heave (0: none held). */
+	private static int heldFor;
 
 	private StruggleClient() {
 	}
@@ -41,11 +48,12 @@ public final class StruggleClient {
 		Long heaving = player == null ? null : player.getAttached(Struggles.HEAVING);
 		if (player == null || player.getAttached(Struggles.BAR) == null && (heaving == null || heaving <= player.level().getGameTime())) {
 			was = new boolean[0];
+			heldFor = 0;
 			return;
 		}
 		Options options = minecraft.options;
 		KeyMapping[] keys = {options.keyJump, options.keyShift, options.keyUp, options.keyDown, options.keyLeft, options.keyRight, options.keyAttack};
-		boolean fresh = false;
+		boolean fresh = false, held = false;
 		boolean[] now = new boolean[keys.length];
 		for (int i = 0; i < keys.length; i++) {
 			now[i] = keys[i].isDown() && minecraft.gui.screen() == null;
@@ -55,8 +63,19 @@ public final class StruggleClient {
 				boolean blow = keys[i] == options.keyAttack && minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.ENTITY;
 				fresh |= !blow;
 			}
+			held |= now[i] && !(keys[i] == options.keyAttack && minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.ENTITY);
 		}
 		was = now;
+		if (fresh) {
+			heldFor = 1;
+		} else if (held && heldFor > 0) {
+			if (++heldFor > HOLD_EVERY) {
+				heldFor = 1;
+				fresh = true;
+			}
+		} else {
+			heldFor = 0;
+		}
 		if (fresh) {
 			ClientPlayNetworking.send(new Struggles.Heave());
 		}

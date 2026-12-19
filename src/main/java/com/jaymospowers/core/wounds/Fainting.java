@@ -116,8 +116,8 @@ public final class Fainting {
 	private static final Map<UUID, Boolean> TIPPED = new HashMap<>();
 	/** Server: players whose faint is from something they saw (Kingdoms' {@code Overcome}), not hunger or thirst. */
 	private static final java.util.Set<UUID> OVERCOME = new java.util.HashSet<>();
-	/** Server: players in the black with sneak held since the last press counted (a hold is one press, not many). */
-	private static final java.util.Set<UUID> MASH_HELD = new java.util.HashSet<>();
+	/** Server: players in the black with sneak held (held on, it counts as steady presses, {@link com.jaymospowers.core.HeldMash}). */
+	private static final com.jaymospowers.core.HeldMash MASH_HELD = new com.jaymospowers.core.HeldMash();
 
 	private Fainting() {
 	}
@@ -365,22 +365,19 @@ public final class Fainting {
 	}
 
 	/**
-	 * In the black ({@code t} ticks into the faint): a fresh press of sneak takes an even share off what's left
+	 * In the black ({@code t} ticks into the faint): a fresh press of sneak (or sneak held, a press each {@link com.jaymospowers.core.HeldMash#EVERY} ticks) takes an even share off what's left
 	 * ({@link Downed#mashedLeft}), the last press bringing them round, unless those round them take them first
 	 * ({@link TakenOut#takeNow}). The knock-out's bar shows how far they've come.
 	 */
 	private static void mash(ServerPlayer player, UUID id, long t) {
 		if (t < SWOON + HOLD_GRACE) {
-			// (sneak already held as the black comes, the swoon's keys let go, isn't a press: it counts once let go and pressed again)
+			// (sneak already held as the black comes, the swoon's keys let go, isn't a press now: held on, it counts from here)
 			if (player.isShiftKeyDown()) {
-				MASH_HELD.add(id);
+				MASH_HELD.hold(id, t);
 			}
 			return;
 		}
-		boolean press = player.isShiftKeyDown() && MASH_HELD.add(id);
-		if (!player.isShiftKeyDown()) {
-			MASH_HELD.remove(id);
-		}
+		boolean press = MASH_HELD.press(id, player.isShiftKeyDown(), t);
 		long left = SWOON + OUT - t;
 		if (press) {
 			long after = Downed.mashedLeft(left, OUT);

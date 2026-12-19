@@ -24,6 +24,8 @@ public final class ApeRageClient {
 
 	private static Input heldKeys = Input.EMPTY;
 	private static int pressTick = -1;
+	/** Ticks a key has been held since the last heave (0: none held). */
+	private static int heldFor;
 
 	private ApeRageClient() {
 	}
@@ -34,6 +36,18 @@ public final class ApeRageClient {
 			|| keys.right() && !heldKeys.right() || keys.jump() && !heldKeys.jump() || keys.shift() && !heldKeys.shift()
 			|| keys.sprint() && !heldKeys.sprint();
 		heldKeys = keys;
+		// (Andy's accessibility pick i1, 2026-12-19) a key held down heaves again each HeldMash.EVERY ticks, a middling pace
+		boolean held = keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || keys.shift() || keys.sprint();
+		if (pressed) {
+			heldFor = 1;
+		} else if (held && heldFor > 0) {
+			if (++heldFor > com.jaymospowers.core.HeldMash.EVERY) {
+				heldFor = 1;
+				pressed = true;
+			}
+		} else {
+			heldFor = 0;
+		}
 		LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
 		if (!pressed || player == null || player.tickCount == pressTick) {
 			return;

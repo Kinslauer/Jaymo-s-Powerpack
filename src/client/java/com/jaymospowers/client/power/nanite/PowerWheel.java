@@ -140,7 +140,7 @@ public final class PowerWheel extends Screen {
 			wheel.held = false;
 			// (opened straight from holding ], the menu you were last in: that hold, and its key repeats, don't pick or close)
 			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(opener);
-			wheel.openerHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+			wheel.openerHeld = com.jaymospowers.client.HeldKeys.down(bound);
 		}
 		minecraft.gui.setScreen(wheel);
 		if (!NanoSettings.wheelUsed) {
@@ -170,8 +170,8 @@ public final class PowerWheel extends Screen {
 				continue;
 			}
 			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-			if (bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() != InputConstants.UNKNOWN.getValue()) {
-				key.setDown(InputConstants.isKeyDown(bound.getValue()));
+			if (com.jaymospowers.client.HeldKeys.readable(bound)) {
+				key.setDown(com.jaymospowers.client.HeldKeys.down(bound));
 			}
 		}
 	}
@@ -186,7 +186,7 @@ public final class PowerWheel extends Screen {
 		this.ticks++;
 		if (this.openerHeld && this.opener != null) {
 			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(this.opener);
-			this.openerHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+			this.openerHeld = com.jaymospowers.client.HeldKeys.down(bound);
 		}
 		final LocalPlayer player = this.minecraft.player;
 		if (player == null || !player.isAlive()) {
@@ -209,7 +209,7 @@ public final class PowerWheel extends Screen {
 		this.slots = this.tabs.get(this.tab).slots();
 		if (this.held) {
 			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(NanoInput.WHEEL_KEY);
-			if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+			if (com.jaymospowers.client.HeldKeys.up(bound)) {
 				this.letGo();
 			}
 		}

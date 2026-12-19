@@ -132,8 +132,7 @@ final class BarKeyDrive {
 	/** Lets go of {@code key}, unless its own key is held. */
 	private static void release(KeyMapping key) {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		boolean own = bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0
-			&& InputConstants.isKeyDown(bound.getValue());
+		boolean own = com.jaymoskingdoms.client.HeldKeys.down(bound);
 		if (!own) {
 			key.setDown(false);
 		}

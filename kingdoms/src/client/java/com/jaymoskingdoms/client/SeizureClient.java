@@ -123,10 +123,27 @@ public final class SeizureClient {
 			|| keys.right() && !heldKeys.right() || keys.jump() && !heldKeys.jump() || keys.shift() && !heldKeys.shift()
 			|| keys.sprint() && !heldKeys.sprint();
 		heldKeys = keys;
+		// (Andy's accessibility pick i1, 2026-12-19) a key held down heaves again each HOLD_EVERY ticks, a middling pace
+		boolean held = keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump() || keys.shift() || keys.sprint();
+		if (pressed) {
+			heldFor = 1;
+		} else if (held && heldFor > 0) {
+			if (++heldFor > HOLD_EVERY) {
+				heldFor = 1;
+				pressed = true;
+			}
+		} else {
+			heldFor = 0;
+		}
 		if (pressed) {
 			struggle();
 		}
 	}
+
+	/** A key held down against the seizure heaves again this often (ticks): four a second. */
+	static final int HOLD_EVERY = 5;
+	/** Ticks a key has been held since the last heave (0: none held). */
+	private static int heldFor;
 
 	private static void struggle() {
 		LocalPlayer player = Minecraft.getInstance().player;

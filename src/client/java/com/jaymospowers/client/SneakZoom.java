@@ -81,7 +81,7 @@ public final class SneakZoom {
 			return true;
 		}
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(sneak);
-		return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+		return HeldKeys.down(bound);
 	}
 
 	/**

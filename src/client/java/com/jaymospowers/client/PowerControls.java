@@ -345,13 +345,14 @@ public final class PowerControls {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
 		if (bound.getType() == InputConstants.Type.MOUSE) {
 			switch (bound.getValue()) {
-				case 0 -> {
+				// (the game numbers mouse buttons as SDL does: 1 the left, 2 the middle, 3 the right)
+				case InputConstants.MOUSE_BUTTON_LEFT -> {
 					return "LMB";
 				}
-				case 1 -> {
+				case InputConstants.MOUSE_BUTTON_RIGHT -> {
 					return "RMB";
 				}
-				case 2 -> {
+				case InputConstants.MOUSE_BUTTON_MIDDLE -> {
 					return "MMB";
 				}
 				default -> {

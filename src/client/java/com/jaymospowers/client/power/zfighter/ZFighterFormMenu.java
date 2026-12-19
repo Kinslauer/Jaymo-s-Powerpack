@@ -131,7 +131,7 @@ public final class ZFighterFormMenu extends Screen {
 	public void tick() {
 		// let go of C: take what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.ultimateKey());
-		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		if (bound != null && com.jaymospowers.client.HeldKeys.up(bound)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

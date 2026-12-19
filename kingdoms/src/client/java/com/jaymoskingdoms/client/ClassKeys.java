@@ -47,7 +47,7 @@ final class ClassKeys {
 		} else if (wheelHeld) {
 			wheelHeld = false;
 			InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(imbue);
-			boolean own = bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+			boolean own = com.jaymoskingdoms.client.HeldKeys.down(bound);
 			if (!own) {
 				imbue.setDown(false);
 			}

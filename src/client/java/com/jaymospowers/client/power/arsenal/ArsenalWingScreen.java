@@ -76,7 +76,7 @@ public final class ArsenalWingScreen extends Screen {
 	public void tick() {
 		// let go of the key: the picked order goes (polled, in case the release went elsewhere)
 		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(key);
-		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		if (bound != null && com.jaymospowers.client.HeldKeys.up(bound)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
