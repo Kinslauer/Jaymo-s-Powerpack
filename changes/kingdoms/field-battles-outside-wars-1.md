@@ -1,0 +1,9 @@
+# Field battles outside wars: greenskin warhosts, camp feuds and risings
+
+Field battles now happen outside wars too, on the same drawing up, camps, volleys, charges and rout.
+
+- **Greenskin warhosts.** A greenskin camp at tier 3 or more sends a warhost at the nearest realm every few days (sooner at the top tier): its orcs or goblins, with a goblin band of the same tribe beside an orc camp's, goblin war barrels, ogres and froglins in front and on the wings. The realm comes out to meet it. If the warhost wins, the realm pays part of its chest and a raid goes in after it. If it loses, the camp takes a long while to send another.
+- **Camp feuds.** When a camp would raid a rival camp, half the time the two bands meet in the open instead: two crowds with no ranks and their chiefs at the front. The winner takes a share of the loser's hoard. While they're out against each other, the two camps treat each other as foes.
+- **Risings that last the night.** A rising in a tyrant's realm that still has six or more risers on their feet at dawn no longer just breaks. It takes to the field the next morning against the tyrant's host, out of the town, with the player who raised it leading the risers. The risers come in their own clothes, carrying what their trade would take up. If they win, the crown is the player's, as if the tyrant fell. If they lose, the rising is broken as before. A fiefdom that rises in a great war already declares its own war, so it meets its old lord's host in the field as any side in a war does.
+- Either side's foot now goes for the man at them even when he's of their own realm (a rising) or a beast. Arrows from the other host hit, whatever the realm.
+- Players sworn to a realm are not asked to join a rising against it. Illagers in the field don't swell their hold's roster.

@@ -67,6 +67,8 @@ final class Uprisings {
 	static final int LINES = 3;
 
 	static final String READY = "ready", SET = "set", RISING = "rising", FAILED = "failed";
+	/** (Andy's field-battle pick o3) Still standing at dawn: the rising has taken to the field ({@link FieldMusters#rising}). */
+	static final String FIELD = "field";
 	private static final Item[] ARMS = {Items.IRON_AXE, Items.STONE_AXE, Items.IRON_HOE, Items.STONE_SWORD, Items.IRON_SWORD, Items.WOODEN_SHOVEL};
 
 	/** A realm's rising: whose, how far along, and since what day. */
@@ -254,6 +256,12 @@ final class Uprisings {
 			return;
 		}
 		if (Royals.daytime(level)) {
+			if (FieldMusters.rising(level, f, r.player())) {
+				// (Andy's field-battle pick o3) it lasted the night: the risers take to the field against the tyrant's host
+				put(server, f.id(), new Rising(r.player(), FIELD, day));
+				disarm(level, f);
+				return;
+			}
 			failed(level, f, r, player, day);
 			return;
 		}
@@ -313,7 +321,30 @@ final class Uprisings {
 		return true;
 	}
 
-	private static void won(ServerLevel level, Faction f, Rising r, LivingEntity tyrant) {
+	/** (FieldMusters) {@code realm}'s rising is out in the field. */
+	static boolean inField(MinecraftServer server, int realm) {
+		Rising r = rising(server, realm);
+		return r != null && r.phase().equals(FIELD);
+	}
+
+	/** (FieldMusters) The risers carried the field: the crown is the rising's, as if the tyrant fell. */
+	static void fieldWon(ServerLevel level, Faction f) {
+		Rising r = rising(level.getServer(), f.id());
+		if (r != null && r.phase().equals(FIELD)) {
+			LivingEntity tyrant = f.leader().isPresent() && level.getEntity(f.leader().get()) instanceof LivingEntity t ? t : null;
+			won(level, f, r, tyrant);
+		}
+	}
+
+	/** (FieldMusters) The risers were beaten in the field: the rising is broken. */
+	static void fieldLost(ServerLevel level, Faction f) {
+		Rising r = rising(level.getServer(), f.id());
+		if (r != null && r.phase().equals(FIELD)) {
+			failed(level, f, r, level.getServer().getPlayerList().getPlayer(r.player()), Quests.day(level));
+		}
+	}
+
+	private static void won(ServerLevel level, Faction f, Rising r, @Nullable LivingEntity tyrant) {
 		MinecraftServer server = level.getServer();
 		put(server, f.id(), null);
 		Crowns.crown(server, f, r.player());
@@ -325,7 +356,9 @@ final class Uprisings {
 				McaCompat.cheer(v, FREED_CHEER);
 			}
 		}
-		level.sendParticles(ParticleTypes.FIREWORK, tyrant.getX(), tyrant.getY() + 2.0, tyrant.getZ(), 30, 1.0, 1.0, 1.0, 0.1);
+		if (tyrant != null) {
+			level.sendParticles(ParticleTypes.FIREWORK, tyrant.getX(), tyrant.getY() + 2.0, tyrant.getZ(), 30, 1.0, 1.0, 1.0, 0.1);
+		}
 		ServerPlayer player = server.getPlayerList().getPlayer(r.player());
 		Component name = player != null ? player.getDisplayName() : Component.translatable("message.jaymoskingdoms.someone");
 		KingdomEvents.announce(server, Component.translatable("rising.jaymoskingdoms.won", name, f.name()).withStyle(ChatFormatting.GOLD));

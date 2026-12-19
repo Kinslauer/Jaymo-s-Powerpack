@@ -140,7 +140,8 @@ final class Brutality {
 
 	/** Camps {@code a} and {@code b} are at each other's throats just now (a raid of one on the other). */
 	static boolean atWar(MinecraftServer server, int a, int b) {
-		return a != b && Raids.between(a, b);
+		// ((Andy's field-battle pick o2) or their bands out against each other in the open)
+		return a != b && (Raids.between(a, b) || FieldBattles.against(server, a, b));
 	}
 
 	/** {@code target} is a camp's villager or folk of a camp that {@code camp} is at war with just now. */

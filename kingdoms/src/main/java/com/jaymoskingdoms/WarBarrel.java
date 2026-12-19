@@ -283,6 +283,23 @@ public class WarBarrel extends ActingMonster {
 		level.addFreshEntity(barrel);
 	}
 
+	/** (FieldMusters, Andy's field-battle pick o1) A war barrel of goblin village {@code camp}'s, out with its warhost at {@code at}. */
+	static @Nullable WarBarrel field(ServerLevel level, int camp, BlockPos at, float yaw) {
+		if (Beasts.WAR_BARREL == null) {
+			return null;
+		}
+		WarBarrel barrel = Beasts.WAR_BARREL.create(level, EntitySpawnReason.EVENT);
+		if (barrel == null) {
+			return null;
+		}
+		barrel.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+		barrel.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
+		barrel.camp = camp;
+		barrel.setHomeTo(at, HOME_RADIUS);
+		level.addFreshEntity(barrel);
+		return barrel;
+	}
+
 	/** A day's growth: a village that has lost its barrel now and then builds another. */
 	static void grow(ServerLevel level, int camp, int days) {
 		MinecraftServer server = level.getServer();
