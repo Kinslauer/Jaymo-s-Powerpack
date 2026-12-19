@@ -68,7 +68,12 @@ public final class TalkBusy {
 		 * Late for work or bed and on the way there ({@link NpcStamina#late}). Andy (2026-12-15, the NPC pace picks, s2): "they
 		 * should say they're late if asked, and keep moving".
 		 */
-		LATE;
+		LATE,
+		/**
+		 * Hiding from danger, standing still where they hid. Andy's pick c5 (2026-12-19): non-fighters don't stand watching for
+		 * danger, they hide ({@link Panics}).
+		 */
+		HIDING;
 
 		String key() {
 			return "talk_busy.jaymoskingdoms." + name().toLowerCase(java.util.Locale.ROOT);
@@ -146,10 +151,10 @@ public final class TalkBusy {
 			// from it, not their own fright or watching for danger
 			return null;
 		}
-		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v)) {
-			return running(v) ? Why.DANGER : Why.WARY;
+		if (Frights.scared(v.getUUID()) || McaCompat.panicking(v) || Panics.hiding(v)) {
+			return running(v) ? Why.DANGER : Why.HIDING;
 		}
-		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v) ? Why.WARY : null;
+		return !McaCompat.family(v, player) && !player.getUUID().equals(McaCompat.following(v)) && Emergencies.in(v) ? Why.HIDING : null;
 	}
 
 	/** {@code v} is on its way somewhere (a path it's walking), not standing still. */

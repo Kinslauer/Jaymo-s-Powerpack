@@ -196,7 +196,7 @@ public final class Bouts {
 	}
 
 	/** Whether {@code player} is in a bracket just now. */
-	static boolean entered(UUID player) {
+	public static boolean entered(UUID player) {
 		return RUNS.containsKey(player);
 	}
 

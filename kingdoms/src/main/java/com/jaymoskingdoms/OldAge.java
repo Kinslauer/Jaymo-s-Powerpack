@@ -201,6 +201,7 @@ public final class OldAge {
 		// (raised again from their grave with MCA's staff, they come back an elder with years in them)
 		a.setGrownSince(level.getGameTime() - (long)CourtWizards.ELDER_DAYS * CourtWizards.DAY_TICKS);
 		DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE));
+		Panics.peaceful(mob);
 		mob.getCombatTracker().recordDamage(source, mob.getHealth());
 		mob.setHealth(0.0F);
 		mob.die(source);

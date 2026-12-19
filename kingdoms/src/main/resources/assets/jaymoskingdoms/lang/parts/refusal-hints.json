@@ -106,5 +106,6 @@
   "talk_busy.jaymoskingdoms.gesture.dead": "*They nod at the body they're seeing to: not now.*",
   "talk_busy.jaymoskingdoms.gesture.prisoner": "*They jerk their head at their prisoner: not now.*",
   "talk_busy.jaymoskingdoms.gesture.loot": "*They shoo you away, hands full: not now.*",
-  "refusal.jaymoskingdoms.here": "this town"
+  "refusal.jaymoskingdoms.here": "this town",
+  "talk_busy.jaymoskingdoms.gesture.hiding": "*They shrink down out of sight and wave you off, white-faced.*"
 }

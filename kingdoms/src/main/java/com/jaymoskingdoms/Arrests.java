@@ -208,6 +208,12 @@ final class Arrests {
 		return ARRESTS.containsKey(e.getUUID());
 	}
 
+	/** {@code e} is before the ruler at an audience, or their sentence is being carried out there: not bloodshed to the town. */
+	static boolean sentenced(Entity e) {
+		Arrest a = ARRESTS.get(e.getUUID());
+		return a != null && (a.stage == Stage.AUDIENCE || a.stage == Stage.PUNISH);
+	}
+
 	/**
 	 * (Andy, 2026-11-15: navies spare the beaten and take prisoners) {@code crook}, brought ashore from a sunk ship, is taken
 	 * by the nearest free guard of {@code f} before its ruler and to the cells. False if there's no guard to take them.
