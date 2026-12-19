@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 08:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 08:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3857 The Strand: a ruined seaside district past Los Perrito (Powers, 2026-12-19)
 - [ ] #3854 House commissions keep their town loaded only while someone's near (Kingdoms, 2026-12-19)
 - [ ] #3853 A lead tied to a body is let go when you leave (Kitchen, 2026-12-19)
 - [ ] #3852 Small Powers lists are emptied when they're done with (Powers, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3794 Server log names the datapack functions that cost the most (Powers, 2026-12-19)
 - [ ] #3793 Sealed Nanite suits no longer freeze the server beside new land (Powers, 2026-12-19)
 - [ ] #3792 Ask the way to their home; freed captives can be lost and ask a local (Kingdoms, 2026-12-19)
-- [ ] #3791 The Unlit: a sect holds The Graveyard's crypts (Kingdoms, 2026-12-19)
-- …and 1716 older ones.
+- …and 1717 older ones.
 
 ## Health
 
