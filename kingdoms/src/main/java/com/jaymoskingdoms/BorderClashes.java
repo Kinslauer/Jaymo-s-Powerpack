@@ -230,6 +230,10 @@ public final class BorderClashes {
 
 	/** {@code from} sends a party against {@code target}'s seat (a haven's militia if {@code militia}). True if it set out. */
 	static boolean start(ServerLevel level, Faction from, Faction target, boolean militia) {
+		if (FieldMusters.clash(level, from, target)) {
+			// (Andy's field-battle pick o5) they've struck at each other twice: this one's a field battle
+			return true;
+		}
 		BlockPos muster = muster(level, from, target);
 		if (muster == null) {
 			return false;

@@ -111,7 +111,8 @@ final class FieldCavalry {
 		}
 		for (int h = 0; h < 2; h++) {
 			// ((Andy's p3) a host a player leads: its horse go when ordered, and not before)
-			boolean ready = live.stage >= FieldBattles.VOLLEYS && live.stage < FieldBattles.ROUT && FieldHeralds.horseGo(live, h,
+			// ((Andy's o6) and never into a horde of the dead)
+			boolean ready = live.stage >= FieldBattles.VOLLEYS && live.stage < FieldBattles.ROUT && !b.host(1 - h).has(FieldBattles.H_DEAD) && FieldHeralds.horseGo(live, h,
 				live.closed[h] || live.charged[1 - h] || now - live.began >= FieldBattles.HORSE_WAIT && live.stage >= FieldBattles.ADVANCE);
 			if (ready && now >= live.nextCharge[h]) {
 				charge(level, b, live, h, now);
