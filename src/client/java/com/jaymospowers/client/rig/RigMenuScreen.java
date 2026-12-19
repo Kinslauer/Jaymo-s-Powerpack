@@ -327,7 +327,7 @@ public final class RigMenuScreen extends Screen {
 	public void tick() {
 		// let go of the key: use what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key key = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
-		if (key != null && key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
+		if (key != null && com.jaymospowers.client.HeldKeys.up(key)) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;

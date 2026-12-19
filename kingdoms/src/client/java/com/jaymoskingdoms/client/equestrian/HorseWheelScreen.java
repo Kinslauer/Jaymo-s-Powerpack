@@ -97,7 +97,7 @@ final class HorseWheelScreen extends Screen {
 	public void tick() {
 		// let go of the key: take what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key bound = this.key == null ? null : KeyMappingHelper.getBoundKeyOf(this.key);
-		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		if (bound != null && com.jaymoskingdoms.client.HeldKeys.up(bound)) {
 			choose();
 		}
 		LocalPlayer player = this.minecraft.player;

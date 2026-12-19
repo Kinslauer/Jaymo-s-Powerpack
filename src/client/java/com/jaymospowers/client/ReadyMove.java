@@ -194,7 +194,7 @@ final class ReadyMove {
 			return;
 		}
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(holding);
-		boolean own = bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+		boolean own = HeldKeys.down(bound);
 		if (!own) {
 			holding.setDown(false);
 		}

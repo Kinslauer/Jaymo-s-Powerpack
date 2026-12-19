@@ -146,8 +146,7 @@ public final class DragonsClient {
 		}
 		// (polled: the key may be shared with another mod's mapping, which then gets its presses)
 		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(mapping);
-		return key.getType() == InputConstants.Type.KEYBOARD && key.getValue() != InputConstants.UNKNOWN.getValue()
-			&& InputConstants.isKeyDown(key.getValue());
+		return com.jaymoskingdoms.client.HeldKeys.down(key);
 	}
 
 	private static void tick(Minecraft minecraft) {

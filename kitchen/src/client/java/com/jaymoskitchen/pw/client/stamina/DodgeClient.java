@@ -91,18 +91,19 @@ public final class DodgeClient {
 	/**
 	 * The Dodge key is held (Sneak + it zooms, see {@code SneakZoom}). (0.20.79) Read off the keyboard itself as well as the
 	 * key mapping: Andy's Shift + Alt didn't zoom in 0.20.74-0.20.77 though the double tap did, so something between the
-	 * key event and the mapping drops Alt while Shift is down. Left Alt itself always counts, wherever the Dodge key is.
+	 * key event and the mapping drops Alt while Shift is down. Left Alt counts only while the Dodge key is bound to it, and a
+	 * Dodge key bound to a mouse button counts held as well (Andy's accessibility pick i3, 2026-12-19).
 	 */
 	public static boolean keyDown() {
 		KeyMapping key = dodgeKey;
 		if (key == null) {
 			return false;
 		}
-		if (key.isDown() || InputConstants.isKeyDown(InputConstants.KEY_LALT)) {
+		if (key.isDown()) {
 			return true;
 		}
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		return bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+		return com.jaymoskitchen.pw.client.HeldKeys.down(bound);
 	}
 
 	/** The Dodge key's mapping (the move hints name its binding), or null before {@link #init}. */

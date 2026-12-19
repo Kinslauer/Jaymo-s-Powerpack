@@ -66,7 +66,7 @@ final class ShapeWheelScreen extends Screen {
 	@Override
 	public void tick() {
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(this.key);
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		if (com.jaymoskingdoms.client.HeldKeys.up(bound)) {
 			choose();
 		}
 		LocalPlayer player = this.minecraft.player;

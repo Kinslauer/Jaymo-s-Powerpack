@@ -493,13 +493,16 @@ public final class LimpController {
 		}
 	}
 
-	/** The dodge key: Kitchen's own where it's there (Vanilla+), else Jaymo's Powers' (Left Alt by default), and Left Alt itself. */
+	/**
+	 * The dodge key: Kitchen's own where it's there (Vanilla+), else Jaymo's Powers' (Left Alt by default), read off the
+	 * keyboard or mouse as well. Left Alt counts only while the dodge key is bound to it (Andy's accessibility pick i3, 2026-12-19).
+	 */
 	private static boolean dodgeKeyDown() {
-		if (com.jaymoskitchen.pw.client.stamina.DodgeClient.keyDown() || InputConstants.isKeyDown(InputConstants.KEY_LALT)) {
+		if (com.jaymoskitchen.pw.client.stamina.DodgeClient.keyDown()) {
 			return true;
 		}
 		lookUpPowersKeys();
-		return powersDodge != null && powersDodge.isDown();
+		return powersDodge != null && (powersDodge.isDown() || com.jaymoskitchen.pw.client.HeldKeys.down(powersDodge));
 	}
 
 	/** The Guard key (F by default): Kitchen's own where it's there (Vanilla+), else Jaymo's Powers'. */

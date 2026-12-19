@@ -154,6 +154,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.web.WebbedView.register();
 		// jump, sneak, a walk key or a swing at nothing struggles against any hold
 		StruggleKeys.register();
+		// (a clash of blows: the attack key held mashes steadily)
+		com.jaymospowers.client.combat.BlowClashHold.register();
 		com.jaymospowers.client.blood.Flies.register();
 		com.jaymospowers.client.blood.BloodScreen.init();
 		com.jaymospowers.client.blood.WeaponDrips.register();

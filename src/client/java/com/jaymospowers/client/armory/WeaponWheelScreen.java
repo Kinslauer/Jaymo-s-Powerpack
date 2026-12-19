@@ -198,7 +198,7 @@ public final class WeaponWheelScreen extends Screen {
 		}
 		// polled, in case the release went elsewhere: a hold picks on letting go, a tap stays open
 		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		boolean down = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+		boolean down = com.jaymospowers.client.HeldKeys.down(bound);
 		if (down) {
 			heldTicks++;
 		} else {

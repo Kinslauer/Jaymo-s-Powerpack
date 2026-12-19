@@ -8,7 +8,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -64,8 +69,23 @@ public final class BlowClash {
 	public static final float SHAKE = 0.5F, END_SHAKE = 1.4F;
 	public static final int COLOR = 0xFFD890;
 
-	private static final Identifier SLOW_ID = JaymosPowers.id("blow_clash_root");
+	/** The root's speed modifier; a player's client sees it on themselves ({@code BlowClashHold}). */
+	public static final Identifier SLOW_ID = JaymosPowers.id("blow_clash_root");
 	private static final Identifier JUMP_ID = JaymosPowers.id("blow_clash_jump");
+
+	/**
+	 * Client to server: the attack key is held down in a clash, one tap's worth (Andy's accessibility pick i1, 2026-12-19:
+	 * holding counts as steady presses, one each {@link HeldMash#EVERY} ticks, sent by {@code BlowClashHold}).
+	 */
+	public record HeldTap() implements CustomPacketPayload {
+		public static final Type<HeldTap> TYPE = new Type<>(JaymosPowers.id("blow_clash_held_tap"));
+		public static final StreamCodec<ByteBuf, HeldTap> CODEC = StreamCodec.unit(new HeldTap());
+
+		@Override
+		public Type<HeldTap> type() {
+			return TYPE;
+		}
+	}
 
 	private record Intent(UUID id, Vec3 pos, Vec3 dir, float strength, long at, ServerLevel level) {
 	}
@@ -103,6 +123,8 @@ public final class BlowClash {
 	}
 
 	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(HeldTap.TYPE, HeldTap.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HeldTap.TYPE, (payload, ctx) -> tap(ctx.player()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick());
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			INTENTS.clear();

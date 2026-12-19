@@ -448,8 +448,8 @@ public final class Downed {
 
 	/** (0.18.5) Downed player → their rise. Not saved. */
 	private static final Map<UUID, Rise> RISES = new HashMap<>();
-	/** (0.18.84) Knocked-out players holding sneak last tick (a press is sneak coming down). Not saved. */
-	private static final Set<UUID> MASH_HELD = new java.util.HashSet<>();
+	/** Knocked-out players holding sneak: a press is sneak coming down, and held on it counts as steady presses ({@link com.jaymospowers.core.HeldMash}). Not saved. */
+	private static final com.jaymospowers.core.HeldMash MASH_HELD = new com.jaymospowers.core.HeldMash();
 	/** Knocked-out player → how long their knock-out was in all (ticks), for the presses it takes and the bar. Not saved. */
 	private static final Map<UUID, Integer> MASH_LENGTH = new HashMap<>();
 	/** Downed players whose own time runs fast (Chrono's Time Bloom, {@link #timeMend}): the game time they last were. */
@@ -1339,8 +1339,8 @@ public final class Downed {
 			com.jaymospowers.power.web.KitchenCompat.knockOutLimp(mob, from);
 		}
 		if (entity instanceof ServerPlayer player) {
-			// (sneak already down as they drop isn't a press: it counts once let go and pressed again)
-			MASH_HELD.add(player.getUUID());
+			// (sneak already down as they drop isn't a press now: held on, it counts as steady presses from here)
+			MASH_HELD.hold(player.getUUID(), level.getGameTime());
 			MASH_LENGTH.put(player.getUUID(), Math.max(1, ticks));
 			// (a scene's black, a death turned away and the like, draws its line large itself: not again on the action bar)
 			if (!player.hasAttached(Mortality.WAKE_LINE)) {
@@ -1765,10 +1765,7 @@ public final class Downed {
 				if (CarriedOut.carried(player)) {
 					// (Andy, 2026-12-17: "it shouldnt be said anywhere but you can spam shift while carried to wake up") carried
 					// off out cold, spamming sneak brings them round sooner: no bar, no line
-					boolean press = player.isShiftKeyDown() && MASH_HELD.add(player.getUUID());
-					if (!player.isShiftKeyDown()) {
-						MASH_HELD.remove(player.getUUID());
-					}
+					boolean press = MASH_HELD.press(player.getUUID(), player.isShiftKeyDown(), now);
 					if (press) {
 						long until = knocked >> 1;
 						long left = until - now;
@@ -1782,10 +1779,8 @@ public final class Downed {
 				return;
 			}
 			// (0.18.84) and mashing sneak brings them round sooner: each press counts, 3 to 5 of them in all
-			boolean press = player.isShiftKeyDown() && MASH_HELD.add(player.getUUID());
-			if (!player.isShiftKeyDown()) {
-				MASH_HELD.remove(player.getUUID());
-			}
+			// (Andy's accessibility pick i1: sneak held counts as steady presses, HeldMash)
+			boolean press = MASH_HELD.press(player.getUUID(), player.isShiftKeyDown(), now);
 			long until = knocked >> 1;
 			// (after a reload or relog the length isn't known: what's left is taken for all of it)
 			long left = until - now;
