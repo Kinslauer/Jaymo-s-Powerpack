@@ -1,0 +1,13 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/crown_castle",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "parts": [
+    {"template": "jaymoskingdoms:crown_castle/castle", "ground": 5, "dx": 0, "dz": 0},
+    {"template": "jaymoskingdoms:crown_castle/town", "ground": 5, "dx": 0, "dz": 58}
+  ],
+  "underfill": true,
+  "together": true
+}

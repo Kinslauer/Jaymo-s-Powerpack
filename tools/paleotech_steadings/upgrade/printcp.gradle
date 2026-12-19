@@ -1,0 +1,5 @@
+rootProject { project ->
+  afterEvaluate {
+    project.tasks.register('printCp') { doLast { new File('/tmp/cp.txt').text = project.sourceSets.main.runtimeClasspath.asPath } }
+  }
+}

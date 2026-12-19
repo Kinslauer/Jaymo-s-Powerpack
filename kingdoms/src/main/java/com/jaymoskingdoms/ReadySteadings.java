@@ -130,7 +130,8 @@ final class ReadySteadings {
 			Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(s -> s.parts),
 			Codec.FLOAT.optionalFieldOf("integrity", 1.0F).forGetter(s -> s.integrity),
 			Codec.BOOL.optionalFieldOf("coast", false).forGetter(s -> s.coast),
-			Codec.BOOL.optionalFieldOf("underfill", false).forGetter(s -> s.underfill)
+			Codec.BOOL.optionalFieldOf("underfill", false).forGetter(s -> s.underfill),
+			Codec.BOOL.optionalFieldOf("together", false).forGetter(s -> s.together)
 		).apply(i, Site::new));
 
 		/** The templates one is drawn from; how high the ground stands in each (its own y). */
@@ -145,9 +146,11 @@ final class ReadySteadings {
 		final float integrity;
 		/** Wants the sea or a shore close by ({@link HighCitadels}); its land's own ground is cut to a skin, filled under as it's placed (a hill). */
 		final boolean coast, underfill;
+		/** Its parts are one build cut in pieces ({@link CrownCastles}: a castle and its town): all stand on the heart's floor, side by side as cut. */
+		final boolean together;
 
 		public Site(StructureSettings settings, List<Identifier> templates, List<Integer> ground, boolean river, boolean wet, List<Part> parts,
-			float integrity, boolean coast, boolean underfill) {
+			float integrity, boolean coast, boolean underfill, boolean together) {
 			super(settings);
 			this.templates = List.copyOf(templates);
 			this.ground = List.copyOf(ground);
@@ -157,6 +160,7 @@ final class ReadySteadings {
 			this.integrity = integrity;
 			this.coast = coast;
 			this.underfill = underfill;
+			this.together = together;
 		}
 
 		@Override
@@ -225,6 +229,26 @@ final class ReadySteadings {
 			List<Part> all = this.parts;
 			StructurePiecesBuilder pieces = new StructurePiecesBuilder();
 			int middleFloor = y;
+			// (one build cut in pieces: every piece on one floor, the ground under the whole of it level enough)
+			int shared = Integer.MIN_VALUE;
+			if (this.together) {
+				BoundingBox whole = null;
+				for (Part part : all) {
+					StructureTemplate template = manager.get(part.template()).orElse(null);
+					if (template == null) {
+						return Optional.empty();
+					}
+					Vec3i size = template.getSize();
+					BlockPos off = new BlockPos(part.dx(), 0, part.dz()).rotate(rotation);
+					BoundingBox foot = template.getBoundingBox(settings(rotation, size, 1.0F),
+						new BlockPos(mx + off.getX() - size.getX() / 2, 0, mz + off.getZ() - size.getZ() / 2));
+					whole = whole == null ? foot : BoundingBox.encapsulatingBoxes(List.of(whole, foot)).orElse(whole);
+				}
+				shared = level(context, whole, this.wet, this.underfill ? CITY_SLOPE : MAX_SLOPE);
+				if (shared == Integer.MIN_VALUE) {
+					return Optional.empty();
+				}
+			}
 			for (Part part : all) {
 				StructureTemplate template = manager.get(part.template()).orElse(null);
 				if (template == null) {
@@ -239,7 +263,7 @@ final class ReadySteadings {
 					|| Math.abs(foot.maxZ() - mz) > CITY_REACH) {
 					return Optional.empty();
 				}
-				int floor = level(context, foot, this.wet, CITY_SLOPE);
+				int floor = this.together ? shared : level(context, foot, this.wet, CITY_SLOPE);
 				if (floor == Integer.MIN_VALUE) {
 					return Optional.empty();
 				}

@@ -4,5 +4,6 @@
   "message.jaymoskingdoms.fen_manor.fiefdom": "%s rises in a fen manor's old halls, its haunting laid: the heirs of %s are home at last.",
   "message.jaymoskingdoms.manor_deed.inside": "This deed is to a fen manor. Use it inside the house, once it's quiet.",
   "message.jaymoskingdoms.jungle_city.fiefdom": "%s rises in Ochanlu, the old stepped city, its dead laid to rest: the heirs of %s are home at last.",
-  "message.jaymoskingdoms.high_citadel.fiefdom": "%s rises in a high citadel on the warm coast, its white halls lived in again: a fiefdom of %s."
+  "message.jaymoskingdoms.high_citadel.fiefdom": "%s rises in a high citadel on the warm coast, its white halls lived in again: a fiefdom of %s.",
+  "message.jaymoskingdoms.crown_castle.fiefdom": "%s rises in a crown castle, its moat and its great hall standing ready: a fiefdom of %s."
 }
