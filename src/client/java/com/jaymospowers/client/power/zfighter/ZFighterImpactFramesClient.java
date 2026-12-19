@@ -125,7 +125,7 @@ public final class ZFighterImpactFramesClient {
 	}
 
 	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-		if (flashFrom < 0L || !enabled() || FlashSettings.mode() == FlashSettings.OFF) {
+		if (flashFrom < 0L || !enabled() || FlashSettings.effective() == FlashSettings.OFF) {
 			return;
 		}
 		long into = ticks - flashFrom;
