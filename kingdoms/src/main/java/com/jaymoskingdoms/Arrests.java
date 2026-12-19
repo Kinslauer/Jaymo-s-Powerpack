@@ -195,6 +195,16 @@ final class Arrests {
 	private Arrests() {
 	}
 
+	/** Whether a crook's court (heard in the court room under the seat) is under way in {@code realm} just now. */
+	static boolean inCourt(int realm) {
+		for (Arrest a : ARRESTS.values()) {
+			if (a.court && a.faction == realm) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Arrests::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -882,7 +892,7 @@ final class Arrests {
 	private static void done(Arrest a) {
 		log(a, "sees the sentence (" + a.sentence.key() + ") carried out on");
 		if (a.court && a.crook.level() instanceof ServerLevel level) {
-			Hearings.rulerFree(level);
+			Hearings.rulerFree(level, a.faction);
 		}
 		for (Sentenced s : SENTENCED) {
 			s.sentenced(a.crook, a.faction, a.sentence.key());

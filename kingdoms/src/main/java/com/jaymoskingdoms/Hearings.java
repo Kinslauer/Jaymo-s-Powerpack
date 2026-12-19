@@ -345,7 +345,10 @@ public final class Hearings {
 	/** Players seen yielding to a guard at the last look (taken in if they still are at the next). */
 	private static final Set<UUID> YIELDING = new HashSet<>();
 	/** Rulers brought down to the bench, and where they were. */
-	private static final Map<UUID, Vec3> RULER_WAS = new HashMap<>();
+	private static final Map<UUID, Bench> RULER_WAS = new HashMap<>();
+	/** Where a ruler brought down to the bench stood, and the realm whose hearing he sits for. */
+	private record Bench(int realm, Vec3 was) {
+	}
 
 	private Hearings() {
 	}
@@ -384,7 +387,7 @@ public final class Hearings {
 			Hearing h = HEARINGS.remove(handler.player.getUUID());
 			if (h != null) {
 				// (heard again when they're back: the next hearing comes soon)
-				sendRulerBack(Factions.level(server));
+				rulerDone(Factions.level(server), h.realm);
 				Held held = handler.player.getAttached(HELD);
 				if (held != null) {
 					handler.player.setAttached(HELD, new Held(held.realm(), clock(server) + REST_SOON, held.bribed()));
@@ -1073,9 +1076,7 @@ public final class Hearings {
 				Hearing h = it.next();
 				if (!hear(level, h, now)) {
 					it.remove();
-					if (HEARINGS.isEmpty() || HEARINGS.values().stream().noneMatch(o -> o.realm == h.realm)) {
-						sendRulerBack(level);
-					}
+					rulerDone(level, h.realm);
 				}
 			}
 		}
@@ -1353,7 +1354,7 @@ public final class Hearings {
 			return null;
 		}
 		if (!RULER_WAS.containsKey(ruler.getUUID())) {
-			RULER_WAS.put(ruler.getUUID(), ruler.position());
+			RULER_WAS.put(ruler.getUUID(), new Bench(f.id(), ruler.position()));
 		}
 		Vec3 bench = Vec3.atBottomCenterOf(g.bench()).add(0.0, 0.5, 0.0);
 		ruler.getNavigation().stop();
@@ -1361,21 +1362,32 @@ public final class Hearings {
 		return ruler;
 	}
 
-	/** Every ruler brought down to a bench goes back to where he was. */
-	static void sendRulerBack(ServerLevel level) {
-		for (Map.Entry<UUID, Vec3> e : RULER_WAS.entrySet()) {
+	/** {@code realm}'s ruler, brought down to its bench, goes back to where he was (other realms' stay on theirs). */
+	static void sendRulerBack(ServerLevel level, int realm) {
+		for (Iterator<Map.Entry<UUID, Bench>> it = RULER_WAS.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<UUID, Bench> e = it.next();
+			if (e.getValue().realm() != realm) {
+				continue;
+			}
+			it.remove();
 			if (level.getEntity(e.getKey()) instanceof Mob ruler && ruler.isAlive()) {
-				Vec3 was = e.getValue();
+				Vec3 was = e.getValue().was();
 				ruler.teleportTo(was.x, was.y, was.z);
 			}
 		}
-		RULER_WAS.clear();
 	}
 
-	/** (From {@link Arrests}) a crook's hearing is over: the ruler goes back up, unless a player's is under way. */
-	static void rulerFree(ServerLevel level) {
-		if (HEARINGS.isEmpty()) {
-			sendRulerBack(level);
+	/** A player's hearing in {@code realm} is over: its ruler goes back up, unless another player's or a crook's court is under way there. */
+	private static void rulerDone(ServerLevel level, int realm) {
+		if (HEARINGS.values().stream().noneMatch(o -> o.realm == realm) && !Arrests.inCourt(realm)) {
+			sendRulerBack(level, realm);
+		}
+	}
+
+	/** (From {@link Arrests}) a crook's hearing in {@code realm} is over: its ruler goes back up, unless a player's is under way there. */
+	static void rulerFree(ServerLevel level, int realm) {
+		if (HEARINGS.values().stream().noneMatch(o -> o.realm == realm)) {
+			sendRulerBack(level, realm);
 		}
 	}
 
