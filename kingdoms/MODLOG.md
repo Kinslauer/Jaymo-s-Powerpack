@@ -28059,3 +28059,11 @@ Andy's grand castle pick w2 (2026-12-19), PaleoTech's Forgotten Manor cut whole 
 - `HauntedManors` (state in level attachment `fen_manors`); the template site (`ReadySteadings`) may now stand in
   shallow water (`wet`).
 - Built; not played.
+
+## 0.23.41 (2026-12-19): Guards carry you to the cells over the shoulder (#3819)
+
+- **Taken in downed**: the guard heaves you over his shoulder, limp, and carries you to the cells (Powers' carry), instead of sitting you on his head (`Hearings`).
+- **Coming round on the way**: he sets you down, binds your hands and leads you the rest of the way on the rope.
+- **Struggling free**: mash to tear free of his grip, the same as a captor's (no hint). You're loose, an escape goes on your sheet, and they want you for it.
+- **Kidnaps**: raiders snatch villagers over the shoulder, kicking and beating at the raider's back (`KidnapRaids`).
+- Built; not played.

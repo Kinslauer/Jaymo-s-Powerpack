@@ -17434,3 +17434,10 @@ Built; not played.
 - **Blunderbuss**: a nugget plus a pinch of gunpowder now loads as one shot; a fistful of shot still loads without powder.
 - Tooltips say "any nugget". TaczFlintlocks.nugget/isBall, shooter passed to the slot view (TaczFlintlocks.loading), TaczScriptBulletAmmoMixin takes the powder per nugget.
 - Game tests (EarlyGunTests, survival FakePlayer with TaCZ + Overhaul) cover nugget kinds, powder needed, and a full in-hand reload. Not played in a real client or with Kingdoms loaded.
+
+## 0.36.80 (2026-12-19): Carried over the shoulder as a ragdoll (#3819)
+
+- **Limp over a shoulder**: a person carried over the shoulder hangs as a ragdoll. Each leg, arm and the head swings as its own pendulum, thrown back when the carrier sets off, forward when they stop, out of a turn, jolted by each step, and swung again by the body's own sway, then settling at its own pace (`LimpLimbs`, `CarryPose`, `CarryClient`).
+- **Carried in out cold** (to a realm's cells, a captor's, a shelter): over the carrier's shoulder instead of sat on their head. Limp while you're out, and once you come round you're held fighting it, kicking and beating at their back, until you mash free. A spider still bears you on its back (`WakeUp`).
+- **Mobs carrying people**: `Carry.npcSnatch` takes someone awake over the shoulder, kicking (raiders' kidnaps). Mashing works on any mob's shoulder, awake or down, with no hint. `Carry.struggledFreeAt` tells Kingdoms you tore free. Knocked out cold counts as limp for a mob's carry (`Carry.limp`).
+- Built; not played. Not profiled: five small pendulums per carried body each client tick.
