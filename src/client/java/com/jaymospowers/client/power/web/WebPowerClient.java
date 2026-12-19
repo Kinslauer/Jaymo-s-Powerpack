@@ -622,7 +622,7 @@ public final class WebPowerClient implements PowerClient {
 		if (isActive(player) || !com.jaymospowers.power.web.WebSymbiote.isBonded(player)) {
 			return;
 		}
-		if (INSTANCE.grabAim != null) {
+		if (INSTANCE.grabAim != null && !com.jaymospowers.client.combat.FightingClient.active()) {
 			grabMark(graphics, graphics.guiWidth() / 2, graphics.guiHeight() / 2);
 		}
 		WebSymbioteClient.renderHud(graphics, player);
@@ -634,7 +634,9 @@ public final class WebPowerClient implements PowerClient {
 		int cx = graphics.guiWidth() / 2;
 		int cy = graphics.guiHeight() / 2;
 
-		// anchor reticle: four corner ticks around the crosshair
+		// anchor reticle: four corner ticks around the crosshair; none of it in combat mode (Andy 2026-12-19, pick c5: only
+		// the lock's arrows and the blow warnings there)
+		boolean reticle = !com.jaymospowers.client.combat.FightingClient.active();
 		int color;
 		int r;
 		if (swing.attached() || swing.pull != null) {
@@ -648,11 +650,13 @@ public final class WebPowerClient implements PowerClient {
 			color = preview.assisted() ? RETICLE_ASSIST : RETICLE_LIVE;
 			r = 6;
 		}
-		corner(graphics, cx - r, cy - r, 1, 1, color);
-		corner(graphics, cx + r, cy - r, -1, 1, color);
-		corner(graphics, cx - r, cy + r, 1, -1, color);
-		corner(graphics, cx + r, cy + r, -1, -1, color);
-		if (webAim != null) {
+		if (reticle) {
+			corner(graphics, cx - r, cy - r, 1, 1, color);
+			corner(graphics, cx + r, cy - r, -1, 1, color);
+			corner(graphics, cx - r, cy + r, 1, -1, color);
+			corner(graphics, cx + r, cy + r, -1, -1, color);
+		}
+		if (webAim != null && reticle) {
 			// a creature, player or corpse in reach of a web: the crosshair lights up, a diamond round it
 			int lit = RETICLE_TARGET;
 			graphics.fill(cx - 4, cy, cx + 5, cy + 1, lit);
@@ -664,7 +668,7 @@ public final class WebPowerClient implements PowerClient {
 				graphics.fill(cx + 7 - i, cy + i, cx + 8 - i, cy + i + 1, lit);
 			}
 		}
-		if (grabAim != null) {
+		if (grabAim != null && reticle) {
 			grabMark(graphics, cx, cy);
 		}
 

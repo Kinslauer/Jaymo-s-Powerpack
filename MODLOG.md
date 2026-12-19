@@ -17398,3 +17398,13 @@ Andy asked "can the future weapons jam?" on 2026-12-18 and picked the rules on h
 - While the guard's name shows over the hotbar, the name changes if the guard moves to another line some other way: a blow carrying the weapon round to a side, a perfect parry's counter side, or raising the guard with F (middle).
 
 Built; not played.
+
+## 0.36.76 (2026-12-19): Combat mode crosshair cleared: lock dot and arrows only (#3807)
+
+- **Combat mode, not locked**: nothing in the middle of the screen. The plus crosshair and vanilla's attack bar under it are gone with melee weapons and bare hands (`AimCrosshair.cleared`); a bow, crossbow, trident or gun in hand keeps its aiming crosshair.
+- **Combat mode, locked**: only the red lock dot, its four flick arrows (`FlickStanceClient.star`) and the blow warnings (`IncomingBlowsClient`). The region name no longer flashes on a new lock; it shows only when you change region on the same foe with the scroll wheel (`LockOnClient.marker`).
+- **Power reticles hidden in combat mode**: Web Slinger's corners, gold diamond and grab mark (`WebPowerClient.renderHud`/`hostHud`), Gravity's lift mark and Resonance's heartbeat ring round the crosshair.
+- **Action list**: in combat mode the list beside the crosshair (`ContextHints`) shows only over a downed, tied or knocked-out body, never on a standing foe.
+- Kept: the small meters (evasion, dash).
+- Known gap: holding a TaCZ gun, or scoping, still draws vanilla's crosshair with its attack bar.
+- Built; not played.

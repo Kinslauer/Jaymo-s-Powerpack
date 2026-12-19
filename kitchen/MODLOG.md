@@ -4979,3 +4979,8 @@ Andy's picks from the "minecraft but it's BLOODY" video (2026-12-17), ideas only
 - A quick scroll through the guard lines no longer snaps the body back a line. Before, the server's answer to each step arrived a step behind and set the guard back to where it had just been, so the hotbar named one line while the body stood in another. Your own steps now stand for a second, until the server has caught up.
 
 Built; not played.
+
+## 0.9.66 (2026-12-19): Vanilla+ combat mode crosshair cleared (#3807)
+
+- In Vanilla+ combat mode the crosshair and vanilla's attack bar under it are gone unless a bow, crossbow or trident is in either hand (`CombatModeClient.crosshairCleared`). The lock dot still shows when locked. Off when Powers is loaded (Kitchen's combat mode never turns on there).
+- Built; not played.

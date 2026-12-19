@@ -232,6 +232,7 @@ final class VillagerDiary {
 			case "graduated" -> Component.translatable("diary.jaymoskingdoms.entry.graduated", e.detail());
 			case "news_building" -> Component.translatable("diary.jaymoskingdoms.entry.news_building", e.detail());
 			case "news_visitors" -> Component.translatable("diary.jaymoskingdoms.entry.news_visitors", e.detail());
+			case "news_settlers" -> Component.translatable("diary.jaymoskingdoms.entry.news_settlers", e.detail());
 			default -> Component.literal(e.detail());
 		};
 	}
