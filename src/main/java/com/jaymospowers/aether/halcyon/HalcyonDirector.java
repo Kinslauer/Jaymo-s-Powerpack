@@ -400,6 +400,7 @@ public final class HalcyonDirector {
 					BossEvent.BossBarOverlay.NOTCHED_10);
 			}
 			bar.setProgress(m.getHealth() / m.getMaxHealth());
+			com.jaymospowers.core.BossBars.prune(bar, level);
 			for (ServerPlayer p : level.players()) {
 				if (p.distanceToSqr(whale) < BAR_RANGE * BAR_RANGE) {
 					bar.addPlayer(p);
