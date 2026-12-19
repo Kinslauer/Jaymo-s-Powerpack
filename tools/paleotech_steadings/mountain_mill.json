@@ -1,0 +1,31 @@
+{
+ "area": "area/mill",
+ "out": "mountain_mill.nbt",
+ "origin": [
+  -75,
+  40,
+  -155
+ ],
+ "box": [
+  -64,
+  3,
+  -100,
+  -24
+ ],
+ "bottom": 59,
+ "top": 101,
+ "floor": 65,
+ "margin": 2,
+ "data_version": 3847,
+ "keep_trees": true,
+ "folk": [
+  {
+   "profession": "jaymoskingdoms:miller",
+   "type": "minecraft:taiga"
+  },
+  {
+   "profession": "minecraft:fisherman",
+   "type": "minecraft:taiga"
+  }
+ ]
+}
