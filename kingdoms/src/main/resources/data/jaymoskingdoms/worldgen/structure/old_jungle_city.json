@@ -1,0 +1,14 @@
+{
+  "type": "jaymoskingdoms:ready_steading",
+  "biomes": "#jaymoskingdoms:has_structure/old_jungle_city",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "spawn_overrides": {},
+  "parts": [
+    {"template": "jaymoskingdoms:old_jungle_city/pyramid", "ground": 10, "dx": 14, "dz": 22},
+    {"template": "jaymoskingdoms:old_jungle_city/ballcourt", "ground": 9, "dx": -76, "dz": -51},
+    {"template": "jaymoskingdoms:old_jungle_city/warriors", "ground": 10, "dx": 90, "dz": -78},
+    {"template": "jaymoskingdoms:old_jungle_city/hamlet", "ground": 5, "dx": -79, "dz": 72}
+  ],
+  "integrity": 0.93
+}

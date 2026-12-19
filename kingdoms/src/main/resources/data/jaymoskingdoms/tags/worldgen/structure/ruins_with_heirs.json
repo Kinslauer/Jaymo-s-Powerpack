@@ -181,6 +181,7 @@
       "id": "hearthstead:ruins_viking",
       "required": false
     },
-    "jaymoskingdoms:fen_manor"
+    "jaymoskingdoms:fen_manor",
+    "jaymoskingdoms:old_jungle_city"
   ]
 }
