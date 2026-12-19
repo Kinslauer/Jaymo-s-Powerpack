@@ -213,6 +213,11 @@ public final class Comrades {
 		if (cordon != null) {
 			return cordon;
 		}
+		// one of the Unlit, or a thrall of theirs (The Graveyard's corrupted illagers, the dead they raise)
+		String unlit = Unlit.side(e);
+		if (unlit != null) {
+			return unlit;
+		}
 		String lost = Masterless.side(e);
 		if (lost != null) {
 			return lost;
