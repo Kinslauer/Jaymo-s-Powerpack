@@ -62,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  * healing or regeneration potion, from its hands or its pack (an MCA villager's or a pillager's inventory, a folk's
  * {@link BeltPouch}). Each is spent. Nothing in hand or pack, no mending: such a fighter falls back once a fight (to get clear and
  * call for cover), then fights on hurt till the fight is over.</li>
- * <li><b>Come back</b>: at {@link #RETURN} or more (or after {@link #MEND_LONGEST} out) it rejoins: to its leader if he's
+ * <li><b>Come back</b>: at {@link #RETURN_OVER} over its line or more (or after {@link #MEND_LONGEST} out) it rejoins: to its leader if he's
  * away from it (a band's or the player it follows), then its foe; with no foe left, its post (a mob with goals walks there in
  * {@link MendGoal}).</li>
  * <li><b>Nerve</b>: the fearless and the reckless ({@link Temperaments#fearless}, {@link Duellists#reckless}) break off only
@@ -76,8 +76,12 @@ import org.jspecify.annotations.Nullable;
  * {@code lead.hold}. Never against a downed body, never a downed fighter falling back, never a guard making an arrest.
  */
 public final class BreakOff {
-	/** Health shares: under this it falls back (the fearless and reckless, the timid); at this or more it comes back. */
-	static final float RETREAT = 0.20F, RETREAT_BOLD = 0.10F, RETREAT_TIMID = 0.30F, RETURN = 0.35F;
+	/**
+	 * Health shares: under this it falls back (the fearless and reckless, the timid): Andy's pick s2 (2026-12-19), "They back
+	 * off to bandage or find help below a third of their health; the brave hold on to a quarter, the timid go at half". It comes
+	 * back at {@link #RETURN_OVER} above its own line or more.
+	 */
+	static final float RETREAT = 1.0F / 3.0F, RETREAT_BOLD = 0.25F, RETREAT_TIMID = 0.5F, RETURN_OVER = 0.2F;
 	/** A band leader near holds his band this much longer (a share of health off the line). */
 	static final float LEADER_HOLDS = 0.05F;
 	/** Falling back lasts this long at most (ticks), and goes this far at most (blocks); spots are looked for at least this far off. */
@@ -492,7 +496,7 @@ public final class BreakOff {
 
 	private static void mend(ServerLevel level, Mob m, State s, long now) {
 		Comrades.stand(m);
-		if (share(m) >= RETURN || now - s.phaseStart >= MEND_LONGEST) {
+		if (share(m) >= Math.min(0.95F, line(m) + RETURN_OVER) || now - s.phaseStart >= MEND_LONGEST) {
 			comeBack(level, m, s, now);
 			return;
 		}

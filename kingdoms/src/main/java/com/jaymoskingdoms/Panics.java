@@ -203,7 +203,33 @@ final class Panics {
 
 	/** {@code who} died peacefully (old age): their body frightens nobody (Andy's pick f2). */
 	static void peaceful(LivingEntity who) {
-		PEACEFUL.put(who.getUUID(), who.level().getGameTime() + 20L * 60 * 20);
+		PEACEFUL.put(who.getUUID(), who.level().getGameTime() + 24000L * 2);
+	}
+
+	/** {@code body} (one the Kitchen keeps) is of one who died peacefully. */
+	static boolean peacefulBody(Entity body) {
+		return DeadBodies.owner(body).map(PEACEFUL::containsKey).orElse(false);
+	}
+
+	/** {@code at} is in a part of town in a panic, not yet called clear. */
+	static boolean inPanic(ServerLevel level, Vec3 at) {
+		for (Zone z : ZONES) {
+			if (z.cleared < 0 && z.dimension.equals(level.dimension()) && z.at.distanceToSqr(at) < REACH * REACH) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Blood drawn within {@code range} of {@code at} in the last {@code ticks}: a fight there. */
+	static boolean bloodNear(ServerLevel level, Vec3 at, double range, long ticks) {
+		long now = level.getGameTime();
+		for (Mark m : MARKS) {
+			if (m.blood() && now - m.time() <= ticks && m.dimension().equals(level.dimension()) && m.at().distanceToSqr(at) < range * range) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** {@code v} is hiding from bloodshed just now. */
@@ -212,7 +238,7 @@ final class Panics {
 	}
 
 	/** A blow that isn't bloodshed to the town: a friendly bout, a festival bout, a sentence at an audience. */
-	private static boolean excused(LivingEntity victim, LivingEntity hurter) {
+	static boolean excused(LivingEntity victim, LivingEntity hurter) {
 		if (com.jaymoskingdoms.forms.FriendlyBouts.between(victim, hurter) || Arrests.sentenced(victim)) {
 			return true;
 		}
@@ -487,7 +513,7 @@ final class Panics {
 	// ---- who ----
 
 	/** A non-fighter who hides: not a guard or soldier, not one who stands firm (bar the brave with nothing in hand), not busy being held. */
-	private static boolean hides(MinecraftServer server, Villager v) {
+	static boolean hides(MinecraftServer server, Villager v) {
 		if (Downed.isGuard(v) || McaCompat.isGuard(v) || Bloodshed.fighter(v) || v instanceof Worker w && WarParties.isSoldier(w)) {
 			return false;
 		}
@@ -500,13 +526,13 @@ final class Panics {
 	}
 
 	/** (c7) The brave with a weapon in hand: they help, not hide. */
-	private static boolean helper(Villager v) {
+	static boolean helper(Villager v) {
 		return !v.isBaby() && Temperaments.fearless(v) && BladeClash.armed(v) && !Downed.isGuard(v) && !McaCompat.isGuard(v) && !Downed.isDowned(v)
 			&& !Captives.bound(v) && !Arrests.held(v);
 	}
 
 	/** A healer: the town's cleric. */
-	private static boolean healer(Villager v) {
+	static boolean healer(Villager v) {
 		return !v.isBaby() && v.getVillagerData().profession().is(VillagerProfession.CLERIC);
 	}
 
