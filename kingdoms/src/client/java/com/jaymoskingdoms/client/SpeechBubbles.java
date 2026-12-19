@@ -275,8 +275,12 @@ public final class SpeechBubbles {
 	}
 
 	/** What a speaker shows this frame, taken off the entity for the renderer; each row's panel ({@link Line#panel}). */
+	/**
+	 * {@code through}: (Andy 2026-12-18, pick g3) the one your hail holds, whose words are drawn whole through the blocks
+	 * between you (a grate, a wall), box and all, not as the faint copy everyone else's get.
+	 */
 	public record Bubble(List<FormattedCharSequence> rows, List<Integer> colors, List<Integer> panels, List<Integer> rims, Vec3 attachment, long exclaimAge,
-		float fade) {
+		float fade, boolean through) {
 	}
 
 	private static final Map<Integer, Deque<Line>> SAID = new HashMap<>();
@@ -1005,7 +1009,8 @@ public final class SpeechBubbles {
 				colors.set(i, ARGB.color((int)(ARGB.alpha(color) * fade), color));
 			}
 		}
-		state.setData(KEY, new Bubble(rows, colors, panels, rims, at, exclaimAge, fade));
+		state.setData(KEY, new Bubble(rows, colors, panels, rims, at, exclaimAge, fade,
+			entity.getId() == com.jaymoskingdoms.PowersCompat.softLockId()));
 	}
 
 	/** Eases {@code entityId}'s words toward faded (over the HUD) or full, and answers how much of them shows now. */
@@ -1129,7 +1134,14 @@ public final class SpeechBubbles {
 			// (0.7.597) Andy's clip showed words cut off where a wall stood between them and the camera: like a name tag, a
 			// faint copy shows through blocks, and the full words wherever nothing is in the way
 			int faint = ARGB.color((int)(ARGB.alpha(color) * SEE_THROUGH_ALPHA), color);
-			collector.submitText(poseStack, x, y, row, false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, faint, background, 0);
+			if (bubble.through()) {
+				// (pick g3) the one you've hailed: whole words through the blocks, on their box's colour (the box itself, rim and
+				// tail, only shows where nothing is in the way)
+				int behind = boxed ? panelFill(bubble.panels().get(i), ARGB.alpha(color)) : background;
+				collector.submitText(poseStack, x, y, row, false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, color, behind, 0);
+			} else {
+				collector.submitText(poseStack, x, y, row, false, Font.DisplayMode.SEE_THROUGH, 0xF000F0, faint, background, 0);
+			}
 			collector.submitText(poseStack, x, y, row, true, Font.DisplayMode.NORMAL, 0xF000F0, color, 0, 0);
 		}
 		if (bubble.exclaimAge() >= 0) {
@@ -1173,8 +1185,7 @@ public final class SpeechBubbles {
 			float x0 = -wide / 2.0F - PANEL_PAD_X, x1 = wide / 2.0F + PANEL_PAD_X;
 			float y0 = (start - n + 1) * row - PANEL_PAD_Y, y1 = (end - 1 - n + 1) * row + font.lineHeight - 1 + PANEL_PAD_Y;
 			boolean tail = end == n && panel != MUTTER_PANEL;
-			int fill = panel == MUTTER_PANEL ? ARGB.color(alpha * MUTTER_FILL_ALPHA / 255, 0)
-				: ARGB.color(alpha, panel == TO_YOU_PANEL ? TO_YOU_BACKGROUND : ARGB.scaleRGB(panel, TINT_FILL));
+			int fill = panelFill(panel, alpha);
 			int rim = ARGB.color(alpha, bubble.rims().get(end - 1));
 			collector.submitCustomGeometry(poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.debugQuads(), (pose, buffer) -> {
 				// the rim: the panel a pixel bigger, corners cut, behind the fill
@@ -1190,6 +1201,12 @@ public final class SpeechBubbles {
 			});
 			start = end - 1;
 		}
+	}
+
+	/** A panel's fill colour at {@code alpha}: a mutter's faint grey, words to you dark, a talk's tint darkened. */
+	private static int panelFill(int panel, int alpha) {
+		return panel == MUTTER_PANEL ? ARGB.color(alpha * MUTTER_FILL_ALPHA / 255, 0)
+			: ARGB.color(alpha, panel == TO_YOU_PANEL ? TO_YOU_BACKGROUND : ARGB.scaleRGB(panel, TINT_FILL));
 	}
 
 	private static void rect(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, float x0, float y0, float x1, float y1, float z, int color) {

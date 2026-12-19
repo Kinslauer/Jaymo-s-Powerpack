@@ -137,6 +137,7 @@ public final class LockOn {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> drop(handler.player));
 		LockOnRegions.init();
+		HailSight.init();
 	}
 
 	private static void set(ServerPlayer player, int id, int region) {
@@ -166,12 +167,14 @@ public final class LockOn {
 			drop(player);
 			return;
 		}
-		lock.blind = player.hasLineOfSight(living) ? 0 : lock.blind + 1;
+		boolean fight = CombatStance.on(player);
+		// (Andy 2026-12-18) the social lock holds through a grate or a thin wall, as the hail does (HailSight); a fight's
+		// needs a clear line as before
+		lock.blind = (fight ? player.hasLineOfSight(living) : HailSight.sight(player, living) != HailSight.NONE) ? 0 : lock.blind + 1;
 		if (lock.blind > BLIND_TICKS) {
 			drop(player);
 			return;
 		}
-		boolean fight = CombatStance.on(player);
 		fighting(player, fight);
 		if (!fight && !lock.hailed) {
 			lock.hailed = true;

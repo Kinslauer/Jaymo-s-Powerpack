@@ -25,7 +25,9 @@ import net.minecraft.world.item.ProjectileWeaponItem;
  * the weapon up, left, right or down ({@link #THRESHOLD}, then {@link #COOLDOWN_TICKS} before the next), and the next
  * click throws the blow from there (s1, s3). A big turn ({@link #SWITCH_DEGREES} within {@link #SWITCH_TICKS}) moves the
  * lock to the next foe that way, or lets go if there's none (s2). After each blow the side flips (s5). The side shows as a
- * star of four small marks round the lock's dot, the one held lit (s4), and on the body ({@link SidePose}).
+ * star of four small marks round the lock's dot, the one held lit (s4), and on the body ({@link SidePose}). With the guard
+ * key held, a flick up or down puts the guard on the high or low line with the wheel's click and name
+ * ({@link GuardLineScroll#flickTo}), and a flick to the side has to be a plain one ({@link #GUARDED_SIDE_THRESHOLD}).
  *
  * <p>Costs: a few adds per mouse move and per tick while locked in combat mode, and four tiny fills a frame for the star;
  * nothing otherwise.
@@ -34,6 +36,12 @@ public final class FlickStanceClient {
 	// ===== the knobs ================================================================================================
 	/** How far the mouse must move (the turn's own units: about a pixel each at the default sensitivity) to flick. */
 	static final double THRESHOLD = 8.0;
+	/**
+	 * With the guard key held, how far a flick to the side must go ({@link #THRESHOLD}'s units), and how many times its
+	 * travel up or down, before it moves the weapon to that side (Andy, 2026-12-18: holding F, the guard kept slipping back
+	 * to the middle line). Up and down flicks put the guard on the high or low line then, at {@link #THRESHOLD}.
+	 */
+	static final double GUARDED_SIDE_THRESHOLD = 12.0, GUARDED_SIDE_RATIO = 2.0;
 	/** Ticks after a flick before another counts. */
 	static final int COOLDOWN_TICKS = 5;
 	/** What's left of the mouse's unflicked travel each tick (a slow drift never adds up to a flick). */
@@ -172,7 +180,24 @@ public final class FlickStanceClient {
 		if (now < cooldownUntil && cooldownUntil - now <= COOLDOWN_TICKS || Math.max(Math.abs(accX), Math.abs(accY)) < THRESHOLD) {
 			return;
 		}
-		int to = Math.abs(accX) > Math.abs(accY) ? accX > 0.0 ? Sides.RIGHT : Sides.LEFT : accY > 0.0 ? Sides.DOWN : Sides.UP;
+		double across = Math.abs(accX), upDown = Math.abs(accY);
+		if (GuardLineScroll.able(minecraft, player)) {
+			// (Andy, 2026-12-18: "swapping guards isnt responsive, I would hold F and nothing happens") with the guard key held, a
+			// flick up or down puts the guard straight on the high or low line, named and clicked as the wheel does, and a flick
+			// to the side must be plainly one, so a small wobble of the mouse no longer drops it back to the middle line
+			if (upDown >= across) {
+				int line = accY > 0.0 ? GuardStances.LOW : GuardStances.HIGH;
+				accX = 0.0;
+				accY = 0.0;
+				cooldownUntil = now + COOLDOWN_TICKS;
+				GuardLineScroll.flickTo(player, line);
+				return;
+			}
+			if (across < GUARDED_SIDE_THRESHOLD || across < upDown * GUARDED_SIDE_RATIO) {
+				return;
+			}
+		}
+		int to = across > upDown ? accX > 0.0 ? Sides.RIGHT : Sides.LEFT : accY > 0.0 ? Sides.DOWN : Sides.UP;
 		accX = 0.0;
 		accY = 0.0;
 		cooldownUntil = now + COOLDOWN_TICKS;

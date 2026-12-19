@@ -27625,3 +27625,9 @@ Andy's STALKER A-Life picks c1-c5 (2026-12-18), the last of six parts.
 - With mob griefing off, ladders aren't stood up; the tower still comes.
 - When the siege is over, ladders still standing are taken down and the ladder men take their shields back up. A tower with its crew fallen is yours to take, like the other war engines.
 - Built; not played.
+
+## 0.23.18 (2026-12-19): hails heard through grates and thin walls, hailed one's bubble through blocks (#3787)
+
+- **Hail through grates** (Andy 2026-12-18, clip of a cell's iron grate): who can hear your hail (Hails.within, and answering a bubble in BubbleTalk) now goes by Powers' HailSight through PowersCompat.hailSight: bars, grates, fences, glass, leaves and open doors don't stop it, and a wall one block thick within 6 blocks doesn't either. Without Powers it's Minecraft's line of sight as before.
+- **Their words through the wall**: the one your hail holds has their speech bubble's words drawn whole through blocks, on their box's colour (SpeechBubbles.Bubble.through), instead of the faint copy.
+- Built; not played.
