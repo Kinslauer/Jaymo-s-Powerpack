@@ -570,6 +570,10 @@ public final class Seize {
 					GrabLog.LOG.info("[grab] powers: hold ends, {}", notFine(holder, foe));
 				}
 				it.remove();
+				if (foe == null && state.phase != CHARGE) {
+					// the holder logged out or went to another dimension: find the body anyway, or a limp one stays pinned
+					foe = heldAnywhere(server, state.foe);
+				}
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
 			}
@@ -1075,6 +1079,17 @@ public final class Seize {
 		foe.setDeltaMovement(vx, vy, vz);
 		foe.needsSync = true;
 		foe.syncVelocity = true;
+	}
+
+	/** The held body wherever it is now, or null if no loaded level has it. */
+	@Nullable
+	private static LivingEntity heldAnywhere(MinecraftServer server, UUID id) {
+		for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+			if (level.getEntity(id) instanceof LivingEntity living) {
+				return living;
+			}
+		}
+		return null;
 	}
 
 	/** The grapple is over (or missed): hands free, the window before the next. */
