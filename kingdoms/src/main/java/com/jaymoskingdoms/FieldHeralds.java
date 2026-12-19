@@ -187,11 +187,16 @@ public final class FieldHeralds {
 			return -1;
 		}
 		for (int h = 0; h < 2; h++) {
-			if (in(b.host(h), f.id()) || f.overlord() >= 0 && in(b.host(h), f.overlord())) {
+			if (sides(b.host(h)) && (in(b.host(h), f.id()) || f.overlord() >= 0 && in(b.host(h), f.overlord()))) {
 				return h;
 			}
 		}
 		return -1;
+	}
+
+	/** Whether a realm's sworn stand with {@code host} (not a rising against it). */
+	private static boolean sides(Host host) {
+		return !host.has(FieldBattles.H_REBELS);
 	}
 
 	private static boolean in(Host host, int realm) {
@@ -209,7 +214,7 @@ public final class FieldHeralds {
 	/** (p3) {@code player} may lead host {@code h}: a lord of its realm or the ruler of one of its realms, sworn to it. */
 	static boolean mayLead(MinecraftServer server, Battle b, int h, UUID player) {
 		Faction f = Factions.of(server, player);
-		if (f == null || !in(b.host(h), f.id())) {
+		if (f == null || !sides(b.host(h)) || !in(b.host(h), f.id())) {
 			return false;
 		}
 		return Crowns.rules(server, f, player) || Wars.isLord(f, player);

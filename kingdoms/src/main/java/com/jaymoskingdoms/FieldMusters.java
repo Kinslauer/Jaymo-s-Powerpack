@@ -109,7 +109,7 @@ final class FieldMusters {
 	private static @Nullable Battle warhost(ServerLevel level, Faction camp, int tier) {
 		MinecraftServer server = level.getServer();
 		Faction target = null;
-		double best = WARHOST_REACH;
+		double best = WARHOST_REACH * WARHOST_REACH;
 		for (Faction f : Factions.all(server)) {
 			if (f.fallen() || !f.type().isRealm() || HordeCity.spared(server, camp, f) || TribePacts.spared(server, camp, f)) {
 				continue;
@@ -160,7 +160,7 @@ final class FieldMusters {
 			return null;
 		}
 		Faction best = null;
-		double near = TRIBE_NEAR;
+		double near = TRIBE_NEAR * TRIBE_NEAR;
 		for (Faction f : Factions.all(server, FactionType.BARBARIAN)) {
 			Camps.CampData data = Camps.data(server, f.id());
 			if (f.fallen() || !Camps.goblin(server, f.id()) || data == null || data.clearedAt() >= 0 || !tribe.equals(Tribes.of(server, f.id()))) {
@@ -277,7 +277,8 @@ final class FieldMusters {
 		if (kind == FieldBattles.ARCHER && Camps.illager(level.getServer(), camp.id())) {
 			i = 0;
 		}
-		Mob m = Raids.member(level, camp, i, at, goal, Raids.RAID_HOME_RADIUS, false);
+		// (an illager on a raid's footing: off the hold's roster while out, and kept to the field, not sent home)
+		Mob m = Raids.member(level, camp, i, at, goal, Raids.RAID_HOME_RADIUS, Camps.illager(level.getServer(), camp.id()));
 		if (!(m instanceof PathfinderMob mob)) {
 			if (m != null) {
 				m.discard();
