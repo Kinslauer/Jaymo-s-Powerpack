@@ -64,6 +64,11 @@ final class HouseSites {
 	 */
 	static final int SITE_RADIUS = 4, DEPOT_RADIUS = 3, BUILDER_RADIUS = 2;
 	private static final TicketType KEEP = new TicketType(60L, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
+	/**
+	 * (Andy's audit pick 1) The land is kept loaded only while a player is this near (blocks, sideways): with nobody about,
+	 * the tickets lapse and the town and site rest like any other land, and the work goes on when someone comes back.
+	 */
+	static final double KEEP_NEAR = 128.0;
 
 	private static final Map<String, Long> WAITING = new HashMap<>();
 	private static final Map<UUID, BlockPos> CAMPED = new HashMap<>();
@@ -94,25 +99,53 @@ final class HouseSites {
 
 	// ---- loaded land ------------------------------------------------------------------------------------------------
 
-	/** While {@code o} is being built and its town at peace: its site and the storehouse stay loaded. */
+	/**
+	 * While {@code o} is being built, its town at peace, a player near and it isn't stalled waiting on materials: its site
+	 * and the storehouse stay loaded.
+	 */
 	static void keep(ServerLevel level, Faction f, HouseOrders.Order o) {
-		if (!Economy.atPeace(level.getServer(), f)) {
+		if (!Economy.atPeace(level.getServer(), f) || waiting(o, level.getGameTime())) {
+			return;
+		}
+		BlockPos depot = Builders.depot(f);
+		if (!playerNear(level, middle(o)) && !playerNear(level, depot)) {
 			return;
 		}
 		keepSite(level, o);
-		level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(Builders.depot(f)), DEPOT_RADIUS);
+		level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(depot), DEPOT_RADIUS);
 	}
 
+	/** {@code o}'s site stays loaded (groundwork, teardown, building), while a player is near. */
 	static void keepSite(ServerLevel level, HouseOrders.Order o) {
-		BlockPos middle = new BlockPos((o.min.getX() + o.max.getX()) / 2, o.min.getY(), (o.min.getZ() + o.max.getZ()) / 2);
-		level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(middle), SITE_RADIUS);
+		BlockPos middle = middle(o);
+		if (playerNear(level, middle)) {
+			level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(middle), SITE_RADIUS);
+		}
 	}
 
-	/** A builder on a commission keeps the land round him loaded, so the walk to a far site never stops. */
-	static void keepBuilder(ServerLevel level, Worker b) {
-		if (b.ticksAlive() % 20 == 0) {
+	/**
+	 * A builder on commission {@code o} keeps the land round him loaded, so the walk to a far site never stops: while he's
+	 * awake and a player is near him or near the site he's working for.
+	 */
+	static void keepBuilder(ServerLevel level, Worker b, HouseOrders.Order o) {
+		if (b.ticksAlive() % 20 == 0 && !b.mob().isSleeping() && (playerNear(level, b.blockPosition()) || playerNear(level, middle(o)))) {
 			level.getChunkSource().addTicketWithRadius(KEEP, ChunkPos.containing(b.blockPosition()), BUILDER_RADIUS);
 		}
+	}
+
+	private static BlockPos middle(HouseOrders.Order o) {
+		return new BlockPos((o.min.getX() + o.max.getX()) / 2, o.min.getY(), (o.min.getZ() + o.max.getZ()) / 2);
+	}
+
+	/** Whether a player (not a spectator) is within {@link #KEEP_NEAR} of {@code pos} sideways, in {@code level}. */
+	private static boolean playerNear(ServerLevel level, BlockPos pos) {
+		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+			double dx = player.getX() - (pos.getX() + 0.5), dz = player.getZ() - (pos.getZ() + 0.5);
+			if (!player.isSpectator() && dx * dx + dz * dz <= KEEP_NEAR * KEEP_NEAR) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// ---- the crate ----------------------------------------------------------------------------------------------------
