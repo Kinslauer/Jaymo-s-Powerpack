@@ -236,7 +236,8 @@ public final class GravityPowerClient implements PowerClient {
 	public void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta, LocalPlayer player) {
 		Minecraft minecraft = Minecraft.getInstance();
 		Font font = minecraft.font;
-		if (liftMark > 0 && minecraft.options.getCameraType().isFirstPerson()) {
+		// (Andy 2026-12-19, pick c5) no power marks round the crosshair in combat mode
+		if (liftMark > 0 && minecraft.options.getCameraType().isFirstPerson() && !com.jaymospowers.client.combat.FightingClient.active()) {
 			mark(graphics, graphics.guiWidth() / 2, graphics.guiHeight() / 2, liftMark == 2);
 		}
 		GravityCooldowns cooldowns = cooldowns(player);

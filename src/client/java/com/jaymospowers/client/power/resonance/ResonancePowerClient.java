@@ -94,7 +94,8 @@ public final class ResonancePowerClient implements PowerClient {
 		long now = player.level().getGameTime();
 		int cx = graphics.guiWidth() / 2;
 		int cy = graphics.guiHeight() / 2;
-		if (minecraft.options.getCameraType().isFirstPerson()) {
+		// (Andy 2026-12-19, pick c5) no power marks round the crosshair in combat mode
+		if (minecraft.options.getCameraType().isFirstPerson() && !com.jaymospowers.client.combat.FightingClient.active()) {
 			ring(graphics, player, cx, cy, time, partial);
 		}
 		ResonanceState state = ResonancePower.state(player);

@@ -113,6 +113,14 @@ public final class CombatModeClient {
 		});
 		ClientPreAttackCallback.EVENT.register(CombatModeClient::attack);
 		ClientTickEvents.END_CLIENT_TICK.register(CombatModeClient::tick);
+		// in combat mode the crosshair and its attack bar go, unless you hold something that shoots (Andy, 2026-12-19:
+		// "when in combat mode, i only want to see the arrow crosshair and indicators"); the lock's dot shows when locked
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.replaceElement(
+			net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CROSSHAIR, old -> (graphics, delta) -> {
+				if (!crosshairCleared(Minecraft.getInstance().player)) {
+					old.extractRenderState(graphics, delta);
+				}
+			});
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			on = false;
 			// (Vanilla+) as you last left it: off the first time
@@ -128,6 +136,16 @@ public final class CombatModeClient {
 	/** Whether combat mode is on for us. */
 	public static boolean active() {
 		return on;
+	}
+
+	/** Whether the crosshair is cleared away: combat mode on, and nothing that shoots in either hand. */
+	public static boolean crosshairCleared(@Nullable LocalPlayer player) {
+		return on && player != null && !shoots(player.getMainHandItem()) && !shoots(player.getOffhandItem());
+	}
+
+	private static boolean shoots(ItemStack stack) {
+		return !stack.isEmpty() && (stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem
+			|| stack.is(net.minecraft.world.item.Items.TRIDENT));
 	}
 
 	/** Whether combat mode is off for us (the lock is then the social one). */

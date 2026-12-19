@@ -144,6 +144,11 @@ public final class ContextHints {
 				now = with;
 			}
 		}
+		if (!now.isEmpty() && com.jaymospowers.client.combat.FightingClient.active() && !downedInSights(minecraft)) {
+			// (Andy 2026-12-19, pick c6) in combat mode the list only comes up over a downed foe (kill, spare, search), never
+			// beside the crosshair on one still standing
+			now = List.of();
+		}
 		StringBuilder sig = new StringBuilder();
 		for (String[] line : now) {
 			sig.append(String.join(",", line)).append(';');
@@ -158,6 +163,15 @@ public final class ContextHints {
 		if (fade <= 0.0F) {
 			shown = List.of();
 		}
+	}
+
+	/** Whether the one under the crosshair, or the one a takedown would go on, is down (downed, tied, out cold). */
+	private static boolean downedInSights(Minecraft minecraft) {
+		if (minecraft.hitResult instanceof EntityHitResult hit && BodyMenu.body(hit.getEntity())) {
+			return true;
+		}
+		LivingEntity candidate = com.jaymospowers.client.finisher.TakedownsClient.candidate(minecraft);
+		return candidate != null && BodyMenu.body(candidate);
 	}
 
 	/** Kitchen's interact key ({@code com.jaymoskitchen.client.interact.InteractKey}). */

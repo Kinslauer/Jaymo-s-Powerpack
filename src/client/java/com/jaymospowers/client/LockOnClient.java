@@ -867,10 +867,14 @@ public final class LockOnClient {
 		// one small red dot in combat mode (Andy, 2026-12-15)
 		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
 		graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, FIGHT_DOT);
-		// a new target or region shows the region's name a moment; it fades a moment later (SHOWN_MS)
+		// a region picked on the wheel shows its name a moment; it fades a moment later (SHOWN_MS). A new target alone no
+		// longer does (Andy 2026-12-19, pick c1: by the middle only the dot, its arrows and the blow warnings)
 		long now = net.minecraft.util.Util.getMillis();
-		if (target.getId() != shownFor || picked != shownRegion) {
+		if (target.getId() != shownFor) {
 			shownFor = target.getId();
+			shownRegion = picked;
+			shownAt = Long.MIN_VALUE / 2;
+		} else if (picked != shownRegion) {
 			shownRegion = picked;
 			shownAt = now;
 		}
