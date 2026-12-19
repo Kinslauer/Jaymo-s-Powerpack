@@ -192,7 +192,7 @@ final class GuardSearches {
 			}
 			Faction f = Theft.lawAt(level, player.blockPosition());
 			long now = level.getGameTime();
-			if (f == null || NEXT.getOrDefault(f.id(), Long.MIN_VALUE) > now || busy(f.id()) || !Theft.missingLately(server, f.id(), MISSING_DAYS)
+			if (f == null || NEXT.getOrDefault(f.id(), Long.MIN_VALUE) > now || busy(f.id()) || TownAlert.on(level, f.id()) || !Theft.missingLately(server, f.id(), MISSING_DAYS)
 				|| random.nextFloat() >= CHANCE) {
 				continue;
 			}

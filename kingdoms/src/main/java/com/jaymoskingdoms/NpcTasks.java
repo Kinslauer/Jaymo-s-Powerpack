@@ -100,6 +100,10 @@ public final class NpcTasks {
 		if (Undertakers.burying(v) || Gravediggers.busy(v)) {
 			return "burying";
 		}
+		if (BodySuspects.seeking(v) || TownAlert.posted(v)) {
+			// (Andy's jail pick b3) out after whoever killed one of their own
+			return "killer_search";
+		}
 		if (Arrests.busy(v) || Grapples.busy(v)) {
 			return "arresting";
 		}

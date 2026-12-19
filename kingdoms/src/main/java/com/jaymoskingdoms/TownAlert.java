@@ -135,6 +135,18 @@ public final class TownAlert {
 		return a != null && a.until > level.getGameTime();
 	}
 
+	/**
+	 * (Andy's jail pick b2) Whether the town whose law holds at {@code pos} is searching for a killer: no tolls, greetings,
+	 * searches or bouts there till the alert's over (it holds while the body still lies there).
+	 */
+	static boolean hushed(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		if (ALERTS.isEmpty()) {
+			return false;
+		}
+		Faction law = Theft.lawAt(level, pos);
+		return law != null && on(level, law.id());
+	}
+
 	/** How much further {@code looker} sees: {@link #SIGHT} for a guard of a town on alert. */
 	static double sight(Mob looker) {
 		return looker instanceof Worker w && w.factionId() >= 0 && looker.level() instanceof ServerLevel level && Footsteps.guard(looker) && on(level, w.factionId())

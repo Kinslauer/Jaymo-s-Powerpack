@@ -1015,6 +1015,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy's stealth picks b1-b6, m1-m4, h1) bodies and blood found, a town's alert, searches like people's, on edge
 		// after, looks remembered, the word of a trespasser passed on
 		BodyFound.register();
+		BodySuspects.register();
 		TownAlert.register();
 		SearchPlans.register();
 		OnEdge.register();

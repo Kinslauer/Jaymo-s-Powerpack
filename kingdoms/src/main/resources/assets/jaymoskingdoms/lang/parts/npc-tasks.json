@@ -150,5 +150,6 @@
   "config.jade.plugin_jaymoskingdoms.npc_task": "What people are doing",
   "npc_task.jaymoskingdoms.work.hunt": "Hunting",
   "npc_task.jaymoskingdoms.work.levy": "Answering the levy",
-  "npc_task.jaymoskingdoms.work.escort": "Escorting someone"
+  "npc_task.jaymoskingdoms.work.escort": "Escorting someone",
+  "npc_task.jaymoskingdoms.killer_search": "Searching for a killer"
 }
