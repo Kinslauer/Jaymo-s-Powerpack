@@ -1,6 +1,7 @@
 package com.jaymospowers.core.wounds;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Carry;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -151,18 +152,40 @@ public final class WakeUp {
 		}
 		Vec3 c = carrier.position();
 		player.teleportTo(level, c.x, c.y, c.z, Set.of(), carrier.getYRot(), 0.0F, true);
-		if (!player.startRiding(carrier, true, true)) {
+		// (Andy's picks, 2026-12-17) the same coming-to as every carry: out cold for the line's time, then the eyes open on the way
+		Downed.knockFor(player, CarriedOut.OUT_TICKS);
+		if (!take(player, carrier, lair(carrier))) {
 			player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), player.getYRot(), 0.0F, true);
 			return false;
 		}
 		carrier.setTarget(null);
 		carrier.getNavigation().stop();
 		CARRIED.put(player.getUUID(), new Carrying(carrier.getUUID(), level, at.immutable(), level.getGameTime()));
-		// (Andy's picks, 2026-12-17) the same coming-to as every carry: out cold for the line's time, then the eyes open on the way
-		Downed.knockFor(player, CarriedOut.OUT_TICKS);
 		level.playSound(null, carrier.getX(), carrier.getY(), carrier.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.8F);
 		JaymosPowers.LOGGER.info("{} is carried in ({}) by {}", player.getScoreboardName(), line, carrier.getName().getString());
 		return true;
+	}
+
+	/** A spider taking one to its lair: it bears them on its back. */
+	private static boolean lair(PathfinderMob carrier) {
+		return carrier instanceof Spider;
+	}
+
+	/**
+	 * (Andy's carry pick c1, 2026-12-19: "when you are carried you need to be ragdolled overshoulder, not sitting on them")
+	 * Up onto {@code carrier}'s shoulder as {@link Carry}'s carry, limp while they're out ({@link Carry#npcLift}), fighting it
+	 * once they've come round ({@link Carry#npcSnatch}); a spider bears them on its back. False if it can't.
+	 */
+	private static boolean take(ServerPlayer player, PathfinderMob carrier, boolean lair) {
+		if (lair) {
+			return player.startRiding(carrier, true, true);
+		}
+		return Carry.limp(player) ? Carry.npcLift(carrier, player) : Carry.npcSnatch(carrier, player);
+	}
+
+	/** Whether {@code carrier} has {@code player} up (on its shoulder, or its back). */
+	private static boolean held(ServerPlayer player, PathfinderMob carrier) {
+		return player.getVehicle() == carrier || Carry.npcDragging(carrier) == player;
 	}
 
 	/** Who'd carry one out cold in to {@code at}: a spider for a lair, else someone who walks on two legs and isn't a monster (captors may be). */
@@ -198,7 +221,11 @@ public final class WakeUp {
 		if (c == null || player.isPassenger() || !(c.level.getEntity(c.carrier) instanceof PathfinderMob carrier) || !carrier.isAlive()) {
 			return;
 		}
-		player.startRiding(carrier, true, true);
+		if (Carry.npcDragging(carrier) == player) {
+			// held limp till now: shifted to the grip on one awake (Carry lets go of the limp hold once they're up)
+			Carry.npcLetGo(carrier);
+		}
+		take(player, carrier, lair(carrier));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -222,14 +249,14 @@ public final class WakeUp {
 				setDown(player, null);
 				continue;
 			}
-			if (!player.isPassenger()) {
+			if (!held(player, carrier)) {
 				if (awake) {
 					// awake and off his shoulder (wriggled off): on the ground, theirs to get up from
 					it.remove();
 					send(player, false, !Downed.isDowned(player));
 					continue;
 				}
-				player.startRiding(carrier, true, true);
+				take(player, carrier, lair(carrier));
 			}
 			carrier.setTarget(null);
 			double distance = carrier.position().distanceTo(Vec3.atBottomCenterOf(c.to));
@@ -266,6 +293,9 @@ public final class WakeUp {
 	/** Off the carrier and laid on their back ({@code at}: where they were taken, once they're there), theirs to get up from. */
 	private static void setDown(ServerPlayer player, @Nullable BlockPos at) {
 		player.stopRiding();
+		if (Carry.holderOf(player) instanceof net.minecraft.world.entity.Mob carrier) {
+			Carry.npcLetGo(carrier);
+		}
 		if (at != null && player.level() instanceof ServerLevel level) {
 			player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), true);
 		}

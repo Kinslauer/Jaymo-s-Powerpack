@@ -144,6 +144,7 @@ public final class CarryClient {
 		ClientLevel level = minecraft.level;
 		if (level == null || minecraft.player == null) {
 			SWAY.clear();
+			LimpLimbs.clear();
 			selfCarrier = -1;
 			return;
 		}
@@ -166,6 +167,7 @@ public final class CarryClient {
 			}
 			follow(carried, carrier);
 			sway(carried, carrier);
+			limp(carried, carrier, carrying.hold());
 		}
 		// a mob dragging someone downed (Jaymo's Kingdoms' field medics): laid the same way
 		for (Entity e : level.entitiesForRendering()) {
@@ -186,9 +188,11 @@ public final class CarryClient {
 				// (or over the shoulder)
 				follow(carried, carrier);
 				sway(carried, carrier);
+				limp(carried, carrier, carrying.hold());
 			}
 		}
 		SWAY.keySet().removeIf(id -> !(level.getEntity(id) instanceof Entity e) || !Carry.isCarried(e));
+		LimpLimbs.keepOnly(SWAY::containsKey);
 		DRAGS.keySet().removeIf(id -> !(level.getEntity(id) instanceof Entity e) || !Carry.isDragged(e));
 		// one struggle (jump, sneak, a walk key or a swing at nothing) to get free
 		// (and carried in over a shoulder, coming to: CarriedEyes)
@@ -331,6 +335,14 @@ public final class CarryClient {
 		float speed = (float)Math.sqrt(vx * vx + vy * vy + vz * vz);
 		float trail = carrier instanceof Player cp && Carry.flying(cp) ? Mth.clamp(speed / TRAIL_FULL_SPEED, 0.0F, 1.0F) : 0.0F;
 		s[9] += (trail - s[9]) * 0.2F;
+	}
+
+	/** (Andy's carry pick c2) Over a shoulder, a person's limbs swing as pendulums of their own ({@link LimpLimbs}). */
+	private static void limp(Entity carried, LivingEntity carrier, int hold) {
+		float[] s = SWAY.get(carried.getId());
+		if (hold == Carry.FIREMAN && s != null && Carry.person(carried)) {
+			LimpLimbs.step(carried, carrier, s[0], s[1]);
+		}
 	}
 
 	/** This frame's swing of a carried body's limbs: {back, left, trail}, or zeros. */

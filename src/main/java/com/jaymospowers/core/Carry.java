@@ -447,6 +447,8 @@ public final class Carry {
 	/** Player → when their use last came on a bare-bone limb (game time): one bone a press ({@link SeveredPart#takeBone}). */
 	private static final Map<UUID, Long> BONE_PRESSES = new HashMap<>();
 	private static final Map<UUID, Long> STRUGGLE_READY = new HashMap<>();
+	/** Who last struggled free of a mob's shoulder, and when ({@link #struggledFreeAt}). */
+	private static final Map<UUID, Long> STRUGGLED_FREE = new HashMap<>();
 
 	/**
 	 * (0.18.45) Told of every person a player lifts, sets down (dropped, placed or slipped), or throws. Jaymo's Kingdoms adds
@@ -2238,9 +2240,11 @@ public final class Carry {
 			ServerPlayNetworking.send(player, new Self(-1));
 			return;
 		}
-		if (entry.npc != null && com.jaymospowers.core.wounds.Downed.isDowned(player)) {
-			// (Andy's picks, 2026-12-17) a captor's shoulder, awake: enough struggling close together and he drops them
+		if (entry.npc != null && (com.jaymospowers.core.wounds.Downed.isDowned(player) || entry.snatched)) {
+			// (Andy's picks, 2026-12-17) a captor's shoulder, awake: enough struggling close together and he drops them; (Andy's
+			// carry pick c6) a guard's the same, and so is one who carries them off up on their feet (npcSnatch)
 			if (com.jaymospowers.core.wounds.CarriedOut.struggled(player)) {
+				STRUGGLED_FREE.put(player.getUUID(), player.level().getGameTime());
 				endNpc(entry);
 			}
 			return;
@@ -2644,7 +2648,7 @@ public final class Carry {
 	 * if either is taken already, or the body can't be dragged.
 	 */
 	public static boolean npcDrag(Mob carrier, LivingEntity body) {
-		return npcTake(carrier, body, DRAG);
+		return npcTake(carrier, body, DRAG, false);
 	}
 
 	/** Mobs carrying a body over the shoulder walk this much slower (share of their speed). */
@@ -2656,16 +2660,39 @@ public final class Carry {
 	 * sets them down.
 	 */
 	public static boolean npcLift(Mob carrier, LivingEntity body) {
-		return !tooBig(body) && npcTake(carrier, body, FIREMAN);
+		return !tooBig(body) && npcTake(carrier, body, FIREMAN, false);
 	}
 
-	private static boolean npcTake(Mob carrier, LivingEntity body, int hold) {
-		if (!(carrier.level() instanceof ServerLevel level) || body.level() != level || !draggable(body) || isCarried(body) || isCarrying(body)
+	/**
+	 * (Andy's carry pick c4, 2026-12-19) {@code carrier} (a raider) snatches {@code body}, awake, and carries it off over its
+	 * shoulder ({@link #FIREMAN}), kicking and beating at its back as a child snatched with the F grab does ({@code CarryPose}).
+	 * Not let go for being awake; {@link #npcLetGo} sets them down. False if either is taken already or it's too big.
+	 */
+	public static boolean npcSnatch(Mob carrier, LivingEntity body) {
+		return body.isAlive() && dragShaped(body) && npcTake(carrier, body, FIREMAN, true);
+	}
+
+	/** Limp: downed, or knocked out cold from standing ({@code Downed#KNOCKED}). Both sides (both are synced). */
+	public static boolean limp(Entity body) {
+		return Downed.isDowned(body) || body.hasAttached(Downed.KNOCKED);
+	}
+
+	/**
+	 * (Andy's carry pick c6) When {@code body} last struggled free of a mob's shoulder (game time), or -1. A struggle off a
+	 * guard's shoulder is defiance (Kingdoms' {@code Hearings}); one that ends for any other reason (coming round) isn't.
+	 */
+	public static long struggledFreeAt(Entity body) {
+		return STRUGGLED_FREE.getOrDefault(body.getUUID(), -1L);
+	}
+
+	private static boolean npcTake(Mob carrier, LivingEntity body, int hold, boolean snatched) {
+		if (!(carrier.level() instanceof ServerLevel level) || body.level() != level || !dragShaped(body) || !snatched && !limp(body) || isCarried(body) || isCarrying(body)
 			|| isCarried(carrier) || isCarrying(carrier) || body.isPassenger() || body.isVehicle() || CARRIES.containsKey(carrier.getUUID())) {
 			return false;
 		}
 		Entry entry = new Entry(carrier.getUUID(), body, hold, false, carrier.position(), false, false);
 		entry.npc = carrier;
+		entry.snatched = snatched;
 		Vec3[] lay = dragStep(carrier.position(), carrier.getYRot(), null, null);
 		entry.dragShoulders = lay[0];
 		entry.dragHips = lay[1];
@@ -2718,7 +2745,7 @@ public final class Carry {
 		double moved = here.distanceTo(entry.lastCarrierPos);
 		if (carrier.isRemoved() || !carrier.isAlive() || Downed.isDowned(carrier) || carrier.isPassenger() || carried.isRemoved() || !carried.isAlive()
 			|| carried.level() != carrier.level() || moved > TELEPORT_JUMP || carried.position().distanceTo(here) > LEASH + moved * LEASH_PER_SPEED
-			|| carried.isPassenger() || !Downed.isDowned(carried) || carried instanceof Player p && (p.isSleeping() || p.isSpectator())) {
+			|| carried.isPassenger() || !entry.snatched && !limp(carried) || carried instanceof Player p && (p.isSleeping() || p.isSpectator())) {
 			endNpc(entry);
 			return;
 		}
@@ -2801,5 +2828,6 @@ public final class Carry {
 		GRACE.clear();
 		REGRAB.clear();
 		STRUGGLE_READY.clear();
+		STRUGGLED_FREE.clear();
 	}
 }

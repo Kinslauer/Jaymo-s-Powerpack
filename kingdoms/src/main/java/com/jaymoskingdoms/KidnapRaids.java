@@ -27,8 +27,9 @@ import org.jspecify.annotations.Nullable;
  * and carry them off toward the raiders' camp rather than only looting chests, creating a live rescue chase for
  * players and town guards.
  * <p>
- * Uses our existing captive pose ({@link CaptiveIdle#DOING}) while the villager is carried on the raider's shoulders
- * ({@code startRiding}), and drops the villager safely if the kidnapper is killed, downed, or heavily wounded.
+ * The villager is carried off over the raider's shoulder, kicking and beating at his back (Powers' carry,
+ * {@link PowersCompat#npcSnatch}; Andy's carry pick c4), and dropped safely if the kidnapper is killed, downed, or heavily
+ * wounded.
  */
 public final class KidnapRaids {
 	/** Chance a raid picks a kidnapper when entering plunder. */
@@ -122,8 +123,9 @@ public final class KidnapRaids {
 				raider.getNavigation().moveTo(victim, 1.1);
 				return true;
 			}
-			// Grab the villager onto the raider's shoulders in captive pose
-			if (victim.startRiding(raider, true, true)) {
+			// (Andy's carry pick c4, 2026-12-19) over the raider's shoulder, kicking and beating at his back as a snatched child
+			// does (Powers' carry); sat on his shoulders only without Powers
+			if (PowersCompat.npcSnatch(raider, victim) || victim.startRiding(raider, true, true)) {
 				a.carrying = true;
 				victim.setAttached(CaptiveIdle.DOING, CaptiveIdle.STRAIN);
 				raider.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
@@ -157,6 +159,9 @@ public final class KidnapRaids {
 			UUID raiderId = e.getKey();
 			Abduction a = e.getValue();
 			if (!(level.getEntity(raiderId) instanceof Mob raider) || !raider.isAlive() || Downed.isDowned(raider)) {
+				if (level.getEntity(raiderId) instanceof Mob gone) {
+					PowersCompat.npcLetGo(gone);
+				}
 				if (level.getEntity(a.victimId) instanceof Villager victim) {
 					victim.stopRiding();
 					victim.setAttached(CaptiveIdle.DOING, CaptiveIdle.STAND);
@@ -165,7 +170,7 @@ public final class KidnapRaids {
 				continue;
 			}
 			if (a.carrying) {
-				if (!(level.getEntity(a.victimId) instanceof Villager victim) || !victim.isAlive() || victim.getVehicle() != raider) {
+				if (!(level.getEntity(a.victimId) instanceof Villager victim) || !victim.isAlive() || !carries(raider, victim)) {
 					ACTIVE.remove(raiderId);
 					continue;
 				}
@@ -176,9 +181,17 @@ public final class KidnapRaids {
 		}
 	}
 
+	/** Whether {@code raider} has {@code victim} over its shoulder (or, without Powers, on its shoulders). */
+	private static boolean carries(Mob raider, Villager victim) {
+		return PowersCompat.npcDragging(raider) == victim || victim.getVehicle() == raider;
+	}
+
 	private static void release(ServerLevel level, Mob raider, Abduction a, @Nullable ServerPlayer rescuer) {
 		ACTIVE.remove(raider.getUUID());
 		if (level.getEntity(a.victimId) instanceof Villager victim && victim.isAlive()) {
+			if (PowersCompat.npcDragging(raider) == victim) {
+				PowersCompat.npcLetGo(raider);
+			}
 			victim.stopRiding();
 			victim.setAttached(CaptiveIdle.DOING, CaptiveIdle.STAND);
 			Speech.say(level, victim, Component.translatable("speech.jaymoskingdoms.raid.kidnap_rescued"), Speech.GOLD, 24.0);

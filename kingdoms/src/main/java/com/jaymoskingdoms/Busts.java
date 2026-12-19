@@ -300,8 +300,10 @@ public final class Busts {
 		if (!player.isAlive()) {
 			return;
 		}
-		if (player.getVehicle() instanceof net.minecraft.world.entity.Mob carrier
-			&& (carrier.entityTags().contains(Gaols.TAG) || carrier instanceof Worker w && w.factionId() == f.id())) {
+		// (over the shoulder as Powers' carry, or riding)
+		net.minecraft.world.entity.Mob carrier = player.getVehicle() instanceof net.minecraft.world.entity.Mob v ? v
+			: PowersCompat.holderOf(player) instanceof net.minecraft.world.entity.Mob h ? h : null;
+		if (carrier != null && (carrier.entityTags().contains(Gaols.TAG) || carrier instanceof Worker w && w.factionId() == f.id())) {
 			// (Andy's wake rule, h2) brought in out cold on the jailer's or a guard's shoulder (Powers' WakeUp): not out, coming in
 			return;
 		}

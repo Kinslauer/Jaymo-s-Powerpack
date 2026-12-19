@@ -50,10 +50,10 @@ public final class CarryPose {
 
 	/** The swing ({@code back}, {@code left}: radians-ish, from CarryClient) and wind {@code trail} (0-1) of a held body. */
 	public record Held(int hold, boolean animal, int carrierId, float partialTicks, float back, float left, float trail,
-		float time, float width, float height, float @Nullable [] drag) {
+		float time, float width, float height, float @Nullable [] drag, float @Nullable [] limp) {
 		Held(int hold, boolean animal, int carrierId, float partialTicks, float back, float left, float trail, float time, float width,
 			float height) {
-			this(hold, animal, carrierId, partialTicks, back, left, trail, time, width, height, null);
+			this(hold, animal, carrierId, partialTicks, back, left, trail, time, width, height, null, null);
 		}
 	}
 
@@ -164,10 +164,16 @@ public final class CarryPose {
 		}
 		float[] sway = CarryClient.swayOf(entity, partialTicks);
 		float[] drag = hold.hold() == Carry.DRAG ? CarryClient.dragOf(entity, partialTicks) : null;
+		// (Andy's carry pick c2) a person over the shoulder: each limb its own pendulum (LimpLimbs)
+		float[] limp = hold.hold() == Carry.FIREMAN && Carry.person(entity) ? LimpLimbs.of(entity, partialTicks) : null;
 		state.setData(HELD_KEY, new Held(hold.hold(), !Carry.person(entity), carrier.getId(), partialTicks, sway[0], sway[1], sway[2],
-			entity.tickCount + partialTicks, entity.getBbWidth(), entity.getBbHeight(), drag));
-		state.setData(KICKING_KEY, hold.hold() == Carry.FIREMAN && carrier instanceof net.minecraft.world.entity.player.Player
-			&& entity instanceof LivingEntity child && child.isBaby() && Carry.isVillager(child) ? Boolean.TRUE : null);
+			entity.tickCount + partialTicks, entity.getBbWidth(), entity.getBbHeight(), drag, limp));
+		// a child snatched with the F grab fights it; (Andy's carry pick c4) so does anyone a raider carries off awake: a mob
+		// only ever shoulders the downed, or one it has snatched (Carry#npcSnatch)
+		state.setData(KICKING_KEY, hold.hold() == Carry.FIREMAN && (carrier instanceof net.minecraft.world.entity.player.Player
+			&& entity instanceof LivingEntity child && child.isBaby() && Carry.isVillager(child)
+			|| !(carrier instanceof net.minecraft.world.entity.player.Player) && Carry.person(entity)
+			&& !Carry.limp(entity)) ? Boolean.TRUE : null);
 		// turned to the carrier's facing (or (0.19.55) dragged, lying the way it's dragged), limp: no walking, crouching,
 		// swimming or anything else's pose
 		state.bodyRot = drag != null ? drag[0] : Mth.rotLerp(partialTicks, carrier.yBodyRotO, carrier.yBodyRot);
@@ -480,6 +486,18 @@ public final class CarryPose {
 		switch (held.hold()) {
 			case Carry.FIREMAN -> {
 				float tip = FIRE_TIP * Mth.DEG_TO_RAD;
+				float[] limp = held.limp();
+				if (limp != null) {
+					// (Andy's carry pick c2) a ragdoll: each limb swings on its own from hanging straight down in the world,
+					// whatever the body's own sway over the shoulder does (it's tipped back * BODY_SWAY)
+					float body = held.back() * BODY_SWAY * Mth.DEG_TO_RAD;
+					set(h.rightLeg, -tip - body - limp[0], limp[1], 0.05F);
+					set(h.leftLeg, -tip - body - limp[2], limp[3], -0.05F);
+					set(h.rightArm, -tip - body - limp[4], limp[5], 0.15F);
+					set(h.leftArm, -tip - body - limp[6], limp[7], -0.15F);
+					set(h.head, 0.45F - body * 0.5F - limp[8], 0.0F, limp[9]);
+					break;
+				}
 				// everything hangs straight down: the legs in front of the carrier, the arms down their back
 				set(h.rightLeg, -tip - back + d0, left + flutter, 0.05F);
 				set(h.leftLeg, -tip - back + d1, left - flutter, -0.05F);
