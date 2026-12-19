@@ -28,6 +28,22 @@ under in the game by `ReadySteadings`' `underfill`), leaves air out (`no_air`) a
 halve (`erase`). The files keep
 the map's own data version: the game brings their blocks up to date when it reads them.
 
+tiao04's The Kingdom (credits in `kingdoms/src/main/resources/TIAO04-CROWN-CASTLE-CREDITS.md`) is a 1.9-era map with
+numbered blocks, which `anvil.py` can't read. Its chunks are first brought up to date with the game's own upgrader
+(`upgrade/`: the classpath from the root project, then each chunk through the game's data fixer):
+
+    python3 upgrade/split.py "<The Kingdom>/region" /tmp/up/raw            # one .nbt per chunk
+    JAVA_HOME=/opt/jdk25 sh ./gradlew -q -I tools/paleotech_steadings/upgrade/printcp.gradle printCp   # from the repo root: /tmp/cp.txt
+    /opt/jdk25/bin/javac -cp "$(cat /tmp/cp.txt)" -d /tmp/up upgrade/Up.java
+    /opt/jdk25/bin/java -cp "/tmp/up:$(cat /tmp/cp.txt)" Up /tmp/up/raw /tmp/up/up
+    python3 upgrade/join.py /tmp/up/up "<upgraded map>/region"            # copy its level.dat beside region/
+    python3 cut3d.py "<upgraded map>" area/kingdom 10 40 30 160 140 225 && python3 built2.py area/kingdom
+    python3 cut.py crown_castle.json && python3 cut.py crown_town.json      # the castle and its town, two pieces side by side
+
+Its cut swaps blocks: `swap` (a name, or a whole state, for another; the moat's lava as water, the gateways out),
+`swap_in` (boxes with their own swap: the hall's fire trough kept as lava, the spring above the moat's flowing lava
+left as open air) and `props` (the End portal frames' eyes out).
+
 Powers' Maw takes the Nuclear Hideout's service station as Lost Cities pieces instead of a structure file (Lost Cities
 builds the Maw and can't place structure files):
 

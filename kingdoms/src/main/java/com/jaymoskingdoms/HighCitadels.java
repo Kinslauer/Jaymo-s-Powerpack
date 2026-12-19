@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -39,9 +40,24 @@ import org.jspecify.annotations.Nullable;
  * <li>The whole hill is kept from the builders' tearing down ({@link Holds}).</li>
  * </ul>
  * State per citadel (by its start's chunk) in the level attachment {@code high_citadels}.
+ * <p>The crown castles ({@link CrownCastles}) are founded the same way, the castle their seat: each kind of ready-made
+ * capital is a {@link Kind}.
  */
 final class HighCitadels {
 	static final Identifier ID = JaymosKingdoms.id("high_citadel");
+
+	/**
+	 * A ready-made capital: its structure, the piece id that marks it ({@link #is}), its fiefdom's name and message, and
+	 * the prefix of its starts' keys in {@link #STATE} (the citadels' keys have none).
+	 */
+	record Kind(Identifier structure, String piece, String fief, String prefix) {
+		boolean is(StructureStart start) {
+			return start.getPieces().stream().anyMatch(p -> p instanceof ReadySteadings.Piece rp && rp.id().contains(this.piece));
+		}
+	}
+
+	static final Kind CITADEL = new Kind(ID, "high_citadel", "high_citadel", "");
+	static final List<Kind> KINDS = List.of(CITADEL, CrownCastles.KIND);
 	/** A player this near the citadel's middle (blocks) founds it; starts are looked for this far round each player. */
 	static final double WAKE = 112.0;
 	static final int LOOK = 176, CHECK_TICKS = 40;
@@ -59,7 +75,7 @@ final class HighCitadels {
 
 	/** A high citadel's start (its seat is the citadel itself, no castle beside it). */
 	static boolean is(StructureStart start) {
-		return start.getPieces().stream().anyMatch(p -> p instanceof ReadySteadings.Piece rp && rp.id().contains("high_citadel"));
+		return CITADEL.is(start);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -68,21 +84,23 @@ final class HighCitadels {
 			return;
 		}
 		Registry<Structure> structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		Structure citadel = structures.getValue(ID);
-		if (citadel == null) {
-			return;
-		}
-		Set<Long> seen = new HashSet<>();
-		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator()) {
+		for (Kind kind : KINDS) {
+			Structure site = structures.getValue(kind.structure());
+			if (site == null) {
 				continue;
 			}
-			int px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4, r = LOOK >> 4;
-			for (int cx = px - r; cx <= px + r; cx++) {
-				for (int cz = pz - r; cz <= pz + r; cz++) {
-					for (StructureStart start : Loaded.startsForStructure(level, cx, cz, s -> s == citadel)) {
-						if (seen.add(start.getChunkPos().pack())) {
-							look(level, start);
+			Set<Long> seen = new HashSet<>();
+			for (ServerPlayer player : level.players()) {
+				if (player.isSpectator()) {
+					continue;
+				}
+				int px = player.getBlockX() >> 4, pz = player.getBlockZ() >> 4, r = LOOK >> 4;
+				for (int cx = px - r; cx <= px + r; cx++) {
+					for (int cz = pz - r; cz <= pz + r; cz++) {
+						for (StructureStart start : Loaded.startsForStructure(level, cx, cz, s -> s == site)) {
+							if (seen.add(start.getChunkPos().pack())) {
+								look(level, start, kind);
+							}
 						}
 					}
 				}
@@ -90,8 +108,8 @@ final class HighCitadels {
 		}
 	}
 
-	private static void look(ServerLevel level, StructureStart start) {
-		String key = Long.toString(start.getChunkPos().pack());
+	private static void look(ServerLevel level, StructureStart start, Kind kind) {
+		String key = kind.prefix() + start.getChunkPos().pack();
 		if (level.getAttachedOrElse(STATE, Map.of()).containsKey(key)) {
 			return;
 		}
@@ -111,10 +129,10 @@ final class HighCitadels {
 				// (a realm stands near and none has room for a fiefdom: it waits, and is looked at again later)
 				return;
 			}
-			founded = GrimSites.foundFief(level, start, "high_citadel", lord, "message.jaymoskingdoms.high_citadel.fiefdom");
+			founded = GrimSites.foundFief(level, start, kind.fief(), lord, "message.jaymoskingdoms." + kind.fief() + ".fiefdom");
 		}
 		if (founded == null) {
-			JaymosKingdoms.LOGGER.info("The high citadel at {} has no hall fit for a seat", middle);
+			JaymosKingdoms.LOGGER.info("The {} at {} has no hall fit for a seat", kind.fief(), middle);
 			put(level, key, NO_SEAT);
 			return;
 		}
@@ -122,7 +140,7 @@ final class HighCitadels {
 			Holds.guard(server, founded.id(), piece.getBoundingBox());
 		}
 		put(level, key, FOUNDED);
-		JaymosKingdoms.LOGGER.info("The high citadel at {} is {}'s ({})", middle, founded.name(), founded.type());
+		JaymosKingdoms.LOGGER.info("The {} at {} is {}'s ({})", kind.fief(), middle, founded.name(), founded.type());
 	}
 
 	/** The nearest kingdom within {@link GrimSites#RANGE} with room for another fiefdom, or null. */

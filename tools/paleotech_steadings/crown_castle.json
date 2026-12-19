@@ -1,0 +1,85 @@
+{
+ "area": "area/kingdom",
+ "origin": [
+  10,
+  40,
+  30
+ ],
+ "bottom": 63,
+ "top": 100,
+ "floor": 67,
+ "margin": 0,
+ "data_version": 5023,
+ "whole_box": true,
+ "one_piece": false,
+ "shell": 3,
+ "no_air": true,
+ "swap": {
+  "minecraft:lava": "minecraft:water",
+  "minecraft:end_portal": "minecraft:air",
+  "minecraft:nether_portal": "minecraft:air",
+  "minecraft:infested_stone": "minecraft:stone",
+  "minecraft:infested_cobblestone": "minecraft:cobblestone",
+  "minecraft:infested_stone_bricks": "minecraft:stone_bricks",
+  "minecraft:infested_mossy_stone_bricks": "minecraft:mossy_stone_bricks",
+  "minecraft:infested_cracked_stone_bricks": "minecraft:cracked_stone_bricks",
+  "minecraft:infested_chiseled_stone_bricks": "minecraft:chiseled_stone_bricks"
+ },
+ "props": {
+  "minecraft:end_portal_frame": {
+   "eye": "false"
+  }
+ },
+ "folk": [],
+ "out": "../../kingdoms/src/main/resources/data/jaymoskingdoms/structure/crown_castle/castle.nbt",
+ "box": [
+  52,
+  114,
+  94,
+  148
+ ],
+ "swap_in": [
+  {
+   "box": [
+    76,
+    98,
+    70,
+    76,
+    121,
+    124
+   ],
+   "swap": {
+    "minecraft:end_portal": "minecraft:air",
+    "minecraft:nether_portal": "minecraft:air",
+    "minecraft:infested_stone": "minecraft:stone",
+    "minecraft:infested_cobblestone": "minecraft:cobblestone",
+    "minecraft:infested_stone_bricks": "minecraft:stone_bricks",
+    "minecraft:infested_mossy_stone_bricks": "minecraft:mossy_stone_bricks",
+    "minecraft:infested_cracked_stone_bricks": "minecraft:cracked_stone_bricks",
+    "minecraft:infested_chiseled_stone_bricks": "minecraft:chiseled_stone_bricks"
+   }
+  },
+  {
+   "box": [
+    85,
+    115,
+    71,
+    100,
+    94,
+    121
+   ],
+   "swap": {
+    "minecraft:end_portal": "minecraft:air",
+    "minecraft:nether_portal": "minecraft:air",
+    "minecraft:infested_stone": "minecraft:stone",
+    "minecraft:infested_cobblestone": "minecraft:cobblestone",
+    "minecraft:infested_stone_bricks": "minecraft:stone_bricks",
+    "minecraft:infested_mossy_stone_bricks": "minecraft:mossy_stone_bricks",
+    "minecraft:infested_cracked_stone_bricks": "minecraft:cracked_stone_bricks",
+    "minecraft:infested_chiseled_stone_bricks": "minecraft:chiseled_stone_bricks",
+    "minecraft:lava[level=0]": "minecraft:water[level=0]",
+    "minecraft:lava": "minecraft:air"
+   }
+  }
+ ]
+}

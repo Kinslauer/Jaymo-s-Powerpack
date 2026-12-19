@@ -88,6 +88,27 @@ dropped = {}
 # 'unlit': campfires go out; 'sign_text': a sign side with any of 'blank' in it is wiped, 'replace' swaps a whole line;
 # 'frame_strip': these items are taken out of item frames
 UNLIT = cfg.get('unlit', False)
+# 'swap': block names put in place of others, their properties kept (a moat's lava as water; to air, none kept); a key may
+# be a whole state too ('minecraft:lava[level=0]'), which swaps whole. 'swap_in': boxes [x0, x1, y0, y1, z0, z1] (end
+# exclusive) with their own swap, used in place of 'swap' there (the first box a block is in). 'props': properties set
+# on every block of a name (an end portal frame's eye out)
+SWAP = cfg.get('swap', {})
+SWAP_IN = cfg.get('swap_in', [])
+PROPS = cfg.get('props', {})
+def swapped(s, m):
+    if s in m:
+        return m[s]
+    n = s.split('[')[0]
+    if n in m:
+        return m[n] if m[n] == 'minecraft:air' else m[n] + s[len(n):]
+    return s
+def with_props(s):
+    n = s.split('[')[0]
+    if n not in PROPS or '[' not in s:
+        return s
+    kv = dict(p.split('=') for p in s[len(n) + 1:-1].split(','))
+    kv.update(PROPS[n])
+    return n + '[' + ','.join(k + '=' + v for k, v in kv.items()) + ']'
 SIGNS = cfg.get('sign_text', {})
 FRAME_STRIP = set(cfg.get('frame_strip', []))
 def fix_sign(tag):
@@ -123,6 +144,10 @@ for y in range(H):
             i = int(sub[y, z, x]); s = states[i]
             if NO_AIR and s.split('[')[0] in ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'):
                 continue
+            wx, wy, wz = XA + x, BOTTOM + y, ZA + z
+            m = next((b['swap'] for b in SWAP_IN if b['box'][0] <= wx < b['box'][1] and b['box'][2] <= wy < b['box'][3]
+                      and b['box'][4] <= wz < b['box'][5]), SWAP)
+            s = with_props(swapped(s, m))
             if UNLIT and name(i) in ('minecraft:campfire', 'minecraft:soul_campfire') and 'lit=true' in s:
                 s = s.replace('lit=true', 'lit=false')
             if name(i) in DROP:

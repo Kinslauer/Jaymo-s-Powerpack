@@ -203,8 +203,8 @@ final class Seats {
 			}
 		}
 		out.sort(Comparator.comparingLong(Building::volume).reversed());
-		// (a seat compound: its castle's rooms first, so the throne goes in the castle and not in a big house of the town round it)
-		BoundingBox castle = null;
+		// (a seat compound or a crown castle: its castle's rooms first, so the throne goes in the castle and not in a big house of the town round it)
+		BoundingBox castle = CrownCastles.castle(start);
 		for (StructurePiece piece : start.getPieces()) {
 			if (piece instanceof SeatCompounds.Clean) {
 				castle = piece.getBoundingBox();
