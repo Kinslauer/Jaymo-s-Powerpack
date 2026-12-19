@@ -42,13 +42,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 
@@ -70,7 +73,9 @@ import org.jspecify.annotations.Nullable;
  * carries {@link #MARK} on a third of the tries (always, for the buildings only the books have: the chapel, the windmill
  * and the barn), so older projects and standing buildings keep drawing as they were. Abandoned houses go up whole, and
  * an outpost's tower flies the realm's banner, not the ominous one. Library castles stand only as the seat of a kingdom
- * raised from nothing ({@link GrandSeats}); any other comes from the mason's table (Andy, 2026-11-19).
+ * raised from nothing ({@link GrandSeats}); any other comes from the mason's table (Andy, 2026-11-19). Since Andy's
+ * castle picks (2026-12-19) they also rise beside a new capital's town ({@link GrandSeats#beside}) and at the heart of a
+ * castle town ({@link SeatCompounds}).
  */
 final class Library {
 	/** The top 16 bits of a variant that is drawn from the pattern books. */
@@ -113,11 +118,14 @@ final class Library {
 	/** The world's own books, read when the server starts and on {@code /kingdom library reload}. */
 	private static List<Book> world = List.of();
 	/** Each book's file, as a structure template (jigsaws as they are), by id; empty if it can't be read. */
-	private static final Map<String, Optional<CompoundTag>> TEMPLATES = new HashMap<>();
+	private static final Map<String, Optional<CompoundTag>> TEMPLATES = new java.util.concurrent.ConcurrentHashMap<>();
 	/** Each book as a crew builds it, by id and building (empty: too big, or not readable). */
-	private static final Map<String, Optional<Blueprint>> CREWS = new HashMap<>();
-	/** Each book as the mason's table draws it (and as a castle stands), by id. */
-	private static final Map<String, Optional<Blueprint>> WHOLE = new HashMap<>();
+	private static final Map<String, Optional<Blueprint>> CREWS = new java.util.concurrent.ConcurrentHashMap<>();
+	/**
+	 * Each book as the mason's table draws it (and as a castle stands), by id. (Read on world generation's threads too, for
+	 * a castle town's castle: {@link SeatCompounds}, so these maps are concurrent.)
+	 */
+	private static final Map<String, Optional<Blueprint>> WHOLE = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private Library() {
 	}
@@ -330,8 +338,15 @@ final class Library {
 	}
 
 	private static @Nullable CompoundTag readTemplate(MinecraftServer server, Book b) {
+		return readTemplate(server, server.getStructureTemplateManager(), b);
+	}
+
+	private static @Nullable CompoundTag readTemplate(@Nullable MinecraftServer server, StructureTemplateManager templates, Book b) {
 		try {
 			if (b.world()) {
+				if (server == null) {
+					return null;
+				}
 				Path file = folder(server).resolve(b.source());
 				CompoundTag root = NbtIo.readCompressed(file, NbtAccounter.create(DesignUploads.NBT_QUOTA));
 				CompoundTag tag = SchematicFiles.toTemplate(root, server.getFixerUpper());
@@ -348,7 +363,7 @@ final class Library {
 			if (id == null) {
 				return null;
 			}
-			Optional<StructureTemplate> template = server.getStructureTemplateManager().get(id);
+			Optional<StructureTemplate> template = templates.get(id);
 			return template.map(t -> t.save(new CompoundTag())).orElse(null);
 		} catch (IOException | RuntimeException e) {
 			JaymosKingdoms.LOGGER.warn("Pattern book {} ({}) can't be read: {}", b.id(), b.source(), e.toString());
@@ -380,6 +395,22 @@ final class Library {
 			CompoundTag tag = template(server, b);
 			Blueprint bp = tag == null ? null : CtovHalls.convert(b.id(), tag, Designs.PLAN_SIDE, Designs.PLAN_HEIGHT, Designs.PLAN_BLOCKS, true);
 			return Optional.ofNullable(bp == null ? null : finish(server, b, bp));
+		}).orElse(null);
+	}
+
+	/**
+	 * Shipped book {@code b} whole, as {@link #whole(MinecraftServer, Book)}, read by {@code templates} alone: for world
+	 * generation, which has no server to hand (a world's own book is never read here: null).
+	 */
+	static @Nullable Blueprint whole(StructureTemplateManager templates, Book b) {
+		if (b.world()) {
+			return null;
+		}
+		return WHOLE.computeIfAbsent(b.id(), k -> {
+			CompoundTag tag = TEMPLATES.computeIfAbsent(b.id(), t -> Optional.ofNullable(readTemplate(null, templates, b))).map(CompoundTag::copy)
+				.orElse(null);
+			Blueprint bp = tag == null ? null : CtovHalls.convert(b.id(), tag, Designs.PLAN_SIDE, Designs.PLAN_HEIGHT, Designs.PLAN_BLOCKS, true);
+			return Optional.ofNullable(bp == null ? null : b.ruin() ? DntBuildings.tidy(bp) : bp);
 		}).orElse(null);
 	}
 
@@ -574,14 +605,25 @@ final class Library {
 	 * nothing: {@link GrandSeats#build}), its gate toward the village. Returns its keep, or null if it can't be read.
 	 */
 	static Castle.@Nullable Keep raise(ServerLevel level, Faction kingdom, BlockPos bell, Book b) {
+		return raise(level, kingdom, bell, b, GrandSeats.MAX_SIDE + 16, 0);
+	}
+
+	/**
+	 * As {@link #raise(ServerLevel, Faction, BlockPos, Book)}, only if it is at most {@code maxSide} across (null if not),
+	 * its site looked for out to at least {@code reach} from the bell (a capital's town round it: {@link GrandSeats#beside}).
+	 * It stands as a lived-in seat ({@link #lived}): its throne in its main floor, its panic room under it and archers on its
+	 * walls ({@link Seats#keep}), the hall and gate where they are found.
+	 */
+	static Castle.@Nullable Keep raise(ServerLevel level, Faction kingdom, BlockPos bell, Book b, int maxSide, int reach) {
 		MinecraftServer server = level.getServer();
 		Blueprint bp = whole(server, b);
-		if (bp == null || bp.width() > GrandSeats.MAX_SIDE + 16 || bp.depth() > GrandSeats.MAX_SIDE + 16) {
+		if (bp == null || bp.width() > maxSide || bp.depth() > maxSide) {
 			return null;
 		}
 		bp = banners(server, kingdom, bp);
 		int half = Math.max(bp.width(), bp.depth()) / 2 + GrandSeats.SITE_MARGIN;
-		Castle.Site site = Castle.site(level, bell, half, half + GrandSeats.SITE_CLEARANCE, half + GrandSeats.SITE_CLEARANCE + GrandSeats.SITE_REACH, 0.0);
+		int min = half + GrandSeats.SITE_CLEARANCE;
+		Castle.Site site = Castle.site(level, bell, half, min, Math.max(min + GrandSeats.SITE_REACH, reach + half + GrandSeats.SITE_CLEARANCE), 0.0);
 		// (its entrance is north in the blueprint: turned to face the way the site's gate does)
 		Rotation turn = switch (site.facing()) {
 			case EAST -> Rotation.CLOCKWISE_90;
@@ -595,16 +637,69 @@ final class Library {
 		BoundingBox box = new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + w - 1, corner.getY() + bp.height() - 1,
 			corner.getZ() + d - 1);
 		GrandSeats.clear(level, List.of(box), site.floor(), box.maxY());
+		List<BlockPos> frames = new ArrayList<>();
 		for (Blueprint.Placement pl : bp.blocks()) {
 			BlockPos at = corner.offset(CtovHalls.turn(pl.offset(), bp.width(), bp.depth(), turn));
-			level.setBlock(at, pl.state().rotate(turn), Block.UPDATE_CLIENTS);
+			if (pl.state().is(Blocks.END_PORTAL_FRAME)) {
+				frames.add(at);
+			}
+			level.setBlock(at, lived(pl.state()).rotate(turn), Block.UPDATE_CLIENTS);
 		}
+		vault(level, frames);
 		GrandSeats.footing(level, box, site.floor());
 		Holds.guard(server, kingdom.id(), box);
-		BlockPos hall = Construction.standable(level, box.getCenter().atY(site.floor() + 1), 12);
-		BlockPos gate = Construction.standable(level, site.center().relative(site.facing(), Math.max(w, d) / 2 + 2).atY(site.floor()), 8);
-		JaymosKingdoms.LOGGER.info("{} takes the pattern books' {} for its seat at {} ({} by {})", kingdom.name(), b.name(), box.getCenter(), w, d);
-		return new Castle.Keep(hall, hall, gate, hall, List.of());
+		// the throne on its main floor, the panic room under it, archers on the walls round it (as a village seat's)
+		Seats.Room room = Seats.room(level, new Seats.Building(box, "jaymoskingdoms:castle/" + b.id()), bell);
+		Castle.Keep keep;
+		if (room != null) {
+			keep = Seats.keep(level, kingdom, room, bell, true, true);
+		} else {
+			BlockPos hall = Construction.standable(level, box.getCenter().atY(site.floor() + 1), 12);
+			BlockPos gate = Construction.standable(level, site.center().relative(site.facing(), Math.max(w, d) / 2 + 2).atY(site.floor()), 8);
+			keep = new Castle.Keep(hall, hall, gate, hall, List.of());
+		}
+		JaymosKingdoms.LOGGER.info("{} takes the pattern books' {} for its seat at {} ({} by {}); throne at {}", kingdom.name(), b.name(), box.getCenter(),
+			w, d, keep.throne());
+		return keep;
+	}
+
+	/**
+	 * A block of a castle that stands as someone's lived-in seat (Andy, 2026-12-19): an End portal's frame is a plain
+	 * carved stone (the room it stood in becomes a vault, {@link #vault}), and stone that hides silverfish is only stone.
+	 * A wild castle keeps both.
+	 */
+	static BlockState lived(BlockState state) {
+		if (state.is(Blocks.END_PORTAL_FRAME)) {
+			return Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+		}
+		if (state.getBlock() instanceof InfestedBlock infested) {
+			return infested.hostStateByInfested(state);
+		}
+		return state;
+	}
+
+	/**
+	 * The vault where a portal's {@code frames} stood: a chest in the middle of their ring, if that is open (the realm keeps
+	 * its plate there; the treasury stays the panic room's).
+	 */
+	static void vault(LevelAccessor level, List<BlockPos> frames) {
+		if (frames.isEmpty()) {
+			return;
+		}
+		BlockPos middle = vaultMiddle(frames);
+		if (level.getBlockState(middle).isAir() && !level.getBlockState(middle.below()).isAir()) {
+			level.setBlock(middle, Blocks.CHEST.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** The middle of a ring of portal frames (at their height). */
+	static BlockPos vaultMiddle(List<BlockPos> frames) {
+		long x = 0, z = 0;
+		for (BlockPos f : frames) {
+			x += f.getX();
+			z += f.getZ();
+		}
+		return new BlockPos(Math.round((float)x / frames.size()), frames.getFirst().getY(), Math.round((float)z / frames.size()));
 	}
 
 	// ---- the mason's table ---------------------------------------------------------------------------------------------

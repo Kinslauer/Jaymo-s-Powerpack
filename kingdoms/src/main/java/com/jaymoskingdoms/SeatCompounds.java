@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,7 @@ public final class SeatCompounds {
 	static final double MAZE_CHANCE = 0.4;
 
 	public static StructureType<Compound> TYPE;
-	public static StructurePieceType PIECE, CLEAN;
+	public static StructurePieceType PIECE, CLEAN, BOOK;
 
 	/**
 	 * Grim Kingdoms' castles (Vanilla Edition: all rights reserved, "feel free to add to any modpack"; read from its own
@@ -156,6 +157,7 @@ public final class SeatCompounds {
 		TYPE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, ID, () -> Compound.CODEC);
 		PIECE = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, JaymosKingdoms.id("seat_piece"), (StructurePieceType.ContextlessType) Piece::new);
 		CLEAN = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, JaymosKingdoms.id("seat_clean"), (StructurePieceType.ContextlessType) Clean::new);
+		BOOK = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, JaymosKingdoms.id("seat_book_castle"), (StructurePieceType.ContextlessType) BookCastle::new);
 	}
 
 	/** A seat compound, by its holder. */
@@ -331,12 +333,32 @@ public final class SeatCompounds {
 			RandomSource random = context.random();
 			StructurePiecesBuilder all = new StructurePiecesBuilder();
 			List<BoundingBox> placed = new ArrayList<>();
-			// the castle in the middle
+			// the castle in the middle: a structure mod's, or one of the pattern books' (Andy's castle picks, 2026-12-19),
+			// its gate toward the square
+			double base = random.nextDouble() * Math.PI * 2.0;
 			BoundingBox core = null;
 			BlockPos first = null;
-			List<Holder<Structure>> castles = castles(context.registryAccess(), land);
+			List<Option> castles = new ArrayList<>();
+			for (Holder<Structure> h : castles(context.registryAccess(), land)) {
+				castles.add(new Option(h, null));
+			}
+			for (Library.Book b : books(land)) {
+				castles.add(new Option(null, b));
+			}
 			java.util.Collections.shuffle(castles, new java.util.Random(random.nextLong()));
-			for (Holder<Structure> castle : castles) {
+			for (Option option : castles) {
+				if (option.book() != null) {
+					BookCastle piece = BookCastle.at(context, option.book(), middle, base);
+					if (piece == null) {
+						continue;
+					}
+					all.addPiece(piece);
+					core = piece.castle();
+					first = new BlockPos(core.getCenter().getX(), core.minY(), core.getCenter().getZ());
+					placed.add(core);
+					break;
+				}
+				Holder<Structure> castle = option.holder();
 				GenerationContext there = new GenerationContext(context.registryAccess(), generator, context.biomeSource(), context.climateSampler(),
 					context.randomState(), context.structureTemplateManager(), context.seed(), middle, context.heightAccessor(), b -> true);
 				Optional<GenerationStub> stub = castle.value().findValidGenerationPoint(there);
@@ -367,7 +389,6 @@ public final class SeatCompounds {
 			}
 			// the square, the barracks and the garden beside it, and now and then a hedge maze on one side of the castle
 			List<Kind> plan = new ArrayList<>(List.of(Kind.SQUARE, Kind.BARRACKS, Kind.GARDEN));
-			double base = random.nextDouble() * Math.PI * 2.0;
 			if (random.nextDouble() < MAZE_CHANCE) {
 				plan.add(Kind.MAZE);
 			}
@@ -516,6 +537,21 @@ public final class SeatCompounds {
 		return out.isEmpty() && land != Palette.PLAINS ? castles(access, Palette.PLAINS) : out;
 	}
 
+	/** A castle to draw: a structure mod's ({@code holder}) or a pattern book's ({@code book}). */
+	private record Option(@Nullable Holder<Structure> holder, Library.@Nullable Book book) {
+	}
+
+	/** The pattern books' castles (the shipped ones: a world's own are read only with a server) that suit {@code land}, the plains' if none. */
+	private static List<Library.Book> books(Palette land) {
+		List<Library.Book> out = new ArrayList<>();
+		for (Library.Book b : Library.shipped()) {
+			if (b.castle() && b.suits(land)) {
+				out.add(b);
+			}
+		}
+		return out.isEmpty() && land != Palette.PLAINS ? books(Palette.PLAINS) : out;
+	}
+
 	/** Bare peaks and steep slopes, no place for a town (a meadow or a grove under them is). */
 	private static boolean peak(Holder<Biome> biome) {
 		String name = biome.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
@@ -646,6 +682,169 @@ public final class SeatCompounds {
 		@Override
 		public String toString() {
 			return "jaymoskingdoms:seat/" + this.kind.name;
+		}
+	}
+
+	/**
+	 * A pattern book's castle at the heart of a castle town (Andy's castle picks, 2026-12-19: "add the pattern-book castles,
+	 * The Lost Castle included, and let the castle be up to 128 across"), laid chunk by chunk from its book
+	 * ({@link Library#whole}) as a lived-in seat ({@link Library#lived}: its portal room a vault, no silverfish in its
+	 * stone), on ground levelled under it (the structure's beard_box), trees and hillside cleared from inside it.
+	 */
+	public static final class BookCastle extends StructurePiece {
+		/** The most the ground under a book castle may rise or fall across it (the beard levels the rest). */
+		static final int MAX_CASTLE_SLOPE = 12;
+		private final String book;
+		private final BlockPos origin;
+		private final Rotation rotation;
+
+		BookCastle(String book, BlockPos origin, Rotation rotation, int w, int d, int h) {
+			super(BOOK, 0, new BoundingBox(origin.getX(), origin.getY(), origin.getZ(), origin.getX() + w - 1, origin.getY() + h - 1 + HEADROOM,
+				origin.getZ() + d - 1));
+			this.book = book;
+			this.origin = origin;
+			this.rotation = rotation;
+		}
+
+		BookCastle(CompoundTag tag) {
+			super(BOOK, tag);
+			this.book = tag.getStringOr("book", "");
+			this.origin = BlockPos.of(tag.getLongOr("origin", 0L));
+			this.rotation = Rotation.values()[Math.floorMod(tag.getIntOr("rotation", 0), Rotation.values().length)];
+		}
+
+		/**
+		 * Book {@code b}'s castle centred on {@code middle}, its gate turned toward {@code toward} (an angle), on the ground
+		 * there; null if it can't be read, is wider than {@link GrandSeats#BOOK_SIDE}, or the ground is too steep or wet.
+		 */
+		static @Nullable BookCastle at(Structure.GenerationContext context, Library.Book b, ChunkPos middle, double toward) {
+			Blueprint bp = Library.whole(context.structureTemplateManager(), b);
+			if (bp == null || bp.width() > GrandSeats.BOOK_SIDE || bp.depth() > GrandSeats.BOOK_SIDE) {
+				return null;
+			}
+			Direction gate = Direction.getApproximateNearest(Math.cos(toward), 0.0, Math.sin(toward));
+			Rotation rotation = Planner.facing(gate);
+			int[] size = Planner.turned(bp, rotation);
+			int ox = middle.getMiddleBlockX() - size[0] / 2, oz = middle.getMiddleBlockZ() - size[1] / 2;
+			BoundingBox foot = new BoundingBox(ox, 0, oz, ox + size[0] - 1, 0, oz + size[1] - 1);
+			int floor = level(context, foot);
+			if (floor == Integer.MIN_VALUE) {
+				return null;
+			}
+			return new BookCastle(b.id(), new BlockPos(ox, floor, oz), rotation, size[0], size[1], bp.height());
+		}
+
+		/** Its floor (the ground's middle height under {@code foot}) if level enough and dry; else MIN_VALUE. */
+		private static int level(Structure.GenerationContext context, BoundingBox foot) {
+			ChunkGenerator generator = context.chunkGenerator();
+			List<Integer> heights = new ArrayList<>();
+			int step = Math.max(8, Math.max(foot.getXSpan(), foot.getZSpan()) / 6);
+			for (int x = foot.minX(); x <= foot.maxX(); x += step) {
+				for (int z = foot.minZ(); z <= foot.maxZ(); z += step) {
+					int h = generator.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+					if (wet(context, x, z, h)) {
+						return Integer.MIN_VALUE;
+					}
+					heights.add(h);
+				}
+			}
+			heights.sort(Integer::compare);
+			if (heights.isEmpty() || heights.getLast() - heights.getFirst() > MAX_CASTLE_SLOPE) {
+				return Integer.MIN_VALUE;
+			}
+			return heights.get(heights.size() / 2);
+		}
+
+		/** The castle's own box (without the headroom over it). */
+		BoundingBox castle() {
+			BoundingBox b = this.getBoundingBox();
+			return new BoundingBox(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY() - HEADROOM, b.maxZ());
+		}
+
+		@Override
+		protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+			tag.putString("book", this.book);
+			tag.putLong("origin", this.origin.asLong());
+			tag.putInt("rotation", this.rotation.ordinal());
+		}
+
+		@Override
+		public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox chunkBox,
+			ChunkPos chunk, BlockPos reference) {
+			Library.Book b = null;
+			for (Library.Book s : Library.shipped()) {
+				if (s.id().equals(this.book)) {
+					b = s;
+					break;
+				}
+			}
+			Blueprint bp = b == null ? null : Library.whole(level.getLevel().getStructureTemplateManager(), b);
+			if (bp == null) {
+				return;
+			}
+			BoundingBox box = this.getBoundingBox();
+			int x0 = Math.max(box.minX(), chunkBox.minX()), x1 = Math.min(box.maxX(), chunkBox.maxX());
+			int z0 = Math.max(box.minZ(), chunkBox.minZ()), z1 = Math.min(box.maxZ(), chunkBox.maxZ());
+			if (x0 > x1 || z0 > z1) {
+				return;
+			}
+			// this chunk's share of the castle, and where every portal frame stands (for the vault's middle)
+			Map<BlockPos, BlockState> here = new HashMap<>();
+			List<BlockPos> frames = new ArrayList<>();
+			for (Blueprint.Placement pl : bp.blocks()) {
+				BlockPos p = this.origin.offset(Planner.turn(bp, pl.offset(), this.rotation));
+				if (pl.state().is(Blocks.END_PORTAL_FRAME)) {
+					frames.add(p);
+				}
+				if (p.getX() >= x0 && p.getX() <= x1 && p.getZ() >= z0 && p.getZ() <= z1) {
+					here.put(p, Library.lived(pl.state()).rotate(this.rotation));
+				}
+			}
+			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			BlockState air = Blocks.AIR.defaultBlockState();
+			for (int x = x0; x <= x1; x++) {
+				for (int z = z0; z <= z1; z++) {
+					// the hillside and trees inside it cleared (the ground its lowest layer stands in kept), and any crown hanging over it
+					for (int y = box.minY() + 1; y <= box.maxY(); y++) {
+						at.set(x, y, z);
+						if (!here.containsKey(at) && !level.getBlockState(at).isAir()) {
+							level.setBlock(at, air, Block.UPDATE_CLIENTS);
+						}
+					}
+					for (int y = box.maxY() + 1; y <= box.minY() + TREE_CLEAR; y++) {
+						at.set(x, y, z);
+						BlockState there = level.getBlockState(at);
+						if (there.is(BlockTags.LOGS) || there.is(BlockTags.LEAVES) || there.is(Blocks.VINE) || there.is(Blocks.BEE_NEST)) {
+							level.setBlock(at, air, Block.UPDATE_CLIENTS);
+						}
+					}
+					// a footing down to the ground under what stands on its lowest layer
+					at.set(x, box.minY(), z);
+					if (!here.containsKey(at)) {
+						continue;
+					}
+					for (int d = 1; d <= FOOTING; d++) {
+						at.set(x, box.minY() - d, z);
+						BlockState there = level.getBlockState(at);
+						if (there.isSolid() && there.getFluidState().isEmpty()) {
+							break;
+						}
+						level.setBlock(at, d == 1 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+				}
+			}
+			for (Map.Entry<BlockPos, BlockState> e : here.entrySet()) {
+				level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS);
+			}
+			if (!frames.isEmpty() && chunkBox.isInside(Library.vaultMiddle(frames))) {
+				Library.vault(level, frames);
+			}
+		}
+
+		@Override
+		public String toString() {
+			// (Seats#name: its rooms are the seat's)
+			return "jaymoskingdoms:castle/" + this.book;
 		}
 	}
 
