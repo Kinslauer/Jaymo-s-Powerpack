@@ -20,6 +20,10 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * <li>Unknown until found: undiscovered entries stay hidden from the book's search and Jade's panel never names a
  * creature you have no page for.</li>
  * <li>No inventory or pause-menu button: the guide opens from the H menu's World plates.</li>
+ * <li>No scan icon by the crosshair (Andy 2026-12-19: "the ranger icons near the crosshair need to be removed as well,
+ * the loading animation is enough", then "this and the spyglass"): Field Guide's book with the quill writing while you
+ * scan, and its crossed-out spyglass when the target is out of range, are gone. The glow that fills over what you're
+ * scanning stays, and so does the out-of-range glow.</li>
  * </ul>
  *
  * Field Guide reads both files with Gson onto its own defaults, so a file holding only these keys is complete; an
@@ -28,7 +32,9 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  */
 public final class FieldGuidePreset implements PreLaunchEntrypoint {
 	/** Bump to set these options again. */
-	private static final String MARKER = "jaymospowers-fieldguide-preset-v1";
+	private static final String MARKER = "jaymospowers-fieldguide-preset-v2";
+	/** An install the first preset already set: only what's new since is set on it, so its own changes stay. */
+	private static final String MARKER_V1 = "jaymospowers-fieldguide-preset-v1";
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private static final Map<String, Object> SERVER = Map.of(
@@ -42,7 +48,12 @@ public final class FieldGuidePreset implements PreLaunchEntrypoint {
 	);
 	private static final Map<String, Object> CLIENT = Map.of(
 		"showPauseMenuButton", false,
-		"showInventoryButton", false
+		"showInventoryButton", false,
+		"showScanIcon", false
+	);
+	/** What the second preset adds to the first. */
+	private static final Map<String, Object> CLIENT_V2 = Map.of(
+		"showScanIcon", false
 	);
 
 	@Override
@@ -56,8 +67,12 @@ public final class FieldGuidePreset implements PreLaunchEntrypoint {
 			return;
 		}
 		try {
-			set(loader.getConfigDir().resolve("fieldguide-server.json"), SERVER);
-			set(loader.getConfigDir().resolve("fieldguide-client.json"), CLIENT);
+			if (Files.exists(loader.getConfigDir().resolve(MARKER_V1))) {
+				set(loader.getConfigDir().resolve("fieldguide-client.json"), CLIENT_V2);
+			} else {
+				set(loader.getConfigDir().resolve("fieldguide-server.json"), SERVER);
+				set(loader.getConfigDir().resolve("fieldguide-client.json"), CLIENT);
+			}
 			Files.writeString(marker, "Jaymo's Powers set Field Guide's options. Delete this file to do it again.\n");
 		} catch (IOException | RuntimeException e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't set Field Guide's options", e);
