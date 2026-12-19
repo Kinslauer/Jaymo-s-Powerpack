@@ -28,6 +28,8 @@ public final class GearFeverClient {
 		LocalPlayer player = mc.player;
 		Integer level = player == null ? null : player.getAttached(GearFever.LEVEL);
 		float amp = level == null || level < 2 || mc.isPaused() ? 0.0F : level >= 3 ? WORSE : SHAKY;
+		// the game's Distortion Effects slider scales the waver (Andy's accessibility picks, 2026-12-19)
+		amp *= com.jaymospowers.client.MotionSettings.distortion();
 		age++;
 		float yaw = amp * (Mth.sin(age * 0.23F) + 0.5F * Mth.sin(age * 0.71F + 1.3F));
 		float pitch = amp * 0.6F * (Mth.sin(age * 0.31F + 0.7F) + 0.5F * Mth.sin(age * 0.89F));

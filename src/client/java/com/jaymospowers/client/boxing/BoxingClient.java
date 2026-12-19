@@ -186,7 +186,8 @@ public final class BoxingClient {
 		float strength = Mth.clamp(left / FADE_TICKS, 0.0F, 1.0F);
 		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		if (!vignette) {
-			graphics.fill(0, 0, w, h, Math.round(HAZE_ALPHA * strength) << 24 | HAZE_COLOR);
+			// the haze follows the game's Distortion Effects slider (Andy's accessibility picks, 2026-12-19)
+			graphics.fill(0, 0, w, h, Math.round(HAZE_ALPHA * strength * com.jaymospowers.client.MotionSettings.distortion()) << 24 | HAZE_COLOR);
 			return;
 		}
 		int alpha = Math.round(VIGNETTE_ALPHA * strength);

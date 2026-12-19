@@ -105,6 +105,7 @@ public final class SpinDizzyHud {
 		if (player == null || w <= 0.0F || minecraft.options.getCameraType() != CameraType.FIRST_PERSON) {
 			return;
 		}
-		poseStack.rotateDegrees(Axis.ZP, Mth.sin((player.tickCount + partialTicks) * 0.12F) * ROLL * w);
+		// the game's Distortion Effects slider scales the roll (Andy's accessibility picks, 2026-12-19)
+		poseStack.rotateDegrees(Axis.ZP, Mth.sin((player.tickCount + partialTicks) * 0.12F) * ROLL * w * com.jaymospowers.client.MotionSettings.distortion());
 	}
 }
