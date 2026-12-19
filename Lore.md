@@ -567,6 +567,8 @@ In one base stands a **prototype walker**: an unfinished frame from before the O
 
 **How the Maw's bases breathe** (new) (Z Fighter beat sheet wave 6; Andy approved 2026-12-09). Every base under the Maw runs an old scrubber carried down from the city, and its wall holds the air in. Inside the wall anyone can breathe and fill a helm, and outside it the holdouts wear sealed helms like any salvager. They let a stranger in out of the dust to breathe, but not into the shack where the stores are.
 
+**The roadside** (Claude's placement for Andy's grand castle pick m1, PaleoTech's Nuclear Hideout, PR #3825; Andy approved 2026-12-19). Out in the Maw there's a stretch that was once a road, with a fuel stop and its little shops beside it. Nobody fills up there any more. The pumps are rust, the glass is mostly gone, and whatever the Maw leaves behind sleeps in the back rooms.
+
 ## The far worlds
 
 **The star map.** Pods fly between the Overworld and six other worlds, fuelled with coal or blaze powder. Each world has a first metal, which only shows itself when its stone is tapped with a pick, knapped at a field anvil and forged.
@@ -696,6 +698,10 @@ The hints, all of them visible and none of them spoken (Andy, 2026-11-09):
 **Lost Cities in the future.** The future is built from the same Lost Cities as the ground under the Maw.
 
 **The moss** (Andy, 2026-11-15). Los Perrito is the same city, only greener. In the years since the last stand on the east bridge, moss has climbed the towers, filled the streets and grown over the cars, and trees push up through the roofs. Where the three-sided war still goes on, the wreckage stays fresh and the neon still sputters: the moss has only taken what nobody fights over any more. Nobody in the city says where it came from.
+
+**The Frostborn dens** (Claude's placement for Andy's grand castle pick m4, PR #3829; Andy approved 2026-12-19). The Frostborn don't only hold the rooftops. Under some streets a trapdoor opens on a ladder going down into the cold, to caves of packed ice they have carved out round a blue fire. Kill the watch and more of them come back by morning.
+
+**The Strand** (Claude's placement for Andy's grand castle pick m2, PaleoTech's Seaside Plaza, PR #3857; Andy approved 2026-12-19). South of Los Perrito, where the city finally gives out, the old seafront still stands on its drowned bay: a long row of shopfronts, a pleasure hall over its square, the tram line, the sand, and a fair on a pier that nobody rides. The salt took the glass and the moss took the rest. The dead nest in the shops now, and they come out in waves for anyone who walks the boardwalk.
 
 ## The eight faiths
 
@@ -1163,6 +1169,18 @@ Kingdoms come only from Epic villages. Grim keeps and citadels are fiefs or alli
 **The kings' castles** (Claude's placement for Andy's grand castle picks c1-c3, PR #3802; Andy approved 2026-12-19). No king sits in a borrowed house. When a town is raised to a capital, the masons build a castle beside it, as big as the town can hold up. The greatest towns get the old lost castles of the north. Where a castle has become someone's home, the old ring of portal stones is broken up and turned into a strongroom, and the stone that hid vermin is dug out and laid fresh.
 
 **The ready homesteads** (Claude's placement for Andy's grand castle picks w3-w5, PaleoTech's Rustic Farm, Blooming Breeze and Mountain Mill, PR #3809; Andy approved 2026-12-19). Not every farm is a cottage and a fence. In the red badlands a ranch keeps horses and camels for whoever rides the roads. On the flowering hills a windmill turns over its own fields. Up in the spruce, where a stream comes down, a millhouse grinds the grain of any town too small to have a mill. Its miller carries the wheat home and comes back with flour.
+
+**The lost castles** (Claude's placement for Andy's grand castle pick c4, PR #3803; Andy approved 2026-12-19). Far out past the last roads, in the plains, the pine country and the snow, a few castles of an older realm still stand. They were left with their stores full and their great ring of portal stones whole. Raiders hold them now, illagers mostly, with a captain sitting where the old lords sat, and cartographers will sell you the way there. Clear one out and it won't stay empty long. The nearest crown sends a lord to it, unless someone with a crown of their own has claimed it first.
+
+**Castles taken** (Claude's placement for Andy's grand castle pick c5, PR #3805; Andy approved 2026-12-19). A realm's castle can be lost overnight. Masked bandits who have watched the gate for weeks, or a pretender with a purse of hired swords, come in while the hall is quiet. Their chief sits on the throne, and the rightful ruler hides in the room beneath it. Word of it reaches every town. A realm takes its castle back by bringing that chief down, whether with its own guards or with a stranger's help. Some realms can't manage it, and in a week they pay a ransom to be rid of the intruders. Nothing in the hall is broken, because the intruders mean to sit there, not burn it.
+
+**The fen manors** (Claude's placement for Andy's grand castle pick w2, PaleoTech's Forgotten Manor, PR #3817; Andy approved 2026-12-19). Out in the swamps stand the houses of lords who never came home. They are tall, dark manors on their own islands, ringed by dead trees, and their halls are full of the household that stayed. The heirs still live in the nearest towns and want their houses back, but nobody goes in while the shades walk. Once the house is quiet, whoever holds the lord's deed holds the house.
+
+**Ochanlu** (Claude's placement for Andy's grand castle pick w6, PR #3820; Andy approved 2026-12-19). Deep in the jungles stands a stepped city older than any crown: a great pyramid, a temple of columns, a long court where a game was once played for more than sport, and a ring of round houses by a shrine. Its people never left. Walk among the stones and they rise from the rooms they kept: revenants and hungry ghouls. Lay them to rest, and the town that still tells Ochanlu's name as its own comes back to it, and the old city wakes as a fiefdom again.
+
+**The high citadels** (Claude's placement for Andy's grand castle pick w7, PR #3823; Andy approved 2026-12-19). On the warm coasts a few white hills rise over the sea, crowned with columned temples. Kings sit their thrones there still, and their towns spill down to the shore.
+
+**The steel works** (Claude's placement for Andy's grand castle pick m3, PaleoTech's Steampunk Isle, PR #3824; Andy approved 2026-12-19). A realm that grows rich on steel builds a works to match: smokestacks, a glasshouse and a strongbox high under the roof. The blueprint for its steel is kept there, not in any smith's pocket, and a thief who wants it has to climb.
 
 **Who rules.** A realm has its king or queen (crowned, with regalia), its lords, barons, counts and vassals, its elders and foremen, its court wizard and sometimes a court necromancer, and its guards, archers and King's Guard. A weak, poor ruler can be stared down into yielding the crown. Rulers and guards are ordinary people of the realm with names, families and tempers.
 
