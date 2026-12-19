@@ -45,6 +45,16 @@ public final class FlashSettings {
 		return mode;
 	}
 
+	/**
+	 * The setting as it acts: {@link #mode}, but at least {@link #SOFT} while the game's own Hide Lightning Flashes (Options,
+	 * Accessibility) is on, so a player who asked the game to spare them flashes is spared ours too (Andy's accessibility
+	 * picks, 2026-12-19). The Settings page still shows and steps {@link #mode} itself.
+	 */
+	public static int effective() {
+		int set = mode();
+		return set == FULL && net.minecraft.client.Minecraft.getInstance().options.hideLightningFlash().get() ? SOFT : set;
+	}
+
 	public static void setMode(int value) {
 		ensure();
 		mode = Math.clamp(value, FULL, OFF);
@@ -53,12 +63,12 @@ public final class FlashSettings {
 
 	/** Whether flashes are softened or off. */
 	public static boolean tamed() {
-		return mode() != FULL;
+		return effective() != FULL;
 	}
 
 	/** A whiteout of {@code share} (0-1 of the screen) as this player sees it: as is, at most {@link #SOFT_MOST}, or none. */
 	public static float flash(float share) {
-		return switch (mode()) {
+		return switch (effective()) {
 			case SOFT -> Math.min(share, SOFT_MOST);
 			case OFF -> 0.0F;
 			default -> share;
