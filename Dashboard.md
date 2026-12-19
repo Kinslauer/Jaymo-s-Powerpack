@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-18 20:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-18 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3801 Quiet places that aren't the Unlit's (Kingdoms, 2026-12-19)
 - [ ] #3800 The Unlit's places (Kingdoms, 2026-12-19)
 - [ ] #3799 Unlit's reading list, rite and censer (Kingdoms, 2026-12-19)
 - [ ] #3798 Adventurers' lodges no longer break the chunks they stand in (for real this time) (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3741 blows cost feathers, lunge in, hit stop, a new master strike (Powers, Kingdoms, 2026-12-18)
 - [ ] #3740 siege engines, part 3: the bolt thrower (Kingdoms, 2026-12-18)
 - [ ] #3739 flick the weapon's side while locked on (Powers, 2026-12-18)
-- [ ] #3738 siege engines, part 2: armourers sell plans (Kingdoms, 2026-12-18)
-- …and 1692 older ones.
+- …and 1693 older ones.
 
 ## Health
 
