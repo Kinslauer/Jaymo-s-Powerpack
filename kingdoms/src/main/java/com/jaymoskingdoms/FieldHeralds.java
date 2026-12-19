@@ -39,7 +39,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -368,10 +367,9 @@ public final class FieldHeralds {
 				continue;
 			}
 			if (herald.distanceTo(p) > ASK_REACH && !late) {
-				if (herald instanceof Villager v) {
-					BehaviorUtils.setWalkAndLookTargetMemories(v, p, 0.7F, 2);
-				} else if (herald.getNavigation().isDone() || now % 20 == 0) {
-					herald.getNavigation().moveTo(p, 1.0);
+				// (held from his brain, so walked by his navigation)
+				if (herald.getNavigation().isDone() || now % 20 == 0) {
+					herald.getNavigation().moveTo(p, herald instanceof Villager ? 0.7 : 1.0);
 				}
 				continue;
 			}
