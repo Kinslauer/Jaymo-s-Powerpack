@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 05:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3824 The steel works: where the richest steel realm keeps its steel blueprint (Kingdoms, 2026-12-19)
 - [ ] #3823 The high citadels: a living capital on a hill of white temples, on the warm coasts (Kingdoms, 2026-12-19)
 - [ ] #3822 Guards take a killer standing by the body; a town searching for a killer is hushed (Kingdoms, 2026-12-19)
 - [ ] #3821 Guards wear their gear on duty, night or day; the jailer sleeps in the guard room (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3763 Siege engines part 10: the covered ram (Kingdoms, 2026-12-18)
 - [ ] #3762 Your guild's members live at your tavern (Kingdoms, 2026-12-18)
 - [ ] #3761 Siege engines part 9: the arrow cart (Kingdoms, 2026-12-18)
-- [ ] #3760 Gun jams: every modern gun, twice as often wet, three kinds, R clears, NPCs jam too (Powers, Kingdoms, 2026-12-18)
-- …and 1687 older ones.
+- …and 1688 older ones.
 
 ## Health
 
