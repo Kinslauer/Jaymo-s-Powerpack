@@ -432,7 +432,8 @@ public final class Bearers {
 				return;
 			}
 			UUID id = corpse.getUUID();
-			if (KitchenCompat.isPlayerCorpse(corpse) || LEFT.containsKey(id) || claimed(id) || Looters.claimed(id)) {
+			// ((Andy's picks f1, f2) not while the family keep their vigil by it: Vigils)
+			if (KitchenCompat.isPlayerCorpse(corpse) || LEFT.containsKey(id) || claimed(id) || Looters.claimed(id) || Vigils.keeping(id)) {
 				continue;
 			}
 			if (!DeadWord.cried(id) && Underworld.denAt(level, corpse.position()) != null) {

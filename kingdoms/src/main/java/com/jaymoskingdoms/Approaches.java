@@ -608,6 +608,10 @@ public final class Approaches {
 			// nobody comes over with gossip, a toll or a bout while there's danger about (Emergencies)
 			return false;
 		}
+		if (!forced && Vigils.hushed(level, player.position())) {
+			// (Andy's pick f1) nor by the town's dead, or where one of them was killed today
+			return false;
+		}
 		if (!forced) {
 			Long next = NEXT.get(id);
 			if (next == null) {

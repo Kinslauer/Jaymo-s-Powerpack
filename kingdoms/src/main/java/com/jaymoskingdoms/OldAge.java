@@ -202,6 +202,7 @@ public final class OldAge {
 		a.setGrownSince(level.getGameTime() - (long)CourtWizards.ELDER_DAYS * CourtWizards.DAY_TICKS);
 		DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE));
 		Panics.peaceful(mob);
+		Vigils.peaceful(mob);
 		mob.getCombatTracker().recordDamage(source, mob.getHealth());
 		mob.setHealth(0.0F);
 		mob.die(source);
