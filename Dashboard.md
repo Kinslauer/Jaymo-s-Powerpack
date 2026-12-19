@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 06:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3826 Field battles: cavalry charges, set spears and loose horses (Kingdoms, 2026-12-19)
 - [ ] #3825 The Maw's roadside district: an old service station, emptied and wrecked (Powers, 2026-12-19)
 - [ ] #3824 The steel works: where the richest steel realm keeps its steel blueprint (Kingdoms, 2026-12-19)
 - [ ] #3823 The high citadels: a living capital on a hill of white temples, on the warm coasts (Kingdoms, 2026-12-19)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3766 Siege engines part 11: the mantlet (Kingdoms, 2026-12-18)
 - [ ] #3765 Your guild's trips, the fallen, and leading them yourself (Kingdoms, 2026-12-18)
 - [ ] #3764 A-Life meetings: fights, fires and trade out of sight, and what's left behind (Kingdoms, 2026-12-18)
-- [ ] #3763 Siege engines part 10: the covered ram (Kingdoms, 2026-12-18)
-- …and 1690 older ones.
+- …and 1691 older ones.
 
 ## Health
 
