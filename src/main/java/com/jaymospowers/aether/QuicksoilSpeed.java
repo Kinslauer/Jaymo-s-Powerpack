@@ -33,19 +33,33 @@ public final class QuicksoilSpeed {
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerLevel level : server.getAllLevels()) {
-				// One set per level so an entity near several players is capped once.
-				Set<Entity> near = new HashSet<>();
+				// One set per level so an entity near several players is capped once. The query keeps only what cap() could
+				// slow (on the ground and fast), so the usual tick allocates nothing for the dozens of entities round a player.
+				Set<Entity> near = null;
 				for (ServerPlayer player : level.players()) {
-					near.addAll(level.getEntities(player, player.getBoundingBox().inflate(SERVER_RANGE)));
+					for (Entity entity : level.getEntities(player, player.getBoundingBox().inflate(SERVER_RANGE), QuicksoilSpeed::fast)) {
+						if (near == null) {
+							near = new HashSet<>();
+						}
+						near.add(entity);
+					}
+				}
+				if (near == null) {
+					continue;
 				}
 				for (Entity entity : near) {
 					// Players, and vehicles that carry one, cap themselves on the client.
-					if (!(entity instanceof Player) && entity.getPassengers().stream().noneMatch(p -> p instanceof Player)) {
+					if (entity.getPassengers().stream().noneMatch(p -> p instanceof Player)) {
 						cap(entity);
 					}
 				}
 			}
 		});
+	}
+
+	/** Whether the server might cap {@code entity}: not a player, on the ground, faster than {@link #CAP_SPEED}. */
+	private static boolean fast(Entity entity) {
+		return !(entity instanceof Player) && entity.onGround() && entity.getDeltaMovement().horizontalDistanceSqr() > CAP_SPEED * CAP_SPEED;
 	}
 
 	/** Slows {@code entity} to the capped friction if it's standing on quicksoil and fast. */
