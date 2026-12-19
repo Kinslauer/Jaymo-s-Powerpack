@@ -25,10 +25,13 @@ import org.jspecify.annotations.Nullable;
  * too) launches with the sneaking blow like anyone with Might's Air Combo ({@link com.jaymospowers.mortal.AirCombo}); that
  * perk still opens it for everyone else. Without Kingdoms Agility is nothing, so web slingers there keep the perk route.</li>
  * <li><b>In the air:</b> each further blow on a launched foe uses the webs to throw it higher than the plain juggle. Where
- * there is a block overhead of you, a web from it swings you up past the foe in a {@link WebPose#SWING_UP_KICK} (the foe goes
+ * there is a block overhead of you, a web from it swings you up to the foe in a {@link WebPose#SWING_UP_KICK} (the foe goes
  * up with the kick) or in a {@link WebPose#PENDULUM_KICK}, a swing through it that kicks it up and ahead, the two taking turns. With nothing
  * above you but a block over the foe, a web on the foe yanks it up with you ({@link WebPose#WEB_YANK_UP}). In open sky there
  * is nothing to stick to, and the plain juggle goes on. The two lines stay out for the whole swing, which takes {@link #ARC_TICKS} ticks round the anchor with the kick part of the way through.</li>
+ * <li><b>Ending in reach</b> (Andy's pick, 2026-12-19, after a clip where the swing flung him onto a roof above the foe and
+ * the juggle died): the swing bends off its circle toward a spot {@link #LEVEL_GAP} short of the foe and level with it, so
+ * it ends there, and the slinger lets go rising as the foe rises; no lift past it. The kick always lands.</li>
  * </ul>
  */
 public final class WebUptilt {
@@ -45,8 +48,8 @@ public final class WebUptilt {
 	static final double SWING_REACH = 24.0, LEAST_OVER = 3.0;
 	/** The foe's throw up (blocks/tick) for each move (the plain juggle's is 0.5), and what it gains out along the swing. */
 	static final double SWING_UP_BUMP = 0.85, PENDULUM_BUMP = 0.8, PENDULUM_OUT = 0.3, YANK_BUMP = 0.95;
-	/** What the slinger gains: lift (blocks/tick) and the share of the way toward the anchor they swing. */
-	static final double SWING_UP_LIFT = 0.8, PENDULUM_LIFT = 0.55, PENDULUM_FORWARD = 0.7, YANK_LIFT = 0.6;
+	/** What the slinger gains on a web yank: lift (blocks/tick). */
+	static final double YANK_LIFT = 0.6;
 	/** What the kick adds to the blow, and how long a layer of web stays on a foe yanked up. */
 	static final float KICK_DAMAGE = 2.0F;
 	static final int YANK_WEB_TICKS = 30;
@@ -66,6 +69,10 @@ public final class WebUptilt {
 	static final double SWEEP = 1.25;
 	/** The swing's radius is never more than this (blocks): a web only a few blocks of it is swung on, the line still runs to the anchor. */
 	static final double MAX_RADIUS = 7.0;
+	/** Where a swing ends: this far short of the foe (blocks, along the way to it), level with its feet. */
+	static final double LEVEL_GAP = 1.5;
+	/** The kick lands on the foe wherever the swing has got to, unless it's somehow further off than this (blocks). */
+	static final double KICK_MOST = SWING_REACH;
 
 	/** One swing in progress: the line to {@code anchor}, the circle round it and the kick it ends in. */
 	private static final class Arc {
@@ -170,9 +177,13 @@ public final class WebUptilt {
 		double u = Math.min(1.0, (t + 1) / (double)ARC_TICKS);
 		Vec3 spot = arc.centre.add(rotate(arc.v0, arc.axis, SWEEP * u * (arc.kind == PENDULUM ? 1.0 : 0.8)))
 			.subtract(0.0, player.getBbHeight() * 0.5, 0.0);
+		if (foe != null) {
+			// bent off the circle toward the spot in reach of the foe, more the further round: it ends there
+			spot = spot.lerp(foe.position().subtract(arc.toward.scale(LEVEL_GAP)), u * u);
+		}
 		WebHaul.steer(player, spot);
 		player.resetFallDistance();
-		if (t == KICK_AT && !arc.kicked && foe != null && player.distanceTo(foe) < 6.0) {
+		if (t == KICK_AT && !arc.kicked && foe != null && player.distanceTo(foe) < KICK_MOST) {
 			arc.kicked = true;
 			// through the bottom of the swing: kicked up and on ahead (a mob limp, as its ragdoll: AirCombo)
 			Vec3 kick = arc.kind == PENDULUM ? arc.toward.scale(PENDULUM_OUT).add(0.0, PENDULUM_BUMP, 0.0) : new Vec3(0.0, SWING_UP_BUMP, 0.0);
@@ -182,10 +193,9 @@ public final class WebUptilt {
 			hit(level, player, foe);
 		}
 		if (t == ARC_TICKS) {
-			// let go at the top of it: the swing's own speed, and a little more up or forward
+			// let go in reach of the foe: rising (or falling) as it does, so the two stay level for the next blow
 			Vec3 v = player.getDeltaMovement();
-			WebHaul.push(player, arc.kind == PENDULUM ? v.add(arc.toward.scale(PENDULUM_FORWARD * 0.3)).add(0.0, PENDULUM_LIFT * 0.3, 0.0)
-				: v.add(0.0, SWING_UP_LIFT * 0.3, 0.0));
+			WebHaul.push(player, foe != null ? new Vec3(v.x * 0.3, foe.getDeltaMovement().y, v.z * 0.3) : v);
 			ARCS.remove(player.getUUID());
 		}
 	}

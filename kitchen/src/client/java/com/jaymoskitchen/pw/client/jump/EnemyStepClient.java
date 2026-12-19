@@ -22,6 +22,8 @@ import org.jspecify.annotations.Nullable;
  * anyone ({@link #head}; the server's {@code AirCombo#groundStep});</li>
  * <li>the Dodge key in mid-air while we have a combo going ({@link AirCombo#COMBO}) is the air dash ({@link #airDash},
  * from {@code DodgeClient}; Andy's pick a3), once a spell in the air, given back by an enemy step.</li>
+ * <li>while a foe of our combo hangs at the top of a throw near us ({@link AirCombo#HANG_BY}), we're held up with it
+ * ({@link #hold}; Andy's pick, 2026-12-19).</li>
  * </ul>
  */
 public final class EnemyStepClient {
@@ -33,6 +35,9 @@ public final class EnemyStepClient {
 	/** The foe our launcher last threw ({@link AirCombo.Launched}; -1 none), and when (game time). */
 	private static int launchedId = -1;
 	private static long launchedAt;
+	/** The height that foe's feet were thrown to and when they get there (game time), for the spring to aim at. */
+	private static double launchedTopY;
+	private static long launchedTopAt;
 	/** The follow-up's spring, put on at the end of this tick ({@link #follow}), or null. */
 	private static @Nullable Vec3 spring;
 
@@ -49,6 +54,7 @@ public final class EnemyStepClient {
 				launchedId = -1;
 			} else {
 				takes(minecraft.player);
+				hold(minecraft.player);
 				if (spring != null) {
 					// (at the end of the tick, after the press's own jump, which would set the speed up over it)
 					minecraft.player.setDeltaMovement(spring);
@@ -60,6 +66,8 @@ public final class EnemyStepClient {
 		ClientPlayNetworking.registerGlobalReceiver(AirCombo.Launched.TYPE, (payload, context) -> {
 			launchedId = payload.entityId();
 			launchedAt = context.player().level().getGameTime();
+			launchedTopY = payload.topY();
+			launchedTopAt = payload.topAt();
 		});
 	}
 
@@ -86,6 +94,24 @@ public final class EnemyStepClient {
 		return true;
 	}
 
+	/**
+	 * Held up with a foe of ours hanging at the top of a throw within {@link AirCombo#HOLD_REACH}: falling no faster than
+	 * {@link AirCombo#HOLD_FALL} while it hangs (set at the end of the tick, after the fall has been taken off the speed).
+	 */
+	private static void hold(LocalPlayer player) {
+		if (player.onGround() || player.isInWater() || player.isPassenger() || player.getAbilities().flying || player.onClimbable()
+			|| player.getDeltaMovement().y >= -AirCombo.HOLD_FALL) {
+			return;
+		}
+		Integer me = player.getId();
+		if (!player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(AirCombo.HOLD_REACH),
+			e -> e != player && e.isAlive() && me.equals(e.getAttached(AirCombo.HANG_BY))).isEmpty()) {
+			Vec3 v = player.getDeltaMovement();
+			player.setDeltaMovement(v.x, -AirCombo.HOLD_FALL, v.z);
+			player.resetFallDistance();
+		}
+	}
+
 	/** The way the movement keys point, flat (length up to 1). */
 	private static Vec3 steer(LocalPlayer player) {
 		double yaw = Math.toRadians(player.getYRot());
@@ -110,7 +136,10 @@ public final class EnemyStepClient {
 		if (dx * dx + dz * dz > AirCombo.FOLLOW_REACH * AirCombo.FOLLOW_REACH) {
 			return false;
 		}
-		double rise = foe.getY() + AirCombo.FOLLOW_ABOVE - player.getY();
+		// aimed at the top of its throw, where it hangs (Andy's pick, 2026-12-19); once that's past, at where it is
+		long now = player.level().getGameTime();
+		double aimY = now <= launchedTopAt + AirCombo.HANG_TICKS ? Math.max(launchedTopY, foe.getY()) : foe.getY();
+		double rise = aimY + AirCombo.FOLLOW_ABOVE - player.getY();
 		double up = Mth.clamp(Math.sqrt(2.0 * AirCombo.GRAVITY * Math.max(rise, 0.0)), AirCombo.FOLLOW_UP_MIN, AirCombo.FOLLOW_UP_MAX);
 		// across: what the air's drag leaves of a speed over the ticks to the top of the spring
 		double ticks = up / AirCombo.GRAVITY;
