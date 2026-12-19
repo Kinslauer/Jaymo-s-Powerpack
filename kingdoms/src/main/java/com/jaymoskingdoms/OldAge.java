@@ -1,5 +1,10 @@
 package com.jaymoskingdoms;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -23,14 +28,26 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * {@link #GRACE_DAYS} past their time. A peaceful death: no scream, a corpse (Jaymo's Kitchen), and with MCA their
  * family mourns at their grave as for any death. A ruler who dies so is succeeded ({@link KingdomEvents#folkDied}); a
  * court wizard's office goes to the next eldest. MCA's couples have children to fill the beds the dead leave.
+ * <p>Andy (2026-12-19), after 45 of Ardenstead's people died within ten seconds of him arriving ("why are there so many dead
+ * here?"), with his picks a2 and a3: a life is three times as long as it was, and a settlement loses at most one of its
+ * people to old age a night ({@link #turn}), the eldest first. A town's first generation (given ages over a whole life,
+ * {@link CourtWizards#age}) no longer all comes due together, and a town nobody was near while its people came due no
+ * longer loses them all the moment someone comes back: the rest wait their turn, however overdue.
  */
 public final class OldAge {
 	/** Days grown before they die of old age: this many, plus up to {@link #LIFESPAN_SPREAD} more (their own, by their UUID). */
-	static final int OLD_AGE_DAYS = 24, LIFESPAN_SPREAD = 12;
+	static final int OLD_AGE_DAYS = 72, LIFESPAN_SPREAD = 36;
 	/** Days past their time before they die at night wherever they are, if they never lie down in a bed. */
 	static final int GRACE_DAYS = 2;
 	/** Their last days (before their lifespan): white hair, slower still. */
-	static final int FRAIL_DAYS = 6;
+	static final int FRAIL_DAYS = 18;
+	/**
+	 * One death a night in a settlement: whoever is ready is put in line for the night, and the most overdue in line goes once
+	 * the line has stood this long (ticks), so the eldest of those about goes first.
+	 */
+	static final int LINE_TICKS = 20 * 10;
+	/** Away from any realm's land, people this near one another (blocks, a square cell) count as one settlement. */
+	static final int CELL = 128;
 	/** How much slower an elder walks (and a frail one). */
 	static final double ELDER_SLOW = -0.10, FRAIL_SLOW = -0.20;
 	/** Not while they're fighting, or this soon after they were hurt (ticks). */
@@ -38,7 +55,23 @@ public final class OldAge {
 	static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, JaymosKingdoms.id("old_age"));
 	private static final Identifier SLOW = JaymosKingdoms.id("old_age");
 
+	/** Whose turn it is in a settlement tonight: the night, the one in line, how overdue (ticks), when the line was drawn up. */
+	private record Line(long night, UUID who, long overdue, long since) {
+	}
+
+	/** Settlement → the night its last death of old age was in. */
+	private static final Map<String, Long> LAST_NIGHT = new HashMap<>();
+	/** Settlement → tonight's line. */
+	private static final Map<String, Line> LINES = new HashMap<>();
+
 	private OldAge() {
+	}
+
+	static void register() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			LAST_NIGHT.clear();
+			LINES.clear();
+		});
 	}
 
 	/** A realm's folk ages (from {@link Folk}'s step, once a second); true if they died of it just now. */
@@ -64,11 +97,55 @@ public final class OldAge {
 		}
 		int lifespan = lifespan(a);
 		look(a.mob(), days, lifespan);
-		if (days < lifespan || !ready(level, a.mob(), days >= lifespan + GRACE_DAYS)) {
+		if (days < lifespan || !ready(level, a.mob(), days >= lifespan + GRACE_DAYS) || !turn(level, a, lifespan)) {
 			return false;
 		}
 		die(level, a);
 		return true;
+	}
+
+	/**
+	 * (Andy's pick a3) Whether it's {@code a}'s turn: nobody of their settlement has died of old age tonight, and of those
+	 * ready to go they're the most overdue once the line has stood {@link #LINE_TICKS}. True takes tonight's turn.
+	 */
+	private static boolean turn(ServerLevel level, Aging a, int lifespan) {
+		PathfinderMob mob = a.mob();
+		String place = settlement(level, mob.blockPosition());
+		long night = Math.floorDiv(level.getOverworldClockTime(), CourtWizards.DAY_TICKS);
+		Long last = LAST_NIGHT.get(place);
+		if (last != null && last == night) {
+			return false;
+		}
+		long now = level.getGameTime();
+		long overdue = now - a.grownSince() - (long)lifespan * CourtWizards.DAY_TICKS;
+		Line line = LINES.get(place);
+		if (line == null || line.night() != night) {
+			LINES.put(place, new Line(night, mob.getUUID(), overdue, now));
+			return false;
+		}
+		if (!line.who().equals(mob.getUUID())) {
+			// (the one in line is gone, or this one is older: they take the place, the line's time stands)
+			boolean gone = !(level.getEntity(line.who()) instanceof PathfinderMob first) || !first.isAlive();
+			if (gone || overdue > line.overdue()) {
+				LINES.put(place, new Line(night, mob.getUUID(), overdue, line.since()));
+			}
+			return false;
+		}
+		if (now - line.since() < LINE_TICKS) {
+			return false;
+		}
+		LAST_NIGHT.put(place, night);
+		LINES.remove(place);
+		return true;
+	}
+
+	/** The settlement {@code pos} belongs to: the realm whose land it is, else a {@link #CELL} square of the wilds. */
+	private static String settlement(ServerLevel level, BlockPos pos) {
+		Faction f = Theft.lawAt(level, pos);
+		if (f != null) {
+			return "f" + f.id();
+		}
+		return level.dimension().identifier() + "/" + Math.floorDiv(pos.getX(), CELL) + "/" + Math.floorDiv(pos.getZ(), CELL);
 	}
 
 	/** Days {@code a} lives grown: their own, the same every time it's asked. */

@@ -21,8 +21,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -46,6 +50,21 @@ import org.jspecify.annotations.Nullable;
  * ({@link #handOver}): got up and marched to the same audience. A looter is never exiled: that sentence is the cells
  * ({@link Sentence#JAIL}), where the guard walks him off to the seat and he's taken below. Whoever brought him in sees it
  * if they're by, or hears of it later from the townsfolk ({@link Looters#news}).
+ *
+ * <p>Andy (2026-12-19), after a guard beat a monk in a street full of dead ("why is this guard attacking?"), with his picks:
+ * <ul>
+ * <li><b>b1</b>: every arrest is written to the server log (the guard, who, the charge, where; and how it ends), so a clip
+ * can always be explained ({@link #log}).</li>
+ * <li><b>b2</b>: the people come first. No arrest is started while there's danger in sight of the guard or the crook (a
+ * monster loose, a fire the town is answering: {@link Emergencies#threatSeen}); one under way is let go for now
+ * ({@link Stage#CHASE}, {@link Stage#WRESTLE}, {@link Stage#BEAT}, {@link Stage#LEAD}), and either is taken up again once it's
+ * quiet ({@link #DEFERRED}, for {@link #DEFER_TICKS}).</li>
+ * <li><b>b3</b>: someone who won't come quietly but has nothing in their hands is wrestled down and bound
+ * ({@link Stage#WRESTLE}): held still, no blows, then roped to the guard (a lead to his hand) and walked off. Only if they
+ * hit back or take up a weapon are they beaten down as before ({@link Stage#BEAT}).</li>
+ * <li><b>b4</b>: the townsfolk give an arrest room ({@link #onlookers}): those close step back a few blocks and watch, the
+ * timid go indoors, and the crook's own family plead with the guard.</li>
+ * </ul>
  */
 final class Arrests {
 	/** How far a guard is called from; how close he must come to call a halt; how close to the ruler the audience is held. */
@@ -81,6 +100,17 @@ final class Arrests {
 	static final int EXILE_TICKS = 20 * 40;
 	/** Lines each (lang {@code arrest.jaymoskingdoms.<key>.<n>}). */
 	static final int LINES = 3;
+	/** (Andy's pick b2) An arrest put off for danger is taken up again for this long at most (ticks), looked at this often. */
+	static final int DEFER_TICKS = 20 * 60 * 5, DEFER_LOOK = 20;
+	/** An arrest under way looks for danger about this often (ticks). */
+	static final int DANGER_LOOK = 10;
+	/** (Andy's pick b3) Wrestling: this many holds in reach, one each this often (ticks), before they're bound; this long at most. */
+	static final int WRESTLE_HOLDS = 3, WRESTLE_GAP = 20, WRESTLE_TICKS = 20 * 30;
+	/** A blow from the crook on the guard this recent (ticks) means they're fighting back. */
+	static final int HIT_BACK_TICKS = 60;
+	/** (Andy's pick b4) Onlookers: within this they step back to about this; family plead from this near; looked at this often. */
+	static final double ONLOOK_CLOSE = 5.0, ONLOOK_BACK = 7.5, ONLOOK_RANGE = 16.0;
+	static final int ONLOOK_EVERY = 20, ONLOOK_HIDE_TICKS = 20 * 60;
 	/** Jaymo's Kitchen's tag for a body with no head (and Jaymo's Powers won't down a headless one). */
 	static final String HEADLESS_TAG = "jaymoskitchen.missing.head";
 
@@ -102,7 +132,14 @@ final class Arrests {
 	public static final List<Sentenced> SENTENCED = new ArrayList<>();
 
 	private enum Stage {
-		CHASE, BEAT, LEAD, AUDIENCE, PUNISH, EXILE
+		CHASE,
+		/** (Andy's pick b3) Held still and bound, no blows: one who resisted with nothing in their hands. */
+		WRESTLE,
+		BEAT, LEAD, AUDIENCE, PUNISH, EXILE
+	}
+
+	/** (Andy's pick b2) An arrest put off while danger is about: who, for which realm and crime, until when it's looked for. */
+	private record Deferred(Villager crook, int faction, String crime, long until) {
 	}
 
 	/** (0.7.132) A jailed looter is walked off to the cells this long at most (ticks). */
@@ -129,6 +166,11 @@ final class Arrests {
 		/** (Andy's pick h1) Heard after being held in the cells ({@link Hearings}); in the court room under the seat, not a village's green. */
 		boolean fromHold, court;
 		int blows;
+		/** (Andy's pick b3) Holds got in so far while wrestling; roped to the guard. */
+		int holds;
+		boolean roped;
+		/** (Andy's pick b4) Family who've pleaded already. */
+		final java.util.Set<UUID> pleaded = new java.util.HashSet<>();
 		Vec3 away = Vec3.ZERO;
 
 		Arrest(PathfinderMob crook, PathfinderMob guard, int faction, String crime, long until) {
@@ -147,13 +189,18 @@ final class Arrests {
 
 	/** Crook → their arrest. */
 	private static final Map<UUID, Arrest> ARRESTS = new HashMap<>();
+	/** (Andy's pick b2) Crook → an arrest put off for danger. */
+	private static final Map<UUID, Deferred> DEFERRED = new HashMap<>();
 
 	private Arrests() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Arrests::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ARRESTS.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ARRESTS.clear();
+			DEFERRED.clear();
+		});
 	}
 
 	/** {@code e} is being chased down, held or judged by the guards. */
@@ -181,6 +228,11 @@ final class Arrests {
 		if (ARRESTS.containsKey(crook.getUUID())) {
 			return true;
 		}
+		if (Emergencies.threatSeen(crook) != null) {
+			// (Andy's pick b2) the people come first: taken up once it's quiet
+			defer(level, crook, f.id(), crime);
+			return true;
+		}
 		PathfinderMob guard = null;
 		double best = Double.MAX_VALUE;
 		// (0.7.138) folk guards, and the realm's MCA guards not on their ruler's escort
@@ -196,10 +248,58 @@ final class Arrests {
 		if (guard == null) {
 			return false;
 		}
+		if (Emergencies.threatSeen(guard) != null) {
+			defer(level, crook, f.id(), crime);
+			return true;
+		}
 		long now = level.getGameTime();
-		ARRESTS.put(crook.getUUID(), new Arrest(crook, guard, f.id(), crime, now + CHASE_TICKS));
+		Arrest a = new Arrest(crook, guard, f.id(), crime, now + CHASE_TICKS);
+		ARRESTS.put(crook.getUUID(), a);
+		DEFERRED.remove(crook.getUUID());
 		say(level, guard, "halt");
+		log(a, "arrests");
 		return true;
+	}
+
+	/** (Andy's pick b2) {@code crook}'s arrest is put off until there's no danger about (or {@link #DEFER_TICKS} pass). */
+	private static void defer(ServerLevel level, Villager crook, int faction, String crime) {
+		if (!DEFERRED.containsKey(crook.getUUID())) {
+			JaymosKingdoms.LOGGER.info("[arrest] {} put off for danger: {} for {} at {}", Factions.get(level.getServer(), faction) instanceof Faction f ? f.name() : faction,
+				crook.getName().getString(), crime, crook.blockPosition().toShortString());
+		}
+		DEFERRED.put(crook.getUUID(), new Deferred(crook, faction, crime, level.getGameTime() + DEFER_TICKS));
+	}
+
+	/** (Andy's pick b2) Arrests put off are taken up once it's quiet about the crook, or dropped once their time is up. */
+	private static void deferred(ServerLevel level, long now) {
+		if (DEFERRED.isEmpty() || now % DEFER_LOOK != 0) {
+			return;
+		}
+		for (Deferred d : List.copyOf(DEFERRED.values())) {
+			Villager crook = d.crook();
+			if (!crook.isAlive() || crook.isRemoved() || now > d.until() || ARRESTS.containsKey(crook.getUUID())) {
+				DEFERRED.remove(crook.getUUID());
+				continue;
+			}
+			if (!(crook.level() instanceof ServerLevel at) || Downed.isDowned(crook) || Emergencies.threatSeen(crook) != null) {
+				continue;
+			}
+			Faction f = Factions.get(level.getServer(), d.faction());
+			DEFERRED.remove(crook.getUUID());
+			if (f != null) {
+				arrest(at, crook, f, d.crime());
+			}
+		}
+	}
+
+	/** (Andy's pick b1) The arrest to the server log: the realm, the guard, who, the charge, where, and {@code what} happened. */
+	private static void log(Arrest a, String what) {
+		if (!(a.crook.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Faction f = Factions.get(level.getServer(), a.faction);
+		JaymosKingdoms.LOGGER.info("[arrest] {}: {} {} {} for {} at {}", f == null ? a.faction : f.name(), a.guard.getName().getString(), what,
+			a.crook.getName().getString(), a.crime, a.crook.blockPosition().toShortString());
 	}
 
 	/**
@@ -214,6 +314,7 @@ final class Arrests {
 		a.notoriety = notoriety;
 		a.bringer = bringer.getUUID();
 		ARRESTS.put(looter.getUUID(), a);
+		log(a, "is handed");
 		guard.getLookControl().setLookAt(looter, 30.0F, 30.0F);
 		haul(level, a, level.getGameTime());
 	}
@@ -231,6 +332,7 @@ final class Arrests {
 		Arrest a = new Arrest(crook, guard, f.id(), crime, now + LEAD_TICKS);
 		a.notoriety += Math.max(0, weight);
 		ARRESTS.put(crook.getUUID(), a);
+		log(a, "finds stolen goods on");
 		guard.setTarget(null);
 		guard.getLookControl().setLookAt(crook, 30.0F, 30.0F);
 		if (Downed.isDowned(crook)) {
@@ -267,6 +369,7 @@ final class Arrests {
 		a.stage = Stage.AUDIENCE;
 		a.next = now + VERDICT_TICKS;
 		ARRESTS.put(crook.getUUID(), a);
+		log(a, "brings to be heard");
 		guard.setTarget(null);
 		Speech.say(level, guard, Component.translatable("arrest.jaymoskingdoms.present." + level.getRandom().nextInt(LINES),
 			Component.translatable("crime.jaymoskingdoms." + crime)), Speech.YELLOW, AUDIENCE_SPEECH);
@@ -295,7 +398,7 @@ final class Arrests {
 	// ---- the tick ------------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
-		if (ARRESTS.isEmpty()) {
+		if (ARRESTS.isEmpty() && DEFERRED.isEmpty()) {
 			return;
 		}
 		ServerLevel level = Factions.level(server);
@@ -304,8 +407,70 @@ final class Arrests {
 			Arrest a = it.next();
 			if (!step(level, a, now)) {
 				it.remove();
+				unrope(a);
+			} else if (now % ONLOOK_EVERY == 0) {
+				onlookers(level, a, now);
 			}
 		}
+		deferred(level, now);
+	}
+
+	/** (Andy's pick b3) The rope comes off (no lead left lying about). */
+	private static void unrope(Arrest a) {
+		if (a.roped) {
+			a.roped = false;
+			if (a.crook.isLeashed()) {
+				a.crook.removeLeash();
+			}
+		}
+	}
+
+	/**
+	 * (Andy's pick b4) Those about an arrest under way (the chase, the wrestle, the beating, the march) give it room: within
+	 * {@link #ONLOOK_CLOSE} they step back to about {@link #ONLOOK_BACK} and watch; the timid go indoors; the crook's own
+	 * family plead with the guard, once each.
+	 */
+	private static void onlookers(ServerLevel level, Arrest a, long now) {
+		if (a.stage != Stage.CHASE && a.stage != Stage.WRESTLE && a.stage != Stage.BEAT && a.stage != Stage.LEAD || a.crook.level() != level) {
+			return;
+		}
+		PathfinderMob crook = a.crook;
+		for (Villager v : level.getEntitiesOfClass(Villager.class, crook.getBoundingBox().inflate(ONLOOK_RANGE, 4.0, ONLOOK_RANGE),
+			v -> v != crook && v != a.guard && v.isAlive() && !v.isSleeping() && !v.isPassenger() && !Downed.isDowned(v) && !Captives.bound(v)
+				&& !held(v) && !Downed.isGuard(v) && !McaCompat.isGuard(v) && !Frights.scared(v.getUUID()) && !McaCompat.panicking(v))) {
+			double d = v.distanceTo(crook);
+			boolean kin = crook instanceof Villager c && McaCompat.kin(v, c) != McaCompat.STRANGERS;
+			if (kin && a.pleaded.add(v.getUUID())) {
+				v.getLookControl().setLookAt(a.guard, 30.0F, 30.0F);
+				Speech.say(level, v, Component.translatable("arrest.jaymoskingdoms.plead." + level.getRandom().nextInt(LINES)), Speech.WHITE, AUDIENCE_SPEECH);
+			}
+			if (!kin && Temperaments.of(v) == Temperaments.Temperament.TIMID) {
+				var home = v.getBrain().getMemory(MemoryModuleType.HOME);
+				if (home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerToCenterThan(v.position(), 48.0)) {
+					Frights.cover(level, v, home.get().pos(), now + ONLOOK_HIDE_TICKS, false);
+					continue;
+				}
+			}
+			if (d < ONLOOK_CLOSE) {
+				Vec3 off = new Vec3(v.getX() - crook.getX(), 0.0, v.getZ() - crook.getZ());
+				Vec3 dir = off.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : off.normalize();
+				Vec3 back = crook.position().add(dir.scale(ONLOOK_BACK));
+				BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(back), 0.6F, 1);
+			} else {
+				v.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(crook, true));
+			}
+		}
+	}
+
+	/** (Andy's pick b2) Danger in sight of the guard or the crook: the arrest is let go for now, to be taken up once it's quiet. */
+	private static boolean dangerAbout(Arrest a) {
+		return Emergencies.threatSeen(a.guard) != null || Emergencies.threatSeen(a.crook) != null;
+	}
+
+	/** {@code crook} has a weapon in hand, or has just struck {@code guard}: no more wrestling. */
+	private static boolean fightsBack(PathfinderMob crook, PathfinderMob guard) {
+		boolean armed = BladeClash.armed(crook) || crook.getMainHandItem().getItem() instanceof ProjectileWeaponItem;
+		return armed || guard.getLastHurtByMob() == crook && guard.tickCount - guard.getLastHurtByMobTimestamp() < HIT_BACK_TICKS;
 	}
 
 	/** (0.7.138) {@code ruler} is hearing a case just now (a villager ruler stands still for it, {@link Rulers#step}). */
@@ -332,6 +497,7 @@ final class Arrests {
 		if (!guard.isAlive() || guard.isRemoved() || guard.level() != level || Downed.isDowned(guard) || now > a.until
 			|| (a.stage != Stage.BEAT && guard.getTarget() != null && guard.getTarget() != crook)) {
 			// the guard's fallen, been called off, or given up: the crook takes their chance
+			log(a, "loses hold of");
 			if (guard.getTarget() == crook) {
 				guard.setTarget(null);
 			}
@@ -348,6 +514,18 @@ final class Arrests {
 		if (f == null) {
 			return false;
 		}
+		if ((a.stage == Stage.CHASE || a.stage == Stage.WRESTLE || a.stage == Stage.BEAT || a.stage == Stage.LEAD) && !a.fromHold
+			&& crook instanceof Villager v && now % DANGER_LOOK == 0 && !Downed.isDowned(crook) && dangerAbout(a)) {
+			// (Andy's pick b2) the people come first: the guard lets them go for now, and takes it up once it's quiet
+			if (guard.getTarget() == crook) {
+				guard.setTarget(null);
+			}
+			say(level, guard, "later");
+			log(a, "lets go for danger:");
+			Crooks.stopRunning(v);
+			defer(level, v, a.faction, a.crime);
+			return false;
+		}
 		switch (a.stage) {
 			case CHASE -> {
 				if (Downed.isDowned(crook)) {
@@ -361,9 +539,18 @@ final class Arrests {
 							Crooks.stopRunning(v);
 						}
 						lead(a, now);
+					} else if (!fightsBack(crook, guard)) {
+						// (Andy's pick b3) nothing in their hands: wrestled down and bound, no blows
+						say(level, crook, "resist");
+						say(level, guard, "wrestle");
+						log(a, "wrestles");
+						a.stage = Stage.WRESTLE;
+						a.until = now + WRESTLE_TICKS;
+						a.holds = 0;
 					} else {
 						say(level, crook, "resist");
 						say(level, guard, "resisted");
+						log(a, "beats down (they fought back)");
 						guard.setTarget(crook);
 						a.stage = Stage.BEAT;
 						a.until = now + BEAT_TICKS;
@@ -371,6 +558,36 @@ final class Arrests {
 				} else if (now % 10 == 0) {
 					// a crook running past arm's reach is netted if the guard has its net
 					Nets.guardThrow(level, guard, crook);
+					guard.getNavigation().moveTo(crook, GUARD_SPEED);
+				}
+			}
+			case WRESTLE -> {
+				if (Downed.isDowned(crook)) {
+					haul(level, a, now);
+				} else if (fightsBack(crook, guard)) {
+					// they hit back, or took up a weapon: beaten down as before
+					say(level, guard, "resisted");
+					log(a, "beats down (they fought back)");
+					guard.setTarget(crook);
+					a.stage = Stage.BEAT;
+					a.until = now + BEAT_TICKS;
+				} else if (guard.distanceTo(crook) <= BLOW_REACH) {
+					// held still: no walking off while the guard has hold of them
+					crook.getNavigation().stop();
+					if (crook instanceof Villager v) {
+						v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+					}
+					crook.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, WRESTLE_GAP + 10, 4, false, false));
+					guard.getNavigation().stop();
+					guard.getLookControl().setLookAt(crook, 30.0F, 30.0F);
+					if (now % WRESTLE_GAP == 0) {
+						guard.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+						level.playSound(null, crook.getX(), crook.getY(), crook.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 0.8F, 0.8F);
+						if (++a.holds >= WRESTLE_HOLDS) {
+							bind(level, a, now);
+						}
+					}
+				} else if (now % 10 == 0) {
 					guard.getNavigation().moveTo(crook, GUARD_SPEED);
 				}
 			}
@@ -429,6 +646,22 @@ final class Arrests {
 			}
 		}
 		return true;
+	}
+
+	/** (Andy's pick b3) Wrestled still: their hands are roped and the rope's end is in the guard's hand, and they're walked off. */
+	private static void bind(ServerLevel level, Arrest a, long now) {
+		a.guard.setTarget(null);
+		if (a.crook instanceof Villager v) {
+			Crooks.stopRunning(v);
+		}
+		if (!a.crook.isLeashed()) {
+			a.crook.setLeashedTo(a.guard, true);
+			a.roped = true;
+		}
+		level.playSound(null, a.crook.getX(), a.crook.getY(), a.crook.getZ(), SoundEvents.LEAD_TIED, SoundSource.NEUTRAL, 1.0F, 0.8F);
+		say(level, a.guard, "bound");
+		log(a, "binds");
+		lead(a, now);
 	}
 
 	/** The crook is down: the guard stops beating them, and has them got up (Jaymo's Powers revives them), to march them off. */
@@ -638,6 +871,7 @@ final class Arrests {
 	}
 
 	private static void done(Arrest a) {
+		log(a, "sees the sentence (" + a.sentence.key() + ") carried out on");
 		if (a.court && a.crook.level() instanceof ServerLevel level) {
 			Hearings.rulerFree(level);
 		}

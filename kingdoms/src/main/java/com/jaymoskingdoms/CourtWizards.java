@@ -40,10 +40,13 @@ import org.jspecify.annotations.Nullable;
 public final class CourtWizards {
 	/** {@link Enlisted#grownSince}: not seen yet, or still a child. */
 	public static final long UNKNOWN = Long.MIN_VALUE, CHILD = Long.MIN_VALUE + 1;
-	/** Days grown before a villager counts as an elder (a Minecraft day is 20 minutes). */
-	static final int ELDER_DAYS = 8;
-	/** A villager first seen already grown has been for up to this many days (so a village has elders from the start). */
-	static final int SPREAD_DAYS = 16;
+	/** Days grown before a villager counts as an elder (a Minecraft day is 20 minutes; Andy's pick a2, 2026-12-19: tripled with life). */
+	static final int ELDER_DAYS = 24;
+	/**
+	 * A villager first seen already grown has been for anything from none to this many days short of their lifespan (Andy's
+	 * pick a4, 2026-12-19): a town has its young, its middle-aged and its old from the start, and loses them one by one.
+	 */
+	static final int SPREAD_SHORT_DAYS = 3;
 	static final long DAY_TICKS = 24000L;
 	/** A wizard backs away from a foe this near, and remembers whoever hit them this long (ticks). */
 	static final double KEEP_AWAY = 7.0;
@@ -92,7 +95,8 @@ public final class CourtWizards {
 			// (0.7.218) come of age: weighed for a power
 			GiftedFolk.cameOfAge(level, v.mob());
 		} else if (since == UNKNOWN) {
-			v.setGrownSince(level.getGameTime() - level.getRandom().nextInt((int)(SPREAD_DAYS * DAY_TICKS)));
+			long span = Math.max(1L, (long)(OldAge.lifespan(v) - SPREAD_SHORT_DAYS) * DAY_TICKS);
+			v.setGrownSince(level.getGameTime() - (long)(level.getRandom().nextDouble() * span));
 		}
 	}
 
