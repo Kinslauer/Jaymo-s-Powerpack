@@ -11,17 +11,28 @@ Four of **PaleoTech**'s Simple Starters maps, by **PaleoTech**:
 - **Forgotten Manor**, https://www.curseforge.com/minecraft/worlds/forgotten-manor-an-abandoned-haunted-halloween
   (CurseForge file 7435289, "SSs_Forgotten_Manor_Java.zip"): `fen_manor/fen_manor.nbt`.
 
+One of PaleoTech's World Wonders maps, built by **PaleoTech** with **SevenScroll** (its houses by **featxeven**):
+- **Chichen Itza (World Wonders series)**, https://www.curseforge.com/minecraft/worlds/chichen-itza-world-wonders-series-mayan-jungle
+  (CurseForge file 6128098): `old_jungle_city/pyramid.nbt`, `old_jungle_city/warriors.nbt`,
+  `old_jungle_city/ballcourt.nbt` and `old_jungle_city/hamlet.nbt`. In the game and the lore the city has our own
+  name; the real place's name is never used.
+
 Licence: All Rights Reserved on CurseForge. Used with PaleoTech's permission: PaleoTech approved Fall Hall for this pack
-(2026-11-19), and Andy confirmed on 2026-12-19 that the permission covers PaleoTech's other maps.
+(2026-11-19), and Andy confirmed on 2026-12-19 that the permission covers PaleoTech's other maps, those built with SevenScroll and
+featxeven included.
 
 Shipped as the `jaymoskingdoms:ranch_steading`, `jaymoskingdoms:windmill_steading` and `jaymoskingdoms:mountain_mill`
-homesteads (`ReadySteadings`), and as the haunted `jaymoskingdoms:fen_manor` (`HauntedManors`).
+homesteads (`ReadySteadings`), as the haunted `jaymoskingdoms:fen_manor` (`HauntedManors`), and as the ruined `jaymoskingdoms:old_jungle_city`
+(`JungleCities`).
 
 What we changed:
 - Cut each homestead alone out of its map: Rustic Farm's barn, fields and corral (x -1072 to -996, y 58 to 91,
   z 482 to 593); Blooming Breeze's two windmills, each with its yard (x 34 to 83, y 111 to 171, z -120 to -67; and x 78
   to 110, y 99 to 153, z -73 to -27); Mountain Mill's millhouse and its trees (x -64 to 2, y 59 to 100, z -100 to -25).
   Forgotten Manor's house on its island with its bridge and dead trees (x -136 to -85, y 58 to 106, z -146 to -89).
+  The jungle city's four buildings, each with its paved ground: the stepped pyramid (x -50 to 23, y 63 to 112, z -292
+  to -218), the colonnaded temple (x 105 to 166, y 61 to 104, z -370 to -290), the ball court (x -265 to -174, y 62 to
+  98, z -402 to -262) and the hamlet of round houses (x 0 to 85, y 60 to 100, z -630 to -550), set closer together.
   The map's land round them, its terracing, river, lake and everything past two blocks from the buildings' grounds are
   left out.
 - Trees standing mostly outside the grounds taken out (the mill and the manor keep their own trees whole).
@@ -29,4 +40,6 @@ What we changed:
   two horses and two camels kept.
 - A villager added for each household: a stablehand and a farmer at the ranch, a miller at each windmill, a miller and
   a fisherman at the mill.
+- The jungle city is placed as a ruin: when it generates some of its stone is mossed or cracked and about one block in
+  fourteen is gone. A dozen of the hamlet's chests and barrels hold jungle temple loot.
 - Saved as structure files, in the maps' own data versions. No blocks changed otherwise.

@@ -9,11 +9,13 @@ Python 3 with `nbtlib numpy scipy pillow`; reads the maps' chunks with `../fall_
     python3 cut3d.py "<Blooming Breeze>" area/breeze -5 40 -135 135 175 92
     python3 cut3d.py "<Mountain Mill>" area/mill -75 40 -155 130 165 55
     python3 cut3d.py "<Forgotten Manor>" area/manor -160 40 -180 -20 120 -50
+    python3 cut3d.py "<Chichen Itza>" area/chichen -460 55 -760 300 150 -80
     # 2. which blocks were built (badlands terracotta, snow and flowers count as grown)
-    python3 built2.py area/rustic   # and breeze, mill
+    python3 built2.py area/rustic   # and breeze, mill, chichen
     # 3. the build alone as a structure file, then its household by the beds
     python3 cut.py ranch.json && python3 add_folk.py ranch.json   # and windmill_hill, windmill_slope, mountain_mill
     python3 cut.py fen_manor.json                                 # the haunted manor: no household
+    python3 cut.py city_pyramid.json   # and city_warriors, city_ballcourt, city_hamlet: the old jungle city's buildings
 
 Each `.json` gives the build's box, its plinth (`bottom`), its floor, what to keep (`keep_ents`: the ranch's horses and
 camels; `keep_trees`: the mill's own trees, trunks built of walls and fences) and its household (`folk`). The files keep

@@ -186,7 +186,7 @@ final class HauntedManors {
 	}
 
 	/** Spots to stand under the house's roof (air over a floor, a roof within 6 above), near its middle first. */
-	private static List<BlockPos> rooms(ServerLevel level, BoundingBox box) {
+	static List<BlockPos> rooms(ServerLevel level, BoundingBox box) {
 		List<BlockPos> out = new ArrayList<>();
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		BlockPos middle = box.getCenter();

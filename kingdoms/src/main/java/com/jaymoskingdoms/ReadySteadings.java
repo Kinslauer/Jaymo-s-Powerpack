@@ -24,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -35,7 +36,12 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.ProcessorRule;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RandomBlockMatchTest;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -58,8 +64,10 @@ import org.jspecify.annotations.Nullable;
  */
 final class ReadySteadings {
 	static final Identifier ID = JaymosKingdoms.id("ready_steading");
-	/** The most the ground may rise or fall across a homestead. */
-	static final int MAX_SLOPE = 8;
+	/** The most the ground may rise or fall across a homestead; across each of a city's buildings. */
+	static final int MAX_SLOPE = 8, CITY_SLOPE = 20;
+	/** A city's buildings stand within this of its middle (blocks): the game finds a structure's pieces only so far out. */
+	static final int CITY_REACH = 124;
 	/** A mill's stream: a river this near (blocks) the mill's middle, looked for on two rings. */
 	static final int STREAM_NEAR = 24, STREAM_FAR = 48;
 
@@ -108,10 +116,12 @@ final class ReadySteadings {
 	public static final class Site extends Structure {
 		public static final MapCodec<Site> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			settingsCodec(i),
-			Identifier.CODEC.listOf().fieldOf("templates").forGetter(s -> s.templates),
-			Codec.INT.listOf().fieldOf("ground").forGetter(s -> s.ground),
+			Identifier.CODEC.listOf().optionalFieldOf("templates", List.of()).forGetter(s -> s.templates),
+			Codec.INT.listOf().optionalFieldOf("ground", List.of()).forGetter(s -> s.ground),
 			Codec.BOOL.optionalFieldOf("river", false).forGetter(s -> s.river),
-			Codec.BOOL.optionalFieldOf("wet", false).forGetter(s -> s.wet)
+			Codec.BOOL.optionalFieldOf("wet", false).forGetter(s -> s.wet),
+			Part.CODEC.listOf().optionalFieldOf("parts", List.of()).forGetter(s -> s.parts),
+			Codec.FLOAT.optionalFieldOf("integrity", 1.0F).forGetter(s -> s.integrity)
 		).apply(i, Site::new));
 
 		/** The templates one is drawn from; how high the ground stands in each (its own y). */
@@ -120,16 +130,27 @@ final class ReadySteadings {
 		/** Wants a stream close by; may stand in shallow water (a swamp's: {@link HauntedManors}). */
 		final boolean river, wet;
 
-		public Site(StructureSettings settings, List<Identifier> templates, List<Integer> ground, boolean river, boolean wet) {
+		/** In place of templates: every building of a city, each at its offset, all turned together ({@link JungleCities}); the first is its heart. */
+		final List<Part> parts;
+		/** Below 1: a ruin, each block standing with this chance, and its stone mossed and cracked. */
+		final float integrity;
+
+		public Site(StructureSettings settings, List<Identifier> templates, List<Integer> ground, boolean river, boolean wet, List<Part> parts,
+			float integrity) {
 			super(settings);
 			this.templates = List.copyOf(templates);
 			this.ground = List.copyOf(ground);
 			this.river = river;
 			this.wet = wet;
+			this.parts = List.copyOf(parts);
+			this.integrity = integrity;
 		}
 
 		@Override
 		protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+			if (!this.parts.isEmpty()) {
+				return this.city(context);
+			}
 			if (this.templates.isEmpty()) {
 				return Optional.empty();
 			}
@@ -147,7 +168,7 @@ final class ReadySteadings {
 			ChunkPos chunk = context.chunkPos();
 			int mx = chunk.getMiddleBlockX(), mz = chunk.getMiddleBlockZ();
 			BlockPos corner = new BlockPos(mx - size.getX() / 2, 0, mz - size.getZ() / 2);
-			BoundingBox foot = template.getBoundingBox(settings(rotation, size), corner);
+			BoundingBox foot = template.getBoundingBox(settings(rotation, size, 1.0F), corner);
 			int floor = level(context, foot, this.wet);
 			if (floor == Integer.MIN_VALUE) {
 				return Optional.empty();
@@ -162,8 +183,53 @@ final class ReadySteadings {
 			}
 			BlockPos origin = corner.atY(floor - 1 - ground);
 			StructurePiecesBuilder pieces = new StructurePiecesBuilder();
-			pieces.addPiece(new Piece(manager, id, origin, rotation));
+			pieces.addPiece(new Piece(manager, id, origin, rotation, this.integrity));
 			return Optional.of(new GenerationStub(new BlockPos(mx, floor, mz), com.mojang.datafixers.util.Either.right(pieces)));
+		}
+
+		/**
+		 * Every part of a city at its offset from the chunk's middle, all turned the same way; each on its own ground (level
+		 * and dry enough under each, or nothing: the beard cuts and fills the rest). Parts reach at most {@link #CITY_REACH}
+		 * from the middle, so every chunk they cover still finds the city.
+		 */
+		private Optional<GenerationStub> city(GenerationContext context) {
+			RandomSource random = context.random();
+			Rotation rotation = Rotation.getRandom(random);
+			StructureTemplateManager manager = context.structureTemplateManager();
+			ChunkPos chunk = context.chunkPos();
+			int mx = chunk.getMiddleBlockX(), mz = chunk.getMiddleBlockZ();
+			int y = context.chunkGenerator().getFirstOccupiedHeight(mx, mz, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+			Holder<Biome> here = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(mx), QuartPos.fromBlock(y), QuartPos.fromBlock(mz));
+			if (here.is(BiomeTags.IS_RIVER) || here.is(BiomeTags.IS_OCEAN) || here.is(BiomeTags.IS_BEACH)) {
+				return Optional.empty();
+			}
+			List<Part> all = this.parts;
+			StructurePiecesBuilder pieces = new StructurePiecesBuilder();
+			int middleFloor = y;
+			for (Part part : all) {
+				StructureTemplate template = manager.get(part.template()).orElse(null);
+				if (template == null) {
+					return Optional.empty();
+				}
+				Vec3i size = template.getSize();
+				BlockPos off = new BlockPos(part.dx(), 0, part.dz()).rotate(rotation);
+				int cx = mx + off.getX(), cz = mz + off.getZ();
+				BlockPos corner = new BlockPos(cx - size.getX() / 2, 0, cz - size.getZ() / 2);
+				BoundingBox foot = template.getBoundingBox(settings(rotation, size, 1.0F), corner);
+				if (Math.abs(foot.minX() - mx) > CITY_REACH || Math.abs(foot.maxX() - mx) > CITY_REACH || Math.abs(foot.minZ() - mz) > CITY_REACH
+					|| Math.abs(foot.maxZ() - mz) > CITY_REACH) {
+					return Optional.empty();
+				}
+				int floor = level(context, foot, this.wet, CITY_SLOPE);
+				if (floor == Integer.MIN_VALUE) {
+					return Optional.empty();
+				}
+				if (part == all.getFirst()) {
+					middleFloor = floor;
+				}
+				pieces.addPiece(new Piece(manager, part.template(), corner.atY(floor - 1 - part.ground()), rotation, this.integrity));
+			}
+			return Optional.of(new GenerationStub(new BlockPos(mx, middleFloor, mz), com.mojang.datafixers.util.Either.right(pieces)));
 		}
 
 		@Override
@@ -172,8 +238,21 @@ final class ReadySteadings {
 		}
 	}
 
-	/** The ground's middle height (first free block) under {@code foot}, if level enough and dry (or {@code wet}); else MIN_VALUE. */
+	/** One more building of a site: its template, how high the ground stands in it, its middle's offset from the site's. */
+	record Part(Identifier template, int ground, int dx, int dz) {
+		static final Codec<Part> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Identifier.CODEC.fieldOf("template").forGetter(Part::template),
+			Codec.INT.fieldOf("ground").forGetter(Part::ground),
+			Codec.INT.fieldOf("dx").forGetter(Part::dx),
+			Codec.INT.fieldOf("dz").forGetter(Part::dz)).apply(i, Part::new));
+	}
+
 	private static int level(Structure.GenerationContext context, BoundingBox foot, boolean wet) {
+		return level(context, foot, wet, MAX_SLOPE);
+	}
+
+	/** The ground's middle height (first free block) under {@code foot}, if within {@code slope} of level and dry (or {@code wet}); else MIN_VALUE. */
+	private static int level(Structure.GenerationContext context, BoundingBox foot, boolean wet, int slope) {
 		ChunkGenerator generator = context.chunkGenerator();
 		List<Integer> heights = new ArrayList<>();
 		int step = Math.max(6, Math.max(foot.getXSpan(), foot.getZSpan()) / 6);
@@ -187,7 +266,7 @@ final class ReadySteadings {
 			}
 		}
 		heights.sort(Integer::compare);
-		if (heights.isEmpty() || heights.getLast() - heights.getFirst() > MAX_SLOPE) {
+		if (heights.isEmpty() || heights.getLast() - heights.getFirst() > slope) {
 			return Integer.MIN_VALUE;
 		}
 		return heights.get(heights.size() / 2);
@@ -208,23 +287,38 @@ final class ReadySteadings {
 	}
 
 	/** Turned about the template's middle, so the homestead stays on its chunk whichever way it faces. */
-	private static StructurePlaceSettings settings(Rotation rotation, Vec3i size) {
-		return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE)
+	private static StructurePlaceSettings settings(Rotation rotation, Vec3i size, float integrity) {
+		StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE)
 			.setRotationPivot(new BlockPos(size.getX() / 2, 0, size.getZ() / 2))
 			.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
 			.setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING)
 			.setFinalizeEntities(true);
+		if (integrity < 1.0F) {
+			// (a ruin: some of every stone mossed or cracked, and blocks fallen here and there)
+			settings.addProcessor(new RuleProcessor(List.of(
+				new ProcessorRule(new RandomBlockMatchTest(Blocks.STONE_BRICKS, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.MOSSY_STONE_BRICKS.defaultBlockState()),
+				new ProcessorRule(new RandomBlockMatchTest(Blocks.STONE_BRICKS, 0.2F), AlwaysTrueTest.INSTANCE, Blocks.CRACKED_STONE_BRICKS.defaultBlockState()),
+				new ProcessorRule(new RandomBlockMatchTest(Blocks.COBBLESTONE, 0.4F), AlwaysTrueTest.INSTANCE, Blocks.MOSSY_COBBLESTONE.defaultBlockState()),
+				new ProcessorRule(new RandomBlockMatchTest(Blocks.MUD_BRICKS, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.PACKED_MUD.defaultBlockState()),
+				new ProcessorRule(new RandomBlockMatchTest(Blocks.SMOOTH_SANDSTONE, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.SANDSTONE.defaultBlockState()))));
+			settings.addProcessor(new BlockRotProcessor(integrity));
+		}
+		return settings;
 	}
 
 	/** The homestead itself: its template as cut (its household and animals are the template's own entities). */
 	public static final class Piece extends TemplateStructurePiece {
-		Piece(StructureTemplateManager manager, Identifier id, BlockPos origin, Rotation rotation) {
-			super(PIECE, 0, manager, id, id.toString(), settings(rotation, manager.getOrCreate(id).getSize()), origin);
+		private final float integrity;
+
+		Piece(StructureTemplateManager manager, Identifier id, BlockPos origin, Rotation rotation, float integrity) {
+			super(PIECE, 0, manager, id, id.toString(), settings(rotation, manager.getOrCreate(id).getSize(), integrity), origin);
+			this.integrity = integrity;
 		}
 
 		Piece(StructureTemplateManager manager, CompoundTag tag) {
 			super(PIECE, tag, manager, id -> settings(Rotation.values()[Math.floorMod(tag.getIntOr("rotation", 0), Rotation.values().length)],
-				manager.getOrCreate(id).getSize()));
+				manager.getOrCreate(id).getSize(), tag.getFloatOr("integrity", 1.0F)));
+			this.integrity = tag.getFloatOr("integrity", 1.0F);
 		}
 
 		/** The template it was cut from ({@code ns:path}). */
@@ -236,6 +330,7 @@ final class ReadySteadings {
 		protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
 			super.addAdditionalSaveData(context, tag);
 			tag.putInt("rotation", this.placeSettings.getRotation().ordinal());
+			tag.putFloat("integrity", this.integrity);
 		}
 
 		@Override
