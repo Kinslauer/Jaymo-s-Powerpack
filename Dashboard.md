@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 13:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 13:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,8 +21,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3868 accessibility 2 - hold a key instead of mashing, mouse-button holds, Left Alt only dodges when bound (Powers, Kingdoms, Kitchen, 2026-12-19)
+- [ ] #3867 Every film can be skipped, a Films setting, and Reduced motion cuts instead of sweeping (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3866 accessibility 1 - Flashes setting, violet unblockable cues, colour-blind fight colours, subtitles, Accessibility section (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3865 Menus and HUD plates follow High Contrast (Powers, Kingdoms, Kitchen, 2026-12-19)
+- [ ] #3864 Darkening edges follow the Darkness Effect slider (Powers, 2026-12-19)
 - [ ] #3863 Our warps and hazes follow the Distortion Effects slider (Powers, Kingdoms, Kitchen, 2026-12-19)
 - [ ] #3862 A blow you take kicks your view only as much as Damage Tilt allows (Powers, Kitchen, 2026-12-19)
 - [ ] #3861 Reduced motion stills the flier's tremble, hover sway and barrel roll view (Powers, 2026-12-19)
@@ -78,10 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3806 Newcomers fill empty homes, and travellers stay where there's room (Kingdoms, 2026-12-19)
 - [ ] #3805 Castles seized by bandits or a pretender, and taken back (Kingdoms, 2026-12-19)
 - [ ] #3804 Old age spaced out, and arrests that put people first (Kingdoms, 2026-12-19)
-- [ ] #3803 The wild lost castle: a garrisoned castle far out, a cartographer's map, a fief or a crown once cleared (Kingdoms, 2026-12-19)
-- [ ] #3802 Grand castles: a castle beside every new capital, pattern-book castles in castle towns, portal room a vault (Kingdoms, 2026-12-19)
-- [ ] #3801 Quiet places that aren't the Unlit's (Kingdoms, 2026-12-19)
-- …and 1725 older ones.
+- …and 1728 older ones.
 
 ## Health
 
