@@ -17522,3 +17522,13 @@ Andy's grand castle pick k2 (2026-12-19): "Port the ones that fit now".
 - The Master of the Abyss (Demon Lord), Z Fighter tyrants, Future mechs and Sky Tears kept their boss bar on your screen after you died, went to another dimension, or their chunk unloaded; it stayed until the boss died or you logged out. They now drop it when you stop seeing them, as the Aether bosses already did (`stopSeenByPlayer`).
 - The room and fight bars (ruin bosses, Reef King, web hive boss, Z Fighter invasions, Malgrin) now take off anyone who died or left the level (`core/BossBars.prune`).
 - Built by PR checks; not played.
+
+## 0.36.90 (2026-12-19): Quicksoil's speed cap costs less each tick (#3838)
+
+- The server's quicksoil check gathered every entity within 48 blocks of each player into a new set every tick, in every dimension, to slow the rare fast one on quicksoil. The search now keeps only entities on the ground and moving faster than the cap, so a normal tick builds nothing (`aether/QuicksoilSpeed`). Nothing changes in play.
+- Built by PR checks; not played.
+
+## 0.36.91 (2026-12-19): The caravan's sleeping giant snores again (#3840)
+
+- The sleeping giant on a Z Fighter caravan escort was meant to snore every 2 seconds but, in most sessions, never did: the check used the world's game time inside a walk paced by the server's tick count. It now uses the server's tick count (`power/zfighter/ZFighterEscorts`).
+- Built by PR checks; not played.

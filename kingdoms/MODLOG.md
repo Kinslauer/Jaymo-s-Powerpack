@@ -28199,3 +28199,19 @@ As a host musters for a field battle (its camp the evening before, or drawing up
 - The pack's ocean monuments are now YUNG's rebuilt ones (Better Ocean Monuments), and the base game's no longer
   appear. When the Explorer wayfarer names an ocean monument, it is now one of those.
 - Built; not played.
+
+## 0.23.51 (2026-12-19): Timers that only worked in some sessions now work every session (#3839)
+
+- Twenty checks ran inside a handler paced by the server's tick count but tested the world's game time. The two clocks are a fixed, random distance apart each session, so these mostly never fired: steading folk never set out on trade trips, a companion never walked to its seat by the fire (so never asked), vampire mobs never went to their coffins, camp lookouts never dozed, camp work parties never swung or made a sound, a steading's larder chests were read once per session, an envoy who drifted far from the far court's hall was never walked back, a beaten rival's "downed" line never played, and Ki and horsemanship clean-ups never ran. A searching MCA guard's patrol kept pulling it off the search. Envoys, couriers, camp searchers, captors, vigil keepers, mill horses, steading travellers and alerted guards lost their regular re-path toward a moving target. Each now tests the server's tick count, the clock its handler is paced by.
+- `SteadingTrips`, `FireAsks`, `creatures/OldRules`, `GuardWatch`, `Steadings`, `Envoys`, `TwoStrangers`, `KiArts`, `equestrian/Horsemanship`, `CampNights`, `CaptorRounds`, `Vigils`, `MillHorses`, `Couriers`, `TownAlert`, `CampPosts`, `CampOutings`.
+- Built by PR checks; not played.
+
+## 0.23.52 (2026-12-19): A hearing's end sends only its own realm's ruler back up (#3841)
+
+- When one player's hearing ended (or they logged off mid-hearing), every ruler sitting on any bench was sent back, even with another player's hearing, another realm's hearing or a crook's court still going there; that ruler then wasn't brought back for the rest of it. Rulers on the bench are now kept by realm, and one goes back only when no player's hearing and no crook's court is left in that realm (`Hearings`, `Arrests.inCourt`).
+- Built by PR checks; not played.
+
+## 0.23.53 (2026-12-19): Leaving a world while in the stocks no longer pins you in the next one (#3842)
+
+- Singleplayer: quitting to the title screen while in the stocks kept you on the stocks list, so the next world you opened in the same game teleported you to the old stocks' spot every tick and blocked attacking, using and breaking until its time ran out. The stocks are now emptied when the server stops (`Stocks.clear`).
+- Built by PR checks; not played.
