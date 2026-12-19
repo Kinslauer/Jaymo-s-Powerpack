@@ -72,6 +72,12 @@ public final class Replies {
 	private static final List<Topic> TOPICS = new ArrayList<>();
 	/** "villager/player" → the day they were last heard out. */
 	private static final Map<String, Long> HEARD = new HashMap<>();
+	/** The server stopped: who was heard out when doesn't carry into the next world opened (JaymosKingdoms). */
+	static void clear() {
+		HEARD.clear();
+		OFFERS.clear();
+	}
+
 	/** (Andy 2026-12-09, f2) An answer that is an offer: put to the player once the talk has closed ({@link #offer}). */
 	private static final Map<UUID, java.util.function.Consumer<ServerPlayer>> OFFERS = new HashMap<>();
 

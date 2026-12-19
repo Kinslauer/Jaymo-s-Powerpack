@@ -1926,6 +1926,8 @@ public final class JaymosKingdoms implements ModInitializer {
 			Wardens.clear();
 			Crowns.clear();
 			Focus.clear();
+			Replies.clear();
+			Persuasion.clear();
 		});
 	}
 }
