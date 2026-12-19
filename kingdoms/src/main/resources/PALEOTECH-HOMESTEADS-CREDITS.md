@@ -1,6 +1,6 @@
 # PaleoTech homesteads credits
 
-Four of **PaleoTech**'s Simple Starters maps, by **PaleoTech**:
+Five of **PaleoTech**'s Simple Starters maps, by **PaleoTech**:
 - **Rustic Farm**, https://www.curseforge.com/minecraft/worlds/rustic-farm-simple-starters-a-realistic-survival
   (CurseForge file 7520545, "ForgeJava_SSs_Rustic_Farm.zip"): `ready_steadings/ranch.nbt`.
 - **Blooming Breeze**, https://www.curseforge.com/minecraft/worlds/blooming-breeze-simple-starters-colorful-steampunk
@@ -10,6 +10,8 @@ Four of **PaleoTech**'s Simple Starters maps, by **PaleoTech**:
   (CurseForge file 6128126, "SSs_Mountain_Mill_Forge.zip"): `ready_steadings/mountain_mill.nbt`.
 - **Forgotten Manor**, https://www.curseforge.com/minecraft/worlds/forgotten-manor-an-abandoned-haunted-halloween
   (CurseForge file 7435289, "SSs_Forgotten_Manor_Java.zip"): `fen_manor/fen_manor.nbt`.
+- **Steampunk Isle**, https://www.curseforge.com/minecraft/worlds/steampunk-isle-simple-starters-create-factory-base
+  (CurseForge file 6166662, "SSs_Steampunk Factory.zip"): `steel_works/steel_works.nbt`.
 
 Two of PaleoTech's World Wonders maps, built by **PaleoTech** with **SevenScroll** (the jungle city's houses by
 **featxeven**):
@@ -27,7 +29,8 @@ featxeven included.
 
 Shipped as the `jaymoskingdoms:ranch_steading`, `jaymoskingdoms:windmill_steading` and `jaymoskingdoms:mountain_mill`
 homesteads (`ReadySteadings`), as the haunted `jaymoskingdoms:fen_manor` (`HauntedManors`), as the ruined `jaymoskingdoms:old_jungle_city`
-(`JungleCities`), and as the living `jaymoskingdoms:high_citadel` (`HighCitadels`).
+(`JungleCities`), as the living `jaymoskingdoms:high_citadel` (`HighCitadels`), and as the richest steel realm's steel
+works (`SteelWorks`, raised in play beside its town).
 
 What we changed:
 - Cut each homestead alone out of its map: Rustic Farm's barn, fields and corral (x -1072 to -996, y 58 to 91,
@@ -40,6 +43,8 @@ What we changed:
   The citadel's hill with everything on it (x -168 to 91, y 80 to 171, z -135 to 64): the hill's own rock kept only as
   its top three blocks (the game fills stone under them as it places the hill), the buildings on its southern foot and
   the theatre past them left out (they stand outside what one structure can hold), the hill's eastern end cut short.
+  Steampunk Isle's factory with its smokestacks and glasshouse, from its hilltop floor up (x 60 to 110, y 92 to 157, z 64
+  to 123); the island, its cliffs and paths, the dock, the pastures and the trial chamber under it left out.
   The map's land round them, its terracing, river, lake and everything past two blocks from the buildings' grounds are
   left out.
 - Trees standing mostly outside the grounds taken out (the mill and the manor keep their own trees whole).
