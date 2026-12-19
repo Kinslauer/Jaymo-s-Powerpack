@@ -105,10 +105,11 @@ public final class UnlitCrypts {
 	/**
 	 * One held place: its start chunk, whether it's an altar, its rite room's heart, the chest of what they've taken (or
 	 * the origin: none), the cells' lock (0: none), where a prisoner stands in each cell, who holds it, who of them has
-	 * fallen, when it was cleared (-1: it stands) and how often it has been manned.
+	 * fallen, when it was cleared (-1: it stands), how often it has been manned, and how many of the dead have been brought
+	 * in to it (dug up by a procession, {@link UnlitProcessions}, or sold them, {@link UnlitTalk}).
 	 */
 	public record Held(long key, boolean altar, BlockPos rite, BlockPos chest, long lock, List<BlockPos> cells, List<String> people,
-		List<String> fallen, long cleared, int times) {
+		List<String> fallen, long cleared, int times, int bodies) {
 		static final Codec<Held> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.LONG.fieldOf("key").forGetter(Held::key),
 				Codec.BOOL.fieldOf("altar").forGetter(Held::altar),
@@ -119,7 +120,8 @@ public final class UnlitCrypts {
 				Codec.STRING.listOf().fieldOf("people").forGetter(Held::people),
 				Codec.STRING.listOf().fieldOf("fallen").forGetter(Held::fallen),
 				Codec.LONG.fieldOf("cleared").forGetter(Held::cleared),
-				Codec.INT.fieldOf("times").forGetter(Held::times))
+				Codec.INT.fieldOf("times").forGetter(Held::times),
+				Codec.INT.optionalFieldOf("bodies", 0).forGetter(Held::bodies))
 			.apply(i, Held::new));
 
 		boolean standing() {
@@ -180,7 +182,28 @@ public final class UnlitCrypts {
 			cleared = world.getGameTime();
 			JaymosKingdoms.LOGGER.info("The Unlit's hold at {} is cleared", h.rite().toShortString());
 		}
-		put(world, new Held(h.key(), h.altar(), h.rite(), h.chest(), h.lock(), h.cells(), h.people(), List.copyOf(fallen), cleared, h.times()));
+		put(world, new Held(h.key(), h.altar(), h.rite(), h.chest(), h.lock(), h.cells(), h.people(), List.copyOf(fallen), cleared, h.times(), h.bodies()));
+	}
+
+	/** The crypts that stand (not altars, not cleared), on the Overworld. */
+	static List<Held> standing(ServerLevel level) {
+		List<Held> out = new ArrayList<>();
+		for (Held h : all(Factions.level(level.getServer()))) {
+			if (!h.altar() && h.standing() && h.times() > 0) {
+				out.add(h);
+			}
+		}
+		return out;
+	}
+
+	/** {@code n} more of the dead brought in to {@code key}'s crypt. */
+	static void brought(ServerLevel level, long key, int n) {
+		ServerLevel world = Factions.level(level.getServer());
+		Held h = get(world, key);
+		if (h != null && n > 0) {
+			put(world, new Held(h.key(), h.altar(), h.rite(), h.chest(), h.lock(), h.cells(), h.people(), h.fallen(), h.cleared(), h.times(),
+				h.bodies() + n));
+		}
 	}
 
 	// ---- finding them ------------------------------------------------------------------------------------------------------
@@ -342,7 +365,7 @@ public final class UnlitCrypts {
 		RandomSource random = level.getRandom();
 		List<Part> parts = parts(level, start);
 		if (parts.isEmpty()) {
-			put(level, new Held(key, altar, start.getBoundingBox().getCenter(), BlockPos.ZERO, 0L, List.of(), List.of(), List.of(), 0L, 0));
+			put(level, new Held(key, altar, start.getBoundingBox().getCenter(), BlockPos.ZERO, 0L, List.of(), List.of(), List.of(), 0L, 0, 0));
 			return;
 		}
 		Part rite = rite(parts);
@@ -373,7 +396,7 @@ public final class UnlitCrypts {
 			bedrolls(level, parts, rite, used, random);
 		}
 		List<String> people = garrison(level, parts, rite, heart, key, altar, tier, lock, used, random);
-		put(level, new Held(key, altar, heart, chest, lock, cells, people, List.of(), -1L, 1));
+		put(level, new Held(key, altar, heart, chest, lock, cells, people, List.of(), -1L, 1, 0));
 		JaymosKingdoms.LOGGER.info("The Unlit hold the {} at {}: {} of them, {} cells", altar ? "altar" : "crypt", heart.toShortString(), people.size(), cells.size());
 	}
 
@@ -394,7 +417,7 @@ public final class UnlitCrypts {
 			}
 		}
 		List<String> people = garrison(level, parts, rite, h.rite(), h.key(), false, tier, h.lock(), used, random);
-		put(level, new Held(h.key(), false, h.rite(), h.chest(), h.lock(), h.cells(), people, List.of(), -1L, h.times() + 1));
+		put(level, new Held(h.key(), false, h.rite(), h.chest(), h.lock(), h.cells(), people, List.of(), -1L, h.times() + 1, h.bodies()));
 		JaymosKingdoms.LOGGER.info("The Unlit take back the crypt at {}", h.rite().toShortString());
 	}
 
@@ -748,11 +771,29 @@ public final class UnlitCrypts {
 	/** Someone taken from the nearest settlement held at {@code at}: a scholar or priest more often than not (d1). */
 	private static void captive(ServerLevel level, BlockPos at, RandomSource random) {
 		Faction home = Captives.nearestSettlement(level.getServer(), at);
-		Villager v = Captives.take(level, at, home);
-		if (v != null && random.nextFloat() < LEARNED_CAPTIVE) {
+		// (their town is told, but not where: d6)
+		Villager v = Captives.take(level, at, home, false);
+		if (v == null) {
+			return;
+		}
+		if (random.nextFloat() < LEARNED_CAPTIVE) {
 			v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(),
 				random.nextBoolean() ? VillagerProfession.LIBRARIAN : VillagerProfession.CLERIC));
 		}
+		missed(level, home, v);
+	}
+
+	/**
+	 * (d6) {@code v} is missed at {@code home}: the town's trouble (a rescue on its board, from the wilds) and word that goes
+	 * round ("{@code unlit_missing}": who, and that it was at night), told from the town itself, never from where they're
+	 * held.
+	 */
+	static void missed(ServerLevel level, @Nullable Faction home, Villager v) {
+		if (home == null || Havens.is(level.getServer(), home)) {
+			return;
+		}
+		TownTroubles.missing(level, home, v, home.seat(), false);
+		RoadWord.word(level, "unlit_missing", "@" + v.getName().getString(), home.name(), "", "", home.seat(), 0);
 	}
 
 	/**
@@ -770,8 +811,12 @@ public final class UnlitCrypts {
 			return false;
 		}
 		Faction home = null;
-		if (body instanceof Villager) {
-			home = Captives.nearestSettlement(level.getServer(), cell);
+		if (body instanceof Villager v) {
+			// (their own town, where it can be told; else the nearest)
+			home = Scraps.homeOf(level, v);
+			if (home == null) {
+				home = Captives.nearestSettlement(level.getServer(), cell);
+			}
 			if (home == null) {
 				return false;
 			}
@@ -790,9 +835,88 @@ public final class UnlitCrypts {
 			v.stopSleeping();
 			v.teleportTo(at.x, at.y, at.z);
 			Captives.hold(level, v, home);
+			missed(level, home, v);
 		}
+		shut(level, h, cell);
 		level.playSound(null, cell, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
 		return true;
+	}
+
+	/** (d7, {@link UnlitTalk}) The crypt whose cell {@code player} stands in, or null. */
+	static @Nullable Held cellOf(ServerLevel level, LivingEntity who) {
+		if (level != Factions.level(level.getServer())) {
+			return null;
+		}
+		for (Held h : all(level)) {
+			for (BlockPos c : h.cells()) {
+				if (Vec3.atBottomCenterOf(c).distanceToSqr(who.position()) <= 2.5 * 2.5) {
+					return h;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * (d7) {@code player}'s cell of {@code h} is opened: its lock off, its door swung back. The lock is put back on the cell
+	 * when the next one is put in it ({@link #take}).
+	 */
+	static void open(ServerLevel level, Held h, LivingEntity who) {
+		for (BlockPos c : h.cells()) {
+			if (Vec3.atBottomCenterOf(c).distanceToSqr(who.position()) > 2.5 * 2.5) {
+				continue;
+			}
+			BlockPos door = doorOf(level, c);
+			if (door == null) {
+				return;
+			}
+			Locks.Fitted f = Locks.raw(level, door);
+			if (f != null) {
+				Locks.put(level, door, new Locks.Fitted(f.key(), f.kind(), f.level(), f.faction(), false, f.night()));
+			}
+			BlockState state = level.getBlockState(door);
+			if (state.getBlock() instanceof DoorBlock) {
+				level.setBlock(door, state.setValue(DoorBlock.OPEN, true), Block.UPDATE_CLIENTS);
+				swing(level, door.above(), true);
+				level.playSound(null, door, net.minecraft.sounds.SoundEvents.WOODEN_DOOR_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
+			}
+			return;
+		}
+	}
+
+	private static void swing(ServerLevel level, BlockPos upper, boolean open) {
+		BlockState state = level.getBlockState(upper);
+		if (state.getBlock() instanceof DoorBlock) {
+			level.setBlock(upper, state.setValue(DoorBlock.OPEN, open), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/** The lower half of the door of the cell whose back is {@code cell}, or null if it's gone. */
+	private static @Nullable BlockPos doorOf(ServerLevel level, BlockPos cell) {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			BlockPos door = cell.relative(d, 2);
+			if (level.getBlockState(door).getBlock() instanceof DoorBlock && level.getBlockState(door).getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+				return door;
+			}
+		}
+		return null;
+	}
+
+	/** The cell's door, shut and locked again (someone put in it). */
+	private static void shut(ServerLevel level, Held h, BlockPos cell) {
+		BlockPos door = doorOf(level, cell);
+		if (door == null || h.lock() == 0L) {
+			return;
+		}
+		Locks.Fitted f = Locks.raw(level, door);
+		if (f != null && !f.locked()) {
+			Locks.put(level, door, new Locks.Fitted(f.key(), f.kind(), f.level(), f.faction(), true, f.night()));
+		}
+		BlockState state = level.getBlockState(door);
+		if (state.getValue(DoorBlock.OPEN)) {
+			level.setBlock(door, state.setValue(DoorBlock.OPEN, false), Block.UPDATE_CLIENTS);
+			swing(level, door.above(), false);
+		}
 	}
 
 	/** (d1) What {@code player} carried that's written (books, Chronicle pages, notes) goes to the rite room's chest. */

@@ -1871,6 +1871,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CordonMen.register();
 		Unlit.register();
 		UnlitCrypts.register();
+		UnlitProcessions.register();
+		UnlitTalk.register();
 		AwakenedStrangers.register();
 		// the Wither's coming: the sky stays dark while one lives, it wrecks what was built first, and its fight
 		com.jaymoskingdoms.wither.WitherFight.register();

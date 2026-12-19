@@ -427,8 +427,10 @@ public final class Unlit {
 			Comrades.stand(m);
 			target = null;
 		}
+		boolean walking = UnlitProcessions.member(m);
 		if (target == null) {
-			LivingEntity foe = foe(level, m);
+			// (d2) out on a procession they go only for the lone and the drunk, not the whole of a village
+			LivingEntity foe = walking ? UnlitProcessions.prey(level, m) : foe(level, m);
 			if (foe != null) {
 				Comrades.aim(m, foe);
 				target = foe;
@@ -454,6 +456,10 @@ public final class Unlit {
 			return;
 		}
 		waveBy(level, m);
+		if (walking) {
+			// (the procession walks them: UnlitProcessions)
+			return;
+		}
 		Long post = m.getAttached(POST);
 		if (post != null && m.getNavigation().isDone()) {
 			BlockPos home = BlockPos.of(post);
@@ -546,6 +552,8 @@ public final class Unlit {
 		}
 		if (UnlitCrypts.take(level, holds, body)) {
 			say(level, m, "take", TAKE_LINES, COLOR);
+			// (one taken: a procession turns for home)
+			UnlitProcessions.took(m);
 		}
 		return true;
 	}
@@ -694,7 +702,7 @@ public final class Unlit {
 		}
 		m.setAttached(FALLEN, true);
 		Long holds = m.getAttached(HOLDS);
-		if (holds != null) {
+		if (holds != null && !UnlitProcessions.member(m)) {
 			UnlitCrypts.fell(level, holds, m.getUUID());
 		}
 		Long key = m.getAttached(KEY);
