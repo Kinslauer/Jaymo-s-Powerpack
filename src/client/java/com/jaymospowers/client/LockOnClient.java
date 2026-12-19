@@ -78,6 +78,17 @@ import org.jspecify.annotations.Nullable;
  * that by hand and a fight's lock lets go at once, so a swing hits whoever you look at again; the social lock keeps its 1.5 s
  * before it lets go, but never pulls you back either. A target that moves out of the deadzone by itself, while your hand is
  * still, is still followed: only your own turning breaks it.
+ * <p>Andy (2026-12-18): "outside combat mode, holding middle mouse should put you in hails mode, bringing the dot on screen
+ * while you hold, and the dot magnetizes to whatever you can hail, it floats within a 30% deadzone of the crosshair, and moves
+ * if you drag your fov". Out of combat mode the key is held, not pressed ({@link #holding}): a white dot shows at the
+ * crosshair and snaps to the nearest one you can hail ({@link #hailable}, within {@link #HAIL_RANGE}) inside a circle round
+ * the crosshair {@link #ZONE_SHARE} of the screen wide, gliding over ({@link #GLIDE_MS}) and keeping to the one it's on
+ * until another is clearly nearer ({@link #STICK}). Whoever it rests on is held by the social lock at once, so Kingdoms'
+ * wheel stands beside the dot while you hold; letting go keeps them held (nobody under the dot, nothing is). A quick tap
+ * is a short hold; with nobody to hail in the zone, a tap on a monster near the crosshair locks it and turns combat mode
+ * on as before. The social lock never pulls the camera now: the dot follows them across the screen as you turn, and once
+ * they're out of the zone for {@link #AWAY_TICKS} the hail lets go. It holds through grates, glass and a thin wall
+ * ({@code HailSight}); behind a wall, where you can't see them, the dot is a hollow ring. Combat mode is as it was.
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymospowers.lock_on";
@@ -133,6 +144,19 @@ public final class LockOnClient {
 	/** The dot's outline, so it shows on snow and sky. */
 	static final int DOT_EDGE = 0x90000000;
 
+	/** (Andy 2026-12-18) The hail zone: a circle round the crosshair this share of the screen's width across. */
+	static final double ZONE_SHARE = 0.30;
+	/** The hail dot snaps to those within this many blocks (Kingdoms' hail range, 12, and its slack). */
+	static final double HAIL_RANGE = 14.0;
+	/** Someone else takes the hail dot from the one it's on only when nearer the crosshair by this share of the zone's radius. */
+	static final double STICK = 0.25;
+	/** How long the hail dot glides from where it was onto someone new. */
+	static final long GLIDE_MS = 100L;
+	/**
+	 * (Andy 2026-12-18, pick z3) Whom the hail dot snaps to: whoever the hail wheel opens for (a social lock's sort, {@link #social};
+	 * Kingdoms' people, players, its folk, animals), awake, on their feet, and not set on a fight with you.
+	 */
+	public static Predicate<LivingEntity> hailable = LockOnClient::hailableByDefault;
 	/** Whether a lock on this one may stay the social one (Kingdoms widens it to its own folk); a lock on anything else is a fight's. */
 	public static Predicate<LivingEntity> social = LockOnClient::socialByDefault;
 	/**
@@ -168,6 +192,14 @@ public final class LockOnClient {
 
 	private static KeyMapping key;
 	private static int locked = -1;
+	/** (Andy 2026-12-18) The key held down out of combat mode: the hail dot snaps to whoever is nearest in the zone. */
+	private static boolean holding;
+	/** The social lock's one is behind a thin wall (heard, not seen): the dot is a hollow ring. */
+	private static boolean throughWall;
+	/** The hail dot's glide: onto whom, from where on the screen, since when; and where it was last drawn. */
+	private static int glideFor = -1;
+	private static float glideX, glideY, drawnX = -1.0F, drawnY = -1.0F;
+	private static long glideAt;
 	private static int blind;
 	/** The region he picked (kept across a swap when the new target has it; the torso when it hasn't). */
 	private static Region region = Region.TORSO;
@@ -214,6 +246,7 @@ public final class LockOnClient {
 			ClientPlayNetworking.send(new LockOn.Packet(-1, Region.TORSO.ordinal()));
 		}
 		locked = -1;
+		throughWall = false;
 		blind = 0;
 		eased = false;
 		freeLook = 0;
@@ -312,6 +345,16 @@ public final class LockOnClient {
 		return guardDown >= 0 && guardDown == locked;
 	}
 
+	/** Whom the hail dot snaps to: one the social lock may hold, awake, up, and not fighting you (a talking foe, yes). */
+	private static boolean hailableByDefault(LivingEntity e) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (PARLEY.contains(e.getId())) {
+			return true;
+		}
+		return social.test(e) && !e.isSleeping() && !com.jaymospowers.core.wounds.Downed.isDowned(e)
+			&& (player == null || !foe(player, e) || e.getId() == guardDown);
+	}
+
 	/** Without Kingdoms: people, villagers and their like, and anything that isn't a monster. */
 	private static boolean socialByDefault(LivingEntity e) {
 		return e instanceof Player || e instanceof AbstractIllager || e instanceof Witch || e instanceof AbstractPiglin || !(e instanceof Enemy);
@@ -336,7 +379,19 @@ public final class LockOnClient {
 		while (key.consumeClick()) {
 			pressed = true;
 		}
+		if (holding && (!key.isDown() || !FightingClient.off() || minecraft.gui.screen() != null || player.isSpectator())) {
+			// let go (or combat mode came on, or a screen opened): whoever the dot is on stays held
+			holding = false;
+		}
+		if (holding) {
+			snap(minecraft, player);
+		}
 		if (!pressed || minecraft.gui.screen() != null || player.isSpectator()) {
+			return;
+		}
+		if (FightingClient.off()) {
+			// (Andy 2026-12-18) out of combat mode: hold for the hail dot; a tap is a short hold
+			hold(minecraft, player);
 			return;
 		}
 		if (locked >= 0) {
@@ -355,6 +410,93 @@ public final class LockOnClient {
 			region = Region.TORSO;
 			lock(pick);
 		}
+	}
+
+	/**
+	 * The hail key pressed out of combat mode: the dot comes up and snaps at once. Nobody to hail in the zone, but a monster
+	 * (or someone set on a fight) near the crosshair: that one is locked as before, and combat mode comes on for it.
+	 */
+	private static void hold(Minecraft minecraft, LocalPlayer player) {
+		if (snapTarget(minecraft, player, -1) == null) {
+			LivingEntity foe = pick(minecraft, player);
+			if (foe != null && foe(player, foe)) {
+				holding = false;
+				region = Region.TORSO;
+				lock(foe);
+				return;
+			}
+		}
+		holding = true;
+		snap(minecraft, player);
+		// (a tap: pressed and let go within the tick, so it's over already, the one under the dot held)
+		holding = key.isDown();
+	}
+
+	/** While the hail key is held: the social lock goes to whoever the dot snaps to, or lets go with nobody under it. */
+	private static void snap(Minecraft minecraft, LocalPlayer player) {
+		LivingEntity on = snapTarget(minecraft, player, locked);
+		if (on == null) {
+			if (locked >= 0) {
+				release(true);
+			}
+		} else if (on.getId() != locked) {
+			region = Region.TORSO;
+			lock(on);
+		}
+	}
+
+	/**
+	 * The one to hail nearest the crosshair on the screen inside the zone ({@link #ZONE_SHARE}), or null; {@code current}
+	 * (the one the dot is on, or -1) keeps it unless someone else is nearer by {@link #STICK} of the zone's radius.
+	 */
+	private static @Nullable LivingEntity snapTarget(Minecraft minecraft, LocalPlayer player, int current) {
+		if (minecraft.level == null) {
+			return null;
+		}
+		int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
+		double radius = w * ZONE_SHARE / 2.0;
+		Vec3 eye = player.getEyePosition();
+		LivingEntity best = null, kept = null;
+		double bestAt = Double.MAX_VALUE, keptAt = Double.MAX_VALUE;
+		for (Entity entity : minecraft.level.getEntities(player, new AABB(eye, eye).inflate(HAIL_RANGE))) {
+			if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isSpectator()
+				|| living.getBoundingBox().getCenter().distanceTo(eye) > HAIL_RANGE || !hailable.test(living)) {
+				continue;
+			}
+			double at = offCentre(minecraft, LockOnRegions.point(living, Region.TORSO, eye), w, h);
+			if (at > radius || com.jaymospowers.core.HailSight.sight(player, living) == com.jaymospowers.core.HailSight.NONE) {
+				continue;
+			}
+			if (living.getId() == current) {
+				kept = living;
+				keptAt = at;
+			}
+			if (at < bestAt) {
+				best = living;
+				bestAt = at;
+			}
+		}
+		return kept != null && keptAt <= bestAt + STICK * radius ? kept : best;
+	}
+
+	/** How far {@code point} shows from the middle of the screen (gui pixels), or the greatest distance if behind you. */
+	private static double offCentre(Minecraft minecraft, Vec3 point, int w, int h) {
+		double[] at = toScreen(minecraft.gameRenderer.mainCamera(), point, w, h);
+		return at == null ? Double.MAX_VALUE : Math.hypot(at[0] - w / 2.0, at[1] - h / 2.0);
+	}
+
+	/** Where {@code point} shows on a screen {@code w} by {@code h} gui pixels, or null behind the camera. */
+	private static double @Nullable [] toScreen(Camera camera, Vec3 point, int w, int h) {
+		Vec3 d = point.subtract(camera.position());
+		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
+		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
+		if (z < 0.1) {
+			return null;
+		}
+		double x = d.x * left.x() + d.y * left.y() + d.z * left.z();
+		double y = d.x * up.x() + d.y * up.y() + d.z * up.z();
+		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+		return new double[] {w / 2.0 * (1.0 - x / z / (tan * w / h)), h / 2.0 * (1.0 - y / z / tan)};
 	}
 
 	/** The living thing (not the one locked) the crosshair is right on, nearest first, or null. */
@@ -571,12 +713,38 @@ public final class LockOnClient {
 			release(true);
 			return;
 		}
-		blind = player.hasLineOfSight(target) ? 0 : blind + 1;
+		if (soft()) {
+			// (Andy 2026-12-18) through grates and glass, and heard through a thin wall: HailSight
+			int sight = com.jaymospowers.core.HailSight.sight(player, target);
+			throughWall = sight == com.jaymospowers.core.HailSight.WALL;
+			blind = sight != com.jaymospowers.core.HailSight.NONE ? 0 : blind + 1;
+		} else {
+			throughWall = false;
+			blind = player.hasLineOfSight(target) ? 0 : blind + 1;
+		}
 		if (blind > BLIND_TICKS) {
 			release(true);
 			return;
 		}
 		if (minecraft.gui.screen() != null || minecraft.isPaused()) {
+			return;
+		}
+		if (soft()) {
+			// (Andy 2026-12-18, picks z5, z6) no pull on the camera out of combat mode: the dot follows them over the screen,
+			// and once they're out of the zone 1.5 s (turned from, or walked off) the hail lets go. While the key is held, the
+			// dot's snapping decides (snap)
+			eased = false;
+			freeLook = 0;
+			if (holding) {
+				away = 0;
+				return;
+			}
+			int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
+			boolean inZone = offCentre(minecraft, LockOnRegions.point(target, Region.TORSO, player.getEyePosition()), w, h) <= w * ZONE_SHARE / 2.0;
+			away = inZone ? 0 : away + 1;
+			if (away >= AWAY_TICKS) {
+				release(true);
+			}
 			return;
 		}
 		// turned by his own hand since the ease last set it: the camera is his for a moment
@@ -588,19 +756,9 @@ public final class LockOnClient {
 		boolean outside = !inDeadzone(player, target);
 		// a fight's lock, and his hand took the crosshair out of the deadzone (a flick, or still turning while the camera
 		// is his): it lets go at once, so he hits who he looks at. Out of it with his hand still, the target moved: followed
-		if (!soft() && outside && (turned || freeLook > 0 && handTurn > HAND_STILL_DEGREES)) {
+		if (outside && (turned || freeLook > 0 && handTurn > HAND_STILL_DEGREES)) {
 			release(true);
 			return;
-		}
-		// the social lock, and he's turned the camera off them himself: no easing back; 1.5 s of that and it lets go
-		if (soft() && (freeLook > 0 || away > 0) && outside) {
-			if (++away >= AWAY_TICKS) {
-				release(true);
-				return;
-			}
-			freeLook = Math.max(freeLook, 1);
-		} else {
-			away = 0;
 		}
 		if (freeLook > 0) {
 			freeLook--;
@@ -647,7 +805,20 @@ public final class LockOnClient {
 		dotY = -1;
 		markX = -1;
 		markY = -1;
-		if (target == null || player == null) {
+		if (player == null) {
+			return;
+		}
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
+		if (target == null) {
+			glideFor = -1;
+			if (holding) {
+				// (Andy 2026-12-18) the hail dot, held on nobody: at the crosshair
+				drawnX = w / 2.0F;
+				drawnY = h / 2.0F;
+				dot(graphics, w / 2, h / 2, DOT_EDGE, false);
+			} else {
+				drawnX = drawnY = -1.0F;
+			}
 			return;
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
@@ -655,29 +826,41 @@ public final class LockOnClient {
 		Region picked = LockOnRegions.fit(target, region);
 		// on the picked region, moved along with the body between ticks
 		Vec3 centre = LockOnRegions.point(target, picked, player.getEyePosition()).add(target.getPosition(partial).subtract(target.position()));
-		Vec3 d = centre.subtract(camera.position());
-		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
-		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
-		if (z < 0.1) {
+		double[] at = toScreen(camera, centre, w, h);
+		if (at == null) {
+			drawnX = drawnY = -1.0F;
 			return;
 		}
-		double x = d.x * left.x() + d.y * left.y() + d.z * left.z();
-		double y = d.x * up.x() + d.y * up.y() + d.z * up.z();
-		int w = graphics.guiWidth(), h = graphics.guiHeight();
-		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
-		int sx = (int)(w / 2.0 * (1.0 - x / z / (tan * w / h)));
-		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
+		int sx = (int) at[0];
+		int sy = (int) at[1];
 		markX = sx;
 		markY = sy;
-		// one small dot: white out of combat mode (its outline tinted by how tense they are), red in it (Andy, 2026-12-15)
-		int edge = soft() ? dotEdge.applyAsInt(target) : 0;
-		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, edge != 0 ? edge : DOT_EDGE);
-		graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? DOT_COLOR : FIGHT_DOT);
 		if (soft()) {
+			// (Andy 2026-12-18, pick z4) the hail dot glides onto someone new from where it was (the crosshair, or the last one)
+			long now = net.minecraft.util.Util.getMillis();
+			if (target.getId() != glideFor) {
+				glideFor = target.getId();
+				glideAt = now;
+				glideX = drawnX >= 0.0F ? drawnX : w / 2.0F;
+				glideY = drawnY >= 0.0F ? drawnY : h / 2.0F;
+			}
+			float t = Math.min(1.0F, (now - glideAt) / (float) GLIDE_MS);
+			sx = Math.round(Mth.lerp(t, glideX, (float) at[0]));
+			sy = Math.round(Mth.lerp(t, glideY, (float) at[1]));
+			drawnX = sx;
+			drawnY = sy;
+			// white, its outline tinted by how tense they are (Andy, 2026-12-15); a hollow ring behind a wall (pick g2)
+			int edge = dotEdge.applyAsInt(target);
+			dot(graphics, sx, sy, edge != 0 ? edge : DOT_EDGE, throughWall);
 			dotX = sx;
 			dotY = sy;
 			return;
 		}
+		glideFor = -1;
+		drawnX = drawnY = -1.0F;
+		// one small red dot in combat mode (Andy, 2026-12-15)
+		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
+		graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, FIGHT_DOT);
 		// a new target or region shows the region's name a moment; it fades a moment later (SHOWN_MS)
 		long now = net.minecraft.util.Util.getMillis();
 		if (target.getId() != shownFor || picked != shownRegion) {
@@ -694,5 +877,18 @@ public final class LockOnClient {
 			Component name = picked.displayName(BodyPlan.of(target));
 			graphics.centeredText(minecraft.font, name, sx, sy + DOT + 4, color);
 		}
+	}
+
+	/** The white hail dot at {@code x, y} with its {@code edge}; {@code hollow}, a ring (one heard through a wall, not seen). */
+	private static void dot(GuiGraphicsExtractor graphics, int x, int y, int edge, boolean hollow) {
+		if (hollow) {
+			// (a ring a size up, so its hole shows)
+			graphics.fill(x - DOT - 2, y - DOT - 2, x + DOT + 3, y + DOT + 3, edge);
+			graphics.fill(x - DOT - 1, y - DOT - 1, x + DOT + 2, y + DOT + 2, DOT_COLOR);
+			graphics.fill(x - DOT, y - DOT, x + DOT + 1, y + DOT + 1, edge);
+			return;
+		}
+		graphics.fill(x - DOT - 1, y - DOT - 1, x + DOT + 2, y + DOT + 2, edge);
+		graphics.fill(x - DOT, y - DOT, x + DOT + 1, y + DOT + 1, DOT_COLOR);
 	}
 }
