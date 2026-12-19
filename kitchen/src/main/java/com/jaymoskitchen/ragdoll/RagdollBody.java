@@ -105,6 +105,8 @@ public final class RagdollBody {
 	private final RagdollWorld.Boxes solids = new RagdollWorld.Boxes(), movers = new RagdollWorld.Boxes(), pistons = new RagdollWorld.Boxes();
 	private int quiet, sleepingFor;
 	private boolean asleep, grounded;
+	/** Floating in water no current carries, last step: it may sleep there as on the ground ({@link #settleCheck}). */
+	private boolean afloat;
 	private int ticks;
 	/** (0.5.24) Pinned on a table: the torso's corners stay over this rectangle (min x, min z, max x, max z). */
 	private boolean pinned;
@@ -991,6 +993,7 @@ public final class RagdollBody {
 				rigidFailed = true;
 			} else {
 				grounded = rigid.grounded();
+				afloat = rigid.afloat();
 				settleCheck(rigid.moved);
 				return;
 			}
@@ -1006,9 +1009,14 @@ public final class RagdollBody {
 		float drag = (float) Math.pow(AIR_DRAG, 1.0 / substeps);
 		// fluids are checked once a tick per point
 		int[] fluid = new int[n];
+		boolean water = false, lava = false;
 		for (int i = 0; i < n; i++) {
 			fluid[i] = world.fluid(x[i], y[i], z[i]);
+			water |= fluid[i] == RagdollWorld.WATER;
+			lava |= fluid[i] == RagdollWorld.LAVA;
 		}
+		// (the points feel no current: water still or not, it floats where it is)
+		afloat = water && !lava;
 		java.util.Arrays.fill(touching, false);
 		double[] floats = floating(fluid);
 		for (int s = 0; s < substeps; s++) {
@@ -1085,7 +1093,7 @@ public final class RagdollBody {
 			} else {
 				stop();
 			}
-		} else if (moved < SLEEP_SPEED && grounded && !gripped() && (rigid == null || !rigid.stirring())) {
+		} else if (moved < SLEEP_SPEED && (grounded || afloat) && !gripped() && (rigid == null || !rigid.stirring())) {
 			if (++quiet >= SLEEP_TICKS) {
 				asleep = true;
 				sleepingFor = 0;

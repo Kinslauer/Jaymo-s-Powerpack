@@ -583,6 +583,33 @@ public class CorpseEntity extends Entity {
 	/** (0.5.1) Server: its physics body (null while carried, slung or in a cart: those draw it limp instead). */
 	private @Nullable CorpseRagdoll ragdoll;
 
+	/** Asleep and pushed by no current, its body reads the water round it again only this often (ticks). */
+	private static final int STILL_FLUID_EVERY = 20;
+	/** Ticks since the water round it was last read while its body slept. */
+	private int stillFluidFor;
+	/** The last reading of the water round it pushed it (a current: it's read every tick then, as always). */
+	private boolean fluidPushed;
+
+	/**
+	 * (Andy's lag pick, 2026-12-18: "let still corpses sleep") The game reads the water round every entity each tick,
+	 * and in water that read asks Dynamic Waters for the flow: 10.5 s of the Deck's 15-minute profile went to corpses
+	 * alone. A body asleep where no current pushes it reads it again only every {@link #STILL_FLUID_EVERY} ticks; still,
+	 * nothing changes between them, and a body that wakes, or one in a current, reads it every tick as before.
+	 */
+	@Override
+	protected boolean updateFluidInteraction() {
+		if (ragdoll != null && !fluidPushed && ragdoll.body.asleep() && !level().isClientSide()) {
+			if (++stillFluidFor < STILL_FLUID_EVERY) {
+				return isInWater() || isInLava();
+			}
+		}
+		stillFluidFor = 0;
+		Vec3 before = getDeltaMovement();
+		boolean in = super.updateFluidInteraction();
+		fluidPushed = !getDeltaMovement().equals(before);
+		return in;
+	}
+
 	/**
 	 * A blast's knockback: a body lying loose is thrown part by part by BlastThrows instead (nearer parts harder, walls
 	 * sheltering), so the game's own push on the whole entity is left out.
