@@ -480,6 +480,10 @@ def packMods = [
 	[dep: "maven.modrinth:eternal-nether:TIviaC6F", cf: [1252482, 8994588]],
 	// Moog's Nether Structures (LGPL-3.0): Nether ruins and keeps. Needs Moog's Structure Lib (above). 3.1.1.
 	[dep: "maven.modrinth:mns-moogs-nether-structures:OLTqXnsN", cf: [967466, 8902210]],
+	// Moog's End Structures (LGPL-3.0, by FinnDog; shipped unchanged; data only, needs Moog's Structure Lib 4.1+, above):
+	// ruins, towers, gardens, wrecked and whole sky ships and a phantom citadel across the End's islands (Andy's grand
+	// castle pick k1, 2026-12-19). Drawn wherever an End biome is tagged #minecraft:is_end, Stellarity's included. 2.2.1.
+	[dep: "maven.modrinth:mes-moogs-end-structures:dhC9IOqq", cf: [892382, 10171327]],
 	// Epic Structures: Witch Huts (all rights reserved; linked, never edited): completes the Epic Structures set. 1.3.2.
 	[dep: "maven.modrinth:epic-structures-witch-huts:4yucqO2B", cf: [1335768, 8984107]],
 	// Hopo Better Ruined Portals (LGPL-3.0): ruined portals rebuilt as proper ruins (still broken vanilla portals). 1.5.2.
