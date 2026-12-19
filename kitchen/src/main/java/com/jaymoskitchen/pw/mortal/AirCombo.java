@@ -70,9 +70,32 @@ import org.jspecify.annotations.Nullable;
  * no air dash otherwise.</li>
  * </ul>
  * Left out, as they need powers: Wind's long juggle, the flyers, and Web's and the symbiotes' pull-ups.
+ * As in Reason (Andy's picks, 2026-12-19): the foe hangs near the top of each throw for {@link #HANG_TICKS} ticks with you
+ * held up beside it ({@link #HANG_BY}), the follow-up aims at the top of the throw ({@link Launched}), and a juggle blow
+ * tugs you toward the foe to within {@link #TUG_GAP} ({@link #tug}).
  */
 public final class AirCombo {
 	static final double LAUNCH = 0.95, BUMP = 0.5, HOVER = 0.35, DRIVE = -1.8, BIGGEST = 3.5;
+	/** The hang at the top of each throw: how long (ticks, about half a second), and how slow its rise must be (blocks a tick). */
+	public static final int HANG_TICKS = 10;
+	static final double HANG_FROM = 0.05;
+	/** You, held up with a foe hanging near you: how far from it (blocks, box to box) and how fast you may sink (blocks a tick). */
+	public static final double HOLD_REACH = 3.0, HOLD_FALL = 0.02;
+	/** A juggle blow's tug: to this far from the foe (blocks, middle to middle) over this many ticks, at most this fast. */
+	static final double TUG_GAP = 1.5, TUG_MOST = 1.2;
+	static final int TUG_TICKS = 4;
+
+	/** On a foe hanging at the top of a throw in someone's combo: that player's entity id (synced; their client holds them up). */
+	public static final AttachmentType<Integer> HANG_BY = AttachmentRegistry.create(JaymosPowers.id("air_combo_hang_by"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+
+	/** A hang under way: when it ends (game time), and whether its gravity was ours to switch off (and so to put back). */
+	private record Hang(long until, boolean gravityOff) {
+	}
+
+	private static final Map<LivingEntity, Hang> HANGS = new HashMap<>();
+	/** Those that have hung at the top of their current throw already (a fresh throw lets them hang again). */
+	private static final Set<LivingEntity> HUNG = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	static final int LAUNCH_WAIT = 120, AIRBORNE = 60, JUGGLES = 5, SLAM_TICKS = 60;
 	static final float SLAM_DAMAGE = 6.0F, SLAM_PER_JUGGLE = 1.0F, SLAM_SPLASH = 3.0F;
 	static final double SLAM_WIDE = 2.5;
@@ -186,10 +209,14 @@ public final class AirCombo {
 		}
 	}
 
-	/** Server to the launcher: "you launched this foe" (entity id), for the follow-up's press of Jump. */
-	public record Launched(int entityId) implements CustomPacketPayload {
+	/**
+	 * Server to the launcher: "you launched this foe" (entity id), for the follow-up's press of Jump, with the height its
+	 * feet are thrown to ({@code topY}) and the game time they get there ({@code topAt}), for the spring to aim at.
+	 */
+	public record Launched(int entityId, double topY, long topAt) implements CustomPacketPayload {
 		public static final Type<Launched> TYPE = new Type<>(JaymosPowers.id("air_combo_launched"));
-		public static final StreamCodec<ByteBuf, Launched> CODEC = ByteBufCodecs.VAR_INT.map(Launched::new, Launched::entityId);
+		public static final StreamCodec<ByteBuf, Launched> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Launched::entityId,
+			ByteBufCodecs.DOUBLE, Launched::topY, ByteBufCodecs.VAR_LONG, Launched::topAt, Launched::new);
 
 		@Override
 		public Type<Launched> type() {
@@ -237,7 +264,15 @@ public final class AirCombo {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(AirCombo::tick);
+		// (a hang's gravity put back before the world is saved, so nothing is left floating)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			for (LivingEntity hanging : new ArrayList<>(HANGS.keySet())) {
+				endHang(hanging);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			HANGS.clear();
+			HUNG.clear();
 			UP.clear();
 			DOWN.clear();
 			READY.clear();
@@ -316,7 +351,7 @@ public final class AirCombo {
 			UP.put(target, new Up(up.by(), up.since(), now + AIRBORNE, up.juggles() + 1));
 			target.setAttached(STEPPABLE, player.getId());
 			throwBody(target, 0.0, BUMP, 0.0);
-			fling(player, new Vec3(player.getDeltaMovement().x, HOVER, player.getDeltaMovement().z));
+			fling(player, tug(player, target, HOVER));
 			player.resetFallDistance();
 		}
 	}
@@ -349,7 +384,9 @@ public final class AirCombo {
 		level.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 0.1, target.getZ(), 10, 0.3, 0.05, 0.3, 0.05);
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.2F, 1.2F);
 		if (ServerPlayNetworking.canSend(player, Launched.TYPE)) {
-			ServerPlayNetworking.send(player, new Launched(target.getId()));
+			int[] ticks = new int[1];
+			double top = target.getY() + rise(LAUNCH, ticks);
+			ServerPlayNetworking.send(player, new Launched(target.getId(), top, now + ticks[0]));
 		}
 		return up;
 	}
@@ -579,6 +616,7 @@ public final class AirCombo {
 	 * limp is flung and stunned for {@link #STUN_TICKS}; a player is flung.
 	 */
 	private static void throwBody(LivingEntity target, double vx, double vy, double vz) {
+		rethrown(target);
 		if (target instanceof Mob mob && KitchenCompat.throwLimp(mob, vx, vy, vz)) {
 			return;
 		}
@@ -592,6 +630,97 @@ public final class AirCombo {
 		entity.setDeltaMovement(velocity);
 		entity.needsSync = true;
 		entity.syncVelocity = true;
+	}
+
+	/**
+	 * How high a body thrown up at {@code vy} (blocks a tick) rises before it starts to fall (blocks), with its fall and
+	 * the air's drag (0.98 a tick, the game's and the ragdoll's near enough); {@code ticks[0]} is set to how long it takes.
+	 */
+	static double rise(double vy, int[] ticks) {
+		double height = 0.0;
+		int n = 0;
+		while (vy > 0.0 && n < 200) {
+			height += vy;
+			vy = (vy - GRAVITY) * 0.98;
+			n++;
+		}
+		ticks[0] = n;
+		return height;
+	}
+
+	/**
+	 * A juggle blow's tug: {@code player}'s new speed, pulled toward {@code foe} so that over {@link #TUG_TICKS} ticks
+	 * they come to {@link #TUG_GAP} from it, and never less up than {@code lift}. Already that close, only the lift.
+	 */
+	static Vec3 tug(ServerPlayer player, LivingEntity foe, double lift) {
+		Vec3 v = player.getDeltaMovement();
+		Vec3 gap = foe.getBoundingBox().getCenter().subtract(player.getBoundingBox().getCenter());
+		double far = gap.length();
+		if (far <= TUG_GAP) {
+			return new Vec3(v.x, lift, v.z);
+		}
+		Vec3 go = gap.scale((far - TUG_GAP) / far);
+		double carry = (1.0 - Math.pow(AIR_DRAG, TUG_TICKS)) / (1.0 - AIR_DRAG);
+		Vec3 pull = new Vec3(go.x / carry, Math.max(lift, go.y / TUG_TICKS + GRAVITY * TUG_TICKS * 0.5), go.z / carry);
+		return pull.length() > TUG_MOST ? pull.normalize().scale(TUG_MOST) : pull;
+	}
+
+	/** {@code target} has been thrown again: it may hang at the top of this throw too, and any hang it was in ends. */
+	private static void rethrown(LivingEntity target) {
+		HUNG.remove(target);
+		if (HANGS.containsKey(target)) {
+			endHang(target);
+		}
+	}
+
+	/** Its hang is over: its gravity back (if it was ours to switch off) and no one held up with it any more. */
+	private static void endHang(LivingEntity target) {
+		Hang hang = HANGS.remove(target);
+		if (hang != null && hang.gravityOff()) {
+			target.setNoGravity(false);
+		}
+		target.removeAttached(HANG_BY);
+	}
+
+	/**
+	 * Each tick, the hangs: a foe up in a combo that has slowed to the top of its throw ({@link #HANG_FROM}) stops there
+	 * for {@link #HANG_TICKS} ticks, its gravity off (a limp body's too: the ragdoll steps with none while the mob has
+	 * none), once a throw. It ends early if it's thrown again, lands, or leaves the combo.
+	 */
+	private static void tickHangs(MinecraftServer server) {
+		if (!HANGS.isEmpty()) {
+			for (Map.Entry<LivingEntity, Hang> e : new ArrayList<>(HANGS.entrySet())) {
+				LivingEntity target = e.getKey();
+				if (!target.isAlive() || target.isRemoved() || target.onGround() || !UP.containsKey(target)
+					|| target.level().getGameTime() >= e.getValue().until()) {
+					endHang(target);
+				}
+			}
+		}
+		for (Map.Entry<LivingEntity, Up> e : UP.entrySet()) {
+			LivingEntity target = e.getKey();
+			Up up = e.getValue();
+			long now = target.level().getGameTime();
+			if (HANGS.containsKey(target) || HUNG.contains(target) || now < up.since() || !target.isAlive() || target.onGround()
+				|| target.isInWater() || target.getDeltaMovement().y > HANG_FROM) {
+				continue;
+			}
+			ServerPlayer by = server.getPlayerList().getPlayer(up.by());
+			if (by == null) {
+				continue;
+			}
+			HUNG.add(target);
+			boolean gravityOff = !target.isNoGravity();
+			if (gravityOff) {
+				target.setNoGravity(true);
+			}
+			HANGS.put(target, new Hang(now + HANG_TICKS, gravityOff));
+			if (!KitchenCompat.limpMob(target)) {
+				Vec3 v = target.getDeltaMovement();
+				fling(target, new Vec3(v.x * 0.3, 0.0, v.z * 0.3));
+			}
+			target.setAttached(HANG_BY, by.getId());
+		}
 	}
 
 	/**
@@ -616,6 +745,7 @@ public final class AirCombo {
 		if (!GRABS.isEmpty()) {
 			tickGrabs(server);
 		}
+		tickHangs(server);
 		tell(server);
 		if (UP.isEmpty() && DOWN.isEmpty()) {
 			return;

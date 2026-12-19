@@ -250,6 +250,7 @@ public final class ClientRagdolls {
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(RagdollNet.Pose.TYPE, (payload, ctx) -> put(payload.entity(), payload.snapshot()));
 		ClientTickEvents.START_CLIENT_TICK.register(ClientRagdolls::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(ClientRagdolls::followBodies);
 		// (0.5.72) a corpse's box takes in its whole drawn body, so the crosshair can find any part of it
 		CorpseEntity.drawnBounds = corpse -> {
 			// only while it's drawn from its points (see CorpseRenderer#extractRenderState): not held, pinned, slung or in a cart
@@ -392,6 +393,42 @@ public final class ClientRagdolls {
 			into[i * 3] = body.x[i];
 			into[i * 3 + 1] = body.y[i];
 			into[i * 3 + 2] = body.z[i];
+		}
+	}
+
+	/** A body on the ground may stand its mob this far over its lowest point (blocks): the server's lift onto a step. */
+	private static final double STAND_LIFT = 0.6;
+
+	/**
+	 * End of each client tick (Andy's pick, 2026-12-19, after a juggle whose foe was drawn 3 blocks from its box): a limp
+	 * mob's box goes where its body is drawn, as the server puts it (MobRagdolls#write: under the middle of its torso, on
+	 * its lowest point), instead of trailing behind on the game's own position updates, which come every few ticks and are
+	 * eased into. So the crosshair, the lock-on and an air combo's follow-up find it where it is seen. The game's easing
+	 * toward the older position is dropped; between ticks the box glides from last tick's spot to this one.
+	 */
+	private static void followBodies(Minecraft minecraft) {
+		if (minecraft.level == null || TRACKS.isEmpty()) {
+			return;
+		}
+		for (Int2ObjectMap.Entry<Track> entry : TRACKS.int2ObjectEntrySet()) {
+			Track track = entry.getValue();
+			if (track.asleep || track.unseen > 0 || track.rig.count < 4 || DragSim.active(entry.getIntKey())
+				|| !(minecraft.level.getEntity(entry.getIntKey()) instanceof net.minecraft.world.entity.Mob mob)
+				|| !com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(mob) || mob.isPassenger()) {
+				continue;
+			}
+			double mx = 0.0, mz = 0.0, low = Double.MAX_VALUE;
+			for (int i = 0; i < 4; i++) {
+				mx += track.now[i * 3];
+				mz += track.now[i * 3 + 2];
+			}
+			for (int i = 0; i < track.rig.count; i++) {
+				low = Math.min(low, track.now[i * 3 + 1] - track.rig.radius[i]);
+			}
+			// lying on the ground, the server may have stood it up on a step: its height is left as the server has it
+			double y = mob.onGround() && mob.getY() >= low && mob.getY() <= low + STAND_LIFT ? mob.getY() : low;
+			mob.getInterpolation().cancel();
+			mob.setPos(mx / 4.0, y, mz / 4.0);
 		}
 	}
 
