@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * of every horse you own; Handbook opens the horse handbook. Laid out like the Z Fighter technique wheel; it doesn't
  * pause, and the world stays in view. A Rider's horses heed all of it from the start; anyone else's once they trust them.
  */
-final class HorseWheelScreen extends Screen {
+final class HorseWheelScreen extends Screen implements com.jaymoskingdoms.client.WheelTap.Wheel {
 	private static final int RADIUS = 66;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
@@ -94,10 +94,15 @@ final class HorseWheelScreen extends Screen {
 	}
 
 	@Override
+	public InputConstants.@org.jspecify.annotations.Nullable Key wheelKey() {
+		return this.key == null ? null : KeyMappingHelper.getBoundKeyOf(this.key);
+	}
+
+	@Override
 	public void tick() {
 		// let go of the key: take what's picked (polled, in case the release went elsewhere)
 		InputConstants.Key bound = this.key == null ? null : KeyMappingHelper.getBoundKeyOf(this.key);
-		if (bound != null && com.jaymoskingdoms.client.HeldKeys.up(bound)) {
+		if (bound != null && com.jaymoskingdoms.client.WheelTap.letGo(bound)) {
 			choose();
 		}
 		LocalPlayer player = this.minecraft.player;
