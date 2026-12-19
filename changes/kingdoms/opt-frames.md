@@ -1,5 +1,0 @@
-# Seven effects share one walk over the level's mobs each frame, and bodies and faces are worked out once
-- Looks the same: nothing drawn changes, and each effect still draws in the same order as before.
-- Less work each frame: the shackle tethers and gags, floating tomes, Rubber-folk mounds, draped nets, the Reaper, the spirits and the Fallen Icon's beam no longer each walk every entity in the level; one walk at the start of the frame hands them the list, which is let go at the end of the frame (`FrameEntities`, `ShackleTether`, `TomeFloat`, `RubberStomachView`, `NetRender`, `ReaperClient`, `SpiritManifest`, `FallenIconBeam`). The spirits' check for whether any are about uses the same list.
-- A villager's body string is taken apart once and again only when it changes, instead of every frame (`BbBodies`); a body's heritage face key is worked out once and again only when its heritage or variant changes, instead of looking both up and building the key every frame (`HeritageFaces`).
-- Built by PR checks; not played.
