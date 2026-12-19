@@ -891,6 +891,16 @@ public final class Carry {
 				target = part;
 			}
 		}
+		if (hand == InteractionHand.MAIN_HAND && com.jaymospowers.fishing.LiveFish.isFish(target) && player.getMainHandItem().isEmpty()
+			&& !player.isSpectator()) {
+			// (Andy, 2026-12-19: "you should be able to grab live fish right out of the water, with the interact key or right
+			// click") a bare hand's right-click on a live fish takes it by the tail, as F + a tap does ({@link #grabFish}); with
+			// a bucket, a net or a rod in hand the click is theirs (below)
+			if (player instanceof ServerPlayer carrier) {
+				return grabFish(carrier, target) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			}
+			return com.jaymospowers.fishing.LiveFish.liftable(target) && !isCarrying(player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+		}
 		// a severed part is taken with a plain right-click too, unless what is in hand has a held use of its own
 		boolean grab = player.isShiftKeyDown() || target instanceof SeveredPart && takesParts(player);
 		if (hand != InteractionHand.MAIN_HAND || !grab || player.isSpectator() || !canBeCarriedBy(player, target)) {
@@ -916,9 +926,8 @@ public final class Carry {
 			return InteractionResult.SUCCESS;
 		}
 		if (com.jaymospowers.fishing.LiveFish.isFish(target)) {
-			// (Andy, 2026-12-09: "the grab input should change from right click to F+M1 tap so it stays consistent") a live
-			// fish is grabbed by the tail with F + a tap of attack ({@link #grabFish}); right click leaves it to a bucket,
-			// a net or a rod
+			// a live fish is grabbed by the tail with a bare hand (above) or F + a tap of attack ({@link #grabFish}); anything
+			// else in hand (a bucket, a net, a rod) has the click
 			return InteractionResult.PASS;
 		}
 		if (!(target instanceof SeveredPart) && !snatches(player, target) && liftGap(player, target) > reachOf(target)) {
@@ -1054,15 +1063,25 @@ public final class Carry {
 
 	/**
 	 * F + a tap of attack on a live fish (Andy, 2026-12-09: "the grab input should change from right click to F+M1 tap so it
-	 * stays consistent"): with a bare hand and free arms, the fish {@code player} aims at, or the nearest one in front within
-	 * a grab, is taken by the tail ({@link #PART}'s hand). False if there's none to take, so the tap shoves instead.
+	 * stays consistent"), and (Andy, 2026-12-19: "with the interact key or right click") a bare hand's right-click at the
+	 * water with no fish under the crosshair ({@link com.jaymospowers.fishing.LiveFish.Grab}): with a bare hand and free arms,
+	 * the fish {@code player} aims at, or the nearest one in front within a grab, is taken by the tail ({@link #PART}'s hand).
+	 * False if there's none to take, so the tap shoves instead.
 	 */
 	public static boolean grabFish(ServerPlayer player) {
-		if (!player.getMainHandItem().isEmpty() || !armsFree(player)) {
+		Entity fish = player.getMainHandItem().isEmpty() ? com.jaymospowers.fishing.LiveFish.inReach(player) : null;
+		return fish != null && grabFish(player, fish);
+	}
+
+	/**
+	 * {@code fish} taken by the tail in {@code player}'s bare right hand (a right-click on it, the interact key, or F + a tap):
+	 * false if it isn't a live fish one can hold, it's out of a grab's reach, or {@code player}'s hand or arms aren't free.
+	 */
+	public static boolean grabFish(ServerPlayer player, Entity fish) {
+		if (!player.getMainHandItem().isEmpty() || !armsFree(player) || !com.jaymospowers.fishing.LiveFish.liftable(fish)) {
 			return false;
 		}
-		Entity fish = com.jaymospowers.fishing.LiveFish.inReach(player);
-		if (fish == null || !canBeCarriedBy(player, fish) || isCarried(fish) || isCarrying(fish) || fish.isPassenger() || fish.isVehicle()
+		if (!canBeCarriedBy(player, fish) || isCarried(fish) || isCarrying(fish) || fish.isPassenger() || fish.isVehicle()
 			|| liftGap(player, fish) > reachOf(fish)) {
 			return false;
 		}
