@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -49,7 +49,7 @@ final class FallenIconBeam {
 		}
 		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 camera = context.levelState().cameraRenderState.pos;
-		for (Entity entity : level.entitiesForRendering()) {
+		for (LivingEntity entity : com.jaymoskingdoms.client.FrameEntities.living(level)) {
 			if (!(entity instanceof FallenIcon icon) || !icon.beaming() || icon.isDeadOrDying() || icon.position().distanceToSqr(camera) > 128.0 * 128.0) {
 				continue;
 			}

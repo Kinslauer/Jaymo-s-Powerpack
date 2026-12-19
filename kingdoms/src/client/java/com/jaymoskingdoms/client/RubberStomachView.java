@@ -142,7 +142,7 @@ public final class RubberStomachView {
 		float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		float now = level.getGameTime() + partialTick;
-		for (Entity entity : level.entitiesForRendering()) {
+		for (Entity entity : FrameEntities.all(level)) {
 			if (entity instanceof AreaEffectCloud cloud && entity.position().distanceToSqr(camera) < 64.0 * 64.0) {
 				RubberStomach.Mass mass = cloud.getAttached(RubberStomach.MASS);
 				if (mass != null) {
