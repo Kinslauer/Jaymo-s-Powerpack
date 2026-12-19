@@ -472,7 +472,7 @@ public final class TwoStrangers {
 			}
 			if (Downed.isDowned(rival)) {
 				// (beaten: they'll be back when they come to)
-				if (now % 200 == 0) {
+				if (slow) {
 					Speech.say(level, rival, Component.translatable("speech.jaymoskingdoms.two_strangers.rival.downed." + level.getRandom().nextInt(LINES)),
 						Speech.WHITE, 16.0);
 				}

@@ -289,7 +289,7 @@ final class CampOutings {
 			o.home = true;
 			return;
 		}
-		if (now % WORK_EVERY == 0) {
+		if (level.getServer().getTickCount() % WORK_EVERY == 0) {
 			for (Mob m : o.members) {
 				m.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				m.getLookControl().setLookAt(o.spot.getX() + 0.5, o.spot.getY() + (o.kind == Kind.WOOD ? 2.0 : 0.0), o.spot.getZ() + 0.5);

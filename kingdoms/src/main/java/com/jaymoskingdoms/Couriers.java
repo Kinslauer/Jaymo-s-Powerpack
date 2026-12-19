@@ -616,7 +616,7 @@ final class Couriers {
 			best[1] = now;
 			return;
 		}
-		if (now % 20 == 0 || courier.getNavigation().isDone()) {
+		if (level.getServer().getTickCount() % 20 == 0 || courier.getNavigation().isDone()) {
 			walk(level, courier, goal, to, d);
 		}
 	}

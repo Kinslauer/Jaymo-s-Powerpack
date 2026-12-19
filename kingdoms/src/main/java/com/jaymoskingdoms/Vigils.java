@@ -266,7 +266,7 @@ final class Vigils {
 			}
 			Vec3 spot = body.position().add(Direction.from2DDataValue(n % 4).getUnitVec3().scale(1.2));
 			if (k.position().distanceToSqr(spot) > KNEEL_AT * KNEEL_AT) {
-				if (k.getNavigation().isDone() || now % 40 == 0) {
+				if (k.getNavigation().isDone() || level.getServer().getTickCount() % 40 == 0) {
 					Undertakers.walk(k, BlockPos.containing(spot));
 				}
 				continue;

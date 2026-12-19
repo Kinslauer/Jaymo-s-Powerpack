@@ -221,7 +221,7 @@ public final class TownAlert {
 			return;
 		}
 		if (guard.position().distanceToSqr(at) > POSTED_NEAR * POSTED_NEAR) {
-			if (guard.getNavigation().isDone() || now % (EVERY * 2L) == 0) {
+			if (guard.getNavigation().isDone() || level.getServer().getTickCount() % (EVERY * 2L) == 0) {
 				guard.getNavigation().moveTo(at.x, at.y, at.z, PACE);
 			}
 			return;

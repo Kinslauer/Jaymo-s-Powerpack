@@ -278,7 +278,7 @@ public final class GuardWatch {
 				top.investigating = Senses.lure(guard, spot, who, SEARCH_LOUDNESS) || top.investigating;
 			}
 			if (top.investigating && guard instanceof Villager v && track != null && track.searching && track.lookLeft < 0 && track.spot != null
-				&& now % 10 == 0) {
+				&& level.getServer().getTickCount() % 10 == 0) {
 				// an MCA guard walks by his brain: it's told where to go too, so its patrol doesn't take him off
 				BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(track.spot), VILLAGER_SPEED, 1);
 			}

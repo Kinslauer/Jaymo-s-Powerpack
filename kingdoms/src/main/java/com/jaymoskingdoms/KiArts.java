@@ -297,7 +297,7 @@ public final class KiArts {
 				monk.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.monk.breath", Rests.left(monk, Rests.KI, Monks.ki(monk))));
 			}
 		}
-		if (now % 1200 == 0) {
+		if (server.getTickCount() % 1200 == 0) {
 			IRON.values().removeIf(t -> t < now);
 			EMPTIED.values().removeIf(t -> t < now);
 			PALMS.values().removeIf(p -> p.until < now || !p.target.isAlive());

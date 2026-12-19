@@ -199,7 +199,7 @@ public final class OldRules {
 					watch(level, player);
 				}
 			}
-			if (level.getGameTime() % COFFIN_EVERY == 0) {
+			if (server.getTickCount() % COFFIN_EVERY == 0) {
 				for (Mob mob : level.getEntitiesOfClass(Mob.class, nearPlayers(level), m -> Vampires.isVampire(m) && m.isAlive())) {
 					watch(level, mob);
 					toBed(level, mob);

@@ -360,7 +360,7 @@ public final class CaptorRounds {
 			return true;
 		}
 		m.setShiftKeyDown(false);
-		if (m.getNavigation().isDone() || now % 40L == 0L) {
+		if (m.getNavigation().isDone() || m.level().getServer().getTickCount() % 40L == 0L) {
 			m.getNavigation().moveTo(to.x, to.y, to.z, 0.7);
 		}
 		return false;

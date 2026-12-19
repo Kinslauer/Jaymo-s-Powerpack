@@ -160,7 +160,7 @@ final class Steadings {
 			Steading was = NEAR.get(id);
 			Faction f = was != null ? was.faction() : make(level, id, box);
 			// (its larder looked over again now and then: a chest set down, one broken)
-			if (was == null || now % (SCAN_EVERY * 12L) == 0) {
+			if (was == null || server.getTickCount() % (SCAN_EVERY * 12L) == 0) {
 				f = f.withHoldings(holdings(level, box, e.getValue().size()));
 			}
 			NEAR.put(id, new Steading(f, box, now));
