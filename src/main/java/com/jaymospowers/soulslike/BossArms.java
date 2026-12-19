@@ -44,6 +44,9 @@ public final class BossArms {
 	}
 
 	static void init() {
+		// the omnivamp's wait, one entry a player, else kept for everyone who ever swung it
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> OMNIVAMP.remove(handler.player.getUUID()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> OMNIVAMP.clear());
 		RUINBLADE = weapon("ruinblade", Rarity.EPIC, CRIMSON, 11, 1.0F, true, new SoulsWeapon.Moves()
 			.hold(BossArms::swordLeap)
 			.hit(BossArms::ultraHeavy).hit(BossArms::omnivamp)

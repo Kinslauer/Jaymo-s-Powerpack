@@ -302,6 +302,11 @@ public final class Seize {
 			return !(attacker != null && HELD_FOES.contains(attacker.getUUID()) || direct != null && HELD_FOES.contains(direct.getUUID()));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Seize::tick);
+		// one entry a player in each, else kept for everyone who ever grabbed until the server stops
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			LOCKED.remove(handler.player.getUUID());
+			NOTED.remove(handler.player.getUUID());
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HOLDS.clear();
 			HELD_FOES.clear();

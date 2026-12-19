@@ -59,6 +59,8 @@ public final class DarkArms {
 
 	static void init() {
 		SoulHarvest.init();
+		// the skull count toward a charged one is kept over a rejoin (so play is the same), and dropped when the server stops
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> SKULLS.clear());
 		DRAUGR_NIGHT = net.minecraft.core.Registry.register(net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE,
 			JaymosPowers.id("draugr_night"),
 			net.minecraft.core.component.DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC).build());
