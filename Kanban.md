@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 03:40). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 03:42). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -15,6 +15,7 @@ kanban-plugin: board
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · for any · open
+- [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 
 
 ## Being built
