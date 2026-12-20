@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 03:42). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 03:43). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -17,6 +17,7 @@ kanban-plugin: board
 - [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · for any · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/written-start-last-lantern-underwater|written-start-last-lantern-underwater]] · for any · open
+- [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · open
 
 
 ## Being built
