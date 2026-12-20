@@ -60,6 +60,27 @@ public final class Scout {
 		return set.isEmpty() ? null : nearest(level, set.get(), from, rings);
 	}
 
+	/**
+	 * {@link #nearest(ServerLevel, TagKey, BlockPos, int)} leaving out the start chunks {@code skip} is true of. With
+	 * {@code unmade}, a start chunk the game hasn't made yet isn't foreseen ({@link PoolPick#winner} lays each candidate out
+	 * whole, seconds on the server thread for a village: 10 s raising a wild camp on the Deck, 2026-12-20): it's put in
+	 * {@code unmade} instead, for the caller to have its starts made ({@link PoolPick#starts}) and ask again.
+	 */
+	public static @Nullable BlockPos nearest(ServerLevel level, TagKey<Structure> tag, BlockPos from, int rings, Predicate<ChunkPos> skip,
+		@Nullable List<ChunkPos> unmade) {
+		Optional<HolderSet.Named<Structure>> set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(tag);
+		if (set.isEmpty()) {
+			return null;
+		}
+		Pair<BlockPos, Holder<Structure>> found = Stacked.searchingOverworld(level, () -> {
+			Search search = new Search(level, set.get(), from, rings, skip, false);
+			search.unmade = unmade;
+			search.run();
+			return search.result;
+		});
+		return found == null ? null : found.getFirst();
+	}
+
 	/** The nearest start of any of {@code wanted} within {@code rings} rings round {@code from}, or null. */
 	public static @Nullable BlockPos nearest(ServerLevel level, HolderSet<Structure> wanted, BlockPos from, int rings) {
 		Pair<BlockPos, Holder<Structure>> found = find(level, wanted, from, rings);
@@ -140,6 +161,8 @@ public final class Scout {
 		private boolean outOfTime;
 		/** The realm whose structures are searched: the Overworld (its band, in a stacked world) unless {@link #locate} says. */
 		private ResourceKey<Level> realm = Level.OVERWORLD;
+		/** Where start chunks not made yet go instead of being foreseen; null: they're foreseen ({@link PoolPick#winner}). */
+		private @Nullable List<ChunkPos> unmade;
 		/** The structures wanted that are placed on rings, which this search leaves out. */
 		private final Set<Holder<Structure>> onRings = new LinkedHashSet<>();
 
@@ -262,6 +285,10 @@ public final class Scout {
 					return true;
 				}
 				if (result == StructureCheckResult.CHUNK_LOAD_NEEDED) {
+					if (this.unmade != null) {
+						this.unmade.add(spot.chunk());
+						return false;
+					}
 					if (this.climate == null) {
 						this.climate = random.createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.builder().enableCaches().build());
 					}
