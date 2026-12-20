@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 22:41). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-19 22:42). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -15,6 +15,7 @@ kanban-plugin: board
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · for any · open
+- [ ] [[Inbox/written-start-last-lantern-underwater|written-start-last-lantern-underwater]] · for any · open
 
 
 ## Being built
