@@ -626,11 +626,17 @@ public final class Tales {
 
 	private static BlockPos place(ServerLevel level, Run run, Tale tale, String key, int depth) {
 		Long known = run.places.get(key);
-		if (known != null) {
-			return BlockPos.of(known);
-		}
 		BlockPos home = BlockPos.of(run.home);
 		JsonObject p = tale.place(key);
+		if (known != null) {
+			BlockPos was = BlockPos.of(known);
+			if (!strayed(level.getServer(), p, home, was)) {
+				return was;
+			}
+			// (a town kept from before the nearest was looked for in the run's own realm: looked for again)
+			run.places.remove(key);
+			run.places.remove("~" + key);
+		}
 		if (p == null || depth > 4) {
 			return home;
 		}
@@ -688,15 +694,32 @@ public final class Tales {
 		return at;
 	}
 
+	/** The kinds of place that are a settlement found nearest the run's start, and so lie in its realm. */
+	private static final Set<String> NEAREST_TOWN = Set.of("other_town", "camp", "road");
+
+	/**
+	 * Whether {@code at}, kept for place {@code p}, is a settlement in another band of a stacked world than the run's
+	 * {@code home} ({@link Stacked#band}): one picked before {@link #nearest} kept to the band it looks from.
+	 */
+	private static boolean strayed(MinecraftServer server, @Nullable JsonObject p, BlockPos home, BlockPos at) {
+		return p != null && NEAREST_TOWN.contains(Tale.string(p, "at", "near")) && Stacked.band(server, at.getY()) != Stacked.band(server, home.getY());
+	}
+
 	private static @Nullable Faction otherTown(MinecraftServer server, BlockPos from, @Nullable Faction own) {
 		return nearest(server, from, own, false);
 	}
 
+	/**
+	 * The settlement (or barbarian camp, if {@code camp}) nearest {@code from} within 2000 blocks, other than {@code not}.
+	 * Only one in the same band of a stacked world as {@code from}: an Aether or Cloud Sea town over the Overworld has no
+	 * road to it and can't be walked to, however near it hangs.
+	 */
 	static @Nullable Faction nearest(MinecraftServer server, BlockPos from, @Nullable Faction not, boolean camp) {
 		Faction best = null;
 		double bestD = 2000.0 * 2000.0;
+		int band = Stacked.band(server, from.getY());
 		for (Faction f : Factions.all(server)) {
-			if (f == not || f.fallen() || (f.type() == FactionType.BARBARIAN) != camp) {
+			if (f == not || f.fallen() || (f.type() == FactionType.BARBARIAN) != camp || Stacked.band(server, f.seat().getY()) != band) {
 				continue;
 			}
 			double d = f.seat().distSqr(from);
