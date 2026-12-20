@@ -3,6 +3,6 @@
 	"package": "com.jaymoskingdoms.mixin.signpost",
 	"plugin": "com.jaymoskingdoms.mixin.signpost.SignpostMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["VillageWaystoneNearMixin", "PostChangedLoadedMixin"],
+	"mixins": ["VillageWaystoneNearMixin", "PostChangedLoadedMixin", "VillageSignpostScoutMixin"],
 	"injectors": { "defaultRequire": 0 }
 }
