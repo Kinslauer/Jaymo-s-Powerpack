@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 11:02). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 12:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3906 A village signpost no longer freezes the server (Kingdoms, 2026-12-20)
 - [ ] #3904 No mod town floats over a valley (Kingdoms, 2026-12-20)
 - [ ] #3903 a lantern worn at the hip is drawn once (Powers, 2026-12-20)
 - [ ] #3902 a wild camp waits for nearby villages' starts instead of foreseeing them (Kingdoms, 2026-12-20)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3843 Town butchers try again for a carcass once it's moved (Kitchen, 2026-12-19)
 - [ ] #3842 Leaving a world while in the stocks no longer pins you in the next one (Kingdoms, 2026-12-19)
 - [ ] #3841 A hearing's end sends only its own realm's ruler back up (Kingdoms, 2026-12-19)
-- [ ] #3840 The caravan's sleeping giant snores again (Powers, 2026-12-19)
-- …and 1651 older ones.
+- …and 1652 older ones.
 
 ## Health
 
