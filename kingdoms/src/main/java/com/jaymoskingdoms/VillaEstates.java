@@ -24,6 +24,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -407,8 +408,8 @@ public final class VillaEstates {
 				s.set(16 + dx, dx == 0 && dz == 0 ? 0 : 1, 17 + dz, dx == 0 && dz == 0 ? b(Blocks.WATER) : rim);
 			}
 		}
-		s.set(13, 1, 20, b(Blocks.POTTED_AZALEA_BUSH));
-		s.set(19, 1, 20, b(Blocks.POTTED_AZALEA_BUSH));
+		s.set(13, 1, 20, b(Blocks.POTTED_RED_TULIP));
+		s.set(19, 1, 20, b(Blocks.POTTED_RED_TULIP));
 		s.set(13, 1, 15, b(Blocks.POTTED_RED_TULIP));
 		s.set(19, 1, 15, b(Blocks.POTTED_RED_TULIP));
 		// the rooms
@@ -450,7 +451,7 @@ public final class VillaEstates {
 		s.set(21, 1, 15, barrel);
 		s.set(21, 2, 15, lantern);
 		// the back range: the landowner's rooms (his bed, a table, his books, the composter his trade keeps)
-		s.bed(22, 1, 23, Direction.EAST, b(Blocks.RED_BED));
+		s.bed(22, 1, 23, Direction.EAST, b(Blocks.BED.pick(DyeColor.RED)));
 		s.set(22, 1, 24, b(Blocks.COMPOSTER));
 		s.set(12, 1, 23, b(Blocks.OAK_FENCE));
 		s.set(12, 2, 23, lantern);
@@ -485,7 +486,7 @@ public final class VillaEstates {
 		int doorX = doorEast ? x0 + 4 : x0, farX = doorEast ? x0 + 1 : x0 + 3, nearX = doorEast ? x0 + 3 : x0 + 1;
 		s.door(doorX, 1, z0 + 2, doorEast ? Direction.EAST : Direction.WEST, Blocks.SPRUCE_DOOR);
 		s.set(doorEast ? x0 : x0 + 4, 2, z0 + 2, b(Blocks.GLASS_PANE));
-		s.bed(farX, 1, z0 + 1, Direction.SOUTH, b(Blocks.WHITE_BED));
+		s.bed(farX, 1, z0 + 1, Direction.SOUTH, b(Blocks.BED.pick(DyeColor.WHITE)));
 		s.set(farX, 1, z0 + 3, b(Blocks.COMPOSTER));
 		s.set(nearX, 1, z0 + 1, b(Blocks.BARREL));
 		s.set(nearX, 2, z0 + 1, b(Blocks.LANTERN));
