@@ -1,0 +1,3 @@
+# Log what the life story's figure draws, to find its missing heritage looks
+- Andy's clip: on the birthplace page the figure only changes skin colour; no Emberborn glow, Warrior-born tail or raised heritage faces. Reading the code didn't show why, so `FigureDrawLog` now also watches the life story's stand-in while the story is open: once per blood shown, which layers run on it, what each draws (with its picture saved under debug/figure/), and what the look layers were handed when it was set up (`MobSwingLivingEntityRendererMixin`). Log lines start with `[story <blood>/<look>]` under `jaymoskingdoms/figure`.
+- Nothing drawn changes. Built by PR checks; not played.
