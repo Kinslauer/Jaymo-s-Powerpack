@@ -17703,3 +17703,8 @@ Andy's picks (2026-12-19, clip 15:41: "the crosshair with web is too busy and co
 - **Soft Imprints lighter**: set once per install, mobs are tracked within 48 blocks (was 257), at most 24 (was all), and
   the first-person body snapshot is taken every 20 frames (was 12). It was 6.2% of the main thread (PerformancePreset).
 - Built; not played. Not measured yet: the re-profile comes after Andy plays on this build.
+
+## 0.37.12 (2026-12-20): a lantern worn at the hip is drawn once (#3903)
+
+- **Baubles**: a lantern in the belt slot showed twice, ours swinging at the hip and Trinkets Updated's own on the left leg. Trinkets' built-in lantern look (`assets/trinkets/trinkets/lantern.json`, priority -1000) is replaced by an empty one of ours at priority 0 (`assets/jaymospowers/trinkets/lantern.json`), so only ours (`WornLanterns`) draws it.
+- Built; not played.

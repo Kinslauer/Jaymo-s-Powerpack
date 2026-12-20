@@ -28622,3 +28622,11 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 
 - **Server freezes**: before a wild orc, goblin, barbarian or pirate camp is raised, the villages near its site that the game hasn't made yet have their starts made in the background first; the camp waits for them, then checks as before. Foreseeing them laid each candidate village out whole on the server thread: 10 s raising the barbarian camp Skarrot on the Deck (2026-12-20). Village spots too far to count are no longer looked at at all. (`Scout.nearest` with skip and unmade, `WildCamps.villageStartsOwed`)
 - Built; not played.
+
+## 0.23.98 (2026-12-20): No mod town floats over a valley (#3904)
+
+- **Buildings from the structure mods no longer stand on floating ledges.** A big terraced town (Qrafty's Tsumago at the new world's spawn) set its rooms' floors at one height while the land fell away 15 to 30 blocks under them, leaving grass ledges and floors hanging over open air. The gap under a piece whose bottom is a floor is now filled down to the ground, up to 40 blocks: earth for the first 3 blocks, stone under that, so it reads as a cliff.
+- Left alone as before: bridges, floating islands and sky pieces (by name, or with no natural ground within reach), drops onto water, street pieces that follow the land, and the stacked worlds above the Overworld's height. Drops of 6 or less are filled as before.
+- New land only: chunks already made keep what they have.
+- Classes: `Foundations` (`deep`, `bottom`, `DEEP_MAX`, `FLOOR_SHARE`, `OPEN_SPANS`).
+- Built; not played.
