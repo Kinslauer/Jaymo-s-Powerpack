@@ -13,7 +13,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
+import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,16 +28,19 @@ import org.jspecify.annotations.Nullable;
  * ({@link MenuNet}); until the answer comes it says so. (Andy's pick w1) Also what you do in a realm without a command:
  * pay into its treasury from your purse, join its war party while a war of its side is under way, and leave it (or
  * forswear a horde) with a second click; and on the right, besides the relations, what the factions you know think of
- * you and your realm's wars (warm-up or under way, time, score, any peace offer).
+ * you and your realm's wars (warm-up or under way, time, score, any peace offer). (Andy's pick p4) And, when your realm
+ * has one, its growth: the ladder of its tiers with the one it stands on marked, and what the next still needs.
  */
 final class FactionScreen extends Screen {
-	static final int PANEL_W = 320, PANEL_H = 236, HEADER = 34, ROW = 12, RELATION_ROW = 13, FRONT_ROW = 24;
+	static final int PANEL_W = 320, PANEL_H = 236, HEADER = 34, ROW = 12, RELATION_ROW = 13, FRONT_ROW = 24, RUNG = 12, NEED_ROW = 16;
 	/** The left column's width (the rest is the relations). */
 	static final int LEFT_W = 170;
 	static final int ALLIED = Ui.GOOD, RIVAL = 0xFFE0C04A, WAR = Ui.BAD;
-	/** What the right column shows: the realm's relations, what others think of you, the realm's wars. */
-	static final int RELATIONS = 0, NAMES = 1, WARS = 2;
-	private static final String[] VIEWS = {"relations", "names", "wars"};
+	/** What the right column shows: the realm's relations, what others think of you, the realm's wars, its growth. */
+	static final int RELATIONS = 0, NAMES = 1, WARS = 2, GROWTH = 3;
+	private static final String[] VIEWS = {"relations", "names", "wars", "growth"};
+	/** The view buttons' height and the gap under a row of them. */
+	static final int VIEW_H = 12, VIEW_GAP = 2;
 	/** A second click on Leave counts within this long (ms). */
 	static final long SURE_MS = 3000L;
 
@@ -55,6 +60,8 @@ final class FactionScreen extends Screen {
 	private MenuNet.@Nullable Info tipped;
 	/** The lang key Leave's label shows now. */
 	private String leaveKey = "menu.jaymoskingdoms.faction.leave";
+	/** Whether the view buttons are laid out with Growth among them (two rows) or without it (one row); null: not yet. */
+	private @Nullable Boolean viewsGrowth;
 
 	FactionScreen() {
 		super(Component.translatable("menu.jaymoskingdoms.faction.title"));
@@ -110,14 +117,39 @@ final class FactionScreen extends Screen {
 		// (new buttons: their labels and hovers are written afresh)
 		this.leaveKey = "menu.jaymoskingdoms.faction.leave";
 		this.tipped = null;
-		// the right column's views
-		int rx = rightX(), rw = rightW(), vw = (rw - 2 * (VIEWS.length - 1)) / VIEWS.length;
+		// the right column's views (laid out in layoutViews, once it's known whether Growth is among them)
 		for (int v = 0; v < VIEWS.length; v++) {
 			int vv = v;
 			this.views[v] = FlatButton.builder(Component.translatable("menu.jaymoskingdoms.faction.view." + VIEWS[v]), b -> view = vv)
-				.bounds(rx + v * (vw + 2), top() + HEADER + 2, vw, 12).build();
+				.bounds(rightX(), top() + HEADER + 2, 20, VIEW_H).build();
 			this.views[v].setTooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.faction.view." + VIEWS[v] + ".tip")));
 			addRenderableWidget(this.views[v]);
+		}
+		this.viewsGrowth = null;
+		layoutViews(false);
+	}
+
+	/** Whether the Growth view is offered: your realm has a tier to show. */
+	private static boolean hasGrowth(MenuNet.@Nullable Info i) {
+		return i != null && i.sworn() && !i.ladder().isEmpty();
+	}
+
+	/**
+	 * The view buttons: Realms, Name and Wars in one row; with Growth too, two rows of two (four in a row would cut their
+	 * labels). Only when that changes.
+	 */
+	private void layoutViews(boolean growth) {
+		if (this.viewsGrowth != null && this.viewsGrowth == growth) {
+			return;
+		}
+		this.viewsGrowth = growth;
+		int rx = rightX(), rw = rightW(), vy = top() + HEADER + 2;
+		int perRow = growth ? 2 : VIEWS.length - 1, vw = (rw - VIEW_GAP * (perRow - 1)) / perRow;
+		for (int v = 0; v < VIEWS.length; v++) {
+			Button b = this.views[v];
+			b.visible = growth || v != GROWTH;
+			b.setPosition(rx + v % perRow * (vw + VIEW_GAP), vy + v / perRow * (VIEW_H + VIEW_GAP));
+			b.setWidth(vw);
 		}
 	}
 
@@ -221,8 +253,12 @@ final class FactionScreen extends Screen {
 			this.leaveKey = leaveKey;
 			this.leave.setMessage(Component.translatable(leaveKey));
 		}
+		boolean growth = hasGrowth(i);
+		layoutViews(growth);
+		// (a Growth view left open when the realm no longer has one shows its relations)
+		int shown = view == GROWTH && !growth ? RELATIONS : view;
 		for (int v = 0; v < this.views.length; v++) {
-			this.views[v].active = v != view;
+			this.views[v].active = v != shown;
 		}
 		int accent = sworn ? 0xFF000000 | i.color() : Ui.GOLD;
 		Ui.window(graphics, x, y, w, PANEL_H);
@@ -272,13 +308,16 @@ final class FactionScreen extends Screen {
 			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.pay"), lx, y + PANEL_H - 40, 34, Ui.DIM);
 		}
 		// the right column: relations, names, or wars
-		int rx = rightX(), rw = rightW(), ry = y + HEADER + 18;
+		int rx = rightX(), rw = rightW(), ry = y + HEADER + 18 + (growth ? VIEW_H + VIEW_GAP : 0);
 		graphics.fill(rx - 8, y + HEADER, rx - 7, y + PANEL_H - 8, Ui.ROW);
 		boolean empty;
-		if (view == NAMES) {
+		if (shown == GROWTH) {
+			empty = false;
+			drawGrowth(graphics, i, rx, ry, rw, y + PANEL_H - 6);
+		} else if (shown == NAMES) {
 			empty = i == null || i.names().isEmpty();
 			drawNames(graphics, i, rx, ry, rw, y + PANEL_H - 6);
-		} else if (view == WARS) {
+		} else if (shown == WARS) {
 			empty = i == null || i.fronts().isEmpty();
 			drawFronts(graphics, i, rx, ry, rw, y + PANEL_H - 6);
 		} else {
@@ -290,7 +329,7 @@ final class FactionScreen extends Screen {
 		// over the empty list
 		if (i != null && !i.sworn() && Ui.over(mouseX, mouseY, x, y, w, HEADER - 4)) {
 			Ui.hover(graphics, this.font, name, Component.translatable("menu.jaymoskingdoms.faction.how"), mouseX, mouseY);
-		} else if (view == RELATIONS && empty && Ui.over(mouseX, mouseY, rx, ry - 2, rw, 24)) {
+		} else if (shown == RELATIONS && empty && Ui.over(mouseX, mouseY, rx, ry - 2, rw, 24)) {
 			Ui.hover(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.relations"),
 				Component.translatable("menu.jaymoskingdoms.faction.no_relations"), mouseX, mouseY);
 		}
@@ -360,5 +399,101 @@ final class FactionScreen extends Screen {
 			Ui.line(graphics, this.font, detail, rx + 8, ry + 10, rw - 10, f.offer() == DiplomacyNet.THEIR_OFFER ? Ui.GOOD : Ui.DIM);
 			ry += FRONT_ROW;
 		}
+	}
+
+	/**
+	 * (Andy's pick p4) Your realm's growth: its ladder of tiers, the top one first, the one it stands on marked; then what
+	 * the next tier still needs, each as it has it against what the tier asks; or that its walling is off, or that it is
+	 * at its height. A settlement with no ladder sent shows its tier's name only.
+	 */
+	private void drawGrowth(GuiGraphicsExtractor graphics, MenuNet.@Nullable Info i, int rx, int ry, int rw, int bottom) {
+		if (i == null || i.ladder().isEmpty()) {
+			return;
+		}
+		if (i.rungs() <= 0) {
+			row(graphics, rx, ry, rw, Component.translatable("menu.jaymoskingdoms.faction.growth.tier"), Component.translatable(i.ladder() + i.tier()), Ui.GOLD);
+			return;
+		}
+		for (int n = i.rungs(); n >= 1; n--) {
+			if (ry + RUNG > bottom) {
+				return;
+			}
+			boolean here = n == i.tier(), past = n < i.tier();
+			Ui.row(graphics, rx - 2, ry - 2, rx + rw, ry + RUNG - 3, n, here);
+			int mark = here ? Ui.GOLD : past ? Ui.GOOD : Ui.DIM;
+			if (here || past) {
+				graphics.fill(rx, ry + 1, rx + 5, ry + 6, mark);
+			} else {
+				graphics.fill(rx, ry + 1, rx + 5, ry + 2, mark);
+				graphics.fill(rx, ry + 5, rx + 5, ry + 6, mark);
+				graphics.fill(rx, ry + 2, rx + 1, ry + 5, mark);
+				graphics.fill(rx + 4, ry + 2, rx + 5, ry + 5, mark);
+			}
+			Component name = Component.translatable(i.ladder() + n);
+			if (here) {
+				Component now = Component.translatable("menu.jaymoskingdoms.faction.growth.now");
+				int nowW = this.font.width(now);
+				Ui.line(graphics, this.font, name, rx + 8, ry, rw - nowW - 12, Ui.GOLD);
+				graphics.text(this.font, now, rx + rw - nowW - 1, ry, Ui.GOLD, false);
+			} else {
+				Ui.line(graphics, this.font, name, rx + 8, ry, rw - 10, past ? Ui.TEXT : Ui.DIM);
+			}
+			ry += RUNG;
+		}
+		MenuNet.Next needs = i.needs();
+		if (needs == null) {
+			return;
+		}
+		Ui.rule(graphics, rx, rx + rw, ry + 1);
+		ry += 6;
+		if (needs.top()) {
+			wrapped(graphics, Component.translatable("menu.jaymoskingdoms.faction.growth.top"), rx, ry, rw, bottom, Ui.GOOD);
+			return;
+		}
+		if (needs.off()) {
+			ry = wrapped(graphics, Component.translatable("menu.jaymoskingdoms.faction.growth.off"), rx, ry, rw, bottom, Ui.BAD);
+			wrapped(graphics, Component.translatable("menu.jaymoskingdoms.faction.growth.off_how"), rx, ry + 2, rw, bottom, Ui.DIM);
+			return;
+		}
+		Component next = Component.translatable("menu.jaymoskingdoms.faction.growth.next", Component.translatable(i.ladder() + (needs.tier() + 1)));
+		Ui.line(graphics, this.font, next, rx, ry, rw, Ui.GOLD);
+		ry += ROW;
+		ry = need(graphics, rx, ry, rw, bottom, "folk", needs.folk(), needs.folkNeeded());
+		ry = need(graphics, rx, ry, rw, bottom, "buildings", needs.buildings(), needs.buildingsNeeded());
+		ry = need(graphics, rx, ry, rw, bottom, "stone", needs.stone(), needs.stoneNeeded());
+		// (a realm with no wall yet has no ring to close)
+		if (needs.tier() >= 2 && ry + ROW <= bottom) {
+			ry = row(graphics, rx, ry, rw, Component.translatable("menu.jaymoskingdoms.faction.growth.wall"),
+				Component.translatable(needs.wall() ? "menu.jaymoskingdoms.faction.growth.done" : "menu.jaymoskingdoms.faction.growth.not_yet"),
+				needs.wall() ? Ui.GOOD : Ui.BAD);
+		}
+		if (needs.ready()) {
+			wrapped(graphics, Component.translatable("menu.jaymoskingdoms.faction.growth.ready"), rx, ry + 2, rw, bottom, Ui.GOOD);
+		}
+	}
+
+	/** One need of the next tier: its name, what the realm has of it against what the tier asks, and a bar under them. */
+	private int need(GuiGraphicsExtractor graphics, int rx, int ry, int rw, int bottom, String what, int have, int asked) {
+		if (ry + NEED_ROW > bottom) {
+			return ry;
+		}
+		boolean met = have >= asked;
+		row(graphics, rx, ry, rw, Component.translatable("menu.jaymoskingdoms.faction.growth." + what),
+			Component.translatable("menu.jaymoskingdoms.faction.of", have, asked), met ? Ui.GOOD : Ui.TEXT);
+		Ui.bar(graphics, rx, ry + ROW - 2, rw, 3, asked <= 0 ? 1.0F : have / (float)asked, met ? Ui.GOOD : Ui.GOLD);
+		return ry + NEED_ROW;
+	}
+
+	/** {@code text} wrapped to {@code rw}, as many lines as fit above {@code bottom}; where the next line would start. */
+	private int wrapped(GuiGraphicsExtractor graphics, Component text, int rx, int ry, int rw, int bottom, int color) {
+		List<FormattedCharSequence> lines = this.font.split(text, rw);
+		for (FormattedCharSequence seq : lines) {
+			if (ry + this.font.lineHeight > bottom) {
+				break;
+			}
+			graphics.text(this.font, seq, rx, ry, color, false);
+			ry += this.font.lineHeight;
+		}
+		return ry;
 	}
 }
