@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "LHL"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "H": "minecraft:goat_horn"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:recall_horn"
+  }
+}
