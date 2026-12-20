@@ -14,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,12 +30,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(AbstractHorse.class)
 abstract class AbstractHorseMixin {
-	@Inject(method = "getRiddenSpeed", at = @At("RETURN"), cancellable = true)
-	private void jaymoskingdoms$gait(Player controller, CallbackInfoReturnable<Float> cir) {
+	/**
+	 * The rider's gait sets the speed, wrapped round the whole method so it has the last word. Hooked at its return beside
+	 * Icy's Better Horses' gear speed (which sets its answer there too), only whichever ran first was heard: Icy's, so every
+	 * gait, halt too, ran at the horse's plain speed (Deck, 2026-12-20: about 10 blocks a second at each).
+	 */
+	@WrapMethod(method = "getRiddenSpeed")
+	private float jaymoskingdoms$gait(Player controller, Operation<Float> original) {
+		float vanilla = original.call(controller);
 		AbstractHorse self = (AbstractHorse)(Object)this;
-		if (Equestrian.covered(self)) {
-			cir.setReturnValue(Equestrian.riddenSpeed(self, controller, cir.getReturnValueF()));
-		}
+		return Equestrian.covered(self) ? Equestrian.riddenSpeed(self, controller, vanilla) : vanilla;
 	}
 
 	@Inject(method = "getMaxTemper", at = @At("RETURN"), cancellable = true)
