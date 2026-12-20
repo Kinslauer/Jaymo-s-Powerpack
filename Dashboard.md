@@ -81,7 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3818 Field battles: engines and field works (Kingdoms, 2026-12-19)
 - [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
 - [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
-- …and 1740 older ones.
+- …and 1629 older ones.
 
 ## Health
 
