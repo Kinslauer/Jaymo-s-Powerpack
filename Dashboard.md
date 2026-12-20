@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 07:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 08:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3901 a castle beside a new capital looks only at made land (Kingdoms, 2026-12-20)
+- [ ] #3900 written starts level rough ground instead of giving up (Kingdoms, 2026-12-20)
 - [ ] #3899 Towns lay out their own streets (Kingdoms, 2026-12-20)
 - [ ] #3898 Streets on the town plan, laid by the builders (Kingdoms, 2026-12-20)
 - [ ] #3897 Scouts who report back - patrols send word of camps, raids and great foes (Kingdoms, 2026-12-20)
@@ -80,9 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3839 Timers that only worked in some sessions now work every session (Kingdoms, 2026-12-19)
 - [ ] #3838 Quicksoil's speed cap costs less each tick (Powers, 2026-12-19)
 - [ ] #3837 Boss bars go away when you die, change dimension or the boss unloads (Powers, 2026-12-19)
-- [ ] #3836 Execution locks are dropped when the victim logs out (Powers, 2026-12-19)
-- [ ] #3835 The rock stealth kill is heard even with your last rock (Powers, 2026-12-19)
-- …and 1646 older ones.
+- …and 1648 older ones.
 
 ## Health
 
