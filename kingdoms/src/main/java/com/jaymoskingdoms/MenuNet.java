@@ -61,11 +61,14 @@ public final class MenuNet {
 	 * the top); {@code overlord}: the realm it answers to ("" none); {@code here}: you stand in the settlements' world.
 	 * (Andy's pick w1) {@code names}: what the factions you know think of you (yours first); {@code fronts}: your realm's
 	 * wars; {@code canJoin}: a war of your side is under way, so its war party may take you; {@code oath}: the horde you're
-	 * sworn to, if any ("" none); {@code purse}: the coin you carry, worded.
+	 * sworn to, if any ("" none); {@code purse}: the coin you carry, worded. (Andy's pick p4, the Growth view)
+	 * {@code ladder}: the lang key of your realm's tier names without the tier's number ("" none: no Growth view);
+	 * {@code tier}: its tier now; {@code rungs}: how many tiers its ladder has (0: show the tier's name only);
+	 * {@code needs}: what its next tier still needs ({@link WalledTowns#nextNeeds}; null but for a player-ruled realm).
 	 */
 	public record Info(boolean sworn, String name, String kind, int color, String rank, int standing, int next, int members, int population,
 		long treasury, String overlord, List<Tie> ties, List<Place> places, boolean here, long allowance, List<Name> names, List<Front> fronts,
-		boolean canJoin, String oath, Component purse) implements CustomPacketPayload {
+		boolean canJoin, String oath, Component purse, String ladder, int tier, int rungs, WalledTowns.@Nullable Needs needs) implements CustomPacketPayload {
 		public static final Type<Info> TYPE = new Type<>(JaymosKingdoms.id("menu_info"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Info> CODEC = CustomPacketPayload.codec(Info::write, Info::read);
 
@@ -114,6 +117,22 @@ public final class MenuNet {
 			buf.writeBoolean(canJoin);
 			buf.writeUtf(oath);
 			ComponentSerialization.STREAM_CODEC.encode(buf, purse);
+			buf.writeUtf(ladder);
+			buf.writeVarInt(tier);
+			buf.writeVarInt(rungs);
+			buf.writeBoolean(needs != null);
+			if (needs != null) {
+				buf.writeVarInt(needs.tier());
+				buf.writeBoolean(needs.top());
+				buf.writeVarInt(needs.folk());
+				buf.writeVarInt(needs.folkNeeded());
+				buf.writeVarInt(needs.buildings());
+				buf.writeVarInt(needs.buildingsNeeded());
+				buf.writeVarInt(needs.stone());
+				buf.writeVarInt(needs.stoneNeeded());
+				buf.writeBoolean(needs.wall());
+				buf.writeBoolean(needs.off());
+			}
 		}
 
 		private static Info read(RegistryFriendlyByteBuf buf) {
@@ -149,8 +168,15 @@ public final class MenuNet {
 			boolean canJoin = buf.readBoolean();
 			String oath = buf.readUtf();
 			Component purse = ComponentSerialization.STREAM_CODEC.decode(buf);
+			String ladder = buf.readUtf();
+			int tier = buf.readVarInt(), rungs = buf.readVarInt();
+			WalledTowns.Needs needs = null;
+			if (buf.readBoolean()) {
+				needs = new WalledTowns.Needs(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+					buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
+			}
 			return new Info(sworn, name, kind, color, rank, standing, next, members, population, treasury, overlord, ties, places, here, allowance, names, fronts,
-				canJoin, oath, purse);
+				canJoin, oath, purse, ladder, tier, rungs, needs);
 		}
 
 		@Override
@@ -266,7 +292,7 @@ public final class MenuNet {
 		boolean canJoin = WarParties.canJoin(server, player);
 		if (f == null) {
 			ServerPlayNetworking.send(player, new Info(false, "", "", 0, "", 0, -1, 0, 0, 0L, "", List.of(), places, here, 0L, names, List.of(), canJoin,
-				oath == null ? "" : oath.name(), purse));
+				oath == null ? "" : oath.name(), purse, "", 0, 0, null));
 			return;
 		}
 		Faction.Member me = f.members().get(player.getUUID());
@@ -295,9 +321,32 @@ public final class MenuNet {
 			}
 			ties.add(new Tie(o.name(), o.styleColor(server).getTextureDiffuseColor() & 0xFFFFFF, Relations.between(f, o).id()));
 		}
+		Growth growth = growth(server, f);
 		ServerPlayNetworking.send(player, new Info(true, f.name(), f.type().key(), f.styleColor(server).getTextureDiffuseColor() & 0xFFFFFF, rank.key(),
 			standing, next, f.members().size(), f.holdings().population(), f.treasury(), over == null ? "" : over.name(), ties, places, here,
-			me != null && Withdrawals.lord(me) ? Withdrawals.allowance(player, f) : 0L, names, fronts(server, f), canJoin, oath == null ? "" : oath.name(), purse));
+			me != null && Withdrawals.lord(me) ? Withdrawals.allowance(player, f) : 0L, names, fronts(server, f), canJoin, oath == null ? "" : oath.name(), purse,
+			growth.ladder(), growth.tier(), growth.rungs(), growth.needs()));
+	}
+
+	/** (Andy's pick p4) What the Growth view shows of {@code f}: see {@link Info#ladder}. */
+	private record Growth(String ladder, int tier, int rungs, WalledTowns.@Nullable Needs needs) {
+	}
+
+	/**
+	 * (Andy's pick p4) The Growth view of {@code f}: a player-ruled realm's ladder of wall tiers and what its next still
+	 * needs; any other settlement's tier name if it has one ({@link WalledTowns#tierKey}), else none. Worked out only when
+	 * the tab asks (its stores are counted then).
+	 */
+	private static Growth growth(MinecraftServer server, Faction f) {
+		WalledTowns.Needs needs = WalledTowns.nextNeeds(server, f);
+		if (needs != null) {
+			return new Growth("camp.jaymoskingdoms.tier." + WalledTowns.Kind.REALM.id + ".", needs.tier(), WalledTowns.Kind.REALM.tiers(), needs);
+		}
+		String key = WalledTowns.tierKey(server, f);
+		if (key == null || key.lastIndexOf('.') < 0) {
+			return new Growth("", 0, 0, null);
+		}
+		return new Growth(key.substring(0, key.lastIndexOf('.') + 1), WalledTowns.tier(server, f), 0, null);
 	}
 
 	/** What the factions {@code player} has a name with think of them ({@code mine} first, then the strongest feelings), as {@code /kingdom reputation} listed it. */
