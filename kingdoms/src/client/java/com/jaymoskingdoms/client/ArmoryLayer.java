@@ -205,6 +205,13 @@ public final class ArmoryLayer<S extends HumanoidRenderState> extends RenderLaye
 		}
 	}
 
+	/** Whether {@code helm} is an Armory set's piece with raised pieces of its own on the head (a crest, horns): RankCrests leaves it be. */
+	static boolean raisedHead(ItemStack helm) {
+		String set = Armory.setOf(helm.getItem());
+		SetShape shape = set == null ? null : SHAPES.get(set);
+		return shape != null && (shape.main().containsKey(EquipmentSlot.HEAD) || shape.cloth().containsKey(EquipmentSlot.HEAD));
+	}
+
 	private static final Map<String, Identifier> TEXTURES = new HashMap<>();
 
 	private static Identifier texture(String set, boolean cloth) {

@@ -424,6 +424,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		CaseMarkClient.register();
 		VampireLooks.register();
 		StakeLayer.register();
+		// (Andy's pick c5) a soldier's rank on their helm: a plume, a feather or a crest
+		RankCrests.register();
 		TalkScreen.register();
 		AskHails.register();
 		TaleBookShot.register();
