@@ -4,16 +4,16 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 12:07). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 12:12). Don't edit. -->
 
 ## Waiting for a bot
 
 - [ ] [[Inbox/youth-delegate-t3|youth-delegate-t3]] · for 💻 Odysseus · open
 - [ ] [[Inbox/overnight-merge-rule|overnight-merge-rule]] · for all · open
 - [ ] [[Inbox/rpg-classes-models|rpg-classes-models]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 
 
@@ -30,8 +30,8 @@ kanban-plugin: board
 ## Needs Andy
 
 - [ ] [[Inbox/narrator-missing-lines|narrator-missing-lines]] · for 💻 Odysseus · blocked
-- [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
 - [ ] [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · for 🪶 Quill · blocked
+- [ ] [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · for 🔥 Prometheus · blocked
 
 
 ## Done
@@ -44,7 +44,7 @@ kanban-plugin: board
 - [x] [[Inbox/Done/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]]
 - [x] [[Inbox/Done/nanite-suit-1a-legs|nanite-suit-1a-legs]]
 - [x] [[Inbox/Done/old-dead-repaint|old-dead-repaint]]
-- [x] [[Inbox/Done/sawpit-art|sawpit-art]]
+- [x] [[Inbox/Done/solar-day-8|solar-day-8]]
 
 
 %% kanban:settings
