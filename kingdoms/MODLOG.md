@@ -28636,3 +28636,10 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Signpost's village signposts no longer hold up the server while new land is made.** Each one looked for the nearest village out to a huge distance, making land on the way, while the whole server waited: 3 s and 12 s on the Deck (2026-12-20). It now looks only within two village spots of the post and skips any spot whose land isn't made yet, without making it. A post stands in its own village, which is already made, so it still gets that village's name.
 - Classes: `mixin/signpost/VillageSignpostScoutMixin` (Signpost's `VillageGenUtils` search, through `Scout`).
 - Built; not played.
+
+## 0.24.0 (2026-12-20): Wake in the remains of your home (#3907)
+
+- The burned village start puts you inside a ruined local cottage or house, facing the way out. Three to five more homes burn nearby, with an abandoned village beyond. Ash settles on the floors and fire catches in the cobwebs and blackened timbers.
+- The houses need dry, nearly level ground. The old square of charred blocks is gone. Without Hearthstead, the abandoned village still rises.
+- Village and haven starts look for an empty home with a free bed before settling for the village centre. Owned and rented houses stay private.
+- Classes changed include LifeStory, BurnedVillage, Landlord and WrittenStarts.
