@@ -1132,6 +1132,53 @@ public final class Tales {
 		return true;
 	}
 
+	/**
+	 * The marks a written start's build must have for the tale {@code taleId} ({@link WrittenStarts}): {@code place:<mark>}
+	 * for each of its places {@code "at": "written"}, {@code gate:<key>} for each gate a step {@code "opens"}. Empty for no such tale.
+	 */
+	static Set<String> writtenNeeds(String taleId) {
+		Tale tale = taleId.isEmpty() ? null : Tale.get(taleId);
+		if (tale == null) {
+			return Set.of();
+		}
+		Set<String> out = new HashSet<>();
+		for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "places").entrySet()) {
+			if (e.getValue().isJsonObject() && Tale.string(e.getValue().getAsJsonObject(), "at", "").equals("written")) {
+				out.add("place:" + Tale.string(e.getValue().getAsJsonObject(), "mark", e.getKey()));
+			}
+		}
+		for (Map.Entry<String, JsonElement> e : Tale.object(tale.json, "steps").entrySet()) {
+			if (e.getValue().isJsonObject()) {
+				for (String gate : Tale.strings(e.getValue().getAsJsonObject().get("opens"))) {
+					out.add("gate:" + gate);
+				}
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * (Andy 2026-12-20: "if it is destroyed then it should tell you") {@code run}'s step is at a place in the player's written
+	 * start, and the build can't hold it: it never had that mark, or it's been knocked down ({@link WrittenStarts#gone}). They're
+	 * told, over the hotbar and on the Stories page, and the tale closes unfinished, nobody blamed. True if it closed.
+	 */
+	private static boolean writtenGone(ServerLevel level, ServerPlayer player, Run run, Tale tale, JsonObject step) {
+		Predicate<String> facts = facts(player, run);
+		String key = Tale.pickString(step, "at", facts, "");
+		if (key.isEmpty()) {
+			key = Tale.pickString(step, "to", facts, "");
+		}
+		JsonObject p = written(tale, key) ? tale.place(key) : null;
+		if (p == null || !WrittenStarts.gone(player, Tale.string(p, "mark", key))) {
+			return false;
+		}
+		Component told = Component.translatable("tale.jaymoskingdoms.written_gone");
+		player.sendOverlayMessage(told);
+		level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8F, 0.7F);
+		close(player, run, "", told.getString(), true, QuestPast.FAILED);
+		return true;
+	}
+
 	/** Whether {@code tale}'s place {@code key} is one of a written start's marks (its exact spot). */
 	private static boolean written(Tale tale, String key) {
 		JsonObject p = tale.place(key);
@@ -2789,6 +2836,9 @@ public final class Tales {
 			s.runs.remove(run);
 			asking(level, run, false);
 			TaleCast.over(level, run, null);
+			return;
+		}
+		if (tick % CLUE_TICKS == 0 && tale.by().equals("written") && writtenGone(level, player, run, tale, step)) {
 			return;
 		}
 		String kind = Tale.string(step, "do", "");

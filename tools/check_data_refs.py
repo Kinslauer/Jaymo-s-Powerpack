@@ -8,6 +8,7 @@
 - a loot tag entry with "name" (26.3 reads "items": "#<tag>"), a shaped recipe whose pattern rows differ in width, or an
   ore feature target whose "state" is {"Name": ...} (26.3 wants the block id as a string): the Fae Woods data had all
   three (2026-11-25);
+- a written start whose build lacks a mark its tale points at (it would never be raised: WrittenStarts.missingMarks);
 - an equipment look (assets/<mod>/equipment) with no layers: 26.3 logs "Map must have contents" for it on every launch.
   An armour drawn by its own model needs no equipment file (the game then draws no layer), so leave the file out.
 An item exists if it has assets/<mod>/items/<id>.json or blockstates/<id>.json, or its id appears as a string in the
@@ -190,6 +191,42 @@ for ns, root in MODS.items():
 		if any(isinstance(s, dict) and 'Name' in s and 'id' not in s for pal in pals for s in pal):
 			problems.append(f'{f}: DataVersion {d["DataVersion"]} with {{"Name", "Properties"}} block states reads as all air in 26.3 '
 				'(write {"id", "properties"}, or save it at the DataVersion it was made in)')
+
+# A written start's build must hold every mark its tale points at (WrittenStarts.missingMarks refuses to raise it otherwise):
+# a "place:<mark>" for each tale place "at": "written" (its "mark", else its key), a "gate:<key>" for each step's "opens".
+for f in sorted(glob.glob('kingdoms/src/main/resources/data/jaymoskingdoms/written_starts/*.json')):
+	try:
+		start = json.load(open(f, encoding='utf-8-sig'))
+	except ValueError:
+		continue
+	ns, _, path = str(start.get('structure', '')).partition(':')
+	nbt = f'kingdoms/src/main/resources/data/{ns}/structure/{path}.nbt'
+	if not os.path.exists(nbt):
+		problems.append(f'{f}: its structure {start.get("structure")} has no file {nbt}')
+		continue
+	d = nbt_root(nbt)
+	have = set()
+	for b in d.get('blocks') or []:
+		tag = b.get('nbt') if isinstance(b, dict) else None
+		if isinstance(tag, dict) and str(tag.get('mode', '')).upper() == 'DATA':
+			mark = str(tag.get('metadata', '')).strip()
+			have.add('spawn' if mark == 'spawn' or mark.startswith('spawn:') else mark)
+	need = set()
+	tale_file = f'kingdoms/src/main/resources/data/jaymoskingdoms/tales/{start.get("tale", "")}.json'
+	if start.get('tale') and os.path.exists(tale_file):
+		tale = json.load(open(tale_file, encoding='utf-8-sig'))
+		for key, place in (tale.get('places') or {}).items():
+			if isinstance(place, dict) and place.get('at') == 'written':
+				need.add('place:' + place.get('mark', key))
+		for step in (tale.get('steps') or {}).values():
+			if isinstance(step, dict):
+				opens = step.get('opens') or []
+				need |= {'gate:' + g for g in ([opens] if isinstance(opens, str) else opens)}
+	elif start.get('tale'):
+		problems.append(f'{f}: its tale {start["tale"]} has no file {tale_file}')
+	missing = sorted(need - have) or ([] if have else ['any mark at all'])
+	if missing:
+		problems.append(f'{f}: its build {nbt} lacks the marks {missing}, so it would never be raised')
 
 for p in problems:
 	print(p)

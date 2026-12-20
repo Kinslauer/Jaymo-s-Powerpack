@@ -39,6 +39,10 @@ Choose **Brought in from the dark** in a new life. No changes to a live server a
 - `kingdoms/src/main/resources/data/jaymoskingdoms/tales/the_last_lantern.json`: the words and progression.
 
 The Data-mode structure-block marks are `spawn:west`, `place:board`, `place:store`, `place:hearth` and `gate:cellar`.
+A build that lacks any mark its tale names (a `place:` mark for each place `"at": "written"`, a `gate:` mark for each
+`opens`) is never raised: the server logs an error and draws another start, and `tools/check_data_refs.py` fails the PR.
+If the build is knocked down later (under a third of it left) while the tale still points into it, the tale tells the
+player so over the hotbar and closes unfinished.
 The gate mark is directly above the trapdoor. The packing slip is a search step so it must actually be collected
 below the floor; a plain go step checks horizontal distance and could complete upstairs.
 
