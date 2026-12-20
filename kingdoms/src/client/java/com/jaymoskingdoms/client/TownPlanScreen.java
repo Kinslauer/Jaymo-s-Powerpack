@@ -891,18 +891,6 @@ final class TownPlanScreen extends Screen {
 		};
 	}
 
-	/** A street's colour by its state: laid, being laid, waiting (faint), being planned (fainter), or with no way (red). */
-	private static int streetColour(TownPlanNet.Street s) {
-		int base = lineColour("street") & 0x00FFFFFF;
-		return switch (s.state()) {
-			case TownPlanNet.STREET_LAID -> 0xFF000000 | base;
-			case TownPlanNet.STREET_LAYING -> 0xC0000000 | Ui.GOLD & 0x00FFFFFF;
-			case TownPlanNet.STREET_WAITING -> 0x90000000 | base;
-			case TownPlanNet.STREET_FAILED -> 0xC0000000 | Ui.BAD & 0x00FFFFFF;
-			default -> 0x60000000 | base;
-		};
-	}
-
 	/** A footprint's fill and edge by its kind. */
 	private static int[] boxStyle(String kind) {
 		return switch (kind) {
