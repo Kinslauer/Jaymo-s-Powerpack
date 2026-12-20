@@ -35,6 +35,10 @@ import org.jspecify.annotations.Nullable;
  * or clears it, and claims land next to the realm's from its treasury. On the right, the picked plot, or what the
  * builders are putting up. Answers show at the bottom; opened from a mason's table, shutting it goes back to the table.
  * New kinds of line and marker the server sends are drawn in a plain style until given their own ({@link #lineColour}).
+ *
+ * <p>Streets ({@code Streets} on the server): each drawn its own width, laid ones solid, waiting ones faint, one with no
+ * way red. A lord draws one in street mode, a click a point (a double click, or Finish, ends it; Undo takes back the last),
+ * three blocks wide or five for a main street, and picks one in look mode to take it off the plan.
  */
 final class TownPlanScreen extends Screen {
 	static final int PAD = 8, HEADER = 22, FOOT = 14, SIDE = 156, GAP = 4, BUTTON_H = 16, ROW = 12, ICON = 18;
@@ -53,8 +57,11 @@ final class TownPlanScreen extends Screen {
 
 	/** What a left click on the map does. */
 	enum Mode {
-		LOOK, MARK, CLAIM
+		LOOK, MARK, STREET, CLAIM
 	}
+
+	/** The thickest a street is drawn (pixels). */
+	static final int STREET_MOST_PX = 16;
 
 	// ---- the session's ground, by realm -------------------------------------------------------------------------------
 
@@ -124,6 +131,11 @@ final class TownPlanScreen extends Screen {
 	private boolean panning, marking;
 	private double pressX, pressY;
 	private int markX0, markZ0, markX1, markZ1;
+	/** A street being drawn (its points, blocks) and its width; the picked street (-1: none), a remove waiting for its second press. */
+	private final List<int[]> draft = new ArrayList<>();
+	private int draftWidth = TownPlanNet.STREET_NARROW;
+	private int pickedStreet = -1;
+	private int removeArmed = -1;
 
 	private TownPlanScreen(TownPlanNet.Open open) {
 		super(Component.translatable("gui.jaymoskingdoms.town_plan.title", open.name()));
@@ -145,6 +157,10 @@ final class TownPlanScreen extends Screen {
 		if (plot(this.picked) == null) {
 			this.picked = -1;
 			this.choices = null;
+		}
+		if (street(this.pickedStreet) == null) {
+			this.pickedStreet = -1;
+			this.removeArmed = -1;
 		}
 		derive();
 		rebuildWidgets();
@@ -204,6 +220,29 @@ final class TownPlanScreen extends Screen {
 		return null;
 	}
 
+	private TownPlanNet.@Nullable Street street(int id) {
+		for (TownPlanNet.Street s : this.open.streets()) {
+			if (s.id() == id) {
+				return s;
+			}
+		}
+		return null;
+	}
+
+	/** The street being drawn goes to the server (two points at least), and the drawing starts afresh. */
+	private void finishStreet() {
+		if (this.draft.size() >= 2) {
+			int[] pts = new int[this.draft.size() * 2];
+			for (int i = 0; i < this.draft.size(); i++) {
+				pts[i * 2] = this.draft.get(i)[0];
+				pts[i * 2 + 1] = this.draft.get(i)[1];
+			}
+			ClientPlayNetworking.send(new TownPlanNet.DrawStreet(this.open.realm(), this.draftWidth, pts));
+		}
+		this.draft.clear();
+		rebuildWidgets();
+	}
+
 	private void send(int action, int a, int b, int c, int d, String name) {
 		ClientPlayNetworking.send(new TownPlanNet.Act(this.open.realm(), action, a, b, c, d, name));
 	}
@@ -220,9 +259,10 @@ final class TownPlanScreen extends Screen {
 		if (++this.ticks % REFRESH_TICKS == 0) {
 			send(TownPlanNet.REFRESH, 0, 0, 0, 0, "");
 		}
-		if (this.clearArmed >= 0 && this.ticks - this.armedAt > 60) {
+		if ((this.clearArmed >= 0 || this.removeArmed >= 0) && this.ticks - this.armedAt > 60) {
 			// (the second press has to come soon)
 			this.clearArmed = -1;
+			this.removeArmed = -1;
 			rebuildWidgets();
 		}
 	}
@@ -281,9 +321,9 @@ final class TownPlanScreen extends Screen {
 		return mapX1() + GAP;
 	}
 
-	/** Where the picked plot's or the works' section starts (under the mode buttons). */
+	/** Where the picked plot's or the works' section starts (under the mode buttons, two rows of them). */
 	private int sectionY() {
-		return mapY0() + (this.open.editable() ? BUTTON_H + 6 : 0);
+		return mapY0() + (this.open.editable() ? 2 * BUTTON_H + GAP + 6 : 0);
 	}
 
 	/** The choices list's first row, and how many rows fit. */
@@ -341,9 +381,9 @@ final class TownPlanScreen extends Screen {
 		}
 		int x = sideX(), w = SIDE;
 		if (this.open.editable()) {
-			// what a left click on the map does
-			List<Mode> modes = this.open.canClaim() ? List.of(Mode.LOOK, Mode.MARK, Mode.CLAIM) : List.of(Mode.LOOK, Mode.MARK);
-			int bw = (w - GAP * (modes.size() - 1)) / modes.size();
+			// what a left click on the map does (two to a row)
+			List<Mode> modes = this.open.canClaim() ? List.of(Mode.LOOK, Mode.MARK, Mode.STREET, Mode.CLAIM) : List.of(Mode.LOOK, Mode.MARK, Mode.STREET);
+			int bw = (w - GAP) / 2;
 			for (int i = 0; i < modes.size(); i++) {
 				Mode m = modes.get(i);
 				String key = m.name().toLowerCase(java.util.Locale.ROOT);
@@ -351,11 +391,32 @@ final class TownPlanScreen extends Screen {
 					this.mode = m;
 					this.marking = false;
 					rebuildWidgets();
-				}).bounds(x + i * (bw + GAP), mapY0(), bw, BUTTON_H).build();
+				}).bounds(x + (i % 2) * (bw + GAP), mapY0() + (i / 2) * (BUTTON_H + GAP), bw, BUTTON_H).build();
 				b.active = this.mode != m;
 				Ui.tip(b, Ui.tipOf(b.getMessage(), Component.translatable("gui.jaymoskingdoms.town_plan.mode." + key + ".tip")));
 				addRenderableWidget(b);
 			}
+		}
+		if (this.open.editable() && this.mode == Mode.STREET) {
+			streetButtons(x, w);
+			return;
+		}
+		TownPlanNet.Street picked = street(this.pickedStreet);
+		if (picked != null && this.open.editable() && plot(this.picked) == null) {
+			boolean armed = this.removeArmed == picked.id();
+			Button remove = FlatButton.builder(Component.translatable(armed ? "gui.jaymoskingdoms.town_plan.clear_sure" : "gui.jaymoskingdoms.town_plan.street.remove"),
+				b -> {
+					if (this.removeArmed == picked.id()) {
+						this.removeArmed = -1;
+						send(TownPlanNet.REMOVE_STREET, picked.id(), 0, 0, 0, "");
+					} else {
+						this.removeArmed = picked.id();
+						this.armedAt = this.ticks;
+						rebuildWidgets();
+					}
+				}).bounds(x, sectionY() + 3 * 11 + 2, w, BUTTON_H).build();
+			Ui.tip(remove, Ui.tipOf(remove.getMessage(), Component.translatable("gui.jaymoskingdoms.town_plan.street.remove.tip")));
+			addRenderableWidget(remove);
 		}
 		TownPlanNet.Plot plot = plot(this.picked);
 		if (plot != null && this.open.editable()) {
@@ -384,6 +445,40 @@ final class TownPlanScreen extends Screen {
 		}
 	}
 
+	/** Street mode's buttons: its width, finish it, take back its last point, start again. */
+	private void streetButtons(int x, int w) {
+		int by = sectionY() + 3 * 11 + 2, bw = (w - GAP) / 2;
+		boolean wide = this.draftWidth >= TownPlanNet.STREET_WIDE;
+		Button sized = FlatButton.builder(Component.translatable(wide ? "gui.jaymoskingdoms.town_plan.street.wide" : "gui.jaymoskingdoms.town_plan.street.narrow"),
+			b -> {
+				this.draftWidth = this.draftWidth >= TownPlanNet.STREET_WIDE ? TownPlanNet.STREET_NARROW : TownPlanNet.STREET_WIDE;
+				rebuildWidgets();
+			}).bounds(x, by, w, BUTTON_H).build();
+		Ui.tip(sized, Ui.tipOf(sized.getMessage(), Component.translatable("gui.jaymoskingdoms.town_plan.street.width.tip")));
+		addRenderableWidget(sized);
+		by += BUTTON_H + GAP;
+		Button finish = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.town_plan.street.finish"), b -> finishStreet())
+			.bounds(x, by, w, BUTTON_H).build();
+		finish.active = this.draft.size() >= 2;
+		Ui.tip(finish, Ui.tipOf(finish.getMessage(), Component.translatable("gui.jaymoskingdoms.town_plan.street.finish.tip")));
+		addRenderableWidget(finish);
+		by += BUTTON_H + GAP;
+		Button undo = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.town_plan.street.undo"), b -> {
+			if (!this.draft.isEmpty()) {
+				this.draft.removeLast();
+			}
+			rebuildWidgets();
+		}).bounds(x, by, bw, BUTTON_H).build();
+		undo.active = !this.draft.isEmpty();
+		addRenderableWidget(undo);
+		Button cancel = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.town_plan.street.cancel"), b -> {
+			this.draft.clear();
+			rebuildWidgets();
+		}).bounds(x + bw + GAP, by, bw, BUTTON_H).build();
+		cancel.active = !this.draft.isEmpty();
+		addRenderableWidget(cancel);
+	}
+
 	// ---- the mouse ------------------------------------------------------------------------------------------------
 
 	@Override
@@ -400,6 +495,20 @@ final class TownPlanScreen extends Screen {
 				this.marking = true;
 				this.markX0 = this.markX1 = blockX(mx);
 				this.markZ0 = this.markZ1 = blockZ(my);
+				return true;
+			}
+			if (event.button() == 0 && this.mode == Mode.STREET) {
+				if (doubleClick) {
+					// (its first click put the point down)
+					finishStreet();
+					return true;
+				}
+				int bx = blockX(mx), bz = blockZ(my);
+				int[] last = this.draft.isEmpty() ? null : this.draft.getLast();
+				if (this.draft.size() < TownPlanNet.STREET_POINTS && (last == null || last[0] != bx || last[1] != bz)) {
+					this.draft.add(new int[] {bx, bz});
+					rebuildWidgets();
+				}
 				return true;
 			}
 			if (event.button() == 0 && this.mode == Mode.CLAIM) {
@@ -451,8 +560,10 @@ final class TownPlanScreen extends Screen {
 		if (this.panning) {
 			this.panning = false;
 			if (this.mode == Mode.LOOK && event.button() == 0 && Math.abs(event.x() - this.pressX) < 3 && Math.abs(event.y() - this.pressY) < 3) {
-				// a click, not a drag: pick the plot there (or none)
-				pick(plotAt(blockX(event.x()), blockZ(event.y())));
+				// a click, not a drag: pick the plot there, else the street (or none)
+				TownPlanNet.Plot at = plotAt(blockX(event.x()), blockZ(event.y()));
+				pick(at);
+				pickStreet(at == null ? streetAt(blockX(event.x()) + 0.5, blockZ(event.y()) + 0.5) : null);
 			}
 			return true;
 		}
@@ -467,6 +578,25 @@ final class TownPlanScreen extends Screen {
 			this.clearArmed = -1;
 			rebuildWidgets();
 		}
+	}
+
+	private void pickStreet(TownPlanNet.@Nullable Street s) {
+		int id = s == null ? -1 : s.id();
+		if (id != this.pickedStreet) {
+			this.pickedStreet = id;
+			this.removeArmed = -1;
+			rebuildWidgets();
+		}
+	}
+
+	/** The street under block ({@code x}, {@code z}), within its own width (or a few pixels, zoomed out), or null. */
+	private TownPlanNet.@Nullable Street streetAt(double x, double z) {
+		for (TownPlanNet.Street s : this.open.streets()) {
+			if (nearLine(new TownPlanNet.Line("street", false, s.points()), x, z, Math.max(s.width() / 2.0 + 0.5, 3.0 / this.zoom))) {
+				return s;
+			}
+		}
+		return null;
 	}
 
 	@Override
@@ -615,6 +745,35 @@ final class TownPlanScreen extends Screen {
 				segment(graphics, sx(p[p.length - 2] + 0.5), sy(p[p.length - 1] + 0.5), sx(p[0] + 0.5), sy(p[1] + 0.5), t, colour);
 			}
 		}
+		// streets, each its own width: laid solid, waiting faint, with no way red; the picked one edged in white
+		for (TownPlanNet.Street st : o.streets()) {
+			int t = Mth.clamp(Math.round(this.zoom * st.width()), 1, STREET_MOST_PX);
+			int colour = streetColour(st);
+			int[] p = st.points();
+			if (st.id() == this.pickedStreet) {
+				for (int i = 0; i + 3 < p.length; i += 2) {
+					segment(graphics, sx(p[i] + 0.5), sy(p[i + 1] + 0.5), sx(p[i + 2] + 0.5), sy(p[i + 3] + 0.5), t + 2, 0xFFFFFFFF);
+				}
+			}
+			for (int i = 0; i + 3 < p.length; i += 2) {
+				segment(graphics, sx(p[i] + 0.5), sy(p[i + 1] + 0.5), sx(p[i + 2] + 0.5), sy(p[i + 3] + 0.5), t, colour);
+			}
+		}
+		// a street being drawn: its points, and the next leg to the mouse
+		if (this.mode == Mode.STREET && !this.draft.isEmpty()) {
+			int t = Mth.clamp(Math.round(this.zoom * this.draftWidth), 1, STREET_MOST_PX);
+			for (int i = 0; i + 1 < this.draft.size(); i++) {
+				int[] a = this.draft.get(i), b = this.draft.get(i + 1);
+				segment(graphics, sx(a[0] + 0.5), sy(a[1] + 0.5), sx(b[0] + 0.5), sy(b[1] + 0.5), t, Ui.GOOD & 0x00FFFFFF | 0xB0000000);
+			}
+			int[] last = this.draft.getLast();
+			if (onMap(mouseX, mouseY) && this.draft.size() < TownPlanNet.STREET_POINTS) {
+				segment(graphics, sx(last[0] + 0.5), sy(last[1] + 0.5), mouseX, mouseY, Math.max(1, t / 2), Ui.GOOD & 0x00FFFFFF | 0x70000000);
+			}
+			for (int[] pt : this.draft) {
+				mark(graphics, pt[0], pt[1], 2, Ui.GOOD, 0xFF000000);
+			}
+		}
 		// buildings, what's going up
 		for (TownPlanNet.Box b : o.boxes()) {
 			int[] style = boxStyle(b.kind());
@@ -720,6 +879,18 @@ final class TownPlanScreen extends Screen {
 		};
 	}
 
+	/** A street's colour by its state: laid, being laid, waiting (faint), being planned (fainter), or with no way (red). */
+	private static int streetColour(TownPlanNet.Street s) {
+		int base = lineColour("street") & 0x00FFFFFF;
+		return switch (s.state()) {
+			case TownPlanNet.STREET_LAID -> 0xFF000000 | base;
+			case TownPlanNet.STREET_LAYING -> 0xC0000000 | Ui.GOLD & 0x00FFFFFF;
+			case TownPlanNet.STREET_WAITING -> 0x90000000 | base;
+			case TownPlanNet.STREET_FAILED -> 0xC0000000 | Ui.BAD & 0x00FFFFFF;
+			default -> 0x60000000 | base;
+		};
+	}
+
 	/** A footprint's fill and edge by its kind. */
 	private static int[] boxStyle(String kind) {
 		return switch (kind) {
@@ -737,6 +908,22 @@ final class TownPlanScreen extends Screen {
 	private ItemStack side(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		int x = sideX(), w = SIDE, y = sectionY();
 		ItemStack tip = ItemStack.EMPTY;
+		if (this.open.editable() && this.mode == Mode.STREET) {
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.town_plan.street.new"), x, y, w, ACCENT);
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.town_plan.street.points", this.draft.size(), TownPlanNet.STREET_POINTS), x,
+				y + 11, w, Ui.TEXT);
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.town_plan.street.length", (int)Math.round(draftLength())), x, y + 22, w,
+				Ui.DIM);
+			return tip;
+		}
+		TownPlanNet.Street picked = street(this.pickedStreet);
+		if (picked != null && plot(this.picked) == null) {
+			Ui.line(graphics, this.font, streetName(picked), x, y, w, ACCENT);
+			Ui.line(graphics, this.font, streetState(picked), x, y + 11, w, Ui.TEXT);
+			Ui.line(graphics, this.font, Component.translatable(picked.drawn() ? "gui.jaymoskingdoms.town_plan.street.by_lords"
+				: "gui.jaymoskingdoms.town_plan.street.by_town"), x, y + 22, w, Ui.DIM);
+			return tip;
+		}
 		TownPlanNet.Plot plot = plot(this.picked);
 		if (plot != null) {
 			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.town_plan.plot", plot.id(), plot.width(), plot.depth()), x, y, w, ACCENT);
@@ -802,6 +989,32 @@ final class TownPlanScreen extends Screen {
 
 	private static Component buildingName(String id) {
 		return Component.translatableWithFallback("building.jaymoskingdoms." + id, id);
+	}
+
+	/** The street being drawn's length along its points (blocks). */
+	private double draftLength() {
+		double len = 0;
+		for (int i = 1; i < this.draft.size(); i++) {
+			len += Math.hypot(this.draft.get(i)[0] - this.draft.get(i - 1)[0], this.draft.get(i)[1] - this.draft.get(i - 1)[1]);
+		}
+		return len;
+	}
+
+	/** "Street" or "Main street", and its width. */
+	private static Component streetName(TownPlanNet.Street s) {
+		return Component.translatable(s.width() >= TownPlanNet.STREET_WIDE ? "gui.jaymoskingdoms.town_plan.street.main" : "gui.jaymoskingdoms.town_plan.street.plain",
+			s.width());
+	}
+
+	/** Where a street stands, in words: its way being found, waiting, being laid (how far), laid, or why it has no way. */
+	private static Component streetState(TownPlanNet.Street s) {
+		return switch (s.state()) {
+			case TownPlanNet.STREET_WAITING -> Component.translatable("gui.jaymoskingdoms.town_plan.street.waiting", s.percent());
+			case TownPlanNet.STREET_LAYING -> Component.translatable("gui.jaymoskingdoms.town_plan.street.laying", s.percent());
+			case TownPlanNet.STREET_LAID -> Component.translatable("gui.jaymoskingdoms.town_plan.street.laid");
+			case TownPlanNet.STREET_FAILED -> Component.translatable("gui.jaymoskingdoms.town_plan.street.failed." + Mth.clamp(s.problem(), 1, 4));
+			default -> Component.translatable("gui.jaymoskingdoms.town_plan.street.routing");
+		};
 	}
 
 	private static Component plotState(TownPlanNet.Plot plot) {
@@ -871,6 +1084,14 @@ final class TownPlanScreen extends Screen {
 				lines.add(where);
 				return new Hover(buildingName(b.label()), lines);
 			}
+		}
+		TownPlanNet.Street street = streetAt(x + 0.5, z + 0.5);
+		if (street != null) {
+			lines.add(streetState(street));
+			lines.add(Component.translatable(street.drawn() ? "gui.jaymoskingdoms.town_plan.street.by_lords" : "gui.jaymoskingdoms.town_plan.street.by_town")
+				.withColor(Ui.HINT));
+			lines.add(where);
+			return new Hover(streetName(street), lines);
 		}
 		for (TownPlanNet.Line line : o.lines()) {
 			if (nearLine(line, x + 0.5, z + 0.5, Math.max(1.5, 3.0 / this.zoom))) {
