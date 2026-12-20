@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
  * {@link #CASTLE_FEWEST}-{@link #CASTLE_MOST} works hung indoors round its seat, a lord's hall {@link #HALL_FEWEST}-
  * {@link #HALL_MOST}, and each house of a wealthy kingdom ({@link Wealth.Tier#WEALTHY}) none or one. Once per place,
  * ever. Each is one of a kind, by a painter of years gone by, and belongs to that realm's wall: taking one is theft
- * ({@link PaintingTheft}). A work a noble buys ({@link ArtDealing}) goes up on their walls the same way.
+ * ({@link PaintingTheft}). A work a noble buys ({@link ArtDealing}) goes up on their walls the same way. A castle and,
+ * now and then, a lord's hall also get a statue or two of years gone by, standing indoors ({@link Statues#standOld}).
  */
 final class HungWorks {
 	/** Andy's answers: a castle hangs 3 to 6, a lord's hall 2 to 3, a wealthy home 0 to 1. */
@@ -68,6 +69,8 @@ final class HungWorks {
 					for (int i = 0; i < n; i++) {
 						hangOld(level, f, seatMin(f), seatMax(f), true, near);
 					}
+					// (and a statue or two of years gone by, standing indoors: Statues)
+					Statues.standOld(level, f, f.type() == FactionType.KINGDOM, near);
 				}
 			}
 			if (f.type() != FactionType.KINGDOM || !Wealth.atLeast(server, f, Wealth.Tier.WEALTHY)) {
@@ -110,11 +113,11 @@ final class HungWorks {
 		return Artworks.variant(level, Artworks.MASTERS.get(random.nextInt(Artworks.MASTERS.size())));
 	}
 
-	private static BlockPos seatMin(Faction f) {
+	static BlockPos seatMin(Faction f) {
 		return f.seat().offset(-SEAT_REACH, -SEAT_DOWN, -SEAT_REACH);
 	}
 
-	private static BlockPos seatMax(Faction f) {
+	static BlockPos seatMax(Faction f) {
 		return f.seat().offset(SEAT_REACH, SEAT_UP, SEAT_REACH);
 	}
 

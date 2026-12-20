@@ -1,0 +1,7 @@
+{
+  "parent": "jaymoskingdoms:block/saint_statue",
+  "textures": {
+    "stone": "minecraft:block/calcite",
+    "plinth": "minecraft:block/quartz_block_side"
+  }
+}

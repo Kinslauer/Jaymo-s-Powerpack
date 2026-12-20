@@ -656,11 +656,15 @@ public final class JaymosKingdoms implements ModInitializer {
 		Artworks.register();
 		Easel.register();
 		Painters.register();
+		// statues and the sculptor who carves them (Andy's Legacy of Iberia pick m1)
+		Statues.register();
+		Sculptors.register();
 		HungWorks.register();
 		PaintingTheft.register();
 		EaselPainting.register();
 		LOGGER.debug("art attachments: {} {} {} {} {} {} {} {}", Artworks.HANG, Artworks.FAME, Painters.LAST, Painters.COMMISSIONS, HungWorks.DONE,
 			ArtDealing.NEXT, ArtDealing.JOBS, PaintingTheft.SWAPS);
+		LOGGER.debug("sculptor attachments: {}", Sculptors.LAST);
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();

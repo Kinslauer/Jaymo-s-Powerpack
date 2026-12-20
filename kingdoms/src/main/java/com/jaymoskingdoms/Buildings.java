@@ -80,6 +80,8 @@ final class Buildings {
 			realm(type, "market", Buildings::market, 1, 24);
 			// a painter's studio, in the wealthiest third of the realms ({@link Painters#mayBuild}, {@link Planner#eligible})
 			realm(type, Painters.STUDIO, Painters::design, 1, 24);
+			// (Andy's Legacy of Iberia pick m1) a sculptor's yard, only in a bigger town ({@link Sculptors})
+			realm(type, Sculptors.YARD, Sculptors::design, 1, Sculptors.FROM_SIZE);
 			// a counting house, once the realm has the trade for it ({@link Banks#mayBuild}, {@link Planner#eligible})
 			realm(type, Banks.ID, Banks::draw, 1, Banks.FROM_SIZE);
 			hall(type, "fishery", JobHalls::fishery, 1, 26);

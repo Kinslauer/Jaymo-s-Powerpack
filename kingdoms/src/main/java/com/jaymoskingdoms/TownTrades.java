@@ -149,6 +149,10 @@ public final class TownTrades {
 		if (Painters.wanted(level.getServer(), f)) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.PAINTER).orElseThrow());
 		}
+		// and a sculptor, once a bigger town has a sculptor's yard (Sculptors)
+		if (Sculptors.wanted(level.getServer(), f)) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.SCULPTOR).orElseThrow());
+		}
 		return out;
 	}
 

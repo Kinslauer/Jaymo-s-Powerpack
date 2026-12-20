@@ -49,6 +49,10 @@ import org.jspecify.annotations.Nullable;
  * painted in. The work rides on the painting item ({@link #WORK}) and on the hung painting ({@link #HANG}, with whose wall
  * it hangs on, whether it is for sale and which player hung it), so it survives being taken down and hung again.
  *
+ * <p>A sculptor's statue ({@link Statues}, {@link Sculptors}) is a work too: the same {@link Work} rides on the statue item
+ * and on the statue block standing in a yard or a court, with the sculptor in the painter's place, and is sold, offered,
+ * stolen and fenced the same ways.
+ *
  * <p>Prices (Andy's answers): a masterwork 150 coins at the studio, a fine work a third of that, a sketch a tenth; a painter
  * who has sold more fetches more, and a dead one's works jump ({@link #fame}). Nobles pay half again over the studio
  * price ({@link #noblePrice}); a fence pays 60% of what a noble would ({@link #fencePrice}).
@@ -204,8 +208,9 @@ public final class Artworks {
 		return stack;
 	}
 
+	/** The work a painting or a statue ({@link Statues}) carries, or null for a plain one or anything else. */
 	static @Nullable Work work(ItemStack stack) {
-		return WORK == null || !stack.is(Items.PAINTING) ? null : stack.get(WORK);
+		return WORK == null || !stack.is(Items.PAINTING) && !Statues.isStatue(stack) ? null : stack.get(WORK);
 	}
 
 	static @Nullable Work work(Painting painting) {
