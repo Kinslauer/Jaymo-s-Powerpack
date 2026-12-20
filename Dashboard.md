@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 22:42). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 03:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,6 +6,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
+- [[Inbox/ihg-hair-models-2|ihg-hair-models-2]] · 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/lore-quill-rewrite|lore-quill-rewrite]] · 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420…
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
@@ -15,7 +16,7 @@ Nothing stuck.
 
 ## On the board
 
-8 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
+9 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
@@ -81,7 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3818 Field battles: engines and field works (Kingdoms, 2026-12-19)
 - [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
 - [ ] #3816 webbed fists sit over the hand; everything on a body fits the arm as drawn (Powers, Kingdoms, 2026-12-19)
-- …and 1740 older ones.
+- …and 1629 older ones.
 
 ## Health
 
