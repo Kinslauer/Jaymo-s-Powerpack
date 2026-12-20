@@ -122,7 +122,7 @@ public final class Streets {
 
 	/**
 	 * One faction's streets, the id its next one takes, whether its lords have taken its streets in hand (a town whose lords
-	 * draw or remove its streets stops planning its own), and how many streets of its own it has tried.
+	 * draw or remove its streets stops planning its own: {@link TownStreets}), and how many streets of its own it has tried.
 	 */
 	public record Plan(List<Street> streets, int nextId, boolean lords, int tries) {
 		static final Plan EMPTY = new Plan(List.of(), 1, false, 0);
@@ -354,12 +354,6 @@ public final class Streets {
 		if (s == null) {
 			return;
 		}
-		if (route.centre().isEmpty() && s.kind() != DRAWN) {
-			// (a town's own street that found no way is let go; it may try others)
-			update(server, faction, p -> p.without(id));
-			JaymosKingdoms.LOGGER.debug("faction {}'s street {} found no way ({})", faction, id, route.problem());
-			return;
-		}
 		update(server, faction, p -> p.with(s.routed(route)));
 		JaymosKingdoms.LOGGER.debug("faction {}'s street {}: {} points, {} bridges", faction, id, route.centre().size(), route.bridges().size());
 		Faction f = Factions.get(server, faction);
@@ -427,6 +421,8 @@ public final class Streets {
 		update(server, f.id(), x -> x.with(now));
 		if (now.state() == LAID) {
 			JaymosKingdoms.LOGGER.info("{} finished its street {}", f.name(), id);
+			// (the buildings near it joined to it by a path: TownStreets)
+			TownStreets.laid(level, f, now);
 		}
 	}
 
@@ -855,6 +851,10 @@ public final class Streets {
 		for (Street s : plan(server, f.id()).streets()) {
 			if (out.size() >= TownPlanNet.MOST_STREETS) {
 				break;
+			}
+			if (s.kind() != DRAWN && s.state() == FAILED) {
+				// (a street the town tried and found no way for is kept, so it isn't tried again, but not shown)
+				continue;
 			}
 			int[] pts;
 			if (s.centre().isEmpty()) {
