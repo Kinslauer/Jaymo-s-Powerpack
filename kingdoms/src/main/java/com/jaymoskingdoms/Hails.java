@@ -289,8 +289,13 @@ public final class Hails {
 		 * (Andy's Unlit pick d7) to one of the Unlit, as one who walks near their road: let me out of your cell, and I've one
 		 * for you, to sell ({@link UnlitTalk}). Last again; these fill the two words of acts (128): another act needs a third.
 		 */
-		UNLIT_FREE(Topic.CALM), UNLIT_SELL(Topic.KNOW);
-		// (the 65th act and on ride in Offer#more: hiBit)
+		UNLIT_FREE(Topic.CALM), UNLIT_SELL(Topic.KNOW),
+		/**
+		 * (Andy's Villager Legion pick r1) a recruiting hall's recruiter: hire a squad of the town's levy ({@link RecruitingHalls}).
+		 * The first act of the third word ({@link Offer#last}, {@link #lastBit}). Last again.
+		 */
+		RECRUIT_SQUAD(Topic.KNOW);
+		// (the 65th act to the 128th ride in Offer#more: hiBit; the 129th and on in Offer#last: lastBit)
 
 		public final Topic topic;
 
@@ -303,14 +308,24 @@ public final class Hails {
 			return this.ordinal() < Long.SIZE ? 1L << this.ordinal() : 0L;
 		}
 
-		/** The 65th act and on: its bit in the second word ({@link Offer#more}); 0 for the first 64. */
+		/** The 65th act to the 128th: its bit in the second word ({@link Offer#more}); 0 for the others. */
 		public long hiBit() {
-			return this.ordinal() < Long.SIZE ? 0L : 1L << (this.ordinal() - Long.SIZE);
+			return this.ordinal() < Long.SIZE || this.ordinal() >= 2 * Long.SIZE ? 0L : 1L << (this.ordinal() - Long.SIZE);
 		}
 
-		/** Whether {@code acts} (the first 64) or {@code more} (the rest) holds this act. */
+		/** The 129th act and on: its bit in the third word ({@link Offer#last}); 0 for the first 128. */
+		public long lastBit() {
+			return this.ordinal() < 2 * Long.SIZE ? 0L : 1L << (this.ordinal() - 2 * Long.SIZE);
+		}
+
+		/** Whether {@code acts} (the first 64) or {@code more} (the 65th to the 128th) holds this act. */
 		public boolean in(long acts, long more) {
 			return (acts & this.bit()) != 0 || (more & this.hiBit()) != 0;
+		}
+
+		/** Whether {@code acts}, {@code more} or {@code last} (the 129th and on) holds this act. */
+		public boolean in(long acts, long more, long last) {
+			return this.in(acts, more) || (last & this.lastBit()) != 0;
 		}
 
 		public String key() {
@@ -356,9 +371,10 @@ public final class Hails {
 	/**
 	 * Server to client: what can be said to entity {@code id}, the one the social lock holds ({@code acts}: {@link Act#bit}s),
 	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
-	 * what they like ({@link Likes#packed}), for the wheel's middle. {@code more}: the acts past the 64th ({@link Act#hiBit}s).
+	 * what they like ({@link Likes#packed}), for the wheel's middle. {@code more}: the 65th act to the 128th ({@link Act#hiBit}s);
+	 * {@code last}: the 129th and on ({@link Act#lastBit}s).
 	 */
-	public record Offer(int id, int tension, long acts, long known, long more, boolean captor) implements CustomPacketPayload {
+	public record Offer(int id, int tension, long acts, long known, long more, boolean captor, long last) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -368,14 +384,16 @@ public final class Hails {
 				buf.writeVarLong(p.known);
 				buf.writeVarLong(p.more);
 				buf.writeBoolean(p.captor);
+				buf.writeVarLong(p.last);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong(), buf.readBoolean()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong(), buf.readBoolean(),
+				buf.readVarLong()));
 
-		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L, false);
+		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L, false, 0L);
 
 		/** Whether {@code act} is offered. */
 		public boolean has(Act act) {
-			return act.in(this.acts, this.more);
+			return act.in(this.acts, this.more, this.last);
 		}
 
 		@Override
@@ -539,8 +557,22 @@ public final class Hails {
 	}
 
 	/**
-	 * What {@code player} can say to {@code who} just now, the first 64 acts and the rest ({@link Act#bit}s, {@link
-	 * Act#hiBit}s); null when they can't be heard. Downed, only the downed answers ({@link BubbleTalk}).
+	 * The acts past the 128th ({@link Act#lastBit}s) {@code player} can say to {@code who} just now: a recruiter's squad for
+	 * hire ({@link RecruitingHalls}).
+	 */
+	static long last(ServerPlayer player, LivingEntity who) {
+		return RecruitingHalls.offered(player, who) ? Act.RECRUIT_SQUAD.lastBit() : 0L;
+	}
+
+	/** The third word of {@link #sayable}'s answer: the acts past the 128th, where it has them (0 where it gives only two words). */
+	static long last(long[] can) {
+		return can.length > 2 ? can[2] : 0L;
+	}
+
+	/**
+	 * What {@code player} can say to {@code who} just now, the first 64 acts, the 65th to the 128th and the rest ({@link Act#bit}s,
+	 * {@link Act#hiBit}s, {@link Act#lastBit}s; some answers give only the first two words); null when they can't be heard.
+	 * Downed, only the downed answers ({@link BubbleTalk}).
 	 */
 	static long @Nullable [] sayable(ServerPlayer player, LivingEntity who) {
 		if (Downed.isDowned(player)) {
@@ -558,7 +590,7 @@ public final class Hails {
 			// Keep the restriction even when a gag leaves the captive with nothing to say.
 			return CaptorTalk.options(player, mob);
 		}
-		return new long[] { acts(player, who), more(player, who) };
+		return new long[] { acts(player, who), more(player, who), last(player, who) };
 	}
 
 	private static long wayfarers(ServerPlayer player, LivingEntity who) {
@@ -1048,7 +1080,7 @@ public final class Hails {
 			locked = true;
 		}
 		long[] can = locked ? sayable(player, who) : null;
-		if (can == null || !act.in(can[0], can[1])) {
+		if (can == null || !act.in(can[0], can[1], last(can))) {
 			ignored(player, level, id, act, locked ? who : null, can);
 			return;
 		}
@@ -1290,6 +1322,7 @@ public final class Hails {
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
+			case RECRUIT_SQUAD -> RecruitingHalls.ask(level, player, mob);
 			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
 			case CALL_GUARD -> GuardSearches.accuse(level, player, mob);
 			case HIRE_SMELTERY -> SmelteryWork.hire(level, player, mob);
@@ -1341,7 +1374,7 @@ public final class Hails {
 		Act.KNOW_ABOUT, Act.ASK_WITHIN, Act.HIRE_SMELTERY, Act.SMELT_FOR_ME, Act.REPORT_PLOT,
 		Act.BRIBE_JAILER, Act.HUSH_WITNESS, Act.BRIBE_OUT, Act.PAY_FINE_FOR, Act.SPEAK_FOR, Act.BEG_PARDON_FOR, Act.HEAR_PRISONER, Act.PRESS_CULPRIT,
 		Act.ASK_NEWS, Act.PARTY_WHO, Act.PARTY_TRADE, Act.PARTY_WALK, Act.PARTY_PART, Act.RIDE_ALONG, Act.RIDE_SLEEP, Act.RIDE_LEAVE,
-		Act.UNLIT_FREE, Act.UNLIT_SELL);
+		Act.UNLIT_FREE, Act.UNLIT_SELL, Act.RECRUIT_SQUAD);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 
@@ -1868,7 +1901,7 @@ public final class Hails {
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				// (an animal's middle of the wheel: whose it is, and how it feels about you)
 				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
-				offer = new Offer(who.getId(), tension, can[0], known, can[1], who instanceof Mob mob && CaptorTalk.holds(player, mob));
+				offer = new Offer(who.getId(), tension, can[0], known, can[1], who instanceof Mob mob && CaptorTalk.holds(player, mob), last(can));
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);

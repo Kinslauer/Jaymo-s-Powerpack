@@ -70,6 +70,12 @@ FAMILIES = [
 	# CaptorTalk: captive questions and the guards' and sellswords' replies.
 	('hail.jaymoskingdoms.act.{0}', [['ask_rules', 'ask_gear']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['ask_rules', 'ask_gear'], ['0', '1', '2', '3']]),
+	# RecruitingHalls: the recruiter's hail, the offer's words (nextInt(LINES = 3)) and what the recruiter says
+	('hail.jaymoskingdoms.act.{0}', [['recruit_squad']]),
+	('hail.jaymoskingdoms.you.{0}.{1}', [['recruit_squad'], ['0', '1', '2', '3']]),
+	('recruit.jaymoskingdoms.words.{0}', [['0', '1', '2']]),
+	('speech.jaymoskingdoms.recruiter.{0}.{1}', [['refuse', 'hired', 'bye', 'no_hall'], ['0', '1', '2']]),
+	('message.jaymoskingdoms.recruiting.{0}', [['standing', 'war']]),
 	('speech.jaymoskingdoms.captor.{0}.{1}', [['guard', 'sellsword', 'ask_rules', 'ask_gear', 'bow.ask_rules', 'bow.ask_gear'], ['0', '1', '2']]),
 	# CutTalks: back/later lines per voice (CutTalks.voice) and Cause, nextInt(2); asking after you; what it was
 	('cut_talk.jaymoskingdoms.{0}.{1}.{2}.{3}', [['back', 'later'], ['warm', 'cold', 'guard'],

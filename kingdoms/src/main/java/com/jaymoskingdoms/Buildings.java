@@ -94,6 +94,8 @@ final class Buildings {
 			realm(type, "barracks", Buildings::barracks, 1, 32);
 			// outdoor shooting yard with target lanes beside the barracks ({@link CivicHalls}, {@link WallArchers})
 			realm(type, CivicHalls.ARCHERY_RANGE, JobHalls::archeryRange, 1, 32);
+			// (Andy's Villager Legion pick r1) where the town's recruiter sells squads of its levy, after the barracks ({@link RecruitingHalls})
+			Blueprint.register(type, new Blueprint.Entry(RecruitingHalls.ID, RecruitingHalls::draw, 1, RecruitingHalls.FROM_SIZE));
 			// (0.7.384) the school's hall, its master at the middle ({@link SchoolHalls}; Weapon Forms)
 			realm(type, "training_hall", JobHalls::trainingHall, 1, 34);
 			// the old hunters' guild hall, its guildmaster at the middle ({@link GuildHall})

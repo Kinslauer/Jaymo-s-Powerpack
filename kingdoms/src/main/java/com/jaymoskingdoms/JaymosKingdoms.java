@@ -1435,6 +1435,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		AnimalFright.register();
 		PowderMakers.register();
 		CivicHalls.register();
+		RecruitingHalls.register();
 		IllagerTalk.register();
 		// (0.6.9) tag, little ones, daily routines, suspicion in their homes
 		Tag.register();
