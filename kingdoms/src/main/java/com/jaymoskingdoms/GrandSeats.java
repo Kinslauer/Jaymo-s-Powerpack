@@ -224,7 +224,12 @@ final class GrandSeats {
 		// the flattest land beside the village big enough for it; then the castle is moved there, its first piece's foot on the floor
 		int half = Math.max(core.getXSpan(), core.getZSpan()) / 2 + SITE_MARGIN;
 		int min = half + SITE_CLEARANCE;
-		Castle.Site site = Castle.site(level, bell, half, min, Math.max(min + SITE_REACH, reach + half + SITE_CLEARANCE), 0.0);
+		// (beside a capital's town, only made land is looked at: Castle#site; none there, and it isn't raised)
+		Castle.Site site = Castle.site(level, bell, half, min, Math.max(min + SITE_REACH, reach + half + SITE_CLEARANCE), 0.0, reach > 0);
+		if (site == null) {
+			JaymosKingdoms.LOGGER.info("The {} found no made land beside {}", id, bell);
+			return null;
+		}
 		BlockPos mid = core.getCenter();
 		int dx = site.center().getX() - mid.getX(), dz = site.center().getZ() - mid.getZ();
 		int dy = site.floor() - pieces.getFirst().getBoundingBox().minY();

@@ -81,8 +81,23 @@ final class Castle {
 
 	/** The flattest spot {@code min}-{@code max} from the bell, big enough, with the fewest of the village's buildings in the way. */
 	static Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom) {
+		Site site = site(level, bell, halfWidth, min, max, turnFrom, false);
+		if (site == null) {
+			throw new IllegalStateException("no candidates");
+		}
+		return site;
+	}
+
+	/**
+	 * As {@link #site(ServerLevel, BlockPos, int, int, int, double)}; with {@code madeOnly}, only spots whose land is
+	 * already made are looked at, and null if there are none. A castle raised beside a new capital in the background
+	 * ({@link GrandSeats#beside}, from {@link TownWakes}) looks only at made land: a 116-across castle's spots, generated to
+	 * be looked at, held the server thread 110 s on the Deck (2026-12-20).
+	 */
+	static @org.jspecify.annotations.Nullable Site site(ServerLevel level, BlockPos bell, int halfWidth, int min, int max, double turnFrom,
+		boolean madeOnly) {
 		// (0.5.1) only ground already loaded, if there's any: a big seat's far candidates would otherwise be generated to look at
-		for (boolean onlyLoaded : new boolean[] {true, false}) {
+		for (boolean onlyLoaded : madeOnly ? new boolean[] {true} : new boolean[] {true, false}) {
 			Site best = null;
 			for (int r = min; r <= max; r += 6) {
 				for (int i = 0; i < 16; i++) {
@@ -107,7 +122,7 @@ final class Castle {
 				return best;
 			}
 		}
-		throw new IllegalStateException("no candidates");
+		return null;
 	}
 
 	/** A player within {@code half} (square) of {@code center}. */
