@@ -1837,6 +1837,7 @@ public final class LifeStory {
 		// (Andy: "it should keep them in the loading screen so they can read the tips for as long as it takes to load,
 		// rather than getting teleported") up now, before anything is searched for or made
 		StoryGround.holdNow(player, StoryGround.ARRIVING);
+		StoryGround.setOut(player);
 		RandomSource random = player.getRandom();
 		boolean byFate = chosen == Start.FATE;
 		Start road0 = byFate ? fated(server, player, random) : chosen;
