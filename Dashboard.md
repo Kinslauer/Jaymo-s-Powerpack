@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 07:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 07:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3898 Streets on the town plan, laid by the builders (Kingdoms, 2026-12-20)
+- [ ] #3897 Scouts who report back - patrols send word of camps, raids and great foes (Kingdoms, 2026-12-20)
+- [ ] #3896 Growth ladder in the Faction tab (Kingdoms, 2026-12-20)
 - [ ] #3895 town plan: a realm map you plan from, on the building plan and the mason's table (Kingdoms, 2026-12-20)
 - [ ] #3894 The marshal's staff: orders for your soldiers by pointing, at a distance (Kingdoms, 2026-12-20)
 - [ ] #3893 Recruiting halls: hire a whole squad of a town's levy (Kingdoms, 2026-12-20)
@@ -79,10 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3836 Execution locks are dropped when the victim logs out (Powers, 2026-12-19)
 - [ ] #3835 The rock stealth kill is heard even with your last rock (Powers, 2026-12-19)
 - [ ] #3834 Two players can't end up holding each other (Powers, 2026-12-19)
-- [ ] #3832 A grabbed body is let go when its holder leaves (Powers, 2026-12-19)
-- [ ] #3831 Pulling a stuck blade out of yourself no longer loses it if the pull kills you (Kitchen, 2026-12-19)
-- [ ] #3830 Cooking stations take you again after a dropped connection (Kitchen, 2026-12-19)
-- …and 1642 older ones.
+- …and 1645 older ones.
 
 ## Health
 
