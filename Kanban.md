@@ -16,6 +16,7 @@ kanban-plugin: board
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · for any · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
+- [ ] [[Inbox/written-start-last-lantern-underwater|written-start-last-lantern-underwater]] · for any · open
 
 
 ## Being built
