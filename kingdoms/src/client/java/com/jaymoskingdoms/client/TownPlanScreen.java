@@ -195,7 +195,7 @@ final class TownPlanScreen extends Screen {
 		}
 	}
 
-	private @Nullable TownPlanNet.Plot plot(int id) {
+	private TownPlanNet.@Nullable Plot plot(int id) {
 		for (TownPlanNet.Plot p : this.open.plots()) {
 			if (p.id() == id) {
 				return p;
@@ -459,7 +459,7 @@ final class TownPlanScreen extends Screen {
 		return super.mouseReleased(event);
 	}
 
-	private void pick(@Nullable TownPlanNet.Plot plot) {
+	private void pick(TownPlanNet.@Nullable Plot plot) {
 		int id = plot == null ? -1 : plot.id();
 		if (id != this.picked) {
 			this.picked = id;
@@ -497,7 +497,7 @@ final class TownPlanScreen extends Screen {
 		return row < choiceRows() && i <= this.choices.size() ? i : -1;
 	}
 
-	private @Nullable TownPlanNet.Plot plotAt(int x, int z) {
+	private TownPlanNet.@Nullable Plot plotAt(int x, int z) {
 		for (TownPlanNet.Plot p : this.open.plots()) {
 			if (x >= p.x0() && x <= p.x1() && z >= p.z0() && z <= p.z1()) {
 				return p;
