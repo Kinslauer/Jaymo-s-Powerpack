@@ -5,7 +5,6 @@ import com.jaymoskingdoms.MenuNet;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Rank;
 import com.jaymoskingdoms.Reputation;
-import com.jaymoskingdoms.WalledTowns;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -441,7 +440,7 @@ final class FactionScreen extends Screen {
 			}
 			ry += RUNG;
 		}
-		WalledTowns.Needs needs = i.needs();
+		MenuNet.Next needs = i.needs();
 		if (needs == null) {
 			return;
 		}

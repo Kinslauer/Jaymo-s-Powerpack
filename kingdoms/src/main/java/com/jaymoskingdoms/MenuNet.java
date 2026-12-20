@@ -64,11 +64,11 @@ public final class MenuNet {
 	 * sworn to, if any ("" none); {@code purse}: the coin you carry, worded. (Andy's pick p4, the Growth view)
 	 * {@code ladder}: the lang key of your realm's tier names without the tier's number ("" none: no Growth view);
 	 * {@code tier}: its tier now; {@code rungs}: how many tiers its ladder has (0: show the tier's name only);
-	 * {@code needs}: what its next tier still needs ({@link WalledTowns#nextNeeds}; null but for a player-ruled realm).
+	 * {@code needs}: what its next tier still needs ({@link Next}; null but for a player-ruled realm).
 	 */
 	public record Info(boolean sworn, String name, String kind, int color, String rank, int standing, int next, int members, int population,
 		long treasury, String overlord, List<Tie> ties, List<Place> places, boolean here, long allowance, List<Name> names, List<Front> fronts,
-		boolean canJoin, String oath, Component purse, String ladder, int tier, int rungs, WalledTowns.@Nullable Needs needs) implements CustomPacketPayload {
+		boolean canJoin, String oath, Component purse, String ladder, int tier, int rungs, @Nullable Next needs) implements CustomPacketPayload {
 		public static final Type<Info> TYPE = new Type<>(JaymosKingdoms.id("menu_info"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Info> CODEC = CustomPacketPayload.codec(Info::write, Info::read);
 
@@ -170,9 +170,9 @@ public final class MenuNet {
 			Component purse = ComponentSerialization.STREAM_CODEC.decode(buf);
 			String ladder = buf.readUtf();
 			int tier = buf.readVarInt(), rungs = buf.readVarInt();
-			WalledTowns.Needs needs = null;
+			Next needs = null;
 			if (buf.readBoolean()) {
-				needs = new WalledTowns.Needs(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+				needs = new Next(buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
 					buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
 			}
 			return new Info(sworn, name, kind, color, rank, standing, next, members, population, treasury, overlord, ties, places, here, allowance, names, fronts,
@@ -329,7 +329,21 @@ public final class MenuNet {
 	}
 
 	/** (Andy's pick p4) What the Growth view shows of {@code f}: see {@link Info#ladder}. */
-	private record Growth(String ladder, int tier, int rungs, WalledTowns.@Nullable Needs needs) {
+	private record Growth(String ladder, int tier, int rungs, @Nullable Next needs) {
+	}
+
+	/**
+	 * (Andy's pick p4) What a player-ruled realm's next wall tier still needs, as {@link WalledTowns#nextNeeds} worked it
+	 * out: its tier now, whether it's at the top, its folk, finished buildings and stored stone against what the next tier
+	 * asks, whether its newest wall is closed (or it has none), and whether its ruler switched walling off.
+	 */
+	public record Next(int tier, boolean top, int folk, int folkNeeded, int buildings, int buildingsNeeded, int stone, int stoneNeeded, boolean wall,
+		boolean off) {
+		/** It climbs at its next day. */
+		public boolean ready() {
+			return !this.top && !this.off && this.wall && this.folk >= this.folkNeeded && this.buildings >= this.buildingsNeeded
+				&& this.stone >= this.stoneNeeded;
+		}
 	}
 
 	/**
@@ -338,9 +352,10 @@ public final class MenuNet {
 	 * the tab asks (its stores are counted then).
 	 */
 	private static Growth growth(MinecraftServer server, Faction f) {
-		WalledTowns.Needs needs = WalledTowns.nextNeeds(server, f);
-		if (needs != null) {
-			return new Growth("camp.jaymoskingdoms.tier." + WalledTowns.Kind.REALM.id + ".", needs.tier(), WalledTowns.Kind.REALM.tiers(), needs);
+		WalledTowns.Needs n = WalledTowns.nextNeeds(server, f);
+		if (n != null) {
+			return new Growth("camp.jaymoskingdoms.tier." + WalledTowns.Kind.REALM.id + ".", n.tier(), WalledTowns.Kind.REALM.tiers(),
+				new Next(n.tier(), n.top(), n.folk(), n.folkNeeded(), n.buildings(), n.buildingsNeeded(), n.stone(), n.stoneNeeded(), n.wall(), n.off()));
 		}
 		String key = WalledTowns.tierKey(server, f);
 		if (key == null || key.lastIndexOf('.') < 0) {
