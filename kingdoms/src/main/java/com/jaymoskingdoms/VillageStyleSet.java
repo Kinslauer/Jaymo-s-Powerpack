@@ -46,6 +46,7 @@ final class VillageStyleSet {
 		out.add(kraal());
 		out.add(thornHold());
 		out.add(capital());
+		out.add(villa());
 	}
 
 	// ---- looks ---------------------------------------------------------------------------------------------------------
@@ -511,6 +512,74 @@ final class VillageStyleSet {
 		s.piece(Role.DECOR, 0, 9, 0, c -> StyleBuildings.mooring(new String[] {"white", "red", "blue", "yellow"}[c.random().nextInt(4)]));
 		s.piece(Role.HOME, -6, -7, 0, c -> new House("traders_hut", 7, 7, 3).roof(Roof.GABLE).chimney().build(stone));
 		s.piece(Role.HALL, 6, -7, 0, c -> new House("factors_hut", 7, 7, 3).roof(Roof.GABLE).fit(trade(Blocks.BARREL, Blocks.LECTERN, Blocks.BARREL)).build(stone));
+		return s;
+	}
+
+	// ---- hill villa towns --------------------------------------------------------------------------------------------------
+
+	private static Look villaLook() {
+		BlockState lime = StyleBuildings.named("white_terracotta", Blocks.CALCITE);
+		return Look.of(lime, b(Blocks.STRIPPED_DARK_OAK_LOG), b(Blocks.TERRACOTTA), b(Blocks.BRICK_STAIRS), b(Blocks.BRICK_SLAB))
+			.foot(b(Blocks.STONE_BRICKS)).gable(lime).window(b(Blocks.IRON_BARS)).fence(b(Blocks.DARK_OAK_FENCE)).door(Blocks.DARK_OAK_DOOR);
+	}
+
+	/** The church is the brightest thing on the square: calcite in place of the houses' warmer lime. */
+	private static Look churchLook() {
+		return Look.of(b(Blocks.CALCITE), b(Blocks.STRIPPED_DARK_OAK_LOG), b(Blocks.TERRACOTTA), b(Blocks.BRICK_STAIRS), b(Blocks.BRICK_SLAB))
+			.foot(b(Blocks.STONE_BRICKS)).gable(b(Blocks.CALCITE)).window(b(Blocks.IRON_BARS)).fence(b(Blocks.DARK_OAK_FENCE)).door(Blocks.DARK_OAK_DOOR);
+	}
+
+	/** Jaymo's Kitchen's block {@code path}, or {@code fallback} without Kitchen. */
+	private static Block kitchen(String path, Block fallback) {
+		Block block = KitchenCompat.block(path);
+		return block != null ? block : fallback;
+	}
+
+	/**
+	 * Where: warm dry uplands (savanna plateaus and windswept savannas), well above the sea, with no water within about
+	 * forty blocks, so it takes neither the river banks of the mud-brick towns nor the coasts of the harbour towns. Why: on
+	 * the high dry ground the hill folk live by the vine and the olive, and with no river to draw from, every house keeps its
+	 * own well. Whitewashed courtyard houses under red tile, each room opening on a shaded patio round its well; an arcade of
+	 * arches down both sides of the square, where the butcher and the weaver keep their counters; the church and its bell
+	 * tower facing the square from the far side; the press house and the tile kiln at the edge; olive groves on the flanks
+	 * and vine rows either side of the road in. Its farmers tend the groves and rows (a composter in each); with Jaymo's
+	 * Kitchen the vines are Kitchen's grape vines and the press house has its treading tub and casks. After Andy's Legacy of
+	 * Iberia pick v1.
+	 */
+	private static Style villa() {
+		Style s = new Style("hill_villa", "warm dry uplands far from water: the hill folk live by the vine and the olive, and every house keeps its own well");
+		s.ground(Ground.LEVEL, 36, 10, 24).names(new String[] {"Alba", "Sola", "Cerra", "Olme", "Vina", "Torre", "Monte"},
+				new String[] {"villa", "loma", "dorada", "blanca", "serra", "solana"})
+			.roads(b(Blocks.TERRACOTTA), b(Blocks.SMOOTH_SANDSTONE), b(Blocks.COARSE_DIRT), new int[] {-8, -8, 8, 9}, new int[] {-1, -36, 1, -9},
+				new int[] {-24, 9, 24, 9});
+		s.apart = 700;
+		s.fits((l, p) -> {
+			String biome = VillageStyles.biome(l, p);
+			return VillageStyles.has(biome, "savanna") && VillageStyles.has(biome, "plateau", "windswept") && !VillageStyles.has(biome, "river")
+				&& l.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p).getY() >= l.getSeaLevel() + 16
+				&& VillageStyles.waterRing(l, p, 8, 44) == null;
+		});
+		// the church on the square's far side, its tower and door facing the square and the gate
+		s.piece(Role.HALL, 0, 10, 0, c -> StyleBuildings.church(churchLook()));
+		// the arcades down the square's two sides, opening onto it: the butcher's and the weaver's
+		s.piece(Role.HALL, -9, 0, 1, c -> StyleBuildings.arcade(villaLook(), Blocks.SMOKER, Blocks.CHEST));
+		s.piece(Role.HALL, 9, 0, 3, c -> StyleBuildings.arcade(villaLook(), Blocks.LOOM, Blocks.CHEST));
+		// the courtyard houses: either side of the street from the gate, and either side of the church
+		for (int[] h : new int[][] {{-3, -17, 1}, {3, -17, 3}, {-15, 10, 0}, {15, 10, 0}}) {
+			s.piece(Role.HOME, h[0], h[1], h[2], c -> StyleBuildings.courtyardHouse(villaLook(), c.random()));
+		}
+		// the press house and the tile kiln at the edge, behind the groves
+		s.piece(Role.HALL, 25, 12, 3, c -> new House("press_house", 9, 7, 3).roof(Roof.GABLE_X)
+			.fit(trade(Blocks.COMPOSTER, kitchen("treading_tub", Blocks.CAULDRON), kitchen("cask", Blocks.BARREL), kitchen("cask", Blocks.BARREL))).build(villaLook()));
+		s.piece(Role.HALL, -25, 12, 1, c -> new House("tile_kiln", 9, 7, 3).roof(Roof.GABLE_X).chimney()
+			.fit(trade(Blocks.STONECUTTER, Blocks.FURNACE, Blocks.FURNACE)).build(villaLook()));
+		// olive groves on the flanks, vine rows either side of the road in, two olives in planters on the square
+		s.piece(Role.DECOR, -24, -2, 1, c -> StyleBuildings.oliveGrove(c.random()));
+		s.piece(Role.DECOR, 24, -2, 3, c -> StyleBuildings.oliveGrove(c.random()));
+		s.piece(Role.DECOR, -8, -33, 0, c -> StyleBuildings.vineRows(villaLook()));
+		s.piece(Role.DECOR, 8, -33, 0, c -> StyleBuildings.vineRows(villaLook()));
+		s.piece(Role.DECOR, -5, -5, 0, c -> StyleBuildings.olivePlanter(villaLook(), c.random()));
+		s.piece(Role.DECOR, 5, -5, 0, c -> StyleBuildings.olivePlanter(villaLook(), c.random()));
 		return s;
 	}
 
