@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-20 06:59
+updated: 2026-12-20 07:00
 ---
 # Open PRs
 
-5 open, as of 2026-12-20 06:59. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+6 open, as of 2026-12-20 07:00. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3890](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3890) Kingdoms: Recall Horn calls everyone of yours home from far off
@@ -29,4 +29,9 @@ Andy merges only on "merge", one at a time.
 ## [#3894](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3894) Kingdoms: the marshal's staff, point-and-click orders at a distance
 - **Branch:** `kingdoms/vl-marshal-staff` · **Updated:** 2026-12-20 (today)
 - **Checks:** ⏳ 1 of 6 running
+- **Agent:** no agent note
+
+## [#3895](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3895) Kingdoms: a realm town plan on the building plan and the mason table
+- **Branch:** `kingdoms/vl-planning-map` · **Updated:** 2026-12-20 (today)
+- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
