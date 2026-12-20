@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 10:44). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 10:47). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -14,12 +14,12 @@ kanban-plugin: board
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
-- [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · for any · open
 - [ ] [[Inbox/ihg-hair-models-1|ihg-hair-models-1]] · for 🔥 Prometheus · open
 
 
 ## Being built
 
+- [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · codex · claimed
 
 
 ## In review
