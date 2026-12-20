@@ -398,6 +398,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		PlanGhosts.register();
 		// a held plan's plot outlined, before it's laid and after
 		MasonPreview.register();
+		// (Andy's pick c2) the marshal's staff: those picked outlined, and the ghost of an order held down
+		MarshalStaffClient.register();
 		// 0.7.332: the victim's memory of the biter, and kin heard in each other
 		VictimClient.register();
 		KinshipClient.register();

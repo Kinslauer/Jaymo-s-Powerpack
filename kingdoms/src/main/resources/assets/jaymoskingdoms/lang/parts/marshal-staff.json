@@ -1,0 +1,20 @@
+{
+	"item.jaymoskingdoms.marshal_staff": "Marshal's Staff",
+	"tooltip.jaymoskingdoms.marshal_staff.pick": "Use on one of yours to pick them, sneak to unpick. Sneak and use at the sky: everyone near, each group, nobody.",
+	"tooltip.jaymoskingdoms.marshal_staff.send": "Use on the ground far off to send those picked there. Hold it and let go over another spot to face them toward it.",
+	"tooltip.jaymoskingdoms.marshal_staff.attack": "Use on a foe to set them on it. Sneak and use on the ground to turn those sent toward it.",
+	"message.jaymoskingdoms.marshal_staff.near": "%s, everyone near",
+	"message.jaymoskingdoms.marshal_staff.group": "%1$s of the %2$s group",
+	"message.jaymoskingdoms.marshal_staff.kind": "%1$s of %2$s",
+	"message.jaymoskingdoms.marshal_staff.hand": "%s picked",
+	"message.jaymoskingdoms.marshal_staff.none": "Nobody picked",
+	"message.jaymoskingdoms.marshal_staff.too_far": "Nothing there within %s blocks",
+	"message.jaymoskingdoms.marshal_staff.sent": "%1$s sent, %2$s, %3$s blocks off",
+	"message.jaymoskingdoms.marshal_staff.set_on": "%1$s set on %2$s",
+	"message.jaymoskingdoms.marshal_staff.not_yours": "%s doesn't take your orders",
+	"message.jaymoskingdoms.marshal_staff.refused": "None of them will go",
+	"message.jaymoskingdoms.marshal_staff.facing": "%s turned to face there",
+	"message.jaymoskingdoms.marshal_staff.not_held": "None of those picked holds a place",
+	"gui.jaymoskingdoms.formation.loose": "Loose order",
+	"menu.jaymoskingdoms.companions.doing.in_ranks": "in the ranks"
+}

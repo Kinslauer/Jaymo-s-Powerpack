@@ -14,7 +14,7 @@ abstract class MinecraftGlowMixin {
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$deepSense(Entity entity, CallbackInfoReturnable<Boolean> cir) {
 		if (DeepSense.senses(entity) || com.jaymoskingdoms.client.StoneSenseClient.senses(entity)
-			|| com.jaymoskingdoms.client.ScreenGlowClient.glows(entity)) {
+			|| com.jaymoskingdoms.client.ScreenGlowClient.glows(entity) || com.jaymoskingdoms.client.MarshalStaffClient.glows(entity)) {
 			cir.setReturnValue(true);
 		}
 	}

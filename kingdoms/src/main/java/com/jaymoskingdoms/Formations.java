@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,12 +59,23 @@ import org.jspecify.annotations.Nullable;
  * the archers behind shoot over them. {@link #drill} is the same drill for a realm's war parties ({@link WarParties}):
  * a squad in column behind its leader on the march, a shield wall at the siege. Formations are kept in memory, as war
  * parties are: after a restart one's ranks go about their day.
+ * <p>The marshal's staff ({@link MarshalStaff}) sends those picked with it to a place far off ({@link #sendTo}): if they
+ * aren't the whole of one formation they go as a band of their own ({@link #BANDS}), kept as a formation is, and a walk
+ * that far goes in stages ({@link #stage}).
  */
 public final class Formations {
 	public static final int LINE = 0, WEDGE = 1, SQUARE = 2, COLUMN = 3;
 	/** The orders besides the four shapes ({@link Give#kind}). */
 	public static final int PLACE = 4, HOLD = 5, FOLLOW = 6, CHARGE = 7, SET_ON = 8, BREAK = 9, CYCLE = 10, POINT = 11, AUTO_TOGGLE = 12;
 	static final String[] SHAPES = {"line", "wedge", "square", "column"};
+	/**
+	 * (MarshalStaff) A loose cluster: the shape a band sent by the marshal's staff takes when none of them was in a
+	 * formation. Never an order ({@link Give}) and never a formation's {@link Formation#shape}: a formation in it is
+	 * {@link Formation#loose}.
+	 */
+	static final int CLUSTER = 13;
+	/** A walk farther than this (blocks) goes in stages of {@link #STAGE}, each its own path. */
+	static final double LONG_WALK = 32.0, STAGE = 24.0;
 	/** Between two in a rank (blocks); the archers' rank stands this far behind the last of the shields; mounted spacing. */
 	static final double SPACING = 1.6, BACK_RANK = 2.6, CAVALRY_SPACING = 2.6;
 	/** A rank holds this many abreast before another forms behind it. */
@@ -111,6 +121,8 @@ public final class Formations {
 		 */
 		boolean autonomous;
 		boolean autoSquared;
+		/** (MarshalStaff) In a loose cluster ({@link #CLUSTER}) rather than {@link #shape}, till given a shape. */
+		boolean loose;
 		long calmSince;
 		Vec3 anchor = Vec3.ZERO;
 		float yaw;
@@ -138,6 +150,12 @@ public final class Formations {
 
 	private static final Map<UUID, Formation> FORMED = new HashMap<>();
 	private static final Map<UUID, Formation> MEMBER_OF = new HashMap<>();
+	/**
+	 * (MarshalStaff) Bands: a player's people sent off by the marshal's staff apart from the rest of their formation
+	 * ({@link #FORMED}), each holding its own place. They are kept as the formation is and gone when empty or when
+	 * their player is.
+	 */
+	private static final List<Formation> BANDS = new ArrayList<>();
 
 	private Formations() {
 	}
@@ -153,6 +171,7 @@ public final class Formations {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FORMED.clear();
 			MEMBER_OF.clear();
+			BANDS.clear();
 			HELD_OFF.clear();
 		});
 	}
@@ -192,7 +211,11 @@ public final class Formations {
 			kind = mark(player) != null ? SET_ON : PLACE;
 		}
 		if (kind == CYCLE) {
-			kind = f == null ? LINE : (f.shape + 1) % SHAPES.length;
+			kind = f == null || f.loose ? LINE : (f.shape + 1) % SHAPES.length;
+		}
+		if (kind == FOLLOW || kind == BREAK || kind == CHARGE) {
+			// (MarshalStaff) those of theirs sent off in bands and near them again take the order with the rest
+			f = gather(player, f);
 		}
 		if (kind == SET_ON) {
 			setOn(level, player, f, target);
@@ -256,7 +279,7 @@ public final class Formations {
 		}
 		if (kind <= COLUMN || kind == PLACE || kind == HOLD || kind == FOLLOW) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.formation.status",
-				Component.translatable("gui.jaymoskingdoms.formation." + f.shape),
+				shapeName(f),
 				f.members.size(),
 				Component.translatable(f.autonomous ? "message.jaymoskingdoms.formation.mode_auto" : "message.jaymoskingdoms.formation.mode_manual"))
 				.withStyle(ChatFormatting.GRAY));
@@ -307,6 +330,7 @@ public final class Formations {
 			FORMED.put(player.getUUID(), f);
 		}
 		f.shape = shape;
+		f.loose = false;
 		for (Villager v : yours) {
 			if (!f.members.contains(v)) {
 				// (out of any other order, free to walk: their place is kept for them)
@@ -441,74 +465,283 @@ public final class Formations {
 		}
 	}
 
+	// ---- the marshal's staff ------------------------------------------------------------------------------------------
+
+	/** The name of {@code f}'s shape for the action bar: a loose cluster, or one of the four. */
+	private static Component shapeName(Formation f) {
+		return Component.translatable(f.loose ? "gui.jaymoskingdoms.formation.loose" : "gui.jaymoskingdoms.formation." + f.shape);
+	}
+
+	/** {@code player}'s bands ({@link #BANDS}). */
+	private static List<Formation> bands(ServerPlayer player) {
+		List<Formation> out = new ArrayList<>();
+		for (Formation b : BANDS) {
+			if (b.by.equals(player.getUUID())) {
+				out.add(b);
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * (an order to follow, charge or break ranks from the orders screen or the keys) Those of {@code player}'s bands near
+	 * them join their formation {@code f} (made of them if they have none) to take it. The formation, or null.
+	 */
+	private static @Nullable Formation gather(ServerPlayer player, @Nullable Formation f) {
+		double near = Presence.reach(player, Followers.ALL_RANGE);
+		for (Formation band : bands(player)) {
+			for (Villager v : List.copyOf(band.members)) {
+				if (v.distanceToSqr(player) > near * near) {
+					continue;
+				}
+				if (f == null) {
+					f = new Formation(player.getUUID(), band.shape);
+					f.loose = band.loose;
+					f.autonomous = band.autonomous;
+					f.anchor = player.position();
+					f.yaw = player.getYRot();
+					FORMED.put(player.getUUID(), f);
+				}
+				leave(v);
+				f.members.add(v);
+				MEMBER_OF.put(v.getUUID(), f);
+			}
+		}
+		if (f != null) {
+			sort(f.members);
+		}
+		return f;
+	}
+
+	/**
+	 * The shape most of {@code chosen} stand in now (the formation or band each is in), or {@link #CLUSTER} if none of
+	 * them is in one: the shape a marshal's staff order sends them in.
+	 */
+	static int shapeFor(List<? extends Entity> chosen) {
+		int[] counts = new int[SHAPES.length];
+		int best = CLUSTER, most = 0;
+		for (Entity e : chosen) {
+			Formation f = MEMBER_OF.get(e.getUUID());
+			if (f != null && !f.loose && f.shape >= LINE && f.shape <= COLUMN && ++counts[f.shape] > most) {
+				most = counts[f.shape];
+				best = f.shape;
+			}
+		}
+		return best;
+	}
+
+	/** Whether {@code v} will go where {@code player} sends them: the same refusals an order to form meets. */
+	private static boolean goes(Villager v, ServerPlayer player) {
+		if (!v.isAlive() || v.isRemoved() || v.isBaby() || v.isSleeping() || Downed.isDowned(v) || v.level() != player.level() || !Followers.takesOrders(v, player)) {
+			return false;
+		}
+		if (!Languages.understands(player, v) && !Discipline.commands(player, v)) {
+			Languages.shrug(player, v);
+			return false;
+		}
+		return !Possession.held(v) && !Murmur.ignores(v, player) && !Commandments.refusesCommand(v, player, "follow");
+	}
+
+	/**
+	 * (MarshalStaff) {@code chosen} go to {@code anchor} in the shape they stand in ({@link #shapeFor}; a loose cluster if
+	 * none), facing {@code yaw}, and hold there as {@link #PLACE} holds. Those who make up one whole formation or band
+	 * keep it; otherwise they leave whatever ranks they were in and make a band of their own (or the player's formation,
+	 * if they have none). How many went (0 if nobody would).
+	 */
+	static int sendTo(ServerPlayer player, List<Villager> chosen, Vec3 anchor, float yaw) {
+		List<Villager> going = new ArrayList<>();
+		for (Villager v : chosen) {
+			if (!going.contains(v) && goes(v, player)) {
+				going.add(v);
+			}
+		}
+		if (going.isEmpty()) {
+			return 0;
+		}
+		Formation from = MEMBER_OF.get(going.getFirst().getUUID());
+		for (Villager v : going) {
+			if (MEMBER_OF.get(v.getUUID()) != from) {
+				from = null;
+				break;
+			}
+		}
+		Formation f;
+		if (from != null && from.members.size() == going.size()) {
+			f = from;
+		} else {
+			int shape = shapeFor(going);
+			Formation main = FORMED.get(player.getUUID());
+			f = new Formation(player.getUUID(), shape == CLUSTER ? LINE : shape);
+			f.loose = shape == CLUSTER;
+			f.autonomous = main != null && main.autonomous;
+			for (Villager v : going) {
+				if (MEMBER_OF.containsKey(v.getUUID())) {
+					leave(v);
+				} else {
+					// (out of any other order, free to walk: their place is kept for them)
+					Followers.take(v, player, Followers.FREE);
+				}
+				f.members.add(v);
+				MEMBER_OF.put(v.getUUID(), f);
+			}
+			sort(f.members);
+			if (main == null || main.members.isEmpty()) {
+				FORMED.put(player.getUUID(), f);
+			} else {
+				BANDS.add(f);
+			}
+		}
+		f.anchor = anchor;
+		f.yaw = yaw;
+		f.held = true;
+		f.charging = false;
+		f.loosed.clear();
+		ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
+		Villager speaker = speaker(f, player);
+		if (speaker != null) {
+			Callouts.say(speaker, "order.place", player, true);
+		}
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.marshal_staff.sent", f.members.size(), shapeName(f),
+			(int)Math.round(Math.sqrt(player.distanceToSqr(anchor)))).withStyle(ChatFormatting.GOLD));
+		return f.members.size();
+	}
+
+	/** (MarshalStaff) The held formations and bands {@code chosen} stand in turn to face {@code toward}. How many turned. */
+	static int faceTo(ServerPlayer player, List<Villager> chosen, Vec3 toward) {
+		Set<Formation> turned = new HashSet<>();
+		int n = 0;
+		for (Villager v : chosen) {
+			Formation f = MEMBER_OF.get(v.getUUID());
+			if (f == null || !f.held || !f.by.equals(player.getUUID())) {
+				continue;
+			}
+			n++;
+			if (turned.add(f) && toward.subtract(f.anchor).horizontalDistanceSqr() > 1.0) {
+				f.yaw = yawTo(f.anchor, toward);
+			}
+		}
+		return n;
+	}
+
+	/**
+	 * (MarshalStaff) Each of {@code chosen} who will goes for {@code foe}, as {@link #SET_ON} sends one: free of their
+	 * place till it falls. How many went.
+	 */
+	static int setOn(ServerPlayer player, List<Villager> chosen, LivingEntity foe) {
+		if (!fair(player, foe)) {
+			return 0;
+		}
+		Villager first = null;
+		int n = 0;
+		for (Villager v : chosen) {
+			if (!v.isAlive() || v.isBaby() || Downed.isDowned(v) || v.level() != player.level() || !Followers.takesOrders(v, player)
+				|| !Languages.understands(player, v) || !heeds(v, player, foe)) {
+				continue;
+			}
+			Comrades.aim(v, foe);
+			Formation in = MEMBER_OF.get(v.getUUID());
+			if (in != null) {
+				in.loosed.add(v.getUUID());
+			}
+			if (first == null) {
+				first = v;
+			}
+			n++;
+		}
+		if (first != null) {
+			ClassTrees.giveEvery(player, Classes.PlayerClass.WARLORD, ClassTrees.XP_ORDER, "order", 100L);
+			Callouts.say(first, "order.seton", player, true);
+		}
+		return n;
+	}
+
+	/**
+	 * The spots {@code members} would stand at in {@code shape} (or {@link #CLUSTER}) about {@code anchor} facing
+	 * {@code yaw}, the bows put last as the ranks put them: the client's ghost of a marshal's staff order
+	 * ({@code client/MarshalStaffClient}).
+	 */
+	public static List<Vec3> slots(List<? extends Mob> members, int shape, Vec3 anchor, float yaw) {
+		List<Mob> sorted = new ArrayList<>(members);
+		sorted.sort(Comparator.comparingInt(m -> archer(m) ? 1 : 0));
+		List<Vec3> out = new ArrayList<>();
+		for (Place p : places(sorted, shape, anchor, yaw)) {
+			out.add(p.at());
+		}
+		return out;
+	}
+
 	// ---- keeping ranks -----------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
-		if (FORMED.isEmpty() || server.getTickCount() % EVERY != 0) {
+		if (FORMED.isEmpty() && BANDS.isEmpty() || server.getTickCount() % EVERY != 0) {
 			return;
 		}
-		for (Iterator<Formation> it = FORMED.values().iterator(); it.hasNext();) {
-			Formation f = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(f.by);
-			f.members.removeIf(v -> {
-				boolean gone = !v.isAlive() || v.isRemoved() || player == null || v.level() != player.level() || !Followers.takesOrders(v, player);
-				if (gone) {
-					MEMBER_OF.remove(v.getUUID());
-				}
-				return gone;
-			});
-			if (player == null || f.members.isEmpty()) {
-				for (Villager v : f.members) {
-					MEMBER_OF.remove(v.getUUID());
-				}
-				it.remove();
-				continue;
+		FORMED.values().removeIf(f -> !upkeep(server, f));
+		BANDS.removeIf(f -> !upkeep(server, f));
+	}
+
+	/** One formation (or band) kept for a tick: false once it's gone (no members left, or its player is). */
+	private static boolean upkeep(MinecraftServer server, Formation f) {
+		ServerPlayer player = server.getPlayerList().getPlayer(f.by);
+		f.members.removeIf(v -> {
+			boolean gone = !v.isAlive() || v.isRemoved() || player == null || v.level() != player.level() || !Followers.takesOrders(v, player);
+			if (gone) {
+				MEMBER_OF.remove(v.getUUID());
 			}
-			ServerLevel level = player.level();
-			if (!f.held) {
-				f.yaw = player.getYRot();
-				Vec3 ahead = facing(f.yaw);
-				f.anchor = switch (f.shape) {
-					case LINE -> player.position().add(ahead.scale(LEAD_OFFSET));
-					case SQUARE -> player.position();
-					default -> player.position().subtract(ahead.scale(LEAD_OFFSET));
-				};
-			}
-			boolean fighting = false;
+			return gone;
+		});
+		if (player == null || f.members.isEmpty()) {
 			for (Villager v : f.members) {
-				fighting |= Comrades.target(v) != null;
+				MEMBER_OF.remove(v.getUUID());
 			}
-			long now = level.getGameTime();
-			if (fighting) {
-				f.calmSince = 0L;
-			} else if (f.calmSince == 0L) {
-				f.calmSince = now;
-			}
-			if (f.charging && !fighting && now - f.calmSince >= REFORM_TICKS) {
-				f.charging = false;
-			}
-			// autonomous tactical reactions: flank square and opportunistic counter-charge
-			if (f.autonomous) {
-				autonomousStep(level, player, f, fighting, now);
-			}
-			if (f.held && server.getTickCount() % ANCHOR_RING_EVERY == 0) {
-				showAnchor(level, player, f.anchor);
-			}
-			f.loosed.removeIf(id -> f.members.stream().noneMatch(v -> v.getUUID().equals(id) && Comrades.target(v) != null));
-			List<Villager> keeping = new ArrayList<>();
-			for (Villager v : f.members) {
-				if (!f.charging && !f.loosed.contains(v.getUUID())) {
-					keeping.add(v);
-				}
-			}
-			// (class trees) a Drilled Warlord's formation: quicker to its places, and steady when shot at
-			drilled = WarExtras.drilled(player);
-			try {
-				drill(level, keeping, f.shape, f.anchor, f.yaw, false, player.position());
-			} finally {
-				drilled = 1.0F;
+			return false;
+		}
+		ServerLevel level = player.level();
+		if (!f.held) {
+			f.yaw = player.getYRot();
+			Vec3 ahead = facing(f.yaw);
+			f.anchor = switch (f.shape) {
+				case LINE -> player.position().add(ahead.scale(LEAD_OFFSET));
+				case SQUARE -> player.position();
+				default -> player.position().subtract(ahead.scale(LEAD_OFFSET));
+			};
+		}
+		boolean fighting = false;
+		for (Villager v : f.members) {
+			fighting |= Comrades.target(v) != null;
+		}
+		long now = level.getGameTime();
+		if (fighting) {
+			f.calmSince = 0L;
+		} else if (f.calmSince == 0L) {
+			f.calmSince = now;
+		}
+		if (f.charging && !fighting && now - f.calmSince >= REFORM_TICKS) {
+			f.charging = false;
+		}
+		// autonomous tactical reactions: flank square and opportunistic counter-charge
+		if (f.autonomous) {
+			autonomousStep(level, player, f, fighting, now);
+		}
+		if (f.held && server.getTickCount() % ANCHOR_RING_EVERY == 0) {
+			showAnchor(level, player, f.anchor);
+		}
+		f.loosed.removeIf(id -> f.members.stream().noneMatch(v -> v.getUUID().equals(id) && Comrades.target(v) != null));
+		List<Villager> keeping = new ArrayList<>();
+		for (Villager v : f.members) {
+			if (!f.charging && !f.loosed.contains(v.getUUID())) {
+				keeping.add(v);
 			}
 		}
+		// (class trees) a Drilled Warlord's formation: quicker to its places, and steady when shot at
+		drilled = WarExtras.drilled(player);
+		try {
+			// (a held formation's place nobody can stand at sends its fighter to the anchor, never back across the field to the player)
+			drill(level, keeping, f.loose ? CLUSTER : f.shape, f.anchor, f.yaw, false, f.held ? f.anchor : player.position());
+		} finally {
+			drilled = 1.0F;
+		}
+		return true;
 	}
 
 	/**
@@ -569,13 +802,13 @@ public final class Formations {
 	}
 
 	/** The way {@code yaw} faces, flat. */
-	static Vec3 facing(float yaw) {
+	public static Vec3 facing(float yaw) {
 		double r = Math.toRadians(yaw);
 		return new Vec3(-Math.sin(r), 0.0, Math.cos(r));
 	}
 
 	/** The yaw that faces from {@code from} to {@code to}. */
-	static float yawTo(Vec3 from, Vec3 to) {
+	public static float yawTo(Vec3 from, Vec3 to) {
 		return (float)Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z));
 	}
 
@@ -647,6 +880,13 @@ public final class Formations {
 					out.add(new Place(anchor.add(off), off.lengthSqr() < 1.0E-4 ? ahead : off.normalize(), true));
 				}
 			}
+			case CLUSTER -> {
+				// (MarshalStaff) a loose knot about the spot: each a little farther out on a turning spiral, the blades first
+				for (int i = 0; i < members.size(); i++) {
+					double r = SPACING * 0.9 * Math.sqrt(i), a = i * GOLDEN_TURN;
+					out.add(new Place(anchor.add(right.scale(Math.cos(a) * r)).add(ahead.scale(Math.sin(a) * r)), ahead, false));
+				}
+			}
 			default -> {
 				for (int i = 0; i < members.size(); i++) {
 					out.add(new Place(anchor.add(right.scale((i % 2 == 0 ? -0.5 : 0.5) * SPACING)).add(ahead.scale(-(i / 2) * SPACING)), ahead, false));
@@ -655,6 +895,9 @@ public final class Formations {
 		}
 		return out;
 	}
+
+	/** The turn between one in a loose cluster and the next (radians): the golden angle, so none stands behind another. */
+	private static final double GOLDEN_TURN = Math.PI * (3.0 - Math.sqrt(5.0));
 
 	/**
 	 * Keeps {@code members} in {@code shape} about {@code anchor} facing {@code yaw} (a line turns to a foe near it):
@@ -928,16 +1171,55 @@ public final class Formations {
 			} else {
 				HELD_OFF.remove(v.getUUID());
 			}
+			// (a place far off, as the marshal's staff sends them to, is walked to a stage at a time)
+			Vec3 goal = stage(v, to);
+			if (goal == null) {
+				return;
+			}
 			if (v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
 				WalkTarget had = v.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get();
-				if (had.getSpeedModifier() == pace && had.getTarget().currentPosition().distanceToSqr(to) <= SAME_SPOT * SAME_SPOT) {
+				if (had.getSpeedModifier() == pace && had.getTarget().currentPosition().distanceToSqr(goal) <= SAME_SPOT * SAME_SPOT) {
 					return;
 				}
 			}
-			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, pace, 0));
+			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(goal, pace, 0));
 		} else {
 			m.getNavigation().moveTo(to.x, to.y, to.z, pace + 0.3);
 		}
+	}
+
+	/**
+	 * Where {@code v} walks now on the way to {@code to}: {@code to} itself when it's within {@link #LONG_WALK}, else a
+	 * spot {@link #STAGE} blocks along the way (on the open ground there, where there is some near their height), or
+	 * null while the stage they're already walking to is still on the way and not yet reached.
+	 */
+	private static @Nullable Vec3 stage(Villager v, Vec3 to) {
+		double far = v.position().distanceTo(to);
+		if (far <= LONG_WALK) {
+			return to;
+		}
+		if (v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET) && !v.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
+			Vec3 had = v.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get().getTarget().currentPosition();
+			double left = v.position().distanceTo(had);
+			if (had.distanceTo(to) < far - 4.0 && left > 3.0 && left <= STAGE + 4.0) {
+				return null;
+			}
+		}
+		Vec3 flat = new Vec3(to.x - v.getX(), 0.0, to.z - v.getZ());
+		if (flat.lengthSqr() < 1.0E-4) {
+			return to;
+		}
+		Vec3 p = v.position().add(flat.normalize().scale(STAGE));
+		double y = v.getY() + (to.y - v.getY()) * STAGE / far;
+		BlockPos at = BlockPos.containing(p);
+		if (v.level() instanceof ServerLevel level && Loaded.made(level, at)) {
+			BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+			// (under a roof or in a cave the open ground is far above: then the height between here and there)
+			if (Math.abs(top.getY() - v.getY()) <= 8.0) {
+				y = top.getY();
+			}
+		}
+		return new Vec3(p.x, y, p.z);
 	}
 
 	/** The nearest foe of {@code of}'s side within {@code radius} of {@code around}: a monster, or one set on {@code of}'s side; null if none. */

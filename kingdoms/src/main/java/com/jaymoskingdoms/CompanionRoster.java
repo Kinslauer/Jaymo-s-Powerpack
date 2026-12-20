@@ -200,6 +200,10 @@ public final class CompanionRoster {
 		if (foe != null && foe.isAlive()) {
 			return "fighting";
 		}
+		if (Formations.inRanks(v)) {
+			// (in a formation, or a band the marshal's staff sent off)
+			return "in_ranks";
+		}
 		if (order != null) {
 			return switch (order.kind()) {
 				case Followers.HOLD -> "holding";
