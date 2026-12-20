@@ -378,7 +378,23 @@ public final class Landlord {
 			choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.tavern", GuildTaverns.tierOf(tavern.variant()), Money.text(f, price)),
 				Money.canPay(player, f, price), p -> buyTavern(level, p, steward, f)));
 		}
+		// (a player ruler's realm: its walls rising as it grows, or not, WalledTowns)
+		if (Crowns.rules(level.getServer(), f, player.getUUID())) {
+			boolean on = WalledTowns.walling(level.getServer(), f);
+			choices.add(Menus.Choice.of(Component.translatable("realm_walls.jaymoskingdoms.menu." + (on ? "on" : "off")), p -> walling(level, p, steward, f, !on)));
+		}
 		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.words." + level.getRandom().nextInt(3), f.name()), choices);
+	}
+
+	/** The ruler turns their realm's walling on or off; the steward says so, and back to the menu. */
+	private static void walling(ServerLevel level, ServerPlayer player, Mob steward, Faction f, boolean on) {
+		Faction now = Factions.get(level.getServer(), f.id());
+		if (now == null || !Crowns.rules(level.getServer(), now, player.getUUID())) {
+			return;
+		}
+		WalledTowns.setWalling(level.getServer(), now, on);
+		Menus.ask(player, steward, Component.translatable("realm_walls.jaymoskingdoms.words." + (on ? "on" : "off"), now.name()),
+			List.of(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.back"), p -> menu(level, p, steward, now))));
 	}
 
 	// ---- the guild's tavern -----------------------------------------------------------------------------------------
