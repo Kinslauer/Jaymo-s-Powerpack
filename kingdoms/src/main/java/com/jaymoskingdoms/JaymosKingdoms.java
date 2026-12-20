@@ -141,6 +141,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		RopeLift.register();
 		// (0.7.116) the surveyor's rod, players' own designs and work areas
 		Surveyor.register();
+		// (Andy's pick c2) the marshal's staff: orders for your soldiers by pointing, at a distance
+		MarshalStaff.register();
 		Designs.register();
 		// (0.7.521) towns' trade buildings from ChoiceTheorem's Overhauled Village
 		CtovHalls.register();
