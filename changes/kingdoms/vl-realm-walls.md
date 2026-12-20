@@ -1,8 +1,0 @@
-# Player realms wall up as they grow
-- **Your realm walls up as it grows**: a kingdom or fiefdom whose crown you wear now tiers up like a village does: realm seat, walled seat, walled city, fortified city. Each tier raises a new stone ring round the town, one stretch a day, laid out outside everything it has (the castle, every building, project and lord's plot, players' houses, any rectangle wall its builders put up), with room inside to grow. It never goes over anything a player placed or anything built, and leaves a gap rather than cut a castle or a plot.
-- **Towers and gates**: a tower each side of all four gates and one on each diagonal; when a ring closes, gates are cut through the old one and roads run out gate to gate. Each tower's top is a post for the realm's archers, and new posts open places for archers to be taken on.
-- **What it takes**: the next tier needs villagers living in the realm (10, 18, 26), finished buildings standing (8, 16, 26) and stone in its stores for the ring (96, 160, 224 cobblestone and the like), and the last ring closed; each stretch takes its share of that stone. Once a ring stands, the realm's builders put new buildings inside it.
-- **The switch**: the realm's steward (its property menu) now has "Stop raising the town walls" / "Raise walls round the town as it grows" for its ruler. On by default; what stands stays when it's off.
-- NPC kingdoms and fiefdoms grow as before. The crier tells each new ring; nothing in chat.
-- Classes: WalledTowns (Kind.REALM, Town.rings and off, ringFor, realmTowers, tier(Faction), nextNeeds(Faction) for a later growth ladder), Landlord (the switch). Operators: /kingdom town also reads and sets the nearest walling realm.
-- Built; not played.

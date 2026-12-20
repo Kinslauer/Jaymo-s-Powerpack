@@ -28486,3 +28486,54 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Who doesn't**: strangers, Truth villagers whose commandments forbid following, those who don't share your tongue, the possessed and the far gone with the Murmur refuse as for any order; children, sleepers and the downed are left be; a hand aboard a ship under way keeps their station. Giving orders still has to be learned (Command).
 - Classes: RecallHorn (new), JaymosKingdoms (registers it).
 - Built; not played.
+
+## 0.23.86 (2026-12-20): Player realms wall up as they grow (#3891)
+
+- **Your realm walls up as it grows**: a kingdom or fiefdom whose crown you wear now tiers up like a village does: realm seat, walled seat, walled city, fortified city. Each tier raises a new stone ring round the town, one stretch a day, laid out outside everything it has (the castle, every building, project and lord's plot, players' houses, any rectangle wall its builders put up), with room inside to grow. It never goes over anything a player placed or anything built, and leaves a gap rather than cut a castle or a plot.
+- **Towers and gates**: a tower each side of all four gates and one on each diagonal; when a ring closes, gates are cut through the old one and roads run out gate to gate. Each tower's top is a post for the realm's archers, and new posts open places for archers to be taken on.
+- **What it takes**: the next tier needs villagers living in the realm (10, 18, 26), finished buildings standing (8, 16, 26) and stone in its stores for the ring (96, 160, 224 cobblestone and the like), and the last ring closed; each stretch takes its share of that stone. Once a ring stands, the realm's builders put new buildings inside it.
+- **The switch**: the realm's steward (its property menu) now has "Stop raising the town walls" / "Raise walls round the town as it grows" for its ruler. On by default; what stands stays when it's off.
+- NPC kingdoms and fiefdoms grow as before. The crier tells each new ring; nothing in chat.
+- Classes: WalledTowns (Kind.REALM, Town.rings and off, ringFor, realmTowers, tier(Faction), nextNeeds(Faction) for a later growth ladder), Landlord (the switch). Operators: /kingdom town also reads and sets the nearest walling realm.
+- Built; not played.
+
+## 0.23.87 (2026-12-20): Call to arms - a town's bell arms its folk for a day (#3892)
+
+- **The call**: the ruler of a realm, or one of its lords, sneaks and rings the bell of a town the realm holds (the town itself, or a village or fiefdom under it). Up to 12 of its grown townsfolk near the bell, never more than half of those free to come, put down their trades and take up the realm's levy kit for one day: the levy's leather cap, tunic and boots, its spear or hatchet in hand and its shield. They gather at the bell, then follow whoever called them and take that player's orders: the orders screen, the quick orders and formations all reach them. The action bar says how many answered. A plain ring of the bell still just rings it.
+- **Who answers**: grown folk on the town's land, nearest the bell first; not children or elders, not the town's guards, archers, builders or ruler, nobody's hired help, recruit or company soldier, nobody following someone, and nobody down, bound, jailed, asleep, riding, or of a band or caravan. MCA's draft holds: few women take up the spear, and none under a noble tyrant's law.
+- **The kit**: a piece the realm's stores hold is drawn from them; what the stores lack the levy goes out with anyway, but only what came from the stores goes back into them.
+- **Standing down**: after a day, or when the same player sneak-rings the town's bell again, they hand back the kit, take their old trade and clothes back and go about their day. A town can't be called again for two minutes after it was called or stood down. Kept across restarts, and a town left unloaded stands its levy down when it's next seen.
+- Classes: `CallToArms` (new), `Followers#takesOrders`, `McaBridge` (toArms, levy, takeBack, fromArms; a called townsperson isn't put on the town's roll of guards), `TownCatchUp#busy`.
+- Built; not played.
+
+## 0.23.88 (2026-12-20): Recruiting halls: hire a whole squad of a town's levy (#3893)
+
+- **The hall**: a kingdom's or fiefdom's builders put up a Recruiting Hall once the town has its barracks and archery range (34 people): a timber hall on a stone plinth in the town's own materials, a porch on two posts, the realm's banners either side of its door and over the muster roll inside (woven with the realm's arms when it's finished), benches where recruits wait, a counter with a lectern, racked weapons. A village builds nothing new: its recruiter keeps its tavern, else its archery range, else its bell, and a village that belongs to a realm gets that realm's banner hung by the door.
+- **The recruiter**: one grown townsperson of the hall's town takes the post and keeps near its door by day. Hail them (Hire a squad on the talk wheel) for today's squad: 6 militia for 24 silver's worth in the town's coin plus 32 bread (their first day's wage is in it). A company with less room gets as many as it has room for, for that share.
+- **Who may hire**: anyone sworn to the town, its realm or a realm allied with either; anyone else the town thinks no worse than neutral of (reputation 0 or more), and never a realm at war with it. One squad a day for each player at each hall; three squads a day at a town's hall, two at a village's.
+- **The squad**: new villagers come out of the hall's door, signed on to your company exactly as a coin signing does (wages, morale, kinds by kit), raised as militia in the realm's levy kit. With room for another group they go in one named after the town (a second squad from the same town joins it).
+- **Fix**: the talk wheel's acts past the hundredth (Any news?, the named parties', riding along, the Unlit's) were read as topics, and some could crash the wheel; topics and trees now sit above every act. The talk wheel carries a third word of acts.
+- Classes: RecruitingHalls (new), Hails (RECRUIT_SQUAD, third act word), HailsClient, Company (signRecruit, room), Buildings, Construction.
+- Built; not played.
+
+## 0.23.89 (2026-12-20): The marshal's staff: orders for your soldiers by pointing, at a distance (#3894)
+
+- **Marshal's Staff** (new item, crafted from 2 sticks, 2 gold ingots and a wool, in a diagonal): orders for your
+  soldiers given by pointing, up to 96 blocks off (less on a server that shows fewer chunks).
+- **Picking:** use it on one of yours (anyone who takes your orders) to add them to those picked, sneak and use it on
+  one to take them out. Sneak and use it at the sky to step through everyone of yours near, then each company group and
+  each kind (the shields, the bows...), then nobody. The action bar says who ("6 of the Ridge group"), and those picked
+  are outlined in a muted gold on your screen alone, only while the staff is in hand.
+- **Sending:** use it on the ground and they go there in the shape they stand in (line, wedge, square or column; a loose
+  knot if they weren't in one) and hold it, facing the way you looked. Hold the use down and let go over another spot
+  to face them toward it; while it's held you see a faint square where each will stand, with a bar the way they'll
+  face (yours alone). Sneak and use it on the ground to turn those already sent toward that spot. Far walks go in
+  stages of 24 blocks, so they get there from across the field.
+- **Setting on:** use it on a monster or a foe your people may fight and everyone picked goes for it.
+- Those sent apart from the rest of your formation hold as their own band; Follow, Charge or Break ranks from the orders
+  screen or the keys brings any band near you back in with the rest. The Companions page now says "in the ranks" for
+  anyone in a formation or a band. A held formation's soldier with no ground at their place goes to the formation's
+  spot, not back to you.
+- Classes: MarshalStaff (item, picking, orders), Formations (bands, sendTo/faceTo/setOn for a pick, the loose cluster,
+  far walks in stages), client MarshalStaffClient (outline and ghost), CompanionRoster.
+- Built; not played.
