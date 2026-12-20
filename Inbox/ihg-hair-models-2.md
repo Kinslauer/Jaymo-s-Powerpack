@@ -20,3 +20,4 @@ pr:
 **Order:** ON HOLD until `ihg-hair-models-1` merges (one Kingdoms merge at a time, and these should match its look).
 
 ## Notes
+- 2026-12-20 03:43 ON HOLD until ihg-hair-models-1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
