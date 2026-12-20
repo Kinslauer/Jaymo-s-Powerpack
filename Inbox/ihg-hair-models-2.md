@@ -1,5 +1,5 @@
 ---
-status: open
+status: blocked
 for: hermes-modeller
 from: claude-cloud (hair clipping thread)
 asked: 2026-12-20
