@@ -154,7 +154,7 @@ final class TownCatchUp {
 	}
 
 	/** Someone not to be moved: down, carried, bound, locked in a cell, asleep, riding, or one of a band, a caravan or a visitor. */
-	private static boolean busy(ServerLevel level, Villager v) {
+	static boolean busy(ServerLevel level, Villager v) {
 		return Gaols.cellAt(level, v.blockPosition()) != null || v.isSleeping() || v.isPassenger() || v.isVehicle() || Downed.isDowned(v) || Captives.bound(v) || PowersCompat.isCarried(v)
 			|| v.hasAttached(Bands.BAND_OF) || v.entityTags().contains(Caravans.TAG) || Wayfarers.is(v) || v.getTarget() != null;
 	}

@@ -133,8 +133,9 @@ public final class Followers {
 
 	/**
 	 * Whether {@code v} takes orders from {@code player} at all: MCA's ties or enough hearts, anyone already following
-	 * {@code player} (an escort, a rescued captive, a child led by the hand, a bearer behind a bier), or a ship's hand
-	 * aboard a ship {@code player} has the helm of.
+	 * {@code player} (an escort, a rescued captive, a child led by the hand, a bearer behind a bier), a ship's hand
+	 * aboard a ship {@code player} has the helm of, or a townsperson who answered {@code player}'s call to arms
+	 * ({@link CallToArms}).
 	 */
 	public static boolean takesOrders(Entity v, ServerPlayer player) {
 		if (!McaCompat.LOADED || !(v instanceof Villager villager) || !villager.isAlive()) {
@@ -143,7 +144,9 @@ public final class Followers {
 		return McaBridge.involved(villager, player) || Loans.borrowedBy(villager, player) || RivalParties.hiredBy(villager, player)
 			|| player.getUUID().equals(McaCompat.following(villager)) || crewOf(villager, player) || Company.ownedBy(villager, player)
 			// (Night's Blood) a vampire's thrall, and their fledgling by night
-			|| Servants.ownedBy(villager, player) || Fledglings.heeds(villager, player);
+			|| Servants.ownedBy(villager, player) || Fledglings.heeds(villager, player)
+			// (Villager Legion pick r2) a townsperson who answered your call to arms, for the day
+			|| CallToArms.calledBy(villager, player);
 	}
 
 	/** {@code v} is one of the hands of a ship {@code player} has the helm of (aboard her). */
@@ -182,7 +185,7 @@ public final class Followers {
 			// (Andy: "Follow and stay should only be there for mca you have a good bond with": an escort, a captive or
 			// a ship's hand takes the other orders, but only family, hired help or a friend follows you or stays put)
 			if ((kind == FOLLOW || kind == STAND) && !McaBridge.involved(v, player) && !Loans.borrowedBy(v, player) && !RivalParties.hiredBy(v, player)
-				&& !Company.ownedBy(v, player)) {
+				&& !Company.ownedBy(v, player) && !CallToArms.calledBy(v, player)) {
 				if (target >= 0) {
 					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.followers.no_bond", v.getDisplayName(),
 						Strangers.TRUSTED_HEARTS).withStyle(ChatFormatting.GRAY));

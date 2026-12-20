@@ -2619,6 +2619,10 @@ final class McaBridge {
 			// (0.7.242) a ship's crewman keeps their berth and side, aboard or ashore (off every roster)
 			return e.role() >= 0;
 		}
+		if (e.role() < 0 && CallToArms.called(villager)) {
+			// a townsperson called to arms takes a guard's trade for the day, not a place on the town's roll of guards
+			return false;
+		}
 		if (Hermits.is(e)) {
 			// (0.5.62) a floating island's hermit keeps their robe and their island, whatever MCA's menu says
 			if (villager.getProfession() != Professions.WIZARD) {
@@ -3717,6 +3721,100 @@ final class McaBridge {
 	static void keepOn(Villager v, int contract) {
 		if (v instanceof VillagerEntityMCA m && m.getDespawnDelay() < contract) {
 			m.setDespawnDelay(contract);
+		}
+	}
+
+	// ---- (Villager Legion pick r2) the call to arms: CallToArms --------------------------------------------------------
+
+	/**
+	 * {@code v} takes up arms for a day: MCA's guard (so MCA has them fight), their clothes kept. Returns the trade they leave
+	 * (its registry id), to go back to; null if not MCA.
+	 */
+	static @Nullable String toArms(Villager v) {
+		if (!(v instanceof VillagerEntityMCA m)) {
+			return null;
+		}
+		String job = v.getVillagerData().profession().unwrapKey().map(k -> k.identifier().toString()).orElse("");
+		String clothes = m.getClothes();
+		m.setProfession(ProfessionsMCA.GUARD);
+		m.setClothes(clothes);
+		return job;
+	}
+
+	/**
+	 * {@code v}, raised in a realm's tree, puts on its levy kit ({@link Ranks#kit} at {@link Ranks#MILITIA}). The pieces put on,
+	 * one for each of {@link CallToArms#SLOTS} (empty where nothing new was).
+	 */
+	static List<net.minecraft.world.item.ItemStack> levy(ServerLevel level, Villager v) {
+		List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
+		if (!(v instanceof VillagerEntityMCA m)) {
+			return out;
+		}
+		net.minecraft.world.item.ItemStack[] before = new net.minecraft.world.item.ItemStack[CallToArms.SLOTS.length];
+		for (int i = 0; i < before.length; i++) {
+			before[i] = m.getItemBySlot(CallToArms.SLOTS[i]);
+		}
+		Ranks.kit(level, m, Ranks.MILITIA);
+		for (int i = 0; i < before.length; i++) {
+			net.minecraft.world.item.ItemStack after = m.getItemBySlot(CallToArms.SLOTS[i]);
+			// (a piece put on is a new stack in the slot; one not issued leaves the very stack that was there)
+			out.add(after != before[i] && !after.isEmpty() ? after.copy() : net.minecraft.world.item.ItemStack.EMPTY);
+		}
+		return out;
+	}
+
+	/** Takes one {@code item} back off {@code v}: from {@code slot} (and the pack MCA dresses them from), else from the pack. */
+	static net.minecraft.world.item.ItemStack takeBack(Villager v, EquipmentSlot slot, net.minecraft.world.item.Item item) {
+		if (!(v instanceof VillagerEntityMCA m)) {
+			return net.minecraft.world.item.ItemStack.EMPTY;
+		}
+		net.minecraft.world.SimpleContainer pack = m.getInventory();
+		net.minecraft.world.item.ItemStack worn = m.getItemBySlot(slot);
+		if (worn.is(item)) {
+			net.minecraft.world.item.ItemStack got = worn.copy();
+			m.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+			for (int i = 0; i < pack.getContainerSize(); i++) {
+				if (pack.getItem(i) == worn) {
+					pack.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+					break;
+				}
+			}
+			return got;
+		}
+		for (int i = 0; i < pack.getContainerSize(); i++) {
+			if (pack.getItem(i).is(item)) {
+				net.minecraft.world.item.ItemStack got = pack.getItem(i).copy();
+				pack.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
+				return got;
+			}
+		}
+		return net.minecraft.world.item.ItemStack.EMPTY;
+	}
+
+	/** {@code v}'s {@code item} out of their pack and into their empty main hand (the very stack, as MCA arms them). */
+	static void toHand(Villager v, net.minecraft.world.item.Item item) {
+		if (!(v instanceof VillagerEntityMCA m) || !m.getMainHandItem().isEmpty()) {
+			return;
+		}
+		net.minecraft.world.SimpleContainer pack = m.getInventory();
+		for (int i = 0; i < pack.getContainerSize(); i++) {
+			if (pack.getItem(i).is(item)) {
+				m.setItemSlot(EquipmentSlot.MAINHAND, pack.getItem(i));
+				return;
+			}
+		}
+	}
+
+	/** {@code v} stands down from a call to arms: following and staying for no one, back to {@code job} and in {@code clothes} (if any). */
+	static void fromArms(Villager v, String job, String clothes) {
+		if (!(v instanceof VillagerEntityMCA m)) {
+			return;
+		}
+		release(v, job);
+		// (told to stand by the caller, they don't stand there for good)
+		m.getVillagerBrain().setMoveState(net.conczin.mca.entity.ai.MoveState.MOVE, null);
+		if (!clothes.isEmpty() && !m.isClothingLocked()) {
+			m.setClothes(clothes);
 		}
 	}
 

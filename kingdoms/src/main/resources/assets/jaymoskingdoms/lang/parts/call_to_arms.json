@@ -1,0 +1,6 @@
+{
+  "message.jaymoskingdoms.call_to_arms.called": "%s of %s take up arms for the day",
+  "message.jaymoskingdoms.call_to_arms.none": "Nobody in %s is free to answer the bell",
+  "message.jaymoskingdoms.call_to_arms.stood_down": "The levy of %s stands down",
+  "message.jaymoskingdoms.call_to_arms.lately": "%s was called to the bell too lately"
+}
