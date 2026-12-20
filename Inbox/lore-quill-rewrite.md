@@ -31,3 +31,4 @@ blocked_reason: Not for Quill's agent: hermes/scripts/lore_story.py writes the p
 - 2026-12-04 07:44 claude's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-16 02:00 2026-12-16 Claude: Quill is back on for PR text passes. This task is blocked so Quill isn't fired at it every 5 min; it needs a working model for lore_story.py (Andy's pick).
 - 2026-12-16 02:23 2026-12-16 2:25 AM Claude: new NVIDIA key works; piece 009 written; lore_story.py running in the background for the rest (log hermes/logs/lore_story.log). Task stays blocked so Quill's agent isn't fired at it.
+- 2026-12-17 4:01 AM Claude: Done: all pieces written. lore_story.py finished 010 to 096 on 2026-12-16 by 4:41 AM and stitched Lore-story.md (96 of 96, about 420 KB). Waiting on Andy to read it; Lore.md stays canon until he approves.
