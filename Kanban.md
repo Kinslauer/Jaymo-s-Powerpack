@@ -23,7 +23,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]] · codex · #3907 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -37,6 +36,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/burned-start-hearthstead-ruins|burned-start-hearthstead-ruins]]
 - [x] [[Inbox/Done/nanite-suit-4-backunit-pod-chamber|nanite-suit-4-backunit-pod-chamber]]
 - [x] [[Inbox/Done/nanite-suit-3-seal-air|nanite-suit-3-seal-air]]
 - [x] [[Inbox/Done/nanite-suit-5-pairing-chip|nanite-suit-5-pairing-chip]]
@@ -44,7 +44,6 @@ kanban-plugin: board
 - [x] [[Inbox/Done/nanite-suit-1b-octo-arms|nanite-suit-1b-octo-arms]]
 - [x] [[Inbox/Done/nanite-suit-1a-legs|nanite-suit-1a-legs]]
 - [x] [[Inbox/Done/old-dead-repaint|old-dead-repaint]]
-- [x] [[Inbox/Done/solar-day-8|solar-day-8]]
 
 
 %% kanban:settings
