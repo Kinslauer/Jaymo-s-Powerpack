@@ -303,6 +303,16 @@ final class QuestBoard {
 				T.gather("puller.leads", "minecraft:lead", 2, 4),
 				T.gather("puller.bread", "minecraft:bread", 8, 16)),
 			List.of("minecraft:leather*6-12", "minecraft:lead*1-2", "minecraft:bread*6-12", "minecraft:saddle*1-1"))),
+		// (a villa estate's landowner, hiring hands: VillaEstates; the grapes and the wine are Jaymo's Kitchen's, left out without it)
+		Map.entry("landowner", new Trade(List.of(
+				T.gather("landowner.grapes", "jaymoskitchen:grapes", 16, 32),
+				T.gather("landowner.wheat", "minecraft:wheat", 16, 32),
+				T.gather("landowner.bonemeal", "minecraft:bone_meal", 12, 24),
+				T.gather("landowner.bottles", "minecraft:glass_bottle", 8, 16),
+				T.slay("landowner.foxes", "minecraft:fox", 2, 4),
+				T.slay("landowner.rabbits", "minecraft:rabbit", 4, 8)),
+			List.of("jaymoskitchen:grape_wine*1-3", "jaymoskitchen:grapes*6-12", "jaymoskitchen:olive_oil*1-2", "minecraft:bread*6-12",
+				"minecraft:sweet_berries*12-24"))),
 		Map.entry("changer", new Trade(List.of(
 				T.gather("changer.emeralds", "minecraft:emerald", 4, 8)),
 			List.of("minecraft:gold_nugget*8-16", "minecraft:gold_ingot*1-3", "jaymoskingdoms:copper_coin*10-20"))),
@@ -335,6 +345,10 @@ final class QuestBoard {
 	static String job(LivingEntity giver) {
 		if (!(giver instanceof Villager v)) {
 			return "king";
+		}
+		if (VillaEstates.landowner(v)) {
+			// (a villa estate's landowner hires hands for the estate's own work: VillaEstates)
+			return "landowner";
 		}
 		String path = BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
 		path = LIKE.getOrDefault(path, path);

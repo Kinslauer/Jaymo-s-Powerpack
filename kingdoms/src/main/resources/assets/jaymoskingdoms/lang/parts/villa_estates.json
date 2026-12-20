@@ -1,0 +1,18 @@
+{
+  "quest.jaymoskingdoms.landowner.grapes.title": "Hands for the Picking",
+  "quest.jaymoskingdoms.landowner.grapes.text": "The vines are heavy and my two hands can't pick them alone before the birds do. Bring me %1$s %2$s from the rows and I'll pay you a picker's wage.",
+  "quest.jaymoskingdoms.landowner.wheat.title": "Bread for the Hands",
+  "quest.jaymoskingdoms.landowner.wheat.text": "Every row here is vines and olives, and my hands still want bread. Bring me %1$s %2$s for the ovens and I'll pay you for the carrying.",
+  "quest.jaymoskingdoms.landowner.bonemeal.title": "Feeding the Vines",
+  "quest.jaymoskingdoms.landowner.bonemeal.text": "The old vines are tired and the soil's gone thin under them. %1$s %2$s dug in round their roots would see them through another year.",
+  "quest.jaymoskingdoms.landowner.bottles.title": "Bottles for the Wine",
+  "quest.jaymoskingdoms.landowner.bottles.text": "The casks are near ready and I'm short of glass to draw them off into. Bring me %1$s %2$s and I'll pay you for each.",
+  "quest.jaymoskingdoms.landowner.foxes.title": "Foxes in the Rows",
+  "quest.jaymoskingdoms.landowner.foxes.text": "Foxes come over the wall at night and strip the low bunches. Put down %1$s %2$s and I'll pay you as I'd pay a hand.",
+  "quest.jaymoskingdoms.landowner.rabbits.title": "Rabbits at the Roots",
+  "quest.jaymoskingdoms.landowner.rabbits.text": "Rabbits are gnawing the young vines down to the root. Thin out %1$s %2$s for me before they ruin a row.",
+  "villa.jaymoskingdoms.greet.work_wine": "Looking for work? I hire hands for the estate and pay them in %s. And the estate's own wine is on my counter.",
+  "villa.jaymoskingdoms.greet.work_goods": "Looking for work? I hire hands for the estate and pay them in %s. And there's bread and berries on my counter.",
+  "villa.jaymoskingdoms.greet.idle_wine": "No work for a hand today, friend. But the estate's own wine is on my counter, if you've the coin.",
+  "villa.jaymoskingdoms.greet.idle_goods": "No work for a hand today, friend. But there's bread and berries on my counter, if you've the coin."
+}

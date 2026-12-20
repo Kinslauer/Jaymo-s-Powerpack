@@ -104,6 +104,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		VillageStyles.register();
 		RoadOutposts.register();
 		Outliers.register();
+		// (Andy's Legacy of Iberia pick v2) country villa estates: their people and the landowner's word
+		VillaEstates.register();
 		Contracts.register();
 		HunterDread.register();
 		GuildHall.register();
