@@ -655,9 +655,40 @@ public final class Landlord {
 	 * buildings in its works, and the pieces of the village it stands in. Only what's all in loaded land is looked at.
 	 */
 	private static List<Listing> forSale(ServerLevel level, Faction f, Mob steward) {
+		return listings(level, f, steward.blockPosition(), Seats.structureAt(level, steward.blockPosition(), Seats::village).start());
+	}
+
+	/** A newcomer may sleep in an unclaimed home, including before the village has a faction. */
+	static @Nullable BlockPos freeHouse(ServerPlayer player, ServerLevel level, @Nullable Faction f, BlockPos village) {
+		// A locate result points at the start chunk, often at y=0 and outside the first piece.
+		var start = Seats.structureAt(level, village, Seats::village).start();
+		var chunk = level.getChunkSource().getChunkNow(village.getX() >> 4, village.getZ() >> 4);
+		if (start == null && chunk != null) {
+			var registry = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+			for (var entry : chunk.getAllStarts().entrySet()) {
+				if (entry.getValue().isValid() && Seats.village(registry.wrapAsHolder(entry.getKey()))) {
+					start = entry.getValue();
+					break;
+				}
+			}
+		}
+		BlockPos centre = start == null ? village : start.getBoundingBox().getCenter();
+		for (Listing l : listings(level, f, centre, start)) {
+			if (!l.shop()) {
+				BlockPos feet = BurnedVillage.indoorFloor(level, l.box(), false);
+				if (feet != null && !heldByOther(player, feet)) {
+					return feet;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static List<Listing> listings(ServerLevel level, @Nullable Faction f, BlockPos centre,
+		net.minecraft.world.level.levelgen.structure.@Nullable StructureStart start) {
 		MinecraftServer server = level.getServer();
 		List<Listing> all = new ArrayList<>();
-		for (Works.Built b : Works.of(server, f.id()).built()) {
+		for (Works.Built b : f == null ? List.<Works.Built>of() : Works.of(server, f.id()).built()) {
 			boolean house = b.entry().equals("house");
 			if (b.ruined() != 0L || !house && Interiors.trade(b.entry()) == null) {
 				continue;
@@ -666,9 +697,8 @@ public final class Landlord {
 			all.add(new Listing(new BlockPos(Math.min(b.min().getX(), b.max().getX()), b.min().getY(), Math.min(b.min().getZ(), b.max().getZ())),
 				new BlockPos(Math.max(b.min().getX(), b.max().getX()), top.getY(), Math.max(b.min().getZ(), b.max().getZ())), !house));
 		}
-		Seats.Found found = Seats.structureAt(level, steward.blockPosition(), Seats::village);
-		if (found.status() == Seats.Status.FOUND && found.start() != null) {
-			for (Seats.Building b : Seats.buildings(found.start())) {
+		if (start != null) {
+			for (Seats.Building b : Seats.buildings(start)) {
 				if (b.church()) {
 					continue;
 				}
@@ -676,10 +706,10 @@ public final class Landlord {
 				all.add(new Listing(new BlockPos(b.box().minX(), b.box().minY(), b.box().minZ()), new BlockPos(b.box().maxX(), b.box().maxY(), b.box().maxZ()), shop));
 			}
 		}
-		all.sort(Comparator.comparingDouble(l -> l.box().getCenter().distSqr(steward.blockPosition())));
+		all.sort(Comparator.comparingDouble(l -> l.box().getCenter().distSqr(centre)));
 		List<Listing> out = new ArrayList<>();
 		for (Listing l : all) {
-			if (l.box().getCenter().distSqr(steward.blockPosition()) > (double)REACH * REACH || overlapsAny(out, l) || overlaps(server, l.box()) || !empty(level, f, l)) {
+			if (l.box().getCenter().distSqr(centre) > (double)REACH * REACH || overlapsAny(out, l) || overlaps(server, l.box()) || !empty(level, f, l)) {
 				continue;
 			}
 			out.add(l);
@@ -710,7 +740,7 @@ public final class Landlord {
 	 * {@code l} is empty and all in loaded land: a house with beds and nobody's home in it (no villager of the town has their bed
 	 * there, no home in it taken); a shop with no bed and nobody at work in it ({@link Homemaking}'s own reading).
 	 */
-	private static boolean empty(ServerLevel level, Faction f, Listing l) {
+	private static boolean empty(ServerLevel level, @Nullable Faction f, Listing l) {
 		BoundingBox box = l.box();
 		BlockPos middle = box.getCenter();
 		int reach = Math.max(box.getXSpan(), Math.max(box.getYSpan(), box.getZSpan())) / 2 + 1;
@@ -725,7 +755,8 @@ public final class Landlord {
 		if (!bed || level.getPoiManager().getInSquare(h -> h.is(PoiTypes.HOME), middle, reach, PoiManager.Occupancy.IS_OCCUPIED).anyMatch(r -> box.isInside(r.getPos()))) {
 			return false;
 		}
-		for (Villager v : Villages.people(level, f)) {
+		for (Villager v : f == null ? level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(middle).inflate(REACH), Villager::isAlive)
+			: Villages.people(level, f)) {
 			GlobalPos home = McaCompat.home(v).orElse(null);
 			if (home != null && home.dimension() == level.dimension() && box.isInside(home.pos())) {
 				return false;

@@ -218,16 +218,16 @@ public final class LifeStory {
 	 * from a new point while none is found (Departure#elsewhere), till it is or they choose to skip the wait (StoryBegin).
 	 */
 	static final Set<Start> LOOSE_ROADS = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.FATE, Start.MONSTERBORN, Start.HEIRLOOM,
-		Start.PUP, Start.NOBODIES, Start.BURNED, Start.SKYFALL, Start.MOON_CURSED, Start.BITTEN, Start.CAST_OUT, Start.BLOODLINE);
+		Start.PUP, Start.NOBODIES, Start.SKYFALL, Start.MOON_CURSED, Start.BITTEN, Start.CAST_OUT, Start.BLOODLINE);
 	/** (Andy 2026-12-03) The wild starts that wake in their heritage's own land (HomeLands), and keep their road if the wild's fallbacks place them. */
 	static final Set<Start> HOME_WILD = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.HEIRLOOM, Start.PUP, Start.NOBODIES, Start.BLOODLINE);
-	/** (0.7.223) Your village burned: the ruin's half-width (blocks), and how many saved things you carry out. */
-	static final int RUIN_HALF = 3, RUIN_SAVED = 3;
+	/** (0.7.223) Your village burned: how many saved things you carry out. */
+	static final int RUIN_SAVED = 3;
 	/**
-	 * (0.7.501) The burning village: how far off the ruin it stands (blocks), how deep its jigsaw runs (a vanilla village's is 6),
+	 * (0.7.501) The burning village: how deep its jigsaw runs (a vanilla village's is 6),
 	 * and how far round its centre cobwebs are looked for and set alight (across, below, above).
 	 */
-	static final int BURNING_AWAY = 10, BURNING_DEPTH = 6, BURNING_REACH = 72, BURNING_BELOW = 12, BURNING_ABOVE = 24;
+	static final int BURNING_DEPTH = 6, BURNING_REACH = 72, BURNING_BELOW = 12, BURNING_ABOVE = 24;
 	/** (0.7.501) How long the smoke's nausea lasts on waking in the burning village (ticks). */
 	static final int BURNED_NAUSEA_TICKS = 400;
 	/** (0.7.223) Escaped from barbarians: how far from the camp's fire you wake (blocks), how long it hunts you (ticks: a day), and how far it sends its raiders after you (blocks). */
@@ -1912,7 +1912,12 @@ public final class LifeStory {
 			// background, while they wait behind the loading screen; making it as the start ran held the server thread
 			BlockPos there = together(player, road0, null) == null ? landAhead(server, player, road0, bornAs, departure.wanted().origin) : null;
 			if (there != null) {
-				StoryGround.ahead(player, there, () -> go.accept(road0));
+				if (road0 == Start.SHIPWRECK) {
+					StoryGround.ahead(player, there, () -> go.accept(road0));
+				} else {
+					// Load the houses and the neighbouring chunks needed to check their bed claims.
+					StoryGround.aheadIn(player, server.overworld(), there, 5, () -> go.accept(road0));
+				}
 			} else {
 				go.accept(road0);
 			}
@@ -2373,6 +2378,7 @@ public final class LifeStory {
 		Wanted setOut = WANTED;
 		BlockPos spawn = setOut != null ? setOut.origin : level.getRespawnData().pos();
 		BlockPos to = null;
+		float wakeYaw = Float.NaN;
 		// (0.7.417, Start Together) a party mate who took this road a few minutes ago wakes you beside them, and you share its trouble
 		Landing mate = together(player, start, named);
 		if (mate != null && !mate.dimension.equals(level.dimension()) && !OTHER_WORLDS.contains(start)) {
@@ -2496,7 +2502,10 @@ public final class LifeStory {
 						StoryHomes.await(player, mate.pos);
 					}
 				} else if (standing != null) {
-					to = ground(level, standing.seat(), 0, STRUCTURE_NEAR, random);
+					to = Landlord.freeHouse(player, level, standing, standing.seat());
+					if (to == null) {
+						to = ground(level, standing.seat(), 0, STRUCTURE_NEAR, random);
+					}
 					if (to != null) {
 						place = standing.seat();
 						StoryHomes.settleIn(player, standing);
@@ -2505,10 +2514,13 @@ public final class LifeStory {
 				if (to == null) {
 					BlockPos village = freshVillage(level, heritage, spawn, random);
 					if (village != null) {
-						to = ground(level, village, 0, STRUCTURE_NEAR, random);
+						Faction there = Factions.around(server, level, village, StoryHomes.PENDING_RANGE);
+						to = Landlord.freeHouse(player, level, there, village);
+						if (to == null) {
+							to = ground(level, village, 0, STRUCTURE_NEAR, random);
+						}
 						if (to != null) {
 							place = village;
-							Faction there = Factions.around(server, level, village, StoryHomes.PENDING_RANGE);
 							if (there != null) {
 								// (no village free of a settlement: the one there takes them in as it is)
 								StoryHomes.settleIn(player, there);
@@ -2547,12 +2559,19 @@ public final class LifeStory {
 				TIMELOST_PENDING.remove(player.getUUID());
 			}
 			case BURNED -> {
-				to = spot(level, mate, spawn, WILD_MIN, WILD_MAX, random);
-				if (to != null) {
-					// (0.7.501, Andy: "the player should be IN the burning village") the village first, round the landing spot,
-					// then the ruin you wake in (it only takes ground and plants, so it never cuts into the village's houses)
-					burningVillage(level, to, random);
-					burnedRuin(level, to, random);
+				if (mate != null && (to = beside(level, mate.pos, random)) != null) {
+					break;
+				}
+				BlockPos near = setOut != null && setOut.burnedNear != null ? setOut.burnedNear : spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+				if (near != null) {
+					if (setOut != null) {
+						setOut.burnedNear = near;
+					}
+					BurnedVillage.Wake wake = BurnedVillage.raise(level, near, random, setOut);
+					if (wake != null) {
+						to = wake.feet();
+						wakeYaw = wake.yaw();
+					}
 				}
 			}
 			case SNOWED -> {
@@ -2983,7 +3002,8 @@ public final class LifeStory {
 		}
 		// (fallen from the sky: you drift down into your own crater)
 		double y = landed == Start.SKYFALL ? to.getY() + SKYFALL_HEIGHT : to.getY();
-		player.teleportTo(level, to.getX() + 0.5, y, to.getZ() + 0.5, Set.<net.minecraft.world.entity.Relative>of(), random.nextFloat() * 360.0F, 0.0F, false);
+		player.teleportTo(level, to.getX() + 0.5, y, to.getZ() + 0.5, Set.<net.minecraft.world.entity.Relative>of(),
+			Float.isNaN(wakeYaw) ? random.nextFloat() * 360.0F : wakeYaw, 0.0F, false);
 		landSafely(player);
 		home(player, level, to);
 		// (0.7.417, Start Together) where a party mate who takes this road after you is put (the camp that holds a captive is theirs too)
@@ -3397,6 +3417,7 @@ public final class LifeStory {
 		 * for ever (Deck, 300 tries); kept, its land is asked for once and looked at once it's made. Null: not drawn yet.
 		 */
 		@Nullable BlockPos writtenNear;
+		@Nullable BlockPos burnedNear;
 		@Nullable String writtenDef;
 		net.minecraft.world.level.block.@Nullable Rotation writtenTurn;
 
@@ -3862,25 +3883,13 @@ public final class LifeStory {
 		return floor;
 	}
 
-	/**
-	 * What's left of your home after the fire, round {@code center} (on natural ground only): low broken walls of charred
-	 * timber and blackened stone, ash underfoot and a cold hearth.
-	 */
-	/**
-	 * (0.7.501, Andy: "The burned village should spawn an abandoned village structure from vanilla, but replace the cobwebs with fire,
-	 * and obviously the chaos will ensue from there") a vanilla abandoned plains village ({@code burned_village/town_centers}: the
-	 * zombie town centres, which lead on into the zombie streets, houses and zombie villagers) raised {@link #BURNING_AWAY} blocks off
-	 * the ruin you wake in (so you wake inside it), and every cobweb in it set alight. The fire spreads as fire does.
-	 */
-	private static void burningVillage(ServerLevel level, BlockPos ruin, RandomSource random) {
+	/** The abandoned plains village beyond the cottages. Its cobwebs catch as the houses do. */
+	static void burningVillage(ServerLevel level, BlockPos at) {
 		var pool = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.TEMPLATE_POOL)
 			.get(JaymosKingdoms.id("burned_village/town_centers")).orElse(null);
 		if (pool == null) {
 			return;
 		}
-		double angle = random.nextDouble() * Math.PI * 2.0;
-		BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-			ruin.offset((int)Math.round(Math.cos(angle) * BURNING_AWAY), 0, (int)Math.round(Math.sin(angle) * BURNING_AWAY)));
 		try {
 			if (!net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement.generateJigsaw(level, pool,
 				net.minecraft.resources.Identifier.withDefaultNamespace("bottom"), BURNING_DEPTH, at, false)) {
@@ -3900,43 +3909,6 @@ public final class LifeStory {
 					}
 				}
 			}
-		}
-	}
-
-	private static void burnedRuin(ServerLevel level, BlockPos center, RandomSource random) {
-		net.minecraft.world.level.block.Block[] wall = {net.minecraft.world.level.block.Blocks.STRIPPED_DARK_OAK_LOG, net.minecraft.world.level.block.Blocks.BLACKSTONE,
-			net.minecraft.world.level.block.Blocks.COBBLESTONE, net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS, net.minecraft.world.level.block.Blocks.COAL_BLOCK};
-		for (int dx = -RUIN_HALF; dx <= RUIN_HALF; dx++) {
-			for (int dz = -RUIN_HALF; dz <= RUIN_HALF; dz++) {
-				BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(dx, 0, dz));
-				BlockState under = level.getBlockState(feet.below());
-				if (!natural(under) || under.isAir()) {
-					continue;
-				}
-				boolean edge = Math.abs(dx) == RUIN_HALF || Math.abs(dz) == RUIN_HALF;
-				if (edge) {
-					// broken walls: some gone to the ground, some a block or two still standing
-					int height = random.nextInt(4) == 0 ? 0 : 1 + random.nextInt(2);
-					for (int k = 0; k < height; k++) {
-						if (natural(level.getBlockState(feet.above(k)))) {
-							level.setBlock(feet.above(k), wall[random.nextInt(wall.length)].defaultBlockState(), 3);
-						}
-					}
-				} else {
-					// ash and charred floorboards
-					level.setBlock(feet.below(), (random.nextInt(3) == 0 ? net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS
-						: net.minecraft.world.level.block.Blocks.COARSE_DIRT).defaultBlockState(), 3);
-					if (natural(level.getBlockState(feet)) && !level.getBlockState(feet).isAir()) {
-						level.setBlock(feet, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-					}
-				}
-			}
-		}
-		// the cold hearth, out
-		BlockPos hearth = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(1, 0, 1));
-		if (level.getBlockState(hearth).isAir()) {
-			level.setBlock(hearth, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState()
-				.setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false), 3);
 		}
 	}
 
