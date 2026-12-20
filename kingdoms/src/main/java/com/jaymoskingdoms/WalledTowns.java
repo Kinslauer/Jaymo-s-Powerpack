@@ -540,6 +540,11 @@ final class WalledTowns {
 		BLOSSOMS.put(id, true);
 	}
 
+	/** The way {@code f}'s front gate faces: its rings' gates are in front, to its right, behind and to its left ({@link TownStreets}). */
+	static Direction frontOf(MinecraftServer server, Faction f) {
+		return gateOf(f.type().isRealm() ? realmTown(server, f) : town(server, f.id()), f);
+	}
+
 	private static Direction gateOf(Town t, Faction f) {
 		return Direction.from2DDataValue(t.gate() >= 0 ? t.gate() : Math.floorMod(f.id() * 31 + 7, 4));
 	}

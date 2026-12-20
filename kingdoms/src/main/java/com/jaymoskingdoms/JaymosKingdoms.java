@@ -162,6 +162,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TownPlanNet.register();
 		TownPlan.register();
 		Streets.register();
+		// towns lay out their own streets (Villager Legion pick p2)
+		TownStreets.register();
 		// players' houses ordered from a town's builders: the plan, the orders
 		HousePlan.register();
 		HouseOrders.register();
