@@ -77,6 +77,12 @@ import org.jspecify.annotations.Nullable;
 public final class WrittenStarts {
 	/** How far the ground under a build may rise and fall (blocks). */
 	static final int FLAT = 2;
+	/**
+	 * With no site that level near the spot, the flattest dry one whose ground rises and falls at most this far is taken and
+	 * levelled for the build ({@link #levelGround}), so a written start isn't lost to hilly land (Andy, 2026-12-20: "my start
+	 * couldnt be found again").
+	 */
+	static final int LEVEL_MOST = 8;
 	/** How far from the spot the start search chose a level site is looked for, and the step between the sites looked at. */
 	static final int SITE_REACH = 24, SITE_STEP = 6;
 	/** No build stands this near a settlement's seat. */
@@ -275,8 +281,11 @@ public final class WrittenStarts {
 		if (origin == null) {
 			return null;
 		}
-		template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_ALL);
 		BoundingBox box = template.getBoundingBox(settings, origin);
+		if (def.at() == null) {
+			levelGround(level, box, origin.getY() + def.ground());
+		}
+		template.placeInWorld(level, origin, origin, settings, random, Block.UPDATE_ALL);
 		fillUnder(level, box);
 		// the marks: read, then taken out of the world
 		Map<String, Long> marks = new HashMap<>();
@@ -440,7 +449,8 @@ public final class WrittenStarts {
 
 	/**
 	 * Where {@code template} can stand, near {@code near}: its origin, the ground layer on the ground's top; or null. A site
-	 * whose land isn't made is asked of {@code wanted} and passed over for now.
+	 * whose land isn't made is asked of {@code wanted} and passed over for now. A site level within {@link #FLAT} is taken
+	 * at once; with none, the flattest dry one within {@link #LEVEL_MOST} (its ground is levelled when the build goes up).
 	 */
 	private static @Nullable BlockPos site(ServerLevel level, StructureTemplate template, StructurePlaceSettings settings, BlockPos pivot, int ground,
 		BlockPos near, LifeStory.@Nullable Wanted wanted) {
@@ -462,6 +472,8 @@ public final class WrittenStarts {
 				seats.add(f.seat());
 			}
 		}
+		BlockPos roughest = null;
+		int roughestRise = Integer.MAX_VALUE;
 		for (int r = 0; r <= SITE_REACH; r += SITE_STEP) {
 			for (int dx = -r; dx <= r; dx += SITE_STEP) {
 				for (int dz = -r; dz <= r; dz += SITE_STEP) {
@@ -499,7 +511,7 @@ public final class WrittenStarts {
 							count++;
 						}
 					}
-					if (lo == Integer.MIN_VALUE || count == 0 || hi - lo > FLAT) {
+					if (lo == Integer.MIN_VALUE || count == 0 || hi - lo > LEVEL_MOST) {
 						continue;
 					}
 					int y = (int)Math.round(sum / (double)count);
@@ -507,11 +519,54 @@ public final class WrittenStarts {
 					if (!level.isInsideBuildHeight(origin) || !level.isInsideBuildHeight(origin.above(template.getSize().getY()))) {
 						continue;
 					}
-					return origin;
+					if (hi - lo <= FLAT) {
+						return origin;
+					}
+					if (hi - lo < roughestRise) {
+						roughest = origin;
+						roughestRise = hi - lo;
+					}
 				}
 			}
 		}
-		return null;
+		return roughest;
+	}
+
+	/**
+	 * Levels the ground under a build about to be raised in {@code box}, its ground layer at {@code floor}: in each column
+	 * of its footprint, land standing above the floor (and the trunks, leaves and plants on it) is cleared up to the box's
+	 * top, and land below it is filled up to just under it, so a site taken on rough ground has no hill poking through the
+	 * build and no gap under its floor. Built and wet blocks are left as they are (a site is dry and natural to be taken).
+	 */
+	private static void levelGround(ServerLevel level, BoundingBox box, int floor) {
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int x = box.minX(); x <= box.maxX(); x++) {
+			for (int z = box.minZ(); z <= box.maxZ(); z++) {
+				int top = WaysideInns.groundY(level, x, z);
+				if (top == Integer.MIN_VALUE) {
+					continue;
+				}
+				for (int y = floor + 1; y <= box.maxY(); y++) {
+					at.set(x, y, z);
+					BlockState s = level.getBlockState(at);
+					if (s.isAir() || !level.getFluidState(at).isEmpty()) {
+						continue;
+					}
+					if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.canBeReplaced() || WaysideInns.natural(s)) {
+						level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+					}
+				}
+				BlockState fill = level.getBlockState(at.set(x, top, z)).is(BlockTags.BASE_STONE_OVERWORLD)
+					? Blocks.STONE.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+				for (int y = top + 1; y < floor; y++) {
+					at.set(x, y, z);
+					BlockState s = level.getBlockState(at);
+					if (s.isAir() || s.canBeReplaced() || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)) {
+						level.setBlock(at, fill, Block.UPDATE_CLIENTS);
+					}
+				}
+			}
+		}
 	}
 
 	/**

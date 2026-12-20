@@ -319,7 +319,7 @@ final class WaysideInns {
 	}
 
 	/** Ground nobody built: what an inn may stand on (the same as a road may be laid on, {@code Roads.natural}). */
-	private static boolean natural(BlockState s) {
+	static boolean natural(BlockState s) {
 		return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SNOW)
 			|| s.is(BlockTags.TERRACOTTA) || s.is(BlockTags.MUD) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SANDSTONE)
 			|| s.is(Blocks.RED_SANDSTONE) || s.is(Blocks.ICE) || s.is(Blocks.PACKED_ICE) || s.is(Castle.NATURAL_GROUND);
