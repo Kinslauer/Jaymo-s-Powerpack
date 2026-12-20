@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.CompanionRoster;
 import com.jaymoskingdoms.CompanyGroups;
 import com.jaymoskingdoms.Followers;
+import com.jaymoskingdoms.ScoutReports;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
@@ -38,6 +39,9 @@ import org.jspecify.annotations.Nullable;
  * your company's groups ({@link CompanyGroups}): each down the left with how many are in it and its standing order; on
  * the right the picked one's four standing orders, Add everyone near, Mark route (the surveyor's rod then marks its
  * patrol), a name box to rename it, Clear route and Break up; the last row makes a new group.
+ * <p>
+ * (Andy's pick c4) Under the card, "Word from the patrol": the newest things your patrols saw ({@link ScoutReports}), what
+ * and how far which way from where you stand, and how long ago.
  */
 final class CompanionsScreen extends Screen {
 	static final int PANEL_W = 340, PANEL_H = 214, FOOTER = 24, FIG_W = 44, FIG_H = 62;
@@ -57,6 +61,8 @@ final class CompanionsScreen extends Screen {
 	/** The company's groups the server last sent (null till it does), and whether the page shows them. */
 	private static CompanyGroups.@Nullable State company;
 	private static boolean groupsView;
+	/** What your patrols last saw, newest first ({@link ScoutReports#send}). */
+	private static List<ScoutReports.Sighting> words = List.of();
 
 	private @Nullable UUID picked;
 	/** The first row shown (the list scrolls when there are more than {@link #ROWS}). */
@@ -95,7 +101,9 @@ final class CompanionsScreen extends Screen {
 				s.rebuildWidgets();
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(ScoutReports.Words.TYPE, (payload, context) -> words = List.copyOf(payload.words()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			words = List.of();
 			roster = List.of();
 			gear = Set.of();
 			company = null;
@@ -447,6 +455,9 @@ final class CompanionsScreen extends Screen {
 		int dx = RosterLayout.detailX(x), dw = RosterLayout.detailW(w), dy = RosterLayout.bodyY(y);
 		if (roster.isEmpty() || me == null) {
 			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.companions.none"), dx + 8, dy + 7, dw - 16, Ui.DIM);
+			if (me != null) {
+				words(graphics, me, dx + 8, dy + 24, dw - 16, dy + wellH() - 2);
+			}
 			super.extractRenderState(graphics, mouseX, mouseY, a);
 			return;
 		}
@@ -504,7 +515,44 @@ final class CompanionsScreen extends Screen {
 		if (stale) {
 			Ui.line(graphics, this.font, ago(time - shown.seen()), dx + 8, wy + 12, dw - 16, Ui.DIM);
 		}
+		words(graphics, me, dx + 8, wy + (stale ? 30 : 18), dw - 16, dy + wellH() - 2);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/**
+	 * "Word from the patrol": the newest sightings, as many as fit above {@code bottom}: what, how far which way from you,
+	 * and how long ago. Nothing when there's no word.
+	 */
+	private void words(GuiGraphicsExtractor graphics, LocalPlayer me, int x, int y, int w, int bottom) {
+		if (words.isEmpty() || y + 21 > bottom) {
+			return;
+		}
+		Ui.rule(graphics, x - 2, x + w + 2, y - 4);
+		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.scout_reports.title"), x, y, w, Ui.GOLD);
+		y += 11;
+		String here = me.level().dimension().identifier().toString();
+		long now = me.level().getGameTime();
+		for (ScoutReports.Sighting s : words) {
+			if (y + 9 > bottom) {
+				break;
+			}
+			Component when = wordAgo(now - s.time());
+			int whenW = Math.min(w / 3, this.font.width(when.getString()));
+			Ui.line(graphics, this.font, ScoutReports.word(s, here, me.getX(), me.getZ(), 0), x, y, w - whenW - 6, Ui.TEXT);
+			Ui.lineRight(graphics, this.font, when, x + w, y, whenW, Ui.DIM);
+			y += 11;
+		}
+	}
+
+	/** How long ago a sighting was, short: just now, hours or days. */
+	static Component wordAgo(long ticks) {
+		if (ticks >= 24000) {
+			return Component.translatable("menu.jaymoskingdoms.scout_reports.ago.days", ticks / 24000);
+		}
+		if (ticks >= 1000) {
+			return Component.translatable("menu.jaymoskingdoms.scout_reports.ago.hours", ticks / 1000);
+		}
+		return Component.translatable("menu.jaymoskingdoms.scout_reports.ago.moments");
 	}
 
 	/** The Groups page: the groups down the left, the picked one's standing order, members and route on the right. */

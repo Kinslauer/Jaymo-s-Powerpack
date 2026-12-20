@@ -253,7 +253,8 @@ public final class Followers {
 				it.remove();
 				continue;
 			}
-			if (v.isSleeping()) {
+			if (v.isSleeping() || ScoutReports.running(v)) {
+				// (a patrol's runner bringing you word: ScoutReports steers them till they reach you)
 				continue;
 			}
 			step(level, v, order);
