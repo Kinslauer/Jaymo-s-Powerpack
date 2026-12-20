@@ -1338,3 +1338,15 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-17 key-clash-takedowns-skill-bar: A window opens to name clashing keys and allow immediate rebinding or unbinding.
 - 2026-12-17 key-clash-takedowns-skill-bar: A dedicated Takedowns window appears in the Utility ring, opening only in range for lethal or non-lethal options.
 - 2026-12-17 key-clash-takedowns-skill-bar: Skill bar entries for power moves and stances sit hidden until shown, pressing the real key without cooldown.
+- 2026-12-19 burned-start-hearthstead-ruins: The 7x7 charred ring was removed from the spawn floor.
+- 2026-12-19 burned-start-hearthstead-ruins: Hearthstead pools are set to place at runtime instead of copying files.
+- 2026-12-19 burned-start-hearthstead-ruins: PR #3881 was merged to finalize the burned start implementation.
+- 2026-12-19 ihg-hair-models-1: Fixed clipping issues and merged the first PR for long loose hair stand-ins.
+- 2026-12-19 ihg-hair-models-1: Built eight custom models with separate locks and added credit keys to override existing files.
+- 2026-12-19 ihg-hair-models-1: Held the second task for ties and fringes until this batch merges.
+- 2026-12-19 ihg-hair-models-2: The team held PR 2 for ties, styles, and fringes at lengths 4-5 to match the Immersive Hair Growth look.
+- 2026-12-19 ihg-hair-models-2: The order is on hold until ihg-hair-models-1 merges, requiring the finished neighbours to serve as reference points.
+- 2026-12-19 ihg-hair-models-2: A re-check against the jar file is pending to ensure no model lacks a "credit" key before starting.
+- 2026-12-19 lore-quill-rewrite: All lore pieces from 010 to 096 were written and stitched into Lore-story.md.
+- 2026-12-19 lore-quill-rewrite: The file is 96 of 96 complete and sits at about 420 KB.
+- 2026-12-19 lore-quill-rewrite: Lore.md remains the official canon until Andy approves the new story.
