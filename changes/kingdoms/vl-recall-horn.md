@@ -1,7 +1,0 @@
-# Recall Horn - call everyone of yours home from far off
-- **Recall Horn**: a new horn, crafted from a goat horn, two leather and a string (string over the horn, leather either side). Held and blown like a goat horn, a long call heard 256 blocks off, then seven seconds before it sounds again.
-- **Who comes**: everyone who takes your orders (family, hired help, your company's soldiers in any group, companions) within 256 blocks, in loaded land, drops their post, patrol, hold, hunt or ranks and comes to you, as if told Come on the quick-order keys: they follow you, and for a while fight only what's near you. The group picked for your company's orders doesn't matter to it. Riders ride. The action bar says how many heard.
-- **The long way**: those far off walk the whole way, no teleporting. While they're on it MCA's teleport is held, and one who stops gaining ground is given the next 16 blocks of the way toward you every two seconds, until they're within 16 blocks, get another order, or three minutes pass.
-- **Who doesn't**: strangers, Truth villagers whose commandments forbid following, those who don't share your tongue, the possessed and the far gone with the Murmur refuse as for any order; children, sleepers and the downed are left be; a hand aboard a ship under way keeps their station. Giving orders still has to be learned (Command).
-- Classes: RecallHorn (new), JaymosKingdoms (registers it).
-- Built; not played.
