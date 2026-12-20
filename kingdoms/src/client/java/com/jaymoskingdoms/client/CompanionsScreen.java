@@ -7,7 +7,6 @@ import com.jaymoskingdoms.client.ui.FlatButton;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
