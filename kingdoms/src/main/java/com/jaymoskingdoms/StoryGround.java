@@ -156,6 +156,12 @@ public final class StoryGround {
 	private static final Map<UUID, String> TRAVEL_LINE = new HashMap<>();
 	/** Each player's realm whose whaler was made ready, while they sign on. */
 	private static final Map<UUID, Integer> WHALER_REALMS = new HashMap<>();
+	/**
+	 * (2026-12-20, Andy's start on the Deck looped 12 minutes) What each player's whaler start has tried through its setting
+	 * out, kept across its retries from new points (LifeStory.Departure#elsewhere): before, each retry began afresh, tried
+	 * the same realms that couldn't build a harbour, and founded a new kingdom (seconds of the server thread) every round.
+	 */
+	private static final Map<UUID, WhalerTried> WHALER_TRIED = new HashMap<>();
 	/** (0.7.236) Player → server tick their arrival's loading screen comes down; and the hold last sent to each. */
 	private static final Map<UUID, Integer> SETTLING = new HashMap<>();
 	private static final Map<UUID, String> SENT = new HashMap<>();
@@ -200,6 +206,7 @@ public final class StoryGround {
 			TRAVEL_LINE.clear();
 			STONES.clear();
 			WHALER_REALMS.clear();
+			WHALER_TRIED.clear();
 			SETTLING.clear();
 			SENT.clear();
 			HIDDEN.clear();
@@ -710,7 +717,7 @@ public final class StoryGround {
 	static void harbour(ServerPlayer player, BlockPos spawn, java.util.function.BiPredicate<ServerLevel, BlockPos> free, Runnable then, Runnable fallback) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel level = Factions.level(server);
-		Whaler w = new Whaler(player.getUUID(), spawn, free);
+		Whaler w = new Whaler(player.getUUID(), spawn, free, WHALER_TRIED.computeIfAbsent(player.getUUID(), u -> new WhalerTried()));
 		w.realm = w.next(level);
 		Faction first = w.realm < 0 ? null : Factions.get(server, w.realm);
 		if (first == null && w.realm != Whaler.RAISING) {
@@ -734,6 +741,7 @@ public final class StoryGround {
 		job.waiting.add(player.getUUID());
 		job.then.add(() -> {
 			if (w.made) {
+				WHALER_TRIED.remove(w.player);
 				WHALER_REALMS.put(w.player, w.realm);
 				then.run();
 				WHALER_REALMS.remove(w.player);
@@ -818,25 +826,29 @@ public final class StoryGround {
 		static final int NONE = -1, RAISING = -2;
 		final UUID player;
 		final BlockPos spawn;
-		final java.util.Set<Integer> passed = new java.util.HashSet<>();
+		/** (kept through the setting out's retries, {@link #WHALER_TRIED}) */
+		final java.util.Set<Integer> passed;
+		final WhalerTried tried;
 		final java.util.function.BiPredicate<ServerLevel, BlockPos> free;
 		int realm = NONE, misses;
-		boolean founded, made, settled;
+		boolean made, settled;
 		/** The shore a town is raised on for her, once looked for (null: not looked for, or none). */
 		@Nullable BlockPos shore;
 		Job job;
 
-		Whaler(UUID player, BlockPos spawn, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
+		Whaler(UUID player, BlockPos spawn, java.util.function.BiPredicate<ServerLevel, BlockPos> free, WhalerTried tried) {
 			this.player = player;
 			this.spawn = spawn;
 			this.free = free;
+			this.tried = tried;
+			this.passed = tried.passed;
 		}
 
 		/** The next realm to try ({@link #NONE}: none left, and no shore to raise one on; {@link #RAISING}: ask again later). */
 		int next(ServerLevel level) {
 			misses = 0;
 			Faction f = coastalRealm(level, spawn, passed, free);
-			if (f == null && !founded) {
+			if (f == null && !tried.founded) {
 				if (shore == null) {
 					shore = shore(level, spawn);
 				}
@@ -844,7 +856,8 @@ public final class StoryGround {
 				if (f == null && shore != null && EpicTowns.laying(shore)) {
 					return RAISING;
 				}
-				founded = true;
+				// (once a setting out: a town that can't take a harbour either isn't founded again on the next shore's village)
+				tried.founded = true;
 			}
 			return f == null ? NONE : f.id();
 		}
@@ -1090,6 +1103,18 @@ public final class StoryGround {
 		HARBOURS.remove(id);
 		ROADWAYS.remove(id);
 		AHEAD.remove(id);
+		WHALER_TRIED.remove(id);
+	}
+
+	/** A new setting out for {@code player}: nothing its whaler start tried before counts against it now. */
+	static void setOut(ServerPlayer player) {
+		WHALER_TRIED.remove(player.getUUID());
+	}
+
+	/** The realms a player's whaler start passed over, and whether it has founded a town on a shore for her yet. */
+	private static final class WhalerTried {
+		final java.util.Set<Integer> passed = new java.util.HashSet<>();
+		boolean founded;
 	}
 
 	/** Raises or lets down each player's loading screen as what they're held for changes. */
