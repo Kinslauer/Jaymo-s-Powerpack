@@ -28598,3 +28598,12 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - **Fronting it**: new buildings sited near a street turn their door to it and are sited fronting it with a two-block yard, never on it; when one is done its builders lay a short dirt path from its door to the street.
 - Classes: `Streets` (the streets, their stretches as projects, layouts, siting), `StreetRoutes` (ground read a few hundred columns a tick, the way found off the server thread with King's Roads' A*, `Roads#search`), `TownPlan`/`TownPlanNet`/`TownPlanScreen` (drawing, picking, removing), `Planner` and `Construction` (street stretches as projects).
 - Built; not played.
+
+## 0.23.94 (2026-12-20): Towns lay out their own streets (#3899)
+
+- **Main streets** (Villager Legion pick p2, Andy's note that the folk should plan and build proper streets too): a kingdom, fiefdom or village now lays out its own street network before it sites much more. Its main streets run out from its seat to each gate of a walled town's newest wall (where its gate-to-gate roads run), else to where each King's Road to it begins past the town, else (no road yet) one high street across it. Five blocks wide in a kingdom or fiefdom, three in a village.
+- **Side streets** branch off its laid main streets as it grows: one for every 4 buildings its builders have put up, up to 8, each 28 blocks out square to a main street (shorter at the edge of its land or inside its wall), spaced along it on both sides.
+- Each is found and laid as a lord's street is: round its buildings and anything a player placed, following the ground with no step over a block, short bridges, lantern posts, paid from its stores. New buildings face and front them. When a street is laid, the town's buildings near it get a dirt path from their door to it.
+- A town whose lords draw or remove streets on its plan leaves its streets to them. A street the town couldn't find a way for isn't tried again (nor shown); it tries 20 of its own at most.
+- Classes: `TownStreets` (planning, joining buildings), `Streets`, `WalledTowns#frontOf`.
+- Built; not played.
