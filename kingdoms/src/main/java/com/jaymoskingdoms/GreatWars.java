@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Creeds.</b> Every realm holds to a creed: the Crown (the king's word is law), Chivalry, Conquest, the Faith,
  * Coin (trade above all) or Blood (the old blood). A ruled realm's is drawn mostly from its ruler's temper and kept by
  * the realm (an heir keeps his forebears' creed); a vassal holds its overlord's. Players' realms get one at random and
- * their lords may change it ({@code /kingdom war creed}).</li>
+ * their lords may change it at the ruler's desk ({@link RulersDesk}).</li>
  * <li><b>Tension.</b> Each day, every pair of free kingdoms within {@link #TENSION_RANGE} of each other grows tenser by
  * how far their creeds clash ({@link #friction}), the more so the richer the two are put together; near borders, an old
  * rivalry and two rich trading realms add to it, shared creeds and alliances ease it, and a truce cools it. At
@@ -909,7 +909,7 @@ final class GreatWars {
 		}
 	}
 
-	/** For {@code /kingdom war tensions}: the tense pairs, tensest first, as lines. */
+	/** For the operators' {@code /kingdom war tensions}: the tense pairs, tensest first, as lines. */
 	static List<Component> describeTensions(MinecraftServer server, int most) {
 		List<Map.Entry<String, Float>> pairs = new ArrayList<>(ledger(server).tension().entrySet());
 		pairs.sort((x, y) -> Float.compare(y.getValue(), x.getValue()));

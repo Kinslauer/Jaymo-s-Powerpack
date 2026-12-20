@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * aren't replaced. Parties aren't saved: soldiers left after a restart go home.
  *
  * <p>(0.5.28) <b>Marching with a party.</b> A player sworn to a realm at war can join its side's party in the field with
- * {@code /kingdom war join}; with none out, standing at their realm's seat, they call one up there, and it marches the
+ * the Faction tab's Join the war party ({@link MenuNet}); with none out, standing at their realm's seat, they call one up there, and it marches the
  * whole way to the nearest enemy seat with them ({@link #join}).
  *
  * <p>(0.5.28) <b>The spoils cart.</b> Every party takes a horse-drawn storage cart (a {@link Wagon} with its carter), or
@@ -495,6 +495,24 @@ final class WarParties {
 	 * called up there to march on the nearest enemy seat. Returns what to tell them, and whether they joined.
 	 */
 	record Joined(boolean ok, Component message) {
+	}
+
+	/** (Andy's pick w1) Whether {@code player}'s realm (or the one a warlord's decree sends them for) has a war under way to march to: the Faction tab offers {@link #join} then. */
+	static boolean canJoin(MinecraftServer server, ServerPlayer player) {
+		Faction mine = Factions.of(server, player.getUUID());
+		int led = Quests.warbandRealm(player);
+		if (led >= 0 && Factions.get(server, led) != null) {
+			mine = Factions.get(server, led);
+		}
+		if (mine == null) {
+			return false;
+		}
+		for (War war : WarData.wars(server)) {
+			if (war.active() && Wars.sideOf(server, war, mine.id()) >= 0) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	static Joined join(ServerLevel level, ServerPlayer player) {

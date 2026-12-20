@@ -20,10 +20,11 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code /kingdom war}: {@code status}; for lords, {@code declare <name>} and {@code peace offer|accept [name]}; for
- * operators, {@code start <a> <b>} (no warm-up), {@code end <name>} (a white peace), {@code party} (the nearest war
- * sends a party now) and {@code npc} (NPC kings think about war now). (0.7.224) {@code tensions}, {@code creed [creed]}; for
- * operators {@code tension <a> <b> <value>} ({@link GreatWars}).
+ * {@code /kingdom war}, for operators: {@code status}, {@code declare <name>}, {@code peace offer|accept [name]},
+ * {@code join}, {@code tensions}, {@code creed [creed]} (players do these at the ruler's desk, {@link RulersDesk}, and on the
+ * Faction tab, {@link MenuNet}); {@code start <a> <b>} (no warm-up), {@code end <name>} (a white peace), {@code party} (the
+ * nearest war sends a party now), {@code npc} (NPC kings think about war now) and {@code tension <a> <b> <value>}
+ * ({@link GreatWars}).
  */
 final class WarCommands {
 	/** How many banners {@code status} lists per war. */
@@ -33,10 +34,13 @@ final class WarCommands {
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> command() {
+		// (Andy's pick w1) a player wages war, makes peace, sets the creed and marches from the ruler's desk and the Faction
+		// tab (RulersDesk, MenuNet); these stay for operators
 		return Commands.literal("war")
-			.then(Commands.literal("status").executes(WarCommands::status))
-			.then(Commands.literal("declare").then(Commands.argument("name", StringArgumentType.word()).executes(WarCommands::declare)))
-			.then(Commands.literal("peace")
+			.then(Commands.literal("status").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WarCommands::status))
+			.then(Commands.literal("declare").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.argument("name", StringArgumentType.word()).executes(WarCommands::declare)))
+			.then(Commands.literal("peace").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("offer").executes(c -> peace(c, false, null))
 					.then(Commands.argument("name", StringArgumentType.word()).executes(c -> peace(c, false, StringArgumentType.getString(c, "name")))))
 				.then(Commands.literal("accept").executes(c -> peace(c, true, null))
@@ -45,10 +49,10 @@ final class WarCommands {
 				.then(Commands.argument("a", StringArgumentType.word()).then(Commands.argument("b", StringArgumentType.word()).executes(WarCommands::start))))
 			.then(Commands.literal("end").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("name", StringArgumentType.word()).executes(WarCommands::end)))
-			.then(Commands.literal("join").executes(WarCommands::join))
+			.then(Commands.literal("join").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WarCommands::join))
 			// (0.7.224) creeds and tension (wagers are a speakeasy bookie's: Bookies)
-			.then(Commands.literal("tensions").executes(WarCommands::tensions))
-			.then(Commands.literal("creed").executes(WarCommands::creed)
+			.then(Commands.literal("tensions").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WarCommands::tensions))
+			.then(Commands.literal("creed").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WarCommands::creed)
 				.then(Commands.argument("creed", StringArgumentType.word())
 					.suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(GreatWars.Creed.values()).map(GreatWars.Creed::key), b))
 					.executes(WarCommands::setCreed)))
@@ -142,10 +146,23 @@ final class WarCommands {
 		if (mine == null) {
 			return 0;
 		}
+		String refused = makePeace(server, mine, name != null, name == null ? null : Factions.byName(server, name), accept);
+		if (refused != null) {
+			c.getSource().sendFailure(Component.translatable(refused));
+			return 0;
+		}
+		return 1;
+	}
+
+	/**
+	 * {@code mine}'s side offers peace ({@code accept} false) or takes up the other side's offer, in its war with
+	 * {@code other}'s side ({@code named}; a null {@code other} is a name that matched no realm), or in its one war.
+	 * Null when done, else the lang key of why not. The peace command and the ruler's desk ({@link RulersDesk}) both use it.
+	 */
+	static @Nullable String makePeace(MinecraftServer server, Faction mine, boolean named, @Nullable Faction other, boolean accept) {
 		List<War> wars = Wars.warsOf(server, mine.id());
 		War war = null;
-		if (name != null) {
-			Faction other = Factions.byName(server, name);
+		if (named) {
 			for (War w : wars) {
 				if (other != null && Wars.sideOf(server, w, other.id()) >= 0 && Wars.sideOf(server, w, other.id()) != Wars.sideOf(server, w, mine.id())) {
 					war = w;
@@ -155,20 +172,17 @@ final class WarCommands {
 			war = wars.getFirst();
 		}
 		if (war == null) {
-			c.getSource().sendFailure(Component.translatable(wars.isEmpty() ? "message.jaymoskingdoms.war.not_at_war" : "message.jaymoskingdoms.war.which"));
-			return 0;
+			return wars.isEmpty() ? "message.jaymoskingdoms.war.not_at_war" : "message.jaymoskingdoms.war.which";
 		}
 		int side = Wars.sideOf(server, war, mine.id());
 		if (accept && war.offerFrom() != Wars.otherSide(war, side)) {
-			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.war.no_offer"));
-			return 0;
+			return "message.jaymoskingdoms.war.no_offer";
 		}
 		if (!accept && war.offerFrom() == side) {
-			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.war.offer_standing"));
-			return 0;
+			return "message.jaymoskingdoms.war.offer_standing";
 		}
 		Wars.offer(server, war, side);
-		return 1;
+		return null;
 	}
 
 	// ---- creeds and tension (0.7.224) ------------------------------------------------------------------------------------
@@ -218,13 +232,27 @@ final class WarCommands {
 			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.creed.unknown"));
 			return 0;
 		}
-		if (Tempers.of(mine) != null || mine.overlord() >= 0 || !Wars.warsOf(server, mine.id()).isEmpty()) {
-			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.creed.not_yours"));
+		String refused = adoptCreed(server, mine, creed);
+		if (refused != null) {
+			c.getSource().sendFailure(Component.translatable(refused));
 			return 0;
+		}
+		return 1;
+	}
+
+	/** {@code f}'s creed is its lords' to choose: a players' realm (no NPC ruler's temper), no overlord, at peace. */
+	static boolean creedFree(MinecraftServer server, Faction f) {
+		return Tempers.of(f) == null && f.overlord() < 0 && Wars.warsOf(server, f.id()).isEmpty();
+	}
+
+	/** {@code mine} adopts {@code creed} (its lord asked): null when done, else the lang key of why not. The creed command and the ruler's desk both use it. */
+	static @Nullable String adoptCreed(MinecraftServer server, Faction mine, GreatWars.Creed creed) {
+		if (!creedFree(server, mine)) {
+			return "message.jaymoskingdoms.creed.not_yours";
 		}
 		GreatWars.setCreed(server, mine.id(), creed);
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.creed.adopted", mine.name(), creed.named()).withStyle(ChatFormatting.GOLD));
-		return 1;
+		return null;
 	}
 
 	// ---- operators (debug: plain text) -----------------------------------------------------------------------------

@@ -25,13 +25,19 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code /kingdom} (and its alias {@code /faction}, for villages and camps too): list, info, pledge, leave, deposit,
- * reputation; and for operators: found (a kingdom or village at your feet), storage, produce,
+ * {@code /kingdom} (and its alias {@code /faction}, for villages and camps too): list, pledge, serve; and for operators: info,
+ * leave, deposit, reputation (players have the Faction tab and a town's ledger for those), found (a kingdom or village at your feet), storage, produce,
  * storehouse, crew, hire, relation.
  */
 final class KingdomCommands {
 	/** How many kinds of item {@code /kingdom storage} lists. */
 	static final int STORAGE_LINES = 12;
+	/** The most silver paid into a treasury at once. */
+	static final int DEPOSIT_MOST = 2304;
+
+	/** What a player's act came to, and the words for it. */
+	record Outcome(boolean ok, Component message) {
+	}
 
 	private KingdomCommands() {
 	}
@@ -39,13 +45,16 @@ final class KingdomCommands {
 	static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralCommandNode<CommandSourceStack> root = dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("list").executes(KingdomCommands::list))
-			.then(Commands.literal("info").executes(c -> info(c, null))
+			// (Andy's pick w1) what players did with these is on the Faction tab (MenuNet) and in a town's ledger (TownLedger);
+			// these stay for operators
+			.then(Commands.literal("info").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> info(c, null))
 				.then(Commands.argument("name", StringArgumentType.word()).executes(c -> info(c, StringArgumentType.getString(c, "name")))))
 			.then(Commands.literal("pledge").then(Commands.argument("name", StringArgumentType.word()).executes(KingdomCommands::pledge)))
 			.then(Commands.literal("serve").then(Commands.argument("name", StringArgumentType.word()).executes(KingdomCommands::serve)))
-			.then(Commands.literal("leave").executes(KingdomCommands::leave))
-			.then(Commands.literal("deposit").then(Commands.argument("silver", IntegerArgumentType.integer(1, 2304)).executes(KingdomCommands::deposit)))
-			.then(Commands.literal("reputation").executes(KingdomCommands::reputation))
+			.then(Commands.literal("leave").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(KingdomCommands::leave))
+			.then(Commands.literal("deposit").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.argument("silver", IntegerArgumentType.integer(1, DEPOSIT_MOST)).executes(KingdomCommands::deposit)))
+			.then(Commands.literal("reputation").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(KingdomCommands::reputation))
 			// (0.7.184) asking the nearest guard to be taken to their ruler (what a folk guard's audience offers)
 			.then(Commands.literal("audience").executes(c -> {
 				if (!Audiences.ask(c.getSource().getPlayerOrException())) {
@@ -322,18 +331,26 @@ final class KingdomCommands {
 	}
 
 	private static int leave(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-		ServerPlayer player = c.getSource().getPlayerOrException();
-		MinecraftServer server = c.getSource().getServer();
+		Outcome out = leave(c.getSource().getPlayerOrException());
+		if (!out.ok()) {
+			c.getSource().sendFailure(out.message());
+			return 0;
+		}
+		c.getSource().sendSuccess(out::message, false);
+		return 1;
+	}
+
+	/** {@code player} leaves the realm they're sworn to, or forswears their horde oath. The leave command and the Faction tab ({@link MenuNet}) both use it. */
+	static Outcome leave(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
 		Faction k = Factions.of(server, player.getUUID());
 		if (k == null) {
 			// (0.7.491) or a horde oath forsworn
 			Faction horde = HordeCity.forswear(player);
 			if (horde != null) {
-				c.getSource().sendSuccess(() -> Component.translatable("message.jaymoskingdoms.horde_oath.left", horde.name()), false);
-				return 1;
+				return new Outcome(true, Component.translatable("message.jaymoskingdoms.horde_oath.left", horde.name()));
 			}
-			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.not_sworn"));
-			return 0;
+			return new Outcome(false, Component.translatable("message.jaymoskingdoms.not_sworn"));
 		}
 		// (0.7.225) a sovereign who leaves gives up the crown
 		Crowns.abdicate(server, k);
@@ -341,30 +358,39 @@ final class KingdomCommands {
 		Wardens.dismiss(server, k.id(), player.getUUID());
 		// leaving stings
 		Reputation.change(player, k, -50);
-		c.getSource().sendSuccess(() -> Component.translatable("message.jaymoskingdoms.left", k.name()), false);
-		return 1;
+		return new Outcome(true, Component.translatable("message.jaymoskingdoms.left", k.name()));
 	}
 
 	private static int deposit(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
-		ServerPlayer player = c.getSource().getPlayerOrException();
-		MinecraftServer server = c.getSource().getServer();
-		Faction k = Factions.of(server, player.getUUID());
-		if (k == null) {
-			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.not_sworn"));
+		int want = IntegerArgumentType.getInteger(c, "silver");
+		Outcome out = deposit(c.getSource().getPlayerOrException(), want);
+		if (!out.ok()) {
+			c.getSource().sendFailure(out.message());
 			return 0;
 		}
-		int want = IntegerArgumentType.getInteger(c, "silver");
+		c.getSource().sendSuccess(out::message, false);
+		return want;
+	}
+
+	/** {@code player} pays {@code want} silver (1 to {@link #DEPOSIT_MOST}) into their realm's treasury. The deposit command and the Faction tab both use it. */
+	static Outcome deposit(ServerPlayer player, int want) {
+		MinecraftServer server = player.level().getServer();
+		Faction k = Factions.of(server, player.getUUID());
+		if (k == null) {
+			return new Outcome(false, Component.translatable("message.jaymoskingdoms.not_sworn"));
+		}
+		if (want < 1 || want > DEPOSIT_MOST) {
+			return new Outcome(false, Component.translatable("message.jaymoskingdoms.not_enough", Money.text(Money.count(player))));
+		}
 		// (0.7.498) silver is the treasury's unit; coins, coin stacks, purses (worn too) and bundles all count
 		// creative players pay nothing, so they may not deposit (it would mint treasury)
 		if (player.hasInfiniteMaterials() || !Money.charge(player, Money.worth(want))) {
-			c.getSource().sendFailure(Component.translatable("message.jaymoskingdoms.not_enough", Money.text(Money.count(player))));
-			return 0;
+			return new Outcome(false, Component.translatable("message.jaymoskingdoms.not_enough", Money.text(Money.count(player))));
 		}
 		Faction paid = Factions.update(server, k.id(), f -> f.withTreasury(f.treasury() + want));
 		Reputation.change(player, paid, want / 4);
 		KingdomEvents.standing(server, player, paid, paid.member(player.getUUID()).standing() + want);
-		c.getSource().sendSuccess(() -> Component.translatable("message.jaymoskingdoms.deposited", Money.text(Money.worth(want)), k.name(), paid.treasury()), false);
-		return want;
+		return new Outcome(true, Component.translatable("message.jaymoskingdoms.deposited", Money.text(Money.worth(want)), k.name(), paid.treasury()));
 	}
 
 	private static int reputation(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
