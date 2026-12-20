@@ -353,6 +353,11 @@ public final class ZombieHordes {
 	// ---- the danger -----------------------------------------------------------------------------------------------------
 
 	/** The world's day (counted from its first). */
+	/** Every horde abroad (ScoutReports' patrols look for them). */
+	static List<Horde> hordes() {
+		return HORDES;
+	}
+
 	static long day(MinecraftServer server) {
 		return Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L);
 	}

@@ -634,7 +634,12 @@ final class TownPlanScreen extends Screen {
 		mark(graphics, o.seatX(), o.seatZ(), 4, o.colour(), 0xFFFFFFFF);
 		o.store().ifPresent(s -> mark(graphics, s.getX(), s.getZ(), 3, 0xFF8A6A3A, 0xFF3A2A16));
 		for (TownPlanNet.Marker m : o.markers()) {
-			mark(graphics, m.x(), m.z(), 2, lineColour(m.kind()), 0xFF000000);
+			if (m.kind().startsWith("scout_")) {
+				// (ScoutReports) word from a patrol: a diamond in the colour of what was seen
+				diamond(graphics, m.x(), m.z(), this.zoom >= 2.0F ? 4 : 3, lineColour(m.kind()), 0xFF1A1A1A);
+			} else {
+				mark(graphics, m.x(), m.z(), 2, lineColour(m.kind()), 0xFF000000);
+			}
 		}
 		// a plot being dragged out
 		if (this.marking) {
@@ -666,6 +671,22 @@ final class TownPlanScreen extends Screen {
 		graphics.fill(cx - r, cy - r, cx + r, cy + r, fill);
 	}
 
+	/** A sighting's mark: a diamond {@code r} either side of the point, edged. */
+	private void diamond(GuiGraphicsExtractor graphics, int x, int z, int r, int fill, int edge) {
+		int cx = sx(x + 0.5), cy = sy(z + 0.5);
+		if (cx + r < mapX0() || cx - r > mapX1() || cy + r < mapY0() || cy - r > mapY1()) {
+			return;
+		}
+		for (int dy = -r - 1; dy <= r + 1; dy++) {
+			int half = r + 1 - Math.abs(dy);
+			graphics.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, edge);
+		}
+		for (int dy = -r; dy <= r; dy++) {
+			int half = r - Math.abs(dy);
+			graphics.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, fill);
+		}
+	}
+
 	/** A line {@code t} pixels thick from (ax, ay) to (bx, by), on screen. */
 	private void segment(GuiGraphicsExtractor graphics, int ax, int ay, int bx, int by, int t, int colour) {
 		if (Math.max(ax, bx) < mapX0() - t || Math.min(ax, bx) > mapX1() + t || Math.max(ay, by) < mapY0() - t || Math.min(ay, by) > mapY1() + t) {
@@ -690,7 +711,12 @@ final class TownPlanScreen extends Screen {
 			case "road" -> 0xFFC8A870;
 			case "wall" -> 0xFFB8B8B8;
 			case "street" -> 0xFFE0D0B0;
-			default -> 0xFFFFFFFF;
+			// (ScoutReports) what a patrol saw: camps red-brown, raids and war parties red, the dead green-grey, great foes purple
+			case "scout_raid", "scout_war_party" -> 0xFFE04040;
+			case "scout_soldiers" -> 0xFFE08040;
+			case "scout_horde" -> 0xFF8AA070;
+			case "scout_boss" -> 0xFFB060E0;
+			default -> kind.startsWith("scout_camp") ? 0xFFC0703A : 0xFFFFFFFF;
 		};
 	}
 
@@ -807,6 +833,11 @@ final class TownPlanScreen extends Screen {
 		}
 		for (TownPlanNet.Marker m : o.markers()) {
 			if (Math.abs(x - m.x()) <= near && Math.abs(z - m.z()) <= near) {
+				if (m.kind().startsWith("scout_") && this.minecraft.level != null) {
+					// (ScoutReports) when the patrol saw it
+					lines.add(Component.translatable("gui.jaymoskingdoms.town_plan.scout_seen",
+						CompanionsScreen.wordAgo(this.minecraft.level.getGameTime() - m.time())).withColor(Ui.DIM));
+				}
 				lines.add(where);
 				return new Hover(Component.translatableWithFallback("gui.jaymoskingdoms.town_plan.marker." + m.kind(), m.kind()), lines);
 			}
