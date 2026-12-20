@@ -17,6 +17,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -46,7 +47,10 @@ import org.jspecify.annotations.Nullable;
  * A creature's turn or fall ({@code BossTurns}) is still the creature's own shot throughout.
  * Andy's rules for our films hold: the camera stays on one side of the line between you and it (the 180 degree rule),
  * subjects sit on the thirds, and the shots are low. Every distance grows with the creature's size. A fresh attack or use
- * press, or holding sneak, skips it; a hit taken, its death, or yours ends it.
+ * press, or holding sneak, skips it; a hit taken, its death, or yours ends it. Andy, 2026-12-20: "right or left click
+ * should cancel the location and intro cutscenes, playing the zoom back into pov". A skip (a click, held sneak, Powers' skip
+ * key) hands you back at once, keys and all, and the camera glides from wherever it is back into your eyes ({@link #GLIDE})
+ * as the bars go; a hit, a death or the Films setting still cut straight back.
  * <p>
  * Andy: "it just needs music. it should fade in with the letterboxing and out as it ends. lingering for 5s." Every film
  * here has music ({@link SceneMusic}): the aerwhale's is Featherfall, the rest draw a music disc.
@@ -78,6 +82,8 @@ public final class BossIntroClient {
 	static final double WALL_MARGIN = 0.3;
 	/** How long sneak is held to skip (ticks). */
 	static final int SKIP_HOLD = 12;
+	/** A skip: how long the camera takes to glide back into your eyes (ticks). */
+	static final int GLIDE = 14;
 	/** The vanilla HUD hidden while it runs (the boss bar too: it comes up as the film ends). */
 	private static final Identifier[] HIDDEN = {VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.ARMOR_BAR,
 		VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.MOUNT_HEALTH,
@@ -89,6 +95,10 @@ public final class BossIntroClient {
 	/** Which film this is ({@link BossIntros.Play#INTRO}, a turn or a fall: those two are the creature's own shot throughout). */
 	private static int mode;
 	private static boolean handsBefore;
+	/** The tick it was skipped at (-1: it wasn't): the film's own shot is held there while the camera glides home. */
+	private static int skippedAt = -1;
+	/** The world it was skipped in: another (death, a portal) ends the glide. */
+	private static @Nullable ClientLevel glideWorld;
 	private static @Nullable CameraType viewBefore;
 	private static float side = 1.0F, bars, barsO;
 	/** Where the creature's feet were last seen, and its size (width, height). */
@@ -147,8 +157,13 @@ public final class BossIntroClient {
 		});
 	}
 
-	/** Whether the movement keys are dead: the film is on. */
+	/** Whether the movement keys are dead: the film is on (and not skipped: its glide home leaves you your keys). */
 	public static boolean locked() {
+		return running && skippedAt < 0;
+	}
+
+	/** Whether the camera is still this film's: on, or gliding home after a skip (other films wait for it). */
+	public static boolean filming() {
 		return running;
 	}
 
@@ -156,14 +171,21 @@ public final class BossIntroClient {
 		LocalPlayer self = minecraft.player;
 		Entity it = self == null || minecraft.level == null ? null : minecraft.level.getEntity(play.entity());
 		// another film, a screen, or nothing to film: not now (the server offers it again later)
-		if (running || it == null || minecraft.gui.screen() != null || LoreFilmClient.locked() || PlaceIntroClient.locked()
+		boolean gliding = running && skippedAt >= 0;
+		if (running && !gliding || it == null || minecraft.gui.screen() != null || LoreFilmClient.locked() || PlaceIntroClient.locked()
 			|| com.jaymoskingdoms.client.spirits.ClashCinematic.locked() || minecraft.getCameraEntity() != self) {
 			if (!(running && boss == play.entity())) {
 				ClientPlayNetworking.send(new BossIntros.State(play.entity(), BossIntros.State.REFUSED));
 			}
 			return;
 		}
+		if (gliding) {
+			// (a new film of it, a turn or a fall, takes over a skipped one still gliding home)
+			stop(minecraft, false);
+		}
 		running = true;
+		skippedAt = -1;
+		glideWorld = null;
 		calm = play.calm();
 		mode = play.mode();
 		boss = play.entity();
@@ -209,14 +231,28 @@ public final class BossIntroClient {
 			// (read as they are: HandsOff has them dead to everything else while the film runs)
 			boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
-			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
-			// Powers' skip key, and a Films setting that leaves out films you only witness (Andy's accessibility picks, 2026-12-19)
-			skipped |= com.jaymoskingdoms.client.MotionPrefs.filmSkipped() || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(false);
+			// a skip (a fresh click, held sneak, Powers' skip key) glides back into your eyes; a hit taken, or a Films setting
+			// that leaves out films you only witness (Andy's accessibility picks, 2026-12-19), cuts straight back
+			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || com.jaymoskingdoms.client.MotionPrefs.filmSkipped();
+			boolean cut = self != null && self.hurtTime > hurtBefore || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(false);
 			handsBefore = hands;
 			// (a fall is filmed through the creature's death: the camera stays where it was last seen)
 			boolean gone = mode != BossIntros.Play.DEATH && (it == null || it instanceof LivingEntity living && !living.isAlive());
-			if (self == null || !self.isAlive() || gone || skipped || ++tick >= length) {
+			if (skippedAt >= 0) {
+				// gliding home after a skip: the film is already over for the server and your keys are yours
+				if (self == null || !self.isAlive() || minecraft.level != glideWorld || ++tick - skippedAt >= GLIDE) {
+					stop(minecraft, true);
+				} else if (it != null) {
+					seen(it);
+				}
+			} else if (self == null || !self.isAlive() || gone || cut || ++tick >= length) {
 				stop(minecraft, true);
+			} else if (skipped) {
+				// Andy, 2026-12-20: a click cancels it, "playing the zoom back into pov": the creature carries on at once, and
+				// the camera flies back into your eyes from wherever it is
+				skippedAt = tick;
+				glideWorld = minecraft.level;
+				ClientPlayNetworking.send(new BossIntros.State(boss, BossIntros.State.ENDED));
 			} else if (it == null) {
 				hurtBefore = self.hurtTime;
 			} else {
@@ -239,7 +275,7 @@ public final class BossIntroClient {
 				self.setXRot(Mth.clamp(pitch, -60.0F, 60.0F));
 			}
 		}
-		boolean up = running && tick < length - BARS_OUT;
+		boolean up = running && skippedAt < 0 && tick < length - BARS_OUT;
 		// the music comes in with the bars and lingers after them
 		SceneMusic.scene("boss_intro", up, music);
 		bars += ((up ? 1.0F : 0.0F) - bars) * BAR_EASE;
@@ -258,10 +294,13 @@ public final class BossIntroClient {
 		running = false;
 		viewBefore = null;
 		nearEyes = false;
-		if (tell && minecraft.getConnection() != null) {
+		// (a skipped film told the server as it was skipped)
+		if (tell && skippedAt < 0 && minecraft.getConnection() != null) {
 			ClientPlayNetworking.send(new BossIntros.State(boss, BossIntros.State.ENDED));
 		}
 		boss = -1;
+		skippedAt = -1;
+		glideWorld = null;
 	}
 
 	private static double smooth(double k) {
@@ -291,7 +330,9 @@ public final class BossIntroClient {
 		Vec3 axis = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : flat.normalize();
 		// (one side of the line between you for the whole film: the 180 degree rule)
 		Vec3 across = new Vec3(axis.z, 0.0, -axis.x).scale(side);
-		float t = tick + partialTicks;
+		float now = tick + partialTicks;
+		// (the film's own shot, held where it was skipped while the camera glides home)
+		float t = skippedAt >= 0 ? skippedAt : now;
 		Vec3 pos;
 		Vec3 look;
 		if (mode != BossIntros.Play.INTRO) {
@@ -329,18 +370,27 @@ public final class BossIntroClient {
 				}
 			}
 		}
-		// the roar's shake
+		double home = 0.0;
+		if (skippedAt >= 0) {
+			// skipped: straight back into your eyes from wherever the camera is, looking where you look, kept on your side of
+			// any wall between
+			home = cut(smooth((now - skippedAt) / GLIDE));
+			Vec3 ahead = Vec3.directionFromRotation(self.getViewXRot(partialTicks), self.getViewYRot(partialTicks));
+			pos = clipped(self, eyes, pos.lerp(eyes, home));
+			look = look.lerp(eyes.add(ahead.scale(Math.max(8.0, eyes.distanceTo(body)))), home);
+		}
+		// the roar's shake (dying away as a skip glides home)
 		double shake = 0.0;
-		float since = t - roarAt;
+		float since = now - roarAt;
 		if (!calm && since >= 0.0F && since < SHAKE_TICKS) {
-			shake = SHAKE * (1.0 - since / SHAKE_TICKS) * Math.min(1.0, since / 3.0) * com.jaymoskingdoms.client.MotionPrefs.shake();
-			pos = pos.add(Math.sin(t * 2.7) * shake, Math.sin(t * 3.9 + 1.0) * shake, Math.cos(t * 3.1) * shake);
+			shake = SHAKE * (1.0 - since / SHAKE_TICKS) * Math.min(1.0, since / 3.0) * com.jaymoskingdoms.client.MotionPrefs.shake() * (1.0 - home);
+			pos = pos.add(Math.sin(now * 2.7) * shake, Math.sin(now * 3.9 + 1.0) * shake, Math.cos(now * 3.1) * shake);
 		}
 		nearEyes = pos.distanceToSqr(eyes) < HIDE_NEAR * HIDE_NEAR;
 		Vec3 dir = look.subtract(pos);
 		dir = dir.lengthSqr() < 1.0E-6 ? axis : dir.normalize();
-		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z)) + Math.sin(t * 4.3) * shake * 20.0;
-		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0))) + Math.sin(t * 5.1) * shake * 20.0;
+		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z)) + Math.sin(now * 4.3) * shake * 20.0;
+		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0))) + Math.sin(now * 5.1) * shake * 20.0;
 		return new double[] {pos.x, pos.y, pos.z, yaw, pitch};
 	}
 

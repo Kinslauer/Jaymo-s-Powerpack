@@ -46,7 +46,10 @@ import org.jspecify.annotations.Nullable;
  * (black bars, the HUD cleared, skippable). Andy, 2026-12-02: the movement keys are never dead in it for long. It holds
  * you still for its first second ({@link #HOLD_TICKS}, Andy 2026-12-03: a key already held as it began used to end it at
  * once); after that, walk, and the camera glides back to you and the bars go while its name and music play on. The skip
- * buttons answer from the start.
+ * buttons answer from the start, and a skip goes the same way: Andy, 2026-12-20, "right or left click should cancel the
+ * location and intro cutscenes, playing the zoom back into pov". A click, held sneak or Powers' skip key glides the camera
+ * from wherever it is back into your eyes ({@link #WALK_OUT}) with the bars going and the name written, as walking off
+ * does, but the music goes with the film. Only a hit taken (or the Films setting leaving it out) still cuts straight back.
  * <p>
  * Andy, 2026-12-03 (the camera hung high over him in a dark wood and filmed him, not the village): the camera now starts
  * in your eyes, so there's no cut in, and flies free to the place's heart ({@link PlaceIntros.Play#focus}), then pans back
@@ -126,6 +129,8 @@ public final class PlaceIntroClient {
 		VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.MOB_EFFECTS};
 
 	private static boolean running, covered, handsBefore;
+	/** The film was skipped (a click, held sneak, Powers' skip key): it glides back like a walk-off, but its music doesn't play on. */
+	private static boolean skippedOut;
 	private static String kind = "";
 	private static String name = "";
 	private static int tick, length, sneak, hurtBefore;
@@ -221,7 +226,7 @@ public final class PlaceIntroClient {
 
 	private static void start(Minecraft minecraft, PlaceIntros.Play play) {
 		LocalPlayer self = minecraft.player;
-		if (running || self == null || minecraft.level == null || minecraft.gui.screen() != null || BossIntroClient.locked() || LoreFilmClient.locked()
+		if (running || self == null || minecraft.level == null || minecraft.gui.screen() != null || BossIntroClient.filming() || LoreFilmClient.locked()
 			|| com.jaymoskingdoms.client.spirits.ClashCinematic.locked() || minecraft.getCameraEntity() != self
 			|| !PlaceIntros.steady(self) || !inBand(minecraft.level, self, play.focus())) {
 			if (!(running && kind.equals(play.kind()))) {
@@ -231,6 +236,7 @@ public final class PlaceIntroClient {
 		}
 		running = true;
 		walkedAt = -1;
+		skippedOut = false;
 		musicLeft = 0;
 		kind = play.kind();
 		name = play.name();
@@ -295,10 +301,19 @@ public final class PlaceIntroClient {
 			// (read as they are: HandsOff has them dead to everything else while the film runs)
 			boolean hands = HandsOff.raw(minecraft.options.keyAttack) || HandsOff.raw(minecraft.options.keyUse);
 			sneak = minecraft.options.keyShift.isDown() ? sneak + 1 : 0;
-			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || self != null && self.hurtTime > hurtBefore;
-			// Powers' skip key, and a Films setting that leaves out films you only witness (Andy's accessibility picks, 2026-12-19)
-			skipped |= com.jaymoskingdoms.client.MotionPrefs.filmSkipped() || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(false);
+			// a skip (a fresh click, held sneak, Powers' skip key) glides back into your eyes; a hit taken, or a Films setting
+			// that leaves out films you only witness (Andy's accessibility picks, 2026-12-19), cuts straight back
+			boolean skipped = hands && !handsBefore || sneak >= SKIP_HOLD || com.jaymoskingdoms.client.MotionPrefs.filmSkipped();
+			boolean cut = self != null && self.hurtTime > hurtBefore || !com.jaymoskingdoms.client.MotionPrefs.filmAllows(false);
 			handsBefore = hands;
+			if (skipped && walkedAt < 0) {
+				// (the zoom back into your eyes, as walking off does, the name written as the bars go; the music stops with it)
+				walkedAt = tick;
+				skippedOut = true;
+				if (nameTick < 0) {
+					nameTick = 0;
+				}
+			}
 			// (held still for its first second: a key already down as it began doesn't end it)
 			boolean walking = tick >= HOLD_TICKS && (minecraft.options.keyUp.isDown() || minecraft.options.keyDown.isDown() || minecraft.options.keyLeft.isDown()
 				|| minecraft.options.keyRight.isDown() || minecraft.options.keyJump.isDown());
@@ -309,8 +324,8 @@ public final class PlaceIntroClient {
 					nameTick = 0;
 				}
 			}
-			if (self == null || !self.isAlive() || minecraft.level != world || skipped || ++tick >= length || walkedAt >= 0 && tick - walkedAt >= WALK_OUT) {
-				if (walkedAt >= 0 && tick < length) {
+			if (self == null || !self.isAlive() || minecraft.level != world || cut || ++tick >= length || walkedAt >= 0 && tick - walkedAt >= WALK_OUT) {
+				if (walkedAt >= 0 && tick < length && !skippedOut) {
 					musicLeft = length - BARS_OUT - tick;
 				}
 				stop(minecraft, true);
@@ -347,7 +362,7 @@ public final class PlaceIntroClient {
 		if (musicLeft > 0) {
 			musicLeft--;
 		}
-		SceneMusic.scene("place_intro", running && tick < length - BARS_OUT || musicLeft > 0, music);
+		SceneMusic.scene("place_intro", running && !skippedOut && tick < length - BARS_OUT || musicLeft > 0, music);
 		bars += ((up ? 1.0F : 0.0F) - bars) * BAR_EASE;
 		if (!up && bars < 0.01F) {
 			bars = 0.0F;
@@ -717,7 +732,7 @@ public final class PlaceIntroClient {
 			}
 		}
 		if (walkedAt >= 0) {
-			// walking off: straight back into your eyes, looking where you look
+			// walking off, or skipped: straight back into your eyes from wherever the camera is, looking where you look
 			double s = smooth((tick - walkedAt + partialTicks) / WALK_OUT);
 			pos = pos.lerp(eyes, s);
 			look = look.lerp(eyes.add(ahead.scale(8.0)), s);
