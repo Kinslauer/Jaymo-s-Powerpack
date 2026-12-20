@@ -1,7 +1,0 @@
-# A tale's "nearest town" is one you can walk to, never a sky town overhead
-
-- **The Last Lantern's last step leads to an Overworld town again**: Andy: "the last lantern quest is not locatable, unless it is in the aether, which it shouldnt be". In a One Dimension world the Aether and the Cloud Sea are bands of the Overworld's own level, so their towns are factions there too, and a tale's nearest town (`Tales.nearest`) was picked by straight-line distance through the sky. A sky town hanging a few hundred blocks over the shelter beat any Overworld town further off on the ground, so "Find the nearest town" pointed at a spot you could reach only by flying up, and the dawn film flew there. Now the nearest town, camp, or road toward one is only looked for in the band you start from (`Stacked.band`): from the Overworld an Overworld town, from the Aether an Aether one.
-- **A tale already going fixes itself**: a town, camp or road spot it kept from before, in another band than where the tale began, is looked for again the next time it's asked for (`Tales.strayed`), so a Last Lantern already under way points at an Overworld town without starting over.
-- The same lookup also picks board treks' far towns, the town a rumour, character or overheard talk belongs to and the Legendary parley's town (`TaleWays`, `BoardWork`, `Characters`, `Overheard`, `LegendaryParley`): they keep to their own band too.
-- Worlds that aren't stacked are unchanged (every height is one band there).
-- Built; not played.
