@@ -25,8 +25,9 @@ import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
 /**
- * {@code /kingdom plot mark [width depth] | build <building> | list | clear} (lords), and {@code /kingdom project}: what
- * the builders are putting up; for operators {@code project start [building] | finish | cancel}.
+ * {@code /kingdom plot mark [width depth] | build <building> | list | clear} and {@code /kingdom project}: what the builders
+ * are putting up; and {@code project start [building] | finish | cancel | preview}. All for operators: players mark plots,
+ * choose what goes on them, clear them and see what the builders are doing on the realm's town plan ({@link TownPlan}).
  */
 final class BuildCommands {
 	private BuildCommands() {
@@ -54,7 +55,7 @@ final class BuildCommands {
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> plot() {
-		return Commands.literal("plot")
+		return Commands.literal("plot").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("mark").executes(c -> mark(c, 0, 0))
 				.then(Commands.argument("width", IntegerArgumentType.integer(Plots.MIN_SIDE, Plots.MAX_SIDE))
 					.then(Commands.argument("depth", IntegerArgumentType.integer(Plots.MIN_SIDE, Plots.MAX_SIDE))
@@ -66,7 +67,7 @@ final class BuildCommands {
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> project() {
-		return Commands.literal("project").executes(BuildCommands::status)
+		return Commands.literal("project").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(BuildCommands::status)
 			.then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> start(c, null))
 				.then(Commands.argument("building", StringArgumentType.word()).suggests(PROJECTS)
 					.executes(c -> start(c, StringArgumentType.getString(c, "building")))))

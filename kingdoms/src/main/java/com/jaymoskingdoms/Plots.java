@@ -26,11 +26,12 @@ import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Plots: ground a lord of a faction marks for its builders (with {@code /kingdom plot mark}, a plot stake, or four stakes
- * strung into a rectangle: {@link PlotLines}). The builders never touch anything built outside them; on a plot they may
- * clear whatever stands there (it goes into the faction's storage) and build, even over the lord's own builds. The lord
- * may choose what goes up on it ({@code /kingdom plot build <building>}); otherwise it gets the next building in the
- * growth order that fits.
+ * Plots: ground a lord of a faction marks for its builders (on the realm's town plan, {@link TownPlan}; with a plot
+ * stake, or four stakes strung into a rectangle: {@link PlotLines}; operators also by {@code /kingdom plot mark}). The
+ * builders never touch anything built outside them; on a plot they may clear whatever stands there (it goes into the
+ * faction's storage) and build, even over the lord's own builds. The lord may choose what goes up on it (on the town
+ * plan); otherwise it gets the next building in the growth order that fits. What a player is told goes through
+ * {@link MasonTable#tell}, so the town plan shows it on its screen instead of in chat.
  */
 public final class Plots {
 	/** A marked rectangle's smallest and largest side; a plot stake marks a square this size (sneaking: the chunk). */
@@ -51,9 +52,9 @@ public final class Plots {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.LEAD, PLOT_STAKE));
 	}
 
-	/** {@code player} may mark plots for {@code faction}. */
+	/** {@code player} may mark plots for {@code faction}: a lord of it, the one who wears its crown, or a creative player. */
 	static boolean mayMark(ServerPlayer player, Faction faction) {
-		if (player.isCreative()) {
+		if (player.isCreative() || Crowns.rules(player.level().getServer(), faction, player.getUUID())) {
 			return true;
 		}
 		Faction.Member member = faction.member(player.getUUID());
@@ -69,11 +70,11 @@ public final class Plots {
 		ServerLevel level = player.level();
 		Faction f = Factions.at(server, level, ground);
 		if (f == null) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.not_land").withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.not_land").withStyle(ChatFormatting.RED));
 			return false;
 		}
 		if (!mayMark(player, f)) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
 			return false;
 		}
 		BlockPos min, max;
@@ -98,19 +99,36 @@ public final class Plots {
 		BlockPos min = lo, max = new BlockPos(hi.getX(), lo.getY(), hi.getZ());
 		int w = max.getX() - min.getX() + 1, d = max.getZ() - min.getZ() + 1;
 		if (w < MIN_SIDE || d < MIN_SIDE || w > MAX_SIDE || d > MAX_SIDE) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.size", w, d, MIN_SIDE, MAX_SIDE).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.size", w, d, MIN_SIDE, MAX_SIDE).withStyle(ChatFormatting.RED));
 			return false;
 		}
 		Faction f = Factions.at(server, player.level(), min);
 		if (f == null) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.not_land").withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.not_land").withStyle(ChatFormatting.RED));
 			return false;
 		}
 		if (!mayMark(player, f)) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
 			return false;
 		}
 		return mark(player, f, min, max, b);
+	}
+
+	/**
+	 * Marks the plot {@code min}..{@code max} (its floor {@code min}'s height) for {@code f}, from its town plan
+	 * ({@link TownPlan}): the same sizes and rules as any other way of marking one. Tells the player how it went; true if marked.
+	 */
+	static boolean markFromMap(ServerPlayer player, Faction f, BlockPos min, BlockPos max) {
+		int w = max.getX() - min.getX() + 1, d = max.getZ() - min.getZ() + 1;
+		if (w < MIN_SIDE || d < MIN_SIDE || w > MAX_SIDE || d > MAX_SIDE) {
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.size", w, d, MIN_SIDE, MAX_SIDE).withStyle(ChatFormatting.RED));
+			return false;
+		}
+		if (!mayMark(player, f)) {
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
+			return false;
+		}
+		return mark(player, f, min, max, new BlockPos((min.getX() + max.getX()) / 2, min.getY(), (min.getZ() + max.getZ()) / 2));
 	}
 
 	private static boolean mark(ServerPlayer player, Faction f, BlockPos min, BlockPos max, BlockPos ground) {
@@ -118,14 +136,14 @@ public final class Plots {
 		ServerLevel level = player.level();
 		for (BlockPos corner : new BlockPos[] {min, max, new BlockPos(min.getX(), 0, max.getZ()), new BlockPos(max.getX(), 0, min.getZ())}) {
 			if (!f.claims(ChunkPos.containing(corner))) {
-				player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.outside", f.name()).withStyle(ChatFormatting.RED));
+				MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.outside", f.name()).withStyle(ChatFormatting.RED));
 				return false;
 			}
 		}
 		for (var e : Works.all(server).entrySet()) {
 			for (Works.Plot other : e.getValue().plots()) {
 				if (min.getX() <= other.max().getX() && max.getX() >= other.min().getX() && min.getZ() <= other.max().getZ() && max.getZ() >= other.min().getZ()) {
-					player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.overlap", other.id()).withStyle(ChatFormatting.RED));
+					MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.overlap", other.id()).withStyle(ChatFormatting.RED));
 					return false;
 				}
 			}
@@ -140,7 +158,7 @@ public final class Plots {
 		outline(level, plot);
 		Construction.stopWaiting(f);
 		level.playSound(null, ground, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.9F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.marked", id, plot.width(), plot.depth(), f.name())
+		MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.marked", id, plot.width(), plot.depth(), f.name())
 			.withStyle(ChatFormatting.GREEN));
 		return true;
 	}
@@ -163,7 +181,7 @@ public final class Plots {
 		MinecraftServer server = player.level().getServer();
 		var here = Works.plotAt(server, player.blockPosition());
 		if (here == null) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.none_here").withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.none_here").withStyle(ChatFormatting.RED));
 			return null;
 		}
 		Faction f = Factions.get(server, here.getKey());
@@ -171,7 +189,7 @@ public final class Plots {
 			return null;
 		}
 		if (!mayMark(player, f)) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
 			return null;
 		}
 		return Map.entry(f, here.getValue());
@@ -183,8 +201,11 @@ public final class Plots {
 		if (managed == null) {
 			return false;
 		}
-		Faction f = managed.getKey();
-		Works.Plot plot = managed.getValue();
+		return clear(player, managed.getKey(), managed.getValue());
+	}
+
+	/** Unmarks {@code plot} of {@code f} (its project, if any, stops where it is). The caller has checked the player may. */
+	static boolean clear(ServerPlayer player, Faction f, Works.Plot plot) {
 		ServerLevel level = Factions.level(player.level().getServer());
 		for (Works.Project p : Works.of(level.getServer(), f.id()).projects()) {
 			if (p.plot() == plot.id()) {
@@ -196,7 +217,7 @@ public final class Plots {
 			plots.removeIf(x -> x.id() == plot.id());
 			return s.withPlots(plots);
 		});
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.cleared", plot.id()).withStyle(ChatFormatting.YELLOW));
+		MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.cleared", plot.id()).withStyle(ChatFormatting.YELLOW));
 		return true;
 	}
 
@@ -206,21 +227,41 @@ public final class Plots {
 		if (managed == null) {
 			return false;
 		}
-		Faction f = managed.getKey();
-		Works.Plot plot = managed.getValue();
+		return choose(player, managed.getKey(), managed.getValue(), building);
+	}
+
+	/**
+	 * Chooses what goes up on {@code plot} of {@code f}; null leaves it to the builders (the next building in the growth
+	 * order that fits). The caller has checked the player may.
+	 */
+	static boolean choose(ServerPlayer player, Faction f, Works.Plot plot, @Nullable String building) {
 		MinecraftServer server = player.level().getServer();
+		if (building == null) {
+			if (Works.of(server, f.id()).projects().stream().anyMatch(p -> p.plot() == plot.id())) {
+				MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.busy", plot.id()).withStyle(ChatFormatting.RED));
+				return false;
+			}
+			Works.update(server, f.id(), s -> {
+				List<Works.Plot> plots = new ArrayList<>(s.plots());
+				plots.replaceAll(x -> x.id() == plot.id() ? x.withBuilding(Optional.empty(), false) : x);
+				return s.withPlots(plots);
+			});
+			Construction.stopWaiting(f);
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.town_plan.any", plot.id()).withStyle(ChatFormatting.GREEN));
+			return true;
+		}
 		boolean known = Blueprint.catalogue(f.type()).stream().anyMatch(e -> e.id().equals(building)) || Designs.entry(building) != null;
 		if (!known) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.unknown", building).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.unknown", building).withStyle(ChatFormatting.RED));
 			return false;
 		}
 		if (Works.of(server, f.id()).projects().stream().anyMatch(p -> p.plot() == plot.id())) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.busy", plot.id()).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.busy", plot.id()).withStyle(ChatFormatting.RED));
 			return false;
 		}
 		Blueprint.Entry entry = Planner.entry(f, building);
 		if (entry != null && Planner.onPlot(f, plot, entry.maker().make(Factions.level(server), f, 0L)) == null) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.too_small", plot.id()).withStyle(ChatFormatting.RED));
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.too_small", plot.id()).withStyle(ChatFormatting.RED));
 			return false;
 		}
 		Works.update(server, f.id(), s -> {
@@ -229,7 +270,7 @@ public final class Plots {
 			return s.withPlots(plots);
 		});
 		Construction.stopWaiting(f);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.plot.chosen", plot.id(),
+		MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.plot.chosen", plot.id(),
 			Component.translatableWithFallback("building.jaymoskingdoms." + building, building)).withStyle(ChatFormatting.GREEN));
 		return true;
 	}

@@ -482,6 +482,21 @@ public final class HavenGrowth {
 		return Math.min(Math.max(most, base), base + rings);
 	}
 
+	/**
+	 * The furthest out (chunks from the seat, the larger of the two axes) {@code f}'s land may ever reach by claiming: the
+	 * most {@link #claimRadius} can come to for its kind. A lord claiming a chunk on the town plan ({@link TownPlan}) keeps
+	 * within it, as the realm's own growth does.
+	 */
+	static int furthest(Faction f) {
+		if (f.type() == FactionType.KINGDOM) {
+			return Math.max(KINGDOM_CLAIM, KingdomEvents.CLAIM_RADIUS);
+		}
+		if (f.type() == FactionType.FIEFDOM) {
+			return Math.max(FIEFDOM_CLAIM, Math.max(GrimSites.FIEF_CLAIM, KingdomEvents.CLAIM_RADIUS));
+		}
+		return Math.max(VILLAGE_CLAIM, Villages.CLAIM_RADIUS);
+	}
+
 	/** (0.7.490) How far out from its seat (chunks, the larger of the two axes) the furthest of {@code f}'s claims lies. */
 	private static int heldRadius(Faction f) {
 		ChunkPos middle = ChunkPos.containing(f.seat());
