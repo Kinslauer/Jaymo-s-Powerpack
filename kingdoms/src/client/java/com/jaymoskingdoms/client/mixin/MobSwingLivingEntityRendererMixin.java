@@ -87,6 +87,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.QuiverLayer.extract(entity, state);
 		// (0.7.641) a stake in a vampire
 		com.jaymoskingdoms.client.StakeLayer.extract(entity, state);
+		// a soldier's rank on their helm (Ranks#CREST)
+		com.jaymoskingdoms.client.RankCrests.extract(entity, state);
 		com.jaymoskingdoms.client.StakeStruggle.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.BioForms.extract(entity, state);
 		com.jaymoskingdoms.client.IllagerPlayerBody.extract(entity, state);

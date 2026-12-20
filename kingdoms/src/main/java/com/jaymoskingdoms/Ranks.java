@@ -2,7 +2,9 @@ package com.jaymoskingdoms;
 
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.conczin.mca.entity.VillagerEntityMCA;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -31,6 +33,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.BannerItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -91,6 +94,17 @@ public final class Ranks {
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 	/** On a squad's leader ({@link #lead}); he is no recruit, so it isn't {@link #RANK}. Saved (an entity tag). */
 	static final String LEAD_TAG = "jaymoskingdoms.squad_lead";
+	/**
+	 * What every client draws of a soldier's rank on their helm (the client's RankCrests): the rank's code in the low byte,
+	 * the crest's colour (the realm's field) in the next three bytes, and the plume's (its charge) in the three above those.
+	 * Kept right by the sweep, a rise and a lead, and only sent again when it changes; saved, so it shows the moment the
+	 * soldier is loaded. A militia has none.
+	 */
+	public static final AttachmentType<Long> CREST = AttachmentRegistry.create(JaymosKingdoms.id("troop_crest"),
+		builder -> builder.persistent(Codec.LONG).syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
+	/** A crest's and a plume's plain wool, by rank, for a soldier of no realm (an archer's feather is the soldier's white). */
+	static final DyeColor[] PLAIN_CREST = {DyeColor.LIGHT_GRAY, DyeColor.WHITE, DyeColor.RED, DyeColor.BLACK, DyeColor.YELLOW};
+	static final DyeColor PLAIN_PLUME = DyeColor.WHITE, PLAIN_TIP = DyeColor.YELLOW;
 	/** The realm (a faction id) a recruit was raised in. Saved. */
 	public static final AttachmentType<Integer> REALM = AttachmentRegistry.create(JaymosKingdoms.id("troop_realm"),
 		builder -> builder.persistent(Codec.INT));
@@ -235,6 +249,7 @@ public final class Ranks {
 			kit(level, v, code);
 		}
 		apply(v);
+		crest(level, v, code, null);
 		if (!quiet && had != null) {
 			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 1.0F, 0.9F);
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 1.2, v.getZ(), 10, 0.4, 0.5, 0.4, 0.02);
@@ -264,6 +279,7 @@ public final class Ranks {
 		apply(m);
 		if (m.level() instanceof ServerLevel level) {
 			standard(level, m);
+			crest(level, m, of(m), null);
 		}
 	}
 
@@ -622,15 +638,19 @@ public final class Ranks {
 		List<PathfinderMob> seen = new ArrayList<>();
 		for (ServerPlayer player : level.players()) {
 			for (PathfinderMob m : level.getEntitiesOfClass(PathfinderMob.class, player.getBoundingBox().inflate(SWEEP_RANGE),
-				m -> m.isAlive() && !m.isBaby() && (m.hasAttached(RANK) || m instanceof Worker))) {
+				m -> m.isAlive() && !m.isBaby() && (m.hasAttached(RANK) || m instanceof Worker || m.entityTags().contains(LEAD_TAG)))) {
 				if (!seen.contains(m)) {
 					seen.add(m);
 				}
 			}
 		}
+		// (each realm's arms looked up once a sweep, for the crests)
+		Map<Integer, Outfits.Heraldry> arms = new HashMap<>();
 		for (PathfinderMob m : seen) {
 			int code = of(m);
-			if (code < 0) {
+			crest(level, m, code, arms);
+			if (code < 0 || !(m.hasAttached(RANK) || m instanceof Worker)) {
+				// (a party's leader who is no recruit and no worker: only his crest is kept up here)
 				continue;
 			}
 			apply(m);
@@ -654,6 +674,39 @@ public final class Ranks {
 					m.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
 				}
 			}
+		}
+	}
+
+	/**
+	 * Puts {@code e}'s {@link #CREST} right for rank {@code code} (none for a militia or one who isn't a soldier), in their
+	 * realm's colours, else their rank's plain wool. Set only when it changes, so a client hears of it only then.
+	 * {@code cache} holds each realm's arms for one sweep (null to look them up).
+	 */
+	static void crest(ServerLevel level, LivingEntity e, int code, @Nullable Map<Integer, Outfits.Heraldry> cache) {
+		if (code < 0 || step(code) == MILITIA) {
+			if (e.hasAttached(CREST)) {
+				e.removeAttached(CREST);
+			}
+			return;
+		}
+		Faction realm = realm(level, e);
+		Outfits.Heraldry arms = null;
+		if (realm != null) {
+			arms = cache == null ? null : cache.get(realm.id());
+			if (arms == null) {
+				arms = Outfits.heraldry(realm, level.getServer());
+				if (cache != null) {
+					cache.put(realm.id(), arms);
+				}
+			}
+		}
+		int step = step(code);
+		int main = Outfits.rgb(arms != null ? arms.field() : bow(code) && step == KNIGHT ? PLAIN_CREST[SOLDIER] : PLAIN_CREST[step]);
+		int plume = Outfits.rgb(arms != null ? arms.charge() : step == LEADER ? PLAIN_PLUME : PLAIN_TIP);
+		long shown = (code & 0xFFL) | (main & 0xFFFFFFL) << 8 | (plume & 0xFFFFFFL) << 32;
+		Long had = e.getAttached(CREST);
+		if (had == null || had != shown) {
+			e.setAttached(CREST, shown);
 		}
 	}
 
