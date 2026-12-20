@@ -560,7 +560,7 @@ public final class Roads {
 		open.add(new double[] {0.0, sx, sz});
 		int looked = 0;
 		boolean found = false;
-		while (!open.isEmpty() && looked < MOST_sizeS) {
+		while (!open.isEmpty() && looked < most) {
 			double[] e = open.poll();
 			int cx = (int)e[1], cz = (int)e[2];
 			long here = pack(cx, cz);
