@@ -28617,3 +28617,8 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 
 - **Server freezes**: a town crowned a capital in the background no longer generates land on the server thread to find its castle a site; it looks only at land already made, and with none there for a big castle the next (smaller) one is tried, then the town's largest building as before. The Deck froze 110 s founding Drawick (2026-12-20). (`Castle.site` madeOnly, `Library.raise`, `GrandSeats.raise`)
 - Built; not played.
+
+## 0.23.97 (2026-12-20): a wild camp waits for nearby villages' starts instead of foreseeing them (#3902)
+
+- **Server freezes**: before a wild orc, goblin, barbarian or pirate camp is raised, the villages near its site that the game hasn't made yet have their starts made in the background first; the camp waits for them, then checks as before. Foreseeing them laid each candidate village out whole on the server thread: 10 s raising the barbarian camp Skarrot on the Deck (2026-12-20). Village spots too far to count are no longer looked at at all. (`Scout.nearest` with skip and unmade, `WildCamps.villageStartsOwed`)
+- Built; not played.

@@ -1,3 +1,0 @@
-# a wild camp waits for nearby villages' starts instead of foreseeing them
-- **Server freezes**: before a wild orc, goblin, barbarian or pirate camp is raised, the villages near its site that the game hasn't made yet have their starts made in the background first; the camp waits for them, then checks as before. Foreseeing them laid each candidate village out whole on the server thread: 10 s raising the barbarian camp Skarrot on the Deck (2026-12-20). Village spots too far to count are no longer looked at at all. (`Scout.nearest` with skip and unmade, `WildCamps.villageStartsOwed`)
-- Built; not played.
