@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 06:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 07:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3895 town plan: a realm map you plan from, on the building plan and the mason's table (Kingdoms, 2026-12-20)
+- [ ] #3894 The marshal's staff: orders for your soldiers by pointing, at a distance (Kingdoms, 2026-12-20)
+- [ ] #3893 Recruiting halls: hire a whole squad of a town's levy (Kingdoms, 2026-12-20)
+- [ ] #3892 Call to arms - a town's bell arms its folk for a day (Kingdoms, 2026-12-20)
+- [ ] #3891 Player realms wall up as they grow (Kingdoms, 2026-12-20)
+- [ ] #3890 Recall Horn - call everyone of yours home from far off (Kingdoms, 2026-12-20)
 - [ ] #3889 Written starts stand whole or not at all, and a knocked-down shelter tells you (Kingdoms, 2026-12-20)
 - [ ] #3888 War, peace and leaving from the desk (Villager Legion pick w1) (Kingdoms, 2026-12-20)
 - [ ] #3887 company groups on the Companions page, no commands (Kingdoms, 2026-12-20)
@@ -76,13 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3832 A grabbed body is let go when its holder leaves (Powers, 2026-12-19)
 - [ ] #3831 Pulling a stuck blade out of yourself no longer loses it if the pull kills you (Kitchen, 2026-12-19)
 - [ ] #3830 Cooking stations take you again after a dropped connection (Kitchen, 2026-12-19)
-- [ ] #3829 The Frostborn's dens under the ruins of the future (Powers, 2026-12-19)
-- [ ] #3827 Moog's End Structures in the pack (Powers, 2026-12-19)
-- [ ] #3826 Field battles: cavalry charges, set spears and loose horses (Kingdoms, 2026-12-19)
-- [ ] #3825 The Maw's roadside district: an old service station, emptied and wrecked (Powers, 2026-12-19)
-- [ ] #3824 The steel works: where the richest steel realm keeps its steel blueprint (Kingdoms, 2026-12-19)
-- [ ] #3823 The high citadels: a living capital on a hill of white temples, on the warm coasts (Kingdoms, 2026-12-19)
-- …and 1636 older ones.
+- …and 1642 older ones.
 
 ## Health
 
