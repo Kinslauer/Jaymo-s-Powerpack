@@ -538,7 +538,7 @@ public final class WrittenStarts {
 	 * top, and land below it is filled up to just under it, so a site taken on rough ground has no hill poking through the
 	 * build and no gap under its floor. Built and wet blocks are left as they are (a site is dry and natural to be taken).
 	 */
-	private static void levelGround(ServerLevel level, BoundingBox box, int floor) {
+	static void levelGround(ServerLevel level, BoundingBox box, int floor) {
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int x = box.minX(); x <= box.maxX(); x++) {
 			for (int z = box.minZ(); z <= box.maxZ(); z++) {
@@ -616,7 +616,7 @@ public final class WrittenStarts {
 	}
 
 	/** A body can stand at {@code feet}: it and the block over it are open and dry, and the block under it holds them up. */
-	private static boolean standable(ServerLevel level, BlockPos feet) {
+	static boolean standable(ServerLevel level, BlockPos feet) {
 		BlockPos head = feet.above(), under = feet.below();
 		return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() && level.getFluidState(feet).isEmpty()
 			&& level.getBlockState(head).getCollisionShape(level, head).isEmpty() && level.getFluidState(head).isEmpty()
@@ -629,7 +629,7 @@ public final class WrittenStarts {
 	}
 
 	/** Requests every unloaded chunk under the columns {@code minX..maxX, minZ..maxZ} from {@code wanted}, all in this try. */
-	private static void wantArea(ServerLevel level, int minX, int minZ, int maxX, int maxZ, LifeStory.@Nullable Wanted wanted) {
+	static void wantArea(ServerLevel level, int minX, int minZ, int maxX, int maxZ, LifeStory.@Nullable Wanted wanted) {
 		if (wanted == null) {
 			return;
 		}
