@@ -1292,6 +1292,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (fighting AI patch 7) band styles: heavy blows and leaps, shield walls, a second arrow, rolls and two blades
 		BandStyles.register();
 		QuickOrders.register();
+		// (Villager Legion pick c3) the recall horn: everyone of yours far and wide comes to you
+		RecallHorn.register();
 		// (pawn picks patch 2) holding a foe or pinning you, a leg up, readying and ambushes, grabbing loot mid-fight
 		Grapples.register();
 		LegUps.register();

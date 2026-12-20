@@ -1,0 +1,7 @@
+{
+  "item.jaymoskingdoms.recall_horn": "Recall Horn",
+  "tooltip.jaymoskingdoms.recall_horn": "Blow it and everyone who takes your orders, as far as it's heard, leaves their post and comes to you.",
+  "message.jaymoskingdoms.recall_horn.none": "Nobody of yours heard the horn",
+  "message.jaymoskingdoms.recall_horn.heard_one": "%s heard the horn and is coming",
+  "message.jaymoskingdoms.recall_horn.heard": "%s of yours heard the horn and are coming"
+}
