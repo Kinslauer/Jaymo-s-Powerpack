@@ -623,7 +623,13 @@ final class Library {
 		bp = banners(server, kingdom, bp);
 		int half = Math.max(bp.width(), bp.depth()) / 2 + GrandSeats.SITE_MARGIN;
 		int min = half + GrandSeats.SITE_CLEARANCE;
-		Castle.Site site = Castle.site(level, bell, half, min, Math.max(min + GrandSeats.SITE_REACH, reach + half + GrandSeats.SITE_CLEARANCE), 0.0);
+		// (beside a capital's town, only made land is looked at: Castle#site; none there, and it isn't raised)
+		Castle.Site site = Castle.site(level, bell, half, min, Math.max(min + GrandSeats.SITE_REACH, reach + half + GrandSeats.SITE_CLEARANCE), 0.0,
+			reach > 0);
+		if (site == null) {
+			JaymosKingdoms.LOGGER.info("The pattern books' {} found no made land beside {}", b.id(), bell);
+			return null;
+		}
 		// (its entrance is north in the blueprint: turned to face the way the site's gate does)
 		Rotation turn = switch (site.facing()) {
 			case EAST -> Rotation.CLOCKWISE_90;
