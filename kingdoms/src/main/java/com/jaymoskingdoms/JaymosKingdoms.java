@@ -376,6 +376,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		GuardMeals.register();
 		HandedFood.register();
 		GuardKicks.register();
+		// (before AlarmBells: a sneaking lord's ring is a call to arms, not an alarm)
+		CallToArms.register();
 		AlarmBells.register();
 		com.jaymoskingdoms.deep.Deeps.register();
 		RaidBeasts.register();
