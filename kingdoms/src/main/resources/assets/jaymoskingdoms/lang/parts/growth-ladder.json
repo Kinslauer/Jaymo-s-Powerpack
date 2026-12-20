@@ -1,0 +1,17 @@
+{
+  "menu.jaymoskingdoms.faction.view.growth": "Growth",
+  "menu.jaymoskingdoms.faction.view.growth.tip": "Your realm's town: the tier it stands on, and what the next tier still needs.",
+  "menu.jaymoskingdoms.faction.growth.tier": "Tier",
+  "menu.jaymoskingdoms.faction.growth.now": "now",
+  "menu.jaymoskingdoms.faction.growth.next": "Next: %1$s",
+  "menu.jaymoskingdoms.faction.growth.folk": "Villagers",
+  "menu.jaymoskingdoms.faction.growth.buildings": "Finished buildings",
+  "menu.jaymoskingdoms.faction.growth.stone": "Stone in stores",
+  "menu.jaymoskingdoms.faction.growth.wall": "Last ring closed",
+  "menu.jaymoskingdoms.faction.growth.done": "Done",
+  "menu.jaymoskingdoms.faction.growth.not_yet": "Not yet",
+  "menu.jaymoskingdoms.faction.growth.ready": "All there: the town climbs a tier at its next day.",
+  "menu.jaymoskingdoms.faction.growth.top": "Your town is at its height: there is no tier above this one.",
+  "menu.jaymoskingdoms.faction.growth.off": "Walling is switched off, so the town won't climb a tier.",
+  "menu.jaymoskingdoms.faction.growth.off_how": "The steward's property menu turns it back on."
+}

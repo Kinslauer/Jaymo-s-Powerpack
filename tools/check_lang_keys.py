@@ -76,6 +76,10 @@ FAMILIES = [
 	('recruit.jaymoskingdoms.words.{0}', [['0', '1', '2']]),
 	('speech.jaymoskingdoms.recruiter.{0}.{1}', [['refuse', 'hired', 'bye', 'no_hall'], ['0', '1', '2']]),
 	('message.jaymoskingdoms.recruiting.{0}', [['standing', 'war']]),
+	# ScoutReports: a runner's line for each kind of news (category), nextInt(LINES = 3); each kind of sighting (campKind and the rest)
+	('speech.jaymoskingdoms.scout_reports.{0}.{1}', [['camp', 'raid', 'war_party', 'horde', 'boss', 'soldiers'], ['0', '1', '2']]),
+	('menu.jaymoskingdoms.scout_reports.kind.{0}', [['camp', 'camp_barbarian', 'camp_bandit', 'camp_smuggler', 'camp_illager', 'camp_goblin',
+		'camp_orc', 'camp_pirate', 'raid', 'war_party', 'horde', 'boss', 'soldiers']]),
 	('speech.jaymoskingdoms.captor.{0}.{1}', [['guard', 'sellsword', 'ask_rules', 'ask_gear', 'bow.ask_rules', 'bow.ask_gear'], ['0', '1', '2']]),
 	# CutTalks: back/later lines per voice (CutTalks.voice) and Cause, nextInt(2); asking after you; what it was
 	('cut_talk.jaymoskingdoms.{0}.{1}.{2}.{3}', [['back', 'later'], ['warm', 'cold', 'guard'],

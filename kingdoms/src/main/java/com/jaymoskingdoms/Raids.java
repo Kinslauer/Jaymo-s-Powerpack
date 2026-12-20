@@ -152,6 +152,11 @@ final class Raids {
 	private Raids() {
 	}
 
+	/** Every raid under way (ScoutReports' patrols look for them). */
+	static java.util.Collection<Raid> active() {
+		return ACTIVE.values();
+	}
+
 	static boolean raiding(int camp) {
 		return ACTIVE.containsKey(camp);
 	}

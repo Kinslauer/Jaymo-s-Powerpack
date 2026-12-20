@@ -244,6 +244,7 @@ public final class CompanionRoster {
 		}
 		ServerPlayNetworking.send(player, new Now(entries, player.level().getGameTime(), gear));
 		CompanyGroups.send(player);
+		ScoutReports.send(player);
 	}
 
 	/** Whether the roster opens {@code v}'s pack for {@code player}: theirs, near, and not one MCA's own menu already does it for. */
