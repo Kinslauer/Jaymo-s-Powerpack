@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-19 22:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -82,7 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3819 Carried over the shoulder as a ragdoll (Powers, Kingdoms, 2026-12-19)
 - [ ] #3818 Field battles: engines and field works (Kingdoms, 2026-12-19)
 - [ ] #3817 The haunted fen manor: laid to rest, and taken back by its heirs or by you with its deed (Kingdoms, 2026-12-19)
-- …and 1741 older ones.
+- …and 1630 older ones.
 
 ## Health
 
