@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
  * what it waits for and the materials still to lay (the Materials button lists them all, {@link PlanMaterialsScreen}).
  * The server decides everything ({@link MasonNet}). The left list's second tab is the masons' pattern books (the
  * building library): pick one and it's copied among your designs and drawn on a plan, like a file of yours. Look shows
- * the picked world design or pattern book as a turnable model, cut open floor by floor ({@code HouseViewScreen}).
+ * the picked world design or pattern book as a turnable model, cut open floor by floor ({@code HouseViewScreen}). On a
+ * realm's land the Town plan button opens that realm's town plan ({@link TownPlanScreen}).
  */
 final class MasonScreen extends Screen {
 	static final int W = 360, PAD = 8, HEADER = 22, ROW = 12, ROWS = 8, MIN_ROWS = 3, BUTTON_H = 16, GAP = 4, ICON = 18;
@@ -162,6 +163,13 @@ final class MasonScreen extends Screen {
 				.bounds(x + cw - 40, top() + HEADER - 1, 40, 12).build();
 			tip(folder, "folder", true);
 			addRenderableWidget(folder);
+		}
+		if (this.open.townPlan()) {
+			// the realm's town plan, for a table on its land (it comes back here when shut)
+			Button plan = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.town_plan"), b -> send(MasonNet.TOWN_PLAN, ""))
+				.bounds(left() + W / 2 - 36, top() + 5, 72, 12).build();
+			tip(plan, "town_plan", true);
+			addRenderableWidget(plan);
 		}
 		// draw on a plan; look at it as a model; offer to the settlement
 		int tw = (W - 2 * PAD - 2 * GAP) / 3;

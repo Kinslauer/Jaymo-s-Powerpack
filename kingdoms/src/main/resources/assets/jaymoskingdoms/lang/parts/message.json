@@ -103,7 +103,7 @@
   "message.jaymoskingdoms.design.empty": "There's nothing there to save.",
   "message.jaymoskingdoms.design.too_many_blocks": "That has more than %s blocks: too much for builders.",
   "message.jaymoskingdoms.design.failed": "The design %s couldn't be saved or deleted (see the server log).",
-  "message.jaymoskingdoms.design.saved": "Saved design %s (%s x %s, %s high, %s blocks). On a plot, /kingdom plot build %s has the builders put it up.",
+  "message.jaymoskingdoms.design.saved": "Saved design %s (%s x %s, %s high, %s blocks). Offer it to your town here, then pick it for a plot on the town plan and its builders put it up.",
   "message.jaymoskingdoms.design.unknown": "There's no design called %s.",
   "message.jaymoskingdoms.design.not_yours": "The design %s isn't yours to delete.",
   "message.jaymoskingdoms.design.deleted": "Deleted design %s.",

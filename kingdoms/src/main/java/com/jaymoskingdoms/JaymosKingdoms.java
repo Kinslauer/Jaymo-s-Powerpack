@@ -156,6 +156,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		MasonNet.register();
 		HouseView.register();
 		MasonTable.register();
+		// a realm's town plan: its land as a map, its plots marked and chosen, land claimed (Villager Legion pick p1)
+		TownPlanNet.register();
+		TownPlan.register();
 		// players' houses ordered from a town's builders: the plan, the orders
 		HousePlan.register();
 		HouseOrders.register();

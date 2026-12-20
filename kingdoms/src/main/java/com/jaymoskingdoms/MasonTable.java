@@ -85,6 +85,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Sneak-use the table empty-handed to take the plan back. Breaking the table drops the plan.</li>
  * </ul>
  * Blocks it lays count as placed by whoever put the plan in, so they're theirs to break ({@link Placed}).
+ * A blank plan used on the land of a realm you belong to, or the table's Town plan button on that land, opens the
+ * realm's town plan ({@link TownPlan}).
  */
 public final class MasonTable {
 	/** Ticks between blocks laid; between looks in the chests when the last look found nothing needed. */
@@ -289,6 +291,11 @@ public final class MasonTable {
 			}
 			return;
 		}
+		if (act.action() == MasonNet.TOWN_PLAN) {
+			// (its own screen: the realm's town plan, which comes back to the table when shut)
+			TownPlan.openFromTable(player, pos);
+			return;
+		}
 		if (act.action() == MasonNet.LOOK || act.action() == MasonNet.LOOK_BOOK) {
 			// (its own screen too: a design's or book's model, the table's screen kept behind it)
 			HouseView.look(player, act.name(), act.action() == MasonNet.LOOK_BOOK);
@@ -345,6 +352,10 @@ public final class MasonTable {
 				return InteractionResult.SUCCESS;
 			}
 			if (laid == null) {
+				// a blank plan on your realm's land opens its town plan
+				if (TownPlan.openFromPlan(sp)) {
+					return InteractionResult.SUCCESS;
+				}
 				sp.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.plan.blank").withStyle(ChatFormatting.GRAY));
 				return InteractionResult.FAIL;
 			}
@@ -365,6 +376,9 @@ public final class MasonTable {
 			ItemStack stack = context.getItemInHand();
 			Laid laid = Laid.of(stack);
 			if (laid == null) {
+				if (TownPlan.openFromPlan(player)) {
+					return InteractionResult.SUCCESS;
+				}
 				player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.plan.blank").withStyle(ChatFormatting.GRAY));
 				return InteractionResult.FAIL;
 			}
@@ -401,6 +415,7 @@ public final class MasonTable {
 			Laid laid = Laid.of(stack);
 			if (laid == null) {
 				builder.accept(Component.translatable("item.jaymoskingdoms.building_plan.blank").withStyle(ChatFormatting.GRAY));
+				builder.accept(Component.translatable("item.jaymoskingdoms.building_plan.town_plan").withStyle(ChatFormatting.DARK_GRAY));
 				return;
 			}
 			int[] f = laid.footprint();
@@ -683,7 +698,7 @@ public final class MasonTable {
 			Surveyor.Selection sel = Surveyor.selection(player);
 			ServerPlayNetworking.send(player, new MasonNet.Open(this.worldPosition, designs, Library.list(server), laid == null ? "" : laid.design(), this.index,
 				ops == null ? 0 : ops.size(), this.done, this.skipped, this.waitingFor == null ? ItemStack.EMPTY : new ItemStack(this.waitingFor), needs, blank,
-				sel != null && sel.a() != null && sel.b() != null, note));
+				sel != null && sel.a() != null && sel.b() != null, TownPlan.tableRealm(player, this.worldPosition) != null, note));
 		}
 
 		/** The building laid out from {@code laid} (cached), bottom up, solid blocks before what hangs on them; null if its design is gone. */

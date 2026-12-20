@@ -28,6 +28,8 @@ public final class MasonNet {
 	public static final int MATERIALS = 7;
 	/** Look at a world design, or a pattern book ({@link HouseView#look}), as a turnable model. */
 	public static final int LOOK = 8, LOOK_BOOK = 9;
+	/** Open the realm's town plan ({@link TownPlan}), for a table on the land of a realm the player belongs to. */
+	public static final int TOWN_PLAN = 10;
 
 	/** A design on the world: its name, size, blocks, who drew it, and whether a settlement's builders can put it up. */
 	public record Design(String name, int w, int d, int h, int blocks, String author, boolean crews) {
@@ -77,11 +79,12 @@ public final class MasonNet {
 	 * Server to client: open (or refresh) the screen of the table at {@code pos}. {@code plan}: the design in the table
 	 * ("" for none); {@code laid}/{@code total}: blocks done; {@code waiting}: the item it waits for (empty for none);
 	 * {@code blankPlans}: building plans the player carries; {@code marked}: they've two corners marked with a surveyor's
-	 * rod (so the build between can be saved); {@code note}: the last answer, to show at the bottom; {@code books}: the
-	 * masons' pattern books.
+	 * rod (so the build between can be saved); {@code townPlan}: the table stands on the land of a realm they belong to,
+	 * so it opens that realm's town plan; {@code note}: the last answer, to show at the bottom; {@code books}: the masons'
+	 * pattern books.
 	 */
 	public record Open(BlockPos pos, List<Design> designs, List<Book> books, String plan, int laid, int total, boolean done, int skipped, ItemStack waiting, List<Need> needs,
-		int blankPlans, boolean marked, Component note) implements CustomPacketPayload {
+		int blankPlans, boolean marked, boolean townPlan, Component note) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosKingdoms.id("mason_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeBlockPos(p.pos);
@@ -102,6 +105,7 @@ public final class MasonNet {
 			}
 			buf.writeVarInt(p.blankPlans);
 			buf.writeBoolean(p.marked);
+			buf.writeBoolean(p.townPlan);
 			ComponentSerialization.STREAM_CODEC.encode(buf, p.note);
 		}, buf -> {
 			BlockPos pos = buf.readBlockPos();
@@ -125,7 +129,7 @@ public final class MasonNet {
 			for (int i = 0; i < m; i++) {
 				needs.add(new Need(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt()));
 			}
-			return new Open(pos, designs, books, plan, laid, total, done, skipped, waiting, needs, buf.readVarInt(), buf.readBoolean(),
+			return new Open(pos, designs, books, plan, laid, total, done, skipped, waiting, needs, buf.readVarInt(), buf.readBoolean(), buf.readBoolean(),
 				ComponentSerialization.STREAM_CODEC.decode(buf));
 		});
 
