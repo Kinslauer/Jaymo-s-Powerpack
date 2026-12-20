@@ -1350,3 +1350,9 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-19 lore-quill-rewrite: All lore pieces from 010 to 096 were written and stitched into Lore-story.md.
 - 2026-12-19 lore-quill-rewrite: The file is 96 of 96 complete and sits at about 420 KB.
 - 2026-12-19 lore-quill-rewrite: Lore.md remains the official canon until Andy approves the new story.
+- 2026-12-20 burned-start-hearthstead-ruins: Codex PR #3907 adds local burning homes and indoor village starts.
+- 2026-12-20 burned-start-hearthstead-ruins: All 57 ruin templates were checked and passed data validation.
+- 2026-12-20 burned-start-hearthstead-ruins: A Deck playthrough remains needed to test loading, fire, and facing.
+- 2026-12-20 burned-start-hearthstead-ruins: Codex PR #3907 adds local burning homes and indoor village and haven starts.
+- 2026-12-20 burned-start-hearthstead-ruins: Kingdoms build, PR checks, and data checks with normalized Windows paths passed.
+- 2026-12-20 burned-start-hearthstead-ruins: All 57 ruin templates checked, though a Deck playthrough remains needed for loading, fire, and facing.
