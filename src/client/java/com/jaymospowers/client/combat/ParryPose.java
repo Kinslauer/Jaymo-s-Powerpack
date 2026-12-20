@@ -32,13 +32,27 @@ import org.jspecify.annotations.Nullable;
  * On anything drawn with a humanoid model, so fighters who parry you (Kingdoms' MobParry, through
  * {@link com.jaymospowers.combat.ClashFx#met}) snap to the line too, guard raised or not. A shield is left to vanilla.
  * The powers' own guards (Darktide's, a Z Fighter's) keep their own poses.
+ * <p>
+ * Andy (2026-12-20): "the middle stance isnt a guard across the middle ... like it should be, and the two handed grip is
+ * wrong". The middle guard ({@link #GUARD}) now lays the weapon across the body, the weapon arm out ahead and rolled so
+ * the blade runs across the chest toward the other side, and it holds there: it no longer slides toward the high or low
+ * guard as the eyes look up or down (that was Andy's 2026-12-01 ask, "the blade to track within the camera for
+ * blocking"; the wheel's lines do that now). A weapon in both hands ({@code Grip#twoHanded}: a great weapon, a polearm, or
+ * a one-hander taken in two by the grip switch) has the other hand on the haft beside the first ({@link #TWO_HAND_OTHER})
+ * on every line, not held out to the side.
  */
 public final class ParryPose {
 	// ===== the knobs ================================================================================================
 	/** After a blow is met: how long the guard stays on its line, and how long the body rocks from it (ticks). */
 	static final float HOLD_TICKS = 9.0F, RECOIL_TICKS = 7.0F;
 	/** Arm angles (x raised ahead when negative, y turned in toward the chest, z lifted out), weapon arm then other arm, as a right-hander's: the plain guard, then each line. */
-	static final float[] GUARD = {-1.15F, 0.45F, 0.15F, -0.35F, 0.2F, 0.1F};
+	static final float[] GUARD = {-1.5F, 0.3F, 1.15F, -0.35F, 0.2F, 0.1F};
+	/**
+	 * A weapon in both hands: the other arm on the haft beside the weapon hand, for the middle guard, high, low, long and
+	 * hanging (x raised ahead, y turned in, z lifted out, as the other arm's in each line above).
+	 */
+	static final float[] TWO_HAND_OTHER = {-1.2F, 0.27F, 0.0F}, TWO_HAND_HIGH = {-2.15F, 0.35F, -0.1F},
+		TWO_HAND_LOW = {-0.75F, 0.45F, 0.0F}, TWO_HAND_LONG = {-1.4F, 0.45F, 0.0F}, TWO_HAND_HANGING = {-1.75F, 0.15F, 0.2F};
 	static final float[] HIGH = {-2.35F, 0.55F, 0.45F, -0.2F, 0.0F, 0.3F};
 	static final float[] LOW = {-0.6F, 0.8F, -0.25F, 0.3F, 0.0F, 0.35F};
 	static final float[] HANGING = {-1.85F, -0.55F, 0.85F, -0.6F, 0.3F, 0.0F};
@@ -66,11 +80,11 @@ public final class ParryPose {
 	 * What's on a render state: whose it is (entity id), which arm guards, the line met ({@link Armed#HIGH}...; -1: only
 	 * held up), how long ago (ticks; -1: nothing lately) and whether that was a parry.
 	 */
-	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw, int stance) {
+	public record Parry(int id, boolean right, int line, float since, boolean parried, boolean dual, boolean claw, int stance, boolean twoHand) {
 	}
 
-	/** How far up or down the eyes look (degrees) for the held guard to go all the way it follows, and how far toward the high or low line that is. */
-	static final float LOOK_FULL = 60.0F, LOOK_SHARE = 0.75F;
+	/** How far up or down the eyes look (degrees) for a high or low guard to tip all the way it follows ({@link #STANCE_LOOK}). */
+	static final float LOOK_FULL = 60.0F;
 	/** (Guard stances) How far toward its line a high or low stance holds the guard, and how much of the look's follow it keeps (only within the line). */
 	static final float STANCE_SHARE = 0.85F, STANCE_LOOK = 0.15F;
 
@@ -127,7 +141,8 @@ public final class ParryPose {
 			right = !right;
 		}
 		return new Parry(entity.getId(), right, lately ? met.line() : -1, lately ? since : -1.0F, lately && met.parried(), Armed.dual(entity),
-			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()), GuardStances.form(entity));
+			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()), GuardStances.form(entity),
+			com.jaymospowers.combat.Grip.twoHanded(entity) && entity.getOffhandItem().isEmpty());
 	}
 
 	/** Right after a model is animated (for the layers, and as each model is drawn). */
@@ -158,28 +173,34 @@ public final class ParryPose {
 			track.apply(h, null);
 			return;
 		}
-		float[] arms, hips;
+		// (two), the other hand on the haft when the weapon is in both hands
+		float[] arms, hips, two;
 		switch (parry.line()) {
 			case Armed.HIGH -> {
 				arms = HIGH;
 				hips = HIGH_HIPS;
+				two = TWO_HAND_HIGH;
 			}
 			case Armed.LOW -> {
 				arms = LOW;
 				hips = LOW_HIPS;
+				two = TWO_HAND_LOW;
 			}
 			case Armed.HANGING -> {
 				arms = HANGING;
 				hips = HANGING_HIPS;
+				two = TWO_HAND_HANGING;
 			}
 			default -> {
 				arms = parry.claw() ? CLAW : GUARD;
 				hips = parry.claw() ? CLAW_HIPS : GUARD_HIPS;
+				two = TWO_HAND_OTHER;
 				if (!parry.claw() && (parry.stance() == GuardStances.LONG || parry.stance() == GuardStances.HANGING)) {
 					// (Hellish Quart picks) the guard forms are held as they are: the point out, or hanging over the head
 					boolean hanging = parry.stance() == GuardStances.HANGING;
 					arms = hanging ? HANGING : LONG;
 					hips = hanging ? HANGING_HIPS : LONG_HIPS;
+					two = hanging ? TWO_HAND_HANGING : TWO_HAND_LONG;
 				} else if (!parry.claw() && parry.stance() != GuardStances.MID) {
 					// (guard stances) held on its line, the look only tips it a little further along it
 					boolean high = parry.stance() == GuardStances.HIGH;
@@ -187,15 +208,9 @@ public final class ParryPose {
 					float t = Mth.clamp(STANCE_SHARE + look * STANCE_LOOK, 0.0F, 1.0F);
 					arms = mixed(arms, high ? HIGH : LOW, t);
 					hips = mixed(hips, high ? HIGH_HIPS : LOW_HIPS, t);
-				} else if (!parry.claw()) {
-					// (Andy, 2026-12-01: "the blade to track within the camera for blocking") held up, the guard follows the
-					// eyes: raised toward the high line looking up, dropped toward the low line looking down
-					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F);
-					float[] toward = look < 0.0F ? HIGH : LOW, towardHips = look < 0.0F ? HIGH_HIPS : LOW_HIPS;
-					float t = Math.abs(look) * LOOK_SHARE;
-					arms = mixed(arms, toward, t);
-					hips = mixed(hips, towardHips, t);
+					two = mixed(two, high ? TWO_HAND_HIGH : TWO_HAND_LOW, t);
 				}
+				// (Andy, 2026-12-20) the middle guard holds across the body wherever the eyes look
 			}
 		}
 		// the rock back: sharp at the blow, gone by RECOIL_TICKS
@@ -208,6 +223,9 @@ public final class ParryPose {
 		if (parry.dual()) {
 			// a blade in each hand: the other comes up behind the first, the two crossed before the body
 			f.set(otherArm, arms[0] + RECOIL_ARM * k + CROSS_LOWER, side * (arms[1] + CROSS_OVER), -side * arms[2]);
+		} else if (parry.twoHand() && !parry.claw()) {
+			// (Andy, 2026-12-20) both hands on it: the other on the haft beside the weapon hand, rocked back with it
+			f.set(otherArm, two[0] + RECOIL_ARM * k, side * two[1], -side * two[2]);
 		} else {
 			f.set(otherArm, arms[3], side * arms[4], -side * arms[5]);
 		}

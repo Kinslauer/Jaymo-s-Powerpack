@@ -5,3 +5,8 @@
 - **F is the middle guard**: every guard raise starts on the middle line, F held through a swing or a flinch too (`GuardKeyClient`); the guard wheel waits 6 ticks after a step before stepping again (`GuardLineScroll.STEP_COOLDOWN_TICKS`).
 - **Heavies rear back**: a blow with a short wind-up (8 ticks or fewer, like the hand axe's chop) is held near its peak, raised, instead of at its first tick, and lands `HeavyHold.release` ticks after the let-go (1 for the axe's chop). Longer blows as before.
 - Built; not played.
+- **Guard stuck on the middle line (Andy's clip, 15:11)**: the game counts a held key's auto-repeat as presses (after about half a second, then some thirty a second), so holding F re-raised the guard on the middle line over and over: the wheel's high and low guards fell back to middle a moment later, and the feint and shaky block fired again on each repeat. Only a press with the key up the tick before counts now. (`GuardKeyClient`)
+- **Middle guard across the body**: the body's middle guard lays the weapon across the chest and holds there; it no longer slides toward high or low as you look up or down (the wheel's lines do that). In first person the guard sits higher and nearer the middle of the view. (`ParryPose.GUARD`, `GuardFirstPersonMixin`)
+- **Two-handed grip**: a weapon in both hands (a great weapon, a polearm, or a one-hander on the grip switch) has the other hand on the haft beside the first on every guard line, instead of held out to the side. (`ParryPose.TWO_HAND_*`)
+- `CombatIsolateShots`: a filmed client test of these (`COMBAT_SHOTS=1 gradlew runClientGametest`), first and third person, a screenshot a tick.
+- The new pose numbers are not checked in a render yet.

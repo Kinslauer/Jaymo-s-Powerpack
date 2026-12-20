@@ -44,6 +44,13 @@ public final class GuardKeyClient {
 	private static @Nullable KeyMapping key;
 	/** Presses of the key this tick, taken once at the start of the tick so every reader sees the same ones. */
 	private static int presses;
+	/**
+	 * Whether the key was down at the start of last tick. Andy (2026-12-20, his clip: the wheel's high and low guards
+	 * fell back to the middle a moment later): the game counts a held key's auto-repeat (after about half a second, then
+	 * some thirty times a second) as presses too, so holding F re-raised the guard on the middle line over and over, and
+	 * fired the feint and the shaky block again with each. Only a press with the key up the tick before counts now.
+	 */
+	private static boolean keyWasDown;
 	/** What we last told the server. */
 	private static boolean sent;
 	/** Whether the guard was held last tick, and whether it was put on the middle line this tick already. */
@@ -57,9 +64,13 @@ public final class GuardKeyClient {
 		ClientTickEvents.START_CLIENT_TICK.register(FightingClient.BEFORE_CLASH, minecraft -> {
 			presses = 0;
 			KeyMapping k = key;
+			int clicks = 0;
 			while (k != null && k.consumeClick()) {
-				presses++;
+				clicks++;
 			}
+			// (a held key's auto-repeat clicks are not presses: only one with the key up last tick is)
+			presses = clicks > 0 && !keyWasDown ? 1 : 0;
+			keyWasDown = k != null && k.isDown();
 			// (Andy, 2026-11-30: "darktide are unable to block with their conjured weapon") vanilla's swap-hands left or put back
 			// on the guard's key: it would swap the weapon out of the hand that guards (the blade of dark water is gone then)
 			KeyMapping swap = minecraft.options.keySwapOffhand;
@@ -73,6 +84,7 @@ public final class GuardKeyClient {
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			sent = false;
 			wasHeld = false;
+			keyWasDown = false;
 			GuardKey.localHeld = false;
 		});
 	}

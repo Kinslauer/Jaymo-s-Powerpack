@@ -16,7 +16,8 @@
 			"com.jaymospowers.test.nanite.FormScreenshots",
 			"com.jaymospowers.test.nanite.ActionScreenshots",
 			"com.jaymospowers.test.BoxingShots",
-			"com.jaymospowers.test.FirstPersonPunchShots"
+			"com.jaymospowers.test.FirstPersonPunchShots",
+			"com.jaymospowers.test.CombatIsolateShots"
 		]
 	},
 	"depends": {

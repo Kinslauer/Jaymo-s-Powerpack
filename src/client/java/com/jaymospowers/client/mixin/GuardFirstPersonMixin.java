@@ -22,14 +22,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (0.17.67) Your own weapon guard in first person: the blade turned across in front of you (vanilla draws blocking only
  * for shields, so a sword held up looked like nothing happened).
  * <p>
- * The guard sits low enough to keep the center of the viewport clear, follows your eyes and turns ({@link GuardTrack}),
+ * The guard sits across the middle of the view, a little below the crosshair (Andy, 2026-12-20: "the middle stance isnt a
+ * guard across the middle of the screen like it should be"; it used to sit low, to keep the centre clear), follows your
+ * eyes and turns ({@link GuardTrack}),
  * and snaps into the impact line with a kickback recoil when a blow lands on your blade ({@link Armed#MET}): tight and
  * sharp on a parry, heavier pushback on a plain block.
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class GuardFirstPersonMixin {
 	@Unique
-	private static final float SHIFT_X = -0.14F, SHIFT_Y = 0.04F, YAW = 28.0F, PITCH = -68.0F, ROLL = 58.0F;
+	private static final float SHIFT_X = -0.24F, SHIFT_Y = 0.16F, YAW = 28.0F, PITCH = -68.0F, ROLL = 58.0F;
 	@Unique
 	private static final float IMPACT_TICKS = 7.0F;
 
