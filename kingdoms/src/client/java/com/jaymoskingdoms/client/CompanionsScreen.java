@@ -1,8 +1,10 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.CompanionRoster;
+import com.jaymoskingdoms.CompanyGroups;
 import com.jaymoskingdoms.Followers;
 import com.jaymoskingdoms.client.ui.FlatButton;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -11,8 +13,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -28,6 +32,12 @@ import org.jspecify.annotations.Nullable;
  * they're doing, the order they're under, and where they are in words ("a long way to the north-east", or where and how
  * long ago you last had word of them). Buttons give them orders ({@link FollowersScreen}) when they're near, and open their
  * pack to hand them gear (e4) when MCA's own menu doesn't already. Nothing of this is drawn on the HUD.
+ * <p>
+ * (Andy's pick c1) For a soldier of your company the card also shows their group, with a button that moves them to the
+ * next group (or out), and Let go (pressed twice) to dismiss them. The Groups button under the list turns the page to
+ * your company's groups ({@link CompanyGroups}): each down the left with how many are in it and its standing order; on
+ * the right the picked one's four standing orders, Add everyone near, Mark route (the surveyor's rod then marks its
+ * patrol), a name box to rename it, Clear route and Break up; the last row makes a new group.
  */
 final class CompanionsScreen extends Screen {
 	static final int PANEL_W = 340, PANEL_H = 214, FOOTER = 24, FIG_W = 44, FIG_H = 62;
@@ -37,14 +47,33 @@ final class CompanionsScreen extends Screen {
 	/** The list's most rows on the page. */
 	static final int ROWS = 6;
 
+	/** Let go waits this long (ticks) for its second press. */
+	static final int ARMED = 60;
+
 	/** The last roster the server sent, its game time then, and whose packs the page may open. */
 	private static List<CompanionRoster.Entry> roster = List.of();
 	private static long time;
 	private static Set<UUID> gear = Set.of();
+	/** The company's groups the server last sent (null till it does), and whether the page shows them. */
+	private static CompanyGroups.@Nullable State company;
+	private static boolean groupsView;
 
 	private @Nullable UUID picked;
 	/** The first row shown (the list scrolls when there are more than {@link #ROWS}). */
 	private int scroll;
+	/** The group picked on the Groups page ("" for the new-group row), and that list's first row. */
+	private String pickedGroup = "";
+	private int groupScroll;
+	/** The Groups page has been shown since it was turned to (the first group is picked to start with). */
+	private boolean groupsStarted;
+	/** The name box, and what's typed in it (kept through the page's rebuilds). */
+	private @Nullable EditBox nameBox;
+	private String typed = "";
+	/** The name box had the keys at the last frame (a rebuild takes them away: they're given back). */
+	private boolean typing;
+	/** Let go pressed once for this soldier, till this tick. */
+	private @Nullable UUID armedFor;
+	private int armedUntil;
 
 	CompanionsScreen() {
 		super(Component.translatable("menu.jaymoskingdoms.companions.title"));
@@ -59,9 +88,18 @@ final class CompanionsScreen extends Screen {
 				s.rebuildWidgets();
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(CompanyGroups.State.TYPE, (payload, context) -> {
+			boolean changed = !payload.equals(company);
+			company = payload;
+			if (changed && context.client().gui.screen() instanceof CompanionsScreen s) {
+				s.rebuildWidgets();
+			}
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			roster = List.of();
 			gear = Set.of();
+			company = null;
+			groupsView = false;
 		});
 	}
 
@@ -126,8 +164,26 @@ final class CompanionsScreen extends Screen {
 	@Override
 	protected void init() {
 		ask();
-		CompanionRoster.Entry e = chosen();
+		boolean typing = this.typing;
+		this.nameBox = null;
 		int x = left(), fy = top() + PANEL_H - FOOTER + 4;
+		if (hasCompany()) {
+			addRenderableWidget(FlatButton.builder(Component.translatable(groupsView ? "menu.jaymoskingdoms.company_groups.back" : "menu.jaymoskingdoms.company_groups.open"),
+				b -> {
+					groupsView = !groupsView;
+					this.armedFor = null;
+					this.groupsStarted = false;
+					rebuildWidgets();
+				}).bounds(RosterLayout.listX(x), fy, RosterLayout.LIST_W, 16)
+				.tooltip(Ui.tipOf(Component.translatable(groupsView ? "menu.jaymoskingdoms.company_groups.back.desc" : "menu.jaymoskingdoms.company_groups.open.desc"))).build());
+		} else {
+			groupsView = false;
+		}
+		if (groupsView) {
+			initGroups(fy, typing);
+			return;
+		}
+		CompanionRoster.Entry e = chosen();
 		int bx = RosterLayout.detailX(x) + 8;
 		LivingEntity them = seen(e);
 		if (e != null && them != null) {
@@ -140,6 +196,189 @@ final class CompanionsScreen extends Screen {
 			addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.companions.gear"), b -> ClientPlayNetworking.send(new CompanionRoster.Gear(id)))
 				.bounds(bx, fy, 80, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.companions.gear.desc"))).build());
 		}
+		String in = e == null || company == null ? null : company.members().get(e.id());
+		if (e != null && in != null && ClientPlayNetworking.canSend(CompanyGroups.Act.TYPE)) {
+			// a soldier of your company: their group (each press, the next; after the last, none), and Let go
+			UUID id = e.id();
+			int dx = RosterLayout.detailX(x), dw = RosterLayout.detailW(panelW()), dy = RosterLayout.bodyY(top());
+			FlatButton group = addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.in",
+				in.isEmpty() ? Component.translatable("menu.jaymoskingdoms.company_groups.no_group") : Component.literal(in)), b -> {
+					String next = nextGroup(in);
+					act(next.isEmpty() ? CompanyGroups.OUT : CompanyGroups.JOIN, next, "", id, -1);
+				}).bounds(dx + 8, dy + 112, dw - 16, 16)
+				.tooltip(Ui.tipOf(Component.translatable(company.groups().isEmpty() ? "menu.jaymoskingdoms.company_groups.in.none_made"
+					: "menu.jaymoskingdoms.company_groups.in.desc"))).build());
+			group.active = them != null && !company.groups().isEmpty();
+			boolean armed = id.equals(this.armedFor);
+			FlatButton letGo = addRenderableWidget(FlatButton.builder(Component.translatable(armed ? "menu.jaymoskingdoms.company_groups.let_go.sure"
+				: "menu.jaymoskingdoms.company_groups.let_go"), b -> {
+					if (id.equals(this.armedFor)) {
+						this.armedFor = null;
+						act(CompanyGroups.DISMISS, "", "", id, -1);
+					} else {
+						this.armedFor = id;
+						this.armedUntil = tickNow() + ARMED;
+						rebuildWidgets();
+					}
+				}).bounds(dx + 8, dy + 132, 100, 16)
+				.tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.let_go.desc"))).build());
+			if (armed) {
+				letGo.accent(Ui.BAD);
+			}
+			letGo.active = them != null;
+		}
+	}
+
+	/** The Groups page's buttons: the picked group's orders and acts, or the new group's name box. */
+	private void initGroups(int fy, boolean typing) {
+		CompanyGroups.State st = company;
+		if (st == null || !ClientPlayNetworking.canSend(CompanyGroups.Act.TYPE)) {
+			return;
+		}
+		int dx = RosterLayout.detailX(left()), dw = RosterLayout.detailW(panelW()), dy = RosterLayout.bodyY(top());
+		if (!this.groupsStarted) {
+			this.groupsStarted = true;
+			if (pickedView() == null && !st.groups().isEmpty()) {
+				this.pickedGroup = st.groups().getFirst().name();
+				this.typed = this.pickedGroup;
+			}
+		}
+		CompanyGroups.View g = pickedView();
+		if (g == null) {
+			// the new-group row: a name, then Make group
+			if (st.groups().size() >= CompanyGroups.MOST) {
+				return;
+			}
+			this.nameBox = nameBox(dx + 8, dy + 44, dw - 16, typing);
+			addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.make"), b -> make())
+				.bounds(dx + 8, dy + 66, 100, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.make.desc",
+					CompanyGroups.MOST))).build());
+			return;
+		}
+		String name = g.name();
+		int bw = (dw - 20) / 2;
+		for (int i = 0; i < CompanyGroups.ORDERS.length; i++) {
+			int order = CompanyGroups.ORDERS[i];
+			FlatButton b = addRenderableWidget(FlatButton.builder(Component.translatable(CompanyGroups.orderKey(order)),
+				button -> act(CompanyGroups.ORDER, name, "", CompanyGroups.NOBODY, order))
+				.bounds(dx + 8 + (i % 2) * (bw + 4), dy + 58 + (i / 2) * 18, bw, 16)
+				.tooltip(Ui.tipOf(Component.translatable(CompanyGroups.orderKey(order) + ".desc"))).build());
+			if (order == g.order()) {
+				b.accent(Ui.GOLD);
+			}
+		}
+		addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.add_near"),
+			b -> act(CompanyGroups.JOIN_NEAR, name, "", CompanyGroups.NOBODY, -1))
+			.bounds(dx + 8, dy + 98, bw, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.add_near.desc"))).build());
+		addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.mark_route"),
+			b -> act(CompanyGroups.PICK, name, "", CompanyGroups.NOBODY, -1))
+			.bounds(dx + 12 + bw, dy + 98, bw, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.mark_route.desc"))).build());
+		this.nameBox = nameBox(dx + 8, dy + 118, dw - 16 - 68, typing);
+		addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.rename"), b -> rename())
+			.bounds(dx + dw - 8 - 64, dy + 118, 64, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.rename.desc"))).build());
+		int bx = dx + 8;
+		if (g.route() > 0) {
+			addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.clear_route"),
+				b -> act(CompanyGroups.CLEAR_ROUTE, name, "", CompanyGroups.NOBODY, -1))
+				.bounds(bx, fy, 80, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.clear_route.desc"))).build());
+			bx += 84;
+		}
+		addRenderableWidget(FlatButton.builder(Component.translatable("menu.jaymoskingdoms.company_groups.break"),
+			b -> act(CompanyGroups.BREAK, name, "", CompanyGroups.NOBODY, -1))
+			.bounds(bx, fy, 80, 16).tooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.company_groups.break.desc"))).build());
+	}
+
+	/** The name box, holding what was typed, and focused again if it was before the page rebuilt. */
+	private EditBox nameBox(int bx, int by, int bw, boolean typing) {
+		EditBox box = new EditBox(this.font, bx, by, bw, 16, Component.translatable("menu.jaymoskingdoms.company_groups.name"));
+		box.setMaxLength(CompanyGroups.NAME_MOST);
+		box.setHint(Component.translatable("menu.jaymoskingdoms.company_groups.name_hint"));
+		box.setValue(this.typed);
+		box.setResponder(t -> this.typed = t);
+		addRenderableWidget(box);
+		if (typing) {
+			setFocused(box);
+		}
+		return box;
+	}
+
+	private void make() {
+		if (!this.typed.isBlank()) {
+			// (the new group is picked once the server has it)
+			this.pickedGroup = this.typed.trim().replaceAll("\\s+", " ");
+			act(CompanyGroups.MAKE, "", this.typed, CompanyGroups.NOBODY, -1);
+			this.typed = this.pickedGroup;
+		}
+	}
+
+	private void rename() {
+		CompanyGroups.View g = pickedView();
+		if (g != null && !this.typed.isBlank()) {
+			this.pickedGroup = this.typed.trim().replaceAll("\\s+", " ");
+			act(CompanyGroups.RENAME, g.name(), this.typed, CompanyGroups.NOBODY, -1);
+			this.typed = this.pickedGroup;
+		}
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (this.nameBox != null && getFocused() == this.nameBox && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
+			if (pickedView() == null) {
+				make();
+			} else {
+				rename();
+			}
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	private static void act(int what, String group, String text, UUID soldier, int order) {
+		if (ClientPlayNetworking.canSend(CompanyGroups.Act.TYPE)) {
+			ClientPlayNetworking.send(new CompanyGroups.Act(what, group, text, soldier, order));
+		}
+	}
+
+	/** Whether the server keeps a company for you (made groups, or soldiers signed on): the Groups button shows. */
+	private static boolean hasCompany() {
+		return company != null && ClientPlayNetworking.canSend(CompanyGroups.Act.TYPE) && (!company.groups().isEmpty() || !company.members().isEmpty());
+	}
+
+	/** The group after {@code in} in the list, or "" (none) after the last. */
+	private static String nextGroup(String in) {
+		List<CompanyGroups.View> groups = company == null ? List.of() : company.groups();
+		for (int i = 0; i < groups.size(); i++) {
+			if (groups.get(i).name().equals(in)) {
+				return i + 1 < groups.size() ? groups.get(i + 1).name() : "";
+			}
+		}
+		return groups.isEmpty() ? "" : groups.getFirst().name();
+	}
+
+	/** The picked group on the Groups page; null for the new-group row (or when none is left). */
+	private CompanyGroups.@Nullable View pickedView() {
+		if (company == null) {
+			return null;
+		}
+		for (CompanyGroups.View g : company.groups()) {
+			if (g.name().equals(this.pickedGroup)) {
+				return g;
+			}
+		}
+		return null;
+	}
+
+	/** The Groups page's rows: each group, then the new-group row while there's room (shown as null). */
+	private static List<CompanyGroups.@Nullable View> groupRows() {
+		List<CompanyGroups.@Nullable View> rows = new java.util.ArrayList<>(company == null ? List.of() : company.groups());
+		if (rows.size() < CompanyGroups.MOST) {
+			rows.add(null);
+		}
+		return rows;
+	}
+
+	private int tickNow() {
+		return this.minecraft.player == null ? 0 : this.minecraft.player.tickCount;
 	}
 
 	@Override
@@ -147,14 +386,33 @@ final class CompanionsScreen extends Screen {
 		if (this.minecraft.player != null && this.minecraft.player.tickCount % 40 == 0) {
 			ask();
 		}
+		if (this.armedFor != null && tickNow() >= this.armedUntil) {
+			// Let go wasn't pressed again in time: back to one press
+			this.armedFor = null;
+			rebuildWidgets();
+		}
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		int lx = RosterLayout.listX(left());
+		if (groupsView) {
+			List<CompanyGroups.@Nullable View> rows = groupRows();
+			for (int i = 0; i < ROWS && this.groupScroll + i < rows.size(); i++) {
+				if (Ui.over((int)event.x(), (int)event.y(), lx, listTop() + i * RosterLayout.ROW, RosterLayout.LIST_W, RosterLayout.ROW - 2)) {
+					CompanyGroups.View g = rows.get(this.groupScroll + i);
+					this.pickedGroup = g == null ? "" : g.name();
+					this.typed = g == null ? "" : g.name();
+					rebuildWidgets();
+					return true;
+				}
+			}
+			return super.mouseClicked(event, doubleClick);
+		}
 		for (int i = 0; i < ROWS && this.scroll + i < roster.size(); i++) {
 			if (Ui.over((int)event.x(), (int)event.y(), lx, listTop() + i * RosterLayout.ROW, RosterLayout.LIST_W, RosterLayout.ROW - 2)) {
 				this.picked = roster.get(this.scroll + i).id();
+				this.armedFor = null;
 				rebuildWidgets();
 				return true;
 			}
@@ -164,6 +422,10 @@ final class CompanionsScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		if (groupsView) {
+			this.groupScroll = Mth.clamp(this.groupScroll - (int)Math.signum(scrollY), 0, Math.max(0, groupRows().size() - ROWS));
+			return true;
+		}
 		int most = Math.max(0, roster.size() - ROWS);
 		this.scroll = Mth.clamp(this.scroll - (int)Math.signum(scrollY), 0, most);
 		return true;
@@ -171,6 +433,12 @@ final class CompanionsScreen extends Screen {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		this.typing = this.nameBox != null && getFocused() == this.nameBox;
+		if (groupsView) {
+			extractGroups(graphics, mouseX, mouseY);
+			super.extractRenderState(graphics, mouseX, mouseY, a);
+			return;
+		}
 		LocalPlayer me = this.minecraft.player;
 		int x = left(), y = top(), w = panelW();
 		RosterLayout.frame(graphics, this.font, x, y, w, PANEL_H, this.title, roster.isEmpty() ? null
@@ -224,6 +492,12 @@ final class CompanionsScreen extends Screen {
 		Ui.line(graphics, this.font, shown.order() < 0 ? Component.translatable("menu.jaymoskingdoms.companions.no_order")
 			: Component.translatable("menu.jaymoskingdoms.companions.order", Component.translatable("gui.jaymoskingdoms.followers.order." + shown.order())),
 			cx, dy + 52, cw, Ui.TEXT);
+		String in = company == null ? null : company.members().get(shown.id());
+		if (in != null) {
+			// (a soldier of your company) their group
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.card", in.isEmpty()
+				? Component.translatable("menu.jaymoskingdoms.company_groups.no_group") : Component.literal(in)), cx, dy + 64, cw, Ui.DIM);
+		}
 		int wy = dy + 6 + FIG_H + 8;
 		Ui.rule(graphics, dx + 6, dx + dw - 6, wy - 4);
 		Ui.line(graphics, this.font, where(me, shown, stale), dx + 8, wy, dw - 16, Ui.TEXT);
@@ -231,6 +505,52 @@ final class CompanionsScreen extends Screen {
 			Ui.line(graphics, this.font, ago(time - shown.seen()), dx + 8, wy + 12, dw - 16, Ui.DIM);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+	}
+
+	/** The Groups page: the groups down the left, the picked one's standing order, members and route on the right. */
+	private void extractGroups(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		int x = left(), y = top(), w = panelW();
+		int made = company == null ? 0 : company.groups().size();
+		RosterLayout.frame(graphics, this.font, x, y, w, PANEL_H, Component.translatable("menu.jaymoskingdoms.company_groups.title"),
+			Component.translatable("menu.jaymoskingdoms.company_groups.count", made, CompanyGroups.MOST));
+		RosterLayout.wells(graphics, x, y, w, wellH());
+		List<CompanyGroups.@Nullable View> rows = groupRows();
+		this.groupScroll = Mth.clamp(this.groupScroll, 0, Math.max(0, rows.size() - ROWS));
+		int lx = RosterLayout.listX(x);
+		CompanyGroups.View picked = pickedView();
+		for (int i = 0; i < ROWS && this.groupScroll + i < rows.size(); i++) {
+			CompanyGroups.View g = rows.get(this.groupScroll + i);
+			int ry = listTop() + i * RosterLayout.ROW;
+			boolean over = Ui.over(mouseX, mouseY, lx, ry, RosterLayout.LIST_W, RosterLayout.ROW - 2);
+			RosterLayout.row(graphics, lx, ry, i, g == picked, over);
+			if (g == null) {
+				Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.new"), lx + 6, ry + 7, RosterLayout.LIST_W - 12, Ui.GOLD);
+				continue;
+			}
+			Ui.line(graphics, this.font, Component.literal(g.name()), lx + 6, ry + 3, RosterLayout.LIST_W - 12, Ui.TEXT);
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.row", g.members(), Component.translatable(CompanyGroups.orderKey(g.order()))),
+				lx + 6, ry + 13, RosterLayout.LIST_W - 12, Ui.DIM);
+		}
+		int dx = RosterLayout.detailX(x), dw = RosterLayout.detailW(w), dy = RosterLayout.bodyY(y);
+		if (picked == null) {
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.new_title"), dx + 8, dy + 8, dw - 16, Ui.GOLD);
+			if (made >= CompanyGroups.MOST) {
+				Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.full", CompanyGroups.MOST), dx + 8, dy + 22, dw - 16, Ui.DIM);
+			} else {
+				Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.new_hint"), dx + 8, dy + 22, dw - 16, Ui.DIM);
+				Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.new_hint2"), dx + 8, dy + 32, dw - 16, Ui.DIM);
+			}
+			return;
+		}
+		Ui.line(graphics, this.font, Component.literal(picked.name()), dx + 8, dy + 8, dw - 16, Ui.GOLD);
+		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.members", picked.members()), dx + 8, dy + 20, dw - 16, Ui.DIM);
+		boolean marking = company != null && picked.name().equals(company.picked());
+		Component route = picked.route() >= 2 ? Component.translatable("menu.jaymoskingdoms.company_groups.route", picked.route())
+			: picked.route() == 1 ? Component.translatable("menu.jaymoskingdoms.company_groups.route_one")
+			: Component.translatable("menu.jaymoskingdoms.company_groups.no_route");
+		Ui.line(graphics, this.font, marking ? Component.translatable("menu.jaymoskingdoms.company_groups.marking", route) : route, dx + 8, dy + 32, dw - 16, Ui.DIM);
+		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.company_groups.standing", Component.translatable(CompanyGroups.orderKey(picked.order()))),
+			dx + 8, dy + 46, dw - 16, Ui.TEXT);
 	}
 
 	private static float share(CompanionRoster.Entry e) {

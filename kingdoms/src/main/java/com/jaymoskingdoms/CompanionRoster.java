@@ -225,8 +225,11 @@ public final class CompanionRoster {
 		}
 	}
 
-	/** The roster to {@code player}'s screen, with which of them they can hand gear to from it (near, and not family or MCA's hired help). */
-	private static void send(ServerPlayer player) {
+	/**
+	 * The roster to {@code player}'s screen, with which of them they can hand gear to from it (near, and not family or MCA's
+	 * hired help), and their company's groups ({@link CompanyGroups}).
+	 */
+	static void send(ServerPlayer player) {
 		List<Entry> entries = new ArrayList<>(player.getAttachedOrElse(ROSTER, Map.of()).values());
 		entries.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
 		List<UUID> gear = new ArrayList<>();
@@ -236,6 +239,7 @@ public final class CompanionRoster {
 			}
 		}
 		ServerPlayNetworking.send(player, new Now(entries, player.level().getGameTime(), gear));
+		CompanyGroups.send(player);
 	}
 
 	/** Whether the roster opens {@code v}'s pack for {@code player}: theirs, near, and not one MCA's own menu already does it for. */

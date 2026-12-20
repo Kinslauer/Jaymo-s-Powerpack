@@ -76,14 +76,16 @@ import org.jspecify.annotations.Nullable;
  * coin on them. They leave their work and become MCA's hired help (so they follow, stay and fight), paid
  * {@link #wage} a day out of your purse at dawn (the first day's at once). A day you can't pay costs them
  * {@link #UNPAID_MORALE} morale, a day paid gives {@link #PAID_MORALE}; at none they walk, back to their old work. A
- * soldier who leaves, or is let go ({@code /company dismiss}), goes back to the job they had.</li>
+ * soldier who leaves, or is let go (from the Companions page, {@link CompanyGroups}), goes back to the job they had.</li>
  * <li><b>Kinds by kit</b> ({@link Kind}): what they carry makes them a shield, a blade, a spear, a bow, a crossbow, or a
  * rider (on a horse: lead one to them on a lead and use the lead on them). In a formation shields stand in front,
  * blades and then spears behind them, bows and then crossbows at the back ({@link Formations}); riders keep out of the
  * ranks and ride at foes, couching a spear as they come ({@code SpearForms.charge}).</li>
- * <li><b>Groups.</b> {@code /company group <name>} puts the soldier you look at (or everyone of yours close by) in a
- * named group. The group key, or the button on the orders screen, steps through all of them, each named group and
- * each kind; orders and formations then go only to that one ({@link #heeds}).</li>
+ * <li><b>Groups.</b> On the Companions page's Groups ({@link CompanyGroups}) a player makes up to
+ * {@link CompanyGroups#MOST} named groups, puts a soldier (or everyone of theirs near) in one, and gives each group a
+ * standing order it keeps while they're away ({@link #hear}). The group key, or the button on the orders screen, steps
+ * through all of them, each named group and each kind; orders and formations then go only to that one ({@link #heeds}).
+ * Operators still have {@code /company group}, {@code ungroup} and {@code dismiss}.</li>
  * <li><b>Patrol routes.</b> The surveyor's rod in its Patrol mode marks up to {@link #ROUTE_MOST} points for the group
  * picked; the Patrol order walks that group round them in a loop ({@link #route}). Hold keeps a post until called.</li>
  * <li><b>Supplies.</b> In its Supply mode the rod marks a chest or barrel as the company's stores. A hurt soldier near
@@ -142,21 +144,36 @@ public final class Company {
 		}
 	}
 
-	/** On a soldier: whose, morale, the last day paid, their group, the job they left. Saved. */
-	public record Soldier(String owner, int morale, long paid, String group, String job) {
+	/**
+	 * On a soldier: whose, morale, the last day paid, their group, the job they left, and which of their group's standing
+	 * orders they last took ({@link Group#stamp}). Saved.
+	 */
+	public record Soldier(String owner, int morale, long paid, String group, String job, long heard) {
 		static final Codec<Soldier> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("owner").forGetter(Soldier::owner),
 			Codec.INT.optionalFieldOf("morale", MORALE_START).forGetter(Soldier::morale),
 			Codec.LONG.optionalFieldOf("paid", 0L).forGetter(Soldier::paid),
 			Codec.STRING.optionalFieldOf("group", "").forGetter(Soldier::group),
-			Codec.STRING.optionalFieldOf("job", "").forGetter(Soldier::job)).apply(i, Soldier::new));
+			Codec.STRING.optionalFieldOf("job", "").forGetter(Soldier::job),
+			Codec.LONG.optionalFieldOf("heard", 0L).forGetter(Soldier::heard)).apply(i, Soldier::new));
 
 		Soldier with(int morale, long paid) {
-			return new Soldier(this.owner, Math.max(0, Math.min(MORALE_MOST, morale)), paid, this.group, this.job);
+			return new Soldier(this.owner, Math.max(0, Math.min(MORALE_MOST, morale)), paid, this.group, this.job, this.heard);
 		}
 
+		/** Put in {@code group} (or out, for ""): they take its standing order afresh. */
 		Soldier inGroup(String group) {
-			return new Soldier(this.owner, this.morale, this.paid, group, this.job);
+			return new Soldier(this.owner, this.morale, this.paid, group, this.job, 0L);
+		}
+
+		/** Their group renamed: the same group, the order they took kept. */
+		Soldier renamed(String group) {
+			return new Soldier(this.owner, this.morale, this.paid, group, this.job, this.heard);
+		}
+
+		/** They took their group's standing order {@code stamp}. */
+		Soldier heard(long stamp) {
+			return new Soldier(this.owner, this.morale, this.paid, this.group, this.job, stamp);
 		}
 
 		boolean of(Player player) {
@@ -167,13 +184,58 @@ public final class Company {
 	public static final AttachmentType<Soldier> SOLDIER = AttachmentRegistry.create(JaymosKingdoms.id("company_soldier"),
 		builder -> builder.persistent(Soldier.CODEC));
 
-	/** One player's company as the world keeps it: how many, their routes (group → points) and their stores. */
-	record Roll(int size, Map<String, List<Long>> routes, List<Long> supply) {
-		static final Roll EMPTY = new Roll(0, Map.of(), List.of());
+	/**
+	 * A named group of one player's company: its name, the standing order it keeps ({@link Followers}' FOLLOW, STAND,
+	 * PATROL or HOLD; -1 for none, each keeping their own), and that order's stamp (new each time it's given, so a soldier
+	 * away when it was given takes it when next loaded: {@link Soldier#heard}).
+	 */
+	record Group(String name, int order, long stamp) {
+		static final Codec<Group> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.STRING.fieldOf("name").forGetter(Group::name),
+			Codec.INT.optionalFieldOf("order", -1).forGetter(Group::order),
+			Codec.LONG.optionalFieldOf("stamp", 0L).forGetter(Group::stamp)).apply(i, Group::new));
+	}
+
+	/**
+	 * One player's company as the world keeps it: how many, their routes (group → points), their stores, their named groups,
+	 * which group each soldier is in (soldier's id → group, "" for none: known even while they're far off), and groups
+	 * renamed or broken up (old name → new name, "" for broken up) for soldiers who were away when it happened.
+	 */
+	record Roll(int size, Map<String, List<Long>> routes, List<Long> supply, List<Group> groups, Map<String, String> members, Map<String, String> gone) {
+		static final Roll EMPTY = new Roll(0, Map.of(), List.of(), List.of(), Map.of(), Map.of());
 		static final Codec<Roll> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.INT.optionalFieldOf("size", 0).forGetter(Roll::size),
 			Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf()).optionalFieldOf("routes", Map.of()).forGetter(Roll::routes),
-			Codec.LONG.listOf().optionalFieldOf("supply", List.of()).forGetter(Roll::supply)).apply(i, Roll::new));
+			Codec.LONG.listOf().optionalFieldOf("supply", List.of()).forGetter(Roll::supply),
+			Group.CODEC.listOf().optionalFieldOf("groups", List.of()).forGetter(Roll::groups),
+			Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("members", Map.of()).forGetter(Roll::members),
+			Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("gone", Map.of()).forGetter(Roll::gone)).apply(i, Roll::new));
+
+		Roll sized(int size) {
+			return new Roll(Math.max(0, size), this.routes, this.supply, this.groups, this.members, this.gone);
+		}
+
+		Roll routed(Map<String, List<Long>> routes) {
+			return new Roll(this.size, Map.copyOf(routes), this.supply, this.groups, this.members, this.gone);
+		}
+
+		Roll supplied(List<Long> supply) {
+			return new Roll(this.size, this.routes, List.copyOf(supply), this.groups, this.members, this.gone);
+		}
+
+		Roll grouped(List<Group> groups, Map<String, String> members, Map<String, String> gone) {
+			return new Roll(this.size, this.routes, this.supply, List.copyOf(groups), Map.copyOf(members), Map.copyOf(gone));
+		}
+
+		/** The group called {@code name}, or null. */
+		@Nullable Group group(String name) {
+			for (Group g : this.groups) {
+				if (g.name().equals(name)) {
+					return g;
+				}
+			}
+			return null;
+		}
 	}
 
 	/** Every player's company (owner → roll), on the Overworld. */
@@ -192,8 +254,8 @@ public final class Company {
 	}
 
 	/** Loaded soldiers; the group each player's orders go to ("" for all, {@code kind:<id>} for a kind); ships' gunners and loading. */
-	private static final Map<UUID, Villager> LOADED = new HashMap<>();
-	private static final Map<UUID, String> PICKED = new HashMap<>();
+	static final Map<UUID, Villager> LOADED = new HashMap<>();
+	static final Map<UUID, String> PICKED = new HashMap<>();
 	private static final Map<UUID, Map<Long, UUID>> GUNNERS = new HashMap<>();
 	private static final Map<Long, Long> LOADING = new HashMap<>();
 	private static final Map<UUID, Long> FIRED = new HashMap<>();
@@ -219,7 +281,7 @@ public final class Company {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			Soldier s = entity.getAttached(SOLDIER);
 			if (s != null && entity.level() instanceof ServerLevel level) {
-				resize(level.getServer(), s.owner(), -1);
+				drop(level.getServer(), s.owner(), entity.getUUID());
 				LOADED.remove(entity.getUUID());
 				ServerPlayer owner = owner(level.getServer(), s);
 				if (owner != null) {
@@ -240,14 +302,15 @@ public final class Company {
 		ServerTickEvents.END_SERVER_TICK.register(Company::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("company")
 			.executes(c -> show(c.getSource()))
-			.then(Commands.literal("group")
+			// (the Companions page's Groups does these for players: CompanyGroups) kept for operators
+			.then(Commands.literal("group").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("name", StringArgumentType.word()).executes(c -> group(c, StringArgumentType.getString(c, "name")))))
-			.then(Commands.literal("ungroup").executes(c -> group(c, "")))
+			.then(Commands.literal("ungroup").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> group(c, "")))
 			.then(Commands.literal("select")
 				.then(Commands.literal("all").executes(c -> select(c.getSource(), "")))
 				.then(Commands.argument("name", StringArgumentType.word()).executes(c -> select(c.getSource(), StringArgumentType.getString(c, "name")))))
 			.then(Commands.literal("route").then(Commands.literal("clear").executes(c -> clearRoute(c.getSource().getPlayerOrException()))))
-			.then(Commands.literal("dismiss").executes(c -> dismiss(c.getSource())))));
+			.then(Commands.literal("dismiss").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> dismiss(c.getSource())))));
 	}
 
 	// ---- who they are -------------------------------------------------------------------------------------------------
@@ -304,15 +367,26 @@ public final class Company {
 		return rolls(server).getOrDefault(owner, Roll.EMPTY);
 	}
 
-	private static void putRoll(MinecraftServer server, String owner, Roll roll) {
+	static void putRoll(MinecraftServer server, String owner, Roll roll) {
 		Map<String, Roll> all = new HashMap<>(rolls(server));
 		all.put(owner, roll);
 		Factions.level(server).setAttached(ROLLS, Map.copyOf(all));
 	}
 
-	private static void resize(MinecraftServer server, String owner, int by) {
+	/** {@code id} signed on to {@code owner}'s company: one more, in no group. */
+	private static void enlist(MinecraftServer server, String owner, UUID id) {
 		Roll r = roll(server, owner);
-		putRoll(server, owner, new Roll(Math.max(0, r.size() + by), r.routes(), r.supply()));
+		Map<String, String> members = new HashMap<>(r.members());
+		members.put(id.toString(), "");
+		putRoll(server, owner, r.sized(r.size() + 1).grouped(r.groups(), members, r.gone()));
+	}
+
+	/** {@code id} gone from {@code owner}'s company (let go, deserted, fallen): one fewer, out of their group. */
+	private static void drop(MinecraftServer server, String owner, UUID id) {
+		Roll r = roll(server, owner);
+		Map<String, String> members = new HashMap<>(r.members());
+		members.remove(id.toString());
+		putRoll(server, owner, r.sized(r.size() - 1).grouped(r.groups(), members, r.gone()));
 	}
 
 	/** (rc2_war) The soldiers in the companies of {@code f}'s lords (and its ruler, if a player rules it). */
@@ -374,9 +448,9 @@ public final class Company {
 			return InteractionResult.PASS;
 		}
 		Money.charge(sp, pay);
-		v.setAttached(SOLDIER, new Soldier(me, MORALE_START, Production.day(ms), "", job));
+		v.setAttached(SOLDIER, new Soldier(me, MORALE_START, Production.day(ms), "", job, 0L));
 		LOADED.put(v.getUUID(), v);
-		resize(ms, me, 1);
+		enlist(ms, me, v.getUUID());
 		say(server, v, sp, "signed");
 		sp.sendSystemMessage(Component.translatable("message.jaymoskingdoms.company.signed", v.getDisplayName(), Money.text(sp, pay)).withStyle(ChatFormatting.GOLD), true);
 		server.playSound(null, v.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 0.8F, 1.0F);
@@ -411,7 +485,7 @@ public final class Company {
 		}
 		McaBridge.release(v, s.job());
 		LOADED.remove(v.getUUID());
-		resize(level.getServer(), s.owner(), -1);
+		drop(level.getServer(), s.owner(), v.getUUID());
 	}
 
 	private static void say(ServerLevel level, Entity v, ServerPlayer to, String what) {
@@ -436,9 +510,12 @@ public final class Company {
 		return picked.startsWith("kind:") ? picked.equals("kind:" + kind(m).id()) : picked.equals(s.group());
 	}
 
-	/** The groups {@code player}'s loaded soldiers make: "" (all), each named group, each kind. */
+	/** The groups {@code player}'s orders can go to: "" (all), each named group (made, or one their loaded soldiers are in), each kind theirs make. */
 	private static List<String> groups(ServerPlayer player) {
 		TreeSet<String> named = new TreeSet<>(), kinds = new TreeSet<>();
+		for (Group g : roll(player.level().getServer(), player.getUUID().toString()).groups()) {
+			named.add(g.name());
+		}
 		for (Villager v : LOADED.values()) {
 			Soldier s = v.getAttached(SOLDIER);
 			if (s != null && s.of(player) && v.isAlive()) {
@@ -471,6 +548,76 @@ public final class Company {
 		return group.startsWith("kind:") ? Component.translatable("gui.jaymoskingdoms.company.kind." + group.substring(5)) : Component.literal(group);
 	}
 
+	/**
+	 * {@code v} put in the group {@code name} of their owner's company (or out of any, for ""), kept on them and in the roll;
+	 * a group not yet in the roll is made (an operator's {@code /company group}). They take its standing order afresh.
+	 */
+	static void setGroup(MinecraftServer server, Villager v, String name) {
+		Soldier s = v.getAttached(SOLDIER);
+		if (s == null) {
+			return;
+		}
+		v.setAttached(SOLDIER, s.inGroup(name));
+		Roll r = roll(server, s.owner());
+		List<Group> groups = new ArrayList<>(r.groups());
+		if (!name.isEmpty() && r.group(name) == null) {
+			groups.add(new Group(name, -1, 0L));
+		}
+		Map<String, String> members = new HashMap<>(r.members());
+		members.put(v.getUUID().toString(), name);
+		putRoll(server, s.owner(), r.grouped(groups, members, r.gone()));
+	}
+
+	/**
+	 * (the tick) Keeps loaded {@code v}'s group in step with the roll: one renamed or broken up while they were away follows
+	 * it; one from before groups were kept in the roll is added to it; then, with their owner on, they take the group's
+	 * standing order if they haven't yet. Returns the soldier as now.
+	 */
+	private static Soldier keepGroup(MinecraftServer server, Villager v, Soldier s, @Nullable ServerPlayer owner) {
+		Roll r = roll(server, s.owner());
+		String id = v.getUUID().toString();
+		if (!s.group().isEmpty() && r.group(s.group()) == null) {
+			String now = r.gone().get(s.group());
+			if (now == null) {
+				// (a group named before the roll kept them)
+				List<Group> groups = new ArrayList<>(r.groups());
+				groups.add(new Group(s.group(), -1, 0L));
+				r = r.grouped(groups, r.members(), r.gone());
+				putRoll(server, s.owner(), r);
+			} else {
+				s = now.isEmpty() || r.group(now) == null ? s.inGroup("") : s.renamed(now);
+				v.setAttached(SOLDIER, s);
+			}
+		}
+		if (!s.group().equals(r.members().get(id))) {
+			Map<String, String> members = new HashMap<>(r.members());
+			members.put(id, s.group());
+			r = r.grouped(r.groups(), members, r.gone());
+			putRoll(server, s.owner(), r);
+		}
+		Group g = s.group().isEmpty() ? null : r.group(s.group());
+		return g == null || owner == null ? s : hear(v, s, g, owner);
+	}
+
+	/**
+	 * {@code v} takes their group {@code g}'s standing order, where they stand, if they haven't yet: {@link Followers#take},
+	 * as the orders screen gives it. A soldier at a ship's station keeps it; Follow waits till they're in their owner's
+	 * world; one turned (possessed, or past heeding with the Murmur) takes it when they're themselves. Returns the soldier.
+	 */
+	static Soldier hear(Villager v, Soldier s, Group g, ServerPlayer owner) {
+		if (g.order() < 0 || s.heard() == g.stamp() || v.getVehicle() instanceof Ship || g.order() == Followers.FOLLOW && v.level() != owner.level()
+			|| Possession.held(v) || Murmur.ignores(v, owner)) {
+			return s;
+		}
+		Soldier now = s.heard(g.stamp());
+		v.setAttached(SOLDIER, now);
+		if (g.order() == Followers.FOLLOW && Commandments.refusesCommand(v, owner, "follow")) {
+			return now;
+		}
+		Followers.take(v, owner, g.order());
+		return now;
+	}
+
 	private static int group(CommandContext<CommandSourceStack> c, String name) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		ServerPlayer player = c.getSource().getPlayerOrException();
 		List<Villager> who = new ArrayList<>();
@@ -481,7 +628,7 @@ public final class Company {
 			who.addAll(player.level().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(GROUP_NEAR), v -> ownedBy(v, player)));
 		}
 		for (Villager v : who) {
-			v.setAttached(SOLDIER, v.getAttached(SOLDIER).inGroup(name));
+			setGroup(player.level().getServer(), v, name);
 		}
 		player.sendSystemMessage(Component.translatable(name.isEmpty() ? "message.jaymoskingdoms.company.ungrouped" : "message.jaymoskingdoms.company.grouped",
 			who.size(), name).withStyle(ChatFormatting.GOLD));
@@ -548,7 +695,7 @@ public final class Company {
 		route.add(pos.above().asLong());
 		Map<String, List<Long>> routes = new HashMap<>(r.routes());
 		routes.put(group, List.copyOf(route));
-		putRoll(server, me, new Roll(r.size(), Map.copyOf(routes), r.supply()));
+		putRoll(server, me, r.routed(routes));
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.company.route_point", route.size(), groupName(group)).withStyle(ChatFormatting.YELLOW));
 		player.level().playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.5F, 1.2F);
 		return true;
@@ -561,7 +708,7 @@ public final class Company {
 		Roll r = roll(server, me);
 		Map<String, List<Long>> routes = new HashMap<>(r.routes());
 		routes.remove(group);
-		putRoll(server, me, new Roll(r.size(), Map.copyOf(routes), r.supply()));
+		putRoll(server, me, r.routed(routes));
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.company.route_cleared", groupName(group)).withStyle(ChatFormatting.GRAY));
 		return 1;
 	}
@@ -584,7 +731,7 @@ public final class Company {
 			}
 			supply.add(pos.asLong());
 		}
-		putRoll(server, me, new Roll(r.size(), r.routes(), List.copyOf(supply)));
+		putRoll(server, me, r.supplied(supply));
 		player.sendOverlayMessage(Component.translatable(off ? "message.jaymoskingdoms.company.supply_off" : "message.jaymoskingdoms.company.supply_on")
 			.withStyle(ChatFormatting.GOLD));
 		return true;
@@ -660,7 +807,7 @@ public final class Company {
 				// (MCA ended the contract its own way: they're no longer ours)
 				v.removeAttached(SOLDIER);
 				LOADED.remove(v.getUUID());
-				resize(server, s.owner(), -1);
+				drop(server, s.owner(), v.getUUID());
 				continue;
 			}
 			ServerPlayer owner = owner(server, s);
@@ -671,6 +818,7 @@ public final class Company {
 					continue;
 				}
 			}
+			s = keepGroup(server, v, s, owner);
 			eat(level, v, s);
 			worn(level, v, owner);
 			ride(level, v);
