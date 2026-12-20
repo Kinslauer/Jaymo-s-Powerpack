@@ -1,4 +1,0 @@
-# The whaler start stops looping: what it tried is kept through its retries
-- **Whaler start**: when no realm near the first point could build a harbour, the start looked again from a new point and began afresh each time. It tried the same realms again (about 15 s each) and founded a new kingdom on the shore's nearest village every round, freezing the server for seconds each time (Andy's start on the Deck, 2026-12-20: 19 rounds in 12 minutes, two kingdoms founded on the same village, villagers stuck in the new keeps' walls). Now the realms it passed over and the town it founded are kept for the whole setting out, so each realm is tried once and a town is founded for it at most once. With nothing left to try it keeps looking from new points without founding anything, and Skip load still shows after 2 minutes.
-- Classes: StoryGround (WhalerTried, Whaler, harbour, drop, setOut), LifeStory.depart.
-- Built by CI; not played.
