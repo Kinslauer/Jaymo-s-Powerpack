@@ -28436,3 +28436,44 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
   colours, kept by the existing 5-second sweep round players, a rise and a lead; synced only when it changes),
   `ArmoryLayer#raisedHead`.
 - Built; not played.
+
+## 0.23.83 (2026-12-20): company groups on the Companions page, no commands (#3887)
+
+- **Groups**: the H menu's Companions page has a Groups button under the list (once you have soldiers or groups). It turns
+  the page to your company's groups: up to 8, each with how many are in it and its standing order. The last row makes a new
+  group (type a name, Make group or Enter). The picked group has four standing orders it keeps while you're away: Follow
+  you, Hold here (where each stands now), Patrol (its route, marked with the surveyor's rod; Mark route sends the rod and
+  your orders to that group) and Guard a post (keep the spot, fight what comes, walk back). Soldiers away when an order is
+  given take it when they're next loaded. Also Add everyone near, a name box with Rename, Clear route and Break up.
+- **A soldier's card**: shows their group, a button that moves them to the next group (or out of any after the last), and
+  Let go, pressed twice, which dismisses them exactly as `/company dismiss` did.
+- The group key and the orders screen's Next group step through the new groups too (an empty one as well, so you can mark
+  its route before anyone is in it).
+- `/company group`, `/company ungroup` and `/company dismiss` are operator-only now.
+- Groups, their orders and who is in which are kept in the company's saved roll (`Company.Roll`); the server checks every
+  act (your soldier, loaded within 96 blocks for one, 24 blocks for everyone near, 8 groups, names up to 16 letters).
+- Classes: `CompanyGroups` (new), `Company` (Group, the roll's groups, `hear`, `keepGroup`), `CompanionRoster`, client
+  `CompanionsScreen`; lang part `company-groups.json`.
+- Built; not played.
+
+## 0.23.84 (2026-12-20): War, peace and leaving from the desk (Villager Legion pick w1) (#3888)
+
+- **The ruler's desk** now makes war and peace. A lord of the realm can open it too, at an audience with its ruler (the
+  sovereign still opens it at their steward). For the realm picked in the list it shows the war between your sides
+  (declared and how many minutes until it begins, or under way with the minutes left at most and the score), any peace
+  offer standing, and what peace now would bring (on the peace buttons' hover). A lord can **Declare war** (click twice),
+  **Offer peace** and **Accept peace**. On the left, the realm's creed; while it is the lords' to choose (a players' realm
+  with no overlord, at peace) a creed button shows each creed in turn and **Adopt** takes it. A realm your side is at war
+  with is always listed, so peace can be made even if it lies out of reach. Treaties stay the sovereign's; a vassal's lords
+  still speak for it in war. Every act is checked again on the server by the same rules as before.
+- **The Faction tab** gains **Pay in** (10, 50, 100 or 500 silver from your purse into the treasury), **Join the war**
+  (while a war of your side is under way), **Leave realm** (click twice; **Forswear** for a horde oath), your purse and
+  your name with your own realm, and on the right three views: Realms (the relations, as before), Name (what each
+  settlement and realm you know thinks of you) and Wars (your realm's wars, time, score and peace offers).
+- A peace offer now tells the other side's lords to answer it at their ruler's desk instead of a chat link.
+- `/kingdom war status|declare|peace|join|tensions|creed` and `/kingdom leave|deposit|reputation|info` are for operators
+  now. `/kingdom pledge`, `serve` and `list` stay.
+- Classes: `RulersDesk`, `DiplomacyNet`, `RulersDeskScreen`, `MenuNet`, `FactionScreen`, `WarCommands` (`makePeace`,
+  `adoptCreed`, `creedFree`), `KingdomCommands` (`leave`, `deposit`), `WarParties#canJoin`, `Wars#offer`,
+  `KingdomEvents#audience`. Plan: `docs/VillagerLegion-Plan.md`.
+- Built; not played.
