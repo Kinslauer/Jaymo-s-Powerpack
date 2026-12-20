@@ -92,16 +92,32 @@ public final class WrittenStarts {
 
 	private static Map<String, Def> all = Map.of();
 
-	/** Where a player's written start stands: which one, its spot, its marks (key to spot) and its gates (key to the blocks they open). */
-	record Placed(String start, long place, Map<String, Long> marks, Map<String, List<Long>> gates, float yaw) {
+	/**
+	 * Where a player's written start stands: which one, its spot, its marks (key to spot), its gates (key to the blocks they
+	 * open), and its frame: a spread of the build's own blocks as raised ({@code frame} spots, {@code frameBlocks} their
+	 * block ids), to tell later whether it still stands ({@link #standing}). Empty for a build raised before it was kept.
+	 */
+	record Placed(String start, long place, Map<String, Long> marks, Map<String, List<Long>> gates, float yaw, List<Long> frame, List<String> frameBlocks) {
 		static final Codec<Placed> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.STRING.fieldOf("start").forGetter(Placed::start),
 				Codec.LONG.fieldOf("place").forGetter(Placed::place),
 				Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("marks", Map.of()).forGetter(Placed::marks),
 				Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf()).optionalFieldOf("gates", Map.of()).forGetter(Placed::gates),
-				Codec.FLOAT.optionalFieldOf("yaw", 0.0F).forGetter(Placed::yaw))
+				Codec.FLOAT.optionalFieldOf("yaw", 0.0F).forGetter(Placed::yaw),
+				Codec.LONG.listOf().optionalFieldOf("frame", List.of()).forGetter(Placed::frame),
+				Codec.STRING.listOf().optionalFieldOf("frame_blocks", List.of()).forGetter(Placed::frameBlocks))
 			.apply(i, Placed::new));
 	}
+
+	/** How many of a build's blocks its frame keeps, and the share of them that must still be there for it to stand. */
+	static final int FRAME = 48;
+	static final double FRAME_STANDING = 1.0 / 3.0;
+
+	/**
+	 * Written starts whose build was found without the marks it and its tale need (a build read as nothing has none): never
+	 * drawn again until the data is loaded again, so nobody wakes in an empty hole with a tale pointing at nothing.
+	 */
+	private static final Set<String> BROKEN = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	/** On the overworld: the shared starts raised so far (start id to where it stands). */
 	static final AttachmentType<Map<String, Placed>> SHARED = AttachmentRegistry.create(JaymosKingdoms.id("written_starts_shared"),
@@ -132,6 +148,7 @@ public final class WrittenStarts {
 						}
 					});
 					all = read;
+					BROKEN.clear();
 				}
 			});
 	}
@@ -174,13 +191,16 @@ public final class WrittenStarts {
 	static @Nullable Def pick(RandomSource random) {
 		int total = 0;
 		for (Def d : all.values()) {
-			total += d.weight();
+			total += BROKEN.contains(d.id()) ? 0 : d.weight();
 		}
 		if (total <= 0) {
 			return null;
 		}
 		int lot = random.nextInt(total);
 		for (Def d : all.values()) {
+			if (BROKEN.contains(d.id())) {
+				continue;
+			}
 			lot -= d.weight();
 			if (lot < 0) {
 				return d;
@@ -231,6 +251,18 @@ public final class WrittenStarts {
 			return null;
 		}
 		StructureTemplate template = found.get();
+		Set<String> missing = missingMarks(template, def);
+		if (!missing.isEmpty()) {
+			// (its build stands whole with everything its tale points at, or it isn't raised at all: another start is drawn)
+			JaymosKingdoms.LOGGER.error("Written start {}: its build {} lacks the marks {} (read as nothing, or saved without them); it won't be drawn",
+				def.id(), def.structure(), missing);
+			BROKEN.add(def.id());
+			if (wanted != null) {
+				wanted.writtenDef = null;
+				wanted.writtenTurn = null;
+			}
+			return null;
+		}
 		// (one put where its maker said stands as they saved it; the rest are turned any way)
 		Rotation rotation = def.at() != null ? Rotation.NONE : wanted != null && wanted.writtenTurn != null ? wanted.writtenTurn : Rotation.getRandom(random);
 		if (wanted != null) {
@@ -283,7 +315,10 @@ public final class WrittenStarts {
 		feet = wakeSpot(level, feet, box);
 		// (where they woke, for those who wake in a shared start after them)
 		marks.put("spawn", BlockPos.containing(feet).asLong());
-		Placed placed = new Placed(def.id(), place.asLong(), Map.copyOf(marks), Map.copyOf(gates), yaw);
+		List<Long> frame = new ArrayList<>();
+		List<String> frameBlocks = new ArrayList<>();
+		frame(level, box, origin.getY() + def.ground(), frame, frameBlocks);
+		Placed placed = new Placed(def.id(), place.asLong(), Map.copyOf(marks), Map.copyOf(gates), yaw, List.copyOf(frame), List.copyOf(frameBlocks));
 		player.setAttached(PLACED, placed);
 		if (def.shared()) {
 			Map<String, Placed> now = new HashMap<>(shared);
@@ -292,6 +327,91 @@ public final class WrittenStarts {
 		}
 		JaymosKingdoms.LOGGER.info("Written start {} raised{} for {} at {}", def.id(), def.shared() ? " (shared)" : "", player.getName().getString(), place);
 		return new Raised(feet, yaw, place);
+	}
+
+	/**
+	 * The marks {@code def}'s build lacks: those its tale's places and gates name ({@link Tales#writtenNeeds}), or, with
+	 * none named, "any mark at all" when it has none (a build read as all air has no structure blocks left).
+	 */
+	private static Set<String> missingMarks(StructureTemplate template, Def def) {
+		Set<String> have = new HashSet<>();
+		for (StructureTemplate.StructureBlockInfo info : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.STRUCTURE_BLOCK)) {
+			if (info.nbt() != null && info.nbt().getStringOr("mode", "").equalsIgnoreCase("DATA")) {
+				String mark = info.nbt().getStringOr("metadata", "").trim();
+				have.add(mark.equals("spawn") || mark.startsWith("spawn:") ? "spawn" : mark);
+			}
+		}
+		Set<String> missing = new java.util.TreeSet<>(Tales.writtenNeeds(def.tale()));
+		missing.removeAll(have);
+		if (have.isEmpty() && missing.isEmpty()) {
+			missing.add("any mark at all");
+		}
+		return missing;
+	}
+
+	/**
+	 * The build's frame, just raised in {@code box}: up to {@link #FRAME} of its own blocks from its ground layer
+	 * ({@code floor}) up, spread through it, with their block ids. Ground, sand, stone, snow, ice, water and plants are left out.
+	 */
+	private static void frame(ServerLevel level, BoundingBox box, int floor, List<Long> spots, List<String> blocks) {
+		List<BlockPos> all = new ArrayList<>();
+		for (BlockPos p : BlockPos.betweenClosed(box.minX(), Math.max(box.minY(), floor), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			BlockState s = level.getBlockState(p);
+			if (s.isAir() || s.canBeReplaced() || !level.getFluidState(p).isEmpty() || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND)
+				|| s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SNOW) || s.is(BlockTags.ICE) || s.is(BlockTags.LEAVES)) {
+				continue;
+			}
+			all.add(p.immutable());
+		}
+		int step = Math.max(1, (all.size() + FRAME - 1) / FRAME);
+		for (int i = 0; i < all.size() && spots.size() < FRAME; i += step) {
+			BlockPos p = all.get(i);
+			spots.add(p.asLong());
+			blocks.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString());
+		}
+	}
+
+	/**
+	 * Whether {@code placed}'s build still stands: at least {@link #FRAME_STANDING} of its frame still the blocks it was
+	 * raised with. True while that can't be told (no frame kept, or its land not loaded).
+	 */
+	static boolean standing(ServerLevel level, Placed placed) {
+		List<Long> frame = placed.frame();
+		if (frame.isEmpty() || frame.size() != placed.frameBlocks().size()) {
+			return true;
+		}
+		int left = 0;
+		for (int i = 0; i < frame.size(); i++) {
+			BlockPos p = BlockPos.of(frame.get(i));
+			if (!level.isLoaded(p)) {
+				return true;
+			}
+			if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString().equals(placed.frameBlocks().get(i))) {
+				left++;
+			}
+		}
+		return left >= frame.size() * FRAME_STANDING;
+	}
+
+	/**
+	 * Whether {@code player}'s written start can no longer hold its tale's place marked {@code mark}: its build never had
+	 * that mark (it stood as nothing), or they're near it and it's been knocked down. False with no written start of theirs.
+	 */
+	static boolean gone(ServerPlayer player, String mark) {
+		Placed placed = player.getAttached(PLACED);
+		if (placed == null) {
+			return false;
+		}
+		if (!placed.marks().containsKey(mark)) {
+			return true;
+		}
+		ServerLevel overworld = player.level().getServer().overworld();
+		if (player.level() != overworld) {
+			return false;
+		}
+		BlockPos at = BlockPos.of(placed.place());
+		double dx = at.getX() + 0.5 - player.getX(), dz = at.getZ() + 0.5 - player.getZ();
+		return dx * dx + dz * dz <= (double)Tales.SET_OUT_RANGE * Tales.SET_OUT_RANGE && !standing(overworld, placed);
 	}
 
 	/**
