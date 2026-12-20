@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-20 06:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-20 06:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3889 Written starts stand whole or not at all, and a knocked-down shelter tells you (Kingdoms, 2026-12-20)
 - [ ] #3885 The whaler start stops looping: what it tried is kept through its retries (Kingdoms, 2026-12-20)
 - [ ] #3884 A tale's "nearest town" is one you can walk to, never a sky town overhead (Kingdoms, 2026-12-20)
 - [ ] #3883 a click skips place and great-foe entrances with the zoom back into your eyes (Kingdoms, 2026-12-20)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3822 Guards take a killer standing by the body; a town searching for a killer is hushed (Kingdoms, 2026-12-19)
 - [ ] #3821 Guards wear their gear on duty, night or day; the jailer sleeps in the guard room (Kingdoms, 2026-12-19)
 - [ ] #3820 Ochanlu, the ruined stepped city in the jungle, cleared of its dead and taken back by its heirs (Kingdoms, 2026-12-19)
-- [ ] #3819 Carried over the shoulder as a ragdoll (Powers, Kingdoms, 2026-12-19)
-- …and 1632 older ones.
+- …and 1633 older ones.
 
 ## Health
 
