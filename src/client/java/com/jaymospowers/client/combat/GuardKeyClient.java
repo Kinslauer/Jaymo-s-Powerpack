@@ -46,6 +46,8 @@ public final class GuardKeyClient {
 	private static int presses;
 	/** What we last told the server. */
 	private static boolean sent;
+	/** Whether the guard was held last tick, and whether it was put on the middle line this tick already. */
+	private static boolean wasHeld;
 
 	private GuardKeyClient() {
 	}
@@ -70,6 +72,7 @@ public final class GuardKeyClient {
 		ClientTickEvents.END_CLIENT_TICK.register(GuardKeyClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			sent = false;
+			wasHeld = false;
 			GuardKey.localHeld = false;
 		});
 	}
@@ -152,11 +155,13 @@ public final class GuardKeyClient {
 			GuardKey.localHeld = false;
 			return;
 		}
+		boolean middled = false;
 		if (pressed() && minecraft.gui.screen() == null && (GuardKey.guards(player) || powerOwns(player)
 			|| com.jaymospowers.boxing.Boxing.fists(player))) {
 			// (Andy, 2026-12-17: "whenever players raise guard with F, they take the middle stance") every raise starts on the
 			// middle line, whatever guard comes up (a weapon, a shield, bare fists and their style, a power's own guard)
 			GuardLineScroll.raised(player);
+			middled = true;
 		}
 		if (pressed() && !powerOwns(player)) {
 			// (Andy's KingdomCome pick d1) a tap of F opens the windows as a hold does: the guard stays up through them
@@ -201,6 +206,13 @@ public final class GuardKeyClient {
 			ClientPlayNetworking.send(new GuardKey.Held(held));
 		}
 		GuardKey.localHeld = held;
+		if (held && !wasHeld && !middled) {
+			// (Andy, 2026-12-20: "when guards are established with F there should always be an across the body middle guard")
+			// a guard coming up without a fresh press (F held through a swing or a flinch, raised the moment it's free) starts
+			// on the middle line too
+			GuardLineScroll.raised(player);
+		}
+		wasHeld = held;
 		if (held) {
 			InteractionHand hand = GuardKey.guardHand(player);
 			if (!GuardKey.raiseWorn(player) && hand != null && !player.isUsingItem() && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {

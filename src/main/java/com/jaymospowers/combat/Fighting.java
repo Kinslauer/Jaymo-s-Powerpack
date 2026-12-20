@@ -752,7 +752,8 @@ public final class Fighting {
 		swing.charging = false;
 		swing.let = true;
 		// (a plain blow only lost the tick or two it was looked at)
-		int left = swing.held ? HeavyHold.RELEASE : Math.max(1, swing.impact - HeavyHold.CATCH);
+		// (a heavy lands as fast as its motion runs from where it waited: a short blow's from near its peak, HeavyHold#release)
+		int left = swing.held ? HeavyHold.release(swing.impact) : Math.max(1, swing.impact - HeavyHold.CATCH);
 		player.setAttached(HeavyHold.HOLD, new HeavyHold.Hold(swing.start, swing.impact, player.level().getGameTime(), left));
 		state.impact = (int)age + left;
 		swing.landsAt = player.level().getGameTime() + left;

@@ -19,6 +19,14 @@ import org.jspecify.annotations.Nullable;
  * the blow over {@link #RELEASE} ticks, never slower than its own pace (the hold point sits at least that far from the
  * blow). Each motion keeps a clock of its own, so each asks how far behind ({@link #delay}) or how fast ({@link #rate}) it
  * should be.
+ * <p>
+ * Andy (2026-12-20): "all weapon's heavy attacks should raise or rear the weapon in it's wind up animation, then only
+ * release and damage on release of the button. the axe in the clip ... still has the issue, but fists work this way". A
+ * blow with a short wind-up (a hand axe's chop lands about 4 ticks in) used to stop at its very first tick, since the hold
+ * point kept {@link #RELEASE} ticks of motion before the blow: held, it never looked raised. Now a short blow ({@link
+ * #SHORT}) is held near its peak, {@link #release} ticks of its motion from the blow (one tick for the axe's chop), and
+ * let go it runs on into the blow over just those ticks, at its own pace. Blows past {@link #SHORT} ticks are held as
+ * before.
  */
 public final class HeavyHold {
 	/** This far into a swing (ticks) a key still down slows it; the end of the wind-up, as a share of the ticks to the blow. */
@@ -26,8 +34,22 @@ public final class HeavyHold {
 	static final float WOUND = 0.65F, WOUND_LEAST = 0.4F;
 	/** Held this long (ticks) past {@link #CATCH} before it's let go, it counts as fully charged ({@link #fullyWound}). */
 	static final float FULL = 40.0F;
-	/** Let go as a heavy, the blow lands this many ticks after. */
+	/** Let go as a heavy, the blow lands at most this many ticks after ({@link #release}). */
 	public static final int RELEASE = 3;
+	/** A blow landing this many ticks into its motion or fewer is a short one, held near its peak ({@link #release}). */
+	static final int SHORT = 8;
+
+	/**
+	 * How many ticks after a heavy blow landing {@code impact} ticks into its motion is let go it lands: {@link #RELEASE} for
+	 * a long blow; for a short one ({@link #SHORT}) the last third of its wind-up or so, at least one tick. Both sides read
+	 * it, the server to time the blow ({@code Fighting#release}), the motion to stand where it waits ({@link Hold#wound}).
+	 */
+	public static int release(int impact) {
+		if (impact > SHORT) {
+			return RELEASE;
+		}
+		return Mth.clamp(Math.round(impact * (1.0F - WOUND)), 1, RELEASE);
+	}
 	/** The last of the wind-up (ticks of its motion) eases to a stop rather than halting dead. */
 	static final float SETTLE = 2.0F;
 	/** The motion goes no slower than this (a share of its pace), for the libraries that can't stand still. */
@@ -52,10 +74,14 @@ public final class HeavyHold {
 		}
 
 		/**
-		 * Where the motion stops while held: the end of its wind-up, but never nearer the blow than {@link #RELEASE} ticks of
-		 * it, so the let-go runs at least at its own pace.
+		 * Where the motion stops while held: the end of its wind-up, but never nearer the blow than {@link #release} ticks of
+		 * it, so the let-go runs at least at its own pace. A short blow ({@link #SHORT}) waits right there, near its peak,
+		 * raised, rather than back at its first tick.
 		 */
 		public float wound() {
+			if (impact <= SHORT) {
+				return Math.max((float)CATCH, impact - release(impact));
+			}
 			float wound = Math.min(Math.max(impact * WOUND, CATCH + WOUND_LEAST), Math.max(CATCH, impact - WOUND_LEAST));
 			return Math.max((float)CATCH, Math.min(wound, impact - RELEASE));
 		}

@@ -37,11 +37,20 @@ import net.minecraft.world.item.ProjectileWeaponItem;
  * (his KingdomCome pick s2), which a busy mouse in a fight did by accident. In combat mode only the scroll wheel moves the
  * lock between foes ({@code LockOnClient}).
  *
+ * <p><b>Switched off for now</b> ({@link #ENABLED}; Andy, 2026-12-20: "lets remove a few features for now, to isolate
+ * problems", "remove the indicators around the red combat dot", and the guard swapping to high when he didn't want it).
+ * Any small upward mouse move while locked on flicked the weapon up, and the up side puts the guard on the high line
+ * ({@code Sides#set}), so the guard kept jumping to high. Off, the mouse turns the view while locked on as it does
+ * unlocked, a blow is steered by W, A, S and D as it is unlocked, no side is held (so nothing moves the guard's line but
+ * the wheel with the guard key), and the star isn't drawn.
+ *
  * <p>Costs: a few adds per mouse move and per tick while locked in combat mode, and a few dozen small fills a frame for
  * the star; nothing otherwise.
  */
 public final class FlickStanceClient {
 	// ===== the knobs ================================================================================================
+	/** Whether flicking sides is on at all (off for now: see the class note). */
+	static final boolean ENABLED = false;
 	/** How far the mouse must move (the turn's own units: about a pixel each at the default sensitivity) to flick. */
 	static final double THRESHOLD = 8.0;
 	/**
@@ -134,7 +143,7 @@ public final class FlickStanceClient {
 
 	private static boolean wanted(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || !player.isAlive() || player.isSpectator() || minecraft.gui.screen() != null || !FightingClient.active()
+		if (!ENABLED || player == null || !player.isAlive() || player.isSpectator() || minecraft.gui.screen() != null || !FightingClient.active()
 			|| LockOnClient.locked() == null) {
 			return false;
 		}
