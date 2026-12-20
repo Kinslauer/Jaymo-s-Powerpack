@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -33,8 +32,11 @@ final class BurnedVillage {
 	private static @Nullable StructureTemplatePool pool(ServerLevel level, BlockPos centre) {
 		var biome = level.getBiome(centre);
 		var pools = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+		// Five styles share vanilla village biome tags. The rest use Hearthstead's own.
+		var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 		for (String style : STYLES) {
-			if (biome.is(TagKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Hearthstead.MOD, "has_village/" + style)))) {
+			var ruins = structures.get(Identifier.fromNamespaceAndPath(Hearthstead.MOD, "ruins_" + style));
+			if (ruins.isPresent() && ruins.get().value().biomes().contains(biome)) {
 				var found = pools.get(Identifier.fromNamespaceAndPath(Hearthstead.MOD, style + "/ruins"));
 				if (found.isPresent() && found.get().value().size() > 0) {
 					return found.get().value();
@@ -69,8 +71,11 @@ final class BurnedVillage {
 					BlockPos town = new BlockPos(x + dx + TOWN, townY + 1, z + dz);
 					StructureTemplatePool pool = pool(level, centre);
 					if (pool == null || pool.size() == 0) {
+						if (!WrittenStarts.dryUnder(level, centre.getX(), y, centre.getZ(), 1) || !WrittenStarts.standable(level, centre.above())) {
+							continue;
+						}
 						LifeStory.burningVillage(level, town);
-						return WrittenStarts.standable(level, near) ? new Wake(near, -90) : null;
+						return new Wake(centre.above(), -90);
 					}
 					List<House> houses = new ArrayList<>();
 					House home = site(level, centre, pool, random, houses);
@@ -122,6 +127,7 @@ final class BurnedVillage {
 				}
 			}
 		}
+		// The ground delta is the first air block over the grass. Fill low edges before placing.
 		int dy = high + 1 - Hearthstead.RUIN_GROUND;
 		return new House(piece, turn, new BlockPos(dx, dy, dz), foot.moved(0, dy, 0));
 	}
@@ -136,17 +142,19 @@ final class BurnedVillage {
 				return null;
 			}
 		}
+		Wake wake = null;
 		for (House h : houses) {
 			BlockPos feet = indoorFloor(level, h.box(), true);
-			if (feet != null) {
-				float yaw = faceExit(level, h, feet);
-				for (House ruin : houses) {
-					burn(level, ruin.box(), feet, random);
-				}
-				return new Wake(feet, yaw);
+			if (feet != null && wake == null) {
+				wake = new Wake(feet, faceExit(level, h, feet));
 			}
 		}
-		return null;
+		if (wake != null) {
+			for (House ruin : houses) {
+				burn(level, ruin.box(), wake.feet(), random);
+			}
+		}
+		return wake;
 	}
 
 	static @Nullable BlockPos indoorFloor(ServerLevel level, BoundingBox box, boolean ruin) {
@@ -177,9 +185,12 @@ final class BurnedVillage {
 		for (BlockPos p : floors) {
 			double distance = p.distSqr(box.getCenter());
 			for (BlockPos anchor : anchors) {
-				if (anchor.getY() == p.getY()) {
-					distance = Math.min(distance, p.distSqr(anchor) - 100);
+				if (anchor.getY() == p.getY() && p.distSqr(anchor) <= 9) {
+					distance = Math.min(distance, p.distSqr(anchor) - 10);
 				}
+			}
+			if (!ruin && distance >= 0) {
+				continue;
 			}
 			if (distance < score) {
 				best = p;
