@@ -28607,3 +28607,13 @@ tiao04's castle town from their map The Kingdom (used with their leave, credited
 - A town whose lords draw or remove streets on its plan leaves its streets to them. A street the town couldn't find a way for isn't tried again (nor shown); it tries 20 of its own at most.
 - Classes: `TownStreets` (planning, joining buildings), `Streets`, `WalledTowns#frontOf`.
 - Built; not played.
+
+## 0.23.95 (2026-12-20): written starts level rough ground instead of giving up (#3900)
+
+- **Written starts** (the way-hut, the Last Lantern): with no site level within 2 blocks near the spot drawn, the flattest dry site within 8 blocks of rise is taken and its ground levelled for the build (land, trunks and plants above the floor cleared, land below filled), so a hilly or wooded spot no longer leaves you waiting behind the loading screen till you skip to the wild. Fixed-place starts are as before. (`WrittenStarts.site`, `levelGround`; `WaysideInns.natural` opened to the package)
+- Built; not played.
+
+## 0.23.96 (2026-12-20): a castle beside a new capital looks only at made land (#3901)
+
+- **Server freezes**: a town crowned a capital in the background no longer generates land on the server thread to find its castle a site; it looks only at land already made, and with none there for a big castle the next (smaller) one is tried, then the town's largest building as before. The Deck froze 110 s founding Drawick (2026-12-20). (`Castle.site` madeOnly, `Library.raise`, `GrandSeats.raise`)
+- Built; not played.
