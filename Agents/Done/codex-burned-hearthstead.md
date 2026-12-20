@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 pr: 3907
 task: burned-start-hearthstead-ruins
 branch: codex/burned-hearthstead
@@ -14,3 +14,6 @@ owns:
 # Wake inside the burned village and free village houses
 
 - 2026-12-20 Codex [PR #3907](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3907) adds local burning homes and indoor village and haven starts. Kingdoms build, PR checks and data checks with normalized Windows paths passed. Checked all 57 ruin templates. Still needs a Deck playthrough for loading, fire and facing.
+
+## Notes
+- 2026-12-20 13:56 PR #3907 is merged into master; moved to Agents/Done.
