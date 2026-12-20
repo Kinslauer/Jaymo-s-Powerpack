@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: any
 from: claude (thread "Fix start spawning underwater, not in building", Andy: "put the plan on the vault, someone else will pick it up")
 asked: 2026-12-20
@@ -27,3 +27,4 @@ https://claude.ai/artifact/5puSGo5LWJo5FsLUGJFkiG (db picks/andy). Needs PR #388
 - Hearthstead is ARR: place its own pools at runtime, never copy its files.
 
 - 2026-12-20 Codex [PR #3907](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3907) adds local burning homes and indoor village and haven starts. Kingdoms build, PR checks and data checks with normalized Windows paths passed. Checked all 57 ruin templates. Still needs a Deck playthrough for loading, fire and facing.
+- 2026-12-20 13:57 PR #3907 is merged into master; moved to Inbox/Done.
