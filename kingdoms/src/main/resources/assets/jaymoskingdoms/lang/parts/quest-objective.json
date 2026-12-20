@@ -3,7 +3,7 @@
   "quest.jaymoskingdoms.objective.stud": "Bring %3$s a %1$s of %2$s%% quality or better.",
   "quest.jaymoskingdoms.objective.race": "Ride to %s (%3$s, %4$s): %2$s seconds left.",
   "quest.jaymoskingdoms.objective.regicide": "Slay the king of %s (his throne: %s, %s).",
-  "quest.jaymoskingdoms.objective.warband": "Lead %1$s's war party to sack %2$s: once the war is on, stand at %1$s's seat and use /kingdom war join.",
+  "quest.jaymoskingdoms.objective.warband": "Lead %1$s's war party to sack %2$s: once the war is on, stand at %1$s's seat and pick Join the war party on the Faction tab.",
   "quest.jaymoskingdoms.objective.return": "Return to %s.",
   "quest.jaymoskingdoms.objective.slay": "%s slain: %s/%s",
   "quest.jaymoskingdoms.objective.gather": "%s: %s/%s",

@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The horde oath.</b> A half-orc may swear to an orc realm, and one raised among goblins to a goblin realm, with
  * {@code /kingdom pledge <its name>}; anyone else once the tribe's favour reaches {@link TribePacts#ALLY_AT}. The tribe's
  * folk spare the sworn, they're told where each warpath goes, and they get {@link #OATH_CUT} bent copper of every day's
- * tribute. {@code /kingdom leave} forswears it.</li>
+ * tribute. Leaving on the Faction tab ({@link MenuNet}) forswears it.</li>
  * </ul>
  * Saved in {@link #CITIES} (realm id → {@link City}); nothing here runs unless the realm stands.
  */

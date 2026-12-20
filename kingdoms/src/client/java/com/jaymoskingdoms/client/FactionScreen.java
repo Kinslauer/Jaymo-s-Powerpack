@@ -1,8 +1,10 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.DiplomacyNet;
 import com.jaymoskingdoms.MenuNet;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Rank;
+import com.jaymoskingdoms.Reputation;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -12,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -20,19 +23,38 @@ import org.jspecify.annotations.Nullable;
  * (0.7.649) The character menu's Faction tab (Jaymo's Powers' menu, {@link MenuCompat}): the realm you are sworn to, its
  * kind and overlord, your rank in it and how far your standing is from the next, its people and treasury, your patron,
  * and on the right how it stands with the realms it keeps relations with. Asks the server when it opens
- * ({@link MenuNet}); until the answer comes it says so.
+ * ({@link MenuNet}); until the answer comes it says so. (Andy's pick w1) Also what you do in a realm without a command:
+ * pay into its treasury from your purse, join its war party while a war of its side is under way, and leave it (or
+ * forswear a horde) with a second click; and on the right, besides the relations, what the factions you know think of
+ * you and your realm's wars (warm-up or under way, time, score, any peace offer).
  */
 final class FactionScreen extends Screen {
-	static final int PANEL_W = 320, PANEL_H = 200, HEADER = 34, ROW = 12, RELATION_ROW = 13;
+	static final int PANEL_W = 320, PANEL_H = 236, HEADER = 34, ROW = 12, RELATION_ROW = 13, FRONT_ROW = 24;
 	/** The left column's width (the rest is the relations). */
 	static final int LEFT_W = 170;
 	static final int ALLIED = Ui.GOOD, RIVAL = 0xFFE0C04A, WAR = Ui.BAD;
+	/** What the right column shows: the realm's relations, what others think of you, the realm's wars. */
+	static final int RELATIONS = 0, NAMES = 1, WARS = 2;
+	private static final String[] VIEWS = {"relations", "names", "wars"};
+	/** A second click on Leave counts within this long (ms). */
+	static final long SURE_MS = 3000L;
 
 	/** The last answer (kept for the Map tab's pins too). */
 	static MenuNet.@Nullable Info info;
+	/** The right column's view, kept while the game runs. */
+	private static int view = RELATIONS;
 
 	private EditBox amount;
 	private Button withdraw;
+	private Button leave;
+	private Button join;
+	private final Button[] pay = new Button[MenuNet.DEPOSITS.length];
+	private final Button[] views = new Button[VIEWS.length];
+	private long armedLeave = -1L;
+	/** The answer the buttons' hovers were last written for (they're written again only when a new one comes). */
+	private MenuNet.@Nullable Info tipped;
+	/** The lang key Leave's label shows now. */
+	private String leaveKey = "menu.jaymoskingdoms.faction.leave";
 
 	FactionScreen() {
 		super(Component.translatable("menu.jaymoskingdoms.faction.title"));
@@ -45,10 +67,16 @@ final class FactionScreen extends Screen {
 		}
 	}
 
+	private static void act(int action, int amount) {
+		if (ClientPlayNetworking.canSend(MenuNet.Act.TYPE)) {
+			ClientPlayNetworking.send(new MenuNet.Act(action, amount));
+		}
+	}
+
 	@Override
 	protected void init() {
 		ask();
-		int lw = Math.min(LEFT_W, panelW() / 2 + 10) - 16;
+		int lw = leftW();
 		int wx = left() + 10, wy = top() + PANEL_H - 24;
 		this.amount = new EditBox(this.font, wx, wy, 52, 16, Component.translatable("menu.jaymoskingdoms.faction.withdraw.hint"));
 		this.amount.setMaxLength(6);
@@ -62,6 +90,45 @@ final class FactionScreen extends Screen {
 			this.amount.setValue("");
 		}).bounds(wx + 56, wy, lw - 56, 16).build();
 		addRenderableWidget(this.withdraw);
+		// paying into the treasury: a few amounts, from the coin you carry
+		int py = top() + PANEL_H - 44, labelW = 36;
+		int bw = (lw - labelW - 2 * (MenuNet.DEPOSITS.length - 1)) / MenuNet.DEPOSITS.length;
+		for (int k = 0; k < MenuNet.DEPOSITS.length; k++) {
+			int silver = MenuNet.DEPOSITS[k];
+			this.pay[k] = FlatButton.builder(Component.literal(Integer.toString(silver)), b -> act(MenuNet.DEPOSIT, silver))
+				.bounds(wx + labelW + k * (bw + 2), py, bw, 16).build();
+			addRenderableWidget(this.pay[k]);
+		}
+		// joining the war party, and leaving (a second click to be sure)
+		int jy = top() + PANEL_H - 64, hw = (lw - 4) / 2;
+		this.join = FlatButton.builder(Component.translatable("menu.jaymoskingdoms.faction.join_war"), b -> act(MenuNet.JOIN_WAR, 0))
+			.bounds(wx, jy, hw, 16).build();
+		this.join.setTooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.faction.join_war"), Component.translatable("menu.jaymoskingdoms.faction.join_war.tip")));
+		addRenderableWidget(this.join);
+		this.leave = FlatButton.builder(Component.translatable("menu.jaymoskingdoms.faction.leave"), b -> leave()).bounds(wx + hw + 4, jy, lw - hw - 4, 16).build();
+		addRenderableWidget(this.leave);
+		// (new buttons: their labels and hovers are written afresh)
+		this.leaveKey = "menu.jaymoskingdoms.faction.leave";
+		this.tipped = null;
+		// the right column's views
+		int rx = rightX(), rw = rightW(), vw = (rw - 2 * (VIEWS.length - 1)) / VIEWS.length;
+		for (int v = 0; v < VIEWS.length; v++) {
+			int vv = v;
+			this.views[v] = FlatButton.builder(Component.translatable("menu.jaymoskingdoms.faction.view." + VIEWS[v]), b -> view = vv)
+				.bounds(rx + v * (vw + 2), top() + HEADER + 2, vw, 12).build();
+			this.views[v].setTooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.faction.view." + VIEWS[v] + ".tip")));
+			addRenderableWidget(this.views[v]);
+		}
+	}
+
+	private void leave() {
+		long now = Util.getMillis();
+		if (this.armedLeave >= 0L && now - this.armedLeave < SURE_MS) {
+			this.armedLeave = -1L;
+			act(MenuNet.LEAVE, 0);
+			return;
+		}
+		this.armedLeave = now;
 	}
 
 	@Override
@@ -79,6 +146,18 @@ final class FactionScreen extends Screen {
 
 	private int top() {
 		return Math.max(4 + MenuCompat.STRIP, (this.height - PANEL_H) / 2);
+	}
+
+	private int leftW() {
+		return Math.min(LEFT_W, panelW() / 2 + 10) - 16;
+	}
+
+	private int rightX() {
+		return left() + leftW() + 26;
+	}
+
+	private int rightW() {
+		return left() + panelW() - 10 - rightX();
 	}
 
 	int[] corner() {
@@ -101,20 +180,51 @@ final class FactionScreen extends Screen {
 		};
 	}
 
+	/** Your reputation with a faction in words, as {@code /kingdom reputation} put it: its word and the number. */
+	private static Component repute(int rep) {
+		return Component.translatable("menu.jaymoskingdoms.faction.repute", Component.translatable("reputation.jaymoskingdoms." + Reputation.word(rep)), rep);
+	}
+
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		LocalPlayer player = this.minecraft.player;
 		int x = left(), y = top(), w = panelW();
 		MenuNet.Info i = info;
+		boolean sworn = i != null && i.sworn();
 		// a lord's control to draw on the treasury (the server holds the daily cap and asks again with the allowance)
-		boolean lord = i != null && i.sworn() && i.rank().equals(Rank.LORD.key());
+		boolean lord = sworn && i.rank().equals(Rank.LORD.key());
 		this.amount.visible = lord;
 		this.withdraw.visible = lord;
 		this.withdraw.active = lord && i.allowance() > 0;
 		if (lord) {
 			this.withdraw.setTooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.faction.withdraw.tip", i.allowance())));
 		}
-		int accent = i != null && i.sworn() ? 0xFF000000 | i.color() : Ui.GOLD;
+		for (Button b : this.pay) {
+			b.visible = sworn;
+		}
+		this.join.visible = i != null && i.canJoin();
+		boolean oath = i != null && !i.sworn() && !i.oath().isEmpty();
+		this.leave.visible = sworn || oath;
+		if (i != null && i != this.tipped) {
+			this.tipped = i;
+			for (int k = 0; k < this.pay.length; k++) {
+				this.pay[k].setTooltip(Ui.tipOf(Component.translatable("menu.jaymoskingdoms.faction.pay.tip", MenuNet.DEPOSITS[k], i.name(), i.purse())));
+			}
+			this.leave.setTooltip(Ui.tipOf(Component.translatable(oath ? "menu.jaymoskingdoms.faction.forswear.tip" : "menu.jaymoskingdoms.faction.leave.tip",
+				oath ? i.oath() : i.name())));
+		}
+		if (this.armedLeave >= 0L && Util.getMillis() - this.armedLeave >= SURE_MS) {
+			this.armedLeave = -1L;
+		}
+		String leaveKey = this.armedLeave >= 0L ? "menu.jaymoskingdoms.faction.leave_sure" : oath ? "menu.jaymoskingdoms.faction.forswear" : "menu.jaymoskingdoms.faction.leave";
+		if (!leaveKey.equals(this.leaveKey)) {
+			this.leaveKey = leaveKey;
+			this.leave.setMessage(Component.translatable(leaveKey));
+		}
+		for (int v = 0; v < this.views.length; v++) {
+			this.views[v].active = v != view;
+		}
+		int accent = sworn ? 0xFF000000 | i.color() : Ui.GOLD;
 		Ui.window(graphics, x, y, w, PANEL_H);
 		graphics.item(new ItemStack(Items.BELL), x + 8, y + 8);
 		Component name = i == null ? this.title : i.sworn() ? Component.literal(i.name()) : Component.translatable("menu.jaymoskingdoms.faction.unsworn");
@@ -125,9 +235,9 @@ final class FactionScreen extends Screen {
 			: Component.translatable("menu.jaymoskingdoms.faction.vassal", Component.translatable(i.kind()), i.overlord());
 		Ui.line(graphics, this.font, sub, x + 28, y + 18, w - 36, Ui.DIM);
 		Ui.rule(graphics, x + 6, x + w - 6, y + HEADER - 4);
-		int lw = Math.min(LEFT_W, w / 2 + 10) - 16;
+		int lw = leftW();
 		int lx = x + 10, ly = y + HEADER + 4;
-		if (i != null && i.sworn()) {
+		if (sworn) {
 			ly = row(graphics, lx, ly, lw, Component.translatable("menu.jaymoskingdoms.faction.rank"), Component.translatable(i.rank()), Ui.GOLD);
 			if (i.next() > 0) {
 				ly = row(graphics, lx, ly, lw, Component.translatable("menu.jaymoskingdoms.faction.standing"),
@@ -143,44 +253,112 @@ final class FactionScreen extends Screen {
 				Ui.TEXT);
 			ly = row(graphics, lx, ly, lw, Component.translatable("menu.jaymoskingdoms.faction.treasury"),
 				Component.translatable("menu.jaymoskingdoms.faction.emeralds", i.treasury()), Ui.TEXT);
+			// (the server sends your own realm first among the names)
+			if (!i.names().isEmpty() && i.names().get(0).name().equals(i.name())) {
+				int rep = i.names().get(0).reputation();
+				ly = row(graphics, lx, ly, lw, Component.translatable("menu.jaymoskingdoms.faction.your_name"), repute(rep), rep < 0 ? Ui.BAD : Ui.TEXT);
+			}
 		}
 		if (player != null) {
 			Patron patron = Patrons.of(player);
-			row(graphics, lx, ly + 4, lw, Component.translatable("menu.jaymoskingdoms.faction.patron"),
+			ly = row(graphics, lx, ly + 4, lw, Component.translatable("menu.jaymoskingdoms.faction.patron"),
 				patron == null ? Component.translatable("menu.jaymoskingdoms.faction.no_patron") : Component.translatable("patron.jaymoskingdoms." + patron.key),
 				patron == null ? Ui.DIM : Ui.TEXT);
 		}
-		// relations
-		int rx = x + lw + 26, rw = x + w - 10 - rx, ry = y + HEADER + 4;
+		if (i != null) {
+			row(graphics, lx, ly, lw, Component.translatable("menu.jaymoskingdoms.faction.purse"), i.purse(), Ui.TEXT);
+		}
+		if (sworn) {
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.pay"), lx, y + PANEL_H - 40, 34, Ui.DIM);
+		}
+		// the right column: relations, names, or wars
+		int rx = rightX(), rw = rightW(), ry = y + HEADER + 18;
 		graphics.fill(rx - 8, y + HEADER, rx - 7, y + PANEL_H - 8, Ui.ROW);
-		Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.relations"), rx, ry, rw, Ui.GOLD);
-		ry += 12;
-		boolean noTies = i == null || !i.sworn() || i.ties().isEmpty();
-		if (noTies) {
-			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.no_relations.short"), rx, ry, rw, Ui.DIM);
+		boolean empty;
+		if (view == NAMES) {
+			empty = i == null || i.names().isEmpty();
+			drawNames(graphics, i, rx, ry, rw, y + PANEL_H - 6);
+		} else if (view == WARS) {
+			empty = i == null || i.fronts().isEmpty();
+			drawFronts(graphics, i, rx, ry, rw, y + PANEL_H - 6);
 		} else {
-			int n = 0;
-			for (MenuNet.Tie t : i.ties()) {
-				if (ry + RELATION_ROW > y + PANEL_H - 6) {
-					break;
-				}
-				Ui.row(graphics, rx - 2, ry - 2, rx + rw, ry + RELATION_ROW - 3, n++, false);
-				graphics.fill(rx, ry + 1, rx + 5, ry + 6, 0xFF000000 | t.color());
-				Component rel = Component.translatable("relation.jaymoskingdoms." + t.relation());
-				int relW = this.font.width(rel);
-				Ui.line(graphics, this.font, Component.literal(t.name()), rx + 8, ry, rw - relW - 12, Ui.TEXT);
-				graphics.text(this.font, rel, rx + rw - relW - 1, ry, relationColor(t.relation()), false);
-				ry += RELATION_ROW;
-			}
+			empty = i == null || !i.sworn() || i.ties().isEmpty();
+			drawTies(graphics, i, rx, ry, rw, y + PANEL_H - 6);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 		// (Andy's menu picks, 2026-12-03) how to join a realm is the hover box over its name; why there are no relations
-		// over the Relations heading
+		// over the empty list
 		if (i != null && !i.sworn() && Ui.over(mouseX, mouseY, x, y, w, HEADER - 4)) {
 			Ui.hover(graphics, this.font, name, Component.translatable("menu.jaymoskingdoms.faction.how"), mouseX, mouseY);
-		} else if (noTies && Ui.over(mouseX, mouseY, rx, y + HEADER + 2, rw, 24)) {
+		} else if (view == RELATIONS && empty && Ui.over(mouseX, mouseY, rx, ry - 2, rw, 24)) {
 			Ui.hover(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.relations"),
 				Component.translatable("menu.jaymoskingdoms.faction.no_relations"), mouseX, mouseY);
+		}
+	}
+
+	private void drawTies(GuiGraphicsExtractor graphics, MenuNet.@Nullable Info i, int rx, int ry, int rw, int bottom) {
+		if (i == null || !i.sworn() || i.ties().isEmpty()) {
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.no_relations.short"), rx, ry, rw, Ui.DIM);
+			return;
+		}
+		int n = 0;
+		for (MenuNet.Tie t : i.ties()) {
+			if (ry + RELATION_ROW > bottom) {
+				break;
+			}
+			Ui.row(graphics, rx - 2, ry - 2, rx + rw, ry + RELATION_ROW - 3, n++, false);
+			graphics.fill(rx, ry + 1, rx + 5, ry + 6, 0xFF000000 | t.color());
+			Component rel = Component.translatable("relation.jaymoskingdoms." + t.relation());
+			int relW = this.font.width(rel);
+			Ui.line(graphics, this.font, Component.literal(t.name()), rx + 8, ry, rw - relW - 12, Ui.TEXT);
+			graphics.text(this.font, rel, rx + rw - relW - 1, ry, relationColor(t.relation()), false);
+			ry += RELATION_ROW;
+		}
+	}
+
+	private void drawNames(GuiGraphicsExtractor graphics, MenuNet.@Nullable Info i, int rx, int ry, int rw, int bottom) {
+		if (i == null || i.names().isEmpty()) {
+			Ui.line(graphics, this.font, Component.translatable("menu.jaymoskingdoms.faction.no_names"), rx, ry, rw, Ui.DIM);
+			return;
+		}
+		int n = 0;
+		for (MenuNet.Name k : i.names()) {
+			if (ry + RELATION_ROW > bottom) {
+				break;
+			}
+			Ui.row(graphics, rx - 2, ry - 2, rx + rw, ry + RELATION_ROW - 3, n++, false);
+			graphics.fill(rx, ry + 1, rx + 5, ry + 6, 0xFF000000 | k.color());
+			Component rep = repute(k.reputation());
+			int repW = Math.min(this.font.width(rep), rw / 2);
+			Ui.line(graphics, this.font, Component.literal(k.name()), rx + 8, ry, rw - repW - 12, Ui.TEXT);
+			Ui.lineRight(graphics, this.font, rep, rx + rw - 1, ry, repW, k.reputation() < 0 ? Ui.BAD : k.reputation() >= 100 ? Ui.GOOD : Ui.DIM);
+			ry += RELATION_ROW;
+		}
+	}
+
+	private void drawFronts(GuiGraphicsExtractor graphics, MenuNet.@Nullable Info i, int rx, int ry, int rw, int bottom) {
+		if (i == null || i.fronts().isEmpty()) {
+			Ui.line(graphics, this.font, Component.translatable(i != null && i.sworn() ? "menu.jaymoskingdoms.faction.no_wars" : "menu.jaymoskingdoms.faction.no_wars.unsworn"),
+				rx, ry, rw, Ui.DIM);
+			return;
+		}
+		int n = 0;
+		for (MenuNet.Front f : i.fronts()) {
+			if (ry + FRONT_ROW > bottom) {
+				break;
+			}
+			Ui.row(graphics, rx - 2, ry - 2, rx + rw, ry + FRONT_ROW - 3, n++, false);
+			graphics.fill(rx, ry + 1, rx + 5, ry + 6, 0xFF000000 | f.color());
+			Component state = Component.translatable(f.active() ? "menu.jaymoskingdoms.faction.war.under_way" : "menu.jaymoskingdoms.faction.war.warmup");
+			int stateW = this.font.width(state);
+			Ui.line(graphics, this.font, Component.literal(f.enemy()), rx + 8, ry, rw - stateW - 12, Ui.TEXT);
+			graphics.text(this.font, state, rx + rw - stateW - 1, ry, f.active() ? WAR : RIVAL, false);
+			Component detail = f.offer() == DiplomacyNet.THEIR_OFFER ? Component.translatable("menu.jaymoskingdoms.faction.war.their_offer")
+				: f.offer() == DiplomacyNet.OUR_OFFER ? Component.translatable("menu.jaymoskingdoms.faction.war.our_offer")
+				: f.active() ? Component.translatable("menu.jaymoskingdoms.faction.war.score", f.minutes(), f.ours(), f.theirs())
+				: Component.translatable("menu.jaymoskingdoms.faction.war.begins", f.minutes());
+			Ui.line(graphics, this.font, detail, rx + 8, ry + 10, rw - 10, f.offer() == DiplomacyNet.THEIR_OFFER ? Ui.GOOD : Ui.DIM);
+			ry += FRONT_ROW;
 		}
 	}
 }

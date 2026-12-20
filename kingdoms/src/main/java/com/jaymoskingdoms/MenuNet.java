@@ -6,12 +6,16 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.jaymoskingdoms.money.Money;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.7.649) What Jaymo's Powers' character menu needs from the server that the client doesn't already hold (the client
@@ -24,6 +28,12 @@ public final class MenuNet {
 	static final int MAX_PLACES = 48;
 	/** The most relations sent. */
 	static final int MAX_RELATIONS = 16;
+	/** The most names sent for your reputation, and wars for your realm's. */
+	static final int MAX_REPUTATIONS = 24, MAX_FRONTS = 6;
+	/** What the Faction tab asks of the server ({@link Act}): leave your realm, pay into its treasury, join its war party. */
+	public static final int LEAVE = 0, DEPOSIT = 1, JOIN_WAR = 2;
+	/** The amounts (silver) the Faction tab offers to pay into the treasury. */
+	public static final int[] DEPOSITS = {10, 50, 100, 500};
 
 	/** A settlement on the map: its name, colour (RGB) and seat. */
 	public record Place(String name, int color, BlockPos seat) {
@@ -33,13 +43,29 @@ public final class MenuNet {
 	public record Tie(String name, int color, String relation) {
 	}
 
+	/** What a faction thinks of you: its name, colour, and your reputation with it ({@link Reputation}). */
+	public record Name(String name, int color, int reputation) {
+	}
+
+	/**
+	 * One of your realm's wars: the enemy at the head of the other side, whether it's under way (else the warm-up), the
+	 * minutes until it starts or at most until it ends, each side's score, and the peace offer standing
+	 * ({@link DiplomacyNet#NO_OFFER}, {@link DiplomacyNet#OUR_OFFER}, {@link DiplomacyNet#THEIR_OFFER}).
+	 */
+	public record Front(String enemy, int color, boolean active, int minutes, int ours, int theirs, int offer) {
+	}
+
 	/**
 	 * Server → player. {@code sworn}: whether the rest of the faction fields mean anything. {@code kind}: its
 	 * {@link FactionType#key}; {@code rank}: your {@link Rank#key}; {@code next}: the standing the next rank takes (-1 at
 	 * the top); {@code overlord}: the realm it answers to ("" none); {@code here}: you stand in the settlements' world.
+	 * (Andy's pick w1) {@code names}: what the factions you know think of you (yours first); {@code fronts}: your realm's
+	 * wars; {@code canJoin}: a war of your side is under way, so its war party may take you; {@code oath}: the horde you're
+	 * sworn to, if any ("" none); {@code purse}: the coin you carry, worded.
 	 */
 	public record Info(boolean sworn, String name, String kind, int color, String rank, int standing, int next, int members, int population,
-		long treasury, String overlord, List<Tie> ties, List<Place> places, boolean here, long allowance) implements CustomPacketPayload {
+		long treasury, String overlord, List<Tie> ties, List<Place> places, boolean here, long allowance, List<Name> names, List<Front> fronts,
+		boolean canJoin, String oath, Component purse) implements CustomPacketPayload {
 		public static final Type<Info> TYPE = new Type<>(JaymosKingdoms.id("menu_info"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Info> CODEC = CustomPacketPayload.codec(Info::write, Info::read);
 
@@ -69,6 +95,25 @@ public final class MenuNet {
 			}
 			buf.writeBoolean(here);
 			buf.writeVarLong(allowance);
+			buf.writeVarInt(names.size());
+			for (Name n : names) {
+				buf.writeUtf(n.name);
+				buf.writeInt(n.color);
+				buf.writeVarInt(n.reputation + REPUTATION_SHIFT);
+			}
+			buf.writeVarInt(fronts.size());
+			for (Front f : fronts) {
+				buf.writeUtf(f.enemy);
+				buf.writeInt(f.color);
+				buf.writeBoolean(f.active);
+				buf.writeVarInt(f.minutes);
+				buf.writeVarInt(f.ours);
+				buf.writeVarInt(f.theirs);
+				buf.writeVarInt(f.offer);
+			}
+			buf.writeBoolean(canJoin);
+			buf.writeUtf(oath);
+			ComponentSerialization.STREAM_CODEC.encode(buf, purse);
 		}
 
 		private static Info read(RegistryFriendlyByteBuf buf) {
@@ -89,7 +134,23 @@ public final class MenuNet {
 			for (int i = 0; i < n; i++) {
 				places.add(new Place(buf.readUtf(), buf.readInt(), buf.readBlockPos()));
 			}
-			return new Info(sworn, name, kind, color, rank, standing, next, members, population, treasury, overlord, ties, places, buf.readBoolean(), buf.readVarLong());
+			boolean here = buf.readBoolean();
+			long allowance = buf.readVarLong();
+			n = buf.readVarInt();
+			List<Name> names = new ArrayList<>();
+			for (int i = 0; i < n; i++) {
+				names.add(new Name(buf.readUtf(), buf.readInt(), buf.readVarInt() - REPUTATION_SHIFT));
+			}
+			n = buf.readVarInt();
+			List<Front> fronts = new ArrayList<>();
+			for (int i = 0; i < n; i++) {
+				fronts.add(new Front(buf.readUtf(), buf.readInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+			}
+			boolean canJoin = buf.readBoolean();
+			String oath = buf.readUtf();
+			Component purse = ComponentSerialization.STREAM_CODEC.decode(buf);
+			return new Info(sworn, name, kind, color, rank, standing, next, members, population, treasury, overlord, ties, places, here, allowance, names, fronts,
+				canJoin, oath, purse);
 		}
 
 		@Override
@@ -121,6 +182,24 @@ public final class MenuNet {
 		}
 	}
 
+	/** Player → server: leave your realm ({@link #LEAVE}), pay {@code amount} silver into its treasury ({@link #DEPOSIT}), or join its war party ({@link #JOIN_WAR}). */
+	public record Act(int action, int amount) implements CustomPacketPayload {
+		public static final Type<Act> TYPE = new Type<>(JaymosKingdoms.id("menu_act"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Act> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.action);
+				buf.writeVarInt(p.amount);
+			}, buf -> new Act(buf.readVarInt(), buf.readVarInt()));
+
+		@Override
+		public Type<Act> type() {
+			return TYPE;
+		}
+	}
+
+	/** Reputation runs from -1000; it's sent shifted to stay a small positive number. */
+	static final int REPUTATION_SHIFT = 1000;
+
 	private MenuNet() {
 	}
 
@@ -128,6 +207,7 @@ public final class MenuNet {
 		PayloadTypeRegistry.clientboundPlay().register(Info.TYPE, Info.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Withdraw.TYPE, Withdraw.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
 		// (loads Withdrawals, so its saved attachment is registered before any world loads)
 		Withdrawals.register();
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, context) -> send(context.player()));
@@ -135,6 +215,32 @@ public final class MenuNet {
 			Withdrawals.draw(context.player(), payload.silver());
 			send(context.player());
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (payload, context) -> {
+			act(context.player(), payload);
+			send(context.player());
+		});
+	}
+
+	/** (Andy's pick w1) What the Faction tab asked: the same as the operators' leave, deposit and war join commands do; the outcome on the action bar. */
+	private static void act(ServerPlayer player, Act act) {
+		Component said;
+		if (act.action() == LEAVE) {
+			said = KingdomCommands.leave(player).message();
+		} else if (act.action() == DEPOSIT) {
+			boolean offered = false;
+			for (int d : DEPOSITS) {
+				offered |= d == act.amount();
+			}
+			if (!offered) {
+				return;
+			}
+			said = KingdomCommands.deposit(player, act.amount()).message();
+		} else if (act.action() == JOIN_WAR) {
+			said = WarParties.join(Factions.level(player.level().getServer()), player).message();
+		} else {
+			return;
+		}
+		player.sendSystemMessage(said, true);
 	}
 
 	private static void send(ServerPlayer player) {
@@ -154,8 +260,13 @@ public final class MenuNet {
 			}
 		}
 		Faction f = Factions.of(server, player.getUUID());
+		List<Name> names = names(server, player, f);
+		Faction oath = HordeCity.oathOf(server, player.getUUID());
+		Component purse = Money.text(player, Money.count(player));
+		boolean canJoin = WarParties.canJoin(server, player);
 		if (f == null) {
-			ServerPlayNetworking.send(player, new Info(false, "", "", 0, "", 0, -1, 0, 0, 0L, "", List.of(), places, here, 0L));
+			ServerPlayNetworking.send(player, new Info(false, "", "", 0, "", 0, -1, 0, 0, 0L, "", List.of(), places, here, 0L, names, List.of(), canJoin,
+				oath == null ? "" : oath.name(), purse));
 			return;
 		}
 		Faction.Member me = f.members().get(player.getUUID());
@@ -186,6 +297,58 @@ public final class MenuNet {
 		}
 		ServerPlayNetworking.send(player, new Info(true, f.name(), f.type().key(), f.styleColor(server).getTextureDiffuseColor() & 0xFFFFFF, rank.key(),
 			standing, next, f.members().size(), f.holdings().population(), f.treasury(), over == null ? "" : over.name(), ties, places, here,
-			me != null && Withdrawals.lord(me) ? Withdrawals.allowance(player, f) : 0L));
+			me != null && Withdrawals.lord(me) ? Withdrawals.allowance(player, f) : 0L, names, fronts(server, f), canJoin, oath == null ? "" : oath.name(), purse));
+	}
+
+	/** What the factions {@code player} has a name with think of them ({@code mine} first, then the strongest feelings), as {@code /kingdom reputation} listed it. */
+	private static List<Name> names(MinecraftServer server, ServerPlayer player, @Nullable Faction mine) {
+		List<Name> out = new ArrayList<>();
+		Map<String, Integer> known = player.getAttachedOrElse(Reputation.REPUTATION, Map.of());
+		List<Faction> factions = new ArrayList<>();
+		for (String key : known.keySet()) {
+			int id;
+			try {
+				id = Integer.parseInt(key);
+			} catch (NumberFormatException ex) {
+				continue;
+			}
+			Faction k = Factions.get(server, id);
+			if (k != null && !k.fallen() && (mine == null || k.id() != mine.id())) {
+				factions.add(k);
+			}
+		}
+		factions.sort(Comparator.comparingInt(k -> -Math.abs(Reputation.get(player, k.id()))));
+		if (mine != null) {
+			factions.addFirst(mine);
+		}
+		for (Faction k : factions) {
+			if (out.size() >= MAX_REPUTATIONS) {
+				break;
+			}
+			out.add(new Name(k.name(), k.styleColor(server).getTextureDiffuseColor() & 0xFFFFFF, Reputation.get(player, k.id())));
+		}
+		return out;
+	}
+
+	/** {@code f}'s wars, as the war's status told them: the enemy, warm-up or under way, minutes, scores and any peace offer. */
+	private static List<Front> fronts(MinecraftServer server, Faction f) {
+		List<Front> out = new ArrayList<>();
+		long now = Factions.level(server).getGameTime();
+		for (WarData.War w : Wars.warsOf(server, f.id())) {
+			if (out.size() >= MAX_FRONTS) {
+				break;
+			}
+			int mine = Wars.sideOf(server, w, f.id());
+			Faction enemy = Factions.get(server, Wars.otherSide(w, mine));
+			if (enemy == null) {
+				continue;
+			}
+			WarData.Side us = w.side(mine), them = w.other(mine);
+			int minutes = (int)((w.active() ? Math.max(0L, w.startsAt() + Wars.maxTicks(server, w) - now) : Math.max(0L, w.startsAt() - now)) / 1200L);
+			int offer = w.offerFrom() < 0 ? DiplomacyNet.NO_OFFER : w.offerFrom() == mine ? DiplomacyNet.OUR_OFFER : DiplomacyNet.THEIR_OFFER;
+			out.add(new Front(enemy.name(), enemy.styleColor(server).getTextureDiffuseColor() & 0xFFFFFF, w.active(), minutes, us == null ? 0 : us.score(),
+				them == null ? 0 : them.score(), offer));
+		}
+		return out;
 	}
 }

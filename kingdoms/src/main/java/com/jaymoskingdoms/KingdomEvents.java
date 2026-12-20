@@ -805,8 +805,10 @@ public final class KingdomEvents {
 		if (WarChest.audience(player, folk, faction)) {
 			return true;
 		}
-		// (0.7.519) a sovereign's own steward opens the ruler's desk (the old audience stays if their game can't show it)
-		if (Rulers.is(folk) && Crowns.rules(server, faction, player.getUUID()) && RulersDesk.open(player, faction)) {
+		// (0.7.519) a sovereign's own steward opens the ruler's desk (the old audience stays if their game can't show it);
+		// (Andy's pick w1) and so does a lord's own ruler, for war and peace
+		if (Rulers.is(folk) && (Crowns.rules(server, faction, player.getUUID()) || RulersDesk.lord(server, faction, player.getUUID()))
+			&& RulersDesk.open(player, faction)) {
 			return true;
 		}
 		int rep = Reputation.get(player, faction.id());

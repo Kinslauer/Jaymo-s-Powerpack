@@ -13,9 +13,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * War between realms (kingdoms and fiefdoms). A realm declares war (its NPC king on his own, out of rivalry with a
- * weaker neighbour, or a member lord with {@code /kingdom war declare}); after a day's warm-up, announced to everyone,
+ * weaker neighbour, or a member lord at the ruler's desk, {@link RulersDesk}); after a day's warm-up, announced to everyone,
  * the relation becomes {@link Relation#WAR}. Each side is a <b>principal</b> realm and every fiefdom beneath it: vassals
  * follow their overlord into its wars, and an overlord defends its vassals (a war declared by or on a fiefdom is its
  * overlord's). While it lasts, construction stops on both sides ({@link Economy#atPeace}), their fighting folk attack
@@ -942,14 +940,12 @@ public final class Wars {
 		WarData.updateWar(server, war.id(), w -> w.withOffer(by, now));
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.war.peace.offered", name(server, by), name(server, to),
 			preview(server, war), (int)(OFFER_TICKS / 1200L)).withStyle(ChatFormatting.YELLOW));
-		String command = "/kingdom war peace accept " + name(server, by);
+		// (Andy's pick w1) the lords on the other side answer it at their ruler's desk (RulersDesk), not by a command
 		for (Faction f : members(server, to)) {
 			for (UUID id : f.members().keySet()) {
 				ServerPlayer lord = server.getPlayerList().getPlayer(id);
 				if (lord != null && isLord(f, id)) {
-					lord.sendSystemMessage(Component.translatable("message.jaymoskingdoms.war.peace.click").withStyle(style -> style
-						.withColor(ChatFormatting.GREEN).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand(command))
-						.withHoverEvent(new HoverEvent.ShowText(Component.literal(command)))));
+					lord.sendSystemMessage(Component.translatable("message.jaymoskingdoms.war.peace.at_desk", name(server, by)).withStyle(ChatFormatting.GREEN));
 				}
 			}
 		}
