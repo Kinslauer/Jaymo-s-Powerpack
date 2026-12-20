@@ -1,0 +1,13 @@
+{
+  "camp.jaymoskingdoms.tier.realm.1": "Realm seat",
+  "camp.jaymoskingdoms.tier.realm.2": "Walled seat",
+  "camp.jaymoskingdoms.tier.realm.3": "Walled city",
+  "camp.jaymoskingdoms.tier.realm.4": "Fortified city",
+  "message.jaymoskingdoms.town.realm.2": "%1$s has outgrown its open ground: a stone wall will rise round it, a stretch every day, with towers at its gates.",
+  "message.jaymoskingdoms.town.realm.3": "%1$s pushes its walls out again: a new ring of stone round all it has built, its old gates cut through.",
+  "message.jaymoskingdoms.town.realm.4": "%1$s is a fortified city now, a third ring of walls and towers rising round it.",
+  "realm_walls.jaymoskingdoms.menu.on": "Stop raising the town walls",
+  "realm_walls.jaymoskingdoms.menu.off": "Raise walls round the town as it grows",
+  "realm_walls.jaymoskingdoms.words.on": "As you say. The walls of %1$s will go out again as the town grows, a stretch a day.",
+  "realm_walls.jaymoskingdoms.words.off": "As you say. The walls of %1$s stay as they stand; no new ring goes up."
+}

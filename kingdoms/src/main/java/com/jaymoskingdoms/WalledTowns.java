@@ -29,10 +29,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -40,6 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -49,7 +53,19 @@ import org.jspecify.annotations.Nullable;
  * outer wall round the settlement, one arc a day, never over anything a player placed or anything built; once it closes,
  * gates are cut in the old ring and roads run gate to gate; new buildings go into the band between the walls, laid out
  * by the same angle-slot planner ({@link Hordes#layout}), and the town claims the land it has grown over and takes in
- * newcomers up to its folk cap. Kingdoms and fiefdoms keep their open growth: nothing here touches them.
+ * newcomers up to its folk cap. NPC kingdoms and fiefdoms keep their open growth: nothing here touches them.
+ *
+ * <p><b>Player realms.</b> A kingdom or fiefdom whose crown a player wears ({@link Crowns#sovereign}) walls itself in as
+ * it grows too ({@link Kind#REALM}, {@link #walls}): realm seat, walled seat, walled city, fortified city. Its tiers come
+ * from its own growth, not a village's purse ({@link #REALM_FOLK}, {@link #REALM_BUILDINGS}, {@link #REALM_STONE}; what
+ * the next one still needs: {@link #nextNeeds}). Its rings have no fixed radius: each is laid out when the tier is
+ * reached, outside everything it has (its castle, its buildings and projects, its lords' plots, players' houses, the
+ * rectangle wall its builders may have put up), with room left inside for its builders ({@link Planner}), who from then
+ * on build only inside the newest ring ({@link #plannable}). Its walls are stone, with a tower each side of all four gates
+ * and one on each diagonal; every tower's top is a post for the realm's archers ({@link WallArchers}), and new posts open
+ * places for archers to be taken on. Each arc takes its share of the tier's stone from the realm's stores. No newcomers,
+ * golems or band buildings: a realm grows by its own builders. The ruler turns it off and on with the steward's
+ * property menu ({@link Landlord}); saved in the realm's {@link Town} ({@link Town#off}).
  *
  * <p>Each kind has its own wall, caps and rules ({@link Kind}). A village's wall is a log palisade in its land's own wood;
  * a village of a <i>richer kingdom</i> ({@link Wealth}: its overlord realm, or the realm nearest, prosperous or better when
@@ -102,12 +118,32 @@ final class WalledTowns {
 	static final int HOME_MARGIN = 4;
 	/** (0.7.490) The settlement's own builders ({@link Planner}) keep this far inside a walled town's newest wall. */
 	static final int PLAN_MARGIN = 4;
+	/**
+	 * A player realm's tiers (index: the tier it leaves, 1 to 3): the villagers living in it ({@link Faction.Holdings#population}),
+	 * its finished buildings standing ({@link Works.Site#built}, its old rectangle wall's pieces not counted), and the stone in
+	 * its stores (cobblestone and the like) for the next ring, taken an arc's share at a time as the ring goes up.
+	 */
+	static final int[] REALM_FOLK = {10, 18, 26, 0}, REALM_BUILDINGS = {8, 16, 26, 0}, REALM_STONE = {96, 160, 224, 0};
+	/**
+	 * A realm ring's room past the furthest thing it walls in, its least radius, the least it steps out past the ring before,
+	 * and the most (past that it stops climbing: its walls are as wide as its land runs).
+	 */
+	static final int REALM_ROOM = 16, REALM_LEAST = 32, REALM_STEP = 16, REALM_MOST = 112;
+	/** Room kept round each of the keep's points (throne, gate, hall, panic room) when a realm's ring is laid out: the castle round them. */
+	static final int KEEP_ROOM = 20;
+	/** A realm claims its land this far past its new ring (blocks). */
+	static final int REALM_CLAIM_MARGIN = 8;
 	// ================================================================================================================
 
 	/** Which way a settlement builds. */
 	enum Kind {
 		VILLAGE("village", VILLAGE_WALL, VILLAGE_FOLK, VILLAGE_POP, VILLAGE_BUILDINGS, VILLAGE_AGE, VILLAGE_COST),
-		BLOSSOM("blossom", BLOSSOM_WALL, BLOSSOM_FOLK, BLOSSOM_POP, BLOSSOM_BUILDINGS, BLOSSOM_AGE, BLOSSOM_COST);
+		BLOSSOM("blossom", BLOSSOM_WALL, BLOSSOM_FOLK, BLOSSOM_POP, BLOSSOM_BUILDINGS, BLOSSOM_AGE, BLOSSOM_COST),
+		/**
+		 * A player's realm: its rings' radii are laid out as it grows ({@link Town#rings}), never read from {@code wall};
+		 * {@code pop}, {@code buildings} and {@code cost} are its folk, buildings and stone ({@link WalledTowns#REALM_FOLK}).
+		 */
+		REALM("realm", new int[] {0, 0, 0, 0}, new int[] {0, 0, 0, 0}, REALM_FOLK, REALM_BUILDINGS, new int[] {0, 0, 0, 0}, REALM_STONE);
 
 		final String id;
 		final int[] wall, folk, pop, buildings, age, cost;
@@ -132,10 +168,12 @@ final class WalledTowns {
 	 * the band buildings raised (or skipped), whether the old ring has its gates and roads, whether this tier's wall is
 	 * stone, its {@code purse}, {@code born} (the day it was first seen), {@code lastDay} (the last day its accounts were
 	 * done), {@code folk} (the most villagers last seen at home) and {@code gate} (the way its front looks: a horizontal
-	 * data value 0 to 3, or -1 for none chosen yet).
+	 * data value 0 to 3, or -1 for none chosen yet). A player realm's: {@code rings}, each of its walls' radius, tier 2's
+	 * first; {@code off}, its ruler has stopped its walling.
 	 */
-	record Town(int tier, long since, int arcs, int built, boolean opened, boolean stone, long purse, long born, long lastDay, int folk, int gate) {
-		static final Town START = new Town(1, 0L, ARCS, 0, true, false, 0L, -1L, -1L, 0, -1);
+	record Town(int tier, long since, int arcs, int built, boolean opened, boolean stone, long purse, long born, long lastDay, int folk, int gate,
+		List<Integer> rings, boolean off) {
+		static final Town START = new Town(1, 0L, ARCS, 0, true, false, 0L, -1L, -1L, 0, -1, List.of(), false);
 		static final Codec<Town> CODEC = RecordCodecBuilder.create(i -> i.group(
 				Codec.INT.optionalFieldOf("tier", 1).forGetter(Town::tier),
 				Codec.LONG.optionalFieldOf("since", 0L).forGetter(Town::since),
@@ -147,31 +185,44 @@ final class WalledTowns {
 				Codec.LONG.optionalFieldOf("born", -1L).forGetter(Town::born),
 				Codec.LONG.optionalFieldOf("last_day", -1L).forGetter(Town::lastDay),
 				Codec.INT.optionalFieldOf("folk", 0).forGetter(Town::folk),
-				Codec.INT.optionalFieldOf("gate", -1).forGetter(Town::gate))
+				Codec.INT.optionalFieldOf("gate", -1).forGetter(Town::gate),
+				Codec.INT.listOf().optionalFieldOf("rings", List.of()).forGetter(Town::rings),
+				Codec.BOOL.optionalFieldOf("off", false).forGetter(Town::off))
 			.apply(i, Town::new));
 
 		Town withArcs(int arcs) {
-			return new Town(this.tier, this.since, arcs, this.built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate);
+			return new Town(this.tier, this.since, arcs, this.built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate,
+				this.rings, this.off);
 		}
 
 		Town withBuilt(int built) {
-			return new Town(this.tier, this.since, this.arcs, built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate);
+			return new Town(this.tier, this.since, this.arcs, built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate,
+				this.rings, this.off);
 		}
 
 		Town withOpened() {
-			return new Town(this.tier, this.since, this.arcs, this.built, true, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate);
+			return new Town(this.tier, this.since, this.arcs, this.built, true, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate,
+				this.rings, this.off);
 		}
 
 		Town withPurse(long purse) {
-			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, Math.max(0L, purse), this.born, this.lastDay, this.folk, this.gate);
+			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, Math.max(0L, purse), this.born, this.lastDay, this.folk, this.gate,
+				this.rings, this.off);
 		}
 
 		Town withDay(long born, long lastDay, int folk) {
-			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, this.purse, born, lastDay, folk, this.gate);
+			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, this.purse, born, lastDay, folk, this.gate,
+				this.rings, this.off);
+		}
+
+		Town withOff(boolean off) {
+			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, this.gate,
+				this.rings, off);
 		}
 
 		Town withGate(int gate) {
-			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, gate);
+			return new Town(this.tier, this.since, this.arcs, this.built, this.opened, this.stone, this.purse, this.born, this.lastDay, this.folk, gate,
+				this.rings, this.off);
 		}
 	}
 
@@ -254,6 +305,130 @@ final class WalledTowns {
 		return town(server, id).tier();
 	}
 
+	/**
+	 * {@code f}'s wall tier: 1 (no wall) to 4. A village's or a player realm's as it has grown ({@link Kind}); 1 for any
+	 * other faction. For a later growth ladder in the Faction tab (and {@link #nextNeeds}).
+	 */
+	public static int tier(Faction f) {
+		MinecraftServer server = Rulers.server();
+		return server == null ? 1 : tier(server, f);
+	}
+
+	/** {@link #tier(Faction)} on {@code server}. */
+	public static int tier(MinecraftServer server, Faction f) {
+		if (f.type().isRealm()) {
+			return f.fallen() ? 1 : realmTown(server, f).tier();
+		}
+		return grows(server, f) ? town(server, f.id()).tier() : 1;
+	}
+
+	/**
+	 * What player realm {@code f} still needs for its next wall tier: its folk, its finished buildings and the stone in its
+	 * stores, each as it has them and as the tier asks; and whether its newest wall is closed with its gates cut. Null for
+	 * anything but a realm whose crown a player wears.
+	 */
+	public static @Nullable Needs nextNeeds(Faction f) {
+		MinecraftServer server = Rulers.server();
+		return server == null ? null : nextNeeds(server, f);
+	}
+
+	/** {@link #nextNeeds(Faction)} on {@code server}. The stores are counted in its loaded storage. */
+	public static @Nullable Needs nextNeeds(MinecraftServer server, Faction f) {
+		if (!f.type().isRealm() || f.fallen() || Crowns.sovereign(server, f) == null) {
+			return null;
+		}
+		ServerLevel level = Factions.level(server);
+		Town t = realmTown(server, f);
+		int tier = t.tier();
+		int prev = t.rings().isEmpty() ? 0 : t.rings().getLast();
+		// (past the widest ring its land allows, it's at the top)
+		boolean top = tier >= Kind.REALM.tiers() || prev + REALM_STEP > REALM_MOST;
+		int at = Math.min(tier, Kind.REALM.tiers()) - 1;
+		return new Needs(tier, top, f.holdings().population(), top ? 0 : REALM_FOLK[at], buildings(server, f), top ? 0 : REALM_BUILDINGS[at],
+			top ? 0 : stone(level, f), top ? 0 : REALM_STONE[at], tier < 2 || t.arcs() >= ARCS && t.opened(), t.off());
+	}
+
+	/**
+	 * A player realm's next wall tier: {@code tier} (its tier now), {@code top} (no tier past it), what it has of each need
+	 * and what the next tier asks ({@code folk}, {@code buildings}, {@code stone}: 0 asked at the top), {@code wall} (its
+	 * newest wall is closed and its gates cut, or it has none yet) and {@code off} (its ruler has stopped its walling).
+	 */
+	public record Needs(int tier, boolean top, int folk, int folkNeeded, int buildings, int buildingsNeeded, int stone, int stoneNeeded, boolean wall,
+		boolean off) {
+		/** It climbs at its next day. */
+		public boolean ready() {
+			return !this.top && !this.off && this.wall && this.folk >= this.folkNeeded && this.buildings >= this.buildingsNeeded
+				&& this.stone >= this.stoneNeeded;
+		}
+	}
+
+	/** Player realm {@code f}'s finished buildings standing (its rectangle wall's pieces not counted). */
+	private static int buildings(MinecraftServer server, Faction f) {
+		int n = 0;
+		for (Works.Built b : Works.of(server, f.id()).built()) {
+			if (b.ruined() == 0L && !Enclosure.piece(b.entry())) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** Stone a realm's walls are raised from: cobblestone, cobbled deepslate, blackstone, stone. */
+	private static boolean wallStone(ItemStack stack) {
+		return stack.is(ItemTags.STONE_CRAFTING_MATERIALS) || stack.is(Items.STONE);
+	}
+
+	/** The wall stone in {@code f}'s stores (its loaded storage). */
+	private static int stone(ServerLevel level, Faction f) {
+		return Storage.count(level, f, WalledTowns::wallStone);
+	}
+
+	/** Takes {@code n} wall stone out of {@code f}'s stores (a kind at a time). */
+	private static void takeStone(ServerLevel level, Faction f, int n) {
+		for (int left = n, tries = 0; left > 0 && tries < 8; tries++) {
+			ItemStack taken = Storage.take(level, f, WalledTowns::wallStone, left);
+			if (taken.isEmpty()) {
+				return;
+			}
+			left -= taken.getCount();
+		}
+	}
+
+	/**
+	 * {@code f} is a player's realm that walls itself in as it grows: a standing kingdom or fiefdom whose crown a player
+	 * wears ({@link Crowns#sovereign}), its ruler not having turned its walling off ({@link Town#off}).
+	 */
+	static boolean walls(MinecraftServer server, Faction f) {
+		return f.type().isRealm() && !f.fallen() && Crowns.sovereign(server, f) != null && !town(server, f.id()).off();
+	}
+
+	/** Whether realm {@code f}'s ruler lets it wall itself in as it grows (on unless they turned it off). */
+	static boolean walling(MinecraftServer server, Faction f) {
+		return !town(server, f.id()).off();
+	}
+
+	/** Realm {@code f}'s ruler turns its walling on or off: off, no new ring and no more of the one going up; what stands stays. */
+	static void setWalling(MinecraftServer server, Faction f, boolean on) {
+		put(server, f.id(), realmTown(server, f).withOff(!on));
+	}
+
+	/**
+	 * Realm {@code f}'s record: a record whose rings don't match its tier (one kept from before it was a realm's) starts
+	 * afresh, its ruler's switch kept.
+	 */
+	private static Town realmTown(MinecraftServer server, Faction f) {
+		Town t = town(server, f.id());
+		return t.tier() >= 2 && t.rings().size() < t.tier() - 1 ? Town.START.withOff(t.off()) : t;
+	}
+
+	/** The radius of tier {@code tier}'s wall: a village's from its kind's table, a realm's as it was laid out ({@link Town#rings}; 0 for none). */
+	private static int wallOf(Kind kind, Town t, int tier) {
+		if (kind != Kind.REALM) {
+			return kind.wall[tier - 1];
+		}
+		return tier >= 2 && tier - 2 < t.rings().size() ? t.rings().get(tier - 2) : 0;
+	}
+
 	/** {@code f} is a village this class grows. (0.7.490) Never a haven: havens only trade, and grow for their output. */
 	static boolean grows(MinecraftServer server, Faction f) {
 		return f.type() == FactionType.VILLAGE && !f.fallen() && !Havens.is(server, f);
@@ -264,6 +439,9 @@ final class WalledTowns {
 	 * when one rises), so one founded outside the cherry groves stays one after a restart; the land decides the rest.
 	 */
 	static Kind kind(ServerLevel level, Faction f) {
+		if (f.type().isRealm()) {
+			return Kind.REALM;
+		}
 		return BLOSSOMS.computeIfAbsent(f.id(), x -> town(level.getServer(), x).gate() >= 0 || BlossomVillages.blossom(level, f))
 			? Kind.BLOSSOM : Kind.VILLAGE;
 	}
@@ -294,9 +472,12 @@ final class WalledTowns {
 		return level.getEntitiesOfClass(Villager.class, home(f, kind, tier), Villager::isAlive).size() >= kind.folk[tier - 1];
 	}
 
-	/** (0.7.490) Village {@code f} has climbed past tier 1: its own rings wall it in, not the builders' rectangle ({@link Enclosure}). */
+	/**
+	 * (0.7.490) Village {@code f}, or a player realm walling itself in ({@link #walls}), has climbed past tier 1: its own
+	 * rings wall it in, not the builders' rectangle ({@link Enclosure}).
+	 */
 	static boolean walled(MinecraftServer server, Faction f) {
-		return grows(server, f) && tier(server, f.id()) >= 2;
+		return grows(server, f) ? tier(server, f.id()) >= 2 : walls(server, f) && tier(server, f) >= 2;
 	}
 
 	/**
@@ -341,8 +522,8 @@ final class WalledTowns {
 
 	/** The wall radius it has built round itself so far, or is building (0 at tier 1: no wall). */
 	static int radius(ServerLevel level, Faction f) {
-		int tier = tier(level.getServer(), f.id());
-		return tier < 2 ? 0 : kind(level, f).wall[tier - 1];
+		Town t = f.type().isRealm() ? realmTown(level.getServer(), f) : town(level.getServer(), f.id());
+		return t.tier() < 2 ? 0 : wallOf(kind(level, f), t, t.tier());
 	}
 
 	/** The lang key of village {@code f}'s tier name ("Walled town"...), or null for any other faction. */
@@ -421,6 +602,38 @@ final class WalledTowns {
 				step(level, fresh, false);
 			}
 		}
+		// the player realms walling themselves in: the same day's look and one thing built a look
+		for (Faction f : Factions.all(server)) {
+			if (!walls(server, f)) {
+				continue;
+			}
+			if (town(server, f.id()).lastDay() != today) {
+				realmDay(level, f, today);
+			}
+			Faction fresh = Factions.get(server, f.id());
+			if (fresh != null && walls(server, fresh) && com.jaymoskingdoms.Loaded.made(level, fresh.seat())) {
+				step(level, fresh, false);
+			}
+		}
+	}
+
+	/**
+	 * A player realm's day: its folk noted, and a tier up if it has what the next asks ({@link #nextNeeds}) and its seat is
+	 * loaded (its stores are counted there, and its ring is laid out round what stands).
+	 */
+	private static void realmDay(ServerLevel level, Faction f, long today) {
+		MinecraftServer server = level.getServer();
+		Town t = realmTown(server, f);
+		long born = t.born() < 0 ? today : t.born();
+		put(server, f.id(), t.withDay(born, today, f.holdings().population()));
+		Faction now = Factions.get(server, f.id());
+		if (now == null || !com.jaymoskingdoms.Loaded.made(level, now.seat())) {
+			return;
+		}
+		Needs needs = nextNeeds(server, now);
+		if (needs != null && needs.ready()) {
+			promote(level, now, town(server, f.id()), true);
+		}
 	}
 
 	/** A village's day: its purse filled from its folk, its newcomers and golems, and a tier up if it's ready. */
@@ -452,6 +665,28 @@ final class WalledTowns {
 		MinecraftServer server = level.getServer();
 		List<String> out = new ArrayList<>();
 		int tier = t.tier();
+		if (kind == Kind.REALM) {
+			Needs n = nextNeeds(server, f);
+			if (n == null || n.off()) {
+				out.add(n == null ? "not a player's realm" : "walling turned off by its ruler");
+			} else if (n.top()) {
+				out.add("already at the top tier");
+			} else {
+				if (!n.wall()) {
+					out.add("wall " + t.arcs() + "/" + ARCS + " arcs" + (t.arcs() >= ARCS ? ", gates not yet cut" : ""));
+				}
+				if (n.folk() < n.folkNeeded()) {
+					out.add("folk " + n.folk() + "/" + n.folkNeeded());
+				}
+				if (n.buildings() < n.buildingsNeeded()) {
+					out.add("buildings " + n.buildings() + "/" + n.buildingsNeeded());
+				}
+				if (n.stone() < n.stoneNeeded()) {
+					out.add("stone in stores " + n.stone() + "/" + n.stoneNeeded());
+				}
+			}
+			return out;
+		}
 		if (tier >= kind.tiers()) {
 			out.add("already at the top tier");
 			return out;
@@ -501,12 +736,27 @@ final class WalledTowns {
 		if (next > kind.tiers()) {
 			return;
 		}
-		// (the wall goes up in stone only in a richer kingdom's village; a Blossom village has its own way)
-		boolean stone = kind == Kind.VILLAGE && wealth(server, f).ordinal() >= STONE_WEALTH.ordinal();
+		boolean realm = kind == Kind.REALM;
+		List<Integer> rings = t.rings();
+		int claim = CLAIM_RADIUS[next - 1];
+		if (realm) {
+			// a player realm's ring is laid out now, round all it has, a step past its last
+			int r = ringFor(level, f, t);
+			int prev = t.rings().isEmpty() ? 0 : t.rings().getLast();
+			if (r < prev + REALM_STEP) {
+				return;
+			}
+			List<Integer> grown = new ArrayList<>(t.rings());
+			grown.add(r);
+			rings = List.copyOf(grown);
+			claim = (r + REALM_CLAIM_MARGIN + 15) / 16;
+		}
+		// (the wall goes up in stone only in a richer kingdom's village, and round a player's realm; a Blossom village has its own way)
+		boolean stone = realm || kind == Kind.VILLAGE && wealth(server, f).ordinal() >= STONE_WEALTH.ordinal();
 		long today = level.getGameTime() / Camps.DAY_TICKS;
-		put(server, f.id(), new Town(next, today, 0, 0, false, stone, t.purse(), t.born(), t.lastDay(), t.folk(), t.gate()));
+		put(server, f.id(), new Town(next, today, 0, 0, false, stone, t.purse(), t.born(), t.lastDay(), t.folk(), t.gate(), rings, t.off()));
 		PLANS.remove(f.id());
-		List<Long> more = KingdomEvents.claim(server, f.seat(), CLAIM_RADIUS[next - 1]);
+		List<Long> more = KingdomEvents.claim(server, f.seat(), claim);
 		Factions.update(server, f.id(), x -> {
 			Set<Long> claims = new LinkedHashSet<>(x.claims());
 			claims.addAll(more);
@@ -516,7 +766,7 @@ final class WalledTowns {
 			Component tierName = Component.translatable("camp.jaymoskingdoms.tier." + kind.id + "." + next);
 			Component message = Component.translatable("message.jaymoskingdoms.town." + kind.id + "." + next, f.name(), tierName)
 				.withStyle(ChatFormatting.GOLD);
-			if (next >= 3) {
+			if (next >= 3 && !realm) {
 				KingdomEvents.announce(server, message);
 			} else {
 				// (not in chat, Andy 2026-11-27: the crier cries it)
@@ -524,6 +774,88 @@ final class WalledTowns {
 			}
 		}
 		JaymosKingdoms.LOGGER.info("{} grew to tier {}", f.name(), next);
+	}
+
+	/**
+	 * The radius of player realm {@code f}'s next ring: past the furthest of everything it has near its seat (every
+	 * building, project and plot spoken for, players' houses among them, {@link Planner#taken}; its builders' rectangle
+	 * wall; its castle round the keep's points; the structure it grew from) by {@link #REALM_ROOM}, at least
+	 * {@link #REALM_LEAST} and {@link #REALM_STEP} past its last ring, and at most {@link #REALM_MOST}.
+	 */
+	private static int ringFor(ServerLevel level, Faction f, Town t) {
+		MinecraftServer server = level.getServer();
+		BlockPos seat = f.seat();
+		List<int[]> boxes = new ArrayList<>(Planner.taken(level, f));
+		List<Integer> rect = Works.of(server, f.id()).wall();
+		if (rect.size() == 4) {
+			int out = Enclosure.WALL_DEPTH + Enclosure.TOWER;
+			boxes.add(new int[] {rect.get(0) - out, rect.get(1) - out, rect.get(2) + out, rect.get(3) + out});
+		}
+		Castle.Keep keep = Factions.keep(server, f.id());
+		if (keep != null) {
+			for (BlockPos p : List.of(keep.throne(), keep.gate(), keep.hall(), keep.cellar())) {
+				boxes.add(new int[] {p.getX() - KEEP_ROOM, p.getZ() - KEEP_ROOM, p.getX() + KEEP_ROOM, p.getZ() + KEEP_ROOM});
+			}
+		}
+		Seats.Found found = Seats.structureAt(level, seat, holder -> true);
+		if (found.status() == Seats.Status.FOUND && found.start() != null) {
+			for (BoundingBox box : Seats.boxes(found.start())) {
+				boxes.add(new int[] {box.minX(), box.minZ(), box.maxX(), box.maxZ()});
+			}
+		}
+		double far = 0.0;
+		for (int[] b : boxes) {
+			// (only what lies near the seat: another settlement's buildings far off don't stretch the ring)
+			double nx = Math.max(b[0], Math.min(b[2], seat.getX())) - seat.getX(), nz = Math.max(b[1], Math.min(b[3], seat.getZ())) - seat.getZ();
+			if (nx * nx + nz * nz > (double)REALM_MOST * REALM_MOST) {
+				continue;
+			}
+			for (int x : new int[] {b[0], b[2]}) {
+				for (int z : new int[] {b[1], b[3]}) {
+					double dx = x + 0.5 - seat.getX(), dz = z + 0.5 - seat.getZ();
+					far = Math.max(far, Math.sqrt(dx * dx + dz * dz));
+				}
+			}
+		}
+		int prev = t.rings().isEmpty() ? 0 : t.rings().getLast();
+		int r = Math.max((int)Math.ceil(far) + REALM_ROOM, Math.max(REALM_LEAST, prev + REALM_STEP));
+		return Math.min(r, REALM_MOST);
+	}
+
+	/** {@code column} lies in (or next to) one of {@code boxes} ({minX, minZ, maxX, maxZ}). */
+	private static boolean inside(List<int[]> boxes, BlockPos column) {
+		int x = column.getX(), z = column.getZ();
+		for (int[] b : boxes) {
+			if (x >= b[0] - 1 && x <= b[2] + 1 && z >= b[1] - 1 && z <= b[3] + 1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * New tower tops ({@code posts}) are among realm {@code f}'s archers' posts ({@link WallArchers}, its keep's), and one
+	 * archer's place opens for every two, so the realm takes on archers to man them ({@link Economy}). Nothing without a keep.
+	 */
+	private static void post(MinecraftServer server, Faction f, List<BlockPos> posts) {
+		Castle.Keep keep = Factions.keep(server, f.id());
+		if (keep == null || posts.isEmpty()) {
+			return;
+		}
+		List<BlockPos> all = new ArrayList<>(keep.posts());
+		int added = 0;
+		for (BlockPos p : posts) {
+			if (!all.contains(p)) {
+				all.add(p.immutable());
+				added++;
+			}
+		}
+		if (added == 0) {
+			return;
+		}
+		Factions.putKeep(server, f.id(), new Castle.Keep(keep.throne(), keep.cellar(), keep.gate(), keep.hall(), List.copyOf(all)));
+		int archers = (added + 1) / 2;
+		Factions.update(server, f.id(), x -> x.withHoldings(x.holdings().adjustVacancy(Folk.ARCHER, archers)));
 	}
 
 	/** Newcomers move in up to the cap, and golems stand sworn at the gate. */
@@ -569,11 +901,17 @@ final class WalledTowns {
 		int arcs = all ? ARCS : (int)Math.min(ARCS, days);
 		Look look = look(level, f, kind, t);
 		if (t.arcs() < arcs) {
-			if (!all && t.purse() < ARC_COST) {
+			// (a player realm pays for each arc in stone from its stores, a village from its purse)
+			boolean realm = kind == Kind.REALM;
+			int stone = realm ? REALM_STONE[t.tier() - 2] / ARCS : 0;
+			if (!all && (realm ? stone(level, f) < stone : t.purse() < ARC_COST)) {
 				return false;
 			}
 			if (arc(level, f, kind, t, look, all)) {
-				put(server, f.id(), t.withArcs(t.arcs() + 1).withPurse(all ? t.purse() : t.purse() - ARC_COST));
+				if (realm && !all) {
+					takeStone(level, f, stone);
+				}
+				put(server, f.id(), t.withArcs(t.arcs() + 1).withPurse(all || realm ? t.purse() : t.purse() - ARC_COST));
 				return true;
 			}
 			return false;
@@ -701,7 +1039,10 @@ final class WalledTowns {
 
 	/** Raises the next arc of the tier's wall (false: not now, it's waiting on loaded ground or a player to leave). */
 	private static boolean arc(ServerLevel level, Faction f, Kind kind, Town t, Look look, boolean all) {
-		int r = kind.wall[t.tier() - 1];
+		int r = wallOf(kind, t, t.tier());
+		if (r <= 0) {
+			return false;
+		}
 		int arc = Hordes.arcNumber(t.arcs());
 		CampBuildings.Placer frame = new CampBuildings.Placer(f.seat(), gateOf(t, f), 0);
 		double mid = Math.toRadians(arc * 360.0 / ARCS);
@@ -718,6 +1059,8 @@ final class WalledTowns {
 		}
 		int floor = f.seat().getY();
 		double every = Math.toDegrees(POST_SPACING / (double)r);
+		// (a player realm's ring keeps off every building, project and plot, players' houses too, if any came near it)
+		List<int[]> kept = kind == Kind.REALM ? Planner.taken(level, f) : List.of();
 		for (int x = -r - 1; x <= r + 1; x++) {
 			for (int z = -r - 1; z <= r + 1; z++) {
 				double d = Math.sqrt(x * x + z * z);
@@ -725,7 +1068,7 @@ final class WalledTowns {
 					continue;
 				}
 				BlockPos column = frame.at(x, 0, z);
-				if (!Hordes.ours(level, f, column)) {
+				if (!Hordes.ours(level, f, column) || inside(kept, column)) {
 					continue;
 				}
 				int base = Hordes.ground(level, column);
@@ -750,11 +1093,39 @@ final class WalledTowns {
 				Hordes.ladder(level, f, frame, l[0], l[1], Direction.values()[l[2]], WALK_HIGH);
 			}
 		}
-		if (arc == 0) {
-			tower(level, f, frame, -GATE_HALF - 2, -r + 1, look);
-			tower(level, f, frame, GATE_HALF + 2, -r + 1, look);
+		if (kind == Kind.REALM) {
+			// a player realm's ring: a tower each side of every gate, one on each diagonal, their tops posts for its archers
+			List<BlockPos> posts = new ArrayList<>();
+			for (int[] at : realmTowers(r, arc)) {
+				BlockPos post = tower(level, f, frame, at[0], at[1], look, kept);
+				if (post != null) {
+					posts.add(post);
+				}
+			}
+			post(level.getServer(), f, posts);
+		} else if (arc == 0) {
+			tower(level, f, frame, -GATE_HALF - 2, -r + 1, look, List.of());
+			tower(level, f, frame, GATE_HALF + 2, -r + 1, look, List.of());
 		}
 		return true;
+	}
+
+	/**
+	 * The towers of a realm's ring of radius {@code r} in arc {@code arc} (town frame): in a gate's arc (0 the front, 2 the
+	 * right, 4 the back, 6 the left), one each side of the gate; in a diagonal arc, one in its middle.
+	 */
+	static List<int[]> realmTowers(int r, int arc) {
+		int side = GATE_HALF + 2, in = r - 1;
+		return switch (arc) {
+			case 0 -> List.of(new int[] {-side, -in}, new int[] {side, -in});
+			case 2 -> List.of(new int[] {in, -side}, new int[] {in, side});
+			case 4 -> List.of(new int[] {-side, in}, new int[] {side, in});
+			case 6 -> List.of(new int[] {-in, -side}, new int[] {-in, side});
+			default -> {
+				double a = Math.toRadians(arc * 360.0 / ARCS);
+				yield List.of(new int[] {(int)Math.round(Math.sin(a) * in), (int)Math.round(-Math.cos(a) * in)});
+			}
+		};
 	}
 
 	/**
@@ -810,21 +1181,27 @@ final class WalledTowns {
 		}
 	}
 
-	/** A gate tower (3 x 3, {@link #TOWER_HIGH} high) at town-frame {@code (x, z)}, on the land there. */
-	private static void tower(ServerLevel level, Faction f, CampBuildings.Placer frame, int x, int z, Look look) {
+	/**
+	 * A wall tower (3 x 3, {@link #TOWER_HIGH} high) at town-frame {@code (x, z)}, on the land there, kept off {@code kept}
+	 * ({minX, minZ, maxX, maxZ} each). Returns the spot on its top an archer stands on, or null if it couldn't stand there.
+	 */
+	private static @Nullable BlockPos tower(ServerLevel level, Faction f, CampBuildings.Placer frame, int x, int z, Look look, List<int[]> kept) {
 		BlockPos centre = frame.at(x, 0, z);
 		if (!Hordes.ours(level, f, centre)) {
-			return;
+			return null;
 		}
 		int base = Hordes.ground(level, centre, true);
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				BlockPos column = frame.at(x + dx, 0, z + dz);
+				if (inside(kept, column)) {
+					return null;
+				}
 				for (int y = 0; y <= TOWER_HIGH + 2; y++) {
 					BlockPos at = column.atY(base + y);
 					// (its own wall may already stand there: that's taken into the tower)
 					if (!Hordes.clearable(level, at) && !(look.part(level.getBlockState(at)) && !Placed.any(level, at))) {
-						return;
+						return null;
 					}
 				}
 			}
@@ -846,6 +1223,8 @@ final class WalledTowns {
 		// a lantern on top, and a slit in the town side
 		level.setBlock(frame.at(x, lift + TOWER_HIGH + 1, z), Blocks.LANTERN.defaultBlockState(), Hordes.QUIET);
 		level.setBlock(frame.at(x, lift + 5, z + 1), Blocks.AIR.defaultBlockState(), Hordes.QUIET);
+		// (beside the lantern, between the corner stakes: room for an archer to stand)
+		return frame.at(x, lift + TOWER_HIGH + 1, z + 1);
 	}
 
 	/**
@@ -854,7 +1233,9 @@ final class WalledTowns {
 	 * out from the settlement's heart.
 	 */
 	private static boolean open(ServerLevel level, Faction f, Kind kind, Town t, Look look) {
-		int old = t.tier() >= 3 ? kind.wall[t.tier() - 2] : 0, now = kind.wall[t.tier() - 1];
+		int old = t.tier() >= 3 ? wallOf(kind, t, t.tier() - 1) : 0, now = wallOf(kind, t, t.tier());
+		// (a player realm's roads keep off its buildings and its lords' plots)
+		List<int[]> kept = kind == Kind.REALM ? Planner.taken(level, f) : List.of();
 		CampBuildings.Placer frame = new CampBuildings.Placer(f.seat(), gateOf(t, f), 0);
 		// (the four ways out loaded from the heart to past the new wall, or it waits)
 		for (int[] end : new int[][] {{0, -now - 2}, {now + 2, 0}, {0, now + 2}, {-now - 2, 0}}) {
@@ -927,7 +1308,7 @@ final class WalledTowns {
 						default -> -across;
 					};
 					BlockPos column = frame.at(x, 0, z);
-					if (!Hordes.ours(level, f, column)) {
+					if (!Hordes.ours(level, f, column) || inside(kept, column)) {
 						continue;
 					}
 					BlockPos surface = column.atY(Hordes.ground(level, column) - 1);
@@ -1071,6 +1452,10 @@ final class WalledTowns {
 
 	/** Village {@code f}'s band plan for {@code tier} (worked out once, and the same every time for the same village). */
 	static List<IllagerBuildings.Spot> plan(ServerLevel level, Faction f, Kind kind, int tier) {
+		if (kind == Kind.REALM) {
+			// (a player realm raises no band of its own: its builders fill its rings, Planner)
+			return List.of();
+		}
 		Plan cached = PLANS.get(f.id());
 		if (cached != null && cached.tier() == tier) {
 			return cached.spots();
@@ -1086,6 +1471,9 @@ final class WalledTowns {
 	 * designs read its own land); null otherwise.
 	 */
 	private static @Nullable List<IllagerBuildings.Spot> planned(ServerLevel level, Faction f, Kind kind, int tier) {
+		if (kind == Kind.REALM) {
+			return List.of();
+		}
 		Plan cached = PLANS.get(f.id());
 		if (cached != null && cached.tier() == tier) {
 			return cached.spots();
@@ -1187,7 +1575,7 @@ final class WalledTowns {
 
 	// ---- the command (operators; debug: plain text) -------------------------------------------------------------------------------
 
-	/** {@code /kingdom town [tier [1-4] [now]]}: the nearest village's tier and progress; or move it to a tier. */
+	/** {@code /kingdom town [tier [1-4] [now]]}: the nearest village's (or walling player realm's) tier and progress; or move it to a tier. */
 	static LiteralArgumentBuilder<CommandSourceStack> command() {
 		return Commands.literal("town").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(WalledTowns::show)
 			.then(Commands.literal("tier").executes(WalledTowns::show)
@@ -1200,15 +1588,16 @@ final class WalledTowns {
 		ServerPlayer player = c.getSource().getPlayerOrException();
 		Faction best = null;
 		double bestDist = Double.MAX_VALUE;
-		for (Faction f : Factions.all(c.getSource().getServer(), FactionType.VILLAGE)) {
+		// (and the player realms walling themselves in)
+		for (Faction f : Factions.all(c.getSource().getServer())) {
 			double d = Raids.horizontal(f.seat(), player.blockPosition());
-			if (grows(c.getSource().getServer(), f) && d < bestDist) {
+			if ((grows(c.getSource().getServer(), f) || walls(c.getSource().getServer(), f)) && d < bestDist) {
 				best = f;
 				bestDist = d;
 			}
 		}
 		if (best == null) {
-			c.getSource().sendFailure(Component.literal("No standing village"));
+			c.getSource().sendFailure(Component.literal("No standing village or walling realm"));
 		}
 		return best;
 	}
@@ -1230,9 +1619,13 @@ final class WalledTowns {
 		Kind kind = kind(level, f);
 		StringBuilder out = new StringBuilder();
 		out.append(f.name()).append(": ").append(Component.translatable("camp.jaymoskingdoms.tier." + kind.id + "." + t.tier()).getString())
-			.append(" (tier ").append(t.tier()).append(", ").append(t.tier() < 2 ? "no wall" : "wall radius " + kind.wall[t.tier() - 1])
-			.append(", folk ").append(Math.max(t.folk(), f.holdings().population())).append('/').append(kind.folk[t.tier() - 1]).append(", purse ")
-			.append(t.purse()).append(", ").append(wealth(server, f).key()).append(" realm)");
+			.append(" (tier ").append(t.tier()).append(", ").append(t.tier() < 2 ? "no wall" : "wall radius " + wallOf(kind, t, t.tier()));
+		if (kind == Kind.REALM) {
+			out.append(", rings ").append(t.rings()).append(", stone in stores ").append(stone(level, f)).append(t.off() ? ", walling off" : "").append(')');
+		} else {
+			out.append(", folk ").append(Math.max(t.folk(), f.holdings().population())).append('/').append(kind.folk[t.tier() - 1]).append(", purse ")
+				.append(t.purse()).append(", ").append(wealth(server, f).key()).append(" realm)");
+		}
 		if (t.tier() >= 2) {
 			List<IllagerBuildings.Spot> band = planned(level, f, kind, t.tier());
 			String planned = band == null ? "?" : Integer.toString(band.size());
@@ -1262,7 +1655,9 @@ final class WalledTowns {
 		int goal = Math.min(target, kind.tiers());
 		Town t = town(server, id);
 		if (goal < t.tier()) {
-			put(server, id, new Town(goal, t.since(), ARCS, Integer.MAX_VALUE / 2, true, t.stone(), t.purse(), t.born(), t.lastDay(), t.folk(), t.gate()));
+			List<Integer> rings = List.copyOf(t.rings().subList(0, Math.min(t.rings().size(), goal - 1)));
+			put(server, id, new Town(goal, t.since(), ARCS, Integer.MAX_VALUE / 2, true, t.stone(), t.purse(), t.born(), t.lastDay(), t.folk(), t.gate(),
+				rings, t.off()));
 			PLANS.remove(id);
 		} else {
 			complete(level, id);
@@ -1271,7 +1666,12 @@ final class WalledTowns {
 				if (fresh == null) {
 					return 0;
 				}
+				int before = town(server, id).tier();
 				promote(level, fresh, town(server, id), true);
+				if (town(server, id).tier() == before) {
+					// (a realm with no room for a wider ring)
+					break;
+				}
 				if (town(server, id).tier() < goal || now) {
 					complete(level, id);
 				}

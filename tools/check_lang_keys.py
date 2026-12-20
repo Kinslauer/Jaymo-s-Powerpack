@@ -57,6 +57,10 @@ FAMILIES = [
 		'watch_out.run', 'watch_out.none'], ['0', '1', '2']]),
 	('cut_in.jaymoskingdoms.{0}.{1}.{2}', [['cut', 'left'], ['proud', 'hotheaded'], ['0', '1', '2']]),
 	('talk_open.jaymoskingdoms.matter.{0}', [['0', '1', '2', '3']]),
+	# WalledTowns: a player realm's wall tiers (Kind.REALM), and the steward's walling switch (Landlord)
+	('camp.jaymoskingdoms.tier.realm.{0}', [['1', '2', '3', '4']]),
+	('message.jaymoskingdoms.town.realm.{0}', [['2', '3', '4']]),
+	('realm_walls.jaymoskingdoms.{0}.{1}', [['menu', 'words'], ['on', 'off']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['thank_help', 'help_me', 'manage', 'watch_out', 'leave_me'], ['0', '1', '2', '3']]),
 	# Directions/HomeWay: Your Home on Ask the Way, nextInt(LINES = 3)
 	('directions.jaymoskingdoms.home.{0}.{1}', [['point', 'close', 'guide', 'arrive', 'rest', 'chat', 'walk.on', 'walk.far', 'walk.never',
