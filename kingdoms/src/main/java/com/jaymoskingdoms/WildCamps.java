@@ -116,6 +116,7 @@ final class WildCamps {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PENDING.clear();
 			REJECTED.clear();
+			ASKED.clear();
 			active = null;
 			nextAt = 0L;
 		});
@@ -172,10 +173,11 @@ final class WildCamps {
 		BlockPos at = s.at();
 		level.getChunkSource().addTicketWithRadius(HOLD, ChunkPos.containing(at), LAND);
 		int reach = LAND * 16 - 8;
-		if (!Loaded.made(level, at.getX() - reach, at.getZ() - reach, at.getX() + reach, at.getZ() + reach)) {
+		if (!Loaded.made(level, at.getX() - reach, at.getZ() - reach, at.getX() + reach, at.getZ() + reach) || villageStartsOwed(level, at)) {
 			if (now - activeSince > LAND_WAIT) {
-				// (its land is slow to come: another's turn, this one after)
+				// (its land is slow to come: another's turn, this one after; its village starts asked for again then)
 				PENDING.put(s.key(), s);
+				ASKED.clear();
 				active = null;
 			}
 			return;
@@ -289,12 +291,37 @@ final class WildCamps {
 	 * village's bell in the loaded land (a village that isn't a settlement yet, {@link RaisedCamps#free} has the rest).
 	 */
 	private static boolean villageNear(ServerLevel level, BlockPos at) {
-		BlockPos village = Scout.nearest(level, net.minecraft.tags.StructureTags.VILLAGE, at, 1);
+		BlockPos village = Scout.nearest(level, net.minecraft.tags.StructureTags.VILLAGE, at, 1, chunk -> farFrom(chunk, at), null);
 		if (village != null && flat(village, at) < (double)BELL_CLEAR * BELL_CLEAR) {
 			return true;
 		}
 		return bellNear(level, at);
 	}
+
+	/**
+	 * Whether a village start chunk near enough {@code at} to count ({@link #villageNear}) isn't made yet: its structure
+	 * starts are asked for in the background ({@link PoolPick#starts}), and the site waits for them. Foreseeing such a
+	 * village instead lays it out whole on the server thread: 10 s raising the barbarian camp Skarrot on the Deck (2026-12-20).
+	 */
+	private static boolean villageStartsOwed(ServerLevel level, BlockPos at) {
+		List<ChunkPos> unmade = new ArrayList<>();
+		Scout.nearest(level, net.minecraft.tags.StructureTags.VILLAGE, at, 1, chunk -> farFrom(chunk, at), unmade);
+		for (ChunkPos chunk : unmade) {
+			if (ASKED.add(chunk.pack())) {
+				PoolPick.starts(level, chunk);
+			}
+		}
+		return !unmade.isEmpty();
+	}
+
+	/** A village starting in {@code chunk} would be too far from {@code at} to count for {@link #villageNear}. */
+	private static boolean farFrom(ChunkPos chunk, BlockPos at) {
+		double reach = BELL_CLEAR + 16.0;
+		return flat(new BlockPos(chunk.getMiddleBlockX(), 0, chunk.getMiddleBlockZ()), at) > reach * reach;
+	}
+
+	/** Village start chunks whose starts were asked for this run (server thread only). */
+	private static final Set<Long> ASKED = new HashSet<>();
 
 	/** A village's bell within {@link #BELL_CLEAR} of {@code at}, looked for in the loaded land only. */
 	private static boolean bellNear(ServerLevel level, BlockPos at) {
