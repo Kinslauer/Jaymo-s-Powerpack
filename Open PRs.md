@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-20 12:34
+updated: 2026-12-20 13:56
 ---
 # Open PRs
 
-2 open, as of 2026-12-20 12:34. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-20 13:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3905](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3905) Combat: isolate problems (combat mode on strike/Tab, flick sides off, middle guard on F, short heavies held raised)
