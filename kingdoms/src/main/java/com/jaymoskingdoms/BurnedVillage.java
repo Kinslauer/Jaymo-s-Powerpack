@@ -84,22 +84,31 @@ final class BurnedVillage {
 					}
 					houses.add(home);
 					double angle = random.nextDouble() * Math.PI * 2;
-					for (int i = 0; i < 36 && houses.size() < count; i++) {
-						double a = angle + i * 2.4;
-						int distance = RADIUS - 6 * (i / 12);
-						House house = site(level, centre.offset((int)Math.round(Math.cos(a) * distance), 0,
-							(int)Math.round(Math.sin(a) * distance)), pool, random, houses);
-						if (house != null) {
-							houses.add(house);
-						}
-					}
+					ring(level, centre, pool, random, houses, count, angle);
 					if (houses.size() >= 4) {
-						return build(level, houses, town, random);
+						return build(level, houses, centre, pool, count, angle, town, random);
 					}
 				}
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Adds houses round {@code centre} up to {@code count}. They keep to the side away from the abandoned town (east), so the
+	 * town's streets and houses are seldom in their way; any that still are fail the ground check once the town stands.
+	 */
+	private static void ring(ServerLevel level, BlockPos centre, StructureTemplatePool pool, RandomSource random, List<House> houses,
+		int count, double angle) {
+		for (int i = 0; i < 36 && houses.size() < count; i++) {
+			double a = angle + i * 2.4;
+			int distance = RADIUS - 6 * (i / 12);
+			House house = site(level, centre.offset(-(int)Math.round(Math.abs(Math.cos(a)) * distance), 0,
+				(int)Math.round(Math.sin(a) * distance)), pool, random, houses);
+			if (house != null) {
+				houses.add(house);
+			}
+		}
 	}
 
 	private static @Nullable House site(ServerLevel level, BlockPos centre, StructureTemplatePool pool, RandomSource random, List<House> houses) {
@@ -113,27 +122,51 @@ final class BurnedVillage {
 				return null;
 			}
 		}
-		int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
-		for (int x = foot.minX(); x <= foot.maxX(); x++) {
-			for (int z = foot.minZ(); z <= foot.maxZ(); z++) {
-				int y = WaysideInns.groundY(level, x, z);
-				if (y == Integer.MIN_VALUE || !WrittenStarts.dryUnder(level, x, y, z, Hearthstead.RUIN_GROUND)) {
-					return null;
-				}
-				low = Math.min(low, y);
-				high = Math.max(high, y);
-				if (high - low > 2) {
-					return null;
-				}
-			}
+		int high = groundTop(level, foot);
+		if (high == Integer.MIN_VALUE) {
+			return null;
 		}
 		// The ground delta is the first air block over the grass. Fill low edges before placing.
 		int dy = high + 1 - Hearthstead.RUIN_GROUND;
 		return new House(piece, turn, new BlockPos(dx, dy, dz), foot.moved(0, dy, 0));
 	}
 
-	private static @Nullable Wake build(ServerLevel level, List<House> houses, BlockPos town, RandomSource random) {
+	/** The highest ground under {@code foot} if all of it is natural, dry and within two blocks of level; else MIN_VALUE. */
+	private static int groundTop(ServerLevel level, BoundingBox foot) {
+		int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+		for (int x = foot.minX(); x <= foot.maxX(); x++) {
+			for (int z = foot.minZ(); z <= foot.maxZ(); z++) {
+				int y = WaysideInns.groundY(level, x, z);
+				if (y == Integer.MIN_VALUE || !WrittenStarts.dryUnder(level, x, y, z, Hearthstead.RUIN_GROUND)) {
+					return Integer.MIN_VALUE;
+				}
+				low = Math.min(low, y);
+				high = Math.max(high, y);
+				if (high - low > 2) {
+					return Integer.MIN_VALUE;
+				}
+			}
+		}
+		return high;
+	}
+
+	private static @Nullable Wake build(ServerLevel level, List<House> planned, BlockPos centre, StructureTemplatePool pool, int count,
+		double angle, BlockPos town, RandomSource random) {
+		// The town goes up first. Any planned house it now stands on is dropped, and others are looked for in its place.
 		LifeStory.burningVillage(level, town);
+		List<House> houses = new ArrayList<>();
+		for (House h : planned) {
+			if (groundTop(level, h.box()) == h.box().minY() + Hearthstead.RUIN_GROUND - 1) {
+				houses.add(h);
+			}
+		}
+		if (houses.isEmpty()) {
+			House home = site(level, centre, pool, random, houses);
+			if (home != null) {
+				houses.add(home);
+			}
+		}
+		ring(level, centre, pool, random, houses, count, angle);
 		// These single-piece pools have no named jigsaw to attach to. Retain each element's own processors and turn.
 		for (House h : houses) {
 			WrittenStarts.levelGround(level, h.box(), h.box().minY() + Hearthstead.RUIN_GROUND - 1);
