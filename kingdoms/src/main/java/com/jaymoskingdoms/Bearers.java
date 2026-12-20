@@ -562,7 +562,7 @@ public final class Bearers {
 
 	/** A villager with nothing else on: not panicking, not talking to a player, not in a quarrel, a riot or a theft of its own. */
 	static boolean freeVillager(Villager v) {
-		return Comrades.target(v) == null && !McaCompat.panicking(v) && !Frights.alarmed(v) && !McaCompat.busy(v) && !Neighbours.meeting(v) && !Theft.rioting(v)
+		return Comrades.target(v) == null && !PlagueDoctors.is(v) && !McaCompat.panicking(v) && !Frights.alarmed(v) && !McaCompat.busy(v) && !Neighbours.meeting(v) && !Theft.rioting(v)
 			&& !busy(v) && !Looters.busy(v) && !Undertakers.busy(v) && !Gravediggers.busy(v) && !Sextons.busy(v);
 	}
 

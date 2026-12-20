@@ -382,7 +382,8 @@ public final class Murmur {
 		if (!v.isAlive() || v.isBaby() || Downed.isDowned(v) || sick(v)) {
 			return false;
 		}
-		if (v.getVillagerData().profession().is(VillagerProfession.CLERIC)) {
+		if (v.getVillagerData().profession().is(VillagerProfession.CLERIC) || PlagueDoctors.is(v)) {
+			// (a plague doctor come to a sick town cures it as a cleric does)
 			return true;
 		}
 		return v.getVillagerData().profession().unwrapKey().map(k -> k.identifier().getPath().contains("priest")).orElse(false);

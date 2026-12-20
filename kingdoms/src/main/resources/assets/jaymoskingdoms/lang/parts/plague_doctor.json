@@ -1,0 +1,17 @@
+{
+  "speech.jaymoskingdoms.plague_doctor.arrive.0": "Word reached me there's sickness here. Show me your sick.",
+  "speech.jaymoskingdoms.plague_doctor.arrive.1": "Keep your distance from the coughing ones. I'll see to them.",
+  "speech.jaymoskingdoms.plague_doctor.arrive.2": "Where are the sick? And the dead you haven't burned?",
+  "speech.jaymoskingdoms.plague_doctor.cure.0": "There. Breathe easy now.",
+  "speech.jaymoskingdoms.plague_doctor.cure.1": "It's out of you. Rest, and keep warm.",
+  "speech.jaymoskingdoms.plague_doctor.cure.2": "Hold still... done. You'll mend.",
+  "speech.jaymoskingdoms.plague_doctor.burn.0": "It burns, or it rises. Stand back.",
+  "speech.jaymoskingdoms.plague_doctor.burn.1": "Forgive me. The fire is kinder than the night.",
+  "speech.jaymoskingdoms.plague_doctor.burn.2": "Let it burn through. Nobody touches the ashes.",
+  "speech.jaymoskingdoms.plague_doctor.idle.0": "Wash your hands. Wash them again.",
+  "speech.jaymoskingdoms.plague_doctor.idle.1": "Hurt? I treat travellers too, for coin.",
+  "speech.jaymoskingdoms.plague_doctor.idle.2": "Tell me the moment anyone starts coughing.",
+  "speech.jaymoskingdoms.plague_doctor.leave.0": "The sickness has passed. My work here is done.",
+  "speech.jaymoskingdoms.plague_doctor.leave.1": "Another town will need me. Keep well.",
+  "speech.jaymoskingdoms.plague_doctor.leave.2": "Burn your dead, and you'll not see me again."
+}

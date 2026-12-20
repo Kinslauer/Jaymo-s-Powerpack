@@ -296,7 +296,7 @@ final class Cafe {
 				continue;
 			}
 			if (McaCompat.isGuard(v) || BlastFright.standsGround(v) || Frights.afraid(id) || McaCompat.panicking(v) || Meals.eating(v) || Meals.cook(v)
-				|| McaCompat.busy(v) || Rulers.is(v)) {
+				|| McaCompat.busy(v) || Rulers.is(v) || PlagueDoctors.is(v)) {
 				continue;
 			}
 			pool.add(v);
