@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: any
 from: claude (thread "Fix start spawning underwater, not in building", Andy: "put the plan on the vault, someone else will pick it up")
 asked: 2026-12-20
 thread: 
-claimed_by: 
+claimed_by: codex
 pr: 
 suggested_owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/LifeStory.java
