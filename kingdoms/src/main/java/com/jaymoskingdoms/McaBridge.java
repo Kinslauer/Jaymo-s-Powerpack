@@ -828,12 +828,11 @@ final class McaBridge {
 		ProfessionsMCA.CAN_NOT_TRADE.add(jester);
 		// and a realm's dragon tamer (RealmDragons)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.DRAGON_TAMER).orElseThrow());
-		// and a trade city's relic dealer and titansmith (Titansmiths sets their wares), and its market steward, who doesn't trade
+		// and a trade city's relic dealer, titansmith and market steward (Titansmiths sets their wares; the steward's are the
+		// herald patterns, HeraldPatterns)
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.RELIC_DEALER).orElseThrow());
 		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.TITANSMITH).orElseThrow());
-		ResourceKey<VillagerProfession> steward = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.STEWARD).orElseThrow();
-		ProfessionsMCA.IS_IMPORTANT.add(steward);
-		ProfessionsMCA.CAN_NOT_TRADE.add(steward);
+		ProfessionsMCA.IS_IMPORTANT.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(TradeCities.STEWARD).orElseThrow());
 		// civic hall roles: village schoolhouse teacher and ranch keeper (CivicHalls)
 		ResourceKey<VillagerProfession> teacher = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.TEACHER).orElseThrow();
 		ProfessionsMCA.IS_IMPORTANT.add(teacher);

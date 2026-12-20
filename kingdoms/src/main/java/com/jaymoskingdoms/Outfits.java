@@ -102,6 +102,14 @@ public final class Outfits {
 		List.of(BannerPatterns.TRIANGLES_TOP, BannerPatterns.TRIANGLES_BOTTOM),
 		List.of(BannerPatterns.STRIPE_LEFT, BannerPatterns.STRIPE_RIGHT),
 		List.of(BannerPatterns.DIAGONAL_LEFT));
+	/** The {@link #ORDINARIES} that leave the middle of the field clear for a device: the bordure, the indented chief and base. */
+	static final int BORDURE = 13, INDENTED = 15;
+	/**
+	 * (after Andy's Legacy of Iberia pick m2) One realm in this many bears a device ({@link HeraldPatterns#DEVICES}: a
+	 * tower, a lion, a sun...) within a bordure or between an indented chief and base; a realm whose arms already frame
+	 * the field always does.
+	 */
+	static final int DEVICE_REALMS = 4;
 
 	/**
 	 * (0.7.438, Havens patch 6) A haven's own arms by its blood (its {@link Havens} key), past the end of
@@ -138,10 +146,11 @@ public final class Outfits {
 
 	/**
 	 * A realm's arms: its {@code field} colour, the {@code charge}'s tincture, which of {@link #ORDINARIES}, whether it's
-	 * a vassal's ({@code bordered}), its trim pattern and material, and how its guards are armed ({@link #PLATE}...).
+	 * a vassal's ({@code bordered}), its trim pattern and material, how its guards are armed ({@link #PLATE}...), and the
+	 * {@code device} in the middle of the field (a place in {@link HeraldPatterns#DEVICES}, or -1 for none).
 	 */
 	record Heraldry(DyeColor field, DyeColor charge, int ordinary, boolean bordered, ResourceKey<TrimPattern> pattern,
-		ResourceKey<TrimMaterial> material, int harness, boolean armoury) {
+		ResourceKey<TrimMaterial> material, int harness, boolean armoury, int device) {
 
 		/** The arms of the realm with id {@code id} (an overlord's, for its fiefdoms) in {@code field}. */
 		static Heraldry of(int id, DyeColor field, boolean vassal) {
@@ -152,7 +161,15 @@ public final class Outfits {
 			ResourceKey<TrimPattern> pattern = PATTERNS.get((int)Math.floorMod(h >>> 20, (long)PATTERNS.size()));
 			int harness = (int)Math.floorMod(h >>> 32, (long)HARNESS_STYLES);
 			boolean armoury = Math.floorMod(h >>> 44, (long)ARMOURY_REALMS) == 0;
-			return new Heraldry(field, charge, ordinary, vassal, pattern, Outfits.material(field), harness, armoury);
+			int device = -1;
+			if (ordinary == BORDURE || ordinary == INDENTED || Math.floorMod(h >>> 50, (long)DEVICE_REALMS) == 0) {
+				// a device in the middle of the field, framed by a bordure or an indented chief and base
+				device = (int)Math.floorMod(h >>> 54, (long)HeraldPatterns.DEVICES.size());
+				if (ordinary != BORDURE && ordinary != INDENTED) {
+					ordinary = Math.floorMod(h >>> 52, 2L) == 0 ? BORDURE : INDENTED;
+				}
+			}
+			return new Heraldry(field, charge, ordinary, vassal, pattern, Outfits.material(field), harness, armoury, device);
 		}
 	}
 
@@ -168,7 +185,7 @@ public final class Outfits {
 			// (Andy, 2026-11-22: realms should never wear the same armour) a realm's trim is its livery's, its own
 			// among the realms of its colour (a fiefdom's too, under its overlord's arms)
 			arms = new Heraldry(arms.field(), arms.charge(), arms.ordinary(), arms.bordered(),
-				PATTERNS.get(Liveries.pattern(Liveries.of(server, faction))), arms.material(), arms.harness(), arms.armoury());
+				PATTERNS.get(Liveries.pattern(Liveries.of(server, faction))), arms.material(), arms.harness(), arms.armoury(), arms.device());
 		}
 		String haven = server == null ? "" : Havens.of(server, faction);
 		for (int i = 0; i < HAVEN_ARMS.size(); i++) {
@@ -176,12 +193,12 @@ public final class Outfits {
 			if (h.blood().equals(haven)) {
 				// (0.7.438) a haven flies its own blood's arms (a vassal haven bordered as any vassal)
 				return new Heraldry(h.field(), h.charge(), ORDINARIES.size() + i, vassal, arms.pattern(), Outfits.material(h.field()), arms.harness(),
-					arms.armoury());
+					arms.armoury(), -1);
 			}
 		}
 		if (server != null && RealmFaiths.patron(server, faction) == Patron.TRUTH) {
 			// The Truth's realms bear its cross on shield, surcoat and banner (Andy: "the truth should get that templar cross sigil for everything")
-			return new Heraldry(arms.field(), arms.charge(), TRUTH_CROSS, vassal, arms.pattern(), arms.material(), arms.harness(), arms.armoury());
+			return new Heraldry(arms.field(), arms.charge(), TRUTH_CROSS, vassal, arms.pattern(), arms.material(), arms.harness(), arms.armoury(), -1);
 		}
 		return arms;
 	}
@@ -499,6 +516,9 @@ public final class Outfits {
 		BannerPatternLayers.Builder builder = new BannerPatternLayers.Builder();
 		for (ResourceKey<BannerPattern> key : charges(arms.ordinary())) {
 			patterns.get(key).ifPresent(p -> builder.add(p, arms.charge()));
+		}
+		if (arms.device() >= 0 && arms.device() < HeraldPatterns.DEVICES.size()) {
+			patterns.get(HeraldPatterns.DEVICES.get(arms.device())).ifPresent(p -> builder.add(p, arms.charge()));
 		}
 		if (arms.bordered()) {
 			patterns.get(BannerPatterns.BORDER).ifPresent(p -> builder.add(p, arms.charge()));

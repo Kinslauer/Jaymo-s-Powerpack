@@ -88,7 +88,9 @@ public final class Titansmiths {
 			return;
 		}
 		boolean relics = TradeCities.is(v, TradeCities.Role.RELIC_DEALER), smith = TradeCities.is(v, TradeCities.Role.TITANSMITH);
-		if (!relics && !smith) {
+		// the market steward sells the herald patterns
+		boolean steward = TradeCities.is(v, TradeCities.Role.STEWARD);
+		if (!relics && !smith && !steward) {
 			return;
 		}
 		long day = Quests.day(level);
@@ -96,7 +98,7 @@ public final class Titansmiths {
 			return;
 		}
 		v.setAttached(STOCKED, day);
-		v.setOffers(relics ? relicWares() : smithWares());
+		v.setOffers(steward ? HeraldPatterns.stewardWares() : relics ? relicWares() : smithWares());
 	}
 
 	private static MerchantOffer sells(int emeralds, ItemStack what) {
