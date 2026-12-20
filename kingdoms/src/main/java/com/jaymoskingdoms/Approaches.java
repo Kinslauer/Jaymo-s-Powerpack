@@ -636,6 +636,10 @@ public final class Approaches {
 			if (!free(mob) || (!forced && (Conversations.busy(mob) || SceneMood.held(mob) || met(mob, player, now))) || !mob.hasLineOfSight(player)) {
 				continue;
 			}
+			if (!forced && SickShunning.shunned(player) && SickShunning.shuns(mob, player)) {
+				// (nobody who shuns the sick comes over to one showing a catching sickness)
+				continue;
+			}
 
 			Faction f = home(level, mob);
 			if (f == null) {
