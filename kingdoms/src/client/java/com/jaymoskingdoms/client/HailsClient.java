@@ -92,8 +92,11 @@ import org.jspecify.annotations.Nullable;
  * a moment ({@link DialogueCinematic#hailed}, Andy's pick b3).
  */
 public final class HailsClient {
-	/** Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). */
-	static final int TALK = -1, BACK = -2, TOPIC = 100;
+	/**
+	 * Spokes that aren't acts: the plain right click, Back out of a topic, and each topic (this plus its ordinal). An act's
+	 * spoke is its ordinal, so every act must stay under {@link #TOPIC} (there are more than a hundred of them).
+	 */
+	static final int TALK = -1, BACK = -2, TOPIC = 300;
 	/** (Andy's pick b1) Reply to the last thing they said to you in a bubble. */
 	static final int REPLY_LINE = -3;
 	/** (Dege, 2026-12-13) Beg pardon: ask them to say again what you only saw as dots ({@link SpeechBubbles#missed}). */
@@ -109,7 +112,7 @@ public final class HailsClient {
 	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
 	static final int ANSWER = 1000;
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
-	static final int TREE = 200;
+	static final int TREE = 400;
 	/** The first ring's radius (slices with names inside), and a tree's (labels at the arms' ends). */
 	static final int ROOT_RADIUS = 48;
 	/** The widest a first-ring slice's button is (its label cut past this). */
@@ -288,7 +291,7 @@ public final class HailsClient {
 		}
 		// (someone waiting on your answer to a question has the wheel for it, hails or no; and whoever you just chose something
 		// for keeps it while what you chose shows)
-		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0) || AskHails.answerable(living) || replyable(living)
+		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0 || offer.last() != 0) || AskHails.answerable(living) || replyable(living)
 			|| pardonable(living)
 			|| id == sentTo && hushed() ? living : null;
 	}

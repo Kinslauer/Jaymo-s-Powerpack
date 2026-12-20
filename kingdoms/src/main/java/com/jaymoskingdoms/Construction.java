@@ -1051,6 +1051,7 @@ public final class Construction {
 		RainBarrels.built(level, f, p.entry(), l.min(), l.max());
 		StormCellars.built(level, f, p.entry(), l.min(), l.max());
 		DenWays.built(level, f, p.entry(), l.min(), l.max());
+		RecruitingHalls.built(level, f, p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
 		if (Wings.ID.equals(p.entry())) {
 			// a wing: the way through into the building it's on
 			Wings.finished(level, f, l, p.rotation());

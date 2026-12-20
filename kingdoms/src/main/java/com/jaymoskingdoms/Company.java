@@ -457,6 +457,32 @@ public final class Company {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** How many more soldiers {@code player}'s company has room for ({@link #MOST} in all). */
+	static int room(MinecraftServer server, ServerPlayer player) {
+		return Math.max(0, MOST - roll(server, player.getUUID().toString()).size());
+	}
+
+	/**
+	 * {@code v}, a new recruit from a recruiting hall ({@link RecruitingHalls}), signs on to {@code player}'s company as a
+	 * coin signing does: MCA's hired help, morale and wages as any soldier's, today's wage paid in the hall's price. Put in
+	 * {@code group} ("" for none; made if it isn't yet). False if they couldn't sign on (not MCA's).
+	 */
+	static boolean signRecruit(ServerLevel level, ServerPlayer player, Villager v, String group) {
+		String job = McaBridge.signOn(v, CONTRACT);
+		if (job == null) {
+			return false;
+		}
+		MinecraftServer ms = level.getServer();
+		String me = player.getUUID().toString();
+		v.setAttached(SOLDIER, new Soldier(me, MORALE_START, Production.day(ms), "", job, 0L));
+		LOADED.put(v.getUUID(), v);
+		enlist(ms, me, v.getUUID());
+		if (!group.isEmpty()) {
+			setGroup(ms, v, group);
+		}
+		return true;
+	}
+
 	/** {@code player} hands their soldier a horse on a lead: the soldier mounts it and rides as a rider. */
 	private static boolean mount(ServerLevel level, Villager v, ServerPlayer player) {
 		for (AbstractHorse horse : level.getEntitiesOfClass(AbstractHorse.class, player.getBoundingBox().inflate(12.0),
