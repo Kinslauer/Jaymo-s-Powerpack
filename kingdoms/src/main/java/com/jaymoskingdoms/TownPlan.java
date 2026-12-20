@@ -75,7 +75,7 @@ public final class TownPlan {
 	/** A road's points kept on the plan: every this many (they're 4 blocks apart). */
 	static final int ROAD_EVERY = 2;
 
-	/** A layer of lines on the plan (roads, walls; a street layer adds its own). */
+	/** A layer of lines on the plan (roads, walls; streets come as their own, {@link Streets#forPlan}). */
 	@FunctionalInterface
 	public interface Layer {
 		void lines(ServerLevel level, Faction f, Area area, List<TownPlanNet.Line> out);
@@ -271,10 +271,39 @@ public final class TownPlan {
 				case TownPlanNet.ANY -> withPlot(player, f, act.a(), plot -> Plots.choose(player, f, plot, null));
 				case TownPlanNet.CLEAR -> withPlot(player, f, act.a(), plot -> Plots.clear(player, f, plot));
 				case TownPlanNet.CLAIM -> claim(player, f, act.a(), act.b());
+				case TownPlanNet.REMOVE_STREET -> Streets.remove(player, f, act.a());
 				default -> {
 				}
 			}
 		});
+		Faction now2 = Factions.get(server, f.id());
+		send(player, now2 != null ? now2 : f, v.table, note);
+	}
+
+	/** A street drawn on the plan ({@link Streets#draw}): by a lord, the plan open, not too soon after the last change. */
+	static void street(ServerPlayer player, TownPlanNet.DrawStreet draw) {
+		MinecraftServer server = player.level().getServer();
+		UUID id = player.getUUID();
+		Viewer v = VIEWERS.get(id);
+		if (v == null || v.realm != draw.realm()) {
+			return;
+		}
+		Faction f = Factions.get(server, v.realm);
+		if (f == null || f.fallen() || !f.members().containsKey(id)) {
+			VIEWERS.remove(id);
+			return;
+		}
+		long now = server.getTickCount();
+		v.heard = now;
+		if (now - v.acted < ACT_GAP) {
+			return;
+		}
+		v.acted = now;
+		if (!mayPlan(player, f)) {
+			send(player, f, v.table, Component.translatable("message.jaymoskingdoms.plot.lords_only", f.name()).withStyle(ChatFormatting.RED));
+			return;
+		}
+		Component note = MasonTable.captured(() -> Streets.draw(player, f, draw.width(), draw.points()));
 		Faction now2 = Factions.get(server, f.id());
 		send(player, now2 != null ? now2 : f, v.table, note);
 	}
@@ -312,12 +341,17 @@ public final class TownPlan {
 			}
 		}
 		for (Works.Project p : works.projects()) {
-			Planner.Layout l = p.plot() >= 0 ? null : Construction.layout(level, f, p);
+			// (a street's stretch has no footprint: its columns are looked at below)
+			Planner.Layout l = p.plot() >= 0 || Streets.ID.equals(p.entry()) ? null : Construction.layout(level, f, p);
 			if (l != null && overlaps(x0, z0, x1, z1, l.min(), l.max())) {
 				MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.town_plan.over_building", buildingName(p.entry()))
 					.withStyle(ChatFormatting.RED));
 				return;
 			}
+		}
+		if (Streets.crosses(server, x0, z0, x1, z1)) {
+			MasonTable.tell(player, Component.translatable("message.jaymoskingdoms.streets.plot_over").withStyle(ChatFormatting.RED));
+			return;
 		}
 		Integer floor = floor(level, f, (x0 + x1) / 2, (z0 + z1) / 2);
 		if (floor == null) {
@@ -525,7 +559,10 @@ public final class TownPlan {
 			if (l == null) {
 				continue;
 			}
-			boxes.add(new TownPlanNet.Box("project", p.entry(), l.min().getX(), l.min().getZ(), l.max().getX(), l.max().getZ()));
+			if (!l.street()) {
+				// (a street's stretch shows as its street, not a box)
+				boxes.add(new TownPlanNet.Box("project", p.entry(), l.min().getX(), l.min().getZ(), l.max().getX(), l.max().getZ()));
+			}
 			if (workList.size() >= TownPlanNet.MOST_WORKS) {
 				continue;
 			}
@@ -573,7 +610,7 @@ public final class TownPlan {
 		int colour = 0xFF000000 | f.color().getTextureDiffuseColor() & 0xFFFFFF;
 		ServerPlayNetworking.send(player, new TownPlanNet.Open(f.id(), f.name(), colour, editable, canClaim, f.treasury(), HavenGrowth.CLAIM_COST,
 			area.minCx(), area.minCz(), area.maxCx(), area.maxCz(), claims, claimable, f.seat().getX(), f.seat().getZ(), f.holdings().depot(),
-			Optional.ofNullable(table), boxes, plots, lines, markers, workList, next, note));
+			Optional.ofNullable(table), boxes, plots, lines, markers, workList, next, note, Streets.forPlan(level, f)));
 	}
 
 	/** The King's Roads through the plan, as runs of points inside it. */

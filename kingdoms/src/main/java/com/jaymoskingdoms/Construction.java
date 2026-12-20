@@ -17,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -197,6 +199,14 @@ public final class Construction {
 		String key = f.id() + "|" + p.entry() + "|" + p.origin().asLong() + "|" + p.rotation() + "|" + p.variant();
 		Planner.Layout l = LAYOUTS.get(key);
 		if (l != null) {
+			return l;
+		}
+		if (Streets.ID.equals(p.entry())) {
+			// a stretch of a street: its columns along it, not a blueprint's rectangle ({@link Streets})
+			l = Streets.layout(level, f, p);
+			if (l != null) {
+				LAYOUTS.put(key, l);
+			}
 			return l;
 		}
 		Blueprint.Entry entry = Planner.entry(f, p.entry());
@@ -584,8 +594,14 @@ public final class Construction {
 		String whose = order != null ? order.ownerName : f.name();
 		Direction toSeat = Direction.getApproximateNearest(f.seat().getX() - l.center().getX(), 0, f.seat().getZ() - l.center().getZ());
 		List<BlockPos> stakes = new ArrayList<>();
-		int[][] corners = {{l.min().getX() - 1, l.min().getZ() - 1}, {l.max().getX() + 1, l.min().getZ() - 1}, {l.min().getX() - 1, l.max().getZ() + 1},
-			{l.max().getX() + 1, l.max().getZ() + 1}};
+		// (a street's stretch is staked beside its two ends, each at the height the street there is graded to)
+		List<BlockPos> spots = l.street() ? Streets.stakes(level, f, p)
+			: List.of(new BlockPos(l.min().getX() - 1, l.min().getY(), l.min().getZ() - 1), new BlockPos(l.max().getX() + 1, l.min().getY(), l.min().getZ() - 1),
+				new BlockPos(l.min().getX() - 1, l.min().getY(), l.max().getZ() + 1), new BlockPos(l.max().getX() + 1, l.min().getY(), l.max().getZ() + 1));
+		int[][] corners = new int[spots.size()][];
+		for (int i = 0; i < spots.size(); i++) {
+			corners[i] = new int[] {spots.get(i).getX(), spots.get(i).getZ()};
+		}
 		// the sign on the corner nearest the seat
 		int signAt = 0;
 		double nearest = Double.MAX_VALUE;
@@ -600,7 +616,7 @@ public final class Construction {
 			BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(corners[i][0], 0, corners[i][1]));
 			BlockState there = level.getBlockState(top);
 			if (!(there.isAir() || there.canBeReplaced()) || !there.getFluidState().isEmpty() || !level.getBlockState(top.below()).isSolid()
-				|| Math.abs(top.getY() - l.min().getY()) > Planner.LEVEL_TOLERANCE + 2) {
+				|| Math.abs(top.getY() - spots.get(i).getY()) > Planner.LEVEL_TOLERANCE + 2) {
 				continue;
 			}
 			if (i == signAt) {
@@ -736,12 +752,18 @@ public final class Construction {
 		if (l.plot()) {
 			return state.getDestroySpeed(level, at) >= 0;
 		}
+		if (l.street()) {
+			// a street: the land's own ground, plants and wild leaves in its way, never anything a player placed
+			return (clearable(state) || state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT)) && !Placed.any(level, at);
+		}
 		return clearable(state) || (l.ruins() && Ruins.tearable(level, at, state));
 	}
 
-	/** A block readying the ground breaks: {@link #breakable} up to the usual height; above it (an old structure's columns) only the structure's own. */
-	private static boolean inWay(ServerLevel level, Planner.Layout l, BlockPos at, BlockState state) {
-		int floor = l.min().getY();
+	/**
+	 * A block readying the ground breaks: {@link #breakable} up to the usual height over the column's {@code floor}; above it
+	 * (an old structure's columns) only the structure's own.
+	 */
+	private static boolean inWay(ServerLevel level, Planner.Layout l, BlockPos at, BlockState state, int floor) {
 		if (at.getY() > floor + l.height() + CLEAR_ABOVE) {
 			return l.ruins() && Ruins.tearable(level, at, state);
 		}
@@ -752,6 +774,10 @@ public final class Construction {
 	private static boolean layable(ServerLevel level, Planner.Layout l, BlockPos at, BlockState there) {
 		if (ORDERS.containsKey(l)) {
 			return there.isAir() || breakable(level, l, at, there);
+		}
+		if (l.street()) {
+			// (a street: over water too, its bridge's planks)
+			return there.isAir() || there.canBeReplaced() || breakable(level, l, at, there);
 		}
 		return l.plot() || there.isAir() || clearable(there) || (l.ruins() && Ruins.tearable(level, at, there));
 	}
@@ -801,7 +827,7 @@ public final class Construction {
 		for (int y = column.getY(), top = clearTop(level, l, column); y <= top; y++) {
 			BlockPos at = column.atY(y);
 			BlockState state = level.getBlockState(at);
-			if (!state.isAir() && digs(level, l, at, state)) {
+			if (!state.isAir() && digs(level, l, at, state, column.getY())) {
 				return true;
 			}
 		}
@@ -811,13 +837,17 @@ public final class Construction {
 	/**
 	 * A block readying the ground takes out: one in the way ({@link #inWay}) where the building has none of its own;
 	 * but at floor height, where the building has nothing, the land's own soil and stone stay (the yard round it, not a
-	 * trench).
+	 * trench). {@code floor}: the column's floor (a building's own; each of a street's columns has its own height).
 	 */
-	private static boolean digs(ServerLevel level, Planner.Layout l, BlockPos at, BlockState state) {
-		if (l.filled().contains(at) || at.getY() == l.min().getY() && Storehouse.ground(state)) {
+	private static boolean digs(ServerLevel level, Planner.Layout l, BlockPos at, BlockState state, int floor) {
+		if (l.filled().contains(at) || at.getY() == floor && Storehouse.ground(state)) {
 			return false;
 		}
-		return inWay(level, l, at, state);
+		if (l.street() && state.is(BlockTags.LOGS)) {
+			// (a street fells a wild tree in its way whole, in #prep; a log wall stays)
+			return !Placed.any(level, at);
+		}
+		return inWay(level, l, at, state, floor);
 	}
 
 	/**
@@ -860,7 +890,12 @@ public final class Construction {
 			if (state.isAir()) {
 				continue;
 			}
-			if (digs(level, l, at, state)) {
+			if (digs(level, l, at, state, floor)) {
+				if (l.street() && state.is(BlockTags.LOGS)) {
+					// a tree in a street's way: felled whole, if it is one (Roads#fell); a log wall is left standing
+					Roads.fell(level, at);
+					continue;
+				}
 				HouseOrders.Order order = HouseSites.tree(state) ? order(level, l) : null;
 				if (order != null) {
 					// a tree in the way of a commission: felled whole, its logs into the owner's crate
@@ -1014,6 +1049,19 @@ public final class Construction {
 				level.setBlock(stake, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}
+		if (l.street()) {
+			// a street's stretch: not a building; the street knows how far it's laid ({@link Streets})
+			Works.update(server, f.id(), s -> {
+				List<Works.Project> projects = new ArrayList<>(s.projects());
+				projects.removeIf(x -> x.same(p));
+				return s.withProjects(projects);
+			});
+			LAYOUTS.values().removeIf(x -> x == l);
+			Planner.forget(f.id());
+			level.playSound(null, l.center(), SoundEvents.VILLAGER_WORK_MASON, SoundSource.NEUTRAL, 1.0F, 1.0F);
+			Streets.laid(level, f, p);
+			return;
+		}
 		HouseOrders.Order order = order(level, l);
 		if (order != null) {
 			// a player's commission: not the town's building; its groundwork and hand-over next (HouseOrders)
@@ -1061,6 +1109,8 @@ public final class Construction {
 		// (its trade's blocks ours, as a town's houses are: a butcher's smoker the butcher block and its hooks, TownFitting)
 		TownFitting.built(level, Wings.ID.equals(p.entry()) ? Wings.hostEntry(p.variant()) : p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
 		Watermills.built(level, f, p.entry(), l, p.rotation());
+		// (Villager Legion pick p2) a short path from its door to the street it fronts
+		Streets.built(level, f, p.entry(), l, p.rotation());
 	}
 
 	/** Breaks the block at {@code at} for a building's work (a wing's doorway through its host's wall): what it drops goes to storage. */

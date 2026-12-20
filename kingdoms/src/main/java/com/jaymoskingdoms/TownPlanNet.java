@@ -21,14 +21,21 @@ import net.minecraft.world.item.ItemStack;
  * chunk at a time, the buildings that fit a plot, and what the screen asks for. The server decides everything and sends
  * the plan again with the answer.
  *
- * <p>New kinds of line (a street a lord draws) and of marker (a sighting a scout brings back) need no new payload:
- * {@link Line} and {@link Marker} carry a kind, and {@link TownPlan#addLayer} and {@link TownPlan#addMarkers} add them.
+ * <p>New kinds of line and of marker (a sighting a scout brings back) need no new payload: {@link Line} and
+ * {@link Marker} carry a kind, and {@link TownPlan#addLayer} and {@link TownPlan#addMarkers} add them. Streets have their
+ * own ({@link Street}, {@link DrawStreet}): the screen picks one to remove, and draws each its own width.
  */
 public final class TownPlanNet {
 	/** What the screen asks for: the plan sent again; a plot marked, given a building, cleared; a chunk claimed. */
 	public static final int REFRESH = 0, MARK = 1, CHOOSE = 2, CLEAR = 3, CLAIM = 4;
 	/** The buildings that fit plot {@code a}; the plan shut; plot {@code a} left to the builders to decide. */
 	public static final int CHOICES = 5, CLOSE = 6, ANY = 7;
+	/** Street {@code a} taken off the plan ({@link Streets}; a street is drawn with {@link DrawStreet}). */
+	public static final int REMOVE_STREET = 8;
+	/** A street's state on the plan: its way being found, waiting for the builders, being laid, laid, no way found. */
+	public static final int STREET_ROUTING = 0, STREET_WAITING = 1, STREET_LAYING = 2, STREET_LAID = 3, STREET_FAILED = 4;
+	/** A street's widths, and the most points a drawn one has ({@link Streets}). */
+	public static final int STREET_NARROW = Streets.NARROW, STREET_WIDE = Streets.WIDE, STREET_POINTS = Streets.MOST_POINTS;
 	/** A plot's state on the plan. */
 	public static final int WAITING = 0, BUILDING = 1, BUILT = 2;
 	/** A work's state: under way, waiting for materials, stopped (an attack or a war). */
@@ -39,7 +46,7 @@ public final class TownPlanNet {
 	public static final int STEP = 2, CELLS = 16 / STEP;
 	/** The most of each a payload carries (more than any realm has; a payload past them is refused). */
 	static final int MOST_BOXES = 2048, MOST_PLOTS = 256, MOST_LINES = 256, MOST_POINTS = 2048, MOST_MARKERS = 256, MOST_WORKS = 8,
-		MOST_NEEDS = 6, MOST_CLAIMS = 8192, MOST_TILES = 512, MOST_CHOICES = 64;
+		MOST_NEEDS = 6, MOST_CLAIMS = 8192, MOST_TILES = 512, MOST_CHOICES = 64, MOST_STREETS = 128;
 
 	/** A thing on the plan with a footprint: its kind ({@code built}, {@code ruin}, {@code project}, {@code wall}, {@code gate}), what it is, its corners (inclusive). */
 	public record Box(String kind, String label, int x0, int z0, int x1, int z1) {
@@ -108,6 +115,41 @@ public final class TownPlanNet {
 		}
 	}
 
+	/**
+	 * A street on the plan ({@link Streets}): its id, width, who planned it ({@link Streets#DRAWN}: the lords; else the town),
+	 * its state ({@link #STREET_ROUTING}...), how far laid (percent), why it found no way ({@link Streets#NO_WAY}...), and its
+	 * line as x, z pairs (blocks): the way it takes once found, the points it was drawn through before.
+	 */
+	public record Street(int id, int width, int kind, int state, int percent, int problem, int[] points) {
+		static void write(FriendlyByteBuf buf, Street s) {
+			buf.writeVarInt(s.id);
+			buf.writeVarInt(s.width);
+			buf.writeVarInt(s.kind);
+			buf.writeVarInt(s.state);
+			buf.writeVarInt(s.percent);
+			buf.writeVarInt(s.problem);
+			buf.writeVarInt(s.points.length / 2);
+			for (int v : s.points) {
+				buf.writeVarInt(v);
+			}
+		}
+
+		static Street read(FriendlyByteBuf buf) {
+			int id = buf.readVarInt(), width = buf.readVarInt(), kind = buf.readVarInt(), state = buf.readVarInt(), percent = buf.readVarInt(),
+				problem = buf.readVarInt();
+			int n = count(buf, MOST_POINTS);
+			int[] points = new int[n * 2];
+			for (int i = 0; i < points.length; i++) {
+				points[i] = buf.readVarInt();
+			}
+			return new Street(id, width, kind, state, percent, problem, points);
+		}
+
+		public boolean drawn() {
+			return this.kind == Streets.DRAWN;
+		}
+	}
+
 	/** A mark on the plan: its kind (a sighting a scout reported, say), where (blocks) and when (game time). */
 	public record Marker(String kind, int x, int z, long time) {
 		static void write(FriendlyByteBuf buf, Marker m) {
@@ -138,11 +180,12 @@ public final class TownPlanNet {
 	 * lord, the sovereign); {@code canClaim}: it may also claim land ({@code claimable}: the chunks it may claim now, at
 	 * {@code claimCost} each from its {@code treasury}). The plan covers chunks {@code minCx..maxCx},
 	 * {@code minCz..maxCz}; {@code claims}: the realm's land; {@code table}: the mason's table it was opened from, if any;
-	 * {@code next}: what the builders would put up next when nothing is under way ("" for nothing); {@code note}: the last answer.
+	 * {@code next}: what the builders would put up next when nothing is under way ("" for nothing); {@code note}: the last
+	 * answer; {@code streets}: its streets.
 	 */
 	public record Open(int realm, String name, int colour, boolean editable, boolean canClaim, long treasury, int claimCost, int minCx, int minCz,
 		int maxCx, int maxCz, List<Long> claims, List<Long> claimable, int seatX, int seatZ, Optional<BlockPos> store, Optional<BlockPos> table,
-		List<Box> boxes, List<Plot> plots, List<Line> lines, List<Marker> markers, List<Work> works, String next, Component note)
+		List<Box> boxes, List<Plot> plots, List<Line> lines, List<Marker> markers, List<Work> works, String next, Component note, List<Street> streets)
 		implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosKingdoms.id("town_plan_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = CustomPacketPayload.codec((p, buf) -> {
@@ -195,6 +238,8 @@ public final class TownPlanNet {
 			}
 			buf.writeUtf(p.next, 128);
 			ComponentSerialization.STREAM_CODEC.encode(buf, p.note);
+			buf.writeVarInt(p.streets.size());
+			p.streets.forEach(x -> Street.write(buf, x));
 		}, buf -> {
 			int realm = buf.readVarInt();
 			String name = buf.readUtf(128);
@@ -242,8 +287,13 @@ public final class TownPlanNet {
 				works.add(new Work(entry, x0, z0, x1, z1, stage, percent, state, needs));
 			}
 			String next = buf.readUtf(128);
+			Component note = ComponentSerialization.STREAM_CODEC.decode(buf);
+			List<Street> streets = new ArrayList<>();
+			for (int i = count(buf, MOST_STREETS); i > 0; i--) {
+				streets.add(Street.read(buf));
+			}
 			return new Open(realm, name, colour, editable, canClaim, treasury, claimCost, minCx, minCz, maxCx, maxCz, claims, claimable, seatX, seatZ,
-				store, table, boxes, plots, lines, markers, works, next, ComponentSerialization.STREAM_CODEC.decode(buf));
+				store, table, boxes, plots, lines, markers, works, next, note, streets);
 		});
 
 		@Override
@@ -311,7 +361,8 @@ public final class TownPlanNet {
 
 	/**
 	 * Client to server: {@code action} on realm {@code realm}'s plan. MARK: corners {@code a, b} to {@code c, d} (x, z);
-	 * CHOOSE: plot {@code a} gets building {@code name}; ANY, CLEAR, CHOICES: plot {@code a}; CLAIM: chunk {@code a, b}.
+	 * CHOOSE: plot {@code a} gets building {@code name}; ANY, CLEAR, CHOICES: plot {@code a}; CLAIM: chunk {@code a, b};
+	 * REMOVE_STREET: street {@code a}.
 	 */
 	public record Act(int realm, int action, int a, int b, int c, int d, String name) implements CustomPacketPayload {
 		public static final Type<Act> TYPE = new Type<>(JaymosKingdoms.id("town_plan_act"));
@@ -327,6 +378,35 @@ public final class TownPlanNet {
 
 		@Override
 		public Type<Act> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Client to server: a street drawn on realm {@code realm}'s plan, {@code width} wide ({@link #STREET_NARROW} or
+	 * {@link #STREET_WIDE}), through {@code points} (x, z pairs, blocks), in the order clicked.
+	 */
+	public record DrawStreet(int realm, int width, int[] points) implements CustomPacketPayload {
+		public static final Type<DrawStreet> TYPE = new Type<>(JaymosKingdoms.id("town_plan_street"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DrawStreet> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeVarInt(p.realm);
+			buf.writeVarInt(p.width);
+			buf.writeVarInt(p.points.length / 2);
+			for (int v : p.points) {
+				buf.writeVarInt(v);
+			}
+		}, buf -> {
+			int realm = buf.readVarInt(), width = buf.readVarInt();
+			int n = count(buf, STREET_POINTS);
+			int[] points = new int[n * 2];
+			for (int i = 0; i < points.length; i++) {
+				points[i] = buf.readVarInt();
+			}
+			return new DrawStreet(realm, width, points);
+		});
+
+		@Override
+		public Type<DrawStreet> type() {
 			return TYPE;
 		}
 	}
@@ -348,6 +428,8 @@ public final class TownPlanNet {
 		PayloadTypeRegistry.clientboundPlay().register(Tiles.TYPE, Tiles.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Choices.TYPE, Choices.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(DrawStreet.TYPE, DrawStreet.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (payload, context) -> TownPlan.act(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(DrawStreet.TYPE, (payload, context) -> TownPlan.street(context.player(), payload));
 	}
 }

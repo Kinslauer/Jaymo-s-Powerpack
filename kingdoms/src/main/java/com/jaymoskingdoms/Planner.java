@@ -68,6 +68,12 @@ public final class Planner {
 	static final int MAX_RADIUS = 120;
 	/** A road this close to a site; how far it looks for one; the penalty for none; a ring's weight against roads. */
 	static final int ROAD_REACH = 10, ROAD_STEP = 2, NO_ROAD_PENALTY = 30, RING_WEIGHT = 3;
+	/**
+	 * A street this close to a site's middle (blocks) turns its door to the street; the yard kept between its front and the
+	 * street, and how much a block off that counts against the site ({@link Streets}).
+	 */
+	static final int STREET_REACH = 22, STREET_YARD = 2;
+	static final double STREET_WEIGHT = 0.5;
 	/** A site on an old structure scores this much worse than natural ground (four rings' worth). */
 	static final double RUINS_PENALTY = 12.0;
 	/** How long a faction's next needs are remembered (ticks). */
@@ -81,10 +87,22 @@ public final class Planner {
 	 * A blueprint set down at a site and turned: its footprint ({@code min} to {@code max}, x and z), its height, its
 	 * blocks in the order they're laid (bottom up, like materials together), and the spots it fills. On an old structure,
 	 * {@code wreck} holds the columns round the footprint where the rest of that structure comes down too
-	 * ({@link Ruins#wreck}); they're readied after the footprint's own.
+	 * ({@link Ruins#wreck}); they're readied after the footprint's own. A street's stretch ({@link Streets}) has no
+	 * rectangle: {@code cells} are its own columns, each at the height it's graded to, readied in order along it.
 	 */
 	public record Layout(Blueprint blueprint, String entry, BlockPos min, BlockPos max, int height, List<Op> ops, Set<BlockPos> filled, boolean plot,
-		boolean ruins, List<BlockPos> wreck) {
+		boolean ruins, List<BlockPos> wreck, List<BlockPos> cells) {
+		/** A building's layout: its footprint is its rectangle. */
+		public Layout(Blueprint blueprint, String entry, BlockPos min, BlockPos max, int height, List<Op> ops, Set<BlockPos> filled, boolean plot,
+			boolean ruins, List<BlockPos> wreck) {
+			this(blueprint, entry, min, max, height, ops, filled, plot, ruins, wreck, List.of());
+		}
+
+		/** A street's stretch: its columns are its own, not a rectangle's. */
+		public boolean street() {
+			return !this.cells.isEmpty();
+		}
+
 		public int width() {
 			return this.max.getX() - this.min.getX() + 1;
 		}
@@ -100,10 +118,14 @@ public final class Planner {
 
 		/** The footprint's own columns (the first {@link #columns} are these). */
 		public int footprint() {
-			return this.width() * this.depth();
+			return this.street() ? this.cells.size() : this.width() * this.depth();
 		}
 
 		public BlockPos center() {
+			if (this.street()) {
+				// (a street's middle column, on it: its box's middle may be off it)
+				return this.cells.get(this.cells.size() / 2);
+			}
 			return new BlockPos((this.min.getX() + this.max.getX()) / 2, this.min.getY(), (this.min.getZ() + this.max.getZ()) / 2);
 		}
 
@@ -111,6 +133,9 @@ public final class Planner {
 		public BlockPos column(int i) {
 			if (i >= this.footprint()) {
 				return this.wreck.get(i - this.footprint());
+			}
+			if (this.street()) {
+				return this.cells.get(i);
 			}
 			return new BlockPos(this.min.getX() + i % this.width(), this.min.getY(), this.min.getZ() + i / this.width());
 		}
@@ -402,6 +427,13 @@ public final class Planner {
 				}
 			}
 		}
+		if (only == null) {
+			// (Villager Legion pick p2) the next stretch of a street, the lords' or the town's own, before anything new is sited
+			Works.Project street = Streets.next(level, f);
+			if (street != null) {
+				return new Result(street, false);
+			}
+		}
 		if (Wings.ID.equals(only)) {
 			// a wing on a standing building, or nothing
 			return wing(level, f, null);
@@ -648,6 +680,11 @@ public final class Planner {
 		return null;
 	}
 
+	/** Half a footprint ({@code size}: width, depth) toward {@code way}: from its middle to its front. */
+	private static double frontDepth(Direction way, int[] size) {
+		return (way.getAxis() == Direction.Axis.X ? size[0] : size[1]) / 2.0;
+	}
+
 	/** How far out its land reaches from the seat. */
 	static int landRadius(Faction f) {
 		if (f.claims().isEmpty()) {
@@ -728,7 +765,10 @@ public final class Planner {
 						continue;
 					}
 					candidates++;
-					Rotation rotation = facing(Direction.getApproximateNearest(f.seat().getX() - center.getX(), 0, f.seat().getZ() - center.getZ()));
+					// (Villager Legion pick p2) by a street, its door faces the street; else the seat
+					Streets.Front front = Streets.front(level.getServer(), f, center, STREET_REACH);
+					Rotation rotation = facing(front != null ? front.way()
+						: Direction.getApproximateNearest(f.seat().getX() - center.getX(), 0, f.seat().getZ() - center.getZ()));
 					int[] size = turned(bp, rotation);
 					BlockPos corner = center.offset(-size[0] / 2, 0, -size[1] / 2);
 					// (0.7.490) a walled town's builders keep inside its newest wall and off its band's plots, whatever rectangle it had
@@ -742,7 +782,10 @@ public final class Planner {
 						continue;
 					}
 					int floor = footing.floor();
-					double score = ringIndex * RING_WEIGHT + road(level, palette, corner.atY(floor), size[0], size[1])
+					// (a site fronting a street, its yard {@link #STREET_YARD} deep, beats one by a path, which beats one by neither)
+					double way = front != null ? Math.abs(front.distance() - frontDepth(front.way(), size) - STREET_YARD) * STREET_WEIGHT
+						: road(level, palette, corner.atY(floor), size[0], size[1]);
+					double score = ringIndex * RING_WEIGHT + way
 						+ Math.abs(floor - f.seat().getY()) * ELEVATION_WEIGHT
 						+ (footing.ruins() ? RUINS_PENALTY : 0.0) + (downwind ? upwind(f.seat(), center) * DOWNWIND_WEIGHT : 0.0);
 					if (best == null || score < best.score()) {
@@ -796,6 +839,10 @@ public final class Planner {
 				continue;
 			}
 			for (Works.Project p : e.getValue().projects()) {
+				// (a street's stretch has no footprint: its columns are kept off by Streets#crosses)
+				if (Streets.ID.equals(p.entry())) {
+					continue;
+				}
 				Layout l = Construction.layout(level, owner, p);
 				if (l != null) {
 					out.add(new int[] {l.min().getX(), l.min().getZ(), l.max().getX(), l.max().getZ()});
@@ -834,6 +881,10 @@ public final class Planner {
 			if (x0 - GAP <= t[2] && x1 + GAP >= t[0] && z0 - GAP <= t[3] && z1 + GAP >= t[1]) {
 				return null;
 			}
+		}
+		// and off the streets, laid or planned, a block's yard between ({@link Streets})
+		if (Streets.crosses(level.getServer(), x0 - MARGIN, z0 - MARGIN, x1 + MARGIN, z1 + MARGIN)) {
+			return null;
 		}
 		// the ground (a margin column over an old structure is left as it stands, and not looked over)
 		int[] grounds = new int[(w + 2 * MARGIN) * (d + 2 * MARGIN)];

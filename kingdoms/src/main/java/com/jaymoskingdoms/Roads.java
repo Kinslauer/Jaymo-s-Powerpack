@@ -448,8 +448,14 @@ public final class Roads {
 		}
 	}
 
-	/** Terrain at a column: its surface (top block + 1, water counted) and how deep the water over the floor is. */
-	private record Ground(int surface, int depth) {
+	/**
+	 * Terrain at a column: its surface (top block + 1, water counted), how deep the water over the floor is, and whether
+	 * nothing may go there at all (a town's street keeps off its buildings and what players placed: {@link StreetRoutes}).
+	 */
+	record Ground(int surface, int depth, boolean blocked) {
+		Ground(int surface, int depth) {
+			this(surface, depth, false);
+		}
 	}
 
 	/** The route from {@code from} to {@code to} as packed positions {@link #STEP} apart, each at its graded height. */
@@ -530,11 +536,22 @@ public final class Roads {
 
 	/** A* over the cells between the two ends; straight across if it can't be found within {@link #MOST_CELLS}. */
 	private static List<int[]> search(java.util.function.LongFunction<Ground> ground, BlockPos from, BlockPos to) {
-		int sx = Math.floorDiv(from.getX(), CELL), sz = Math.floorDiv(from.getZ(), CELL);
-		int ex = Math.floorDiv(to.getX(), CELL), ez = Math.floorDiv(to.getZ(), CELL);
-		int margin = MARGIN / CELL;
-		int lx = Math.min(sx, ex) - margin, hx = Math.max(sx, ex) + margin, lz = Math.min(sz, ez) - margin, hz = Math.max(sz, ez) + margin;
-		java.util.function.LongFunction<Ground> cell = k -> ground.apply(pack((int)(k >> 32) * CELL + CELL / 2, (int)k * CELL + CELL / 2));
+		return search(ground, from, to, CELL, MARGIN, MOST_CELLS, CLIFF_RISE, true);
+	}
+
+	/**
+	 * A* over {@code size}-block cells between the two ends, at most {@code margin} blocks beyond their box and
+	 * {@code most} cells looked at, a cell climbing more than {@code cliffRise} taken as a cliff; a {@link Ground#blocked}
+	 * cell is never crossed. Not found: straight across if {@code straightIfLost}, else no cells. (A town's streets use it
+	 * too, on a finer grid: {@link StreetRoutes}.)
+	 */
+	static List<int[]> search(java.util.function.LongFunction<Ground> ground, BlockPos from, BlockPos to, int size, int margin, int most,
+		int cliffRise, boolean straightIfLost) {
+		int sx = Math.floorDiv(from.getX(), size), sz = Math.floorDiv(from.getZ(), size);
+		int ex = Math.floorDiv(to.getX(), size), ez = Math.floorDiv(to.getZ(), size);
+		int reach = margin / size;
+		int lx = Math.min(sx, ex) - reach, hx = Math.max(sx, ex) + reach, lz = Math.min(sz, ez) - reach, hz = Math.max(sz, ez) + reach;
+		java.util.function.LongFunction<Ground> cell = k -> ground.apply(pack((int)(k >> 32) * size + size / 2, (int)k * size + size / 2));
 		Map<Long, Double> cost = new HashMap<>();
 		Map<Long, Long> came = new HashMap<>();
 		PriorityQueue<double[]> open = new PriorityQueue<>(Comparator.comparingDouble(e -> e[0]));
@@ -543,12 +560,12 @@ public final class Roads {
 		open.add(new double[] {0.0, sx, sz});
 		int looked = 0;
 		boolean found = false;
-		while (!open.isEmpty() && looked < MOST_CELLS) {
+		while (!open.isEmpty() && looked < MOST_sizeS) {
 			double[] e = open.poll();
 			int cx = (int)e[1], cz = (int)e[2];
 			long here = pack(cx, cz);
 			double g = cost.get(here);
-			if (e[0] > g + Math.hypot(cx - ex, cz - ez) * CELL + 1.0E-6) {
+			if (e[0] > g + Math.hypot(cx - ex, cz - ez) * size + 1.0E-6) {
 				continue;
 			}
 			if (here == end) {
@@ -568,10 +585,13 @@ public final class Roads {
 					}
 					long next = pack(nx, nz);
 					Ground there = cell.apply(next);
-					double step = (dx != 0 && dz != 0 ? Math.sqrt(2.0) : 1.0) * CELL;
+					if (there.blocked()) {
+						continue;
+					}
+					double step = (dx != 0 && dz != 0 ? Math.sqrt(2.0) : 1.0) * size;
 					int rise = Math.abs(there.surface() - at.surface());
 					double c = step + CLIMB * rise * rise;
-					if (rise > CLIFF_RISE) {
+					if (rise > cliffRise) {
 						c += CLIFF;
 					}
 					if (there.depth() > 0) {
@@ -585,7 +605,7 @@ public final class Roads {
 					if (old == null || ng < old) {
 						cost.put(next, ng);
 						came.put(next, here);
-						open.add(new double[] {ng + Math.hypot(nx - ex, nz - ez) * CELL, nx, nz});
+						open.add(new double[] {ng + Math.hypot(nx - ex, nz - ez) * size, nx, nz});
 					}
 				}
 			}
@@ -596,7 +616,7 @@ public final class Roads {
 				cells.add(new int[] {(int)(k >> 32), (int)(long)k});
 			}
 			java.util.Collections.reverse(cells);
-		} else {
+		} else if (straightIfLost) {
 			// (too far round, or no way at all: straight across, bridges and all)
 			int steps = Math.max(Math.abs(ex - sx), Math.abs(ez - sz));
 			for (int i = 0; i <= steps; i++) {
@@ -886,7 +906,7 @@ public final class Roads {
 	 * A tree in the road's way taken down whole (its logs, its leaves left to fall away), if it is one: logs with
 	 * natural leaves on them, not a log wall.
 	 */
-	private static boolean fell(ServerLevel level, BlockPos log) {
+	static boolean fell(ServerLevel level, BlockPos log) {
 		List<BlockPos> logs = new ArrayList<>();
 		Set<BlockPos> seen = new HashSet<>();
 		ArrayDeque<BlockPos> open = new ArrayDeque<>();
