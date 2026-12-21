@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-21 10:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-21 10:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3944 Jade's look-at box switched on again (Powers, 2026-12-21)
 - [ ] #3943 no learning rings at the right edge (Powers, 2026-12-21)
 - [ ] #3942 Quieter HUD: crosshair only while aiming, hints at the right edge, smaller Jade box (Powers, 2026-12-21)
 - [ ] #3941 A body lying on the ground stays where it came to rest (Kitchen, 2026-12-21)
@@ -81,8 +82,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3885 The whaler start stops looping: what it tried is kept through its retries (Kingdoms, 2026-12-20)
 - [ ] #3884 A tale's "nearest town" is one you can walk to, never a sky town overhead (Kingdoms, 2026-12-20)
 - [ ] #3883 a click skips place and great-foe entrances with the zoom back into your eyes (Kingdoms, 2026-12-20)
-- [ ] #3882 long 3D hair laid round the body, not through it (Kingdoms, 2026-12-19)
-- …and 1635 older ones.
+- …and 1636 older ones.
 
 ## Health
 
