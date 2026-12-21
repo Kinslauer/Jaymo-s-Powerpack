@@ -29,6 +29,12 @@ Limb by Limb, and its code lives under Jaymo's Kitchen's own package and asset n
 that calls the ported files (TornDraw, TornBodies, TornBridge, TornKind, TornState, and Powers' TornLink; the spine's pull
 for a bone and when a head tears it out) is our own.
 
+Armour stands losing parts as splintering wood (Jaymo's Powers' core/ArmourStands, the Kitchen's pw/core/ArmourStands)
+and severed parts nobody has touched sinking into the ground after a minute (Powers' SeveredPart, the Kitchen's Gibs)
+are our own code, written to do what Limb by Limb does (its armour stands of wood that splinter, its severed limbs
+sinking into the ground at the end of their time); none of its code was taken for them. Their stumps and severed ends
+are drawn by the ported torn ends above, in wood.
+
 Below: the GNU Lesser General Public License, version 3, then the GNU General Public License, version 3, that it builds
 on, as Limb by Limb ships them (its LICENSE and COPYING).
 

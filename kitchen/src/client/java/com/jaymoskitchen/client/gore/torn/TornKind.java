@@ -70,7 +70,7 @@ public enum TornKind {
 
 	/**
 	 * What {@code body} tears in, as the Kitchen sees it alone (Vanilla+; with Jaymo's Powers its own reading replaces
-	 * this): bones, golems, slimes, magma, snow, wood and spirits by their kind, the undead's rot, an enderman's, the rest flesh.
+	 * this): bones, golems, slimes, magma, snow, wood (an armour stand too) and spirits by their kind, the undead's rot, an enderman's, the rest flesh.
 	 */
 	public static TornKind of(@Nullable Entity body) {
 		if (body == null) {
@@ -95,7 +95,8 @@ public enum TornKind {
 		if (type == EntityTypes.MAGMA_CUBE || type == EntityTypes.BLAZE) {
 			return MAGMA;
 		}
-		if (type == EntityTypes.CREAKING) {
+		// an armour stand is wood: it splinters (pw.core.ArmourStands)
+		if (type == EntityTypes.CREAKING || type == EntityTypes.ARMOR_STAND) {
 			return WOOD;
 		}
 		if (type == EntityTypes.VEX || type == EntityTypes.ALLAY || type == EntityTypes.BREEZE) {

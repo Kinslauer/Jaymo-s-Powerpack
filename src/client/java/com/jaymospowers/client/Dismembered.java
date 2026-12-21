@@ -1559,7 +1559,9 @@ public final class Dismembered {
 		if (entity instanceof SnowGolem || hasWord(path, "snow", "ice", "frost", "glacial")) {
 			return CutKind.SNOW;
 		}
-		if (entity instanceof Creaking || hasWord(path, "creaking", "wood", "tree", "ent", "treant", "plank", "bark")) {
+		// an armour stand is wood: it splinters (ArmourStands)
+		if (entity instanceof Creaking || type == net.minecraft.world.entity.EntityTypes.ARMOR_STAND
+			|| hasWord(path, "creaking", "wood", "tree", "ent", "treant", "plank", "bark")) {
 			return CutKind.WOOD;
 		}
 		if (hasWord(path, "obsidian", "blackstone", "deepslate")) {
