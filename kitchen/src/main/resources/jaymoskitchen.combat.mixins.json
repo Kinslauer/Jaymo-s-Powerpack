@@ -6,6 +6,7 @@
 	"mixins": [
 		"HoldDropLodgeMixin",
 		"ThrownTridentLodgeMixin",
+		"ArmorStandSplinterMixin",
 		"ArmlessBehaviorMixin",
 		"ArmourHolesRepairMixin",
 		"ArmourWearLivingMixin",

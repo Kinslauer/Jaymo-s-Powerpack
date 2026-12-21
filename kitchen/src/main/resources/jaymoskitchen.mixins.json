@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractArrowMixin",
+    "LivingEntityCryAccessor",
     "AbstractCraftingMenuAccessor",
     "AbstractHorseMixin",
     "BackstabMixin",

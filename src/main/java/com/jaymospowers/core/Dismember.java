@@ -82,6 +82,13 @@ import org.jspecify.annotations.Nullable;
  * times), skeletons {@link #SKELETON_CHANCE_SCALE} times. A severed limb stays at zero and broken in Wounds.
  */
 public final class Dismember {
+	/**
+	 * Andy (2026-12-21: "The head comes off with the whole spine", picked "Only when the head is torn, blown or crushed off",
+	 * "and only a low chance"): a head torn or blown off (never a blade's clean chop, {@link #CLEAN_CUTS}) pulls the whole spine
+	 * out of the body after it this often ({@link SeveredPart#hasSpine}). A crushed skull leaves no head to pull one. Jaymo's
+	 * Kitchen's Vanilla+ severing uses the same.
+	 */
+	public static final float SPINE_CHANCE = 0.2F;
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 	public static final int ARMS = RIGHT_ARM | LEFT_ARM, LEGS = RIGHT_LEG | LEFT_LEG;
 	public static final int[] PARTS = {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG};
@@ -107,15 +114,24 @@ public final class Dismember {
 	public static final double LEG_SPEED = -0.45, LEGS_SPEED = -0.85, LEG_JUMP = -0.5;
 	/** A headless archer's arrows are thrown off by up to this much (degrees). */
 	public static final float BLIND_SPREAD = 28.0F;
-	/** Blood from a fresh stump: how long (ticks) and how often. */
-	public static final int BLEED_TICKS = 200, BLEED_EVERY = 6;
+	/**
+	 * A fresh stump spurts with each heartbeat (Andy's pick from Limb by Limb, 2026-12-21: "A stump spurts with each
+	 * heartbeat, then drips"): a beat every {@link #HEARTBEAT_TICKS}, each weaker than the last, for {@link #SPURT_TICKS}
+	 * (never below {@link #LEAST_BEAT}); then it drips, slower and slower (each client's, Kitchen's {@code Heartbeat}), and on
+	 * as its bleeding runs ({@code Bleeding}'s drips). A stump whose part bleeds heavily, or a body cut in half, keeps beating
+	 * at {@link #HEAVY_BEAT} till it's stemmed (or dies); a scabbed, seared, bound or crusted stump stops at once. A Verdant's
+	 * stump beats at {@link #VERDANT_BEAT} till the limb grows back. The beats are sent to Kitchen ({@link TearLink}), which
+	 * throws the blood on each client with its own settings; with an older Kitchen they spurt as before ({@link #spurt}).
+	 */
+	public static final int HEARTBEAT_TICKS = 14, SPURT_TICKS = 84;
+	public static final float LEAST_BEAT = 0.25F, HEAVY_BEAT = 0.4F, VERDANT_BEAT = 0.3F;
 	/**
 	 * (0.21.50) Andy: the stump's bleed "looks just like lava drips, it can stay but the particle should be red, and it should
 	 * shoot multiple at once, in larger spurts as they fall if they do, less if they stay standing". Each spurt from a fresh
-	 * stump: this many drops (fallen: this many), thrown out this fast (fallen: this fast), this scattered, this big
-	 * (fallen: this big; 1 = a man's blow).
+	 * stump, with an older Kitchen (at a beat's full strength): this many drops (fallen: this many), thrown out this fast
+	 * (fallen: this fast), this scattered, this big (fallen: this big; 1 = a man's blow).
 	 */
-	public static final int SPURT_DROPS = 2, SPURT_DROPS_FALLEN = 5;
+	public static final int SPURT_DROPS = 4, SPURT_DROPS_FALLEN = 7;
 	public static final double SPURT_SPEED = 0.16, SPURT_SPEED_FALLEN = 0.3, SPURT_SPREAD = 0.06;
 	public static final float SPURT_SIZE = 0.45F, SPURT_SIZE_FALLEN = 0.8F;
 	/** (0.14.2) Overkill: a blow past this share of a part's health (on a broken limb, or past the head's zero) can sever it. */
@@ -188,6 +204,14 @@ public final class Dismember {
 	public static final float SPLIT_DAMAGE = HALVE_DAMAGE, POWER_SPLIT_DAMAGE = 12.0F, SPLIT_CHANCE = 0.05F, ZOMBIE_SPLIT_CHANCE = 0.125F;
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(JaymosPowers.id("missing_parts"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/**
+	 * Which of the parts in {@link #MISSING} a blade took off (Andy, 2026-12-21: "give clean cuts a clean look, and vary all
+	 * tears otherwise"): its stump, and the part itself, are drawn cut short and even; every other loss (a blast, a crush, a
+	 * beast's teeth, a knock, a limb rotted or torn away) is drawn torn. Kept with {@link #MISSING}, for everyone to see.
+	 * Jaymo's Kitchen's corpses read the same from {@link #cleanTag}.
+	 */
+	public static final AttachmentType<Integer> CLEAN_CUTS = AttachmentRegistry.create(JaymosPowers.id("clean_cuts"),
+		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	/** Who can lose parts: people and things built like them. */
 	public static final TagKey<EntityType<?>> DISMEMBERABLE = TagKey.create(Registries.ENTITY_TYPE, JaymosPowers.id("dismemberable"));
@@ -212,8 +236,17 @@ public final class Dismember {
 
 	/** A beheaded mob staggering about: until when, and which way it's lurching. */
 	private static final Map<LivingEntity, long[]> STAGGERING = new HashMap<>();
-	/** Fresh stumps bleeding: the creature, until when. */
-	private static final Map<LivingEntity, Long> BLEEDING = new HashMap<>();
+	/** Fresh stumps beating ({@link #HEARTBEAT_TICKS}): the creature, and its {@link Beats}. */
+	private static final Map<LivingEntity, Beats> BEATING = new HashMap<>();
+
+	/** A body's stumps beating: when each part was lost (game time by its place in {@link #PARTS}; 0: not beating), and more. */
+	private static final class Beats {
+		final long[] since = new long[PARTS.length];
+		/** Cut in half: it pours till then (game time). */
+		long pourUntil;
+		/** A Verdant: its open stumps beat till the limbs grow back. */
+		boolean verdant;
+	}
 	/** (0.20.61) A Rubber-folk cut in half → the game time their swallow must come by ({@link #SPLIT_TICKS}). */
 	private static final Map<LivingEntity, Long> SPLIT = new java.util.WeakHashMap<>();
 	/** (0.20.95) Cut in half and not yet dead: the creature → the game time it bleeds out, and who cut it. */
@@ -319,7 +352,7 @@ public final class Dismember {
 		BlastGore.init();
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STAGGERING.clear();
-			BLEEDING.clear();
+			BEATING.clear();
 			HALVED.clear();
 			SPLIT_BEFORE.clear();
 			SPLIT_DEATHS.clear();
@@ -432,6 +465,32 @@ public final class Dismember {
 			}
 		}
 		return false;
+	}
+
+	/** The scoreboard tag beside {@link #tag} when a blade took the part ({@link #CLEAN_CUTS}), for Jaymo's Kitchen's corpses. */
+	public static String cleanTag(int part) {
+		return "jaymoskitchen.clean." + name(part);
+	}
+
+	/** The parts {@code entity} has lost that a blade took off ({@link #CLEAN_CUTS}). */
+	public static int cleanCuts(Entity entity) {
+		Integer mask = entity.getAttached(CLEAN_CUTS);
+		return mask == null ? 0 : mask;
+	}
+
+	/** Notes whether {@code part}, just lost, was a blade's clean cut or torn off. */
+	private static void cutClean(LivingEntity target, int part, boolean clean) {
+		int mask = clean ? cleanCuts(target) | part : cleanCuts(target) & ~part;
+		if (mask == 0) {
+			target.removeAttached(CLEAN_CUTS);
+		} else {
+			target.setAttached(CLEAN_CUTS, mask);
+		}
+		if (clean) {
+			target.addTag(cleanTag(part));
+		} else {
+			target.removeTag(cleanTag(part));
+		}
 	}
 
 	/** The scoreboard tag Jaymo's Kitchen reads off a dying body for each missing part. */
@@ -1494,6 +1553,59 @@ public final class Dismember {
 		restore(target, missing(target) & ~part);
 	}
 
+	/** While {@link #tearHeadWithSpine} takes a head off: torn, never cut clean, the spine coming out after it. */
+	private static boolean spineTear;
+	/** The head that just came off ({@link #lose}) pulled its spine out: nothing staggers about after that. */
+	private static boolean spinePulled;
+
+	/**
+	 * For a later wave's executions (a raging brute's or an orc's tearing finisher, a mutant zombie tearing a head off):
+	 * {@code target}'s head torn off by {@code by} with the whole spine coming out of the body after it, torn (never a clean
+	 * cut, whatever {@code by} holds) and {@code by} credited with the kill (as any beheading: headless undead fight on
+	 * blind). True if it came off.
+	 */
+	public static boolean tearHeadWithSpine(LivingEntity target, @Nullable LivingEntity by) {
+		if (!canLoseParts(target) || headless(target)) {
+			return false;
+		}
+		spineTear = true;
+		try {
+			return lose(target, HEAD, by, false, null, false);
+		} finally {
+			spineTear = false;
+		}
+	}
+
+	/**
+	 * A raging Brute's or an orc's split by hand ({@code Finishers.Kind.TEAR_SPLIT}, after Limb by Limb's): {@code target} torn
+	 * down the middle from the crown to the groin by {@code by}, in the split's own look ({@link #cleaveSide}: one half comes
+	 * away as a part with its arm and leg and falls away from the other, the guts out), torn, never a clean cut. A gib, as
+	 * any split is: never Stoneborn, bosses only with {@code gore_bosses=true}, a player only once they're down. The
+	 * execution that calls it is the death and the credit. True if it came apart.
+	 */
+	public static boolean tearInTwo(LivingEntity target, LivingEntity by) {
+		if (!(target.level() instanceof ServerLevel level) || !canLoseParts(target) || (missing(target) & SIDES) != 0
+			|| target instanceof Player p && (p.isCreative() || p.isSpectator()) || !playerHeadMayGo(target)
+			|| BlastGore.stone(target) || !gibsBoss(target)) {
+			return false;
+		}
+		cleaveSide(level, target, by);
+		return true;
+	}
+
+	/**
+	 * On a body held up by a mob tearing its head off ({@code MobExecutions}' tear, a mutant zombie's): the game time the
+	 * lift began. Synced to everyone, who draw it struggling in the grip, the neck stretching; not saved.
+	 */
+	public static final AttachmentType<Long> HOISTED = AttachmentRegistry.create(JaymosPowers.id("hoisted_for_tear"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG.cast(), AttachmentSyncPredicate.all()));
+
+	/** Whether {@code target}'s head can come off with a spine: a body of flesh or bare bone, not a machine's. */
+	private static boolean hasSpine(LivingEntity target) {
+		var type = target.getType().builtInRegistryHolder();
+		return !type.is(BladeBlood.METAL_BODIES) && (BladeBlood.bleeds(target) || type.is(EntityTypeTags.SKELETONS));
+	}
+
 	/**
 	 * (0.15.148) Jaymo's Kingdoms (an Archer's headshot, by reflection): {@code target}'s head comes off, and instead of
 	 * flying it's nailed to the wall at {@code wall}, facing {@code yaw}. The body is left as any beheading leaves it.
@@ -1643,12 +1755,19 @@ public final class Dismember {
 		int mask = missing(target) | part;
 		target.setAttached(MISSING, mask);
 		target.addTag(tag(part));
+		// a blade's cut (a blade in the hand that struck, a power's own cut, a laser) is clean; a blast, a crush, a knock, a
+		// beast's teeth, a bone shattered or a limb that rotted or tore away is torn
+		boolean clean = !spineTear && blast == null && !shattered && (laserCut != 0 || cutting != null && cutting.target == target
+			|| by != null && by != target && blade(by.getMainHandItem()));
+		cutClean(target, part, clean);
 		HangingLimbs.clear(target, part);
 		// taken off by a hot blade (FireSear): the stump is seared shut as it goes, and neither spurts nor bleeds
 		boolean frosted = blast == null && laserCut == LASER_FROST;
 		boolean seared = blast == null && (laserCut != 0 || com.jaymospowers.combat.FireSear.searsStump(target, by));
 		if (shattered) {
 			Fractures.crack(level, target, part);
+			// (the jolt, cry and crack on each client)
+			TearLink.torn(target, part, BladeBlood.color(target), TearLink.BONE | (target.isAlive() ? TearLink.CRY : 0));
 			Vec3 at = stump(target, part);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z,
 				quiet ? 10 : 30, 0.2, 0.2, 0.2, 0.3);
@@ -1658,6 +1777,10 @@ public final class Dismember {
 			Vec3 from = blast != null ? blast : by != null ? by.position() : target.position().add(target.getLookAngle().scale(-1.0));
 			SeveredPart.searNext = seared;
 			SeveredPart.frostNext = frosted;
+			SeveredPart.cleanNext = clean;
+			// torn or blown off (never a blade's clean chop), a head now and then pulls the whole spine out after it
+			spinePulled = part == HEAD && hasSpine(target) && (spineTear || !clean && !seared && target.getRandom().nextFloat() < SPINE_CHANCE);
+			SeveredPart.spineNext = spinePulled;
 			SeveredPart.spawn(level, target, part, from);
 			if (target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES)) {
 				// a machine (the future's androids) loses the part in sparks and torn metal, nothing bleeds
@@ -1698,7 +1821,11 @@ public final class Dismember {
 				gore(level, target, part);
 			}
 			if (target.isAlive() && BladeBlood.bleeds(target) && !seared) {
-				BLEEDING.put(target, level.getGameTime() + BLEED_TICKS);
+				startBeating(level, target, part);
+			}
+			if (!quiet) {
+				// Limb by Limb's tear on each client (Kitchen): the body jolts away with a cry and a crack, bits of flesh burst out
+				torn(target, part, seared || frosted);
 			}
 		}
 		track(target);
@@ -1721,6 +1848,7 @@ public final class Dismember {
 					drop(level, target, helmet);
 				}
 				beheaded(level, target, by);
+				spinePulled = false;
 				// (0.17.183) Will's Last Look: the weaker who saw it run (Kingdoms)
 				com.jaymospowers.core.wounds.WillSkill.beheaded(by, target);
 			}
@@ -1823,7 +1951,7 @@ public final class Dismember {
 			}
 			return;
 		}
-		if (target.getRandom().nextFloat() < STAGGER_CHANCE && target instanceof Mob) {
+		if (!spinePulled && target.getRandom().nextFloat() < STAGGER_CHANCE && target instanceof Mob) {
 			long until = level.getGameTime() + Mth.nextInt(target.getRandom(), STAGGER_MIN, STAGGER_MAX);
 			STAGGERING.put(target, new long[] {until, Float.floatToIntBits(target.getYRot())});
 			if (target instanceof Mob mob) {
@@ -1966,10 +2094,11 @@ public final class Dismember {
 
 	/**
 	 * (0.21.50) A fresh stump spurts: several red drops (the body's own blood) thrown out of it at once, away from the body
-	 * (up from a neck), more, faster and bigger once the body has fallen (dying, downed or lying) than while it stands.
-	 * Nothing from a body with no blood.
+	 * (up from a neck), more, faster and bigger once the body has fallen (dying, downed or lying) than while it stands, and
+	 * fewer and slower as the heartbeat weakens ({@code strength}, 0 to 1). Nothing from a body with no blood. With Kitchen's
+	 * tear ({@link TearLink}) each client throws the beat itself instead.
 	 */
-	static void spurt(ServerLevel level, LivingEntity body, int part) {
+	static void spurt(ServerLevel level, LivingEntity body, int part, float strength) {
 		if (!BladeBlood.bleeds(body) || com.jaymospowers.core.blood.BloodBurn.burning(body)) {
 			return;
 		}
@@ -1979,8 +2108,8 @@ public final class Dismember {
 		Vec3 out = at.subtract(body.position()).multiply(1.0, 0.0, 1.0);
 		out = part == HEAD || out.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 1.0, 0.0) : out.normalize().add(0.0, part == RIGHT_LEG || part == LEFT_LEG
 			? -0.3 : 0.4, 0.0).normalize();
-		double speed = fallen ? SPURT_SPEED_FALLEN : SPURT_SPEED;
-		int drops = fallen ? SPURT_DROPS_FALLEN : SPURT_DROPS;
+		double speed = (fallen ? SPURT_SPEED_FALLEN : SPURT_SPEED) * (0.5 + strength);
+		int drops = Math.max(1, Math.round((fallen ? SPURT_DROPS_FALLEN : SPURT_DROPS) * strength));
 		var spray = com.jaymospowers.core.blood.BloodParticles.Spray.jet(BladeBlood.color(body), fallen ? SPURT_SIZE_FALLEN : SPURT_SIZE, true);
 		var random = level.getRandom();
 		for (int i = 0; i < drops; i++) {
@@ -1992,16 +2121,128 @@ public final class Dismember {
 	}
 
 	/**
-	 * Every stump {@code body} has that no prosthetic covers spurts once ({@link #spurt}). Andy (2026-11-19): a Verdant's
-	 * stump spurts its green blood until the limb grows back in.
+	 * Every stump {@code body} has that no prosthetic covers beats with the heartbeat ({@link #VERDANT_BEAT}). Andy
+	 * (2026-11-19): a Verdant's stump spurts its green blood until the limb grows back in. Called now and then while any is
+	 * open; the beats keep their own time.
 	 */
 	public static void spurtStumps(ServerLevel level, LivingEntity body) {
-		int open = missing(body) & ~Prosthetics.fitted(body);
-		for (int part : PARTS) {
-			if ((open & part) != 0) {
-				spurt(level, body, part);
+		if ((missing(body) & ~Prosthetics.fitted(body) & (HEAD | ARMS | LEGS)) != 0) {
+			BEATING.computeIfAbsent(body, b -> new Beats()).verdant = true;
+		}
+	}
+
+	/** {@code part} just came off live {@code body}: its stump beats from now. */
+	private static void startBeating(ServerLevel level, LivingEntity body, int part) {
+		for (int i = 0; i < PARTS.length; i++) {
+			if (PARTS[i] == part) {
+				BEATING.computeIfAbsent(body, b -> new Beats()).since[i] = level.getGameTime();
 			}
 		}
+	}
+
+	/**
+	 * One heartbeat for {@code body}: each of its stumps still beating spurts, weaker the longer since it was torn, harder
+	 * while it bleeds heavily or the body is cut in half. False once nothing of it beats any more.
+	 */
+	private static boolean beat(LivingEntity body, Beats beats) {
+		if (body.isRemoved() || !body.isAlive() || !(body.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		int open = missing(body) & ~Prosthetics.fitted(body);
+		boolean pouring = beats.pourUntil > now;
+		int parts = 0;
+		float strength = 0.0F;
+		boolean any = pouring;
+		for (int i = 0; i < PARTS.length; i++) {
+			int part = PARTS[i];
+			if ((open & part) == 0) {
+				beats.since[i] = 0L;
+				continue;
+			}
+			if (beats.since[i] == 0L) {
+				if (pouring) {
+					parts |= part;
+					strength = Math.max(strength, HEAVY_BEAT);
+				} else if (beats.verdant) {
+					parts |= part;
+					strength = Math.max(strength, VERDANT_BEAT);
+					any = true;
+				}
+				continue;
+			}
+			if (!stillBleeding(body, part)) {
+				// scabbed, seared, bound or crusted over: it stops
+				beats.since[i] = 0L;
+				continue;
+			}
+			long age = now - beats.since[i];
+			float beat;
+			if (age <= SPURT_TICKS) {
+				beat = Math.max(LEAST_BEAT, 1.0F - (float) age / SPURT_TICKS);
+			} else if (pouring || heavy(body, part)) {
+				beat = HEAVY_BEAT;
+			} else if (beats.verdant) {
+				beat = VERDANT_BEAT;
+			} else {
+				// its beats are spent: it drips from here (Kitchen's Heartbeat, Bleeding's own drips)
+				beats.since[i] = 0L;
+				continue;
+			}
+			parts |= part;
+			strength = Math.max(strength, beat);
+			any = true;
+		}
+		beats.verdant = false;
+		if (parts != 0 && BladeBlood.bleeds(body) && !com.jaymospowers.core.blood.BloodBurn.burning(body)
+			&& !TearLink.beat(body, parts, BladeBlood.color(body), strength)) {
+			for (int part : PARTS) {
+				if ((parts & part) != 0) {
+					spurt(level, body, part, strength);
+				}
+			}
+		}
+		return any;
+	}
+
+	/**
+	 * Whether {@code body}'s stump {@code part} still bleeds, by its {@code Bleeding} (scabbed, seared, bound, crusted: no). A
+	 * part Bleeding doesn't keep (the neck, a body it has no plan for) runs its beats out.
+	 */
+	private static boolean stillBleeding(LivingEntity body, int part) {
+		com.jaymospowers.core.wounds.BodyPart lost = com.jaymospowers.core.wounds.Breaks.part(part);
+		com.jaymospowers.core.wounds.BodyPlan plan = com.jaymospowers.core.wounds.BodyPlan.of(body);
+		if (lost == null || lost.vital() || plan == null || plan.index(lost) < 0 || rubber(body)) {
+			return true;
+		}
+		return (com.jaymospowers.core.wounds.Bleeding.bleeding(body) & 1 << lost.ordinal()) != 0;
+	}
+
+	/** Whether {@code body}'s part {@code part} bleeds heavily (a heavy bleed there when it came off, not yet stemmed). */
+	private static boolean heavy(LivingEntity body, int part) {
+		com.jaymospowers.core.wounds.BodyPart lost = com.jaymospowers.core.wounds.Breaks.part(part);
+		return lost != null && com.jaymospowers.core.wounds.Bleeding.heavy(body, lost) > 0;
+	}
+
+	/**
+	 * Tells each client that {@code part} came off {@code target} (Kitchen's tear, {@link TearLink}): a body with blood throws
+	 * bits of flesh and its stump bleeds; a {@code closed} one (seared or frosted shut) only jolts, cries and cracks.
+	 */
+	private static void torn(LivingEntity target, int part, boolean closed) {
+		boolean metal = target.getType().builtInRegistryHolder().is(BladeBlood.METAL_BODIES);
+		boolean blood = BladeBlood.bleeds(target);
+		int flags = target.isAlive() && !metal ? TearLink.CRY : 0;
+		if (!metal) {
+			if (!blood) {
+				flags |= TearLink.BONE;
+			} else if (!closed && !com.jaymospowers.core.blood.BloodBurn.burning(target)) {
+				// (gore() played the tearing)
+				flags |= TearLink.FLESH | TearLink.SOUNDED;
+			} else {
+				flags |= TearLink.SOUNDED;
+			}
+		}
+		TearLink.torn(target, part, blood ? BladeBlood.color(target) : 0, flags);
 	}
 
 	private static void gore(ServerLevel level, LivingEntity target, int part) {
@@ -2078,8 +2319,9 @@ public final class Dismember {
 						.getOrThrow(com.jaymospowers.core.wounds.Bleeding.BLEEDING_DAMAGE), (Entity)e.getValue()[1]);
 					com.jaymospowers.core.wounds.Downed.letDie(level, body, felled);
 				} else if (level.getGameTime() % 10L == 0L) {
-					// (it pours out of them meanwhile)
-					BLEEDING.put(body, Math.max(BLEEDING.getOrDefault(body, 0L), (Long)e.getValue()[0]));
+					// (it pours out of them meanwhile: its stumps beat hard till it dies)
+					Beats beats = BEATING.computeIfAbsent(body, b -> new Beats());
+					beats.pourUntil = Math.max(beats.pourUntil, (Long)e.getValue()[0]);
 				}
 			}
 		}
@@ -2097,21 +2339,11 @@ public final class Dismember {
 				}
 			}
 		}
-		if (!BLEEDING.isEmpty()) {
-			for (Iterator<Map.Entry<LivingEntity, Long>> it = BLEEDING.entrySet().iterator(); it.hasNext(); ) {
-				Map.Entry<LivingEntity, Long> e = it.next();
-				LivingEntity body = e.getKey();
-				if (body.isRemoved() || !(body.level() instanceof ServerLevel level) || level.getGameTime() >= e.getValue()) {
+		if (!BEATING.isEmpty() && server.getTickCount() % HEARTBEAT_TICKS == 0) {
+			for (Iterator<Map.Entry<LivingEntity, Beats>> it = BEATING.entrySet().iterator(); it.hasNext(); ) {
+				Map.Entry<LivingEntity, Beats> e = it.next();
+				if (!beat(e.getKey(), e.getValue())) {
 					it.remove();
-					continue;
-				}
-				if (body.tickCount % BLEED_EVERY == 0) {
-					int mask = missing(body);
-					for (int part : PARTS) {
-						if ((mask & part) != 0) {
-							spurt(level, body, part);
-						}
-					}
 				}
 			}
 		}

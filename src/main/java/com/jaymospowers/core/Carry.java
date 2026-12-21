@@ -446,6 +446,8 @@ public final class Carry {
 	private static final Map<UUID, Long> REGRAB = new HashMap<>();
 	/** Player → when their use last came on a bare-bone limb (game time): one bone a press ({@link SeveredPart#takeBone}). */
 	private static final Map<UUID, Long> BONE_PRESSES = new HashMap<>();
+	/** When each player last pulled a spine off a head ({@link SeveredPart#pullSpine}): the same hold of right-click takes no more. */
+	private static final Map<UUID, Long> SPINE_PULLS = new HashMap<>();
 	private static final Map<UUID, Long> STRUGGLE_READY = new HashMap<>();
 	/** Who last struggled free of a mob's shoulder, and when ({@link #struggledFreeAt}). */
 	private static final Map<UUID, Long> STRUGGLED_FREE = new HashMap<>();
@@ -610,6 +612,8 @@ public final class Carry {
 		ServerPlayNetworking.registerGlobalReceiver(OpenMenu.TYPE, (payload, ctx) -> BodyMenu.openHeld(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(Struggle.TYPE, (payload, ctx) -> struggle(ctx.player()));
 		UseEntityCallback.EVENT.register(Carry::onUseEntity);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+			SPINE_PULLS.remove(handler.player.getUUID()));
 		UseEntityCallback.EVENT.addPhaseOrdering(WIND_GRAB_PHASE, Event.DEFAULT_PHASE);
 		UseEntityCallback.EVENT.register(WIND_GRAB_PHASE, (player, level, hand, target, hit) ->
 			snatches(player, target) || player.isShiftKeyDown() && willing(player, target) ? onUseEntity(player, level, hand, target, hit) : InteractionResult.PASS);
@@ -912,6 +916,13 @@ public final class Carry {
 		if (isCarried(target) || isCarrying(target) || target.isPassenger() || target.isVehicle()) {
 			return InteractionResult.PASS;
 		}
+		if (target instanceof SeveredPart head && (head.hasSpine() || SPINE_PULLS.containsKey(player.getUUID()))
+			&& spinePress(player, level, head)) {
+			// Andy (2026-12-21: "right clicking the spine should give you a bone, and remove it so you can use it as a trophy")
+			// a head torn off with its spine: the first right-click (or Shift + right-click) pulls the spine off for a bone, and
+			// the next does what a right-click on a head always does
+			return InteractionResult.SUCCESS;
+		}
 		if (target instanceof SeveredPart bone && bone.boneLimb() && !player.isShiftKeyDown()) {
 			// Andy (2026-12-18: "right clicking a skeleton limb should give you a single bone"; his picks) a click on a
 			// bare-bone arm or leg takes one bone off it, one a press however long it's held; it crumbles after its last.
@@ -974,6 +985,32 @@ public final class Carry {
 			}
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * A right-click on {@code head}: if it still has its spine, the spine is pulled off (one a press, however long it's held),
+	 * and the same hold that pulled it takes nothing more; true then. False when it's a press like any other.
+	 */
+	private static boolean spinePress(Player player, Level level, SeveredPart head) {
+		if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer taker)) {
+			// (the server decides: on the client a head with its spine takes the click)
+			return head.hasSpine();
+		}
+		long now = server.getGameTime();
+		Long last = SPINE_PULLS.get(taker.getUUID());
+		boolean held = last != null && now - last <= SeveredPart.BONE_PRESS_GAP && now >= last;
+		if (held) {
+			// still the hold that pulled it
+			SPINE_PULLS.put(taker.getUUID(), now);
+			return true;
+		}
+		SPINE_PULLS.remove(taker.getUUID());
+		if (!head.hasSpine()) {
+			return false;
+		}
+		head.pullSpine(taker);
+		SPINE_PULLS.put(taker.getUUID(), now);
+		return true;
 	}
 
 	/** (0.17.7) Each player's sneak + use held on someone: the bar fills, and full, they're picked up. */

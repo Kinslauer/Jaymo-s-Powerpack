@@ -57,12 +57,16 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.corpse.TossHoldClient.register();
 		com.jaymoskitchen.client.corpse.SneakPressClient.register();
 		com.jaymoskitchen.client.corpse.CarryCard.register();
+		// lost limbs drawn as torn stumps, cut clean where a blade took them (ported from Limb by Limb)
+		com.jaymoskitchen.client.gore.torn.TornDraw.register();
 		com.jaymoskitchen.client.interact.InteractKey.register();
 		// (Andy, 2026-12-04) left click held on a body takes hold of it
 		com.jaymoskitchen.client.corpse.DragLetGoClient.register();
 		com.jaymoskitchen.client.corpse.HeaveHoldClient.register();
 		com.jaymoskitchen.client.hands.HandsClient.register();
 		com.jaymoskitchen.client.splat.SplatClient.register();
+		// Limb by Limb's tear: the jolt, cry and crack, bits of flesh, the heartbeat's spurts and drips, the run down the side
+		com.jaymoskitchen.client.gore.blood.TearClient.register();
 		com.jaymoskitchen.client.stomach.StomachHud.register();
 		com.jaymoskitchen.client.stomach.BitesHud.register();
 		// (0.5.25) thirst row, thermometer, heat edges, sips

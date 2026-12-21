@@ -30,8 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * can only bite (a zombie) or kick; on one leg it hops at half speed, on none it crawls
  * ({@link com.jaymoskitchen.handicap.MobHandicaps}).</li>
  * </ul>
- * Armour over the part ({@link Dismember#armourOn}) lowers the chance, as in Powers. The part flies off as a lump of the
- * body's own flesh with the bone it was cut through (a skull for a head: {@link Gibs#severed}). With Powers installed its
+ * Armour over the part ({@link Dismember#armourOn}) lowers the chance, as in Powers. The part itself flies off, in the
+ * body's own skin, its end cut clean ({@link Gibs#severed}). With Powers installed its
  * own severing runs instead (this one is started with the rest of Kitchen's combat, which stays off then).
  */
 public final class Severing {
@@ -50,6 +50,8 @@ public final class Severing {
 	}
 
 	public static void init() {
+		// the stumps' heartbeat (Tear: Vanilla+ keeps its own clock)
+		com.jaymoskitchen.blood.Tear.init();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (!blocked) {
 				struck(victim, source, taken);
@@ -100,8 +102,43 @@ public final class Severing {
 
 	/** {@code part} comes off {@code body}: kept as lost (and on the body it leaves), what it held dropped, gore thrown. */
 	public static void sever(ServerLevel level, LivingEntity body, int part, Vec3 away) {
+		// a blade's cut (every part taken here is), so its stump and the part are drawn cut clean, not torn
+		sever(level, body, part, away, true, false);
+	}
+
+	/**
+	 * For later: {@code body}'s head torn off (not cut) by {@code by} with the whole spine coming out after it (a raging
+	 * brute's or an orc's tearing execution, a mutant tearing a head off), {@code by} credited with the kill. False if it has
+	 * no head to lose, or can't lose one here (a player, or a body not built like a person).
+	 */
+	public static boolean tearHeadWithSpine(LivingEntity body, @org.jspecify.annotations.Nullable LivingEntity by) {
+		if (!(body.level() instanceof ServerLevel level) || body instanceof Player || !Dismember.canLoseParts(body)
+			|| (Dismember.missing(body) & Dismember.HEAD) != 0) {
+			return false;
+		}
+		Vec3 away = by == null ? Vec3.ZERO : body.position().subtract(by.position()).multiply(1.0, 0.0, 1.0);
+		sever(level, body, Dismember.HEAD, away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize(), false, true);
+		if (body.isAlive()) {
+			body.setInvulnerableTime(0);
+			body.hurtServer(level, by == null ? level.damageSources().generic() : by instanceof Player player
+				? level.damageSources().playerAttack(player) : level.damageSources().mobAttack(by), Float.MAX_VALUE);
+		}
+		return true;
+	}
+
+	/**
+	 * {@code part} comes off {@code body}, cut clean by a blade ({@code clean}) or torn off; a head torn off pulls the spine out
+	 * after it at {@link Dismember#SPINE_CHANCE}, or always ({@code spine}).
+	 */
+	public static void sever(ServerLevel level, LivingEntity body, int part, Vec3 away, boolean clean, boolean spine) {
 		body.setAttached(Dismember.MISSING, Dismember.missing(body) | part);
 		body.addTag(Corpses.MISSING_TAG + NAMES[Integer.numberOfTrailingZeros(part)]);
+		if (clean) {
+			body.setAttached(Dismember.CLEAN, Dismember.clean(body) | part);
+			body.addTag(Corpses.CLEAN_TAG + NAMES[Integer.numberOfTrailingZeros(part)]);
+		}
+		// a blade's clean chop never pulls the spine; a head torn off does now and then
+		boolean pulled = part == Dismember.HEAD && !clean && (spine || body.getRandom().nextFloat() < Dismember.SPINE_CHANCE);
 		Vec3 at = where(body, part);
 		if ((part & Dismember.ARMS) != 0) {
 			drop(level, body, part, at);
@@ -109,9 +146,15 @@ public final class Severing {
 		if ((part & (Dismember.ARMS | Dismember.LEGS)) != 0) {
 			limp(body);
 		}
-		Gibs.severed(body, at, away, part == Dismember.HEAD);
+		Gibs.severed(body, at, away, part, clean, pulled);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 0.9F, 0.7F);
+		// Limb by Limb's tear (Andy's picks, 2026-12-21): the body jolts away from the wound with a cry and a crack, bits of
+		// flesh burst out and lie about, and the stump spurts with each heartbeat, then drips (client.gore.blood)
+		int color = com.jaymoskitchen.KitchenBlood.of(body);
+		int flags = com.jaymoskitchen.blood.Tear.SOUNDED | (body.isAlive() ? com.jaymoskitchen.blood.Tear.CRY | com.jaymoskitchen.blood.Tear.BEATS : 0)
+			| (color == com.jaymoskitchen.KitchenBlood.NONE ? com.jaymoskitchen.blood.Tear.BONE : com.jaymoskitchen.blood.Tear.FLESH);
+		com.jaymoskitchen.blood.Tear.torn(body, part, color, flags);
 	}
 
 	/** Where on {@code body} the part was: the head at the top, an arm at the shoulders, a leg at the hips. */

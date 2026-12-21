@@ -28,12 +28,15 @@ abstract class ModelFeatureRendererMixin {
 		com.jaymoskitchen.client.corpse.GnawPose.apply(model, submit.state());
 		com.jaymoskitchen.client.spit.TearPose.apply(model, submit.state());
 		com.jaymoskitchen.client.climate.ShiverPose.apply(model, submit.state());
+		// the lost limbs' boxes set to draw their torn stumps (TornDraw); Severed leaves them shown
+		com.jaymoskitchen.client.gore.torn.TornDraw.begin(model, submit.state());
 		com.jaymoskitchen.client.corpse.Severed.hide(model, submit.state());
 	}
 
-	/** (0.4.37) Whatever a body's lost parts hid, shown again once it's drawn (see Severed). */
+	/** (0.4.37) Whatever a body's lost parts hid, shown again once it's drawn (see Severed), and its torn ends put back (TornDraw). */
 	@Inject(method = "prepareModel", at = @At("RETURN"))
 	private void jaymoskitchen$showSevered(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		com.jaymoskitchen.client.corpse.Severed.restore();
+		com.jaymoskitchen.client.gore.torn.TornDraw.restore();
 	}
 }

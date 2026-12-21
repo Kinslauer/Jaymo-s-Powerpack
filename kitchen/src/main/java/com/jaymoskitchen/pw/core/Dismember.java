@@ -24,6 +24,11 @@ import net.minecraft.world.phys.Vec3;
  * are {@link #MISSING}, as Powers keeps them, so the mobs' fighting (armless, legless, headless) reads them as Powers' own.
  */
 public final class Dismember {
+	/**
+	 * Andy (2026-12-21: "Only when the head is torn, blown or crushed off", "and only a low chance"): a head torn off (never a
+	 * blade's clean chop) pulls the whole spine out after it this often ({@link Severing#sever}). Powers' own is the same.
+	 */
+	public static final float SPINE_CHANCE = 0.2F;
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
 	public static final double HEAD_SHARE = 0.22, LEG_SHARE = 0.4;
 	public static final float MOB_HEAD_CHANCE = 0.2F;
@@ -36,6 +41,12 @@ public final class Dismember {
 
 	/** The parts this creature has lost (a {@link #HEAD}... bitmask). Saved, synced to everyone. */
 	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(com.jaymoskitchen.JaymosKitchen.id("missing_parts"),
+		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/**
+	 * Which of the parts in {@link #MISSING} a blade took off (a short, clean cut); the rest were torn off. Saved, synced to
+	 * everyone, for how the stump is drawn ({@code client.gore.torn}).
+	 */
+	public static final AttachmentType<Integer> CLEAN = AttachmentRegistry.create(com.jaymoskitchen.JaymosKitchen.id("clean_cuts"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	private Dismember() {}
@@ -147,6 +158,12 @@ public final class Dismember {
 			points += sum[0];
 		}
 		return points;
+	}
+
+	/** Which of the parts {@code entity} has lost a blade took off ({@link #CLEAN}). */
+	public static int clean(net.minecraft.world.entity.Entity entity) {
+		Integer mask = entity.getAttached(CLEAN);
+		return mask == null ? 0 : mask;
 	}
 
 	/** The parts {@code entity} has lost ({@link #MISSING}). */

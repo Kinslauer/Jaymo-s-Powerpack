@@ -33,6 +33,8 @@ public class Gib extends SpiderLeg {
 	public static final int BRAIN = 7, SKULL = 8;
 	/** A shard of ice off a frozen body ({@link CorpseEntity#shatter}), and a sweet from a piñata burst ({@link Gibs#pinata}); each carries its own colour in {@link #tint}. */
 	public static final int ICE = 9, CANDY = 10;
+	/** A severed head, arm or leg itself ({@link Gibs#severed}): the part of the body's own model, its end cut or torn ({@link #limb}). */
+	public static final int LIMB = 11;
 	/** How hard a bone, ice or sweet bounces off the ground and how far it slides; flesh and gut slap down and stay put. */
 	static final double HARD_BOUNCE = 0.55, HARD_KEEP = 0.8, SOFT_BOUNCE = 0.08, SOFT_KEEP = 0.4;
 	/** A landing this fast (blocks a tick) makes a sound; the louder it is the harder it came down. */
@@ -43,6 +45,14 @@ public class Gib extends SpiderLeg {
 	/** Squashed flat by something falling on the body ({@link Gibs#crushed}): drawn wide and thin. */
 	private static final EntityDataAccessor<Boolean> FLAT = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<String> OWNER = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.STRING);
+	/**
+	 * A {@link #LIMB}'s part (a part bit: head 1, right arm 2, left arm 4, right leg 8, left leg 16), {@link #CLEAN_CUT} if a
+	 * blade took it, and for a head torn off with its spine {@link #WITH_SPINE} ({@link #SPINE_COMING} while it's still coming out
+	 * of the body, its first {@link #SPINE_COMING_TICKS}).
+	 */
+	private static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.INT);
+	public static final int CLEAN_CUT = 256, WITH_SPINE = 512, SPINE_COMING = 1024;
+	static final int SPINE_COMING_TICKS = 20;
 	/** Spilled from a living body (Jaymo's Powers' gore 5): drawn only for players on the Brutal gore preset. */
 	private static final EntityDataAccessor<Boolean> BRUTAL = SynchedEntityData.defineId(Gib.class, EntityDataSerializers.BOOLEAN);
 
@@ -101,6 +111,10 @@ public class Gib extends SpiderLeg {
 	public void tick() {
 		double falling = getDeltaMovement().y;
 		super.tick();
+		if (!level().isClientSide() && (limb() & SPINE_COMING) != 0 && this.tickCount > SPINE_COMING_TICKS) {
+			// out of the body by now: a spine hanging from the head, for whoever comes to see it later
+			this.entityData.set(PART, limb() & ~SPINE_COMING);
+		}
 		if (level().isClientSide() && !isRemoved()) {
 			tumble(falling);
 		}
@@ -125,7 +139,7 @@ public class Gib extends SpiderLeg {
 			} else if (!hard && !flat()) {
 				// a soft piece slaps down squashed; a chunk of the body's own model lands as it is (Andy, 2026-12-11: the
 				// squashing chunks were "cartoony")
-				if (piece() != CHUNK) {
+				if (piece() != CHUNK && piece() != LIMB) {
 					this.squash = Math.min(SQUASH_MAX, (float) speed * SQUASH_PER_SPEED);
 				}
 				this.spinSpeed *= 0.2F;
@@ -279,7 +293,9 @@ public class Gib extends SpiderLeg {
 	/** Bone, ice and sweets are hard: they clack and bounce. */
 	public boolean hard() {
 		int piece = piece();
-		return piece == BONE || piece == SPINE || piece == RIBS || piece == SKULL || clean();
+		return piece == BONE || piece == SPINE || piece == RIBS || piece == SKULL || clean()
+			// a severed part of a body with no blood in it: bone, or an armour stand's wood
+			|| piece == LIMB && tint() == com.jaymoskitchen.KitchenBlood.NONE;
 	}
 
 	@Override
@@ -307,6 +323,63 @@ public class Gib extends SpiderLeg {
 		return this.entityData.get(PIECE);
 	}
 
+	/** A {@link #LIMB}'s part ({@code part}, a part bit) and whether a blade took it ({@code clean}). */
+	public void setLimb(int part, boolean clean) {
+		setLimb(part, clean, false);
+	}
+
+	/** The same, and for a head, whether it was torn off with its spine ({@code spine}), which comes out after it. */
+	public void setLimb(int part, boolean clean, boolean spine) {
+		this.entityData.set(PART, part | (clean ? CLEAN_CUT : 0) | (spine && part == 1 ? WITH_SPINE | SPINE_COMING : 0));
+	}
+
+	/** Whether it's a head with its spine still hanging from it. Both sides. */
+	public boolean hasSpine() {
+		return piece() == LIMB && (limb() & WITH_SPINE) != 0;
+	}
+
+	/**
+	 * Andy (2026-12-21, of a torn-off head's spine: "right clicking the spine should give you a bone, and remove it so you can
+	 * use it as a trophy"). {@code player} pulls the spine off the head: a bone into their pack (at their feet if it's full),
+	 * a crack, and the head is a plain head from then on, for everyone.
+	 */
+	@Override
+	public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+		Vec3 location) {
+		if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !hasSpine()) {
+			return net.minecraft.world.InteractionResult.PASS;
+		}
+		if (level() instanceof ServerLevel level) {
+			net.minecraft.world.item.ItemStack bone = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE);
+			if (!player.getInventory().add(bone)) {
+				player.drop(bone, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			this.entityData.set(PART, limb() & ~(WITH_SPINE | SPINE_COMING));
+			// (Andy's pick) handled, it lasts as a handled part does, not the minute an untouched one lies
+			lastFor(Math.max(life(), Gibs.HANDLED_LIMB_LIFE));
+			float pitch = 1.3F + this.random.nextFloat() * 0.3F;
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, pitch);
+			if (tint() != com.jaymoskitchen.KitchenBlood.NONE) {
+				level.playSound(null, getX(), getY(), getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 0.6F, 0.7F);
+			}
+			// a jolt where it was pulled
+			setDeltaMovement(getDeltaMovement().add(0.0, 0.08, 0.0));
+			this.needsSync = true;
+		}
+		return net.minecraft.world.InteractionResult.SUCCESS;
+	}
+
+	@Override
+	public boolean isPickable() {
+		// a head with its spine can be clicked on (to pull the spine off); any other piece is nothing to pick up or grab
+		return !isRemoved() && hasSpine();
+	}
+
+	/** A {@link #LIMB}'s part bit and {@link #CLEAN_CUT}, or 0. */
+	public int limb() {
+		return this.entityData.get(PART);
+	}
+
 	/** Whether only players on the Brutal gore preset see it (guts spilled from a living body, {@link Gibs#livingGuts}). */
 	public boolean brutal() {
 		return this.entityData.get(BRUTAL);
@@ -329,6 +402,7 @@ public class Gib extends SpiderLeg {
 		builder.define(OWNER, "");
 		builder.define(FLAT, false);
 		builder.define(BRUTAL, false);
+		builder.define(PART, 0);
 	}
 
 	@Override
@@ -339,6 +413,7 @@ public class Gib extends SpiderLeg {
 		this.entityData.set(OWNER, input.getStringOr("Owner", ""));
 		this.entityData.set(FLAT, input.getBooleanOr("Flat", false));
 		this.entityData.set(BRUTAL, input.getBooleanOr("Brutal", false));
+		this.entityData.set(PART, input.getIntOr("Part", 0));
 	}
 
 	@Override
@@ -349,5 +424,6 @@ public class Gib extends SpiderLeg {
 		output.putString("Owner", this.entityData.get(OWNER));
 		output.putBoolean("Flat", this.entityData.get(FLAT));
 		output.putBoolean("Brutal", this.entityData.get(BRUTAL));
+		output.putInt("Part", this.entityData.get(PART));
 	}
 }

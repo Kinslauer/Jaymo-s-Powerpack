@@ -393,6 +393,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		// no name over a body (a zombie player's, say)
 		bodyState.nameTag = null;
 		bodyState.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
+		com.jaymoskitchen.client.gore.torn.TornBodies.corpse(corpse, bodyState);
 		CorpseDressing.body(corpse, bodyState);
 		ClosedEyes.mark(bodyState);
 		Dressed.mark(bodyState, corpse.dressed() | paint(corpse));
@@ -456,6 +457,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		bodyState.nameTag = null;
 		bodyState.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
+		com.jaymoskitchen.client.gore.torn.TornBodies.corpse(corpse, bodyState);
 		CorpseDressing.body(corpse, bodyState);
 		bodyState.setData(Pinned.KEY, Pinned.HANGING);
 		ClosedEyes.mark(bodyState);
@@ -561,6 +563,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		bodyState.nameTag = null;
 		bodyState.setData(Severed.KEY, Severed.of(corpse.missing(), Wear.hidden(corpse.wear())));
+		com.jaymoskitchen.client.gore.torn.TornBodies.corpse(corpse, bodyState);
 		CorpseDressing.body(corpse, bodyState);
 		ClosedEyes.mark(bodyState);
 		int dressing = corpse.dressed() | paint(corpse);
@@ -671,6 +674,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			avatar.setData(Ragdoll.KEY, ragdoll);
 			state.faceUp = ragdoll.faceUp();
 		}
+		// its lost limbs drawn as torn stumps (before another mod's dressing, which may say what the body is made of)
+		com.jaymoskitchen.client.gore.torn.TornBodies.corpse(corpse, avatar);
 		// (0.5.46) whatever another mod dresses the body in (Jaymo's Powers: the costume they died in)
 		CorpseDressing.extract(corpse, avatar);
 	}
@@ -726,6 +731,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			PlayerModel model = state.avatar.skin.model() == PlayerModelType.SLIM ? slim : wide;
 			collector.submitModel(model, state.avatar, poseStack, Dressed.texture(model, state.avatar, state.avatar.skin.body().texturePath()), state.lightCoords,
 				OverlayTexture.NO_OVERLAY, state.outlineColor);
+			// its lost limbs' torn ends' insides (the body's own drawing above drew their skin: TornDraw)
+			com.jaymoskitchen.client.gore.torn.TornDraw.submitGore(model, state.avatar, poseStack, collector, state.lightCoords, state.outlineColor);
 			submitArmour(state, poseStack, collector);
 			CorpseDressing.submit(state.avatar, model, poseStack, collector, state.lightCoords);
 		} else if (state.bodyRenderer != null) {

@@ -1,6 +1,6 @@
-The torn stumps, torn necks and torn or cut ends of severed limbs in Jaymo's Kitchen are ported from Limb by Limb
-(https://github.com/sh4de0/limb-by-limb, version 0.2.0), Copyright (C) 2026 sh4de0 and the Limb by Limb contributors,
-licensed under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only).
+The torn stumps, torn necks, torn or cut ends of severed limbs, and the spine a torn-off head pulls out, in Jaymo's
+Kitchen are ported from Limb by Limb (https://github.com/sh4de0/limb-by-limb, version 0.2.0), Copyright (C) 2026 sh4de0
+and the Limb by Limb contributors, licensed under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only).
 
 What was taken, in kitchen/src/client/java/com/jaymoskitchen/client/gore/torn/ (each file starts with a header naming
 the Limb by Limb file it comes from and what was changed):
@@ -10,13 +10,56 @@ the Limb by Limb file it comes from and what was changed):
 - TornShape (from client/gore/BodyShape.java's LimbBox), CubeSkin (client/gore/CubeSkin.java), SkinMap
   (client/gore/SkinMap.java), TornFaces (client/gore/GoreFaces.java), TornTile (client/gore/GoreMaterial.java) and
   TornTuning (the torn ends' part of client/gore/GoreTuning.java).
+- Spine (from client/gore/Spine.java): the spine of a torn-off head, a chain of vertebrae hung from the skull, swinging,
+  bending but never folding, lying on what it falls on, sliding out of the body vertebra by vertebra. Changed: its size
+  from the head as drawn, the body's way a straight line in from the hole, a frame's nodes kept in arrays.
+- SpineMesh (from client/gore/SpineMesh.java): each vertebra, its disc, the shreds of neck, the torn meat and cord at the
+  end, or the same shapes in the chin's skin without gore. Changed: our sheet and faces, any model's chin, a bare-bone
+  spine for a skeleton.
+- SpineTuning (from client/gore/SpineTuning.java and the spine's part of limb/LimbTuning.java), and Spines (derived from
+  client/gore/Decapitations.java and client/gore/HeadRenderer.java): following each torn-off head's spine, its cracks
+  and drips, and drawing it from the head as drawn. Changed: followed by the head entity's id (Jaymo's Powers' severed
+  heads, the Kitchen's gibs), hung from where the head's own model is drawn, simulated only while seen and moving.
 - The gore tiles on the left half of kitchen/src/main/resources/assets/jaymoskitchen/textures/entity/gore/torn.png:
   Limb by Limb's textures/entity/gore.png (made by its tools/gore_textures.py), unchanged. The right half of that sheet
   is Jaymo's Powers' own cut-face art.
 
 Limb by Limb's name, its mod id and its icon are not part of this grant and are not used: nothing here is presented as
 Limb by Limb, and its code lives under Jaymo's Kitchen's own package and asset namespace. The Kitchen and Powers code
-that calls the ported files (TornDraw, TornBodies, TornBridge, TornKind, TornState, and Powers' TornLink) is our own.
+that calls the ported files (TornDraw, TornBodies, TornBridge, TornKind, TornState, and Powers' TornLink; the spine's pull
+for a bone and when a head tears it out) is our own.
+
+Armour stands losing parts as splintering wood (Jaymo's Powers' core/ArmourStands, the Kitchen's pw/core/ArmourStands)
+and severed parts nobody has touched sinking into the ground after a minute (Powers' SeveredPart, the Kitchen's Gibs)
+are our own code, written to do what Limb by Limb does (its armour stands of wood that splinter, its severed limbs
+sinking into the ground at the end of their time); none of its code was taken for them. Their stumps and severed ends
+are drawn by the ported torn ends above, in wood.
+
+The tear and the bleeding after it in Jaymo's Kitchen are ported from Limb by Limb
+(https://github.com/sh4de0/limb-by-limb, version 0.2.0), Copyright (C) 2026 sh4de0 and the Limb by Limb contributors,
+licensed under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only).
+
+What was taken, in kitchen/src/client/java/com/jaymoskitchen/client/gore/blood/ (each file starts with a header naming
+the Limb by Limb file it comes from and what was changed):
+- Heartbeat (from client/gore/Blood.java: Blood#bleed, Blood#wound, Blood#tickBleeds): a stump spurting with each
+  heartbeat, weaker each time, then dripping slower and slower. Changed: the beats' clock is the server's, from the
+  body's own bleeding; the drops are Kitchen's own and stain where they land; a wound's place is read from the body's box.
+- FleshBits (from client/gore/Blood.java's bits of flesh and client/gore/BloodRenderer.java): bits of flesh thrown out
+  of the tear that bounce, lie a while and fall when the block under them goes. Changed: fixed arrays with a cap, drawn
+  from a snapshot each frame, a small Kitchen stain where each comes to rest.
+- TearEffects (from client/gore/TearEffects.java): the cry, the crack and the tearing as a part comes off. Changed: told
+  by our own packet; no burst of drops or bone shards of its own; the red flash is a flash of the screen.
+- Jolt (from client/gore/TearEffects.java#jolt and mixin/client/mc26/gore/LivingEntityRendererMixin.java): the body
+  jolting away from the wound, a damped swing about the hips.
+- BloodRun (from client/gore/StumpRenderer.java#bloodRun): blood run down the side of the trunk under a torn arm.
+  Changed: rivulets of the body's own blood instead of Limb by Limb's splatter texture, only while the stump bleeds.
+- TearTuning (the tear's, the bleeding's and the run's numbers from client/gore/GoreTuning.java).
+No art or sound of Limb by Limb's is used here: the sounds are Minecraft's own, as Limb by Limb's are.
+
+Limb by Limb's name, its mod id and its icon are not part of this grant and are not used: nothing here is presented as
+Limb by Limb, and its code lives under Jaymo's Kitchen's own package and asset namespace. The Kitchen and Powers code
+that calls the ported files (TearClient, TearBridge, RedFlash, com.jaymoskitchen.blood.Tear, Powers' TearLink and
+KitchenTear, and the beats in Powers' Dismember) is our own.
 
 The movement handicaps of missing limbs (hopping on one leg, crawling on none, no movement with no limbs, a mob's hop and
 crawl, and a bow or crossbow only in two hands) are ported from the same Limb by Limb 0.2.0, under the same licence:

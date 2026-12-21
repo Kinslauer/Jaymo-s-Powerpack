@@ -64,6 +64,8 @@ public final class BloodClient {
 	public static void init() {
 		// our blood painted into Kitchen's block-pixel stains, where Kitchen has them
 		KitchenStains.init();
+		// Limb by Limb's tear, drawn by Kitchen: told which stumps still bleed by our own bleeding
+		KitchenTear.init();
 		ParticleGroupRegistry.register(BloodDecals.TYPE, BloodDecals.Group::new);
 		ParticleProviderRegistry registry = ParticleProviderRegistry.getInstance();
 		kind(registry, BloodParticles.DROP, 1, 16, false);

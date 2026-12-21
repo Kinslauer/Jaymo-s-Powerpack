@@ -71,6 +71,8 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		float spinAxis;
 		/** How far it has come to lie (0 to 1), and the snow lying over the ground it's on (blocks). */
 		float lay, snow;
+		/** How far it has sunk into the ground at the end of an untouched part's time (blocks, SeveredPart#sunk). */
+		float sunk;
 		/** Where the part's middle is, from the body's feet, as the body is drawn (blocks). */
 		final Vector3f centre = new Vector3f();
 		final AvatarRenderState avatar = new AvatarRenderState();
@@ -97,6 +99,13 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		return new State();
 	}
 
+	/** A head with its spine hanging from it is culled by the spine's reach too, not its own little box. */
+	@Override
+	protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(SeveredPart entity, float partialTicks) {
+		net.minecraft.world.phys.AABB box = super.getBoundingBoxForCulling(entity, partialTicks);
+		return entity.hasSpine() ? box.inflate(1.0) : box;
+	}
+
 	@Override
 	public void extractRenderState(SeveredPart entity, State state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
@@ -115,6 +124,7 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		}
 		state.lay = Mth.lerp(partialTicks, entity.layO, entity.lay);
 		state.snow = snow(entity);
+		state.sunk = entity.sunk(partialTicks);
 		state.spin = Mth.lerp(partialTicks, entity.spinO, entity.spin);
 		state.spinAxis = entity.axis();
 		state.body = null;
@@ -544,7 +554,7 @@ public final class SeveredPartRenderer extends EntityRenderer<SeveredPart, Sever
 		Matrix3f turned = new Quaternionf().rotationAxis(state.spin * Mth.DEG_TO_RAD, Mth.cos(over), 0.0F, Mth.sin(over))
 			.mul(shape.upright).get(new Matrix3f());
 		float low = Math.abs(turned.m01) * shape.half.x + Math.abs(turned.m11) * shape.half.y + Math.abs(turned.m21) * shape.half.z;
-		poseStack.translate(0.0F, Mth.lerp(state.lay, 0.17F, low + OFF_GROUND + state.snow), 0.0F);
+		poseStack.translate(0.0F, Mth.lerp(state.lay, 0.17F, low + OFF_GROUND + state.snow) - state.sunk, 0.0F);
 		poseStack.rotate(Axis.YP.rotationDegrees(-state.yaw));
 		float axis = state.spinAxis * Mth.DEG_TO_RAD;
 		poseStack.rotate(new Quaternionf().rotationAxis(state.spin * Mth.DEG_TO_RAD, Mth.cos(axis), 0.0F, Mth.sin(axis)));

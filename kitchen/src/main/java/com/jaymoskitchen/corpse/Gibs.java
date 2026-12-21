@@ -320,28 +320,53 @@ public final class Gibs {
 	}
 
 	/**
-	 * Andy (Vanilla+, 2026-12-12): "return the gibbing and dismemberment". A blade took a part off {@code body} (a living
-	 * mob: {@code pw.core.Severing}) at {@code at}: a lump of its skin and meat ({@link #fleshChunk}) and a shard of the
-	 * bone it was cut through fly off toward {@code away}, more of both for a head.
+	 * Andy (Vanilla+, 2026-12-12): "return the gibbing and dismemberment". A blade took {@code part} off {@code body} (a
+	 * living mob: {@code pw.core.Severing}) at {@code at}: the part itself flies off toward {@code away}, in the body's own
+	 * skin, its end cut clean as its stump is (Andy, 2026-12-21: "their severed limbs become the real limb in its skin
+	 * instead of a lump"); it tumbles, bounces, drips and lies there a minute ({@link #LIMB_LIFE}), then sinks away.
 	 */
-	public static void severed(LivingEntity body, Vec3 at, Vec3 away, boolean head) {
+	public static void severed(LivingEntity body, Vec3 at, Vec3 away, int part) {
+		severed(body, at, away, part, true, false);
+	}
+
+	/**
+	 * The same, cut clean by a blade ({@code clean}) or torn off; a head torn off with its spine ({@code spine}) pulls it out
+	 * after it, the spine hanging from it till someone pulls it off for a bone ({@link Gib#interact}).
+	 */
+	public static void severed(LivingEntity body, Vec3 at, Vec3 away, int part, boolean clean, boolean spine) {
 		if (!(body.level() instanceof ServerLevel level)) {
+			return;
+		}
+		double width = body.getBbWidth();
+		// (a small armour stand is narrow, but its wooden part still flies off: pw.core.ArmourStands)
+		if (width < GORE_MIN_WIDTH && !(body instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
 			return;
 		}
 		String look = Corpses.look(body);
 		Insides insides = Insides.of(body, CorpseKind.of(body), body.getType(), false, false, look, "");
-		double width = body.getBbWidth();
-		if (insides == Insides.NONE || width < GORE_MIN_WIDTH) {
-			return;
-		}
-		for (int i = head ? 2 : 1; i > 0; i--) {
-			fleshChunk(body, at, away);
-		}
-		if (insides.bones()) {
-			float size = goreSize(width);
-			throwPiece(level, at, away, width, head ? Gib.SKULL : Gib.BONE, insides, size, life(level.getRandom()), BITE_SPEED);
-		}
+		RandomSource random = level.getRandom();
+		Vec3 flat = away.multiply(1.0, 0.0, 1.0);
+		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
+		Gib gib = new Gib(GIB, level);
+		gib.snapTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
+		double angle = random.nextDouble() * Math.PI * 2.0;
+		double out = GIB_SPEED * LIMB_SPEED * (0.7 + random.nextDouble() * 0.3);
+		gib.setDeltaMovement((flat.x * 0.8 + Math.cos(angle) * 0.2) * out, GIB_HOP * LIMB_SPEED * (0.8 + random.nextDouble() * 0.4),
+			(flat.z * 0.8 + Math.sin(angle) * 0.2) * out);
+		gib.setUp(look, goreSize(width), LIMB_LIFE);
+		// a part of a body with no blood in it (bone, an armour stand's wood) drips none: it's hard (Gib#hard)
+		gib.setPiece(Gib.LIMB, insides.soft() ? insides.blood() : KitchenBlood.NONE);
+		gib.setLimb(part, clean, spine);
+		level.addFreshEntity(gib);
 	}
+
+	/**
+	 * A severed part ({@link #severed}): how long it lies (ticks, a minute), and how hard it flies beside a chunk. Andy's
+	 * pick (2026-12-21, "A minute, unless someone has moved it"): one a player has handled (pulled its spine off,
+	 * {@link Gib#interact}) lasts {@link #HANDLED_LIMB_LIFE} instead, as Jaymo's Powers' handled parts do.
+	 */
+	static final int LIMB_LIFE = 1200, HANDLED_LIMB_LIFE = 6000;
+	static final double LIMB_SPEED = 0.55;
 
 	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
 	static final int LIVING_ORGANS = 2, LIVING_GUT_ROPES = 2;

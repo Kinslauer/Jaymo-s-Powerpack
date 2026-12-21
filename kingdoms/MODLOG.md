@@ -28887,3 +28887,27 @@ Not tested in game: only built by the PR checks. Vampire mobs bitten by vampires
 Classes: StoryBegin (wakeAtNight, ensureNight, alone, WAKE_NIGHT), LifeStory (the CAPTIVE landing, the hard-start warning, hunt), StoryMeds (EMPTY_HANDED_RAGS), RoadLocks (OPEN). Powers' hint_keys.txt lists the hard-start warnings. docs/AI-HANDBOOK.md: Sworn moves to the open starts.
 
 Not tested in game: only built by the PR checks.
+
+## 0.24.27 (2026-12-21): Hold X to free captives (#3951)
+
+- **Freeing captives**: holding the interact key (X) on someone in a camp's chains now keeps working their chain loose until it gives, the same as holding right-click. Before, each press did one step and holding did nothing. The prompt on someone in chains reads "free them (hold)" in place of "greet" (`PrisonTalk.keepWorking`, `ContextLines`; needs Kitchen's interact hold).
+- Built; not played.
+
+## 0.24.28 (2026-12-21): Skill bars wait out the whole fight (#3952)
+
+- **Skill meter**: the "Survival Lv.1" style bars no longer slide in while a foe circles you between blows. A fight now also counts while anything within 12 blocks is attacking (its aggressive flag), or a monster is near with combat mode on, as well as while someone near was just hurt (`SkillMeter`).
+- Built; not played.
+
+## 0.24.29 (2026-12-21): Brutes and orcs tear by hand; a mutant zombie now and then tears a head off (#3953)
+
+- **Who tears** (`BruteTears`, for Powers' tearing executions): one of orc blood at any time, a Brute while the rage burns
+  (`BruteRage#raging`). A half-orc keeps a man's hands.
+- **A mutant zombie tears heads off** (`MutantTears`; Andy: "only a low chance, mutant zombies should get an animation
+  tearing a humanoid head off spine attached"): `MUTANT_CHANCE` (12%) of the time, a downed person it comes to execute
+  (players too) and a person its own blow has just killed on their feet (kept alive for it; never a player, who goes down
+  as before) are taken up in its fists, the head wrenched twice and torn off with the spine (Powers' `MobExecutions`).
+  Its own model is Mutant Monsters' and isn't posed: the lift and the struggle show on the one it holds. Its slams, roar
+  and the rest are as they were.
+- **An orc executing a downed person** tears the head off by hand `ORC_CHANCE` (25%) of the time, in place of its
+  weapon's move.
+- Nothing without Jaymo's Powers. Not built here or played: compile checked by the PR's CI only.
