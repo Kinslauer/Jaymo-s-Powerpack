@@ -91,8 +91,9 @@ public final class TearRag {
 		ItemStack rag = new ItemStack(MedicineItems.RAG);
 		if (player.getMainHandItem().isEmpty()) {
 			player.setItemInHand(InteractionHand.MAIN_HAND, rag);
-		} else if (!player.getInventory().add(rag)) {
-			player.drop(rag, false);
+		} else {
+			// (into the pack, or at their feet if it's full)
+			player.getInventory().placeItemBackInInventory(rag, net.minecraft.util.Prediction.SERVER_ONLY);
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_BREAK, SoundSource.PLAYERS, 0.8F, 0.9F);
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.tear_rag.torn").withStyle(ChatFormatting.YELLOW));
