@@ -17837,3 +17837,8 @@ Not tested in game: only built by the PR checks.
 - **Learning moves**: the ring with a move's silhouette no longer shows at the right edge of the screen while a move is being learnt or once it's learnt. Learning itself is unchanged: sightings, blocks and stops still count, and a learnt swing still plays its level-up sound. Context hints at the right edge now sit at the top of that zone.
 - Removed `LearningHud` and `LearningFigure` (client only); `Learning` on the server is untouched.
 - Built in PR checks only; not played.
+
+## 0.37.28 (2026-12-21): Jade's look-at box switched on again (#3944)
+
+- Jade's look-at box is switched on once for every existing install where its toggle key had turned it off. A new install already shows it, because Jade's own default is on. The toggle key still turns it off afterwards, and that choice is kept (JadePreset).
+- Built locally. Not played in game.
